@@ -113,52 +113,80 @@
   function daftarMeet(S, paksaAcak) {
     siap(S);
     S.meet = S.meet || { hari: -1, kandidat: [] };
-    if (!paksaAcak && S.meet.hari === S.hari && S.meet.kandidat && S.meet.kandidat.length) {
+    var gPem = (S.profil && S.profil.gender) || 'cowok';
+    var targetGender = gPem === 'cowok' ? 'cewek' : 'cowok';
+    var cocokGender = !!(S.meet.kandidat && S.meet.kandidat.length && S.meet.targetGender === targetGender);
+    if (!paksaAcak && S.meet.hari === S.hari && cocokGender) {
       /* sinkronkan status sudah berteman jika ada perubahan */
       var adaUid = {}, adaNama = {};
       (S.teman || []).forEach(function (t) {
         if (t.meetUid) adaUid[t.meetUid] = true;
+        if (t.npcId) adaUid[t.npcId] = true;
         if (t.nama) adaNama[t.nama.toLowerCase()] = true;
       });
       S.meet.kandidat.forEach(function (k) {
-        if (adaUid[k.uid] || adaNama[String(k.nama || '').toLowerCase()]) k.ditambahkan = true;
+        if (adaUid[k.uid] || (k.npcId && adaUid[k.npcId]) || adaNama[String(k.nama || '').toLowerCase()]) k.ditambahkan = true;
       });
       return S.meet.kandidat;
     }
     var dipakai = {};
-    (S.teman || []).forEach(function (t) { if (t && t.nama) dipakai[t.nama.toLowerCase()] = true; });
+    (S.teman || []).forEach(function (t) { if (t && t.nama) dipakai[t.nama.toLowerCase()] = true; if (t && t.npcId) dipakai[t.npcId] = true; });
     (S.keluarga || []).forEach(function (kl) { if (kl && kl.nama) dipakai[kl.nama.toLowerCase()] = true; });
-    var thnSkrg = g.KK_KAL ? g.KK_KAL.tgl(S.hari || 0).y : 2026;
+    var thnSkrg = g.KK_KAL ? g.KK_KAL.tgl(S.hari || 0).y : 2020;
     var list = [], seri = (S.meet.seri || 0) + 1;
-    for (var i = 0; i < 18; i++) {
-      var gd = i < 10 ? 'cewek' : 'cowok';
-      var usia = 18 + Math.floor(Math.random() * 16);
-      var bln = 1 + Math.floor(Math.random() * 12);
-      var tgl = 1 + Math.floor(Math.random() * 28);
-      var ttl = (thnSkrg - usia) + '-' + (bln < 10 ? '0' : '') + bln + '-' + (tgl < 10 ? '0' : '') + tgl;
-      var nm = buatNamaUnikMeet(S, gd, dipakai);
-      list.push({
-        uid: 'meet_' + (S.hari || 0) + '_' + seri + '_' + i,
-        nama: nm,
-        gender: gd,
-        usia: usia,
-        tglLahir: ttl,
-        kerja: gd === 'cowok' ? acak(KERJA_COWOK) : acak(KERJA_CEWEK),
-        bio: acak(BIO_MEET),
-        jarakKm: Math.round((0.4 + Math.random() * 11.6) * 10) / 10,
-        online: Math.random() < 0.78,
-        sapaan: false,
-        ditambahkan: false,
-        tampilan: {
-          kulit: acak(KULIT_OPSI),
-          rambut: gd === 'cowok' ? acak(RAMBUT_LKI) : acak(RAMBUT_CWK),
-          warnaRambut: acak(WARNA_RAMBUT_OPSI),
-          mata: acak(MATA_OPSI),
-          mulut: acak(MULUT_OPSI)
-        }
+    if (g.KK_NPC_POOL && g.KK_NPC_POOL.ambilSampel) {
+      /* P83 (Fase B): 100% lawan jenis dari pool 1.000 cowok / 1.000 cewek unik dengan foto = avatar identik */
+      var seedM = (S.hari || 0) * 19 + seri * 31 + (targetGender === 'cewek' ? 7 : 53);
+      var samp = g.KK_NPC_POOL.ambilSampel(targetGender, 18, seedM, dipakai);
+      list = samp.map(function (c, i) {
+        return {
+          uid: 'meet_' + c.id,
+          npcId: c.id,
+          nama: c.nama,
+          gender: c.gender,
+          usia: c.usia,
+          tglLahir: g.KK_NPC_POOL.ttlDariNpc(S, c),
+          kerja: c.kerja,
+          bio: c.bio,
+          sifat: c.sifat,
+          jarakKm: Math.round((0.4 + ((i * 11 + seri * 3) % 115) * 0.1) * 10) / 10,
+          online: ((i + seri) % 5) !== 0,
+          sapaan: false,
+          ditambahkan: false,
+          tampilan: c.tampilan
+        };
       });
+    } else {
+      for (var i = 0; i < 18; i++) {
+        var gd = targetGender;
+        var usia = 18 + Math.floor(Math.random() * 16);
+        var bln = 1 + Math.floor(Math.random() * 12);
+        var tgl = 1 + Math.floor(Math.random() * 28);
+        var ttl = (thnSkrg - usia) + '-' + (bln < 10 ? '0' : '') + bln + '-' + (tgl < 10 ? '0' : '') + tgl;
+        var nm = buatNamaUnikMeet(S, gd, dipakai);
+        list.push({
+          uid: 'meet_' + (S.hari || 0) + '_' + seri + '_' + i,
+          nama: nm,
+          gender: gd,
+          usia: usia,
+          tglLahir: ttl,
+          kerja: gd === 'cowok' ? acak(KERJA_COWOK) : acak(KERJA_CEWEK),
+          bio: acak(BIO_MEET),
+          jarakKm: Math.round((0.4 + Math.random() * 11.6) * 10) / 10,
+          online: Math.random() < 0.78,
+          sapaan: false,
+          ditambahkan: false,
+          tampilan: {
+            kulit: acak(KULIT_OPSI),
+            rambut: gd === 'cowok' ? acak(RAMBUT_LKI) : acak(RAMBUT_CWK),
+            warnaRambut: acak(WARNA_RAMBUT_OPSI),
+            mata: acak(MATA_OPSI),
+            mulut: acak(MULUT_OPSI)
+          }
+        });
+      }
     }
-    S.meet = { hari: S.hari, seri: seri, kandidat: list };
+    S.meet = { hari: S.hari, seri: seri, targetGender: targetGender, kandidat: list };
     return list;
   }
 
@@ -191,6 +219,7 @@
     var x = {
       id: 'tm' + Date.now().toString(36) + Math.floor(Math.random() * 9999),
       meetUid: k.uid,
+      npcId: k.npcId || null,
       dariMeet: true,
       nama: k.nama,
       gender: k.gender,
@@ -198,6 +227,7 @@
       tglLahir: k.tglLahir || '2000-05-15',
       kerja: k.kerja || '',
       bio: k.bio || '',
+      sifat: k.sifat || 'ramah',
       hubungan: hubAwal,
       perasaan: prAwal,
       hb: 25 + Math.floor(Math.random() * 25),

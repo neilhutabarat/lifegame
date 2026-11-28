@@ -786,23 +786,46 @@
   var KERJA_DATING = ['Perawat RS', 'Admin Bank', 'Barista', 'Desainer Grafis', 'Guru SD', 'Mahasiswi', 'Apoteker', 'Marketing'];
   function daftarDating(S) {
     var R = siapkan(S);
-    if (R.dating.hariAcak !== S.hari || !R.dating.kandidat.length) {
+    var lawan = ((S.profil && S.profil.gender) === 'cewek') ? 'cowok' : 'cewek';
+    if (R.dating.hariAcak !== S.hari || !R.dating.kandidat.length || R.dating.targetGender !== lawan) {
       R.dating.hariAcak = S.hari;
-      var lawan = ((S.profil && S.profil.gender) === 'cewek') ? 'cowok' : 'cewek';
-      var list = [], sudahNm = [];
-      for (var i = 0; i < 5; i++) {
-        var nm = (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { gender: lawan, hindari: sudahNm }) : ((lawan === 'cewek' ? 'Nadia' : 'Raka') + ' ' + (i + 1));
-        sudahNm.push(nm);
-        list.push({
-          id: 'dt_' + S.hari + '_' + i,
-          nama: nm,
-          gender: lawan,
-          usia: 20 + ((S.hari + i * 3) % 10),
-          kerja: KERJA_DATING[(S.hari + i) % KERJA_DATING.length],
-          bio: BIO_DATING[(S.hari + i) % BIO_DATING.length],
-          jarakKm: 1 + ((S.hari + i * 4) % 9),
-          swiped: false
+      R.dating.targetGender = lawan;
+      var list = [];
+      if (g.KK_NPC_POOL && g.KK_NPC_POOL.ambilSampel) {
+        var hindari = {};
+        (S.teman || []).forEach(function (t) { if (t.npcId) hindari[t.npcId] = true; if (t.nama) hindari[t.nama.toLowerCase()] = true; });
+        var samp = g.KK_NPC_POOL.ambilSampel(lawan, 8, (S.hari || 0) * 23 + 17, hindari);
+        list = samp.map(function (c, i) {
+          return {
+            id: 'dt_' + c.id,
+            npcId: c.id,
+            nama: c.nama,
+            gender: c.gender,
+            usia: c.usia,
+            kerja: c.kerja,
+            bio: c.bio,
+            sifat: c.sifat,
+            tampilan: c.tampilan,
+            jarakKm: 1 + ((S.hari + i * 4) % 9),
+            swiped: false
+          };
         });
+      } else {
+        var sudahNm = [];
+        for (var i = 0; i < 5; i++) {
+          var nm = (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { gender: lawan, hindari: sudahNm }) : ((lawan === 'cewek' ? 'Nadia' : 'Raka') + ' ' + (i + 1));
+          sudahNm.push(nm);
+          list.push({
+            id: 'dt_' + S.hari + '_' + i,
+            nama: nm,
+            gender: lawan,
+            usia: 20 + ((S.hari + i * 3) % 10),
+            kerja: KERJA_DATING[(S.hari + i) % KERJA_DATING.length],
+            bio: BIO_DATING[(S.hari + i) % BIO_DATING.length],
+            jarakKm: 1 + ((S.hari + i * 4) % 9),
+            swiped: false
+          });
+        }
       }
       R.dating.kandidat = list;
     }
@@ -838,9 +861,9 @@
       var sudah = (S.teman || []).some(function (t) { return t.nama === k.nama; });
       if (!sudah && g.KK_TEMAN && g.KK_TEMAN.tambah) {
         var tLahir = (KAL.tgl(S.hari).y - k.usia) + '-05-14';
-        g.KK_TEMAN.tambah(S, k.nama, k.gender, 'teman', tLahir, null, { dariMeet: true, kerja: k.kerja });
+        g.KK_TEMAN.tambah(S, k.nama, k.gender, 'teman', tLahir, k.tampilan || null, { dariMeet: true, kerja: k.kerja });
         var baru = S.teman[S.teman.length - 1];
-        if (baru) { baru.hubungan = 45; baru.perasaan = 48; baru.hb = 55; baru.dariMeet = true; }
+        if (baru) { baru.hubungan = 45; baru.perasaan = 48; baru.hb = 55; baru.dariMeet = true; if (k.npcId) baru.npcId = k.npcId; if (k.tampilan) baru.tampilan = k.tampilan; }
       }
       R.dating.matchList.unshift({ nama: k.nama, kerja: k.kerja, hari: S.hari });
       return { ok: true, match: true, teks: '💘 IT\'S A MATCH! ' + k.nama + ' (' + k.kerja + ') langsung masuk daftar Teman/Kontak! Ajak First Date sekarang!' };

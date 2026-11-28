@@ -752,11 +752,15 @@
     { id: 'mc_angel', nama: 'Angel Model', usia: 24, jarak: 2.9, tarif: 1500000, rating: 5.0, bio: 'VIP Exclusive · wajah oriental · pengalaman bintang 5', tampilan: { kulit: '#fff0e2', rambut: '#3b2416', gayaRambut: 'panjang', baju: '#be123c', hijab: false, gender: 'cewek' } }
   ];
   function daftarMichat(S) {
+    if (g.KK_NPC_POOL && g.KK_NPC_POOL.daftarProfilMichatLawanJenis) {
+      return g.KK_NPC_POOL.daftarProfilMichatLawanJenis(S);
+    }
     return PROFIL_MICHAT;
   }
   function bookingMichat(S, id, pakaiKondom) {
     siapkan(S);
-    var p = PROFIL_MICHAT.filter(function (x) { return x.id === id; })[0];
+    var listMc = daftarMichat(S);
+    var p = listMc.filter(function (x) { return x.id === id; })[0] || PROFIL_MICHAT.filter(function (x) { return x.id === id; })[0];
     if (!p) return 'Profil MiChat tidak ditemukan.';
     if (pakaiKondom) {
       var stokK = (S.diri && S.diri.stokKb && S.diri.stokKb.kondom) || 0;

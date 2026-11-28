@@ -1601,6 +1601,33 @@
       kotakBulat(-12.5 * s, -18 * s, 25 * s, 8.5 * s, 4 * s, '#155e57');
       kotak(1.5 * s, -11.5 * s, 15 * s, 3 * s, '#155e57');
     }
+    /* P83 (Fase B): Aksesori wajah unik agar avatar di layar 100% sama dengan foto profil */
+    var aks = T.aksesori || 'none';
+    if (aks === 'tahi_lalat_kiri') bulat(-5.2 * s, 4.6 * s, 0.75 * s, '#2b1b16');
+    else if (aks === 'tahi_lalat_kanan') bulat(5.2 * s, 4.6 * s, 0.75 * s, '#2b1b16');
+    else if (aks === 'freckles') {
+      bulat(-6.8 * s, 3.6 * s, 0.5 * s, '#b87654'); bulat(-5.4 * s, 4.2 * s, 0.5 * s, '#b87654');
+      bulat(6.8 * s, 3.6 * s, 0.5 * s, '#b87654'); bulat(5.4 * s, 4.2 * s, 0.5 * s, '#b87654');
+    } else if (aks === 'kacamata_bulat') {
+      cx.strokeStyle = '#2c353d'; cx.lineWidth = 1.15 * s;
+      cx.beginPath(); cx.arc(-4.8 * s, 0.8 * s, 3.2 * s, 0, Math.PI * 2); cx.stroke();
+      cx.beginPath(); cx.arc(4.8 * s, 0.8 * s, 3.2 * s, 0, Math.PI * 2); cx.stroke();
+      cx.beginPath(); cx.moveTo(-1.6 * s, 0.8 * s); cx.lineTo(1.6 * s, 0.8 * s); cx.stroke();
+    } else if (aks === 'anting_bulat' || aks === 'anting_mutiara') {
+      var wAnt = aks === 'anting_mutiara' ? '#f8fafc' : '#fbbf24';
+      bulat(-11.4 * s, 4.2 * s, 1.3 * s, wAnt); bulat(11.4 * s, 4.2 * s, 1.3 * s, wAnt);
+    } else if (aks === 'anting_kiri') {
+      bulat(-11.4 * s, 4.2 * s, 1.2 * s, '#cbd5e1');
+    } else if (aks === 'bando') {
+      cx.strokeStyle = '#fb7185'; cx.lineWidth = 2.1 * s;
+      cx.beginPath(); cx.arc(0, -1.5 * s, 12.2 * s, Math.PI * 1.12, Math.PI * 1.88); cx.stroke();
+    } else if (aks === 'kumis_tipis') {
+      cx.strokeStyle = rambut; cx.lineWidth = 1.1 * s;
+      cx.beginPath(); cx.moveTo(-3.2 * s, 5.2 * s); cx.quadraticCurveTo(0, 4.2 * s, 3.2 * s, 5.2 * s); cx.stroke();
+    } else if (aks === 'jenggot_rapi') {
+      cx.strokeStyle = rambut; cx.lineWidth = 1.4 * s;
+      cx.beginPath(); cx.arc(0, 5.5 * s, 6.2 * s, 0.2 * Math.PI, 0.8 * Math.PI); cx.stroke();
+    }
     cx.restore();
   }
 
@@ -4771,6 +4798,23 @@
     if (tierW === 'desa') kotak(0, trotoar, W, jalan - trotoar, '#7da356');
     /* pejalan kaki lalu-lalang di trotoar */
     anim.pejalan.forEach(function (pj) { gambarPejalanKaki(pj, jalan - 15, t, s.hujan); });
+    /* P83 (Fase B): NPC unik di sekitar tempat umum yang bisa di-tap untuk diajak ngobrol & jadi teman */
+    kotakNpcSekitar = [];
+    if (s.wargaSekitar && s.wargaSekitar.length) {
+      var posNpcX = [46, 108, 344];
+      for (var ni = 0; ni < Math.min(3, s.wargaSekitar.length); ni++) {
+        var npcW = s.wargaSekitar[ni];
+        var nx = posNpcX[ni] + Math.sin(t / 1800 + ni * 1.7) * 5;
+        var ny = jalan - 5;
+        gambarKarakterRumah(nx, ny, npcW.gender || 'cewek', t + ni * 420, {
+          skala: 0.44,
+          baju: (npcW.tampilan && npcW.tampilan.baju) || (npcW.gender === 'cowok' ? '#235789' : '#ec4899'),
+          tampilan: npcW.tampilan,
+          label: (npcW.nama || 'Warga').split(' ')[0]
+        });
+        kotakNpcSekitar.push({ idx: ni, id: npcW.id, x: nx - 22, y: ny - 76, w: 44, h: 78 });
+      }
+    }
     gambarTiang(dasarKedai, dasarRuko - 270);
     var motorStandby = !!(s.ojek && s.ojek.status === 'standby' && s.ojek.mode !== 'mobil' && s.motorId);
     if (s.berhentiSewa) {
@@ -4836,13 +4880,16 @@
     kotakBarista = anim.rolling > 0.35 ? { x: kotakKedai.bx + kotakKedai.bw / 2 - 20, y: kotakKedai.by, w: 40, h: kotakKedai.bh } : null;
   }
 
-  var kotakPemainRumah = null, kotakPasanganRumah = null;
+  var kotakPemainRumah = null, kotakPasanganRumah = null, kotakNpcSekitar = [];
   /* ketukan: koordinat layar (px CSS relatif kanvas) */
   function ketuk(px, py) {
     var r = cv.getBoundingClientRect(), x = px / r.width * W, y = py / r.width * W + anim.angkat;
     function di(k) { return k && x >= k.x && x <= k.x + k.w && y >= k.y && y <= k.y + k.h; }
     if (di(kotakPemainRumah)) return 'pemainRumah';
     if (di(kotakPasanganRumah)) return 'pasanganRumah';
+    for (var ni = 0; ni < kotakNpcSekitar.length; ni++) {
+      if (di(kotakNpcSekitar[ni])) return 'npcSekitar:' + kotakNpcSekitar[ni].id;
+    }
     if (di(kotakDepan)) return 'pembeli';
     if (di(kotakBarista)) { anim.pantulBarista = 1; return 'barista'; }
     if (di(kotakKedai)) { anim.pantulKedai = 1; return 'kedai'; }
