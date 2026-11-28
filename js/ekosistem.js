@@ -26,15 +26,32 @@
   function rp(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
   function batas(v, a, b) { return Math.max(a == null ? 0 : a, Math.min(b == null ? 100 : b, v)); }
 
-  /* ---------- Katalog Data Realistis P60 ---------- */
+  /* ---------- Katalog Data Realistis P60 + P84 Kode Prefix Nomor HP Asli Seluruh Provider Indonesia ---------- */
+  var PREFIX_PROVIDER = {
+    telkomsel: ['0811', '0812', '0813', '0821', '0822', '0823', '0852', '0853'],
+    byu: ['0851'],
+    indosat: ['0814', '0815', '0816', '0855', '0856', '0857', '0858'],
+    xl: ['0817', '0818', '0819', '0859', '0877', '0878'],
+    axis: ['0831', '0832', '0833', '0838'],
+    tri: ['0895', '0896', '0897', '0898', '0899'],
+    smartfren: ['0881', '0882', '0883', '0884', '0885', '0886', '0887', '0888', '0889']
+  };
   var PROVIDER_LIST = [
-    { id: 'telkomsel', nama: 'Telkomsel (Halo / PraBayar)', hargaMult: 1.28, kota: 4, kab: 4, desa: 3, ket: 'Paling mahal tapi sinyal kuat 4G/5G sampai desa pedalaman!' },
-    { id: 'xl', nama: 'XL Axiata', hargaMult: 1.05, kota: 4, kab: 3, desa: 2, ket: 'Stabil di kota & kabupaten, lumayan di pinggiran desa' },
-    { id: 'indosat', nama: 'Indosat IM3', hargaMult: 1.0, kota: 4, kab: 3, desa: 2, ket: 'Harga seimbang, kencang di pusat kota & jalur utama' },
-    { id: 'byu', nama: 'by.U Digital', hargaMult: 0.92, kota: 4, kab: 3, desa: 2, ket: 'Kuota fleksibel murah (jaringan Telkomsel prioritas standar)' },
-    { id: 'tri', nama: 'Tri (3) AlwaysOn', hargaMult: 0.78, kota: 4, kab: 2, desa: 1, ket: 'Kuota murah banget! Minus: di desa pedalaman sering turun ke E' },
-    { id: 'smartfren', nama: 'Smartfren Unlimited', hargaMult: 0.72, kota: 3, kab: 2, desa: 0, ket: 'Termurah di kota, tapi di desa pedalaman bisa No Service (0 bar)!' }
+    { id: 'telkomsel', nama: 'Telkomsel (Simpati / Halo)', kode: '0811–0813 / 0821–0823 / 0852–0853', hargaMult: 1.28, kota: 4, kab: 4, desa: 3, ket: 'Sinyal 4G/5G terluas sampai desa pedalaman' },
+    { id: 'indosat', nama: 'Indosat Ooredoo (IM3)', kode: '0814–0816 / 0855–0858', hargaMult: 1.0, kota: 4, kab: 3, desa: 2, ket: 'Seimbang, kencang di pusat kota & jalur utama' },
+    { id: 'xl', nama: 'XL Axiata', kode: '0817–0819 / 0859 / 0877–0878', hargaMult: 1.05, kota: 4, kab: 3, desa: 2, ket: 'Stabil di kota & kabupaten, lumayan di pinggiran' },
+    { id: 'axis', nama: 'AXIS', kode: '0831–0833 / 0838', hargaMult: 0.86, kota: 4, kab: 3, desa: 1, ket: 'Paket kuota ramah anak muda (jaringan XL)' },
+    { id: 'tri', nama: 'Tri (3 Indonesia)', kode: '0895–0899', hargaMult: 0.78, kota: 4, kab: 2, desa: 1, ket: 'Kuota super hemat! Di desa kadang turun ke E' },
+    { id: 'byu', nama: 'by.U Digital', kode: '0851', hargaMult: 0.92, kota: 4, kab: 3, desa: 2, ket: 'Kartu digital fleksibel (jaringan Telkomsel)' },
+    { id: 'smartfren', nama: 'Smartfren', kode: '0881–0889', hargaMult: 0.72, kota: 3, kab: 2, desa: 0, ket: 'Unlimited hemat di kota, di pedalaman rawan 0 bar' }
   ];
+  function buatNomorHp(providerId) {
+    var pref = PREFIX_PROVIDER[providerId] || PREFIX_PROVIDER.telkomsel;
+    var p = pref[Math.floor(Math.random() * pref.length)];
+    var a = String(1000 + Math.floor(Math.random() * 9000));
+    var b = String(1000 + Math.floor(Math.random() * 9000));
+    return p + '-' + a + '-' + b;
+  }
 
   var RENOVASI_LIST = [
     { id: 'kanopi', nama: 'Kanopi Carport Baja Ringan', harga: 8500000, nilaiTambah: 10000000, ket: 'Lindungi motor/mobil dari hujan & panas terik di rumah' },
@@ -594,16 +611,24 @@
     return { ok: true, menit: 60, teks: '🎨 ' + knd.nama + ' selesai dicat ' + w.nama + (h > 0 ? ' (' + rp(h) + ')' : '') + '! Langsung terlihat di jalan.' };
   }
 
-  /* ---------- 19. Provider SIM & Sinyal Realistis ---------- */
-  function gantiProvider(S, id) {
+  /* ---------- 19. Provider SIM, Ganti Nomor HP Kode Asli Indonesia & Sinyal Realistis ---------- */
+  function gantiProvider(S, id, paksaNomorBaru) {
     var e = siapkan(S), p = PROVIDER_LIST.filter(function (x) { return x.id === id; })[0];
     if (!p) return 'Provider tidak ditemukan.';
-    if (e.provider === id) return 'Kartu SIM aktifmu sudah ' + p.nama + '.';
+    if (e.provider === id && !paksaNomorBaru) {
+      /* Tetap izinkan beli kartu perdana baru untuk ganti nomor HP di provider yang sama! */
+      paksaNomorBaru = true;
+    }
     var biaya = 35000;
-    var by = UANG.bayarPilihan(S, biaya, 'Beli Kartu Perdana ' + p.nama, S._metodeBayar || 'dompet');
+    var by = UANG.bayarPilihan(S, biaya, 'Kartu Perdana ' + p.nama, S._metodeBayar || 'dompet');
     if (by !== true) return by;
     e.provider = id;
-    return { ok: true, teks: '📡 Kartu SIM diganti ke ' + p.nama + ' (' + rp(biaya) + ')! ' + p.ket };
+    var noBaru = buatNomorHp(id);
+    if (S.hp) {
+      S.hp.nomor = noBaru;
+      S.hp.masaAktif = Math.max(S.hp.masaAktif || 0, (S.hari || 0) + 30);
+    }
+    return { ok: true, nomor: noBaru, provider: id, teks: '📡 Kartu SIM diganti ke ' + p.nama + ' (' + rp(biaya) + ')! Nomor HP barumu: ' + noBaru };
   }
   function infoSinyal(S) {
     var e = siapkan(S);
@@ -807,7 +832,7 @@
     bangunKosan: bangunKosan, kelolaKosan: kelolaKosan,
     kirimOrtu: kirimOrtu, teleponOrtu: teleponOrtu,
     transaksiUsd: transaksiUsd, modifKendaraan: modifKendaraan, catKendaraan: catKendaraan,
-    gantiProvider: gantiProvider, infoSinyal: infoSinyal,
+    gantiProvider: gantiProvider, buatNomorHp: buatNomorHp, PREFIX_PROVIDER: PREFIX_PROVIDER, infoSinyal: infoSinyal,
     setorPensiun: setorPensiun, lanjutGenerasiAnak: lanjutGenerasiAnak,
     gantiHari: gantiHari
   };

@@ -256,11 +256,53 @@
   }
   function apakahNatal(n, menit) {
     var t = tgl(n), m = (menit == null ? 1200 : menit) % 1440;
-    return (t.m === 12 && t.d === 24 && m >= 1020) || (t.m === 12 && t.d === 25);
+    return (t.m === 12 && t.d >= 20 && t.d <= 26);
   }
   function apakahMalamTahunBaru(n, menit) {
     var t = tgl(n), m = (menit == null ? 1320 : menit) % 1440;
-    return (t.m === 12 && t.d === 31 && m >= 1080) || (t.m === 1 && t.d === 1 && m < 300);
+    return (t.m === 12 && t.d === 31 && m >= 1020) || (t.m === 1 && t.d === 1);
+  }
+  /* P84: Deteksi seluruh event keagamaan & kebudayaan Indonesia untuk dekorasi visual jalanan & suasana */
+  function cariLiburNama(y, pola) {
+    var peta = liburTahun(y), ks = Object.keys(peta), out = [];
+    for (var i = 0; i < ks.length; i++) {
+      if (peta[ks[i]].some(function (x) { return x.jenis === 'libur' && pola.test(x.nama); })) out.push(+ks[i]);
+    }
+    out.sort(function (a, b) { return a - b; });
+    return out;
+  }
+  function eventVisual(n, menit) {
+    var t = tgl(n), y = t.y;
+    var imlekList = cariLiburNama(y, /Imlek/i);
+    var nyepiList = cariLiburNama(y, /Nyepi/i);
+    var waisakList = cariLiburNama(y, /Waisak/i);
+    var adhaList = cariLiburNama(y, /Iduladha/i);
+    var imlek = imlekList.some(function (d0) { return n >= d0 - 4 && n <= d0 + 3; });
+    var capgomeh = imlekList.some(function (d0) { return n >= d0 + 13 && n <= d0 + 16; });
+    var nyepi = nyepiList.some(function (d0) { return n >= d0 - 2 && n <= d0 + 1; });
+    var waisak = waisakList.some(function (d0) { return n >= d0 - 2 && n <= d0 + 1; });
+    var iduladha = adhaList.some(function (d0) { return n >= d0 - 2 && n <= d0 + 2; });
+    var agustus17 = t.m === 8 && t.d >= 1 && t.d <= 18;
+    var ramadan = apakahRamadan(n) > 0;
+    var lebaran = statusLebaran(n);
+    var natal = apakahNatal(n, menit);
+    var tahunBaru = apakahMalamTahunBaru(n, menit);
+    var label = '';
+    if (lebaran === 2) label = 'Idulfitri';
+    else if (tahunBaru) label = 'Tahun Baru';
+    else if (natal) label = 'Natal';
+    else if (capgomeh) label = 'Cap Go Meh';
+    else if (imlek) label = 'Imlek';
+    else if (nyepi) label = 'Nyepi';
+    else if (waisak) label = 'Waisak';
+    else if (iduladha) label = 'Iduladha';
+    else if (agustus17) label = 'HUT RI 17 Agustus';
+    else if (ramadan) label = 'Ramadan';
+    return {
+      ramadan: ramadan, lebaran: lebaran, iduladha: iduladha,
+      imlek: imlek, capgomeh: capgomeh, nyepi: nyepi, waisak: waisak,
+      natal: natal, tahunBaru: tahunBaru, agustus17: agustus17, label: label
+    };
   }
   /* Jadwal sholat astronomis nyata mengikuti deklinasi matahari, equation of time, dan koordinat (lat, lon) kriteria Kemenag RI (Subuh -20°, Isya -18°) */
   function jadwalSholat(n, lat, lon) {
@@ -315,7 +357,7 @@
   }
 
   var api = { dn: dn, tgl: tgl, kunci: kunci, liburTahun: liburTahun, hariIni: hariIni, apakahLibur: apakahLibur,
-    apakahRamadan: apakahRamadan, apakahMalamTakbiran: apakahMalamTakbiran, statusLebaran: statusLebaran, apakahNatal: apakahNatal, apakahMalamTahunBaru: apakahMalamTahunBaru, jadwalSholat: jadwalSholat, infoFaseBulan: infoFaseBulan, tanggalKembar: tanggalKembar, usia: usia,
+    apakahRamadan: apakahRamadan, apakahMalamTakbiran: apakahMalamTakbiran, statusLebaran: statusLebaran, apakahNatal: apakahNatal, apakahMalamTahunBaru: apakahMalamTahunBaru, eventVisual: eventVisual, jadwalSholat: jadwalSholat, infoFaseBulan: infoFaseBulan, tanggalKembar: tanggalKembar, usia: usia,
     berikutnya: berikutnya, ramadanTahun: ramadanTahun, lebaranTahun: lebaranTahun, faseBulan: faseBulan, paskah: paskah };
   g.KK_KAL = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

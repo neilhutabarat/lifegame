@@ -114,6 +114,9 @@
   }
   function bisaOnline(S, mode) {
     if (S.eko && S.hari <= (S.eko.suspendOjolSampai || -1)) return 'Akun driver sedang kena suspend sementara karena viral negatif! Buat klarifikasi di APK Sosmed atau tunggu besok.';
+    if (S.hp && (S.hp.baterai || 0) <= 0 && !(S.hp.pbPasang && g.KK_DIRI && g.KK_DIRI.pbRingkasan && g.KK_DIRI.pbRingkasan(S).adaDaya)) {
+      return 'Baterai HP habis (0%)! Cas HP atau sambungkan Power Bank dulu sebelum mulai online.';
+    }
     if (mode === 'mobil') {
       var c = S.mobil;
       if (!c) return 'Belum punya mobil untuk GoCar/GrabCar.';
@@ -345,6 +348,10 @@
       if (kbAus) kabar.push(kbAus);
     }
     o.trip = null; o.berikut = waktu(S) + jeda(S);
+    if (o.offlineSetelahTrip || (S.hp && (S.hp.baterai || 0) <= 0 && !(S.hp.pbPasang && g.KK_DIRI && g.KK_DIRI.pbRingkasan && g.KK_DIRI.pbRingkasan(S).adaDaya))) {
+      o.online = false; o.offlineSetelahTrip = false;
+      kabar.push('🔋 Penumpang sampai tujuan! Karena baterai HP 0% / kuota habis, akun driver otomatis offline.');
+    }
     return kabar;
   }
 

@@ -34,6 +34,8 @@
     if (typeof S.diri.melek === 'number') { S.diri.stamina = Math.round(((+S.diri.stamina || 0) + S.diri.melek) / 2); }
     delete S.diri.melek; /* stamina dan melek digabung jadi satu: stamina */
     if (typeof S.diri.hb !== 'number' || isNaN(S.diri.hb)) S.diri.hb = 25;
+    if (typeof S.diri.kebersihan !== 'number' || isNaN(S.diri.kebersihan)) S.diri.kebersihan = 85;
+    if (typeof S.diri.buangAir !== 'number' || isNaN(S.diri.buangAir)) S.diri.buangAir = 15;
     if (typeof S.diri.kesehatan !== 'number' || isNaN(S.diri.kesehatan)) S.diri.kesehatan = 100;
     if (typeof S.diri.rasaBersalah !== 'number' || isNaN(S.diri.rasaBersalah)) S.diri.rasaBersalah = 0;
     if (S.diri.hiv === undefined) S.diri.hiv = false;
@@ -391,7 +393,9 @@
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + u.harga;
     return { ok: true, teks: '♻️ ' + u.nama + ' Bekas (' + u.kondisi + ' · BH ' + u.bh + '% · ' + u.penjual + ') dibeli ' + rp(u.harga) + '! Port charger: ' + labelPort(u.port) + '.' };
   }
-  function pbModel(id) { return (N.daftarPowerBank || []).filter(function (x) { return x.id === id; })[0]; }
+  /* P84: Mendukung kepemilikan beberapa unit dari model Power Bank yang sama (key: id, id#2, id#3, ...) */
+  function pbBaseId(id) { return String(id || '').replace(/#\d+$/, ''); }
+  function pbModel(id) { var base = pbBaseId(id); return (N.daftarPowerBank || []).filter(function (x) { return x.id === base; })[0]; }
   function normalisasiSemuaPb(S) {
     if (!S || !S.hp || !S.hp.pbMilik) return;
     Object.keys(S.hp.pbMilik).forEach(function (pid) {
@@ -846,8 +850,16 @@
           S.hp.baterai = Math.max(0, S.hp.baterai - turunBat);
           if (sblm > 15 && S.hp.baterai <= 15) kabar.push('Baterai ' + hm.nama + ' tinggal ' + Math.round(S.hp.baterai) + '%! Singgah cas di toko/pangkalan atau sambungkan Power Bank.');
           if (sblm > 0 && S.hp.baterai <= 0) {
-            if (pakaiOjek && g.KK_OJEK) { g.KK_OJEK.offline(S, true); kabar.push('HP mati kehabisan baterai karena GPS Maps ojol! Akun driver otomatis offline.'); }
-            else kabar.push('Baterai HP habis (0%). Cas HP atau sambungkan Power Bank di menu HP.');
+            /* P84: Jika sedang mengantar penumpang, JANGAN batalkan trip! Tetap antar sampai tujuan, lalu auto-offline setelah selesai */
+            if (pakaiOjek && S.ojek && S.ojek.trip) {
+              S.ojek.offlineSetelahTrip = true;
+              kabar.push('🔋 Baterai HP habis (0%)! Tetap antarkan penumpang sampai tujuan, akun otomatis offline setelah selesai.');
+            } else if (pakaiOjek && g.KK_OJEK) {
+              g.KK_OJEK.offline(S, true);
+              kabar.push('HP mati kehabisan baterai karena GPS Maps ojol! Akun driver otomatis offline.');
+            } else {
+              kabar.push('Baterai HP habis (0%). Cas HP atau sambungkan Power Bank di menu HP.');
+            }
           }
         }
       }
@@ -856,10 +868,18 @@
         var kuotaMapsJam = S.ojek.trip ? 0.048 : 0.028; /* 48 MB/jam saat navigasi trip, 28 MB/jam saat standby */
         var ck = pakaiKuota(S, kuotaMapsJam * j);
         if (ck !== true) {
-          if (g.KK_OJEK) g.KK_OJEK.offline(S, true);
-          kabar.push('Akun driver ojol otomatis offline: ' + ck);
+          if (S.ojek.trip) {
+            S.ojek.offlineSetelahTrip = true;
+          } else if (g.KK_OJEK) {
+            g.KK_OJEK.offline(S, true);
+            kabar.push('Akun driver ojol otomatis offline: ' + ck);
+          }
         }
       }
+      /* P84 (Fase C): Tingkat kebersihan & kebutuhan buang air (WC) berjalan alami tiap jam */
+      var turunBersih = (aktif ? 3.8 : 2.1) * ((g.KK_DUNIA && g.KK_DUNIA.hujanSekarang && g.KK_DUNIA.hujanSekarang(S) && S.diri.posisi !== 'kos') ? 1.45 : 1);
+      S.diri.kebersihan = batas((S.diri.kebersihan == null ? 85 : S.diri.kebersihan) - turunBersih * j);
+      S.diri.buangAir = batas((S.diri.buangAir == null ? 15 : S.diri.buangAir) + 4.8 * j);
       if (g.KK_EKO && g.KK_EKO.cekOverheatHp) {
         var kbOh = g.KK_EKO.cekOverheatHp(S, dMenit);
         if (kbOh) kabar.push(kbOh);
@@ -1603,21 +1623,28 @@
     return true;
   }
   function beliPowerBank(S, id, caraBayar) {
-    var pb = pbModel(id); if (!pb) return 'Power Bank tidak dikenal.';
+    var baseId = pbBaseId(id);
+    var pb = pbModel(baseId); if (!pb) return 'Power Bank tidak dikenal.';
     S.hp = S.hp || {}; S.hp.pbMilik = S.hp.pbMilik || {};
-    if (S.hp.pbMilik[id]) return 'Sudah punya ' + pb.nama + '.';
     var d = diskonToko(S, 'tokopedia');
     var h = d ? Math.round(pb.harga * (1 - d) / 5000) * 5000 : pb.harga;
     var by = bayarBelanja(S, h, 'Beli Power Bank: ' + pb.nama, caraBayar || 'bank');
     if (by !== true) return by;
-    S.hp.pbMilik[id] = { sisaMah: pb.mah, dibeli: S.hari, hargaBeli: h, pakai: 0 };
-    S.hp.pbAktif = id;
+    /* P84: Power Bank model yang sama bisa dibeli berkali-kali dengan UID unik (id, id#2, id#3, ...) */
+    var keyBaru = baseId;
+    if (S.hp.pbMilik[keyBaru]) {
+      var no = 2;
+      while (S.hp.pbMilik[baseId + '#' + no]) no++;
+      keyBaru = baseId + '#' + no;
+    }
+    S.hp.pbMilik[keyBaru] = { modelId: baseId, sisaMah: pb.mah, dibeli: S.hari, hargaBeli: h, pakai: 0 };
+    S.hp.pbAktif = keyBaru;
     var listPb = pbDipakaiList(S);
-    if (listPb.length < 5 && listPb.indexOf(id) < 0) listPb.push(id);
+    if (listPb.length < 5 && listPb.indexOf(keyBaru) < 0) listPb.push(keyBaru);
     S.hp.pbPasang = listPb.length > 0;
     S.hp.pbCas = false;
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + h;
-    return { ok: true, teks: pb.nama + ' dibeli (' + rp(h) + ') & terhubung (' + listPb.length + '/5 unit aktif)!' };
+    return { ok: true, uid: keyBaru, teks: pb.nama + ' dibeli (' + rp(h) + ') & terhubung (' + listPb.length + '/5 unit aktif)!' };
   }
   function pakaiPowerBank(S, id) {
     if (!S.hp || !S.hp.pbMilik || !S.hp.pbMilik[id]) return 'Belum punya Power Bank ini.';
@@ -2427,6 +2454,68 @@
     S.diri.rasaBersalah = Math.max(0, (S.diri.rasaBersalah || 0) - 20);
     return { ok: true, teks: 'Kamu menikahi ' + x.nama + ' (' + pk.nama + ', ' + rp(pk.biaya) + '). Selamat!' };
   }
+  /* ---------- P84 (Fase C): Tingkat Kebersihan, Mandi (Centong/Shower/Bathtub) & WC (Jongkok/Duduk) ---------- */
+  var ALAT_MANDI = [
+    { id: 'centong', nama: 'Bak Mandi & Gayung (Centong)', harga: 250000, bersih: 75, stamina: 4, stres: 4, ket: 'Mandi tradisional segar dengan bak air & gayung/centong' },
+    { id: 'shower', nama: 'Shower Modern + Water Heater', harga: 1350000, bersih: 92, stamina: 9, stres: 8, ket: 'Pancuran shower hangat, cepat bersih & bikin bugar' },
+    { id: 'bathtub', nama: 'Bathtub Porcelain Mewah', harga: 6800000, bersih: 100, stamina: 16, stres: 15, ket: 'Berendam busa hangat mewah, kebersihan 100% & anti stres' }
+  ];
+  var ALAT_WC = [
+    { id: 'jongkok', nama: 'WC Jongkok Keramik', harga: 450000, stamina: 2, ket: 'WC jongkok standar dengan bak air & gayung' },
+    { id: 'duduk', nama: 'WC Duduk Flush Modern', harga: 1850000, stamina: 5, ket: 'Kloset duduk nyaman dengan jet shower higienis' }
+  ];
+  function infoKamarMandi(S) {
+    if (!S || !S.rumah) return { mandi: 'centong', wc: 'jongkok', bisaUbah: false };
+    var hid = String(S.rumah.hunianId || ''), jns = S.rumah.jenis || 'kos';
+    var isKos = jns === 'kos';
+    if (isKos) {
+      /* Jika kos, fasilitas kamar mandi mengikuti jenis kosnya */
+      var eks = /eksklusif|vip|apart/i.test(hid);
+      var ac = /ac/i.test(hid);
+      return { mandi: eks ? 'shower' : ac ? 'shower' : 'centong', wc: (eks || ac) ? 'duduk' : 'jongkok', bisaUbah: false };
+    }
+    if (!S.rumah.kamarMandi) {
+      var mewah = /mewah|villa/i.test(hid) || S.rumah.tipe === 'mewah' || S.rumah.tipe === 'besar';
+      var apt = /apart|minimalis|cluster/i.test(hid) || jns === 'rumah';
+      S.rumah.kamarMandi = {
+        mandi: mewah ? 'bathtub' : apt ? 'shower' : 'centong',
+        wc: (mewah || apt) ? 'duduk' : 'jongkok'
+      };
+    }
+    return { mandi: S.rumah.kamarMandi.mandi || 'centong', wc: S.rumah.kamarMandi.wc || 'jongkok', bisaUbah: true };
+  }
+  function instalKamarMandi(S, kategori, id) {
+    var km = infoKamarMandi(S);
+    if (!km.bisaUbah) return 'Kamar mandi kos mengikuti tipe kosmu. Pindah ke kontrakan, apartemen, atau rumah sendiri untuk instal/ganti kamar mandi.';
+    var list = kategori === 'wc' ? ALAT_WC : ALAT_MANDI;
+    var item = list.filter(function (x) { return x.id === id; })[0];
+    if (!item) return 'Perlengkapan kamar mandi tidak dikenal.';
+    if (km[kategori] === id) return item.nama + ' sudah terpasang di kamar mandimu.';
+    var by = bayarBelanja(S, item.harga, 'Instal Kamar Mandi: ' + item.nama, 'bank');
+    if (by !== true) return by;
+    S.rumah.kamarMandi = S.rumah.kamarMandi || { mandi: km.mandi, wc: km.wc };
+    S.rumah.kamarMandi[kategori] = id;
+    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + item.harga;
+    return { ok: true, teks: '🛁 ' + item.nama + ' berhasil dipasang di kamar mandimu (' + rp(item.harga) + ')!' };
+  }
+  function mandi(S) {
+    if (!S || !S.diri) return 'Data karakter belum siap.';
+    var km = infoKamarMandi(S);
+    var mObj = ALAT_MANDI.filter(function (x) { return x.id === km.mandi; })[0] || ALAT_MANDI[0];
+    S.diri.kebersihan = batas(Math.max(S.diri.kebersihan || 0, mObj.bersih === 100 ? 100 : Math.min(100, (S.diri.kebersihan || 0) + mObj.bersih)));
+    S.diri.stamina = batas((S.diri.stamina || 0) + mObj.stamina);
+    if (g.KK_HIDUP && g.KK_HIDUP.ubahStres) g.KK_HIDUP.ubahStres(S, -mObj.stres);
+    return { ok: true, tipe: mObj.id, nama: mObj.nama, menit: mObj.id === 'bathtub' ? 25 : 15, teks: '🚿 Selesai mandi (' + mObj.nama + ')! Kebersihan ' + Math.round(S.diri.kebersihan) + '% & badan terasa segar!' };
+  }
+  function buangAir(S) {
+    if (!S || !S.diri) return 'Data karakter belum siap.';
+    var km = infoKamarMandi(S);
+    var wObj = ALAT_WC.filter(function (x) { return x.id === km.wc; })[0] || ALAT_WC[0];
+    S.diri.buangAir = 0;
+    S.diri.stamina = batas((S.diri.stamina || 0) + wObj.stamina);
+    return { ok: true, tipe: wObj.id, nama: wObj.nama, menit: 8, teks: '🚽 Selesai buang air di ' + wObj.nama + '! Perut lega & siap lanjut aktivitas.' };
+  }
+
   function faktorPromo(S) {
     /* P82 (Fase A): Mode Promo manual dihapus, diganti Sistem Keramaian Dinamis (Hari Rame / Normal / Sepi) */
     if (g.KK_DUNIA && g.KK_DUNIA.faktorKeramaian) return g.KK_DUNIA.faktorKeramaian(S);
@@ -3765,6 +3854,7 @@
     adalahPasangan: adalahPasangan, adalahIpar: adalahIpar, daftarPasangan: daftarPasangan, pasanganAktif: pasanganAktif, labelPeran: labelPeran,
     bayarNafkah: bayarNafkah, sisaHariNafkah: sisaHariNafkah, bayarCicilanHadiah: bayarCicilanHadiah, bayarKebutuhanKeluarga: bayarKebutuhanKeluarga, JALAN_KELUARGA: JALAN_KELUARGA, jalanKeluarga: jalanKeluarga, KATALOG_HADIAH: KATALOG_HADIAH, belikanHadiah: belikanHadiah, pinjamPasangan: pinjamPasangan, bayarUtangPasangan: bayarUtangPasangan, mintaBantuanPasangan: mintaBantuanPasangan, aturAktivitasKeluarga: aturAktivitasKeluarga, PENGINAPAN_LUAR: PENGINAPAN_LUAR, menginapLuar: menginapLuar,
     tambahKeluarga: tambahKeluarga, ubahTtlKeluarga: ubahTtlKeluarga, aturJajan: aturJajan, ENERGI: ENERGI, minumEnergi: minumEnergi, meTime: meTime, HIBURAN: HIBURAN, hiburanJalan: hiburanJalan, PAKET_NIKAH: PAKET_NIKAH, nikahiTeman: nikahiTeman, faktorPromo: faktorPromo, ubahNamaKeluarga: ubahNamaKeluarga, ubahStatusKeluarga: ubahStatusKeluarga, ceraiPasangan: ceraiPasangan,
+    ALAT_MANDI: ALAT_MANDI, ALAT_WC: ALAT_WC, infoKamarMandi: infoKamarMandi, instalKamarMandi: instalKamarMandi, mandi: mandi, buangAir: buangAir, pbBaseId: pbBaseId,
     kirimPesanKeluarga: kirimPesanKeluarga, belanjaPasarPokok: belanjaPasarPokok,
     aturLokasiKeluarga: aturLokasiKeluarga, beriBiayaKeluarga: beriBiayaKeluarga, hapusKeluarga: hapusKeluarga,
     hargaRumahTangga: hargaRumahTangga, beriRumahTangga: beriRumahTangga, makanDiRumah: makanDiRumah,

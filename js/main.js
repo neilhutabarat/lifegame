@@ -575,14 +575,17 @@
       if (S.npcDekatAktif) {
         chipBayar += '<span class="chip event bisa-tap" data-chipapp="npcDekat">👋 ' + esc((S.npcDekatAktif.nama || 'Seseorang').split(' ')[0]) + ' Mendekatimu!</span>';
       }
+      var evVisHud = (KAL && KAL.eventVisual) ? KAL.eventVisual(S.hari, S.menit) : null;
       var chipDunia = chipBayar + (d.sakit ? '<span class="chip libur bisa-tap" data-chipapp="apotek">Sakit: ' + esc(d.sakit.nama) + ' (Apotek & RS)</span>' : '') +
         (d.hiv ? '<span class="chip libur">HIV+ · ' + ((S.kesehatan && S.kesehatan.arvSampai >= S.hari) ? 'ARV Aktif' : 'Beli ARV di Apotek!') + '</span>' : '') +
         (d.kesehatan != null && d.kesehatan < 60 ? '<span class="chip libur">Kesehatan ' + Math.round(d.kesehatan) + '%</span>' : '') +
+        ((d.kebersihan != null && d.kebersihan < 25) ? '<span class="chip libur">🧼 Badan bau · Mandi</span>' : '') +
+        ((d.buangAir != null && d.buangAir >= 80) ? '<span class="chip libur">🚽 Kebelet ke WC</span>' : '') +
         (tunggakGaji > 0 ? '<span class="chip libur">Tunggakan Gaji ' + STAF.maksHariTunggakan(S, S.hari) + '/90 hr (' + rupiahPendek(tunggakGaji) + ')</span>' : '') +
         (S.rentalPs && S.rentalPs.aktif ? '<span class="chip event">Rental PS: ' + S.rentalPs.unit.length + ' bilik · ' + rupiah((S.rentalPs.hariIni.omzetSewa || 0) + (S.rentalPs.hariIni.omzetMinum || 0)) + '</span>' : '') +
         (kelSakit.length ? '<span class="chip libur">' + esc(kelSakit[0].nama) + ' sakit (' + esc(kelSakit[0].sakit.nama) + ')</span>' : '') +
         ((d.hb || 0) >= 85 && DIRI.pasanganAktif(S) ? '<span class="chip event">HB memuncak · Pulang bersama ' + esc(DIRI.pasanganAktif(S).nama) + '</span>' : '') +
-        (KAL.apakahRamadan(S.hari) ? '<span class="chip event">Bulan Ramadan</span>' : '') +
+        (evVisHud && evVisHud.label ? '<span class="chip event">' + esc(evVisHud.label) + '</span>' : (KAL.apakahRamadan(S.hari) ? '<span class="chip event">🌙 Bulan Ramadan</span>' : '')) +
         (KAL.tanggalKembar(S.hari) ? '<span class="chip event">Diskon ' + KAL.tanggalKembar(S.hari) + ' Shopee/Tokopedia</span>' : '') +
         (S.tutupAntre ? '<span class="chip libur">Jam tutup · selesaikan antrean</span>' : '') +
         (S.ojek.online ? '<span class="chip event">Narik ' + esc(S.ojek.mode === 'mobil' ? (S.ojek.platform === 'grab' ? 'GrabCar' : 'GoCar') : OJEK.platform(S.ojek.platform).nama) + ' · ' + S.ojek.hariIni.trip + ' order · ' + rupiah(S.ojek.hariIni.bersih) + '</span>' : '') +
@@ -1195,7 +1198,9 @@
     APPS.forEach(function (a) { if (map[a.id]) hasil.push(a); });
     return hasil;
   }
+  var hpDragReset = null;
   function bukaHP(nama) {
+    if (hpDragReset) hpDragReset();
     app.nama = nama || 'beranda';
     if (app.nama === 'kalender') return bukaKalender();
     /* Alias legacy agar semua chip notifikasi & tombol cepat lama tetap mulus */
@@ -2739,16 +2744,20 @@
 
     if (menuT === 'pb') {
       var pbListT = DIRI.pbDipakaiList ? DIRI.pbDipakaiList(S) : [];
-      return kepalaSub('🔋 Toko Power Bank', pbListT.length + '/5 aktif dipakai · Seri UNEED = Real Capacity 100%', 'aksi:tokoMenu:utama') + pesanApp() +
+      var pbMilikAll = (S.hp && S.hp.pbMilik) || {};
+      var pbKeysAll = Object.keys(pbMilikAll);
+      return kepalaSub('🔋 Toko Power Bank', pbListT.length + '/5 aktif dipakai · Bisa beli model sama berkali-kali', 'aksi:tokoMenu:utama') + pesanApp() +
         '<div class="grid-2">' + (N.daftarPowerBank || []).map(function (pb) {
-        var milikPb = S.hp && S.hp.pbMilik && S.hp.pbMilik[pb.id], aktPb = pbListT.indexOf(pb.id) >= 0;
-        var hJualPb = milikPb && DIRI.nilaiJualPowerBank ? DIRI.nilaiJualPowerBank(S, pb.id) : 0;
-        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag' + (pb.realCapacity ? ' promo' : '') + '">' + esc(pb.merek) + (pb.realCapacity ? ' REAL' : ' · ' + pb.wattOut + 'W') + '</span>' + (aktPb ? '<span class="ki-tag milik">Dipakai</span>' : milikPb ? '<span class="ki-tag milik">Punya</span>' : '') + '</div>' +
+        var unitSama = pbKeysAll.filter(function (k) { return (DIRI.pbBaseId ? DIRI.pbBaseId(k) : k.replace(/#\d+$/, '')) === pb.id; });
+        var jmlPunya = unitSama.length;
+        var aktAda = unitSama.some(function (k) { return pbListT.indexOf(k) >= 0; });
+        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag' + (pb.realCapacity ? ' promo' : '') + '">' + esc(pb.merek) + (pb.realCapacity ? ' REAL' : ' · ' + pb.wattOut + 'W') + '</span>' + (jmlPunya > 0 ? '<span class="ki-tag milik">' + (aktAda ? 'Dipakai · ' : '') + 'Punya ' + jmlPunya + '×</span>' : '') + '</div>' +
           '<b>' + esc(pb.nama) + '</b><small>' + pb.mah.toLocaleString('id-ID') + ' mAh · ' + pb.wattOut + 'W' + (pb.realCapacity ? ' · 100% Real' : ' · ~80% eff') + '</small>' +
           '<div class="ki-harga">' + rupiahPendek(pb.harga) + '</div></div>' +
-          '<div class="ki-aksi">' + (milikPb
-            ? '<button type="button" class="chip-tombol' + (aktPb ? ' pilih' : '') + '" data-aksi="togglePbUnit:' + pb.id + '">' + (aktPb ? 'Lepas' : 'Pakai') + '</button><button type="button" class="chip-tombol bahaya-kecil" data-aksi="jualPb:' + pb.id + '">Jual ' + rupiahPendek(hJualPb) + '</button>'
-            : '<button type="button" class="chip-tombol pilih" data-aksi="beliPb:' + pb.id + '-bank">Beli</button><button type="button" class="chip-tombol" data-aksi="beliPb:' + pb.id + '-kk">KK</button>') + '</div></div>';
+          '<div class="ki-aksi">' +
+            '<button type="button" class="chip-tombol pilih" data-aksi="beliPb:' + pb.id + '-bank">' + (jmlPunya > 0 ? '+ Beli Lagi' : 'Beli') + '</button>' +
+            '<button type="button" class="chip-tombol" data-aksi="beliPb:' + pb.id + '-kk">KK</button>' +
+          '</div></div>';
       }).join('') + '</div>';
     }
 
@@ -3097,11 +3106,13 @@
         '<div class="kartu-item"><div><span class="ki-tag milik">Original</span><b>🔋 Ganti Baterai Ori</b><small>Pulihkan Battery Health ke 100%</small><div class="ki-harga">' + rupiahPendek(320000 * sk) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="serviceHp:bat_ori">Ganti Ori</button></div></div>' +
         '<div class="kartu-item"><div><span class="ki-tag">OEM / KW</span><b>🔋 Ganti Baterai KW</b><small>Murah (BH 91%, lebih cepat susut)</small><div class="ki-harga">' + rupiahPendek(140000 * sk) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol" data-aksi="serviceHp:bat_kw">Ganti KW</button></div></div>' +
         '<div class="kartu-item"><div><span class="ki-tag ' + (S.hp.lcdRetak ? 'promo' : 'milik') + '">' + (S.hp.lcdRetak ? 'Retak!' : 'Normal') + '</span><b>📱 Ganti LCD Original</b><small>Perbaiki layar pecah/retak kembali mulus</small><div class="ki-harga">' + rupiahPendek(750000 * sk) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="serviceHp:lcd_ori">Service</button></div></div></div>' +
-        '<h3 class="subjudul">📡 Provider SIM & Sinyal (' + esc(sn.provider.nama) + ' · ' + (sn.hilang ? '📵 No Service' : '📶 ' + sn.teks) + ')</h3>' +
+        '<h3 class="subjudul">📡 Provider SIM & Nomor HP (' + esc(sn.provider.nama) + ' · ' + esc((S.hp && S.hp.nomor) || '0812-5600-0088') + ' · ' + (sn.hilang ? '📵 No Service' : '📶 ' + sn.teks) + ')</h3>' +
         '<div class="grid-2">' + EKO.PROVIDER_LIST.map(function (p) {
           var akt = e.provider === p.id;
           return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag' + (akt ? ' milik' : '') + '">' + (akt ? 'Aktif ✓' : 'Rp35rb') + '</span><span class="ki-tag">Desa ' + p.desa + '/4</span></div><b>' + esc(p.nama) + '</b><small>' + esc(p.ket) + '</small></div>' +
-            '<div class="ki-aksi">' + (akt ? '<small>Dipakai</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="gantiProvider:' + p.id + '">Ganti SIM</button>') + '</div></div>';
+            '<div class="ki-aksi">' + (akt
+              ? '<button type="button" class="chip-tombol" data-aksi="gantiProvider:' + p.id + '|baru">Ganti Nomor</button>'
+              : '<button type="button" class="chip-tombol pilih" data-aksi="gantiProvider:' + p.id + '">Ganti SIM</button>') + '</div></div>';
         }).join('') + '</div>';
     }
     if (sub === 'gadai') {
@@ -3404,12 +3415,12 @@
       '<p class="catatan">Gaji Rp1,2 juta ke atas membuat karyawan UMKM betah. BPJS, THR, uang makan, dan insentif semuanya opsional dan menambah kesetiaan. Jika kurir memakai motor pribadi, biaya bensin otomatis masuk ke insentif bulanan.</p>';
   }
 
-  /* ---------- aplikasi HP & Kuota (fokus pada perangkatmu: pulsa, kuota, WiFi, cas, PB, & APK) ---------- */
+  /* ---------- aplikasi HP & Kuota (rapi 4 tab tetap: SIM & Kuota, Charger, Power Bank, APK) ---------- */
   function layarGadget() {
     if (DIRI.siapkanCharger) DIRI.siapkanCharger(S);
     var tab = app.gadgetTab || 'data';
-    if (tab !== 'data' && tab !== 'apk' && tab !== 'pb' && tab !== 'charger' && tab !== 'second') tab = 'data';
-    var hm = DIRI.hpAktif(S), st = DIRI.infoStorageHp(S), wifi = DIRI.adaWifi(S);
+    if (tab !== 'data' && tab !== 'apk' && tab !== 'pb' && tab !== 'charger') tab = 'data';
+    var hm = DIRI.hpAktif(S), wifi = DIRI.adaWifi(S);
     var bat = Math.round((S.hp && S.hp.baterai) || 95), wfInfo = N.paketData.wifiRumah;
     var pbInfoG = DIRI.pbAktifInfo ? DIRI.pbAktifInfo(S) : null;
     var efAktif = DIRI.efekHp ? DIRI.efekHp(S, hm) : { gpsBonus: 0, kontenBonus: 0, prestiseBonus: 0, hematPersen: 0, tierLabel: 'Entry' };
@@ -3419,18 +3430,19 @@
     var casEf = DIRI.wattCasEfektif ? DIRI.wattCasEfektif(S) : { ok: true, watt: hm.watt, chWatt: hm.watt, hpWatt: hm.watt };
     var nmHpB = String(hm.nama || '').replace(/\s*\(Charger\s+\d+W\)/i, '');
     var html = kepalaApp('HP & Kuota', nmHpB + ' · ' + bat + '% · ' + (wifi ? 'WiFi' : (S.hp ? S.hp.kuota.toFixed(1).replace('.', ',') : 0) + ' GB')) +
-      '<div class="saldo-besar" style="background:#1e88e5"><small>' + esc(hm.merek + ' ' + nmHpB) + ' · ' + DIRI.labelPort(pHp) + ' · BH ' + bhHp + '%' + (S.hp.pbPasang && pbInfoG ? ' · 🔋 PB ' + pbInfoG.persen + '%' : '') + '</small><b>' + (S.hp.cas ? '⚡ Cas ' + casEf.watt + 'W · ' : '🔋 ') + bat + '% · ' + hm.mah.toLocaleString('id-ID') + 'mAh</b>' + persenBar(bat) + '</div>' +
-      '<div class="stat-grid-2" style="margin-bottom:6px"><div class="stat-box"><small>⚡ Charger Aktif · Daya Masuk</small><b>' + (casEf.ok ? (casEf.watt + 'W (Chg ' + casEf.chWatt + 'W / HP ' + casEf.hpWatt + 'W)') : '⚠️ Port Tidak Cocok!') + '</b></div>' +
-      '<div class="stat-box"><small>⏱️ Daya Tahan · 📡 GPS · 🎥 Konten</small><b>~' + jamAwet + ' jam · +' + Math.round(efAktif.gpsBonus * 100) + '% · +' + Math.round(efAktif.kontenBonus * 100) + '%</b></div></div>' +
-      '<div class="cat-strip">' +
-      '<button type="button" class="' + (S.hp.cas ? 'pilih' : '') + '" data-aksi="casHp:1">' + (S.hp.cas ? '⚡ Cabut (' + casEf.watt + 'W)' : (casEf.ok ? '🔌 Cas ' + casEf.watt + 'W' : '⚠️ Ganti Charger')) + '</button>' +
-      (pbInfoG ? '<button type="button" class="' + (S.hp.pbPasang ? 'pilih' : '') + '" data-aksi="togglePb:1">' + (S.hp.pbPasang ? '🔋 Cabut PB' : '🔋 Pakai PB ' + pbInfoG.persen + '%') + '</button>' : '') +
-      '<button type="button" data-aksi="bukaTokoMenu:hp">🛒 Beli HP</button>' +
-      '<button type="button" data-aksi="bukaTokoMenu:charger">🔌 Toko Charger</button></div>' +
-      catStrip('gadgetTab', [['data', '📶 Kuota'], ['charger', '🔌 Charger (' + Object.keys(S.hp.chargerMilik || {}).length + ')'], ['second', '🏪 HP Second'], ['pb', '🔋 Power Bank'], ['apk', '📲 APK']], tab) + pesanApp();
+      '<div class="saldo-besar" style="background:linear-gradient(135deg,#1565c0,#1e88e5)"><small>' + esc(hm.merek + ' ' + nmHpB) + ' · ' + DIRI.labelPort(pHp) + ' · BH ' + bhHp + '%' + (S.hp.pbPasang && pbInfoG ? ' · 🔋 PB ' + pbInfoG.persen + '%' : '') + '</small><b>' + (S.hp.cas ? '⚡ Cas ' + casEf.watt + 'W · ' : '🔋 ') + bat + '% · ' + hm.mah.toLocaleString('id-ID') + 'mAh</b>' + persenBar(bat) + '</div>' +
+      '<div class="stat-grid-2" style="margin-bottom:8px"><div class="stat-box"><small>⚡ Daya Cas · Tahan</small><b>' + (casEf.ok ? (casEf.watt + 'W · ~' + jamAwet + ' jam') : '⚠️ Port Beda') + '</b></div>' +
+      '<div class="stat-box"><small>📡 GPS · 🎥 Konten</small><b>+' + Math.round(efAktif.gpsBonus * 100) + '% · +' + Math.round(efAktif.kontenBonus * 100) + '%</b></div></div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">' +
+        '<button type="button" class="chip-tombol' + (S.hp.cas ? ' pilih' : '') + '" style="width:100%;justify-content:center" data-aksi="casHp:1">' + (S.hp.cas ? '⚡ Cabut Cas (' + casEf.watt + 'W)' : (casEf.ok ? '🔌 Cas HP (' + casEf.watt + 'W)' : '⚠️ Ganti Charger')) + '</button>' +
+        (pbInfoG
+          ? '<button type="button" class="chip-tombol' + (S.hp.pbPasang ? ' pilih' : '') + '" style="width:100%;justify-content:center" data-aksi="togglePb:1">' + (S.hp.pbPasang ? '🔋 Cabut PB' : '🔋 Pakai PB ' + pbInfoG.persen + '%') + '</button>'
+          : '<button type="button" class="chip-tombol" style="width:100%;justify-content:center" data-aksi="bukaTokoMenu:hp">🛒 Toko HP & Gadget</button>') +
+      '</div>' +
+      segTab('gadgetTab', [['data', '📶 SIM & Kuota'], ['charger', '🔌 Charger'], ['pb', '🔋 Power Bank'], ['apk', '📲 APK']], tab) + pesanApp();
     if (tab === 'charger') {
       var milikChKeys = Object.keys((S.hp && S.hp.chargerMilik) || {});
-      return html + '<div class="chip-baris" style="margin-bottom:8px"><button type="button" class="chip-tombol pilih" data-aksi="bukaTokoMenu:charger">🛒 Beli Charger Baru (Original / 3rd-Party)</button></div>' +
+      return html + '<div class="chip-baris" style="margin-bottom:8px"><button type="button" class="chip-tombol pilih" data-aksi="bukaTokoMenu:charger">🛒 Beli Charger Baru</button></div>' +
         '<div class="grid-2">' + milikChKeys.map(function (cid) {
           var c = DIRI.chargerModel(cid); if (!c) return '';
           var akt = S.hp.chargerAktif === cid, cocokPort = c.port === pHp;
@@ -3441,31 +3453,31 @@
             (milikChKeys.length > 1 ? '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="jualCharger:' + cid + '">Jual</button>' : '') + '</div></div>';
         }).join('') + '</div>';
     }
-    if (tab === 'second') {
-      var listSecG = DIRI.acakPasarHpSecond ? DIRI.acakPasarHpSecond(S) : [];
-      return html + '<div class="subapk-banner"><div><b>♻️ Konter HP Second Harian (' + listSecG.length + ' Unit)</b><small>Stok 100 unit acak di-refresh tiap hari. Filter lengkap ada di Toko Online.</small></div>' +
-        '<button type="button" class="chip-tombol pilih" data-aksi="bukaTokoMenu:second">Buka Toko ›</button></div>' +
-        (listSecG.length ? '<div class="grid-2">' + listSecG.slice(0, 12).map(function (u) {
-          var sudahS = !!(S.gadget && S.gadget[u.id]);
-          return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + esc(u.merek) + ' · ' + u.tahun + '</span><span class="ki-tag ' + (u.bh >= 90 ? 'milik' : 'promo') + '">BH ' + u.bh + '%</span></div>' +
-            '<b>' + esc(String(u.nama || '').replace(/\s*\(Charger\s+\d+W\)/i, '')) + '</b><small>' + esc(u.kondisi) + ' · ' + u.ram + '/' + u.storage + 'GB · ' + DIRI.labelPort(u.port) + '</small>' +
-            '<div class="ki-harga">' + rupiahPendek(u.harga) + '</div></div>' +
-            '<div class="ki-aksi">' + (sudahS ? '<small>Sudah punya ✓</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="beliHpSecond:' + u.uid + '-bank">Beli</button><button type="button" class="chip-tombol" data-aksi="beliHpSecond:' + u.uid + '-kk">KK</button>') + '</div></div>';
-        }).join('') + '</div>' : '<p class="catatan">Stok HP second hari ini habis.</p>');
-    }
     if (tab === 'data') {
-      var noHp = (S.hp && S.hp.nomor) || '081256000088';
+      var noHp = (S.hp && S.hp.nomor) || '0812-5600-0088';
       var masaAktif = (S.hp && S.hp.masaAktif != null) ? S.hp.masaAktif : (S.hari + 30);
       var sisaHariAktif = Math.max(0, masaAktif - S.hari), kuotaGb = S.hp ? (S.hp.kuota || 0) : 0;
+      var snG = (EKO && EKO.infoSinyal) ? EKO.infoSinyal(S) : { provider: { id: 'telkomsel', nama: 'Telkomsel' }, teks: '4G', hilang: false };
+      var provAktifId = (S.eko && S.eko.provider) || (snG.provider && snG.provider.id) || 'telkomsel';
       html += '<div class="stat-grid-2">' +
-        '<div class="stat-box"><small>SIM · Masa Aktif</small><b>' + esc(noHp) + ' (' + sisaHariAktif + ' hr)</b></div>' +
+        '<div class="stat-box"><small>SIM · ' + esc(snG.provider.nama) + ' (' + (snG.hilang ? '📵' : '📶 ' + snG.teks) + ')</small><b>' + esc(noHp) + ' (' + sisaHariAktif + ' hr)</b></div>' +
         '<div class="stat-box"><small>Pulsa · Kuota</small><b>' + rupiahPendek(S.hp.pulsa || 0) + ' · ' + kuotaGb.toFixed(2).replace('.', ',') + ' GB</b></div></div>' +
-        '<h3 class="subjudul">Isi Pulsa (Perpanjang Masa Aktif)</h3><div class="grid-2">' +
+        '<h3 class="subjudul">📡 Ganti Kartu Provider & Nomor HP (Rp35.000)</h3>' +
+        (EKO && EKO.PROVIDER_LIST ? '<div class="grid-2">' + EKO.PROVIDER_LIST.map(function (p) {
+          var aktP = provAktifId === p.id;
+          var prefContoh = (EKO.PREFIX_PROVIDER && EKO.PREFIX_PROVIDER[p.id]) ? EKO.PREFIX_PROVIDER[p.id].slice(0, 3).join(', ') : '';
+          return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag' + (aktP ? ' milik' : '') + '">' + (aktP ? 'Aktif ✓' : 'Rp35rb') + '</span><span class="ki-tag">' + esc(prefContoh) + '</span></div>' +
+            '<b>' + esc(p.nama) + '</b><small>' + esc(p.ket) + '</small></div>' +
+            '<div class="ki-aksi">' + (aktP
+              ? '<button type="button" class="chip-tombol" data-aksi="gantiProvider:' + p.id + '|baru">Nomor Baru</button>'
+              : '<button type="button" class="chip-tombol pilih" data-aksi="gantiProvider:' + p.id + '">Ganti SIM</button>') + '</div></div>';
+        }).join('') + '</div>' : '') +
+        '<h3 class="subjudul">💳 Isi Pulsa (Perpanjang Masa Aktif)</h3><div class="grid-2">' +
         N.paketData.pulsa.map(function (nom) {
           return '<div class="kartu-item"><div><b>Pulsa ' + (nom / 1000) + 'rb</b><div class="ki-harga">' + rupiah(nom) + '</div></div>' +
             '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="beliPulsa:' + nom + '-bank">Bank</button><button type="button" class="chip-tombol" data-aksi="beliPulsa:' + nom + '-dompet">Tunai</button></div></div>';
         }).join('') + '</div>' +
-        '<h3 class="subjudul">Paket Kuota Internet</h3><div class="grid-2">' +
+        '<h3 class="subjudul">🌐 Paket Kuota Internet</h3><div class="grid-2">' +
         N.paketData.kuota.map(function (pk) {
           return '<div class="kartu-item"><div><span class="ki-tag">+' + pk.gb + ' GB</span><b>' + esc(pk.nama.split(' (')[0]) + '</b><div class="ki-harga">' + rupiahPendek(pk.harga) + '</div></div>' +
             '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="beliKuota:' + pk.id + '-pulsa">Pulsa</button><button type="button" class="chip-tombol" data-aksi="beliKuota:' + pk.id + '-bank">Bank</button></div></div>';
@@ -3483,21 +3495,22 @@
         return html + '<p class="catatan">Belum punya Power Bank. Beli Power Bank 5.000–256.000 mAh (termasuk seri <b>UNEED Real Capacity 100%</b>) di <b>Toko Online</b>. Maksimal 5 unit bisa dipakai bersamaan!</p>' +
           '<div class="chip-baris"><button type="button" class="chip-tombol pilih" data-aksi="bukaTokoMenu:pb">🛒 Beli Power Bank</button></div>';
       }
-      return html + '<div class="cat-strip">' +
-        '<button type="button" class="' + (S.hp.pbAutoCas ? 'pilih' : '') + '" data-aksi="autoCasPb:1">' + (S.hp.pbAutoCas ? '✓ Auto Cas Rumah' : '⚡ Auto Cas Rumah') + '</button>' +
-        '<button type="button" class="' + (S.hp.pbCas ? 'pilih' : '') + '" data-aksi="casPb:1">' + (S.hp.pbCas ? 'Stop Cas Manual' : '🔌 Cas Semua PB') + '</button>' +
-        '<button type="button" data-aksi="bukaTokoMenu:pb">🛒 Tambah PB (' + pbListG.length + '/5)</button></div>' +
+      return html + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:8px">' +
+        '<button type="button" class="chip-tombol' + (S.hp.pbAutoCas ? ' pilih' : '') + '" style="justify-content:center" data-aksi="autoCasPb:1">' + (S.hp.pbAutoCas ? '✓ Auto Cas' : '⚡ Auto Cas') + '</button>' +
+        '<button type="button" class="chip-tombol' + (S.hp.pbCas ? ' pilih' : '') + '" style="justify-content:center" data-aksi="casPb:1">' + (S.hp.pbCas ? 'Stop Cas' : '🔌 Cas PB') + '</button>' +
+        '<button type="button" class="chip-tombol" style="justify-content:center" data-aksi="bukaTokoMenu:pb">🛒 Beli Lagi</button></div>' +
         '<div class="stat-grid-2"><div class="stat-box"><small>Dipakai Bersamaan</small><b>' + pbListG.length + ' / 5 Unit (' + (pbListG.length > 0 ? 'Aktif' : 'Standby') + ')</b></div>' +
         '<div class="stat-box"><small>' + (pbListG.length > 0 ? 'Total Daya Aktif' : 'Total Daya Milikmu') + '</small><b>' + Math.round(pbSumG.tampilSisaMah || 0).toLocaleString('id-ID') + ' / ' + Math.round(pbSumG.tampilTotalMah || 0).toLocaleString('id-ID') + ' mAh (' + (pbSumG.tampilPersen || 0) + '%)</b></div></div>' +
         '<div class="grid-2">' + milikKeys.map(function (pid) {
-        var pb = (N.daftarPowerBank || []).filter(function (x) { return x.id === pid; })[0]; if (!pb) return '';
+        var pb = DIRI.pbModel ? DIRI.pbModel(pid) : null; if (!pb) return '';
         var stPb = S.hp.pbMilik[pid], aktPb = pbListG.indexOf(pid) >= 0, pct = Math.round(((stPb.sisaMah || 0) / pb.mah) * 100);
         var hJual = DIRI.nilaiJualPowerBank ? DIRI.nilaiJualPowerBank(S, pid) : 0;
+        var unitTag = /#(\d+)$/.test(pid) ? ' (Unit ' + pid.match(/#(\d+)$/)[1] + ')' : '';
         return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag' + (pb.realCapacity ? ' promo' : '') + '">' + (pb.realCapacity ? 'REAL 100%' : pb.wattOut + 'W') + '</span>' + (aktPb ? '<span class="ki-tag milik">Dipakai</span>' : '') + '</div>' +
-          '<b>' + esc(pb.nama) + '</b><small>' + Math.round(stPb.sisaMah || 0).toLocaleString('id-ID') + ' / ' + pb.mah.toLocaleString('id-ID') + ' mAh (' + pct + '%)</small>' + persenBar(pct) + '</div>' +
+          '<b>' + esc(pb.nama + unitTag) + '</b><small>' + Math.round(stPb.sisaMah || 0).toLocaleString('id-ID') + ' / ' + pb.mah.toLocaleString('id-ID') + ' mAh (' + pct + '%)</small>' + persenBar(pct) + '</div>' +
           '<div class="ki-aksi">' +
-          '<button type="button" class="chip-tombol' + (aktPb ? ' pilih' : '') + '" data-aksi="togglePbUnit:' + pb.id + '">' + (aktPb ? 'Lepas' : 'Sambung') + '</button>' +
-          '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="jualPb:' + pb.id + '">Jual ' + rupiahPendek(hJual) + '</button></div></div>';
+          '<button type="button" class="chip-tombol' + (aktPb ? ' pilih' : '') + '" data-aksi="togglePbUnit:' + esc(pid) + '">' + (aktPb ? 'Lepas' : 'Sambung') + '</button>' +
+          '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="jualPb:' + esc(pid) + '">Jual ' + rupiahPendek(hJual) + '</button></div></div>';
       }).join('') + '</div>';
     }
     /* tab === 'apk' */
@@ -4014,7 +4027,7 @@
     else if (nama === 'beliGadget') { var pg2 = nilai.split('-'), gm2 = DIRI.gadgetModel(pg2[0]); if (gm2 && !(S.gadget && S.gadget[pg2[0]])) { var dG = DIRI.diskonToko(S, 'tokopedia'); return { ket: 'Beli ' + gm2.nama, nominal: dG ? Math.round(gm2.harga * (1 - dG) / 5000) * 5000 : gm2.harga }; } }
     else if (nama === 'beliCharger') { var pc2 = nilai.split('-'), cm2 = DIRI.chargerModel && DIRI.chargerModel(pc2[0]); if (cm2 && !(S.hp && S.hp.chargerMilik && S.hp.chargerMilik[pc2[0]])) return { ket: 'Beli Charger ' + cm2.nama, nominal: cm2.harga }; }
     else if (nama === 'beliHpSecond') { var ps2 = nilai.split('-'), listS2 = DIRI.acakPasarHpSecond ? DIRI.acakPasarHpSecond(S) : [], us2 = listS2.filter(function (x) { return x.uid === ps2[0]; })[0] || listS2[+ps2[0]]; if (us2) return { ket: 'HP Second: ' + us2.nama + ' (BH ' + us2.bh + '%)', nominal: us2.harga }; }
-    else if (nama === 'beliPb') { var ppb2 = nilai.split('-'), pbm2 = DIRI.pbModel(ppb2[0]); if (pbm2 && !(S.hp && S.hp.pbMilik && S.hp.pbMilik[ppb2[0]])) { var dP = DIRI.diskonToko(S, 'tokopedia'); return { ket: 'Beli Power Bank ' + pbm2.nama, nominal: dP ? Math.round(pbm2.harga * (1 - dP) / 5000) * 5000 : pbm2.harga }; } }
+    else if (nama === 'beliPb') { var ppb2 = nilai.split('-'), pbm2 = DIRI.pbModel(ppb2[0]); if (pbm2) { var dP = DIRI.diskonToko(S, 'tokopedia'); return { ket: 'Beli Power Bank ' + pbm2.nama, nominal: dP ? Math.round(pbm2.harga * (1 - dP) / 5000) * 5000 : pbm2.harga }; } }
     else if (nama === 'beliPulsa') { var pp2 = nilai.split('-'); if (+pp2[0] > 0) return { ket: 'Isi Pulsa ' + rupiah(+pp2[0]) + ' (+admin Rp1.500)', nominal: +pp2[0] + 1500 }; }
     else if (nama === 'beliKuota') { var pk2 = nilai.split('-'), pkt = (N.paketData && N.paketData.kuota || []).filter(function (x) { return x.id === pk2[0]; })[0]; if (pkt && pk2[1] !== 'pulsa') return { ket: 'Beli ' + pkt.nama, nominal: pkt.harga }; }
     else if (nama === 'token' && (app.meter || 'kos') === 'kos') { var tkK = USAHA.token(S, +nilai); if (tkK && tkK.bayar > 0) return { ket: 'Token Listrik PLN ' + rupiah(+nilai), nominal: tkK.bayar }; }
@@ -4359,7 +4372,7 @@
     }
     else if (nama === 'duniaTab') { app.duniaTab = nilai; app.pesan = ''; }
     else if (nama === 'serviceHp' && EKO) { var rsh = EKO.serviceHp(S, nilai); if (rsh && rsh.ok && rsh.menit) lompatWaktu(rsh.menit); hasilAksi(rsh && rsh.ok ? true : rsh, rsh && rsh.ok ? rsh.teks : ''); }
-    else if (nama === 'gantiProvider' && EKO) { var rgp = EKO.gantiProvider(S, nilai); hasilAksi(rgp && rgp.ok ? true : rgp, rgp && rgp.ok ? rgp.teks : ''); }
+    else if (nama === 'gantiProvider' && EKO) { var pgp = nilai.split('|'), rgp = EKO.gantiProvider(S, pgp[0], pgp[1] === 'baru'); hasilAksi(rgp && rgp.ok ? true : rgp, rgp && rgp.ok ? rgp.teks : ''); }
     else if (nama === 'gadai' && EKO) { var pgd = nilai.split('|'), rgd = EKO.gadaiBarang(S, pgd[0], pgd[1]); hasilAksi(rgd && rgd.ok ? true : rgd, rgd && rgd.ok ? rgd.teks : ''); }
     else if (nama === 'tebusGadai' && EKO) { var rtg = EKO.tebusGadai(S, nilai); hasilAksi(rtg && rtg.ok ? true : rtg, rtg && rtg.ok ? rtg.teks : ''); }
     else if (nama === 'pinjamPinjol' && EKO) { var rpj = EKO.pinjamPinjol(S, +nilai); hasilAksi(rpj && rpj.ok ? true : rpj, rpj && rpj.ok ? rpj.teks : ''); }
@@ -5374,6 +5387,7 @@
     var mnt = Math.max(5, cfg.menit || 15);
     S.aktAnim = {
       jenis: cfg.jenis || 'makan',
+      subTipe: cfg.subTipe || '',
       dest: cfg.dest || '',
       mobil: !!cfg.mobil,
       liter: cfg.liter || 0,
@@ -6363,6 +6377,30 @@
         : (' (Stamina pulih 100%' + (t.ac ? ', kamar AC sejuk' : '') + ').');
     toast('😴 Tidur ' + t.jam.toFixed(1).replace('.', ',') + ' jam · ' + ketBangun + ketKondisi + infoPb, 4000);
   }
+  function bukaAturKamarMandi() {
+    var km = DIRI.infoKamarMandi ? DIRI.infoKamarMandi(S) : { mandi: 'centong', wc: 'jongkok', bisaUbah: false };
+    var listM = DIRI.ALAT_MANDI || [], listW = DIRI.ALAT_WC || [];
+    var mInfo = listM.filter(function (x) { return x.id === km.mandi; })[0] || { nama: 'Bak Mandi & Centong' };
+    var wInfo = listW.filter(function (x) { return x.id === km.wc; })[0] || { nama: 'WC Jongkok' };
+    bukaLembar('diri',
+      kepala('🛠️ Perlengkapan Kamar Mandi', DIRI.tempat(S) + ' · ' + mInfo.nama + ' & ' + wInfo.nama) +
+      (!km.bisaUbah
+        ? '<p class="racik-pesan">Kamar mandi kos mengikuti tipe kos yang kamu sewa sekarang. Pindah ke kos lebih bagus, kontrakan, apartemen, atau rumah sendiri untuk bebas instal Shower, Bathtub, dan WC Duduk.</p>'
+        : '<p class="catatan">Pilih perlengkapan mandi & WC untuk diinstal di ' + esc(DIRI.tempat(S)) + '. Animasi mandi & buang air akan langsung menyesuaikan!</p>') +
+      '<h3 class="subjudul">🚿 Alat Mandi</h3><div class="grid-2">' + listM.map(function (a) {
+        var akt = km.mandi === a.id;
+        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag' + (akt ? ' milik' : '') + '">' + (akt ? 'Terpasang ✓' : rupiahPendek(a.harga)) + '</span></div>' +
+          '<b>' + esc(a.nama) + '</b><small>' + esc(a.ket) + '</small></div>' +
+          '<div class="ki-aksi">' + (akt ? '<small>Aktif ✓</small>' : (km.bisaUbah ? '<button type="button" class="chip-tombol pilih" data-diri="instalKm:mandi|' + a.id + '">Pasang</button>' : '<small>Ikut kos</small>')) + '</div></div>';
+      }).join('') + '</div>' +
+      '<h3 class="subjudul">🚽 Jenis WC / Toilet</h3><div class="grid-2">' + listW.map(function (w) {
+        var akt = km.wc === w.id;
+        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag' + (akt ? ' milik' : '') + '">' + (akt ? 'Terpasang ✓' : rupiahPendek(w.harga)) + '</span></div>' +
+          '<b>' + esc(w.nama) + '</b><small>' + esc(w.ket) + '</small></div>' +
+          '<div class="ki-aksi">' + (akt ? '<small>Aktif ✓</small>' : (km.bisaUbah ? '<button type="button" class="chip-tombol pilih" data-diri="instalKm:wc|' + w.id + '">Pasang</button>' : '<small>Ikut kos</small>')) + '</div></div>';
+      }).join('') + '</div>' +
+      '<div style="margin-top:10px"><button type="button" class="tombol-lain" data-diri="menuKarakter:1">‹ Kembali ke Menu Karakter</button></div>');
+  }
   function bukaAksiKarakterRumah() {
     var ag = (S.profil && S.profil.agama) || 'Islam';
     var ikIb = /katolik|kristen|protestan/i.test(ag) ? '⛪' : /hindu/i.test(ag) ? '🛕' : /buddha|konghucu/i.test(ag) ? '🏯' : '🕌';
@@ -6370,32 +6408,47 @@
     var usia = KAL.usia(S.hari, pr.tglLahir), tp = sinkronTampilan();
     var wBaju = HIDUP ? HIDUP.warnaBajuAktif(S) : null;
     var d = S.diri || {};
+    var diKos = d.posisi === 'kos';
     var bisaCar = MOBIL.siapPakai(S) && !MOBIL.pikap(S);
     var bisaMtr = MOTOR.siapPakai(S) && N.ojol.platform.some(function (p) { return OJEK.aktif(S, p.id); });
-    var krR = DUNIA.statusKeramaian ? DUNIA.statusKeramaian(S) : { ikon: '☀️', label: 'Normal' };
+    var km = DIRI.infoKamarMandi ? DIRI.infoKamarMandi(S) : { mandi: 'centong', wc: 'jongkok', bisaUbah: false };
+    var lblMandi = km.mandi === 'bathtub' ? 'Bathtub' : km.mandi === 'shower' ? 'Shower' : 'Bak & Centong';
+    var lblWc = km.wc === 'duduk' ? 'WC Duduk' : 'WC Jongkok';
+    var kyPct = Math.round(d.kenyang != null ? d.kenyang : 80);
+    var mnPct = Math.round(d.minum != null ? d.minum : 80);
+    var brPct = Math.round(d.kebersihan != null ? d.kebersihan : 85);
+    var wcPct = Math.round(d.buangAir != null ? d.buangAir : 15);
     var kartuAksi = function (cmd, ikon, judul, sub, primer) {
       return '<button type="button" class="kartu-item" data-diri="' + cmd + '" style="text-align:left;cursor:pointer' + (primer ? ';border-color:rgba(242,165,22,.6);background:rgba(242,165,22,.08)' : '') + '">' +
         '<div><b>' + ikon + ' ' + esc(judul) + '</b><small>' + esc(sub) + '</small></div></button>';
     };
     bukaLembar('diri',
-      kepala('Menu Karakter', DIRI.tempat(S)) +
+      kepala('Menu Karakter', diKos ? DIRI.tempat(S) : 'Di Luar · Jalanan') +
       '<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.65);border:1px solid rgba(40,30,20,.1);margin-bottom:10px">' +
         fotoWajah(srcPemain(), 54, null, S.namaPemain, pr.gender, usia, null, tp, wBaju) +
         '<div style="flex:1;min-width:0"><b style="font-size:15px">' + esc(S.namaPemain || 'Kamu') + '</b>' +
-        '<div style="font-size:11.5px;color:var(--tinta-pudar);font-weight:700;margin-top:2px">🍽️ ' + Math.round(d.lapar || 0) + '% · ⚡ ' + Math.round(d.stamina || 0) + '% · ❤️ ' + Math.round(d.kesehatan || 100) + '% · 💞 ' + Math.round(d.hb || 0) + '%</div></div>' +
+        '<div style="font-size:11.5px;color:var(--tinta-pudar);font-weight:700;margin-top:2px">🍽️ ' + kyPct + '% · 💧 ' + mnPct + '% · 🧼 ' + brPct + '% · 🚽 ' + wcPct + '%</div>' +
+        '<div style="font-size:11.5px;color:var(--tinta-pudar);font-weight:700;margin-top:1px">⚡ ' + Math.round(d.stamina || 0) + '% · ❤️ ' + Math.round(d.kesehatan == null ? 100 : d.kesehatan) + '% · 💞 ' + Math.round(d.hb || 0) + '%</div></div>' +
       '</div>' +
-      '<h3 class="subjudul" style="margin-top:4px">🍽️ Kebutuhan Dasar</h3>' +
+      '<h3 class="subjudul" style="margin-top:4px">🛁 Kebersihan & Kamar Mandi</h3>' +
       '<div class="grid-2">' +
-        kartuAksi('app:makan', '🍽️', 'Makan & Minum', 'Beli / pesan makanan & minuman', false) +
+        kartuAksi('mandi:1', km.mandi === 'bathtub' ? '🛁' : km.mandi === 'shower' ? '🚿' : '🪣', 'Mandi (' + lblMandi + ')', 'Kebersihan ' + brPct + '% → 100% (3×)', brPct < 45) +
+        kartuAksi('buangAir:1', '🚽', 'Buang Air (' + lblWc + ')', wcPct >= 60 ? 'Sudah kebelet (' + wcPct + '%)' : 'Kebutuhan WC ' + wcPct + '%', wcPct >= 65) +
+        (diKos ? kartuAksi('aturKm:1', '🛠️', 'Atur Kamar Mandi', km.bisaUbah ? 'Pasang Shower / Bathtub / WC Duduk' : 'Lihat fasilitas kos saat ini', false) : '') +
+        (!diKos ? kartuAksi('wargaSekitar:1', '👥', 'Orang di Sekitarmu', 'Sapa & kenalan warga sekitar', true) : '') +
+      '</div>' +
+      '<h3 class="subjudul">🍽️ Kebutuhan Dasar</h3>' +
+      '<div class="grid-2">' +
+        kartuAksi('app:makan', '🍽️', 'Makan & Minum', 'Kenyang ' + kyPct + '% · Minum ' + mnPct + '%', kyPct < 35) +
         kartuAksi('makan:air', '💧', 'Minum Air', 'Segarkan haus dengan cepat', false) +
-        kartuAksi('tidurMalam:1', '🛏️', 'Tidur Malam', 'Pulihkan stamina di ranjang', false) +
+        (diKos ? kartuAksi('tidurMalam:1', '🛏️', 'Tidur Malam', 'Pulihkan stamina di ranjang', false) : kartuAksi('pulang:1', '🏠', 'Pulang ke ' + DIRI.tempat(S), 'Kembali istirahat di tempat tinggal', false)) +
         kartuAksi('autoMakan:1', S.autoMakanMinum ? '✅' : '🍱', S.autoMakanMinum ? 'Auto Makan: Aktif' : 'Auto Makan: Mati', 'Otomatis makan saat lapar', !!S.autoMakanMinum) +
       '</div>' +
       '<h3 class="subjudul">👗 Penampilan & Santai</h3>' +
       '<div class="grid-2">' +
         kartuAksi('lemari:1', '👗', 'Lemari & Baju', 'Ganti pakaian & beli distro', true) +
         kartuAksi('istirahat:olahraga', '🏃', 'Olahraga', 'Jaga kebugaran & kesehatan', false) +
-        kartuAksi('meTime:1', '💆', 'Me-Time', 'Santai sejenak kurangi stres', false) +
+        (diKos ? kartuAksi('meTime:1', '💆', 'Me-Time', 'Santai di ranjang kurangi stres', false) : kartuAksi('bensinHud:1', '⛽', 'Isi BBM / SPBU', 'Isi bahan bakar kendaraanmu', false)) +
         kartuAksi('app:hobi', ikIb, 'Aktivitas & Hobi', 'Ibadah, game, hiburan & santai', false) +
       '</div>' +
       '<h3 class="subjudul">🛵 Mulai Kerja / Narik</h3>' +
@@ -6541,6 +6594,31 @@
     }
     if (nama === 'tidurJalan') { tutupLembar(); return tidurJalan(+nilai); }
     if (nama === 'bensinHud') { tutupLembar(); return popupBensin(); }
+    if (nama === 'menuKarakter') return bukaAksiKarakterRumah();
+    if (nama === 'aturKm') return bukaAturKamarMandi();
+    if (nama === 'instalKm') {
+      var pik = nilai.split('|'), rik = DIRI.instalKamarMandi ? DIRI.instalKamarMandi(S, pik[0], pik[1]) : 'Fitur belum siap.';
+      if (rik && rik.ok) { if (SUARA) SUARA.bunyi('beli'); simpan(); perbaruiHUD(true); toast(rik.teks, 2800); return bukaAturKamarMandi(); }
+      toast(rik || 'Gagal instal perlengkapan kamar mandi.', 2600); return bukaAturKamarMandi();
+    }
+    if (nama === 'mandi') {
+      var rmd = DIRI.mandi ? DIRI.mandi(S) : null;
+      if (rmd && rmd.ok) {
+        if (SUARA) SUARA.bunyi('tap');
+        var lblM = rmd.tipe === 'bathtub' ? '🛁 Berendam di Bathtub' : rmd.tipe === 'shower' ? '🚿 Mandi Pakai Shower' : '🪣 Mandi Bak & Centong';
+        return mulaiAktAnim({ jenis: 'mandi', subTipe: rmd.tipe, judul: lblM, sub: 'Membersihkan diri di kamar mandi (3×)', menit: rmd.menit || 15, pesanAkhir: rmd.teks });
+      }
+      return toast(rmd || 'Tidak bisa mandi sekarang.', 2400);
+    }
+    if (nama === 'buangAir') {
+      var rwc = DIRI.buangAir ? DIRI.buangAir(S) : null;
+      if (rwc && rwc.ok) {
+        if (SUARA) SUARA.bunyi('tap');
+        var lblW = rwc.tipe === 'duduk' ? '🚽 Buang Air (WC Duduk)' : '🚽 Buang Air (WC Jongkok)';
+        return mulaiAktAnim({ jenis: 'wc', subTipe: rwc.tipe, judul: lblW, sub: 'Sebentar di toilet (3×)', menit: rwc.menit || 6, pesanAkhir: rwc.teks });
+      }
+      return toast(rwc || 'Tidak bisa ke WC sekarang.', 2400);
+    }
     if (nama === 'makan') r = DIRI.makan(S, nilai);
     else if (nama === 'merokok') r = DIRI.merokok ? DIRI.merokok(S) : null;
     else if (nama === 'makanRumah') r = DIRI.makanDiRumah(S);
@@ -7215,33 +7293,57 @@
     app.bensinTarget = mobil ? 'mobil' : 'motor';
     var m = mobil ? S.mobil : S.motor;
     if (!m) return toast('Belum punya kendaraan.', 1800);
-    var switchTab = (punyaMtr && punyaMbl) ? '<div class="chip-baris" style="margin-bottom:8px"><button type="button" class="chip-tombol' + (!mobil ? ' pilih' : '') + '" data-hud="pilihKend:motor">🏍️ ' + esc(S.motor.nama) + '</button><button type="button" class="chip-tombol' + (mobil ? ' pilih' : '') + '" data-hud="pilihKend:mobil">🚗 ' + esc(S.mobil.nama) + '</button></div>' : '';
+    var switchTab = (punyaMtr && punyaMbl) ? '<div class="seg-tab" style="margin-bottom:10px">' +
+      '<button type="button" class="' + (!mobil ? 'pilih' : '') + '" data-hud="pilihKend:motor">🏍️ ' + esc(S.motor.nama.split(' ').slice(0, 2).join(' ')) + '</button>' +
+      '<button type="button" class="' + (mobil ? 'pilih' : '') + '" data-hud="pilihKend:mobil">🚗 ' + esc(S.mobil.nama.split(' ').slice(0, 2).join(' ')) + '</button></div>' : '';
     if (!mobil && m.bbm === 'listrik') {
-      return bukaLembar('hudBensin', kepala('Baterai motor listrik', m.nama) + switchTab +
-        '<div class="saldo-besar"><small>Daya baterai</small><b>' + Math.round(m.baterai || 0) + ' / ' + (m.jarakPenuh || 60) + ' km</b>' + persenBar((m.baterai || 0) / (m.jarakPenuh || 60) * 100) + '</div>' +
-        '<p class="catatan">Motor listrik dicas otomatis tiap malam di tempat tinggal.</p>');
+      var pctEvM = Math.round((m.baterai || 0) / (m.jarakPenuh || 60) * 100);
+      return bukaLembar('hudBensin', kepala('⚡ Baterai Motor Listrik', m.nama) + switchTab +
+        '<div class="saldo-besar" style="background:linear-gradient(135deg,#047857,#10b981)"><small>⚡ SPKLU & Daya Baterai · ' + pctEvM + '%</small><b>' + Math.round(m.baterai || 0) + ' / ' + (m.jarakPenuh || 60) + ' km</b>' + persenBar(pctEvM) + '</div>' +
+        '<p class="catatan">Motor listrik dicas otomatis tiap malam di tempat tinggal, hemat tanpa bensin dan bebas ngelitik.</p>');
     }
     var tangki = m.tangki || 40, isiL = mobil ? (Math.max(0, Math.min(1, Number(m.isi) || 0)) * tangki) : (Number(m.isi) || 0), kosong = Math.max(0, Math.round((tangki - isiL) * 10) / 10);
+    var pctTangki = Math.max(0, Math.min(100, Math.round(isiL / tangki * 100)));
+    var estKm = Math.round(isiL * (m.kml || (mobil ? 14 : 45)));
     var anjuran = m.bbm, ev = anjuran === 'listrik', sat = ev ? 'kWh' : 'L';
     var jenisList = ev ? ['listrik'] : anjuran === 'solar' ? ['solar'] : ['pertalite', 'pertamax', 'turbo'];
     var jenis = app.bbmPilih && jenisList.indexOf(app.bbmPilih) >= 0 ? app.bbmPilih : anjuran, h = MOTOR.hargaBbm(S, jenis);
-    var pilih = (ev ? [5, 10, 20, 30] : [1, 2, 5, 10, 20]).filter(function (l) { return l <= kosong + 0.01; });
-    bukaLembar('hudBensin', kepala(ev ? 'Cas mobil listrik' : 'Isi bensin', m.nama) + switchTab + (pesan ? '<p class="racik-pesan ' + (salah ? 'salah' : 'siap') + '">' + esc(pesan) + '</p>' : '') +
-      '<div class="saldo-besar"><small>' + (ev ? 'Daya baterai' : 'Isi tangki') + '</small><b>' + isiL.toFixed(1).replace('.', ',') + ' / ' + String(tangki).replace('.', ',') + ' ' + sat + '</b>' + persenBar(isiL / tangki * 100) + '</div>' +
-      (jenisList.length > 1 ? '<div class="seg-tab">' + jenisList.map(function (j) { return '<button type="button" class="' + (j === jenis ? 'pilih' : '') + '" data-hud="bbm:' + j + '">' + N.bbm.nama[j] + (j === anjuran ? ' ✓' : '') + '</button>'; }).join('') + '</div>' : '') +
-      (kosong < 0.2 ? '<p class="catatan">' + (ev ? 'Baterai sudah penuh.' : 'Tangki sudah penuh.') + '</p>' :
-      '<div class="bensin-grid">' + pilih.map(function (l) { return '<button type="button" class="chip-tombol" data-hud="isi:' + jenis + '-' + l + '">' + l + ' ' + sat + ' · ' + rupiahPendek(Math.round(l * h / 100) * 100) + '</button>'; }).join('') +
-        '<button type="button" class="chip-tombol pilih" data-hud="isi:' + jenis + '-penuh">Penuh (' + String(kosong).replace('.', ',') + ' ' + sat + ') · ' + rupiahPendek(Math.round(kosong * h / 100) * 100) + '</button></div>' +
-      '<div class="chip-baris" style="margin-top:8px;align-items:center"><input id="in-liter" class="input-teks" type="number" inputmode="decimal" min="0.5" max="' + kosong + '" step="0.5" placeholder="' + (ev ? 'Cas berapa kWh?' : 'Isi berapa liter?') + '" style="margin:0;flex:1"><button type="button" class="chip-tombol pilih" data-hud="isiLiter:' + jenis + '">' + (ev ? 'Cas' : 'Isi') + '</button></div>') +
+    var ketRon = { pertalite: 'RON 90 · Subsidi', pertamax: 'RON 92 · Bersih', turbo: 'RON 98 · Performa', solar: 'CN 48 · Diesel', listrik: 'SPKLU Fast DC' };
+    var warnaBbm = { pertalite: '#16a34a', pertamax: '#2563eb', turbo: '#dc2626', solar: '#ca8a04', listrik: '#059669' };
+    var nomPresets = ev ? [25000, 50000, 100000] : (mobil ? [50000, 100000, 200000, 300000] : [10000, 15000, 20000, 30000]);
+    var biayaPenuh = Math.round(kosong * h / 100) * 100;
+    bukaLembar('hudBensin', kepala(ev ? '⚡ SPKLU Mobil Listrik' : '⛽ SPBU Pertamina', m.nama) + switchTab + (pesan ? '<p class="racik-pesan ' + (salah ? 'salah' : 'siap') + '">' + esc(pesan) + '</p>' : '') +
+      '<div class="saldo-besar" style="background:' + (ev ? 'linear-gradient(135deg,#047857,#0ea5e9)' : 'linear-gradient(135deg,#b91c1c 0%,#dc2626 52%,#1d4ed8 100%)') + '">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;opacity:.92;font-weight:800"><span>' + (ev ? '⚡ SPKLU PLN FAST CHARGING' : '⛽ SPBU PERTAMINA · PASTI PAS') + '</span><span>~' + estKm + ' km</span></div>' +
+        '<b style="margin-top:4px">' + isiL.toFixed(1).replace('.', ',') + ' / ' + String(tangki).replace('.', ',') + ' ' + sat + ' (' + pctTangki + '%)</b>' +
+        persenBar(pctTangki) +
+      '</div>' +
+      (jenisList.length > 1 ? '<h3 class="subjudul" style="margin-top:8px">🛢️ Pilih Jenis BBM</h3><div style="display:grid;grid-template-columns:repeat(' + jenisList.length + ',1fr);gap:6px;margin-bottom:10px">' + jenisList.map(function (j) {
+        var hJ = MOTOR.hargaBbm(S, j), aktifJ = j === jenis, rec = j === anjuran;
+        return '<button type="button" class="kartu-item" data-hud="bbm:' + j + '" style="text-align:left;cursor:pointer;padding:8px 9px;border-width:2px;border-color:' + (aktifJ ? (warnaBbm[j] || '#dc2626') : 'rgba(0,0,0,.08)') + ';background:' + (aktifJ ? 'rgba(37,99,235,.07)' : 'rgba(255,255,255,.72)') + '">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center"><span style="width:9px;height:9px;border-radius:99px;background:' + (warnaBbm[j] || '#16a34a') + ';display:inline-block"></span>' + (rec ? '<span class="ki-tag milik" style="font-size:9px;padding:1px 5px">Anjuran ✓</span>' : '') + '</div>' +
+          '<b style="font-size:12.5px;margin-top:3px">' + esc(N.bbm.nama[j]) + '</b>' +
+          '<small style="font-size:10px">' + esc(ketRon[j] || '') + '</small>' +
+          '<div style="font-weight:800;font-size:12px;color:#0f172a;margin-top:3px">' + rupiah(hJ) + '/' + sat + '</div></button>';
+      }).join('') + '</div>' : '') +
+      (kosong < 0.2 ? '<p class="catatan">' + (ev ? '⚡ Baterai sudah penuh 100%.' : '⛽ Tangki BBM sudah penuh 100%.') + '</p>' :
+        '<div style="margin-bottom:8px"><button type="button" class="aksi" style="background:' + (ev ? '#059669' : '#dc2626') + ';box-shadow:0 3px 0 ' + (ev ? '#065f46' : '#991b1b') + '" data-hud="isi:' + jenis + '-penuh">' + (ev ? '⚡ Cas Penuh' : '⛽ Isi Full Tank') + ' (' + String(kosong).replace('.', ',') + ' ' + sat + ') · ' + rupiah(biayaPenuh) + '</button></div>' +
+        '<h3 class="subjudul" style="margin-top:4px">💵 Beli Cepat per Nominal</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">' +
+        nomPresets.map(function (rp) {
+          var ltEst = Math.min(kosong, Math.round((rp / h) * 10) / 10);
+          if (ltEst < 0.2) return '';
+          return '<button type="button" class="chip-tombol" style="justify-content:space-between;padding:8px 10px" data-hud="isiRp:' + jenis + '-' + rp + '"><b>' + rupiahPendek(rp) + '</b><small style="opacity:.8">~' + ltEst.toFixed(1).replace('.', ',') + ' ' + sat + '</small></button>';
+        }).join('') + '</div>' +
+        '<div class="chip-baris" style="margin-top:6px;align-items:center"><input id="in-liter" class="input-teks" type="number" inputmode="decimal" min="0.5" max="' + kosong + '" step="0.5" placeholder="' + (ev ? 'Atau ketik jumlah kWh...' : 'Atau ketik jumlah liter...') + '" style="margin:0;flex:1"><button type="button" class="chip-tombol pilih" data-hud="isiLiter:' + jenis + '">' + (ev ? 'Cas' : 'Isi') + '</button></div>') +
       (REAL && !ev ? (function () {
         var bl = (S.real && S.real.bbmLangka) || { aktif: false, barcodeMyPertamina: false, stokJerigen: 0 };
-        return '<div class="kartu-item" style="margin-top:8px"><div><div class="ki-top"><span class="ki-tag' + (bl.aktif ? ' promo' : ' milik') + '">' + (bl.aktif ? '🔥 BBM LANGKA & ANTRE!' : 'SPBU Normal') + '</span><span class="ki-tag">' + (bl.barcodeMyPertamina ? 'QR MyPertamina ✓' : 'Belum Barcode') + '</span></div>' +
+        return '<div class="kartu-item" style="margin-top:10px"><div><div class="ki-top"><span class="ki-tag' + (bl.aktif ? ' promo' : ' milik') + '">' + (bl.aktif ? '🔥 BBM LANGKA & ANTRE!' : 'SPBU Normal') + '</span><span class="ki-tag">' + (bl.barcodeMyPertamina ? 'QR MyPertamina ✓' : 'Belum Barcode') + '</span></div>' +
           '<b>⛽ MyPertamina & Bisnis BBM Eceran (Stok: ' + (bl.stokJerigen || 0) + ' L)</b><small>' + (bl.aktif ? 'BBM sedang langka! Antre jerigen Rp10,5rb/L lalu jual eceran Rp15,5rb/L (cuan +48%)!' : 'Daftar QR Subsidi Tepat MyPertamina gratis. Saat kelangkaan tiba, kamu bisa borong jerigen & jual cuan.') + '</small></div>' +
           '<div class="ki-aksi">' + (!bl.barcodeMyPertamina ? '<button type="button" class="chip-tombol pilih" data-hud="daftarMyPertamina">Daftar QR</button>' : '') +
           (bl.aktif ? '<button type="button" class="chip-tombol pilih" data-hud="beliJerigen:10">Antre 10L</button><button type="button" class="chip-tombol pilih" data-hud="beliJerigen:20">Antre 20L</button>' : '') +
           ((bl.stokJerigen || 0) > 0 ? '<button type="button" class="chip-tombol pilih" data-hud="jualJerigen">💰 Jual Eceran</button>' : '') + '</div></div>';
       })() : '') +
-      '<p class="catatan" style="margin-top:6px">' + (ev ? ('Tarif listrik SPKLU ' + rupiah(h) + ' per kWh. Mobil listrik tanpa bensin dan bebas ngelitik.') : (N.bbm.nama[jenis] + ' ' + rupiah(h) + ' per liter. Tanda ✓ = anjuran pabrik; bensin di bawah anjuran membuat mesin ngelitik.')) + '</p>');
+      '<p class="catatan" style="margin-top:6px">' + (ev ? ('Tarif listrik SPKLU ' + rupiah(h) + ' per kWh. Mobil listrik tanpa bensin dan bebas ngelitik.') : (N.bbm.nama[jenis] + ' ' + rupiah(h) + '/L. Tanda ✓ = anjuran pabrik; RON di bawah anjuran membuat mesin ngelitik.')) + '</p>');
   }
   function aksiHud(nama, nilai) {
     if (nama === 'pilihKend') { app.bensinTarget = nilai; app.bbmPilih = null; return popupBensin(); }
@@ -7280,6 +7382,11 @@
     if (nama === 'olahraga') { var rol = DIRI.istirahat(S, 'olahraga'); if (rol && rol.ok) { lompatWaktu(rol.menit); simpan(); perbaruiHUD(true); tutupLembar(); toast(rol.teks, 2600); return; } return popupHb(rol, true); }
     var jenis, liter;
     if (nama === 'isi') { var p = nilai.split('-'); jenis = p[0]; liter = p[1]; }
+    else if (nama === 'isiRp') {
+      var prp = nilai.split('-'); jenis = prp[0];
+      var nomRp = +prp[1] || 0, hRp = MOTOR.hargaBbm(S, jenis) || 10000;
+      liter = Math.max(0.5, Math.round((nomRp / hRp) * 10) / 10);
+    }
     else if (nama === 'isiLiter') { jenis = nilai; liter = $('in-liter') ? parseFloat($('in-liter').value) : 0; if (!(liter > 0)) return popupBensin('Masukkan jumlah yang valid dulu.', true); }
     var r = mobil ? MOBIL.isiBensin(S, jenis, liter) : MOTOR.isiBensin(S, jenis, liter);
     if (r && r.ok) {
@@ -7777,7 +7884,7 @@
     if (main && cwNow && cwNow.petir && !lembar && S.kec > 0 && Math.random() < 0.0025 && SUARA) SUARA.bunyi('petir');
     var trInfoAdg = (main && S.transit) ? transitLiveInfo(S.transit) : null;
     try {
-      ADEGAN.gambar(main ? { kota: S.kota, tierWilayah: HIDUP ? HIDUP.tierWilayah(S) : 'kota', agama: (S.profil && S.profil.agama) || 'Islam', warnaBaju: HIDUP ? HIDUP.warnaBajuAktif(S) : '#00aa13', biled: !!(S.motor && S.motor.modif && S.motor.modif.biled) || !!(S.mobil && S.mobil.modif && S.mobil.modif.biled), kabutAsap: !!(S.real && S.real.bencana && S.real.bencana.kabutAsap), cuacaInfo: cwNow, faseBulan: moonNow, ramadan: KAL.apakahRamadan(S.hari) > 0, lebaran: KAL.statusLebaran ? KAL.statusLebaran(S.hari) : 0, natal: KAL.apakahNatal ? KAL.apakahNatal(S.hari, S.menit) : false, tahunBaru: KAL.apakahMalamTahunBaru ? KAL.apakahMalamTahunBaru(S.hari, S.menit) : false, namaToko: S.namaToko || 'Kopi Kontainer', namaPemain: S.namaPemain || 'Kamu', gender: (S.profil && S.profil.gender) || 'cewek', tampilan: warnaTampilanHex(S.profil && S.profil.tampilan, (S.profil && S.profil.gender) || 'cewek'), berhentiSewa: !!(S.usaha && S.usaha.berhentiSewa), sakitPemain: !!S.diri.sakit, capekPemain: capekP, hbTinggi: hb >= 75, hamilPemain: !!(S.diri.hamil && S.diri.hamil.terdeteksi), keluargaRumah: kelDiRumah, hbAnim: S.hbRun ? { u: Math.min(1, 1 - S.hbRun.sisa / S.hbRun.total), isLong: !!S.hbRun.isLong, varian: S.hbRun.varian, nama: S.hbRun.nama, nama2: S.hbRun.nama2 || '', gB: S.hbRun.gB, gC: S.hbRun.gC || S.hbRun.gB } : null, kerjaAnim: S.kerjaRun ? { u: Math.min(1, 1 - S.kerjaRun.sisa / S.kerjaRun.total), kantor: S.kerjaRun.kantor, peran: S.kerjaRun.peran, pulang: S.kerjaRun.pulang } : null, aktAnim: S.aktAnim ? { u: Math.min(1, 1 - S.aktAnim.sisa / S.aktAnim.total), jenis: S.aktAnim.jenis, dest: S.aktAnim.dest, mobil: !!S.aktAnim.mobil, liter: S.aktAnim.liter, ev: !!S.aktAnim.ev, bbmNama: S.aktAnim.bbmNama, judul: S.aktAnim.judul, sub: S.aktAnim.sub } : null, posisi: S.diri.posisi, transit: S.transit ? { ke: S.transit.ke, u: trInfoAdg ? trInfoAdg.u : (1 - S.transit.sisa / S.transit.total), km: S.transit.km, kend: S.transit.kend, kmh: trInfoAdg ? trInfoAdg.kmh : 38, medan: trInfoAdg ? trInfoAdg.medan : 'kota', kondisi: trInfoAdg ? trInfoAdg.kondisi : 'mulus', lokSekarang: trInfoAdg ? trInfoAdg.lokSekarang : null, mult: S.transit.mult, bawaDus: !!S.transit.bawaDus, pindahWilayah: !!S.transit.pindahWilayah, tujuanNama: S.transit.tujuanNama || '', kantorNama: S.transit.kantorNama || '' } : null, ojek: OJEK.fase(S), travel: TRAVEL.fase(S), motorId: S.motor ? S.motor.id : null, motorWarna: S.motor ? (S.motor.warnaCat || null) : null, mobil: S.mobil ? { id: S.mobil.id, bentuk: S.mobil.bentuk, warnaCat: S.mobil.warnaCat || null } : null, rumah: S.rumah.jenis === 'rumah' ? S.rumah.tipe : null, hunianId: (S.rumah && S.rumah.hunianId) || 'kos_ac',
+      ADEGAN.gambar(main ? { kota: S.kota, tierWilayah: HIDUP ? HIDUP.tierWilayah(S) : 'kota', agama: (S.profil && S.profil.agama) || 'Islam', warnaBaju: HIDUP ? HIDUP.warnaBajuAktif(S) : '#00aa13', biled: !!(S.motor && S.motor.modif && S.motor.modif.biled) || !!(S.mobil && S.mobil.modif && S.mobil.modif.biled), kabutAsap: !!(S.real && S.real.bencana && S.real.bencana.kabutAsap), cuacaInfo: cwNow, faseBulan: moonNow, ramadan: KAL.apakahRamadan(S.hari) > 0, lebaran: KAL.statusLebaran ? KAL.statusLebaran(S.hari) : 0, natal: KAL.apakahNatal ? KAL.apakahNatal(S.hari, S.menit) : false, tahunBaru: KAL.apakahMalamTahunBaru ? KAL.apakahMalamTahunBaru(S.hari, S.menit) : false, evVis: KAL.eventVisual ? KAL.eventVisual(S.hari, S.menit) : null, namaToko: S.namaToko || 'Kopi Kontainer', namaPemain: S.namaPemain || 'Kamu', gender: (S.profil && S.profil.gender) || 'cewek', tampilan: warnaTampilanHex(S.profil && S.profil.tampilan, (S.profil && S.profil.gender) || 'cewek'), berhentiSewa: !!(S.usaha && S.usaha.berhentiSewa), sakitPemain: !!S.diri.sakit, capekPemain: capekP, hbTinggi: hb >= 75, hamilPemain: !!(S.diri.hamil && S.diri.hamil.terdeteksi), keluargaRumah: kelDiRumah, hbAnim: S.hbRun ? { u: Math.min(1, 1 - S.hbRun.sisa / S.hbRun.total), isLong: !!S.hbRun.isLong, varian: S.hbRun.varian, nama: S.hbRun.nama, nama2: S.hbRun.nama2 || '', gB: S.hbRun.gB, gC: S.hbRun.gC || S.hbRun.gB } : null, kerjaAnim: S.kerjaRun ? { u: Math.min(1, 1 - S.kerjaRun.sisa / S.kerjaRun.total), kantor: S.kerjaRun.kantor, peran: S.kerjaRun.peran, pulang: S.kerjaRun.pulang } : null, aktAnim: S.aktAnim ? { u: Math.min(1, 1 - S.aktAnim.sisa / S.aktAnim.total), jenis: S.aktAnim.jenis, subTipe: S.aktAnim.subTipe || '', dest: S.aktAnim.dest, mobil: !!S.aktAnim.mobil, liter: S.aktAnim.liter, ev: !!S.aktAnim.ev, bbmNama: S.aktAnim.bbmNama, judul: S.aktAnim.judul, sub: S.aktAnim.sub } : null, posisi: S.diri.posisi, transit: S.transit ? { ke: S.transit.ke, u: trInfoAdg ? trInfoAdg.u : (1 - S.transit.sisa / S.transit.total), km: S.transit.km, kend: S.transit.kend, kmh: trInfoAdg ? trInfoAdg.kmh : 38, medan: trInfoAdg ? trInfoAdg.medan : 'kota', kondisi: trInfoAdg ? trInfoAdg.kondisi : 'mulus', lokSekarang: trInfoAdg ? trInfoAdg.lokSekarang : null, mult: S.transit.mult, bawaDus: !!S.transit.bawaDus, pindahWilayah: !!S.transit.pindahWilayah, tujuanNama: S.transit.tujuanNama || '', kantorNama: S.transit.kantorNama || '' } : null, ojek: OJEK.fase(S), travel: TRAVEL.fase(S), motorId: S.motor ? S.motor.id : null, motorWarna: S.motor ? (S.motor.warnaCat || null) : null, mobil: S.mobil ? { id: S.mobil.id, bentuk: S.mobil.bentuk, warnaCat: S.mobil.warnaCat || null } : null, rumah: S.rumah.jenis === 'rumah' ? S.rumah.tipe : null, hunianId: (S.rumah && S.rumah.hunianId) || 'kos_ac',
         pindah: pindahAnim ? { u: (t - pindahAnim.mulai) / 3800, pikap: pindahAnim.pikap, warna: pindahAnim.warna } : null, barang: S.rumah.barang, tidur: !!S.tidurAnim, acNyala: !S.rumah.padam && DIRI.adaAc(S), menit: S.menit, buka: S.fase === 'buka' && !S.tutupSementara, kecepatan: S.kec, jalan: !lembar && S.kec > 0, pembeli: JUAL.semua(), wargaSekitar: (S.diri.posisi !== 'kos' && NPC && NPC.wargaSekitar) ? NPC.wargaSekitar(S) : [], dMenit: dMenit, ruangBawah: ruang, motorParkir: S.motor && ANTAR.waktu(S) >= (S.motorSibukSampai || 0) ? S.motor.id : null, staf: stafHadir.length, stafGender: stafHadir.map(function (k) { return k.gender || 'cewek'; }), anakBantu: anakDiKedai, hujan: DUNIA.hujanSekarang(S) ? (S.dunia.cuaca.banjir ? 2 : 1) : 0, kotor: S.dunia.kotor, tier: S.usaha.tier, kayu: USAHA.punya(S, 'kursiKayu'), padam: !USAHA.listrikNyala(S) }
         : { latarAwal: true, namaToko: 'The Driver', menit: 1050, buka: false, kecepatan: 1, jalan: true, pembeli: [], dMenit: 0 }, t);
     } catch (errAdg) { if (window.console && console.error) console.error('ADEGAN.gambar error:', errAdg); }
@@ -7974,38 +8081,51 @@
       var b = e.target.closest('[data-kec]'); if (!b) return;
       S.kec = +b.dataset.kec; perbaruiAksi(); simpan();
     };
-    /* hold and drag untuk menyusun ulang posisi ikon APK di HP */
+    /* hold and drag untuk menyusun ulang posisi ikon APK di HP (aman: tap normal tidak pernah terblokir) */
     var dragHp = null, tahanTimer = null, baruSeret = false;
+    hpDragReset = function () {
+      clearTimeout(tahanTimer);
+      if (dragHp && dragHp.el) dragHp.el.classList.remove('seret');
+      [].forEach.call(document.querySelectorAll('#hp-grid .hp-app.target-seret'), function (el) { el.classList.remove('target-seret'); });
+      dragHp = null;
+      baruSeret = false;
+    };
     $('lembar-isi').addEventListener('pointerdown', function (e) {
       var btn = e.target.closest('#hp-grid .hp-app');
       if (!btn || !S || app.nama !== 'beranda') return;
+      clearTimeout(tahanTimer);
+      baruSeret = false;
       var idAsal = btn.dataset.app, x0 = e.clientX, y0 = e.clientY;
+      dragHp = { id: idAsal, el: btn, x0: x0, y0: y0, siap: false };
       tahanTimer = setTimeout(function () {
-        dragHp = { id: idAsal, el: btn };
-        baruSeret = true;
+        if (!dragHp || dragHp.id !== idAsal) return;
+        dragHp.siap = true;
         btn.classList.add('seret');
-      }, 240);
-      dragHp = { id: idAsal, el: btn, x0: x0, y0: y0, aktif: false };
+      }, 520);
     });
     window.addEventListener('pointermove', function (e) {
       if (!dragHp) return;
-      if (!baruSeret && (Math.abs(e.clientX - dragHp.x0) > 10 || Math.abs(e.clientY - dragHp.y0) > 10)) {
-        clearTimeout(tahanTimer); dragHp = null; return;
+      var dx = Math.abs(e.clientX - dragHp.x0), dy = Math.abs(e.clientY - dragHp.y0);
+      if (!dragHp.siap && (dx > 10 || dy > 10)) {
+        clearTimeout(tahanTimer); dragHp = null; baruSeret = false; return;
       }
-      if (!baruSeret) return;
+      if (!dragHp.siap) return;
+      if (dx > 8 || dy > 8) baruSeret = true;
       var target = document.elementFromPoint(e.clientX, e.clientY);
       var kartu = target ? target.closest('#hp-grid .hp-app') : null;
       [].forEach.call(document.querySelectorAll('#hp-grid .hp-app.target-seret'), function (el) { el.classList.remove('target-seret'); });
       if (kartu && kartu.dataset.app !== dragHp.id) kartu.classList.add('target-seret');
     });
+    window.addEventListener('pointercancel', hpDragReset);
     window.addEventListener('pointerup', function (e) {
       clearTimeout(tahanTimer);
-      if (!dragHp) return;
-      if (baruSeret) {
-        dragHp.el.classList.remove('seret');
+      if (!dragHp) { baruSeret = false; return; }
+      var wasDrag = baruSeret;
+      if (dragHp.el) dragHp.el.classList.remove('seret');
+      [].forEach.call(document.querySelectorAll('#hp-grid .hp-app.target-seret'), function (el) { el.classList.remove('target-seret'); });
+      if (wasDrag) {
         var target = document.elementFromPoint(e.clientX, e.clientY);
         var kartu = target ? target.closest('#hp-grid .hp-app') : null;
-        [].forEach.call(document.querySelectorAll('#hp-grid .hp-app.target-seret'), function (el) { el.classList.remove('target-seret'); });
         if (kartu && kartu.dataset.app && kartu.dataset.app !== dragHp.id) {
           var list = susunApps().map(function (a) { return a.id; });
           var iAsal = list.indexOf(dragHp.id), iTujuan = list.indexOf(kartu.dataset.app);
@@ -8018,6 +8138,8 @@
           }
         }
         setTimeout(function () { baruSeret = false; }, 60);
+      } else {
+        baruSeret = false;
       }
       dragHp = null;
     });
@@ -8160,7 +8282,7 @@
       if (layar !== 'main') return;
       if (aksiCepatBuka) { aksiCepatBuka = false; kosLainnya = false; perbaruiAksi(); return; }
       var r = $('adegan').getBoundingClientRect(), kena = ADEGAN.ketuk(e.clientX - r.left, e.clientY - r.top);
-      if (kena === 'pemainRumah' && S.diri.posisi === 'kos') { e.preventDefault(); e.stopPropagation(); return bukaAksiKarakterRumah(); }
+      if ((kena === 'pemainRumah' && S.diri.posisi === 'kos') || (kena === 'pemainLuar' && S.diri.posisi !== 'kos')) { e.preventDefault(); e.stopPropagation(); return bukaAksiKarakterRumah(); }
       if (kena === 'pasanganRumah' && S.diri.posisi === 'kos') { e.preventDefault(); e.stopPropagation(); return bukaAksiPasanganRumah(); }
       if (kena && kena.indexOf('npcSekitar:') === 0 && S.diri.posisi !== 'kos') { e.preventDefault(); e.stopPropagation(); return bukaInteraksiNpc(kena.slice(11)); }
       if (kena === 'pembeli' && S.fase === 'buka') { e.preventDefault(); e.stopPropagation(); bukaRacik(); }
@@ -8186,7 +8308,7 @@
     requestAnimationFrame(putar);
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
       try {
-        navigator.serviceWorker.register('sw.js?v=101').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=104').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
       } catch (e) {}
     }
   }
