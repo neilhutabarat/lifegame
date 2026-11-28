@@ -1091,6 +1091,7 @@
       { id: 'kondom_durex', kat: 'kb', nama: 'Kondom Durex Extra Safe', kemasan: '1 kotak (isi 3)', harga: 35000, stokKb: 'kondom', isi: 3, ket: 'Pengaman premium (isi 3) ekstra nyaman & aman saat HB' },
       { id: 'pil_kb', kat: 'kb', nama: 'Pil KB Andalan', kemasan: '1 strip (28 hari)', harga: 18000, kbHari: 28, ket: 'Kontrasepsi harian efektif 28 hari mencegah kehamilan' },
       { id: 'suntik_kb', kat: 'kb', nama: 'Suntik KB 3 Bulan (Bidan / Klinik)', kemasan: '1× suntik (90 hari)', harga: 45000, kbHari: 90, ket: 'Perlindungan kontrasepsi jangka panjang selama 90 hari' },
+      { id: 'postinor2', kat: 'kb', nama: 'Postinor-2 (Kontrasepsi Darurat)', kemasan: '1 strip (2 tablet)', harga: 48000, postinor: true, ket: 'Pil kontrasepsi darurat diminum maksimal 72 jam (3 hari) setelah HB tanpa pengaman untuk mencegah kehamilan' },
       { id: 'testpack', kat: 'kb', nama: 'Test Pack Kehamilan Sensitif', kemasan: '1 strip', harga: 25000, cekHamil: true, ket: 'Cek kehamilan secara akurat di rumah' },
       { id: 'folamil', kat: 'vitamin', nama: 'Folamil Genio (Vitamin Ibu Hamil)', kemasan: '1 botol (30 kapsul)', harga: 145000, vitaminHamil: true, ket: 'Nutrisi asam folat & DHA untuk kesehatan ibu hamil dan janin' },
       { id: 'arv_hiv', kat: 'obat', nama: 'Terapi ARV (Antiretroviral) Bulanan', kemasan: '1 botol (30 hari)', harga: 250000, arvHari: 30, ket: 'Obat terapi rutin 30 hari untuk menjaga kesehatan & daya tahan tubuh bila terinfeksi HIV' }

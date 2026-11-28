@@ -279,27 +279,13 @@
     d.kec = 1; /* selalu 1,5x standar; waktu berhenti saat membuka menu HP / lembar */
     d.uang = d.uang || { laci: 0, merchant: 0 };
     if (typeof d.uang.dompet !== 'number') d.uang.dompet = 150000;
-    if (!d.bonusBank50jt && d.bank && typeof d.bank.saldo === 'number') {
-      d.bank.saldo += 50000000;
-      d.bank.mutasi = d.bank.mutasi || [];
-      d.bank.mutasi.unshift({ n: d.hari || 0, ket: 'Dana tambahan', jml: 50000000 });
-      d.bonusBank50jt = true;
-    }
+    /* P86 (Fix #1): Ekonomi realistis — tidak lagi memberikan hujan uang gratis ratusan juta pada permainan baru */
+    d.bonusBank50jt = true;
+    d.bonusBank200jt = true;
+    d.bonusBank500jt = true;
     if (!d.pemutihanKredit1) {
       d.kreditBuruk = false;
       d.pemutihanKredit1 = true;
-    }
-    if (!d.bonusBank200jt && d.bank && typeof d.bank.saldo === 'number') {
-      d.bank.saldo += 200000000;
-      d.bank.mutasi = d.bank.mutasi || [];
-      d.bank.mutasi.unshift({ n: d.hari || 0, ket: 'Tambahan modal', jml: 200000000 });
-      d.bonusBank200jt = true;
-    }
-    if (!d.bonusBank500jt && d.bank && typeof d.bank.saldo === 'number') {
-      d.bank.saldo += 500000000;
-      d.bank.mutasi = d.bank.mutasi || [];
-      d.bank.mutasi.unshift({ n: d.hari || 0, ket: 'Tambahan modal 500 juta', jml: 500000000 });
-      d.bonusBank500jt = true;
     }
     d.hariIni = d.hariIni || JUAL.hariBaru();
     d.hariIni.tanpaKembalian = d.hariIni.tanpaKembalian || 0;
@@ -1048,11 +1034,13 @@
     var listR = pr.gender === 'cowok' ? (K.rambutCowok || []) : (K.rambutCewek || []);
     var totHbProf = (S.riwayatHb && S.riwayatHb.total) || 0;
     var jmlPartnerHb = (S.riwayatHb && S.riwayatHb.daftar) ? S.riwayatHb.daftar.length : 0;
+    var skorCantikP = (pr.gender === 'cewek' && DIRI.skorKecantikan) ? DIRI.skorKecantikan(S) : 0;
     bukaLembar('atur',
       kepala('Pengaturan', k.nama + ' (' + thn + ')') +
       '<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">' + fotoWajah(srcPemain(), 60, null, S.namaPemain, pr.gender, usia, null, tp, (tp && tp.warnaBaju) || (HIDUP ? HIDUP.warnaBajuAktif(S) : null)) +
       '<div style="flex:1;min-width:0"><b>' + esc(S.namaPemain || 'Driver') + '</b><div style="font-size:12px;color:var(--tinta-pudar);font-weight:700">' + (pr.gender === 'cowok' ? 'Cowok' : 'Cewek') + ' · ' + usia + ' thn · ' + esc(pr.agama || 'Islam') + ' · ' + esc(pr.etnis || 'Jawa') + '</div>' +
-      '<div style="font-size:12px;color:#be185d;font-weight:800;margin-top:3px">❤️ Total HB: ' + totHbProf + ' kali' + (jmlPartnerHb ? (' · ' + jmlPartnerHb + ' partner') : '') + ' <button type="button" class="chip-tombol" style="padding:2px 8px;font-size:11px;margin-left:4px" data-diri="riwayatHb:1">📜 Riwayat HB</button></div></div></div>' +
+      '<div style="font-size:12px;color:#be185d;font-weight:800;margin-top:3px">❤️ Total HB: ' + totHbProf + ' kali' + (jmlPartnerHb ? (' · ' + jmlPartnerHb + ' partner') : '') + ' <button type="button" class="chip-tombol" style="padding:2px 8px;font-size:11px;margin-left:4px" data-diri="riwayatHb:1">📜 Riwayat HB</button>' +
+      (pr.gender === 'cewek' ? ' <button type="button" class="chip-tombol" style="padding:2px 8px;font-size:11px;margin-left:4px" data-diri="salon:1">💅 Pesona ' + skorCantikP + '/100</button>' : '') + '</div></div></div>' +
       '<details class="kartu-lipat"><summary>👤 Ubah Data & Tampilan Wajah Karakter</summary>' +
       '<div class="form-grid-2" style="margin-top:4px"><label class="form-lbl">Nama pemain<input id="in-pemain" class="input-teks" type="text" maxlength="24" value="' + esc(S.namaPemain || 'Driver') + '"></label>' +
       '<label class="form-lbl">Tanggal lahir<input id="in-ttl" class="input-teks" type="date" value="' + esc(pr.tglLahir || '2000-05-15') + '"></label></div>' +
@@ -2471,10 +2459,12 @@
           '<div class="chip-baris">' +
           (sedangBertamu ? '<button type="button" class="chip-tombol" data-aksi="tmPulangkan:1">👋 Antar Pulang</button>' : '<button type="button" class="chip-tombol pilih" data-aksi="tmUndang:' + x.id + '">🏠 Undang ke Rumah</button>') +
           '<button type="button" class="chip-tombol pilih" data-aksi="tmInteraksi:' + x.id + '|hubungi">💬 Hubungi</button><button type="button" class="chip-tombol" data-aksi="tmInteraksi:' + x.id + '|traktir">🍽️ Traktir Rp50rb</button><button type="button" class="chip-tombol pilih" data-aksi="bukaHadiah:teman|' + x.id + '">🎁 Hadiah</button><button type="button" class="chip-tombol bahaya-kecil" data-aksi="tmInteraksi:' + x.id + '|ribut">⚡ Ribut</button></div>' +
-          (lawanJenis && usiaD >= 18 ? '<div class="chip-baris"><button type="button" class="chip-tombol pilih" data-aksi="momenMesra:ciuman|teman|' + x.id + '">💋 Ciuman</button><button type="button" class="chip-tombol pilih" data-aksi="momenMesra:foreplay|teman|' + x.id + '">🔥 Foreplay</button>' +
+          (x.khianat ? '<div class="isbat peringatan" style="margin:6px 0"><b>💔 Luka Pengkhianatan:</b> ' + esc(x.nama) + ' kecewa berat atas insiden bersama ' + esc(x.khianat.targetNama || 'pasangannya') + '.<div style="margin-top:6px"><button type="button" class="chip-tombol pilih" data-aksi="tmInteraksi:' + x.id + '|minta_maaf">🙏 Minta Maaf Tulus</button></div></div>' : '') +
+          (!lawanJenis ? '<p class="catatan" style="margin:6px 0">🤝 Teman sesama jenis dapat naik menjadi <b>Sahabat</b> (≥70%). Di <b>100%</b>, sahabat sejati siap menawarkan bantuan dana saat kamu kesulitan keuangan!</p>' : '') +
+          (lawanJenis && usiaD >= 17 ? '<div class="chip-baris"><button type="button" class="chip-tombol pilih" data-aksi="momenMesra:ciuman|teman|' + x.id + '">💋 Ciuman</button><button type="button" class="chip-tombol pilih" data-aksi="momenMesra:foreplay|teman|' + x.id + '">🔥 Foreplay</button>' +
             (bisaHb ? (kdm > 0 ? '<button type="button" class="chip-tombol pilih" data-aksi="tmHb:' + x.id + '|1">❤️ HB Kondom (' + kdm + ')</button>' : '') + '<button type="button" class="chip-tombol" data-aksi="tmHb:' + x.id + '|0">❤️ HB Tanpa Kondom</button>' : '<small style="align-self:center">HB terbuka di atas ' + TEMAN.MIN_HB + '% atau saat HB 100%</small>') + '</div>' : '') +
           '<h3 class="subjudul">Status Hubungan</h3>' +
-          segTab('tmPeranUbah', ['teman', 'sahabat', 'pacar', 'mantan'].filter(function (r) { return r !== 'pacar' || lawanJenis; }).map(function (r) { return [x.id + '|' + r, TEMAN.PERAN[r]]; }), x.id + '|' + x.peran) +
+          segTab('tmPeranUbah', ['teman', 'sahabat', 'pacar', 'mantan'].filter(function (r) { return (r !== 'pacar' && r !== 'mantan') || lawanJenis; }).map(function (r) { return [x.id + '|' + r, TEMAN.PERAN[r]]; }), x.id + '|' + x.peran) +
           (lawanJenis && x.peran !== 'mantan' && bisaHb ? '<h3 class="subjudul">💍 Ajak Menikah</h3><div class="grid-2">' + DIRI.PAKET_NIKAH.map(function (pk) { return '<div class="kartu-item"><div><b>' + esc(pk.nama) + '</b><div class="ki-harga">' + rupiahPendek(pk.biaya) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="tmNikah:' + x.id + '|' + pk.id + '">Nikahi</button></div></div>'; }).join('') + '</div>' : '') +
           '<details class="kartu-lipat" style="margin-top:10px"><summary>✏️ Edit Profil (Nama, Tanggal Lahir & Hapus)</summary>' +
           '<div style="display:flex;gap:6px;align-items:center;margin-top:4px"><input id="in-tmn-' + x.id + '" class="input-teks" type="text" maxlength="24" style="margin:0;flex:1" value="' + esc(x.nama) + '"><button type="button" class="chip-tombol pilih" data-aksi="tmNama:' + x.id + '">Simpan Nama</button></div>' +
@@ -2582,13 +2572,14 @@
         kartuSubApk({ aksi: 'tokoMenu:tablap', warna: '#4f46e5', ikon: '💻', nama: 'Laptop & Tablet', sub: 'iPad · MacBook · ROG' }) +
         kartuSubApk({ aksi: 'tokoMenu:charger', warna: '#d97706', ikon: '🔌', nama: 'Toko Charger', sub: 'Original & GaN 10–120W' }) +
         kartuSubApk({ aksi: 'tokoMenu:pb', warna: '#059669', ikon: '🔋', nama: 'Power Bank', sub: '5.000–256.000 mAh' }) +
-        kartuSubApk({ aksi: 'tokoMenu:pulsa', warna: '#1e88e5', ikon: '📶', nama: 'Pulsa & Kuota', sub: 'Semua Operator · WiFi' }) +
+        kartuSubApk({ aksi: 'tokoMenu:pulsa', warna: '#1e88e5', ikon: '📶', nama: 'Pulsa & Kuota', sub: 'Semua Operator Seluler' }) +
+        kartuSubApk({ aksi: 'tokoMenu:wifi', warna: '#dc2626', ikon: '📡', nama: 'Instalasi WiFi', sub: 'IndiHome · Biznet · ICONNET', badge: S.rumah && S.rumah.wifi ? 'ON' : '', badgeHijau: true }) +
         '</div>' +
         '<div class="subapk-grup">🏠 Rumah, Baju, Game & Listrik</div>' +
         '<div class="subapk-grid">' +
         kartuSubApk({ aksi: 'tokoMenu:rumah', warna: '#8a5a2b', ikon: '🛋️', nama: 'Toko Furniture', sub: 'TV · AC · Kulkas · Kasur' }) +
         kartuSubApk({ aksi: 'tokoMenu:fashion', warna: '#ec407a', ikon: '👕', nama: 'Toko Baju & Sepatu', sub: 'Lokal · Global · Luxury' }) +
-        kartuSubApk({ aksi: 'bukaGameDari:toko', warna: '#00439c', ikon: '🎮', nama: 'Toko Game', sub: 'PS1–PS5 & Kaset Ori' }) +
+        kartuSubApk({ aksi: 'bukaGameDari:toko', warna: '#00439c', ikon: '🎮', nama: 'Toko Game', sub: '300 Game PS1–PS5 & PC' }) +
         kartuSubApk({ aksi: 'bukaPlnDari:toko', warna: '#00a2e9', ikon: '⚡', nama: 'Toko Listrik PLN', sub: 'Token & Tambah Daya', badge: S.rumah.padam ? '!' : '' }) +
         '</div>';
     }
@@ -2728,8 +2719,46 @@
             '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="beliKuota:' + pk.id + '-pulsa">Pulsa</button><button type="button" class="chip-tombol" data-aksi="beliKuota:' + pk.id + '-bank">Bank</button></div></div>';
         }).join('') + '</div>' +
         '<div class="kartu-item" style="margin-top:8px"><div class="ki-top"><span class="ki-tag ' + (S.rumah.wifi ? 'milik' : '') + '">' + (S.rumah.wifi ? 'WiFi Aktif' : 'Belum Pasang') + '</span></div>' +
-        '<b>' + esc(wfInfoT.nama) + '</b><small>Pasang ' + rupiahPendek(wfInfoT.pasang) + ' · ' + rupiahPendek(wfInfoT.hargaBulan) + '/bln</small>' +
-        '<div class="ki-aksi"><button type="button" class="chip-tombol' + (S.rumah.wifi ? ' bahaya-kecil' : ' pilih') + '" data-aksi="wifiRumah:1">' + (S.rumah.wifi ? 'Berhenti WiFi' : 'Pasang WiFi') + '</button></div></div>';
+        '<b>📡 Instalasi WiFi Rumah Multi-Provider</b><small>Pilih Telkom IndiHome, Biznet, MyRepublic, ICONNET, First Media, Oxygen, atau Starlink dengan harga terbaru ' + thnKini + '!</small>' +
+        '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="tokoMenu:wifi">Buka Menu WiFi ›</button></div></div>';
+    }
+
+    if (menuT === 'wifi') {
+      var GW = window.KK_GAME_WIFI || {};
+      var provs = GW.WIFI_PROVIDERS || [];
+      var wfAkt = DIRI.infoWifiAktif ? DIRI.infoWifiAktif(S) : null;
+      var provPilih = app.wifiProv || '';
+      if (!provPilih) {
+        return kepalaSub('📡 Instalasi WiFi Rumah (' + thnKini + ')', wfAkt ? ('Aktif: ' + wfAkt.nama + ' (' + wfAkt.mbps + ' Mbps)') : 'Belum pasang WiFi di ' + DIRI.tempat(S), 'aksi:tokoMenu:utama') + pesanApp() +
+          '<div class="kartu-hero" style="background:linear-gradient(135deg,#0f172a,#1e3a8a)"><small>Tarif & Kecepatan Otomatis Update Tahun ' + thnKini + '</small>' +
+          '<b>' + (wfAkt ? ('📡 ' + esc(wfAkt.nama) + ' · ' + rupiahPendek(wfAkt.hargaBulan) + '/bln') : 'Pilih Provider Fiber / Satelit Indonesia') + '</b>' +
+          (wfAkt ? '<small style="margin-top:4px">' + esc(wfAkt.ringkasanManfaat) + '</small>' : '') + '</div>' +
+          (wfAkt ? '<div class="chip-baris" style="margin-bottom:8px"><button type="button" class="chip-tombol bahaya-kecil" data-aksi="wifiRumah:1">🔌 Putus Langganan WiFi</button></div>' : '') +
+          '<div class="kartu-pesanan" style="padding:10px 12px;border-radius:12px;background:rgba(15,118,110,.08);margin-bottom:10px">' +
+          '<b>💡 Kegunaan Nyata WiFi di Rumah:</b><small style="display:block;margin-top:3px">• <b>Live Streaming & Konten HD (+18%–65%)</b> bebas kuota & penonton jauh lebih ramai<br>• <b>Kerja Remote & Freelance (+10%–35%)</b> tanpa lag<br>• <b>Download Game PC / PS4 / PS5</b> langsung gratis tanpa menguras kuota HP<br>• <b>Usaha Rental PS Online (+8%–28%)</b> & <b>CCTV Smart Home 24 jam</b> saat kamu kerja di jalan</small></div>' +
+          '<div class="subapk-grup">🏢 Pilih Provider Internet Indonesia</div><div class="subapk-grid">' +
+          provs.map(function (pv) {
+            var terkunci = thnKini < (pv.tahunRilis || 2020);
+            var sedang = wfAkt && wfAkt.provId === pv.id;
+            return kartuSubApk({ aksi: 'wifiProv:' + pv.id, warna: pv.warna, ikon: pv.ikon, nama: pv.nama.split(' (')[0], sub: terkunci ? ('Masuk ID ' + pv.tahunRilis) : (pv.paket.length + ' Paket · ' + thnKini), badge: sedang ? 'ON' : '', badgeHijau: true });
+          }).join('') + '</div>';
+      }
+      var pvObj = provs.filter(function (p) { return p.id === provPilih; })[0];
+      if (!pvObj) { app.wifiProv = ''; return layarToko(); }
+      var belumMasuk = thnKini < (pvObj.tahunRilis || 2020);
+      return kepalaSub(pvObj.ikon + ' ' + pvObj.nama, 'Daftar Paket & Harga Tahun ' + thnKini + ' · ' + pvObj.jangkauan, 'aksi:wifiProv:') + pesanApp() +
+        '<p class="catatan" style="margin:0 0 8px">' + esc(pvObj.ket) + '</p>' +
+        (belumMasuk
+          ? '<div class="isbat peringatan"><b>🗓️ Belum Tersedia di ' + thnKini + ':</b> ' + esc(pvObj.nama) + ' baru resmi hadir di Indonesia pada tahun <b>' + pvObj.tahunRilis + '</b>.</div>'
+          : '<div class="grid-2">' + pvObj.paket.map(function (pk) {
+              var inf = GW.infoPaketWifi(pvObj.id, pk.id, thnKini);
+              var aktP = wfAkt && wfAkt.provId === pvObj.id && wfAkt.paketId === pk.id;
+              return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag' + (aktP ? ' milik' : '') + '">' + inf.mbps + ' Mbps</span><span class="ki-tag">' + esc(inf.fup) + '</span></div>' +
+                '<b>' + esc(inf.nama) + '</b><small>' + esc(inf.ringkasanManfaat) + '</small>' +
+                '<div class="ki-harga">' + rupiah(inf.hargaBulan) + '<small>/bln</small></div>' +
+                '<small>Biaya pasang: ' + (inf.pasang > 0 ? rupiahPendek(inf.pasang) : 'Gratis') + '</small></div>' +
+                '<div class="ki-aksi">' + (aktP ? '<span class="ki-tag milik">Terpasang ✓</span>' : '<button type="button" class="chip-tombol pilih" data-aksi="pasangWifi:' + pvObj.id + '|' + pk.id + '">🛠️ Pasang</button>') + '</div></div>';
+            }).join('') + '</div>');
     }
 
     if (menuT === 'rumah') {
@@ -2846,19 +2875,26 @@
       return html;
     }
     if (tab === 'kaset') {
-      html += catStrip('gameKonsolFilter', [['semua', 'Semua'], ['ps1', 'PS1'], ['ps2', 'PS2'], ['ps3', 'PS3'], ['ps4', 'PS4'], ['ps5', 'PS5']], filterK);
+      html += catStrip('gameKonsolFilter', [['semua', 'Semua (300)'], ['ps1', 'PS1 (50)'], ['ps2', 'PS2 (50)'], ['ps3', 'PS3 (50)'], ['ps4', 'PS4 (50)'], ['ps5', 'PS5 (50)'], ['pc', '💻 PC (50)']], filterK);
+      var cariG = String(app.gameCari || '').trim().toLowerCase();
+      html += '<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="in-game-cari" class="input-teks" type="text" maxlength="28" style="margin:0;flex:1;padding:7px 10px" placeholder="Cari judul / genre game..." value="' + esc(app.gameCari || '') + '"><button type="button" class="chip-tombol pilih" data-aksi="gameCari:1">🔍</button>' + (cariG ? '<button type="button" class="chip-tombol" data-aksi="gameCari:reset">✕</button>' : '') + '</div>';
       var daftarG = (N.gameKonsol || []).filter(function (g) {
         if (filterK !== 'semua' && g.konsol !== filterK) return false;
         var milikG = !!(S.game && S.game.kaset && S.game.kaset[g.id]);
         var gT = +(g.tahun || 2020), gB = +(g.bulanRilis || 1);
-        return milikG || gT < thnGm || (gT === thnGm && gB <= blnGm);
+        var rilisOk = milikG || gT < thnGm || (gT === thnGm && gB <= blnGm);
+        if (!rilisOk) return false;
+        if (cariG && (g.nama + ' ' + (g.genre || '') + ' ' + g.konsol).toLowerCase().indexOf(cariG) < 0) return false;
+        return true;
       });
-      return html + '<div class="grid-2">' + daftarG.map(function (g) {
-        var milik = S.game && S.game.kaset && S.game.kaset[g.id], bisa = DIRI.bisaMainGame(S, g), hJual = milik ? DIRI.nilaiJualGame(S, g.id) : 0;
-        return '<div class="kartu-item' + (!bisa && !milik ? ' redup' : '') + '"><div><div class="ki-top"><span class="ki-tag">' + esc(g.konsol.toUpperCase()) + '</span><span class="ki-tag">+' + g.stamina + '⚡</span></div>' +
-          '<b>' + esc(g.nama) + '</b><small>' + esc(g.format) + '</small><div class="ki-harga">' + rupiahPendek(g.harga) + '</div></div>' +
-          '<div class="ki-aksi">' + (milik ? '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="jualGame:' + g.id + '">Jual ' + rupiahPendek(hJual) + '</button>' : '<button type="button" class="chip-tombol pilih" data-aksi="beliGame:' + g.id + '">Bank</button><button type="button" class="chip-tombol" data-aksi="beliGameKk:' + g.id + '">KK</button>') + '</div></div>';
-      }).join('') + '</div>';
+      var wfGm = DIRI.adaWifi && DIRI.adaWifi(S);
+      return html + '<p class="catatan" style="margin:0 0 6px">Menampilkan <b>' + daftarG.length + '</b> judul tersedia s.d. tahun ' + thnGm + (wfGm ? ' · 📡 WiFi aktif (download digital bebas kuota!)' : ' · 💡 Pasang WiFi Rumah agar beli game PC/PS4/PS5 tidak menyedot kuota HP') + '.</p>' +
+        '<div class="grid-2">' + daftarG.slice(0, 60).map(function (g) {
+          var milik = S.game && S.game.kaset && S.game.kaset[g.id], bisa = DIRI.bisaMainGame(S, g), hJual = milik ? DIRI.nilaiJualGame(S, g.id) : 0;
+          return '<div class="kartu-item' + (!bisa && !milik ? ' redup' : '') + '"><div><div class="ki-top"><span class="ki-tag">' + esc(g.konsol.toUpperCase()) + '</span><span class="ki-tag">+' + g.stamina + '⚡</span></div>' +
+            '<b>' + esc(g.nama) + '</b><small>' + esc(g.genre || g.format || '') + ' · ' + g.tahun + '</small><div class="ki-harga">' + rupiahPendek(g.harga) + '</div></div>' +
+            '<div class="ki-aksi">' + (milik ? '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="jualGame:' + g.id + '">Jual ' + rupiahPendek(hJual) + '</button>' : '<button type="button" class="chip-tombol pilih" data-aksi="beliGame:' + g.id + '">Bank</button><button type="button" class="chip-tombol" data-aksi="beliGameKk:' + g.id + '">KK</button>') + '</div></div>';
+        }).join('') + '</div>' + (daftarG.length > 60 ? '<p class="catatan">Gunakan filter platform (PS1–PS5 / PC) atau kotak pencarian untuk melihat semua ' + daftarG.length + ' judul.</p>' : '');
     }
     var kIds = Object.keys((S.game && S.game.konsol) || {}), gIds = Object.keys((S.game && S.game.kaset) || {});
     html += '<h3 class="subjudul">Konsol (' + kIds.length + ')</h3>' + (kIds.length ? '<div class="grid-2">' + kIds.map(function (id) {
@@ -2967,7 +3003,7 @@
               var sdhTmn = (S.teman || []).some(function (t) { return t.npcId === rk.npcId || t.nama === rk.nama; });
               return '<div style="display:flex;align-items:center;gap:7px;font-size:11.5px">' +
                 fotoWajah('', 28, null, rk.nama, rk.gender, rk.usia, 'teman', rk.tampilan, rk.tampilan && rk.tampilan.baju) +
-                '<div style="flex:1;min-width:0"><b>' + esc(rk.nama) + '</b> <span style="color:var(--tinta-pudar)">(' + (rk.gender === 'cowok' ? '♂' : '♀') + ' ' + rk.usia + ')</span>: ' + esc(rk.teks) + '</div>' +
+                '<div style="flex:1;min-width:0"><button type="button" data-diri="profilNpc:' + esc(rk.npcId || rk.nama) + '" style="background:none;border:none;padding:0;font:inherit;font-weight:800;color:var(--kontainer-tua);cursor:pointer;text-decoration:underline">' + esc(rk.nama) + '</button> <span style="color:var(--tinta-pudar)">(' + (rk.gender === 'cowok' ? '♂' : '♀') + ' ' + rk.usia + ')</span>: ' + esc(rk.teks) + '</div>' +
                 (sdhTmn ? '<span class="ki-tag milik">Teman ✓</span>' : '<button type="button" class="chip-tombol pilih" style="padding:2px 7px;font-size:10.5px" data-aksi="kenalanSosmed:' + esc(rk.npcId) + '">🤝 Kenalan</button>') +
                 '</div>';
             }).join('') + '</div>';
@@ -3068,7 +3104,7 @@
           '<small>Status Tuas MiChat · ' + (mcJasa.totalOrder || 0) + ' order selesai (' + rupiahPendek(mcJasa.totalHasil || 0) + ')</small>' +
           '<b>' + (mcJasa.online ? '🟢 ONLINE — Menunggu Order Klien' : '⚪ OFFLINE — Order Nonaktif') + '</b></div>' +
           '<div class="atur-baris"><div><b>🔌 Tuas Online Jasa MiChat</b><span>Notifikasi order hanya masuk saat sakelar ini aktif</span></div>' +
-          '<div><button type="button" class="chip-tombol' + (mcJasa.online ? ' pilih' : '') + '" data-aksi="mcToggleOnline:1">' + (mcJasa.online ? '🟢 ONLINE' : '⚪ OFFLINE') + '</button></div></div>' +
+          '<div style="display:flex;gap:4px"><button type="button" class="chip-tombol" data-diri="riwayatHb:michat">📜 Riwayat Jasa (' + ((S.riwayatHb && S.riwayatHb.michatTotal) || 0) + '×)</button><button type="button" class="chip-tombol' + (mcJasa.online ? ' pilih' : '') + '" data-aksi="mcToggleOnline:1">' + (mcJasa.online ? '🟢 ONLINE' : '⚪ OFFLINE') + '</button></div></div>' +
           '<h3 class="subjudul">💰 Tentukan Tarif per Sesi (Saat Ini: ' + rupiah(mcJasa.tarif || 500000) + ')</h3>' +
           '<div class="opsi-chip" style="margin-bottom:10px">' + ((NPC && NPC.PILIHAN_TARIF_MC) || [300000, 500000, 750000, 1000000, 1500000, 2500000, 5000000]).map(function (tf) {
             return '<button type="button" class="chip-tombol' + (mcJasa.tarif === tf ? ' pilih' : '') + '" data-aksi="mcSetTarif:' + tf + '">' + rupiahPendek(tf) + '</button>';
@@ -3583,7 +3619,12 @@
           '<div><b>🏥 ' + (bfKes.tahapIms === 2 ? 'Infeksi Menular Seksual (IMS) Kronis!' : 'Terdeteksi Gejala IMS Ringan') + '</b><br><small>' + (bfKes.tahapIms === 2 ? 'Segera jalani pengobatan antibiotik intensif sebelum memburuk menjadi kondisi permanen.' : 'Obati segera di Klinik Spesialis agar sembuh tuntas.') + '</small></div>' +
           '<button type="button" class="chip-tombol pilih" data-aksi="obatiIms:1">💊 Berobat (' + rupiahPendek(bfKes.tahapIms === 2 ? 1350000 : 450000) + ')</button></div>'
       : '';
-    var notifSakit = bannerIms + (daftarSakit.length ? ('<div class="isbat peringatan" style="margin-top:0;margin-bottom:8px"><b>⚠️ Sedang sakit:</b> ' +
+    var bannerHamilAborsi = (S.profil && S.profil.gender === 'cewek' && S.diri && S.diri.hamil)
+      ? '<div class="isbat peringatan" style="margin-top:0;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px">' +
+          '<div><b>🤰 Kehamilan Aktif (' + Math.max(1, Math.floor((S.hari - S.diri.hamil.mulai) / 7)) + ' minggu)</b><br><small>Konsumsi Folamil Genio untuk kesehatan janin. Opsi aborsi berisiko sangat tinggi (kesehatan anjlok, nyeri intim jangka panjang, hingga komplikasi fatal).</small></div>' +
+          '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="aborsiHamil:1">⚠️ Opsi Aborsi</button></div>'
+      : '';
+    var notifSakit = bannerIms + bannerHamilAborsi + (daftarSakit.length ? ('<div class="isbat peringatan" style="margin-top:0;margin-bottom:8px"><b>⚠️ Sedang sakit:</b> ' +
       daftarSakit.map(function (x) { return esc(x.nama) + ' (' + esc(x.sakit.nama) + ')'; }).join('; ') + '</div>') : '');
 
     if (sub === 'rs') {
@@ -4167,7 +4208,17 @@
       return { ket: 'Langganan Dating Plus (30 hari · 60 geser/hari)', nominal: 149000 };
     } else if (nama === 'obatiIms') {
       var thImsB = (S.butterfly && S.butterfly.tahapIms) || 1;
-      return { ket: 'Pengobatan Klinik Spesialis IMS (Tahap ' + thImsB + ')', nominal: thImsB >= 2 ? 1350000 : 450000 };
+      return { ket: 'Pengobatan Klinik Spesialis IMS (Tahap ' + thImsB + ')', nominal: thImsB >= 2 ? 950000 : 350000 };
+    } else if (nama === 'aborsiHamil') {
+      var uMgAb = (S.diri && S.diri.hamil) ? Math.max(1, Math.floor((S.hari - S.diri.hamil.mulai) / 7)) : 4;
+      return { ket: 'Tindakan Medis Aborsi (RISIKO SANGAT TINGGI)', nominal: uMgAb >= 12 ? 4500000 : 2500000, tanpaKredit: true };
+    } else if (nama === 'pasangWifi' && window.KK_GAME_WIFI) {
+      var pwf = String(nilai || '').split('|');
+      var infW = window.KK_GAME_WIFI.infoPaketWifi(pwf[0], pwf[1], KAL.tgl(S.hari).y);
+      if (infW) {
+        var bPsg = (S.rumah && S.rumah.wifi && S.rumah.wifiDetail && S.rumah.wifiDetail.provId === pwf[0]) ? 0 : infW.pasang;
+        return { ket: 'Instalasi WiFi ' + infW.nama + ' (' + infW.mbps + ' Mbps)', nominal: bPsg + infW.hargaBulan };
+      }
     }
     return null;
   }
@@ -4207,6 +4258,18 @@
     else if (nama === 'uninstalBarang') { var rub = DIRI.uninstalBarang ? DIRI.uninstalBarang(S, nilai) : 'Gagal.'; hasilAksi(rub && rub.ok ? true : rub, rub && rub.ok ? rub.teks : ''); }
     else if (nama === 'instalGudang') { var rig = DIRI.instalBarangGudang ? DIRI.instalBarangGudang(S, nilai) : 'Gagal.'; hasilAksi(rig && rig.ok ? true : rig, rig && rig.ok ? rig.teks : ''); }
     else if (nama === 'obatiIms') { var roim = DIRI.obatiIms ? DIRI.obatiIms(S) : 'Gagal.'; hasilAksi(roim && roim.ok ? true : roim, roim && roim.ok ? roim.teks : ''); }
+    else if (nama === 'aborsiHamil') {
+      var rab = DIRI.aborsiKehamilan ? DIRI.aborsiKehamilan(S) : 'Gagal.';
+      hasilAksi(rab && rab.ok ? true : rab, rab && rab.ok ? rab.teks : '');
+      if (rab && rab.fatal) cekKondisiKritisPemain();
+    }
+    else if (nama === 'wifiProv') { app.wifiProv = nilai || ''; app.pesan = ''; }
+    else if (nama === 'pasangWifi') {
+      var pwf2 = String(nilai || '').split('|');
+      var rwf2 = DIRI.pasangWifiProvider ? DIRI.pasangWifiProvider(S, pwf2[0], pwf2[1]) : 'Gagal.';
+      hasilAksi(rwf2 && rwf2.ok ? true : rwf2, rwf2 && rwf2.ok ? rwf2.teks : '');
+    }
+    else if (nama === 'gameCari') { app.gameCari = nilai === 'reset' ? '' : ($('in-game-cari') ? $('in-game-cari').value : ''); app.pesan = ''; }
     else if (nama === 'gameTab') { app.gameTab = nilai; app.pesan = ''; }
     else if (nama === 'gameKonsolFilter') { app.gameKonsolFilter = nilai; app.pesan = ''; }
     else if (nama === 'beliKonsol') hasilAksi(DIRI.beliKonsol(S, nilai, 'bank'), 'Konsol PlayStation sudah dipasang di ' + DIRI.tempat(S) + '.');
@@ -5687,6 +5750,9 @@
         tampilan: H.partnerTp || null
       }, {
         sumber: H.dariMichatJasa ? 'michat' : (H.sumber || 'hubungan'),
+        dariMichatJasa: !!H.dariMichatJasa,
+        tarif: H.rewardUang || 0,
+        isLong: !!H.isLong,
         pakaiKondom: !!H.pakaiKondom,
         berisiko: isRisky,
         sikapPasca: isRisky ? 'mau_gratis' : sikapPasca
@@ -6481,7 +6547,8 @@
       '<h3 class="subjudul">👗 Penampilan & Santai</h3>' +
       '<div class="grid-2">' +
         kartuAksi('lemari:1', '👗', 'Lemari & Baju', 'Ganti pakaian & beli 30 baju distro', true) +
-        kartuAksi('riwayatHb:1', '📜', 'Riwayat HB (' + ((S.riwayatHb && S.riwayatHb.total) || 0) + '×)', 'Daftar partner yang pernah HB', false) +
+        (pr.gender === 'cewek' ? kartuAksi('salon:1', '💅', 'Salon & Kecantikan (' + (DIRI.skorKecantikan ? DIRI.skorKecantikan(S) : 65) + ')', 'Skincare, kosmetik, potong & cat rambut', true) : '') +
+        kartuAksi('riwayatHb:1', '📜', 'Riwayat HB (' + ((S.riwayatHb && S.riwayatHb.total) || 0) + '×)', 'Daftar partner HB & jasa MiChat', false) +
         kartuAksi('istirahat:olahraga', '🏃', 'Olahraga', 'Jaga kebugaran & kesehatan', false) +
         (diKos ? kartuAksi('meTime:1', '💆', 'Me-Time', 'Santai di ranjang kurangi stres', false) : kartuAksi('bensinHud:1', '⛽', 'Isi BBM / SPBU', 'Isi bahan bakar kendaraanmu', false)) +
         kartuAksi('app:hobi', ikIb, 'Aktivitas & Hobi', 'Ibadah, game, hiburan & santai', false) +
@@ -6550,22 +6617,99 @@
         kartuT('tamuPulang:1', '👋', 'Pamit / Pulangkan', 'Akhiri kunjungan tamu', false) +
       '</div>');
   }
-  /* P85 (Fix #6): Daftar riwayat semua orang yang pernah HB dengan karakter */
-  function bukaRiwayatHb() {
-    var rw = (DIRI && DIRI.siapkanRiwayatHb) ? DIRI.siapkanRiwayatHb(S) : { total: 0, daftar: [] };
-    var list = rw.daftar || [];
+  /* P85 + P86 (Fix #6): Daftar riwayat HB terkelompok (Nama N×) + Riwayat Jasa MiChat + Tap nama NPC buka profil lengkap */
+  function bukaRiwayatHb(tabAwal) {
+    var tabR = tabAwal === 'michat' ? 'michat' : 'hb';
+    var rw = (DIRI && DIRI.siapkanRiwayatHb) ? DIRI.siapkanRiwayatHb(S) : { total: 0, daftar: [], michatTotal: 0, michatDaftar: [] };
+    var list = tabR === 'michat' ? (rw.michatDaftar || []) : (rw.daftar || []);
     bukaLembar('diri',
-      kepala('📜 Riwayat Partner HB', 'Total ' + (rw.total || 0) + ' kali · ' + list.length + ' orang tercatat') +
-      '<div class="kartu-hero" style="background:linear-gradient(135deg,#be185d,#e11d48);margin-bottom:10px"><small>Catatan Pribadi Karakter</small><b>❤️ Total HB: ' + (rw.total || 0) + ' kali (' + list.length + ' Partner)</b></div>' +
+      kepala('📜 Riwayat HB & Jasa MiChat', 'HB: ' + (rw.total || 0) + '× · Jual Jasa MiChat: ' + (rw.michatTotal || 0) + '×') +
+      '<div class="opsi-chip" style="margin-bottom:10px">' +
+        '<button type="button" class="chip-tombol' + (tabR === 'hb' ? ' pilih' : '') + '" data-diri="riwayatHb:hb">❤️ Riwayat HB (' + (rw.total || 0) + '×)</button>' +
+        '<button type="button" class="chip-tombol' + (tabR === 'michat' ? ' pilih' : '') + '" data-diri="riwayatHb:michat">💚 Riwayat Jasa MiChat (' + (rw.michatTotal || 0) + '×)</button>' +
+      '</div>' +
+      '<div class="kartu-hero" style="background:' + (tabR === 'michat' ? 'linear-gradient(135deg,#047857,#10b981)' : 'linear-gradient(135deg,#be185d,#e11d48)') + ';margin-bottom:10px">' +
+        '<small>Ketuk nama karakter untuk membuka profilnya</small>' +
+        '<b>' + (tabR === 'michat' ? ('💚 Total Jual Jasa: ' + (rw.michatTotal || 0) + ' kali (' + list.length + ' Klien)') : ('❤️ Total HB: ' + (rw.total || 0) + ' kali (' + list.length + ' Partner)')) + '</b></div>' +
       (list.length
         ? list.map(function (p) {
-            var badge = p.sikap === 'mau_gratis' ? '<span class="ki-tag promo">🔥 Sering Ajak Santai</span>' : '<span class="ki-tag milik">💝 Makin Perhatian</span>';
-            return '<div class="meet-kartu">' + fotoWajah('', 48, '#e11d48', p.nama, p.gender, p.usia || 24, 'teman', p.tampilan, p.tampilan && p.tampilan.baju) +
-              '<div class="meet-info"><b>' + esc(p.nama) + ' (' + (p.gender === 'cowok' ? '♂' : '♀') + ' ' + (p.usia || 24) + ' thn)</b>' +
-              '<small>Jumlah: <b>' + (p.jumlah || 1) + '×</b> · Terakhir: ' + namaTanggal(p.terakhirHari || S.hari) + ' · Via ' + esc(p.sumber || 'hubungan') + '</small>' +
+            var badge = tabR === 'michat'
+              ? ('<span class="ki-tag milik">💸 ' + rupiahPendek(p.totalTarif || 0) + '</span>')
+              : (p.sikapPasca === 'mau_gratis' || p.sikap === 'mau_gratis' ? '<span class="ki-tag promo">🔥 Sering Ajak Santai</span>' : '<span class="ki-tag milik">💝 Makin Perhatian</span>');
+            return '<div class="meet-kartu" style="cursor:pointer" data-diri="profilNpc:' + esc(p.id || p.nama) + '">' +
+              fotoWajah('', 48, tabR === 'michat' ? '#10b981' : '#e11d48', p.nama, p.gender, p.usia || 24, 'teman', p.tampilan, p.tampilan && p.tampilan.baju) +
+              '<div class="meet-info"><b>' + esc(p.nama) + ' <span style="color:#e11d48">' + (p.jumlah || 1) + '×</span></b>' +
+              '<small>' + (p.gender === 'cowok' ? '♂' : '♀') + ' ' + (p.usia || 24) + ' thn · Terakhir: ' + namaTanggal(p.terakhirHari || S.hari) + ' · Tap profil ›</small>' +
               '<div class="chip-baris" style="margin-top:4px">' + badge + '</div></div></div>';
           }).join('')
-        : '<p class="catatan">Belum ada riwayat HB. Daftar partner akan otomatis tercatat di sini agar kamu selalu ingat dengan siapa saja pernah berhubungan.</p>'));
+        : '<p class="catatan">' + (tabR === 'michat' ? 'Belum ada riwayat penjualan jasa MiChat.' : 'Belum ada riwayat HB tercatat.') + '</p>'));
+  }
+  /* P86 (Fix #6): Tap nama NPC di mana saja -> buka Profil Karakter NPC lengkap */
+  function bukaProfilNpc(idOrNama) {
+    if (!idOrNama || !S) return;
+    var q = String(idOrNama);
+    var tmn = (S.teman || []).filter(function (t) { return t.id === q || t.npcId === q || t.nama === q; })[0];
+    if (tmn) {
+      app.temanDetailId = tmn.id;
+      app.pesan = '';
+      return bukaHP('teman');
+    }
+    var npc = NPC && NPC.byId ? NPC.byId(q) : null;
+    if (!npc && S.riwayatHb) {
+      var fromRw = (S.riwayatHb.daftar || []).concat(S.riwayatHb.michatDaftar || []).filter(function (r) { return r.id === q || r.nama === q; })[0];
+      if (fromRw) npc = { id: fromRw.id, nama: fromRw.nama, gender: fromRw.gender, usia: fromRw.usia || 24, kerja: 'Kenalan', bio: 'Pernah bertemu denganmu sebelumnya.', tampilan: fromRw.tampilan };
+    }
+    if (!npc) return toast('Profil karakter tidak ditemukan.', 1800);
+    var rwC = (S.riwayatHb && S.riwayatHb.daftar || []).filter(function (r) { return r.id === npc.id || r.nama === npc.nama; })[0];
+    bukaLembar('npc',
+      kepala('👤 Profil Karakter', esc(npc.kerja || 'Warga') + ' · ' + (npc.gender === 'cowok' ? 'Cowok' : 'Cewek') + ' · ' + (npc.usia || 24) + ' thn') +
+      '<div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.78);border:1px solid rgba(0,0,0,.1);margin-bottom:10px">' +
+        fotoWajah('', 64, '#0284c7', npc.nama, npc.gender, npc.usia || 24, 'teman', npc.tampilan, npc.tampilan && npc.tampilan.baju) +
+        '<div style="flex:1;min-width:0"><b style="font-size:16px">' + esc(npc.nama) + '</b>' +
+        '<div style="font-size:12px;color:var(--tinta-pudar);margin-top:2px">💼 ' + esc(npc.kerja || 'Warga') + ' · Usia ' + (npc.usia || 24) + ' thn</div>' +
+        (rwC ? '<div style="font-size:12px;color:#be185d;font-weight:800;margin-top:2px">❤️ Pernah HB: ' + rwC.jumlah + '×</div>' : '') +
+        '<div style="font-size:12px;margin-top:4px">"' + esc(npc.bio || 'Senang bisa mengenalmu!') + '"</div></div></div>' +
+      '<div class="chip-baris">' +
+        (NPC && NPC.byId && NPC.byId(npc.id) ? '<button type="button" class="aksi" style="flex:1" data-diri="npcNgobrol:' + esc(npc.id) + '">💬 Ajak Ngobrol / Tambah Teman</button>' : '') +
+        '<button type="button" class="chip-tombol" data-tutup>Tutup</button>' +
+      '</div>');
+  }
+  /* P86 (Fix #10): Menu Salon, Skincare, Kosmetik & Rambut Dinamis (Khusus Pemain Cewek, 0-100) */
+  function bukaSalonKecantikan() {
+    if (!S || !S.profil || S.profil.gender !== 'cewek') return toast('Menu Salon & Kecantikan khusus untuk karakter cewek.', 2200);
+    var kc = DIRI.siapkanKecantikan ? DIRI.siapkanKecantikan(S) : { cantik: 65, mulus: 65, manis: 68, seksi: 60 };
+    var skor = DIRI.skorKecantikan ? DIRI.skorKecantikan(S) : 65;
+    var tpNow = sinkronTampilan();
+    var K = N.karakterOpsi || {};
+    var gayaRambutPil = app.salonRambut || tpNow.rambut || 'panjang';
+    var warnaRambutPil = app.salonWarna || tpNow.warnaRambut || 'hitam';
+    var listK = (DIRI.KATALOG_KECANTIKAN || []);
+    bukaLembar('diri',
+      kepala('💅 Salon, Skincare & Kecantikan', 'Skor Pesona: ' + skor + '/100 · Pengaruhi Karisma & Sosmed') +
+      '<div class="kartu-hero" style="background:linear-gradient(135deg,#db2777,#f472b6);margin-bottom:10px">' +
+        '<small>Status Kecantikan & Perawatan Diri (0–100)</small>' +
+        '<b>✨ Total Pesona: ' + skor + ' / 100</b></div>' +
+      '<div class="stat-grid-2" style="margin-bottom:10px">' +
+        '<div class="stat-box"><small>✨ Cantik · 🧴 Mulus</small><b>' + Math.round(kc.cantik) + '% · ' + Math.round(kc.mulus) + '%</b></div>' +
+        '<div class="stat-box"><small>🌸 Manis · 💃 Seksi</small><b>' + Math.round(kc.manis) + '% · ' + Math.round(kc.seksi) + '%</b></div>' +
+      '</div>' +
+      '<div class="kartu-pesanan" style="padding:10px;border-radius:12px;background:rgba(219,39,119,.06);margin-bottom:10px">' +
+        '<b>💇‍♀️ Pilih Gaya & Warna Rambut untuk Salon</b>' +
+        '<small style="display:block;margin-bottom:4px">Gaya Rambut (untuk layanan Potong & Styling):</small>' +
+        '<div class="opsi-chip" style="margin-bottom:6px">' + (K.rambutCewek || []).map(function (r) {
+          return '<button type="button" class="chip-tombol' + (gayaRambutPil === r.id ? ' pilih' : '') + '" data-diri="salonStyle:rambut|' + r.id + '">' + esc(r.nama) + '</button>';
+        }).join('') + '</div>' +
+        '<small style="display:block;margin-bottom:4px">Warna Cat Rambut (untuk layanan Pewarnaan / Balayage):</small>' +
+        '<div class="swatch-baris">' + (K.warnaRambut || []).map(function (c) {
+          return '<button type="button" class="swatch' + (warnaRambutPil === c.id ? ' pilih' : '') + '" style="background:' + c.hex + '" title="' + esc(c.nama) + '" data-diri="salonStyle:warna|' + c.id + '"></button>';
+        }).join('') + '</div></div>' +
+      '<h3 class="subjudul">🧴 Produk Skincare, Kosmetik & Layanan Salon</h3><div class="grid-2">' +
+      listK.map(function (it) {
+        var extraArg = it.ubahRambut ? ('|' + gayaRambutPil) : it.ubahWarnaRambut ? ('|' + warnaRambutPil) : '';
+        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + esc(it.kat.toUpperCase()) + '</span></div>' +
+          '<b>' + esc(it.nama) + '</b><small>' + esc(it.ket) + '</small><div class="ki-harga">' + rupiahPendek(it.harga) + '</div></div>' +
+          '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-diri="rawatCantik:' + it.id + extraArg + '">Beli / Rawat</button></div></div>';
+      }).join('') + '</div>');
   }
   /* P85 (Fix #7): Pop-up hadiah spontan atau ajakan dari pacar / partner HB / gebetan PDKT */
   function bukaPopupHadiahMasuk() {
@@ -6655,7 +6799,21 @@
       }
       return toast(rng || 'Gagal mengobrol.', 2400);
     }
-    if (nama === 'riwayatHb') return bukaRiwayatHb();
+    if (nama === 'riwayatHb') return bukaRiwayatHb(nilai);
+    if (nama === 'profilNpc') return bukaProfilNpc(nilai);
+    if (nama === 'salon') return bukaSalonKecantikan();
+    if (nama === 'salonStyle') {
+      var pss = String(nilai || '').split('|');
+      if (pss[0] === 'rambut') app.salonRambut = pss[1];
+      else if (pss[0] === 'warna') app.salonWarna = pss[1];
+      return bukaSalonKecantikan();
+    }
+    if (nama === 'rawatCantik') {
+      var prc = String(nilai || '').split('|');
+      var rrc = DIRI.rawatKecantikan ? DIRI.rawatKecantikan(S, prc[0], prc[1] || '') : 'Gagal.';
+      if (rrc && rrc.ok) { if (SUARA) SUARA.bunyi('beli'); simpan(); perbaruiHUD(true); toast(rrc.teks, 3000); return bukaSalonKecantikan(); }
+      return toast(rrc || 'Gagal melakukan perawatan.', 2600);
+    }
     if (nama === 'hadiahMasukResp' && TEMAN) {
       var rhm = TEMAN.terimaHadiahMasuk ? TEMAN.terimaHadiahMasuk(S, nilai === '1') : 'Gagal.';
       tutupLembar();
@@ -6975,20 +7133,23 @@
       '<ellipse cx="23.5" cy="37.2" rx="3" ry="1.5" fill="rgba(244,114,142,' + (isBoy ? '0.18' : '0.32') + ')"/>' +
       '<ellipse cx="40.5" cy="37.2" rx="3" ry="1.5" fill="rgba(244,114,142,' + (isBoy ? '0.18' : '0.32') + ')"/>';
 
-    /* Mata & Alis */
-    var alisStroke = tp.alis === 'tebal' ? '1.9' : tp.alis === 'tipis' ? '0.95' : (isBoy ? '1.5' : '1.15');
-    var mataSvg = '<path d="M22.5 28.8 Q26 27.6 29.2 28.6 M34.8 28.6 Q38 27.6 41.5 28.8" fill="none" stroke="' + ramHex + '" stroke-width="' + alisStroke + '" stroke-linecap="round"/>';
+    /* Mata & Alis (P86 Fix #2: Lebih ekspresif, tampan & cantik dengan catchlight ganda & bulu mata halus) */
+    var alisStroke = tp.alis === 'tebal' ? '1.85' : tp.alis === 'tipis' ? '0.95' : (isBoy ? '1.55' : '1.15');
+    var mataSvg = '<path d="M22.2 28.5 Q26 27.2 29.4 28.4 M34.6 28.4 Q38 27.2 41.8 28.5" fill="none" stroke="' + ramHex + '" stroke-width="' + alisStroke + '" stroke-linecap="round"/>';
     if (gayaM === 'sipit') {
-      mataSvg += '<path d="M23 33.2 Q26 31.6 29 33.2 M35 33.2 Q38 31.6 41 33.2" fill="none" stroke="#1e1513" stroke-width="1.7" stroke-linecap="round"/>' +
-        '<circle cx="26" cy="33.3" r="1.4" fill="' + mataHex + '"/><circle cx="38" cy="33.3" r="1.4" fill="' + mataHex + '"/><circle cx="26.5" cy="32.8" r="0.5" fill="#fff"/><circle cx="38.5" cy="32.8" r="0.5" fill="#fff"/>';
+      mataSvg += '<path d="M22.8 33 Q26 31.3 29.2 33 M34.8 33 Q38 31.3 41.2 33" fill="none" stroke="#1e1513" stroke-width="1.75" stroke-linecap="round"/>' +
+        '<circle cx="26" cy="33.2" r="1.5" fill="' + mataHex + '"/><circle cx="38" cy="33.2" r="1.5" fill="' + mataHex + '"/><circle cx="26.5" cy="32.6" r="0.6" fill="#fff"/><circle cx="38.5" cy="32.6" r="0.6" fill="#fff"/>';
     } else if (gayaM === 'tajam') {
-      mataSvg += '<ellipse cx="26" cy="33" rx="3.1" ry="1.8" fill="#fff"/><circle cx="26.2" cy="33" r="1.7" fill="' + mataHex + '"/><circle cx="25.5" cy="32.2" r="0.6" fill="#fff"/>' +
-        '<ellipse cx="38" cy="33" rx="3.1" ry="1.8" fill="#fff"/><circle cx="37.8" cy="33" r="1.7" fill="' + mataHex + '"/><circle cx="37.2" cy="32.2" r="0.6" fill="#fff"/>' +
-        '<path d="M22.5 31.8 L29.5 32.5 M41.5 31.8 L34.5 32.5" stroke="#1b1311" stroke-width="1.45" stroke-linecap="round"/>';
+      mataSvg += '<ellipse cx="26" cy="33" rx="3.2" ry="1.9" fill="#fff"/><circle cx="26.2" cy="33" r="1.85" fill="' + mataHex + '"/><circle cx="26.2" cy="33.1" r="0.85" fill="#181214"/><circle cx="25.3" cy="32.1" r="0.72" fill="#fff"/><circle cx="27.1" cy="33.7" r="0.35" fill="#fff"/>' +
+        '<ellipse cx="38" cy="33" rx="3.2" ry="1.9" fill="#fff"/><circle cx="37.8" cy="33" r="1.85" fill="' + mataHex + '"/><circle cx="37.8" cy="33.1" r="0.85" fill="#181214"/><circle cx="37.0" cy="32.1" r="0.72" fill="#fff"/><circle cx="38.7" cy="33.7" r="0.35" fill="#fff"/>' +
+        '<path d="M22.2 31.5 L29.6 32.3 M41.8 31.5 L34.4 32.3" stroke="#1b1311" stroke-width="1.55" stroke-linecap="round"/>';
     } else {
-      var ryM = gayaM === 'bulat' ? '2.8' : (isBoy ? '2.0' : '2.5');
-      mataSvg += '<ellipse cx="26" cy="33" rx="3" ry="' + ryM + '" fill="#fff"/><circle cx="26.2" cy="33.1" r="1.95" fill="' + mataHex + '"/><circle cx="26.2" cy="33.2" r="0.85" fill="#181214"/><circle cx="25.4" cy="32.1" r="0.75" fill="#fff"/>' +
-        '<ellipse cx="38" cy="33" rx="3" ry="' + ryM + '" fill="#fff"/><circle cx="37.8" cy="33.1" r="1.95" fill="' + mataHex + '"/><circle cx="37.8" cy="33.2" r="0.85" fill="#181214"/><circle cx="37.1" cy="32.1" r="0.75" fill="#fff"/>';
+      var ryM = gayaM === 'bulat' ? '2.9' : (isBoy ? '2.15' : '2.7');
+      var lashSvg = isBoy
+        ? '<path d="M22.6 31.4 Q26 30.2 29.4 31.5 M34.6 31.5 Q38 30.2 41.4 31.4" fill="none" stroke="#181214" stroke-width="1.35" stroke-linecap="round"/>'
+        : '<path d="M22.2 31.3 Q26 29.7 29.5 31.2 M21.9 31.5 L22.9 30.5 M34.5 31.2 Q38 29.7 41.8 31.3 M42.1 31.5 L41.1 30.5" fill="none" stroke="#1e1418" stroke-width="1.45" stroke-linecap="round"/>';
+      mataSvg += '<ellipse cx="26" cy="33" rx="3.1" ry="' + ryM + '" fill="#fff"/><circle cx="26.2" cy="33.1" r="2.05" fill="' + mataHex + '"/><circle cx="26.2" cy="33.2" r="0.9" fill="#181214"/><circle cx="25.2" cy="32.0" r="0.82" fill="#fff"/><circle cx="27.1" cy="33.9" r="0.4" fill="#fff"/>' +
+        '<ellipse cx="38" cy="33" rx="3.1" ry="' + ryM + '" fill="#fff"/><circle cx="37.8" cy="33.1" r="2.05" fill="' + mataHex + '"/><circle cx="37.8" cy="33.2" r="0.9" fill="#181214"/><circle cx="37.0" cy="32.0" r="0.82" fill="#fff"/><circle cx="38.8" cy="33.9" r="0.4" fill="#fff"/>' + lashSvg;
     }
     if (gayaM === 'kacamata') {
       mataSvg += '<rect x="21.5" y="30.2" width="9" height="5.8" rx="2.1" fill="rgba(255,255,255,.16)" stroke="#2c353d" stroke-width="1.25"/><rect x="33.5" y="30.2" width="9" height="5.8" rx="2.1" fill="rgba(255,255,255,.16)" stroke="#2c353d" stroke-width="1.25"/><path d="M30.5 33h3" stroke="#2c353d" stroke-width="1.25"/>';
@@ -7027,15 +7188,14 @@
     }
     var hiSvg = gayaR === 'hijab' || gayaR === 'peci' ? '' : '<path d="M23 18 Q32 15 41 18" fill="none" stroke="' + ramHi + '" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>';
 
-    /* Aksesori wajah unik (sinkron dengan avatar di kanvas adegan.js!) */
+    /* Aksesori wajah bersih & menarik (P86 Fix #2: Tahi lalat / freckles dihapus total!) */
     var aksSvg = '';
-    if (aks === 'tahi_lalat_kiri') aksSvg = '<circle cx="24.5" cy="39.5" r="0.95" fill="#2b1b16"/>';
-    else if (aks === 'tahi_lalat_kanan') aksSvg = '<circle cx="39.5" cy="39.5" r="0.95" fill="#2b1b16"/>';
-    else if (aks === 'freckles') aksSvg = '<circle cx="22.5" cy="37" r="0.65" fill="#b87654"/><circle cx="24.5" cy="37.8" r="0.65" fill="#b87654"/><circle cx="41.5" cy="37" r="0.65" fill="#b87654"/><circle cx="39.5" cy="37.8" r="0.65" fill="#b87654"/>';
-    else if (aks === 'kacamata_bulat') aksSvg = '<circle cx="26" cy="33" r="4" fill="rgba(255,255,255,.15)" stroke="#2c353d" stroke-width="1.25"/><circle cx="38" cy="33" r="4" fill="rgba(255,255,255,.15)" stroke="#2c353d" stroke-width="1.25"/><path d="M30 33h4" stroke="#2c353d" stroke-width="1.25"/>';
+    if (aks === 'kacamata_bulat' || aks === 'kacamata_tipis') aksSvg = '<circle cx="26" cy="33" r="4" fill="rgba(255,255,255,.15)" stroke="#334155" stroke-width="' + (aks === 'kacamata_tipis' ? '0.9' : '1.2') + '"/><circle cx="38" cy="33" r="4" fill="rgba(255,255,255,.15)" stroke="#334155" stroke-width="' + (aks === 'kacamata_tipis' ? '0.9' : '1.2') + '"/><path d="M30 33h4" stroke="#334155" stroke-width="1"/>';
     else if (aks === 'anting_bulat' || aks === 'anting_mutiara') { var wa = aks === 'anting_mutiara' ? '#f8fafc' : '#fbbf24'; aksSvg = '<circle cx="17.8" cy="37.6" r="1.5" fill="' + wa + '" stroke="#3b2826" stroke-width="0.6"/><circle cx="46.2" cy="37.6" r="1.5" fill="' + wa + '" stroke="#3b2826" stroke-width="0.6"/>'; }
     else if (aks === 'anting_kiri') aksSvg = '<circle cx="17.8" cy="37.6" r="1.4" fill="#cbd5e1" stroke="#3b2826" stroke-width="0.6"/>';
     else if (aks === 'bando' && gayaR !== 'hijab') aksSvg = '<path d="M17 26 Q32 10 47 26" fill="none" stroke="#fb7185" stroke-width="2.4" stroke-linecap="round"/>';
+    else if (aks === 'jepit_rambut' && gayaR !== 'hijab') aksSvg = '<rect x="40" y="21" width="6" height="2.2" rx="1" transform="rotate(18 43 22)" fill="#f472b6"/>';
+    else if (aks === 'kalung_tipis') aksSvg = '<path d="M25 51 Q32 56 39 51" fill="none" stroke="#fbbf24" stroke-width="1.1"/><circle cx="32" cy="54.2" r="1.3" fill="#fde68a"/>';
     else if (aks === 'kumis_tipis') aksSvg = '<path d="M27.5 39.2 Q32 37.8 36.5 39.2" fill="none" stroke="' + ramHex + '" stroke-width="1.2" stroke-linecap="round"/>';
     else if (aks === 'jenggot_rapi') aksSvg = '<path d="M25 43.5 Q32 49 39 43.5" fill="none" stroke="' + ramHex + '" stroke-width="1.8" stroke-linecap="round"/>';
 
@@ -7967,9 +8127,10 @@
           perbaruiHUD(true);
         }
       }
-      if (TEMAN && TEMAN.cekHadiahDariDekat) {
+      if (TEMAN && (TEMAN.cekHadiahDariDekat || TEMAN.cekBantuanSahabat)) {
         var sblmHdh = S.hadiahMasuk;
-        var hdhBaru = TEMAN.cekHadiahDariDekat(S);
+        var hdhBaru = (!sblmHdh && TEMAN.cekBantuanSahabat) ? TEMAN.cekBantuanSahabat(S) : null;
+        if (!hdhBaru && TEMAN.cekHadiahDariDekat) hdhBaru = TEMAN.cekHadiahDariDekat(S);
         if (!sblmHdh && hdhBaru) {
           if (SUARA) SUARA.bunyi('order');
           kabarStok.push((hdhBaru.jenis === 'ajak_hb_gratis' ? '🔥 ' : '🎁 ') + hdhBaru.dariNama + ' mengirim pesan/hadiah! Tap notifikasi di atas.');
@@ -8503,7 +8664,7 @@
     requestAnimationFrame(putar);
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
       try {
-        navigator.serviceWorker.register('sw.js?v=105').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
+        navigator.serviceWorker.register('sw.js?v=106').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
       } catch (e) {}
     }
   }

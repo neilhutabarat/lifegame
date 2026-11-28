@@ -690,9 +690,24 @@
     var efekRokok = !!(S.rokok && (S.rokok.efekSampai || 0) > tSkrgR);
     d.kenyang = batas(d.kenyang - TURUN.kenyang * j * (efekRokok ? 0.6 : 1));
     d.minum = batas(d.minum - TURUN.minum * j);
-    /* HB bar (gairah/kedekatan pasangan) perlahan meningkat sepanjang hari */
-    var lajuHb = 2.2 * (d.stamina > 45 && !d.sakit ? 1.15 : 0.65);
-    d.hb = batas((d.hb || 0) + lajuHb * j);
+    /* P86 (Fix #5): Libido / Bar HB natural berbasis fisiologi manusia (ritme sirkadian hormon, kortisol stres/kelelahan menekan libido, bukan kenaikan datar!) */
+    var jamLokal = Math.floor((S.menit || 480) % 1440 / 60);
+    var stresNow = (S.stres != null ? S.stres : (S.hidup && S.hidup.stres) || 0);
+    var burnoutNow = !!(S.eko && S.eko.burnout);
+    var cederaIntim = (d.cederaIntimSampai != null && S.hari <= d.cederaIntimSampai);
+    var kortisolTinggi = d.stamina < 35 || d.kenyang < 30 || d.minum < 30 || !!d.sakit || stresNow >= 65 || burnoutNow || cederaIntim;
+    if (kortisolTinggi) {
+      /* Kortisol & kelelahan/sakit menekan hormon libido secara alami */
+      d.hb = batas((d.hb || 0) - 0.55 * j);
+    } else {
+      /* Ritme sirkadian: puncak alami hormon pagi (05-08) & rileks malam (20-23) saat bugar; siang sibuk sangat halus */
+      var puncakPagi = jamLokal >= 5 && jamLokal <= 8;
+      var rileksMalam = (jamLokal >= 20 || jamLokal < 1) && d.posisi === 'kos' && !kerja;
+      var dasarBio = puncakPagi ? 1.15 : rileksMalam ? 1.35 : (kerja ? 0.18 : 0.42);
+      var faktorBugar = d.stamina >= 70 && d.kesehatan >= 75 ? 1.15 : 0.75;
+      var variasiAlami = 0.75 + (((S.hari * 17 + jamLokal * 13) % 11) * 0.05);
+      d.hb = batas((d.hb || 0) + dasarBio * faktorBugar * variasiAlami * j);
+    }
     /* kesehatan pemain (dipengaruhi sakit, HIV tanpa ARV, begadang ekstrem, kelaparan, atau istirahat/makan cukup) */
     if (typeof d.kesehatan !== 'number') d.kesehatan = 100;
     var jamTerjagaSkrg = ((S.hari * 1440 + S.menit) - (d.waktuBangunTerakhir || (S.hari * 1440))) / 60;
@@ -1055,6 +1070,12 @@
   }
   function bisaMainGame(S, gm) {
     if (!gm) return false;
+    if (gm.konsol === 'pc') {
+      return Object.keys((S && S.gadget) || {}).some(function (id) {
+        var gd = gadgetModel(id);
+        return gd && (gd.jenis === 'laptop' || gd.jenis === 'pc');
+      });
+    }
     if (punyaKonsol(S, gm.konsol)) return true;
     if (gm.konsol === 'ps1' && punyaKonsol(S, 'ps2')) return true;
     if (gm.konsol === 'ps4' && (punyaKonsol(S, 'ps5disc') || punyaKonsol(S, 'ps5'))) return true;
@@ -1353,9 +1374,11 @@
     return S.butterfly;
   }
   function siapkanRiwayatHb(S) {
-    if (!S) return { total: 0, daftar: [] };
-    if (!S.riwayatHb) S.riwayatHb = { total: 0, daftar: [] };
+    if (!S) return { total: 0, daftar: [], michatTotal: 0, michatDaftar: [] };
+    if (!S.riwayatHb) S.riwayatHb = { total: 0, daftar: [], michatTotal: 0, michatDaftar: [] };
     if (!Array.isArray(S.riwayatHb.daftar)) S.riwayatHb.daftar = [];
+    if (!Array.isArray(S.riwayatHb.michatDaftar)) S.riwayatHb.michatDaftar = [];
+    if (typeof S.riwayatHb.michatTotal !== 'number') S.riwayatHb.michatTotal = 0;
     return S.riwayatHb;
   }
   function catatRiwayatHb(S, partner, opsi) {
@@ -1388,6 +1411,42 @@
       });
     }
     if (rw.daftar.length > 80) rw.daftar.length = 80;
+
+    /* P86 (Fix #6): Catat riwayat penjualan jasa MiChat terkelompok per klien (Nama N×) */
+    var isJasaJual = !!(opsi.dariMichatJasa || opsi.sumber === 'michat' || opsi.sumber === 'tawar_jasa');
+    if (isJasaJual) {
+      rw.michatTotal = (rw.michatTotal || 0) + 1;
+      var adaMc = rw.michatDaftar.filter(function (x) { return x.id === pId || x.nama === pNama; })[0];
+      if (adaMc) {
+        adaMc.jumlah = (adaMc.jumlah || 1) + 1;
+        adaMc.terakhirHari = S.hari || 0;
+        adaMc.totalTarif = (adaMc.totalTarif || 0) + (opsi.tarif || 0);
+        if (partner && partner.tampilan) adaMc.tampilan = partner.tampilan;
+      } else {
+        rw.michatDaftar.unshift({
+          id: pId, nama: pNama,
+          gender: (partner && partner.gender) || (((S.profil && S.profil.gender) === 'cowok') ? 'cewek' : 'cowok'),
+          usia: (partner && partner.usia) || 25, tampilan: (partner && partner.tampilan) || null,
+          jumlah: 1, terakhirHari: S.hari || 0, totalTarif: opsi.tarif || 0
+        });
+      }
+      if (rw.michatDaftar.length > 80) rw.michatDaftar.length = 80;
+    }
+
+    /* P86 (Fix #8): Bar Kebersihan/Mandi — Jual jasa MiChat -> 0%; HB pasangan/teman -> turun dinamis 20–50% */
+    if (S.diri) {
+      if (isJasaJual) {
+        S.diri.kebersihan = 0;
+      } else {
+        var turunMandi = 20 + Math.floor(Math.random() * 19) + (opsi.isLong ? 12 : 0);
+        turunMandi = Math.max(20, Math.min(50, turunMandi));
+        S.diri.kebersihan = Math.max(0, Math.round((S.diri.kebersihan == null ? 80 : S.diri.kebersihan) - turunMandi));
+      }
+      /* Catat hari HB tanpa pengaman untuk efektivitas Postinor-2 (khusus karakter cewek) */
+      if (!opsi.pakaiKondom && S.profil && S.profil.gender === 'cewek') {
+        S.diri.hbTanpaPengamanHari = S.hari || 0;
+      }
+    }
 
     /* Dampak tersembunyi (Butterfly Effect & Kesehatan Bertahap IMS -> HIV) untuk aktivitas berisiko/jasa */
     var kabarDampak = [];
@@ -1542,12 +1601,19 @@
     if (rilis > tGm.y || (rilis === tGm.y && blGm > tGm.m)) return gm.nama + ' baru rilis ' + ((N.namaBulan && N.namaBulan[blGm - 1]) || ('Bulan ' + blGm)) + ' ' + rilis + '.';
     if (S.game.kaset && S.game.kaset[gameId]) return 'Sudah punya ' + gm.nama + '.';
     if (!bisaMainGame(S, gm)) {
+      if (gm.konsol === 'pc') return 'Butuh Laptop atau Desktop PC dulu (beli di Toko Online → Laptop & Tablet) untuk memainkan ' + gm.nama + '.';
       var km = konsolModel(gm.konsol);
       return 'Butuh ' + (km ? km.nama : gm.konsol.toUpperCase()) + ' dulu untuk memainkan ' + gm.nama + '.';
     }
+    /* P86 (Fix #11): Game digital (PC/PS4/PS5) tanpa WiFi rumah memakan kuota HP besar; punya WiFi rumah = download gratis kuota! */
+    var butuhDownload = (gm.konsol === 'pc' || gm.konsol === 'ps5' || gm.konsol === 'ps4') && (gm.gbDownload || 0) > 0;
+    if (butuhDownload && !adaWifi(S)) {
+      var ckDl = pakaiKuota(S, gm.gbDownload || 3.0);
+      if (ckDl !== true) return 'Download ' + gm.nama + ' butuh ' + (gm.gbDownload || 3) + ' GB kuota (atau pasang WiFi Rumah agar bebas kuota!). ' + ckDl;
+    }
     var by = bayarBelanja(S, gm.harga, 'Toko Game: ' + gm.nama, caraBayar);
     if (by !== true) return by;
-    S.game.kaset[gameId] = { id: gm.id, nama: gm.nama, konsol: gm.konsol, format: gm.format, hargaBeli: gm.harga, dibeli: S.hari, pakai: 0, bekas: !!gm.bekas, langka: !!gm.langka };
+    S.game.kaset[gameId] = { id: gm.id, nama: gm.nama, konsol: gm.konsol, format: gm.format || gm.ket, hargaBeli: gm.harga, dibeli: S.hari, pakai: 0, bekas: !!gm.bekas, langka: !!gm.langka };
     S.rumah.barang.kaset = Object.keys(S.game.kaset).length;
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + gm.harga;
     return true;
@@ -1721,20 +1787,63 @@
     S.hp.kuota = Math.round(((S.hp.kuota || 0) + pk.gb) * 1000) / 1000;
     return true;
   }
-  function toggleWifiRumah(S) {
-    var wf = N.paketData && N.paketData.wifiRumah;
-    if (!wf) return 'Layanan WiFi belum tersedia.';
-    if (S.rumah.wifi) {
-      S.rumah.wifi = false;
-      return true;
+  /* P86 (Fase E + Fix #11): Instalasi WiFi multi-provider Indonesia (harga & Mbps update otomatis tiap tahun) + manfaat nyata */
+  function infoWifiAktif(S) {
+    if (!S || !S.rumah || !S.rumah.wifi) return null;
+    var thn = KAL.tgl(S.hari || 0).y;
+    var gw = g.KK_GAME_WIFI;
+    if (S.rumah.wifiDetail && gw && gw.infoPaketWifi) {
+      var live = gw.infoPaketWifi(S.rumah.wifiDetail.provId, S.rumah.wifiDetail.paketId, thn);
+      if (live) return live;
     }
-    var total = wf.pasang + wf.hargaBulan;
-    if (S.bank.saldo < total) return 'Saldo rekening tidak cukup untuk biaya pasang + bulan pertama (' + rp(total) + ').';
-    S.bank.saldo -= total;
-    S.bank.mutasi.unshift({ n: S.hari, ket: 'Pasang ' + wf.nama, jml: -total });
+    var wfDef = N.paketData && N.paketData.wifiRumah;
+    return {
+      provId: 'telkom', provNama: 'Telkom Indonesia (IndiHome)', provIkon: '🔴',
+      paketId: 'ih_30', nama: (wfDef && wfDef.nama) || 'IndiHome 30 Mbps',
+      mbps: 30, fup: 'FUP 900 GB', pasang: 150000, hargaBulan: (wfDef && wfDef.hargaBulan) || 320000, tahun: thn,
+      bonusStream: 0.18, bonusFreelance: 0.12, bonusRental: 0.10, antiMalingCctv: true, hematKuotaRumah: true,
+      ringkasanManfaat: 'Live/Konten +18% · Freelance +12% · Rental PS +10% · Download game bebas kuota · CCTV aktif 24 jam'
+    };
+  }
+  function efekWifi(S) {
+    var wf = infoWifiAktif(S);
+    if (!wf || (S.rumah && S.rumah.padam)) {
+      return { aktif: false, mbps: 0, bonusStream: 0, bonusFreelance: 0, bonusRental: 0, antiMalingCctv: false };
+    }
+    return {
+      aktif: true, mbps: wf.mbps, provNama: wf.provNama, nama: wf.nama, hargaBulan: wf.hargaBulan,
+      bonusStream: wf.bonusStream || 0.18, bonusFreelance: wf.bonusFreelance || 0.12,
+      bonusRental: wf.bonusRental || 0.10, antiMalingCctv: !!punya(S, 'cctvwifi') || !!punya(S, 'smartlock')
+    };
+  }
+  function pasangWifiProvider(S, provId, paketId) {
+    var gw = g.KK_GAME_WIFI;
+    if (!gw || !gw.infoPaketWifi) return 'Katalog WiFi belum siap.';
+    var thn = KAL.tgl(S.hari || 0).y;
+    var pv = (gw.WIFI_PROVIDERS || []).filter(function (x) { return x.id === provId; })[0];
+    if (!pv) return 'Provider tidak ditemukan.';
+    if (thn < (pv.tahunRilis || 2020)) return pv.nama + ' baru resmi masuk Indonesia pada tahun ' + pv.tahunRilis + '.';
+    var inf = gw.infoPaketWifi(provId, paketId, thn);
+    if (!inf) return 'Paket WiFi tidak ditemukan.';
+    var sudahSama = S.rumah.wifi && S.rumah.wifiDetail && S.rumah.wifiDetail.provId === provId && S.rumah.wifiDetail.paketId === paketId;
+    if (sudahSama) return 'Paket ' + inf.nama + ' sudah terpasang aktif di ' + tempat(S) + '.';
+    var biayaPasang = S.rumah.wifi && S.rumah.wifiDetail && S.rumah.wifiDetail.provId === provId ? 0 : inf.pasang;
+    var total = biayaPasang + inf.hargaBulan;
+    var by = g.KK_UANG.bayarPilihan(S, total, 'Instalasi WiFi ' + inf.nama, S._metodeBayar || 'bank');
+    if (by !== true) return by;
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + total;
     S.rumah.wifi = true;
-    return true;
+    S.rumah.wifiDetail = { provId: provId, paketId: paketId, nama: inf.nama, mbps: inf.mbps, hargaBulan: inf.hargaBulan, pasangHari: S.hari };
+    return { ok: true, info: inf, teks: '📡 ' + inf.nama + ' (' + inf.mbps + ' Mbps · ' + rp(inf.hargaBulan) + '/bln) terpasang di ' + tempat(S) + '! ' + inf.ringkasanManfaat };
+  }
+  function toggleWifiRumah(S) {
+    if (S.rumah.wifi) {
+      S.rumah.wifi = false;
+      S.rumah.wifiDetail = null;
+      return true;
+    }
+    var r = pasangWifiProvider(S, 'telkom', 'ih_30');
+    return (r && r.ok) ? true : r;
   }
   function infoStorageHp(S) {
     var hm = hpAktif(S), sistem = Math.min(18, Math.round(hm.storage * 0.18));
@@ -2221,6 +2330,25 @@
       S.kesehatan.kbSampai = Math.max(S.hari, S.kesehatan.kbSampai || -1) + it.kbHari;
       return { ok: true, teks: it.nama + ' aktif! Perlindungan kontrasepsi aman selama ' + it.kbHari + ' hari.' };
     }
+    if (it.postinor) {
+      if (!S.profil || S.profil.gender !== 'cewek') return 'Postinor-2 adalah pil kontrasepsi darurat khusus untuk karakter perempuan.';
+      var hH = S.diri && S.diri.hamil;
+      var selHari = S.diri && S.diri.hbTanpaPengamanHari != null ? (S.hari - S.diri.hbTanpaPengamanHari) : 99;
+      if (hH && (S.hari - hH.mulai) > 3) {
+        return '⚠️ Kehamilan sudah lewat 72 jam (' + (S.hari - hH.mulai) + ' hari). Postinor-2 tidak efektif lagi untuk kehamilan yang sudah berkembang.';
+      }
+      if (selHari > 3 && !hH) {
+        return { ok: true, teks: '💊 Postinor-2 diminum sebagai pencegahan (efektif maksimal dalam 72 jam / 3 hari setelah HB tanpa pengaman).' };
+      }
+      var ef = selHari <= 0 ? 0.95 : selHari === 1 ? 0.88 : 0.78;
+      S.diri.hbTanpaPengamanHari = null;
+      if (hH && Math.random() < ef) {
+        S.diri.hamil = null;
+        S.diri.stamina = batas((S.diri.stamina || 60) - 8);
+        return { ok: true, teks: '💊 Postinor-2 diminum tepat waktu! Pembuahan dini berhasil dicegah (sedikit mual ringan, stamina -8%).' };
+      }
+      return { ok: true, teks: '💊 Postinor-2 sudah diminum dalam masa 72 jam. Pantau kondisi tubuhmu beberapa minggu ke depan.' };
+    }
     if (it.cekHamil) {
       var p = pasanganAktif(S);
       var hObj = (p && p.hamil) || S.diri.hamil;
@@ -2281,8 +2409,128 @@
      - HB dengan PSK (jajan nakal): Bahagia 100%, muncul Rasa Bersalah, Kesehatan menurun;
        Risiko HIV: jika kesehatan < 50% -> 89% tanpa kondom, 30% dengan kondom; jika kesehatan >= 50% -> 1,3% (0.013) dengan kondom, 18% tanpa kondom
      - Selingkuh (dengan adik ipar / karyawan / PSK saat punya pasangan sah) berisiko ketahuan & memicu Perceraian! */
+  /* P86 (Fix #7): Cek apakah ketahuan ciuman/HB dengan pacar atau suami/istri dari teman/sahabat pemain */
+  function cekPengkhianatanTeman(S, target, jenisAksi) {
+    if (!S || !target || !target.pacarId || !S.teman) return null;
+    var pemilik = S.teman.filter(function (t) { return t.id === target.pacarId; })[0];
+    if (!pemilik) return null;
+    /* Peluang ketahuan tinggi (55% ciuman, 75% HB) */
+    var peluang = jenisAksi === 'hb' ? 0.75 : 0.55;
+    if (Math.random() > peluang) return null;
+    pemilik.hubungan = 0;
+    pemilik.perasaan = 0;
+    /* Kehendak sistem (takdir sifat NPC): ~50% permanen tidak bisa memaafkan (terkunci 0%), ~50% masih bisa diluluhkan */
+    var permanenTolak = Math.random() < 0.52;
+    pemilik.khianat = {
+      hari: S.hari || 0,
+      targetNama: target.nama,
+      jenis: jenisAksi,
+      terkunciNol: permanenTolak,
+      cobaMaaf: 0
+    };
+    if (S.eko) S.eko.reputasi = Math.max(10, (S.eko.reputasi || 68) - 8);
+    return '💥 KETAHUAN! ' + pemilik.nama + ' mengetahui kamu ' + (jenisAksi === 'hb' ? 'HB' : 'ciuman') + ' dengan pasangannya (' + target.nama + ')! Hubungan dengan ' + pemilik.nama + ' hancur menjadi 0%!';
+  }
+
+  /* P86 (Fix #9): Opsi Aborsi khusus karakter cewek hamil — berisiko kesehatan berat, nyeri intim jangka panjang, hingga kematian */
+  function aborsiKehamilan(S) {
+    if (!S || !S.profil || S.profil.gender !== 'cewek') return 'Fitur ini hanya berlaku untuk karakter perempuan yang sedang hamil.';
+    if (!S.diri || !S.diri.hamil) return 'Kamu saat ini tidak sedang hamil.';
+    var usiaMgg = Math.max(1, Math.floor((S.hari - S.diri.hamil.mulai) / 7));
+    var biaya = usiaMgg >= 12 ? 4500000 : 2500000;
+    var by = g.KK_UANG.bayarPilihan(S, biaya, 'Tindakan Medis Aborsi (Usia ' + usiaMgg + ' mgg)', S._metodeBayar || 'bank');
+    if (by !== true) return by;
+    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + biaya;
+    S.diri.hamil = null;
+    /* Risiko berat sesuai usia kehamilan & kesehatan tubuh */
+    var turunSehat = Math.min(68, 35 + Math.floor(usiaMgg * 1.6) + Math.floor(Math.random() * 14));
+    var hariNyeri = 14 + Math.floor(Math.random() * 17) + (usiaMgg >= 14 ? 10 : 0);
+    S.diri.kesehatan = Math.max(0, Math.round((S.diri.kesehatan == null ? 80 : S.diri.kesehatan) - turunSehat));
+    S.diri.stamina = Math.max(5, Math.round((S.diri.stamina || 50) - 45));
+    S.diri.rasaBersalah = Math.min(100, (S.diri.rasaBersalah || 0) + 42);
+    S.diri.cederaIntimSampai = (S.hari || 0) + hariNyeri;
+    S.diri.hb = 0;
+    if (g.KK_HIDUP && g.KK_HIDUP.ubahStres) g.KK_HIDUP.ubahStres(S, 38);
+    /* Risiko komplikasi fatal / kematian bila kesehatan anjlok parah atau kehamilan sudah besar */
+    var peluangFatal = usiaMgg >= 16 ? 0.35 : (S.diri.kesehatan <= 12 ? 0.45 : 0.08);
+    if (S.diri.kesehatan <= 0 || Math.random() < peluangFatal) {
+      S.diri.kesehatan = 0;
+      S.diri.memicuMeninggal = 'Komplikasi pendarahan berat akibat tindakan aborsi berisiko tinggi';
+      return { ok: true, fatal: true, teks: '🚨 KOMPLIKASI BERAT! Terjadi pendarahan hebat saat tindakan aborsi (kesehatan 0%). Kondisi nyawa kritis!' };
+    }
+    S.diri.sakit = { id: 'infeksi_pasca', nama: 'Pemulihan & Nyeri Pasca Aborsi', berat: true, sampai: (S.hari || 0) + 7 };
+    return {
+      ok: true, fatal: false,
+      teks: '⚠️ Tindakan aborsi selesai (' + rp(biaya) + '). Kesehatan anjlok −' + turunSehat + '% (kini ' + S.diri.kesehatan + '%), tubuh sangat lemah & nyeri — kamu TIDAK BISA HB selama ' + hariNyeri + ' hari ke depan. Wajib istirahat & berobat!'
+    };
+  }
+
+  /* P86 (Fix #10): Sistem Kecantikan (0-100), Kosmetik, Skincare, Salon & Rambut Dinamis Khusus Karakter Cewek */
+  var KATALOG_KECANTIKAN = [
+    { id: 'fw_wardah', kat: 'skincare', nama: 'Facial Wash & Toner Wardah / Somethinc', harga: 55000, cantik: 4, mulus: 6, manis: 3, seksi: 1, ket: 'Bersihkan debu jalanan & cegah jerawat harian' },
+    { id: 'sunscreen50', kat: 'skincare', nama: 'Sunscreen SPF 50+ PA++++ Azarine / Biore', harga: 85000, cantik: 5, mulus: 8, manis: 3, seksi: 2, ket: 'Lindungi kulit dari terik matahari saat di jalan' },
+    { id: 'serum_vitc', kat: 'skincare', nama: 'Serum Niacinamide & Vitamin C Glowing', harga: 155000, cantik: 8, mulus: 10, manis: 5, seksi: 3, ket: 'Cerahkan kulit kusam & bikin wajah glowing' },
+    { id: 'lotion_body', kat: 'skincare', nama: 'Body Lotion & Scrub Scarlett / Vaseline', harga: 75000, cantik: 4, mulus: 9, manis: 4, seksi: 6, ket: 'Kulit tubuh halus, wangi & lembut' },
+    { id: 'makeup_set', kat: 'kosmetik', nama: 'Set Makeup Daily (Cushion, Lip Tint, Blush)', harga: 245000, cantik: 11, mulus: 5, manis: 12, seksi: 7, ket: 'Tampil segar & mempesona setiap keluar rumah' },
+    { id: 'skincare_kr', kat: 'skincare', nama: 'Paket Skincare Korea Premium (Laneige/SK-II)', harga: 780000, cantik: 16, mulus: 18, manis: 10, seksi: 8, ket: 'Perawatan kulit intensif kelas atas' },
+    { id: 'creambath', kat: 'salon', nama: 'Salon: Creambath & Hair Spa Keratin', harga: 135000, cantik: 8, mulus: 5, manis: 9, seksi: 7, ket: 'Rambut berkilau, wangi, & anti lepek helm' },
+    { id: 'potong_rambut', kat: 'salon', nama: 'Salon: Potong & Styling Gaya Rambut Baru', harga: 95000, cantik: 9, mulus: 3, manis: 10, seksi: 6, ubahRambut: true, ket: 'Ubah gaya rambut secara dinamis langsung di avatar!' },
+    { id: 'cat_rambut', kat: 'salon', nama: 'Salon: Pewarnaan / Smoothing / Balayage Rambut', harga: 420000, cantik: 12, mulus: 4, manis: 10, seksi: 11, ubahWarnaRambut: true, ket: 'Ganti warna rambut baru langsung terlihat di avatar!' },
+    { id: 'facial_klinik', kat: 'klinik', nama: 'Klinik Kecantikan: Facial & Chemical Peeling', harga: 350000, cantik: 12, mulus: 15, manis: 8, seksi: 5, ket: 'Angkat komedo & sel kulit mati secara profesional' },
+    { id: 'body_spa', kat: 'salon', nama: 'Body Spa, Lulur Tradisional & Aromaterapi', harga: 260000, cantik: 8, mulus: 14, manis: 7, seksi: 12, ket: 'Kulit tubuh makin mulus, wangi & stres turun' },
+    { id: 'laser_glow', kat: 'klinik', nama: 'Klinik Estetika: Treatment Laser Pico Glowing', harga: 1250000, cantik: 20, mulus: 22, manis: 14, seksi: 12, ket: 'Perawatan estetika premium bikin kulit sebening kaca' }
+  ];
+  function siapkanKecantikan(S) {
+    if (!S) return { cantik: 65, mulus: 65, manis: 68, seksi: 60, terakhirHari: 0 };
+    if (!S.kecantikan) S.kecantikan = { cantik: 65, mulus: 65, manis: 68, seksi: 60, terakhirHari: S.hari || 0 };
+    return S.kecantikan;
+  }
+  function skorKecantikan(S) {
+    if (!S || !S.profil || S.profil.gender !== 'cewek') return 0;
+    var k = siapkanKecantikan(S);
+    return Math.round(((k.cantik || 60) + (k.mulus || 60) + (k.manis || 60) + (k.seksi || 55)) / 4);
+  }
+  function rawatKecantikan(S, itemId, opsiStyle) {
+    if (!S || !S.profil || S.profil.gender !== 'cewek') return 'Menu perawatan kecantikan ini khusus karakter perempuan.';
+    var it = KATALOG_KECANTIKAN.filter(function (x) { return x.id === itemId; })[0];
+    if (!it) return 'Layanan / produk kecantikan tidak ditemukan.';
+    var by = g.KK_UANG.bayarPilihan(S, it.harga, 'Kecantikan: ' + it.nama, S._metodeBayar || 'dompet');
+    if (by !== true && !S._metodeBayar) by = g.KK_UANG.bayarPilihan(S, it.harga, 'Kecantikan: ' + it.nama, 'bank');
+    if (by !== true) return by;
+    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + it.harga;
+    var k = siapkanKecantikan(S);
+    k.cantik = Math.min(100, (k.cantik || 60) + (it.cantik || 0));
+    k.mulus = Math.min(100, (k.mulus || 60) + (it.mulus || 0));
+    k.manis = Math.min(100, (k.manis || 60) + (it.manis || 0));
+    k.seksi = Math.min(100, (k.seksi || 55) + (it.seksi || 0));
+    k.terakhirHari = S.hari || 0;
+    if (it.kat === 'salon' && g.KK_HIDUP && g.KK_HIDUP.ubahStres) g.KK_HIDUP.ubahStres(S, -12);
+    var extraTeks = '';
+    if (it.ubahRambut && opsiStyle && S.profil.tampilan) {
+      S.profil.tampilan.rambut = opsiStyle;
+      if (S.tampilan) S.tampilan.rambut = opsiStyle;
+      extraTeks = ' Gaya rambut baru langsung diterapkan ke avatar!';
+    }
+    if (it.ubahWarnaRambut && opsiStyle && S.profil.tampilan) {
+      S.profil.tampilan.warnaRambut = opsiStyle;
+      if (S.tampilan) S.tampilan.warnaRambut = opsiStyle;
+      var wrObj = (N.karakterOpsi && N.karakterOpsi.warnaRambut || []).filter(function (w) { return w.id === opsiStyle; })[0];
+      if (wrObj) { S.profil.tampilan.rambutHex = wrObj.hex; if (S.tampilan) S.tampilan.rambutHex = wrObj.hex; }
+      extraTeks = ' Warna rambut baru langsung diterapkan ke avatar!';
+    }
+    return {
+      ok: true,
+      skor: skorKecantikan(S),
+      teks: '💅 ' + it.nama + ' selesai (' + rp(it.harga) + ')! Skor Pesona kini ' + skorKecantikan(S) + '/100.' + extraTeks
+    };
+  }
+
   function lakukanHb(S, pakaiKondom, targetKode, lokasiObj, modeDurasi, targetKode2) {
     S.kesehatan = S.kesehatan || { obat: {}, kondom: 0, kondomGerigi: 0, kbSampai: -1 };
+    if (S.diri && S.diri.cederaIntimSampai != null && S.hari <= S.diri.cederaIntimSampai) {
+      var sisaHr = S.diri.cederaIntimSampai - S.hari + 1;
+      return '⚠️ Kondisi tubuh masih nyeri & dalam pemulihan medis pasca aborsi. Belum bisa HB selama ' + sisaHr + ' hari lagi.';
+    }
     /* Validasi pasangan kedua opsional untuk HB Bertiga (wajib dewasa >=18 tahun, lawan jenis, bukan anak) */
     var p2 = null, p2Jenis = null;
     if (targetKode2 && targetKode2 !== targetKode) {
@@ -2340,6 +2588,7 @@
     if (jenisTarget === 'pasangan' || jenisTarget === 'ipar') {
       if (!diHotel && S.diri.posisi !== 'kos') return 'Pulang ke rumah/kos dulu, atau pilih lokasi Penginapan / Hotel.';
       if (!p) return 'Kamu belum memiliki pasangan (Istri/Suami). Tambahkan dulu di aplikasi Keluarga.';
+      if (p.gender === ((S.profil && S.profil.gender) || 'cowok')) return 'HB hanya bisa dilakukan dengan lawan jenis.';
       if (!diHotel && p.lokasi === 'kedai') return p.nama + ' sedang tidak di rumah. Minta pulang dulu di aplikasi Keluarga.';
       if (S.diri.sakit || p.sakit) return 'Salah satu sedang sakit. Obati dulu di Apotek & RS agar sehat kembali.';
       if (g.KK_TEMAN.sedangKeluar(p, S)) return p.nama + ' sedang tidak di rumah (' + g.KK_TEMAN.alasanTeks(p) + '). Suruh pulang dulu di aplikasi Keluarga.';
@@ -2422,6 +2671,15 @@
       if (!pakaiKondom) S.diri.kesehatan = Math.max(10, Math.round(sebelum - 8));
       var nmLokT = (lokasiObj && lokasiObj.nama) || 'hotel';
       var teksT = 'Waktu berdua bersama ' + tm.nama + ' (' + g.KK_TEMAN.PERAN[tm.peran].toLowerCase() + ') di ' + nmLokT + ' selesai.' + (adaFpT ? ' Didahului foreplay hangat — suasana makin romantis!' : '') + ' Stamina penuh, hubungan ' + Math.round(tm.hubungan) + '%, perasaan ' + Math.round(tm.perasaan) + '%.' + (pakaiKondom ? ' (Aman memakai kondom).' : ' (Tanpa pengaman, kesehatan turun).');
+      var kKhianatHb = cekPengkhianatanTeman(S, tm, 'hb');
+      if (kKhianatHb) teksT += ' ' + kKhianatHb;
+      if (!pakaiKondom && S.profil && S.profil.gender === 'cewek' && !S.diri.hamil) {
+        S.diri.hbTanpaPengamanHari = S.hari || 0;
+        var terlindungKb = (S.kesehatan && (S.kesehatan.kbSampai || -1) >= S.hari);
+        if (!terlindungKb && Math.random() < 0.65) {
+          S.diri.hamil = { mulai: S.hari, lahir: S.hari + 270, terdeteksi: false };
+        }
+      }
       var psT = pasanganAktif(S);
       if (psT) {
         S.diri.rasaBersalah = Math.min(100, (S.diri.rasaBersalah || 0) + 30);
@@ -2996,17 +3254,27 @@
       if (S.bank.saldo >= r.sewa) { S.bank.saldo -= r.sewa; S.bank.mutasi.unshift({ n: nBaru, ket: 'Sewa kos bulan ini', jml: -r.sewa }); kabar.push('Sewa kos ' + rp(r.sewa) + ' sudah dibayar.'); }
       else { r.tunggakan = (r.tunggakan || 0) + r.sewa; kabar.push('Saldo kurang untuk sewa kos. Ibu kos menagih.'); }
     }
-    /* tagihan WiFi bulanan kos/rumah */
+    /* tagihan WiFi bulanan kos/rumah (mengikuti harga dinamis provider & tahun berjalan!) */
     if (r.wifi && t.d === r.tempo) {
-      var wf = (N.paketData && N.paketData.wifiRumah) || { nama: 'WiFi Fiber', hargaBulan: 285000 };
+      var wf = infoWifiAktif(S) || (N.paketData && N.paketData.wifiRumah) || { nama: 'WiFi Fiber', hargaBulan: 285000 };
       if (S.bank.saldo >= wf.hargaBulan) {
         S.bank.saldo -= wf.hargaBulan;
         S.bank.mutasi.unshift({ n: nBaru, ket: 'Tagihan ' + wf.nama, jml: -wf.hargaBulan });
         kabar.push('Tagihan bulanan ' + wf.nama + ' ' + rp(wf.hargaBulan) + ' lunas.');
       } else {
         r.wifi = false;
+        r.wifiDetail = null;
         kabar.push('Saldo kurang untuk bayar WiFi rumah/kos. Layanan WiFi diputus sementara.');
       }
+    }
+    /* P86 (Fix #10): Penurunan alami skor kecantikan karakter cewek jika jarang merawat diri / sering kotor di jalan */
+    if (S.profil && S.profil.gender === 'cewek') {
+      var kcH = siapkanKecantikan(S);
+      var turunKc = (S.diri && (S.diri.kebersihan != null && S.diri.kebersihan < 40)) ? 3 : 1;
+      kcH.cantik = Math.max(20, (kcH.cantik || 65) - turunKc);
+      kcH.mulus = Math.max(20, (kcH.mulus || 65) - turunKc);
+      kcH.manis = Math.max(25, (kcH.manis || 68) - (turunKc > 1 ? 2 : 1));
+      kcH.seksi = Math.max(20, (kcH.seksi || 60) - (turunKc > 1 ? 2 : 1));
     }
     /* pendapatan pasif dari menyewakan barang (PS, motor, mobil, laptop/tablet, kamera, dll.) */
     var disewa = daftarBisaDisewa(S).filter(function (x) { return x.aktif; });
@@ -3030,7 +3298,9 @@
     /* pencairan pendapatan harian Usaha Rental PS + tagihan bulanan sewa ruko terpisah & gaji penjaga rental */
     if (S.rentalPs && S.rentalPs.aktif) {
       var hiRp = S.rentalPs.hariIni || { pengunjung: 0, omzetSewa: 0, omzetMinum: 0, listrik: 0 };
-      var omzetRp = (hiRp.omzetSewa || 0) + (hiRp.omzetMinum || 0);
+      var efWfRp = efekWifi(S);
+      var multWfRp = efWfRp.aktif ? (1 + (efWfRp.bonusRental || 0.1)) : 1;
+      var omzetRp = Math.round(((hiRp.omzetSewa || 0) + (hiRp.omzetMinum || 0)) * multWfRp / 1000) * 1000;
       if (omzetRp > 0) {
         S.bank.saldo += omzetRp;
         S.bank.mutasi.unshift({ n: nBaru, ket: 'Setoran Usaha Rental PS (' + (hiRp.pengunjung || 1) + ' pelanggan)', jml: omzetRp });
@@ -3612,8 +3882,8 @@
     var usia = KAL.usia(S.hari, target.tglLahir);
     var isPas = !isTeman && adalahPasangan(target);
     var gPem = (S.profil && S.profil.gender) || 'cowok';
-    if (!isPas && target.gender === gPem) return 'Aksi mesra hanya bisa dilakukan dengan lawan jenis.';
-    if (!isPas && usia < 18) return 'Aksi ini hanya untuk karakter dewasa (18 tahun ke atas).';
+    if (target.gender === gPem) return 'Aksi mesra hanya bisa dilakukan dengan lawan jenis. Sesama jenis hanya untuk persahabatan.';
+    if (!isPas && usia < 17) return 'Aksi ini hanya untuk karakter usia 17 tahun ke atas.';
     if (!isTeman && !isPas && target.peran === 'anak') return 'Aksi mesra tidak bisa dilakukan ke anak.';
     if (!isTeman) {
       if (target.sakit) return target.nama + ' sedang sakit. Obati dulu di Apotek K-24.';
@@ -3638,10 +3908,11 @@
       target.hb = Math.min(100, (target.hb == null ? 30 : target.hb) + 15);
       if (isTeman) target.hubungan = Math.min(100, hub + Math.round(8 * prst));
       else target.bahagia = Math.min(100, hub + Math.round((isPas ? 10 : 8) * prst));
-      S.diri.hb = Math.min(100, (S.diri.hb || 0) + 12);
+      S.diri.hb = Math.min(100, (S.diri.hb || 0) + 16);
       S.diri.stamina = Math.min(100, (S.diri.stamina || 50) + 5);
       if (!isPas && punyaPas) S.diri.rasaBersalah = Math.min(100, (S.diri.rasaBersalah || 0) + 6);
-      return { ok: true, menit: 12, teks: '💋 Ciuman hangat bersama ' + target.nama + '! Bar Perasaan naik ke ' + Math.round(target.perasaan) + '% (' + labelPerasaan(target.perasaan) + '), Bar HB ' + Math.round(target.hb) + '%.' };
+      var kKhianatC = isTeman ? cekPengkhianatanTeman(S, target, 'ciuman') : null;
+      return { ok: true, menit: 12, teks: '💋 Ciuman hangat bersama ' + target.nama + '! Bar Perasaan naik ke ' + Math.round(target.perasaan) + '% (' + labelPerasaan(target.perasaan) + '), Bar HB ' + Math.round(target.hb) + '%.' + (kKhianatC ? (' ' + kKhianatC) : '') };
     }
 
     if (aksi === 'foreplay') {
@@ -3999,6 +4270,9 @@
   g.KK_DIRI = { beli: beli, hargaItem: hargaItem, hargaGofood: hargaGofood, diskonToko: diskonToko, hargaToko: hargaToko, siapkan: siapkan, jalan: jalan, makan: makan, ibadah: ibadah, POLA_ROKOK: POLA_ROKOK, aturPolaRokok: aturPolaRokok, setRokokTetap: setRokokTetap, toggleAutoBeliRokok: toggleAutoBeliRokok, daftarRokok: daftarRokok, beliRokok: beliRokok, merokok: merokok, totalBatangRokok: totalBatangRokok, efekHp: efekHp, efekRumah: efekRumah, efekKomputer: efekKomputer, jalankanHobi: jalankanHobi, rincianListrikRumah: rincianListrikRumah, cekKiriman: cekKiriman, istirahat: istirahat, bolehTidurSekarang: bolehTidurSekarang, tidur: tidur, daftarAnak: daftarAnak, anakDewasaTerdekat: anakDewasaTerdekat, teruskanKeAnakManual: teruskanKeAnakManual, prosesKematianPemain: prosesKematianPemain,
     beliBarang: beliBarang, infoUmurBarang: infoUmurBarang, nilaiJualBarang: nilaiJualBarang, jualBarang: jualBarang, uninstalBarang: uninstalBarang, instalBarangGudang: instalBarangGudang,
     siapkanButterfly: siapkanButterfly, siapkanRiwayatHb: siapkanRiwayatHb, catatRiwayatHb: catatRiwayatHb, obatiIms: obatiIms,
+    cekPengkhianatanTeman: cekPengkhianatanTeman, aborsiKehamilan: aborsiKehamilan,
+    KATALOG_KECANTIKAN: KATALOG_KECANTIKAN, siapkanKecantikan: siapkanKecantikan, skorKecantikan: skorKecantikan, rawatKecantikan: rawatKecantikan,
+    infoWifiAktif: infoWifiAktif, efekWifi: efekWifi, pasangWifiProvider: pasangWifiProvider,
     konsolModel: konsolModel, gameModel: gameModel, punyaKonsol: punyaKonsol, adaKonsol: adaKonsol, bisaMainGame: bisaMainGame,
     beliKonsol: beliKonsol, nilaiJualKonsol: nilaiJualKonsol, jualKonsol: jualKonsol, beliGame: beliGame, nilaiJualGame: nilaiJualGame, jualGame: jualGame,
     gadgetModel: gadgetModel, BRAND_HP_RESMI: BRAND_HP_RESMI, merekHpResmi: merekHpResmi, chargerModel: chargerModel, portHp: portHp, labelPort: labelPort, maAktifHp: maAktifHp, bhHpAktif: bhHpAktif, estimasiJamHp: estimasiJamHp, siapkanCharger: siapkanCharger, chargerAktif: chargerAktif, wattCasEfektif: wattCasEfektif, beliCharger: beliCharger, pakaiCharger: pakaiCharger, jualCharger: jualCharger, acakPasarHpSecond: acakPasarHpSecond, beliHpSecond: beliHpSecond,

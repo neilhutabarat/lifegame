@@ -93,8 +93,8 @@
   var MATA_GAYA = ['cerah', 'lembut', 'tajam', 'sipit', 'bulat', 'sayu', 'kacamata'];
   var MULUT_GAYA = ['senyum', 'lebar', 'kalem', 'smirk', 'mungil'];
   var ALIS_GAYA = ['lengkung', 'lurus', 'tebal', 'tipis', 'tegas'];
-  var AKSESORI_L = ['none', 'tahi_lalat_kiri', 'tahi_lalat_kanan', 'kacamata_bulat', 'kumis_tipis', 'jenggot_rapi', 'freckles', 'anting_kiri'];
-  var AKSESORI_P = ['none', 'tahi_lalat_kiri', 'tahi_lalat_kanan', 'kacamata_bulat', 'anting_bulat', 'anting_mutiara', 'bando', 'freckles'];
+  var AKSESORI_L = ['none', 'kacamata_bulat', 'kumis_tipis', 'jenggot_rapi', 'anting_kiri', 'kacamata_tipis', 'none', 'none'];
+  var AKSESORI_P = ['none', 'kacamata_bulat', 'anting_bulat', 'anting_mutiara', 'bando', 'jepit_rambut', 'kalung_tipis', 'none'];
   var BAJU_L = ['#1b6b63', '#235789', '#2b3a55', '#3c5a4b', '#4d3b68', '#7c2d12', '#1e3a8a', '#374151', '#0f766e', '#991b1b', '#4338ca', '#14532d'];
   var BAJU_P = ['#ec4899', '#c94872', '#8b5cf6', '#14b8a6', '#d46b53', '#e11d48', '#2563eb', '#9333ea', '#0d9488', '#db2777', '#f59e0b', '#be185d'];
   var ATASAN_OPSI = ['kaos', 'kemeja', 'formal', 'none'];
@@ -608,9 +608,27 @@
 
     var so = (S.dunia && S.dunia.sosmed) ? S.dunia.sosmed : (S.dunia = S.dunia || {}, S.dunia.sosmed = { ig: 0, threads: 0, x: 0, fb: 0, tiktok: 0 });
     var efHp = (g.KK_DIRI && g.KK_DIRI.efekHp) ? g.KK_DIRI.efekHp(S) : { kontenBonus: 0 };
-    var bonus = (1 + (efHp.kontenBonus || 0)) * (fotoObjs.length > 1 ? (1 + (fotoObjs.length - 1) * 0.14) : 1);
-    var suka = Math.round((12 + Math.floor(Math.random() * 55) + (so[platId] || 0) * 0.08) * bonus);
-    var baruFol = Math.max(2, Math.round((3 + Math.floor(Math.random() * 14)) * bonus));
+    var efWf = (g.KK_DIRI && g.KK_DIRI.efekWifi) ? g.KK_DIRI.efekWifi(S) : { aktif: false, bonusStream: 0 };
+    var bnsKec = (S.profil && S.profil.gender === 'cewek' && g.KK_DIRI && g.KK_DIRI.skorKecantikan) ? Math.max(0, (g.KK_DIRI.skorKecantikan(S) - 55) * 0.006) : 0;
+    var bonus = (1 + (efHp.kontenBonus || 0) + (efWf.aktif ? efWf.bonusStream * 0.5 : 0) + bnsKec) * (fotoObjs.length > 1 ? (1 + (fotoObjs.length - 1) * 0.12) : 1);
+    /* P86 (Fix #1): Pertumbuhan sosmed realistis + unsur takdir (viral tidak selalu menguntungkan) */
+    var rollTakdir = Math.random();
+    var teksViral = '';
+    var multTakdir = 0.6 + Math.random() * 0.7;
+    if (rollTakdir < 0.05) {
+      /* Viral Positif! */
+      multTakdir = 3.2 + Math.random() * 2.5;
+      so.viralSampai = (S.hari || 0) + 2;
+      teksViral = ' 🔥 Postinganmu masuk FYP/Explore secara tak terduga!';
+    } else if (rollTakdir > 0.96) {
+      /* Viral Kontroversi / Nyinyir: ramai tapi bikin stres & reputasi tertekan */
+      multTakdir = 1.9;
+      if (S.eko) S.eko.reputasi = Math.max(15, (S.eko.reputasi || 68) - 4);
+      if (g.KK_HIDUP && g.KK_HIDUP.ubahStres) g.KK_HIDUP.ubahStres(S, 8);
+      teksViral = ' ⚠️ Ramai diperdebatkan netizen — views naik, tapi komentar pedas bikin sedikit stres.';
+    }
+    var suka = Math.max(3, Math.round((5 + Math.floor(Math.random() * 26) + (so[platId] || 0) * 0.04) * bonus * multTakdir));
+    var baruFol = Math.max(1, Math.round((1 + Math.floor(Math.random() * 6)) * bonus * multTakdir));
     so[platId] = (so[platId] || 0) + baruFol;
 
     /* Reaksi nyata dari kenalan baru di sekitar (termasuk lawan jenis) */
@@ -651,7 +669,7 @@
       post: postItem,
       baru: baruFol,
       suka: suka,
-      teks: '✅ Berhasil posting' + (fotoObjs.length > 1 ? (' ' + fotoObjs.length + ' foto') : '') + ' di ' + (platId.toUpperCase()) + '! ❤️ ' + suka + ' suka, +' + baruFol + ' pengikut & ' + reaksi.length + ' komentar!'
+      teks: '✅ Berhasil posting' + (fotoObjs.length > 1 ? (' ' + fotoObjs.length + ' foto') : '') + ' di ' + (platId.toUpperCase()) + '! ❤️ ' + suka + ' suka, +' + baruFol + ' pengikut & ' + reaksi.length + ' komentar!' + (teksViral || '')
     };
   }
 

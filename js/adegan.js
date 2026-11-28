@@ -1601,18 +1601,15 @@
       kotakBulat(-12.5 * s, -18 * s, 25 * s, 8.5 * s, 4 * s, '#155e57');
       kotak(1.5 * s, -11.5 * s, 15 * s, 3 * s, '#155e57');
     }
-    /* P83 (Fase B): Aksesori wajah unik agar avatar di layar 100% sama dengan foto profil */
+    /* P83 + P86 (Fix #2): Aksesori wajah bersih & tampan/cantik tanpa tahi lalat / freckles */
     var aks = T.aksesori || 'none';
-    if (aks === 'tahi_lalat_kiri') bulat(-5.2 * s, 4.6 * s, 0.75 * s, '#2b1b16');
-    else if (aks === 'tahi_lalat_kanan') bulat(5.2 * s, 4.6 * s, 0.75 * s, '#2b1b16');
-    else if (aks === 'freckles') {
-      bulat(-6.8 * s, 3.6 * s, 0.5 * s, '#b87654'); bulat(-5.4 * s, 4.2 * s, 0.5 * s, '#b87654');
-      bulat(6.8 * s, 3.6 * s, 0.5 * s, '#b87654'); bulat(5.4 * s, 4.2 * s, 0.5 * s, '#b87654');
-    } else if (aks === 'kacamata_bulat') {
-      cx.strokeStyle = '#2c353d'; cx.lineWidth = 1.15 * s;
+    if (aks === 'kacamata_bulat' || aks === 'kacamata_tipis') {
+      cx.strokeStyle = '#334155'; cx.lineWidth = (aks === 'kacamata_tipis' ? 0.85 : 1.15) * s;
       cx.beginPath(); cx.arc(-4.8 * s, 0.8 * s, 3.2 * s, 0, Math.PI * 2); cx.stroke();
       cx.beginPath(); cx.arc(4.8 * s, 0.8 * s, 3.2 * s, 0, Math.PI * 2); cx.stroke();
       cx.beginPath(); cx.moveTo(-1.6 * s, 0.8 * s); cx.lineTo(1.6 * s, 0.8 * s); cx.stroke();
+    } else if (aks === 'jepit_rambut') {
+      kotakBulat(5.5 * s, -8.8 * s, 5.2 * s, 1.8 * s, 0.8 * s, '#f472b6');
     } else if (aks === 'anting_bulat' || aks === 'anting_mutiara') {
       var wAnt = aks === 'anting_mutiara' ? '#f8fafc' : '#fbbf24';
       bulat(-11.4 * s, 4.2 * s, 1.3 * s, wAnt); bulat(11.4 * s, 4.2 * s, 1.3 * s, wAnt);

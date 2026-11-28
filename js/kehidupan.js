@@ -607,14 +607,18 @@
     var efHp = (g.KK_DIRI && g.KK_DIRI.efekHp) ? g.KK_DIRI.efekHp(S) : { kontenBonus: 0 };
     var efKmp = (g.KK_DIRI && g.KK_DIRI.efekKomputer) ? g.KK_DIRI.efekKomputer(S) : { bonusFreelance: 0 };
     var efRmh = (g.KK_DIRI && g.KK_DIRI.efekRumah) ? g.KK_DIRI.efekRumah(S) : { bonusKerja: 0 };
-    var multTotal = (id === 'jasa_konten' ? (efHp.kontenBonus || 0) : 0) + (efKmp.bonusFreelance || 0) + (efRmh.bonusKerja || 0);
-    var bonusAset = multTotal > 0 ? Math.round(ks.upah * multTotal / 5000) * 5000 : 0;
-    var upah = ks.upah + bonusAset;
+    var efWf = (g.KK_DIRI && g.KK_DIRI.efekWifi) ? g.KK_DIRI.efekWifi(S) : { aktif: false, bonusFreelance: 0 };
+    var multTotal = (id === 'jasa_konten' ? (efHp.kontenBonus || 0) : 0) + (efKmp.bonusFreelance || 0) + (efRmh.bonusKerja || 0) + (efWf.aktif ? (efWf.bonusFreelance || 0) : 0);
+    /* P86 (Fix #1): Penghasilan sampingan lebih realistis & fluktuatif sesuai rezeki pasar */
+    var fluktuasi = 0.78 + Math.random() * 0.34;
+    var upahDasar = Math.round(ks.upah * fluktuasi / 5000) * 5000;
+    var bonusAset = multTotal > 0 ? Math.round(upahDasar * multTotal / 5000) * 5000 : 0;
+    var upah = Math.max(15000, upahDasar + bonusAset);
     S.uang.dompet = (S.uang.dompet || 0) + upah;
     S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + upah;
     S.diri.stamina = batas(S.diri.stamina + ks.stamina);
     ubahStres(S, ks.stres);
-    return { ok: true, menit: ks.menit, teks: '⚡ Selesai ' + ks.nama + ' (' + ks.menit + ' mnt) · cair ' + rp(upah) + (bonusAset > 0 ? ' (termasuk bonus HP/Laptop/Meja Kerja +' + rp(bonusAset) + '!)' : '') + ' ke Dompet!' };
+    return { ok: true, menit: ks.menit, teks: '⚡ Selesai ' + ks.nama + ' (' + ks.menit + ' mnt) · cair ' + rp(upah) + (efWf.aktif ? ' (WiFi ' + efWf.mbps + ' Mbps lancar!)' : '') + (bonusAset > 0 ? ' (bonus perangkat +' + rp(bonusAset) + ')' : '') + ' ke Dompet!' };
   }
 
   /* ---------- Bisnis Tambahan Nyata ---------- */
@@ -716,29 +720,38 @@
     return { ok: true, teks: '🚚 Berhasil pindah domisili ke ' + titik.desa + ', Kec. ' + titik.kecNama + ' (' + titik.kabNama + ') · Suasana lingkungan: ' + tierWilayah(S).toUpperCase() + '!' };
   }
 
-  /* ---------- Sosmed Endorse Monetisasi & Direktori MiChat ---------- */
+  /* ---------- Sosmed Endorse Monetisasi (P86: Realistis, tidak instan, mengikuti rezeki & syarat 5.000 followers) ---------- */
   function klaimEndorse(S) {
     siapkan(S);
     var sm = S.dunia && S.dunia.sosmed ? S.dunia.sosmed : {};
     var totFol = (sm.ig || 0) + (sm.threads || 0) + (sm.x || 0) + (sm.fb || 0) + (sm.tiktok || 0);
-    if (totFol < 250) return 'Butuh minimal 250 total pengikut (IG + Threads + X + FB + TikTok) untuk menerima tawaran endorse. Rajin posting dulu!';
-    if (sm.endorseKlaimHari != null && (S.hari - sm.endorseKlaimHari) < 3) {
-      return 'Tawaran endorse berikutnya tersedia ' + (3 - (S.hari - sm.endorseKlaimHari)) + ' hari lagi.';
+    if (totFol < 5000) return 'Belum ada brand masuk. Bangun akun hingga minimal 5.000 total pengikut aktif dulu (saat ini: ' + totFol.toLocaleString('id-ID') + ').';
+    if (sm.endorseKlaimHari != null && (S.hari - sm.endorseKlaimHari) < 7) {
+      return 'Belum ada tawaran brand baru. Cek lagi dalam ' + (7 - (S.hari - sm.endorseKlaimHari)) + ' hari.';
+    }
+    var rep = (S.eko && S.eko.reputasi != null) ? S.eko.reputasi : 68;
+    if (rep < 40) return 'Reputasi publik akunmu sedang rendah (' + rep + '/100). Brand menunda kerja sama sampai reputasi pulih.';
+    sm.endorseKlaimHari = S.hari;
+    /* Peluang deal brand bergantung pada engagement, reputasi & garis takdir (tidak selalu langsung deal) */
+    var peluangDeal = Math.min(0.82, 0.35 + (totFol / 40000) + (rep - 50) * 0.005);
+    if (Math.random() > peluangDeal) {
+      return '📩 Kamu mengajukan rate card ke beberapa brand, tapi kali ini belum jodoh (belum sesuai campaign mereka). Terus konsisten bikin konten!';
     }
     var efHp = (g.KK_DIRI && g.KK_DIRI.efekHp) ? g.KK_DIRI.efekHp(S) : { kontenBonus: 0 };
     var efKmpE = (g.KK_DIRI && g.KK_DIRI.efekKomputer) ? g.KK_DIRI.efekKomputer(S) : { bonusKonten: 0 };
     var efRmhE = (g.KK_DIRI && g.KK_DIRI.efekRumah) ? g.KK_DIRI.efekRumah(S) : { bonusKonten: 0 };
+    var efWfE = (g.KK_DIRI && g.KK_DIRI.efekWifi) ? g.KK_DIRI.efekWifi(S) : { aktif: false, bonusStream: 0 };
     var kntKnd = 0;
     if (g.KK_RUTE && g.KK_RUTE.infoDampakMobil && S.mobil) kntKnd = Math.max(kntKnd, g.KK_RUTE.infoDampakMobil(S.mobil).kontenBonus || 0);
     if (g.KK_RUTE && g.KK_RUTE.infoDampakMotor && S.motor) kntKnd = Math.max(kntKnd, g.KK_RUTE.infoDampakMotor(S.motor).kontenBonus || 0);
-    var bonusKontenTotal = (efHp.kontenBonus || 0) + (efKmpE.bonusKonten || 0) + (efRmhE.bonusKonten || 0) + kntKnd;
+    var bonusKontenTotal = (efHp.kontenBonus || 0) + (efKmpE.bonusKonten || 0) + (efRmhE.bonusKonten || 0) + (efWfE.aktif ? efWfE.bonusStream * 0.5 : 0) + kntKnd;
     var fakPop = (g.KK_WILAYAH && g.KK_WILAYAH.faktorPenduduk) ? g.KK_WILAYAH.faktorPenduduk(S) : 1;
-    var bayaran = Math.round(Math.min(35000000, Math.max(75000, totFol * 260 * (1 + bonusKontenTotal) * fakPop)) / 5000) * 5000;
-    sm.endorseKlaimHari = S.hari;
+    var rezeki = 0.65 + Math.random() * 0.75;
+    var bayaran = Math.round(Math.min(18000000, Math.max(120000, totFol * 85 * (1 + bonusKontenTotal) * fakPop * rezeki)) / 5000) * 5000;
     S.bank.saldo += bayaran;
-    S.bank.mutasi.unshift({ n: S.hari, ket: 'Monetisasi & Endorse Sosmed (' + totFol.toLocaleString('id-ID') + ' pengikut)', jml: bayaran });
+    S.bank.mutasi.unshift({ n: S.hari, ket: 'Endorse Brand Sosmed (' + totFol.toLocaleString('id-ID') + ' pengikut)', jml: bayaran });
     S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + bayaran;
-    return { ok: true, bayaran: bayaran, teks: '💸 Endorse & Monetisasi Sosmed cair ' + rp(bayaran) + ' ke Rekening Bank (' + totFol.toLocaleString('id-ID') + ' pengikut · Bonus Aset/HP/Kendaraan +' + Math.round(bonusKontenTotal * 100) + '%)!' };
+    return { ok: true, bayaran: bayaran, teks: '💸 Deal Endorse Brand! Cair ' + rp(bayaran) + ' ke Rekening Bank (' + totFol.toLocaleString('id-ID') + ' pengikut).' };
   }
 
   var PROFIL_MICHAT = [

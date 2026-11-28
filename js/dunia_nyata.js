@@ -592,13 +592,18 @@
     var R = siapkan(S);
     if (S.diri.stamina < 15) return 'Stamina terlalu rendah untuk siaran Live Streaming.';
     if (R.live.hariTerakhir === S.hari) return 'Hari ini sudah Live Streaming (maksimal 1 sesi/hari agar suara & stamina terjaga).';
-    var ck = g.KK_DIRI && g.KK_DIRI.pakaiKuota ? g.KK_DIRI.pakaiKuota(S, 1.2) : true;
-    if (ck !== true) return ck;
+    var wfLive = (g.KK_DIRI && g.KK_DIRI.efekWifi) ? g.KK_DIRI.efekWifi(S) : { aktif: false, bonusStream: 0, mbps: 0 };
+    var diRumahWifi = !!(wfLive.aktif && S.diri && S.diri.posisi === 'kos');
+    if (!diRumahWifi) {
+      var ck = g.KK_DIRI && g.KK_DIRI.pakaiKuota ? g.KK_DIRI.pakaiKuota(S, 1.2) : true;
+      if (ck !== true) return ck;
+    }
     var ef = g.KK_DIRI && g.KK_DIRI.efekHp ? g.KK_DIRI.efekHp(S) : { kontenBonus: 0 };
-    var ring = g.KK_DIRI && g.KK_DIRI.punya && g.KK_DIRI.punya(S, 'ringlight') ? 1.4 : 1.0;
+    var ring = g.KK_DIRI && g.KK_DIRI.punya && g.KK_DIRI.punya(S, 'ringlight') ? 1.35 : 1.0;
+    var multWifi = diRumahWifi ? (1 + (wfLive.bonusStream || 0.2)) : 1.0;
     var fol = ((S.dunia && S.dunia.sosmed && S.dunia.sosmed.tiktok) || 0) + ((S.dunia && S.dunia.sosmed && S.dunia.sosmed.ig) || 0);
-    var penonton = Math.round((45 + Math.sqrt(fol + 10) * 8) * (1 + ef.kontenBonus) * ring);
-    var komisi = Math.round((35000 + penonton * 420) * (0.75 + Math.random() * 0.65) / 1000) * 1000;
+    var penonton = Math.round((22 + Math.sqrt(fol + 5) * 6) * (1 + ef.kontenBonus) * ring * multWifi);
+    var komisi = Math.round((18000 + penonton * 240) * (0.65 + Math.random() * 0.7) / 1000) * 1000;
     R.live.hariTerakhir = S.hari;
     R.live.sesi++;
     R.live.totalOmzet += komisi;
@@ -606,8 +611,8 @@
     S.bank.mutasi.unshift({ n: S.hari, ket: 'Komisi ' + (plat === 'shopee' ? 'Shopee Live' : 'TikTok Live') + ' Affiliate', jml: komisi });
     S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + komisi;
     S.diri.stamina = batas(S.diri.stamina - 14);
-    if (S.dunia && S.dunia.sosmed) S.dunia.sosmed.tiktok = (S.dunia.sosmed.tiktok || 0) + Math.round(penonton * 0.15);
-    return { ok: true, menit: 75, teks: '📹 Live di ' + (plat === 'shopee' ? 'Shopee Live' : 'TikTok Live') + ' (' + penonton + ' penonton) laris! Komisi cair ' + rp(komisi) + '.' };
+    if (S.dunia && S.dunia.sosmed) S.dunia.sosmed.tiktok = (S.dunia.sosmed.tiktok || 0) + Math.max(1, Math.round(penonton * 0.08));
+    return { ok: true, menit: 75, teks: '📹 Live di ' + (plat === 'shopee' ? 'Shopee Live' : 'TikTok Live') + (diRumahWifi ? (' (WiFi ' + wfLive.mbps + ' Mbps HD!)') : '') + ' (' + penonton + ' penonton)! Komisi cair ' + rp(komisi) + '.' };
   }
 
   /* ---------- 10. Franchise / Waralaba Nyata ---------- */
@@ -886,6 +891,9 @@
     if (g.KK_RUTE && g.KK_RUTE.infoDampakMobil && S.mobil) karKnd = Math.max(karKnd, g.KK_RUTE.infoDampakMobil(S.mobil).karisma || 0);
     if (g.KK_RUTE && g.KK_RUTE.infoDampakMotor && S.motor) karKnd = Math.max(karKnd, g.KK_RUTE.infoDampakMotor(S.motor).karisma || 0);
     k += karKnd;
+    if (S.profil && S.profil.gender === 'cewek' && g.KK_DIRI && g.KK_DIRI.skorKecantikan) {
+      k += Math.round(g.KK_DIRI.skorKecantikan(S) * 0.25);
+    }
     if (infoBmi(S).status === 'Ideal' || infoBmi(S).status === 'Atletis') k += 10;
     return k;
   }

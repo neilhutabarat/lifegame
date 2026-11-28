@@ -283,7 +283,8 @@
     var x = cari(S, id); if (!x) return 'Tidak ditemukan.';
     if (!PERAN[peran]) return 'Peran tidak dikenal.';
     var gPem = (S.profil && S.profil.gender) || 'cowok';
-    if (peran === 'pacar' && x.gender === gPem) return 'Pacaran hanya bisa dengan lawan jenis.';
+    if (peran === 'pacar' && x.gender === gPem) return 'Pacaran hanya bisa dengan lawan jenis. Sesama jenis dapat menjadi Sahabat.';
+    if (peran === 'sahabat' && (x.hubungan || 0) < 70) return 'Butuh kedekatan minimal 70% untuk menjadi Sahabat.';
     if (peran === 'pacar' && x.pacarId) lepasPacarNpc(S, x);
     x.peran = peran;
     return { ok: true, teks: x.nama + ' sekarang ' + PERAN[peran].toLowerCase() + '.' };
@@ -303,23 +304,61 @@
     return true;
   }
 
-  /* interaksi: hubungi (gratis, sekali sehari), traktir (Rp50.000), ribut */
+  /* P86 (Fix #3, #4 & #7): Kenaikan hubungan realistis 1–3%, sesama jenis naik Teman -> Sahabat (100% tawarkan bantuan uang),
+     & jika ketahuan berkhianat dengan pasangan teman, hubungan rusak ke 0% (bisa terkunci permanen sesuai karakter NPC) */
   function interaksi(S, id, jenis, bayar) {
     var x = cari(S, id); if (!x) return 'Tidak ditemukan.';
-    if (jenis === 'hubungi') {
-      if (x.interaksiHari === S.hari) return 'Kamu sudah menghubungi ' + x.nama + ' hari ini.';
-      x.interaksiHari = S.hari;
-      var naik = x.hubungan < 30 && Math.random() < 0.4 ? 1 : 5; x.hubungan = Math.min(100, x.hubungan + naik);
-      x.perasaan = Math.min(100, (x.perasaan == null ? 30 : x.perasaan) + 4);
-      x.hb = batas((x.hb == null ? 30 : x.hb) + 3);
-      return { ok: true, teks: 'Ngobrol dengan ' + x.nama + '. Hubungan ' + Math.round(x.hubungan) + '% · Perasaan ' + Math.round(x.perasaan) + '%.' };
+    var gPem = (S.profil && S.profil.gender) || 'cowok';
+    var sejenis = x.gender === gPem;
+    function naikkanHub(minN, maksN, perasaanN) {
+      if (x.khianat && x.khianat.terkunciNol) {
+        x.hubungan = 0; x.perasaan = 0;
+        return { terkunci: true, naik: 0 };
+      }
+      var n = minN + Math.floor(Math.random() * (maksN - minN + 1));
+      x.hubungan = Math.min(100, (x.hubungan || 0) + n);
+      x.perasaan = Math.min(100, (x.perasaan == null ? 30 : x.perasaan) + (perasaanN || n));
+      var promosiSahabat = false;
+      if (sejenis && x.peran === 'teman' && x.hubungan >= 70) {
+        x.peran = 'sahabat';
+        promosiSahabat = true;
+      }
+      return { terkunci: false, naik: n, promosiSahabat: promosiSahabat };
+    }
+    if (jenis === 'hubungi' || jenis === 'kumpul') {
+      if (jenis === 'hubungi' && x.interaksiHari === S.hari) return 'Kamu sudah menghubungi ' + x.nama + ' hari ini.';
+      if (jenis === 'hubungi') x.interaksiHari = S.hari;
+      var h1 = naikkanHub(1, 2, 1);
+      if (h1.terkunci) return { ok: true, teks: '💔 ' + x.nama + ' masih sangat kecewa atas pengkhianatanmu. Hubungan tetap 0%.' };
+      if (!sejenis) {
+        x.hb = batas((x.hb == null ? 30 : x.hb) + 2);
+        if (S.diri && x.perasaan >= 50) S.diri.hb = batas((S.diri.hb || 0) + 2);
+      }
+      return { ok: true, teks: 'Ngobrol dengan ' + x.nama + ' (+' + h1.naik + '%). Hubungan ' + Math.round(x.hubungan) + '%' + (h1.promosiSahabat ? ' 🎉 Kini kalian resmi menjadi Sahabat!' : '.') };
     }
     if (jenis === 'traktir') {
       if (!bayar(50000, 'Traktir ' + x.nama)) return 'Uang tidak cukup untuk traktir (Rp50.000).';
-      x.hubungan = Math.min(100, x.hubungan + 10);
-      x.perasaan = Math.min(100, (x.perasaan == null ? 30 : x.perasaan) + 10);
-      x.hb = batas((x.hb == null ? 30 : x.hb) + 6);
-      return { ok: true, teks: 'Traktir ' + x.nama + ' Rp50.000. Hubungan ' + Math.round(x.hubungan) + '% · Perasaan ' + Math.round(x.perasaan) + '%.' };
+      var h2 = naikkanHub(2, 3, 2);
+      if (h2.terkunci) return { ok: true, teks: '💔 ' + x.nama + ' menolak mentah-mentah traktiranmu. Luka pengkhianatan tidak bisa disembuhkan (0%).' };
+      if (!sejenis) {
+        x.hb = batas((x.hb == null ? 30 : x.hb) + 3);
+        if (S.diri && x.perasaan >= 50) S.diri.hb = batas((S.diri.hb || 0) + 3);
+      }
+      return { ok: true, teks: 'Traktir ' + x.nama + ' Rp50.000 (+' + h2.naik + '%). Hubungan ' + Math.round(x.hubungan) + '%' + (h2.promosiSahabat ? ' 🎉 Kini kalian resmi menjadi Sahabat!' : '.') };
+    }
+    if (jenis === 'minta_maaf') {
+      if (!x.khianat) return x.nama + ' tidak sedang marah besar padamu.';
+      if (x.khianat.terkunciNol) {
+        return '💔 ' + x.nama + ': "Maaf, aku tidak bisa melupakan apa yang kamu lakukan bersama ' + (x.khianat.targetNama || 'pasangan ku') + '. Kita cukup sampai di sini." (Hubungan permanen 0%)';
+      }
+      x.khianat.cobaMaaf = (x.khianat.cobaMaaf || 0) + 1;
+      if (x.khianat.cobaMaaf >= 2 || Math.random() < 0.55) {
+        x.khianat.dimaafkan = true;
+        x.khianat = null;
+        x.hubungan = Math.max(5, x.hubungan || 5);
+        return { ok: true, teks: '🙏 ' + x.nama + ' akhirnya luluh dan mau memaafkanmu pelan-pelan. Hubungan mulai bisa dibangun kembali (' + Math.round(x.hubungan) + '%).' };
+      }
+      return '😔 ' + x.nama + ' masih butuh waktu untuk meredakan kecewa. Coba minta maaf lagi lain waktu.';
     }
     if (jenis === 'ribut') { x.hubungan = Math.max(0, x.hubungan - 20); x.perasaan = Math.max(0, (x.perasaan == null ? 30 : x.perasaan) - 18); return { ok: true, teks: 'Kamu ribut dengan ' + x.nama + '. Hubungan ' + Math.round(x.hubungan) + '%.' }; }
     return 'Aksi tidak dikenal.';
@@ -644,6 +683,31 @@
     return { ok: true, teks: '☕ Kopi susu & camilan kiriman ' + h.dariNama + ' bikin segar lagi!' };
   }
 
+  /* P86 (Fix #3): Sahabat sejenis dengan bar 100% otomatis menawarkan bantuan uang / pinjaman tanpa bunga saat pemain kesulitan dana */
+  function cekBantuanSahabat(S, paksa) {
+    if (!S || S.hadiahMasuk) return null;
+    var gPem = (S.profil && S.profil.gender) || 'cowok';
+    var totalDana = ((S.uang && S.uang.dompet) || 0) + ((S.bank && S.bank.saldo) || 0);
+    if (!paksa && totalDana >= 300000) return null;
+    if (!paksa && S._bantuSahabatHari === S.hari) return null;
+    var sahabat100 = (S.teman || []).filter(function (t) {
+      return t.gender === gPem && (t.hubungan || 0) >= 100 && !(t.khianat && t.khianat.terkunciNol);
+    });
+    if (!sahabat100.length) return null;
+    var sb = sahabat100[Math.floor(Math.random() * sahabat100.length)];
+    var nominal = [250000, 500000, 750000, 1000000][Math.floor(Math.random() * 4)];
+    S._bantuSahabatHari = S.hari;
+    S.hadiahMasuk = {
+      id: 'sbh_' + (S.hari || 0) + '_' + sb.id,
+      dariId: sb.id, dariNama: sb.nama, gender: sb.gender, usia: usiaTeman(S, sb),
+      tampilan: sb.tampilan, peran: 'Sahabat Sejati (100%)',
+      jenis: 'uang', nilai: nominal,
+      judul: '🤝 Bantuan Dana dari Sahabat ' + sb.nama,
+      pesan: '"Bro/Sis, aku tau lagi seret nih. Pakai dulu ' + rp(nominal) + ' ini buat pegangan, gak usah buru-buru balikin — namanya juga sahabat!"'
+    };
+    return S.hadiahMasuk;
+  }
+
   /* HB dengan teman/pacar/mantan: lawan jenis & usia >= 18; butuh hubungan > 70% KECUALI Bar HB 100% */
   function syaratHb(S, id) {
     var x = cari(S, id); if (!x) return 'Tidak ditemukan.';
@@ -659,7 +723,7 @@
     tambah: tambah, ubahPeran: ubahPeran, ubahNama: ubahNama, ubahTtl: ubahTtl, hapus: hapus, interaksi: interaksi, tambahMantan: tambahMantan,
     isiKarakterBawaan: isiKarakterBawaan, lepasPacarNpc: lepasPacarNpc, validasiPasanganNpc: validasiPasanganNpc, gantiHari: gantiHari,
     undangKeRumah: undangKeRumah, pulangkanTamu: pulangkanTamu,
-    terapkanPascaHbTeman: terapkanPascaHbTeman, cekHadiahDariDekat: cekHadiahDariDekat, terimaHadiahMasuk: terimaHadiahMasuk,
+    terapkanPascaHbTeman: terapkanPascaHbTeman, cekHadiahDariDekat: cekHadiahDariDekat, terimaHadiahMasuk: terimaHadiahMasuk, cekBantuanSahabat: cekBantuanSahabat,
     cari: cari, siap: siap, tolakHb: tolakHb, resetTolak: resetTolak, izinKerja: izinKerja, kirimPulang: kirimPulang, konfrontasi: konfrontasi, jalan: jalan, cekPulang: cekPulang,
     sedangKeluar: sedangKeluar, alasanTeks: alasanTeks, syaratHb: syaratHb, hubunganKl: hubunganKl, rp: rp };
 })(window);
