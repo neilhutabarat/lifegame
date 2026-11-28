@@ -253,12 +253,21 @@
     } else {
       sinkronRumahUtama(S);
       S.rumah = { jenis: 'kos', sewa: kos.kos, kwh: 10, barang: barang, infoBarang: infoBarang, wifi: false, tempo: Math.min(28, KAL.tgl(S.hari).d), padam: false, jarak: N.jarakKos };
-      Object.keys(barang).forEach(function (id) { var b = g.KK_DIRI.barang(id); if (b && b.rumah) { delete barang[id]; delete infoBarang[id]; } });
+      S.gudangFurniture = S.gudangFurniture || {};
+      var jmlKemas = 0;
+      Object.keys(barang).forEach(function (id) {
+        var b = g.KK_DIRI.barang(id);
+        if (b && b.rumah) {
+          S.gudangFurniture[id] = infoBarang[id] || { dibeli: S.hari, pakai: 0 };
+          delete barang[id]; delete infoBarang[id];
+          jmlKemas++;
+        }
+      });
       if (S.bank.saldo >= kos.kos) { S.bank.saldo -= kos.kos; M().catatBank(S, 'Sewa kos bulan pertama', -kos.kos); }
     }
     return { ok: true, menit: 180, biaya: biaya, pikap: pikap,
       teks: ke === 'rumah' ? 'Pindah ke ' + r.nama + ' (' + (r.lokasiTeks || namaKota(r.kota)) + ')' + (pikap ? ' pakai pikap sendiri.' : ', jasa pindahan ' + rp(biaya) + '.') + ' Meteran listrik rumah masih kosong: beli token di PLN Mobile.'
-        : 'Pindah ke kos. Barang besar yang tidak muat dijual murah ke tetangga.' };
+        : ('Pindah ke kos.' + (jmlKemas ? ' ' + jmlKemas + ' furniture besar otomatis di-uninstal & disimpan rapi di Gudang Furniture.' : '')) };
   }
 
   function bayarCicilanKpr(S, idx) {

@@ -219,7 +219,18 @@
     cbr1000:     { a: 'superbike', w: '#dc2626', livery: '#1d4ed8', rimCol: '#c9a654' },
     h2:          { a: 'superbike', w: '#18181b', livery: '#22c55e', trellis: '#22c55e' },
     s1000rr:     { a: 'superbike', w: '#f8fafc', livery: '#dc2626', livery2: '#1d4ed8' },
-    panigalev4:  { a: 'superbike', w: '#dc2626', livery: '#18181b' }
+    panigalev4:  { a: 'superbike', w: '#dc2626', livery: '#18181b' },
+    /* P85 (Fase D): Sepeda Listrik, Motor Listrik 2020+, & Skutik Baru */
+    sepedalistrik_df7:   { a: 'ev',     w: '#ef4444', livery: '#f8fafc', rimCol: '#94a3b8' },
+    sepedalistrik_selis: { a: 'retro',  w: '#0ea5e9', livery: '#f8fafc', ev: true },
+    sepedalistrik_groza: { a: 'ev',     w: '#10b981', livery: '#1e293b', rimCol: '#94a3b8' },
+    viar_q1:             { a: 'retro',  w: '#f8fafc', livery: '#0284c7', ev: true },
+    gesits_g1:           { a: 'vario',  w: '#dc2626', livery: '#1e293b', ev: true },
+    volta_401:           { a: 'skutik', w: '#1e293b', livery: '#22c55e', ev: true },
+    alva_one:            { a: 'maxi',   w: '#38bdf8', livery: '#0f172a', ev: true },
+    polytron_foxr:       { a: 'maxi',   w: '#b91c1c', livery: '#18181b', ev: true },
+    adv150:              { a: 'adv',    w: '#7f1d1d', livery: '#18181b', rimCol: '#c9a654' },
+    burgman125:          { a: 'maxi',   w: '#475569', livery: '#cbd5e1', rimCol: '#94a3b8' }
   };
 
   function ambilSpek(id) {

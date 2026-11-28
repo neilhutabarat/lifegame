@@ -246,7 +246,16 @@
       { id: 'cerminled', toko: 'shopee', kat: 'perabot', nama: 'Cermin Standing Full Body LED Touch', merek: 'Dekoruma', harga: 690000, watt: 0.01, ket: 'Cermin kamar estetik untuk foto OOTD' },
       { id: 'vakumkasur', toko: 'shopee', kat: 'elektronik', nama: 'Vacuum Cleaner UV Anti Tungau Kasur', merek: 'Kurumi / Deerma', harga: 780000, watt: 0.02, ket: 'Kasur bersih bebas debu & tungau' },
       { id: 'micwireless', toko: 'shopee', kat: 'gadget', nama: 'Microphone Wireless Clip-On Dual', merek: 'Saramonic / Boya', harga: 1250000, watt: 0, bonusKamera: 0.12, ket: 'Suara video promosi kedai jernih (+12% sosmed)' },
-      { id: 'lampugantung', toko: 'shopee', kat: 'perabot', nama: 'Lampu Gantung Hias Minimalis Warm', merek: 'Krisbow / Philips', harga: 520000, watt: 0.01, rumah: true, ket: 'Ruang tamu rumah tampak hangat & mewah' }
+      { id: 'lampugantung', toko: 'shopee', kat: 'perabot', nama: 'Lampu Gantung Hias Minimalis Warm', merek: 'Krisbow / Philips', harga: 520000, watt: 0.01, rumah: true, ket: 'Ruang tamu rumah tampak hangat & mewah' },
+      /* P85 (Fase D): Tambahan Furniture (bisa diinstal & diuninstal saat pindah hunian) */
+      { id: 'mejatamu_nordic', toko: 'tokopedia', kat: 'perabot', nama: 'Meja Tamu Minimalis Nordic Kayu', merek: 'Informa / Dekoruma', harga: 950000, watt: 0, ket: 'Meja tamu elegan, bisa dibongkar-pasang saat pindah', dampak: 'Karisma ruang +3 · Bisa diuninstal & dibawa pindah hunian' },
+      { id: 'rak_sepatu', toko: 'shopee', kat: 'perabot', nama: 'Rak Sepatu Kayu 4 Susun Tertutup', merek: 'Olympic', harga: 420000, watt: 0, ket: 'Sepatu & sandal tertata rapi di pintu masuk', dampak: 'Kebersihan kamar terjaga · Stres -2/hari · Bisa dicopot saat pindah' },
+      { id: 'gorden_blackout', toko: 'shopee', kat: 'perabot', nama: 'Gorden Blackout Anti Panas 2 Panel', merek: 'Informa', harga: 380000, watt: 0, ket: 'Kamar lebih teduh di siang hari & privasi terjaga', dampak: 'Tidur siang lebih nyenyak (+4% istirahat) · Bisa dibawa pindah' },
+      { id: 'lampu_standing', toko: 'shopee', kat: 'perabot', nama: 'Lampu Standing Warm Estetik', merek: 'IKEA', harga: 490000, watt: 0.01, ket: 'Suasana kamar makin hangat & nyaman untuk istirahat', dampak: 'Suasana kamar estetik · Stres -3/hari · Mudah diuninstal' },
+      { id: 'nakas_kayu', toko: 'tokopedia', kat: 'perabot', nama: 'Meja Nakas Laci Samping Kasur', merek: 'Dekoruma', harga: 540000, watt: 0, ket: 'Tempat taruh HP, charger & minum di samping ranjang', dampak: 'Kamar rapi · Istirahat +3% · Bisa dicopot & dipasang ulang' },
+      { id: 'kursi_santai', toko: 'tokopedia', kat: 'perabot', nama: 'Kursi Santai Lounge Kayu + Bantal', merek: 'Informa', harga: 1350000, watt: 0, ket: 'Duduk santai baca buku atau main HP makin rileks', dampak: 'Istirahat di kamar +6% & stres -4/hari · Bisa diuninstal' },
+      { id: 'kitchen_mini', toko: 'tokopedia', kat: 'dapur', nama: 'Kitchen Set Mini Portable 2 Rak', merek: 'Modena / Lokal', harga: 2650000, watt: 0, rumah: true, ket: 'Area dapur rapi di kontrakan, apartemen, & rumah', dampak: 'Masak sendiri lebih nyaman (+5% bahagia keluarga) · Masuk gudang saat pindah' },
+      { id: 'lemari_dapur', toko: 'shopee', kat: 'dapur', nama: 'Kabinet Penyimpanan Dapur Minimalis', merek: 'Olympic', harga: 1180000, watt: 0, ket: 'Simpan stok bahan makanan & peralatan masak rapi', dampak: 'Dapur tertata rapi · Hemat belanja harian · Bisa dicopot saat pindah' }
     ],
 
     /* pulsa seluler, paket kuota internet (GB), dan langganan WiFi kos/rumah */
@@ -644,14 +653,23 @@
       { id: 'chg_c_100w_ugr', merek: 'UGREEN', asli: false, port: 'typec', watt: 100, harga: 699000, nama: 'UGREEN Nexode GaN 100W Pro (Type-C)', ket: '3rd-Party GaN 100W super kencang (otomatis ikut maks watt HP)' },
       { id: 'chg_c_120w_xia', merek: 'Xiaomi', asli: true, port: 'typec', watt: 120, harga: 599000, nama: 'Xiaomi Original 120W HyperCharge (Type-C)', ket: 'Adaptor ori 120W · isi 5.000 mAh ~20 menit!' },
       { id: 'chg_c_140w_bas', merek: 'Baseus', asli: false, port: 'typec', watt: 140, harga: 849000, nama: 'Baseus GaN5 Pro 140W Digital (Type-C)', ket: '3rd-Party 140W dengan layar watt · cocok semua HP Type-C' },
-      { id: 'chg_c_240w_rlm', merek: 'Realme', asli: true, port: 'typec', watt: 240, harga: 999000, nama: 'Realme Original 240W SuperVOOC (Type-C)', ket: 'Adaptor terkencang 240W · isi Realme GT3 penuh <10 menit!' }
+      { id: 'chg_c_240w_rlm', merek: 'Realme', asli: true, port: 'typec', watt: 240, harga: 999000, nama: 'Realme Original 240W SuperVOOC (Type-C)', ket: 'Adaptor terkencang 240W · isi Realme GT3 penuh <10 menit!' },
+      { id: 'chg_c_30w_ank', merek: 'Anker', asli: false, port: 'typec', watt: 30, harga: 249000, nama: 'Anker Nano 3 30W GaN (Type-C)', ket: 'Super mungil & dingin · cocok iPhone 15/16 & Android PD' },
+      { id: 'chg_c_45w_ank', merek: 'Anker', asli: false, port: 'typec', watt: 45, harga: 319000, nama: 'Anker 313 Ace 45W PPS (Type-C)', ket: 'Mendukung Super Fast Charging 2.0 45W Samsung & Android' },
+      { id: 'chg_c_65w_ugr', merek: 'UGREEN', asli: false, port: 'typec', watt: 65, harga: 459000, nama: 'UGREEN Nexode 65W 3-Port GaN (Type-C)', ket: 'Bisa cas HP, Power Bank & Laptop sekaligus tanpa panas' },
+      { id: 'chg_c_65w_bas', merek: 'Baseus', asli: false, port: 'typec', watt: 65, harga: 399000, nama: 'Baseus GaN5 Pro 65W Fast (Type-C)', ket: 'GaN generasi 5 hemat daya & stabil untuk narik harian' }
     ],
 
     /* katalog power bank HP (merk standar efisiensi konversi 80% + UNEED Real Capacity 100% efisiensi nyata, harga +120% lebih tinggi karena kepadatan & teknologi sel) */
     daftarPowerBank: [
       { id: 'pb5k', merek: 'Xiaomi', nama: 'Xiaomi Pocket Power Bank 5.000 mAh', mah: 5000, wattOut: 18, wattIn: 18, harga: 149000, ket: 'Tipis masuk saku · Efektif ±4.000 mAh (~1 hari narik ojol)' },
+      { id: 'pb_xiaomi_33w', merek: 'Xiaomi', nama: 'Xiaomi 33W Pocket Pro 10.000 mAh', mah: 10000, wattOut: 33, wattIn: 22.5, harga: 349000, ket: 'Fast Charge 33W + kabel Type-C terintegrasi' },
       { id: 'pb10k', merek: 'Anker', nama: 'Anker PowerCore 10.000 mAh PD', mah: 10000, wattOut: 22.5, wattIn: 20, harga: 299000, ket: 'Fast Charge 22,5W · Efektif ±8.000 mAh (~2 hari narik)' },
+      { id: 'pb_anker_zolo20', merek: 'Anker', nama: 'Anker Zolo 20.000 mAh 30W Built-in Cable', mah: 20000, wattOut: 30, wattIn: 20, harga: 489000, ket: 'Kabel USB-C tanam praktis + layar digital kapasitas' },
+      { id: 'pb_acmic_20k', merek: 'ACMIC', nama: 'ACMIC Digimax 20.000 mAh PD 22,5W', mah: 20000, wattOut: 22.5, wattIn: 18, harga: 329000, ket: 'Layar LED persentase akurat + proteksi suhu AI' },
       { id: 'pb20k', merek: 'Baseus', nama: 'Baseus Bipow Pro 20.000 mAh', mah: 20000, wattOut: 30, wattIn: 30, harga: 459000, ket: 'Layar LED persentase · Efektif ±16.000 mAh (~4 hari narik)' },
+      { id: 'pb_ugreen_25k', merek: 'UGREEN', nama: 'UGREEN Nexode 25.000 mAh 145W', mah: 25000, wattOut: 145, wattIn: 65, harga: 1299000, ket: 'Super kencang 145W bisa cas HP flagship & laptop di jalan' },
+      { id: 'pb_baseus_30k', merek: 'Baseus', nama: 'Baseus Bipow 30.000 mAh 20W PD', mah: 30000, wattOut: 20, wattIn: 18, harga: 499000, ket: 'Kapasitas besar 30.000 mAh ekonomis untuk driver' },
       { id: 'pb30k', merek: 'Romoss', nama: 'Romoss Sense 8P+ 30.000 mAh', mah: 30000, wattOut: 30, wattIn: 30, harga: 599000, ket: 'Favorit driver ojol & travel · Efektif ±24.000 mAh (~6 hari narik)' },
       { id: 'pb50k', merek: 'Baseus', nama: 'Baseus Amblight 50.000 mAh PD 65W', mah: 50000, wattOut: 65, wattIn: 60, harga: 1199000, ket: 'Super kapasitas 50.000 mAh · Efektif ±40.000 mAh (~10 hari narik)' },
       { id: 'pb100k', merek: 'EcoPower', nama: 'Monster Power Bank 100.000 mAh PD 100W', mah: 100000, wattOut: 100, wattIn: 100, harga: 2499000, ket: 'Kapasitas raksasa 100.000 mAh (efektif ±80.000 mAh) · Tahan ~20–25 hari narik!' },
@@ -844,7 +862,18 @@
       { id: 'cuve', tahun: 2026, bulanRilis: 4, nama: 'Honda CUV e: RoadSync Duo (EV)', harga: 54450000, kml: 0, bbm: 'listrik', jarakPenuh: 81, kwh: 2.6, muat: 6, kelebihan: 'Motor listrik Honda 2 baterai MPP e: setara 110 cc, layar TFT 7 inci' },
       { id: 'vario160_27', tahun: 2027, bulanRilis: 2, nama: 'All New Honda Vario 160 RoadSync (2027)', harga: 32650000, kml: 48, bbm: 'pertamax', tangki: 5.8, muat: 6, kelebihan: 'Generasi 2027 · Panel TFT navigasi, dek rata & mesin 160 cc lebih irit' },
       { id: 'nmax_27', tahun: 2027, bulanRilis: 6, nama: 'Yamaha NMAX Turbo Hybrid (2027)', harga: 45500000, kml: 47, bbm: 'pertamax', tangki: 7.1, muat: 6, kelebihan: 'Generasi 2027 · YECVT + Power Assist Hybrid, akselerasi & irit maksimal' },
-      { id: 'pcx160_28', tahun: 2028, bulanRilis: 3, nama: 'Honda PCX 160 e:HEV Gen-2 (2028)', harga: 44800000, kml: 52, bbm: 'pertamax', tangki: 8.1, muat: 6, kelebihan: 'Generasi 2028 · Hybrid e:HEV 52 km/L, tangki 8,1 L & cruise control' }
+      { id: 'pcx160_28', tahun: 2028, bulanRilis: 3, nama: 'Honda PCX 160 e:HEV Gen-2 (2028)', harga: 44800000, kml: 52, bbm: 'pertamax', tangki: 8.1, muat: 6, kelebihan: 'Generasi 2028 · Hybrid e:HEV 52 km/L, tangki 8,1 L & cruise control' },
+      /* P85 (Fase D): Sepeda Listrik & Motor Listrik (rilis 2020+) + Motor Harian Baru */
+      { id: 'sepedalistrik_df7', tahun: 2020, kelas: 'listrik', nama: 'Uwinfly DF7 (Sepeda Listrik)', harga: 4200000, kml: 0, bbm: 'listrik', jarakPenuh: 40, kwh: 0.6, muat: 3, kelebihan: 'Sepeda listrik super hemat tanpa bensin, cocok keliling jarak dekat' },
+      { id: 'sepedalistrik_selis', tahun: 2020, kelas: 'listrik', nama: 'Selis Butterfly (Sepeda Listrik)', harga: 4800000, kml: 0, bbm: 'listrik', jarakPenuh: 42, kwh: 0.6, muat: 3, kelebihan: 'Sepeda listrik lokal awet dengan keranjang depan praktis' },
+      { id: 'sepedalistrik_groza', tahun: 2021, kelas: 'listrik', nama: 'Exotic Groza X6 (Sepeda Listrik)', harga: 5250000, kml: 0, bbm: 'listrik', jarakPenuh: 48, kwh: 0.7, muat: 4, kelebihan: 'Sepeda listrik modern 500W, rem pakem & baterai awet' },
+      { id: 'viar_q1', tahun: 2020, kelas: 'listrik', nama: 'Viar New Q1 (Motor Listrik)', harga: 18950000, kml: 0, bbm: 'listrik', jarakPenuh: 60, kwh: 1.4, muat: 4, kelebihan: 'Motor listrik pionir Indonesia, bebas bensin & servis ringan' },
+      { id: 'gesits_g1', tahun: 2020, kelas: 'listrik', nama: 'Gesits G1 (Motor Listrik)', harga: 27500000, kml: 0, bbm: 'listrik', jarakPenuh: 65, kwh: 1.6, muat: 5, kelebihan: 'Motor listrik karya anak bangsa bertenaga 5 kW & mundur elektrik' },
+      { id: 'volta_401', tahun: 2021, kelas: 'listrik', nama: 'Volta 401 (Motor Listrik)', harga: 16950000, kml: 0, bbm: 'listrik', jarakPenuh: 65, kwh: 1.5, muat: 5, kelebihan: 'Motor listrik favorit driver ojol, sistem tukar baterai SGB' },
+      { id: 'alva_one', tahun: 2022, kelas: 'listrik', nama: 'Alva One (Motor Listrik EV)', harga: 34990000, kml: 0, bbm: 'listrik', jarakPenuh: 75, kwh: 2.7, muat: 6, kelebihan: 'Maxi skutik listrik 90 km/jam dengan 3 mode berkendara' },
+      { id: 'polytron_foxr', tahun: 2023, kelas: 'listrik', nama: 'Polytron Fox-R (Motor Listrik)', harga: 20500000, kml: 0, bbm: 'listrik', jarakPenuh: 130, kwh: 3.7, muat: 6, kelebihan: 'Motor listrik jarak tempuh 130 km sekali cas, favorit driver!' },
+      { id: 'adv150', tahun: 2020, nama: 'Honda ADV 150 CBS', harga: 34700000, kml: 46, bbm: 'pertamax', tangki: 8.0, muat: 6, kelebihan: 'Skutik adventure 150 cc tangguh jalan rusak & banjir', kuat: true },
+      { id: 'burgman125', tahun: 2024, nama: 'Suzuki Burgman Street 125EX', harga: 26200000, kml: 52, bbm: 'pertalite', tangki: 5.5, muat: 6, kelebihan: 'Maxi skutik dek rata super lega & mesin SEP-α senyap' }
     ],
     /* motor bekas (16 model populer Indonesia): harga pasar bekas nyata sesuai tahun & kondisi */
     motorBekas: [
@@ -946,7 +975,15 @@
       { id: 'hrvhev26', tahun: 2026, bulanRilis: 5, kelas: 'keluarga', bentuk: 'suv', nama: 'Honda HR-V e:HEV RS Hybrid (2026)', harga: 488000000, kml: 23, bbm: 'pertamax', tangki: 40, kursi: 5, muat: 90, kelebihan: 'SUV Hybrid Honda 23 km/L & Honda Sensing terbaru (4 pnp)' },
       { id: 'avanzahev27', tahun: 2027, bulanRilis: 3, kelas: 'keluarga', bentuk: 'mpv', nama: 'Toyota Avanza Hybrid HEV (2027)', harga: 298000000, kml: 22, bbm: 'pertamax', tangki: 43, kursi: 7, muat: 105, kelebihan: 'Generasi 2027 · MPV sejuta umat kini Hybrid super irit 22 km/L (6 pnp)' },
       { id: 'zenix27', tahun: 2027, bulanRilis: 7, kelas: 'keluarga', bentuk: 'mpv', nama: 'Innova Zenix Hybrid Facelift (2027)', harga: 495000000, kml: 21, bbm: 'pertamax', tangki: 52, kursi: 8, muat: 125, kelebihan: 'Generasi 2027 · Kabin 8-seater senyap, TSS 3.0 & 21 km/L (7 pnp)' },
-      { id: 'fortuner28', tahun: 2028, bulanRilis: 4, kelas: 'mewah', bentuk: 'suv', nama: 'All New Toyota Fortuner Hybrid 48V (2028)', harga: 665000000, kml: 15, bbm: 'solar', tangki: 80, kursi: 7, muat: 115, kelebihan: 'Generasi 2028 · Mild Hybrid Diesel 48V tangguh & tangki 80 L (6 pnp)' }
+      { id: 'fortuner28', tahun: 2028, bulanRilis: 4, kelas: 'mewah', bentuk: 'suv', nama: 'All New Toyota Fortuner Hybrid 48V (2028)', harga: 665000000, kml: 15, bbm: 'solar', tangki: 80, kursi: 7, muat: 115, kelebihan: 'Generasi 2028 · Mild Hybrid Diesel 48V tangguh & tangki 80 L (6 pnp)' },
+      /* P85 (Fase D): Tambahan Mobil Populer & EV (2020+) */
+      { id: 'rocky', tahun: 2021, kelas: 'keluarga', bentuk: 'suv', nama: 'Daihatsu Rocky 1.2 X CVT', harga: 232000000, kml: 16, bbm: 'pertalite', tangki: 36, kursi: 5, muat: 70, kelebihan: 'Compact SUV irit & lincah untuk GoCar dalam kota (4 pnp)' },
+      { id: 'cityhb', tahun: 2021, kelas: 'keluarga', bentuk: 'hatch', nama: 'Honda City Hatchback RS', harga: 352500000, kml: 15, bbm: 'pertamax', tangki: 40, kursi: 5, muat: 65, kelebihan: 'Hatchback sporty Ultra Seat fleksibel & mesin bertenaga (4 pnp)' },
+      { id: 'wrv', tahun: 2023, kelas: 'keluarga', bentuk: 'suv', nama: 'Honda WR-V RS Honda Sensing', harga: 317000000, kml: 15, bbm: 'pertamax', tangki: 40, kursi: 5, muat: 75, kelebihan: 'Small SUV ground clearance 220 mm & fitur keselamatan lengkap (4 pnp)' },
+      { id: 'omoda5', tahun: 2023, kelas: 'keluarga', bentuk: 'suv', nama: 'Chery Omoda 5 Z Turbo', harga: 334800000, kml: 13, bbm: 'pertamax', tangki: 51, kursi: 5, muat: 85, kelebihan: 'Crossover futuristik 1.5T dengan layar ganda & ADAS (4 pnp)' },
+      { id: 'omoda_e5', tahun: 2024, kelas: 'keluarga', bentuk: 'suv', nama: 'Chery Omoda E5 (Listrik EV)', harga: 488800000, kml: 7.2, bbm: 'listrik', tangki: 61, kursi: 5, muat: 90, kelebihan: 'SUV listrik 430 km/cas, senyap & hemat operasional (4 pnp)' },
+      { id: 'mazda3', tahun: 2020, kelas: 'mewah', bentuk: 'hatch', nama: 'Mazda 3 Hatchback Skyactiv-G', harga: 572200000, kml: 14, bbm: 'pertamax', tangki: 51, kursi: 5, muat: 60, kelebihan: 'Desain KODO premium & kabin mewah senyap (4 pnp)' },
+      { id: 'konaev20', tahun: 2020, kelas: 'mewah', bentuk: 'suv', nama: 'Hyundai Kona Electric Signature', harga: 674800000, kml: 7.8, bbm: 'listrik', tangki: 39.2, kursi: 5, muat: 80, kelebihan: 'SUV listrik pionir 2020 di Indonesia (~305 km/cas · 4 pnp)' }
     ],
     /* kredit mobil (perkiraan): bunga flat sekitar 5% setahun + asuransi all risk sekitar 2% setahun */
     kreditMobil: { dp: [0.2, 0.25, 0.3], tenor: [12, 24, 36, 48, 60], bungaFlat: 0.0042, asuransi: 0.0017, dendaHarian: 0.005, tarikSetelahBulan: 3, leasing: 'Leasing mobil' },

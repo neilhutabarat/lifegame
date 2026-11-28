@@ -784,50 +784,90 @@
     'Suka traveling & foto estetik 📸'
   ];
   var KERJA_DATING = ['Perawat RS', 'Admin Bank', 'Barista', 'Desainer Grafis', 'Guru SD', 'Mahasiswi', 'Apoteker', 'Marketing'];
-  function daftarDating(S) {
+  var HARGA_DATING_PLUS = 149000;
+  function infoDating(S) {
     var R = siapkan(S);
+    if (!R.dating) R.dating = { hariAcak: -1, kandidat: [], matchList: [], swipeHariIni: 0, hariSwipe: -1, plusSampai: -1 };
+    if (R.dating.hariSwipe !== S.hari) { R.dating.hariSwipe = S.hari; R.dating.swipeHariIni = 0; }
+    var plusAktif = (R.dating.plusSampai || -1) >= S.hari;
+    var limit = plusAktif ? 60 : 10;
+    var terpakai = R.dating.swipeHariIni || 0;
+    return {
+      plusAktif: plusAktif,
+      sisaHariPlus: plusAktif ? (R.dating.plusSampai - S.hari + 1) : 0,
+      limit: limit,
+      batas: limit,
+      terpakai: terpakai,
+      sisa: Math.max(0, limit - terpakai),
+      hargaPlus: HARGA_DATING_PLUS
+    };
+  }
+  function langgananDatingPlus(S) {
+    var R = siapkan(S);
+    var inf = infoDating(S);
+    if (inf.plusAktif) return 'Langganan Dating Plus masih aktif (' + inf.sisaHariPlus + ' hari lagi).';
+    var by = g.KK_UANG.bayarPilihan(S, HARGA_DATING_PLUS, 'Langganan Dating Plus (30 hari)', S._metodeBayar || 'bank');
+    if (by !== true) return by;
+    R.dating.plusSampai = S.hari + 29;
+    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + HARGA_DATING_PLUS;
+    /* Segera tambahkan stok kandidat agar batas 60 swipe/hari langsung bisa dipakai */
+    daftarDating(S, true);
+    return { ok: true, teks: '👑 Dating Plus aktif selama 30 hari! Kuota geser harian naik menjadi 60× per hari.' };
+  }
+  function daftarDating(S, tambahStok) {
+    var R = siapkan(S);
+    var inf = infoDating(S);
     var lawan = ((S.profil && S.profil.gender) === 'cewek') ? 'cowok' : 'cewek';
-    if (R.dating.hariAcak !== S.hari || !R.dating.kandidat.length || R.dating.targetGender !== lawan) {
+    var sisaList = (R.dating.kandidat || []).filter(function (x) { return !x.swiped; });
+    var butuhBaru = R.dating.hariAcak !== S.hari || R.dating.targetGender !== lawan || (!sisaList.length && inf.sisa > 0) || (tambahStok && sisaList.length < inf.sisa);
+    if (butuhBaru) {
+      var resetHari = R.dating.hariAcak !== S.hari || R.dating.targetGender !== lawan;
       R.dating.hariAcak = S.hari;
       R.dating.targetGender = lawan;
-      var list = [];
-      if (g.KK_NPC_POOL && g.KK_NPC_POOL.ambilSampel) {
-        var hindari = {};
-        (S.teman || []).forEach(function (t) { if (t.npcId) hindari[t.npcId] = true; if (t.nama) hindari[t.nama.toLowerCase()] = true; });
-        var samp = g.KK_NPC_POOL.ambilSampel(lawan, 8, (S.hari || 0) * 23 + 17, hindari);
-        list = samp.map(function (c, i) {
-          return {
-            id: 'dt_' + c.id,
-            npcId: c.id,
-            nama: c.nama,
-            gender: c.gender,
-            usia: c.usia,
-            kerja: c.kerja,
-            bio: c.bio,
-            sifat: c.sifat,
-            tampilan: c.tampilan,
-            jarakKm: 1 + ((S.hari + i * 4) % 9),
-            swiped: false
-          };
-        });
-      } else {
-        var sudahNm = [];
-        for (var i = 0; i < 5; i++) {
-          var nm = (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { gender: lawan, hindari: sudahNm }) : ((lawan === 'cewek' ? 'Nadia' : 'Raka') + ' ' + (i + 1));
-          sudahNm.push(nm);
-          list.push({
-            id: 'dt_' + S.hari + '_' + i,
-            nama: nm,
-            gender: lawan,
-            usia: 20 + ((S.hari + i * 3) % 10),
-            kerja: KERJA_DATING[(S.hari + i) % KERJA_DATING.length],
-            bio: BIO_DATING[(S.hari + i) % BIO_DATING.length],
-            jarakKm: 1 + ((S.hari + i * 4) % 9),
-            swiped: false
+      if (resetHari) R.dating.kandidat = [];
+      var targetJml = Math.min(inf.sisa, inf.plusAktif ? 60 : 10);
+      var perlu = Math.max(0, targetJml - sisaList.length);
+      if (perlu > 0) {
+        var list = [];
+        if (g.KK_NPC_POOL && g.KK_NPC_POOL.ambilSampel) {
+          var hindari = {};
+          (S.teman || []).forEach(function (t) { if (t.npcId) hindari[t.npcId] = true; if (t.nama) hindari[t.nama.toLowerCase()] = true; });
+          (R.dating.kandidat || []).forEach(function (k) { if (k.npcId) hindari[k.npcId] = true; if (k.nama) hindari[k.nama.toLowerCase()] = true; });
+          var samp = g.KK_NPC_POOL.ambilSampel(lawan, perlu, (S.hari || 0) * 23 + 17 + (R.dating.kandidat.length * 7), hindari);
+          list = samp.map(function (c, i) {
+            return {
+              id: 'dt_' + c.id + '_' + (S.hari || 0),
+              npcId: c.id,
+              nama: c.nama,
+              gender: c.gender,
+              usia: c.usia,
+              kerja: c.kerja,
+              bio: c.bio,
+              sifat: c.sifat,
+              tampilan: c.tampilan,
+              jarakKm: 1 + ((S.hari + i * 4) % 9),
+              swiped: false
+            };
           });
+        } else {
+          var sudahNm = [];
+          for (var i = 0; i < perlu; i++) {
+            var nm = (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { gender: lawan, hindari: sudahNm }) : ((lawan === 'cewek' ? 'Nadia' : 'Raka') + ' ' + (i + 1));
+            sudahNm.push(nm);
+            list.push({
+              id: 'dt_' + S.hari + '_' + (R.dating.kandidat.length + i),
+              nama: nm,
+              gender: lawan,
+              usia: 20 + ((S.hari + i * 3) % 10),
+              kerja: KERJA_DATING[(S.hari + i) % KERJA_DATING.length],
+              bio: BIO_DATING[(S.hari + i) % BIO_DATING.length],
+              jarakKm: 1 + ((S.hari + i * 4) % 9),
+              swiped: false
+            });
+          }
         }
+        R.dating.kandidat = R.dating.kandidat.concat(list);
       }
-      R.dating.kandidat = list;
     }
     return R.dating.kandidat.filter(function (x) { return !x.swiped; });
   }
@@ -851,10 +891,17 @@
   }
   function swipeDating(S, id, suka) {
     var R = siapkan(S);
+    var inf = infoDating(S);
+    if (inf.sisa <= 0) {
+      return inf.plusAktif
+        ? 'Kuota 60 geser harian Dating Plus hari ini sudah habis. Kembali besok pagi!'
+        : 'Kuota 10 geser harian gratis sudah habis! Aktifkan Langganan Dating Plus (Rp149.000/bln) untuk 60 geser setiap hari.';
+    }
     var k = (R.dating.kandidat || []).filter(function (x) { return x.id === id; })[0];
     if (!k) return 'Profil sudah lewat.';
     k.swiped = true;
-    if (!suka) return { ok: true, match: false, teks: '❌ Swipe kiri ' + k.nama + '.' };
+    R.dating.swipeHariIni = (R.dating.swipeHariIni || 0) + 1;
+    if (!suka) return { ok: true, match: false, teks: '❌ Swipe kiri ' + k.nama + '. (Sisa ' + Math.max(0, inf.limit - R.dating.swipeHariIni) + ' geser hari ini)' };
     var peluang = Math.min(0.88, 0.32 + karismaTotal(S) * 0.008);
     if (Math.random() < peluang) {
       /* Match! Masuk daftar teman dgn flag dariMeet karena lewat fitur kenalan di APK Chat */
@@ -1139,7 +1186,7 @@
     infoEventBudaya: infoEventBudaya, faktorEventBudaya: faktorEventBudaya, lomba17Agustus: lomba17Agustus,
     DAYA_PLN: DAYA_PLN, infoDayaPln: infoDayaPln, tambahDayaPln: tambahDayaPln,
     pasangTorenSumur: pasangTorenSumur, beliAirTangki: beliAirTangki,
-    daftarDating: daftarDating, swipeDating: swipeDating, karismaTotal: karismaTotal,
+    daftarDating: daftarDating, infoDating: infoDating, langgananDatingPlus: langgananDatingPlus, swipeDating: swipeDating, karismaTotal: karismaTotal,
     MEWAH_LIST: MEWAH_LIST, beliMewah: beliMewah, pakaiMewah: pakaiMewah, jualMewah: jualMewah,
     infoBmi: infoBmi, catatMakan: catatMakan, olahragaJalanKaki: olahragaJalanKaki,
     daftarKetuaRt: daftarKetuaRt, pinjamKoperasiRt: pinjamKoperasiRt, bayarKoperasiRt: bayarKoperasiRt,

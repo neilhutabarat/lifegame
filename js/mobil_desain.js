@@ -395,7 +395,15 @@
     lexuslm:    { a: 'luxvan',       w: '#64748b' },
     landcruiser:{ a: 'flagship_suv', w: '#334155', rim: 'alloy10' },
     porsche911: { a: 'porsche911',   w: '#dc2626' },
-    mercg63:    { a: 'g63',          w: '#18181b' }
+    mercg63:    { a: 'g63',          w: '#18181b' },
+    /* P85 (Fase D): Tambahan Mobil Populer & EV (2020+) */
+    rocky:      { a: 'compact_suv',  w: '#dc2626', roof: '#18181b' },
+    cityhb:     { a: 'brio',         w: '#f97316', rim: 'sport', caliper: '#ef4444' },
+    wrv:        { a: 'compact_suv',  w: '#b91c1c', roof: '#111827', caliper: '#ef4444' },
+    omoda5:     { a: 'coupe_suv',    w: '#cbd5e1', roof: '#18181b', caliper: '#ef4444' },
+    omoda_e5:   { a: 'coupe_suv',    w: '#10b981', roof: '#0f172a', rim: 'aero', ev: true },
+    mazda3:     { a: 'brio',         w: '#991b1b', rim: 'alloy10' },
+    konaev20:   { a: 'compact_suv',  w: '#f8fafc', roof: '#1e293b', rim: 'aero', ev: true }
   };
 
   function ambilSpek(id, bentuk) {

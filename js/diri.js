@@ -629,9 +629,10 @@
     var brg = (S.rumah && S.rumah.barang) || {}, inf = (S.rumah && S.rumah.infoBarang) || {};
     var wifiLama = !!(S.rumah && S.rumah.wifi);
     if (!h.muatRumah) {
+      S.gudangFurniture = S.gudangFurniture || {};
       Object.keys(brg).forEach(function (bid) {
         var bm = barang(bid);
-        if (bm && bm.rumah) { delete brg[bid]; delete inf[bid]; }
+        if (bm && bm.rumah) { S.gudangFurniture[bid] = inf[bid] || { dibeli: S.hari, pakai: 0 }; delete brg[bid]; delete inf[bid]; }
       });
     }
     S.rumah = {
@@ -1299,6 +1300,158 @@
     S.bank.saldo += h;
     S.bank.mutasi.unshift({ n: S.hari, ket: 'Jual barang bekas: ' + b.nama, jml: h });
     return { ok: true, harga: h, nama: b.nama };
+  }
+  /* P85 (Fase D): Sistem Install / Uninstall Furniture agar perabot bisa dicopot & dipasang kembali saat pindah hunian */
+  function uninstalBarang(S, id) {
+    var b = barang(id);
+    if (!b || !punya(S, id)) return 'Barang tidak terpasang di tempat tinggalmu.';
+    if ((id === 'tv' || id === 'tv55') && !(id === 'tv' ? S.rumah.barang.tv55 : S.rumah.barang.tv) && adaKonsol(S)) {
+      return 'Masih ada konsol PlayStation yang memakai TV ini.';
+    }
+    var dipakaiOleh = N.barangRumah.filter(function (x) { return x.butuh === id && x.id !== 'ps5' && x.id !== 'ps5disc' && S.rumah.barang[x.id]; })[0];
+    if (dipakaiOleh && !(id === 'tv' && S.rumah.barang.tv55)) return 'Copot dulu ' + dipakaiOleh.nama + ' yang terhubung dengannya.';
+    S.gudangFurniture = S.gudangFurniture || {};
+    var infoLama = (S.rumah.infoBarang && S.rumah.infoBarang[id]) || { dibeli: S.hari, pakai: 0, hargaBeli: b.harga };
+    S.gudangFurniture[id] = infoLama;
+    delete S.rumah.barang[id];
+    if (S.rumah.infoBarang) delete S.rumah.infoBarang[id];
+    return { ok: true, teks: '📦 ' + b.nama + ' berhasil di-uninstal & dikemas rapi ke Gudang Furniture (siap dipasang lagi kapan saja).' };
+  }
+  function instalBarangGudang(S, id) {
+    var b = barang(id);
+    S.gudangFurniture = S.gudangFurniture || {};
+    if (!b || !S.gudangFurniture[id]) return 'Barang tidak ada di Gudang Furniture.';
+    if (b.rumah && !muatBarangRumah(S)) return b.nama + ' tidak muat dipasang di kos ini. Pindah ke kontrakan, apartemen besar, atau rumah dulu.';
+    if (b.butuh && !punya(S, b.butuh)) return 'Pasang dulu ' + barang(b.butuh).nama + ' sebelum menginstal ' + b.nama + '.';
+    S.rumah.barang[id] = true;
+    S.rumah.infoBarang = S.rumah.infoBarang || {};
+    S.rumah.infoBarang[id] = S.gudangFurniture[id];
+    delete S.gudangFurniture[id];
+    return { ok: true, teks: '🛠️ ' + b.nama + ' berhasil diinstal kembali di ' + tempat(S) + '!' };
+  }
+
+  /* P85 (Fase D + Butterfly Effect): Jejak Pilihan, Riwayat Partner HB, & Risiko Kesehatan Bertahap (IMS -> Kronis -> HIV) */
+  function siapkanButterfly(S) {
+    if (!S) return null;
+    if (!S.butterfly) {
+      S.butterfly = {
+        jejakMichat: 0,
+        reputasiSosial: 65,
+        empati: 55,
+        tahapIms: 0, /* 0=sehat, 1=IMS Ringan (bisa sembuh), 2=IMS Kronis (imun turun), 3=HIV+ (permanen wajib ARV) */
+        namaIms: '',
+        hariKenaIms: -1,
+        hbHariIni: 0,
+        hariHbTerakhir: -1,
+        riwayatEfek: []
+      };
+    }
+    if (S.diri && S.diri.hiv && S.butterfly.tahapIms < 3) {
+      S.butterfly.tahapIms = 3;
+      S.butterfly.namaIms = 'HIV+ (Kontrol ARV Rutin)';
+    }
+    return S.butterfly;
+  }
+  function siapkanRiwayatHb(S) {
+    if (!S) return { total: 0, daftar: [] };
+    if (!S.riwayatHb) S.riwayatHb = { total: 0, daftar: [] };
+    if (!Array.isArray(S.riwayatHb.daftar)) S.riwayatHb.daftar = [];
+    return S.riwayatHb;
+  }
+  function catatRiwayatHb(S, partner, opsi) {
+    var rw = siapkanRiwayatHb(S);
+    var bf = siapkanButterfly(S);
+    opsi = opsi || {};
+    rw.total = (rw.total || 0) + 1;
+    if (bf.hariHbTerakhir !== (S.hari || 0)) { bf.hariHbTerakhir = S.hari || 0; bf.hbHariIni = 0; }
+    bf.hbHariIni = (bf.hbHariIni || 0) + 1;
+
+    var pNama = (partner && partner.nama) || 'Seseorang';
+    var pId = (partner && (partner.npcId || partner.id)) || ('hb_' + pNama.toLowerCase().replace(/\s+/g, '_'));
+    var ada = rw.daftar.filter(function (x) { return x.id === pId || x.nama === pNama; })[0];
+    if (ada) {
+      ada.jumlah = (ada.jumlah || 1) + 1;
+      ada.terakhirHari = S.hari || 0;
+      if (partner && partner.tampilan) ada.tampilan = partner.tampilan;
+      if (opsi.sikapPasca) ada.sikapPasca = opsi.sikapPasca;
+    } else {
+      rw.daftar.unshift({
+        id: pId,
+        nama: pNama,
+        gender: (partner && partner.gender) || (((S.profil && S.profil.gender) === 'cowok') ? 'cewek' : 'cowok'),
+        usia: (partner && partner.usia) || 23,
+        tampilan: (partner && partner.tampilan) || null,
+        jumlah: 1,
+        terakhirHari: S.hari || 0,
+        sumber: opsi.sumber || 'hubungan',
+        sikapPasca: opsi.sikapPasca || 'perhatian'
+      });
+    }
+    if (rw.daftar.length > 80) rw.daftar.length = 80;
+
+    /* Dampak tersembunyi (Butterfly Effect & Kesehatan Bertahap IMS -> HIV) untuk aktivitas berisiko/jasa */
+    var kabarDampak = [];
+    var berisiko = !!(opsi.berisiko || opsi.sumber === 'michat' || opsi.sumber === 'psk' || opsi.sumber === 'tawar_jasa');
+    if (opsi.sumber === 'michat' || opsi.sumber === 'tawar_jasa') {
+      bf.jejakMichat = (bf.jejakMichat || 0) + 1;
+      bf.reputasiSosial = Math.max(10, (bf.reputasiSosial || 65) - (bf.jejakMichat > 3 ? 4 : 2));
+      if (S.eko) S.eko.reputasi = Math.max(10, (S.eko.reputasi || 68) - 2);
+      /* Butterfly effect: semakin sering membuka jasa, ada risiko dikenali kenalan / gosip beredar */
+      if (bf.jejakMichat >= 3 && Math.random() < Math.min(0.45, 0.12 + bf.jejakMichat * 0.04)) {
+        bf.riwayatEfek.unshift({ hari: S.hari || 0, teks: 'Jejak aktivitas online mulai terdengar di lingkaran sosial.' });
+        var pasAda = pasanganAktif(S);
+        if (pasAda) {
+          pasAda.bahagia = Math.max(0, (pasAda.bahagia || 70) - 18);
+          kabarDampak.push('⚠️ Seseorang mengenalimu di luar! Pasanganmu mulai curiga & hubungan memburuk.');
+        } else {
+          kabarDampak.push('⚠️ Ada kenalan yang tidak sengaja melihatmu keluar dari lokasi. Reputasi sosialmu menurun.');
+        }
+      }
+    }
+    if (berisiko) {
+      var tanpaPengaman = !opsi.pakaiKondom;
+      /* Lebih dari 1x per hari pada aktivitas jasa/berisiko -> langsung kena IMS Tahap 1; jika sudah IMS naik tahap! */
+      var pemicuLangsung = bf.hbHariIni > 1;
+      var kenaHariApes = tanpaPengaman ? (Math.random() < 0.24) : (Math.random() < 0.05);
+      if (pemicuLangsung || kenaHariApes) {
+        if (bf.tahapIms === 0) {
+          bf.tahapIms = 1;
+          bf.namaIms = ['Klamidia (IMS Tahap 1)', 'Gonore (IMS Tahap 1)', 'Sifilis Awal (IMS Tahap 1)'][Math.floor(Math.random() * 3)];
+          bf.hariKenaIms = S.hari || 0;
+          S.diri.kesehatan = Math.max(15, (S.diri.kesehatan == null ? 100 : S.diri.kesehatan) - 14);
+          kabarDampak.push('🏥 Gejala tidak nyaman muncul — hasil cek menunjukkan ' + bf.namaIms + '! Segera berobat di Kesehatan/RS sebelum makin parah.');
+        } else if (bf.tahapIms === 1) {
+          bf.tahapIms = 2;
+          bf.namaIms = 'Infeksi Menular Kronis & Imun Melemah (Tahap 2)';
+          S.diri.kesehatan = Math.max(12, (S.diri.kesehatan == null ? 80 : S.diri.kesehatan) - 18);
+          kabarDampak.push('⚠️ Karena tetap beraktivitas saat belum sembuh, infeksimu memburuk menjadi Tahap 2 (Imun Melemah)! Wajib segera berobat intensif.');
+        } else if (bf.tahapIms === 2 && (tanpaPengaman || pemicuLangsung)) {
+          bf.tahapIms = 3;
+          bf.namaIms = 'HIV+ (Kontrol ARV Rutin)';
+          S.diri.hiv = true;
+          S.diri.kesehatan = Math.max(10, (S.diri.kesehatan == null ? 70 : S.diri.kesehatan) - 22);
+          kabarDampak.push('🚨 Hasil laboratorium menyatakan kamu positif HIV! Kondisi ini permanen — wajib konsumsi obat ARV rutin di Apotek/RS agar tetap sehat.');
+        }
+      }
+    }
+    return { total: rw.total, tahapIms: bf.tahapIms, kabar: kabarDampak };
+  }
+  function obatiIms(S) {
+    var bf = siapkanButterfly(S);
+    if (!bf || bf.tahapIms <= 0) return 'Hasil cek laboratorium: kamu tidak sedang mengidap IMS.';
+    if (bf.tahapIms >= 3 || (S.diri && S.diri.hiv)) {
+      return 'HIV tidak bisa disembuhkan total — beli dan konsumsi Obat ARV rutin di Apotek untuk menjaga kesehatanmu stabil.';
+    }
+    var biaya = bf.tahapIms === 1 ? 350000 : 950000;
+    var by = g.KK_UANG.bayarPilihan(S, biaya, 'Pengobatan Klinik IMS Tahap ' + bf.tahapIms, S._metodeBayar || 'bank');
+    if (by !== true) return by;
+    var nmLama = bf.namaIms || 'IMS';
+    bf.tahapIms = 0;
+    bf.namaIms = '';
+    bf.hariKenaIms = -1;
+    S.diri.kesehatan = Math.min(100, (S.diri.kesehatan == null ? 70 : S.diri.kesehatan) + 18);
+    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + biaya;
+    return { ok: true, biaya: biaya, teks: '💊 Pengobatan ' + nmLama + ' (' + rp(biaya) + ') selesai! Kamu dinyatakan sembuh dan kesehatan membaik.' };
   }
 
   /* ---------- toko game (PS1-PS4 bekas original, PS5 baru, kaset original) ---------- */
@@ -3844,7 +3997,8 @@
   function lambat(S) { var d = S.diri; return d && (d.stamina < 20 || d.sakit) ? 2 : 1; }
 
   g.KK_DIRI = { beli: beli, hargaItem: hargaItem, hargaGofood: hargaGofood, diskonToko: diskonToko, hargaToko: hargaToko, siapkan: siapkan, jalan: jalan, makan: makan, ibadah: ibadah, POLA_ROKOK: POLA_ROKOK, aturPolaRokok: aturPolaRokok, setRokokTetap: setRokokTetap, toggleAutoBeliRokok: toggleAutoBeliRokok, daftarRokok: daftarRokok, beliRokok: beliRokok, merokok: merokok, totalBatangRokok: totalBatangRokok, efekHp: efekHp, efekRumah: efekRumah, efekKomputer: efekKomputer, jalankanHobi: jalankanHobi, rincianListrikRumah: rincianListrikRumah, cekKiriman: cekKiriman, istirahat: istirahat, bolehTidurSekarang: bolehTidurSekarang, tidur: tidur, daftarAnak: daftarAnak, anakDewasaTerdekat: anakDewasaTerdekat, teruskanKeAnakManual: teruskanKeAnakManual, prosesKematianPemain: prosesKematianPemain,
-    beliBarang: beliBarang, infoUmurBarang: infoUmurBarang, nilaiJualBarang: nilaiJualBarang, jualBarang: jualBarang,
+    beliBarang: beliBarang, infoUmurBarang: infoUmurBarang, nilaiJualBarang: nilaiJualBarang, jualBarang: jualBarang, uninstalBarang: uninstalBarang, instalBarangGudang: instalBarangGudang,
+    siapkanButterfly: siapkanButterfly, siapkanRiwayatHb: siapkanRiwayatHb, catatRiwayatHb: catatRiwayatHb, obatiIms: obatiIms,
     konsolModel: konsolModel, gameModel: gameModel, punyaKonsol: punyaKonsol, adaKonsol: adaKonsol, bisaMainGame: bisaMainGame,
     beliKonsol: beliKonsol, nilaiJualKonsol: nilaiJualKonsol, jualKonsol: jualKonsol, beliGame: beliGame, nilaiJualGame: nilaiJualGame, jualGame: jualGame,
     gadgetModel: gadgetModel, BRAND_HP_RESMI: BRAND_HP_RESMI, merekHpResmi: merekHpResmi, chargerModel: chargerModel, portHp: portHp, labelPort: labelPort, maAktifHp: maAktifHp, bhHpAktif: bhHpAktif, estimasiJamHp: estimasiJamHp, siapkanCharger: siapkanCharger, chargerAktif: chargerAktif, wattCasEfektif: wattCasEfektif, beliCharger: beliCharger, pakaiCharger: pakaiCharger, jualCharger: jualCharger, acakPasarHpSecond: acakPasarHpSecond, beliHpSecond: beliHpSecond,

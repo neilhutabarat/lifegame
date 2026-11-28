@@ -41,7 +41,30 @@
     if (!x) return;
     if (typeof x.hb !== 'number' || isNaN(x.hb)) x.hb = 30;
     if (typeof x.perasaan !== 'number' || isNaN(x.perasaan)) x.perasaan = x.hubungan || 40;
-    if (x.gender !== 'cowok' && x.gender !== 'cewek') x.gender = 'cewek';
+    /* P85 (Fix #2): Sinkronisasi ketat gender & avatar agar nama cowok TIDAK PERNAH memakai avatar cewek (atau sebaliknya) */
+    if (x.npcId && g.KK_NPC_POOL && g.KK_NPC_POOL.byId) {
+      var refNpc = g.KK_NPC_POOL.byId(x.npcId);
+      if (refNpc) {
+        x.gender = refNpc.gender;
+        x.tampilan = refNpc.tampilan;
+        if (!x.nama) x.nama = refNpc.nama;
+      }
+    } else if (x.npcId && /^npc_m_/.test(x.npcId)) {
+      x.gender = 'cowok';
+    } else if (x.npcId && /^npc_f_/.test(x.npcId)) {
+      x.gender = 'cewek';
+    }
+    if (x.gender !== 'cowok' && x.gender !== 'cewek') {
+      var nmDepan = String(x.nama || '').split(' ')[0];
+      if (NAMA_L.indexOf(nmDepan) >= 0) x.gender = 'cowok';
+      else x.gender = 'cewek';
+    }
+    if (x.tampilan && x.gender === 'cowok' && /panjang|gelombang|bob|kuncir|poni|hijab|twintail|kepang|bun|sebahu|hime|wolfcut/.test(String(x.tampilan.rambut || ''))) {
+      x.tampilan.rambut = 'rapi';
+    }
+    if (x.tampilan && x.gender === 'cewek' && /peci|buzz|pompadour|spiky|undercut|sidepart|koma/.test(String(x.tampilan.rambut || ''))) {
+      x.tampilan.rambut = 'panjang';
+    }
   }
   function siap(S) {
     if (!S.teman) S.teman = [];
@@ -513,19 +536,112 @@
       return x.nama + ' menolak undanganmu ("Maaf, kita belum terlalu dekat..."). Butuh hubungan minimal 30% (atau Bar HB 100%).';
     }
     S.tamuRumah = {
-      id: x.id, nama: x.nama, gender: x.gender, peran: x.peran,
+      id: x.id, npcId: x.npcId || null, nama: x.nama, gender: x.gender, peran: x.peran,
+      usia: usiaTeman(S, x),
       hari: S.hari, sampaiJam: (S.menit % 1440) + 180, tampilan: x.tampilan || null
     };
     x.hubungan = Math.min(100, (x.hubungan || 0) + 4);
     return { ok: true, teks: hbPenuh && (x.hubungan || 0) < 30
-      ? '🔥 Bar HB ' + x.nama + ' sedang 100% — langsung menerima undangan dan datang ke rumahmu!'
-      : '🏠 ' + x.nama + ' datang bertamu ke rumahmu! (Hubungan ' + Math.round(x.hubungan) + '%).' };
+      ? '🔥 Bar HB ' + x.nama + ' sedang 100% — langsung menerima undangan dan datang ke rumahmu! Tap dia di kamar untuk berinteraksi.'
+      : '🏠 ' + x.nama + ' datang bertamu ke rumahmu! Tap karakternya di dalam kamar untuk ngobrol atau berinteraksi.' };
   }
   function pulangkanTamu(S) {
     if (!S.tamuRumah) return 'Tidak ada tamu di rumah.';
     var nm = S.tamuRumah.nama;
     S.tamuRumah = null;
     return { ok: true, teks: nm + ' pamit pulang ke rumahnya.' };
+  }
+
+  /* P85 (Fix #6 & #7): Perubahan sikap pasca-HB (makin perhatian / mendekat minta HB gratis) + Hadiah spontan dari pacar/gebetan/partner HB */
+  function terapkanPascaHbTeman(S, x) {
+    if (!x) return null;
+    x.pernahHb = (x.pernahHb || 0) + 1;
+    x.terakhirHbHari = S.hari || 0;
+    var cenderungGratis = (x.sifat === 'santai_hb' || x.sifat === 'tawar_jasa' || (x.peran !== 'pacar' && (x.perasaan || 0) < 55 && Math.random() < 0.42));
+    x.sikapPascaHb = cenderungGratis ? 'mau_gratis' : 'perhatian';
+    if (x.sikapPascaHb === 'perhatian') {
+      x.hubungan = Math.min(100, (x.hubungan || 50) + 10);
+      x.perasaan = Math.min(100, (x.perasaan || 50) + 14);
+    } else {
+      x.hubungan = Math.min(100, (x.hubungan || 50) + 4);
+    }
+    return x.sikapPascaHb;
+  }
+
+  function cekHadiahDariDekat(S, paksa) {
+    if (!S) return null;
+    if (S.hadiahMasuk) return S.hadiahMasuk;
+    var jamSlot = (S.hari || 0) * 24 + Math.floor(((S.menit || 480) % 1440) / 60);
+    if (!paksa && S._cekHadiahJam === jamSlot) return null;
+    S._cekHadiahJam = jamSlot;
+    if (!paksa && S._hadiahHariTerakhir === S.hari) return null;
+    if (!paksa && Math.random() > 0.14) return null;
+
+    var kandidat = [];
+    (S.keluarga || []).forEach(function (kl) {
+      if ((kl.peran === 'istri' || kl.peran === 'suami' || kl.peran === 'pasangan') && (kl.bahagia || 70) >= 65) {
+        kandidat.push({ id: kl.id, nama: kl.nama, gender: kl.gender, usia: usiaTeman(S, kl), tampilan: kl.tampilan, peran: 'Pasangan', sikap: 'perhatian' });
+      }
+    });
+    (S.teman || []).forEach(function (t) {
+      var dekat = t.peran === 'pacar' || (t.pernahHb || 0) > 0 || (t.perasaan || 0) >= 55 || (t.hubungan || 0) >= 65;
+      if (dekat) {
+        kandidat.push({ id: t.id, nama: t.nama, gender: t.gender, usia: usiaTeman(S, t), tampilan: t.tampilan, peran: t.peran === 'pacar' ? 'Pacar' : ((t.pernahHb || 0) > 0 ? 'Partner Dekat' : 'Gebetan PDKT'), sikap: t.sikapPascaHb || 'perhatian' });
+      }
+    });
+    if (!kandidat.length) return null;
+    var pengirim = kandidat[Math.floor(Math.random() * kandidat.length)];
+
+    /* Jika tipe mau_gratis pasca-HB, kadang mendekat untuk mengajak HB gratis! */
+    if (!paksa && pengirim.sikap === 'mau_gratis' && Math.random() < 0.45) {
+      S.hadiahMasuk = {
+        id: 'hdm_' + jamSlot,
+        dariId: pengirim.id, dariNama: pengirim.nama, gender: pengirim.gender, usia: pengirim.usia,
+        tampilan: pengirim.tampilan, peran: pengirim.peran,
+        jenis: 'ajak_hb_gratis', nilai: 0,
+        judul: '🔥 Pesan dari ' + pengirim.nama,
+        pesan: '"Kangen banget nih sama kamu... Nanti ketemuan santai berdua yuk di tempat biasa? Gratis tanpa ribet kok 😉"'
+      };
+      S._hadiahHariTerakhir = S.hari;
+      return S.hadiahMasuk;
+    }
+
+    var pilihan = [
+      { jenis: 'uang', nilai: [50000, 100000, 150000, 250000, 350000][Math.floor(Math.random() * 5)], judul: '💸 Kiriman Uang Jajan', pesan: '"Buat beli bensin & jajan ya, semangat kerjanya hari ini! ❤️"' },
+      { jenis: 'traktir', nilai: 45000, judul: '🍱 Traktir Makan Enak', pesan: '"Aku kirimin makanan enak buat kamu nih biar gak telat makan ya 😊"' },
+      { jenis: 'kopi', nilai: 25000, judul: '☕ Kiriman Kopi Susu & Camilan', pesan: '"Ngopi dulu biar gak ngantuk di jalan ya! Jaga kesehatan ❤️"' },
+      { jenis: 'bensin', nilai: 35000, judul: '⛽ Uang Bensin / Kuota', pesan: '"Nih buat isi bensin atau kuota HP kamu biar lancar terus hari ini!"' }
+    ];
+    var h = pilihan[Math.floor(Math.random() * pilihan.length)];
+    S.hadiahMasuk = {
+      id: 'hdm_' + jamSlot,
+      dariId: pengirim.id, dariNama: pengirim.nama, gender: pengirim.gender, usia: pengirim.usia,
+      tampilan: pengirim.tampilan, peran: pengirim.peran,
+      jenis: h.jenis, nilai: h.nilai, judul: h.judul, pesan: h.pesan
+    };
+    S._hadiahHariTerakhir = S.hari;
+    return S.hadiahMasuk;
+  }
+
+  function terimaHadiahMasuk(S, terima) {
+    var h = S && S.hadiahMasuk;
+    if (!h) return 'Tidak ada kiriman hadiah.';
+    S.hadiahMasuk = null;
+    if (!terima) return { ok: true, teks: 'Kamu menolak sopan kiriman dari ' + h.dariNama + '.' };
+    if (h.jenis === 'ajak_hb_gratis') {
+      return { ok: true, mulaiHbTemanId: h.dariId, teks: '🔥 Kamu menyetujui ajakan ketemuan bersama ' + h.dariNama + '!' };
+    }
+    if (h.jenis === 'uang' || h.jenis === 'bensin') {
+      if (S.bank) { S.bank.saldo += h.nilai; if (S.bank.mutasi) S.bank.mutasi.unshift({ n: S.hari || 0, ket: 'Transfer hadiah dari ' + h.dariNama, jml: h.nilai }); }
+      else if (S.uang) S.uang.dompet = (S.uang.dompet || 0) + h.nilai;
+      return { ok: true, teks: '🎁 ' + h.judul + ' ' + rp(h.nilai) + ' dari ' + h.dariNama + ' masuk rekening!' };
+    }
+    if (h.jenis === 'traktir') {
+      if (S.diri) { S.diri.kenyang = Math.min(100, (S.diri.kenyang || 50) + 45); S.diri.minum = Math.min(100, (S.diri.minum || 50) + 30); S.diri.stamina = Math.min(100, (S.diri.stamina || 50) + 12); }
+      return { ok: true, teks: '🍱 Nikmat! Traktiran makan dari ' + h.dariNama + ' bikin kenyang & stamina naik!' };
+    }
+    if (S.diri) { S.diri.minum = Math.min(100, (S.diri.minum || 50) + 35); S.diri.stamina = Math.min(100, (S.diri.stamina || 50) + 20); }
+    return { ok: true, teks: '☕ Kopi susu & camilan kiriman ' + h.dariNama + ' bikin segar lagi!' };
   }
 
   /* HB dengan teman/pacar/mantan: lawan jenis & usia >= 18; butuh hubungan > 70% KECUALI Bar HB 100% */
@@ -543,6 +659,7 @@
     tambah: tambah, ubahPeran: ubahPeran, ubahNama: ubahNama, ubahTtl: ubahTtl, hapus: hapus, interaksi: interaksi, tambahMantan: tambahMantan,
     isiKarakterBawaan: isiKarakterBawaan, lepasPacarNpc: lepasPacarNpc, validasiPasanganNpc: validasiPasanganNpc, gantiHari: gantiHari,
     undangKeRumah: undangKeRumah, pulangkanTamu: pulangkanTamu,
+    terapkanPascaHbTeman: terapkanPascaHbTeman, cekHadiahDariDekat: cekHadiahDariDekat, terimaHadiahMasuk: terimaHadiahMasuk,
     cari: cari, siap: siap, tolakHb: tolakHb, resetTolak: resetTolak, izinKerja: izinKerja, kirimPulang: kirimPulang, konfrontasi: konfrontasi, jalan: jalan, cekPulang: cekPulang,
     sedangKeluar: sedangKeluar, alasanTeks: alasanTeks, syaratHb: syaratHb, hubunganKl: hubunganKl, rp: rp };
 })(window);

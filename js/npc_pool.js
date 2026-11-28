@@ -424,11 +424,13 @@
         terinstal: { ig: true, threads: false, x: false, fb: false },
         fotoSeq: 1,
         pilihanFotoIg: null,
-        dipilihFotoIdx: 0
+        dipilihFotoIdx: 0,
+        dipilihFotoList: [0]
       };
     }
     S.sosmedApp.terinstal = S.sosmedApp.terinstal || { ig: true, threads: false, x: false, fb: false };
     if (!S.sosmedApp.fotoSeq) S.sosmedApp.fotoSeq = 1;
+    if (!Array.isArray(S.sosmedApp.dipilihFotoList) || !S.sosmedApp.dipilihFotoList.length) S.sosmedApp.dipilihFotoList = [0];
     S.sosmedFeed = S.sosmedFeed || [];
     return S.sosmedApp;
   }
@@ -446,91 +448,126 @@
     };
   }
 
-  /* Generator 4 foto SVG artistik IG yang SELALU BERBEDA (berdasarkan seq unik monotonik — 0 duplikat!) */
-  var TEMA_FOTO_IG = [
-    { kode: 'senja', judul: 'Senja di Jalanan Kota', cap: 'Langit senja hari ini cakep banget sebelum pulang 🌅' },
-    { kode: 'kopi', judul: 'Ngopi Santai di Kafe', cap: 'Rehat sejenak ditemani es kopi susu favorit ☕✨' },
-    { kode: 'malam', judul: 'Lampu Neon Kota Malam', cap: 'Suasana malam kota habis keliling seharian 🌃' },
-    { kode: 'pantai', judul: 'Angin Pantai & Ombak', cap: 'Healing tipis-tipis dengar suara ombak 🌊☀️' },
-    { kode: 'taman', judul: 'Pagi Segar di Taman', cap: 'Udara pagi di taman bikin pikiran fresh lagi 🌳🍃' },
-    { kode: 'kuliner', judul: 'Kuliner Malam Kaki Lima', cap: 'Jajan enak dulu biar tenaga balik full 🍜🔥' },
-    { kode: 'gunung', judul: 'Kabut Pegunungan', cap: 'Pemandangan bukit & kabut pagi yang adem banget ⛰️' },
-    { kode: 'kamar', judul: 'Sudut Kamar Estetik', cap: 'Akhirnya sampai kamar, waktunya santai 🛋️💡' },
-    { kode: 'kendaraan', judul: 'Nongkrong Bareng Kendaraan', cap: 'Partner setia cari rezeki di jalanan tiap hari 🏍️✨' },
-    { kode: 'hujan', judul: 'Rintik Hujan di Jendela', cap: 'Hujan sore enaknya santai sambil dengar lagu 🌧️🎵' },
-    { kode: 'mall', judul: 'Jalan Sore di Mall', cap: 'Cuci mata sebentar habis gajian 🛍️✨' },
-    { kode: 'selfie', judul: 'OOTD & Selfie Hari Ini', cap: 'Tetap semangat & senyum hari ini! 📸😊' }
-  ];
-
-  function buatSvgFotoIg(seq, tema, S) {
-    var h = (seq * 2654435761) >>> 0;
-    function rnd(n) { h = ((h * 1664525) + 1013904223) >>> 0; return h % n; }
-    var palSky = [
-      ['#ff7e5f', '#feb47b'], ['#1e3c72', '#2a5298'], ['#0f2027', '#2c5364'],
-      ['#36d1dc', '#5b86e5'], ['#c94b4b', '#4b134f'], ['#11998e', '#38ef7d'],
-      ['#f7971e', '#ffd200'], ['#232526', '#414345'], ['#654ea3', '#eaafc8'],
-      ['#2193b0', '#6dd5ed'], ['#ee9ca7', '#ffdde1'], ['#373b44', '#4286f4']
-    ];
-    var sky = palSky[(seq + rnd(5)) % palSky.length];
-    var sunX = 18 + rnd(64), sunY = 14 + rnd(26), sunR = 6 + rnd(7);
-    var gid = 'igf_' + seq;
-    var isi = '';
-    if (tema.kode === 'kopi') {
-      isi = '<rect y="58" width="100" height="42" fill="#5c3d2e"/><ellipse cx="50" cy="64" rx="22" ry="6" fill="#3b251b"/>' +
-        '<rect x="38" y="34" width="24" height="29" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>' +
-        '<rect x="40" y="42" width="20" height="19" rx="2" fill="#8b5a2b"/>' +
-        '<path d="M46 28 Q44 23 48 19 M54 28 Q52 23 56 19" stroke="#fff" stroke-width="1.6" fill="none" opacity=".7"/>';
-    } else if (tema.kode === 'pantai') {
-      isi = '<circle cx="' + sunX + '" cy="' + sunY + '" r="' + sunR + '" fill="#fef08a"/>' +
-        '<rect y="52" width="100" height="22" fill="#0284c7"/><path d="M0 64 Q25 59 50 64 T100 64 L100 76 L0 76 Z" fill="#38bdf8" opacity=".6"/>' +
-        '<rect y="72" width="100" height="28" fill="#f5d08a"/>';
-    } else if (tema.kode === 'gunung') {
-      isi = '<circle cx="' + sunX + '" cy="' + sunY + '" r="' + sunR + '" fill="#fde68a"/>' +
-        '<polygon points="0,80 28,34 58,80" fill="#334155"/><polygon points="36,80 70,26 100,80" fill="#1e293b"/>' +
-        '<rect y="76" width="100" height="24" fill="#14532d"/>';
-    } else if (tema.kode === 'kuliner') {
-      isi = '<rect y="52" width="100" height="48" fill="#7c2d12"/><ellipse cx="50" cy="62" rx="28" ry="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/>' +
-        '<ellipse cx="50" cy="60" rx="21" ry="9" fill="#ea580c"/><circle cx="43" cy="59" r="3.5" fill="#fef08a"/><circle cx="56" cy="61" r="3" fill="#22c55e"/>';
-    } else if (tema.kode === 'taman') {
-      isi = '<circle cx="' + sunX + '" cy="' + sunY + '" r="' + sunR + '" fill="#fef9c3"/>' +
-        '<rect y="64" width="100" height="36" fill="#22c55e"/><rect x="22" y="42" width="6" height="26" fill="#78350f"/><circle cx="25" cy="36" r="14" fill="#15803d"/>' +
-        '<rect x="72" y="46" width="5" height="22" fill="#78350f"/><circle cx="75" cy="40" r="12" fill="#16a34a"/>';
-    } else if (tema.kode === 'malam' || tema.kode === 'mall') {
-      isi = '<rect x="8" y="34" width="18" height="46" fill="#0f172a"/><rect x="30" y="22" width="22" height="58" fill="#1e293b"/><rect x="56" y="30" width="16" height="50" fill="#0f172a"/><rect x="76" y="18" width="18" height="62" fill="#1e293b"/>' +
-        '<rect x="34" y="28" width="5" height="5" fill="#facc15"/><rect x="43" y="28" width="5" height="5" fill="#38bdf8"/><rect x="34" y="38" width="5" height="5" fill="#f472b6"/><rect x="80" y="26" width="5" height="5" fill="#facc15"/>' +
-        '<rect y="78" width="100" height="22" fill="#090d16"/>';
+  function togglePilihFotoIg(S, idx) {
+    var sa = siapkanSosmed(S);
+    var i = Math.max(0, Math.min(3, parseInt(idx, 10) || 0));
+    var list = Array.isArray(sa.dipilihFotoList) ? sa.dipilihFotoList.slice() : [0];
+    var pos = list.indexOf(i);
+    if (pos >= 0) {
+      if (list.length > 1) list.splice(pos, 1); /* minimal 1 foto terpilih */
     } else {
-      isi = '<circle cx="' + sunX + '" cy="' + sunY + '" r="' + sunR + '" fill="#fffbeb" opacity=".9"/>' +
-        '<path d="M0 72 Q25 60 50 70 T100 66 L100 100 L0 100 Z" fill="#1e293b" opacity=".82"/>' +
-        '<line x1="10" y1="86" x2="90" y2="86" stroke="#facc15" stroke-width="2" stroke-dasharray="8 6"/>';
+      list.push(i);
+      list.sort(function (a, b) { return a - b; });
     }
-    var badge = '<rect x="5" y="5" width="26" height="11" rx="4" fill="rgba(0,0,0,.45)"/><text x="18" y="13" font-size="6.5" font-weight="700" text-anchor="middle" fill="#fff">#' + seq + '</text>';
+    sa.dipilihFotoList = list;
+    sa.dipilihFotoIdx = list[0];
+    return list;
+  }
+
+  /* P85 (Fix #9): Generator 4 foto kontekstual otomatis sesuai lokasi karakter (Selfie Wajah Sendiri, Pose OOTD di Lokasi, Suasana Lokasi Saat Ini, & Candid Aktivitas) */
+  function buatSelfieSvg(seq, S, modePose, bg1, bg2, bgElems) {
+    var pr = (S && S.profil) || { gender: 'cewek', tampilan: {} };
+    var isBoy = pr.gender === 'cowok';
+    var tp = pr.tampilan || {};
+    var kulitHex = tp.kulitHex || (isBoy ? '#f0c4a0' : '#f8dec8');
+    var ramHex = tp.rambutHex || '#1e1922';
+    var bajuHex = tp.baju || (g.KK_HIDUP && g.KK_HIDUP.warnaBajuAktif ? g.KK_HIDUP.warnaBajuAktif(S) : (isBoy ? '#1e40af' : '#ec4899'));
+    if (!tp.kulitHex && g.KK_NYATA && g.KK_NYATA.karakterOpsi && g.KK_NYATA.karakterOpsi.kulit) {
+      var klM = g.KK_NYATA.karakterOpsi.kulit.filter(function (x) { return x.id === tp.kulit; })[0];
+      if (klM) kulitHex = klM.hex;
+    }
+    if (!tp.rambutHex && g.KK_NYATA && g.KK_NYATA.karakterOpsi && g.KK_NYATA.karakterOpsi.warnaRambut) {
+      var rmM = g.KK_NYATA.karakterOpsi.warnaRambut.filter(function (x) { return x.id === tp.warnaRambut; })[0];
+      if (rmM) ramHex = rmM.hex;
+    }
+    var gayaR = String(tp.rambut || (isBoy ? 'rapi' : 'panjang'));
+    var gid = 'igself_' + seq;
+    var dx = modePose === 'pose' ? 4 : 0;
+    var dy = modePose === 'pose' ? 3 : 0;
+    var hairBack = isBoy ? '' : (gayaR === 'hijab'
+      ? '<path d="M26 52 Q26 24 50 24 Q74 24 74 52 Q74 74 68 96 L32 96 Q26 74 26 52 Z" fill="' + bajuHex + '" stroke="#2b1e22" stroke-width="1.3"/>'
+      : '<path d="M28 48 Q25 72 31 94 L69 94 Q75 72 72 48 Q69 24 50 24 Q31 24 28 48 Z" fill="' + ramHex + '"/>');
+    var hairFront = isBoy
+      ? '<path d="M33 44 Q33 24 50 23 Q67 24 67 44 L63 38 Q56 32 50 36 Q44 32 37 38 Z" fill="' + ramHex + '" stroke="#2b1e22" stroke-width="1.1"/>'
+      : (gayaR === 'hijab'
+        ? '<path d="M34 48 Q35 28 50 28 Q65 28 66 48 Q60 35 50 35 Q40 35 34 48 Z" fill="' + bajuHex + '"/>'
+        : '<path d="M32 48 Q32 24 50 24 Q68 24 68 48 L64 56 L62 42 Q55 43 50 40 Q45 43 38 42 L36 56 Z" fill="' + ramHex + '" stroke="#2b1e22" stroke-width="1.1"/>');
+    var senyum = modePose === 'pose'
+      ? '<path d="M44 58 Q50 64 56 58 Z" fill="#fff" stroke="#b95c68" stroke-width="1.2"/>'
+      : '<path d="M45 59 Q50 63 55 59" fill="none" stroke="#b95c68" stroke-width="1.6" stroke-linecap="round"/>';
+    var peace = modePose === 'pose'
+      ? '<g transform="translate(68,66) rotate(-14)"><rect x="-4" y="0" width="8" height="10" rx="3" fill="' + kulitHex + '" stroke="#3b2826" stroke-width="1"/><line x1="-2" y1="0" x2="-4" y2="-9" stroke="' + kulitHex + '" stroke-width="2.6" stroke-linecap="round"/><line x1="2" y1="0" x2="4" y2="-9" stroke="' + kulitHex + '" stroke-width="2.6" stroke-linecap="round"/></g>'
+      : '';
     return '<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">' +
-      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + sky[0] + '"/><stop offset="100%" stop-color="' + sky[1] + '"/></linearGradient></defs>' +
-      '<rect width="100" height="100" fill="url(#' + gid + ')"/>' + isi + badge + '</svg>';
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + bg1 + '"/><stop offset="100%" stop-color="' + bg2 + '"/></linearGradient></defs>' +
+      '<rect width="100" height="100" fill="url(#' + gid + ')"/>' + bgElems +
+      '<g transform="translate(' + dx + ',' + dy + ')">' +
+      hairBack +
+      '<path d="M20 100 Q26 76 50 76 Q74 76 80 100 Z" fill="' + bajuHex + '" stroke="#2b1e22" stroke-width="1.2"/>' +
+      '<rect x="44" y="64" width="12" height="15" rx="4" fill="' + kulitHex + '"/>' +
+      '<path d="M35 46 Q35 66 50 70 Q65 66 65 46 Q65 27 50 27 Q35 27 35 46 Z" fill="' + kulitHex + '" stroke="#3b2826" stroke-width="1.3"/>' +
+      '<circle cx="43.5" cy="49" r="2.6" fill="#23181a"/><circle cx="42.8" cy="48.2" r="0.9" fill="#fff"/>' +
+      '<circle cx="56.5" cy="49" r="2.6" fill="#23181a"/><circle cx="55.8" cy="48.2" r="0.9" fill="#fff"/>' +
+      '<ellipse cx="40" cy="54" rx="3" ry="1.5" fill="rgba(244,114,142,.28)"/><ellipse cx="60" cy="54" rx="3" ry="1.5" fill="rgba(244,114,142,.28)"/>' +
+      senyum + hairFront + peace + '</g></svg>';
+  }
+
+  function buatSvgLokasi(seq, S, jenis) {
+    var jam = Math.floor(((S && S.menit) || 600) % 1440 / 60);
+    var malam = jam >= 18 || jam < 5, senja = jam >= 16 && jam < 18;
+    var diRumah = S && S.diri && S.diri.posisi === 'kos';
+    var gid = 'igloc_' + seq;
+    var sky1 = malam ? '#0f172a' : senja ? '#f97316' : '#38bdf8';
+    var sky2 = malam ? '#1e293b' : senja ? '#fde047' : '#bae6fd';
+    var isi = '';
+    if (diRumah && jenis === 'lokasi') {
+      sky1 = '#f5e6d3'; sky2 = '#e2cbb0';
+      isi = '<rect y="64" width="100" height="36" fill="#8b5a2b"/><rect x="14" y="16" width="32" height="28" rx="3" fill="' + (malam ? '#1e293b' : '#7dd3fc') + '" stroke="#78350f" stroke-width="2"/>' +
+        '<rect x="52" y="48" width="40" height="22" rx="4" fill="#ef4444"/><rect x="56" y="44" width="14" height="7" rx="2" fill="#fff"/><circle cx="76" cy="20" r="6" fill="#fef08a"/>';
+    } else if (jenis === 'lokasi') {
+      isi = '<circle cx="76" cy="22" r="' + (malam ? 7 : 9) + '" fill="' + (malam ? '#fef9c3' : '#fde047') + '"/>' +
+        '<rect x="6" y="34" width="18" height="40" fill="#334155"/><rect x="28" y="24" width="22" height="50" fill="#475569"/><rect x="54" y="38" width="16" height="36" fill="#334155"/><rect x="74" y="28" width="20" height="46" fill="#1e293b"/>' +
+        '<rect y="72" width="100" height="28" fill="#1f2937"/><line x1="8" y1="86" x2="92" y2="86" stroke="#facc15" stroke-width="2.2" stroke-dasharray="9 6"/>';
+    } else if (S && (S.motor || S.mobil) && !diRumah) {
+      isi = '<circle cx="24" cy="22" r="8" fill="#fef08a"/><rect y="66" width="100" height="34" fill="#334155"/>' +
+        '<rect x="26" y="48" width="48" height="20" rx="6" fill="' + (S.mobil ? '#2563eb' : '#dc2626') + '"/><circle cx="36" cy="70" r="7" fill="#111827" stroke="#cbd5e1" stroke-width="2"/><circle cx="64" cy="70" r="7" fill="#111827" stroke="#cbd5e1" stroke-width="2"/>';
+    } else {
+      sky1 = '#7c2d12'; sky2 = '#c2410c';
+      isi = '<rect y="58" width="100" height="42" fill="#451a03"/><ellipse cx="50" cy="66" rx="26" ry="8" fill="#78350f"/>' +
+        '<rect x="38" y="34" width="24" height="30" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/><rect x="40" y="42" width="20" height="20" rx="2" fill="#92400e"/>' +
+        '<path d="M46 28 Q44 22 48 18 M54 28 Q52 22 56 18" stroke="#fff" stroke-width="1.8" fill="none" opacity=".75"/>';
+    }
+    return '<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + sky1 + '"/><stop offset="100%" stop-color="' + sky2 + '"/></linearGradient></defs>' +
+      '<rect width="100" height="100" fill="url(#' + gid + ')"/>' + isi + '</svg>';
   }
 
   function buat4FotoIg(S, paksaBaru) {
     var sa = siapkanSosmed(S);
-    if (!paksaBaru && sa.pilihanFotoIg && sa.pilihanFotoIg.length === 4) return sa.pilihanFotoIg;
-    var out = [], usedTema = {};
-    for (var i = 0; i < 4; i++) {
-      var seq = sa.fotoSeq++;
-      var tIdx = (seq * 5 + i * 3 + Math.floor(Math.random() * 4)) % TEMA_FOTO_IG.length;
-      while (usedTema[tIdx]) tIdx = (tIdx + 1) % TEMA_FOTO_IG.length;
-      usedTema[tIdx] = true;
-      var tm = TEMA_FOTO_IG[tIdx];
-      out.push({
-        id: 'igfoto_' + seq,
-        seq: seq,
-        kode: tm.kode,
-        judul: tm.judul,
-        captionDefault: tm.cap,
-        svg: buatSvgFotoIg(seq, tm, S)
-      });
-    }
+    var diRumah = S && S.diri && S.diri.posisi === 'kos';
+    var lokNama = diRumah
+      ? ((g.KK_DIRI && g.KK_DIRI.tempat) ? g.KK_DIRI.tempat(S) : 'Kamar')
+      : ((S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kecNama) || (S && S.kota) || 'Kota');
+    var jam = Math.floor(((S && S.menit) || 600) % 1440 / 60);
+    var malam = jam >= 18 || jam < 5;
+    var lokKey = (diRumah ? 'R:' : 'L:') + lokNama + ':' + (malam ? 'M' : 'S');
+    if (!paksaBaru && sa.pilihanFotoIg && sa.pilihanFotoIg.length === 4 && sa.fotoLokKey === lokKey) return sa.pilihanFotoIg;
+    var bg1 = diRumah ? '#f5e6d3' : (malam ? '#0f172a' : '#38bdf8');
+    var bg2 = diRumah ? '#d6b895' : (malam ? '#334155' : '#e0f2fe');
+    var bgEl = diRumah
+      ? '<rect x="10" y="12" width="26" height="22" rx="3" fill="' + (malam ? '#1e293b' : '#93c5fd') + '" opacity=".6"/>'
+      : '<circle cx="82" cy="18" r="8" fill="#fef08a" opacity=".75"/><rect x="6" y="64" width="18" height="36" fill="#1e293b" opacity=".25"/><rect x="78" y="56" width="18" height="44" fill="#1e293b" opacity=".25"/>';
+    var s1 = sa.fotoSeq++, s2 = sa.fotoSeq++, s3 = sa.fotoSeq++, s4 = sa.fotoSeq++;
+    var out = [
+      { id: 'igfoto_' + s1, seq: s1, kode: 'selfie', judul: '🤳 Selfie di ' + lokNama, captionDefault: 'Selfie santai dulu di ' + lokNama + ' 📸✨', svg: buatSelfieSvg(s1, S, 'selfie', bg1, bg2, bgEl) },
+      { id: 'igfoto_' + s2, seq: s2, kode: 'pose', judul: '✨ OOTD & Pose', captionDefault: 'OOTD hari ini dari ' + lokNama + ', tetap semangat! 😊', svg: buatSelfieSvg(s2, S, 'pose', bg2, bg1, bgEl) },
+      { id: 'igfoto_' + s3, seq: s3, kode: 'lokasi', judul: '📍 Suasana ' + lokNama, captionDefault: (diRumah ? 'Suasana santai di ' + lokNama + ' 🏠' : 'Pemandangan jalanan ' + lokNama + (malam ? ' malam ini 🌃' : ' hari ini ☀️')), svg: buatSvgLokasi(s3, S, 'lokasi') },
+      { id: 'igfoto_' + s4, seq: s4, kode: 'momen', judul: diRumah ? '☕ Ngopi & Santai' : '🏍️ Momen di Jalan', captionDefault: diRumah ? 'Rehat sejenak ditemani kopi hangat ☕' : 'Keliling ' + lokNama + ' cari rezeki & cerita baru ✨', svg: buatSvgLokasi(s4, S, 'momen') }
+    ];
     sa.pilihanFotoIg = out;
+    sa.fotoLokKey = lokKey;
     sa.dipilihFotoIdx = 0;
+    sa.dipilihFotoList = [0];
     return out;
   }
 
@@ -540,17 +577,22 @@
     'Relate banget ini sih 😂', 'Mantap banget vibes-nya!', 'Follback dong kak 🙌', 'Keren, sukses terus ya!'
   ];
 
-  function postSosmedNyata(S, platId, teksInput, fotoIdx) {
+  function postSosmedNyata(S, platId, teksInput, fotoIdxOrList) {
     var sa = siapkanSosmed(S);
     if (!sa.terinstal[platId]) return 'Instal aplikasi ini dulu sebelum memposting.';
-    var fotoObj = null;
+    var fotoObjs = [];
     var teks = String(teksInput || '').replace(/^\s+|\s+$/g, '').slice(0, 180);
     if (platId === 'ig') {
       var listF = buat4FotoIg(S, false);
-      var idx = Math.max(0, Math.min(3, parseInt(fotoIdx, 10) || sa.dipilihFotoIdx || 0));
-      fotoObj = listF[idx] || listF[0];
-      if (!teks) teks = fotoObj.captionDefault;
-      /* Setelah diposting, langsung generate 4 foto baru agar tidak akan pernah memposting foto yang sama lagi! */
+      var idxs = Array.isArray(fotoIdxOrList) ? fotoIdxOrList
+        : (typeof fotoIdxOrList === 'number' ? [fotoIdxOrList] : (Array.isArray(sa.dipilihFotoList) && sa.dipilihFotoList.length ? sa.dipilihFotoList : [sa.dipilihFotoIdx || 0]));
+      idxs.forEach(function (ix) {
+        var f = listF[Math.max(0, Math.min(3, parseInt(ix, 10) || 0))];
+        if (f && fotoObjs.indexOf(f) < 0) fotoObjs.push(f);
+      });
+      if (!fotoObjs.length) fotoObjs.push(listF[0]);
+      if (!teks) teks = fotoObjs[0].captionDefault;
+      /* Langsung generate 4 foto baru agar postingan berikutnya selalu segar & tidak pernah sama */
       buat4FotoIg(S, true);
     } else {
       if (!teks) {
@@ -566,12 +608,12 @@
 
     var so = (S.dunia && S.dunia.sosmed) ? S.dunia.sosmed : (S.dunia = S.dunia || {}, S.dunia.sosmed = { ig: 0, threads: 0, x: 0, fb: 0, tiktok: 0 });
     var efHp = (g.KK_DIRI && g.KK_DIRI.efekHp) ? g.KK_DIRI.efekHp(S) : { kontenBonus: 0 };
-    var bonus = 1 + (efHp.kontenBonus || 0);
+    var bonus = (1 + (efHp.kontenBonus || 0)) * (fotoObjs.length > 1 ? (1 + (fotoObjs.length - 1) * 0.14) : 1);
     var suka = Math.round((12 + Math.floor(Math.random() * 55) + (so[platId] || 0) * 0.08) * bonus);
     var baruFol = Math.max(2, Math.round((3 + Math.floor(Math.random() * 14)) * bonus));
     so[platId] = (so[platId] || 0) + baruFol;
 
-    /* Reaksi nyata dari NPC unik (termasuk lawan jenis!) yang bisa langsung diajak kenalan */
+    /* Reaksi nyata dari kenalan baru di sekitar (termasuk lawan jenis) */
     var gPem = (S.profil && S.profil.gender) || 'cowok';
     var lawan = gPem === 'cowok' ? 'cewek' : 'cowok';
     var seedR = (S.hari || 0) * 43 + sa.fotoSeq * 11 + (S.sosmedFeed || []).length * 7;
@@ -596,8 +638,9 @@
       penulis: S.namaPemain || 'Kamu',
       milikPemain: true,
       teks: teks,
-      fotoSvg: fotoObj ? fotoObj.svg : null,
-      fotoJudul: fotoObj ? fotoObj.judul : '',
+      fotoSvg: fotoObjs.length ? fotoObjs[0].svg : null,
+      fotoList: fotoObjs.map(function (f) { return { id: f.id, judul: f.judul, svg: f.svg }; }),
+      fotoJudul: fotoObjs.length ? fotoObjs[0].judul : '',
       suka: suka,
       reaksi: reaksi
     };
@@ -608,7 +651,7 @@
       post: postItem,
       baru: baruFol,
       suka: suka,
-      teks: '✅ Berhasil posting di ' + (platId.toUpperCase()) + '! ❤️ ' + suka + ' suka, +' + baruFol + ' pengikut & ' + reaksi.length + ' komentar warga baru!'
+      teks: '✅ Berhasil posting' + (fotoObjs.length > 1 ? (' ' + fotoObjs.length + ' foto') : '') + ' di ' + (platId.toUpperCase()) + '! ❤️ ' + suka + ' suka, +' + baruFol + ' pengikut & ' + reaksi.length + ' komentar!'
     };
   }
 
@@ -660,28 +703,50 @@
     };
   }
 
+  /* P85 (Fix #4): Jeda realistis tersembunyi antar order MiChat berdasarkan tarif (300rb: ~3-7x/bln, 5jt: sangat langka) */
+  function hitungJedaHariMichat(tarif, karisma) {
+    var bonusKar = Math.min(0.28, (karisma || 0) * 0.0025);
+    var minH, maxH;
+    if (tarif <= 350000) { minH = 3; maxH = 8; }        /* ~3-7 kali/bulan di hari acak */
+    else if (tarif <= 750000) { minH = 5; maxH = 12; }  /* ~2-5 kali/bulan */
+    else if (tarif <= 1500000) { minH = 9; maxH = 18; } /* ~1-3 kali/bulan */
+    else if (tarif <= 2500000) { minH = 14; maxH = 26; }/* ~1-2 kali/bulan */
+    else { minH = 20; maxH = 38; }                      /* 3.5jt-5jt: sangat langka VIP */
+    var jeda = minH + Math.floor(Math.random() * (maxH - minH + 1));
+    return Math.max(2, Math.round(jeda * (1 - bonusKar)));
+  }
+
   function cekOrderMichat(S, paksa) {
     var mc = siapkanMichat(S);
     if (!mc || !mc.terdaftar || !mc.online) return null;
     if (mc.orderMasuk) return mc.orderMasuk;
     if ((S.ojek && S.ojek.trip) || S.transit || S.hbRun || S.kerjaRun || S.aktAnim) return null;
 
-    var slotMenit = (S.hari || 0) * 1440 + Math.floor((S.menit || 0) / 30); /* cek tiap 30 menit game */
-    if (!paksa && mc.cekJam === slotMenit) return null;
-    mc.cekJam = slotMenit;
-
-    /* Semakin masuk akal tarif & semakin tinggi karisma, makin cepat order masuk */
     var kar = (g.KK_REAL && g.KK_REAL.karismaTotal) ? g.KK_REAL.karismaTotal(S) : 30;
-    var fakTarif = mc.tarif <= 500000 ? 1.0 : mc.tarif <= 1000000 ? 0.78 : mc.tarif <= 2500000 ? 0.52 : 0.32;
-    var peluang = Math.min(0.65, (0.24 + kar * 0.003) * fakTarif);
-    if (!paksa && Math.random() > peluang) return null;
+    if (!paksa) {
+      if (mc.hariOrderBerikut == null || mc.hariOrderBerikut < 0) {
+        mc.hariOrderBerikut = (S.hari || 0) + hitungJedaHariMichat(mc.tarif || 500000, kar);
+        mc.jamOrderBerikut = 10 + Math.floor(Math.random() * 12);
+        return null;
+      }
+      var jamNow = Math.floor(((S.menit || 0) % 1440) / 60);
+      if ((S.hari || 0) < mc.hariOrderBerikut) return null;
+      if ((S.hari || 0) === mc.hariOrderBerikut && jamNow < (mc.jamOrderBerikut || 11)) return null;
+      var slotMenit = (S.hari || 0) * 1440 + Math.floor((S.menit || 0) / 30);
+      if (mc.cekJam === slotMenit) return null;
+      mc.cekJam = slotMenit;
+      /* Jadwalkan klien berikutnya setelah order ini muncul */
+      mc.hariOrderBerikut = (S.hari || 0) + hitungJedaHariMichat(mc.tarif || 500000, kar);
+      mc.jamOrderBerikut = 10 + Math.floor(Math.random() * 12);
+    }
 
     var gPem = (S.profil && S.profil.gender) || 'cowok';
     var lawan = gPem === 'cowok' ? 'cewek' : 'cowok';
-    var klien = ambilSampel(lawan, 1, slotMenit * 13 + (mc.totalOrder || 0) * 7)[0];
+    var seedMc = (S.hari || 0) * 31 + (mc.totalOrder || 0) * 17 + 9;
+    var klien = ambilSampel(lawan, 1, seedMc)[0];
     var lokasi = ['Hotel Bintang 3', 'Apartemen Pusat Kota', 'Hotel Bintang 5', 'Penginapan Privat'][Math.floor(Math.random() * 4)];
     mc.orderMasuk = {
-      id: 'mco_' + slotMenit + '_' + klien.id,
+      id: 'mco_' + seedMc + '_' + klien.id,
       npcId: klien.id,
       nama: klien.nama,
       gender: klien.gender,
@@ -690,7 +755,7 @@
       tampilan: klien.tampilan,
       tarif: mc.tarif,
       lokasi: lokasi,
-      pesan: '"Halo, aku lihat kamu lagi online di MiChat. Bisa ketemuan di ' + lokasi + '? Tarif Rp' + mc.tarif.toLocaleString('id-ID') + ' langsung kubayar lunas setelah selesai."'
+      pesan: '"Halo, aku lihat kamu lagi online di MiChat. Bisa ketemuan di ' + lokasi + '? Tarif Rp' + mc.tarif.toLocaleString('id-ID') + ' langsung kubayar setelah selesai."'
     };
     return mc.orderMasuk;
   }
@@ -741,8 +806,10 @@
     responNpcMendekat: responNpcMendekat,
     siapkanSosmed: siapkanSosmed,
     toggleInstalSosmed: toggleInstalSosmed,
+    togglePilihFotoIg: togglePilihFotoIg,
     buat4FotoIg: buat4FotoIg,
     postSosmedNyata: postSosmedNyata,
+    hitungJedaHariMichat: hitungJedaHariMichat,
     siapkanMichat: siapkanMichat,
     daftarJasaMichat: daftarJasaMichat,
     aturTarifMichat: aturTarifMichat,
