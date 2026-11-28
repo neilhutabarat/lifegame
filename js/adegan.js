@@ -1662,7 +1662,7 @@
     var dir = o.arah === -1 ? -1 : 1;
     var tp = o.tampilan || {};
     var ED = g.KK_KARAKTER_ED;
-    var KO = (N && N.karakterOpsi) || {};
+    var KO = (g.KK_NYATA && g.KK_NYATA.karakterOpsi) || {};
     var tb = (!isBoy && ED) ? ED.cari(ED.TUBUH, tp.tubuh) : { bahu: 1, dada: 1, pinggang: 1, pinggul: 1, paha: 1, lengan: 1, pipi: 1 };
     /* P85 (Fix #2 & #8): Warna kulit, rambut, mata & baju 100% sinkron dengan fotoWajah untuk COWOK maupun CEWEK */
     var klObj = { hex: isBoy ? '#f5d2b8' : '#fce3d2', mid: isBoy ? '#f0c6a8' : '#f9d8c3', bayang: isBoy ? '#d4a17e' : '#dfb296' };
