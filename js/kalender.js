@@ -113,7 +113,7 @@
     L.tahunBaru = dn(y, 1, 1);
     L.imlek = hitung('Tahun Baru Imlek', faseDiRentang(y, false, 8, dn(y, 1, 21), dn(y, 2, 20)));
     L.nyepi = hitung('Hari Suci Nyepi', faseDiRentang(y, false, 8, dn(y, 3, 6), dn(y, 4, 4)));
-    L.waisak = hitung('Hari Raya Waisak', faseDiRentang(y, true, 7, dn(y, 5, 10), dn(y, 6, 30)));
+    L.waisak = hitung('Hari Raya Waisak', faseDiRentang(y, true, 7, dn(y, 5, 1), dn(y, 6, 30)));
     var p = paskah(y);
     var syawal = hijriahDiTahun(y, 10, 1);
     function hij(nama, bl, tg) { return kor[nama] ? [dariMMDD(y, kor[nama])] : hijriahDiTahun(y, bl, tg); }

@@ -877,7 +877,7 @@
         }
       }
       /* P84 (Fase C): Tingkat kebersihan & kebutuhan buang air (WC) berjalan alami tiap jam */
-      var turunBersih = (aktif ? 3.8 : 2.1) * ((g.KK_DUNIA && g.KK_DUNIA.hujanSekarang && g.KK_DUNIA.hujanSekarang(S) && S.diri.posisi !== 'kos') ? 1.45 : 1);
+      var turunBersih = (kerja ? 3.8 : 2.1) * ((g.KK_DUNIA && g.KK_DUNIA.hujanSekarang && g.KK_DUNIA.hujanSekarang(S) && S.diri.posisi !== 'kos') ? 1.45 : 1);
       S.diri.kebersihan = batas((S.diri.kebersihan == null ? 85 : S.diri.kebersihan) - turunBersih * j);
       S.diri.buangAir = batas((S.diri.buangAir == null ? 15 : S.diri.buangAir) + 4.8 * j);
       if (g.KK_EKO && g.KK_EKO.cekOverheatHp) {
