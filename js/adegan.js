@@ -5939,12 +5939,40 @@
       cx.restore();
     }
   }
+  function pulihKanvas() {
+    if (!cx) return;
+    try {
+      for (var i = 0; i < 40; i++) cx.restore();
+      cx.setTransform(1, 0, 0, 1, 0, 0);
+      cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
+      cx.shadowBlur = 0; cx.shadowColor = 'rgba(0,0,0,0)'; cx.filter = 'none';
+      cx.setLineDash([]); cx.lineCap = 'butt'; cx.lineJoin = 'miter';
+    } catch (e0) {}
+  }
+  var _errGambar = 0;
   function gambar(s, t) {
-    gambarInti(s, t);
+    if (!cx) return;
+    pulihKanvas();
+    try {
+      gambarInti(s, t);
+    } catch (e1) {
+      pulihKanvas();
+      if (_errGambar++ < 3 && window.console) console.error('gambarInti error:', e1 && e1.stack ? e1.stack : e1);
+      try {
+        cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0);
+        cx.fillStyle = '#4a4d52'; cx.fillRect(0, 0, W, H);
+      } catch (e2) {}
+      return;
+    }
     if (!s.hbAnim && cx) {
-      gambarAtmosferCuaca(s);
-      if (s.ramadan) hiasRamadan(s, t);
-      if (s.lebaran || s.natal || s.tahunBaru) hiasHariRaya(s, t);
+      try {
+        gambarAtmosferCuaca(s);
+        if (s.ramadan) hiasRamadan(s, t);
+        if (s.lebaran || s.natal || s.tahunBaru) hiasHariRaya(s, t);
+      } catch (e3) {
+        pulihKanvas();
+        if (_errGambar++ < 3 && window.console) console.error('atmosfer error:', e3 && e3.stack ? e3.stack : e3);
+      }
     }
   }
   function gambarInti(s, t) {

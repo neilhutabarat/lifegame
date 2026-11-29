@@ -8617,6 +8617,7 @@
     if (main && !isFinite(S.menit)) S.menit = 480;
     var dMenit = 0, depanLama = main ? JUAL.depan() : null;
     var narik = main && S.ojek.online, trv = !!(main && S.travel && S.travel.aktif), tr = !!(main && (S.transit || S.hbRun || S.kerjaRun || S.aktAnim));
+    try {
     if (main && !lembar && !document.hidden && S.kec > 0 && !animasi) {
       var trvTunggu = trv && S.travel.status === 'tunggu';
       var trvKapal = trv && S.travel.status === 'kapal';
@@ -8724,6 +8725,8 @@
         cekAjakanHbPasangan();
       }
     }
+    } catch (errLog) { if (window.console && console.error && (S._errLog = (S._errLog || 0) + 1) <= 3) console.error('putar logic error:', errLog && errLog.stack ? errLog.stack : errLog); }
+    try {
     if (main && trv) panelTravel();
     if (main && S.transit) panelTransit();
     if (main && S.ojek.online) {
@@ -8755,7 +8758,8 @@
       cekIbadahDanHariRaya();
       perbaruiHUD();
     }
-    var ruang = layar !== 'main' ? 0 : R ? ($('racik').offsetHeight + 56) : $('bawah').offsetHeight;
+    } catch (errUI) { if (window.console && console.error && (S._errUI = (S._errUI || 0) + 1) <= 3) console.error('putar UI error:', errUI && errUI.stack ? errUI.stack : errUI); }
+    var ruang = 0; try { ruang = layar !== 'main' ? 0 : R ? ($('racik').offsetHeight + 56) : $('bawah').offsetHeight; } catch (eRg) {}
     var stafHadir = main ? S.staf.filter(function (k) { return STAF.hadir(S, k) && STAF.punyaTugas(k, 'barista'); }) : [];
     var anakDiKedai = main && S.keluarga ? S.keluarga.filter(function (kl) { return kl.lokasi === 'kedai'; }).map(function (kl) { return kl.gender || 'cewek'; }) : [];
     var kelDiRumah = main && S.keluarga ? S.keluarga.filter(function (kl) { return kl.lokasi !== 'kedai' && !TEMAN.sedangKeluar(kl, S); }).map(function (kl) {
