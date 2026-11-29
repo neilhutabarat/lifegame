@@ -325,18 +325,21 @@
     S.profil.tampilan = S.profil.tampilan || S.tampilan || {};
     if (p.jenis === 'bawahan') {
       var arrB = S.lemari.bawahan || ['none'];
-      if (arrB.indexOf(p.kode || 'panjang') < 0) arrB.push(p.kode || 'panjang');
+      if (arrB.indexOf(p.id) < 0 && arrB.indexOf(p.kode || 'panjang') < 0) arrB.push(p.id);
       S.lemari.bawahan = arrB;
       S.profil.tampilan.bawahan = p.kode || 'panjang';
+      S.profil.tampilan.bawahanId = p.id;
+      if (p.warna) S.profil.tampilan.warnaCelana = p.warna;
       S.pakaian.pakaiBawahan = p.id;
     } else if (p.jenis === 'sepatu') {
       S.pakaian.pakaiSepatu = p.id;
     } else {
       var kdA = p.kode || 'kaos';
       var arrA = S.lemari.atasan || ['none'];
-      if (arrA.indexOf(kdA) < 0) arrA.push(kdA);
+      if (arrA.indexOf(p.id) < 0 && arrA.indexOf(kdA) < 0) arrA.push(p.id);
       S.lemari.atasan = arrA;
       S.profil.tampilan.atasan = kdA;
+      S.profil.tampilan.atasanId = p.id;
       if (p.warna) S.profil.tampilan.warnaBaju = p.warna;
       S.pakaian.pakai = p.id;
     }
@@ -379,6 +382,7 @@
   }
   function warnaBajuAktif(S) {
     siapkan(S);
+    if (S && S.profil && S.profil.tampilan && S.profil.tampilan.warnaBaju) return S.profil.tampilan.warnaBaju;
     var p = PAKAIAN.filter(function (x) { return x.id === (S.pakaian && S.pakaian.pakai); })[0];
     return p && p.warna ? p.warna : '#00aa13';
   }

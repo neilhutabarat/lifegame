@@ -40,14 +40,32 @@
     { id: 'sexy', nama: 'Sexy', bahu: 0.98, dada: 1.22, pinggang: 0.86, pinggul: 1.20, paha: 1.10, lengan: 0.96, pipi: 0.98 }
   ];
 
-  /* 30 Model Rambut Cewek (1-10: Sebahu & Kuncir, 11-20: Pendek & Bob, 21-30: Panjang & Kepang) */
+  /* 50 Model Rambut Cewek (0-14: Sebahu & Kuncir, 15-29: Pendek, Bob & Pixie, 30-49: Panjang, Kepang, Bun & Hijab) */
   var NAMA_RAMBUT = [
     'Sebahu Kuncir Kanan', 'Sebahu Poni Rata', 'Sebahu Belah Tengah', 'Sebahu Side-Swept', 'Sebahu Layer Tipis',
     'Sebahu Kuncir Kiri', 'Sebahu Half-Up', 'Sebahu Gelombang', 'Sebahu Poni Tipis', 'Sebahu Wolfcut',
+    'Sebahu Curtain Bangs', 'Sebahu Blow Masuk', 'Sebahu Flip Ujung', 'Sebahu Shaggy Halus', 'Sebahu Pita Samping',
     'Bob Pendek Rapi', 'Bob Asimetris', 'Pixie Manis', 'Bob Poni Melengkung', 'Bob Keriting Halus',
     'Tomboy Berlayer', 'Bob Kuncir Mini', 'French Bob', 'Bob Belah Samping', 'Short Fluffy',
+    'Blunt Bob Rata', 'A-Line Bob', 'Bixie Cut Modis', 'Bob Poni Wispy', 'Bob Klasik Elegan',
     'Panjang Lurus', 'Panjang Kuncir Kuda', 'Twin-Tails Tinggi', 'Twin-Tails Rendah', 'Kepang Samping',
-    'Kepang Dua', 'Panjang Bergelombang', 'Hime Cut Elegan', 'Messy Bun Atas', 'Panjang Poni Tirai'
+    'Kepang Dua', 'Panjang Bergelombang', 'Hime Cut Elegan', 'Messy Bun Atas', 'Panjang Poni Tirai',
+    'Panjang Layer Korea', 'Panjang Ikal Besar', 'Low Ponytail Rapi', 'Half-Up Pita Panjang', 'Kepang Mahkota',
+    'Chignon Sanggul Rapi', 'Panjang Sleek Belah Tengah', 'Space Buns Imut', 'Hijab Pashmina Modern', 'Hijab Segiempat Rapi'
+  ];
+
+  /* 50 Model Rambut Cowok (100% Maskulin & Rapi) */
+  var NAMA_RAMBUT_COWOK = [
+    'Belah Samping Rapi', 'Undercut Modern', 'Crew Cut Maskulin', 'Cepak Tentara (Buzz)', 'Pompadour Tegas',
+    'Spiky Pendek', 'Side Part Eksekutif', 'Comma Hair Pendek', 'Peci Hitam', 'Quiff Klasik',
+    'Faux Hawk Rapi', 'French Crop', 'Taper Fade', 'Mid Fade Rapi', 'High Fade Tegas',
+    'Burst Fade', 'Slick Back Klimis', 'Comb Over Rapi', 'Ivy League', 'Caesar Cut',
+    'Textured Crop', 'Flat Top Maskulin', 'Mohawk Pendek Rapi', 'Curtain Pendek', 'Two-Block Rapi',
+    'Two-Block Bertekstur', 'Bro Flow Pendek', 'Waves 360', 'Afro Pendek Rapi', 'Edgar Cut',
+    'Drop Fade', 'Razor Part', 'Messy Fringe Pendek', 'Spiky Fade', 'Pompadour Fade',
+    'Quiff Fade', 'Side Sweep Maskulin', 'Brush Up Tegas', 'Military High & Tight', 'Skin Fade',
+    'Temple Fade', 'Low Fade Klasik', 'Shadow Fade', 'Classic Taper', 'Executive Slick',
+    'Preppy Part', 'Sporty Crop', 'Kopiah Putih', 'Blangkon Jawa', 'Topi Kupluk Santai'
   ];
 
   /* 30 Model Mata, Alis, Hidung, Mulut */
@@ -101,9 +119,13 @@
     return arr[0];
   }
   function clamp30(v) { var n = parseInt(v, 10); return isNaN(n) ? 0 : Math.max(0, Math.min(29, n)); }
-  function normalisasi(tp) {
+  function clamp50(v) { var n = parseInt(v, 10); return isNaN(n) ? 0 : Math.max(0, Math.min(49, n)); }
+  function normalisasi(tp, gender) {
     tp = tp || {};
-    var rambutVal = (typeof tp.rambut === 'string' && RAMBUT_CEWEK_STR[tp.rambut]) ? tp.rambut : clamp30(tp.rambut);
+    var isBoy = gender === 'cowok';
+    var rambutVal = (!isBoy && typeof tp.rambut === 'string' && RAMBUT_CEWEK_STR[tp.rambut])
+      ? tp.rambut
+      : (isBoy && typeof tp.rambut === 'string' ? tp.rambut : clamp50(tp.rambut));
     return {
       tubuh: cari(TUBUH, tp.tubuh).id,
       kulit: cari(KULIT, tp.kulit, ALIAS_KULIT).id,
@@ -123,7 +145,7 @@
     function pk(a) { return a[Math.floor(Math.random() * a.length)].id; }
     return {
       tubuh: pk(TUBUH), kulit: pk(KULIT), warnaRambut: pk(WARNA_RAMBUT), warnaMata: pk(WARNA_MATA),
-      rambut: Math.floor(Math.random() * 30), mata: Math.floor(Math.random() * 30),
+      rambut: Math.floor(Math.random() * 50), mata: Math.floor(Math.random() * 30),
       alis: Math.floor(Math.random() * 30), hidung: Math.floor(Math.random() * 30),
       mulut: Math.floor(Math.random() * 30), atasan: 'none', bawahan: 'none'
     };
@@ -131,7 +153,7 @@
 
   g.KK_KARAKTER_ED = {
     KULIT: KULIT, WARNA_RAMBUT: WARNA_RAMBUT, WARNA_MATA: WARNA_MATA, TUBUH: TUBUH,
-    NAMA_RAMBUT: NAMA_RAMBUT, NAMA_MATA: NAMA_MATA, NAMA_ALIS: NAMA_ALIS, NAMA_HIDUNG: NAMA_HIDUNG, NAMA_MULUT: NAMA_MULUT,
+    NAMA_RAMBUT: NAMA_RAMBUT, NAMA_RAMBUT_COWOK: NAMA_RAMBUT_COWOK, NAMA_MATA: NAMA_MATA, NAMA_ALIS: NAMA_ALIS, NAMA_HIDUNG: NAMA_HIDUNG, NAMA_MULUT: NAMA_MULUT,
     PRESET: PRESET, cari: cari, normalisasi: normalisasi, acak: acak
   };
 })(window);

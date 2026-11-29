@@ -1695,22 +1695,47 @@
       wmObj = ED.cari(ED.WARNA_MATA, tp.warnaMata);
     }
     var gayaStr = (typeof tp.rambut === 'string') ? tp.rambut : '';
-    var isHijab = !isBoy && gayaStr === 'hijab';
+    var MAP_R_CEWEK = {
+      sebahu_kuncir_ka: 0, kuncir: 31, poni: 1, sebahu_belah: 2, sebahu_side: 3, sebahu: 4, sebahu_layer: 4,
+      sebahu_kuncir_ki: 5, sebahu_half: 6, sebahu_tipis: 8, wolfcut: 9, sebahu_curtain: 10, sebahu_blow: 11,
+      sebahu_flip: 12, sebahu_shaggy: 13, sebahu_pita: 14, bob: 15, bob_asimetris: 16, pixie_manis: 17,
+      bob_lengkung: 18, bob_keriting: 19, tomboy_layer: 20, bob_mini: 21, french_bob: 22, bob_samping: 23,
+      short_fluffy: 24, blunt_bob: 25, aline_bob: 26, bixie_cut: 27, bob_wispy: 28, bob_klasik: 29,
+      panjang: 30, twintail: 32, twintail_rendah: 33, kepang: 34, kepang_dua: 35, gelombang: 36,
+      hime: 37, bun: 38, panjang_tirai: 39, panjang_korea: 40, panjang_ikal: 41, low_ponytail: 42,
+      halfup_pita: 43, kepang_mahkota: 44, chignon: 45, sleek_tengah: 46, space_buns: 47,
+      hijab: 48, hijab_segiempat: 49
+    };
+    var MAP_R_COWOK = {
+      rapi: 0, undercut: 1, crew: 2, buzz: 3, pompadour: 4, spiky: 5, sidepart: 6, koma: 7, peci: 8,
+      quiff: 9, fauxhawk: 10, frenchcrop: 11, taperfade: 12, midfade: 13, highfade: 14, burstfade: 15,
+      slickback: 16, combover: 17, ivyleague: 18, caesar: 19, texturedcrop: 20, flattop: 21, mohawk_rapi: 22,
+      curtain_rapi: 23, twoblock: 24, twoblock_tex: 25, broflow: 26, waves360: 27, afro_pendek: 28, edgar: 29,
+      dropfade: 30, razorpart: 31, messy_fringe: 32, spiky_fade: 33, pomp_fade: 34, quiff_fade: 35,
+      side_sweep: 36, brush_up: 37, military_high: 38, skin_fade: 39, temple_fade: 40, low_fade: 41,
+      shadow_fade: 42, classic_taper: 43, executive_slick: 44, preppy_part: 45, sporty_crop: 46,
+      kopiah_putih: 47, blangkon_rapi: 48, kupluk_santai: 49
+    };
+    var idR = (!isBoy && tp.rambut != null)
+      ? (!isNaN(parseInt(tp.rambut, 10)) ? ((parseInt(tp.rambut, 10) % 50 + 50) % 50) : (MAP_R_CEWEK[gayaStr] != null ? MAP_R_CEWEK[gayaStr] : 30))
+      : 0;
+    var idBoyR = (isBoy && tp.rambut != null)
+      ? (!isNaN(parseInt(tp.rambut, 10)) ? ((parseInt(tp.rambut, 10) % 50 + 50) % 50) : (MAP_R_COWOK[gayaStr] != null ? MAP_R_COWOK[gayaStr] : 0))
+      : 0;
+    var isHijab = !isBoy && (gayaStr === 'hijab' || gayaStr === 'hijab_segiempat' || idR === 48 || idR === 49);
     var growCm = Math.max(0, Number(tp.ekstraCm || o.ekstraCm || 0));
     var pxGrow = !isBoy ? Math.min(34, growCm * 1.35) : 0;
     var pxBoyGrow = isBoy ? Math.min(3.8, growCm * 0.55) : 0;
-    var MAP_R_CEWEK = { sebahu: 4, wolfcut: 7, bob: 12, poni: 14, hime: 16, panjang: 20, gelombang: 24, kuncir: 0, twintail: 22, kepang: 25, bun: 28, hijab: 20 };
-    var idR = (!isBoy && tp.rambut != null)
-      ? (!isNaN(parseInt(tp.rambut, 10)) ? (parseInt(tp.rambut, 10) % 30) : (MAP_R_CEWEK[gayaStr] != null ? MAP_R_CEWEK[gayaStr] : 20))
-      : 0;
     var idM = (!isBoy && tp.mata != null && !isNaN(parseInt(tp.mata, 10))) ? (parseInt(tp.mata, 10) % 30) : 0;
     var idA = (!isBoy && tp.alis != null && !isNaN(parseInt(tp.alis, 10))) ? (parseInt(tp.alis, 10) % 30) : 0;
     var idH = (!isBoy && tp.hidung != null && !isNaN(parseInt(tp.hidung, 10))) ? (parseInt(tp.hidung, 10) % 30) : 0;
     var idB = (!isBoy && tp.mulut != null && !isNaN(parseInt(tp.mulut, 10))) ? (parseInt(tp.mulut, 10) % 30) : 0;
     var topWear = (tp.atasan && tp.atasan !== 'undefined') ? tp.atasan : (o.driver ? 'driver' : 'kaos');
     var botWear = (tp.bawahan && tp.bawahan !== 'undefined') ? tp.bawahan : (o.driver ? 'jeans' : 'panjang');
-    var customTopCol = tp.warnaBaju || o.baju || tp.baju || null;
-    var customBotCol = tp.warnaCelana || o.celana || tp.celana || null;
+    var topId = String(tp.atasanId || '');
+    var botId = String(tp.bawahanId || '');
+    var customTopCol = tp.warnaBaju || ((topWear !== 'none' || !o.diRumah) ? o.baju : null) || tp.baju || null;
+    var customBotCol = tp.warnaCelana || ((botWear !== 'none' || !o.diRumah) ? o.celana : null) || tp.celana || null;
     var INK = '#3b2826';
     var step = walk ? Math.sin(t / 125) : 0;
     var bob = walk ? Math.abs(step) * 2.4 : 0;
@@ -1742,33 +1767,38 @@
       c.closePath(); c.fill(); c.stroke();
     } else if (!isBoy) {
       c.fillStyle = wrObj.hex; c.strokeStyle = INK; c.lineWidth = 1.15;
-      var baseLenB = idR < 10 ? -83 : idR < 20 ? -96 : -54; /* 0-9 sebahu, 10-19 bob pendek, 20-29 panjang */
+      var baseLenB = idR < 15 ? -82 : idR < 30 ? -96 : -52; /* 0-14 sebahu, 15-29 bob/pixie pendek, 30-47 panjang/kepang */
       var lenB = Math.min(-18, baseLenB + pxGrow);
-      var wB = idR < 10 ? 17.5 : idR < 20 ? 16.0 : 19.0;
-      if (idR !== 28 && idR !== 21) { /* selain messy bun / high ponytail */
+      var wB = idR < 15 ? (17.2 + (idR % 3) * 0.8) : idR < 30 ? (15.5 + (idR % 3) * 0.7) : (18.8 + (idR % 3) * 0.9);
+      if (idR !== 38 && idR !== 31 && idR !== 45 && idR !== 47) { /* selain messy bun / high ponytail / chignon / space buns */
+        var waveAmp = (idR === 7 || idR === 36 || idR === 41 || idR === 19 || idR === 24 || idR === 12) ? 3.2 : 0;
         c.beginPath();
         c.moveTo(-16.5, -118);
-        c.quadraticCurveTo(-wB - 4, (-118 + lenB) * 0.5, -wB, lenB);
-        c.quadraticCurveTo(-wB * 0.5, lenB + 4, 0, lenB + (idR % 3 === 1 ? 6 : 2));
-        c.quadraticCurveTo(wB * 0.5, lenB + 4, wB, lenB);
-        c.quadraticCurveTo(wB + 4, (-118 + lenB) * 0.5, 16.5, -118);
+        c.quadraticCurveTo(-wB - 4 - waveAmp, (-118 + lenB) * 0.5, -wB - waveAmp * 0.4, lenB);
+        c.quadraticCurveTo(-wB * 0.5, lenB + 4 + waveAmp * 0.5, 0, lenB + (idR % 3 === 1 ? 6 : 2));
+        c.quadraticCurveTo(wB * 0.5, lenB + 4 + waveAmp * 0.5, wB + waveAmp * 0.4, lenB);
+        c.quadraticCurveTo(wB + 4 + waveAmp, (-118 + lenB) * 0.5, 16.5, -118);
         c.closePath(); c.fill(); c.stroke();
         /* Tekstur helaian rambut belakang */
         c.strokeStyle = wrObj.hi; c.lineWidth = 0.9; c.lineCap = 'round';
         c.beginPath();
-        c.moveTo(-12, -104); c.quadraticCurveTo(-14, (-104 + lenB) * 0.5, -12, lenB - 4);
-        c.moveTo(12, -104); c.quadraticCurveTo(14, (-104 + lenB) * 0.5, 12, lenB - 4);
+        c.moveTo(-12, -104); c.quadraticCurveTo(-14 - waveAmp, (-104 + lenB) * 0.5, -12, lenB - 4);
+        c.moveTo(12, -104); c.quadraticCurveTo(14 + waveAmp, (-104 + lenB) * 0.5, 12, lenB - 4);
         c.stroke();
       }
-      /* Twin-tails (22, 23) atau Kepang dua (25) — ikut memanjang halus seiring pertumbuhan cm */
-      if (idR === 22 || idR === 23 || idR === 25) {
-        var ty = idR === 22 ? -116 : -100;
+      /* Twin-tails (32, 33) atau Kepang dua (35) atau Space Buns (47) */
+      if (idR === 32 || idR === 33 || idR === 35 || idR === 47) {
+        var ty = (idR === 32 || idR === 47) ? -116 : -100;
         var twinLen = 44 + Math.min(22, pxGrow * 0.72);
         [-1, 1].forEach(function (sd) {
           c.save(); c.translate(sd * 15, ty); c.rotate(sd * tailSway * 0.7);
           c.fillStyle = wrObj.hex; c.strokeStyle = INK; c.lineWidth = 1.1;
-          c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(sd * 14, 14, sd * 8, twinLen); c.quadraticCurveTo(sd * 2, twinLen + 4, 0, twinLen - 6); c.closePath(); c.fill(); c.stroke();
-          c.fillStyle = '#fb7185'; c.beginPath(); c.arc(0, 0, 2.4, 0, Math.PI * 2); c.fill();
+          if (idR === 47) {
+            c.beginPath(); c.arc(0, -4, 6.2, 0, Math.PI * 2); c.fill(); c.stroke();
+          } else {
+            c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(sd * 14, 14, sd * 8, twinLen); c.quadraticCurveTo(sd * 2, twinLen + 4, 0, twinLen - 6); c.closePath(); c.fill(); c.stroke();
+            c.fillStyle = '#fb7185'; c.beginPath(); c.arc(0, 0, 2.4, 0, Math.PI * 2); c.fill();
+          }
           c.restore();
         });
       }
@@ -1796,15 +1826,22 @@
       c.closePath(); c.fill(); c.stroke();
 
       if (botWear === 'pendek' || botWear === 'rok') {
-        c.fillStyle = customBotCol || (isBoy ? (dark ? '#334155' : '#475569') : (dark ? '#3b5978' : '#4f7396'));
+        c.fillStyle = customBotCol || (isBoy ? (dark ? '#334155' : '#475569') : (botWear === 'rok' ? (dark ? '#9d174d' : '#be185d') : (dark ? '#3b5978' : '#4f7396')));
+        var widRok = botWear === 'rok' ? 2.4 : 0;
+        var lenRok = botWear === 'rok' ? 18.5 : 14.5;
         c.beginPath();
         c.moveTo(-5.5 * tb.paha, -4); c.lineTo(5.5 * tb.paha, -4);
-        c.lineTo(4.9 * tb.paha + swing * 0.22, 14.5); c.quadraticCurveTo(swing * 0.22, 16, -4.9 * tb.paha + swing * 0.22, 14.5);
+        c.lineTo((5.0 + widRok) * tb.paha + swing * 0.22, lenRok); c.quadraticCurveTo(swing * 0.22, lenRok + 2, (-5.0 - widRok) * tb.paha + swing * 0.22, lenRok);
         c.closePath(); c.fill();
-        c.beginPath(); c.moveTo(5.5 * tb.paha, -2); c.lineTo(4.9 * tb.paha + swing * 0.22, 14.5); c.quadraticCurveTo(swing * 0.22, 16, -4.9 * tb.paha + swing * 0.22, 14.5); c.lineTo(-5.5 * tb.paha, -2); c.stroke();
+        if (botWear === 'rok') {
+          c.strokeStyle = 'rgba(255,255,255,0.28)'; c.lineWidth = 0.8;
+          c.beginPath(); c.moveTo(-2 * tb.paha, -2); c.lineTo(-2.5 * tb.paha + swing * 0.2, lenRok); c.moveTo(2 * tb.paha, -2); c.lineTo(2.5 * tb.paha + swing * 0.2, lenRok); c.stroke();
+        }
+        c.strokeStyle = INK; c.lineWidth = 1.05;
+        c.beginPath(); c.moveTo(5.5 * tb.paha, -2); c.lineTo((5.0 + widRok) * tb.paha + swing * 0.22, lenRok); c.quadraticCurveTo(swing * 0.22, lenRok + 2, (-5.0 - widRok) * tb.paha + swing * 0.22, lenRok); c.lineTo(-5.5 * tb.paha, -2); c.stroke();
       } else if (botWear !== 'none') {
         var pCol = customBotCol || (botWear === 'jeans' ? (dark ? '#25446b' : '#315b8e') : botWear === 'cargo' ? (dark ? '#4b5320' : '#5f6a2e') : botWear === 'chino' ? (dark ? '#9a7b4f' : '#b89463') : botWear === 'jogger' ? (dark ? '#334155' : '#475569') : botWear === 'kulot' ? (dark ? '#574238' : '#785a4a') : botWear === 'training' ? (dark ? '#0f172a' : '#1e293b') : (dark ? '#2b303a' : '#3c4352'));
-        var widBot = botWear === 'kulot' ? 1.85 : 0;
+        var widBot = botWear === 'kulot' ? 2.2 : botWear === 'jogger' ? -0.6 : 0;
         c.fillStyle = pCol;
         c.beginPath();
         c.moveTo(-5.5 * tb.paha, -4); c.lineTo(5.5 * tb.paha, -4);
@@ -1813,9 +1850,22 @@
         c.bezierCurveTo((-4.4 - widBot * 0.5) * tb.paha + swing * 0.4, 28, -5.6 * tb.paha, 12, -5.5 * tb.paha, -4);
         c.closePath(); c.fill();
         if (botWear === 'training') {
-          c.strokeStyle = 'rgba(255,255,255,0.65)'; c.lineWidth = 0.9;
+          c.strokeStyle = 'rgba(255,255,255,0.72)'; c.lineWidth = 1.05;
           c.beginPath(); c.moveTo((dark ? -4.2 : 4.2) * tb.paha, -2); c.lineTo((dark ? -2.8 : 2.8) + swing * 0.68, 43); c.stroke();
+        } else if (botWear === 'cargo') {
+          c.fillStyle = 'rgba(0,0,0,0.18)'; c.strokeStyle = INK; c.lineWidth = 0.85;
+          _rrAnime(c, (dark ? -5.0 : 1.0) * tb.paha + swing * 0.25, 11, 3.8, 7.5, 1, 'rgba(0,0,0,0.18)', INK);
+        } else if (botWear === 'jogger') {
+          c.fillStyle = 'rgba(15,23,42,0.45)';
+          c.fillRect(-3.0 + swing * 0.68, 40.5, 6.0, 3.5);
+        } else if (botWear === 'jeans') {
+          c.strokeStyle = 'rgba(255,255,255,0.28)'; c.lineWidth = 0.8;
+          c.beginPath(); c.moveTo(0, -1); c.lineTo(swing * 0.68, 42); c.stroke();
+        } else if (botWear === 'kulot') {
+          c.strokeStyle = 'rgba(0,0,0,0.18)'; c.lineWidth = 0.75;
+          c.beginPath(); c.moveTo(-1.5, 2); c.lineTo(-2.2 + swing * 0.68, 43); c.moveTo(1.5, 2); c.lineTo(2.2 + swing * 0.68, 43); c.stroke();
         }
+        c.strokeStyle = INK; c.lineWidth = 1.05;
         c.beginPath();
         c.moveTo(5.5 * tb.paha, -2); c.bezierCurveTo(5.6 * tb.paha, 12, (4.4 + widBot * 0.5) * tb.paha + swing * 0.4, 28, 3.3 + widBot + swing * 0.68, 44);
         c.lineTo(-3.3 - widBot + swing * 0.68, 44);
@@ -1837,7 +1887,8 @@
 
     /* 3. Lengan belakang */
     var armCol = topWear === 'none' ? klObj.mid
-      : topWear === 'driver' ? '#0f766e'
+      : topWear === 'rompi' ? '#f1f5f9'
+      : topWear === 'driver' ? (customTopCol || '#00aa13')
       : customTopCol ? customTopCol
       : topWear === 'kaos' ? (isBoy ? '#3b82f6' : '#fbcfe8')
       : topWear === 'kemeja' ? '#f8fafc'
@@ -1849,7 +1900,18 @@
       _rrAnime(c, -aw, 0, aw * 2, 29, aw, klObj.mid, INK);
       if (topWear !== 'none') {
         var sw = ((!isBoy && topWear === 'kaos') ? 8.2 : 6.8) * tb.lengan;
-        _rrAnime(c, -sw / 2, -1, sw, shortSlv ? ((!isBoy && topWear === 'kaos') ? 15 : 12) : 26, 3.3, armCol, INK);
+        var slvLen = shortSlv ? ((!isBoy && topWear === 'kaos') ? 15 : 12.5) : 26;
+        _rrAnime(c, -sw / 2, -1, sw, slvLen, 3.3, armCol, INK);
+        if (topWear === 'polo' || topWear === 'jersey') {
+          c.fillStyle = 'rgba(255,255,255,0.65)';
+          c.fillRect(-sw / 2 + 0.5, slvLen - 3, sw - 1, 2);
+        } else if (topWear === 'driver') {
+          c.fillStyle = '#fde047';
+          c.fillRect(-sw / 2 + 0.5, 11, sw - 1, 2.2);
+        } else if (topWear === 'hoodie' || topWear === 'sweater' || topWear === 'jaket') {
+          c.fillStyle = 'rgba(0,0,0,0.22)';
+          c.fillRect(-sw / 2 + 0.5, slvLen - 3.5, sw - 1, 2.5);
+        }
       }
       c.fillStyle = klObj.mid; c.beginPath(); c.arc(0, 30.2, 2.9, 0, Math.PI * 2); c.fill(); c.stroke();
       c.restore();
@@ -1946,31 +2008,67 @@
     }
 
     if (topWear === 'kaos' || topWear === 'polo' || topWear === 'crop' || topWear === 'hoodie' || topWear === 'sweater' || topWear === 'dress' || topWear === 'tunik' || topWear === 'jersey') {
-      c.fillStyle = customTopCol || (isBoy ? '#3b82f6' : '#fbcfe8'); c.strokeStyle = INK; c.lineWidth = 1.15;
-      var yBawahTop = topWear === 'crop' ? -63 : topWear === 'dress' ? -24 : topWear === 'tunik' ? -30 : (isBoy ? -53 : -37.5);
+      var colKaos = customTopCol || (isBoy ? '#3b82f6' : '#fbcfe8');
+      c.fillStyle = colKaos; c.strokeStyle = INK; c.lineWidth = 1.15;
+      var yBawahTop = topWear === 'crop' ? -63 : topWear === 'dress' ? -22 : topWear === 'tunik' ? -28 : (isBoy ? -53 : -37.5);
       c.beginPath();
       if (isBoy) {
         c.moveTo(-4.8, -92); c.lineTo(4.8, -92); c.quadraticCurveTo(14.0, -90.5, 15.2, -83.5);
         c.lineTo(13.2, yBawahTop); c.quadraticCurveTo(0, yBawahTop + 1, -13.2, yBawahTop); c.lineTo(-15.2, -83.5); c.quadraticCurveTo(-14.0, -90.5, -4.8, -92);
       } else {
-        var widBawah = (topWear === 'dress' || topWear === 'tunik') ? 19.2 : 17.0;
+        var widBawah = topWear === 'dress' ? 21.5 : topWear === 'tunik' ? 19.6 : 17.0;
         c.moveTo(-4.5, -92); c.lineTo(4.5, -92); c.quadraticCurveTo(12.2, -90.5, 14.2, -83.0);
         c.bezierCurveTo(16.6, -73, 16.4, -54, widBawah, yBawahTop); c.quadraticCurveTo(8, yBawahTop + 2.3, 0, yBawahTop + 1.0);
         c.quadraticCurveTo(-8, yBawahTop + 2.3, -widBawah, yBawahTop); c.bezierCurveTo(-16.4, -54, -16.6, -73, -14.2, -83.0); c.quadraticCurveTo(-12.2, -90.5, -4.5, -92);
       }
       c.closePath(); c.fill(); c.stroke();
       if (topWear === 'hoodie') {
-        c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.1;
-        c.beginPath(); c.moveTo(-3, -88); c.lineTo(-3, -76); c.moveTo(3, -88); c.lineTo(3, -76); c.stroke();
-        c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(-7.5, -66, 15, 8);
+        /* Tudung hoodie di leher + tali + saku kanguru + rib bawah */
+        c.fillStyle = 'rgba(0,0,0,0.22)'; c.beginPath(); c.ellipse(0, -89, 8.5, 3.6, 0, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = 'rgba(255,255,255,.72)'; c.lineWidth = 1.15;
+        c.beginPath(); c.moveTo(-3.2, -88); c.lineTo(-3.2, -74); c.moveTo(3.2, -88); c.lineTo(3.2, -74); c.stroke();
+        _rrAnime(c, -8.5, -66, 17, 9, 2.5, 'rgba(0,0,0,.18)', 'rgba(0,0,0,.28)');
+        c.fillStyle = 'rgba(0,0,0,0.22)'; c.fillRect(-13, yBawahTop - 3, 26, 3);
+      } else if (topWear === 'polo') {
+        /* Kerah polo lipat + plaket kancing + logo dada */
+        c.fillStyle = 'rgba(255,255,255,0.88)'; c.strokeStyle = INK; c.lineWidth = 0.85;
+        c.beginPath(); c.moveTo(0, -87); c.lineTo(-5.6, -91.5); c.lineTo(-4.4, -84.5); c.closePath(); c.fill(); c.stroke();
+        c.beginPath(); c.moveTo(0, -87); c.lineTo(5.6, -91.5); c.lineTo(4.4, -84.5); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = 'rgba(255,255,255,0.65)'; c.fillRect(-1.1, -86, 2.2, 10);
+        c.fillStyle = '#fbbf24'; c.beginPath(); c.arc(5.5, -79, 1.5, 0, Math.PI * 2); c.fill();
+      } else if (topWear === 'sweater') {
+        /* Rajut V-rib leher, tekstur rajut diagonal, & rib pinggang */
+        c.strokeStyle = 'rgba(255,255,255,0.32)'; c.lineWidth = 1.0;
+        c.beginPath(); c.moveTo(-10, -78); c.lineTo(10, -78); c.moveTo(-11, -70); c.lineTo(11, -70); c.moveTo(-11, -62); c.lineTo(11, -62); c.stroke();
+        c.fillStyle = 'rgba(0,0,0,0.22)'; c.fillRect(-13, yBawahTop - 3, 26, 3);
       } else if (topWear === 'jersey') {
-        c.fillStyle = 'rgba(255,255,255,0.28)';
-        c.fillRect(-12, -74, 24, 3.2);
-        c.fillStyle = 'rgba(255,255,255,0.72)';
-        c.beginPath(); c.arc(6.5, -81, 2.1, 0, Math.PI * 2); c.fill();
+        /* Strip bahu olahraga, garis dada & badge nomor */
+        c.fillStyle = 'rgba(255,255,255,0.82)';
+        c.fillRect(-13.5, -75, 27, 3.6);
+        c.fillStyle = 'rgba(15,23,42,0.55)';
+        c.fillRect(-13.5, -71.4, 27, 1.6);
+        c.fillStyle = '#fde047'; c.beginPath(); c.arc(6.5, -81, 2.2, 0, Math.PI * 2); c.fill();
+      } else if (topWear === 'dress') {
+        /* Sabuk pinggang & lipit bawah rok dress */
+        c.fillStyle = 'rgba(15,23,42,0.42)'; c.fillRect(-12, -57, 24, 3.2);
+        c.fillStyle = '#fde047'; c.fillRect(-2, -57.2, 4, 3.6);
+        c.strokeStyle = 'rgba(255,255,255,0.30)'; c.lineWidth = 0.9;
+        c.beginPath(); c.moveTo(-8, -53); c.lineTo(-14, yBawahTop); c.moveTo(0, -53); c.lineTo(0, yBawahTop); c.moveTo(8, -53); c.lineTo(14, yBawahTop); c.stroke();
       } else if (topWear === 'tunik') {
-        c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 0.9;
-        c.beginPath(); c.moveTo(0, -88); c.lineTo(0, yBawahTop + 2); c.stroke();
+        /* Ikat pinggang tunik & plaket kancing panjang */
+        c.fillStyle = 'rgba(255,255,255,0.45)'; c.fillRect(-1.2, -88, 2.4, 34);
+        c.fillStyle = 'rgba(0,0,0,0.24)'; c.fillRect(-12, -58, 24, 2.8);
+      } else if (topWear === 'crop') {
+        c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(-12, yBawahTop - 2.5, 24, 2.5);
+      } else if (topWear === 'kaos') {
+        /* Variasi grafis kaos distro sesuai atasanId */
+        if (/erigo|hitam|bloods|maroon/.test(topId)) {
+          _rrAnime(c, -6.5, -81, 13, 6.5, 1.5, 'rgba(255,255,255,0.82)', 'rgba(0,0,0,0.25)');
+        } else if (/mustard|retro/.test(topId)) {
+          c.fillStyle = 'rgba(255,255,255,0.72)'; c.fillRect(-13, -76, 26, 2.5); c.fillRect(-13, -72, 26, 2.0);
+        } else {
+          c.fillStyle = 'rgba(255,255,255,0.45)'; c.fillRect(3.2, -81, 5.2, 5.5);
+        }
       }
       if (!isBoy) drawSoftBustShade('rgba(0,0,0,0.14)', 'rgba(255,255,255,0.28)');
       c.fillStyle = klObj.mid; c.beginPath(); c.arc(0, -91.5, 4.5, 0, Math.PI); c.fill(); c.stroke();
@@ -1981,33 +2079,50 @@
         c.moveTo(-4.8, -92); c.lineTo(4.8, -92); c.quadraticCurveTo(14.2, -90.5, 15.5, -83.5);
         c.lineTo(13.2, -52); c.quadraticCurveTo(0, -51, -13.2, -52); c.lineTo(-15.5, -83.5); c.quadraticCurveTo(-14.2, -90.5, -4.8, -92);
       } else {
-        var yKeb = topWear === 'kebaya' ? -43 : -55;
+        var yKeb = topWear === 'kebaya' ? -41 : -55;
         c.moveTo(-4.0, -92); c.lineTo(4.0, -92); c.quadraticCurveTo(11.0, -90.5, 12.8, -83.5);
-        c.bezierCurveTo(14.8, -76, 12.6, -69, 9.4, yKeb); c.quadraticCurveTo(0, yKeb + 1.5, -9.4, yKeb);
+        c.bezierCurveTo(14.8, -76, 12.6, -69, 9.4, yKeb); c.quadraticCurveTo(0, yKeb + (topWear === 'kebaya' ? 4.5 : 1.5), -9.4, yKeb);
         c.bezierCurveTo(-12.6, -69, -14.8, -76, -12.8, -83.5); c.quadraticCurveTo(-11.0, -90.5, -4.0, -92);
       }
       c.closePath(); c.fill(); c.stroke();
       if (topWear === 'flanel') {
-        c.strokeStyle = 'rgba(0,0,0,.26)'; c.lineWidth = 1.2;
+        c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = 1.25;
         c.beginPath(); c.moveTo(-11, -78); c.lineTo(11, -78); c.moveTo(-10, -68); c.lineTo(10, -68); c.moveTo(-6, -89); c.lineTo(-6, -54); c.moveTo(6, -89); c.lineTo(6, -54); c.stroke();
+        _rrAnime(c, -8.5, -81, 4.8, 5.2, 0.8, 'rgba(0,0,0,0.16)', INK);
+        _rrAnime(c, 3.7, -81, 4.8, 5.2, 0.8, 'rgba(0,0,0,0.16)', INK);
       } else if (topWear === 'batik') {
-        c.fillStyle = 'rgba(251,191,36,.42)';
-        for (var bi = -8; bi <= 8; bi += 5) { c.beginPath(); c.arc(bi, -76, 1.5, 0, Math.PI * 2); c.arc(bi, -64, 1.5, 0, Math.PI * 2); c.fill(); }
+        c.fillStyle = 'rgba(251,191,36,.52)';
+        for (var bi = -8; bi <= 8; bi += 4) { c.beginPath(); c.arc(bi, -78, 1.5, 0, Math.PI * 2); c.arc(bi, -68, 1.5, 0, Math.PI * 2); c.arc(bi, -58, 1.3, 0, Math.PI * 2); c.fill(); }
       } else if (topWear === 'koko') {
-        c.fillStyle = 'rgba(217,170,70,0.45)'; c.fillRect(-2.4, -89, 4.8, 22);
+        /* Kerah Shanghai + bordir emas tengah */
+        c.fillStyle = 'rgba(217,170,70,0.65)'; c.fillRect(-3.0, -90, 6.0, 26);
+        c.fillStyle = 'rgba(255,255,255,0.85)'; c.fillRect(-4.5, -93, 9.0, 3.0);
       } else if (topWear === 'kebaya') {
-        c.fillStyle = 'rgba(253,224,71,0.52)';
-        c.beginPath(); c.moveTo(-3.2, -88); c.lineTo(3.2, -88); c.lineTo(2.0, -45); c.lineTo(-2.0, -45); c.closePath(); c.fill();
+        /* Kutubaru & bros emas di dada */
+        c.fillStyle = 'rgba(253,224,71,0.62)';
+        c.beginPath(); c.moveTo(-3.4, -88); c.lineTo(3.4, -88); c.lineTo(2.2, -42); c.lineTo(-2.2, -42); c.closePath(); c.fill();
+        c.fillStyle = '#fbbf24'; c.strokeStyle = '#92400e'; c.lineWidth = 0.8;
+        c.beginPath(); c.arc(0, -78, 2.4, 0, Math.PI * 2); c.fill(); c.stroke();
+      } else {
+        c.fillStyle = 'rgba(0,0,0,0.10)'; c.fillRect(3.4, -80, 5.2, 5.5);
       }
       if (!isBoy) drawSoftBustShade('rgba(100,116,139,0.18)', 'rgba(255,255,255,0.38)');
       c.strokeStyle = 'rgba(15,23,42,.35)'; c.lineWidth = 1.0; c.beginPath(); c.moveTo(0, -87); c.lineTo(0, -55); c.stroke();
       if (topWear !== 'koko' && topWear !== 'kebaya') {
-        c.fillStyle = 'rgba(255,255,255,.78)'; c.strokeStyle = INK; c.lineWidth = 0.9;
+        c.fillStyle = 'rgba(255,255,255,.82)'; c.strokeStyle = INK; c.lineWidth = 0.9;
         c.beginPath(); c.moveTo(0, -86); c.lineTo(-5.5, -90.5); c.lineTo(-4.5, -83); c.closePath(); c.fill(); c.stroke();
         c.beginPath(); c.moveTo(0, -86); c.lineTo(5.5, -90.5); c.lineTo(4.5, -83); c.closePath(); c.fill(); c.stroke();
       }
     } else if (topWear === 'formal' || topWear === 'driver' || topWear === 'jaket' || topWear === 'cardigan' || topWear === 'rompi') {
-      c.fillStyle = topWear === 'driver' ? '#0f766e' : (customTopCol || (isBoy ? '#1e293b' : '#334155')); c.strokeStyle = INK; c.lineWidth = 1.15;
+      var colOuter = topWear === 'driver' ? (customTopCol || '#00aa13') : (customTopCol || (isBoy ? '#1e293b' : '#334155'));
+      if (topWear === 'rompi') {
+        /* Kaos/kemeja dalam putih saat memakai rompi tanpa lengan */
+        c.fillStyle = '#f1f5f9'; c.strokeStyle = INK; c.lineWidth = 1.1;
+        c.beginPath();
+        c.moveTo(-4.5, -92); c.lineTo(4.5, -92); c.lineTo(13.2, -52); c.lineTo(-13.2, -52); c.closePath();
+        c.fill(); c.stroke();
+      }
+      c.fillStyle = colOuter; c.strokeStyle = INK; c.lineWidth = 1.15;
       c.beginPath();
       if (isBoy) {
         c.moveTo(-5.0, -92); c.lineTo(5.0, -92); c.quadraticCurveTo(14.5, -90.5, 15.8, -83.5);
@@ -2019,12 +2134,36 @@
         c.bezierCurveTo(-12.6, -69, -15.0, -76, -13.0, -83.5); c.quadraticCurveTo(-11.4, -90.5, -4.2, -92);
       }
       c.closePath(); c.fill(); c.stroke();
-      c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(-4.6, -91.5); c.lineTo(4.6, -91.5); c.lineTo(3.2, -52); c.lineTo(-3.2, -52); c.closePath(); c.fill();
-      if (!isBoy) drawSoftBustShade('rgba(15,23,42,0.28)', 'rgba(255,255,255,0.16)');
-      if (topWear === 'formal') {
+      if (topWear === 'driver') {
+        /* Jaket Ojol: kerah tegak, resleting tengah, & strip reflektif kuning */
+        c.fillStyle = '#18181b'; c.fillRect(-13.2, -62, 26.4, 12);
+        c.fillStyle = '#fde047'; c.fillRect(-13.4, -64.5, 26.8, 2.5);
+        c.strokeStyle = '#e2e8f0'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(0, -91); c.lineTo(0, -50); c.stroke();
+      } else if (topWear === 'jaket') {
+        /* Jaket Bomber / Denim: resleting tengah + 2 saku dada + rib bawah */
+        c.strokeStyle = 'rgba(255,255,255,0.65)'; c.lineWidth = 1.15;
+        c.beginPath(); c.moveTo(0, -91); c.lineTo(0, -50); c.stroke();
+        _rrAnime(c, -9.5, -80, 5.2, 5.5, 1, 'rgba(0,0,0,0.18)', 'rgba(255,255,255,0.45)');
+        _rrAnime(c, 4.3, -80, 5.2, 5.5, 1, 'rgba(0,0,0,0.18)', 'rgba(255,255,255,0.45)');
+        c.fillStyle = 'rgba(0,0,0,0.28)'; c.fillRect(-13, -53, 26, 3.2);
+      } else if (topWear === 'rompi') {
+        /* Rompi Touring: belahan V dalam + strip reflektif + saku dada */
+        c.fillStyle = '#f1f5f9'; c.beginPath(); c.moveTo(-4.8, -91.5); c.lineTo(4.8, -91.5); c.lineTo(0, -72); c.closePath(); c.fill();
+        c.strokeStyle = '#94a3b8'; c.lineWidth = 1.0; c.beginPath(); c.moveTo(0, -72); c.lineTo(0, -50); c.stroke();
+        c.fillStyle = '#fde047'; c.fillRect(-11.5, -62, 7.5, 2.0); c.fillRect(4.0, -62, 7.5, 2.0);
+      } else if (topWear === 'cardigan') {
+        /* Cardigan rajut terbuka dengan kaos dalam putih + deretan kancing */
+        c.fillStyle = '#fef2f2'; c.beginPath(); c.moveTo(-4.2, -91.5); c.lineTo(4.2, -91.5); c.lineTo(2.4, -51); c.lineTo(-2.4, -51); c.closePath(); c.fill();
+        c.fillStyle = '#78350f';
+        [-80, -72, -64, -56].forEach(function (by) { c.beginPath(); c.arc(3.0, by, 1.1, 0, Math.PI * 2); c.fill(); });
+      } else {
+        /* Formal Blazer / Jas + kemeja putih + dasi / bros + sapu tangan saku */
+        c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(-4.6, -91.5); c.lineTo(4.6, -91.5); c.lineTo(2.6, -53); c.lineTo(-2.6, -53); c.closePath(); c.fill();
         if (isBoy) { c.fillStyle = '#dc2626'; c.fillRect(-1.4, -87, 2.8, 22); }
         else { c.fillStyle = '#fb7185'; c.beginPath(); c.arc(0, -84, 2.0, 0, Math.PI * 2); c.fill(); }
+        c.fillStyle = '#f8fafc'; c.fillRect(4.5, -79, 4.2, 1.8);
       }
+      if (!isBoy) drawSoftBustShade('rgba(15,23,42,0.28)', 'rgba(255,255,255,0.16)');
     }
     c.restore();
 
@@ -2056,15 +2195,16 @@
     c.save();
     c.translate(0, -109 + breath * 0.65);
 
-    if (!isBoy && (idR === 0 || idR === 5 || idR === 21 || idR === 28)) {
-      var sideP = idR === 5 ? -1 : 1;
+    if (!isBoy && (idR === 0 || idR === 5 || idR === 14 || idR === 21 || idR === 31 || idR === 34 || idR === 38 || idR === 42 || idR === 43 || idR === 45)) {
+      var sideP = (idR === 5) ? -1 : 1;
       var tailEx = Math.min(22, pxGrow * 0.72);
-      c.save(); c.translate(sideP * (idR === 21 || idR === 28 ? 0 : 13), idR === 28 ? -24 : -17); c.rotate(sideP * tailSway);
+      var isBunStyle = (idR === 38 || idR === 45);
+      c.save(); c.translate(sideP * (idR === 31 || idR === 38 || idR === 45 || idR === 42 ? 0 : 13), idR === 38 ? -24 : idR === 45 ? -8 : -17); c.rotate(sideP * tailSway);
       c.fillStyle = wrObj.hex; c.strokeStyle = INK; c.lineWidth = 1.15;
-      if (idR === 28) {
+      if (isBunStyle) {
         c.beginPath(); c.arc(0, 0, 7.5 + Math.min(2.2, pxGrow * 0.08), 0, Math.PI * 2); c.fill(); c.stroke();
       } else {
-        var tLen = (idR === 21 ? 34 : 26) + tailEx;
+        var tLen = (idR === 31 || idR === 34 || idR === 42 ? 34 : 26) + tailEx;
         c.beginPath();
         c.moveTo(0, 0); c.bezierCurveTo(sideP * 13, -6, sideP * 21, 6, sideP * 17, tLen);
         c.quadraticCurveTo(sideP * 13, tLen + 6, sideP * 7.5, tLen);
@@ -2180,23 +2320,44 @@
 
     if (isBoy) {
       c.fillStyle = wrObj.hex; c.strokeStyle = INK; c.lineWidth = 1.1;
-      if (gayaStr === 'peci') {
+      if (idBoyR === 8 || idBoyR === 47 || idBoyR === 48 || idBoyR === 49) {
         c.beginPath();
         c.moveTo(-14, -4); c.quadraticCurveTo(-13, -18, 0, -18); c.quadraticCurveTo(13, -18, 14, -4);
         c.lineTo(12, -8); c.quadraticCurveTo(0, -11, -12, -8); c.closePath(); c.fill();
-        _rrAnime(c, -13.5, -26, 27, 13, 3, '#17191d', INK);
-      } else if (gayaStr === 'buzz') {
+        if (idBoyR === 48) {
+          _rrAnime(c, -14.2, -23, 28.4, 11, 5, '#78350f', INK);
+          c.fillStyle = '#d97706'; c.fillRect(-13, -15, 26, 2);
+        } else if (idBoyR === 49) {
+          _rrAnime(c, -14.5, -25, 29, 13, 6.5, '#334155', INK);
+          c.fillStyle = '#475569'; c.fillRect(-14, -14.5, 28, 3);
+        } else {
+          _rrAnime(c, -13.5, -26, 27, 13, 3, idBoyR === 47 ? '#f8fafc' : '#17191d', INK);
+        }
+      } else if (idBoyR === 3 || idBoyR === 27 || idBoyR === 38 || idBoyR === 39) {
         c.beginPath();
         c.moveTo(-13.8, -5); c.bezierCurveTo(-14, -18 - pxBoyGrow * 0.55, -7, -21.5 - pxBoyGrow * 0.7, 0, -21.5 - pxBoyGrow * 0.7); c.bezierCurveTo(7, -21.5 - pxBoyGrow * 0.7, 14, -18 - pxBoyGrow * 0.55, 13.8, -5);
         c.quadraticCurveTo(0, -13 + pxBoyGrow * 0.35, -13.8, -5); c.closePath(); c.fill(); c.stroke();
-      } else if (gayaStr === 'pompadour' || gayaStr === 'spiky') {
+      } else if (idBoyR === 21 || idBoyR === 28) {
+        var hTop = idBoyR === 28 ? 31 : 27;
         c.beginPath();
-        c.moveTo(-14.5, -2); c.bezierCurveTo(-17, -15, -12, -28 - pxBoyGrow, 1, -29 - pxBoyGrow); c.quadraticCurveTo(13, -28 - pxBoyGrow, 15.5, -14);
+        c.moveTo(-14.5, -3); c.lineTo(-14, -hTop - pxBoyGrow); c.quadraticCurveTo(0, -hTop - 4 - pxBoyGrow, 14, -hTop - pxBoyGrow);
+        c.lineTo(14.5, -3); c.quadraticCurveTo(0, -11, -14.5, -3); c.closePath(); c.fill(); c.stroke();
+      } else if (idBoyR === 4 || idBoyR === 5 || idBoyR === 9 || idBoyR === 10 || idBoyR === 22 || idBoyR === 33 || idBoyR === 34 || idBoyR === 35 || idBoyR === 37) {
+        var spk = (idBoyR === 5 || idBoyR === 10 || idBoyR === 22 || idBoyR === 33);
+        c.beginPath();
+        c.moveTo(-14.5, -2); c.bezierCurveTo(-17, -15, -12, (spk ? -31 : -28) - pxBoyGrow, 1, (spk ? -32 : -29) - pxBoyGrow);
+        c.quadraticCurveTo(13, -28 - pxBoyGrow, 15.5, -14);
         c.lineTo(14.5, -2); c.lineTo(11, -9 + pxBoyGrow * 0.35); c.quadraticCurveTo(0, -13 + pxBoyGrow * 0.45, -11, -8 + pxBoyGrow * 0.35); c.closePath(); c.fill(); c.stroke();
+      } else if (idBoyR === 11 || idBoyR === 19 || idBoyR === 20 || idBoyR === 29 || idBoyR === 46) {
+        c.beginPath();
+        c.moveTo(-14.2, -3); c.bezierCurveTo(-15, -22, -7, -25 - pxBoyGrow * 0.7, 0, -25 - pxBoyGrow * 0.7);
+        c.bezierCurveTo(7, -25 - pxBoyGrow * 0.7, 15, -22, 14.2, -3);
+        c.lineTo(11.5, -6.5); c.lineTo(6, -7.2); c.lineTo(0, -6.5); c.lineTo(-6, -7.2); c.lineTo(-11.5, -6.5); c.closePath(); c.fill(); c.stroke();
       } else {
+        var partShift = (idBoyR % 3 === 0) ? -3.5 : (idBoyR % 3 === 1) ? 0.5 : 4.2;
         c.beginPath();
         c.moveTo(-14.6, -1.5 + pxBoyGrow * 0.35);
-        c.bezierCurveTo(-16.5 - pxBoyGrow * 0.2, -13, -13.5, -24.5 - pxBoyGrow * 0.85, -3.5, -26.5 - pxBoyGrow * 0.85);
+        c.bezierCurveTo(-16.5 - pxBoyGrow * 0.2, -13, -13.5, -24.5 - pxBoyGrow * 0.85, partShift, -26.5 - pxBoyGrow * 0.85);
         c.quadraticCurveTo(2.5, -27.8 - pxBoyGrow * 0.85, 9.5, -24.8 - pxBoyGrow * 0.85);
         c.bezierCurveTo(16.2 + pxBoyGrow * 0.2, -21.5, 16.5, -11, 14.6, -1.5 + pxBoyGrow * 0.35);
         c.lineTo(13.0, -5.5 + pxBoyGrow * 0.35);
@@ -2206,7 +2367,7 @@
         c.closePath(); c.fill(); c.stroke();
       }
       c.strokeStyle = wrObj.hi; c.lineWidth = 1.25; c.lineCap = 'round';
-      if (gayaStr !== 'peci') {
+      if (idBoyR !== 8 && idBoyR !== 47 && idBoyR !== 48 && idBoyR !== 49) {
         c.beginPath();
         c.moveTo(-8, -17); c.quadraticCurveTo(-3, -21, 2, -18);
         c.moveTo(4, -19); c.quadraticCurveTo(9, -18, 11, -12);

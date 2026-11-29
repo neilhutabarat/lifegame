@@ -85,7 +85,9 @@
       ekstraCm: Number(tp && tp.ekstraCm) || 0
     };
     var listR = gender === 'cowok' ? (K.rambutCowok || []) : (K.rambutCewek || []);
-    if (listR.length && !listR.some(function (x) { return x.id === out.rambut; })) out.rambut = listR[0].id;
+    var numR = parseInt(out.rambut, 10);
+    var isNumValid = !isNaN(numR) && numR >= 0 && numR < 50;
+    if (listR.length && !isNumValid && !listR.some(function (x) { return x.id === out.rambut; })) out.rambut = listR[0].id;
     return out;
   }
   function warnaTampilanHex(tp, gender) {
@@ -115,7 +117,7 @@
     var ttl = profilAwal.tglLahir || '1996-05-15';
     var usia = KAL.usia(HARI_PERTAMA, ttl);
     var ED = window.KK_KARAKTER_ED;
-    if (gd === 'cewek' && ED) profilAwal.tampilan = ED.normalisasi(profilAwal.tampilan);
+    if (ED) profilAwal.tampilan = ED.normalisasi(profilAwal.tampilan, gd);
     else profilAwal.tampilan = tampilanLengkap(profilAwal.tampilan, gd);
     var tp = profilAwal.tampilan;
     if (!tp.atasan) tp.atasan = 'none';
@@ -138,9 +140,9 @@
     }
     [].forEach.call(document.querySelectorAll('[data-ed-tab]'), function (b) {
       b.classList.toggle('pilih', b.dataset.edTab === edTab);
-      b.hidden = (gd !== 'cewek' && b.dataset.edTab !== 'baju');
+      b.hidden = (gd !== 'cewek' && b.dataset.edTab !== 'baju' && b.dataset.edTab !== 'rambut');
     });
-    if (gd !== 'cewek') edTab = 'baju';
+    if (gd !== 'cewek' && edTab !== 'baju' && edTab !== 'rambut') edTab = 'baju';
     var isi = $('awal-ed-isi');
     if (isi && ED) {
       if (edTab === 'tubuh') {
@@ -158,11 +160,13 @@
             return '<button type="button" class="chip-tombol' + (tp.bawahan === x[0] ? ' pilih' : '') + '" data-awal-tp="bawahan:' + x[0] + '">' + x[1] + '</button>';
           }).join('') + '</div></div>';
       } else {
-        var mapArr = { rambut: ED.NAMA_RAMBUT, mata: ED.NAMA_MATA, alis: ED.NAMA_ALIS, hidung: ED.NAMA_HIDUNG, mulut: ED.NAMA_MULUT }[edTab] || ED.NAMA_RAMBUT;
-        var idx = parseInt(tp[edTab], 10) || 0;
+        var ramArr = (gd === 'cowok' && ED.NAMA_RAMBUT_COWOK) ? ED.NAMA_RAMBUT_COWOK : ED.NAMA_RAMBUT;
+        var mapArr = { rambut: ramArr, mata: ED.NAMA_MATA, alis: ED.NAMA_ALIS, hidung: ED.NAMA_HIDUNG, mulut: ED.NAMA_MULUT }[edTab] || ramArr;
+        var maxCnt = mapArr.length || 30;
+        var idx = ((parseInt(tp[edTab], 10) || 0) % maxCnt + maxCnt) % maxCnt;
         var h = '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px">' +
           '<button type="button" class="chip-tombol" data-ed-step="' + edTab + ':-1">◀</button>' +
-          '<b style="font-size:12px">' + (idx + 1) + '/30 · ' + esc(mapArr[idx] || '') + '</b>' +
+          '<b style="font-size:12px">' + (idx + 1) + '/' + maxCnt + ' · ' + esc(mapArr[idx] || '') + '</b>' +
           '<button type="button" class="chip-tombol" data-ed-step="' + edTab + ':1">▶</button></div>';
         if (edTab === 'rambut') {
           h += '<small>Warna Rambut</small><div class="swatch-baris">' + ED.WARNA_RAMBUT.map(function (w) {
@@ -804,8 +808,15 @@
       if (app.cobaFashionId && HIDUP && HIDUP.PAKAIAN) {
         var itCf = HIDUP.PAKAIAN.filter(function (x) { return x.id === app.cobaFashionId; })[0];
         if (itCf) {
-          if (itCf.jenis === 'bawahan') tpPrevF.bawahan = itCf.kode || 'panjang';
-          else if (itCf.jenis === 'atasan') { tpPrevF.atasan = itCf.kode || 'kaos'; if (itCf.warna) tpPrevF.warnaBaju = itCf.warna; }
+          if (itCf.jenis === 'bawahan') {
+            tpPrevF.bawahan = itCf.kode || 'panjang';
+            tpPrevF.bawahanId = itCf.id;
+            if (itCf.warna) tpPrevF.warnaCelana = itCf.warna;
+          } else if (itCf.jenis === 'atasan') {
+            tpPrevF.atasan = itCf.kode || 'kaos';
+            tpPrevF.atasanId = itCf.id;
+            if (itCf.warna) tpPrevF.warnaBaju = itCf.warna;
+          }
         }
       }
       ADEGAN.gambarKarakterPreview(cvFash, (S.profil && S.profil.gender) || 'cewek', tpPrevF, Date.now());
@@ -5617,10 +5628,10 @@
     var sisaMnt = Math.max(60, targetPulang - mSkrg);
     S.kerjaRun = {
       id: job.id, kantor: job.kantorNama || 'Kantor', peran: job.nama || 'Karyawan',
-      pulang: job.jamPulang || 17, total: sisaMnt, sisa: sisaMnt, mult: 3
+      pulang: job.jamPulang || 17, total: sisaMnt, sisa: sisaMnt, mult: 8
     };
     simpan(); perbaruiAksi(); perbaruiHUD(true);
-    toast('🏢 Tiba di ' + job.kantorNama + '! Memulai kerja kantor (waktu 3× s/d ' + (job.jamPulang || 17) + '.00).', 2800);
+    toast('🏢 Tiba di ' + job.kantorNama + '! Memulai kerja kantor (waktu 8× s/d ' + (job.jamPulang || 17) + '.00).', 2800);
   }
   function mulaiAktAnim(cfg) {
     if (!S || !cfg) return;
@@ -6842,13 +6853,7 @@
     var K = N.karakterOpsi || {};
     var daftarGaya = gd === 'cowok'
       ? (K.rambutCowok || [])
-      : (K.rambutCewek || []).concat([
-          { id: '22', nama: 'Twin-Tails Tinggi' },
-          { id: '25', nama: 'Kepang Dua Manis' },
-          { id: '27', nama: 'Hime Cut Elegan' },
-          { id: '28', nama: 'Messy Bun Atas' },
-          { id: '9', nama: 'Wolfcut Sebahu' }
-        ]);
+      : (K.rambutCewek || []);
     var curRambutStr = tpNow.rambut != null ? String(tpNow.rambut) : (gd === 'cowok' ? 'rapi' : 'panjang');
     var gayaRambutPil = app.salonRambut ? String(app.salonRambut) : curRambutStr;
     if (daftarGaya.length && !daftarGaya.some(function (x) { return String(x.id) === gayaRambutPil; })) gayaRambutPil = String(daftarGaya[0].id);
@@ -8251,8 +8256,8 @@
     var prevTp = JSON.parse(JSON.stringify(tpNow));
     if (itemCoba) {
       prevTp[itemCoba.jenis] = itemCoba.kode;
-      if (itemCoba.jenis === 'atasan') prevTp.warnaBaju = itemCoba.warna;
-      else prevTp.warnaCelana = itemCoba.warna;
+      if (itemCoba.jenis === 'atasan') { prevTp.warnaBaju = itemCoba.warna; prevTp.atasanId = itemCoba.id; }
+      else { prevTp.warnaCelana = itemCoba.warna; prevTp.bawahanId = itemCoba.id; }
     }
     var listStore = TOKO_BAJU_DISTRO.filter(function (b) {
       var arrM = S.lemari[b.jenis] || [];
@@ -8717,8 +8722,9 @@
         var stBtn = e.target.closest('[data-ed-step]');
         if (stBtn) {
           var sp = stBtn.dataset.edStep.split(':');
+          var modMax = sp[0] === 'rambut' ? 50 : 30;
           var cur = parseInt(profilAwal.tampilan[sp[0]], 10) || 0;
-          profilAwal.tampilan[sp[0]] = (cur + parseInt(sp[1], 10) + 30) % 30;
+          profilAwal.tampilan[sp[0]] = (cur + parseInt(sp[1], 10) + modMax) % modMax;
           perbaruiPreviewKarakter(); return;
         }
         var prBtn = e.target.closest('[data-awal-preset]');
