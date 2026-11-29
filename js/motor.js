@@ -25,6 +25,7 @@
     S.armadaMotor.forEach(function (mt) {
       if (mt.kmBan == null) mt.kmBan = mt.km || 0;
       if (mt.totalHasil == null) mt.totalHasil = 0;
+      if (mt.id === 'satriafu' || mt.id === 'satriafu-bekas') mt.tangki = 4.9;
     });
     sinkronAktif(S);
     S.bbmFaktor = S.bbmFaktor || { pertamax: 1, turbo: 1 };
@@ -38,6 +39,7 @@
     S.armadaMotor.forEach(function (mt) {
       if (mt.kmBan == null) mt.kmBan = mt.km || 0;
       if (mt.totalHasil == null) mt.totalHasil = 0;
+      if (mt.id === 'satriafu' || mt.id === 'satriafu-bekas') mt.tangki = 4.9;
     });
     sinkronAktif(S);
     return true;
@@ -76,6 +78,7 @@
     S.armadaMotor.forEach(function (mt) {
       if (mt.kmBan == null) mt.kmBan = mt.km || 0;
       if (mt.totalHasil == null) mt.totalHasil = 0;
+      if (mt.id === 'satriafu' || mt.id === 'satriafu-bekas') mt.tangki = 4.9;
     });
     sinkronAktif(S);
   }
@@ -309,10 +312,16 @@
   function gigi(S) { return g.KK_RUTE ? g.KK_RUTE.gigiInfo(S, 'motor', 2) : { id: 2, mid: 38, boros: 1, nama: '2', lo: 34, hi: 54 }; }
   function borosGigi(S) { return 1; }
   function kmhGigi(S, km) {
-    var gi = gigi(S);
-    var v = gi.mid * kecepatan(S) / KECEPATAN.biasa * 0.84;
-    var batas = (km || 0) >= 15 ? 65 : 52;
-    return Math.max(8, Math.min(batas, v));
+    var m = S && S.motor;
+    var mId = m ? String(m.id || '').replace(/-bekas$/, '') : '';
+    var isMoge = /^(zx4rr|zx6r|zx10r|harleysport|r1m|cbr1000|r6)$/.test(mId);
+    var isNonMatic = !!(m && m.kuat) || /^(satriafu|cb150r|w175|gsxr150|cbr150|r15|r15m|mt25|cbr250|cbr250sp|ninja250|r25|zx25r|zx25rr|rxking)$/.test(mId) || isMoge;
+    var kNow = kecepatan(S);
+    var dasar = isMoge ? 78 : isNonMatic ? 66 : 52;
+    if ((km || 0) >= 15) dasar += 12;
+    var v = dasar * (kNow / KECEPATAN.biasa);
+    var batasMax = isMoge ? 110 : isNonMatic ? 92 : 70;
+    return Math.max(12, Math.min(batasMax, Math.round(v)));
   }
   /* jalan: kurangi bensin, tambah km, hitung waktu dan kejadian */
   function jalan(S, km, stop) {

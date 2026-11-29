@@ -404,47 +404,50 @@
     var mdKode = medanOpsi || (lokNow && lokNow.medan) || (tr && tr.x && tr.x.medan && tr.x.medan.kode) || 'kota';
     var md = infoMedanKode(mdKode);
     var isHujan = !!(g.KK_DUNIA && g.KK_DUNIA.hujanSekarang && g.KK_DUNIA.hujanSekarang(S));
-    /* P82 (Fase A): Kecepatan normal realistis otomatis tanpa gigi 1–5 (melambat otomatis di jalan rusak/tanah/hujan/padat) */
-    var loNorm = isCar ? 42 : 34, hiNorm = isCar ? 68 : 54;
-    var base = loNorm + (hiNorm - loNorm) * (0.52 + 0.24 * Math.sin(((S && S.menit) || 0) * 0.85));
     var mId = S && S.motor ? String(S.motor.id || '').replace(/-bekas$/, '') : '';
-    var isTrail = !isCar && !!MOTOR_TRAIL[mId];
+    var isTrail = !isCar && (!!MOTOR_TRAIL[mId] || !!(S && S.motor && S.motor.kuat));
+    var isNonMatic = !isCar && (isTrail || /^(satriafu|cb150r|w175|gsxr150|cbr150|r15|r15m|mt25|cbr250|cbr250sp|ninja250|r25|zx25r|zx25rr|zx4rr|zx6r|zx10r|harleysport|r1m|cbr1000|rxking|r6)$/.test(mId));
+    var isMoge = !isCar && /^(zx4rr|zx6r|zx10r|harleysport|r1m|cbr1000|r6)$/.test(mId);
     var isSuv = isCar && S && S.mobil && (S.mobil.bentuk === 'suv' || S.mobil.bentuk === 'pikap');
-    var bonusOffroad = (isTrail || isSuv) ? 1.32 : 1.0;
-    var capLo = 12, capHi = isCar ? 75 : 58, fMd = 1.0, ket = md.nama;
+    var loNorm = isCar ? 54 : isMoge ? 68 : isNonMatic ? 56 : 46;
+    var hiNorm = isCar ? 96 : isMoge ? 112 : isNonMatic ? 92 : 72;
+    var base = loNorm + (hiNorm - loNorm) * (0.52 + 0.24 * Math.sin(((S && S.menit) || 0) * 0.85));
+    var bonusOffroad = (isTrail || isSuv) ? 1.48 : (isNonMatic ? 1.28 : 1.0);
+    var capLo = 14, capHi = hiNorm, fMd = 1.0, ket = md.nama;
     if (mdKode === 'tanah') {
-      fMd = isHujan ? 0.28 : 0.44;
-      capLo = isHujan ? 8 : 16; capHi = Math.round((isHujan ? 18 : 30) * bonusOffroad);
-      ket = isHujan ? 'Tanah Lumpur Becek' + (isTrail || isSuv ? ' (Offroad+)' : '') : 'Jalan Tanah Laterit';
+      fMd = isHujan ? 0.30 : 0.48;
+      capLo = isHujan ? 10 : 18; capHi = Math.round((isHujan ? 22 : 34) * bonusOffroad);
+      ket = isHujan ? 'Tanah Lumpur Becek' + (isTrail || isSuv ? ' (Offroad+)' : isNonMatic ? ' (Non-Matic+)' : ' (Matic Berat)') : 'Jalan Tanah Laterit';
     } else if (mdKode === 'rusak') {
-      fMd = isHujan ? 0.38 : 0.46;
-      capLo = 14; capHi = Math.round((isHujan ? 26 : 32) * (bonusOffroad > 1 ? 1.18 : 1));
-      ket = isHujan ? 'Jalan Rusak · Lubang Berair' : 'Jalan Rusak Berlubang';
+      fMd = isHujan ? 0.40 : 0.50;
+      capLo = isNonMatic || isTrail ? 26 : 16;
+      capHi = Math.round((isHujan ? 28 : 34) * bonusOffroad);
+      ket = isHujan ? 'Jalan Rusak · Lubang Berair' : ('Jalan Rusak Berlubang' + (isTrail ? ' (Trail Stabil)' : isNonMatic ? ' (Non-Matic Stabil)' : ' (Matic Pelan · Pegal)'));
     } else if (mdKode === 'perbukitan') {
-      fMd = isHujan ? 0.58 : 0.68;
-      capLo = 26; capHi = isHujan ? 42 : 50;
+      fMd = isHujan ? 0.64 : 0.76;
+      capLo = 34; capHi = Math.round((isHujan ? 54 : 68) * (isNonMatic ? 1.12 : 1));
       ket = 'Perbukitan Berkelok';
     } else if (mdKode === 'bergelombang') {
-      fMd = isHujan ? 0.68 : 0.78;
-      capLo = 30; capHi = isHujan ? 48 : 56;
+      fMd = isHujan ? 0.72 : 0.84;
+      capLo = 38; capHi = Math.round((isHujan ? 60 : 76) * (isNonMatic ? 1.1 : 1));
       ket = 'Aspal Bergelombang';
     } else if (mdKode === 'pesisir') {
-      fMd = isHujan ? 0.75 : 0.86;
-      capLo = 34; capHi = isHujan ? 52 : 62;
-      ket = 'Jalan Pesisir Pantai';
+      fMd = isHujan ? 0.80 : 0.94;
+      capLo = 44; capHi = Math.round(hiNorm * (isHujan ? 0.78 : 0.96));
+      ket = 'Jalan Pesisir Mulus';
     } else {
       /* kota / mulus */
       var jamH = ((S && S.menit) || 480) % 1440 / 60;
       var sibuk = mdKode === 'kota' && ((jamH >= 6.5 && jamH < 9.0) || (jamH >= 16.5 && jamH < 19.0));
-      fMd = (sibuk ? 0.56 : 0.94) * (isHujan ? 0.85 : 1.0);
-      capLo = sibuk ? 18 : 28;
-      capHi = sibuk ? 34 : (isCar ? 75 : 58);
+      fMd = (sibuk ? 0.52 : 0.96) * (isHujan ? 0.84 : 1.0);
+      capLo = sibuk ? 20 : 42;
+      capHi = sibuk ? 38 : Math.round(hiNorm * (isHujan ? 0.82 : 1.0));
       ket = sibuk ? 'Lalu Lintas Padat Kota' : (isHujan ? 'Aspal Basah Hujan' : md.nama);
     }
     var v = base * fMd * (mdKode === 'tanah' || mdKode === 'rusak' ? bonusOffroad : 1);
-    if (tr && tr.jalan < tr.jemput) { v *= 0.82; }
+    if (tr && tr.jalan < tr.jemput) { v *= 0.84; }
     v = Math.max(capLo, Math.min(capHi, v));
-    return { kmh: Math.round(v * 10) / 10, medan: mdKode, ikon: md.ikon || '🛣️', namaKondisi: ket, gigi: 2 };
+    return { kmh: Math.round(v * 10) / 10, medan: mdKode, ikon: md.ikon || '🛣️', namaKondisi: ket, isMatic: !isCar && !isNonMatic, gigi: 2 };
   }
 
   /* dipanggil tiap langkah waktu saat online. Hasil: kabar (teks) */
@@ -461,8 +464,11 @@
         else if (tr.bbmTarget === 'motor' && S.motor) S.motor.isi = Math.max(0, S.motor.isi - kur);
       }
       var vNow = kecepatan(S);
-      var fSpeed = Math.max(0.45, Math.min(1.65, vNow.kmh / 38));
+      var fSpeed = Math.max(0.45, Math.min(2.6, vNow.kmh / 38));
       var stepMnt = dMenit * fSpeed;
+      if (vNow.isMatic && (vNow.medan === 'rusak' || vNow.medan === 'tanah') && S.diri) {
+        S.diri.stamina = Math.max(5, (S.diri.stamina || 60) - 0.04 * dMenit);
+      }
       tr.jalan += stepMnt;
       if (tr.kmTotal == null) tr.kmTotal = Math.round(((tr.x.jemput || 0) + (tr.x.km || 1)) * 10) / 10;
       tr.kmSelesai = Math.min(tr.kmTotal, tr.kmTotal * Math.min(1, tr.jalan / Math.max(0.5, tr.total)));

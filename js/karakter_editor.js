@@ -6,10 +6,7 @@
     { id: 'putih', nama: 'Putih Cerah', hex: '#fff7f2', mid: '#fdf0e7', bayang: '#ead2c4' },
     { id: 'kuning_langsat', nama: 'Kuning Langsat', hex: '#f8dec8', mid: '#ecc7a8', bayang: '#d6a682' },
     { id: 'sawo_terang', nama: 'Sawo Terang', hex: '#e8c09c', mid: '#d8a880', bayang: '#be8a60' },
-    { id: 'sawo_matang', nama: 'Sawo Matang', hex: '#cf9b72', mid: '#bc845a', bayang: '#9c6640' },
-    { id: 'cokelat_eksotis', nama: 'Cokelat Eksotis', hex: '#a6704b', mid: '#905c3a', bayang: '#724426' },
-    { id: 'cokelat_gelap', nama: 'Cokelat Gelap', hex: '#7a4b31', mid: '#663c24', bayang: '#4d2b18' },
-    { id: 'hitam_legam', nama: 'Hitam Legam', hex: '#4a2c1d', mid: '#3a2115', bayang: '#26140c' }
+    { id: 'sawo_matang', nama: 'Sawo Matang', hex: '#cf9b72', mid: '#bc845a', bayang: '#9c6640' }
   ];
 
   var WARNA_RAMBUT = [
@@ -107,10 +104,10 @@
     { nama: 'Elegan Dewasa', tubuh: 'sexy', kulit: 'kuning_langsat', warnaRambut: 'cokelat_tua', warnaMata: 'hazel', rambut: 26, mata: 12, alis: 3, hidung: 1, mulut: 5 },
     { nama: 'Sporty Atletis', tubuh: 'atletis', kulit: 'sawo_terang', warnaRambut: 'chestnut', warnaMata: 'amber', rambut: 21, mata: 5, alis: 4, hidung: 3, mulut: 4 },
     { nama: 'Chubby Manis', tubuh: 'gendut', kulit: 'sawo_matang', warnaRambut: 'karamel', warnaMata: 'espresso', rambut: 10, mata: 4, alis: 1, hidung: 2, mulut: 7 },
-    { nama: 'Eksotis Anggun', tubuh: 'sexy', kulit: 'hitam_legam', warnaRambut: 'hitam', warnaMata: 'hazel', rambut: 24, mata: 18, alis: 2, hidung: 8, mulut: 19 }
+    { nama: 'Eksotis Anggun', tubuh: 'sexy', kulit: 'sawo_matang', warnaRambut: 'hitam', warnaMata: 'hazel', rambut: 34, mata: 18, alis: 2, hidung: 8, mulut: 19 }
   ];
 
-  var ALIAS_KULIT = { kuning: 'kuning_langsat', cerah: 'sawo_terang', sawo: 'sawo_matang', eksotis: 'cokelat_eksotis', gelap: 'cokelat_gelap' };
+  var ALIAS_KULIT = { kuning: 'kuning_langsat', cerah: 'sawo_terang', sawo: 'sawo_matang', eksotis: 'sawo_matang', cokelat_eksotis: 'sawo_matang', cokelat_gelap: 'sawo_matang', hitam_legam: 'sawo_matang', gelap: 'sawo_matang' };
   var ALIAS_WR = { coklatTua: 'cokelat_tua', coklat: 'chestnut', merah: 'merah_marun', abu: 'abu_perak' };
   var RAMBUT_CEWEK_STR = { panjang: 1, gelombang: 1, bob: 1, sebahu: 1, kuncir: 1, poni: 1, hijab: 1, wolfcut: 1, hime: 1, twintail: 1, kepang: 1, bun: 1 };
   function cari(arr, id, aliasMap) {

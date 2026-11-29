@@ -90,9 +90,7 @@
         { id: 'putih_asia', nama: 'Putih Asia', hex: '#fff7f2', bayang: '#ead2c4' },
         { id: 'kuning', nama: 'Kuning Langsat', hex: '#f8dec8', bayang: '#d6a682' },
         { id: 'cerah', nama: 'Sawo Cerah', hex: '#e9b284', bayang: '#c88b5b' },
-        { id: 'sawo', nama: 'Sawo Matang', hex: '#d29362', bayang: '#af7042' },
-        { id: 'eksotis', nama: 'Cokelat Eksotis', hex: '#b37446', bayang: '#8d542b' },
-        { id: 'gelap', nama: 'Cokelat Gelap', hex: '#885130', bayang: '#64371c' }
+        { id: 'sawo', nama: 'Sawo Matang', hex: '#d29362', bayang: '#af7042' }
       ],
       warnaRambut: [
         { id: 'hitam', nama: 'Hitam Pekat', hex: '#1c1817', kilau: '#3e3533' },
@@ -1184,7 +1182,7 @@
       { id: 'suntik_kb', kat: 'kb', nama: 'Suntik KB 3 Bulan (Bidan / Klinik)', kemasan: '1× suntik (90 hari)', harga: 45000, kbHari: 90, ket: 'Perlindungan kontrasepsi jangka panjang selama 90 hari' },
       { id: 'postinor2', kat: 'kb', nama: 'Postinor-2 (Kontrasepsi Darurat)', kemasan: '1 strip (2 tablet)', harga: 48000, postinor: true, ket: 'Pil kontrasepsi darurat diminum maksimal 72 jam (3 hari) setelah HB tanpa pengaman untuk mencegah kehamilan' },
       { id: 'testpack', kat: 'kb', nama: 'Test Pack Kehamilan Sensitif', kemasan: '1 strip', harga: 25000, cekHamil: true, ket: 'Cek kehamilan secara akurat di rumah' },
-      { id: 'folamil', kat: 'vitamin', nama: 'Folamil Genio (Vitamin Ibu Hamil)', kemasan: '1 botol (30 kapsul)', harga: 145000, vitaminHamil: true, ket: 'Nutrisi asam folat & DHA untuk kesehatan ibu hamil dan janin' },
+      { id: 'folamil', kat: 'vitamin', nama: 'Folamil Genio (Vitamin Ibu Hamil)', kemasan: '1 botol (30 kapsul)', butir: 30, satuan: 'kapsul', harga: 145000, vitaminHamil: true, ket: 'Nutrisi asam folat & DHA untuk kesehatan ibu hamil dan janin' },
       { id: 'arv_hiv', kat: 'obat', nama: 'Terapi ARV (Antiretroviral) Bulanan', kemasan: '1 botol (30 hari)', harga: 250000, arvHari: 30, ket: 'Obat terapi rutin 30 hari untuk menjaga kesehatan & daya tahan tubuh bila terinfeksi HIV' }
     ],
     /* Pasar tradisional / sembako kebutuhan pokok rumah tangga (bisa belanja sendiri atau suruh pasangan) */

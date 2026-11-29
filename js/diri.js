@@ -2435,8 +2435,10 @@
       return { ok: true, teks: 'Hasil Test Pack: Negatif (1 garis). Belum ada tanda kehamilan.' };
     }
     if (it.vitaminHamil) {
-      S.kesehatan.vitaminHamilSampai = S.hari + 30;
-      return { ok: true, teks: 'Vitamin ibu hamil ' + it.nama + ' aktif 30 hari. Kesehatan ibu & janin terjaga!' };
+      S.kesehatan.vitaminHamilSampai = Math.max(S.hari, S.kesehatan.vitaminHamilSampai || -1) + 1;
+      var sisaFol = Math.max(0, (it.butir || 30) - 1);
+      if (sisaFol > 0) S.kesehatan.obat[it.id] = (S.kesehatan.obat[it.id] || 0) + sisaFol;
+      return { ok: true, teks: '💊 ' + it.nama + ' (+30 kapsul) diminum 1 kapsul, sisa ' + (S.kesehatan.obat[it.id] || 0) + ' kapsul tersimpan di Kotak P3K!' };
     }
     if (it.sembuhSemua) {
       return pakaiObat(S, it.id, targetId || 'pemain', true, true);
@@ -2471,12 +2473,18 @@
     if (!langsungDokter && !(S.kesehatan.obat[itemId] > 0)) return 'Stok ' + it.nama + ' di Kotak P3K habis (0). Beli dulu 1 strip/kotak di Apotek.';
     var satuanObat = it.satuan || 'tablet';
     /* Jika minum vitamin dari stok P3K */
-    if (!langsungDokter && it.kebalHari) {
+    if (!langsungDokter && (it.kebalHari || it.vitaminHamil)) {
       S.kesehatan.obat[itemId] = Math.max(0, (S.kesehatan.obat[itemId] || 0) - 1);
+      if (it.vitaminHamil) {
+        S.kesehatan.vitaminHamilSampai = Math.max(S.hari, S.kesehatan.vitaminHamilSampai || -1) + 1;
+        S.diri.kesehatan = batas((S.diri.kesehatan == null ? 80 : S.diri.kesehatan) + 5);
+        return { ok: true, teks: '💊 Minum 1 ' + satuanObat + ' ' + it.nama + ' dari P3K! Kesehatan ibu & janin terjaga (Sisa di P3K: ' + S.kesehatan.obat[itemId] + ' ' + satuanObat + ').' };
+      }
       S.diri.kebalSampai = Math.max(S.hari, S.diri.kebalSampai || -1) + it.kebalHari;
       S.diri.stamina = batas(S.diri.stamina + (it.stamina || 20));
+      S.diri.kesehatan = batas((S.diri.kesehatan == null ? 80 : S.diri.kesehatan) + 6);
       S.diri.imun = Math.min(100, (S.diri.imun == null ? 75 : S.diri.imun) + 10);
-      return { ok: true, teks: '💊 Minum 1 ' + satuanObat + ' ' + it.nama + ' dari P3K! Stamina +' + (it.stamina || 20) + ' & kebal sakit ' + it.kebalHari + ' hari (Sisa di P3K: ' + S.kesehatan.obat[itemId] + ' ' + satuanObat + ').' };
+      return { ok: true, teks: '💊 Minum 1 ' + satuanObat + ' ' + it.nama + ' dari P3K! Stamina +' + (it.stamina || 20) + ', Kesehatan +6% & kebal sakit ' + it.kebalHari + ' hari (Sisa di P3K: ' + S.kesehatan.obat[itemId] + ' ' + satuanObat + ').' };
     }
     var namaTarget = 'Kamu', objSakit = null, sembuhkan = null;
     if (!targetId || targetId === 'pemain') {
@@ -2683,6 +2691,39 @@
     };
   }
 
+  /* Berobat ke dokter saat kesehatan rendah atau sedang sakit */
+  function berobatDokter(S, caraBayar) {
+    if (!S || !S.diri) return 'Data karakter belum siap.';
+    var kesNow = Math.round(S.diri.kesehatan == null ? 100 : S.diri.kesehatan);
+    if (!S.diri.sakit && kesNow >= 95) return 'Kondisi kesehatanmu masih prima (' + kesNow + '%), belum perlu berobat ke dokter.';
+    var bpjsAktif = S.bpjs && S.bpjs.kelas > 0 && (S.bpjs.tunggakan || 0) <= 0;
+    var biaya = bpjsAktif ? 35000 : 120000;
+    var by = bayarBelanja(S, biaya, 'Berobat ke Dokter / Klinik' + (bpjsAktif ? ' (BPJS)' : ''), caraBayar || 'dompet');
+    if (by !== true) {
+      by = bayarBelanja(S, biaya, 'Berobat ke Dokter / Klinik', 'bank');
+    }
+    var utangKlinik = false;
+    if (by !== true) {
+      S.rs = S.rs || { tunggakan: 0 };
+      S.rs.tunggakan = (S.rs.tunggakan || 0) + biaya;
+      utangKlinik = true;
+    } else {
+      S.hariIni.pribadi = (S.hariIni.pribadi || 0) + biaya;
+    }
+    var sakitLama = S.diri.sakit ? S.diri.sakit.nama : null;
+    S.diri.sakit = null;
+    S.diri.sakitPms = null;
+    S.diri.kesehatan = Math.max(96, Math.min(100, kesNow + 55));
+    S.diri.stamina = batas((S.diri.stamina || 50) + 25);
+    S.kesehatan = S.kesehatan || { obat: {}, kondom: 0, kbSampai: -1 };
+    S.kesehatan.obat = S.kesehatan.obat || {};
+    S.kesehatan.obat.enervon = (S.kesehatan.obat.enervon || 0) + 2;
+    return {
+      ok: true,
+      menit: 45,
+      teks: '🩺 Selesai berobat ke Dokter' + (sakitLama ? (' (' + sakitLama + ' sembuh total)') : '') + '! Kesehatan pulih menjadi ' + Math.round(S.diri.kesehatan) + '%, Stamina +25%, & dapat resep +2 tablet Enervon-C ke Kotak P3K' + (utangKlinik ? ' (Biaya ' + rp(biaya) + ' masuk tagihan RS).' : ' (' + rp(biaya) + ').')
+    };
+  }
   function lakukanHb(S, pakaiKondom, targetKode, lokasiObj, modeDurasi, targetKode2) {
     S.kesehatan = S.kesehatan || { obat: {}, kondom: 0, kondomGerigi: 0, kbSampai: -1 };
     if (S.diri && S.diri.cederaIntimSampai != null && S.hari <= S.diri.cederaIntimSampai) {
@@ -4830,7 +4871,7 @@
     aturLokasiKeluarga: aturLokasiKeluarga, beriBiayaKeluarga: beriBiayaKeluarga, hapusKeluarga: hapusKeluarga,
     hargaRumahTangga: hargaRumahTangga, beriRumahTangga: beriRumahTangga, makanDiRumah: makanDiRumah,
     daftarKuliahPasangan: daftarKuliahPasangan, aturKerjaPasangan: aturKerjaPasangan, daftarSekolahAnak: daftarSekolahAnak,
-    itemApotek: itemApotek, beliApotek: beliApotek, pakaiObat: pakaiObat, lakukanHb: lakukanHb, momenMesra: momenMesra, labelPerasaan: labelPerasaan,
+    itemApotek: itemApotek, beliApotek: beliApotek, pakaiObat: pakaiObat, berobatDokter: berobatDokter, lakukanHb: lakukanHb, momenMesra: momenMesra, labelPerasaan: labelPerasaan,
     BPJS_KELAS: BPJS_KELAS, LAYANAN_RS: LAYANAN_RS, hargaRs: hargaRs, daftarBpjs: daftarBpjs, bayarTunggakanBpjs: bayarTunggakanBpjs, masukRumahSakit: masukRumahSakit,
     daftarBisaDisewa: daftarBisaDisewa, toggleSewaBarang: toggleSewaBarang,
     infoLokasiRental: infoLokasiRental, bukaRentalPs: bukaRentalPs, beliTvRentalPs: beliTvRentalPs, tambahUnitRentalPs: tambahUnitRentalPs,

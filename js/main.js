@@ -3713,19 +3713,22 @@
       var tabA = (app.apotekTab && app.apotekTab !== 'rs') ? app.apotekTab : 'obat';
       var htmlA = kepalaSub('💊 Apotek K-24', 'Obat per Tablet/Sachet · Penyembuhan Bertahap · P3K', 'aksi:kesehatanSub:') +
         segTab('apotekTab', [['obat', '💊 Obat'], ['vitamin', '⚡ Vitamin'], ['kb', '🛡️ Alat KB']], tabA) + pesanApp() + notifSakit;
-      var obatDimiliki = (N.apotek || []).filter(function (x) { return x.kat === 'obat' && !x.sembuhSemua && (ks.obat && ks.obat[x.id] > 0); });
+      var obatDimiliki = (N.apotek || []).filter(function (x) { return (x.kat === 'obat' || x.kat === 'vitamin') && !x.sembuhSemua && (ks.obat && ks.obat[x.id] > 0); });
       if (obatDimiliki.length) {
-        htmlA += '<h3 class="subjudul">🧰 Kotak P3K di Rumah (Sisa Tablet / Sachet Tersimpan)</h3><div class="grid-2">' + obatDimiliki.map(function (ob) {
+        htmlA += '<h3 class="subjudul">🧰 Kotak P3K di Rumah (Stok Obat & Vitamin Tersimpan)</h3><div class="grid-2">' + obatDimiliki.map(function (ob) {
           var satOb = ob.satuan || 'tablet';
+          var isVit = !!(ob.kebalHari || ob.vitaminHamil);
           return '<div class="kartu-item"><div><span class="ki-tag milik">Sisa ' + ks.obat[ob.id] + ' ' + esc(satOb) + '</span><b>' + esc(ob.nama) + '</b>' +
-            '<small>' + (daftarSakit.length ? 'Minum bertahap per 1 ' + esc(satOb) + ' atau langsung tuntas' : 'Tersimpan aman di P3K untuk sakit berikutnya') + '</small></div>' +
-            (daftarSakit.length ? '<div class="ki-aksi" style="flex-wrap:wrap;gap:4px">' +
-              daftarSakit.map(function (t) {
-                var nmP = esc(t.nama.split(' (')[0]);
-                var dsInfo = (t.sakit && t.sakit.dosisSisa) ? (' (' + t.sakit.dosisSisa + '×)') : '';
-                return '<button type="button" class="chip-tombol pilih" data-aksi="pakaiObat:' + ob.id + '|' + t.id + '|0">💊 1 ' + esc(satOb) + ' → ' + nmP + dsInfo + '</button>' +
-                  (t.sakit && t.sakit.dosisSisa > 1 && ks.obat[ob.id] >= 2 ? '<button type="button" class="chip-tombol" data-aksi="pakaiObat:' + ob.id + '|' + t.id + '|1">✨ Tuntas ' + nmP + '</button>' : '');
-              }).join('') + '</div>' : '') + '</div>';
+            '<small>' + (isVit ? 'Vitamin siap diminum kapan saja untuk jaga imun & stamina' : (daftarSakit.length ? 'Minum bertahap per 1 ' + esc(satOb) + ' atau langsung tuntas' : 'Tersimpan aman di P3K untuk sakit berikutnya')) + '</small></div>' +
+            (isVit
+              ? '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="pakaiObat:' + ob.id + '|pemain|0">💊 Minum 1 ' + esc(satOb) + '</button></div>'
+              : (daftarSakit.length ? '<div class="ki-aksi" style="flex-wrap:wrap;gap:4px">' +
+                  daftarSakit.map(function (t) {
+                    var nmP = esc(t.nama.split(' (')[0]);
+                    var dsInfo = (t.sakit && t.sakit.dosisSisa) ? (' (' + t.sakit.dosisSisa + '×)') : '';
+                    return '<button type="button" class="chip-tombol pilih" data-aksi="pakaiObat:' + ob.id + '|' + t.id + '|0">💊 1 ' + esc(satOb) + ' → ' + nmP + dsInfo + '</button>' +
+                      (t.sakit && t.sakit.dosisSisa > 1 && ks.obat[ob.id] >= 2 ? '<button type="button" class="chip-tombol" data-aksi="pakaiObat:' + ob.id + '|' + t.id + '|1">✨ Tuntas ' + nmP + '</button>' : '');
+                  }).join('') + '</div>' : '')) + '</div>';
         }).join('') + '</div>';
       }
       var listA = (N.apotek || []).filter(function (x) { return x.kat === tabA; });
@@ -3741,8 +3744,11 @@
     }
 
     var kesNilai = Math.round(S.diri.kesehatan == null ? 100 : S.diri.kesehatan);
+    var butuhDok = kesNilai < 95 || !!S.diri.sakit;
+    var bpjsAktK = bp.kelas > 0 && (bp.tunggakan || 0) <= 0;
     return kepalaApp('🏥 Kesehatan & Medis', 'Kesehatan ' + kesNilai + '% · BPJS ' + (bp.kelas > 0 ? 'Kls ' + bp.kelas : 'Umum')) + pesanApp() + notifSakit +
-      '<div class="kartu-hero" style="background:linear-gradient(135deg,#047857,#10b981)"><small>Kesehatan ' + kesNilai + '% · Kondom ' + (ks.kondom || 0) + ' pcs · KB ' + (kbAktif ? sisaKb + ' hr' : 'Off') + '</small><b>' + (S.diri.sakit ? '⚠️ Sedang Sakit: ' + esc(S.diri.sakit.nama) : 'Kondisi Tubuh Fit & Sehat') + '</b></div>' +
+      '<div class="kartu-hero" style="background:linear-gradient(135deg,' + (kesNilai < 60 || S.diri.sakit ? '#b91c1c,#ef4444' : '#047857,#10b981') + ')"><small>Kesehatan ' + kesNilai + '% · Kondom ' + (ks.kondom || 0) + ' pcs · KB ' + (kbAktif ? sisaKb + ' hr' : 'Off') + '</small><b>' + (S.diri.sakit ? '⚠️ Sedang Sakit: ' + esc(S.diri.sakit.nama) : (kesNilai < 80 ? '⚠️ Kesehatan Menurun (' + kesNilai + '%) — Segera Berobat' : 'Kondisi Tubuh Fit & Sehat')) + '</b>' +
+      (butuhDok ? '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol pilih" data-aksi="berobatDokter:1">🩺 Berobat ke Dokter (' + (bpjsAktK ? 'Rp35rb BPJS' : 'Rp120rb') + ')</button></div>' : '') + '</div>' +
       '<div class="subapk-grid">' +
       kartuSubApk({ aksi: 'kesehatanSub:apotek', warna: '#059669', ikon: '💊', nama: 'Apotek K-24', sub: 'Obat · Vitamin · KB · P3K', badge: S.diri.sakit ? '!' : '' }) +
       kartuSubApk({ aksi: 'kesehatanSub:rs', warna: '#dc2626', ikon: '🏥', nama: 'Rumah Sakit', sub: 'IGD · Rawat & BPJS', badge: bp.tunggakan > 0 ? '!' : '' }) +
@@ -4710,8 +4716,15 @@
     else if (nama === 'beliAksDrv') { var rba4 = HIDUP.beliAksDriver(S, nilai); hasilAksi(rba4 && rba4.ok ? true : rba4, rba4 && rba4.ok ? rba4.teks : ''); }
     else if (nama === 'beliInvest') { var piv4 = nilai.split('|'), rbi4 = HIDUP.beliInvest(S, piv4[0], +piv4[1]); hasilAksi(rbi4 && rbi4.ok ? true : rbi4, rbi4 && rbi4.ok ? rbi4.teks : ''); }
     else if (nama === 'jualInvest') { var pji4 = nilai.split('|'), rji4 = HIDUP.jualInvest(S, pji4[0], pji4[1]); hasilAksi(rji4 && rji4.ok ? true : rji4, rji4 && rji4.ok ? rji4.teks : ''); }
-    else if (nama === 'kuliahUpgrade') { var rku4 = HIDUP.kuliahUpgrade(S); if (rku4 && rku4.ok) { lompatWaktu(rku4.menit || 120); hasilAksi(true, rku4.teks); } else hasilAksi(rku4); }
+    else if (nama === 'kuliahUpgrade') { var rku4 = HIDUP.kuliahUpgrade(S); if (rku4 && rku4.ok) { mulaiAktAnim({ jenis: 'kuliah', judul: '🎓 Kuliah & Akademi', sub: 'Mengikuti perkuliahan & ujian...', menit: rku4.menit || 480, mult: 8, pesanAkhir: rku4.teks }); return; } else hasilAksi(rku4); }
     else if (nama === 'lamarKerja') { var rlk4 = HIDUP.lamarKerja(S, nilai); hasilAksi(rlk4 && rlk4.ok ? true : rlk4, rlk4 && rlk4.ok ? rlk4.teks : ''); }
+    else if (nama === 'berobatDokter') {
+      var rbd = DIRI.berobatDokter ? DIRI.berobatDokter(S, 'dompet') : null;
+      if (rbd && rbd.ok) {
+        mulaiAktAnim({ jenis: 'rs', judul: '🩺 Berobat ke Dokter / Klinik', sub: 'Pemeriksaan dokter, infus vitamin & resep obat...', menit: rbd.menit || 45, durDetik: 3.2, pesanAkhir: rbd.teks });
+        return;
+      } else hasilAksi(rbd);
+    }
     else if (nama === 'resignKerja') { var rrk4 = HIDUP.berhentiKerja(S); hasilAksi(rrk4 && rrk4.ok ? true : rrk4, rrk4 && rrk4.ok ? rrk4.teks : ''); }
     else if (nama === 'masukKerja') { return mulaiBerangkatKerja(); }
     else if (nama === 'kerjaSampingan') { var rks4 = HIDUP.kerjaSampingan(S, nilai); if (rks4 && rks4.ok) { mulaiAktAnim({ jenis: 'taman', judul: '⚡ Kerja Sampingan (Freelance)', sub: rks4.teks, menit: rks4.menit || 120, pesanAkhir: rks4.teks }); return; } else hasilAksi(rks4); }
@@ -5514,9 +5527,16 @@
     /* P70: Semua perjalanan (dekat maupun jauh) tampilkan animasi jalan mulus + live HUD tanpa layar hitam gelapSebentar! */
     var asalTr = (OJEK && OJEK.lokasiSekarang) ? OJEK.lokasiSekarang(S) : null;
     var tujuanTr = (ke === 'kos' && OJEK && OJEK.lokasiRumah) ? OJEK.lokasiRumah(S) : asalTr;
+    if (ke === 'kos' && asalTr && tujuanTr && window.KK_WILAYAH && window.KK_WILAYAH.jarakKm) {
+      var kmWil = window.KK_WILAYAH.jarakKm(asalTr, tujuanTr);
+      if (kmWil > km) {
+        km = kmWil;
+        var spdPul = pakaiMobil ? 55 : motorBisa ? (MOTOR.kmhGigi ? MOTOR.kmhGigi(S, km) : 52) : 35;
+        menit = Math.max(menit || 3, Math.round((km / Math.max(15, spdPul)) * 60) + 4);
+      }
+    }
     var mdTr = (window.KK_WILAYAH && window.KK_WILAYAH.medanJalan && asalTr && tujuanTr) ? window.KK_WILAYAH.medanJalan(asalTr, tujuanTr) : null;
     var menitTr = Math.max(2, menit || 3);
-    var durasi = Math.max(2.2, Math.min(14, km < 2 ? (2.2 + km * 0.65) : (km * 0.52)));
     S.transit = {
       ke: ke, total: menitTr, sisa: menitTr, km: Math.max(0.2, Math.round(km * 10) / 10),
       asalTitik: asalTr, tujuanTitik: tujuanTr, medan: mdTr,
@@ -5658,7 +5678,7 @@
       sub: cfg.sub || '',
       total: mnt,
       sisa: mnt,
-      mult: 3,
+      mult: cfg.mult || ((mnt >= 480 || cfg.jenis === 'kuliah' || cfg.jenis === 'sekolah') ? 8 : 3),
       lanjutAnim: cfg.lanjutAnim || null,
       bukaApp: cfg.bukaApp || null,
       pesanAkhir: cfg.pesanAkhir || ''
@@ -6716,13 +6736,35 @@
           '<div><b>💌 Undangan Pernikahan ' + esc(S.undanganNikahTeman.nama) + ' & ' + esc(S.undanganNikahTeman.pasangan) + '</b><br><small>Berangkat naik kendaraan & hadiri resepsi pernikahan temanmu!</small></div>' +
           '<button type="button" class="chip-tombol pilih" data-diri="hadiriNikahTeman:150000">💐 Hadiri (Rp150rb)</button></div>'
         : '') +
-      '<h3 class="subjudul">🏠 Kebutuhan Rumah, Acara & Keuangan</h3>' +
+      '<h3 class="subjudul">🏠 Kebutuhan Rumah, Kesehatan & Keuangan</h3>' +
       '<div class="grid-2">' +
+        kartuAksi('bukaP3k:1', '🧰', 'Kotak P3K & Vitamin', 'Lihat stok obat, vitamin & minum langsung', !!(S.diri && (S.diri.sakit || (S.diri.kesehatan != null && S.diri.kesehatan < 80)))) +
+        kartuAksi('berobatDokter:1', '🩺', 'Berobat ke Dokter', ((S.diri && S.diri.sakit) || ((S.diri && S.diri.kesehatan != null ? S.diri.kesehatan : 100) < 95)) ? 'Pulihkan kesehatan (' + Math.round(d.kesehatan == null ? 100 : d.kesehatan) + '%) & sembuhkan sakit' : 'Kondisi kesehatan masih prima (' + Math.round(d.kesehatan == null ? 100 : d.kesehatan) + '%)', !!((S.diri && S.diri.sakit) || ((S.diri && S.diri.kesehatan != null ? S.diri.kesehatan : 100) < 85))) +
         kartuAksi('bukaStokRumah:1', '🛒', 'Stok Harian & Laundry (' + bajuKotor + ')', 'Galon, LPG 3kg, Sabun, Cuci Baju & Jas Hujan', bajuKotor >= 4) +
         kartuAksi('bukaUltahSendiri:1', '🎂', 'Acara Ultah & Dekorasi', '3 Paket dekorasi ruangan & pesta di rumah', false) +
         kartuAksi('bukaKeuanganCepat:1', '💳', 'E-Toll, Kasbon & Pinjol', 'Saldo E-Toll ' + rupiahPendek(DIRI.siapkanEtoll ? DIRI.siapkanEtoll(S).saldo : 0) + ' · Kasbon Warung', false) +
         kartuAksi('app:properti', '🏡', 'Hunian & Perabot Rumah', 'Beli kulkas, AC, kompor, kasur & pindah rumah', false) +
       '</div>');
+  }
+  function bukaKotakP3kModal() {
+    app._diriView = 'p3k';
+    var ks = S.kesehatan || { obat: {}, kondom: 0 };
+    var obMap = ks.obat || {};
+    var semuaP3k = (N.apotek || []).filter(function (x) { return (x.kat === 'obat' || x.kat === 'vitamin') && !x.sembuhSemua; });
+    var kesNow = Math.round((S.diri && S.diri.kesehatan != null) ? S.diri.kesehatan : 100);
+    bukaLembar('diri',
+      kepala('🧰 Kotak P3K Rumah', 'Kesehatan ' + kesNow + '% · Semua obat & vitamin tersimpan di sini') +
+      (S.diri && S.diri.sakit ? '<p class="racik-pesan salah">⚠️ Kamu sedang sakit: <b>' + esc(S.diri.sakit.nama) + '</b> (' + ((S.diri.sakit.dosisSisa) || 1) + '× dosis lagi)</p>' : '') +
+      '<div class="grid-2">' + semuaP3k.map(function (ob) {
+        var jml = obMap[ob.id] || 0;
+        var sat = ob.satuan || 'tablet';
+        var isVit = !!(ob.kebalHari || ob.vitaminHamil);
+        var bisaMinum = jml > 0 && (isVit || (S.diri && S.diri.sakit));
+        return '<div class="kartu-item' + (jml <= 0 ? ' redup' : '') + '"><div><div class="ki-top"><span class="ki-tag' + (jml > 0 ? ' milik' : '') + '">Stok: ' + jml + ' ' + esc(sat) + '</span></div>' +
+          '<b>' + esc(ob.nama) + '</b><small>' + esc(ob.ket) + '</small></div>' +
+          '<div class="ki-aksi">' + (bisaMinum ? '<button type="button" class="chip-tombol pilih" data-diri="pakaiP3k:' + ob.id + '">💊 Minum 1 ' + esc(sat) + '</button>' : (jml > 0 ? '<small>Tersedia saat sakit</small>' : '<button type="button" class="chip-tombol" data-diri="app:apotek">Beli di Apotek</button>')) + '</div></div>';
+      }).join('') + '</div>' +
+      '<div class="chip-baris" style="margin-top:10px"><button type="button" class="chip-tombol pilih" data-diri="berobatDokter:1">🩺 Berobat ke Dokter</button><button type="button" class="tombol-lain" data-diri="menuKarakter:1">‹ Kembali ke Menu Karakter</button></div>');
   }
   function bukaAksiPasanganRumah() {
     app._diriView = 'pasangan';
@@ -6883,6 +6925,27 @@
       : [['semua', 'Semua (' + semuaK.length + ')'], ['rambut', '💈 Barbershop'], ['skincare', '🧴 Skincare Pria'], ['klinik', '🏥 Klinik']];
     var objGaya = daftarGaya.filter(function (x) { return String(x.id) === gayaRambutPil; })[0];
     var objWr = wrList.filter(function (x) { return x.id === warnaRambutPil; })[0];
+    var tabR = app.salonRambutKat || 'semua';
+    var katRambutOpsi = gd === 'cowok'
+      ? [['semua', 'Semua (50)'], ['rapi', 'Rapi & Kantor'], ['fade', 'Fade & Undercut'], ['crop', 'Pendek & Crop'], ['pomp', 'Pompadour & Quiff'], ['trad', 'Peci & Topi']]
+      : [['semua', 'Semua (50)'], ['sebahu', 'Sebahu'], ['bob', 'Bob & Pixie'], ['panjang', 'Panjang & Ikal'], ['ikat', 'Kepang, Kuncir & Bun'], ['hijab', 'Hijab']];
+    var daftarGayaFilter = daftarGaya.filter(function (r) {
+      if (tabR === 'semua') return true;
+      var id = String(r.id), nm = String(r.nama || '').toLowerCase();
+      if (gd === 'cowok') {
+        if (tabR === 'trad') return /peci|kopiah|blangkon|kupluk/.test(id);
+        if (tabR === 'fade') return /fade|undercut/.test(id);
+        if (tabR === 'crop') return /buzz|crew|crop|caesar|edgar|military|afro|waves/.test(id);
+        if (tabR === 'pomp') return /pomp|quiff|spiky|faux|mohawk|brush|flattop/.test(id);
+        return !/peci|kopiah|blangkon|kupluk|fade|undercut|buzz|crew|crop|caesar|edgar|military|afro|waves|pomp|quiff|spiky|faux|mohawk|brush|flattop/.test(id);
+      } else {
+        if (tabR === 'hijab') return /hijab/.test(id);
+        if (tabR === 'sebahu') return /sebahu|wolfcut|poni/.test(id) || /sebahu/.test(nm);
+        if (tabR === 'bob') return /bob|pixie|tomboy|bixie|short/.test(id) || /bob|pixie/.test(nm);
+        if (tabR === 'ikat') return /kuncir|twin|kepang|bun|ponytail|half|chignon|space/.test(id) || /kuncir|kepang|bun|ponytail/.test(nm);
+        return !/hijab|sebahu|wolfcut|poni|bob|pixie|tomboy|bixie|short|kuncir|twin|kepang|bun|ponytail|half|chignon|space/.test(id);
+      }
+    });
     bukaLembar('diri',
       kepala(gd === 'cowok' ? '💈 Barbershop & Perawatan Pria' : '💅 Salon, Skincare & Kecantikan',
         (gd === 'cewek' ? ('Skor Pesona: ' + skor + '/100 · ') : '') + 'Tumbuh Alami: +' + tumbuhCm.toFixed(1).replace('.', ',') + ' cm (~1,5 cm/bln)') +
@@ -6905,11 +6968,14 @@
           '</div>'
         : '') +
       '<div class="kartu-pesanan" style="padding:10px;border-radius:12px;background:rgba(219,39,119,.06);margin-bottom:10px">' +
-        '<b>✂️ Pilih Model Rambut (Ketuk untuk Preview di Atas)</b>' +
-        '<div class="opsi-chip" style="margin:6px 0">' + daftarGaya.map(function (r) {
-          return '<button type="button" class="chip-tombol' + (gayaRambutPil === String(r.id) ? ' pilih' : '') + '" data-diri="salonStyle:rambut|' + esc(r.id) + '">' + esc(r.nama) + '</button>';
+        '<b>✂️ Model Rambut (' + daftarGayaFilter.length + ' Gaya)</b>' +
+        '<div class="cat-strip" style="margin:6px 0">' + katRambutOpsi.map(function (kr) {
+          return '<button type="button" class="' + (tabR === kr[0] ? 'pilih' : '') + '" data-diri="salonRambutKat:' + kr[0] + '">' + esc(kr[1]) + '</button>';
         }).join('') + '</div>' +
-        '<small style="display:block;margin-bottom:4px">Warna Cat Rambut:</small>' +
+        '<div style="max-height:175px;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:2px 2px 6px 0">' + daftarGayaFilter.map(function (r) {
+          return '<button type="button" class="chip-tombol' + (gayaRambutPil === String(r.id) ? ' pilih' : '') + '" style="text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-diri="salonStyle:rambut|' + esc(r.id) + '">' + esc(r.nama) + '</button>';
+        }).join('') + '</div>' +
+        '<small style="display:block;margin:6px 0 4px">Warna Cat Rambut:</small>' +
         '<div class="swatch-baris">' + wrList.map(function (c) {
           return '<button type="button" class="swatch' + (warnaRambutPil === c.id ? ' pilih' : '') + '" style="background:' + c.hex + '" title="' + esc(c.nama) + '" data-diri="salonStyle:warna|' + esc(c.id) + '"></button>';
         }).join('') + '</div></div>' +
@@ -7091,6 +7157,7 @@
     if (nama === 'profilNpc') return bukaProfilNpc(nilai);
     if (nama === 'salon') return bukaSalonKecantikan();
     if (nama === 'salonTab') { app.salonTab = nilai || 'semua'; return bukaSalonKecantikan(); }
+    if (nama === 'salonRambutKat') { app.salonRambutKat = nilai || 'semua'; return bukaSalonKecantikan(); }
     if (nama === 'lemariTab') { app.lemariTab = nilai || 'semua'; lemariPreviewId = null; return bukaLemariPakaian(); }
     if (nama === 'salonStyle') {
       var pss = String(nilai || '').split('|');
@@ -7348,6 +7415,22 @@
       lemariPreviewId = null;
       simpan(); perbaruiHUD(true); toast('Beli ' + katBaju.nama + ' (' + rupiah(katBaju.harga) + ') & langsung dipakai!', 2400);
       return bukaLemariPakaian();
+    }
+    else if (nama === 'bukaP3k') { return bukaKotakP3kModal(); }
+    else if (nama === 'pakaiP3k') {
+      var rp3 = DIRI.pakaiObat(S, nilai, 'pemain', false, false);
+      if (rp3 && rp3.ok) {
+        if (SUARA) SUARA.bunyi('makan');
+        simpan(); perbaruiHUD(true); toast(rp3.teks, 2600);
+      } else { toast(rp3 || 'Gagal menggunakan obat.', 2400); }
+      return bukaKotakP3kModal();
+    }
+    else if (nama === 'berobatDokter') {
+      var rbd2 = DIRI.berobatDokter ? DIRI.berobatDokter(S, 'dompet') : null;
+      if (rbd2 && rbd2.ok) {
+        if (SUARA) SUARA.bunyi('beli');
+        return mulaiAktAnim({ jenis: 'rs', judul: '🩺 Berobat ke Dokter / Klinik', sub: 'Pemeriksaan dokter, infus vitamin & resep obat...', menit: rbd2.menit || 45, durDetik: 3.2, pesanAkhir: rbd2.teks });
+      } else { toast(rbd2 || 'Kondisi kesehatan masih prima.', 2400); return; }
     }
     else if (nama === 'autoMakan') { S.autoMakanMinum = !S.autoMakanMinum; toast(S.autoMakanMinum ? 'Auto Makan & Minum aktif (hemat biaya).' : 'Auto Makan & Minum mati.', 2000); simpan(); perbaruiAksi(); if (lembar === 'diri') bukaDiri(); return; }
     if (r && r.ok) {

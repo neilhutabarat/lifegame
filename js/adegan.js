@@ -2319,11 +2319,12 @@
     }
 
     if (isBoy) {
-      c.fillStyle = wrObj.hex; c.strokeStyle = INK; c.lineWidth = 1.1;
+      c.fillStyle = wrObj.hex; c.strokeStyle = INK; c.lineWidth = 1.05;
       if (idBoyR === 8 || idBoyR === 47 || idBoyR === 48 || idBoyR === 49) {
+        /* Peci / Kopiah / Blangkon / Kupluk di atas rambut cepak rapi */
         c.beginPath();
-        c.moveTo(-14, -4); c.quadraticCurveTo(-13, -18, 0, -18); c.quadraticCurveTo(13, -18, 14, -4);
-        c.lineTo(12, -8); c.quadraticCurveTo(0, -11, -12, -8); c.closePath(); c.fill();
+        c.moveTo(-13.8, -3); c.quadraticCurveTo(-13.5, -18, 0, -18.5); c.quadraticCurveTo(13.5, -18, 13.8, -3);
+        c.lineTo(12.2, -7.5); c.quadraticCurveTo(0, -10.5, -12.2, -7.5); c.closePath(); c.fill();
         if (idBoyR === 48) {
           _rrAnime(c, -14.2, -23, 28.4, 11, 5, '#78350f', INK);
           c.fillStyle = '#d97706'; c.fillRect(-13, -15, 26, 2);
@@ -2334,43 +2335,69 @@
           _rrAnime(c, -13.5, -26, 27, 13, 3, idBoyR === 47 ? '#f8fafc' : '#17191d', INK);
         }
       } else if (idBoyR === 3 || idBoyR === 27 || idBoyR === 38 || idBoyR === 39) {
+        /* Buzz / Cepak / Waves 360 / Skin Fade — mengikuti bentuk kepala manusia alami */
         c.beginPath();
-        c.moveTo(-13.8, -5); c.bezierCurveTo(-14, -18 - pxBoyGrow * 0.55, -7, -21.5 - pxBoyGrow * 0.7, 0, -21.5 - pxBoyGrow * 0.7); c.bezierCurveTo(7, -21.5 - pxBoyGrow * 0.7, 14, -18 - pxBoyGrow * 0.55, 13.8, -5);
-        c.quadraticCurveTo(0, -13 + pxBoyGrow * 0.35, -13.8, -5); c.closePath(); c.fill(); c.stroke();
+        c.moveTo(-13.8, -4.5); c.bezierCurveTo(-14.2, -17 - pxBoyGrow * 0.4, -7.5, -21.2 - pxBoyGrow * 0.5, 0, -21.2 - pxBoyGrow * 0.5);
+        c.bezierCurveTo(7.5, -21.2 - pxBoyGrow * 0.5, 14.2, -17 - pxBoyGrow * 0.4, 13.8, -4.5);
+        c.lineTo(12.5, -8.5); c.quadraticCurveTo(0, -12.5 + pxBoyGrow * 0.2, -12.5, -8.5); c.closePath(); c.fill(); c.stroke();
+        if (idBoyR === 27) {
+          c.strokeStyle = wrObj.hi; c.lineWidth = 0.85;
+          c.beginPath(); c.arc(0, -14, 8, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
+        }
       } else if (idBoyR === 21 || idBoyR === 28) {
-        var hTop = idBoyR === 28 ? 31 : 27;
+        /* Flat Top / Afro Pendek Rapi — tekstur keriting alami membulat */
+        var hTop = idBoyR === 28 ? 29 : 25.5;
         c.beginPath();
-        c.moveTo(-14.5, -3); c.lineTo(-14, -hTop - pxBoyGrow); c.quadraticCurveTo(0, -hTop - 4 - pxBoyGrow, 14, -hTop - pxBoyGrow);
-        c.lineTo(14.5, -3); c.quadraticCurveTo(0, -11, -14.5, -3); c.closePath(); c.fill(); c.stroke();
+        c.moveTo(-14.2, -3.5);
+        c.bezierCurveTo(-16.5, -14, -15, -hTop - pxBoyGrow, 0, (idBoyR === 28 ? -hTop - 3.5 : -hTop) - pxBoyGrow);
+        c.bezierCurveTo(15, -hTop - pxBoyGrow, 16.5, -14, 14.2, -3.5);
+        c.quadraticCurveTo(0, -11.5, -14.2, -3.5); c.closePath(); c.fill(); c.stroke();
       } else if (idBoyR === 4 || idBoyR === 5 || idBoyR === 9 || idBoyR === 10 || idBoyR === 22 || idBoyR === 33 || idBoyR === 34 || idBoyR === 35 || idBoyR === 37) {
-        var spk = (idBoyR === 5 || idBoyR === 10 || idBoyR === 22 || idBoyR === 33);
+        /* Pompadour / Quiff / Brush Up / Faux Hawk — jambul alami melengkung lembut + sisi taper rapi */
+        var lift = (idBoyR === 4 || idBoyR === 34) ? 28.5 : 26.5;
         c.beginPath();
-        c.moveTo(-14.5, -2); c.bezierCurveTo(-17, -15, -12, (spk ? -31 : -28) - pxBoyGrow, 1, (spk ? -32 : -29) - pxBoyGrow);
-        c.quadraticCurveTo(13, -28 - pxBoyGrow, 15.5, -14);
-        c.lineTo(14.5, -2); c.lineTo(11, -9 + pxBoyGrow * 0.35); c.quadraticCurveTo(0, -13 + pxBoyGrow * 0.45, -11, -8 + pxBoyGrow * 0.35); c.closePath(); c.fill(); c.stroke();
+        c.moveTo(-13.8, -3.5);
+        c.bezierCurveTo(-14.8, -14, -11.5, -lift - pxBoyGrow, 1.5, -lift - 1.5 - pxBoyGrow);
+        c.bezierCurveTo(12, -lift - pxBoyGrow, 15.2, -14, 13.8, -3.5);
+        c.lineTo(12.2, -8.0);
+        c.bezierCurveTo(6.5, -12.5, -4.5, -12.8, -12.2, -8.0);
+        c.closePath(); c.fill(); c.stroke();
       } else if (idBoyR === 11 || idBoyR === 19 || idBoyR === 20 || idBoyR === 29 || idBoyR === 46) {
+        /* French Crop / Caesar / Textured Crop / Edgar / Sporty Crop — poni pendek rapi alami di dahi */
         c.beginPath();
-        c.moveTo(-14.2, -3); c.bezierCurveTo(-15, -22, -7, -25 - pxBoyGrow * 0.7, 0, -25 - pxBoyGrow * 0.7);
-        c.bezierCurveTo(7, -25 - pxBoyGrow * 0.7, 15, -22, 14.2, -3);
-        c.lineTo(11.5, -6.5); c.lineTo(6, -7.2); c.lineTo(0, -6.5); c.lineTo(-6, -7.2); c.lineTo(-11.5, -6.5); c.closePath(); c.fill(); c.stroke();
+        c.moveTo(-13.8, -4.0);
+        c.bezierCurveTo(-14.5, -19.5, -7.5, -23.8 - pxBoyGrow * 0.6, 0, -24.0 - pxBoyGrow * 0.6);
+        c.bezierCurveTo(7.5, -23.8 - pxBoyGrow * 0.6, 14.5, -19.5, 13.8, -4.0);
+        c.lineTo(12.0, -7.5);
+        c.quadraticCurveTo(5.5, -9.2, 0, -8.5);
+        c.quadraticCurveTo(-5.5, -9.2, -12.0, -7.5);
+        c.closePath(); c.fill(); c.stroke();
       } else {
-        var partShift = (idBoyR % 3 === 0) ? -3.5 : (idBoyR % 3 === 1) ? 0.5 : 4.2;
+        /* Side Part / Undercut / Comma Hair / Two-Block / Slick Back / Fade — helai rambut natural jatuh lembut */
+        var isFade = (idBoyR === 1 || idBoyR === 12 || idBoyR === 13 || idBoyR === 14 || idBoyR === 15 || idBoyR === 30 || idBoyR === 40 || idBoyR === 41 || idBoyR === 42 || idBoyR === 43);
+        var isBelahTengah = (idBoyR === 23 || idBoyR === 24 || idBoyR === 25 || idBoyR === 26);
+        var sideIn = isFade ? 12.8 : 14.0;
         c.beginPath();
-        c.moveTo(-14.6, -1.5 + pxBoyGrow * 0.35);
-        c.bezierCurveTo(-16.5 - pxBoyGrow * 0.2, -13, -13.5, -24.5 - pxBoyGrow * 0.85, partShift, -26.5 - pxBoyGrow * 0.85);
-        c.quadraticCurveTo(2.5, -27.8 - pxBoyGrow * 0.85, 9.5, -24.8 - pxBoyGrow * 0.85);
-        c.bezierCurveTo(16.2 + pxBoyGrow * 0.2, -21.5, 16.5, -11, 14.6, -1.5 + pxBoyGrow * 0.35);
-        c.lineTo(13.0, -5.5 + pxBoyGrow * 0.35);
-        c.quadraticCurveTo(9.2, -11.8 + pxBoyGrow * 0.45, 3.8, -6.2 + pxBoyGrow * 0.45);
-        c.quadraticCurveTo(0.2, -12.2 + pxBoyGrow * 0.45, -4.2, -6.0 + pxBoyGrow * 0.45);
-        c.quadraticCurveTo(-9.5, -10.8 + pxBoyGrow * 0.45, -13.0, -5.0 + pxBoyGrow * 0.35);
+        c.moveTo(-sideIn, -2.5 + pxBoyGrow * 0.25);
+        c.bezierCurveTo(-15.5, -13, -13.2, -23.5 - pxBoyGrow * 0.7, 0, -24.8 - pxBoyGrow * 0.7);
+        c.bezierCurveTo(13.2, -23.5 - pxBoyGrow * 0.7, 15.5, -13, sideIn, -2.5 + pxBoyGrow * 0.25);
+        c.lineTo(sideIn - 1.4, -6.5 + pxBoyGrow * 0.25);
+        if (isBelahTengah) {
+          c.quadraticCurveTo(7.5, -7.5 + pxBoyGrow * 0.3, 1.5, -12.5);
+          c.lineTo(0, -14.5); c.lineTo(-1.5, -12.5);
+          c.quadraticCurveTo(-7.5, -7.5 + pxBoyGrow * 0.3, -(sideIn - 1.4), -6.5 + pxBoyGrow * 0.25);
+        } else {
+          var swDir = (idBoyR % 2 === 0) ? 1 : -1;
+          c.bezierCurveTo(7.0, -9.5 + pxBoyGrow * 0.3, swDir * 2.5, -6.2 + pxBoyGrow * 0.3, -4.5, -8.5 + pxBoyGrow * 0.3);
+          c.quadraticCurveTo(-9.2, -9.8 + pxBoyGrow * 0.3, -(sideIn - 1.4), -6.2 + pxBoyGrow * 0.25);
+        }
         c.closePath(); c.fill(); c.stroke();
       }
-      c.strokeStyle = wrObj.hi; c.lineWidth = 1.25; c.lineCap = 'round';
+      c.strokeStyle = wrObj.hi; c.lineWidth = 1.1; c.lineCap = 'round';
       if (idBoyR !== 8 && idBoyR !== 47 && idBoyR !== 48 && idBoyR !== 49) {
         c.beginPath();
-        c.moveTo(-8, -17); c.quadraticCurveTo(-3, -21, 2, -18);
-        c.moveTo(4, -19); c.quadraticCurveTo(9, -18, 11, -12);
+        c.moveTo(-7.5, -16.5); c.quadraticCurveTo(-2.5, -20.5, 2.5, -17.5);
+        c.moveTo(4.0, -18.5); c.quadraticCurveTo(8.5, -17.0, 10.5, -11.5);
         c.stroke();
       }
     } else if (isHijab) {
