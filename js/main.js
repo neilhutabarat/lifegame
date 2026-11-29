@@ -7521,7 +7521,7 @@
     var K = N.karakterOpsi || {};
 
     /* Resolusi warna kulit (P87: kulit putih/putih_asia cerah bersih #fff7f2, tidak cokelat) */
-    var kulitHex = tp.kulitHex || ((tp.kulit === 'putih' || tp.kulit === 'putih_asia' || !tp.kulit) ? '#fff7f2' : (isBoy ? '#f8dfd0' : '#fff7f2'));
+    var kulitHex = tp.kulitHex || ((tp.kulit === 'putih' || tp.kulit === 'putih_asia' || !tp.kulit) ? '#fff7f2' : (isBoy ? '#fff2ea' : '#fff7f2'));
     var kulitBayang = tp.kulitBayang || '#ead2c4';
     if (!tp.kulitHex && ED && ED.KULIT) {
       var kEd = ED.KULIT.filter(function (x) { return x.id === tp.kulit; })[0];
@@ -7692,7 +7692,7 @@
     var h = 0, nm = String(nama || src || '');
     for (var i = 0; i < nm.length; i++) h = ((h * 31) + nm.charCodeAt(i)) >>> 0;
     var K = N.karakterOpsi || {};
-    var klList = K.kulit || [{ id: 'kuning', hex: '#f5cb9f', bayang: '#d9a473' }];
+    var klList = K.kulit || [{ id: 'kuning', hex: '#fdeee4', bayang: '#ecd2c2' }];
     var wrList = K.warnaRambut || [{ id: 'hitam', hex: '#1c1817', kilau: '#3e3533' }];
     var rcList = K.rambutCowok || [{ id: 'rapi' }];
     var rpList = K.rambutCewek || [{ id: 'panjang' }];

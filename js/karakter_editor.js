@@ -3,10 +3,10 @@
   'use strict';
   var KULIT = [
     { id: 'putih_asia', nama: 'Putih Asia', hex: '#fff7f2', mid: '#fdf0e7', bayang: '#ead2c4' },
-    { id: 'putih', nama: 'Putih Cerah', hex: '#fff7f2', mid: '#fdf0e7', bayang: '#ead2c4' },
-    { id: 'kuning_langsat', nama: 'Kuning Langsat', hex: '#f8dec8', mid: '#ecc7a8', bayang: '#d6a682' },
-    { id: 'sawo_terang', nama: 'Sawo Terang', hex: '#e8c09c', mid: '#d8a880', bayang: '#be8a60' },
-    { id: 'sawo_matang', nama: 'Sawo Matang', hex: '#cf9b72', mid: '#bc845a', bayang: '#9c6640' }
+    { id: 'putih', nama: 'Putih Cerah', hex: '#fffaf7', mid: '#fdf3ec', bayang: '#ecd6c8' },
+    { id: 'kuning_langsat', nama: 'Putih Langsat', hex: '#fdf3eb', mid: '#fbe9dc', bayang: '#e8cbb9' },
+    { id: 'sawo_terang', nama: 'Putih Gading', hex: '#fcefe6', mid: '#f8e2d4', bayang: '#e3c3b0' },
+    { id: 'sawo_matang', nama: 'Putih Pualam', hex: '#fbe7dc', mid: '#f5d9ca', bayang: '#dcb9a6' }
   ];
 
   var WARNA_RAMBUT = [
@@ -107,7 +107,7 @@
     { nama: 'Eksotis Anggun', tubuh: 'sexy', kulit: 'sawo_matang', warnaRambut: 'hitam', warnaMata: 'hazel', rambut: 34, mata: 18, alis: 2, hidung: 8, mulut: 19 }
   ];
 
-  var ALIAS_KULIT = { kuning: 'kuning_langsat', cerah: 'sawo_terang', sawo: 'sawo_matang', eksotis: 'sawo_matang', cokelat_eksotis: 'sawo_matang', cokelat_gelap: 'sawo_matang', hitam_legam: 'sawo_matang', gelap: 'sawo_matang' };
+  var ALIAS_KULIT = { kuning: 'kuning_langsat', cerah: 'putih', sawo: 'putih', sawo_terang: 'putih', sawo_matang: 'putih', eksotis: 'putih', cokelat_eksotis: 'putih', cokelat_gelap: 'putih', hitam_legam: 'putih', gelap: 'putih' };
   var ALIAS_WR = { coklatTua: 'cokelat_tua', coklat: 'chestnut', merah: 'merah_marun', abu: 'abu_perak' };
   var RAMBUT_CEWEK_STR = { panjang: 1, gelombang: 1, bob: 1, sebahu: 1, kuncir: 1, poni: 1, hijab: 1, wolfcut: 1, hime: 1, twintail: 1, kepang: 1, bun: 1 };
   function cari(arr, id, aliasMap) {

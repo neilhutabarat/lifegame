@@ -724,7 +724,7 @@
         skala: 0.90 + Math.random() * 0.12,
         baju: ['#d9534f', '#2e7d9b', '#3f8f5b', '#e29e2e', '#7c5aa8', '#f0f2f5', '#2c3e50'][Math.floor(Math.random() * 7)],
         celana: ['#2b3540', '#3d4c5c', '#1f2937', '#54433a'][Math.floor(Math.random() * 4)],
-        kulit: ['#f4c9a0', '#e3b086', '#c68d63'][Math.floor(Math.random() * 3)],
+        kulit: ['#fff3ea', '#fbe7dc', '#fdf0e6'][Math.floor(Math.random() * 3)],
         rambut: ['#1b1817', '#332620', '#2b2421'][Math.floor(Math.random() * 3)],
         payung: ['#1f8a80', '#d9443a', '#2563eb', '#f59e0b', '#7c3aed'][Math.floor(Math.random() * 5)],
         hijab: Math.random() < 0.38,
@@ -1298,9 +1298,18 @@
   }
 
   /* ---------- wajah & proporsi karakter anatomis 1:1 dengan potret profil (kulit, rambut, mata, kacamata, mulut) ---------- */
+  /* P94: pakai data penampilan yang tersimpan apa adanya (kulit/rambut id), agar pemain tidak berganti rupa saat rumah/kerja/narik */
+  function tampilanPakai(tp, label, gender, isAnak) {
+    if (!tp || (!tp.kulitHex && !tp.kulit && tp.rambut === undefined)) return tampilanDariNama(label || '', gender, isAnak);
+    if (tp.kulitHex) return tp;
+    var ED = g.KK_KARAKTER_ED;
+    var kl = ED ? ED.cari(ED.KULIT, tp.kulit) : { hex: '#fff7f2', bayang: '#ead2c4' };
+    var wr = ED ? ED.cari(ED.WARNA_RAMBUT, tp.warnaRambut) : { hex: '#1c1817', kilau: '#3e3533' };
+    return Object.assign({}, tp, { kulitHex: kl.hex, kulitBayang: kl.bayang || kl.mid, rambutHex: wr.hex, rambutKilau: wr.kilau || wr.hi || '#3e3533' });
+  }
   function tampilanDariNama(nama, gender, isAnak) {
     var K = (g.KK_NYATA && g.KK_NYATA.karakterOpsi) || {};
-    var klList = K.kulit || [{ id: 'kuning', hex: '#f5cb9f', bayang: '#d9a473' }];
+    var klList = K.kulit || [{ id: 'kuning', hex: '#fdeee4', bayang: '#ecd2c2' }];
     var wrList = K.warnaRambut || [{ id: 'hitam', hex: '#1c1817', kilau: '#3e3533' }];
     var rcList = K.rambutCowok || [{ id: 'rapi' }];
     var rpList = K.rambutCewek || [{ id: 'panjang' }];
@@ -1311,7 +1320,7 @@
     var wr = wrList[h % Math.min(3, wrList.length)];
     var rId = gender === 'cowok' ? rcList[h % Math.max(1, rcList.length - 1)].id : rpList[h % Math.max(1, rpList.length - 1)].id;
     return {
-      kulitHex: kl.hex, kulitBayang: kl.bayang || '#c89268',
+      kulitHex: kl.hex, kulitBayang: kl.bayang || '#e2c0aa',
       rambutHex: wr.hex, rambutKilau: wr.kilau || '#3e3533',
       rambut: rId,
       mata: mtList[h % Math.min(4, mtList.length)].id,
@@ -1429,8 +1438,8 @@
   function _gambarKepalaPotretLegacy(x, y, r, gender, tp, opts) {
     opts = opts || {};
     var cewek = gender === 'cewek';
-    var T = (tp && tp.kulitHex) ? tp : tampilanDariNama(opts.nama || '', gender, opts.isAnak);
-    var kulit = T.kulitHex || '#f5cb9f', bayang = T.kulitBayang || '#d9a473';
+    var T = tampilanPakai(tp, opts.nama, gender, opts.isAnak);
+    var kulit = T.kulitHex || '#fdeee4', bayang = T.kulitBayang || '#ecd2c2';
     var rambut = T.rambutHex || '#1c1817', kilau = T.rambutKilau || '#3e3533';
     var gayaR = T.rambut || (cewek ? 'panjang' : 'rapi');
     var gayaM = T.mata || 'cerah', gayaB = T.mulut || 'senyum';
@@ -1637,8 +1646,8 @@
     var bob = sedangJalan ? Math.abs(Math.sin(t / 140)) * 2.2 : Math.sin(t / 520 + x * 0.1) * 1.1;
     var baju = o.baju || (cewek ? '#c85a7c' : '#1f7a72');
     var celana = o.celana || (cewek ? '#2f3d4c' : '#263340');
-    var tp = (o.tampilan && o.tampilan.kulitHex) ? o.tampilan : tampilanDariNama(o.label || '', gender, sk < 0.72);
-    var kulit = tp.kulitHex || '#f5cb9f';
+    var tp = tampilanPakai(o.tampilan, o.label, gender, sk < 0.72);
+    var kulit = tp.kulitHex || '#fdeee4';
     var berhijab = cewek && tp.rambut === 'hijab';
 
     /* P73: Karakter Anime 2D Artikulasi 120 FPS (Cewek sebahu + kuncir kanan atas & Cowok Ikemen + mix & match baju/celana) */
@@ -2473,8 +2482,8 @@
     var bob = sedangJalan ? Math.abs(Math.sin(t / 140)) * 2.2 : Math.sin(t / 520 + x * 0.1) * 1.1;
     var baju = o.baju || (cewek ? '#c85a7c' : '#1f7a72');
     var celana = o.celana || (cewek ? '#2f3d4c' : '#263340');
-    var tp = (o.tampilan && o.tampilan.kulitHex) ? o.tampilan : tampilanDariNama(o.label || '', gender, sk < 0.72);
-    var kulit = tp.kulitHex || '#f5cb9f';
+    var tp = tampilanPakai(o.tampilan, o.label, gender, sk < 0.72);
+    var kulit = tp.kulitHex || '#fdeee4';
     var berhijab = cewek && tp.rambut === 'hijab';
 
     cx.save();
@@ -2567,8 +2576,8 @@
   function gambarKepalaProfil(x, y, r, gender, tp, arah, opts) {
     opts = opts || {};
     var cewek = gender === 'cewek';
-    var T = (tp && tp.kulitHex) ? tp : tampilanDariNama('', gender, false);
-    var kulit = T.kulitHex || '#f5cb9f', bayang = T.kulitBayang || '#d9a473';
+    var T = tampilanPakai(tp, '', gender, false);
+    var kulit = T.kulitHex || '#fdeee4', bayang = T.kulitBayang || '#ecd2c2';
     var rambut = T.rambutHex || '#1c1817', kilau = T.rambutKilau || '#3e3533';
     var gayaR = T.rambut || (cewek ? 'panjang' : 'rapi');
     var baju = opts.baju || (cewek ? '#c85a7c' : '#1f7a72');
@@ -2901,7 +2910,7 @@
   function gambarMeTime(s, t, u, g) {
     var m = (s && s.menit != null) ? (s.menit % 1440) : 1320;
     var tpP = s.tampilan || tampilanDariNama(s.namaPemain || 'Kamu', g || 'cewek', false);
-    var kulit = tpP.kulitHex || '#f5cb9f';
+    var kulit = tpP.kulitHex || '#fdeee4';
     var yLantai = Math.round(H * 0.64);
 
     /* Latar kamar tidur nyaman dgn pencahayaan hangat setara interior rumah HD */
@@ -5582,7 +5591,7 @@
     } else if (A.jenis === 'mandi') {
       /* P84 (Fase C): Animasi Mandi (Centong / Shower / Bathtub) dgn avatar asli & sensor blur ala The Sims */
       var tipeM = A.subTipe || 'centong';
-      var kulitM = tpP.kulitHex || '#f5cb9f', bayangM = tpP.kulitBayang || '#d8aa88';
+      var kulitM = tpP.kulitHex || '#fdeee4', bayangM = tpP.kulitBayang || '#ead0bd';
       var grKm = cx.createLinearGradient(0, 0, 0, yTanah);
       grKm.addColorStop(0, tipeM === 'bathtub' ? '#e0f2fe' : '#f0fdfa');
       grKm.addColorStop(1, tipeM === 'bathtub' ? '#bae6fd' : '#ccfbf1');
@@ -5666,7 +5675,7 @@
     } else if (A.jenis === 'wc') {
       /* P84 (Fase C): Animasi Buang Air (WC Duduk / WC Jongkok) dgn avatar asli & blur bagian vital saja */
       var tipeW = A.subTipe || 'jongkok';
-      var kulitW = tpP.kulitHex || '#f5cb9f';
+      var kulitW = tpP.kulitHex || '#fdeee4';
       var grWc = cx.createLinearGradient(0, 0, 0, yTanah);
       grWc.addColorStop(0, '#f8fafc'); grWc.addColorStop(1, '#e2e8f0');
       cx.fillStyle = grWc; cx.fillRect(0, 0, W, yTanah);

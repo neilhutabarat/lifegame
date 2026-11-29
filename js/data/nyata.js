@@ -88,9 +88,9 @@
       kulit: [
         { id: 'putih', nama: 'Putih Cerah', hex: '#fff7f2', bayang: '#ead2c4' },
         { id: 'putih_asia', nama: 'Putih Asia', hex: '#fff7f2', bayang: '#ead2c4' },
-        { id: 'kuning', nama: 'Kuning Langsat', hex: '#f8dec8', bayang: '#d6a682' },
-        { id: 'cerah', nama: 'Sawo Cerah', hex: '#e9b284', bayang: '#c88b5b' },
-        { id: 'sawo', nama: 'Sawo Matang', hex: '#d29362', bayang: '#af7042' }
+        { id: 'kuning', nama: 'Putih Langsat', hex: '#fdf3eb', bayang: '#e8cbb9' },
+        { id: 'cerah', nama: 'Putih Gading', hex: '#fcefe6', bayang: '#e3c3b0' },
+        { id: 'sawo', nama: 'Putih Pualam', hex: '#fbe7dc', bayang: '#dcb9a6' }
       ],
       warnaRambut: [
         { id: 'hitam', nama: 'Hitam Pekat', hex: '#1c1817', kilau: '#3e3533' },

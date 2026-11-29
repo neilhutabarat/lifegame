@@ -62,9 +62,9 @@
 
   var KULIT_PAL = [
     { id: 'putih_asia', hex: '#fff7f2', bayang: '#ead2c4' },
-    { id: 'kuning_langsat', hex: '#f8dec8', bayang: '#d6a682' },
-    { id: 'sawo_terang', hex: '#e8c09c', bayang: '#be8a60' },
-    { id: 'sawo_matang', hex: '#cf9b72', bayang: '#9c6640' }
+    { id: 'kuning_langsat', hex: '#fdf3eb', bayang: '#e8cbb9' },
+    { id: 'sawo_terang', hex: '#fcefe6', bayang: '#e3c3b0' },
+    { id: 'sawo_matang', hex: '#fbe7dc', bayang: '#dcb9a6' }
   ];
   var RAMBUT_WARNA = [
     { id: 'hitam', hex: '#1b1824', kilau: '#463f56' },
