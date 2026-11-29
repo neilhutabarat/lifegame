@@ -1198,14 +1198,24 @@
      dan penalti "tidak fit" jika begadang parah baru tidur! */
   function bolehTidurSekarang(S) {
     if (!S || !S.diri) return { ok: false, alasan: 'Data karakter belum siap.' };
-    var jamSkrg = Math.floor(S.menit) % 1440;
+    var jamSkrg = ((Math.floor(S.menit) % 1440) + 1440) % 1440;
     var hariTerakhir = S.diri.hariTidurTerakhir != null ? S.diri.hariTidurTerakhir : -1;
     var sudahLewatHari = S.hari > hariTerakhir;
-    if (!sudahLewatHari && jamSkrg < 1260) {
+    /* P88 Fix: Tidur malam minimal pukul 21.00 (1260 mnt).
+       Siang/pagi/sore (05.00 - 20.59, i.e. 300..1259) SELALU ditolak untuk tidur malam meski hari sudah berganti;
+       setelah lewat pukul 00.00 hanya boleh lanjut tidur dini hari (00.00 - 04.59) jika memang belum tidur sejak kemarin. */
+    if (jamSkrg >= 300 && jamSkrg < 1260) {
       var jamTeks = ('0' + Math.floor(jamSkrg / 60)).slice(-2) + '.' + ('0' + (jamSkrg % 60)).slice(-2);
       return {
         ok: false,
-        alasan: '⏳ Belum bisa tidur di hari yang sama sebelum pukul 21.00 (sekarang pukul ' + jamTeks + '). Tidur baru bisa dilakukan mulai pukul 21.00 atau setelah lewat pukul 00.00.'
+        alasan: '⏳ Belum bisa tidur malam sebelum pukul 21.00 (sekarang pukul ' + jamTeks + '). Tunggu minimal pukul 21.00, atau gunakan istirahat/tidur siang sebentar.'
+      };
+    }
+    if (jamSkrg < 300 && !sudahLewatHari) {
+      var jamTeks2 = ('0' + Math.floor(jamSkrg / 60)).slice(-2) + '.' + ('0' + (jamSkrg % 60)).slice(-2);
+      return {
+        ok: false,
+        alasan: '⏳ Kamu baru saja bangun dini hari ini (pukul ' + jamTeks2 + '). Tidur malam berikutnya mulai pukul 21.00.'
       };
     }
     return { ok: true, lewatHari: sudahLewatHari, jamSekarang: jamSkrg };
@@ -2581,19 +2591,37 @@
     };
   }
 
-  /* P86 (Fix #10): Sistem Kecantikan (0-100), Kosmetik, Skincare, Salon & Rambut Dinamis Khusus Karakter Cewek */
+  /* P86 + P88: Sistem Kecantikan, Barbershop, Skincare, Kosmetik, Klinik & Rambut Dinamis */
   var KATALOG_KECANTIKAN = [
-    { id: 'fw_wardah', kat: 'skincare', nama: 'Facial Wash & Toner Wardah / Somethinc', harga: 55000, cantik: 4, mulus: 6, manis: 3, seksi: 1, ket: 'Bersihkan debu jalanan & cegah jerawat harian' },
-    { id: 'sunscreen50', kat: 'skincare', nama: 'Sunscreen SPF 50+ PA++++ Azarine / Biore', harga: 85000, cantik: 5, mulus: 8, manis: 3, seksi: 2, ket: 'Lindungi kulit dari terik matahari saat di jalan' },
-    { id: 'serum_vitc', kat: 'skincare', nama: 'Serum Niacinamide & Vitamin C Glowing', harga: 155000, cantik: 8, mulus: 10, manis: 5, seksi: 3, ket: 'Cerahkan kulit kusam & bikin wajah glowing' },
-    { id: 'lotion_body', kat: 'skincare', nama: 'Body Lotion & Scrub Scarlett / Vaseline', harga: 75000, cantik: 4, mulus: 9, manis: 4, seksi: 6, ket: 'Kulit tubuh halus, wangi & lembut' },
-    { id: 'makeup_set', kat: 'kosmetik', nama: 'Set Makeup Daily (Cushion, Lip Tint, Blush)', harga: 245000, cantik: 11, mulus: 5, manis: 12, seksi: 7, ket: 'Tampil segar & mempesona setiap keluar rumah' },
+    /* Rambut & Salon / Barbershop */
+    { id: 'potong_rambut', kat: 'salon', unisex: true, nama: 'Potong & Styling Gaya Rambut Baru', harga: 95000, cantik: 9, mulus: 3, manis: 10, seksi: 6, ubahRambut: true, ket: 'Ubah gaya rambut & pangkas ujung rambut (reset tumbuh 0 cm)' },
+    { id: 'barber_rapih', kat: 'barber', unisex: true, nama: 'Barbershop: Pangkas Rapi + Cuci + Pijat', harga: 45000, cantik: 5, mulus: 2, manis: 5, seksi: 3, ubahRambut: true, ket: 'Potong rapi presisi + keramas segar & pijat bahu' },
+    { id: 'cat_rambut', kat: 'salon', unisex: true, nama: 'Pewarnaan / Balayage / Highlight Rambut', harga: 420000, cantik: 12, mulus: 4, manis: 10, seksi: 11, ubahWarnaRambut: true, ket: 'Ganti warna rambut baru langsung terlihat di avatar' },
+    { id: 'cuci_blow', kat: 'salon', nama: 'Salon: Cuci Blow Variasi & Catok Sutra', harga: 75000, cantik: 6, mulus: 2, manis: 8, seksi: 6, ket: 'Rambut bervolume rapi seharian anti kusut' },
+    { id: 'creambath', kat: 'salon', unisex: true, nama: 'Creambath & Hair Spa Keratin', harga: 135000, cantik: 8, mulus: 5, manis: 9, seksi: 7, ket: 'Rambut berkilau, wangi, & anti lepek helm' },
+    { id: 'hair_tonic', kat: 'salon', unisex: true, nama: 'Hair Mask & Vitamin Tonic Anti-Rontok', harga: 110000, cantik: 6, mulus: 4, manis: 6, seksi: 5, ket: 'Nutrisi akar rambut agar tebal sehat & lembut' },
+    { id: 'smoothing_keratin', kat: 'salon', nama: 'Salon: Smoothing Keratin Permanen', harga: 550000, cantik: 14, mulus: 6, manis: 12, seksi: 10, ket: 'Rambut lurus halus jatuh mempesona berminggu-minggu' },
+    { id: 'pomade_groom', kat: 'barber', unisex: true, nama: 'Barbershop: Styling Pomade & Perawatan Wajah Pria', harga: 65000, cantik: 4, mulus: 4, manis: 3, seksi: 4, ket: 'Tampil klimis, wangi maskulin & rapi seharian' },
+    { id: 'body_spa', kat: 'salon', unisex: true, nama: 'Body Spa, Lulur Tradisional & Aromaterapi', harga: 260000, cantik: 8, mulus: 14, manis: 7, seksi: 12, ket: 'Kulit tubuh makin mulus, wangi & stres turun' },
+    { id: 'mani_pedi', kat: 'salon', nama: 'Salon: Manicure, Pedicure & Nail Art Gel', harga: 185000, cantik: 7, mulus: 6, manis: 9, seksi: 8, ket: 'Kuku tangan & kaki terawat bersih berkilau' },
+    /* Skincare */
+    { id: 'fw_wardah', kat: 'skincare', unisex: true, nama: 'Facial Wash & Toner Wardah / Somethinc', harga: 55000, cantik: 4, mulus: 6, manis: 3, seksi: 1, ket: 'Bersihkan debu jalanan & cegah jerawat harian' },
+    { id: 'micellar_balm', kat: 'skincare', nama: 'Micellar Water & Cleansing Balm Garnier', harga: 62000, cantik: 4, mulus: 7, manis: 3, seksi: 1, ket: 'Angkat sisa polusi & makeup hingga ke pori' },
+    { id: 'hydrating_toner', kat: 'skincare', unisex: true, nama: 'Hydrating Toner & Essence Hada Labo', harga: 98000, cantik: 5, mulus: 8, manis: 4, seksi: 2, ket: 'Kunci kelembapan kulit agar kenyal & segar' },
+    { id: 'sunscreen50', kat: 'skincare', unisex: true, nama: 'Sunscreen SPF 50+ PA++++ Azarine / Biore', harga: 85000, cantik: 5, mulus: 8, manis: 3, seksi: 2, ket: 'Lindungi kulit dari terik matahari saat di jalan' },
+    { id: 'serum_vitc', kat: 'skincare', unisex: true, nama: 'Serum Niacinamide & Vitamin C Glowing', harga: 155000, cantik: 8, mulus: 10, manis: 5, seksi: 3, ket: 'Cerahkan kulit kusam & bikin wajah glowing' },
+    { id: 'serum_retinol', kat: 'skincare', nama: 'Serum Retinol & Peptide Night Repair', harga: 195000, cantik: 9, mulus: 12, manis: 5, seksi: 4, ket: 'Haluskan tekstur kulit & samarkan noda hitam' },
+    { id: 'sheet_mask', kat: 'skincare', unisex: true, nama: 'Paket Sheet Mask Collagen & Ceramide (5 pcs)', harga: 70000, cantik: 5, mulus: 7, manis: 5, seksi: 2, ket: 'Relaksasi wajah instan sebelum tidur malam' },
+    { id: 'lotion_body', kat: 'skincare', nama: 'Body Lotion & Scrub Scarlett / Vaseline', harga: 75000, cantik: 4, mulus: 9, manis: 4, seksi: 6, ket: 'Kulit tubuh halus, cerah, wangi & lembut' },
     { id: 'skincare_kr', kat: 'skincare', nama: 'Paket Skincare Korea Premium (Laneige/SK-II)', harga: 780000, cantik: 16, mulus: 18, manis: 10, seksi: 8, ket: 'Perawatan kulit intensif kelas atas' },
-    { id: 'creambath', kat: 'salon', nama: 'Salon: Creambath & Hair Spa Keratin', harga: 135000, cantik: 8, mulus: 5, manis: 9, seksi: 7, ket: 'Rambut berkilau, wangi, & anti lepek helm' },
-    { id: 'potong_rambut', kat: 'salon', nama: 'Salon: Potong & Styling Gaya Rambut Baru', harga: 95000, cantik: 9, mulus: 3, manis: 10, seksi: 6, ubahRambut: true, ket: 'Ubah gaya rambut secara dinamis langsung di avatar!' },
-    { id: 'cat_rambut', kat: 'salon', nama: 'Salon: Pewarnaan / Smoothing / Balayage Rambut', harga: 420000, cantik: 12, mulus: 4, manis: 10, seksi: 11, ubahWarnaRambut: true, ket: 'Ganti warna rambut baru langsung terlihat di avatar!' },
-    { id: 'facial_klinik', kat: 'klinik', nama: 'Klinik Kecantikan: Facial & Chemical Peeling', harga: 350000, cantik: 12, mulus: 15, manis: 8, seksi: 5, ket: 'Angkat komedo & sel kulit mati secara profesional' },
-    { id: 'body_spa', kat: 'salon', nama: 'Body Spa, Lulur Tradisional & Aromaterapi', harga: 260000, cantik: 8, mulus: 14, manis: 7, seksi: 12, ket: 'Kulit tubuh makin mulus, wangi & stres turun' },
+    /* Kosmetik Khusus Cewek */
+    { id: 'lip_serum', kat: 'kosmetik', nama: 'Lip Balm & Peony Lip Serum Glossy', harga: 68000, cantik: 5, mulus: 3, manis: 8, seksi: 5, ket: 'Bibir lembap merona alami tanpa pecah-pecah' },
+    { id: 'makeup_set', kat: 'kosmetik', nama: 'Set Makeup Daily (Cushion, Lip Tint, Blush)', harga: 245000, cantik: 11, mulus: 5, manis: 12, seksi: 7, ket: 'Tampil segar & mempesona setiap keluar rumah' },
+    { id: 'eyeliner_mascara', kat: 'kosmetik', nama: 'Eyeliner Waterproof & Mascara Lentik', harga: 145000, cantik: 8, mulus: 2, manis: 9, seksi: 7, ket: 'Tatapan mata lebih tajam, lentik & ekspresif' },
+    { id: 'eyeshadow_pal', kat: 'kosmetik', nama: 'Eyeshadow Palette Natural Nude & Shimmer', harga: 189000, cantik: 9, mulus: 3, manis: 10, seksi: 8, ket: 'Riasan mata hangat menawan untuk hangout' },
+    /* Klinik Estetika */
+    { id: 'facial_klinik', kat: 'klinik', unisex: true, nama: 'Klinik Kecantikan: Facial Detox & Peeling', harga: 350000, cantik: 12, mulus: 15, manis: 8, seksi: 5, ket: 'Angkat komedo & sel kulit mati secara profesional' },
+    { id: 'infus_whitening', kat: 'klinik', nama: 'Klinik Estetika: Infus Booster Vit C & Kolagen', harga: 650000, cantik: 14, mulus: 17, manis: 10, seksi: 9, ket: 'Cerahkan rona kulit seluruh tubuh secara merata' },
     { id: 'laser_glow', kat: 'klinik', nama: 'Klinik Estetika: Treatment Laser Pico Glowing', harga: 1250000, cantik: 20, mulus: 22, manis: 14, seksi: 12, ket: 'Perawatan estetika premium bikin kulit sebening kaca' }
   ];
   function siapkanKecantikan(S) {
@@ -2608,10 +2636,11 @@
   }
   function rawatKecantikan(S, itemId, opsiStyle) {
     var isCewek = !!(S && S.profil && S.profil.gender === 'cewek');
-    var it = KATALOG_KECANTIKAN.filter(function (x) { return x.id === itemId; })[0];
+    var reqId = itemId === 'salon_potong' ? 'potong_rambut' : itemId === 'salon_cat' ? 'cat_rambut' : itemId;
+    var it = KATALOG_KECANTIKAN.filter(function (x) { return x.id === reqId; })[0];
     if (!it) return 'Layanan / produk kecantikan tidak ditemukan.';
-    if (!isCewek && !it.ubahRambut && !it.ubahWarnaRambut) return 'Menu perawatan kecantikan ini khusus karakter perempuan.';
-    var hargaPakai = (!isCewek && it.ubahRambut) ? 45000 : it.harga;
+    if (!isCewek && !it.unisex && !it.ubahRambut && !it.ubahWarnaRambut) return 'Menu perawatan kecantikan ini khusus karakter perempuan.';
+    var hargaPakai = (!isCewek && it.ubahRambut) ? 45000 : (!isCewek && it.ubahWarnaRambut ? 220000 : it.harga);
     var by = g.KK_UANG.bayarPilihan(S, hargaPakai, 'Salon/Barbershop: ' + it.nama, S._metodeBayar || 'dompet');
     if (by !== true && !S._metodeBayar) by = g.KK_UANG.bayarPilihan(S, hargaPakai, 'Salon/Barbershop: ' + it.nama, 'bank');
     if (by !== true) return by;
@@ -2623,9 +2652,9 @@
       k.manis = Math.min(100, (k.manis || 60) + (it.manis || 0));
       k.seksi = Math.min(100, (k.seksi || 55) + (it.seksi || 0));
       k.terakhirHari = S.hari || 0;
-      if (itemId === 'sunscreen50') k.sunscreenHari = S.hari || 0;
+      if (it.id === 'sunscreen50') k.sunscreenHari = S.hari || 0;
     }
-    if (it.kat === 'salon' && g.KK_HIDUP && g.KK_HIDUP.ubahStres) g.KK_HIDUP.ubahStres(S, -12);
+    if ((it.kat === 'salon' || it.kat === 'barber') && g.KK_HIDUP && g.KK_HIDUP.ubahStres) g.KK_HIDUP.ubahStres(S, -12);
     var extraTeks = '';
     if (it.ubahRambut && opsiStyle) {
       S.profil = S.profil || {};
@@ -2633,20 +2662,22 @@
       S.profil.tampilan.rambut = opsiStyle;
       if (S.tampilan) S.tampilan.rambut = opsiStyle;
       S.rambutPotongHari = S.hari || 0;
-      extraTeks = ' Gaya rambut baru (' + opsiStyle + ') langsung diterapkan ke avatar (akan tumbuh memanjang alami dalam 45 hari kalender)!';
+      S.rambutTumbuhCm = 0;
+      extraTeks = ' Gaya rambut baru (' + opsiStyle + ') diterapkan & panjang tambahan di-reset (tumbuh alami ~1,5 cm/bulan)!';
     }
     if (it.ubahWarnaRambut && opsiStyle) {
       S.profil = S.profil || {};
       S.profil.tampilan = S.profil.tampilan || {};
       S.profil.tampilan.warnaRambut = opsiStyle;
       if (S.tampilan) S.tampilan.warnaRambut = opsiStyle;
-      var wrObj = (N.karakterOpsi && N.karakterOpsi.warnaRambut || []).filter(function (w) { return w.id === opsiStyle; })[0];
+      var edWr = (g.KK_KARAKTER_ED && g.KK_KARAKTER_ED.WARNA_RAMBUT) || [];
+      var wrObj = (N.karakterOpsi && N.karakterOpsi.warnaRambut || []).concat(edWr).filter(function (w) { return w.id === opsiStyle; })[0];
       if (wrObj) { S.profil.tampilan.rambutHex = wrObj.hex; if (S.tampilan) S.tampilan.rambutHex = wrObj.hex; }
-      extraTeks = ' Warna rambut baru langsung diterapkan ke avatar!';
+      extraTeks = ' Warna rambut baru langsung terlihat di avatar!';
     }
     return {
       ok: true,
-      jenisAnim: (it.ubahRambut || it.ubahWarnaRambut || it.kat === 'salon') ? 'salon' : null,
+      jenisAnim: (it.ubahRambut || it.ubahWarnaRambut || it.kat === 'salon' || it.kat === 'barber') ? 'salon' : null,
       skor: skorKecantikan(S),
       teks: (isCewek ? '💅 ' : '💈 ') + it.nama + ' selesai (' + rp(hargaPakai) + ')!' + (isCewek ? (' Skor Pesona kini ' + skorKecantikan(S) + '/100.') : '') + extraTeks
     };
@@ -3156,11 +3187,11 @@
   }
   /* ---------- P87 (Ide #1, #2, #3, #9, #10): Kebutuhan Rumah Habis Pakai, Laundry, Jas Hujan, E-Toll, Kasbon Warung & Pinjol ---------- */
   var KATALOG_KEBUTUHAN_RUMAH = [
-    { id: 'galon_isi', jenis: 'galon', isi: 19, nama: 'Isi Ulang Air Galon RO 19L', harga: 6000, ket: '19 porsi air minum bersih di rumah' },
-    { id: 'galon_aqua', jenis: 'galon', isi: 22, nama: 'Galon Aqua / Le Minerale Asli 19L', harga: 22000, sehat: 2, ket: 'Air mineral pegunungan segar (+kesehatan)' },
-    { id: 'gas_lpg3', jenis: 'lpg', isi: 15, nama: 'Tabung Gas LPG 3kg (Melon)', harga: 22000, ket: 'Untuk 15× memasak dengan kompor gas di dapur' },
-    { id: 'sabun_sampo', jenis: 'sabun', isi: 20, nama: 'Paket Sabun Mandi, Sampo & Odol', harga: 35000, ket: 'Stok 20× mandi wangi & segar maksimal' },
-    { id: 'deterjen', jenis: 'deterjen', isi: 12, nama: 'Deterjen Cair & Pewangi Pakaian', harga: 25000, ket: 'Stok 12× mencuci baju kotor di rumah' }
+    { id: 'galon_isi', jenis: 'galon', isi: 19, satuan: 'gelas', nama: 'Isi Ulang Air Galon RO 19L', harga: 6000, ket: '19 gelas air minum bersih di rumah' },
+    { id: 'galon_aqua', jenis: 'galon', isi: 22, satuan: 'gelas', nama: 'Galon Aqua / Le Minerale Asli 19L', harga: 22000, sehat: 2, ket: '22 gelas air mineral pegunungan (+kesehatan)' },
+    { id: 'gas_lpg3', jenis: 'lpg', isi: 15, satuan: '× masak', nama: 'Tabung Gas LPG 3kg (Melon)', harga: 22000, ket: 'Untuk 15× memasak dengan kompor gas di dapur' },
+    { id: 'sabun_sampo', jenis: 'sabun', isi: 20, satuan: '× mandi', nama: 'Paket Sabun Mandi, Sampo & Odol', harga: 35000, ket: 'Stok 20× mandi wangi & segar maksimal' },
+    { id: 'deterjen', jenis: 'deterjen', isi: 12, satuan: '× cuci', nama: 'Deterjen Cair & Pewangi Pakaian', harga: 25000, ket: 'Stok 12× mencuci baju kotor di rumah' }
   ];
   function siapkanKebutuhanRumah(S) {
     if (!S) return { galon: 19, lpg: 12, sabun: 18, deterjen: 10 };
@@ -3177,7 +3208,8 @@
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + it.harga;
     kb[it.jenis] = (kb[it.jenis] || 0) + it.isi;
     if (it.sehat && S.diri) S.diri.kesehatan = batas((S.diri.kesehatan || 85) + it.sehat);
-    return { ok: true, teks: '🛒 ' + it.nama + ' (' + rp(it.harga) + ') dibeli! Stok ' + it.jenis.toUpperCase() + ' kini: ' + kb[it.jenis] + '× pakai.' };
+    var sat = it.satuan || '× pakai';
+    return { ok: true, teks: '🛒 ' + it.nama + ' (' + rp(it.harga) + ') dibeli! Stok ' + it.jenis.toUpperCase() + ' kini: ' + kb[it.jenis] + ' ' + sat + '.' };
   }
   function cuciBajuSendiri(S) {
     if (!S || !S.diri) return 'Data karakter belum siap.';
@@ -3784,28 +3816,20 @@
       kabar.push('Kondisi badanmu pulih dari ' + S.diri.sakit.nama + '.');
       S.diri.sakit = null;
     }
-    /* P87 (Tambahan #2): Pertumbuhan rambut alami mengikuti waktu asli kalender (setiap 45 hari kalender memanjang 1 tahap) */
+    /* P88: Pertumbuhan rambut alami bertahap tiap hari (~0.045–0.062 cm/hari ≈ 1.35–1.85 cm/bulan), tidak melompat tiba-tiba */
     if (S.rambutPotongHari == null) S.rambutPotongHari = nBaru;
-    if (nBaru - S.rambutPotongHari >= 45) {
-      S.rambutPotongHari = nBaru;
-      var tpR = (S.profil && S.profil.tampilan) || S.tampilan;
-      var gCharR = (S.profil && S.profil.gender) || 'cowok';
-      if (tpR && tpR.rambut && tpR.rambut !== 'hijab' && tpR.rambut !== 'peci') {
-        var rLama = tpR.rambut, rBaru = rLama;
-        if (gCharR === 'cewek') {
-          if (rLama === 'bob') rBaru = 'sebahu';
-          else if (rLama === 'sebahu' || rLama === 'poni') rBaru = 'panjang';
-          else if (rLama === 'kuncir') rBaru = 'gelombang';
-        } else {
-          if (rLama === 'buzz') rBaru = 'crew';
-          else if (rLama === 'crew' || rLama === 'spiky') rBaru = 'rapi';
-          else if (rLama === 'rapi' || rLama === 'sidepart') rBaru = 'undercut';
-        }
-        if (rBaru !== rLama) {
-          tpR.rambut = rBaru;
-          if (S.tampilan) S.tampilan.rambut = rBaru;
-          kabar.push('✂️ Rambutmu sudah tumbuh semakin panjang setelah 45 hari! Kunjungi Salon / Barbershop jika ingin merapikan atau ganti gaya.');
-        }
+    if (S.rambutTumbuhCm == null) S.rambutTumbuhCm = 0;
+    var tpR = (S.profil && S.profil.tampilan) || S.tampilan;
+    var gCharR = (S.profil && S.profil.gender) || 'cowok';
+    if (tpR && tpR.rambut !== 'hijab' && tpR.rambut !== 'peci') {
+      var lamaCm = Number(S.rambutTumbuhCm) || 0;
+      var maksCm = gCharR === 'cewek' ? 28 : 6.5;
+      var selisihHr = Math.max(1, Math.min(7, nBaru - nLama));
+      var tumbuhHari = selisihHr * (0.045 + Math.random() * 0.017);
+      var baruCm = Math.min(maksCm, Math.round((lamaCm + tumbuhHari) * 100) / 100);
+      S.rambutTumbuhCm = baruCm;
+      if (Math.floor(lamaCm / 3) < Math.floor(baruCm / 3) && baruCm >= 3) {
+        kabar.push('✂️ Rambutmu terus memanjang alami (+' + baruCm.toFixed(1).replace('.', ',') + ' cm). Bisa dirapikan kapan saja di ' + (gCharR === 'cowok' ? 'Barbershop.' : 'Salon.'));
       }
     }
     /* P87 (Ide #2): Tumpukan baju kotor harian + dampak jika terlalu banyak belum dicuci */

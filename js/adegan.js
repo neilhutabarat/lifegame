@@ -1696,6 +1696,9 @@
     }
     var gayaStr = (typeof tp.rambut === 'string') ? tp.rambut : '';
     var isHijab = !isBoy && gayaStr === 'hijab';
+    var growCm = Math.max(0, Number(tp.ekstraCm || o.ekstraCm || 0));
+    var pxGrow = !isBoy ? Math.min(34, growCm * 1.35) : 0;
+    var pxBoyGrow = isBoy ? Math.min(3.8, growCm * 0.55) : 0;
     var MAP_R_CEWEK = { sebahu: 4, wolfcut: 7, bob: 12, poni: 14, hime: 16, panjang: 20, gelombang: 24, kuncir: 0, twintail: 22, kepang: 25, bun: 28, hijab: 20 };
     var idR = (!isBoy && tp.rambut != null)
       ? (!isNaN(parseInt(tp.rambut, 10)) ? (parseInt(tp.rambut, 10) % 30) : (MAP_R_CEWEK[gayaStr] != null ? MAP_R_CEWEK[gayaStr] : 20))
@@ -1739,7 +1742,8 @@
       c.closePath(); c.fill(); c.stroke();
     } else if (!isBoy) {
       c.fillStyle = wrObj.hex; c.strokeStyle = INK; c.lineWidth = 1.15;
-      var lenB = idR < 10 ? -83 : idR < 20 ? -96 : -54; /* 0-9 sebahu, 10-19 bob pendek, 20-29 panjang */
+      var baseLenB = idR < 10 ? -83 : idR < 20 ? -96 : -54; /* 0-9 sebahu, 10-19 bob pendek, 20-29 panjang */
+      var lenB = Math.min(-18, baseLenB + pxGrow);
       var wB = idR < 10 ? 17.5 : idR < 20 ? 16.0 : 19.0;
       if (idR !== 28 && idR !== 21) { /* selain messy bun / high ponytail */
         c.beginPath();
@@ -1756,13 +1760,14 @@
         c.moveTo(12, -104); c.quadraticCurveTo(14, (-104 + lenB) * 0.5, 12, lenB - 4);
         c.stroke();
       }
-      /* Twin-tails (22, 23) atau Kepang dua (25) */
+      /* Twin-tails (22, 23) atau Kepang dua (25) — ikut memanjang halus seiring pertumbuhan cm */
       if (idR === 22 || idR === 23 || idR === 25) {
         var ty = idR === 22 ? -116 : -100;
+        var twinLen = 44 + Math.min(22, pxGrow * 0.72);
         [-1, 1].forEach(function (sd) {
           c.save(); c.translate(sd * 15, ty); c.rotate(sd * tailSway * 0.7);
           c.fillStyle = wrObj.hex; c.strokeStyle = INK; c.lineWidth = 1.1;
-          c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(sd * 14, 14, sd * 8, 44); c.quadraticCurveTo(sd * 2, 48, 0, 38); c.closePath(); c.fill(); c.stroke();
+          c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(sd * 14, 14, sd * 8, twinLen); c.quadraticCurveTo(sd * 2, twinLen + 4, 0, twinLen - 6); c.closePath(); c.fill(); c.stroke();
           c.fillStyle = '#fb7185'; c.beginPath(); c.arc(0, 0, 2.4, 0, Math.PI * 2); c.fill();
           c.restore();
         });
@@ -1798,18 +1803,23 @@
         c.closePath(); c.fill();
         c.beginPath(); c.moveTo(5.5 * tb.paha, -2); c.lineTo(4.9 * tb.paha + swing * 0.22, 14.5); c.quadraticCurveTo(swing * 0.22, 16, -4.9 * tb.paha + swing * 0.22, 14.5); c.lineTo(-5.5 * tb.paha, -2); c.stroke();
       } else if (botWear !== 'none') {
-        var pCol = customBotCol || (botWear === 'jeans' ? (dark ? '#25446b' : '#315b8e') : botWear === 'cargo' ? (dark ? '#4b5320' : '#5f6a2e') : botWear === 'chino' ? (dark ? '#9a7b4f' : '#b89463') : botWear === 'jogger' ? (dark ? '#334155' : '#475569') : (dark ? '#2b303a' : '#3c4352'));
+        var pCol = customBotCol || (botWear === 'jeans' ? (dark ? '#25446b' : '#315b8e') : botWear === 'cargo' ? (dark ? '#4b5320' : '#5f6a2e') : botWear === 'chino' ? (dark ? '#9a7b4f' : '#b89463') : botWear === 'jogger' ? (dark ? '#334155' : '#475569') : botWear === 'kulot' ? (dark ? '#574238' : '#785a4a') : botWear === 'training' ? (dark ? '#0f172a' : '#1e293b') : (dark ? '#2b303a' : '#3c4352'));
+        var widBot = botWear === 'kulot' ? 1.85 : 0;
         c.fillStyle = pCol;
         c.beginPath();
         c.moveTo(-5.5 * tb.paha, -4); c.lineTo(5.5 * tb.paha, -4);
-        c.bezierCurveTo(5.6 * tb.paha, 12, 4.4 * tb.paha + swing * 0.4, 28, 3.3 + swing * 0.68, 44);
-        c.lineTo(-3.3 + swing * 0.68, 44);
-        c.bezierCurveTo(-4.4 * tb.paha + swing * 0.4, 28, -5.6 * tb.paha, 12, -5.5 * tb.paha, -4);
+        c.bezierCurveTo(5.6 * tb.paha, 12, (4.4 + widBot * 0.5) * tb.paha + swing * 0.4, 28, 3.3 + widBot + swing * 0.68, 44);
+        c.lineTo(-3.3 - widBot + swing * 0.68, 44);
+        c.bezierCurveTo((-4.4 - widBot * 0.5) * tb.paha + swing * 0.4, 28, -5.6 * tb.paha, 12, -5.5 * tb.paha, -4);
         c.closePath(); c.fill();
+        if (botWear === 'training') {
+          c.strokeStyle = 'rgba(255,255,255,0.65)'; c.lineWidth = 0.9;
+          c.beginPath(); c.moveTo((dark ? -4.2 : 4.2) * tb.paha, -2); c.lineTo((dark ? -2.8 : 2.8) + swing * 0.68, 43); c.stroke();
+        }
         c.beginPath();
-        c.moveTo(5.5 * tb.paha, -2); c.bezierCurveTo(5.6 * tb.paha, 12, 4.4 * tb.paha + swing * 0.4, 28, 3.3 + swing * 0.68, 44);
-        c.lineTo(-3.3 + swing * 0.68, 44);
-        c.bezierCurveTo(-4.4 * tb.paha + swing * 0.4, 28, -5.6 * tb.paha, 12, -5.5 * tb.paha, -2);
+        c.moveTo(5.5 * tb.paha, -2); c.bezierCurveTo(5.6 * tb.paha, 12, (4.4 + widBot * 0.5) * tb.paha + swing * 0.4, 28, 3.3 + widBot + swing * 0.68, 44);
+        c.lineTo(-3.3 - widBot + swing * 0.68, 44);
+        c.bezierCurveTo((-4.4 - widBot * 0.5) * tb.paha + swing * 0.4, 28, -5.6 * tb.paha, 12, -5.5 * tb.paha, -2);
         c.stroke();
       }
 
@@ -1832,7 +1842,7 @@
       : topWear === 'kaos' ? (isBoy ? '#3b82f6' : '#fbcfe8')
       : topWear === 'kemeja' ? '#f8fafc'
       : (isBoy ? '#1e293b' : '#334155');
-    var shortSlv = (topWear === 'none' || topWear === 'kaos' || topWear === 'polo' || topWear === 'crop');
+    var shortSlv = (topWear === 'none' || topWear === 'kaos' || topWear === 'polo' || topWear === 'crop' || topWear === 'jersey');
     function drawArm(tx, rot) {
       c.save(); c.translate(tx, -86 + breath * 0.5); c.rotate(rot);
       var aw = 3.0 * tb.lengan;
@@ -1904,8 +1914,8 @@
     }
 
     if (botWear !== 'none') {
-      var wCol = customBotCol || (botWear === 'jeans' ? '#315b8e' : botWear === 'pendek' ? (isBoy ? '#475569' : '#4f7396') : botWear === 'cargo' ? '#5f6a2e' : botWear === 'chino' ? '#b89463' : botWear === 'rok' ? '#be185d' : '#3c4352');
-      var legEdge = isBoy ? 11.1 : (botWear === 'rok' ? 14.5 : 10.6);
+      var wCol = customBotCol || (botWear === 'jeans' ? '#315b8e' : botWear === 'pendek' ? (isBoy ? '#475569' : '#4f7396') : botWear === 'cargo' ? '#5f6a2e' : botWear === 'chino' ? '#b89463' : botWear === 'rok' ? '#be185d' : botWear === 'kulot' ? '#785a4a' : botWear === 'training' ? '#1e293b' : '#3c4352');
+      var legEdge = isBoy ? 11.1 : (botWear === 'rok' || botWear === 'kulot' ? 14.5 : 10.6);
       c.fillStyle = wCol; c.strokeStyle = INK; c.lineWidth = 1.1;
       c.beginPath();
       if (isBoy) {
@@ -1935,35 +1945,45 @@
       c.restore();
     }
 
-    if (topWear === 'kaos' || topWear === 'polo' || topWear === 'crop' || topWear === 'hoodie' || topWear === 'sweater' || topWear === 'dress') {
+    if (topWear === 'kaos' || topWear === 'polo' || topWear === 'crop' || topWear === 'hoodie' || topWear === 'sweater' || topWear === 'dress' || topWear === 'tunik' || topWear === 'jersey') {
       c.fillStyle = customTopCol || (isBoy ? '#3b82f6' : '#fbcfe8'); c.strokeStyle = INK; c.lineWidth = 1.15;
-      var yBawahTop = topWear === 'crop' ? -63 : topWear === 'dress' ? -24 : (isBoy ? -53 : -37.5);
+      var yBawahTop = topWear === 'crop' ? -63 : topWear === 'dress' ? -24 : topWear === 'tunik' ? -30 : (isBoy ? -53 : -37.5);
       c.beginPath();
       if (isBoy) {
         c.moveTo(-4.8, -92); c.lineTo(4.8, -92); c.quadraticCurveTo(14.0, -90.5, 15.2, -83.5);
         c.lineTo(13.2, yBawahTop); c.quadraticCurveTo(0, yBawahTop + 1, -13.2, yBawahTop); c.lineTo(-15.2, -83.5); c.quadraticCurveTo(-14.0, -90.5, -4.8, -92);
       } else {
+        var widBawah = (topWear === 'dress' || topWear === 'tunik') ? 19.2 : 17.0;
         c.moveTo(-4.5, -92); c.lineTo(4.5, -92); c.quadraticCurveTo(12.2, -90.5, 14.2, -83.0);
-        c.bezierCurveTo(16.6, -73, 16.4, -54, topWear === 'dress' ? 19.5 : 17.0, yBawahTop); c.quadraticCurveTo(8, yBawahTop + 2.3, 0, yBawahTop + 1.0);
-        c.quadraticCurveTo(-8, yBawahTop + 2.3, -(topWear === 'dress' ? 19.5 : 17.0), yBawahTop); c.bezierCurveTo(-16.4, -54, -16.6, -73, -14.2, -83.0); c.quadraticCurveTo(-12.2, -90.5, -4.5, -92);
+        c.bezierCurveTo(16.6, -73, 16.4, -54, widBawah, yBawahTop); c.quadraticCurveTo(8, yBawahTop + 2.3, 0, yBawahTop + 1.0);
+        c.quadraticCurveTo(-8, yBawahTop + 2.3, -widBawah, yBawahTop); c.bezierCurveTo(-16.4, -54, -16.6, -73, -14.2, -83.0); c.quadraticCurveTo(-12.2, -90.5, -4.5, -92);
       }
       c.closePath(); c.fill(); c.stroke();
       if (topWear === 'hoodie') {
         c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.1;
         c.beginPath(); c.moveTo(-3, -88); c.lineTo(-3, -76); c.moveTo(3, -88); c.lineTo(3, -76); c.stroke();
         c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(-7.5, -66, 15, 8);
+      } else if (topWear === 'jersey') {
+        c.fillStyle = 'rgba(255,255,255,0.28)';
+        c.fillRect(-12, -74, 24, 3.2);
+        c.fillStyle = 'rgba(255,255,255,0.72)';
+        c.beginPath(); c.arc(6.5, -81, 2.1, 0, Math.PI * 2); c.fill();
+      } else if (topWear === 'tunik') {
+        c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 0.9;
+        c.beginPath(); c.moveTo(0, -88); c.lineTo(0, yBawahTop + 2); c.stroke();
       }
       if (!isBoy) drawSoftBustShade('rgba(0,0,0,0.14)', 'rgba(255,255,255,0.28)');
       c.fillStyle = klObj.mid; c.beginPath(); c.arc(0, -91.5, 4.5, 0, Math.PI); c.fill(); c.stroke();
-    } else if (topWear === 'kemeja' || topWear === 'flanel' || topWear === 'batik') {
-      c.fillStyle = customTopCol || (topWear === 'batik' ? '#7c2d12' : topWear === 'flanel' ? '#991b1b' : '#f8fafc'); c.strokeStyle = INK; c.lineWidth = 1.15;
+    } else if (topWear === 'kemeja' || topWear === 'flanel' || topWear === 'batik' || topWear === 'koko' || topWear === 'kebaya') {
+      c.fillStyle = customTopCol || (topWear === 'batik' ? '#7c2d12' : topWear === 'flanel' ? '#991b1b' : topWear === 'koko' ? '#f8fafc' : topWear === 'kebaya' ? '#be185d' : '#f8fafc'); c.strokeStyle = INK; c.lineWidth = 1.15;
       c.beginPath();
       if (isBoy) {
         c.moveTo(-4.8, -92); c.lineTo(4.8, -92); c.quadraticCurveTo(14.2, -90.5, 15.5, -83.5);
         c.lineTo(13.2, -52); c.quadraticCurveTo(0, -51, -13.2, -52); c.lineTo(-15.5, -83.5); c.quadraticCurveTo(-14.2, -90.5, -4.8, -92);
       } else {
+        var yKeb = topWear === 'kebaya' ? -43 : -55;
         c.moveTo(-4.0, -92); c.lineTo(4.0, -92); c.quadraticCurveTo(11.0, -90.5, 12.8, -83.5);
-        c.bezierCurveTo(14.8, -76, 12.6, -69, 9.4, -55); c.quadraticCurveTo(0, -53.5, -9.4, -55);
+        c.bezierCurveTo(14.8, -76, 12.6, -69, 9.4, yKeb); c.quadraticCurveTo(0, yKeb + 1.5, -9.4, yKeb);
         c.bezierCurveTo(-12.6, -69, -14.8, -76, -12.8, -83.5); c.quadraticCurveTo(-11.0, -90.5, -4.0, -92);
       }
       c.closePath(); c.fill(); c.stroke();
@@ -1973,13 +1993,20 @@
       } else if (topWear === 'batik') {
         c.fillStyle = 'rgba(251,191,36,.42)';
         for (var bi = -8; bi <= 8; bi += 5) { c.beginPath(); c.arc(bi, -76, 1.5, 0, Math.PI * 2); c.arc(bi, -64, 1.5, 0, Math.PI * 2); c.fill(); }
+      } else if (topWear === 'koko') {
+        c.fillStyle = 'rgba(217,170,70,0.45)'; c.fillRect(-2.4, -89, 4.8, 22);
+      } else if (topWear === 'kebaya') {
+        c.fillStyle = 'rgba(253,224,71,0.52)';
+        c.beginPath(); c.moveTo(-3.2, -88); c.lineTo(3.2, -88); c.lineTo(2.0, -45); c.lineTo(-2.0, -45); c.closePath(); c.fill();
       }
       if (!isBoy) drawSoftBustShade('rgba(100,116,139,0.18)', 'rgba(255,255,255,0.38)');
       c.strokeStyle = 'rgba(15,23,42,.35)'; c.lineWidth = 1.0; c.beginPath(); c.moveTo(0, -87); c.lineTo(0, -55); c.stroke();
-      c.fillStyle = 'rgba(255,255,255,.78)'; c.strokeStyle = INK; c.lineWidth = 0.9;
-      c.beginPath(); c.moveTo(0, -86); c.lineTo(-5.5, -90.5); c.lineTo(-4.5, -83); c.closePath(); c.fill(); c.stroke();
-      c.beginPath(); c.moveTo(0, -86); c.lineTo(5.5, -90.5); c.lineTo(4.5, -83); c.closePath(); c.fill(); c.stroke();
-    } else if (topWear === 'formal' || topWear === 'driver' || topWear === 'jaket' || topWear === 'cardigan') {
+      if (topWear !== 'koko' && topWear !== 'kebaya') {
+        c.fillStyle = 'rgba(255,255,255,.78)'; c.strokeStyle = INK; c.lineWidth = 0.9;
+        c.beginPath(); c.moveTo(0, -86); c.lineTo(-5.5, -90.5); c.lineTo(-4.5, -83); c.closePath(); c.fill(); c.stroke();
+        c.beginPath(); c.moveTo(0, -86); c.lineTo(5.5, -90.5); c.lineTo(4.5, -83); c.closePath(); c.fill(); c.stroke();
+      }
+    } else if (topWear === 'formal' || topWear === 'driver' || topWear === 'jaket' || topWear === 'cardigan' || topWear === 'rompi') {
       c.fillStyle = topWear === 'driver' ? '#0f766e' : (customTopCol || (isBoy ? '#1e293b' : '#334155')); c.strokeStyle = INK; c.lineWidth = 1.15;
       c.beginPath();
       if (isBoy) {
@@ -2031,17 +2058,19 @@
 
     if (!isBoy && (idR === 0 || idR === 5 || idR === 21 || idR === 28)) {
       var sideP = idR === 5 ? -1 : 1;
+      var tailEx = Math.min(22, pxGrow * 0.72);
       c.save(); c.translate(sideP * (idR === 21 || idR === 28 ? 0 : 13), idR === 28 ? -24 : -17); c.rotate(sideP * tailSway);
       c.fillStyle = wrObj.hex; c.strokeStyle = INK; c.lineWidth = 1.15;
       if (idR === 28) {
-        c.beginPath(); c.arc(0, 0, 7.5, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.beginPath(); c.arc(0, 0, 7.5 + Math.min(2.2, pxGrow * 0.08), 0, Math.PI * 2); c.fill(); c.stroke();
       } else {
+        var tLen = (idR === 21 ? 34 : 26) + tailEx;
         c.beginPath();
-        c.moveTo(0, 0); c.bezierCurveTo(sideP * 13, -6, sideP * 21, 6, sideP * 17, idR === 21 ? 34 : 26);
-        c.quadraticCurveTo(sideP * 13, idR === 21 ? 40 : 33, sideP * 7.5, idR === 21 ? 34 : 27);
+        c.moveTo(0, 0); c.bezierCurveTo(sideP * 13, -6, sideP * 21, 6, sideP * 17, tLen);
+        c.quadraticCurveTo(sideP * 13, tLen + 6, sideP * 7.5, tLen);
         c.bezierCurveTo(sideP * 9.5, 15, sideP * 4, 7.5, -sideP * 1.8, 2.8); c.closePath(); c.fill(); c.stroke();
         c.strokeStyle = wrObj.hi; c.lineWidth = 1.35;
-        c.beginPath(); c.moveTo(sideP * 5.5, 2); c.quadraticCurveTo(sideP * 13, 8, sideP * 12, 17); c.stroke();
+        c.beginPath(); c.moveTo(sideP * 5.5, 2); c.quadraticCurveTo(sideP * 13, 8, sideP * 12, Math.min(34, 17 + tailEx * 0.55)); c.stroke();
       }
       c.fillStyle = '#fb7185'; c.strokeStyle = INK; c.lineWidth = 0.85;
       c.beginPath(); c.ellipse(-sideP * 1, 0, 3.8, 2.2, -sideP * 0.5, 0, Math.PI * 2); c.fill(); c.stroke();
@@ -2158,22 +2187,22 @@
         _rrAnime(c, -13.5, -26, 27, 13, 3, '#17191d', INK);
       } else if (gayaStr === 'buzz') {
         c.beginPath();
-        c.moveTo(-13.8, -5); c.bezierCurveTo(-14, -18, -7, -21.5, 0, -21.5); c.bezierCurveTo(7, -21.5, 14, -18, 13.8, -5);
-        c.quadraticCurveTo(0, -13, -13.8, -5); c.closePath(); c.fill(); c.stroke();
+        c.moveTo(-13.8, -5); c.bezierCurveTo(-14, -18 - pxBoyGrow * 0.55, -7, -21.5 - pxBoyGrow * 0.7, 0, -21.5 - pxBoyGrow * 0.7); c.bezierCurveTo(7, -21.5 - pxBoyGrow * 0.7, 14, -18 - pxBoyGrow * 0.55, 13.8, -5);
+        c.quadraticCurveTo(0, -13 + pxBoyGrow * 0.35, -13.8, -5); c.closePath(); c.fill(); c.stroke();
       } else if (gayaStr === 'pompadour' || gayaStr === 'spiky') {
         c.beginPath();
-        c.moveTo(-14.5, -2); c.bezierCurveTo(-17, -15, -12, -28, 1, -29); c.quadraticCurveTo(13, -28, 15.5, -14);
-        c.lineTo(14.5, -2); c.lineTo(11, -9); c.quadraticCurveTo(0, -13, -11, -8); c.closePath(); c.fill(); c.stroke();
+        c.moveTo(-14.5, -2); c.bezierCurveTo(-17, -15, -12, -28 - pxBoyGrow, 1, -29 - pxBoyGrow); c.quadraticCurveTo(13, -28 - pxBoyGrow, 15.5, -14);
+        c.lineTo(14.5, -2); c.lineTo(11, -9 + pxBoyGrow * 0.35); c.quadraticCurveTo(0, -13 + pxBoyGrow * 0.45, -11, -8 + pxBoyGrow * 0.35); c.closePath(); c.fill(); c.stroke();
       } else {
         c.beginPath();
-        c.moveTo(-14.6, -1.5);
-        c.bezierCurveTo(-16.5, -13, -13.5, -24.5, -3.5, -26.5);
-        c.quadraticCurveTo(2.5, -27.8, 9.5, -24.8);
-        c.bezierCurveTo(16.2, -21.5, 16.5, -11, 14.6, -1.5);
-        c.lineTo(13.0, -5.5);
-        c.quadraticCurveTo(9.2, -11.8, 3.8, -6.2);
-        c.quadraticCurveTo(0.2, -12.2, -4.2, -6.0);
-        c.quadraticCurveTo(-9.5, -10.8, -13.0, -5.0);
+        c.moveTo(-14.6, -1.5 + pxBoyGrow * 0.35);
+        c.bezierCurveTo(-16.5 - pxBoyGrow * 0.2, -13, -13.5, -24.5 - pxBoyGrow * 0.85, -3.5, -26.5 - pxBoyGrow * 0.85);
+        c.quadraticCurveTo(2.5, -27.8 - pxBoyGrow * 0.85, 9.5, -24.8 - pxBoyGrow * 0.85);
+        c.bezierCurveTo(16.2 + pxBoyGrow * 0.2, -21.5, 16.5, -11, 14.6, -1.5 + pxBoyGrow * 0.35);
+        c.lineTo(13.0, -5.5 + pxBoyGrow * 0.35);
+        c.quadraticCurveTo(9.2, -11.8 + pxBoyGrow * 0.45, 3.8, -6.2 + pxBoyGrow * 0.45);
+        c.quadraticCurveTo(0.2, -12.2 + pxBoyGrow * 0.45, -4.2, -6.0 + pxBoyGrow * 0.45);
+        c.quadraticCurveTo(-9.5, -10.8 + pxBoyGrow * 0.45, -13.0, -5.0 + pxBoyGrow * 0.35);
         c.closePath(); c.fill(); c.stroke();
       }
       c.strokeStyle = wrObj.hi; c.lineWidth = 1.25; c.lineCap = 'round';
@@ -2190,22 +2219,24 @@
       c.lineTo(14, 15); c.quadraticCurveTo(0, 19, -14, 15); c.closePath(); c.fill(); c.stroke();
       c.fillStyle = klObj.hex; c.beginPath(); c.ellipse(0, -1, 12.2, 14, 0, 0, Math.PI * 2); c.fill();
     } else {
-      /* 30 Variasi Poni & Rambut Depan Bertekstur Detail */
+      /* 30 Variasi Poni & Rambut Depan Bertekstur Detail (+ pertumbuhan bertahap harian cm) */
       var pStyle = idR % 5; /* 0: poni rapi, 1: belah tengah, 2: side-swept, 3: poni tipis, 4: hime/tirai */
+      var sideEx = Math.min(11, pxGrow * 0.32);
+      var poniEx = Math.min(2.6, pxGrow * 0.09);
       c.fillStyle = wrObj.hex; c.strokeStyle = INK; c.lineWidth = 1.1;
       c.beginPath();
       c.moveTo(-16.5, 0); c.bezierCurveTo(-17.5, -21.5, -8.2, -24.2, 0, -24.2); c.bezierCurveTo(8.2, -24.2, 17.5, -21.5, 16.5, 0);
-      c.lineTo(14.5, 11.5); c.lineTo(11.8, 6.2); c.lineTo(12.0, -3.5);
+      c.lineTo(14.5, 11.5 + sideEx); c.lineTo(11.8, 6.2 + sideEx * 0.6); c.lineTo(12.0, -3.5 + poniEx * 0.5);
       if (pStyle === 1) {
-        c.quadraticCurveTo(6.5, -5.5, 1.5, -10.5); c.lineTo(0, -13.5); c.lineTo(-1.5, -10.5); c.quadraticCurveTo(-6.5, -5.5, -12.0, -3.5);
+        c.quadraticCurveTo(6.5, -5.5 + poniEx, 1.5, -10.5 + poniEx); c.lineTo(0, -13.5 + poniEx); c.lineTo(-1.5, -10.5 + poniEx); c.quadraticCurveTo(-6.5, -5.5 + poniEx, -12.0, -3.5 + poniEx * 0.5);
       } else if (pStyle === 2) {
-        c.quadraticCurveTo(5.0, -7.2, -4.0, -3.5); c.quadraticCurveTo(-8.5, -2.5, -12.0, -3.5);
+        c.quadraticCurveTo(5.0, -7.2 + poniEx, -4.0, -3.5 + poniEx); c.quadraticCurveTo(-8.5, -2.5 + poniEx, -12.0, -3.5 + poniEx * 0.5);
       } else if (pStyle === 3) {
-        c.quadraticCurveTo(6.0, -6.2, 2.0, -4.5); c.lineTo(0, -6.5); c.lineTo(-2.0, -4.5); c.quadraticCurveTo(-6.0, -6.2, -12.0, -3.5);
+        c.quadraticCurveTo(6.0, -6.2 + poniEx, 2.0, -4.5 + poniEx); c.lineTo(0, -6.5 + poniEx); c.lineTo(-2.0, -4.5 + poniEx); c.quadraticCurveTo(-6.0, -6.2 + poniEx, -12.0, -3.5 + poniEx * 0.5);
       } else {
-        c.quadraticCurveTo(6.5, -3.2, 3.0, -4.2); c.quadraticCurveTo(0, -3.0, -3.0, -4.2); c.quadraticCurveTo(-6.5, -3.2, -12.0, -3.5);
+        c.quadraticCurveTo(6.5, -3.2 + poniEx, 3.0, -4.2 + poniEx); c.quadraticCurveTo(0, -3.0 + poniEx, -3.0, -4.2 + poniEx); c.quadraticCurveTo(-6.5, -3.2 + poniEx, -12.0, -3.5 + poniEx * 0.5);
       }
-      c.lineTo(-11.8, 6.2); c.lineTo(-14.5, 11.5); c.closePath(); c.fill(); c.stroke();
+      c.lineTo(-11.8, 6.2 + sideEx * 0.6); c.lineTo(-14.5, 11.5 + sideEx); c.closePath(); c.fill(); c.stroke();
       c.strokeStyle = wrObj.hi; c.lineWidth = 0.85; c.lineCap = 'round';
       c.beginPath();
       c.moveTo(-7.2, -16.5); c.quadraticCurveTo(-7.6, -9.5, -6.8, -4.5);

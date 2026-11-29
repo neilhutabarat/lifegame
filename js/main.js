@@ -81,7 +81,8 @@
       mata: (tp && tp.mata) || def.mata,
       mulut: (tp && tp.mulut) || def.mulut,
       atasan: (tp && tp.atasan && tp.atasan !== 'undefined') ? tp.atasan : 'none',
-      bawahan: (tp && tp.bawahan && tp.bawahan !== 'undefined') ? tp.bawahan : 'none'
+      bawahan: (tp && tp.bawahan && tp.bawahan !== 'undefined') ? tp.bawahan : 'none',
+      ekstraCm: Number(tp && tp.ekstraCm) || 0
     };
     var listR = gender === 'cowok' ? (K.rambutCowok || []) : (K.rambutCewek || []);
     if (listR.length && !listR.some(function (x) { return x.id === out.rambut; })) out.rambut = listR[0].id;
@@ -103,6 +104,7 @@
       atasan: t.atasan || 'none', bawahan: t.bawahan || 'none',
       warnaBaju: (tp && tp.warnaBaju) || null, warnaCelana: (tp && tp.warnaCelana) || null,
       atasanId: (tp && tp.atasanId) || null, bawahanId: (tp && tp.bawahanId) || null,
+      ekstraCm: Number((tp && tp.ekstraCm != null) ? tp.ekstraCm : t.ekstraCm) || 0,
       skorCantik: skorC
     };
   }
@@ -630,7 +632,8 @@
       if (S.usaha.berhentiSewa) {
         b.hidden = true;
       } else {
-        var siapTidur = S.fase === 'malam' || (S.menit % 1440) >= 1080 || (S.ojek && S.ojek.hariIni && S.ojek.hariIni.trip > 0);
+        var bolehTdr = (!DIRI.bolehTidurSekarang || DIRI.bolehTidurSekarang(S).ok);
+        var siapTidur = bolehTdr && (S.fase === 'malam' || (S.menit % 1440) >= 1260 || (S.ojek && S.ojek.hariIni && S.ojek.hariIni.trip > 0));
         b.hidden = false; b.disabled = false;
         b.textContent = siapTidur ? 'Tidur, bangun pukul ' + jam(S.diri.bangun) : 'Berangkat ke kedai';
       }
@@ -720,6 +723,7 @@
   /* ---------- lembar bawah (otomatis pertahankan posisi scroll saat atur apa pun di layar yang sama) ---------- */
   function kunciLembar(nama) {
     if (nama === 'travelDesa') return 'travelDesa|' + (app._trvDesaKey || '');
+    if (nama === 'diri') return 'diri|' + (app._diriView || 'menu');
     if (nama === 'infoLokasi') return 'infoLokasi';
     if (nama !== 'hp') return nama;
     return [
@@ -1401,7 +1405,7 @@
     HIDUP.siapkan(S);
     var items = HIDUP.PAKAIAN.filter(function (p) { return !katList || katList.indexOf(p.kat || 'lokal') >= 0; });
     var itemCoba = app.cobaFashionId ? HIDUP.PAKAIAN.filter(function (x) { return x.id === app.cobaFashionId; })[0] : null;
-    var prevBox = '<div class="karakter-preview" style="margin-bottom:10px;align-items:center">' +
+    var prevBox = '<div class="karakter-preview sticky-prev" style="align-items:center">' +
       '<canvas id="cv-fashion-prev" width="160" height="200" style="width:86px;height:108px;border-radius:12px;background:#e8cfa9;flex-shrink:0;border:1px solid rgba(0,0,0,.14)"></canvas>' +
       '<div style="min-width:0;flex:1">' +
       (itemCoba
@@ -6599,6 +6603,7 @@
     toast('😴 Tidur ' + t.jam.toFixed(1).replace('.', ',') + ' jam · ' + ketBangun + ketKondisi + infoPb, 4000);
   }
   function bukaAturKamarMandi() {
+    app._diriView = 'km';
     var km = DIRI.infoKamarMandi ? DIRI.infoKamarMandi(S) : { mandi: 'centong', wc: 'jongkok', bisaUbah: false };
     var listM = DIRI.ALAT_MANDI || [], listW = DIRI.ALAT_WC || [];
     var mInfo = listM.filter(function (x) { return x.id === km.mandi; })[0] || { nama: 'Bak Mandi & Centong' };
@@ -6623,6 +6628,7 @@
       '<div style="margin-top:10px"><button type="button" class="tombol-lain" data-diri="menuKarakter:1">‹ Kembali ke Menu Karakter</button></div>');
   }
   function bukaAksiKarakterRumah() {
+    app._diriView = 'menu';
     var ag = (S.profil && S.profil.agama) || 'Islam';
     var ikIb = /katolik|kristen|protestan/i.test(ag) ? '⛪' : /hindu/i.test(ag) ? '🛕' : /buddha|konghucu/i.test(ag) ? '🏯' : '🕌';
     var pr = S.profil || { gender: 'cewek', tglLahir: '2000-05-15' };
@@ -6639,6 +6645,8 @@
     var mnPct = Math.round(d.minum != null ? d.minum : 80);
     var brPct = Math.round(d.kebersihan != null ? d.kebersihan : 85);
     var wcPct = Math.round(d.buangAir != null ? d.buangAir : 15);
+    var bajuKotor = S.bajuKotor || 0;
+    var bolehTdr = !DIRI.bolehTidurSekarang || DIRI.bolehTidurSekarang(S).ok;
     var kartuAksi = function (cmd, ikon, judul, sub, primer) {
       return '<button type="button" class="kartu-item" data-diri="' + cmd + '" style="text-align:left;cursor:pointer' + (primer ? ';border-color:rgba(242,165,22,.6);background:rgba(242,165,22,.08)' : '') + '">' +
         '<div><b>' + ikon + ' ' + esc(judul) + '</b><small>' + esc(sub) + '</small></div></button>';
@@ -6651,24 +6659,36 @@
         '<div style="font-size:11.5px;color:var(--tinta-pudar);font-weight:700;margin-top:2px">🍽️ ' + kyPct + '% · 💧 ' + mnPct + '% · 🧼 ' + brPct + '% · 🚽 ' + wcPct + '%</div>' +
         '<div style="font-size:11.5px;color:var(--tinta-pudar);font-weight:700;margin-top:1px">⚡ ' + Math.round(d.stamina || 0) + '% · ❤️ ' + Math.round(d.kesehatan == null ? 100 : d.kesehatan) + '% · 💞 ' + Math.round(d.hb || 0) + '%</div></div>' +
       '</div>' +
-      '<h3 class="subjudul" style="margin-top:4px">🛁 Kebersihan & Kamar Mandi</h3>' +
+      '<h3 class="subjudul" style="margin-top:4px">🛵 Mulai Kerja & Cari Nafkah</h3>' +
+      '<div class="grid-2">' +
+        kartuAksi('narik:1', '🛵', 'Narik Ojol', bisaMtr ? 'Gojek / Grab Motor online' : 'Buka menu daftar driver', true) +
+        (bisaCar
+          ? kartuAksi('gocar:1', '🚗', 'Narik GoCar', 'Online driver mobil penumpang', true) +
+            kartuAksi('travel:1', '🚐', 'Mulai Travel', 'Antar penumpang antarkota', false) +
+            kartuAksi('app:karier', '💼', 'Kerja Kantor & Karier', 'Lamaran kerja, gaji & promosi', false)
+          : kartuAksi('app:karier', '💼', 'Kerja Kantor & Karier', 'Lamaran kerja, gaji & promosi', false)) +
+      '</div>' +
+      '<h3 class="subjudul">🛁 Kebersihan & Kamar Mandi</h3>' +
       '<div class="grid-2">' +
         kartuAksi('mandi:1', km.mandi === 'bathtub' ? '🛁' : km.mandi === 'shower' ? '🚿' : '🪣', 'Mandi (' + lblMandi + ')', 'Kebersihan ' + brPct + '% → 100% (3×)', brPct < 45) +
         kartuAksi('buangAir:1', '🚽', 'Buang Air (' + lblWc + ')', wcPct >= 60 ? 'Sudah kebelet (' + wcPct + '%)' : 'Kebutuhan WC ' + wcPct + '%', wcPct >= 65) +
-        (diKos ? kartuAksi('aturKm:1', '🛠️', 'Atur Kamar Mandi', km.bisaUbah ? 'Pasang Shower / Bathtub / WC Duduk' : 'Lihat fasilitas kos saat ini', false) : '') +
-        (!diKos ? kartuAksi('wargaSekitar:1', '👥', 'Orang di Sekitarmu', 'Sapa & kenalan warga sekitar', true) : '') +
+        (diKos ? kartuAksi('aturKm:1', '🛠️', 'Atur Kamar Mandi', km.bisaUbah ? 'Pasang Shower / Bathtub / WC Duduk' : 'Lihat fasilitas kos saat ini', false)
+               : kartuAksi('wargaSekitar:1', '👥', 'Orang di Sekitarmu', 'Sapa & kenalan warga sekitar', true)) +
+        (diKos ? kartuAksi('cuciBaju:sendiri', '🫧', 'Cuci Baju Sendiri', 'Baju kotor: ' + bajuKotor + ' stel (pakai deterjen)', bajuKotor >= 4)
+               : kartuAksi('cuciBaju:laundry', '🏪', 'Laundry Kiloan', 'Titip cuci ' + bajuKotor + ' stel baju kotor', bajuKotor >= 4)) +
       '</div>' +
       '<h3 class="subjudul">🍽️ Kebutuhan Dasar</h3>' +
       '<div class="grid-2">' +
         kartuAksi('app:makan', '🍽️', 'Makan & Minum', 'Kenyang ' + kyPct + '% · Minum ' + mnPct + '%', kyPct < 35) +
         kartuAksi('makan:air', '💧', 'Minum Air', 'Segarkan haus dengan cepat', false) +
-        (diKos ? kartuAksi('tidurMalam:1', '🛏️', 'Tidur Malam', 'Pulihkan stamina di ranjang', false) : kartuAksi('pulang:1', '🏠', 'Pulang ke ' + DIRI.tempat(S), 'Kembali istirahat di tempat tinggal', false)) +
+        (diKos ? kartuAksi('tidurMalam:1', '🛏️', 'Tidur Malam', bolehTdr ? 'Pulihkan stamina di ranjang' : 'Baru bisa mulai pukul 21.00', bolehTdr)
+               : kartuAksi('pulang:1', '🏠', 'Pulang ke ' + DIRI.tempat(S), 'Kembali istirahat di tempat tinggal', false)) +
         kartuAksi('autoMakan:1', S.autoMakanMinum ? '✅' : '🍱', S.autoMakanMinum ? 'Auto Makan: Aktif' : 'Auto Makan: Mati', 'Otomatis makan saat lapar', !!S.autoMakanMinum) +
       '</div>' +
       '<h3 class="subjudul">👗 Penampilan & Santai</h3>' +
       '<div class="grid-2">' +
-        kartuAksi('lemari:1', '👗', 'Lemari & Baju', 'Ganti pakaian & beli 30 baju distro', true) +
-        kartuAksi('salon:1', pr.gender === 'cewek' ? '💅' : '💈', pr.gender === 'cewek' ? ('Salon & Kecantikan (' + (DIRI.skorKecantikan ? DIRI.skorKecantikan(S) : 65) + ')') : 'Barbershop & Potong Rambut', 'Preview potong/cat rambut & perawatan', true) +
+        kartuAksi('lemari:1', '👗', 'Lemari & Baju', 'Ganti baju & ' + TOKO_BAJU_DISTRO.length + ' koleksi distro', true) +
+        kartuAksi('salon:1', pr.gender === 'cewek' ? '💅' : '💈', pr.gender === 'cewek' ? ('Salon & Kecantikan (' + (DIRI.skorKecantikan ? DIRI.skorKecantikan(S) : 65) + ')') : 'Barbershop & Perawatan', 'Preview potong/cat rambut & perawatan', true) +
         kartuAksi('riwayatHb:1', '📜', 'Riwayat HB (' + ((S.riwayatHb && S.riwayatHb.total) || 0) + '×)', 'Daftar partner HB & jasa MiChat', false) +
         kartuAksi('istirahat:olahraga', '🏃', 'Olahraga', 'Jaga kebugaran & kesehatan', false) +
         (diKos ? kartuAksi('meTime:1', '💆', 'Me-Time', 'Santai di ranjang kurangi stres', false) : kartuAksi('bensinHud:1', '⛽', 'Isi BBM / SPBU', 'Isi bahan bakar kendaraanmu', false)) +
@@ -6685,20 +6705,16 @@
           '<div><b>💌 Undangan Pernikahan ' + esc(S.undanganNikahTeman.nama) + ' & ' + esc(S.undanganNikahTeman.pasangan) + '</b><br><small>Berangkat naik kendaraan & hadiri resepsi pernikahan temanmu!</small></div>' +
           '<button type="button" class="chip-tombol pilih" data-diri="hadiriNikahTeman:150000">💐 Hadiri (Rp150rb)</button></div>'
         : '') +
-      '<h3 class="subjudul">🏠 Kebutuhan Rumah, Laundry, Acara & Darurat</h3>' +
+      '<h3 class="subjudul">🏠 Kebutuhan Rumah, Acara & Keuangan</h3>' +
       '<div class="grid-2">' +
-        kartuAksi('bukaStokRumah:1', '🛒', 'Stok Harian & Laundry (' + (S.bajuKotor || 0) + ' kotor)', 'Galon, LPG 3kg, Sabun, Cuci Baju & Jas Hujan', (S.bajuKotor || 0) >= 4) +
+        kartuAksi('bukaStokRumah:1', '🛒', 'Stok Harian & Laundry (' + bajuKotor + ')', 'Galon, LPG 3kg, Sabun, Cuci Baju & Jas Hujan', bajuKotor >= 4) +
         kartuAksi('bukaUltahSendiri:1', '🎂', 'Acara Ultah & Dekorasi', '3 Paket dekorasi ruangan & pesta di rumah', false) +
         kartuAksi('bukaKeuanganCepat:1', '💳', 'E-Toll, Kasbon & Pinjol', 'Saldo E-Toll ' + rupiahPendek(DIRI.siapkanEtoll ? DIRI.siapkanEtoll(S).saldo : 0) + ' · Kasbon Warung', false) +
-      '</div>' +
-      '<h3 class="subjudul">🛵 Mulai Kerja / Narik</h3>' +
-      '<div class="grid-2">' +
-        kartuAksi('narik:1', '🛵', 'Narik Ojol', bisaMtr ? 'Gojek / Grab Motor online' : 'Buka menu daftar driver', true) +
-        (bisaCar ? kartuAksi('gocar:1', '🚗', 'Narik GoCar', 'Online driver mobil penumpang', false) : '') +
-        (bisaCar ? kartuAksi('travel:1', '🚐', 'Mulai Travel', 'Antar penumpang antarkota', false) : '') +
+        kartuAksi('app:properti', '🏡', 'Hunian & Perabot Rumah', 'Beli kulkas, AC, kompor, kasur & pindah rumah', false) +
       '</div>');
   }
   function bukaAksiPasanganRumah() {
+    app._diriView = 'pasangan';
     var pas = DIRI.pasanganAktif(S);
     if (!pas) return;
     var uPas = KAL.usia(S.hari, pas.tglLahir);
@@ -6725,6 +6741,7 @@
   }
   /* P85 (Fix #5): Tap teman yang diundang ke rumah memunculkan menu interaksi rapi seperti tap karakter sendiri */
   function bukaAksiTamuRumah() {
+    app._diriView = 'tamu';
     var tm = S && S.tamuRumah;
     if (!tm) return;
     var tx = TEMAN ? TEMAN.cari(S, tm.id) : null;
@@ -6758,6 +6775,7 @@
   /* P85 + P86 (Fix #6): Daftar riwayat HB terkelompok (Nama N×) + Riwayat Jasa MiChat + Tap nama NPC buka profil lengkap */
   function bukaRiwayatHb(tabAwal) {
     var tabR = tabAwal === 'michat' ? 'michat' : 'hb';
+    app._diriView = 'riwHb|' + tabR;
     var rw = (DIRI && DIRI.siapkanRiwayatHb) ? DIRI.siapkanRiwayatHb(S) : { total: 0, daftar: [], michatTotal: 0, michatDaftar: [] };
     var list = tabR === 'michat' ? (rw.michatDaftar || []) : (rw.daftar || []);
     bukaLembar('diri',
@@ -6812,67 +6830,112 @@
         '<button type="button" class="chip-tombol" data-tutup>Tutup</button>' +
       '</div>');
   }
-  /* P86 + P87: Menu Salon / Barbershop, Live Preview Potong Rambut, Skincare & Pertumbuhan Rambut Waktu Asli */
+  /* P86 + P87 + P88: Menu Salon / Barbershop Lengkap, Sticky Live Preview Potong Rambut, Skincare & Pertumbuhan Bertahap cm */
   function bukaSalonKecantikan() {
     if (!S || !S.profil) return;
     var gd = S.profil.gender === 'cowok' ? 'cowok' : 'cewek';
+    var tabS = app.salonTab || 'semua';
+    app._diriView = 'salon|' + tabS;
     var kc = DIRI.siapkanKecantikan ? DIRI.siapkanKecantikan(S) : { cantik: 65, mulus: 65, manis: 68, seksi: 60 };
     var skor = DIRI.skorKecantikan ? DIRI.skorKecantikan(S) : 65;
     var tpNow = sinkronTampilan();
     var K = N.karakterOpsi || {};
-    var daftarGaya = gd === 'cowok' ? (K.rambutCowok || []) : (K.rambutCewek || []);
-    var gayaRambutPil = app.salonRambut || tpNow.rambut || (gd === 'cowok' ? 'rapi' : 'panjang');
-    if (daftarGaya.length && !daftarGaya.some(function (x) { return x.id === gayaRambutPil; })) gayaRambutPil = daftarGaya[0].id;
+    var daftarGaya = gd === 'cowok'
+      ? (K.rambutCowok || [])
+      : (K.rambutCewek || []).concat([
+          { id: '22', nama: 'Twin-Tails Tinggi' },
+          { id: '25', nama: 'Kepang Dua Manis' },
+          { id: '27', nama: 'Hime Cut Elegan' },
+          { id: '28', nama: 'Messy Bun Atas' },
+          { id: '9', nama: 'Wolfcut Sebahu' }
+        ]);
+    var curRambutStr = tpNow.rambut != null ? String(tpNow.rambut) : (gd === 'cowok' ? 'rapi' : 'panjang');
+    var gayaRambutPil = app.salonRambut ? String(app.salonRambut) : curRambutStr;
+    if (daftarGaya.length && !daftarGaya.some(function (x) { return String(x.id) === gayaRambutPil; })) gayaRambutPil = String(daftarGaya[0].id);
+    var wrList = gd === 'cewek' && window.KK_KARAKTER_ED && window.KK_KARAKTER_ED.WARNA_RAMBUT
+      ? window.KK_KARAKTER_ED.WARNA_RAMBUT
+      : (K.warnaRambut || []);
     var warnaRambutPil = app.salonWarna || tpNow.warnaRambut || 'hitam';
+    var tumbuhCm = Math.round((Number(S.rambutTumbuhCm) || 0) * 10) / 10;
     var prevTpSalon = JSON.parse(JSON.stringify(tpNow));
     prevTpSalon.rambut = gayaRambutPil;
     prevTpSalon.warnaRambut = warnaRambutPil;
     prevTpSalon.skorCantik = skor;
-    var sisaTumbuh = Math.max(1, 45 - Math.max(0, S.hari - (kc.hariPotongRambut || S.hari)));
-    var listK = (DIRI.KATALOG_KECANTIKAN || []);
+    prevTpSalon.ekstraCm = (gayaRambutPil === curRambutStr) ? tumbuhCm : 0;
+    var idPotong = gd === 'cowok' ? 'barber_rapih' : 'potong_rambut';
+    var hargaPotong = gd === 'cowok' ? 'Rp45rb' : 'Rp95rb';
+    var hargaCat = gd === 'cowok' ? 'Rp220rb' : 'Rp420rb';
+    var semuaK = (DIRI.KATALOG_KECANTIKAN || []).filter(function (it) {
+      return gd === 'cewek' || it.unisex || it.ubahRambut || it.ubahWarnaRambut;
+    });
+    var listK = semuaK.filter(function (it) {
+      if (tabS === 'semua') return true;
+      if (tabS === 'rambut') return it.kat === 'salon' || it.kat === 'barber';
+      return it.kat === tabS;
+    });
+    var tabOpsiS = gd === 'cewek'
+      ? [['semua', 'Semua (' + semuaK.length + ')'], ['rambut', '✂️ Rambut & Spa'], ['skincare', '🧴 Skincare'], ['kosmetik', '💄 Kosmetik'], ['klinik', '🏥 Klinik']]
+      : [['semua', 'Semua (' + semuaK.length + ')'], ['rambut', '💈 Barbershop'], ['skincare', '🧴 Skincare Pria'], ['klinik', '🏥 Klinik']];
+    var objGaya = daftarGaya.filter(function (x) { return String(x.id) === gayaRambutPil; })[0];
+    var objWr = wrList.filter(function (x) { return x.id === warnaRambutPil; })[0];
     bukaLembar('diri',
-      kepala(gd === 'cowok' ? '💈 Barbershop & Perawatan Pria' : '💅 Salon, Skincare & Kecantikan', 'Skor Pesona: ' + skor + '/100 · Rambut tumbuh alami (' + sisaTumbuh + ' hr lagi)') +
-      '<div class="karakter-preview" style="margin-bottom:10px;align-items:center">' +
-        '<canvas id="cv-salon-prev" width="160" height="200" style="width:94px;height:118px;border-radius:12px;background:#e8cfa9;flex-shrink:0;border:1px solid rgba(0,0,0,.14)"></canvas>' +
+      kepala(gd === 'cowok' ? '💈 Barbershop & Perawatan Pria' : '💅 Salon, Skincare & Kecantikan',
+        (gd === 'cewek' ? ('Skor Pesona: ' + skor + '/100 · ') : '') + 'Tumbuh Alami: +' + tumbuhCm.toFixed(1).replace('.', ',') + ' cm (~1,5 cm/bln)') +
+      '<div class="karakter-preview sticky-prev" style="align-items:center">' +
+        '<canvas id="cv-salon-prev" width="160" height="200" style="width:90px;height:112px;border-radius:12px;background:#e8cfa9;flex-shrink:0;border:1px solid rgba(0,0,0,.14)"></canvas>' +
         '<div style="min-width:0;flex:1">' +
-          '<b>👁️ Live Preview Potong & Cat Rambut</b>' +
-          '<small>Gaya: <b>' + esc((daftarGaya.filter(function (x) { return x.id === gayaRambutPil; })[0] || { nama: gayaRambutPil }).nama) + '</b> · Warna: <b>' + esc(warnaRambutPil) + '</b></small>' +
-          '<small>✨ Pesona Wajah: <b>' + skor + '/100</b> (Semakin tinggi, wajah makin glowing & memesona!)</small>' +
+          '<b>👁️ Live Preview ' + (gd === 'cowok' ? 'Pangkas & Grooming' : 'Potong & Styling') + '</b>' +
+          '<small>Gaya: <b>' + esc(objGaya ? objGaya.nama : gayaRambutPil) + '</b> · Warna: <b>' + esc(objWr ? objWr.nama : warnaRambutPil) + '</b></small>' +
+          '<small>📏 Tumbuh alami: <b>+' + tumbuhCm.toFixed(1).replace('.', ',') + ' cm</b>' + (gd === 'cewek' ? (' · ✨ Pesona <b>' + skor + '/100</b>') : '') + '</small>' +
           '<div class="opsi-chip" style="margin-top:6px">' +
-            '<button type="button" class="chip-tombol pilih" data-diri="rawatCantik:salon_potong|' + gayaRambutPil + '">✂️ Potong Sekarang (Rp120rb)</button>' +
-            '<button type="button" class="chip-tombol" data-diri="rawatCantik:salon_cat|' + warnaRambutPil + '">🎨 Cat Rambut (Rp280rb)</button>' +
+            '<button type="button" class="chip-tombol pilih" data-diri="rawatCantik:' + idPotong + '|' + esc(gayaRambutPil) + '">✂️ Potong (' + hargaPotong + ')</button>' +
+            '<button type="button" class="chip-tombol" data-diri="rawatCantik:cat_rambut|' + esc(warnaRambutPil) + '">🎨 Cat (' + hargaCat + ')</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
-      '<div class="stat-grid-2" style="margin-bottom:10px">' +
-        '<div class="stat-box"><small>✨ Pesona · 🧴 Kulit Mulus</small><b>' + Math.round(kc.cantik) + '% · ' + Math.round(kc.mulus) + '%</b></div>' +
-        '<div class="stat-box"><small>🌸 Manis · 💃 Daya Tarik</small><b>' + Math.round(kc.manis) + '% · ' + Math.round(kc.seksi) + '%</b></div>' +
-      '</div>' +
+      (gd === 'cewek'
+        ? '<div class="stat-grid-2" style="margin-bottom:8px">' +
+            '<div class="stat-box"><small>✨ Pesona · 🧴 Kulit Mulus</small><b>' + Math.round(kc.cantik) + '% · ' + Math.round(kc.mulus) + '%</b></div>' +
+            '<div class="stat-box"><small>🌸 Manis · 💃 Daya Tarik</small><b>' + Math.round(kc.manis) + '% · ' + Math.round(kc.seksi) + '%</b></div>' +
+          '</div>'
+        : '') +
       '<div class="kartu-pesanan" style="padding:10px;border-radius:12px;background:rgba(219,39,119,.06);margin-bottom:10px">' +
-        '<b>✂️ Pilih Model Rambut (Klik untuk Lihat Preview di Atas)</b>' +
+        '<b>✂️ Pilih Model Rambut (Ketuk untuk Preview di Atas)</b>' +
         '<div class="opsi-chip" style="margin:6px 0">' + daftarGaya.map(function (r) {
-          return '<button type="button" class="chip-tombol' + (gayaRambutPil === r.id ? ' pilih' : '') + '" data-diri="salonStyle:rambut|' + r.id + '">' + esc(r.nama) + '</button>';
+          return '<button type="button" class="chip-tombol' + (gayaRambutPil === String(r.id) ? ' pilih' : '') + '" data-diri="salonStyle:rambut|' + esc(r.id) + '">' + esc(r.nama) + '</button>';
         }).join('') + '</div>' +
         '<small style="display:block;margin-bottom:4px">Warna Cat Rambut:</small>' +
-        '<div class="swatch-baris">' + (K.warnaRambut || []).map(function (c) {
-          return '<button type="button" class="swatch' + (warnaRambutPil === c.id ? ' pilih' : '') + '" style="background:' + c.hex + '" title="' + esc(c.nama) + '" data-diri="salonStyle:warna|' + c.id + '"></button>';
+        '<div class="swatch-baris">' + wrList.map(function (c) {
+          return '<button type="button" class="swatch' + (warnaRambutPil === c.id ? ' pilih' : '') + '" style="background:' + c.hex + '" title="' + esc(c.nama) + '" data-diri="salonStyle:warna|' + esc(c.id) + '"></button>';
         }).join('') + '</div></div>' +
-      '<h3 class="subjudul">🧴 Skincare, Kosmetik & Layanan Salon</h3><div class="grid-2">' +
+      '<div class="cat-strip">' + tabOpsiS.map(function (tb) {
+        return '<button type="button" class="' + (tabS === tb[0] ? 'pilih' : '') + '" data-diri="salonTab:' + tb[0] + '">' + esc(tb[1]) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="grid-2">' +
       listK.map(function (it) {
-        var extraArg = it.ubahRambut ? ('|' + gayaRambutPil) : it.ubahWarnaRambut ? ('|' + warnaRambutPil) : '';
+        var hargaTampil = (gd === 'cowok' && it.ubahRambut) ? 45000 : (gd === 'cowok' && it.ubahWarnaRambut ? 220000 : it.harga);
+        var extraArg = it.ubahRambut ? ('|' + esc(gayaRambutPil)) : it.ubahWarnaRambut ? ('|' + esc(warnaRambutPil)) : '';
         return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + esc(it.kat.toUpperCase()) + '</span></div>' +
-          '<b>' + esc(it.nama) + '</b><small>' + esc(it.ket) + '</small><div class="ki-harga">' + rupiahPendek(it.harga) + '</div></div>' +
-          '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-diri="rawatCantik:' + it.id + extraArg + '">Beli / Rawat</button></div></div>';
-      }).join('') + '</div>');
+          '<b>' + esc(it.nama) + '</b><small>' + esc(it.ket) + '</small><div class="ki-harga">' + rupiahPendek(hargaTampil) + '</div></div>' +
+          '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-diri="rawatCantik:' + it.id + extraArg + '">Pilih Layanan</button></div></div>';
+      }).join('') + '</div>' +
+      '<div style="margin-top:10px"><button type="button" class="tombol-lain" data-diri="menuKarakter:1">‹ Kembali ke Menu Karakter</button></div>');
     if ($('cv-salon-prev') && ADEGAN && ADEGAN.gambarKarakterPreview) {
       ADEGAN.gambarKarakterPreview($('cv-salon-prev'), gd, prevTpSalon, Date.now(), { zoom: true });
     }
   }
   function bukaStokKebutuhanRumahModal() {
-    var kb = DIRI.siapkanKebutuhanRumah ? DIRI.siapkanKebutuhanRumah(S) : { galon: 12, lpg: 14, sabun: 18, deterjen: 12 };
+    app._diriView = 'stok';
+    var kb = DIRI.siapkanKebutuhanRumah ? DIRI.siapkanKebutuhanRumah(S) : { galon: 19, lpg: 12, sabun: 18, deterjen: 10 };
     var jhPunya = DIRI.punyaJasHujan ? DIRI.punyaJasHujan(S) : false;
     bukaLembar('diri',
       kepala('🛒 Stok Harian, Laundry & Jas Hujan', DIRI.tempat(S) + ' · Baju Kotor: ' + (S.bajuKotor || 0) + ' stel') +
+      '<div class="stat-grid-2" style="margin-bottom:8px">' +
+        '<div class="stat-box"><small>💧 Air Galon Rumah</small><b>' + (kb.galon || 0) + ' gelas</b></div>' +
+        '<div class="stat-box"><small>🔥 Gas LPG 3kg</small><b>' + (kb.lpg || 0) + '× masak</b></div>' +
+        '<div class="stat-box"><small>🧼 Sabun, Sampo & Odol</small><b>' + (kb.sabun || 0) + '× mandi</b></div>' +
+        '<div class="stat-box"><small>🫧 Deterjen Pakaian</small><b>' + (kb.deterjen || 0) + '× cuci</b></div>' +
+      '</div>' +
       '<div class="kartu-pesanan" style="padding:10px 12px;border-radius:12px;background:rgba(14,165,233,.08);margin-bottom:10px">' +
         '<b>🧺 Baju Kotor: ' + (S.bajuKotor || 0) + ' Stel</b>' +
         '<small style="display:block;margin:3px 0 6px">Cuci sendiri di rumah (butuh deterjen) atau titip ke Laundry Kiloan Rp7.000/kg.</small>' +
@@ -6885,14 +6948,16 @@
         '<div class="ki-aksi">' + (jhPunya ? '<small>Otomatis aktif saat hujan ✓</small>' : '<button type="button" class="chip-tombol pilih" data-diri="beliJasHujan:1">Beli Rp85rb</button>') + '</div></div>' +
       '<h3 class="subjudul">🛒 Isi Ulang Stok Kebutuhan Rumah</h3><div class="grid-2">' +
       (DIRI.KATALOG_KEBUTUHAN_RUMAH || []).map(function (it) {
-        var sisa = kb[it.id] || 0;
-        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag' + (sisa <= 2 ? ' promo' : ' milik') + '">Sisa: ' + sisa + ' ' + esc(it.satuan) + '</span></div>' +
+        var sisa = kb[it.jenis] || 0;
+        var sat = it.satuan || '×';
+        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag' + (sisa <= 2 ? ' promo' : ' milik') + '">Sisa: ' + sisa + ' ' + esc(sat) + '</span></div>' +
           '<b>' + esc(it.nama) + '</b><small>' + esc(it.ket) + '</small><div class="ki-harga">' + rupiah(it.harga) + '</div></div>' +
           '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-diri="beliKebutuhan:' + it.id + '">+ Beli</button></div></div>';
       }).join('') + '</div>' +
       '<div style="margin-top:10px"><button type="button" class="tombol-lain" data-diri="menuKarakter:1">‹ Kembali</button></div>');
   }
   function bukaUltahSendiriModal() {
+    app._diriView = 'ultah';
     var dek = (S.dekorasiAcara && S.hari <= S.dekorasiAcara.sampaiHari) ? S.dekorasiAcara : null;
     bukaLembar('diri',
       kepala('🎂 Rayakan Ulang Tahun & Dekorasi Ruangan', dek ? ('Dekorasi Aktif: ' + dek.nama) : 'Pilih paket dekorasi untuk menghias ruangan rumahmu!') +
@@ -6905,6 +6970,7 @@
       '<div style="margin-top:10px"><button type="button" class="tombol-lain" data-diri="menuKarakter:1">‹ Kembali</button></div>');
   }
   function bukaKeuanganCepatModal() {
+    app._diriView = 'keuangan';
     var et = DIRI.siapkanEtoll ? DIRI.siapkanEtoll(S) : { saldo: 50000 };
     var kbW = DIRI.siapkanKasbonPinjol ? DIRI.siapkanKasbonPinjol(S) : { kasbon: { utang: 0, limit: 300000 }, pinjol: { pokok: 0, bunga: 0, limit: 15000000 } };
     var totPj = (kbW.pinjol.pokok || 0) + (kbW.pinjol.bunga || 0);
@@ -7019,6 +7085,8 @@
     if (nama === 'riwayatHb') return bukaRiwayatHb(nilai);
     if (nama === 'profilNpc') return bukaProfilNpc(nilai);
     if (nama === 'salon') return bukaSalonKecantikan();
+    if (nama === 'salonTab') { app.salonTab = nilai || 'semua'; return bukaSalonKecantikan(); }
+    if (nama === 'lemariTab') { app.lemariTab = nilai || 'semua'; lemariPreviewId = null; return bukaLemariPakaian(); }
     if (nama === 'salonStyle') {
       var pss = String(nilai || '').split('|');
       if (pss[0] === 'rambut') app.salonRambut = pss[1];
@@ -7033,7 +7101,8 @@
         sinkronTampilan();
         simpan(); perbaruiHUD(true);
         if (rrc.jenisAnim === 'salon') {
-          return mulaiAktAnim({ jenis: 'salon', judul: '✂️ Potong & Styling Rambut di Salon', sub: rrc.teks, menit: rrc.menit || 30, pesanAkhir: rrc.teks });
+          var gdSl = (S.profil && S.profil.gender) === 'cowok' ? 'cowok' : 'cewek';
+          return mulaiAktAnim({ jenis: 'salon', judul: gdSl === 'cowok' ? '💈 Grooming & Pangkas di Barbershop' : '✂️ Perawatan & Styling di Salon', sub: rrc.teks, menit: rrc.menit || 30, pesanAkhir: rrc.teks });
         }
         toast(rrc.teks, 3000);
         return bukaSalonKecantikan();
@@ -8076,40 +8145,77 @@
       '</div>');
   }
 
-  /* P85 (Fase D): 30 koleksi baju & celana berbeda di store yang langsung terlihat di avatar */
+  /* P85 + P88: 60 koleksi baju & celana berbeda di store yang terorganisir kategori + sticky preview live di avatar */
   var TOKO_BAJU_DISTRO = [
-    /* 20 Atasan (Baju, Polo, Hoodie, Sweater, Kemeja, Flanel, Batik, Jaket, Blazer, Cardigan, Dress, Driver) */
-    { id: 'kaos_erigo', jenis: 'atasan', kode: 'kaos', warna: '#2563eb', nama: 'Erigo Oversize Tee Cobalt', harga: 149000, ket: 'Distro Lokal · Katun combed 24s' },
-    { id: 'kaos_hitam', jenis: 'atasan', kode: 'kaos', warna: '#18181b', nama: 'Thanksinsomnia Boxy Jet Black', harga: 159000, ket: 'Streetwear Jakarta · Hitam pekat' },
-    { id: 'kaos_sage', jenis: 'atasan', kode: 'kaos', warna: '#4d7c5b', nama: 'Uniqlo AIRism Tee Sage Green', harga: 199000, ket: 'Adem & ringan untuk harian' },
-    { id: 'kaos_maroon', jenis: 'atasan', kode: 'kaos', warna: '#991b1b', nama: 'Bloods Graphic Tee Maroon', harga: 155000, ket: 'Distro Bandung · Warna tegas' },
-    { id: 'polo_navy', jenis: 'atasan', kode: 'polo', warna: '#1e3a8a', nama: 'Lacoste Classic Polo Navy', harga: 389000, ket: 'Smart casual berkerah rapi' },
-    { id: 'polo_krem', jenis: 'atasan', kode: 'polo', warna: '#d6c3a5', nama: 'Ralph Polo Knit Cream', harga: 349000, ket: 'Elegan santai warna krem hangat' },
-    { id: 'hoodie_abu', jenis: 'atasan', kode: 'hoodie', warna: '#475569', nama: 'Roughneck Hoodie Misty Slate', harga: 299000, ket: 'Fleece tebal nyaman untuk malam' },
-    { id: 'hoodie_army', jenis: 'atasan', kode: 'hoodie', warna: '#3f5236', nama: 'Screamous Pullover Hoodie Army', harga: 315000, ket: 'Streetwear · Hijau army keren' },
-    { id: 'sweater_mocha', jenis: 'atasan', kode: 'sweater', warna: '#785038', nama: 'ZARA Crewneck Knit Mocha', harga: 429000, ket: 'Rajut lembut gaya minimalis' },
-    { id: 'sweater_lilac', jenis: 'atasan', kode: 'sweater', warna: '#7e22ce', nama: 'H&M Relaxed Sweater Lilac', harga: 369000, ket: 'Trendi & nyaman dipakai jalan' },
-    { id: 'kemeja_3sec', jenis: 'atasan', kode: 'kemeja', warna: '#0f766e', nama: '3Second Kemeja Oxford Tosca', harga: 249000, ket: 'Distro Bandung · Rapi & santai' },
-    { id: 'kemeja_putih', jenis: 'atasan', kode: 'kemeja', warna: '#f1f5f9', nama: 'Uniqlo Kemeja Linen Putih', harga: 399000, ket: 'Bersih, cerah, cocok segala acara' },
-    { id: 'flanel_merah', jenis: 'atasan', kode: 'flanel', warna: '#b91c1c', nama: 'Erigo Kemeja Flanel Kotak Merah', harga: 239000, ket: 'Motif kotak klasik anak muda' },
-    { id: 'flanel_biru', jenis: 'atasan', kode: 'flanel', warna: '#1d4ed8', nama: 'Uniqlo Flannel Check Indigo', harga: 299000, ket: 'Kotak biru navy lembut & rapi' },
-    { id: 'batik_solo', jenis: 'atasan', kode: 'batik', warna: '#78350f', nama: 'Batik Keris Parang Sogan Solo', harga: 449000, ket: 'Batik Nusantara · Kondangan & kantor' },
-    { id: 'jaket_bomber', jenis: 'atasan', kode: 'jaket', warna: '#1e293b', nama: 'Eiger Bomber Jacket Midnight', harga: 489000, ket: 'Tahan angin untuk berkendara jauh' },
-    { id: 'cardigan_rose', jenis: 'atasan', kode: 'cardigan', warna: '#be185d', nama: 'Berrybenka Knit Cardigan Rose', harga: 279000, ket: 'Kasual manis untuk hangout' },
-    { id: 'crop_pink', jenis: 'atasan', kode: 'crop', warna: '#ec4899', nama: 'Pull&Bear Ribbed Crop Top Pink', harga: 229000, ket: 'Trendy santai gaya kota' },
-    { id: 'dress_emerald', jenis: 'atasan', kode: 'dress', warna: '#047857', nama: 'This Is April Midi Dress Emerald', harga: 459000, ket: 'Anggun untuk kencan & pesta' },
-    { id: 'formal_exec', jenis: 'atasan', kode: 'formal', warna: '#111827', nama: 'The Executive Tailored Blazer', harga: 599000, ket: 'Formal · Rapat bisnis & resmi' },
-    { id: 'jaket_ojol', jenis: 'atasan', kode: 'driver', warna: '#00aa13', nama: 'Jaket Driver Ojol Resmi', harga: 175000, ket: 'Atribut resmi narik ojol harian' },
-    /* 9 Bawahan (Chino, Panjang, Jeans, Cargo, Jogger, Rok, Kulot — total 30 item!) */
-    { id: 'pendek_scr', jenis: 'bawahan', kode: 'pendek', warna: '#b49774', nama: 'Screamous Chino Pendek Khaki', harga: 169000, ket: 'Santai di rumah & jalan sore' },
-    { id: 'pendek_hitam', jenis: 'bawahan', kode: 'pendek', warna: '#1f2937', nama: 'Erigo Boardshort Casual Black', harga: 155000, ket: 'Ringan & cepat kering' },
-    { id: 'panjang_rgh', jenis: 'bawahan', kode: 'panjang', warna: '#334155', nama: 'Roughneck Ankle Pants Charcoal', harga: 259000, ket: 'Rapi buat kerja & nongkrong' },
-    { id: 'chino_coklat', jenis: 'bawahan', kode: 'chino', warna: '#8c6239', nama: 'Uniqlo Slim Chino Mocca', harga: 399000, ket: 'Potongan rapi bahan stretch' },
-    { id: 'jeans_lois', jenis: 'bawahan', kode: 'jeans', warna: '#1d4ed8', nama: 'Lois Original Denim Blue', harga: 349000, ket: 'Denim klasik awet & keren' },
-    { id: 'jeans_hitam', jenis: 'bawahan', kode: 'jeans', warna: '#111827', nama: 'Levi\'s 511 Slim Jeans Black', harga: 649000, ket: 'Hitam elegan serbaguna' },
-    { id: 'cargo_olive', jenis: 'bawahan', kode: 'cargo', warna: '#4d5d3b', nama: 'Eiger Tactical Cargo Olive', harga: 379000, ket: 'Banyak saku fungsional di jalan' },
-    { id: 'jogger_abu', jenis: 'bawahan', kode: 'jogger', warna: '#64748b', nama: 'Adidas Essential Jogger Grey', harga: 419000, ket: 'Sporty lentur & super nyaman' },
-    { id: 'rok_lipit', jenis: 'bawahan', kode: 'rok', warna: '#312e81', nama: 'ZARA Pleated Midi Skirt Navy', harga: 359000, ket: 'Rok lipit rapi & modis' }
+    /* --- 14 Kasual, Kaos & Polo (kat: 'kasual') --- */
+    { id: 'kaos_erigo', kat: 'kasual', jenis: 'atasan', kode: 'kaos', warna: '#2563eb', nama: 'Erigo Oversize Tee Cobalt', harga: 149000, ket: 'Distro Lokal · Katun combed 24s' },
+    { id: 'kaos_hitam', kat: 'kasual', jenis: 'atasan', kode: 'kaos', warna: '#18181b', nama: 'Thanksinsomnia Boxy Jet Black', harga: 159000, ket: 'Streetwear Jakarta · Hitam pekat' },
+    { id: 'kaos_sage', kat: 'kasual', jenis: 'atasan', kode: 'kaos', warna: '#4d7c5b', nama: 'Uniqlo AIRism Tee Sage Green', harga: 199000, ket: 'Adem & ringan untuk harian' },
+    { id: 'kaos_maroon', kat: 'kasual', jenis: 'atasan', kode: 'kaos', warna: '#991b1b', nama: 'Bloods Graphic Tee Maroon', harga: 155000, ket: 'Distro Bandung · Warna tegas' },
+    { id: 'kaos_putih', kat: 'kasual', jenis: 'atasan', kode: 'kaos', warna: '#f8fafc', nama: '3Second Heavyweight White Tee', harga: 165000, ket: 'Putih bersih minimalis harian' },
+    { id: 'kaos_mustard', kat: 'kasual', jenis: 'atasan', kode: 'kaos', warna: '#d97706', nama: 'Screamous Retro Tee Mustard', harga: 145000, ket: 'Warna cerah gaya anak muda' },
+    { id: 'kaos_lavender', kat: 'kasual', jenis: 'atasan', kode: 'kaos', warna: '#a855f7', nama: 'Cottonink Pastel Tee Lavender', harga: 179000, ket: 'Katun halus warna lembut modis' },
+    { id: 'polo_navy', kat: 'kasual', jenis: 'atasan', kode: 'polo', warna: '#1e3a8a', nama: 'Lacoste Classic Polo Navy', harga: 389000, ket: 'Smart casual berkerah rapi' },
+    { id: 'polo_krem', kat: 'kasual', jenis: 'atasan', kode: 'polo', warna: '#d6c3a5', nama: 'Ralph Polo Knit Cream', harga: 349000, ket: 'Elegan santai warna krem hangat' },
+    { id: 'polo_hijau', kat: 'kasual', jenis: 'atasan', kode: 'polo', warna: '#065f46', nama: 'Giordano Pique Polo Emerald', harga: 299000, ket: 'Kerah rapi bahan adem elegan' },
+    { id: 'jersey_merah', kat: 'kasual', jenis: 'atasan', kode: 'jersey', warna: '#dc2626', nama: 'Mills Jersey Sport Merah Putih', harga: 269000, ket: 'Jersey olahraga breathable cepat kering' },
+    { id: 'jersey_biru', kat: 'kasual', jenis: 'atasan', kode: 'jersey', warna: '#0284c7', nama: 'Specs Active Jersey Sky Blue', harga: 249000, ket: 'Nyaman untuk lari & gym santai' },
+    { id: 'crop_pink', kat: 'kasual', jenis: 'atasan', kode: 'crop', warna: '#ec4899', nama: 'Pull&Bear Ribbed Crop Top Pink', harga: 229000, ket: 'Trendy santai gaya kota' },
+    { id: 'crop_putih', kat: 'kasual', jenis: 'atasan', kode: 'crop', warna: '#f1f5f9', nama: 'H&M Seamless Crop Ivory', harga: 189000, ket: 'Modis ringan untuk hangout sore' },
+
+    /* --- 10 Kemeja, Flanel & Batik (kat: 'kemeja') --- */
+    { id: 'kemeja_3sec', kat: 'kemeja', jenis: 'atasan', kode: 'kemeja', warna: '#0f766e', nama: '3Second Kemeja Oxford Tosca', harga: 249000, ket: 'Distro Bandung · Rapi & santai' },
+    { id: 'kemeja_putih', kat: 'kemeja', jenis: 'atasan', kode: 'kemeja', warna: '#f1f5f9', nama: 'Uniqlo Kemeja Linen Putih', harga: 399000, ket: 'Bersih, cerah, cocok segala acara' },
+    { id: 'kemeja_biru', kat: 'kemeja', jenis: 'atasan', kode: 'kemeja', warna: '#60a5fa', nama: 'ZARA Poplin Shirt Sky Blue', harga: 429000, ket: 'Kemeja kerja & kencan berkelas' },
+    { id: 'kemeja_hitam', kat: 'kemeja', jenis: 'atasan', kode: 'kemeja', warna: '#1e293b', nama: 'The Executive Satin Shirt Black', harga: 359000, ket: 'Maskulin & rapi untuk acara malam' },
+    { id: 'flanel_merah', kat: 'kemeja', jenis: 'atasan', kode: 'flanel', warna: '#b91c1c', nama: 'Erigo Kemeja Flanel Kotak Merah', harga: 239000, ket: 'Motif kotak klasik anak muda' },
+    { id: 'flanel_biru', kat: 'kemeja', jenis: 'atasan', kode: 'flanel', warna: '#1d4ed8', nama: 'Uniqlo Flannel Check Indigo', harga: 299000, ket: 'Kotak biru navy lembut & rapi' },
+    { id: 'flanel_hijau', kat: 'kemeja', jenis: 'atasan', kode: 'flanel', warna: '#166534', nama: 'Eiger Highland Flannel Pine', harga: 319000, ket: 'Flanel tebal nyaman berkendara' },
+    { id: 'batik_solo', kat: 'kemeja', jenis: 'atasan', kode: 'batik', warna: '#78350f', nama: 'Batik Keris Parang Sogan Solo', harga: 449000, ket: 'Batik Nusantara · Kondangan & kantor' },
+    { id: 'batik_pekalongan', kat: 'kemeja', jenis: 'atasan', kode: 'batik', warna: '#1e3a8a', nama: 'Danar Hadi Batik Mega Mendung', harga: 529000, ket: 'Motif klasik mewah biru elegan' },
+    { id: 'batik_merah', kat: 'kemeja', jenis: 'atasan', kode: 'batik', warna: '#881337', nama: 'Batik Semar Sekar Jagad Maroon', harga: 479000, ket: 'Anggun & berwibawa di resepsi' },
+
+    /* --- 10 Luaran: Hoodie, Sweater, Jaket, Cardigan & Rompi (kat: 'luaran') --- */
+    { id: 'hoodie_abu', kat: 'luaran', jenis: 'atasan', kode: 'hoodie', warna: '#475569', nama: 'Roughneck Hoodie Misty Slate', harga: 299000, ket: 'Fleece tebal nyaman untuk malam' },
+    { id: 'hoodie_army', kat: 'luaran', jenis: 'atasan', kode: 'hoodie', warna: '#3f5236', nama: 'Screamous Pullover Hoodie Army', harga: 315000, ket: 'Streetwear · Hijau army keren' },
+    { id: 'hoodie_krem', kat: 'luaran', jenis: 'atasan', kode: 'hoodie', warna: '#d6c3a5', nama: 'H&M Oversized Hoodie Sand', harga: 349000, ket: 'Tebal hangat warna earth-tone' },
+    { id: 'sweater_mocha', kat: 'luaran', jenis: 'atasan', kode: 'sweater', warna: '#785038', nama: 'ZARA Crewneck Knit Mocha', harga: 429000, ket: 'Rajut lembut gaya minimalis' },
+    { id: 'sweater_lilac', kat: 'luaran', jenis: 'atasan', kode: 'sweater', warna: '#7e22ce', nama: 'H&M Relaxed Sweater Lilac', harga: 369000, ket: 'Trendi & nyaman dipakai jalan' },
+    { id: 'jaket_bomber', kat: 'luaran', jenis: 'atasan', kode: 'jaket', warna: '#1e293b', nama: 'Eiger Bomber Jacket Midnight', harga: 489000, ket: 'Tahan angin untuk berkendara jauh' },
+    { id: 'jaket_denim', kat: 'luaran', jenis: 'atasan', kode: 'jaket', warna: '#1d4ed8', nama: 'Levi\'s Trucker Denim Jacket', harga: 699000, ket: 'Ikonik gagah untuk motoran & gaya' },
+    { id: 'rompi_motor', kat: 'luaran', jenis: 'atasan', kode: 'rompi', warna: '#27272a', nama: 'Respiro Touring Vest Windproof', harga: 325000, ket: 'Rompi anti-angin dada aman di jalan' },
+    { id: 'cardigan_rose', kat: 'luaran', jenis: 'atasan', kode: 'cardigan', warna: '#be185d', nama: 'Berrybenka Knit Cardigan Rose', harga: 279000, ket: 'Kasual manis untuk hangout' },
+    { id: 'jaket_ojol', kat: 'luaran', jenis: 'atasan', kode: 'driver', warna: '#00aa13', nama: 'Jaket Driver Ojol Resmi', harga: 175000, ket: 'Atribut resmi narik ojol harian' },
+
+    /* --- 6 Formal, Dress & Busana Muslim (kat: 'resmi') --- */
+    { id: 'formal_exec', kat: 'resmi', jenis: 'atasan', kode: 'formal', warna: '#111827', nama: 'The Executive Tailored Blazer', harga: 599000, ket: 'Formal · Rapat bisnis & resmi' },
+    { id: 'formal_navy', kat: 'resmi', jenis: 'atasan', kode: 'formal', warna: '#1e3a8a', nama: 'Mark & Spencer Suit Midnight Navy', harga: 899000, ket: 'Jas formal elegan tampilan profesional' },
+    { id: 'koko_putih', kat: 'resmi', jenis: 'atasan', kode: 'koko', warna: '#f8fafc', nama: 'Rabbani Baju Koko Bordir Putih', harga: 265000, ket: 'Sopan & sejuk untuk ibadah / hari raya' },
+    { id: 'tunik_sage', kat: 'resmi', jenis: 'atasan', kode: 'tunik', warna: '#4d7c5b', nama: 'Kami. Tunik Muslimah Sage', harga: 389000, ket: 'Anggun menutup pinggul · cocok hijab' },
+    { id: 'kebaya_maroon', kat: 'resmi', jenis: 'atasan', kode: 'kebaya', warna: '#9f1239', nama: 'Anne Avantie Kebaya Brokat Maroon', harga: 749000, ket: 'Kebaya modern mewah untuk kondangan' },
+    { id: 'dress_emerald', kat: 'resmi', jenis: 'atasan', kode: 'dress', warna: '#047857', nama: 'This Is April Midi Dress Emerald', harga: 459000, ket: 'Anggun untuk kencan & pesta' },
+
+    /* --- 20 Bawahan: Pendek, Chino, Jeans, Cargo, Jogger, Training, Kulot, Rok (kat: 'bawahan') --- */
+    { id: 'pendek_scr', kat: 'bawahan', jenis: 'bawahan', kode: 'pendek', warna: '#b49774', nama: 'Screamous Chino Pendek Khaki', harga: 169000, ket: 'Santai di rumah & jalan sore' },
+    { id: 'pendek_hitam', kat: 'bawahan', jenis: 'bawahan', kode: 'pendek', warna: '#1f2937', nama: 'Erigo Boardshort Casual Black', harga: 155000, ket: 'Ringan & cepat kering' },
+    { id: 'pendek_denim', kat: 'bawahan', jenis: 'bawahan', kode: 'pendek', warna: '#3b82f6', nama: 'Pull&Bear Denim Shorts Blue', harga: 229000, ket: 'Celana pendek denim modis kasual' },
+    { id: 'panjang_rgh', kat: 'bawahan', jenis: 'bawahan', kode: 'panjang', warna: '#334155', nama: 'Roughneck Ankle Pants Charcoal', harga: 259000, ket: 'Rapi buat kerja & nongkrong' },
+    { id: 'panjang_hitam', kat: 'bawahan', jenis: 'bawahan', kode: 'panjang', warna: '#0f172a', nama: 'The Executive Wool Trousers Black', harga: 449000, ket: 'Celana bahan formal anti kusut' },
+    { id: 'chino_coklat', kat: 'bawahan', jenis: 'bawahan', kode: 'chino', warna: '#8c6239', nama: 'Uniqlo Slim Chino Mocca', harga: 399000, ket: 'Potongan rapi bahan stretch' },
+    { id: 'chino_navy', kat: 'bawahan', jenis: 'bawahan', kode: 'chino', warna: '#1e3a8a', nama: 'Cardinal Chino Pants Navy', harga: 349000, ket: 'Nyaman untuk kerja maupun santai' },
+    { id: 'chino_abu', kat: 'bawahan', jenis: 'bawahan', kode: 'chino', warna: '#64748b', nama: '3Second Chino Reguler Ash Grey', harga: 279000, ket: 'Warna netral mudah dipadu-padankan' },
+    { id: 'jeans_lois', kat: 'bawahan', jenis: 'bawahan', kode: 'jeans', warna: '#1d4ed8', nama: 'Lois Original Denim Blue', harga: 349000, ket: 'Denim klasik awet & keren' },
+    { id: 'jeans_hitam', kat: 'bawahan', jenis: 'bawahan', kode: 'jeans', warna: '#111827', nama: 'Levi\'s 511 Slim Jeans Black', harga: 649000, ket: 'Hitam elegan serbaguna' },
+    { id: 'jeans_sky', kat: 'bawahan', jenis: 'bawahan', kode: 'jeans', warna: '#60a5fa', nama: 'Wrangler Stonewash Light Jeans', harga: 389000, ket: 'Biru terang gaya kasual cerah' },
+    { id: 'cargo_olive', kat: 'bawahan', jenis: 'bawahan', kode: 'cargo', warna: '#4d5d3b', nama: 'Eiger Tactical Cargo Olive', harga: 379000, ket: 'Banyak saku fungsional di jalan' },
+    { id: 'cargo_krem', kat: 'bawahan', jenis: 'bawahan', kode: 'cargo', warna: '#a89070', nama: 'Bloods Ripstop Cargo Cream', harga: 319000, ket: 'Kuat & trendi untuk aktivitas lapangan' },
+    { id: 'jogger_abu', kat: 'bawahan', jenis: 'bawahan', kode: 'jogger', warna: '#64748b', nama: 'Adidas Essential Jogger Grey', harga: 419000, ket: 'Sporty lentur & super nyaman' },
+    { id: 'jogger_hitam', kat: 'bawahan', jenis: 'bawahan', kode: 'jogger', warna: '#18181b', nama: 'Nike Sportswear Fleece Jogger', harga: 549000, ket: 'Lembut hangat untuk santai & gym' },
+    { id: 'training_stripe', kat: 'bawahan', jenis: 'bawahan', kode: 'training', warna: '#0f172a', nama: 'Adidas Tiro Track Pants Stripe', harga: 489000, ket: 'Celana training berstrip olahraga' },
+    { id: 'kulot_milo', kat: 'bawahan', jenis: 'bawahan', kode: 'kulot', warna: '#785a4a', nama: 'Uniqlo Pleated Wide Kulot Milo', harga: 369000, ket: 'Kulot lebar anggun & nyaman berhijab' },
+    { id: 'kulot_ivory', kat: 'bawahan', jenis: 'bawahan', kode: 'kulot', warna: '#d6c7b2', nama: 'Berrybenka Linen Culotte Ivory', harga: 289000, ket: 'Potongan flowy adem warna lembut' },
+    { id: 'rok_lipit', kat: 'bawahan', jenis: 'bawahan', kode: 'rok', warna: '#312e81', nama: 'ZARA Pleated Midi Skirt Navy', harga: 359000, ket: 'Rok lipit rapi & modis' },
+    { id: 'rok_hitam', kat: 'bawahan', jenis: 'bawahan', kode: 'rok', warna: '#1e1b24', nama: 'Mango A-Line Mini Skirt Black', harga: 329000, ket: 'Rok hitam elegan mudah dipadukan' }
   ];
   var lemariPreviewId = null;
   function sinkronTampilan() {
@@ -8120,6 +8226,7 @@
     if (srcTp.warnaCelana) tpFix.warnaCelana = srcTp.warnaCelana;
     if (srcTp.atasanId) tpFix.atasanId = srcTp.atasanId;
     if (srcTp.bawahanId) tpFix.bawahanId = srcTp.bawahanId;
+    tpFix.ekstraCm = Number(S && S.rambutTumbuhCm) || 0;
     S.profil.tampilan = tpFix;
     S.tampilan = tpFix;
     return tpFix;
@@ -8130,6 +8237,8 @@
     return f ? f.nama : key;
   }
   function bukaLemariPakaian() {
+    var tabL = app.lemariTab || 'semua';
+    app._diriView = 'lemari|' + tabL;
     var tpNow = sinkronTampilan();
     if (!S.lemari) {
       S.lemari = {
@@ -8145,41 +8254,66 @@
       if (itemCoba.jenis === 'atasan') prevTp.warnaBaju = itemCoba.warna;
       else prevTp.warnaCelana = itemCoba.warna;
     }
+    var listStore = TOKO_BAJU_DISTRO.filter(function (b) {
+      var arrM = S.lemari[b.jenis] || [];
+      var punya = arrM.indexOf(b.id) >= 0;
+      if (tabL === 'milik') return punya;
+      if (tabL === 'semua') return true;
+      return b.kat === tabL;
+    });
+    var jmlMilik = Math.max(0, ((S.lemari.atasan || []).length - 1)) + Math.max(0, ((S.lemari.bawahan || []).length - 1));
+    var tabsLem = [
+      ['semua', 'Semua (' + TOKO_BAJU_DISTRO.length + ')'],
+      ['kasual', '👕 Kasual & Kaos'],
+      ['kemeja', '👔 Kemeja & Batik'],
+      ['luaran', '🧥 Jaket & Hoodie'],
+      ['resmi', '✨ Formal & Muslim'],
+      ['bawahan', '👖 Bawahan'],
+      ['milik', '🎒 Milikmu (' + jmlMilik + ')']
+    ];
     var tunaiNow = UANG.dompet(S), bankNow = (S.bank && S.bank.saldo) || 0, qrisNow = UANG.tersedia(S);
     var h = kepala('👗 Lemari & Toko Baju (' + TOKO_BAJU_DISTRO.length + ' Koleksi)', 'Tunai: ' + rupiahPendek(tunaiNow) + ' · Bank: ' + rupiahPendek(bankNow) + ' · QRIS: ' + rupiahPendek(qrisNow)) +
-      '<div class="karakter-preview" style="margin-bottom:10px;align-items:center">' +
-      '<canvas id="cv-lemari-prev" width="160" height="200" style="width:92px;height:115px;border-radius:12px;background:#e8cfa9;flex-shrink:0;border:1px solid rgba(0,0,0,.14)"></canvas>' +
+      '<div class="karakter-preview sticky-prev" style="align-items:center">' +
+      '<canvas id="cv-lemari-prev" width="160" height="200" style="width:90px;height:112px;border-radius:12px;background:#e8cfa9;flex-shrink:0;border:1px solid rgba(0,0,0,.14)"></canvas>' +
       '<div style="min-width:0;flex:1">' +
       (itemCoba
-        ? '<b>👁️ Sedang Mencoba: ' + esc(itemCoba.nama) + '</b><small>Harga: ' + rupiah(itemCoba.harga) + ' · ' + esc(itemCoba.ket) + '</small>' +
+        ? '<b>👁️ Mencoba: ' + esc(itemCoba.nama) + '</b><small>' + rupiah(itemCoba.harga) + ' · ' + esc(itemCoba.ket) + '</small>' +
           '<div class="opsi-chip" style="margin-top:6px">' +
           '<button type="button" class="chip-tombol pilih" data-diri="beliBaju:' + itemCoba.id + ':dompet">💵 Tunai</button>' +
           '<button type="button" class="chip-tombol pilih" data-diri="beliBaju:' + itemCoba.id + ':bank">🏦 Bank</button>' +
           '<button type="button" class="chip-tombol pilih" data-diri="beliBaju:' + itemCoba.id + ':ewallet">📱 QRIS</button>' +
           '<button type="button" class="chip-tombol" data-diri="cobaBaju:' + itemCoba.id + '">Batal</button></div>'
-        : '<b>Pakaian Dipakai Sekarang</b><small>Baju: ' + esc(namaBajuLemari('atasan', curA)) + '</small><small>Celana: ' + esc(namaBajuLemari('bawahan', curB)) + '</small><small style="color:#0f766e">Ketuk Coba untuk lihat langsung di avatar, lalu beli Tunai / Bank / QRIS</small>') +
+        : '<b>🧍 Dipakai Sekarang</b><small>Atasan: ' + esc(namaBajuLemari('atasan', curA)) + '</small><small>Bawahan: ' + esc(namaBajuLemari('bawahan', curB)) + '</small><small style="color:#0f766e">Preview tetap menempel di atas saat kamu scroll koleksi!</small>') +
       '</div></div>' +
-      '<h3 class="subjudul">Lemari Pakaianmu</h3><div class="grid-2">' +
+      '<details class="kartu-lipat" style="margin-bottom:8px"><summary>🎒 Lemari Pakaianmu (' + esc(namaBajuLemari('atasan', curA)) + ' / ' + esc(namaBajuLemari('bawahan', curB)) + ')</summary>' +
+      '<div class="grid-2">' +
       '<div class="kartu-item"><div><span class="ki-tag milik">Atasan</span><b>Baju Dipakai</b><div class="opsi-chip" style="margin-top:6px">' +
       (S.lemari.atasan || ['none']).map(function (k) {
         return '<button type="button" class="chip-tombol' + (curA === k ? ' pilih' : '') + '" data-diri="pakaiBaju:atasan:' + k + '">' + esc(namaBajuLemari('atasan', k)) + '</button>';
       }).join('') + '</div></div></div>' +
-      '<div class="kartu-item"><div><span class="ki-tag milik">Bawahan</span><b>Celana Dipakai</b><div class="opsi-chip" style="margin-top:6px">' +
+      '<div class="kartu-item"><div><span class="ki-tag milik">Bawahan</span><b>Celana / Rok Dipakai</b><div class="opsi-chip" style="margin-top:6px">' +
       (S.lemari.bawahan || ['none']).map(function (k) {
         return '<button type="button" class="chip-tombol' + (curB === k ? ' pilih' : '') + '" data-diri="pakaiBaju:bawahan:' + k + '">' + esc(namaBajuLemari('bawahan', k)) + '</button>';
-      }).join('') + '</div></div></div></div>' +
-      '<h3 class="subjudul">🛍️ Toko Baju & Celana Distro (' + TOKO_BAJU_DISTRO.length + ' Model)</h3><div class="grid-2">' +
-      TOKO_BAJU_DISTRO.map(function (b) {
-        var arrM = S.lemari[b.jenis] || [];
-        var punya = arrM.indexOf(b.id) >= 0;
-        var sedangCoba = lemariPreviewId === b.id;
-        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag' + (punya ? ' milik' : '') + '">' + (b.jenis === 'atasan' ? '👕 Baju' : '👖 Celana') + '</span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:' + b.warna + ';border:1px solid rgba(0,0,0,.25)"></span></div><b>' + esc(b.nama) + '</b><small>' + esc(b.ket) + ' · ' + rupiah(b.harga) + '</small></div>' +
-          '<div class="ki-aksi" style="flex-wrap:wrap;gap:4px">' + (punya
-            ? '<button type="button" class="chip-tombol" data-diri="pakaiBaju:' + b.jenis + ':' + b.id + '">Pakai</button>'
-            : (sedangCoba
-                ? '<button type="button" class="chip-tombol pilih" data-diri="beliBaju:' + b.id + ':dompet">💵 Tunai</button><button type="button" class="chip-tombol pilih" data-diri="beliBaju:' + b.id + ':bank">🏦 Bank</button><button type="button" class="chip-tombol pilih" data-diri="beliBaju:' + b.id + ':ewallet">📱 QRIS</button>'
-                : '<button type="button" class="chip-tombol" data-diri="cobaBaju:' + b.id + '">👁️ Coba & Beli</button>')) + '</div></div>';
-      }).join('') + '</div>';
+      }).join('') + '</div></div></div></div></details>' +
+      '<h3 class="subjudul" style="margin-top:6px">🛍️ Katalog Baju & Celana Distro (' + listStore.length + ' Model)</h3>' +
+      '<div class="cat-strip">' + tabsLem.map(function (tb) {
+        return '<button type="button" class="' + (tabL === tb[0] ? 'pilih' : '') + '" data-diri="lemariTab:' + tb[0] + '">' + esc(tb[1]) + '</button>';
+      }).join('') + '</div>' +
+      (listStore.length
+        ? '<div class="grid-2">' + listStore.map(function (b) {
+            var arrM = S.lemari[b.jenis] || [];
+            var punya = arrM.indexOf(b.id) >= 0;
+            var sedangCoba = lemariPreviewId === b.id;
+            var dipakaiSkrg = (b.jenis === 'atasan' ? curA : curB) === b.id;
+            return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag' + (dipakaiSkrg ? ' milik' : punya ? ' milik' : '') + '">' + (dipakaiSkrg ? '✓ Dipakai' : b.jenis === 'atasan' ? '👕 Baju' : '👖 Bawahan') + '</span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:' + b.warna + ';border:1px solid rgba(0,0,0,.25)"></span></div><b>' + esc(b.nama) + '</b><small>' + esc(b.ket) + '</small><div class="ki-harga">' + rupiah(b.harga) + '</div></div>' +
+              '<div class="ki-aksi" style="flex-wrap:wrap;gap:4px">' + (punya
+                ? (dipakaiSkrg ? '<small>Sedang dipakai ✓</small>' : '<button type="button" class="chip-tombol pilih" data-diri="pakaiBaju:' + b.jenis + ':' + b.id + '">Pakai</button>')
+                : (sedangCoba
+                    ? '<button type="button" class="chip-tombol pilih" data-diri="beliBaju:' + b.id + ':dompet">💵 Tunai</button><button type="button" class="chip-tombol pilih" data-diri="beliBaju:' + b.id + ':bank">🏦 Bank</button><button type="button" class="chip-tombol pilih" data-diri="beliBaju:' + b.id + ':ewallet">📱 QRIS</button><button type="button" class="chip-tombol" data-diri="cobaBaju:' + b.id + '">Tutup</button>'
+                    : '<button type="button" class="chip-tombol" data-diri="cobaBaju:' + b.id + '">👁️ Coba & Beli</button>')) + '</div></div>';
+          }).join('') + '</div>'
+        : '<p class="catatan">Belum ada baju atau celana yang dibeli di kategori ini.</p>') +
+      '<div style="margin-top:10px"><button type="button" class="tombol-lain" data-diri="menuKarakter:1">‹ Kembali ke Menu Karakter</button></div>';
     bukaLembar('diri', h);
     if ($('cv-lemari-prev') && ADEGAN && ADEGAN.gambarKarakterPreview) {
       ADEGAN.gambarKarakterPreview($('cv-lemari-prev'), (S.profil && S.profil.gender) || 'cewek', prevTp, Date.now());
@@ -8662,7 +8796,8 @@
     $('b-kembali-qris').onclick = function () { tampil(kotaDipilih ? (modeDriver ? 'hunian' : 'lokasi') : 'awal'); };
     $('b-aksi').onclick = function () {
       if (S.diri.posisi === 'kos') {
-        var siapTidur = !!S.usaha.berhentiSewa || S.fase === 'malam' || (S.menit % 1440) >= 1080 || (S.ojek && S.ojek.hariIni && S.ojek.hariIni.trip > 0);
+        var bolehTdr = (!DIRI.bolehTidurSekarang || DIRI.bolehTidurSekarang(S).ok);
+        var siapTidur = !!S.usaha.berhentiSewa || (bolehTdr && (S.fase === 'malam' || (S.menit % 1440) >= 1260 || (S.ojek && S.ojek.hariIni && S.ojek.hariIni.trip > 0)));
         if (siapTidur) tidurMalam();
         else pindah('kedai');
         return;

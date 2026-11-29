@@ -92,25 +92,31 @@
     { nama: 'Eksotis Anggun', tubuh: 'sexy', kulit: 'hitam_legam', warnaRambut: 'hitam', warnaMata: 'hazel', rambut: 24, mata: 18, alis: 2, hidung: 8, mulut: 19 }
   ];
 
-  function cari(arr, id) {
-    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
+  var ALIAS_KULIT = { kuning: 'kuning_langsat', cerah: 'sawo_terang', sawo: 'sawo_matang', eksotis: 'cokelat_eksotis', gelap: 'cokelat_gelap' };
+  var ALIAS_WR = { coklatTua: 'cokelat_tua', coklat: 'chestnut', merah: 'merah_marun', abu: 'abu_perak' };
+  var RAMBUT_CEWEK_STR = { panjang: 1, gelombang: 1, bob: 1, sebahu: 1, kuncir: 1, poni: 1, hijab: 1, wolfcut: 1, hime: 1, twintail: 1, kepang: 1, bun: 1 };
+  function cari(arr, id, aliasMap) {
+    var q = (aliasMap && aliasMap[id]) ? aliasMap[id] : id;
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === q) return arr[i];
     return arr[0];
   }
   function clamp30(v) { var n = parseInt(v, 10); return isNaN(n) ? 0 : Math.max(0, Math.min(29, n)); }
   function normalisasi(tp) {
     tp = tp || {};
+    var rambutVal = (typeof tp.rambut === 'string' && RAMBUT_CEWEK_STR[tp.rambut]) ? tp.rambut : clamp30(tp.rambut);
     return {
       tubuh: cari(TUBUH, tp.tubuh).id,
-      kulit: cari(KULIT, tp.kulit).id,
-      warnaRambut: cari(WARNA_RAMBUT, tp.warnaRambut).id,
+      kulit: cari(KULIT, tp.kulit, ALIAS_KULIT).id,
+      warnaRambut: cari(WARNA_RAMBUT, tp.warnaRambut, ALIAS_WR).id,
       warnaMata: cari(WARNA_MATA, tp.warnaMata).id,
-      rambut: clamp30(tp.rambut),
+      rambut: rambutVal,
       mata: clamp30(tp.mata),
       alis: clamp30(tp.alis),
       hidung: clamp30(tp.hidung),
       mulut: clamp30(tp.mulut),
       atasan: tp.atasan || 'none',
-      bawahan: tp.bawahan || 'none'
+      bawahan: tp.bawahan || 'none',
+      ekstraCm: Number(tp.ekstraCm) || 0
     };
   }
   function acak() {
