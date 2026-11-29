@@ -281,6 +281,7 @@
   /* lengkapi simpanan lama (tahap 1 dan 2) */
   function lengkapi(d) {
     d.v = 3;
+    d.tidurAnim = false; /* anti-macet: animasi tidur hanya sementara, jangan terbawa ke save */
     UANG.migrasi(d); d.tutupSementara = false;
     d.teman = d.teman || []; d.pesanan = []; d.namaToko = d.namaToko || 'The Driver'; if (d.usaha) d.usaha.berhentiSewa = true; /* kedai dihapus: semua simpanan jadi mode driver */
     d.namaPemain = d.namaPemain || 'Driver';
@@ -497,10 +498,6 @@
     if ($('b-home')) $('b-home').classList.toggle('aktif-home', d.posisi === 'kos');
     var tanpaToko = !!(S.usaha && S.usaha.berhentiSewa);
     if ($('h-uang')) $('h-uang').classList.toggle('mode-driver', tanpaToko);
-    if ($('h-laci')) {
-      $('h-laci').textContent = rupiahPendek(UANG.laci(S));
-      if ($('h-laci').parentElement) $('h-laci').parentElement.hidden = tanpaToko;
-    }
     if ($('h-dompet')) $('h-dompet').textContent = rupiahPendek(UANG.dompet(S));
     $('h-merchant').textContent = rupiahPendek(UANG.merchantTotal(S));
     $('h-bank').textContent = rupiahPendek(S.bank.saldo);
@@ -8615,6 +8612,9 @@
     try {
     var main = layar === 'main' && S;
     if (main && !isFinite(S.menit)) S.menit = 480;
+    /* anti-macet: run yang sisa waktunya rusak (undefined/NaN) tidak pernah selesai dan membuat jam berhenti. Anggap selesai. */
+    if (main) { var runRusak = ['transit', 'kerjaRun', 'aktAnim', 'hbRun'];
+      for (var ir = 0; ir < runRusak.length; ir++) { var rr = S[runRusak[ir]]; if (rr && !isFinite(rr.sisa)) rr.sisa = 0; } }
     var dMenit = 0, depanLama = main ? JUAL.depan() : null;
     var narik = main && S.ojek.online, trv = !!(main && S.travel && S.travel.aktif), tr = !!(main && (S.transit || S.hbRun || S.kerjaRun || S.aktAnim));
     try {

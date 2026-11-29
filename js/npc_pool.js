@@ -122,11 +122,11 @@
     var iBelakang = Math.floor(slotNama / 40) % 30;
     var nama = (isBoy ? DEPAN_L[iDepan] : DEPAN_P[iDepan]) + ' ' + (isBoy ? BELAKANG_L[iBelakang] : BELAKANG_P[iBelakang]);
 
-    /* 2. Wajah 100% unik melalui mixed-radix bijektif atas (kulit 7 × warnaRambut 8 × gayaRambut 12 × mata 7 × aksesori 8) = 37.632 kombinasi!
-       Karena idx 0..999 dipetakan secara bijektif ke (idx * 37 + offset) % 37632, TIDAK ADA 2 karakter pun yang memiliki kombinasi wajah sama! */
-    var faceCode = (idx * 37 + (isBoy ? 5 : 193)) % 37632;
+    /* 2. Wajah 100% unik melalui mixed-radix bijektif atas (kulit 4 × warnaRambut 8 × gayaRambut 12 × mata 7 × aksesori 8) = 21.504 kombinasi!
+       Karena idx 0..999 dipetakan secara bijektif ke (idx * 37 + offset) % 37632, (gcd(37, 21504) = 1) TIDAK ADA 2 karakter pun yang memiliki kombinasi wajah sama! */
+    var faceCode = (idx * 37 + (isBoy ? 5 : 193)) % (KULIT_PAL.length * RAMBUT_WARNA.length * 12 * MATA_GAYA.length * 8);
     var c0 = faceCode;
-    var iKulit = c0 % 7; c0 = Math.floor(c0 / 7);
+    var iKulit = c0 % KULIT_PAL.length; c0 = Math.floor(c0 / KULIT_PAL.length);
     var iWrRam = c0 % 8; c0 = Math.floor(c0 / 8);
     var iGayaR = c0 % 12; c0 = Math.floor(c0 / 12);
     var iMata = c0 % 7; c0 = Math.floor(c0 / 7);
