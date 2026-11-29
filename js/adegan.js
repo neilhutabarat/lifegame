@@ -1646,6 +1646,7 @@
     return;
   }
 
+  var _jasHujanAktif = false, _namaPemainAktif = '';
   function _rrAnime(c, x, y, w, h, r, fill, stroke) {
     c.beginPath();
     c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
@@ -1664,15 +1665,17 @@
     var ED = g.KK_KARAKTER_ED;
     var KO = (g.KK_NYATA && g.KK_NYATA.karakterOpsi) || {};
     var tb = (!isBoy && ED) ? ED.cari(ED.TUBUH, tp.tubuh) : { bahu: 1, dada: 1, pinggang: 1, pinggul: 1, paha: 1, lengan: 1, pipi: 1 };
-    /* P85 (Fix #2 & #8): Warna kulit, rambut, mata & baju 100% sinkron dengan fotoWajah untuk COWOK maupun CEWEK */
-    var klObj = { hex: isBoy ? '#f5d2b8' : '#fce3d2', mid: isBoy ? '#f0c6a8' : '#f9d8c3', bayang: isBoy ? '#d4a17e' : '#dfb296' };
-    if (tp.kulitHex) {
+    /* P87 (Tambahan #3 & #4 + Fix #2): Warna kulit putih cerah akurat, rambut cowok 100% maskulin, & efek wajah makin cantik/glowing saat skorCantik tinggi */
+    var klObj = { hex: isBoy ? '#fff5ee' : '#fff7f2', mid: isBoy ? '#fdede2' : '#fdf0e7', bayang: isBoy ? '#e8cbb8' : '#ead2c4' };
+    if (tp.kulit === 'putih' || tp.kulit === 'putih_asia') {
+      klObj = { hex: '#fff7f2', mid: '#fdf0e7', bayang: '#ead2c4' };
+    } else if (tp.kulitHex) {
       klObj = { hex: tp.kulitHex, mid: tp.kulitHex, bayang: tp.kulitBayang || tp.kulitHex };
     } else if (tp.kulit && KO.kulit) {
       var kKo = KO.kulit.filter(function (x) { return x.id === tp.kulit; })[0];
       if (kKo) klObj = { hex: kKo.hex, mid: kKo.hex, bayang: kKo.bayang || kKo.hex };
-      else if (!isBoy && ED) klObj = ED.cari(ED.KULIT, tp.kulit);
-    } else if (!isBoy && ED && tp.kulit) {
+      else if (ED) klObj = ED.cari(ED.KULIT, tp.kulit);
+    } else if (ED && tp.kulit) {
       klObj = ED.cari(ED.KULIT, tp.kulit);
     }
     var wrObj = { hex: isBoy ? '#241a16' : '#1b1824', hi: 'rgba(226,232,255,0.34)' };
@@ -1724,14 +1727,11 @@
     c.scale(dir, 1);
     c.translate(0, -bob);
 
-    /* 1. Rambut belakang (30 variasi panjang/bob/kepang/kuncir + hijab & gondrong cowok) */
-    if (isBoy && (gayaStr === 'gondrong' || gayaStr === 'shaggy')) {
-      c.fillStyle = wrObj.hex; c.strokeStyle = INK; c.lineWidth = 1.1;
-      c.beginPath();
-      c.moveTo(-15, -116); c.quadraticCurveTo(-17, -99, -14, -88);
-      c.lineTo(14, -88); c.quadraticCurveTo(17, -99, 15, -116);
-      c.closePath(); c.fill(); c.stroke();
-    } else if (isHijab) {
+    /* 1. Rambut belakang (khusus cewek & hijab — cowok 100% maskulin tanpa rambut belakang panjang) */
+    if (isBoy && (gayaStr === 'gondrong' || gayaStr === 'shaggy' || gayaStr === 'ikal' || gayaStr === 'belah_tengah')) {
+      gayaStr = 'undercut';
+    }
+    if (isHijab) {
       c.fillStyle = customTopCol || '#0f766e'; c.strokeStyle = INK; c.lineWidth = 1.15;
       c.beginPath();
       c.moveTo(-17.5, -118); c.quadraticCurveTo(-20, -96, -15, -76);
@@ -2004,6 +2004,27 @@
     /* 5. Lengan depan */
     drawArm(isBoy ? 14.2 : 11.4, step * 0.28 - 0.10);
 
+    /* P87 (Ide #3): Jas Hujan otomatis tampak dipakai membungkus badan karakter saat hujan di luar ruangan! */
+    if (o.jasHujan || (!o.diRumah && _jasHujanAktif && o.label && (o.driver || o.label === (_namaPemainAktif || 'Driver') || o.label === 'Kamu'))) {
+      c.save();
+      c.fillStyle = 'rgba(16, 185, 129, 0.64)';
+      c.strokeStyle = 'rgba(209, 250, 229, 0.85)';
+      c.lineWidth = 1.1;
+      c.beginPath();
+      c.moveTo(-14.5, -91);
+      c.quadraticCurveTo(0, -94, 14.5, -91);
+      c.lineTo(19.5, -34);
+      c.quadraticCurveTo(0, -30, -19.5, -34);
+      c.closePath();
+      c.fill();
+      c.stroke();
+      /* Strip reflektif kuning keselamatan jas hujan */
+      c.fillStyle = 'rgba(250, 204, 21, 0.88)';
+      c.fillRect(-14, -68, 28, 3.2);
+      c.fillRect(-15, -56, 30, 2.5);
+      c.restore();
+    }
+
     /* 6. Kepala, 30 Gaya Rambut Bertekstur, 30 Mata, 30 Alis, 30 Hidung, 30 Mulut */
     c.save();
     c.translate(0, -109 + breath * 0.65);
@@ -2046,9 +2067,31 @@
     c.closePath(); c.fill(); c.stroke();
 
     if (!isBoy) {
-      c.fillStyle = 'rgba(251,146,162,0.28)';
-      c.beginPath(); c.ellipse(-8.2, 4.2, 3.2, 1.6, 0, 0, Math.PI * 2); c.fill();
-      c.beginPath(); c.ellipse(8.2, 4.2, 3.2, 1.6, 0, 0, Math.PI * 2); c.fill();
+      var skCantik = Number(tp.skorCantik || o.skorCantik || 68);
+      var glowLv = skCantik >= 85 ? 2 : skCantik >= 74 ? 1 : 0;
+      c.fillStyle = glowLv >= 2 ? 'rgba(244,114,182,0.40)' : glowLv === 1 ? 'rgba(251,113,133,0.34)' : 'rgba(251,146,162,0.28)';
+      c.beginPath(); c.ellipse(-8.2, 4.2, 3.5, 1.8, 0, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse(8.2, 4.2, 3.5, 1.8, 0, 0, Math.PI * 2); c.fill();
+      if (glowLv >= 1) {
+        /* Kilau kulit glowing porcelain di tulang pipi & dahi */
+        c.fillStyle = glowLv >= 2 ? 'rgba(255,255,255,0.52)' : 'rgba(255,255,255,0.35)';
+        c.beginPath(); c.ellipse(-7.4, 2.7, 1.8, 0.8, -0.2, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.ellipse(7.4, 2.7, 1.8, 0.8, 0.2, 0, Math.PI * 2); c.fill();
+        /* Bulu mata lentik ekstra & glossy lips saat kecantikan tinggi */
+        c.strokeStyle = '#1e1418'; c.lineWidth = 1.15;
+        c.beginPath();
+        c.moveTo(-8.6, -0.5); c.lineTo(-10.2, -1.9);
+        c.moveTo(8.6, -0.5); c.lineTo(10.2, -1.9);
+        c.stroke();
+        c.fillStyle = glowLv >= 2 ? 'rgba(244,63,94,0.42)' : 'rgba(251,113,133,0.30)';
+        c.beginPath(); c.ellipse(0, 8.2, 2.6, 1.25, 0, 0, Math.PI * 2); c.fill();
+      }
+      if (glowLv >= 2) {
+        /* Sparkle pesona lembut di sekitar wajah cantik */
+        var spPulse = 0.55 + 0.45 * Math.abs(Math.sin(t / 320));
+        c.fillStyle = 'rgba(254,240,138,' + spPulse.toFixed(2) + ')';
+        c.beginPath(); c.arc(-15.5, -6, 1.3, 0, Math.PI * 2); c.arc(15.8, -3, 1.1, 0, Math.PI * 2); c.fill();
+      }
     }
 
     /* 30 Model Mata & 30 Model Alis */
@@ -3332,57 +3375,189 @@
       bulat(42, lantai - 128, 6, '#e07a5f'); bulat(52, lantai - 118, 8, '#3d5a80');
     }
 
-    /* 6. Perabot belakang (AC, Kulkas, TV, Kompor/Dapur, Dispenser, Mesin Cuci) dengan skala nyata */
+    /* 6. Tata Letak 2.5D Seluruh Barang Toko Furniture Tersusun Rapi per Zona + Dekorasi Acara (Ulang Tahun / Pernikahan) */
+    /* Garis perspektif 2.5D sudut lantai ruangan agar seluruh barang tampak tersusun berdimensi */
+    cx.save();
+    cx.strokeStyle = 'rgba(0,0,0,0.08)'; cx.lineWidth = 1.2;
+    cx.beginPath();
+    cx.moveTo(0, lantai + 18); cx.lineTo(24, lantai);
+    cx.moveTo(W, lantai + 18); cx.lineTo(W - 24, lantai);
+    cx.stroke();
+    cx.restore();
+
+    /* ZONA DINDING & KEAMANAN (AC, CCTV, Jam Dinding, Gitar, APAR) */
     if (T.ac || b.ac) {
       kotakBulat(200, lantai - 168, 76, 22, 5, '#f8fafc');
       kotak(206, lantai - 151, 64, 2.5, '#cbd5e1');
       bulat(266, lantai - 160, 2, s.acNyala ? '#22c55e' : '#ef4444');
     }
+    if (b.cctv) {
+      kotakBulat(8, lantai - 174, 18, 12, 4, '#f8fafc');
+      bulat(17, lantai - 163, 4.5, '#1e293b');
+      bulat(12, lantai - 169, 1.8, (Math.floor(t / 500) % 2 === 0) ? '#ef4444' : '#22c55e');
+    }
+    if (b.jamdinding) {
+      bulat(146, lantai - 152, 11, '#ffffff');
+      cx.strokeStyle = '#334155'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(146, lantai - 152, 11, 0, Math.PI * 2); cx.stroke();
+      cx.beginPath(); cx.moveTo(146, lantai - 152); cx.lineTo(146, lantai - 158); cx.moveTo(146, lantai - 152); cx.lineTo(151, lantai - 152); cx.stroke();
+    }
+    if (b.gitar) {
+      /* Gitar akustik tergantung rapi di dinding kiri */
+      kotak(74, lantai - 140, 3, 22, '#451a03');
+      bulat(75.5, lantai - 115, 7, '#d97706');
+      bulat(75.5, lantai - 106, 9, '#b45309');
+      bulat(75.5, lantai - 110, 2.5, '#1e293b');
+    }
+    if (b.apar) {
+      /* Tabung APAR merah di dekat pintu */
+      kotakBulat(276, lantai - 52, 9, 24, 3, '#dc2626');
+      kotak(278, lantai - 56, 5, 4, '#1e293b');
+    }
+
+    /* ZONA DAPUR & PENYIMPANAN BELAKANG (Kulkas 1/2 Pintu, Dispenser Galon, Meja Dapur 2.5D, Kompor + LPG 3kg, Rice Cooker, Airfryer, Microwave, Mesin Kopi, Blender/Juicer, Panci Set) */
     if (b.kulkas2) {
-      /* Kulkas 2 pintu ~170 cm = 142 px */
+      kotak(234, lantai - 124, 50, 136, 'rgba(15,23,42,0.16)');
       kotakBulat(236, lantai - 126, 46, 136, 4, '#cfd6dd');
       kotak(259, lantai - 122, 1.8, 128, '#94a3b8');
       kotak(254, lantai - 72, 2.5, 20, '#64748b'); kotak(263, lantai - 72, 2.5, 20, '#64748b');
     } else if (b.kulkas) {
-      /* Kulkas 1 pintu ~120 cm = 100 px */
+      kotak(238, lantai - 86, 46, 98, 'rgba(15,23,42,0.14)');
       kotakBulat(240, lantai - 88, 42, 98, 4, '#e2e8f0');
       kotak(244, lantai - 54, 34, 1.5, '#cbd5e1'); kotak(274, lantai - 74, 2.5, 14, '#64748b');
     }
-    if (b.tv || b.tv55) {
-      var tw = b.tv55 ? 82 : 62, th = b.tv55 ? 48 : 36, tx = 192 - tw / 2;
-      kotakBulat(152, lantai - 36, 80, 44, 3, '#7c5838'); /* rak TV tinggi ~52 cm */
-      kotak(188, lantai - 42, 8, 6, '#1e293b');
-      kotakBulat(tx, lantai - 42 - th, tw, th, 3, '#111827');
-      var nyalaTv = !s.tidur && (m >= 1080 || m < 120);
-      kotak(tx + 3, lantai - 39 - th, tw - 6, th - 6, nyalaTv ? ['#3b82f6', '#22c55e', '#f59e0b'][Math.floor(t / 1200) % 3] : '#1f2937');
-    }
     if (b.dispenser) {
       kotakBulat(124, lantai - 54, 22, 62, 3, '#f1f5f9');
-      kotakBulat(126, lantai - 78, 18, 24, 5, 'rgba(96,165,250,.65)');
+      kotak(127, lantai - 46, 16, 12, '#1e293b');
+      kotak(131, lantai - 42, 3, 5, '#ef4444'); kotak(136, lantai - 42, 3, 5, '#3b82f6');
+      /* Galon air 19L biru bening di atas dispenser */
+      kotakBulat(126, lantai - 78, 18, 24, 5, 'rgba(56,189,248,.72)');
+      kotak(131, lantai - 56, 8, 4, '#0284c7');
     }
-    if (b.kompor || b.ricecooker || kunciTema === 'apt_studio') {
-      kotak(282, lantai + 8, 68, 44, '#8b6543'); kotak(280, lantai + 4, 72, 5, '#e5e7eb');
-      if (b.kompor) { kotak(288, lantai - 2, 34, 6, '#64748b'); bulat(296, lantai - 3, 4, '#1e293b'); bulat(312, lantai - 3, 4, '#1e293b'); }
-      if (b.ricecooker) { kotakBulat(328, lantai - 8, 16, 12, 4, '#f8fafc'); }
-    }
-    if (b.karpet) {
-      kotakBulat(126, lantai + 38, 146, 36, 10, 'rgba(184,92,74,.78)');
+    if (b.kompor || b.ricecooker || b.airfryer || b.microwave || b.mesinkopi || b.blender || b.slowjuicer || b.panciset || kunciTema === 'apt_studio') {
+      /* Kabinet dapur 2.5D sudut miring di kanan */
+      poli([280, lantai + 4, 354, lantai + 14, 354, lantai + 56, 280, lantai + 46], '#7c5838');
+      poli([278, lantai, 356, lantai + 10, 350, lantai + 16, 274, lantai + 6], '#e2e8f0');
+      if (b.kompor) {
+        kotakBulat(284, lantai - 4, 30, 7, 2, '#475569');
+        bulat(292, lantai - 4, 3.5, '#1e293b'); bulat(306, lantai - 4, 3.5, '#1e293b');
+        /* Tabung Gas LPG 3kg Melon hijau di kolong meja kompor */
+        bulat(296, lantai + 30, 8.5, '#22c55e');
+        kotak(292, lantai + 19, 8, 4, '#15803d');
+      }
+      if (b.ricecooker) {
+        kotakBulat(318, lantai - 10, 15, 13, 4, '#f8fafc');
+        kotak(320, lantai - 12, 11, 3, '#cbd5e1');
+      }
+      if (b.airfryer) {
+        kotakBulat(335, lantai - 11, 13, 15, 4, '#111827');
+        kotak(339, lantai - 6, 5, 6, '#d97706');
+      }
+      if (b.panciset) {
+        /* Rak gantung panci & wajan di dinding atas kompor */
+        kotak(286, lantai - 44, 54, 2, '#64748b');
+        bulat(296, lantai - 34, 7, '#b45309');
+        bulat(314, lantai - 34, 8, '#334155');
+        kotakBulat(327, lantai - 39, 11, 9, 2, '#d97706');
+      }
+      if (b.microwave || b.mesinkopi || b.blender || b.slowjuicer) {
+        /* Rak ambalan dapur tingkat 2 untuk elektronik dapur */
+        kotak(282, lantai - 66, 68, 4, '#7c5838');
+        if (b.microwave) {
+          kotakBulat(284, lantai - 82, 24, 15, 2, '#1e293b');
+          kotak(287, lantai - 79, 14, 9, '#38bdf8');
+        }
+        if (b.mesinkopi) {
+          kotakBulat(311, lantai - 83, 13, 16, 2, '#991b1b');
+          kotak(314, lantai - 74, 7, 6, '#e2e8f0');
+        }
+        if (b.blender || b.slowjuicer) {
+          kotakBulat(328, lantai - 84, 10, 17, 3, b.slowjuicer ? '#0f766e' : '#f59e0b');
+          kotakBulat(329, lantai - 91, 8, 8, 2, 'rgba(224,242,254,0.8)');
+        }
+      }
     }
 
-    /* 7. Kasur Proporsional Realistis (Tinggi kasur 45–52 cm = 38–44 px; Sandaran 85–95 cm = 72–82 px!)
-          Sehingga karakter berdiri (136–142 px) JAUH LEBIH TINGGI dari kasur & sandarannya! */
+    /* ZONA HIBURAN TENGAH (Rak TV 2.5D, Smart TV 32"/55", Soundbar, Konsol PS1-PS5, Proyektor, Karpet) */
+    if (b.tv || b.tv55 || b.soundbar || b.ps1 || b.ps2 || b.ps3 || b.ps4 || b.ps5 || b.ps5disc || b.proyektor) {
+      var tw = b.tv55 ? 84 : 62, th = b.tv55 ? 48 : 36, tx = 190 - tw / 2;
+      /* Credenza Rak TV 2.5D */
+      kotakBulat(146, lantai - 36, 88, 44, 4, '#7c5838');
+      kotak(150, lantai - 31, 38, 16, '#5c4028'); kotak(192, lantai - 31, 38, 16, '#5c4028');
+      if (b.tv || b.tv55) {
+        kotak(186, lantai - 42, 8, 6, '#1e293b');
+        kotakBulat(tx, lantai - 42 - th, tw, th, 3, '#111827');
+        var nyalaTv = !s.tidur && (m >= 1080 || m < 120);
+        kotak(tx + 3, lantai - 39 - th, tw - 6, th - 6, nyalaTv ? ['#3b82f6', '#22c55e', '#f59e0b'][Math.floor(t / 1200) % 3] : '#1f2937');
+      }
+      if (b.soundbar) {
+        kotakBulat(158, lantai - 41, 64, 5, 2, '#0f172a');
+        kotakBulat(133, lantai - 24, 12, 28, 2, '#111827'); /* Subwoofer */
+      }
+      if (b.ps5 || b.ps5disc) {
+        /* PS5 berdiri elegan di sisi rak TV */
+        kotakBulat(222, lantai - 56, 9, 20, 2, '#f8fafc');
+        kotak(224, lantai - 55, 5, 18, '#0f172a');
+      } else if (b.ps4 || b.ps3 || b.ps2 || b.ps1) {
+        kotakBulat(154, lantai - 28, 28, 7, 2, b.ps4 ? '#0f172a' : b.ps3 ? '#1e293b' : b.ps2 ? '#172554' : '#94a3b8');
+      }
+      if (b.proyektor) {
+        kotakBulat(178, lantai - 27, 22, 8, 2, '#f8fafc');
+        bulat(189, lantai - 23, 3, '#38bdf8');
+      }
+    }
+    if (b.karpet) {
+      /* Karpet lantai 2.5D perspektif miring */
+      poli([116, lantai + 34, 256, lantai + 34, 272, lantai + 74, 100, lantai + 74], 'rgba(184,92,74,.80)');
+      cx.strokeStyle = 'rgba(254,243,199,0.55)'; cx.lineWidth = 1.4;
+      cx.beginPath(); cx.moveTo(122, lantai + 38); cx.lineTo(250, lantai + 38); cx.lineTo(264, lantai + 70); cx.lineTo(108, lantai + 70); cx.closePath(); cx.stroke();
+    }
+
+    /* ZONA KERJA & CREATOR STUDIO 2.5D (Meja Kerja, Kursi Gaming, Monitor 27", Ring Light, Printer, UPS, Brankas) */
+    if (b.mejakerja || b.kursigaming || b.monitor27 || b.ringlight || b.printer || b.ups || b.brankas) {
+      var mxK = 74, myK = lantai - 18;
+      if (b.mejakerja || b.monitor27 || b.printer) {
+        kotakBulat(mxK, myK, 52, 7, 2, '#8b5a2b');
+        kotak(mxK + 4, myK + 7, 5, 24, '#5c3a1d'); kotak(mxK + 43, myK + 7, 5, 24, '#5c3a1d');
+      }
+      if (b.monitor27) {
+        kotakBulat(mxK + 10, myK - 22, 32, 19, 2, '#0f172a');
+        kotak(mxK + 12, myK - 20, 28, 15, '#2563eb');
+        kotak(mxK + 24, myK - 3, 4, 4, '#334155');
+      }
+      if (b.printer) {
+        kotakBulat(mxK - 2, myK - 11, 15, 11, 2, '#e2e8f0');
+        kotak(mxK + 1, myK - 14, 9, 4, '#ffffff');
+      }
+      if (b.kursigaming) {
+        kotakBulat(mxK + 14, myK - 14, 22, 32, 6, '#dc2626');
+        kotakBulat(mxK + 17, myK - 11, 16, 24, 4, '#111827');
+      }
+      if (b.ringlight) {
+        kotak(mxK + 54, myK - 34, 2, 54, '#1e293b');
+        cx.strokeStyle = '#fef08a'; cx.lineWidth = 3;
+        cx.beginPath(); cx.arc(mxK + 55, myK - 42, 9, 0, Math.PI * 2); cx.stroke();
+      }
+      if (b.ups) {
+        kotakBulat(mxK + 10, myK + 12, 11, 16, 2, '#111827');
+        bulat(mxK + 15, myK + 16, 1.5, '#22c55e');
+      }
+      if (b.brankas) {
+        kotakBulat(mxK + 25, myK + 10, 18, 18, 2, '#334155');
+        bulat(mxK + 34, myK + 19, 3.5, '#eab308');
+      }
+    }
+
+    /* 7. Kasur Proporsional Realistis 2.5D (Tinggi kasur 45–52 cm = 38–44 px; Sandaran 85–95 cm = 72–82 px!) */
     var jenisKasur = b.springbed ? (T.kasur === 'king' ? 'king' : 'springbed') : T.kasur;
     var yDasarKasur = lantai + 52;
     var xKasur = 12, wKasur = jenisKasur === 'king' ? 132 : 122;
     var yBantal = yDasarKasur - 38;
     if (jenisKasur === 'busa') {
-      /* kasur busa lipat di lantai kos hemat (tebal 18 cm = 16 px) */
       kotakBulat(xKasur, yDasarKasur - 16, 116, 18, 5, '#e2e8f0');
       kotakBulat(xKasur + 4, yDasarKasur - 23, 30, 10, 4, '#ffffff');
       kotakBulat(xKasur + 36, yDasarKasur - 17, 76, 14, 4, T.sprei);
       yBantal = yDasarKasur - 20;
     } else if (jenisKasur === 'kayu') {
-      /* ranjang kayu single: sandaran 70 px, tinggi kasur 36 px */
       kotakBulat(xKasur, yDasarKasur - 70, 10, 70, 3, '#6b4a2e');
       kotak(xKasur + 6, yDasarKasur - 22, wKasur - 6, 14, '#7c5838');
       kotak(xKasur + wKasur - 8, yDasarKasur - 22, 7, 22, '#6b4a2e');
@@ -3391,7 +3566,6 @@
       kotakBulat(xKasur + 46, yDasarKasur - 37, wKasur - 50, 16, 5, T.sprei);
       yBantal = yDasarKasur - 40;
     } else {
-      /* springbed / king koil: sandaran empuk 80 px, tinggi kasur 44 px */
       kotakBulat(xKasur, yDasarKasur - 80, 13, 80, 4, jenisKasur === 'king' ? '#4a3525' : '#6b4c35');
       kotakBulat(xKasur + 8, yDasarKasur - 26, wKasur - 8, 24, 4, '#523a28');
       kotakBulat(xKasur + 8, yDasarKasur - 44, wKasur - 8, 20, 6, '#f8fafc');
@@ -3400,7 +3574,7 @@
       yBantal = yDasarKasur - 48;
     }
 
-    /* kipas angin berdiri proporsional (~110 cm = 92 px) */
+    /* ZONA DEPAN & UTILITAS 2.5D (Kipas, Air Purifier, Sofa, Meja Makan, Mesin Cuci, Setrika, Jemuran, Robot Vacuum, EcoFlow, Treadmill, Dumbbell, Sepeda, Tanaman, Kucing) */
     if (b.kipas || kunciTema === 'kos_hemat' || kunciTema === 'kontrakan_petak') {
       var fx = 148, fy = lantai + 34;
       kotakBulat(fx - 9, fy - 3, 18, 4, 2, '#475569');
@@ -3410,9 +3584,112 @@
       kotak(-2, -11, 4, 22, '#64748b'); kotak(-11, -2, 22, 4, '#64748b');
       cx.restore();
     }
+    if (b.airpurifier) {
+      kotakBulat(156, lantai + 8, 15, 28, 4, '#f8fafc');
+      kotak(158, lantai + 12, 11, 2, '#38bdf8');
+    }
+    if (b.gensetmini) {
+      kotakBulat(174, lantai + 14, 20, 16, 3, '#1e293b');
+      kotak(177, lantai + 17, 10, 6, '#38bdf8');
+    }
     if (b.sofa) {
-      kotakBulat(246, lantai + 32, 98, 30, 8, '#4b6b88');
-      kotakBulat(250, lantai + 20, 90, 18, 6, '#5c7f9e');
+      /* Sofa 2.5D empuk dengan bantal aksen */
+      kotakBulat(246, lantai + 20, 92, 20, 6, '#5c7f9e');
+      kotakBulat(242, lantai + 32, 100, 28, 8, '#4b6b88');
+      kotakBulat(250, lantai + 24, 18, 14, 4, '#f59e0b');
+      kotakBulat(314, lantai + 24, 18, 14, 4, '#f59e0b');
+    }
+    if (b.mejamakan) {
+      /* Meja makan 4 kursi 2.5D di kanan bawah */
+      poli([252, lantai + 64, 326, lantai + 64, 336, lantai + 84, 244, lantai + 84], '#8b5a2b');
+      kotak(250, lantai + 84, 5, 22, '#5c3a1d'); kotak(326, lantai + 84, 5, 22, '#5c3a1d');
+    }
+    if (b.mesincuci) {
+      /* Mesin cuci front-loading 2.5D */
+      kotakBulat(318, lantai + 46, 34, 42, 4, '#f1f5f9');
+      bulat(335, lantai + 69, 11, '#334155');
+      bulat(335, lantai + 69, 8, '#7dd3fc');
+    }
+    if (b.setrika) {
+      kotakBulat(292, lantai + 58, 22, 5, 2, '#cbd5e1');
+      kotak(296, lantai + 63, 2, 18, '#64748b'); kotak(308, lantai + 63, 2, 18, '#64748b');
+      kotakBulat(302, lantai + 53, 8, 5, 2, '#ef4444');
+    }
+    if (b.jemuran) {
+      cx.strokeStyle = '#cbd5e1'; cx.lineWidth = 1.6;
+      cx.beginPath(); cx.moveTo(324, lantai + 92); cx.lineTo(352, lantai + 92); cx.lineTo(348, lantai + 116); cx.moveTo(328, lantai + 116); cx.lineTo(324, lantai + 92); cx.stroke();
+      kotak(329, lantai + 94, 8, 12, '#38bdf8'); kotak(340, lantai + 94, 8, 12, '#f472b6');
+    }
+    if (b.treadmill) {
+      /* Treadmill lipat elektrik 2.5D di kiri depan */
+      poli([10, lantai + 78, 66, lantai + 72, 74, lantai + 86, 16, lantai + 94], '#1e293b');
+      cx.strokeStyle = '#334155'; cx.lineWidth = 3;
+      cx.beginPath(); cx.moveTo(64, lantai + 74); cx.lineTo(58, lantai + 38); cx.lineTo(72, lantai + 34); cx.stroke();
+    }
+    if (b.dumbbell) {
+      kotakBulat(78, lantai + 74, 20, 6, 2, '#0f172a');
+      bulat(79, lantai + 77, 5, '#334155'); bulat(97, lantai + 77, 5, '#334155');
+    }
+    if (b.sepeda) {
+      /* Sepeda Polygon parkir rapi di sudut kiri */
+      cx.strokeStyle = '#64748b'; cx.lineWidth = 1.8;
+      cx.beginPath(); cx.arc(22, lantai + 58, 9, 0, Math.PI * 2); cx.arc(48, lantai + 58, 9, 0, Math.PI * 2); cx.stroke();
+      cx.strokeStyle = '#ef4444'; cx.lineWidth = 2;
+      cx.beginPath(); cx.moveTo(22, lantai + 58); cx.lineTo(34, lantai + 45); cx.lineTo(48, lantai + 58); cx.stroke();
+    }
+    if (b.tanaman) {
+      kotakBulat(16, lantai + 102, 18, 16, 3, '#b45309');
+      bulat(20, lantai + 94, 9, '#15803d'); bulat(29, lantai + 92, 10, '#16a34a'); bulat(24, lantai + 85, 8, '#22c55e');
+    }
+    if (b.robotvac) {
+      var rxVac = 135 + Math.sin(t / 1800) * 32;
+      bulat(rxVac, lantai + 88, 9, '#1e293b');
+      bulat(rxVac, lantai + 88, 2.5, '#38bdf8');
+    }
+    if (b.kucing) {
+      /* Kucing peliharaan lucu duduk & mengibas ekor di atas karpet */
+      var kxC = 172, kyC = lantai + 64;
+      kotakBulat(kxC - 8, kyC - 6, 16, 11, 5, '#f59e0b');
+      bulat(kxC + 7, kyC - 8, 6.5, '#fbbf24');
+      poli([kxC + 3, kyC - 13, kxC + 6, kyC - 18, kxC + 9, kyC - 13], '#f59e0b');
+      poli([kxC + 8, kyC - 13, kxC + 11, kyC - 18, kxC + 13, kyC - 13], '#f59e0b');
+      cx.strokeStyle = '#d97706'; cx.lineWidth = 2.4; cx.lineCap = 'round';
+      cx.beginPath(); cx.moveTo(kxC - 8, kyC - 2); cx.quadraticCurveTo(kxC - 16, kyC - 10 + Math.sin(t / 280) * 4, kxC - 13, kyC - 15); cx.stroke();
+    }
+
+    /* DEKORASI RUANGAN SAAT ACARA ULANG TAHUN ATAU PEKAN PENGANTIN BARU (Variatif sesuai Budget/Paket!) */
+    if (s.dekorasiAcara) {
+      var dk = s.dekorasiAcara, tierDk = dk.tier || 1;
+      cx.save();
+      if (dk.jenis === 'ultah') {
+        /* Banner buntings & balon warna-warni sesuai tier paket dekorasi */
+        var colBalon = tierDk >= 3 ? ['#facc15', '#eab308', '#fef08a', '#f59e0b'] : tierDk === 2 ? ['#f472b6', '#c084fc', '#38bdf8', '#fbcfe8'] : ['#ef4444', '#3b82f6', '#22c55e', '#f59e0b'];
+        if (tierDk >= 2) {
+          /* Backdrop Arch Estetik / Royal Gold di dinding tengah */
+          kotakBulat(134, lantai - 142, 112, 102, 52, tierDk >= 3 ? 'rgba(234,179,8,0.28)' : 'rgba(244,114,182,0.24)');
+          cx.strokeStyle = tierDk >= 3 ? '#facc15' : '#f472b6'; cx.lineWidth = 3;
+          cx.beginPath(); cx.arc(190, lantai - 92, 52, Math.PI, 0); cx.stroke();
+        }
+        for (var biD = 0; biD < (tierDk >= 3 ? 12 : tierDk === 2 ? 9 : 6); biD++) {
+          var bxD = 24 + biD * (310 / (tierDk >= 3 ? 11 : tierDk === 2 ? 8 : 5));
+          var byD = lantai - 148 + Math.sin(t / 420 + biD) * 4;
+          bulat(bxD, byD, 8.5, colBalon[biD % colBalon.length]);
+          cx.strokeStyle = 'rgba(255,255,255,0.6)'; cx.lineWidth = 1;
+          cx.beginPath(); cx.moveTo(bxD, byD + 8); cx.lineTo(bxD, byD + 22); cx.stroke();
+        }
+        kotakBulat(126, lantai - 156, 128, 20, 10, tierDk >= 3 ? '#854d0e' : '#9d174d');
+        cx.font = '800 9.5px "Baloo 2", sans-serif'; cx.fillStyle = '#fef08a'; cx.textAlign = 'center';
+        cx.fillText(tierDk >= 3 ? '👑 ROYAL HAPPY BIRTHDAY 👑' : '🎂 HAPPY BIRTHDAY! 🎉', 190, lantai - 143);
+      } else if (dk.jenis === 'nikah') {
+        /* Dekorasi Kamar Pengantin Baru: kelopak mawar di atas kasur, handuk angsa & rangkaian bunga dinding */
+        for (var mr = 0; mr < 14; mr++) {
+          bulat(xKasur + 24 + (mr * 17) % (wKasur - 34), yBantal + 6 + (mr % 3) * 4, 2.5, '#e11d48');
+        }
+        kotakBulat(124, lantai - 154, 132, 18, 9, 'rgba(159,18,57,0.82)');
+        cx.font = '800 9.5px "Baloo 2", sans-serif'; cx.fillStyle = '#ffe4e6'; cx.textAlign = 'center';
+        cx.fillText('💍 HAPPY NEWLYWEDS · PENGANTIN BARU 💍', 190, lantai - 142);
+      }
+      cx.restore();
     }
 
     /* 8. Gambar penghuni rumah berdiri tegak proporsional di depan perabot */
@@ -3630,6 +3907,21 @@
     if (topW === 'none' && !isBoyM) { kotak(-8, 4, 16, 7, '#334155'); } /* sport-bra slimfit */
     if (topW === 'driver') { kotak(-8, 10, 16, 3, '#f3f1ea'); }
     if (topW === 'kemeja' || topW === 'formal') { kotak(-2, 1, 4, 24, '#e2e8f0'); }
+    /* P87 (Ide #3): Jas Hujan ponco otomatis tampak dipakai pengendara motor saat hujan turun! */
+    if (sopir && _jasHujanAktif) {
+      cx.fillStyle = 'rgba(16, 185, 129, 0.72)';
+      cx.strokeStyle = 'rgba(167, 243, 208, 0.9)';
+      cx.lineWidth = 1.0;
+      cx.beginPath();
+      cx.moveTo(-10, -1);
+      cx.lineTo(10, -1);
+      cx.lineTo(15, 30);
+      cx.quadraticCurveTo(2, 34, -13, 29);
+      cx.closePath();
+      cx.fill();
+      cx.stroke();
+      kotak(-9, 11, 18, 2.6, '#facc15'); /* pita reflektif jas hujan */
+    }
     /* P74.2: Helm open-face realistis — hanya menutup bagian atas & belakang kepala, wajah & mata 100% terlihat jelas! */
     var hR = sopir ? 12.6 : 12.0;
     gambarKepalaPotret(1, -9, sopir ? 9.0 : 8.6, gender || 'cewek', tp || {}, { tanpaLeher: true, pakaiHelm: true });
@@ -4530,41 +4822,358 @@
       judul = A.judul || '⛽ Mengisi BBM di SPBU';
       sub = (A.bbmNama || 'Pertalite') + ' · ' + literNow + (A.ev ? ' kWh' : ' L') + ' (' + Math.round(u * 100) + '%)';
     } else if (A.jenis === 'makan') {
-      /* Warung Makan / Sentra Kuliner Ramai + Karakter Duduk Makan */
+      /* P87 (Fix #4 & Tambahan #7): Karakter duduk proporsional di kursi di BELAKANG meja, piring di atas meja setinggi dada/perut (TIDAK PERNAH menutupi wajah!) + gerakan makan dengan tangan/sendok/sumpit */
       kotak(0, 0, W, yTanah, '#f4ebd9');
-      kotak(0, 0, W, 86, '#b45309'); /* atap tenda warung */
+      kotak(0, 0, W, 86, '#b45309');
       for (var st = 0; st < W; st += 32) kotak(st, 80, 16, 10, '#f59e0b');
       kotak(0, yTanah, W, H - yTanah, '#d6c7b2');
-      /* Papan menu warung & lampu gantung hangat */
       kotakBulat(54, yTanah - 205, 252, 42, 6, '#1e293b');
       cx.font = '800 13px "Baloo 2", sans-serif'; cx.fillStyle = '#fde68a'; cx.textAlign = 'center';
       cx.fillText('🍲 WARUNG KULINER NUSANTARA', W / 2, yTanah - 179);
-      /* Etalase kaca makanan di belakang */
-      kotakBulat(28, yTanah - 135, 130, 74, 5, '#e2e8f0');
-      kotak(34, yTanah - 128, 118, 28, '#bae6fd'); kotak(34, yTanah - 94, 118, 26, '#bae6fd');
-      for (var pr = 0; pr < 4; pr++) { bulat(48 + pr * 28, yTanah - 104, 8, '#f59e0b'); bulat(48 + pr * 28, yTanah - 74, 8, '#ef4444'); }
-      /* Pengunjung lain ramai makan di latar */
-      gambarKarakterRumah(212, yTanah - 26, 'cowok', t + 400, { skala: 0.44, baju: '#2563eb', label: 'Warga 1' });
-      gambarKarakterRumah(268, yTanah - 26, 'cewek', t + 900, { skala: 0.44, baju: '#db2777', label: 'Warga 2' });
-      gambarKarakterRumah(316, yTanah - 22, 'cowok', t + 1400, { skala: 0.45, baju: '#059669', label: 'Warga 3' });
-      kotakBulat(194, yTanah - 46, 140, 10, 3, '#78350f');
-      /* Meja utama pemain di depan + uap hangat makanan + gerakan menyuap */
-      var suap = Math.sin(t / 260) * 3.5;
-      gambarKarakterRumah(150, yTanah + 58, s.gender || 'cewek', t, { skala: 0.72, baju: bajuP, tampilan: tpP, label: s.namaPemain || 'Kamu' });
-      kotakBulat(84, yTanah + 6, 152, 16, 4, '#92400e');
-      kotak(94, yTanah + 22, 8, 56, '#78350f'); kotak(218, yTanah + 22, 8, 56, '#78350f');
-      /* Piring makanan, minuman & kepulan asap panas */
-      cx.fillStyle = '#fff'; cx.beginPath(); cx.ellipse(150, yTanah + 4, 22, 7, 0, 0, Math.PI * 2); cx.fill();
-      cx.fillStyle = '#ea580c'; cx.beginPath(); cx.ellipse(150, yTanah + 2, 15, 4.5, 0, 0, Math.PI * 2); cx.fill();
-      kotakBulat(186, yTanah - 14, 14, 20, 3, '#38bdf8');
-      cx.strokeStyle = 'rgba(255,255,255,.75)'; cx.lineWidth = 2;
+      kotakBulat(24, yTanah - 135, 112, 74, 5, '#e2e8f0');
+      kotak(30, yTanah - 128, 100, 28, '#bae6fd'); kotak(30, yTanah - 94, 100, 26, '#bae6fd');
+      for (var pr = 0; pr < 3; pr++) { bulat(46 + pr * 28, yTanah - 104, 8, '#f59e0b'); bulat(46 + pr * 28, yTanah - 74, 8, '#ef4444'); }
+      /* Pengunjung lain duduk di meja belakang */
+      gambarKarakterRumah(242, yTanah - 22, 'cowok', t + 400, { skala: 0.44, baju: '#2563eb', label: 'Warga' });
+      gambarKarakterRumah(298, yTanah - 22, 'cewek', t + 900, { skala: 0.44, baju: '#db2777', label: 'Warga' });
+      kotakBulat(218, yTanah - 38, 108, 10, 3, '#78350f');
+      /* Kursi & Karakter pemain duduk di BELAKANG meja utama (kepala berada di yTanah - 62, meja di yTanah + 6) */
+      var xMkn = 156, yKursi = yTanah + 22;
+      kotakBulat(xMkn - 22, yTanah - 28, 44, 42, 6, '#5c4033'); /* sandaran kursi */
+      gambarKarakterRumah(xMkn, yKursi, s.gender || 'cewek', t, { skala: 0.66, baju: bajuP, tampilan: tpP, label: s.namaPemain || 'Kamu' });
+      /* Meja makan di depan pinggang/perut karakter (wajah & dada atas 100% utuh terlihat di atas meja!) */
+      var yMejaM = yTanah + 6;
+      kotakBulat(82, yMejaM, 156, 14, 4, '#92400e');
+      kotak(94, yMejaM + 14, 8, 52, '#78350f'); kotak(218, yMejaM + 14, 8, 52, '#78350f');
+      /* Piring hidangan & gelas di atas meja */
+      cx.fillStyle = '#ffffff'; cx.beginPath(); cx.ellipse(xMkn, yMejaM - 2, 22, 6.5, 0, 0, Math.PI * 2); cx.fill();
+      cx.fillStyle = '#ea580c'; cx.beginPath(); cx.ellipse(xMkn, yMejaM - 3.5, 15, 4.2, 0, 0, Math.PI * 2); cx.fill();
+      kotakBulat(xMkn + 36, yMejaM - 18, 13, 17, 3, 'rgba(224,242,254,0.85)');
+      kotak(xMkn + 38, yMejaM - 14, 9, 12, '#d97706');
+      /* Kepulan uap makanan hangat */
+      cx.strokeStyle = 'rgba(255,255,255,.72)'; cx.lineWidth = 1.8;
       for (var up = 0; up < 3; up++) {
-        var yu = ((t / 28 + up * 12) % 24);
-        cx.beginPath(); cx.moveTo(142 + up * 8, yTanah - 4 - yu); cx.quadraticCurveTo(146 + up * 8, yTanah - 10 - yu, 141 + up * 8, yTanah - 16 - yu); cx.stroke();
+        var yu = ((t / 30 + up * 10) % 18);
+        cx.beginPath(); cx.moveTo(xMkn - 8 + up * 8, yMejaM - 8 - yu); cx.quadraticCurveTo(xMkn - 5 + up * 8, yMejaM - 13 - yu, xMkn - 9 + up * 8, yMejaM - 18 - yu); cx.stroke();
       }
-      /* Sendok naik-turun */
-      cx.strokeStyle = '#cbd5e1'; cx.lineWidth = 2.4; cx.beginPath(); cx.moveTo(156, yTanah - 4 + suap); cx.lineTo(168, yTanah - 18 + suap); cx.stroke();
-      sub = (A.sub || 'Menikmati hidangan hangat...') + ' · ' + Math.round(u * 100) + '%';
+      /* Animasi tangan menyuap makanan dari piring (yMejaM - 4) ke mulut (yTanah - 42) sesuai alatMakan (sendok / sumpit / tangan) */
+      var fSuap = (Math.sin(t / 220) + 1) * 0.5; /* 0 = di piring, 1 = di mulut */
+      var txSuap = xMkn + 8 - fSuap * 6;
+      var tySuap = (yMejaM - 6) * (1 - fSuap) + (yTanah - 43) * fSuap;
+      var klMkn = (tpP && tpP.kulitHex) || '#fff5ee';
+      cx.strokeStyle = klMkn; cx.lineWidth = 5.5; cx.lineCap = 'round';
+      cx.beginPath(); cx.moveTo(xMkn + 18, yTanah - 22); cx.lineTo(txSuap, tySuap); cx.stroke();
+      bulat(txSuap, tySuap, 3.2, klMkn);
+      var alatM = A.alatMakan || 'sendok';
+      if (alatM === 'sumpit') {
+        cx.strokeStyle = '#78350f'; cx.lineWidth = 1.6;
+        cx.beginPath();
+        cx.moveTo(txSuap + 2, tySuap + 1); cx.lineTo(txSuap - 9, tySuap - 2);
+        cx.moveTo(txSuap + 2, tySuap - 1); cx.lineTo(txSuap - 9, tySuap + 1);
+        cx.stroke();
+      } else if (alatM === 'sendok') {
+        cx.strokeStyle = '#cbd5e1'; cx.lineWidth = 2.2;
+        cx.beginPath(); cx.moveTo(txSuap + 2, tySuap); cx.lineTo(txSuap - 7, tySuap - 1); cx.stroke();
+        bulat(txSuap - 8, tySuap - 1, 2.5, '#e2e8f0');
+      } else {
+        /* makan pakai tangan langsung (suapan nasi/ayam) */
+        bulat(txSuap - 3, tySuap - 1, 2.4, '#fef3c7');
+      }
+      sub = (A.sub || 'Menikmati hidangan dengan lahap...') + ' · ' + Math.round(u * 100) + '%';
+    } else if (A.jenis === 'minum') {
+      /* P87 (Tambahan #7): Scene Minum (Air Galon Bening / Susu Putih / Kopi / Es Teh / Minuman Energi) */
+      var diRmhM = s.posisi === 'kos';
+      kotak(0, 0, W, yTanah, diRmhM ? '#f3e8d8' : '#fef3c7');
+      kotak(0, yTanah, W, H - yTanah, diRmhM ? '#c8ad8d' : '#d6c7b2');
+      if (diRmhM) {
+        /* Dispenser & Galon Air 19L + Kulkas di belakang */
+        kotakBulat(86, yTanah - 84, 34, 84, 4, '#f8fafc');
+        kotakBulat(89, yTanah - 120, 28, 36, 8, 'rgba(56,189,248,0.75)');
+        kotak(95, yTanah - 68, 16, 16, '#1e293b');
+      }
+      var xMnm = W / 2, yMnm = yTanah + 36;
+      gambarKarakterRumah(xMnm, yMnm, s.gender || 'cewek', t, { skala: 0.72, baju: bajuP, tampilan: tpP, label: s.namaPemain || 'Kamu' });
+      /* Animasi tangan mengangkat gelas berisi cairan sesuai warnaMinum ke mulut */
+      var angkatG = (Math.sin(t / 240) + 1) * 0.5;
+      var gxM = xMnm + 14 - angkatG * 10;
+      var gyM = (yMnm - 44) - angkatG * 22;
+      var klMnm = (tpP && tpP.kulitHex) || '#fff5ee';
+      cx.strokeStyle = klMnm; cx.lineWidth = 6; cx.lineCap = 'round';
+      cx.beginPath(); cx.moveTo(xMnm + 18, yMnm - 52); cx.lineTo(gxM, gyM + 4); cx.stroke();
+      /* Gelas kaca bening & warna air di dalamnya (bening/putih susu/kopi/teh) */
+      var wrnAir = A.warnaMinum || '#e0f2fe';
+      kotakBulat(gxM - 7, gyM - 10, 14, 20, 3, 'rgba(255,255,255,0.55)');
+      kotakBulat(gxM - 5.5, gyM - 5, 11, 13.5, 2, wrnAir);
+      cx.strokeStyle = 'rgba(148,163,184,0.85)'; cx.lineWidth = 1.2;
+      cx.strokeRect(gxM - 7, gyM - 10, 14, 20);
+      sub = (A.sub || 'Meneguk minuman segar...') + ' · ' + Math.round(u * 100) + '%';
+    } else if (A.jenis === 'masak') {
+      /* P87 (Tambahan #7): Scene Memasak di Dapur (Kompor Gas LPG 3kg, Wajan, Spatula & Rice Cooker) */
+      kotak(0, 0, W, yTanah, '#f5ebe0');
+      kotak(0, yTanah, W, H - yTanah, '#d5bdaf');
+      /* Kabinet dapur & keramik backsplash */
+      for (var kxD = 20; kxD < W - 20; kxD += 28) {
+        cx.strokeStyle = 'rgba(120,113,108,0.18)'; cx.strokeRect(kxD, yTanah - 110, 28, 28); cx.strokeRect(kxD, yTanah - 82, 28, 28);
+      }
+      /* Karakter berdiri memasak di belakang meja kompor */
+      var xMsk = 166;
+      gambarKarakterRumah(xMsk, yTanah + 28, s.gender || 'cewek', t, { skala: 0.68, baju: bajuP, tampilan: tpP, label: s.namaPemain || 'Kamu' });
+      /* Meja dapur & Kompor 2 tungku + Tabung Gas LPG 3kg */
+      kotakBulat(68, yTanah - 4, 224, 52, 4, '#7c5838');
+      kotak(64, yTanah - 8, 232, 6, '#e2e8f0');
+      kotakBulat(124, yTanah - 16, 68, 10, 3, '#334155');
+      /* Api biru kompor menyala */
+      cx.fillStyle = (Math.floor(t / 120) % 2 === 0) ? '#38bdf8' : '#60a5fa';
+      cx.beginPath(); cx.arc(146, yTanah - 17, 7, Math.PI, 0); cx.fill();
+      /* Wajan & masakan yang ditumis + uap harum */
+      kotakBulat(128, yTanah - 24, 38, 7, 3, '#1e293b');
+      cx.strokeStyle = '#1e293b'; cx.lineWidth = 3;
+      cx.beginPath(); cx.moveTo(164, yTanah - 21); cx.lineTo(182, yTanah - 24); cx.stroke();
+      var tumis = Math.sin(t / 150) * 5;
+      bulat(142 + tumis * 0.4, yTanah - 26 - Math.abs(tumis) * 0.6, 4, '#f59e0b');
+      bulat(151 - tumis * 0.4, yTanah - 27 - Math.abs(tumis) * 0.8, 3.5, '#ef4444');
+      /* Rice cooker & Gas LPG 3kg hijau */
+      kotakBulat(222, yTanah - 26, 28, 20, 5, '#f8fafc');
+      kotak(226, yTanah - 29, 20, 4, '#cbd5e1');
+      bulat(104, yTanah + 24, 13, '#22c55e');
+      kotak(98, yTanah + 8, 12, 5, '#15803d');
+      sub = (A.sub || 'Memasak makanan hangat di dapur...') + ' · ' + Math.round(u * 100) + '%';
+    } else if (A.jenis === 'salon') {
+      /* P87 (Tambahan #2): Scene Potong Rambut & Styling di Salon / Barbershop dengan Cermin Besar & Gunting */
+      kotak(0, 0, W, yTanah, '#fdf2f8');
+      kotak(0, yTanah, W, H - yTanah, '#e2e8f0');
+      /* Cermin besar berlampu LED bohlam hangat */
+      kotakBulat(92, yTanah - 174, 176, 118, 10, '#bae6fd');
+      cx.strokeStyle = '#d97706'; cx.lineWidth = 4; cx.strokeRect(92, yTanah - 174, 176, 118);
+      for (var blS = 0; blS < 7; blS++) bulat(104 + blS * 25, yTanah - 174, 4, '#fef08a');
+      kotakBulat(76, yTanah - 54, 208, 12, 4, '#78350f');
+      /* Karakter duduk di kursi salon dengan kain penutup dada */
+      gambarKarakterRumah(176, yTanah + 36, s.gender || 'cewek', t, { skala: 0.68, baju: '#e2e8f0', tampilan: tpP, label: s.namaPemain || 'Kamu' });
+      /* Stylist / Kapster memegang gunting & sisir di belakang karakter */
+      var gGunting = Math.sin(t / 130) * 6;
+      gambarKarakterRumah(236, yTanah + 26, 'cewek', t + 300, { skala: 0.60, baju: '#be185d', label: 'Stylist' });
+      cx.strokeStyle = '#94a3b8'; cx.lineWidth = 2.2;
+      cx.beginPath();
+      cx.moveTo(192, yTanah - 58 + gGunting * 0.4); cx.lineTo(178, yTanah - 64 - gGunting * 0.3);
+      cx.moveTo(192, yTanah - 62 - gGunting * 0.4); cx.lineTo(178, yTanah - 56 + gGunting * 0.3);
+      cx.stroke();
+      /* Kilau bintang rambut baru */
+      for (var spS = 0; spS < 5; spS++) {
+        bulat(150 + spS * 14, yTanah - 76 + Math.sin(t / 220 + spS) * 6, 2.5, '#facc15');
+      }
+      sub = (A.sub || 'Memotong & menata gaya rambut baru...') + ' · ' + Math.round(u * 100) + '%';
+    } else if (A.jenis === 'cuci') {
+      /* P87 (Ide #2): Scene Mencuci Baju & Laundry */
+      kotak(0, 0, W, yTanah, '#eff6ff');
+      kotak(0, yTanah, W, H - yTanah, '#cbd5e1');
+      /* Mesin cuci berputar + busa deterjen + jemuran baju bersih */
+      kotakBulat(82, yTanah - 74, 68, 84, 6, '#f8fafc');
+      cx.strokeStyle = '#94a3b8'; cx.lineWidth = 2; cx.strokeRect(82, yTanah - 74, 68, 84);
+      bulat(116, yTanah - 28, 22, '#1e293b');
+      bulat(116, yTanah - 28, 17, '#38bdf8');
+      cx.save(); cx.translate(116, yTanah - 28); cx.rotate(t / 90);
+      kotak(-10, -4, 12, 8, '#f43f5e'); kotak(0, -6, 10, 8, '#facc15');
+      cx.restore();
+      /* Jemuran pakaian di atas */
+      cx.strokeStyle = '#64748b'; cx.lineWidth = 2;
+      cx.beginPath(); cx.moveTo(170, yTanah - 130); cx.lineTo(324, yTanah - 130); cx.stroke();
+      var wrJemur = ['#3b82f6', '#ec4899', '#10b981', '#f59e0b'];
+      for (var jmI = 0; jmI < 4; jmI++) {
+        kotakBulat(184 + jmI * 34, yTanah - 128 + Math.sin(t / 400 + jmI) * 2, 22, 28, 3, wrJemur[jmI]);
+      }
+      gambarKarakterRumah(228, yTanah + 30, s.gender || 'cewek', t, { skala: 0.64, baju: bajuP, tampilan: tpP, label: s.namaPemain || 'Kamu' });
+      for (var bbC = 0; bbC < 8; bbC++) {
+        bulat(92 + bbC * 22, yTanah - 45 - ((t * 0.04 + bbC * 15) % 60), 4 + (bbC % 3) * 2, 'rgba(255,255,255,0.85)');
+      }
+      sub = (A.sub || 'Mencuci pakaian hingga bersih & wangi...') + ' · ' + Math.round(u * 100) + '%';
+    } else if (A.jenis === 'ultah') {
+      /* P87 (Ide #7): Scene Perayaan Ulang Tahun & Dekorasi Meriah */
+      var tierU = A.tier || 2;
+      kotak(0, 0, W, yTanah, tierU >= 3 ? '#271a0c' : '#fdf2f8');
+      kotak(0, yTanah, W, H - yTanah, tierU >= 3 ? '#452c14' : '#fce7f3');
+      /* Backdrop & balon ulang tahun */
+      kotakBulat(80, yTanah - 178, 200, 134, 16, tierU >= 3 ? '#ca8a04' : '#f472b6');
+      kotakBulat(88, yTanah - 170, 184, 118, 12, tierU >= 3 ? '#fef08a' : '#fbcfe8');
+      cx.font = '800 13px "Baloo 2", sans-serif'; cx.fillStyle = tierU >= 3 ? '#713f12' : '#9d174d'; cx.textAlign = 'center';
+      cx.fillText('🎂 HAPPY BIRTHDAY! 🎉', W / 2, yTanah - 146);
+      var colBU = ['#ef4444', '#3b82f6', '#facc15', '#ec4899', '#10b981'];
+      for (var bu = 0; bu < 10; bu++) {
+        bulat(34 + bu * 32, yTanah - 165 + Math.sin(t / 350 + bu) * 5, 10, colBU[bu % colBU.length]);
+      }
+      /* Karakter & teman/keluarga merayakan di belakang meja kue tart */
+      gambarKarakterRumah(104, yTanah + 16, 'cowok', t + 300, { skala: 0.56, baju: '#2563eb', label: 'Teman' });
+      gambarKarakterRumah(256, yTanah + 16, 'cewek', t + 600, { skala: 0.56, baju: '#db2777', label: 'Sahabat' });
+      gambarKarakterRumah(W / 2, yTanah + 20, s.gender || 'cewek', t, { skala: 0.66, baju: bajuP, tampilan: tpP, label: s.namaPemain || 'Kamu' });
+      /* Meja kue tart bertingkat & lilin menyala */
+      kotakBulat(112, yTanah + 8, 136, 16, 4, '#fff1f2');
+      kotakBulat(156, yTanah - 12, 48, 20, 4, '#fbcfe8');
+      kotakBulat(164, yTanah - 26, 32, 14, 4, '#ffffff');
+      kotak(178, yTanah - 35, 4, 9, '#ef4444');
+      bulat(180, yTanah - 38, 3.5 + Math.sin(t / 120), '#facc15');
+      sub = (A.sub || 'Meniup lilin & merayakan ulang tahun...') + ' · ' + Math.round(u * 100) + '%';
+    } else if (A.jenis === 'kondangan_pergi') {
+      /* P87 (Ide #7): 2 Tahap Menghadiri Undangan Pernikahan Teman (Tahap 1: Naik Kendaraan di Jalan -> Tahap 2: Resepsi Pelaminan Teman) */
+      if (u < 0.40) {
+        gambarLangit(m, t, s);
+        kotak(0, yTanah - 24, W, 28, '#22c55e');
+        kotak(0, yTanah, W, H - yTanah, '#334155');
+        var gmKd = (t * 0.32) % 60; cx.fillStyle = '#fde047';
+        for (var xkd = -60; xkd < W + 60; xkd += 60) cx.fillRect(xkd - gmKd, yTanah + 36, 30, 4);
+        /* Janur kuning penanda lokasi hajatan di pinggir jalan */
+        cx.strokeStyle = '#eab308'; cx.lineWidth = 3;
+        cx.beginPath(); cx.moveTo(310, yTanah); cx.quadraticCurveTo(316, yTanah - 110, 276, yTanah - 130); cx.stroke();
+        if (s.mobil) {
+          gambarMobil(170, yTanah + 34, s.mobil.bentuk, s.mobil.id, false, t * 0.03, gp, false, { warnaCat: s.mobil.warnaCat, adaSupir: true, baju: bajuP });
+        } else {
+          gambarMotorKu(170, yTanah + 28, s.motorId || 'beat', { naik: true, jalan: true, warnaCat: s.motorWarna, baju: bajuP, tampilan: tpP, gender: s.gender }, t);
+        }
+        judul = '🚗 Berangkat ke Acara Pernikahan';
+        sub = 'Menuju resepsi ' + (A.temanNama || 'Teman') + ' & ' + (A.pasanganNama || 'Pasangan') + '...';
+      } else {
+        /* Tahap 2: Tiba di Pelaminan Resepsi Pernikahan Teman */
+        kotak(0, 0, W, yTanah, '#fef3c7');
+        kotak(0, 0, W, 48, '#047857');
+        kotak(0, yTanah, W, H - yTanah, '#991b1b'); /* karpet merah kondangan */
+        kotakBulat(54, yTanah - 156, 252, 148, 12, '#78350f');
+        kotakBulat(64, yTanah - 146, 232, 130, 8, '#fef08a');
+        cx.font = '800 11px "Baloo 2", sans-serif'; cx.fillStyle = '#92400e'; cx.textAlign = 'center';
+        cx.fillText('💍 HAPPY WEDDING · ' + String(A.temanNama || 'TEMAN').toUpperCase() + ' & ' + String(A.pasanganNama || 'PASANGAN').toUpperCase(), W / 2, yTanah - 126);
+        /* Kedua mempelai teman di pelaminan + pemain memberi selamat */
+        gambarKarakterRumah(154, yTanah - 4, 'cowok', t, { skala: 0.58, baju: '#1e293b', label: A.temanNama || 'Mempelai' });
+        gambarKarakterRumah(206, yTanah - 4, 'cewek', t + 300, { skala: 0.58, baju: '#ffffff', label: A.pasanganNama || 'Mempelai' });
+        gambarKarakterRumah(92, yTanah + 36, s.gender || 'cewek', t + 600, { skala: 0.62, baju: bajuP, tampilan: tpP, label: s.namaPemain || 'Kamu' });
+        judul = '🎉 Resepsi Pernikahan ' + (A.temanNama || 'Teman');
+        sub = 'Memberi doa restu & menikmati hidangan prasmanan...';
+      }
+    } else if (A.jenis === 'nikah_akad') {
+      /* P87 (Ide #7): Wajib Scene Akad Nikah / Pemberkatan Sakral */
+      var agN = String(s.agama || 'Islam').toLowerCase();
+      var isMuslimN = agN.indexOf('islam') >= 0;
+      kotak(0, 0, W, yTanah, isMuslimN ? '#ecfdf5' : '#fffbeb');
+      kotak(0, yTanah, W, H - yTanah, isMuslimN ? '#065f46' : '#991b1b');
+      /* Dekorasi bunga & kaligrafi / altar sakral */
+      kotakBulat(46, yTanah - 178, 268, 44, 10, isMuslimN ? '#047857' : '#78350f');
+      cx.font = '800 13px "Baloo 2", sans-serif'; cx.fillStyle = '#fef08a'; cx.textAlign = 'center';
+      cx.fillText(isMuslimN ? '🕌 MAJELIS AKAD NIKAH · IJAB QABUL' : '⛪ UPACARA PEMBERKATAN PERNIKAHAN SUCI', W / 2, yTanah - 152);
+      var tpPasN = A.pasanganTampilan || tampilanDariNama(A.pasanganNama || 'Pasangan', A.pasanganGender || (s.gender === 'cowok' ? 'cewek' : 'cowok'), false);
+      var xCwoN = s.gender === 'cowok' ? 148 : 212;
+      var xCwkN = s.gender === 'cewek' ? 148 : 212;
+      /* Penghulu / Pemuka Agama di tengah & Saksi di kanan-kiri */
+      gambarKarakterRumah(W / 2, yTanah - 16, 'cowok', t, { skala: 0.56, baju: '#1e293b', label: isMuslimN ? 'Penghulu' : 'Pendeta/Romo' });
+      gambarKarakterRumah(68, yTanah + 12, 'cowok', t + 400, { skala: 0.54, baju: '#334155', label: 'Saksi 1' });
+      gambarKarakterRumah(292, yTanah + 12, 'cowok', t + 800, { skala: 0.54, baju: '#334155', label: 'Saksi 2' });
+      /* Pengantin Pria & Wanita duduk bersebelahan di meja Akad dengan pakaian pengantin putih bersih */
+      gambarKarakterRumah(xCwoN, yTanah + 28, 'cowok', t, { skala: 0.64, baju: '#ffffff', tampilan: s.gender === 'cowok' ? tpP : tpPasN, label: s.gender === 'cowok' ? (s.namaPemain || 'Kamu') : (A.pasanganNama || 'Suami') });
+      gambarKarakterRumah(xCwkN, yTanah + 28, 'cewek', t + 200, { skala: 0.64, baju: '#ffffff', tampilan: s.gender === 'cewek' ? tpP : tpPasN, label: s.gender === 'cewek' ? (s.namaPemain || 'Kamu') : (A.pasanganNama || 'Istri') });
+      /* Meja Akad Nikah + Kotak Mahar Emas & Buku Nikah */
+      kotakBulat(104, yTanah + 12, 152, 16, 4, '#78350f');
+      kotakBulat(168, yTanah - 2, 24, 14, 3, '#eab308'); /* kotak mahar */
+      kotak(134, yTanah + 2, 14, 10, '#15803d'); kotak(212, yTanah + 2, 14, 10, '#991b1b'); /* buku nikah */
+      if (u > 0.55) {
+        kotakBulat(W / 2 - 86, yTanah - 116, 172, 26, 13, 'rgba(22,163,74,0.92)');
+        cx.font = '800 12px "Baloo 2", sans-serif'; cx.fillStyle = '#ffffff'; cx.textAlign = 'center';
+        cx.fillText(isMuslimN ? '✨ SAH! ALHAMDULILLAH! ✨' : '✨ RESMI MENIKAH & DIBERKATI! ✨', W / 2, yTanah - 99);
+      }
+      judul = isMuslimN ? '💍 Prosesi Akad Nikah Sakral' : '💍 Prosesi Pemberkatan Pernikahan';
+      sub = (A.konsep || 'Ijab Qabul & Penyerahan Mahar') + ' · ' + Math.round(u * 100) + '%';
+    } else if (A.jenis === 'nikah_resepsi') {
+      /* P87 (Ide #7): Scene Pelaminan Resepsi Pernikahan Variatif Sesuai Budget/Tier Paket! */
+      var tierR = A.tier || 3;
+      var tpPasR = A.pasanganTampilan || tampilanDariNama(A.pasanganNama || 'Pasangan', A.pasanganGender || (s.gender === 'cowok' ? 'cewek' : 'cowok'), false);
+      if (tierR <= 2) {
+        /* Tier 2: Resepsi Tenda Tradisional Kampung Hijau-Kuning */
+        kotak(0, 0, W, yTanah, '#ecfdf5');
+        for (var td = 0; td < W; td += 36) kotak(td, 0, 18, 74, td % 72 === 0 ? '#15803d' : '#eab308');
+        kotak(0, yTanah, W, H - yTanah, '#475569');
+        kotak(W / 2 - 42, yTanah, 84, H - yTanah, '#dc2626');
+        kotakBulat(44, yTanah - 148, 272, 140, 10, '#15803d');
+        kotakBulat(54, yTanah - 138, 252, 122, 8, '#fef08a');
+      } else if (tierR === 3) {
+        /* Tier 3: Gedung Serbaguna Adat Nusantara Gebyok Ukiran Kayu Jati */
+        kotak(0, 0, W, yTanah, '#451a03');
+        kotak(0, yTanah, W, H - yTanah, '#7f1d1d');
+        kotakBulat(32, yTanah - 168, 296, 160, 12, '#78350f');
+        kotakBulat(44, yTanah - 156, 272, 140, 8, '#b45309');
+        for (var gb = 0; gb < 6; gb++) bulat(64 + gb * 46, yTanah - 144, 10, '#facc15');
+      } else {
+        /* Tier 4: Grand Ballroom Hotel Bintang 5 Royal Crystal & Bunga Putih-Emas */
+        var grBall = cx.createLinearGradient(0, 0, 0, yTanah);
+        grBall.addColorStop(0, '#0f172a'); grBall.addColorStop(1, '#1e1b4b');
+        cx.fillStyle = grBall; cx.fillRect(0, 0, W, yTanah);
+        kotak(0, yTanah, W, H - yTanah, '#f8fafc');
+        kotak(W / 2 - 54, yTanah, 108, H - yTanah, '#be123c');
+        kotakBulat(24, yTanah - 176, 312, 168, 16, '#ca8a04');
+        kotakBulat(34, yTanah - 166, 292, 150, 12, '#fffbeb');
+        /* Chandelier kristal mewah */
+        bulat(90, 56, 18, 'rgba(254,240,138,0.85)'); bulat(W / 2, 48, 24, 'rgba(254,240,138,0.92)'); bulat(W - 90, 56, 18, 'rgba(254,240,138,0.85)');
+      }
+      /* Kursi Pelaminan & Kedua Mempelai Bersanding Bahagia */
+      kotakBulat(112, yTanah - 48, 136, 42, 10, '#ca8a04');
+      var bajuNikahP = tierR >= 4 ? '#facc15' : tierR === 3 ? '#7c2d12' : '#ffffff';
+      gambarKarakterRumah(156, yTanah + 2, s.gender || 'cewek', t, { skala: 0.64, baju: bajuNikahP, tampilan: tpP, label: s.namaPemain || 'Kamu' });
+      gambarKarakterRumah(204, yTanah + 2, A.pasanganGender || (s.gender === 'cowok' ? 'cewek' : 'cowok'), t + 250, { skala: 0.64, baju: bajuNikahP, tampilan: tpPasR, label: A.pasanganNama || 'Pasangan' });
+      /* Tamu undangan memberi selamat di bawah panggung pelaminan */
+      gambarKarakterRumah(72, yTanah + 46, 'cowok', t + 500, { skala: 0.52, baju: '#1e3a8a', label: 'Tamu' });
+      gambarKarakterRumah(288, yTanah + 46, 'cewek', t + 800, { skala: 0.52, baju: '#be185d', label: 'Tamu' });
+      judul = '👑 Resepsi & Pelaminan Pernikahan';
+      sub = (A.konsep || 'Resepsi Pernikahan Meriah') + ' · ' + Math.round(u * 100) + '%';
+    } else if (A.jenis === 'pengantin') {
+      /* P87 (Ide #7): Scene 7 Hari Pengantin Baru (Malam Pertama/Layani, Rumah Mertua, Dinner Romantis, Bulan Madu Pantai/Villa/Bali) */
+      var subP = A.subJenis || 'layani';
+      var tpPasPg = A.pasanganTampilan || tampilanDariNama(A.pasanganNama || 'Pasangan', A.pasanganGender || (s.gender === 'cowok' ? 'cewek' : 'cowok'), false);
+      var gPasPg = A.pasanganGender || (s.gender === 'cowok' ? 'cewek' : 'cowok');
+      if (subP === 'mertua') {
+        /* Silaturahmi & Sungkem di Ruang Tamu Rumah Mertua */
+        kotak(0, 0, W, yTanah, '#fef3c7');
+        kotak(0, yTanah, W, H - yTanah, '#b45309');
+        kotakBulat(88, yTanah - 150, 184, 34, 8, '#78350f');
+        cx.font = '800 12px "Baloo 2", sans-serif'; cx.fillStyle = '#fef08a'; cx.textAlign = 'center';
+        cx.fillText('🏡 RUMAH ORANG TUA / MERTUA', W / 2, yTanah - 129);
+        gambarKarakterRumah(86, yTanah + 22, 'cowok', t, { skala: 0.60, baju: '#7c2d12', label: 'Ayah Mertua' });
+        gambarKarakterRumah(134, yTanah + 22, 'cewek', t + 300, { skala: 0.60, baju: '#047857', label: 'Ibu Mertua' });
+        gambarKarakterRumah(212, yTanah + 26, s.gender || 'cewek', t + 500, { skala: 0.62, baju: bajuP, tampilan: tpP, label: s.namaPemain || 'Kamu' });
+        gambarKarakterRumah(262, yTanah + 26, gPasPg, t + 700, { skala: 0.62, baju: '#2563eb', tampilan: tpPasPg, label: A.pasanganNama || 'Pasangan' });
+      } else if (subP === 'dinner') {
+        /* Candle-Light Dinner Romantis Berdua */
+        kotak(0, 0, W, yTanah, '#1e1b4b');
+        kotak(0, yTanah, W, H - yTanah, '#31102f');
+        for (var stD = 0; stD < 18; stD++) bulat((stD * 47) % W, 40 + (stD * 23) % 160, 1.5, '#fef08a');
+        gambarKarakterRumah(132, yTanah + 20, s.gender || 'cewek', t, { skala: 0.66, baju: bajuP, tampilan: tpP, label: s.namaPemain || 'Kamu' });
+        gambarKarakterRumah(228, yTanah + 20, gPasPg, t + 250, { skala: 0.66, baju: '#be123c', tampilan: tpPasPg, label: A.pasanganNama || 'Pasangan' });
+        kotakBulat(108, yTanah + 6, 144, 14, 4, '#fff1f2');
+        kotak(178, yTanah - 14, 4, 20, '#f8fafc');
+        bulat(180, yTanah - 18, 4 + Math.sin(t / 140), '#facc15');
+      } else if (subP.indexOf('honeymoon') === 0) {
+        /* Bulan Madu Pantai / Villa Pegunungan / Resort Bali */
+        var isBali = subP === 'honeymoon_bali', isVilla = subP === 'honeymoon_villa';
+        var grHm = cx.createLinearGradient(0, 0, 0, yTanah);
+        if (isVilla) { grHm.addColorStop(0, '#064e3b'); grHm.addColorStop(1, '#6ee7b7'); }
+        else { grHm.addColorStop(0, '#f97316'); grHm.addColorStop(0.55, '#fde047'); grHm.addColorStop(1, '#38bdf8'); }
+        cx.fillStyle = grHm; cx.fillRect(0, 0, W, yTanah);
+        bulat(W / 2, yTanah - 84, 28, '#fef08a');
+        kotak(0, yTanah - 24, W, 28, isVilla ? '#047857' : '#0284c7');
+        kotak(0, yTanah, W, H - yTanah, isBali ? '#38bdf8' : isVilla ? '#78350f' : '#fde68a');
+        gambarKarakterRumah(156, yTanah + 28, s.gender || 'cewek', t, { skala: 0.66, baju: bajuP, tampilan: tpP, label: s.namaPemain || 'Kamu' });
+        gambarKarakterRumah(204, yTanah + 28, gPasPg, t + 200, { skala: 0.66, baju: '#ec4899', tampilan: tpPasPg, label: A.pasanganNama || 'Pasangan' });
+        for (var ht = 0; ht < 6; ht++) {
+          cx.font = '800 16px sans-serif'; cx.fillStyle = '#fb7185';
+          cx.fillText('♥', 110 + ht * 28, yTanah - 45 - ((t / 25 + ht * 15) % 50));
+        }
+      } else {
+        /* Malam Pertama / Layani Pasangan di Kamar Pengantin Romantis */
+        var grMp = cx.createLinearGradient(0, 0, 0, H);
+        grMp.addColorStop(0, '#4c0519'); grMp.addColorStop(1, '#881337');
+        cx.fillStyle = grMp; cx.fillRect(0, 0, W, H);
+        kotakBulat(54, yTanah - 42, 252, 96, 14, '#fff1f2');
+        kotakBulat(64, yTanah - 32, 232, 78, 10, '#fecdd3');
+        gambarKarakterRumah(158, yTanah + 14, s.gender || 'cewek', t, { skala: 0.66, baju: bajuP, tampilan: tpP, label: s.namaPemain || 'Kamu' });
+        gambarKarakterRumah(202, yTanah + 14, gPasPg, t + 200, { skala: 0.66, baju: '#e11d48', tampilan: tpPasPg, label: A.pasanganNama || 'Pasangan' });
+        for (var ht2 = 0; ht2 < 8; ht2++) {
+          cx.font = '800 18px sans-serif'; cx.fillStyle = '#fda4af';
+          cx.fillText(ht2 % 2 ? '♥' : '🌹', 76 + ht2 * 30, yTanah - 50 - ((t / 22 + ht2 * 14) % 65));
+        }
+      }
+      sub = (A.sub || 'Momen indah 7 Hari Pengantin Baru...') + ' · ' + Math.round(u * 100) + '%';
     } else if (A.jenis === 'ibadah') {
       /* P75.1: Tempat Ibadah sesuai Agama (Katolik/Kristen -> Gereja, Hindu -> Pura, Buddha/Konghucu -> Vihara, Islam -> Masjid!) */
       var agI = String(s.agama || 'Islam').toLowerCase();
@@ -5122,6 +5731,8 @@
   function gambarInti(s, t) {
     if (!cx) return;
     var dt = tAkhir ? Math.min(100, t - tAkhir) : 16; tAkhir = t; genderPemain = s.gender || 'cewek';
+    _jasHujanAktif = !!(s && s.hujan > 0 && s.punyaJasHujan && s.posisi !== 'kos');
+    _namaPemainAktif = (s && s.namaPemain) || 'Driver';
     if (s) s._dt = dt;
     anim.rolling += ((s.buka ? 1 : 0) - anim.rolling) * Math.min(1, dt / 260);
     if (Math.abs(anim.rolling - (s.buka ? 1 : 0)) < 0.003) anim.rolling = s.buka ? 1 : 0;

@@ -86,8 +86,9 @@
     /* Opsi kustomisasi karakter lengkap Indonesia (wajah, warna kulit, rambut, mata, mulut, agama & suku/etnis) */
     karakterOpsi: {
       kulit: [
-        { id: 'putih', nama: 'Putih Cerah', hex: '#fde0c9', bayang: '#e6b89a' },
-        { id: 'kuning', nama: 'Kuning Langsat', hex: '#f5cb9f', bayang: '#d9a473' },
+        { id: 'putih', nama: 'Putih Cerah', hex: '#fff7f2', bayang: '#ead2c4' },
+        { id: 'putih_asia', nama: 'Putih Asia', hex: '#fff7f2', bayang: '#ead2c4' },
+        { id: 'kuning', nama: 'Kuning Langsat', hex: '#f8dec8', bayang: '#d6a682' },
         { id: 'cerah', nama: 'Sawo Cerah', hex: '#e9b284', bayang: '#c88b5b' },
         { id: 'sawo', nama: 'Sawo Matang', hex: '#d29362', bayang: '#af7042' },
         { id: 'eksotis', nama: 'Cokelat Eksotis', hex: '#b37446', bayang: '#8d542b' },
@@ -103,16 +104,20 @@
       ],
       rambutCowok: [
         { id: 'rapi', nama: 'Belah Samping Rapi' },
-        { id: 'koma', nama: 'Comma Hair' },
         { id: 'undercut', nama: 'Undercut Modern' },
-        { id: 'ikal', nama: 'Ikal Natural' },
-        { id: 'gondrong', nama: 'Gondrong Keren' },
+        { id: 'crew', nama: 'Crew Cut Maskulin' },
+        { id: 'buzz', nama: 'Cepak Tentara (Buzz)' },
+        { id: 'pompadour', nama: 'Pompadour Tegas' },
+        { id: 'spiky', nama: 'Spiky Pendek' },
+        { id: 'sidepart', nama: 'Side Part Eksekutif' },
+        { id: 'koma', nama: 'Comma Hair Pendek' },
         { id: 'peci', nama: 'Peci Hitam' }
       ],
       rambutCewek: [
         { id: 'panjang', nama: 'Panjang Lurus' },
         { id: 'gelombang', nama: 'Bergelombang' },
         { id: 'bob', nama: 'Bob Pendek' },
+        { id: 'sebahu', nama: 'Sebahu Rapi' },
         { id: 'kuncir', nama: 'Kuncir Kuda' },
         { id: 'poni', nama: 'Poni Manis' },
         { id: 'hijab', nama: 'Hijab Modern' }
@@ -986,7 +991,7 @@
       { id: 'konaev20', tahun: 2020, kelas: 'mewah', bentuk: 'suv', nama: 'Hyundai Kona Electric Signature', harga: 674800000, kml: 7.8, bbm: 'listrik', tangki: 39.2, kursi: 5, muat: 80, kelebihan: 'SUV listrik pionir 2020 di Indonesia (~305 km/cas · 4 pnp)' }
     ],
     /* kredit mobil (perkiraan): bunga flat sekitar 5% setahun + asuransi all risk sekitar 2% setahun */
-    kreditMobil: { dp: [0.2, 0.25, 0.3], tenor: [12, 24, 36, 48, 60], bungaFlat: 0.0042, asuransi: 0.0017, dendaHarian: 0.005, tarikSetelahBulan: 3, leasing: 'Leasing mobil' },
+    kreditMobil: { dp: [0.2, 0.25, 0.3], tenor: [12, 24, 36, 48, 60], bungaFlat: 0.0042, asuransi: 0.0017, dendaHarian: 0.005, tarikSetelahBulan: 2, leasing: 'Leasing mobil' },
     /* perawatan mobil (irit & awet); SWDKLLJ mobil pribadi Rp143.000 setahun; servis tiap 25.000 km, ban 4 roda ±90.000 km */
     rawatMobil: { servisKm: 25000, servis: 1200000, banKm: 90000, banHarga: { pikap: 2800000, keluarga: 4200000, mewah: 7800000, sultan: 12500000 }, pkb: 0.015, swdkllj: 143000, dendaPajak: 0.02 },
     solar: 6800, /* Biosolar subsidi */
@@ -1046,7 +1051,7 @@
       subsidi: { dp: 0.01, bunga: 0.05, tenor: [10, 15, 20], batasGaji: 12e6, biayaAkad: 3000000 },
       komersial: { dp: [0.1, 0.2, 0.3], bungaFix: 0.0499, tahunFix: 3, bungaFloating: 0.115, tenor: [10, 15, 20], provisi: 0.01, notaris: 0.015 },
       bphtb: 0.05, npoptkp: 60e6, npoptkpJakarta: 80e6, pphJual: 0.025, kenaikanTanah: 0.06,
-      dbr: 0.4, syaratHari: 365, akadHari: 14, sitaSetelahBulan: 6, jasaPindahan: 350000,
+      dbr: 0.4, syaratHari: 365, akadHari: 14, sitaSetelahBulan: 2, jasaPindahan: 350000,
       kota: {
         medan: { subsidi: 166e6, komersial: 550e6, mewah: 3000e6, tanahM2: 1200000, jarak: { subsidi: 14, komersial: 7, mewah: 5 } },
         pekanbaru: { subsidi: 166e6, komersial: 450e6, mewah: 2500e6, tanahM2: 900000, jarak: { subsidi: 13, komersial: 6, mewah: 4 } },
@@ -1061,13 +1066,15 @@
       kavling: [100, 150, 300]
     },
     /* kredit motor (perkiraan): bunga flat sekitar 1,8% sebulan + asuransi 0,2% dari harga sebulan */
-    kreditMotor: { dp: [0.1, 0.15, 0.2], tenor: [11, 17, 23, 29, 35], bungaFlat: 0.018, asuransi: 0.002, dendaHarian: 0.005, tarikSetelahBulan: 3, leasing: 'Leasing motor' },
+    kreditMotor: { dp: [0.1, 0.15, 0.2], tenor: [11, 17, 23, 29, 35], bungaFlat: 0.018, asuransi: 0.002, dendaHarian: 0.005, tarikSetelahBulan: 2, leasing: 'Leasing motor' },
     /* perawatan motor (irit & awet); ganti oli 6.000 km, servis 15.000 km, ban 40.000 km */
     rawat: { oliKm: 6000, oli: 50000, servisKm: 15000, servis: 100000, banKm: 40000, banHarga: { harian: 420000, sport: 1400000, moge: 4500000 }, pkb: 0.012, swdkllj: 35000, dendaPajak: 0.02, tarifListrik: 1445 },
     aksesoris: [
       { id: 'tas', nama: 'Tas cup berinsulasi', harga: 85000, muat: 12, ket: 'Muat 12 cup, es tahan lebih lama' },
       { id: 'box', nama: 'Box belakang', harga: 275000, muat: 20, ket: 'Muat 20 cup, cup jarang tumpah' },
-      { id: 'tatakan', nama: 'Tatakan cup', harga: 35000, ket: 'Mengurangi cup tumpah' }
+      { id: 'tatakan', nama: 'Tatakan cup', harga: 35000, ket: 'Mengurangi cup tumpah' },
+      { id: 'jashujan', nama: 'Jas Hujan Ponco & Setelan Anti-Tembus', harga: 85000, ket: 'Otomatis dipakai saat hujan turun, melindungi dari basah kuyup & masuk angin' },
+      { id: 'helm_fullface', nama: 'Helm Full-Face SNI KYT / NHK', harga: 380000, ket: 'Helm SNI nyaman & aman dari razia maupun cuaca buruk' }
     ],
 
     /* antar pakai kurir aplikasi (perkiraan tarif) dan platform pesan-antar (komisi sekitar 20%, perkiraan) */
@@ -1080,11 +1087,11 @@
     ],
     /* apotek dunia nyata (Kimia Farma / K-24): obat-obatan, vitamin, dan kontrasepsi (harga pasar Indonesia) */
     apotek: [
-      { id: 'paracetamol', kat: 'obat', nama: 'Sanmol / Paracetamol 500 mg', kemasan: '1 strip (10 tab)', harga: 10000, sembuh: ['demam', 'pusing'], ket: 'Meredakan demam, sakit kepala, dan pegal' },
-      { id: 'tolakangin', kat: 'obat', nama: 'Tolak Angin Cair Sidomuncul', kemasan: '1 kotak (5 sachet)', harga: 22000, sembuh: ['masukangin', 'demam'], ket: 'Sembuhkan masuk angin akibat kehujanan atau begadang' },
-      { id: 'bodrex', kat: 'obat', nama: 'Bodrex Flu & Batuk PE', kemasan: '1 strip (4 kaplet)', harga: 12000, sembuh: ['flu', 'masukangin'], ket: 'Meredakan flu, pilek, dan batuk akibat cuaca' },
-      { id: 'promag', kat: 'obat', nama: 'Promag / Mylanta Tablet', kemasan: '1 strip (10 tab)', harga: 10000, sembuh: ['maag'], ket: 'Mengatasi sakit maag / asam lambung karena telat makan' },
-      { id: 'enervon', kat: 'vitamin', nama: 'Enervon-C / Imboost Force', kemasan: '1 strip (10 tab)', harga: 45000, kebalHari: 3, stamina: 25, ket: 'Vitamin daya tahan tubuh (+25 stamina & kebal sakit 3 hari)' },
+      { id: 'paracetamol', kat: 'obat', nama: 'Sanmol / Paracetamol 500 mg', kemasan: '1 strip (10 tab)', butir: 10, satuan: 'tablet', harga: 10000, sembuh: ['demam', 'pusing'], ket: '1 strip isi 10 tablet. Sakit ringan cukup 1–2 tablet, sisanya tersimpan di P3K' },
+      { id: 'tolakangin', kat: 'obat', nama: 'Tolak Angin Cair Sidomuncul', kemasan: '1 kotak (5 sachet)', butir: 5, satuan: 'sachet', harga: 22000, sembuh: ['masukangin', 'demam'], ket: '1 kotak isi 5 sachet. Minum per sachet sesuai keparahan masuk angin' },
+      { id: 'bodrex', kat: 'obat', nama: 'Bodrex Flu & Batuk PE', kemasan: '1 strip (4 kaplet)', butir: 4, satuan: 'kaplet', harga: 12000, sembuh: ['flu', 'masukangin'], ket: '1 strip isi 4 kaplet. Meredakan flu, pilek, dan batuk bertahap' },
+      { id: 'promag', kat: 'obat', nama: 'Promag / Mylanta Tablet', kemasan: '1 strip (10 tab)', butir: 10, satuan: 'tablet', harga: 10000, sembuh: ['maag'], ket: '1 strip isi 10 tablet kunyah untuk sakit maag / asam lambung' },
+      { id: 'enervon', kat: 'vitamin', nama: 'Enervon-C / Imboost Force', kemasan: '1 strip (10 tab)', butir: 10, satuan: 'tablet', harga: 45000, kebalHari: 3, stamina: 25, ket: '1 strip isi 10 tablet vitamin daya tahan tubuh (+25 stamina & kebal sakit 3 hari/tablet)' },
       { id: 'dokter', kat: 'obat', nama: 'Berobat ke Klinik / Dokter Umum + Resep', kemasan: '1× konsultasi & obat', harga: 150000, sembuhSemua: true, ket: 'Menyembuhkan semua jenis sakit termasuk sakit berat / kecapekan parah' },
       { id: 'kondom_sutra', kat: 'kb', nama: 'Kondom Sutra Classic', kemasan: '1 kotak (isi 3)', harga: 14000, stokKb: 'kondom', isi: 3, ket: 'Pengaman sekali pakai (isi 3) untuk mencegah kehamilan saat HB' },
       { id: 'kondom_gerigi', kat: 'kb', nama: 'Kondom Fiesta Max Dotted Bergerigi', kemasan: '1 kotak (isi 3)', harga: 26000, stokKb: 'kondom', isi: 3, gerigi: true, ket: 'Kondom bergerigi (isi 3) dengan tekstur bintik & ulir untuk kepuasan ekstra pasangan' },

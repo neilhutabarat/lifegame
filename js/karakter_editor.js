@@ -2,7 +2,8 @@
 (function (g) {
   'use strict';
   var KULIT = [
-    { id: 'putih_asia', nama: 'Putih Asia', hex: '#fff2ea', mid: '#f8dfd0', bayang: '#e8c4b0' },
+    { id: 'putih_asia', nama: 'Putih Asia', hex: '#fff7f2', mid: '#fdf0e7', bayang: '#ead2c4' },
+    { id: 'putih', nama: 'Putih Cerah', hex: '#fff7f2', mid: '#fdf0e7', bayang: '#ead2c4' },
     { id: 'kuning_langsat', nama: 'Kuning Langsat', hex: '#f8dec8', mid: '#ecc7a8', bayang: '#d6a682' },
     { id: 'sawo_terang', nama: 'Sawo Terang', hex: '#e8c09c', mid: '#d8a880', bayang: '#be8a60' },
     { id: 'sawo_matang', nama: 'Sawo Matang', hex: '#cf9b72', mid: '#bc845a', bayang: '#9c6640' },

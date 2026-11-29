@@ -396,16 +396,75 @@
       /* Kembang api / perayaan Tahun Baru & Natal */
       [72, 76, 79, 84, 88].forEach(function (nd, idx) { mainNada(nd, 0.25, 'triangle', 0.2, idx * 0.06, masterEfek); });
     } else if (jenis === 'petir') {
-      /* Suara guntur / petir menggelegar */
-      var tP = ctx.currentTime, oP = ctx.createOscillator(), gP = ctx.createGain();
-      oP.type = 'sawtooth';
-      oP.frequency.setValueAtTime(95, tP);
-      oP.frequency.exponentialRampToValueAtTime(28, tP + 0.85);
-      gP.gain.setValueAtTime(0.001, tP);
-      gP.gain.linearRampToValueAtTime(0.32, tP + 0.05);
-      gP.gain.exponentialRampToValueAtTime(0.001, tP + 0.9);
-      oP.connect(gP); gP.connect(masterEfek);
-      oP.start(tP); oP.stop(tP + 0.95);
+      /* Sambaran petir realistis: Crack frekuensi tinggi + Dentuman Sub-Bass + Gemuruh bergelombang (2.6s) */
+      var tP = ctx.currentTime;
+      var durPetir = 2.6;
+      var srP = ctx.sampleRate;
+      var lenP = Math.floor(srP * durPetir);
+      var bufP = ctx.createBuffer(1, lenP, srP);
+      var datP = bufP.getChannelData(0);
+      var b0 = 0, b1 = 0, b2 = 0;
+      for (var ip = 0; ip < lenP; ip++) {
+        var tp = ip / srP;
+        var wn = Math.random() * 2 - 1;
+        b0 = 0.99 * b0 + wn * 0.08;
+        b1 = 0.96 * b1 + wn * 0.14;
+        b2 = 0.85 * b2 + wn * 0.35;
+        var crackEnv = tp < 0.06 ? Math.pow(1 - tp / 0.06, 1.5) * 1.15 : 0;
+        var boomEnv = tp < 0.45 ? Math.sin((tp / 0.45) * Math.PI) * 0.95 : 0;
+        var roll1 = (tp > 0.25 && tp < 1.35) ? Math.sin(((tp - 0.25) / 1.1) * Math.PI) * 0.72 * (0.65 + 0.35 * Math.sin(tp * 19)) : 0;
+        var roll2 = (tp > 0.9 && tp < 2.55) ? Math.pow(1 - (tp - 0.9) / 1.65, 1.6) * 0.52 * (0.6 + 0.4 * Math.sin(tp * 11.5)) : 0;
+        datP[ip] = (wn * crackEnv) + ((b0 + b1 + b2) * (boomEnv + roll1 + roll2));
+      }
+      var srcP = ctx.createBufferSource();
+      srcP.buffer = bufP;
+      var fltP = ctx.createBiquadFilter();
+      fltP.type = 'lowpass';
+      fltP.frequency.setValueAtTime(3200, tP);
+      fltP.frequency.exponentialRampToValueAtTime(420, tP + 0.14);
+      fltP.frequency.exponentialRampToValueAtTime(130, tP + 0.95);
+      fltP.frequency.exponentialRampToValueAtTime(55, tP + 2.5);
+      var gP = ctx.createGain();
+      gP.gain.setValueAtTime(0.48, tP);
+      gP.gain.exponentialRampToValueAtTime(0.008, tP + 2.58);
+      srcP.connect(fltP); fltP.connect(gP); gP.connect(masterEfek);
+      srcP.start(tP); srcP.stop(tP + durPetir);
+      var subO = ctx.createOscillator(), subG = ctx.createGain();
+      subO.type = 'sine';
+      subO.frequency.setValueAtTime(68, tP);
+      subO.frequency.exponentialRampToValueAtTime(24, tP + 0.55);
+      subG.gain.setValueAtTime(0.38, tP);
+      subG.gain.exponentialRampToValueAtTime(0.004, tP + 0.58);
+      subO.connect(subG); subG.connect(masterEfek);
+      subO.start(tP); subO.stop(tP + 0.6);
+    } else if (jenis === 'gemuruh') {
+      /* Gemuruh langit jauh saat cuaca mendung berpetir (1.9s) */
+      var tG = ctx.currentTime;
+      var durG = 1.9;
+      var srG = ctx.sampleRate;
+      var lenG = Math.floor(srG * durG);
+      var bufG = ctx.createBuffer(1, lenG, srG);
+      var datG = bufG.getChannelData(0);
+      var gb0 = 0, gb1 = 0;
+      for (var ig = 0; ig < lenG; ig++) {
+        var tg = ig / srG;
+        var wng = Math.random() * 2 - 1;
+        gb0 = 0.985 * gb0 + wng * 0.11;
+        gb1 = 0.92 * gb1 + wng * 0.22;
+        var envG = Math.sin(Math.min(1, tg / durG) * Math.PI) * (0.65 + 0.35 * Math.sin(tg * 13.5));
+        datG[ig] = (gb0 + gb1) * envG;
+      }
+      var srcG = ctx.createBufferSource();
+      srcG.buffer = bufG;
+      var fltG = ctx.createBiquadFilter();
+      fltG.type = 'lowpass';
+      fltG.frequency.setValueAtTime(155, tG);
+      fltG.frequency.exponentialRampToValueAtTime(48, tG + 1.85);
+      var gGm = ctx.createGain();
+      gGm.gain.setValueAtTime(0.26, tG);
+      gGm.gain.exponentialRampToValueAtTime(0.006, tG + 1.88);
+      srcG.connect(fltG); fltG.connect(gGm); gGm.connect(masterEfek);
+      srcG.start(tG); srcG.stop(tG + durG);
     }
   }
 

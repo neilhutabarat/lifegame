@@ -185,7 +185,10 @@
   function buatTawaran(S) {
     var jam = Math.floor(S.menit / 60) % 24, makan = (jam >= 11 && jam < 14) || (jam >= 18 && jam < 21);
     var isCar = S.ojek && S.ojek.mode === 'mobil';
-    var r = Math.random(), jenis = isCar ? 'penumpang' : (r < (makan ? 0.45 : 0.15) ? 'makanan' : r < (makan ? 0.6 : 0.35) ? 'barang' : 'penumpang');
+    var isHujanO = !!(g.KK_DUNIA && g.KK_DUNIA.hujanSekarang && g.KK_DUNIA.hujanSekarang(S));
+    /* P87 (Ide #8): Saat hujan deras, order GoFood/GrabFood melonjak +35%! */
+    var peluangMakan = (makan ? 0.45 : 0.15) * (isHujanO ? 1.35 : 1);
+    var r = Math.random(), jenis = isCar ? 'penumpang' : (r < peluangMakan ? 'makanan' : r < (peluangMakan + 0.18) ? 'barang' : 'penumpang');
     /* GoCar: dalam kota 2-25 km, dan 1-5 kali sehari muncul order jarak jauh hingga 300 km; Ojol motor: 1-10 km + 1-4x 11-30 km */
     var bisaJauh = false, minKm, maxKm;
     if (isCar) {
@@ -214,7 +217,7 @@
     var pengaliMbl = dmpMbl ? dmpMbl.pengali : ((isCar && g.KK_RUTE && g.KK_RUTE.pengaliKelasMobil) ? g.KK_RUTE.pengaliKelasMobil(S.mobil) : 1);
     var kaliCar = isCar ? (((N.bisnisMobil && N.bisnisMobil.kaliTarifCar) || 2.3) * pengaliMbl) : 1;
     var pot = isCar ? ((N.bisnisMobil && N.bisnisMobil.potonganCar) || 0.1) : O.potongan;
-    var tuslah = statusMudik(S.hari) ? 1.3 : 1; /* tuslah Lebaran / Mudik +30% */
+    var tuslah = (statusMudik(S.hari) ? 1.3 : 1) * (isHujanO ? 1.15 : 1); /* tuslah Lebaran +30%, lonjakan hujan +15% */
     var efHpT = (g.KK_DIRI && g.KK_DIRI.efekHp) ? g.KK_DIRI.efekHp(S) : null;
     var gpsB = efHpT ? (efHpT.gpsBonus || 0) : 0;
     var prioritas = (S.ojek.rating || 4.85) >= 4.75 && Math.random() < (0.35 + gpsB * 0.45);
@@ -225,9 +228,13 @@
     var tipDasar = isCar && bisaJauh ? (Math.random() < Math.min(0.92, 0.45 + gpsB * 0.35 + (tipMultK - 1) * 0.12) ? (15 + Math.floor(Math.random() * 65)) * 1000 : 0)
       : (Math.random() < Math.min(0.85, (prioritas ? 0.38 : bisaJauh ? 0.25 : 0.12) + gpsB * 0.25 + (tipMultK - 1) * 0.10) ? (2 + Math.floor(Math.random() * (bisaJauh || prioritas ? 10 : 4))) * 1000 : 0);
     var tipJauh = tipDasar > 0 ? Math.round((tipDasar * tipMultK) / 1000) * 1000 : 0;
+    /* P87 (Ide #5): Dinamika sifat penumpang (Dermawan, Rewel, Cancel Mendadak, Order Fiktif) */
+    var rSifat = Math.random();
+    var sifatPnp = rSifat < 0.025 ? 'cancel_tengah' : (jenis === 'makanan' && rSifat < 0.045) ? 'order_fiktif' : rSifat < 0.18 ? 'dermawan' : rSifat < 0.30 ? 'rewel' : 'normal';
+    if (sifatPnp === 'dermawan' && tipJauh < 15000) tipJauh = (15 + Math.floor(Math.random() * 36)) * 1000;
     return { jenis: jenis, layanan: lay, mobil: isCar, km: km, jemput: jemput, dx: dx, dy: dy, tujuanTitik: tujuanTitik, tujuanLabel: tujuanLabel, medan: medan, jarakJauh: bisaJauh, tarif: t, bersih: Math.round(t * (1 - pot)),
       tunai: jenis === 'penumpang' && Math.random() < O.tunai, nama: (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S) : N.namaOrang[Math.floor(Math.random() * N.namaOrang.length)],
-      tip: tipJauh };
+      tip: tipJauh, sifatPnp: sifatPnp };
   }
   function ambil(S) {
     var o = S.ojek, x = o.tawaran; if (!x) return 'Order sudah tidak ada.';
@@ -339,6 +346,24 @@
 
     var diLok = (o.lokasi && o.lokasi.kecNama) ? (' di ' + o.lokasi.desa + ', ' + o.lokasi.kecNama) : '';
     kabar.unshift(x.layanan + ' selesai (' + x.km.toLocaleString('id-ID') + ' km)' + diLok + ' · ★' + bintangTrip + ' · +' + rp(dapat) + caraTeks + '.');
+    /* P87 (Ide #5, #4, #9): Dinamika Penumpang (Dermawan/Order Fiktif), E-Toll Otomatis, & Razia Polisi STNK/Plat */
+    if (x.sifatPnp === 'dermawan') {
+      kabar.push('🌟 Penumpang Dermawan (' + x.nama + '): Sangat puas dengan pelayananmu dan memberikan tip besar ' + rp(x.tip || 15000) + '!');
+    } else if (x.sifatPnp === 'order_fiktif') {
+      if (S.diri) S.diri.kenyang = Math.min(100, (S.diri.kenyang || 50) + 45);
+      kabar.push('📦 Order Fiktif! Nomor pemesan tidak aktif saat tiba di titik antar — pihak aplikasi mengganti rugi saldo & makanannya boleh kamu makan (+45% kenyang)!');
+    }
+    if (isCarS && x.km >= 18 && g.KK_DIRI && g.KK_DIRI.pakaiEtoll) {
+      var tarifTol = x.km >= 60 ? 35000 : 14000;
+      var rTol = g.KK_DIRI.pakaiEtoll(S, tarifTol, 'Tol Dalam/Antarkota');
+      if (rTol && rTol.ok) kabar.push(rTol.teks);
+    }
+    if (knd && knd.pajakTempo && S.hari > knd.pajakTempo && Math.random() < 0.14) {
+      var dendaRazia = isCarS ? 250000 : 100000;
+      if (S.uang && (S.uang.dompet || 0) >= dendaRazia) S.uang.dompet -= dendaRazia;
+      else if (S.bank) S.bank.saldo = Math.max(0, (S.bank.saldo || 0) - dendaRazia);
+      kabar.push('🚓 RAZIA POLISI LALU LINTAS! Pajak STNK ' + knd.nama + ' mati/menunggak — kamu kena tilang ' + rp(dendaRazia) + '! Segera perpanjang STNK di menu Kendaraan.');
+    }
     if (g.KK_EKO && g.KK_EKO.cekBanjirMogok) {
       var kbAir = g.KK_EKO.cekBanjirMogok(S, o.mode);
       if (kbAir) { kabar.push(kbAir); o.online = false; }

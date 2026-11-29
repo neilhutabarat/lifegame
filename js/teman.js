@@ -22,7 +22,7 @@
   ];
   var KULIT_OPSI = ['putih', 'kuning', 'sawo', 'cokelat'];
   var RAMBUT_CWK = ['panjang', 'gelombang', 'bob', 'kuncir', 'poni', 'hijab'];
-  var RAMBUT_LKI = ['rapi', 'koma', 'undercut', 'ikal'];
+  var RAMBUT_LKI = ['rapi', 'undercut', 'crew', 'buzz', 'pompadour', 'spiky', 'sidepart'];
   var WARNA_RAMBUT_OPSI = ['hitam', 'cokelat_tua', 'cokelat'];
   var MATA_OPSI = ['cerah', 'lembut', 'tajam', 'sipit'];
   var MULUT_OPSI = ['senyum', 'kalem', 'mungil', 'lebar'];
@@ -59,10 +59,10 @@
       if (NAMA_L.indexOf(nmDepan) >= 0) x.gender = 'cowok';
       else x.gender = 'cewek';
     }
-    if (x.tampilan && x.gender === 'cowok' && /panjang|gelombang|bob|kuncir|poni|hijab|twintail|kepang|bun|sebahu|hime|wolfcut/.test(String(x.tampilan.rambut || ''))) {
-      x.tampilan.rambut = 'rapi';
+    if (x.tampilan && x.gender === 'cowok' && /panjang|gelombang|bob|kuncir|poni|hijab|twintail|kepang|bun|sebahu|hime|wolfcut|gondrong|shaggy|ikal|belah_tengah/.test(String(x.tampilan.rambut || ''))) {
+      x.tampilan.rambut = 'undercut';
     }
-    if (x.tampilan && x.gender === 'cewek' && /peci|buzz|pompadour|spiky|undercut|sidepart|koma/.test(String(x.tampilan.rambut || ''))) {
+    if (x.tampilan && x.gender === 'cewek' && /peci|buzz|pompadour|spiky|undercut|sidepart|koma|crew/.test(String(x.tampilan.rambut || ''))) {
       x.tampilan.rambut = 'panjang';
     }
   }
@@ -383,9 +383,18 @@
     var tglHariIni = tB.y + '-' + (tB.m < 10 ? '0' : '') + tB.m + '-' + (tB.d < 10 ? '0' : '') + tB.d;
     daf.forEach(function (x) {
       var u = usiaTeman(S, x);
+      /* P87 (Ide #7): Cek ulang tahun teman */
+      var tlT = String(x.tglLahir || '').split('-');
+      if (tlT.length === 3 && tB.m === (+tlT[1]) && tB.d === (+tlT[2])) {
+        x.ultahHariIni = nBaru;
+        kabar.push('🎂 Hari ini ulang tahun ' + x.nama + ' ke-' + u + '! Ucapkan selamat atau kirim kado di aplikasi Teman.');
+      }
       /* sakit & pemulihan NPC */
       if (x.sakitSampai && nBaru >= x.sakitSampai) x.sakitSampai = 0;
-      else if (!x.sakitSampai && Math.random() < 0.004) x.sakitSampai = nBaru + 2 + Math.floor(Math.random() * 4);
+      else if (!x.sakitSampai && Math.random() < 0.004) {
+        x.sakitSampai = nBaru + 2 + Math.floor(Math.random() * 4);
+        if ((x.hubungan || 0) >= 60) kabar.push('🤒 Teman dekatmu ' + x.nama + ' sedang sakit. Kamu bisa menjenguknya di aplikasi Teman!');
+      }
       if (u >= 17) {
         var tambahHb = x.pacarId ? (4 + Math.floor(Math.random() * 6)) : (6 + Math.floor(Math.random() * 9));
         if (x.sakitSampai) tambahHb = Math.floor(tambahHb * 0.3);
@@ -428,12 +437,22 @@
               postFeedNpc(S, teksHamil, 'ig');
             }
           }
-          /* peluang menikah bagi pasangan pacaran dewasa (usia >= 22) */
-          if (!x.menikah && u >= 22 && uP >= 22 && Math.random() < 0.014) {
+          /* peluang menikah bagi pasangan pacaran dewasa (usia >= 22) + kirim Undangan Pernikahan ke pemain! */
+          if (!x.menikah && u >= 22 && uP >= 22 && Math.random() < 0.025) {
             x.menikah = true; p.menikah = true;
             x.nikahHari = nBaru; p.nikahHari = nBaru;
-            var teksNikah = '💍 Selamat! Temanmu ' + x.nama + ' & ' + p.nama + ' resmi menikah hari ini!';
-            kabar.push(teksNikah);
+            S.undanganNikahTeman = {
+              id: x.id,
+              nama: x.nama,
+              pasanganId: p.id,
+              pasanganNama: p.nama,
+              tampilan: x.tampilan || null,
+              pasanganTampilan: p.tampilan || null,
+              hari: nBaru,
+              sampaiHari: nBaru + 1
+            };
+            var teksNikah = '💌 UNDANGAN PERNIKAHAN: Temanmu ' + x.nama + ' & ' + p.nama + ' menikah hari ini dan mengundangmu ke acara resepsi mereka!';
+            kabar.unshift(teksNikah);
             postFeedNpc(S, teksNikah, 'ig');
           } else if (!x.menikah && Math.random() < 0.022) {
             lepasPacarNpc(S, x);
@@ -708,6 +727,70 @@
     return S.hadiahMasuk;
   }
 
+  /* P87 (Ide #7): Ucapkan Ulang Tahun Teman, Jenguk Teman Sakit, & Hadiri Undangan Pernikahan Teman (Scene Naik Kendaraan -> Kondangan) */
+  function beriUcapanUltah(S, id, pakaiKado) {
+    var x = cari(S, id); if (!x) return 'Teman tidak ditemukan.';
+    var biaya = pakaiKado ? 150000 : 0;
+    if (biaya > 0) {
+      var by = g.KK_UANG.bayarPilihan(S, biaya, 'Kado Ulang Tahun ' + x.nama, S._metodeBayar || 'dompet');
+      if (by !== true && !S._metodeBayar) by = g.KK_UANG.bayarPilihan(S, biaya, 'Kado Ulang Tahun ' + x.nama, 'bank');
+      if (by !== true) return by;
+      S.hariIni.pribadi = (S.hariIni.pribadi || 0) + biaya;
+    }
+    var naik = pakaiKado ? 12 : 4;
+    x.hubungan = Math.min(100, (x.hubungan || 50) + naik);
+    x.perasaan = Math.min(100, (x.perasaan || 45) + naik);
+    x.ultahHariIni = -1;
+    return {
+      ok: true, jenisAnim: 'ultah', tier: pakaiKado ? 2 : 1, menit: pakaiKado ? 45 : 10,
+      teks: '🎂 Kamu mengucapkan selamat ulang tahun' + (pakaiKado ? ' & memberi kue/kado spesial (Rp150.000)' : '') + ' kepada ' + x.nama + '! Hubungan +' + naik + '% (kini ' + Math.round(x.hubungan) + '%).'
+    };
+  }
+  function jengukTemanSakit(S, id) {
+    var x = cari(S, id); if (!x) return 'Teman tidak ditemukan.';
+    if (!x.sakitSampai || S.hari >= x.sakitSampai) return x.nama + ' sudah sehat!';
+    var biayaBuah = 55000;
+    var by = g.KK_UANG.bayarPilihan(S, biayaBuah, 'Buah tangan jenguk ' + x.nama, S._metodeBayar || 'dompet');
+    if (by !== true && !S._metodeBayar) by = g.KK_UANG.bayarPilihan(S, biayaBuah, 'Buah tangan jenguk ' + x.nama, 'bank');
+    if (by !== true) return by;
+    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + biayaBuah;
+    x.sakitSampai = 0;
+    x.hubungan = Math.min(100, (x.hubungan || 50) + 10);
+    x.perasaan = Math.min(100, (x.perasaan || 45) + 10);
+    if (S.butterfly) S.butterfly.empati = Math.min(100, (S.butterfly.empati || 55) + 4);
+    return {
+      ok: true, menit: 40,
+      teks: '🍎 Kamu menjenguk ' + x.nama + ' sambil membawa buah & obat (Rp55.000). ' + x.nama + ' sangat tersentuh dan lekas pulih (+10% hubungan)!'
+    };
+  }
+  function hadiriNikahTeman(S, amplopRp) {
+    var u = S && S.undanganNikahTeman;
+    if (!u) return 'Tidak ada undangan pernikahan teman saat ini.';
+    var amp = Math.max(50000, Math.round(+amplopRp || 150000));
+    var by = g.KK_UANG.bayarPilihan(S, amp, 'Amplop Kondangan ' + u.nama + ' & ' + u.pasanganNama, S._metodeBayar || 'dompet');
+    if (by !== true && !S._metodeBayar) by = g.KK_UANG.bayarPilihan(S, amp, 'Amplop Kondangan ' + u.nama + ' & ' + u.pasanganNama, 'bank');
+    if (by !== true) return by;
+    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + amp;
+    var x = cari(S, u.id), p = u.pasanganId ? cari(S, u.pasanganId) : null;
+    if (x) x.hubungan = Math.min(100, (x.hubungan || 60) + 14);
+    if (p) p.hubungan = Math.min(100, (p.hubungan || 60) + 14);
+    if (S.diri) {
+      S.diri.kenyang = 100;
+      S.diri.minum = 100;
+      S.diri.stamina = Math.min(100, (S.diri.stamina || 60) + 15);
+    }
+    var infoUndangan = u;
+    S.undanganNikahTeman = null;
+    return {
+      ok: true,
+      jenisAnim: 'kondangan_pergi',
+      temanNama: infoUndangan.nama,
+      pasanganNama: infoUndangan.pasanganNama,
+      menit: 90,
+      teks: '🚗 Kamu berangkat naik kendaraan menghadiri resepsi pernikahan ' + infoUndangan.nama + ' & ' + infoUndangan.pasanganNama + ' (Amplop ' + rp(amp) + '). Makan prasmanan kenyang 100% & hubungan makin erat!'
+    };
+  }
+
   /* HB dengan teman/pacar/mantan: lawan jenis & usia >= 18; butuh hubungan > 70% KECUALI Bar HB 100% */
   function syaratHb(S, id) {
     var x = cari(S, id); if (!x) return 'Tidak ditemukan.';
@@ -723,6 +806,7 @@
     tambah: tambah, ubahPeran: ubahPeran, ubahNama: ubahNama, ubahTtl: ubahTtl, hapus: hapus, interaksi: interaksi, tambahMantan: tambahMantan,
     isiKarakterBawaan: isiKarakterBawaan, lepasPacarNpc: lepasPacarNpc, validasiPasanganNpc: validasiPasanganNpc, gantiHari: gantiHari,
     undangKeRumah: undangKeRumah, pulangkanTamu: pulangkanTamu,
+    beriUcapanUltah: beriUcapanUltah, jengukTemanSakit: jengukTemanSakit, hadiriNikahTeman: hadiriNikahTeman,
     terapkanPascaHbTeman: terapkanPascaHbTeman, cekHadiahDariDekat: cekHadiahDariDekat, terimaHadiahMasuk: terimaHadiahMasuk, cekBantuanSahabat: cekBantuanSahabat,
     cari: cari, siap: siap, tolakHb: tolakHb, resetTolak: resetTolak, izinKerja: izinKerja, kirimPulang: kirimPulang, konfrontasi: konfrontasi, jalan: jalan, cekPulang: cekPulang,
     sedangKeluar: sedangKeluar, alasanTeks: alasanTeks, syaratHb: syaratHb, hubunganKl: hubunganKl, rp: rp };

@@ -61,7 +61,7 @@
   ];
 
   var KULIT_PAL = [
-    { id: 'putih_asia', hex: '#fff2ea', bayang: '#e6c2ac' },
+    { id: 'putih_asia', hex: '#fff7f2', bayang: '#ead2c4' },
     { id: 'kuning_langsat', hex: '#f8dec8', bayang: '#d6a682' },
     { id: 'sawo_terang', hex: '#e8c09c', bayang: '#be8a60' },
     { id: 'sawo_matang', hex: '#cf9b72', bayang: '#9c6640' },
@@ -88,7 +88,7 @@
     { id: 'ungu', hex: '#563486' },
     { id: 'abu', hex: '#505c6e' }
   ];
-  var RAMBUT_L = ['rapi', 'koma', 'undercut', 'ikal', 'gondrong', 'peci', 'belah_tengah', 'pompadour', 'spiky', 'buzz', 'shaggy', 'sidepart'];
+  var RAMBUT_L = ['rapi', 'koma', 'undercut', 'crew', 'pompadour', 'peci', 'sidepart', 'spiky', 'buzz', 'rapi', 'undercut', 'crew'];
   var RAMBUT_P = ['panjang', 'gelombang', 'bob', 'kuncir', 'poni', 'hijab', 'sebahu', 'twintail', 'kepang', 'hime', 'bun', 'wolfcut'];
   var MATA_GAYA = ['cerah', 'lembut', 'tajam', 'sipit', 'bulat', 'sayu', 'kacamata'];
   var MULUT_GAYA = ['senyum', 'lebar', 'kalem', 'smirk', 'mungil'];

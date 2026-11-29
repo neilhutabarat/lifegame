@@ -761,17 +761,37 @@
       var hujan = g.KK_DUNIA && g.KK_DUNIA.hujanSekarang(S);
       var naikMobilOnline = S.ojek && S.ojek.online && S.ojek.mode === 'mobil';
       var diluarHujan = hujan && d.posisi !== 'kos' && !(S.mobil && (!S.ojek.online || naikMobilOnline));
-      var pSakit = 0, idPenyakit = 'demam';
-      if (d.stamina < 12) { pSakit = 0.08; idPenyakit = 'tifus'; }
-      else if (d.kenyang < 8) { pSakit = 0.06; idPenyakit = 'maag'; }
-      else if (diluarHujan && S.ojek && S.ojek.online) { pSakit = 0.055; idPenyakit = Math.random() < 0.5 ? 'masukangin' : 'flu'; }
-      else if (diluarHujan) { pSakit = 0.025; idPenyakit = 'masukangin'; }
-      else if (d.stamina < 18) { pSakit = 0.035; idPenyakit = 'demam'; }
+      var pakaiJas = diluarHujan && punyaJasHujan(S);
+      S.pakaiJasHujanAktif = !!pakaiJas;
+      var faktorJas = pakaiJas ? 0.15 : 1.0; /* Jas hujan melindungi 85% dari risiko sakit kehujanan */
+      var pSakit = 0, idPenyakit = 'demam', lvParah = 'ringan';
+      if (d.stamina < 12) { pSakit = 0.08; idPenyakit = 'tifus'; lvParah = 'berat'; }
+      else if (d.kenyang < 8 || (d.asamLambung || 0) >= 82) { pSakit = 0.06; idPenyakit = 'maag'; lvParah = d.kenyang < 4 ? 'agak_parah' : 'sedang'; }
+      else if (diluarHujan && S.ojek && S.ojek.online) { pSakit = 0.055 * faktorJas; idPenyakit = Math.random() < 0.5 ? 'masukangin' : 'flu'; lvParah = Math.random() < 0.35 ? 'agak_parah' : 'sedang'; }
+      else if (diluarHujan) { pSakit = 0.025 * faktorJas; idPenyakit = 'masukangin'; lvParah = 'ringan'; }
+      else if (d.stamina < 18) { pSakit = 0.035; idPenyakit = 'demam'; lvParah = d.stamina < 14 ? 'agak_parah' : 'ringan'; }
       if (pSakit > 0 && Math.random() < pSakit * j) {
         var pk = (N.penyakit || []).filter(function (x) { return x.id === idPenyakit; })[0] || { id: 'demam', nama: 'Demam & meriang', berat: false, obat: 'Paracetamol' };
-        d.sakit = { id: pk.id, nama: pk.nama, berat: !!pk.berat, sampai: S.hari + (pk.berat ? 5 : 3) };
-        kabar.push('Kamu jatuh sakit (' + pk.nama + ') karena ' + (pk.sebab || 'kelelahan') + '. Beli obat di aplikasi Apotek K-24!');
+        var dButuh = pk.berat ? 7 : (lvParah === 'agak_parah' ? (6 + Math.floor(Math.random() * 2)) : (lvParah === 'sedang' ? (3 + Math.floor(Math.random() * 2)) : (1 + Math.floor(Math.random() * 2))));
+        d.sakit = { id: pk.id, nama: pk.nama, berat: !!pk.berat, keparahan: lvParah, dosisButuh: dButuh, dosisSisa: dButuh, sampai: S.hari + (pk.berat ? 5 : 3) };
+        kabar.push('🤒 Kamu jatuh sakit (' + pk.nama + ' · butuh ' + dButuh + ' dosis obat bertahap) karena ' + (pk.sebab || 'kelelahan') + '. Minum obat di Kotak P3K / Apotek K-24!');
       }
+    } else if (S) {
+      var hNow = !!(g.KK_DUNIA && g.KK_DUNIA.hujanSekarang && g.KK_DUNIA.hujanSekarang(S));
+      S.pakaiJasHujanAktif = !!(hNow && d.posisi !== 'kos' && punyaJasHujan(S));
+    }
+    /* P87 (Ide #6 & #8): Cuaca Panas Terik 35°C+ (jam 11-15 tidak hujan di luar) & Pola Makan/Asam Lambung */
+    var jamSiang = Math.floor(S.menit % 1440) / 60;
+    var terikSiang = jamSiang >= 11 && jamSiang <= 15 && !(g.KK_DUNIA && g.KK_DUNIA.hujanSekarang && g.KK_DUNIA.hujanSekarang(S));
+    if (terikSiang && d.posisi !== 'kos' && j > 0) {
+      d.minum = batas(d.minum - 2.4 * j);
+      if (S.profil && S.profil.gender === 'cewek' && (!S.kecantikan || S.kecantikan.sunscreenHari !== S.hari) && Math.random() < 0.08 * j) {
+        var kcT = siapkanKecantikan(S);
+        kcT.mulus = Math.max(25, (kcT.mulus || 65) - 1);
+      }
+    }
+    if (d.kenyang < 12 && j > 0) {
+      d.asamLambung = Math.min(100, Math.round(((d.asamLambung || 15) + 4.5 * j) * 10) / 10);
     }
     listrikKos(S, dMenit, false);
     /* baterai HP, Power Bank (maks 5 unit bersamaan; UNEED Real Capacity 100% efisiensi, merk lain 80%), & charger stop otomatis saat mengantar penumpang */
@@ -1008,20 +1028,39 @@
     }
     if (jenis === 'masak') {
       if (d.posisi !== 'kos' || !(punya(S, 'ricecooker') || punya(S, 'kompor'))) return 'Masak sendiri butuh rice cooker atau kompor.';
+      var kbM = siapkanKebutuhanRumah(S);
+      if (punya(S, 'kompor') && (kbM.lpg || 0) <= 0 && !punya(S, 'ricecooker')) {
+        return 'Tabung Gas LPG 3kg di dapur habis! Beli isi ulang Gas LPG 3kg (Rp22.000) di Kebutuhan Rumah dulu.';
+      }
       if (!bayarTunai(S, 7000)) return 'Uang tunai di dompet pribadi tidak cukup untuk beras dan lauk (Rp7.000).';
+      if (punya(S, 'kompor') && (kbM.lpg || 0) > 0) kbM.lpg = Math.max(0, kbM.lpg - 1);
       catatPakai(S, 'ricecooker'); catatPakai(S, 'kompor'); catatPakai(S, 'mejamakan'); catatPakai(S, 'airfryer'); catatPakai(S, 'panciset');
       var efMsk = efekRumah(S);
       d.kenyang = batas(d.kenyang + 55 + efMsk.bonusKenyang);
+      d.asamLambung = Math.max(0, (d.asamLambung || 15) - 10);
+      d.imun = Math.min(100, (d.imun == null ? 75 : d.imun) + 4);
       if (efMsk.bonusSehatMakan > 0) d.kesehatan = batas((d.kesehatan == null ? 100 : d.kesehatan) + efMsk.bonusSehatMakan);
-      return { ok: true, menit: 40, teks: 'Masak di ' + tempat(S) + ' (Rp7.000 · +' + (55 + efMsk.bonusKenyang) + '% kenyang berkat peralatan dapur).' };
+      return { ok: true, menit: 40, jenisAnim: 'masak', alatMakan: 'sendok', teks: '🍳 Masak di ' + tempat(S) + ' (Rp7.000 · +' + (55 + efMsk.bonusKenyang) + '% kenyang' + (punya(S, 'kompor') ? ' · Sisa Gas LPG: ' + kbM.lpg + 'x masak' : '') + ').' };
     }
     if (jenis === 'air') {
-      if (d.posisi === 'kos') { if (!punya(S, 'dispenser') && !bayarTunai(S, 4000)) return 'Uang tunai di dompet pribadi tidak cukup (Rp4.000).'; catatPakai(S, 'dispenser'); catatPakai(S, 'kulkas'); catatPakai(S, 'kulkas2'); }
-      else if (!bayarTunai(S, 4000)) return 'Uang tunai di dompet pribadi tidak cukup (Rp4.000).';
+      var kbA = siapkanKebutuhanRumah(S);
+      var pakaiGalon = false;
+      if (d.posisi === 'kos') {
+        if ((punya(S, 'dispenser') || (kbA.galon || 0) > 0) && (kbA.galon || 0) > 0) {
+          kbA.galon = Math.max(0, kbA.galon - 1);
+          pakaiGalon = true;
+        } else if (!bayarTunai(S, 4000)) {
+          return 'Air galon rumah habis & uang tunai di dompet tidak cukup (Rp4.000). Isi ulang galon (Rp6.000) di Kebutuhan Rumah.';
+        }
+        catatPakai(S, 'dispenser'); catatPakai(S, 'kulkas'); catatPakai(S, 'kulkas2');
+      } else if (!bayarTunai(S, 4000)) {
+        return 'Uang tunai di dompet pribadi tidak cukup (Rp4.000).';
+      }
       var bnsMinum = (d.posisi === 'kos' ? (punya(S, 'kulkas2') ? 16 : punya(S, 'kulkas') ? 10 : 0) : 0);
       d.minum = batas(d.minum + 40 + bnsMinum);
+      d.asamLambung = Math.max(0, (d.asamLambung || 15) - 4);
       if (d.posisi === 'kos' && (punya(S, 'blender') || punya(S, 'slowjuicer'))) d.kesehatan = batas((d.kesehatan == null ? 100 : d.kesehatan) + (punya(S, 'slowjuicer') ? 3 : 2));
-      return { ok: true, menit: 2, teks: d.posisi === 'kos' ? (punya(S, 'dispenser') ? 'Minum dari dispenser.' : 'Beli air mineral Rp4.000 (dari dompet).') : 'Beli air mineral Rp4.000 (dari dompet).' };
+      return { ok: true, menit: 2, jenisAnim: 'minum', warnaMinum: '#e0f2fe', labelMinum: 'Air Putih Bening', teks: pakaiGalon ? ('💧 Minum air galon segar di rumah (Sisa galon: ' + kbA.galon + ' gelas).') : '💧 Minum air mineral Rp4.000 (dari dompet).' };
     }
     return 'Tidak dikenal.';
   }
@@ -1040,14 +1079,40 @@
       return { ok: true, menit: 0, teks: 'Pesan ' + x.nama + ' lewat GoFood ' + rp(biaya) + ' termasuk ongkir. Sampai sekitar ' + N.makanOjol.tunggu + ' menit lagi.' };
     }
     var h = hargaItem(S, x);
-    var byW = g.KK_UANG.bayarPilihan(S, h, 'Warung: ' + x.nama, S._metodeBayar || 'dompet');
+    /* P87 (Ide #3): Biaya parkir receh realistis Rp2.000 (motor) / Rp5.000 (mobil) saat berhenti jajan di luar rumah (maks 1x per 3 jam) */
+    var parkirRp = 0;
+    var slotParkir = Math.floor((S.hari * 1440 + S.menit) / 180);
+    if (d.posisi !== 'kos' && d.posisi !== 'kedai' && S._slotParkirTerakhir !== slotParkir && (S.motor || S.mobil)) {
+      var pakaiMblP = (S.ojek && S.ojek.mode === 'mobil' && S.mobil) || (!S.motor && S.mobil);
+      parkirRp = pakaiMblP ? 5000 : 2000;
+      S._slotParkirTerakhir = slotParkir;
+    }
+    var byW = g.KK_UANG.bayarPilihan(S, h + parkirRp, 'Warung: ' + x.nama + (parkirRp ? ' + Parkir' : ''), S._metodeBayar || 'dompet');
     if (byW !== true) return byW;
-    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + h;
+    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + h + parkirRp;
     d.kenyang = batas(d.kenyang + x.kenyang); d.minum = batas(d.minum + x.minum);
     if (x.melek) d.stamina = batas(d.stamina + x.melek);
+    /* P87 (Ide #6): Dampak pola makan jangka panjang (Asam lambung, Kolesterol, Imun) */
+    if (id === 'gorengan' || id === 'mie') {
+      d.kolesterol = Math.min(100, (d.kolesterol || 20) + (id === 'gorengan' ? 4 : 2));
+      d.asamLambung = Math.min(100, (d.asamLambung || 15) + (id === 'mie' ? 3 : 2));
+    } else if (id === 'nasi' || id === 'ayam' || id === 'sate' || id === 'susu' || id === 'jus') {
+      d.asamLambung = Math.max(0, (d.asamLambung || 15) - 6);
+      d.imun = Math.min(100, (d.imun == null ? 75 : d.imun) + 3);
+    }
     if (g.KK_REAL && g.KK_REAL.catatMakan) g.KK_REAL.catatMakan(S, id);
     var diKedai = d.posisi === 'kedai', menit = diKedai ? 10 : 15;
-    return { ok: true, menit: menit, teks: ('Beli ' + x.nama + ' di warung terdekat ') + rp(h) + '.' };
+    var isMinuman = (N.minuman || []).some(function (m) { return m.id === id; });
+    var warnaM = id === 'air' ? '#e0f2fe' : id === 'susu' ? '#ffffff' : (id === 'kopi' || id === 'kopisusu') ? '#451a03' : id === 'teh' ? '#b45309' : '#f59e0b';
+    var alatM = (id === 'mie' || id === 'bakso') ? 'sumpit' : (id === 'ayam' || id === 'gorengan' || id === 'pecel') ? 'tangan' : 'sendok';
+    return {
+      ok: true, menit: menit,
+      jenisAnim: isMinuman ? 'minum' : 'makan',
+      warnaMinum: warnaM,
+      alatMakan: alatM,
+      namaMenu: x.nama,
+      teks: ('Beli ' + x.nama + ' di warung terdekat ') + rp(h) + (parkirRp ? ' (+Parkir ' + rp(parkirRp) + ')' : '') + '.'
+    };
   }
   /* makanan GoFood sampai */
   function cekKiriman(S) {
@@ -2364,30 +2429,55 @@
       return { ok: true, teks: 'Vitamin ibu hamil ' + it.nama + ' aktif 30 hari. Kesehatan ibu & janin terjaga!' };
     }
     if (it.sembuhSemua) {
-      return pakaiObat(S, it.id, targetId || 'pemain', true);
+      return pakaiObat(S, it.id, targetId || 'pemain', true, true);
     }
+    var jmlButir = it.butir || 1;
+    var satuanObat = it.satuan || 'tablet';
     if (it.kebalHari) {
+      /* Enervon-C / Imboost 1 strip isi 10 tablet: otomatis minum 1 tablet sekarang, sisa 9 tablet masuk Kotak P3K! */
       S.diri.kebalSampai = Math.max(S.hari, S.diri.kebalSampai || -1) + it.kebalHari;
       S.diri.stamina = batas(S.diri.stamina + (it.stamina || 20));
-      return { ok: true, teks: 'Minum ' + it.nama + '! Stamina +' + (it.stamina || 20) + ' dan kebal sakit ' + it.kebalHari + ' hari.' };
+      S.diri.imun = Math.min(100, (S.diri.imun == null ? 75 : S.diri.imun) + 12);
+      var sisaStrip = Math.max(0, jmlButir - 1);
+      if (sisaStrip > 0) S.kesehatan.obat[it.id] = (S.kesehatan.obat[it.id] || 0) + sisaStrip;
+      return { ok: true, teks: '💊 Beli 1 strip ' + it.nama + ' (' + jmlButir + ' ' + satuanObat + ') & minum 1 ' + satuanObat + '! Stamina +' + (it.stamina || 20) + ', kebal sakit ' + it.kebalHari + ' hari (Sisa ' + (S.kesehatan.obat[it.id] || 0) + ' ' + satuanObat + ' tersimpan di Kotak P3K).' };
     }
-    /* simpan obat di kotak P3K atau langsung diminum bila ada yang sakit */
-    S.kesehatan.obat[it.id] = (S.kesehatan.obat[it.id] || 0) + 1;
-    return { ok: true, teks: it.nama + ' masuk ke kotak obat (stok: ' + S.kesehatan.obat[it.id] + '). Bisa diminum kapan saja saat sakit.' };
+    /* P87 (Fix #3): Beli 1 strip/kotak menambah sejumlah butir/sachet asli (misal Sanmol +10 tablet) ke Kotak P3K */
+    S.kesehatan.obat[it.id] = (S.kesehatan.obat[it.id] || 0) + jmlButir;
+    return { ok: true, teks: '💊 ' + it.nama + ' (+' + jmlButir + ' ' + satuanObat + ') masuk ke Kotak P3K (Total stok: ' + S.kesehatan.obat[it.id] + ' ' + satuanObat + '). Bisa diminum bertahap per ' + satuanObat + ' saat sakit tanpa harus beli lagi!' };
   }
-  function pakaiObat(S, itemId, targetId, langsungDokter) {
+  function pastikanDosisSakit(objSakit) {
+    if (!objSakit) return;
+    if (typeof objSakit.dosisButuh !== 'number' || objSakit.dosisButuh <= 0) {
+      objSakit.dosisButuh = objSakit.berat ? 7 : (objSakit.keparahan === 'agak_parah' ? 7 : (objSakit.keparahan === 'sedang' ? 3 : 1));
+    }
+    if (typeof objSakit.dosisSisa !== 'number' || objSakit.dosisSisa <= 0) {
+      objSakit.dosisSisa = objSakit.dosisButuh;
+    }
+  }
+  function pakaiObat(S, itemId, targetId, langsungDokter, modePenuh) {
     var it = itemApotek(itemId); if (!it) return 'Obat tidak ditemukan.';
-    if (!langsungDokter && (!S.kesehatan || !S.kesehatan.obat[itemId])) return 'Stok ' + it.nama + ' kosong. Beli dulu di Apotek.';
+    S.kesehatan = S.kesehatan || { obat: {}, kondom: 0, kbSampai: -1 };
+    if (!langsungDokter && !(S.kesehatan.obat[itemId] > 0)) return 'Stok ' + it.nama + ' di Kotak P3K habis (0). Beli dulu 1 strip/kotak di Apotek.';
+    var satuanObat = it.satuan || 'tablet';
+    /* Jika minum vitamin dari stok P3K */
+    if (!langsungDokter && it.kebalHari) {
+      S.kesehatan.obat[itemId] = Math.max(0, (S.kesehatan.obat[itemId] || 0) - 1);
+      S.diri.kebalSampai = Math.max(S.hari, S.diri.kebalSampai || -1) + it.kebalHari;
+      S.diri.stamina = batas(S.diri.stamina + (it.stamina || 20));
+      S.diri.imun = Math.min(100, (S.diri.imun == null ? 75 : S.diri.imun) + 10);
+      return { ok: true, teks: '💊 Minum 1 ' + satuanObat + ' ' + it.nama + ' dari P3K! Stamina +' + (it.stamina || 20) + ' & kebal sakit ' + it.kebalHari + ' hari (Sisa di P3K: ' + S.kesehatan.obat[itemId] + ' ' + satuanObat + ').' };
+    }
     var namaTarget = 'Kamu', objSakit = null, sembuhkan = null;
-    if (targetId === 'pemain') {
+    if (!targetId || targetId === 'pemain') {
       objSakit = S.diri.sakit;
-      sembuhkan = function () { S.diri.sakit = null; S.diri.stamina = batas(S.diri.stamina + 25); };
+      sembuhkan = function () { S.diri.sakit = null; S.diri.stamina = batas(S.diri.stamina + 25); S.diri.kesehatan = batas((S.diri.kesehatan == null ? 80 : S.diri.kesehatan) + 12); };
     } else if (String(targetId).indexOf('staf:') === 0) {
       var sid = String(targetId).slice(5);
       var ks = (S.staf || []).filter(function (x) { return x.id === sid; })[0];
       if (!ks) return 'Karyawan tidak ditemukan.';
       namaTarget = ks.nama;
-      if (S.hari < ks.sakitSampai) objSakit = { id: 'demam', nama: 'Sakit / kecapekan', berat: false };
+      if (S.hari < ks.sakitSampai) objSakit = { id: 'demam', nama: 'Sakit / kecapekan', berat: false, dosisButuh: 2, dosisSisa: 2 };
       sembuhkan = function () { ks.sakitSampai = 0; ks.tenaga = 95; ks.setia = Math.min(100, ks.setia + 8); };
     } else {
       var kl = (S.keluarga || []).filter(function (x) { return x.id === targetId; })[0];
@@ -2396,12 +2486,38 @@
       objSakit = kl.sakit;
       sembuhkan = function () { kl.sakit = null; kl.bahagia = Math.min(100, (kl.bahagia || 80) + 12); };
     }
-    if (!objSakit) return namaTarget + ' saat ini sehat, tidak perlu minum obat.';
-    if (!it.sembuhSemua && objSakit.berat) return objSakit.nama + ' tergolong sakit berat! Butuh Berobat ke Klinik / Dokter Umum.';
+    if (!objSakit) return namaTarget + ' saat ini sehat, tidak perlu minum obat. Stok obat tetap utuh di Kotak P3K.';
+    pastikanDosisSakit(objSakit);
+    if (!it.sembuhSemua && objSakit.berat && objSakit.id !== 'demam' && objSakit.id !== 'flu' && objSakit.id !== 'masukangin' && objSakit.id !== 'maag') {
+      return objSakit.nama + ' tergolong sakit berat! Butuh Berobat ke Klinik / Dokter Umum (atau minum bertahap ' + objSakit.dosisSisa + ' dosis jika obat cocok).';
+    }
     if (!it.sembuhSemua && it.sembuh && it.sembuh.indexOf(objSakit.id) < 0) return it.nama + ' kurang cocok untuk ' + objSakit.nama + '. Cek keterangan obat yang sesuai.';
-    if (!langsungDokter) S.kesehatan.obat[itemId]--;
-    sembuhkan();
-    return { ok: true, teks: namaTarget + ' sembuh dari ' + objSakit.nama + ' setelah memakai ' + it.nama + '!' };
+    if (langsungDokter || it.sembuhSemua) {
+      sembuhkan();
+      return { ok: true, sembuhTotal: true, teks: '🩺 ' + namaTarget + ' selesai diperiksa dokter & sembuh total dari ' + objSakit.nama + '!' };
+    }
+    var stokTersedia = S.kesehatan.obat[itemId] || 0;
+    var butirDiminum = modePenuh ? Math.min(stokTersedia, objSakit.dosisSisa) : 1;
+    S.kesehatan.obat[itemId] = Math.max(0, stokTersedia - butirDiminum);
+    objSakit.dosisSisa = Math.max(0, objSakit.dosisSisa - butirDiminum);
+    objSakit.dosisTerpakai = (objSakit.dosisTerpakai || 0) + butirDiminum;
+    if (!targetId || targetId === 'pemain') {
+      S.diri.stamina = batas((S.diri.stamina || 40) + butirDiminum * 6);
+      S.diri.kesehatan = batas((S.diri.kesehatan == null ? 75 : S.diri.kesehatan) + butirDiminum * 4);
+      if (itemId === 'promag') S.diri.asamLambung = Math.max(0, (S.diri.asamLambung || 30) - butirDiminum * 18);
+    }
+    if (objSakit.dosisSisa <= 0) {
+      var nmSakit = objSakit.nama;
+      sembuhkan();
+      return {
+        ok: true, sembuhTotal: true, butirDiminum: butirDiminum, sisaStok: S.kesehatan.obat[itemId],
+        teks: '💊 ' + namaTarget + ' minum ' + butirDiminum + ' ' + satuanObat + ' ' + it.nama + ' dan SEMBUH TOTAL dari ' + nmSakit + '! (Masih sisa ' + S.kesehatan.obat[itemId] + ' ' + satuanObat + ' di Kotak P3K untuk sakit berikutnya).'
+      };
+    }
+    return {
+      ok: true, sembuhTotal: false, butirDiminum: butirDiminum, dosisSisa: objSakit.dosisSisa, sisaStok: S.kesehatan.obat[itemId],
+      teks: '💊 ' + namaTarget + ' minum ' + butirDiminum + ' ' + satuanObat + ' ' + it.nama + ' · Tahap penyembuhan membaik! Butuh ' + objSakit.dosisSisa + ' ' + satuanObat + ' lagi agar sembuh total (Sisa stok P3K: ' + S.kesehatan.obat[itemId] + ' ' + satuanObat + ').'
+    };
   }
   /* HB (Hubungan Suami-Istri / Poligami / Selingkuh dengan Adik Ipar atau Karyawan / Jajan Nakal PSK)
      - Peluang hamil tanpa kontrasepsi: 65% (0.65)
@@ -2491,27 +2607,37 @@
     return Math.round(((k.cantik || 60) + (k.mulus || 60) + (k.manis || 60) + (k.seksi || 55)) / 4);
   }
   function rawatKecantikan(S, itemId, opsiStyle) {
-    if (!S || !S.profil || S.profil.gender !== 'cewek') return 'Menu perawatan kecantikan ini khusus karakter perempuan.';
+    var isCewek = !!(S && S.profil && S.profil.gender === 'cewek');
     var it = KATALOG_KECANTIKAN.filter(function (x) { return x.id === itemId; })[0];
     if (!it) return 'Layanan / produk kecantikan tidak ditemukan.';
-    var by = g.KK_UANG.bayarPilihan(S, it.harga, 'Kecantikan: ' + it.nama, S._metodeBayar || 'dompet');
-    if (by !== true && !S._metodeBayar) by = g.KK_UANG.bayarPilihan(S, it.harga, 'Kecantikan: ' + it.nama, 'bank');
+    if (!isCewek && !it.ubahRambut && !it.ubahWarnaRambut) return 'Menu perawatan kecantikan ini khusus karakter perempuan.';
+    var hargaPakai = (!isCewek && it.ubahRambut) ? 45000 : it.harga;
+    var by = g.KK_UANG.bayarPilihan(S, hargaPakai, 'Salon/Barbershop: ' + it.nama, S._metodeBayar || 'dompet');
+    if (by !== true && !S._metodeBayar) by = g.KK_UANG.bayarPilihan(S, hargaPakai, 'Salon/Barbershop: ' + it.nama, 'bank');
     if (by !== true) return by;
-    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + it.harga;
+    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + hargaPakai;
     var k = siapkanKecantikan(S);
-    k.cantik = Math.min(100, (k.cantik || 60) + (it.cantik || 0));
-    k.mulus = Math.min(100, (k.mulus || 60) + (it.mulus || 0));
-    k.manis = Math.min(100, (k.manis || 60) + (it.manis || 0));
-    k.seksi = Math.min(100, (k.seksi || 55) + (it.seksi || 0));
-    k.terakhirHari = S.hari || 0;
+    if (isCewek) {
+      k.cantik = Math.min(100, (k.cantik || 60) + (it.cantik || 0));
+      k.mulus = Math.min(100, (k.mulus || 60) + (it.mulus || 0));
+      k.manis = Math.min(100, (k.manis || 60) + (it.manis || 0));
+      k.seksi = Math.min(100, (k.seksi || 55) + (it.seksi || 0));
+      k.terakhirHari = S.hari || 0;
+      if (itemId === 'sunscreen50') k.sunscreenHari = S.hari || 0;
+    }
     if (it.kat === 'salon' && g.KK_HIDUP && g.KK_HIDUP.ubahStres) g.KK_HIDUP.ubahStres(S, -12);
     var extraTeks = '';
-    if (it.ubahRambut && opsiStyle && S.profil.tampilan) {
+    if (it.ubahRambut && opsiStyle) {
+      S.profil = S.profil || {};
+      S.profil.tampilan = S.profil.tampilan || {};
       S.profil.tampilan.rambut = opsiStyle;
       if (S.tampilan) S.tampilan.rambut = opsiStyle;
-      extraTeks = ' Gaya rambut baru langsung diterapkan ke avatar!';
+      S.rambutPotongHari = S.hari || 0;
+      extraTeks = ' Gaya rambut baru (' + opsiStyle + ') langsung diterapkan ke avatar (akan tumbuh memanjang alami dalam 45 hari kalender)!';
     }
-    if (it.ubahWarnaRambut && opsiStyle && S.profil.tampilan) {
+    if (it.ubahWarnaRambut && opsiStyle) {
+      S.profil = S.profil || {};
+      S.profil.tampilan = S.profil.tampilan || {};
       S.profil.tampilan.warnaRambut = opsiStyle;
       if (S.tampilan) S.tampilan.warnaRambut = opsiStyle;
       var wrObj = (N.karakterOpsi && N.karakterOpsi.warnaRambut || []).filter(function (w) { return w.id === opsiStyle; })[0];
@@ -2520,8 +2646,9 @@
     }
     return {
       ok: true,
+      jenisAnim: (it.ubahRambut || it.ubahWarnaRambut || it.kat === 'salon') ? 'salon' : null,
       skor: skorKecantikan(S),
-      teks: '💅 ' + it.nama + ' selesai (' + rp(it.harga) + ')! Skor Pesona kini ' + skorKecantikan(S) + '/100.' + extraTeks
+      teks: (isCewek ? '💅 ' : '💈 ') + it.nama + ' selesai (' + rp(hargaPakai) + ')!' + (isCewek ? (' Skor Pesona kini ' + skorKecantikan(S) + '/100.') : '') + extraTeks
     };
   }
 
@@ -2838,32 +2965,347 @@
     S.hp.baterai = Math.max(0, S.hp.baterai - (butuhMah / mahHp) * 100);
     return null;
   }
-  /* menikahi teman: pindah ke daftar keluarga */
+  /* ---------- P87 (Ide #7): Pernikahan Realistis (Negosiasi Mahar, 4 Paket Konsep & Budget, Wajib Scene Akad + Scene Pelaminan, & 7 Hari Pengantin Baru) ---------- */
   var PAKET_NIKAH = [
-    { id: 'kua', nama: 'Akad di KUA + syukuran kecil', biaya: 3000000 },
-    { id: 'sedang', nama: 'Akad + resepsi gedung sedang', biaya: 25000000 },
-    { id: 'besar', nama: 'Pesta pernikahan besar', biaya: 100000000 }
+    { id: 'kua', tier: 1, adaPelaminan: false, konsep: 'Akad Khidmat KUA / Pemberkatan Intim', nama: 'Akad Nikah di KUA / Pemberkatan Intim (Tanpa Pelaminan)', biaya: 3500000, ket: 'Wajib Scene Akad Nikah sakral + syukuran keluarga inti' },
+    { id: 'tenda', tier: 2, adaPelaminan: true, konsep: 'Tenda Tradisional Kampung Hijau-Emas', nama: 'Akad + Resepsi Tenda Tradisional Kampung', biaya: 18000000, ket: 'Scene Akad + Scene Pelaminan Tenda Kampung & Prasmanan Warga' },
+    { id: 'sedang', tier: 3, adaPelaminan: true, konsep: 'Gedung Adat Nusantara Gebyok Ukiran', nama: 'Akad + Resepsi Gedung Serbaguna Adat Nusantara', biaya: 55000000, ket: 'Scene Akad + Scene Pelaminan Gebyok Adat Megah & Musik Live' },
+    { id: 'besar', tier: 4, adaPelaminan: true, konsep: 'Grand Ballroom Royal Crystal Bintang 5', nama: 'Akad + Royal Wedding Grand Ballroom Hotel ★5', biaya: 160000000, ket: 'Scene Akad + Scene Pelaminan Kristal Bunga Mewah & Karpet Merah' }
   ];
-  function nikahiTeman(S, id, paketId) {
-    var T = g.KK_TEMAN, x = T.cari(S, id), pk = PAKET_NIKAH.filter(function (q) { return q.id === paketId; })[0];
+  function ajukanMaharNikah(S, temanId, nominalMahar) {
+    var T = g.KK_TEMAN, x = T && T.cari(S, temanId);
+    if (!x) return 'Calon pasangan tidak ditemukan.';
+    var pg = (S.profil && S.profil.gender) || 'cowok';
+    if (pg !== 'cewek' || x.gender !== 'cowok') return 'Negosiasi permintaan mahar ke calon suami khusus untuk pemain perempuan dengan calon suami laki-laki.';
+    var minta = Math.max(1000000, Math.round(+nominalMahar || 15000000));
+    var krj = String(x.kerja || '').toLowerCase();
+    var mapan = /dokter|manajer|pilot|pengusaha|arsitek|konsultan|bumn|programmer|analis/.test(krj);
+    var batasWajar = mapan ? 65000000 : 25000000;
+    var pr = x.perasaan == null ? (x.hubungan || 75) : x.perasaan;
+    if (minta <= batasWajar) {
+      x.maharDisetujui = minta;
+      x.statusMahar = 'setuju';
+      return {
+        ok: true, status: 'setuju', maharDisetujui: minta,
+        teks: '💍 ' + x.nama + ' tersenyum bahagia: "InsyaAllah aku sanggup dan ikhlas memenuhi mahar ' + rp(minta) + ' untuk meminangmu, sayang!"'
+      };
+    }
+    if (minta <= batasWajar * 2.6 && (pr >= 78 || (x.hubungan || 0) >= 85)) {
+      x.maharDisetujui = minta;
+      x.statusMahar = 'perjuangkan';
+      return {
+        ok: true, status: 'perjuangkan', maharDisetujui: minta,
+        teks: '🔥 ' + x.nama + ' menggenggam tanganmu dengan mata berkaca-kaca: "Mahar ' + rp(minta) + ' itu besar buatku (' + (x.kerja || 'Pekerja') + '), tapi demi kamu aku akan kerja keras & lembur memperjuangkannya sampai terkumpul!"'
+      };
+    }
+    var sanggup = Math.round(Math.max(batasWajar * 0.8, Math.min(minta * 0.55, batasWajar * 1.4)) / 1000000) * 1000000;
+    x.maharDisetujui = sanggup;
+    x.statusMahar = 'keberatan';
+    return {
+      ok: true, status: 'keberatan', maharDisetujui: sanggup, mintaAwal: minta,
+      teks: '😥 ' + x.nama + ' tampak keberatan & jujur: "Sayang, jujur kalau mahar ' + rp(minta) + ' aku berat banget dengan gajiku sebagai ' + (x.kerja || 'karyawan') + '... Gimana kalau ' + rp(sanggup) + ' dulu? Aku janji bakal bahagiain kamu seumur hidup."'
+    };
+  }
+  function nikahiTeman(S, id, paketId, konsepKustom) {
+    var T = g.KK_TEMAN, x = T.cari(S, id), pk = PAKET_NIKAH.filter(function (q) { return q.id === paketId; })[0] || PAKET_NIKAH[0];
     if (!x || !pk) return 'Data tidak ditemukan.';
     if (x.hubungan <= 70) return 'Hubungan dengan ' + x.nama + ' baru ' + Math.round(x.hubungan) + '%. Butuh di atas 70% untuk menikah.';
     if (x.peran === 'mantan') return 'Mantan tidak bisa dinikahi langsung. Ubah dulu perannya jadi pacar.';
     var peran = x.gender === 'cewek' ? 'istri' : 'suami';
     var pg = (S.profil && S.profil.gender) || 'cowok';
     if (x.gender === pg) return 'Menikah hanya bisa dengan lawan jenis.';
-    if (S.bank.saldo + ((S.uang && S.uang.dompet) || 0) < pk.biaya) return 'Uang tidak cukup untuk ' + pk.nama + ' (' + rp(pk.biaya) + ').';
+    /* Jika pemain cewek, calon suami ikut menanggung 50% biaya resepsi & menyerahkan mahar! */
+    var biayaPemain = pg === 'cewek' ? Math.round(pk.biaya * 0.5) : pk.biaya;
+    if (S.bank.saldo + ((S.uang && S.uang.dompet) || 0) < biayaPemain) {
+      return 'Uang tidak cukup untuk ' + pk.nama + ' (' + rp(biayaPemain) + (pg === 'cewek' ? ' patungan 50% dengan calon suami' : '') + ').';
+    }
     var r = tambahKeluarga(S, x.nama, x.gender, x.tglLahir, peran);
     if (typeof r === 'string') return r;
-    var dompet = (S.uang && S.uang.dompet) || 0, dariDompet = Math.min(dompet, pk.biaya);
+    var dompet = (S.uang && S.uang.dompet) || 0, dariDompet = Math.min(dompet, biayaPemain);
     if (dariDompet > 0 && g.KK_UANG.bayarDompet) g.KK_UANG.bayarDompet(S, dariDompet);
-    var sisa = pk.biaya - dariDompet;
+    var sisa = biayaPemain - dariDompet;
     if (sisa > 0) { S.bank.saldo -= sisa; S.bank.mutasi.unshift({ n: S.hari, ket: 'Biaya pernikahan (' + pk.nama + ')', jml: -sisa }); }
-    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + pk.biaya;
-    var baru = S.keluarga[S.keluarga.length - 1]; baru.bahagia = Math.min(100, 70 + Math.round(x.hubungan / 5));
+    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + biayaPemain;
+    var maharDiterima = 0;
+    if (pg === 'cewek') {
+      maharDiterima = x.maharDisetujui || (pk.tier >= 3 ? 50000000 : 15000000);
+      S.bank.saldo += maharDiterima;
+      S.bank.mutasi.unshift({ n: S.hari, ket: '💍 Mahar pernikahan dari suami (' + x.nama + ')', jml: maharDiterima });
+    }
+    var baru = S.keluarga[S.keluarga.length - 1];
+    baru.bahagia = 100;
+    baru.perasaan = 100;
+    if (x.tampilan) baru.tampilan = x.tampilan;
+    var konsepFinal = konsepKustom || pk.konsep;
+    /* Aktifkan 7 Hari Pekan Pengantin Baru penuh scene + dekorasi kamar pengantin */
+    S.pekanPengantin = {
+      aktif: true,
+      mulaiHari: S.hari,
+      sampaiHari: S.hari + 6,
+      pasanganId: baru.id,
+      pasanganNama: baru.nama,
+      pasanganGender: baru.gender,
+      pasanganTampilan: baru.tampilan || null,
+      tierNikah: pk.tier,
+      adaPelaminan: !!pk.adaPelaminan,
+      konsep: konsepFinal,
+      maharRp: maharDiterima
+    };
+    S.dekorasiAcara = {
+      jenis: 'nikah',
+      tier: pk.tier,
+      nama: 'Dekorasi Kamar Pengantin (' + konsepFinal + ')',
+      sampaiHari: S.hari + 6
+    };
     T.hapus(S, id);
-    S.diri.rasaBersalah = Math.max(0, (S.diri.rasaBersalah || 0) - 20);
-    return { ok: true, teks: 'Kamu menikahi ' + x.nama + ' (' + pk.nama + ', ' + rp(pk.biaya) + '). Selamat!' };
+    S.diri.rasaBersalah = 0;
+    return {
+      ok: true,
+      tier: pk.tier,
+      adaPelaminan: !!pk.adaPelaminan,
+      konsep: konsepFinal,
+      pasanganNama: baru.nama,
+      pasanganGender: baru.gender,
+      pasanganTampilan: baru.tampilan || null,
+      maharRp: maharDiterima,
+      teks: '💍 Sah! Kamu resmi menikah dengan ' + baru.nama + ' (' + pk.nama + ', konsep: ' + konsepFinal + ')' + (maharDiterima ? ' + menerima Mahar ' + rp(maharDiterima) : '') + '! Nikmati 7 Hari Pekan Pengantin Baru penuh momen spesial!'
+    };
+  }
+  var DAFTAR_AKSI_PENGANTIN = [
+    { id: 'layani', nama: '💑 Layani Pasangan & Kemesraan Pengantin Baru', biaya: 0, menit: 90, ket: 'Momen intim penuh cinta di kamar pengantin yang didekorasi' },
+    { id: 'mertua', nama: '🏡 Silaturahmi & Sungkem ke Rumah Mertua', biaya: 150000, menit: 120, ket: 'Bawa buah tangan ke orang tua pasangan & dapat doa restu (+amplop mertua!)' },
+    { id: 'dinner', nama: '🕯️ Masak & Candle-Light Dinner Berdua', biaya: 120000, menit: 75, ket: 'Makan malam romantis berdua sebagai suami-istri baru' },
+    { id: 'honeymoon_pantai', nama: '🏖️ Bulan Madu Sunset Pantai Romantis', biaya: 750000, menit: 240, ket: 'Jalan-jalan sore & menikmati sunset romantis di tepi pantai' },
+    { id: 'honeymoon_villa', nama: '⛰️ Bulan Madu Villa Sejuk Pegunungan', biaya: 2200000, menit: 300, ket: 'Menginap di villa pegunungan dengan pemandangan kabut & api unggun' },
+    { id: 'honeymoon_bali', nama: '✈️ Bulan Madu Private Resort Bali', biaya: 6500000, menit: 360, ket: 'Liburan bulan madu mewah di resort private pool Bali' }
+  ];
+  function aksiPekanPengantin(S, aksiId) {
+    var pp = S && S.pekanPengantin;
+    if (!pp || !pp.aktif || S.hari > pp.sampaiHari) return 'Masa 7 hari pengantin baru sudah selesai.';
+    var act = DAFTAR_AKSI_PENGANTIN.filter(function (x) { return x.id === aksiId; })[0];
+    if (!act) return 'Pilihan aktivitas pengantin tidak ditemukan.';
+    if (act.biaya > 0) {
+      var by = g.KK_UANG.bayarPilihan(S, act.biaya, 'Pengantin Baru: ' + act.nama, S._metodeBayar || 'bank');
+      if (by !== true && !S._metodeBayar) by = g.KK_UANG.bayarPilihan(S, act.biaya, 'Pengantin Baru: ' + act.nama, 'dompet');
+      if (by !== true) return by;
+      S.hariIni.pribadi = (S.hariIni.pribadi || 0) + act.biaya;
+    }
+    var pas = pasanganAktif(S);
+    if (pas) {
+      pas.bahagia = 100;
+      pas.perasaan = 100;
+      if (aksiId === 'layani') pas.hb = 0;
+    }
+    S.diri.stamina = 100;
+    S.diri.kesehatan = Math.min(100, (S.diri.kesehatan || 85) + 12);
+    S.diri.rasaBersalah = 0;
+    if (aksiId === 'layani' || aksiId.indexOf('honeymoon') === 0) S.diri.hb = 0;
+    if (aksiId === 'dinner' || aksiId === 'mertua') { S.diri.kenyang = 100; S.diri.minum = 100; }
+    var ekstra = '';
+    if (aksiId === 'mertua') {
+      var amplop = (5 + Math.floor(Math.random() * 16)) * 100000;
+      S.uang.dompet = (S.uang.dompet || 0) + amplop;
+      ekstra = ' Mertua sangat terharu dan memberi amplop bekal rumah tangga ' + rp(amplop) + '!';
+    }
+    var hariKe = Math.max(1, Math.min(7, (S.hari - pp.mulaiHari) + 1));
+    return {
+      ok: true,
+      jenisAnim: 'pengantin',
+      subJenis: aksiId,
+      pasanganNama: (pas && pas.nama) || pp.pasanganNama,
+      pasanganGender: (pas && pas.gender) || pp.pasanganGender,
+      pasanganTampilan: (pas && pas.tampilan) || pp.pasanganTampilan,
+      menit: act.menit,
+      teks: '💍 Hari ke-' + hariKe + '/7 Pengantin Baru — ' + act.nama + ' bersama ' + ((pas && pas.nama) || pp.pasanganNama) + ' selesai! Kebahagiaan & Stamina 100%.' + ekstra
+    };
+  }
+  /* ---------- P87 (Ide #7): Ulang Tahun Sendiri & 3 Paket Dekorasi Ruangan ---------- */
+  var PAKET_DEKOR_ULTAH = [
+    { id: 'dekor_hemat', tier: 1, nama: 'Dekorasi Balon & Pita Ceria (Di Rumah)', biaya: 250000, bahagia: 18, hubTeman: 5, ket: 'Hiasan balon warna-warni, banner Happy Birthday & kue bolu di ruangan' },
+    { id: 'dekor_estetik', tier: 2, nama: 'Dekorasi Backdrop Pastel, Lampu Tumblr & Tart', biaya: 850000, bahagia: 32, hubTeman: 9, ket: 'Backdrop arch balon pastel estetik, lampu hangat & meja kue tart bertingkat' },
+    { id: 'dekor_royal', tier: 3, nama: 'Dekorasi Royal Gold Glamour & Pesta Meriah', biaya: 2500000, bahagia: 50, hubTeman: 15, ket: 'Backdrop Shimmer Royal Gold, balon helium, bunga segar & prasmanan lengkap' }
+  ];
+  function rayakanUltahSendiri(S, paketId) {
+    var pk = PAKET_DEKOR_ULTAH.filter(function (x) { return x.id === paketId; })[0] || PAKET_DEKOR_ULTAH[0];
+    var by = g.KK_UANG.bayarPilihan(S, pk.biaya, 'Acara Ulang Tahun: ' + pk.nama, S._metodeBayar || 'bank');
+    if (by !== true && !S._metodeBayar) by = g.KK_UANG.bayarPilihan(S, pk.biaya, 'Acara Ulang Tahun: ' + pk.nama, 'dompet');
+    if (by !== true) return by;
+    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + pk.biaya;
+    S.dekorasiAcara = {
+      jenis: 'ultah',
+      tier: pk.tier,
+      nama: pk.nama,
+      sampaiHari: S.hari + 2
+    };
+    S.diri.stamina = 100;
+    S.diri.kenyang = 100;
+    S.diri.minum = 100;
+    S.diri.rasaBersalah = 0;
+    if (g.KK_HIDUP && g.KK_HIDUP.ubahStres) g.KK_HIDUP.ubahStres(S, -30);
+    (S.keluarga || []).forEach(function (kl) { kl.bahagia = Math.min(100, (kl.bahagia || 80) + pk.bahagia); });
+    (S.teman || []).slice(0, 8).forEach(function (t) { t.hubungan = Math.min(100, (t.hubungan || 50) + pk.hubTeman); });
+    var kadoUang = pk.tier * (100000 + Math.floor(Math.random() * 150000));
+    S.uang.dompet = (S.uang.dompet || 0) + kadoUang;
+    return {
+      ok: true,
+      jenisAnim: 'ultah',
+      tier: pk.tier,
+      menit: 90,
+      teks: '🎂 Perayaan Ulang Tahun dengan ' + pk.nama + ' (' + rp(pk.biaya) + ') berlangsung meriah! Ruangan rumahmu kini tampil terdekorasi & teman-teman memberi amplop kado ' + rp(kadoUang) + '!'
+    };
+  }
+  /* ---------- P87 (Ide #1, #2, #3, #9, #10): Kebutuhan Rumah Habis Pakai, Laundry, Jas Hujan, E-Toll, Kasbon Warung & Pinjol ---------- */
+  var KATALOG_KEBUTUHAN_RUMAH = [
+    { id: 'galon_isi', jenis: 'galon', isi: 19, nama: 'Isi Ulang Air Galon RO 19L', harga: 6000, ket: '19 porsi air minum bersih di rumah' },
+    { id: 'galon_aqua', jenis: 'galon', isi: 22, nama: 'Galon Aqua / Le Minerale Asli 19L', harga: 22000, sehat: 2, ket: 'Air mineral pegunungan segar (+kesehatan)' },
+    { id: 'gas_lpg3', jenis: 'lpg', isi: 15, nama: 'Tabung Gas LPG 3kg (Melon)', harga: 22000, ket: 'Untuk 15× memasak dengan kompor gas di dapur' },
+    { id: 'sabun_sampo', jenis: 'sabun', isi: 20, nama: 'Paket Sabun Mandi, Sampo & Odol', harga: 35000, ket: 'Stok 20× mandi wangi & segar maksimal' },
+    { id: 'deterjen', jenis: 'deterjen', isi: 12, nama: 'Deterjen Cair & Pewangi Pakaian', harga: 25000, ket: 'Stok 12× mencuci baju kotor di rumah' }
+  ];
+  function siapkanKebutuhanRumah(S) {
+    if (!S) return { galon: 19, lpg: 12, sabun: 18, deterjen: 10 };
+    if (!S.kebutuhanRumah) S.kebutuhanRumah = { galon: 19, lpg: 12, sabun: 18, deterjen: 10 };
+    return S.kebutuhanRumah;
+  }
+  function beliKebutuhanRumah(S, itemId) {
+    var kb = siapkanKebutuhanRumah(S);
+    var it = KATALOG_KEBUTUHAN_RUMAH.filter(function (x) { return x.id === itemId; })[0];
+    if (!it) return 'Barang kebutuhan rumah tidak ditemukan.';
+    var by = g.KK_UANG.bayarPilihan(S, it.harga, 'Kebutuhan Rumah: ' + it.nama, S._metodeBayar || 'dompet');
+    if (by !== true && !S._metodeBayar) by = g.KK_UANG.bayarPilihan(S, it.harga, 'Kebutuhan Rumah: ' + it.nama, 'bank');
+    if (by !== true) return by;
+    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + it.harga;
+    kb[it.jenis] = (kb[it.jenis] || 0) + it.isi;
+    if (it.sehat && S.diri) S.diri.kesehatan = batas((S.diri.kesehatan || 85) + it.sehat);
+    return { ok: true, teks: '🛒 ' + it.nama + ' (' + rp(it.harga) + ') dibeli! Stok ' + it.jenis.toUpperCase() + ' kini: ' + kb[it.jenis] + '× pakai.' };
+  }
+  function cuciBajuSendiri(S) {
+    if (!S || !S.diri) return 'Data karakter belum siap.';
+    if (S.diri.posisi !== 'kos') return 'Pulang ke rumah/kos dulu untuk mencuci baju.';
+    var kotor = S.bajuKotor || 0;
+    if (kotor <= 0) return 'Semua pakaianmu sudah bersih dan wangi!';
+    var kb = siapkanKebutuhanRumah(S);
+    if ((kb.deterjen || 0) > 0) {
+      kb.deterjen--;
+    } else {
+      if (!bayarTunai(S, 3000)) return 'Deterjen di rumah habis & uang dompet kurang untuk beli deterjen sachet (Rp3.000).';
+    }
+    var adaMesin = punya(S, 'mesincuci');
+    if (adaMesin) catatPakai(S, 'mesincuci');
+    var mnt = adaMesin ? 15 : 35;
+    S.bajuKotor = 0;
+    S.diri.kebersihan = batas((S.diri.kebersihan || 70) + 15);
+    S.diri.stamina = batas((S.diri.stamina || 60) - (adaMesin ? 2 : 7));
+    return {
+      ok: true, menit: mnt, jenisAnim: 'cuci', pakaiMesin: adaMesin,
+      teks: '🧺 Selesai mencuci ' + kotor + ' stel baju kotor ' + (adaMesin ? 'dengan Mesin Cuci (' + mnt + ' mnt)' : 'secara manual (' + mnt + ' mnt)') + '! Semua pakaian bersih & wangi (Sisa deterjen: ' + kb.deterjen + '×).'
+    };
+  }
+  function laundryKiloan(S) {
+    if (!S || !S.diri) return 'Data karakter belum siap.';
+    var kotor = S.bajuKotor || 0;
+    if (kotor <= 0) return 'Tidak ada tumpukan baju kotor untuk dibawa ke laundry.';
+    var kg = Math.max(2, Math.ceil(kotor * 0.7));
+    var biaya = kg * 7000;
+    var by = g.KK_UANG.bayarPilihan(S, biaya, 'Laundry Kiloan (' + kg + ' kg)', S._metodeBayar || 'dompet');
+    if (by !== true && !S._metodeBayar) by = g.KK_UANG.bayarPilihan(S, biaya, 'Laundry Kiloan (' + kg + ' kg)', 'bank');
+    if (by !== true) return by;
+    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + biaya;
+    S.bajuKotor = 0;
+    S.diri.kebersihan = batas((S.diri.kebersihan || 75) + 18);
+    return {
+      ok: true, menit: 12, jenisAnim: 'cuci', pakaiMesin: true,
+      teks: '🏪 Laundry Kiloan Express (' + kg + ' kg · ' + rp(biaya) + ') selesai! Pakaian disetrika rapi & harum.'
+    };
+  }
+  function punyaJasHujan(S) {
+    if (!S) return false;
+    return !!(S.jasHujan || (S.motor && S.motor.aksesoris && S.motor.aksesoris.jashujan) || (S.rumah && S.rumah.barang && S.rumah.barang.jashujan));
+  }
+  function beliJasHujan(S) {
+    if (punyaJasHujan(S)) return 'Kamu sudah punya Jas Hujan! Jas hujan otomatis dipakai saat hujan turun.';
+    var h = 85000;
+    var by = g.KK_UANG.bayarPilihan(S, h, 'Beli Jas Hujan Ponco & Setelan Anti-Air', S._metodeBayar || 'dompet');
+    if (by !== true && !S._metodeBayar) by = g.KK_UANG.bayarPilihan(S, h, 'Beli Jas Hujan Ponco & Setelan Anti-Air', 'bank');
+    if (by !== true) return by;
+    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + h;
+    S.jasHujan = true;
+    if (S.motor) { S.motor.aksesoris = S.motor.aksesoris || {}; S.motor.aksesoris.jashujan = true; }
+    return { ok: true, teks: '🧥 Jas Hujan Anti-Tembus (Rp85.000) berhasil dibeli! Sekarang otomatis terpakai di karakter & motor setiap kali hujan turun.' };
+  }
+  function siapkanEtoll(S) {
+    if (!S) return { saldo: 50000 };
+    if (!S.etoll) S.etoll = { saldo: 50000 };
+    return S.etoll;
+  }
+  function topupEtoll(S, nominal) {
+    var et = siapkanEtoll(S);
+    var jml = Math.max(10000, Math.round(+nominal || 50000));
+    var by = g.KK_UANG.bayarPilihan(S, jml, 'Top-Up Kartu E-Toll / E-Money', S._metodeBayar || 'bank');
+    if (by !== true && !S._metodeBayar) by = g.KK_UANG.bayarPilihan(S, jml, 'Top-Up Kartu E-Toll / E-Money', 'dompet');
+    if (by !== true) return by;
+    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + jml;
+    et.saldo = (et.saldo || 0) + jml;
+    return { ok: true, saldo: et.saldo, teks: '💳 Top-Up Kartu E-Toll ' + rp(jml) + ' berhasil! Saldo E-Toll kini: ' + rp(et.saldo) + '.' };
+  }
+  function pakaiEtoll(S, tarif, ket) {
+    var et = siapkanEtoll(S);
+    tarif = Math.max(0, Math.round(+tarif || 0));
+    if ((et.saldo || 0) >= tarif) {
+      et.saldo -= tarif;
+      return { ok: true, dariEtoll: true, sisa: et.saldo, teks: '💳 Gerbang Tol (' + (ket || 'Tol') + '): −' + rp(tarif) + ' otomatis dari E-Toll (Sisa ' + rp(et.saldo) + ').' };
+    }
+    return { ok: false, sisa: et.saldo || 0 };
+  }
+  function ambilKasbonWarung(S, nominal) {
+    S.kasbonWarung = S.kasbonWarung || { utang: 0, tempoHari: -1 };
+    var jml = Math.max(25000, Math.min(300000, Math.round(+nominal || 100000)));
+    if ((S.kasbonWarung.utang || 0) + jml > 300000) return 'Limit Kasbon Warung Bu Siti maksimal Rp300.000 (utang saat ini ' + rp(S.kasbonWarung.utang || 0) + '). Lunasi dulu kasbon sebelumnya!';
+    S.kasbonWarung.utang = (S.kasbonWarung.utang || 0) + jml;
+    if (S.kasbonWarung.tempoHari < S.hari) S.kasbonWarung.tempoHari = S.hari + 7;
+    S.uang = S.uang || { dompet: 0 };
+    S.uang.dompet = (S.uang.dompet || 0) + jml;
+    S.diri.kenyang = batas((S.diri.kenyang || 40) + 35);
+    S.diri.minum = batas((S.diri.minum || 40) + 25);
+    return { ok: true, teks: '📒 Kasbon Warung Bu Siti ' + rp(jml) + ' dicatat di buku bon (Tanpa bunga, jatuh tempo 7 hari) + dapat nasi bungkus hangat!' };
+  }
+  function bayarKasbonWarung(S) {
+    if (!S.kasbonWarung || !(S.kasbonWarung.utang > 0)) return 'Tidak ada utang kasbon di Warung Bu Siti.';
+    var u = S.kasbonWarung.utang;
+    var by = g.KK_UANG.bayarPilihan(S, u, 'Lunasi Kasbon Warung Bu Siti', S._metodeBayar || 'dompet');
+    if (by !== true && !S._metodeBayar) by = g.KK_UANG.bayarPilihan(S, u, 'Lunasi Kasbon Warung Bu Siti', 'bank');
+    if (by !== true) return by;
+    S.kasbonWarung = { utang: 0, tempoHari: -1 };
+    if (S.eko) S.eko.reputasi = Math.min(100, (S.eko.reputasi || 68) + 3);
+    return { ok: true, teks: '✅ Kasbon Warung Bu Siti sebesar ' + rp(u) + ' LUNAS! Bu Siti senang & percaya penuh padamu.' };
+  }
+  function ambilPinjol(S, nominal) {
+    S.pinjol = S.pinjol || { pokok: 0, totalTagihan: 0, ambilHari: -1, tempoHari: -1, terorCount: 0 };
+    var jml = Math.max(500000, Math.min(15000000, Math.round(+nominal || 2000000)));
+    if ((S.pinjol.totalTagihan || 0) + jml > 15000000) return 'Limit maksimal Pinjol Cepat Cair adalah Rp15.000.000 (tagihan berjalan: ' + rp(S.pinjol.totalTagihan || 0) + ').';
+    var bungaAwal = Math.round(jml * 0.12); /* bunga & biaya layanan 12% untuk 14 hari */
+    S.pinjol.pokok = (S.pinjol.pokok || 0) + jml;
+    S.pinjol.totalTagihan = (S.pinjol.totalTagihan || 0) + jml + bungaAwal;
+    S.pinjol.ambilHari = S.hari;
+    S.pinjol.tempoHari = S.hari + 14;
+    S.bank.saldo += jml;
+    S.bank.mutasi.unshift({ n: S.hari, ket: '⚡ Pencairan Pinjol Cepat Cair (Tempo 14 hr)', jml: jml });
+    return { ok: true, teks: '⚡ Pinjol Cepat Cair ' + rp(jml) + ' langsung masuk ke rekening! Total tagihan ' + rp(S.pinjol.totalTagihan) + ' (Jatuh tempo 14 hari — hati-hati teror Debt Collector ke kontak teman jika menunggak!).' };
+  }
+  function bayarPinjol(S, nominal) {
+    if (!S.pinjol || !(S.pinjol.totalTagihan > 0)) return 'Tidak ada tagihan Pinjol aktif.';
+    var tagih = S.pinjol.totalTagihan;
+    var byr = nominal === 'lunas' ? tagih : Math.min(tagih, Math.max(100000, Math.round(+nominal || tagih)));
+    var by = g.KK_UANG.bayarPilihan(S, byr, 'Bayar Tagihan Pinjol', S._metodeBayar || 'bank');
+    if (by !== true && !S._metodeBayar) by = g.KK_UANG.bayarPilihan(S, byr, 'Bayar Tagihan Pinjol', 'dompet');
+    if (by !== true) return by;
+    S.pinjol.totalTagihan = Math.max(0, tagih - byr);
+    if (S.pinjol.totalTagihan <= 0) {
+      S.pinjol = { pokok: 0, totalTagihan: 0, ambilHari: -1, tempoHari: -1, terorCount: 0 };
+      if (g.KK_HIDUP && g.KK_HIDUP.ubahStres) g.KK_HIDUP.ubahStres(S, -18);
+      return { ok: true, teks: '🎉 Tagihan Pinjol LUNAS TOTAL! Tidak ada lagi bunga berjalan maupun ancaman Debt Collector.' };
+    }
+    return { ok: true, teks: 'Cicilan Pinjol dibayar ' + rp(byr) + '. Sisa tagihan: ' + rp(S.pinjol.totalTagihan) + '.' };
   }
   /* ---------- P84 (Fase C): Tingkat Kebersihan, Mandi (Centong/Shower/Bathtub) & WC (Jongkok/Duduk) ---------- */
   var ALAT_MANDI = [
@@ -2913,10 +3355,17 @@
     if (!S || !S.diri) return 'Data karakter belum siap.';
     var km = infoKamarMandi(S);
     var mObj = ALAT_MANDI.filter(function (x) { return x.id === km.mandi; })[0] || ALAT_MANDI[0];
-    S.diri.kebersihan = batas(Math.max(S.diri.kebersihan || 0, mObj.bersih === 100 ? 100 : Math.min(100, (S.diri.kebersihan || 0) + mObj.bersih)));
+    var kb = siapkanKebutuhanRumah(S);
+    var adaSabun = (kb.sabun || 0) > 0;
+    if (adaSabun) kb.sabun--;
+    var bersihTambah = adaSabun ? mObj.bersih : Math.round(mObj.bersih * 0.65);
+    S.diri.kebersihan = batas(Math.max(S.diri.kebersihan || 0, bersihTambah === 100 ? 100 : Math.min(100, (S.diri.kebersihan || 0) + bersihTambah)));
     S.diri.stamina = batas((S.diri.stamina || 0) + mObj.stamina);
     if (g.KK_HIDUP && g.KK_HIDUP.ubahStres) g.KK_HIDUP.ubahStres(S, -mObj.stres);
-    return { ok: true, tipe: mObj.id, nama: mObj.nama, menit: mObj.id === 'bathtub' ? 25 : 15, teks: '🚿 Selesai mandi (' + mObj.nama + ')! Kebersihan ' + Math.round(S.diri.kebersihan) + '% & badan terasa segar!' };
+    return {
+      ok: true, tipe: mObj.id, nama: mObj.nama, menit: mObj.id === 'bathtub' ? 25 : 15,
+      teks: '🚿 Selesai mandi (' + mObj.nama + ')! Kebersihan ' + Math.round(S.diri.kebersihan) + '%' + (adaSabun ? (' · Sisa Sabun/Sampo: ' + kb.sabun + 'x.') : ' (⚠️ Sabun & sampo habis, beli di Kebutuhan Rumah agar bersih 100%).')
+    };
   }
   function buangAir(S) {
     if (!S || !S.diri) return 'Data karakter belum siap.';
@@ -3335,6 +3784,69 @@
       kabar.push('Kondisi badanmu pulih dari ' + S.diri.sakit.nama + '.');
       S.diri.sakit = null;
     }
+    /* P87 (Tambahan #2): Pertumbuhan rambut alami mengikuti waktu asli kalender (setiap 45 hari kalender memanjang 1 tahap) */
+    if (S.rambutPotongHari == null) S.rambutPotongHari = nBaru;
+    if (nBaru - S.rambutPotongHari >= 45) {
+      S.rambutPotongHari = nBaru;
+      var tpR = (S.profil && S.profil.tampilan) || S.tampilan;
+      var gCharR = (S.profil && S.profil.gender) || 'cowok';
+      if (tpR && tpR.rambut && tpR.rambut !== 'hijab' && tpR.rambut !== 'peci') {
+        var rLama = tpR.rambut, rBaru = rLama;
+        if (gCharR === 'cewek') {
+          if (rLama === 'bob') rBaru = 'sebahu';
+          else if (rLama === 'sebahu' || rLama === 'poni') rBaru = 'panjang';
+          else if (rLama === 'kuncir') rBaru = 'gelombang';
+        } else {
+          if (rLama === 'buzz') rBaru = 'crew';
+          else if (rLama === 'crew' || rLama === 'spiky') rBaru = 'rapi';
+          else if (rLama === 'rapi' || rLama === 'sidepart') rBaru = 'undercut';
+        }
+        if (rBaru !== rLama) {
+          tpR.rambut = rBaru;
+          if (S.tampilan) S.tampilan.rambut = rBaru;
+          kabar.push('✂️ Rambutmu sudah tumbuh semakin panjang setelah 45 hari! Kunjungi Salon / Barbershop jika ingin merapikan atau ganti gaya.');
+        }
+      }
+    }
+    /* P87 (Ide #2): Tumpukan baju kotor harian + dampak jika terlalu banyak belum dicuci */
+    S.bajuKotor = Math.min(12, (S.bajuKotor || 0) + 1);
+    if (S.bajuKotor >= 5) {
+      S.diri.kebersihan = Math.max(10, (S.diri.kebersihan || 70) - 6);
+      kabar.push('🧺 Baju kotormu sudah menumpuk (' + S.bajuKotor + ' stel)! Cuci sendiri di rumah atau antar ke Laundry Kiloan agar penampilan tetap bersih.');
+    }
+    /* P87 (Ide #7): Cek masa aktif dekorasi acara & 7 hari pengantin baru + Ulang Tahun pemain sendiri */
+    if (S.dekorasiAcara && nBaru > S.dekorasiAcara.sampaiHari) S.dekorasiAcara = null;
+    if (S.pekanPengantin && S.pekanPengantin.aktif && nBaru > S.pekanPengantin.sampaiHari) {
+      S.pekanPengantin.aktif = false;
+      kabar.push('💍 Masa 7 Hari Pekan Pengantin Baru telah usai. Selamat mengarungi bahtera rumah tangga bersama ' + S.pekanPengantin.pasanganNama + '!');
+    }
+    var tlPemain = ((S.profil && S.profil.tglLahir) || '').split('-');
+    if (tlPemain.length === 3 && t.m === (+tlPemain[1]) && t.d === (+tlPemain[2])) {
+      var usP = KAL.usia(nBaru, S.profil.tglLahir);
+      S.ultahPemainHariIni = nBaru;
+      kabar.unshift('🎂 SELAMAT ULANG TAHUN KE-' + usP + '! Kamu bisa mengadakan acara & memasang Dekorasi Ruangan Ulang Tahun dari Menu Karakter / Rumah!');
+    }
+    /* P87 (Ide #10): Cek jatuh tempo Kasbon Warung & Teror Debt Collector Pinjol ke kontak teman */
+    if (S.kasbonWarung && S.kasbonWarung.utang > 0 && nBaru > S.kasbonWarung.tempoHari) {
+      if (S.eko) S.eko.reputasi = Math.max(10, (S.eko.reputasi || 68) - 2);
+      kabar.push('📒 Bu Siti menagih kasbon warung yang sudah lewat jatuh tempo (' + rp(S.kasbonWarung.utang) + ')!');
+    }
+    if (S.pinjol && S.pinjol.totalTagihan > 0) {
+      var bungaHarian = Math.round(S.pinjol.totalTagihan * 0.008 / 1000) * 1000;
+      S.pinjol.totalTagihan += bungaHarian;
+      if (nBaru > S.pinjol.tempoHari) {
+        S.pinjol.terorCount = (S.pinjol.terorCount || 0) + 1;
+        if (g.KK_HIDUP && g.KK_HIDUP.ubahStres) g.KK_HIDUP.ubahStres(S, 12);
+        if (S.eko) S.eko.reputasi = Math.max(10, (S.eko.reputasi || 68) - 5);
+        var tKontak = (S.teman && S.teman.length) ? S.teman[Math.floor(Math.random() * S.teman.length)] : null;
+        if (tKontak) {
+          tKontak.hubungan = Math.max(0, (tKontak.hubungan || 50) - 6);
+          kabar.unshift('🚨 TEROR DEBT COLLECTOR PINJOL! Karena menunggak (' + rp(S.pinjol.totalTagihan) + '), DC Pinjol meneror kontak temanmu (' + tKontak.nama + ')! Hubungan dengan ' + tKontak.nama + ' turun −6% & reputasi anjlok!');
+        } else {
+          kabar.unshift('🚨 TEROR DEBT COLLECTOR PINJOL! Tagihan ' + rp(S.pinjol.totalTagihan) + ' sudah jatuh tempo & bunga terus membengkak!');
+        }
+      }
+    }
     /* cek kehamilan (pada istri atau pemain cewek) */
     function cekKehamilan(pemilik, namaIbu) {
       if (!pemilik || !pemilik.hamil) return;
@@ -3473,7 +3985,7 @@
           kabar.push('💝 ' + pasList[0].nama + ' mengirimkan nafkah bulanan ' + rp(nafkahMasuk) + ' ke rekeningmu.');
         }
       }
-      /* cicilan hadiah (HP/Motor/Rumah untuk keluarga/teman) bulanan */
+      /* cicilan hadiah (HP/Motor/Rumah untuk keluarga/teman) bulanan — maksimal 2 bulan menunggak unit ditarik */
       if (S.cicilanHadiah && S.cicilanHadiah.length) {
         for (var ci = S.cicilanHadiah.length - 1; ci >= 0; ci--) {
           var ch = S.cicilanHadiah[ci];
@@ -3483,10 +3995,17 @@
             S.bank.saldo -= ch.angsuran;
             S.bank.mutasi.unshift({ n: nBaru, ket: 'Cicilan ' + ch.nama + ' (' + ch.untuk + ')', jml: -ch.angsuran });
             ch.sisa--;
+            ch.bulanTunggak = 0;
             if (ch.sisa <= 0) { kabar.push('Cicilan ' + ch.nama + ' untuk ' + ch.untuk + ' sudah LUNAS!'); S.cicilanHadiah.splice(ci, 1); }
           } else {
             S.kreditBuruk = true;
-            kabar.push('Saldo kurang untuk cicilan ' + ch.nama + ' (' + rp(ch.angsuran) + ').');
+            ch.bulanTunggak = (ch.bulanTunggak || 0) + 1;
+            if (ch.bulanTunggak >= 2) {
+              kabar.unshift('🚨 PENARIKAN UNIT KREDIT! Karena menunggak 2 bulan, unit hadiah ' + ch.nama + ' (untuk ' + ch.untuk + ') resmi ditarik kembali oleh pihak leasing!');
+              S.cicilanHadiah.splice(ci, 1);
+            } else {
+              kabar.push('⚠️ Saldo kurang untuk cicilan ' + ch.nama + ' (' + rp(ch.angsuran) + ') · Tunggakan bulan ke-1/2 (maks 2 bulan unit ditarik!).');
+            }
           }
         }
       }
@@ -4281,7 +4800,7 @@
     beliGadget: beliGadget, pakaiHp: pakaiHp, nilaiJualGadget: nilaiJualGadget, jualGadget: jualGadget, instalApk: instalApk, hapusApk: hapusApk, mainGameHp: mainGameHp,
     adalahPasangan: adalahPasangan, adalahIpar: adalahIpar, daftarPasangan: daftarPasangan, pasanganAktif: pasanganAktif, labelPeran: labelPeran,
     bayarNafkah: bayarNafkah, sisaHariNafkah: sisaHariNafkah, bayarCicilanHadiah: bayarCicilanHadiah, bayarKebutuhanKeluarga: bayarKebutuhanKeluarga, JALAN_KELUARGA: JALAN_KELUARGA, jalanKeluarga: jalanKeluarga, KATALOG_HADIAH: KATALOG_HADIAH, belikanHadiah: belikanHadiah, pinjamPasangan: pinjamPasangan, bayarUtangPasangan: bayarUtangPasangan, mintaBantuanPasangan: mintaBantuanPasangan, aturAktivitasKeluarga: aturAktivitasKeluarga, PENGINAPAN_LUAR: PENGINAPAN_LUAR, menginapLuar: menginapLuar,
-    tambahKeluarga: tambahKeluarga, ubahTtlKeluarga: ubahTtlKeluarga, aturJajan: aturJajan, ENERGI: ENERGI, minumEnergi: minumEnergi, meTime: meTime, HIBURAN: HIBURAN, hiburanJalan: hiburanJalan, PAKET_NIKAH: PAKET_NIKAH, nikahiTeman: nikahiTeman, faktorPromo: faktorPromo, ubahNamaKeluarga: ubahNamaKeluarga, ubahStatusKeluarga: ubahStatusKeluarga, ceraiPasangan: ceraiPasangan,
+    tambahKeluarga: tambahKeluarga, ubahTtlKeluarga: ubahTtlKeluarga, aturJajan: aturJajan, ENERGI: ENERGI, minumEnergi: minumEnergi, meTime: meTime, HIBURAN: HIBURAN, hiburanJalan: hiburanJalan, PAKET_NIKAH: PAKET_NIKAH, ajukanMaharNikah: ajukanMaharNikah, nikahiTeman: nikahiTeman, DAFTAR_AKSI_PENGANTIN: DAFTAR_AKSI_PENGANTIN, aksiPekanPengantin: aksiPekanPengantin, PAKET_DEKOR_ULTAH: PAKET_DEKOR_ULTAH, rayakanUltahSendiri: rayakanUltahSendiri, KATALOG_KEBUTUHAN_RUMAH: KATALOG_KEBUTUHAN_RUMAH, siapkanKebutuhanRumah: siapkanKebutuhanRumah, beliKebutuhanRumah: beliKebutuhanRumah, cuciBajuSendiri: cuciBajuSendiri, laundryKiloan: laundryKiloan, punyaJasHujan: punyaJasHujan, beliJasHujan: beliJasHujan, siapkanEtoll: siapkanEtoll, topupEtoll: topupEtoll, pakaiEtoll: pakaiEtoll, ambilKasbonWarung: ambilKasbonWarung, bayarKasbonWarung: bayarKasbonWarung, ambilPinjol: ambilPinjol, bayarPinjol: bayarPinjol, pastikanDosisSakit: pastikanDosisSakit, faktorPromo: faktorPromo, ubahNamaKeluarga: ubahNamaKeluarga, ubahStatusKeluarga: ubahStatusKeluarga, ceraiPasangan: ceraiPasangan,
     ALAT_MANDI: ALAT_MANDI, ALAT_WC: ALAT_WC, infoKamarMandi: infoKamarMandi, instalKamarMandi: instalKamarMandi, mandi: mandi, buangAir: buangAir, pbBaseId: pbBaseId,
     kirimPesanKeluarga: kirimPesanKeluarga, belanjaPasarPokok: belanjaPasarPokok,
     aturLokasiKeluarga: aturLokasiKeluarga, beriBiayaKeluarga: beriBiayaKeluarga, hapusKeluarga: hapusKeluarga,
