@@ -37,40 +37,6 @@
     cx.drawImage(im, dx, dy, dw, dh);
     return true;
   }
-  function srcRumahHD(kunciTema) {
-    if (kunciTema === 'kos_hemat' || kunciTema === 'kontrakan_petak') return 'img/rumah/kos_hemat.jpg';
-    if (kunciTema === 'kos_ac' || kunciTema === 'kos_eksklusif' || kunciTema === 'apt_rusunami') return 'img/rumah/kos_ac.jpg';
-    if (kunciTema === 'kontrakan_1kt' || kunciTema === 'kontrakan_2kt' || kunciTema === 'rumah_subsidi') return 'img/rumah/kontrakan.jpg';
-    if (kunciTema === 'apt_studio' || kunciTema === 'apt_2br') return 'img/rumah/apartemen.jpg';
-    return 'img/rumah/rumah_mewah.jpg';
-  }
-  function srcKarakterHD(gender, tp, o) {
-    o = o || {};
-    var sk = o.skala || 1, cw = gender === 'cowok';
-    if (sk < 0.72) return cw ? 'img/char/anak_cowok.png' : 'img/char/anak_cewek.png';
-    if (sk < 0.88 && o.label && /\(\d+t\)/.test(o.label)) return cw ? 'img/char/remaja_cowok.png' : 'img/char/remaja_cewek.png';
-    if (!cw) {
-      if (tp && tp.rambut === 'hijab') return 'img/char/cewek_hijab.png';
-      if (o.driver) return 'img/char/cewek_driver.png';
-      return 'img/char/cewek_kasual.png';
-    }
-    var h = hashNama(o.namaAsli || o.label || 'cowok');
-    return (h % 2 === 0) ? 'img/char/cowok_kasual.png' : 'img/char/cowok_kemeja.png';
-  }
-  function faceSrcHD(nama, gender, usia, peran, tp, driver) {
-    var cw = gender === 'cowok';
-    var isAnak = peran === 'anak' || (usia != null && usia < 12);
-    var isRemaja = !isAnak && usia != null && usia < 19;
-    if (isAnak) return cw ? 'img/char/face_anak_cowok.jpg' : 'img/char/face_anak_cewek.jpg';
-    if (isRemaja) return cw ? 'img/char/face_remaja_cowok.jpg' : 'img/char/face_remaja_cewek.jpg';
-    if (!cw) {
-      if (tp && tp.rambut === 'hijab') return 'img/char/face_cewek_hijab.jpg';
-      if (driver) return 'img/char/face_cewek_driver.jpg';
-      return 'img/char/face_cewek_kasual.jpg';
-    }
-    var h = hashNama(nama || 'cowok');
-    return (h % 2 === 0) ? 'img/char/face_cowok_kasual.jpg' : 'img/char/face_cowok_kemeja.jpg';
-  }
   /* State gerakan hidup penghuni rumah (jalan-jalan santai, berhenti, balik badan, berkedip) */
   var wargaRumah = {};
   function gerakWargaRumah(kunci, xAwal, xMin, xMax, dt) {
@@ -6138,5 +6104,5 @@
   }
 
   function racikSaja() { anim.pantulBarista = 1; }
-  g.KK_ADEGAN = { init: init, gambar: gambar, ketuk: ketuk, ukur: ukur, gelap: gelap, racikSaja: racikSaja, pilihChar: pilihKunciChar, svgMobil: svgMobil, svgMotor: svgMotor, faceSrc: faceSrcHD, gambarKarakterPreview: gambarKarakterPreview };
+  g.KK_ADEGAN = { init: init, gambar: gambar, ketuk: ketuk, ukur: ukur, gelap: gelap, racikSaja: racikSaja, pilihChar: pilihKunciChar, svgMobil: svgMobil, svgMotor: svgMotor, gambarKarakterPreview: gambarKarakterPreview };
 })(window);

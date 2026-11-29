@@ -121,3 +121,4 @@ P72. **Tahap 1 Aset HD Realistis — 5 Interior Hunian HD + 9 Sprite Karakter Re
 P93. Anti-macet: run waktu yang rusak (sisa NaN) tidak lagi membekukan jam; animasi tidur tidak terbawa ke save; daftar Meet (teman) tidak crash lagi (kulit NPC 4 warna, dulu indeks 7); HUD Laci dihapus; kombinasi wajah NPC 21.504 tetap unik ✔
 
 P94. Karakter sinkron & kulit putih: semua palet kulit (pemain, NPC, pejalan, default) kini putih; penampilan pemain yang tersimpan (kulit/rambut id) dipakai apa adanya di rumah, kerja, dan narik, tidak lagi diacak dari nama; avatar HUD dan karakter di adegan memakai sumber data yang sama ✔
+P95. Bersih-bersih: hapus 23 foto AG di img/char dan img/rumah (tidak pernah dipakai); hapus fungsi mati srcRumahHD, srcKarakterHD, faceSrcHD ✔
