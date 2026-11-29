@@ -447,6 +447,7 @@
     var v = base * fMd * (mdKode === 'tanah' || mdKode === 'rusak' ? bonusOffroad : 1);
     if (tr && tr.jalan < tr.jemput) { v *= 0.84; }
     v = Math.max(capLo, Math.min(capHi, v));
+    if (!isFinite(v) || isNaN(v)) v = capLo;
     return { kmh: Math.round(v * 10) / 10, medan: mdKode, ikon: md.ikon || '🛣️', namaKondisi: ket, isMatic: !isCar && !isNonMatic, gigi: 2 };
   }
 

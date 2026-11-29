@@ -320,6 +320,7 @@
     var dasar = isMoge ? 78 : isNonMatic ? 66 : 52;
     if ((km || 0) >= 15) dasar += 12;
     var v = dasar * (kNow / KECEPATAN.biasa);
+    if (!isFinite(v) || isNaN(v)) v = dasar;
     var batasMax = isMoge ? 110 : isNonMatic ? 92 : 70;
     return Math.max(12, Math.min(batasMax, Math.round(v)));
   }

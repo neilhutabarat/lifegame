@@ -8611,15 +8611,22 @@
   /* ---------- putaran waktu (Native 120Hz+ rAF / Opsional Hemat 60Hz) ---------- */
   function putar(t) {
     if (S && S.fpsMode === '60' && tPrev && (t - tPrev) < 15.5) { requestAnimationFrame(putar); return; }
-    var dt = tPrev ? Math.min(250, t - tPrev) : 16; tPrev = t;
+    var dt = tPrev ? Math.min(250, Math.max(0, t - tPrev)) : 16; tPrev = t;
+    try {
     var main = layar === 'main' && S;
+    if (main && !isFinite(S.menit)) S.menit = 480;
     var dMenit = 0, depanLama = main ? JUAL.depan() : null;
     var narik = main && S.ojek.online, trv = !!(main && S.travel && S.travel.aktif), tr = !!(main && (S.transit || S.hbRun || S.kerjaRun || S.aktAnim));
     if (main && !lembar && !document.hidden && S.kec > 0 && !animasi) {
       var trvTunggu = trv && S.travel.status === 'tunggu';
       var trvKapal = trv && S.travel.status === 'kapal';
-      dMenit = dt / 1000 * MENIT_PER_DETIK * S.kec * (narik && (S.ojek.trip || (S.hiburan && !S.ojek.tawaran)) ? OJEK.CEPAT_TRIP : 1) * (trv ? (S.hiburan && trvTunggu ? OJEK.CEPAT_TRIP : TRAVEL.cepatWaktu(S)) : 1) * (S.transit ? S.transit.mult : S.kerjaRun ? S.kerjaRun.mult : S.aktAnim ? S.aktAnim.mult : S.hbRun ? S.hbRun.mult : 1);
-      if (S.transit) dMenit = Math.min(dMenit, S.transit.sisa); else if (S.kerjaRun) dMenit = Math.min(dMenit, S.kerjaRun.sisa); else if (S.aktAnim) dMenit = Math.min(dMenit, S.aktAnim.sisa); else if (S.hbRun) dMenit = Math.min(dMenit, S.hbRun.sisa);
+      var multTr = S.transit ? (S.transit.mult || 3) : S.kerjaRun ? (S.kerjaRun.mult || 8) : S.aktAnim ? (S.aktAnim.mult || 3) : S.hbRun ? (S.hbRun.mult || 3) : 1;
+      dMenit = dt / 1000 * MENIT_PER_DETIK * S.kec * (narik && (S.ojek.trip || (S.hiburan && !S.ojek.tawaran)) ? OJEK.CEPAT_TRIP : 1) * (trv ? (S.hiburan && trvTunggu ? OJEK.CEPAT_TRIP : TRAVEL.cepatWaktu(S)) : 1) * multTr;
+      if (!isFinite(dMenit) || isNaN(dMenit)) dMenit = 0;
+      if (S.transit) dMenit = Math.min(dMenit, Math.max(0, S.transit.sisa || 0));
+      else if (S.kerjaRun) dMenit = Math.min(dMenit, Math.max(0, S.kerjaRun.sisa || 0));
+      else if (S.aktAnim) dMenit = Math.min(dMenit, Math.max(0, S.aktAnim.sisa || 0));
+      else if (S.hbRun) dMenit = Math.min(dMenit, Math.max(0, S.hbRun.sisa || 0));
       S.menit += dMenit;
       if (S.fase === 'buka' && !S.tutupSementara) JUAL.langkah(S, dMenit);
       var kabarStok = DUNIA.jalan(S, dMenit, false).concat(TEMAN.jalan(S)); if (S.popupSelingkuh) tampilPopupSelingkuh();
@@ -8788,6 +8795,7 @@
         pindah: pindahAnim ? { u: (t - pindahAnim.mulai) / 3800, pikap: pindahAnim.pikap, warna: pindahAnim.warna } : null, barang: S.rumah.barang, tidur: !!S.tidurAnim, acNyala: !S.rumah.padam && DIRI.adaAc(S), menit: S.menit, buka: S.fase === 'buka' && !S.tutupSementara, kecepatan: S.kec, jalan: !lembar && S.kec > 0, pembeli: JUAL.semua(), wargaSekitar: (S.diri.posisi !== 'kos' && NPC && NPC.wargaSekitar) ? NPC.wargaSekitar(S) : [], dMenit: dMenit, ruangBawah: ruang, motorParkir: S.motor && ANTAR.waktu(S) >= (S.motorSibukSampai || 0) ? S.motor.id : null, staf: stafHadir.length, stafGender: stafHadir.map(function (k) { return k.gender || 'cewek'; }), anakBantu: anakDiKedai, hujan: DUNIA.hujanSekarang(S) ? (S.dunia.cuaca.banjir ? 2 : 1) : 0, kotor: S.dunia.kotor, tier: S.usaha.tier, kayu: USAHA.punya(S, 'kursiKayu'), padam: !USAHA.listrikNyala(S) }
         : { latarAwal: true, namaToko: 'The Driver', menit: 1050, buka: false, kecepatan: 1, jalan: true, pembeli: [], dMenit: 0 }, t);
     } catch (errAdg) { if (window.console && console.error) console.error('ADEGAN.gambar error:', errAdg); }
+    } catch (errPutar) { if (window.console && console.error) console.error('putar error:', errPutar); }
     requestAnimationFrame(putar);
   }
 
