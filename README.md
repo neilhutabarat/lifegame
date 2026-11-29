@@ -122,3 +122,4 @@ P93. Anti-macet: run waktu yang rusak (sisa NaN) tidak lagi membekukan jam; anim
 
 P94. Karakter sinkron & kulit putih: semua palet kulit (pemain, NPC, pejalan, default) kini putih; penampilan pemain yang tersimpan (kulit/rambut id) dipakai apa adanya di rumah, kerja, dan narik, tidak lagi diacak dari nama; avatar HUD dan karakter di adegan memakai sumber data yang sama ✔
 P95. Bersih-bersih: hapus 23 foto AG di img/char dan img/rumah (tidak pernah dipakai); hapus fungsi mati srcRumahHD, srcKarakterHD, faceSrcHD ✔
+P96. Rambut cewek: tepi poni & sisi rambut memakai kurva (bukan sudut patah); garis tekstur vertikal diganti satu kilau melengkung ✔

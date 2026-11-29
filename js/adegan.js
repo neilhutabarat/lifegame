@@ -2389,7 +2389,7 @@
       c.fillStyle = wrObj.hex; c.strokeStyle = INK; c.lineWidth = 1.1;
       c.beginPath();
       c.moveTo(-16.5, 0); c.bezierCurveTo(-17.5, -21.5, -8.2, -24.2, 0, -24.2); c.bezierCurveTo(8.2, -24.2, 17.5, -21.5, 16.5, 0);
-      c.lineTo(14.5, 11.5 + sideEx); c.lineTo(11.8, 6.2 + sideEx * 0.6); c.lineTo(12.0, -3.5 + poniEx * 0.5);
+      c.quadraticCurveTo(17.0, 6 + sideEx * 0.5, 14.5, 11.5 + sideEx); c.quadraticCurveTo(13.0, 4.6 + sideEx * 0.4, 12.0, -3.5 + poniEx * 0.5);
       if (pStyle === 1) {
         c.quadraticCurveTo(6.5, -5.5 + poniEx, 1.5, -10.5 + poniEx); c.lineTo(0, -13.5 + poniEx); c.lineTo(-1.5, -10.5 + poniEx); c.quadraticCurveTo(-6.5, -5.5 + poniEx, -12.0, -3.5 + poniEx * 0.5);
       } else if (pStyle === 2) {
@@ -2399,14 +2399,10 @@
       } else {
         c.quadraticCurveTo(6.5, -3.2 + poniEx, 3.0, -4.2 + poniEx); c.quadraticCurveTo(0, -3.0 + poniEx, -3.0, -4.2 + poniEx); c.quadraticCurveTo(-6.5, -3.2 + poniEx, -12.0, -3.5 + poniEx * 0.5);
       }
-      c.lineTo(-11.8, 6.2 + sideEx * 0.6); c.lineTo(-14.5, 11.5 + sideEx); c.closePath(); c.fill(); c.stroke();
+      c.quadraticCurveTo(-13.0, 4.6 + sideEx * 0.4, -14.5, 11.5 + sideEx); c.quadraticCurveTo(-17.0, 6 + sideEx * 0.5, -16.5, 0); c.closePath(); c.fill(); c.stroke();
       c.strokeStyle = wrObj.hi; c.lineWidth = 0.85; c.lineCap = 'round';
-      c.beginPath();
-      c.moveTo(-7.2, -16.5); c.quadraticCurveTo(-7.6, -9.5, -6.8, -4.5);
-      c.moveTo(-3.0, -17.5); c.quadraticCurveTo(-3.1, -10.5, -2.8, -5.0);
-      c.moveTo(3.0, -17.5); c.quadraticCurveTo(3.1, -10.5, 2.8, -5.0);
-      c.moveTo(7.2, -16.5); c.quadraticCurveTo(7.6, -9.5, 6.8, -4.5);
-      c.stroke();
+      /* P95: satu kilau melengkung di atas kepala, menggantikan garis vertikal yang tampak seperti barcode */
+      c.beginPath(); c.arc(0, 0, 20.2, Math.PI * 1.2, Math.PI * 1.44); c.stroke();
     }
     c.strokeStyle = wrObj.hi; c.lineWidth = 1.65; c.lineCap = 'round';
     c.beginPath(); c.arc(-4.8, -13.8, 6.2, Math.PI * 1.18, Math.PI * 1.54); c.stroke();
