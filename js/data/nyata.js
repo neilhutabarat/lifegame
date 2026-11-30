@@ -1086,8 +1086,8 @@
        Zona II (Jabodetabek): Rp2.600–2.700/km, minimal Rp13.000–13.500 (KP 564/2022). Frekuensi order: setelan */
     /* bisnis mobil: GoCar/GrabCar dalam kota, Travel antarkota (tarif per penumpang), & Jasa Angkutan pikap */
     bisnisMobil: {
-      potonganCar: 0.1,
-      kaliTarifCar: 2.3,
+      potonganCar: 0.2,
+      kaliTarifCar: 1.6,
       kapasitas: { hatch: 4, sedan: 4, sport: 2, mpv: 7, suv: 7, van: 7, pikap: 0 },
       ruteTravel: {
         medan: [
@@ -1120,7 +1120,7 @@
       ]
     },
     ojol: {
-      potongan: 0.08,
+      potongan: 0.2, /* P195: komisi aplikator 20% (Gojek/Grab; 15% + 5% menurut KP 1001/2022, 20% juga berlaku 2020) */
       zona: { 1: { minimal: 10000, kmMinimal: 4, perKm: 2500 }, 2: { minimal: 13250, kmMinimal: 4, perKm: 2650 } },
       platform: [
         { id: 'gojek', nama: 'Gojek', app: 'Gojek Driver', warna: '#00aa13', layanan: { penumpang: 'GoRide', barang: 'GoSend', makanan: 'GoFood' } },

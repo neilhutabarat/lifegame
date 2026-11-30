@@ -21,9 +21,9 @@
     if (!S.ojek.mode) S.ojek.mode = 'motor';
     if (typeof S.ojek.mult !== 'number' || isNaN(S.ojek.mult)) S.ojek.mult = 1;
     if (S.ojek.jauhHariIni == null) S.ojek.jauhHariIni = 0;
-    if (S.ojek.jatahJauh == null) S.ojek.jatahJauh = 1 + Math.floor(Math.random() * 4);
+    if (S.ojek.jatahJauh == null) S.ojek.jatahJauh = Math.floor(Math.random() * 3);
     if (S.ojek.jauhCarHariIni == null) S.ojek.jauhCarHariIni = 0;
-    if (S.ojek.jatahJauhCar == null) S.ojek.jatahJauhCar = 1 + Math.floor(Math.random() * 5);
+    if (S.ojek.jatahJauhCar == null) S.ojek.jatahJauhCar = Math.floor(Math.random() * 2);
     if (!S.ojek.pos) S.ojek.pos = { x: 0, y: 0 };
     if (typeof S.ojek.rating !== 'number' || isNaN(S.ojek.rating)) S.ojek.rating = 4.85;
     if (typeof S.ojek.ratingCount !== 'number') S.ojek.ratingCount = 0;
@@ -99,8 +99,24 @@
   }
 
   /* tarif standar dunia nyata per zona (P82: fitur naik-turunkan tarif dihapus, selalu tarif standar resmi) */
+  /* P195: zona dan tarif ojol mengikuti tahun. KP 348/2019 (berlaku Sep 2019), revisi zona II 16 Mar 2020, KP 564/2022 (4 Agu 2022). Angka = tengah batas bawah dan batas atas resmi. */
+  function zonaOjol(S) {
+    var k = kota(S) || {}; if (k.zona === 2) return 2;
+    return /Kalimantan|Sulawesi|Gorontalo|Nusa Tenggara|Maluku|Papua/i.test((k.pulau || '') + ' ' + (k.provinsi || '')) ? 3 : 1;
+  }
+  function hariTgl(y, m, d) { return Date.UTC(y, m - 1, d) / 86400000; }
+  function tabelTarif(S, zona) {
+    var h = S.hari;
+    if (h < hariTgl(2022, 8, 4)) {
+      var Z = { 1: { minimal: 8500, kmMinimal: 4, perKm: 2075 }, 2: { minimal: h < hariTgl(2020, 3, 16) ? 9000 : 9750, kmMinimal: 4, perKm: h < hariTgl(2020, 3, 16) ? 2250 : 2450 }, 3: { minimal: 8500, kmMinimal: 4, perKm: 2350 } };
+      return Z[zona];
+    }
+    if (h < hariTgl(2026, 1, 1)) return { 1: { minimal: 9000, kmMinimal: 4, perKm: 2250 }, 2: { minimal: 10700, kmMinimal: 4, perKm: 2675 }, 3: { minimal: 9500, kmMinimal: 4, perKm: 2525 } }[zona];
+    return O.zona[zona] || (zona === 3 ? { minimal: 11000, kmMinimal: 4, perKm: 2750 } : O.zona[1]);
+  }
+  function infoTarif(S) { var zn = zonaOjol(S); var t = tabelTarif(S, zn); return { zona: zn, minimal: t.minimal, kmMinimal: t.kmMinimal, perKm: t.perKm, potongan: O.potongan }; }
   function tarifStandar(S, km) {
-    var z = O.zona[kota(S).zona || 1];
+    var z = tabelTarif(S, zonaOjol(S));
     var t = km <= z.kmMinimal ? z.minimal : z.minimal + (km - z.kmMinimal) * z.perKm;
     return Math.round(t / 500) * 500;
   }
@@ -170,15 +186,16 @@
     return true;
   }
 
+  var SKALA_ORDER = 0.3; /* P195: dikalibrasi lewat simulasi sehari penuh agar ojol bersih sekitar 1,3x UMK */
   function laju(S) {
-    var jam = Math.floor(S.menit / 60) % 24, r = PERMINTAAN[jam];
+    var jam = Math.floor(S.menit / 60) % 24, r = PERMINTAAN[jam] * SKALA_ORDER;
     if (g.KK_DUNIA && g.KK_DUNIA.hujanSekarang(S)) r *= 1.6;
     /* P176: pola permintaan akhir pekan — Senin–Kamis normal, Jumat +60%, Sabtu +80%, Minggu +100%; Ramadan mengalikan lagi di akhir pekan */
     var dowO = KAL.tgl(S.hari).dow, liburO = KAL.apakahLibur(S.hari);
     if (liburO && dowO !== 0) r *= 0.85;
-    var fPekan = dowO === 5 ? 1.6 : dowO === 6 ? 1.8 : dowO === 0 ? 2 : 1;
+    var fPekan = dowO === 5 ? 1.1 : dowO === 6 ? 1.15 : dowO === 0 ? 1.2 : 1; /* P195: akhir pekan naik wajar, tidak lagi 2x */
     r *= fPekan;
-    if (fPekan > 1 && KAL.apakahRamadan && KAL.apakahRamadan(S.hari) > 0) r *= fPekan;
+    if (fPekan > 1 && KAL.apakahRamadan && KAL.apakahRamadan(S.hari) > 0) r *= 1.1;
     if ((kota(S).zona || 1) === 2) r *= 1.2;
     if (g.KK_WILAYAH && g.KK_WILAYAH.faktorPenduduk) r *= g.KK_WILAYAH.faktorPenduduk(S); /* populasi kota/kabupaten memengaruhi volume order */
     if (g.KK_EKO && g.KK_EKO.infoSinyal) r *= g.KK_EKO.infoSinyal(S).faktorOjol; /* kekuatan sinyal provider SIM di kota vs desa */
@@ -195,6 +212,7 @@
     var isCar = S.ojek && S.ojek.mode === 'mobil';
     var nyaman = (g.KK_RUTE && g.KK_RUTE.nyaman) ? g.KK_RUTE.nyaman(isCar ? S.mobil : S.motor, isCar ? 'mobil' : 'motor') : 1;
     r *= Math.max(0.5, Math.min(1.6, Math.pow(nyaman, 1.2)));
+    if (S.ojek && S.ojek.mode === 'mobil') r *= 0.65; /* P195: GoCar order lebih sedikit tapi lebih besar; modal kendaraan jauh lebih mahal */
     return r * Math.max(0.6, 1 - S.ojek.tolak * 0.05);
   }
   function jeda(S) { return Math.max(3, -Math.log(1 - Math.random()) * 60 / laju(S)); }
@@ -209,11 +227,11 @@
     /* GoCar: dalam kota 2-25 km, dan 1-5 kali sehari muncul order jarak jauh hingga 300 km; Ojol motor: 1-10 km + 1-4x 11-30 km */
     var bisaJauh = false, minKm, maxKm;
     if (isCar) {
-      bisaJauh = (S.ojek.jauhCarHariIni || 0) < (S.ojek.jatahJauhCar || 3) && Math.random() < 0.36;
+      bisaJauh = (S.ojek.jauhCarHariIni || 0) < (S.ojek.jatahJauhCar == null ? 1 : S.ojek.jatahJauhCar) && Math.random() < 0.05;
       if (bisaJauh) { S.ojek.jauhCarHariIni = (S.ojek.jauhCarHariIni || 0) + 1; minKm = 35; maxKm = 280; }
-      else { minKm = 2; maxKm = 25; }
+      else { minKm = 2; maxKm = 14; }
     } else {
-      bisaJauh = (S.ojek.jauhHariIni || 0) < (S.ojek.jatahJauh || 2) && Math.random() < 0.28;
+      bisaJauh = (S.ojek.jauhHariIni || 0) < (S.ojek.jatahJauh == null ? 1 : S.ojek.jatahJauh) && Math.random() < 0.2;
       if (bisaJauh) { S.ojek.jauhHariIni = (S.ojek.jauhHariIni || 0) + 1; minKm = 11; maxKm = 35; }
       else { minKm = 1; maxKm = 10; }
     }
@@ -238,7 +256,7 @@
     var dmpMtr = (!isCar && g.KK_RUTE && g.KK_RUTE.infoDampakMotor) ? g.KK_RUTE.infoDampakMotor(S.motor) : null;
     var pengaliMbl = dmpMbl ? dmpMbl.pengali : ((isCar && g.KK_RUTE && g.KK_RUTE.pengaliKelasMobil) ? g.KK_RUTE.pengaliKelasMobil(S.mobil) : 1);
     var kaliCar = isCar ? (((N.bisnisMobil && N.bisnisMobil.kaliTarifCar) || 2.3) * pengaliMbl) : 1;
-    var pot = isCar ? ((N.bisnisMobil && N.bisnisMobil.potonganCar) || 0.1) : O.potongan;
+    var pot = isCar ? ((N.bisnisMobil && N.bisnisMobil.potonganCar) || 0.2) : O.potongan;
     var tuslah = (statusMudik(S.hari) ? 1.3 : 1) * (isHujanO ? 1.15 : 1); /* tuslah Lebaran +30%, lonjakan hujan +15% */
     var efHpT = (g.KK_DIRI && g.KK_DIRI.efekHp) ? g.KK_DIRI.efekHp(S) : null;
     var gpsB = efHpT ? (efHpT.gpsBonus || 0) : 0;
@@ -577,11 +595,11 @@
     var o = S.ojek, kabar = [], on = o.online, tw = o.tawaran, tr = o.trip, ps = o.pos;
     O.platform.forEach(function (p) { var d = o.daftar[p.id]; if (d && d.status === 'proses' && nBaru >= d.aktifPada) { d.status = 'aktif'; kabar.push('Akun ' + p.app + ' sudah aktif. Bisa mulai narik.'); } });
     if (o.hariIni.trip) kabar.push('Kemarin narik ' + o.hariIni.trip + ' order, pendapatan bersih ' + rp(o.hariIni.bersih) + '.');
-    o.hariIni = { trip: 0, bersih: 0 }; o.tolak = 0; o.jauhHariIni = 0; o.jatahJauh = 1 + Math.floor(Math.random() * 4); o.jauhCarHariIni = 0; o.jatahJauhCar = 1 + Math.floor(Math.random() * 5); o.online = false; o.tawaran = null; o.trip = null; o.pos = (S.diri && S.diri.posisi === 'kedai' && ps) ? ps : { x: 0, y: 0 };
+    o.hariIni = { trip: 0, bersih: 0 }; o.tolak = 0; o.jauhHariIni = 0; o.jatahJauh = Math.floor(Math.random() * 3); o.jauhCarHariIni = 0; o.jatahJauhCar = Math.floor(Math.random() * 2); o.online = false; o.tawaran = null; o.trip = null; o.pos = (S.diri && S.diri.posisi === 'kedai' && ps) ? ps : { x: 0, y: 0 };
     if (lanjut) { o.online = on; o.tawaran = tw; o.trip = tr; o.pos = ps; }
     return kabar;
   }
 
-  g.KK_OJEK = { laju: laju, siapkan: siapkan, daftar: daftar, putus: putus, aktif: aktif, tarif: tarif, tarifStandar: tarifStandar, ubahTarif: ubahTarif, bisaOnline: bisaOnline, online: online, offline: offline, batalTrip: batalTrip, buatTawaran: buatTawaran, ambil: ambil, lewati: lewati,
+  g.KK_OJEK = { __buat: buatTawaran, infoTarif: infoTarif, zonaOjol: zonaOjol, laju: laju, siapkan: siapkan, daftar: daftar, putus: putus, aktif: aktif, tarif: tarif, tarifStandar: tarifStandar, ubahTarif: ubahTarif, bisaOnline: bisaOnline, online: online, offline: offline, batalTrip: batalTrip, buatTawaran: buatTawaran, ambil: ambil, lewati: lewati,
     kedaluwarsa: kedaluwarsa, lepasTungguSpbu: lepasTungguSpbu, jalan: jalan, fase: fase, kecepatan: kecepatan, lokasiLive: lokasiLive, tarikSaldo: tarikSaldo, gantiHari: gantiHari, platform: platform, lokasiRumah: lokasiRumah, lokasiSekarang: lokasiSekarang, jarakRumah: jarakRumah, resetPos: resetPos, statusMudik: statusMudik, CEPAT_TRIP: CEPAT_TRIP };
 })(window);

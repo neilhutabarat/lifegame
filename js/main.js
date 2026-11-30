@@ -2304,7 +2304,7 @@
     }).join('') + '</div>' +
       (o.online ? '<div style="margin-top:10px"><button type="button" class="aksi" data-aksi="offlineDriver:1">Berhenti Narik</button></div>' : '') +
       (o.ulasan && o.ulasan.length ? '<details class="kartu-lipat" style="margin-top:8px"><summary>⭐ Ulasan Penumpang Terakhir (' + o.ulasan.length + ')</summary><ul class="daftar">' + o.ulasan.slice(0, 5).map(function (u) { return '<li><span><b>' + esc(u.nama) + '</b> · ' + '★'.repeat(u.bintang) + '<small>' + esc(u.teks) + '</small></span></li>'; }).join('') + '</ul></details>' : '') +
-      '<p class="catatan">Tarif Zona ' + (kotaIni().zona || 1) + ': ' + rupiah(z.minimal) + ' (' + z.kmMinimal + ' km) + ' + rupiah(z.perKm) + '/km · Potongan ' + Math.round(N.ojol.potongan * 100) + '% · Rating ≥4,75★ membuka order Prioritas & tip lebih besar.</p>';
+      '<p class="catatan">Tarif Zona ' + OJEK.infoTarif(S).zona + ': ' + rupiah(OJEK.infoTarif(S).minimal) + ' (' + OJEK.infoTarif(S).kmMinimal + ' km) + ' + rupiah(OJEK.infoTarif(S).perKm) + '/km · Potongan ' + Math.round(OJEK.infoTarif(S).potongan * 100) + '% · Rating ≥4,75★ membuka order Prioritas & tip lebih besar.</p>';
     return html;
   }
   /* ---------- aplikasi Properti (Sewa Kos/Kontrakan/Apartemen, Rumah Milik, KPR & Kavling) ---------- */

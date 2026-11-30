@@ -1456,6 +1456,8 @@
       if (!d.sakit) d.kesehatan = Math.min(100, (d.kesehatan == null ? 100 : d.kesehatan) + 4);
       d.polaBuruk = Math.max(0, (d.polaBuruk || 0) - 1);
     }
+    /* P195: catat tidur untuk menilai kurang tidur (kurang dari 5 jam dalam 24 jam) saat ganti hari */
+    d.riwayatTidur = (d.riwayatTidur || []).concat([{ akhir: S.hari * 1440 + Math.floor(S.menit) + lama, jam: jam }]).slice(-4);
     d.bangun = bangunEf;
     d.kenyang = batas(d.kenyang - jam * 1); d.minum = batas(d.minum - jam * 1.5);
     return { jam: jam, lama: lama, ac: ac, mutu: mutu, gelisah: gelisah, tidakFit: tidakFit, batasStaminaFit: batasStaminaFit, bangunEf: bangunEf, gantiHariTidur: gantiHariTidur };
@@ -3870,6 +3872,18 @@
   function gantiHari(S, nLama, nBaru) {
     var kabar = [], r = S.rumah, t = KAL.tgl(nBaru);
     bayarJajanHarian(S, kabar);
+    /* P195: tidur kurang dari 5 jam dalam 24 jam terakhir menurunkan kesehatan (stamina tetap stabil); beruntun makin berat */
+    if (S.diri.riwayatTidur === undefined) S.diri.riwayatTidur = [];
+    else {
+      var batasTdr = nBaru * 1440 - 1440, jamTdr = 0;
+      S.diri.riwayatTidur.forEach(function (x) { if (x.akhir > batasTdr) jamTdr += x.jam; });
+      if (jamTdr < 5) {
+        S.diri.kurangTidurBeruntun = (S.diri.kurangTidurBeruntun || 0) + 1;
+        var potSh = Math.min(12, 3 + 2 * (S.diri.kurangTidurBeruntun - 1));
+        S.diri.kesehatan = Math.max(0, (S.diri.kesehatan == null ? 100 : S.diri.kesehatan) - potSh);
+        kabar.push('😴 Tidurmu kurang dari 5 jam dalam 24 jam terakhir. Kesehatan turun −' + potSh + '% (kini ' + Math.round(S.diri.kesehatan) + '%)' + (S.diri.kurangTidurBeruntun >= 2 ? ', sudah ' + S.diri.kurangTidurBeruntun + ' hari beruntun.' : '.'));
+      } else S.diri.kurangTidurBeruntun = 0;
+    }
     /* efek Bar HB penuh berhari-hari: hubungan pasangan menegang & diingatkan pagi hari */
     if ((S.diri.hb || 0) >= 95) {
       S.diri.hariHbPenuh = (S.diri.hariHbPenuh || 0) + 1;
