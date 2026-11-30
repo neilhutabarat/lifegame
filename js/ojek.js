@@ -451,6 +451,13 @@
     var v = base * fMd * (mdKode === 'tanah' || mdKode === 'rusak' ? bonusOffroad : 1);
     if (tr && tr.jalan < tr.jemput) { v *= 0.84; }
     v = Math.max(capLo, Math.min(capHi, v));
+    /* P153: jalan rusak berlubang, suspensi 100% = +35% (motor maupun mobil ojol), makin aus makin kecil bonusnya */
+    if (mdKode === 'rusak') {
+      var kdSu = isCar ? (S && S.mobil) : (S && S.motor);
+      var spSu = kdSu ? Math.max(0, Math.min(100, kdSu.suspensi == null ? 100 : kdSu.suspensi)) : 100;
+      var bSu = 1 + 0.35 * spSu / 100;
+      v = Math.max(capLo, Math.min(capHi * bSu, v * bSu));
+    }
     if (!isFinite(v) || isNaN(v)) v = capLo;
     return { kmh: Math.round(v * 10) / 10, medan: mdKode, ikon: md.ikon || '🛣️', namaKondisi: ket, isMatic: !isCar && !isNonMatic, gigi: 2 };
   }

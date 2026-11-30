@@ -178,3 +178,4 @@ P149. Shock/kaki-kaki dan kampas rem kini aus menurut jarak (sekitar 20 ribu km 
 P150. Kendaraan yang tidak dipakai tidak menua. Aki aus menurut jarak (sekitar 50 ribu km sampai habis)
 P151. Setelah transaksi di APK HP (makan, minum, dll.), animasi selesai kembali ke APK yang sama, tidak lagi ke menu utama HP
 P152. Suspensi 100% di jalan berlubang bisa melaju hingga 35% lebih cepat (makin aus makin kecil). Suspensi di bawah 40% menguras stamina tiap perjalanan. Aki di bawah 30% bisa gagal starter saat online. Rem di bawah 30% bisa menurunkan rating ojol. Lampu di bawah 30% menurunkan rating saat perjalanan malam
+P153. Bonus suspensi 100% (+35% di jalan berlubang) juga berlaku untuk ojol motor dan mobil
