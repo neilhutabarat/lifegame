@@ -168,3 +168,4 @@ P138. Tahap 3 desain kendaraan: seluruh mobil & motor kini punya ciri lampu depa
 P139. Animasi karakter & adegan dikembalikan ke gaya awal (sebelum P131–P133); nama titik awal/tujuan travel tetap
 P140. Adegan aktivitas: judul, sub, dan bar progres dipindah ke atas agar tidak menimpa banner; outline teks dibulatkan (gambar karakter tetap gaya awal)
 P141. Karakter & adegan dikembalikan ke vektor sebelum trace rambut (P117); perjalanan travel dan posisi header tetap
+P142. Foto profil karakter dikembalikan ke gambar sebelum trace (P117); bagian lain (Singapura, travel, desain kendaraan) tetap
