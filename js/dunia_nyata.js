@@ -53,6 +53,13 @@
       { id: 'kul_lidahbuaya', nama: '🧊 Es Lidah Buaya Pontianak', harga: 12000, kenyang: 14, minum: 55, kalori: 180, sehat: true, ket: 'Segar dingin pelepas dahaga khatulistiwa' },
       { id: 'kul_sotong', nama: '🦑 Sotong Pangkong Malam', harga: 35000, kenyang: 45, minum: 5, kalori: 340, sehat: true, ket: 'Cumi kering panggang geprek dengan kuah kacang & ebi pedas' }
     ],
+    kaltara: [
+      { id: 'kul_kepitingsoka_tkn', nama: '🦀 Kepiting Soka Tarakan', harga: 45000, kenyang: 58, minum: 8, kalori: 520, sehat: false, ket: 'Kepiting cangkang lunak goreng renyah, ikon kuliner Tarakan' },
+      { id: 'kul_nasiadan', nama: '🍚 Nasi Adan Krayan + Ikan Sungai', harga: 30000, kenyang: 72, minum: 12, kalori: 480, sehat: true, ket: 'Beras adan harum dari dataran tinggi Krayan, disantap dengan lauk ikan sungai' },
+      { id: 'kul_amplangtkn', nama: '🐟 Amplang Tarakan + Teh Es', harga: 20000, kenyang: 30, minum: 38, kalori: 260, sehat: false, ket: 'Kerupuk ikan renyah oleh-oleh khas Tarakan' },
+      { id: 'kul_buburpaddas', nama: '🍲 Bubur Paddas Tarakan', harga: 22000, kenyang: 62, minum: 20, kalori: 400, sehat: true, ket: 'Bubur gurih berempah dengan sayur dan lauk pedas' },
+      { id: 'kul_udangwindu', nama: '🦐 Udang Windu Bakar Bulungan', harga: 48000, kenyang: 60, minum: 8, kalori: 380, sehat: true, ket: 'Udang windu tambak Bulungan dibakar dengan sambal segar' }
+    ],
     kalsel: [
       { id: 'kul_sotobanjar', nama: '🥣 Soto Banjar Ayam Kampung', harga: 24000, kenyang: 68, minum: 24, kalori: 430, sehat: true, ket: 'Soto bening harum rempah dengan perkedel & telur, sarapan khas Banua' },
       { id: 'kul_ketupatkandangan', nama: '🐟 Ketupat Kandangan (Ikan Haruan Bakar)', harga: 30000, kenyang: 72, minum: 14, kalori: 520, sehat: false, ket: 'Ketupat santan dengan ikan gabus bakar dari Hulu Sungai Selatan' },
@@ -597,6 +604,7 @@
     var kid = String((lokSk && lokSk.kabId) || (S && S.kota) || 'pontianak').toLowerCase();
     var prov = (g.KK_DIRI && g.KK_DIRI.kota) ? String(g.KK_DIRI.kota(S).provinsi || '').toLowerCase() : '';
     var pId = (g.KK_WILAYAH && g.KK_WILAYAH.provDariKab) ? g.KK_WILAYAH.provDariKab(kid) : '';
+    if (pId === 'kaltara' || prov.indexOf('kalimantan utara') >= 0) return { kode: 'kaltara', label: 'Kalimantan Utara' };
     if (pId === 'kalsel' || prov.indexOf('kalimantan selatan') >= 0) return { kode: 'kalsel', label: 'Kalimantan Selatan' };
     if (pId === 'kaltim' || prov.indexOf('kalimantan timur') >= 0) return { kode: 'kaltim', label: 'Kalimantan Timur' };
     if (pId === 'kalteng' || prov.indexOf('kalimantan tengah') >= 0) return { kode: 'kalteng', label: 'Kalimantan Tengah' };
