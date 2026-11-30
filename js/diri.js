@@ -561,12 +561,16 @@
     var wMaks = chs.reduce(function (m, c) { return Math.max(m, c.watt || 5); }, 5);
     var bh = bhHpAktif(S, hm.id), whBat = Math.max(5, (mah * (bh / 100)) * 3.85 / 1000);
     var bat0 = S.hp.baterai || 0, pb0 = pbIds.reduce(function (t, id) { return t + S.hp.pbMilik[id].sisaMah; }, 0);
-    function isiPb(wh) {
+    function pbWh(id) { return S.hp.pbMilik[id].sisaMah * 3.85 / 1000; }
+    function ubahPb(wh) { /* wh > 0 mengisi, wh < 0 menguras (efisiensi PB 85% saat mengisi) */
       pbIds.forEach(function (id) {
-        var st = S.hp.pbMilik[id], pm = pbModel(id), ruang = pm.mah - st.sisaMah; if (ruang <= 0 || wh <= 0) return;
-        var tambah = Math.min(ruang, wh * 1000 / 3.85 * 0.85); st.sisaMah += tambah; wh -= tambah * 3.85 / 1000 / 0.85;
+        var st = S.hp.pbMilik[id], pm = pbModel(id); if (wh === 0) return;
+        if (wh > 0) { var ruang = pm.mah - st.sisaMah; if (ruang <= 0) return; var tambah = Math.min(ruang, wh * 1000 / 3.85 * 0.85); st.sisaMah += tambah; wh -= tambah * 3.85 / 1000 / 0.85; }
+        else { var ambilWh = Math.min(pbWh(id), -wh); st.sisaMah -= ambilWh * 1000 / 3.85; wh += ambilWh; }
       });
     }
+    var pbInMaks = pbIds.reduce(function (t, id) { return t + (pbModel(id).wattIn || 18); }, 0);
+    var pbOutMaks = pbIds.reduce(function (m, id) { return Math.max(m, pbModel(id).wattOut || 18); }, 0);
     var langkah = 6 * jam, dtH = 1 / 6;
     for (var i = 0; i < langkah; i++) {
       var kurva = S.hp.baterai >= 80 ? 0.58 : 0.86, perlu = whBat * (100 - S.hp.baterai) / 100;
@@ -576,12 +580,15 @@
       } else if (mode === 'terpisah') {
         var wd2 = Math.min(hpW, cocok.watt || 5) * kurva * dtH; var ambil2 = Math.min(perlu, wd2);
         S.hp.baterai = Math.min(100, S.hp.baterai + ambil2 / whBat * 100);
-        if (cadangan) isiPb((cadangan.watt || 5) * 0.86 * dtH);
+        if (cadangan) ubahPb(Math.min(cadangan.watt || 5, pbInMaks) * 0.9 * dtH);
       } else {
-        var anggaran = wMaks * 0.86 * dtH;
-        var masuk = Math.min(perlu, anggaran * 0.8, hpW * dtH);
-        S.hp.baterai = Math.min(100, S.hp.baterai + masuk / whBat * 100);
-        isiPb(Math.max(0, anggaran - masuk / 0.8));
+        /* berantai: charger -> PB (dibatasi watt charger & watt masuk PB), PB -> HP (dibatasi watt keluar PB & watt terima HP); HP dan PB terisi bersamaan */
+        var masukPb = Math.min(wMaks, pbInMaks) * 0.9 * dtH;
+        var mauHp = Math.min(perlu, Math.min(hpW, pbOutMaks) * kurva * dtH), biayaPb = mauHp / 0.9;
+        var tersedia = masukPb + pbIds.reduce(function (t, id) { return t + pbWh(id); }, 0);
+        if (biayaPb > tersedia) { mauHp = tersedia * 0.9; biayaPb = tersedia; }
+        S.hp.baterai = Math.min(100, S.hp.baterai + mauHp / whBat * 100);
+        ubahPb(masukPb - biayaPb);
       }
     }
     S.hp.cas = false;
