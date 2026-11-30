@@ -330,7 +330,7 @@
     if (dmpNyaman) {
       skor += (dmpNyaman.ratingBonus || 0);
       if (S.diri && dmpNyaman.hematStamina > 0) {
-        S.diri.stamina = Math.min(100, (S.diri.stamina || 0) + Math.min(8, Math.round((tr.kmTotal || 4) * 0.25 * dmpNyaman.hematStamina * 10) / 10));
+        S.diri.stamina = Math.min(KK_STAMINA_MAKS(S), (S.diri.stamina || 0) + Math.min(8, Math.round((tr.kmTotal || 4) * 0.25 * dmpNyaman.hematStamina * 10) / 10));
       }
     }
     var bintangTrip = Math.max(2, Math.min(5, Math.round(skor + (Math.random() - 0.35) * 0.7)));

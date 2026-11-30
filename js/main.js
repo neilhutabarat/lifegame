@@ -289,7 +289,9 @@
     d.profil = d.profil || { gender: 'cewek', tglLahir: '2000-05-15', agama: 'Islam', etnis: 'Jawa', tampilan: tampilanDefault('cewek') };
     if (!d.profil.agama) d.profil.agama = 'Islam';
     if (!d.profil.etnis) d.profil.etnis = 'Jawa';
+    var gymFokusLama = d.profil.tampilan && d.profil.tampilan.gymFokus; /* P102: latihan gym ikut tersimpan */
     d.profil.tampilan = tampilanLengkap(d.profil.tampilan, d.profil.gender || 'cewek');
+    if (gymFokusLama) d.profil.tampilan.gymFokus = gymFokusLama;
     d.kec = 1; /* selalu 1,5x standar; waktu berhenti saat membuka menu HP / lembar */
     d.uang = d.uang || { laci: 0, merchant: 0 };
     if (typeof d.uang.dompet !== 'number') d.uang.dompet = 150000;
@@ -3701,7 +3703,7 @@
         '<div class="stat-box"><small>Gym · Berat Badan</small><b>' + ((ek.gymSampai || -1) >= S.hari ? 'Aktif (' + (ek.gymSampai - S.hari) + 'hr)' : 'Off') + ' · ' + bmiK.berat + ' kg</b></div></div>' +
         '<div class="grid-2">' +
         '<div class="kartu-item"><div><span class="ki-tag">Gym</span><b>🏋️ ' + ((ek.gymSampai || -1) < S.hari ? 'Daftar Member Gym' : 'Latihan Fitness (1 Jam)') + '</b><small>Pulihkan mental/stres, jaga BMI ideal & tambah karisma</small><div class="ki-harga">' + ((ek.gymSampai || -1) < S.hari ? 'Rp350rb/bln' : 'Gratis Member') + '</div></div><div class="ki-aksi">' +
-        ((ek.gymSampai || -1) < S.hari ? '<button type="button" class="chip-tombol pilih" data-aksi="daftarGym:1">Daftar</button>' : '<button type="button" class="chip-tombol pilih" data-aksi="latihanGym:1">Latihan</button>') + '</div></div>' +
+        ((ek.gymSampai || -1) < S.hari ? '<button type="button" class="chip-tombol pilih" data-aksi="daftarGym:1">Daftar</button>' : ['lengan', 'dada', 'bahu', 'perut', 'paha', 'pinggul'].map(function (b) { return '<button type="button" class="chip-tombol pilih" data-aksi="latihanGym:' + b + '">' + b.charAt(0).toUpperCase() + b.slice(1) + '</button>'; }).join('')) + '</div></div>' +
         '<div class="kartu-item"><div><span class="ki-tag">Dokter Umum</span><b>🩺 Medical Check-Up</b><small>Deteksi dini kondisi organ & tambah +15% kesehatan</small><div class="ki-harga">Rp650rb</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="mcu:1">Periksa</button></div></div>' +
         '<div class="kartu-item"><div><span class="ki-tag">Terapi</span><b>🚭 Program Berhenti Merokok</b><small>Pulihkan paru-paru bertahap (7 hari) agar tidak sesak</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="stopRokok:1">Mulai</button></div></div>' +
         '<div class="kartu-item"><div><span class="ki-tag">Stok ' + (rAsap.maskerN95 || 0) + ' pcs</span><b>😷 Masker N95 (Isi 5)</b><small>Lindungi paru-paru saat kabut asap / polusi berat</small><div class="ki-harga">Rp25.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="beliMasker:1">Beli</button></div></div></div>';
@@ -4573,7 +4575,7 @@
     else if (nama === 'bangunKosan' && EKO) { var rbk = EKO.bangunKosan(S, nilai); hasilAksi(rbk && rbk.ok ? true : rbk, rbk && rbk.ok ? rbk.teks : ''); }
     else if (nama === 'kelolaKosan' && EKO) { var rkk2 = EKO.kelolaKosan(S, nilai); hasilAksi(rkk2 && rkk2.ok ? true : rkk2, rkk2 && rkk2.ok ? rkk2.teks : ''); }
     else if (nama === 'daftarGym' && EKO) { var rdg = EKO.daftarGym(S); hasilAksi(rdg && rdg.ok ? true : rdg, rdg && rdg.ok ? rdg.teks : ''); }
-    else if (nama === 'latihanGym' && EKO) { var rlg = EKO.latihanGym(S); if (rlg && rlg.ok && rlg.menit) lompatWaktu(rlg.menit); hasilAksi(rlg && rlg.ok ? true : rlg, rlg && rlg.ok ? rlg.teks : ''); }
+    else if (nama === 'latihanGym' && EKO) { var rlg = EKO.latihanGym(S, nilai); if (rlg && rlg.ok && rlg.menit) lompatWaktu(rlg.menit); hasilAksi(rlg && rlg.ok ? true : rlg, rlg && rlg.ok ? rlg.teks : ''); }
     else if (nama === 'stopRokok' && EKO) { var rsr = EKO.mulaiBerhentiRokok(S); hasilAksi(rsr && rsr.ok ? true : rsr, rsr && rsr.ok ? rsr.teks : ''); }
     else if (nama === 'mcu' && EKO) { var rmc2 = EKO.medicalCheckup(S); if (rmc2 && rmc2.ok && rmc2.menit) lompatWaktu(rmc2.menit); hasilAksi(rmc2 && rmc2.ok ? true : rmc2, rmc2 && rmc2.ok ? rmc2.teks : ''); }
     else if (nama === 'beliHewan' && EKO) { var rbh = EKO.beliHewan(S, nilai); hasilAksi(rbh && rbh.ok ? true : rbh, rbh && rbh.ok ? rbh.teks : ''); }
@@ -5588,7 +5590,7 @@
       if (T.petaAksi === 'bengkel') { toast('🔧 Tiba di Bengkel! Pilih perawatan kendaraanmu.', 2400); return bukaHP('motor'); }
       if (T.petaAksi === 'rs') { return mulaiAktAnim({ jenis: 'rs', judul: '🏥 Tiba di Rumah Sakit & Apotek', sub: 'Masuk ruang pemeriksaan...', menit: 10, durDetik: 2.2, bukaApp: 'apotek', pesanAkhir: '🏥 Tiba di Rumah Sakit & Apotek.' }); }
       if (T.petaAksi === 'taman') {
-        S.diri.stamina = Math.min(100, (S.diri.stamina || 0) + 12);
+        S.diri.stamina = Math.min(KK_STAMINA_MAKS(S), (S.diri.stamina || 0) + 12);
         S.diri.kesehatan = Math.min(100, (S.diri.kesehatan || 100) + 5);
         S.diri.rasaBersalah = Math.max(0, (S.diri.rasaBersalah || 0) - 6);
         return mulaiAktAnim({ jenis: 'taman', judul: '🌳 Jalan Santai di Taman Kota', sub: 'Menghirup udara segar & menyegarkan pikiran...', menit: 25, durDetik: 3.4, pesanAkhir: '🌳 Segar banget jalan santai di Taman Kota! Stamina & kesehatan naik.' });
@@ -5911,7 +5913,7 @@
       if (resBf && resBf.kabar && resBf.kabar.length) kabarBf = kabarBf.concat(resBf.kabar);
     }
     if (H.malam) besok(H.bangun);
-    else { S.diri.hb = 0; S.diri.stamina = Math.min(100, H.rewardUang > 0 ? Math.max(40, (S.diri.stamina || 70) - 12) : 100); cekGantiHari(); simpan(); perbaruiHUD(true); perbaruiAksi(); }
+    else { S.diri.hb = 0; S.diri.stamina = Math.min(KK_STAMINA_MAKS(S), H.rewardUang > 0 ? Math.max(40, (S.diri.stamina || 70) - 12) : 100); cekGantiHari(); simpan(); perbaruiHUD(true); perbaruiAksi(); }
     toast(H.teks + (kabarBf.length ? (' ' + kabarBf.join(' ')) : ''), kabarBf.length ? 5200 : 4200);
   }
   /* modal belikan / kredit hadiah (HP, Motor, Rumah) untuk keluarga atau teman */

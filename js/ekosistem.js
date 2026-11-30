@@ -391,6 +391,12 @@
   }
 
   /* ---------- 10. Kesehatan Mental, Gym, Berhenti Merokok, & MCU ---------- */
+  var GYM_BAGIAN = ['lengan', 'dada', 'bahu', 'perut', 'paha', 'pinggul'];
+  function staminaMaks(S) {
+    var tp = S && S.profil && S.profil.tampilan, f = tp && tp.gymFokus, rata = 0;
+    if (f) GYM_BAGIAN.forEach(function (k) { rata += Math.max(0, Math.min(1, f[k] || 0)); });
+    return 100 + 200 * (rata / GYM_BAGIAN.length);
+  }
   function daftarGym(S) {
     var e = siapkan(S), biaya = 350000;
     var by = UANG.bayarPilihan(S, biaya, 'Membership Gym Bulanan', S._metodeBayar || 'bank');
@@ -398,17 +404,21 @@
     e.gymSampai = Math.max(S.hari, e.gymSampai || S.hari) + 30;
     return { ok: true, teks: '🏋️ Member Gym aktif 30 hari (' + rp(biaya) + ')! Bisa latihan rutin untuk pulihkan burnout & paru-paru.' };
   }
-  function latihanGym(S) {
-    var e = siapkan(S);
+  function latihanGym(S, bagian) {
+    var e = siapkan(S), tp = S.profil && S.profil.tampilan;
     if ((e.gymSampai || -1) < S.hari) return 'Belum daftar membership Gym (Rp350rb/bln).';
     if (e.gymHari === S.hari) return 'Kamu sudah latihan Gym hari ini.';
+    if (GYM_BAGIAN.indexOf(bagian) < 0 || !tp) return 'Pilih bagian tubuh yang mau dilatih dulu.';
     e.gymHari = S.hari;
+    tp.gymFokus = tp.gymFokus || {};
+    GYM_BAGIAN.forEach(function (k) { tp.gymFokus[k] = tp.gymFokus[k] || 0; });
+    tp.gymFokus[bagian] = Math.min(1, tp.gymFokus[bagian] + 0.05);
     e.burnout = false;
     e.paru = Math.min(100, e.paru + 5);
-    S.diri.stamina = batas((S.diri.stamina || 60) - 12);
+    S.diri.stamina = batas((S.diri.stamina || 60) - 12, 0, staminaMaks(S));
     S.diri.kesehatan = batas((S.diri.kesehatan || 80) + 12);
     if (g.KK_HIDUP) g.KK_HIDUP.ubahStres(S, -24);
-    return { ok: true, menit: 60, teks: '🏋️ Selesai latihan Gym 1 jam! Burnout sembuh, stres turun drastis, paru-paru ' + e.paru + '%.' };
+    return { ok: true, menit: 60, teks: '🏋️ Latihan ' + bagian + ' 1 jam! Otot ' + bagian + ' naik ke ' + Math.round(tp.gymFokus[bagian] * 100) + '%, stamina maks ' + Math.round(staminaMaks(S)) + '%.' };
   }
   function mulaiBerhentiRokok(S) {
     var e = siapkan(S);
@@ -686,6 +696,11 @@
     e.kursUsd = Math.round(Math.max(14800, Math.min(18500, (e.kursUsd || 16200) + chgUsd)) / 10) * 10;
     /* 2. Macet / Demo acak kota (~6%/hari di kota) */
     e.macetHari = Math.random() < 0.06 ? nBaru : -1;
+    /* Gym: setelah langganan habis, bentuk tubuh turun perlahan (1%/hari), stamina maks ikut turun pelan */
+    if ((e.gymSampai || -1) < nBaru && S.profil && S.profil.tampilan && S.profil.tampilan.gymFokus) {
+      GYM_BAGIAN.forEach(function (k) { var f = S.profil.tampilan.gymFokus; f[k] = Math.max(0, (f[k] || 0) * 0.99); });
+    }
+    if (S.diri && S.diri.stamina > staminaMaks(S)) S.diri.stamina = staminaMaks(S);
     if (e.macetHari === nBaru) kabar.push('🚧 Info Lalu Lintas: Ada demo/macet padat di jalan utama hari ini, waktu tempuh sedikit lebih lama.');
     /* 3. Kesehatan Mental (Burnout) & Paru-paru & Program Berhenti Merokok */
     if ((S.diri && S.diri.stres || 0) >= 82) { e.burnout = true; kabar.push('🧠 Stres berat memicu Burnout! Istirahat, Gym, atau Medical Check-Up di APK Ekosistem.'); }
@@ -815,6 +830,7 @@
     return kabar;
   }
 
+  g.KK_STAMINA_MAKS = staminaMaks;
   g.KK_EKO = {
     PROVIDER_LIST: PROVIDER_LIST, RENOVASI_LIST: RENOVASI_LIST, HEWAN_LIST: HEWAN_LIST,
     KOSAN_PAKET: KOSAN_PAKET, MODIF_PART: MODIF_PART, WARNA_CAT: WARNA_CAT,

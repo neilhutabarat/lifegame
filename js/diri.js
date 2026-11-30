@@ -1225,7 +1225,7 @@
     var jamSkrg = Math.floor(S.menit) % 1440;
     var hariTerakhir = d.hariTidurTerakhir != null ? d.hariTidurTerakhir : -1;
     var lewatHari = S.hari > hariTerakhir;
-    var stAwal = Math.max(0, Math.min(100, d.stamina || 0));
+    var stAwal = Math.max(0, Math.min(KK_STAMINA_MAKS(S), d.stamina || 0));
 
     /* Durasi tidur natural manusia: 5 s/d 9 jam tergantung sisa stamina (stamina 100% -> 5 jam, stamina 0% -> 9 jam) */
     var jamDasar = 5 + ((100 - stAwal) / 100) * 4;
@@ -4191,7 +4191,7 @@
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + x.biaya;
     S.diri.kenyang = Math.min(100, S.diri.kenyang + 45);
     S.diri.minum = Math.min(100, S.diri.minum + 45);
-    S.diri.stamina = Math.min(100, S.diri.stamina + 15);
+    S.diri.stamina = Math.min(KK_STAMINA_MAKS(S), S.diri.stamina + 15);
     S.diri.kesehatan = Math.min(100, (S.diri.kesehatan == null ? 100 : S.diri.kesehatan) + x.sehat);
     if (x.bersalah) S.diri.rasaBersalah = Math.max(0, (S.diri.rasaBersalah || 0) - x.bersalah);
     S.keluarga.forEach(function (kl) {
@@ -4364,9 +4364,9 @@
     else if (S.bank.saldo >= x.harga) { S.bank.saldo -= x.harga; S.bank.mutasi.unshift({ n: S.hari, ket: 'Menginap di ' + x.nama, jml: -x.harga }); }
     else return 'Uang tidak cukup untuk ' + x.nama + ' (' + rp(x.harga) + ').';
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + x.harga;
-    var stAwal = Math.max(0, Math.min(100, S.diri.stamina || 0));
+    var stAwal = Math.max(0, Math.min(KK_STAMINA_MAKS(S), S.diri.stamina || 0));
     var jamNatural = Math.max(5, Math.min(9, Math.round((5 + ((100 - stAwal) / 100) * 4) * 10) / 10));
-    S.diri.stamina = Math.min(100, Math.max(S.diri.stamina, x.stamina));
+    S.diri.stamina = Math.min(KK_STAMINA_MAKS(S), Math.max(S.diri.stamina, x.stamina));
     S.diri.kesehatan = Math.min(100, (S.diri.kesehatan == null ? 100 : S.diri.kesehatan) + x.sehat);
     if (x.bersalah) S.diri.rasaBersalah = Math.max(0, (S.diri.rasaBersalah || 0) - x.bersalah);
     if (x.kebal) S.diri.kebalSampai = Math.max(S.diri.kebalSampai || -1, S.hari + x.kebal);
@@ -4441,7 +4441,7 @@
     if (!kl) {
       S.diri.sakit = null;
       S.diri.kesehatan = l.sehat >= 100 ? 100 : Math.min(100, (S.diri.kesehatan || 60) + l.sehat);
-      S.diri.stamina = Math.min(100, Math.max(S.diri.stamina, l.stamina));
+      S.diri.stamina = Math.min(KK_STAMINA_MAKS(S), Math.max(S.diri.stamina, l.stamina));
       S.diri.kebalSampai = Math.max(S.diri.kebalSampai || -1, S.hari + l.kebal);
     } else {
       namaP = kl.nama;
@@ -4493,7 +4493,7 @@
       if (isTeman) target.hubungan = Math.min(100, hub + Math.round(8 * prst));
       else target.bahagia = Math.min(100, hub + Math.round((isPas ? 10 : 8) * prst));
       S.diri.hb = Math.min(100, (S.diri.hb || 0) + 16);
-      S.diri.stamina = Math.min(100, (S.diri.stamina || 50) + 5);
+      S.diri.stamina = Math.min(KK_STAMINA_MAKS(S), (S.diri.stamina || 50) + 5);
       if (!isPas && punyaPas) S.diri.rasaBersalah = Math.min(100, (S.diri.rasaBersalah || 0) + 6);
       var kKhianatC = isTeman ? cekPengkhianatanTeman(S, target, 'ciuman') : null;
       return { ok: true, menit: 12, teks: '💋 Ciuman hangat bersama ' + target.nama + '! Bar Perasaan naik ke ' + Math.round(target.perasaan) + '% (' + labelPerasaan(target.perasaan) + '), Bar HB ' + Math.round(target.hb) + '%.' + (kKhianatC ? (' ' + kKhianatC) : '') };

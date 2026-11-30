@@ -799,7 +799,7 @@
   function langkahKapal(S, dMenit) {
     var T = S.travel, tr = T.trip, kabar = [], d = S.diri;
     tr.sisaKapal -= dMenit; tr.menitGerak += dMenit;
-    d.stamina = Math.min(100, d.stamina + dMenit * 0.18); /* tidur di kapal */
+    d.stamina = Math.min(KK_STAMINA_MAKS(S), d.stamina + dMenit * 0.18); /* tidur di kapal */
     if (tr.sisaKapal <= 0) {
       tr.kmSelesai += tr.ruas[tr.idx].km; tr.idx++; T.status = 'jalan';
       if (tr.idx >= tr.ruas.length) return selesaiTrip(S);
@@ -832,7 +832,7 @@
     T.konfirmasiInap = false;
     if (x.biaya > 0) { if (dana(S) < x.biaya) return 'Uang tidak cukup (' + rp(x.biaya) + ').'; bayar(S, x.biaya, jenis === 'makan' ? 'Makan di rumah makan' : x.nama); }
     if (x.kenyang) d.kenyang = Math.min(100, d.kenyang + x.kenyang); if (x.minum) d.minum = Math.min(100, d.minum + x.minum);
-    d.stamina = Math.min(100, d.stamina + (x.stamina || 0) + (x.melek || 0));
+    d.stamina = Math.min(KK_STAMINA_MAKS(S), d.stamina + (x.stamina || 0) + (x.melek || 0));
     if (tr) {
       var t2 = T.trip; t2.menitHenti += x.menit;
       if (pnp) {

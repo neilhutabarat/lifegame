@@ -1640,6 +1640,18 @@
     var ED = g.KK_KARAKTER_ED;
     var KO = (g.KK_NYATA && g.KK_NYATA.karakterOpsi) || {};
     var tb = (!isBoy && ED) ? ED.cari(ED.TUBUH, tp.tubuh) : { bahu: 1, dada: 1, pinggang: 1, pinggul: 1, paha: 1, lengan: 1, pipi: 1 };
+    /* Gym: otot yang dilatih membesar, perut mengecil (maks +18%/-8% saat fokus penuh) */
+    if (tp.gymFokus) {
+      var gfk = tp.gymFokus;
+      tb = Object.assign({}, tb, {
+        lengan: tb.lengan * (1 + 0.18 * (gfk.lengan || 0)),
+        dada: tb.dada * (1 + 0.15 * (gfk.dada || 0)),
+        bahu: tb.bahu * (1 + 0.12 * (gfk.bahu || 0)),
+        paha: tb.paha * (1 + 0.1 * (gfk.paha || 0)),
+        pinggul: tb.pinggul * (1 + 0.06 * (gfk.pinggul || 0)),
+        pinggang: tb.pinggang * (1 - 0.08 * (gfk.perut || 0))
+      });
+    }
     /* P87 (Tambahan #3 & #4 + Fix #2): Warna kulit putih cerah akurat, rambut cowok 100% maskulin, & efek wajah makin cantik/glowing saat skorCantik tinggi */
     var klObj = { hex: isBoy ? '#fff5ee' : '#fff7f2', mid: isBoy ? '#fdede2' : '#fdf0e7', bayang: isBoy ? '#e8cbb8' : '#ead2c4' };
     if (tp.kulit === 'putih' || tp.kulit === 'putih_asia') {

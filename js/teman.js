@@ -695,10 +695,10 @@
       return { ok: true, teks: '🎁 ' + h.judul + ' ' + rp(h.nilai) + ' dari ' + h.dariNama + ' masuk rekening!' };
     }
     if (h.jenis === 'traktir') {
-      if (S.diri) { S.diri.kenyang = Math.min(100, (S.diri.kenyang || 50) + 45); S.diri.minum = Math.min(100, (S.diri.minum || 50) + 30); S.diri.stamina = Math.min(100, (S.diri.stamina || 50) + 12); }
+      if (S.diri) { S.diri.kenyang = Math.min(100, (S.diri.kenyang || 50) + 45); S.diri.minum = Math.min(100, (S.diri.minum || 50) + 30); S.diri.stamina = Math.min(KK_STAMINA_MAKS(S), (S.diri.stamina || 50) + 12); }
       return { ok: true, teks: '🍱 Nikmat! Traktiran makan dari ' + h.dariNama + ' bikin kenyang & stamina naik!' };
     }
-    if (S.diri) { S.diri.minum = Math.min(100, (S.diri.minum || 50) + 35); S.diri.stamina = Math.min(100, (S.diri.stamina || 50) + 20); }
+    if (S.diri) { S.diri.minum = Math.min(100, (S.diri.minum || 50) + 35); S.diri.stamina = Math.min(KK_STAMINA_MAKS(S), (S.diri.stamina || 50) + 20); }
     return { ok: true, teks: '☕ Kopi susu & camilan kiriman ' + h.dariNama + ' bikin segar lagi!' };
   }
 
@@ -777,7 +777,7 @@
     if (S.diri) {
       S.diri.kenyang = 100;
       S.diri.minum = 100;
-      S.diri.stamina = Math.min(100, (S.diri.stamina || 60) + 15);
+      S.diri.stamina = Math.min(KK_STAMINA_MAKS(S), (S.diri.stamina || 60) + 15);
     }
     var infoUndangan = u;
     S.undanganNikahTeman = null;
