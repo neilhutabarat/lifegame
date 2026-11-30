@@ -804,7 +804,7 @@
       var denda = bayar(S, 500000, 'Tilang kecepatan'); tambahKejadian(T, 'Kena tilang karena ngebut. Denda ' + rp(denda) + '.', denda, 15, 0.4);
       kabar.push('Kena tilang ngebut, denda ' + rp(denda) + '.');
     } else if (ngebutBatas && r2 < 0.011 * jamFrac) {
-      var rusak = bayar(S, 2000000, 'Perbaikan senggolan jalan'); tambahKejadian(T, 'Senggolan saat ngebut. Perbaikan ' + rp(rusak) + '.', rusak, 40, 1.5);
+      var rusak = bayar(S, window.KK_HARGA ? window.KK_HARGA(S, 2000000) : 2000000, 'Perbaikan senggolan jalan'); tambahKejadian(T, 'Senggolan saat ngebut. Perbaikan ' + rp(rusak) + '.', rusak, 40, 1.5);
       kabar.push('Mobil menyenggol pembatas saat ngebut. Perbaikan ' + rp(rusak) + '.');
     } else if (r2 < (0.002 * (kdR.risikoBan || 1) + (g.KK_MOBIL.telatServis(S) / 2500) * 0.01) * jamFrac) {
       var ban = 150000 + Math.floor(Math.random() * 3) * 100000, pb = bayar(S, ban, 'Tambal ban dan bengkel'); tambahKejadian(T, 'Ban bocor, tambal dan bengkel ' + rp(pb) + '.', pb, 45, 0.4);

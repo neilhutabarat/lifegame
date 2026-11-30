@@ -374,7 +374,7 @@
   /* ---------- ganti hari ---------- */
   function gantiHari(S, nLama, nBaru) {
     var kabar = [], tB = KAL.tgl(nBaru);
-    if (g.KK_SEJARAH && (tB.d === 1 || nLama < 0)) g.KK_SEJARAH.terapkan(S);
+    if (g.KK_SEJARAH) g.KK_SEJARAH.terapkan(S); /* P196: harian (faktor harga bergeser tiap hari, upah tiap tahun) */
     if (tB.d === 1) {
       if (!(g.KK_SEJARAH && nBaru <= g.KK_SEJARAH.AKHIR_NYATA)) ['pertamax', 'turbo'].forEach(function (j) { S.bbmFaktor[j] = Math.max(0.9, Math.min(1.15, S.bbmFaktor[j] * (1 + (Math.random() - 0.5) * 0.06))); });
       kabar.push('Harga Pertamax bulan ini ' + rp(hargaBbm(S, 'pertamax')) + ' per liter.');

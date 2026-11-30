@@ -26,9 +26,14 @@
   };
   /* Perkiraan UMK Kaltara (bukan angka resmi) */
   var UMK_KALTARA = { tanjungselor: 3680000, tarakan: 3800000, tanatidung: 3650000, malinau: 3720000, nunukan: 3650000 };
+  /* P196: kab/kota hasil bangkitan (di luar N.kota) berbasis harga 2026, disesuaikan ke tahun game */
+  function skalaKota(S, k) { var SJ = g.KK_SEJARAH; if (!SJ || !SJ.fh) return k; var f = SJ.fh(S), w = SJ.fu(S); k.makan = Math.round(k.makan * f / 500) * 500; k.kos = Math.round(k.kos * f / 25000) * 25000; k.umk = Math.round(k.umk * w / 1000) * 1000; return k; }
   function kotaId(S, id) {
     var k = N.kota.filter(function (x) { return x.id === id; })[0];
     if (k) return k;
+    var km = kotaIdMentah(S, id); return N.kota.indexOf(km) >= 0 ? km : skalaKota(S, km);
+  }
+  function kotaIdMentah(S, id) {
     var kb = g.KK_WILAYAH && (g.KK_WILAYAH.kab ? g.KK_WILAYAH.kab(id) : (g.KK_WILAYAH.kalbar && g.KK_WILAYAH.kalbar[id]));
     if (kb) {
       var isKalteng = kb.prov === 'Kalimantan Tengah' || (g.KK_WILAYAH.provDariKab && g.KK_WILAYAH.provDariKab(id) === 'kalteng');
@@ -63,8 +68,8 @@
   function kotaDi(S) {
     var id = kabDi(S), k = kotaId(S, id);
     if (id === S.kota) return k;
-    var f = faktorTerpencil(id), fh = (g.KK_SEJARAH && !N.kota.some(function (x) { return x.id === id; })) ? g.KK_SEJARAH.faktorHarga(S.hari) : 1;
-    if (!f && fh === 1) return k;
+    var f = faktorTerpencil(id), fh = 1;
+    if (!f) return k;
     var c = {}; Object.keys(k).forEach(function (x) { c[x] = k[x]; });
     c.makan = Math.round(k.makan * (1 + f) * fh / 500) * 500; c.kos = Math.round(k.kos * (1 + f * 0.5) * fh / 25000) * 25000; c.terpencil = f;
     return c;
@@ -1124,10 +1129,10 @@
     var d = S.diri, kos = d.posisi === 'kos', dompet = (S.uang && S.uang.dompet) || 0, daftar = [];
     if (jenis === 'kenyang') {
       if (kos && S.rumahTangga && (S.rumahTangga.aktifSampai || -1) >= S.hari) daftar.push({ kind: 'rumahMakan', efek: 80, harga: 0 });
-      if (kos && (punya(S, 'ricecooker') || punya(S, 'kompor'))) daftar.push({ kind: 'rumahMasak', efek: 55 + efekRumah(S).bonusKenyang, harga: 7000 });
+      if (kos && (punya(S, 'ricecooker') || punya(S, 'kompor'))) daftar.push({ kind: 'rumahMasak', efek: 55 + efekRumah(S).bonusKenyang, harga: g.KK_HARGA ? g.KK_HARGA(S, 7000) : 7000 });
       (N.makanan || []).forEach(function (x) { if ((x.kenyang || 0) > 0) daftar.push({ kind: 'warung', id: x.id, efek: x.kenyang, harga: hargaItem(S, x) }); });
     } else {
-      if (kos && punya(S, 'dispenser')) daftar.push({ kind: 'rumahAir', efek: 40 + (punya(S, 'kulkas2') ? 16 : punya(S, 'kulkas') ? 10 : 0), harga: ((siapkanKebutuhanRumah(S).galon || 0) > 0 ? 0 : 4000) });
+      if (kos && punya(S, 'dispenser')) daftar.push({ kind: 'rumahAir', efek: 40 + (punya(S, 'kulkas2') ? 16 : punya(S, 'kulkas') ? 10 : 0), harga: ((siapkanKebutuhanRumah(S).galon || 0) > 0 ? 0 : (g.KK_HARGA ? g.KK_HARGA(S, 4000) : 4000)) });
       daftar.push({ kind: 'warung', id: 'air', efek: 35, harga: hargaItem(S, itemMakan('air')) });
       (N.minuman || []).forEach(function (x) { if ((x.minum || 0) > 0) daftar.push({ kind: 'warung', id: x.id, efek: x.minum, harga: hargaItem(S, x) }); });
     }
@@ -1163,7 +1168,7 @@
       if (punya(S, 'kompor') && (kbM.lpg || 0) <= 0 && !punya(S, 'ricecooker')) {
         return 'Tabung Gas LPG 3kg di dapur habis! Beli isi ulang Gas LPG 3kg (Rp22.000) di Kebutuhan Rumah dulu.';
       }
-      if (!bayarTunai(S, 7000)) return 'Uang tunai di dompet pribadi tidak cukup untuk beras dan lauk (Rp7.000).';
+      var hMsk = g.KK_HARGA ? g.KK_HARGA(S, 7000) : 7000; if (!bayarTunai(S, hMsk)) return 'Uang tunai di dompet pribadi tidak cukup untuk beras dan lauk (' + rp(hMsk) + ').';
       if (punya(S, 'kompor') && (kbM.lpg || 0) > 0) kbM.lpg = Math.max(0, kbM.lpg - 1);
       catatPakai(S, 'ricecooker'); catatPakai(S, 'kompor'); catatPakai(S, 'mejamakan'); catatPakai(S, 'airfryer'); catatPakai(S, 'panciset');
       var efMsk = efekRumah(S);
@@ -1180,12 +1185,12 @@
         if ((punya(S, 'dispenser') || (kbA.galon || 0) > 0) && (kbA.galon || 0) > 0) {
           kbA.galon = Math.max(0, kbA.galon - 1);
           pakaiGalon = true;
-        } else if (!bayarTunai(S, 4000)) {
-          return 'Air galon rumah habis & uang tunai di dompet tidak cukup (Rp4.000). Isi ulang galon (Rp6.000) di Kebutuhan Rumah.';
+        } else if (!bayarTunai(S, g.KK_HARGA ? g.KK_HARGA(S, 4000) : 4000)) {
+          return 'Air galon rumah habis & uang tunai di dompet tidak cukup (' + rp(g.KK_HARGA ? g.KK_HARGA(S, 4000) : 4000) + '). Isi ulang galon di Kebutuhan Rumah.';
         }
         catatPakai(S, 'dispenser'); catatPakai(S, 'kulkas'); catatPakai(S, 'kulkas2');
-      } else if (!bayarTunai(S, 4000)) {
-        return 'Uang tunai di dompet pribadi tidak cukup (Rp4.000).';
+      } else if (!bayarTunai(S, g.KK_HARGA ? g.KK_HARGA(S, 4000) : 4000)) {
+        return 'Uang tunai di dompet pribadi tidak cukup (' + rp(g.KK_HARGA ? g.KK_HARGA(S, 4000) : 4000) + ').';
       }
       var bnsMinum = (d.posisi === 'kos' ? (punya(S, 'kulkas2') ? 16 : punya(S, 'kulkas') ? 10 : 0) : 0);
       d.minum = batas(d.minum + 40 + bnsMinum);
@@ -2765,6 +2770,7 @@
     { id: 'infus_whitening', kat: 'klinik', nama: 'Klinik Estetika: Infus Booster Vit C & Kolagen', harga: 650000, cantik: 14, mulus: 17, manis: 10, seksi: 9, ket: 'Cerahkan rona kulit seluruh tubuh secara merata' },
     { id: 'laser_glow', kat: 'klinik', nama: 'Klinik Estetika: Treatment Laser Pico Glowing', harga: 1250000, cantik: 20, mulus: 22, manis: 14, seksi: 12, ket: 'Perawatan estetika premium bikin kulit sebening kaca' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(KATALOG_KECANTIKAN, ['harga'], 'harga'); /* P196: harga ikut tahun game */
   function siapkanKecantikan(S) {
     if (!S) return { cantik: 65, mulus: 65, manis: 68, seksi: 60, terakhirHari: 0 };
     if (!S.kecantikan) S.kecantikan = { cantik: 65, mulus: 65, manis: 68, seksi: 60, terakhirHari: S.hari || 0 };
@@ -3098,6 +3104,7 @@
     { id: 'energi', nama: 'Minuman energi (Extra Joss)', harga: 7000, stamina: 30, minum: 6 },
     { id: 'energikaleng', nama: 'Energy drink kaleng', harga: 12000, stamina: 40, minum: 8 }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(ENERGI, ['harga'], 'harga'); /* P196: harga ikut tahun game */
   function minumEnergi(S, id, otomatis) {
     var x = ENERGI.filter(function (e) { return e.id === id; })[0]; if (!x) return 'Pilihan tidak dikenal.';
     var d = S.diri;
@@ -3177,6 +3184,7 @@
     { id: 'sedang', tier: 3, adaPelaminan: true, konsep: 'Gedung Adat Nusantara Gebyok Ukiran', nama: 'Akad + Resepsi Gedung Serbaguna Adat Nusantara', biaya: 55000000, ket: 'Scene Akad + Scene Pelaminan Gebyok Adat Megah & Musik Live' },
     { id: 'besar', tier: 4, adaPelaminan: true, konsep: 'Grand Ballroom Royal Crystal Bintang 5', nama: 'Akad + Royal Wedding Grand Ballroom Hotel ★5', biaya: 160000000, ket: 'Scene Akad + Scene Pelaminan Kristal Bunga Mewah & Karpet Merah' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(PAKET_NIKAH, ['biaya'], 'harga'); /* P196: harga ikut tahun game */
   function ajukanMaharNikah(S, temanId, nominalMahar) {
     var T = g.KK_TEMAN, x = T && T.cari(S, temanId);
     if (!x) return 'Calon pasangan tidak ditemukan.';
@@ -3284,6 +3292,7 @@
     { id: 'honeymoon_villa', nama: '⛰️ Bulan Madu Villa Sejuk Pegunungan', biaya: 2200000, menit: 300, ket: 'Menginap di villa pegunungan dengan pemandangan kabut & api unggun' },
     { id: 'honeymoon_bali', nama: '✈️ Bulan Madu Private Resort Bali', biaya: 6500000, menit: 360, ket: 'Liburan bulan madu mewah di resort private pool Bali' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(DAFTAR_AKSI_PENGANTIN, ['biaya'], 'harga'); /* P196: harga ikut tahun game */
   function aksiPekanPengantin(S, aksiId) {
     var pp = S && S.pekanPengantin;
     if (!pp || !pp.aktif || S.hari > pp.sampaiHari) return 'Masa 7 hari pengantin baru sudah selesai.';
@@ -3330,6 +3339,7 @@
     { id: 'dekor_estetik', tier: 2, nama: 'Dekorasi Backdrop Pastel, Lampu Tumblr & Tart', biaya: 850000, bahagia: 32, hubTeman: 9, ket: 'Backdrop arch balon pastel estetik, lampu hangat & meja kue tart bertingkat' },
     { id: 'dekor_royal', tier: 3, nama: 'Dekorasi Royal Gold Glamour & Pesta Meriah', biaya: 2500000, bahagia: 50, hubTeman: 15, ket: 'Backdrop Shimmer Royal Gold, balon helium, bunga segar & prasmanan lengkap' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(PAKET_DEKOR_ULTAH, ['biaya'], 'harga'); /* P196: harga ikut tahun game */
   function rayakanUltahSendiri(S, paketId) {
     var pk = PAKET_DEKOR_ULTAH.filter(function (x) { return x.id === paketId; })[0] || PAKET_DEKOR_ULTAH[0];
     var by = g.KK_UANG.bayarPilihan(S, pk.biaya, 'Acara Ulang Tahun: ' + pk.nama, S._metodeBayar || 'bank');
@@ -3367,6 +3377,7 @@
     { id: 'sabun_sampo', jenis: 'sabun', isi: 20, satuan: '× mandi', nama: 'Paket Sabun Mandi, Sampo & Odol', harga: 35000, ket: 'Stok 20× mandi wangi & segar maksimal' },
     { id: 'deterjen', jenis: 'deterjen', isi: 12, satuan: '× cuci', nama: 'Deterjen Cair & Pewangi Pakaian', harga: 25000, ket: 'Stok 12× mencuci baju kotor di rumah' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(KATALOG_KEBUTUHAN_RUMAH, ['harga'], 'harga'); /* P196: harga ikut tahun game */
   function siapkanKebutuhanRumah(S) {
     if (!S) return { galon: 19, lpg: 12, sabun: 18, deterjen: 10 };
     if (!S.kebutuhanRumah) S.kebutuhanRumah = { galon: 19, lpg: 12, sabun: 18, deterjen: 10 };
@@ -3394,7 +3405,7 @@
     if ((kb.deterjen || 0) > 0) {
       kb.deterjen--;
     } else {
-      if (!bayarTunai(S, 3000)) return 'Deterjen di rumah habis & uang dompet kurang untuk beli deterjen sachet (Rp3.000).';
+      var hDtj = g.KK_HARGA ? g.KK_HARGA(S, 3000) : 3000; if (!bayarTunai(S, hDtj)) return 'Deterjen di rumah habis & uang dompet kurang untuk beli deterjen sachet (' + rp(hDtj) + ').';
     }
     var adaMesin = punya(S, 'mesincuci');
     if (adaMesin) catatPakai(S, 'mesincuci');
@@ -3519,10 +3530,12 @@
     { id: 'shower', nama: 'Shower Modern + Water Heater', harga: 1350000, bersih: 92, stamina: 9, stres: 8, ket: 'Pancuran shower hangat, cepat bersih & bikin bugar' },
     { id: 'bathtub', nama: 'Bathtub Porcelain Mewah', harga: 6800000, bersih: 100, stamina: 16, stres: 15, ket: 'Berendam busa hangat mewah, kebersihan 100% & anti stres' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(ALAT_MANDI, ['harga'], 'harga'); /* P196: harga ikut tahun game */
   var ALAT_WC = [
     { id: 'jongkok', nama: 'WC Jongkok Keramik', harga: 450000, stamina: 2, ket: 'WC jongkok standar dengan bak air & gayung' },
     { id: 'duduk', nama: 'WC Duduk Flush Modern', harga: 1850000, stamina: 5, ket: 'Kloset duduk nyaman dengan jet shower higienis' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(ALAT_WC, ['harga'], 'harga'); /* P196: harga ikut tahun game */
   function infoKamarMandi(S) {
     if (!S || !S.rumah) return { mandi: 'centong', wc: 'jongkok', bisaUbah: false };
     var hid = String(S.rumah.hunianId || ''), jns = S.rumah.jenis || 'kos';
@@ -4322,6 +4335,7 @@
     { id: 'wisata', nama: 'Wisata Pantai / Taman Bermain', biaya: 1500000, km: 40, jam: 5, bahagia: 35, sehat: 12, bersalah: 15, hb: 18, ket: 'Liburan seru seharian, semua makin harmonis' },
     { id: 'resort', nama: 'Staycation Resort & Shopping Mewah', biaya: 4500000, km: 50, jam: 6, bahagia: 50, sehat: 20, bersalah: 30, hb: 28, ket: 'Liburan mewah, kebahagiaan keluarga maksimal!' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(JALAN_KELUARGA, ['biaya'], 'harga'); /* P196: harga ikut tahun game */
   function jalanKeluarga(S, id) {
     if (!S.mobil) return 'Butuh mobil sendiri untuk jalan-jalan bersama keluarga.';
     if (g.KK_MOBIL && g.KK_MOBIL.pikap(S)) return 'Mobil pikap kurang nyaman untuk jalan-jalan keluarga. Pakai MPV/SUV/Hatchback/Sedan.';
@@ -4347,24 +4361,29 @@
   }
   /* belikan / kredit hadiah (HP, Motor, Rumah) untuk keluarga atau teman — mengikuti tahun rilis game */
   var KATALOG_HADIAH = [
+    { id: 'hp_redmi9a', kat: 'HP', tahun: 2020, sampai: 2022, nama: 'Xiaomi Redmi 9A', harga: 1200000, dp: 0.1, tenor: 12, naik: 14 },
+    { id: 'hp_a51', kat: 'HP', tahun: 2020, sampai: 2022, nama: 'Samsung Galaxy A51', harga: 4300000, dp: 0.1, tenor: 12, naik: 22 },
+    { id: 'hp_iphone11', kat: 'HP', tahun: 2020, sampai: 2022, nama: 'iPhone 11 Pro Max', harga: 20000000, dp: 0.1, tenor: 12, naik: 34 },
     { id: 'hp_redmi12c', kat: 'HP', tahun: 2023, nama: 'Xiaomi Redmi 12C', harga: 1400000, dp: 0.1, tenor: 12, naik: 16 },
     { id: 'hp_a54', kat: 'HP', tahun: 2023, nama: 'Samsung Galaxy A54 5G', harga: 6000000, dp: 0.1, tenor: 12, naik: 24 },
     { id: 'hp_iphone15', kat: 'HP', tahun: 2023, nama: 'iPhone 15 Pro Max', harga: 24500000, dp: 0.1, tenor: 12, naik: 36 },
     { id: 'hp_redmi', kat: 'HP', tahun: 2024, nama: 'Xiaomi Redmi 14C', harga: 1800000, dp: 0.1, tenor: 12, naik: 17 },
     { id: 'hp_samsung', kat: 'HP', tahun: 2024, nama: 'Samsung Galaxy A55 5G', harga: 6000000, dp: 0.1, tenor: 12, naik: 25 },
     { id: 'hp_iphone', kat: 'HP', tahun: 2024, nama: 'iPhone 16 Pro Max', harga: 25500000, dp: 0.1, tenor: 12, naik: 38 },
-    { id: 'mtr_beat', kat: 'Motor', tahun: 2023, nama: 'Honda BeAT CBS', harga: 19400000, dp: 0.1, tenor: 24, naik: 32 },
-    { id: 'mtr_nmax', kat: 'Motor', tahun: 2023, nama: 'Yamaha NMAX 155', harga: 32200000, dp: 0.1, tenor: 24, naik: 40 },
-    { id: 'mtr_vespa', kat: 'Motor', tahun: 2023, nama: 'Vespa Primavera 150', harga: 54100000, dp: 0.1, tenor: 24, naik: 48 },
-    { id: 'rmh_subsidi', kat: 'Rumah', tahun: 2023, nama: 'Rumah Subsidi Tipe 36', harga: 166000000, dp: 0.05, tenor: 180, naik: 50 },
-    { id: 'rmh_45', kat: 'Rumah', tahun: 2023, nama: 'Rumah Tipe 45', harga: 450000000, dp: 0.1, tenor: 180, naik: 60 },
-    { id: 'rmh_mewah', kat: 'Rumah', tahun: 2023, nama: 'Rumah Mewah Tipe 200', harga: 2500000000, dp: 0.1, tenor: 180, naik: 80 }
+    { id: 'mtr_beat', kat: 'Motor', tahun: 2020, nama: 'Honda BeAT CBS', harga: 19400000, dp: 0.1, tenor: 24, naik: 32 },
+    { id: 'mtr_nmax', kat: 'Motor', tahun: 2020, nama: 'Yamaha NMAX 155', harga: 32200000, dp: 0.1, tenor: 24, naik: 40 },
+    { id: 'mtr_vespa', kat: 'Motor', tahun: 2020, nama: 'Vespa Primavera 150', harga: 54100000, dp: 0.1, tenor: 24, naik: 48 },
+    { id: 'rmh_subsidi', kat: 'Rumah', tahun: 2020, nama: 'Rumah Subsidi Tipe 36', harga: 166000000, dp: 0.05, tenor: 180, naik: 50 },
+    { id: 'rmh_45', kat: 'Rumah', tahun: 2020, nama: 'Rumah Tipe 45', harga: 450000000, dp: 0.1, tenor: 180, naik: 60 },
+    { id: 'rmh_mewah', kat: 'Rumah', tahun: 2020, nama: 'Rumah Mewah Tipe 200', harga: 2500000000, dp: 0.1, tenor: 180, naik: 80 }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(KATALOG_HADIAH.filter(function (x) { return x.kat !== 'HP'; }), ['harga'], 'harga'); /* P196: motor dan rumah ikut harga tahun game */
   function belikanHadiah(S, targetJenis, targetId, itemId, kredit) {
     var it = KATALOG_HADIAH.filter(function (x) { return x.id === itemId; })[0];
     if (!it) return 'Barang tidak ditemukan.';
     var thnH = KAL.tgl(S.hari).y;
     if ((it.tahun || 2023) > thnH) return it.nama + ' baru rilis tahun ' + it.tahun + ' (tahun saat ini ' + thnH + ').';
+    if (it.sampai && it.sampai < thnH) return it.nama + ' sudah tidak dijual baru.';
     var target = targetJenis === 'teman'
       ? (S.teman || []).filter(function (x) { return x.id === targetId; })[0]
       : (S.keluarga || []).filter(function (x) { return x.id === targetId; })[0];
@@ -4500,6 +4519,7 @@
     { id: 'hotel4', nama: 'Hotel Bintang 4', harga: 750000, jam: 8, stamina: 100, sehat: 22, bersalah: 25, kebal: 2, ket: 'Fasilitas lengkap, pulihkan kesehatan & kebal sakit 2 hr' },
     { id: 'hotel5', nama: 'Hotel Bintang 5 Mewah', harga: 1800000, jam: 8, stamina: 100, sehat: 40, bersalah: 40, kebal: 3, ket: 'Kamar mewah + spa, stamina & kesehatan prima, kebal sakit 3 hr' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(PENGINAPAN_LUAR, ['harga'], 'harga'); /* P196: harga ikut tahun game */
   function menginapLuar(S, id) {
     var x = PENGINAPAN_LUAR.filter(function (p) { return p.id === id; })[0];
     if (!x) return 'Pilihan penginapan tidak ditemukan.';

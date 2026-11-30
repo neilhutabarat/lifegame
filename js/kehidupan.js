@@ -18,6 +18,7 @@
     { id: 'michelin_ps2', nama: 'Michelin Pilot Street 2', merek: 'Michelin', harga: 520000, awet: 48000, grip: 1.25, ket: 'Premium anti-selip hujan deras, sangat awet' },
     { id: 'pirelli_diablo', nama: 'Pirelli Diablo Rosso Sport', merek: 'Pirelli', harga: 590000, awet: 45000, grip: 1.3, ket: 'Performa tinggi & stabil di kecepatan tinggi' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(BAN_MOTOR, ['harga'], 'harga'); /* P196: harga ikut tahun game */
   var BAN_MOBIL = [
     { id: 'gtradial_eco', nama: 'GT Radial Champiro Eco (4 Ban)', merek: 'GT Radial', harga: 2400000, awet: 65000, grip: 1.0, ket: 'Ban asli Indonesia irit BBM & terjangkau' },
     { id: 'achilles_plat', nama: 'Achilles Platinum (4 Ban)', merek: 'Achilles', harga: 2800000, awet: 70000, grip: 1.06, ket: 'Senyap & stabil untuk GoCar harian' },
@@ -25,6 +26,7 @@
     { id: 'bridgestone_t005', nama: 'Bridgestone Turanza T005A (4 Ban)', merek: 'Bridgestone', harga: 4600000, awet: 90000, grip: 1.22, ket: 'Kenyamanan kelas atas untuk Travel antarkota' },
     { id: 'michelin_p4', nama: 'Michelin Primacy 4 ST (4 Ban)', merek: 'Michelin', harga: 6200000, awet: 100000, grip: 1.3, ket: 'Paling senyap, pengereman basah terbaik, awet 100rb km' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(BAN_MOBIL, ['harga'], 'harga'); /* P196: harga ikut tahun game */
 
   /* ---------- 2. Katalog Lengkap Fashion: Brand Lokal Indonesia, Brand Global, Brand Luxury Dunia & Toko Sepatu ---------- */
   var PAKAIAN = [
@@ -76,6 +78,7 @@
     { id: 'sep_bally', kat: 'sepatu', jenis: 'sepatu', kode: 'luxury', merek: 'Bally', nama: 'Bally Scribe Leather Loafers', harga: 9850000, warna: '#451a03', karisma: 38, ket: 'Pantofel kulit Swiss mewah untuk pebisnis & pejabat' },
     { id: 'sep_berluti', kat: 'sepatu', jenis: 'sepatu', kode: 'luxury', merek: 'Berluti', nama: 'Berluti Alessandro Venezia Oxford', harga: 34500000, warna: '#7c2d12', karisma: 54, ket: 'Sepatu kulit patina buatan tangan Prancis · Kasta tertinggi!' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(PAKAIAN, ['harga'], 'harga'); /* P196: harga ikut tahun game */
   var AKS_DRIVER = [
     { id: 'jashujan', nama: 'Jas Hujan Anti-Bocor', harga: 135000, ket: 'Cegah masuk angin & flu saat narik di tengah hujan!' },
     { id: 'holder_hp', nama: 'Holder HP Waterproof', harga: 75000, ket: 'Navigasi Maps lebih aman & cepat saat hujan/panas' },
@@ -83,6 +86,7 @@
     { id: 'helm_arai', nama: 'Helm Arai Full-Face Original', harga: 6500000, ket: 'Perlindungan sultan & gaya maksimal saat Sunmori' },
     { id: 'box_deliv', nama: 'Box Delivery / Rak Bagasi', harga: 480000, ket: 'Bawa paket/makanan aman dari hujan (+tip order)' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(AKS_DRIVER, ['harga'], 'harga'); /* P196: harga ikut tahun game */
 
   /* ---------- 3. Investasi Nyata Indonesia (2026) ---------- */
   var INVEST_KATALOG = [
@@ -104,6 +108,7 @@
     { id: 's1', nama: 'S1 Sarjana', level: 3, biayaKuliah: 4500000, tahun: 4, ukt: 4500000, semester: 8 },
     { id: 's2', nama: 'S2 Magister', level: 4, biayaKuliah: 9000000, tahun: 2, ukt: 9000000, semester: 4 }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(PENDIDIKAN, ['biayaKuliah', 'ukt'], 'harga'); /* P196: harga ikut tahun game */
   var SEKOLAH_KEDINASAN = [
     { id: 'bintara_polri', nama: 'Pendidikan Bintara Polri (SPN)', ikon: '🚓', tahun: 1, semester: 2, daftar: 500000, ukt: 0, gelar: 'Bripda', ket: '1 tahun (2 sem) · Ikatan dinas gratis · Lulus langsung bisa jadi Anggota Polri' },
     { id: 'akpol', nama: 'Akademi Kepolisian (AKPOL)', ikon: '⭐', tahun: 4, semester: 8, daftar: 1500000, ukt: 0, gelar: 'Ipda S.Tr.K', ket: '4 tahun (8 sem) · Pendidikan Perwira Polisi gratis · Buka karier Perwira Polri' },
@@ -112,6 +117,7 @@
     { id: 'stip_pelayaran', nama: 'STIP Sekolah Tinggi Pelayaran', ikon: '⚓', tahun: 4, semester: 8, daftar: 4500000, ukt: 6500000, gelar: 'S.Tr.Pel (ANT-III)', ket: '4 tahun (8 sem) · UKT Rp6,5jt/sem · Buka karier Perwira Kapal / Nahkoda' },
     { id: 'pilot_cpl', nama: 'Sekolah Penerbang (Pilot CPL-IR)', ikon: '✈️', tahun: 2, semester: 4, daftar: 45000000, ukt: 40000000, gelar: 'CPL-IR Pilot', ket: '2 tahun (4 sem) · Sekolah terbang profesional · Buka karier Pilot Maskapai (Rp36jt/bln!)' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(SEKOLAH_KEDINASAN, ['daftar', 'ukt'], 'harga'); /* P196: harga ikut tahun game */
   var SPESIALIS_LIST = [
     { id: 'Sp.PD', nama: 'Penyakit Dalam (Sp.PD)', tahun: 5 },
     { id: 'Sp.B', nama: 'Bedah Umum (Sp.B)', tahun: 5 },
@@ -177,6 +183,7 @@
     { id: 'jasa_konten', nama: 'Jasa Foto & Video Konten UMKM', menit: 120, upah: 165000, stamina: -12, stres: 6, butuhMotor: false, ket: 'Pakai kamera HP-mu untuk foto produk lokal (bonus HP flagship!)' },
     { id: 'dropship_hp', nama: 'Jualan Online / Dropship dari HP', menit: 60, upah: 85000, stamina: -6, stres: 4, butuhMotor: false, ket: 'Kelola pesanan online 1 jam dari mana saja (butuh kuota/WiFi)' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(KERJA_SAMPINGAN, ['upah'], 'upah'); /* P196: harga ikut tahun game */
 
   /* ---------- 5. Bisnis Tambahan Nyata ---------- */
   var BISNIS_LIST = [
@@ -185,6 +192,7 @@
     { id: 'barbershop', nama: 'Barbershop Modern AC', ikon: '💈', modal: 28000000, labaHari: 780000, ket: 'Potong rambut pria modern, margin tinggi & pelanggan rutin' },
     { id: 'cuci_steam', nama: 'Usaha Cuci Steam Motor & Mobil', ikon: '🚿', modal: 35000000, labaHari: 950000, ket: 'Ramai tiap habis hujan & akhir pekan · hidrolik profesional' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(BISNIS_LIST, ['modal', 'labaHari'], 'harga'); /* P196: harga ikut tahun game */
 
   function levelDidik(id) {
     var f = PENDIDIKAN.filter(function (x) { return x.id === id; })[0];
@@ -772,6 +780,7 @@
     { id: 'mc_tari', nama: 'Tari Eksotis', usia: 27, jarak: 1.4, tarif: 400000, rating: 4.8, bio: 'Pijat relaksasi + plus-plus · bisa dipanggil ke rumah/hotel', tampilan: { kulit: '#c98d63', rambut: '#111111', gayaRambut: 'panjang', baju: '#0f766e', hijab: false, gender: 'cewek' } },
     { id: 'mc_angel', nama: 'Angel Model', usia: 24, jarak: 2.9, tarif: 1500000, rating: 5.0, bio: 'VIP Exclusive · wajah oriental · pengalaman bintang 5', tampilan: { kulit: '#fff0e2', rambut: '#3b2416', gayaRambut: 'panjang', baju: '#be123c', hijab: false, gender: 'cewek' } }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(PROFIL_MICHAT, ['tarif'], 'harga'); /* P196: harga ikut tahun game */
   function daftarMichat(S) {
     if (g.KK_NPC_POOL && g.KK_NPC_POOL.daftarProfilMichatLawanJenis) {
       return g.KK_NPC_POOL.daftarProfilMichatLawanJenis(S);

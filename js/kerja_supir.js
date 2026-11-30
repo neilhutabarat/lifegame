@@ -24,7 +24,7 @@
   ];
   function rp(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
   function acak(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
-  function fh(S) { return g.KK_SEJARAH ? g.KK_SEJARAH.faktorHarga(S.hari) : 1; }
+  function fh(S) { return g.KK_SEJARAH ? g.KK_SEJARAH.fh(S) : 1; }
   function bulat(n, p) { return Math.round(n / p) * p; }
   function mnt(S) { return Math.floor(S.menit) % 1440; }
   function dow(n) { return KAL().tgl(n).dow; }

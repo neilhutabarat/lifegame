@@ -20,6 +20,7 @@
     { id: 'pertashop', nama: 'SPBU Mini Pertashop Resmi', modal: 450000000, labaBln: 23000000, ket: 'Jual Pertamax resmi di jalur kabupaten/desa, stabil tiap hari' },
     { id: 'minimarket', nama: 'Franchise Minimarket Modern (24 Jam)', modal: 850000000, labaBln: 46000000, ket: 'Arus kas ritel kencang & profesional, aset pasif kelas atas' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(FRANCHISE_LIST, ['modal', 'labaBln'], 'harga'); /* P196: harga ikut tahun game */
 
   var LUAR_NEGERI_LIST = [
     { id: 'kuching', nama: '🇲🇾 Road Trip Kuching (PLBN Entikong/Aruk)', biaya: 2800000, hari: 2, stamina: 38, sehat: 12, sosmed: 420, perluPaspor: true, perluMobil: false, ket: 'Lintas batas darat Kalbar–Sarawak, kuliner laksa & Waterfront Kuching' },
@@ -28,6 +29,7 @@
     { id: 'umrah', nama: '🕋 Ibadah Umrah 9 Hari (Makkah & Madinah)', biaya: 32000000, hari: 9, stamina: 65, sehat: 30, sosmed: 1500, perluPaspor: true, rohani: true, ket: 'Paket resmi Kemenag bintang 4 — hati damai, dosa & rasa bersalah 0%' },
     { id: 'haji', nama: '🕌 Daftar Porsi Haji Reguler (Kemenag)', biaya: 25000000, hari: 0, stamina: 15, sehat: 10, sosmed: 300, perluPaspor: false, daftarHaji: true, ket: 'Setoran awal BPIH resmi mendapat nomor porsi antrean Haji' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(LUAR_NEGERI_LIST, ['biaya'], 'harga'); /* P196: harga ikut tahun game */
 
   var DAYA_PLN = [
     { va: 900, nama: '900 VA (R1 Subsidi)', biayaNaik: 0, maksAlat: 2, ket: 'Rawan MCB jeglek kalau AC + kulkas + rice cooker nyala bareng' },
@@ -44,6 +46,7 @@
     { id: 'jam_omega', jenis: 'jam', nama: 'Omega Speedmaster Moonwatch', harga: 112000000, karisma: 28, naikThn: 0.08, ket: 'Jam tangan mewah Swiss, nilai koleksi naik ~8%/tahun' },
     { id: 'jam_rolex', jenis: 'jam', nama: 'Rolex Submariner Date Steel', harga: 215000000, karisma: 40, naikThn: 0.11, ket: 'Simbol puncak kesuksesan — nilai pasar sekunder naik ~11%/tahun' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(MEWAH_LIST, ['harga'], 'harga'); /* P196: harga ikut tahun game */
 
   var KULINER_MAP = {
     kalbar: [
@@ -121,6 +124,7 @@
       { id: 'kul_jus', nama: '🥤 Jus Alpukat / Jeruk Segar', harga: 14000, kenyang: 18, minum: 56, kalori: 210, sehat: true, ket: 'Vitamin alami penyegar tubuh & imunitas' }
     ]
   };
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) Object.keys(KULINER_MAP).forEach(function (kk) { window.KK_SEJARAH.daftar(KULINER_MAP[kk], ['harga'], 'harga'); }); /* P196 */
 
   /* ---------- Inisialisasi State ---------- */
   function siapkan(S) {
@@ -954,7 +958,7 @@
   }
   function beliAirTangki(S) {
     var R = siapkan(S);
-    var by = g.KK_UANG.bayarPilihan(S, 120000, 'Beli Air Bersih Mobil Tangki Darurat', S._metodeBayar || 'dompet');
+    var by = g.KK_UANG.bayarPilihan(S, g.KK_HARGA(S, 120000), 'Beli Air Bersih Mobil Tangki Darurat', S._metodeBayar || 'dompet');
     if (by !== true) return by;
     R.pdam.mati = false;
     return { ok: true, teks: '🚛 Mobil tangki air mengisi bak rumah (Rp120.000). Air lancar lagi!' };

@@ -347,6 +347,7 @@
     rehat: { nama: 'Rehat 2 jam', menit: 120, biaya: 0, stamina: 55 },
     penginapan: { nama: 'Penginapan (tidur 7 jam)', menit: 420, biaya: 250000, stamina: 100 }
   };
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(ISTIRAHAT, ['biaya'], 'harga'); /* P196: harga ikut tahun game */
   var DASAR = { perKm: 520, tetap: 25000, minimal: 50000, tambahLaut: 40000 };
 
   /* level kecepatan 1-4 normal (realistis); level 5 khusus Mode VVIP terbuka & tidak hujan */

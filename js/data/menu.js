@@ -24,6 +24,7 @@
     mie: { porsi: 1, nama: 'Mie goreng', takaran: '1 bungkus', harga: 3000, warna: '#e0a94c' },
     sosisTelur: { porsi: 1, nama: 'Sosis & telur', takaran: '1 porsi', harga: 5500, warna: '#c85a3a' }
   };
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(BAHAN, ['harga'], 'harga'); /* P196: harga ikut tahun game */
   /* barang yang dibeli (rancangan bagian "Bahan & harga pemasok"); isi dalam satuan stok: g, ml, atau buah.
      harga = harga tengah November 2026 untuk satu kemasan. ada = tempat belanja yang menjual. */
   var BARANG = {
@@ -44,6 +45,7 @@
     sosisTelur: { nama: 'Paket sosis & telur ayam', merek: 'Pasar / grosir', kemasan: '10 porsi', isi: 10, satuan: 'buah', harga: 55000, ada: ['pasar', 'grosir'] },
     wadahMakan: { nama: 'Box kertas cemilan + garpu', merek: 'Grosir kemasan', kemasan: '50 set', isi: 50, satuan: 'buah', harga: 35000, ada: ['grosir', 'online'] }
   };
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(BARANG, ['harga'], 'harga'); /* P196: harga ikut tahun game */
   var URUT_BARANG = ['kopi', 'uht', 'skm', 'gula', 'aren', 'cokelat', 'es', 'cupPlastik', 'cupKertas', 'gas', 'galon', 'kentang', 'tahu', 'mie', 'sosisTelur', 'wadahMakan'];
   /* satu tap bahan = berapa satuan stok. Air panas memakai air galon dan gas (biaya operasional, bukan HPP). */
   var TAP_STOK = { es: 150, air: 0, cupPlastik: 1, cupKertas: 1 };

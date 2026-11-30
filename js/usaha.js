@@ -20,6 +20,7 @@
     { nama: 'Dua kontainer + rooftop', biaya: 150000000, sewa: 4000000, listrik: 'token', kursi: 30, ramai: 3.2, hari: 5 },
     { nama: 'Ruko sewa', biaya: 30000000, sewaTahun: 60000000, listrik: 'token', kursi: 40, ramai: 4, hari: 5, butuhNib: true }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(TEMPAT, ['biaya', 'sewa', 'listrikBulan', 'sewaTahun'], 'harga'); /* P196: harga ikut tahun game */
   var ALAT = {
     grinder: { nama: 'Grinder listrik', harga: 1500000, tier: 1, ket: 'Racik lebih cepat, rasa lebih wangi' },
     espresso1: { nama: 'Mesin espresso 1 grup', harga: 8000000, tier: 2, ket: 'Membuka espresso dan foam untuk racik menu sendiri. Butuh listrik sendiri' },
@@ -29,6 +30,7 @@
     tv: { nama: 'TV untuk nobar', harga: 3500000, tier: 2, ket: 'Malam nonton bola jadi ramai' },
     wifi: { nama: 'Langganan wifi', harga: 350000, bulanan: true, tier: 2, ket: 'Mahasiswa betah lebih lama. Rp350.000 sebulan' }
   };
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(ALAT, ['harga'], 'harga'); /* P196: harga ikut tahun game */
   var WATT = { lampu: 0.1, kulkas: 0.1, freezer: 0.15, espresso: 0.45, ac: 1, tv: 0.1 }; /* kW rata-rata, perkiraan */
 
   function rp(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }

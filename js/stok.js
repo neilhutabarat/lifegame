@@ -15,6 +15,7 @@
     sales: { nama: 'Sales', kali: 1, bayar: ['tempo'], ongkos: 0, minimal: 300000, tempoHari: 14, denda: 0.05,
       ket: 'Sales distributor mampir Senin dan Kamis pukul 10.00–12.00. Bayar belakangan 14 hari, minimal pesanan Rp300.000.' }
   };
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(TEMPAT, ['ongkos', 'minimal'], 'harga'); /* P196 */
   var MELELEH_PER_JAM = 0.02;    /* setelan tahap 10: es di cool box */
   var UHT_TAHAN_HARI = 3;        /* susu UHT setelah dibuka, di kulkas */
   var STOK_AWAL = { kopi: 1000, uht: 6000, skm: 1960, gula: 2000, aren: 1000, cokelat: 0, es: 10000, cupPlastik: 100, cupKertas: 50, gas: 3000, galon: 19000, kentang: 1500, tahu: 20, mie: 20, sosisTelur: 15, wadahMakan: 50 }; /* setelan */

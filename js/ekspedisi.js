@@ -7,7 +7,7 @@
   var N = g.KK_NYATA, R = g.KK_RUTE, MOBIL = function () { return g.KK_MOBIL; };
   function rp(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
   function acak(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
-  function fh(S) { return g.KK_SEJARAH ? g.KK_SEJARAH.faktorHarga(S.hari) : 1; }
+  function fh(S) { return g.KK_SEJARAH ? g.KK_SEJARAH.fh(S) : 1; }
   var P_BALIK = 0.35, UNTUNG_MIN = 1.3;
   var KECEPATAN = { tol: 80, mulus: 55, bergelombang: 42, rusak: 28, tanah: 20 };
   var RISIKO_RUSAK = { tol: 0.004, mulus: 0.01, bergelombang: 0.03, rusak: 0.08, tanah: 0.14 };

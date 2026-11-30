@@ -4,6 +4,7 @@
   'use strict';
   var M = g.KK_MENU, KAL = g.KK_KAL, N = g.KK_NYATA;
   var BIAYA = { ulasanPalsu: 100000, iklanSeminggu: 350000, cekUang: 150000, endorse: [300000, 1000000, 5000000] }; /* perkiraan */
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar([BIAYA], ['ulasanPalsu', 'iklanSeminggu', 'cekUang'], 'harga'); /* P196 */
   var WARALABA = ['Kopi Kenangan', 'Janji Jiwa', 'Tomoro Coffee', 'Point Coffee'];
   var LOKAL = ['Warkop Pak Lubis', 'Kedai Kopi Senja', 'Kopi Tiam Asia', 'Warung Kopi Sidikalang', 'Kopi Kampus'];
 
@@ -25,7 +26,8 @@
   /* harga jual menu bisa diubah pemain */
   function terapkanHarga(S) {
     S.hargaMenu = S.hargaMenu || {};
-    M.MENU.forEach(function (m) { if (m.hargaAwal == null) m.hargaAwal = m.harga; m.harga = S.hargaMenu[m.id] || m.hargaAwal; });
+    var fhM = g.KK_SEJARAH && g.KK_SEJARAH.fh ? g.KK_SEJARAH.fh(S) : 1; /* P196: harga awal menu (basis 2026) mengikuti tahun game */
+    M.MENU.forEach(function (m) { if (m.hargaAwal == null) m.hargaAwal = m.harga; m.harga = S.hargaMenu[m.id] || (m.sendiri ? m.hargaAwal : Math.max(1000, Math.round(m.hargaAwal * fhM / 500) * 500)); });
   }
   function ubahHarga(S, id, d) {
     var m = M.MENU.filter(function (x) { return x.id === id; })[0];
@@ -255,6 +257,7 @@
     var k = N.kota.filter(function (x) { return x.id === S.kota; })[0], dasar = (m.hargaAwal || m.harga) * ((k && k.hargaKopi) || 1);
     var p = S.dunia ? S.dunia.pesaing.filter(function (x) { return x.jarak < 1.5 && x.jenis !== 'warkop'; }) : [];
     if (p.length) { var rata = p.reduce(function (t, x) { return t + x.harga; }, 0) / p.length; dasar *= 0.85 + 0.15 * (rata / 15000); }
+    if (!m.sendiri && g.KK_SEJARAH && g.KK_SEJARAH.fh) dasar *= g.KK_SEJARAH.fh(S); /* P196 */
     var t = Math.round(dasar / 500) * 500;
     return { tengah: t, min: Math.round(t * 0.88 / 500) * 500, maks: Math.round(t * 1.12 / 500) * 500 };
   }

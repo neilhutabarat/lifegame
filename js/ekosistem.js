@@ -60,6 +60,7 @@
     { id: 'kolam_koi', nama: 'Taman & Kolam Ikan Koi Teras', harga: 15000000, nilaiTambah: 18000000, ket: 'Menurunkan stres −10 setiap pagi & bikin keluarga makin betah' },
     { id: 'lantai2', nama: 'Renovasi Dak & Tambah Lantai 2', harga: 145000000, nilaiTambah: 195000000, ket: 'Nilai rumah melonjak +35%, tidur makin nyenyak & muat semua perabot' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(RENOVASI_LIST, ['harga', 'nilaiTambah'], 'harga'); /* P196: harga ikut tahun game */
 
   var HEWAN_LIST = [
     { id: 'kucing_kampung', nama: 'Kucing Kampung (Adopsi)', ikon: '🐱', harga: 50000, pakanMinggu: 45000, stresTurun: 6, bahagia: 4, lomba: false, ket: 'Lucu, manja & ramah kantong, meredakan penat di rumah' },
@@ -67,18 +68,21 @@
     { id: 'anjing_jaga', nama: 'Anjing Pintar Penjaga Rumah', ikon: '🐕', harga: 2500000, pakanMinggu: 150000, stresTurun: 9, bahagia: 7, lomba: false, ket: 'Setia menemani olahraga pagi & menjaga pekarangan rumah' },
     { id: 'murai_batu', nama: 'Burung Murai Batu Medan Gacor', ikon: '🐦', harga: 3500000, pakanMinggu: 110000, stresTurun: 8, bahagia: 6, lomba: true, ket: 'Kicauan merdu & BISA IKUT Lomba Kicau akhir pekan (hadiah Rp1,5jt–Rp8jt!)' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(HEWAN_LIST, ['harga', 'pakanMinggu'], 'harga'); /* P196: harga ikut tahun game */
 
   var KOSAN_PAKET = [
     { id: 'kos5', nama: 'Bangun Kos-Kosan 5 Pintu', pintu: 5, modal: 165000000, sewaPintu: 850000, ket: '5 kamar kos · Passive income ~Rp4,25jt/bln otomatis tgl 1!' },
     { id: 'kos10', nama: 'Bangun Kos-Kosan 10 Pintu', pintu: 10, modal: 310000000, sewaPintu: 950000, ket: '10 kamar kos AC/kipas · Passive income ~Rp9,5jt/bln!' },
     { id: 'kos20', nama: 'Kos Eksklusif 20 Pintu (2 Lantai)', pintu: 20, modal: 680000000, sewaPintu: 1250000, ket: '20 kamar full AC · Passive income sultan ~Rp25jt/bln!' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(KOSAN_PAKET, ['modal', 'sewaPintu'], 'harga'); /* P196: harga ikut tahun game */
 
   var MODIF_PART = [
     { id: 'shock_ohlins', nama: 'Shockbreaker RCB / Ohlins', hargaMotor: 2400000, hargaMobil: 6800000, ket: 'Bantingan empuk anti-lubang · +rating penumpang & kenyamanan!' },
     { id: 'lampu_biled', nama: 'Lampu Utama BILED Proyektor', hargaMotor: 1450000, hargaMobil: 3800000, ket: 'Sorot lampu super terang menembus hujan deras & malam hari!' },
     { id: 'cvt_boreup', nama: 'Upgrade CVT / Remap ECU Harian', hargaMotor: 1650000, hargaMobil: 4500000, ket: 'Akselerasi lebih enteng & waktu tempuh perjalanan lebih cepat 10%' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(MODIF_PART, ['hargaMotor', 'hargaMobil'], 'harga'); /* P196: harga ikut tahun game */
   var WARNA_CAT = [
     { id: 'standar', nama: 'Cat Pabrikan', hex: null, harga: 0 },
     { id: 'merah', nama: 'Merah Ferrari', hex: '#d32f2f', harga: 850000 },
@@ -88,6 +92,7 @@
     { id: 'hijau', nama: 'Hijau Army', hex: '#2e5939', harga: 950000 },
     { id: 'kuning', nama: 'Kuning Sport', hex: '#f2b705', harga: 950000 }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(WARNA_CAT, ['harga'], 'harga'); /* P196: harga ikut tahun game */
 
   function siapkan(S) {
     if (!S) return S;
@@ -558,14 +563,14 @@
     if (!e.kosan) return 'Belum memiliki usaha Kos-kosan.';
     if (aksi === 'wifi') {
       if (e.kosan.wifi) return 'WiFi Kos sudah terpasang.';
-      var byW = UANG.bayarPilihan(S, 3500000, 'Pasang WiFi Mesh Kos-kosan', S._metodeBayar || 'bank');
+      var byW = UANG.bayarPilihan(S, g.KK_HARGA(S, 3500000), 'Pasang WiFi Mesh Kos-kosan', S._metodeBayar || 'bank');
       if (byW !== true) return byW;
       e.kosan.wifi = true;
       return { ok: true, teks: '📶 WiFi Kos terpasang! Harga sewa tiap pintu naik +15% & anak kos makin betah.' };
     }
     if (aksi === 'perbaiki') {
       if (!e.kosan.rusak) return 'Kondisi bangunan kos sedang bagus.';
-      var byR = UANG.bayarPilihan(S, 1500000, 'Perbaiki Atap Bocor & Keran Kos', S._metodeBayar || 'bank');
+      var byR = UANG.bayarPilihan(S, g.KK_HARGA(S, 1500000), 'Perbaiki Atap Bocor & Keran Kos', S._metodeBayar || 'bank');
       if (byR !== true) return byR;
       e.kosan.rusak = false;
       return { ok: true, teks: '🔧 Genteng bocor & keran kos selesai diperbaiki! Pendapatan sewa kembali 100%.' };
@@ -841,9 +846,9 @@
       });
     }
     /* 8. Kejadian Viral Sosial Media (~2%/hari) */
-    if (Math.random() < 0.022 && S.dunia && S.dunia.sosmed) {
+    if (Math.random() < 0.008 && S.dunia && S.dunia.sosmed) { /* P196: viral jarang (sekitar 3x setahun), apresiasi ikut harga tahun game */
       if (e.reputasi >= 55 && Math.random() < 0.72) {
-        var fBaru = 400 + Math.floor(Math.random() * 1400), bonusV = 1250000;
+        var fBaru = 400 + Math.floor(Math.random() * 1400), bonusV = g.KK_HARGA ? g.KK_HARGA(S, 1250000) : 1250000;
         S.dunia.sosmed.ig = (S.dunia.sosmed.ig || 0) + fBaru;
         S.dunia.sosmed.viralSampai = nBaru + 4;
         e.reputasi = Math.min(100, e.reputasi + 12);
@@ -891,9 +896,12 @@
     if (tB.y !== tL.y) {
       var SJ = g.KK_SEJARAH, infNyata = SJ ? SJ.inflasiTahun(tB.y - 1) : null, umpNyata = SJ ? SJ.umpTahun(tB.y) : null;
       var infBaru = infNyata != null ? infNyata : 0.025 + Math.random() * 0.01;
-      e.inflasi = Math.round((e.inflasi || 1) * (1 + infBaru) * 1000) / 1000;
       var naikUmk = umpNyata != null ? umpNyata : 0.04 + Math.random() * 0.03;
-      e.umkMult = Math.round((e.umkMult || 1) * (1 + naikUmk) * 1000) / 1000;
+      /* P196: sampai Nov 2026 harga dan upah mengikuti data sejarah (KK_SEJARAH.terapkan); indeks game baru berjalan sesudahnya */
+      if (!(SJ && nBaru <= SJ.AKHIR_NYATA)) {
+        e.inflasi = Math.round((e.inflasi || 1) * (1 + infBaru) * 1000) / 1000;
+        e.umkMult = Math.round((e.umkMult || 1) * (1 + naikUmk) * 1000) / 1000;
+      }
       kabar.push('📊 Ekonomi ' + tB.y + ': Inflasi tahunan +' + (infBaru * 100).toFixed(1) + '% & UMK resmi naik +' + (naikUmk * 100).toFixed(1) + '%!');
       if (tB.y % 5 === 4 || tB.y % 5 === 0) {
         e.pemiluTahun = tB.y;

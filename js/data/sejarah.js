@@ -57,21 +57,71 @@
   /* pengali harga untuk hari n relatif harga katalog (Nov 2026). Tahap berikutnya dipakai untuk kendaraan dkk. */
   function faktorHarga(n) { return ihk(Math.min(n, AKHIR_NYATA)) / ihk(AKHIR_NYATA); }
 
-  /* Sesuaikan harga katalog (basis Nov 2026) ke tahun game: kendaraan baru/bekas, kos, makan. Idempoten, dasar disimpan sekali. */
+  /* P196: faktor upah (UMP nasional, berlaku tiap 1 Januari) relatif upah 2026. Katalog gaji/UMK berbasis 2026. */
+  function faktorUpah(n) {
+    if (n > AKHIR_NYATA) return 1;
+    var y = new Date(Math.max(n, dn(2020, 1, 1)) * HARI).getUTCFullYear(), f = 1;
+    for (var t = y + 1; t <= 2026; t++) f *= 1 + (UMP[t] || 0) / 100;
+    return 1 / f;
+  }
+  /* P196: kenaikan tarif cukai hasil tembakau (rata-rata, PMK) dan perkiraan terusan ke harga eceran 85% */
+  var CUKAI = { 2021: 12.5, 2022: 12, 2023: 10, 2024: 10, 2025: 0, 2026: 0 };
+  function faktorRokok(n) {
+    if (n > AKHIR_NYATA) return 1;
+    var y = new Date(Math.max(n, dn(2020, 1, 1)) * HARI).getUTCFullYear(), f = 1;
+    for (var t = y + 1; t <= 2026; t++) f *= 1 + (CUKAI[t] || 0) * 0.85 / 100;
+    return 1 / f;
+  }
+  /* faktor harga untuk state S: sejarah sampai 19 Nov 2026, sesudahnya mengikuti indeks inflasi game */
+  function fh(S) { if (!S || S.hari == null) return 1; return S.hari > AKHIR_NYATA ? ((S.eko && S.eko.inflasi) || 1) : faktorHarga(S.hari); }
+  function fu(S) { if (!S || S.hari == null) return 1; return S.hari > AKHIR_NYATA ? ((S.eko && S.eko.umkMult) || 1) : faktorUpah(S.hari); }
+
+  /* Katalog berharga basis Nov 2026 yang ikut disesuaikan. Modul mendaftarkan katalog lokalnya lewat daftar(). */
+  var DAFTAR = [];
+  function daftar(wadah, kunci, jenis) { if (wadah) DAFTAR.push({ w: wadah, k: kunci || ['harga'], j: jenis || 'harga' }); terakhir = null; }
+  (g.KK_SKALA_ANTRE || []).forEach(function (x) { DAFTAR.push({ w: x[0], k: x[1] || ['harga'], j: x[2] || 'harga' }); });
+  function langkah(v) { v = Math.abs(v); return v < 100 ? 0.5 : v < 1000 ? 5 : v < 10000 ? 100 : v < 100000 ? 500 : v < 1e6 ? 1000 : v < 1e8 ? 50000 : 500000; }
+  function aturNilai(o, kunci, f, bulat) {
+    if (!o || typeof o[kunci] !== 'number') return; var d = '_d_' + kunci; if (o[d] == null) o[d] = o[kunci];
+    if (o[d] === 0) return; var st = bulat || langkah(o[d]);
+    o[kunci] = Math.max(st, Math.round(o[d] * f / st) * st);
+  }
+  function tiapIsi(w, fn) { if (Array.isArray(w)) w.forEach(function (x) { if (x && typeof x === 'object') fn(x); }); else if (w && typeof w === 'object') Object.keys(w).forEach(function (k) { if (w[k] && typeof w[k] === 'object' && !Array.isArray(w[k])) fn(w[k]); }); }
+
+  /* Sesuaikan harga katalog (basis Nov 2026) ke tahun game. Idempoten, dasar disimpan sekali. */
   var terakhir = null;
   function terapkan(S) {
     var N = g.KK_NYATA; if (!N || !S || S.hari == null) return;
-    var f = Math.round(faktorHarga(S.hari) * 1000) / 1000; if (f === terakhir) return; terakhir = f;
-    function atur(o, kunci, bulat) {
-      if (o[kunci] == null) return; var d = '_d_' + kunci; if (o[d] == null) o[d] = o[kunci];
-      o[kunci] = Math.round(o[d] * f / bulat) * bulat;
-    }
+    var f = Math.round(fh(S) * 1000) / 1000, fw = Math.round(fu(S) * 1000) / 1000, fr = Math.round((S.hari > AKHIR_NYATA ? f : faktorRokok(S.hari)) * 1000) / 1000;
+    if (S.eko && S.hari <= AKHIR_NYATA) { S.eko.umkMult = fw; S.eko.inflasi = 1; }
+    var kunciT = f + '|' + fw + '|' + fr + '|' + DAFTAR.length; if (kunciT === terakhir) return; terakhir = kunciT;
+    function atur(o, kunci, bulat) { aturNilai(o, kunci, f, bulat); }
+    function aturL(w, kunci, faktor) { tiapIsi(w, function (o) { kunci.forEach(function (k) { aturNilai(o, k, faktor); }); }); }
     (N.motor || []).forEach(function (o) { atur(o, 'harga', 50000); });
     (N.mobil || []).forEach(function (o) { atur(o, 'harga', 500000); });
     (N.motorBekas || []).forEach(function (o) { atur(o, 'min', 100000); atur(o, 'maks', 100000); });
     (N.mobilBekas || []).forEach(function (o) { atur(o, 'min', 500000); atur(o, 'maks', 500000); });
-    (N.kota || []).forEach(function (o) { atur(o, 'kos', 25000); atur(o, 'makan', 500); });
+    (N.kota || []).forEach(function (o) { atur(o, 'kos', 25000); atur(o, 'makan', 500); aturNilai(o, 'umk', fw, 1000); });
+    /* P196: kebutuhan harian, jasa, sekolah, properti, perawatan kendaraan, angkutan, rokok, gaji pasangan */
+    aturL(N.makanan, ['harga'], f); aturL(N.minuman, ['harga'], f); aturL(N.barangRumah, ['harga', 'sewaHarian'], f);
+    aturL(N.paketData && N.paketData.kuota, ['harga'], f); if (N.paketData && N.paketData.wifiRumah) { aturNilai(N.paketData.wifiRumah, 'pasang', f); aturNilai(N.paketData.wifiRumah, 'hargaBulan', f); }
+    aturL(N.aksesoris, ['harga'], f); aturL(N.apotek, ['harga'], f); aturL(N.pasarPokok, ['harga'], f);
+    if (N.rentalPsConfig) { ['hargaTvUnit', 'gajiPenjaga', 'modalStokMinum', 'hargaJualMinum'].forEach(function (k) { aturNilai(N.rentalPsConfig, k, k === 'gajiPenjaga' ? fw : f); }); aturL(N.rentalPsConfig.lokasi, ['sewaBulan', 'biayaBuka'], f); if (N.rentalPsConfig.tarifDefault) Object.keys(N.rentalPsConfig.tarifDefault).forEach(function (k) { aturNilai(N.rentalPsConfig.tarifDefault, k, f); }); }
+    aturL(N.rumahTangga, ['dasar', 'perAnak'], f); aturL(N.pendidikanPasangan, ['ukt'], f); aturL(N.sekolahAnak, ['pangkal', 'spp'], f);
+    aturL(N.aktivitasAkhirPekan, ['biaya'], f); aturL(N.kerjaPasangan, ['gaji'], fw);
+    if (N.makanOjol) aturNilai(N.makanOjol, 'ongkir', f); if (N.kurir) { aturNilai(N.kurir, 'dasar', f); aturNilai(N.kurir, 'perKm', f); }
+    if (typeof N.ojekKos === 'number') { if (N._d_ojekKos == null) N._d_ojekKos = N.ojekKos; N.ojekKos = Math.round(N._d_ojekKos * f / 500) * 500; }
+    if (N.asetUsaha) Object.keys(N.asetUsaha).forEach(function (k) { aturNilai(N.asetUsaha, k, f); });
+    if (N.properti) { aturNilai(N.properti, 'jasaPindahan', f); if (N.properti.kota) tiapIsi(N.properti.kota, function (o) { ['subsidi', 'komersial', 'mewah', 'tanahM2'].forEach(function (k) { aturNilai(o, k, f); }); }); }
+    [N.rawat, N.rawatMobil].forEach(function (r) { if (!r) return; ['oli', 'servis'].forEach(function (k) { aturNilai(r, k, f); }); if (r.banHarga) Object.keys(r.banHarga).forEach(function (k) { aturNilai(r.banHarga, k, f); }); });
+    if (N.bisnisMobil) { if (N.bisnisMobil.ruteTravel) Object.keys(N.bisnisMobil.ruteTravel).forEach(function (k) { aturL(N.bisnisMobil.ruteTravel[k], ['ongkos'], f); }); aturL(N.bisnisMobil.angkutan, ['bayar'], f); }
+    aturL(N.rokokLegal, ['harga', 'eceran'], fr); if (N.rokokIlegal) Object.keys(N.rokokIlegal).forEach(function (k) { aturL(N.rokokIlegal[k], ['harga', 'eceran'], fr); });
+    /* katalog modul (salon, pakaian, hotel, wisata, bahan kopi, peralatan, dll.) */
+    DAFTAR.forEach(function (x) { aturL(x.w, x.k, x.j === 'upah' ? fw : x.j === 'rokok' ? fr : f); });
+    if (g.KK_DUNIA && g.KK_DUNIA.terapkanHarga && S.dunia) g.KK_DUNIA.terapkanHarga(S);
   }
 
-  g.KK_SEJARAH = { terapkan: terapkan, bbm: bbm, inflasiTahun: inflasiTahun, umpTahun: umpTahun, ihk: ihk, faktorHarga: faktorHarga, AKHIR_NYATA: AKHIR_NYATA };
+  /* P196: harga satuan basis Nov 2026 menjadi harga di tahun game, dibulatkan wajar */
+  g.KK_HARGA = function (S, n) { var st = langkah(n); return Math.max(st, Math.round(n * fh(S) / st) * st); };
+  g.KK_SEJARAH = { daftar: daftar, fh: fh, fu: fu, faktorUpah: faktorUpah, faktorRokok: faktorRokok, terapkan: terapkan, bbm: bbm, inflasiTahun: inflasiTahun, umpTahun: umpTahun, ihk: ihk, faktorHarga: faktorHarga, AKHIR_NYATA: AKHIR_NYATA };
 })(typeof window !== 'undefined' ? window : globalThis);

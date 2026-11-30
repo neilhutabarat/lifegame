@@ -44,11 +44,12 @@
     if (P.kota[id]) return P.kota[id];
     var rk = g.KK_RUTE && g.KK_RUTE.kota && g.KK_RUTE.kota[id];
     var sk = KOTA_EXTRA[id] ? KOTA_EXTRA[id].skala : (rk ? (rk.tema === 'metropolis' ? 1.45 : rk.tema === 'kotaBesar' ? 1.15 : 0.95) : 1.0);
+    var fP = g.KK_SEJARAH && g.KK_SEJARAH.fh ? g.KK_SEJARAH.fh(S) : 1; /* P196: harga rumah dan tanah mengikuti tahun game */
     return {
-      subsidi: id === 'jakarta' ? 185e6 : 166e6,
-      komersial: Math.round(450e6 * sk / 10e6) * 10e6,
-      mewah: Math.round(2400e6 * sk / 50e6) * 50e6,
-      tanahM2: Math.round(1000000 * sk / 100000) * 100000,
+      subsidi: Math.round((id === 'jakarta' ? 185e6 : 166e6) * fP / 1e6) * 1e6,
+      komersial: Math.round(450e6 * sk * fP / 10e6) * 10e6,
+      mewah: Math.round(2400e6 * sk * fP / 50e6) * 50e6,
+      tanahM2: Math.round(1000000 * sk * fP / 100000) * 100000,
       jarak: { subsidi: 13, komersial: 6, mewah: 4 }
     };
   }
@@ -74,6 +75,7 @@
     { id: 'kompor_set', nama: 'Kompor Tanam + Kitchen Set', harga: 4800000, kat: 'Dapur', sync: 'kompor' },
     { id: 'mesincuci_fl', nama: 'Mesin Cuci Front Loading', harga: 3800000, kat: 'Elektronik', sync: 'mesincuci' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(PERABOT_RUANG, ['harga'], 'harga'); /* P196: harga ikut tahun game */
   function sinkronRumahUtama(S) {
     var list = (S.properti && S.properti.daftarRumah) || [];
     var huni = list.filter(function (x) { return x.dihuni; })[0];
@@ -120,7 +122,7 @@
   function hitungTagihanAir(S, tipe) {
     var dasar = tipe === 'mewah' ? 240000 : tipe === 'komersial' ? 115000 : 65000;
     var jmlOrang = 1 + (S.keluarga ? S.keluarga.length : 0);
-    return dasar + jmlOrang * 20000;
+    var tA = dasar + jmlOrang * 20000; return g.KK_HARGA ? g.KK_HARGA(S, tA) : tA;
   }
   function bayarAir(S, idx) {
     var list = daftarRumah(S);

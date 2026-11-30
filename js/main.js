@@ -2764,7 +2764,7 @@
         var mId = DIRI.merekHpResmi ? DIRI.merekHpResmi(g) : '';
         if (mId !== hpSub) return false;
         var rilisG = +(g.tahunRilis || g.tahun || 2020), sudahPunya = !!(S.gadget && S.gadget[g.id]);
-        if (!sudahPunya && rilisG > thnKini) return false;
+        if (!sudahPunya && (rilisG > thnKini || (rilisG === thnKini && +(g.bulanRilis || 1) > blnKini))) return false; /* P196: belum rilis bulan ini */
         if (thnHpFilter === 'kini' && rilisG !== thnKini) return false;
         if (thnHpFilter === 'lalu' && rilisG !== thnKini - 1) return false;
         return true;
@@ -3495,7 +3495,7 @@
     if (sub === 'ekonomi') {
       var ord = EKO.infoOrdal(S), tE = KAL.tgl(S.hari);
       return kepalaSub('💵 Valas USD, Utang Teman, Pajak & Museum', 'Kurs Harian · Ordal · SPT · Biografi Hidup', 'aksi:layananSub:') + pesanApp() +
-        '<div class="kartu-hero" style="background:linear-gradient(135deg,#0d47a1,#1565c0)"><small>Kurs Dolar · Inflasi ' + Math.round(((e.inflasi || 1) - 1) * 100) + '% · UMK ×' + (e.umkMult || 1).toFixed(2) + '</small>' +
+        '<div class="kartu-hero" style="background:linear-gradient(135deg,#0d47a1,#1565c0)"><small>Kurs Dolar · Inflasi ' + (window.KK_SEJARAH && S.hari <= window.KK_SEJARAH.AKHIR_NYATA ? ((window.KK_SEJARAH.inflasiTahun(KAL.tgl(S.hari).y) || 0) * 100).toFixed(2).replace('.', ',') + '% (BPS ' + KAL.tgl(S.hari).y + ')' : Math.round(((e.inflasi || 1) - 1) * 100) + '% sejak 2026') + ' · UMK ' + rupiahPendek(kotaIni().umk || 0) + '</small>' +
         '<b>$1 USD = ' + rupiah(e.kursUsd) + ' · Saldo: $' + (e.tabunganUsd || 0).toLocaleString('id-ID') + '</b></div>' +
         '<div class="chip-baris" style="margin-bottom:10px"><button type="button" class="chip-tombol pilih" data-aksi="valasUsd:beli|100">💵 Beli $100</button>' +
         '<button type="button" class="chip-tombol pilih" data-aksi="valasUsd:beli|500">💵 Beli $500</button>' +
@@ -3560,7 +3560,7 @@
     return '<details class="kartu-lipat"><summary>📊 Ekonomi ' + esc(k.nama || RUTE.nama(id)) + (id !== S.kota ? ' (luar domisili)' : '') + '</summary><ul class="daftar angka">' +
       '<li><span>Nasi bungkus</span><b>' + rupiah(k.makan) + (tp > 0 ? ' (+' + Math.round(tp * 100) + '% daerah terpencil)' : '') + '</b></li>' +
       '<li><span>Sewa kos sebulan</span><b>' + rupiah(k.kos) + '</b></li>' +
-      '<li><span>UMK</span><b>' + rupiah(Math.round((k.umk || 0) * ((S.eko && S.eko.umkMult) || 1))) + '</b></li>' +
+      '<li><span>UMK</span><b>' + rupiah(Math.round(k.umk || 0)) + '</b></li>' +
       '<li><span>Penduduk</span><b>' + (W && W.formatPenduduk ? W.formatPenduduk(pend) : pend) + '</b></li>' +
       '<li><span>Keramaian order</span><b>' + lblR + '</b></li>' +
       (fp ? '<li><span>Order ekspedisi per hari</span><b>sekitar ' + fp.order + ' · tarif ' + (fp.tarif >= 1.02 ? 'tinggi (sedikit armada)' : fp.tarif <= 0.98 ? 'rendah (banyak pesaing)' : 'wajar') + '</b></li>' : '') +
@@ -6057,6 +6057,7 @@
     { id: 'hotel3', nama: 'Hotel Bintang 3', varian: 'hotel', biaya: 350000, diRumah: false, ket: 'Nyaman & privat · Rp350.000' },
     { id: 'hotel5', nama: 'Hotel Bintang 5 Mewah', varian: 'hotel', biaya: 1200000, diRumah: false, ket: 'Mewah & romantis · Rp1.200.000' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(LOKASI_HB, ['biaya'], 'harga'); /* P196: harga ikut tahun game */
   function daftarCalonHb() {
     var pg = (S.profil && S.profil.gender) || 'cowok', out = [];
     (S.keluarga || []).forEach(function (kl) {
@@ -6231,7 +6232,7 @@
     if (!target) return toast('Penerima tidak ditemukan.', 2000);
     var balikApp = targetJenis === 'teman' ? 'teman' : 'keluarga', thnHad = KAL.tgl(S.hari).y;
     var hKat = app.hadiahKat || 'semua';
-    var semuaHad = (DIRI.KATALOG_HADIAH || []).filter(function (it) { return (it.tahun || 2023) <= thnHad; });
+    var semuaHad = (DIRI.KATALOG_HADIAH || []).filter(function (it) { return (it.tahun || 2023) <= thnHad && (!it.sampai || it.sampai >= thnHad); });
     var katsH = [['semua', 'Semua']];
     semuaHad.forEach(function (it) { if (!katsH.some(function (k) { return k[0] === it.kat; })) katsH.push([it.kat, it.kat]); });
     var listHad = semuaHad.filter(function (it) { return hKat === 'semua' || it.kat === hKat; });
@@ -8746,6 +8747,7 @@
     { id: 'rok_lipit', kat: 'bawahan', jenis: 'bawahan', kode: 'rok', warna: '#312e81', nama: 'ZARA Pleated Midi Skirt Navy', harga: 359000, ket: 'Rok lipit rapi & modis' },
     { id: 'rok_hitam', kat: 'bawahan', jenis: 'bawahan', kode: 'rok', warna: '#1e1b24', nama: 'Mango A-Line Mini Skirt Black', harga: 329000, ket: 'Rok hitam elegan mudah dipadukan' }
   ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(TOKO_BAJU_DISTRO, ['harga'], 'harga'); /* P196: harga ikut tahun game */
   var lemariPreviewId = null;
   function sinkronTampilan() {
     if (!S.profil) S.profil = {};
@@ -8910,6 +8912,8 @@
     }
     return kabar;
   }
+  /* P196: kait uji otomatis, hanya aktif bila URL memuat ?uji=1 */
+  if (/[?&]uji=1\b/.test(location.search)) window.__KK = { S: function () { return S; }, besok: function (b) { return besok(b); }, lompat: function (m) { return lompatWaktu(m); }, aksiHP: function (n, v) { return aksiHP(n, v); }, aksiDiri: function (n, v) { return aksiDiri(n, v); } };
   function aksiPesanan(nama, id) {
     var r, kabar;
     if (nama === 'terima') r = ANTAR.terima(S, id);
@@ -9253,9 +9257,9 @@
       var nowM = (S.hari || 0) * 1440 + Math.floor(S.menit || 0);
       if (!S._autoEdMenit || nowM - S._autoEdMenit >= 15) {
         S._autoEdMenit = nowM;
-        var bEd = UANG.bayarPilihan(S, 12000, 'Auto Energy Drink (Ngojek)', 'dompet');
-        if (bEd !== true) bEd = UANG.bayarPilihan(S, 12000, 'Auto Energy Drink (Ngojek)', 'bank');
-        if (bEd !== true) bEd = UANG.bayarPilihan(S, 12000, 'Auto Energy Drink (Ngojek)', 'ewallet');
+        var bEd = UANG.bayarPilihan(S, window.KK_HARGA(S, 12000), 'Auto Energy Drink (Ngojek)', 'dompet');
+        if (bEd !== true) bEd = UANG.bayarPilihan(S, window.KK_HARGA(S, 12000), 'Auto Energy Drink (Ngojek)', 'bank');
+        if (bEd !== true) bEd = UANG.bayarPilihan(S, window.KK_HARGA(S, 12000), 'Auto Energy Drink (Ngojek)', 'ewallet');
         if (bEd === true) {
           S.hariIni.pribadi = (S.hariIni.pribadi || 0) + 12000;
           var rEdAuto = DIRI.minumEnergi ? DIRI.minumEnergi(S, 'energikaleng', true) : null;
