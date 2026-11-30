@@ -7437,7 +7437,7 @@
     else if (nama === 'istirahat') r = DIRI.istirahat(S, nilai);
     else if (nama === 'tidurMalam') return tidurMalam();
     else if (nama === 'bangun') { S.diri.bangun = Math.max(240, Math.min(720, S.diri.bangun + +nilai)); perbaruiAksi(); return; }
-    else if (nama === 'pulang') { tutupLembar(); return pindah('kos', true); }
+    else if (nama === 'pulang') { var rjA = window.KK_SG && window.KK_SG.rumahJauh(S); if (rjA) return toast(rjA, 3600); tutupLembar(); return pindah('kos', true); }
     else if (nama === 'narik') return mulaiNarik();
     else if (nama === 'gocar') return mulaiNarik('gojek', 'mobil');
     else if (nama === 'travel') return mulaiTravel();
@@ -9230,6 +9230,7 @@
     };
     if ($('b-home')) $('b-home').onclick = function () {
       if (!S) return;
+      var rjSg = window.KK_SG && S.diri.posisi !== 'kos' && window.KK_SG.rumahJauh(S); if (rjSg) return toast(rjSg, 3600);
       if (S.kerjaRun) return toast('Sedang bekerja di kantor sampai pukul ' + (S.kerjaRun.pulang || 17) + '.00.', 2000);
       if (S.travel && S.travel.aktif) return toast(S.travel.di === S.kota && S.travel.status === 'tunggu' ? 'Tekan Selesai di panel travel dulu.' : 'Kamu sedang travel di ' + RUTE.nama(S.travel.di) + '. Selesaikan dulu perjalanannya.', 2400);
       if (S.diri.posisi === 'kos') {
@@ -9414,7 +9415,7 @@
       if ((b = e.target.closest('[data-trv]'))) { var tv = b.dataset.trv.split(':'); return aksiTravel(tv[0], tv.slice(1).join(':')); }
       if ((b = e.target.closest('[data-hud]'))) { var hu = b.dataset.hud.split(':'); return aksiHud(hu[0], hu.slice(1).join(':')); }
       if ((b = e.target.closest('[data-besok]'))) return besok();
-      if ((b = e.target.closest('[data-pulang]'))) { tutupLembar(); return pindah('kos', true); }
+      if ((b = e.target.closest('[data-pulang]'))) { var rjB = window.KK_SG && window.KK_SG.rumahJauh(S); if (rjB) return toast(rjB, 3600); tutupLembar(); return pindah('kos', true); }
       if ((b = e.target.closest('[data-diri]'))) { var dd = b.dataset.diri.split(':'); return aksiDiri(dd[0], dd.slice(1).join(':')); }
       if ((b = e.target.closest('[data-psn]'))) { var ps = b.dataset.psn.split(':'); return aksiPesanan(ps[0], ps.slice(1).join(':')); }
       if ((b = e.target.closest('[data-app]'))) {

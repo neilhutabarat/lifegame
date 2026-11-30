@@ -151,6 +151,13 @@
     var l = g.KK_OJEK && g.KK_OJEK.lokasiSekarang ? g.KK_OJEK.lokasiSekarang(S) : null;
     return !!(l && l.kabId && String(l.kabId).indexOf('sg_') === 0);
   }
+  /* sedang di Singapura tetapi rumah/basecamp masih di Indonesia → tombol Rumah tidak boleh menyetir 700 km */
+  function rumahJauh(S) {
+    if (!diSingapura(S)) return null;
+    var r = g.KK_OJEK && g.KK_OJEK.lokasiRumah ? g.KK_OJEK.lokasiRumah(S) : null;
+    if (r && r.kabId && String(r.kabId).indexOf('sg_') === 0) return null;
+    return '🏠 Rumahmu ada di Indonesia, jauh dari Singapura. Untuk pulang pakai Layanan Warga → Imigrasi → Pulang ke Indonesia (atau pindahkan domisili ke Singapura lewat Info Lokasi).';
+  }
   function bayarMrt(S, km) {
     var E = g.KK_EKO, tarif = tarifMrt(S, km);
     var by = E.bayarSgd(S, tarif, 'MRT/Bus ' + km.toFixed(1) + ' km');
@@ -180,7 +187,7 @@
     HARI_VISA: HARI_VISA, TIKET_SG: TIKET_SG, BAN_HARI: BAN_HARI, AMBANG: AMBANG, TAWARAN: TAWARAN,
     siapkan: siapkan, ambang: ambang, masuk: masuk, keluar: keluar, ajukanPass: ajukanPass,
     SEWA: SEWA, INFO_ATURAN: INFO_ATURAN, sewa: sewa, berhentiSewa: berhentiSewa,
-    tarifMrt: tarifMrt, diSingapura: diSingapura, bayarMrt: bayarMrt,
+    tarifMrt: tarifMrt, diSingapura: diSingapura, rumahJauh: rumahJauh, bayarMrt: bayarMrt,
     larangOjol: larangOjol, gantiHari: gantiHari, deportasi: deportasi
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -217,6 +217,7 @@
 
     /* Validasi SEMUA syarat moda perjalanan SEBELUM memotong uang tiket feri, stamina, atau BBM! */
     var diSg = g.KK_SG && g.KK_SG.diSingapura(S);
+    if (diSg && tj.aksi === 'pulang') { var rjS = g.KK_SG.rumahJauh(S); if (rjS) return rjS; }
     var tujSg = !!(tj.titik && String(tj.titik.kabId || '').indexOf('sg_') === 0);
     if (cara === 'mrt') {
       if (!diSg) return 'MRT/Bus hanya untuk perjalanan di dalam Singapura.';
