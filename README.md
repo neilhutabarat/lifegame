@@ -149,3 +149,4 @@ P119. Foto profil cowok: kepala (rahang tegas, mata tajam) & rambut berlapis has
 P120. Karakter di kanvas (rumah, jalan, lemari) memakai rambut trace yang sama dengan foto profil (cewek 9 model, cowok 5 variasi), dengan lapisan bayangan & kilau
 P121. Kanvas: kilau rambut trace dirapikan; lengan & kaki karakter diberi bayangan sisi dan lekuk otot
 P122. Badan karakter kanvas: gradasi bayangan sisi, lipatan baju, dan garis otot dada/perut cowok yang makin jelas seiring latihan gym
+P123. Foto profil: pilihan mata/alis/hidung/mulut kini mengubah ukuran & posisi fitur wajah (cewek & cowok) sehingga NPC lebih beragam; mata sipit cewek memakai mata trace

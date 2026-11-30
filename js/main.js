@@ -7650,6 +7650,10 @@
     if (isBoy && RAMBUT_CEWEK_ONLY.indexOf(gayaR) >= 0) gayaR = 'rapi';
     if (!isBoy && RAMBUT_COWOK_ONLY.indexOf(gayaR) >= 0) gayaR = 'panjang';
     var gayaM = typeof tp.mata === 'number' ? ['cerah', 'lembut', 'cerah', 'sipit', 'cerah', 'tajam'][tp.mata % 6] : (tp.mata || 'cerah');
+    var vId = function (v, mul) { return typeof v === 'number' ? ((v % 30) + 30) % 30 : ((h >>> 3) * mul) % 30; };
+    var nM = vId(tp.mata, 7), nA = vId(tp.alis, 11), nN = vId(tp.hidung, 13), nB = vId(tp.mulut, 17);
+    var eSx = 0.9 + 0.04 * (nM % 6), eSy = 0.78 + 0.07 * (Math.floor(nM / 5) % 6), eDy = (((nM * 7) % 5) - 2) * 0.3;
+    var bMw = 0.85 + 0.07 * (Math.floor(nB / 6) % 5), bDy = ((nB % 3) - 1) * 0.3;
     var gayaB = typeof tp.mulut === 'number' ? ['senyum', 'lebar', 'kalem', 'kalem', 'smirk', 'mungil'][tp.mulut % 6] : (tp.mulut || 'senyum');
     var aks = tp.aksesori || 'none';
     if (!isBoy && (aks === 'kumis_tipis' || aks === 'jenggot_rapi')) aks = 'none';
@@ -7694,9 +7698,9 @@
     var alisStroke = isBoy ? (tp.alis === 'tebal' ? '1.85' : tp.alis === 'tipis' ? '0.95' : '1.4') : (tp.alis === 'tebal' ? '1.3' : tp.alis === 'tipis' ? '0.65' : '0.9');
     var mataSvg = isBoy
       ? '<path d="M22.2 28.5 Q26 27.2 29.4 28.4 M34.6 28.4 Q38 27.2 41.8 28.5" fill="none" stroke="' + ramHex + '" stroke-width="' + alisStroke + '" stroke-linecap="round"/>'
-      : '<path d="M19.8 24.6 Q23.2 22.8 27.4 23.8 M36.6 23.8 Q40.8 22.8 44.2 24.6" fill="none" stroke="' + ramHex + '" stroke-width="0.45" stroke-linecap="round" opacity="0.4"/>';
-    if (!isBoy && gayaM !== 'sipit') {
-      mataSvg += matiAnimeCewek(gradId, mataHex, gayaM === 'tajam', mataPal);
+      : (function () { var u = ((nA % 5) - 2) * 0.45, w = 0.4 + 0.12 * (nA % 4); return '<path d="M19.8 ' + (24.6 + u).toFixed(2) + ' Q23.2 ' + (22.8 + u * 0.5).toFixed(2) + ' 27.4 ' + (23.8 - u * 0.4).toFixed(2) + ' M36.6 ' + (23.8 - u * 0.4).toFixed(2) + ' Q40.8 ' + (22.8 + u * 0.5).toFixed(2) + ' 44.2 ' + (24.6 + u).toFixed(2) + '" fill="none" stroke="' + ramHex + '" stroke-width="' + w.toFixed(2) + '" stroke-linecap="round" opacity="0.42"/>'; })();
+    if (!isBoy) {
+      mataSvg += '<g transform="translate(32 ' + (31.5 + eDy) + ') scale(' + eSx.toFixed(3) + ' ' + (eSy * (gayaM === 'sipit' ? 0.78 : 1)).toFixed(3) + ') translate(-32 -31.5)">' + matiAnimeCewek(gradId, mataHex, gayaM === 'tajam', mataPal) + '</g>';
     } else if (gayaM === 'sipit') {
       mataSvg += '<path d="M22.8 33 Q26 31.3 29.2 33 M34.8 33 Q38 31.3 41.2 33" fill="none" stroke="#1e1513" stroke-width="1.75" stroke-linecap="round"/>' +
         '<circle cx="26" cy="33.2" r="1.5" fill="' + mataHex + '"/><circle cx="38" cy="33.2" r="1.5" fill="' + mataHex + '"/><circle cx="26.5" cy="32.6" r="0.6" fill="#fff"/><circle cx="38.5" cy="32.6" r="0.6" fill="#fff"/>';
@@ -7727,10 +7731,10 @@
       : '<path d="M28.5 40.8 Q32 43.3 35.5 40.8" fill="none" stroke="' + bibir + '" stroke-width="1.4" stroke-linecap="round"/>';
     if (!isBoy && gayaB !== 'lebar') {
       var bibirC = cantikTinggi ? '#e8587a' : '#e48a98';
-      mulutSvg = '<ellipse cx="32" cy="37.6" rx="0.45" ry="0.55" fill="rgba(206,128,118,0.85)"/>' +
+      mulutSvg = '<ellipse cx="32" cy="' + (37.6 + ((nN % 5) - 2) * 0.3).toFixed(2) + '" rx="' + (0.35 + 0.1 * (nN % 4)).toFixed(2) + '" ry="' + (0.45 + 0.08 * (nN % 3)).toFixed(2) + '" fill="rgba(206,128,118,0.85)"/>' +
         (gayaB === 'smirk' ? '<path d="M29.8 43.2 Q32.4 44.4 34.6 42.6" fill="none" stroke="' + bibirC + '" stroke-width="0.9" stroke-linecap="round"/>'
           : '<path d="M29.4 43 Q32 44.7 34.6 43" fill="none" stroke="' + bibirC + '" stroke-width="0.85" stroke-linecap="round"/><ellipse cx="32" cy="44.7" rx="1.5" ry="0.55" fill="rgba(246,170,182,0.75)"/>');
-      mulutSvg = '<g transform="translate(0 -3.6)">' + mulutSvg + '</g>';
+      mulutSvg = '<g transform="translate(32 39) scale(' + bMw.toFixed(2) + ' 1) translate(-32 -39) translate(0 ' + (-3.6 + bDy).toFixed(2) + ')">' + mulutSvg + '</g>';
     }
     if (cantikTinggi) {
       mulutSvg += '<ellipse cx="23.2" cy="39" rx="3.4" ry="1.8" fill="rgba(244,63,94,0.16)"/><ellipse cx="40.8" cy="39" rx="3.4" ry="1.8" fill="rgba(244,63,94,0.16)"/>' +
@@ -7802,6 +7806,7 @@
         '<g clip-path="url(#' + cid + 'f)"><path d="M43 30 Q43.4 42 33 49.6 L46 49.6 L46 30 Z" fill="' + kulitBayang + '" opacity=".3"/>' +
         '<path d="M21 30 Q20.6 42 31 49.6 L18 49.6 L18 30 Z" fill="' + kulitBayang + '" opacity=".16"/>' +
         '<path d="M24 47.6 Q32 52.4 40 47.6 L40 51 L24 51 Z" fill="' + kulitBayang + '" opacity=".35"/></g>';
+      var bEyeT = 'translate(25.6 ' + (31.6 + eDy).toFixed(2) + ') scale(' + (1.25 * (0.92 + 0.035 * (nM % 6))).toFixed(3) + ' ' + (1.25 * (0.8 + 0.06 * (Math.floor(nM / 5) % 6))).toFixed(3) + ') translate(-25.6 -31.6)';
       var kep0 = (gayaR === 'undercut' || gayaR === 'crew' || gayaR === 'buzz');
       var oneEye = function (k) {
         return '<defs><clipPath id="' + cid + 'e' + k + '"><path d="M22.1 30.9 Q25.6 28.9 29.3 31 Q29.5 32.2 28.9 32.8 Q25.6 33.7 22.7 32.5 Z"/></clipPath>' +
@@ -7812,7 +7817,7 @@
           '<path d="M21.6 30.7 L20.6 30.1 M29.3 31.1 L30.1 31.7" stroke="#1b1418" stroke-width="0.5" stroke-linecap="round"/>' +
           '<path d="M22.9 33 Q25.8 34 28.6 33" fill="none" stroke="rgba(120,72,70,.4)" stroke-width="0.3" stroke-linecap="round"/>';
       };
-      mataSvg = '<g transform="translate(-6.4 -7.9) scale(1.25)">' + oneEye('a') + '</g><g transform="translate(64 0) scale(-1 1)"><g transform="translate(-6.4 -7.9) scale(1.25)">' + oneEye('b') + '</g></g>' + (kep0 || gayaR === 'peci' ? '<path d="M21.4 28.4 Q25.4 26.6 29.6 28.2 M34.4 28.2 Q38.6 26.6 42.6 28.4" fill="none" stroke="' + ramHex + '" stroke-width="0.9" stroke-linecap="round"/>' : '');
+      mataSvg = '<g transform="' + bEyeT + '">' + oneEye('a') + '</g><g transform="translate(64 0) scale(-1 1)"><g transform="' + bEyeT + '">' + oneEye('b') + '</g></g>' + (kep0 || gayaR === 'peci' ? '<path d="M21.4 28.4 Q25.4 26.6 29.6 28.2 M34.4 28.2 Q38.6 26.6 42.6 28.4" fill="none" stroke="' + ramHex + '" stroke-width="0.9" stroke-linecap="round"/>' : '');
       if (gayaM === 'kacamata') mataSvg += '<rect x="21" y="29.4" width="9.6" height="5.4" rx="2" fill="rgba(255,255,255,.14)" stroke="#2c353d" stroke-width="0.9"/><rect x="33.4" y="29.4" width="9.6" height="5.4" rx="2" fill="rgba(255,255,255,.14)" stroke="#2c353d" stroke-width="0.9"/><path d="M30.6 31.6h2.8" stroke="#2c353d" stroke-width="0.9"/>';
       mulutSvg = '<path d="M31.3 34 Q30.6 37.4 30.4 38.6" fill="none" stroke="rgba(170,108,100,.5)" stroke-width="0.4" stroke-linecap="round"/>' +
         '<path d="M30.2 39.4 Q32 40.5 33.8 39.4" fill="none" stroke="rgba(170,108,100,.6)" stroke-width="0.5" stroke-linecap="round"/>' +
@@ -7820,6 +7825,7 @@
         (gayaB === 'lebar' ? '<path d="M28.4 42 Q32 45 35.6 42 Z" fill="#fff" stroke="' + bC + '" stroke-width="0.6" stroke-linejoin="round"/>'
           : gayaB === 'smirk' ? '<path d="M29 42.5 Q32.5 43.4 35.4 41.7" fill="none" stroke="' + bC + '" stroke-width="0.65" stroke-linecap="round"/>'
           : '<path d="M29 42 Q32 43.2 35 42" fill="none" stroke="' + bC + '" stroke-width="0.65" stroke-linecap="round"/><path d="M30.4 43.7 Q32 44.3 33.6 43.7" fill="none" stroke="rgba(200,120,112,.55)" stroke-width="0.45" stroke-linecap="round"/>');
+      mulutSvg = '<g transform="translate(32 41) scale(' + bMw.toFixed(2) + ' 1) translate(-32 -41) translate(0 ' + (bDy + ((nN % 5) - 2) * 0.2).toFixed(2) + ')">' + mulutSvg + '</g>';
       var kep = (gayaR === 'undercut' || gayaR === 'crew' || gayaR === 'buzz'), cut = gayaR === 'buzz' ? 'M0 0H64V20Q32 15 0 20Z' : 'M0 0H64V31L46.4 31L45.6 24Q38 19.4 32 21.6Q26 19.4 18.4 24L17.6 31L0 31Z';
       var tr = gayaR === 'sidepart' ? 'translate(64 0) scale(-1 1)' : gayaR === 'pompadour' ? 'translate(0 -1.6) scale(1 1.07)' : '';
       var hid = cid + 'h';
