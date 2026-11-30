@@ -248,6 +248,16 @@
   };
   Object.keys(CIRI_MOTOR).forEach(function (k) { if (SPEK[k]) Object.keys(CIRI_MOTOR[k]).forEach(function (p) { SPEK[k][p] = CIRI_MOTOR[k][p]; }); });
 
+  /* P138: tahap 3 — sisa model motor */
+  var CIRI_MOTOR3 = {
+    dazz: { headStyle: 'bulat', tailStyle: 'pill' }, mxking: { headStyle: 'sipit', tailStyle: 'pill' }, satriafu: { headStyle: 'tajam', tailStyle: 'pill' }, rxking: { headStyle: 'bulat', tailStyle: 'pill' }, w175: { headStyle: 'bulat', tailStyle: 'pill' }, harleysport: { headStyle: 'bulat', tailStyle: 'pill' },
+    vario160_27: { headStyle: 'sipit', tailStyle: 'strip', aksen: '#1f2937' }, nex2: { headStyle: 'sipit', tailStyle: 'strip' }, address: { headStyle: 'sipit', tailStyle: 'strip' }, lexi155: { headStyle: 'tajam', tailStyle: 'strip' }, burgman125: { headStyle: 'tajam', tailStyle: 'strip' },
+    alvacervo: { headStyle: 'tajam', tailStyle: 'T' }, icon: { headStyle: 'bulat', tailStyle: 'pill', aksen: '#38bdf8' }, em1e: { headStyle: 'sipit', tailStyle: 'strip', aksen: '#22c55e' }, cuve: { headStyle: 'sipit', tailStyle: 'strip', aksen: '#22c55e' },
+    sepedalistrik_df7: { headStyle: 'sipit', tailStyle: 'strip', aksen: '#22c55e' }, sepedalistrik_selis: { headStyle: 'bulat', tailStyle: 'pill' }, sepedalistrik_groza: { headStyle: 'sipit', tailStyle: 'strip', aksen: '#22c55e' },
+    viar_q1: { headStyle: 'sipit', tailStyle: 'strip', aksen: '#22c55e' }, gesits_g1: { headStyle: 'sipit', tailStyle: 'strip', aksen: '#22c55e' }, volta_401: { headStyle: 'sipit', tailStyle: 'strip', aksen: '#22c55e' }, alva_one: { headStyle: 'tajam', tailStyle: 'T', aksen: '#22c55e' }, polytron_foxr: { headStyle: 'sipit', tailStyle: 'strip', aksen: '#22c55e' }
+  };
+  Object.keys(CIRI_MOTOR3).forEach(function (k) { if (SPEK[k]) Object.keys(CIRI_MOTOR3[k]).forEach(function (p) { SPEK[k][p] = CIRI_MOTOR3[k][p]; }); });
+
   function ambilSpek(id) {
     var bid = String(id || 'beat').replace(/-bekas$/, '');
     var s = SPEK[bid] || { a: 'skutik', w: '#dc2626' };

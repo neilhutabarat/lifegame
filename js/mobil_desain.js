@@ -435,6 +435,14 @@
   };
   Object.keys(CIRI_MOBIL).forEach(function (k) { if (SPEK[k]) Object.keys(CIRI_MOBIL[k]).forEach(function (p) { SPEK[k][p] = CIRI_MOBIL[k][p]; }); });
 
+  /* P138: tahap 3 — sisa model & detail premium */
+  var CIRI_MOBIL3 = {
+    granmax: { headStyle: 'tegak', tailStyle: 'vert' }, carry: { headStyle: 'tegak', tailStyle: 'vert' }, l300: { headStyle: 'bulat', tailStyle: 'vert' }, traga: { headStyle: 'tegak', tailStyle: 'vert' },
+    airev: { headStyle: 'bulat', tailStyle: 'vert' }, binguoev: { headStyle: 'bulat', tailStyle: 'vert' }, bydm6: { headStyle: 'sipit', tailStyle: 'strip' }, cloudev: { headStyle: 'sipit', tailStyle: 'strip' },
+    alphard: { chromeWin: true }, vellfire: { chromeWin: true }, lexuslm: { chromeWin: true }, camry: { chromeWin: true }, bmw330i: { chromeWin: true }, landcruiser: { chromeWin: true }, crv: { chromeWin: true }, hiace: { roofRail: [30, 6, 130] }
+  };
+  Object.keys(CIRI_MOBIL3).forEach(function (k) { if (SPEK[k]) Object.keys(CIRI_MOBIL3[k]).forEach(function (p) { SPEK[k][p] = CIRI_MOBIL3[k][p]; }); });
+
   function ambilSpek(id, bentuk) {
     var bid = String(id || '').replace(/-bekas$/, '');
     var s = SPEK[bid];
