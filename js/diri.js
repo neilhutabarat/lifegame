@@ -28,6 +28,8 @@
     return N.kota[0];
   }
   function batas(x) { return Math.max(0, Math.min(100, x)); }
+  /* P108: stamina boleh melewati 100 sampai batas hasil gym */
+  function batasS(S, x) { var mx = g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100; return Math.max(0, Math.min(Math.max(100, mx), x)); }
 
   function siapkan(S) {
     if (!S.diri) S.diri = { kenyang: 80, minum: 80, stamina: 90, hb: 25, kesehatan: 100, rasaBersalah: 0, hiv: false, posisi: 'kedai', bangun: 360, ketiduran: 0, sakit: null, kebalSampai: -1, hamil: null, hariTidurTerakhir: S.hari || 0, waktuBangunTerakhir: (S.hari || 0) * 1440 + 360, jmlPingsan: 0, polaBuruk: 0 };
@@ -755,7 +757,7 @@
       var efR = efekRumah(S);
       turunStamina = -(6 + Math.min(22, efR.bonusIstirahat));
     }
-    d.stamina = batas(d.stamina - turunStamina * j);
+    d.stamina = batasS(S, d.stamina - turunStamina * j);
     /* peluang sakit akibat aktivitas berlebihan, telat makan, atau cuaca hujan */
     if (!d.sakit && S.hari > (d.kebalSampai || -1) && j > 0) {
       var hujan = g.KK_DUNIA && g.KK_DUNIA.hujanSekarang(S);
@@ -1091,7 +1093,7 @@
     if (byW !== true) return byW;
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + h + parkirRp;
     d.kenyang = batas(d.kenyang + x.kenyang); d.minum = batas(d.minum + x.minum);
-    if (x.melek) d.stamina = batas(d.stamina + x.melek);
+    if (x.melek) d.stamina = batasS(S, d.stamina + x.melek);
     /* P87 (Ide #6): Dampak pola makan jangka panjang (Asam lambung, Kolesterol, Imun) */
     if (id === 'gorengan' || id === 'mie') {
       d.kolesterol = Math.min(100, (d.kolesterol || 20) + (id === 'gorengan' ? 4 : 2));
@@ -1164,7 +1166,7 @@
       var adaTread = punya(S, 'treadmill') && d.posisi === 'kos';
       d.hb = batas((d.hb || 0) - (adaTread ? 32 : 28));
       d.kesehatan = batas((d.kesehatan == null ? 100 : d.kesehatan) + (adaTread ? 9 : 6));
-      d.stamina = batas(d.stamina - 10);
+      d.stamina = batasS(S, d.stamina - 10);
       d.minum = batas(d.minum - 12);
       if (adaTread) catatPakai(S, 'treadmill');
       return { ok: true, menit: 30, teks: (adaTread ? 'Lari di Treadmill 30 menit' : 'Jogging & olahraga 30 menit') + '. Pikiran lebih segar (HB turun, kesehatan naik)!' };
@@ -1187,7 +1189,7 @@
     } else if (jenis === 'tv') {
       catatPakai(S, 'tv55'); catatPakai(S, 'tv'); catatPakai(S, 'sofa'); catatPakai(S, 'karpet');
     }
-    d.stamina = batas(d.stamina + naik);
+    d.stamina = batasS(S, d.stamina + naik);
     var kwPs = km ? (km.watt || km.kw || 0.2) : 0.2;
     listrikKos(S, 60, jenis === 'tidurSiang', jenis === 'ps' ? kwPs + 0.06 : jenis === 'tv' ? 0.06 : 0);
     var teksPs = 'Main ' + (kAktif ? kAktif.nama : 'PS') + (gAktif ? ' (' + gAktif.nama + ')' : '') + ' satu jam. Pikiran segar lagi (+' + naik + ' stamina).';
@@ -1321,7 +1323,7 @@
     } else if (gelisah) {
       d.stamina = Math.max(stAwal, 92);
     } else {
-      d.stamina = 100;
+      d.stamina = Math.max(100, g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100);
       if (!d.sakit) d.kesehatan = Math.min(100, (d.kesehatan == null ? 100 : d.kesehatan) + 4);
       d.polaBuruk = Math.max(0, (d.polaBuruk || 0) - 1);
     }
@@ -2074,7 +2076,7 @@
     var hm = hpAktif(S);
     var kuras = Math.round((5000 / (hm.mah || 5000)) * 7);
     S.hp.baterai = Math.max(0, S.hp.baterai - kuras);
-    S.diri.stamina = batas(S.diri.stamina + a.stamina);
+    S.diri.stamina = batasS(S, S.diri.stamina + a.stamina);
     if (S.gadget && S.gadget[hm.id]) S.gadget[hm.id].pakai = (S.gadget[hm.id].pakai || 0) + 1;
     return { ok: true, menit: 30, teks: 'Main ' + a.nama + ' di ' + hm.nama + ' 30 menit (+' + a.stamina + ' stamina, baterai −' + kuras + '%).' };
   }
@@ -2206,7 +2208,7 @@
         : '"Siap Ayah/Ibu! ' + kl.nama + ' baik-baik di rumah, semangat kerjanya ya!"';
     }
     kl.bahagia = Math.min(100, (kl.bahagia || 80) + (jenis === 'telepon' ? 10 : 6));
-    S.diri.stamina = batas(S.diri.stamina + (jenis === 'telepon' ? 4 : 2));
+    S.diri.stamina = batasS(S, S.diri.stamina + (jenis === 'telepon' ? 4 : 2));
     S.pesanKeluarga = S.pesanKeluarga || [];
     S.pesanKeluarga.unshift({ hari: S.hari, jam: S.menit % 1440, dari: kl.nama + ' (' + labelPeran(S, kl) + ')', jenis: jenis === 'telepon' ? 'Telepon (081256000088)' : 'Chat WhatsApp', teks: balasan });
     if (S.pesanKeluarga.length > 25) S.pesanKeluarga.length = 25;
@@ -2271,7 +2273,7 @@
     }
     kl.bahagia = Math.min(100, (kl.bahagia || 80) + b.naik);
     if (jenis === 'jajan') kl.jajanHari = S.hari;
-    S.diri.stamina = batas(S.diri.stamina + b.stam);
+    S.diri.stamina = batasS(S, S.diri.stamina + b.stam);
     return { ok: true, teks: 'Memberi ' + b.ket.toLowerCase() + ' ' + rp(b.rp) + '. ' + kl.nama + ' senang banget (+' + b.stam + ' stamina untukmu)!' };
   }
   /* biaya rumah tangga: menggantikan biaya makan keluarga; sudah mencakup makan suami, istri, & anak di rumah */
@@ -2303,7 +2305,7 @@
     if (!S.rumahTangga || (S.rumahTangga.aktifSampai || -1) < S.hari) return 'Stok dapur kosong. Berikan nafkah bulanan di aplikasi Keluarga agar pasangan bisa belanja kebutuhan rumah tangga.';
     S.diri.kenyang = batas(S.diri.kenyang + 80);
     S.diri.minum = batas(S.diri.minum + 35);
-    S.diri.stamina = batas(S.diri.stamina + 8);
+    S.diri.stamina = batasS(S, S.diri.stamina + 8);
     return { ok: true, menit: 20, teks: 'Makan masakan rumah bersama keluarga (Gratis dari nafkah dapur). Kenyang & segar!' };
   }
   /* pendidikan kuliah & pekerjaan luar rumah (pasangan atau anggota keluarga usia >= 18; bisa dibayar suami, istri, atau patungan 50/50) */
@@ -2419,7 +2421,7 @@
       S.diri.hbTanpaPengamanHari = null;
       if (hH && Math.random() < ef) {
         S.diri.hamil = null;
-        S.diri.stamina = batas((S.diri.stamina || 60) - 8);
+        S.diri.stamina = batasS(S, (S.diri.stamina || 60) - 8);
         return { ok: true, teks: '💊 Postinor-2 diminum tepat waktu! Pembuahan dini berhasil dicegah (sedikit mual ringan, stamina -8%).' };
       }
       return { ok: true, teks: '💊 Postinor-2 sudah diminum dalam masa 72 jam. Pantau kondisi tubuhmu beberapa minggu ke depan.' };
@@ -2448,7 +2450,7 @@
     if (it.kebalHari) {
       /* Enervon-C / Imboost 1 strip isi 10 tablet: otomatis minum 1 tablet sekarang, sisa 9 tablet masuk Kotak P3K! */
       S.diri.kebalSampai = Math.max(S.hari, S.diri.kebalSampai || -1) + it.kebalHari;
-      S.diri.stamina = batas(S.diri.stamina + (it.stamina || 20));
+      S.diri.stamina = batasS(S, S.diri.stamina + (it.stamina || 20));
       S.diri.imun = Math.min(100, (S.diri.imun == null ? 75 : S.diri.imun) + 12);
       var sisaStrip = Math.max(0, jmlButir - 1);
       if (sisaStrip > 0) S.kesehatan.obat[it.id] = (S.kesehatan.obat[it.id] || 0) + sisaStrip;
@@ -2481,7 +2483,7 @@
         return { ok: true, teks: '💊 Minum 1 ' + satuanObat + ' ' + it.nama + ' dari P3K! Kesehatan ibu & janin terjaga (Sisa di P3K: ' + S.kesehatan.obat[itemId] + ' ' + satuanObat + ').' };
       }
       S.diri.kebalSampai = Math.max(S.hari, S.diri.kebalSampai || -1) + it.kebalHari;
-      S.diri.stamina = batas(S.diri.stamina + (it.stamina || 20));
+      S.diri.stamina = batasS(S, S.diri.stamina + (it.stamina || 20));
       S.diri.kesehatan = batas((S.diri.kesehatan == null ? 80 : S.diri.kesehatan) + 6);
       S.diri.imun = Math.min(100, (S.diri.imun == null ? 75 : S.diri.imun) + 10);
       return { ok: true, teks: '💊 Minum 1 ' + satuanObat + ' ' + it.nama + ' dari P3K! Stamina +' + (it.stamina || 20) + ', Kesehatan +6% & kebal sakit ' + it.kebalHari + ' hari (Sisa di P3K: ' + S.kesehatan.obat[itemId] + ' ' + satuanObat + ').' };
@@ -2489,7 +2491,7 @@
     var namaTarget = 'Kamu', objSakit = null, sembuhkan = null;
     if (!targetId || targetId === 'pemain') {
       objSakit = S.diri.sakit;
-      sembuhkan = function () { S.diri.sakit = null; S.diri.stamina = batas(S.diri.stamina + 25); S.diri.kesehatan = batas((S.diri.kesehatan == null ? 80 : S.diri.kesehatan) + 12); };
+      sembuhkan = function () { S.diri.sakit = null; S.diri.stamina = batasS(S, S.diri.stamina + 25); S.diri.kesehatan = batas((S.diri.kesehatan == null ? 80 : S.diri.kesehatan) + 12); };
     } else if (String(targetId).indexOf('staf:') === 0) {
       var sid = String(targetId).slice(5);
       var ks = (S.staf || []).filter(function (x) { return x.id === sid; })[0];
@@ -2520,7 +2522,7 @@
     objSakit.dosisSisa = Math.max(0, objSakit.dosisSisa - butirDiminum);
     objSakit.dosisTerpakai = (objSakit.dosisTerpakai || 0) + butirDiminum;
     if (!targetId || targetId === 'pemain') {
-      S.diri.stamina = batas((S.diri.stamina || 40) + butirDiminum * 6);
+      S.diri.stamina = batasS(S, (S.diri.stamina || 40) + butirDiminum * 6);
       S.diri.kesehatan = batas((S.diri.kesehatan == null ? 75 : S.diri.kesehatan) + butirDiminum * 4);
       if (itemId === 'promag') S.diri.asamLambung = Math.max(0, (S.diri.asamLambung || 30) - butirDiminum * 18);
     }
@@ -2714,7 +2716,7 @@
     S.diri.sakit = null;
     S.diri.sakitPms = null;
     S.diri.kesehatan = Math.max(96, Math.min(100, kesNow + 55));
-    S.diri.stamina = batas((S.diri.stamina || 50) + 25);
+    S.diri.stamina = batasS(S, (S.diri.stamina || 50) + 25);
     S.kesehatan = S.kesehatan || { obat: {}, kondom: 0, kbSampai: -1 };
     S.kesehatan.obat = S.kesehatan.obat || {};
     S.kesehatan.obat.enervon = (S.kesehatan.obat.enervon || 0) + 2;
@@ -2845,7 +2847,7 @@
         kenaHivBaru = true;
       }
       S.diri.hb = 0;
-      S.diri.stamina = 100;
+      S.diri.stamina = Math.max(100, g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100);
       S.diri.rasaBersalah = Math.min(100, (S.diri.rasaBersalah || 0) + 45);
       S.diri.kesehatan = Math.max(10, Math.round(kesSebelum - (pakaiKondom ? 16 : 24)));
       var teksPsk = 'Jajan nakal selesai (' + rp(biayaPsk) + '). Bahagia penuh, namun muncul Rasa Bersalah (' + S.diri.rasaBersalah + '%) dan Kesehatan menurun ke ' + S.diri.kesehatan + '%!';
@@ -2864,7 +2866,7 @@
     if (jenisTarget === 'teman' && stafTarget) {
       var tm = stafTarget, sebelum = typeof S.diri.kesehatan === 'number' ? S.diri.kesehatan : 100;
       var adaFpT = tm.foreplayHari === S.hari;
-      S.diri.hb = 0; S.diri.stamina = 100; tm.hb = 0; tm.hubungan = Math.min(100, tm.hubungan + (adaFpT ? 14 : 8));
+      S.diri.hb = 0; S.diri.stamina = Math.max(100, g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100); tm.hb = 0; tm.hubungan = Math.min(100, tm.hubungan + (adaFpT ? 14 : 8));
       tm.perasaan = Math.min(100, (tm.perasaan == null ? 50 : tm.perasaan) + (adaFpT ? 30 : 18));
       tm.foreplayHari = -1;
       if (!pakaiKondom) S.diri.kesehatan = Math.max(10, Math.round(sebelum - 8));
@@ -2893,7 +2895,7 @@
     /* KASUS 2: SELINGKUH DENGAN KARYAWAN LAWAN JENIS */
     if (jenisTarget === 'staf' && stafTarget) {
       S.diri.hb = 0;
-      S.diri.stamina = 100;
+      S.diri.stamina = Math.max(100, g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100);
       stafTarget.setia = 100;
       var hamilStaf = false;
       if (!pakaiKondom && stafTarget.gender === 'cewek' && !stafTarget.hamil && Math.random() < 0.65) {
@@ -2918,7 +2920,7 @@
     var terlindungi = !!pakaiKondom || kbAktif;
     var adaFp = p.foreplayHari === S.hari;
     S.diri.hb = 0;
-    S.diri.stamina = 100;
+    S.diri.stamina = Math.max(100, g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100);
     p.bahagia = 100;
     p.hb = 0;
     p.perasaan = adaFp ? 100 : Math.min(100, (p.perasaan == null ? 75 : p.perasaan) + 18);
@@ -2973,7 +2975,7 @@
       if (byE !== true) return byE;
       S.hariIni.pribadi = (S.hariIni.pribadi || 0) + x.harga;
     }
-    d.stamina = batas(d.stamina + x.stamina); d.minum = batas(d.minum + x.minum);
+    d.stamina = batasS(S, d.stamina + x.stamina); d.minum = batas(d.minum + x.minum);
     if (d.energiHari !== S.hari) { d.energiHari = S.hari; d.energiJml = 0; }
     d.energiJml = (d.energiJml || 0) + 1;
     var teks = x.nama + ' ' + rp(x.harga) + ' (ke-' + d.energiJml + ' hari ini). Stamina +' + x.stamina + '.';
@@ -3007,7 +3009,7 @@
     if (d.posisi !== 'kos') return 'Pulang dulu ke ' + tempat(S) + '.';
     if ((d.hb || 0) < 15) return 'Bar HB masih rendah.';
     var kurang = 25 + Math.floor(Math.random() * 11);
-    d.hb = Math.max(0, d.hb - kurang); d.stamina = batas(d.stamina - 3);
+    d.hb = Math.max(0, d.hb - kurang); d.stamina = batasS(S, d.stamina - 3);
     return { ok: true, menit: 20, teks: 'Me time sebentar. Bar HB turun ' + kurang + '%.' };
   }
   /* hiburan HP saat menunggu (Relax): beragam aktivitas acak yang memakan kuota & baterai */
@@ -3168,7 +3170,7 @@
       pas.perasaan = 100;
       if (aksiId === 'layani') pas.hb = 0;
     }
-    S.diri.stamina = 100;
+    S.diri.stamina = Math.max(100, g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100);
     S.diri.kesehatan = Math.min(100, (S.diri.kesehatan || 85) + 12);
     S.diri.rasaBersalah = 0;
     if (aksiId === 'layani' || aksiId.indexOf('honeymoon') === 0) S.diri.hb = 0;
@@ -3209,7 +3211,7 @@
       nama: pk.nama,
       sampaiHari: S.hari + 2
     };
-    S.diri.stamina = 100;
+    S.diri.stamina = Math.max(100, g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100);
     S.diri.kenyang = 100;
     S.diri.minum = 100;
     S.diri.rasaBersalah = 0;
@@ -3268,7 +3270,7 @@
     var mnt = adaMesin ? 15 : 35;
     S.bajuKotor = 0;
     S.diri.kebersihan = batas((S.diri.kebersihan || 70) + 15);
-    S.diri.stamina = batas((S.diri.stamina || 60) - (adaMesin ? 2 : 7));
+    S.diri.stamina = batasS(S, (S.diri.stamina || 60) - (adaMesin ? 2 : 7));
     return {
       ok: true, menit: mnt, jenisAnim: 'cuci', pakaiMesin: adaMesin,
       teks: '🧺 Selesai mencuci ' + kotor + ' stel baju kotor ' + (adaMesin ? 'dengan Mesin Cuci (' + mnt + ' mnt)' : 'secara manual (' + mnt + ' mnt)') + '! Semua pakaian bersih & wangi (Sisa deterjen: ' + kb.deterjen + '×).'
@@ -3433,7 +3435,7 @@
     if (adaSabun) kb.sabun--;
     var bersihTambah = adaSabun ? mObj.bersih : Math.round(mObj.bersih * 0.65);
     S.diri.kebersihan = batas(Math.max(S.diri.kebersihan || 0, bersihTambah === 100 ? 100 : Math.min(100, (S.diri.kebersihan || 0) + bersihTambah)));
-    S.diri.stamina = batas((S.diri.stamina || 0) + mObj.stamina);
+    S.diri.stamina = batasS(S, (S.diri.stamina || 0) + mObj.stamina);
     if (g.KK_HIDUP && g.KK_HIDUP.ubahStres) g.KK_HIDUP.ubahStres(S, -mObj.stres);
     return {
       ok: true, tipe: mObj.id, nama: mObj.nama, menit: mObj.id === 'bathtub' ? 25 : 15,
@@ -3445,7 +3447,7 @@
     var km = infoKamarMandi(S);
     var wObj = ALAT_WC.filter(function (x) { return x.id === km.wc; })[0] || ALAT_WC[0];
     S.diri.buangAir = 0;
-    S.diri.stamina = batas((S.diri.stamina || 0) + wObj.stamina);
+    S.diri.stamina = batasS(S, (S.diri.stamina || 0) + wObj.stamina);
     return { ok: true, tipe: wObj.id, nama: wObj.nama, menit: 8, teks: '🚽 Selesai buang air di ' + wObj.nama + '! Perut lega & siap lanjut aktivitas.' };
   }
 
@@ -4644,7 +4646,7 @@
       S.hariIni.pribadi = (S.hariIni.pribadi || 0) + act.biaya;
     }
     var d = S.diri;
-    d.stamina = batas((d.stamina || 50) + (act.stamina || 0));
+    d.stamina = batasS(S, (d.stamina || 50) + (act.stamina || 0));
     d.kesehatan = batas((d.kesehatan == null ? 100 : d.kesehatan) + (act.sehat || 0));
     d.hb = batas((d.hb || 0) + (act.hb || 0));
     d.rasaBersalah = Math.max(0, (d.rasaBersalah || 0) + (act.bersalah || 0));
@@ -4710,7 +4712,7 @@
     var d = S.diri;
     if (!d) return 'Data karakter belum siap.';
     var mnt = /Tarawih|Misa|Kebaktian|Natal/i.test(namaIbadah || '') ? 30 : 15;
-    d.stamina = batas((d.stamina || 50) + (mnt >= 30 ? 12 : 8));
+    d.stamina = batasS(S, (d.stamina || 50) + (mnt >= 30 ? 12 : 8));
     d.kesehatan = batas((d.kesehatan == null ? 100 : d.kesehatan) + 4);
     d.rasaBersalah = Math.max(0, (d.rasaBersalah || 0) - 12);
     S.ibadahHariIni = S.ibadahHariIni || {};

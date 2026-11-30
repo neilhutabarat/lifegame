@@ -8074,6 +8074,7 @@
   function popupStamina(pesan, salah) {
     bukaLembar('hudStamina', kepala('Stamina', Math.round(S.diri.stamina) + '%') + (pesan ? '<p class="racik-pesan ' + (salah ? 'salah' : 'siap') + '">' + esc(pesan) + '</p>' : '') +
       '<div class="saldo-besar"><small>Stamina (maks ' + Math.round(KK_STAMINA_MAKS(S)) + '%)</small><b>' + Math.round(S.diri.stamina) + '%</b>' + persenBar(Math.min(100, S.diri.stamina / KK_STAMINA_MAKS(S) * 100)) + '</div>' +
+      '<p class="catatan" style="margin:0 0 8px">Bar di layar utama menampilkan maks 100%. Stamina sebenarnya: <b>' + (Math.round(S.diri.stamina * 10) / 10) + '%</b> dari batas ' + Math.round(KK_STAMINA_MAKS(S)) + '%.</p>' +
       gymRingkasHtml() +
       '<h3 class="subjudul">☕ Kopi & Minuman Energi</h3><div class="grid-2">' + DIRI.ENERGI.map(function (e) {
         return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag milik">+' + e.stamina + '⚡</span><span class="ki-tag">+' + (e.minum || 8) + '💧</span></div>' +

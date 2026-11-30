@@ -677,7 +677,7 @@
     S.profil.dokterTahap = '';
     S.keluarga = (S.keluarga || []).filter(function (k) { return k.id !== anakId; });
     S.generasi = (S.generasi || 1) + 1;
-    S.diri.stamina = 100; S.diri.kesehatan = 100; e.paru = 100; e.burnout = false;
+    S.diri.stamina = Math.max(100, g.KK_STAMINA_MAKS(S)); S.diri.kesehatan = 100; e.paru = 100; e.burnout = false;
     /* orang tua baru adalah karakter generasi sebelumnya! */
     e.ortu = {
       berada: (S.bank.saldo || 0) >= 100000000,

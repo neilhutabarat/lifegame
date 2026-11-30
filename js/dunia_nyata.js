@@ -4,6 +4,7 @@
   'use strict';
   var N = g.KK_NYATA, KAL = g.KK_KAL;
   function rp(n) { return 'Rp' + Math.round(n || 0).toLocaleString('id-ID'); }
+  function batasS(S, v) { var mx = g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100; return Math.max(0, Math.min(Math.max(100, mx), v)); }
   function batas(v, lo, hi) { return Math.max(lo == null ? 0 : lo, Math.min(hi == null ? 100 : hi, v)); }
 
   /* ---------- Data Konstanta 25 Sistem ---------- */
@@ -242,7 +243,7 @@
     if (cara === 'jalan') {
       menit = Math.max(6, Math.round(km * 12));
       var kurStam = Math.min(25, Math.round(km * 2.8));
-      S.diri.stamina = batas(S.diri.stamina - kurStam);
+      S.diri.stamina = batasS(S, S.diri.stamina - kurStam);
       S.diri.kesehatan = batas((S.diri.kesehatan || 100) + Math.min(4, km * 0.8));
       olahragaJalanKaki(S, km);
       ket = '🚶 Jalan kaki santai ' + km.toFixed(1) + ' km ke ' + tj.nama + ' (' + menit + ' mnt · sehat & bakar kalori!).';
@@ -250,7 +251,7 @@
       var tm = (S.teman || []).filter(function (x) { return x.id === temanId; })[0];
       menit = Math.max(8, Math.round(km * 2.4 + 6));
       tm.hubungan = Math.min(100, (tm.hubungan || 50) + 3);
-      S.diri.stamina = batas(S.diri.stamina - 2);
+      S.diri.stamina = batasS(S, S.diri.stamina - 2);
       ket = '🤝 Dijemput ' + tm.nama + ' menuju ' + tj.nama + ' (' + km.toFixed(1) + ' km · ' + menit + ' mnt' + (biayaFeri > 0 ? ' · tiket feri ' + rp(biayaFeri) : ' · gratis bensin') + ' & makin akrab!).';
     } else {
       /* kendaraan sendiri (motor atau mobil) */
@@ -284,7 +285,7 @@
         if (tj.titik && S.ojek) S.ojek.lokasi = tj.titik;
       }
       if (tj.aksi === 'taman') {
-        S.diri.stamina = batas(S.diri.stamina + 12);
+        S.diri.stamina = batasS(S, S.diri.stamina + 12);
         S.diri.kesehatan = batas((S.diri.kesehatan || 100) + 5);
         S.diri.rasaBersalah = Math.max(0, (S.diri.rasaBersalah || 0) - 6);
       } else if (tj.aksi === 'ibadah' && g.KK_DIRI && g.KK_DIRI.ibadah) {
@@ -387,7 +388,7 @@
     if (by !== true) return by;
     R.bbmLangka.stokJerigen += liter;
     R.bbmLangka.hargaBeli = hargaL;
-    S.diri.stamina = batas(S.diri.stamina - 8);
+    S.diri.stamina = batasS(S, S.diri.stamina - 8);
     return { ok: true, menit: 40, teks: '⛽ Berhasil antre SPBU dapat ' + liter + 'L BBM (' + rp(total) + ')! Stok jerigen: ' + R.bbmLangka.stokJerigen + 'L.' };
   }
   function jualBbmEceran(S) {
@@ -419,7 +420,7 @@
     k.rem = Math.max(0, Math.round(((k.rem == null ? 100 : k.rem) - km * 0.18 * Math.min(1.5, faktorLubang)) * 10) / 10);
     k.lampu = Math.max(0, Math.round(((k.lampu == null ? 100 : k.lampu) - km * 0.08) * 10) / 10);
     if (k.suspensi < 25 && Math.random() < 0.35) {
-      S.diri.stamina = batas(S.diri.stamina - 4);
+      S.diri.stamina = batasS(S, S.diri.stamina - 4);
       return '🕳️ ' + ((mdObj && mdObj.nama) || 'Jalan berlubang') + '! Suspensi ' + (mode === 'mobil' ? 'mobil' : 'motor') + ' mulai aus (' + Math.round(k.suspensi) + '%), badan pegal — servis di Garasi!';
     }
     if (k.rem < 20 && Math.random() < 0.35) return '⚠️ Kampas rem menipis (' + Math.round(k.rem) + '%)! Segera ganti di Garasi agar aman.';
@@ -495,7 +496,7 @@
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + item.harga;
     S.diri.kenyang = batas((S.diri.kenyang || 0) + (item.kenyang || 0));
     S.diri.minum = batas((S.diri.minum || 0) + (item.minum || 0));
-    if (item.stamina) S.diri.stamina = batas((S.diri.stamina || 0) + item.stamina);
+    if (item.stamina) S.diri.stamina = batasS(S, (S.diri.stamina || 0) + item.stamina);
     if (item.sehat) S.diri.kesehatan = batas((S.diri.kesehatan || 100) + 2);
     catatKalori(S, item.kalori || 420, !!item.sehat);
     return { ok: true, menit: 15, teks: item.nama + ' (' + rp(item.harga) + ') mantap! Kenyang +' + item.kenyang + '%.' };
@@ -570,7 +571,7 @@
     }
     if (R.skripsi.selesai) return 'Skripsi sudah ACC & Lulus Sidang! Tunggu hari wisuda tiba.';
     if (S.diri.stamina < 18) return 'Stamina kurang untuk ngetik skripsi & bimbingan dosen.';
-    S.diri.stamina = batas(S.diri.stamina - 16);
+    S.diri.stamina = batasS(S, S.diri.stamina - 16);
     if (R.skripsi.progres < 100) {
       var bnsSkr = (g.KK_DIRI && g.KK_DIRI.efekKomputer ? g.KK_DIRI.efekKomputer(S).bonusSkripsi : 0) + (g.KK_DIRI && g.KK_DIRI.efekRumah ? g.KK_DIRI.efekRumah(S).bonusSkripsi : 0);
       var naik = Math.min(50, Math.round(25 * (1 + bnsSkr)));
@@ -610,7 +611,7 @@
     S.bank.saldo += komisi;
     S.bank.mutasi.unshift({ n: S.hari, ket: 'Komisi ' + (plat === 'shopee' ? 'Shopee Live' : 'TikTok Live') + ' Affiliate', jml: komisi });
     S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + komisi;
-    S.diri.stamina = batas(S.diri.stamina - 14);
+    S.diri.stamina = batasS(S, S.diri.stamina - 14);
     if (S.dunia && S.dunia.sosmed) S.dunia.sosmed.tiktok = (S.dunia.sosmed.tiktok || 0) + Math.max(1, Math.round(penonton * 0.08));
     return { ok: true, menit: 75, teks: '📹 Live di ' + (plat === 'shopee' ? 'Shopee Live' : 'TikTok Live') + (diRumahWifi ? (' (WiFi ' + wfLive.mbps + ' Mbps HD!)') : '') + ' (' + penonton + ' penonton)! Komisi cair ' + rp(komisi) + '.' };
   }
@@ -702,7 +703,7 @@
       catatSejarah(S, '🕌', 'Mendaftar Porsi Haji Reguler Kemenag (No. Porsi ' + R.paspor.hajiPorsi + ').');
       return { ok: true, menit: 60, teks: '🕌 Alhamdulillah! Resmi mendapat Nomor Porsi Haji Reguler: ' + R.paspor.hajiPorsi + '.' };
     }
-    S.diri.stamina = batas((S.diri.stamina || 50) + t.stamina);
+    S.diri.stamina = batasS(S, (S.diri.stamina || 50) + t.stamina);
     S.diri.kesehatan = batas((S.diri.kesehatan || 100) + t.sehat);
     if (t.rohani) { S.diri.rasaBersalah = 0; R.paspor.umrahCount = (R.paspor.umrahCount || 0) + 1; }
     if (S.dunia && S.dunia.sosmed) S.dunia.sosmed.ig = (S.dunia.sosmed.ig || 0) + t.sosmed;
@@ -734,7 +735,7 @@
     var menang = Math.random() < 0.6;
     var hadiah = menang ? (250000 + Math.floor(Math.random() * 5) * 150000) : 50000;
     S.uang.dompet = (S.uang.dompet || 0) + hadiah;
-    S.diri.stamina = batas(S.diri.stamina - 15);
+    S.diri.stamina = batasS(S, S.diri.stamina - 15);
     catatSejarah(S, '🇮🇩', menang ? 'Juara Panjat Pinang 17 Agustus (hadiah ' + rp(hadiah) + ')!' : 'Ikut meramaikan Lomba 17 Agustus RT.');
     return { ok: true, menit: 90, teks: menang ? '🏆 JUARA 1 Panjat Pinang & Balap Karung 17 Agustus! Dapat hadiah ' + rp(hadiah) + '!' : '🇮🇩 Seru ikut lomba 17-an kampung! Dapat doorprize ' + rp(hadiah) + '.' };
   }
