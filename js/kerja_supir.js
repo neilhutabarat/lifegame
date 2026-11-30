@@ -134,6 +134,7 @@
     var k = K(S), j = jenjang(S), m = mnt(S), total = o.menit + o.menitPulang + MUAT;
     if (m + total <= JAM_PULANG + 30) return { ok: true, ket: '' };
     if (j.inap && m <= 13 * 60) return { ok: true, ket: 'Selesai besok, menginap di jalan' };
+    if (m + total <= 22 * 60 && !o.malam) return { ok: true, ket: 'Lewat jam pulang, dihitung lembur' };
     return { ok: false, ket: j.inap ? 'Terlalu sore untuk rit panjang' : 'Terlalu sore. Perlu jabatan Supir Tetap untuk rit menginap' };
   }
   function cekShift(S) {
@@ -149,7 +150,7 @@
     if (k.posisi) return 'Pikap bos masih di ' + namaKota(k.posisi) + '. Bawa pulang dulu.';
     if (!diGudang(S)) return 'Kamu tidak sedang di gudang. Berangkat ke gudang dulu.';
     if (k.hariIni.antar >= MAKS_RIT) return 'Kuota ' + MAKS_RIT + ' rit hari ini sudah habis. Selesaikan sampai pulang; lewat 17.00 dihitung lembur.';
-    if (mnt(S) >= JAM_PULANG - 30 && !jenjang(S).inap) return 'Sudah hampir jam pulang. Tidak ada rit baru hari ini.';
+    if (mnt(S) >= JAM_PULANG) return 'Sudah jam pulang. Tidak ada rit baru hari ini.';
     var o = tawaran(S).daftar[+idx]; if (!o) return 'Muatan sudah tidak tersedia.';
     var ly = layak(S, o); if (!ly.ok) return ly.ket + '.';
     var lp = lokPemain(S), rc = EK().rencana(S, o, true, lp && lp.lat != null ? lp : null, { bos: true, unit: k.unit, kerja: true }); if (typeof rc === 'string') return rc;
