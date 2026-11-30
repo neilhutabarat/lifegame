@@ -138,3 +138,4 @@ P108. Stamina di atas 100% (hasil gym) tidak lagi terpotong ke 100 oleh vitamin,
 P109. Jatah isi BBM di SPBU dihapus total (sebelumnya masih berlaku saat BBM langka); full tank selalu terisi penuh ✔
 P110. Jatah SPBU saat BBM langka dikembalikan (motor Rp30rb, mobil Rp100rb per kunjungan) dengan info jelas: banner langka di popup SPBU, tombol berubah jadi 'Isi Jatah Maks' dengan liter terjatah, dan keterangan di pesan selesai; stok normal tetap tanpa batas ✔
 P111. Gym dipindah ke popup stamina (daftar member, latih per bagian tubuh, progres) dan dihapus dari menu Kesehatan; minuman energi dipindah ke tab Minum di aplikasi Makan dan dihapus dari popup stamina (tanpa fungsi ganda) ✔
+P112. Progres gym tidak lagi hilang: sumber datanya dipindah ke S.eko.gymFokus (tidak pernah dibangun ulang), tampilan karakter hanya cermin yang dipulihkan otomatis setiap tampilan dibangun ulang ✔

@@ -69,7 +69,13 @@
     }).join('');
     if (nama === 'main') { aksiCepatBuka = false; perbaruiHUD(true); perbaruiAksi(); perbaruiPesanan(); }
   }
+  /* P112: progres gym (gymFokus) harus selamat dari semua rebuild tampilan */
   function tampilanLengkap(tp, gender) {
+    var out = tampilanLengkap0(tp, gender);
+    if (tp && tp.gymFokus && out) out.gymFokus = tp.gymFokus;
+    return out;
+  }
+  function tampilanLengkap0(tp, gender) {
     if (gender !== 'cowok' && window.KK_KARAKTER_ED) {
       return window.KK_KARAKTER_ED.normalisasi(tp);
     }
@@ -8063,7 +8069,7 @@
   }
   /* P105: rincian gym & progres tubuh di popup stamina */
   function gymRingkasHtml() {
-    var ek = S.eko || {}, tp = (S.profil && S.profil.tampilan) || {}, f = tp.gymFokus || {};
+    var ek = S.eko || {}, f = (window.KK_GYM_FOKUS && window.KK_GYM_FOKUS(S)) || {};
     var bagian = [['lengan', 'Lengan'], ['dada', 'Dada'], ['bahu', 'Bahu'], ['perut', 'Perut'], ['paha', 'Paha'], ['pinggul', 'Pinggul']];
     var aktif = (ek.gymSampai || -1) >= S.hari, sisa = Math.max(0, (ek.gymSampai || 0) - S.hari + 1);
     var rata = bagian.reduce(function (a, b) { return a + (f[b[0]] || 0); }, 0) / bagian.length;
@@ -8399,6 +8405,7 @@
     if (srcTp.bawahanId) tpFix.bawahanId = srcTp.bawahanId;
     tpFix.ekstraCm = Number(S && S.rambutTumbuhCm) || 0;
     S.profil.tampilan = tpFix;
+    if (window.KK_GYM_FOKUS) window.KK_GYM_FOKUS(S); /* P112: pulihkan cermin progres gym setelah rebuild */
     S.tampilan = tpFix;
     return tpFix;
   }

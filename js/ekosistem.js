@@ -392,8 +392,20 @@
 
   /* ---------- 10. Kesehatan Mental, Gym, Berhenti Merokok, & MCU ---------- */
   var GYM_BAGIAN = ['lengan', 'dada', 'bahu', 'perut', 'paha', 'pinggul'];
+  /* P112: sumber tunggal progres gym = S.eko.gymFokus (tidak pernah dibangun ulang); tampilan hanya cermin untuk gambar */
+  function fokusGym(S) {
+    if (!S || !S.eko) return null;
+    var tp = S.profil && S.profil.tampilan;
+    if (!S.eko.gymFokus) {
+      S.eko.gymFokus = (tp && tp.gymFokus) || {};
+    }
+    var f = S.eko.gymFokus;
+    GYM_BAGIAN.forEach(function (k) { if (typeof f[k] !== 'number') f[k] = 0; });
+    if (tp) tp.gymFokus = f;
+    return f;
+  }
   function staminaMaks(S) {
-    var tp = S && S.profil && S.profil.tampilan, f = tp && tp.gymFokus, rata = 0;
+    var f = fokusGym(S), rata = 0;
     if (f) GYM_BAGIAN.forEach(function (k) { rata += Math.max(0, Math.min(1, f[k] || 0)); });
     return 100 + 200 * (rata / GYM_BAGIAN.length);
   }
@@ -407,11 +419,10 @@
   function latihanGym(S, bagian) {
     var e = siapkan(S), tp = S.profil && S.profil.tampilan;
     if ((e.gymSampai || -1) < S.hari) return 'Belum daftar membership Gym (Rp350rb/bln).';
+    fokusGym(S);
     if (e.gymHari === S.hari) return 'Kamu sudah latihan Gym hari ini.';
     if (GYM_BAGIAN.indexOf(bagian) < 0 || !tp) return 'Pilih bagian tubuh yang mau dilatih dulu.';
     e.gymHari = S.hari;
-    tp.gymFokus = tp.gymFokus || {};
-    GYM_BAGIAN.forEach(function (k) { tp.gymFokus[k] = tp.gymFokus[k] || 0; });
     tp.gymFokus[bagian] = Math.min(1, tp.gymFokus[bagian] + 0.05);
     e.burnout = false;
     e.paru = Math.min(100, e.paru + 5);
@@ -697,8 +708,9 @@
     /* 2. Macet / Demo acak kota (~6%/hari di kota) */
     e.macetHari = Math.random() < 0.06 ? nBaru : -1;
     /* Gym: setelah langganan habis, bentuk tubuh turun perlahan (1%/hari), stamina maks ikut turun pelan */
-    if ((e.gymSampai || -1) < nBaru && S.profil && S.profil.tampilan && S.profil.tampilan.gymFokus) {
-      GYM_BAGIAN.forEach(function (k) { var f = S.profil.tampilan.gymFokus; f[k] = Math.max(0, (f[k] || 0) * 0.99); });
+    var fkGym = fokusGym(S);
+    if ((e.gymSampai || -1) < nBaru && fkGym) {
+      GYM_BAGIAN.forEach(function (k) { fkGym[k] = Math.max(0, (fkGym[k] || 0) * 0.99); });
     }
     if (S.diri && S.diri.stamina > staminaMaks(S)) S.diri.stamina = staminaMaks(S);
     if (e.macetHari === nBaru) kabar.push('🚧 Info Lalu Lintas: Ada demo/macet padat di jalan utama hari ini, waktu tempuh sedikit lebih lama.');
@@ -831,6 +843,7 @@
   }
 
   g.KK_STAMINA_MAKS = staminaMaks;
+  g.KK_GYM_FOKUS = fokusGym;
   g.KK_EKO = {
     PROVIDER_LIST: PROVIDER_LIST, RENOVASI_LIST: RENOVASI_LIST, HEWAN_LIST: HEWAN_LIST,
     KOSAN_PAKET: KOSAN_PAKET, MODIF_PART: MODIF_PART, WARNA_CAT: WARNA_CAT,
