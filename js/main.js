@@ -2058,11 +2058,11 @@
       else if (!KS.diGudang(S)) pesan = 'Kamu belum di gudang. Datangi dulu lewat Peta & Pergi.';
       else {
         var tw = KS.tawaran(S).daftar;
-        pesan = 'Shift sampai 17.00. Antar hari ini: ' + hi.antar + ' kali. Pilih muatan:';
+        pesan = 'Shift sampai 17.00. Antar hari ini: ' + hi.antar + ' kali, kuota ' + (KS.KUOTA - KS.sisaPoin(S)) + '/' + KS.KUOTA + ' (dekat 1, sedang 2, jauh 4). Pilih muatan:';
         aksi = tw.length ? '' : '<small>Belum ada muatan, coba lagi nanti.</small>';
         h += '<p class="catatan">' + pesan + '</p><div class="grid-2">' + tw.map(function (o, i) {
           var ly = KS.layak(S, o);
-          return '<div class="kartu-item' + (!ly.ok ? ' redup' : '') + '"><div><div class="ki-top"><span class="ki-tag">' + Math.round(o.km) + ' km · ' + o.jam + ' jam' + (o.malam ? ' · menginap' : '') + '</span></div><b>' + esc(o.barang) + ' ke ' + esc(o.nama) + '</b><small>' + o.kg + ' kg' + (ly.ket ? ' · ' + esc(ly.ket) : '') + '</small><div class="ki-harga">premi ±' + rupiahPendek(Math.round(o.upah * tf.premi / 1000) * 1000) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="supirKerja:ambil-' + i + '"' + (!ly.ok ? ' disabled' : '') + '>Antar</button></div></div>';
+          return '<div class="kartu-item' + (!ly.ok ? ' redup' : '') + '"><div><div class="ki-top"><span class="ki-tag">' + esc(o.kelas || '') + ' · ' + Math.round(o.km) + ' km · ' + o.jam + ' jam' + (o.malam ? ' · menginap' : '') + '</span></div><b>' + esc(o.barang) + ' ke ' + esc(o.nama) + '</b><small>' + o.kg + ' kg' + (ly.ket ? ' · ' + esc(ly.ket) : '') + '</small><div class="ki-harga">premi ±' + rupiahPendek(Math.round(o.upah * tf.premi / 1000) * 1000) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="supirKerja:ambil-' + i + '"' + (!ly.ok ? ' disabled' : '') + '>Antar</button></div></div>';
         }).join('') + '</div>';
         pesan = ''; 
       }
@@ -8960,7 +8960,7 @@
     if (k.posisi) return { mode: 'tujuan', kru: KS.kruHari(S, 3), unitId: unit.id, nama: RUTE.nama(k.posisi), sub: an ? 'Menurunkan muatan...' : 'Muatan diturunkan. Pulang ke gudang.', bawa: false, muat: false, anim: an };
     if (!KS.diGudang(S)) return null;
     var shift = KS.sedangShift(S);
-    return { mode: 'gudang', kru: KS.kruHari(S, 3), unitId: unit.id, nama: RUTE.nama(k.kota), anim: an, sub: an ? 'Memuat dus ke bak pikap...' : shift ? (k.hariIni.antar ? (k.hariIni.antar >= KS.MAKS_RIT ? 'Kuota ' + KS.MAKS_RIT + ' rit selesai. Tunggu jam pulang 17.00.' : 'Sudah antar ' + k.hariIni.antar + ' kali hari ini. Ambil muatan lagi.') : 'Jam kerja berjalan. Ambil muatan dari bos.') : 'Di luar jam kerja.', bawa: false, muat: shift };
+    return { mode: 'gudang', kru: KS.kruHari(S, 3), unitId: unit.id, nama: RUTE.nama(k.kota), anim: an, sub: an ? 'Memuat dus ke bak pikap...' : shift ? (k.hariIni.antar ? (KS.sisaPoin(S) <= 0 ? 'Kuota antar hari ini selesai. Tunggu jam pulang 17.00.' : 'Sudah antar ' + k.hariIni.antar + ' kali hari ini. Ambil muatan lagi.') : 'Jam kerja berjalan. Ambil muatan dari bos.') : 'Di luar jam kerja.', bawa: false, muat: shift };
   }
   function cekIbadahDanHariRaya() {
     var btn = $('ibadah-btn'), btnK = $('kerja-btn');
@@ -8978,7 +8978,7 @@
       if (!teksPill && KSb && KSb.aktif(S)) {
         var kb = KSb.siapkan(S);
         if (kb.posisi) teksPill = '🚚 Pulang ke Gudang (kosong)';
-        else if (kb.hariIni.masuk === S.hari && KSb.sedangShift(S) && KSb.diGudang(S)) teksPill = kb.hariIni.antar >= KSb.MAKS_RIT ? null : '🚚 Pilih Muatan Antar (' + kb.hariIni.antar + '/' + KSb.MAKS_RIT + ' rit)';
+        else if (kb.hariIni.masuk === S.hari && KSb.sedangShift(S) && KSb.diGudang(S)) teksPill = KSb.sisaPoin(S) <= 0 ? null : '🚚 Pilih Muatan Antar (kuota ' + (KSb.KUOTA - KSb.sisaPoin(S)) + '/' + KSb.KUOTA + ')';
         else if (kb.hariIni.masuk !== S.hari && !KSb.cekMasuk(S)) teksPill = '🚚 Berangkat ke Gudang Ekspedisi (07.00–17.00)';
       }
       if (teksPill) { btnK.textContent = teksPill; btnK.hidden = false; } else btnK.hidden = true;

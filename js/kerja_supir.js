@@ -7,10 +7,14 @@
   'use strict';
   var KAL = function () { return g.KK_KAL; }, EK = function () { return g.KK_EKSPEDISI; }, R = function () { return g.KK_RUTE; };
   var JAM_MASUK = 7 * 60, MASUK_AWAL = 6 * 60 + 30, MASUK_AKHIR = 10 * 60, JAM_PULANG = 17 * 60, MUAT = 30;
-  var MAKS_RIT = 2;
+  /* P194: kuota harian 4 poin. Dekat (≤80 km) 1 poin, sedang (≤260 km) 2 poin, jauh 4 poin. Jadi 3–4 rit dekat, 2 rit sedang, atau 1 rit jauh. */
+  var KUOTA = 4;
+  function poinKm(km) { return km <= 80 ? 1 : km <= 260 ? 2 : 4; }
+  function kelasKm(km) { return km <= 80 ? 'Dekat' : km <= 260 ? 'Sedang' : 'Jauh'; }
+  function sisaPoin(S) { return Math.max(0, KUOTA - ((K(S).hariIni.poin) || 0)); }
   var JENJANG = [
-    { id: 'percobaan', nama: 'Supir Percobaan', dari: 0, harian: 85000, makan: 25000, premi: 0.06, maksKm: 160, inap: false },
-    { id: 'tetap', nama: 'Supir Tetap', dari: 25, harian: 100000, makan: 30000, premi: 0.08, maksKm: 320, inap: true },
+    { id: 'percobaan', nama: 'Supir Percobaan', dari: 0, harian: 85000, makan: 25000, premi: 0.06, maksKm: 260, inap: false },
+    { id: 'tetap', nama: 'Supir Tetap', dari: 25, harian: 100000, makan: 30000, premi: 0.08, maksKm: 480, inap: true },
     { id: 'senior', nama: 'Supir Senior', dari: 120, harian: 120000, makan: 35000, premi: 0.10, maksKm: 650, inap: true }
   ];
   var UNIT = [
@@ -112,19 +116,24 @@
     var j = jenjang(S), asal = k.kota, R0 = R(), ids = Object.keys(R0.kota).filter(function (x) { return x !== asal; }), kap = Math.round((k.unit.muat || 400) * 2);
     var kand = [];
     ids.forEach(function (t) {
-      var jl = R0.jalur(asal, t); if (!jl || jl.km < 20) return; kand.push({ t: t, km: jl.km });
+      var jl = R0.jalur(asal, t); if (!jl || jl.km < 8) return; kand.push({ t: t, km: jl.km });
     });
     kand.sort(function (a, b) { return a.km - b.km; });
     var dalam = kand.filter(function (x) { return x.km <= j.maksKm; });
     if (!dalam.length) dalam = kand.slice(0, 3);
-    var n = Math.max(3, EK().faktorPasar(asal).order), daftar = [], pakai = {}, coba = 0, BR = EK().BARANG;
-    while (daftar.length < Math.min(n, dalam.length) && coba++ < 80) {
-      var c = dalam[Math.floor(Math.random() * dalam.length)]; if (pakai[c.t]) continue;
+    var BR = EK().BARANG, daftar = [], pakai = {};
+    function acakUrut(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var r = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[r]; a[r] = t; } return a; }
+    function bikin(c) {
       var brg = BR[Math.floor(Math.random() * BR.length)], kg = Math.min(kap, acak(brg.kg[0], brg.kg[1]));
-      var h = EK().hitung(S, asal, c.t, kg, k.unit), hp = EK().hitung(S, c.t, asal, 0, k.unit); if (!h || !hp) continue;
+      var h = EK().hitung(S, asal, c.t, kg, k.unit), hp = EK().hitung(S, c.t, asal, 0, k.unit); if (!h || !hp) return;
       pakai[c.t] = true;
-      daftar.push({ asal: asal, tujuan: c.t, nama: namaKota(c.t), brg: brg.id, barang: brg.nama, kg: kg, km: h.km, jam: h.jam, malam: h.malam + hp.malam, biaya: h.biaya, upah: EK().upahUnit(S, h, kg, brg, asal, k.unit), menit: h.menit, menitPulang: hp.menit });
+      daftar.push({ asal: asal, tujuan: c.t, nama: namaKota(c.t), brg: brg.id, barang: brg.nama, kg: kg, km: h.km, poin: poinKm(h.km), kelas: kelasKm(h.km), jam: h.jam, malam: h.malam + hp.malam, biaya: h.biaya, upah: EK().upahUnit(S, h, kg, brg, asal, k.unit), menit: h.menit, menitPulang: hp.menit });
     }
+    /* campur dekat, sedang, jauh agar tujuan bervariasi dan tidak itu-itu saja */
+    [[0, 80, 2], [80, 260, 3], [260, 99999, 2]].forEach(function (b) {
+      acakUrut(dalam.filter(function (x) { return x.km > b[0] && x.km <= b[1] && !pakai[x.t]; })).slice(0, b[2]).forEach(bikin);
+    });
+    if (daftar.length < 3) acakUrut(dalam.filter(function (x) { return !pakai[x.t]; })).slice(0, 3 - daftar.length).forEach(bikin);
     daftar.sort(function (a, b) { return a.km - b.km; });
     k.orders = { hari: S.hari, daftar: daftar };
     return k.orders;
@@ -132,6 +141,7 @@
   /* muat dan jam: boleh diambil sekarang? */
   function layak(S, o) {
     var k = K(S), j = jenjang(S), m = mnt(S), total = o.menit + o.menitPulang + MUAT;
+    if ((o.poin || poinKm(o.km)) > sisaPoin(S)) return { ok: false, ket: 'Kuota harian kurang (sisa ' + sisaPoin(S) + ' dari ' + KUOTA + ')' };
     if (m + total <= JAM_PULANG + 30) return { ok: true, ket: '' };
     if (j.inap && m <= 13 * 60) return { ok: true, ket: 'Selesai besok, menginap di jalan' };
     if (m + total <= 22 * 60 && !o.malam) return { ok: true, ket: 'Lewat jam pulang, dihitung lembur' };
@@ -149,7 +159,7 @@
     var k = K(S), er = cekShift(S); if (er) return er;
     if (k.posisi) return 'Pikap bos masih di ' + namaKota(k.posisi) + '. Bawa pulang dulu.';
     if (!diGudang(S)) return 'Kamu tidak sedang di gudang. Berangkat ke gudang dulu.';
-    if (k.hariIni.antar >= MAKS_RIT) return 'Kuota ' + MAKS_RIT + ' rit hari ini sudah habis. Selesaikan sampai pulang; lewat 17.00 dihitung lembur.';
+    if (sisaPoin(S) <= 0) return 'Kuota antar hari ini sudah habis. Tunggu jam pulang; lewat 17.00 dihitung lembur.';
     if (mnt(S) >= JAM_PULANG) return 'Sudah jam pulang. Tidak ada rit baru hari ini.';
     var o = tawaran(S).daftar[+idx]; if (!o) return 'Muatan sudah tidak tersedia.';
     var ly = layak(S, o); if (!ly.ok) return ly.ket + '.';
@@ -181,13 +191,13 @@
         info = ' Muatan ' + Math.round(rc.rusak * 100) + '% rusak, premi hangus dan kamu ditegur bos (' + hitungTeguran(S) + '/3).';
         if (rc.rusak > 0.3) { var ganti = Math.min(S.uang.dompet || 0, bulat(o.upah * rc.rusak * 0.25, 1000)); S.uang.dompet -= ganti; if (ganti) info += ' Ganti rugi ' + rp(ganti) + '.'; }
       }
-      k.hariIni.premi += premi; k.hariIni.antar++; k.total.premi += premi + jalan; k.posisi = o.tujuan;
+      k.hariIni.premi += premi; k.hariIni.antar++; k.hariIni.poin = (k.hariIni.poin || 0) + (o.poin || poinKm(o.km)); k.total.premi += premi + jalan; k.posisi = o.tujuan;
       k.tunda = { bayar: premi + jalan, premi: premi, jalan: jalan, info: info, barang: o.barang, nama: o.nama };
       return { teks: '📦 Tiba di ' + o.nama + '. Menurunkan muatan ' + o.barang.toLowerCase() + '...', diRumah: false, titik: rc.tujT, bongkar: true };
     }
     /* pulang ke gudang: rit selesai */
     var h = k.hariIni, kabar = [];
-    k.posisi = null; h.rit++; k.total.rit++;
+    k.posisi = null; k.orders = null; h.rit++; k.total.rit++;
     if (!h.dibayar) {
       var gaji = bulat(j.harian * fh(S) * (1 - h.potong), 1000) + bulat(j.makan * fh(S), 1000);
       bayar(S, gaji); k.total.gaji += gaji; h.dibayar = true; k.hadir++;
@@ -246,6 +256,6 @@
     JENJANG: JENJANG, JAM_MASUK: JAM_MASUK, JAM_PULANG: JAM_PULANG, MASUK_AKHIR: MASUK_AKHIR,
     siapkan: K, aktif: aktif, jenjang: jenjang, jenjangBerikut: jenjangBerikut, lamar: lamar, resign: resign, cekMasuk: cekMasuk, masuk: masuk,
     sedangShift: sedangShift, terkunci: terkunci, tawaran: tawaran, layak: layak, berangkat: berangkat, pulang: pulang, tiba: tiba, gantiHari: gantiHari,
-    MAKS_RIT: MAKS_RIT, diGudang: diGudang, gudang: gudang, hitungBolos: hitungBolos, hitungTeguran: hitungTeguran, hariKerja: hariKerja
+    KUOTA: KUOTA, sisaPoin: sisaPoin, poinKm: poinKm, kelasKm: kelasKm, diGudang: diGudang, gudang: gudang, hitungBolos: hitungBolos, hitungTeguran: hitungTeguran, hariKerja: hariKerja
   };
 })(window);
