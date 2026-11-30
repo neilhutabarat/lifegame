@@ -4691,7 +4691,7 @@
       var idxJp = +nilai, pending = app._petaJalurPending;
       if (!pending || !pending.jalurList || !pending.jalurList[idxJp]) { toast('Pilihan jalur kedaluwarsa.', 1800); return; }
       var jPil = pending.jalurList[idxJp];
-      var okJp = jalankanPergiBebas(pending.targetId, pending.cara, pending.temanId, { km: jPil.km, biayaFeri: jPil.biayaFeri || 0, label: jPil.label });
+      var okJp = jalankanPergiBebas(pending.targetId, pending.cara, pending.temanId, { km: jPil.km, biayaFeri: jPil.biayaFeri || 0, tol: jPil.tol || 0, label: jPil.label });
       if (okJp) app._petaJalurPending = null;
       return;
     }

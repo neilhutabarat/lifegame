@@ -309,6 +309,16 @@
       if (byF !== true) return byF;
     }
 
+    var ketTol = '';
+    if (cara === 'mobil' && jalurOpsi && jalurOpsi.tol > 0) {
+      var tolRp = Math.round(jalurOpsi.tol), rE = g.KK_DIRI && g.KK_DIRI.pakaiEtoll ? g.KK_DIRI.pakaiEtoll(S, tolRp, 'Tol ' + (jalurOpsi.label || tj.nama)) : { ok: false };
+      if (rE && rE.ok) ketTol = ' ' + rE.teks;
+      else {
+        var byT = g.KK_UANG.bayarPilihan(S, tolRp, 'Tarif Tol (saldo E-Toll kurang) ' + (jalurOpsi.label || tj.nama), S._metodeBayar || 'bank');
+        if (byT !== true) return 'Saldo E-Toll ' + rp((rE && rE.sisa) || 0) + ' kurang untuk tol ' + rp(tolRp) + '. Top-up dulu di Keuangan Cepat. (' + byT + ')';
+        ketTol = ' 💳 Tol ' + rp(tolRp) + ' dibayar tunai/bank (E-Toll kurang).';
+      }
+    }
     if (cara === 'mrt' || cara === 'bus') {
       /* sudah diproses di atas */
     } else if (cara === 'jalan') {
@@ -343,7 +353,7 @@
       var fakKecMd = (tj.medan && tj.medan.kec) || 1;
       menit = Math.max(4, Math.round((rJ.menit || km * 2) / Math.max(0.45, fakKecMd)));
       catatAusPerjalanan(S, pakaiMbl ? 'mobil' : 'motor', km, tj.medan);
-      ket = (pakaiMbl ? '🚗 Menyetir mobil' : '🏍️ Berkendara motor') + ' ke ' + tj.nama + ' (' + km.toFixed(1) + ' km · ' + menit + ' mnt' + (biayaFeri > 0 ? ' · ⛴️ Feri ' + rp(biayaFeri) : '') + ').';
+      ket = (pakaiMbl ? '🚗 Menyetir mobil' : '🏍️ Berkendara motor') + ' ke ' + tj.nama + ' (' + km.toFixed(1) + ' km · ' + menit + ' mnt' + (biayaFeri > 0 ? ' · ⛴️ Feri ' + rp(biayaFeri) : '') + ').' + ketTol;
     }
 
     if (S.ojek && S.ojek.online) g.KK_OJEK.offline(S, true);
