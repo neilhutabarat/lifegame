@@ -963,7 +963,9 @@
     }
     if (!lokKoridor) lokKoridor = lokasiPool(S, u < 0.5 ? a : b);
     return { mode: T.status === 'kapal' ? 'kapal' : 'jalan', dari: a, ke: b, u: u, temaA: (R.kota[a] && R.kota[a].tema) || 'kota', temaB: (R.kota[b] && R.kota[b].tema) || 'kota', penumpang: T.antri.length, kursi: kursi(S), kmh: v.kmh, gigi: v.gigi, tol: (r.tol || 0) > 0, kondisi: r.kondisi || (r.tol > 0 ? 'tol' : 'mulus'), namaKondisi: kdF.nama, namaJalan: r.jalan || '', lokSekarang: lokKoridor, tujuanNama: tr.tujuanNama || R.nama(tr.ke),
-      kemajuan: Math.min(1, tr.kmSelesai / Math.max(0.1, tr.km)), sisaKm: Math.max(0, tr.km - tr.kmSelesai) };
+      kemajuan: Math.min(1, tr.kmSelesai / Math.max(0.1, tr.km)), sisaKm: Math.max(0, tr.km - tr.kmSelesai),
+      judulA: tr.dariNama || R.nama(tr.dari), judulB: tr.tujuanNama || R.nama(tr.ke),
+      namaAwal: (tr.idx === 0 && tr.dariNama) ? tr.dariNama : '', namaAkhir: (tr.idx === tr.ruas.length - 1 && tr.tujuanNama) ? tr.tujuanNama : '' };
   }
   function cepatWaktu(S) {
     var T = S.travel; if (!T || !T.aktif) return 1;

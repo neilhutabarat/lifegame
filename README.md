@@ -161,3 +161,4 @@ P131. Animasi: fitur wajah (mata, alis, mulut) karakter di kanvas kini memakai g
 P132. Animasi aktivitas dirapikan: karakter diperbesar 1,6× (sebanding adegan mandi/WC), judul/sub/progres dipindah ke atas agar tidak menimpa banner, kue ultah tidak lagi menutupi karakter, outline teks tidak lagi berduri (lineJoin round). Belum: kepala rider berhelm & kepala profil adegan intim masih gambar lama
 P133. Animasi: pengendara motor berhelm kini memakai mata/mulut dari foto profil; kepala profil adegan intim (ciuman, foreplay, HB, pelukan) mengikuti warna kulit dan rambut karakter
 P134. Perbaikan Travel antarkabupaten: rute kini dimulai dari posisi karakter (mis. Kendawangan), bukan pusat kabupaten; jarak, biaya, dan waktu ikut bertambah, laporan menyebut kecamatan asal
+P135. Travel: adegan jalan, judul, dan rambu memakai nama kecamatan asal (mis. Kec. Kendawangan) dan nama tujuan sebenarnya, bukan hanya nama kabupaten

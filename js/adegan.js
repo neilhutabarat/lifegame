@@ -5203,8 +5203,8 @@
     var knd = f.kondisi || (f.tol ? 'tol' : 'mulus');
     var temaAkt = u < 0.48 ? f.temaA : f.temaB;
     var txR = null, tekR = '';
-    if (u < 0.2) { txR = 230 - u / 0.2 * 300; tekR = 'Keluar ' + RUTE_NAMA(f.dari).slice(0, 14); }
-    else if (u > 0.82) { txR = 240 - (u - 0.82) / 0.18 * 280; tekR = 'Menuju ' + RUTE_NAMA(f.ke).slice(0, 15); }
+    if (u < 0.2) { txR = 230 - u / 0.2 * 300; tekR = 'Keluar ' + (f.namaAwal || RUTE_NAMA(f.dari)).slice(0, 18); }
+    else if (u > 0.82) { txR = 240 - (u - 0.82) / 0.18 * 280; tekR = 'Menuju ' + (f.namaAkhir || RUTE_NAMA(f.ke)).slice(0, 18); }
     var carX = W * 0.46, carY = G.carY;
     var st = gambarJalanHD(s, t, dt || 16, {
       hor: hor, jalanTop: jt, kmh: f.kmh || 40, u: u, sk: G.sk,
@@ -5230,7 +5230,7 @@
       }
     }
     gambarHujanRealistis(s, t, jt, 0);
-    teksTengah(RUTE_NAMA(f.dari) + ' → ' + RUTE_NAMA(f.ke), 178, 15.5);
+    teksTengah((f.judulA || RUTE_NAMA(f.dari)).slice(0, 22) + ' → ' + (f.judulB || RUTE_NAMA(f.ke)).slice(0, 22), 178, 15.5);
   }
   function gambarKapalTravel(s, t) {
     var f = s.travel, m = s.menit % 1440, gp = gelap(m), G = geomTravel(s), hor = Math.min(G.hor - 40, H * 0.5);
