@@ -263,7 +263,7 @@
       var isi1 = pakaiMbl ? S.mobil.isi : (evM ? S.motor.baterai : S.motor.isi);
       bbmDipakai = Math.max(0, isi0 - isi1);
       bbmTarget = pakaiMbl ? 'mobil' : (evM ? 'motorEv' : 'motor');
-      if (tundaPindah && bbmDipakai > 0) {
+      if (bbmDipakai > 0) { /* P104: BBM dikembalikan dulu, lalu berkurang bertahap selama perjalanan (tidak dipotong dua kali) */
         if (pakaiMbl) S.mobil.isi = isi0;
         else if (evM) S.motor.baterai = isi0;
         else S.motor.isi = isi0;

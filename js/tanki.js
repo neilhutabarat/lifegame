@@ -52,10 +52,10 @@
   function hargaSpbu(S, jenis) { return motorModul().hargaBbm(S, jenis); }
   function minPengecer(S, jenis) { return Math.ceil(hargaSpbu(S, jenis) * 1.1 / 100) * 100; }
   function kuotaSpbu(S, mobil) { return mobil ? KUOTA_MOBIL : KUOTA_MOTOR; }
-  /* antre SPBU: normal 4-6 jam, saat jenis itu langka 6-8 jam */
+  /* antre SPBU (menit, berjalan lewat animasi): normal 15-30, saat jenis itu langka 45-75 */
   function antreMenit(S, jenis) {
     var lk = S && jenis && stokJenis(S, jenis) === 'langka';
-    return lk ? 360 + Math.floor(Math.random() * 121) : 240 + Math.floor(Math.random() * 121);
+    return lk ? 45 + Math.floor(Math.random() * 31) : 15 + Math.floor(Math.random() * 16);
   }
   function faktorJenis(jenis) { return FAKTOR[jenis] || 1; }
 

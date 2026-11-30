@@ -8240,7 +8240,6 @@
     var r = mobil ? MOBIL.isiBensin(S, jenis, liter) : MOTOR.isiBensin(S, jenis, liter);
     if (r && r.ok) {
       window.KK_TANKI.catatKml(mobil ? S.mobil : S.motor, r.jenis);
-      if (r.jenis !== 'listrik') lompatWaktu(window.KK_TANKI.antreMenit(S, r.jenis));
       if (SUARA) SUARA.bunyi('beli'); simpan(); perbaruiHUD(true);
       var satR = r.jenis === 'listrik' ? ' kWh' : ' L';
       var pesanB = (r.jenis === 'listrik' ? '⚡ Cas ' : '⛽ Isi ') + N.bbm.nama[r.jenis] + ' ' + r.liter.toLocaleString('id-ID') + satR + ' · ' + rupiah(r.biaya) + ' selesai!';
@@ -8249,14 +8248,22 @@
         bbmNama: N.bbm.nama[r.jenis] || r.jenis,
         judul: r.jenis === 'listrik' ? '⚡ Cas SPKLU Mobil Listrik' : '⛽ Mengisi BBM di SPBU Pertamina',
         sub: 'Petugas SPBU sedang mengisi ' + (N.bbm.nama[r.jenis] || r.jenis) + '...',
-        menit: 8, durDetik: 3.4, pesanAkhir: pesanB
+        menit: 8 + (r.jenis !== 'listrik' ? window.KK_TANKI.antreMenit(S, r.jenis) : 0), durDetik: 3.4, pesanAkhir: pesanB
       });
     }
     if (SUARA) SUARA.bunyi('salah'); popupBensin(r, true);
   }
   /* bar bahan bakar / daya baterai kendaraan aktif di dock bawah (5 bar simetris selalu penuh) */
+  /* P104: bar BBM mengikuti kendaraan yang sedang dipakai (perjalanan aktif lebih dulu daripada akun ojol) */
+  function kendaraanHud() {
+    if (S.ojek && S.ojek.online) return S.ojek.mode === 'mobil' ? 'mobil' : 'motor';
+    if (S.travel && S.travel.aktif) return 'mobil';
+    if (S.transit && S.transit.kend === 'mobil') return 'mobil';
+    if (S.transit && (S.transit.kend === 'motor' || S.transit.kend === 'motorEv')) return 'motor';
+    return jenisKendaraanJalan();
+  }
   function barBensin() {
-    var pakaiMobil = jenisKendaraanJalan() === 'mobil' && !!S.mobil;
+    var pakaiMobil = kendaraanHud() === 'mobil' && !!S.mobil;
     var m = pakaiMobil ? S.mobil : S.motor;
     if (!m) return '<span data-hud="bensin" class="bisa-tap"><span class="bar-lbl"><span>BBM</span><em>—</em></span><i class="meteran"><i style="width:0%"></i></i></span>';
     var evMobil = pakaiMobil && m.bbm === 'listrik';
