@@ -715,7 +715,7 @@
     var nLama = S.hari, kabar = UANG.gantiHari(S, S.hari, S.hari + 1);
     S.hari += 1; S.hariKe += 1; S.menit = lanjutDiJalan ? Math.max(0, S.menit - 1440) : (bangun || 360); if (S.travel) S.travel.hariIni = { trip: 0, bersih: 0 }; S.hariIni = JUAL.hariBaru(); JUAL.kosongkan(); S.laporanDilihat = false;
     if (SUARA) SUARA.suasana(suasanaMusik(S));
-    kabar = kabar.concat(MOTOR.gantiHari(S, nLama, S.hari), DUNIA.gantiHari(S, nLama, S.hari).filter(function (k) { return k.indexOf('Prakiraan cuaca') === 0; }), DIRI.gantiHari(S, nLama, S.hari), TEMAN.gantiHari ? TEMAN.gantiHari(S, nLama, S.hari) : [], MOBIL.gantiHari(S, nLama, S.hari), OJEK.gantiHari(S, nLama, S.hari, !!lanjutDiJalan), TRAVEL.gantiHari ? TRAVEL.gantiHari(S, nLama, S.hari) : [], PROPERTI.gantiHari(S, nLama, S.hari), HIDUP ? HIDUP.gantiHari(S, nLama, S.hari) : [], EKO ? EKO.gantiHari(S, nLama, S.hari) : [], REAL ? REAL.gantiHari(S, nLama, S.hari) : []);
+    kabar = kabar.concat(MOTOR.gantiHari(S, nLama, S.hari), DUNIA.gantiHari(S, nLama, S.hari).filter(function (k) { return k.indexOf('Prakiraan cuaca') === 0; }), DIRI.gantiHari(S, nLama, S.hari), TEMAN.gantiHari ? TEMAN.gantiHari(S, nLama, S.hari) : [], MOBIL.gantiHari(S, nLama, S.hari), OJEK.gantiHari(S, nLama, S.hari, !!lanjutDiJalan), TRAVEL.gantiHari ? TRAVEL.gantiHari(S, nLama, S.hari) : [], window.KK_EKSPEDISI ? window.KK_EKSPEDISI.gantiHari(S, nLama, S.hari) : [], PROPERTI.gantiHari(S, nLama, S.hari), HIDUP ? HIDUP.gantiHari(S, nLama, S.hari) : [], EKO ? EKO.gantiHari(S, nLama, S.hari) : [], REAL ? REAL.gantiHari(S, nLama, S.hari) : []);
     S.motorSibukSampai = 0;
     if (KAL.tgl(S.hari).y !== S.tahunOmzet) { S.tahunOmzet = KAL.tgl(S.hari).y; S.omzetTahun = 0; }
     if (S.profil && S.profil.tglLahir) {
@@ -2015,7 +2015,28 @@
           return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + ag.km + ' km · ' + ag.jam + 'j</span></div><b>' + esc(ag.nama) + '</b><div class="ki-harga">' + rupiahPendek(ag.bayar) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="angkutan:' + ag.id + '">Ambil</button></div></div>';
         }).join('') + '</div>' + htmlEkspedisi() :
         '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol pilih" data-aksi="onlineCar:gojek">🚗 GoCar</button><button type="button" class="chip-tombol pilih" data-aksi="onlineCar:grab">🚗 GrabCar</button><button type="button" class="chip-tombol" data-app="travel">🚐 Travel</button></div>');
+    if (!MOBIL.pikap(S) && window.KK_EKSPEDISI && window.KK_EKSPEDISI.pikapList(S).length) html += '<h3 class="subjudul">Ekspedisi Antarkota Pikap</h3>' + htmlSupirEks();
     return html;
+  }
+  /* P186: supir ekspedisi dan pangkalan antarkota */
+  function htmlSupirEks() {
+    var EK = window.KK_EKSPEDISI, e = EK.daftarSupir(S), daf = e.supir;
+    var pk = EK.pikapList(S), nganggur = pk.filter(function (x) { return x.i !== (S.mobilAktif || 0) && !EK.supirUntukMobil(S, x.i); }).length;
+    var kandidat = Object.keys(RUTE.kota).filter(function (k) { var j = RUTE.jalur(S.kota, k); return k === S.kota || (j && j.km <= 450); })
+      .sort(function (a, b) { return (RUTE.kota[b].ramai || 1) - (RUTE.kota[a].ramai || 1); }).slice(0, 8);
+    var h = '<details class="kartu-lipat"' + (daf.length ? ' open' : '') + '><summary>👷 Supir Ekspedisi (' + daf.length + ') · pikap nganggur ' + nganggur + '</summary>';
+    h += daf.map(function (sp) {
+      var m = (S.armadaMobil || [])[sp.mobilIdx];
+      return '<div class="kartu-item"><div><b>' + esc(sp.nama) + ' · ' + esc(m ? m.nama : '-') + '</b><small>Pangkalan ' + esc(EK.nama(sp.pangkalan)) + ' · posisi ' + esc(EK.nama(sp.lokasi)) + '</small><small>' + esc(sp.status || '') + '</small>' +
+        '<small>Premi ' + Math.round(sp.premi * 100) + '% · ' + sp.totalRit + ' rit · bersih ' + rupiahPendek(sp.totalBersih) + '</small>' +
+        '<div class="chip-baris">' + kandidat.map(function (k) { return '<button type="button" class="chip-tombol' + (k === sp.pangkalan ? ' pilih' : '') + '" data-aksi="supirEks:pangkalan|' + sp.id + '|' + k + '">' + esc(RUTE.nama(k).replace(/^Kab\. |^Kota /, '')) + '</button>'; }).join('') + '</div>' +
+        '</div><div class="ki-aksi"><button type="button" class="chip-tombol" data-aksi="supirEks:premi|' + sp.id + '|1">Premi +</button> <button type="button" class="chip-tombol" data-aksi="supirEks:premi|' + sp.id + '|0">Premi −</button> <button type="button" class="chip-tombol" data-aksi="supirEks:lepas|' + sp.id + '">Lepas</button></div></div>';
+    }).join('');
+    h += '<p class="catatan">Supir butuh pikap selain yang kamu pakai. Dibayar per rit: premi dari upah muatan dan uang makan harian. Pindah pangkalan berarti supir menyetir pikap ke kota itu.</p>';
+    h += e.pelamar.map(function (p) {
+      return '<div class="kartu-item"><div><b>' + esc(p.nama) + '</b><small>Pengalaman ' + p.pengalaman + ' tahun</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="supirEks:rekrut|' + p.id + '">Rekrut</button></div></div>';
+    }).join('') + '</details>';
+    return h;
   }
   function htmlEkspedisi() {
     var EK = window.KK_EKSPEDISI; if (!EK) return '';
@@ -2023,10 +2044,12 @@
     if (pos) {
       var bt = EK.balikTampak(S), pp = EK.perkiraanPulang(S);
       h += '<div class="kartu-item"><div><b>Pikapmu di ' + esc(EK.nama(pos)) + '</b><small>Pulang kosong sekitar ' + (pp ? Math.round(pp.km) + ' km, biaya ' + rupiahPendek(pp.biaya) : '') + ' (BBM, tol, makan).</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="ekspedisi:pulang">Pulang kosong</button> <button type="button" class="chip-tombol" data-aksi="ekspedisi:tunggu">Menginap 1 hari</button></div></div>';
+      h += htmlSupirEks();
       if (bt) h += '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + Math.round(bt.km) + ' km · ' + bt.kg + ' kg</span></div><b>Muatan balik: ' + esc(bt.barang) + ' ke ' + esc(bt.nama) + '</b><div class="ki-harga">' + rupiahPendek(bt.upah) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="ekspedisi:balik">Angkut pulang</button></div></div>';
       return h;
     }
     var t = EK.tawaran(S);
+    h += htmlSupirEks();
     h += '<div class="grid-2">' + t.daftar.map(function (o, i) {
       return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + Math.round(o.km) + ' km · ' + o.jam + ' jam' + (o.malam ? ' · menginap' : '') + '</span></div><b>' + esc(o.barang) + ' ke ' + esc(o.nama) + '</b><small>' + o.kg + ' kg · biaya jalan sekitar ' + rupiahPendek(o.biaya) + '</small><div class="ki-harga">' + rupiahPendek(o.upah) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="ekspedisi:ambil-' + i + '">Berangkat</button></div></div>';
     }).join('') + '</div><p class="catatan">Upah sudah menghitung pulang kosong. Kadang ada muatan balik, kadang tidak. Jalan rusak bisa merusak muatan dan memotong upah.</p>';
@@ -3490,6 +3513,22 @@
   }
 
   /* ---------- P61: APK Peta Navigasi Mini-Map & Pergi Bebas (Jalan Kaki / Motor / Mobil / Dijemput Teman) ---------- */
+  /* P185: ringkasan ekonomi daerah tempat pemain berada */
+  function kartuEkonomiDaerah() {
+    if (!DIRI.kotaDi) return '';
+    var id = DIRI.kabDi(S), k = DIRI.kotaDi(S), rk = RUTE.kota[id] || {}, W = window.KK_WILAYAH;
+    var pend = W && W.pendudukWilayah ? W.pendudukWilayah(S) : 0, tp = k.terpencil || (DIRI.faktorTerpencil ? DIRI.faktorTerpencil(id) : 0);
+    var fp = window.KK_EKSPEDISI && window.KK_EKSPEDISI.faktorPasar ? window.KK_EKSPEDISI.faktorPasar(id) : null;
+    var ramai = rk.ramai || 1, lblR = ramai >= 1.3 ? 'Ramai' : ramai >= 0.95 ? 'Sedang' : 'Sepi';
+    return '<details class="kartu-lipat"><summary>📊 Ekonomi ' + esc(k.nama || RUTE.nama(id)) + (id !== S.kota ? ' (luar domisili)' : '') + '</summary><ul class="daftar angka">' +
+      '<li><span>Nasi bungkus</span><b>' + rupiah(k.makan) + (tp > 0 ? ' (+' + Math.round(tp * 100) + '% daerah terpencil)' : '') + '</b></li>' +
+      '<li><span>Sewa kos sebulan</span><b>' + rupiah(k.kos) + '</b></li>' +
+      '<li><span>UMK</span><b>' + rupiah(Math.round((k.umk || 0) * ((S.eko && S.eko.umkMult) || 1))) + '</b></li>' +
+      '<li><span>Penduduk</span><b>' + (W && W.formatPenduduk ? W.formatPenduduk(pend) : pend) + '</b></li>' +
+      '<li><span>Keramaian order</span><b>' + lblR + '</b></li>' +
+      (fp ? '<li><span>Order ekspedisi per hari</span><b>sekitar ' + fp.order + ' · tarif ' + (fp.tarif >= 1.02 ? 'tinggi (sedikit armada)' : fp.tarif <= 0.98 ? 'rendah (banyak pesaing)' : 'wajar') + '</b></li>' : '') +
+      '</ul></details>';
+  }
   function layarPeta() {
     var R = REAL.siapkan(S);
     var cara = caraValid();
@@ -3515,6 +3554,7 @@
           }).join('') + '</div>'
         : '<p class="catatan">⚠️ Belum ada teman dengan hubungan ≥45% untuk menjemputmu! Dekati teman di APK Teman dulu.</p>';
     }
+    html += kartuEkonomiDaerah();
     var poiList = listTj.filter(function (x) { return x.kat !== 'wilayah'; });
     html += '<h3 class="subjudul">📍 Tempat Sekitar (1-Tap)</h3><div class="grid-2">' + poiList.map(function (tj) {
       return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + (tj.km ? tj.km.toFixed(1) + ' km' : 'Basecamp') + '</span></div>' +
@@ -4876,6 +4916,11 @@
     else if (nama === 'travel') {
       var trv = MOBIL.jalanTravel(S, nilai);
       if (trv && trv.ok) { lompatWaktu(trv.menit); hasilAksi(true, trv.teks); } else hasilAksi(trv);
+    }
+    else if (nama === 'supirEks') {
+      var pse = nilai.split('|'), EKs = window.KK_EKSPEDISI;
+      var rse = pse[0] === 'rekrut' ? EKs.rekrut(S, pse[1]) : pse[0] === 'lepas' ? EKs.lepas(S, pse[1]) : pse[0] === 'pangkalan' ? EKs.aturPangkalan(S, pse[1], pse[2]) : EKs.aturPremi(S, pse[1], pse[2] === '1');
+      hasilAksi(rse && rse.ok ? true : rse, rse && rse.ok ? rse.teks : '');
     }
     else if (nama === 'ekspedisi') {
       var epr = nilai.split('-'), EK = window.KK_EKSPEDISI;

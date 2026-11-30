@@ -26,22 +26,50 @@
   };
   /* Perkiraan UMK Kaltara (bukan angka resmi) */
   var UMK_KALTARA = { tanjungselor: 3680000, tarakan: 3800000, tanatidung: 3650000, malinau: 3720000, nunukan: 3650000 };
-  function kota(S) {
-    var k = N.kota.filter(function (x) { return x.id === S.kota; })[0];
+  function kotaId(S, id) {
+    var k = N.kota.filter(function (x) { return x.id === id; })[0];
     if (k) return k;
-    var kb = g.KK_WILAYAH && (g.KK_WILAYAH.kab ? g.KK_WILAYAH.kab(S.kota) : (g.KK_WILAYAH.kalbar && g.KK_WILAYAH.kalbar[S.kota]));
+    var kb = g.KK_WILAYAH && (g.KK_WILAYAH.kab ? g.KK_WILAYAH.kab(id) : (g.KK_WILAYAH.kalbar && g.KK_WILAYAH.kalbar[id]));
     if (kb) {
-      var isKalteng = kb.prov === 'Kalimantan Tengah' || (g.KK_WILAYAH.provDariKab && g.KK_WILAYAH.provDariKab(S.kota) === 'kalteng');
-      var isKaltim = kb.prov === 'Kalimantan Timur' || (g.KK_WILAYAH.provDariKab && g.KK_WILAYAH.provDariKab(S.kota) === 'kaltim');
-      var isKalsel = kb.prov === 'Kalimantan Selatan' || (g.KK_WILAYAH.provDariKab && g.KK_WILAYAH.provDariKab(S.kota) === 'kalsel');
-      var isKaltara = kb.prov === 'Kalimantan Utara' || (g.KK_WILAYAH.provDariKab && g.KK_WILAYAH.provDariKab(S.kota) === 'kaltara');
-      var umkK = isKaltara ? (UMK_KALTARA[S.kota] || 3680000) : isKalsel ? (UMK_KALSEL[S.kota] || 3750000) : isKaltim ? (UMK_KALTIM[S.kota] || 3950000) : isKalteng ? (UMK_KALTENG_2026[S.kota] || 3550000) : 3054552;
-      return { id: S.kota, nama: kb.nama, provinsi: kb.prov || (isKaltara ? 'Kalimantan Utara' : isKalsel ? 'Kalimantan Selatan' : isKaltim ? 'Kalimantan Timur' : isKalteng ? 'Kalimantan Tengah' : 'Kalimantan Barat'), umk: umkK, bbm: 'sumatera', kos: isKaltara ? 700000 : isKalsel ? 650000 : isKaltim ? 700000 : isKalteng ? 600000 : 550000, makan: isKaltara ? 19000 : isKalsel ? 17000 : isKaltim ? 19000 : isKalteng ? 17000 : 16000, ppj: 0.03, hargaKopi: 1, zona: 1 };
+      var isKalteng = kb.prov === 'Kalimantan Tengah' || (g.KK_WILAYAH.provDariKab && g.KK_WILAYAH.provDariKab(id) === 'kalteng');
+      var isKaltim = kb.prov === 'Kalimantan Timur' || (g.KK_WILAYAH.provDariKab && g.KK_WILAYAH.provDariKab(id) === 'kaltim');
+      var isKalsel = kb.prov === 'Kalimantan Selatan' || (g.KK_WILAYAH.provDariKab && g.KK_WILAYAH.provDariKab(id) === 'kalsel');
+      var isKaltara = kb.prov === 'Kalimantan Utara' || (g.KK_WILAYAH.provDariKab && g.KK_WILAYAH.provDariKab(id) === 'kaltara');
+      var umkK = isKaltara ? (UMK_KALTARA[id] || 3680000) : isKalsel ? (UMK_KALSEL[id] || 3750000) : isKaltim ? (UMK_KALTIM[id] || 3950000) : isKalteng ? (UMK_KALTENG_2026[id] || 3550000) : 3054552;
+      return { id: id, nama: kb.nama, provinsi: kb.prov || (isKaltara ? 'Kalimantan Utara' : isKalsel ? 'Kalimantan Selatan' : isKaltim ? 'Kalimantan Timur' : isKalteng ? 'Kalimantan Tengah' : 'Kalimantan Barat'), umk: umkK, bbm: 'sumatera', kos: isKaltara ? 700000 : isKalsel ? 650000 : isKaltim ? 700000 : isKalteng ? 600000 : 550000, makan: isKaltara ? 19000 : isKalsel ? 17000 : isKaltim ? 19000 : isKalteng ? 17000 : 16000, ppj: 0.03, hargaKopi: 1, zona: 1 };
     }
-    var rk = g.KK_RUTE && g.KK_RUTE.kota && g.KK_RUTE.kota[S.kota];
-    if (rk) return { id: S.kota, nama: rk.nama, provinsi: rk.prov || rk.pulau || 'Indonesia', umk: 3600000, bbm: rk.pulau === 'Jawa' ? 'jawa' : 'sumatera', kos: 650000, makan: 17000, ppj: 0.03, hargaKopi: 1, zona: rk.tema === 'metropolis' ? 2 : 1 };
+    var rk = g.KK_RUTE && g.KK_RUTE.kota && g.KK_RUTE.kota[id];
+    if (rk) return { id: id, nama: rk.nama, provinsi: rk.prov || rk.pulau || 'Indonesia', umk: 3600000, bbm: rk.pulau === 'Jawa' ? 'jawa' : 'sumatera', kos: 650000, makan: 17000, ppj: 0.03, hargaKopi: 1, zona: rk.tema === 'metropolis' ? 2 : 1 };
     return N.kota[0];
+  }  /* P185: kabupaten/kota tempat pemain berada secara fisik (bukan domisili) */
+  function kabDi(S) {
+    var fT = (S && S.travel && S.travel.aktif && g.KK_TRAVEL && g.KK_TRAVEL.fase) ? g.KK_TRAVEL.fase(S) : null;
+    return (fT && fT.lokSekarang && fT.lokSekarang.kabId) || (S && S.travel && S.travel.aktif && S.travel.di) || (S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) || (S && S.kota);
   }
+  /* daerah terpencil: harga lebih mahal karena ongkos angkut dari ibu kota provinsi terdekat (+0% s/d +30%) */
+  var _terpencil = {};
+  function faktorTerpencil(id) {
+    if (_terpencil[id] != null) return _terpencil[id];
+    var R = g.KK_RUTE, f = 0;
+    if (R && R.jalur && !N.kota.some(function (x) { return x.id === id; })) {
+      var min = Infinity;
+      N.kota.forEach(function (k) { if (!R.kota[k.id] || !R.kota[id]) return; var j = R.jalur(id, k.id); if (j && j.km < min) min = j.km; });
+      if (isFinite(min)) f = Math.max(0, Math.min(0.3, (min - 120) / 600));
+    }
+    _terpencil[id] = Math.round(f * 100) / 100;
+    return _terpencil[id];
+  }
+  function kota(S) { return kotaId(S, S.kota); }
+  function kotaDi(S) {
+    var id = kabDi(S), k = kotaId(S, id);
+    if (id === S.kota) return k;
+    var f = faktorTerpencil(id), fh = (g.KK_SEJARAH && !N.kota.some(function (x) { return x.id === id; })) ? g.KK_SEJARAH.faktorHarga(S.hari) : 1;
+    if (!f && fh === 1) return k;
+    var c = {}; Object.keys(k).forEach(function (x) { c[x] = k[x]; });
+    c.makan = Math.round(k.makan * (1 + f) * fh / 500) * 500; c.kos = Math.round(k.kos * (1 + f * 0.5) * fh / 25000) * 25000; c.terpencil = f;
+    return c;
+  }
+
   function batas(x) { return Math.max(0, Math.min(100, x)); }
   /* P108: stamina boleh melewati 100 sampai batas hasil gym */
   function batasS(S, x) { var mx = g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100; return Math.max(0, Math.min(Math.max(100, mx), x)); }
@@ -1115,7 +1143,7 @@
     return beli(S, c.id, 'warung');
   }
   function makan(S, jenis) {
-    var d = S.diri, k = kota(S);
+    var d = S.diri, k = kotaDi(S);
     if (jenis === 'warung') {
       return beli(S, 'nasi', 'warung');
     }
@@ -1167,7 +1195,7 @@
     return 'Tidak dikenal.';
   }
   /* beli makan atau minum: cara warung (datang sendiri, bayar tunai) atau gofood (diantar, bayar saldo QRIS atau rekening) */
-  function hargaItem(S, x) { return x.harga || Math.round(kota(S).makan * x.kali / 500) * 500; }
+  function hargaItem(S, x) { return x.harga || Math.round(kotaDi(S).makan * x.kali / 500) * 500; }
   function hargaGofood(S, x) { return Math.round(hargaItem(S, x) * N.makanOjol.tambahHarga / 500) * 500 + N.makanOjol.ongkir; }
   function itemMakan(id) { return N.makanan.concat(N.minuman).filter(function (x) { return x.id === id; })[0]; }
   function beli(S, id, cara) {
@@ -4979,5 +5007,5 @@
     infoLokasiRental: infoLokasiRental, bukaRentalPs: bukaRentalPs, beliTvRentalPs: beliTvRentalPs, tambahUnitRentalPs: tambahUnitRentalPs,
     aturTarifRentalPs: aturTarifRentalPs, beliKasetRentalPs: beliKasetRentalPs, aturPenjagaRentalPs: aturPenjagaRentalPs,
     stokMinumRentalPs: stokMinumRentalPs, beliTokenRentalPs: beliTokenRentalPs, jalanRentalPs: jalanRentalPs,
-    beliTokenKos: beliTokenKos, punya: punya, tempat: tempat, adaAc: adaAc, adaSpringbed: adaSpringbed, muatBarangRumah: muatBarangRumah, hunianInfo: hunianInfo, hargaSewaHunian: hargaSewaHunian, setHunianAwal: setHunianAwal, pindahHunianSewa: pindahHunianSewa, barang: barang, kameraHp: kameraHp, gantiHari: gantiHari, ramah: ramah, lambat: lambat, kota: kota };
+    beliTokenKos: beliTokenKos, punya: punya, tempat: tempat, adaAc: adaAc, adaSpringbed: adaSpringbed, muatBarangRumah: muatBarangRumah, hunianInfo: hunianInfo, hargaSewaHunian: hargaSewaHunian, setHunianAwal: setHunianAwal, pindahHunianSewa: pindahHunianSewa, barang: barang, kameraHp: kameraHp, gantiHari: gantiHari, ramah: ramah, lambat: lambat, kota: kota, kotaDi: kotaDi, kabDi: kabDi, faktorTerpencil: faktorTerpencil };
 })(window);

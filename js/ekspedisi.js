@@ -23,7 +23,7 @@
   function E(S) { if (!S.ekspedisi) S.ekspedisi = { posisi: null, asal: null, balik: null, tawaran: null, total: { trip: 0, bersih: 0 } }; return S.ekspedisi; }
   function sedangDiLuar(S) { return !!(S && S.ekspedisi && S.ekspedisi.posisi); }
   function namaKota(id) { return (R.kota[id] && R.kota[id].nama) || id; }
-  function kapasitasKg(S) { var m = S.mobil; return m ? Math.round((m.muat || 400) * 2) : 0; }
+  function kapasitasKg(S, unit) { var m = unit || S.mobil; return m ? Math.round((m.muat || 400) * 2) : 0; }
   function dana(S) { return Math.max(0, (S.bank && S.bank.saldo) || 0) + Math.max(0, (S.uang && S.uang.dompet) || 0); }
   function bayar(S, jml, ket) {
     jml = Math.round(jml); if (jml <= 0) return 0; var sisa = jml;
@@ -34,9 +34,9 @@
   function lokasiSekarang(S) { return E(S).posisi || S.kota; }
 
   /* biaya, waktu, dan risiko satu perjalanan searah */
-  function hitung(S, asal, tujuan, kg) {
+  function hitung(S, asal, tujuan, kg, unit) {
     var j = R.jalur(asal, tujuan); if (!j) return null;
-    var m = S.mobil, jam = 0, rapuhKm = 0;
+    var m = unit || S.mobil, jam = 0, rapuhKm = 0;
     j.ruas.forEach(function (r) {
       if (r.laut) { jam += (r.jam || 2) + 2; return; }
       var k = r.kondisi || (r.tol > 0 ? 'tol' : 'mulus');
@@ -44,7 +44,7 @@
     });
     var istirahat = Math.floor(jam / 3) * 0.33, total = jam + istirahat;
     var malam = total > 11 ? Math.ceil(total / 10) - 1 : 0, menit = Math.round((total + malam * 8) * 60), hari = Math.max(1, Math.ceil(menit / 1440));
-    var f = fh(S), beban = 1 + 0.1 * Math.min(1, kg / Math.max(1, kapasitasKg(S)));
+    var f = fh(S), beban = 1 + 0.1 * Math.min(1, kg / Math.max(1, kapasitasKg(S, m)));
     var liter = j.km / Math.max(1, m.kml || 11) * beban;
     var bbm = Math.round(liter * g.KK_MOTOR.hargaBbm(S, m.bbm || 'pertalite'));
     var kotaIni = (N.kota || []).filter(function (x) { return x.id === S.kota; })[0];
@@ -53,15 +53,21 @@
     var biaya = bbm + (j.tol || 0) + (j.kapalMobil || 0) + makan + inap + aus;
     return { j: j, km: j.km, tol: j.tol || 0, kapal: j.kapalMobil || 0, jam: Math.round(total * 10) / 10, menit: menit, malam: malam, liter: liter, bbm: bbm, makan: makan, inap: inap, aus: aus, biaya: biaya };
   }
-  function upah(S, h, kg, brg) {
-    var frac = Math.min(1, kg / Math.max(1, kapasitasKg(S)));
-    var tarifKm = Math.round((3000 + 4500 * frac) * brg.tarif * fh(S));
+  /* P185: kota ramai banyak armada pesaing (tarif per km lebih rendah); kota sepi dan terpencil lebih jarang ada angkutan (tarif lebih tinggi) */
+  function faktorPasar(asal) {
+    var rm = Math.max(0.5, Math.min(1.6, (R.kota[asal] && R.kota[asal].ramai) || 1));
+    var tp = g.KK_DIRI && g.KK_DIRI.faktorTerpencil ? g.KK_DIRI.faktorTerpencil(asal) : 0;
+    return { tarif: (1.12 - 0.12 * rm) * (1 + tp * 0.5), order: Math.max(2, Math.min(6, Math.round(1 + rm * 3))) };
+  }
+  function upah(S, h, kg, brg, asal, unit) {
+    var frac = Math.min(1, kg / Math.max(1, kapasitasKg(S, unit)));
+    var tarifKm = Math.round((3000 + 4500 * frac) * brg.tarif * fh(S) * faktorPasar(asal || S.kota).tarif);
     var cost = Math.round(h.biaya * 2 * UNTUNG_MIN);
     return Math.round(Math.max(cost, h.km * tarifKm) / 5000) * 5000;
   }
   function buatOrder(S, asal, tujuan, kg, brg) {
     var h = hitung(S, asal, tujuan, kg); if (!h) return null;
-    return { asal: asal, tujuan: tujuan, nama: namaKota(tujuan), brg: brg.id, barang: brg.nama, kg: kg, km: h.km, jam: h.jam, malam: h.malam, biaya: h.biaya, upah: upah(S, h, kg, brg), tol: h.tol, kapal: h.kapal };
+    return { asal: asal, tujuan: tujuan, nama: namaKota(tujuan), brg: brg.id, barang: brg.nama, kg: kg, km: h.km, jam: h.jam, malam: h.malam, biaya: h.biaya, upah: upah(S, h, kg, brg, asal), tol: h.tol, kapal: h.kapal };
   }
   function pilihBarang() { return BARANG[Math.floor(Math.random() * BARANG.length)]; }
   function tawaran(S) {
@@ -69,7 +75,8 @@
     if (e.posisi) return { posisi: e.posisi, daftar: [] };
     if (e.tawaran && e.tawaran.hari === S.hari && e.tawaran.kota === asal) return e.tawaran;
     var ids = Object.keys(R.kota).filter(function (k) { return k !== asal; }), daftar = [], pakai = {}, coba = 0, kap = kapasitasKg(S);
-    while (daftar.length < 4 && coba++ < 60) {
+    var nOrder = faktorPasar(asal).order;
+    while (daftar.length < nOrder && coba++ < 80) {
       var t = ids[Math.floor(Math.random() * ids.length)]; if (pakai[t]) continue;
       var brg = pilihBarang(), kg = Math.min(kap, acak(brg.kg[0], brg.kg[1]));
       var o = buatOrder(S, asal, t, kg, brg);
@@ -163,6 +170,7 @@
   function cekSiap(S) {
     var m = S.mobil;
     if (!m || !MOBIL().pikap(S)) return 'Ekspedisi antarkota butuh mobil pikap (Gran Max, Carry, Hilux, atau L300).';
+    var spP = supirUntukMobil(S, S.mobilAktif || 0); if (spP) return 'Pikap ini sedang dipegang supir ' + spP.nama + '. Pilih pikap lain di Garasi atau lepas supirnya.';
     if (MOBIL().disewakan && MOBIL().disewakan(S)) return 'Mobil utama sedang disewakan di Sewa Aset.';
     if (S.ojek && S.ojek.online) return 'Matikan aplikasi driver dulu.';
     if (S.travel && S.travel.aktif) return 'Selesaikan Travel dulu.';
@@ -267,5 +275,115 @@
   }
   function perkiraanPulang(S) { var e = E(S); if (!e.posisi) return null; var h = hitung(S, e.posisi, e.asal, 0); return h ? { biaya: h.biaya, jam: h.jam, km: h.km } : null; }
 
-  g.KK_EKSPEDISI = { tawaran: tawaran, berangkat: berangkat, langkah: langkah, tiba: tiba, cekTibaRumah: cekTibaRumah, tunggu: tunggu, balikTampak: balikTampak, sedangDiLuar: sedangDiLuar, perkiraanPulang: perkiraanPulang, kapasitasKg: kapasitasKg, posisi: function (S) { return E(S).posisi; }, nama: namaKota, hitung: hitung, UNTUNG_MIN: UNTUNG_MIN, P_BALIK: P_BALIK };
+
+  /* ---------- P186: supir ekspedisi dan pangkalan di kota lain (jaringan antarkota) ----------
+     Upah supir per rit: premi persen dari upah muatan + uang makan per hari (lazim di angkutan barang).
+     Pindah pangkalan = supir menyetir pikap ke kota itu (biaya jalan dan waktu nyata, tidak teleport). */
+  var MAKS_SUPIR_EKS = 5;
+  function T(S) { var e = E(S); if (!e.supir) e.supir = []; if (!e.pelamar || !e.pelamar.length) e.pelamar = buatPelamar(S); return e; }
+  function buatPelamar(S) {
+    var out = [], sudah = (E(S).supir || []).map(function (x) { return x.nama; });
+    for (var i = 0; i < 3; i++) {
+      var nm = (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { gender: 'cowok', hindari: sudah }) : ('Supir ' + (i + 1)); sudah.push(nm);
+      out.push({ id: 'se-' + S.hari + '-' + i + '-' + Math.floor(Math.random() * 999), nama: nm, pengalaman: acak(1, 15), jujur: Math.round((0.35 + Math.random() * 0.65) * 100) / 100 });
+    }
+    return out;
+  }
+  function pikapList(S) { return (S.armadaMobil || []).map(function (m, i) { return { m: m, i: i }; }).filter(function (x) { return x.m.bentuk === 'pikap'; }); }
+  function supirUntukMobil(S, idx) { return ((S.ekspedisi && S.ekspedisi.supir) || []).filter(function (x) { return x.mobilIdx === idx; })[0] || null; }
+  function rekrut(S, pid) {
+    var e = T(S); if (e.supir.length >= MAKS_SUPIR_EKS) return 'Maksimal ' + MAKS_SUPIR_EKS + ' supir ekspedisi.';
+    var p = e.pelamar.filter(function (x) { return x.id === pid; })[0]; if (!p) return 'Pelamar tidak ditemukan.';
+    var bebas = pikapList(S).filter(function (x) { return x.i !== (S.mobilAktif || 0) && !supirUntukMobil(S, x.i); })[0];
+    if (!bebas) return 'Tidak ada pikap nganggur. Supir butuh pikap selain pikap yang kamu pakai (beli pikap lagi di Dealer/Bursa Mobil).';
+    e.supir.push({ id: p.id, nama: p.nama, pengalaman: p.pengalaman, jujur: p.jujur, mobilIdx: bebas.i, pangkalan: S.kota, lokasi: S.kota, sibukSampai: S.hari, status: 'Siaga di ' + namaKota(S.kota), premi: 0.12, uangMakan: Math.round(60000 * fh(S) / 5000) * 5000, totalRit: 0, totalBersih: 0, hariMasuk: S.hari });
+    e.pelamar = e.pelamar.filter(function (x) { return x.id !== pid; });
+    return { ok: true, teks: p.nama + ' mulai bekerja memegang ' + bebas.m.nama + '. Pangkalan: ' + namaKota(S.kota) + '.' };
+  }
+  function lepas(S, id) {
+    var e = T(S), sp = e.supir.filter(function (x) { return x.id === id; })[0]; if (!sp) return 'Supir tidak ditemukan.';
+    if (sp.sibukSampai > S.hari) return sp.nama + ' sedang di jalan. Tunggu sampai ia kembali ke pangkalan.';
+    if (sp.lokasi !== S.kota) return 'Pikap yang dipegang ' + sp.nama + ' ada di ' + namaKota(sp.lokasi) + '. Pindahkan pangkalan ke ' + namaKota(S.kota) + ' dulu agar pikap pulang, baru lepas supir.';
+    e.supir = e.supir.filter(function (x) { return x.id !== id; });
+    return { ok: true, teks: sp.nama + ' berhenti bekerja. Pikap kembali ke garasimu.' };
+  }
+  function aturPangkalan(S, id, kotaId) {
+    var e = T(S), sp = e.supir.filter(function (x) { return x.id === id; })[0]; if (!sp) return 'Supir tidak ditemukan.';
+    if (!R.kota[kotaId] || !R.jalur(sp.lokasi, kotaId)) return 'Kota itu tidak terjangkau lewat darat/feri.';
+    sp.pangkalan = kotaId;
+    return { ok: true, teks: sp.nama + ' akan membawa pikap ke pangkalan baru di ' + namaKota(kotaId) + (sp.sibukSampai > S.hari ? ' setelah rit sekarang selesai.' : ' mulai besok.') };
+  }
+  function aturPremi(S, id, naik) {
+    var sp = T(S).supir.filter(function (x) { return x.id === id; })[0]; if (!sp) return 'Supir tidak ditemukan.';
+    sp.premi = Math.max(0.06, Math.min(0.25, Math.round((sp.premi + (naik ? 0.02 : -0.02)) * 100) / 100));
+    return { ok: true, teks: 'Premi ' + sp.nama + ' sekarang ' + Math.round(sp.premi * 100) + '% dari upah muatan.' };
+  }
+  function bayarBank(S, jml, ket) { jml = Math.round(jml); S.bank.saldo -= jml; g.KK_MOTOR.catatBank(S, ket, -jml); }
+  function terimaBank(S, jml, ket) { jml = Math.round(jml); S.bank.saldo += jml; g.KK_MOTOR.catatBank(S, ket, jml); }
+  /* satu rit supir: berangkat dari pangkalan, upah, biaya jalan, kemungkinan muatan balik 35% (supir menunggu paling lama 2 hari) */
+  function ritSupir(S, sp, m) {
+    var asal = sp.lokasi, ids = Object.keys(R.kota).filter(function (k) { return k !== asal; }), o = null, coba = 0;
+    while (!o && coba++ < 30) {
+      var t = ids[Math.floor(Math.random() * ids.length)], brg = pilihBarang(), kg = Math.min(kapasitasKg(S, m), acak(brg.kg[0], brg.kg[1]));
+      var h = hitung(S, asal, t, kg, m); if (!h || h.km < 60 || h.km > 650) continue;
+      o = { t: t, brg: brg, kg: kg, h: h, upah: upah(S, h, kg, brg, asal, m) };
+    }
+    if (!o) return null;
+    var rusak = Math.random() < 0.08 * o.brg.rapuh ? 0.1 + Math.random() * 0.2 : 0;
+    var u1 = Math.round(o.upah * (1 - rusak) / 5000) * 5000, biaya = o.h.biaya, upahTot = u1, jam = o.h.menit / 60, tunggu = 0, balik = false;
+    var ada = Math.random() < P_BALIK, muncul = acak(0, 7), hb = hitung(S, o.t, asal, 0, m);
+    if (ada && muncul <= 2) {
+      var brg2 = pilihBarang(), kg2 = Math.min(kapasitasKg(S, m), acak(brg2.kg[0], brg2.kg[1])), h2 = hitung(S, o.t, asal, kg2, m);
+      upahTot += Math.round(Math.max(h2.biaya * 1.3, h2.km * (3000 + 4500 * Math.min(1, kg2 / kapasitasKg(S, m))) * brg2.tarif * fh(S) * 0.85) / 5000) * 5000;
+      biaya += h2.biaya; jam += h2.menit / 60; tunggu = muncul; balik = true;
+    } else { biaya += hb.biaya; jam += hb.menit / 60; tunggu = ada ? 0 : 0; }
+    var hari = Math.max(1, Math.ceil(jam / 10)) + 1 + tunggu; /* maks 10 jam menyetir sehari + 1 hari bongkar muat */
+    var inapTunggu = Math.round(tunggu * 150000 * fh(S));
+    var premi = Math.round(upahTot * sp.premi), makan = sp.uangMakan * hari;
+    var markup = (sp.jujur < 0.55 && Math.random() < 0.35) ? Math.round(biaya * (0.1 + Math.random() * 0.12)) : 0;
+    var kecelakaan = Math.random() < Math.max(0.002, 0.01 - sp.pengalaman * 0.0006) ? acak(20, 80) * 100000 : 0;
+    var keluar = biaya + inapTunggu + premi + makan + markup + kecelakaan, bersih = upahTot - keluar;
+    terimaBank(S, upahTot, 'Ekspedisi supir ' + sp.nama + ' ' + namaKota(asal) + '–' + namaKota(o.t));
+    bayarBank(S, biaya + inapTunggu + markup, 'Uang jalan supir ' + sp.nama + ' (BBM, tol, makan, inap)');
+    bayarBank(S, premi + makan, 'Premi dan uang makan supir ' + sp.nama);
+    if (kecelakaan) bayarBank(S, kecelakaan, 'Perbaikan pikap kecelakaan (' + sp.nama + ')');
+    m.km = (m.km || 0) + o.h.km + (balik ? hitung(S, o.t, asal, 0, m).km : hb.km);
+    m.kmServis = m.km; m.kmBan = m.km; /* biaya aus per km di uang jalan dipakai untuk servis dan ban di jalan */
+    sp.totalRit++; sp.totalBersih += bersih; sp.sibukSampai = S.hari + hari + (kecelakaan ? 3 : 0);
+    sp.status = 'Rit ' + namaKota(asal) + '–' + namaKota(o.t) + (balik ? ' (ada muatan balik)' : ' (pulang kosong)') + ', kembali sekitar ' + hari + ' hari';
+    var teks = '🚚 Supir ' + sp.nama + ': rit ke ' + namaKota(o.t) + ', upah ' + rp(upahTot) + ', biaya ' + rp(keluar) + ', bersih ' + (bersih >= 0 ? '+' : '') + rp(bersih) + '.';
+    if (markup) teks += ' Nota BBM ' + sp.nama + ' terlihat janggal (lebih ' + rp(markup) + ').';
+    if (kecelakaan) teks += ' Pikap kecelakaan ringan, perbaikan ' + rp(kecelakaan) + '.';
+    return teks;
+  }
+  function gantiHari(S, nLama, nBaru) {
+    var e = S.ekspedisi; if (!e || !e.supir || !e.supir.length) return [];
+    var kabar = [];
+    if (nBaru % 7 === 0) e.pelamar = buatPelamar(S);
+    e.supir.slice().forEach(function (sp) {
+      if (sp.premi < 0.09 && Math.random() < 0.08) { kabar.push('⚠️ Supir ' + sp.nama + ' keluar karena premi terlalu kecil. Pikap ditinggal di ' + namaKota(sp.lokasi) + '.'); e.supir = e.supir.filter(function (x) { return x !== sp; }); return; }
+      if (sp.sibukSampai > nBaru) return;
+      var m = (S.armadaMobil || [])[sp.mobilIdx];
+      if (!m || m.bentuk !== 'pikap') { sp.status = 'Tidak ada pikap'; return; }
+      if (sp.mobilIdx === (S.mobilAktif || 0)) { sp.status = 'Menganggur: pikapnya sedang kamu pakai'; return; }
+      if (m.kredit && m.kredit.tunggakan > 0) { sp.status = 'Berhenti: cicilan pikap menunggak'; return; }
+      if (S.bank.saldo < 1500000) { sp.status = 'Menunggu uang jalan (saldo bank kurang)'; return; }
+      if (sp.lokasi !== sp.pangkalan) {
+        var hp = hitung(S, sp.lokasi, sp.pangkalan, 0, m);
+        if (!hp) { sp.pangkalan = sp.lokasi; return; }
+        var hrP = Math.max(1, Math.ceil(hp.menit / 60 / 10));
+        bayarBank(S, hp.biaya + sp.uangMakan * hrP, 'Supir ' + sp.nama + ' pindah pangkalan ke ' + namaKota(sp.pangkalan));
+        m.km = (m.km || 0) + hp.km; sp.lokasi = sp.pangkalan; sp.sibukSampai = nBaru + hrP;
+        sp.status = 'Menyetir ke pangkalan ' + namaKota(sp.pangkalan) + ' (' + Math.round(hp.km) + ' km)';
+        kabar.push('🚚 Supir ' + sp.nama + ' berangkat ke pangkalan baru ' + namaKota(sp.pangkalan) + ', ' + Math.round(hp.km) + ' km, biaya ' + rp(hp.biaya) + '.');
+        return;
+      }
+      var pOrder = Math.min(0.9, faktorPasar(sp.lokasi).order / 6);
+      if (Math.random() > pOrder) { sp.status = 'Siaga di ' + namaKota(sp.lokasi) + ', belum dapat muatan'; S.bank.saldo -= sp.uangMakan; g.KK_MOTOR.catatBank(S, 'Uang makan supir siaga ' + sp.nama, -sp.uangMakan); return; }
+      var tk = ritSupir(S, sp, m); if (tk) kabar.push(tk);
+    });
+    return kabar;
+  }
+
+  g.KK_EKSPEDISI = { daftarSupir: function (S) { return T(S); }, rekrut: rekrut, lepas: lepas, aturPangkalan: aturPangkalan, aturPremi: aturPremi, gantiHari: gantiHari, supirUntukMobil: supirUntukMobil, pikapList: pikapList, tawaran: tawaran, berangkat: berangkat, langkah: langkah, tiba: tiba, cekTibaRumah: cekTibaRumah, tunggu: tunggu, balikTampak: balikTampak, sedangDiLuar: sedangDiLuar, perkiraanPulang: perkiraanPulang, kapasitasKg: kapasitasKg, posisi: function (S) { return E(S).posisi; }, nama: namaKota, hitung: hitung, faktorPasar: faktorPasar, UNTUNG_MIN: UNTUNG_MIN, P_BALIK: P_BALIK };
 })(window);

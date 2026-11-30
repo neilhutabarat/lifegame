@@ -119,6 +119,9 @@
     if (!S.armadaMobil || !S.armadaMobil[idx]) return 'Mobil tidak ditemukan.';
     if (S.ojek && S.ojek.online && S.ojek.mode === 'mobil') return 'Berhenti narik GoCar/GrabCar dulu sebelum ganti mobil utama.';
     if (S.travel && S.travel.aktif) return 'Selesaikan Travel dulu sebelum ganti mobil utama.';
+    var spE = g.KK_EKSPEDISI && g.KK_EKSPEDISI.supirUntukMobil(S, +idx);
+    if (spE) return 'Pikap ini dipegang supir ekspedisi ' + spE.nama + (spE.lokasi !== S.kota ? ' dan sedang ada di ' + g.KK_EKSPEDISI.nama(spE.lokasi) : '') + '. Lepas supirnya dulu.';
+    if (g.KK_EKSPEDISI && g.KK_EKSPEDISI.sedangDiLuar(S) && +idx !== (S.mobilAktif || 0)) return 'Pikapmu masih di luar kota (ekspedisi). Bawa pulang dulu sebelum ganti mobil utama.';
     S.mobilAktif = idx;
     S.armadaMobil.forEach(normMobil);
     sinkronAktif(S);
