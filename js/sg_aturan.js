@@ -55,6 +55,7 @@
   function keluar(S) {
     var sg = siapkan(S);
     if (!sg.diSG) return 'Kamu tidak sedang berada di Singapura.';
+    if (sg.sewa) return 'Berhenti sewa dulu sebelum pulang (deposit kembali).';
     if (rumahDiSG(S)) return 'Rumah/basecamp kamu masih di Singapura. Pindahkan domisili ke Indonesia dulu lewat Info Lokasi → Pindah ke Sini.';
     sg.diSG = false; sg.batas = -1; sg.pass = null;
     g.KK_SG_AKSES = false;
@@ -72,7 +73,7 @@
     var a = AMBANG[tw.pass];
     sg.pass = { jenis: tw.pass, gaji: tw.gaji, kerja: tw.nama, sampai: (S.hari || 0) + a.lamaHari };
     sg.batas = sg.pass.sampai;
-    return { ok: true, menit: 120, teks: '✅ ' + a.nama + ' disetujui MOM sebagai ' + tw.nama + ' (S$' + tw.gaji.toLocaleString('id-ID') + '/bln). Berlaku sampai hari ke-' + sg.pass.sampai + '. Gaji nyata mulai tahap pekerjaan.' };
+    return { ok: true, menit: 120, teks: '✅ ' + a.nama + ' disetujui MOM sebagai ' + tw.nama + ' (S$' + tw.gaji.toLocaleString('id-ID') + '/bln). Berlaku sampai hari ke-' + sg.pass.sampai + '. Gaji masuk ke Dompet SGD tiap awal bulan (pemegang pass asing tidak ikut CPF).' };
   }
 
   /* dipakai ojek.js: pemegang paspor RI tidak boleh jadi sopir GrabCar di Singapura */
@@ -84,9 +85,53 @@
     return 'Di Singapura lisensi sopir (PDVL) hanya untuk Warga Negara Singapura; PR hanya lewat perusahaan limusin. Pemegang paspor RI tidak bisa narik GrabCar. Hanya GrabHitch non-komersial (mobil pribadi) yang diizinkan.';
   }
 
+
+  /* ---- Tahap 4: sewa tempat tinggal, gaji bulanan, info aturan properti & kendaraan ---- */
+  /* Harga sewa = kisaran rata-rata 2026 (HomeJourney): kamar HDB S$1.200–2.000, kondo 1 kamar Orchard S$4.000–6.000. Deposit 2 bulan. */
+  var SEWA = [
+    { id: 'hdb_murah', nama: 'Kamar HDB (sewa kamar, berbagi)', sgd: 1200 },
+    { id: 'hdb_baik', nama: 'Kamar HDB lebih baik (kamar utama)', sgd: 2000 },
+    { id: 'kondo1', nama: 'Kondo 1 kamar (Orchard)', sgd: 4000 }
+  ];
+  var INFO_ATURAN = [
+    'Orang asing TIDAK boleh membeli flat HDB (hanya boleh menyewa dengan pass kerja yang berlaku; turis tidak boleh menyewa HDB).',
+    'Beli rumah/kondo: pajak tambahan ABSD untuk orang asing 60% dari harga (IRAS).',
+    'COE mobil (lelang LTA, 18 Nov 2026): Kategori A S$130.100 · B S$125.600 · motor S$10.489 — belum termasuk harga mobil/motornya.'
+  ];
+  function sewa(S, id) {
+    var sg = siapkan(S), t = SEWA.filter(function (x) { return x.id === id; })[0];
+    if (!t) return 'Pilihan sewa tidak ditemukan.';
+    if (!sg.diSG) return 'Masuk ke Singapura dulu.';
+    if (!sg.pass) return 'Sewa tempat tinggal butuh pass kerja yang berlaku (turis/kunjungan tidak boleh menyewa HDB).';
+    if (sg.sewa) return 'Kamu masih menyewa ' + sg.sewa.nama + '. Berhenti dulu.';
+    var E = g.KK_EKO; if (!E || !E.bayarSgd) return 'Dompet SGD belum tersedia.';
+    var dep = t.sgd * 2, by = E.bayarSgd(S, dep, 'Deposit sewa 2 bulan: ' + t.nama);
+    if (by !== true) return by;
+    sg.sewa = { id: t.id, nama: t.nama, sgd: t.sgd, sejak: S.hari || 0 };
+    return { ok: true, menit: 60, teks: '🏠 Sewa ' + t.nama + ' S$' + t.sgd.toLocaleString('id-ID') + '/bln. Deposit 2 bulan (S$' + dep.toLocaleString('id-ID') + ') dibayar dari Dompet SGD. Sewa dipotong tiap awal bulan.' };
+  }
+  function berhentiSewa(S) {
+    var sg = siapkan(S);
+    if (!sg.sewa) return 'Tidak sedang menyewa.';
+    var E = g.KK_EKO, dep = sg.sewa.sgd * 2; if (E && E.terimaSgd) E.terimaSgd(S, dep);
+    var nama = sg.sewa.nama; sg.sewa = null;
+    return { ok: true, menit: 30, teks: 'Sewa ' + nama + ' dihentikan, deposit S$' + dep.toLocaleString('id-ID') + ' kembali ke Dompet SGD.' };
+  }
+  function bulanan(S, nLama, nBaru, kabar) {
+    var sg = S.sg, K = g.KK_KAL, E = g.KK_EKO;
+    if (!sg || !sg.diSG || !K || !E) return;
+    if (K.tgl(nLama).m === K.tgl(nBaru).m) return;
+    if (sg.pass && sg.pass.gaji) { E.terimaSgd(S, sg.pass.gaji); kabar.push('🇸🇬 Gaji S$' + sg.pass.gaji.toLocaleString('id-ID') + ' (' + sg.pass.kerja + ') masuk ke Dompet SGD.'); }
+    if (sg.sewa) {
+      var by = E.bayarSgd(S, sg.sewa.sgd, 'Sewa bulanan: ' + sg.sewa.nama);
+      if (by === true) kabar.push('🏠 Sewa S$' + sg.sewa.sgd.toLocaleString('id-ID') + ' dipotong dari Dompet SGD.');
+      else { kabar.push('⚠️ Dompet SGD kurang untuk sewa ' + sg.sewa.nama + ' — sewa diakhiri, deposit hangus.'); sg.sewa = null; }
+    }
+  }
+
   function deportasi(S, sebab, hariIni) {
     var sg = S.sg;
-    sg.diSG = false; sg.pass = null; sg.batas = -1; sg.banHingga = (hariIni != null ? hariIni : (S.hari || 0)) + BAN_HARI;
+    sg.diSG = false; sg.pass = null; sg.sewa = null; sg.batas = -1; sg.banHingga = (hariIni != null ? hariIni : (S.hari || 0)) + BAN_HARI;
     g.KK_SG_AKSES = false;
     if (S.rumah) delete S.rumah.wilayah;       // lokasiRumah() memulihkan ke S.kota
     if (S.ojek) { S.ojek.lokasi = null; S.ojek.online = false; }
@@ -98,6 +143,7 @@
     if (!sg.diSG) return kabar;
     var sisa = sg.batas - nBaru;
     if (nBaru > sg.batas) { kabar.push(deportasi(S, sg.pass ? 'pass kerja kedaluwarsa' : 'overstay bebas visa ' + HARI_VISA + ' hari', nBaru)); return kabar; }
+    bulanan(S, nLama, nBaru, kabar);
     if (sisa <= 5 && sisa >= 0) kabar.push('⚠️ ICA: ' + (sg.pass ? 'pass kerjamu' : 'izin tinggal bebas visamu') + ' habis ' + (sisa === 0 ? 'HARI INI' : sisa + ' hari lagi') + '. Pulang atau urus pass kerja!');
     return kabar;
   }
@@ -105,6 +151,7 @@
   g.KK_SG = {
     HARI_VISA: HARI_VISA, TIKET_SG: TIKET_SG, BAN_HARI: BAN_HARI, AMBANG: AMBANG, TAWARAN: TAWARAN,
     siapkan: siapkan, ambang: ambang, masuk: masuk, keluar: keluar, ajukanPass: ajukanPass,
+    SEWA: SEWA, INFO_ATURAN: INFO_ATURAN, sewa: sewa, berhentiSewa: berhentiSewa,
     larangOjol: larangOjol, gantiHari: gantiHari, deportasi: deportasi
   };
 })(typeof window !== 'undefined' ? window : globalThis);

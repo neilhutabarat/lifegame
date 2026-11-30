@@ -3247,6 +3247,13 @@
           '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="sgPass:' + t.id + '">Ajukan Pass</button></div></div>';
       }).join('') + '</div>';
     }
+    h += '<h3 class="subjudul">🏠 Sewa Tempat Tinggal</h3>';
+    if (sg.sewa) h += '<div class="kartu-item"><div><span class="ki-tag milik">Menyewa</span><b>' + esc(sg.sewa.nama) + '</b><small>S$' + sg.sewa.sgd.toLocaleString('id-ID') + '/bln · dipotong awal bulan dari Dompet SGD</small></div><div class="ki-aksi"><button type="button" class="chip-tombol" data-aksi="sgSewaStop:1">Berhenti</button></div></div>';
+    else if (!sg.pass) h += '<p class="catatan">Butuh pass kerja yang berlaku untuk menyewa.</p>';
+    else h += '<div class="grid-2">' + SG.SEWA.map(function (t) {
+      return '<div class="kartu-item"><div><span class="ki-tag">Deposit 2 bln</span><b>' + esc(t.nama) + '</b><div class="ki-harga">S$' + t.sgd.toLocaleString('id-ID') + '/bln</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="sgSewa:' + t.id + '">Sewa</button></div></div>';
+    }).join('') + '</div>';
+    h += '<h3 class="subjudul">📜 Aturan Properti & Kendaraan</h3><ul class="catatan">' + SG.INFO_ATURAN.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
     return h;
   }
   function layarLayanan() {
@@ -4694,6 +4701,8 @@
     else if (nama === 'buatPaspor' && REAL) { var rbp5 = REAL.buatPaspor(S); if (rbp5 && rbp5.ok) { lompatWaktu(rbp5.menit || 90); hasilAksi(true, rbp5.teks); } else hasilAksi(rbp5); }
     else if (nama === 'sgMasuk' && window.KK_SG) { var rsm = window.KK_SG.masuk(S); if (rsm && rsm.ok) { lompatWaktu(rsm.menit || 180); hasilAksi(true, rsm.teks); } else hasilAksi(rsm); }
     else if (nama === 'sgKeluar' && window.KK_SG) { var rsk = window.KK_SG.keluar(S); if (rsk && rsk.ok) { lompatWaktu(rsk.menit || 180); hasilAksi(true, rsk.teks); } else hasilAksi(rsk); }
+    else if (nama === 'sgSewa' && window.KK_SG) { var rss = window.KK_SG.sewa(S, nilai); if (rss && rss.ok) { lompatWaktu(rss.menit || 60); hasilAksi(true, rss.teks); } else hasilAksi(rss); }
+    else if (nama === 'sgSewaStop' && window.KK_SG) { var rsx = window.KK_SG.berhentiSewa(S); if (rsx && rsx.ok) { lompatWaktu(rsx.menit || 30); hasilAksi(true, rsx.teks); } else hasilAksi(rsx); }
     else if (nama === 'sgPass' && window.KK_SG) { var rsp = window.KK_SG.ajukanPass(S, nilai); if (rsp && rsp.ok) { lompatWaktu(rsp.menit || 120); hasilAksi(true, rsp.teks); } else hasilAksi(rsp); }
     else if (nama === 'tripLn' && REAL) {
       if (sedangAnimasi()) { toast('Tunggu aktivitas/perjalanan saat ini selesai dulu.', 2000); return; }
