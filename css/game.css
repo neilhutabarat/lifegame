@@ -246,6 +246,8 @@ button:focus-visible { outline: 3px solid var(--kunyit); outline-offset: 2px; }
 .daftar.kabar li span { white-space: normal !important; color: var(--tinta) !important; font-size: 14px !important; font-weight: 700; line-height: 1.4; }
 .meteran { height: 10px; border-radius: 5px; background: rgba(29,43,51,.1); overflow: hidden; margin-top: 10px; }
 .meteran i { display: block; height: 100%; background: var(--kunyit); }
+.meteran { position: relative; }
+.meteran-lebih { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; background: linear-gradient(90deg, #facc15, #fde68a); pointer-events: none; }
 
 /* ---------- tahap 4: belanja dan stok ---------- */
 .bahan small { font-size: 10px; font-weight: 700; color: var(--tinta-pudar); }

@@ -503,7 +503,7 @@
     var lblHp = (S.hp && S.hp.cas) ? '⚡HP' : pbOn ? '🔋PB' : '🔋HP';
     var makanMinum = Math.round(((d.kenyang || 0) + (d.minum || 0)) / 2);
     var mmKritis = d.kenyang < 20 || d.minum < 20;
-    $('h-diri').innerHTML = bar('Makan', makanMinum, false, null, mmKritis) + bar('Stamina', d.stamina, false, 'stamina') + bar('HB', d.hb || 0, true, 'hb') + bar(lblHp, batHp, false, 'hp') + barBensin();
+    $('h-diri').innerHTML = bar('Makan', makanMinum, false, null, mmKritis) + barStamina(d.stamina, 'stamina') + bar('HB', d.hb || 0, true, 'hb') + bar(lblHp, batHp, false, 'hp') + barBensin();
     if ($('b-home')) $('b-home').classList.toggle('aktif-home', d.posisi === 'kos');
     var tanpaToko = !!(S.usaha && S.usaha.berhentiSewa);
     if ($('h-uang')) $('h-uang').classList.toggle('mode-driver', tanpaToko);
@@ -6370,7 +6370,6 @@
     if (!T.trip || !mj) return;
     var wStr = ((f.mode === 'kapal' ? f.u : f.kemajuan) * 100).toFixed(1) + '%';
     if (wStr !== _trvCache.w) { _trvCache.w = wStr; mj.style.width = wStr; }
-    var cvT = $('trv-peta'); if (cvT && REAL && REAL.gambarPetaRute && wStr !== _trvCache.peta) { _trvCache.peta = wStr; REAL.gambarPetaRute(cvT, S, 150); }
     var est = TRAVEL.estimasi(S), v = TRAVEL.kecepatan(S);
     var lokStr = formatLokRingkas(f.lokSekarang, f.tujuanNama);
     if (lk && lokStr !== _trvCache.lok) { _trvCache.lok = lokStr; lk.textContent = lokStr; }
@@ -6412,7 +6411,7 @@
     } else {
       var gr = '';
       _trvCache = { lok: '', info: '', kmh: '', w: '', peta: '' };
-      html = '<div class="ojek-bare"><canvas id="trv-peta" class="trv-peta" style="width:100%;height:150px;display:block;border-radius:10px;margin-bottom:6px"></canvas><div class="trip-hud"><div class="trip-hud-atas"><div class="trip-hud-kiri"><div class="trip-hud-lok" id="trv-lok"></div><div class="trip-hud-sub" id="trv-info"></div></div><div class="trip-hud-kanan"><span class="trip-spd" id="trv-kmh">0</span><span class="trip-unit">km/j</span></div></div><div class="meteran"><i id="trv-maju"></i></div></div>' + gr + '</div>';
+      html = '<div class="ojek-bare"><div class="trip-hud"><div class="trip-hud-atas"><div class="trip-hud-kiri"><div class="trip-hud-lok" id="trv-lok"></div><div class="trip-hud-sub" id="trv-info"></div></div><div class="trip-hud-kanan"><span class="trip-spd" id="trv-kmh">0</span><span class="trip-unit">km/j</span></div></div><div class="meteran"><i id="trv-maju"></i></div></div>' + gr + '</div>';
     }
     el.innerHTML = html; if (f.mode !== 'kota') trvLive(f);
   }
@@ -8386,6 +8385,13 @@
     var v = listrikMtr ? (m.baterai || 0) / m.jarakPenuh * 100 : pakaiMobil ? (Math.max(0, Math.min(1, Number(m.isi) || 0))) * 100 : (Number(m.isi) || 0) / (m.tangki || 1) * 100;
     return bar(evMobil || listrikMtr ? '⚡EV' : 'BBM', Math.max(0, Math.min(100, v)), false, 'bensin');
   }
+  /* P148: stamina di atas 100 (dari gym) tetap terlihat turun: bar utama penuh, lapisan emas menyusut linear sampai 100 */
+  function barStamina(v, hud) {
+    var mx = (window.KK_STAMINA_MAKS && S) ? window.KK_STAMINA_MAKS(S) : 100;
+    var n = Math.max(0, Math.round(v || 0)), utama = Math.min(100, n);
+    var lebih = mx > 100 ? Math.max(0, Math.min(100, (n - 100) / (mx - 100) * 100)) : 0;
+    return '<span' + (hud ? ' data-hud="' + hud + '" class="bisa-tap"' : '') + '><span class="bar-lbl"><span>Stamina</span><em>' + n + '%</em></span><i class="meteran' + (n < 20 ? ' kritis' : '') + '"><i style="width:' + utama + '%"></i>' + (lebih > 0 ? '<b class="meteran-lebih" style="width:' + lebih.toFixed(2) + '%"></b>' : '') + '</i></span>';
+  }
   function bar(nama, v, isHb, hud, paksaKritis) {
     var n = Math.max(0, Math.min(100, Math.round(v || 0)));
     var cls = isHb ? (n >= 85 ? ' hb kritis' : ' hb') : (paksaKritis || n < 20 ? ' kritis' : '');
@@ -8406,7 +8412,7 @@
       '<h3 class="subjudul">Aksi Cepat Makan & Minum</h3><div class="grid-2">' +
       '<div class="kartu-item"><div><span class="ki-tag milik">Warung & GoFood</span><b>🍽️ Pesan Makan</b><small>Pilih menu makanan & minuman lengkap</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-diri="app:makan">Buka Menu</button></div></div>' +
       '<div class="kartu-item"><div><span class="ki-tag">Hidrasi Cepat</span><b>💧 Minum Air</b><small>' + (!diKedai && DIRI.punya(S, 'dispenser') ? 'Gratis dari dispenser rumah' : 'Segarkan dahaga cepat') + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-diri="makan:air">Minum</button></div></div>' +
-      '<div class="kartu-item"><div><span class="ki-tag' + (S.autoMakanMinum ? ' milik' : '') + '">' + (S.autoMakanMinum ? 'Aktif ✓' : 'Otomatis') + '</span><b>🤖 Auto Makan</b><small>Makan/minum hemat otomatis saat &lt;30%</small></div><div class="ki-aksi"><button type="button" class="chip-tombol' + (S.autoMakanMinum ? ' pilih' : '') + '" data-diri="autoMakan:1">' + (S.autoMakanMinum ? 'Matikan' : 'Aktifkan') + '</button></div></div>' +
+      '<div class="kartu-item"><div><span class="ki-tag' + (S.autoMakanMinum ? ' milik' : '') + '">' + (S.autoMakanMinum ? 'Aktif ✓' : 'Otomatis') + '</span><b>🤖 Auto Makan</b><small>Makan/minum otomatis saat &lt;40%, pilih menu sampai penuh</small></div><div class="ki-aksi"><button type="button" class="chip-tombol' + (S.autoMakanMinum ? ' pilih' : '') + '" data-diri="autoMakan:1">' + (S.autoMakanMinum ? 'Matikan' : 'Aktifkan') + '</button></div></div>' +
       (rtAktif && !diKedai
         ? '<div class="kartu-item"><div><span class="ki-tag milik">Gratis</span><b>🏠 Makan di Rumah</b><small>Stok dapur rumah tangga tersedia</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-diri="makanRumah:1">Makan</button></div></div>'
         : bisaMasak

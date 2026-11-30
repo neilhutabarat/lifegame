@@ -4,7 +4,7 @@
   'use strict';
   var N = g.KK_NYATA, KAL = g.KK_KAL;
   /* turun per jam saat bangun (setelan) */
-  var TURUN = { kenyang: 2.2, minum: 3.4, stamina: 4.2 }; /* P105: makan 3x sehari, kuat puasa seharian */
+  var TURUN = { kenyang: 2.2, minum: 3.4, stamina: 2.94 }; /* P105: makan 3x sehari, kuat puasa seharian */
 
   function rp(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
   function blnNo(n) { var t = KAL.tgl(n); return t.y * 12 + t.m; }
@@ -975,7 +975,9 @@
         }
       }
       /* P84 (Fase C): Tingkat kebersihan & kebutuhan buang air (WC) berjalan alami tiap jam */
-      var turunBersih = (kerja ? 3.8 : 2.1) * ((g.KK_DUNIA && g.KK_DUNIA.hujanSekarang && g.KK_DUNIA.hujanSekarang(S) && S.diri.posisi !== 'kos') ? 1.45 : 1);
+      /* P148: badan berkeringat hanya saat jalan kaki/kerja di luar; di mobil/motor (tanpa keringat) turun jauh lebih lambat */
+      var diKendaraanBersih = !!((S.ojek && S.ojek.online) || (S.travel && S.travel.aktif) || S.transit);
+      var turunBersih = (kerja ? 2.6 : 0.9) * (diKendaraanBersih ? 0.35 : 1) * ((g.KK_DUNIA && g.KK_DUNIA.hujanSekarang && g.KK_DUNIA.hujanSekarang(S) && S.diri.posisi !== 'kos') ? 1.45 : 1);
       S.diri.kebersihan = batas((S.diri.kebersihan == null ? 85 : S.diri.kebersihan) - turunBersih * j);
       S.diri.buangAir = batas((S.diri.buangAir == null ? 15 : S.diri.buangAir) + 4.8 * j);
       if (g.KK_EKO && g.KK_EKO.cekOverheatHp) {
@@ -1031,17 +1033,16 @@
         }
       }
     }
-    /* Auto Makan & Minum hemat biaya (jika diaktifkan pemain) */
+    /* Auto Makan & Minum (P148): di bawah 40% otomatis makan/minum, pilih menu yang bikin penuh (100%), termurah dulu */
     if (S.autoMakanMinum && j > 0) {
-      if (d.minum < 30) {
-        var rmAuto = (d.posisi === 'kos' && punya(S, 'dispenser')) ? makan(S, 'air')
-          : ((S.uang && S.uang.dompet >= 4000) ? beli(S, 'air', 'warung') : null);
+      if (d.minum < 40) {
+        var pMin = pilihAutoMakan(S, 'minum', 100 - d.minum);
+        var rmAuto = pMin && eksekusiAutoMakan(S, pMin);
         if (rmAuto && rmAuto.ok) kabar.push('Auto Minum: ' + rmAuto.teks);
       }
-      if (d.kenyang < 30) {
-        var rkAuto = (d.posisi === 'kos' && S.rumahTangga && (S.rumahTangga.aktifSampai || -1) >= S.hari) ? makanDiRumah(S)
-          : (d.posisi === 'kos' && (punya(S, 'ricecooker') || punya(S, 'kompor')) && S.uang && S.uang.dompet >= 7000) ? makan(S, 'masak')
-          : ((S.uang && S.uang.dompet >= 5000) ? beli(S, 'gorengan', 'warung') : null);
+      if (d.kenyang < 40) {
+        var pMak = pilihAutoMakan(S, 'kenyang', 100 - d.kenyang);
+        var rkAuto = pMak && eksekusiAutoMakan(S, pMak);
         if (rkAuto && rkAuto.ok) kabar.push('Auto Makan: ' + rkAuto.teks);
       }
     }
@@ -1074,6 +1075,30 @@
     return false;
   }
   /* jenis: warung | ojol | masak | air | kopi. Hasil: { ok, menit (waktu yang dipakai), teks } atau teks alasan */
+  /* P148: Auto Makan & Minum memilih kandidat yang paling murah dan cukup mengisi sampai penuh; jika tidak ada yang cukup, pilih yang paling banyak mengisi */
+  function pilihAutoMakan(S, jenis, butuh) {
+    var d = S.diri, kos = d.posisi === 'kos', dompet = (S.uang && S.uang.dompet) || 0, daftar = [];
+    if (jenis === 'kenyang') {
+      if (kos && S.rumahTangga && (S.rumahTangga.aktifSampai || -1) >= S.hari) daftar.push({ kind: 'rumahMakan', efek: 80, harga: 0 });
+      if (kos && (punya(S, 'ricecooker') || punya(S, 'kompor'))) daftar.push({ kind: 'rumahMasak', efek: 55 + efekRumah(S).bonusKenyang, harga: 7000 });
+      (N.makanan || []).forEach(function (x) { if ((x.kenyang || 0) > 0) daftar.push({ kind: 'warung', id: x.id, efek: x.kenyang, harga: hargaItem(S, x) }); });
+    } else {
+      if (kos && punya(S, 'dispenser')) daftar.push({ kind: 'rumahAir', efek: 40 + (punya(S, 'kulkas2') ? 16 : punya(S, 'kulkas') ? 10 : 0), harga: ((siapkanKebutuhanRumah(S).galon || 0) > 0 ? 0 : 4000) });
+      daftar.push({ kind: 'warung', id: 'air', efek: 35, harga: hargaItem(S, itemMakan('air')) });
+      (N.minuman || []).forEach(function (x) { if ((x.minum || 0) > 0) daftar.push({ kind: 'warung', id: x.id, efek: x.minum, harga: hargaItem(S, x) }); });
+    }
+    var ada = daftar.filter(function (c) { return c.harga <= dompet; });
+    if (!ada.length) return null;
+    var cukup = ada.filter(function (c) { return c.efek >= butuh; });
+    if (cukup.length) return cukup.sort(function (a, b) { return a.harga - b.harga || a.efek - b.efek; })[0];
+    return ada.sort(function (a, b) { return b.efek - a.efek || a.harga - b.harga; })[0];
+  }
+  function eksekusiAutoMakan(S, c) {
+    if (c.kind === 'rumahMakan') return makanDiRumah(S);
+    if (c.kind === 'rumahMasak') return makan(S, 'masak');
+    if (c.kind === 'rumahAir') return makan(S, 'air');
+    return beli(S, c.id, 'warung');
+  }
   function makan(S, jenis) {
     var d = S.diri, k = kota(S);
     if (jenis === 'warung') {

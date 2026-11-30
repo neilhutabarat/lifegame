@@ -173,3 +173,4 @@ P143. Bar bawah: tombol Aksi baru membuka menu karakter yang sama dengan tap kar
 P145. Peta & Pergi: saat perjalanan Travel, peta menampilkan rute asli (koordinat kab/kec), posisi kita bergerak sesuai jarak, dan sisa km; segmen keluar dari kecamatan kini bergerak dari titik awal
 P146. Peta rute live juga tampil di HUD saat perjalanan Travel (di atas panel perjalanan), ikut bergerak sesuai km
 P147. Tombol Rehat di Rest Area di HUD Travel dihapus agar layar lebih lega
+P148. Peta live dihapus dari HUD Travel. Auto Makan & Minum aktif di bawah 40% dan memilih menu sampai penuh. Kebersihan turun lebih lambat (di kendaraan hampir tidak berkeringat). Stamina turun 30% lebih lambat. Bar stamina di atas 100% tetap terlihat turun
