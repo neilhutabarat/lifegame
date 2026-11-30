@@ -152,3 +152,4 @@ P122. Badan karakter kanvas: gradasi bayangan sisi, lipatan baju, dan garis otot
 P123. Foto profil: pilihan mata/alis/hidung/mulut kini mengubah ukuran & posisi fitur wajah (cewek & cowok) sehingga NPC lebih beragam; mata sipit cewek memakai mata trace
 P124. Rambut cowok: 12 variasi (rapi, belah samping 2 gaya, pompadour, tinggi, berantakan, korea, slickback, crew, undercut, buzz, peci) dipetakan dari 50 pilihan; foto profil & kanvas konsisten
 P125. Singapura tahap 1 (data): 5 Wilayah URA · 55 Area Perencanaan · 301 titik (MRT/permukiman/kawasan) + GPS (js/data/singapura.js); tersembunyi dari pemilih sampai aturan masuk (tahap 3). Berikutnya: dompet SGD & penukaran, paspor/pass kerja, transportasi & biaya hidup
+P126. Singapura tahap 2: Dompet SGD & tukar uang lewat bank (kurs harian USD/SGD 1,27–1,36, selisih beli/jual 1%); valas USD tetap opsional; fungsi bayarSgd/terimaSgd untuk fitur Singapura berikutnya

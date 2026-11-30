@@ -114,6 +114,9 @@
         },
         kursUsd: 16200,
         tabunganUsd: 0,
+        usdSgd: 1.3,
+        kursSgd: 12460,
+        tabunganSgd: 0,
         inflasi: 1.0,
         faktorBbm: 1.0,
         macetHari: -1,
@@ -139,6 +142,9 @@
     if (!Array.isArray(e.hewan)) e.hewan = [];
     if (!e.ortu) e.ortu = { berada: true, ayah: { nama: 'Ayah', usia: 57, hidup: true, warisanDiterima: false }, ibu: { nama: 'Ibu', usia: 54, hidup: true, warisanDiterima: false }, kirimBulan: -1, telpHari: -1 };
     if (typeof e.kursUsd !== 'number') e.kursUsd = 16200;
+    if (typeof e.usdSgd !== 'number') e.usdSgd = 1.3;
+    if (typeof e.kursSgd !== 'number') e.kursSgd = Math.round(e.kursUsd / e.usdSgd / 10) * 10;
+    if (typeof e.tabunganSgd !== 'number') e.tabunganSgd = 0;
     if (typeof e.inflasi !== 'number') e.inflasi = 1.0;
     if (typeof e.paru !== 'number') e.paru = 100;
     if (typeof e.pensiun !== 'number') e.pensiun = 0;
@@ -601,6 +607,35 @@
     return { ok: true, teks: '💵 Jual $' + jual + ' USD cair ' + rp(cair) + ' ke rekening!' };
   }
 
+  /* ---------- 16b. Dompet SGD (Tukar lewat Bank, kurs harian, selisih beli/jual 1%) ---------- */
+  var SPREAD_SGD = 0.01;
+  function transaksiSgd(S, aksi, jmlSgd) {
+    var e = siapkan(S), kurs = e.kursSgd || 12460;
+    jmlSgd = Math.max(10, Math.round(+jmlSgd || 100));
+    if (aksi === 'beli') {
+      var biaya = Math.round(jmlSgd * kurs * (1 + SPREAD_SGD));
+      var by = UANG.bayarPilihan(S, biaya, 'Tukar ke S$' + jmlSgd + ' (kurs bank ' + rp(Math.round(kurs * (1 + SPREAD_SGD))) + ')', 'bank');
+      if (by !== true) return by;
+      e.tabunganSgd = (e.tabunganSgd || 0) + jmlSgd;
+      return { ok: true, teks: '🇸🇬 Tukar ' + rp(biaya) + ' jadi S$' + jmlSgd + ' berhasil! Dompet SGD: S$' + e.tabunganSgd.toLocaleString('id-ID') + '.' };
+    }
+    var jual = Math.min(e.tabunganSgd || 0, jmlSgd);
+    if (jual <= 0) return 'Dompet SGD masih kosong.';
+    var cair = Math.round(jual * kurs * (1 - SPREAD_SGD));
+    e.tabunganSgd -= jual;
+    S.bank.saldo += cair;
+    S.bank.mutasi.unshift({ n: S.hari, ket: 'Tukar S$' + jual + ' ke Rupiah', jml: cair });
+    return { ok: true, teks: '🇸🇬 S$' + jual + ' ditukar jadi ' + rp(cair) + ' ke rekening bank!' };
+  }
+  /* Bayar dengan SGD (dipakai fitur Singapura): true bila cukup, selain itu pesan gagal */
+  function bayarSgd(S, jmlSgd, ket) {
+    var e = siapkan(S); jmlSgd = Math.round((+jmlSgd || 0) * 100) / 100;
+    if ((e.tabunganSgd || 0) < jmlSgd) return 'Saldo dompet SGD tidak cukup (butuh S$' + jmlSgd.toLocaleString('id-ID') + ', ada S$' + (Math.round((e.tabunganSgd || 0) * 100) / 100).toLocaleString('id-ID') + '). Tukar rupiah ke SGD dulu di Layanan Warga → Valas.';
+    e.tabunganSgd = Math.round(((e.tabunganSgd || 0) - jmlSgd) * 100) / 100;
+    return true;
+  }
+  function terimaSgd(S, jmlSgd) { var e = siapkan(S); e.tabunganSgd = Math.round(((e.tabunganSgd || 0) + (+jmlSgd || 0)) * 100) / 100; return e.tabunganSgd; }
+
   /* ---------- 17. Modifikasi Kendaraan (Part & Cat Warna Bodi) ---------- */
   function modifKendaraan(S, jenis, partId) {
     var knd = jenis === 'mobil' ? S.mobil : S.motor;
@@ -705,6 +740,9 @@
     /* 1. Fluktuasi Kurs USD harian (Rp14.800–Rp18.500) */
     var chgUsd = (Math.random() - 0.49) * 180;
     e.kursUsd = Math.round(Math.max(14800, Math.min(18500, (e.kursUsd || 16200) + chgUsd)) / 10) * 10;
+    /* 1b. Kurs SGD harian: USD/SGD bergerak 1,27–1,36, rupiah per SGD mengikuti kurs USD */
+    e.usdSgd = Math.round(Math.max(1.27, Math.min(1.36, (e.usdSgd || 1.3) + (Math.random() - 0.5) * 0.012)) * 1000) / 1000;
+    e.kursSgd = Math.round((e.kursUsd / e.usdSgd) / 10) * 10;
     /* 2. Macet / Demo acak kota (~6%/hari di kota) */
     e.macetHari = Math.random() < 0.06 ? nBaru : -1;
     /* Gym: setelah langganan habis, bentuk tubuh turun perlahan (1%/hari), stamina maks ikut turun pelan */
@@ -860,7 +898,7 @@
     daftarLelang: daftarLelang, ikutBidLelang: ikutBidLelang,
     bangunKosan: bangunKosan, kelolaKosan: kelolaKosan,
     kirimOrtu: kirimOrtu, teleponOrtu: teleponOrtu,
-    transaksiUsd: transaksiUsd, modifKendaraan: modifKendaraan, catKendaraan: catKendaraan,
+    transaksiUsd: transaksiUsd, transaksiSgd: transaksiSgd, bayarSgd: bayarSgd, terimaSgd: terimaSgd, modifKendaraan: modifKendaraan, catKendaraan: catKendaraan,
     gantiProvider: gantiProvider, buatNomorHp: buatNomorHp, PREFIX_PROVIDER: PREFIX_PROVIDER, infoSinyal: infoSinyal,
     setorPensiun: setorPensiun, lanjutGenerasiAnak: lanjutGenerasiAnak,
     gantiHari: gantiHari

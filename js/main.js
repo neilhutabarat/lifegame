@@ -3359,6 +3359,11 @@
         '<div class="chip-baris" style="margin-bottom:10px"><button type="button" class="chip-tombol pilih" data-aksi="valasUsd:beli|100">💵 Beli $100</button>' +
         '<button type="button" class="chip-tombol pilih" data-aksi="valasUsd:beli|500">💵 Beli $500</button>' +
         '<button type="button" class="chip-tombol" data-aksi="valasUsd:jual|100">Jual $100</button><button type="button" class="chip-tombol" data-aksi="valasUsd:jual|500">Jual $500</button></div>' +
+        '<div class="kartu-hero" style="background:linear-gradient(135deg,#b71c1c,#e53935);margin-top:10px"><small>🇸🇬 Kurs Dolar Singapura · tukar lewat Bank (selisih 1%)</small>' +
+        '<b>S$1 = ' + rupiah(e.kursSgd) + ' · Dompet: S$' + (Math.round((e.tabunganSgd || 0) * 100) / 100).toLocaleString('id-ID') + '</b></div>' +
+        '<div class="chip-baris" style="margin-bottom:10px"><button type="button" class="chip-tombol pilih" data-aksi="valasSgd:beli|100">🇸🇬 Beli S$100</button>' +
+        '<button type="button" class="chip-tombol pilih" data-aksi="valasSgd:beli|500">🇸🇬 Beli S$500</button><button type="button" class="chip-tombol pilih" data-aksi="valasSgd:beli|2000">🇸🇬 Beli S$2.000</button>' +
+        '<button type="button" class="chip-tombol" data-aksi="valasSgd:jual|100">Jual S$100</button><button type="button" class="chip-tombol" data-aksi="valasSgd:jual|500">Jual S$500</button></div>' +
         '<h3 class="subjudul">💬 Permintaan Pinjaman Teman (' + R.utangTeman.length + ')</h3>' +
         (R.utangTeman.length ? R.utangTeman.map(function (u, i) {
           return '<div class="kartu-item" style="margin-bottom:8px"><div><div class="ki-top"><span class="ki-tag' + (u.status === 'minta' ? ' promo' : ' milik') + '">' + (u.status === 'minta' ? '💬 Minta Pinjam' : '⏳ Dipinjam') + '</span></div>' +
@@ -4595,6 +4600,7 @@
     else if (nama === 'kirimOrtu' && EKO) { var rko = EKO.kirimOrtu(S, +nilai); hasilAksi(rko && rko.ok ? true : rko, rko && rko.ok ? rko.teks : ''); }
     else if (nama === 'setorPensiun' && EKO) { var rsp = EKO.setorPensiun(S, +nilai); hasilAksi(rsp && rsp.ok ? true : rsp, rsp && rsp.ok ? rsp.teks : ''); }
     else if (nama === 'lanjutGen' && EKO) { var rgn = EKO.lanjutGenerasiAnak(S, nilai); hasilAksi(rgn && rgn.ok ? true : rgn, rgn && rgn.ok ? rgn.teks : ''); }
+    else if (nama === 'valasSgd' && EKO) { var pvs = nilai.split('|'), rvs = EKO.transaksiSgd(S, pvs[0], +pvs[1]); hasilAksi(rvs && rvs.ok ? true : rvs, rvs && rvs.ok ? rvs.teks : ''); }
     else if (nama === 'valasUsd' && EKO) { var pvu = nilai.split('|'), rvu = EKO.transaksiUsd(S, pvu[0], +pvu[1]); hasilAksi(rvu && rvu.ok ? true : rvu, rvu && rvu.ok ? rvu.teks : ''); }
     else if (nama === 'mintaOrdal' && EKO) { var rmo = EKO.mintaRekomendasi(S, nilai); hasilAksi(rmo && rmo.ok ? true : rmo, rmo && rmo.ok ? rmo.teks : ''); }
     else if (nama === 'laporSpt' && EKO) { var rls = EKO.laporSpt(S); if (rls && rls.ok && rls.menit) lompatWaktu(rls.menit); hasilAksi(rls && rls.ok ? true : rls, rls && rls.ok ? rls.teks : ''); }
