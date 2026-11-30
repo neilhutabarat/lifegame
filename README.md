@@ -180,3 +180,4 @@ P151. Setelah transaksi di APK HP (makan, minum, dll.), animasi selesai kembali 
 P152. Suspensi 100% di jalan berlubang bisa melaju hingga 35% lebih cepat (makin aus makin kecil). Suspensi di bawah 40% menguras stamina tiap perjalanan. Aki di bawah 30% bisa gagal starter saat online. Rem di bawah 30% bisa menurunkan rating ojol. Lampu di bawah 30% menurunkan rating saat perjalanan malam
 P153. Bonus suspensi 100% (+35% di jalan berlubang) juga berlaku untuk ojol motor dan mobil
 P154. Berobat ke dokter lebih jarang: tombol hanya muncul di bawah 70% atau saat sakit, dan kemungkinan sakit berkurang sekitar separuh. Kesehatan pulih lebih cepat saat makan dan minum cukup
+P155. Di jalan berlubang, badan kendaraan tidak lagi mantul saat shock masih bagus. Makin aus shock, makin terasa mantul

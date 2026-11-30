@@ -4753,7 +4753,11 @@
       cx.restore();
     }
 
-    var goyang = Math.sin(t / (bioCur.holes > 0.5 ? 52 : 88)) * bioCur.bounce * Math.min(1.4, kmh / 26 + 0.25);
+    /* P155: shock masih bagus = badan mobil/motor tetap stabil di jalan berlubang; yang bergetar hanya ban & roda. Makin aus, makin terasa mantul */
+    var kdRedam = cfg.kdSusp || s.motor || s.mobil;
+    var spRedam = kdRedam ? Math.max(0, Math.min(100, kdRedam.suspensi == null ? 100 : kdRedam.suspensi)) : 100;
+    var redam = 1 - 0.9 * spRedam / 100;
+    var goyang = Math.sin(t / (bioCur.holes > 0.5 ? 52 : 88)) * bioCur.bounce * Math.min(1.4, kmh / 26 + 0.25) * redam;
     return { goyang: goyang, wheel: hdWheel, dxRoad: dxRoad, gp: gp };
   }
   function gambarCipratanHD(dt) {
@@ -4786,6 +4790,7 @@
     var vehX = isCar ? W * 0.44 : W * 0.42;
     var vehY = isCar ? jalan + 42 : jalan + 32;
     var st = gambarJalanHD(s, t, dt || 16, {
+      kdSusp: (s.ojek && s.ojek.mode === 'mobil') ? s.mobil : (s.motor || s.mobil),
       hor: hor, jalanTop: jalan, kmh: kmh,
       kondisi: f.kondisi || 'mulus', medan: f.medan || (f.lokSekarang && f.lokSekarang.medan) || 'kota',
       tier: s.tierWilayah || 'kota', isCar: isCar, vehX: vehX, vehY: vehY,
@@ -4938,6 +4943,7 @@
     else if (u > 0.82) { txR = 240 - (u - 0.82) / 0.18 * 280; tekR = 'Menuju ' + (f.namaAkhir || RUTE_NAMA(f.ke)).slice(0, 18); }
     var carX = W * 0.46, carY = G.carY;
     var st = gambarJalanHD(s, t, dt || 16, {
+      kdSusp: s.mobil,
       hor: hor, jalanTop: jt, kmh: f.kmh || 40, u: u, sk: G.sk,
       kondisi: knd, medan: (f.lokSekarang && f.lokSekarang.medan) || '', tema: temaAkt,
       ikonAsal: f.dari, ikonTujuan: f.ke, rambuX: txR, rambuTeks: tekR,
@@ -4984,6 +4990,7 @@
     var vehX = isCar ? W * 0.46 : (kaki ? W * 0.45 : W * 0.42);
     var vehY = isCar ? jalan + 42 : (kaki ? jalan + 4 : jalan + 32);
     var st = gambarJalanHD(s, t, dt || 16, {
+      kdSusp: (s.ojek && s.ojek.mode === 'mobil') ? s.mobil : (s.motor || s.mobil),
       hor: hor, jalanTop: jalan, kmh: kmh,
       kondisi: f.kondisi || 'mulus', medan: f.medan || (f.lokSekarang && f.lokSekarang.medan) || '',
       tier: s.tierWilayah || 'kota', isCar: isCar, vehX: kaki ? null : vehX, vehY: kaki ? null : vehY,
