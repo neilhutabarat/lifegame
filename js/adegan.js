@@ -1650,23 +1650,21 @@
   /* P120: rambut hasil trace (sama dengan foto profil) digambar di kanvas lewat Path2D. Koordinat sumber viewBox 64 -> lokal kepala */
   var _RTP = {};
   function _p2d(s) { return _RTP[s] || (_RTP[s] = new Path2D(s)); }
-  var _VAR_COWOK = { cepak: 'buzz', flat: 'crew', crop: 'crew', undercut: 'undercut', quiff: 'pompadour', slick: 'pompadour', tengah: 'rapi', comma: 'rapi', samping: 'sidepart' };
   function _rambutTrace(c, isBoy, id, wr) {
     var M, sx, sy, dy = 0, varian = '';
     if (isBoy) {
       M = window.KK_COWOK_TRACE; if (!M) return false;
-      varian = _VAR_COWOK[_ARK_COWOK[id] || 'samping'] || 'rapi'; sx = 1.14; sy = 1.08;
+      varian = window.KK_COWOK_PETA ? window.KK_COWOK_PETA(id) : 'rapi'; sx = 1.14; sy = 1.08;
     } else {
       var RT = window.KK_RAMBUT_TRACE; if (!RT || !window.KK_RT_PETA_CEWEK) return false;
       var no = window.KK_RT_PETA_CEWEK(id); M = RT[no]; sx = 1.12; sy = 1.05; dy = [-1.4, -1.2, 0, 0, -1, 0, -1.4, -1.4, 0][no] || 0;
     }
     c.save();
     c.translate(0, 1); c.scale(sx, sy); c.translate(-32, -31.5 + dy);
-    if (varian === 'sidepart') { c.translate(64, 0); c.scale(-1, 1); }
-    if (varian === 'pompadour') { c.translate(0, -1.6 + 31.5); c.scale(1, 1.07); c.translate(0, -31.5); }
-    if (varian === 'crew' || varian === 'undercut' || varian === 'buzz') {
-      c.clip(_p2d(varian === 'buzz' ? 'M0 0H64V20Q32 15 0 20Z' : 'M0 0H64V31L46.4 31L45.6 24Q38 19.4 32 21.6Q26 19.4 18.4 24L17.6 31L0 31Z'));
-    }
+    var VR = (isBoy && window.KK_COWOK_VAR && window.KK_COWOK_VAR[varian]) || {};
+    if (VR.clip) c.clip(_p2d(VR.clip));
+    if (VR.mirror) { c.translate(64, 0); c.scale(-1, 1); }
+    c.translate(0, (VR.ty || 0) + 31.5); if (VR.rot) { c.translate(32, 30); c.rotate(VR.rot * Math.PI / 180); c.translate(-32, -30); } c.scale(VR.sx || 1, VR.sy || 1); c.translate(0, -31.5);
     var gr = c.createLinearGradient(0, 9, 0, 40); gr.addColorStop(0, wr.hi); gr.addColorStop(0.3, wr.hex); gr.addColorStop(1, wr.hex);
     var P = _p2d(M.d);
     c.fillStyle = gr; c.fill(P, 'evenodd'); if (!isBoy) { c.strokeStyle = '#241a20'; c.lineWidth = 0.4; c.lineJoin = 'round'; c.stroke(P); }

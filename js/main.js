@@ -7640,7 +7640,7 @@
     var gayaR = tp.rambut;
     var rambutNo = typeof gayaR === 'number' ? gayaR : null;
     if (typeof gayaR === 'number') {
-      if (isBoy) gayaR = ['rapi', 'undercut', 'crew', 'pompadour', 'sidepart', 'peci'][gayaR % 6];
+      if (isBoy) gayaR = window.KK_COWOK_PETA ? window.KK_COWOK_PETA(gayaR) : ['rapi', 'undercut', 'crew', 'pompadour', 'sidepart', 'peci'][gayaR % 6];
       else gayaR = gayaR < 10 ? (gayaR % 3 === 0 ? 'kuncir' : 'sebahu') : gayaR < 20 ? 'bob' : (gayaR === 22 || gayaR === 23 ? 'twintail' : gayaR === 24 || gayaR === 25 ? 'kepang' : 'panjang');
     } else if (!gayaR) {
       gayaR = isBoy ? 'rapi' : 'panjang';
@@ -7806,8 +7806,8 @@
         '<g clip-path="url(#' + cid + 'f)"><path d="M43 30 Q43.4 42 33 49.6 L46 49.6 L46 30 Z" fill="' + kulitBayang + '" opacity=".3"/>' +
         '<path d="M21 30 Q20.6 42 31 49.6 L18 49.6 L18 30 Z" fill="' + kulitBayang + '" opacity=".16"/>' +
         '<path d="M24 47.6 Q32 52.4 40 47.6 L40 51 L24 51 Z" fill="' + kulitBayang + '" opacity=".35"/></g>';
-      var bEyeT = 'translate(25.6 ' + (31.6 + eDy).toFixed(2) + ') scale(' + (1.25 * (0.92 + 0.035 * (nM % 6))).toFixed(3) + ' ' + (1.25 * (0.8 + 0.06 * (Math.floor(nM / 5) % 6))).toFixed(3) + ') translate(-25.6 -31.6)';
-      var kep0 = (gayaR === 'undercut' || gayaR === 'crew' || gayaR === 'buzz');
+      var bEyeT = 'translate(25.6 ' + (31.6 + eDy).toFixed(2) + ') scale(' + (1.25 * (0.88 + 0.022 * (nM % 6))).toFixed(3) + ' ' + (1.25 * (0.8 + 0.06 * (Math.floor(nM / 5) % 6))).toFixed(3) + ') translate(-25.6 -31.6)';
+      var kep0 = !!((window.KK_COWOK_VAR || {})[gayaR] || {}).clip;
       var oneEye = function (k) {
         return '<defs><clipPath id="' + cid + 'e' + k + '"><path d="M22.1 30.9 Q25.6 28.9 29.3 31 Q29.5 32.2 28.9 32.8 Q25.6 33.7 22.7 32.5 Z"/></clipPath>' +
           '<linearGradient id="' + cid + 'i' + k + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + (mataPal ? mataPal.top : mt) + '"/><stop offset=".6" stop-color="' + (mataPal ? mataPal.mid : mt) + '"/><stop offset="1" stop-color="' + (mataPal ? mataPal.bot : mt) + '"/></linearGradient></defs>' +
@@ -7826,8 +7826,8 @@
           : gayaB === 'smirk' ? '<path d="M29 42.5 Q32.5 43.4 35.4 41.7" fill="none" stroke="' + bC + '" stroke-width="0.65" stroke-linecap="round"/>'
           : '<path d="M29 42 Q32 43.2 35 42" fill="none" stroke="' + bC + '" stroke-width="0.65" stroke-linecap="round"/><path d="M30.4 43.7 Q32 44.3 33.6 43.7" fill="none" stroke="rgba(200,120,112,.55)" stroke-width="0.45" stroke-linecap="round"/>');
       mulutSvg = '<g transform="translate(32 41) scale(' + bMw.toFixed(2) + ' 1) translate(-32 -41) translate(0 ' + (bDy + ((nN % 5) - 2) * 0.2).toFixed(2) + ')">' + mulutSvg + '</g>';
-      var kep = (gayaR === 'undercut' || gayaR === 'crew' || gayaR === 'buzz'), cut = gayaR === 'buzz' ? 'M0 0H64V20Q32 15 0 20Z' : 'M0 0H64V31L46.4 31L45.6 24Q38 19.4 32 21.6Q26 19.4 18.4 24L17.6 31L0 31Z';
-      var tr = gayaR === 'sidepart' ? 'translate(64 0) scale(-1 1)' : gayaR === 'pompadour' ? 'translate(0 -1.6) scale(1 1.07)' : '';
+      var VR = (window.KK_COWOK_VAR && window.KK_COWOK_VAR[gayaR]) || {}, cut = VR.clip, kep = !!cut;
+      var tr = (VR.mirror ? 'translate(64 0) scale(-1 1) ' : '') + 'translate(0 ' + ((VR.ty || 0) + 31.5) + ') ' + (VR.rot ? 'rotate(' + VR.rot + ' 32 30) ' : '') + 'scale(' + (VR.sx || 1) + ' ' + (VR.sy || 1) + ') translate(0 -31.5)';
       var hid = cid + 'h';
       if (gayaR === 'peci') {
         hairFront = '<path d="M18.2 26.6 Q25 21.4 32 21.4 Q39 21.4 45.8 26.6 L45.2 22 Q32 16 18.8 22 Z" fill="' + ramHex + '"/><path d="M17.4 21.6 L18.2 12.4 Q32 6.6 45.8 12.4 L46.6 21.6 Q32 18.4 17.4 21.6 Z" fill="#17191d" stroke="#2b1e22" stroke-width="0.7" stroke-linejoin="round"/><path d="M21 13.6 Q32 9.8 43 13.6" fill="none" stroke="#fff" stroke-width="0.6" opacity=".22" stroke-linecap="round"/>';
