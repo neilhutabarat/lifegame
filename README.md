@@ -188,3 +188,4 @@ P159. Layar utama ikut gaya One UI: menu bawah berbentuk pil, panel status bawah
 P160. NPC pria kini juga muncul sebagai kenalan; pengguna karakter cowok lebih jarang didekati orang asing (sekitar satu kali sehari)
 P161. Tombol menu bawah dibuat lebih ramping; semua bar memakai gaya kaca (glass) yang lebih terang; bar perjalanan kini berwarna terang senada dengan bar lainnya, chip tetap
 P162. Kartu mangkal dan order ojol, kartu perjalanan, dan notifikasi atas kini bergaya liquid glass terang; semua bar punya kilap kaca
+P163. Seluruh permukaan (HUD atas, chip, menu bawah, panel status, lembar HP, kartu, ikon aplikasi, tombol) memakai gaya liquid glass tembus pandang dengan blur dan kilap tepi

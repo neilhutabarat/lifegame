@@ -691,3 +691,55 @@ html, body { overflow-x: hidden; max-width: 100%; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 10px 26px -14px rgba(15, 23, 42, .32);
 }
 .ojek-kartu { background: rgba(255, 255, 255, .78); }
+
+/* ---------- P163: SEMUA permukaan jadi liquid glass (HUD atas, chip, menu bawah, panel status, lembar HP, kartu, ikon app, tombol) ---------- */
+:root {
+  --kaca: linear-gradient(145deg, rgba(255,255,255,.62), rgba(255,255,255,.34));
+  --kaca-tipis: linear-gradient(145deg, rgba(255,255,255,.50), rgba(255,255,255,.26));
+  --kaca-garis: 1px solid rgba(255,255,255,.62);
+  --kaca-blur: blur(22px) saturate(190%) brightness(1.04);
+  --kaca-bayang: inset 0 1.5px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(255,255,255,.22), inset 1px 0 0 rgba(255,255,255,.35), 0 10px 28px -12px rgba(8,15,30,.45);
+}
+.kartu-hud, .uang, #h-diri, .diri, .dok-diri, .nav-btn, .chip, .ojek-kartu, .ojek-kartu.kecil, .trip-hud,
+.ojek-bare .gigi-slider, #toast, .pesanan-pill:not(.ada-baru), .kartu-item, .kartu, .kartu-pesanan, .bar-rawat, .tombol-lain, .input-teks, .chip-tombol {
+  background: var(--kaca); -webkit-backdrop-filter: var(--kaca-blur); backdrop-filter: var(--kaca-blur);
+  border: var(--kaca-garis); box-shadow: var(--kaca-bayang); color: var(--tinta);
+}
+.kartu-hud.tanggal, .uang, #h-diri, .diri, .dok-diri { background: var(--kaca-tipis); }
+.chip { background: linear-gradient(145deg, rgba(255,240,180,.62), rgba(255,226,140,.36)); border: var(--kaca-garis); color: #5b3a00; }
+.chip.cuaca-chip { background: linear-gradient(145deg, rgba(210,238,255,.65), rgba(170,220,250,.38)); color: #0c4a6e; }
+.chip.libur { background: linear-gradient(145deg, rgba(239,68,68,.78), rgba(220,38,38,.6)); color: #fff; }
+.chip.cuti { background: linear-gradient(145deg, rgba(124,58,237,.78), rgba(99,102,241,.6)); color: #fff; }
+.chips .chip { box-shadow: var(--kaca-bayang); border: var(--kaca-garis); }
+.nav-btn { color: var(--tinta); }
+.nav-btn.nav-hp { background: linear-gradient(145deg, rgba(20,184,166,.82), rgba(15,118,110,.7)); color: #fff; border: 1px solid rgba(255,255,255,.5); }
+.nav-btn.aktif-home { background: linear-gradient(145deg, rgba(30,41,59,.78), rgba(15,23,42,.66)); color: #fff; }
+.nav-btn.aktif-aksi { background: linear-gradient(145deg, rgba(251,191,36,.85), rgba(245,158,11,.7)); color: #fff; }
+.chip-tombol { background: var(--kaca-tipis); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 3px 10px -6px rgba(8,15,30,.35); }
+.chip-tombol.pilih, .ojek-kartu .chip-tombol.pilih { background: linear-gradient(145deg, rgba(20,184,166,.88), rgba(15,118,110,.78)); color: #fff; border-color: rgba(255,255,255,.5); }
+.chip-tombol.bahaya-kecil { background: linear-gradient(145deg, rgba(254,202,202,.8), rgba(252,165,165,.5)); color: #b91c1c; }
+.aksi { background-image: linear-gradient(180deg, rgba(255,255,255,.38), rgba(255,255,255,0) 55%); border: 1px solid rgba(255,255,255,.55); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.8), 0 8px 18px -8px rgba(8,15,30,.5); }
+.tombol-lain { color: #fff; background: linear-gradient(145deg, rgba(255,255,255,.28), rgba(255,255,255,.10)); border: 1px solid rgba(255,255,255,.4); }
+.tombol-lain.gelap { color: var(--tinta); background: var(--kaca-tipis); }
+.input-teks { background: linear-gradient(145deg, rgba(255,255,255,.7), rgba(255,255,255,.45)); }
+
+/* lembar HP / panel: kaca besar dengan latar buram */
+.lembar { background: rgba(10,16,24,.30); -webkit-backdrop-filter: blur(10px) saturate(140%); backdrop-filter: blur(10px) saturate(140%); }
+.lembar-isi, .kartu-form, .racik {
+  background: linear-gradient(160deg, rgba(246,248,252,.62), rgba(236,240,248,.46));
+  -webkit-backdrop-filter: blur(34px) saturate(200%); backdrop-filter: blur(34px) saturate(200%);
+  border: 1px solid rgba(255,255,255,.6); border-bottom: 0;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.9), 0 -14px 40px -16px rgba(8,15,30,.5);
+}
+.kartu-form { border-bottom: 1px solid rgba(255,255,255,.6); }
+.kartu-item, .kartu, .kartu-pesanan, .bar-rawat { background: var(--kaca-tipis); }
+.pegangan { background: rgba(15,23,42,.28); }
+
+/* ikon aplikasi HP: kaca berwarna */
+.hp-app i {
+  background-image: linear-gradient(160deg, rgba(255,255,255,.55), rgba(255,255,255,0) 52%), linear-gradient(0deg, rgba(0,0,0,.14), rgba(0,0,0,0) 45%);
+  background-blend-mode: normal;
+  border: 1px solid rgba(255,255,255,.65);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.85), inset 0 -1.5px 0 rgba(0,0,0,.12), 0 10px 20px -10px rgba(8,15,30,.55);
+}
+.hp-app { color: var(--tinta); text-shadow: 0 1px 0 rgba(255,255,255,.55); }
