@@ -539,6 +539,24 @@
       viaTeks: intraKab ? namaJalanSeg : jDasar.viaTeks, label: jDasar.label, extraKm: extraKm, desaTujuan: tDesa
     };
   }
+  /* P134: ruas awal dari titik karakter (desa/kecamatan) menuju pusat kabupaten asal, untuk travel antarkabupaten */
+  function tambahSegmenAwal(S, j, asal) {
+    var W = g.KK_WILAYAH;
+    if (!j || !j.ruas || !j.ruas.length || !W || !W.jarakKm || !W.titikAwal || !S || !S.ojek || !S.ojek.lokasi) return j;
+    if (!(W.kab ? W.kab(asal) : (W.kalbar && W.kalbar[asal]))) return j;
+    var lok = S.ojek.lokasi;
+    if (lok.kabId !== asal || lok.lat == null) return j;
+    var ibu = W.titikAwal(asal);
+    if (!ibu || ibu.lat == null) return j;
+    var km = Math.round(W.jarakKm(lok, ibu) * 10) / 10;
+    if (km < 1) return j;
+    var md = (lok.medan === 'kota' || lok.medan === 'mulus' || lok.medan === 'pesisir') ? 'mulus' : (lok.medan === 'rusak' ? 'rusak' : lok.medan === 'tanah' ? 'tanah' : 'bergelombang');
+    var seg = { a: asal, b: asal, km: km, tol: 0, laut: false, jam: 0, kapalMobil: 0, kapalOrang: 0, jalan: 'Keluar dari Kec. ' + (lok.kecNama || '') + ' (' + (lok.desa || '') + ') menuju pusat ' + R.nama(asal), kondisi: md, lokalDesa: lok };
+    var r = {};
+    for (var k in j) r[k] = j[k];
+    r.ruas = [seg].concat(j.ruas); r.simpul = [asal].concat(j.simpul); r.km = Math.round((j.km + km) * 10) / 10; r.extraKmAwal = km;
+    return r;
+  }
   function rencana(S, tujuan, jalurKustom, detailTujuan) {
     var T = siapkan(S);
     var asal = T.di || S.kota;
@@ -554,6 +572,8 @@
     }
     if (!jBase) return null;
     var j = tambahSegmenDesa(S, jBase, tujuan, det);
+    /* P134: berangkat dari posisi karakter sekarang (mis. Kendawangan), bukan dari pusat kabupaten */
+    j = tambahSegmenAwal(S, j, asal);
     if (!j.ruas.length) return null;
     var m = S.mobil, gi = gigiObj(T.gigi, S), std = R.tarifStandar(j, m), pnp = Math.max(1, T.antri.length);
     var laut = 0, jamLaut = 0, kondisiTerburuk = 'mulus', bobotKond = { tol: 0, mulus: 1, bergelombang: 2, rusak: 3, tanah: 4 };
@@ -695,7 +715,7 @@
     if (m.isi * m.tangki < 2) return m.bbm === 'listrik' ? 'Baterai mobil listrik hampir habis & saldo kurang untuk auto cas.' : 'Bensin hampir habis & saldo kurang untuk auto isi BBM.';
     var pnp = T.antri.length;
     S.hiburan = null;
-    T.trip = { dari: T.di, ke: T.tujuan, tujuanDetail: T.tujuanDetail || null, tujuanNama: rc.nama, simpul: rc.jalur.simpul, ruas: rc.jalur.ruas, km: rc.km, idx: 0, kmRuas: 0, kmSelesai: 0, mulai: waktu(S), menitGerak: 0, menitHenti: 0, sisaKapal: 0,
+    T.trip = { dari: T.di, dariNama: (rc.jalur && rc.jalur.extraKmAwal && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kecNama) ? ('Kec. ' + S.ojek.lokasi.kecNama) : '', ke: T.tujuan, tujuanDetail: T.tujuanDetail || null, tujuanNama: rc.nama, simpul: rc.jalur.simpul, ruas: rc.jalur.ruas, km: rc.km, idx: 0, kmRuas: 0, kmSelesai: 0, mulai: waktu(S), menitGerak: 0, menitHenti: 0, sisaKapal: 0,
       gigiMenit: [0, 0, 0, 0, 0, 0, 0], tarifKursi: rc.tarif, tol: 0, kapal: 0, penalti: 0, penaltiTipe: { cepat: 0, santai: 0, biasa: 0 }, kejadian: [], bensin0: m.isi * Math.max(1, m.tangki || 40), bensinTerpakai: 0, peringatan: false, tolAsal: rc.tol };
     T.status = 'jalan';
     var kabar = kabarAuto.concat(masukRuas(S));
@@ -895,7 +915,7 @@
     }
     T.total.km += tr.km;
     S.hariIni.travel = (S.hariIni.travel || 0) + (pnp ? total + tip - biayaPerjalanan : -biayaPerjalanan);
-    T.laporan = { dari: dari, ke: tujuan, tujuanNama: tr.tujuanNama || R.nama(tujuan), km: tr.km, menit: Math.round(menitTotal), penumpang: rinci, pendapatan: total, tip: tip, tunai: bayarTunai || 0, qris: bayarQris || 0, tol: tr.tol, kapal: tr.kapal, bensinLiter: Math.round(bensin * 10) / 10, ev: !!(S.mobil && S.mobil.bbm === 'listrik'),
+    T.laporan = { dari: dari, dariNama: tr.dariNama || '', ke: tujuan, tujuanNama: tr.tujuanNama || R.nama(tujuan), km: tr.km, menit: Math.round(menitTotal), penumpang: rinci, pendapatan: total, tip: tip, tunai: bayarTunai || 0, qris: bayarQris || 0, tol: tr.tol, kapal: tr.kapal, bensinLiter: Math.round(bensin * 10) / 10, ev: !!(S.mobil && S.mobil.bbm === 'listrik'),
       kejadian: tr.kejadian.slice(), rating: T.rating, hari: S.hari };
     /* Sinkronkan lokasi karakter ke desa/kecamatan/kota tujuan Travel (Kalbar, Kalteng, maupun seluruh Indonesia) */
     if (S.ojek && g.KK_WILAYAH) {

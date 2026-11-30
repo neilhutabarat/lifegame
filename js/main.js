@@ -6530,7 +6530,7 @@
   function bukaLaporanTravel() {
     var T = S.travel, L = T.laporan; if (!L) return; T.laporan = null; simpan();
     var tipeNama = { cepat: 'minta cepat', santai: 'minta santai', biasa: 'biasa' };
-    bukaLembar('travelLaporan', kepala('Tiba di ' + (L.tujuanNama || RUTE.nama(L.ke)), 'Dari ' + RUTE.nama(L.dari) + ' · pukul ' + jam(S.menit)) +
+    bukaLembar('travelLaporan', kepala('Tiba di ' + (L.tujuanNama || RUTE.nama(L.ke)), 'Dari ' + (L.dariNama ? L.dariNama + ', ' : '') + RUTE.nama(L.dari) + ' · pukul ' + jam(S.menit)) +
       '<ul class="daftar angka">' + baris('Jarak dan waktu', L.km.toLocaleString('id-ID') + ' km · ' + jamTeks(L.menit / 60)) + baris('Penumpang', L.penumpang.length) + baris('Ongkos penumpang', rupiah(L.pendapatan)) + (L.tip ? baris('Tip', rupiah(L.tip)) : '') +
       (L.tunai ? baris('Masuk dompet (Tunai)', rupiah(L.tunai)) : '') + (L.qris ? baris('Masuk QRIS (cair besok)', rupiah(L.qris)) : '') +
       baris('Tol', '−' + rupiah(L.tol)) + (L.kapal ? baris('Kapal', '−' + rupiah(L.kapal)) : '') + baris(L.ev ? 'Daya terpakai' : 'Bensin terpakai', L.bensinLiter.toLocaleString('id-ID') + (L.ev ? ' kWh' : ' L')) + baris('Nilai kamu sekarang', '★ ' + L.rating.toLocaleString('id-ID')) + '</ul>' +
