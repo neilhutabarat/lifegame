@@ -621,3 +621,29 @@ html, body { overflow-x: hidden; max-width: 100%; }
 #h-diri, .diri { background: #ffffff; border-radius: 22px; padding: 12px 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 6px 18px -10px rgba(15, 23, 42, .25); }
 .kartu-hud { border-radius: 20px; }
 #h-chip .chip { border-radius: 999px; }
+
+/* ---------- P161: menu bawah lebih ramping; semua bar bergaya kaca (glass); bar perjalanan ikut terang ---------- */
+.nav-btn { height: 34px; border-radius: 999px; font-size: 11px; gap: 4px; padding: 0 10px; }
+.nav-btn svg { width: 14px; height: 14px; }
+.meteran, .diri .meteran, .trip-hud .meteran, .ojek-bare .meteran, .ojek-kartu .meteran {
+  background: rgba(15, 23, 42, .07);
+  border: 1px solid rgba(255, 255, 255, .65);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, .10), 0 1px 0 rgba(255, 255, 255, .8);
+  backdrop-filter: blur(6px) saturate(160%);
+  -webkit-backdrop-filter: blur(6px) saturate(160%);
+}
+.meteran i, .diri .meteran i, .trip-hud .meteran i, .ojek-bare .meteran i, .ojek-kartu .meteran i {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -1px 0 rgba(0, 0, 0, .06);
+}
+.trip-hud {
+  background: rgba(255, 255, 255, .88);
+  backdrop-filter: blur(8px) saturate(160%);
+  -webkit-backdrop-filter: blur(8px) saturate(160%);
+  border: 0;
+  color: var(--tinta);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 6px 16px -10px rgba(15, 23, 42, .25);
+}
+.trip-hud-lok { color: #0f766e; }
+.trip-hud-sub { color: var(--tinta-pudar); }
+.trip-spd { color: var(--tinta); }
+.trip-unit { color: #0f766e; }
