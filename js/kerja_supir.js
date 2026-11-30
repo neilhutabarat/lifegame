@@ -8,9 +8,9 @@
   var KAL = function () { return g.KK_KAL; }, EK = function () { return g.KK_EKSPEDISI; }, R = function () { return g.KK_RUTE; };
   var JAM_MASUK = 7 * 60, MASUK_AWAL = 6 * 60 + 30, MASUK_AKHIR = 10 * 60, JAM_PULANG = 17 * 60, MUAT = 30;
   var JENJANG = [
-    { id: 'percobaan', nama: 'Supir Percobaan', dari: 0, harian: 55000, makan: 20000, premi: 0.06, maksKm: 160, inap: false },
-    { id: 'tetap', nama: 'Supir Tetap', dari: 25, harian: 65000, makan: 25000, premi: 0.08, maksKm: 320, inap: true },
-    { id: 'senior', nama: 'Supir Senior', dari: 120, harian: 80000, makan: 30000, premi: 0.10, maksKm: 650, inap: true }
+    { id: 'percobaan', nama: 'Supir Percobaan', dari: 0, harian: 85000, makan: 25000, premi: 0.06, maksKm: 160, inap: false },
+    { id: 'tetap', nama: 'Supir Tetap', dari: 25, harian: 100000, makan: 30000, premi: 0.08, maksKm: 320, inap: true },
+    { id: 'senior', nama: 'Supir Senior', dari: 120, harian: 120000, makan: 35000, premi: 0.10, maksKm: 650, inap: true }
   ];
   var UNIT = [
     { id: 'granmax', nama: 'Daihatsu Gran Max PU milik bos', muat: 400, kml: 11, tangki: 43, bbm: 'pertalite' },
@@ -49,12 +49,12 @@
   function lamar(S) {
     var k = K(S);
     if (k.aktif) return 'Kamu sudah bekerja sebagai supir ekspedisi.';
-    if (S.karier && S.karier.id) return 'Kamu masih terikat pekerjaan kantoran. Resign dulu dari menu Karier.';
     var kota = S.kota, u = UNIT[acak(0, UNIT.length - 1)];
     k.aktif = true; k.kota = kota; k.mulai = S.hari; k.hadir = 0; k.bolosHari = []; k.tegurHari = []; k.posisi = null; k.orders = null;
     k.hariIni = { masuk: -1, rit: 0, antar: 0, dibayar: false, potong: 0, premi: 0, lembur: false };
     k.unit = { id: u.id, nama: u.nama, bentuk: 'pikap', muat: u.muat, kml: u.kml, tangki: u.tangki, bbm: u.bbm, isi: 1, km: acak(60000, 180000), bekas: true };
     k.total = { rit: 0, premi: 0, gaji: 0 };
+    k.kru = bentukKru(3);
     return { ok: true, teks: '🚚 Diterima jadi supir percobaan di Ekspedisi ' + namaKota(kota) + '. Senin–Sabtu 07.00–17.00, masuk paling lambat 10.00. Pikap bos: ' + u.nama + '.' };
   }
   function resign(S) {
@@ -76,12 +76,16 @@
     if (sedangShift(S)) return 'Kamu sedang jam kerja supir ekspedisi (sampai 17.00).';
     return null;
   }
+  var NAMA_KERNET = ['Udin', 'Tono', 'Bayu', 'Rudi', 'Joko', 'Anto', 'Dedi', 'Maman', 'Ucok', 'Dani', 'Agus', 'Hendra'];
+  function bentukKru(n) { var p = NAMA_KERNET.slice(), r = []; while (r.length < n) r.push(p.splice(acak(0, p.length - 1), 1)[0]); return r; }
+  function kruHari(S, n) { var k = K(S); if (!k.kru || k.kru.length < 3) k.kru = bentukKru(3); return k.kru.slice(0, n || 3); }
   function cekMasuk(S) {
     var k = K(S);
     if (!k.aktif) return 'Kamu belum bekerja sebagai supir ekspedisi.';
     if (k.kota !== S.kota) return 'Gudang ekspedisimu ada di ' + namaKota(k.kota) + '.';
     if (!hariKerja(S.hari)) return 'Hari Minggu gudang libur.';
     if (k.hariIni.masuk === S.hari) return 'Kamu sudah masuk shift hari ini.';
+    if (S.karier && S.karier.id && S.karier.kerjaHariIni === S.hari) return 'Hari ini kamu sudah masuk kerja kantor. Jadwal supir hanya bisa dijalani di hari yang berbeda.';
     var m = mnt(S);
     if (m < MASUK_AWAL) return 'Gudang baru buka pukul 06.30.';
     if (m > MASUK_AKHIR) return 'Sudah lewat pukul 10.00, hari ini dihitung tidak masuk.';
@@ -147,15 +151,15 @@
     var o = tawaran(S).daftar[+idx]; if (!o) return 'Muatan sudah tidak tersedia.';
     var ly = layak(S, o); if (!ly.ok) return ly.ket + '.';
     var lp = lokPemain(S), rc = EK().rencana(S, o, true, lp && lp.lat != null ? lp : null, { bos: true, unit: k.unit, kerja: true }); if (typeof rc === 'string') return rc;
-    rc.mode = 'kerja-antar'; k.orders.daftar.splice(+idx, 1); k.hariPergi = S.hari;
-    return { ok: true, rencana: rc, teks: '🚚 Antar ' + o.barang + ' (' + o.kg + ' kg) ke ' + o.nama + ', ' + Math.round(rc.km) + ' km. Pikap, BBM, dan tol ditanggung bos.' };
+    rc.mode = 'kerja-antar'; rc.kernetN = o.kg >= 500 ? 3 : 2; rc.kru = kruHari(S, rc.kernetN); k.orders.daftar.splice(+idx, 1); k.hariPergi = S.hari;
+    return { ok: true, rencana: rc, teks: '🚚 Antar ' + o.barang + ' (' + o.kg + ' kg) ke ' + o.nama + ', ' + Math.round(rc.km) + ' km, ditemani kernet ' + rc.kru.join(' & ') + '. Pikap, BBM, dan tol ditanggung bos.' };
   }
   function pulang(S) {
     var k = K(S); if (!k.aktif) return 'Kamu belum bekerja sebagai supir ekspedisi.';
     if (!k.posisi) return 'Pikap bos sudah di gudang.';
     var lp = lokPemain(S), o = { asal: k.posisi, tujuan: k.kota, nama: namaKota(k.kota), barang: 'kosong', brg: '', kg: 0, upah: 0 };
     var rc = EK().rencana(S, o, false, lp && lp.lat != null ? lp : null, { bos: true, unit: k.unit, kerja: true }); if (typeof rc === 'string') return rc;
-    rc.mode = 'kerja-pulang';
+    rc.mode = 'kerja-pulang'; rc.kernetN = 2; rc.kru = kruHari(S, 2);
     return { ok: true, rencana: rc, teks: '🚚 Pulang kosong ke gudang ' + namaKota(k.kota) + ', ' + Math.round(rc.km) + ' km.' };
   }
 
@@ -234,6 +238,7 @@
   function tarif(S) { var j = jenjang(S), f = fh(S); return { harian: bulat(j.harian * f, 1000), makan: bulat(j.makan * f, 1000), premi: j.premi, jalan: bulat(70000 * f, 5000) }; }
 
   g.KK_KERJA_SUPIR = {
+    kruHari: kruHari,
     tarif: tarif, mulaiMuat: mulaiMuat, selesaiMuat: selesaiMuat, mulaiBongkar: mulaiBongkar, selesaiBongkar: selesaiBongkar, fase: fase,
     JENJANG: JENJANG, JAM_MASUK: JAM_MASUK, JAM_PULANG: JAM_PULANG, MASUK_AKHIR: MASUK_AKHIR,
     siapkan: K, aktif: aktif, jenjang: jenjang, jenjangBerikut: jenjangBerikut, lamar: lamar, resign: resign, cekMasuk: cekMasuk, masuk: masuk,

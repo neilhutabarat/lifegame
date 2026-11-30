@@ -552,7 +552,6 @@
   }
   function lamarKerja(S, id) {
     siapkan(S);
-    if (S.kerjaSupir && S.kerjaSupir.aktif) return 'Kamu masih bekerja sebagai supir ekspedisi. Resign dulu di menu Karier.';
     var kj = KARIER_TETAP.filter(function (x) { return x.id === id; })[0];
     if (!kj) return 'Lowongan tidak ditemukan.';
     if (kj.syaratKedinasan && kj.syaratKedinasan.length) {
@@ -599,6 +598,8 @@
     if (!kj) return 'Belum memiliki pekerjaan tetap. Lamar dulu di menu Karier.';
     var dow = KAL.tgl(S.hari).dow;
     if (dow === 0 || dow === 6) return 'Hari ini akhir pekan (Sabtu/Minggu) — kantor libur! Nikmati waktu luang atau narik ojol.';
+    if (S.kerjaSupir && S.kerjaSupir.aktif && S.kerjaSupir.hariIni && S.kerjaSupir.hariIni.masuk === S.hari) return 'Hari ini kamu sudah masuk shift supir ekspedisi. Kantor bisa dijalani di hari yang berbeda.';
+    if (S.kerjaSupir && S.kerjaSupir.aktif && S.kerjaSupir.posisi) return 'Pikap bos masih di luar kota. Bawa pulang ke gudang dulu.';
     if (S.karier.kerjaHariIni === S.hari) return 'Kamu sudah selesai sif kerja kantor hari ini! Sore ini bisa santai atau narik ojol.';
     if (S.diri.stamina < 20) return 'Stamina terlalu rendah untuk kerja kantor. Tidur atau minum kopi dulu.';
     var mSkrg = Math.floor(S.menit) % 1440;

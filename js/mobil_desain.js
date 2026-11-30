@@ -22,7 +22,7 @@
       pillars: [[148, 21, 2.2, 19]], bedLine: [10, 50, 115, 50], bedWall: [115, 17, 3, 29],
       wb: 44, wf: 162, wy: 68, wr: 13.5, rim: 'steel',
       head: [179, 50, 10, 6], tail: [9, 52, 4, 7], bumperF: [178, 57, 12, 10], mirror: [162, 37], handles: [[127, 46]],
-      drvX: 142, drvY: 36, paxX: 0
+      drvX: 142, drvY: 36, paxX: 131
     },
     /* Suzuki Carry: kabin tegak tinggi, jendela persegi lebar, bumper hitam tebal */
     carry: {
@@ -31,7 +31,7 @@
       pillars: [], bedLine: [10, 49, 113, 49], bedWall: [113, 15, 3, 30],
       wb: 44, wf: 158, wy: 68, wr: 13.5, rim: 'steel',
       head: [179, 47, 10, 6.5], tail: [9, 51, 4, 7], bumperF: [178, 54, 12, 13], mirror: [162, 36], handles: [[126, 45]],
-      drvX: 140, drvY: 35, paxX: 0
+      drvX: 140, drvY: 35, paxX: 129
     },
     /* Mitsubishi L300: kabin kotak klasik hitam, kaca depan sangat tegak, teralis bak tinggi */
     l300: {
@@ -40,7 +40,7 @@
       pillars: [], bedLine: [9, 49, 115, 49], bedWall: [113, 10, 4, 35], teralis: true,
       wb: 43, wf: 157, wy: 68, wr: 13.5, rim: 'steel',
       head: [181, 49, 6.5, 7], tail: [8, 51, 4, 7], bumperF: [179, 58, 9, 9], mirror: [168, 36], handles: [[128, 43]],
-      drvX: 142, drvY: 34, paxX: 0
+      drvX: 142, drvY: 34, paxX: 131
     },
     /* Isuzu Traga: kabin semi-truk lebih tinggi, bak super panjang, tangki samping */
     traga: {
@@ -49,7 +49,7 @@
       pillars: [], bedLine: [8, 48, 121, 48], bedWall: [120, 13, 3.5, 31], sideTank: [80, 56, 28, 10],
       wb: 42, wf: 160, wy: 68, wr: 14, rim: 'steel',
       head: [182, 48, 7.5, 8], tail: [7, 50, 4, 7], bumperF: [180, 57, 10, 9], mirror: [172, 34], handles: [[135, 44]],
-      drvX: 148, drvY: 33, paxX: 0
+      drvX: 148, drvY: 33, paxX: 138
     },
     /* Hilux Rangga: pikap modern bermoncong kotak */
     hilux_rangga: {
