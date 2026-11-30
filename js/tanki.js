@@ -51,7 +51,8 @@
   function hargaJualWarung(S) { return Math.round(warungHarga(S) * 0.9 / 1000) * 1000; }
   function hargaSpbu(S, jenis) { return motorModul().hargaBbm(S, jenis); }
   function minPengecer(S, jenis) { return Math.ceil(hargaSpbu(S, jenis) * 1.1 / 100) * 100; }
-  function kuotaSpbu() { return Infinity; } /* P109: tidak ada jatah, isi sampai penuh */
+  /* jatah per kunjungan hanya berlaku saat jenis itu langka (motor Rp30rb, mobil Rp100rb); stok normal isi sampai penuh */
+  function kuotaSpbu(S, mobil, jenis) { return (jenis && stokJenis(S, jenis) === 'langka') ? (mobil ? KUOTA_MOBIL : KUOTA_MOTOR) : Infinity; }
   /* P105: waktu isi realistis = bayar 2 mnt + antre (normal 1-4 mnt, langka 15-30 mnt) + pompa ~12 L/mnt */
   function antreMenit(S, jenis, liter) {
     var lk = S && jenis && stokJenis(S, jenis) === 'langka';
