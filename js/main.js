@@ -8237,9 +8237,6 @@
     }
     else if (nama === 'isiLiter') { jenis = nilai; liter = $('in-liter') ? parseFloat($('in-liter').value) : 0; if (!(liter > 0)) return popupBensin('Masukkan jumlah yang valid dulu.', true); }
     if (jenis !== 'listrik' && window.KK_TANKI.stokJenis(S, jenis) === 'habis') return popupBensin(N.bbm.nama[jenis] + ' belum ada stok di SPBU hari ini. Pilih jenis lain.', true);
-    /* P100: SPBU dijatah per kunjungan (motor Rp30rb, mobil Rp100rb) */
-    var pvKuota = mobil ? MOBIL.isiBensin(S, jenis, liter, true) : MOTOR.isiBensin(S, jenis, liter, true);
-    if (pvKuota && pvKuota.ok && pvKuota.biaya > window.KK_TANKI.kuotaSpbu(S, mobil, jenis)) liter = Math.floor(window.KK_TANKI.kuotaSpbu(S, mobil, jenis) / MOTOR.hargaBbm(S, jenis) * 10) / 10;
     /* P98: isi BBM lewat HUD sekarang memunculkan pilihan bayar dulu (Cash / Dompet Digital / Bank / KK / PayLater) */
     if (!_sudahKonfirm) {
       var prevB = mobil ? MOBIL.isiBensin(S, jenis, liter, true) : MOTOR.isiBensin(S, jenis, liter, true);

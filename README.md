@@ -135,3 +135,4 @@ P105. Bar BBM dinonaktifkan saat di rumah; isi BBM realistis (bayar 2 mnt + antr
 P106. Antre SPBU saat BBM langka 1-2 jam (normal tetap beberapa menit); isi full tank tidak lagi dibatasi Rp100rb (jatah hanya saat jenis itu langka); bar Dompet/QRIS/Bank/Ojol satu baris rapi; motor tidak ikut mangkal di pangkalan saat narik GoCar/GrabCar ✔
 P107. Animasi isi BBM berjalan 1x (bukan 3x) dengan durasi nyata: bayar 1 mnt + antre 1-4 mnt + pompa 12 L/mnt (28 L = ±7 mnt game); saat BBM langka antre 1-2 jam berjalan 2x ✔
 P108. Stamina di atas 100% (hasil gym) tidak lagi terpotong ke 100 oleh vitamin, makan, istirahat, dll; pulih penuh sekarang ke batas maksimum gym. Bar HUD tetap maks 100%, popup stamina menampilkan angka sebenarnya ✔
+P109. Jatah isi BBM di SPBU dihapus total (sebelumnya masih berlaku saat BBM langka); full tank selalu terisi penuh ✔
