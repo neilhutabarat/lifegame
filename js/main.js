@@ -6370,6 +6370,7 @@
     if (!T.trip || !mj) return;
     var wStr = ((f.mode === 'kapal' ? f.u : f.kemajuan) * 100).toFixed(1) + '%';
     if (wStr !== _trvCache.w) { _trvCache.w = wStr; mj.style.width = wStr; }
+    var cvT = $('trv-peta'); if (cvT && REAL && REAL.gambarPetaRute && wStr !== _trvCache.peta) { _trvCache.peta = wStr; REAL.gambarPetaRute(cvT, S, 150); }
     var est = TRAVEL.estimasi(S), v = TRAVEL.kecepatan(S);
     var lokStr = formatLokRingkas(f.lokSekarang, f.tujuanNama);
     if (lk && lokStr !== _trvCache.lok) { _trvCache.lok = lokStr; lk.textContent = lokStr; }
@@ -6410,8 +6411,8 @@
         '<div class="ojek-tombol">' + tombolHiburanRingkas() + tMini + '</div></div>';
     } else {
       var gr = '<div class="ojek-tombol" style="margin-top:4px"><button type="button" class="chip-tombol" style="flex:0 0 auto" data-trv="henti">⛽ Rehat di Rest Area</button></div>';
-      _trvCache = { lok: '', info: '', kmh: '', w: '' };
-      html = '<div class="ojek-bare"><div class="trip-hud"><div class="trip-hud-atas"><div class="trip-hud-kiri"><div class="trip-hud-lok" id="trv-lok"></div><div class="trip-hud-sub" id="trv-info"></div></div><div class="trip-hud-kanan"><span class="trip-spd" id="trv-kmh">0</span><span class="trip-unit">km/j</span></div></div><div class="meteran"><i id="trv-maju"></i></div></div>' + gr + '</div>';
+      _trvCache = { lok: '', info: '', kmh: '', w: '', peta: '' };
+      html = '<div class="ojek-bare"><canvas id="trv-peta" class="trv-peta" style="width:100%;height:150px;display:block;border-radius:10px;margin-bottom:6px"></canvas><div class="trip-hud"><div class="trip-hud-atas"><div class="trip-hud-kiri"><div class="trip-hud-lok" id="trv-lok"></div><div class="trip-hud-sub" id="trv-info"></div></div><div class="trip-hud-kanan"><span class="trip-spd" id="trv-kmh">0</span><span class="trip-unit">km/j</span></div></div><div class="meteran"><i id="trv-maju"></i></div></div>' + gr + '</div>';
     }
     el.innerHTML = html; if (f.mode !== 'kota') trvLive(f);
   }

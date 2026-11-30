@@ -322,7 +322,7 @@
 
 
   /* P145: peta rute asli (koordinat lat/lon) saat perjalanan Travel: rute, posisi sekarang, dan tujuan bergerak sesuai kemajuan */
-  function gambarPetaRute(canvas, S) {
+  function gambarPetaRute(canvas, S, tinggi) {
     var T = g.KK_TRAVEL, W = g.KK_WILAYAH;
     if (!canvas || !canvas.getContext || !S || !T || !W || !S.travel || !S.travel.aktif || !S.travel.trip) return false;
     var tr = S.travel.trip, f = T.fase ? T.fase(S) : null;
@@ -335,7 +335,7 @@
     var now = f.lokSekarang && f.lokSekarang.lat != null ? { lat: f.lokSekarang.lat, lon: f.lokSekarang.lon } : null;
     if (pts.length < 2 || !now) return false;
     pts[0].mulai = true;
-    var w = canvas.width = Math.max(300, canvas.clientWidth || 340), h = canvas.height = 260;
+    var w = canvas.width = Math.max(300, canvas.clientWidth || 340), h = canvas.height = tinggi || 260;
     var ctx = canvas.getContext('2d');
     var all = pts.concat([now]);
     var minLat = Math.min.apply(null, all.map(function (q) { return q.lat; })), maxLat = Math.max.apply(null, all.map(function (q) { return q.lat; }));
