@@ -7543,16 +7543,49 @@
     '<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3.4 0 0 0 -1.9" result="t"/>' +
     '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3.2 0 0 0 1.45" result="g"/>' +
     '<feComposite in="t" in2="SourceAlpha" operator="in" result="t2"/><feComposite in="g" in2="SourceAlpha" operator="in" result="g2"/>' +
-    '<feComponentTransfer in="t2" result="t3"><feFuncA type="linear" slope="0.30"/></feComponentTransfer>' +
-    '<feComponentTransfer in="g2" result="g3"><feFuncA type="linear" slope="0.34"/></feComponentTransfer>' +
+    '<feComponentTransfer in="t2" result="t3"><feFuncA type="linear" slope="0.13"/></feComponentTransfer>' +
+    '<feComponentTransfer in="g2" result="g3"><feFuncA type="linear" slope="0.15"/></feComponentTransfer>' +
     '<feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="b2"/>' +
     '<feSpecularLighting in="b2" surfaceScale="4.5" specularConstant="1" specularExponent="26" lighting-color="#ffffff" result="sp"><feDistantLight azimuth="250" elevation="52"/></feSpecularLighting>' +
     '<feComposite in="sp" in2="SourceAlpha" operator="in" result="sp2"/>' +
-    '<feComponentTransfer in="sp2" result="sp3"><feFuncA type="linear" slope="0.6"/></feComponentTransfer>' +
+    '<feComponentTransfer in="sp2" result="sp3"><feFuncA type="linear" slope="0.3"/></feComponentTransfer>' +
     '<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g3"/><feMergeNode in="t3"/><feMergeNode in="sp3"/></feMerge></filter>';
   function rambutTekstur(html, gaya) {
     if (!html || gaya === 'hijab' || gaya === 'peci') return html;
-    return '<g filter="url(#kkRmb)">' + html + '</g>';
+    return html;
+  }
+
+  /* P118: mata cewek hasil trace dari gambar referensi (koordinat acuan 600x600, lebar mata ~428) */
+  function matiAnimeCewek(idp, mataHex, tajam, pal) {
+    var cid = idp + 'ek';
+    var geser = function (hx, f) {
+      var n = parseInt(String(hx).replace('#', ''), 16) || 0, r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+      var t = f < 0 ? 0 : 255, a = Math.abs(f);
+      return 'rgb(' + Math.round(r + (t - r) * a) + ',' + Math.round(g + (t - g) * a) + ',' + Math.round(b + (t - b) * a) + ')';
+    };
+    var pt = pal ? pal.top : geser(mataHex, -0.5), pm = pal ? pal.mid : mataHex, pb = pal ? pal.bot : geser(mataHex, 0.5);
+    var gradI = '<linearGradient id="' + cid + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + pt + '"/><stop offset="0.5" stop-color="' + pm + '"/><stop offset="1" stop-color="' + pb + '"/></linearGradient>';
+    var tilt = tajam ? ' rotate(-4 300 285)' : '';
+    var eye = '<defs>' + gradI + '</defs><g transform="translate(19.3 30.3) scale(0.0207 0.0236) translate(-100 -285)' + tilt + '">' +
+      '<clipPath id="CID"><path d="M105 322 C110 250 170 160 260 132 C350 112 450 128 528 218 C528 300 490 400 430 430 C390 446 330 448 285 438 C215 410 140 370 105 322 Z"/></clipPath>' +
+      '<clipPath id="CIDi"><ellipse cx="354" cy="287" rx="120" ry="146"/></clipPath>' +
+      '<path d="M105 322 C110 250 170 160 260 132 C350 112 450 128 528 218 C528 300 490 400 430 430 C390 446 330 448 285 438 C215 410 140 370 105 322 Z" fill="#fffafa"/>' +
+      '<g clip-path="url(#CID)">' +
+        '<ellipse cx="354" cy="287" rx="120" ry="146" fill="url(#CIDg)" stroke="rgba(8,8,40,0.6)" stroke-width="16"/>' +
+        '<g clip-path="url(#CIDi)"><ellipse cx="360" cy="372" rx="100" ry="96" fill="rgba(255,255,255,0.12)"/>' +
+          '<ellipse cx="360" cy="352" rx="84" ry="84" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="5"/>' +
+          '<rect x="230" y="120" width="250" height="130" fill="rgba(10,5,35,0.42)"/></g>' +
+        '<ellipse cx="363" cy="290" rx="33" ry="50" fill="rgba(8,10,32,0.92)"/>' +
+        '<ellipse cx="278" cy="218" rx="36" ry="29" transform="rotate(-25 278 218)" fill="#fff"/>' +
+        '<circle cx="316" cy="239" r="10" fill="#fff"/><circle cx="446" cy="368" r="14" fill="#fff"/>' +
+        '<ellipse cx="425" cy="207" rx="9" ry="3.5" transform="rotate(-40 425 207)" fill="rgba(255,255,255,0.65)"/>' +
+      '</g>' +
+      '<path d="M100 330 C112 250 180 168 262 136 C350 112 450 126 532 214 C470 160 400 156 340 162 C268 170 214 206 170 262 C140 300 118 330 100 330 Z" fill="#4a1f3c"/>' +
+      '<path d="M114 188 L172 197 M98 258 L134 238 M128 206 L176 214" stroke="#4a1f3c" stroke-width="6" stroke-linecap="round" fill="none"/>' +
+      '</g>';
+    eye = eye.replace(/CID/g, cid);
+    var eyeM = eye.replace(new RegExp(cid, 'g'), cid + 'm');
+    return eye + '<g transform="translate(64 0) scale(-1 1)">' + eyeM + '</g>';
   }
   function fotoWajah(src, ukuran, bingkai, nama, gender, usia, peran, tampil, warnaBaju) {
     var gChar = (peran === 'suami') ? 'cowok' : (peran === 'istri') ? 'cewek' : (gender === 'cowok' || gender === 'cewek' ? gender : (/pemain/.test(src) ? 'cowok' : 'cewek'));
@@ -7591,9 +7624,10 @@
 
     /* Resolusi warna mata */
     var mataHex = tp.mataHex || (isBoy ? '#4a3226' : '#4c3230');
+    var mataPal = null;
     if (!tp.mataHex && ED && ED.WARNA_MATA && tp.warnaMata) {
       var mEd = ED.WARNA_MATA.filter(function (x) { return x.id === tp.warnaMata; })[0];
-      if (mEd) mataHex = mEd.mid || mEd.top || mataHex;
+      if (mEd) { mataHex = mEd.mid || mEd.top || mataHex; mataPal = { top: mEd.top, mid: mEd.mid, bot: mEd.bot }; }
     }
 
     /* Resolusi baju & warna latar sesuai atasan aktif karakter */
@@ -7604,6 +7638,7 @@
 
     /* Normalisasi gaya rambut — P87 Fix #2: cowok 100% maskulin pendek, tidak pernah ada rambut belakang / mirip cewek */
     var gayaR = tp.rambut;
+    var rambutNo = typeof gayaR === 'number' ? gayaR : null;
     if (typeof gayaR === 'number') {
       if (isBoy) gayaR = ['rapi', 'undercut', 'crew', 'pompadour', 'sidepart', 'peci'][gayaR % 6];
       else gayaR = gayaR < 10 ? (gayaR % 3 === 0 ? 'kuncir' : 'sebahu') : gayaR < 20 ? 'bob' : (gayaR === 22 || gayaR === 23 ? 'twintail' : gayaR === 24 || gayaR === 25 ? 'kepang' : 'panjang');
@@ -7626,13 +7661,13 @@
       hairBack = '<circle cx="17" cy="24" r="6" fill="' + ramHex + '"/><circle cx="47" cy="24" r="6" fill="' + ramHex + '"/>';
     } else if (!isBoy) {
       if (gayaR === 'hijab') hairBack = '<path d="M12 33 Q12 10 32 10 Q52 10 52 33 Q52 50 47 64 L17 64 Q12 50 12 33 Z" fill="' + bajuHex + '" stroke="#2b1e22" stroke-width="1.1"/>';
-      else if (gayaR === 'bob') hairBack = '<path d="M14 28 Q12 41 18 48 L46 48 Q52 41 50 28 Q48 12 32 12 Q16 12 14 28 Z" fill="' + ramHex + '"/>';
+      else if (gayaR === 'bob') hairBack = '<path d="M16.8 28 C12.6 34 12 40 15 47 L49 47 C52 40 51.4 34 47.2 28 Z" fill="' + ramHex + '"/>';
       else if (gayaR === 'kuncir') hairBack = '<path d="M15 27 Q13 42 18 52 L46 52 Q51 42 49 27 Z" fill="' + ramHex + '"/><path d="M44 17 Q58 12 56 36 Q51 42 47 35 Q49 25 44 20 Z" fill="' + ramHex + '" stroke="#2b1e22" stroke-width="1"/><ellipse cx="45" cy="18" rx="3.2" ry="1.9" fill="#fb7185"/>';
       else if (gayaR === 'twintail') hairBack = '<path d="M18 18 Q5 14 7 42 Q12 46 16 38 Z" fill="' + ramHex + '"/><path d="M46 18 Q59 14 57 42 Q52 46 48 38 Z" fill="' + ramHex + '"/><circle cx="18" cy="18" r="2.4" fill="#fb7185"/><circle cx="46" cy="18" r="2.4" fill="#fb7185"/>';
       else if (gayaR === 'kepang') hairBack = '<path d="M15 28 Q12 46 16 62 L48 62 Q52 46 49 28 Z" fill="' + ramHex + '"/><circle cx="17" cy="48" r="4" fill="' + ramHex + '"/><circle cx="16" cy="55" r="3.5" fill="' + ramHex + '"/><circle cx="47" cy="48" r="4" fill="' + ramHex + '"/><circle cx="48" cy="55" r="3.5" fill="' + ramHex + '"/>';
       else if (gayaR === 'bun') hairBack = '<circle cx="32" cy="9" r="7" fill="' + ramHex + '" stroke="#2b1e22" stroke-width="1"/><path d="M16 28 Q15 41 20 46 L44 46 Q49 41 48 28 Z" fill="' + ramHex + '"/>';
-      else if (gayaR === 'sebahu' || gayaR === 'wolfcut') hairBack = '<path d="M14 27 Q11 43 16 55 L48 55 Q53 43 50 27 Z" fill="' + ramHex + '"/>';
-      else hairBack = '<path d="M13 28 Q10 46 15 63 L49 63 Q54 46 51 28 Z" fill="' + ramHex + '"/>';
+      else if (gayaR === 'sebahu' || gayaR === 'wolfcut') hairBack = '<path d="M16.8 28 C12.4 36 11.8 46 15 56 L49 56 C52.2 46 51.6 36 47.2 28 Z" fill="' + ramHex + '"/>';
+      else hairBack = '<path d="M16.8 28 C12 38 11.4 52 15.4 64 L48.6 64 C52.6 52 52 38 47.2 28 Z" fill="' + ramHex + '"/>';
     }
 
     /* Bahu & Pakaian sesuai outfit aktif */
@@ -7648,14 +7683,21 @@
       (gayaR !== 'hijab' ? '<circle cx="18.2" cy="34" r="2.8" fill="' + kulitHex + '"/><circle cx="45.8" cy="34" r="2.8" fill="' + kulitHex + '"/>' : '') +
       (isBoy
         ? '<path d="M18.5 28 L19.5 39 Q25 47 32 49.5 Q39 47 44.5 39 L45.5 28 Q45.5 14 32 14 Q18.5 14 18.5 28 Z" fill="' + kulitHex + '" stroke="#3b2826" stroke-width="1.2"/>'
-        : '<path d="M18.5 29 Q18.5 45 32 48.5 Q45.5 45 45.5 29 Q45.5 14 32 14 Q18.5 14 18.5 29 Z" fill="' + kulitHex + '" stroke="#3b2826" stroke-width="1.2"/>') +
-      '<ellipse cx="23.5" cy="37.2" rx="3" ry="1.5" fill="rgba(244,114,142,' + (isBoy ? '0.18' : '0.32') + ')"/>' +
-      '<ellipse cx="40.5" cy="37.2" rx="3" ry="1.5" fill="rgba(244,114,142,' + (isBoy ? '0.18' : '0.32') + ')"/>';
+        : '<path d="M18.9 27 C18.9 16.5 24.8 13 32 13 C39.2 13 45.1 16.5 45.1 27 C45.1 34 43.4 38.6 39.4 42.4 C37 44.8 34.4 46.2 32 46.5 C29.6 46.2 27 44.8 24.6 42.4 C20.6 38.6 18.9 34 18.9 27 Z" fill="' + kulitHex + '" stroke="rgba(150,92,96,0.55)" stroke-width="0.45"/>') +
+      (isBoy
+        ? '<ellipse cx="23.5" cy="37.2" rx="3" ry="1.5" fill="rgba(244,114,142,0.18)"/><ellipse cx="40.5" cy="37.2" rx="3" ry="1.5" fill="rgba(244,114,142,0.18)"/>'
+        : '<defs><radialGradient id="' + gradId + 'b"><stop offset="0" stop-color="#ff8fa8" stop-opacity="0.55"/><stop offset="1" stop-color="#ff8fa8" stop-opacity="0"/></radialGradient></defs>' +
+          '<ellipse cx="23.2" cy="35" rx="4.8" ry="2.7" fill="url(#' + gradId + 'b)"/><ellipse cx="40.8" cy="35" rx="4.8" ry="2.7" fill="url(#' + gradId + 'b)"/>' +
+          '<path d="M21 35.6 l1 -1.3 M22.6 35.8 l1 -1.3 M24.2 35.8 l1 -1.3 M38.8 35.8 l1 -1.3 M40.4 35.8 l1 -1.3 M42 35.6 l1 -1.3" stroke="rgba(236,120,140,0.45)" stroke-width="0.35" stroke-linecap="round"/>');
 
     /* Mata & Alis (P86 Fix #2: Lebih ekspresif, tampan & cantik dengan catchlight ganda & bulu mata halus) */
-    var alisStroke = tp.alis === 'tebal' ? '1.85' : tp.alis === 'tipis' ? '0.95' : (isBoy ? '1.55' : '1.15');
-    var mataSvg = '<path d="M22.2 28.5 Q26 27.2 29.4 28.4 M34.6 28.4 Q38 27.2 41.8 28.5" fill="none" stroke="' + ramHex + '" stroke-width="' + alisStroke + '" stroke-linecap="round"/>';
-    if (gayaM === 'sipit') {
+    var alisStroke = isBoy ? (tp.alis === 'tebal' ? '1.85' : tp.alis === 'tipis' ? '0.95' : '1.4') : (tp.alis === 'tebal' ? '1.3' : tp.alis === 'tipis' ? '0.65' : '0.9');
+    var mataSvg = isBoy
+      ? '<path d="M22.2 28.5 Q26 27.2 29.4 28.4 M34.6 28.4 Q38 27.2 41.8 28.5" fill="none" stroke="' + ramHex + '" stroke-width="' + alisStroke + '" stroke-linecap="round"/>'
+      : '<path d="M19.8 24.6 Q23.2 22.8 27.4 23.8 M36.6 23.8 Q40.8 22.8 44.2 24.6" fill="none" stroke="' + ramHex + '" stroke-width="0.45" stroke-linecap="round" opacity="0.4"/>';
+    if (!isBoy && gayaM !== 'sipit') {
+      mataSvg += matiAnimeCewek(gradId, mataHex, gayaM === 'tajam', mataPal);
+    } else if (gayaM === 'sipit') {
       mataSvg += '<path d="M22.8 33 Q26 31.3 29.2 33 M34.8 33 Q38 31.3 41.2 33" fill="none" stroke="#1e1513" stroke-width="1.75" stroke-linecap="round"/>' +
         '<circle cx="26" cy="33.2" r="1.5" fill="' + mataHex + '"/><circle cx="38" cy="33.2" r="1.5" fill="' + mataHex + '"/><circle cx="26.5" cy="32.6" r="0.6" fill="#fff"/><circle cx="38.5" cy="32.6" r="0.6" fill="#fff"/>';
     } else if (gayaM === 'tajam') {
@@ -7683,14 +7725,21 @@
       : gayaB === 'smirk' ? '<path d="M28.8 41.5 Q32.5 42 35.8 40" fill="none" stroke="' + bibir + '" stroke-width="1.4" stroke-linecap="round"/>'
       : gayaB === 'mungil' ? '<path d="M29.5 41.2 Q32 43 34.5 41.2" fill="none" stroke="' + bibir + '" stroke-width="1.6" stroke-linecap="round"/>'
       : '<path d="M28.5 40.8 Q32 43.3 35.5 40.8" fill="none" stroke="' + bibir + '" stroke-width="1.4" stroke-linecap="round"/>';
+    if (!isBoy && gayaB !== 'lebar') {
+      var bibirC = cantikTinggi ? '#e8587a' : '#e48a98';
+      mulutSvg = '<ellipse cx="32" cy="37.6" rx="0.45" ry="0.55" fill="rgba(206,128,118,0.85)"/>' +
+        (gayaB === 'smirk' ? '<path d="M29.8 43.2 Q32.4 44.4 34.6 42.6" fill="none" stroke="' + bibirC + '" stroke-width="0.9" stroke-linecap="round"/>'
+          : '<path d="M29.4 43 Q32 44.7 34.6 43" fill="none" stroke="' + bibirC + '" stroke-width="0.85" stroke-linecap="round"/><ellipse cx="32" cy="44.7" rx="1.5" ry="0.55" fill="rgba(246,170,182,0.75)"/>');
+      mulutSvg = '<g transform="translate(0 -3.6)">' + mulutSvg + '</g>';
+    }
     if (cantikTinggi) {
-      mulutSvg += '<ellipse cx="23.2" cy="36.8" rx="3.4" ry="1.7" fill="rgba(244,63,94,0.22)"/><ellipse cx="40.8" cy="36.8" rx="3.4" ry="1.7" fill="rgba(244,63,94,0.22)"/>' +
-        '<path d="M30 41.4 Q32 42.4 34 41.4" stroke="rgba(255,255,255,0.65)" stroke-width="0.9" fill="none" stroke-linecap="round"/>' +
+      mulutSvg += '<ellipse cx="23.2" cy="39" rx="3.4" ry="1.8" fill="rgba(244,63,94,0.16)"/><ellipse cx="40.8" cy="39" rx="3.4" ry="1.8" fill="rgba(244,63,94,0.16)"/>' +
+        (isBoy ? '' : '<ellipse cx="31.4" cy="43.5" rx="0.9" ry="0.35" fill="rgba(255,255,255,0.75)"/>') +
         (skorCantikF >= 84 ? '<path d="M12 18 L13 15 L14 18 L17 19 L14 20 L13 23 L12 20 L9 19 Z" fill="#fef08a" opacity="0.88"/><circle cx="52" cy="17" r="1.4" fill="#fef08a"/>' : '');
     }
 
     /* Rambut depan / poni */
-    var hairFront = '';
+    var hairFront = '', hairD = '';
     if (isBoy) {
       if (gayaR === 'peci') {
         hairFront = '<path d="M18 27 Q25 22 32 22 Q39 22 46 27 Q45 15 32 15 Q19 15 18 27 Z" fill="' + ramHex + '"/><rect x="18" y="9" width="28" height="12" rx="3" fill="#17191d" stroke="#2b1e22" stroke-width="1"/>';
@@ -7707,12 +7756,46 @@
       }
     } else if (gayaR === 'hijab') {
       hairFront = '<path d="M18 31 Q18 14 32 14 Q46 14 46 31 Q42 20 32 20 Q22 20 18 31 Z" fill="' + bajuHex + '"/><path d="M18.5 31 Q20 17 32 17 Q44 17 45.5 31" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/>';
-    } else if (gayaR === 'poni' || gayaR === 'hime') {
-      hairFront = '<path d="M16 31 Q15 11 32 10 Q49 11 48 31 L45 25 L19 25 Z" fill="' + ramHex + '" stroke="#2b1e22" stroke-width="1.1"/>';
     } else {
-      hairFront = '<path d="M16 32 Q15 11 32 10 Q49 11 48 32 L45 41 L43 36 L43 27 Q37 28 34 26.5 Q32 28.5 30 26.5 Q27 28 21 27 L21 36 L19 41 Z" fill="' + ramHex + '" stroke="#2b1e22" stroke-width="1.1"/>';
+      /* P118: poni helai ala referensi — dahi tertutup helai, sisi rambut tidak menutup mata */
+      var lk = (gayaR === 'bob' || gayaR === 'bun' || gayaR === 'kuncir' || gayaR === 'twintail') ? 46 : 57;
+      var PONI = {
+        rapi: 'Q45.2 26 43.6 21.6 C40 23 35 23.4 32 23.4 C29 23.4 24 23 20.4 21.6 Q18.7 26 18.7 35',
+        hime: 'Q45.2 27 43.6 23.4 C40 24.6 35 25 32 25 C29 25 24 24.6 20.4 23.4 Q18.7 27 18.7 35',
+        tengah: 'Q45.2 26 43.6 22.6 C40.4 22.2 36 18.6 32.6 13.4 C29 18.6 24.6 22.2 20.4 22.6 Q18.7 27 18.7 35',
+        dahi: 'Q45.2 24 43.8 18.4 C40.6 15.8 36 13.6 32.4 12.8 C28.6 13.6 24 15.8 20.2 18.4 Q18.7 25 18.7 35',
+        samping: 'Q45.2 26 43.6 23.2 C40.6 25 35 23 30.4 14.6 C27.6 18.2 23.6 21.6 19.6 22.4 Q18.7 27 18.7 35',
+        tipis: 'Q45.2 25 43.6 21.4 C41 23.2 39.6 23.2 38 21.8 C36.6 24 35.2 24.2 33.8 22.4 C32.4 24.4 30.6 24.4 29.4 22.4 C27.8 24.4 25.4 24 24 22 C22.6 23 21 23 19.4 21.4 Q18.7 27 18.7 35'
+      };
+      var poniTipe = rambutNo != null ? ['rapi', 'tengah', 'samping', 'tipis', 'hime', 'dahi'][rambutNo % 6] : ({ poni: 'rapi', hime: 'hime', panjang: 'tengah', sebahu: 'samping', wolfcut: 'tipis', bob: 'rapi', kuncir: 'dahi', twintail: 'tengah', kepang: 'samping', bun: 'dahi' }[gayaR] || 'tengah');
+      hairD = 'M14.8 ' + lk + ' C12.2 ' + (lk - 8) + ' 13 38 15.6 29 C16.4 18 23 9.6 32 9.6 C41 9.6 47.6 18 48.4 29 C51 38 51.8 ' + (lk - 8) + ' 49.2 ' + lk + ' C47.4 ' + (lk - 1) + ' 46 ' + (lk - 4.6) + ' 45.7 ' + (lk - 11) + ' L45.2 35 ' + PONI[poniTipe] + ' L18.4 ' + (lk - 11) + ' C18 ' + (lk - 4.6) + ' 16.6 ' + (lk - 1) + ' 14.8 ' + lk + ' Z';
+      hairFront = '<path d="' + hairD + '" fill="' + ramHex + '" stroke="#2b1e22" stroke-width="0.5" stroke-linejoin="round"/>' +
+        '<path d="M31 11.5 Q29.8 15 30.4 18 M36 11 Q37 14.5 37 17.4 M26 12.5 Q24.8 16 25 19 M41 13 Q42 16 42 18.4" fill="none" stroke="rgba(0,0,0,0.3)" stroke-width="0.4" stroke-linecap="round"/>' +
+        '<path d="M16.4 33 Q15.2 ' + (lk - 14) + ' 16.4 ' + (lk - 3) + ' M47.6 33 Q48.8 ' + (lk - 14) + ' 47.6 ' + (lk - 3) + '" fill="none" stroke="rgba(0,0,0,0.28)" stroke-width="0.4" stroke-linecap="round"/>';
     }
-    var hiSvg = gayaR === 'hijab' || gayaR === 'peci' ? '' : '<path d="M23 18 Q32 15 41 18" fill="none" stroke="' + ramHi + '" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>';
+    /* P118: model rambut cewek hasil trace dari referensi (9 model), menggantikan poni buatan tangan */
+    var RT = window.KK_RAMBUT_TRACE, rtPakai = false;
+    if (RT && !isBoy && !isAnak && gayaR !== 'hijab') {
+      var rtNo = rambutNo != null ? ((rambutNo < 10 ? [0, 2, 8, 4, 0, 2, 8, 4, 0, 2][rambutNo] : rambutNo < 20 ? (rambutNo % 2 ? 7 : 6) : rambutNo < 22 ? 3 : rambutNo < 24 ? 1 : rambutNo < 26 ? 5 : [3, 4, 8, 2, 0, 3, 4, 8, 2, 0, 6, 4][(rambutNo - 26) % 12]) % RT.length) : ({ kuncir: 0, twintail: 1, kepang: 5, bun: 8, wolfcut: 7, bob: 6, sebahu: 4, panjang: 3, hime: 3, poni: 3 }[gayaR] || 3);
+      var rtM = (typeof window.__rtNo === 'number') ? RT[window.__rtNo] : RT[rtNo];
+      hairBack = '';
+      var rtDy = [-1.4, -1.2, 0, 0, -1, 0, -1.4, -1.4, 0][rtNo] || 0;
+      var rid = gradId + 'r';
+      hairFront = '<defs><clipPath id="' + rid + '"><path d="' + rtM.d + '" clip-rule="evenodd"/></clipPath>' +
+        '<linearGradient id="' + rid + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + ramHi + '"/><stop offset=".28" stop-color="' + ramHex + '"/><stop offset="1" stop-color="' + ramHex + '"/></linearGradient></defs>' +
+        '<g transform="translate(0 ' + rtDy + ')"><path d="' + rtM.d + '" fill-rule="evenodd" fill="url(#' + rid + 'g)" stroke="#2b1e22" stroke-width="0.35" stroke-linejoin="round"/>' +
+        '<g clip-path="url(#' + rid + ')">' +
+        (rtM.sh ? '<path d="' + rtM.sh + '" fill-rule="evenodd" fill="#0d0710" opacity=".42"/>' : '') +
+        (rtM.lt ? '<path d="' + rtM.lt + '" fill="' + ramHi + '" opacity=".5"/>' : '') +
+        (rtM.hi ? '<path d="' + rtM.hi + '" fill="#fff" opacity=".3"/>' : '') + '</g></g>';
+      rtPakai = true;
+    }
+    var hiSvg = rtPakai || gayaR === 'hijab' || gayaR === 'peci' ? '' : (isBoy
+      ? '<path d="M23 18 Q32 15 41 18" fill="none" stroke="' + ramHi + '" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>'
+      : '<clipPath id="' + gradId + 'h"><path d="' + hairD + '"/></clipPath><g clip-path="url(#' + gradId + 'h)">' + '<path d="M23.4 18.4 Q32 10 40.6 18.4" fill="none" stroke="' + ramHi + '" stroke-width="3" stroke-linecap="round" opacity=".42"/>' +
+        '<path d="M27.4 13.4 Q25 17 25.4 20.6 M37.2 13.4 Q39.6 17 39.2 20" fill="none" stroke="' + ramHi + '" stroke-width="1.3" stroke-linecap="round" opacity=".34"/>' +
+        '<path d="M32.6 14 Q31.6 22 34 29 M25.8 14 Q23.2 21 22.4 25 M40.4 15 Q42 20 41.2 23.6" fill="none" stroke="' + ramHi + '" stroke-width="1.5" stroke-linecap="round" opacity=".26"/>' +
+        '<path d="M16.9 33 Q15.8 ' + (lk - 11) + ' 16.6 ' + (lk - 3) + ' M47.1 33 Q48.2 ' + (lk - 11) + ' 47.4 ' + (lk - 3) + '" fill="none" stroke="' + ramHi + '" stroke-width="1.2" stroke-linecap="round" opacity=".36"/>' + '</g>');
 
     /* Aksesori wajah bersih & menarik (P86 Fix #2: Tahi lalat / freckles dihapus total!) */
     var aksSvg = '';

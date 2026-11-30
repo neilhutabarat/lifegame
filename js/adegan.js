@@ -1623,6 +1623,125 @@
 
   var _jasHujanAktif = false, _namaPemainAktif = '';
   /* P114: tekstur rambut realistis: helaian halus, volume (gelap di tepi) dan kilau. Dipakai setelah path rambut di-fill (path aktif jadi area klip). */
+  /* P118: wajah bervolume. Warna hex ke rgba, bayangan rahang/dahi/hidung, telinga & bayangan dagu di leher */
+  function _rgbaHex(hex, a) {
+    var h = String(hex || '#d9b9a3').replace('#', ''); if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16); if (isNaN(n)) n = 0xd9b9a3;
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+
+  /* P118: peta id rambut cowok -> tipe siluet depan (tiap tipe punya model sendiri) */
+  var _ARK_COWOK = (function () {
+    var m = {}, i;
+    for (i = 0; i < 50; i++) m[i] = 'samping';
+    [3, 27, 38, 39].forEach(function (k) { m[k] = 'cepak'; });
+    [21, 28].forEach(function (k) { m[k] = 'flat'; });
+    [4, 5, 9, 10, 22, 33, 34, 35, 37].forEach(function (k) { m[k] = 'quiff'; });
+    [11, 19, 20, 29, 46].forEach(function (k) { m[k] = 'crop'; });
+    [23, 24, 25, 26, 16, 17].forEach(function (k) { m[k] = 'tengah'; });
+    [1, 12, 13, 14, 15, 30, 40, 41, 42, 43].forEach(function (k) { m[k] = 'undercut'; });
+    [0, 2, 6].forEach(function (k) { m[k] = 'slick'; });
+    [7, 32, 36].forEach(function (k) { m[k] = 'comma'; });
+    return m;
+  })();
+
+  /* P118: siluet rambut depan cowok per tipe. Koordinat lokal kepala: dahi atas ~-15, alis -4, mata 0.5 */
+  function _rambutDepanCowok(c, id, wr, g) {
+    var ark = _ARK_COWOK[id] || 'samping';
+    c.beginPath();
+    if (ark === 'quiff') {
+      var lf = (id === 4 || id === 34) ? 28 : 26.5;
+      c.moveTo(-13.2, -4.5);
+      c.bezierCurveTo(-15.2, -15, -12.5, -lf + 2 - g, -2, -lf - g);
+      c.bezierCurveTo(5, -lf - 1.5 - g, 13, -lf + 3.5 - g, 14.4, -14);
+      c.bezierCurveTo(14.9, -10, 14.3, -7, 13.2, -4.5);
+      c.lineTo(12.2, -9.5);
+      c.bezierCurveTo(8, -13.8, -1, -15.2, -6, -13.4);
+      c.bezierCurveTo(-9, -12.2, -11.5, -10.4, -12.2, -9.5);
+    } else if (ark === 'tengah') {
+      c.moveTo(-14.2, -1.5);
+      c.bezierCurveTo(-16, -15, -11, -24 - g, 0, -24.4 - g);
+      c.bezierCurveTo(11, -24 - g, 16, -15, 14.2, -1.5);
+      c.bezierCurveTo(12.5, -2.2, 10.5, -4.5, 7.5, -7.5); /* tirai jatuh ke samping alis */
+      c.bezierCurveTo(5, -10, 2.4, -12.6, 0.4, -14.6);
+      c.bezierCurveTo(-2.4, -12.6, -5, -10, -7.5, -7.5);
+      c.bezierCurveTo(-10.5, -4.5, -12.5, -2.2, -14.2, -1.5);
+    } else if (ark === 'undercut') {
+      c.moveTo(-12.4, -6.5);
+      c.bezierCurveTo(-13.4, -17, -13.8, -25 - g, -1, -26 - g);
+      c.bezierCurveTo(10, -26.6 - g, 14.2, -20, 12.4, -6.5);
+      c.lineTo(11.6, -11.5);
+      c.bezierCurveTo(7, -9.4, 1, -9.8, -4.5, -10.4);
+      c.bezierCurveTo(-8.5, -10.8, -10.5, -11.5, -11.6, -11.5);
+    } else if (ark === 'slick') {
+      c.moveTo(-13.4, -3);
+      c.bezierCurveTo(-15.2, -15, -11, -24.4 - g, 0, -25.2 - g);
+      c.bezierCurveTo(11, -24.4 - g, 15.2, -15, 13.4, -3);
+      c.lineTo(12.2, -9);
+      c.bezierCurveTo(10.5, -13.4, 6.5, -14.8, 3, -14.6); /* garis rambut tinggi, dahi terbuka */
+      c.quadraticCurveTo(0, -13.2, -3, -14.6);
+      c.bezierCurveTo(-6.5, -14.8, -10.5, -13.4, -12.2, -9);
+    } else if (ark === 'comma') {
+      c.moveTo(-13.6, -3.5);
+      c.bezierCurveTo(-15.4, -15, -11, -24.4 - g, 0, -24.8 - g);
+      c.bezierCurveTo(11, -24.4 - g, 15.4, -15, 13.6, -3.5);
+      c.lineTo(12.4, -9.5);
+      c.bezierCurveTo(9.5, -12.8, 6, -13, 3.6, -11);
+      c.bezierCurveTo(3.4, -6, 1.8, -2.6, -1.4, -2.2); /* helai comma menjuntai di dahi */
+      c.bezierCurveTo(-0.6, -5.2, -2.6, -8.2, -5.5, -9.2);
+      c.bezierCurveTo(-8.5, -10.4, -11, -10.2, -12.4, -9.5);
+    } else { /* samping: belah pinggir tegas */
+      var dir = (id % 2 === 0) ? 1 : -1;
+      c.moveTo(-13.8, -3);
+      c.bezierCurveTo(-15.5, -14, -12.5, -24 - g, 0, -24.8 - g);
+      c.bezierCurveTo(12.5, -24 - g, 15.5, -14, 13.8, -3);
+      c.lineTo(12.6, -8);
+      c.bezierCurveTo(dir * 9, -11, dir * 4.5, -13.8, dir * 1.6, -14.2); /* sisi terbuka: dahi tampak */
+      c.lineTo(dir * 0.6, -9.5);
+      c.bezierCurveTo(-dir * 3, -5.2, -dir * 8, -3.4, -dir * 12.6, -4.5); /* sisi tertutup: poni menyapu alis */
+      c.lineTo(-dir * 12.6, -8);
+    }
+    c.closePath(); c.fill(); c.stroke(); _teksturRambut(c, wr, 'depan');
+    /* garis arah rambut sesuai tipe */
+    c.save(); c.strokeStyle = wr.hi; c.lineWidth = 0.8; c.lineCap = 'round'; c.globalAlpha = 0.75;
+    c.beginPath();
+    if (ark === 'tengah') { c.moveTo(-1.5, -20); c.quadraticCurveTo(-7, -17, -11.5, -8); c.moveTo(1.5, -20); c.quadraticCurveTo(7, -17, 11.5, -8); }
+    else if (ark === 'slick') { c.moveTo(-9, -15); c.quadraticCurveTo(0, -23, 9, -15); c.moveTo(-6, -17); c.quadraticCurveTo(0, -22, 6, -17); }
+    else if (ark === 'quiff') { c.moveTo(-7, -18); c.quadraticCurveTo(0, -27 - g, 10, -21); c.moveTo(-2, -16); c.quadraticCurveTo(5, -22, 12, -16); }
+    else if (ark === 'comma') { c.moveTo(3, -14); c.quadraticCurveTo(2.5, -7, -0.5, -4); }
+    else if (ark === 'undercut') { c.moveTo(-8, -15); c.quadraticCurveTo(0, -24, 9, -15); }
+    else { var d2 = (id % 2 === 0) ? 1 : -1; c.moveTo(d2 * 0.8, -15); c.quadraticCurveTo(-d2 * 6, -14, -d2 * 11, -6); }
+    c.stroke(); c.restore();
+  }
+
+  function _bayangWajah(c, isBoy, kl) {
+    var by = kl.bayang || '#d9b9a3';
+    c.save(); c.clip();
+    var gTep = c.createRadialGradient(0, -2, 6, 0, -1, 19.5);
+    gTep.addColorStop(0, 'rgba(0,0,0,0)'); gTep.addColorStop(0.62, 'rgba(0,0,0,0)'); gTep.addColorStop(1, _rgbaHex(by, 0.75));
+    c.fillStyle = gTep; c.fillRect(-20, -24, 40, 42);
+    var gDahi = c.createLinearGradient(0, -21, 0, -4);
+    gDahi.addColorStop(0, _rgbaHex(by, 0.32)); gDahi.addColorStop(1, _rgbaHex(by, 0));
+    c.fillStyle = gDahi; c.fillRect(-20, -24, 40, 20);
+    var gDagu = c.createLinearGradient(0, 6, 0, 16);
+    gDagu.addColorStop(0, _rgbaHex(by, 0)); gDagu.addColorStop(1, _rgbaHex(by, 0.55));
+    c.fillStyle = gDagu; c.fillRect(-20, 6, 40, 12);
+    c.fillStyle = 'rgba(255,255,255,0.22)'; c.beginPath(); c.ellipse(0, 0.5, 1.2, 4.6, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.16)'; c.beginPath(); c.ellipse(-7.6, 3.0, 3.2, 1.6, -0.3, 0, Math.PI * 2); c.ellipse(7.6, 3.0, 3.2, 1.6, 0.3, 0, Math.PI * 2); c.fill();
+    c.fillStyle = _rgbaHex(by, isBoy ? 0.5 : 0.4); c.beginPath(); c.ellipse(0.4, 5.3, isBoy ? 1.9 : 1.3, 0.7, 0, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+  function _telingaLeher(c, kl) {
+    var by = kl.bayang || '#d9b9a3';
+    c.save(); c.beginPath(); c.rect(-3.6, 9, 7.2, 12); c.clip();
+    var g = c.createLinearGradient(0, 9, 0, 17); g.addColorStop(0, _rgbaHex(by, 0.95)); g.addColorStop(1, _rgbaHex(by, 0));
+    c.fillStyle = g; c.fillRect(-4, 9, 8, 9); c.restore();
+    [-1, 1].forEach(function (sd) {
+      c.fillStyle = kl.mid || kl.hex; c.strokeStyle = '#3b2826'; c.lineWidth = 0.9;
+      c.beginPath(); c.ellipse(sd * 14.1, 1.2, 2.1, 3.3, sd * 0.12, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.strokeStyle = _rgbaHex(by, 0.9); c.lineWidth = 0.6; c.beginPath(); c.arc(sd * 14.3, 1.2, 1.0, sd > 0 ? -1.2 : Math.PI - 1.2, sd > 0 ? 1.2 : Math.PI + 1.2); c.stroke();
+    });
+  }
   function _helaiAcak(i, k) { var v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); }
   function _teksturRambut(c, wr, jenis, p) {
     p = p || {};
@@ -2255,42 +2374,41 @@
     }
 
     _rrAnime(c, -3.4, 9, 6.8, 11, 3, klObj.bayang, INK);
+    _telingaLeher(c, klObj);
 
     var fcG = c.createLinearGradient(0, -17, 0, 15);
     fcG.addColorStop(0, klObj.hex); fcG.addColorStop(1, klObj.mid);
     c.fillStyle = fcG; c.strokeStyle = INK; c.lineWidth = 1.15;
     c.beginPath();
     if (isBoy) {
-      c.moveTo(-13.8, -5); c.lineTo(-13.2, 5.2); c.quadraticCurveTo(-7.5, 12.6, 0, 15.8);
-      c.quadraticCurveTo(7.5, 12.6, 13.2, 5.2); c.lineTo(13.8, -5);
+      c.moveTo(-13.8, -5); c.bezierCurveTo(-13.7, 4.6, -9.6, 11.6, -4.6, 14.6); c.quadraticCurveTo(0, 16.6, 4.6, 14.6);
+      c.bezierCurveTo(9.6, 11.6, 13.7, 4.6, 13.8, -5);
       c.bezierCurveTo(13.8, -17.5, 7.5, -20.8, 0, -20.8); c.bezierCurveTo(-7.5, -20.8, -13.8, -17.5, -13.8, -5);
     } else {
       var pp = tb.pipi;
-      c.moveTo(-14.5 * pp, -4); c.bezierCurveTo(-14.8 * pp, 7.8, -7.8 * pp, 13.5, 0, 14.8);
-      c.bezierCurveTo(7.8 * pp, 13.5, 14.8 * pp, 7.8, 14.5 * pp, -4);
+      c.moveTo(-14.5 * pp, -4); c.bezierCurveTo(-14.6 * pp, 6.6, -7.6 * pp, 13.6, 0, 15.2);
+      c.bezierCurveTo(7.6 * pp, 13.6, 14.6 * pp, 6.6, 14.5 * pp, -4);
       c.bezierCurveTo(14.5, -17.8, 8, -20.8, 0, -20.8); c.bezierCurveTo(-8, -20.8, -14.5, -17.8, -14.5 * pp, -4);
     }
     c.closePath(); c.fill(); c.stroke();
+    _bayangWajah(c, isBoy, klObj);
 
     if (!isBoy) {
       var skCantik = Number(tp.skorCantik || o.skorCantik || 68);
       var glowLv = skCantik >= 85 ? 2 : skCantik >= 74 ? 1 : 0;
-      c.fillStyle = glowLv >= 2 ? 'rgba(244,114,182,0.40)' : glowLv === 1 ? 'rgba(251,113,133,0.34)' : 'rgba(251,146,162,0.28)';
-      c.beginPath(); c.ellipse(-8.2, 4.2, 3.5, 1.8, 0, 0, Math.PI * 2); c.fill();
-      c.beginPath(); c.ellipse(8.2, 4.2, 3.5, 1.8, 0, 0, Math.PI * 2); c.fill();
+      [-8.4, 8.4].forEach(function (bx) {
+        var gB = c.createRadialGradient(bx, 6.6, 0.3, bx, 6.6, 4.8);
+        gB.addColorStop(0, glowLv >= 2 ? 'rgba(244,114,182,0.42)' : glowLv === 1 ? 'rgba(251,113,133,0.36)' : 'rgba(251,146,162,0.30)'); gB.addColorStop(1, 'rgba(251,146,162,0)');
+        c.fillStyle = gB; c.beginPath(); c.ellipse(bx, 6.6, 4.8, 3.0, 0, 0, Math.PI * 2); c.fill();
+      });
       if (glowLv >= 1) {
         /* Kilau kulit glowing porcelain di tulang pipi & dahi */
         c.fillStyle = glowLv >= 2 ? 'rgba(255,255,255,0.52)' : 'rgba(255,255,255,0.35)';
-        c.beginPath(); c.ellipse(-7.4, 2.7, 1.8, 0.8, -0.2, 0, Math.PI * 2); c.fill();
-        c.beginPath(); c.ellipse(7.4, 2.7, 1.8, 0.8, 0.2, 0, Math.PI * 2); c.fill();
-        /* Bulu mata lentik ekstra & glossy lips saat kecantikan tinggi */
-        c.strokeStyle = '#1e1418'; c.lineWidth = 1.15;
-        c.beginPath();
-        c.moveTo(-8.6, -0.5); c.lineTo(-10.2, -1.9);
-        c.moveTo(8.6, -0.5); c.lineTo(10.2, -1.9);
-        c.stroke();
+        c.beginPath(); c.ellipse(-8.6, 5.6, 1.6, 0.7, -0.2, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.ellipse(8.6, 5.6, 1.6, 0.7, 0.2, 0, Math.PI * 2); c.fill();
+        /* bibir glossy saat kecantikan tinggi */
         c.fillStyle = glowLv >= 2 ? 'rgba(244,63,94,0.42)' : 'rgba(251,113,133,0.30)';
-        c.beginPath(); c.ellipse(0, 8.2, 2.6, 1.25, 0, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.ellipse(0, 10.0, 1.6, 0.8, 0, 0, Math.PI * 2); c.fill();
       }
       if (glowLv >= 2) {
         /* Sparkle pesona lembut di sekitar wajah cantik */
@@ -2307,52 +2425,81 @@
         c.strokeStyle = INK; c.lineWidth = 1.5; c.lineCap = 'round';
         c.beginPath(); c.moveTo(ex - 3.0, 1.0); c.quadraticCurveTo(ex, 2.2, ex + 3.0, 1.0); c.stroke();
       } else if (isBoy) {
-        c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(ex, 0.5, 3.0, 1.85, 0, 0, Math.PI * 2); c.fill();
-        var irB = c.createLinearGradient(ex, -1.2, ex, 2.2);
-        irB.addColorStop(0, '#3a2418'); irB.addColorStop(0.6, '#6b4732'); irB.addColorStop(1, '#9a6c48');
-        c.fillStyle = irB; c.beginPath(); c.ellipse(ex + (idx === 0 ? 0.18 : -0.18), 0.5, 1.85, 1.7, 0, 0, Math.PI * 2); c.fill();
-        c.fillStyle = '#ffffff'; c.beginPath(); c.arc(ex - 0.6, -0.25, 0.65, 0, Math.PI * 2); c.fill();
-        c.strokeStyle = '#241916'; c.lineWidth = 1.6; c.lineCap = 'round';
-        c.beginPath(); c.moveTo(ex - 3.3, 0.0); c.quadraticCurveTo(ex, -1.9, ex + 3.3, -0.2); c.stroke();
-        c.strokeStyle = '#2a1d18'; c.lineWidth = 1.4;
-        c.beginPath(); c.moveTo(ex - 3.2, -3.7); c.lineTo(ex + 3.0, -4.2); c.stroke();
+        c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(ex, 0.7, 3.3, 2.25, 0, 0, Math.PI * 2); c.fill();
+        var irB = c.createLinearGradient(ex, -1.4, ex, 2.8);
+        irB.addColorStop(0, '#2c1a12'); irB.addColorStop(0.55, '#6b4732'); irB.addColorStop(1, '#a9794f');
+        c.fillStyle = irB; c.beginPath(); c.ellipse(ex + (idx === 0 ? 0.15 : -0.15), 0.8, 2.05, 2.0, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#1a0f0b'; c.beginPath(); c.arc(ex + (idx === 0 ? 0.15 : -0.15), 0.8, 0.95, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#ffffff'; c.beginPath(); c.arc(ex - 0.75, -0.2, 0.72, 0, Math.PI * 2); c.fill();
+        c.fillStyle = 'rgba(255,255,255,0.6)'; c.beginPath(); c.arc(ex + 0.8, 1.9, 0.34, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = '#241916'; c.lineWidth = 1.5; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(ex - 3.5, 0.3); c.quadraticCurveTo(ex, -2.3, ex + 3.5, -0.1); c.stroke();
+        c.strokeStyle = 'rgba(100,58,52,0.55)'; c.lineWidth = 0.5;
+        c.beginPath(); c.moveTo(ex - 2.6, -2.0); c.quadraticCurveTo(ex, -3.1, ex + 2.6, -2.1); c.stroke();
+        c.strokeStyle = 'rgba(70,40,36,0.3)'; c.lineWidth = 0.45;
+        c.beginPath(); c.moveTo(ex - 2.0, 2.6); c.quadraticCurveTo(ex, 3.2, ex + 2.0, 2.6); c.stroke();
+        c.strokeStyle = wrObj.hex; c.lineWidth = 1.15;
+        c.beginPath(); c.moveTo(ex - sd * 3.2, -3.8); c.quadraticCurveTo(ex, -5.4, ex + sd * 3.5, -4.5); c.stroke();
       } else {
-        var ew = 2.6 + (idM % 4) * 0.22;
-        var eh = 1.85 + (Math.floor(idM / 4) % 4) * 0.25;
-        var tiltM = ((idM % 3) - 1) * 0.18;
-        c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(ex, 0.7, ew, eh, sd * tiltM, 0, Math.PI * 2); c.fill();
-        var irG = c.createLinearGradient(ex, -1.8, ex, 3.0);
-        irG.addColorStop(0, wmObj.top); irG.addColorStop(0.65, wmObj.mid); irG.addColorStop(1, wmObj.bot);
-        c.fillStyle = irG; c.beginPath(); c.ellipse(ex - sd * 0.18, 0.8, 1.8 + (idM % 3) * 0.15, eh * 0.86, 0, 0, Math.PI * 2); c.fill();
-        c.fillStyle = '#ffffff'; c.beginPath(); c.arc(ex - 0.7, -0.3, 0.75, 0, Math.PI * 2); c.fill();
-        if (idM % 2 === 0) { c.beginPath(); c.arc(ex + 0.6, 1.3, 0.35, 0, Math.PI * 2); c.fill(); }
-        c.strokeStyle = '#24181c'; c.lineWidth = 1.35 + (idM % 3) * 0.2; c.lineCap = 'round';
-        c.beginPath(); c.moveTo(ex - ew - 0.3, -0.1 + sd * tiltM); c.quadraticCurveTo(ex, -eh - 0.3, ex + ew + 0.3, -0.1 - sd * tiltM); c.stroke();
-        /* 30 Alis */
-        var ay = -4.6 - (idA % 3) * 0.35;
-        var aArch = ((Math.floor(idA / 3) % 4) - 1) * 0.45;
-        c.strokeStyle = wrObj.hex; c.lineWidth = 0.85 + (idA % 3) * 0.25;
-        c.beginPath(); c.moveTo(ex - 2.6, ay + sd * aArch * 0.4); c.quadraticCurveTo(ex, ay - 0.9 - aArch, ex + 2.6, ay - sd * aArch * 0.3); c.stroke();
+        /* P118: mata anime elegan — bentuk almond, kelopak tegas, iris bergradasi dengan kilau berlapis */
+        var ew = 3.7, eh = 3.0, ey = 2.0, ox = sd, ix = -sd;
+        var eyePath = function () {
+          c.beginPath(); c.moveTo(ex + ix * ew, ey + 0.3);
+          c.bezierCurveTo(ex + ix * ew * 0.45, ey - eh * 1.3, ex + ox * ew * 0.5, ey - eh * 1.2, ex + ox * (ew + 0.5), ey - 0.2);
+          c.bezierCurveTo(ex + ox * ew * 0.4, ey + eh * 0.9, ex + ix * ew * 0.4, ey + eh * 1.0, ex + ix * ew, ey + 0.3);
+          c.closePath();
+        };
+        c.save(); eyePath(); c.fillStyle = '#fffbfb'; c.fill(); c.clip();
+        var irG = c.createLinearGradient(ex, ey - eh, ex, ey + eh);
+        irG.addColorStop(0, wmObj.top); irG.addColorStop(0.5, wmObj.mid); irG.addColorStop(1, wmObj.bot);
+        c.fillStyle = irG; c.beginPath(); c.ellipse(ex + ix * 0.1, ey + 0.1, 2.5, 3.2, 0, 0, Math.PI * 2); c.fill();
+        var gLid = c.createLinearGradient(ex, ey - eh * 1.2, ex, ey);
+        gLid.addColorStop(0, 'rgba(25,12,20,0.32)'); gLid.addColorStop(1, 'rgba(25,12,20,0)');
+        c.fillStyle = gLid; c.fillRect(ex - 5, ey - eh * 1.3, 10, eh * 1.3);
+        c.fillStyle = 'rgba(25,12,20,0.92)'; c.beginPath(); c.ellipse(ex + ix * 0.1, ey + 0.2, 0.95, 1.55, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = wmObj.bot; c.globalAlpha = 0.85; c.beginPath(); c.ellipse(ex + ix * 0.1, ey + 1.9, 1.9, 1.1, 0, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
+        c.fillStyle = 'rgba(255,255,255,0.35)'; c.beginPath(); c.ellipse(ex + ix * 0.1, ey + 2.2, 1.4, 0.55, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(ex - 0.9, ey - 1.1, 1.0, 1.25, -0.2, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(ex + 1.1, ey + 1.6, 0.5, 0, Math.PI * 2); c.fill();
+        c.restore();
+        c.strokeStyle = '#2a1a22'; c.lineCap = 'round'; c.lineWidth = 1.5;
+        c.beginPath(); c.moveTo(ex + ix * ew, ey + 0.3);
+        c.bezierCurveTo(ex + ix * ew * 0.45, ey - eh * 1.3, ex + ox * ew * 0.5, ey - eh * 1.2, ex + ox * (ew + 0.5), ey - 0.2); c.stroke();
+        c.lineWidth = 0.95; c.beginPath(); c.moveTo(ex + ox * (ew + 0.4), ey - 0.2); c.lineTo(ex + ox * (ew + 1.7), ey - 1.3); c.stroke();
+        c.lineWidth = 0.6; c.beginPath(); c.moveTo(ex + ox * (ew * 0.2), ey - eh * 1.05); c.lineTo(ex + ox * (ew * 0.5), ey - eh * 1.45); c.stroke();
+        c.strokeStyle = 'rgba(90,50,56,0.2)'; c.lineWidth = 0.45;
+        c.beginPath(); c.moveTo(ex + ox * ew * 0.4, ey + eh * 0.9); c.bezierCurveTo(ex + ox * ew * 0.1, ey + eh * 0.98, ex + ix * ew * 0.2, ey + eh * 0.98, ex + ix * ew * 0.5, ey + eh * 0.8); c.stroke();
+        /* alis ramping, melengkung halus */
+        var ay = -3.0 - (idA % 3) * 0.3;
+        var aArch = ((Math.floor(idA / 3) % 4) - 1) * 0.3;
+        c.strokeStyle = wrObj.hex; c.globalAlpha = 0.9; c.lineWidth = 0.8;
+        c.beginPath(); c.moveTo(ex + ix * 2.8, ay + 0.5); c.quadraticCurveTo(ex + ox * 0.6, ay - 1.1 - aArch, ex + ox * 3.2, ay + 0.9); c.stroke(); c.globalAlpha = 1;
       }
     });
 
     /* 30 Hidung & 30 Mulut */
     if (isBoy) {
-      c.strokeStyle = '#c48d78'; c.lineWidth = 1.0; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(0, 2.2); c.lineTo(-0.4, 5.2); c.lineTo(0.8, 5.6); c.stroke();
-      c.strokeStyle = '#9c5a54'; c.lineWidth = 1.25;
-      c.beginPath(); c.moveTo(-2.4, 9.0); c.quadraticCurveTo(0.4, 9.8, 3.0, 8.4); c.stroke();
+      c.strokeStyle = 'rgba(176,118,100,0.6)'; c.lineWidth = 0.85; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(0.5, 2.8); c.quadraticCurveTo(-0.5, 4.8, 0.1, 5.6); c.stroke();
+      c.beginPath(); c.moveTo(-1.5, 6.0); c.quadraticCurveTo(0, 6.9, 1.5, 6.0); c.stroke();
+      c.strokeStyle = '#9c5a54'; c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(-2.6, 9.2); c.quadraticCurveTo(0, 9.9, 2.6, 9.2); c.stroke();
+      c.fillStyle = 'rgba(170,90,88,0.3)'; c.beginPath(); c.ellipse(0, 10.0, 1.9, 0.75, 0, 0, Math.PI * 2); c.fill();
     } else {
       c.strokeStyle = '#b47868'; c.fillStyle = '#c88878'; c.lineWidth = 0.85; c.lineCap = 'round';
-      if (idH % 3 === 0) { c.fillRect(-0.45, 3.8, 0.9, 1.1); }
-      else if (idH % 3 === 1) { c.beginPath(); c.moveTo(0, 2.6); c.lineTo(-0.3, 4.6); c.lineTo(0.4, 4.9); c.stroke(); }
-      else { c.beginPath(); c.moveTo(-0.5, 4.4); c.quadraticCurveTo(0, 5.0, 0.5, 4.4); c.stroke(); }
+      c.globalAlpha = 0.75;
+      if (idH % 3 === 0) { c.fillRect(-0.4, 6.0, 0.8, 0.9); }
+      else if (idH % 3 === 1) { c.beginPath(); c.moveTo(0, 5.4); c.lineTo(-0.25, 6.6); c.lineTo(0.35, 6.8); c.stroke(); }
+      else { c.beginPath(); c.moveTo(-0.5, 6.3); c.quadraticCurveTo(0, 6.9, 0.5, 6.3); c.stroke(); }
+      c.globalAlpha = 1;
 
       var eks = o.ekspresi || '';
-      var mw = 2.0 + (idB % 4) * 0.35;
-      var mCurv = eks === 'netral' ? 0.1 : eks === 'cool' ? -0.6 : eks === 'senyum' ? 1.8 : (((idB % 5) - 1) * 0.65);
-      c.strokeStyle = '#b45862'; c.lineWidth = 1.15 + (idB % 2) * 0.2; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(-mw, 7.8); c.quadraticCurveTo(0, 7.8 + mCurv, mw, 7.8 - (eks === 'cool' ? 0.6 : 0)); c.stroke();
+      var mw = 1.35 + (idB % 4) * 0.2;
+      var mCurv = eks === 'netral' ? 0.1 : eks === 'cool' ? -0.4 : eks === 'senyum' ? 1.6 : (0.5 + (idB % 3) * 0.3);
+      var my = 9.6;
+      c.strokeStyle = '#c4606c'; c.lineWidth = 0.95; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(-mw, my); c.quadraticCurveTo(0, my + mCurv, mw, my); c.stroke();
+      c.fillStyle = 'rgba(244,130,146,0.55)'; c.beginPath(); c.ellipse(0, my + 0.6 + mCurv * 0.2, mw * 0.55, 0.55, 0, 0, Math.PI * 2); c.fill();
     }
 
     if (isBoy) {
@@ -2389,16 +2536,6 @@
         c.bezierCurveTo(-16.5, -14, -15, -hTop - pxBoyGrow, 0, (idBoyR === 28 ? -hTop - 3.5 : -hTop) - pxBoyGrow);
         c.bezierCurveTo(15, -hTop - pxBoyGrow, 16.5, -14, 14.2, -3.5);
         c.quadraticCurveTo(0, -11.5, -14.2, -3.5); c.closePath(); c.fill(); c.stroke(); _teksturRambut(c, wrObj, 'depan');
-      } else if (idBoyR === 4 || idBoyR === 5 || idBoyR === 9 || idBoyR === 10 || idBoyR === 22 || idBoyR === 33 || idBoyR === 34 || idBoyR === 35 || idBoyR === 37) {
-        /* Pompadour / Quiff / Brush Up / Faux Hawk — jambul alami melengkung lembut + sisi taper rapi */
-        var lift = (idBoyR === 4 || idBoyR === 34) ? 28.5 : 26.5;
-        c.beginPath();
-        c.moveTo(-13.8, -3.5);
-        c.bezierCurveTo(-14.8, -14, -11.5, -lift - pxBoyGrow, 1.5, -lift - 1.5 - pxBoyGrow);
-        c.bezierCurveTo(12, -lift - pxBoyGrow, 15.2, -14, 13.8, -3.5);
-        c.lineTo(12.2, -8.0);
-        c.bezierCurveTo(6.5, -12.5, -4.5, -12.8, -12.2, -8.0);
-        c.closePath(); c.fill(); c.stroke(); _teksturRambut(c, wrObj, 'depan');
       } else if (idBoyR === 11 || idBoyR === 19 || idBoyR === 20 || idBoyR === 29 || idBoyR === 46) {
         /* French Crop / Caesar / Textured Crop / Edgar / Sporty Crop — poni pendek rapi alami di dahi */
         c.beginPath();
@@ -2410,25 +2547,7 @@
         c.quadraticCurveTo(-5.5, -9.2, -12.0, -7.5);
         c.closePath(); c.fill(); c.stroke(); _teksturRambut(c, wrObj, 'depan');
       } else {
-        /* Side Part / Undercut / Comma Hair / Two-Block / Slick Back / Fade — helai rambut natural jatuh lembut */
-        var isFade = (idBoyR === 1 || idBoyR === 12 || idBoyR === 13 || idBoyR === 14 || idBoyR === 15 || idBoyR === 30 || idBoyR === 40 || idBoyR === 41 || idBoyR === 42 || idBoyR === 43);
-        var isBelahTengah = (idBoyR === 23 || idBoyR === 24 || idBoyR === 25 || idBoyR === 26);
-        var sideIn = isFade ? 12.8 : 14.0;
-        c.beginPath();
-        c.moveTo(-sideIn, -2.5 + pxBoyGrow * 0.25);
-        c.bezierCurveTo(-15.5, -13, -13.2, -23.5 - pxBoyGrow * 0.7, 0, -24.8 - pxBoyGrow * 0.7);
-        c.bezierCurveTo(13.2, -23.5 - pxBoyGrow * 0.7, 15.5, -13, sideIn, -2.5 + pxBoyGrow * 0.25);
-        c.lineTo(sideIn - 1.4, -6.5 + pxBoyGrow * 0.25);
-        if (isBelahTengah) {
-          c.quadraticCurveTo(7.5, -7.5 + pxBoyGrow * 0.3, 1.5, -12.5);
-          c.lineTo(0, -14.5); c.lineTo(-1.5, -12.5);
-          c.quadraticCurveTo(-7.5, -7.5 + pxBoyGrow * 0.3, -(sideIn - 1.4), -6.5 + pxBoyGrow * 0.25);
-        } else {
-          var swDir = (idBoyR % 2 === 0) ? 1 : -1;
-          c.bezierCurveTo(7.0, -9.5 + pxBoyGrow * 0.3, swDir * 2.5, -6.2 + pxBoyGrow * 0.3, -4.5, -8.5 + pxBoyGrow * 0.3);
-          c.quadraticCurveTo(-9.2, -9.8 + pxBoyGrow * 0.3, -(sideIn - 1.4), -6.2 + pxBoyGrow * 0.25);
-        }
-        c.closePath(); c.fill(); c.stroke(); _teksturRambut(c, wrObj, 'depan');
+        _rambutDepanCowok(c, idBoyR, wrObj, pxBoyGrow);
       }
       c.strokeStyle = wrObj.hi; c.lineWidth = 1.1; c.lineCap = 'round';
       if (idBoyR !== 8 && idBoyR !== 47 && idBoyR !== 48 && idBoyR !== 49) {
@@ -2445,19 +2564,25 @@
       c.fillStyle = klObj.hex; c.beginPath(); c.ellipse(0, -1, 12.2, 14, 0, 0, Math.PI * 2); c.fill();
     } else {
       /* 30 Variasi Poni & Rambut Depan Bertekstur Detail (+ pertumbuhan bertahap harian cm) */
-      var pStyle = idR % 5; /* 0: poni rapi, 1: belah tengah, 2: side-swept, 3: poni tipis, 4: hime/tirai */
-      var sideEx = Math.min(11, pxGrow * 0.32);
+      var pStyle = idR % 8; /* P118 — 0 poni rata, 1 belah tengah, 2 sapuan samping, 3 poni tipis, 4 hime, 5 dahi terbuka, 6 asimetris, 7 curtain lebar */
+      var sideEx = Math.min(11, pxGrow * 0.32) + (pStyle === 4 ? 6 : 0);
       var poniEx = Math.min(2.6, pxGrow * 0.09);
       c.fillStyle = wrObj.hex; c.strokeStyle = INK; c.lineWidth = 1.1;
       c.beginPath();
       c.moveTo(-16.5, 0); c.bezierCurveTo(-17.5, -21.5, -8.2, -24.2, 0, -24.2); c.bezierCurveTo(8.2, -24.2, 17.5, -21.5, 16.5, 0);
       c.quadraticCurveTo(17.0, 6 + sideEx * 0.5, 14.5, 11.5 + sideEx); c.quadraticCurveTo(13.0, 4.6 + sideEx * 0.4, 12.0, -3.5 + poniEx * 0.5);
       if (pStyle === 1) {
-        c.quadraticCurveTo(6.5, -5.5 + poniEx, 1.5, -10.5 + poniEx); c.lineTo(0, -13.5 + poniEx); c.lineTo(-1.5, -10.5 + poniEx); c.quadraticCurveTo(-6.5, -5.5 + poniEx, -12.0, -3.5 + poniEx * 0.5);
+        c.bezierCurveTo(10.5, -4.5, 7.5, -6.5, 5, -9.5 + poniEx); c.bezierCurveTo(3, -11.5, 1.6, -13, 0.4, -14.8); c.bezierCurveTo(-1.6, -13, -3, -11.5, -5, -9.5 + poniEx); c.bezierCurveTo(-7.5, -6.5, -10.5, -4.5, -12.0, -3.5 + poniEx * 0.5);
       } else if (pStyle === 2) {
-        c.quadraticCurveTo(5.0, -7.2 + poniEx, -4.0, -3.5 + poniEx); c.quadraticCurveTo(-8.5, -2.5 + poniEx, -12.0, -3.5 + poniEx * 0.5);
+        c.bezierCurveTo(9, -6, 3, -9.5, -3, -9.2 + poniEx); c.bezierCurveTo(-7, -9, -9, -3.5, -9.8, 1.2 + poniEx); c.bezierCurveTo(-11, -0.5, -11.8, -2, -12.0, -3.5 + poniEx * 0.5);
       } else if (pStyle === 3) {
-        c.quadraticCurveTo(6.0, -6.2 + poniEx, 2.0, -4.5 + poniEx); c.lineTo(0, -6.5 + poniEx); c.lineTo(-2.0, -4.5 + poniEx); c.quadraticCurveTo(-6.0, -6.2 + poniEx, -12.0, -3.5 + poniEx * 0.5);
+        c.quadraticCurveTo(6.0, -7.4 + poniEx, 2.0, -6.4 + poniEx); c.lineTo(0, -8.2 + poniEx); c.lineTo(-2.0, -6.4 + poniEx); c.quadraticCurveTo(-6.0, -7.4 + poniEx, -12.0, -3.5 + poniEx * 0.5);
+      } else if (pStyle === 5) {
+        c.bezierCurveTo(11.5, -8, 8.5, -12.5, 4, -14.4); c.quadraticCurveTo(0, -15.6, -4, -14.4); c.bezierCurveTo(-8.5, -12.5, -11.5, -8, -12.0, -3.5 + poniEx * 0.5);
+      } else if (pStyle === 6) {
+        c.bezierCurveTo(10, -6, 5, -6.6, 0.5, -5.6 + poniEx); c.bezierCurveTo(-3, -10, -7, -12, -9.5, -11.5); c.bezierCurveTo(-11, -9, -11.8, -6, -12.0, -3.5 + poniEx * 0.5);
+      } else if (pStyle === 7) {
+        c.bezierCurveTo(11.8, -0.5, 8, -6.5, 4.5, -10); c.bezierCurveTo(2.8, -12, 1.4, -13.4, 0.4, -14.4); c.bezierCurveTo(-1.4, -13.4, -2.8, -12, -4.5, -10); c.bezierCurveTo(-8, -6.5, -11.8, -0.5, -12.0, -3.5 + poniEx * 0.5);
       } else {
         c.quadraticCurveTo(6.5, -3.2 + poniEx, 3.0, -4.2 + poniEx); c.quadraticCurveTo(0, -3.0 + poniEx, -3.0, -4.2 + poniEx); c.quadraticCurveTo(-6.5, -3.2 + poniEx, -12.0, -3.5 + poniEx * 0.5);
       }
