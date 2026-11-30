@@ -320,6 +320,74 @@
     return { ok: true, menit: menit, km: km, aksi: tj.aksi, titik: tj.titik || null, bbmTarget: bbmTarget, bbmSisa: bbmDipakai, teks: ket };
   }
 
+
+  /* P145: peta rute asli (koordinat lat/lon) saat perjalanan Travel: rute, posisi sekarang, dan tujuan bergerak sesuai kemajuan */
+  function gambarPetaRute(canvas, S) {
+    var T = g.KK_TRAVEL, W = g.KK_WILAYAH;
+    if (!canvas || !canvas.getContext || !S || !T || !W || !S.travel || !S.travel.aktif || !S.travel.trip) return false;
+    var tr = S.travel.trip, f = T.fase ? T.fase(S) : null;
+    if (!f || !tr.simpul || tr.simpul.length < 2) return false;
+    var pts = [];
+    function koor(id) { var t = W.titikAwal(id); return (t && t.lat != null && t.lon != null) ? { lat: t.lat, lon: t.lon, nama: R_NAMA(id) } : null; }
+    function R_NAMA(id) { return (g.KK_RUTE && g.KK_RUTE.nama) ? g.KK_RUTE.nama(id).replace(/^Kab\. |^Kota /, '') : id; }
+    if (tr.lokAwal && tr.lokAwal.lat != null) pts.push({ lat: tr.lokAwal.lat, lon: tr.lokAwal.lon, nama: 'Kec. ' + (tr.lokAwal.nama || '') });
+    tr.simpul.forEach(function (id, si) { if (si === 0 && pts.length) return; var k = koor(id); if (!k) return; pts.push(k); });
+    var now = f.lokSekarang && f.lokSekarang.lat != null ? { lat: f.lokSekarang.lat, lon: f.lokSekarang.lon } : null;
+    if (pts.length < 2 || !now) return false;
+    pts[0].mulai = true;
+    var w = canvas.width = Math.max(300, canvas.clientWidth || 340), h = canvas.height = 260;
+    var ctx = canvas.getContext('2d');
+    var all = pts.concat([now]);
+    var minLat = Math.min.apply(null, all.map(function (q) { return q.lat; })), maxLat = Math.max.apply(null, all.map(function (q) { return q.lat; }));
+    var minLon = Math.min.apply(null, all.map(function (q) { return q.lon; })), maxLon = Math.max.apply(null, all.map(function (q) { return q.lon; }));
+    var kos = Math.cos((minLat + maxLat) / 2 * Math.PI / 180);
+    var spanX = Math.max(0.05, (maxLon - minLon) * kos), spanY = Math.max(0.05, (maxLat - minLat));
+    var pad = 36, sk = Math.min((w - pad * 2) / spanX, (h - pad * 2) / spanY);
+    var cxT = (minLon + maxLon) / 2, cyT = (minLat + maxLat) / 2;
+    function xy(q) { return { x: w / 2 + (q.lon - cxT) * kos * sk, y: h / 2 - (q.lat - cyT) * sk }; }
+    ctx.fillStyle = '#e9f2ee'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#cfe0d8'; ctx.lineWidth = 1;
+    for (var gx = 0; gx < w; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+    for (var gy = 0; gy < h; gy += 40) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+    /* rute keseluruhan (abu-abu putus-putus) */
+    var P = pts.map(xy);
+    ctx.setLineDash([6, 5]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); P.forEach(function (q, i) { if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); }); ctx.stroke();
+    ctx.setLineDash([]);
+    /* bagian yang sudah dilalui (biru tebal) sampai posisi sekarang */
+    var N = xy(now), done = Math.max(0, Math.min(1, f.kemajuan || 0));
+    var totalSeg = 0, segs = [];
+    for (var i = 1; i < P.length; i++) { var d = Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y); segs.push(d); totalSeg += d; }
+    var target = done * totalSeg, acc = 0, lewat = [P[0]];
+    for (var j = 0; j < segs.length; j++) {
+      if (acc + segs[j] <= target) { lewat.push(P[j + 1]); acc += segs[j]; }
+      else break;
+    }
+    lewat.push(N);
+    ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 5;
+    ctx.beginPath(); lewat.forEach(function (q, i) { if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); }); ctx.stroke();
+    /* titik kota/kabupaten di sepanjang rute */
+    P.forEach(function (q, i) {
+      ctx.fillStyle = (i === 0) ? '#16a34a' : (i === P.length - 1) ? '#dc2626' : '#ffffff';
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(q.x, q.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1e293b'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+      var nm = pts[i].nama; ctx.fillText(nm.length > 18 ? nm.slice(0, 17) + '…' : nm, q.x + 9, q.y + 4);
+    });
+    /* posisi kita (berkedip lewat lingkaran) */
+    ctx.fillStyle = 'rgba(14,165,233,0.25)'; ctx.beginPath(); ctx.arc(N.x, N.y, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0369a1'; ctx.beginPath(); ctx.arc(N.x, N.y, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Kamu di sini', N.x, N.y - 18);
+    /* keterangan kiri bawah */
+    var sisa = Math.max(0, Math.round(tr.km - tr.kmSelesai));
+    ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(8, h - 30, w - 16, 22);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('Sudah ' + Math.round(tr.kmSelesai) + ' km dari ' + Math.round(tr.km) + ' km · sisa ' + sisa + ' km', 14, h - 15);
+    return true;
+  }
+
   function gambarPetaMini(canvas, S) {
     if (!canvas || !canvas.getContext || !S) return;
     var ctx = canvas.getContext('2d');
@@ -1206,7 +1274,7 @@
 
   g.KK_REAL = {
     siapkan: siapkan, catatSejarah: catatSejarah, gantiHari: gantiHari,
-    POI_LOKAL: POI_LOKAL, daftarTujuanPeta: daftarTujuanPeta, pergiBebas: pergiBebas, gambarPetaMini: gambarPetaMini,
+    POI_LOKAL: POI_LOKAL, daftarTujuanPeta: daftarTujuanPeta, pergiBebas: pergiBebas, gambarPetaMini: gambarPetaMini, gambarPetaRute: gambarPetaRute,
     daftarBarcodeMyPertamina: daftarBarcodeMyPertamina, beliBbmEceran: beliBbmEceran, jualBbmEceran: jualBbmEceran,
     catatAusPerjalanan: catatAusPerjalanan, rawatDetailKnd: rawatDetailKnd, gantiOliPilihan: gantiOliPilihan,
     kulinerDaerah: kulinerDaerah, beliKulinerDaerah: beliKulinerDaerah,

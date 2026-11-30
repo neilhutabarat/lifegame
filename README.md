@@ -170,3 +170,4 @@ P140. Adegan aktivitas: judul, sub, dan bar progres dipindah ke atas agar tidak 
 P141. Karakter & adegan dikembalikan ke vektor sebelum trace rambut (P117); perjalanan travel dan posisi header tetap
 P142. Foto profil karakter dikembalikan ke gambar sebelum trace (P117); bagian lain (Singapura, travel, desain kendaraan) tetap
 P143. Bar bawah: tombol Aksi baru membuka menu karakter yang sama dengan tap karakter (rumah maupun di luar)
+P145. Peta & Pergi: saat perjalanan Travel, peta menampilkan rute asli (koordinat kab/kec), posisi kita bergerak sesuai jarak, dan sisa km; segmen keluar dari kecamatan kini bergerak dari titik awal

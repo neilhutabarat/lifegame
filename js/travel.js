@@ -551,7 +551,7 @@
     var km = Math.round(W.jarakKm(lok, ibu) * 10) / 10;
     if (km < 1) return j;
     var md = (lok.medan === 'kota' || lok.medan === 'mulus' || lok.medan === 'pesisir') ? 'mulus' : (lok.medan === 'rusak' ? 'rusak' : lok.medan === 'tanah' ? 'tanah' : 'bergelombang');
-    var seg = { a: asal, b: asal, km: km, tol: 0, laut: false, jam: 0, kapalMobil: 0, kapalOrang: 0, jalan: 'Keluar dari Kec. ' + (lok.kecNama || '') + ' (' + (lok.desa || '') + ') menuju pusat ' + R.nama(asal), kondisi: md, lokalDesa: lok };
+    var seg = { a: asal, b: asal, km: km, tol: 0, laut: false, jam: 0, kapalMobil: 0, kapalOrang: 0, jalan: 'Keluar dari Kec. ' + (lok.kecNama || '') + ' (' + (lok.desa || '') + ') menuju pusat ' + R.nama(asal), kondisi: md, lokalDesa: null, dariLok: lok, keLok: ibu };
     var r = {};
     for (var k in j) r[k] = j[k];
     r.ruas = [seg].concat(j.ruas); r.simpul = [asal].concat(j.simpul); r.km = Math.round((j.km + km) * 10) / 10; r.extraKmAwal = km;
@@ -715,7 +715,7 @@
     if (m.isi * m.tangki < 2) return m.bbm === 'listrik' ? 'Baterai mobil listrik hampir habis & saldo kurang untuk auto cas.' : 'Bensin hampir habis & saldo kurang untuk auto isi BBM.';
     var pnp = T.antri.length;
     S.hiburan = null;
-    T.trip = { dari: T.di, dariNama: (rc.jalur && rc.jalur.extraKmAwal && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kecNama) ? ('Kec. ' + S.ojek.lokasi.kecNama) : '', ke: T.tujuan, tujuanDetail: T.tujuanDetail || null, tujuanNama: rc.nama, simpul: rc.jalur.simpul, ruas: rc.jalur.ruas, km: rc.km, idx: 0, kmRuas: 0, kmSelesai: 0, mulai: waktu(S), menitGerak: 0, menitHenti: 0, sisaKapal: 0,
+    T.trip = { lokAwal: (S.ojek && S.ojek.lokasi && S.ojek.lokasi.lat != null) ? { lat: S.ojek.lokasi.lat, lon: S.ojek.lokasi.lon, nama: S.ojek.lokasi.kecNama || '' } : null, dari: T.di, dariNama: (rc.jalur && rc.jalur.extraKmAwal && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kecNama) ? ('Kec. ' + S.ojek.lokasi.kecNama) : '', ke: T.tujuan, tujuanDetail: T.tujuanDetail || null, tujuanNama: rc.nama, simpul: rc.jalur.simpul, ruas: rc.jalur.ruas, km: rc.km, idx: 0, kmRuas: 0, kmSelesai: 0, mulai: waktu(S), menitGerak: 0, menitHenti: 0, sisaKapal: 0,
       gigiMenit: [0, 0, 0, 0, 0, 0, 0], tarifKursi: rc.tarif, tol: 0, kapal: 0, penalti: 0, penaltiTipe: { cepat: 0, santai: 0, biasa: 0 }, kejadian: [], bensin0: m.isi * Math.max(1, m.tangki || 40), bensinTerpakai: 0, peringatan: false, tolAsal: rc.tol };
     T.status = 'jalan';
     var kabar = kabarAuto.concat(masukRuas(S));
@@ -956,6 +956,10 @@
       var nmA = R.nama(a).replace(/^Kab\. |^Kota /, '').split(' (')[0];
       var nmB = R.nama(b).replace(/^Kab\. |^Kota /, '').split(' (')[0];
       lokKoridor = { kabId: u < 0.5 ? a : b, kabNama: R.nama(u < 0.5 ? a : b), kecNama: nmA + ' → ' + nmB, desa: '⛴️ Laut' };
+    } else if (r && r.dariLok && r.keLok) {
+      /* P145: segmen keluar dari kecamatan: posisi bergerak dari titik awal menuju pusat kabupaten */
+      var la = r.dariLok, lb = r.keLok, lu = Math.max(0, Math.min(1, u));
+      lokKoridor = { kabId: a, kabNama: R.nama(a), kecId: la.kecId, kecNama: lu < 0.5 ? la.kecNama : (lb.kecNama || R.nama(a)), desa: lu < 0.5 ? la.desa : (lb.desa || ''), lat: la.lat + (lb.lat - la.lat) * lu, lon: la.lon + (lb.lon - la.lon) * lu, medan: lu < 0.5 ? la.medan : lb.medan, pulau: false };
     } else if (r && r.lokalDesa) {
       lokKoridor = r.lokalDesa;
     } else if (g.KK_WILAYAH && g.KK_WILAYAH.titikKoridorRuas) {

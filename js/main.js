@@ -808,7 +808,8 @@
       });
     } catch (eSc) {}
     var cvPeta = document.getElementById('peta-mini-cv');
-    if (cvPeta && REAL && REAL.gambarPetaMini) REAL.gambarPetaMini(cvPeta, S);
+    if (cvPeta && REAL && REAL.gambarPetaRute && REAL.gambarPetaRute(cvPeta, S)) { /* peta rute asli */ }
+    else if (cvPeta && REAL && REAL.gambarPetaMini) REAL.gambarPetaMini(cvPeta, S);
     var cvFash = document.getElementById('cv-fashion-prev');
     if (cvFash && ADEGAN && ADEGAN.gambarKarakterPreview) {
       var tpPrevF = JSON.parse(JSON.stringify(sinkronTampilan()));
