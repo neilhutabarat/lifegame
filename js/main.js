@@ -9180,6 +9180,12 @@
     if ($('b-pesanan')) $('b-pesanan').onclick = function () { aksiCepatBuka = false; bukaPesanan(); };
     $('h-uang').onclick = function () { if (S && (S.fase !== 'pagi' || (S.usaha && S.usaha.berhentiSewa))) bukaLaporanSementara(); };
     if ($('h-jam-kartu')) $('h-jam-kartu').onclick = function () { if (S) bukaInfoLokasi(); };
+    /* P143: shortcut Aksi di bar — membuka menu yang sama dengan tap karakter */
+    if ($('b-karakter')) $('b-karakter').onclick = function () {
+      if (!S || sedangAnimasi()) return;
+      aksiCepatBuka = false; app.pesan = '';
+      bukaAksiKarakterRumah();
+    };
     $('b-atur').onclick = function () { aksiCepatBuka = false; konfirmasiUlang = false; bukaAtur(); };
     var kecEl = document.querySelector('.kec');
     if (kecEl) kecEl.onclick = function (e) {
