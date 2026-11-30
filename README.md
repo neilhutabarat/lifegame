@@ -163,3 +163,4 @@ P133. Animasi: pengendara motor berhelm kini memakai mata/mulut dari foto profil
 P134. Perbaikan Travel antarkabupaten: rute kini dimulai dari posisi karakter (mis. Kendawangan), bukan pusat kabupaten; jarak, biaya, dan waktu ikut bertambah, laporan menyebut kecamatan asal
 P135. Travel: adegan jalan, judul, dan rambu memakai nama kecamatan asal (mis. Kec. Kendawangan) dan nama tujuan sebenarnya, bukan hanya nama kabupaten
 P136. Tahap 1 desain kendaraan: garis luar mobil/motor (badan, kaca, ban) disamakan gaya karakter (cokelat hangat); mobil kini punya lengkung bodi di sekeliling roda
+P137. Tahap 2 desain kendaraan: ciri khas per model populer — bentuk lampu depan/belakang (sipit, bulat, piksel, strip, T, boomerang), cladding & fender flare SUV/pikap/MPV, aksen panel skutik

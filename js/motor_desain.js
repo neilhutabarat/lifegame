@@ -233,6 +233,21 @@
     burgman125:          { a: 'maxi',   w: '#475569', livery: '#cbd5e1', rimCol: '#94a3b8' }
   };
 
+  /* P137: ciri khas motor populer */
+  var CIRI_MOTOR = {
+    beat: { headStyle: 'sipit', tailStyle: 'strip', aksen: '#f8fafc' }, scoopy: { headStyle: 'bulat', tailStyle: 'pill' }, vario: { headStyle: 'sipit', tailStyle: 'strip', aksen: '#1f2937' }, vario160: { headStyle: 'sipit', tailStyle: 'strip', aksen: '#1f2937' },
+    mio: { headStyle: 'sipit', tailStyle: 'strip' }, gear: { headStyle: 'sipit', tailStyle: 'strip' }, genio: { headStyle: 'bulat', tailStyle: 'pill' }, fazzio: { headStyle: 'bulat', tailStyle: 'pill' }, filano: { headStyle: 'bulat', tailStyle: 'pill' }, stylo160: { headStyle: 'bulat', tailStyle: 'pill' },
+    aerox: { headStyle: 'tajam', tailStyle: 'T' }, aeroxalpha: { headStyle: 'tajam', tailStyle: 'T' }, nmax: { headStyle: 'tajam', tailStyle: 'T' }, nmaxturbo: { headStyle: 'tajam', tailStyle: 'T' }, nmax_27: { headStyle: 'tajam', tailStyle: 'T' },
+    pcx160: { headStyle: 'sipit', tailStyle: 'strip' }, pcxroadsync: { headStyle: 'sipit', tailStyle: 'strip' }, pcx160_28: { headStyle: 'sipit', tailStyle: 'strip' },
+    adv160: { headStyle: 'tajam', tailStyle: 'strip' }, adv150: { headStyle: 'tajam', tailStyle: 'strip' }, xmax250: { headStyle: 'tajam', tailStyle: 'T' }, forza250: { headStyle: 'tajam', tailStyle: 'strip' },
+    vespa: { headStyle: 'bulat', tailStyle: 'pill' }, vespasprint: { headStyle: 'bulat', tailStyle: 'pill' }, vespagts: { headStyle: 'bulat', tailStyle: 'pill' }, vespa946: { headStyle: 'bulat', tailStyle: 'pill' },
+    revo: { headStyle: 'sipit', tailStyle: 'pill' }, supra: { headStyle: 'sipit', tailStyle: 'pill' },
+    cb150r: { headStyle: 'tajam', tailStyle: 'strip' }, mt25: { headStyle: 'tajam', tailStyle: 'strip' }, klx150: { headStyle: 'tajam', tailStyle: 'pill' }, crf150l: { headStyle: 'tajam', tailStyle: 'pill' }, wr155r: { headStyle: 'tajam', tailStyle: 'pill' },
+    gsxr150: { headStyle: 'tajam', tailStyle: 'strip' }, cbr150: { headStyle: 'tajam', tailStyle: 'strip' }, r15: { headStyle: 'tajam', tailStyle: 'strip' }, r15m: { headStyle: 'tajam', tailStyle: 'strip' }, cbr250: { headStyle: 'tajam', tailStyle: 'strip' }, cbr250sp: { headStyle: 'tajam', tailStyle: 'strip' },
+    ninja250: { headStyle: 'tajam', tailStyle: 'strip' }, r25: { headStyle: 'tajam', tailStyle: 'strip' }, zx25r: { headStyle: 'tajam', tailStyle: 'strip' }, zx25rr: { headStyle: 'tajam', tailStyle: 'strip' }, zx4rr: { headStyle: 'tajam', tailStyle: 'strip' }, zx6r: { headStyle: 'tajam', tailStyle: 'strip' }, zx10r: { headStyle: 'tajam', tailStyle: 'strip' }, r1m: { headStyle: 'tajam', tailStyle: 'strip' }, cbr1000: { headStyle: 'tajam', tailStyle: 'strip' }, s1000rr: { headStyle: 'tajam', tailStyle: 'strip' }, panigalev4: { headStyle: 'tajam', tailStyle: 'strip' }, h2: { headStyle: 'tajam', tailStyle: 'strip' }
+  };
+  Object.keys(CIRI_MOTOR).forEach(function (k) { if (SPEK[k]) Object.keys(CIRI_MOTOR[k]).forEach(function (p) { SPEK[k][p] = CIRI_MOTOR[k][p]; }); });
+
   function ambilSpek(id) {
     var bid = String(id || 'beat').replace(/-bekas$/, '');
     var s = SPEK[bid] || { a: 'skutik', w: '#dc2626' };
@@ -256,6 +271,42 @@
       h += '<line x1="' + cxp + '" y1="' + cyp + '" x2="' + (cxp + Math.cos(a) * (r - 4.6)).toFixed(1) + '" y2="' + (cyp + Math.sin(a) * (r - 4.6)).toFixed(1) + '" stroke="' + col + '" stroke-width="' + (isSpoke ? '0.9' : '1.9') + '"/>';
     }
     h += '<circle cx="' + cxp + '" cy="' + cyp + '" r="2.8" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.7"/>';
+    return h;
+  }
+
+
+  /* ---------- P137: ciri khas per model motor (bentuk lampu depan/belakang, aksen panel) ---------- */
+  function ciriMotor(sp) {
+    var o = [], INK = '#3b2826', hs = sp.headStyle, ts = sp.tailStyle, h = sp.head, tl = sp.tail;
+    if (h && hs) {
+      var hx = h[0], hy = h[1], hw = h[2], hh = h[3];
+      if (hs === 'sipit') o.push({ k: 'p', d: 'M ' + (hx - 1) + ',' + (hy + hh * 0.7) + ' L ' + (hx + hw + 1) + ',' + (hy - 0.5) + ' L ' + (hx + hw + 2) + ',' + (hy + hh * 0.45) + ' L ' + hx + ',' + (hy + hh + 0.5) + ' Z', f: '#e0f2fe', s: INK, w: 0.8 });
+      else if (hs === 'tajam') o.push({ k: 'p', d: 'M ' + (hx - 1) + ',' + (hy + hh) + ' L ' + (hx + hw * 0.5) + ',' + (hy - 1) + ' L ' + (hx + hw + 2) + ',' + (hy + hh * 0.35) + ' L ' + (hx + hw) + ',' + (hy + hh + 1) + ' Z', f: '#e0f2fe', s: INK, w: 0.8 });
+      else if (hs === 'bulat') o.push({ k: 'c', x: hx + hw / 2 + 1, y: hy + hh / 2, r: Math.max(hw, hh) / 2 + 1.5, f: '#fff7d6', s: INK, w: 0.9 });
+    }
+    if (tl && ts) {
+      var tx = tl[0], ty = tl[1], tw = tl[2], th = tl[3];
+      if (ts === 'strip') o.push({ k: 'r', x: tx - 3, y: ty + 1, w: tw + 3, h: 2.4, f: '#ef4444', s: INK, sw: 0.5 });
+      else if (ts === 'T') { o.push({ k: 'r', x: tx - 3, y: ty, w: tw + 3, h: 2.2, f: '#ef4444', s: INK, sw: 0.5 }); o.push({ k: 'r', x: tx - 1, y: ty, w: 2.4, h: th + 2, f: '#ef4444', s: INK, sw: 0.5 }); }
+      else if (ts === 'pill') o.push({ k: 'p', d: 'M ' + (tx - 2) + ',' + (ty + 3) + ' L ' + (tx + tw) + ',' + ty + ' L ' + (tx + tw) + ',' + (ty + th) + ' L ' + (tx - 2) + ',' + (ty + th - 1) + ' Z', f: '#ef4444', s: INK, w: 0.6 });
+    }
+    if (sp.aksen) o.push({ k: 'p', d: sp.aksenPath || 'M 99,34 L 105,31 L 113,58 L 101,58 Z', f: sp.aksen, s: 'none', w: 0, a: 0.92 });
+    return o;
+  }
+  function lukisMotorCanvas(cx, list) {
+    list.forEach(function (s) {
+      if (s.k === 'p') { parsePath(cx, s.d); cx.globalAlpha = s.a || 1; cx.fillStyle = s.f; cx.fill(); cx.globalAlpha = 1; if (s.w) { cx.strokeStyle = s.s; cx.lineWidth = s.w; cx.stroke(); } }
+      else if (s.k === 'c') { cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, Math.PI * 2); cx.fillStyle = s.f; cx.fill(); cx.strokeStyle = s.s; cx.lineWidth = s.w; cx.stroke(); }
+      else if (s.k === 'r') { cx.fillStyle = s.f; cx.fillRect(s.x, s.y, s.w, s.h); cx.strokeStyle = s.s; cx.lineWidth = s.sw; cx.strokeRect(s.x, s.y, s.w, s.h); }
+    });
+  }
+  function lukisMotorSvg(list) {
+    var h = '';
+    list.forEach(function (s) {
+      if (s.k === 'p') h += '<path d="' + s.d + '" fill="' + s.f + '"' + (s.a ? ' opacity="' + s.a + '"' : '') + (s.w ? ' stroke="' + s.s + '" stroke-width="' + s.w + '" stroke-linejoin="round"' : '') + '/>';
+      else if (s.k === 'c') h += '<circle cx="' + s.x + '" cy="' + s.y + '" r="' + s.r + '" fill="' + s.f + '" stroke="' + s.s + '" stroke-width="' + s.w + '"/>';
+      else if (s.k === 'r') h += '<rect x="' + s.x + '" y="' + s.y + '" width="' + s.w + '" height="' + s.h + '" fill="' + s.f + '" stroke="' + s.s + '" stroke-width="' + s.sw + '"/>';
+    });
     return h;
   }
 
@@ -296,9 +347,10 @@
     if (sp.mirror) h += '<line x1="' + (sp.mirror[0] + 4) + '" y1="' + (sp.mirror[1] + 9) + '" x2="' + sp.mirror[0] + '" y2="' + sp.mirror[1] + '" stroke="#1e293b" stroke-width="1.5"/><ellipse cx="' + (sp.mirror[0] - 2) + '" cy="' + sp.mirror[1] + '" rx="4" ry="2.2" fill="#0f172a"/>';
     /* Lampu depan & belakang */
     if (sp.roundHead) h += '<circle cx="' + sp.roundHead[0] + '" cy="' + sp.roundHead[1] + '" r="' + sp.roundHead[2] + '" fill="#fef08a" stroke="#64748b" stroke-width="1"/>';
-    if (sp.head) h += '<rect x="' + sp.head[0] + '" y="' + sp.head[1] + '" width="' + sp.head[2] + '" height="' + sp.head[3] + '" rx="2" fill="#e0f2fe" stroke="#64748b" stroke-width="0.7"/>';
+    if (sp.head && !sp.headStyle) h += '<rect x="' + sp.head[0] + '" y="' + sp.head[1] + '" width="' + sp.head[2] + '" height="' + sp.head[3] + '" rx="2" fill="#e0f2fe" stroke="#64748b" stroke-width="0.7"/>';
+    h += lukisMotorSvg(ciriMotor(sp));
     if (sp.drl) h += '<path d="' + sp.drl + '" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>';
-    if (sp.tail) h += '<rect x="' + sp.tail[0] + '" y="' + sp.tail[1] + '" width="' + sp.tail[2] + '" height="' + sp.tail[3] + '" rx="1.4" fill="#ef4444"/>';
+    if (sp.tail && !sp.tailStyle) h += '<rect x="' + sp.tail[0] + '" y="' + sp.tail[1] + '" width="' + sp.tail[2] + '" height="' + sp.tail[3] + '" rx="1.4" fill="#ef4444"/>';
     h += '</svg>';
     return h;
   }
@@ -398,9 +450,10 @@
       cx.fillStyle = '#0f172a'; cx.beginPath(); cx.ellipse(sp.mirror[0] - 2, sp.mirror[1], 4, 2.2, 0, 0, Math.PI * 2); cx.fill();
     }
     if (sp.roundHead) { cx.fillStyle = '#fef08a'; cx.beginPath(); cx.arc(sp.roundHead[0], sp.roundHead[1], sp.roundHead[2], 0, Math.PI * 2); cx.fill(); }
-    if (sp.head) { cx.fillStyle = '#e0f2fe'; cx.fillRect(sp.head[0], sp.head[1], sp.head[2], sp.head[3]); }
+    if (sp.head && !sp.headStyle) { cx.fillStyle = '#e0f2fe'; cx.fillRect(sp.head[0], sp.head[1], sp.head[2], sp.head[3]); }
     if (sp.drl) { cx.strokeStyle = '#e0f2fe'; cx.lineWidth = 2; parsePath(cx, sp.drl); cx.stroke(); }
-    if (sp.tail) { cx.fillStyle = '#ef4444'; cx.fillRect(sp.tail[0], sp.tail[1], sp.tail[2], sp.tail[3]); }
+    if (sp.tail && !sp.tailStyle) { cx.fillStyle = '#ef4444'; cx.fillRect(sp.tail[0], sp.tail[1], sp.tail[2], sp.tail[3]); }
+    lukisMotorCanvas(cx, ciriMotor(sp));
 
     cx.restore();
     return sp.gaya || 'skutik';

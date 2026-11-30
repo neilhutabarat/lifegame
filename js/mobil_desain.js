@@ -406,6 +406,35 @@
     konaev20:   { a: 'compact_suv',  w: '#f8fafc', roof: '#1e293b', rim: 'aero', ev: true }
   };
 
+  /* P137: ciri khas tiap model populer (lampu depan/belakang, cladding, fender flare) */
+  var CIRI_MOBIL = {
+    brio: { headStyle: 'sipit', tailStyle: 'strip' }, cityhb: { headStyle: 'sipit', tailStyle: 'strip' }, mazda3: { headStyle: 'sipit', tailStyle: 'strip' },
+    ayla: { headStyle: 'sipit', tailStyle: 'vert' }, agya: { headStyle: 'sipit', tailStyle: 'vert' },
+    calya: { headStyle: 'tegak', tailStyle: 'vert' }, sigra: { headStyle: 'tegak', tailStyle: 'vert' },
+    xenia: { headStyle: 'sipit', tailStyle: 'vert' }, avanza: { headStyle: 'sipit', tailStyle: 'vert' }, avanzahev27: { headStyle: 'sipit', tailStyle: 'vert' },
+    veloz: { headStyle: 'sipit', tailStyle: 'strip', cladding: true },
+    xpander: { headStyle: 'sipit', tailStyle: 'boomerang', cladding: true },
+    stargazer: { headStyle: 'sipit', tailStyle: 'strip', cladding: true },
+    ertiga: { headStyle: 'sipit', tailStyle: 'vert' },
+    terios: { headStyle: 'tegak', tailStyle: 'vert', cladding: true, flare: true }, rush: { headStyle: 'sipit', tailStyle: 'vert', cladding: true, flare: true },
+    xl7: { headStyle: 'sipit', tailStyle: 'vert', cladding: true }, brv: { headStyle: 'sipit', tailStyle: 'strip', cladding: true },
+    raize: { headStyle: 'sipit', tailStyle: 'vert', cladding: true }, rocky: { headStyle: 'sipit', tailStyle: 'vert', cladding: true },
+    wrv: { headStyle: 'sipit', tailStyle: 'strip', cladding: true }, yariscross: { headStyle: 'sipit', tailStyle: 'strip', cladding: true },
+    creta: { headStyle: 'sipit', tailStyle: 'strip', cladding: true }, hrv: { headStyle: 'sipit', tailStyle: 'strip' }, hrvhev26: { headStyle: 'sipit', tailStyle: 'strip' },
+    innova: { headStyle: 'tegak', tailStyle: 'vert' }, zenix: { headStyle: 'sipit', tailStyle: 'strip' }, zenix27: { headStyle: 'sipit', tailStyle: 'strip' },
+    fortuner: { headStyle: 'sipit', tailStyle: 'strip', cladding: true, flare: true }, fortuner28: { headStyle: 'sipit', tailStyle: 'strip', cladding: true, flare: true },
+    pajerosport: { headStyle: 'sipit', tailStyle: 'vert', cladding: true, flare: true },
+    hilux: { headStyle: 'tegak', tailStyle: 'vert', flare: true }, hiluxdc: { headStyle: 'sipit', tailStyle: 'vert', cladding: true, flare: true }, triton: { headStyle: 'sipit', tailStyle: 'vert', flare: true },
+    jimny: { headStyle: 'bulat', tailStyle: 'vert', cladding: true, flare: true }, mercg63: { headStyle: 'bulat', tailStyle: 'vert', cladding: true, flare: true },
+    civicrs: { headStyle: 'sipit', tailStyle: 'strip' }, camry: { headStyle: 'sipit', tailStyle: 'strip' }, bmw330i: { headStyle: 'sipit', tailStyle: 'strip' }, gr86: { headStyle: 'sipit', tailStyle: 'strip' },
+    porsche911: { headStyle: 'bulat', tailStyle: 'strip' }, model3: { headStyle: 'sipit', tailStyle: 'strip' }, bydseal: { headStyle: 'sipit', tailStyle: 'strip' },
+    ioniq5: { headStyle: 'piksel', tailStyle: 'strip' }, atto3: { headStyle: 'sipit', tailStyle: 'strip', cladding: true }, sealion7: { headStyle: 'sipit', tailStyle: 'strip' },
+    crv: { headStyle: 'sipit', tailStyle: 'vert' }, palisade: { headStyle: 'sipit', tailStyle: 'vert', cladding: true }, landcruiser: { headStyle: 'tegak', tailStyle: 'vert', cladding: true, flare: true },
+    alphard: { headStyle: 'sipit', tailStyle: 'strip' }, vellfire: { headStyle: 'sipit', tailStyle: 'strip' }, lexuslm: { headStyle: 'sipit', tailStyle: 'strip' }, staria: { headStyle: 'sipit', tailStyle: 'strip' },
+    hiace: { headStyle: 'sipit', tailStyle: 'vert' }, omoda5: { headStyle: 'sipit', tailStyle: 'strip' }, omoda_e5: { headStyle: 'sipit', tailStyle: 'strip' }, konaev20: { headStyle: 'piksel', tailStyle: 'strip' }
+  };
+  Object.keys(CIRI_MOBIL).forEach(function (k) { if (SPEK[k]) Object.keys(CIRI_MOBIL[k]).forEach(function (p) { SPEK[k][p] = CIRI_MOBIL[k][p]; }); });
+
   function ambilSpek(id, bentuk) {
     var bid = String(id || '').replace(/-bekas$/, '');
     var s = SPEK[bid];
@@ -419,6 +448,60 @@
     Object.keys(s).forEach(function (k) { if (s[k] !== undefined) out[k] = s[k]; });
     out.bid = bid;
     return out;
+  }
+
+
+  /* ---------- P137: Ciri khas per model (lampu, lampu belakang, cladding, fender flare, krom samping) ---------- */
+  function ciriLampu(sp) {
+    var o = [], INK = '#3b2826', hs = sp.headStyle, ts = sp.tailStyle, h = sp.head || (sp.drlBar && [sp.drlBar[0], sp.drlBar[1] - 1, sp.drlBar[2], Math.max(5, sp.drlBar[3] + 2)]), t = sp.tail;
+    if (h && hs) {
+      var hx = h[0], hy = h[1], hw = h[2], hh = h[3];
+      if (hs === 'sipit') {
+        o.push({ k: 'p', d: 'M ' + hx + ',' + (hy + hh * 0.35) + ' L ' + (hx + hw) + ',' + (hy - 0.5) + ' L ' + (hx + hw + 1.5) + ',' + (hy + hh * 0.55) + ' L ' + (hx + 1) + ',' + (hy + hh) + ' Z', f: '#e0f2fe', s: INK, w: 0.8 });
+        o.push({ k: 'p', d: 'M ' + (hx + 2) + ',' + (hy + hh * 0.55) + ' L ' + (hx + hw) + ',' + (hy + hh * 0.2), f: 'none', s: '#38bdf8', w: 1 });
+      } else if (hs === 'bulat') {
+        var r = Math.max(hw, hh) / 2 + 1.4;
+        o.push({ k: 'c', x: hx + hw - r + 1, y: hy + hh / 2, r: r, f: '#fff7d6', s: INK, w: 0.9 });
+        o.push({ k: 'c', x: hx + hw - r + 1, y: hy + hh / 2, r: r * 0.45, f: '#fde68a', s: 'none', w: 0 });
+      } else if (hs === 'piksel') {
+        for (var i = 0; i < 4; i++) o.push({ k: 'r', x: hx + i * (hw / 4), y: hy + 0.5, w: hw / 4 - 1, h: hh - 1, f: '#e0f2fe', s: INK, sw: 0.5 });
+      } else if (hs === 'tegak') {
+        o.push({ k: 'p', d: 'M ' + hx + ',' + (hy - 1) + ' L ' + (hx + hw) + ',' + (hy - 3) + ' L ' + (hx + hw + 1) + ',' + (hy + hh) + ' L ' + hx + ',' + (hy + hh + 1) + ' Z', f: '#e0f2fe', s: INK, w: 0.8 });
+      }
+    }
+    if (t && ts) {
+      var tx = t[0], ty = t[1], tw = t[2], th = t[3];
+      if (ts === 'strip') {
+        o.push({ k: 'r', x: tx - 1, y: ty + th * 0.1, w: tw + 4, h: Math.max(2.4, th * 0.42), f: '#dc2626', s: INK, sw: 0.6 });
+      } else if (ts === 'vert') {
+        o.push({ k: 'r', x: tx - 1, y: ty - 3, w: Math.max(3.4, tw * 0.6), h: th + 8, f: '#dc2626', s: INK, sw: 0.6 });
+      } else if (ts === 'boomerang') {
+        o.push({ k: 'p', d: 'M ' + (tx - 1) + ',' + (ty - 4) + ' L ' + (tx + 3) + ',' + (ty - 4) + ' L ' + (tx + 3) + ',' + (ty + th - 2) + ' L ' + (tx + 9) + ',' + (ty + th - 2) + ' L ' + (tx + 9) + ',' + (ty + th + 1) + ' L ' + (tx - 1) + ',' + (ty + th + 1) + ' Z', f: '#dc2626', s: INK, w: 0.6 });
+      }
+    }
+    return o;
+  }
+  function cirBodi(sp) {
+    var o = [];
+    if (sp.cladding) o.push({ k: 'clad', y: sp.wy - 2 });
+    if (sp.flare) { o.push({ k: 'flare', x: sp.wb }); o.push({ k: 'flare', x: sp.wf }); }
+    return o;
+  }
+  function lukisCiriCanvas(cx, list) {
+    list.forEach(function (s) {
+      if (s.k === 'p') { parsePathKeCanvas(cx, s.d); if (s.f !== 'none') { cx.fillStyle = s.f; cx.fill(); } cx.strokeStyle = s.s; cx.lineWidth = s.w; cx.stroke(); }
+      else if (s.k === 'c') { cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, Math.PI * 2); cx.fillStyle = s.f; cx.fill(); if (s.w) { cx.strokeStyle = s.s; cx.lineWidth = s.w; cx.stroke(); } }
+      else if (s.k === 'r') { cx.fillStyle = s.f; cx.fillRect(s.x, s.y, s.w, s.h); cx.strokeStyle = s.s; cx.lineWidth = s.sw; cx.strokeRect(s.x, s.y, s.w, s.h); }
+    });
+  }
+  function lukisCiriSvg(list) {
+    var h = '';
+    list.forEach(function (s) {
+      if (s.k === 'p') h += '<path d="' + s.d + '" fill="' + s.f + '" stroke="' + s.s + '" stroke-width="' + s.w + '" stroke-linejoin="round"/>';
+      else if (s.k === 'c') h += '<circle cx="' + s.x + '" cy="' + s.y + '" r="' + s.r + '" fill="' + s.f + '"' + (s.w ? ' stroke="' + s.s + '" stroke-width="' + s.w + '"' : '') + '/>';
+      else if (s.k === 'r') h += '<rect x="' + s.x + '" y="' + s.y + '" width="' + s.w + '" height="' + s.h + '" fill="' + s.f + '" stroke="' + s.s + '" stroke-width="' + s.sw + '"/>';
+    });
+    return h;
   }
 
   /* ---------- 3. SVG PREVIEW (DEALER MOBIL, AGEN BEKAS, GARASI) — 100% IDENTIK DENGAN JALAN ---------- */
@@ -503,10 +586,13 @@
       h += '<rect x="' + hd[0] + '" y="' + hd[1] + '" width="6.5" height="2" rx="1" fill="' + (sp.chromeWin ? '#e2e8f0' : '#1e293b') + '"/>';
     });
     if (sp.drlBar) h += '<rect x="' + sp.drlBar[0] + '" y="' + sp.drlBar[1] + '" width="' + sp.drlBar[2] + '" height="' + sp.drlBar[3] + '" rx="1.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.6"/>';
-    if (sp.head) h += '<rect x="' + sp.head[0] + '" y="' + sp.head[1] + '" width="' + sp.head[2] + '" height="' + sp.head[3] + '" rx="2" fill="#e0f2fe" stroke="#64748b" stroke-width="0.6"/>';
-    if (sp.tail) h += '<rect x="' + sp.tail[0] + '" y="' + sp.tail[1] + '" width="' + sp.tail[2] + '" height="' + sp.tail[3] + '" rx="1.6" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.6"/>';
+    if (sp.head && !sp.headStyle) h += '<rect x="' + sp.head[0] + '" y="' + sp.head[1] + '" width="' + sp.head[2] + '" height="' + sp.head[3] + '" rx="2" fill="#e0f2fe" stroke="#64748b" stroke-width="0.6"/>';
+    if (sp.tail && !sp.tailStyle) h += '<rect x="' + sp.tail[0] + '" y="' + sp.tail[1] + '" width="' + sp.tail[2] + '" height="' + sp.tail[3] + '" rx="1.6" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.6"/>';
+    h += lukisCiriSvg(ciriLampu(sp));
+    if (sp.cladding) h += '<clipPath id="' + uid + '_k"><path d="' + sp.body + '"/></clipPath><rect x="0" y="' + (sp.wy - 8) + '" width="200" height="16" fill="rgba(39,39,42,0.92)" clip-path="url(#' + uid + '_k)"/>';
     h += '<clipPath id="' + uid + '_a"><path d="' + sp.body + '"/></clipPath><g clip-path="url(#' + uid + '_a)">' +
       '<circle cx="' + sp.wb + '" cy="' + sp.wy + '" r="' + (sp.wr + 3.4) + '" fill="#241714"/><circle cx="' + sp.wf + '" cy="' + sp.wy + '" r="' + (sp.wr + 3.4) + '" fill="#241714"/></g>';
+    if (sp.flare) h += '<path d="M ' + (sp.wb - sp.wr - 5) + ',' + sp.wy + ' A ' + (sp.wr + 5) + ',' + (sp.wr + 5) + ' 0 0 1 ' + (sp.wb + sp.wr + 5) + ',' + sp.wy + '" fill="none" stroke="#27272a" stroke-width="3" stroke-linecap="round"/><path d="M ' + (sp.wf - sp.wr - 5) + ',' + sp.wy + ' A ' + (sp.wr + 5) + ',' + (sp.wr + 5) + ' 0 0 1 ' + (sp.wf + sp.wr + 5) + ',' + sp.wy + '" fill="none" stroke="#27272a" stroke-width="3" stroke-linecap="round"/>';
     h += svgRoda(sp.wb, sp.wy, sp.wr, sp.rim, sp.caliper);
     h += svgRoda(sp.wf, sp.wy, sp.wr, sp.rim, sp.caliper);
     h += '</svg>';
@@ -668,8 +754,9 @@
     if (sp.handles) { cx.fillStyle = sp.chromeWin ? '#e2e8f0' : '#1e293b'; sp.handles.forEach(function (hd) { cx.fillRect(hd[0], hd[1], 6.5, 2); }); }
 
     if (sp.drlBar) { cx.fillStyle = '#e0f2fe'; cx.fillRect(sp.drlBar[0], sp.drlBar[1], sp.drlBar[2], sp.drlBar[3]); }
-    if (sp.head) { cx.fillStyle = '#e0f2fe'; cx.fillRect(sp.head[0], sp.head[1], sp.head[2], sp.head[3]); }
-    if (sp.tail) { cx.fillStyle = opt.mangkal ? '#ef4444' : '#dc2626'; cx.fillRect(sp.tail[0], sp.tail[1], sp.tail[2], sp.tail[3]); }
+    if (sp.head && !(sp.headStyle)) { cx.fillStyle = '#e0f2fe'; cx.fillRect(sp.head[0], sp.head[1], sp.head[2], sp.head[3]); }
+    if (sp.tail && !sp.tailStyle) { cx.fillStyle = opt.mangkal ? '#ef4444' : '#dc2626'; cx.fillRect(sp.tail[0], sp.tail[1], sp.tail[2], sp.tail[3]); }
+    lukisCiriCanvas(cx, ciriLampu(sp));
 
     /* Lampu hazard kuning berkedip pelan saat mangkal menunggu penumpang */
     if (opt.mangkal && Math.floor((new Date().getTime()) / 550) % 2 === 0) {
@@ -678,6 +765,7 @@
       if (sp.tail) cx.fillRect(sp.tail[0], sp.tail[1] + 2, 3.5, 4);
     }
 
+    if (sp.cladding) { cx.save(); parsePathKeCanvas(cx, sp.body); cx.clip(); cx.fillStyle = 'rgba(39,39,42,0.92)'; cx.fillRect(0, sp.wy - 8, 200, 16); cx.restore(); }
     /* P136: lengkung bodi (wheel arch) di sekeliling roda agar tampak seperti mobil asli */
     cx.save(); parsePathKeCanvas(cx, sp.body); cx.clip();
     [sp.wb, sp.wf].forEach(function (wx) {
@@ -685,6 +773,7 @@
       cx.strokeStyle = '#3b2826'; cx.lineWidth = 1; cx.beginPath(); cx.arc(wx, sp.wy, sp.wr + 3.4, Math.PI, Math.PI * 2); cx.stroke();
     });
     cx.restore();
+    if (sp.flare) { cx.strokeStyle = '#27272a'; cx.lineWidth = 3; cx.lineCap = 'round'; [sp.wb, sp.wf].forEach(function (wx) { cx.beginPath(); cx.arc(wx, sp.wy, sp.wr + 5, Math.PI * 1.04, Math.PI * 1.96); cx.stroke(); }); }
     gambarRodaCanvas(cx, sp.wb, sp.wy, sp.wr, pt, sp.rim, sp.caliper);
     gambarRodaCanvas(cx, sp.wf, sp.wy, sp.wr, pt, sp.rim, sp.caliper);
 
