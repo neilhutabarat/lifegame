@@ -174,11 +174,9 @@
         info = ' Muatan ' + Math.round(rc.rusak * 100) + '% rusak, premi hangus dan kamu ditegur bos (' + hitungTeguran(S) + '/3).';
         if (rc.rusak > 0.3) { var ganti = Math.min(S.uang.dompet || 0, bulat(o.upah * rc.rusak * 0.25, 1000)); S.uang.dompet -= ganti; if (ganti) info += ' Ganti rugi ' + rp(ganti) + '.'; }
       }
-      bayar(S, premi + jalan);
       k.hariIni.premi += premi; k.hariIni.antar++; k.total.premi += premi + jalan; k.posisi = o.tujuan;
-      teks = '📦 Muatan ' + o.barang.toLowerCase() + ' diterima di ' + o.nama + '. Premi ' + rp(premi) + (jalan ? ' + uang jalan menginap ' + rp(jalan) : '') + '.' + info + ' Sekarang pulang ke gudang.';
-      if (hitungTeguran(S) >= 3) teks += ' ' + pecat(S, 'tiga kali teguran karena muatan rusak.');
-      return { teks: teks, diRumah: false, titik: rc.tujT };
+      k.tunda = { bayar: premi + jalan, premi: premi, jalan: jalan, info: info, barang: o.barang, nama: o.nama };
+      return { teks: '📦 Tiba di ' + o.nama + '. Menurunkan muatan ' + o.barang.toLowerCase() + '...', diRumah: false, titik: rc.tujT, bongkar: true };
     }
     /* pulang ke gudang: rit selesai */
     var h = k.hariIni, kabar = [];
@@ -193,6 +191,19 @@
     teks = '🏠 Pikap kembali ke gudang pukul ' + ('0' + Math.floor(mnt(S) / 60)).slice(-2) + '.' + ('0' + (mnt(S) % 60)).slice(-2) + '.' + (kabar.length ? ' ' + kabar.join(', ') + '.' : '') + (mnt(S) < JAM_PULANG - 60 ? ' Masih bisa ambil muatan lagi.' : '');
     return { teks: teks, diRumah: false, titik: rc.tujT };
   }
+
+  /* ---------- fase muat dan bongkar di gudang (animasi, memakan waktu) ---------- */
+  function mulaiMuat(S, rc, teks) { var k = K(S); k.fase = { jenis: 'muat', total: MUAT, sisa: MUAT, mult: MUAT / (7 * 2), rc: rc, teks: teks }; }
+  function selesaiMuat(S) { var k = K(S), f = k.fase; k.fase = null; return f ? { rc: f.rc, teks: f.teks } : null; }
+  function mulaiBongkar(S) { var k = K(S); k.fase = { jenis: 'bongkar', total: 20, sisa: 20, mult: 20 / (5 * 2) }; }
+  function selesaiBongkar(S) {
+    var k = K(S), t = k.tunda; k.fase = null; k.tunda = null; if (!t) return '';
+    bayar(S, t.bayar);
+    var teks = '📦 Muatan ' + String(t.barang).toLowerCase() + ' diterima di ' + t.nama + '. Premi ' + rp(t.premi) + (t.jalan ? ' + uang jalan menginap ' + rp(t.jalan) : '') + '.' + (t.info || '') + ' Sekarang pulang ke gudang.';
+    if (hitungTeguran(S) >= 3) teks += ' ' + pecat(S, 'tiga kali teguran karena muatan rusak.');
+    return teks;
+  }
+  function fase(S) { var k = S && S.kerjaSupir; return k && k.fase ? k.fase : null; }
 
   /* ---------- pergantian hari ---------- */
   function gantiHari(S, nLama, nBaru) {
@@ -223,7 +234,7 @@
   function tarif(S) { var j = jenjang(S), f = fh(S); return { harian: bulat(j.harian * f, 1000), makan: bulat(j.makan * f, 1000), premi: j.premi, jalan: bulat(70000 * f, 5000) }; }
 
   g.KK_KERJA_SUPIR = {
-    tarif: tarif,
+    tarif: tarif, mulaiMuat: mulaiMuat, selesaiMuat: selesaiMuat, mulaiBongkar: mulaiBongkar, selesaiBongkar: selesaiBongkar, fase: fase,
     JENJANG: JENJANG, JAM_MASUK: JAM_MASUK, JAM_PULANG: JAM_PULANG, MASUK_AKHIR: MASUK_AKHIR,
     siapkan: K, aktif: aktif, jenjang: jenjang, jenjangBerikut: jenjangBerikut, lamar: lamar, resign: resign, cekMasuk: cekMasuk, masuk: masuk,
     sedangShift: sedangShift, terkunci: terkunci, tawaran: tawaran, layak: layak, berangkat: berangkat, pulang: pulang, tiba: tiba, gantiHari: gantiHari,

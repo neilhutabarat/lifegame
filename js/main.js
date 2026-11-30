@@ -4972,14 +4972,8 @@
           var rcK = kr.rencana;
           tutupLembar(); if (R) tutupRacik();
           S.diri.posisi = 'kedai';
-          S.transit = {
-            ke: 'ekspedisi', ekspedisi: rcK, tujuanNama: rcK.order.nama, asalTitik: rcK.asalT, tujuanTitik: rcK.tujT,
-            medan: null, total: rcK.menit, sisa: rcK.menit, km: Math.round(rcK.km * 10) / 10, ket: kr.teks, kabar: [], kend: 'mobil',
-            bawaDus: rcK.bawa, bbmTarget: null, bbmSisa: 0, mult: rcK.menit > 360 ? 5 : 4
-          };
-          if (SUARA) SUARA.bunyi('motor');
-          simpan(); perbaruiHUD(true); perbaruiAksi();
-          toast(kr.teks, 3400);
+          if (rcK.bawa) { KSk.mulaiMuat(S, rcK, kr.teks); simpan(); perbaruiHUD(true); perbaruiAksi(); toast('📦 Memuat ' + rcK.order.barang.toLowerCase() + ' ke bak pikap...', 2600); return; }
+          mulaiTransitKerja(rcK, kr.teks);
           return;
         }
       }
@@ -5734,7 +5728,7 @@
   }
   /* ---------- diri: kos, makan, tidur ---------- */
   function kepalaMasuk() { return S.staf.some(function (k) { return !k.cabang && k.tugas.indexOf('kepala') >= 0 && STAF.masuk(S, k); }); }
-  function sedangAnimasi() { return !!(S && (S.transit || S.hbRun || S.kerjaRun || S.aktAnim)); }
+  function sedangAnimasi() { return !!(S && (S.transit || S.hbRun || S.kerjaRun || S.aktAnim || (S.kerjaSupir && S.kerjaSupir.fase))); }
   function pindah(ke, paksaHome) {
     if (S.hbRun) return toast('Sedang berdua, tunggu sebentar.', 1600);
     if (sedangAnimasi()) return toast('Sedang dalam aktivitas/perjalanan, tunggu sampai selesai.', 1800);
@@ -5812,6 +5806,7 @@
     if (T.ke === 'ekspedisi' && T.ekspedisi && window.KK_EKSPEDISI) {
       window.KK_EKSPEDISI.langkah(S, T, 1);
       var tbE = window.KK_EKSPEDISI.tiba(S, T);
+      if (tbE.bongkar && window.KK_KERJA_SUPIR) window.KK_KERJA_SUPIR.mulaiBongkar(S);
       if (tbE.diRumah) { S.diri.posisi = 'kos'; if (OJEK.resetPos) OJEK.resetPos(S, 0, 0); }
       else { S.diri.posisi = 'kedai'; if (tbE.titik && S.ojek) { S.ojek.lokasi = tbE.titik; S.ojek.pos = { x: 0, y: 0 }; S.ojek.mode = 'mobil'; } }
       simpan(); perbaruiAksi(); perbaruiHUD(true);
@@ -8939,19 +8934,37 @@
 
   /* ---------- ibadah sesuai agama, jadwal sholat astronomis, adzan singkat fade-out, sahur bedug & hari raya ---------- */
   var ibadahAktif = null;
+  /* P188: perjalanan langsung pikap bos (setelah muat selesai atau pulang kosong) */
+  function mulaiTransitKerja(rcK, teks) {
+    S.diri.posisi = 'kedai';
+    S.transit = {
+      ke: 'ekspedisi', ekspedisi: rcK, tujuanNama: rcK.order.nama, asalTitik: rcK.asalT, tujuanTitik: rcK.tujT,
+      medan: null, total: rcK.menit, sisa: rcK.menit, km: Math.round(rcK.km * 10) / 10, ket: teks, kabar: [], kend: 'mobil',
+      bawaDus: rcK.bawa, bbmTarget: null, bbmSisa: 0, mult: rcK.menit > 360 ? 5 : 4
+    };
+    if (SUARA) SUARA.bunyi('motor');
+    simpan(); perbaruiHUD(true); perbaruiAksi();
+    toast(teks, 3400);
+  }
+  function selesaiFaseGudang() {
+    var KS = window.KK_KERJA_SUPIR, f = KS && KS.fase(S); if (!f) return;
+    if (f.jenis === 'muat') { var r = KS.selesaiMuat(S); if (r && r.rc) mulaiTransitKerja(r.rc, r.teks); }
+    else { var tx = KS.selesaiBongkar(S); simpan(); perbaruiAksi(); perbaruiHUD(true); toast(tx, 4800); }
+  }
   /* P188: data adegan gudang ekspedisi / titik bongkar bagi pemain yang bekerja jadi supir */
   function gudangAdegan() {
     var KS = window.KK_KERJA_SUPIR; if (!KS || !KS.aktif(S) || S.transit || !S.diri || S.diri.posisi === 'kos') return null;
     var k = KS.siapkan(S), unit = k.unit; if (!unit) return null;
-    if (k.posisi) return { mode: 'tujuan', unitId: unit.id, nama: RUTE.nama(k.posisi), sub: 'Muatan diturunkan. Pulang ke gudang.', bawa: false, muat: false };
+    var fs = KS.fase(S), an = fs ? { jenis: fs.jenis, u: Math.max(0, Math.min(1, 1 - fs.sisa / fs.total)) } : null;
+    if (k.posisi) return { mode: 'tujuan', unitId: unit.id, nama: RUTE.nama(k.posisi), sub: an ? 'Menurunkan muatan...' : 'Muatan diturunkan. Pulang ke gudang.', bawa: false, muat: false, anim: an };
     if (!KS.diGudang(S)) return null;
     var shift = KS.sedangShift(S);
-    return { mode: 'gudang', unitId: unit.id, nama: RUTE.nama(k.kota), sub: shift ? (k.hariIni.antar ? 'Sudah antar ' + k.hariIni.antar + ' kali hari ini. Ambil muatan lagi.' : 'Jam kerja berjalan. Ambil muatan dari bos.') : 'Di luar jam kerja.', bawa: false, muat: shift };
+    return { mode: 'gudang', unitId: unit.id, nama: RUTE.nama(k.kota), anim: an, sub: an ? 'Memuat dus ke bak pikap...' : shift ? (k.hariIni.antar ? 'Sudah antar ' + k.hariIni.antar + ' kali hari ini. Ambil muatan lagi.' : 'Jam kerja berjalan. Ambil muatan dari bos.') : 'Di luar jam kerja.', bawa: false, muat: shift };
   }
   function cekIbadahDanHariRaya() {
     var btn = $('ibadah-btn'), btnK = $('kerja-btn');
     if (!S || !btn) return;
-    var sibuk = !!(S.hbRun || S.transit || S.kerjaRun || S.aktAnim || (S.ojek && (S.ojek.trip || S.ojek.tawaran)));
+    var sibuk = !!(S.hbRun || S.transit || S.kerjaRun || S.aktAnim || (S.kerjaSupir && S.kerjaSupir.fase) || (S.ojek && (S.ojek.trip || S.ojek.tawaran)));
     if (sibuk) { btn.hidden = true; if (btnK) btnK.hidden = true; return; }
     var m = Math.floor(S.menit) % 1440, t = KAL.tgl(S.hari), ramadan = KAL.apakahRamadan(S.hari) > 0;
     /* tombol pop-up kecil Berangkat Kerja muncul pagi jam 06.45–10.00 Senin–Jumat bagi pemain yang punya pekerjaan tetap */
@@ -9086,7 +9099,7 @@
     if (main && !lembar && !document.hidden && S.kec > 0 && !animasi) {
       var trvTunggu = trv && S.travel.status === 'tunggu';
       var trvKapal = trv && S.travel.status === 'kapal';
-      var multTr = S.transit ? (S.transit.mult || 3) : S.kerjaRun ? (S.kerjaRun.mult || 8) : S.aktAnim ? (S.aktAnim.mult || 3) : S.hbRun ? (S.hbRun.mult || 3) : 1;
+      var multTr = S.transit ? (S.transit.mult || 3) : S.kerjaRun ? (S.kerjaRun.mult || 8) : S.aktAnim ? (S.aktAnim.mult || 3) : S.hbRun ? (S.hbRun.mult || 3) : (S.kerjaSupir && S.kerjaSupir.fase) ? S.kerjaSupir.fase.mult : 1;
       dMenit = dt / 1000 * MENIT_PER_DETIK * S.kec * (narik && (S.ojek.trip || (S.hiburan && !S.ojek.tawaran)) ? OJEK.CEPAT_TRIP : 1) * (trv ? (S.hiburan && trvTunggu ? OJEK.CEPAT_TRIP : TRAVEL.cepatWaktu(S)) : 1) * multTr;
       if (!isFinite(dMenit) || isNaN(dMenit)) dMenit = 0;
       if (S.transit) dMenit = Math.min(dMenit, Math.max(0, S.transit.sisa || 0));
@@ -9179,6 +9192,7 @@
         if (S.transit.sisa <= 0.001) selesaiTransit();
       }
       else if (S.kerjaRun) { S.kerjaRun.sisa -= dMenit; if (S.kerjaRun.sisa <= 0.001) selesaiKerjaRun(); }
+      else if (S.kerjaSupir && S.kerjaSupir.fase) { S.kerjaSupir.fase.sisa -= dMenit; if (S.kerjaSupir.fase.sisa <= 0.001) selesaiFaseGudang(); }
       else if (S.aktAnim) { S.aktAnim.sisa -= dMenit; if (S.aktAnim.sisa <= 0.001) selesaiAktAnim(); }
       else if (S.hbRun) { S.hbRun.sisa -= dMenit; if (S.hbRun.sisa <= 0.001) selesaiHb(); }
       cekGantiHari();
