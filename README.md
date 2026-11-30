@@ -167,3 +167,4 @@ P137. Tahap 2 desain kendaraan: ciri khas per model populer — bentuk lampu dep
 P138. Tahap 3 desain kendaraan: seluruh mobil & motor kini punya ciri lampu depan/belakang sesuai modelnya; motor listrik beraksen hijau, mobil premium berbingkai kaca krom
 P139. Animasi karakter & adegan dikembalikan ke gaya awal (sebelum P131–P133); nama titik awal/tujuan travel tetap
 P140. Adegan aktivitas: judul, sub, dan bar progres dipindah ke atas agar tidak menimpa banner; outline teks dibulatkan (gambar karakter tetap gaya awal)
+P141. Karakter & adegan dikembalikan ke vektor sebelum trace rambut (P117); perjalanan travel dan posisi header tetap
