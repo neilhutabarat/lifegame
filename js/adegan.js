@@ -1622,6 +1622,54 @@
   }
 
   var _jasHujanAktif = false, _namaPemainAktif = '';
+  /* P114: tekstur rambut realistis: helaian halus, volume (gelap di tepi) dan kilau. Dipakai setelah path rambut di-fill (path aktif jadi area klip). */
+  function _helaiAcak(i, k) { var v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); }
+  function _teksturRambut(c, wr, jenis, p) {
+    p = p || {};
+    var hi = (wr && wr.hi) || 'rgba(226,232,255,0.34)';
+    c.save(); c.clip(); c.lineCap = 'round';
+    if (jenis === 'depan') {
+      var gr = c.createRadialGradient(0, -16, 3, 0, -8, 25);
+      gr.addColorStop(0, 'rgba(255,255,255,0.07)'); gr.addColorStop(0.55, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.26)');
+      c.fillStyle = gr; c.fillRect(-26, -34, 52, 58);
+      var n = p.n || 19;
+      for (var a = 0; a < n; a++) {
+        var u = (a / (n - 1)) * 2 - 1, r1 = _helaiAcak(a, 1), r2 = _helaiAcak(a, 2);
+        var xe = u * (16.5 + r1 * 2), ye = -4 + Math.abs(u) * 12 + r2 * 3;
+        c.globalAlpha = 1;
+        c.strokeStyle = a % 3 === 0 ? hi : (a % 3 === 1 ? 'rgba(10,5,4,0.34)' : 'rgba(255,255,255,0.11)');
+        c.lineWidth = a % 3 === 0 ? 0.6 : 0.5;
+        c.beginPath(); c.moveTo(u * 3 + (r1 - 0.5) * 2, -24.5);
+        c.bezierCurveTo(u * 9, -23 + r2 * 2, xe * 0.95, -14 + Math.abs(u) * 6, xe, ye); c.stroke();
+      }
+      c.globalAlpha = 0.55; c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(-3.5, -12.5, 11.5, Math.PI * 1.22, Math.PI * 1.5); c.stroke();
+    } else if (jenis === 'belakang') {
+      var top = p.atas, bw = p.lebar, bot = p.bawah, wv = p.gelombang || 0;
+      var gx = c.createLinearGradient(-bw - 4, 0, bw + 4, 0);
+      gx.addColorStop(0, 'rgba(0,0,0,0.30)'); gx.addColorStop(0.28, 'rgba(0,0,0,0)'); gx.addColorStop(0.5, 'rgba(255,255,255,0.05)'); gx.addColorStop(0.72, 'rgba(0,0,0,0)'); gx.addColorStop(1, 'rgba(0,0,0,0.30)');
+      c.fillStyle = gx; c.fillRect(-bw - 6, top, bw * 2 + 12, bot - top + 12);
+      var m = p.n || 15;
+      for (var b = 0; b < m; b++) {
+        var v = (b / (m - 1)) * 2 - 1, q1 = _helaiAcak(b, 3), q2 = _helaiAcak(b, 4);
+        var x0 = v * 13, xb = v * (bw - 1.5) + (q1 - 0.5) * 2;
+        c.strokeStyle = b % 3 === 0 ? hi : (b % 3 === 1 ? 'rgba(10,5,4,0.30)' : 'rgba(255,255,255,0.10)');
+        c.lineWidth = b % 3 === 0 ? 0.65 : 0.5;
+        c.beginPath(); c.moveTo(x0, top + 8);
+        c.bezierCurveTo(x0 + v * 5 + wv * (q2 - 0.5), top + (bot - top) * 0.35, xb + wv * (0.5 - q2), top + (bot - top) * 0.7, xb, bot - 3 - q2 * 6); c.stroke();
+      }
+    } else if (jenis === 'ekor') {
+      var L = p.panjang || 30, sd = p.sisi || 1;
+      for (var e = 0; e < 9; e++) {
+        var w = (e / 8) * 2 - 1, z1 = _helaiAcak(e, 5);
+        c.strokeStyle = e % 3 === 0 ? hi : (e % 3 === 1 ? 'rgba(10,5,4,0.32)' : 'rgba(255,255,255,0.10)');
+        c.lineWidth = e % 3 === 0 ? 0.65 : 0.5;
+        c.beginPath(); c.moveTo(sd * 3, 1); c.bezierCurveTo(sd * (12 + w * 3), 0, sd * (17 + w * 4), L * 0.5, sd * (12 + w * 5), L + 2 + z1 * 3); c.stroke();
+      }
+    }
+    c.restore();
+  }
+
   function _rrAnime(c, x, y, w, h, r, fill, stroke) {
     c.beginPath();
     c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
@@ -1766,6 +1814,7 @@
         c.quadraticCurveTo(wB * 0.5, lenB + 4 + waveAmp * 0.5, wB + waveAmp * 0.4, lenB);
         c.quadraticCurveTo(wB + 4 + waveAmp, (-118 + lenB) * 0.5, 16.5, -118);
         c.closePath(); c.fill(); c.stroke();
+        _teksturRambut(c, wrObj, 'belakang', { atas: -118, lebar: wB, bawah: lenB, gelombang: waveAmp });
         /* Tekstur helaian rambut belakang */
         c.strokeStyle = wrObj.hi; c.lineWidth = 0.9; c.lineCap = 'round';
         c.beginPath();
@@ -2196,6 +2245,7 @@
         c.moveTo(0, 0); c.bezierCurveTo(sideP * 13, -6, sideP * 21, 6, sideP * 17, tLen);
         c.quadraticCurveTo(sideP * 13, tLen + 6, sideP * 7.5, tLen);
         c.bezierCurveTo(sideP * 9.5, 15, sideP * 4, 7.5, -sideP * 1.8, 2.8); c.closePath(); c.fill(); c.stroke();
+        _teksturRambut(c, wrObj, 'ekor', { panjang: tLen, sisi: sideP });
         c.strokeStyle = wrObj.hi; c.lineWidth = 1.35;
         c.beginPath(); c.moveTo(sideP * 5.5, 2); c.quadraticCurveTo(sideP * 13, 8, sideP * 12, Math.min(34, 17 + tailEx * 0.55)); c.stroke();
       }
@@ -2326,7 +2376,7 @@
         c.beginPath();
         c.moveTo(-13.8, -4.5); c.bezierCurveTo(-14.2, -17 - pxBoyGrow * 0.4, -7.5, -21.2 - pxBoyGrow * 0.5, 0, -21.2 - pxBoyGrow * 0.5);
         c.bezierCurveTo(7.5, -21.2 - pxBoyGrow * 0.5, 14.2, -17 - pxBoyGrow * 0.4, 13.8, -4.5);
-        c.lineTo(12.5, -8.5); c.quadraticCurveTo(0, -12.5 + pxBoyGrow * 0.2, -12.5, -8.5); c.closePath(); c.fill(); c.stroke();
+        c.lineTo(12.5, -8.5); c.quadraticCurveTo(0, -12.5 + pxBoyGrow * 0.2, -12.5, -8.5); c.closePath(); c.fill(); c.stroke(); _teksturRambut(c, wrObj, 'depan');
         if (idBoyR === 27) {
           c.strokeStyle = wrObj.hi; c.lineWidth = 0.85;
           c.beginPath(); c.arc(0, -14, 8, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
@@ -2338,7 +2388,7 @@
         c.moveTo(-14.2, -3.5);
         c.bezierCurveTo(-16.5, -14, -15, -hTop - pxBoyGrow, 0, (idBoyR === 28 ? -hTop - 3.5 : -hTop) - pxBoyGrow);
         c.bezierCurveTo(15, -hTop - pxBoyGrow, 16.5, -14, 14.2, -3.5);
-        c.quadraticCurveTo(0, -11.5, -14.2, -3.5); c.closePath(); c.fill(); c.stroke();
+        c.quadraticCurveTo(0, -11.5, -14.2, -3.5); c.closePath(); c.fill(); c.stroke(); _teksturRambut(c, wrObj, 'depan');
       } else if (idBoyR === 4 || idBoyR === 5 || idBoyR === 9 || idBoyR === 10 || idBoyR === 22 || idBoyR === 33 || idBoyR === 34 || idBoyR === 35 || idBoyR === 37) {
         /* Pompadour / Quiff / Brush Up / Faux Hawk — jambul alami melengkung lembut + sisi taper rapi */
         var lift = (idBoyR === 4 || idBoyR === 34) ? 28.5 : 26.5;
@@ -2348,7 +2398,7 @@
         c.bezierCurveTo(12, -lift - pxBoyGrow, 15.2, -14, 13.8, -3.5);
         c.lineTo(12.2, -8.0);
         c.bezierCurveTo(6.5, -12.5, -4.5, -12.8, -12.2, -8.0);
-        c.closePath(); c.fill(); c.stroke();
+        c.closePath(); c.fill(); c.stroke(); _teksturRambut(c, wrObj, 'depan');
       } else if (idBoyR === 11 || idBoyR === 19 || idBoyR === 20 || idBoyR === 29 || idBoyR === 46) {
         /* French Crop / Caesar / Textured Crop / Edgar / Sporty Crop — poni pendek rapi alami di dahi */
         c.beginPath();
@@ -2358,7 +2408,7 @@
         c.lineTo(12.0, -7.5);
         c.quadraticCurveTo(5.5, -9.2, 0, -8.5);
         c.quadraticCurveTo(-5.5, -9.2, -12.0, -7.5);
-        c.closePath(); c.fill(); c.stroke();
+        c.closePath(); c.fill(); c.stroke(); _teksturRambut(c, wrObj, 'depan');
       } else {
         /* Side Part / Undercut / Comma Hair / Two-Block / Slick Back / Fade — helai rambut natural jatuh lembut */
         var isFade = (idBoyR === 1 || idBoyR === 12 || idBoyR === 13 || idBoyR === 14 || idBoyR === 15 || idBoyR === 30 || idBoyR === 40 || idBoyR === 41 || idBoyR === 42 || idBoyR === 43);
@@ -2378,7 +2428,7 @@
           c.bezierCurveTo(7.0, -9.5 + pxBoyGrow * 0.3, swDir * 2.5, -6.2 + pxBoyGrow * 0.3, -4.5, -8.5 + pxBoyGrow * 0.3);
           c.quadraticCurveTo(-9.2, -9.8 + pxBoyGrow * 0.3, -(sideIn - 1.4), -6.2 + pxBoyGrow * 0.25);
         }
-        c.closePath(); c.fill(); c.stroke();
+        c.closePath(); c.fill(); c.stroke(); _teksturRambut(c, wrObj, 'depan');
       }
       c.strokeStyle = wrObj.hi; c.lineWidth = 1.1; c.lineCap = 'round';
       if (idBoyR !== 8 && idBoyR !== 47 && idBoyR !== 48 && idBoyR !== 49) {
@@ -2411,7 +2461,7 @@
       } else {
         c.quadraticCurveTo(6.5, -3.2 + poniEx, 3.0, -4.2 + poniEx); c.quadraticCurveTo(0, -3.0 + poniEx, -3.0, -4.2 + poniEx); c.quadraticCurveTo(-6.5, -3.2 + poniEx, -12.0, -3.5 + poniEx * 0.5);
       }
-      c.quadraticCurveTo(-13.0, 4.6 + sideEx * 0.4, -14.5, 11.5 + sideEx); c.quadraticCurveTo(-17.0, 6 + sideEx * 0.5, -16.5, 0); c.closePath(); c.fill(); c.stroke();
+      c.quadraticCurveTo(-13.0, 4.6 + sideEx * 0.4, -14.5, 11.5 + sideEx); c.quadraticCurveTo(-17.0, 6 + sideEx * 0.5, -16.5, 0); c.closePath(); c.fill(); c.stroke(); _teksturRambut(c, wrObj, 'depan');
       c.strokeStyle = wrObj.hi; c.lineWidth = 0.85; c.lineCap = 'round';
       /* P95: satu kilau melengkung di atas kepala, menggantikan garis vertikal yang tampak seperti barcode */
       c.beginPath(); c.arc(0, 0, 20.2, Math.PI * 1.2, Math.PI * 1.44); c.stroke();

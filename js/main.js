@@ -7537,6 +7537,23 @@
   }
 
   /* P82 + P83: Potret foto profil dinamis yang selalu sama persis dengan avatar karakter (kulit, rambut, mata, mulut, aksesori, & baju aktif) */
+  /* P114: tekstur rambut realistis pada potret SVG: helaian halus memanjang + bayangan volume, dibatasi bentuk rambut (bukan hijab/peci) */
+  var DEFS_RAMBUT = '<filter id="kkRmb" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">' +
+    '<feTurbulence type="fractalNoise" baseFrequency="1.05 0.028" numOctaves="3" seed="11" result="n"/>' +
+    '<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3.4 0 0 0 -1.9" result="t"/>' +
+    '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3.2 0 0 0 1.45" result="g"/>' +
+    '<feComposite in="t" in2="SourceAlpha" operator="in" result="t2"/><feComposite in="g" in2="SourceAlpha" operator="in" result="g2"/>' +
+    '<feComponentTransfer in="t2" result="t3"><feFuncA type="linear" slope="0.30"/></feComponentTransfer>' +
+    '<feComponentTransfer in="g2" result="g3"><feFuncA type="linear" slope="0.34"/></feComponentTransfer>' +
+    '<feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="b2"/>' +
+    '<feSpecularLighting in="b2" surfaceScale="4.5" specularConstant="1" specularExponent="26" lighting-color="#ffffff" result="sp"><feDistantLight azimuth="250" elevation="52"/></feSpecularLighting>' +
+    '<feComposite in="sp" in2="SourceAlpha" operator="in" result="sp2"/>' +
+    '<feComponentTransfer in="sp2" result="sp3"><feFuncA type="linear" slope="0.6"/></feComponentTransfer>' +
+    '<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g3"/><feMergeNode in="t3"/><feMergeNode in="sp3"/></feMerge></filter>';
+  function rambutTekstur(html, gaya) {
+    if (!html || gaya === 'hijab' || gaya === 'peci') return html;
+    return '<g filter="url(#kkRmb)">' + html + '</g>';
+  }
   function fotoWajah(src, ukuran, bingkai, nama, gender, usia, peran, tampil, warnaBaju) {
     var gChar = (peran === 'suami') ? 'cowok' : (peran === 'istri') ? 'cewek' : (gender === 'cowok' || gender === 'cewek' ? gender : (/pemain/.test(src) ? 'cowok' : 'cewek'));
     var isBoy = gChar === 'cowok';
@@ -7709,9 +7726,9 @@
     else if (aks === 'jenggot_rapi') aksSvg = '<path d="M25 43.5 Q32 49 39 43.5" fill="none" stroke="' + ramHex + '" stroke-width="1.8" stroke-linecap="round"/>';
 
     var svg = '<svg viewBox="0 0 64 64" width="' + sz + '" height="' + sz + '" xmlns="http://www.w3.org/2000/svg">' +
-      '<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + bg1 + '"/><stop offset="100%" stop-color="' + bg2 + '"/></linearGradient></defs>' +
+      '<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + bg1 + '"/><stop offset="100%" stop-color="' + bg2 + '"/></linearGradient>' + DEFS_RAMBUT + '</defs>' +
       '<rect width="64" height="64" fill="url(#' + gradId + ')"/>' +
-      hairBack + bajuSvg + wajahSvg + mataSvg + mulutSvg + hairFront + hiSvg + aksSvg + '</svg>';
+      rambutTekstur(hairBack, gayaR) + bajuSvg + wajahSvg + mataSvg + mulutSvg + rambutTekstur(hairFront, gayaR) + hiSvg + aksSvg + '</svg>';
     return '<span class="foto-wajah" style="' + st + '">' + svg + '</span>';
   }
   function _fotoWajahSvgCadangan(src, ukuran, bingkai, nama, gender, usia, peran, tampil, warnaBaju) {
@@ -7823,7 +7840,7 @@
     } else {
       hairFront = '<path d="M17 31c0-11 6-18 15-18s15 7 15 18c-3-6-7-10-13-11-3 5-8 8-17 11z" fill="' + rambut + '"/><path d="M23 19q9-3 16 1" stroke="' + kilau + '" stroke-width="1.5" fill="none" stroke-linecap="round"/>';
     }
-    var svg = '<svg viewBox="0 0 64 64" width="100%" height="100%"><rect width="64" height="64" fill="' + bg + '"/>' + hairBack + bajuSvg + wajahSvg + mataSvg + mulutSvg + hairFront + '</svg>';
+    var svg = '<svg viewBox="0 0 64 64" width="100%" height="100%"><defs>' + DEFS_RAMBUT + '</defs><rect width="64" height="64" fill="' + bg + '"/>' + rambutTekstur(hairBack, gayaR) + bajuSvg + wajahSvg + mataSvg + mulutSvg + rambutTekstur(hairFront, gayaR) + '</svg>';
     return '<span class="foto-wajah" style="width:' + ukuran + 'px;height:' + ukuran + 'px;border-color:' + (bingkai || 'rgba(31,138,128,.55)') + '">' + svg + '</span>';
   }
   function srcPemain() { return (S && S.profil && S.profil.gender === 'cowok') ? 'char-pemain' : 'char-istri'; }
