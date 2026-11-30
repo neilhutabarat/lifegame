@@ -493,6 +493,12 @@
     if (kId === 'tanah' || kId === 'rusak' || kId === 'bergelombang') {
       ket = kdJ.nama + (kId === 'tanah' && isHujan ? ' (lumpur licin!)' : kId === 'rusak' && isHujan ? ' (lubang berair!)' : '');
     }
+    /* P152: jalan berlubang: shock 100% bisa melaju hingga +35%, makin aus makin kecil bonusnya */
+    if (kId === 'rusak' && m) {
+      var spB = Math.max(0, Math.min(100, m.suspensi == null ? 100 : m.suspensi));
+      var bonusB = 1 + 0.35 * spB / 100;
+      v *= bonusB; batasJalan = Math.round(batasJalan * bonusB);
+    }
     return { kmh: Math.max(8, v), gigi: n, ket: ket, batasJalan: batasJalan, vmax: vmax };
   }
 

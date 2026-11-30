@@ -140,6 +140,9 @@
   function online(S, pid, mode) {
     var md = mode === 'mobil' ? 'mobil' : 'motor';
     var e = bisaOnline(S, md); if (e) return e;
+    /* P152: aki lemah (di bawah 30%) bisa gagal starter saat mau online */
+    var kdStart = md === 'mobil' ? S.mobil : S.motor;
+    if (kdStart && typeof kdStart.aki === 'number' && kdStart.aki < 30 && Math.random() < 0.25) return 'Starter gagal, aki ' + (md === 'mobil' ? 'mobil' : 'motor') + ' lemah (' + Math.round(kdStart.aki) + '%). Coba lagi atau ganti aki di Garasi.';
     if (md === 'mobil') { pid = pid === 'grab' ? 'grab' : 'gojek'; }
     else if (!aktif(S, pid)) { pid = O.platform.filter(function (p) { return aktif(S, p.id); })[0].id; }
     var o = S.ojek; o.online = true; o.mode = md; o.platform = pid; o.tawaran = null; o.trip = null;

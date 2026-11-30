@@ -177,3 +177,4 @@ P148. Peta live dihapus dari HUD Travel. Auto Makan & Minum aktif di bawah 40% d
 P149. Shock/kaki-kaki dan kampas rem kini aus menurut jarak (sekitar 20 ribu km sampai habis). Aki menua sendiri sekitar 2 tahun walau tidak dipakai. Lampu juga lebih awet
 P150. Kendaraan yang tidak dipakai tidak menua. Aki aus menurut jarak (sekitar 50 ribu km sampai habis)
 P151. Setelah transaksi di APK HP (makan, minum, dll.), animasi selesai kembali ke APK yang sama, tidak lagi ke menu utama HP
+P152. Suspensi 100% di jalan berlubang bisa melaju hingga 35% lebih cepat (makin aus makin kecil). Suspensi di bawah 40% menguras stamina tiap perjalanan. Aki di bawah 30% bisa gagal starter saat online. Rem di bawah 30% bisa menurunkan rating ojol. Lampu di bawah 30% menurunkan rating saat perjalanan malam

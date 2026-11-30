@@ -511,6 +511,13 @@
     k.aki = Math.max(0, Math.round(((k.aki == null ? 100 : k.aki) - km * 0.002) * 10) / 10);
     k.rem = Math.max(0, Math.round(((k.rem == null ? 100 : k.rem) - km * 0.004 * Math.min(1.5, faktorLubang)) * 10) / 10);
     k.lampu = Math.max(0, Math.round(((k.lampu == null ? 100 : k.lampu) - km * 0.0015) * 10) / 10);
+    /* P152: suspensi di bawah 40% menguras stamina tiap perjalanan; rem & lampu lemah menurunkan rating ojol */
+    if (k.suspensi < 40) S.diri.stamina = batasS(S, S.diri.stamina - Math.round((40 - k.suspensi) * 0.1 * 10) / 10);
+    if (S.ojek && k.lampu < 30 && ((S.menit % 1440) >= 1140 || (S.menit % 1440) < 360)) S.ojek.rating = Math.max(1, Math.round(((S.ojek.rating || 4.85) - 0.02) * 100) / 100);
+    if (S.ojek && k.rem < 30 && Math.random() < 0.12) {
+      S.ojek.rating = Math.max(1, Math.round(((S.ojek.rating || 4.85) - 0.05) * 100) / 100);
+      return '🛑 Rem kurang pakem (' + Math.round(k.rem) + '%)! Hampir celaka di jalan, rating turun. Ganti kampas rem di Garasi.';
+    }
     if (k.suspensi < 25 && Math.random() < 0.35) {
       S.diri.stamina = batasS(S, S.diri.stamina - 4);
       return '🕳️ ' + ((mdObj && mdObj.nama) || 'Jalan berlubang') + '! Suspensi ' + (mode === 'mobil' ? 'mobil' : 'motor') + ' mulai aus (' + Math.round(k.suspensi) + '%), badan pegal — servis di Garasi!';
