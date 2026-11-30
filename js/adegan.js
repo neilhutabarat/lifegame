@@ -6082,7 +6082,7 @@
       gambarMotorKu(0, 0, s.motorId, { naik: true, hp: true, kiri: false, warnaCat: s.motorWarna, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender }, t);
       cx.restore();
       kotakPemainLuar = { x: 172, y: jalan - 44, w: 72, h: 76 };
-    } else if (s.motorParkir) {
+    } else if (s.motorParkir && !carStandby) {
       cx.save(); cx.translate(296, jalan + 28); cx.scale(0.82, 0.82);
       gambarMotorKu(0, 0, s.motorParkir, { kiri: true, warnaCat: s.motorWarna }, t);
       cx.restore();

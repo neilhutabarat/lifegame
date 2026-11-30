@@ -165,16 +165,13 @@ button:focus-visible { outline: 3px solid var(--kunyit); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 /* ---------- bar saldo atas: 3 kolom penuh presisi (P76: high-contrast dark text di atas Soft Frosted Ivory) ---------- */
-.uang { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; text-align: left; padding: 6px 11px; align-items: center; }
-.uang.mode-driver { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.uang.mode-driver span:nth-child(2) { text-align: left; }
-.uang.mode-driver span:nth-child(3) { text-align: center; border-left: 1px solid rgba(29,43,51,.14); border-right: 1px solid rgba(29,43,51,.14); padding: 0 4px; }
-.uang.mode-driver span:nth-child(4) { text-align: right; }
+.uang { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; text-align: left; padding: 6px 9px; align-items: center; }
+.uang span:not(:first-child) { border-left: 1px solid rgba(29,43,51,.12); padding-left: 5px; }
+.uang span[hidden] { display: none; }
 .uang span { display: grid; min-width: 0; gap: 1px; }
-.uang small { font-size: 9.5px; font-weight: 800; color: #52636d; letter-spacing: .25px; text-transform: uppercase; white-space: nowrap; }
-.uang b { font-family: var(--font-judul); font-size: clamp(12.5px, 3.4vw, 14.5px); line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; color: #1d2b33; font-weight: 800; }
-.uang span:nth-child(5) b { color: #0f766e; }
-.uang span:last-child { text-align: right; }
+.uang small { font-size: 8.5px; font-weight: 800; color: #52636d; letter-spacing: .25px; text-transform: uppercase; white-space: nowrap; }
+.uang b { font-family: var(--font-judul); font-size: clamp(10.5px, 3vw, 13px); line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; color: #1d2b33; font-weight: 800; }
+.uang span:nth-child(4) b { color: #0f766e; }
 #app.meracik .chips, #app.meracik .uang { display: none; }
 #app.meracik #bawah .aksi, #app.meracik #bawah .dok, #app.meracik #bawah .pesanan-pill, #app.meracik #bawah .kos-aksi, #app.meracik #bawah .ojek-panel { display: none !important; }
 #app.meracik #bawah { z-index: 4; padding-bottom: 10px; pointer-events: none; }
