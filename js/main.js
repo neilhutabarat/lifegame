@@ -8954,12 +8954,13 @@
   /* P188: data adegan gudang ekspedisi / titik bongkar bagi pemain yang bekerja jadi supir */
   function gudangAdegan() {
     var KS = window.KK_KERJA_SUPIR; if (!KS || !KS.aktif(S) || S.transit || !S.diri || S.diri.posisi === 'kos') return null;
+    if ((S.ojek && (S.ojek.online || S.ojek.trip || S.ojek.tawaran)) || (S.travel && S.travel.aktif)) return null; /* P191: narik ojol/travel tidak boleh tertahan di adegan gudang */
     var k = KS.siapkan(S), unit = k.unit; if (!unit) return null;
     var fs = KS.fase(S), an = fs ? { jenis: fs.jenis, u: Math.max(0, Math.min(1, 1 - fs.sisa / fs.total)) } : null;
     if (k.posisi) return { mode: 'tujuan', kru: KS.kruHari(S, 3), unitId: unit.id, nama: RUTE.nama(k.posisi), sub: an ? 'Menurunkan muatan...' : 'Muatan diturunkan. Pulang ke gudang.', bawa: false, muat: false, anim: an };
     if (!KS.diGudang(S)) return null;
     var shift = KS.sedangShift(S);
-    return { mode: 'gudang', kru: KS.kruHari(S, 3), unitId: unit.id, nama: RUTE.nama(k.kota), anim: an, sub: an ? 'Memuat dus ke bak pikap...' : shift ? (k.hariIni.antar ? 'Sudah antar ' + k.hariIni.antar + ' kali hari ini. Ambil muatan lagi.' : 'Jam kerja berjalan. Ambil muatan dari bos.') : 'Di luar jam kerja.', bawa: false, muat: shift };
+    return { mode: 'gudang', kru: KS.kruHari(S, 3), unitId: unit.id, nama: RUTE.nama(k.kota), anim: an, sub: an ? 'Memuat dus ke bak pikap...' : shift ? (k.hariIni.antar ? (k.hariIni.antar >= KS.MAKS_RIT ? 'Kuota ' + KS.MAKS_RIT + ' rit selesai. Tunggu jam pulang 17.00.' : 'Sudah antar ' + k.hariIni.antar + ' kali hari ini. Ambil muatan lagi.') : 'Jam kerja berjalan. Ambil muatan dari bos.') : 'Di luar jam kerja.', bawa: false, muat: shift };
   }
   function cekIbadahDanHariRaya() {
     var btn = $('ibadah-btn'), btnK = $('kerja-btn');
@@ -8977,7 +8978,7 @@
       if (!teksPill && KSb && KSb.aktif(S)) {
         var kb = KSb.siapkan(S);
         if (kb.posisi) teksPill = '🚚 Pulang ke Gudang (kosong)';
-        else if (kb.hariIni.masuk === S.hari && KSb.sedangShift(S) && KSb.diGudang(S)) teksPill = '🚚 Pilih Muatan Antar' + (kb.hariIni.antar ? ' (' + kb.hariIni.antar + ' antar hari ini)' : '');
+        else if (kb.hariIni.masuk === S.hari && KSb.sedangShift(S) && KSb.diGudang(S)) teksPill = kb.hariIni.antar >= KSb.MAKS_RIT ? null : '🚚 Pilih Muatan Antar (' + kb.hariIni.antar + '/' + KSb.MAKS_RIT + ' rit)';
         else if (kb.hariIni.masuk !== S.hari && !KSb.cekMasuk(S)) teksPill = '🚚 Berangkat ke Gudang Ekspedisi (07.00–17.00)';
       }
       if (teksPill) { btnK.textContent = teksPill; btnK.hidden = false; } else btnK.hidden = true;

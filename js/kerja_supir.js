@@ -7,6 +7,7 @@
   'use strict';
   var KAL = function () { return g.KK_KAL; }, EK = function () { return g.KK_EKSPEDISI; }, R = function () { return g.KK_RUTE; };
   var JAM_MASUK = 7 * 60, MASUK_AWAL = 6 * 60 + 30, MASUK_AKHIR = 10 * 60, JAM_PULANG = 17 * 60, MUAT = 30;
+  var MAKS_RIT = 2;
   var JENJANG = [
     { id: 'percobaan', nama: 'Supir Percobaan', dari: 0, harian: 85000, makan: 25000, premi: 0.06, maksKm: 160, inap: false },
     { id: 'tetap', nama: 'Supir Tetap', dari: 25, harian: 100000, makan: 30000, premi: 0.08, maksKm: 320, inap: true },
@@ -147,6 +148,7 @@
     var k = K(S), er = cekShift(S); if (er) return er;
     if (k.posisi) return 'Pikap bos masih di ' + namaKota(k.posisi) + '. Bawa pulang dulu.';
     if (!diGudang(S)) return 'Kamu tidak sedang di gudang. Berangkat ke gudang dulu.';
+    if (k.hariIni.antar >= MAKS_RIT) return 'Kuota ' + MAKS_RIT + ' rit hari ini sudah habis. Selesaikan sampai pulang; lewat 17.00 dihitung lembur.';
     if (mnt(S) >= JAM_PULANG - 30 && !jenjang(S).inap) return 'Sudah hampir jam pulang. Tidak ada rit baru hari ini.';
     var o = tawaran(S).daftar[+idx]; if (!o) return 'Muatan sudah tidak tersedia.';
     var ly = layak(S, o); if (!ly.ok) return ly.ket + '.';
@@ -243,6 +245,6 @@
     JENJANG: JENJANG, JAM_MASUK: JAM_MASUK, JAM_PULANG: JAM_PULANG, MASUK_AKHIR: MASUK_AKHIR,
     siapkan: K, aktif: aktif, jenjang: jenjang, jenjangBerikut: jenjangBerikut, lamar: lamar, resign: resign, cekMasuk: cekMasuk, masuk: masuk,
     sedangShift: sedangShift, terkunci: terkunci, tawaran: tawaran, layak: layak, berangkat: berangkat, pulang: pulang, tiba: tiba, gantiHari: gantiHari,
-    diGudang: diGudang, gudang: gudang, hitungBolos: hitungBolos, hitungTeguran: hitungTeguran, hariKerja: hariKerja
+    MAKS_RIT: MAKS_RIT, diGudang: diGudang, gudang: gudang, hitungBolos: hitungBolos, hitungTeguran: hitungTeguran, hariKerja: hariKerja
   };
 })(window);
