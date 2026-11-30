@@ -105,6 +105,7 @@
   function siapkan(S) {
     if (!S) return S;
     if (!S.real) S.real = {};
+    if (g.KK_SG) g.KK_SG.siapkan(S);
     var R = S.real;
     if (!R.kripto) {
       R.kripto = {};
@@ -1176,6 +1177,7 @@
     /* Event Budaya hari ini */
     var ev = infoEventBudaya(S);
     if (ev) kabar.push('🎉 HARI INI: ' + ev.nama + '!');
+    if (g.KK_SG) kabar = kabar.concat(g.KK_SG.gantiHari(S, nLama, nBaru));
     return kabar;
   }
 

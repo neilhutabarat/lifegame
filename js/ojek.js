@@ -113,6 +113,7 @@
     return true;
   }
   function bisaOnline(S, mode) {
+    var lgSg = g.KK_SG && g.KK_SG.larangOjol(S); if (lgSg) return lgSg;
     if (S.eko && S.hari <= (S.eko.suspendOjolSampai || -1)) return 'Akun driver sedang kena suspend sementara karena viral negatif! Buat klarifikasi di APK Sosmed atau tunggu besok.';
     if (S.hp && (S.hp.baterai || 0) <= 0 && !(S.hp.pbPasang && g.KK_DIRI && g.KK_DIRI.pbRingkasan && g.KK_DIRI.pbRingkasan(S).adaDaya)) {
       return 'Baterai HP habis (0%)! Cas HP atau sambungkan Power Bank dulu sebelum mulai online.';

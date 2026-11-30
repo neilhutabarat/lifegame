@@ -3230,6 +3230,25 @@
   }
 
   /* ---------- P78 (Poin 12 & 14): Layanan Warga (Pengganti Ekosistem & Dunia Nyata dalam App-in-App rapi) ---------- */
+  function htmlSingapura() {
+    var SG = window.KK_SG; if (!SG) return '';
+    var sg = SG.siapkan(S), h = '<h3 class="subjudul">🇸🇬 Tinggal & Bekerja di Singapura</h3>';
+    if (!sg.diSG) {
+      var ban = (S.hari || 0) < sg.banHingga;
+      return h + '<div class="kartu-item"><div><span class="ki-tag">Bebas visa ' + SG.HARI_VISA + ' hari</span><b>Masuk Singapura (Changi)</b><small>Wajib E-Paspor RI. Lewat ' + SG.HARI_VISA + ' hari = overstay → dideportasi' + (ban ? ' · 🚫 Dilarang masuk ' + (sg.banHingga - S.hari) + ' hari lagi' : '') + '</small><div class="ki-harga">' + rupiahPendek(SG.TIKET_SG) + '</div></div>' +
+        '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="sgMasuk:1">Berangkat</button></div></div>';
+    }
+    var sisa = sg.batas - (S.hari || 0);
+    h += '<div class="kartu-hero" style="background:linear-gradient(135deg,#b91c1c,#dc2626)"><small>🇸🇬 ' + (sg.pass ? SG.AMBANG[sg.pass.jenis].nama + ' · ' + esc(sg.pass.kerja) : 'Kunjungan bebas visa') + '</small><b>Sisa ' + sisa + ' hari' + (sg.pass ? ' · S$' + sg.pass.gaji.toLocaleString('id-ID') + '/bln' : '') + '</b></div>';
+    h += '<div class="chip-baris" style="margin-bottom:8px"><button type="button" class="chip-tombol" data-aksi="sgKeluar:1">🛫 Pulang ke Indonesia</button></div>';
+    if (!sg.pass) {
+      h += '<p class="catatan">Syarat gaji MOM saat ini: EP S$' + SG.ambang(S, 'ep').toLocaleString('id-ID') + ' · S Pass S$' + SG.ambang(S, 'sp').toLocaleString('id-ID') + ' · Work Permit tanpa minimum tetap (terbatas sektor). Naik 1 Jan 2027.</p><div class="grid-2">' + SG.TAWARAN.map(function (t) {
+        return '<div class="kartu-item"><div><span class="ki-tag">' + SG.AMBANG[t.pass].nama + '</span><b>' + esc(t.nama) + '</b><div class="ki-harga">S$' + t.gaji.toLocaleString('id-ID') + '/bln</div></div>' +
+          '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="sgPass:' + t.id + '">Ajukan Pass</button></div></div>';
+      }).join('') + '</div>';
+    }
+    return h;
+  }
   function layarLayanan() {
     var e = EKO.siapkan(S), R = REAL.siapkan(S), sub = app.layananSub || '';
     var sn = EKO.infoSinyal(S), slk = EKO.hitungSlik(S);
@@ -3301,7 +3320,7 @@
         '<div class="chip-baris" style="margin-bottom:8px">' +
         (!R.paspor.punya ? '<button type="button" class="chip-tombol pilih" data-aksi="buatPaspor:1">🛂 Buat E-Paspor RI (Rp650rb)</button>' : '') +
         (ev ? '<button type="button" class="chip-tombol pilih" data-aksi="lomba17:1">🎉 ' + esc(ev.nama) + '</button>' : '<button type="button" class="chip-tombol" data-aksi="lomba17:1">🇮🇩 Lomba 17-an RT</button>') +
-        '</div><div class="grid-2">' + REAL.LUAR_NEGERI_LIST.map(function (t) {
+        '</div>' + htmlSingapura() + '<div class="grid-2">' + REAL.LUAR_NEGERI_LIST.map(function (t) {
           return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + (t.hari ? t.hari + ' Hari' : 'Kemenag') + '</span></div>' +
             '<b>' + esc(t.nama) + '</b><small>' + esc(t.ket) + '</small><div class="ki-harga">' + rupiahPendek(t.biaya) + '</div></div>' +
             '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="tripLn:' + t.id + '">' + (t.daftarHaji ? 'Daftar' : 'Berangkat') + '</button></div></div>';
@@ -4256,6 +4275,7 @@
     } else if (nama === 'pasangToren') return { ket: 'Pasang Toren Air 1000L + Pompa Sumur Bor', nominal: 6500000 };
     else if (nama === 'buatPrenup') return { ket: 'Notaris: Akta Perjanjian Pisah Harta (Prenup)', nominal: 4500000 };
     else if (nama === 'buatPaspor') return { ket: 'Imigrasi: E-Paspor RI (10 Tahun)', nominal: 650000 };
+    else if (nama === 'sgMasuk' && window.KK_SG) return { ket: 'Tiket pesawat ke Singapura (Changi)', nominal: window.KK_SG.TIKET_SG };
     else if (nama === 'beliMasker') return { ket: 'Masker N95 Anti Kabut Asap (5 pcs)', nominal: 25000, tanpaKredit: true };
     else if (nama === 'oliPilihan') {
       var poB = nilai.split('|'), isMblO = poB[0] === 'mobil', isResO = poB[1] === '1';
@@ -4672,6 +4692,9 @@
     else if (nama === 'jualKripto' && REAL) { var rjk5 = REAL.jualKripto(S, nilai); hasilAksi(rjk5 && rjk5.ok ? true : rjk5, rjk5 && rjk5.ok ? rjk5.teks : ''); }
     else if (nama === 'beliFranchise' && REAL) { var rbf5 = REAL.beliFranchise(S, nilai); hasilAksi(rbf5 && rbf5.ok ? true : rbf5, rbf5 && rbf5.ok ? rbf5.teks : ''); }
     else if (nama === 'buatPaspor' && REAL) { var rbp5 = REAL.buatPaspor(S); if (rbp5 && rbp5.ok) { lompatWaktu(rbp5.menit || 90); hasilAksi(true, rbp5.teks); } else hasilAksi(rbp5); }
+    else if (nama === 'sgMasuk' && window.KK_SG) { var rsm = window.KK_SG.masuk(S); if (rsm && rsm.ok) { lompatWaktu(rsm.menit || 180); hasilAksi(true, rsm.teks); } else hasilAksi(rsm); }
+    else if (nama === 'sgKeluar' && window.KK_SG) { var rsk = window.KK_SG.keluar(S); if (rsk && rsk.ok) { lompatWaktu(rsk.menit || 180); hasilAksi(true, rsk.teks); } else hasilAksi(rsk); }
+    else if (nama === 'sgPass' && window.KK_SG) { var rsp = window.KK_SG.ajukanPass(S, nilai); if (rsp && rsp.ok) { lompatWaktu(rsp.menit || 120); hasilAksi(true, rsp.teks); } else hasilAksi(rsp); }
     else if (nama === 'tripLn' && REAL) {
       if (sedangAnimasi()) { toast('Tunggu aktivitas/perjalanan saat ini selesai dulu.', 2000); return; }
       var rtl5 = REAL.tripLuarNegeri(S, nilai);
