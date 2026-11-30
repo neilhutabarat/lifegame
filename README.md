@@ -199,3 +199,4 @@ P170. Malaysia Timur & Brunei jalur darat: Sarawak (12 bahagian), Sabah (5 bahag
 P171. Tol: perjalanan mobil lewat Peta & Pergi kini memotong saldo E-Toll otomatis (kurang → bayar tunai/bank); saldo awal E-Toll Rp50rb memang bawaan (jadi 8rb setelah tol GoCar 42rb)
 P172. Peta & Pergi: biaya tol hanya ditampilkan/dibayar untuk mobil (motor, jalan kaki, dijemput tidak kena tol)
 P173. Tol mobil: tarif tol kini dihitung otomatis juga saat tujuan hanya punya 1 jalur (sebelumnya tol lolos tanpa potong saldo E-Toll)
+P174. E-Toll: saldo awal Rp0 (bukan 50rb); tol order GoCar diganti penumpang (tidak lagi memotong untung driver)

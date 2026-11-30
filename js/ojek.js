@@ -361,7 +361,7 @@
     if (isCarS && x.km >= 18 && g.KK_DIRI && g.KK_DIRI.pakaiEtoll) {
       var tarifTol = x.km >= 60 ? 35000 : 14000;
       var rTol = g.KK_DIRI.pakaiEtoll(S, tarifTol, 'Tol Dalam/Antarkota');
-      if (rTol && rTol.ok) kabar.push(rTol.teks);
+      if (rTol && rTol.ok) { o.dompet += tarifTol; kabar.push(rTol.teks + ' Tarif tol diganti penumpang (+' + rp(tarifTol) + ').'); }
     }
     if (knd && knd.pajakTempo && S.hari > knd.pajakTempo && Math.random() < 0.14) {
       var dendaRazia = isCarS ? 250000 : 100000;

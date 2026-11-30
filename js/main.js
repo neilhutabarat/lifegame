@@ -7158,7 +7158,7 @@
   }
   function bukaKeuanganCepatModal() {
     app._diriView = 'keuangan';
-    var et = DIRI.siapkanEtoll ? DIRI.siapkanEtoll(S) : { saldo: 50000 };
+    var et = DIRI.siapkanEtoll ? DIRI.siapkanEtoll(S) : { saldo: 0 };
     var kbW = DIRI.siapkanKasbonPinjol ? DIRI.siapkanKasbonPinjol(S) : { kasbon: { utang: 0, limit: 300000 }, pinjol: { pokok: 0, bunga: 0, limit: 15000000 } };
     var totPj = (kbW.pinjol.pokok || 0) + (kbW.pinjol.bunga || 0);
     bukaLembar('diri',

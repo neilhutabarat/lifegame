@@ -3409,8 +3409,8 @@
     return { ok: true, teks: '🧥 Jas Hujan Anti-Tembus (Rp85.000) berhasil dibeli! Sekarang otomatis terpakai di karakter & motor setiap kali hujan turun.' };
   }
   function siapkanEtoll(S) {
-    if (!S) return { saldo: 50000 };
-    if (!S.etoll) S.etoll = { saldo: 50000 };
+    if (!S) return { saldo: 0 };
+    if (!S.etoll) S.etoll = { saldo: 0 };
     return S.etoll;
   }
   function topupEtoll(S, nominal) {
