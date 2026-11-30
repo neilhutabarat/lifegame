@@ -57,5 +57,21 @@
   /* pengali harga untuk hari n relatif harga katalog (Nov 2026). Tahap berikutnya dipakai untuk kendaraan dkk. */
   function faktorHarga(n) { return ihk(Math.min(n, AKHIR_NYATA)) / ihk(AKHIR_NYATA); }
 
-  g.KK_SEJARAH = { bbm: bbm, inflasiTahun: inflasiTahun, umpTahun: umpTahun, ihk: ihk, faktorHarga: faktorHarga, AKHIR_NYATA: AKHIR_NYATA };
+  /* Sesuaikan harga katalog (basis Nov 2026) ke tahun game: kendaraan baru/bekas, kos, makan. Idempoten, dasar disimpan sekali. */
+  var terakhir = null;
+  function terapkan(S) {
+    var N = g.KK_NYATA; if (!N || !S || S.hari == null) return;
+    var f = Math.round(faktorHarga(S.hari) * 1000) / 1000; if (f === terakhir) return; terakhir = f;
+    function atur(o, kunci, bulat) {
+      if (o[kunci] == null) return; var d = '_d_' + kunci; if (o[d] == null) o[d] = o[kunci];
+      o[kunci] = Math.round(o[d] * f / bulat) * bulat;
+    }
+    (N.motor || []).forEach(function (o) { atur(o, 'harga', 50000); });
+    (N.mobil || []).forEach(function (o) { atur(o, 'harga', 500000); });
+    (N.motorBekas || []).forEach(function (o) { atur(o, 'min', 100000); atur(o, 'maks', 100000); });
+    (N.mobilBekas || []).forEach(function (o) { atur(o, 'min', 500000); atur(o, 'maks', 500000); });
+    (N.kota || []).forEach(function (o) { atur(o, 'kos', 25000); atur(o, 'makan', 500); });
+  }
+
+  g.KK_SEJARAH = { terapkan: terapkan, bbm: bbm, inflasiTahun: inflasiTahun, umpTahun: umpTahun, ihk: ihk, faktorHarga: faktorHarga, AKHIR_NYATA: AKHIR_NYATA };
 })(typeof window !== 'undefined' ? window : globalThis);

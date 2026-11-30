@@ -286,6 +286,7 @@
   }
   /* lengkapi simpanan lama (tahap 1 dan 2) */
   function lengkapi(d) {
+    if (window.KK_SEJARAH) window.KK_SEJARAH.terapkan(d);
     d.v = 3;
     if (!Array.isArray(d.tanki)) d.tanki = [];
     d.tidurAnim = false; /* anti-macet: animasi tidur hanya sementara, jangan terbawa ke save */

@@ -341,7 +341,7 @@
       if (biayaOli2t > 0 && bayarTunaiMotor(S, biayaOli2t, 'Oli samping 2-tak ' + m.nama)) S.hariIni.bensin = (S.hariIni.bensin || 0) + biayaOli2t;
     }
     m.km += km;
-    if (Math.random() < peluangMogok(S)) {
+    if (Math.random() < peluangMogok(S) * Math.min(4, km / 20)) {
       var bengkel = 50000 + Math.floor(Math.random() * 3) * 50000;
       menit += 60; S.hariIni.bengkel = (S.hariIni.bengkel || 0) + bengkel; bayarTunaiMotor(S, bengkel, 'Bengkel motor mogok ' + m.nama);
       kabar.push('Motor mogok di jalan. Ke bengkel ' + rp(bengkel) + ', telat sekitar 1 jam.');
@@ -374,6 +374,7 @@
   /* ---------- ganti hari ---------- */
   function gantiHari(S, nLama, nBaru) {
     var kabar = [], tB = KAL.tgl(nBaru);
+    if (g.KK_SEJARAH && (tB.d === 1 || nLama < 0)) g.KK_SEJARAH.terapkan(S);
     if (tB.d === 1) {
       if (!(g.KK_SEJARAH && nBaru <= g.KK_SEJARAH.AKHIR_NYATA)) ['pertamax', 'turbo'].forEach(function (j) { S.bbmFaktor[j] = Math.max(0.9, Math.min(1.15, S.bbmFaktor[j] * (1 + (Math.random() - 0.5) * 0.06))); });
       kabar.push('Harga Pertamax bulan ini ' + rp(hargaBbm(S, 'pertamax')) + ' per liter.');
