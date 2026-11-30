@@ -49,6 +49,7 @@
     if (by !== true) return by;
     sg.diSG = true; sg.masuk = S.hari; sg.batas = S.hari + HARI_VISA; sg.pass = null;
     g.KK_SG_AKSES = true;
+    if (g.KK_WILAYAH && S.ojek) { S.ojek.lokasi = g.KK_WILAYAH.titikAwal('sg_east', 'sg_changi'); if (S.diri) S.diri.posisi = 'kedai'; }
     return { ok: true, menit: 180, teks: '🇸🇬 Lolos imigrasi Changi! Bebas visa untuk WNI maksimal ' + HARI_VISA + ' hari (sampai hari ke-' + sg.batas + '). Lewat batas = overstay → dideportasi & dilarang masuk. Pemilih wilayah Singapura kini terbuka.' };
   }
 
@@ -59,6 +60,7 @@
     if (rumahDiSG(S)) return 'Rumah/basecamp kamu masih di Singapura. Pindahkan domisili ke Indonesia dulu lewat Info Lokasi → Pindah ke Sini.';
     sg.diSG = false; sg.batas = -1; sg.pass = null;
     g.KK_SG_AKSES = false;
+    if (S.ojek) S.ojek.lokasi = null;
     return { ok: true, menit: 180, teks: '🛫 Pulang ke Indonesia lewat Changi. Pemilih wilayah Singapura ditutup lagi.' };
   }
 
@@ -129,6 +131,32 @@
     }
   }
 
+
+  /* ---- Tahap 4b: transportasi umum ---- */
+  /* Tarif kartu dewasa MRT/LRT = bus trunk (PTC). Tiap baris: batas atas km → S$. Mulai 26 Des 2026: +S$0,12 (≤3,2 km) / +S$0,13 (lebih). */
+  var TARIF = [[3.2, 1.28], [4.2, 1.38], [5.2, 1.49], [6.2, 1.59], [7.2, 1.68], [8.2, 1.75], [9.2, 1.82], [10.2, 1.86], [11.2, 1.90], [12.2, 1.94], [13.2, 1.98],
+    [14.2, 2.02], [15.2, 2.07], [16.2, 2.11], [17.2, 2.15], [18.2, 2.20], [19.2, 2.24], [20.2, 2.27], [21.2, 2.30], [22.2, 2.33], [23.2, 2.36], [24.2, 2.38],
+    [25.2, 2.40], [26.2, 2.42], [27.2, 2.43], [28.2, 2.44], [29.2, 2.45], [30.2, 2.46], [31.2, 2.47], [32.2, 2.48], [33.2, 2.49], [34.2, 2.50], [35.2, 2.51],
+    [36.2, 2.52], [37.2, 2.53], [38.2, 2.54], [39.2, 2.55], [40.2, 2.56]];
+  function tarifMrt(S, km) {
+    var f = 2.57, i;
+    for (i = 0; i < TARIF.length; i++) { if (km <= TARIF[i][0]) { f = TARIF[i][1]; break; } }
+    var t = tglISO((S && S.hari) || 0);
+    if (t.y > 2026 || (t.y === 2026 && (t.m > 12 || (t.m === 12 && t.d >= 26)))) f += (km <= 3.2 ? 0.12 : 0.13);
+    return Math.round(f * 100) / 100;
+  }
+  /* sedang berada di dalam Singapura (lokasi sekarang berkode sg_) */
+  function diSingapura(S) {
+    if (!S || !S.sg || !S.sg.diSG) return false;
+    var l = g.KK_OJEK && g.KK_OJEK.lokasiSekarang ? g.KK_OJEK.lokasiSekarang(S) : null;
+    return !!(l && l.kabId && String(l.kabId).indexOf('sg_') === 0);
+  }
+  function bayarMrt(S, km) {
+    var E = g.KK_EKO, tarif = tarifMrt(S, km);
+    var by = E.bayarSgd(S, tarif, 'MRT/Bus ' + km.toFixed(1) + ' km');
+    return by === true ? tarif : by;
+  }
+
   function deportasi(S, sebab, hariIni) {
     var sg = S.sg;
     sg.diSG = false; sg.pass = null; sg.sewa = null; sg.batas = -1; sg.banHingga = (hariIni != null ? hariIni : (S.hari || 0)) + BAN_HARI;
@@ -152,6 +180,7 @@
     HARI_VISA: HARI_VISA, TIKET_SG: TIKET_SG, BAN_HARI: BAN_HARI, AMBANG: AMBANG, TAWARAN: TAWARAN,
     siapkan: siapkan, ambang: ambang, masuk: masuk, keluar: keluar, ajukanPass: ajukanPass,
     SEWA: SEWA, INFO_ATURAN: INFO_ATURAN, sewa: sewa, berhentiSewa: berhentiSewa,
+    tarifMrt: tarifMrt, diSingapura: diSingapura, bayarMrt: bayarMrt,
     larangOjol: larangOjol, gantiHari: gantiHari, deportasi: deportasi
   };
 })(typeof window !== 'undefined' ? window : globalThis);

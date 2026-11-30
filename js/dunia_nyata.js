@@ -216,7 +216,27 @@
     var menit = 10, ket = '', bbmTarget = null, bbmDipakai = 0;
 
     /* Validasi SEMUA syarat moda perjalanan SEBELUM memotong uang tiket feri, stamina, atau BBM! */
-    if (cara === 'jalan') {
+    var diSg = g.KK_SG && g.KK_SG.diSingapura(S);
+    var tujSg = !!(tj.titik && String(tj.titik.kabId || '').indexOf('sg_') === 0);
+    if (cara === 'mrt') {
+      if (!diSg) return 'MRT/Bus hanya untuk perjalanan di dalam Singapura.';
+      if (!tujSg) return 'MRT/Bus tidak keluar dari Singapura. Ke Johor/Batam butuh bus lintas batas atau feri (belum ada).';
+    } else if (diSg && (cara === 'motor' || cara === 'mobil' || cara === 'teman')) {
+      return 'Kendaraan dan temanmu ada di Indonesia. Di Singapura pakai Jalan Kaki atau MRT/Bus.';
+    } else if (!diSg && tujSg && g.KK_SG && g.KK_SG.siapkan(S).diSG) {
+      return 'Kamu masih di luar Singapura. Pakai menu Imigrasi → Masuk Singapura (lewat Changi).';
+    }
+    var tarifMrtBayar = 0;
+    if (cara === 'mrt') {
+      var byM = g.KK_SG.bayarMrt(S, km);
+      if (typeof byM === 'string') return byM;
+      tarifMrtBayar = byM;
+    }
+    if (cara === 'mrt') {
+      menit = Math.max(8, Math.round(km * 3.2 + 8));
+      S.diri.stamina = batasS(S, S.diri.stamina - 1);
+      ket = '🚇 Naik MRT/Bus ke ' + tj.nama + ' (' + km.toFixed(1) + ' km · ' + menit + ' mnt · tarif S$' + tarifMrtBayar.toFixed(2).replace('.', ',') + ' dari Dompet SGD).';
+    } else if (cara === 'jalan') {
       if (menyeberangPulau || (jalurOpsi && jalurOpsi.laut)) return 'Tujuan melewati perairan / pulau (⛵). Tidak bisa jalan kaki menyeberangi laut — pakai Motor/Mobil (naik feri/klotok)!';
       if (km > 12) return 'Jarak ' + km.toFixed(1) + ' km terlalu jauh untuk jalan kaki! Pakai kendaraan sendiri atau minta dijemput teman.';
       var kurStam0 = Math.min(25, Math.round(km * 2.8));
@@ -241,7 +261,9 @@
       if (byF !== true) return byF;
     }
 
-    if (cara === 'jalan') {
+    if (cara === 'mrt') {
+      /* sudah diproses di atas */
+    } else if (cara === 'jalan') {
       menit = Math.max(6, Math.round(km * 12));
       var kurStam = Math.min(25, Math.round(km * 2.8));
       S.diri.stamina = batasS(S, S.diri.stamina - kurStam);

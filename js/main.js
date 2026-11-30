@@ -3230,6 +3230,15 @@
   }
 
   /* ---------- P78 (Poin 12 & 14): Layanan Warga (Pengganti Ekosistem & Dunia Nyata dalam App-in-App rapi) ---------- */
+  function caraValid() {
+    var c = app.petaCara;
+    if (c === 'mrt' && !(window.KK_SG && window.KK_SG.diSingapura(S))) c = '';
+    return c || caraBawaan();
+  }
+  function caraBawaan() {
+    if (window.KK_SG && window.KK_SG.diSingapura(S)) return 'mrt';
+    return S.motor ? 'motor' : S.mobil ? 'mobil' : 'jalan';
+  }
   function htmlSingapura() {
     var SG = window.KK_SG; if (!SG) return '';
     var sg = SG.siapkan(S), h = '<h3 class="subjudul">🇸🇬 Tinggal & Bekerja di Singapura</h3>';
@@ -3433,7 +3442,7 @@
   /* ---------- P61: APK Peta Navigasi Mini-Map & Pergi Bebas (Jalan Kaki / Motor / Mobil / Dijemput Teman) ---------- */
   function layarPeta() {
     var R = REAL.siapkan(S);
-    var cara = app.petaCara || (S.motor ? 'motor' : S.mobil ? 'mobil' : 'jalan');
+    var cara = caraValid();
     var lok = (OJEK && OJEK.lokasiSekarang) ? OJEK.lokasiSekarang(S) : { desa: kotaIni().nama, kecNama: kotaIni().nama };
     var temanJemput = (S.teman || []).filter(function (t) { return (t.hubungan || 0) >= 45; });
     if (cara === 'teman' && (!app.petaTemanId || !temanJemput.some(function (t) { return t.id === app.petaTemanId; }))) {
@@ -3443,6 +3452,7 @@
     var html = kepalaApp('🗺️ Peta & Pergi Bebas', esc(lok.desa || kotaIni().nama) + ' · ' + esc(lok.kecNama || '')) + pesanApp() +
       '<canvas id="peta-mini-cv" class="peta-canvas"></canvas>' +
       '<div class="cat-strip">' +
+      ((window.KK_SG && window.KK_SG.diSingapura(S)) ? '<button type="button" class="' + (cara === 'mrt' ? 'pilih' : '') + '" data-aksi="petaCara:mrt">🚇 MRT/Bus (tarif SGD)</button>' : '') +
       '<button type="button" class="' + (cara === 'jalan' ? 'pilih' : '') + '" data-aksi="petaCara:jalan">🚶 Jalan Kaki (Gratis)</button>' +
       (S.motor ? '<button type="button" class="' + (cara === 'motor' ? 'pilih' : '') + '" data-aksi="petaCara:motor">🏍️ Motor</button>' : '') +
       (S.mobil ? '<button type="button" class="' + (cara === 'mobil' ? 'pilih' : '') + '" data-aksi="petaCara:mobil">🚗 Mobil</button>' : '') +
@@ -4651,7 +4661,7 @@
     }
     else if (nama === 'pergiBebas' && REAL) {
       if (sedangAnimasi()) { toast('Tunggu aktivitas/perjalanan saat ini selesai dulu.', 2000); return; }
-      var caraPb = app.petaCara || (S.motor ? 'motor' : S.mobil ? 'mobil' : 'jalan');
+      var caraPb = caraValid();
       /* Jika tujuan lintas kabupaten Kalbar punya >=2 jalur alternatif (mis. Feri Rasau Jaya vs Darat Memutar Tayan–Sandai), tampilkan pop-up pilih jalur! */
       if (String(nilai).indexOf('desa:') === 0 && RUTE && RUTE.semuaJalur) {
         var pdP = String(nilai).split(':'), kabTujP = pdP[1];
@@ -6292,7 +6302,7 @@
     var rpb = REAL.pergiBebas(S, targetId, caraPb, temanId, true, jalurOpsi);
     if (rpb && rpb.ok) {
       var kmPb = (rpb.km != null ? rpb.km : (tjObj && tjObj.km)) || 1.5, mntPb = Math.max(6, rpb.menit || 12);
-      var kendPb = caraPb === 'jalan' ? 'kaki' : caraPb === 'mobil' ? 'mobil' : caraPb === 'teman' ? 'teman' : 'motor';
+      var kendPb = (caraPb === 'jalan' || caraPb === 'mrt') ? 'kaki' : caraPb === 'mobil' ? 'mobil' : caraPb === 'teman' ? 'teman' : 'motor';
       var durPb = Math.max(2.6, Math.min(7.5, kmPb * (kendPb === 'kaki' ? 1.1 : 0.35)));
       tutupLembar();
       var asalPb = (OJEK && OJEK.lokasiSekarang) ? OJEK.lokasiSekarang(S) : null;
