@@ -8128,14 +8128,16 @@
     list.forEach(function (t) {
       var jnm = t.jenis ? N.bbm.nama[t.jenis] : 'Kosong', jj = t.jenis || jk;
       var nxt = KT.KAP.filter(function (x) { return x > t.kap; })[0];
-      h += '<div class="kartu-item" style="margin-bottom:6px"><div><div class="ki-top"><span class="ki-tag milik">' + esc(jnm) + '</span><span class="ki-tag">' + Math.round(t.isi) + ' / ' + t.kap + ' L</span></div><div class="ki-aksi">' +
-        '<button type="button" class="chip-tombol pilih" data-hud="tankiKend:' + t.id + '">⛽ Isi kendaraan</button>' +
-        '<button type="button" class="chip-tombol" data-hud="tankiAgen:' + t.id + ':' + jj + ':100">Beli agen 100 L</button>' +
-        '<button type="button" class="chip-tombol" data-hud="tankiWarung:' + t.id + ':10">Jual warung 10 L</button>' +
-        '<button type="button" class="chip-tombol" data-hud="tankiPengecer:' + t.id + ':110">Jual pengecer 110%</button>' +
-        '<button type="button" class="chip-tombol" data-hud="tankiPengecer:' + t.id + ':120">Pengecer 120%</button>' +
-        (nxt ? '<button type="button" class="chip-tombol" data-hud="tankiUpg:' + t.id + ':' + nxt + '">Upgrade ' + nxt + ' L</button>' : '') +
-        '</div></div></div>';
+      var btnT = 'type="button" class="chip-tombol" style="width:100%;justify-content:center;text-align:center;white-space:normal;line-height:1.2;padding:8px 6px"';
+      h += '<div class="kartu-item" style="margin-bottom:8px;display:block"><div class="ki-top"><span class="ki-tag milik">' + esc(jnm) + '</span><span class="ki-tag">' + Math.round(t.isi) + ' / ' + t.kap + ' L</span></div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">' +
+        '<button ' + btnT.replace('class="chip-tombol"', 'class="chip-tombol pilih"') + ' data-hud="tankiKend:' + t.id + '">⛽ Isi kendaraan</button>' +
+        '<button ' + btnT + ' data-hud="tankiAgen:' + t.id + ':' + jj + ':100">Beli agen 100 L</button>' +
+        '<button ' + btnT + ' data-hud="tankiWarung:' + t.id + ':10">Jual warung 10 L</button>' +
+        '<button ' + btnT + ' data-hud="tankiPengecer:' + t.id + ':110">Pengecer 110%</button>' +
+        '<button ' + btnT + ' data-hud="tankiPengecer:' + t.id + ':120">Pengecer 120%</button>' +
+        (nxt ? '<button ' + btnT + ' data-hud="tankiUpg:' + t.id + ':' + nxt + '">Upgrade ' + nxt + ' L</button>' : '') +
+        '</div></div>';
     });
     if (list.length < bt) h += '<div class="chip-baris" style="margin-top:6px">' + KT.KAP.map(function (kp) { return '<button type="button" class="chip-tombol" data-hud="tankiBeli:' + kp + '">Tanki ' + kp + ' L · ' + rupiahPendek(KT.harga(kp)) + '</button>'; }).join('') + '</div>';
     h += '<h3 class="subjudul" style="margin-top:10px">🏪 Warung darurat (tanpa SPBU)</h3><div class="chip-baris"><button type="button" class="chip-tombol" data-hud="warungBeli:5">5 L</button><button type="button" class="chip-tombol" data-hud="warungBeli:10">10 L</button></div>' +
