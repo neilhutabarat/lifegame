@@ -247,7 +247,7 @@
   /* ---------- 3. SVG PREVIEW (DEALER MOTOR, AGEN MOTOR BEKAS, GARASI MOTOR) — 100% IDENTIK ---------- */
   function svgRodaMotor(cxp, cyp, r, rimCol, isSpoke) {
     var col = rimCol || '#94a3b8';
-    var h = '<circle cx="' + cxp + '" cy="' + cyp + '" r="' + r + '" fill="#14171f" stroke="#272c36" stroke-width="1"/>';
+    var h = '<circle cx="' + cxp + '" cy="' + cyp + '" r="' + r + '" fill="#14171f" stroke="#3b2826" stroke-width="1.3"/>';
     h += '<circle cx="' + cxp + '" cy="' + cyp + '" r="' + (r - 4.4).toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="2.2"/>';
     h += '<circle cx="' + cxp + '" cy="' + cyp + '" r="' + (r - 6.8).toFixed(1) + '" fill="none" stroke="#cbd5e1" stroke-width="1" opacity="0.7"/>';
     var n = isSpoke ? 10 : 5;
@@ -282,16 +282,16 @@
     }
     if (sp.deck) h += '<rect x="' + sp.deck[0] + '" y="' + sp.deck[1] + '" width="' + sp.deck[2] + '" height="' + sp.deck[3] + '" rx="2" fill="#18181b"/>';
     /* Bodi utama */
-    h += '<path d="' + sp.body + '" fill="url(#' + uid + ')" stroke="rgba(15,23,42,0.4)" stroke-width="1"/>';
+    h += '<path d="' + sp.body + '" fill="url(#' + uid + ')" stroke="#3b2826" stroke-width="1.3" stroke-linejoin="round"/>';
     if (sp.trellis) h += '<path d="M 60,44 L 84,38 L 96,49 L 70,51 Z" fill="none" stroke="' + sp.trellis + '" stroke-width="2.2"/>';
     if (sp.livery) h += '<line x1="42" y1="44" x2="108" y2="41" stroke="' + sp.livery + '" stroke-width="2.6" stroke-linecap="round" opacity="0.9"/>';
     if (sp.livery2) h += '<line x1="48" y1="47.5" x2="104" y2="45" stroke="' + sp.livery2 + '" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>';
     if (sp.chromeLis) h += '<path d="M 24,49 C 40,48 54,48 64,53" fill="none" stroke="#e2e8f0" stroke-width="1.6"/>';
     /* Jok, batok, visor, spakbor, winglet, spion */
     if (sp.seat) h += '<path d="' + sp.seat + '" fill="' + (sp.seatCol || '#18181b') + '" stroke="#090d16" stroke-width="0.8"/>';
-    if (sp.headCap) h += '<path d="' + sp.headCap + '" fill="url(#' + uid + ')" stroke="rgba(15,23,42,0.4)" stroke-width="0.9"/>';
+    if (sp.headCap) h += '<path d="' + sp.headCap + '" fill="url(#' + uid + ')" stroke="#3b2826" stroke-width="1.1" stroke-linejoin="round"/>';
     if (sp.visor) h += '<path d="' + sp.visor + '" fill="rgba(15,23,42,0.72)" stroke="#94a3b8" stroke-width="0.8"/>';
-    if (sp.fender) h += '<path d="' + sp.fender + '" fill="url(#' + uid + ')" stroke="rgba(15,23,42,0.35)" stroke-width="0.8"/>';
+    if (sp.fender) h += '<path d="' + sp.fender + '" fill="url(#' + uid + ')" stroke="#3b2826" stroke-width="1" stroke-linejoin="round"/>';
     if (sp.winglet) h += '<rect x="' + sp.winglet[0] + '" y="' + sp.winglet[1] + '" width="' + sp.winglet[2] + '" height="' + sp.winglet[3] + '" rx="1" fill="#0f172a"/>';
     if (sp.mirror) h += '<line x1="' + (sp.mirror[0] + 4) + '" y1="' + (sp.mirror[1] + 9) + '" x2="' + sp.mirror[0] + '" y2="' + sp.mirror[1] + '" stroke="#1e293b" stroke-width="1.5"/><ellipse cx="' + (sp.mirror[0] - 2) + '" cy="' + sp.mirror[1] + '" rx="4" ry="2.2" fill="#0f172a"/>';
     /* Lampu depan & belakang */
@@ -321,6 +321,7 @@
   function rodaCanvas(cx, rx, ry, r, pt, rimCol, isSpoke) {
     var col = rimCol || '#94a3b8';
     cx.fillStyle = '#14171f'; cx.beginPath(); cx.arc(rx, ry, r, 0, Math.PI * 2); cx.fill();
+    cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.3; cx.stroke();
     cx.strokeStyle = col; cx.lineWidth = 2.2; cx.beginPath(); cx.arc(rx, ry, r - 4.4, 0, Math.PI * 2); cx.stroke();
     cx.strokeStyle = '#cbd5e1'; cx.lineWidth = 1; cx.beginPath(); cx.arc(rx, ry, r - 6.8, 0, Math.PI * 2); cx.stroke();
     var n = isSpoke ? 10 : 5;
@@ -379,7 +380,7 @@
     var gr = cx.createLinearGradient(0, 20, 0, 64);
     gr.addColorStop(0, geserHex(w, 42)); gr.addColorStop(0.5, w); gr.addColorStop(1, geserHex(w, -46));
     parsePath(cx, sp.body); cx.fillStyle = gr; cx.fill();
-    cx.strokeStyle = 'rgba(15,23,42,0.4)'; cx.lineWidth = 1.1; cx.stroke();
+    cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.3; cx.lineJoin = 'round'; cx.stroke();
 
     if (sp.trellis) { cx.strokeStyle = sp.trellis; cx.lineWidth = 2.2; parsePath(cx, 'M 60,44 L 84,38 L 96,49 L 70,51 Z'); cx.stroke(); }
     if (sp.livery) { cx.strokeStyle = sp.livery; cx.lineWidth = 2.6; cx.beginPath(); cx.moveTo(42, 44); cx.lineTo(108, 41); cx.stroke(); }
@@ -387,9 +388,9 @@
     if (sp.chromeLis) { cx.strokeStyle = '#e2e8f0'; cx.lineWidth = 1.6; parsePath(cx, 'M 24,49 C 40,48 54,48 64,53'); cx.stroke(); }
 
     if (sp.seat) { parsePath(cx, sp.seat); cx.fillStyle = sp.seatCol || '#18181b'; cx.fill(); }
-    if (sp.headCap) { parsePath(cx, sp.headCap); cx.fillStyle = gr; cx.fill(); }
+    if (sp.headCap) { parsePath(cx, sp.headCap); cx.fillStyle = gr; cx.fill(); cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.1; cx.stroke(); }
     if (sp.visor) { parsePath(cx, sp.visor); cx.fillStyle = 'rgba(15,23,42,0.72)'; cx.fill(); }
-    if (sp.fender) { parsePath(cx, sp.fender); cx.fillStyle = gr; cx.fill(); }
+    if (sp.fender) { parsePath(cx, sp.fender); cx.fillStyle = gr; cx.fill(); cx.strokeStyle = '#3b2826'; cx.lineWidth = 1; cx.stroke(); }
     if (sp.winglet) { cx.fillStyle = '#0f172a'; cx.fillRect(sp.winglet[0], sp.winglet[1], sp.winglet[2], sp.winglet[3]); }
     if (sp.mirror) {
       cx.strokeStyle = '#1e293b'; cx.lineWidth = 1.5;

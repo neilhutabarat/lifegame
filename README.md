@@ -162,3 +162,4 @@ P132. Animasi aktivitas dirapikan: karakter diperbesar 1,6× (sebanding adegan m
 P133. Animasi: pengendara motor berhelm kini memakai mata/mulut dari foto profil; kepala profil adegan intim (ciuman, foreplay, HB, pelukan) mengikuti warna kulit dan rambut karakter
 P134. Perbaikan Travel antarkabupaten: rute kini dimulai dari posisi karakter (mis. Kendawangan), bukan pusat kabupaten; jarak, biaya, dan waktu ikut bertambah, laporan menyebut kecamatan asal
 P135. Travel: adegan jalan, judul, dan rambu memakai nama kecamatan asal (mis. Kec. Kendawangan) dan nama tujuan sebenarnya, bukan hanya nama kabupaten
+P136. Tahap 1 desain kendaraan: garis luar mobil/motor (badan, kaca, ban) disamakan gaya karakter (cokelat hangat); mobil kini punya lengkung bodi di sekeliling roda

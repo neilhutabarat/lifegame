@@ -444,7 +444,7 @@
       }
       spokes += '<circle cx="' + cxp + '" cy="' + cyp + '" r="2.6" fill="#f8fafc" stroke="#0f172a" stroke-width="0.8"/>';
     }
-    return '<circle cx="' + cxp + '" cy="' + cyp + '" r="' + (r + 1.8).toFixed(1) + '" fill="#090d16"/>' +
+    return '<circle cx="' + cxp + '" cy="' + cyp + '" r="' + (r + 1.8).toFixed(1) + '" fill="#3b2826"/>' +
       '<circle cx="' + cxp + '" cy="' + cyp + '" r="' + r.toFixed(1) + '" fill="#181c24" stroke="#334155" stroke-width="0.7"/>' + spokes;
   }
 
@@ -471,7 +471,7 @@
     if (sp.roofRail) h += '<rect x="' + sp.roofRail[0] + '" y="' + sp.roofRail[1] + '" width="' + sp.roofRail[2] + '" height="3" rx="1.5" fill="#334155"/>';
     if (sp.spoiler) h += '<rect x="' + sp.spoiler[0] + '" y="' + sp.spoiler[1] + '" width="' + sp.spoiler[2] + '" height="' + sp.spoiler[3] + '" rx="1.2" fill="#0f172a"/>';
     if (sp.sideTank) h += '<rect x="' + sp.sideTank[0] + '" y="' + sp.sideTank[1] + '" width="' + sp.sideTank[2] + '" height="' + sp.sideTank[3] + '" rx="2" fill="#1e293b"/>';
-    h += '<path d="' + sp.body + '" fill="url(#' + uid + '_b)" stroke="rgba(15,23,42,0.38)" stroke-width="1"/>';
+    h += '<path d="' + sp.body + '" fill="url(#' + uid + '_b)" stroke="#3b2826" stroke-width="1.3" stroke-linejoin="round"/>';
     if (sp.roof) {
       h += '<clipPath id="' + uid + '_c"><path d="' + sp.body + '"/></clipPath>';
       h += '<rect x="0" y="0" width="200" height="23" fill="' + sp.roof + '" clip-path="url(#' + uid + '_c)"/>';
@@ -505,6 +505,8 @@
     if (sp.drlBar) h += '<rect x="' + sp.drlBar[0] + '" y="' + sp.drlBar[1] + '" width="' + sp.drlBar[2] + '" height="' + sp.drlBar[3] + '" rx="1.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.6"/>';
     if (sp.head) h += '<rect x="' + sp.head[0] + '" y="' + sp.head[1] + '" width="' + sp.head[2] + '" height="' + sp.head[3] + '" rx="2" fill="#e0f2fe" stroke="#64748b" stroke-width="0.6"/>';
     if (sp.tail) h += '<rect x="' + sp.tail[0] + '" y="' + sp.tail[1] + '" width="' + sp.tail[2] + '" height="' + sp.tail[3] + '" rx="1.6" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.6"/>';
+    h += '<clipPath id="' + uid + '_a"><path d="' + sp.body + '"/></clipPath><g clip-path="url(#' + uid + '_a)">' +
+      '<circle cx="' + sp.wb + '" cy="' + sp.wy + '" r="' + (sp.wr + 3.4) + '" fill="#241714"/><circle cx="' + sp.wf + '" cy="' + sp.wy + '" r="' + (sp.wr + 3.4) + '" fill="#241714"/></g>';
     h += svgRoda(sp.wb, sp.wy, sp.wr, sp.rim, sp.caliper);
     h += svgRoda(sp.wf, sp.wy, sp.wr, sp.rim, sp.caliper);
     h += '</svg>';
@@ -527,7 +529,7 @@
   }
 
   function gambarRodaCanvas(cx, rx, ry, r, pt, jenis, caliper) {
-    cx.fillStyle = '#090d16'; cx.beginPath(); cx.arc(rx, ry, r + 1.5, 0, Math.PI * 2); cx.fill();
+    cx.fillStyle = '#3b2826'; cx.beginPath(); cx.arc(rx, ry, r + 1.5, 0, Math.PI * 2); cx.fill();
     cx.fillStyle = '#181c24'; cx.beginPath(); cx.arc(rx, ry, r, 0, Math.PI * 2); cx.fill();
     if (jenis === 'steel') {
       cx.fillStyle = '#94a3b8'; cx.beginPath(); cx.arc(rx, ry, r * 0.62, 0, Math.PI * 2); cx.fill();
@@ -617,7 +619,7 @@
 
     parsePathKeCanvas(cx, sp.body);
     cx.fillStyle = bg; cx.fill();
-    cx.strokeStyle = 'rgba(15,23,42,0.36)'; cx.lineWidth = 1.1; cx.stroke();
+    cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.3; cx.lineJoin = 'round'; cx.stroke();
 
     if (sp.roof) {
       cx.save(); parsePathKeCanvas(cx, sp.body); cx.clip();
@@ -639,7 +641,7 @@
       cx.fillStyle = 'rgba(15,23,42,0.34)'; cx.fillRect(0, 0, 200, 50);
       cx.restore();
     }
-    if (sp.chromeWin) { parsePathKeCanvas(cx, sp.glass); cx.strokeStyle = '#cbd5e1'; cx.lineWidth = 1.5; cx.stroke(); }
+    parsePathKeCanvas(cx, sp.glass); cx.strokeStyle = sp.chromeWin ? '#cbd5e1' : '#3b2826'; cx.lineWidth = sp.chromeWin ? 1.5 : 1.05; cx.lineJoin = 'round'; cx.stroke();
     cx.fillStyle = 'rgba(255,255,255,0.18)';
     cx.beginPath(); cx.moveTo(76, 22); cx.lineTo(88, 22); cx.lineTo(78, 38); cx.lineTo(66, 38); cx.closePath(); cx.fill();
 
@@ -676,6 +678,13 @@
       if (sp.tail) cx.fillRect(sp.tail[0], sp.tail[1] + 2, 3.5, 4);
     }
 
+    /* P136: lengkung bodi (wheel arch) di sekeliling roda agar tampak seperti mobil asli */
+    cx.save(); parsePathKeCanvas(cx, sp.body); cx.clip();
+    [sp.wb, sp.wf].forEach(function (wx) {
+      cx.fillStyle = '#241714'; cx.beginPath(); cx.arc(wx, sp.wy, sp.wr + 3.4, 0, Math.PI * 2); cx.fill();
+      cx.strokeStyle = '#3b2826'; cx.lineWidth = 1; cx.beginPath(); cx.arc(wx, sp.wy, sp.wr + 3.4, Math.PI, Math.PI * 2); cx.stroke();
+    });
+    cx.restore();
     gambarRodaCanvas(cx, sp.wb, sp.wy, sp.wr, pt, sp.rim, sp.caliper);
     gambarRodaCanvas(cx, sp.wf, sp.wy, sp.wr, pt, sp.rim, sp.caliper);
 
