@@ -269,22 +269,6 @@
     return out;
   }
 
-  /* ---------- 3. SVG PREVIEW (DEALER MOTOR, AGEN MOTOR BEKAS, GARASI MOTOR) — 100% IDENTIK ---------- */
-  function svgRodaMotor(cxp, cyp, r, rimCol, isSpoke) {
-    var col = rimCol || '#94a3b8';
-    var h = '<circle cx="' + cxp + '" cy="' + cyp + '" r="' + r + '" fill="#14171f" stroke="#3b2826" stroke-width="1.3"/>';
-    h += '<circle cx="' + cxp + '" cy="' + cyp + '" r="' + (r - 4.4).toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="2.2"/>';
-    h += '<circle cx="' + cxp + '" cy="' + cyp + '" r="' + (r - 6.8).toFixed(1) + '" fill="none" stroke="#cbd5e1" stroke-width="1" opacity="0.7"/>';
-    var n = isSpoke ? 10 : 5;
-    for (var i = 0; i < n; i++) {
-      var a = i * (Math.PI * 2 / n) - 0.2;
-      h += '<line x1="' + cxp + '" y1="' + cyp + '" x2="' + (cxp + Math.cos(a) * (r - 4.6)).toFixed(1) + '" y2="' + (cyp + Math.sin(a) * (r - 4.6)).toFixed(1) + '" stroke="' + col + '" stroke-width="' + (isSpoke ? '0.9' : '1.9') + '"/>';
-    }
-    h += '<circle cx="' + cxp + '" cy="' + cyp + '" r="2.8" fill="#e2e8f0" stroke="#0f172a" stroke-width="0.7"/>';
-    return h;
-  }
-
-
   /* ---------- P137: ciri khas per model motor (bentuk lampu depan/belakang, aksen panel) ---------- */
   function ciriMotor(sp) {
     var o = [], INK = '#3b2826', hs = sp.headStyle, ts = sp.tailStyle, h = sp.head, tl = sp.tail;
@@ -320,47 +304,304 @@
     return h;
   }
 
+  /* ---------- 3. P179: PERAKIT MOTOR REALISTIS — satu daftar bentuk untuk SVG (dealer/garasi) & canvas (jalan) ---------- */
+  var KELUARGA = { skutik: 'step', vario: 'step', retro: 'step', ev: 'step', vespa: 'step', vespa946: 'step', aerox: 'maxi', maxi: 'maxi', adv: 'maxi', bebek: 'bebek', ayago: 'bebek' };
+  function lg(x1, y1, x2, y2, st) { return { g: 'l', x1: x1, y1: y1, x2: x2, y2: y2, st: st }; }
+  function rg(x, y, r, st) { return { g: 'r', x: x, y: y, r: r, st: st }; }
+  function P(d, f, s, w, a) { return { k: 'p', d: d, f: f, s: s || 'none', w: w || 0, a: a }; }
+  function C(x, y, r, f, s, w) { return { k: 'c', x: x, y: y, r: r, f: f, s: s || 'none', w: w || 0 }; }
+  function L(x1, y1, x2, y2, s, w) { return { k: 'l', x1: x1, y1: y1, x2: x2, y2: y2, s: s, w: w }; }
+  function n1(v) { return Math.round(v * 10) / 10; }
+  /* bentuk path dari daftar perintah: ['M',x,y,'L',x,y,'C',x,y,x,y,x,y,'Z'] */
+  function D(cmd) {
+    var out = [], i = 0;
+    while (i < cmd.length) {
+      var c = cmd[i++];
+      if (c === 'Z') { out.push('Z'); continue; }
+      var n = c === 'C' ? 6 : 2, seg = [];
+      for (var j = 0; j < n; j++) seg.push(n1(cmd[i++]));
+      var pts = []; for (var k = 0; k < seg.length; k += 2) pts.push(seg[k] + ',' + seg[k + 1]);
+      out.push(c + ' ' + pts.join(' '));
+    }
+    return out.join(' ');
+  }
+  var KROM = ['#f8fafc', '#cbd5e1', '#64748b'];
+  function cat(w) { return lg(0, 18, 0, 66, [[0, geserHex(w, 58)], [0.28, geserHex(w, 22)], [0.55, w], [0.8, geserHex(w, -30)], [1, geserHex(w, -62)]]); }
+
+  function rodaOps(x, y, r, rot, rimCol, wire, rem, jenisRem) {
+    var o = [], col = rimCol || '#9ca3af';
+    o.push(C(x, y, r + 0.9, '#120c0a'));
+    o.push(C(x, y, r, rg(x - r * 0.2, y - r * 0.3, r, [[0, '#3b4048'], [0.72, '#17191e'], [1, '#060708']])));
+    o.push(C(x, y, r * 0.88, 'none', 'rgba(255,255,255,0.08)', r * 0.07));
+    o.push(P(D(['M', x - r * 0.8, y - r * 0.38, 'C', x - r * 0.6, y - r * 0.8, x - r * 0.1, y - r * 0.95, x + r * 0.25, y - r * 0.86]), 'none', 'rgba(255,255,255,0.18)', 0.8));
+    o.push(C(x, y, r * 0.72, 'none', lg(x - r, y - r, x + r, y + r, [[0, geserHex(col, 50)], [0.5, col], [1, geserHex(col, -50)]]), r * 0.09));
+    o.push(C(x, y, r * 0.66, '#1c2027'));
+    if (rem === 'disc') {
+      o.push(C(x, y, r * 0.47, lg(x - r * 0.4, y - r * 0.4, x + r * 0.4, y + r * 0.4, [[0, '#d1d5db'], [1, '#6b7280']]), '#4b5563', 0.5));
+      for (var h = 0; h < 8; h++) { var ah = rot * 0.5 + h * Math.PI / 4; o.push(C(x + Math.cos(ah) * r * 0.36, y + Math.sin(ah) * r * 0.36, Math.max(0.45, r * 0.045), '#374151')); }
+      o.push(C(x, y, r * 0.24, '#52525b'));
+    } else if (rem === 'drum' || rem === 'hub') {
+      o.push(C(x, y, r * (rem === 'hub' ? 0.5 : 0.34), lg(x - r * 0.3, y - r * 0.3, x + r * 0.3, y + r * 0.3, [[0, '#9ca3af'], [1, '#374151']]), '#27272a', 0.5));
+      if (rem === 'hub') o.push(C(x, y, r * 0.38, 'none', '#22c55e', 0.6));
+    }
+    if (wire) {
+      for (var s = 0; s < 18; s++) {
+        var a = rot + s * Math.PI * 2 / 18, a2 = a + (s % 2 ? 0.55 : -0.55);
+        o.push(L(x + Math.cos(a) * r * 0.14, y + Math.sin(a) * r * 0.14, x + Math.cos(a2) * r * 0.68, y + Math.sin(a2) * r * 0.68, '#d4d4d8', 0.45));
+      }
+    } else {
+      var spk = lg(x - r * 0.5, y - r * 0.6, x + r * 0.4, y + r * 0.6, [[0, geserHex(col, 45)], [1, geserHex(col, -35)]]);
+      for (var j = 0; j < 5; j++) {
+        var b = rot + j * Math.PI * 0.4 - Math.PI / 2;
+        [-0.2, 0.2].forEach(function (sp) {
+          var ao = b + sp, ri = r * 0.17, ro = r * 0.67;
+          o.push(P(D(['M', x + Math.cos(b - 0.16) * ri, y + Math.sin(b - 0.16) * ri, 'L', x + Math.cos(ao - 0.07) * ro, y + Math.sin(ao - 0.07) * ro, 'L', x + Math.cos(ao + 0.07) * ro, y + Math.sin(ao + 0.07) * ro, 'L', x + Math.cos(b + 0.16) * ri, y + Math.sin(b + 0.16) * ri, 'Z']), spk, 'rgba(15,23,42,0.5)', 0.35));
+        });
+      }
+    }
+    o.push(C(x, y, r * 0.15, lg(x - 2, y - 2, x + 2, y + 2, [[0, KROM[0]], [1, KROM[2]]]), '#1f2937', 0.4));
+    if (rem === 'disc') o.push(P(D(['M', x + r * 0.2, y - r * 0.58, 'C', x + r * 0.44, y - r * 0.6, x + r * 0.58, y - r * 0.44, x + r * 0.6, y - r * 0.2, 'L', x + r * 0.42, y - r * 0.18, 'C', x + r * 0.4, y - r * 0.32, x + r * 0.32, y - r * 0.4, x + r * 0.18, y - r * 0.42, 'Z']), jenisRem || '#b91c1c', '#3f0d0d', 0.4));
+    return o;
+  }
+
+  function mesinOps(E, sirip) {
+    var x = E[0], y = E[1], w = E[2], h = E[3], o = [];
+    var abu = lg(x, y, x + w * 0.4, y + h, [[0, '#d1d5db'], [0.45, '#9ca3af'], [1, '#4b5563']]);
+    o.push(P(D(['M', x, y + h * 0.35, 'C', x, y + h * 0.1, x + w * 0.15, y, x + w * 0.35, y, 'L', x + w * 0.72, y, 'C', x + w * 0.9, y, x + w, y + h * 0.25, x + w, y + h * 0.5, 'C', x + w, y + h * 0.85, x + w * 0.85, y + h, x + w * 0.6, y + h, 'L', x + w * 0.25, y + h, 'C', x + w * 0.08, y + h, x, y + h * 0.8, x, y + h * 0.35, 'Z']), abu, '#27272a', 0.7));
+    o.push(C(x + w * 0.3, y + h * 0.58, h * 0.27, lg(x, y, x + w * 0.5, y + h, [[0, '#e5e7eb'], [1, '#6b7280']]), '#3f3f46', 0.5));
+    o.push(C(x + w * 0.3, y + h * 0.58, h * 0.1, '#52525b'));
+    if (sirip) {
+      var cx0 = x + w * 0.62, cy0 = y - h * 0.05;
+      o.push(P(D(['M', cx0, cy0 + h * 0.15, 'L', cx0 + w * 0.32, cy0 - h * 0.45, 'L', cx0 + w * 0.48, cy0 - h * 0.3, 'L', cx0 + w * 0.26, cy0 + h * 0.4, 'Z']), lg(cx0, cy0 - h * 0.5, cx0 + w * 0.5, cy0 + h * 0.4, [[0, '#a1a1aa'], [1, '#3f3f46']]), '#27272a', 0.6));
+      for (var f = 0; f < 5; f++) { var t = 0.18 + f * 0.16; o.push(L(cx0 + w * 0.32 * t + w * 0.04, cy0 + h * 0.15 - h * 0.6 * t, cx0 + w * 0.32 * t + w * 0.2, cy0 + h * 0.15 - h * 0.6 * t + h * 0.18, '#e4e4e7', 0.55)); }
+    }
+    return o;
+  }
+
+  function knalpotOps(sp, header) {
+    var e = sp.exhaust, o = [];
+    if (!e) return o;
+    var x1 = e[0], y1 = e[1], x2 = e[2], y2 = e[3];
+    if (header) o.push(P(D(['M', header[0], header[1], 'C', header[0] - 2, y2 + 2, x2 + 6, y2 + 1, x2, y2]), 'none', '#52525b', 2.4));
+    o.push(L(x2, y2, x1 + 4, y1, '#1f2937', 6));
+    o.push(L(x2 - 3, y2 - 0.6, x1 + 10, y1 - 0.4, lg(x1, y1 - 3, x1, y1 + 3, KROM.map(function (c, i) { return [i / 2, c]; })), 3.4));
+    o.push(C(x1 + 2, y1, 2.6, '#0b0b0b', '#a1a1aa', 0.8));
+    return o;
+  }
+
+  function tutupOps(sp, d, w, o) {
+    /* bodi cat + kilap atas + bayangan bawah (di-clip ke bentuk bodi) */
+    o.push(P(d, cat(w), '#2a1d1b', 1.1));
+    o.push({ k: 'g', clip: d, ops: [
+      { k: 'r', x: 0, y: 0, w: 150, h: 86, f: lg(0, 14, 0, 70, [[0, 'rgba(255,255,255,0.32)'], [0.3, 'rgba(255,255,255,0)'], [0.75, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0.32)']]) },
+      P(D(['M', 40, 0, 'L', 52, 0, 'L', 30, 86, 'L', 18, 86, 'Z']), 'rgba(255,255,255,0.08)')
+    ] });
+  }
+
+  function rakitMotor(sp, w, rot) {
+    var B = sp.wb, F = sp.wf, Y = sp.wy, R = sp.wr, o = [], fam = KELUARGA[sp.a] || 'sport';
+    var ev = !!sp.ev, rimCol = sp.rimCol || '#a1a1aa', gelapBodi = geserHex(w, -70);
+    var bulat = sp.a === 'retro' || sp.a === 'vespa' || sp.a === 'vespa946';
+    var tanpaCvt = sp.a === 'vespa' || sp.a === 'vespa946';
+
+    if (fam === 'step' || fam === 'maxi') {
+      var mx = fam === 'maxi';
+      /* shock belakang (di balik bodi) */
+      o.push(L(B + 3, Y - 4, B + 12, Y - 21, '#3f3f46', 3.2));
+      o.push(L(B + 4, Y - 6, B + 11, Y - 19, sp.tabungShock ? '#eab308' : '#b91c1c', 1.6));
+      /* spakbor belakang */
+      o.push(P(D(['M', B - R * 0.85, Y - R * 0.55, 'C', B - R * 0.6, Y - R * 1.15, B + R * 0.35, Y - R * 1.2, B + R * 0.75, Y - R * 0.9, 'L', B + R * 0.6, Y - R * 0.75, 'C', B + R * 0.2, Y - R * 1.02, B - R * 0.5, Y - R * 0.98, B - R * 0.7, Y - R * 0.45, 'Z']), '#18181b'));
+      o = o.concat(rodaOps(B, Y, R, rot, rimCol, false, ev ? 'hub' : 'drum'));
+      o = o.concat(rodaOps(F, Y, R, rot, rimCol, false, 'disc', sp.caliper));
+      /* CVT / blok mesin skutik (sisi kiri) */
+      if (!ev && !tanpaCvt) {
+        var cv = lg(B, Y - 14, B + 4, Y + 4, [[0, '#d4d4d8'], [0.5, '#a1a1aa'], [1, '#52525b']]);
+        o.push(P(D(['M', B - 5, Y - 2, 'C', B - 5, Y - 8, B - 1, Y - 11, B + 7, Y - 11, 'L', B + (mx ? 34 : 30), Y - 10, 'C', B + (mx ? 39 : 35), Y - 9, B + (mx ? 40 : 36), Y - 3, B + (mx ? 36 : 33), Y - 1, 'L', B + 8, Y + 4, 'C', B, Y + 4, B - 5, Y + 2, B - 5, Y - 2, 'Z']), cv, '#3f3f46', 0.6));
+        o.push(C(B, Y - 1, 3.6, lg(B - 3, Y - 4, B + 3, Y + 2, [[0, '#f4f4f5'], [1, '#71717a']]), '#3f3f46', 0.5));
+        for (var rb = 0; rb < 4; rb++) o.push(L(B + 12 + rb * 4.5, Y - 9, B + 9 + rb * 4.5, Y + 1.5, 'rgba(63,63,70,0.55)', 0.7));
+        o.push(C(B + (mx ? 31 : 27), Y - 6, 2.2, '#3f3f46'));
+      }
+      /* knalpot tidak tampak dari sisi kiri skutik, kecuali maxi sporty */
+      if (mx && !ev) o = o.concat(knalpotOps({ exhaust: [B - 12, Y - 13, B + 10, Y - 6] }));
+      /* garpu depan */
+      o.push(L(F, Y, F - 7, Y - 30, '#27272a', 4));
+      o.push(L(F - 0.6, Y - 3, F - 6.4, Y - 27, lg(F - 8, 0, F + 2, 0, KROM.map(function (c, i) { return [i / 2, c]; })), 2.2));
+      /* bodi belakang (body cover) */
+      var tB = sp.tail ? sp.tail[0] + 2 : B - 19;
+      var rear = bulat ? D(['M', tB - 2, Y - 18, 'C', tB - 4, Y - 27, B + 2, Y - 29, B + 28, Y - 21, 'C', B + 32, Y - 18, B + 33, Y - 12, B + 34, Y - 7, 'L', B + 18, Y - 7, 'C', B + (tanpaCvt ? 10 : 12), Y - (tanpaCvt ? 2 : 11), B - 4, Y - (tanpaCvt ? 2 : 13), B - 13, Y - (tanpaCvt ? 6 : 15), 'Z'])
+        : mx ? D(['M', tB - 3, Y - 25, 'C', B - 4, Y - 31, B + 22, Y - 25, B + 34, Y - 19, 'L', B + 42, Y - 12, 'L', B + 26, Y - 11, 'C', B + 14, Y - 14, B + 2, Y - 17, B - 10, Y - 18, 'L', tB - 1, Y - 20, 'Z'])
+        : D(['M', tB - 3, Y - 23, 'C', B - 5, Y - 28, B + 20, Y - 24, B + 30, Y - 20, 'L', B + 34, Y - 7, 'L', B + 22, Y - 9, 'C', B + 12, Y - 12, B + 2, Y - 14, B - 8, Y - 15, 'L', tB - 1, Y - 18, 'Z']);
+      tutupOps(sp, rear, w, o);
+      /* lekuk samping bodi */
+      o.push(P(D(['M', tB + 4, Y - 20, 'C', B + 4, Y - 22, B + 20, Y - 19, B + 30, Y - 13]), 'none', 'rgba(255,255,255,0.35)', 0.8));
+      if (sp.livery) o.push(P(D(['M', tB + 6, Y - 18, 'C', B + 6, Y - 19, B + 20, Y - 16, B + 31, Y - 10]), 'none', sp.livery, 2.2, 0.92));
+      if (sp.livery2) o.push(P(D(['M', tB + 8, Y - 15.5, 'C', B + 8, Y - 16, B + 20, Y - 13.5, B + 29, Y - 8.5]), 'none', sp.livery2, 1.6, 0.92));
+      if (sp.chromeLis) o.push(P(D(['M', tB + 2, Y - 12, 'C', B + 6, Y - 13, B + 20, Y - 11, B + 30, Y - 8]), 'none', '#e2e8f0', 1.4));
+      /* dek kaki / terowongan */
+      if (mx) {
+        o.push(P(D(['M', B + 34, Y - 20, 'C', B + 44, Y - 21, B + 52, Y - 16, B + 56, Y - 8, 'L', F - 17, Y - 8, 'L', F - 15, Y - 2, 'L', B + 38, Y - 2, 'L', B + 36, Y - 11, 'Z']), cat(w), '#2a1d1b', 1));
+        o.push(L(B + 52, Y - 8.5, F - 17, Y - 8.5, '#18181b', 1.6));
+      } else {
+        o.push(P(D(['M', B + 31, Y - 9, 'L', F - 16, Y - 9, 'L', F - 14, Y - 3, 'L', B + 33, Y - 2, 'Z']), lg(0, Y - 9, 0, Y - 2, [[0, geserHex(w, -10)], [1, geserHex(w, -60)]]), '#2a1d1b', 0.9));
+        o.push(L(B + 32, Y - 9.3, F - 16, Y - 9.3, '#18181b', 1.5));
+      }
+      /* sayap dalam (leg shield, plastik gelap) */
+      o.push(P(D(['M', F - 15, Y - 8, 'L', F - 13, Y - 35, 'L', F - 18, Y - 34, 'C', F - 21, Y - 26, F - 21, Y - 16, F - 19, Y - 8, 'Z']), '#262a31', '#111', 0.6));
+      /* sayap depan (apron) */
+      var apr = bulat ? D(['M', F - 17, Y - 3, 'L', F - 15, Y - 8, 'L', F - 13, Y - 33, 'C', F - 10, Y - 41, F + 1, Y - 41, F + 4, Y - 33, 'C', F + 7, Y - 26, F + 6, Y - 20, F + 3, Y - 17, 'C', F - 3, Y - 17, F - 8, Y - 14, F - 11, Y - 9, 'L', F - 14, Y - 3, 'Z'])
+        : mx ? D(['M', F - 19, Y - 2, 'L', F - 17, Y - 8, 'L', F - 15, Y - 32, 'C', F - 12, Y - 39, F - 4, Y - 41, F + 2, Y - 37, 'C', F + 8, Y - 31, F + 12, Y - 24, F + 10, Y - 18, 'C', F + 3, Y - 19, F - 5, Y - 16, F - 9, Y - 9, 'L', F - 15, Y - 2, 'Z'])
+        : D(['M', F - 17, Y - 3, 'L', F - 15, Y - 8, 'L', F - 13, Y - 34, 'C', F - 11, Y - 40, F - 3, Y - 41, F + 1, Y - 36, 'C', F + 5, Y - 30, F + 7, Y - 23, F + 4, Y - 18, 'C', F - 2, Y - 18, F - 8, Y - 15, F - 11, Y - 9, 'L', F - 14, Y - 3, 'Z']);
+      tutupOps(sp, apr, w, o);
+      o.push(P(D(['M', F - 12, Y - 31, 'C', F - 9, Y - 37, F - 2, Y - 37, F + 1, Y - 32]), 'none', 'rgba(255,255,255,0.4)', 0.9));
+      /* spakbor depan */
+      o.push(P(D(['M', F - R * 0.78, Y - R * 0.7, 'C', F - R * 0.5, Y - R * 1.22, F + R * 0.55, Y - R * 1.22, F + R * 0.92, Y - R * 0.62, 'L', F + R * 0.74, Y - R * 0.56, 'C', F + R * 0.4, Y - R * 1.02, F - R * 0.4, Y - R * 1.02, F - R * 0.62, Y - R * 0.62, 'Z']), cat(w), '#2a1d1b', 0.8));
+      /* batok setang + setang + spion */
+      o.push(L(F - 15, Y - 43, F - 23, Y - 45, '#18181b', 2.4));
+      o.push(L(F - 18, Y - 43.5, F - 23, Y - 45, '#3f3f46', 1.2));
+      o.push(P(sp.headCap ? sp.headCap : D(['M', F - 18, Y - 41, 'C', F - 16, Y - 47, F - 4, Y - 48, F - 1, Y - 43, 'L', F - 2, Y - 37, 'L', F - 16, Y - 37, 'Z']), cat(w), '#2a1d1b', 0.9));
+      o.push(L(F - 4, Y - 46, F - 1, Y - 52, '#27272a', 0.9));
+      o.push(P(D(['M', F - 4, Y - 52, 'C', F - 3, Y - 55, F + 4, Y - 55, F + 4, Y - 52, 'C', F + 3, Y - 50, F - 3, Y - 50, F - 4, Y - 52, 'Z']), '#111827', '#475569', 0.5));
+      /* jok berjahit */
+      var seat = sp.seat;
+      if (seat) {
+        o.push(P(seat, lg(0, Y - 30, 0, Y - 18, [[0, geserHex(sp.seatCol || '#1c1c1e', 40)], [0.5, sp.seatCol || '#1c1c1e'], [1, geserHex(sp.seatCol || '#1c1c1e', -20)]]), '#0b0b0c', 0.7));
+        o.push({ k: 'g', clip: seat, ops: [P(D(['M', B - 22, Y - 21, 'C', B - 2, Y - 25, B + 18, Y - 25, B + 32, Y - 19]), 'none', 'rgba(255,255,255,0.18)', 0.6)] });
+      }
+      /* lampu belakang */
+      if (sp.tail && !sp.tailStyle) o.push({ k: 'r', x: sp.tail[0], y: sp.tail[1], w: sp.tail[2], h: sp.tail[3], f: '#ef4444' });
+      /* visor */
+      if (sp.visor) o.push(P(sp.visor, lg(0, 8, 0, 30, [[0, 'rgba(148,163,184,0.85)'], [1, 'rgba(15,23,42,0.78)']]), '#64748b', 0.7));
+      /* aksen panel depan */
+      if (sp.aksen) sp.aksenPath = D(['M', F - 10, Y - 33, 'L', F - 7, Y - 35, 'L', F - 1, Y - 22, 'L', F - 5, Y - 19, 'Z']);
+    } else if (fam === 'bebek') {
+      var E = sp.engine || [B + 30, Y - 14, 24, 13];
+      o.push(L(B + 4, Y - 6, B + 12, Y - 22, '#3f3f46', 3));
+      o.push(L(B + 5, Y - 8, B + 11, Y - 20, '#b91c1c', 1.5));
+      o = o.concat(knalpotOps(sp, [E[0] + E[2] * 0.85, E[1] + E[3]]));
+      o = o.concat(rodaOps(B, Y, R, rot, rimCol, false, 'drum'));
+      o = o.concat(rodaOps(F, Y, R, rot, rimCol, false, 'disc', sp.caliper));
+      /* lengan ayun + rantai */
+      o.push(P(D(['M', E[0] + 2, E[1] + E[3] * 0.5, 'L', B, Y - 2.5, 'L', B, Y + 2.5, 'L', E[0] + 2, E[1] + E[3] * 0.75, 'Z']), '#27272a'));
+      o.push(L(E[0] + 6, E[1] + E[3] * 0.45, B, Y - 4.5, '#52525b', 0.8));
+      o = o.concat(mesinOps(E, true));
+      o.push(L(F, Y, F - 10, Y - 38, '#27272a', 3.6));
+      o.push(L(F - 0.6, Y - 3, F - 9.4, Y - 35, lg(F - 10, 0, F + 2, 0, KROM.map(function (c, i) { return [i / 2, c]; })), 2));
+      /* bodi bebek: tutup bawah jok + rangka tulang punggung (underbone) + sayap kecil */
+      var tBb = sp.tail ? sp.tail[0] + 2 : B - 18;
+      tutupOps(sp, D(['M', tBb - 3, Y - 23, 'C', B - 6, Y - 27, B + 20, Y - 25, B + 30, Y - 21, 'L', B + 31, Y - 13, 'C', B + 18, Y - 14, B, Y - 15, B - 10, Y - 17, 'L', tBb - 1, Y - 19, 'Z']), w, o);
+      o.push(P(D(['M', F - 14, Y - 35, 'L', F - 10, Y - 42, 'C', F - 6, Y - 40, F - 5, Y - 34, F - 7, Y - 28, 'L', F - 13, Y - 17, 'C', F - 16, Y - 23, F - 16, Y - 30, F - 14, Y - 35, 'Z']), '#262a31', '#111', 0.6));
+      tutupOps(sp, D(['M', B + 26, Y - 22, 'C', B + 40, Y - 24, B + 52, Y - 29, F - 17, Y - 38, 'L', F - 12, Y - 42, 'L', F - 8, Y - 34, 'C', F - 20, Y - 25, B + 48, Y - 16, B + 31, Y - 13, 'Z']), w, o);
+      o.push(P(D(['M', tBb + 4, Y - 20, 'C', B + 4, Y - 22, B + 20, Y - 20, B + 29, Y - 16]), 'none', 'rgba(255,255,255,0.35)', 0.8));
+      if (sp.livery) o.push(P(D(['M', B + 30, Y - 20, 'C', B + 42, Y - 22, B + 54, Y - 27, F - 15, Y - 36]), 'none', sp.livery, 1.8, 0.92));
+      o.push(P(D(['M', F - R * 0.78, Y - R * 0.7, 'C', F - R * 0.5, Y - R * 1.22, F + R * 0.55, Y - R * 1.22, F + R * 0.92, Y - R * 0.62, 'L', F + R * 0.74, Y - R * 0.56, 'C', F + R * 0.4, Y - R * 1.02, F - R * 0.4, Y - R * 1.02, F - R * 0.62, Y - R * 0.62, 'Z']), cat(w), '#2a1d1b', 0.8));
+      o.push(L(F - 13, Y - 41, F - 21, Y - 43, '#18181b', 2.3));
+      if (sp.headCap) o.push(P(sp.headCap, cat(w), '#2a1d1b', 0.9));
+      if (sp.seat) o.push(P(sp.seat, lg(0, Y - 30, 0, Y - 18, [[0, '#4b4b50'], [0.5, sp.seatCol || '#1c1c1e'], [1, '#0b0b0c']]), '#0b0b0c', 0.7));
+      if (sp.tail && !sp.tailStyle) o.push({ k: 'r', x: sp.tail[0], y: sp.tail[1], w: sp.tail[2], h: sp.tail[3], f: '#ef4444' });
+      if (sp.mirror) { o.push(L(sp.mirror[0] + 4, sp.mirror[1] + 9, sp.mirror[0], sp.mirror[1], '#27272a', 1)); o.push(P(D(['M', sp.mirror[0] - 6, sp.mirror[1], 'C', sp.mirror[0] - 5, sp.mirror[1] - 3, sp.mirror[0] + 2, sp.mirror[1] - 3, sp.mirror[0] + 2, sp.mirror[1], 'C', sp.mirror[0] + 1, sp.mirror[1] + 2, sp.mirror[0] - 5, sp.mirror[1] + 2, sp.mirror[0] - 6, sp.mirror[1], 'Z']), '#111827', '#475569', 0.5)); }
+    } else {
+      /* motor sport / naked / trail / klasik / cruiser: rangka, mesin, lengan ayun, rantai, garpu ganda */
+      var wire = sp.rim === 'spoke';
+      var E2 = sp.engine || (sp.a === 'superbike' || sp.a === 'sport' ? [B + 30, Y - 20, 28, 17] : [B + 30, Y - 18, 26, 16]);
+      var piv = [E2[0] + 1, E2[1] + E2[3] * 0.6];
+      o.push(L(piv[0] - 4, piv[1] - 10, B + 12, Y - 24, '#3f3f46', 3.2));
+      o.push(L(piv[0] - 5, piv[1] - 11, B + 13, Y - 22, sp.tabungShock ? '#eab308' : '#dc2626', 1.6));
+      o = o.concat(knalpotOps(sp, [E2[0] + E2[2] * 0.85, E2[1] + E2[3]]));
+      o = o.concat(rodaOps(B, Y, R, rot, rimCol, wire, 'disc', sp.caliper));
+      o = o.concat(rodaOps(F, Y, R, rot, rimCol, wire, 'disc', sp.caliper || (sp.usdGold ? '#d4a843' : '#b91c1c')));
+      /* gir belakang + rantai */
+      o.push(C(B, Y, R * 0.4, 'none', '#71717a', 1.4));
+      o.push(L(piv[0] + 3, piv[1] - 3, B, Y - R * 0.4, '#3f3f46', 0.9));
+      o.push(L(piv[0] + 3, piv[1] + 3, B, Y + R * 0.4, '#3f3f46', 0.9));
+      /* lengan ayun */
+      o.push(P(D(['M', piv[0], piv[1] - 2.5, 'L', B, Y - 2.2, 'L', B, Y + 2.2, 'L', piv[0], piv[1] + 3, 'Z']), lg(0, piv[1] - 3, 0, piv[1] + 3, [[0, '#71717a'], [1, '#18181b']]), '#18181b', 0.5));
+      /* rangka */
+      var fr = sp.trellis || (sp.a === 'trail' ? '#e5e7eb' : '#27272a');
+      o.push(L(piv[0], piv[1] - 4, F - 14, Y - 40, fr, 2.2));
+      o.push(L(piv[0] + 2, piv[1], F - 16, Y - 34, fr, 1.6));
+      o = o.concat(mesinOps(E2, sp.a !== 'superbike' && sp.a !== 'sport'));
+      /* garpu teleskopik / USD */
+      var fk = sp.fork || [F, Y, F - 12, Y - 34];
+      o.push(L(fk[0], fk[1], fk[2], fk[3], '#18181b', 4.4));
+      o.push(L(fk[0] - 0.8, fk[1] - 2, fk[2] + 0.6, fk[3] + 2, sp.usdGold ? lg(fk[2] - 2, 0, fk[2] + 3, 0, [[0, '#fde68a'], [0.5, '#d4a843'], [1, '#92400e']]) : lg(fk[2] - 2, 0, fk[2] + 3, 0, KROM.map(function (c, i) { return [i / 2, c]; })), 2.4));
+      tutupOps(sp, sp.body, w, o);
+      if (sp.trellis) o.push(P('M 60,44 L 84,38 L 96,49 L 70,51 Z', 'none', sp.trellis, 2));
+      if (sp.livery) o.push(L(42, 44, 108, 41, sp.livery, 2.4));
+      if (sp.livery2) o.push(L(48, 47.5, 104, 45, sp.livery2, 2));
+      if (sp.headCap) o.push(P(sp.headCap, cat(w), '#2a1d1b', 0.9));
+      if (sp.seat) o.push(P(sp.seat, lg(0, Y - 34, 0, Y - 18, [[0, '#4b4b50'], [0.5, sp.seatCol || '#1c1c1e'], [1, '#0b0b0c']]), '#0b0b0c', 0.7));
+      if (sp.visor) o.push(P(sp.visor, lg(0, 18, 0, 38, [[0, 'rgba(148,163,184,0.85)'], [1, 'rgba(15,23,42,0.8)']]), '#64748b', 0.7));
+      if (sp.fender) o.push(P(sp.fender, cat(w), '#2a1d1b', 0.8));
+      if (sp.winglet) o.push({ k: 'r', x: sp.winglet[0], y: sp.winglet[1], w: sp.winglet[2], h: sp.winglet[3], f: '#0f172a' });
+      o.push(L(F - 14, Y - 40, F - 22, Y - 41, '#18181b', 2.2));
+      if (sp.mirror) { o.push(L(sp.mirror[0] + 4, sp.mirror[1] + 9, sp.mirror[0], sp.mirror[1], '#27272a', 1)); o.push(P(D(['M', sp.mirror[0] - 6, sp.mirror[1], 'C', sp.mirror[0] - 5, sp.mirror[1] - 3, sp.mirror[0] + 2, sp.mirror[1] - 3, sp.mirror[0] + 2, sp.mirror[1], 'C', sp.mirror[0] + 1, sp.mirror[1] + 2, sp.mirror[0] - 5, sp.mirror[1] + 2, sp.mirror[0] - 6, sp.mirror[1], 'Z']), '#111827', '#475569', 0.5)); }
+      if (sp.tail && !sp.tailStyle) o.push({ k: 'r', x: sp.tail[0], y: sp.tail[1], w: sp.tail[2], h: sp.tail[3], f: '#ef4444' });
+    }
+    if (sp.roundHead) {
+      o.push(C(sp.roundHead[0], sp.roundHead[1], sp.roundHead[2] + 1.2, KROM[1], '#475569', 0.6));
+      o.push(C(sp.roundHead[0], sp.roundHead[1], sp.roundHead[2], rg(sp.roundHead[0] + 1, sp.roundHead[1] - 1, sp.roundHead[2], [[0, '#ffffff'], [0.5, '#fef9c3'], [1, '#eab308']])));
+    }
+    if (sp.head && !sp.headStyle) o.push({ k: 'r', x: sp.head[0], y: sp.head[1], w: sp.head[2], h: sp.head[3], f: '#e0f2fe' });
+    if (sp.drl) o.push(P(sp.drl, 'none', '#e0f2fe', 1.8));
+    ciriMotor(sp).forEach(function (s) {
+      if (s.k === 'p') o.push(P(s.d, s.f, s.w ? s.s : 'none', s.w, s.a));
+      else if (s.k === 'c') o.push(C(s.x, s.y, s.r, s.f, s.s, s.w));
+      else if (s.k === 'r') o.push({ k: 'r', x: s.x, y: s.y, w: s.w, h: s.h, f: s.f, s: s.s, sw: s.sw });
+    });
+    return o;
+  }
+
+  /* ---- pelukis daftar bentuk ---- */
+  function warnaCanvas(cx, f) {
+    if (!f || typeof f === 'string') return f;
+    var gr = f.g === 'l' ? cx.createLinearGradient(f.x1, f.y1, f.x2, f.y2) : cx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+    f.st.forEach(function (s) { gr.addColorStop(s[0], s[1]); });
+    return gr;
+  }
+  function lukisCanvas(cx, ops) {
+    ops.forEach(function (s) {
+      if (s.k === 'g') { cx.save(); parsePath(cx, s.clip); cx.clip(); lukisCanvas(cx, s.ops); cx.restore(); return; }
+      cx.globalAlpha = s.a || 1;
+      if (s.k === 'p') { parsePath(cx, s.d); if (s.f && s.f !== 'none') { cx.fillStyle = warnaCanvas(cx, s.f); cx.fill(); } if (s.w) { cx.strokeStyle = warnaCanvas(cx, s.s); cx.lineWidth = s.w; cx.lineJoin = 'round'; cx.lineCap = 'round'; cx.stroke(); } }
+      else if (s.k === 'c') { cx.beginPath(); cx.arc(s.x, s.y, Math.max(0.1, s.r), 0, Math.PI * 2); if (s.f && s.f !== 'none') { cx.fillStyle = warnaCanvas(cx, s.f); cx.fill(); } if (s.w) { cx.strokeStyle = warnaCanvas(cx, s.s); cx.lineWidth = s.w; cx.stroke(); } }
+      else if (s.k === 'l') { cx.strokeStyle = warnaCanvas(cx, s.s); cx.lineWidth = s.w; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(s.x1, s.y1); cx.lineTo(s.x2, s.y2); cx.stroke(); }
+      else if (s.k === 'r') { cx.fillStyle = warnaCanvas(cx, s.f); cx.fillRect(s.x, s.y, s.w, s.h); if (s.sw) { cx.strokeStyle = s.s; cx.lineWidth = s.sw; cx.strokeRect(s.x, s.y, s.w, s.h); } }
+      cx.globalAlpha = 1;
+    });
+  }
+  function lukisSvg(ops, uid) {
+    var defs = '', n = 0, body = '';
+    function war(f) {
+      if (!f || typeof f === 'string') return f || 'none';
+      var id = uid + 'g' + (n++);
+      var st = f.st.map(function (s) { return '<stop offset="' + s[0] + '" stop-color="' + s[1] + '"/>'; }).join('');
+      defs += f.g === 'l' ? '<linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="' + n1(f.x1) + '" y1="' + n1(f.y1) + '" x2="' + n1(f.x2) + '" y2="' + n1(f.y2) + '">' + st + '</linearGradient>'
+        : '<radialGradient id="' + id + '" gradientUnits="userSpaceOnUse" cx="' + n1(f.x) + '" cy="' + n1(f.y) + '" r="' + n1(f.r) + '">' + st + '</radialGradient>';
+      return 'url(#' + id + ')';
+    }
+    function satu(s) {
+      var a = s.a ? ' opacity="' + s.a + '"' : '';
+      if (s.k === 'g') { var id = uid + 'c' + (n++); defs += '<clipPath id="' + id + '"><path d="' + s.clip + '"/></clipPath>'; return '<g clip-path="url(#' + id + ')">' + s.ops.map(satu).join('') + '</g>'; }
+      if (s.k === 'p') return '<path d="' + s.d + '" fill="' + war(s.f) + '"' + (s.w ? ' stroke="' + war(s.s) + '" stroke-width="' + s.w + '" stroke-linejoin="round" stroke-linecap="round"' : '') + a + '/>';
+      if (s.k === 'c') return '<circle cx="' + n1(s.x) + '" cy="' + n1(s.y) + '" r="' + n1(Math.max(0.1, s.r)) + '" fill="' + war(s.f) + '"' + (s.w ? ' stroke="' + war(s.s) + '" stroke-width="' + n1(s.w) + '"' : '') + a + '/>';
+      if (s.k === 'l') return '<line x1="' + n1(s.x1) + '" y1="' + n1(s.y1) + '" x2="' + n1(s.x2) + '" y2="' + n1(s.y2) + '" stroke="' + war(s.s) + '" stroke-width="' + s.w + '" stroke-linecap="round"' + a + '/>';
+      if (s.k === 'r') return '<rect x="' + s.x + '" y="' + s.y + '" width="' + s.w + '" height="' + s.h + '" rx="1" fill="' + war(s.f) + '"' + (s.sw ? ' stroke="' + s.s + '" stroke-width="' + s.sw + '"' : '') + a + '/>';
+      return '';
+    }
+    body = ops.map(satu).join('');
+    return '<defs>' + defs + '</defs>' + body;
+  }
+
+  var nSvg = 0;
   function htmlPreview(id, warnaKustom) {
     var sp = ambilSpek(id);
     var w = warnaKustom || sp.w || '#dc2626';
-    var wHi = geserHex(w, 42), wLo = geserHex(w, -46);
-    var uid = 'mt_' + sp.bid + '_' + String(w).replace('#', '');
+    var uid = 'mt' + (nSvg++) + '_';
     var h = '<svg viewBox="0 0 150 86" width="100%" height="62" style="display:block;margin:2px auto 4px">';
-    h += '<defs><linearGradient id="' + uid + '" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0%" stop-color="' + wHi + '"/><stop offset="48%" stop-color="' + w + '"/><stop offset="100%" stop-color="' + wLo + '"/>' +
-      '</linearGradient></defs>';
-    h += '<ellipse cx="76" cy="79" rx="58" ry="4.5" fill="rgba(15,23,42,0.22)"/>';
-    /* Roda depan & belakang */
-    h += svgRodaMotor(sp.wb, sp.wy, sp.wr, sp.rimCol, sp.rim === 'spoke');
-    h += svgRodaMotor(sp.wf, sp.wy, sp.wr, sp.rimCol, sp.rim === 'spoke');
-    /* Blok mesin & rangka */
-    if (sp.engine) h += '<rect x="' + sp.engine[0] + '" y="' + sp.engine[1] + '" width="' + sp.engine[2] + '" height="' + sp.engine[3] + '" rx="3" fill="#475569" stroke="#1e293b" stroke-width="1"/>';
-    if (sp.shock) h += '<line x1="' + sp.shock[0] + '" y1="' + sp.shock[1] + '" x2="' + sp.shock[2] + '" y2="' + sp.shock[3] + '" stroke="' + (sp.tabungShock ? '#eab308' : '#94a3b8') + '" stroke-width="3" stroke-linecap="round"/>';
-    if (sp.fork) h += '<line x1="' + sp.fork[0] + '" y1="' + sp.fork[1] + '" x2="' + sp.fork[2] + '" y2="' + sp.fork[3] + '" stroke="' + (sp.usdGold ? '#d4a843' : '#64748b') + '" stroke-width="3.6" stroke-linecap="round"/>';
-    if (sp.exhaust && !sp.ev) {
-      h += '<line x1="' + sp.exhaust[0] + '" y1="' + sp.exhaust[1] + '" x2="' + sp.exhaust[2] + '" y2="' + sp.exhaust[3] + '" stroke="#1e293b" stroke-width="5.5" stroke-linecap="round"/>';
-      h += '<line x1="' + (sp.exhaust[0] + 4) + '" y1="' + sp.exhaust[1] + '" x2="' + (sp.exhaust[2] - 8) + '" y2="' + (sp.exhaust[3] - 1) + '" stroke="#cbd5e1" stroke-width="1.8" stroke-linecap="round"/>';
-    }
-    if (sp.deck) h += '<rect x="' + sp.deck[0] + '" y="' + sp.deck[1] + '" width="' + sp.deck[2] + '" height="' + sp.deck[3] + '" rx="2" fill="#18181b"/>';
-    /* Bodi utama */
-    h += '<path d="' + sp.body + '" fill="url(#' + uid + ')" stroke="#3b2826" stroke-width="1.3" stroke-linejoin="round"/>';
-    if (sp.trellis) h += '<path d="M 60,44 L 84,38 L 96,49 L 70,51 Z" fill="none" stroke="' + sp.trellis + '" stroke-width="2.2"/>';
-    if (sp.livery) h += '<line x1="42" y1="44" x2="108" y2="41" stroke="' + sp.livery + '" stroke-width="2.6" stroke-linecap="round" opacity="0.9"/>';
-    if (sp.livery2) h += '<line x1="48" y1="47.5" x2="104" y2="45" stroke="' + sp.livery2 + '" stroke-width="2.2" stroke-linecap="round" opacity="0.9"/>';
-    if (sp.chromeLis) h += '<path d="M 24,49 C 40,48 54,48 64,53" fill="none" stroke="#e2e8f0" stroke-width="1.6"/>';
-    /* Jok, batok, visor, spakbor, winglet, spion */
-    if (sp.seat) h += '<path d="' + sp.seat + '" fill="' + (sp.seatCol || '#18181b') + '" stroke="#090d16" stroke-width="0.8"/>';
-    if (sp.headCap) h += '<path d="' + sp.headCap + '" fill="url(#' + uid + ')" stroke="#3b2826" stroke-width="1.1" stroke-linejoin="round"/>';
-    if (sp.visor) h += '<path d="' + sp.visor + '" fill="rgba(15,23,42,0.72)" stroke="#94a3b8" stroke-width="0.8"/>';
-    if (sp.fender) h += '<path d="' + sp.fender + '" fill="url(#' + uid + ')" stroke="#3b2826" stroke-width="1" stroke-linejoin="round"/>';
-    if (sp.winglet) h += '<rect x="' + sp.winglet[0] + '" y="' + sp.winglet[1] + '" width="' + sp.winglet[2] + '" height="' + sp.winglet[3] + '" rx="1" fill="#0f172a"/>';
-    if (sp.mirror) h += '<line x1="' + (sp.mirror[0] + 4) + '" y1="' + (sp.mirror[1] + 9) + '" x2="' + sp.mirror[0] + '" y2="' + sp.mirror[1] + '" stroke="#1e293b" stroke-width="1.5"/><ellipse cx="' + (sp.mirror[0] - 2) + '" cy="' + sp.mirror[1] + '" rx="4" ry="2.2" fill="#0f172a"/>';
-    /* Lampu depan & belakang */
-    if (sp.roundHead) h += '<circle cx="' + sp.roundHead[0] + '" cy="' + sp.roundHead[1] + '" r="' + sp.roundHead[2] + '" fill="#fef08a" stroke="#64748b" stroke-width="1"/>';
-    if (sp.head && !sp.headStyle) h += '<rect x="' + sp.head[0] + '" y="' + sp.head[1] + '" width="' + sp.head[2] + '" height="' + sp.head[3] + '" rx="2" fill="#e0f2fe" stroke="#64748b" stroke-width="0.7"/>';
-    h += lukisMotorSvg(ciriMotor(sp));
-    if (sp.drl) h += '<path d="' + sp.drl + '" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>';
-    if (sp.tail && !sp.tailStyle) h += '<rect x="' + sp.tail[0] + '" y="' + sp.tail[1] + '" width="' + sp.tail[2] + '" height="' + sp.tail[3] + '" rx="1.4" fill="#ef4444"/>';
+    h += '<defs><radialGradient id="' + uid + 'ao" cx="0.5" cy="0.5" r="0.5"><stop offset="0%" stop-color="#0f172a" stop-opacity="0.45"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0"/></radialGradient></defs>';
+    h += '<ellipse cx="' + ((sp.wb + sp.wf) / 2) + '" cy="' + (sp.wy + sp.wr) + '" rx="66" ry="5" fill="url(#' + uid + 'ao)"/>';
+    h += '<ellipse cx="' + sp.wb + '" cy="' + (sp.wy + sp.wr) + '" rx="' + (sp.wr * 0.7) + '" ry="1.8" fill="rgba(2,6,23,0.5)"/><ellipse cx="' + sp.wf + '" cy="' + (sp.wy + sp.wr) + '" rx="' + (sp.wr * 0.7) + '" ry="1.8" fill="rgba(2,6,23,0.5)"/>';
+    h += lukisSvg(rakitMotor(sp, w, 0), uid);
     h += '</svg>';
     return h;
   }
@@ -378,23 +619,6 @@
       else if (cmd === 'C') { cx.bezierCurveTo(+tok[i++], +tok[i++], +tok[i++], +tok[i++], +tok[i++], +tok[i++]); }
       else { i++; }
     }
-  }
-
-  function rodaCanvas(cx, rx, ry, r, pt, rimCol, isSpoke) {
-    var col = rimCol || '#94a3b8';
-    cx.fillStyle = '#14171f'; cx.beginPath(); cx.arc(rx, ry, r, 0, Math.PI * 2); cx.fill();
-    cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.3; cx.stroke();
-    cx.strokeStyle = col; cx.lineWidth = 2.2; cx.beginPath(); cx.arc(rx, ry, r - 4.4, 0, Math.PI * 2); cx.stroke();
-    cx.strokeStyle = '#cbd5e1'; cx.lineWidth = 1; cx.beginPath(); cx.arc(rx, ry, r - 6.8, 0, Math.PI * 2); cx.stroke();
-    var n = isSpoke ? 10 : 5;
-    cx.strokeStyle = col; cx.lineWidth = isSpoke ? 0.9 : 1.9;
-    cx.beginPath();
-    for (var i = 0; i < n; i++) {
-      var a = pt + i * (Math.PI * 2 / n);
-      cx.moveTo(rx, ry); cx.lineTo(rx + Math.cos(a) * (r - 4.6), ry + Math.sin(a) * (r - 4.6));
-    }
-    cx.stroke();
-    cx.fillStyle = '#e2e8f0'; cx.beginPath(); cx.arc(rx, ry, 2.7, 0, Math.PI * 2); cx.fill();
   }
 
   /* Gambar motor di kanvas berpusat di (0, 0) = permukaan aspal tepat di bawah tengah motor */
@@ -419,51 +643,9 @@
       cx.beginPath(); cx.arc(sp.exhaust[0] - 4 - pf * 18, sp.exhaust[1] - pf * 4, 2.5 + pf * 3.5, 0, Math.PI * 2); cx.fill();
     }
 
-    rodaCanvas(cx, sp.wb, sp.wy, sp.wr, putar, sp.rimCol, sp.rim === 'spoke');
-    rodaCanvas(cx, sp.wf, sp.wy, sp.wr, putar, sp.rimCol, sp.rim === 'spoke');
-
-    if (sp.engine) { cx.fillStyle = '#475569'; cx.fillRect(sp.engine[0], sp.engine[1], sp.engine[2], sp.engine[3]); }
-    if (sp.shock) {
-      cx.strokeStyle = sp.tabungShock ? '#eab308' : '#94a3b8'; cx.lineWidth = 3; cx.lineCap = 'round';
-      cx.beginPath(); cx.moveTo(sp.shock[0], sp.shock[1]); cx.lineTo(sp.shock[2], sp.shock[3]); cx.stroke();
-    }
-    if (sp.fork) {
-      cx.strokeStyle = sp.usdGold ? '#d4a843' : '#64748b'; cx.lineWidth = 3.6; cx.lineCap = 'round';
-      cx.beginPath(); cx.moveTo(sp.fork[0], sp.fork[1]); cx.lineTo(sp.fork[2], sp.fork[3]); cx.stroke();
-    }
-    if (sp.exhaust && !sp.ev) {
-      cx.strokeStyle = '#1e293b'; cx.lineWidth = 5.5; cx.lineCap = 'round';
-      cx.beginPath(); cx.moveTo(sp.exhaust[0], sp.exhaust[1]); cx.lineTo(sp.exhaust[2], sp.exhaust[3]); cx.stroke();
-      cx.strokeStyle = '#cbd5e1'; cx.lineWidth = 1.8;
-      cx.beginPath(); cx.moveTo(sp.exhaust[0] + 4, sp.exhaust[1]); cx.lineTo(sp.exhaust[2] - 8, sp.exhaust[3] - 1); cx.stroke();
-    }
-    if (sp.deck) { cx.fillStyle = '#18181b'; cx.fillRect(sp.deck[0], sp.deck[1], sp.deck[2], sp.deck[3]); }
-
-    var gr = cx.createLinearGradient(0, 20, 0, 64);
-    gr.addColorStop(0, geserHex(w, 42)); gr.addColorStop(0.5, w); gr.addColorStop(1, geserHex(w, -46));
-    parsePath(cx, sp.body); cx.fillStyle = gr; cx.fill();
-    cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.3; cx.lineJoin = 'round'; cx.stroke();
-
-    if (sp.trellis) { cx.strokeStyle = sp.trellis; cx.lineWidth = 2.2; parsePath(cx, 'M 60,44 L 84,38 L 96,49 L 70,51 Z'); cx.stroke(); }
-    if (sp.livery) { cx.strokeStyle = sp.livery; cx.lineWidth = 2.6; cx.beginPath(); cx.moveTo(42, 44); cx.lineTo(108, 41); cx.stroke(); }
-    if (sp.livery2) { cx.strokeStyle = sp.livery2; cx.lineWidth = 2.2; cx.beginPath(); cx.moveTo(48, 47.5); cx.lineTo(104, 45); cx.stroke(); }
-    if (sp.chromeLis) { cx.strokeStyle = '#e2e8f0'; cx.lineWidth = 1.6; parsePath(cx, 'M 24,49 C 40,48 54,48 64,53'); cx.stroke(); }
-
-    if (sp.seat) { parsePath(cx, sp.seat); cx.fillStyle = sp.seatCol || '#18181b'; cx.fill(); }
-    if (sp.headCap) { parsePath(cx, sp.headCap); cx.fillStyle = gr; cx.fill(); cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.1; cx.stroke(); }
-    if (sp.visor) { parsePath(cx, sp.visor); cx.fillStyle = 'rgba(15,23,42,0.72)'; cx.fill(); }
-    if (sp.fender) { parsePath(cx, sp.fender); cx.fillStyle = gr; cx.fill(); cx.strokeStyle = '#3b2826'; cx.lineWidth = 1; cx.stroke(); }
-    if (sp.winglet) { cx.fillStyle = '#0f172a'; cx.fillRect(sp.winglet[0], sp.winglet[1], sp.winglet[2], sp.winglet[3]); }
-    if (sp.mirror) {
-      cx.strokeStyle = '#1e293b'; cx.lineWidth = 1.5;
-      cx.beginPath(); cx.moveTo(sp.mirror[0] + 4, sp.mirror[1] + 9); cx.lineTo(sp.mirror[0], sp.mirror[1]); cx.stroke();
-      cx.fillStyle = '#0f172a'; cx.beginPath(); cx.ellipse(sp.mirror[0] - 2, sp.mirror[1], 4, 2.2, 0, 0, Math.PI * 2); cx.fill();
-    }
-    if (sp.roundHead) { cx.fillStyle = '#fef08a'; cx.beginPath(); cx.arc(sp.roundHead[0], sp.roundHead[1], sp.roundHead[2], 0, Math.PI * 2); cx.fill(); }
-    if (sp.head && !sp.headStyle) { cx.fillStyle = '#e0f2fe'; cx.fillRect(sp.head[0], sp.head[1], sp.head[2], sp.head[3]); }
-    if (sp.drl) { cx.strokeStyle = '#e0f2fe'; cx.lineWidth = 2; parsePath(cx, sp.drl); cx.stroke(); }
-    if (sp.tail && !sp.tailStyle) { cx.fillStyle = '#ef4444'; cx.fillRect(sp.tail[0], sp.tail[1], sp.tail[2], sp.tail[3]); }
-    lukisMotorCanvas(cx, ciriMotor(sp));
+    cx.fillStyle = 'rgba(2,6,23,0.45)';
+    [sp.wb, sp.wf].forEach(function (wx) { cx.beginPath(); cx.ellipse(wx, sp.wy + sp.wr, sp.wr * 0.7, 1.8, 0, 0, Math.PI * 2); cx.fill(); });
+    lukisCanvas(cx, rakitMotor(sp, w, putar));
 
     cx.restore();
     return sp.gaya || 'skutik';
