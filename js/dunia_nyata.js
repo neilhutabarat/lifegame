@@ -135,8 +135,9 @@
     var R = S.real;
     if (!R.kripto) {
       R.kripto = {};
-      KRIPTO_LIST.forEach(function (c) { R.kripto[c.id] = { harga: c.hargaAwal, punya: 0, modal: 0, ubah: 0 }; });
+      KRIPTO_LIST.forEach(function (c) { var hA = g.KK_SEJARAH && g.KK_SEJARAH.pasar ? g.KK_SEJARAH.pasar(c.id, S.hari) : null; R.kripto[c.id] = { harga: hA != null ? (hA >= 1e6 ? Math.round(hA / 1000) * 1000 : Math.round(hA)) : c.hargaAwal, punya: 0, modal: 0, ubah: 0 }; });
     }
+    if (R.kriptoVersi !== 196) { R.kriptoVersi = 196; KRIPTO_LIST.forEach(function (c) { var hV = g.KK_SEJARAH && g.KK_SEJARAH.pasar ? g.KK_SEJARAH.pasar(c.id, S.hari) : null; if (hV != null && R.kripto[c.id]) R.kripto[c.id].harga = hV >= 1e6 ? Math.round(hV / 1000) * 1000 : Math.round(hV); }); }
     if (!R.bbmLangka) R.bbmLangka = { aktif: false, sampai: -1, barcodeMyPertamina: false, stokJerigen: 0, hargaBeli: 10000 };
     if (!R.bencana) R.bencana = { kabutAsap: false, gempaHari: -1, padamBergilir: false, maskerN95: 0 };
     if (!R.utangTeman) R.utangTeman = [];
@@ -840,10 +841,20 @@
   }
 
   /* ---------- 13. Pasar Kripto 24 Jam ---------- */
+  function hargaKriptoSejarah(R, m, n) {
+    var SJ = g.KK_SEJARAH; if (!SJ || !SJ.pasar) return null;
+    var v = SJ.pasar(m.id, n); if (v == null) return null;
+    R.kriptoDev = R.kriptoDev || {};
+    R.kriptoDev[m.id] = Math.max(-0.25, Math.min(0.25, (R.kriptoDev[m.id] || 0) * 0.75 + (Math.random() - 0.5) * 2 * m.vol * 0.7));
+    var h = v * (1 + R.kriptoDev[m.id]);
+    return h >= 1e6 ? Math.round(h / 1000) * 1000 : Math.round(h);
+  }
   function beliKripto(S, id, rpBayar) {
     var R = siapkan(S), c = R.kripto[id];
     var m = KRIPTO_LIST.filter(function (x) { return x.id === id; })[0];
     if (!c || !m) return 'Aset kripto tidak dikenal.';
+    var mlK = g.KK_SEJARAH && g.KK_SEJARAH.mulaiPasar ? g.KK_SEJARAH.mulaiPasar(id) : null;
+    if (mlK != null && S.hari < mlK) return m.nama + ' belum diluncurkan (mainnet baru April 2020).';
     rpBayar = Math.max(100000, Math.round(+rpBayar || 500000));
     var by = g.KK_UANG.bayarPilihan(S, rpBayar, 'Beli Kripto ' + m.nama, S._metodeBayar || 'bank');
     if (by !== true) return by;
@@ -1243,6 +1254,10 @@
     KRIPTO_LIST.forEach(function (m) {
       var c = R.kripto[m.id];
       if (!c) return;
+      /* P196: 2020–19 Nov 2026 harga mengikuti jangkar pasar nyata (rupiah) + gejolak harian */
+      var hS = hargaKriptoSejarah(R, m, nBaru);
+      if (hS != null) { var lamaK = c.harga || hS; c.harga = hS; c.ubah = Math.round((hS / lamaK - 1) * 1000) / 10; return; }
+      if (g.KK_SEJARAH && g.KK_SEJARAH.mulaiPasar && nBaru < (g.KK_SEJARAH.mulaiPasar(m.id) || -1)) return;
       var delta = (Math.random() * 2 - 0.96) * m.vol;
       c.ubah = Math.round(delta * 1000) / 10;
       c.harga = Math.max(Math.round(m.hargaAwal * 0.25), Math.round(c.harga * (1 + delta)));

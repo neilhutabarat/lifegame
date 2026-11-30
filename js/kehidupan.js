@@ -230,8 +230,9 @@
     S.pakaian.aks = S.pakaian.aks || {};
     S.invest = S.invest || { harga: {}, milik: {}, updateHari: -1 };
     INVEST_KATALOG.forEach(function (a) {
-      if (!S.invest.harga[a.id]) S.invest.harga[a.id] = a.hargaDasar;
+      if (!S.invest.harga[a.id] || S.invest.versi !== 196) S.invest.harga[a.id] = hargaSejarahInvest(S, a, S.hari) || S.invest.harga[a.id] || a.hargaDasar;
     });
+    S.invest.versi = 196;
     S.karier = S.karier || { id: null, kerjaHariIni: -1, hadirBulan: 0, thrTahun: 0 };
     S.bisnisLain = S.bisnisLain || {};
     S.sosial = S.sosial || { arisanHari: -1, kondanganHari: -1, kurbanTahun: 0 };
@@ -813,6 +814,14 @@
   }
 
   /* ---------- Pergantian Hari: Studi Real-Time, Rilis Produk Baru, Investasi, Gaji & THR ---------- */
+  /* P196: harga emas dan saham mengikuti jangkar pasar nyata 2020–Nov 2026 (KK_SEJARAH.pasar) plus gejolak harian */
+  var KODE_PASAR = { emas_antam: ['emas', 0.52], bbca: ['bbca', 100], bbri: ['bbri', 100], bmri: ['bmri', 100], tlkm: ['tlkm', 100], asii: ['asii', 100], antm: ['antm', 100] };
+  function hargaSejarahInvest(S, a, n) {
+    var kp = KODE_PASAR[a.id], SJ = g.KK_SEJARAH; if (!kp || !SJ || !SJ.pasar) return null;
+    var v = SJ.pasar(kp[0], n); if (v == null) return null;
+    S.invest = S.invest || { harga: {}, milik: {}, updateHari: -1 }; S.invest.dev = S.invest.dev || {};
+    return Math.round(v * kp[1] * (1 + (S.invest.dev[a.id] || 0)) / 500) * 500 || 500;
+  }
   function gantiHari(S, nLama, nBaru) {
     siapkan(S);
     var kabar = [], tL = KAL.tgl(nLama), tB = KAL.tgl(nBaru);
@@ -868,6 +877,14 @@
     }
     /* 1. Fluktuasi harga harian Emas Antam & Saham IHSG */
     INVEST_KATALOG.forEach(function (a) {
+      if (a.vol > 0 && KODE_PASAR[a.id] && g.KK_SEJARAH && g.KK_SEJARAH.pasar(KODE_PASAR[a.id][0], nBaru) != null) {
+        S.invest.dev = S.invest.dev || {}; S.invest.ubah = S.invest.ubah || {};
+        var lamaH = S.invest.harga[a.id] || 0;
+        S.invest.dev[a.id] = Math.max(-0.12, Math.min(0.12, (S.invest.dev[a.id] || 0) * 0.8 + (Math.random() - 0.5) * 2 * a.vol * 0.9));
+        S.invest.harga[a.id] = hargaSejarahInvest(S, a, nBaru);
+        S.invest.ubah[a.id] = lamaH ? Math.round((S.invest.harga[a.id] / lamaH - 1) * 1000) / 10 : 0;
+        return;
+      }
       if (a.vol > 0) {
         var cur = S.invest.harga[a.id] || a.hargaDasar;
         var drift = a.jenis === 'rd' ? 0.00014 : a.jenis === 'emas' ? 0.00025 : 0.00015;

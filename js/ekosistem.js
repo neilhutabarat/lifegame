@@ -151,6 +151,7 @@
     if (!Array.isArray(e.hewan)) e.hewan = [];
     if (!e.ortu) e.ortu = { berada: true, ayah: { nama: 'Ayah', usia: 57, hidup: true, warisanDiterima: false }, ibu: { nama: 'Ibu', usia: 54, hidup: true, warisanDiterima: false }, kirimBulan: -1, telpHari: -1 };
     if (typeof e.kursUsd !== 'number') e.kursUsd = 16200;
+    if (e.kursVersi !== 196) { e.kursVersi = 196; var uN = g.KK_SEJARAH && g.KK_SEJARAH.pasar ? g.KK_SEJARAH.pasar('usd', S.hari) : null; if (uN != null) { e.kursUsd = Math.round(uN / 10) * 10; e.kursSgd = Math.round(e.kursUsd / (e.usdSgd || 1.3) / 10) * 10; e.kursMyr = Math.round(e.kursUsd / (e.usdMyr || 4.2) / 10) * 10; } }
     if (typeof e.usdSgd !== 'number') e.usdSgd = 1.3;
     if (typeof e.kursSgd !== 'number') e.kursSgd = Math.round(e.kursUsd / e.usdSgd / 10) * 10;
     if (typeof e.tabunganSgd !== 'number') e.tabunganSgd = 0;
@@ -781,8 +782,9 @@
   function gantiHari(S, nLama, nBaru) {
     var e = siapkan(S), kabar = [], tL = KAL.tgl(nLama), tB = KAL.tgl(nBaru);
     /* 1. Fluktuasi Kurs USD harian (Rp14.800–Rp18.500) */
-    var chgUsd = (Math.random() - 0.49) * 180;
-    e.kursUsd = Math.round(Math.max(14800, Math.min(18500, (e.kursUsd || 16200) + chgUsd)) / 10) * 10;
+    var chgUsd = (Math.random() - 0.49) * 180, usdNyata = g.KK_SEJARAH && g.KK_SEJARAH.pasar ? g.KK_SEJARAH.pasar('usd', nBaru) : null;
+    if (usdNyata != null) e.kursUsd = Math.round(usdNyata * (1 + (Math.random() - 0.5) * 0.006) / 10) * 10; /* P196: kurs nyata 2020–Nov 2026 */
+    else e.kursUsd = Math.round(Math.max(14800, Math.min(18500, (e.kursUsd || 16200) + chgUsd)) / 10) * 10;
     /* 1b. Kurs SGD harian: USD/SGD bergerak 1,27–1,36, rupiah per SGD mengikuti kurs USD */
     e.usdSgd = Math.round(Math.max(1.27, Math.min(1.36, (e.usdSgd || 1.3) + (Math.random() - 0.5) * 0.012)) * 1000) / 1000;
     e.kursSgd = Math.round((e.kursUsd / e.usdSgd) / 10) * 10;

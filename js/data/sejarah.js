@@ -123,5 +123,32 @@
 
   /* P196: harga satuan basis Nov 2026 menjadi harga di tahun game, dibulatkan wajar */
   g.KK_HARGA = function (S, n) { var st = langkah(n); return Math.max(st, Math.round(n * fh(S) / st) * st); };
-  g.KK_SEJARAH = { daftar: daftar, fh: fh, fu: fu, faktorUpah: faktorUpah, faktorRokok: faktorRokok, terapkan: terapkan, bbm: bbm, inflasiTahun: inflasiTahun, umpTahun: umpTahun, ihk: ihk, faktorHarga: faktorHarga, AKHIR_NYATA: AKHIR_NYATA };
+  /* P196: jangkar harga pasar nyata (Logam Mulia Antam, BEI, CoinGecko/CoinMarketCap via berita Bisnis, Kontan, Katadata, CNBC).
+     Emas = rupiah per gram; saham = rupiah per lembar (BBCA disesuaikan split 1:5 Okt 2021, BMRI split 2:1 Apr 2023); kripto = rupiah per koin; usd = rupiah per dolar.
+     Titik di antaranya diinterpolasi log-linear; sebagian titik antara tahun = perkiraan. Sebelum tanggal pertama: belum ada (SOL baru Apr 2020). */
+  function T(y, m, d, v) { return [dn(y, m, d), v]; }
+  var PASAR = {
+    emas: [T(2020, 1, 1, 762000), T(2020, 8, 7, 1065000), T(2021, 1, 1, 960000), T(2022, 1, 1, 935000), T(2023, 1, 1, 1026000), T(2024, 1, 1, 1130000), T(2025, 1, 1, 1520000), T(2025, 10, 20, 2487000), T(2026, 1, 1, 2488000), T(2026, 2, 28, 3080000), T(2026, 11, 19, 2520000)],
+    bbca: [T(2020, 1, 1, 6685), T(2020, 3, 24, 5505), T(2021, 1, 1, 6770), T(2022, 1, 1, 7300), T(2023, 1, 1, 8550), T(2024, 1, 1, 9400), T(2025, 1, 1, 9675), T(2026, 1, 1, 8025), T(2026, 11, 9, 5325), T(2026, 11, 19, 5300)],
+    bbri: [T(2020, 1, 1, 4400), T(2020, 3, 24, 2440), T(2021, 1, 1, 4170), T(2022, 1, 1, 4110), T(2023, 1, 1, 4940), T(2024, 1, 1, 5725), T(2025, 1, 1, 4080), T(2026, 1, 1, 3690), T(2026, 11, 9, 2820), T(2026, 11, 19, 2800)],
+    bmri: [T(2020, 1, 1, 3838), T(2020, 3, 24, 2000), T(2021, 1, 1, 3163), T(2022, 1, 1, 3513), T(2023, 1, 1, 4963), T(2024, 1, 1, 6050), T(2025, 1, 1, 5700), T(2026, 1, 1, 5100), T(2026, 11, 10, 3750), T(2026, 11, 19, 3700)],
+    tlkm: [T(2020, 1, 1, 3970), T(2020, 3, 24, 2800), T(2021, 1, 1, 3310), T(2022, 1, 1, 4040), T(2023, 1, 1, 3750), T(2024, 1, 1, 3950), T(2025, 1, 1, 2710), T(2026, 1, 1, 3470), T(2026, 11, 9, 2050), T(2026, 11, 19, 2000)],
+    asii: [T(2020, 1, 1, 6925), T(2020, 3, 24, 3800), T(2021, 1, 1, 6025), T(2022, 1, 1, 5700), T(2023, 1, 1, 5700), T(2024, 1, 1, 5650), T(2025, 1, 1, 4900), T(2026, 1, 1, 6000), T(2026, 11, 9, 5150), T(2026, 11, 19, 5000)],
+    antm: [T(2020, 1, 1, 840), T(2020, 3, 24, 400), T(2021, 1, 1, 1935), T(2022, 1, 1, 2250), T(2023, 1, 1, 1985), T(2024, 1, 1, 1705), T(2025, 1, 1, 1525), T(2026, 1, 1, 3190), T(2026, 11, 4, 2600), T(2026, 11, 19, 2550)],
+    btc: [T(2020, 1, 1, 100e6), T(2020, 3, 13, 74e6), T(2021, 1, 1, 407e6), T(2021, 11, 10, 951e6), T(2022, 1, 1, 671e6), T(2022, 11, 21, 251e6), T(2023, 1, 1, 259e6), T(2024, 1, 1, 655e6), T(2025, 1, 1, 1513e6), T(2025, 10, 6, 2046e6), T(2026, 1, 1, 1470e6), T(2026, 2, 24, 1082e6), T(2026, 11, 9, 1346e6), T(2026, 11, 19, 1167e6)],
+    eth: [T(2020, 1, 1, 1.81e6), T(2020, 3, 13, 1.6e6), T(2021, 1, 1, 10.3e6), T(2021, 11, 10, 68e6), T(2022, 1, 1, 52.8e6), T(2022, 6, 18, 14.8e6), T(2023, 1, 1, 18.7e6), T(2024, 1, 1, 35.4e6), T(2025, 1, 1, 54e6), T(2025, 8, 24, 80e6), T(2026, 1, 1, 49.6e6), T(2026, 2, 24, 31.3e6), T(2026, 11, 11, 37.1e6), T(2026, 11, 19, 33e6)],
+    sol: [T(2020, 4, 10, 14800), T(2021, 1, 1, 21000), T(2021, 11, 6, 3.67e6), T(2022, 1, 1, 2.43e6), T(2022, 12, 29, 155000), T(2024, 1, 1, 1.56e6), T(2025, 1, 1, 3.06e6), T(2026, 1, 1, 2.09e6), T(2026, 2, 24, 1.32e6), T(2026, 11, 9, 1.56e6), T(2026, 11, 19, 1.27e6)],
+    usd: [T(2020, 1, 1, 13900), T(2020, 3, 23, 16575), T(2020, 6, 1, 14100), T(2021, 1, 1, 14050), T(2022, 1, 1, 14270), T(2022, 10, 31, 15600), T(2023, 1, 1, 15600), T(2024, 1, 1, 15400), T(2024, 6, 20, 16450), T(2025, 1, 1, 16100), T(2025, 4, 7, 16950), T(2026, 1, 1, 16700), T(2026, 11, 9, 18110), T(2026, 11, 19, 18100)]
+  };
+  PASAR.usdt = PASAR.usd;
+  /* harga pasar nyata pada hari n; null bila di luar sejarah (sesudah 19 Nov 2026 atau sebelum aset ada) */
+  function pasar(id, n) {
+    var t = PASAR[id]; if (!t || n == null || n > AKHIR_NYATA || n < t[0][0]) return null;
+    for (var i = 1; i < t.length; i++) if (n <= t[i][0]) { var a = t[i - 1], b = t[i], u = (n - a[0]) / Math.max(1, b[0] - a[0]); return a[1] * Math.pow(b[1] / a[1], u); }
+    return t[t.length - 1][1];
+  }
+  function adaPasar(id) { return !!PASAR[id]; }
+  function mulaiPasar(id) { return PASAR[id] ? PASAR[id][0][0] : null; }
+
+  g.KK_SEJARAH = { pasar: pasar, adaPasar: adaPasar, mulaiPasar: mulaiPasar, daftar: daftar, fh: fh, fu: fu, faktorUpah: faktorUpah, faktorRokok: faktorRokok, terapkan: terapkan, bbm: bbm, inflasiTahun: inflasiTahun, umpTahun: umpTahun, ihk: ihk, faktorHarga: faktorHarga, AKHIR_NYATA: AKHIR_NYATA };
 })(typeof window !== 'undefined' ? window : globalThis);

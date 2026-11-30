@@ -27,6 +27,11 @@
   function terapkanHarga(S) {
     S.hargaMenu = S.hargaMenu || {};
     var fhM = g.KK_SEJARAH && g.KK_SEJARAH.fh ? g.KK_SEJARAH.fh(S) : 1; /* P196: harga awal menu (basis 2026) mengikuti tahun game */
+    /* P196: save lama yang harga menunya disetel di skala 2026 disesuaikan sekali ke tahun game */
+    if (S.hargaMenuVersi !== 196) {
+      S.hargaMenuVersi = 196;
+      if (fhM < 0.99) M.MENU.forEach(function (m) { var hm = S.hargaMenu[m.id]; if (!hm || m.sendiri) return; S.hargaMenu[m.id] = Math.max(2000, Math.round(hm * fhM / 500) * 500); });
+    }
     M.MENU.forEach(function (m) { if (m.hargaAwal == null) m.hargaAwal = m.harga; m.harga = S.hargaMenu[m.id] || (m.sendiri ? m.hargaAwal : Math.max(1000, Math.round(m.hargaAwal * fhM / 500) * 500)); });
   }
   function ubahHarga(S, id, d) {

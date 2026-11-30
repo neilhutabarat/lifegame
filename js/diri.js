@@ -80,6 +80,7 @@
   function batasS(S, x) { var mx = g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100; return Math.max(0, Math.min(Math.max(100, mx), x)); }
 
   function siapkan(S) {
+    try { aturIuranBpjs(S); } catch (eB) {}
     if (!S.diri) S.diri = { kenyang: 80, minum: 80, stamina: 90, hb: 25, kesehatan: 100, rasaBersalah: 0, hiv: false, posisi: 'kedai', bangun: 360, ketiduran: 0, sakit: null, kebalSampai: -1, hamil: null, hariTidurTerakhir: S.hari || 0, waktuBangunTerakhir: (S.hari || 0) * 1440 + 360, jmlPingsan: 0, polaBuruk: 0 };
     if (typeof S.diri.melek === 'number') { S.diri.stamina = Math.round(((+S.diri.stamina || 0) + S.diri.melek) / 2); }
     delete S.diri.melek; /* stamina dan melek digabung jadi satu: stamina */
@@ -3885,6 +3886,7 @@
   function gantiHari(S, nLama, nBaru) {
     var kabar = [], r = S.rumah, t = KAL.tgl(nBaru);
     bayarJajanHarian(S, kabar);
+    aturIuranBpjs(S);
     /* P195: tidur kurang dari 5 jam dalam 24 jam terakhir menurunkan kesehatan (stamina tetap stabil); beruntun makin berat */
     if (S.diri.riwayatTidur === undefined) S.diri.riwayatTidur = [];
     else {
@@ -4545,6 +4547,19 @@
     2: { kelas: 2, nama: 'BPJS Kelas 2', iuran: 100000, diskon: 0.92, ket: 'Iuran Rp100.000/org/bln · kamar Kelas 2, diskon RS 92%' },
     1: { kelas: 1, nama: 'BPJS Kelas 1', iuran: 150000, diskon: 0.95, ket: 'Iuran Rp150.000/org/bln · kamar Kelas 1 AC, diskon RS 95%' }
   };
+  /* P196: iuran BPJS mandiri mengikuti aturan per periode (Perpres 75/2019, putusan MA Apr–Jun 2020, Perpres 64/2020), basis Nov 2026 sesudahnya */
+  function iuranBpjsPada(kelas, n) {
+    var d = function (y, m) { return Date.UTC(y, m - 1, 1) / 864e5; };
+    if (kelas === 0) return 0;
+    if (n < d(2020, 4)) return { 3: 42000, 2: 110000, 1: 160000 }[kelas];
+    if (n < d(2020, 7)) return { 3: 25500, 2: 51000, 1: 80000 }[kelas];
+    if (n < d(2021, 1)) return { 3: 25500, 2: 100000, 1: 150000 }[kelas];
+    return { 3: 35000, 2: 100000, 1: 150000 }[kelas];
+  }
+  function aturIuranBpjs(S) {
+    if (!S || S.hari == null) return;
+    [1, 2, 3].forEach(function (kl) { var b = BPJS_KELAS[kl]; if (!b) return; b.iuran = iuranBpjsPada(kl, S.hari); b.ket = String(b.ket).replace(/Rp[0-9.]+(?=\/org)/, rp(b.iuran)); });
+  }
   var LAYANAN_RS = [
     { id: 'igd', nama: 'IGD & Rawat Jalan Spesialis', umum: 450000, jam: 2, sehat: 35, stamina: 20, kebal: 1, sembuh: true, ket: 'Penanganan cepat IGD & obat dokter spesialis' },
     { id: 'opname', nama: 'Rawat Inap / Opname (1 Hari)', umum: 1850000, jam: 12, sehat: 100, stamina: 95, kebal: 3, sembuh: true, ket: 'Rawat inap, infus & pemulihan penuh dari sakit berat' },
@@ -5037,7 +5052,7 @@
     hargaRumahTangga: hargaRumahTangga, beriRumahTangga: beriRumahTangga, makanDiRumah: makanDiRumah,
     daftarKuliahPasangan: daftarKuliahPasangan, aturKerjaPasangan: aturKerjaPasangan, daftarSekolahAnak: daftarSekolahAnak,
     itemApotek: itemApotek, beliApotek: beliApotek, pakaiObat: pakaiObat, berobatDokter: berobatDokter, lakukanHb: lakukanHb, momenMesra: momenMesra, labelPerasaan: labelPerasaan,
-    BPJS_KELAS: BPJS_KELAS, LAYANAN_RS: LAYANAN_RS, hargaRs: hargaRs, daftarBpjs: daftarBpjs, bayarTunggakanBpjs: bayarTunggakanBpjs, masukRumahSakit: masukRumahSakit,
+    BPJS_KELAS: BPJS_KELAS, aturIuranBpjs: aturIuranBpjs, LAYANAN_RS: LAYANAN_RS, hargaRs: hargaRs, daftarBpjs: daftarBpjs, bayarTunggakanBpjs: bayarTunggakanBpjs, masukRumahSakit: masukRumahSakit,
     daftarBisaDisewa: daftarBisaDisewa, toggleSewaBarang: toggleSewaBarang,
     infoLokasiRental: infoLokasiRental, bukaRentalPs: bukaRentalPs, beliTvRentalPs: beliTvRentalPs, tambahUnitRentalPs: tambahUnitRentalPs,
     aturTarifRentalPs: aturTarifRentalPs, beliKasetRentalPs: beliKasetRentalPs, aturPenjagaRentalPs: aturPenjagaRentalPs,

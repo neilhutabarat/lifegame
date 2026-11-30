@@ -1661,7 +1661,7 @@
         '<div class="kartu-hero" style="background:linear-gradient(135deg,#1b5e20,#2e7d32)"><small>Total Nilai Portofolio (' + (pf.laba >= 0 ? 'Laba +' : 'Rugi −') + rupiahPendek(Math.abs(pf.laba)) + ')</small><b>' + rupiah(pf.nilai) + '</b></div>' +
         '<div class="grid-2">' + HIDUP.INVEST_KATALOG.map(function (a) {
           var hrg = HIDUP.hargaInvest(S, a.id), cur = S.invest.milik[a.id];
-          var diff = Math.round(((hrg - a.hargaDasar) / a.hargaDasar) * 1000) / 10;
+          var diff = (S.invest && S.invest.ubah && S.invest.ubah[a.id] != null) ? S.invest.ubah[a.id] : Math.round(((hrg - a.hargaDasar) / a.hargaDasar) * 1000) / 10; /* P196: perubahan harian */
           return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag' + (diff >= 0 ? ' milik' : ' promo') + '">' + (diff >= 0 ? '+' : '') + diff + '%</span>' + (cur ? '<span class="ki-tag milik">' + cur.qty + ' ' + a.satuan + '</span>' : '') + '</div>' +
             '<b>' + esc(a.nama) + '</b><small>' + esc(a.ket) + '</small><div class="ki-harga">' + rupiah(hrg) + '</div></div>' +
             '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="beliInvest:' + a.id + '|1">Beli 1</button>' +
@@ -1675,7 +1675,7 @@
           var c = Rk.kripto[m.id] || { harga: m.hargaAwal, punya: 0, ubah: 0 };
           var nilai = Math.round((c.punya || 0) * c.harga);
           return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + m.id.toUpperCase() + '</span><span class="' + (c.ubah >= 0 ? 'kripto-naik' : 'kripto-turun') + '">' + (c.ubah >= 0 ? '+' : '') + c.ubah + '%</span></div>' +
-            '<b>' + esc(m.nama) + '</b><div class="ki-harga">' + rupiahPendek(c.harga) + '</div>' +
+            '<b>' + esc(m.nama) + '</b><div class="ki-harga">' + ((window.KK_SEJARAH && window.KK_SEJARAH.mulaiPasar && S.hari < (window.KK_SEJARAH.mulaiPasar(m.id) || -1)) ? 'Belum rilis' : rupiahPendek(c.harga)) + '</div>' +
             '<small>' + (c.punya > 0 ? 'Milik: ' + c.punya.toFixed(m.id === 'btc' ? 5 : 3) + ' (' + rupiahPendek(nilai) + ')' : esc(m.ket)) + '</small></div>' +
             '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="beliKripto:' + m.id + '|1000000">+1jt</button><button type="button" class="chip-tombol" data-aksi="beliKripto:' + m.id + '|5000000">+5jt</button>' +
             (c.punya > 0 ? '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="jualKripto:' + m.id + '">Jual</button>' : '') + '</div></div>';
