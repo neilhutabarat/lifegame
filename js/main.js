@@ -2013,9 +2013,24 @@
       (cDisewakan ? '' : MOBIL.pikap(S) ?
         '<h3 class="subjudul">Jasa Angkutan Pikap</h3><div class="grid-2">' + (N.bisnisMobil.angkutan || []).map(function (ag) {
           return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + ag.km + ' km · ' + ag.jam + 'j</span></div><b>' + esc(ag.nama) + '</b><div class="ki-harga">' + rupiahPendek(ag.bayar) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="angkutan:' + ag.id + '">Ambil</button></div></div>';
-        }).join('') + '</div>' :
+        }).join('') + '</div>' + htmlEkspedisi() :
         '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol pilih" data-aksi="onlineCar:gojek">🚗 GoCar</button><button type="button" class="chip-tombol pilih" data-aksi="onlineCar:grab">🚗 GrabCar</button><button type="button" class="chip-tombol" data-app="travel">🚐 Travel</button></div>');
     return html;
+  }
+  function htmlEkspedisi() {
+    var EK = window.KK_EKSPEDISI; if (!EK) return '';
+    var pos = EK.posisi(S), h = '<h3 class="subjudul">Ekspedisi Antarkota Pikap</h3>';
+    if (pos) {
+      var bt = EK.balikTampak(S), pp = EK.perkiraanPulang(S);
+      h += '<div class="kartu-item"><div><b>Pikapmu di ' + esc(EK.nama(pos)) + '</b><small>Pulang kosong sekitar ' + (pp ? Math.round(pp.km) + ' km, biaya ' + rupiahPendek(pp.biaya) : '') + ' (BBM, tol, makan).</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="ekspedisi:pulang">Pulang kosong</button> <button type="button" class="chip-tombol" data-aksi="ekspedisi:tunggu">Menginap 1 hari</button></div></div>';
+      if (bt) h += '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + Math.round(bt.km) + ' km · ' + bt.kg + ' kg</span></div><b>Muatan balik: ' + esc(bt.barang) + ' ke ' + esc(bt.nama) + '</b><div class="ki-harga">' + rupiahPendek(bt.upah) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="ekspedisi:balik">Angkut pulang</button></div></div>';
+      return h;
+    }
+    var t = EK.tawaran(S);
+    h += '<div class="grid-2">' + t.daftar.map(function (o, i) {
+      return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + Math.round(o.km) + ' km · ' + o.jam + ' jam' + (o.malam ? ' · menginap' : '') + '</span></div><b>' + esc(o.barang) + ' ke ' + esc(o.nama) + '</b><small>' + o.kg + ' kg · biaya jalan sekitar ' + rupiahPendek(o.biaya) + '</small><div class="ki-harga">' + rupiahPendek(o.upah) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="ekspedisi:ambil-' + i + '">Berangkat</button></div></div>';
+    }).join('') + '</div><p class="catatan">Upah sudah menghitung pulang kosong. Kadang ada muatan balik, kadang tidak. Jalan rusak bisa merusak muatan dan memotong upah.</p>';
+    return h;
   }
   function layarDealerMotor() {
     var kls = app.kelasMotor || 'harian', tM = KAL.tgl(S.hari), thnM = tM.y, blnM = tM.m;
@@ -4861,6 +4876,10 @@
     else if (nama === 'travel') {
       var trv = MOBIL.jalanTravel(S, nilai);
       if (trv && trv.ok) { lompatWaktu(trv.menit); hasilAksi(true, trv.teks); } else hasilAksi(trv);
+    }
+    else if (nama === 'ekspedisi') {
+      var epr = nilai.split('-'), EK = window.KK_EKSPEDISI, ekr = epr[0] === 'ambil' ? EK.ambil(S, epr[1]) : epr[0] === 'pulang' ? EK.pulang(S, false) : epr[0] === 'balik' ? EK.pulang(S, true) : EK.tunggu(S);
+      if (ekr && ekr.ok) { lompatWaktu(ekr.menit); hasilAksi(true, ekr.teks); } else hasilAksi(ekr);
     }
     else if (nama === 'angkutan') {
       var ang = MOBIL.jalanAngkutan(S, nilai);
