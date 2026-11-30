@@ -145,3 +145,4 @@ P115. Antaran berhenti saat isi BBM · suara order tidak berulang saat popup ter
 P116. Cas berantai di warung dihitung dengan batas watt tiap perangkat: charger→PB dibatasi watt charger & watt masuk PB, PB→HP dibatasi watt keluar PB & watt terima HP; HP dan PB terisi bersamaan ✔
 P117. Baterai HP hanya turun saat dipakai: di rumah tanpa dipakai tidak turun, di luar tanpa dipakai hampir tidak turun, relax/online/trip tetap turun ✔
 P118. Grafis ala PS2 tahap 1: rambut cewek di foto profil memakai 9 model hasil trace referensi (berlapis bayangan/helai/kilau, warna rambut editor tetap jalan); wajah cewek & rambut cowok (9 arketipe) dirapikan
+P119. Foto profil cowok: kepala (rahang tegas, mata tajam) & rambut berlapis hasil trace referensi; variasi rapi/belah samping/pompadour/crew-undercut/peci

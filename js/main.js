@@ -7790,6 +7790,49 @@
         (rtM.hi ? '<path d="' + rtM.hi + '" fill="#fff" opacity=".3"/>' : '') + '</g></g>';
       rtPakai = true;
     }
+    var CB = window.KK_COWOK_TRACE;
+    if (CB && isBoy && !isAnak) {
+      var cid = gradId + 'c', mt = mataHex, bC = '#a8655a';
+      var FC = 'M19.9 25 C19.9 14.6 25.6 11 32 11 C38.4 11 44.1 14.6 44.1 25 L44.2 33 C44.2 36 43.6 39 42.6 41.6 Q40.2 46.4 36.2 48.8 Q34 49.9 32 50 Q30 49.9 27.8 48.8 Q23.8 46.4 21.4 41.6 C20.4 39 19.8 36 19.8 33 Z';
+      wajahSvg = '<defs><clipPath id="' + cid + 'f"><path d="' + FC + '"/></clipPath></defs>' +
+        '<path d="M26 43 L26.4 56 L37.6 56 L38 43 Z" fill="' + kulitHex + '"/><path d="M26.2 47 Q32 54 37.8 47 L37.6 56 L26.4 56 Z" fill="' + kulitBayang + '" opacity=".8"/>' +
+        '<ellipse cx="19.3" cy="34.2" rx="1.7" ry="3.2" fill="' + kulitHex + '" stroke="rgba(120,74,70,0.5)" stroke-width="0.3"/><ellipse cx="44.7" cy="34.2" rx="1.7" ry="3.2" fill="' + kulitHex + '" stroke="rgba(120,74,70,0.5)" stroke-width="0.3"/>' +
+        '<path d="M18.9 33 Q19.6 34.2 19.2 36 M45.1 33 Q44.4 34.2 44.8 36" fill="none" stroke="rgba(150,96,90,0.45)" stroke-width="0.3" stroke-linecap="round"/>' +
+        '<path d="' + FC + '" fill="' + kulitHex + '" stroke="rgba(120,74,70,0.5)" stroke-width="0.35" stroke-linejoin="round"/>' +
+        '<g clip-path="url(#' + cid + 'f)"><path d="M43 30 Q43.4 42 33 49.6 L46 49.6 L46 30 Z" fill="' + kulitBayang + '" opacity=".3"/>' +
+        '<path d="M21 30 Q20.6 42 31 49.6 L18 49.6 L18 30 Z" fill="' + kulitBayang + '" opacity=".16"/>' +
+        '<path d="M24 47.6 Q32 52.4 40 47.6 L40 51 L24 51 Z" fill="' + kulitBayang + '" opacity=".35"/></g>';
+      var kep0 = (gayaR === 'undercut' || gayaR === 'crew' || gayaR === 'buzz');
+      var oneEye = function (k) {
+        return '<defs><clipPath id="' + cid + 'e' + k + '"><path d="M22.1 30.9 Q25.6 28.9 29.3 31 Q29.5 32.2 28.9 32.8 Q25.6 33.7 22.7 32.5 Z"/></clipPath>' +
+          '<linearGradient id="' + cid + 'i' + k + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + (mataPal ? mataPal.top : mt) + '"/><stop offset=".6" stop-color="' + (mataPal ? mataPal.mid : mt) + '"/><stop offset="1" stop-color="' + (mataPal ? mataPal.bot : mt) + '"/></linearGradient></defs>' +
+          '<path d="M22.1 30.9 Q25.6 28.9 29.3 31 Q29.5 32.2 28.9 32.8 Q25.6 33.7 22.7 32.5 Z" fill="#f4f1f4"/>' +
+          '<g clip-path="url(#' + cid + 'e' + k + ')"><ellipse cx="25.9" cy="31.5" rx="1.85" ry="2.1" fill="url(#' + cid + 'i' + k + ')"/><circle cx="25.9" cy="31.6" r="0.85" fill="#14101a"/><circle cx="25.2" cy="30.6" r="0.62" fill="#fff" opacity=".95"/><circle cx="26.8" cy="32.5" r="0.3" fill="#fff" opacity=".7"/><path d="M22 29.4 Q25.6 28.4 29.4 30" stroke="#000" stroke-width="1.2" opacity=".25" fill="none"/></g>' +
+          '<path d="M21.5 30.9 Q25.4 28.5 29.6 31.2" fill="none" stroke="#1b1418" stroke-width="0.95" stroke-linecap="round"/>' +
+          '<path d="M21.6 30.7 L20.6 30.1 M29.3 31.1 L30.1 31.7" stroke="#1b1418" stroke-width="0.5" stroke-linecap="round"/>' +
+          '<path d="M22.9 33 Q25.8 34 28.6 33" fill="none" stroke="rgba(120,72,70,.4)" stroke-width="0.3" stroke-linecap="round"/>';
+      };
+      mataSvg = '<g transform="translate(-6.4 -7.9) scale(1.25)">' + oneEye('a') + '</g><g transform="translate(64 0) scale(-1 1)"><g transform="translate(-6.4 -7.9) scale(1.25)">' + oneEye('b') + '</g></g>' + (kep0 || gayaR === 'peci' ? '<path d="M21.4 28.4 Q25.4 26.6 29.6 28.2 M34.4 28.2 Q38.6 26.6 42.6 28.4" fill="none" stroke="' + ramHex + '" stroke-width="0.9" stroke-linecap="round"/>' : '');
+      if (gayaM === 'kacamata') mataSvg += '<rect x="21" y="29.4" width="9.6" height="5.4" rx="2" fill="rgba(255,255,255,.14)" stroke="#2c353d" stroke-width="0.9"/><rect x="33.4" y="29.4" width="9.6" height="5.4" rx="2" fill="rgba(255,255,255,.14)" stroke="#2c353d" stroke-width="0.9"/><path d="M30.6 31.6h2.8" stroke="#2c353d" stroke-width="0.9"/>';
+      mulutSvg = '<path d="M31.3 34 Q30.6 37.4 30.4 38.6" fill="none" stroke="rgba(170,108,100,.5)" stroke-width="0.4" stroke-linecap="round"/>' +
+        '<path d="M30.2 39.4 Q32 40.5 33.8 39.4" fill="none" stroke="rgba(170,108,100,.6)" stroke-width="0.5" stroke-linecap="round"/>' +
+        '<ellipse cx="31.3" cy="38.2" rx="0.4" ry="0.9" fill="#fff" opacity=".5"/>' +
+        (gayaB === 'lebar' ? '<path d="M28.4 42 Q32 45 35.6 42 Z" fill="#fff" stroke="' + bC + '" stroke-width="0.6" stroke-linejoin="round"/>'
+          : gayaB === 'smirk' ? '<path d="M29 42.5 Q32.5 43.4 35.4 41.7" fill="none" stroke="' + bC + '" stroke-width="0.65" stroke-linecap="round"/>'
+          : '<path d="M29 42 Q32 43.2 35 42" fill="none" stroke="' + bC + '" stroke-width="0.65" stroke-linecap="round"/><path d="M30.4 43.7 Q32 44.3 33.6 43.7" fill="none" stroke="rgba(200,120,112,.55)" stroke-width="0.45" stroke-linecap="round"/>');
+      var kep = (gayaR === 'undercut' || gayaR === 'crew' || gayaR === 'buzz'), cut = gayaR === 'buzz' ? 'M0 0H64V20Q32 15 0 20Z' : 'M0 0H64V31L46.4 31L45.6 24Q38 19.4 32 21.6Q26 19.4 18.4 24L17.6 31L0 31Z';
+      var tr = gayaR === 'sidepart' ? 'translate(64 0) scale(-1 1)' : gayaR === 'pompadour' ? 'translate(0 -1.6) scale(1 1.07)' : '';
+      var hid = cid + 'h';
+      if (gayaR === 'peci') {
+        hairFront = '<path d="M18.2 26.6 Q25 21.4 32 21.4 Q39 21.4 45.8 26.6 L45.2 22 Q32 16 18.8 22 Z" fill="' + ramHex + '"/><path d="M17.4 21.6 L18.2 12.4 Q32 6.6 45.8 12.4 L46.6 21.6 Q32 18.4 17.4 21.6 Z" fill="#17191d" stroke="#2b1e22" stroke-width="0.7" stroke-linejoin="round"/><path d="M21 13.6 Q32 9.8 43 13.6" fill="none" stroke="#fff" stroke-width="0.6" opacity=".22" stroke-linecap="round"/>';
+      } else {
+        hairFront = '<defs><clipPath id="' + hid + '"><path d="' + CB.d + '" clip-rule="evenodd"/></clipPath>' + (kep ? '<clipPath id="' + hid + 'k"><path d="' + cut + '"/></clipPath>' : '') +
+          '<linearGradient id="' + hid + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + ramHi + '"/><stop offset=".3" stop-color="' + ramHex + '"/><stop offset="1" stop-color="' + ramHex + '"/></linearGradient></defs>' +
+          '<g' + (kep ? ' clip-path="url(#' + hid + 'k)"' : '') + '><g transform="' + tr + '"><path d="' + CB.d + '" fill-rule="evenodd" fill="url(#' + hid + 'g)" stroke="#241a20" stroke-width="0.3" stroke-linejoin="round"/>' +
+          '<g clip-path="url(#' + hid + ')"><path d="' + CB.sh + '" fill-rule="evenodd" fill="#0b0710" opacity=".4"/><path d="' + CB.lt + '" fill="' + ramHi + '" opacity=".5"/><path d="' + CB.hi + '" fill="#fff" opacity=".3"/></g></g></g>';
+      }
+      rtPakai = true;
+    }
     var hiSvg = rtPakai || gayaR === 'hijab' || gayaR === 'peci' ? '' : (isBoy
       ? '<path d="M23 18 Q32 15 41 18" fill="none" stroke="' + ramHi + '" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>'
       : '<clipPath id="' + gradId + 'h"><path d="' + hairD + '"/></clipPath><g clip-path="url(#' + gradId + 'h)">' + '<path d="M23.4 18.4 Q32 10 40.6 18.4" fill="none" stroke="' + ramHi + '" stroke-width="3" stroke-linecap="round" opacity=".42"/>' +
