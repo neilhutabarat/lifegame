@@ -736,7 +736,12 @@
       kabar.push('Naik kapal penyeberangan ' + R.nama(tr.simpul[tr.idx]) + ' – ' + R.nama(tr.simpul[tr.idx + 1]) + '. Tiket mobil dan ' + pnp + ' penumpang ' + rp(p) + '.');
     } else {
       T.status = 'jalan';
-      if (r.tol > 0) { var pt = bayar(S, r.tol, 'Tol ' + R.nama(tr.simpul[tr.idx]) + ' – ' + R.nama(tr.simpul[tr.idx + 1])); tr.tol += pt; kabar.push('Masuk tol, bayar ' + rp(pt) + '.'); }
+      if (r.tol > 0) {
+        var ketTolT = 'Tol ' + R.nama(tr.simpul[tr.idx]) + ' – ' + R.nama(tr.simpul[tr.idx + 1]);
+        var rEt = (g.KK_DIRI && g.KK_DIRI.pakaiEtoll) ? g.KK_DIRI.pakaiEtoll(S, r.tol, ketTolT) : { ok: false };
+        if (rEt && rEt.ok) { tr.tol += r.tol; kabar.push('Gerbang tol: −' + rp(r.tol) + ' otomatis dari E-Toll (Sisa ' + rp(rEt.sisa) + ').'); }
+        else { var pt = bayar(S, r.tol, ketTolT); tr.tol += pt; kabar.push('Masuk tol, saldo E-Toll kurang, bayar ' + rp(pt) + ' dari kas.'); }
+      }
     }
     return kabar;
   }
