@@ -5102,7 +5102,7 @@
   }
   function teksTengah(teks, y, ukuran) {
     cx.font = '800 ' + (ukuran || 18) + 'px "Baloo 2", "Nunito", system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-    cx.lineWidth = 5; cx.strokeStyle = 'rgba(29,43,51,.65)'; cx.strokeText(teks, W / 2, y); cx.fillStyle = '#fbfaf6'; cx.fillText(teks, W / 2, y);
+    cx.lineJoin = 'round'; cx.miterLimit = 2; cx.lineWidth = 5; cx.strokeStyle = 'rgba(29,43,51,.65)'; cx.strokeText(teks, W / 2, y); cx.fillStyle = '#fbfaf6'; cx.fillText(teks, W / 2, y);
   }
   /* geometri adegan travel: mobil selalu terlihat tepat di atas panel bawah; kota tumbuh ke atas */
   function geomTravel(s) {
@@ -5936,10 +5936,10 @@
     }
 
     /* Banner judul & progres bar di atas adegan */
-    teksTengah(judul, 174, 16.5);
-    if (sub) teksTengah(sub, 198, 12.2);
-    kotakBulat(60, 218, 240, 8, 4, 'rgba(15,23,42,.48)');
-    kotakBulat(60, 218, Math.max(8, 240 * u), 8, 4, A.jenis === 'spbu' ? '#ef4444' : (A.jenis === 'mandi' || A.jenis === 'wc') ? '#0ea5e9' : A.jenis === 'ibadah' ? '#10b981' : A.jenis === 'pesawat' ? '#38bdf8' : '#f59e0b');
+    teksTengah(judul, 128, 16.5);
+    if (sub) teksTengah(sub, 150, 12.2);
+    kotakBulat(60, 168, 240, 8, 4, 'rgba(15,23,42,.48)');
+    kotakBulat(60, 168, Math.max(8, 240 * u), 8, 4, A.jenis === 'spbu' ? '#ef4444' : (A.jenis === 'mandi' || A.jenis === 'wc') ? '#0ea5e9' : A.jenis === 'ibadah' ? '#10b981' : A.jenis === 'pesawat' ? '#38bdf8' : '#f59e0b');
   }
   /* adegan kerja kantoran live (waktu bergerak cepat 24x dari jam masuk s/d 17.00) */
   function gambarKantor(s, t) {

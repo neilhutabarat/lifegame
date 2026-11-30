@@ -166,3 +166,4 @@ P136. Tahap 1 desain kendaraan: garis luar mobil/motor (badan, kaca, ban) disama
 P137. Tahap 2 desain kendaraan: ciri khas per model populer — bentuk lampu depan/belakang (sipit, bulat, piksel, strip, T, boomerang), cladding & fender flare SUV/pikap/MPV, aksen panel skutik
 P138. Tahap 3 desain kendaraan: seluruh mobil & motor kini punya ciri lampu depan/belakang sesuai modelnya; motor listrik beraksen hijau, mobil premium berbingkai kaca krom
 P139. Animasi karakter & adegan dikembalikan ke gaya awal (sebelum P131–P133); nama titik awal/tujuan travel tetap
+P140. Adegan aktivitas: judul, sub, dan bar progres dipindah ke atas agar tidak menimpa banner; outline teks dibulatkan (gambar karakter tetap gaya awal)
