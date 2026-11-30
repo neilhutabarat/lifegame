@@ -143,3 +143,4 @@ P113. Jasa berbayar (MiChat/tawaran) hanya untuk karakter cewek · order ojol sa
 P114. Rambut lebih realistis: helaian halus, volume dan kilau pada potret (HUD, NPC, Meet) dan karakter di adegan, untuk cowok & cewek (hijab/peci tidak ikut) ✔
 P115. Antaran berhenti saat isi BBM · suara order tidak berulang saat popup terbuka · Ngopi & Cas di warung Rp10rb/jam (2 charger: HP+PB bersamaan; 1 charger: berantai charger→PB→HP) ✔
 P116. Cas berantai di warung dihitung dengan batas watt tiap perangkat: charger→PB dibatasi watt charger & watt masuk PB, PB→HP dibatasi watt keluar PB & watt terima HP; HP dan PB terisi bersamaan ✔
+P117. Baterai HP hanya turun saat dipakai: di rumah tanpa dipakai tidak turun, di luar tanpa dipakai hampir tidak turun, relax/online/trip tetap turun ✔

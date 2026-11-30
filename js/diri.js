@@ -908,7 +908,8 @@
         var sedangTransit = !!(S.transit);
         /* konsumsi mA nyata berdasarkan efisiensi chipset (Apple irit, chip gaming kencang lebih boros meski mAh besar!) */
         var maDasar = maAktifHp(hm);
-        var fakAkt = sedangTrip ? 1.55 : (pakaiOjek || pakaiTravel || sedangTransit) ? 0.95 : 0.24;
+        /* P117: baterai hanya turun saat HP dipakai (trip/maps, online, relax tontonan); di rumah tanpa dipakai tidak turun, di luar tanpa dipakai hanya standby sangat kecil */
+        var fakAkt = sedangTrip ? 1.55 : (pakaiOjek || pakaiTravel || sedangTransit) ? 0.95 : S.hiburan ? 0.9 : (d.posisi === 'kos' ? 0 : 0.03);
         var butuhMah = maDasar * fakAkt * j;
         var bhAkt = bhHpAktif(S, hm.id);
         var mahEfektif = Math.max(1200, mah * (bhAkt / 100));
