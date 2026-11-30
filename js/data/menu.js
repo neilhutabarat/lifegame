@@ -81,7 +81,7 @@
     /* 3 cemilan utama dijual barengan di kedai */
     { id: 'kentang', nama: 'Kentang goreng', pendek: 'Kentang Goreng', harga: 15000, aktifAwal: true, cemilan: true, bisaSuhu: false, warna: '#f2c14e',
       resep: [['wadahMakan', 1], ['kentang', 150]] },
-    { id: 'tahu', nama: 'Tahu balado', pendek: 'Tahu Balado', harga: 12000, aktifAwal: true, cemilan: true, bisaSuhu: false, warna: '#d9534f',
+    { id: 'tahu', nama: 'Tahu balado', pendek: 'Tahu Balado', harga: 8000, aktifAwal: true, cemilan: true, bisaSuhu: false, warna: '#d9534f',
       resep: [['wadahMakan', 1], ['tahu', 2]] },
     { id: 'miegoreng', nama: 'Mie goreng sosis telur', pendek: 'Mie Sosis Telur', harga: 18000, aktifAwal: true, cemilan: true, bisaSuhu: false, warna: '#d98a2b',
       resep: [['wadahMakan', 1], ['mie', 1], ['sosisTelur', 1]] },
