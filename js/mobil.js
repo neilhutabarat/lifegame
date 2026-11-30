@@ -181,9 +181,8 @@
     if (!rt) return 'Rute travel tidak ditemukan.';
     var literButuh = rt.km / Math.max(1, m.kml || 12);
     var biayaBbm = Math.round(literButuh * M().hargaBbm(S, m.bbm) / 1000) * 1000;
-    if (S.bank.saldo < biayaBbm && (S.uang.dompet || 0) < biayaBbm) return 'Dana tidak cukup untuk isi bensin perjalanan ' + rt.km + ' km (' + rp(biayaBbm) + ').';
-    if (S.bank.saldo >= biayaBbm) { S.bank.saldo -= biayaBbm; M().catatBank(S, 'Bensin travel ke ' + rt.tujuan, -biayaBbm); }
-    else { S.uang.dompet -= biayaBbm; }
+    var byBbm = g.KK_UANG.bayarPilihan(S, biayaBbm, 'Bensin travel ke ' + rt.tujuan, 'dompet');
+    if (byBbm !== true) return 'Dana tidak cukup untuk isi bensin perjalanan ' + rt.km + ' km (' + rp(biayaBbm) + ').';
     var minP = Math.max(2, kap - 2), rameM = !!(g.KK_DUNIA && g.KK_DUNIA.statusKeramaian && g.KK_DUNIA.statusKeramaian(S).kode === 'rame'), pnp = rameM ? kap : (minP + Math.floor(Math.random() * (kap - minP + 1)));
     var kotor = pnp * rt.ongkos, bersih = kotor - biayaBbm;
     S.bank.saldo += kotor; M().catatBank(S, 'Travel ' + rt.tujuan + ' (' + pnp + ' penumpang)', kotor);

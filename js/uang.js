@@ -201,14 +201,23 @@
       var tn = +(String(m).split(':')[1] || 3);
       return pakaiPaylater(S, jml, ket || 'Belanja PayLater', tn);
     }
-    if (m === 'ewallet' || m === 'qris') {
-      var q = bayarQris(S, jml);
-      if (!q) return 'Saldo Dompet Digital / QRIS tidak cukup (' + rp(tersedia(S)) + ', butuh ' + rp(jml) + ').';
+    /* P97: fallback otomatis. Cash habis -> QRIS/e-wallet -> rekening bank. E-wallet habis -> rekening bank. Kartu kredit & PayLater tidak berpindah. */
+    function bayarBank() {
+      if (!S.bank || S.bank.saldo < jml) return null;
+      S.bank.saldo -= jml;
+      catat(S, ket || 'Pembayaran', -jml);
       return true;
     }
+    if (m === 'ewallet' || m === 'qris') {
+      if (bayarQris(S, jml)) return true;
+      if (bayarBank()) return true;
+      return 'Saldo Dompet Digital / QRIS (' + rp(tersedia(S)) + ') dan rekening ' + bankIni(S).nama + ' (' + rp((S.bank && S.bank.saldo) || 0) + ') tidak cukup untuk ' + rp(jml) + '.';
+    }
     if (m === 'dompet' || m === 'cash') {
-      if (!bayarDompet(S, jml)) return 'Uang tunai (Cash) di dompet tidak cukup (' + rp(dompet(S)) + ', butuh ' + rp(jml) + '). Tarik tunai dulu atau pilih Dompet Digital / Bank / KK / PayLater.';
-      return true;
+      if (bayarDompet(S, jml)) return true;
+      if (bayarQris(S, jml)) return true;
+      if (bayarBank()) return true;
+      return 'Uang tunai, Dompet Digital, dan rekening tidak cukup untuk ' + rp(jml) + ' (cash ' + rp(dompet(S)) + ').';
     }
     if (!S.bank || S.bank.saldo < jml) return 'Saldo rekening ' + bankIni(S).nama + ' tidak cukup (' + rp((S.bank && S.bank.saldo) || 0) + ', butuh ' + rp(jml) + ').';
     S.bank.saldo -= jml;
