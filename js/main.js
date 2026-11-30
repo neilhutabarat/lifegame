@@ -4878,12 +4878,37 @@
       if (trv && trv.ok) { lompatWaktu(trv.menit); hasilAksi(true, trv.teks); } else hasilAksi(trv);
     }
     else if (nama === 'ekspedisi') {
-      var epr = nilai.split('-'), EK = window.KK_EKSPEDISI, ekr = epr[0] === 'ambil' ? EK.ambil(S, epr[1]) : epr[0] === 'pulang' ? EK.pulang(S, false) : epr[0] === 'balik' ? EK.pulang(S, true) : EK.tunggu(S);
-      if (ekr && ekr.ok) { lompatWaktu(ekr.menit); hasilAksi(true, ekr.teks); } else hasilAksi(ekr);
+      var epr = nilai.split('-'), EK = window.KK_EKSPEDISI;
+      if (epr[0] === 'tunggu') { var ekt = EK.tunggu(S); if (ekt && ekt.ok) { lompatWaktu(ekt.menit); hasilAksi(true, ekt.teks); } else hasilAksi(ekt); }
+      else {
+        if (sedangAnimasi()) { toast('Selesaikan perjalanan atau aktivitas saat ini dulu.', 2000); return; }
+        var ekr = EK.berangkat(S, epr[0], epr[1]);
+        if (!ekr || !ekr.ok) hasilAksi(ekr);
+        else {
+          var rcE = ekr.rencana;
+          tutupLembar(); if (R) tutupRacik();
+          S.diri.posisi = 'kedai';
+          S.transit = {
+            ke: 'ekspedisi', ekspedisi: rcE, tujuanNama: rcE.order.nama, asalTitik: rcE.asalT, tujuanTitik: rcE.tujT,
+            medan: null, total: rcE.menit, sisa: rcE.menit, km: Math.round(rcE.km * 10) / 10, ket: ekr.teks, kabar: [], kend: 'mobil',
+            bawaDus: rcE.bawa, bbmTarget: 'mobil', bbmSisa: rcE.bbmAwal, mult: rcE.menit > 360 ? 5 : 4
+          };
+          if (SUARA) SUARA.bunyi('motor');
+          simpan(); perbaruiHUD(true); perbaruiAksi();
+          toast(ekr.teks, 3400);
+          return;
+        }
+      }
     }
     else if (nama === 'angkutan') {
+      if (sedangAnimasi()) { toast('Selesaikan perjalanan atau aktivitas saat ini dulu.', 2000); return; }
       var ang = MOBIL.jalanAngkutan(S, nilai);
-      if (ang && ang.ok) { lompatWaktu(ang.menit); hasilAksi(true, ang.teks); } else hasilAksi(ang);
+      if (ang && ang.ok) {
+        var lkA = OJEK.lokasiSekarang ? OJEK.lokasiSekarang(S) : null, agD = (N.bisnisMobil.angkutan || []).filter(function (x) { return x.id === nilai; })[0];
+        tutupLembar(); if (R) tutupRacik(); S.diri.posisi = 'kedai';
+        S.transit = { ke: 'angkutan', tujuanNama: agD ? agD.nama : 'Jasa angkutan', asalTitik: lkA, tujuanTitik: lkA, total: ang.menit, sisa: ang.menit, km: agD ? agD.km : 10, ket: ang.teks, kabar: [], kend: 'mobil', bawaDus: true, mult: 4 };
+        simpan(); perbaruiHUD(true); perbaruiAksi(); toast('🚚 Berangkat: ' + (agD ? agD.nama : 'jasa angkutan') + '.', 2400);
+      } else hasilAksi(ang);
     }
     else if (nama === 'bayarCicilanMotor') { var bcm = MOTOR.bayarCicilan(S); hasilAksi(bcm && bcm.ok ? true : bcm, bcm && bcm.teks); }
     else if (nama === 'lunasMotor') { var lm = MOTOR.lunasi(S); hasilAksi(lm && lm.ok ? true : lm, lm && lm.ok ? 'Kredit motor lunas, dibayar ' + rupiah(lm.jml) + '.' : ''); }
@@ -5677,6 +5702,17 @@
       else if (T.bbmTarget === 'motor' && S.motor) S.motor.isi = Math.max(0, S.motor.isi - T.bbmSisa);
     }
     S.transit = null;
+    if (T.ke === 'ekspedisi' && T.ekspedisi && window.KK_EKSPEDISI) {
+      window.KK_EKSPEDISI.langkah(S, T, 1);
+      var tbE = window.KK_EKSPEDISI.tiba(S, T);
+      if (tbE.diRumah) { S.diri.posisi = 'kos'; if (OJEK.resetPos) OJEK.resetPos(S, 0, 0); }
+      else { S.diri.posisi = 'kedai'; if (tbE.titik && S.ojek) { S.ojek.lokasi = tbE.titik; S.ojek.pos = { x: 0, y: 0 }; S.ojek.mode = 'mobil'; } }
+      simpan(); perbaruiAksi(); perbaruiHUD(true);
+      toast(tbE.teks + ' Pukul ' + jam(S.menit) + '.', 4200);
+      return;
+    }
+    if (T.ke === 'angkutan') { S.diri.posisi = 'kedai'; simpan(); perbaruiAksi(); perbaruiHUD(true); toast(T.ket, 3600); return; }
+    if (T.ke === 'peta' && window.KK_EKSPEDISI) window.KK_EKSPEDISI.cekTibaRumah(S, T);
     if (T.pindahWilayah && T.tujuanTitik) {
       var tt = T.tujuanTitik;
       var rpDom = (HIDUP && HIDUP.pindahDomisili) ? HIDUP.pindahDomisili(S, tt.kabId, tt.kecId) : null;
@@ -6238,7 +6274,15 @@
     var lokNow = (T.asalTitik && T.tujuanTitik && window.KK_WILAYAH && window.KK_WILAYAH.titikAntara)
       ? window.KK_WILAYAH.titikAntara(T.asalTitik, T.tujuanTitik, u)
       : (u < 0.5 ? (T.asalTitik || (OJEK && OJEK.lokasiSekarang ? OJEK.lokasiSekarang(S) : null)) : (T.tujuanTitik || T.asalTitik));
-    var mdKode = (lokNow && lokNow.medan) || (T.medan && T.medan.kode) || 'kota';
+    var mdKode = (lokNow && lokNow.medan) || (T.medan && T.medan.kode) || 'kota', tierJ = null, temaJ = null, kondJ = '';
+    if (T.ekspedisi && T.ekspedisi.ruasU) { /* kondisi jalan nyata ruas yang sedang dilewati */
+      var rsE = T.ekspedisi.ruasU.filter(function (r) { return u >= r.u0 && u <= r.u1; })[0]; tierJ = 'desa'; temaJ = '';
+      if (rsE) {
+        mdKode = rsE.k === 'tol' || rsE.k === 'laut' ? 'mulus' : rsE.k; temaJ = rsE.tema; kondJ = rsE.k === 'tol' ? 'tol' : '';
+        var kmDariUjung = Math.min(u - rsE.u0, rsE.u1 - u) * (T.km || 1);
+        tierJ = kmDariUjung < 4 ? 'kota' : kmDariUjung < 12 ? 'kabupaten' : 'desa'; /* melintas pusat kota/kabupaten, lalu kampung dan sawah */
+      }
+    }
     var kaki = T.kend === 'kaki';
     var kmh, ikonKondisi = '🛣️', namaKondisi = 'Aspal Perkotaan';
     if (kaki) {
@@ -6254,7 +6298,8 @@
       kmh = T.kend === 'mobil' ? 48 : 38;
     }
     var kondisi = mdKode === 'tanah' ? 'tanah' : mdKode === 'rusak' ? 'rusak' : (mdKode === 'bergelombang' || mdKode === 'perbukitan') ? 'bergelombang' : 'mulus';
-    return { u: u, sisaKm: Math.round(sisaKm * 10) / 10, lokSekarang: lokNow, kmh: kmh, medan: mdKode, kondisi: kondisi, ikonKondisi: ikonKondisi, namaKondisi: namaKondisi };
+    if (T.ekspedisi && kondJ === 'tol') { kondisi = 'tol'; ikonKondisi = '🛣️'; namaKondisi = 'Jalan Tol'; }
+    return { u: u, sisaKm: Math.round(sisaKm * 10) / 10, lokSekarang: lokNow, kmh: kmh, medan: mdKode, kondisi: kondisi, ikonKondisi: ikonKondisi, namaKondisi: namaKondisi, tierJalan: T.ekspedisi ? tierJ : null, temaJalan: T.ekspedisi ? temaJ : null };
   }
   function transitLive() {
     var T = S && S.transit; if (!T) return;
@@ -8972,6 +9017,10 @@
           else if (S.transit.bbmTarget === 'motor' && S.motor) S.motor.isi = Math.max(0, S.motor.isi - kurBbm);
         }
         S.transit.sisa -= dMenit;
+        if (S.transit.ke === 'ekspedisi' && window.KK_EKSPEDISI) {
+          var uEk = 1 - Math.max(0, S.transit.sisa) / Math.max(0.1, S.transit.total), kbEk = window.KK_EKSPEDISI.langkah(S, S.transit, uEk);
+          if (kbEk.length) { toast(kbEk.join(' '), 3600); perbaruiHUD(true); }
+        }
         if (S.transit.sisa <= 0.001) selesaiTransit();
       }
       else if (S.kerjaRun) { S.kerjaRun.sisa -= dMenit; if (S.kerjaRun.sisa <= 0.001) selesaiKerjaRun(); }
@@ -9062,7 +9111,7 @@
     var lewatGambar = !!(lembar && main && (t - (window._tGambarLb || 0)) < 33);
     if (!lewatGambar) window._tGambarLb = t;
     if (!lewatGambar) try {
-      ADEGAN.gambar(main ? { kota: S.kota, tierWilayah: HIDUP ? HIDUP.tierWilayah(S) : 'kota', agama: (S.profil && S.profil.agama) || 'Islam', warnaBaju: HIDUP ? HIDUP.warnaBajuAktif(S) : '#00aa13', biled: !!(S.motor && S.motor.modif && S.motor.modif.biled) || !!(S.mobil && S.mobil.modif && S.mobil.modif.biled), kabutAsap: !!(S.real && S.real.bencana && S.real.bencana.kabutAsap), cuacaInfo: cwNow, faseBulan: moonNow, ramadan: KAL.apakahRamadan(S.hari) > 0, lebaran: KAL.statusLebaran ? KAL.statusLebaran(S.hari) : 0, natal: KAL.apakahNatal ? KAL.apakahNatal(S.hari, S.menit) : false, tahunBaru: KAL.apakahMalamTahunBaru ? KAL.apakahMalamTahunBaru(S.hari, S.menit) : false, evVis: KAL.eventVisual ? KAL.eventVisual(S.hari, S.menit) : null, namaToko: S.namaToko || 'Kopi Kontainer', namaPemain: S.namaPemain || 'Kamu', gender: (S.profil && S.profil.gender) || 'cewek', tampilan: warnaTampilanHex(S.profil && S.profil.tampilan, (S.profil && S.profil.gender) || 'cewek'), punyaJasHujan: DIRI.punyaJasHujan ? DIRI.punyaJasHujan(S) : false, dekorasiAcara: (S.dekorasiAcara && S.hari <= S.dekorasiAcara.sampaiHari) ? S.dekorasiAcara : null, berhentiSewa: !!(S.usaha && S.usaha.berhentiSewa), sakitPemain: !!S.diri.sakit, capekPemain: capekP, hbTinggi: hb >= 75, hamilPemain: !!(S.diri.hamil && S.diri.hamil.terdeteksi), keluargaRumah: kelDiRumah, hbAnim: S.hbRun ? { u: Math.min(1, 1 - S.hbRun.sisa / S.hbRun.total), isLong: !!S.hbRun.isLong, varian: S.hbRun.varian, nama: S.hbRun.nama, nama2: S.hbRun.nama2 || '', gB: S.hbRun.gB, gC: S.hbRun.gC || S.hbRun.gB } : null, kerjaAnim: S.kerjaRun ? { u: Math.min(1, 1 - S.kerjaRun.sisa / S.kerjaRun.total), kantor: S.kerjaRun.kantor, peran: S.kerjaRun.peran, pulang: S.kerjaRun.pulang } : null, aktAnim: S.aktAnim ? { u: Math.min(1, 1 - S.aktAnim.sisa / S.aktAnim.total), jenis: S.aktAnim.jenis, subTipe: S.aktAnim.subTipe || '', subJenis: S.aktAnim.subJenis || '', dest: S.aktAnim.dest, mobil: !!S.aktAnim.mobil, liter: S.aktAnim.liter, ev: !!S.aktAnim.ev, bbmNama: S.aktAnim.bbmNama, warnaMinum: S.aktAnim.warnaMinum, alatMakan: S.aktAnim.alatMakan, tier: S.aktAnim.tier, konsep: S.aktAnim.konsep, temanNama: S.aktAnim.temanNama, pasanganNama: S.aktAnim.pasanganNama, pasanganGender: S.aktAnim.pasanganGender, pasanganTampilan: S.aktAnim.pasanganTampilan, judul: S.aktAnim.judul, sub: S.aktAnim.sub } : null, posisi: S.diri.posisi, transit: S.transit ? { ke: S.transit.ke, u: trInfoAdg ? trInfoAdg.u : (1 - S.transit.sisa / S.transit.total), km: S.transit.km, kend: S.transit.kend, kmh: trInfoAdg ? trInfoAdg.kmh : 38, medan: trInfoAdg ? trInfoAdg.medan : 'kota', kondisi: trInfoAdg ? trInfoAdg.kondisi : 'mulus', lokSekarang: trInfoAdg ? trInfoAdg.lokSekarang : null, mult: S.transit.mult, bawaDus: !!S.transit.bawaDus, pindahWilayah: !!S.transit.pindahWilayah, tujuanNama: S.transit.tujuanNama || '', kantorNama: S.transit.kantorNama || '' } : null, ojek: OJEK.fase(S), travel: TRAVEL.fase(S), motorId: S.motor ? S.motor.id : null, motorWarna: S.motor ? (S.motor.warnaCat || null) : null, mobil: S.mobil && !kendDiLuar('motor') ? { id: S.mobil.id, bentuk: S.mobil.bentuk, warnaCat: S.mobil.warnaCat || null } : null, rumah: S.rumah.jenis === 'rumah' ? S.rumah.tipe : null, hunianId: (S.rumah && S.rumah.hunianId) || 'kos_ac',
+      ADEGAN.gambar(main ? { kota: S.kota, tierWilayah: HIDUP ? HIDUP.tierWilayah(S) : 'kota', agama: (S.profil && S.profil.agama) || 'Islam', warnaBaju: HIDUP ? HIDUP.warnaBajuAktif(S) : '#00aa13', biled: !!(S.motor && S.motor.modif && S.motor.modif.biled) || !!(S.mobil && S.mobil.modif && S.mobil.modif.biled), kabutAsap: !!(S.real && S.real.bencana && S.real.bencana.kabutAsap), cuacaInfo: cwNow, faseBulan: moonNow, ramadan: KAL.apakahRamadan(S.hari) > 0, lebaran: KAL.statusLebaran ? KAL.statusLebaran(S.hari) : 0, natal: KAL.apakahNatal ? KAL.apakahNatal(S.hari, S.menit) : false, tahunBaru: KAL.apakahMalamTahunBaru ? KAL.apakahMalamTahunBaru(S.hari, S.menit) : false, evVis: KAL.eventVisual ? KAL.eventVisual(S.hari, S.menit) : null, namaToko: S.namaToko || 'Kopi Kontainer', namaPemain: S.namaPemain || 'Kamu', gender: (S.profil && S.profil.gender) || 'cewek', tampilan: warnaTampilanHex(S.profil && S.profil.tampilan, (S.profil && S.profil.gender) || 'cewek'), punyaJasHujan: DIRI.punyaJasHujan ? DIRI.punyaJasHujan(S) : false, dekorasiAcara: (S.dekorasiAcara && S.hari <= S.dekorasiAcara.sampaiHari) ? S.dekorasiAcara : null, berhentiSewa: !!(S.usaha && S.usaha.berhentiSewa), sakitPemain: !!S.diri.sakit, capekPemain: capekP, hbTinggi: hb >= 75, hamilPemain: !!(S.diri.hamil && S.diri.hamil.terdeteksi), keluargaRumah: kelDiRumah, hbAnim: S.hbRun ? { u: Math.min(1, 1 - S.hbRun.sisa / S.hbRun.total), isLong: !!S.hbRun.isLong, varian: S.hbRun.varian, nama: S.hbRun.nama, nama2: S.hbRun.nama2 || '', gB: S.hbRun.gB, gC: S.hbRun.gC || S.hbRun.gB } : null, kerjaAnim: S.kerjaRun ? { u: Math.min(1, 1 - S.kerjaRun.sisa / S.kerjaRun.total), kantor: S.kerjaRun.kantor, peran: S.kerjaRun.peran, pulang: S.kerjaRun.pulang } : null, aktAnim: S.aktAnim ? { u: Math.min(1, 1 - S.aktAnim.sisa / S.aktAnim.total), jenis: S.aktAnim.jenis, subTipe: S.aktAnim.subTipe || '', subJenis: S.aktAnim.subJenis || '', dest: S.aktAnim.dest, mobil: !!S.aktAnim.mobil, liter: S.aktAnim.liter, ev: !!S.aktAnim.ev, bbmNama: S.aktAnim.bbmNama, warnaMinum: S.aktAnim.warnaMinum, alatMakan: S.aktAnim.alatMakan, tier: S.aktAnim.tier, konsep: S.aktAnim.konsep, temanNama: S.aktAnim.temanNama, pasanganNama: S.aktAnim.pasanganNama, pasanganGender: S.aktAnim.pasanganGender, pasanganTampilan: S.aktAnim.pasanganTampilan, judul: S.aktAnim.judul, sub: S.aktAnim.sub } : null, posisi: S.diri.posisi, transit: S.transit ? { ke: S.transit.ke, u: trInfoAdg ? trInfoAdg.u : (1 - S.transit.sisa / S.transit.total), km: S.transit.km, kend: S.transit.kend, kmh: trInfoAdg ? trInfoAdg.kmh : 38, medan: trInfoAdg ? trInfoAdg.medan : 'kota', kondisi: trInfoAdg ? trInfoAdg.kondisi : 'mulus', lokSekarang: trInfoAdg ? trInfoAdg.lokSekarang : null, mult: S.transit.mult, bawaDus: !!S.transit.bawaDus, pindahWilayah: !!S.transit.pindahWilayah, tujuanNama: S.transit.tujuanNama || '', kantorNama: S.transit.kantorNama || '', tier: trInfoAdg ? trInfoAdg.tierJalan : null, tema: trInfoAdg ? trInfoAdg.temaJalan : null } : null, ojek: OJEK.fase(S), travel: TRAVEL.fase(S), motorId: S.motor ? S.motor.id : null, motorWarna: S.motor ? (S.motor.warnaCat || null) : null, mobil: S.mobil && !kendDiLuar('motor') ? { id: S.mobil.id, bentuk: S.mobil.bentuk, warnaCat: S.mobil.warnaCat || null } : null, rumah: S.rumah.jenis === 'rumah' ? S.rumah.tipe : null, hunianId: (S.rumah && S.rumah.hunianId) || 'kos_ac',
         pindah: pindahAnim ? { u: (t - pindahAnim.mulai) / 3800, pikap: pindahAnim.pikap, warna: pindahAnim.warna } : null, barang: S.rumah.barang, tidur: !!S.tidurAnim, acNyala: !S.rumah.padam && DIRI.adaAc(S), menit: S.menit, buka: S.fase === 'buka' && !S.tutupSementara, kecepatan: S.kec, jalan: !lembar && S.kec > 0, pembeli: JUAL.semua(), wargaSekitar: (S.diri.posisi !== 'kos' && NPC && NPC.wargaSekitar) ? NPC.wargaSekitar(S) : [], dMenit: dMenit, ruangBawah: ruang, motorParkir: S.motor && !kendDiLuar('mobil') && ANTAR.waktu(S) >= (S.motorSibukSampai || 0) ? S.motor.id : null, staf: stafHadir.length, stafGender: stafHadir.map(function (k) { return k.gender || 'cewek'; }), anakBantu: anakDiKedai, hujan: DUNIA.hujanSekarang(S) ? (S.dunia.cuaca.banjir ? 2 : 1) : 0, kotor: S.dunia.kotor, tier: S.usaha.tier, kayu: USAHA.punya(S, 'kursiKayu'), padam: !USAHA.listrikNyala(S) }
         : { latarAwal: true, namaToko: 'The Driver', menit: 1050, buka: false, kecepatan: 1, jalan: true, pembeli: [], dMenit: 0 }, t);
     } catch (errAdg) { if (window.console && console.error) console.error('ADEGAN.gambar error:', errAdg); }

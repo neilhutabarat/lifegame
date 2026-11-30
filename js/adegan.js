@@ -5278,8 +5278,8 @@
     var st = gambarJalanHD(s, t, dt || 16, {
       kdSusp: (s.ojek && s.ojek.mode === 'mobil') ? s.mobil : (s.motor || s.mobil),
       hor: hor, jalanTop: jalan, kmh: kmh,
-      kondisi: f.kondisi || 'mulus', medan: f.medan || (f.lokSekarang && f.lokSekarang.medan) || '',
-      tier: s.tierWilayah || 'kota', isCar: isCar, vehX: kaki ? null : vehX, vehY: kaki ? null : vehY,
+      kondisi: f.kondisi || 'mulus', medan: f.medan || (f.lokSekarang && f.lokSekarang.medan) || '', tema: f.tema || '',
+      tier: f.tier || s.tierWilayah || 'kota', isCar: isCar, vehX: kaki ? null : vehX, vehY: kaki ? null : vehY,
       frontTireX: kaki ? null : (isCar ? vehX + 26 : vehX + 16),
       rearTireX: kaki ? null : (isCar ? vehX - 26 : vehX - 16),
       tireY: vehY + 4
@@ -5312,6 +5312,8 @@
     var kePulang = f.ke === 'kos';
     var judulTr = f.pindahWilayah ? ('🚚 Pindah ke ' + (f.tujuanNama || 'Wilayah Baru'))
       : f.ke === 'kantor' ? ('🏢 Berangkat ke ' + (f.kantorNama || 'Kantor'))
+      : f.ke === 'ekspedisi' ? ('🚚 Ekspedisi ke ' + (f.tujuanNama || 'kota tujuan'))
+      : f.ke === 'angkutan' ? ('🚚 ' + (f.tujuanNama || 'Jasa angkutan'))
       : f.ke === 'peta' ? ((kaki ? '🚶 ' : f.kend === 'teman' ? '🤝 ' : isCar ? '🚗 ' : '🏍️ ') + (f.tujuanNama || 'Menuju Lokasi'))
       : kePulang ? '🏠 Pulang ke Rumah' : '🏍️ Berangkat Narik';
     teksTengah(judulTr, 178, 15.5);
