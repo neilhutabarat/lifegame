@@ -8059,9 +8059,22 @@
       '<div class="grid-2" style="margin-top:0"><button type="button" class="chip-tombol pilih" style="padding:10px" data-hud="meTime">🚿 Me time (−25–35%)</button><button type="button" class="chip-tombol" style="padding:10px" data-hud="olahraga">🏃 Olahraga (−28% HB)</button></div></div>' +
       '<p class="catatan">Jika dibiarkan penuh (95–100%), tidur jadi gelisah, fokus kerja turun, dan hubungan pasangan menegang. Atasi cepat lewat tombol ❤️ HB, Me Time, atau Olahraga.</p>');
   }
+  /* P105: rincian gym & progres tubuh di popup stamina */
+  function gymRingkasHtml() {
+    var ek = S.eko || {}, tp = (S.profil && S.profil.tampilan) || {}, f = tp.gymFokus || {};
+    var bagian = [['lengan', 'Lengan'], ['dada', 'Dada'], ['bahu', 'Bahu'], ['perut', 'Perut'], ['paha', 'Paha'], ['pinggul', 'Pinggul']];
+    var aktif = (ek.gymSampai || -1) >= S.hari, sisa = Math.max(0, (ek.gymSampai || 0) - S.hari + 1);
+    var rata = bagian.reduce(function (a, b) { return a + (f[b[0]] || 0); }, 0) / bagian.length;
+    return '<h3 class="subjudul">🏋️ Progres Gym & Tubuh</h3><div class="kartu-item" style="display:block;margin-bottom:8px">' +
+      '<div class="ki-top"><span class="ki-tag ' + (aktif ? 'milik' : '') + '">' + (aktif ? 'Member · sisa ' + sisa + ' hari' : 'Belum member / habis') + '</span><span class="ki-tag">' + (ek.gymHari === S.hari ? 'Sudah latihan hari ini' : 'Belum latihan hari ini') + '</span></div>' +
+      '<p class="catatan" style="margin:6px 0">Bentuk tubuh ' + Math.round(rata * 100) + '% sempurna · stamina maks ' + Math.round(KK_STAMINA_MAKS(S)) + '% dari 300%.' + (aktif ? '' : ' Tanpa langganan, progres turun pelan 1% per hari.') + '</p>' +
+      bagian.map(function (b) { var v = Math.round((f[b[0]] || 0) * 100); return '<div style="display:grid;grid-template-columns:62px 1fr 38px;gap:6px;align-items:center;font-size:12px;margin:3px 0"><span>' + b[1] + '</span>' + persenBar(v) + '<b style="text-align:right">' + v + '%</b></div>'; }).join('') +
+      '</div>';
+  }
   function popupStamina(pesan, salah) {
     bukaLembar('hudStamina', kepala('Stamina', Math.round(S.diri.stamina) + '%') + (pesan ? '<p class="racik-pesan ' + (salah ? 'salah' : 'siap') + '">' + esc(pesan) + '</p>' : '') +
-      '<div class="saldo-besar"><small>Stamina</small><b>' + Math.round(S.diri.stamina) + '%</b>' + persenBar(S.diri.stamina) + '</div>' +
+      '<div class="saldo-besar"><small>Stamina (maks ' + Math.round(KK_STAMINA_MAKS(S)) + '%)</small><b>' + Math.round(S.diri.stamina) + '%</b>' + persenBar(Math.min(100, S.diri.stamina / KK_STAMINA_MAKS(S) * 100)) + '</div>' +
+      gymRingkasHtml() +
       '<h3 class="subjudul">☕ Kopi & Minuman Energi</h3><div class="grid-2">' + DIRI.ENERGI.map(function (e) {
         return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag milik">+' + e.stamina + '⚡</span><span class="ki-tag">+' + (e.minum || 8) + '💧</span></div>' +
           '<b>' + esc(e.nama) + '</b><div class="ki-harga">' + rupiahPendek(e.harga) + '</div></div>' +
@@ -8248,7 +8261,7 @@
         bbmNama: N.bbm.nama[r.jenis] || r.jenis,
         judul: r.jenis === 'listrik' ? '⚡ Cas SPKLU Mobil Listrik' : '⛽ Mengisi BBM di SPBU Pertamina',
         sub: 'Petugas SPBU sedang mengisi ' + (N.bbm.nama[r.jenis] || r.jenis) + '...',
-        menit: 8 + (r.jenis !== 'listrik' ? window.KK_TANKI.antreMenit(S, r.jenis) : 0), durDetik: 3.4, pesanAkhir: pesanB
+        menit: (r.jenis !== 'listrik' ? window.KK_TANKI.antreMenit(S, r.jenis, r.liter) : 15 + Math.ceil(r.liter / 1.5)), durDetik: 3.4, pesanAkhir: pesanB
       });
     }
     if (SUARA) SUARA.bunyi('salah'); popupBensin(r, true);
@@ -8265,6 +8278,7 @@
   function barBensin() {
     var pakaiMobil = kendaraanHud() === 'mobil' && !!S.mobil;
     var m = pakaiMobil ? S.mobil : S.motor;
+    if (S.diri && S.diri.posisi === 'kos' && !S.transit && !(S.ojek && S.ojek.online)) return '<span class="bar-mati"><span class="bar-lbl"><span>BBM</span><em>Di rumah</em></span><i class="meteran"><i style="width:0%"></i></i></span>';
     if (!m) return '<span data-hud="bensin" class="bisa-tap"><span class="bar-lbl"><span>BBM</span><em>—</em></span><i class="meteran"><i style="width:0%"></i></i></span>';
     var evMobil = pakaiMobil && m.bbm === 'listrik';
     var listrikMtr = !pakaiMobil && m.bbm === 'listrik' && m.jarakPenuh;

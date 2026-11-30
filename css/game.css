@@ -566,3 +566,4 @@ html, body { overflow-x: hidden; max-width: 100%; }
 .meet-info .meet-meta { font-size: 10.5px; font-weight: 800; color: var(--kontainer-tua); margin-top: 2px; }
 .meet-info .meet-bio { font-size: 11px; color: var(--tinta-pudar); font-weight: 700; margin: 4px 0 7px; line-height: 1.32; font-style: italic; }
 .pager-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; padding: 6px 10px; border-radius: 12px; background: rgba(29, 43, 51, .05); font-size: 12px; font-weight: 800; }
+.bar-mati { opacity: .45; filter: grayscale(1); pointer-events: none; }

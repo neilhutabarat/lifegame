@@ -4,7 +4,7 @@
   'use strict';
   var N = g.KK_NYATA, KAL = g.KK_KAL;
   /* turun per jam saat bangun (setelan) */
-  var TURUN = { kenyang: 5, minum: 7, stamina: 4.2 };
+  var TURUN = { kenyang: 2.2, minum: 3.4, stamina: 4.2 }; /* P105: makan 3x sehari, kuat puasa seharian */
 
   function rp(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
   function blnNo(n) { var t = KAL.tgl(n); return t.y * 12 + t.m; }
@@ -784,7 +784,7 @@
     var jamSiang = Math.floor(S.menit % 1440) / 60;
     var terikSiang = jamSiang >= 11 && jamSiang <= 15 && !(g.KK_DUNIA && g.KK_DUNIA.hujanSekarang && g.KK_DUNIA.hujanSekarang(S));
     if (terikSiang && d.posisi !== 'kos' && j > 0) {
-      d.minum = batas(d.minum - 2.4 * j);
+      d.minum = batas(d.minum - 1.2 * j);
       if (S.profil && S.profil.gender === 'cewek' && (!S.kecantikan || S.kecantikan.sunscreenHari !== S.hari) && Math.random() < 0.08 * j) {
         var kcT = siapkanKecantikan(S);
         kcT.mulus = Math.max(25, (kcT.mulus || 65) - 1);
@@ -1326,7 +1326,7 @@
       d.polaBuruk = Math.max(0, (d.polaBuruk || 0) - 1);
     }
     d.bangun = bangunEf;
-    d.kenyang = batas(d.kenyang - jam * 2); d.minum = batas(d.minum - jam * 3);
+    d.kenyang = batas(d.kenyang - jam * 1); d.minum = batas(d.minum - jam * 1.5);
     return { jam: jam, lama: lama, ac: ac, mutu: mutu, gelisah: gelisah, tidakFit: tidakFit, batasStaminaFit: batasStaminaFit, bangunEf: bangunEf, gantiHariTidur: gantiHariTidur };
   }
 

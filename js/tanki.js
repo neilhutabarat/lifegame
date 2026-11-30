@@ -52,10 +52,11 @@
   function hargaSpbu(S, jenis) { return motorModul().hargaBbm(S, jenis); }
   function minPengecer(S, jenis) { return Math.ceil(hargaSpbu(S, jenis) * 1.1 / 100) * 100; }
   function kuotaSpbu(S, mobil) { return mobil ? KUOTA_MOBIL : KUOTA_MOTOR; }
-  /* antre SPBU (menit, berjalan lewat animasi): normal 15-30, saat jenis itu langka 45-75 */
-  function antreMenit(S, jenis) {
+  /* P105: waktu isi realistis = bayar 2 mnt + antre (normal 1-4 mnt, langka 15-30 mnt) + pompa ~12 L/mnt */
+  function antreMenit(S, jenis, liter) {
     var lk = S && jenis && stokJenis(S, jenis) === 'langka';
-    return lk ? 45 + Math.floor(Math.random() * 31) : 15 + Math.floor(Math.random() * 16);
+    var antre = lk ? 15 + Math.floor(Math.random() * 16) : 1 + Math.floor(Math.random() * 4);
+    return 2 + antre + Math.ceil((liter || 0) / 12);
   }
   function faktorJenis(jenis) { return FAKTOR[jenis] || 1; }
 
