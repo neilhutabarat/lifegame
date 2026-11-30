@@ -1082,6 +1082,34 @@
   var BAJU = ['#e0675a', '#3f7fbf', '#7a9e4a', '#e0a33a', '#8a6bb8'];
   var PAYUNG = ['#1f8a80', '#d9443a', '#2f6fb0', '#f2a516', '#7a4fa0'];
   var X_DEPAN = 222, JARAK = 36, KURSI_X = [57, 101, 21], kotakDepan = null;
+  /* P177: sopir ojek duduk di bangku warkop (plastik merah), memegang HP yang menyala, dan kopi di meja kecil */
+  function gambarWarkopSopir(x, yKaki, nowMs) {
+    var up = Math.sin(nowMs / 700) * 0.8;
+    /* bayangan & bangku plastik */
+    cx.fillStyle = 'rgba(0,0,0,.18)'; cx.beginPath(); cx.ellipse(x, yKaki + 2, 16, 4, 0, 0, Math.PI * 2); cx.fill();
+    kotak(x - 9, yKaki - 12, 18, 3, '#c0392b');
+    kotak(x - 8, yKaki - 9, 2, 9, '#8e2a20'); kotak(x + 6, yKaki - 9, 2, 9, '#8e2a20');
+    /* kaki & celana */
+    kotak(x - 7, yKaki - 14, 6, 3, '#33414d'); kotak(x + 1, yKaki - 14, 6, 3, '#33414d');
+    /* badan (kaos hijau ojek) */
+    kotak(x - 7, yKaki - 38 + up, 14, 24, '#16a34a');
+    /* kepala & rambut */
+    bulat(x, yKaki - 46 + up, 7, '#e0b48a');
+    cx.fillStyle = '#2b1d14'; cx.beginPath(); cx.arc(x, yKaki - 48 + up, 7.2, Math.PI, 0); cx.fill();
+    /* tangan kanan memegang HP menyala di depan dada */
+    kotak(x + 5, yKaki - 32 + up, 3, 10, '#16a34a');
+    kotak(x + 7, yKaki - 26 + up, 5, 3, '#e0b48a');
+    var glow = 0.55 + Math.sin(nowMs / 260) * 0.25;
+    cx.save(); cx.globalAlpha = glow; cx.fillStyle = '#7fd3e8'; cx.fillRect(x + 8, yKaki - 33 + up, 4, 7); cx.restore();
+    kotak(x + 7, yKaki - 34 + up, 6, 9, '#222');
+    cx.save(); cx.globalAlpha = 0.25 + glow * 0.3; cx.fillStyle = '#7fd3e8'; cx.beginPath(); cx.arc(x + 10, yKaki - 30 + up, 10, 0, Math.PI * 2); cx.fill(); cx.restore();
+    /* meja kecil dengan kopi & uap */
+    kotak(x + 14, yKaki - 16, 16, 3, '#8a6a4a'); kotak(x + 15, yKaki - 13, 2, 13, '#6b4f36'); kotak(x + 25, yKaki - 13, 2, 13, '#6b4f36');
+    kotak(x + 18, yKaki - 22, 7, 6, '#f3f1ea'); kotak(x + 25, yKaki - 20, 2, 3, '#f3f1ea');
+    cx.save(); cx.globalAlpha = 0.5; cx.strokeStyle = '#ffffff'; cx.lineWidth = 1.2;
+    for (var sp = 0; sp < 2; sp++) { var ph = ((nowMs / 900) + sp * 0.5) % 1; cx.beginPath(); cx.moveTo(x + 20 + sp * 3, yKaki - 24 - ph * 8); cx.lineTo(x + 21 + sp * 3, yKaki - 28 - ph * 8); cx.stroke(); }
+    cx.restore();
+  }
   function gambarOrang(o, yKaki, t, menit, hujan) {
     var x = o.x, jalan = Math.abs(o.x - o.tx) > 1.5, duduk = o.keadaan === 'duduk' && !jalan;
     var bawaPayung = !!(hujan && !duduk && o.jenis !== 'ojol');
@@ -6151,20 +6179,15 @@
       gambarMotorKu(0, 0, s.motorParkir, { kiri: true, warnaCat: s.motorWarna }, t);
       cx.restore();
     }
-    /* P175 (animasi mangkal): saat standby menunggu order — cincin radar memancar dari kendaraan + gelembung 'menunggu' berdenyut */
+    /* P177 (animasi mangkal): saat standby menunggu order, sopir duduk di bangku warkop sambil main HP & menyeruput kopi; cincin radar memancar dari kendaraan */
     if (carStandby || motorStandby) {
-      var mkX = carStandby ? 260 : 206, mkY = carStandby ? jalan + 44 : jalan + 24, ms = (new Date().getTime() % 2400) / 2400;
+      var nowMk = new Date().getTime(), mkX = carStandby ? 260 : 206, mkY = carStandby ? jalan + 44 : jalan + 24;
       for (var mr = 0; mr < 2; mr++) {
-        var fase = (ms + mr * 0.5) % 1, rr = 18 + fase * 46;
-        cx.save(); cx.globalAlpha = (1 - fase) * 0.55; cx.strokeStyle = '#22c55e'; cx.lineWidth = 2.5;
+        var fase = ((nowMk / 2400) + mr * 0.5) % 1, rr = 18 + fase * 46;
+        cx.save(); cx.globalAlpha = (1 - fase) * 0.45; cx.strokeStyle = '#22c55e'; cx.lineWidth = 2.5;
         cx.beginPath(); cx.ellipse(mkX, mkY + 6, rr * 1.5, rr * 0.55, 0, 0, Math.PI * 2); cx.stroke(); cx.restore();
       }
-      var gelWaktu = Math.floor(new Date().getTime() / 380) % 4, titikTxt = '.'.repeat(gelWaktu);
-      var gx = mkX + 34, gy = mkY - 52 + Math.sin(new Date().getTime() / 300) * 2;
-      cx.save(); cx.globalAlpha = 0.94; cx.fillStyle = '#ffffff'; cx.strokeStyle = '#16a34a'; cx.lineWidth = 2;
-      cx.beginPath(); cx.roundRect ? cx.roundRect(gx - 46, gy - 13, 92, 24, 12) : cx.rect(gx - 46, gy - 13, 92, 24); cx.fill(); cx.stroke();
-      cx.fillStyle = '#166534'; cx.font = '700 12px "Nunito", system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-      cx.fillText('Menunggu order' + titikTxt, gx, gy); cx.restore();
+      gambarWarkopSopir(140, yKaki - 2, nowMk);
     }
     anim.motor.forEach(function (mt) { gambarMotor(mt, jalan, m, t); });
     pencahayaanLuar(m, t, jalan, null, null);
