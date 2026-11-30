@@ -583,3 +583,31 @@ html, body { overflow-x: hidden; max-width: 100%; }
 .uang span:nth-child(4) b { color: #0f766e; }
 .chips { gap: 5px; }
 .chips .chip { font-size: 10.5px; font-weight: 700; padding: 3px 9px; border: 0; border-radius: 999px; box-shadow: none; }
+
+/* ---------- P158: tampilan gaya One UI — permukaan terang berlapis, sudut membulat besar, tombol pil, bayangan lembut ---------- */
+:root { --panel: #f4f5f8; --panel-garis: rgba(15, 23, 42, .08); --tinta: #17202a; --tinta-pudar: #6b7785; --one-kartu: #ffffff; --one-aksen: #1f8a80; }
+.lembar-isi { background: var(--panel); border-radius: 30px 30px 0 0; padding-top: 14px; box-shadow: 0 -10px 30px -18px rgba(15, 23, 42, .35); }
+.pegangan { width: 40px; height: 5px; border-radius: 999px; background: rgba(15, 23, 42, .18); margin: 0 auto 10px; }
+.kartu-item, .kartu { background: var(--one-kartu); border: 0; border-radius: 20px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 4px 14px -8px rgba(15, 23, 42, .18); }
+.kartu-item b { font-weight: 700; }
+.aksi { border-radius: 999px; box-shadow: 0 2px 8px -3px rgba(15, 23, 42, .3); font-weight: 700; letter-spacing: .1px; transition: transform .12s ease, filter .12s ease; }
+.aksi:active { transform: scale(.98); filter: brightness(.97); }
+.chip-tombol { border-radius: 999px; background: #eceff3; color: var(--tinta); font-weight: 700; border: 0; padding: 8px 15px; transition: background .15s ease, transform .12s ease; }
+.chip-tombol:active { transform: scale(.97); }
+.chip-tombol.pilih { background: var(--one-aksen); color: #fff; box-shadow: 0 2px 8px -3px rgba(31, 138, 128, .55); }
+.chip-tombol.bahaya-kecil { background: #fde7e5; color: #c2362d; }
+.tombol-lain { border-radius: 999px; }
+.nav-btn { border-radius: 20px; background: rgba(255, 255, 255, .92); border: 0; box-shadow: 0 2px 10px -6px rgba(15, 23, 42, .35); }
+.nav-btn.aktif, .nav-btn[aria-pressed="true"] { background: var(--one-aksen); color: #fff; }
+.hp-app i { border-radius: 20px; box-shadow: 0 4px 12px -6px rgba(15, 23, 42, .35); }
+.meteran { height: 8px; border-radius: 999px; background: #e2e6ec; margin-top: 8px; }
+.meteran i { border-radius: 999px; }
+.bar-lbl { font-weight: 600; }
+.bar-lbl em { font-style: normal; font-weight: 700; color: var(--tinta-pudar); }
+.input-teks { border-radius: 14px; border: 0; background: #fff; box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .08); }
+.catatan { color: var(--tinta-pudar); }
+.subjudul { font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--tinta); }
+.chip { border-radius: 999px; }
+.kepala-lembar h2 { font-size: 20px; font-weight: 800; letter-spacing: -.2px; font-family: var(--font-isi); overflow-wrap: anywhere; }
+.kepala-lembar p { font-weight: 600; font-size: 11.5px; }
+.kepala-lembar { margin-bottom: 14px; }
