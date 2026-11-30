@@ -889,9 +889,10 @@
     }
     /* 10. Pergantian Tahun: Inflasi 3–5%, Pemilu/UMK, & Usia Orang Tua + Warisan MAKS 2x (1x Ayah, 1x Ibu) */
     if (tB.y !== tL.y) {
-      var infBaru = 0.032 + Math.random() * 0.018;
+      var SJ = g.KK_SEJARAH, infNyata = SJ ? SJ.inflasiTahun(tB.y - 1) : null, umpNyata = SJ ? SJ.umpTahun(tB.y) : null;
+      var infBaru = infNyata != null ? infNyata : 0.025 + Math.random() * 0.01;
       e.inflasi = Math.round((e.inflasi || 1) * (1 + infBaru) * 1000) / 1000;
-      var naikUmk = 0.04 + Math.random() * 0.035;
+      var naikUmk = umpNyata != null ? umpNyata : 0.04 + Math.random() * 0.03;
       e.umkMult = Math.round((e.umkMult || 1) * (1 + naikUmk) * 1000) / 1000;
       kabar.push('📊 Ekonomi ' + tB.y + ': Inflasi tahunan +' + (infBaru * 100).toFixed(1) + '% & UMK resmi naik +' + (naikUmk * 100).toFixed(1) + '%!');
       if (tB.y % 5 === 4 || tB.y % 5 === 0) {

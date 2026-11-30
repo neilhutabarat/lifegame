@@ -47,6 +47,8 @@
   function jumlah(S) { return S.armadaMotor ? S.armadaMotor.length : (S.motor ? 1 : 0); }
   function hargaBbm(S, jenis) {
     if (jenis === 'listrik') return R.tarifListrik;
+    var hs = g.KK_SEJARAH ? g.KK_SEJARAH.bbm(S.hari, jenis, wilayah(S)) : null;
+    if (hs) return hs; /* harga nyata sesuai tanggal game (P180) */
     if (jenis === 'solar') return N.solar;
     var h = N.bbm[wilayah(S)][jenis];
     return jenis === 'pertalite' ? h : Math.round(h * (S.bbmFaktor[jenis] || 1) / 50) * 50;
@@ -350,7 +352,7 @@
   function gantiHari(S, nLama, nBaru) {
     var kabar = [], tB = KAL.tgl(nBaru);
     if (tB.d === 1) {
-      ['pertamax', 'turbo'].forEach(function (j) { S.bbmFaktor[j] = Math.max(0.9, Math.min(1.15, S.bbmFaktor[j] * (1 + (Math.random() - 0.5) * 0.06))); });
+      if (!(g.KK_SEJARAH && nBaru <= g.KK_SEJARAH.AKHIR_NYATA)) ['pertamax', 'turbo'].forEach(function (j) { S.bbmFaktor[j] = Math.max(0.9, Math.min(1.15, S.bbmFaktor[j] * (1 + (Math.random() - 0.5) * 0.06))); });
       kabar.push('Harga Pertamax bulan ini ' + rp(hargaBbm(S, 'pertamax')) + ' per liter.');
     }
     if (Math.floor(nBaru / 7) !== S.pasarBekas.minggu) bekasBaru(S);
