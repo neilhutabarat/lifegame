@@ -6385,9 +6385,10 @@
       var lautTot = !!(j.laut || desaPulau);
       var biayaBbm = (cara === 'jalan' || cara === 'teman') ? 0 : Math.round((kmTot / kml) * hBbm);
       var biayaFeri = (j.laut ? (cara === 'mobil' ? (j.kapalMobil || 250000) : Math.round((j.kapalOrang || 60000) * 1.4)) : 0) + (desaPulau ? (cara === 'mobil' ? 180000 : 45000) : 0);
-      var totalBiaya = biayaBbm + (j.tol || 0) + biayaFeri;
+      var tolPakai = cara === 'mobil' ? (j.tol || 0) : 0; /* motor, jalan kaki & dijemput tidak lewat tol */
+      var totalBiaya = biayaBbm + tolPakai + biayaFeri;
       var jamEst = (j.laut ? (j.ruas.reduce(function (a, r) { return a + (r.laut ? (r.jam || 4) + 1 : r.km / 48); }, 0)) : (j.km / 48)) + (extraDesaKm / 40) + (desaPulau ? 1.5 : 0);
-      return { km: kmTot, laut: lautTot, label: j.label, viaTeks: j.viaTeks, biayaBbm: biayaBbm, biayaFeri: biayaFeri, tol: j.tol || 0, totalBiaya: totalBiaya, jamEst: jamEst };
+      return { km: kmTot, laut: lautTot, label: j.label, viaTeks: j.viaTeks, biayaBbm: biayaBbm, biayaFeri: biayaFeri, tol: tolPakai, totalBiaya: totalBiaya, jamEst: jamEst };
     });
     var minBiaya = Math.min.apply(null, opsi.map(function (o) { return o.totalBiaya; }));
     var minJam = Math.min.apply(null, opsi.map(function (o) { return o.jamEst; }));
