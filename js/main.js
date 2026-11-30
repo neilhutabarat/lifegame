@@ -5728,8 +5728,11 @@
   }
   /* ---------- diri: kos, makan, tidur ---------- */
   function kepalaMasuk() { return S.staf.some(function (k) { return !k.cabang && k.tugas.indexOf('kepala') >= 0 && STAF.masuk(S, k); }); }
-  function sedangMenyetir() { return !!(S && (S.transit || (S.kerjaSupir && S.kerjaSupir.fase)) && !(S.hbRun || S.kerjaRun || S.aktAnim)); }
+  function sedangMenyetir() { return !!(S && S.transit && !(S.hbRun || S.kerjaRun || S.aktAnim)); }
+  /* P199: bongkar muat di gudang (fase kerja supir) = jeda di tempat, jadi kebutuhan dasar boleh dipenuhi */
+  function sedangBongkarMuat() { return !!(S && S.kerjaSupir && S.kerjaSupir.fase && !(S.transit || S.hbRun || S.kerjaRun || S.aktAnim)); }
   var AMAN_SAAT_JALAN = { menuKarakter: 1, makan: 1, merokok: 1, lainnya: 1, bensinHud: 1, bukaKeuanganCepat: 1, bukaP3k: 1, pakaiP3k: 1, tutup: 1, topupEtoll: 1, riwayatHb: 1, profilNpc: 1 };
+  var AMAN_SAAT_BONGKAR = { menuKarakter: 1, makan: 1, merokok: 1, lainnya: 1, bensinHud: 1, bukaKeuanganCepat: 1, bukaP3k: 1, pakaiP3k: 1, tutup: 1, topupEtoll: 1, riwayatHb: 1, profilNpc: 1, mandi: 1, buangAir: 1, app: 1, lemari: 1, pakaiBaju: 1, cobaBaju: 1, lemariTab: 1 };
   function sedangAnimasi() { return !!(S && (S.transit || S.hbRun || S.kerjaRun || S.aktAnim || (S.kerjaSupir && S.kerjaSupir.fase))); }
   function pindah(ke, paksaHome) {
     if (S.hbRun) return toast('Sedang berdua, tunggu sebentar.', 1600);
@@ -5950,6 +5953,12 @@
   }
   function mulaiAktAnim(cfg) {
     if (!S || !cfg) return;
+    /* P199: saat bongkar muat, kebutuhan dasar (WC, mandi, makan, minum) langsung terpenuhi tanpa scene tersendiri */
+    if (sedangBongkarMuat() && /^(mandi|wc|makan|minum)$/.test(cfg.jenis || '')) {
+      tutupLembar(); simpan(); perbaruiHUD(true);
+      toast(cfg.pesanAkhir || cfg.judul || 'Selesai.', 2800);
+      return;
+    }
     /* P151: ingat APK asal (HP) sebelum lembar ditutup, supaya setelah animasi kembali ke APK yang sama */
     var asalHpAnim = (lembar === 'hp' && app && app.nama) ? app.nama : '';
     tutupLembar();
@@ -7464,6 +7473,8 @@
     var r;
     /* P199: saat menyetir (narik / antar barang kerja) menu Aksi tetap bisa dibuka, tapi hanya aksi ringan yang jalan */
     if (sedangMenyetir() && !AMAN_SAAT_JALAN[nama]) return toast('Lagi di perjalanan, tunggu sampai tiba dulu.', 1800);
+    if (sedangBongkarMuat() && !AMAN_SAAT_BONGKAR[nama]) return toast('Lagi bongkar muat, selesaikan dulu pekerjaannya.', 1800);
+    if (sedangBongkarMuat() && nama === 'app' && nilai !== 'makan' && nilai !== 'apotek') return toast('Lagi bongkar muat, selesaikan dulu pekerjaannya.', 1800);
     if (nama !== 'lainnya' && nama !== 'bangun') {
       aksiCepatBuka = false;
       if ($('kos-aksi')) $('kos-aksi').hidden = true;
@@ -9493,7 +9504,7 @@
     /* P143: shortcut Aksi di bar — membuka menu yang sama dengan tap karakter */
     if ($('b-karakter')) $('b-karakter').onclick = function () {
       if (!S) return;
-      if (sedangAnimasi() && !sedangMenyetir()) return toast('Lagi sibuk, tunggu aktivitasnya selesai dulu.', 1600);
+      if (sedangAnimasi() && !sedangMenyetir() && !sedangBongkarMuat()) return toast('Lagi sibuk, tunggu aktivitasnya selesai dulu.', 1600);
       aksiCepatBuka = false; app.pesan = '';
       bukaAksiKarakterRumah();
     };
