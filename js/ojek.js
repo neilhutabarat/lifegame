@@ -454,6 +454,8 @@
   /* dipanggil tiap langkah waktu saat online. Hasil: kabar (teks) */
   function jalan(S, dMenit) {
     var o = S.ojek; if (!o.online) return [];
+    /* P115: saat isi BBM, antaran berhenti dulu (waktu, jarak, dan BBM trip tidak berjalan) */
+    if (o.trip && S.aktAnim && S.aktAnim.jenis === 'spbu') return [];
     if (o.trip) {
       var tr = o.trip;
       if (tr.bbmSisa > 0 && tr.bbmTarget && tr.total > 0) {

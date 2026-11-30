@@ -537,6 +537,58 @@
     S.hp.cas = false;
     return { ok: true, menit: menit, teks: '🔌 Singgah 30 menit cas HP di toko/pangkalan (+' + Math.round(naik) + '% → ' + Math.round(S.hp.baterai) + '%).' };
   }
+  /* P115: singgah ngopi di warung sambil ngecas (Rp10rb/jam). 2+ charger = HP dan PB dicas terpisah; 1 charger = diakali berantai charger -> PB -> HP (HP duluan, sisanya masuk PB, ada rugi daya) */
+  function casWarung(S, jam) {
+    if (!S.hp) return 'HP belum siap.';
+    if (S.ojek && S.ojek.trip) return 'Tidak bisa singgah ngecas saat sedang mengantar penumpang! Selesaikan order dulu atau pakai Power Bank.';
+    jam = jam === 2 ? 2 : 1;
+    siapkanCharger(S);
+    var chs = Object.keys(S.hp.chargerMilik || {}).map(chargerModel).filter(Boolean);
+    if (!chs.length) return 'Belum punya charger! Beli adaptor & kabel di Toko Charger dulu.';
+    var hm = hpAktif(S), mah = (hm && hm.mah) || 5000, hpW = (hm && hm.watt) || 10, pHp = portHp(hm);
+    var pbIds = Object.keys(S.hp.pbMilik || {}).filter(function (id) { return pbModel(id) && S.hp.pbMilik[id]; });
+    pbIds.forEach(function (id) { var st = S.hp.pbMilik[id], pm = pbModel(id); if (typeof st.sisaMah !== 'number' || isNaN(st.sisaMah)) st.sisaMah = pm.mah; });
+    var pbButuh = pbIds.some(function (id) { return S.hp.pbMilik[id].sisaMah < pbModel(id).mah - 1; });
+    if ((S.hp.baterai || 0) >= 98 && !pbButuh) return 'HP dan Power Bank sudah penuh.';
+    var cocok = chs.filter(function (c) { return c.port === pHp; })[0] || null;
+    if (!cocok && !pbIds.length) return 'Port tidak cocok! ' + hm.nama + ' memakai port ' + labelPort(pHp) + ' dan kamu belum punya Power Bank untuk diakali. Beli charger yang cocok dulu.';
+    var biaya = 10000 * jam;
+    var by = g.KK_UANG.bayarPilihan(S, biaya, 'Ngopi & cas di warung ' + jam + ' jam', S._metodeBayar || 'dompet');
+    if (by !== true) return by;
+    if (S.hariIni) S.hariIni.pribadi = (S.hariIni.pribadi || 0) + biaya;
+    var cadangan = chs.filter(function (c) { return c !== cocok; })[0] || null;
+    var mode = (chs.length >= 2 && cocok && pbIds.length) ? 'terpisah' : (pbIds.length ? 'rantai' : 'langsung');
+    var wMaks = chs.reduce(function (m, c) { return Math.max(m, c.watt || 5); }, 5);
+    var bh = bhHpAktif(S, hm.id), whBat = Math.max(5, (mah * (bh / 100)) * 3.85 / 1000);
+    var bat0 = S.hp.baterai || 0, pb0 = pbIds.reduce(function (t, id) { return t + S.hp.pbMilik[id].sisaMah; }, 0);
+    function isiPb(wh) {
+      pbIds.forEach(function (id) {
+        var st = S.hp.pbMilik[id], pm = pbModel(id), ruang = pm.mah - st.sisaMah; if (ruang <= 0 || wh <= 0) return;
+        var tambah = Math.min(ruang, wh * 1000 / 3.85 * 0.85); st.sisaMah += tambah; wh -= tambah * 3.85 / 1000 / 0.85;
+      });
+    }
+    var langkah = 6 * jam, dtH = 1 / 6;
+    for (var i = 0; i < langkah; i++) {
+      var kurva = S.hp.baterai >= 80 ? 0.58 : 0.86, perlu = whBat * (100 - S.hp.baterai) / 100;
+      if (mode === 'langsung') {
+        var wd = Math.min(hpW, cocok.watt || 5) * kurva * dtH; var ambil = Math.min(perlu, wd);
+        S.hp.baterai = Math.min(100, S.hp.baterai + ambil / whBat * 100);
+      } else if (mode === 'terpisah') {
+        var wd2 = Math.min(hpW, cocok.watt || 5) * kurva * dtH; var ambil2 = Math.min(perlu, wd2);
+        S.hp.baterai = Math.min(100, S.hp.baterai + ambil2 / whBat * 100);
+        if (cadangan) isiPb((cadangan.watt || 5) * 0.86 * dtH);
+      } else {
+        var anggaran = wMaks * 0.86 * dtH;
+        var masuk = Math.min(perlu, anggaran * 0.8, hpW * dtH);
+        S.hp.baterai = Math.min(100, S.hp.baterai + masuk / whBat * 100);
+        isiPb(Math.max(0, anggaran - masuk / 0.8));
+      }
+    }
+    S.hp.cas = false;
+    var pb1 = pbIds.reduce(function (t, id) { return t + S.hp.pbMilik[id].sisaMah; }, 0);
+    var ket = mode === 'terpisah' ? 'dua charger: HP dan Power Bank dicas bersamaan' : mode === 'rantai' ? 'satu charger diakali: charger → Power Bank → HP' : 'charger langsung ke HP';
+    return { ok: true, menit: jam * 60, teks: '☕ Ngopi ' + jam + ' jam di warung sambil ngecas (' + rp(biaya) + ', ' + ket + '). HP ' + Math.round(bat0) + '% → ' + Math.round(S.hp.baterai) + '%' + (pbIds.length ? '; Power Bank +' + Math.round(pb1 - pb0).toLocaleString('id-ID') + ' mAh.' : '.') };
+  }
   function apkModel(id) { return (N.apkHp || []).filter(function (x) { return x.id === id; })[0]; }
   function hpAktif(S) { return gadgetModel(S.hp && S.hp.id) || gadgetModel('redmi12c'); }
   function adaWifi(S) {
@@ -4862,7 +4914,7 @@
     konsolModel: konsolModel, gameModel: gameModel, punyaKonsol: punyaKonsol, adaKonsol: adaKonsol, bisaMainGame: bisaMainGame,
     beliKonsol: beliKonsol, nilaiJualKonsol: nilaiJualKonsol, jualKonsol: jualKonsol, beliGame: beliGame, nilaiJualGame: nilaiJualGame, jualGame: jualGame,
     gadgetModel: gadgetModel, BRAND_HP_RESMI: BRAND_HP_RESMI, merekHpResmi: merekHpResmi, chargerModel: chargerModel, portHp: portHp, labelPort: labelPort, maAktifHp: maAktifHp, bhHpAktif: bhHpAktif, estimasiJamHp: estimasiJamHp, siapkanCharger: siapkanCharger, chargerAktif: chargerAktif, wattCasEfektif: wattCasEfektif, beliCharger: beliCharger, pakaiCharger: pakaiCharger, jualCharger: jualCharger, acakPasarHpSecond: acakPasarHpSecond, beliHpSecond: beliHpSecond,
-    pbModel: pbModel, pbDipakaiList: pbDipakaiList, pbRingkasan: pbRingkasan, pbAktifInfo: pbAktifInfo, beliPowerBank: beliPowerBank, pakaiPowerBank: pakaiPowerBank, togglePowerBank: togglePowerBank, togglePasangPbUnit: togglePasangPbUnit, toggleCasPowerBank: toggleCasPowerBank, toggleAutoCasPb: toggleAutoCasPb, nilaiJualPowerBank: nilaiJualPowerBank, jualPowerBank: jualPowerBank, casDiPangkalan: casDiPangkalan, apkModel: apkModel, hpAktif: hpAktif, adaWifi: adaWifi, pakaiKuota: pakaiKuota, toggleCasHp: toggleCasHp,
+    pbModel: pbModel, pbDipakaiList: pbDipakaiList, pbRingkasan: pbRingkasan, pbAktifInfo: pbAktifInfo, beliPowerBank: beliPowerBank, pakaiPowerBank: pakaiPowerBank, togglePowerBank: togglePowerBank, togglePasangPbUnit: togglePasangPbUnit, toggleCasPowerBank: toggleCasPowerBank, toggleAutoCasPb: toggleAutoCasPb, nilaiJualPowerBank: nilaiJualPowerBank, jualPowerBank: jualPowerBank, casDiPangkalan: casDiPangkalan, casWarung: casWarung, apkModel: apkModel, hpAktif: hpAktif, adaWifi: adaWifi, pakaiKuota: pakaiKuota, toggleCasHp: toggleCasHp,
     beliPulsa: beliPulsa, beliKuota: beliKuota, toggleWifiRumah: toggleWifiRumah, infoStorageHp: infoStorageHp,
     beliGadget: beliGadget, pakaiHp: pakaiHp, nilaiJualGadget: nilaiJualGadget, jualGadget: jualGadget, instalApk: instalApk, hapusApk: hapusApk, mainGameHp: mainGameHp,
     adalahPasangan: adalahPasangan, adalahIpar: adalahIpar, daftarPasangan: daftarPasangan, pasanganAktif: pasanganAktif, labelPeran: labelPeran,

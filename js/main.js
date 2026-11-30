@@ -5976,7 +5976,7 @@
     }, 3800);
   }
   /* ngojek */
-  var panelKunci = '', tawaranUmur = 0;
+  var panelKunci = '', tawaranUmur = 0; var tawaranBunyi = null;
   /* P113: di luar daerah hanya kendaraan yang sedang dibawa yang tampil di adegan (mobil: motor tidak ikut, dan sebaliknya) */
   function kendDiLuar(jenis) {
     if (!S || !S.ojek || !S.diri || S.diri.posisi !== 'kedai') return false;
@@ -7865,7 +7865,7 @@
     bukaLembar('hudHp', kepala('Baterai HP & Power Bank', hm.nama) + (pesan ? '<p class="racik-pesan ' + (salah ? 'salah' : 'siap') + '">' + esc(pesan) + '</p>' : '') +
       '<div class="saldo-besar" style="background:#1e88e5"><small>' + (cas ? '⚡ Sedang mengisi' : pbSum.jumlah > 0 ? '🔋 Disuplai ' + pbSum.jumlah + ' Power Bank' : '🔋 Baterai') + ' · charger ' + hm.watt + 'W · ' + hm.mah + ' mAh</small><b>' + bat + '%</b>' + persenBar(bat) + '</div>' +
       '<div class="chip-baris" style="margin-top:10px">' +
-      (diLuar ? '<button type="button" class="aksi" data-hud="casPangkalan">🔌 Cas HP di Toko / Pangkalan (Singgah 30 mnt)</button>' : '<button type="button" class="aksi" data-hud="casHp">' + (cas ? 'Cabut charger' : 'Colok charger ' + hm.watt + 'W') + '</button>') +
+      (diLuar ? '<button type="button" class="aksi" data-hud="casWarung:1">☕ Ngopi & Cas di Warung 1 jam (Rp10rb)</button><button type="button" class="aksi" data-hud="casWarung:2">☕ Ngopi & Cas 2 jam (Rp20rb)</button>' : '<button type="button" class="aksi" data-hud="casHp">' + (cas ? 'Cabut charger' : 'Colok charger ' + hm.watt + 'W') + '</button>') +
       '</div>' + pbHtml);
   }
   function chipHiburan() {
@@ -8240,6 +8240,17 @@
     var mobil = app.bensinTarget ? (app.bensinTarget === 'mobil' && !!S.mobil) : (jenisKendaraanJalan() === 'mobil');
     if (nama.indexOf('tanki') === 0 || nama === 'warungBeli') return aksiTanki(nama, nilai);
     if (nama === 'casHp') { var rc = DIRI.toggleCasHp(S); var okC = !!(rc && rc.ok); if (okC) { if (SUARA) SUARA.bunyi('cas'); simpan(); perbaruiHUD(true); } return popupHp(okC ? rc.teks : rc, !okC); }
+    if (nama === 'casWarung') {
+      var jamCw = nilai === '2' ? 2 : 1;
+      return mintaKonfirmBayar('Ngopi & cas di warung ' + jamCw + ' jam', 10000 * jamCw, function (metode) {
+        S._metodeBayar = metode;
+        try {
+          var rcw = DIRI.casWarung(S, jamCw);
+          if (rcw && rcw.ok) { if (SUARA) SUARA.bunyi('cas'); lompatWaktu(rcw.menit); simpan(); perbaruiHUD(true); return popupHp(rcw.teks, false); }
+          return popupHp(rcw, true);
+        } finally { delete S._metodeBayar; }
+      });
+    }
     if (nama === 'casPangkalan') { var rcpk = DIRI.casDiPangkalan(S); if (rcpk && rcpk.ok) { if (SUARA) SUARA.bunyi('cas'); lompatWaktu(rcpk.menit); simpan(); perbaruiHUD(true); return popupHp(rcpk.teks, false); } return popupHp(rcpk, true); }
     if (nama === 'togglePb') { var rtp = DIRI.togglePowerBank(S); if (rtp && rtp.ok && SUARA) SUARA.bunyi('cas'); simpan(); perbaruiHUD(true); return popupHp(rtp && rtp.ok ? rtp.teks : rtp, !(rtp && rtp.ok)); }
     if (nama === 'autoCasPb') { var rac = DIRI.toggleAutoCasPb(S); simpan(); perbaruiHUD(true); return popupHp(rac && rac.ok ? rac.teks : rac, false); }
@@ -8862,11 +8873,11 @@
     if (main && S.ojek.online) {
       panelOjek();
       if (S.ojek.tawaran) {
-        if (tawaranUmur === 0 && SUARA) SUARA.bunyi('order');
+        if (tawaranBunyi !== S.ojek.tawaran) { tawaranBunyi = S.ojek.tawaran; if (SUARA) SUARA.bunyi('order'); } /* P115: bunyi sekali per order (tidak berulang saat popup terbuka) */
         if (!lembar && !document.hidden && !animasi) tawaranUmur += dt;
         var sisaT = $('ojek-sisa'); if (sisaT) sisaT.style.width = Math.max(0, 100 - tawaranUmur / 150) + '%';
         if (tawaranUmur > 15000) { OJEK.kedaluwarsa(S); tawaranUmur = 0; toast('Order terlewat.', 1400); }
-      } else tawaranUmur = 0;
+      } else { tawaranUmur = 0; tawaranBunyi = null; }
       if (S.ojek.trip) ojekLive(OJEK.fase(S));
     }
     if (main && SUARA && !lembar && !document.hidden) {
