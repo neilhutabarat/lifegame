@@ -179,10 +179,8 @@
     if (kap < 2) return 'Mobil ini tidak cocok untuk travel penumpang. Pakai MPV, SUV, hatchback, atau sedan.';
     var rt = ruteTravel(S).filter(function (x) { return x.id === ruteId; })[0];
     if (!rt) return 'Rute travel tidak ditemukan.';
-    var literButuh = rt.km / Math.max(1, m.kml || 12);
-    var biayaBbm = Math.round(literButuh * M().hargaBbm(S, m.bbm) / 1000) * 1000;
-    var byBbm = g.KK_UANG.bayarPilihan(S, biayaBbm, 'Bensin travel ke ' + rt.tujuan, 'dompet');
-    if (byBbm !== true) return 'Dana tidak cukup untuk isi bensin perjalanan ' + rt.km + ' km (' + rp(biayaBbm) + ').';
+    /* P99: BBM perjalanan tidak lagi dipotong otomatis; bensin nanti diambil dari stok tanki rumah */
+    var biayaBbm = 0;
     var minP = Math.max(2, kap - 2), rameM = !!(g.KK_DUNIA && g.KK_DUNIA.statusKeramaian && g.KK_DUNIA.statusKeramaian(S).kode === 'rame'), pnp = rameM ? kap : (minP + Math.floor(Math.random() * (kap - minP + 1)));
     var kotor = pnp * rt.ongkos, bersih = kotor - biayaBbm;
     S.bank.saldo += kotor; M().catatBank(S, 'Travel ' + rt.tujuan + ' (' + pnp + ' penumpang)', kotor);

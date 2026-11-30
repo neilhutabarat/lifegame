@@ -125,3 +125,4 @@ P95. Bersih-bersih: hapus 23 foto AG di img/char dan img/rumah (tidak pernah dip
 P96. Rambut cewek: tepi poni & sisi rambut memakai kurva (bukan sudut patah); garis tekstur vertikal diganti satu kilau melengkung ✔
 P97. Pembayaran: cash habis lanjut ke QRIS/e-wallet lalu rekening bank (KK & PayLater tidak berpindah); e-wallet habis lanjut ke rekening; BBM travel memakai helper pembayaran yang sama ✔
 P98. Pop-up pilihan bayar sekarang juga muncul untuk isi BBM dari HUD (mobil & motor): Cash / Dompet Digital / Bank / KK / PayLater ✔
+P99. BBM otomatis dihapus: perjalanan travel tidak lagi memotong biaya BBM; mengojek ke kos tidak lagi mengisi mobil otomatis ✔

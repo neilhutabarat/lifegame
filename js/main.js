@@ -5496,9 +5496,6 @@
     var km = (ke === 'kos' && OJEK.jarakRumah && (S.usaha.berhentiSewa || (S.ojek && S.ojek.pos && (S.ojek.pos.x || S.ojek.pos.y))))
       ? Math.max(0.5, OJEK.jarakRumah(S))
       : (S.rumah.jarak || N.jarakKos), menit, ket, r, kend = 'ojek', bbmDipakai = 0, bbmTarget = null;
-    if (ke === 'kos' && modeSebelum !== 'motor' && MOBIL.siapPakai(S) && !MOBIL.cukup(S, km) && km > 15) {
-      MOBIL.isiBensin(S, S.mobil.bbm, 'penuh');
-    }
     var motorBisa = MOTOR.siapPakai(S) && MOTOR.cukup(S, km), mobilBisa = MOBIL.siapPakai(S) && MOBIL.cukup(S, km);
     var pakaiMobil = mobilBisa && modeSebelum !== 'motor' && (modeSebelum === 'mobil' || DUNIA.hujanSekarang(S) || !motorBisa || km >= 25);
     if (pakaiMobil) {
