@@ -201,3 +201,4 @@ P172. Peta & Pergi: biaya tol hanya ditampilkan/dibayar untuk mobil (motor, jala
 P173. Tol mobil: tarif tol kini dihitung otomatis juga saat tujuan hanya punya 1 jalur (sebelumnya tol lolos tanpa potong saldo E-Toll)
 P174. E-Toll: saldo awal Rp0 (bukan 50rb); tol order GoCar diganti penumpang (tidak lagi memotong untung driver)
 P175. Mode Travel: tol antarkota dipotong dari saldo E-Toll dulu (kurang baru dari kas Travel/bank), tidak lagi gratis
+P176. Ojek: pola permintaan akhir pekan (Jumat +60%, Sabtu +80%, Minggu +100%, Senin–Kamis normal); di Ramadan pengali akhir pekan dikalikan lagi. Animasi radar + gelembung 'Menunggu order' saat mangkal/standby (mobil & motor)

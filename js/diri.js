@@ -3551,9 +3551,9 @@
     return { ok: true, tipe: wObj.id, nama: wObj.nama, menit: 8, teks: '🚽 Selesai buang air di ' + wObj.nama + '! Perut lega & siap lanjut aktivitas.' };
   }
 
-  function faktorPromo(S) {
+  function faktorPromo(S, opsi) {
     /* P82 (Fase A): Mode Promo manual dihapus, diganti Sistem Keramaian Dinamis (Hari Rame / Normal / Sepi) */
-    if (g.KK_DUNIA && g.KK_DUNIA.faktorKeramaian) return g.KK_DUNIA.faktorKeramaian(S);
+    if (g.KK_DUNIA && g.KK_DUNIA.faktorKeramaian) return g.KK_DUNIA.faktorKeramaian(S, opsi);
     if (g.KK_KAL && g.KK_KAL.apakahRamadan && g.KK_KAL.apakahRamadan(S.hari) > 0) return 1.6;
     return 1;
   }

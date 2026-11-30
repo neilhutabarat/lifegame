@@ -161,7 +161,7 @@
     depok: 1, tangerang: 1, bekasi: 1, pekanbaru: 1, denpasar: 1, banjarmasin: 1, pontianak: 1,
     samarinda: 1, balikpapan: 1, batam: 1, yogyakarta: 1, padang: 1, manado: 1, bandarlampung: 1, malang: 1
   };
-  function statusKeramaian(S) {
+  function statusKeramaian(S, opsi) {
     if (!S) return { kode: 'normal', label: 'Normal', ikon: '☀️', faktor: 1, tier: 'kota', lokasiLabel: 'Perkotaan', alasan: 'Aktivitas berjalan normal' };
     var t = KAL.tgl(S.hari || 0);
     var lok = (S.ojek && S.ojek.lokasi) || (S.rumah && S.rumah.wilayah) || null;
@@ -180,8 +180,11 @@
     if (KAL.apakahLibur && KAL.apakahLibur(S.hari)) { mod += 0.25; sebab.push('Hari Libur'); }
     if (t.d >= 25 || t.d <= 3) { mod += 0.22; sebab.push('Tanggal Gajian'); }
     else if (t.d >= 12 && t.d <= 22 && t.dow >= 2 && t.dow <= 4) { mod -= 0.16; sebab.push('Tanggal Tua'); }
-    if (t.dow === 5 || t.dow === 6 || t.dow === 0) { mod += 0.18; sebab.push('Akhir Pekan'); }
-    else if (t.dow === 2 || t.dow === 3) { mod -= 0.08; }
+    /* opsi.tanpaPekan: ojek mengatur sendiri lonjakan Jumat/Sabtu/Minggu, jadi pola hari di sini dilewati */
+    if (!(opsi && opsi.tanpaPekan)) {
+      if (t.dow === 5 || t.dow === 6 || t.dow === 0) { mod += 0.18; sebab.push('Akhir Pekan'); }
+      else if (t.dow === 2 || t.dow === 3) { mod -= 0.08; }
+    }
 
     /* fluktuasi harian deterministik agar hari berganti alami antara rame, normal, dan sepi */
     var seed = (S.hari || 0) * 131 + kabId.length * 17;
@@ -215,8 +218,8 @@
       alasan: lokasiLabel + ' · ' + sebab.slice(0, 2).join(' & ')
     };
   }
-  function faktorKeramaian(S) {
-    return statusKeramaian(S).faktor;
+  function faktorKeramaian(S, opsi) {
+    return statusKeramaian(S, opsi).faktor;
   }
 
   /* ---------- pengali keramaian ---------- */

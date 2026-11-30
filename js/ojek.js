@@ -166,12 +166,17 @@
   function laju(S) {
     var jam = Math.floor(S.menit / 60) % 24, r = PERMINTAAN[jam];
     if (g.KK_DUNIA && g.KK_DUNIA.hujanSekarang(S)) r *= 1.6;
-    if (KAL.apakahLibur(S.hari) || KAL.tgl(S.hari).dow === 0) r *= 0.85;
+    /* P176: pola permintaan akhir pekan — Senin–Kamis normal, Jumat +60%, Sabtu +80%, Minggu +100%; Ramadan mengalikan lagi di akhir pekan */
+    var dowO = KAL.tgl(S.hari).dow, liburO = KAL.apakahLibur(S.hari);
+    if (liburO && dowO !== 0) r *= 0.85;
+    var fPekan = dowO === 5 ? 1.6 : dowO === 6 ? 1.8 : dowO === 0 ? 2 : 1;
+    r *= fPekan;
+    if (fPekan > 1 && KAL.apakahRamadan && KAL.apakahRamadan(S.hari) > 0) r *= fPekan;
     if ((kota(S).zona || 1) === 2) r *= 1.2;
     if (g.KK_WILAYAH && g.KK_WILAYAH.faktorPenduduk) r *= g.KK_WILAYAH.faktorPenduduk(S); /* populasi kota/kabupaten memengaruhi volume order */
     if (g.KK_EKO && g.KK_EKO.infoSinyal) r *= g.KK_EKO.infoSinyal(S).faktorOjol; /* kekuatan sinyal provider SIM di kota vs desa */
     if (g.KK_REAL && g.KK_REAL.faktorEventBudaya) r *= g.KK_REAL.faktorEventBudaya(S); /* event budaya: Cap Go Meh Singkawang +250% dll */
-    r *= g.KK_DIRI.faktorPromo(S); /* promo: +50–80% bila aktif, +100% selama Ramadan */
+    r *= g.KK_DIRI.faktorPromo(S, { tanpaPekan: true }); /* promo/keramaian harian; pola akhir pekan diatur di atas */
     var mudik = statusMudik(S.hari);
     if (mudik === 'mudik') r *= 2.1;
     else if (mudik === 'balik') r *= 1.85;
@@ -565,6 +570,6 @@
     return kabar;
   }
 
-  g.KK_OJEK = { siapkan: siapkan, daftar: daftar, putus: putus, aktif: aktif, tarif: tarif, tarifStandar: tarifStandar, ubahTarif: ubahTarif, bisaOnline: bisaOnline, online: online, offline: offline, batalTrip: batalTrip, buatTawaran: buatTawaran, ambil: ambil, lewati: lewati,
+  g.KK_OJEK = { laju: laju, siapkan: siapkan, daftar: daftar, putus: putus, aktif: aktif, tarif: tarif, tarifStandar: tarifStandar, ubahTarif: ubahTarif, bisaOnline: bisaOnline, online: online, offline: offline, batalTrip: batalTrip, buatTawaran: buatTawaran, ambil: ambil, lewati: lewati,
     kedaluwarsa: kedaluwarsa, lepasTungguSpbu: lepasTungguSpbu, jalan: jalan, fase: fase, kecepatan: kecepatan, lokasiLive: lokasiLive, tarikSaldo: tarikSaldo, gantiHari: gantiHari, platform: platform, lokasiRumah: lokasiRumah, lokasiSekarang: lokasiSekarang, jarakRumah: jarakRumah, resetPos: resetPos, statusMudik: statusMudik, CEPAT_TRIP: CEPAT_TRIP };
 })(window);

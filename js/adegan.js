@@ -6151,6 +6151,21 @@
       gambarMotorKu(0, 0, s.motorParkir, { kiri: true, warnaCat: s.motorWarna }, t);
       cx.restore();
     }
+    /* P175 (animasi mangkal): saat standby menunggu order — cincin radar memancar dari kendaraan + gelembung 'menunggu' berdenyut */
+    if (carStandby || motorStandby) {
+      var mkX = carStandby ? 260 : 206, mkY = carStandby ? jalan + 44 : jalan + 24, ms = (new Date().getTime() % 2400) / 2400;
+      for (var mr = 0; mr < 2; mr++) {
+        var fase = (ms + mr * 0.5) % 1, rr = 18 + fase * 46;
+        cx.save(); cx.globalAlpha = (1 - fase) * 0.55; cx.strokeStyle = '#22c55e'; cx.lineWidth = 2.5;
+        cx.beginPath(); cx.ellipse(mkX, mkY + 6, rr * 1.5, rr * 0.55, 0, 0, Math.PI * 2); cx.stroke(); cx.restore();
+      }
+      var gelWaktu = Math.floor(new Date().getTime() / 380) % 4, titikTxt = '.'.repeat(gelWaktu);
+      var gx = mkX + 34, gy = mkY - 52 + Math.sin(new Date().getTime() / 300) * 2;
+      cx.save(); cx.globalAlpha = 0.94; cx.fillStyle = '#ffffff'; cx.strokeStyle = '#16a34a'; cx.lineWidth = 2;
+      cx.beginPath(); cx.roundRect ? cx.roundRect(gx - 46, gy - 13, 92, 24, 12) : cx.rect(gx - 46, gy - 13, 92, 24); cx.fill(); cx.stroke();
+      cx.fillStyle = '#166534'; cx.font = '700 12px "Nunito", system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillText('Menunggu order' + titikTxt, gx, gy); cx.restore();
+    }
     anim.motor.forEach(function (mt) { gambarMotor(mt, jalan, m, t); });
     pencahayaanLuar(m, t, jalan, null, null);
     gambarHujanRealistis(s, t, jalan, anim.angkat);
