@@ -274,7 +274,8 @@
     return Math.max(m.muat, m.aks.box ? 20 : 0, m.aks.tas ? 12 : 0);
   }
   function telatOli(S) { var m = S.motor; return m ? Math.max(0, m.km - m.kmOli - R.oliKm) : 0; }
-  function telatServis(S) { var m = S.motor; return m ? Math.max(0, m.km - m.kmServis - R.servisKm) : 0; }
+  function servisKmMotor(m) { return m && m.olisamping ? Math.round(R.servisKm * 0.4) : R.servisKm; } /* 2-tak: busi, ring piston, dan kampas kopling lebih cepat habis */
+  function telatServis(S) { var m = S.motor; return m ? Math.max(0, m.km - m.kmServis - servisKmMotor(m)) : 0; }
   function peluangMogok(S) {
     var m = S.motor; if (!m) return 0;
     var p = m.bekas ? { baik: 0.008, sedang: 0.02, kurang: 0.04 }[m.bekas.kondisi] : 0.0015;
@@ -336,7 +337,7 @@
     var kmlM = Math.max(1, m.kml || 45);
     if (m.bbm === 'listrik') m.baterai = Math.max(0, m.baterai - km); else m.isi = Math.max(0, m.isi - km / kmlM * borosGigi(S));
     if (m.olisamping) {
-      var biayaOli2t = Math.round(km / kmlM * 3000 / 100) * 100;
+      var biayaOli2t = Math.round(km / kmlM * 1500 / 100) * 100; /* oli samping campur bensin sekitar Rp1.500 per liter bensin */
       if (biayaOli2t > 0 && bayarTunaiMotor(S, biayaOli2t, 'Oli samping 2-tak ' + m.nama)) S.hariIni.bensin = (S.hariIni.bensin || 0) + biayaOli2t;
     }
     m.km += km;
@@ -345,7 +346,29 @@
       menit += 60; S.hariIni.bengkel = (S.hariIni.bengkel || 0) + bengkel; bayarTunaiMotor(S, bengkel, 'Bengkel motor mogok ' + m.nama);
       kabar.push('Motor mogok di jalan. Ke bengkel ' + rp(bengkel) + ', telat sekitar 1 jam.');
     }
+    /* biaya kecil yang sering muncul: ban bocor dan rantai kendor (lebih sering di motor bekas) */
+    var tuaM = m.bekas ? 2 : 1;
+    if (Math.random() < km * 0.0006 * tuaM) {
+      var tambal = 15000 + Math.floor(Math.random() * 3) * 5000;
+      if (bayarTunaiMotor(S, tambal, 'Tambal ban bocor ' + m.nama)) { S.hariIni.bengkel = (S.hariIni.bengkel || 0) + tambal; menit += 20; kabar.push('Ban bocor kena paku. Tambal ban ' + rp(tambal) + ', telat sekitar 20 menit.'); }
+    } else if (Math.random() < km * 0.0004 * tuaM) {
+      var rantai = 20000 + Math.floor(Math.random() * 3) * 10000;
+      if (bayarTunaiMotor(S, rantai, 'Setel rantai ' + m.nama)) { S.hariIni.bengkel = (S.hariIni.bengkel || 0) + rantai; menit += 15; kabar.push('Rantai kendor. Setel dan lumasi di bengkel ' + rp(rantai) + '.'); }
+    }
     return { ok: true, menit: menit, kabar: kabar };
+  }
+
+  /* motor lama bawaan karakter baru (bekas, km tinggi, 2-tak) */
+  function motorAwal(S, id) {
+    var b = N.motorBekas.filter(function (x) { return x.id === id; })[0]; if (!b) return false;
+    var th = KAL.tgl(S.hari).y, tahun = Math.min(b.tahun[1], b.tahun[0] + 6 + Math.floor(Math.random() * 6));
+    var harga = Math.round((b.min + (b.maks - b.min) * 0.35) / 100000) * 100000;
+    var m = motorBaru({ id: b.id, nama: b.nama.replace(' (bekas)', '') + ' ' + tahun, harga: harga, kml: b.kml, bbm: b.bbm, tangki: b.tangki, muat: b.muat, olisamping: true });
+    var km = 60000 + Math.floor(Math.random() * 30000);
+    m.dibeli = S.hari; m.bekas = { kondisi: 'sedang', tahun: tahun }; m.km = km; m.kmOli = km - 2000; m.kmServis = km - 3000; m.kmBan = km - 20000; m.isi = Math.min(b.tangki, 1.5);
+    m.pajakTempo = S.hari + 120;
+    tambahArmada(S, m);
+    return true;
   }
 
   /* ---------- ganti hari ---------- */
@@ -401,7 +424,7 @@
     return kabar;
   }
 
-  g.KK_MOTOR = { siapkan: siapkan, pilihAktif: pilihAktif, jumlah: jumlah, hargaBbm: hargaBbm, punya: punya, disewakan: disewakan, siapPakai: siapPakai, beliTunai: beliTunai, beliKredit: beliKredit, hitungKredit: hitungKredit,
+  g.KK_MOTOR = { motorAwal: motorAwal, siapkan: siapkan, pilihAktif: pilihAktif, jumlah: jumlah, hargaBbm: hargaBbm, punya: punya, disewakan: disewakan, siapPakai: siapPakai, beliTunai: beliTunai, beliKredit: beliKredit, hitungKredit: hitungKredit,
     beliBekas: beliBekas, isiBensin: isiBensin, rawat: rawat, beliAks: beliAks, bayarPajak: bayarPajak, tagihanPajak: tagihanPajak,
     muatan: muatan, telatOli: telatOli, telatServis: telatServis, telatBan: telatBan, hargaBan: hargaBan, gantiBan: gantiBan, peluangMogok: peluangMogok, cukup: cukup, jalan: jalan, kecepatan: kecepatan, gigi: gigi, kmhGigi: kmhGigi,
     gantiHari: gantiHari, bayarLaci: bayarLaci, RON: RON, nilaiJual: nilaiJual, jual: jual, bayarCicilan: bayarCicilan, lunasi: lunasi, catatBank: catatBank };

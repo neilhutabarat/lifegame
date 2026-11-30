@@ -11,7 +11,7 @@
   function tampilanDefault(gender) {
     return { kulit: 'kuning', rambut: gender === 'cowok' ? 'rapi' : 'panjang', warnaRambut: 'hitam', mata: 'cerah', mulut: 'senyum' };
   }
-  var profilAwal = { nama: '', gender: 'cewek', tglLahir: '1996-05-15', agama: 'Islam', etnis: 'Jawa', pendidikan: 'sma', tampilan: tampilanDefault('cewek') };
+  var profilAwal = { nama: '', gender: 'cewek', tglLahir: '1996-05-15', agama: 'Islam', etnis: 'Jawa', pendidikan: 'sma', motor: 'f1zr', tampilan: tampilanDefault('cewek') };
   var R = null; /* racik yang sedang terbuka: { o: pembeli } */
   var kal = { y: 0, m: 0, pilih: null };
 
@@ -397,7 +397,7 @@
     return d;
   }
   function mulaiBaru(kota, qris, bank) {
-    /* game baru: modal awal bersih tepat Rp5.000.000 (Rp4.850.000 bank + Rp150.000 dompet tunai), mulai Januari 2020 dengan profil lengkap */
+    /* game baru: modal awal Rp2.500.000 (Rp2.350.000 bank + Rp150.000 dompet tunai) + motor lama pilihan, mulai Januari 2020 dengan profil lengkap */
     var nmAwal = (profilAwal.nama || '').trim().slice(0, 24) || 'Driver';
     var gdAwal = profilAwal.gender === 'cowok' ? 'cowok' : 'cewek';
     var prAwal = {
@@ -424,9 +424,10 @@
     S.usaha.lokasi = lokasiDipilih || 'jalan';
     if (modeDriver) S.usaha.berhentiSewa = true; /* mulai sebagai driver: kedai belum disewa, bisa dibuka belakangan di aplikasi Usaha */
     if (S.usaha.lokasi === 'spbu') S.dunia.pesaing.push({ nama: 'Point Coffee', jenis: 'waralaba', rating: 4.5, harga: 18000, jarak: 0.1, promoSampai: -1 });
+    if (MOTOR.motorAwal) MOTOR.motorAwal(S, profilAwal.motor || 'f1zr');
     JUAL.kosongkan(); S.diri.posisi = 'kos'; simpan(); tampil('main');
     if (!S.tutorialSelesai) bukaTutorial(0);
-    else toast('Hari pertama di ' + kotaIni().nama + '. Modal awal Rp5.000.000 siap dipakai!', 3200);
+    else toast('Hari pertama di ' + kotaIni().nama + '. Modal awal Rp2.500.000 dan motor lama siap dipakai!', 3200);
   }
   function lanjut(data) {
     S = lengkapi(data); JUAL.kosongkan();
@@ -1908,7 +1909,7 @@
       segTab('garasiTab', [['motor', '🏍️ Motor (' + armadaM.length + ')'], ['mobil', '🚗 Mobil (' + armadaC.length + ')']], gTab) + pesanApp();
     if (!armadaM.length && !armadaC.length) {
       return html + '<div class="kartu-hero"><small>Garasi masih kosong</small><b>Beli kendaraan pertamamu!</b></div>' +
-        '<p class="catatan">Dengan modal awal Rp5jt, kamu bisa langsung kredit motor (DP mulai Rp1,5jt) di Agen Resmi Motor atau beli motor bekas di Agen Motor Bekas!</p>' +
+        '<p class="catatan">Modal awalmu pas-pasan. Narik ojol dulu dengan motor lama, lalu tukar tambah ke motor 4-tak yang lebih irit lewat kredit di Agen Resmi Motor atau beli bekas di Agen Motor Bekas!</p>' +
         '<div class="subapk-grid dua">' +
         kartuSubApk({ app: 'dealerMotor', warna: '#dc2626', ikon: '🏍️', nama: 'Agen Resmi Motor', sub: 'Kredit DP 10% / Tunai' }) +
         kartuSubApk({ app: 'agenMotorBekas', warna: '#ea580c', ikon: '🛵', nama: 'Agen Motor Bekas', sub: 'Harga Terjangkau' }) +
@@ -6120,7 +6121,7 @@
     {
       ikon: '🚐',
       judul: 'Selamat Datang di The Driver (2020)!',
-      isi: 'Kamu memulai perjalanan hidup di <b>Januari 2020</b> dengan modal awal <b>Rp5.000.000</b> (Rp4.850.000 di rekening bank + Rp150.000 tunai di dompet). Ikuti perkembangan zaman & rilis produk asli dari 2020 ke tahun-tahun berikutnya!'
+      isi: 'Kamu memulai perjalanan hidup di <b>Januari 2020</b> dengan modal awal <b>Rp2.500.000</b> (Rp2.350.000 di rekening bank + Rp150.000 tunai di dompet) dan sebuah motor 2-tak lama. Ikuti perkembangan zaman & rilis produk asli dari 2020 ke tahun-tahun berikutnya!'
     },
     {
       ikon: '📊',
@@ -9098,6 +9099,7 @@
       if ($('in-awal-didik')) {
         $('in-awal-didik').onchange = $('in-awal-didik').oninput = function () { profilAwal.pendidikan = this.value || 'sma'; };
       }
+      if ($('in-awal-motor')) $('in-awal-motor').onchange = function () { profilAwal.motor = this.value || 'f1zr'; };
       if ($('b-lanjut-karakter')) $('b-lanjut-karakter').onclick = function () {
         var nm = ($('in-awal-nama') ? $('in-awal-nama').value : '').trim();
         if (!nm) { toast('Isi nama karaktermu dulu ya!', 2000); if ($('in-awal-nama')) $('in-awal-nama').focus(); return; }
@@ -9106,6 +9108,7 @@
         profilAwal.agama = ($('in-awal-agama') && $('in-awal-agama').value) || 'Islam';
         profilAwal.etnis = ($('in-awal-etnis') && $('in-awal-etnis').value) || 'Jawa';
         profilAwal.pendidikan = ($('in-awal-didik') && $('in-awal-didik').value) || 'sma';
+        profilAwal.motor = ($('in-awal-motor') && $('in-awal-motor').value) || 'f1zr';
         tampil('kota');
       };
       if ($('b-kembali-karakter')) $('b-kembali-karakter').onclick = function () { tampil('awal'); };
@@ -9340,7 +9343,7 @@
         return kb.onBayar(pilB);
       }
       if ((b = e.target.closest('[data-tut]'))) {
-        if (b.dataset.tut === 'skip') { if (S) { S.tutorialSelesai = true; simpan(); } tutupLembar(); toast('Selamat bermain! Modal awal Rp5.000.000 siap digunakan.', 2400); return; }
+        if (b.dataset.tut === 'skip') { if (S) { S.tutorialSelesai = true; simpan(); } tutupLembar(); toast('Selamat bermain! Modal awal Rp2.500.000 siap digunakan.', 2400); return; }
         return bukaTutorial(+b.dataset.tut);
       }
       if ((b = e.target.closest('[data-trv]'))) { var tv = b.dataset.trv.split(':'); return aksiTravel(tv[0], tv.slice(1).join(':')); }

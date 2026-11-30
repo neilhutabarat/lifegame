@@ -979,6 +979,9 @@
       { id: 'cbr150-bekas', nama: 'Honda CBR150R (bekas)', min: 17e6, maks: 28e6, kml: 39, bbm: 'pertamax', tangki: 12, muat: 2, kelebihan: 'Sport fairing 150 cc harian', tahun: [2018, 2024] },
       { id: 'vespa-bekas', nama: 'Vespa Primavera 150 (bekas)', min: 32e6, maks: 45e6, kml: 39, bbm: 'pertamax', tangki: 7, muat: 4, kelebihan: 'Retro premium Italia harga stabil', tahun: [2019, 2024] },
       { id: 'cbr250-bekas', nama: 'Honda CBR250RR (bekas)', min: 38e6, maks: 56e6, kml: 28, bbm: 'pertamax', tangki: 14.5, muat: 2, kelebihan: 'Sport 250 cc 2-silinder bergengsi', tahun: [2018, 2024] },
+      { id: 'f1zr', nama: 'Yamaha F1ZR 110 2-tak (bekas)', min: 5e6, maks: 11e6, kml: 28, bbm: 'pertalite', tangki: 3.8, muat: 4, olisamping: true, kelebihan: 'Bebek 2-tak galak & ringan, boros dan berasap', tahun: [1998, 2008] },
+      { id: 'satria120', nama: 'Suzuki Satria 120 R 2-tak (bekas)', min: 7e6, maks: 14e6, kml: 26, bbm: 'pertalite', tangki: 4.5, muat: 2, olisamping: true, kelebihan: 'Satria 2-tak nafas panjang, boros dan berasap', tahun: [2000, 2010] },
+      { id: 'rxking135', nama: 'Yamaha RX-King 135 2-tak (bekas)', min: 12e6, maks: 25e6, kml: 25, bbm: 'pertalite', tangki: 10, muat: 4, olisamping: true, kelebihan: 'Legenda 2-tak, tarikan buas tapi minum bensin dan oli', tahun: [1995, 2008] },
       { id: 'rxking', nama: 'Yamaha RX-King Kolektor', min: 18e6, maks: 75e6, kml: 27, bbm: 'pertamax', tangki: 10, muat: 4, olisamping: true, kelebihan: 'Legenda 2-tak, harga kolektor naik', tahun: [1995, 2008] },
       { id: 'r6', nama: 'Yamaha YZF-R6 (bekas)', min: 180e6, maks: 300e6, kml: 16, bbm: 'turbo', tangki: 17, muat: 2, kelebihan: 'Supersport langka (stop produksi)', tahun: [2017, 2020], jarang: 0.28 }
     ],
