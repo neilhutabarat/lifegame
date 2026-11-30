@@ -203,3 +203,4 @@ P174. E-Toll: saldo awal Rp0 (bukan 50rb); tol order GoCar diganti penumpang (ti
 P175. Mode Travel: tol antarkota dipotong dari saldo E-Toll dulu (kurang baru dari kas Travel/bank), tidak lagi gratis
 P176. Ojek: pola permintaan akhir pekan (Jumat +60%, Sabtu +80%, Minggu +100%, Senin–Kamis normal); di Ramadan pengali akhir pekan dikalikan lagi. Animasi radar + gelembung 'Menunggu order' saat mangkal/standby (mobil & motor)
 P177. Animasi mangkal: sopir duduk di bangku warkop sambil main HP & menyeruput kopi saat standby menunggu order (menggantikan gelembung teks)
+P178. Realisme jarak: order GoCar/ojol jarak jauh dibatasi maks 120 km dari rumah (lewat itu jadi order dalam kota); tombol Pulang untuk jarak >60 km tidak lagi lewat motor/ojol, harus disetir lewat Peta & Pergi atau Travel antarkota; motor ditolak untuk perjalanan >60 km.

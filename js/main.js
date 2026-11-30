@@ -5599,6 +5599,11 @@
       ? Math.max(0.5, OJEK.jarakRumah(S))
       : (S.rumah.jarak || N.jarakKos), menit, ket, r, kend = 'ojek', bbmDipakai = 0, bbmTarget = null;
     var motorBisa = MOTOR.siapPakai(S) && MOTOR.cukup(S, km), mobilBisa = MOBIL.siapPakai(S) && MOBIL.cukup(S, km);
+    /* P178: pulang jarak jauh tidak bisa lewat sekali klik (ojol/motor/tebak-tebakan) — harus disetir lewat Peta & Pergi atau Travel */
+    if (ke === 'kos' && OJEK && OJEK.lokasiSekarang && OJEK.lokasiRumah && window.KK_WILAYAH && window.KK_WILAYAH.jarakKm) {
+      var kmPulangJauh = window.KK_WILAYAH.jarakKm(OJEK.lokasiSekarang(S), OJEK.lokasiRumah(S));
+      if (kmPulangJauh > 60) return toast('Rumahmu ' + Math.round(kmPulangJauh).toLocaleString('id-ID') + ' km dari sini. Pulang jarak jauh harus disetir lewat Peta & Pergi (mobil, isi BBM dulu) atau Travel antarkota.', 4200);
+    }
     var pakaiMobil = mobilBisa && modeSebelum !== 'motor' && (modeSebelum === 'mobil' || DUNIA.hujanSekarang(S) || !motorBisa || km >= 25);
     if (pakaiMobil) {
       var isiMbl0 = S.mobil.isi;

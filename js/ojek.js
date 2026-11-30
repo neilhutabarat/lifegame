@@ -213,6 +213,11 @@
     var asalT = lokasiSekarang(S);
     S.ojek.riwayatDesa = S.ojek.riwayatDesa || [];
     var tj = (g.KK_WILAYAH && g.KK_WILAYAH.pilihTujuan) ? g.KK_WILAYAH.pilihTujuan(asalT, minKm, maxKm, S.ojek.riwayatDesa) : null;
+    /* P178: order jarak jauh tidak boleh membuat driver terlalu jauh dari rumah (maks 120 km garis lurus); bila lewat, pakai order dalam kota */
+    var rmJ = lokasiRumah(S);
+    if (bisaJauh && tj && tj.titik && rmJ && g.KK_WILAYAH.jarakKm && g.KK_WILAYAH.jarakKm(rmJ, tj.titik) > 120) {
+      tj = g.KK_WILAYAH.pilihTujuan(asalT, 2, 25, S.ojek.riwayatDesa);
+    }
     var km = tj ? tj.km : Math.round((minKm + Math.random() * (maxKm - minKm)) * 10) / 10;
     var tujuanTitik = tj ? tj.titik : null;
     var medan = (tj && tj.medan) || (g.KK_WILAYAH && g.KK_WILAYAH.medanJalan ? g.KK_WILAYAH.medanJalan(asalT, tujuanTitik) : null);
