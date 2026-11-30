@@ -508,7 +508,7 @@
     var faktorLubang = (mdObj && mdObj.aus) ? mdObj.aus : 1.0;
     var adaShockModif = !!(k.modif && k.modif.shock);
     k.suspensi = Math.max(0, Math.round(((k.suspensi == null ? 100 : k.suspensi) - km * 0.0045 * faktorLubang * (adaShockModif ? 0.45 : 1)) * 10) / 10);
-    k.aki = Math.max(0, Math.round(((k.aki == null ? 100 : k.aki) - km * 0.0006) * 10) / 10);
+    k.aki = Math.max(0, Math.round(((k.aki == null ? 100 : k.aki) - km * 0.002) * 10) / 10);
     k.rem = Math.max(0, Math.round(((k.rem == null ? 100 : k.rem) - km * 0.004 * Math.min(1.5, faktorLubang)) * 10) / 10);
     k.lampu = Math.max(0, Math.round(((k.lampu == null ? 100 : k.lampu) - km * 0.0015) * 10) / 10);
     if (k.suspensi < 25 && Math.random() < 0.35) {

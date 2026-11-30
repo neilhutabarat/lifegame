@@ -980,8 +980,6 @@
       var turunBersih = (kerja ? 2.6 : 0.9) * (diKendaraanBersih ? 0.35 : 1) * ((g.KK_DUNIA && g.KK_DUNIA.hujanSekarang && g.KK_DUNIA.hujanSekarang(S) && S.diri.posisi !== 'kos') ? 1.45 : 1);
       S.diri.kebersihan = batas((S.diri.kebersihan == null ? 85 : S.diri.kebersihan) - turunBersih * j);
       S.diri.buangAir = batas((S.diri.buangAir == null ? 15 : S.diri.buangAir) + 4.8 * j);
-      /* P149: aki menua sendiri (±1,4% per hari, habis sekitar 2 tahun) walau kendaraan tidak dipakai; suspensi & kampas rem aus menurut jarak tempuh */
-      [S.mobil, S.motor].forEach(function (kd) { if (kd && typeof kd.aki === 'number') kd.aki = Math.max(0, Math.round((kd.aki - 0.0058 * j) * 100) / 100); });
       if (g.KK_EKO && g.KK_EKO.cekOverheatHp) {
         var kbOh = g.KK_EKO.cekOverheatHp(S, dMenit);
         if (kbOh) kabar.push(kbOh);
