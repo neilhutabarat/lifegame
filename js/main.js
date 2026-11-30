@@ -7905,12 +7905,28 @@
     else if (aks === 'kumis_tipis') aksSvg = '<path d="M27.5 39.2 Q32 37.8 36.5 39.2" fill="none" stroke="' + ramHex + '" stroke-width="1.2" stroke-linecap="round"/>';
     else if (aks === 'jenggot_rapi') aksSvg = '<path d="M25 43.5 Q32 49 39 43.5" fill="none" stroke="' + ramHex + '" stroke-width="1.8" stroke-linecap="round"/>';
 
+    if (tp._kepala) {
+      var ddK = (wajahSvg.match(/<defs>[\s\S]*?<\/defs>/g) || []).join('');
+      return '<svg viewBox="0 0 64 64" width="320" height="320" xmlns="http://www.w3.org/2000/svg"><defs>' + DEFS_RAMBUT + '</defs>' +
+        rambutTekstur(hairBack, gayaR) + wajahSvg + mataSvg + mulutSvg + rambutTekstur(hairFront, gayaR) + hiSvg + aksSvg + '</svg>';
+    }
+    if (tp._fitur) {
+      var ddF = (wajahSvg.match(/<defs>[\s\S]*?<\/defs>/g) || []).join('');
+      return '<svg viewBox="0 0 64 64" width="256" height="256" xmlns="http://www.w3.org/2000/svg"><defs>' + DEFS_RAMBUT + '</defs>' + ddF + mataSvg + mulutSvg + '</svg>';
+    }
     var svg = '<svg viewBox="0 0 64 64" width="' + sz + '" height="' + sz + '" xmlns="http://www.w3.org/2000/svg">' +
       '<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + bg1 + '"/><stop offset="100%" stop-color="' + bg2 + '"/></linearGradient>' + DEFS_RAMBUT + '</defs>' +
       '<rect width="64" height="64" fill="url(#' + gradId + ')"/>' +
       rambutTekstur(hairBack, gayaR) + bajuSvg + wajahSvg + mataSvg + mulutSvg + rambutTekstur(hairFront, gayaR) + hiSvg + aksSvg + '</svg>';
     return '<span class="foto-wajah" style="' + st + '">' + svg + '</span>';
   }
+  /* P131: lapisan fitur wajah (mata, alis, mulut) identik dengan foto profil, dipakai kanvas animasi */
+  window.KK_FOTO_KEPALA = function (tp, gender, usia, nama) {
+    return fotoWajah('pemain', 320, null, nama, gender, usia, null, Object.assign({}, tp || {}, { _kepala: 1 }));
+  };
+  window.KK_FOTO_FITUR = function (tp, gender, usia, nama) {
+    return fotoWajah('pemain', 256, null, nama, gender, usia, null, Object.assign({}, tp || {}, { _fitur: 1 }));
+  };
   function _fotoWajahSvgCadangan(src, ukuran, bingkai, nama, gender, usia, peran, tampil, warnaBaju) {
     var gChar = gender || (/pemain/.test(src) ? 'cowok' : 'cewek');
     var isAnak = peran === 'anak' || /anak/.test(src) || (usia != null && usia < 12);

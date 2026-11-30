@@ -1303,6 +1303,24 @@
     var wrO = (!isBoy && ED && tp) ? ED.cari(ED.WARNA_RAMBUT, tp.warnaRambut) : { hex: '#1b1824', hi: 'rgba(226,232,255,0.34)' };
     var wmO = (!isBoy && ED && tp) ? ED.cari(ED.WARNA_MATA, tp.warnaMata) : { top: '#23181a', mid: '#4c3230', bot: '#8c6258' };
     var s = r / 14.5;
+    /* P131: kepala memakai gambar yang sama dengan foto profil (rambut trace, wajah, mata) */
+    if (!opts.pakaiHelm) {
+      var _imK = _fiturWajah(gender, tampilanPakai(tp, opts.nama, gender, opts.isAnak), !!opts.isAnak, opts.nama, 'kepala');
+      if (_imK) {
+        var _sxK = isBoy ? 1.14 : 1.12, _syK = isBoy ? 1.08 : 1.05;
+        cx.save(); cx.translate(x, y); if (opts.rot) cx.rotate(opts.rot);
+        cx.scale(s, s); cx.translate(0, 1); cx.scale(_sxK, _syK); cx.translate(-32, -31.5);
+        if (opts.merem) { cx.beginPath(); cx.rect(-20, -20, 104, 104); cx.rect(18, 29.3, 28, 5.2); cx.clip('evenodd'); }
+        cx.drawImage(_imK, 0, 0, 64, 64); cx.restore();
+        if (opts.merem) {
+          cx.save(); cx.translate(x, y); if (opts.rot) cx.rotate(opts.rot); cx.scale(s, s);
+          cx.strokeStyle = INK; cx.lineWidth = 1.4; cx.lineCap = 'round';
+          [-6.4, 6.4].forEach(function (bx) { cx.beginPath(); cx.moveTo(bx - 3.2, 1.2); cx.quadraticCurveTo(bx, 2.6, bx + 3.2, 1.2); cx.stroke(); });
+          cx.restore();
+        }
+        return;
+      }
+    }
     cx.save();
     cx.translate(x, y);
     if (opts.rot) cx.rotate(opts.rot);
@@ -1825,6 +1843,24 @@
     if (stroke) { c.strokeStyle = stroke; c.lineWidth = 1.15; c.stroke(); }
   }
 
+  /* P131: cache gambar fitur wajah dari KK_FOTO_FITUR (SVG → Image). Sebelum siap, kembalikan null agar gambar lama dipakai sementara. */
+  var _FIT = {};
+  function _fiturWajah(gender, tp, anak, nama, mode) {
+    var fn = mode === 'kepala' ? window.KK_FOTO_KEPALA : window.KK_FOTO_FITUR;
+    if (!fn || !tp) return null;
+    var key = (mode || 'f') + '|' + gender + '|' + (anak ? 'a' : 'd') + '|' + [tp.mata, tp.alis, tp.hidung, tp.mulut, tp.warnaMata, tp.mataHex, tp.rambut, tp.kulit, tp.kulitHex, tp.kulitBayang, tp.warnaRambut, tp.rambutHex, tp.rambutKilau, tp.aksesoriWajah, tp.aksesori, tp.gayaMulut, tp.ekspresi].join(',') + '|' + (nama || '');
+    var e = _FIT[key];
+    if (e) return e.ok ? e.img : null;
+    e = _FIT[key] = { ok: false, img: new Image() };
+    try {
+      var svg = fn(tp, gender, anak ? 8 : 25, nama);
+      var m = /<svg[\s\S]*<\/svg>/.exec(svg);
+      if (!m) return null;
+      e.img.onload = function () { e.ok = true; };
+      e.img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(m[0]);
+    } catch (er) { /* pakai gambar lama */ }
+    return null;
+  }
   function gambarKarakterAnime(c, x, y, gender, t, o) {
     o = o || {};
     var sk = (o.skala || 1) * (o.diRumah ? 0.80 : 0.64);
@@ -2488,6 +2524,18 @@
       }
     }
 
+    /* P131: mata, alis, hidung & mulut memakai gambar yang sama dengan foto profil (cache gambar SVG) */
+    var _ft = _fiturWajah(gender, tp, (o.skala || 1) < 0.72, o.label);
+    if (_ft) {
+      var _sxF = isBoy ? 1.14 : 1.12, _syF = isBoy ? 1.08 : 1.05;
+      c.save(); c.translate(0, 1); c.scale(_sxF, _syF); c.translate(-32, -31.5);
+      if (blink) { c.beginPath(); c.rect(0, 0, 64, 64); c.rect(18, 29.3, 28, 5.2); c.clip('evenodd'); }
+      c.drawImage(_ft, 0, 0, 64, 64); c.restore();
+      if (blink) {
+        c.strokeStyle = INK; c.lineWidth = 1.4; c.lineCap = 'round';
+        [-6.4, 6.4].forEach(function (bx) { c.beginPath(); c.moveTo(bx - 3.2, 1.2); c.quadraticCurveTo(bx, 2.6, bx + 3.2, 1.2); c.stroke(); });
+      }
+    } else {
     /* 30 Model Mata & 30 Model Alis */
     [-5.8, 5.8].forEach(function (ex, idx) {
       var sd = idx === 0 ? -1 : 1;
@@ -2570,6 +2618,7 @@
       c.strokeStyle = '#c4606c'; c.lineWidth = 0.95; c.lineCap = 'round';
       c.beginPath(); c.moveTo(-mw, my); c.quadraticCurveTo(0, my + mCurv, mw, my); c.stroke();
       c.fillStyle = 'rgba(244,130,146,0.55)'; c.beginPath(); c.ellipse(0, my + 0.6 + mCurv * 0.2, mw * 0.55, 0.55, 0, 0, Math.PI * 2); c.fill();
+    }
     }
 
     if (isBoy) {
