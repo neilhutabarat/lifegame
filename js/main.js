@@ -5712,6 +5712,8 @@
   }
   function mulaiAktAnim(cfg) {
     if (!S || !cfg) return;
+    /* P151: ingat APK asal (HP) sebelum lembar ditutup, supaya setelah animasi kembali ke APK yang sama */
+    var asalHpAnim = (lembar === 'hp' && app && app.nama) ? app.nama : '';
     tutupLembar();
     var mnt = Math.max(cfg.menitMin || 5, cfg.menit || 15);
     S.aktAnim = {
@@ -5737,7 +5739,7 @@
       sisa: mnt,
       mult: cfg.mult || ((mnt >= 480 || cfg.jenis === 'kuliah' || cfg.jenis === 'sekolah') ? 8 : 3),
       lanjutAnim: cfg.lanjutAnim || null,
-      bukaApp: cfg.bukaApp || null,
+      bukaApp: cfg.bukaApp || asalHpAnim || null,
       pesanAkhir: cfg.pesanAkhir || ''
     };
     simpan(); perbaruiAksi(); perbaruiHUD(true);
@@ -5746,7 +5748,7 @@
     var A = S.aktAnim; if (!A) return;
     S.aktAnim = null;
     if (A.lanjutAnim) {
-      mulaiAktAnim(A.lanjutAnim);
+      mulaiAktAnim(Object.assign({}, A.lanjutAnim, { bukaApp: A.lanjutAnim.bukaApp || A.bukaApp || null }));
       return;
     }
     var rTgg = OJEK ? OJEK.lepasTungguSpbu(S) : null;

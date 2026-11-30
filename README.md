@@ -176,3 +176,4 @@ P147. Tombol Rehat di Rest Area di HUD Travel dihapus agar layar lebih lega
 P148. Peta live dihapus dari HUD Travel. Auto Makan & Minum aktif di bawah 40% dan memilih menu sampai penuh. Kebersihan turun lebih lambat (di kendaraan hampir tidak berkeringat). Stamina turun 30% lebih lambat. Bar stamina di atas 100% tetap terlihat turun
 P149. Shock/kaki-kaki dan kampas rem kini aus menurut jarak (sekitar 20 ribu km sampai habis). Aki menua sendiri sekitar 2 tahun walau tidak dipakai. Lampu juga lebih awet
 P150. Kendaraan yang tidak dipakai tidak menua. Aki aus menurut jarak (sekitar 50 ribu km sampai habis)
+P151. Setelah transaksi di APK HP (makan, minum, dll.), animasi selesai kembali ke APK yang sama, tidak lagi ke menu utama HP
