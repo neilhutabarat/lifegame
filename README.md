@@ -147,3 +147,4 @@ P117. Baterai HP hanya turun saat dipakai: di rumah tanpa dipakai tidak turun, d
 P118. Grafis ala PS2 tahap 1: rambut cewek di foto profil memakai 9 model hasil trace referensi (berlapis bayangan/helai/kilau, warna rambut editor tetap jalan); wajah cewek & rambut cowok (9 arketipe) dirapikan
 P119. Foto profil cowok: kepala (rahang tegas, mata tajam) & rambut berlapis hasil trace referensi; variasi rapi/belah samping/pompadour/crew-undercut/peci
 P120. Karakter di kanvas (rumah, jalan, lemari) memakai rambut trace yang sama dengan foto profil (cewek 9 model, cowok 5 variasi), dengan lapisan bayangan & kilau
+P121. Kanvas: kilau rambut trace dirapikan; lengan & kaki karakter diberi bayangan sisi dan lekuk otot

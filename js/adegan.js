@@ -1672,7 +1672,7 @@
     c.fillStyle = gr; c.fill(P, 'evenodd'); if (!isBoy) { c.strokeStyle = '#241a20'; c.lineWidth = 0.4; c.lineJoin = 'round'; c.stroke(P); }
     c.save(); c.clip(P, 'evenodd');
     c.fillStyle = 'rgba(11,7,16,0.4)'; c.fill(_p2d(M.sh), 'evenodd');
-    c.globalAlpha = 0.5; c.fillStyle = wr.hi; c.fill(_p2d(M.lt)); if (!isBoy) { c.globalAlpha = 0.3; c.fillStyle = '#fff'; c.fill(_p2d(M.hi)); }
+    c.globalAlpha = 0.5; c.fillStyle = wr.hi; c.fill(_p2d(M.lt)); 
     c.restore(); c.restore();
     return true;
   }
@@ -2010,6 +2010,14 @@
         c.bezierCurveTo(4.6 * pf + sw * 0.35, 22, 6.0 * pf, 10, 5.2 * pf, -2);
       }
       c.closePath(); c.fill(); c.stroke();
+      /* P121: bayangan sisi + lekuk otot betis/paha pada kaki */
+      c.save(); c.clip();
+      var lg = c.createLinearGradient(-6, 0, 6, 0); lg.addColorStop(0, 'rgba(255,255,255,0.20)'); lg.addColorStop(0.4, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(120,66,56,0.30)');
+      c.fillStyle = lg; c.fillRect(-9 + swing * 0.3, -4, 18, 52);
+      c.strokeStyle = 'rgba(120,66,56,0.22)'; c.lineWidth = 0.7; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(1.4 + swing * 0.3, 14); c.quadraticCurveTo(2.4 + swing * 0.45, 22, 1.2 + swing * 0.6, 31); c.stroke();
+      c.beginPath(); c.moveTo(-1.6 + swing * 0.5, 26); c.quadraticCurveTo(-0.4 + swing * 0.55, 31, -1.4 + swing * 0.62, 37); c.stroke();
+      c.restore();
 
       if (botWear === 'pendek' || botWear === 'rok') {
         c.fillStyle = customBotCol || (isBoy ? (dark ? '#334155' : '#475569') : (botWear === 'rok' ? (dark ? '#9d174d' : '#be185d') : (dark ? '#3b5978' : '#4f7396')));
@@ -2084,6 +2092,13 @@
       c.save(); c.translate(tx, -86 + breath * 0.5); c.rotate(rot);
       var aw = 3.0 * tb.lengan;
       _rrAnime(c, -aw, 0, aw * 2, 29, aw, klObj.mid, INK);
+      /* P121: bayangan sisi + lekuk bisep/lengan bawah */
+      c.save(); c.beginPath(); c.rect(-aw + 0.3, 0.3, aw * 2 - 0.6, 28.4); c.clip();
+      var ag = c.createLinearGradient(-aw, 0, aw, 0); ag.addColorStop(0, 'rgba(255,255,255,0.22)'); ag.addColorStop(0.45, 'rgba(255,255,255,0)'); ag.addColorStop(1, 'rgba(120,66,56,0.30)');
+      c.fillStyle = ag; c.fillRect(-aw, 0, aw * 2, 29);
+      c.strokeStyle = 'rgba(120,66,56,0.22)'; c.lineWidth = 0.6; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(0.4, 5); c.quadraticCurveTo(1.0, 9, 0.5, 13); c.moveTo(-0.6, 17); c.quadraticCurveTo(0, 21, -0.5, 25); c.stroke();
+      c.restore();
       if (topWear !== 'none') {
         var sw = ((!isBoy && topWear === 'kaos') ? 8.2 : 6.8) * tb.lengan;
         var slvLen = shortSlv ? ((!isBoy && topWear === 'kaos') ? 15 : 12.5) : 26;
