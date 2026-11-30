@@ -182,3 +182,4 @@ P153. Bonus suspensi 100% (+35% di jalan berlubang) juga berlaku untuk ojol moto
 P154. Berobat ke dokter lebih jarang: tombol hanya muncul di bawah 70% atau saat sakit, dan kemungkinan sakit berkurang sekitar separuh. Kesehatan pulih lebih cepat saat makan dan minum cukup
 P155. Di jalan berlubang, badan kendaraan tidak lagi mantul saat shock masih bagus. Makin aus shock, makin terasa mantul
 P156. Pulang dari ojol mobil (termasuk jarak jauh) kembali memakai mobil. Shock 0% baru kembali ke performa semula; 1–100% sama seperti 100%. Kekotoran mobil bertahap 1–10 (debu sampai full lumpur) dari jalan rusak/tanah, dibersihkan cuci steam, tampak di badan mobil. Hapus teman sekaligus lewat Pilih teman untuk dihapus di kontak
+P157. Pacaran NPC minimal setahun sebelum menikah; undangan pernikahan muncul di chip atas; NPC bisa hamil dan melahirkan anak, anak hanya tampil di kartu profil orang tua beserta nama keluarganya. HUD atas dibuat lebih minimalis dan bersih

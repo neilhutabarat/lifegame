@@ -579,6 +579,8 @@
       if (S.michatJasa && S.michatJasa.online && S.michatJasa.orderMasuk) {
         chipBayar += '<span class="chip event bisa-tap" data-chipapp="michatOrder">💚 Order MiChat · ' + rupiahPendek(S.michatJasa.orderMasuk.tarif || 500000) + '</span>';
       }
+      var undNpc = (S.undanganNpc || []).filter(function (u) { return !u.dibuka; });
+      if (undNpc.length) chipBayar += '<span class="chip event bisa-tap" data-chipapp="teman">' + esc(undNpc[0].teks) + '</span>';
       if (S.npcDekatAktif) {
         chipBayar += '<span class="chip event bisa-tap" data-chipapp="npcDekat">👋 ' + esc((S.npcDekatAktif.nama || 'Seseorang').split(' ')[0]) + ' Mendekatimu!</span>';
       }
@@ -2461,6 +2463,7 @@
     return false;
   }
   function layarTeman() {
+    (S.undanganNpc || []).forEach(function (u) { u.dibuka = true; });
     var daftar = TEMAN.siap(S), flt = app.tmFilter || 'semua';
     var kdm = (S.kesehatan && S.kesehatan.kondom) || 0, gPem = (S.profil && S.profil.gender) || 'cowok';
     var jmlCwk = daftar.filter(function (x) { return x.gender === 'cewek'; }).length;
@@ -2478,7 +2481,11 @@
         var sedangBertamu = !!(S.tamuRumah && S.tamuRumah.id === x.id && S.tamuRumah.hari === S.hari);
         var prTm = Math.round(x.perasaan == null ? (x.hubungan || 45) : x.perasaan);
         var hbTm = Math.round(x.hb == null ? 30 : x.hb);
-        var statusPacar = x.peran === 'pacar' ? '❤️ Pacarmu' : x.pacarId && x.pacarNama ? ('💑 Pacaran dgn ' + x.pacarNama) : 'Lajang';
+        var pasNikahD = x.menikahDenganId ? TEMAN.siap(S).filter(function (t) { return t.id === x.menikahDenganId; })[0] : null;
+        var statusPacar = x.peran === 'pacar' ? '❤️ Pacarmu' : pasNikahD ? ('💍 Menikah dgn ' + pasNikahD.nama) : x.pacarId && x.pacarNama ? ('💑 Pacaran dgn ' + x.pacarNama) : 'Lajang';
+        var anakHtml = (x.anak && x.anak.length) ? '<h3 class="subjudul">Keluarga</h3><div class="kartu-item" style="margin-bottom:8px">' + x.anak.map(function (a) {
+          return '<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0"><div><b>' + esc(a.nama) + '</b><small> · ' + (a.gender === 'cowok' ? 'Laki-laki' : 'Perempuan') + ' · ' + Math.max(0, Math.floor((S.hari - a.lahirHari) / 365)) + ' thn</small></div><small><b>' + esc(a.keluarga) + '</b></small></div>';
+        }).join('') + '</div>' : '';
         var thnLahir = String(x.tglLahir || '1998-01-01').slice(0, 4);
         var isUltahTm = x.ultahHariIni === S.hari;
         var isSakitTm = !!(x.sakitSampai && S.hari < x.sakitSampai);
@@ -2493,7 +2500,7 @@
           barPerasaanHtml(prTm) + barHbHtml(hbTm) + '</div>' +
           (isUltahTm ? '<div class="isbat" style="margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:6px"><div><b>🎂 Hari Ini Ulang Tahun ' + esc(x.nama) + '!</b><br><small>Beri ucapan atau kirim kado spesial untuk mempererat hubungan.</small></div><div style="display:flex;gap:4px"><button type="button" class="chip-tombol" data-aksi="tmUltah:' + x.id + '|0">💬 Ucapkan</button><button type="button" class="chip-tombol pilih" data-aksi="tmUltah:' + x.id + '|1">🎁 Kado Rp150rb</button></div></div>' : '') +
           (isSakitTm ? '<div class="isbat peringatan" style="margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:6px"><div><b>🤒 ' + esc(x.nama) + ' Sedang Sakit</b><br><small>Jenguk dan bawakan buah/obat (Rp50rb) agar cepat sembuh.</small></div><button type="button" class="chip-tombol pilih" data-aksi="tmJenguk:' + x.id + '">🍎 Jenguk (Rp50rb)</button></div>' : '') +
-          '<h3 class="subjudul">Interaksi & Undangan</h3>' +
+          anakHtml + '<h3 class="subjudul">Interaksi & Undangan</h3>' +
           '<div class="chip-baris">' +
           (sedangBertamu ? '<button type="button" class="chip-tombol" data-aksi="tmPulangkan:1">👋 Antar Pulang</button>' : '<button type="button" class="chip-tombol pilih" data-aksi="tmUndang:' + x.id + '">🏠 Undang ke Rumah</button>') +
           '<button type="button" class="chip-tombol pilih" data-aksi="tmInteraksi:' + x.id + '|hubungi">💬 Hubungi</button><button type="button" class="chip-tombol" data-aksi="tmInteraksi:' + x.id + '|traktir">🍽️ Traktir Rp50rb</button><button type="button" class="chip-tombol pilih" data-aksi="bukaHadiah:teman|' + x.id + '">🎁 Hadiah</button><button type="button" class="chip-tombol bahaya-kecil" data-aksi="tmInteraksi:' + x.id + '|ribut">⚡ Ribut</button></div>' +

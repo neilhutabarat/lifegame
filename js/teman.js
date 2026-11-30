@@ -533,9 +533,47 @@
         l.pacarId = p.id; l.pacarNama = p.nama;
         p.pacarId = l.id; p.pacarNama = l.nama;
         kabar.push('💑 Kabar teman: ' + l.nama + ' & ' + p.nama + ' sekarang resmi pacaran!');
+        l.pacarSejakHari = S.hari; p.pacarSejakHari = S.hari;
       }
     }
+    urusPernikahanNpc(S, daf, kabar);
     return kabar;
+  }
+
+  /* P157: pacaran NPC minimal 1 tahun sebelum menikah; undangan tampil di chip; istri NPC bisa hamil lalu melahirkan anak (anak hanya tampil di kartu profil orang tua) */
+  var NAMA_ANAK = ['Raka', 'Dinda', 'Fikri', 'Salsa', 'Gilang', 'Aisyah', 'Rizky', 'Nayla', 'Farhan', 'Kirana', 'Bagas', 'Zahra', 'Yudha', 'Putri', 'Rafi', 'Citra'];
+  function urusPernikahanNpc(S, daf, kabar) {
+    S.undanganNpc = S.undanganNpc || [];
+    daf.forEach(function (x) {
+      if (x.pacarId && x.pacarSejakHari == null) x.pacarSejakHari = S.hari;
+      if (!x.pacarId) x.pacarSejakHari = null;
+    });
+    daf.forEach(function (a) {
+      if (!a.pacarId || a.menikahDenganId || a.gender !== 'cowok' || a.peran === 'pacar') return;
+      var b = cari(S, a.pacarId);
+      if (!b || b.menikahDenganId || b.peran === 'pacar') return;
+      if (S.hari - (a.pacarSejakHari || S.hari) < 365) return;
+      if (usiaTeman(S, a) < 20 || usiaTeman(S, b) < 20) return;
+      if (Math.random() >= 0.006) return;
+      a.menikahDenganId = b.id; b.menikahDenganId = a.id;
+      S.undanganNpc.unshift({ hari: S.hari, teks: '💍 ' + a.nama + ' & ' + b.nama + ' mengundangmu ke pernikahan mereka!', dibuka: false });
+      if (S.undanganNpc.length > 12) S.undanganNpc.length = 12;
+    });
+    daf.forEach(function (ibu) {
+      if (ibu.gender !== 'cewek' || !ibu.menikahDenganId) return;
+      var ayah = cari(S, ibu.menikahDenganId);
+      if (ibu.hamil) {
+        if (S.hari - ibu.hamil.hari < 270) return;
+        var marga = (ibu.nama || '').trim().split(' ').pop();
+        var anak = { nama: NAMA_ANAK[Math.floor(Math.random() * NAMA_ANAK.length)], gender: Math.random() < 0.5 ? 'cowok' : 'cewek', lahirHari: S.hari, keluarga: 'Keluarga ' + marga };
+        ibu.anak = (ibu.anak || []).concat([anak]);
+        if (ayah) ayah.anak = (ayah.anak || []).concat([anak]);
+        ibu.hamil = null;
+        kabar.push('👶 ' + ibu.nama + (ayah ? ' & ' + ayah.nama : '') + ' menyambut anak baru!');
+      } else if (usiaTeman(S, ibu) >= 20 && usiaTeman(S, ibu) <= 38 && Math.random() < 0.003) {
+        ibu.hamil = { hari: S.hari };
+      }
+    });
   }
 
   /* ---------- pasangan keluar rumah dan selingkuh ---------- */
