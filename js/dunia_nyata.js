@@ -53,6 +53,13 @@
       { id: 'kul_lidahbuaya', nama: '🧊 Es Lidah Buaya Pontianak', harga: 12000, kenyang: 14, minum: 55, kalori: 180, sehat: true, ket: 'Segar dingin pelepas dahaga khatulistiwa' },
       { id: 'kul_sotong', nama: '🦑 Sotong Pangkong Malam', harga: 35000, kenyang: 45, minum: 5, kalori: 340, sehat: true, ket: 'Cumi kering panggang geprek dengan kuah kacang & ebi pedas' }
     ],
+    kaltim: [
+      { id: 'kul_gencerua', nama: '🍲 Gence Ruan (Ikan Gabus Kuah Pedas)', harga: 28000, kenyang: 66, minum: 22, kalori: 410, sehat: true, ket: 'Sup ikan gabus pedas segar khas Samarinda, disantap bersama nasi hangat' },
+      { id: 'kul_bekepor', nama: '🍚 Nasi Bekepor (Nasi Kuning Rempah)', harga: 25000, kenyang: 70, minum: 12, kalori: 560, sehat: false, ket: 'Nasi gurih beraroma rempah khas Balikpapan dengan lauk ikan & telur' },
+      { id: 'kul_kepitingsoka', nama: '🦀 Kepiting Soka Goreng Tepung', harga: 42000, kenyang: 58, minum: 8, kalori: 520, sehat: false, ket: 'Kepiting lunak khas pesisir Balikpapan, renyah dari kepala sampai kaki' },
+      { id: 'kul_amplang', nama: '🐟 Amplang Ikan Tenggiri + Teh Es', harga: 20000, kenyang: 30, minum: 38, kalori: 260, sehat: false, ket: 'Kerupuk ikan renyah oleh-oleh khas Samarinda & Kutai' },
+      { id: 'kul_sotobanjar', nama: '🥣 Soto Banjar Ayam Kampung', harga: 24000, kenyang: 68, minum: 24, kalori: 430, sehat: true, ket: 'Soto bening harum rempah dengan perkedel, populer di seluruh Kaltim' }
+    ],
     kalteng: [
       { id: 'kul_juhusingkah', nama: '🍲 Juhu Singkah (Umbut Rotan & Patin)', harga: 28000, kenyang: 68, minum: 24, kalori: 420, sehat: true, ket: 'Sayur umbut rotan muda dimasak bersama ikan patin & terung asam khas Dayak Ngaju Kalteng' },
       { id: 'kul_wadipatin', nama: '🐟 Wadi Ikan Patin Goreng + Sambal Serai', harga: 26000, kenyang: 66, minum: 12, kalori: 490, sehat: false, ket: 'Ikan patin fermentasi tradisional khas Palangka Raya & Kapuas, gurih wangi' },
@@ -583,6 +590,7 @@
     var kid = String((lokSk && lokSk.kabId) || (S && S.kota) || 'pontianak').toLowerCase();
     var prov = (g.KK_DIRI && g.KK_DIRI.kota) ? String(g.KK_DIRI.kota(S).provinsi || '').toLowerCase() : '';
     var pId = (g.KK_WILAYAH && g.KK_WILAYAH.provDariKab) ? g.KK_WILAYAH.provDariKab(kid) : '';
+    if (pId === 'kaltim' || prov.indexOf('kalimantan timur') >= 0) return { kode: 'kaltim', label: 'Kalimantan Timur' };
     if (pId === 'kalteng' || prov.indexOf('kalimantan tengah') >= 0) return { kode: 'kalteng', label: 'Kalimantan Tengah' };
     if (pId === 'kalbar' || prov.indexOf('kalimantan barat') >= 0 || (g.KK_WILAYAH && g.KK_WILAYAH.kalbar && g.KK_WILAYAH.kalbar[kid])) return { kode: 'kalbar', label: 'Kalimantan Barat' };
     if (kid === 'medan' || prov.indexOf('sumatera utara') >= 0) return { kode: 'sumut', label: 'Medan & Sumut' };

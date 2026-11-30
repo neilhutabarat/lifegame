@@ -191,3 +191,4 @@ P162. Kartu mangkal dan order ojol, kartu perjalanan, dan notifikasi atas kini b
 P163. Seluruh permukaan (HUD atas, chip, menu bawah, panel status, lembar HP, kartu, ikon aplikasi, tombol) memakai gaya liquid glass tembus pandang dengan blur dan kilap tepi
 P164. Kaca lebih putih dan teks kecil digelapkan supaya tetap terbaca di malam hari
 P165. Optimasi performa: blur kaca hanya di panel besar, tanpa blur layar penuh di belakang lembar, dan adegan digambar ~30 fps saat lembar/HP terbuka (logika game tidak berubah)
+P166. Provinsi Kalimantan Timur: 11 kab/kota (termasuk IKN), 103 kecamatan, 423 desa/kelurahan utama dengan GPS, medan jalan, koridor Trans-Kaltim, masjid ikonik, kuliner khas, dan UMK; Samarinda kini bisa dipilih sebagai ibu kota awal
