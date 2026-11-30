@@ -184,3 +184,4 @@ P155. Di jalan berlubang, badan kendaraan tidak lagi mantul saat shock masih bag
 P156. Pulang dari ojol mobil (termasuk jarak jauh) kembali memakai mobil. Shock 0% baru kembali ke performa semula; 1–100% sama seperti 100%. Kekotoran mobil bertahap 1–10 (debu sampai full lumpur) dari jalan rusak/tanah, dibersihkan cuci steam, tampak di badan mobil. Hapus teman sekaligus lewat Pilih teman untuk dihapus di kontak
 P157. Pacaran NPC minimal setahun sebelum menikah; undangan pernikahan muncul di chip atas; NPC bisa hamil dan melahirkan anak, anak hanya tampil di kartu profil orang tua beserta nama keluarganya. HUD atas dibuat lebih minimalis dan bersih
 P158. Tampilan dibuat gaya One UI: permukaan terang berlapis, sudut membulat besar, tombol pil, bayangan lembut, judul APK lebih rapi
+P159. Layar utama ikut gaya One UI: menu bawah berbentuk pil, panel status bawah berupa kartu putih
