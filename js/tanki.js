@@ -16,8 +16,11 @@
   var HARGA_TANKI = { 200: 1500000, 500: 3000000, 1000: 5500000, 5000: 24000000 };
   var BATAS_RUMAH = 4, BATAS_HUNIAN = 1;
   var WARUNG_NORMAL = 12000, WARUNG_LANGKA = 18000;
-  var FAKTOR = { pertalite: 1, pertamax: 1.05, turbo: 1.08, solar: 1, listrik: 1 };
+  var FAKTOR = { pertalite: 1, pertamax: 1.05, turbo: 1.08, solar: 1, dexlite: 1, dex: 1, listrik: 1 };
   var KUOTA_MOTOR = 30000, KUOTA_MOBIL = 100000;
+  var BENSIN = ['pertalite', 'pertamax', 'turbo'], SOLAR = ['solar', 'dexlite', 'dex'];
+  var JENIS_TANKI = ['pertalite', 'pertamax', 'turbo', 'solar', 'dexlite', 'dex'];
+  var RON_T = { pertalite: 90, pertamax: 92, turbo: 98 };
 
   function N() { return g.KK_NYATA || {}; }
   function motorModul() { return g.KK_MOTOR; }
@@ -26,13 +29,34 @@
   function cari(S, id) { return daftar(S).filter(function (t) { return t.id === id; })[0] || null; }
   function batas(S) { return (S.rumah && S.rumah.jenis === 'rumah') ? BATAS_RUMAH : BATAS_HUNIAN; }
   function harga(kap) { return HARGA_TANKI[kap] || 0; }
-  function langka(S) { return (S.bbmLangkaSampai || 0) >= (S.hari || 0); }
+  /* stok SPBU per jenis, diundi sekali per hari: normal / langka (antre) / habis (tombol nonaktif) */
+  function stokHari(S) {
+    var st = S.bbmStok;
+    if (!st || st.hari !== S.hari) {
+      var rp = Math.random(), rs = Math.random();
+      st = S.bbmStok = { hari: S.hari };
+      st.pertalite = rp < 0.04 ? 'habis' : rp < 0.16 ? 'langka' : 'normal';
+      st.solar = rs < 0.05 ? 'habis' : rs < 0.85 ? 'langka' : 'normal'; /* biosolar langka ~80% hari */
+      st.pertamax = Math.random() < 0.03 ? 'langka' : 'normal';
+      st.turbo = Math.random() < 0.03 ? 'langka' : 'normal';
+      st.dexlite = Math.random() < 0.03 ? 'langka' : 'normal';
+      st.dex = Math.random() < 0.03 ? 'langka' : 'normal';
+    }
+    return st;
+  }
+  function stokJenis(S, jenis) { return stokHari(S)[jenis] || 'normal'; }
+  /* warung darurat ikut naik harga kalau pertalite atau biosolar sedang langka/habis */
+  function langka(S) { return stokJenis(S, 'pertalite') !== 'normal' || stokJenis(S, 'solar') !== 'normal'; }
   function warungHarga(S) { return langka(S) ? WARUNG_LANGKA : WARUNG_NORMAL; }
   function hargaJualWarung(S) { return Math.round(warungHarga(S) * 0.9 / 1000) * 1000; }
   function hargaSpbu(S, jenis) { return motorModul().hargaBbm(S, jenis); }
   function minPengecer(S, jenis) { return Math.ceil(hargaSpbu(S, jenis) * 1.1 / 100) * 100; }
   function kuotaSpbu(S, mobil) { return mobil ? KUOTA_MOBIL : KUOTA_MOTOR; }
-  function antreMenit() { return 240 + Math.floor(Math.random() * 121); }
+  /* antre SPBU: normal 4-6 jam, saat jenis itu langka 6-8 jam */
+  function antreMenit(S, jenis) {
+    var lk = S && jenis && stokJenis(S, jenis) === 'langka';
+    return lk ? 360 + Math.floor(Math.random() * 121) : 240 + Math.floor(Math.random() * 121);
+  }
   function faktorJenis(jenis) { return FAKTOR[jenis] || 1; }
 
   /* kmlDasar disimpan sekali; konsumsi (kml) mengikuti jenis BBM yang terakhir diisi */
@@ -43,7 +67,6 @@
     m.bbmJenisAktif = jenis;
   }
 
-  function setLangka(S) { S.bbmLangkaSampai = (S.hari || 0) + 3; }
 
   function bayar(S, jml, ket) {
     return g.KK_UANG.bayarPilihan(S, jml, ket, S._metodeBayar || 'dompet') === true;
@@ -70,9 +93,15 @@
   }
 
   /* beli BBM dari agen ke tanki: harga SPBU, tanpa antre dan tanpa jatah */
+  /* jenis di tanki dipakai kendaraan: diesel hanya solar-family; bensin ke bensin (mesin ngelitik jika RON lebih rendah) */
+  function kompatibel(vehBbm, tJenis) {
+    if (SOLAR.indexOf(vehBbm) >= 0) return SOLAR.indexOf(tJenis) >= 0;
+    return BENSIN.indexOf(tJenis) >= 0;
+  }
   function isiAgen(S, id, jenis, liter) {
     var t = cari(S, id);
     if (!t) return { ok: false, teks: 'Tanki tidak ditemukan.' };
+    if (stokJenis(S, jenis) === 'habis') return { ok: false, teks: N().bbm.nama[jenis] + ' belum ada stok di agen hari ini.' };
     if (t.jenis && t.isi > 0 && t.jenis !== jenis) return { ok: false, teks: 'Tanki berisi ' + N().bbm.nama[t.jenis] + '. Kosongkan dulu sebelum diisi ' + N().bbm.nama[jenis] + '.' };
     var ruang = Math.floor((t.kap - t.isi) * 10) / 10;
     liter = Math.min(+liter || 0, ruang);
@@ -89,7 +118,7 @@
     if (!t || !t.isi) return { ok: false, teks: 'Tanki kosong.' };
     var k = mobil ? S.mobil : S.motor;
     if (!k) return { ok: false, teks: 'Belum punya kendaraan.' };
-    if (k.bbm !== t.jenis) return { ok: false, teks: (mobil ? 'Mobil' : 'Motor') + ' butuh ' + N().bbm.nama[k.bbm] + ', tanki ini berisi ' + N().bbm.nama[t.jenis] + '.' };
+    if (!kompatibel(k.bbm, t.jenis)) return { ok: false, teks: (mobil ? 'Mobil ' : 'Motor ') + N().bbm.nama[k.bbm] + ' tidak cocok dengan tanki yang berisi ' + N().bbm.nama[t.jenis] + '.' };
     var tangki = k.tangki || (mobil ? 40 : 4);
     var kosong = mobil ? (1 - (Number(k.isi) || 0)) * tangki : tangki - (Number(k.isi) || 0);
     kosong = Math.max(0, Math.round(kosong * 10) / 10);
@@ -101,6 +130,7 @@
     t.isi = Math.round((t.isi - liter) * 10) / 10;
     if (t.isi < 0.1) { t.isi = 0; t.jenis = null; }
     catatKml(k, jenisIsi);
+    if (SOLAR.indexOf(k.bbm) < 0) k.ngelitik = RON_T[jenisIsi] < RON_T[k.bbm];
     return { ok: true, liter: liter, teks: 'Mengisi ' + liter.toFixed(1).replace('.', ',') + ' L ' + N().bbm.nama[k.bbm] + ' dari tanki rumah.' };
   }
 
@@ -148,7 +178,8 @@
   g.KK_TANKI = {
     KAP: KAP, harga: harga, batas: batas, daftar: daftar, cari: cari,
     warungHarga: warungHarga, hargaJualWarung: hargaJualWarung, minPengecer: minPengecer,
-    kuotaSpbu: kuotaSpbu, antreMenit: antreMenit, catatKml: catatKml, setLangka: setLangka, langka: langka,
+    kuotaSpbu: kuotaSpbu, antreMenit: antreMenit, catatKml: catatKml, langka: langka, stokJenis: stokJenis,
+    kompatibel: kompatibel, JENIS_TANKI: JENIS_TANKI, SOLAR: SOLAR,
     beli: beli, upgrade: upgrade, isiAgen: isiAgen, isiKendaraan: isiKendaraan,
     jualWarung: jualWarung, jualPengecer: jualPengecer, belWarung: belWarung
   };

@@ -341,7 +341,7 @@
     var m = S.mobil; if (!m) return 'Belum punya mobil.';
     var RON = M().RON, listrik = m.bbm === 'listrik';
     if (listrik) jenis = 'listrik';
-    else if (m.bbm === 'solar') jenis = 'solar';
+    else if (m.bbm === 'solar') jenis = ['solar', 'dexlite', 'dex'].indexOf(jenis) >= 0 ? jenis : 'solar';
     else jenis = RON[jenis] ? jenis : m.bbm;
     var kosong = Math.round((m.tangki - m.isi * m.tangki) * 10) / 10;
     if (kosong < 1) return listrik ? 'Baterai mobil sudah penuh.' : 'Tangki sudah penuh.';
@@ -352,7 +352,7 @@
     bayarRawat(S, biaya, (listrik ? ('Cas SPKLU ' + liter.toLocaleString('id-ID') + ' kWh') : ('Isi ' + N.bbm.nama[jenis] + ' ' + liter.toLocaleString('id-ID') + ' L')) + ' · ' + m.nama);
     m.isi = Math.min(1, m.isi + liter / Math.max(1, m.tangki || 40));
     S.hariIni.bensin = (S.hariIni.bensin || 0) + biaya;
-    m.ngelitik = !listrik && jenis !== 'solar' && RON[jenis] < RON[m.bbm];
+    m.ngelitik = !listrik && ['solar', 'dexlite', 'dex'].indexOf(jenis) < 0 && RON[jenis] < RON[m.bbm];
     return { ok: true, liter: liter, biaya: biaya, jenis: jenis };
   }
   function servis(S) {

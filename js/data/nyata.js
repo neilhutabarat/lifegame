@@ -874,10 +874,10 @@
 
     /* BBM Pertamina per 19 November 2026; Pertamax dan Turbo bisa berubah tiap tanggal 1 */
     bbm: {
-      jawa: { pertalite: 10000, pertamax: 15950, turbo: 19600 },
-      sumatera: { pertalite: 10000, pertamax: 16300, turbo: 20000 },
-      timur: { pertalite: 10000, pertamax: 16650, turbo: 20400 },
-      nama: { pertalite: 'Pertalite', pertamax: 'Pertamax', turbo: 'Pertamax Turbo', listrik: 'Listrik', solar: 'Biosolar' }
+      jawa: { pertalite: 10000, pertamax: 15950, turbo: 19600, dexlite: 23700, dex: 25200 },
+      sumatera: { pertalite: 10000, pertamax: 16300, turbo: 20000, dexlite: 24050, dex: 25550 },
+      timur: { pertalite: 10000, pertamax: 16650, turbo: 20400, dexlite: 24400, dex: 25900 },
+      nama: { pertalite: 'Pertalite', pertamax: 'Pertamax', turbo: 'Pertamax Turbo', listrik: 'Listrik', solar: 'Biosolar', dexlite: 'Dexlite', dex: 'Pertamina Dex' }
     },
 
     /* motor baru: harga OTR November 2026. km/l dan tangki: perkiraan pemakaian kota. muat = cup di gantungan */
