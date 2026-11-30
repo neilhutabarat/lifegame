@@ -2366,6 +2366,32 @@
       }
       if (!isBoy) drawSoftBustShade('rgba(15,23,42,0.28)', 'rgba(255,255,255,0.16)');
     }
+    /* P122: pass bayangan badan — gradasi sisi, lipatan kain, dan kontur otot dada/perut (cowok bertelanjang dada) */
+    c.save(); c.beginPath();
+    if (isBoy) { c.moveTo(-4.2, -92.5); c.lineTo(4.2, -92.5); c.quadraticCurveTo(13.5, -90.5, 14.8, -83.5); c.lineTo(12.2, -52); c.lineTo(-12.2, -52); c.lineTo(-14.8, -83.5); c.quadraticCurveTo(-13.5, -90.5, -4.2, -92.5); }
+    else { c.moveTo(-3.4, -92.5); c.lineTo(3.4, -92.5); c.quadraticCurveTo(10.2 * tb.bahu, -90.8, 11.4 * tb.bahu, -84.2); c.bezierCurveTo(13.4 * tb.dada, -78.5, 12.6 * tb.dada, -73, 8.2 * tb.pinggang, -65.5); c.bezierCurveTo(11.2 * tb.pinggul, -60, 14.0 * tb.pinggul, -55, 13.4 * tb.pinggul, -48.5); c.quadraticCurveTo(0, -42, -13.4 * tb.pinggul, -48.5); c.bezierCurveTo(-14.0 * tb.pinggul, -55, -11.2 * tb.pinggul, -60, -8.2 * tb.pinggang, -65.5); c.bezierCurveTo(-12.6 * tb.dada, -73, -13.4 * tb.dada, -78.5, -11.4 * tb.bahu, -84.2); c.quadraticCurveTo(-10.2 * tb.bahu, -90.8, -3.4, -92.5); }
+    c.closePath(); c.clip();
+    var tg = c.createLinearGradient(-14, 0, 14, 0); tg.addColorStop(0, 'rgba(255,255,255,0.14)'); tg.addColorStop(0.35, 'rgba(255,255,255,0)'); tg.addColorStop(1, 'rgba(30,14,34,0.26)');
+    c.fillStyle = tg; c.fillRect(-16, -94, 32, 52);
+    c.lineCap = 'round';
+    if (topWear === 'none' && isBoy) {
+      var _gf = tp.gymFokus || {}, aP = 0.1 + 0.55 * Math.min(1, _gf.dada || 0), aA = 0.05 + 0.6 * Math.min(1, _gf.perut || 0);
+      c.strokeStyle = 'rgba(120,66,56,' + aP.toFixed(2) + ')'; c.lineWidth = 0.7;
+      c.beginPath(); c.moveTo(-10.5, -82); c.quadraticCurveTo(-5.5, -76.2, -0.6, -80.6); c.moveTo(10.5, -82); c.quadraticCurveTo(5.5, -76.2, 0.6, -80.6); c.stroke();
+      c.strokeStyle = 'rgba(120,66,56,' + aA.toFixed(2) + ')';
+      c.beginPath(); c.moveTo(0, -78); c.lineTo(0, -56);
+      c.moveTo(-5.6, -71.5); c.lineTo(-0.6, -71.5); c.moveTo(5.6, -71.5); c.lineTo(0.6, -71.5);
+      c.moveTo(-5.2, -65.5); c.lineTo(-0.6, -65.5); c.moveTo(5.2, -65.5); c.lineTo(0.6, -65.5);
+      c.moveTo(-4.6, -59.5); c.lineTo(-0.6, -59.5); c.moveTo(4.6, -59.5); c.lineTo(0.6, -59.5); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,' + (0.12 + 0.25 * Math.min(1, _gf.dada || 0)).toFixed(2) + ')'; c.lineWidth = 0.9;
+      c.beginPath(); c.moveTo(-8.4, -85.5); c.quadraticCurveTo(-5, -83.4, -2.4, -84.5); c.moveTo(8.4, -85.5); c.quadraticCurveTo(5, -83.4, 2.4, -84.5); c.stroke();
+    } else if (topWear !== 'none') {
+      c.strokeStyle = 'rgba(0,0,0,0.13)'; c.lineWidth = 0.65;
+      c.beginPath(); c.moveTo(-9, -82); c.quadraticCurveTo(-5.5, -74, -8.8, -64); c.moveTo(7.5, -78); c.quadraticCurveTo(3.5, -70, 6.6, -60); c.moveTo(-2.4, -66); c.quadraticCurveTo(0.6, -61.5, -2.8, -55.5); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,0.16)'; c.lineWidth = 0.9;
+      c.beginPath(); c.moveTo(-10.8, -84); c.quadraticCurveTo(-8.6, -76, -10.4, -67); c.stroke();
+    }
+    c.restore();
     c.restore();
 
     /* 5. Lengan depan */

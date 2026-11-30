@@ -148,3 +148,4 @@ P118. Grafis ala PS2 tahap 1: rambut cewek di foto profil memakai 9 model hasil 
 P119. Foto profil cowok: kepala (rahang tegas, mata tajam) & rambut berlapis hasil trace referensi; variasi rapi/belah samping/pompadour/crew-undercut/peci
 P120. Karakter di kanvas (rumah, jalan, lemari) memakai rambut trace yang sama dengan foto profil (cewek 9 model, cowok 5 variasi), dengan lapisan bayangan & kilau
 P121. Kanvas: kilau rambut trace dirapikan; lengan & kaki karakter diberi bayangan sisi dan lekuk otot
+P122. Badan karakter kanvas: gradasi bayangan sisi, lipatan baju, dan garis otot dada/perut cowok yang makin jelas seiring latihan gym
