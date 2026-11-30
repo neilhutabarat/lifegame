@@ -53,6 +53,13 @@
       { id: 'kul_lidahbuaya', nama: '🧊 Es Lidah Buaya Pontianak', harga: 12000, kenyang: 14, minum: 55, kalori: 180, sehat: true, ket: 'Segar dingin pelepas dahaga khatulistiwa' },
       { id: 'kul_sotong', nama: '🦑 Sotong Pangkong Malam', harga: 35000, kenyang: 45, minum: 5, kalori: 340, sehat: true, ket: 'Cumi kering panggang geprek dengan kuah kacang & ebi pedas' }
     ],
+    kalsel: [
+      { id: 'kul_sotobanjar', nama: '🥣 Soto Banjar Ayam Kampung', harga: 24000, kenyang: 68, minum: 24, kalori: 430, sehat: true, ket: 'Soto bening harum rempah dengan perkedel & telur, sarapan khas Banua' },
+      { id: 'kul_ketupatkandangan', nama: '🐟 Ketupat Kandangan (Ikan Haruan Bakar)', harga: 30000, kenyang: 72, minum: 14, kalori: 520, sehat: false, ket: 'Ketupat santan dengan ikan gabus bakar dari Hulu Sungai Selatan' },
+      { id: 'kul_itikgambut', nama: '🍗 Nasi Itik Gambut', harga: 32000, kenyang: 74, minum: 10, kalori: 600, sehat: false, ket: 'Itik bumbu kuning khas Gambut, gurih dan lembut dengan sambal' },
+      { id: 'kul_gangan', nama: '🍲 Gangan Asam Patin Banjar', harga: 28000, kenyang: 62, minum: 26, kalori: 360, sehat: true, ket: 'Sup ikan patin asam segar dengan belimbing wuluh & cabai' },
+      { id: 'kul_apam', nama: '🥞 Apam Barabai + Teh Hangat', harga: 15000, kenyang: 36, minum: 30, kalori: 300, sehat: false, ket: 'Kue apam lembut dengan kuah santan gula merah khas Barabai' }
+    ],
     kaltim: [
       { id: 'kul_gencerua', nama: '🍲 Gence Ruan (Ikan Gabus Kuah Pedas)', harga: 28000, kenyang: 66, minum: 22, kalori: 410, sehat: true, ket: 'Sup ikan gabus pedas segar khas Samarinda, disantap bersama nasi hangat' },
       { id: 'kul_bekepor', nama: '🍚 Nasi Bekepor (Nasi Kuning Rempah)', harga: 25000, kenyang: 70, minum: 12, kalori: 560, sehat: false, ket: 'Nasi gurih beraroma rempah khas Balikpapan dengan lauk ikan & telur' },
@@ -590,6 +597,7 @@
     var kid = String((lokSk && lokSk.kabId) || (S && S.kota) || 'pontianak').toLowerCase();
     var prov = (g.KK_DIRI && g.KK_DIRI.kota) ? String(g.KK_DIRI.kota(S).provinsi || '').toLowerCase() : '';
     var pId = (g.KK_WILAYAH && g.KK_WILAYAH.provDariKab) ? g.KK_WILAYAH.provDariKab(kid) : '';
+    if (pId === 'kalsel' || prov.indexOf('kalimantan selatan') >= 0) return { kode: 'kalsel', label: 'Kalimantan Selatan' };
     if (pId === 'kaltim' || prov.indexOf('kalimantan timur') >= 0) return { kode: 'kaltim', label: 'Kalimantan Timur' };
     if (pId === 'kalteng' || prov.indexOf('kalimantan tengah') >= 0) return { kode: 'kalteng', label: 'Kalimantan Tengah' };
     if (pId === 'kalbar' || prov.indexOf('kalimantan barat') >= 0 || (g.KK_WILAYAH && g.KK_WILAYAH.kalbar && g.KK_WILAYAH.kalbar[kid])) return { kode: 'kalbar', label: 'Kalimantan Barat' };

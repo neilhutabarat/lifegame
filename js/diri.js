@@ -19,6 +19,11 @@
     samarinda: 3960000, balikpapan: 3980000, bontang: 4050000, ikn: 3900000, ppu: 3900000, paser: 3900000,
     kukar: 3950000, kubar: 3900000, mahakamulu: 3850000, kutim: 4150000, berau: 4050000
   };
+  /* Perkiraan UMK Kalsel (bukan angka resmi) */
+  var UMK_KALSEL = {
+    banjarmasin: 3900000, banjarbaru: 3820000, banjar: 3800000, baritokuala: 3700000, tanahlaut: 3850000, tapin: 3750000,
+    hss: 3650000, hst: 3650000, hsu: 3650000, balangan: 3800000, tabalong: 3900000, tanahbumbu: 3950000, kotabaru: 3900000
+  };
   function kota(S) {
     var k = N.kota.filter(function (x) { return x.id === S.kota; })[0];
     if (k) return k;
@@ -26,8 +31,9 @@
     if (kb) {
       var isKalteng = kb.prov === 'Kalimantan Tengah' || (g.KK_WILAYAH.provDariKab && g.KK_WILAYAH.provDariKab(S.kota) === 'kalteng');
       var isKaltim = kb.prov === 'Kalimantan Timur' || (g.KK_WILAYAH.provDariKab && g.KK_WILAYAH.provDariKab(S.kota) === 'kaltim');
-      var umkK = isKaltim ? (UMK_KALTIM[S.kota] || 3950000) : isKalteng ? (UMK_KALTENG_2026[S.kota] || 3550000) : 3054552;
-      return { id: S.kota, nama: kb.nama, provinsi: kb.prov || (isKaltim ? 'Kalimantan Timur' : isKalteng ? 'Kalimantan Tengah' : 'Kalimantan Barat'), umk: umkK, bbm: 'sumatera', kos: isKaltim ? 700000 : isKalteng ? 600000 : 550000, makan: isKaltim ? 19000 : isKalteng ? 17000 : 16000, ppj: 0.03, hargaKopi: 1, zona: 1 };
+      var isKalsel = kb.prov === 'Kalimantan Selatan' || (g.KK_WILAYAH.provDariKab && g.KK_WILAYAH.provDariKab(S.kota) === 'kalsel');
+      var umkK = isKalsel ? (UMK_KALSEL[S.kota] || 3750000) : isKaltim ? (UMK_KALTIM[S.kota] || 3950000) : isKalteng ? (UMK_KALTENG_2026[S.kota] || 3550000) : 3054552;
+      return { id: S.kota, nama: kb.nama, provinsi: kb.prov || (isKalsel ? 'Kalimantan Selatan' : isKaltim ? 'Kalimantan Timur' : isKalteng ? 'Kalimantan Tengah' : 'Kalimantan Barat'), umk: umkK, bbm: 'sumatera', kos: isKalsel ? 650000 : isKaltim ? 700000 : isKalteng ? 600000 : 550000, makan: isKalsel ? 17000 : isKaltim ? 19000 : isKalteng ? 17000 : 16000, ppj: 0.03, hargaKopi: 1, zona: 1 };
     }
     var rk = g.KK_RUTE && g.KK_RUTE.kota && g.KK_RUTE.kota[S.kota];
     if (rk) return { id: S.kota, nama: rk.nama, provinsi: rk.prov || rk.pulau || 'Indonesia', umk: 3600000, bbm: rk.pulau === 'Jawa' ? 'jawa' : 'sumatera', kos: 650000, makan: 17000, ppj: 0.03, hargaKopi: 1, zona: rk.tema === 'metropolis' ? 2 : 1 };

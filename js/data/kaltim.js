@@ -154,7 +154,8 @@
 
   /* Koridor antar-kabupaten (urutan kecamatan yang dilewati) */
   var KORIDOR_KALTIM = {
-    'tabalong|paser': [['paser', 'psr_bsopang'], ['paser', 'psr_longikis'], ['paser', 'psr_kuaro'], ['paser', 'psr_tgrogot']],
+    'tabalong|paser': [['tabalong', 'tbl_tanjung'], ['tabalong', 'tbl_muarauya'], ['paser', 'psr_bsopang'], ['paser', 'psr_longikis'], ['paser', 'psr_kuaro'], ['paser', 'psr_tgrogot']],
+    'tanahbumbu|paser': [['tanahbumbu', 'tbb_batulicin'], ['tanahbumbu', 'tbb_simpang4'], ['paser', 'psr_kuaro'], ['paser', 'psr_tgrogot']],
     'paser|ppu': [['paser', 'psr_tgrogot'], ['paser', 'psr_kuaro'], ['ppu', 'ppu_babulu'], ['ppu', 'ppu_waru'], ['ppu', 'ppu_penajam']],
     'ppu|ikn': [['ppu', 'ppu_penajam'], ['ppu', 'ppu_waru'], ['ikn', 'ikn_sepaku']],
     'ppu|balikpapan': [['ppu', 'ppu_penajam'], ['balikpapan', 'bpn_barat'], ['balikpapan', 'bpn_kota']],

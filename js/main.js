@@ -216,8 +216,8 @@
     } else { b.hidden = true; $('info-simpan').textContent = ''; }
   }
   function isiKota() {
-    /* P73.5: Fokus pemetaan awal hanya wilayah Kalimantan yang sudah detail (Kalbar, Kalteng & Kaltim) */
-    var KOTA_DETAIL = { pontianak: 1, palangkaraya: 1, samarinda: 1 };
+    /* P73.5: Fokus pemetaan awal hanya wilayah Kalimantan yang sudah detail (Kalbar, Kalteng, Kaltim & Kalsel) */
+    var KOTA_DETAIL = { pontianak: 1, palangkaraya: 1, samarinda: 1, banjarbaru: 1 };
     var daftar = N.kota.filter(function (k) { return !!KOTA_DETAIL[k.id]; });
     if ($('kota-filter')) {
       $('kota-filter').innerHTML = '<button type="button" class="chip-tombol pilih" data-pulau="Kalimantan">Kalimantan Detail (' + daftar.length + ')</button>';
