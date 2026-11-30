@@ -4395,10 +4395,12 @@
     }
   }
   function gambarKernetBak(x, y, baju, topi) {
+    cx.save(); cx.translate(x, y); cx.scale(0.66, 0.66); x = 0; y = 0; /* P192: seukuran penumpang kabin */
     kotak(x - 1, y - 3.5, 12, 4.5, '#1f2937');
     kotakBulat(x - 5, y - 15, 11, 14, 3, baju);
     bulat(x, y - 20, 5, '#d9a66f');
     kotakBulat(x - 5.5, y - 26, 11, 5.5, 2.5, topi);
+    cx.restore();
   }
   var BAJU_KERNET = ['#dc2626', '#0284c7', '#16a34a'];
   function gambarMobil(x, y, bentuk, id, kiri, roda, gp, bawaDus, opt) {
