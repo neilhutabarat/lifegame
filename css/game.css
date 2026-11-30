@@ -647,3 +647,47 @@ html, body { overflow-x: hidden; max-width: 100%; }
 .trip-hud-sub { color: var(--tinta-pudar); }
 .trip-spd { color: var(--tinta); }
 .trip-unit { color: #0f766e; }
+
+/* ---------- P162: kartu mangkal / order ojol & perjalanan jadi liquid glass terang; semua bar berkilap ---------- */
+.ojek-kartu, .ojek-kartu.kecil, .ojek-bare .gigi-slider, .trip-hud {
+  background: rgba(255, 255, 255, .62);
+  backdrop-filter: blur(18px) saturate(190%);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, .75);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(15, 23, 42, .04), 0 10px 26px -14px rgba(15, 23, 42, .32);
+  color: var(--tinta);
+}
+.ojek-kartu b, .ojek-kartu.kecil b, .ojek-bare .gigi-slider span { color: var(--tinta); }
+.ojek-kartu small, .ojek-kartu.kecil small, .trip-hud-sub { color: var(--tinta-pudar); }
+.ojek-kartu .chip-tombol, .ojek-kartu .chip-pnp, .ojek-bare .gigi-slider .chip-tombol {
+  background: rgba(15, 23, 42, .07); color: var(--tinta); border: 0; box-shadow: none;
+}
+.ojek-kartu .chip-tombol.pilih { background: var(--one-aksen); color: #fff; }
+.ojek-kartu .chip-tombol.bahaya-kecil { background: #fde7e5; color: #c2362d; }
+.ojek-kartu .chip-pnp.cepat { background: #fef3c7; color: #92400e; }
+.ojek-kartu .chip-pnp.santai { background: #d1fae5; color: #065f46; }
+.ojek-kartu .chip-pnp.kosong { color: var(--tinta-pudar); }
+.ojek-bare .gigi-slider input[type=range] { accent-color: var(--one-aksen); }
+.trip-hud-lok, .trip-unit { color: #0f766e; }
+.trip-spd { color: var(--tinta); }
+
+.meteran, .diri .meteran, .trip-hud .meteran, .ojek-bare .meteran, .ojek-kartu .meteran {
+  height: 8px; background: rgba(15, 23, 42, .09); border: 1px solid rgba(255, 255, 255, .8);
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, .14), 0 1px 0 rgba(255, 255, 255, .9);
+}
+.meteran i, .diri .meteran i, .trip-hud .meteran i, .ojek-bare .meteran i, .ojek-kartu .meteran i {
+  position: relative; overflow: hidden;
+  box-shadow: inset 0 -1px 1px rgba(0, 0, 0, .12), 0 1px 3px rgba(15, 23, 42, .18);
+}
+.meteran i::after, .diri .meteran i::after, .trip-hud .meteran i::after, .ojek-bare .meteran i::after, .ojek-kartu .meteran i::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .75), rgba(255, 255, 255, .05));
+  border-radius: inherit; pointer-events: none;
+}
+#toast {
+  background: rgba(255, 255, 255, .72); color: var(--tinta);
+  backdrop-filter: blur(18px) saturate(190%); -webkit-backdrop-filter: blur(18px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, .8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 10px 26px -14px rgba(15, 23, 42, .32);
+}
+.ojek-kartu { background: rgba(255, 255, 255, .78); }
