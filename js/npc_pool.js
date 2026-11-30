@@ -317,16 +317,23 @@
     if (S.npcDekatAktif) return S.npcDekatAktif;
     var jamSlot = (S.hari || 0) * 24 + Math.floor(((S.menit || 480) % 1440) / 60);
     if (S._npcDekatJam === jamSlot) return null;
-    if ((S._npcDekatHariCount || 0) >= 2 && S._npcDekatHari === S.hari) return null;
+    /* P160: pemain cowok lebih jarang didekati orang asing (maks 1 per hari, peluang 6% per jam) */
+    var gPem = (S.profil && S.profil.gender) || 'cowok';
+    var kapHari = gPem === 'cowok' ? 1 : 2;
+    if ((S._npcDekatHariCount || 0) >= kapHari && S._npcDekatHari === S.hari) return null;
     S._npcDekatJam = jamSlot;
-    /* Peluang wajar 16% tiap jam saat berada di luar rumah / tempat umum */
-    if (Math.random() > 0.16) return null;
+    /* Peluang wajar tiap jam saat berada di luar rumah / tempat umum */
+    if (Math.random() > (gPem === 'cowok' ? 0.06 : 0.16)) return null;
 
     var list = wargaSekitar(S, false);
-    var gPem = (S.profil && S.profil.gender) || 'cowok';
     var lawanList = list.filter(function (x) { return x.gender !== gPem && !x.sudahTeman; });
-    var npc = lawanList.length ? lawanList[Math.floor(Math.random() * lawanList.length)] : list[0];
+    var sesamaList = list.filter(function (x) { return x.gender === gPem && !x.sudahTeman; });
+    /* P160: NPC sesama jenis ikut mendekat (pertemanan saja, tidak ada ajakan asmara) */
+    var pilihSesama = sesamaList.length && (gPem === 'cowok' ? Math.random() < 0.5 : !lawanList.length);
+    var npc = pilihSesama ? sesamaList[Math.floor(Math.random() * sesamaList.length)]
+      : (lawanList.length ? lawanList[Math.floor(Math.random() * lawanList.length)] : list[0]);
     if (!npc) return null;
+    if (pilihSesama && npc.gender === gPem) npc = Object.assign({}, npc, { sifat: 'ramah' });
     if (npc.sifat === 'tawar_jasa' && !bolehJasa(S)) npc = Object.assign({}, npc, { sifat: 'ramah' });
     /* P113: setelah punya pacar, orang asing yang mendekat untuk PDKT/ajakan jauh berkurang */
     if ((npc.sifat === 'cari_pasangan' || npc.sifat === 'santai_hb') && g.KK_TEMAN && g.KK_TEMAN.punyaPacar && g.KK_TEMAN.punyaPacar(S) && Math.random() < 0.75) return null;

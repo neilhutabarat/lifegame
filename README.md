@@ -185,3 +185,4 @@ P156. Pulang dari ojol mobil (termasuk jarak jauh) kembali memakai mobil. Shock 
 P157. Pacaran NPC minimal setahun sebelum menikah; undangan pernikahan muncul di chip atas; NPC bisa hamil dan melahirkan anak, anak hanya tampil di kartu profil orang tua beserta nama keluarganya. HUD atas dibuat lebih minimalis dan bersih
 P158. Tampilan dibuat gaya One UI: permukaan terang berlapis, sudut membulat besar, tombol pil, bayangan lembut, judul APK lebih rapi
 P159. Layar utama ikut gaya One UI: menu bawah berbentuk pil, panel status bawah berupa kartu putih
+P160. NPC pria kini juga muncul sebagai kenalan; pengguna karakter cowok lebih jarang didekati orang asing (sekitar satu kali sehari)
