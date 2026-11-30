@@ -3796,7 +3796,7 @@
     }
 
     var kesNilai = Math.round(S.diri.kesehatan == null ? 100 : S.diri.kesehatan);
-    var butuhDok = kesNilai < 95 || !!S.diri.sakit;
+    var butuhDok = kesNilai < 70 || !!S.diri.sakit;
     var bpjsAktK = bp.kelas > 0 && (bp.tunggakan || 0) <= 0;
     return kepalaApp('🏥 Kesehatan & Medis', 'Kesehatan ' + kesNilai + '% · BPJS ' + (bp.kelas > 0 ? 'Kls ' + bp.kelas : 'Umum')) + pesanApp() + notifSakit +
       '<div class="kartu-hero" style="background:linear-gradient(135deg,' + (kesNilai < 60 || S.diri.sakit ? '#b91c1c,#ef4444' : '#047857,#10b981') + ')"><small>Kesehatan ' + kesNilai + '% · Kondom ' + (ks.kondom || 0) + ' pcs · KB ' + (kbAktif ? sisaKb + ' hr' : 'Off') + '</small><b>' + (S.diri.sakit ? '⚠️ Sedang Sakit: ' + esc(S.diri.sakit.nama) : (kesNilai < 80 ? '⚠️ Kesehatan Menurun (' + kesNilai + '%) — Segera Berobat' : 'Kondisi Tubuh Fit & Sehat')) + '</b>' +
@@ -6815,7 +6815,7 @@
       '<h3 class="subjudul">🏠 Kebutuhan Rumah, Kesehatan & Keuangan</h3>' +
       '<div class="grid-2">' +
         kartuAksi('bukaP3k:1', '🧰', 'Kotak P3K & Vitamin', 'Lihat stok obat, vitamin & minum langsung', !!(S.diri && (S.diri.sakit || (S.diri.kesehatan != null && S.diri.kesehatan < 80)))) +
-        kartuAksi('berobatDokter:1', '🩺', 'Berobat ke Dokter', ((S.diri && S.diri.sakit) || ((S.diri && S.diri.kesehatan != null ? S.diri.kesehatan : 100) < 95)) ? 'Pulihkan kesehatan (' + Math.round(d.kesehatan == null ? 100 : d.kesehatan) + '%) & sembuhkan sakit' : 'Kondisi kesehatan masih prima (' + Math.round(d.kesehatan == null ? 100 : d.kesehatan) + '%)', !!((S.diri && S.diri.sakit) || ((S.diri && S.diri.kesehatan != null ? S.diri.kesehatan : 100) < 85))) +
+        kartuAksi('berobatDokter:1', '🩺', 'Berobat ke Dokter', ((S.diri && S.diri.sakit) || ((S.diri && S.diri.kesehatan != null ? S.diri.kesehatan : 100) < 70)) ? 'Pulihkan kesehatan (' + Math.round(d.kesehatan == null ? 100 : d.kesehatan) + '%) & sembuhkan sakit' : 'Kondisi kesehatan masih prima (' + Math.round(d.kesehatan == null ? 100 : d.kesehatan) + '%)', !!((S.diri && S.diri.sakit) || ((S.diri && S.diri.kesehatan != null ? S.diri.kesehatan : 100) < 85))) +
         kartuAksi('bukaStokRumah:1', '🛒', 'Stok Harian & Laundry (' + bajuKotor + ')', 'Galon, LPG 3kg, Sabun, Cuci Baju & Jas Hujan', bajuKotor >= 4) +
         kartuAksi('bukaUltahSendiri:1', '🎂', 'Acara Ultah & Dekorasi', '3 Paket dekorasi ruangan & pesta di rumah', false) +
         kartuAksi('bukaKeuanganCepat:1', '💳', 'E-Toll, Kasbon & Pinjol', 'Saldo E-Toll ' + rupiahPendek(DIRI.siapkanEtoll ? DIRI.siapkanEtoll(S).saldo : 0) + ' · Kasbon Warung', false) +

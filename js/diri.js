@@ -781,7 +781,7 @@
     } else if (jamTerjagaSkrg > 22) {
       d.kesehatan = Math.max(0, d.kesehatan - (kerja ? 2.0 : 1.0) * j);
     } else if (d.kenyang > 35 && d.minum > 35 && d.stamina > 30) {
-      d.kesehatan = Math.min(100, d.kesehatan + 0.6 * j);
+      d.kesehatan = Math.min(100, d.kesehatan + 1.0 * j);
     }
     if (kerja && d.stamina <= 5) {
       d.kesehatan = Math.max(0, d.kesehatan - 3.2 * j);
@@ -826,11 +826,11 @@
       S.pakaiJasHujanAktif = !!pakaiJas;
       var faktorJas = pakaiJas ? 0.15 : 1.0; /* Jas hujan melindungi 85% dari risiko sakit kehujanan */
       var pSakit = 0, idPenyakit = 'demam', lvParah = 'ringan';
-      if (d.stamina < 12) { pSakit = 0.08; idPenyakit = 'tifus'; lvParah = 'berat'; }
-      else if (d.kenyang < 8 || (d.asamLambung || 0) >= 82) { pSakit = 0.06; idPenyakit = 'maag'; lvParah = d.kenyang < 4 ? 'agak_parah' : 'sedang'; }
-      else if (diluarHujan && S.ojek && S.ojek.online) { pSakit = 0.055 * faktorJas; idPenyakit = Math.random() < 0.5 ? 'masukangin' : 'flu'; lvParah = Math.random() < 0.35 ? 'agak_parah' : 'sedang'; }
-      else if (diluarHujan) { pSakit = 0.025 * faktorJas; idPenyakit = 'masukangin'; lvParah = 'ringan'; }
-      else if (d.stamina < 18) { pSakit = 0.035; idPenyakit = 'demam'; lvParah = d.stamina < 14 ? 'agak_parah' : 'ringan'; }
+      if (d.stamina < 12) { pSakit = 0.04; idPenyakit = 'tifus'; lvParah = 'berat'; }
+      else if (d.kenyang < 8 || (d.asamLambung || 0) >= 82) { pSakit = 0.03; idPenyakit = 'maag'; lvParah = d.kenyang < 4 ? 'agak_parah' : 'sedang'; }
+      else if (diluarHujan && S.ojek && S.ojek.online) { pSakit = 0.028 * faktorJas; idPenyakit = Math.random() < 0.5 ? 'masukangin' : 'flu'; lvParah = Math.random() < 0.35 ? 'agak_parah' : 'sedang'; }
+      else if (diluarHujan) { pSakit = 0.012 * faktorJas; idPenyakit = 'masukangin'; lvParah = 'ringan'; }
+      else if (d.stamina < 18) { pSakit = 0.018; idPenyakit = 'demam'; lvParah = d.stamina < 14 ? 'agak_parah' : 'ringan'; }
       if (pSakit > 0 && Math.random() < pSakit * j) {
         var pk = (N.penyakit || []).filter(function (x) { return x.id === idPenyakit; })[0] || { id: 'demam', nama: 'Demam & meriang', berat: false, obat: 'Paracetamol' };
         var dButuh = pk.berat ? 7 : (lvParah === 'agak_parah' ? (6 + Math.floor(Math.random() * 2)) : (lvParah === 'sedang' ? (3 + Math.floor(Math.random() * 2)) : (1 + Math.floor(Math.random() * 2))));
@@ -2782,7 +2782,7 @@
   function berobatDokter(S, caraBayar) {
     if (!S || !S.diri) return 'Data karakter belum siap.';
     var kesNow = Math.round(S.diri.kesehatan == null ? 100 : S.diri.kesehatan);
-    if (!S.diri.sakit && kesNow >= 95) return 'Kondisi kesehatanmu masih prima (' + kesNow + '%), belum perlu berobat ke dokter.';
+    if (!S.diri.sakit && kesNow >= 70) return 'Kondisi kesehatanmu masih cukup (' + kesNow + '%), belum perlu berobat ke dokter.';
     var bpjsAktif = S.bpjs && S.bpjs.kelas > 0 && (S.bpjs.tunggakan || 0) <= 0;
     var biaya = bpjsAktif ? 35000 : 120000;
     var by = bayarBelanja(S, biaya, 'Berobat ke Dokter / Klinik' + (bpjsAktif ? ' (BPJS)' : ''), caraBayar || 'dompet');
