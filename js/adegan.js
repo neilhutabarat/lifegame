@@ -6036,6 +6036,53 @@
     kotakBulat(60, 168, Math.max(8, 240 * u), 8, 4, A.jenis === 'spbu' ? '#ef4444' : (A.jenis === 'mandi' || A.jenis === 'wc') ? '#0ea5e9' : A.jenis === 'ibadah' ? '#10b981' : A.jenis === 'pesawat' ? '#38bdf8' : '#f59e0b');
   }
   /* adegan kerja kantoran live (waktu bergerak cepat 24x dari jam masuk s/d 17.00) */
+  /* P188: halaman gudang ekspedisi (atau titik bongkar tujuan): bangunan gudang, pikap bos terparkir, pemain, dan kuli bongkar muat */
+  function gambarGudang(s, t) {
+    var G = s.gudang, m = s.menit % 1440, gp = gelap(m), tanah = H - 345, bj = s.warnaBaju || '#ea580c';
+    gambarLangit(m, t, s);
+    /* pepohonan jauh */
+    [[30, 34], [96, 26], [262, 30], [330, 36]].forEach(function (p) { kotak(p[0] - 3, tanah - 214 - p[1] * 0.2, 6, 30, '#6b4f2a'); bulat(p[0], tanah - 218 - p[1] * 0.5, p[1], '#3f7d3a'); });
+    /* bangunan gudang */
+    var gx = 12, gw = W - 24, gy = tanah - 196;
+    kotak(gx, gy, gw, 196, '#cfd6de');
+    cx.strokeStyle = 'rgba(100,116,139,.35)'; cx.lineWidth = 1;
+    for (var rx = gx + 8; rx < gx + gw; rx += 12) { cx.beginPath(); cx.moveTo(rx, gy + 16); cx.lineTo(rx, tanah); cx.stroke(); }
+    kotak(gx - 4, gy - 12, gw + 8, 16, '#475569');
+    kotakBulat(gx + 34, gy + 14, gw - 68, 30, 5, '#ea580c');
+    cx.fillStyle = '#fff'; cx.font = '700 15px system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillText(G.mode === 'gudang' ? 'EKSPEDISI ' + String(G.nama).replace(/^Kab\. |^Kota /, '').toUpperCase() : 'GUDANG PENERIMA', W / 2, gy + 29);
+    cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
+    /* pintu rolling, isi gudang, jendela kantor */
+    var dx = gx + 22, dw = 168, dh = 126;
+    kotak(dx - 4, tanah - dh - 4, dw + 8, dh + 4, '#64748b');
+    kotak(dx, tanah - dh, dw, dh, '#1f2937');
+    for (var pk = 0; pk < 4; pk++) { var px = dx + 10 + pk * 38; kotak(px, tanah - 30, 32, 30, '#a16207'); kotak(px + 3, tanah - 54, 26, 24, '#b45309'); if (pk % 2 === 0) kotak(px + 6, tanah - 76, 20, 22, '#c2873c'); }
+    for (var gr = 0; gr < 3; gr++) kotak(dx, tanah - dh + gr * 7, dw, 5, '#9ca3af');
+    kotak(gx + 222, tanah - 100, 92, 48, '#bfdbfe'); kotak(gx + 222, tanah - 100, 92, 4, '#475569'); kotak(gx + 266, tanah - 100, 3, 48, '#475569');
+    kotakBulat(gx + 244, tanah - 58, 38, 58, 3, '#475569'); bulat(gx + 276, tanah - 30, 2.4, '#fbbf24');
+    /* halaman beton */
+    kotak(0, tanah, W, H - tanah, '#a8a29e'); kotak(0, tanah, W, 8, '#78716c');
+    cx.strokeStyle = 'rgba(255,255,255,.22)'; cx.lineWidth = 1;
+    for (var ly = tanah + 40; ly < H; ly += 46) { cx.beginPath(); cx.moveTo(0, ly); cx.lineTo(W, ly); cx.stroke(); }
+    for (var yl = 0; yl < W; yl += 44) kotak(yl + 6, tanah + 214, 26, 4, '#facc15');
+    /* tumpukan dus dan karung di depan dok */
+    kotak(18, tanah + 8, 44, 30, '#a16207'); kotak(22, tanah - 14, 36, 24, '#b45309'); kotakBulat(66, tanah + 14, 28, 24, 8, '#e5e7eb'); kotakBulat(72, tanah - 4, 24, 20, 8, '#d1d5db');
+    /* pikap bos terparkir (menghadap kanan, bak ke arah dok) */
+    var yC = tanah + 128, xC = W * 0.70;
+    cx.fillStyle = 'rgba(0,0,0,.22)'; cx.beginPath(); cx.ellipse(xC, yC + 8, 92, 9, 0, 0, Math.PI * 2); cx.fill();
+    cx.save(); cx.translate(xC, yC); cx.scale(1.45, 1.45);
+    gambarMobil(0, 0, 'pikap', G.unitId, false, 0, gp, !!G.bawa, { adaSupir: false, mangkal: true });
+    cx.restore();
+    /* kuli bolak-balik membawa dus, pemain menunggu di samping pikap */
+    var ph = (t / 2400) % 1, tri = ph < 0.5 ? ph * 2 : (1 - ph) * 2, wx = 84 + tri * 70;
+    gambarKarakterRumah(wx, yC + 6, 'cowok', t, { skala: 0.58, jalan: !!G.muat, baju: '#0f766e', label: 'Pak Bos' });
+    if (G.muat) { kotak(wx + 4, yC - 66 + Math.abs(Math.sin(t / 140)) * -2, 18, 14, '#c2873c'); }
+    var tpG = s.tampilan || tampilanDariNama(s.namaPemain || 'Kamu', s.gender || 'cewek', false);
+    gambarKarakterRumah(W * 0.42, yC + 62, s.gender === 'cowok' ? 'cowok' : 'cewek', t, { skala: 0.62, jalan: false, baju: bj, tampilan: tpG, label: s.namaPemain || 'Kamu' });
+    if (gp > 0) { cx.fillStyle = 'rgba(10,18,45,' + (gp * 0.38).toFixed(3) + ')'; cx.fillRect(0, 0, W, H); }
+    teksTengah(G.mode === 'gudang' ? '🚚 Gudang Ekspedisi ' + String(G.nama).replace(/^Kab\. |^Kota /, '') : '📍 Titik bongkar ' + String(G.nama).replace(/^Kab\. |^Kota /, ''), 178, 15);
+    teksTengah(G.sub || '', 200, 12);
+  }
   function gambarKantor(s, t) {
     var m = s.menit % 1440, K = s.kerjaAnim || { u: 0, kantor: 'Kantor', peran: 'Karyawan', pulang: 17 };
     var lantai = Math.round(H * 0.58);
@@ -6323,6 +6370,7 @@
     if (s.kerjaAnim) { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarKantor(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     if (s.aktAnim) { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarAktivitas(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     if (s.transit) { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarPerjalanan(s, t, dt); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
+    if (s.gudang && s.posisi !== 'kos') { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarGudang(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     if (s.travel) {
       cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0);
       if (s.travel.mode === 'jalan') gambarJalanTravel(s, t, dt); else if (s.travel.mode === 'kapal') gambarKapalTravel(s, t); else gambarPoolTravel(s, t);
