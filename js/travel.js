@@ -495,7 +495,7 @@
     }
     /* P152: jalan berlubang: shock 100% bisa melaju hingga +35%, makin aus makin kecil bonusnya */
     if (kId === 'rusak' && m) {
-      var spB = Math.max(0, Math.min(100, m.suspensi == null ? 100 : m.suspensi));
+      var spB = (m.suspensi == null ? 100 : m.suspensi) > 0 ? 100 : 0;
       var bonusB = 1 + 0.35 * spB / 100;
       v *= bonusB; batasJalan = Math.round(batasJalan * bonusB);
     }

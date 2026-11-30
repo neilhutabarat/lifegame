@@ -4755,7 +4755,7 @@
 
     /* P155: shock masih bagus = badan mobil/motor tetap stabil di jalan berlubang; yang bergetar hanya ban & roda. Makin aus, makin terasa mantul */
     var kdRedam = cfg.kdSusp || s.motor || s.mobil;
-    var spRedam = kdRedam ? Math.max(0, Math.min(100, kdRedam.suspensi == null ? 100 : kdRedam.suspensi)) : 100;
+    var spRedam = kdRedam && (kdRedam.suspensi == null ? 100 : kdRedam.suspensi) > 0 ? 100 : 0;
     var redam = 1 - 0.9 * spRedam / 100;
     var goyang = Math.sin(t / (bioCur.holes > 0.5 ? 52 : 88)) * bioCur.bounce * Math.min(1.4, kmh / 26 + 0.25) * redam;
     return { goyang: goyang, wheel: hdWheel, dxRoad: dxRoad, gp: gp };
@@ -4957,6 +4957,13 @@
     gambarMobil(sx, jt + 84, ['mpv', 'hatch', 'suv'][siklusTrv], ['avanza', 'agya', 'rush'][siklusTrv], true, t * 0.024, gp, false, { adaSupir: true, baju: '#334155' });
     gambarBloomLampuRem(carX - 44, carY - 14 + goyang, gp);
     gambarMobil(carX, carY + goyang, mob.bentuk, mob.id, false, st.wheel, gp, false, { warnaCat: mob.warnaCat, adaSupir: true, adaPenumpang: (f.penumpang || 0) > 0, baju: s.warnaBaju });
+    /* P156: bercak kotor di badan mobil sesuai level kekotoran (debu tipis sampai lumpur tebal) */
+    var lvKtr = (window.KK_REAL && window.KK_REAL.levelKotor) ? window.KK_REAL.levelKotor(mob.kotor) : 0;
+    if (lvKtr > 0) {
+      cx.save(); cx.globalAlpha = 0.12 + lvKtr * 0.045; cx.fillStyle = lvKtr >= 7 ? '#5b3f22' : '#a08c6c';
+      for (var ktr = 0; ktr < lvKtr * 2; ktr++) { cx.beginPath(); cx.ellipse(carX - 40 + ((ktr * 37) % 80), carY + goyang + 4 + ((ktr * 19) % 12), 5 + (ktr % 3) * 2, 2.6 + (ktr % 2), 0, 0, Math.PI * 2); cx.fill(); }
+      cx.restore();
+    }
     pencahayaanLuar(m, t, jt, carX + 46, carY - 20 + goyang, !!s.biled);
     gambarCipratanHD(dt || 16);
     if ((f.kmh || 0) > 58) {

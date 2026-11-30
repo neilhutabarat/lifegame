@@ -145,7 +145,7 @@
     if (kdStart && typeof kdStart.aki === 'number' && kdStart.aki < 30 && Math.random() < 0.25) return 'Starter gagal, aki ' + (md === 'mobil' ? 'mobil' : 'motor') + ' lemah (' + Math.round(kdStart.aki) + '%). Coba lagi atau ganti aki di Garasi.';
     if (md === 'mobil') { pid = pid === 'grab' ? 'grab' : 'gojek'; }
     else if (!aktif(S, pid)) { pid = O.platform.filter(function (p) { return aktif(S, p.id); })[0].id; }
-    var o = S.ojek; o.online = true; o.mode = md; o.platform = pid; o.tawaran = null; o.trip = null;
+    var o = S.ojek; o.online = true; o.mode = md; o.modeTerakhir = md; o.platform = pid; o.tawaran = null; o.trip = null;
     o.berikut = waktu(S) + jeda(S);
     return true;
   }
@@ -454,7 +454,7 @@
     /* P153: jalan rusak berlubang, suspensi 100% = +35% (motor maupun mobil ojol), makin aus makin kecil bonusnya */
     if (mdKode === 'rusak') {
       var kdSu = isCar ? (S && S.mobil) : (S && S.motor);
-      var spSu = kdSu ? Math.max(0, Math.min(100, kdSu.suspensi == null ? 100 : kdSu.suspensi)) : 100;
+      var spSu = kdSu && (kdSu.suspensi == null ? 100 : kdSu.suspensi) > 0 ? 100 : 0;
       var bSu = 1 + 0.35 * spSu / 100;
       v = Math.max(capLo, Math.min(capHi * bSu, v * bSu));
     }

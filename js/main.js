@@ -1988,7 +1988,7 @@
       '<div class="kartu-item"><div><span class="ki-tag milik">Energi</span><b>' + (cEv ? '⚡ SPKLU EV' : '⛽ Isi BBM') + '</b></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="bukaBensin:mobil">Buka</button></div></div>' +
       '<div class="kartu-item"><div><span class="ki-tag">Bengkel</span><b>🔧 Servis Mobil</b><div class="ki-harga">' + rupiah(N.rawatMobil.servis) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="servisMobil:1">Servis</button></div></div>' +
       (!cEv && REAL ? '<div class="kartu-item"><div><span class="ki-tag">Oli Mesin</span><b>🛢️ Ganti Oli Mobil</b><div class="ki-harga">Rp340–580rb</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="oliPilihan:mobil|1">Resmi 580rb</button><button type="button" class="chip-tombol" data-aksi="oliPilihan:mobil|0">Jalan 340rb</button></div></div>' : '') +
-      '<div class="kartu-item"><div><span class="ki-tag">Kebersihan</span><b>🚿 Cuci Steam</b><div class="ki-harga">Rp45.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="cuciSteam:mobil">Cuci</button></div></div>' +
+      '<div class="kartu-item"><div><span class="ki-tag">Kebersihan</span><b>🚿 Cuci Steam</b><small>Kotor: ' + esc(REAL && REAL.labelKotor ? REAL.labelKotor(c.kotor) : '-') + '</small><div class="ki-harga">Rp45.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="cuciSteam:mobil">Cuci</button></div></div>' +
       '<div class="kartu-item"><div><span class="ki-tag">Aset</span><b>' + (c.kredit ? '💳 Cicilan' : '💰 Jual Mobil') + '</b></div><div class="ki-aksi">' + (c.kredit ? '<button type="button" class="chip-tombol pilih" data-aksi="bayarCicilanMobil:1">Bayar</button><button type="button" class="chip-tombol" data-aksi="lunasMobil:1">Lunas</button>' : '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="jualMobil:1">Jual</button>') + '</div></div></div>' +
       (REAL ? '<details class="kartu-lipat"><summary>🔩 Kondisi Detail Mobil (Shock ' + Math.round(c.suspensi == null ? 100 : c.suspensi) + '% · Aki ' + Math.round(c.aki == null ? 100 : c.aki) + '% · Rem ' + Math.round(c.rem == null ? 100 : c.rem) + '% · Lampu ' + Math.round(c.lampu == null ? 100 : c.lampu) + '%)</summary><div class="grid-2">' +
         '<div class="kartu-item"><div><b>🛞 Shock / Kaki-kaki</b><small>Kondisi ' + Math.round(c.suspensi == null ? 100 : c.suspensi) + '%</small><div class="ki-harga">Rp950.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="rawatDetail:mobil|suspensi">Servis</button></div></div>' +
@@ -2559,11 +2559,14 @@
     });
     html += '<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="in-tm-cari" class="input-teks" type="text" maxlength="24" style="margin:0;flex:1;padding:8px 10px" placeholder="Cari nama, profesi, tahun..." value="' + esc(app.tmCari || '') + '"><button type="button" class="chip-tombol pilih" data-aksi="tmCari:1">🔍</button>' + (cariQ ? '<button type="button" class="chip-tombol" data-aksi="tmCari:reset">✕</button>' : '') + '</div>' +
       catStrip('tmFilter', [['semua', 'Semua (' + daftar.length + ')'], ['cewek', 'Cewek (' + jmlCwk + ')'], ['cowok', 'Cowok (' + jmlCwk2 + ')'], ['pacaran', '💑 Pacaran (' + jmlPac + ')'], ['jomblo', 'Lajang']], flt) +
+      '<div class="chip-baris" style="margin-bottom:6px">' + (app.tmKelola ? '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="tmHapusBanyak:1"' + ((app.tmPilih || []).length ? '' : ' disabled') + '>🗑️ Hapus terpilih (' + (app.tmPilih || []).length + ')</button><button type="button" class="chip-tombol" data-aksi="tmKelola:1">Batal</button>' : '<button type="button" class="chip-tombol" data-aksi="tmKelola:1">☑️ Pilih teman untuk dihapus</button>') + '</div>' +
       '<div class="grid-2">' + tampilDaftar.map(function (x) {
         var usia = KAL.usia(S.hari, x.tglLahir), hub = Math.round(x.hubungan || 0);
         var stTag = x.peran === 'pacar' ? '❤️ Pacarmu' : x.pacarId ? '💑 Pacaran' : TEMAN.PERAN[x.peran];
         var clsTag = x.peran === 'pacar' ? 'promo' : hub >= 70 ? 'milik' : '';
-        return '<button type="button" class="kartu-item kartu-teman" data-aksi="bukaTeman:' + x.id + '">' +
+        var dipilihTm = app.tmKelola && (app.tmPilih || []).indexOf(x.id) >= 0;
+        return '<button type="button" class="kartu-item kartu-teman" data-aksi="' + (app.tmKelola ? 'tmPilih:' + x.id : 'bukaTeman:' + x.id) + '"' + (dipilihTm ? ' style="outline:3px solid #dc2626"' : '') + '>' +
+          (app.tmKelola ? '<small style="font-weight:800;color:' + (dipilihTm ? '#dc2626' : '#64748b') + '">' + (dipilihTm ? '☑ Dipilih' : '☐ Pilih') + '</small>' : '') +
           '<div class="kt-head">' + fotoWajah(x.gender === 'cowok' ? 'char-pemain' : 'char-istri', 42, 'rgba(31,138,128,.4)', x.nama, x.gender, usia, x.peran, x.tampilan) +
           '<div class="kt-info"><b>' + esc(x.nama) + '</b><small>' + usia + ' thn · ' + esc(x.kerja || (x.gender === 'cowok' ? 'Cowok' : 'Cewek')) + '</small></div></div>' +
           '<div><div class="ki-top" style="margin-top:2px"><span class="ki-tag ' + clsTag + '">' + esc(stTag) + '</span><span style="font-size:10.5px;font-weight:800;color:var(--kontainer-tua)">' + hub + '%</span></div>' +
@@ -5215,6 +5218,9 @@
     else if (nama === 'lihatProv') { return bukaInfoLokasi(null, nilai); }
     else if (nama === 'lihatKab') { return bukaInfoLokasi(nilai); }
     else if (nama === 'tmHapus') { TEMAN.hapus(S, nilai); app.temanDetailId = null; hasilAksi(true, 'Dihapus dari daftar teman.'); }
+    else if (nama === 'tmKelola') { app.tmKelola = !app.tmKelola; app.tmPilih = []; app.temanDetailId = null; app.pesan = ''; }
+    else if (nama === 'tmPilih') { var tpL = app.tmPilih || []; var ixT = tpL.indexOf(nilai); if (ixT >= 0) tpL.splice(ixT, 1); else tpL.push(nilai); app.tmPilih = tpL; }
+    else if (nama === 'tmHapusBanyak') { var jmlHps = (app.tmPilih || []).length; (app.tmPilih || []).forEach(function (idH) { TEMAN.hapus(S, idH); }); app.tmPilih = []; app.tmKelola = false; hasilAksi(true, jmlHps + ' teman dihapus dari kontak.'); }
     else if (nama === 'tmHb') { var th = nilai.split('|'); mulaiHb(th[1] === '1', 'teman:' + th[0]); return; }
     else if (nama === 'jajanKel') { var pj = nilai.split('|'), rj = DIRI.aturJajan(S, pj[0], pj[1]); hasilAksi(rj && rj.ok ? true : rj, rj && rj.ok ? rj.teks : ''); }
     else if (nama === 'simpanTtlKel') {
@@ -5548,7 +5554,8 @@
     if (S.hbRun) return toast('Sedang berdua, tunggu sebentar.', 1600);
     if (sedangAnimasi()) return toast('Sedang dalam aktivitas/perjalanan, tunggu sampai selesai.', 1800);
     if (R) tutupRacik();
-    var modeSebelum = S.ojek && S.ojek.online ? (S.ojek.mode || 'motor') : null;
+    /* P156: ingat kendaraan ojol terakhir, supaya pulang dari narik mobil tetap pakai mobil meski sudah offline */
+    var modeSebelum = S.ojek && S.ojek.online ? (S.ojek.mode || 'motor') : ((S.ojek && S.ojek.modeTerakhir) || null);
     if (S.ojek.online) {
       if (paksaHome && ke === 'kos') { OJEK.offline(S, true); }
       else return toast('Sedang narik. Berhenti narik dulu di aplikasi Driver ojol.', 2600);

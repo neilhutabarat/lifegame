@@ -497,6 +497,10 @@
   }
 
   /* ---------- 3 & 24. Jalan Berlubang, Suspensi Aus, Aki, Kampas Rem, Lampu ---------- */
+  /* P156: level kekotoran mobil 0 (bersih) sampai 10 (full lumpur) */
+  var LABEL_KOTOR = ['Bersih', 'Debu tipis', 'Berdebu', 'Kotor ringan', 'Kotor', 'Kotor sedang', 'Kotor berat', 'Berlumpur tipis', 'Berlumpur', 'Lumpur tebal', 'Full lumpur'];
+  function levelKotor(v) { return v == null || v <= 0 ? 0 : Math.min(10, Math.ceil(v)); }
+  function labelKotor(v) { return LABEL_KOTOR[levelKotor(v)] + ' (' + levelKotor(v) + '/10)'; }
   function catatAusPerjalanan(S, mode, km, medan) {
     siapkan(S);
     var k = mode === 'mobil' ? S.mobil : S.motor;
@@ -507,6 +511,13 @@
     }
     var faktorLubang = (mdObj && mdObj.aus) ? mdObj.aus : 1.0;
     var adaShockModif = !!(k.modif && k.modif.shock);
+    /* P156: kekotoran mobil naik sesuai medan (debu sampai lumpur). Skala 0 bersih, 1–10 bertahap */
+    if (mode === 'mobil') {
+      var kodeMd = (mdObj && mdObj.kode) || 'kota';
+      var kotorPerKm = { tanah: 0.09, rusak: 0.035, bergelombang: 0.02, perbukitan: 0.014, pesisir: 0.008, mulus: 0.006, kota: 0.004 }[kodeMd] || 0.006;
+      if (kodeMd === 'tanah' && g.KK_DUNIA && g.KK_DUNIA.hujanSekarang && g.KK_DUNIA.hujanSekarang(S)) kotorPerKm *= 1.5;
+      k.kotor = Math.min(10, Math.round(((k.kotor || 0) + km * kotorPerKm) * 100) / 100);
+    }
     k.suspensi = Math.max(0, Math.round(((k.suspensi == null ? 100 : k.suspensi) - km * 0.0045 * faktorLubang * (adaShockModif ? 0.45 : 1)) * 10) / 10);
     k.aki = Math.max(0, Math.round(((k.aki == null ? 100 : k.aki) - km * 0.002) * 10) / 10);
     k.rem = Math.max(0, Math.round(((k.rem == null ? 100 : k.rem) - km * 0.004 * Math.min(1.5, faktorLubang)) * 10) / 10);
@@ -1283,7 +1294,7 @@
     siapkan: siapkan, catatSejarah: catatSejarah, gantiHari: gantiHari,
     POI_LOKAL: POI_LOKAL, daftarTujuanPeta: daftarTujuanPeta, pergiBebas: pergiBebas, gambarPetaMini: gambarPetaMini, gambarPetaRute: gambarPetaRute,
     daftarBarcodeMyPertamina: daftarBarcodeMyPertamina, beliBbmEceran: beliBbmEceran, jualBbmEceran: jualBbmEceran,
-    catatAusPerjalanan: catatAusPerjalanan, rawatDetailKnd: rawatDetailKnd, gantiOliPilihan: gantiOliPilihan,
+    catatAusPerjalanan: catatAusPerjalanan, levelKotor: levelKotor, labelKotor: labelKotor, rawatDetailKnd: rawatDetailKnd, gantiOliPilihan: gantiOliPilihan,
     kulinerDaerah: kulinerDaerah, beliKulinerDaerah: beliKulinerDaerah,
     beliMaskerN95: beliMaskerN95,
     pinjamkanTeman: pinjamkanTeman, tolakPinjamanTeman: tolakPinjamanTeman, tagihUtangTeman: tagihUtangTeman, ikhlaskanUtang: ikhlaskanUtang,

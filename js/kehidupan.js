@@ -307,6 +307,7 @@
     var isCar = jenis === 'mobil', knd = isCar ? S.mobil : S.motor;
     if (!knd) return isCar ? 'Belum punya mobil.' : 'Belum punya motor.';
     var biaya = isCar ? 45000 : 15000;
+    var kotorSebelum = isCar ? (knd.kotor || 0) : 0; /* P156: cuci steam membersihkan kekotoran mobil */
     var by = UANG.bayarPilihan(S, biaya, 'Cuci steam ' + knd.nama, S._metodeBayar || 'dompet');
     if (by !== true) return by;
     if (S.ojek) {
@@ -314,7 +315,8 @@
       S.ojek.rating = Math.min(5, Math.round(((S.ojek.rating || 4.85) + 0.04) * 100) / 100);
     }
     S.hariIni.bengkel = (S.hariIni.bengkel || 0) + biaya;
-    return { ok: true, menit: 25, teks: '🚿 ' + knd.nama + ' dicuci steam kinclong (' + rp(biaya) + ')! Rating penumpang lebih mantap selama 3 hari.' };
+    if (isCar) knd.kotor = 0;
+    return { ok: true, menit: 25, teks: '🚿 ' + knd.nama + ' dicuci steam kinclong (' + rp(biaya) + ')! ' + (kotorSebelum > 0 ? 'Kekotoran naik ' + Math.ceil(kotorSebelum) + '/10 jadi bersih. ' : '') + 'Rating penumpang lebih mantap selama 3 hari.' };
   }
 
   /* ---------- Mall & Toko Fashion: Pakaian, Bawahan, Sepatu & Aksesoris Driver (Sinkron 100% dengan Lemari & Karakter!) ---------- */
