@@ -1646,6 +1646,36 @@
   })();
 
   /* P118: siluet rambut depan cowok per tipe. Koordinat lokal kepala: dahi atas ~-15, alis -4, mata 0.5 */
+
+  /* P120: rambut hasil trace (sama dengan foto profil) digambar di kanvas lewat Path2D. Koordinat sumber viewBox 64 -> lokal kepala */
+  var _RTP = {};
+  function _p2d(s) { return _RTP[s] || (_RTP[s] = new Path2D(s)); }
+  var _VAR_COWOK = { cepak: 'buzz', flat: 'crew', crop: 'crew', undercut: 'undercut', quiff: 'pompadour', slick: 'pompadour', tengah: 'rapi', comma: 'rapi', samping: 'sidepart' };
+  function _rambutTrace(c, isBoy, id, wr) {
+    var M, sx, sy, dy = 0, varian = '';
+    if (isBoy) {
+      M = window.KK_COWOK_TRACE; if (!M) return false;
+      varian = _VAR_COWOK[_ARK_COWOK[id] || 'samping'] || 'rapi'; sx = 1.14; sy = 1.08;
+    } else {
+      var RT = window.KK_RAMBUT_TRACE; if (!RT || !window.KK_RT_PETA_CEWEK) return false;
+      var no = window.KK_RT_PETA_CEWEK(id); M = RT[no]; sx = 1.12; sy = 1.05; dy = [-1.4, -1.2, 0, 0, -1, 0, -1.4, -1.4, 0][no] || 0;
+    }
+    c.save();
+    c.translate(0, 1); c.scale(sx, sy); c.translate(-32, -31.5 + dy);
+    if (varian === 'sidepart') { c.translate(64, 0); c.scale(-1, 1); }
+    if (varian === 'pompadour') { c.translate(0, -1.6 + 31.5); c.scale(1, 1.07); c.translate(0, -31.5); }
+    if (varian === 'crew' || varian === 'undercut' || varian === 'buzz') {
+      c.clip(_p2d(varian === 'buzz' ? 'M0 0H64V20Q32 15 0 20Z' : 'M0 0H64V31L46.4 31L45.6 24Q38 19.4 32 21.6Q26 19.4 18.4 24L17.6 31L0 31Z'));
+    }
+    var gr = c.createLinearGradient(0, 9, 0, 40); gr.addColorStop(0, wr.hi); gr.addColorStop(0.3, wr.hex); gr.addColorStop(1, wr.hex);
+    var P = _p2d(M.d);
+    c.fillStyle = gr; c.fill(P, 'evenodd'); if (!isBoy) { c.strokeStyle = '#241a20'; c.lineWidth = 0.4; c.lineJoin = 'round'; c.stroke(P); }
+    c.save(); c.clip(P, 'evenodd');
+    c.fillStyle = 'rgba(11,7,16,0.4)'; c.fill(_p2d(M.sh), 'evenodd');
+    c.globalAlpha = 0.5; c.fillStyle = wr.hi; c.fill(_p2d(M.lt)); if (!isBoy) { c.globalAlpha = 0.3; c.fillStyle = '#fff'; c.fill(_p2d(M.hi)); }
+    c.restore(); c.restore();
+    return true;
+  }
   function _rambutDepanCowok(c, id, wr, g) {
     var ark = _ARK_COWOK[id] || 'samping';
     c.beginPath();
@@ -1877,6 +1907,7 @@
       ? (!isNaN(parseInt(tp.rambut, 10)) ? ((parseInt(tp.rambut, 10) % 50 + 50) % 50) : (MAP_R_COWOK[gayaStr] != null ? MAP_R_COWOK[gayaStr] : 0))
       : 0;
     var isHijab = !isBoy && (gayaStr === 'hijab' || gayaStr === 'hijab_segiempat' || idR === 48 || idR === 49);
+    var _rtG = !isBoy && !isHijab && !!window.KK_RAMBUT_TRACE && !!window.KK_RT_PETA_CEWEK;
     var growCm = Math.max(0, Number(tp.ekstraCm || o.ekstraCm || 0));
     var pxGrow = !isBoy ? Math.min(34, growCm * 1.35) : 0;
     var pxBoyGrow = isBoy ? Math.min(3.8, growCm * 0.55) : 0;
@@ -1919,7 +1950,7 @@
       c.moveTo(-17.5, -118); c.quadraticCurveTo(-20, -96, -15, -76);
       c.quadraticCurveTo(0, -70, 15, -76); c.quadraticCurveTo(20, -96, 17.5, -118);
       c.closePath(); c.fill(); c.stroke();
-    } else if (!isBoy) {
+    } else if (!isBoy && !_rtG) {
       c.fillStyle = wrObj.hex; c.strokeStyle = INK; c.lineWidth = 1.15;
       var baseLenB = idR < 15 ? -82 : idR < 30 ? -96 : -52; /* 0-14 sebahu, 15-29 bob/pixie pendek, 30-47 panjang/kepang */
       var lenB = Math.min(-18, baseLenB + pxGrow);
@@ -2350,7 +2381,7 @@
     c.save();
     c.translate(0, -109 + breath * 0.65);
 
-    if (!isBoy && (idR === 0 || idR === 5 || idR === 14 || idR === 21 || idR === 31 || idR === 34 || idR === 38 || idR === 42 || idR === 43 || idR === 45)) {
+    if (!isBoy && !_rtG && (idR === 0 || idR === 5 || idR === 14 || idR === 21 || idR === 31 || idR === 34 || idR === 38 || idR === 42 || idR === 43 || idR === 45)) {
       var sideP = (idR === 5) ? -1 : 1;
       var tailEx = Math.min(22, pxGrow * 0.72);
       var isBunStyle = (idR === 38 || idR === 45);
@@ -2504,7 +2535,10 @@
 
     if (isBoy) {
       c.fillStyle = wrObj.hex; c.strokeStyle = INK; c.lineWidth = 1.05;
-      if (idBoyR === 8 || idBoyR === 47 || idBoyR === 48 || idBoyR === 49) {
+      var _rtB = !(idBoyR === 8 || idBoyR === 47 || idBoyR === 48 || idBoyR === 49) && _rambutTrace(c, true, idBoyR, wrObj);
+      if (_rtB) {
+        /* P120: rambut trace */
+      } else if (idBoyR === 8 || idBoyR === 47 || idBoyR === 48 || idBoyR === 49) {
         /* Peci / Kopiah / Blangkon / Kupluk di atas rambut cepak rapi */
         c.beginPath();
         c.moveTo(-13.8, -3); c.quadraticCurveTo(-13.5, -18, 0, -18.5); c.quadraticCurveTo(13.5, -18, 13.8, -3);
@@ -2550,7 +2584,7 @@
         _rambutDepanCowok(c, idBoyR, wrObj, pxBoyGrow);
       }
       c.strokeStyle = wrObj.hi; c.lineWidth = 1.1; c.lineCap = 'round';
-      if (idBoyR !== 8 && idBoyR !== 47 && idBoyR !== 48 && idBoyR !== 49) {
+      if (!_rtB && idBoyR !== 8 && idBoyR !== 47 && idBoyR !== 48 && idBoyR !== 49) {
         c.beginPath();
         c.moveTo(-7.5, -16.5); c.quadraticCurveTo(-2.5, -20.5, 2.5, -17.5);
         c.moveTo(4.0, -18.5); c.quadraticCurveTo(8.5, -17.0, 10.5, -11.5);
@@ -2562,6 +2596,8 @@
       c.moveTo(-16.5, 2); c.bezierCurveTo(-17.5, -22, -8, -24.5, 0, -24.5); c.bezierCurveTo(8, -24.5, 17.5, -22, 16.5, 2);
       c.lineTo(14, 15); c.quadraticCurveTo(0, 19, -14, 15); c.closePath(); c.fill(); c.stroke();
       c.fillStyle = klObj.hex; c.beginPath(); c.ellipse(0, -1, 12.2, 14, 0, 0, Math.PI * 2); c.fill();
+    } else if (_rtG) {
+      _rambutTrace(c, false, idR, wrObj);
     } else {
       /* 30 Variasi Poni & Rambut Depan Bertekstur Detail (+ pertumbuhan bertahap harian cm) */
       var pStyle = idR % 8; /* P118 — 0 poni rata, 1 belah tengah, 2 sapuan samping, 3 poni tipis, 4 hime, 5 dahi terbuka, 6 asimetris, 7 curtain lebar */
@@ -2591,9 +2627,11 @@
       /* P95: satu kilau melengkung di atas kepala, menggantikan garis vertikal yang tampak seperti barcode */
       c.beginPath(); c.arc(0, 0, 20.2, Math.PI * 1.2, Math.PI * 1.44); c.stroke();
     }
+    if (!_rtG && !_rtB) {
     c.strokeStyle = wrObj.hi; c.lineWidth = 1.65; c.lineCap = 'round';
     c.beginPath(); c.arc(-4.8, -13.8, 6.2, Math.PI * 1.18, Math.PI * 1.54); c.stroke();
     c.beginPath(); c.arc(4.8, -13.8, 6.2, Math.PI * 1.46, Math.PI * 1.82); c.stroke();
+    }
     c.restore();
     c.restore();
 
