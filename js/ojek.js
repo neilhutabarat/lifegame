@@ -149,7 +149,7 @@
     var o = S.ojek;
     if (o.trip && !paksa) return 'Selesaikan order dulu atau tekan Batalkan order.';
     if (o.trip) { o.trip = null; o.tolak++; }
-    o.online = false; o.tawaran = null; return true;
+    o.online = false; o.tawaran = null; o.tungguSpbu = null; return true;
   }
   function batalTrip(S) {
     var o = S.ojek;
@@ -476,8 +476,23 @@
       if (tr.jalan >= tr.total) return selesai(S);
       return [];
     }
-    if (!o.tawaran && waktu(S) >= o.berikut) o.tawaran = buatTawaran(S);
+    if (!o.tawaran && waktu(S) >= o.berikut) {
+      /* P113: saat isi BBM tidak bisa menerima order; penumpang yang masuk diminta menunggu sampai pengisian selesai */
+      if (S.aktAnim && S.aktAnim.jenis === 'spbu') {
+        if (!o.tungguSpbu) o.tungguSpbu = buatTawaran(S);
+        o.berikut = waktu(S) + jeda(S);
+      } else o.tawaran = buatTawaran(S);
+    }
     return [];
+  }
+  /* dipanggil setelah pengisian BBM selesai: penumpang yang diminta menunggu memutuskan menunggu atau batal */
+  function lepasTungguSpbu(S) {
+    var o = S && S.ojek; if (!o || !o.tungguSpbu) return null;
+    var x = o.tungguSpbu; o.tungguSpbu = null;
+    if (!o.online || o.trip || o.tawaran) return null;
+    var tunggu = Math.random() < 0.55;
+    if (tunggu) o.tawaran = x; else o.berikut = waktu(S) + jeda(S);
+    return { nama: x.nama, layanan: x.layanan, tunggu: tunggu };
   }
   function fase(S) {
     var o = S.ojek; if (!o || !o.online) return null;
@@ -531,11 +546,11 @@
     var o = S.ojek, kabar = [], on = o.online, tw = o.tawaran, tr = o.trip, ps = o.pos;
     O.platform.forEach(function (p) { var d = o.daftar[p.id]; if (d && d.status === 'proses' && nBaru >= d.aktifPada) { d.status = 'aktif'; kabar.push('Akun ' + p.app + ' sudah aktif. Bisa mulai narik.'); } });
     if (o.hariIni.trip) kabar.push('Kemarin narik ' + o.hariIni.trip + ' order, pendapatan bersih ' + rp(o.hariIni.bersih) + '.');
-    o.hariIni = { trip: 0, bersih: 0 }; o.tolak = 0; o.jauhHariIni = 0; o.jatahJauh = 1 + Math.floor(Math.random() * 4); o.jauhCarHariIni = 0; o.jatahJauhCar = 1 + Math.floor(Math.random() * 5); o.online = false; o.tawaran = null; o.trip = null; o.pos = { x: 0, y: 0 };
+    o.hariIni = { trip: 0, bersih: 0 }; o.tolak = 0; o.jauhHariIni = 0; o.jatahJauh = 1 + Math.floor(Math.random() * 4); o.jauhCarHariIni = 0; o.jatahJauhCar = 1 + Math.floor(Math.random() * 5); o.online = false; o.tawaran = null; o.trip = null; o.pos = (S.diri && S.diri.posisi === 'kedai' && ps) ? ps : { x: 0, y: 0 };
     if (lanjut) { o.online = on; o.tawaran = tw; o.trip = tr; o.pos = ps; }
     return kabar;
   }
 
   g.KK_OJEK = { siapkan: siapkan, daftar: daftar, putus: putus, aktif: aktif, tarif: tarif, tarifStandar: tarifStandar, ubahTarif: ubahTarif, bisaOnline: bisaOnline, online: online, offline: offline, batalTrip: batalTrip, buatTawaran: buatTawaran, ambil: ambil, lewati: lewati,
-    kedaluwarsa: kedaluwarsa, jalan: jalan, fase: fase, kecepatan: kecepatan, lokasiLive: lokasiLive, tarikSaldo: tarikSaldo, gantiHari: gantiHari, platform: platform, lokasiRumah: lokasiRumah, lokasiSekarang: lokasiSekarang, jarakRumah: jarakRumah, resetPos: resetPos, statusMudik: statusMudik, CEPAT_TRIP: CEPAT_TRIP };
+    kedaluwarsa: kedaluwarsa, lepasTungguSpbu: lepasTungguSpbu, jalan: jalan, fase: fase, kecepatan: kecepatan, lokasiLive: lokasiLive, tarikSaldo: tarikSaldo, gantiHari: gantiHari, platform: platform, lokasiRumah: lokasiRumah, lokasiSekarang: lokasiSekarang, jarakRumah: jarakRumah, resetPos: resetPos, statusMudik: statusMudik, CEPAT_TRIP: CEPAT_TRIP };
 })(window);

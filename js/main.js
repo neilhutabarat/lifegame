@@ -2501,7 +2501,8 @@
           (lawanJenis && usiaD >= 17 ? '<div class="chip-baris"><button type="button" class="chip-tombol pilih" data-aksi="momenMesra:ciuman|teman|' + x.id + '">💋 Ciuman</button><button type="button" class="chip-tombol pilih" data-aksi="momenMesra:foreplay|teman|' + x.id + '">🔥 Foreplay</button>' +
             (bisaHb ? (kdm > 0 ? '<button type="button" class="chip-tombol pilih" data-aksi="tmHb:' + x.id + '|1">❤️ HB Kondom (' + kdm + ')</button>' : '') + '<button type="button" class="chip-tombol" data-aksi="tmHb:' + x.id + '|0">❤️ HB Tanpa Kondom</button>' : '<small style="align-self:center">HB terbuka di atas ' + TEMAN.MIN_HB + '% atau saat HB 100%</small>') + '</div>' : '') +
           '<h3 class="subjudul">Status Hubungan</h3>' +
-          segTab('tmPeranUbah', ['teman', 'sahabat', 'pacar', 'mantan'].filter(function (r) { return (r !== 'pacar' && r !== 'mantan') || lawanJenis; }).map(function (r) { return [x.id + '|' + r, TEMAN.PERAN[r]]; }), x.id + '|' + x.peran) +
+          (lawanJenis && x.peran !== 'pacar' && x.peran !== 'mantan' ? (function () { var pd = TEMAN.infoPdkt(S, x); return '<div style="margin:4px 0 8px"><small>💘 Progres PDKT: <b>' + pd.persen + '%</b> · ' + esc(pd.ket) + '</small><div class="meteran hb" style="margin-top:3px"><i style="width:' + pd.persen + '%"></i></div><div class="chip-baris" style="margin-top:6px"><button type="button" class="chip-tombol' + (pd.siap ? ' pilih' : '') + '" data-aksi="tmTembak:' + x.id + '">💘 Tembak (Ajak Pacaran)</button></div></div>'; })() : '') +
+          segTab('tmPeranUbah', ['teman', 'sahabat', 'pacar', 'mantan'].filter(function (r) { return r === 'pacar' ? x.peran === 'pacar' : (r !== 'mantan' || lawanJenis); }).map(function (r) { return [x.id + '|' + r, TEMAN.PERAN[r]]; }), x.id + '|' + x.peran) +
           (lawanJenis && x.peran !== 'mantan' && bisaHb ? (
             '<h3 class="subjudul">💍 Persiapan & Paket Pernikahan</h3>' +
             (gPem === 'cewek' && x.gender === 'cowok'
@@ -3153,11 +3154,11 @@
       return htmlDt;
     }
     if (sub === 'michat') {
-      var mcTab = app.michatTab || 'cari';
+      var mcTab = (NPC && NPC.bolehJasa && !NPC.bolehJasa(S)) ? 'cari' : (app.michatTab || 'cari');
       var mcJasa = NPC && NPC.siapkanMichat ? NPC.siapkanMichat(S) : { terdaftar: false, online: false, tarif: 500000, totalOrder: 0, totalHasil: 0 };
       var stokK = (S.diri && S.diri.stokKb && S.diri.stokKb.kondom) || 0;
       var hdrMc = kepalaSub('💚 MiChat', 'Sekitar ' + esc(lok.kecNama || kotaIni().nama) + ' · ' + (mcJasa.online ? '🟢 Jasa Online' : 'Kondom: ' + stokK), 'aksi:chatSub:') +
-        segTab('michatTab', [['cari', '🔍 Cari Profil'], ['jasa', (mcJasa.online ? '🟢 ' : '💼 ') + 'Jasa & Online' + (mcJasa.orderMasuk ? ' (!)' : '')]], mcTab) + pesanApp();
+        (NPC && NPC.bolehJasa && !NPC.bolehJasa(S) ? '' : segTab('michatTab', [['cari', '🔍 Cari Profil'], ['jasa', (mcJasa.online ? '🟢 ' : '💼 ') + 'Jasa & Online' + (mcJasa.orderMasuk ? ' (!)' : '')]], mcTab)) + pesanApp();
       if (mcTab === 'jasa') {
         var ord = mcJasa.orderMasuk;
         var htmlJasa = hdrMc +
@@ -5054,6 +5055,7 @@
       var ti = nilai.split('|'), rti = TEMAN.interaksi(S, ti[0], ti[1], function (jml, ket) { return bayarPribadi(jml, ket); });
       hasilAksi(rti && rti.ok ? true : rti, rti && rti.ok ? rti.teks : '');
     }
+    else if (nama === 'tmTembak') { var rtb = TEMAN.tembak(S, nilai); hasilAksi(rtb && rtb.ok ? true : rtb, rtb && rtb.ok ? rtb.teks : ''); }
     else if (nama === 'tmPeranUbah') { var tp = nilai.split('|'), rtp = TEMAN.ubahPeran(S, tp[0], tp[1]); hasilAksi(rtp && rtp.ok ? true : rtp, rtp && rtp.ok ? rtp.teks : ''); }
     else if (nama === 'tmNama') { var rtn = TEMAN.ubahNama(S, nilai, $('in-tmn-' + nilai) ? $('in-tmn-' + nilai).value : ''); hasilAksi(rtn && rtn.ok ? true : rtn, rtn && rtn.ok ? rtn.teks : ''); }
     else if (nama === 'tmTtl') { var rtt = TEMAN.ubahTtl(S, nilai, $('in-tmt-' + nilai) ? $('in-tmt-' + nilai).value : ''); hasilAksi(rtt && rtt.ok ? true : rtt, rtt && rtt.ok ? rtt.teks : ''); }
@@ -5698,9 +5700,17 @@
       mulaiAktAnim(A.lanjutAnim);
       return;
     }
+    var rTgg = OJEK ? OJEK.lepasTungguSpbu(S) : null;
     simpan(); perbaruiAksi(); perbaruiHUD(true);
     if (A.pesanAkhir) toast(A.pesanAkhir, 3400);
     if (A.bukaApp) bukaHP(A.bukaApp);
+    else if (rTgg) {
+      bukaLembar('npc',
+        kepala('⛽ Order Masuk Saat Isi BBM', 'Kamu tidak bisa menerima order saat mengisi BBM') +
+        '<p style="margin:6px 0 10px">Ada calon penumpang <b>' + esc(rTgg.nama) + '</b> (' + esc(rTgg.layanan || 'Ojol') + ') yang masuk saat kamu sedang di SPBU. Kamu memintanya menunggu sampai pengisian selesai.</p>' +
+        '<p style="margin:0 0 12px"><b>' + (rTgg.tunggu ? '✅ ' + esc(rTgg.nama) + ' bersedia menunggu. Order-nya sekarang bisa kamu ambil.' : '❌ ' + esc(rTgg.nama) + ' tidak sabar menunggu dan membatalkan order.') + '</b></p>' +
+        '<button type="button" class="kartu-item" data-tutup style="text-align:left;cursor:pointer"><div><b>OK</b></div></button>');
+    }
   }
   function selesaiKerjaRun() {
     var K = S.kerjaRun; if (!K) return;
@@ -5967,6 +5977,12 @@
   }
   /* ngojek */
   var panelKunci = '', tawaranUmur = 0;
+  /* P113: di luar daerah hanya kendaraan yang sedang dibawa yang tampil di adegan (mobil: motor tidak ikut, dan sebaliknya) */
+  function kendDiLuar(jenis) {
+    if (!S || !S.ojek || !S.diri || S.diri.posisi !== 'kedai') return false;
+    var jauh = OJEK && OJEK.jarakRumah ? OJEK.jarakRumah(S) > 1 : false;
+    return jauh && (S.ojek.mode === 'mobil' ? 'mobil' : 'motor') === jenis;
+  }
   function mulaiNarik(pid, mode) {
     var md = mode === 'mobil' ? 'mobil' : 'motor';
     if (S.travel && S.travel.aktif) return toast('Selesaikan Travel dulu sebelum narik ' + (md === 'mobil' ? 'GoCar.' : 'ojol.'), 2200);
@@ -5978,8 +5994,11 @@
     }
     tutupLembar(); if (R) tutupRacik();
     if (S.usaha.berhentiSewa) {
-      S.diri.posisi = 'kedai';
-      if (OJEK.resetPos) OJEK.resetPos(S, 0, 0);
+      /* P113: hanya mulai dari rumah bila memang sedang di rumah; offline di luar daerah lalu online lagi tetap di titik terakhir (tidak teleport pulang) */
+      if (S.diri.posisi !== 'kedai') {
+        S.diri.posisi = 'kedai';
+        if (OJEK.resetPos) OJEK.resetPos(S, 0, 0);
+      }
     } else if (S.diri.posisi !== 'kedai') {
       pindah('kedai');
       if (OJEK.resetPos) OJEK.resetPos(S, S.rumah.jarak || N.jarakKos, 0);
@@ -7293,6 +7312,7 @@
     }
     if (nama === 'npcTawarJasa' && NPC) {
       var npcTj = NPC.byId(nilai);
+      if (!NPC.bolehJasa(S)) return toast('Jasa berbayar hanya tersedia untuk karakter cewek.', 2400);
       if (!npcTj) return toast('Orang tersebut sudah berlalu.', 2000);
       var tarifT = (S.michatJasa && S.michatJasa.tarif) || 500000;
       var mau = npcTj.sifat === 'santai_hb' || npcTj.sifat === 'tawar_jasa' || Math.random() < 0.45;
@@ -7477,7 +7497,7 @@
         '<div style="font-size:12px;color:var(--tinta-pudar);margin-top:2px">"' + esc(npc.bio || 'Lagi santai di daerah sini.') + '"</div></div></div>' +
       '<div class="grid-2">' +
         '<button type="button" class="kartu-item" data-diri="npcNgobrol:' + esc(npc.id) + '" style="text-align:left;cursor:pointer;border-color:rgba(2,132,199,.45)"><div><b>💬 Ajak Ngobrol</b><small>' + (sdhTmn ? 'Sudah berteman di kontak' : 'Kalau nyambung langsung jadi teman!') + '</small></div></button>' +
-        (lawanJenis ? '<button type="button" class="kartu-item" data-diri="npcTawarJasa:' + esc(npc.id) + '" style="text-align:left;cursor:pointer;border-color:rgba(16,185,129,.45)"><div><b>💸 Tawarkan Diri</b><small>Tawarkan sesi berbayar (' + rupiahPendek(tarifT) + ')</small></div></button>' : '') +
+        (lawanJenis && NPC.bolehJasa(S) ? '<button type="button" class="kartu-item" data-diri="npcTawarJasa:' + esc(npc.id) + '" style="text-align:left;cursor:pointer;border-color:rgba(16,185,129,.45)"><div><b>💸 Tawarkan Diri</b><small>Tawarkan sesi berbayar (' + rupiahPendek(tarifT) + ')</small></div></button>' : '') +
         '<button type="button" class="kartu-item" data-tutup style="text-align:left;cursor:pointer"><div><b>🚶 Pamit</b><small>Lanjutkan aktivitasmu</small></div></button>' +
       '</div>');
   }
@@ -8888,8 +8908,8 @@
     else if (main && cwNow && (cwNow.petir || cwNow.kode === 'mendung' || cwNow.hujan) && !lembar && S.kec > 0 && Math.random() < 0.0032 && SUARA) SUARA.bunyi('gemuruh');
     var trInfoAdg = (main && S.transit) ? transitLiveInfo(S.transit) : null;
     try {
-      ADEGAN.gambar(main ? { kota: S.kota, tierWilayah: HIDUP ? HIDUP.tierWilayah(S) : 'kota', agama: (S.profil && S.profil.agama) || 'Islam', warnaBaju: HIDUP ? HIDUP.warnaBajuAktif(S) : '#00aa13', biled: !!(S.motor && S.motor.modif && S.motor.modif.biled) || !!(S.mobil && S.mobil.modif && S.mobil.modif.biled), kabutAsap: !!(S.real && S.real.bencana && S.real.bencana.kabutAsap), cuacaInfo: cwNow, faseBulan: moonNow, ramadan: KAL.apakahRamadan(S.hari) > 0, lebaran: KAL.statusLebaran ? KAL.statusLebaran(S.hari) : 0, natal: KAL.apakahNatal ? KAL.apakahNatal(S.hari, S.menit) : false, tahunBaru: KAL.apakahMalamTahunBaru ? KAL.apakahMalamTahunBaru(S.hari, S.menit) : false, evVis: KAL.eventVisual ? KAL.eventVisual(S.hari, S.menit) : null, namaToko: S.namaToko || 'Kopi Kontainer', namaPemain: S.namaPemain || 'Kamu', gender: (S.profil && S.profil.gender) || 'cewek', tampilan: warnaTampilanHex(S.profil && S.profil.tampilan, (S.profil && S.profil.gender) || 'cewek'), punyaJasHujan: DIRI.punyaJasHujan ? DIRI.punyaJasHujan(S) : false, dekorasiAcara: (S.dekorasiAcara && S.hari <= S.dekorasiAcara.sampaiHari) ? S.dekorasiAcara : null, berhentiSewa: !!(S.usaha && S.usaha.berhentiSewa), sakitPemain: !!S.diri.sakit, capekPemain: capekP, hbTinggi: hb >= 75, hamilPemain: !!(S.diri.hamil && S.diri.hamil.terdeteksi), keluargaRumah: kelDiRumah, hbAnim: S.hbRun ? { u: Math.min(1, 1 - S.hbRun.sisa / S.hbRun.total), isLong: !!S.hbRun.isLong, varian: S.hbRun.varian, nama: S.hbRun.nama, nama2: S.hbRun.nama2 || '', gB: S.hbRun.gB, gC: S.hbRun.gC || S.hbRun.gB } : null, kerjaAnim: S.kerjaRun ? { u: Math.min(1, 1 - S.kerjaRun.sisa / S.kerjaRun.total), kantor: S.kerjaRun.kantor, peran: S.kerjaRun.peran, pulang: S.kerjaRun.pulang } : null, aktAnim: S.aktAnim ? { u: Math.min(1, 1 - S.aktAnim.sisa / S.aktAnim.total), jenis: S.aktAnim.jenis, subTipe: S.aktAnim.subTipe || '', subJenis: S.aktAnim.subJenis || '', dest: S.aktAnim.dest, mobil: !!S.aktAnim.mobil, liter: S.aktAnim.liter, ev: !!S.aktAnim.ev, bbmNama: S.aktAnim.bbmNama, warnaMinum: S.aktAnim.warnaMinum, alatMakan: S.aktAnim.alatMakan, tier: S.aktAnim.tier, konsep: S.aktAnim.konsep, temanNama: S.aktAnim.temanNama, pasanganNama: S.aktAnim.pasanganNama, pasanganGender: S.aktAnim.pasanganGender, pasanganTampilan: S.aktAnim.pasanganTampilan, judul: S.aktAnim.judul, sub: S.aktAnim.sub } : null, posisi: S.diri.posisi, transit: S.transit ? { ke: S.transit.ke, u: trInfoAdg ? trInfoAdg.u : (1 - S.transit.sisa / S.transit.total), km: S.transit.km, kend: S.transit.kend, kmh: trInfoAdg ? trInfoAdg.kmh : 38, medan: trInfoAdg ? trInfoAdg.medan : 'kota', kondisi: trInfoAdg ? trInfoAdg.kondisi : 'mulus', lokSekarang: trInfoAdg ? trInfoAdg.lokSekarang : null, mult: S.transit.mult, bawaDus: !!S.transit.bawaDus, pindahWilayah: !!S.transit.pindahWilayah, tujuanNama: S.transit.tujuanNama || '', kantorNama: S.transit.kantorNama || '' } : null, ojek: OJEK.fase(S), travel: TRAVEL.fase(S), motorId: S.motor ? S.motor.id : null, motorWarna: S.motor ? (S.motor.warnaCat || null) : null, mobil: S.mobil ? { id: S.mobil.id, bentuk: S.mobil.bentuk, warnaCat: S.mobil.warnaCat || null } : null, rumah: S.rumah.jenis === 'rumah' ? S.rumah.tipe : null, hunianId: (S.rumah && S.rumah.hunianId) || 'kos_ac',
-        pindah: pindahAnim ? { u: (t - pindahAnim.mulai) / 3800, pikap: pindahAnim.pikap, warna: pindahAnim.warna } : null, barang: S.rumah.barang, tidur: !!S.tidurAnim, acNyala: !S.rumah.padam && DIRI.adaAc(S), menit: S.menit, buka: S.fase === 'buka' && !S.tutupSementara, kecepatan: S.kec, jalan: !lembar && S.kec > 0, pembeli: JUAL.semua(), wargaSekitar: (S.diri.posisi !== 'kos' && NPC && NPC.wargaSekitar) ? NPC.wargaSekitar(S) : [], dMenit: dMenit, ruangBawah: ruang, motorParkir: S.motor && ANTAR.waktu(S) >= (S.motorSibukSampai || 0) ? S.motor.id : null, staf: stafHadir.length, stafGender: stafHadir.map(function (k) { return k.gender || 'cewek'; }), anakBantu: anakDiKedai, hujan: DUNIA.hujanSekarang(S) ? (S.dunia.cuaca.banjir ? 2 : 1) : 0, kotor: S.dunia.kotor, tier: S.usaha.tier, kayu: USAHA.punya(S, 'kursiKayu'), padam: !USAHA.listrikNyala(S) }
+      ADEGAN.gambar(main ? { kota: S.kota, tierWilayah: HIDUP ? HIDUP.tierWilayah(S) : 'kota', agama: (S.profil && S.profil.agama) || 'Islam', warnaBaju: HIDUP ? HIDUP.warnaBajuAktif(S) : '#00aa13', biled: !!(S.motor && S.motor.modif && S.motor.modif.biled) || !!(S.mobil && S.mobil.modif && S.mobil.modif.biled), kabutAsap: !!(S.real && S.real.bencana && S.real.bencana.kabutAsap), cuacaInfo: cwNow, faseBulan: moonNow, ramadan: KAL.apakahRamadan(S.hari) > 0, lebaran: KAL.statusLebaran ? KAL.statusLebaran(S.hari) : 0, natal: KAL.apakahNatal ? KAL.apakahNatal(S.hari, S.menit) : false, tahunBaru: KAL.apakahMalamTahunBaru ? KAL.apakahMalamTahunBaru(S.hari, S.menit) : false, evVis: KAL.eventVisual ? KAL.eventVisual(S.hari, S.menit) : null, namaToko: S.namaToko || 'Kopi Kontainer', namaPemain: S.namaPemain || 'Kamu', gender: (S.profil && S.profil.gender) || 'cewek', tampilan: warnaTampilanHex(S.profil && S.profil.tampilan, (S.profil && S.profil.gender) || 'cewek'), punyaJasHujan: DIRI.punyaJasHujan ? DIRI.punyaJasHujan(S) : false, dekorasiAcara: (S.dekorasiAcara && S.hari <= S.dekorasiAcara.sampaiHari) ? S.dekorasiAcara : null, berhentiSewa: !!(S.usaha && S.usaha.berhentiSewa), sakitPemain: !!S.diri.sakit, capekPemain: capekP, hbTinggi: hb >= 75, hamilPemain: !!(S.diri.hamil && S.diri.hamil.terdeteksi), keluargaRumah: kelDiRumah, hbAnim: S.hbRun ? { u: Math.min(1, 1 - S.hbRun.sisa / S.hbRun.total), isLong: !!S.hbRun.isLong, varian: S.hbRun.varian, nama: S.hbRun.nama, nama2: S.hbRun.nama2 || '', gB: S.hbRun.gB, gC: S.hbRun.gC || S.hbRun.gB } : null, kerjaAnim: S.kerjaRun ? { u: Math.min(1, 1 - S.kerjaRun.sisa / S.kerjaRun.total), kantor: S.kerjaRun.kantor, peran: S.kerjaRun.peran, pulang: S.kerjaRun.pulang } : null, aktAnim: S.aktAnim ? { u: Math.min(1, 1 - S.aktAnim.sisa / S.aktAnim.total), jenis: S.aktAnim.jenis, subTipe: S.aktAnim.subTipe || '', subJenis: S.aktAnim.subJenis || '', dest: S.aktAnim.dest, mobil: !!S.aktAnim.mobil, liter: S.aktAnim.liter, ev: !!S.aktAnim.ev, bbmNama: S.aktAnim.bbmNama, warnaMinum: S.aktAnim.warnaMinum, alatMakan: S.aktAnim.alatMakan, tier: S.aktAnim.tier, konsep: S.aktAnim.konsep, temanNama: S.aktAnim.temanNama, pasanganNama: S.aktAnim.pasanganNama, pasanganGender: S.aktAnim.pasanganGender, pasanganTampilan: S.aktAnim.pasanganTampilan, judul: S.aktAnim.judul, sub: S.aktAnim.sub } : null, posisi: S.diri.posisi, transit: S.transit ? { ke: S.transit.ke, u: trInfoAdg ? trInfoAdg.u : (1 - S.transit.sisa / S.transit.total), km: S.transit.km, kend: S.transit.kend, kmh: trInfoAdg ? trInfoAdg.kmh : 38, medan: trInfoAdg ? trInfoAdg.medan : 'kota', kondisi: trInfoAdg ? trInfoAdg.kondisi : 'mulus', lokSekarang: trInfoAdg ? trInfoAdg.lokSekarang : null, mult: S.transit.mult, bawaDus: !!S.transit.bawaDus, pindahWilayah: !!S.transit.pindahWilayah, tujuanNama: S.transit.tujuanNama || '', kantorNama: S.transit.kantorNama || '' } : null, ojek: OJEK.fase(S), travel: TRAVEL.fase(S), motorId: S.motor ? S.motor.id : null, motorWarna: S.motor ? (S.motor.warnaCat || null) : null, mobil: S.mobil && !kendDiLuar('motor') ? { id: S.mobil.id, bentuk: S.mobil.bentuk, warnaCat: S.mobil.warnaCat || null } : null, rumah: S.rumah.jenis === 'rumah' ? S.rumah.tipe : null, hunianId: (S.rumah && S.rumah.hunianId) || 'kos_ac',
+        pindah: pindahAnim ? { u: (t - pindahAnim.mulai) / 3800, pikap: pindahAnim.pikap, warna: pindahAnim.warna } : null, barang: S.rumah.barang, tidur: !!S.tidurAnim, acNyala: !S.rumah.padam && DIRI.adaAc(S), menit: S.menit, buka: S.fase === 'buka' && !S.tutupSementara, kecepatan: S.kec, jalan: !lembar && S.kec > 0, pembeli: JUAL.semua(), wargaSekitar: (S.diri.posisi !== 'kos' && NPC && NPC.wargaSekitar) ? NPC.wargaSekitar(S) : [], dMenit: dMenit, ruangBawah: ruang, motorParkir: S.motor && !kendDiLuar('mobil') && ANTAR.waktu(S) >= (S.motorSibukSampai || 0) ? S.motor.id : null, staf: stafHadir.length, stafGender: stafHadir.map(function (k) { return k.gender || 'cewek'; }), anakBantu: anakDiKedai, hujan: DUNIA.hujanSekarang(S) ? (S.dunia.cuaca.banjir ? 2 : 1) : 0, kotor: S.dunia.kotor, tier: S.usaha.tier, kayu: USAHA.punya(S, 'kursiKayu'), padam: !USAHA.listrikNyala(S) }
         : { latarAwal: true, namaToko: 'The Driver', menit: 1050, buka: false, kecepatan: 1, jalan: true, pembeli: [], dMenit: 0 }, t);
     } catch (errAdg) { if (window.console && console.error) console.error('ADEGAN.gambar error:', errAdg); }
     } catch (errPutar) { if (window.console && console.error) console.error('putar error:', errPutar); }

@@ -4238,7 +4238,7 @@
       S.cicilanHadiah.push({ nama: it.nama, untuk: target.nama, angsuran: angs, sisa: it.tenor, terbayarSampai: blnNo(S.hari) });
       target.hadiah = target.hadiah || [];
       target.hadiah.push(it.nama + ' (Kredit)');
-      if (targetJenis === 'teman') target.hubungan = Math.min(100, (target.hubungan || 50) + it.naik);
+      if (targetJenis === 'teman') { target.hubungan = Math.min(100, (target.hubungan || 50) + it.naik); if (g.KK_TEMAN) g.KK_TEMAN.tambahPdkt(S, target, it.naik * 0.4); }
       else target.bahagia = Math.min(100, (target.bahagia || 80) + it.naik);
       return { ok: true, teks: '🎁 Kredit ' + it.nama + ' untuk ' + target.nama + ' disetujui! DP ' + rp(dpRp) + ', angsuran ' + rp(angs) + '/bln (' + it.tenor + ' bln).' };
     }
@@ -4247,7 +4247,7 @@
     else return 'Saldo tidak cukup untuk membelikan ' + it.nama + ' (' + rp(it.harga) + ').';
     target.hadiah = target.hadiah || [];
     target.hadiah.push(it.nama);
-    if (targetJenis === 'teman') target.hubungan = Math.min(100, (target.hubungan || 50) + it.naik);
+    if (targetJenis === 'teman') { target.hubungan = Math.min(100, (target.hubungan || 50) + it.naik); if (g.KK_TEMAN) g.KK_TEMAN.tambahPdkt(S, target, it.naik * 0.4); }
     else target.bahagia = Math.min(100, (target.bahagia || 80) + it.naik);
     return { ok: true, teks: '🎁 Kamu membelikan ' + it.nama + ' (' + rp(it.harga) + ') untuk ' + target.nama + '! Dia sangat senang!' };
   }

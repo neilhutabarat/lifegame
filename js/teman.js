@@ -269,7 +269,7 @@
     if (!nama) return 'Isi nama dulu.';
     var gChar = gender === 'cowok' ? 'cowok' : 'cewek';
     var gPem = (S.profil && S.profil.gender) || 'cowok';
-    if (!PERAN[peran] || peran === 'mantan') peran = 'teman';
+    if (!PERAN[peran] || peran === 'mantan' || peran === 'pacar') peran = 'teman'; /* P113: pacar tidak bisa dipilih langsung, harus lewat PDKT */
     if (peran === 'pacar' && gChar === gPem) return 'Pacaran hanya bisa dengan lawan jenis.';
     var x = { id: 'tm' + Date.now().toString(36) + Math.floor(Math.random() * 999), nama: nama, gender: gChar, peran: peran,
       dariMeet: !!(opsi && opsi.dariMeet), kerja: (opsi && opsi.kerja) || '',
@@ -279,11 +279,52 @@
     siap(S).push(x);
     return { ok: true, teks: nama + ' ditambahkan sebagai ' + PERAN[peran].toLowerCase() + '.' };
   }
+  /* P113: PDKT bertahap. Pacar baru bisa ditembak setelah progres PDKT penuh, hubungan cukup tinggi, dan sudah cukup lama berjalan */
+  var PDKT_MIN_HARI = 21, PDKT_MIN_HUBUNGAN = 70;
+  function tambahPdkt(S, x, n) {
+    if (!x || x.peran === 'pacar') return;
+    var gPem = (S.profil && S.profil.gender) || 'cowok';
+    if (x.gender === gPem) return;
+    if (x.pdktMulai == null) x.pdktMulai = S.hari || 0;
+    x.pdkt = Math.min(100, (x.pdkt || 0) + n);
+  }
+  function infoPdkt(S, x) {
+    var hari = (S.hari || 0) - (x.pdktMulai == null ? (S.hari || 0) : x.pdktMulai);
+    var p = Math.round(x.pdkt || 0);
+    var siap = p >= 100 && (x.hubungan || 0) >= PDKT_MIN_HUBUNGAN && hari >= PDKT_MIN_HARI;
+    var ket = siap ? 'Siap ditembak' : p < 100 ? 'Progres PDKT ' + p + '% (ngobrol, traktir, kado, jenguk)' : (x.hubungan || 0) < PDKT_MIN_HUBUNGAN ? 'Hubungan harus minimal ' + PDKT_MIN_HUBUNGAN + '%' : 'PDKT baru ' + hari + ' hari, minimal ' + PDKT_MIN_HARI + ' hari';
+    return { persen: p, siap: siap, hari: hari, ket: ket };
+  }
+  function tembak(S, id) {
+    var x = cari(S, id); if (!x) return 'Tidak ditemukan.';
+    var gPem = (S.profil && S.profil.gender) || 'cowok';
+    if (x.gender === gPem) return 'Pacaran hanya bisa dengan lawan jenis.';
+    if (x.peran === 'pacar') return x.nama + ' sudah jadi pacarmu.';
+    if (x.peran === 'mantan') return 'Dia mantanmu. Dekati lagi lewat PDKT dulu dari awal.';
+    if (x.khianat) return x.nama + ' masih kecewa atas pengkhianatanmu.';
+    var inf = infoPdkt(S, x);
+    if (!inf.siap) return 'Belum waktunya menembak ' + x.nama + '. ' + inf.ket + '.';
+    if (x.tembakHari === S.hari) return 'Kamu sudah menembak ' + x.nama + ' hari ini. Coba lagi besok.';
+    x.tembakHari = S.hari;
+    var peluang = Math.min(0.92, 0.25 + (x.perasaan || 0) / 100 * 0.7);
+    if (Math.random() < peluang) {
+      if (x.pacarId) lepasPacarNpc(S, x);
+      x.peran = 'pacar'; x.hubungan = Math.max(x.hubungan || 0, 75); x.perasaan = Math.max(x.perasaan || 0, 75);
+      return { ok: true, teks: '💘 ' + x.nama + ' menerima cintamu! Kalian resmi pacaran.' };
+    }
+    x.pdkt = Math.max(0, (x.pdkt || 0) - 35);
+    x.perasaan = Math.max(0, (x.perasaan || 0) - 8);
+    return '💔 ' + x.nama + ' menolak dengan halus: "Aku belum siap." Progres PDKT turun, dekati lagi pelan-pelan.';
+  }
+  function punyaPacar(S) {
+    return (S.teman || []).some(function (t) { return t.peran === 'pacar'; });
+  }
   function ubahPeran(S, id, peran) {
     var x = cari(S, id); if (!x) return 'Tidak ditemukan.';
     if (!PERAN[peran]) return 'Peran tidak dikenal.';
     var gPem = (S.profil && S.profil.gender) || 'cowok';
     if (peran === 'pacar' && x.gender === gPem) return 'Pacaran hanya bisa dengan lawan jenis. Sesama jenis dapat menjadi Sahabat.';
+    if (peran === 'pacar' && x.peran !== 'pacar') return 'Pacar tidak bisa dipilih langsung. Dekati lewat PDKT sampai progresnya penuh, lalu tembak.';
     if (peran === 'sahabat' && (x.hubungan || 0) < 70) return 'Butuh kedekatan minimal 70% untuk menjadi Sahabat.';
     if (peran === 'pacar' && x.pacarId) lepasPacarNpc(S, x);
     x.peran = peran;
@@ -318,6 +359,7 @@
       var n = minN + Math.floor(Math.random() * (maksN - minN + 1));
       x.hubungan = Math.min(100, (x.hubungan || 0) + n);
       x.perasaan = Math.min(100, (x.perasaan == null ? 30 : x.perasaan) + (perasaanN || n));
+      tambahPdkt(S, x, n * 0.9);
       var promosiSahabat = false;
       if (sejenis && x.peran === 'teman' && x.hubungan >= 70) {
         x.peran = 'sahabat';
@@ -636,6 +678,7 @@
     if (!paksa && Math.random() > 0.14) return null;
 
     var kandidat = [];
+    var sudahPacar = punyaPacar(S);
     (S.keluarga || []).forEach(function (kl) {
       if ((kl.peran === 'istri' || kl.peran === 'suami' || kl.peran === 'pasangan') && (kl.bahagia || 70) >= 65) {
         kandidat.push({ id: kl.id, nama: kl.nama, gender: kl.gender, usia: usiaTeman(S, kl), tampilan: kl.tampilan, peran: 'Pasangan', sikap: 'perhatian' });
@@ -643,6 +686,8 @@
     });
     (S.teman || []).forEach(function (t) {
       var dekat = t.peran === 'pacar' || (t.pernahHb || 0) > 0 || (t.perasaan || 0) >= 55 || (t.hubungan || 0) >= 65;
+      /* P113: setelah punya pacar, hadiah dari gebetan PDKT jauh berkurang */
+      if (dekat && t.peran !== 'pacar' && !((t.pernahHb || 0) > 0) && sudahPacar && Math.random() > 0.15) dekat = false;
       if (dekat) {
         kandidat.push({ id: t.id, nama: t.nama, gender: t.gender, usia: usiaTeman(S, t), tampilan: t.tampilan, peran: t.peran === 'pacar' ? 'Pacar' : ((t.pernahHb || 0) > 0 ? 'Partner Dekat' : 'Gebetan PDKT'), sikap: t.sikapPascaHb || 'perhatian' });
       }
@@ -740,6 +785,7 @@
     var naik = pakaiKado ? 12 : 4;
     x.hubungan = Math.min(100, (x.hubungan || 50) + naik);
     x.perasaan = Math.min(100, (x.perasaan || 45) + naik);
+    tambahPdkt(S, x, naik * 0.5);
     x.ultahHariIni = -1;
     return {
       ok: true, jenisAnim: 'ultah', tier: pakaiKado ? 2 : 1, menit: pakaiKado ? 45 : 10,
@@ -757,6 +803,7 @@
     x.sakitSampai = 0;
     x.hubungan = Math.min(100, (x.hubungan || 50) + 10);
     x.perasaan = Math.min(100, (x.perasaan || 45) + 10);
+    tambahPdkt(S, x, 5);
     if (S.butterfly) S.butterfly.empati = Math.min(100, (S.butterfly.empati || 55) + 4);
     return {
       ok: true, menit: 40,
@@ -803,7 +850,7 @@
 
   g.KK_TEMAN = { PERAN: PERAN, HOTEL: HOTEL, MIN_HB: MIN_HB, KARAKTER_BAWAAN: KARAKTER_BAWAAN,
     daftarMeet: daftarMeet, segarkanMeet: segarkanMeet, sapaMeet: sapaMeet, tambahDariMeet: tambahDariMeet,
-    tambah: tambah, ubahPeran: ubahPeran, ubahNama: ubahNama, ubahTtl: ubahTtl, hapus: hapus, interaksi: interaksi, tambahMantan: tambahMantan,
+    tambah: tambah, tembak: tembak, infoPdkt: infoPdkt, tambahPdkt: tambahPdkt, punyaPacar: punyaPacar, ubahPeran: ubahPeran, ubahNama: ubahNama, ubahTtl: ubahTtl, hapus: hapus, interaksi: interaksi, tambahMantan: tambahMantan,
     isiKarakterBawaan: isiKarakterBawaan, lepasPacarNpc: lepasPacarNpc, validasiPasanganNpc: validasiPasanganNpc, gantiHari: gantiHari,
     undangKeRumah: undangKeRumah, pulangkanTamu: pulangkanTamu,
     beriUcapanUltah: beriUcapanUltah, jengukTemanSakit: jengukTemanSakit, hadiriNikahTeman: hadiriNikahTeman,

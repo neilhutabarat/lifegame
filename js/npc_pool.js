@@ -327,6 +327,9 @@
     var lawanList = list.filter(function (x) { return x.gender !== gPem && !x.sudahTeman; });
     var npc = lawanList.length ? lawanList[Math.floor(Math.random() * lawanList.length)] : list[0];
     if (!npc) return null;
+    if (npc.sifat === 'tawar_jasa' && !bolehJasa(S)) npc = Object.assign({}, npc, { sifat: 'ramah' });
+    /* P113: setelah punya pacar, orang asing yang mendekat untuk PDKT/ajakan jauh berkurang */
+    if ((npc.sifat === 'cari_pasangan' || npc.sifat === 'santai_hb') && g.KK_TEMAN && g.KK_TEMAN.punyaPacar && g.KK_TEMAN.punyaPacar(S) && Math.random() < 0.75) return null;
 
     var ev = {
       id: 'ev_' + jamSlot + '_' + npc.id,
@@ -393,7 +396,7 @@
       if (S.hariIni) S.hariIni.pribadi = (S.hariIni.pribadi || 0) + rugi;
       return { ok: true, tertipu: true, rugi: rugi, teks: '😱 TERTIPU! Setelah uang Rp' + rugi.toLocaleString('id-ID') + ' diberikan, ' + ev.nama + ' langsung kabur dan memblokirmu! Hati-hati lain kali.' };
     }
-    if (ev.sifat === 'tawar_jasa') {
+    if (ev.sifat === 'tawar_jasa' && bolehJasa(S)) {
       return { ok: true, mulaiHb: true, rewardUang: ev.tarif, npc: npc, teks: '💸 Kamu menyetujui tawaran ' + ev.nama + ' (Reward Rp' + ev.tarif.toLocaleString('id-ID') + ' setelah selesai)!' };
     }
     if (ev.sifat === 'santai_hb') {
@@ -675,6 +678,10 @@
      ========================================================================== */
   var PILIHAN_TARIF_MC = [300000, 500000, 750000, 1000000, 1500000, 2500000, 5000000];
 
+  /* P113: jasa berbayar (MiChat/tawaran) hanya untuk karakter cewek; cowok tidak bisa jadi sumber uang instan */
+  function bolehJasa(S) { return !!(S && S.profil && S.profil.gender === 'cewek'); }
+  var TOLAK_JASA = 'Jasa berbayar ini hanya tersedia untuk karakter cewek.';
+
   function siapkanMichat(S) {
     if (!S) return null;
     if (!S.michatJasa) {
@@ -692,6 +699,7 @@
   }
 
   function daftarJasaMichat(S, tarif) {
+    if (!bolehJasa(S)) return TOLAK_JASA;
     var mc = siapkanMichat(S);
     mc.terdaftar = true;
     if (tarif && tarif >= 100000) mc.tarif = Math.min(10000000, Math.round(tarif / 50000) * 50000);
@@ -699,12 +707,14 @@
   }
 
   function aturTarifMichat(S, tarif) {
+    if (!bolehJasa(S)) return TOLAK_JASA;
     var mc = siapkanMichat(S);
     mc.tarif = Math.max(150000, Math.min(10000000, Math.round((+tarif || 500000) / 50000) * 50000));
     return { ok: true, tarif: mc.tarif, teks: '💰 Tarif MiChat diatur ke Rp' + mc.tarif.toLocaleString('id-ID') + '/sesi.' };
   }
 
   function toggleOnlineMichat(S) {
+    if (!bolehJasa(S)) return TOLAK_JASA;
     var mc = siapkanMichat(S);
     if (!mc.terdaftar) mc.terdaftar = true;
     mc.online = !mc.online;
@@ -733,6 +743,7 @@
 
   function cekOrderMichat(S, paksa) {
     var mc = siapkanMichat(S);
+    if (mc && !bolehJasa(S)) { mc.online = false; mc.orderMasuk = null; return null; }
     if (!mc || !mc.terdaftar || !mc.online) return null;
     if (mc.orderMasuk) return mc.orderMasuk;
     if ((S.ojek && S.ojek.trip) || S.transit || S.hbRun || S.kerjaRun || S.aktAnim) return null;
@@ -829,6 +840,7 @@
     daftarJasaMichat: daftarJasaMichat,
     aturTarifMichat: aturTarifMichat,
     toggleOnlineMichat: toggleOnlineMichat,
+    bolehJasa: bolehJasa,
     cekOrderMichat: cekOrderMichat,
     tolakOrderMichat: tolakOrderMichat,
     daftarProfilMichatLawanJenis: daftarProfilMichatLawanJenis
