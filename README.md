@@ -190,3 +190,4 @@ P161. Tombol menu bawah dibuat lebih ramping; semua bar memakai gaya kaca (glass
 P162. Kartu mangkal dan order ojol, kartu perjalanan, dan notifikasi atas kini bergaya liquid glass terang; semua bar punya kilap kaca
 P163. Seluruh permukaan (HUD atas, chip, menu bawah, panel status, lembar HP, kartu, ikon aplikasi, tombol) memakai gaya liquid glass tembus pandang dengan blur dan kilap tepi
 P164. Kaca lebih putih dan teks kecil digelapkan supaya tetap terbaca di malam hari
+P165. Optimasi performa: blur kaca hanya di panel besar, tanpa blur layar penuh di belakang lembar, dan adegan digambar ~30 fps saat lembar/HP terbuka (logika game tidak berubah)
