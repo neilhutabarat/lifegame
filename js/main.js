@@ -8128,7 +8128,7 @@
       })() : '') +
       '<p class="catatan" style="margin-top:6px">' + (ev ? ('Tarif listrik SPKLU ' + rupiah(h) + ' per kWh. Mobil listrik tanpa bensin dan bebas ngelitik.') : (N.bbm.nama[jenis] + ' ' + rupiah(h) + '/L. Tanda ✓ = anjuran pabrik; RON di bawah anjuran membuat mesin ngelitik.')) + '</p>');
   }
-  function aksiHud(nama, nilai) {
+  function aksiHud(nama, nilai, _sudahKonfirm) {
     if (nama === 'pilihKend') { app.bensinTarget = nilai; app.bbmPilih = null; return popupBensin(); }
     var mobil = app.bensinTarget ? (app.bensinTarget === 'mobil' && !!S.mobil) : (jenisKendaraanJalan() === 'mobil');
     if (nama === 'casHp') { var rc = DIRI.toggleCasHp(S); var okC = !!(rc && rc.ok); if (okC) { if (SUARA) SUARA.bunyi('cas'); simpan(); perbaruiHUD(true); } return popupHp(okC ? rc.teks : rc, !okC); }
@@ -8171,6 +8171,17 @@
       liter = Math.max(0.5, Math.round((nomRp / hRp) * 10) / 10);
     }
     else if (nama === 'isiLiter') { jenis = nilai; liter = $('in-liter') ? parseFloat($('in-liter').value) : 0; if (!(liter > 0)) return popupBensin('Masukkan jumlah yang valid dulu.', true); }
+    /* P98: isi BBM lewat HUD sekarang memunculkan pilihan bayar dulu (Cash / Dompet Digital / Bank / KK / PayLater) */
+    if (!_sudahKonfirm) {
+      var prevB = mobil ? MOBIL.isiBensin(S, jenis, liter, true) : MOTOR.isiBensin(S, jenis, liter, true);
+      if (prevB && prevB.ok && prevB.biaya > 0) {
+        var ketB = (prevB.jenis === 'listrik' ? 'Cas ' : 'Isi ') + N.bbm.nama[prevB.jenis] + ' ' + prevB.liter.toLocaleString('id-ID') + (prevB.jenis === 'listrik' ? ' kWh' : ' L') + ' · ' + (mobil ? S.mobil.nama : S.motor.nama);
+        return mintaKonfirmBayar(ketB, prevB.biaya, function (metode) {
+          S._metodeBayar = metode;
+          try { aksiHud(nama, nilai, true); } finally { delete S._metodeBayar; }
+        });
+      }
+    }
     var r = mobil ? MOBIL.isiBensin(S, jenis, liter) : MOTOR.isiBensin(S, jenis, liter);
     if (r && r.ok) {
       if (SUARA) SUARA.bunyi('beli'); simpan(); perbaruiHUD(true);

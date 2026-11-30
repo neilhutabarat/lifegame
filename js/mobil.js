@@ -339,7 +339,7 @@
     if (p > 0) { S.bank.saldo -= p; M().catatBank(S, ket, -p); }
     return p;
   }
-  function isiBensin(S, jenis, liter) {
+  function isiBensin(S, jenis, liter, pratinjau) {
     var m = S.mobil; if (!m) return 'Belum punya mobil.';
     var RON = M().RON, listrik = m.bbm === 'listrik';
     if (listrik) jenis = 'listrik';
@@ -349,6 +349,7 @@
     if (kosong < 1) return listrik ? 'Baterai mobil sudah penuh.' : 'Tangki sudah penuh.';
     liter = liter === 'penuh' || !liter ? kosong : Math.min(+liter, kosong);
     var biaya = Math.round(liter * M().hargaBbm(S, jenis) / 100) * 100;
+    if (pratinjau) return { ok: true, pratinjau: true, biaya: biaya, liter: liter, jenis: jenis };
     if (danaRawat(S) < biaya) return 'Saldo Kas Travel & rekening tidak cukup untuk ' + (listrik ? 'cas listrik ' : 'bensin ') + rp(biaya) + '.';
     bayarRawat(S, biaya, (listrik ? ('Cas SPKLU ' + liter.toLocaleString('id-ID') + ' kWh') : ('Isi ' + N.bbm.nama[jenis] + ' ' + liter.toLocaleString('id-ID') + ' L')) + ' · ' + m.nama);
     m.isi = Math.min(1, m.isi + liter / Math.max(1, m.tangki || 40));

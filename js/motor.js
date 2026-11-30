@@ -222,13 +222,14 @@
     if (g.KK_UANG.bayarDompet && g.KK_UANG.bayarDompet(S, biaya)) return true;
     return false;
   }
-  function isiBensin(S, jenis, liter) {
+  function isiBensin(S, jenis, liter, pratinjau) {
     var m = S.motor; if (!m) return 'Belum punya motor.';
     if (m.bbm === 'listrik') return 'Motor listrik dicas otomatis tiap malam di tempat tinggal.';
     jenis = RON[jenis] ? jenis : m.bbm;
     var kosong = Math.round((m.tangki - m.isi) * 100) / 100; if (kosong < 0.2) return 'Tangki sudah penuh.';
     liter = liter === 'penuh' || !liter ? kosong : Math.min(+liter, kosong);
     var biaya = Math.round(liter * hargaBbm(S, jenis) / 100) * 100;
+    if (pratinjau) return { ok: true, pratinjau: true, biaya: biaya, liter: liter, jenis: jenis };
     if (!bayarTunaiMotor(S, biaya, 'Bensin motor ' + N.bbm.nama[jenis] + ' ' + liter.toLocaleString('id-ID') + ' L')) return 'Uang di dompet & rekening tidak cukup untuk bensin ' + rp(biaya) + '.';
     m.isi = Math.min(m.tangki, m.isi + liter); S.hariIni.bensin = (S.hariIni.bensin || 0) + biaya;
     m.ngelitik = RON[jenis] < RON[m.bbm];
