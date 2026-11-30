@@ -281,6 +281,7 @@
   /* lengkapi simpanan lama (tahap 1 dan 2) */
   function lengkapi(d) {
     d.v = 3;
+    if (!Array.isArray(d.tanki)) d.tanki = [];
     d.tidurAnim = false; /* anti-macet: animasi tidur hanya sementara, jangan terbawa ke save */
     UANG.migrasi(d); d.tutupSementara = false;
     d.teman = d.teman || []; d.pesanan = []; d.namaToko = d.namaToko || 'The Driver'; if (d.usaha) d.usaha.berhentiSewa = true; /* kedai dihapus: semua simpanan jadi mode driver */
@@ -8115,19 +8116,63 @@
           return '<button type="button" class="chip-tombol" style="justify-content:space-between;padding:8px 10px" data-hud="isiRp:' + jenis + '-' + rp + '"><b>' + rupiahPendek(rp) + '</b><small style="opacity:.8">~' + ltEst.toFixed(1).replace('.', ',') + ' ' + sat + '</small></button>';
         }).join('') + '</div>' +
         '<div class="chip-baris" style="margin-top:6px;align-items:center"><input id="in-liter" class="input-teks" type="number" inputmode="decimal" min="0.5" max="' + kosong + '" step="0.5" placeholder="' + (ev ? 'Atau ketik jumlah kWh...' : 'Atau ketik jumlah liter...') + '" style="margin:0;flex:1"><button type="button" class="chip-tombol pilih" data-hud="isiLiter:' + jenis + '">' + (ev ? 'Cas' : 'Isi') + '</button></div>') +
-      (REAL && !ev ? (function () {
-        var bl = (S.real && S.real.bbmLangka) || { aktif: false, barcodeMyPertamina: false, stokJerigen: 0 };
-        return '<div class="kartu-item" style="margin-top:10px"><div><div class="ki-top"><span class="ki-tag' + (bl.aktif ? ' promo' : ' milik') + '">' + (bl.aktif ? '🔥 BBM LANGKA & ANTRE!' : 'SPBU Normal') + '</span><span class="ki-tag">' + (bl.barcodeMyPertamina ? 'QR MyPertamina ✓' : 'Belum Barcode') + '</span></div>' +
-          '<b>⛽ MyPertamina & Bisnis BBM Eceran (Stok: ' + (bl.stokJerigen || 0) + ' L)</b><small>' + (bl.aktif ? 'BBM sedang langka! Antre jerigen Rp10,5rb/L lalu jual eceran Rp15,5rb/L (cuan +48%)!' : 'Daftar QR Subsidi Tepat MyPertamina gratis. Saat kelangkaan tiba, kamu bisa borong jerigen & jual cuan.') + '</small></div>' +
-          '<div class="ki-aksi">' + (!bl.barcodeMyPertamina ? '<button type="button" class="chip-tombol pilih" data-hud="daftarMyPertamina">Daftar QR</button>' : '') +
-          (bl.aktif ? '<button type="button" class="chip-tombol pilih" data-hud="beliJerigen:10">Antre 10L</button><button type="button" class="chip-tombol pilih" data-hud="beliJerigen:20">Antre 20L</button>' : '') +
-          ((bl.stokJerigen || 0) > 0 ? '<button type="button" class="chip-tombol pilih" data-hud="jualJerigen">💰 Jual Eceran</button>' : '') + '</div></div>';
-      })() : '') +
+      (!ev ? tankiHtml(S, mobil) : '') +
       '<p class="catatan" style="margin-top:6px">' + (ev ? ('Tarif listrik SPKLU ' + rupiah(h) + ' per kWh. Mobil listrik tanpa bensin dan bebas ngelitik.') : (N.bbm.nama[jenis] + ' ' + rupiah(h) + '/L. Tanda ✓ = anjuran pabrik; RON di bawah anjuran membuat mesin ngelitik.')) + '</p>');
+  }
+  /* P100: tanki BBM di rumah (lihat js/tanki.js) */
+  function tankiHtml(S, mobil) {
+    var KT = window.KK_TANKI, list = KT.daftar(S), bt = KT.batas(S);
+    var k = mobil ? S.mobil : S.motor, jk = k ? k.bbm : 'pertalite', lk = KT.langka(S);
+    var h = '<h3 class="subjudul" style="margin-top:10px">🛢️ Tanki BBM di Rumah (' + list.length + '/' + bt + ')</h3>';
+    if (!list.length) h += '<p class="catatan">Belum punya tanki. Stok di tanki tidak perlu antre SPBU.</p>';
+    list.forEach(function (t) {
+      var jnm = t.jenis ? N.bbm.nama[t.jenis] : 'Kosong', jj = t.jenis || jk;
+      var nxt = KT.KAP.filter(function (x) { return x > t.kap; })[0];
+      h += '<div class="kartu-item" style="margin-bottom:6px"><div><div class="ki-top"><span class="ki-tag milik">' + esc(jnm) + '</span><span class="ki-tag">' + Math.round(t.isi) + ' / ' + t.kap + ' L</span></div><div class="ki-aksi">' +
+        '<button type="button" class="chip-tombol pilih" data-hud="tankiKend:' + t.id + '">⛽ Isi kendaraan</button>' +
+        '<button type="button" class="chip-tombol" data-hud="tankiAgen:' + t.id + ':' + jj + ':100">Beli agen 100 L</button>' +
+        '<button type="button" class="chip-tombol" data-hud="tankiWarung:' + t.id + ':10">Jual warung 10 L</button>' +
+        '<button type="button" class="chip-tombol" data-hud="tankiPengecer:' + t.id + ':110">Jual pengecer 110%</button>' +
+        '<button type="button" class="chip-tombol" data-hud="tankiPengecer:' + t.id + ':120">Pengecer 120%</button>' +
+        (nxt ? '<button type="button" class="chip-tombol" data-hud="tankiUpg:' + t.id + ':' + nxt + '">Upgrade ' + nxt + ' L</button>' : '') +
+        '</div></div></div>';
+    });
+    if (list.length < bt) h += '<div class="chip-baris" style="margin-top:6px">' + KT.KAP.map(function (kp) { return '<button type="button" class="chip-tombol" data-hud="tankiBeli:' + kp + '">Tanki ' + kp + ' L · ' + rupiahPendek(KT.harga(kp)) + '</button>'; }).join('') + '</div>';
+    h += '<h3 class="subjudul" style="margin-top:10px">🏪 Warung darurat (tanpa SPBU)</h3><div class="chip-baris"><button type="button" class="chip-tombol" data-hud="warungBeli:5">5 L</button><button type="button" class="chip-tombol" data-hud="warungBeli:10">10 L</button></div>' +
+      '<p class="catatan">Harga warung ' + rupiah(KT.warungHarga(S)) + '/L' + (lk ? ' (BBM langka)' : '') + '. Warung membeli dari kami ' + rupiah(KT.hargaJualWarung(S)) + '/L.</p>';
+    return h;
+  }
+  function aksiTanki(nama, nilai) {
+    var KT = window.KK_TANKI, mobil = app.bensinTarget === 'mobil', p = String(nilai || '').split(':');
+    function bayarLalu(ket, nominal, fn) {
+      return mintaKonfirmBayar(ket, nominal, function (metode) {
+        S._metodeBayar = metode; var res;
+        try { res = fn(); } finally { delete S._metodeBayar; }
+        if (res && res.ok) { simpan(); perbaruiHUD(true); }
+        return popupBensin(res.teks, !res.ok);
+      });
+    }
+    function jalan(fn) { var res = fn(); if (res && res.ok) { simpan(); perbaruiHUD(true); } return popupBensin(res.teks, !res.ok); }
+    if (nama === 'tankiBeli') { var kp = +nilai; return bayarLalu('Tanki BBM ' + kp + ' L', KT.harga(kp), function () { return KT.beli(S, kp); }); }
+    if (nama === 'tankiUpg') {
+      var idU = +p[0], kpU = +p[1], tU = KT.cari(S, idU);
+      if (!tU) return popupBensin('Tanki tidak ditemukan.', true);
+      return bayarLalu('Upgrade tanki ' + tU.kap + ' L ke ' + kpU + ' L', KT.harga(kpU) - KT.harga(tU.kap), function () { return KT.upgrade(S, idU, kpU); });
+    }
+    if (nama === 'tankiAgen') {
+      var idA = +p[0], jA = p[1], lA = +p[2];
+      return bayarLalu('Beli BBM agen ' + lA + ' L · ' + N.bbm.nama[jA], Math.round(lA * MOTOR.hargaBbm(S, jA) / 100) * 100, function () { return KT.isiAgen(S, idA, jA, lA); });
+    }
+    if (nama === 'tankiKend') return jalan(function () { return KT.isiKendaraan(S, +nilai, mobil); });
+    if (nama === 'tankiWarung') return jalan(function () { return KT.jualWarung(S, +p[0], +p[1]); });
+    if (nama === 'tankiPengecer') return jalan(function () { return KT.jualPengecer(S, +p[0], 100, +p[1]); });
+    if (nama === 'warungBeli') { var lW = +nilai; return bayarLalu('BBM warung ' + lW + ' L', KT.warungHarga(S) * lW, function () { return KT.belWarung(S, mobil, lW); }); }
+    return popupBensin('Pilihan tidak dikenal.', true);
   }
   function aksiHud(nama, nilai, _sudahKonfirm) {
     if (nama === 'pilihKend') { app.bensinTarget = nilai; app.bbmPilih = null; return popupBensin(); }
     var mobil = app.bensinTarget ? (app.bensinTarget === 'mobil' && !!S.mobil) : (jenisKendaraanJalan() === 'mobil');
+    if (nama.indexOf('tanki') === 0 || nama === 'warungBeli') return aksiTanki(nama, nilai);
     if (nama === 'casHp') { var rc = DIRI.toggleCasHp(S); var okC = !!(rc && rc.ok); if (okC) { if (SUARA) SUARA.bunyi('cas'); simpan(); perbaruiHUD(true); } return popupHp(okC ? rc.teks : rc, !okC); }
     if (nama === 'casPangkalan') { var rcpk = DIRI.casDiPangkalan(S); if (rcpk && rcpk.ok) { if (SUARA) SUARA.bunyi('cas'); lompatWaktu(rcpk.menit); simpan(); perbaruiHUD(true); return popupHp(rcpk.teks, false); } return popupHp(rcpk, true); }
     if (nama === 'togglePb') { var rtp = DIRI.togglePowerBank(S); if (rtp && rtp.ok && SUARA) SUARA.bunyi('cas'); simpan(); perbaruiHUD(true); return popupHp(rtp && rtp.ok ? rtp.teks : rtp, !(rtp && rtp.ok)); }
@@ -8168,6 +8213,9 @@
       liter = Math.max(0.5, Math.round((nomRp / hRp) * 10) / 10);
     }
     else if (nama === 'isiLiter') { jenis = nilai; liter = $('in-liter') ? parseFloat($('in-liter').value) : 0; if (!(liter > 0)) return popupBensin('Masukkan jumlah yang valid dulu.', true); }
+    /* P100: SPBU dijatah per kunjungan (motor Rp30rb, mobil Rp100rb) */
+    var pvKuota = mobil ? MOBIL.isiBensin(S, jenis, liter, true) : MOTOR.isiBensin(S, jenis, liter, true);
+    if (pvKuota && pvKuota.ok && pvKuota.biaya > window.KK_TANKI.kuotaSpbu(S, mobil)) liter = Math.floor(window.KK_TANKI.kuotaSpbu(S, mobil) / MOTOR.hargaBbm(S, jenis) * 10) / 10;
     /* P98: isi BBM lewat HUD sekarang memunculkan pilihan bayar dulu (Cash / Dompet Digital / Bank / KK / PayLater) */
     if (!_sudahKonfirm) {
       var prevB = mobil ? MOBIL.isiBensin(S, jenis, liter, true) : MOTOR.isiBensin(S, jenis, liter, true);
@@ -8181,6 +8229,8 @@
     }
     var r = mobil ? MOBIL.isiBensin(S, jenis, liter) : MOTOR.isiBensin(S, jenis, liter);
     if (r && r.ok) {
+      window.KK_TANKI.catatKml(mobil ? S.mobil : S.motor, r.jenis);
+      if (r.jenis !== 'listrik') { lompatWaktu(window.KK_TANKI.antreMenit()); if (Math.random() < 0.35) window.KK_TANKI.setLangka(S); }
       if (SUARA) SUARA.bunyi('beli'); simpan(); perbaruiHUD(true);
       var satR = r.jenis === 'listrik' ? ' kWh' : ' L';
       var pesanB = (r.jenis === 'listrik' ? '⚡ Cas ' : '⛽ Isi ') + N.bbm.nama[r.jenis] + ' ' + r.liter.toLocaleString('id-ID') + satR + ' · ' + rupiah(r.biaya) + ' selesai!';

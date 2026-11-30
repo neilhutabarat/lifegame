@@ -126,3 +126,4 @@ P96. Rambut cewek: tepi poni & sisi rambut memakai kurva (bukan sudut patah); ga
 P97. Pembayaran: cash habis lanjut ke QRIS/e-wallet lalu rekening bank (KK & PayLater tidak berpindah); e-wallet habis lanjut ke rekening; BBM travel memakai helper pembayaran yang sama ✔
 P98. Pop-up pilihan bayar sekarang juga muncul untuk isi BBM dari HUD (mobil & motor): Cash / Dompet Digital / Bank / KK / PayLater ✔
 P99. BBM otomatis dihapus: perjalanan travel tidak lagi memotong biaya BBM; mengojek ke kos tidak lagi mengisi mobil otomatis ✔
+P100. Tanki BBM di rumah (js/tanki.js): beli tanki 200-5.000 L (maks 4 di rumah, 1 di kos/kontrakan), isi agen tanpa antre, isi kendaraan dari tanki, jual ke warung (90% harga jual warung) dan pengecer (min 110% SPBU), warung darurat 12rb/18rb saat langka; SPBU dijatah motor 30rb & mobil 100rb per kunjungan dengan antre 4-6 jam; Pertamax hemat 5%, Turbo 8%; jerigen eceran lama diganti tanki ✔
