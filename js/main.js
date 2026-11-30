@@ -5728,6 +5728,8 @@
   }
   /* ---------- diri: kos, makan, tidur ---------- */
   function kepalaMasuk() { return S.staf.some(function (k) { return !k.cabang && k.tugas.indexOf('kepala') >= 0 && STAF.masuk(S, k); }); }
+  function sedangMenyetir() { return !!(S && (S.transit || (S.kerjaSupir && S.kerjaSupir.fase)) && !(S.hbRun || S.kerjaRun || S.aktAnim)); }
+  var AMAN_SAAT_JALAN = { menuKarakter: 1, makan: 1, merokok: 1, lainnya: 1, bensinHud: 1, bukaKeuanganCepat: 1, bukaP3k: 1, pakaiP3k: 1, tutup: 1, topupEtoll: 1, riwayatHb: 1, profilNpc: 1 };
   function sedangAnimasi() { return !!(S && (S.transit || S.hbRun || S.kerjaRun || S.aktAnim || (S.kerjaSupir && S.kerjaSupir.fase))); }
   function pindah(ke, paksaHome) {
     if (S.hbRun) return toast('Sedang berdua, tunggu sebentar.', 1600);
@@ -7460,6 +7462,8 @@
   }
   function aksiDiri(nama, nilai) {
     var r;
+    /* P199: saat menyetir (narik / antar barang kerja) menu Aksi tetap bisa dibuka, tapi hanya aksi ringan yang jalan */
+    if (sedangMenyetir() && !AMAN_SAAT_JALAN[nama]) return toast('Lagi di perjalanan, tunggu sampai tiba dulu.', 1800);
     if (nama !== 'lainnya' && nama !== 'bangun') {
       aksiCepatBuka = false;
       if ($('kos-aksi')) $('kos-aksi').hidden = true;
@@ -9488,7 +9492,8 @@
     if ($('h-jam-kartu')) $('h-jam-kartu').onclick = function () { if (S) bukaInfoLokasi(); };
     /* P143: shortcut Aksi di bar — membuka menu yang sama dengan tap karakter */
     if ($('b-karakter')) $('b-karakter').onclick = function () {
-      if (!S || sedangAnimasi()) return;
+      if (!S) return;
+      if (sedangAnimasi() && !sedangMenyetir()) return toast('Lagi sibuk, tunggu aktivitasnya selesai dulu.', 1600);
       aksiCepatBuka = false; app.pesan = '';
       bukaAksiKarakterRumah();
     };

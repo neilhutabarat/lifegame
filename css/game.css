@@ -776,3 +776,9 @@ html, body { overflow-x: hidden; max-width: 100%; }
 }
 .lembar-isi { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 .nav-btn, .kartu-item, .chip-tombol { box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 3px 8px -6px rgba(8,15,30,.35); }
+
+/* P199: tombol bawah (Rumah, HP, Aksi, Atur) sama lebar, memenuhi baris, isi tepat di tengah */
+.dok.dok-utama { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; justify-items: stretch; align-items: stretch; }
+.dok-utama .nav-btn { width: 100%; min-width: 0; padding: 0 4px; display: flex; align-items: center; justify-content: center; gap: 4px; line-height: 1; text-align: center; }
+.dok-utama .nav-btn span { display: block; line-height: 1; white-space: nowrap; }
+.dok-utama .nav-btn svg { display: block; flex: 0 0 auto; }
