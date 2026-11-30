@@ -137,3 +137,4 @@ P107. Animasi isi BBM berjalan 1x (bukan 3x) dengan durasi nyata: bayar 1 mnt + 
 P108. Stamina di atas 100% (hasil gym) tidak lagi terpotong ke 100 oleh vitamin, makan, istirahat, dll; pulih penuh sekarang ke batas maksimum gym. Bar HUD tetap maks 100%, popup stamina menampilkan angka sebenarnya ✔
 P109. Jatah isi BBM di SPBU dihapus total (sebelumnya masih berlaku saat BBM langka); full tank selalu terisi penuh ✔
 P110. Jatah SPBU saat BBM langka dikembalikan (motor Rp30rb, mobil Rp100rb per kunjungan) dengan info jelas: banner langka di popup SPBU, tombol berubah jadi 'Isi Jatah Maks' dengan liter terjatah, dan keterangan di pesan selesai; stok normal tetap tanpa batas ✔
+P111. Gym dipindah ke popup stamina (daftar member, latih per bagian tubuh, progres) dan dihapus dari menu Kesehatan; minuman energi dipindah ke tab Minum di aplikasi Makan dan dihapus dari popup stamina (tanpa fungsi ganda) ✔

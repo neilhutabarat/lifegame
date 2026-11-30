@@ -2153,7 +2153,11 @@
       return html;
     }
     var list = mTab === 'minuman' ? N.minuman : N.makanan;
-    return html +
+    var energiHtml = mTab === 'minuman' ? '<h3 class="subjudul">☕ Kopi & Minuman Energi</h3><div class="grid-2">' + DIRI.ENERGI.map(function (e) {
+      return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag milik">+' + e.stamina + '⚡</span><span class="ki-tag">+' + (e.minum || 8) + '💧</span></div><b>' + esc(e.nama) + '</b><div class="ki-harga">' + rupiahPendek(e.harga) + '</div></div>' +
+        '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="minumEnergi:' + e.id + '">Beli & Minum</button></div></div>';
+    }).join('') + '</div><p class="catatan">Lebih dari 3 kali sehari bikin kesehatan turun. Tidur tetap cara terbaik memulihkan stamina.</p>' : '';
+    return html + energiHtml +
       segTab('makanCara', [['warung', '🏪 Makan di Warung (Tunai)'], ['gofood', '🛵 Pesan GoFood (+Ongkir)']], caraM) +
       '<div class="cat-strip">' +
       '<button type="button" class="' + (S.autoMakanMinum ? 'pilih' : '') + '" data-aksi="autoMakan:1">' + (S.autoMakanMinum ? '✓ Auto Makan' : 'Auto Makan') + '</button>' +
@@ -3703,8 +3707,6 @@
         '<div class="stat-grid-2"><div class="stat-box"><small>Mental · Paru-paru</small><b>' + (ek.burnout ? '⚠️ Burnout' : 'Sehat ✓') + ' · Paru ' + ek.paru + '%</b></div>' +
         '<div class="stat-box"><small>Gym · Berat Badan</small><b>' + ((ek.gymSampai || -1) >= S.hari ? 'Aktif (' + (ek.gymSampai - S.hari) + 'hr)' : 'Off') + ' · ' + bmiK.berat + ' kg</b></div></div>' +
         '<div class="grid-2">' +
-        '<div class="kartu-item"><div><span class="ki-tag">Gym</span><b>🏋️ ' + ((ek.gymSampai || -1) < S.hari ? 'Daftar Member Gym' : 'Latihan Fitness (1 Jam)') + '</b><small>Pulihkan mental/stres, jaga BMI ideal & tambah karisma</small><div class="ki-harga">' + ((ek.gymSampai || -1) < S.hari ? 'Rp350rb/bln' : 'Gratis Member') + '</div></div><div class="ki-aksi">' +
-        ((ek.gymSampai || -1) < S.hari ? '<button type="button" class="chip-tombol pilih" data-aksi="daftarGym:1">Daftar</button>' : ['lengan', 'dada', 'bahu', 'perut', 'paha', 'pinggul'].map(function (b) { return '<button type="button" class="chip-tombol pilih" data-aksi="latihanGym:' + b + '">' + b.charAt(0).toUpperCase() + b.slice(1) + '</button>'; }).join('')) + '</div></div>' +
         '<div class="kartu-item"><div><span class="ki-tag">Dokter Umum</span><b>🩺 Medical Check-Up</b><small>Deteksi dini kondisi organ & tambah +15% kesehatan</small><div class="ki-harga">Rp650rb</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="mcu:1">Periksa</button></div></div>' +
         '<div class="kartu-item"><div><span class="ki-tag">Terapi</span><b>🚭 Program Berhenti Merokok</b><small>Pulihkan paru-paru bertahap (7 hari) agar tidak sesak</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="stopRokok:1">Mulai</button></div></div>' +
         '<div class="kartu-item"><div><span class="ki-tag">Stok ' + (rAsap.maskerN95 || 0) + ' pcs</span><b>😷 Masker N95 (Isi 5)</b><small>Lindungi paru-paru saat kabut asap / polusi berat</small><div class="ki-harga">Rp25.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="beliMasker:1">Beli</button></div></div></div>';
@@ -4147,6 +4149,7 @@
       (cash < nom && ewal < nom && bank < nom && (!kkAktif || sisaKk < nom) && (!plAktif || sisaPl < nom) ? '<p class="racik-pesan salah" style="margin-top:8px">Semua metode pembayaran belum mencukupi untuk transaksi ini.</p>' : ''));
   }
   function infoBayarAksi(nama, nilai) {
+    if (nama === 'minumEnergi') { var itEn = (DIRI.ENERGI || []).filter(function (x) { return x.id === nilai; })[0]; if (itEn) return { ket: itEn.nama, nominal: itEn.harga, tanpaKredit: true }; }
     if (nama === 'beliMakan') {
       var bm = nilai.split('-'), itM = (N.makanan || []).concat(N.minuman || []).filter(function (x) { return x.id === bm[0]; })[0];
       if (itM) return { ket: (bm[1] === 'gofood' ? 'GoFood: ' : 'Warung: ') + itM.nama, nominal: bm[1] === 'gofood' ? DIRI.hargaGofood(S, itM) : DIRI.hargaItem(S, itM), tanpaKredit: true };
@@ -4575,8 +4578,6 @@
     else if (nama === 'beliRenovasi' && EKO) { var rrv = EKO.beliRenovasi(S, nilai); if (rrv && rrv.ok && rrv.menit) lompatWaktu(rrv.menit); hasilAksi(rrv && rrv.ok ? true : rrv, rrv && rrv.ok ? rrv.teks : ''); }
     else if (nama === 'bangunKosan' && EKO) { var rbk = EKO.bangunKosan(S, nilai); hasilAksi(rbk && rbk.ok ? true : rbk, rbk && rbk.ok ? rbk.teks : ''); }
     else if (nama === 'kelolaKosan' && EKO) { var rkk2 = EKO.kelolaKosan(S, nilai); hasilAksi(rkk2 && rkk2.ok ? true : rkk2, rkk2 && rkk2.ok ? rkk2.teks : ''); }
-    else if (nama === 'daftarGym' && EKO) { var rdg = EKO.daftarGym(S); hasilAksi(rdg && rdg.ok ? true : rdg, rdg && rdg.ok ? rdg.teks : ''); }
-    else if (nama === 'latihanGym' && EKO) { var rlg = EKO.latihanGym(S, nilai); if (rlg && rlg.ok && rlg.menit) lompatWaktu(rlg.menit); hasilAksi(rlg && rlg.ok ? true : rlg, rlg && rlg.ok ? rlg.teks : ''); }
     else if (nama === 'stopRokok' && EKO) { var rsr = EKO.mulaiBerhentiRokok(S); hasilAksi(rsr && rsr.ok ? true : rsr, rsr && rsr.ok ? rsr.teks : ''); }
     else if (nama === 'mcu' && EKO) { var rmc2 = EKO.medicalCheckup(S); if (rmc2 && rmc2.ok && rmc2.menit) lompatWaktu(rmc2.menit); hasilAksi(rmc2 && rmc2.ok ? true : rmc2, rmc2 && rmc2.ok ? rmc2.teks : ''); }
     else if (nama === 'beliHewan' && EKO) { var rbh = EKO.beliHewan(S, nilai); hasilAksi(rbh && rbh.ok ? true : rbh, rbh && rbh.ok ? rbh.teks : ''); }
@@ -4818,6 +4819,7 @@
     else if (nama === 'kredit') { var rk = MOTOR.beliKredit(S, app.kreditMotor, app.kreditDp || 0.1, app.kreditTenor || 35, nilai === 'kk' ? 'kk' : 'bank'); hasilAksi(rk, 'Kredit motor disetujui! Masuk Garasi — buka Driver Ojol untuk langsung narik hari ini.'); if (rk === true) { app.nama = 'motor'; app.garasiTab = 'motor'; } }
     else if (nama === 'bekas') { var rbk = MOTOR.beliBekas(S, +nilai, 'bank'); hasilAksi(rbk, 'Motor bekas masuk Garasi & dijadikan motor utama!'); if (rbk === true) { app.nama = 'motor'; app.garasiTab = 'motor'; } }
     else if (nama === 'bekasKk') { var rbkk = MOTOR.beliBekas(S, +nilai, 'kk'); hasilAksi(rbkk, 'Motor bekas dibeli pakai KK & masuk Garasi!'); if (rbkk === true) { app.nama = 'motor'; app.garasiTab = 'motor'; } }
+    else if (nama === 'minumEnergi') { var ren = DIRI.minumEnergi(S, nilai); if (ren && ren.ok) { if (SUARA) SUARA.bunyi('makan'); hasilAksi(true, ren.teks); cekKondisiKritisPemain(); } else hasilAksi(ren && ren.teks ? ren.teks : ren); }
     else if (nama === 'beliMakan' || nama === 'minumAir' || nama === 'ngopi' || nama === 'ngopiSusu' || nama === 'makanRumah') {
       var bm2 = nilai.split('-'), rmk = nama === 'makanRumah' ? DIRI.makanDiRumah(S) : nama === 'minumAir' ? DIRI.makan(S, 'air') : nama === 'ngopi' ? DIRI.makan(S, 'kopi') : nama === 'ngopiSusu' ? DIRI.makan(S, 'kopisusu') : DIRI.beli(S, bm2[0], bm2[1]);
       if (rmk && rmk.ok) {
@@ -8068,19 +8070,14 @@
     return '<h3 class="subjudul">🏋️ Progres Gym & Tubuh</h3><div class="kartu-item" style="display:block;margin-bottom:8px">' +
       '<div class="ki-top"><span class="ki-tag ' + (aktif ? 'milik' : '') + '">' + (aktif ? 'Member · sisa ' + sisa + ' hari' : 'Belum member / habis') + '</span><span class="ki-tag">' + (ek.gymHari === S.hari ? 'Sudah latihan hari ini' : 'Belum latihan hari ini') + '</span></div>' +
       '<p class="catatan" style="margin:6px 0">Bentuk tubuh ' + Math.round(rata * 100) + '% sempurna · stamina maks ' + Math.round(KK_STAMINA_MAKS(S)) + '% dari 300%.' + (aktif ? '' : ' Tanpa langganan, progres turun pelan 1% per hari.') + '</p>' +
-      bagian.map(function (b) { var v = Math.round((f[b[0]] || 0) * 100); return '<div style="display:grid;grid-template-columns:62px 1fr 38px;gap:6px;align-items:center;font-size:12px;margin:3px 0"><span>' + b[1] + '</span>' + persenBar(v) + '<b style="text-align:right">' + v + '%</b></div>'; }).join('') +
-      '</div>';
+      bagian.map(function (b) { var v = Math.round((f[b[0]] || 0) * 100); return '<div style="display:grid;grid-template-columns:62px 1fr 38px 64px;gap:6px;align-items:center;font-size:12px;margin:4px 0"><span>' + b[1] + '</span>' + persenBar(v) + '<b style="text-align:right">' + v + '%</b>' + (aktif ? '<button type="button" class="chip-tombol pilih" style="padding:5px 4px;font-size:11px;justify-content:center"' + (ek.gymHari === S.hari ? ' disabled' : '') + ' data-hud="gymLatih:' + b[0] + '">Latih</button>' : '<span></span>') + '</div>'; }).join('') +
+      '<div style="margin-top:8px">' + (aktif ? '<small>Latihan 1 jam, satu bagian per hari. Membership 30 hari Rp350rb.</small>' : '<button type="button" class="aksi" data-hud="gymDaftar">Daftar Member Gym · Rp350rb / 30 hari</button>') + '</div></div>';
   }
   function popupStamina(pesan, salah) {
     bukaLembar('hudStamina', kepala('Stamina', Math.round(S.diri.stamina) + '%') + (pesan ? '<p class="racik-pesan ' + (salah ? 'salah' : 'siap') + '">' + esc(pesan) + '</p>' : '') +
       '<div class="saldo-besar"><small>Stamina (maks ' + Math.round(KK_STAMINA_MAKS(S)) + '%)</small><b>' + Math.round(S.diri.stamina) + '%</b>' + persenBar(Math.min(100, S.diri.stamina / KK_STAMINA_MAKS(S) * 100)) + '</div>' +
       '<p class="catatan" style="margin:0 0 8px">Bar di layar utama menampilkan maks 100%. Stamina sebenarnya: <b>' + (Math.round(S.diri.stamina * 10) / 10) + '%</b> dari batas ' + Math.round(KK_STAMINA_MAKS(S)) + '%.</p>' +
-      gymRingkasHtml() +
-      '<h3 class="subjudul">☕ Kopi & Minuman Energi</h3><div class="grid-2">' + DIRI.ENERGI.map(function (e) {
-        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag milik">+' + e.stamina + '⚡</span><span class="ki-tag">+' + (e.minum || 8) + '💧</span></div>' +
-          '<b>' + esc(e.nama) + '</b><div class="ki-harga">' + rupiahPendek(e.harga) + '</div></div>' +
-          '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-hud="energi:' + e.id + '">Beli & Minum</button></div></div>';
-      }).join('') + '</div><p class="catatan">Lebih dari 3 kali sehari bikin kesehatan turun. Tidur tetap cara terbaik memulihkan stamina.</p>');
+      gymRingkasHtml());
   }
   function popupBensin(pesan, salah, paksaTarget) {
     if (paksaTarget) app.bensinTarget = paksaTarget;
@@ -8212,22 +8209,16 @@
     if (nama === 'daftarMyPertamina' && REAL) { var rmp = REAL.daftarBarcodeMyPertamina(S); simpan(); perbaruiHUD(true); return popupBensin(rmp && rmp.ok ? rmp.teks : rmp, !(rmp && rmp.ok)); }
     if (nama === 'beliJerigen' && REAL) { var rbj = REAL.beliBbmEceran(S, +nilai); if (rbj && rbj.ok) { lompatWaktu(rbj.menit || 40); simpan(); perbaruiHUD(true); return popupBensin(rbj.teks, false); } return popupBensin(rbj, true); }
     if (nama === 'jualJerigen' && REAL) { var rjj = REAL.jualBbmEceran(S); if (rjj && rjj.ok) { lompatWaktu(rjj.menit || 25); simpan(); perbaruiHUD(true); return popupBensin(rjj.teks, false); } return popupBensin(rjj, true); }
-    if (nama === 'energi') {
-      var itemE = (DIRI.ENERGI || []).filter(function (x) { return x.id === nilai; })[0];
-      if (!itemE) return popupStamina('Pilihan tidak dikenal.', true);
-      return mintaKonfirmBayar(itemE.nama, itemE.harga, function (metode) {
+    if (nama === 'gymDaftar') {
+      return mintaKonfirmBayar('Membership Gym 30 hari', 350000, function (metode) {
         S._metodeBayar = metode;
-        try {
-          var re = DIRI.minumEnergi(S, nilai);
-          if (re && re.ok) {
-            if (SUARA) SUARA.bunyi('makan');
-            simpan(); perbaruiHUD(true);
-            if (cekKondisiKritisPemain()) return;
-            return popupStamina(re.teks, !!re.bahaya);
-          }
-          return popupStamina(re, true);
-        } finally { delete S._metodeBayar; }
+        try { var rd = EKO.daftarGym(S); if (rd && rd.ok) { simpan(); perbaruiHUD(true); return popupStamina(rd.teks, false); } return popupStamina(rd, true); } finally { delete S._metodeBayar; }
       });
+    }
+    if (nama === 'gymLatih') {
+      var rl = EKO.latihanGym(S, nilai);
+      if (rl && rl.ok) { lompatWaktu(rl.menit); simpan(); perbaruiHUD(true); perbaruiAksi(); return popupStamina(rl.teks, false); }
+      return popupStamina(rl, true);
     }
     if (nama === 'meTime') { var rm = mulaiMeTime(); if (rm === true) { tutupLembar(); return; } return popupHb(rm, true); }
     if (nama === 'olahraga') { var rol = DIRI.istirahat(S, 'olahraga'); if (rol && rol.ok) { lompatWaktu(rol.menit); simpan(); perbaruiHUD(true); tutupLembar(); toast(rol.teks, 2600); return; } return popupHb(rol, true); }
