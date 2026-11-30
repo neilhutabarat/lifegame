@@ -151,3 +151,4 @@ P121. Kanvas: kilau rambut trace dirapikan; lengan & kaki karakter diberi bayang
 P122. Badan karakter kanvas: gradasi bayangan sisi, lipatan baju, dan garis otot dada/perut cowok yang makin jelas seiring latihan gym
 P123. Foto profil: pilihan mata/alis/hidung/mulut kini mengubah ukuran & posisi fitur wajah (cewek & cowok) sehingga NPC lebih beragam; mata sipit cewek memakai mata trace
 P124. Rambut cowok: 12 variasi (rapi, belah samping 2 gaya, pompadour, tinggi, berantakan, korea, slickback, crew, undercut, buzz, peci) dipetakan dari 50 pilihan; foto profil & kanvas konsisten
+P125. Singapura tahap 1 (data): 5 Wilayah URA · 55 Area Perencanaan · 301 titik (MRT/permukiman/kawasan) + GPS (js/data/singapura.js); tersembunyi dari pemilih sampai aturan masuk (tahap 3). Berikutnya: dompet SGD & penukaran, paspor/pass kerja, transportasi & biaya hidup
