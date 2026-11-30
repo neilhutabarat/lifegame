@@ -107,20 +107,19 @@
     return t.desa ? (t.desa + (t.kecNama ? ', Kec. ' + t.kecNama : '')) : (t.kecNama || t.kabNama || '');
   }
   function pilih(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-  function rencana(S, order, bawa, asalT) {
-    var m = S.mobil, h = hitung(S, order.asal, order.tujuan, order.kg); if (!h) return 'Rute tidak ditemukan.';
-    if (dana(S) < h.biaya) return 'Uang jalan kurang. Perjalanan ini butuh sekitar ' + rp(h.biaya) + ' (BBM, tol, kapal, makan, penginapan).';
+  function rencana(S, order, bawa, asalT, opsi) {
+    var bos = !!(opsi && opsi.bos), m = (opsi && opsi.unit) || S.mobil, h = hitung(S, order.asal, order.tujuan, order.kg, m); if (!h) return 'Rute tidak ditemukan.';
+    if (!bos && dana(S) < h.biaya) return 'Uang jalan kurang. Perjalanan ini butuh sekitar ' + rp(h.biaya) + ' (BBM, tol, kapal, makan, penginapan).';
     var tujT = titikKab(order.tujuan) || { kabId: order.tujuan, kabNama: namaKota(order.tujuan) };
     asalT = asalT || titikKab(order.asal);
-    bayar(S, h.tol + h.kapal, 'Tol dan kapal ekspedisi');
-    bayar(S, h.makan + h.inap, 'Bekal makan dan penginapan ekspedisi');
+    if (!bos) { bayar(S, h.tol + h.kapal, 'Tol dan kapal ekspedisi'); bayar(S, h.makan + h.inap, 'Bekal makan dan penginapan ekspedisi'); }
     var hBbm = g.KK_MOTOR.hargaBbm(S, m.bbm || 'pertalite'), tangkiL = Math.max(1, m.tangki || 43);
     var punyaL = Math.max(0, Math.min(1, Number(m.isi) || 0)) * tangkiL;
     var ev = [], tambah = 0, kmTot = Math.max(1, h.km), kmJalan = 0;
     function uKm(km) { return Math.max(0.02, Math.min(0.97, km / kmTot)); }
     /* BBM: berkurang bertahap; bila kurang, mampir SPBU saat tangki hampir kering */
     var bbmAwal = Math.min(punyaL, h.liter) / tangkiL, kurangL = h.liter - punyaL;
-    if (kurangL > 0) {
+    if (kurangL > 0 && !bos) {
       var uSp = Math.max(0.05, Math.min(0.9, punyaL / h.liter * 0.92));
       ev.push({ u: uSp, jenis: 'spbu', liter: tangkiL, sisaPakai: kurangL / tangkiL, harga: hBbm, menit: 15 });
       tambah += 15;
@@ -146,10 +145,10 @@
     for (var jj = 3; jj < jamSetir; jj += 3) ev.push({ u: Math.min(0.95, jj / jamSetir), jenis: 'istirahat', menit: 20, teks: '☕ Istirahat 20 menit di warung pinggir jalan' });
     for (var mm = 1; mm <= h.malam; mm++) ev.push({ u: Math.min(0.95, mm / (h.malam + 1)), jenis: 'inap', teks: '🛏️ Menginap di losmen pinggir jalan, lanjut besok pagi.' });
     /* risiko di jalan */
-    var telat = MOBIL().telatServis ? MOBIL().telatServis(S) : 0, pBan = 0;
+    var telat = (!bos && MOBIL().telatServis) ? MOBIL().telatServis(S) : 0, pBan = 0;
     h.j.ruas.forEach(function (r) { var k = r.kondisi || (r.tol > 0 ? 'tol' : 'mulus'); pBan += r.km * 0.0010 * ((R.kondisiJalan[k] || {}).risikoBan || 1); });
-    if (Math.random() < pBan) { ev.push({ u: 0.15 + Math.random() * 0.7, jenis: 'biaya', biaya: acak(6, 12) * 10000, menit: 45, teks: '🛞 Ban bocor kena paku. Tambal di bengkel terdekat' }); tambah += 45; }
-    if (Math.random() < h.km * 0.00004 + telat / 2500 * 0.01) { ev.push({ u: 0.2 + Math.random() * 0.6, jenis: 'biaya', biaya: acak(3, 6) * 100000, menit: 90, teks: '🔧 Mesin mogok. Derek dan bengkel' }); tambah += 90; }
+    if (Math.random() < pBan) { ev.push({ u: 0.15 + Math.random() * 0.7, jenis: 'biaya', bos: bos, biaya: acak(6, 12) * 10000, menit: 45, teks: '🛞 Ban bocor kena paku. Tambal di bengkel terdekat' }); tambah += 45; }
+    if (Math.random() < h.km * 0.00004 + telat / 2500 * 0.01) { ev.push({ u: 0.2 + Math.random() * 0.6, jenis: 'biaya', bos: bos, biaya: acak(3, 6) * 100000, menit: 90, teks: '🔧 Mesin mogok. Derek dan bengkel' }); tambah += 90; }
     var brg = BARANG.filter(function (b) { return b.id === order.brg; })[0], rusak = 0;
     if (bawa && brg) {
       var kmR = 0;
@@ -165,10 +164,10 @@
     var ruasU = [], kmA = 0;
     h.j.ruas.forEach(function (r, i) { var k = r.laut ? 'laut' : (r.kondisi || (r.tol > 0 ? 'tol' : 'mulus')), kt = R.kota[h.j.simpul[i + 1]] || {}; ruasU.push({ u0: kmA / kmTot, u1: (kmA + r.km) / kmTot, k: k, tema: kt.tema || '', km: r.km }); kmA += r.km; });
     m.km += h.km;
-    return { ruasU: ruasU, menit: h.menit + tambah, km: h.km, biaya: h.biaya, bbmAwal: bbmAwal, asalT: asalT, tujT: tujT, peristiwa: ev, rusak: rusak, order: order, bawa: !!bawa };
+    return { ruasU: ruasU, menit: h.menit + tambah, km: h.km, biaya: h.biaya, bbmAwal: bos ? 0 : bbmAwal, asalT: asalT, tujT: tujT, peristiwa: ev, rusak: rusak, order: order, bawa: !!bawa, bos: bos, kerja: !!(opsi && opsi.kerja), malam: h.malam };
   }
   function cekSiap(S) {
-    var m = S.mobil;
+    var m = S.mobil, kSup = g.KK_KERJA_SUPIR && g.KK_KERJA_SUPIR.terkunci(S); if (kSup) return kSup;
     if (!m || !MOBIL().pikap(S)) return 'Ekspedisi antarkota butuh mobil pikap (Gran Max, Carry, Hilux, atau L300).';
     var spP = supirUntukMobil(S, S.mobilAktif || 0); if (spP) return 'Pikap ini sedang dipegang supir ' + spP.nama + '. Pilih pikap lain di Garasi atau lepas supirnya.';
     if (MOBIL().disewakan && MOBIL().disewakan(S)) return 'Mobil utama sedang disewakan di Sewa Aset.';
@@ -212,6 +211,7 @@
         if (S.mobil) S.mobil.isi = 1; T.bbmSisa = p.sisaPakai; T.bbmTarget = 'mobil';
         out.push('⛽ Tangki hampir kering. Isi penuh ' + Math.round(p.liter) + ' L di SPBU' + (namaLok(rc.asalT, rc.tujT, u) ? ' dekat ' + namaLok(rc.asalT, rc.tujT, u) : '') + ', ' + rp(biaya) + '.');
       } else if (p.jenis === 'biaya') {
+        if (p.bos) { out.push(p.teks + ', ditanggung bos.'); return; }
         var dib = bayar(S, p.biaya, p.teks); S.hariIni.bengkel = (S.hariIni.bengkel || 0) + dib;
         out.push(p.teks + ' ' + rp(dib) + '.');
       } else if (p.jenis === 'istirahat') {
@@ -226,6 +226,7 @@
   }
   /* tiba di tujuan */
   function tiba(S, T) {
+    if (T.ekspedisi && T.ekspedisi.kerja && g.KK_KERJA_SUPIR) return g.KK_KERJA_SUPIR.tiba(S, T);
     var e = E(S), rc = T.ekspedisi, o = rc.order, terima = 0, teks;
     if (rc.bawa) {
       terima = Math.round(o.upah * (1 - rc.rusak) / 5000) * 5000;
@@ -385,5 +386,5 @@
     return kabar;
   }
 
-  g.KK_EKSPEDISI = { daftarSupir: function (S) { return T(S); }, rekrut: rekrut, lepas: lepas, aturPangkalan: aturPangkalan, aturPremi: aturPremi, gantiHari: gantiHari, supirUntukMobil: supirUntukMobil, pikapList: pikapList, tawaran: tawaran, berangkat: berangkat, langkah: langkah, tiba: tiba, cekTibaRumah: cekTibaRumah, tunggu: tunggu, balikTampak: balikTampak, sedangDiLuar: sedangDiLuar, perkiraanPulang: perkiraanPulang, kapasitasKg: kapasitasKg, posisi: function (S) { return E(S).posisi; }, nama: namaKota, hitung: hitung, faktorPasar: faktorPasar, UNTUNG_MIN: UNTUNG_MIN, P_BALIK: P_BALIK };
+  g.KK_EKSPEDISI = { daftarSupir: function (S) { return T(S); }, rekrut: rekrut, lepas: lepas, aturPangkalan: aturPangkalan, aturPremi: aturPremi, gantiHari: gantiHari, supirUntukMobil: supirUntukMobil, pikapList: pikapList, tawaran: tawaran, rencana: rencana, BARANG: BARANG, upahUnit: upah, acak: acak, titikKab: titikKab, berangkat: berangkat, langkah: langkah, tiba: tiba, cekTibaRumah: cekTibaRumah, tunggu: tunggu, balikTampak: balikTampak, sedangDiLuar: sedangDiLuar, perkiraanPulang: perkiraanPulang, kapasitasKg: kapasitasKg, posisi: function (S) { return E(S).posisi; }, nama: namaKota, hitung: hitung, faktorPasar: faktorPasar, UNTUNG_MIN: UNTUNG_MIN, P_BALIK: P_BALIK };
 })(window);

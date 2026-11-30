@@ -115,6 +115,7 @@
   function bisaOnline(S, mode) {
     var lgSg = g.KK_SG && g.KK_SG.larangOjol(S); if (lgSg) return lgSg;
     var lgLn = g.KK_LN && g.KK_LN.larangOjol(S); if (lgLn) return lgLn;
+    var kSup = g.KK_KERJA_SUPIR && g.KK_KERJA_SUPIR.terkunci(S); if (kSup) return kSup;
     if (g.KK_EKSPEDISI && g.KK_EKSPEDISI.sedangDiLuar(S)) return 'Pikapmu masih di ' + g.KK_EKSPEDISI.nama(g.KK_EKSPEDISI.posisi(S)) + ' (ekspedisi). Pulang dulu sebelum narik.';
     if (S.eko && S.hari <= (S.eko.suspendOjolSampai || -1)) return 'Akun driver sedang kena suspend sementara karena viral negatif! Buat klarifikasi di APK Sosmed atau tunggu besok.';
     if (S.hp && (S.hp.baterai || 0) <= 0 && !(S.hp.pbPasang && g.KK_DIRI && g.KK_DIRI.pbRingkasan && g.KK_DIRI.pbRingkasan(S).adaDaya)) {

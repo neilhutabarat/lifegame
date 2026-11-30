@@ -199,7 +199,7 @@
   }
   /* jasa angkutan barang khusus mobil pikap (L300 / Gran Max / Carry / Hilux) */
   function jalanAngkutan(S, angId) {
-    var m = S.mobil;
+    var m = S.mobil, kSup = g.KK_KERJA_SUPIR && g.KK_KERJA_SUPIR.terkunci(S); if (kSup) return kSup;
     if (g.KK_EKSPEDISI && g.KK_EKSPEDISI.sedangDiLuar(S)) return 'Pikapmu masih di luar kota (ekspedisi). Pulang dulu.';
     if (!m || !pikap(S)) return 'Jasa angkutan butuh mobil pikap (Gran Max, Carry, Hilux, atau L300).';
     var ang = (N.bisnisMobil && N.bisnisMobil.angkutan || []).filter(function (x) { return x.id === angId; })[0];

@@ -634,6 +634,7 @@
     return { nama: nm, tipe: tipe, naik: waktu(S), turun: turun };
   }
   function bisaMulai(S) {
+    var kSup = g.KK_KERJA_SUPIR && g.KK_KERJA_SUPIR.terkunci(S); if (kSup) return kSup;
     if (g.KK_EKSPEDISI && g.KK_EKSPEDISI.sedangDiLuar(S)) return 'Pikapmu masih di luar kota (ekspedisi). Pulang dulu.';
     if (!S.mobil) return 'Travel butuh mobil. Beli mobil keluarga atau MPV dulu di aplikasi Kendaraan.';
     if (g.KK_MOBIL && g.KK_MOBIL.disewakan && g.KK_MOBIL.disewakan(S)) return 'Mobil utama sedang disewakan di Sewa Aset. Hentikan sewa dulu atau pilih mobil lain di Garasi.';

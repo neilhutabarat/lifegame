@@ -552,6 +552,7 @@
   }
   function lamarKerja(S, id) {
     siapkan(S);
+    if (S.kerjaSupir && S.kerjaSupir.aktif) return 'Kamu masih bekerja sebagai supir ekspedisi. Resign dulu di menu Karier.';
     var kj = KARIER_TETAP.filter(function (x) { return x.id === id; })[0];
     if (!kj) return 'Lowongan tidak ditemukan.';
     if (kj.syaratKedinasan && kj.syaratKedinasan.length) {
