@@ -3244,11 +3244,29 @@
   function caraValid() {
     var c = app.petaCara;
     if (c === 'mrt' && !(window.KK_SG && window.KK_SG.diSingapura(S))) c = '';
+    if (c === 'bus' && !(window.KK_LN && window.KK_LN.diLN(S))) c = '';
     return c || caraBawaan();
   }
   function caraBawaan() {
     if (window.KK_SG && window.KK_SG.diSingapura(S)) return 'mrt';
+    if (window.KK_LN && window.KK_LN.diLN(S)) return 'bus';
     return S.motor ? 'motor' : S.mobil ? 'mobil' : 'jalan';
+  }
+  function rumahJauhAny() { return (window.KK_SG && window.KK_SG.rumahJauh(S)) || (window.KK_LN && window.KK_LN.rumahJauh(S)) || null; }
+  function htmlLn() {
+    var LN = window.KK_LN; if (!LN) return '';
+    var ln = LN.siapkan(S), h = '<h3 class="subjudul">🛂 Lintas Batas Darat · Sarawak, Sabah & Brunei</h3>';
+    if (LN.diLN(S)) {
+      var N = LN.NEGARA[ln.neg], sisa = ln.batas - (S.hari || 0), e = EKO.siapkan(S);
+      h += '<div class="kartu-hero" style="background:linear-gradient(135deg,#1e3a8a,#2563eb)"><small>' + N.bendera + ' ' + N.nama + ' · bebas visa ' + N.hari + ' hari</small><b>Sisa ' + sisa + ' hari (sampai hari ke-' + ln.batas + ')</b><small>Dompet ' + N.mata + ': ' + N.simbol + (Math.round((e[ln.neg === 'my' ? 'tabunganMyr' : 'tabunganBnd'] || 0) * 100) / 100).toLocaleString('id-ID') + '</small></div>';
+    } else h += '<p class="catatan">Wajib E-Paspor RI. Bebas visa WNI: Malaysia 30 hari · Brunei 14 hari. Lewat batas = overstay → dideportasi & dilarang masuk ' + LN.BAN_HARI + ' hari. Kendaraan pribadi tidak boleh dibawa; di sana pakai Jalan Kaki atau Bus (tarif mata uang setempat).</p>';
+    h += '<div class="grid-2">' + LN.daftarPos(S).map(function (o) {
+      var aksi = o.arah === 'masuk' ? 'Masuk ' + LN.NEGARA[o.ke].nama : o.arah === 'pulang' ? 'Pulang ke Indonesia' : 'Lintas ke ' + LN.NEGARA[o.ke].nama;
+      var ban = (o.ke !== 'id' && (S.hari || 0) < ln.ban[o.ke]) ? ' · 🚫 dilarang sampai hari ke-' + ln.ban[o.ke] : '';
+      return '<div class="kartu-item"><div><span class="ki-tag">' + (o.pos.biayaRp ? 'Kapal ' + rupiah(o.pos.biayaRp) : 'Darat') + '</span><b>' + esc(o.pos.nama) + '</b><small>' + (o.bisa ? aksi : esc(o.alasan || '')) + ban + '</small></div>' +
+        '<div class="ki-aksi"><button type="button" class="chip-tombol' + (o.bisa ? ' pilih' : '') + '" data-aksi="lnLintas:' + o.pos.id + '|' + o.arah + '">' + (o.arah === 'pulang' ? 'Pulang' : 'Lewati') + '</button></div></div>';
+    }).join('') + '</div>';
+    return h;
   }
   function htmlSingapura() {
     var SG = window.KK_SG; if (!SG) return '';
@@ -3347,7 +3365,7 @@
         '<div class="chip-baris" style="margin-bottom:8px">' +
         (!R.paspor.punya ? '<button type="button" class="chip-tombol pilih" data-aksi="buatPaspor:1">🛂 Buat E-Paspor RI (Rp650rb)</button>' : '') +
         (ev ? '<button type="button" class="chip-tombol pilih" data-aksi="lomba17:1">🎉 ' + esc(ev.nama) + '</button>' : '<button type="button" class="chip-tombol" data-aksi="lomba17:1">🇮🇩 Lomba 17-an RT</button>') +
-        '</div>' + htmlSingapura() + '<div class="grid-2">' + REAL.LUAR_NEGERI_LIST.map(function (t) {
+        '</div>' + htmlSingapura() + htmlLn() + '<div class="grid-2">' + REAL.LUAR_NEGERI_LIST.map(function (t) {
           return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + (t.hari ? t.hari + ' Hari' : 'Kemenag') + '</span></div>' +
             '<b>' + esc(t.nama) + '</b><small>' + esc(t.ket) + '</small><div class="ki-harga">' + rupiahPendek(t.biaya) + '</div></div>' +
             '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="tripLn:' + t.id + '">' + (t.daftarHaji ? 'Daftar' : 'Berangkat') + '</button></div></div>';
@@ -3410,6 +3428,10 @@
         '<div class="chip-baris" style="margin-bottom:10px"><button type="button" class="chip-tombol pilih" data-aksi="valasSgd:beli|100">🇸🇬 Beli S$100</button>' +
         '<button type="button" class="chip-tombol pilih" data-aksi="valasSgd:beli|500">🇸🇬 Beli S$500</button><button type="button" class="chip-tombol pilih" data-aksi="valasSgd:beli|2000">🇸🇬 Beli S$2.000</button>' +
         '<button type="button" class="chip-tombol" data-aksi="valasSgd:jual|100">Jual S$100</button><button type="button" class="chip-tombol" data-aksi="valasSgd:jual|500">Jual S$500</button></div>' +
+        '<div class="kartu-hero" style="background:linear-gradient(135deg,#1e3a8a,#2563eb);margin-top:10px"><small>🇲🇾 Ringgit Malaysia · 🇧🇳 Dolar Brunei (dipatok 1:1 dengan SGD) · selisih 1%</small>' +
+        '<b>RM1 = ' + rupiah(e.kursMyr || 3860) + ' · Dompet: RM' + (Math.round((e.tabunganMyr || 0) * 100) / 100).toLocaleString('id-ID') + '</b><b>B$1 = ' + rupiah(e.kursSgd) + ' · Dompet: B$' + (Math.round((e.tabunganBnd || 0) * 100) / 100).toLocaleString('id-ID') + '</b></div>' +
+        '<div class="chip-baris" style="margin-bottom:10px"><button type="button" class="chip-tombol pilih" data-aksi="valasLn:MYR|beli|100">🇲🇾 Beli RM100</button><button type="button" class="chip-tombol pilih" data-aksi="valasLn:MYR|beli|500">🇲🇾 Beli RM500</button><button type="button" class="chip-tombol" data-aksi="valasLn:MYR|jual|100">Jual RM100</button>' +
+        '<button type="button" class="chip-tombol pilih" data-aksi="valasLn:BND|beli|100">🇧🇳 Beli B$100</button><button type="button" class="chip-tombol pilih" data-aksi="valasLn:BND|beli|500">🇧🇳 Beli B$500</button><button type="button" class="chip-tombol" data-aksi="valasLn:BND|jual|100">Jual B$100</button></div>' +
         '<h3 class="subjudul">💬 Permintaan Pinjaman Teman (' + R.utangTeman.length + ')</h3>' +
         (R.utangTeman.length ? R.utangTeman.map(function (u, i) {
           return '<div class="kartu-item" style="margin-bottom:8px"><div><div class="ki-top"><span class="ki-tag' + (u.status === 'minta' ? ' promo' : ' milik') + '">' + (u.status === 'minta' ? '💬 Minta Pinjam' : '⏳ Dipinjam') + '</span></div>' +
@@ -3464,6 +3486,7 @@
       '<canvas id="peta-mini-cv" class="peta-canvas"></canvas>' +
       '<div class="cat-strip">' +
       ((window.KK_SG && window.KK_SG.diSingapura(S)) ? '<button type="button" class="' + (cara === 'mrt' ? 'pilih' : '') + '" data-aksi="petaCara:mrt">🚇 MRT/Bus (tarif SGD)</button>' : '') +
+      ((window.KK_LN && window.KK_LN.diLN(S)) ? '<button type="button" class="' + (cara === 'bus' ? 'pilih' : '') + '" data-aksi="petaCara:bus">🚌 Bus (tarif ' + window.KK_LN.mataAktif(S) + ')</button>' : '') +
       '<button type="button" class="' + (cara === 'jalan' ? 'pilih' : '') + '" data-aksi="petaCara:jalan">🚶 Jalan Kaki (Gratis)</button>' +
       (S.motor ? '<button type="button" class="' + (cara === 'motor' ? 'pilih' : '') + '" data-aksi="petaCara:motor">🏍️ Motor</button>' : '') +
       (S.mobil ? '<button type="button" class="' + (cara === 'mobil' ? 'pilih' : '') + '" data-aksi="petaCara:mobil">🚗 Mobil</button>' : '') +
@@ -4648,6 +4671,8 @@
     else if (nama === 'kirimOrtu' && EKO) { var rko = EKO.kirimOrtu(S, +nilai); hasilAksi(rko && rko.ok ? true : rko, rko && rko.ok ? rko.teks : ''); }
     else if (nama === 'setorPensiun' && EKO) { var rsp = EKO.setorPensiun(S, +nilai); hasilAksi(rsp && rsp.ok ? true : rsp, rsp && rsp.ok ? rsp.teks : ''); }
     else if (nama === 'lanjutGen' && EKO) { var rgn = EKO.lanjutGenerasiAnak(S, nilai); hasilAksi(rgn && rgn.ok ? true : rgn, rgn && rgn.ok ? rgn.teks : ''); }
+    else if (nama === 'valasLn' && EKO) { var pvl = nilai.split('|'), rvl = EKO.transaksiLn(S, pvl[0], pvl[1], +pvl[2]); hasilAksi(rvl && rvl.ok ? true : rvl, rvl && rvl.ok ? rvl.teks : ''); }
+    else if (nama === 'lnLintas' && window.KK_LN) { var pll = nilai.split('|'), rll = window.KK_LN.lintas(S, pll[0], pll[1]); if (rll && rll.ok) { lompatWaktu(rll.menit || 90); hasilAksi(true, rll.teks); } else hasilAksi(rll); }
     else if (nama === 'valasSgd' && EKO) { var pvs = nilai.split('|'), rvs = EKO.transaksiSgd(S, pvs[0], +pvs[1]); hasilAksi(rvs && rvs.ok ? true : rvs, rvs && rvs.ok ? rvs.teks : ''); }
     else if (nama === 'valasUsd' && EKO) { var pvu = nilai.split('|'), rvu = EKO.transaksiUsd(S, pvu[0], +pvu[1]); hasilAksi(rvu && rvu.ok ? true : rvu, rvu && rvu.ok ? rvu.teks : ''); }
     else if (nama === 'mintaOrdal' && EKO) { var rmo = EKO.mintaRekomendasi(S, nilai); hasilAksi(rmo && rmo.ok ? true : rmo, rmo && rmo.ok ? rmo.teks : ''); }
@@ -6319,7 +6344,7 @@
     var rpb = REAL.pergiBebas(S, targetId, caraPb, temanId, true, jalurOpsi);
     if (rpb && rpb.ok) {
       var kmPb = (rpb.km != null ? rpb.km : (tjObj && tjObj.km)) || 1.5, mntPb = Math.max(6, rpb.menit || 12);
-      var kendPb = (caraPb === 'jalan' || caraPb === 'mrt') ? 'kaki' : caraPb === 'mobil' ? 'mobil' : caraPb === 'teman' ? 'teman' : 'motor';
+      var kendPb = (caraPb === 'jalan' || caraPb === 'mrt' || caraPb === 'bus') ? 'kaki' : caraPb === 'mobil' ? 'mobil' : caraPb === 'teman' ? 'teman' : 'motor';
       var durPb = Math.max(2.6, Math.min(7.5, kmPb * (kendPb === 'kaki' ? 1.1 : 0.35)));
       tutupLembar();
       var asalPb = (OJEK && OJEK.lokasiSekarang) ? OJEK.lokasiSekarang(S) : null;
@@ -7454,7 +7479,7 @@
     else if (nama === 'istirahat') r = DIRI.istirahat(S, nilai);
     else if (nama === 'tidurMalam') return tidurMalam();
     else if (nama === 'bangun') { S.diri.bangun = Math.max(240, Math.min(720, S.diri.bangun + +nilai)); perbaruiAksi(); return; }
-    else if (nama === 'pulang') { var rjA = window.KK_SG && window.KK_SG.rumahJauh(S); if (rjA) return toast(rjA, 3600); tutupLembar(); return pindah('kos', true); }
+    else if (nama === 'pulang') { var rjA = rumahJauhAny(); if (rjA) return toast(rjA, 3600); tutupLembar(); return pindah('kos', true); }
     else if (nama === 'narik') return mulaiNarik();
     else if (nama === 'gocar') return mulaiNarik('gojek', 'mobil');
     else if (nama === 'travel') return mulaiTravel();
@@ -9124,7 +9149,7 @@
     };
     if ($('b-home')) $('b-home').onclick = function () {
       if (!S) return;
-      var rjSg = window.KK_SG && S.diri.posisi !== 'kos' && window.KK_SG.rumahJauh(S); if (rjSg) return toast(rjSg, 3600);
+      var rjSg = S.diri.posisi !== 'kos' && rumahJauhAny(); if (rjSg) return toast(rjSg, 3600);
       if (S.kerjaRun) return toast('Sedang bekerja di kantor sampai pukul ' + (S.kerjaRun.pulang || 17) + '.00.', 2000);
       if (S.travel && S.travel.aktif) return toast(S.travel.di === S.kota && S.travel.status === 'tunggu' ? 'Tekan Selesai di panel travel dulu.' : 'Kamu sedang travel di ' + RUTE.nama(S.travel.di) + '. Selesaikan dulu perjalanannya.', 2400);
       if (S.diri.posisi === 'kos') {
@@ -9315,7 +9340,7 @@
       if ((b = e.target.closest('[data-trv]'))) { var tv = b.dataset.trv.split(':'); return aksiTravel(tv[0], tv.slice(1).join(':')); }
       if ((b = e.target.closest('[data-hud]'))) { var hu = b.dataset.hud.split(':'); return aksiHud(hu[0], hu.slice(1).join(':')); }
       if ((b = e.target.closest('[data-besok]'))) return besok();
-      if ((b = e.target.closest('[data-pulang]'))) { var rjB = window.KK_SG && window.KK_SG.rumahJauh(S); if (rjB) return toast(rjB, 3600); tutupLembar(); return pindah('kos', true); }
+      if ((b = e.target.closest('[data-pulang]'))) { var rjB = rumahJauhAny(); if (rjB) return toast(rjB, 3600); tutupLembar(); return pindah('kos', true); }
       if ((b = e.target.closest('[data-diri]'))) { var dd = b.dataset.diri.split(':'); return aksiDiri(dd[0], dd.slice(1).join(':')); }
       if ((b = e.target.closest('[data-psn]'))) { var ps = b.dataset.psn.split(':'); return aksiPesanan(ps[0], ps.slice(1).join(':')); }
       if ((b = e.target.closest('[data-app]'))) {

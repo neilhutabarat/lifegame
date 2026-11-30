@@ -127,6 +127,7 @@
     if (!S) return S;
     if (!S.real) S.real = {};
     if (g.KK_SG) g.KK_SG.siapkan(S);
+    if (g.KK_LN) g.KK_LN.siapkan(S);
     var R = S.real;
     if (!R.kripto) {
       R.kripto = {};
@@ -248,13 +249,38 @@
     } else if (!diSg && tujSg && g.KK_SG && g.KK_SG.siapkan(S).diSG) {
       return 'Kamu masih di luar Singapura. Pakai menu Imigrasi → Masuk Singapura (lewat Changi).';
     }
+    var LN = g.KK_LN, diLn = !!(LN && LN.diLN(S));
+    if (LN) {
+      var tujNeg = LN.negaraKab(tj.titik && tj.titik.kabId), curNeg = diLn ? S.ln.neg : 'id';
+      if (diLn && tj.aksi === 'pulang') { var rjL = LN.rumahJauh(S); if (rjL) return rjL; }
+      if (cara === 'bus') {
+        if (!diLn) return 'Bus lokal hanya untuk perjalanan di dalam Malaysia/Brunei.';
+        if (tujNeg !== curNeg) return 'Bus tidak melewati batas negara. Lewati pos lintas batas lewat Layanan Warga → Imigrasi.';
+      } else if (diLn && (cara === 'motor' || cara === 'mobil' || cara === 'teman')) {
+        return 'Kendaraan dan temanmu ada di Indonesia (kendaraan RI butuh izin khusus ke luar negeri). Di ' + LN.NEGARA[curNeg].nama + ' pakai Jalan Kaki atau Bus.';
+      } else if (tujNeg !== 'id' && tujNeg !== 'sg' && tujNeg !== curNeg) {
+        return 'Tujuan ada di ' + LN.NEGARA[tujNeg].nama + '. Lewati pos lintas batas dulu (Layanan Warga → Imigrasi).';
+      } else if (diLn && tujNeg !== curNeg) {
+        return 'Tujuan ada di negara lain. Lewati pos lintas batas dulu (Layanan Warga → Imigrasi).';
+      }
+    }
+    var tarifBusBayar = 0;
+    if (cara === 'bus') {
+      var byB = LN.bayarBus(S, km);
+      if (typeof byB === 'string') return byB;
+      tarifBusBayar = byB;
+    }
     var tarifMrtBayar = 0;
     if (cara === 'mrt') {
       var byM = g.KK_SG.bayarMrt(S, km);
       if (typeof byM === 'string') return byM;
       tarifMrtBayar = byM;
     }
-    if (cara === 'mrt') {
+    if (cara === 'bus') {
+      menit = Math.max(10, Math.round(km * 1.6 + 12));
+      S.diri.stamina = batasS(S, S.diri.stamina - 1);
+      ket = '🚌 Naik bus ke ' + tj.nama + ' (' + km.toFixed(1) + ' km · ' + menit + ' mnt · tarif ' + LN.NEGARA[S.ln.neg].simbol + tarifBusBayar.toFixed(2).replace('.', ',') + ' dari Dompet ' + LN.NEGARA[S.ln.neg].mata + ').';
+    } else if (cara === 'mrt') {
       menit = Math.max(8, Math.round(km * 3.2 + 8));
       S.diri.stamina = batasS(S, S.diri.stamina - 1);
       ket = '🚇 Naik MRT/Bus ke ' + tj.nama + ' (' + km.toFixed(1) + ' km · ' + menit + ' mnt · tarif S$' + tarifMrtBayar.toFixed(2).replace('.', ',') + ' dari Dompet SGD).';
@@ -283,7 +309,7 @@
       if (byF !== true) return byF;
     }
 
-    if (cara === 'mrt') {
+    if (cara === 'mrt' || cara === 'bus') {
       /* sudah diproses di atas */
     } else if (cara === 'jalan') {
       menit = Math.max(6, Math.round(km * 12));
@@ -1311,6 +1337,7 @@
     var ev = infoEventBudaya(S);
     if (ev) kabar.push('🎉 HARI INI: ' + ev.nama + '!');
     if (g.KK_SG) kabar = kabar.concat(g.KK_SG.gantiHari(S, nLama, nBaru));
+    if (g.KK_LN) kabar = kabar.concat(g.KK_LN.gantiHari(S, nLama, nBaru));
     return kabar;
   }
 

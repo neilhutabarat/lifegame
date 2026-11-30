@@ -791,7 +791,7 @@
         }
       });
     });
-    PROVINSI[id] = { id: id, nama: nama, data: dataObj, jmlKab: jmlKab, jmlKec: jmlKec, jmlDesa: jmlDesa, luarNegeri: !!(opsi && opsi.luarNegeri) };
+    PROVINSI[id] = { id: id, nama: nama, data: dataObj, jmlKab: jmlKab, jmlKec: jmlKec, jmlDesa: jmlDesa, luarNegeri: !!(opsi && opsi.luarNegeri), negara: (opsi && opsi.negara) || 'sg' };
     if (opsi && opsi.penduduk) Object.keys(opsi.penduduk).forEach(function (pk) { PENDUDUK_WILAYAH[pk] = opsi.penduduk[pk]; });
     if (minLat <= maxLat) PROV_BBOX[id] = { minLat: minLat, maxLat: maxLat, minLon: minLon, maxLon: maxLon };
     delete CACHE_PROV[id];
@@ -804,7 +804,7 @@
     if (g.KK_WILAYAH) g.KK_WILAYAH[id] = dataObj;
   }
   function daftarProvinsiList() {
-    return Object.keys(PROVINSI).filter(function (id) { return !PROVINSI[id].luarNegeri || g.KK_SG_AKSES; }).map(function (id) {
+    return Object.keys(PROVINSI).filter(function (id) { var pv = PROVINSI[id]; return !pv.luarNegeri || (pv.negara === 'sg' ? g.KK_SG_AKSES : !!(g.KK_LN_AKSES && g.KK_LN_AKSES[pv.negara])); }).map(function (id) {
       var p = PROVINSI[id];
       return { id: p.id, nama: p.nama, jmlKab: p.jmlKab, jmlKec: p.jmlKec, jmlDesa: p.jmlDesa };
     });

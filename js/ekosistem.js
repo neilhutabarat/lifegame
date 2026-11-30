@@ -117,6 +117,10 @@
         usdSgd: 1.3,
         kursSgd: 12460,
         tabunganSgd: 0,
+        usdMyr: 4.2,
+        kursMyr: 3860,
+        tabunganMyr: 0,
+        tabunganBnd: 0,
         inflasi: 1.0,
         faktorBbm: 1.0,
         macetHari: -1,
@@ -145,6 +149,10 @@
     if (typeof e.usdSgd !== 'number') e.usdSgd = 1.3;
     if (typeof e.kursSgd !== 'number') e.kursSgd = Math.round(e.kursUsd / e.usdSgd / 10) * 10;
     if (typeof e.tabunganSgd !== 'number') e.tabunganSgd = 0;
+    if (typeof e.usdMyr !== 'number') e.usdMyr = 4.2;
+    if (typeof e.kursMyr !== 'number') e.kursMyr = Math.round(e.kursUsd / e.usdMyr / 10) * 10;
+    if (typeof e.tabunganMyr !== 'number') e.tabunganMyr = 0;
+    if (typeof e.tabunganBnd !== 'number') e.tabunganBnd = 0;
     if (typeof e.inflasi !== 'number') e.inflasi = 1.0;
     if (typeof e.paru !== 'number') e.paru = 100;
     if (typeof e.pensiun !== 'number') e.pensiun = 0;
@@ -636,6 +644,36 @@
   }
   function terimaSgd(S, jmlSgd) { var e = siapkan(S); e.tabunganSgd = Math.round(((e.tabunganSgd || 0) + (+jmlSgd || 0)) * 100) / 100; return e.tabunganSgd; }
 
+  /* ---------- 16c. Dompet MYR & BND (Malaysia / Brunei) — BND dipatok 1:1 dengan SGD, selisih beli/jual 1% ---------- */
+  var MATA_LN = { MYR: { kunci: 'tabunganMyr', simbol: 'RM', nama: 'Ringgit', kurs: 'kursMyr' }, BND: { kunci: 'tabunganBnd', simbol: 'B$', nama: 'Dolar Brunei', kurs: 'kursSgd' } };
+  function kursLn(S, mata) { var e = siapkan(S); return e[MATA_LN[mata].kurs] || (mata === 'MYR' ? 3860 : 12460); }
+  function transaksiLn(S, mata, aksi, jml) {
+    var m = MATA_LN[mata]; if (!m) return 'Mata uang tidak dikenal.';
+    var e = siapkan(S), kurs = kursLn(S, mata);
+    jml = Math.max(10, Math.round(+jml || 100));
+    if (aksi === 'beli') {
+      var biaya = Math.round(jml * kurs * (1 + SPREAD_SGD));
+      var by = UANG.bayarPilihan(S, biaya, 'Tukar ke ' + m.simbol + jml + ' (kurs bank ' + rp(Math.round(kurs * (1 + SPREAD_SGD))) + ')', 'bank');
+      if (by !== true) return by;
+      e[m.kunci] = (e[m.kunci] || 0) + jml;
+      return { ok: true, teks: 'Tukar ' + rp(biaya) + ' jadi ' + m.simbol + jml + ' berhasil! Dompet ' + mata + ': ' + m.simbol + e[m.kunci].toLocaleString('id-ID') + '.' };
+    }
+    var jual = Math.min(e[m.kunci] || 0, jml);
+    if (jual <= 0) return 'Dompet ' + mata + ' masih kosong.';
+    var cair = Math.round(jual * kurs * (1 - SPREAD_SGD));
+    e[m.kunci] -= jual;
+    S.bank.saldo += cair;
+    S.bank.mutasi.unshift({ n: S.hari, ket: 'Tukar ' + m.simbol + jual + ' ke Rupiah', jml: cair });
+    return { ok: true, teks: 'Jual ' + m.simbol + jual + ' jadi ' + rp(cair) + '. Dompet ' + mata + ': ' + m.simbol + e[m.kunci].toLocaleString('id-ID') + '.' };
+  }
+  function bayarLn(S, mata, jml, ket) {
+    var m = MATA_LN[mata], e = siapkan(S); jml = Math.round((+jml || 0) * 100) / 100;
+    if ((e[m.kunci] || 0) < jml) return 'Saldo dompet ' + mata + ' tidak cukup (butuh ' + m.simbol + jml.toLocaleString('id-ID') + ', ada ' + m.simbol + (Math.round((e[m.kunci] || 0) * 100) / 100).toLocaleString('id-ID') + '). Tukar rupiah dulu di Layanan Warga → Valas.';
+    e[m.kunci] = Math.round(((e[m.kunci] || 0) - jml) * 100) / 100;
+    return true;
+  }
+  function terimaLn(S, mata, jml) { var m = MATA_LN[mata], e = siapkan(S); e[m.kunci] = Math.round(((e[m.kunci] || 0) + (+jml || 0)) * 100) / 100; return e[m.kunci]; }
+
   /* ---------- 17. Modifikasi Kendaraan (Part & Cat Warna Bodi) ---------- */
   function modifKendaraan(S, jenis, partId) {
     var knd = jenis === 'mobil' ? S.mobil : S.motor;
@@ -743,6 +781,9 @@
     /* 1b. Kurs SGD harian: USD/SGD bergerak 1,27–1,36, rupiah per SGD mengikuti kurs USD */
     e.usdSgd = Math.round(Math.max(1.27, Math.min(1.36, (e.usdSgd || 1.3) + (Math.random() - 0.5) * 0.012)) * 1000) / 1000;
     e.kursSgd = Math.round((e.kursUsd / e.usdSgd) / 10) * 10;
+    /* 1c. Kurs MYR (nilai game ±4,0–4,5 per USD); BND dipatok 1:1 dengan SGD (kurs BND = kurs SGD) */
+    e.usdMyr = Math.round(Math.max(4.0, Math.min(4.5, (e.usdMyr || 4.2) + (Math.random() - 0.5) * 0.02)) * 1000) / 1000;
+    e.kursMyr = Math.round((e.kursUsd / e.usdMyr) / 10) * 10;
     /* 2. Macet / Demo acak kota (~6%/hari di kota) */
     e.macetHari = Math.random() < 0.06 ? nBaru : -1;
     /* Gym: setelah langganan habis, bentuk tubuh turun perlahan (1%/hari), stamina maks ikut turun pelan */
@@ -898,7 +939,7 @@
     daftarLelang: daftarLelang, ikutBidLelang: ikutBidLelang,
     bangunKosan: bangunKosan, kelolaKosan: kelolaKosan,
     kirimOrtu: kirimOrtu, teleponOrtu: teleponOrtu,
-    transaksiUsd: transaksiUsd, transaksiSgd: transaksiSgd, bayarSgd: bayarSgd, terimaSgd: terimaSgd, modifKendaraan: modifKendaraan, catKendaraan: catKendaraan,
+    transaksiUsd: transaksiUsd, transaksiSgd: transaksiSgd, bayarSgd: bayarSgd, terimaSgd: terimaSgd, transaksiLn: transaksiLn, bayarLn: bayarLn, terimaLn: terimaLn, kursLn: kursLn, MATA_LN: MATA_LN, modifKendaraan: modifKendaraan, catKendaraan: catKendaraan,
     gantiProvider: gantiProvider, buatNomorHp: buatNomorHp, PREFIX_PROVIDER: PREFIX_PROVIDER, infoSinyal: infoSinyal,
     setorPensiun: setorPensiun, lanjutGenerasiAnak: lanjutGenerasiAnak,
     gantiHari: gantiHari
