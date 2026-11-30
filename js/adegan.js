@@ -1362,7 +1362,15 @@
       cx.beginPath(); cx.ellipse(8.2, 4.2, 3.2, 1.6, 0, 0, Math.PI * 2); cx.fill();
     }
 
+    /* P133: pengendara berhelm — mata/alis/mulut dari gambar foto profil (rambut tertutup helm) */
+    var _ftH = opts.pakaiHelm ? _fiturWajah(gender, tampilanPakai(tp, opts.nama, gender, opts.isAnak), !!opts.isAnak, opts.nama) : null;
+    if (_ftH) {
+      cx.save(); cx.translate(0, 1); cx.scale(isBoy ? 1.14 : 1.12, isBoy ? 1.08 : 1.05); cx.translate(-32, -31.5);
+      if (opts.merem) { cx.beginPath(); cx.rect(-20, -20, 104, 104); cx.rect(18, 29.3, 28, 5.2); cx.clip('evenodd'); }
+      cx.drawImage(_ftH, 0, 0, 64, 64); cx.restore();
+    }
     [-5.8, 5.8].forEach(function (ex, idx) {
+      if (_ftH && !opts.merem) return;
       if (opts.merem) {
         cx.strokeStyle = INK; cx.lineWidth = 1.5; cx.lineCap = 'round';
         cx.beginPath(); cx.moveTo(ex - 3.0, 1.0); cx.quadraticCurveTo(ex, 2.4, ex + 3.0, 1.0); cx.stroke();
@@ -1387,8 +1395,10 @@
       }
     });
 
+    if (!_ftH) {
     cx.strokeStyle = isBoy ? '#a8655a' : '#b46266'; cx.lineWidth = 1.2; cx.lineCap = 'round';
     cx.beginPath(); cx.moveTo(-2.5, 8.0); cx.quadraticCurveTo(0, 9.6, 2.5, 8.0); cx.stroke();
+    }
 
     if (isBoy) {
       /* Arda Guler signature fluffy textured dark-brown wavy hair with natural volume & parted front */
@@ -2960,15 +2970,21 @@
   }
   /* adegan ciuman bibir romantis profil samping */
   /* P73.4: Kepala Profil Samping Anime 2D (Arda Guler & Cewek kuncir kanan atas) khusus Ciuman agar bibir benar-benar bertemu! */
-  function gambarKepalaProfilAnime(x, y, sk, isBoy, dir, rot) {
+  function gambarKepalaProfilAnime(x, y, sk, isBoy, dir, rot, tp) {
     var INK = '#3b2826';
+    /* P133: warna kulit & rambut mengikuti tampilan karakter (sama dengan foto profil) */
+    var _T = tp ? tampilanPakai(tp, null, isBoy ? 'cowok' : 'cewek') : null;
+    var KUL = (_T && _T.kulitHex) || (isBoy ? '#fff3ea' : '#fff5ee');
+    var KUB = (_T && _T.kulitBayang) || (isBoy ? '#f7d8c4' : '#f7dfd2');
+    var RMB = (_T && _T.rambutHex) || (isBoy ? '#2a1d18' : '#1b1824');
+    var RKL = (_T && _T.rambutKilau) || 'rgba(226,232,255,0.3)';
     cx.save();
     cx.translate(x, y);
     if (rot) cx.rotate(rot);
     cx.scale(dir * sk, sk);
 
     if (!isBoy) {
-      cx.fillStyle = '#1b1824'; cx.strokeStyle = INK; cx.lineWidth = 1.1;
+      cx.fillStyle = RMB; cx.strokeStyle = INK; cx.lineWidth = 1.1;
       cx.beginPath();
       cx.moveTo(-14, -12); cx.quadraticCurveTo(-20, 6, -15, 22); cx.lineTo(-4, 20); cx.lineTo(-2, -10);
       cx.closePath(); cx.fill(); cx.stroke();
@@ -2978,9 +2994,9 @@
       cx.fillStyle = '#fb7185'; cx.beginPath(); cx.ellipse(-12, -14, 3.5, 2.2, -0.5, 0, Math.PI * 2); cx.fill(); cx.stroke();
     }
 
-    _rrAnime(cx, -5, 10, 8.5, 12, 3, isBoy ? '#f7d8c4' : '#f7dfd2', INK);
+    _rrAnime(cx, -5, 10, 8.5, 12, 3, KUB, INK);
 
-    cx.fillStyle = isBoy ? '#fff3ea' : '#fff5ee'; cx.strokeStyle = INK; cx.lineWidth = 1.15;
+    cx.fillStyle = KUL; cx.strokeStyle = INK; cx.lineWidth = 1.15;
     cx.beginPath();
     cx.moveTo(-11, -16);
     cx.quadraticCurveTo(2, -19, 10, -11);
@@ -3002,20 +3018,22 @@
     cx.beginPath(); cx.moveTo(2.0, -5.8); cx.quadraticCurveTo(6.2, -6.8, 9.8, -5.2); cx.stroke();
 
     if (isBoy) {
-      cx.fillStyle = '#2a1d18'; cx.strokeStyle = INK; cx.lineWidth = 1.1;
+      cx.fillStyle = RMB; cx.strokeStyle = INK; cx.lineWidth = 1.1;
       cx.beginPath();
       cx.moveTo(-13, 4); cx.bezierCurveTo(-16, -12, -10, -24, 2, -25);
       cx.quadraticCurveTo(12, -24, 14, -12);
       cx.quadraticCurveTo(8, -12, 4, -8); cx.quadraticCurveTo(-2, -12, -6, -4);
       cx.lineTo(-8, 4); cx.closePath(); cx.fill(); cx.stroke();
     } else {
-      cx.fillStyle = '#1b1824'; cx.strokeStyle = INK; cx.lineWidth = 1.1;
+      cx.fillStyle = RMB; cx.strokeStyle = INK; cx.lineWidth = 1.1;
       cx.beginPath();
       cx.moveTo(-13, 6); cx.bezierCurveTo(-16, -12, -8, -24, 2, -24);
       cx.quadraticCurveTo(12, -23, 13.5, -9);
       cx.quadraticCurveTo(9, -8, 6, -5); cx.lineTo(1, 10); cx.lineTo(-4, 6); cx.lineTo(-8, 12);
       cx.closePath(); cx.fill(); cx.stroke();
     }
+    cx.strokeStyle = RKL; cx.lineWidth = 1.1; cx.lineCap = 'round';
+    cx.beginPath(); cx.moveTo(-7, -19); cx.quadraticCurveTo(0, -23, 7, -20); cx.stroke();
     cx.restore();
   }
 
@@ -3058,8 +3076,8 @@
     /* Pada sk=1.50, ujung bibir berada ~18.5px di depan titik pusat kepala. Jarak 34px membuat kedua bibir bertemu tepat di tengah! */
     var kxM = 163 + tekan * 1.5, kyM = cy - 4 + tekan * 1.4;
     var kxF = 196 + tekan * 1.2, kyF = cy + 3 + tekan * 2.3;
-    gambarKepalaProfilAnime(kxF, kyF, 1.48, false, -1, -0.26 - tekan * 0.04);
-    gambarKepalaProfilAnime(kxM, kyM, 1.52, true, 1, 0.21 + tekan * 0.035);
+    gambarKepalaProfilAnime(kxF, kyF, 1.48, false, -1, -0.26 - tekan * 0.04, tpF);
+    gambarKepalaProfilAnime(kxM, kyM, 1.52, true, 1, 0.21 + tekan * 0.035, tpM);
 
     /* 4. Lengan Pelukan Erat (sambil pelukan: lengan cowok mendekap pinggang & punggung cewek, tangan cewek mengalung di leher/bahu cowok) */
     cx.lineCap = 'round'; cx.lineJoin = 'round';
@@ -3106,8 +3124,8 @@
     cx.lineTo(186, yRanjang + 28); cx.lineTo(134, yRanjang + 28); cx.closePath(); cx.fill(); cx.stroke();
 
     /* 2. Wajah kita (kiri, menghadap kanan) & wajah pasangan (sebelah kanan, menghadap kiri) saling menempel & berciuman lembut */
-    gambarKepalaProfilAnime(116 + dekap * 0.5, yRanjang - 12 + ayun * 0.8, 1.28, cwo.g === 'cowok', 1, 0.14 + ayun * 0.03);
-    gambarKepalaProfilAnime(145 - dekap * 0.5, yRanjang - 10 - ayun * 0.6, 1.25, cwk.g === 'cowok', -1, -0.18 - ayun * 0.03);
+    gambarKepalaProfilAnime(116 + dekap * 0.5, yRanjang - 12 + ayun * 0.8, 1.28, cwo.g === 'cowok', 1, 0.14 + ayun * 0.03, cwo.tp);
+    gambarKepalaProfilAnime(145 - dekap * 0.5, yRanjang - 10 - ayun * 0.6, 1.25, cwk.g === 'cowok', -1, -0.18 - ayun * 0.03, cwk.tp);
 
     /* 3. Lengan atas saling membelai leher/bahu di atas tepi selimut (saling raba intim) */
     cx.lineCap = 'round';
@@ -3379,8 +3397,8 @@
         cx.lineTo(148, yRanjang + 22); cx.lineTo(94, yRanjang + 22); cx.closePath(); cx.fill(); cx.stroke();
 
         /* 3. Wajah Pasangan di SEBELAH KANAN (x=146, menghadap kiri dir=-1) & Wajah Kita di KIRI (x=116, menghadap kanan dir=1, digambar setelahnya agar profil samping wajah kita 100% tampak jelas!) */
-        gambarKepalaProfilAnime(146 - rapat * 0.4, yRanjang - 13 + pantulKasur * 0.45, 1.26, isPartnerBoy, -1, -0.18 - ritme * 0.035);
-        gambarKepalaProfilAnime(116 + rapat * 0.5, yRanjang - 16 + naikTurun * 0.45, 1.30, isPlayerBoy, 1, 0.16 + ritme * 0.035);
+        gambarKepalaProfilAnime(146 - rapat * 0.4, yRanjang - 13 + pantulKasur * 0.45, 1.26, isPartnerBoy, -1, -0.18 - ritme * 0.035, tpB);
+        gambarKepalaProfilAnime(116 + rapat * 0.5, yRanjang - 16 + naikTurun * 0.45, 1.30, isPlayerBoy, 1, 0.16 + ritme * 0.035, tpA);
         if (A.nama2) {
           gambarKepalaProfilAnime(172 - rapat * 0.3, yRanjang - 10 + pantulKasur * 0.4, 1.16, false, -1, -0.22);
         }
@@ -3424,8 +3442,8 @@
     } else {
       /* Pelukan / Mandi / Balkon: pakai profil Anime 2D baru yang wajahnya saling menempel mesra! */
       var gDekat = Math.sin(t / 480) * 1.5;
-      gambarKepalaProfilAnime(162 + gDekat, cy - 6 - Math.abs(goyang) * 0.25, 1.44, gA === 'cowok', 1, 0.06);
-      gambarKepalaProfilAnime(198 - gDekat, cy - 4 - Math.abs(g2) * 0.25, 1.40, gB === 'cowok', -1, -0.06);
+      gambarKepalaProfilAnime(162 + gDekat, cy - 6 - Math.abs(goyang) * 0.25, 1.44, gA === 'cowok', 1, 0.06, tpA);
+      gambarKepalaProfilAnime(198 - gDekat, cy - 4 - Math.abs(g2) * 0.25, 1.40, gB === 'cowok', -1, -0.06, tpB);
       if (v === 'mandi') { cx.fillStyle = 'rgba(235,245,250,.78)'; cx.fillRect(60, cy + 34, 240, 260); for (var dr = 0; dr < 14; dr++) { cx.fillStyle = 'rgba(255,255,255,.55)'; cx.fillRect(70 + dr * 17, (t / 8 + dr * 53) % 300 + 80, 2, 12); } }
       else if (v === 'pelukan' || v === 'ciuman') {
         var fgG = cx.createLinearGradient(0, cy + 36, 0, H);
