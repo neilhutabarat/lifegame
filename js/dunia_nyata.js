@@ -310,11 +310,19 @@
     }
 
     var ketTol = '';
-    if (cara === 'mobil' && jalurOpsi && jalurOpsi.tol > 0) {
-      var tolRp = Math.round(jalurOpsi.tol), rE = g.KK_DIRI && g.KK_DIRI.pakaiEtoll ? g.KK_DIRI.pakaiEtoll(S, tolRp, 'Tol ' + (jalurOpsi.label || tj.nama)) : { ok: false };
+    var tolHitung = (jalurOpsi && jalurOpsi.tol > 0) ? jalurOpsi.tol : 0;
+    if (cara === 'mobil' && !(jalurOpsi && jalurOpsi.tol != null) && tj.titik && g.KK_RUTE && g.KK_RUTE.semuaJalur) {
+      try {
+        var skT = (g.KK_OJEK && g.KK_OJEK.lokasiSekarang) ? g.KK_OJEK.lokasiSekarang(S) : null;
+        var kAsT = (skT && skT.kabId) || S.kota, kTjT = tj.titik.kabId;
+        if (kAsT && kTjT && kAsT !== kTjT) { var jT = g.KK_RUTE.semuaJalur(kAsT, kTjT, 1); if (jT && jT[0]) tolHitung = jT[0].tol || 0; }
+      } catch (eT) {}
+    }
+    if (cara === 'mobil' && tolHitung > 0) {
+      var tolRp = Math.round(tolHitung), rE = g.KK_DIRI && g.KK_DIRI.pakaiEtoll ? g.KK_DIRI.pakaiEtoll(S, tolRp, 'Tol ' + ((jalurOpsi && jalurOpsi.label) || tj.nama)) : { ok: false };
       if (rE && rE.ok) ketTol = ' ' + rE.teks;
       else {
-        var byT = g.KK_UANG.bayarPilihan(S, tolRp, 'Tarif Tol (saldo E-Toll kurang) ' + (jalurOpsi.label || tj.nama), S._metodeBayar || 'bank');
+        var byT = g.KK_UANG.bayarPilihan(S, tolRp, 'Tarif Tol (saldo E-Toll kurang) ' + ((jalurOpsi && jalurOpsi.label) || tj.nama), S._metodeBayar || 'bank');
         if (byT !== true) return 'Saldo E-Toll ' + rp((rE && rE.sisa) || 0) + ' kurang untuk tol ' + rp(tolRp) + '. Top-up dulu di Keuangan Cepat. (' + byT + ')';
         ketTol = ' 💳 Tol ' + rp(tolRp) + ' dibayar tunai/bank (E-Toll kurang).';
       }

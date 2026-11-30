@@ -198,3 +198,4 @@ P169. Provinsi Kalimantan Utara (kerangka dasar): 5 kab/kota, 55 kecamatan denga
 P170. Malaysia Timur & Brunei jalur darat: Sarawak (12 bahagian), Sabah (5 bahagian) & Brunei (4 daerah) kerangka data; pos lintas batas Entikong, Aruk, Jagoi Babang, Badau, Nunukan–Tawau, Sungai Tujoh, Pandaruan; bebas visa WNI Malaysia 30 hari / Brunei 14 hari + overstay-deportasi; dompet RM & B$ (BND dipatok SGD); bus lokal
 P171. Tol: perjalanan mobil lewat Peta & Pergi kini memotong saldo E-Toll otomatis (kurang → bayar tunai/bank); saldo awal E-Toll Rp50rb memang bawaan (jadi 8rb setelah tol GoCar 42rb)
 P172. Peta & Pergi: biaya tol hanya ditampilkan/dibayar untuk mobil (motor, jalan kaki, dijemput tidak kena tol)
+P173. Tol mobil: tarif tol kini dihitung otomatis juga saat tujuan hanya punya 1 jalur (sebelumnya tol lolos tanpa potong saldo E-Toll)
