@@ -57,7 +57,7 @@
   function antreMenit(S, jenis, liter) {
     var lk = S && jenis && stokJenis(S, jenis) === 'langka';
     var antre = lk ? 60 + Math.floor(Math.random() * 61) : 1 + Math.floor(Math.random() * 4); /* langka: antrean mengular 1-2 km, 1-2 jam */
-    return 2 + antre + Math.ceil((liter || 0) / 12);
+    return 1 + antre + Math.ceil((liter || 0) / 12); /* 12 L/mnt = 1 L tiap 5 detik */
   }
   function faktorJenis(jenis) { return FAKTOR[jenis] || 1; }
 

@@ -5654,7 +5654,7 @@
   function mulaiAktAnim(cfg) {
     if (!S || !cfg) return;
     tutupLembar();
-    var mnt = Math.max(5, cfg.menit || 15);
+    var mnt = Math.max(cfg.menitMin || 5, cfg.menit || 15);
     S.aktAnim = {
       jenis: cfg.jenis || 'makan',
       subTipe: cfg.subTipe || '',
@@ -8261,7 +8261,7 @@
         bbmNama: N.bbm.nama[r.jenis] || r.jenis,
         judul: r.jenis === 'listrik' ? '⚡ Cas SPKLU Mobil Listrik' : '⛽ Mengisi BBM di SPBU Pertamina',
         sub: 'Petugas SPBU sedang mengisi ' + (N.bbm.nama[r.jenis] || r.jenis) + '...',
-        menit: (r.jenis !== 'listrik' ? window.KK_TANKI.antreMenit(S, r.jenis, r.liter) : 15 + Math.ceil(r.liter / 1.5)), durDetik: 3.4, pesanAkhir: pesanB
+        menit: (r.jenis !== 'listrik' ? window.KK_TANKI.antreMenit(S, r.jenis, r.liter) : 15 + Math.ceil(r.liter / 1.5)), menitMin: 2, mult: (r.jenis !== 'listrik' && window.KK_TANKI.stokJenis(S, r.jenis) === 'langka') ? 2 : 1, durDetik: 3.4, pesanAkhir: pesanB
       });
     }
     if (SUARA) SUARA.bunyi('salah'); popupBensin(r, true);
