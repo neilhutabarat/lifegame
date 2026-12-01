@@ -275,13 +275,96 @@
     siapkanCharger(S);
     return chargerModel(S.hp && S.hp.chargerAktif) || null;
   }
+  /* P225: charger dialokasikan ke satu perangkat (hp kerja / hp pribadi / power bank) agar tidak tumpang tindih */
+  var TARGET_CHARGER = { kerja: 'HP Kerja', pribadi: 'HP Pribadi', pb: 'Power Bank' };
+  function tugasCharger(S, id) { var t = S.hp && S.hp.chargerTugas && S.hp.chargerTugas[id]; return TARGET_CHARGER[t] ? t : ''; }
+  function pilihCharger(S, target, abaikan, port) {
+    siapkanCharger(S);
+    var best = null;
+    Object.keys(S.hp.chargerMilik).forEach(function (id) {
+      var t = tugasCharger(S, id);
+      if ((t && t !== target) || (abaikan && abaikan.indexOf(id) >= 0)) return;
+      var c = chargerModel(id); if (!c) return;
+      if (port && c.port !== port) return;
+      var skor = (t === target ? 1000 : 0) + (c.watt || 5) + (target === 'kerja' && id === S.hp.chargerAktif ? 500 : 0);
+      if (!best || skor > best.skor) best = { skor: skor, c: c };
+    });
+    return best ? best.c : null;
+  }
+  function idChargerTerpakai(S) { /* charger yang sedang dipakai HP kerja / HP pribadi */
+    var ids = [];
+    if (S.hp && S.hp.cas) { var hm = hpAktif(S), c = hm && pilihCharger(S, 'kerja', [], portHp(hm)); if (c) ids.push(c.id); }
+    if (S.hp2 && S.hp2.cas) { var m2 = gadgetModel(S.hp2.id), c2 = m2 && pilihCharger(S, 'pribadi', ids, portHp(m2)); if (c2) ids.push(c2.id); }
+    return ids;
+  }
+  function chargerUntukPonsel(S, m) { /* HP pribadi */
+    var abaikan = []; if (S.hp && S.hp.cas) { var hk = hpAktif(S), ck = hk && pilihCharger(S, 'kerja', [], portHp(hk)); if (ck) abaikan.push(ck.id); }
+    return m ? pilihCharger(S, 'pribadi', abaikan, portHp(m)) : null;
+  }
+  function pbFaktorCas(S, pm) { /* 0..1: seberapa cepat PB terisi, mengikuti charger yang boleh dipakai PB */
+    var c = pilihCharger(S, 'pb', idChargerTerpakai(S), null);
+    if (!c) return 0;
+    return Math.min(1, (c.watt || 5) / Math.max(5, pm.wattIn || 18));
+  }
+  function setTugasCharger(S, id, target) {
+    siapkanCharger(S);
+    var ch = chargerModel(id); if (!ch || !S.hp.chargerMilik[id]) return 'Belum memiliki charger ini.';
+    S.hp.chargerTugas = S.hp.chargerTugas || {};
+    if (target === 'bebas' || !target) { delete S.hp.chargerTugas[id]; return { ok: true, teks: '🔌 ' + ch.nama + ' dibebaskan (dipakai perangkat mana saja yang butuh).' }; }
+    if (!TARGET_CHARGER[target]) return 'Perangkat tidak dikenal.';
+    S.hp.chargerTugas[id] = target;
+    if (target === 'kerja') S.hp.chargerAktif = id;
+    return { ok: true, teks: '🔌 ' + ch.nama + ' khusus untuk ' + TARGET_CHARGER[target] + '.' };
+  }
+  function pbUrutanList(S) {
+    S.hp.pbMilik = S.hp.pbMilik || {};
+    var u = Array.isArray(S.hp.pbUrutan) ? S.hp.pbUrutan : [];
+    u = u.filter(function (id, i, a) { return S.hp.pbMilik[id] && a.indexOf(id) === i; });
+    Object.keys(S.hp.pbMilik).forEach(function (id) { if (u.indexOf(id) < 0) u.push(id); });
+    S.hp.pbUrutan = u; return u;
+  }
+  function geserPb(S, id, arah) {
+    var u = pbUrutanList(S), i = u.indexOf(id); if (i < 0) return 'Power Bank tidak ditemukan.';
+    var j = arah === 'up' ? i - 1 : i + 1; if (j < 0 || j >= u.length) return { ok: true, teks: 'Urutan sudah di batas.' };
+    var t = u[i]; u[i] = u[j]; u[j] = t;
+    return { ok: true, teks: '↕️ Urutan pemakaian Power Bank diubah (nomor ' + (j + 1) + ').' };
+  }
+  function toggleAutoPasangPb(S) {
+    S.hp.pbAutoPasang = !S.hp.pbAutoPasang;
+    return { ok: true, teks: S.hp.pbAutoPasang ? '🔋 Auto pasang & cabut Power Bank AKTIF: dipasang saat baterai rendah di luar, dicabut saat cukup agar baterai HP awet.' : 'Auto pasang & cabut Power Bank dimatikan (manual).' };
+  }
+  function setAmbangPb(S, jenis, nilai) {
+    var n = Math.round(+nilai); if (!(n > 0 && n <= 100)) return 'Ambang tidak valid.';
+    if (jenis === 'pasang') S.hp.pbAmbangPasang = Math.min(n, (S.hp.pbAmbangCabut || 80) - 10);
+    else S.hp.pbAmbangCabut = Math.max(n, (S.hp.pbAmbangPasang || 30) + 10);
+    return { ok: true, teks: 'Auto PB: pasang ≤ ' + (S.hp.pbAmbangPasang || 30) + '%, cabut ≥ ' + (S.hp.pbAmbangCabut || 80) + '%.' };
+  }
+  function autoPasangPb(S, listrikTersedia, kabar) {
+    var list = pbDipakaiList(S), bat = S.hp.baterai || 0, bw = S.hp.pbAmbangPasang || 30, at = S.hp.pbAmbangCabut || 80;
+    if (list.length) {
+      var sisa = 0; list.forEach(function (id) { sisa += (S.hp.pbMilik[id] && S.hp.pbMilik[id].sisaMah) || 0; });
+      if (bat >= at || listrikTersedia || sisa <= 0) {
+        S.hp.pbPasangList = []; S.hp.pbPasang = false;
+        kabar.push('🔋 Power Bank otomatis dicabut (' + (listrikTersedia ? 'ada listrik' : sisa <= 0 ? 'daya habis' : 'baterai HP ' + Math.round(bat) + '%') + ') — menjaga battery health.');
+      }
+    } else if (bat <= bw && !listrikTersedia) {
+      var urut = pbUrutanList(S), pertama = null, pilih = [];
+      urut.forEach(function (id) {
+        var m = pbModel(id), st = S.hp.pbMilik[id]; if (!m || !st || (st.sisaMah || 0) <= 0) return;
+        if (!pertama) { pertama = m; pilih.push(id); } else if ((m.merek || 'Umum') === (pertama.merek || 'Umum') && pilih.length < 5) pilih.push(id);
+      });
+      if (pilih.length) { S.hp.pbPasangList = pilih; S.hp.pbAktif = pilih[0]; S.hp.pbPasang = true; S.hp.cas = false; kabar.push('🔋 Baterai HP ' + Math.round(bat) + '% — ' + pilih.length + ' Power Bank otomatis dipasang.'); }
+    }
+  }
   function wattCasEfektif(S) {
     siapkanCharger(S);
-    var hm = hpAktif(S), ch = chargerAktif(S);
-    if (!hm || !ch) return { ok: false, watt: 0, alasan: 'Belum punya charger! Beli adaptor & kabel di Toko Charger dulu.' };
-    var pHp = portHp(hm);
-    if (ch.port !== pHp) {
-      return { ok: false, watt: 0, alasan: 'Port tidak cocok! ' + hm.nama + ' memakai port ' + labelPort(pHp) + ', sedangkan charger aktifmu (' + ch.nama + ') memakai ' + labelPort(ch.port) + '. Ganti charger aktif atau beli charger ' + labelPort(pHp) + '.' };
+    var hm = hpAktif(S);
+    if (!hm || !Object.keys(S.hp.chargerMilik).length) return { ok: false, watt: 0, alasan: 'Belum punya charger! Beli adaptor & kabel di Toko Charger dulu.' };
+    var pHp = portHp(hm), ch = pilihCharger(S, 'kerja', [], pHp), chA = chargerAktif(S);
+    if (!ch) {
+      var adaCocok = Object.keys(S.hp.chargerMilik).some(function (id) { var c = chargerModel(id); return c && c.port === pHp; });
+      if (adaCocok) return { ok: false, watt: 0, alasan: 'Semua charger yang cocok untuk ' + hm.nama + ' sudah dialokasikan ke perangkat lain. Atur di menu Ponsel > Charger.' };
+      return { ok: false, watt: 0, alasan: 'Port tidak cocok! ' + hm.nama + ' memakai port ' + labelPort(pHp) + ', sedangkan charger aktifmu (' + (chA ? chA.nama : '-') + ') memakai ' + (chA ? labelPort(chA.port) : '-') + '. Ganti ke charger yang cocok atau beli di Toko Charger.' };
     }
     var wattMasuk = Math.min(hm.watt || 10, ch.watt || 5);
     return { ok: true, watt: wattMasuk, hpWatt: hm.watt || 10, chWatt: ch.watt || 5, port: pHp, charger: ch };
@@ -313,7 +396,7 @@
     if (!ch || !st) return 'Belum punya charger ini.';
     if (Object.keys(S.hp.chargerMilik).length <= 1) return 'Minimal sisakan 1 charger agar HP tetap bisa dicas.';
     var h = Math.max(10000, Math.round((st.hargaBeli || ch.harga) * 0.55 / 5000) * 5000);
-    delete S.hp.chargerMilik[id];
+    delete S.hp.chargerMilik[id]; if (S.hp.chargerTugas) delete S.hp.chargerTugas[id];
     if (S.hp.chargerAktif === id) S.hp.chargerAktif = Object.keys(S.hp.chargerMilik)[0] || null;
     S.bank.saldo += h;
     S.bank.mutasi.unshift({ n: S.hari, ket: 'Jual charger bekas: ' + ch.nama, jml: h });
@@ -474,6 +557,8 @@
     S.hp.pbPasangList = S.hp.pbPasangList.filter(function (id, idx, arr) {
       return id && S.hp.pbMilik[id] && pbModel(id) && arr.indexOf(id) === idx;
     }).slice(0, 5);
+    var urutP = pbUrutanList(S);
+    S.hp.pbPasangList.sort(function (a, b) { return urutP.indexOf(a) - urutP.indexOf(b); });
     S.hp.pbPasang = S.hp.pbPasangList.length > 0;
     if (S.hp.pbPasangList.length && (!S.hp.pbAktif || !S.hp.pbMilik[S.hp.pbAktif])) S.hp.pbAktif = S.hp.pbPasangList[0];
     return S.hp.pbPasangList;
@@ -923,6 +1008,7 @@
       var diRumahListrik = d.posisi === 'kos' && !S.rumah.padam;
       var listrikTersedia = !sedangGerak && (diRumahListrik || (d.posisi === 'kedai' && !(S.usaha && S.usaha.berhentiSewa) && (!g.KK_USAHA || g.KK_USAHA.listrikNyala(S))));
       if (sedangGerak && S.hp.cas) S.hp.cas = false;
+      if (S.hp.pbAutoPasang) autoPasangPb(S, listrikTersedia, kabar);
       var bisaCas = S.hp.cas && listrikTersedia;
       /* cas semua Power Bank milik pemain di rumah (jika mode Auto Cas aktif atau manual pbCas aktif) */
       var casPbAktif = diRumahListrik && (S.hp.pbCas || S.hp.pbAutoCas);
@@ -934,7 +1020,7 @@
           if (typeof stP.sisaMah !== 'number' || isNaN(stP.sisaMah)) stP.sisaMah = pm.mah;
           if (stP.sisaMah < pm.mah) {
             var sblmP = stP.sisaMah;
-            stP.sisaMah = Math.min(pm.mah, stP.sisaMah + (pm.wattIn || 18) * 200 * j);
+            stP.sisaMah = Math.min(pm.mah, stP.sisaMah + (pm.wattIn || 18) * 200 * j * pbFaktorCas(S, pm));
             if (sblmP < pm.mah && stP.sisaMah >= pm.mah) {
               kabar.push('🔋 Power Bank ' + pm.nama + ' penuh 100% (' + pm.mah.toLocaleString('id-ID') + ' mAh)!');
             } else {
@@ -1437,7 +1523,7 @@
         Object.keys(S.hp.pbMilik).forEach(function (pid) {
           var pmT = pbModel(pid), stT = S.hp.pbMilik[pid];
           if (!pmT || !stT) return;
-          stT.sisaMah = Math.min(pmT.mah, (stT.sisaMah || 0) + (pmT.wattIn || 18) * 200 * jam);
+          stT.sisaMah = Math.min(pmT.mah, (stT.sisaMah || 0) + (pmT.wattIn || 18) * 200 * jam * pbFaktorCas(S, pmT));
           if (stT.sisaMah < pmT.mah) adaBelumPenuh = true;
         });
         if (!adaBelumPenuh) S.hp.pbCas = false;
@@ -5070,7 +5156,7 @@
   function ramah(S) { var d = S.diri; return d ? 4.4 - (d.stamina < 25 ? 1.2 : 0) - (d.kenyang < 15 || d.minum < 15 ? 0.5 : 0) - (d.sakit ? 0.6 : 0) : 4.4; }
   function lambat(S) { var d = S.diri; return d && (d.stamina < 20 || d.sakit) ? 2 : 1; }
 
-  g.KK_DIRI = { istriUrusRumah: istriUrusRumah, beli: beli, hargaItem: hargaItem, hargaGofood: hargaGofood, diskonToko: diskonToko, hargaToko: hargaToko, siapkan: siapkan, jalan: jalan, makan: makan, ibadah: ibadah, POLA_ROKOK: POLA_ROKOK, aturPolaRokok: aturPolaRokok, setRokokTetap: setRokokTetap, toggleAutoBeliRokok: toggleAutoBeliRokok, daftarRokok: daftarRokok, beliRokok: beliRokok, merokok: merokok, totalBatangRokok: totalBatangRokok, efekHp: efekHp, efekRumah: efekRumah, efekKomputer: efekKomputer, jalankanHobi: jalankanHobi, rincianListrikRumah: rincianListrikRumah, cekKiriman: cekKiriman, istirahat: istirahat, bolehTidurSekarang: bolehTidurSekarang, tidur: tidur, daftarAnak: daftarAnak, anakDewasaTerdekat: anakDewasaTerdekat, teruskanKeAnakManual: teruskanKeAnakManual, prosesKematianPemain: prosesKematianPemain,
+  g.KK_DIRI = { tugasCharger: tugasCharger, setTugasCharger: setTugasCharger, pilihCharger: pilihCharger, chargerUntukPonsel: chargerUntukPonsel, pbUrutanList: pbUrutanList, geserPb: geserPb, toggleAutoPasangPb: toggleAutoPasangPb, setAmbangPb: setAmbangPb, TARGET_CHARGER: TARGET_CHARGER, istriUrusRumah: istriUrusRumah, beli: beli, hargaItem: hargaItem, hargaGofood: hargaGofood, diskonToko: diskonToko, hargaToko: hargaToko, siapkan: siapkan, jalan: jalan, makan: makan, ibadah: ibadah, POLA_ROKOK: POLA_ROKOK, aturPolaRokok: aturPolaRokok, setRokokTetap: setRokokTetap, toggleAutoBeliRokok: toggleAutoBeliRokok, daftarRokok: daftarRokok, beliRokok: beliRokok, merokok: merokok, totalBatangRokok: totalBatangRokok, efekHp: efekHp, efekRumah: efekRumah, efekKomputer: efekKomputer, jalankanHobi: jalankanHobi, rincianListrikRumah: rincianListrikRumah, cekKiriman: cekKiriman, istirahat: istirahat, bolehTidurSekarang: bolehTidurSekarang, tidur: tidur, daftarAnak: daftarAnak, anakDewasaTerdekat: anakDewasaTerdekat, teruskanKeAnakManual: teruskanKeAnakManual, prosesKematianPemain: prosesKematianPemain,
     beliBarang: beliBarang, infoUmurBarang: infoUmurBarang, nilaiJualBarang: nilaiJualBarang, jualBarang: jualBarang, uninstalBarang: uninstalBarang, instalBarangGudang: instalBarangGudang,
     siapkanButterfly: siapkanButterfly, siapkanRiwayatHb: siapkanRiwayatHb, catatRiwayatHb: catatRiwayatHb, obatiIms: obatiIms,
     cekPengkhianatanTeman: cekPengkhianatanTeman, aborsiKehamilan: aborsiKehamilan,

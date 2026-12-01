@@ -250,6 +250,11 @@
     if (c === 'hapus') return hapus(S, u.slot, arg);
     if (c === 'buka') return bukaAplikasi(S, u.slot, arg, uiApp);
     if (c === 'main') return main(S, u.slot, arg);
+    if (c === 'chtugas') { var z = arg.lastIndexOf(':'); return g.KK_DIRI.setTugasCharger(S, arg.slice(0, z), arg.slice(z + 1)); }
+    if (c === 'pbgeser') { var z2 = arg.lastIndexOf(':'); return g.KK_DIRI.geserPb(S, arg.slice(0, z2), arg.slice(z2 + 1)); }
+    if (c === 'pbauto') return g.KK_DIRI.toggleAutoPasangPb(S);
+    if (c === 'pbambang') { var q2 = arg.split(':'); return g.KK_DIRI.setAmbangPb(S, q2[0], q2[1]); }
+    if (c === 'pbpasang') return g.KK_DIRI.togglePasangPbUnit(S, arg);
     return 'Perintah HP tidak dikenal.';
   }
 
@@ -277,9 +282,8 @@
     if (sblm > 15 && st.baterai <= 15 && kabar) kabar.push('🔋 Baterai ' + m.nama + ' (HP pribadi) tinggal ' + Math.round(st.baterai) + '%.');
   }
   function terbaik(S, m) {
-    var porta = g.KK_DIRI.portHp(m), milik = (S.hp && S.hp.chargerMilik) || {}, best = null;
-    Object.keys(milik).forEach(function (id) { var c = g.KK_DIRI.chargerModel(id); if (c && c.port === porta) { var w = Math.min(m.watt || 10, c.watt || 5); if (!best || w > best.watt) best = { watt: w, ch: c }; } });
-    return best;
+    var c = g.KK_DIRI.chargerUntukPonsel(S, m); if (!c) return null;
+    return { watt: Math.min(m.watt || 10, c.watt || 5), ch: c };
   }
   function toggleCas(S, slot) {
     var st = stSlot(S, slot), m = modelSlot(S, slot); if (!st || !m) return 'HP belum dipasang.';
@@ -359,6 +363,30 @@
     }).join('') + '</div></div>';
     return html;
   }
+  function kartuDaya(S) {
+    var D = g.KK_DIRI; if (!S.hp) return '';
+    D.siapkanCharger && D.siapkanCharger(S);
+    var chs = Object.keys(S.hp.chargerMilik || {}), tg = D.TARGET_CHARGER;
+    var htmlCh = chs.map(function (id) {
+      var c = D.chargerModel(id); if (!c) return '';
+      var t = D.tugasCharger(S, id);
+      var tombol = [['kerja', 'HP Kerja'], ['pribadi', 'HP Pribadi'], ['pb', 'Power Bank'], ['bebas', 'Bebas']].map(function (x) {
+        return '<button type="button" class="chip-tombol' + ((t || 'bebas') === x[0] ? ' pilih' : '') + '" data-aksi="ponsel:chtugas:' + esc(id) + ':' + x[0] + '">' + x[1] + '</button>';
+      }).join('');
+      return '<div class="kartu-item" style="display:block"><b>🔌 ' + esc(c.nama) + '</b><small>' + c.watt + 'W · port ' + esc(D.labelPort ? D.labelPort(c.port) : c.port) + ' · ' + (t ? 'khusus ' + tg[t] : 'bebas, dipakai siapa pun yang butuh') + '</small><div class="ki-aksi" style="flex-wrap:wrap;margin-top:6px">' + tombol + '</div></div>';
+    }).join('') || '<p class="catatan">Belum ada charger.</p>';
+    var urut = D.pbUrutanList(S), pasang = D.pbDipakaiList(S);
+    var htmlPb = urut.map(function (id, i) {
+      var m = D.pbModel(id), st = S.hp.pbMilik[id]; if (!m || !st) return '';
+      var on = pasang.indexOf(id) >= 0, pr = Math.round((st.sisaMah || 0) / m.mah * 100);
+      return '<div class="kartu-item" style="display:block"><b>' + (i + 1) + '. 🔋 ' + esc(m.nama) + '</b><small>' + pr + '% · ' + Math.round(st.sisaMah || 0) + '/' + m.mah + ' mAh · ' + (on ? 'terpasang ke HP Kerja' : 'dilepas') + '</small><div class="ki-aksi" style="margin-top:6px"><button type="button" class="chip-tombol" ' + (i === 0 ? 'disabled' : '') + ' data-aksi="ponsel:pbgeser:' + esc(id) + ':up">▲ Duluan</button><button type="button" class="chip-tombol" ' + (i === urut.length - 1 ? 'disabled' : '') + ' data-aksi="ponsel:pbgeser:' + esc(id) + ':down">▼ Belakangan</button><button type="button" class="chip-tombol' + (on ? '' : ' pilih') + '" data-aksi="ponsel:pbpasang:' + esc(id) + '">' + (on ? 'Cabut' : 'Pasang') + '</button></div></div>';
+    }).join('') || '<p class="catatan">Belum punya power bank.</p>';
+    var bw = S.hp.pbAmbangPasang || 30, at = S.hp.pbAmbangCabut || 80;
+    var auto = '<div class="kartu-item" style="display:block"><b>⚙️ Auto pasang & cabut</b><small>Power bank dipasang otomatis saat baterai HP Kerja rendah di luar rumah, dan dicabut saat cukup agar baterai tidak terus diisi sampai 100% (lebih awet).</small><div class="ki-aksi" style="flex-wrap:wrap;margin-top:6px"><button type="button" class="chip-tombol' + (S.hp.pbAutoPasang ? ' pilih' : '') + '" data-aksi="ponsel:pbauto:1">' + (S.hp.pbAutoPasang ? 'Aktif ✓' : 'Nonaktif') + '</button></div>' +
+      '<small style="display:block;margin-top:6px">Pasang saat ≤</small><div class="ki-aksi" style="flex-wrap:wrap">' + [15, 20, 30, 40].map(function (n) { return '<button type="button" class="chip-tombol' + (bw === n ? ' pilih' : '') + '" data-aksi="ponsel:pbambang:pasang:' + n + '">' + n + '%</button>'; }).join('') + '</div>' +
+      '<small style="display:block;margin-top:6px">Cabut saat ≥</small><div class="ki-aksi" style="flex-wrap:wrap">' + [60, 70, 80, 90, 100].map(function (n) { return '<button type="button" class="chip-tombol' + (at === n ? ' pilih' : '') + '" data-aksi="ponsel:pbambang:cabut:' + n + '">' + n + '%</button>'; }).join('') + '</div></div>';
+    return '<details class="po-ganti"><summary>🔌 Charger per perangkat & Power Bank</summary>' + htmlCh + auto + htmlPb + '</details>';
+  }
   function layar(S, uiApp, util) {
     mulai(S);
     var u = uiApp.ponsel = uiApp.ponsel || { slot: 'pribadi', layar: 'home', tab: 'game', kat: '' };
@@ -378,6 +406,7 @@
         '<div class="ki-aksi" style="margin:4px 0"><button type="button" class="chip-tombol' + (st.cas ? ' pilih' : '') + '" data-aksi="ponselCas:' + slot + '">' + (st.cas ? '🔌 Sedang dicas' : '🔌 Cas HP ini') + '</button><button type="button" class="chip-tombol" data-aksi="ponsel:slot:' + slot + '" data-ganti="1">↻ Layar utama</button></div>' +
         '<details class="po-ganti"><summary>Ganti HP untuk ' + NAMA_SLOT[slot] + '</summary>' + pilihHp(S, slot) + '</details>';
     }
+    tubuh += kartuDaya(S);
     return util.kepala('Ponsel', 'HP kerja dan HP pribadi') + util.pesan + seg + tubuh;
   }
   function badge(S) {
