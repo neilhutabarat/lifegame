@@ -1,5 +1,5 @@
 /* sw.js — supaya game tetap jalan tanpa internet. Naikkan VERSI setiap rilis. */
-var VERSI = 'kk-24-244';
+var VERSI = 'kk-24-245';
 /* aset inti ringan — 100% desain kode asli seluruh mobil & motor + 300 game PS1-PS5/PC + WiFi multi-ISP */
 var BERKAS = ['./', 'index.html', 'css/game.css', 'js/data/nyata.js', 'js/data/sejarah.js', 'js/data/katalog_nyata.js', 'js/data/aplikasi_hp.js', 'js/data/game_wifi.js', 'js/data/kalbar.js', 'js/data/kalteng.js', 'js/data/kaltim.js', 'js/data/kalsel.js', 'js/data/kaltara.js', 'js/data/singapura.js', 'js/data/malaysia.js', 'js/data/brunei.js',
   'js/sg_aturan.js', 'js/ln_aturan.js', 'js/data/menu.js', 'js/data/rute.js', 'js/kalender.js', 'js/simpan.js', 'js/uang.js', 'js/diri.js', 'js/npc_pool.js', 'js/teman.js', 'js/stok.js', 'js/motor.js', 'js/mobil.js', 'js/ekspedisi.js', 'js/kerja_supir.js', 'js/kerja_distributor.js', 'js/ojek.js', 'js/travel.js', 'js/properti.js', 'js/antar.js', 'js/karyawan.js', 'js/dunia.js', 'js/usaha.js', 'js/jualan.js', 'js/karakter_editor.js', 'js/mobil_desain.js', 'js/motor_desain.js', 'js/adegan.js', 'js/rambut_trace.js', 'js/cowok_trace.js', 'js/suara.js', 'js/kehidupan.js', 'js/ekosistem.js', 'js/dunia_nyata.js', 'js/tanki.js', 'js/ponsel.js', 'js/main.js', 'manifest.webmanifest', 'img/ikon-192.png', 'img/ikon-512.png'];

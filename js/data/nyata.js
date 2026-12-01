@@ -770,7 +770,12 @@
       { id: 'chg_c_30w_ank', merek: 'Anker', asli: false, port: 'typec', watt: 30, harga: 249000, nama: 'Anker Nano 3 30W GaN (Type-C)', ket: 'Super mungil & dingin · cocok iPhone 15/16 & Android PD' },
       { id: 'chg_c_45w_ank', merek: 'Anker', asli: false, port: 'typec', watt: 45, harga: 319000, nama: 'Anker 313 Ace 45W PPS (Type-C)', ket: 'Mendukung Super Fast Charging 2.0 45W Samsung & Android' },
       { id: 'chg_c_65w_ugr', merek: 'UGREEN', asli: false, port: 'typec', watt: 65, harga: 459000, nama: 'UGREEN Nexode 65W 3-Port GaN (Type-C)', ket: 'Bisa cas HP, Power Bank & Laptop sekaligus tanpa panas' },
-      { id: 'chg_c_65w_bas', merek: 'Baseus', asli: false, port: 'typec', watt: 65, harga: 399000, nama: 'Baseus GaN5 Pro 65W Fast (Type-C)', ket: 'GaN generasi 5 hemat daya & stabil untuk narik harian' }
+      { id: 'chg_c_65w_bas', merek: 'Baseus', asli: false, port: 'typec', watt: 65, harga: 399000, nama: 'Baseus GaN5 Pro 65W Fast (Type-C)', ket: 'GaN generasi 5 hemat daya & stabil untuk narik harian' },
+      { id: 'chg_c_5w_uneed', merek: 'UNEED', asli: true, port: 'typec', watt: 5, harga: 899000, nama: 'UNEED GaN 5W (Type-C)', ket: 'Charger UNEED 5W Type-C original' },
+      { id: 'chg_c_25w_uneed', merek: 'UNEED', asli: true, port: 'typec', watt: 25, harga: 3499000, nama: 'UNEED GaN 25W (Type-C)', ket: 'Charger UNEED 25W Type-C original' },
+      { id: 'chg_c_67w_uneed', merek: 'UNEED', asli: true, port: 'typec', watt: 67, harga: 6999000, nama: 'UNEED GaN 67W (Type-C)', ket: 'Charger UNEED 67W Type-C original' },
+      { id: 'chg_c_120w_uneed', merek: 'UNEED', asli: true, port: 'typec', watt: 120, harga: 12999000, nama: 'UNEED GaN 120W (Type-C)', ket: 'Charger UNEED 120W Type-C original' },
+      { id: 'chg_c_240w_uneed', merek: 'UNEED', asli: true, port: 'typec', watt: 240, harga: 16999000, nama: 'UNEED GaN 240W (Type-C)', ket: 'Charger UNEED 240W Type-C original' }
     ],
 
     /* katalog power bank HP (merk standar efisiensi konversi 80% + UNEED Real Capacity 100% efisiensi nyata, harga +120% lebih tinggi karena kepadatan & teknologi sel) */
@@ -791,7 +796,19 @@
       { id: 'uneed32k', merek: 'UNEED', nama: 'UNEED RealCap 32.000 mAh', mah: 32000, realCapacity: true, wattOut: 45, wattIn: 45, harga: 1760000, ket: 'REAL CAPACITY 100% (32.000 mAh murni) · Tahan ~8 hari narik nonstop' },
       { id: 'uneed64k', merek: 'UNEED', nama: 'UNEED RealCap 64.000 mAh', mah: 64000, realCapacity: true, wattOut: 65, wattIn: 65, harga: 3520000, ket: 'REAL CAPACITY 100% (64.000 mAh murni) · PD 65W ultra-padat' },
       { id: 'uneed128k', merek: 'UNEED', nama: 'UNEED RealCap 128.000 mAh', mah: 128000, realCapacity: true, wattOut: 100, wattIn: 100, harga: 7040000, ket: 'REAL CAPACITY 100% (128.000 mAh murni) · PD 100W daya tahan ekstrem' },
-      { id: 'uneed256k', merek: 'UNEED', nama: 'UNEED RealCap 256.000 mAh', mah: 256000, realCapacity: true, wattOut: 140, wattIn: 140, harga: 14080000, ket: 'REAL CAPACITY 100% (256.000 mAh murni) · Flagship PD 140W ultra-density' }
+      { id: 'uneed256k', merek: 'UNEED', nama: 'UNEED RealCap 256.000 mAh', mah: 256000, realCapacity: true, wattOut: 140, wattIn: 140, harga: 14080000, ket: 'REAL CAPACITY 100% (256.000 mAh murni) · Flagship PD 140W ultra-density' },
+      { id: 'uneed256k_64', merek: 'UNEED', nama: 'UNEED RealCap 256.000 mAh · 64W', mah: 256000, realCapacity: true, wattOut: 64, wattIn: 64, harga: 9900000, ket: 'REAL CAPACITY 100% (256.000 mAh murni) · I/O 64W' },
+      { id: 'uneed256k_120', merek: 'UNEED', nama: 'UNEED RealCap 256.000 mAh · 120W', mah: 256000, realCapacity: true, wattOut: 120, wattIn: 120, harga: 12900000, ket: 'REAL CAPACITY 100% (256.000 mAh murni) · I/O 120W' },
+      { id: 'uneed512k_5', merek: 'UNEED', nama: 'UNEED RealCap 512.000 mAh · 5W', mah: 512000, realCapacity: true, wattOut: 5, wattIn: 5, harga: 7900000, ket: 'REAL CAPACITY 100% (512.000 mAh murni) · I/O 5W, isi ulang sangat lambat' },
+      { id: 'uneed512k_18', merek: 'UNEED', nama: 'UNEED RealCap 512.000 mAh · 18W', mah: 512000, realCapacity: true, wattOut: 18, wattIn: 18, harga: 14900000, ket: 'REAL CAPACITY 100% (512.000 mAh murni) · I/O 18W' },
+      { id: 'uneed512k_120', merek: 'UNEED', nama: 'UNEED RealCap 512.000 mAh · 120W', mah: 512000, realCapacity: true, wattOut: 120, wattIn: 120, harga: 19900000, ket: 'REAL CAPACITY 100% (512.000 mAh murni) · I/O 120W' },
+      { id: 'uneed512k_240', merek: 'UNEED', nama: 'UNEED RealCap 512.000 mAh · 240W', mah: 512000, realCapacity: true, wattOut: 240, wattIn: 240, harga: 24900000, ket: 'REAL CAPACITY 100% (512.000 mAh murni) · Input & output 240W' },
+      { id: 'uneed512k_240s', merek: 'UNEED', nama: 'UNEED RealCap Slim 512.000 mAh · 240W', mah: 512000, realCapacity: true, wattOut: 240, wattIn: 240, harga: 29900000, ket: 'REAL CAPACITY 100% (512.000 mAh murni) · Input & output 240W · desain super slim' },
+      { id: 'uneed1024k_5', merek: 'UNEED', nama: 'UNEED RealCap 1.024.000 mAh · 5W', mah: 1024000, realCapacity: true, wattOut: 5, wattIn: 5, harga: 29900000, ket: 'REAL CAPACITY 100% (1.024.000 mAh murni) · I/O 5W' },
+      { id: 'uneed1024k_18', merek: 'UNEED', nama: 'UNEED RealCap 1.024.000 mAh · 18W', mah: 1024000, realCapacity: true, wattOut: 18, wattIn: 18, harga: 34900000, ket: 'REAL CAPACITY 100% (1.024.000 mAh murni) · I/O 18W' },
+      { id: 'uneed1024k_67', merek: 'UNEED', nama: 'UNEED RealCap 1.024.000 mAh · 67W', mah: 1024000, realCapacity: true, wattOut: 67, wattIn: 67, harga: 49900000, ket: 'REAL CAPACITY 100% (1.024.000 mAh murni) · I/O 67W' },
+      { id: 'uneed1024k_120', merek: 'UNEED', nama: 'UNEED RealCap 1.024.000 mAh · 120W', mah: 1024000, realCapacity: true, wattOut: 120, wattIn: 120, harga: 69900000, ket: 'REAL CAPACITY 100% (1.024.000 mAh murni) · I/O 120W' },
+      { id: 'uneed1024k_240', merek: 'UNEED', nama: 'UNEED RealCap 1.024.000 mAh · 240W', mah: 1024000, realCapacity: true, wattOut: 240, wattIn: 240, harga: 99900000, ket: 'REAL CAPACITY 100% (1.024.000 mAh murni) · I/O 240W' }
     ],
 
     /* aplikasi & game HP yang bisa diinstal (memakai RAM & Storage internal HP) */
