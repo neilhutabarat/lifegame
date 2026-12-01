@@ -6133,12 +6133,11 @@
         gambarKarakterRumah(kxn, ky, 'cowok', t, { skala: 0.56, jalan: true, baju: '#475569', label: nm });
         if (bawa) { kotak(kxn - 10, ky - 34 - bob, 20, 15, '#b91c1c'); kotak(kxn - 10, ky - 28 - bob, 20, 3, 'rgba(255,255,255,.55)'); }
       });
-      kru.forEach(function (nm, i) { gambarKarakterRumah(26 + i * 40, yC + 62 + i * 6, 'cowok', t, { skala: 0.54, jalan: false, baju: i ? '#0369a1' : '#b91c1c', label: String(nm).split(' ')[0] }); });
+      kru.forEach(function (nm, i) { if (i === 1 && MD === 'sa' && A && A.jenis === 'bongkar') return; gambarKarakterRumah(26 + i * 40, yC + 62 + i * 6, 'cowok', t, { skala: 0.54, jalan: false, baju: i ? '#0369a1' : '#b91c1c', label: String(nm).split(' ')[0] }); });
       var px = W * 0.46, py = yC + 66, bawaP = false;
-      if (MD === 'sa' && A && A.jenis === 'bongkar') {
-        var phP = (t / 1500) % 1; bawaP = phP < 0.5; var frP = bawaP ? phP * 2 : (phP - 0.5) * 2;
-        px = bawaP ? kxT - (kxT - kx0) * frP : kx0 + (kxT - kx0) * frP; py = yC + 40;
-      }
+      /* P210: di sub agent yang menurunkan dus adalah helper (kru ke-2); supir tetap di kabin */
+      var helpBawa = MD === 'sa' && A && A.jenis === 'bongkar';
+      if (helpBawa) { var phH = (t / 1500) % 1; var bH = phH < 0.5, frH = bH ? phH * 2 : (phH - 0.5) * 2, hxn = bH ? kxT - (kxT - kx0) * frH : kx0 + (kxT - kx0) * frH, hy = yC + 68 + 6; gambarKarakterRumah(hxn, hy, 'cowok', t, { skala: 0.54, jalan: true, baju: '#0369a1', label: String(kru[1] || 'Helper').split(' ')[0] }); if (bH) { var bobH = Math.abs(Math.sin(t / 140)) * 2; kotak(hxn - 10, hy - 34 - bobH, 20, 15, '#b91c1c'); kotak(hxn - 10, hy - 28 - bobH, 20, 3, 'rgba(255,255,255,.55)'); } }
       gambarKarakterRumah(px, py, gdr, t, { skala: 0.62, jalan: MD === 'sa' && !!A, baju: bj, tampilan: tpG, label: s.namaPemain || 'Kamu' });
       if (bawaP) { var bobP = Math.abs(Math.sin(t / 140)) * 2; kotak(px - 11, py - 40 - bobP, 22, 16, '#b91c1c'); kotak(px - 11, py - 33 - bobP, 22, 3, 'rgba(255,255,255,.55)'); }
       gambarKarakterRumah(W - 30, yC + 58, 'cowok', t, { skala: 0.56, jalan: false, baju: '#0f766e', label: MD === 'pos' ? 'Kepala Gudang' : MD === 'sa' ? 'Pemilik SA' : MD === 'spbu' ? (G.operator || 'Operator') : 'Penjaga' });

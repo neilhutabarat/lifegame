@@ -2087,7 +2087,7 @@
       }
       if (lembur && DS.diAo(S) && !w.muat) aksi.push(tombolDs('muatAo', '📦 Muat stok POS di gudang AO (±1,5 jam)'));
       if (st && st.status === 'belum') {
-        if (m >= DS.SA_BUKA && m <= DS.SA_TUTUP) { aksi.push(tombolDs('bongkar:cek', '📦 Turunkan & cek nota (' + st.dus + ' dus, ±' + (st.dus * 3 + 25) + ' mnt)')); aksi.push(tombolDs('bongkar:cepat', '⚡ Turunkan cepat (±' + (st.dus * 2 + 12) + ' mnt, risiko selisih)')); }
+        if (m >= DS.SA_BUKA && m <= DS.SA_TUTUP) { aksi.push(tombolDs('bongkar:cek', '📦 Helper turunkan dus, sales urus nota (' + st.dus + ' dus, ±' + (st.dus * 3 + 25) + ' mnt)')); aksi.push(tombolDs('bongkar:cepat', '⚡ Helper turunkan cepat (±' + (st.dus * 2 + 12) + ' mnt, risiko selisih)')); }
         else aksi.push('<small>' + esc(st.nama) + ' tutup (buka 07.00–20.30).</small>');
       }
       if (lok.jenis === 'inap' && DS.bersamaTruk(S)) {
@@ -2267,7 +2267,7 @@
     }
     if (DS.bersamaTruk(S) && w && w.muat && !w.selesai) {
       var st = DS.stopIni(S);
-      if (st && st.status === 'belum' && m >= DS.SA_BUKA && m <= DS.SA_TUTUP) return { teks: '📦 Turunkan ' + st.dus + ' dus di ' + st.nama, v: 'bongkar:cek' };
+      if (st && st.status === 'belum' && m >= DS.SA_BUKA && m <= DS.SA_TUTUP) return { teks: '📦 Helper turunkan ' + st.dus + ' dus di ' + st.nama, v: 'bongkar:cek' };
       if (st && st.status === 'belum' && m < DS.SA_BUKA && m >= 240) return { teks: '⏳ Tunggu ' + st.nama + ' buka (07.00)', v: 'tunggu' };
       var pmL = pilMalam(DS, w, m); if (pmL) return pmL;
       if (w.lok.jenis === 'inap' && (m >= 1260 || m < 240) && (!DIRI.bolehTidurSekarang || DIRI.bolehTidurSekarang(S).ok)) return { teks: '🛏️ Tidur di penginapan', v: 'tidur:losmen' };

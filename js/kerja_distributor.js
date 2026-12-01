@@ -452,16 +452,14 @@
     var d = D(S), st = stopIni(S); if (!st) return 'Kamu tidak sedang di sub agent.';
     if (st.status !== 'belum') return 'Pesanan sub agent ini sudah diturunkan.';
     var m = mnt(S); if (m < SA_BUKA || m > SA_TUTUP) return st.nama + ' sudah tutup (buka 07.00–20.30). Lanjut besok, atau menginap dulu.';
-    if ((S.diri.stamina || 0) < 8) return 'Stamina habis. Istirahat dulu sebelum menurunkan dus.';
     var menit = cepat ? st.dus * 2 + 12 : st.dus * 3 + 25;
     d.fase = { jenis: 'bongkar', total: menit, sisa: menit, mult: Math.max(2, menit / 12), stop: st.id, cepat: !!cepat };
-    return { ok: true, teks: (cepat ? '📦 Turunkan cepat ' : '📦 Turunkan dan cek nota ') + st.dus + ' dus di ' + st.nama + ' (±' + menit + ' menit). ' + d.kru.sales + ' mengurus nota, tagihan, dan order minggu depan.' };
+    return { ok: true, teks: (cepat ? '📦 ' + d.kru.helper + ' menurunkan cepat ' : '📦 ' + d.kru.helper + ' menurunkan ') + st.dus + ' dus di ' + st.nama + ' (±' + menit + ' menit). ' + d.kru.sales + ' yang mengurus transaksi, nota, dan tagihan dengan agen.' };
   }
   function selesaiBongkar(S) {
     var d = D(S), f = d.fase, w = minggu(S); d.fase = null; if (!f || !w) return '';
     var st = w.stops.filter(function (x) { return x.id === f.stop; })[0]; if (!st) return '';
     st.status = 'selesai'; st.selesaiHari = S.hari;
-    if (S.diri) { S.diri.stamina = Math.max(0, (S.diri.stamina || 0) - Math.round(st.dus * 0.8)); S.diri.minum = Math.max(0, (S.diri.minum || 0) - st.dus); }
     if (f.cepat && Math.random() < (d.cekMuat != null && S.hari - d.cekMuat <= 1 ? 0.05 : 0.12)) { var sl = acak(1, 3); w.selisihSlop += sl; w.catatan.push(st.nama + ': selisih ' + sl + ' ' + PK(S).unit); }
     tandaiHadir(S); if (!dalamKota(posKu(S), titik(st.kab, st.kec, st.desa))) tandaiSpd(S);
     var sisa = stopSisa(S).length;
@@ -666,7 +664,7 @@
     if (w.jenis !== 'lembur') { tandaiHadir(S); if (!dalamKota(p, rc.tujT)) tandaiSpd(S); }
     if (t.jenis === 'sa') {
       var st = w.stops.filter(function (x) { return x.id === t.id; })[0], m = mnt(S);
-      teks = '📍 Tiba di ' + rc.nama + ' pukul ' + jamTeks(m) + '. Pesanan ' + st.dus + ' dus.' + (m < SA_BUKA ? ' Sub agent buka pukul 07.00.' : m > SA_TUTUP ? ' Sub agent sudah tutup, datang lagi besok.' : ' Turunkan dus.');
+      teks = '📍 Tiba di ' + rc.nama + ' pukul ' + jamTeks(m) + '. Pesanan ' + st.dus + ' dus.' + (m < SA_BUKA ? ' Sub agent buka pukul 07.00.' : m > SA_TUTUP ? ' Sub agent sudah tutup, datang lagi besok.' : ' Helper menurunkan dus, sales mengurus transaksi.');
     } else if (t.jenis === 'inap') { var sisaHari = stopSisa(S).filter(function (x) { return x.hari <= hariKeMinggu(S); }).length; teks = '🛏️ Tiba di ' + rc.nama + ' pukul ' + jamTeks(mnt(S)) + '. Penginapan ditanggung kantor.' + (sisaHari ? ' Masih ada ' + sisaHari + ' sub agent jadwal hari ini.' : ' Istirahat, lanjut besok pagi.'); }
     else if (t.jenis === 'ao') teks = '🏢 Tiba di gudang ' + posAo().nama + ' pukul ' + jamTeks(mnt(S)) + '. Muat stok untuk ' + namaPosKu(S) + '.';
     else teks = '🏢 Truk tiba di ' + namaPosKu(S) + ' pukul ' + jamTeks(mnt(S)) + '.' + (w.jenis === 'lembur' ? ' Bongkar stok ke gudang.' : stopSisa(S).length ? ' Masih ada ' + stopSisa(S).length + ' sub agent minggu ini.' : ' Semua sub agent selesai, lakukan closing.');
@@ -851,7 +849,7 @@
     if (diPos(S)) return o({ mode: 'pos', nama: namaPosKu(S), sub: an ? (an.jenis === 'muat' ? 'Memuat dus ke truk...' : an.jenis === 'bongkar' ? 'Membongkar stok ke gudang...' : 'Closing: setor nota dan hitung sisa barang...') : (w && !w.selesai ? (w.jenis === 'lembur' ? (w.muat ? 'Truk lembur kembali. Bongkar stok.' : 'Lembur: berangkat ke Pontianak.') : w.muat ? (w.berangkat ? 'Truk di POS.' : 'Truk sudah termuat. Siap berangkat.') : 'Muatan minggu ini belum dimuat.') : 'Gudang POS.') });
     if (!w || !bersamaTruk(S)) return null;
     if (w.lok.jenis === 'ao') return o({ mode: 'pos', nama: 'Gudang ' + posAo().nama, sub: an ? 'Memuat stok POS ke truk...' : (w.muat ? 'Stok termuat. Kembali ke POS.' : 'Muat stok untuk POS.') });
-    if (w.lok.jenis === 'sa') { var st = stopIni(S); return o({ mode: 'sa', nama: st ? st.nama : 'Sub Agent', sub: an ? 'Supir menurunkan dus...' : (st && st.status === 'selesai' ? 'Pesanan sudah diturunkan. Lanjut.' : 'Pesanan ' + (st ? st.dus : 0) + ' dus siap diturunkan.') }); }
+    if (w.lok.jenis === 'sa') { var st = stopIni(S); return o({ mode: 'sa', nama: st ? st.nama : 'Sub Agent', sub: an ? 'Helper menurunkan dus, sales mengurus transaksi...' : (st && st.status === 'selesai' ? 'Pesanan sudah diturunkan. Lanjut.' : 'Pesanan ' + (st ? st.dus : 0) + ' dus siap diturunkan.') }); }
     if (w.lok.jenis === 'inap') return o({ mode: 'inap', nama: namaInap(w.lok.kec) + ' ' + namaKec(w.lok.kab, w.lok.kec), anim: null, sub: f && f.jenis === 'malam' && MALAM[f.malam.id] ? MALAM[f.malam.id].sub : 'Truk parkir di penginapan.' });
     return null;
   }
