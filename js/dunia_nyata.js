@@ -242,7 +242,7 @@
     var biayaFeri = (jalurOpsi && jalurOpsi.biayaFeri) ? Math.round(jalurOpsi.biayaFeri) : (menyeberangPulau ? (cara === 'mobil' ? 180000 : 45000) : 0);
     var menit = 10, ket = '', bbmTarget = null, bbmDipakai = 0;
 
-    if (cara === 'motor' && km > 60) return 'Jarak ' + Math.round(km) + ' km terlalu jauh untuk motor. Pakai mobil (isi BBM dulu) atau Travel antarkota.';
+    if (cara === 'motor' && km > 150) return 'Jarak ' + Math.round(km) + ' km terlalu jauh untuk motor. Pakai mobil (isi BBM dulu) atau Travel antarkota.';
     /* Validasi SEMUA syarat moda perjalanan SEBELUM memotong uang tiket feri, stamina, atau BBM! */
     var diSg = g.KK_SG && g.KK_SG.diSingapura(S);
     if (diSg && tj.aksi === 'pulang') { var rjS = g.KK_SG.rumahJauh(S); if (rjS) return rjS; }
