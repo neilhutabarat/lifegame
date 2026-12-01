@@ -321,7 +321,7 @@
       return dasar + bonusMesin;
     }
     var m = S && S.motor;
-    return (m && VMAX_MOTOR[m.id]) || 100;
+    return ((m && VMAX_MOTOR[m.id]) || 100) + ((m && m.upg && m.upg.mesin) ? m.upg.mesin * 5 : 0);
   }
   /* skor kenyamanan kendaraan (1.0 = standar, >1 = penumpang tetap mau walau tarif lebih tinggi) */
   function nyaman(k, jenis) {

@@ -17,6 +17,45 @@
     if (S.motorAktif == null || S.motorAktif < 0 || S.motorAktif >= S.armadaMotor.length) S.motorAktif = 0;
     S.motor = S.armadaMotor[S.motorAktif];
   }
+  /* P211: upgrade & modifikasi spek motor, sama seperti mobil: mesin, tangki/baterai, efisiensi (Lv 0-8) */
+  var UPGRADE_MAKS = 8;
+  var UPGRADE_INFO = {
+    mesin: { nama: 'Mesin & Performa', ket: '+5 km/j top speed & tarikan lebih halus tiap level', persenHarga: 0.06, naikHarga: 0.04, minHarga: 900000 },
+    tangki: { nama: 'Tangki BBM / Baterai EV', ket: '+15% kapasitas tangki/baterai tiap level', persenHarga: 0.035, naikHarga: 0.025, minHarga: 600000 },
+    efisiensi: { nama: 'Efisiensi / Tune-Up Eco', ket: '+12% lebih irit km/liter (atau jarak baterai EV lebih jauh) tiap level', persenHarga: 0.04, naikHarga: 0.03, minHarga: 700000 }
+  };
+  function normMotor(m) {
+    if (!m || !m.id) return;
+    if (!m.upg) m.upg = { mesin: 0, tangki: 0, efisiensi: 0 };
+    if (m.baseKml == null) m.baseKml = m.kml || 45;
+    if (m.baseTangki == null) m.baseTangki = m.tangki || 0;
+    if (m.baseJarak == null) m.baseJarak = m.jarakPenuh || 0;
+    if (m.id === 'satriafu' || m.id === 'satriafu-bekas') m.baseTangki = 4.9;
+    var u = m.upg;
+    if (m.bbm === 'listrik') { m.jarakPenuh = Math.round(m.baseJarak * (1 + 0.15 * (u.tangki || 0)) * (1 + 0.12 * (u.efisiensi || 0))); if (m.baterai > m.jarakPenuh) m.baterai = m.jarakPenuh; }
+    else { m.kml = Math.round(m.baseKml * (1 + 0.12 * (u.efisiensi || 0)) * 10) / 10; m.tangki = Math.round(m.baseTangki * (1 + 0.15 * (u.tangki || 0)) * 100) / 100; if (m.isi > m.tangki) m.isi = m.tangki; }
+  }
+  function biayaUpgrade(m, jenis) {
+    var info = UPGRADE_INFO[jenis]; if (!m || !info) return 0;
+    var lvl = (m.upg && m.upg[jenis]) || 0, h = m.harga || 20000000;
+    return Math.max(info.minHarga, Math.round(h * (info.persenHarga + lvl * info.naikHarga) / 10000) * 10000);
+  }
+  function upgrade(S, jenis) {
+    var m = S.motor; if (!m) return 'Belum punya motor.';
+    var info = UPGRADE_INFO[jenis]; if (!info) return 'Jenis upgrade tidak dikenal.';
+    if (disewakan(S)) return 'Motor sedang disewakan. Hentikan sewa dulu.';
+    normMotor(m);
+    var lvl = m.upg[jenis] || 0;
+    if (lvl >= UPGRADE_MAKS) return info.nama + ' sudah level maksimal (Lv ' + UPGRADE_MAKS + ').';
+    var biaya = biayaUpgrade(m, jenis);
+    if (S.bank.saldo >= biaya) { S.bank.saldo -= biaya; catatBank(S, 'Upgrade ' + info.nama + ' ' + m.nama + ' (Lv ' + (lvl + 1) + ')', -biaya); }
+    else if ((S.uang && S.uang.dompet || 0) >= biaya) { S.uang.dompet -= biaya; }
+    else return 'Dana tidak cukup untuk upgrade ' + info.nama + ' (' + rp(biaya) + ').';
+    m.upg[jenis] = lvl + 1; m.totalUpgrade = (m.totalUpgrade || 0) + biaya;
+    S.hariIni.bengkel = (S.hariIni.bengkel || 0) + biaya;
+    normMotor(m);
+    return { ok: true, biaya: biaya, level: m.upg[jenis], teks: 'Upgrade ' + info.nama + ' ' + m.nama + ' naik ke Lv ' + m.upg[jenis] + '/' + UPGRADE_MAKS + ' (' + rp(biaya) + ')!' };
+  }
   function siapkan(S) {
     if (!S.armadaMotor) {
       S.armadaMotor = S.motor ? [S.motor] : [];
@@ -26,6 +65,7 @@
       if (mt.kmBan == null) mt.kmBan = mt.km || 0;
       if (mt.totalHasil == null) mt.totalHasil = 0;
       if (mt.id === 'satriafu' || mt.id === 'satriafu-bekas') mt.tangki = 4.9;
+      normMotor(mt);
     });
     sinkronAktif(S);
     S.bbmFaktor = S.bbmFaktor || { pertamax: 1, turbo: 1 };
@@ -40,6 +80,7 @@
       if (mt.kmBan == null) mt.kmBan = mt.km || 0;
       if (mt.totalHasil == null) mt.totalHasil = 0;
       if (mt.id === 'satriafu' || mt.id === 'satriafu-bekas') mt.tangki = 4.9;
+      normMotor(mt);
     });
     sinkronAktif(S);
     return true;
@@ -81,6 +122,7 @@
       if (mt.kmBan == null) mt.kmBan = mt.km || 0;
       if (mt.totalHasil == null) mt.totalHasil = 0;
       if (mt.id === 'satriafu' || mt.id === 'satriafu-bekas') mt.tangki = 4.9;
+      normMotor(mt);
     });
     sinkronAktif(S);
   }
@@ -321,11 +363,12 @@
     var isMoge = /^(zx4rr|zx6r|zx10r|harleysport|r1m|cbr1000|r6)$/.test(mId);
     var isNonMatic = !!(m && m.kuat) || /^(satriafu|cb150r|w175|gsxr150|cbr150|r15|r15m|mt25|cbr250|cbr250sp|ninja250|r25|zx25r|zx25rr|rxking)$/.test(mId) || isMoge;
     var kNow = kecepatan(S);
-    var dasar = isMoge ? 78 : isNonMatic ? 66 : 52;
+    var lvM = (m && m.upg && m.upg.mesin) || 0;
+    var dasar = (isMoge ? 78 : isNonMatic ? 66 : 52) + lvM * 2.5;
     if ((km || 0) >= 15) dasar += 12;
     var v = dasar * (kNow / KECEPATAN.biasa);
     if (!isFinite(v) || isNaN(v)) v = dasar;
-    var batasMax = isMoge ? 110 : isNonMatic ? 92 : 70;
+    var batasMax = (isMoge ? 110 : isNonMatic ? 92 : 70) + lvM * 5;
     return Math.max(12, Math.min(batasMax, Math.round(v)));
   }
   /* jalan: kurangi bensin, tambah km, hitung waktu dan kejadian */
@@ -428,5 +471,5 @@
   g.KK_MOTOR = { motorAwal: motorAwal, siapkan: siapkan, pilihAktif: pilihAktif, jumlah: jumlah, hargaBbm: hargaBbm, punya: punya, disewakan: disewakan, siapPakai: siapPakai, beliTunai: beliTunai, beliKredit: beliKredit, hitungKredit: hitungKredit,
     beliBekas: beliBekas, isiBensin: isiBensin, rawat: rawat, beliAks: beliAks, bayarPajak: bayarPajak, tagihanPajak: tagihanPajak,
     muatan: muatan, telatOli: telatOli, telatServis: telatServis, telatBan: telatBan, hargaBan: hargaBan, gantiBan: gantiBan, peluangMogok: peluangMogok, cukup: cukup, jalan: jalan, kecepatan: kecepatan, gigi: gigi, kmhGigi: kmhGigi,
-    gantiHari: gantiHari, bayarLaci: bayarLaci, RON: RON, nilaiJual: nilaiJual, jual: jual, bayarCicilan: bayarCicilan, lunasi: lunasi, catatBank: catatBank };
+    upgrade: upgrade, biayaUpgrade: biayaUpgrade, UPGRADE_MAKS: UPGRADE_MAKS, UPGRADE_INFO: UPGRADE_INFO, normMotor: normMotor, gantiHari: gantiHari, bayarLaci: bayarLaci, RON: RON, nilaiJual: nilaiJual, jual: jual, bayarCicilan: bayarCicilan, lunasi: lunasi, catatBank: catatBank };
 })(window);

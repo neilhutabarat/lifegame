@@ -169,6 +169,7 @@
     if (kdStart && typeof kdStart.aki === 'number' && kdStart.aki < 30 && Math.random() < 0.25) return 'Starter gagal, aki ' + (md === 'mobil' ? 'mobil' : 'motor') + ' lemah (' + Math.round(kdStart.aki) + '%). Coba lagi atau ganti aki di Garasi.';
     if (md === 'mobil') { pid = pid === 'grab' ? 'grab' : 'gojek'; }
     else if (!aktif(S, pid)) { pid = O.platform.filter(function (p) { return aktif(S, p.id); })[0].id; }
+    if (S.distrib) S.distrib.dipos = false;
     var o = S.ojek; o.online = true; o.mode = md; o.modeTerakhir = md; o.platform = pid; o.tawaran = null; o.trip = null;
     o.berikut = waktu(S) + jeda(S);
     return true;

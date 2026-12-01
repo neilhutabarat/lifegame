@@ -312,8 +312,15 @@
   function lemburAktif(S) { var w = minggu(S); return !!(w && w.jenis === 'lembur'); }
   function dinas(S) { var w = minggu(S); return !!(aktif(S) && w && w.berangkat && !w.selesai); }
   function letakTruk(S) { var w = minggu(S), p = posKu(S); if (!w || !w.berangkat || w.selesai) return titikPos(p); return w.lok.titik || titikPos(p); }
-  function bersamaTruk(S) { if (!aktif(S) || !S.diri || S.diri.posisi === 'kos') return false; return samaTitik(lokPemain(S), letakTruk(S)); }
-  function diPos(S) { var p = posKu(S); return !!(p && S.diri && S.diri.posisi !== 'kos' && samaTitik(lokPemain(S), titikPos(p))); }
+  /* P211: "di POS" hanya sah setelah pemain benar-benar tiba di POS (flag dipos). Tanpa ini, pemain yang sekadar offline ojol di desa pusat kota (desa yang sama dengan POS) ikut dianggap berada di POS. */
+  function tandaiDiPos(S, v) { if (S && S.distrib) S.distrib.dipos = !!v; }
+  function bersamaTruk(S) {
+    if (!aktif(S) || !S.diri || S.diri.posisi === 'kos') return false;
+    if (!samaTitik(lokPemain(S), letakTruk(S))) return false;
+    var w = minggu(S), diPosTruk = !w || !w.berangkat || w.selesai || !w.lok || w.lok.jenis === 'pos';
+    return diPosTruk ? !!D(S).dipos : true;
+  }
+  function diPos(S) { var p = posKu(S); return !!(p && S.diri && S.diri.posisi !== 'kos' && D(S).dipos && samaTitik(lokPemain(S), titikPos(p))); }
   function hariKeMinggu(S) { var w = minggu(S); return w ? Math.max(0, Math.min(nHari(S) - 1, S.hari - w.senin)) : 0; }
   function posAo() { return posDari('pontianak'); }
   function inapLembur() { var a = posAo(); return { kab: a.kab, kec: a.kec }; }
@@ -661,6 +668,7 @@
     d.truk.km += rc.km; d.truk.bbm = Math.max(0, d.truk.bbm - rc.liter); w.km = (w.km || 0) + rc.km;
     var t = rc.tujuan || {}, teks, sisaL = ' Solar ' + Math.round(d.truk.bbm) + ' L.';
     w.lok = { jenis: t.jenis, id: t.id, kec: t.kec, kab: t.kab, titik: rc.tujT };
+    tandaiDiPos(S, t.jenis === 'pos');
     if (w.jenis !== 'lembur') { tandaiHadir(S); if (!dalamKota(p, rc.tujT)) tandaiSpd(S); }
     if (t.jenis === 'sa') {
       var st = w.stops.filter(function (x) { return x.id === t.id; })[0], m = mnt(S);
@@ -861,7 +869,7 @@
   }
   function infoKuartal(S) { var q = kuartal(S); return { kunci: q.kunci, target: q.target, real: q.real, pct: q.target ? q.real / q.target : 0, minggu: q.minggu, batang: PK(S).rokok }; }
 
-  g.KK_DISTRIBUTOR = { buatMinggu: buatMinggu, uangOperasional: uangOperasional, bolehCepat: bolehCepat, cepatBerhenti: cepatBerhenti, daftarMalam: daftarMalam, mulaiMalam: mulaiMalam, cekMalam: cekMalam, MALAM: MALAM,
+  g.KK_DISTRIBUTOR = { buatMinggu: buatMinggu, tandaiDiPos: tandaiDiPos, uangOperasional: uangOperasional, bolehCepat: bolehCepat, cepatBerhenti: cepatBerhenti, daftarMalam: daftarMalam, mulaiMalam: mulaiMalam, cekMalam: cekMalam, MALAM: MALAM,
     PERUSAHAAN: PERUSAHAAN, POS: POS, HARI_NAMA: HARI_NAMA, SA_BUKA: SA_BUKA, SA_TUTUP: SA_TUTUP, POS_MASUK_AKHIR: POS_MASUK_AKHIR, SENIN_MASUK_AKHIR: SENIN_MASUK_AKHIR, TANGKI: TANGKI, KML: KML, BATANG_PER_DUS: BATANG_PER_DUS,
     siapkan: D, aktif: aktif, perusahaan: PK, perusahaanDari: perusahaanDari, pos: posKu, posDari: posDari, posUntukKota: posUntukKota, namaPos: namaPos, namaPosKu: namaPosKu, distrik: distrikKu, distrikUntuk: distrikUntuk, minggu: minggu, dinas: dinas, lemburAktif: lemburAktif, nHari: nHari,
     tarif: tarif, gajiPokok: gajiPokok, bisaLamar: bisaLamar, lamar: lamar, resign: resign, hargaUnit: hargaUnit,

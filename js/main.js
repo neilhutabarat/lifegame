@@ -1962,6 +1962,13 @@
         (HIDUP ? '<details class="kartu-lipat"><summary>🛞 Ganti Ban Brand Asli (IRC, FDR, Maxxis, Michelin, Pirelli)</summary><div class="grid-2">' + HIDUP.BAN_MOTOR.map(function (b) {
           return '<div class="kartu-item"><div><span class="ki-tag">' + esc(b.merek) + ' · ' + (b.awet / 1000) + 'rb km</span><b>' + esc(b.nama) + '</b><small>' + esc(b.ket) + '</small><div class="ki-harga">' + rupiah(b.harga) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="gantiBanMerek:motor|' + b.id + '">Pasang</button></div></div>';
         }).join('') + '</div></details>' : '') +
+        '<details class="kartu-lipat"><summary>⚙️ Upgrade Spek (' + esc(m.nama) + ')</summary><ul class="daftar belanja">' +
+        ['mesin', 'tangki', 'efisiensi'].map(function (uj) {
+          var uInfo = MOTOR.UPGRADE_INFO[uj], uLvl = (m.upg && m.upg[uj]) || 0, maksU = MOTOR.UPGRADE_MAKS || 8, biayaU = MOTOR.biayaUpgrade(m, uj);
+          var statSkrg = uj === 'mesin' ? ((RUTE.vmaxKendaraan ? RUTE.vmaxKendaraan(S, 'motor') : 100) + ' km/j') : uj === 'tangki' ? (listrik ? m.jarakPenuh + ' km' : String(m.tangki).replace('.', ',') + ' L') : (listrik ? m.jarakPenuh + ' km' : m.kml + ' km/L');
+          return '<li><span><b>' + esc(uInfo.nama) + ' (Lv ' + uLvl + '/' + maksU + ')</b><small>' + statSkrg + ' · ' + esc(uInfo.ket) + '</small>' + (uLvl < maksU ? '<small class="harga">' + rupiah(biayaU) + '</small>' : '<small class="harga">MAX ✓</small>') + '</span>' +
+            '<span>' + (uLvl < maksU ? '<button type="button" class="chip-tombol pilih" data-aksi="upgradeMotor:' + uj + '">Lv ' + (uLvl + 1) + '</button>' : '<small><b>MAX</b></small>') + '</span></li>';
+        }).join('') + '</ul></details>' +
         (EKO ? '<details class="kartu-lipat"><summary>🔧 Modifikasi Motor & Repaint Warna Bodi' + (m.warnaNama ? ' (' + esc(m.warnaNama) + ')' : '') + '</summary><div class="grid-2">' +
           EKO.MODIF_PART.map(function (pt) {
             var sdhM = m.modif && m.modif[pt.id];
@@ -5174,6 +5181,7 @@
     else if (nama === 'bekasMobilKk') { var rbmk = MOBIL.beliBekas(S, +nilai, 'kk'); hasilAksi(rbmk, 'Mobil bekas dibeli pakai KK & masuk Garasi!'); if (rbmk === true) { app.nama = 'motor'; app.garasiTab = 'mobil'; } }
     else if (nama === 'bensinMobil') { var pm2 = nilai.split('-'), bm = MOBIL.isiBensin(S, pm2[0], pm2[1]); hasilAksi(bm && bm.ok ? true : bm, bm && bm.ok ? 'Isi ' + bm.liter.toLocaleString('id-ID') + ' liter, ' + rupiah(bm.biaya) + '.' : ''); }
     else if (nama === 'servisMobil') hasilAksi(MOBIL.servis(S), 'Mobil sudah diservis.');
+    else if (nama === 'upgradeMotor') { var rum2 = MOTOR.upgrade(S, nilai); hasilAksi(rum2 && rum2.ok ? true : rum2, rum2 && rum2.ok ? rum2.teks : ''); }
     else if (nama === 'upgradeMobil') { var rum = MOBIL.upgrade(S, nilai); hasilAksi(rum && rum.ok ? true : rum, rum && rum.ok ? rum.teks : ''); }
     else if (nama === 'beliPb') { var ppb = nilai.split('-'), rpb = DIRI.beliPowerBank(S, ppb[0], ppb[1] || 'bank'); hasilAksi(rpb && rpb.ok ? true : rpb, rpb && rpb.ok ? rpb.teks : ''); }
     else if (nama === 'pakaiPb') { var rpkp = DIRI.pakaiPowerBank(S, nilai); hasilAksi(rpkp && rpkp.ok ? true : rpkp, rpkp && rpkp.ok ? rpkp.teks : ''); }
@@ -6053,6 +6061,7 @@
   }
   function selesaiTransit() {
     var T = S.transit; if (!T) return;
+    if (S.distrib && T.ke !== 'distrib' && T.ke !== 'distribPos') S.distrib.dipos = false; /* P211: keluar dari POS lewat perjalanan lain */
     if (T.bbmSisa > 0 && T.bbmTarget) {
       if (T.bbmTarget === 'mobil' && S.mobil) S.mobil.isi = Math.max(0, S.mobil.isi - T.bbmSisa);
       else if (T.bbmTarget === 'motorEv' && S.motor) S.motor.baterai = Math.max(0, S.motor.baterai - T.bbmSisa);
@@ -6078,6 +6087,7 @@
     }
     if (T.ke === 'distribPos' && window.KK_DISTRIBUTOR) {
       S.diri.posisi = 'kedai'; if (T.tujuanTitik && S.ojek) { S.ojek.lokasi = T.tujuanTitik; S.ojek.pos = { x: 0, y: 0 }; }
+      window.KK_DISTRIBUTOR.tandaiDiPos(S, true);
       var tmD = window.KK_DISTRIBUTOR.masukPos(S);
       simpan(); perbaruiAksi(); perbaruiHUD(true);
       toast('🏢 Tiba di ' + T.tujuanNama + '. ' + tmD, 4600);
