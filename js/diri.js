@@ -851,6 +851,7 @@
       S.keluarga.forEach(function (kl) {
         if (!adalahPasangan(kl)) return;
         kl.hb = batas((kl.hb == null ? 30 : kl.hb) + 2.5 * j);
+        if (kl.peran === 'istri' || (kl.peran === 'pasangan' && kl.gender === 'cewek')) kl.hb = Math.max(kl.hb, 51); /* P224: HB istri selalu di atas 50% */
         if (d.posisi === 'kos' && (S.menit % 1440) >= 1200 && kl.lokasi !== 'kedai' && !kl.sakit && !(kl.keluar && (S.hari * 24 + Math.floor(S.menit / 60)) < kl.keluar.sampai) && !d.sakit && kl.hb >= 65 && S.ajakanHbHari !== S.hari) {
           S.ajakanHbHari = S.hari;
           S.ajakanHbPasanganId = kl.id;
@@ -2233,6 +2234,12 @@
 
   /* ---------- keluarga: istri/suami (bisa poligami), adik/kakak ipar, anak, edit TTL, HB, selingkuh, cerai, risiko HIV, pesan/telepon, pasar pokok ---------- */
   var noKeluarga = 0;
+  /* P224: pemain cowok yang punya istri → pekerjaan rumah (cuci, belanja pokok) diurus istri */
+  function istriUrusRumah(S) {
+    if (!S || !S.profil || S.profil.gender !== 'cowok') return false;
+    var jam = S.hari * 24 + Math.floor((S.menit || 0) / 60);
+    return (S.keluarga || []).some(function (kl) { return kl.peran === 'istri' && !kl.sakit && !(kl.keluar && jam < kl.keluar.sampai); });
+  }
   function adalahPasangan(kl) { return kl && (kl.peran === 'istri' || kl.peran === 'suami' || kl.peran === 'pasangan'); }
   function adalahIpar(kl) { return kl && (kl.peran === 'adik_ipar' || kl.peran === 'kakak_ipar'); }
   function daftarPasangan(S) { return (S.keluarga || []).filter(adalahPasangan); }
@@ -2273,7 +2280,7 @@
       peran: p,
       lokasi: 'rumah',
       bahagia: 90,
-      hb: (p === 'istri' || p === 'suami') ? 35 : 20,
+      hb: p === 'istri' ? 55 : (p === 'suami') ? 35 : 20,
       sakit: null,
       hamil: null,
       kuliah: null,
@@ -2299,7 +2306,7 @@
     if (peranBaru === 'istri') {
       var jmlI = (S.keluarga || []).filter(function (x) { return x.peran === 'istri' && x.id !== kl.id; }).length;
       if (jmlI >= 4) return 'Jumlah istri sudah maksimal (4 istri).';
-      kl.peran = 'istri'; kl.gender = 'cewek'; if (typeof kl.hb !== 'number') kl.hb = 35;
+      kl.peran = 'istri'; kl.gender = 'cewek'; if (typeof kl.hb !== 'number') kl.hb = 55; kl.hb = Math.max(kl.hb, 51);
       return true;
     }
     if (peranBaru === 'suami') {
@@ -2912,7 +2919,7 @@
     function terapkanP2(res) {
       if (!extras.length || !res || !res.ok) return res;
       extras.forEach(function (e) {
-        var p2 = e.o; p2.hb = 0;
+        var p2 = e.o; p2.hb = (p2.peran === 'istri') ? 51 : 0;
         p2.perasaan = Math.min(100, (p2.perasaan == null ? 60 : p2.perasaan) + 22);
         if (e.j === 'teman' || e.j === 'kru') p2.hubungan = Math.min(100, (p2.hubungan || 50) + 10);
         else p2.bahagia = Math.min(100, (p2.bahagia || 80) + 15);
@@ -3028,7 +3035,7 @@
     if (jenisTarget === 'teman' && stafTarget) {
       var tm = stafTarget, sebelum = typeof S.diri.kesehatan === 'number' ? S.diri.kesehatan : 100;
       var adaFpT = tm.foreplayHari === S.hari;
-      S.diri.hb = 0; S.diri.stamina = Math.max(100, g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100); tm.hb = 0; tm.hubungan = Math.min(100, tm.hubungan + (adaFpT ? 14 : 8));
+      S.diri.hb = 0; S.diri.stamina = Math.max(100, g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100); tm.hb = (tm.peran === 'istri') ? 51 : 0; tm.hubungan = Math.min(100, tm.hubungan + (adaFpT ? 14 : 8));
       tm.perasaan = Math.min(100, (tm.perasaan == null ? 50 : tm.perasaan) + (adaFpT ? 30 : 18));
       tm.foreplayHari = -1;
       if (!pakaiKondom) S.diri.kesehatan = Math.max(10, Math.round(sebelum - 8));
@@ -3084,7 +3091,7 @@
     S.diri.hb = 0;
     S.diri.stamina = Math.max(100, g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100);
     p.bahagia = 100;
-    p.hb = 0;
+    p.hb = (p.peran === 'istri') ? 51 : 0;
     p.perasaan = adaFp ? 100 : Math.min(100, (p.perasaan == null ? 75 : p.perasaan) + 18);
     p.foreplayHari = -1;
     if (jenisTarget === 'pasangan') { g.KK_TEMAN.resetTolak(S, p.id); p.ketahuan = null; }
@@ -3333,7 +3340,7 @@
     if (pas) {
       pas.bahagia = 100;
       pas.perasaan = 100;
-      if (aksiId === 'layani') pas.hb = 0;
+      if (aksiId === 'layani') pas.hb = (pas.peran === 'istri') ? 51 : 0;
     }
     S.diri.stamina = Math.max(100, g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100);
     S.diri.kesehatan = Math.min(100, (S.diri.kesehatan || 85) + 12);
@@ -3423,6 +3430,7 @@
   }
   function cuciBajuSendiri(S) {
     if (!S || !S.diri) return 'Data karakter belum siap.';
+    if (istriUrusRumah(S)) return 'Cucian rumah sudah diurus istrimu. Kamu tidak perlu mencuci.';
     if (S.diri.posisi !== 'kos') return 'Pulang ke rumah/kos dulu untuk mencuci baju.';
     var kotor = S.bajuKotor || 0;
     if (kotor <= 0) return 'Semua pakaianmu sudah bersih dan wangi!';
@@ -3445,6 +3453,7 @@
   }
   function laundryKiloan(S) {
     if (!S || !S.diri) return 'Data karakter belum siap.';
+    if (istriUrusRumah(S)) return 'Cucian rumah sudah diurus istrimu. Tidak perlu ke laundry.';
     var kotor = S.bajuKotor || 0;
     if (kotor <= 0) return 'Tidak ada tumpukan baju kotor untuk dibawa ke laundry.';
     var kg = Math.max(2, Math.ceil(kotor * 0.7));
@@ -4058,7 +4067,11 @@
       }
     }
     /* P87 (Ide #2): Tumpukan baju kotor harian + dampak jika terlalu banyak belum dicuci */
-    S.bajuKotor = Math.min(12, (S.bajuKotor || 0) + 1);
+    if (istriUrusRumah(S)) {
+      S.bajuKotor = 0;
+      var kbI = siapkanKebutuhanRumah(S);
+      ['galon', 'lpg', 'sabun', 'deterjen'].forEach(function (k) { if ((kbI[k] || 0) < 8) kbI[k] = 12; }); /* istri belanja pokok rumah tangga */
+    } else S.bajuKotor = Math.min(12, (S.bajuKotor || 0) + 1);
     if (S.bajuKotor >= 5) {
       S.diri.kebersihan = Math.max(10, (S.diri.kebersihan || 70) - 6);
       kabar.push('🧺 Baju kotormu sudah menumpuk (' + S.bajuKotor + ' stel)! Cuci sendiri di rumah atau antar ke Laundry Kiloan agar penampilan tetap bersih.');
@@ -5057,7 +5070,7 @@
   function ramah(S) { var d = S.diri; return d ? 4.4 - (d.stamina < 25 ? 1.2 : 0) - (d.kenyang < 15 || d.minum < 15 ? 0.5 : 0) - (d.sakit ? 0.6 : 0) : 4.4; }
   function lambat(S) { var d = S.diri; return d && (d.stamina < 20 || d.sakit) ? 2 : 1; }
 
-  g.KK_DIRI = { beli: beli, hargaItem: hargaItem, hargaGofood: hargaGofood, diskonToko: diskonToko, hargaToko: hargaToko, siapkan: siapkan, jalan: jalan, makan: makan, ibadah: ibadah, POLA_ROKOK: POLA_ROKOK, aturPolaRokok: aturPolaRokok, setRokokTetap: setRokokTetap, toggleAutoBeliRokok: toggleAutoBeliRokok, daftarRokok: daftarRokok, beliRokok: beliRokok, merokok: merokok, totalBatangRokok: totalBatangRokok, efekHp: efekHp, efekRumah: efekRumah, efekKomputer: efekKomputer, jalankanHobi: jalankanHobi, rincianListrikRumah: rincianListrikRumah, cekKiriman: cekKiriman, istirahat: istirahat, bolehTidurSekarang: bolehTidurSekarang, tidur: tidur, daftarAnak: daftarAnak, anakDewasaTerdekat: anakDewasaTerdekat, teruskanKeAnakManual: teruskanKeAnakManual, prosesKematianPemain: prosesKematianPemain,
+  g.KK_DIRI = { istriUrusRumah: istriUrusRumah, beli: beli, hargaItem: hargaItem, hargaGofood: hargaGofood, diskonToko: diskonToko, hargaToko: hargaToko, siapkan: siapkan, jalan: jalan, makan: makan, ibadah: ibadah, POLA_ROKOK: POLA_ROKOK, aturPolaRokok: aturPolaRokok, setRokokTetap: setRokokTetap, toggleAutoBeliRokok: toggleAutoBeliRokok, daftarRokok: daftarRokok, beliRokok: beliRokok, merokok: merokok, totalBatangRokok: totalBatangRokok, efekHp: efekHp, efekRumah: efekRumah, efekKomputer: efekKomputer, jalankanHobi: jalankanHobi, rincianListrikRumah: rincianListrikRumah, cekKiriman: cekKiriman, istirahat: istirahat, bolehTidurSekarang: bolehTidurSekarang, tidur: tidur, daftarAnak: daftarAnak, anakDewasaTerdekat: anakDewasaTerdekat, teruskanKeAnakManual: teruskanKeAnakManual, prosesKematianPemain: prosesKematianPemain,
     beliBarang: beliBarang, infoUmurBarang: infoUmurBarang, nilaiJualBarang: nilaiJualBarang, jualBarang: jualBarang, uninstalBarang: uninstalBarang, instalBarangGudang: instalBarangGudang,
     siapkanButterfly: siapkanButterfly, siapkanRiwayatHb: siapkanRiwayatHb, catatRiwayatHb: catatRiwayatHb, obatiIms: obatiIms,
     cekPengkhianatanTeman: cekPengkhianatanTeman, aborsiKehamilan: aborsiKehamilan,

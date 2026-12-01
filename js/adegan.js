@@ -1775,6 +1775,7 @@
   /* Karakter berdiri penuh dengan proporsi anatomis realistis (~165–170 cm = ~136–142 px pada skala 1.0) */
   function gambarKarakterRumah(x, y, gender, t, o) {
     o = o || {};
+    if (_modeAkt && !o.diRumah && o.skala && !o._boost) { o = Object.assign({}, o, { skala: o.skala * 1.4, _boost: 1 }); }
     var sk = o.skala || 1, cewek = gender === 'cewek';
     var sedangJalan = !!o.jalan;
     var ayunKaki = sedangJalan ? Math.sin(t / 140) * 6 : 0;
@@ -5362,7 +5363,27 @@
   }
 
   /* ---------- P62: Adegan Aktivitas Hidup (SPBU, Warung Makan Ramai, Masjid Sholat, Bengkel, Mall, RS, Taman, & Pesawat Wisata LN) ---------- */
+  /* P224: karakter di semua adegan aktivitas lebih besar (wajah terbaca) + inset wajah close-up yang sama persis dengan avatar pemain */
+  var _modeAkt = false;
+  function gambarInsetWajah(s, t) {
+    var tp = s.tampilan || tampilanDariNama(s.namaPemain || 'Kamu', s.gender || 'cewek', false);
+    var gd = s.gender || 'cewek', R = 27, X = W - 36, Y = Math.round(H * 0.66) + 58;
+    cx.save();
+    cx.shadowColor = 'rgba(0,0,0,.35)'; cx.shadowBlur = 8; cx.shadowOffsetY = 2;
+    cx.beginPath(); cx.arc(X, Y, R + 2.5, 0, Math.PI * 2); cx.fillStyle = '#fff'; cx.fill();
+    cx.shadowColor = 'transparent';
+    cx.beginPath(); cx.arc(X, Y, R, 0, Math.PI * 2); cx.clip();
+    var bg = cx.createLinearGradient(0, Y - R, 0, Y + R); bg.addColorStop(0, '#f7e9d4'); bg.addColorStop(1, '#e8cfa9');
+    cx.fillStyle = bg; cx.fillRect(X - R, Y - R, R * 2, R * 2);
+    gambarKarakterAnime(cx, X, Y + 146, gd, t, { skala: 2.1, tampilan: tp, baju: s.warnaBaju });
+    cx.restore();
+  }
   function gambarAktivitas(s, t) {
+    _modeAkt = true;
+    try { _gambarAktivitasInti(s, t); } finally { _modeAkt = false; }
+    gambarInsetWajah(s, t);
+  }
+  function _gambarAktivitasInti(s, t) {
     var A = s.aktAnim || { jenis: 'makan', u: 0, judul: 'Aktivitas', sub: '' };
     var u = Math.max(0, Math.min(1, A.u || 0)), m = (s.menit || 600) % 1440, gp = gelap(m);
     var tpP = s.tampilan || tampilanDariNama(s.namaPemain || 'Kamu', s.gender || 'cewek', false);

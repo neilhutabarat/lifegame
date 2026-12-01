@@ -4968,7 +4968,7 @@
     else if (nama === 'kuliahMode') { app.kuliahMode = nilai; app.pesan = ''; }
     else if (nama === 'sosmedTab') { app.sosmedTab = nilai; app.pesan = ''; }
     else if (nama === 'toggleSosmed' && NPC) {
-      var rts = NPC.toggleInstalSosmed(S, nilai);
+      var rts = window.KK_PONSEL && window.KK_PONSEL.sosmedToggle ? window.KK_PONSEL.sosmedToggle(S, nilai) : NPC.toggleInstalSosmed(S, nilai);
       hasilAksi(rts && rts.ok ? true : rts, rts && rts.ok ? rts.teks : '');
     }
     else if (nama === 'igFotoBaru' && NPC) {

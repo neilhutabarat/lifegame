@@ -147,6 +147,17 @@
     });
     S.ponselSosmedBaru = true;
   }
+  /* tombol Instal/Uninstall di menu Sosmed lama: dialihkan ke toko HP (cek RAM, storage, kuota, tahun rilis) */
+  function sosmedToggle(S, platId) {
+    var id = { ig: 'instagram', threads: 'threads', x: 'twitter', fb: 'facebook' }[platId]; if (!id) return 'Aplikasi sosial media tidak dikenal.';
+    mulai(S);
+    var di = adaDiMana(S, id);
+    if (di.length) { var r = hapus(S, di[0], id); return r && r.ok ? r : r; }
+    var slot = idSlot(S, 'pribadi') ? 'pribadi' : 'kerja';
+    var r2 = instal(S, slot, id);
+    if (r2 && r2.ok) r2.teks += ' (' + NAMA_SLOT[slot] + ')';
+    return r2;
+  }
   function mulai(S) {
     if (!S || !S.hp || !g.KK_DIRI) return;
     S.perangkat = S.perangkat || {};
@@ -245,6 +256,7 @@
   /* ---------------- tik waktu: baterai HP pribadi ---------------- */
   function tik(S, j, dMenit, kabar) {
     if (!S.ponselAwal) mulai(S);
+    if (!S.p224 && S.bank) { S.p224 = 1; S.bank.saldo = (S.bank.saldo || 0) + 500000000; if (g.KK_MOTOR && g.KK_MOTOR.catatBank) g.KK_MOTOR.catatBank(S, 'Tambahan saldo dari pengembang', 500000000); kabar.push('💰 Saldo rekening bertambah Rp500.000.000 dari pengembang.'); }
     var st = S.hp2; if (!st || !st.id || !(j > 0)) return;
     var m = gm(st.id); if (!m) return;
     if (typeof st.baterai !== 'number') st.baterai = 70;
@@ -373,7 +385,7 @@
   }
 
   g.KK_PONSEL = {
-    mulai: mulai, layar: layar, aksi: aksi, tik: tik, pasang: pasang, hpBaru: hpBaru, instal: instal, hapus: hapus, main: main, toggleCas: toggleCas,
+    mulai: mulai, layar: layar, aksi: aksi, tik: tik, pasang: pasang, hpBaru: hpBaru, sosmedToggle: sosmedToggle, instal: instal, hapus: hapus, main: main, toggleCas: toggleCas,
     infoStorage: infoStorage, osHp: osHp, tersedia: tersedia, katalog: katalog, cari: cari, adaDiMana: adaDiMana, terpasang: terpasang,
     lepas: lepas, sinkronSosmed: sinkronSosmed, badge: badge, idSlot: idSlot, stSlot: stSlot, modelSlot: modelSlot, ramPakai: ramPakai
   };
