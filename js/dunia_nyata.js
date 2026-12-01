@@ -738,6 +738,7 @@
     var R = siapkan(S);
     if ((R.jht.saldo || 0) < 100000) return 'Saldo JHT BPJS Ketenagakerjaan masih kosong (kerja kantoran dulu untuk iuran otomatis 5,7%/bulan).';
     if (S.karier && S.karier.id) return 'Klaim penuh JHT hanya bisa dilakukan saat sudah resign/habis kontrak/PHK.';
+    if (g.KK_DISTRIBUTOR && g.KK_DISTRIBUTOR.aktif(S)) return 'Klaim penuh JHT hanya bisa dilakukan saat sudah resign/habis kontrak/PHK.'; /* P215: masih supir distrik */
     var jml = Math.round(R.jht.saldo);
     R.jht.saldo = 0;
     S.bank.saldo += jml;

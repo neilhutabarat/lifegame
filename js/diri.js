@@ -2836,7 +2836,7 @@
     if (!S || !S.diri) return 'Data karakter belum siap.';
     var kesNow = Math.round(S.diri.kesehatan == null ? 100 : S.diri.kesehatan);
     if (!S.diri.sakit && kesNow >= 70) return 'Kondisi kesehatanmu masih cukup (' + kesNow + '%), belum perlu berobat ke dokter.';
-    var bpjsAktif = S.bpjs && S.bpjs.kelas > 0 && (S.bpjs.tunggakan || 0) <= 0;
+    var bpK = S.kesehatan && S.kesehatan.bpjs, bpjsAktif = !!((bpK && bpK.kelas > 0 && bpK.aktif) || (S.bpjs && S.bpjs.kelas > 0 && (S.bpjs.tunggakan || 0) <= 0)); /* P215: kartu BPJS di S.kesehatan.bpjs */
     var biaya = bpjsAktif ? 35000 : 120000;
     var by = bayarBelanja(S, biaya, 'Berobat ke Dokter / Klinik' + (bpjsAktif ? ' (BPJS)' : ''), caraBayar || 'dompet');
     if (by !== true) {
@@ -4255,7 +4255,8 @@
       }
       /* iuran bulanan BPJS Kesehatan (Kelas 1/2/3 asli) */
       var bp = S.kesehatan && S.kesehatan.bpjs;
-      if (bp && bp.kelas > 0 && BPJS_KELAS[bp.kelas] && (bp.terbayarSampai || 0) < blnBaruD) {
+      if (bp && bp.ppu) { bp.terbayarSampai = blnBaruD; bp.aktif = true; } /* P215: BPJS PPU dibayar kantor (supir distrik) */
+      else if (bp && bp.kelas > 0 && BPJS_KELAS[bp.kelas] && (bp.terbayarSampai || 0) < blnBaruD) {
         bp.terbayarSampai = blnBaruD;
         var jmlP = 1 + (S.keluarga ? S.keluarga.length : 0);
         var iuranB = BPJS_KELAS[bp.kelas].iuran * jmlP;
@@ -4281,6 +4282,7 @@
       else S.uang.dompet = Math.max(0, (S.uang.dompet || 0) - biayaIgd);
       S.diri.sakit = null; S.diri.kesehatan = 65; S.diri.stamina = 65;
       S.diri.jmlPingsan = (S.diri.jmlPingsan || 0) + 1;
+      if (g.KK_DISTRIBUTOR && g.KK_DISTRIBUTOR.tawarKlaim) g.KK_DISTRIBUTOR.tawarKlaim(S, biayaIgd, 'rawat darurat rumah sakit');
       kabar.unshift('🚑 DARURAT! Kondisimu drop & kamu dilarikan ke Rumah Sakit! Biaya perawatan ' + rp(biayaIgd) + (bpDar && bpDar.aktif ? ' (ditanggung BPJS Kelas ' + bpDar.kelas + ')' : ' (tarif Umum — aktifkan BPJS agar jauh lebih murah!)') + '.');
     }
     return kabar;
