@@ -2040,54 +2040,78 @@
     }).join('') + '</details>';
     return h;
   }
-  /* ---------- P201: supir distrik distributor rokok (dinas mingguan) ---------- */
+  /* ---------- P201–P202: supir distrik distributor (dinas mingguan) ---------- */
   function htmlKerjaDistributor() {
     var DS = window.KK_DISTRIBUTOR; if (!DS) return '';
-    var d = DS.siapkan(S), P = DS.PERUSAHAAN, tf = DS.tarif(S), h = '<h3 class="subjudul">🚛 Supir Distrik Distributor Rokok · dinas luar kota</h3>';
+    var d = DS.siapkan(S), h = '<h3 class="subjudul">🚛 Supir Distrik Distributor · dinas luar kota</h3>';
     if (!d.aktif) {
       var cek = DS.bisaLamar(S);
-      h += '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">Sen–Jum</span><span class="ki-tag">Truk Hino long chassis</span></div><b>' + esc(P.nama) + '</b><small>Supir distrik, satu truk bersama sales dan helper. Yang menurunkan dus di sub agent hanya supir. Gaji pokok ' + rupiahPendek(tf.pokok) + ' + tunjangan rumah ' + rupiahPendek(tf.rumah) + '/bulan, uang makan ' + rupiahPendek(tf.makan) + '/hari kerja, SPD ' + rupiahPendek(tf.spd) + '/hari di luar kota (dirapel ke gaji). Tidak masuk tanpa surat dokter dipotong ' + rupiahPendek(tf.potong) + '/hari. SP1–SP3 lalu PHK, SP berlaku 1 tahun.</small></div></div>';
       if (!cek.ok) return h + '<p class="catatan">' + esc(cek.ket) + '</p>';
-      return h + '<p class="catatan">' + esc(cek.pos.nama) + ' butuh supir. Pilih distrik order:</p><div class="grid-2">' + cek.pos.distrik.map(function (ds) {
-        var nSa = ds.hari.reduce(function (t, x) { return t + x.sa.reduce(function (u, s) { return u + (Array.isArray(s[2]) ? s[2][1] : s[2]); }, 0); }, 0);
-        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + ds.hariLuar + ' hari luar kota</span><span class="ki-tag">±' + nSa + ' sub agent</span></div><b>' + esc(ds.nama) + '</b><small>' + ds.hari.map(function (x, i) { return DS.HARI_NAMA[i].slice(0, 3) + ': ' + x.ket; }).map(esc).join('<br>') + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="distrib:lamar:' + ds.id + '">Lamar</button></div></div>';
+      var pilih = app.distribPerusahaan || '';
+      if (!pilih) {
+        return h + '<p class="catatan">Pilih perusahaan distributor di ' + esc(RUTE.nama(S.kota)) + ':</p><div class="grid-2">' + DS.PERUSAHAAN.map(function (P) {
+          var tf = DS.tarif(S, P);
+          return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + (P.hari === 6 ? 'Sen–Sab' : 'Sen–Jum') + '</span><span class="ki-tag">' + esc(P.induk) + '</span></div><b>' + esc(P.nama) + '</b><small>' + esc(P.produk) + ' · ' + esc(P.truk.nama) + '<br>Gaji pokok ' + rupiahPendek(tf.pokok) + (tf.rumah ? ' + rumah ' + rupiahPendek(tf.rumah) : '') + ' · makan ' + rupiahPendek(tf.makan) + '/hari · SPD ' + rupiahPendek(tf.spd) + '/hari · uang minyak ' + rupiahPendek(tf.minyak) + '/minggu · reward kuartal ' + (P.reward === 1 ? '1×' : '½×') + ' gaji pokok · THR' + (P.lembur ? ' · lembur ' + rupiahPendek(tf.lembur) + '/hari' : '') + '<br>' + esc(P.ket) + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="distrib:pilihP:' + P.id + '">Pilih</button></div></div>';
+        }).join('') + '</div>';
+      }
+      var P0 = DS.perusahaanDari(pilih), tf0 = DS.tarif(S, P0);
+      h += '<div class="kartu-item"><div><b>' + esc(P0.nama) + ' (' + esc(P0.induk) + ')</b><small>Satu truk bersama sales dan helper. Yang menurunkan dus di sub agent hanya supir. Gaji pokok ' + rupiahPendek(tf0.pokok) + (tf0.rumah ? ' + tunjangan rumah ' + rupiahPendek(tf0.rumah) + '/bulan' : '') + ', uang makan ' + rupiahPendek(tf0.makan) + '/hari kerja, SPD ' + rupiahPendek(tf0.spd) + '/hari di luar kota (dirapel ke gaji). Mangkir tanpa surat dokter dipotong ' + rupiahPendek(tf0.potong) + '/hari. SP1–SP3 lalu PHK, SP berlaku 1 tahun.</small></div><div class="ki-aksi"><button type="button" class="chip-tombol" data-aksi="distrib:pilihP:">Ganti</button></div></div>';
+      return h + '<p class="catatan">' + esc(DS.namaPos(cek.pos, P0)) + ' butuh supir. Pilih distrik order:</p><div class="grid-2">' + cek.pos.distrik.map(function (x) {
+        var ds = DS.distrikUntuk(cek.pos, x.id, P0), nSa = ds.hari.reduce(function (t, y) { return t + y.sa.reduce(function (u, s) { return u + (Array.isArray(s[2]) ? s[2][1] : s[2]); }, 0); }, 0);
+        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + ds.hariLuar + ' hari luar kota</span><span class="ki-tag">±' + nSa + ' sub agent</span></div><b>' + esc(ds.nama) + '</b><small>' + ds.hari.map(function (y, i) { return DS.HARI_NAMA[i].slice(0, 3) + ': ' + y.ket; }).map(esc).join('<br>') + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="distrib:lamar:' + P0.id + ':' + ds.id + '">Lamar</button></div></div>';
       }).join('') + '</div>';
     }
-    var p = DS.pos(S), ds = DS.distrik(S), w = DS.minggu(S), sp = DS.spAktif(S), b = DS.bulanIni(S);
-    h += '<div class="kartu-hero" style="background:linear-gradient(135deg,#7f1d1d,#b91c1c)"><small>' + esc(P.nama) + ' · ' + esc(p.nama) + ' · ' + esc(DS.TRUK.nama) + '</small><b>' + esc(ds.nama) + '</b><small>Gaji pokok ' + rupiahPendek(tf.pokok) + ' + rumah ' + rupiahPendek(tf.rumah) + ' · bulan ini: hadir ' + Object.keys(b.hadir).length + ' hari, SPD ' + Object.keys(b.spd).length + ' hari' + (b.potong ? ', potongan ' + rupiahPendek(b.potong) : '') + (b.ganti ? ', ganti selisih ' + rupiahPendek(b.ganti) : '') + ' · ' + (sp ? '⚠️ SP' + sp.lv + ' aktif sampai ' + namaTanggal(sp.hari + 365) : 'tanpa SP') + ' · kru: ' + esc(d.kru.sales) + ' (sales), ' + esc(d.kru.helper) + ' (helper)</small></div>';
-    var aksi = [];
-    if (d.fase) aksi.push('<small>Sedang ' + (d.fase.jenis === 'muat' ? 'memuat barang' : d.fase.jenis === 'closing' ? 'closing' : 'menurunkan dus') + '...</small>');
+    var P = DS.perusahaan(S), tf = DS.tarif(S), p = DS.pos(S), ds = DS.distrik(S), w = DS.minggu(S), sp = DS.spAktif(S), b = DS.bulanIni(S), q = DS.infoKuartal(S);
+    var angkaQ = function (x) { return q.batang ? Math.round(x * DS.BATANG_PER_DUS).toLocaleString('id-ID') + ' batang' : Math.round(x).toLocaleString('id-ID') + ' dus'; };
+    h += '<div class="kartu-hero" style="background:linear-gradient(135deg,#7f1d1d,#b91c1c)"><small>' + esc(P.nama) + ' (' + esc(P.induk) + ') · ' + esc(DS.namaPosKu(S)) + ' · ' + esc(P.truk.nama) + '</small><b>' + esc(ds.nama) + '</b><small>Gaji pokok ' + rupiahPendek(tf.pokok) + (tf.rumah ? ' + rumah ' + rupiahPendek(tf.rumah) : '') + ' · bulan ini: hadir ' + Object.keys(b.hadir).length + ' hari, SPD ' + Object.keys(b.spd).length + ' hari' + (b.lembur ? ', lembur ' + rupiahPendek(b.lembur) : '') + (b.potong ? ', potongan ' + rupiahPendek(b.potong) : '') + (b.ganti ? ', ganti rugi ' + rupiahPendek(b.ganti) : '') + ' · ' + (sp ? '⚠️ SP' + sp.lv + ' aktif sampai ' + namaTanggal(sp.hari + 365) : 'tanpa SP') + ' · kru: ' + esc(d.kru.sales) + ' (sales), ' + esc(d.kru.helper) + ' (helper)</small></div>';
+    h += '<div class="kartu-item"><div><b>📊 Penjualan ' + esc(DS.namaPosKu(S)) + ' kuartal ' + esc(q.kunci) + ': ' + (q.target ? (Math.floor(q.pct * 1000) / 10).toLocaleString('id-ID') + '%' : 'belum ada data') + '</b><small>' + (q.target ? angkaQ(q.real) + ' dari target ' + angkaQ(q.target) + ' (' + q.minggu + ' minggu). ' : '') + 'Tembus 100% (bisa sampai 115%) = reward ' + (P.reward === 1 ? '1×' : '½×') + ' gaji pokok, hangus bila masih ada SP.</small></div></div>';
+    var aksi = [], lb = d.lembur;
+    if (lb && lb.status === 'tawar' && S.hari <= lb.sabtu) aksi.push('<small>📞 Tawaran lembur ambil barang ke ' + esc(DS.posAo().nama) + ' Sabtu ' + esc(namaTanggal(lb.sabtu)) + ' (' + rupiahPendek(tf.lembur) + '/hari + SPD).</small>', tombolDs('lembur:ya', '👍 Terima lembur'), '<button type="button" class="chip-tombol" data-aksi="distrib:lembur:tidak">Tolak</button>');
+    if (lb && lb.status === 'terima') aksi.push('<small>Lembur Sabtu ' + esc(namaTanggal(lb.sabtu)) + ': datang ke POS pukul 06.00–12.00.</small>');
+    if (d.fase) aksi.push('<small>Sedang ' + ({ muat: 'memuat barang', closing: 'closing', isi: 'mengisi solar', muatAo: 'memuat stok di Pontianak', bongkarPos: 'membongkar stok' }[d.fase.jenis] || 'menurunkan dus') + '...</small>');
     else if (DS.bersamaTruk(S) || DS.diPos(S)) {
-      var lok = w && !w.selesai ? w.lok : { jenis: 'pos' }, st = DS.stopIni(S), m = Math.floor(S.menit) % 1440;
+      var lok = w && !w.selesai ? w.lok : { jenis: 'pos' }, st = DS.stopIni(S), m = Math.floor(S.menit) % 1440, lembur = DS.lemburAktif(S);
       if (DS.diPos(S)) {
-        if (w && !w.selesai && !w.muat) aksi.push(tombolDs('muat', '📦 Muat ' + w.dus + ' dus ke truk (±1 jam)'));
-        if (w && w.berangkat && !w.selesai) aksi.push(tombolDs('closing', '🧾 Closing (setor nota, hitung sisa)'));
-        if ((!w || w.selesai) && [5, 6, 0].indexOf(DS.dow(S.hari)) >= 0) aksi.push(tombolDs('muatAwal', '📦 Muat untuk Senin depan'));
+        if (w && !w.selesai && !w.muat && !lembur) aksi.push(tombolDs('muat', '📦 Muat ' + w.dus + ' dus ke truk (±1 jam)'));
+        if (lembur && w.muat && !w.selesai) aksi.push(tombolDs('bongkarPos', '📦 Bongkar stok lembur ke gudang (±1 jam)'));
+        if (w && w.berangkat && !w.selesai && !lembur) {
+          var erC = DS.bolehClosing(S);
+          if (erC) aksi.push('<small>' + esc(erC) + '</small>');
+          else if (w.selisihSlop > 0) aksi.push('<small>Hitung sisa barang: kurang ' + w.selisihSlop + ' ' + esc(P.unit) + ' (' + esc(P.isiUnit) + ').</small>', tombolDs('closing:lapor', '🧾 Closing, laporkan selisih'), '<button type="button" class="chip-tombol" data-aksi="distrib:closing:tutup">🤫 Tutup selisih diam-diam (beli ' + w.selisihSlop + ' ' + esc(P.unit) + ' ±' + rupiahPendek(w.selisihSlop * DS.hargaUnit(S, P) * 1.12) + ')</button>');
+          else aksi.push(tombolDs('closing:lapor', '🧾 Closing (setor nota, hitung sisa)'));
+        }
+        if ((!w || w.selesai) && [DS.nHari(S), 6, 0].indexOf(DS.dow(S.hari)) >= 0 && !(lb && (lb.status === 'terima' || lb.status === 'jalan'))) aksi.push(tombolDs('muatAwal', '📦 Muat untuk Senin depan'));
       }
+      if (lembur && DS.diAo(S) && !w.muat) aksi.push(tombolDs('muatAo', '📦 Muat stok POS di gudang AO (±1,5 jam)'));
       if (st && st.status === 'belum') {
-        var buka = m >= DS.SA_BUKA && m <= DS.SA_TUTUP;
-        if (buka) { aksi.push(tombolDs('bongkar:cek', '📦 Turunkan & cek nota (' + st.dus + ' dus, ±' + (st.dus * 3 + 25) + ' mnt)')); aksi.push(tombolDs('bongkar:cepat', '⚡ Turunkan cepat (±' + (st.dus * 2 + 12) + ' mnt, risiko selisih)')); }
+        if (m >= DS.SA_BUKA && m <= DS.SA_TUTUP) { aksi.push(tombolDs('bongkar:cek', '📦 Turunkan & cek nota (' + st.dus + ' dus, ±' + (st.dus * 3 + 25) + ' mnt)')); aksi.push(tombolDs('bongkar:cepat', '⚡ Turunkan cepat (±' + (st.dus * 2 + 12) + ' mnt, risiko selisih)')); }
         else aksi.push('<small>' + esc(st.nama) + ' tutup (buka 07.00–20.30).</small>');
       }
-      if (lok.jenis === 'inap' && DS.bersamaTruk(S)) {
-        aksi.push(tombolDs('tidur:losmen', '🛏️ Tidur di losmen (ditanggung kantor)'));
-        aksi.push(tombolDs('tidur:hotel', '🏨 Tidur di hotel (' + rupiahPendek(DS.nilai(S, DS.HOTEL)) + ', lebih nyenyak)'));
-      }
-      if (w && w.muat && !w.selesai && DS.bersamaTruk(S)) aksi = aksi.concat(pilihanJalanDs());
+      if (lok.jenis === 'inap' && DS.bersamaTruk(S)) { aksi.push(tombolDs('tidur:losmen', '🛏️ Tidur di losmen (ditanggung kantor)')); aksi.push(tombolDs('tidur:hotel', '🏨 Tidur di hotel (' + rupiahPendek(DS.nilai(S, DS.HOTEL)) + ', lebih nyenyak)')); }
+      if (w && !w.selesai && (w.muat || lembur) && DS.bersamaTruk(S)) aksi = aksi.concat(pilihanJalanDs());
     } else {
       var er = DS.cekKePos(S);
-      aksi.push(er ? '<small>' + esc(er) + '</small>' : tombolDs('pos', '🚛 Berangkat ke ' + p.nama));
+      aksi.push(er ? '<small>' + esc(er) + '</small>' : tombolDs('pos', '🚛 Berangkat ke ' + DS.namaPosKu(S)));
       if (!er) aksi.push('<small>Jam masuk POS 06.00–' + (DS.dow(S.hari) === 1 ? '12.00 (Senin muat)' : '10.00') + '.</small>');
     }
-    h += '<div class="kartu-item"><div><b>' + (w && !w.selesai ? 'Minggu ' + namaTanggal(w.senin) + ' · ' + (w.stops.length - DS.stopSisa(S).length) + '/' + w.stops.length + ' sub agent' + (w.selisihSlop ? ' · selisih ' + w.selisihSlop + ' slop' : '') : 'Belum ada minggu dinas berjalan') + '</b><small>' + (w && !w.selesai ? (w.muat ? (w.berangkat ? 'Sedang dinas.' : 'Truk termuat, siap berangkat.') : 'Truk belum dimuat.') : 'Senin datang ke POS pukul 06.00–12.00 untuk muat dan berangkat.') + '</small><div class="chip-baris" style="flex-wrap:wrap;margin-top:6px">' + aksi.join('') + '</div></div></div>';
-    if (w && !w.selesai) {
+    var judulW = w && !w.selesai ? (w.jenis === 'lembur' ? 'Lembur ambil barang ' + namaTanggal(w.senin) : 'Minggu ' + namaTanggal(w.senin) + ' · ' + (w.stops.length - DS.stopSisa(S).length) + '/' + w.stops.length + ' sub agent' + (w.selisihSlop ? ' · selisih ' + w.selisihSlop + ' ' + P.unit : '')) : 'Belum ada minggu dinas berjalan';
+    h += '<div class="kartu-item"><div><b>' + esc(judulW) + '</b><small>' + (w && !w.selesai ? (w.jenis === 'lembur' ? (w.muat ? w.dus + ' dus stok di truk, bawa ke POS.' : 'Bawa truk kosong ke ' + DS.posAo().nama + '.') : w.muat ? (w.berangkat ? 'Sedang dinas.' : 'Truk termuat, siap berangkat.') : 'Truk belum dimuat.') : 'Senin datang ke POS pukul 06.00–12.00 untuk muat dan berangkat.') + '</small><div class="chip-baris" style="flex-wrap:wrap;margin-top:6px">' + aksi.join('') + '</div></div></div>';
+    /* truk, solar, uang minyak, SPBU */
+    if (w && !w.selesai && DS.bersamaTruk(S)) {
+      var sb = DS.infoSpbu(S), M = w.minyak;
+      h += '<div class="kartu-item"><div><b>⛽ Solar truk ' + Math.round(d.truk.bbm) + '/' + DS.TANGKI + ' L · uang minyak ' + (M ? rupiahPendek(M.saldo) + ' dari ' + rupiahPendek(M.awal) + ' (' + M.nota.length + ' nota)' : 'diterima saat berangkat') + '</b><small>' + (sb ? esc(sb.nama) + ' · operator ' + esc(sb.operator) + ' (keakraban ' + sb.akrab + '/100) · Bio Solar ' + rupiah(sb.solar) + '/L, Dex ' + rupiah(sb.dex) + '/L' : '') + (M && M.markup ? ' · uang main nota minggu ini ' + rupiahPendek(M.markup) : '') + '</small><div class="chip-baris" style="flex-wrap:wrap;margin-top:6px">' +
+        (sb && sb.kosong >= 5 && !d.fase ? tombolDs('isi:jujur', '⛽ Isi penuh ' + sb.kosong + ' L (nota jujur)') + (sb.akrab >= 50 ? '<button type="button" class="chip-tombol" data-aksi="distrib:isi:dex">🧾 Isi Bio Solar, nota Dex</button><button type="button" class="chip-tombol" data-aksi="distrib:isi:liter">🧾 Isi, nota liter +20%</button>' : '') : '') +
+        (sb ? '<button type="button" class="chip-tombol" data-aksi="distrib:traktir">☕ Traktir ' + esc(sb.operator) + ' (' + rupiahPendek(DS.nilai(S, 25000, 500)) + ')</button>' : '') + '</div></div></div>';
+    }
+    if (w && !w.selesai && w.jenis !== 'lembur') {
       h += '<details open><summary>Jadwal distrik minggu ini</summary>' + ds.hari.map(function (hr, i) {
-        var list = w.stops.filter(function (x) { return x.hari === i; }), inap = hr.inap ? DS.namaInap(hr.inap[1]) + ' ' + DS.namaKec(hr.inap[0], hr.inap[1]) : p.nama;
+        var list = w.stops.filter(function (x) { return x.hari === i; }), inap = hr.inap ? DS.namaInap(hr.inap[1]) + ' ' + DS.namaKec(hr.inap[0], hr.inap[1]) : DS.namaPosKu(S);
         return '<div class="kartu-item' + (DS.hariKeMinggu(S) === i ? '' : ' redup') + '"><div><div class="ki-top"><span class="ki-tag">' + DS.HARI_NAMA[i] + '</span>' + (hr.spd ? '<span class="ki-tag">SPD</span>' : '<span class="ki-tag">dalam kota</span>') + '<span class="ki-tag">🛏️ ' + esc(inap) + '</span></div><small>' + esc(hr.ket) + '</small>' +
           (list.length ? '<small>' + list.map(function (x) { return (x.status === 'selesai' ? '✅ ' : '⏳ ') + esc(x.nama) + ' · ' + esc(x.desa) + ' · ' + x.dus + ' dus'; }).join('<br>') + '</small>' : '') + '</div></div>';
       }).join('') + '</details>';
     }
-    if (d.slip) h += '<p class="catatan">Slip gaji ' + esc(d.slip.bulan) + ': ' + rupiahPendek(d.slip.total) + ' (pokok ' + rupiahPendek(d.slip.pokok) + ', rumah ' + rupiahPendek(d.slip.rumah) + ', makan ' + rupiahPendek(d.slip.makan) + ', SPD ' + rupiahPendek(d.slip.spd) + (d.slip.potong ? ', potongan ' + rupiahPendek(d.slip.potong) : '') + (d.slip.ganti ? ', ganti ' + rupiahPendek(d.slip.ganti) : '') + ').</p>';
+    if (d.slip) h += '<p class="catatan">Slip gaji ' + esc(d.slip.bulan) + ': ' + rupiahPendek(d.slip.total) + ' (pokok ' + rupiahPendek(d.slip.pokok) + (d.slip.rumah ? ', rumah ' + rupiahPendek(d.slip.rumah) : '') + ', makan ' + rupiahPendek(d.slip.makan) + ', SPD ' + rupiahPendek(d.slip.spd) + (d.slip.lembur ? ', lembur ' + rupiahPendek(d.slip.lembur) : '') + (d.slip.potong ? ', potongan ' + rupiahPendek(d.slip.potong) : '') + (d.slip.ganti ? ', ganti ' + rupiahPendek(d.slip.ganti) : '') + ').</p>';
+    if ((d.riwayatKuartal || []).length) h += '<p class="catatan">Kuartal: ' + d.riwayatKuartal.slice(0, 4).map(function (x) { return x.kunci + ' ' + (Math.floor(x.pct * 1000) / 10) + '%' + (x.reward ? ' (reward ' + rupiahPendek(x.reward) + ')' : ''); }).map(esc).join(' · ') + '</p>';
     if ((d.sp || []).length) h += '<p class="catatan">Riwayat SP: ' + d.sp.map(function (x) { return 'SP' + x.lv + ' ' + namaTanggal(x.hari) + ' (' + x.alasan + ')'; }).map(esc).join('; ') + '</p>';
     h += '<div class="chip-baris"><button type="button" class="chip-tombol bahaya-kecil" data-aksi="distrib:resign">Resign dari ' + esc(P.singkat) + '</button></div>';
     return h;
@@ -2095,28 +2119,42 @@
   function tombolDs(v, label) { return '<button type="button" class="chip-tombol pilih" data-aksi="distrib:' + v + '">' + esc(label) + '</button>'; }
   /* saran tujuan berikutnya: sub agent hari ini dulu (terdekat), lalu penginapan hari ini, lalu POS */
   function saranDistrib() {
-    var DS = window.KK_DISTRIBUTOR, w = DS && DS.minggu(S); if (!w || w.selesai || !w.muat) return null;
-    var hi = DS.hariKeMinggu(S), lp = OJEK.lokasiSekarang ? OJEK.lokasiSekarang(S) : null, WL = window.KK_WILAYAH, m = Math.floor(S.menit) % 1440;
+    var DS = window.KK_DISTRIBUTOR, w = DS && DS.minggu(S); if (!w || w.selesai) return null;
+    var m = Math.floor(S.menit) % 1440;
+    if (w.jenis === 'lembur') {
+      if (!w.muat) return DS.diAo(S) ? null : { v: 'ao', label: 'gudang ' + DS.posAo().nama };
+      if (w.lok.jenis === 'pos') return null;
+      if (w.lok.jenis !== 'inap' && m >= 17 * 60) return { v: 'inap:' + DS.posAo().kec, label: 'penginapan Pontianak' };
+      return m >= 4 * 60 && m < 17 * 60 || w.lok.jenis !== 'inap' ? { v: 'pos', label: DS.namaPosKu(S) } : null;
+    }
+    if (!w.muat) return null;
+    var hi = DS.hariKeMinggu(S), lp = OJEK.lokasiSekarang ? OJEK.lokasiSekarang(S) : null, WL = window.KK_WILAYAH;
     function jarak(st) { var t = WL.cariTitik(st.kab, st.kec, st.desa); return (lp && t ? WL.jarakKm(lp, t) : 0) + (st.ekstra || 0); }
     var sisa = DS.stopSisa(S), hariIni = sisa.filter(function (x) { return x.hari <= hi; }).sort(function (a, b) { return jarak(a) - jarak(b); });
     var stNow = DS.stopIni(S); if (stNow && stNow.status === 'belum') { if (m < DS.SA_BUKA) return null; hariIni = hariIni.filter(function (x) { return x.id !== stNow.id; }); }
     if (hariIni.length && m < DS.SA_TUTUP - 30) return { v: 'sa:' + hariIni[0].id, label: hariIni[0].nama + ' (' + Math.round(jarak(hariIni[0])) + ' km)' };
     var ip = DS.inapHari(S, hi);
     if (ip && !(w.lok.jenis === 'inap' && w.lok.kec === ip.kec)) return { v: 'inap:' + ip.kec, label: 'penginapan ' + DS.namaKec(ip.kab, ip.kec) };
-    if (!ip && w.lok.jenis !== 'pos') return { v: 'pos', label: DS.pos(S).nama };
+    if (!ip && w.lok.jenis !== 'pos') return { v: 'pos', label: DS.namaPosKu(S) };
     return null;
   }
   function pilihanJalanDs() {
     var DS = window.KK_DISTRIBUTOR, w = DS.minggu(S), out = [], sr = saranDistrib(), lp = OJEK.lokasiSekarang ? OJEK.lokasiSekarang(S) : null, WL = window.KK_WILAYAH;
     if (sr) out.push(tombolDs('jalan:' + sr.v, '🚛 Lanjut ke ' + sr.label));
     var sudah = {}; if (sr) sudah[sr.v] = 1;
+    if (w.jenis === 'lembur') {
+      if (!sudah.ao && !w.muat && !DS.diAo(S)) out.push('<button type="button" class="chip-tombol" data-aksi="distrib:jalan:ao">🏢 Ke gudang ' + esc(DS.posAo().nama) + '</button>');
+      if (!sudah.pos && w.lok.jenis !== 'pos' && w.muat) out.push('<button type="button" class="chip-tombol" data-aksi="distrib:jalan:pos">🏢 ' + esc('Pulang ke ' + DS.namaPosKu(S)) + '</button>');
+      var ipL = 'inap:' + DS.posAo().kec; if (!sudah[ipL] && w.lok.jenis !== 'inap' && !DS.diPos(S)) out.push('<button type="button" class="chip-tombol" data-aksi="distrib:jalan:' + ipL + '">🛏️ Ke penginapan Pontianak</button>');
+      return out;
+    }
     var hiN = DS.hariKeMinggu(S);
     DS.stopSisa(S).filter(function (x) { return x.hari <= hiN; }).map(function (x) { var t = WL.cariTitik(x.kab, x.kec, x.desa); return { x: x, km: (lp && t ? WL.jarakKm(lp, t) : 0) + (x.ekstra || 0) }; }).sort(function (a, b) { return a.x.hari - b.x.hari || a.km - b.km; }).slice(0, 6).forEach(function (o) {
       var v = 'sa:' + o.x.id; if (sudah[v] || (DS.stopIni(S) && DS.stopIni(S).id === o.x.id)) return; sudah[v] = 1;
       out.push('<button type="button" class="chip-tombol" data-aksi="distrib:jalan:' + v + '">' + esc(o.x.nama + ' · ' + o.x.desa + ' (' + DS.HARI_NAMA[o.x.hari].slice(0, 3) + ', ' + Math.round(o.km) + ' km)') + '</button>');
     });
     DS.daftarInap(S).forEach(function (ip) { var v = 'inap:' + ip.kec; if (sudah[v] || (w.lok.jenis === 'inap' && w.lok.kec === ip.kec)) return; out.push('<button type="button" class="chip-tombol" data-aksi="distrib:jalan:' + v + '">🛏️ ' + esc('Ke penginapan ' + DS.namaKec(ip.kab, ip.kec)) + '</button>'); });
-    if (!sudah.pos && w.lok.jenis !== 'pos') out.push('<button type="button" class="chip-tombol" data-aksi="distrib:jalan:pos">🏢 ' + esc('Pulang ke ' + DS.pos(S).nama) + '</button>');
+    if (!sudah.pos && w.lok.jenis !== 'pos') out.push('<button type="button" class="chip-tombol" data-aksi="distrib:jalan:pos">🏢 ' + esc('Pulang ke ' + DS.namaPosKu(S)) + '</button>');
     return out;
   }
   function aksiDistrib(nilai) {
@@ -2129,15 +2167,21 @@
       toast(teks || 'Tidak bisa sekarang.', ok ? 3400 : 2600);
     }
     function mulaiFase(r) { if (!r || !r.ok) return hasil(r); tutupLembar(); simpan(); perbaruiHUD(true); perbaruiAksi(); toast(r.teks, 3400); }
-    if (cmd !== 'lamar' && cmd !== 'resign' && sedangAnimasi()) return toast('Tunggu aktivitas atau perjalanan saat ini selesai dulu.', 1800);
-    if (cmd === 'lamar') return hasil(DS.lamar(S, arg));
+    if (cmd === 'pilihP') { app.distribPerusahaan = arg; app.pesan = ''; return bukaHP(app.nama || 'karier'); }
+    if (cmd !== 'lamar' && cmd !== 'resign' && cmd !== 'lembur' && cmd !== 'traktir' && sedangAnimasi()) return toast('Tunggu aktivitas atau perjalanan saat ini selesai dulu.', 1800);
+    if (cmd === 'lamar') { var rl = DS.lamar(S, arg); if (rl && rl.ok) app.distribPerusahaan = ''; return hasil(rl); }
     if (cmd === 'resign') return hasil(DS.resign(S));
+    if (cmd === 'lembur') return hasil(DS.jawabLembur(S, arg === 'ya'));
+    if (cmd === 'traktir') return hasil(DS.traktir(S));
     if (cmd === 'pos') return mulaiKePos();
     if (cmd === 'tunggu') { var mT = Math.floor(S.menit) % 1440; if (mT < DS.SA_BUKA) { tutupLembar(); lompatWaktu(DS.SA_BUKA - mT); simpan(); perbaruiHUD(true); perbaruiAksi(); toast('⏳ Menunggu sampai pukul 07.00 di depan sub agent.', 2400); } return; }
     if (cmd === 'muat') return mulaiFase(DS.mulaiMuat(S));
     if (cmd === 'muatAwal') return mulaiFase(DS.muatAwal(S));
-    if (cmd === 'closing') return mulaiFase(DS.mulaiClosing(S));
+    if (cmd === 'muatAo') return mulaiFase(DS.mulaiMuatAo(S));
+    if (cmd === 'bongkarPos') return mulaiFase(DS.mulaiBongkarPos(S));
+    if (cmd === 'closing') return mulaiFase(DS.mulaiClosing(S, arg || 'lapor'));
     if (cmd === 'bongkar') return mulaiFase(DS.mulaiBongkar(S, arg === 'cepat'));
+    if (cmd === 'isi') return mulaiFase(DS.mulaiIsi(S, arg || 'jujur'));
     if (cmd === 'jalan') {
       var rj = DS.jalan(S, arg); if (!rj || !rj.ok) return hasil(rj);
       if (rj.langsung) return hasil(rj);
@@ -2176,16 +2220,16 @@
     tutupLembar();
     if ($('kerja-btn')) $('kerja-btn').hidden = true;
     S.diri.posisi = 'kedai';
-    S.transit = { ke: 'distribPos', tujuanNama: DS.pos(S).nama, asalTitik: asal, tujuanTitik: tuj, total: menit, sisa: menit, km: Math.round(km * 10) / 10, ket: ket, kabar: [], kend: kend, bbmTarget: bbmTarget, bbmSisa: bbmDipakai, mult: 3 };
+    S.transit = { ke: 'distribPos', tujuanNama: DS.namaPosKu(S), asalTitik: asal, tujuanTitik: tuj, total: menit, sisa: menit, km: Math.round(km * 10) / 10, ket: ket, kabar: [], kend: kend, bbmTarget: bbmTarget, bbmSisa: bbmDipakai, mult: 3 };
     if (SUARA) SUARA.bunyi('motor');
     simpan(); perbaruiAksi(); perbaruiHUD(true);
-    toast('🚛 Berangkat ke ' + DS.pos(S).nama + ' (' + Math.round(km * 10) / 10 + ' km · ' + ket + ')...', 2600);
+    toast('🚛 Berangkat ke ' + DS.namaPosKu(S) + ' (' + Math.round(km * 10) / 10 + ' km · ' + ket + ')...', 2600);
   }
   function selesaiFaseDistrib() {
     var DS = window.KK_DISTRIBUTOR, f = DS && DS.fase(S); if (!f) return;
-    var tx = f.jenis === 'muat' ? DS.selesaiMuat(S) : f.jenis === 'closing' ? DS.selesaiClosing(S) : DS.selesaiBongkar(S);
+    var rs = DS.selesaiFase(S), tx = rs.teks;
     simpan(); perbaruiAksi(); perbaruiHUD(true);
-    if (f.jenis === 'closing') bukaLembar('kabar', kepala('🧾 Closing distrik', namaTanggal(S.hari, true)) + '<p style="margin:6px 0 12px">' + esc(tx) + '</p><button type="button" class="kartu-item" data-tutup style="text-align:left;cursor:pointer"><div><b>OK</b></div></button>');
+    if (f.jenis === 'closing' || f.jenis === 'bongkarPos') bukaLembar('kabar', kepala(f.jenis === 'closing' ? '🧾 Closing distrik' : '📦 Lembur selesai', namaTanggal(S.hari, true)) + '<p style="margin:6px 0 12px">' + esc(tx) + '</p><button type="button" class="kartu-item" data-tutup style="text-align:left;cursor:pointer"><div><b>OK</b></div></button>');
     else toast(tx, 4800);
   }
   /* status singkat untuk tombol pil kerja: { teks, v } */
@@ -2193,19 +2237,33 @@
     var DS = window.KK_DISTRIBUTOR; if (!DS || !DS.aktif(S)) return null;
     var d = DS.siapkan(S), w = DS.minggu(S), m = Math.floor(S.menit) % 1440, dw = DS.dow(S.hari);
     if (d.fase) return null;
+    if (d.lembur && d.lembur.status === 'tawar' && S.hari <= d.lembur.sabtu) return { teks: '📞 Tawaran lembur ambil barang Sabtu ini', v: 'buka' };
+    if (d.lembur && d.lembur.status === 'terima' && S.hari === d.lembur.sabtu && !DS.diPos(S) && m >= 330 && m < 720 && !DS.cekKePos(S)) return { teks: '🚛 Berangkat ke POS (lembur ambil barang)', v: 'pos' };
     if (DS.diPos(S)) {
-      if (w && !w.selesai && !w.muat && dw === 1) return { teks: '📦 Muat ' + w.dus + ' dus ke truk Hino', v: 'muat' };
-      if (w && w.berangkat && !w.selesai && !DS.stopSisa(S).length) return { teks: '🧾 Closing di ' + DS.pos(S).nama, v: 'closing' };
+      if (w && !w.selesai && !w.muat && w.jenis !== 'lembur' && dw === 1) return { teks: '📦 Muat ' + w.dus + ' dus ke truk', v: 'muat' };
+      if (w && w.jenis === 'lembur' && w.muat && !w.selesai) return { teks: '📦 Bongkar stok lembur di gudang', v: 'bongkarPos' };
+      if (w && w.berangkat && !w.selesai && w.jenis !== 'lembur' && !DS.stopSisa(S).length) return { teks: '🧾 Closing di ' + DS.namaPosKu(S), v: w.selisihSlop ? 'buka' : 'closing:lapor' };
+    }
+    if (DS.bersamaTruk(S) && w && w.jenis === 'lembur' && !w.selesai) {
+      if (DS.diAo(S) && !w.muat) return { teks: '📦 Muat stok POS di gudang AO', v: 'muatAo' };
+      if (w.lok.jenis === 'inap' && (m >= 1260 || m < 240) && (!DIRI.bolehTidurSekarang || DIRI.bolehTidurSekarang(S).ok)) return { teks: '🛏️ Tidur di penginapan', v: 'tidur:losmen' };
+      var srL = saranDistrib(); if (srL) { var sbL = DS.infoSpbu(S); if ((d.truk.bbm < 30 || DS.literKe(S, srL.v) > d.truk.bbm - 3) && sbL && sbL.kosong >= 5) return { teks: '⛽ Isi solar dulu (sisa ' + Math.round(d.truk.bbm) + ' L)', v: 'isi:jujur' }; return { teks: '🚛 Lanjut ke ' + srL.label, v: 'jalan:' + srL.v }; }
+      return null;
     }
     if (DS.bersamaTruk(S) && w && w.muat && !w.selesai) {
       var st = DS.stopIni(S);
       if (st && st.status === 'belum' && m >= DS.SA_BUKA && m <= DS.SA_TUTUP) return { teks: '📦 Turunkan ' + st.dus + ' dus di ' + st.nama, v: 'bongkar:cek' };
       if (st && st.status === 'belum' && m < DS.SA_BUKA && m >= 240) return { teks: '⏳ Tunggu ' + st.nama + ' buka (07.00)', v: 'tunggu' };
       if (w.lok.jenis === 'inap' && (m >= 1260 || m < 240) && (!DIRI.bolehTidurSekarang || DIRI.bolehTidurSekarang(S).ok)) return { teks: '🛏️ Tidur di penginapan', v: 'tidur:losmen' };
-      var sr = saranDistrib(); if (sr && (w.berangkat || dw === 1)) return { teks: '🚛 Lanjut ke ' + sr.label, v: 'jalan:' + sr.v };
+      var sr = saranDistrib();
+      if (sr && (w.berangkat || dw === 1)) {
+        var dsA = DS.siapkan(S), sbA = DS.infoSpbu(S);
+        if ((dsA.truk.bbm < 30 || DS.literKe(S, sr.v) > dsA.truk.bbm - 3) && sbA && sbA.kosong >= 5) return { teks: '⛽ Isi solar dulu (sisa ' + Math.round(dsA.truk.bbm) + ' L)', v: 'isi:jujur' };
+        return { teks: '🚛 Lanjut ke ' + sr.label, v: 'jalan:' + sr.v };
+      }
       return null;
     }
-    if (DS.hariKerja(S.hari) && S.hari >= d.mulaiKerja && !d.hadir[S.hari] && m >= 330 && m < (dw === 1 ? DS.SENIN_MASUK_AKHIR : DS.POS_MASUK_AKHIR) && !DS.cekKePos(S)) return { teks: '🚛 Berangkat ke ' + DS.pos(S).nama + (dw === 1 ? ' (muat Senin)' : ''), v: 'pos' };
+    if (DS.hariKerja(S, S.hari) && S.hari >= d.mulaiKerja && !d.hadir[S.hari] && m >= 330 && m < (dw === 1 ? DS.SENIN_MASUK_AKHIR : DS.POS_MASUK_AKHIR) && !DS.cekKePos(S)) return { teks: '🚛 Berangkat ke ' + DS.namaPosKu(S) + (dw === 1 ? ' (muat Senin)' : ''), v: 'pos' };
     return null;
   }
   /* P187: kerja jadi supir ekspedisi upahan */
@@ -9483,7 +9541,7 @@
     var lewatGambar = !!(lembar && main && (t - (window._tGambarLb || 0)) < 33);
     if (!lewatGambar) window._tGambarLb = t;
     if (!lewatGambar) try {
-      ADEGAN.gambar(main ? { kota: S.kota, tierWilayah: HIDUP ? HIDUP.tierWilayah(S) : 'kota', agama: (S.profil && S.profil.agama) || 'Islam', warnaBaju: HIDUP ? HIDUP.warnaBajuAktif(S) : '#00aa13', biled: !!(S.motor && S.motor.modif && S.motor.modif.biled) || !!(S.mobil && S.mobil.modif && S.mobil.modif.biled), kabutAsap: !!(S.real && S.real.bencana && S.real.bencana.kabutAsap), cuacaInfo: cwNow, faseBulan: moonNow, ramadan: KAL.apakahRamadan(S.hari) > 0, lebaran: KAL.statusLebaran ? KAL.statusLebaran(S.hari) : 0, natal: KAL.apakahNatal ? KAL.apakahNatal(S.hari, S.menit) : false, tahunBaru: KAL.apakahMalamTahunBaru ? KAL.apakahMalamTahunBaru(S.hari, S.menit) : false, evVis: KAL.eventVisual ? KAL.eventVisual(S.hari, S.menit) : null, namaToko: S.namaToko || 'Kopi Kontainer', namaPemain: S.namaPemain || 'Kamu', gender: (S.profil && S.profil.gender) || 'cewek', tampilan: warnaTampilanHex(S.profil && S.profil.tampilan, (S.profil && S.profil.gender) || 'cewek'), punyaJasHujan: DIRI.punyaJasHujan ? DIRI.punyaJasHujan(S) : false, dekorasiAcara: (S.dekorasiAcara && S.hari <= S.dekorasiAcara.sampaiHari) ? S.dekorasiAcara : null, berhentiSewa: !!(S.usaha && S.usaha.berhentiSewa), sakitPemain: !!S.diri.sakit, capekPemain: capekP, hbTinggi: hb >= 75, hamilPemain: !!(S.diri.hamil && S.diri.hamil.terdeteksi), keluargaRumah: kelDiRumah, gudang: gudangAdegan(), hbAnim: S.hbRun ? { u: Math.min(1, 1 - S.hbRun.sisa / S.hbRun.total), isLong: !!S.hbRun.isLong, varian: S.hbRun.varian, nama: S.hbRun.nama, nama2: S.hbRun.nama2 || '', gB: S.hbRun.gB, gC: S.hbRun.gC || S.hbRun.gB } : null, kerjaAnim: S.kerjaRun ? { u: Math.min(1, 1 - S.kerjaRun.sisa / S.kerjaRun.total), kantor: S.kerjaRun.kantor, peran: S.kerjaRun.peran, pulang: S.kerjaRun.pulang } : null, aktAnim: S.aktAnim ? { u: Math.min(1, 1 - S.aktAnim.sisa / S.aktAnim.total), jenis: S.aktAnim.jenis, subTipe: S.aktAnim.subTipe || '', subJenis: S.aktAnim.subJenis || '', dest: S.aktAnim.dest, mobil: !!S.aktAnim.mobil, liter: S.aktAnim.liter, ev: !!S.aktAnim.ev, bbmNama: S.aktAnim.bbmNama, warnaMinum: S.aktAnim.warnaMinum, alatMakan: S.aktAnim.alatMakan, tier: S.aktAnim.tier, konsep: S.aktAnim.konsep, temanNama: S.aktAnim.temanNama, pasanganNama: S.aktAnim.pasanganNama, pasanganGender: S.aktAnim.pasanganGender, pasanganTampilan: S.aktAnim.pasanganTampilan, judul: S.aktAnim.judul, sub: S.aktAnim.sub } : null, posisi: S.diri.posisi, transit: S.transit ? { ke: S.transit.ke, u: trInfoAdg ? trInfoAdg.u : (1 - S.transit.sisa / S.transit.total), km: S.transit.km, kend: S.transit.kend, kmh: trInfoAdg ? trInfoAdg.kmh : 38, medan: trInfoAdg ? trInfoAdg.medan : 'kota', kondisi: trInfoAdg ? trInfoAdg.kondisi : 'mulus', lokSekarang: trInfoAdg ? trInfoAdg.lokSekarang : null, mult: S.transit.mult, bawaDus: !!S.transit.bawaDus, pindahWilayah: !!S.transit.pindahWilayah, kernetN: (S.transit.ke === 'distrib' ? 2 : 0) || (S.transit.ekspedisi && S.transit.ekspedisi.kerja && S.transit.ekspedisi.kernetN) || 0, tujuanNama: S.transit.tujuanNama || '', kantorNama: S.transit.kantorNama || '', tier: trInfoAdg ? trInfoAdg.tierJalan : null, tema: trInfoAdg ? trInfoAdg.temaJalan : null } : null, ojek: OJEK.fase(S), travel: TRAVEL.fase(S), motorId: S.motor ? S.motor.id : null, motorWarna: S.motor ? (S.motor.warnaCat || null) : null, mobil: (S.transit && S.transit.ke === 'distrib') ? { id: 'hino_lc', bentuk: 'truk', warnaCat: null } : (S.transit && S.transit.ekspedisi && S.transit.ekspedisi.kerja && S.kerjaSupir && S.kerjaSupir.unit) ? { id: S.kerjaSupir.unit.id, bentuk: 'pikap', warnaCat: null } : S.mobil && !kendDiLuar('motor') ? { id: S.mobil.id, bentuk: S.mobil.bentuk, warnaCat: S.mobil.warnaCat || null } : null, rumah: S.rumah.jenis === 'rumah' ? S.rumah.tipe : null, hunianId: (S.rumah && S.rumah.hunianId) || 'kos_ac',
+      ADEGAN.gambar(main ? { kota: S.kota, tierWilayah: HIDUP ? HIDUP.tierWilayah(S) : 'kota', agama: (S.profil && S.profil.agama) || 'Islam', warnaBaju: HIDUP ? HIDUP.warnaBajuAktif(S) : '#00aa13', biled: !!(S.motor && S.motor.modif && S.motor.modif.biled) || !!(S.mobil && S.mobil.modif && S.mobil.modif.biled), kabutAsap: !!(S.real && S.real.bencana && S.real.bencana.kabutAsap), cuacaInfo: cwNow, faseBulan: moonNow, ramadan: KAL.apakahRamadan(S.hari) > 0, lebaran: KAL.statusLebaran ? KAL.statusLebaran(S.hari) : 0, natal: KAL.apakahNatal ? KAL.apakahNatal(S.hari, S.menit) : false, tahunBaru: KAL.apakahMalamTahunBaru ? KAL.apakahMalamTahunBaru(S.hari, S.menit) : false, evVis: KAL.eventVisual ? KAL.eventVisual(S.hari, S.menit) : null, namaToko: S.namaToko || 'Kopi Kontainer', namaPemain: S.namaPemain || 'Kamu', gender: (S.profil && S.profil.gender) || 'cewek', tampilan: warnaTampilanHex(S.profil && S.profil.tampilan, (S.profil && S.profil.gender) || 'cewek'), punyaJasHujan: DIRI.punyaJasHujan ? DIRI.punyaJasHujan(S) : false, dekorasiAcara: (S.dekorasiAcara && S.hari <= S.dekorasiAcara.sampaiHari) ? S.dekorasiAcara : null, berhentiSewa: !!(S.usaha && S.usaha.berhentiSewa), sakitPemain: !!S.diri.sakit, capekPemain: capekP, hbTinggi: hb >= 75, hamilPemain: !!(S.diri.hamil && S.diri.hamil.terdeteksi), keluargaRumah: kelDiRumah, gudang: gudangAdegan(), hbAnim: S.hbRun ? { u: Math.min(1, 1 - S.hbRun.sisa / S.hbRun.total), isLong: !!S.hbRun.isLong, varian: S.hbRun.varian, nama: S.hbRun.nama, nama2: S.hbRun.nama2 || '', gB: S.hbRun.gB, gC: S.hbRun.gC || S.hbRun.gB } : null, kerjaAnim: S.kerjaRun ? { u: Math.min(1, 1 - S.kerjaRun.sisa / S.kerjaRun.total), kantor: S.kerjaRun.kantor, peran: S.kerjaRun.peran, pulang: S.kerjaRun.pulang } : null, aktAnim: S.aktAnim ? { u: Math.min(1, 1 - S.aktAnim.sisa / S.aktAnim.total), jenis: S.aktAnim.jenis, subTipe: S.aktAnim.subTipe || '', subJenis: S.aktAnim.subJenis || '', dest: S.aktAnim.dest, mobil: !!S.aktAnim.mobil, liter: S.aktAnim.liter, ev: !!S.aktAnim.ev, bbmNama: S.aktAnim.bbmNama, warnaMinum: S.aktAnim.warnaMinum, alatMakan: S.aktAnim.alatMakan, tier: S.aktAnim.tier, konsep: S.aktAnim.konsep, temanNama: S.aktAnim.temanNama, pasanganNama: S.aktAnim.pasanganNama, pasanganGender: S.aktAnim.pasanganGender, pasanganTampilan: S.aktAnim.pasanganTampilan, judul: S.aktAnim.judul, sub: S.aktAnim.sub } : null, posisi: S.diri.posisi, transit: S.transit ? { ke: S.transit.ke, u: trInfoAdg ? trInfoAdg.u : (1 - S.transit.sisa / S.transit.total), km: S.transit.km, kend: S.transit.kend, kmh: trInfoAdg ? trInfoAdg.kmh : 38, medan: trInfoAdg ? trInfoAdg.medan : 'kota', kondisi: trInfoAdg ? trInfoAdg.kondisi : 'mulus', lokSekarang: trInfoAdg ? trInfoAdg.lokSekarang : null, mult: S.transit.mult, bawaDus: !!S.transit.bawaDus, pindahWilayah: !!S.transit.pindahWilayah, kernetN: (S.transit.ke === 'distrib' ? 2 : 0) || (S.transit.ekspedisi && S.transit.ekspedisi.kerja && S.transit.ekspedisi.kernetN) || 0, tujuanNama: S.transit.tujuanNama || '', kantorNama: S.transit.kantorNama || '', tier: trInfoAdg ? trInfoAdg.tierJalan : null, tema: trInfoAdg ? trInfoAdg.temaJalan : null } : null, ojek: OJEK.fase(S), travel: TRAVEL.fase(S), motorId: S.motor ? S.motor.id : null, motorWarna: S.motor ? (S.motor.warnaCat || null) : null, mobil: (S.transit && S.transit.ke === 'distrib') ? { id: (window.KK_DISTRIBUTOR ? window.KK_DISTRIBUTOR.perusahaan(S).truk.id : 'hino_gg'), bentuk: 'truk', warnaCat: null } : (S.transit && S.transit.ekspedisi && S.transit.ekspedisi.kerja && S.kerjaSupir && S.kerjaSupir.unit) ? { id: S.kerjaSupir.unit.id, bentuk: 'pikap', warnaCat: null } : S.mobil && !kendDiLuar('motor') ? { id: S.mobil.id, bentuk: S.mobil.bentuk, warnaCat: S.mobil.warnaCat || null } : null, rumah: S.rumah.jenis === 'rumah' ? S.rumah.tipe : null, hunianId: (S.rumah && S.rumah.hunianId) || 'kos_ac',
         pindah: pindahAnim ? { u: (t - pindahAnim.mulai) / 3800, pikap: pindahAnim.pikap, warna: pindahAnim.warna } : null, barang: S.rumah.barang, tidur: !!S.tidurAnim, acNyala: !S.rumah.padam && DIRI.adaAc(S), menit: S.menit, buka: S.fase === 'buka' && !S.tutupSementara, kecepatan: S.kec, jalan: !lembar && S.kec > 0, pembeli: JUAL.semua(), wargaSekitar: (S.diri.posisi !== 'kos' && NPC && NPC.wargaSekitar) ? NPC.wargaSekitar(S) : [], dMenit: dMenit, ruangBawah: ruang, motorParkir: S.motor && !kendDiLuar('mobil') && ANTAR.waktu(S) >= (S.motorSibukSampai || 0) ? S.motor.id : null, staf: stafHadir.length, stafGender: stafHadir.map(function (k) { return k.gender || 'cewek'; }), anakBantu: anakDiKedai, hujan: DUNIA.hujanSekarang(S) ? (S.dunia.cuaca.banjir ? 2 : 1) : 0, kotor: S.dunia.kotor, tier: S.usaha.tier, kayu: USAHA.punya(S, 'kursiKayu'), padam: !USAHA.listrikNyala(S) }
         : { latarAwal: true, namaToko: 'The Driver', menit: 1050, buka: false, kecepatan: 1, jalan: true, pembeli: [], dMenit: 0 }, t);
     } catch (errAdg) { if (window.console && console.error) console.error('ADEGAN.gambar error:', errAdg); }
@@ -9616,7 +9674,7 @@
       var b = e.target.closest('[data-ojek]'); if (b) aksiOjek(b.dataset.ojek);
     };
     if ($('kerja-btn')) $('kerja-btn').onclick = function () {
-      if (this.dataset.distrib) { this.hidden = true; return aksiDistrib(this.dataset.distrib); }
+      if (this.dataset.distrib) { this.hidden = true; if (this.dataset.distrib === 'buka') { app.karierSub = 'tetap'; app.pesan = ''; return bukaHP('karier'); } return aksiDistrib(this.dataset.distrib); }
       var KSo = window.KK_KERJA_SUPIR;
       if (KSo && KSo.aktif(S) && String(this.textContent).indexOf('🏢') !== 0) {
         var kbo = KSo.siapkan(S);

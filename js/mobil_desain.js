@@ -453,7 +453,11 @@
   };
   Object.keys(CIRI_MOBIL3).forEach(function (k) { if (SPEK[k]) Object.keys(CIRI_MOBIL3[k]).forEach(function (p) { SPEK[k][p] = CIRI_MOBIL3[k][p]; }); });
   /* P201: truk Hino long chassis untuk kerja supir distrik (kabin putih, boks aluminium bertuliskan perusahaan) */
-  SPEK.hino_lc = { a: 'hino_box', w: '#f1f5f9', headStyle: 'tegak', tailStyle: 'vert', boxLabel: 'SMD' };
+  SPEK.hino_gg = { a: 'hino_box', w: '#f1f5f9', headStyle: 'tegak', tailStyle: 'vert', boxLabel: 'PT SURYA MADISTRINDO', boxStrip: '#b91c1c' };
+  SPEK.hino_smp = { a: 'hino_box', w: '#e2e8f0', headStyle: 'tegak', tailStyle: 'vert', boxLabel: 'PT PANAMAS · SAMPOERNA', boxStrip: '#1e3a8a' };
+  SPEK.hino_idf = { a: 'hino_box', w: '#fde047', headStyle: 'tegak', tailStyle: 'vert', boxLabel: 'INDOMARCO · INDOFOOD', boxStrip: '#dc2626' };
+  SPEK.hino_wgs = { a: 'hino_box', w: '#f8fafc', headStyle: 'tegak', tailStyle: 'vert', boxLabel: 'SAYAP MAS · WINGS', boxStrip: '#2563eb' };
+  SPEK.hino_lc = SPEK.hino_gg;
 
   function ambilSpek(id, bentuk) {
     var bid = String(id || '').replace(/-bekas$/, '');
@@ -533,10 +537,10 @@
     cx.fillStyle = gb; cx.fillRect(x, y, w, h);
     cx.strokeStyle = 'rgba(71,85,105,0.45)'; cx.lineWidth = 0.8;
     for (var rx = x + 9; rx < x + w - 2; rx += 9) { cx.beginPath(); cx.moveTo(rx, y + 2); cx.lineTo(rx, y + h - 2); cx.stroke(); }
-    cx.fillStyle = '#b91c1c'; cx.fillRect(x + 4, y + h * 0.42, w - 8, 9);
+    cx.fillStyle = sp.boxStrip || '#b91c1c'; cx.fillRect(x + 4, y + h * 0.42, w - 8, 9);
     cx.fillStyle = '#facc15'; cx.fillRect(x + 4, y + h * 0.42 + 9, w - 8, 2);
     cx.fillStyle = '#ffffff'; cx.font = '700 7.5px system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-    cx.fillText((sp.boxLabel || '') + ' DISTRIBUSI', x + w / 2, y + h * 0.42 + 4.8);
+    cx.fillText(sp.boxLabel || 'DISTRIBUSI', x + w / 2, y + h * 0.42 + 4.8);
     cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
     cx.strokeStyle = '#334155'; cx.lineWidth = 1.2; cx.strokeRect(x, y, w, h);
     cx.fillStyle = '#475569'; cx.fillRect(x, y + h - 3, w, 3);
