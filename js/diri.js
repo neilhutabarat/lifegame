@@ -444,9 +444,9 @@
     if (by !== true) return by;
     S.gadget = S.gadget || {};
     S.gadget[u.id] = { id: u.id, dibeli: S.hari, pakai: 0, hargaBeli: u.harga, bekas: true, bh: u.bh, kondisi: u.kondisi };
-    S.hp.id = u.id;
-    S.hp.baterai = Math.min(85, 45 + Math.floor(Math.random() * 35));
-    S.hp.cas = false;
+    var batBekas = Math.min(85, 45 + Math.floor(Math.random() * 35));
+    if (g.KK_PONSEL && g.KK_PONSEL.hpBaru) g.KK_PONSEL.hpBaru(S, u.id, { baterai: batBekas });
+    else { S.hp.id = u.id; S.hp.baterai = batBekas; S.hp.cas = false; }
     S.hp.secondTerjual = S.hp.secondTerjual || { hari: S.hari || 0, map: {} };
     S.hp.secondTerjual.map[u.uid] = true;
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + u.harga;
@@ -1046,6 +1046,7 @@
         if (kbOh) kabar.push(kbOh);
       }
     }
+    if (g.KK_PONSEL && g.KK_PONSEL.tik) g.KK_PONSEL.tik(S, j, dMenit, kabar);
     /* simulasi usaha Rental PS berjalan tiap menit */
     var kbRental = jalanRentalPs(S, dMenit);
     if (kbRental && kbRental.length) kabar = kabar.concat(kbRental);
@@ -2096,9 +2097,8 @@
     S.gadget = S.gadget || {};
     S.gadget[id] = { id: id, dibeli: S.hari, pakai: 0, hargaBeli: h, bh: 100 };
     if (gm.jenis === 'hp') {
-      S.hp.id = id;
-      S.hp.baterai = 75;
-      S.hp.cas = false;
+      if (g.KK_PONSEL && g.KK_PONSEL.hpBaru) g.KK_PONSEL.hpBaru(S, id, { baterai: 75 });
+      else { S.hp.id = id; S.hp.baterai = 75; S.hp.cas = false; }
     }
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + h;
     return { ok: true, teks: '📱 ' + gm.nama + ' dibeli (' + rp(h) + ')! Tanpa adaptor charger di dalam kotak (port ' + labelPort(portHp(gm)) + ', maks ' + gm.watt + 'W).' };
@@ -2106,6 +2106,7 @@
   function pakaiHp(S, id) {
     var gm = gadgetModel(id);
     if (!gm || gm.jenis !== 'hp' || !S.gadget || !S.gadget[id]) return 'Belum punya HP ini.';
+    if (g.KK_PONSEL && g.KK_PONSEL.pasang) return g.KK_PONSEL.pasang(S, 'kerja', id);
     S.hp.id = id;
     return true;
   }
@@ -2189,7 +2190,8 @@
     if (gm.jenis === 'hp') {
       var hpLain = Object.keys(S.gadget).filter(function (k) { return k !== id && gadgetModel(k) && gadgetModel(k).jenis === 'hp'; });
       if (!hpLain.length) return 'Tidak bisa menjual satu-satunya HP milikmu. Beli HP pengganti dulu.';
-      if (S.hp.id === id) S.hp.id = hpLain[0];
+      if (g.KK_PONSEL && g.KK_PONSEL.lepas) g.KK_PONSEL.lepas(S, id, hpLain);
+      else if (S.hp.id === id) S.hp.id = hpLain[0];
     }
     var h = nilaiJualGadget(S, id);
     delete S.gadget[id];

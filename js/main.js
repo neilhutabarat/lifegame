@@ -1211,7 +1211,10 @@
     { id: 'sosmed', nama: function () { return 'Sosmed'; }, warna: function () { return '#e1306c'; },
       ikon: function () { return svgIkon('<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor"/>'); },
       badge: function () { var sm = S.dunia && S.dunia.sosmed; return (sm && S.hari <= (sm.viralSampai || -1)) ? 'HOT' : ''; } },
-    { id: 'gadget', nama: function () { return 'HP & SIM'; }, warna: function () { return '#1e88e5'; },
+    { id: 'ponsel', nama: function () { return 'Ponsel'; }, warna: function () { return '#111827'; },
+      ikon: function () { return svgIkon('<rect x="6" y="2.5" width="12" height="19" rx="3"/><rect x="9" y="6" width="2.6" height="2.6" rx=".7"/><rect x="12.6" y="6" width="2.6" height="2.6" rx=".7"/><rect x="9" y="9.8" width="2.6" height="2.6" rx=".7"/><rect x="12.6" y="9.8" width="2.6" height="2.6" rx=".7"/>'); },
+      badge: function () { return (window.KK_PONSEL && window.KK_PONSEL.badge) ? window.KK_PONSEL.badge(S) : ''; } },
+    { id: 'gadget', nama: function () { return 'Perangkat & SIM'; }, warna: function () { return '#1e88e5'; },
       ikon: function () { return svgIkon('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 5.5h4M12 18.5h.01"/>'); },
       badge: function () { return (S.hp && (S.hp.baterai < 20 || S.hp.lcdRetak || (!DIRI.adaWifi(S) && S.hp.kuota < 1))) ? '!' : ''; } },
     { id: 'layanan', nama: function () { return 'Layanan Warga'; }, warna: function () { return '#475569'; },
@@ -1259,7 +1262,7 @@
     var html;
     if (app.nama === 'beranda') {
       var noHp = (S.hp && S.hp.nomor) || '081256000088';
-      html = kepala('HP · ' + (S.namaPemain || 'Pemilik') + ' (' + noHp + ')', jam(S.menit) + ' · ' + namaTanggal(S.hari, true)) + pesanApp() + '<div class="hp-grid" id="hp-grid">' + susunApps().map(function (a) {
+      html = kepala('Menu · ' + (S.namaPemain || 'Pemilik') + ' (' + noHp + ')', jam(S.menit) + ' · ' + namaTanggal(S.hari, true)) + pesanApp() + '<div class="hp-grid" id="hp-grid">' + susunApps().map(function (a) {
         var bd = a.badge ? a.badge() : '';
         return '<button type="button" class="hp-app" data-app="' + a.id + '"><i style="background:' + a.warna() + '">' + a.ikon() + (bd ? '<span class="hp-badge">' + esc(bd) + '</span>' : '') + '</i>' + esc(a.nama()) + '</button>';
       }).join('') + '</div><p class="catatan">💡 Tahan & seret ikon untuk mengatur posisi APK. Ketuk APK untuk membuka menu di dalamnya.</p>';
@@ -1306,6 +1309,7 @@
     else if (app.nama === 'chat') html = layarChat();
     else if (app.nama === 'peta') html = layarPeta();
     else if (app.nama === 'staf') html = layarStaf();
+    else if (app.nama === 'ponsel') html = (window.KK_PONSEL ? window.KK_PONSEL.layar(S, app, { kepala: kepalaApp, pesan: pesanApp() }) : layarGadget());
     else if (app.nama === 'gadget') html = layarGadget();
     else if (app.nama === 'keluarga') html = layarKeluarga();
     else if (app.nama === 'pasarpokok') html = layarPasarPokok();
@@ -5470,6 +5474,14 @@
     else if (nama === 'beliGadget') { var pg = nilai.split('-'), rbg = DIRI.beliGadget(S, pg[0], pg[1]); hasilAksi(rbg && rbg.ok ? true : rbg, rbg && rbg.ok ? rbg.teks : ''); }
     else if (nama === 'pakaiHp') { hasilAksi(DIRI.pakaiHp(S, nilai), 'HP utama diganti ke ' + DIRI.gadgetModel(nilai).nama + '.'); }
     else if (nama === 'jualGadget') { var rjg2 = DIRI.jualGadget(S, nilai); hasilAksi(rjg2 && rjg2.ok ? true : rjg2, rjg2 && rjg2.ok ? rjg2.nama + ' terjual ' + rupiah(rjg2.harga) + ', masuk rekening.' : ''); }
+    else if (nama === 'ponsel') {
+      var rps = window.KK_PONSEL.aksi(S, nilai, app);
+      if (rps && rps.ui) { app.pesan = ''; app.nama = 'ponsel'; }
+      else if (rps && rps.buka) { app.pesan = ''; app.nama = rps.buka; }
+      else if (rps && rps.ok) { if (rps.menit) lompatWaktu(rps.menit); hasilAksi(true, rps.teks); }
+      else hasilAksi(rps);
+    }
+    else if (nama === 'ponselCas') { var rpc = window.KK_PONSEL.toggleCas(S, nilai); hasilAksi(rpc, 'Status cas HP diubah.'); app.nama = 'ponsel'; }
     else if (nama === 'instalApk') { hasilAksi(DIRI.instalApk(S, nilai), DIRI.apkModel(nilai).nama + ' selesai diinstal di HP!'); }
     else if (nama === 'hapusApk') { hasilAksi(DIRI.hapusApk(S, nilai), 'Aplikasi dihapus untuk mengosongkan ruang penyimpanan.'); }
     else if (nama === 'mainApk') {

@@ -287,7 +287,9 @@
         var hjGad = g.KK_DIRI.nilaiJualGadget(S, gid) || Math.round(gm.harga * 0.6);
         daftarAset.push({ jenis: 'gadget', id: gid, nama: gm.nama, nilai: hjGad, jual: function () {
           delete S.gadget[gid];
-          if (S.hp && S.hp.id === gid) {
+          if (g.KK_PONSEL && g.KK_PONSEL.lepas) {
+            g.KK_PONSEL.lepas(S, gid, Object.keys(S.gadget).filter(function (k) { var x = g.KK_DIRI.gadgetModel(k); return x && x.jenis === 'hp'; }));
+          } else if (S.hp && S.hp.id === gid) {
             var sisaHp = Object.keys(S.gadget).filter(function (k) { var x = g.KK_DIRI.gadgetModel(k); return x && x.jenis === 'hp'; });
             if (sisaHp.length) S.hp.id = sisaHp[0];
           }

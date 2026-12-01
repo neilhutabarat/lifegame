@@ -787,3 +787,72 @@ html, body { overflow-x: hidden; max-width: 100%; }
 .cepat-pill { background: linear-gradient(135deg, rgba(13, 92, 70, .95), rgba(21, 118, 92, .95)); border-color: rgba(242, 195, 55, .8); animation: none; }
 .cepat-pill.aktif { background: linear-gradient(135deg, rgba(146, 64, 14, .96), rgba(217, 119, 6, .96)); border-color: rgba(253, 224, 71, .9); }
 .cepat-pill[hidden] { display: none; }
+
+/* ---------- P223: Ponsel (iOS / Android) ---------- */
+.po-bingkai { margin: 8px auto 6px; width: 100%; max-width: 330px; border-radius: 34px; padding: 7px; background: #0b0b0e; box-shadow: 0 14px 28px -14px rgba(0,0,0,.65); }
+.po-bingkai.android { border-radius: 26px; padding: 6px; background: #1c1d21; }
+.po-bingkai.mati .po-layar { filter: brightness(.12) saturate(0); }
+.po-layar { position: relative; border-radius: 28px; overflow: hidden; min-height: 470px; display: flex; flex-direction: column; color: #fff; }
+.po-layar.ios { background: linear-gradient(160deg, #2b5876 0%, #4e4376 55%, #c06c84 100%); }
+.po-layar.android { border-radius: 20px; background: linear-gradient(170deg, #1a3a5c 0%, #2f6f9f 50%, #8cc7d8 100%); }
+.po-status { display: flex; align-items: center; justify-content: space-between; padding: 8px 18px 4px; font-size: 12px; font-weight: 800; position: relative; z-index: 2; }
+.po-pulau { position: absolute; left: 50%; top: 7px; width: 78px; height: 20px; margin-left: -39px; border-radius: 12px; background: #000; }
+.po-kamdep { position: absolute; left: 50%; top: 9px; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%; background: #000; }
+.po-ikon-status { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; }
+.po-bat { display: inline-block; width: 22px; height: 11px; border: 1.5px solid currentColor; border-radius: 4px; padding: 1px; position: relative; }
+.po-bat i { display: block; height: 100%; background: #34c759; border-radius: 2px; }
+.po-bat.rendah i { background: #ff453a; }
+.po-bat.cas i { background: #ffd60a; }
+.po-isi { flex: 1; padding: 14px 12px 6px; }
+.po-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 4px; }
+.po-app { display: grid; justify-items: center; gap: 4px; color: #fff; font-size: 10.5px; font-weight: 700; line-height: 1.1; text-align: center; background: none; border: 0; padding: 0; }
+.po-app span { max-width: 62px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.po-ikon { position: relative; width: 50px; height: 50px; display: grid; place-items: center; border-radius: 13px; font-style: normal; color: #fff; box-shadow: 0 4px 8px -4px rgba(0,0,0,.5); }
+.po-layar.android .po-ikon, .po-toko.android .po-ikon { border-radius: 50%; }
+.po-ikon b { font-size: 20px; font-weight: 800; line-height: 1; }
+.po-ikon s { position: absolute; right: -2px; bottom: -3px; font-size: 14px; text-decoration: none; opacity: .95; }
+.po-ikon.sis b { display: none; }
+.po-titik { display: flex; justify-content: center; gap: 6px; padding: 4px; }
+.po-titik i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.4); }
+.po-titik i.on { background: #fff; }
+.po-cari-g { display: flex; align-items: center; gap: 10px; margin: 4px 14px 8px; padding: 9px 14px; border-radius: 24px; background: rgba(255,255,255,.92); color: #3c4043; font-size: 13px; font-weight: 700; }
+.po-cari-g b { color: #4285f4; font-size: 16px; }
+.po-cari-g span { flex: 1; }
+.po-dock { display: flex; justify-content: space-around; margin: 0 10px 10px; padding: 8px; border-radius: 24px; background: rgba(255,255,255,.22); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.po-layar.android .po-dock { background: transparent; }
+.po-dock.bawah { justify-content: center; background: rgba(0,0,0,.25); }
+.po-nav { height: 4px; width: 90px; margin: 6px auto 2px; border-radius: 3px; background: rgba(255,255,255,.55); }
+.po-nav.android { width: 60px; }
+.po-toko { flex: 1; background: #f2f2f7; color: #111; margin: 0; display: flex; flex-direction: column; min-height: 0; }
+.po-toko.android { background: #fff; }
+.po-ios-kepala { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px 0; }
+.po-ios-kepala h3 { margin: 0; font-size: 26px; font-weight: 800; }
+.po-avatar { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #d1d1d6; }
+.po-and-cari { display: flex; align-items: center; gap: 8px; margin: 8px 12px 0; padding: 9px 12px; border-radius: 24px; background: #edeff4; font-size: 13px; font-weight: 700; color: #5f6368; }
+.po-and-cari span { flex: 1; }
+.po-tab { display: flex; gap: 4px; padding: 8px 12px 0; }
+.po-tab button { flex: 1; padding: 7px 0; font-size: 12.5px; font-weight: 800; color: #6e6e73; border-bottom: 3px solid transparent; background: none; }
+.po-tab button.on { color: #0a84ff; border-color: #0a84ff; }
+.po-toko.android .po-tab button.on { color: #01875f; border-color: #01875f; }
+.po-ruang { padding: 8px 14px 2px; font-size: 11.5px; font-weight: 700; color: #3c3c43; }
+.po-ruang small { color: #8e8e93; }
+.po-chip-baris { display: flex; gap: 6px; padding: 4px 12px 6px; overflow-x: auto; }
+.po-chip { flex: 0 0 auto; padding: 5px 11px; border-radius: 14px; font-size: 11.5px; font-weight: 800; background: #e5e5ea; color: #333; }
+.po-chip.on { background: #0a84ff; color: #fff; }
+.po-toko.android .po-chip.on { background: #01875f; }
+.po-daftar { flex: 1; overflow-y: auto; max-height: 290px; padding: 0 8px 6px; }
+.po-baris { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-bottom: 1px solid rgba(0,0,0,.07); }
+.po-info { flex: 1; min-width: 0; }
+.po-info b { display: block; font-size: 13.5px; }
+.po-info small { display: block; font-size: 11px; color: #6e6e73; }
+.po-warn { display: block; font-size: 11px; font-style: normal; color: #d70015; font-weight: 800; }
+.po-aksi { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+.po-btn { padding: 6px 12px; border-radius: 14px; font-size: 11.5px; font-weight: 800; background: #e5e5ea; color: #0a84ff; }
+.po-btn.dapat { background: #0a84ff; color: #fff; }
+.po-toko.android .po-btn.dapat { background: #01875f; }
+.po-btn.hapus { color: #d70015; }
+.po-btn[disabled] { opacity: .4; }
+.po-kosong { padding: 24px 10px; text-align: center; color: #8e8e93; font-weight: 700; }
+.po-ringkas { text-align: center; margin: 4px 0; }
+.po-ganti { margin-top: 6px; }
+.po-ganti summary { font-weight: 800; font-size: 13px; cursor: pointer; padding: 6px 2px; }
