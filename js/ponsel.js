@@ -259,8 +259,44 @@
   }
 
   /* ---------------- tik waktu: baterai HP pribadi ---------------- */
+  /* P226: battery health (BH) turun karena usia (kalender), siklus pengisian, pemakaian aktif, dan panas */
+  function suhuSlot(S, slot) {
+    var st = stSlot(S, slot); if (!st) return 33;
+    if (slot === 'kerja') return st.suhu || 34;
+    return 33 + Math.min(14, (st.panas || 0) / 6) + (st.cas ? 5 : 0);
+  }
+  function aus(S, slot, j, kabar) {
+    var st = stSlot(S, slot), m = modelSlot(S, slot); if (!st || !m || !(j > 0)) return;
+    var info = S.gadget && S.gadget[m.id]; if (!info) return;
+    if (typeof info.bh !== 'number' || !(info.bh > 0)) info.bh = g.KK_DIRI.bhHpAktif(S, m.id);
+    var bat = st.baterai || 0;
+    if (st._idp !== m.id || typeof st._bp !== 'number') { st._idp = m.id; st._bp = bat; }
+    var gerak = Math.abs(bat - st._bp) / 100; st._bp = bat; /* throughput baterai (isi + pakai) */
+    var siklus = gerak / 2; info.siklus = (info.siklus || 0) + siklus;
+    var suhu = suhuSlot(S, slot), panas = suhu >= 40 ? 1 + (suhu - 40) * 0.35 : 1;
+    var dipakaiAktif = slot === 'kerja' ? !!((S.ojek && S.ojek.online) || (S.travel && S.travel.aktif) || S.transit) : !!S.hiburan;
+    var turun = (0.0075 * (j / 24)) /* usia: ±2,7 poin per tahun */
+      + 0.035 * siklus /* ±500 siklus ≈ 17 poin */
+      + (dipakaiAktif ? 0.0005 * j : 0); /* layar & GPS menyala lama */
+    turun *= panas;
+    if (st.cas && bat >= 95) turun += 0.0006 * j; /* dibiarkan penuh sambil dicas */
+    var lama = info.bh;
+    info.bh = Math.max(55, lama - turun);
+    [85, 80, 70, 60].forEach(function (n) {
+      if (lama > n && info.bh <= n && kabar) kabar.push('🔋 Battery health ' + m.nama.replace(/\s*\(Charger.*$/, '') + ' turun ke ' + n + '%. ' + (n <= 80 ? 'Ganti baterai di Ekosistem → Service HP.' : 'Wajar karena usia & pemakaian.'));
+    });
+  }
   function tik(S, j, dMenit, kabar) {
     if (!S.ponselAwal) mulai(S);
+    if (S.hp) {
+      /* HP kerja yang dipakai Maps di dashboard mobil terkena panas matahari */
+      if ((S.transit || (S.travel && S.travel.aktif)) && !S.hp.cas) {
+        var siang = (S.menit % 1440) >= 600 && (S.menit % 1440) <= 960, tgt = siang ? 39 : 35;
+        S.hp.suhu = Math.max(S.hp.suhu || 34, Math.min(tgt, (S.hp.suhu || 34) + 1.2 * j));
+      }
+      aus(S, 'kerja', j, kabar);
+    }
+    if (S.hp2) aus(S, 'pribadi', j, kabar);
     if (!S.p224 && S.bank) { S.p224 = 1; S.bank.saldo = (S.bank.saldo || 0) + 500000000; if (g.KK_MOTOR && g.KK_MOTOR.catatBank) g.KK_MOTOR.catatBank(S, 'Tambahan saldo dari pengembang', 500000000); kabar.push('💰 Saldo rekening bertambah Rp500.000.000 dari pengembang.'); }
     var st = S.hp2; if (!st || !st.id || !(j > 0)) return;
     var m = gm(st.id); if (!m) return;
@@ -402,7 +438,7 @@
       var bh = g.KK_DIRI.bhHpAktif(S, m.id);
       var layarIsi = u.layar === 'toko' ? layarToko(S, slot, os, m, u) : layarHome(S, slot, os, m);
       tubuh = '<div class="po-bingkai ' + os + (st.baterai < 1 ? ' mati' : '') + '"><div class="po-layar ' + os + '">' + barStatus(S, slot, os) + layarIsi + '</div><div class="po-nav ' + os + '"></div></div>' +
-        '<p class="po-ringkas"><b>' + esc(m.nama.replace(/\s*\(Charger.*$/, '')) + '</b><br><small>' + (os === 'ios' ? 'iOS' : 'Android') + ' · RAM ' + m.ram + ' GB · Penyimpanan ' + inf.apk + '/' + (inf.total - inf.sistem) + ' GB · Baterai ' + bat(S, slot) + '% · BH ' + Math.round(bh) + '%</small></p>' +
+        '<p class="po-ringkas"><b>' + esc(m.nama.replace(/\s*\(Charger.*$/, '')) + '</b><br><small>' + (os === 'ios' ? 'iOS' : 'Android') + ' · RAM ' + m.ram + ' GB · Penyimpanan ' + inf.apk + '/' + (inf.total - inf.sistem) + ' GB · Baterai ' + bat(S, slot) + '% · BH ' + (Math.round(bh * 10) / 10) + '% · ' + Math.round((S.gadget[m.id] && S.gadget[m.id].siklus) || 0) + ' siklus · ' + Math.round(suhuSlot(S, slot)) + '°C</small></p>' +
         '<div class="ki-aksi" style="margin:4px 0"><button type="button" class="chip-tombol' + (st.cas ? ' pilih' : '') + '" data-aksi="ponselCas:' + slot + '">' + (st.cas ? '🔌 Sedang dicas' : '🔌 Cas HP ini') + '</button><button type="button" class="chip-tombol" data-aksi="ponsel:slot:' + slot + '" data-ganti="1">↻ Layar utama</button></div>' +
         '<details class="po-ganti"><summary>Ganti HP untuk ' + NAMA_SLOT[slot] + '</summary>' + pilihHp(S, slot) + '</details>';
     }
