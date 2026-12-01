@@ -422,7 +422,8 @@
     var p = 0; if (M.markup > 0) { p = 1 - Math.pow(0.92, M.main); if (M.markup > M.awal * 0.2) p += 0.12; if (M.mode && M.mode.liter && rasio > 1.12) p += (rasio - 1.12) * 2.5; }
     p = Math.min(0.8, p);
     kabar.push('Uang minyak: terpakai ' + rp(M.awal - M.saldo) + ' (' + M.nota.length + ' nota, ' + Math.round(literNota) + ' L untuk ' + Math.round(w.km) + ' km), sisa ' + rp(M.saldo) + ' dikembalikan ke kantor.');
-    if (M.talangan) { masukBank(S, M.talangan, 'Ganti talangan solar dari kantor'); kabar.push('Talangan solar ' + rp(M.talangan) + ' diganti kantor.'); }
+    if (M.meting) kabar.push('Meting minggu ini: ' + M.meting + ' titik, total ' + rp(M.metingTotal || 0) + ' (dicatat di laporan sebagai biaya jalan).');
+    if (M.talangan) { masukBank(S, M.talangan, 'Klaim talangan solar/meting diganti kantor'); kabar.push('Klaim talangan ' + rp(M.talangan) + ' diganti kantor.'); }
     var ketahuan = M.markup > 0 && Math.random() < p;
     return { kabar: kabar, ketahuan: ketahuan, markup: M.markup, p: p };
   }
@@ -571,6 +572,33 @@
     if (w.lok.jenis === 'pos' && !w.berangkat && S.hari < w.senin) return 'Jadwal berangkat ' + HARI_NAMA[(dow(w.senin) + 6) % 7] + ', ' + namaHari(w.senin) + '.';
     return null;
   }
+  /* P203: "meting" = kutipan di jalan (portal desa/kebun, pos warga) di rute pedalaman; ±17 titik per minggu distrik, tiap titik Rp20-100rb (nilai 2020), dibayar dari uang minyak; kurang = talangan pribadi, diklaim saat closing */
+  var METING_MINGGU = 17;
+  function kmRencanaMinggu(S, w) {
+    if (w.kmRencana) return w.kmRencana;
+    var Wl = W(), p = posKu(S), tp = titikPos(p), cur = tp, tot = 0;
+    (w.stops || []).slice().sort(function (a, b) { return a.hari - b.hari; }).forEach(function (st) {
+      var t = titik(st.kab, st.kec, st.desa); if (!t || !cur || !Wl || !Wl.jarakKm) return;
+      tot += Wl.jarakKm(cur, t) + (st.ekstra || 0); cur = t;
+    });
+    if (cur && tp && Wl && Wl.jarakKm) tot += Wl.jarakKm(cur, tp);
+    return (w.kmRencana = Math.max(80, Math.round(tot)));
+  }
+  function bayarMeting(S, w, km) {
+    var M = w.minyak; if (!M || w.jenis === 'lembur' || km <= 0) return '';
+    var ex = km / kmRencanaMinggu(S, w) * METING_MINGGU, n = Math.floor(ex) + (Math.random() < ex - Math.floor(ex) ? 1 : 0);
+    if (n <= 0) return '';
+    var tot = 0, tal = 0;
+    for (var i = 0; i < n; i++) {
+      var b = nilai(S, 20000 + Math.pow(Math.random(), 1.6) * 80000, 1000); tot += b;
+      var dr = Math.min(M.saldo, b); M.saldo -= dr;
+      var sisa = b - dr;
+      if (sisa > 0) { var bisa = Math.min(sisa, dana(S)); if (bisa > 0) { keluarUang(S, bisa, 'Talangan meting (kutipan jalan) saat dinas'); tal += bisa; } }
+    }
+    M.meting = (M.meting || 0) + n; M.metingTotal = (M.metingTotal || 0) + tot;
+    if (tal > 0) M.talangan = (M.talangan || 0) + tal;
+    return ' 🚧 ' + n + ' meting dilewati, total ' + rp(tot) + (tal > 0 ? ' (uang minyak habis, ' + rp(tal) + ' ditalangi uang pribadi — diklaim saat closing)' : ' dari uang minyak') + '.';
+  }
   /* perkiraan solar yang dibutuhkan ke tujuan (liter) */
   function literKe(S, tujuan) {
     var w = minggu(S), t = null, ek = 0; if (!w) return 0;
@@ -618,7 +646,8 @@
     } else if (t.jenis === 'inap') { var sisaHari = stopSisa(S).filter(function (x) { return x.hari <= hariKeMinggu(S); }).length; teks = '🛏️ Tiba di ' + rc.nama + ' pukul ' + jamTeks(mnt(S)) + '. Penginapan ditanggung kantor.' + (sisaHari ? ' Masih ada ' + sisaHari + ' sub agent jadwal hari ini.' : ' Istirahat, lanjut besok pagi.'); }
     else if (t.jenis === 'ao') teks = '🏢 Tiba di gudang ' + posAo().nama + ' pukul ' + jamTeks(mnt(S)) + '. Muat stok untuk ' + namaPosKu(S) + '.';
     else teks = '🏢 Truk tiba di ' + namaPosKu(S) + ' pukul ' + jamTeks(mnt(S)) + '.' + (w.jenis === 'lembur' ? ' Bongkar stok ke gudang.' : stopSisa(S).length ? ' Masih ada ' + stopSisa(S).length + ' sub agent minggu ini.' : ' Semua sub agent selesai, lakukan closing.');
-    return { teks: teks + sisaL, titik: rc.tujT };
+    var tMet = bayarMeting(S, w, rc.km);
+    return { teks: teks + tMet + sisaL, titik: rc.tujT };
   }
 
   /* ---------- tidur di penginapan ---------- */
@@ -721,7 +750,7 @@
   }
   function infoKuartal(S) { var q = kuartal(S); return { kunci: q.kunci, target: q.target, real: q.real, pct: q.target ? q.real / q.target : 0, minggu: q.minggu, batang: PK(S).rokok }; }
 
-  g.KK_DISTRIBUTOR = {
+  g.KK_DISTRIBUTOR = { buatMinggu: buatMinggu,
     PERUSAHAAN: PERUSAHAAN, POS: POS, HARI_NAMA: HARI_NAMA, SA_BUKA: SA_BUKA, SA_TUTUP: SA_TUTUP, POS_MASUK_AKHIR: POS_MASUK_AKHIR, SENIN_MASUK_AKHIR: SENIN_MASUK_AKHIR, TANGKI: TANGKI, KML: KML, BATANG_PER_DUS: BATANG_PER_DUS,
     siapkan: D, aktif: aktif, perusahaan: PK, perusahaanDari: perusahaanDari, pos: posKu, posDari: posDari, posUntukKota: posUntukKota, namaPos: namaPos, namaPosKu: namaPosKu, distrik: distrikKu, distrikUntuk: distrikUntuk, minggu: minggu, dinas: dinas, lemburAktif: lemburAktif, nHari: nHari,
     tarif: tarif, gajiPokok: gajiPokok, bisaLamar: bisaLamar, lamar: lamar, resign: resign, hargaUnit: hargaUnit,

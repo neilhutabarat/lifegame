@@ -452,8 +452,8 @@
     alphard: { chromeWin: true }, vellfire: { chromeWin: true }, lexuslm: { chromeWin: true }, camry: { chromeWin: true }, bmw330i: { chromeWin: true }, landcruiser: { chromeWin: true }, crv: { chromeWin: true }, hiace: { roofRail: [30, 6, 130] }
   };
   Object.keys(CIRI_MOBIL3).forEach(function (k) { if (SPEK[k]) Object.keys(CIRI_MOBIL3[k]).forEach(function (p) { SPEK[k][p] = CIRI_MOBIL3[k][p]; }); });
-  /* P201: truk Hino long chassis untuk kerja supir distrik (kabin putih, boks aluminium bertuliskan perusahaan) */
-  SPEK.hino_gg = { a: 'hino_box', w: '#f1f5f9', headStyle: 'tegak', tailStyle: 'vert', boxLabel: 'PT SURYA MADISTRINDO', boxStrip: '#b91c1c' };
+  /* P201: truk Hino long chassis untuk kerja supir distrik (Gudang Garam: kabin merah, boks silver; lainnya kabin putih/warna perusahaan) */
+  SPEK.hino_gg = { a: 'hino_box', w: '#c62828', headStyle: 'tegak', tailStyle: 'vert', boxLabel: 'PT SURYA MADISTRINDO', boxStrip: '#b91c1c' };
   SPEK.hino_smp = { a: 'hino_box', w: '#e2e8f0', headStyle: 'tegak', tailStyle: 'vert', boxLabel: 'PT PANAMAS · SAMPOERNA', boxStrip: '#1e3a8a' };
   SPEK.hino_idf = { a: 'hino_box', w: '#fde047', headStyle: 'tegak', tailStyle: 'vert', boxLabel: 'INDOMARCO · INDOFOOD', boxStrip: '#dc2626' };
   SPEK.hino_wgs = { a: 'hino_box', w: '#f8fafc', headStyle: 'tegak', tailStyle: 'vert', boxLabel: 'SAYAP MAS · WINGS', boxStrip: '#2563eb' };
