@@ -782,3 +782,8 @@ html, body { overflow-x: hidden; max-width: 100%; }
 .dok-utama .nav-btn { width: 100%; min-width: 0; padding: 0 4px; display: flex; align-items: center; justify-content: center; gap: 4px; line-height: 1; text-align: center; }
 .dok-utama .nav-btn span { display: block; line-height: 1; white-space: nowrap; }
 .dok-utama .nav-btn svg { display: block; flex: 0 0 auto; }
+
+/* P209: tombol percepatan 3x saat dinas luar kota */
+.cepat-pill { background: linear-gradient(135deg, rgba(13, 92, 70, .95), rgba(21, 118, 92, .95)); border-color: rgba(242, 195, 55, .8); animation: none; }
+.cepat-pill.aktif { background: linear-gradient(135deg, rgba(146, 64, 14, .96), rgba(217, 119, 6, .96)); border-color: rgba(253, 224, 71, .9); }
+.cepat-pill[hidden] { display: none; }

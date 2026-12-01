@@ -756,6 +756,22 @@
     return '';
   }
 
+  /* P209: uang operasional (uang minyak) yang sedang dipegang, untuk HUD dan Dompet; null bila tidak ada */
+  function uangOperasional(S) {
+    if (!aktif(S)) return null; var w = minggu(S);
+    return w && !w.selesai && w.minyak ? Math.max(0, w.minyak.saldo) : null;
+  }
+  /* P209: tombol percepatan 3x hanya saat dinas luar kota dan sedang idle di sub agent/penginapan/AO */
+  function bolehCepat(S) {
+    if (!aktif(S) || !S.distrib) return false; var w = minggu(S);
+    return !!(w && w.berangkat && !w.selesai && !D(S).fase && !S.transit && w.lok && (w.lok.jenis === 'sa' || w.lok.jenis === 'inap' || w.lok.jenis === 'ao') && bersamaTruk(S));
+  }
+  function cepatBerhenti(S) {
+    var w = minggu(S), m = mnt(S); if (!w || !w.lok) return true;
+    if (w.lok.jenis === 'inap') return m >= 21 * 60 || m < 4 * 60;
+    if (w.lok.jenis === 'sa') { var st = stopIni(S); return !st || st.status !== 'belum' || m >= SA_BUKA || m >= SA_TUTUP; }
+    return m >= SA_BUKA && m < 12 * 60;
+  }
   /* ---------- kunci kegiatan lain ---------- */
   function terkunci(S) {
     if (!aktif(S)) return null;
@@ -773,6 +789,7 @@
 
   /* ---------- pergantian hari ---------- */
   function gantiHari(S, nLama, nBaru) {
+    if (S.distrib) S.distrib.cepat = false;
     var d = S.distrib; if (!d || !d.aktif) return [];
     var kabar = [], w = d.minggu, p = posKu(S), P = PK(S); bulanIni(S); kuartal(S);
     if (w && w.berangkat && !w.selesai && w.jenis !== 'lembur' && bersamaTruk(S) && w.lok.titik && !dalamKota(p, w.lok.titik)) tandaiSpd(S, nBaru);
@@ -846,7 +863,7 @@
   }
   function infoKuartal(S) { var q = kuartal(S); return { kunci: q.kunci, target: q.target, real: q.real, pct: q.target ? q.real / q.target : 0, minggu: q.minggu, batang: PK(S).rokok }; }
 
-  g.KK_DISTRIBUTOR = { buatMinggu: buatMinggu, daftarMalam: daftarMalam, mulaiMalam: mulaiMalam, cekMalam: cekMalam, MALAM: MALAM,
+  g.KK_DISTRIBUTOR = { buatMinggu: buatMinggu, uangOperasional: uangOperasional, bolehCepat: bolehCepat, cepatBerhenti: cepatBerhenti, daftarMalam: daftarMalam, mulaiMalam: mulaiMalam, cekMalam: cekMalam, MALAM: MALAM,
     PERUSAHAAN: PERUSAHAAN, POS: POS, HARI_NAMA: HARI_NAMA, SA_BUKA: SA_BUKA, SA_TUTUP: SA_TUTUP, POS_MASUK_AKHIR: POS_MASUK_AKHIR, SENIN_MASUK_AKHIR: SENIN_MASUK_AKHIR, TANGKI: TANGKI, KML: KML, BATANG_PER_DUS: BATANG_PER_DUS,
     siapkan: D, aktif: aktif, perusahaan: PK, perusahaanDari: perusahaanDari, pos: posKu, posDari: posDari, posUntukKota: posUntukKota, namaPos: namaPos, namaPosKu: namaPosKu, distrik: distrikKu, distrikUntuk: distrikUntuk, minggu: minggu, dinas: dinas, lemburAktif: lemburAktif, nHari: nHari,
     tarif: tarif, gajiPokok: gajiPokok, bisaLamar: bisaLamar, lamar: lamar, resign: resign, hargaUnit: hargaUnit,

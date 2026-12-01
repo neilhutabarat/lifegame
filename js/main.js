@@ -477,7 +477,7 @@
     var popHud = (window.KK_WILAYAH && window.KK_WILAYAH.pendudukWilayah) ? window.KK_WILAYAH.formatPenduduk(window.KK_WILAYAH.pendudukWilayah(S)) : '685rb';
     var warnaBajuHud = HIDUP ? HIDUP.warnaBajuAktif(S) : '#00aa13';
     var stHud = Math.round((S.diri && S.diri.stamina) || 0), mkHud = Math.round((((S.diri && S.diri.kenyang) || 0) + ((S.diri && S.diri.minum) || 0)) / 2), hbHud = Math.round((S.diri && S.diri.hb) || 0), batHud = Math.round((S.hp && S.hp.baterai) || 0);
-    var kunciHUD = S.hari + ':' + Math.floor(S.menit) + ':' + S.fase + ':' + bbmHud + ':' + bbmCar + ':' + stHud + ':' + mkHud + ':' + hbHud + ':' + batHud + ':' + (lokHud ? (lokHud.desa + lokHud.kecNama) : '') + ':' + Math.round((jrHud || 0) * 10) + ':' + shHud.c + ':' + shHud.ket + ':' + popHud + ':' + warnaBajuHud;
+    var kunciHUD = S.hari + ':' + Math.floor(S.menit) + ':' + S.fase + ':' + bbmHud + ':' + bbmCar + ':' + stHud + ':' + mkHud + ':' + hbHud + ':' + batHud + ':' + (lokHud ? (lokHud.desa + lokHud.kecNama) : '') + ':' + Math.round((jrHud || 0) * 10) + ':' + shHud.c + ':' + shHud.ket + ':' + popHud + ':' + warnaBajuHud + ':' + ((window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.uangOperasional) ? window.KK_DISTRIBUTOR.uangOperasional(S) : '');
     if (!paksa && kunciHUD === hudTerakhir) return; hudTerakhir = kunciHUD;
     $('h-jam').textContent = jam(S.menit);
     if ($('h-kec')) $('h-kec').textContent = '📍 ' + ((lokHud && lokHud.kecNama) ? (lokHud.desa && lokHud.desa !== lokHud.kecNama ? lokHud.desa + ', ' + lokHud.kecNama : lokHud.kecNama) : kotaIni().nama);
@@ -510,7 +510,9 @@
     var tanpaToko = !!(S.usaha && S.usaha.berhentiSewa);
     if ($('h-uang')) $('h-uang').classList.toggle('mode-driver', tanpaToko);
     if ($('h-dompet')) $('h-dompet').textContent = rupiahPendek(UANG.dompet(S));
-    if ($('h-ojol')) $('h-ojol').textContent = rupiahPendek((S.ojek && S.ojek.dompet) || 0);
+    var oprHud = (window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.uangOperasional) ? window.KK_DISTRIBUTOR.uangOperasional(S) : null;
+    if ($('h-ojol-nama')) $('h-ojol-nama').textContent = oprHud != null ? 'Operasional' : 'Ojol';
+    if ($('h-ojol')) $('h-ojol').textContent = rupiahPendek(oprHud != null ? oprHud : ((S.ojek && S.ojek.dompet) || 0));
     $('h-merchant').textContent = rupiahPendek(UANG.merchantTotal(S));
     $('h-bank').textContent = rupiahPendek(S.bank.saldo);
     $('h-bank-nama').textContent = UANG.bankIni(S).nama;
@@ -1848,7 +1850,8 @@
   }
   function layarLaci() {
     return kepalaApp('Dompet', 'Uang tunai pribadi') +
-      '<div class="saldo-besar" style="background:#155e57"><small>Dompet (' + esc(S.namaPemain || 'Kamu') + ')</small><b>' + rupiah(UANG.dompet(S)) + '</b></div>' + pesanApp() +
+      '<div class="saldo-besar" style="background:#155e57"><small>Dompet (' + esc(S.namaPemain || 'Kamu') + ')</small><b>' + rupiah(UANG.dompet(S)) + '</b></div>' +
+      ((window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.uangOperasional && window.KK_DISTRIBUTOR.uangOperasional(S) != null) ? '<div class="saldo-besar" style="background:#7c4a03"><small>Uang Operasional dinas (titipan kantor, bukan uang pribadi)</small><b>' + rupiah(window.KK_DISTRIBUTOR.uangOperasional(S)) + '</b></div>' : '') + pesanApp() +
       '<p class="catatan">Uang tunai dipakai untuk bensin, makan, dan belanja harian. Tarik dari ATM atau rekening untuk mengisi dompet.</p>';
   }
   function layarPajak() {
@@ -9249,6 +9252,13 @@
     var btn = $('ibadah-btn'), btnK = $('kerja-btn');
     if (!S || !btn) return;
     var sibuk = !!(S.hbRun || S.transit || S.kerjaRun || S.aktAnim || faseKerja() || (S.ojek && (S.ojek.trip || S.ojek.tawaran)));
+    var btnC = $('cepat-btn'), DSc = window.KK_DISTRIBUTOR;
+    if (btnC) {
+      var bc = !sibuk && DSc && DSc.bolehCepat(S);
+      if (S.distrib && S.distrib.cepat && DSc && (sibuk || !bc || DSc.cepatBerhenti(S))) { S.distrib.cepat = false; simpan(); }
+      btnC.hidden = !bc;
+      if (bc) { var ca = !!S.distrib.cepat; btnC.classList.toggle('aktif', ca); btnC.textContent = ca ? '⏩ Percepatan 3× aktif · ketuk untuk normal' : '⏩ Percepat waktu 3×'; }
+    }
     if (sibuk) { btn.hidden = true; if (btnK) btnK.hidden = true; return; }
     var m = Math.floor(S.menit) % 1440, t = KAL.tgl(S.hari), ramadan = KAL.apakahRamadan(S.hari) > 0;
     /* tombol pop-up kecil Berangkat Kerja muncul pagi jam 06.45–10.00 Senin–Jumat bagi pemain yang punya pekerjaan tetap */
@@ -9379,7 +9389,7 @@
     if (main && !lembar && !document.hidden && S.kec > 0 && !animasi) {
       var trvTunggu = trv && S.travel.status === 'tunggu';
       var trvKapal = trv && S.travel.status === 'kapal';
-      var multTr = S.transit ? (S.transit.mult || 3) : S.kerjaRun ? (S.kerjaRun.mult || 8) : S.aktAnim ? (S.aktAnim.mult || 3) : S.hbRun ? (S.hbRun.mult || 3) : faseKerja() ? faseKerja().mult : 1;
+      var multTr = S.transit ? (S.transit.mult || 3) : S.kerjaRun ? (S.kerjaRun.mult || 8) : S.aktAnim ? (S.aktAnim.mult || 3) : S.hbRun ? (S.hbRun.mult || 3) : faseKerja() ? faseKerja().mult : (S.distrib && S.distrib.cepat && window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.bolehCepat(S) && !window.KK_DISTRIBUTOR.cepatBerhenti(S) ? 3 : 1);
       dMenit = dt / 1000 * MENIT_PER_DETIK * S.kec * (narik && (S.ojek.trip || (S.hiburan && !S.ojek.tawaran)) ? OJEK.CEPAT_TRIP : 1) * (trv ? (S.hiburan && trvTunggu ? OJEK.CEPAT_TRIP : TRAVEL.cepatWaktu(S)) : 1) * multTr;
       if (!isFinite(dMenit) || isNaN(dMenit)) dMenit = 0;
       if (S.transit) dMenit = Math.min(dMenit, Math.max(0, S.transit.sisa || 0));
@@ -9692,6 +9702,11 @@
     };
     $('ojek-panel').onclick = function (e) {
       var b = e.target.closest('[data-ojek]'); if (b) aksiOjek(b.dataset.ojek);
+    };
+    if ($('cepat-btn')) $('cepat-btn').onclick = function () {
+      var DSx = window.KK_DISTRIBUTOR; if (!S || !DSx || !DSx.bolehCepat(S)) return;
+      S.distrib.cepat = !S.distrib.cepat; simpan(); cekIbadahDanHariRaya();
+      toast(S.distrib.cepat ? '⏩ Waktu berjalan 3× selama menunggu. Otomatis normal saat sub agent buka atau jam tidur.' : 'Waktu kembali normal.', 2200);
     };
     if ($('kerja-btn')) $('kerja-btn').onclick = function () {
       if (this.dataset.distrib) { this.hidden = true; if (this.dataset.distrib === 'buka') { app.karierSub = 'tetap'; app.pesan = ''; return bukaHP('karier'); } return aksiDistrib(this.dataset.distrib); }
