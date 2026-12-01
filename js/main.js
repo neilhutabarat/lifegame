@@ -2085,10 +2085,11 @@
         if (w && !w.selesai && !w.muat && !lembur) aksi.push(tombolDs('muat', '📦 Muat ' + w.dus + ' dus ke truk (±1 jam)'));
         if (lembur && w.muat && !w.selesai) aksi.push(tombolDs('bongkarPos', '📦 Bongkar stok lembur ke gudang (±1 jam)'));
         if (w && w.berangkat && !w.selesai && !lembur) {
-          var erC = DS.bolehClosing(S);
+          var erC = DS.bolehClosing(S), nSaC = w.stops.length, nSelC = nSaC - DS.stopSisa(S).length, lblSaC = ' (' + nSelC + '/' + nSaC + ' sub agent)';
+          aksi.push('<small>' + (nSelC < nSaC ? '⚠️ Baru ' + nSelC + '/' + nSaC + ' sub agent terlayani.' + (erC ? '' : ' Closing sekarang: ' + (nSaC - nSelC) + ' sub agent tidak dikunjungi dan kena SP.') : '✅ Semua sub agent terlayani (' + nSelC + '/' + nSaC + ').') + '</small>');
           if (erC) aksi.push('<small>' + esc(erC) + '</small>');
-          else if (w.selisihSlop > 0) aksi.push('<small>Hitung sisa barang: kurang ' + w.selisihSlop + ' ' + esc(P.unit) + ' (' + esc(P.isiUnit) + ').</small>', tombolDs('closing:lapor', '🧾 Closing, laporkan selisih'), '<button type="button" class="chip-tombol" data-aksi="distrib:closing:tutup">🤫 Tutup selisih diam-diam (beli ' + w.selisihSlop + ' ' + esc(P.unit) + ' ±' + rupiahPendek(w.selisihSlop * DS.hargaUnit(S, P) * 1.12) + ')</button>');
-          else aksi.push(tombolDs('closing:lapor', '🧾 Closing (setor nota, hitung sisa)'));
+          else if (w.selisihSlop > 0) aksi.push('<small>Hitung sisa barang: kurang ' + w.selisihSlop + ' ' + esc(P.unit) + ' (' + esc(P.isiUnit) + ').</small>', tombolDs('closing:lapor', '🧾 Closing, laporkan selisih' + lblSaC), '<button type="button" class="chip-tombol" data-aksi="distrib:closing:tutup">🤫 Tutup selisih diam-diam (beli ' + w.selisihSlop + ' ' + esc(P.unit) + ' ±' + rupiahPendek(w.selisihSlop * DS.hargaUnit(S, P) * 1.12) + ')</button>');
+          else aksi.push(tombolDs('closing:lapor', '🧾 Closing (setor nota, hitung sisa)' + lblSaC));
         }
         if (!DS.cekMuatAwal(S)) aksi.push(tombolDs('muatAwal', '📦 Muat untuk minggu depan'));
         DS.daftarKantor(S).forEach(function (x) { if (!x.err) aksi.push(tombolDs('kantor:' + x.id, x.label + ' (±' + Math.round(x.menit / 6) / 10 + ' jam)')); });

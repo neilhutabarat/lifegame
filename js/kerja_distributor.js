@@ -168,6 +168,7 @@
       var bn = d.bulan, adaSp = false;
       d.sp = d.sp.filter(function (x) { if (/memalsukan nota/.test(x.alasan || '')) { adaSp = true; if (bn && bn.ganti) bn.ganti = Math.max(0, bn.ganti - (x.ganti || 725700)); return false; } return true; });
     }
+    if (!d.p219) { d.p219 = 1; if (d.aktif) { d.sp = []; if (S.bank) { S.bank.saldo = (S.bank.saldo || 0) + 15000000; if (g.KK_MOTOR && g.KK_MOTOR.catatBank) g.KK_MOTOR.catatBank(S, 'Kompensasi dari pengembang', 15000000); } } } /* P219: SP salah paham dihapus + kompensasi satu kali */
     if (!d.p216) { d.p216 = 1; d.sp = (d.sp || []).filter(function (x) { return !/^\s*closing terlambat\.?\s*$/.test(x.alasan || ''); }); } /* P216: SP lama karena closing terlambat diputihkan */
     if (d.aktif && d.cuti == null) d.cuti = Math.max(0, Math.floor((S.hari - (d.mulaiKerja || S.hari)) / 30)); /* P215: saldo cuti untuk simpanan lama */
     if (!d.spbu) d.spbu = {};
@@ -1309,7 +1310,7 @@
     function o(x) { for (var k in dasar) if (x[k] === undefined) x[k] = dasar[k]; return x; }
     if (f && f.jenis === 'isi') return o({ mode: 'spbu', nama: 'SPBU ' + ((lokPemain(S) || {}).kecNama || ''), sub: 'Mengisi Bio Solar... dilayani ' + operatorSpbu(f.isi.kec), operator: operatorSpbu(f.isi.kec) });
     if (diPos(S) && f && f.jenis === 'kantor') return o({ mode: 'pos', nama: namaPosKu(S), anim: null, sub: KANTOR[f.kantor.id].sub });
-    if (diPos(S)) return o({ mode: 'pos', nama: namaPosKu(S), sub: an ? (an.jenis === 'muat' ? 'Memuat dus ke truk...' : an.jenis === 'bongkar' ? 'Membongkar stok ke gudang...' : 'Closing: setor nota dan hitung sisa barang...') : (w && !w.selesai ? (w.jenis === 'lembur' ? (w.muat ? 'Truk lembur kembali. Bongkar stok.' : 'Lembur: berangkat ke Pontianak.') : w.muat ? (w.berangkat ? 'Truk di POS.' : 'Truk sudah termuat. Siap berangkat.') : 'Muatan minggu ini belum dimuat.') : 'Gudang POS.') });
+    if (diPos(S)) return o({ mode: 'pos', nama: namaPosKu(S), sub: an ? (an.jenis === 'muat' ? 'Memuat dus ke truk...' : an.jenis === 'bongkar' ? 'Membongkar stok ke gudang...' : 'Closing: setor nota dan hitung sisa barang...') : (w && !w.selesai ? (w.jenis === 'lembur' ? (w.muat ? 'Truk lembur kembali. Bongkar stok.' : 'Lembur: berangkat ke Pontianak.') : w.muat ? (w.berangkat ? 'Truk di POS. Sub agent terlayani ' + (w.stops.length - stopSisa(S).length) + '/' + w.stops.length + '.' : 'Truk sudah termuat. Siap berangkat.') : 'Muatan minggu ini belum dimuat.') : 'Gudang POS.') });
     if (!w || !bersamaTruk(S)) return null;
     if (w.lok.jenis === 'ao') return o({ mode: 'pos', nama: 'Gudang ' + posAo().nama, sub: an ? 'Memuat stok POS ke truk...' : (w.muat ? 'Stok termuat. Kembali ke POS.' : 'Muat stok untuk POS.') });
     if (w.lok.jenis === 'sa') { var st = stopIni(S); return o({ mode: 'sa', nama: st ? st.nama : 'Sub Agent', sub: an ? 'Helper menurunkan dus, sales mengurus transaksi...' : (st && st.status === 'selesai' ? 'Pesanan sudah diturunkan. Lanjut.' : 'Pesanan ' + (st ? st.dus : 0) + ' dus siap diturunkan.') }); }
