@@ -164,6 +164,11 @@
     if (!S.distrib) S.distrib = { aktif: false, perusahaan: 'gg', pos: null, distrik: null, mulai: 0, mulaiKerja: 0, sp: [], absen: [], hadir: {}, bulan: null, minggu: null, fase: null, riwayat: [], slip: null, kru: null, truk: { km: 0, bbm: 60 }, spbu: {}, kuartal: null, lembur: null, thrTahun: 0, utang: 0 };
     var d = S.distrib;
     if (!d.perusahaan) d.perusahaan = 'gg';
+    if (!d.p213) {
+      d.p213 = 1; d.sp = d.sp || [];
+      var bn = d.bulan, adaSp = false;
+      d.sp = d.sp.filter(function (x) { if (/memalsukan nota/.test(x.alasan || '')) { adaSp = true; if (bn && bn.ganti) bn.ganti = Math.max(0, bn.ganti - (x.ganti || 725700)); return false; } return true; });
+    }
     if (!d.spbu) d.spbu = {};
     if (!d.truk) d.truk = { km: 0, bbm: 60 };
     if (d.truk.bbm == null) d.truk.bbm = 60;
@@ -423,6 +428,12 @@
     return { ok: true, teks: '☕ Kamu traktir ' + sp.operator + ' kopi dan sebungkus rokok (' + rp(h) + '). Keakraban ' + keakraban(S, sp.kec) + '/100.' };
   }
   /* pemeriksaan nota saat closing: nota liter dibanding km truk; jenis Dex pada truk yang biasa Bio Solar */
+  /* P213: audit nota hanya dua minggu sebelum tutup kuartal; hari biasa nota aman */
+  function masaAudit(S) {
+    var k = kunciKuartal(S.hari);
+    for (var i = 0; i < 14; i++) if (kunciKuartal(S.hari + i) !== k) return true;
+    return false;
+  }
   function periksaMinyak(S, w) {
     var M = w.minyak; if (!M) return { kabar: [] };
     var kabar = [], literNota = M.nota.reduce(function (t, x) { return t + x.liter; }, 0), harap = (w.km || 0) / KML, rasio = harap > 5 ? literNota / harap : 1;
@@ -431,7 +442,7 @@
     kabar.push('Uang minyak: terpakai ' + rp(M.awal - M.saldo) + ' (' + M.nota.length + ' nota, ' + Math.round(literNota) + ' L untuk ' + Math.round(w.km) + ' km), sisa ' + rp(M.saldo) + ' dikembalikan ke kantor.');
     if (M.meting) kabar.push('Meting minggu ini: ' + M.meting + ' titik, total ' + rp(M.metingTotal || 0) + ' (dicatat di laporan sebagai biaya jalan).');
     if (M.talangan) { masukBank(S, M.talangan, 'Klaim talangan solar/meting diganti kantor'); kabar.push('Klaim talangan ' + rp(M.talangan) + ' diganti kantor.'); }
-    var ketahuan = M.markup > 0 && Math.random() < p;
+    var ketahuan = M.markup > 0 && masaAudit(S) && Math.random() < p;
     return { kabar: kabar, ketahuan: ketahuan, markup: M.markup, p: p };
   }
 
@@ -504,7 +515,7 @@
     if (sisa.length) { alasan.push(sisa.length + ' sub agent tidak dikunjungi'); kabar.push(sisa.length + ' sub agent tidak terlayani minggu ini.'); }
     if (telat) alasan.push('closing terlambat');
     var pm = periksaMinyak(S, w); kabar = kabar.concat(pm.kabar);
-    if (pm.ketahuan) { b.ganti += pm.markup; kabar.push('🚨 Audit nota minyak: nota tidak cocok dengan isi tangki dan kilometer. Uang ' + rp(pm.markup) + ' wajib dikembalikan.'); kabar.push(terbitSp(S, 'memalsukan nota minyak.', 3).teks); }
+    if (pm.ketahuan) { b.ganti += pm.markup; kabar.push('🚨 Audit nota minyak: nota tidak cocok dengan isi tangki dan kilometer. Uang ' + rp(pm.markup) + ' wajib dikembalikan.'); kabar.push(terbitSp(S, 'memalsukan nota minyak.', 3).teks); if (d.sp.length) d.sp[d.sp.length - 1].ganti = pm.markup; }
     if (d.aktif && alasan.length) kabar.push(terbitSp(S, alasan.join(', ') + '.').teks);
     else if (!alasan.length && !pm.ketahuan) kabar.push('Barang pas, semua sub agent terlayani. Kerja bagus!');
     var dusReal = w.stops.filter(function (x) { return x.status === 'selesai'; }).reduce(function (t, x) { return t + x.dus; }, 0);
@@ -552,7 +563,7 @@
     b.lembur += upah; b.hariLembur += hari; w.selesai = true; w.lok = { jenis: 'pos', titik: titikPos(posKu(S)) };
     if (d.lembur) d.lembur.status = 'selesai';
     var pm = periksaMinyak(S, w), kabar = pm.kabar;
-    if (pm.ketahuan) { b.ganti += pm.markup; kabar.push('🚨 Nota minyak lembur tidak cocok. Uang ' + rp(pm.markup) + ' wajib dikembalikan.'); kabar.push(terbitSp(S, 'memalsukan nota minyak.', 3).teks); }
+    if (pm.ketahuan) { b.ganti += pm.markup; kabar.push('🚨 Nota minyak lembur tidak cocok. Uang ' + rp(pm.markup) + ' wajib dikembalikan.'); kabar.push(terbitSp(S, 'memalsukan nota minyak.', 3).teks); if (d.sp.length) d.sp[d.sp.length - 1].ganti = pm.markup; }
     d.riwayat.unshift({ senin: w.senin, distrik: 'lembur', sa: 0, selesai: 0, dus: w.dus, closing: S.hari, km: Math.round(w.km), lembur: upah });
     return '📦 Stok dibongkar di gudang. Lembur ' + hari + ' hari: ' + rp(upah) + ' (upah + SPD) dirapel ke gaji. ' + kabar.join(' ');
   }
@@ -871,7 +882,7 @@
 
   g.KK_DISTRIBUTOR = { buatMinggu: buatMinggu, tandaiDiPos: tandaiDiPos, uangOperasional: uangOperasional, bolehCepat: bolehCepat, cepatBerhenti: cepatBerhenti, daftarMalam: daftarMalam, mulaiMalam: mulaiMalam, cekMalam: cekMalam, MALAM: MALAM,
     PERUSAHAAN: PERUSAHAAN, POS: POS, HARI_NAMA: HARI_NAMA, SA_BUKA: SA_BUKA, SA_TUTUP: SA_TUTUP, POS_MASUK_AKHIR: POS_MASUK_AKHIR, SENIN_MASUK_AKHIR: SENIN_MASUK_AKHIR, TANGKI: TANGKI, KML: KML, BATANG_PER_DUS: BATANG_PER_DUS,
-    siapkan: D, aktif: aktif, perusahaan: PK, perusahaanDari: perusahaanDari, pos: posKu, posDari: posDari, posUntukKota: posUntukKota, namaPos: namaPos, namaPosKu: namaPosKu, distrik: distrikKu, distrikUntuk: distrikUntuk, minggu: minggu, dinas: dinas, lemburAktif: lemburAktif, nHari: nHari,
+    masaAudit: masaAudit, siapkan: D, aktif: aktif, perusahaan: PK, perusahaanDari: perusahaanDari, pos: posKu, posDari: posDari, posUntukKota: posUntukKota, namaPos: namaPos, namaPosKu: namaPosKu, distrik: distrikKu, distrikUntuk: distrikUntuk, minggu: minggu, dinas: dinas, lemburAktif: lemburAktif, nHari: nHari,
     tarif: tarif, gajiPokok: gajiPokok, bisaLamar: bisaLamar, lamar: lamar, resign: resign, hargaUnit: hargaUnit,
     cekKePos: cekKePos, masukPos: masukPos, titikPos: titikPos, diPos: diPos, diAo: diAo, bersamaTruk: bersamaTruk, letakTruk: letakTruk, hariKeMinggu: hariKeMinggu, inapHari: inapHari, daftarInap: daftarInap, titikInap: titikInap, namaInap: namaInap, namaKec: namaKec,
     stopSisa: stopSisa, stopIni: stopIni, mulaiMuat: mulaiMuat, mulaiBongkar: mulaiBongkar, bolehClosing: bolehClosing, mulaiClosing: mulaiClosing, muatAwal: muatAwal, mulaiMuatAo: mulaiMuatAo, mulaiBongkarPos: mulaiBongkarPos, jawabLembur: jawabLembur,
