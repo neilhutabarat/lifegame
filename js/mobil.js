@@ -239,6 +239,7 @@
     var e = cekGarasi(S); if (e) return e;
     var m = model(id); if (!m) return 'Mobil tidak dikenal.';
     var tK = KAL.tgl(S.hari), thC = m.tahun || 2020, blC = m.bulanRilis || 1;
+    if (m.akhir && (tK.y > m.akhir[0] || (tK.y === m.akhir[0] && tK.m >= m.akhir[1]))) return m.nama + ' sudah tidak dijual lagi di dealer resmi. Cari di mobil bekas.';
     if (thC > tK.y || (thC === tK.y && blC > tK.m)) return m.nama + ' baru rilis ' + ((N.namaBulan && N.namaBulan[blC - 1]) || ('Bulan ' + blC)) + ' ' + thC + '.';
     var by = bayarDealer(S, m.harga, 'Beli ' + m.nama + ' tunai', cara);
     if (by !== true) return by;
@@ -254,6 +255,7 @@
     if (S.kreditBuruk) return KR.leasing + ' menolak: ada riwayat telat bayar cicilan.';
     var m = model(id); if (!m) return 'Mobil tidak dikenal.';
     var tK = KAL.tgl(S.hari), thC = m.tahun || 2020, blC = m.bulanRilis || 1;
+    if (m.akhir && (tK.y > m.akhir[0] || (tK.y === m.akhir[0] && tK.m >= m.akhir[1]))) return m.nama + ' sudah tidak dijual lagi di dealer resmi. Cari di mobil bekas.';
     if (thC > tK.y || (thC === tK.y && blC > tK.m)) return m.nama + ' baru rilis ' + ((N.namaBulan && N.namaBulan[blC - 1]) || ('Bulan ' + blC)) + ' ' + thC + '.';
     var k = hitungKredit(m.harga, dp, tenor);
     var by = bayarDealer(S, k.dp, 'Uang muka kredit ' + m.nama, 'bank');

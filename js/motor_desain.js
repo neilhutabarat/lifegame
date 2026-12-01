@@ -261,6 +261,32 @@
   };
   Object.keys(CIRI_MOTOR3).forEach(function (k) { if (SPEK[k]) Object.keys(CIRI_MOTOR3[k]).forEach(function (p) { SPEK[k][p] = CIRI_MOTOR3[k][p]; }); });
 
+  /* P221: tambahan 21 motor (harian, sport, listrik), memakai bentuk vektor yang sama dengan motor lain */
+  var MOTOR_P221 = {
+    beatstreet:   { a: 'skutik', w: '#18181b', livery: '#f97316', headStyle: 'sipit', tailStyle: 'strip', aksen: '#f8fafc' },
+    vario150:     { a: 'vario',  w: '#1d4ed8', livery: '#f8fafc', headStyle: 'sipit', tailStyle: 'strip', aksen: '#1f2937' },
+    cb150verza:   { a: 'ayago',  w: '#18181b', livery: '#f97316', headStyle: 'tajam', tailStyle: 'pill' },
+    sonic150:     { a: 'ayago',  w: '#dc2626', livery: '#f8fafc', headStyle: 'tajam', tailStyle: 'pill' },
+    supragtr:     { a: 'ayago',  w: '#111827', livery: '#ef4444', headStyle: 'tajam', tailStyle: 'pill' },
+    mt15:         { a: 'naked',  w: '#0e7490', livery: '#1e293b', rimCol: '#06b6d4', headStyle: 'tajam', tailStyle: 'strip' },
+    jupiter:      { a: 'bebek',  w: '#2563eb', livery: '#f8fafc', headStyle: 'sipit', tailStyle: 'pill' },
+    vega:         { a: 'bebek',  w: '#dc2626', livery: '#18181b', headStyle: 'sipit', tailStyle: 'pill' },
+    xride:        { a: 'skutik', w: '#16a34a', livery: '#facc15', headStyle: 'tajam', tailStyle: 'strip' },
+    freego:       { a: 'skutik', w: '#e2e8f0', livery: '#2563eb', headStyle: 'bulat', tailStyle: 'pill' },
+    miosoul:      { a: 'skutik', w: '#f97316', livery: '#18181b', headStyle: 'sipit', tailStyle: 'strip' },
+    dtracker:     { a: 'trail',  w: '#16a34a', livery: '#f8fafc', headStyle: 'tajam', tailStyle: 'pill' },
+    gsxs150:      { a: 'naked',  w: '#2563eb', livery: '#f8fafc', headStyle: 'tajam', tailStyle: 'strip' },
+    smash:        { a: 'bebek',  w: '#1f2937', livery: '#3b82f6', headStyle: 'sipit', tailStyle: 'pill' },
+    ntorq:        { a: 'skutik', w: '#1e3a8a', livery: '#facc15', headStyle: 'tajam', tailStyle: 'strip' },
+    apache:       { a: 'naked',  w: '#dc2626', livery: '#18181b', headStyle: 'tajam', tailStyle: 'strip' },
+    imperiale:    { a: 'klasik', w: '#7f1d1d', livery: '#d4a843', headStyle: 'bulat', tailStyle: 'pill' },
+    unitedt1800:  { a: 'retro',  w: '#f8fafc', livery: '#0ea5e9', ev: true, headStyle: 'bulat', tailStyle: 'pill', aksen: '#22c55e' },
+    polytron_foxs:{ a: 'vario',  w: '#1e293b', livery: '#38bdf8', ev: true, headStyle: 'sipit', tailStyle: 'strip', aksen: '#22c55e' },
+    smoot_tempur: { a: 'retro',  w: '#d6d3d1', livery: '#15803d', ev: true, headStyle: 'bulat', tailStyle: 'pill', seatCol: '#6b4226' },
+    yadea_g5:     { a: 'maxi',   w: '#0ea5e9', livery: '#f8fafc', ev: true, headStyle: 'tajam', tailStyle: 'T', aksen: '#22c55e' }
+  };
+  Object.keys(MOTOR_P221).forEach(function (k) { SPEK[k] = MOTOR_P221[k]; });
+
   function ambilSpek(id) {
     var bid = String(id || 'beat').replace(/-bekas$/, '');
     var s = SPEK[bid] || { a: 'skutik', w: '#dc2626' };

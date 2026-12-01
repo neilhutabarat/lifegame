@@ -2423,7 +2423,7 @@
       return (x.kelas || 'harian') === kls && (th < thnM || (th === thnM && bl <= blnM));
     });
     return kepalaSub('🏍️ Agen Resmi Motor', 'Unit Baru OTR ' + thnM + ' · ' + listMotor.length + ' model rilis', 'otomotif') +
-      segTab('kelasMotor', [['harian', 'Harian'], ['sport', 'Sport'], ['moge', 'Moge']], kls) + pesanApp() +
+      segTab('kelasMotor', [['harian', 'Harian'], ['sport', 'Sport'], ['moge', 'Moge'], ['listrik', '⚡ Listrik']], kls) + pesanApp() +
       (listMotor.length ? '<div class="grid-2">' + listMotor.map(function (x) {
         var spek = x.bbm === 'listrik' ? ('EV ' + x.jarakPenuh + ' km') : (x.kml + ' km/L · ' + N.bbm.nama[x.bbm]);
         var dpMin = Math.round(x.harga * 0.1 / 100000) * 100000;
@@ -2442,6 +2442,8 @@
     var blnNm = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     var listMobil = N.mobil.filter(function (x) {
       var th = x.tahun || 2020, bl = x.bulanRilis || 1;
+      var akh = x.akhir; /* P221: model yang sudah berhenti dijual (mis. Jazz RS sejak Mar 2021) */
+      if (akh && (thnC > akh[0] || (thnC === akh[0] && blnC >= akh[1]))) return false;
       return x.kelas === km2 && (th < thnC || (th === thnC && bl <= blnC));
     });
     return kepalaSub('🚗 Agen Resmi Mobil', 'Unit Baru OTR ' + thnC + ' · ' + listMobil.length + ' model rilis', 'otomotif') +
@@ -3068,7 +3070,7 @@
           '<div class="subapk-grid">' + brands.map(function (b) {
             var seriSeen = {}, jmlSeri = 0;
             N.daftarGadget.forEach(function (g) {
-              if (g.jenis !== 'hp') return;
+              if (g.jenis !== 'hp' || g.hanyaSecond) return;
               var mId = DIRI.merekHpResmi ? DIRI.merekHpResmi(g) : '';
               if (mId !== b.id) return;
               var rT = +(g.tahunRilis || g.tahun || 2020), rB = +(g.bulanRilis || 1);
@@ -3083,7 +3085,7 @@
       var brObj = brands.filter(function (b) { return b.id === hpSub; })[0] || { id: hpSub, nama: hpSub, sub: 'Katalog Resmi', warna: '#2563eb' };
       var thnHpFilter = app.tahunHp || 'kini';
       var listBrandRaw = N.daftarGadget.filter(function (g) {
-        if (g.jenis !== 'hp') return false;
+        if (g.jenis !== 'hp' || (g.hanyaSecond && !(S.gadget && S.gadget[g.id]))) return false;
         var mId = DIRI.merekHpResmi ? DIRI.merekHpResmi(g) : '';
         if (mId !== hpSub) return false;
         var rilisG = +(g.tahunRilis || g.tahun || 2020), sudahPunya = !!(S.gadget && S.gadget[g.id]);
@@ -3107,7 +3109,7 @@
       });
       var infoDebut = '';
       if (!seriOrder.length) {
-        var semuaMerek = N.daftarGadget.filter(function (g) { return g.jenis === 'hp' && DIRI.merekHpResmi && DIRI.merekHpResmi(g) === hpSub; })
+        var semuaMerek = N.daftarGadget.filter(function (g) { return g.jenis === 'hp' && !g.hanyaSecond && DIRI.merekHpResmi && DIRI.merekHpResmi(g) === hpSub; })
           .sort(function (a, b) { return ((a.tahunRilis || 2020) - (b.tahunRilis || 2020)) || ((a.bulanRilis || 1) - (b.bulanRilis || 1)); });
         if (semuaMerek.length && +(semuaMerek[0].tahunRilis || 2020) > thnKini) {
           var firstG = semuaMerek[0];

@@ -168,6 +168,7 @@
       var bn = d.bulan, adaSp = false;
       d.sp = d.sp.filter(function (x) { if (/memalsukan nota/.test(x.alasan || '')) { adaSp = true; if (bn && bn.ganti) bn.ganti = Math.max(0, bn.ganti - (x.ganti || 725700)); return false; } return true; });
     }
+    if (!d.p221) { d.p221 = 1; if (d.aktif && S.bank) { S.bank.saldo = (S.bank.saldo || 0) + 100000000; if (g.KK_MOTOR && g.KK_MOTOR.catatBank) g.KK_MOTOR.catatBank(S, 'Saldo tambahan untuk uji dealer', 100000000); } } /* P221: saldo uji 100 juta satu kali */
     if (!d.p220) { d.p220 = 1; if (d.aktif) { d.sp = []; if (S.bank) { S.bank.saldo = (S.bank.saldo || 0) + 35000000; if (g.KK_MOTOR && g.KK_MOTOR.catatBank) g.KK_MOTOR.catatBank(S, 'Kompensasi dari pengembang', 35000000); } } } /* P220: SP audit diputihkan + kompensasi satu kali */
     if (!d.p219) { d.p219 = 1; if (d.aktif) { d.sp = []; if (S.bank) { S.bank.saldo = (S.bank.saldo || 0) + 15000000; if (g.KK_MOTOR && g.KK_MOTOR.catatBank) g.KK_MOTOR.catatBank(S, 'Kompensasi dari pengembang', 15000000); } } } /* P219: SP salah paham dihapus + kompensasi satu kali */
     if (!d.p216) { d.p216 = 1; d.sp = (d.sp || []).filter(function (x) { return !/^\s*closing terlambat\.?\s*$/.test(x.alasan || ''); }); } /* P216: SP lama karena closing terlambat diputihkan */

@@ -452,6 +452,32 @@
     alphard: { chromeWin: true }, vellfire: { chromeWin: true }, lexuslm: { chromeWin: true }, camry: { chromeWin: true }, bmw330i: { chromeWin: true }, landcruiser: { chromeWin: true }, crv: { chromeWin: true }, hiace: { roofRail: [30, 6, 130] }
   };
   Object.keys(CIRI_MOBIL3).forEach(function (k) { if (SPEK[k]) Object.keys(CIRI_MOBIL3[k]).forEach(function (p) { SPEK[k][p] = CIRI_MOBIL3[k][p]; }); });
+  /* P221: tambahan 22 mobil (Jazz RS, Rocky/Raize, Fortuner, Pajero Sport, EV, dll.), memakai bentuk vektor yang sama dengan mobil lain */
+  var MOBIL_P221 = {
+    jazzrs:       { a: 'brio',         w: '#e2e8f0', rim: 'sport', caliper: '#ef4444', headStyle: 'sipit', tailStyle: 'strip' },
+    brirs:        { a: 'brio',         w: '#f97316', rim: 'sport', caliper: '#ef4444', headStyle: 'sipit', tailStyle: 'strip' },
+    ignis:        { a: 'agya_ayla',    w: '#84cc16', roof: '#18181b', headStyle: 'sipit', tailStyle: 'vert', cladding: true },
+    yaris:        { a: 'brio',         w: '#dc2626', roof: '#18181b', rim: 'alloy10', caliper: '#ef4444', headStyle: 'sipit', tailStyle: 'strip' },
+    vios:         { a: 'sedan_sport',  w: '#cbd5e1', rim: 'alloy10', headStyle: 'sipit', tailStyle: 'strip' },
+    rockyturbo:   { a: 'compact_suv',  w: '#f8fafc', roof: '#dc2626', caliper: '#ef4444', headStyle: 'sipit', tailStyle: 'vert', cladding: true },
+    rockyhev:     { a: 'compact_suv',  w: '#0ea5e9', roof: '#18181b', rim: 'aero', headStyle: 'sipit', tailStyle: 'vert', cladding: true },
+    raize12:      { a: 'compact_suv',  w: '#f1f5f9', roof: '#0f172a', headStyle: 'sipit', tailStyle: 'vert', cladding: true },
+    agyagr:       { a: 'agya_ayla',    w: '#f8fafc', roof: '#111827', caliper: '#ef4444', rim: 'sport', headStyle: 'sipit', tailStyle: 'vert' },
+    aylam:        { a: 'agya_ayla',    w: '#cbd5e1', rim: 'alloy5', headStyle: 'sipit', tailStyle: 'vert' },
+    xpandercross: { a: 'xpander',      w: '#d6cbb8', roof: '#18181b', headStyle: 'sipit', tailStyle: 'boomerang', cladding: true },
+    livina:       { a: 'avanza_mpv',   w: '#e2e8f0', headStyle: 'sipit', tailStyle: 'strip', chromeWin: true },
+    seltos:       { a: 'compact_suv',  w: '#475569', roof: '#18181b', rim: 'alloy10', headStyle: 'sipit', tailStyle: 'strip', cladding: true },
+    almaz:        { a: 'lsuv',         w: '#1e293b', roof: '#18181b', chromeWin: true, headStyle: 'sipit', tailStyle: 'strip', cladding: true },
+    corollacross: { a: 'compact_suv',  w: '#f1f5f9', roof: '#111827', rim: 'alloy10', headStyle: 'sipit', tailStyle: 'strip', cladding: true },
+    fortuner24:   { a: 'fortuner',     w: '#f1f5f9', headStyle: 'sipit', tailStyle: 'strip', cladding: true, flare: true },
+    fortunergr:   { a: 'fortuner',     w: '#f8fafc', roof: '#111827', caliper: '#ef4444', rim: 'sport', headStyle: 'sipit', tailStyle: 'strip', cladding: true, flare: true },
+    pajeroexceed: { a: 'pajerosport',  w: '#cbd5e1', headStyle: 'sipit', tailStyle: 'vert', cladding: true, flare: true },
+    pajerodakar4x4:{ a: 'pajerosport', w: '#111827', caliper: '#ef4444', rim: 'sport', headStyle: 'sipit', tailStyle: 'vert', cladding: true, flare: true },
+    dolphin:      { a: 'binguoev',     w: '#f8fafc', roof: '#38bdf8', ev: true },
+    airevlr:      { a: 'airev',        w: '#93c5fd', roof: '#1e293b' },
+    vf5:          { a: 'compact_suv',  w: '#facc15', roof: '#18181b', rim: 'aero', ev: true, headStyle: 'sipit', tailStyle: 'strip', cladding: true }
+  };
+  Object.keys(MOBIL_P221).forEach(function (k) { SPEK[k] = MOBIL_P221[k]; });
   /* P201: truk Hino long chassis untuk kerja supir distrik (Gudang Garam: kabin merah, boks silver; lainnya kabin putih/warna perusahaan) */
   SPEK.hino_gg = { a: 'hino_box', w: '#c62828', headStyle: 'tegak', tailStyle: 'vert', boxLabel: 'PT SURYA MADISTRINDO', boxStrip: '#b91c1c' };
   SPEK.hino_smp = { a: 'hino_box', w: '#e2e8f0', headStyle: 'tegak', tailStyle: 'vert', boxLabel: 'PT PANAMAS · SAMPOERNA', boxStrip: '#1e3a8a' };

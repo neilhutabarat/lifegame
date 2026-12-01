@@ -371,8 +371,16 @@
       if (!merekHpResmi(gd)) return false;
       var th = +(gd.tahunRilis || gd.tahun || 2019), bl = +(gd.bulanRilis || 1);
       var sudahBeredar = th < thnK || (th === thnK && bl <= blnK);
+      if (gd.hanyaSecond) return false; /* P221: unit lawas dibahas terpisah, minimal satu per merek tiap hari */
       return sudahBeredar && th >= (thnK - 5);
     });
+    var lawas = (N.daftarGadget || []).filter(function (gd) {
+      if (gd.jenis !== 'hp' || !gd.hanyaSecond || !merekHpResmi(gd)) return false;
+      var th = +(gd.tahunRilis || gd.tahun || 2017), bl = +(gd.bulanRilis || 1);
+      return th < thnK || (th === thnK && bl <= blnK);
+    });
+    var lawasMerek = {}, lawasUrut = [];
+    lawas.forEach(function (gd) { var m = merekHpResmi(gd); if (!lawasMerek[m]) { lawasMerek[m] = []; lawasUrut.push(m); } lawasMerek[m].push(gd); });
     if (!pool.length) {
       pool = (N.daftarGadget || []).filter(function (gd) { return gd.jenis === 'hp' && !!merekHpResmi(gd); });
     }
@@ -394,7 +402,7 @@
     }
     var unit = [];
     for (var i = 0; i < 100; i++) {
-      var pick = pool[Math.floor(nextRand() * pool.length)];
+      var pick = (i < lawasUrut.length) ? lawasMerek[lawasUrut[i]][Math.floor(nextRand() * lawasMerek[lawasUrut[i]].length)] : pool[Math.floor(nextRand() * pool.length)];
       var kd = kondisiList[Math.floor(nextRand() * kondisiList.length)];
       var bh = kd.bhMin + Math.floor(nextRand() * (kd.bhMax - kd.bhMin + 1));
       var pnj = penjualList[Math.floor(nextRand() * penjualList.length)];
@@ -403,7 +411,7 @@
       if (terjual[uid]) continue;
       var thPick = +(pick.tahunRilis || pick.tahun || 2023);
       var usiaThn = Math.max(0, thnK - thPick);
-      var fakUsia = Math.max(0.45, 1 - usiaThn * 0.085);
+      var fakUsia = Math.max(pick.hanyaSecond ? 0.2 : 0.45, 1 - usiaThn * 0.085);
       var hargaSec = Math.max(450000, Math.round(pick.harga * kd.faktor * fakUsia * varHarga / 25000) * 25000);
       unit.push({
         uid: uid,

@@ -486,6 +486,7 @@
     { id: 'pc_rtx5090', jenis: 'pc', tahun: 2025, bulanRilis: 2, merek: 'Rakitan', nama: 'PC Workstation Sultan RTX 5090 32GB', ram: 64, storage: 4096, mah: 0, watt: 1000, kamera: 1.5, harga: 78500000, sewaHarian: 520000, ket: 'Ryzen 9 9950X + RTX 5090 · Freelance +65% · Bisnis +18% · Karisma +18' }
   ];
 
+  var HP_LAWAS = (N.daftarGadget || []).filter(function (x) { return x.hanyaSecond; }); /* P221: HP lawas (2017 dst.) hanya dijual di toko bekas */
   var daftarBaru = [];
   for (var i = 0; i < SERI_HP.length; i++) {
     var s = SERI_HP[i];
@@ -523,6 +524,11 @@
     nh.tahunRilis = nh.tahun;
     daftarBaru.push(nh);
   }
+  HP_LAWAS.forEach(function (x) {
+    x.tahunRilis = x.tahun; x.chip = x.chip || ''; x.maAktif = x.maAktif || 380;
+    x.seriId = x.id; x.seriNama = x.nama.replace(/\s*\(Charger.*$/, '');
+    daftarBaru.push(x);
+  });
   N.daftarGadget = daftarBaru;
 
   /* ---------- 3. TANGGAL RILIS REALISTIS INDONESIA UNTUK MOTOR (hapus duplikat & set tahun+bulanRilis asli) ---------- */
