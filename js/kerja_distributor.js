@@ -572,8 +572,17 @@
     if (w.lok.jenis === 'pos' && !w.berangkat && S.hari < w.senin) return 'Jadwal berangkat ' + HARI_NAMA[(dow(w.senin) + 6) % 7] + ', ' + namaHari(w.senin) + '.';
     return null;
   }
-  /* P203: "meting" = kutipan di jalan (portal desa/kebun, pos warga) di rute pedalaman; ±17 titik per minggu distrik, tiap titik Rp20-100rb (nilai 2020), dibayar dari uang minyak; kurang = talangan pribadi, diklaim saat closing */
-  var METING_MINGGU = 17;
+  /* P204: "meting" = kutipan di jalan (portal desa/kebun, pos warga) di rute pedalaman, tiap titik Rp20-100rb (nilai 2020), dibayar dari uang minyak;
+     kurang = talangan pribadi, diklaim saat closing. Jumlah per distrik POS Ketapang (data nyata): Kendawangan 2, Air Upas min. 8 (dinamis, jalan rusak parah sampai 17),
+     Sandai 4 (hanya perjalanan pulang lewat Sungai Melayu), Sukadana 1. POS lain: perkiraan 3. */
+  function metingMinggu(S) {
+    var p = posKu(S), id = D(S).distrik, ktp = p && p.id === 'ketapang';
+    if (ktp && id === 'd1') return { total: 2, bayar: 0, km: 0 };
+    if (ktp && id === 'd2') { var rusak = Math.random() < 0.3; return { total: rusak ? acak(14, 17) : acak(8, 11), bayar: 0, km: 0, rusak: rusak }; }
+    if (ktp && id === 'd3') return { total: 4, bayar: 0, km: 0, pulang: true };
+    if (ktp && id === 'd4') return { total: 1, bayar: 0, km: 0 };
+    return { total: 3, bayar: 0, km: 0 };
+  }
   function kmRencanaMinggu(S, w) {
     if (w.kmRencana) return w.kmRencana;
     var Wl = W(), p = posKu(S), tp = titikPos(p), cur = tp, tot = 0;
@@ -584,10 +593,18 @@
     if (cur && tp && Wl && Wl.jarakKm) tot += Wl.jarakKm(cur, tp);
     return (w.kmRencana = Math.max(80, Math.round(tot)));
   }
-  function bayarMeting(S, w, km) {
+  function bayarMeting(S, w, km, tujuan) {
     var M = w.minyak; if (!M || w.jenis === 'lembur' || km <= 0) return '';
-    var ex = km / kmRencanaMinggu(S, w) * METING_MINGGU, n = Math.floor(ex) + (Math.random() < ex - Math.floor(ex) ? 1 : 0);
+    if (!w.meting) w.meting = metingMinggu(S);
+    var m = w.meting, akhir = !!(tujuan && tujuan.jenis === 'pos'), n = 0;
+    if (m.pulang) { if (akhir) n = m.total - m.bayar; }
+    else {
+      m.km += km;
+      var due = akhir ? m.total : Math.min(m.total, Math.round(Math.min(1, m.km / kmRencanaMinggu(S, w)) * m.total));
+      n = due - m.bayar;
+    }
     if (n <= 0) return '';
+    m.bayar += n;
     var tot = 0, tal = 0;
     for (var i = 0; i < n; i++) {
       var b = nilai(S, 20000 + Math.pow(Math.random(), 1.6) * 80000, 1000); tot += b;
@@ -597,7 +614,7 @@
     }
     M.meting = (M.meting || 0) + n; M.metingTotal = (M.metingTotal || 0) + tot;
     if (tal > 0) M.talangan = (M.talangan || 0) + tal;
-    return ' 🚧 ' + n + ' meting dilewati, total ' + rp(tot) + (tal > 0 ? ' (uang minyak habis, ' + rp(tal) + ' ditalangi uang pribadi — diklaim saat closing)' : ' dari uang minyak') + '.';
+    return ' 🚧 ' + n + ' meting dilewati' + (m.pulang ? ' (Sungai Melayu)' : '') + ', total ' + rp(tot) + (tal > 0 ? ' (uang minyak habis, ' + rp(tal) + ' ditalangi uang pribadi — diklaim saat closing)' : ' dari uang minyak') + '.';
   }
   /* perkiraan solar yang dibutuhkan ke tujuan (liter) */
   function literKe(S, tujuan) {
@@ -646,7 +663,7 @@
     } else if (t.jenis === 'inap') { var sisaHari = stopSisa(S).filter(function (x) { return x.hari <= hariKeMinggu(S); }).length; teks = '🛏️ Tiba di ' + rc.nama + ' pukul ' + jamTeks(mnt(S)) + '. Penginapan ditanggung kantor.' + (sisaHari ? ' Masih ada ' + sisaHari + ' sub agent jadwal hari ini.' : ' Istirahat, lanjut besok pagi.'); }
     else if (t.jenis === 'ao') teks = '🏢 Tiba di gudang ' + posAo().nama + ' pukul ' + jamTeks(mnt(S)) + '. Muat stok untuk ' + namaPosKu(S) + '.';
     else teks = '🏢 Truk tiba di ' + namaPosKu(S) + ' pukul ' + jamTeks(mnt(S)) + '.' + (w.jenis === 'lembur' ? ' Bongkar stok ke gudang.' : stopSisa(S).length ? ' Masih ada ' + stopSisa(S).length + ' sub agent minggu ini.' : ' Semua sub agent selesai, lakukan closing.');
-    var tMet = bayarMeting(S, w, rc.km);
+    var tMet = bayarMeting(S, w, rc.km, t);
     return { teks: teks + tMet + sisaL, titik: rc.tujT };
   }
 
