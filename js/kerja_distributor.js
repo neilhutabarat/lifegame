@@ -31,7 +31,7 @@
       truk: { id: 'hino_wgs', nama: 'Isuzu Elf NMR 71 Long (box)' }, unit: 'karton', isiUnit: '1 karton', hargaUnit: 150000, rokok: false,
       ket: 'Angka perkiraan. 6 hari, gaji pas UMR, uang makan dan SPD paling kecil.' }
   ];
-  var MUAT_MENIT = 60, CLOSING_MENIT = 30, ISI_MENIT = 15, MUAT_AO = 90, BONGKAR_POS = 60, SA_BUKA = 7 * 60, SA_TUTUP = 20 * 60 + 30;
+  var MUAT_MENIT = 60, CLOSING_MENIT = 30, ISI_MENIT = 15, MUAT_AO = 90, BONGKAR_POS = 60, SA_BUKA = 0, SA_TUTUP = 24 * 60; /* P222: sub agent bisa dikunjungi kapan saja, sampai subuh pun */
   var POS_BUKA = 6 * 60, POS_MASUK_AKHIR = 10 * 60, SENIN_MASUK_AKHIR = 12 * 60;
   var TANGKI = 100, KML = 6, HARI_NAMA = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   var BATANG_PER_DUS = 9600;
@@ -168,6 +168,7 @@
       var bn = d.bulan, adaSp = false;
       d.sp = d.sp.filter(function (x) { if (/memalsukan nota/.test(x.alasan || '')) { adaSp = true; if (bn && bn.ganti) bn.ganti = Math.max(0, bn.ganti - (x.ganti || 725700)); return false; } return true; });
     }
+    if (!d.p222) { d.p222 = 1; if (d.aktif && S.bank) { S.bank.saldo = (S.bank.saldo || 0) + 25000000; if (g.KK_MOTOR && g.KK_MOTOR.catatBank) g.KK_MOTOR.catatBank(S, 'Kompensasi dari pengembang', 25000000); } } /* P222: kompensasi satu kali */
     if (!d.p221) { d.p221 = 1; if (d.aktif && S.bank) { S.bank.saldo = (S.bank.saldo || 0) + 100000000; if (g.KK_MOTOR && g.KK_MOTOR.catatBank) g.KK_MOTOR.catatBank(S, 'Saldo tambahan untuk uji dealer', 100000000); } } /* P221: saldo uji 100 juta satu kali */
     if (!d.p220) { d.p220 = 1; if (d.aktif) { d.sp = []; if (S.bank) { S.bank.saldo = (S.bank.saldo || 0) + 35000000; if (g.KK_MOTOR && g.KK_MOTOR.catatBank) g.KK_MOTOR.catatBank(S, 'Kompensasi dari pengembang', 35000000); } } } /* P220: SP audit diputihkan + kompensasi satu kali */
     if (!d.p219) { d.p219 = 1; if (d.aktif) { d.sp = []; if (S.bank) { S.bank.saldo = (S.bank.saldo || 0) + 15000000; if (g.KK_MOTOR && g.KK_MOTOR.catatBank) g.KK_MOTOR.catatBank(S, 'Kompensasi dari pengembang', 15000000); } } } /* P219: SP salah paham dihapus + kompensasi satu kali */
@@ -1042,7 +1043,7 @@
     var w = minggu(S), m = mnt(S); if (!w || !w.lok) return true;
     if (w.lok.jenis === 'inap') return m >= 21 * 60 || m < 4 * 60;
     if (w.lok.jenis === 'sa') { var st = stopIni(S); return !st || st.status !== 'belum' || m >= SA_BUKA || m >= SA_TUTUP; }
-    return m >= SA_BUKA && m < 12 * 60;
+    return m >= 7 * 60 && m < 12 * 60;
   }
   /* ---------- kunci kegiatan lain ---------- */
   function terkunci(S) {
