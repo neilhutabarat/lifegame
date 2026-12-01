@@ -451,6 +451,140 @@
       varian: [[16, 512, 16999000], [24, 1024, 21999000]] }
   ];
 
+  /* ---------- P228: KELENGKAPAN HP 2019 + 2020 (semua unit resmi Indonesia; unit 2019 tetap dijual di 2020, unit 2020 menunggu bulan rilis) ---------- */
+  function H(id, merek, nama, th, bln, mah, w, port, chip, ma, kam, ket, varian) {
+    SERI_HP.push({ seriId: id, merek: merek, nama: nama, tahun: th, bln: bln, mah: mah, watt: w, port: port, chip: chip, maAktif: ma, kam: kam, ket: ket, varian: varian });
+  }
+  /* ===== Samsung ===== */
+  H('galaxym10', 'Samsung', 'Galaxy M10', 2019, 3, 3400, 10, 'microusb', 'Exynos 7870', 450, 0.90, 'Entry Samsung · Layar Infinity-V 6,2"', [[2, 16, 1699000]]);
+  H('galaxya10', 'Samsung', 'Galaxy A10', 2019, 3, 3400, 10, 'microusb', 'Exynos 7884', 450, 0.92, 'Entry Samsung · Infinity-V 6,2" · Kamera 13 MP', [[2, 32, 1699000]]);
+  H('galaxya20', 'Samsung', 'Galaxy A20', 2019, 4, 4000, 15, 'microusb', 'Exynos 7884', 440, 1.00, 'Super AMOLED 6,4" · Dual kamera · Fast charging 15W', [[3, 32, 2699000]]);
+  H('galaxya20s', 'Samsung', 'Galaxy A20s', 2019, 10, 4000, 15, 'microusb', 'Snapdragon 450', 435, 1.04, 'IPS 6,5" · Triple kamera 13 MP · 15W', [[3, 32, 2299000], [4, 64, 2599000]]);
+  H('galaxya30', 'Samsung', 'Galaxy A30', 2019, 3, 4000, 15, 'typec', 'Exynos 7904', 430, 1.10, 'Super AMOLED 6,4" · Dual 16 MP · USB-C', [[4, 64, 3199000]]);
+  H('galaxya30s', 'Samsung', 'Galaxy A30s', 2019, 9, 4000, 15, 'typec', 'Exynos 7904', 430, 1.14, 'Super AMOLED 6,4" · Triple 25 MP · USB-C', [[4, 64, 3099000]]);
+  H('galaxya50', 'Samsung', 'Galaxy A50', 2019, 3, 4000, 15, 'typec', 'Exynos 9610', 420, 1.16, 'Super AMOLED 6,4" · Triple 25 MP · Fingerprint layar', [[4, 64, 3499000]]);
+  H('galaxya70', 'Samsung', 'Galaxy A70', 2019, 4, 4500, 25, 'typec', 'Snapdragon 675', 415, 1.22, 'Super AMOLED 6,7" · Triple 32 MP · Super Fast 25W', [[6, 128, 5799000], [8, 128, 5899000]]);
+  H('galaxya70s', 'Samsung', 'Galaxy A70s', 2019, 11, 4500, 25, 'typec', 'Snapdragon 675', 415, 1.30, 'Super AMOLED 6,7" · Kamera 64 MP · 25W', [[8, 128, 5999000]]);
+  H('galaxya80', 'Samsung', 'Galaxy A80', 2019, 5, 3700, 25, 'typec', 'Snapdragon 730', 410, 1.36, 'Kamera putar Rotating · Super AMOLED 6,7" · 25W', [[8, 128, 8499000]]);
+  H('galaxym20', 'Samsung', 'Galaxy M20', 2019, 3, 5000, 15, 'typec', 'Exynos 7904', 430, 1.02, 'Baterai 5.000 mAh · Infinity-V 6,3" · Dual kamera', [[3, 32, 2799000]]);
+  H('galaxym30s', 'Samsung', 'Galaxy M30s', 2019, 10, 6000, 15, 'typec', 'Exynos 9611', 440, 1.14, 'Baterai 6.000 mAh · Super AMOLED 6,4" · Triple 48 MP', [[4, 64, 3299000]]);
+  H('galaxys10e', 'Samsung', 'Galaxy S10e', 2019, 3, 3100, 15, 'typec', 'Exynos 9820 (8nm)', 380, 1.48, 'Dynamic AMOLED 5,8" · Dual 12 MP · IP68', [[6, 128, 10499000]]);
+  H('galaxys10', 'Samsung', 'Galaxy S10', 2019, 3, 3400, 15, 'typec', 'Exynos 9820 (8nm)', 380, 1.58, 'Dynamic AMOLED 6,1" · Triple 12 MP · Fingerprint ultrasonik', [[8, 128, 12999000]]);
+  H('galaxys10p', 'Samsung', 'Galaxy S10+', 2019, 3, 4100, 15, 'typec', 'Exynos 9820 (8nm)', 390, 1.62, 'Dynamic AMOLED 6,4" · Triple 12 MP · Wireless PowerShare', [[8, 128, 14999000], [8, 512, 18999000]]);
+  H('galaxynote10', 'Samsung', 'Galaxy Note10', 2019, 8, 3500, 25, 'typec', 'Exynos 9825 (7nm)', 385, 1.56, 'Dynamic AMOLED 6,3" · S Pen · Triple 12 MP', [[8, 256, 14999000]]);
+  H('galaxys10lite', 'Samsung', 'Galaxy S10 Lite', 2020, 2, 4500, 25, 'typec', 'Snapdragon 855', 395, 1.50, 'Super AMOLED Plus 6,7" · Triple 48 MP OIS · 25W', [[8, 128, 8999000]]);
+  H('galaxynote10lite', 'Samsung', 'Galaxy Note10 Lite', 2020, 2, 4500, 25, 'typec', 'Exynos 9810', 395, 1.46, 'Super AMOLED Plus 6,7" · S Pen · Triple 12 MP', [[6, 128, 8199000]]);
+  H('galaxyzflip', 'Samsung', 'Galaxy Z Flip', 2020, 2, 3300, 15, 'typec', 'Snapdragon 855+', 380, 1.40, 'Layar lipat 6,7" · Hideaway Hinge · Dual 12 MP', [[8, 256, 21888000]]);
+  H('galaxya11', 'Samsung', 'Galaxy A11', 2020, 6, 4000, 15, 'typec', 'Snapdragon 450', 440, 1.00, 'Infinity-O 6,4" · Triple kamera 13 MP · 15W', [[3, 32, 1999000]]);
+  H('galaxya21s', 'Samsung', 'Galaxy A21s', 2020, 6, 5000, 15, 'typec', 'Exynos 850', 435, 1.12, 'Baterai 5.000 mAh · Quad 48 MP · Infinity-O 6,5"', [[4, 64, 2499000], [6, 128, 2999000]]);
+  H('galaxya31', 'Samsung', 'Galaxy A31', 2020, 5, 5000, 15, 'typec', 'Helio P65', 430, 1.20, 'Super AMOLED 6,4" · Quad 48 MP · 5.000 mAh', [[6, 128, 3999000]]);
+  H('galaxym21', 'Samsung', 'Galaxy M21', 2020, 3, 6000, 15, 'typec', 'Exynos 9611', 440, 1.18, 'Baterai 6.000 mAh · Super AMOLED 6,4" · Triple 48 MP', [[4, 64, 2999000]]);
+  H('galaxym31', 'Samsung', 'Galaxy M31', 2020, 6, 6000, 15, 'typec', 'Exynos 9611', 440, 1.24, 'Baterai 6.000 mAh · Super AMOLED 6,4" · Quad 64 MP', [[6, 128, 3999000]]);
+  H('galaxynote20', 'Samsung', 'Galaxy Note20', 2020, 8, 4300, 25, 'typec', 'Exynos 990', 405, 1.52, 'Super AMOLED Plus 6,7" · S Pen · Triple 12 MP', [[8, 256, 14999000]]);
+  H('galaxyzfold2', 'Samsung', 'Galaxy Z Fold2 5G', 2020, 9, 4500, 25, 'typec', 'Snapdragon 865+', 400, 1.52, 'Layar lipat 7,6" · Cover 6,2" · Triple 12 MP', [[12, 256, 31999000]]);
+  /* ===== Xiaomi / Redmi / POCO ===== */
+  H('redmi7a', 'Xiaomi', 'Redmi 7A', 2019, 7, 4000, 10, 'microusb', 'Snapdragon 439', 450, 0.88, 'Entry Xiaomi · 5,45" · Kamera 12 MP', [[2, 16, 1199000], [2, 32, 1349000]]);
+  H('redmi7', 'Xiaomi', 'Redmi 7', 2019, 4, 4000, 10, 'microusb', 'Snapdragon 632', 440, 0.96, 'HD+ 6,26" · Dual 12 MP · Gorilla Glass 5', [[3, 32, 1799000]]);
+  H('redmi8a', 'Xiaomi', 'Redmi 8A', 2019, 10, 5000, 18, 'typec', 'Snapdragon 439', 440, 0.92, 'Baterai 5.000 mAh · USB-C · Fast charging 18W', [[2, 32, 1299000]]);
+  H('redmi8apro', 'Xiaomi', 'Redmi 8A Pro', 2020, 3, 5000, 18, 'typec', 'Snapdragon 439', 440, 0.94, 'Baterai 5.000 mAh · USB-C · 18W', [[3, 32, 1499000]]);
+  H('redminote7', 'Xiaomi', 'Redmi Note 7', 2019, 3, 4000, 18, 'typec', 'Snapdragon 660', 425, 1.12, 'Kamera 48 MP · Gorilla Glass 5 · QC4 18W', [[3, 32, 1899000], [4, 64, 2199000]]);
+  H('mi9', 'Xiaomi', 'Xiaomi Mi 9', 2019, 5, 3300, 27, 'typec', 'Snapdragon 855', 385, 1.52, 'AMOLED 6,39" · Triple 48 MP · Wireless 20W', [[6, 64, 6199000]]);
+  H('mia3', 'Xiaomi', 'Xiaomi Mi A3', 2019, 8, 4030, 18, 'typec', 'Snapdragon 665', 425, 1.20, 'Android One · AMOLED 6,01" · Triple 48 MP', [[4, 64, 2999000]]);
+  H('minote10', 'Xiaomi', 'Xiaomi Mi Note 10', 2020, 2, 5260, 30, 'typec', 'Snapdragon 730G', 410, 1.70, 'Kamera 108 MP Penta · AMOLED 6,47" · 30W', [[6, 128, 6199000]]);
+  H('minote10pro', 'Xiaomi', 'Xiaomi Mi Note 10 Pro', 2020, 1, 5260, 30, 'typec', 'Snapdragon 730G', 410, 1.78, 'Kamera 108 MP Penta 8P · AMOLED 6,47" · 30W', [[8, 256, 6999000]]);
+  H('redmi9', 'Xiaomi', 'Redmi 9', 2020, 6, 5020, 18, 'typec', 'Helio G80', 435, 1.04, 'Baterai 5.020 mAh · Quad 13 MP · 18W', [[3, 32, 1599000], [4, 64, 1799000]]);
+  H('redmi9a', 'Xiaomi', 'Redmi 9A', 2020, 7, 5000, 10, 'microusb', 'Helio G25', 450, 0.90, 'Baterai 5.000 mAh · HD+ 6,53" · Entry', [[2, 32, 1199000]]);
+  H('redmi9c', 'Xiaomi', 'Redmi 9C', 2020, 9, 5000, 10, 'microusb', 'Helio G35', 445, 0.96, 'Baterai 5.000 mAh · HD+ 6,53" · Triple kamera', [[2, 32, 1399000], [3, 64, 1599000], [4, 128, 1799000]]);
+  H('redminote9', 'Xiaomi', 'Redmi Note 9', 2020, 7, 5020, 18, 'typec', 'Helio G85', 430, 1.14, 'Baterai 5.020 mAh · Quad 48 MP · 18W', [[3, 64, 2299000], [4, 128, 2699000]]);
+  /* ===== OPPO ===== */
+  H('oppoa1k', 'OPPO', 'OPPO A1K', 2019, 4, 4000, 10, 'microusb', 'Helio P22', 450, 0.88, 'Entry OPPO · HD+ 6,1" · Kamera 8 MP', [[2, 32, 1399000]]);
+  H('oppoa5s', 'OPPO', 'OPPO A5s', 2019, 1, 4230, 10, 'microusb', 'Helio P35', 445, 0.96, 'Layar 6,2" · Dual 13 MP · Baterai 4.230 mAh', [[2, 32, 1499000], [3, 32, 1799000]]);
+  H('oppoa9_2020', 'OPPO', 'OPPO A9 2020', 2019, 9, 5000, 18, 'typec', 'Snapdragon 665', 425, 1.18, 'Quad 48 MP · 5.000 mAh · VOOC 18W', [[8, 128, 3599000]]);
+  H('oppoa31', 'OPPO', 'OPPO A31', 2020, 2, 4230, 10, 'microusb', 'Helio P35', 440, 1.02, 'Triple kamera 12 MP · 4.230 mAh', [[4, 64, 2499000], [4, 128, 2799000], [6, 128, 3299000]]);
+  H('oppoa12', 'OPPO', 'OPPO A12', 2020, 3, 4230, 10, 'microusb', 'Helio P35', 445, 0.98, 'Dual 13 MP · Layar 6,22" · 4.230 mAh', [[3, 32, 1899000]]);
+  H('oppoa52', 'OPPO', 'OPPO A52', 2020, 5, 5000, 18, 'typec', 'Snapdragon 665', 425, 1.20, 'Quad 12 MP · 5.000 mAh · Layar 90Hz', [[4, 128, 2999000]]);
+  H('oppoa91', 'OPPO', 'OPPO A91', 2020, 2, 4025, 20, 'typec', 'Helio P70', 420, 1.20, 'Quad 48 MP · VOOC 3.0 20W · Fingerprint layar', [[8, 128, 3699000]]);
+  H('oppoa92', 'OPPO', 'OPPO A92', 2020, 5, 5000, 18, 'typec', 'Snapdragon 665', 425, 1.24, 'Quad 48 MP · 5.000 mAh · Layar punch-hole', [[8, 128, 4099000]]);
+  H('oppof11', 'OPPO', 'OPPO F11', 2019, 3, 4020, 20, 'microusb', 'Helio P70', 425, 1.18, 'Dual 48 MP · VOOC 3.0 20W · Layar penuh', [[4, 128, 3599000]]);
+  H('oppof11pro', 'OPPO', 'OPPO F11 Pro', 2019, 3, 4000, 20, 'microusb', 'Helio P70', 425, 1.26, 'Kamera pop-up 16 MP · Dual 48 MP · 20W', [[6, 64, 2899000]]);
+  H('oppof15', 'OPPO', 'OPPO F15', 2020, 1, 4000, 20, 'typec', 'Helio P70', 420, 1.20, 'Quad 48 MP · VOOC 3.0 20W · Desain tipis', [[8, 128, 3799000]]);
+  H('opporeno', 'OPPO', 'OPPO Reno', 2019, 4, 3765, 20, 'typec', 'Snapdragon 710', 415, 1.38, 'Kamera sirip hiu · Dual 48 MP · VOOC 3.0', [[6, 256, 4999000]]);
+  H('opporeno10x', 'OPPO', 'OPPO Reno 10x Zoom', 2019, 4, 4065, 20, 'typec', 'Snapdragon 855', 405, 1.52, 'Zoom hibrida 10x · Kamera sirip hiu · VOOC 3.0', [[8, 256, 8399000]]);
+  H('opporeno2', 'OPPO', 'OPPO Reno2', 2019, 8, 4000, 20, 'typec', 'Snapdragon 730G', 405, 1.50, 'Quad 48 MP · Kamera sirip hiu · VOOC 3.0', [[8, 256, 7999000]]);
+  H('opporeno2f', 'OPPO', 'OPPO Reno2 F', 2019, 9, 4000, 20, 'typec', 'Helio P70', 415, 1.38, 'Quad 48 MP · Kamera sirip hiu · VOOC 3.0', [[8, 128, 4899000]]);
+  H('opporeno3pro', 'OPPO', 'OPPO Reno3 Pro', 2020, 4, 4025, 30, 'typec', 'Helio P95', 405, 1.58, 'Dual selfie 44 MP · Quad 64 MP · VOOC 4.0 30W', [[8, 256, 8999000]]);
+  H('opporeno4f', 'OPPO', 'OPPO Reno4 F', 2020, 9, 4015, 30, 'typec', 'Helio P95', 410, 1.46, 'Quad 48 MP · VOOC 4.0 30W · AMOLED 6,43"', [[8, 128, 4999000]]);
+  H('oppofindx2', 'OPPO', 'OPPO Find X2', 2020, 3, 4200, 65, 'typec', 'Snapdragon 865', 385, 1.66, 'AMOLED 120Hz QHD+ · Triple 48 MP · SuperVOOC 65W', [[12, 256, 14999000]]);
+  /* ===== vivo ===== */
+  H('vivoy91c', 'vivo', 'vivo Y91C', 2019, 1, 4030, 10, 'microusb', 'Helio P22', 450, 0.92, 'Layar 6,22" Halo FullView · Dual kamera', [[2, 32, 1499000]]);
+  H('vivoy91', 'vivo', 'vivo Y91', 2019, 1, 4030, 10, 'microusb', 'Helio P22', 450, 0.94, 'Layar 6,22" Halo FullView · Dual kamera', [[2, 32, 1799000]]);
+  H('vivoy93', 'vivo', 'vivo Y93 (2019)', 2019, 2, 4030, 10, 'microusb', 'Helio P22', 445, 0.96, 'Layar 6,22" · Dual 13 MP · Baterai 4.030 mAh', [[3, 32, 1999000]]);
+  H('vivoy15', 'vivo', 'vivo Y15', 2019, 6, 5000, 10, 'microusb', 'Helio P22', 445, 1.00, 'Baterai 5.000 mAh · Triple 13 MP · Layar 6,35"', [[4, 64, 2299000]]);
+  H('vivoy17', 'vivo', 'vivo Y17', 2019, 7, 5000, 18, 'typec', 'Helio P35', 440, 1.04, 'Baterai 5.000 mAh · Triple 13 MP · 18W', [[4, 64, 2599000]]);
+  H('vivoy11', 'vivo', 'vivo Y11', 2019, 10, 5000, 10, 'microusb', 'Snapdragon 439', 450, 0.92, 'Baterai 5.000 mAh · Layar 6,35" · Dual 13 MP', [[2, 32, 1799000]]);
+  H('vivoy19', 'vivo', 'vivo Y19', 2019, 11, 5000, 18, 'typec', 'Helio P65', 435, 1.12, 'Baterai 5.000 mAh · Triple 16 MP · 18W', [[6, 128, 2999000]]);
+  H('vivos1', 'vivo', 'vivo S1', 2019, 8, 4500, 18, 'typec', 'Helio P65', 430, 1.22, 'Triple 16 MP · AMOLED 6,38" · Fingerprint layar', [[4, 128, 2999000]]);
+  H('vivos1pro', 'vivo', 'vivo S1 Pro', 2019, 11, 4500, 18, 'typec', 'Snapdragon 665', 425, 1.34, 'Quad 48 MP · AMOLED 6,38" · Fingerprint layar', [[8, 128, 3699000]]);
+  H('vivoz1pro', 'vivo', 'vivo Z1 Pro', 2019, 7, 5000, 18, 'typec', 'Snapdragon 712', 425, 1.18, 'Baterai 5.000 mAh · Triple 16 MP · Layar punch-hole', [[4, 64, 3699000]]);
+  H('vivov15', 'vivo', 'vivo V15', 2019, 3, 4000, 18, 'typec', 'Helio P70', 425, 1.26, 'Kamera pop-up 32 MP · Triple 12 MP · 18W', [[6, 64, 3499000]]);
+  H('vivov15pro', 'vivo', 'vivo V15 Pro', 2019, 2, 3700, 18, 'typec', 'Snapdragon 675', 420, 1.34, 'Kamera pop-up 32 MP · Triple 48 MP · AMOLED', [[8, 128, 4999000]]);
+  H('vivov17pro', 'vivo', 'vivo V17 Pro', 2019, 9, 4100, 22, 'typec', 'Snapdragon 675', 415, 1.44, 'Dual pop-up selfie · Quad 48 MP · 22,5W', [[8, 128, 4999000]]);
+  H('vivoy50', 'vivo', 'vivo Y50', 2020, 5, 5000, 18, 'typec', 'Snapdragon 665', 430, 1.20, 'Baterai 5.000 mAh · Quad 48 MP · 18W', [[8, 128, 3599000]]);
+  H('vivoy30', 'vivo', 'vivo Y30', 2020, 6, 5000, 18, 'typec', 'Helio P35', 440, 1.06, 'Baterai 5.000 mAh · Quad 13 MP · 18W', [[4, 128, 2599000]]);
+  H('vivoy20', 'vivo', 'vivo Y20', 2020, 8, 5000, 10, 'microusb', 'Snapdragon 460', 440, 1.04, 'Baterai 5.000 mAh · Triple 13 MP · Layar 6,51"', [[4, 64, 2099000]]);
+  H('vivoy1s', 'vivo', 'vivo Y1s', 2020, 6, 4030, 10, 'microusb', 'Helio P35', 450, 0.90, 'Entry vivo · Layar 6,22" · Kamera 13 MP', [[2, 32, 1499000]]);
+  H('vivov20se', 'vivo', 'vivo V20 SE', 2020, 10, 4100, 33, 'typec', 'Snapdragon 665', 420, 1.40, 'AMOLED 6,44" · Triple 48 MP · FlashCharge 33W', [[8, 128, 3999000]]);
+  /* ===== realme ===== */
+  H('realme3', 'realme', 'realme 3', 2019, 3, 4230, 10, 'microusb', 'Helio P70', 440, 1.04, 'Dual 13 MP · Layar 6,22" · 4.230 mAh', [[3, 32, 1999000], [4, 64, 2299000]]);
+  H('realme3pro', 'realme', 'realme 3 Pro', 2019, 5, 4045, 20, 'typec', 'Snapdragon 710', 420, 1.18, 'Dual 16 MP · VOOC 3.0 20W · Layar 6,3"', [[4, 64, 2999000], [6, 128, 3499000]]);
+  H('realmec2', 'realme', 'realme C2', 2019, 5, 4000, 10, 'microusb', 'Helio P22', 450, 0.90, 'Entry realme · Dual 13 MP · 4.000 mAh', [[2, 32, 1399000], [3, 32, 1599000]]);
+  H('realme5', 'realme', 'realme 5', 2019, 11, 5000, 10, 'microusb', 'Snapdragon 665', 430, 1.10, 'Baterai 5.000 mAh · Quad 12 MP · Layar 6,5"', [[3, 64, 1999000]]);
+  H('realme5s', 'realme', 'realme 5s', 2019, 12, 5000, 10, 'microusb', 'Snapdragon 665', 430, 1.18, 'Baterai 5.000 mAh · Quad 48 MP', [[4, 128, 2699000]]);
+  H('realme5pro', 'realme', 'realme 5 Pro', 2019, 9, 4035, 20, 'typec', 'Snapdragon 712', 420, 1.28, 'Quad 48 MP · VOOC 3.0 20W', [[4, 128, 2799000], [8, 128, 3499000]]);
+  H('realmext', 'realme', 'realme XT', 2019, 10, 4000, 20, 'typec', 'Snapdragon 712', 415, 1.46, 'Super AMOLED 6,4" · Quad 64 MP · VOOC 3.0 20W', [[4, 128, 3499000], [8, 128, 4199000]]);
+  H('realmex2pro', 'realme', 'realme X2 Pro', 2019, 12, 4000, 50, 'typec', 'Snapdragon 855+', 390, 1.60, 'Super AMOLED 90Hz · Quad 64 MP · SuperVOOC 50W', [[12, 256, 7699000]]);
+  H('realmec3', 'realme', 'realme C3', 2020, 2, 5000, 10, 'microusb', 'Helio G70', 440, 1.02, 'Baterai 5.000 mAh · Triple 12 MP · Realme UI', [[3, 32, 1599000], [3, 64, 1799000]]);
+  H('realme6', 'realme', 'realme 6', 2020, 3, 4300, 30, 'typec', 'Helio G90T', 420, 1.30, 'Layar 90Hz · Quad 64 MP · VOOC 4.0 30W', [[4, 128, 3099000], [8, 128, 3799000]]);
+  H('realmec11', 'realme', 'realme C11', 2020, 6, 5000, 10, 'microusb', 'Helio G35', 445, 0.96, 'Baterai 5.000 mAh · Layar 6,5" · Entry', [[2, 32, 1399000]]);
+  H('realmex3sz', 'realme', 'realme X3 SuperZoom', 2020, 6, 4200, 30, 'typec', 'Snapdragon 855+', 410, 1.70, 'Layar 120Hz · Zoom 60x · Dual selfie 32 MP', [[12, 256, 6999000]]);
+  H('realmec12', 'realme', 'realme C12', 2020, 9, 6000, 10, 'microusb', 'Helio G35', 445, 0.98, 'Baterai 6.000 mAh · Triple 13 MP', [[3, 32, 1899000]]);
+  H('realmec15', 'realme', 'realme C15', 2020, 9, 6000, 18, 'microusb', 'Helio G35', 445, 1.04, 'Baterai 6.000 mAh · Quad 13 MP · 18W', [[3, 64, 1999000], [4, 64, 2199000], [4, 128, 2499000]]);
+  H('realme7pro', 'realme', 'realme 7 Pro', 2020, 9, 4500, 65, 'typec', 'Snapdragon 720G', 420, 1.46, 'Super AMOLED · Quad 64 MP · SuperDart 65W', [[8, 128, 4999000]]);
+  H('realmenarzo20', 'realme', 'realme Narzo 20', 2020, 11, 6000, 18, 'microusb', 'Helio G85', 445, 1.12, 'Baterai 6.000 mAh · Triple 48 MP · 18W', [[4, 64, 2199000], [4, 128, 2399000]]);
+  H('realmenarzo20p', 'realme', 'realme Narzo 20 Pro', 2020, 11, 4500, 65, 'typec', 'Helio G95', 430, 1.36, 'Layar 90Hz · Quad 48 MP · SuperDart 65W', [[8, 128, 3399000]]);
+  /* ===== Huawei ===== */
+  H('huaweip30lite', 'Huawei', 'HUAWEI P30 Lite', 2019, 3, 3340, 18, 'typec', 'Kirin 710', 430, 1.24, 'Triple 48 MP · Layar 6,15" · GMS lengkap', [[4, 128, 4499000]]);
+  H('huaweiy9prime', 'Huawei', 'HUAWEI Y9 Prime 2019', 2019, 8, 4000, 10, 'microusb', 'Kirin 710F', 440, 1.16, 'Kamera pop-up 16 MP · Triple 16 MP · GMS lengkap', [[4, 128, 3499000]]);
+  H('huaweinova5t', 'Huawei', 'HUAWEI nova 5T', 2019, 9, 3750, 22, 'typec', 'Kirin 980', 405, 1.46, 'Quad 48 MP · Layar punch-hole 6,26" · SuperCharge 22,5W', [[8, 128, 4999000]]);
+  H('huaweimate30p', 'Huawei', 'HUAWEI Mate 30 Pro', 2019, 11, 4500, 40, 'typec', 'Kirin 990', 395, 1.62, 'OLED melengkung 6,53" · Quad 40 MP · Tanpa GMS', [[8, 256, 12499000]]);
+  H('huaweiy9s', 'Huawei', 'HUAWEI Y9s', 2020, 1, 4000, 10, 'typec', 'Kirin 710F', 440, 1.14, 'Kamera pop-up 16 MP · Triple 48 MP · Tanpa GMS', [[6, 128, 3699000]]);
+  H('huaweinova7i', 'Huawei', 'HUAWEI nova 7i', 2020, 3, 4200, 40, 'typec', 'Kirin 810', 410, 1.34, 'Quad 48 MP · SuperCharge 40W · Tanpa GMS', [[8, 128, 4999000]]);
+  H('huaweip40', 'Huawei', 'HUAWEI P40', 2020, 7, 3800, 22, 'typec', 'Kirin 990 5G', 395, 1.62, 'OLED 6,1" · Triple Leica 50 MP · Tanpa GMS', [[8, 128, 9999000]]);
+  H('huaweinova7', 'Huawei', 'HUAWEI nova 7', 2020, 7, 4000, 40, 'typec', 'Kirin 985 5G', 410, 1.48, 'Quad 64 MP · SuperCharge 40W · Tanpa GMS', [[8, 128, 6899000]]);
+  H('huaweip40pp', 'Huawei', 'HUAWEI P40 Pro+', 2020, 7, 4200, 40, 'typec', 'Kirin 990 5G', 400, 1.80, 'Layar 90Hz · Penta Leica 50 MP · Wireless 40W', [[8, 512, 18499000]]);
+  H('huaweimatexs', 'Huawei', 'HUAWEI Mate Xs', 2020, 6, 4500, 55, 'typec', 'Kirin 990 5G', 400, 1.70, 'Layar lipat 8" · Leica Quad 40 MP · SuperCharge 55W', [[8, 512, 42999000]]);
+  /* ===== Google (impor, tidak resmi) ===== */
+  H('pixel3a', 'Google', 'Google Pixel 3a', 2019, 5, 3000, 18, 'typec', 'Snapdragon 670', 395, 1.62, 'OLED 5,6" · Kamera 12,2 MP Night Sight · Jack 3,5mm', [[4, 64, 5799000]]);
+  H('pixel3axl', 'Google', 'Google Pixel 3a XL', 2019, 5, 3700, 18, 'typec', 'Snapdragon 670', 400, 1.62, 'OLED 6,0" · Kamera 12,2 MP Night Sight · Jack 3,5mm', [[4, 64, 6999000]]);
+  H('pixel4', 'Google', 'Google Pixel 4', 2019, 10, 2800, 18, 'typec', 'Snapdragon 855', 390, 1.66, 'OLED 90Hz 5,7" · Motion Sense · Kamera Astrophotography', [[6, 64, 11599000], [6, 128, 13099000]]);
+  H('pixel4a5g', 'Google', 'Google Pixel 4a 5G', 2020, 10, 3885, 18, 'typec', 'Snapdragon 765G', 405, 1.62, 'OLED 6,2" · 5G · Dual 12,2 MP', [[6, 128, 7299000]]);
+  /* ===== Infinix ===== */
+  H('infinixs5', 'Infinix', 'Infinix S5', 2019, 10, 4000, 10, 'microusb', 'Helio P22', 445, 1.02, 'Punch-hole 6,6" · Triple 16 MP · Selfie 32 MP', [[4, 64, 1999000]]);
+  H('infinixsmart4', 'Infinix', 'Infinix Smart 4', 2019, 12, 4000, 10, 'microusb', 'Helio A22', 455, 0.88, 'Entry Infinix · Layar 6,6" · Tombol Google Assistant', [[2, 32, 1099000]]);
+  H('infinixhot9', 'Infinix', 'Infinix Hot 9', 2020, 3, 5000, 10, 'microusb', 'Helio P22', 445, 1.06, 'Baterai 5.000 mAh · Quad 13 MP · Layar 6,6"', [[4, 64, 1699000]]);
+  H('infinixnote7lite', 'Infinix', 'Infinix Note 7 Lite', 2020, 6, 5000, 10, 'microusb', 'Helio P35', 445, 1.06, 'Baterai 5.000 mAh · Quad 48 MP · Layar 6,6"', [[4, 128, 1999000]]);
+  H('infinixhot9play', 'Infinix', 'Infinix Hot 9 Play', 2020, 7, 6000, 10, 'microusb', 'Helio A25', 450, 0.96, 'Baterai 6.000 mAh · Dual 13 MP · Layar 6,82"', [[2, 32, 1199000]]);
+  H('infinixsmart5', 'Infinix', 'Infinix Smart 5', 2020, 10, 6000, 10, 'microusb', 'Helio A20', 455, 0.90, 'Baterai 6.000 mAh · Layar 6,6" · Entry', [[2, 32, 1249000]]);
+  H('infinixzero8', 'Infinix', 'Infinix Zero 8', 2020, 10, 4500, 33, 'typec', 'Helio G90T', 425, 1.40, 'Dual selfie 48 MP · Quad 64 MP · Fast charge 33W', [[8, 128, 3999000]]);
+  H('infinixhot10', 'Infinix', 'Infinix Hot 10', 2020, 10, 5200, 18, 'typec', 'Helio G70', 440, 1.14, 'Baterai 5.200 mAh · Quad 16 MP · Layar 90Hz', [[4, 64, 1899000]]);
+  H('infinixnote8', 'Infinix', 'Infinix Note 8', 2020, 11, 5200, 18, 'typec', 'Helio G80', 435, 1.22, 'Baterai 5.200 mAh · Quad 64 MP · Layar 6,95"', [[6, 128, 2599000]]);
+  /* ===== ASUS ===== */
+  H('zenfone6', 'ASUS', 'ASUS Zenfone 6', 2019, 6, 5000, 18, 'typec', 'Snapdragon 855', 400, 1.50, 'Flip camera 48 MP · Baterai 5.000 mAh · Layar penuh 6,4"', [[6, 64, 7499000], [8, 256, 9999000]]);
+  /* ===== Sony ===== */
+  H('xperia1', 'Sony', 'Sony Xperia 1', 2019, 6, 3330, 18, 'typec', 'Snapdragon 855', 395, 1.52, 'OLED 4K 21:9 · Triple 12 MP · Eye AF', [[6, 128, 12999000]]);
+  H('xperia10ii', 'Sony', 'Sony Xperia 10 II', 2020, 7, 3600, 18, 'typec', 'Snapdragon 665', 420, 1.34, 'OLED 21:9 6" · Triple kamera · IP65/68', [[4, 128, 5499000]]);
+  H('xperia5ii', 'Sony', 'Sony Xperia 5 II', 2020, 11, 4000, 21, 'typec', 'Snapdragon 865', 405, 1.60, 'OLED 120Hz 21:9 · Triple 12 MP · Jack 3,5mm', [[8, 128, 11999000]]);
+
   /* ---------- 2. TABLET / IPAD, LAPTOP & KOMPUTER PC (2019/2020 - 2026) ---------- */
   var NON_HP = [
     /* Tablet & iPad */
@@ -525,6 +659,7 @@
     daftarBaru.push(nh);
   }
   HP_LAWAS.forEach(function (x) {
+    if (x.merek === 'Realme') x.merek = 'realme'; /* P228: satu penulisan brand */
     x.tahunRilis = x.tahun; x.chip = x.chip || ''; x.maAktif = x.maAktif || 380;
     x.seriId = x.id; x.seriNama = x.nama.replace(/\s*\(Charger.*$/, '');
     daftarBaru.push(x);
