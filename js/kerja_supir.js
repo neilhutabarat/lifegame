@@ -54,6 +54,7 @@
   function lamar(S) {
     var k = K(S);
     if (k.aktif) return 'Kamu sudah bekerja sebagai supir ekspedisi.';
+    if (S.distrib && S.distrib.aktif) return 'Kamu masih bekerja sebagai supir distrik distributor. Resign dulu.';
     var kota = S.kota, u = UNIT[acak(0, UNIT.length - 1)];
     k.aktif = true; k.kota = kota; k.mulai = S.hari; k.hadir = 0; k.bolosHari = []; k.tegurHari = []; k.posisi = null; k.orders = null;
     k.hariIni = { masuk: -1, rit: 0, antar: 0, dibayar: false, potong: 0, premi: 0, lembur: false };
@@ -75,6 +76,7 @@
   }
   /* alasan kendaraan atau waktu pemain terkunci, null bila bebas */
   function terkunci(S) {
+    var dk = g.KK_DISTRIBUTOR && g.KK_DISTRIBUTOR.terkunci(S); if (dk) return dk; /* P201: dinas distributor ikut mengunci ojol, kedai, dan kendaraan pribadi */
     if (!aktif(S)) return null;
     var k = K(S);
     if (k.posisi) return 'Pikap bos masih di ' + namaKota(k.posisi) + '. Bawa pulang ke gudang dulu.';

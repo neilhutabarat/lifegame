@@ -42,6 +42,16 @@
       head: [181, 49, 6.5, 7], tail: [8, 51, 4, 7], bumperF: [179, 58, 9, 9], mirror: [168, 36], handles: [[128, 43]],
       drvX: 142, drvY: 34, paxX: 131
     },
+    /* P201: Hino Dutro long chassis box: boks barang panjang (10–20% lebih panjang dari boks standar), kabin datar (cab-over) */
+    hino_box: {
+      body: 'M 3,64 L 3,3 L 147,3 L 147,26 L 151,26 L 152,10 C 154,7 178,7 182,10 L 190,30 L 193,40 L 193,66 L 3,66 Z',
+      glass: 'M 157,31 L 158,14 L 179,14 L 187,31 Z',
+      pillars: [[168, 14, 2, 17]], bedWall: [147, 24, 4, 40], sideTank: [92, 60, 26, 8],
+      boxTruk: [3, 3, 144, 57], crease: 'M 152,40 L 192,40', chassis: [3, 59, 190, 6],
+      wb: 46, wf: 172, wy: 70, wr: 12, rim: 'steel',
+      head: [187, 44, 6, 6], tail: [2, 50, 3, 8], bumperF: [184, 57, 10, 9], mirror: [192, 22], handles: [[161, 36]],
+      drvX: 176, drvY: 28, paxX: 163
+    },
     /* Isuzu Traga: kabin semi-truk lebih tinggi, bak super panjang, tangki samping */
     traga: {
       body: 'M 8,66 L 8,43 L 122,43 L 125,13 C 130,11 161,11 168,16 L 183,39 L 189,47 L 189,66 Z',
@@ -442,6 +452,8 @@
     alphard: { chromeWin: true }, vellfire: { chromeWin: true }, lexuslm: { chromeWin: true }, camry: { chromeWin: true }, bmw330i: { chromeWin: true }, landcruiser: { chromeWin: true }, crv: { chromeWin: true }, hiace: { roofRail: [30, 6, 130] }
   };
   Object.keys(CIRI_MOBIL3).forEach(function (k) { if (SPEK[k]) Object.keys(CIRI_MOBIL3[k]).forEach(function (p) { SPEK[k][p] = CIRI_MOBIL3[k][p]; }); });
+  /* P201: truk Hino long chassis untuk kerja supir distrik (kabin putih, boks aluminium bertuliskan perusahaan) */
+  SPEK.hino_lc = { a: 'hino_box', w: '#f1f5f9', headStyle: 'tegak', tailStyle: 'vert', boxLabel: 'SMD' };
 
   function ambilSpek(id, bentuk) {
     var bid = String(id || '').replace(/-bekas$/, '');
@@ -512,6 +524,23 @@
     return h;
   }
 
+  /* P201: boks aluminium truk: rusuk vertikal, pintu belakang, strip perusahaan, sasis hitam */
+  function lukisBoksTruk(cx, sp) {
+    var b = sp.boxTruk, x = b[0], y = b[1], w = b[2], h = b[3];
+    if (sp.chassis) { cx.fillStyle = '#111827'; cx.fillRect(sp.chassis[0], sp.chassis[1], sp.chassis[2], sp.chassis[3]); }
+    var gb = cx.createLinearGradient(0, y, 0, y + h);
+    gb.addColorStop(0, '#f8fafc'); gb.addColorStop(0.45, '#e2e8f0'); gb.addColorStop(1, '#94a3b8');
+    cx.fillStyle = gb; cx.fillRect(x, y, w, h);
+    cx.strokeStyle = 'rgba(71,85,105,0.45)'; cx.lineWidth = 0.8;
+    for (var rx = x + 9; rx < x + w - 2; rx += 9) { cx.beginPath(); cx.moveTo(rx, y + 2); cx.lineTo(rx, y + h - 2); cx.stroke(); }
+    cx.fillStyle = '#b91c1c'; cx.fillRect(x + 4, y + h * 0.42, w - 8, 9);
+    cx.fillStyle = '#facc15'; cx.fillRect(x + 4, y + h * 0.42 + 9, w - 8, 2);
+    cx.fillStyle = '#ffffff'; cx.font = '700 7.5px system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillText((sp.boxLabel || '') + ' DISTRIBUSI', x + w / 2, y + h * 0.42 + 4.8);
+    cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
+    cx.strokeStyle = '#334155'; cx.lineWidth = 1.2; cx.strokeRect(x, y, w, h);
+    cx.fillStyle = '#475569'; cx.fillRect(x, y + h - 3, w, 3);
+  }
   /* ---------- P179: LAPISAN REALISME BERSAMA (SVG + CANVAS) ---------- */
   function bboxD(d) {
     var n = String(d).match(/-?\d*\.?\d+/g) || [], x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -749,7 +778,7 @@
     var w = warnaKustom || sp.w || '#cbd5e1';
     var gerak = !!(pt && Math.abs(pt) > 0.001);
     var bob = gerak ? Math.sin(pt * 2.2) * 0.65 : 0;
-    var skala = sp.a === 'airev' ? 0.63 : (sp.a === 'brio' || sp.a === 'agya_ayla' || sp.a === 'binguoev') ? 0.64 :
+    var skala = sp.a === 'hino_box' ? 0.9 : sp.a === 'airev' ? 0.63 : (sp.a === 'brio' || sp.a === 'agya_ayla' || sp.a === 'binguoev') ? 0.64 :
       (sp.a === 'flagship_suv' || sp.a === 'fortuner' || sp.a === 'pajerosport' || sp.a === 'g63' || sp.a === 'luxvan' || sp.a === 'hiace' || sp.a === 'staria') ? 0.72 : 0.67;
 
     /* Bayangan jalan */
@@ -819,6 +848,7 @@
       cx.beginPath(); cx.moveTo(28, 37); cx.lineTo(36, 20); cx.lineTo(42, 20); cx.lineTo(34, 37); cx.closePath(); cx.fill();
     }
 
+    if (sp.boxTruk) lukisBoksTruk(cx, sp);
     /* Kaca & isi kabin (supir + penumpang terlihat hidup saat mangkal & narik!) */
     parsePathKeCanvas(cx, sp.glass);
     cx.fillStyle = gl; cx.fill();

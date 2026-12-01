@@ -5350,6 +5350,8 @@
       : f.ke === 'kantor' ? ('🏢 Berangkat ke ' + (f.kantorNama || 'Kantor'))
       : f.ke === 'ekspedisi' ? ('🚚 Ekspedisi ke ' + (f.tujuanNama || 'kota tujuan'))
       : f.ke === 'gudang' ? ('🚚 ' + (f.tujuanNama || 'Berangkat ke gudang'))
+      : f.ke === 'distrib' ? ('🚛 ' + (f.tujuanNama || 'Dinas distrik'))
+      : f.ke === 'distribPos' ? ('🏢 Berangkat ke ' + (f.tujuanNama || 'POS'))
       : f.ke === 'angkutan' ? ('🚚 ' + (f.tujuanNama || 'Jasa angkutan'))
       : f.ke === 'peta' ? ((kaki ? '🚶 ' : f.kend === 'teman' ? '🤝 ' : isCar ? '🚗 ' : '🏍️ ') + (f.tujuanNama || 'Menuju Lokasi'))
       : kePulang ? '🏠 Pulang ke Rumah' : '🏍️ Berangkat Narik';
@@ -6079,14 +6081,18 @@
     /* pepohonan jauh */
     [[30, 34], [96, 26], [262, 30], [330, 36]].forEach(function (p) { kotak(p[0] - 3, tanah - 214 - p[1] * 0.2, 6, 30, '#6b4f2a'); bulat(p[0], tanah - 218 - p[1] * 0.5, p[1], '#3f7d3a'); });
     /* bangunan gudang */
-    var gx = 12, gw = W - 24, gy = tanah - 196;
-    kotak(gx, gy, gw, 196, '#cfd6de');
+    var gx = 12, gw = W - 24, gy = tanah - 196, TR = !!G.truk, MD = G.mode;
+    var warnaDinding = MD === 'sa' ? '#fde68a' : MD === 'inap' ? '#bbf7d0' : MD === 'pos' ? '#e5e7eb' : '#cfd6de';
+    var warnaPapan = MD === 'sa' ? '#1d4ed8' : MD === 'inap' ? '#15803d' : MD === 'pos' ? '#b91c1c' : '#ea580c';
+    kotak(gx, gy, gw, 196, warnaDinding);
     cx.strokeStyle = 'rgba(100,116,139,.35)'; cx.lineWidth = 1;
     for (var rx = gx + 8; rx < gx + gw; rx += 12) { cx.beginPath(); cx.moveTo(rx, gy + 16); cx.lineTo(rx, tanah); cx.stroke(); }
     kotak(gx - 4, gy - 12, gw + 8, 16, '#475569');
-    kotakBulat(gx + 34, gy + 14, gw - 68, 30, 5, '#ea580c');
+    kotakBulat(gx + 34, gy + 14, gw - 68, 30, 5, warnaPapan);
     cx.fillStyle = '#fff'; cx.font = '700 15px system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-    cx.fillText(G.mode === 'gudang' ? 'EKSPEDISI ' + String(G.nama).replace(/^Kab\. |^Kota /, '').toUpperCase() : 'GUDANG PENERIMA', W / 2, gy + 29);
+    var papan = MD === 'pos' ? String(G.nama).toUpperCase() + ' · SMD' : MD === 'sa' ? String(G.nama).toUpperCase() : MD === 'inap' ? String(G.nama).toUpperCase() : G.mode === 'gudang' ? 'EKSPEDISI ' + String(G.nama).replace(/^Kab\. |^Kota /, '').toUpperCase() : 'GUDANG PENERIMA';
+    cx.font = '700 ' + (papan.length > 26 ? 12 : 15) + 'px system-ui, sans-serif';
+    cx.fillText(papan, W / 2, gy + 29);
     cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
     /* pintu rolling, isi gudang, jendela kantor */
     var dx = gx + 22, dw = 168, dh = 126;
@@ -6103,7 +6109,7 @@
     for (var yl = 0; yl < W; yl += 44) kotak(yl + 6, tanah + 214, 26, 4, '#facc15');
     /* tumpukan dus di depan dok: berkurang saat memuat, bertambah saat membongkar */
     var A = G.anim, NT = 5, selesaiT = A ? Math.min(NT, Math.floor(A.u * NT)) : 0;
-    var nStack = A ? (A.jenis === 'muat' ? NT - selesaiT : selesaiT) : (G.mode === 'gudang' ? 3 : NT);
+    var nStack = A ? (A.jenis === 'muat' ? NT - selesaiT : A.jenis === 'closing' ? 0 : selesaiT) : (G.mode === 'gudang' || G.mode === 'pos' ? 3 : G.mode === 'inap' ? 0 : G.mode === 'sa' ? 1 : NT);
     var yC = tanah + 128, xC = W * 0.70, ybs = yC + 8;
     var slot = [[6, ybs - 26, 40, 26, '#a16207'], [48, ybs - 22, 32, 22, '#b45309'], [10, ybs - 50, 34, 24, '#b45309'], [48, ybs - 44, 28, 22, '#c2873c'], [26, ybs - 72, 30, 22, '#a16207']];
     for (var sl = 0; sl < nStack && sl < slot.length; sl++) { var bx = slot[sl]; kotak(bx[0], bx[1], bx[2], bx[3], bx[4]); kotak(bx[0], bx[1] + bx[3] * 0.4, bx[2], 3, 'rgba(255,255,255,.35)'); }
@@ -6111,11 +6117,36 @@
     var boxBak = A ? (A.jenis === 'muat' ? selesaiT : NT - selesaiT) : 0;
     var terpal = A ? ((A.jenis === 'muat' && A.u > 0.9) || (A.jenis === 'bongkar' && A.u < 0.1)) : false;
     cx.fillStyle = 'rgba(0,0,0,.22)'; cx.beginPath(); cx.ellipse(xC, yC + 8, 92, 9, 0, 0, Math.PI * 2); cx.fill();
-    cx.save(); cx.translate(xC, yC); cx.scale(1.45, 1.45);
-    gambarMobil(0, 0, 'pikap', G.unitId, false, 0, gp, false, { adaSupir: false, mangkal: true, muatBox: boxBak, terpal: terpal });
+    cx.save(); cx.translate(xC, yC); cx.scale(TR ? 1.12 : 1.45, TR ? 1.12 : 1.45);
+    if (TR) gambarMobil(0, 0, 'truk', G.unitId, false, 0, gp, false, { adaSupir: false, mangkal: MD !== 'inap' });
+    else gambarMobil(0, 0, 'pikap', G.unitId, false, 0, gp, false, { adaSupir: false, mangkal: true, muatBox: boxBak, terpal: terpal });
     cx.restore();
     /* kernet (2–3 orang) yang mengangkut dus; supir (pemain) hanya mengawasi */
     var kru = G.kru || [], kx0 = 66, kx1 = xC - 98, tg = G.mode === 'gudang' ? 'gudang' : 'tujuan';
+    var tpG = s.tampilan || tampilanDariNama(s.namaPemain || 'Kamu', s.gender || 'cewek', false), gdr = s.gender === 'cowok' ? 'cowok' : 'cewek';
+    if (TR) {
+      /* P201: truk distributor. Di POS kru gudang yang memuat; di sub agent hanya supir (pemain) yang menurunkan dus; sales dan helper mengurus nota */
+      var pekerja = MD === 'pos' && A ? ['Staf Gudang', 'Staf Gudang 2'] : [], kxT = xC - 112;
+      pekerja.forEach(function (nm, i) {
+        var ph = ((t / 1700) + i / 2) % 1, bawa = ph < 0.5, fr = bawa ? ph * 2 : (ph - 0.5) * 2, keTruk = A.jenis === 'muat';
+        var kxn = (bawa === keTruk) ? kx0 + (kxT - kx0) * fr : kxT - (kxT - kx0) * fr, ky = yC + 6 + i * 15, bob = Math.abs(Math.sin(t / 140)) * 2;
+        gambarKarakterRumah(kxn, ky, 'cowok', t, { skala: 0.56, jalan: true, baju: '#475569', label: nm });
+        if (bawa && A.jenis === 'muat') { kotak(kxn - 10, ky - 34 - bob, 20, 15, '#b91c1c'); kotak(kxn - 10, ky - 28 - bob, 20, 3, 'rgba(255,255,255,.55)'); }
+      });
+      kru.forEach(function (nm, i) { gambarKarakterRumah(26 + i * 40, yC + 62 + i * 6, 'cowok', t, { skala: 0.54, jalan: false, baju: i ? '#0369a1' : '#b91c1c', label: String(nm).split(' ')[0] }); });
+      var px = W * 0.46, py = yC + 66, bawaP = false;
+      if (MD === 'sa' && A && A.jenis === 'bongkar') {
+        var phP = (t / 1500) % 1; bawaP = phP < 0.5; var frP = bawaP ? phP * 2 : (phP - 0.5) * 2;
+        px = bawaP ? kxT - (kxT - kx0) * frP : kx0 + (kxT - kx0) * frP; py = yC + 40;
+      }
+      gambarKarakterRumah(px, py, gdr, t, { skala: 0.62, jalan: MD === 'sa' && !!A, baju: bj, tampilan: tpG, label: s.namaPemain || 'Kamu' });
+      if (bawaP) { var bobP = Math.abs(Math.sin(t / 140)) * 2; kotak(px - 11, py - 40 - bobP, 22, 16, '#b91c1c'); kotak(px - 11, py - 33 - bobP, 22, 3, 'rgba(255,255,255,.55)'); }
+      gambarKarakterRumah(W - 30, yC + 58, 'cowok', t, { skala: 0.56, jalan: false, baju: '#0f766e', label: MD === 'pos' ? 'Kepala Gudang' : MD === 'sa' ? 'Pemilik SA' : 'Penjaga' });
+      if (gp > 0) { cx.fillStyle = 'rgba(10,18,45,' + (gp * 0.38).toFixed(3) + ')'; cx.fillRect(0, 0, W, H); }
+      teksTengah(MD === 'pos' ? '🏢 ' + G.nama : MD === 'sa' ? '📍 ' + G.nama : '🛏️ ' + G.nama, 178, 15);
+      teksTengah(G.sub || '', 200, 12);
+      return;
+    }
     kru.forEach(function (nm, i) {
       var ph = ((t / 1700) + i / Math.max(1, kru.length)) % 1, bawa = ph < 0.5, fr = bawa ? ph * 2 : (ph - 0.5) * 2, menujuBak = !A || A.jenis === 'muat';
       var kxn = !A ? (kx0 + 6 + i * 16) : ((bawa === menujuBak) ? kx0 + (kx1 - kx0) * fr : kx1 - (kx1 - kx0) * fr);
@@ -6123,7 +6154,6 @@
       gambarKarakterRumah(kxn, ky, 'cowok', t, { skala: 0.56, jalan: !!A, baju: BAJU_KERNET[i % 3], label: String(nm).split(' ')[0] });
       if (A && bawa) { var naik = fr > 0.78 ? (fr - 0.78) / 0.22 * 14 : 0; kotak(kxn - 10, ky - 34 - bob - naik, 20, 15, '#c2873c'); kotak(kxn - 10, ky - 28 - bob - naik, 20, 3, 'rgba(255,255,255,.45)'); }
     });
-    var tpG = s.tampilan || tampilanDariNama(s.namaPemain || 'Kamu', s.gender || 'cewek', false), gdr = s.gender === 'cowok' ? 'cowok' : 'cewek';
     gambarKarakterRumah(30, yC + 56, 'cowok', t, { skala: 0.58, jalan: false, baju: '#0f766e', label: 'Pak Bos' });
     gambarKarakterRumah(W * 0.46, yC + 66, gdr, t, { skala: 0.62, jalan: false, baju: bj, tampilan: tpG, label: s.namaPemain || 'Kamu' });
     if (gp > 0) { cx.fillStyle = 'rgba(10,18,45,' + (gp * 0.38).toFixed(3) + ')'; cx.fillRect(0, 0, W, H); }
