@@ -441,6 +441,8 @@
         var tambahHb = x.pacarId ? (4 + Math.floor(Math.random() * 6)) : (6 + Math.floor(Math.random() * 9));
         if (x.sakitSampai) tambahHb = Math.floor(tambahHb * 0.3);
         x.hb = batas((x.hb == null ? 30 : x.hb) + tambahHb);
+        /* P207: teman jomblo yang HB-nya sudah tinggi bisa menyalurkan sendiri, jadi bar tidak menempel di 100% (pacar pemain tidak ikut) */
+        if (!x.pacarId && x.peran !== 'pacar' && (x.hb || 0) >= 85 && Math.random() < 0.22) x.hb = Math.max(10, x.hb - (30 + Math.floor(Math.random() * 16)));
       }
       /* proses persalinan NPC yang sedang hamil (270 hari) */
       if (x.hamil && nBaru >= x.hamil.lahirPada) {
@@ -466,7 +468,7 @@
           sudahCek[x.id] = true; sudahCek[p.id] = true;
           var uP = usiaTeman(S, p);
           /* pasangan yang pacaran/menikah rutin HB bareng sehingga HB teman tidak menumpuk 100% terus */
-          if ((x.hb || 0) >= 55 && (p.hb || 0) >= 55 && !x.sakitSampai && !p.sakitSampai && Math.random() < (x.menikah ? 0.78 : 0.65)) {
+          if (((x.hb || 0) + (p.hb || 0)) / 2 >= 50 && Math.min(x.hb || 0, p.hb || 0) >= 35 && !x.sakitSampai && !p.sakitSampai && Math.random() < (x.menikah ? 0.85 : 0.75)) {
             x.hb = Math.max(8, (x.hb || 50) - (48 + Math.floor(Math.random() * 18)));
             p.hb = Math.max(8, (p.hb || 50) - (48 + Math.floor(Math.random() * 18)));
             /* peluang hamil bagi pasangan menikah (usia 20-40) */
