@@ -587,9 +587,10 @@
     return { ok: true, menit: menit, teks: '🔌 Singgah 30 menit cas HP di toko/pangkalan (+' + Math.round(naik) + '% → ' + Math.round(S.hp.baterai) + '%).' };
   }
   /* P115: singgah ngopi di warung sambil ngecas (Rp10rb/jam). 2+ charger = HP dan PB dicas terpisah; 1 charger = diakali berantai charger -> PB -> HP (HP duluan, sisanya masuk PB, ada rugi daya) */
-  function casWarung(S, jam) {
+  function casWarung(S, jam, opsi) {
+    opsi = opsi || {};
     if (!S.hp) return 'HP belum siap.';
-    if (S.ojek && S.ojek.trip) return 'Tidak bisa singgah ngecas saat sedang mengantar penumpang! Selesaikan order dulu atau pakai Power Bank.';
+    if (S.ojek && S.ojek.trip && !opsi.gratis) return 'Tidak bisa singgah ngecas saat sedang mengantar penumpang! Selesaikan order dulu atau pakai Power Bank.';
     jam = jam === 2 ? 2 : 1;
     siapkanCharger(S);
     var chs = Object.keys(S.hp.chargerMilik || {}).map(chargerModel).filter(Boolean);
@@ -601,10 +602,12 @@
     if ((S.hp.baterai || 0) >= 98 && !pbButuh) return 'HP dan Power Bank sudah penuh.';
     var cocok = chs.filter(function (c) { return c.port === pHp; })[0] || null;
     if (!cocok && !pbIds.length) return 'Port tidak cocok! ' + hm.nama + ' memakai port ' + labelPort(pHp) + ' dan kamu belum punya Power Bank untuk diakali. Beli charger yang cocok dulu.';
-    var biaya = 10000 * jam;
-    var by = g.KK_UANG.bayarPilihan(S, biaya, 'Ngopi & cas di warung ' + jam + ' jam', S._metodeBayar || 'dompet');
-    if (by !== true) return by;
-    if (S.hariIni) S.hariIni.pribadi = (S.hariIni.pribadi || 0) + biaya;
+    var biaya = opsi.gratis ? 0 : 10000 * jam;
+    if (biaya > 0) {
+      var by = g.KK_UANG.bayarPilihan(S, biaya, 'Ngopi & cas di warung ' + jam + ' jam', S._metodeBayar || 'dompet');
+      if (by !== true) return by;
+      if (S.hariIni) S.hariIni.pribadi = (S.hariIni.pribadi || 0) + biaya;
+    }
     var cadangan = chs.filter(function (c) { return c !== cocok; })[0] || null;
     var mode = (chs.length >= 2 && cocok && pbIds.length) ? 'terpisah' : (pbIds.length ? 'rantai' : 'langsung');
     var wMaks = chs.reduce(function (m, c) { return Math.max(m, c.watt || 5); }, 5);
@@ -643,7 +646,7 @@
     S.hp.cas = false;
     var pb1 = pbIds.reduce(function (t, id) { return t + S.hp.pbMilik[id].sisaMah; }, 0);
     var ket = mode === 'terpisah' ? 'dua charger: HP dan Power Bank dicas bersamaan' : mode === 'rantai' ? 'satu charger diakali: charger → Power Bank → HP' : 'charger langsung ke HP';
-    return { ok: true, menit: jam * 60, teks: '☕ Ngopi ' + jam + ' jam di warung sambil ngecas (' + rp(biaya) + ', ' + ket + '). HP ' + Math.round(bat0) + '% → ' + Math.round(S.hp.baterai) + '%' + (pbIds.length ? '; Power Bank +' + Math.round(pb1 - pb0).toLocaleString('id-ID') + ' mAh.' : '.') };
+    return { ok: true, menit: jam * 60, teks: (opsi.gratis ? '🔌 Cas ' + jam + ' jam di colokan kamar (' + ket + '). HP ' : '☕ Ngopi ' + jam + ' jam di warung sambil ngecas (' + rp(biaya) + ', ' + ket + '). HP ') + Math.round(bat0) + '% → ' + Math.round(S.hp.baterai) + '%' + (pbIds.length ? '; Power Bank +' + Math.round(pb1 - pb0).toLocaleString('id-ID') + ' mAh.' : '.') };
   }
   function apkModel(id) { return (N.apkHp || []).filter(function (x) { return x.id === id; })[0]; }
   function hpAktif(S) { return gadgetModel(S.hp && S.hp.id) || gadgetModel('redmi12c'); }
@@ -2870,30 +2873,41 @@
       var sisaHr = S.diri.cederaIntimSampai - S.hari + 1;
       return '⚠️ Kondisi tubuh masih nyeri & dalam pemulihan medis pasca aborsi. Belum bisa HB selama ' + sisaHr + ' hari lagi.';
     }
-    /* Validasi pasangan kedua opsional untuk HB Bertiga (wajib dewasa >=18 tahun, lawan jenis, bukan anak) */
-    var p2 = null, p2Jenis = null;
-    if (targetKode2 && targetKode2 !== targetKode) {
-      var k2 = String(targetKode2);
+    /* Validasi pasangan tambahan opsional (maks 2 orang: bertiga atau ber-4), wajib dewasa (>=18 tahun) dan lawan jenis */
+    var extras = [], listK2 = Array.isArray(targetKode2) ? targetKode2 : (targetKode2 ? [targetKode2] : []), gPemX = (S.profil && S.profil.gender) || 'cowok';
+    if (listK2.length > 2) return 'HB paling banyak ber-4 (kamu + 3 orang).';
+    for (var ik = 0; ik < listK2.length; ik++) {
+      var k2 = String(listK2[ik]); if (!k2 || k2 === targetKode) continue;
+      var ex = null, exJenis = null;
       if (k2.indexOf('teman:') === 0) {
         var c2 = g.KK_TEMAN.syaratHb(S, k2.slice(6));
-        if (typeof c2 === 'string') return 'Pasangan ke-2: ' + c2;
-        p2 = c2; p2Jenis = 'teman';
+        if (typeof c2 === 'string') return 'Pasangan tambahan: ' + c2;
+        ex = c2; exJenis = 'teman';
+      } else if (k2.indexOf('crew:') === 0) {
+        ex = g.KK_DISTRIBUTOR && g.KK_DISTRIBUTOR.kruPartner ? g.KK_DISTRIBUTOR.kruPartner(S, k2.slice(5)) : null;
+        if (!ex) return 'Kru tidak ditemukan.';
+        if (ex.gender === gPemX) return ex.nama + ' bukan lawan jenis, tidak bisa ikut.';
+        exJenis = 'kru';
       } else {
         var id2 = k2.indexOf('ipar:') === 0 ? k2.slice(5) : k2;
-        p2 = (S.keluarga || []).filter(function (x) { return x.id === id2; })[0];
-        if (!p2) return 'Pasangan ke-2 tidak ditemukan.';
-        if (p2.peran === 'anak' || KAL.usia(S.hari, p2.tglLahir) < 18) return 'HB Bertiga hanya untuk karakter dewasa (18+).';
-        if (p2.gender === ((S.profil && S.profil.gender) || 'cowok')) return 'Pasangan ke-2 harus lawan jenis.';
-        p2Jenis = adalahPasangan(p2) ? 'pasangan' : 'ipar';
+        ex = (S.keluarga || []).filter(function (x) { return x.id === id2; })[0];
+        if (!ex) return 'Pasangan tambahan tidak ditemukan.';
+        if (ex.peran === 'anak' || KAL.usia(S.hari, ex.tglLahir) < 18) return 'HB bersama hanya untuk karakter dewasa (18+).';
+        if (ex.gender === gPemX) return 'Pasangan tambahan harus lawan jenis.';
+        exJenis = adalahPasangan(ex) ? 'pasangan' : 'ipar';
       }
+      if (extras.some(function (e) { return e.o === ex; })) continue;
+      extras.push({ o: ex, j: exJenis });
     }
     function terapkanP2(res) {
-      if (!p2 || !res || !res.ok) return res;
-      p2.hb = 0;
-      p2.perasaan = Math.min(100, (p2.perasaan == null ? 60 : p2.perasaan) + 22);
-      if (p2Jenis === 'teman') p2.hubungan = Math.min(100, (p2.hubungan || 50) + 10);
-      else p2.bahagia = Math.min(100, (p2.bahagia || 80) + 15);
-      res.teks = '❤️‍🔥 HB Bertiga bersama ' + p2.nama + '! ' + res.teks;
+      if (!extras.length || !res || !res.ok) return res;
+      extras.forEach(function (e) {
+        var p2 = e.o; p2.hb = 0;
+        p2.perasaan = Math.min(100, (p2.perasaan == null ? 60 : p2.perasaan) + 22);
+        if (e.j === 'teman' || e.j === 'kru') p2.hubungan = Math.min(100, (p2.hubungan || 50) + 10);
+        else p2.bahagia = Math.min(100, (p2.bahagia || 80) + 15);
+      });
+      res.teks = (extras.length > 1 ? '❤️‍🔥 HB ber-4 bersama ' : '❤️‍🔥 HB Bertiga bersama ') + extras.map(function (e) { return e.o.nama; }).join(' dan ') + '! ' + res.teks;
       return res;
     }
     var diHotel = !!(lokasiObj && !lokasiObj.diRumah);

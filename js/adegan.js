@@ -3300,7 +3300,10 @@
         gambarKepalaProfilAnime(146 - rapat * 0.4, yRanjang - 13 + pantulKasur * 0.45, 1.26, isPartnerBoy, -1, -0.18 - ritme * 0.035);
         gambarKepalaProfilAnime(116 + rapat * 0.5, yRanjang - 16 + naikTurun * 0.45, 1.30, isPlayerBoy, 1, 0.16 + ritme * 0.035);
         if (A.nama2) {
-          gambarKepalaProfilAnime(172 - rapat * 0.3, yRanjang - 10 + pantulKasur * 0.4, 1.16, false, -1, -0.22);
+          gambarKepalaProfilAnime(172 - rapat * 0.3, yRanjang - 10 + pantulKasur * 0.4, 1.16, A.gC === 'cowok', -1, -0.22);
+        }
+        if (A.nama3) {
+          gambarKepalaProfilAnime(196 - rapat * 0.2, yRanjang - 7 + pantulKasur * 0.35, 1.08, A.gD === 'cowok', -1, -0.26);
         }
 
         /* 4. Lengan kita merangkul mesra bahu pasangan ke arah kanan */
@@ -3368,7 +3371,7 @@
     var jm = s.menit % 1440, jj = ('0' + Math.floor(jm / 60)).slice(-2) + '.' + ('0' + Math.floor(jm % 60)).slice(-2);
     cx.textBaseline = 'middle'; cx.lineWidth = 5; cx.strokeStyle = 'rgba(30,12,28,.75)'; cx.fillStyle = '#fff';
     cx.font = '800 20px "Baloo 2", "Nunito", system-ui, sans-serif';
-    var jd = (v === 'ciuman' ? 'Ciuman hangat' : isForeplayIntro ? 'Foreplay romantis' : A.nama2 ? 'Waktu hangat bertiga' : (HB_JUDUL[v] || 'Waktu berdua')) + (A.nama ? ' · ' + A.nama + (A.nama2 ? ' & ' + A.nama2 : '') : '');
+    var jd = (v === 'ciuman' ? 'Ciuman hangat' : isForeplayIntro ? 'Foreplay romantis' : A.nama3 ? 'Waktu hangat ber-4' : A.nama2 ? 'Waktu hangat bertiga' : (HB_JUDUL[v] || 'Waktu berdua')) + (A.nama ? ' · ' + A.nama + (A.nama2 ? ' & ' + A.nama2 : '') + (A.nama3 ? ' & ' + A.nama3 : '') : '');
     cx.strokeText(jd, W / 2, 212); cx.fillText(jd, W / 2, 212);
     cx.font = '800 15px "Nunito", system-ui, sans-serif'; cx.strokeText('Pukul ' + jj, W / 2, 238); cx.fillText('Pukul ' + jj, W / 2, 238);
     kotakBulat(70, 256, 220, 8, 4, 'rgba(255,255,255,.3)'); kotakBulat(70, 256, Math.max(8, 220 * u), 8, 4, '#ff5c8a');
