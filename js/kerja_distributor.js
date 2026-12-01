@@ -573,12 +573,19 @@
     return null;
   }
   /* P204: "meting" = kutipan di jalan (portal desa/kebun, pos warga) di rute pedalaman, tiap titik Rp20-100rb (nilai 2020), dibayar dari uang minyak;
-     kurang = talangan pribadi, diklaim saat closing. Jumlah per distrik POS Ketapang (data nyata): Kendawangan 2, Air Upas min. 8 (dinamis, jalan rusak parah sampai 17),
+     kurang = talangan pribadi, diklaim saat closing. Jumlah per distrik POS Ketapang (data nyata): Kendawangan 2, Air Upas: kemarau 8 titik @Rp20rb; musim hujan 8-11 titik @20-30rb, jalan rusak parah ±17 titik dengan kutipan 20-100rb,
      Sandai 4 (hanya perjalanan pulang lewat Sungai Melayu), Sukadana 1. POS lain: perkiraan 3. */
   function metingMinggu(S) {
     var p = posKu(S), id = D(S).distrik, ktp = p && p.id === 'ketapang';
     if (ktp && id === 'd1') return { total: 2, bayar: 0, km: 0 };
-    if (ktp && id === 'd2') { var rusak = Math.random() < 0.3; return { total: rusak ? acak(14, 17) : acak(8, 11), bayar: 0, km: 0, rusak: rusak }; }
+    if (ktp && id === 'd2') {
+      var bln = KAL().tgl(S.hari).m, hujan = bln >= 10 || bln <= 4, rusak = hujan && Math.random() < 0.55, dft = [], i;
+      if (rusak) { dft = [100000, 70000, 50000, 30000]; while (dft.length < acak(15, 17)) dft.push([20000, 20000, 30000, 50000][acak(0, 3)]); }
+      else if (hujan) { var nn = acak(8, 11); for (i = 0; i < nn; i++) dft.push([20000, 20000, 30000][acak(0, 2)]); }
+      else for (i = 0; i < 8; i++) dft.push(20000);
+      dft.sort(function () { return Math.random() - 0.5; });
+      return { total: dft.length, bayar: 0, km: 0, rusak: rusak, daftar: dft };
+    }
     if (ktp && id === 'd3') return { total: 4, bayar: 0, km: 0, pulang: true };
     if (ktp && id === 'd4') return { total: 1, bayar: 0, km: 0 };
     return { total: 3, bayar: 0, km: 0 };
@@ -607,7 +614,7 @@
     m.bayar += n;
     var tot = 0, tal = 0;
     for (var i = 0; i < n; i++) {
-      var b = nilai(S, 20000 + Math.pow(Math.random(), 1.6) * 80000, 1000); tot += b;
+      var b = nilai(S, m.daftar && m.daftar.length ? m.daftar.shift() : 20000 + Math.pow(Math.random(), 1.6) * 80000, 1000); tot += b;
       var dr = Math.min(M.saldo, b); M.saldo -= dr;
       var sisa = b - dr;
       if (sisa > 0) { var bisa = Math.min(sisa, dana(S)); if (bisa > 0) { keluarUang(S, bisa, 'Talangan meting (kutipan jalan) saat dinas'); tal += bisa; } }
