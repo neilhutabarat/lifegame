@@ -193,12 +193,25 @@
   function nHari(S) { return PK(S).hari; }
   function hariKerjaP(P, n) { var x = dow(n); return x >= 1 && x <= P.hari; }
   function hariKerja(S, n) { return hariKerjaP(PK(S), n); }
-  function kunciBulan(n) { var t = KAL().tgl(n); return t.y + '-' + t.m; }
+  var _gaji = {};
+  function akhirBulanN(n) { var m = KAL().tgl(n).m, e = n; while (KAL().tgl(e + 1).m === m) e++; return e; }
+  /* gajian: hari kerja (Senin-Jumat, bukan libur nasional/cuti bersama) terakhir tiap bulan, masuk rekening pukul 07.00 */
+  function hariGaji(n) {
+    var t = KAL().tgl(n), k = t.y + '-' + t.m; if (_gaji[k]) return _gaji[k];
+    var e = akhirBulanN(n); while (e > n - 40 && (dow(e) === 0 || dow(e) === 6 || libur(e))) e--;
+    return (_gaji[k] = e);
+  }
+  function kunciBulan(n) { var t = KAL().tgl(n); if (n < hariGaji(n)) return t.y + '-' + t.m; var u = KAL().tgl(akhirBulanN(n) + 1); return u.y + '-' + u.m; }
   function kunciKuartal(n) { var t = KAL().tgl(n); return t.y + '-Q' + Math.ceil(t.m / 3); }
-  function bulanIni(S) { var d = D(S), k = kunciBulan(S.hari); if (!d.bulan || d.bulan.kunci !== k) { if (d.bulan && !d.bulan.dibayar) d.bulanTunda = d.bulan; d.bulan = { kunci: k, hadir: {}, spd: {}, potong: 0, ganti: 0, lembur: 0, hariLembur: 0, catatan: [], dibayar: false }; } return d.bulan; }
+  function bulanIni(S) { var d = D(S), k = kunciBulan(S.hari); if (!d.bulan || d.bulan.kunci !== k) { if (d.bulan && !d.bulan.dibayar) d.bulanTunda = d.bulan; d.bulan = { kunci: k, gaji: (k === (function () { var t = KAL().tgl(S.hari); return t.y + '-' + t.m; })() ? hariGaji(S.hari) : hariGaji(akhirBulanN(S.hari) + 6)), hadir: {}, spd: {}, potong: 0, ganti: 0, lembur: 0, hariLembur: 0, catatan: [], dibayar: false }; } return d.bulan; }
   function bulanUntuk(S, n) { var d = D(S), b = bulanIni(S); if (kunciBulan(n) === b.kunci) return b; return d.bulanTunda && d.bulanTunda.kunci === kunciBulan(n) ? d.bulanTunda : b; }
   function tandaiHadir(S, n) { var d = D(S); if (n == null) n = S.hari; if (!hariKerja(S, n) || n < d.mulaiKerja) return; d.hadir[n] = true; bulanUntuk(S, n).hadir[n] = true; }
   function tandaiSpd(S, n) { var d = D(S); if (n == null) n = S.hari; if (!hariKerja(S, n) || n < d.mulaiKerja) return; bulanUntuk(S, n).spd[n] = true; tandaiHadir(S, n); }
+  function cekGajian(S) {
+    if (!aktif(S)) return null; var d = D(S); bulanIni(S); var t = d.bulanTunda; if (!t || t.dibayar) return null;
+    if (t.gaji == null || S.hari > t.gaji || (S.hari === t.gaji && S.menit % 1440 >= 420)) { var sl = bayarTunda(S); return sl ? teksSlip(S, sl) : null; }
+    return null;
+  }
   function bayarTunda(S) { var d = D(S), t = d.bulanTunda; if (!t || t.dibayar) return null; var sl = bayarGaji(S, t); d.bulanTunda = null; return sl; }
   function teksSlip(S, sl) { return '💰 Gaji ' + PK(S).singkat + ' bulan ' + sl.bulan + ' ditransfer ' + rp(sl.total) + ' (pokok ' + rp(sl.pokok) + (sl.rumah ? ', tunjangan rumah ' + rp(sl.rumah) : '') + ', makan ' + sl.hadir + ' hari ' + rp(sl.makan) + ', SPD ' + sl.hariSpd + ' hari ' + rp(sl.spd) + (sl.lembur ? ', lembur ' + rp(sl.lembur) : '') + (sl.potong ? ', potongan ' + rp(sl.potong) : '') + (sl.ganti ? ', ganti rugi ' + rp(sl.ganti) : '') + ').' + (sl.utang ? ' Sisa ganti rugi ' + rp(sl.utang) + ' dipotong bulan depan.' : ''); }
   function masukBank(S, jml, ket) { if (jml <= 0) return; S.bank.saldo = (S.bank.saldo || 0) + jml; if (g.KK_MOTOR && g.KK_MOTOR.catatBank) g.KK_MOTOR.catatBank(S, ket, jml); S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + jml; }
@@ -428,11 +441,11 @@
     return { ok: true, teks: '☕ Kamu traktir ' + sp.operator + ' kopi dan sebungkus rokok (' + rp(h) + '). Keakraban ' + keakraban(S, sp.kec) + '/100.' };
   }
   /* pemeriksaan nota saat closing: nota liter dibanding km truk; jenis Dex pada truk yang biasa Bio Solar */
-  /* P213: audit nota hanya dua minggu sebelum tutup kuartal; hari biasa nota aman */
+  /* P214 (rahasia GM): audit pasti tangkap nota palsu di minggu ke-4 bulan 1 dan 2 tiap kuartal serta dua minggu terakhir bulan ke-3; di luar itu aman */
   function masaAudit(S) {
-    var k = kunciKuartal(S.hari);
-    for (var i = 0; i < 14; i++) if (kunciKuartal(S.hari + i) !== k) return true;
-    return false;
+    var t = KAL().tgl(S.hari), q = (t.m - 1) % 3, e = akhirBulanN(S.hari);
+    if (q < 2) return t.d >= 22 && t.d <= 28;
+    return S.hari >= e - 13;
   }
   function periksaMinyak(S, w) {
     var M = w.minyak; if (!M) return { kabar: [] };
@@ -442,7 +455,7 @@
     kabar.push('Uang minyak: terpakai ' + rp(M.awal - M.saldo) + ' (' + M.nota.length + ' nota, ' + Math.round(literNota) + ' L untuk ' + Math.round(w.km) + ' km), sisa ' + rp(M.saldo) + ' dikembalikan ke kantor.');
     if (M.meting) kabar.push('Meting minggu ini: ' + M.meting + ' titik, total ' + rp(M.metingTotal || 0) + ' (dicatat di laporan sebagai biaya jalan).');
     if (M.talangan) { masukBank(S, M.talangan, 'Klaim talangan solar/meting diganti kantor'); kabar.push('Klaim talangan ' + rp(M.talangan) + ' diganti kantor.'); }
-    var ketahuan = M.markup > 0 && masaAudit(S) && Math.random() < p;
+    var ketahuan = M.markup > 0 && masaAudit(S);
     return { kabar: kabar, ketahuan: ketahuan, markup: M.markup, p: p };
   }
 
@@ -852,8 +865,8 @@
       d.thrTahun = tB.y; var bln = Math.floor((nBaru - d.mulaiKerja) / 30);
       if (bln >= 1) { var thr = bulat(gajiPokok(S) * P.thr * Math.min(1, bln / 12), 1000); masukBank(S, thr, 'THR ' + P.singkat + ' ' + tB.y); kabar.push('🕌 THR Lebaran dari ' + P.nama + ' ' + rp(thr) + (bln < 12 ? ' (proporsional ' + bln + ' bulan kerja)' : '') + ' masuk rekening.'); }
     }
-    /* gaji tanggal 1 dan penilaian kuartal */
-    var sl = bayarTunda(S); if (sl) kabar.push(teksSlip(S, sl));
+    /* cadangan gajian terlewat dan penilaian kuartal */
+    var tg = d.bulanTunda; if (tg && !tg.dibayar && (tg.gaji == null || tg.gaji < nBaru)) { var sl = bayarTunda(S); if (sl) kabar.push(teksSlip(S, sl)); }
     if (d.kuartalTunda && !d.kuartalTunda.dinilai) { var hk = nilaiKuartal(S, d.kuartalTunda); d.kuartalTunda = null; if (hk) kabar.push(hk); }
     return kabar;
   }
@@ -882,7 +895,7 @@
 
   g.KK_DISTRIBUTOR = { buatMinggu: buatMinggu, tandaiDiPos: tandaiDiPos, uangOperasional: uangOperasional, bolehCepat: bolehCepat, cepatBerhenti: cepatBerhenti, daftarMalam: daftarMalam, mulaiMalam: mulaiMalam, cekMalam: cekMalam, MALAM: MALAM,
     PERUSAHAAN: PERUSAHAAN, POS: POS, HARI_NAMA: HARI_NAMA, SA_BUKA: SA_BUKA, SA_TUTUP: SA_TUTUP, POS_MASUK_AKHIR: POS_MASUK_AKHIR, SENIN_MASUK_AKHIR: SENIN_MASUK_AKHIR, TANGKI: TANGKI, KML: KML, BATANG_PER_DUS: BATANG_PER_DUS,
-    masaAudit: masaAudit, siapkan: D, aktif: aktif, perusahaan: PK, perusahaanDari: perusahaanDari, pos: posKu, posDari: posDari, posUntukKota: posUntukKota, namaPos: namaPos, namaPosKu: namaPosKu, distrik: distrikKu, distrikUntuk: distrikUntuk, minggu: minggu, dinas: dinas, lemburAktif: lemburAktif, nHari: nHari,
+    masaAudit: masaAudit, cekGajian: cekGajian, hariGaji: hariGaji, siapkan: D, aktif: aktif, perusahaan: PK, perusahaanDari: perusahaanDari, pos: posKu, posDari: posDari, posUntukKota: posUntukKota, namaPos: namaPos, namaPosKu: namaPosKu, distrik: distrikKu, distrikUntuk: distrikUntuk, minggu: minggu, dinas: dinas, lemburAktif: lemburAktif, nHari: nHari,
     tarif: tarif, gajiPokok: gajiPokok, bisaLamar: bisaLamar, lamar: lamar, resign: resign, hargaUnit: hargaUnit,
     cekKePos: cekKePos, masukPos: masukPos, titikPos: titikPos, diPos: diPos, diAo: diAo, bersamaTruk: bersamaTruk, letakTruk: letakTruk, hariKeMinggu: hariKeMinggu, inapHari: inapHari, daftarInap: daftarInap, titikInap: titikInap, namaInap: namaInap, namaKec: namaKec,
     stopSisa: stopSisa, stopIni: stopIni, mulaiMuat: mulaiMuat, mulaiBongkar: mulaiBongkar, bolehClosing: bolehClosing, mulaiClosing: mulaiClosing, muatAwal: muatAwal, mulaiMuatAo: mulaiMuatAo, mulaiBongkarPos: mulaiBongkarPos, jawabLembur: jawabLembur,

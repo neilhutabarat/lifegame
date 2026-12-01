@@ -8473,6 +8473,7 @@
     } else {
       lompatWaktu(mntTidur);
       cekGantiHari();
+      if (S.distrib && S.distrib.aktif && window.KK_DISTRIBUTOR) { var tgj = window.KK_DISTRIBUTOR.cekGajian(S); if (tgj) { toast(tgj, 6000); perbaruiHUD(true); } }
     }
     S.diri.stamina = Math.min(82, S.diri.stamina + jam * 14);
     S.diri.hariTidurTerakhir = S.hari;
@@ -9510,6 +9511,7 @@
       else if (S.aktAnim) { S.aktAnim.sisa -= dMenit; if (S.aktAnim.sisa <= 0.001) selesaiAktAnim(); }
       else if (S.hbRun) { S.hbRun.sisa -= dMenit; if (S.hbRun.sisa <= 0.001) selesaiHb(); }
       cekGantiHari();
+      if (S.distrib && S.distrib.aktif && window.KK_DISTRIBUTOR) { var tgj = window.KK_DISTRIBUTOR.cekGajian(S); if (tgj) { toast(tgj, 6000); perbaruiHUD(true); } }
       if (S.fase === 'buka' && S.menit >= S.jamTutup * 60) {
         if (JUAL.antre().length > 0 || R) {
           if (!S.tutupAntre) { S.tutupAntre = true; perbaruiHUD(true); toast('Jam tutup tiba. Selesaikan dulu pelayanan pelanggan yang masih antre.', 2800); }
