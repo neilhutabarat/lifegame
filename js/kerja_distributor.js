@@ -462,7 +462,7 @@
     var st = w.stops.filter(function (x) { return x.id === f.stop; })[0]; if (!st) return '';
     st.status = 'selesai'; st.selesaiHari = S.hari;
     if (S.diri) { S.diri.stamina = Math.max(0, (S.diri.stamina || 0) - Math.round(st.dus * 0.8)); S.diri.minum = Math.max(0, (S.diri.minum || 0) - st.dus); }
-    if (f.cepat && Math.random() < 0.12) { var sl = acak(1, 3); w.selisihSlop += sl; w.catatan.push(st.nama + ': selisih ' + sl + ' ' + PK(S).unit); }
+    if (f.cepat && Math.random() < (d.cekMuat != null && S.hari - d.cekMuat <= 1 ? 0.05 : 0.12)) { var sl = acak(1, 3); w.selisihSlop += sl; w.catatan.push(st.nama + ': selisih ' + sl + ' ' + PK(S).unit); }
     tandaiHadir(S); if (!dalamKota(posKu(S), titik(st.kab, st.kec, st.desa))) tandaiSpd(S);
     var sisa = stopSisa(S).length;
     return '✅ ' + st.dus + ' dus diterima ' + st.nama + ' (' + st.desa + ').' + (sisa ? ' Sisa ' + sisa + ' sub agent minggu ini.' : ' Semua sub agent minggu ini selesai. Pulang ke POS untuk closing.');
@@ -684,6 +684,78 @@
   }
   function bayarHotel(S) { var h = nilai(S, HOTEL); keluarUang(S, h, 'Hotel saat dinas'); if (S.diri) S.diri.kesehatan = Math.min(100, (S.diri.kesehatan == null ? 100 : S.diri.kesehatan) + 2); return h; }
 
+  /* ---------- P208: kegiatan malam di penginapan (sore sampai sebelum tidur) ---------- */
+  var MALAM = {
+    makan: { label: '🍜 Makan malam bareng kru', menit: 60, biaya: 35000, sub: 'Makan malam di warung bersama kru...' },
+    traktir: { label: '🍗 Traktir kru makan malam', menit: 60, biaya: 90000, sub: 'Mentraktir kru makan malam...' },
+    ngopi: { label: '☕ Ngopi dan ngobrol dengan sales', menit: 45, biaya: 15000, sub: 'Ngopi sambil ngobrol soal jalan besok...' },
+    cek: { label: '🔧 Cek muatan dan segel truk', menit: 40, biaya: 0, sub: 'Mengecek muatan, tali pengikat, dan segel...' },
+    rekap: { label: '🧮 Rekap uang minyak dan nota', menit: 30, biaya: 0, sub: 'Menghitung sisa uang minyak dan nota...' },
+    telepon: { label: '📞 Telepon keluarga', menit: 20, biaya: 0, sub: 'Menelepon keluarga di rumah...' },
+    rebahan: { label: '📱 Rebahan dan main HP', menit: 60, biaya: 0, sub: 'Rebahan di kamar sambil main HP...' }
+  };
+  var URUT_MALAM = ['makan', 'traktir', 'ngopi', 'cek', 'rekap', 'telepon', 'rebahan'];
+  function malamHari(S) { var d = D(S); if (!d.malam || d.malam.hari !== S.hari) d.malam = { hari: S.hari, sudah: {} }; return d.malam; }
+  function biayaMalam(S, id) { return MALAM[id].biaya ? nilai(S, MALAM[id].biaya, 500) : 0; }
+  function cekMalam(S, id) {
+    var d = D(S), w = minggu(S), m = mnt(S), M = MALAM[id];
+    if (!M) return 'Kegiatan tidak dikenal.';
+    if (!aktif(S) || !w || w.selesai || !w.lok || w.lok.jenis !== 'inap' || !bersamaTruk(S)) return 'Kegiatan malam hanya di penginapan saat dinas.';
+    if (d.fase || S.transit) return 'Selesaikan aktivitas saat ini dulu.';
+    if (m < 14 * 60 || m >= 23 * 60) return 'Kegiatan malam hanya antara pukul 14.00 dan 23.00.';
+    if (malamHari(S).sudah[id]) return 'Sudah dilakukan malam ini.';
+    if (id === 'traktir' && malamHari(S).sudah.makan) return 'Sudah makan malam.';
+    if (id === 'makan' && malamHari(S).sudah.traktir) return 'Sudah makan malam.';
+    if (biayaMalam(S, id) > dana(S)) return 'Uang tidak cukup (' + rp(biayaMalam(S, id)) + ').';
+    if (id === 'telepon' && !(S.keluarga && S.keluarga.length)) return 'Belum ada keluarga yang bisa ditelepon.';
+    return null;
+  }
+  function daftarMalam(S) {
+    return URUT_MALAM.map(function (id) { return { id: id, label: MALAM[id].label, menit: MALAM[id].menit, biaya: biayaMalam(S, id), err: cekMalam(S, id) }; });
+  }
+  function mulaiMalam(S, id) {
+    var er = cekMalam(S, id); if (er) return er;
+    var d = D(S), M = MALAM[id], b = biayaMalam(S, id);
+    if (b > 0) keluarUang(S, b, M.label.replace(/^\S+\s/, '') + ' saat dinas');
+    malamHari(S).sudah[id] = 1;
+    d.fase = { jenis: 'malam', total: M.menit, sisa: M.menit, mult: Math.max(2, M.menit / 10), malam: { id: id } };
+    return { ok: true, teks: M.label + ' (±' + M.menit + ' menit' + (b ? ', ' + rp(b) : '') + ').' };
+  }
+  function sisaMeting(S, w) {
+    var m = w.meting; if (!m) return { n: 0, rp: 0 };
+    var n = Math.max(0, m.total - m.bayar), tot = m.daftar && m.daftar.length ? m.daftar.reduce(function (t, x) { return t + x; }, 0) : n * 50000;
+    return { n: n, rp: nilai(S, tot, 1000), pulang: !!m.pulang, rusak: !!m.rusak };
+  }
+  function selesaiMalam(S) {
+    var d = D(S), f = d.fase, w = minggu(S); d.fase = null; if (!f || !w) return '';
+    var id = f.malam.id, K = d.kru, sx = S.diri, st = function (v) { return Math.min(g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100, (sx.stamina || 0) + v); };
+    K.akrab = K.akrab == null ? 30 : K.akrab;
+    function kenyang(a, b) { sx.kenyang = Math.min(100, (sx.kenyang || 0) + a); sx.minum = Math.min(100, (sx.minum || 0) + b); }
+    if (id === 'makan') { kenyang(45, 20); K.akrab = Math.min(100, K.akrab + 3); sx.stamina = st(2); return '🍜 Makan malam bareng ' + K.sales + ' dan ' + K.helper + '. Perut kenyang, suasana kru makin cair (keakraban ' + K.akrab + '/100).'; }
+    if (id === 'traktir') { kenyang(45, 20); K.akrab = Math.min(100, K.akrab + 10); sx.stamina = st(3); return '🍗 Kamu traktir ' + K.sales + ' dan ' + K.helper + ' makan malam. Kru senang (keakraban ' + K.akrab + '/100).'; }
+    if (id === 'ngopi') {
+      sx.minum = Math.min(100, (sx.minum || 0) + 25); sx.stamina = st(3); K.akrab = Math.min(100, K.akrab + 4);
+      if (!w.meting) w.meting = metingMinggu(S);
+      var sm = sisaMeting(S, w), besok = hariKeMinggu(S) + 1, sb = w.stops.filter(function (x) { return x.hari === besok && x.status === 'belum'; }), dusB = sb.reduce(function (t, x) { return t + x.dus; }, 0);
+      var info = sb.length ? 'Besok ' + sb.length + ' sub agent, ' + dusB + ' dus.' : 'Besok tidak ada sub agent lagi, tinggal pulang.';
+      var mt = sm.n <= 0 ? ' Meting sudah lewat semua.' : sm.pulang ? ' Pulang nanti lewat Sungai Melayu, siapkan ±' + sm.n + ' titik meting (±' + rp(sm.rp) + ').' : sm.rusak ? ' ' + K.sales + ': "Jalan di depan rusak parah, meting banyak. Masih ±' + sm.n + ' titik, ±' + rp(sm.rp) + '."' : ' Meting masih ±' + sm.n + ' titik (±' + rp(sm.rp) + '), jalan aman.';
+      return '☕ Ngopi bareng ' + K.sales + '. ' + info + mt;
+    }
+    if (id === 'cek') { d.cekMuat = S.hari; sx.stamina = Math.max(0, (sx.stamina || 0) - 1); return '🔧 Muatan, tali pengikat, dan segel dicek bersama ' + K.helper + '. Besok kemungkinan selisih barang saat bongkar lebih kecil.'; }
+    if (id === 'rekap') {
+      var M2 = w.minyak, sm2 = sisaMeting(S, w), uang = M2 ? M2.saldo : 0, lt = Math.round(d.truk.bbm);
+      if (!w.meting) w.meting = metingMinggu(S); sm2 = sisaMeting(S, w);
+      var perluSolar = Math.max(0, (TANGKI - d.truk.bbm)) * hargaBbm(S, 'solar'), butuh = sm2.rp + perluSolar * 0.5, ket = uang >= butuh ? 'Uang minyak aman sampai closing.' : 'Uang minyak kemungkinan kurang ±' + rp(butuh - uang) + ' — siapkan talangan dan simpan nota untuk klaim.';
+      return '🧮 Sisa uang minyak ' + rp(uang) + ', solar di tangki ' + lt + ' L, sisa meting ±' + sm2.n + ' titik (±' + rp(sm2.rp) + '). ' + ket;
+    }
+    if (id === 'telepon') {
+      (S.keluarga || []).forEach(function (kl) { kl.bahagia = Math.min(100, (kl.bahagia || 80) + 6); });
+      sx.stamina = st(3); return '📞 Kamu telepon keluarga di rumah. Mereka senang mendengar kabarmu dan semangatmu naik.';
+    }
+    if (id === 'rebahan') { sx.stamina = st(6); if (S.hp) S.hp.baterai = Math.max(0, (S.hp.baterai || 0) - 6); return '📱 Rebahan sambil main HP sejam. Badan lebih segar, baterai HP berkurang.'; }
+    return '';
+  }
+
   /* ---------- kunci kegiatan lain ---------- */
   function terkunci(S) {
     if (!aktif(S)) return null;
@@ -763,18 +835,18 @@
     if (!w || !bersamaTruk(S)) return null;
     if (w.lok.jenis === 'ao') return o({ mode: 'pos', nama: 'Gudang ' + posAo().nama, sub: an ? 'Memuat stok POS ke truk...' : (w.muat ? 'Stok termuat. Kembali ke POS.' : 'Muat stok untuk POS.') });
     if (w.lok.jenis === 'sa') { var st = stopIni(S); return o({ mode: 'sa', nama: st ? st.nama : 'Sub Agent', sub: an ? 'Supir menurunkan dus...' : (st && st.status === 'selesai' ? 'Pesanan sudah diturunkan. Lanjut.' : 'Pesanan ' + (st ? st.dus : 0) + ' dus siap diturunkan.') }); }
-    if (w.lok.jenis === 'inap') return o({ mode: 'inap', nama: namaInap(w.lok.kec) + ' ' + namaKec(w.lok.kab, w.lok.kec), anim: null, sub: 'Truk parkir di penginapan.' });
+    if (w.lok.jenis === 'inap') return o({ mode: 'inap', nama: namaInap(w.lok.kec) + ' ' + namaKec(w.lok.kab, w.lok.kec), anim: null, sub: f && f.jenis === 'malam' && MALAM[f.malam.id] ? MALAM[f.malam.id].sub : 'Truk parkir di penginapan.' });
     return null;
   }
   function fase(S) { var d = S && S.distrib; return d && d.fase ? d.fase : null; }
   function selesaiFase(S) {
     var f = fase(S); if (!f) return { jenis: null, teks: '' };
-    var t = f.jenis === 'muat' ? selesaiMuat(S) : f.jenis === 'closing' ? selesaiClosing(S) : f.jenis === 'isi' ? selesaiIsi(S) : f.jenis === 'muatAo' ? selesaiMuatAo(S) : f.jenis === 'bongkarPos' ? selesaiBongkarPos(S) : selesaiBongkar(S);
+    var t = f.jenis === 'malam' ? selesaiMalam(S) : f.jenis === 'muat' ? selesaiMuat(S) : f.jenis === 'closing' ? selesaiClosing(S) : f.jenis === 'isi' ? selesaiIsi(S) : f.jenis === 'muatAo' ? selesaiMuatAo(S) : f.jenis === 'bongkarPos' ? selesaiBongkarPos(S) : selesaiBongkar(S);
     return { jenis: f.jenis, teks: t };
   }
   function infoKuartal(S) { var q = kuartal(S); return { kunci: q.kunci, target: q.target, real: q.real, pct: q.target ? q.real / q.target : 0, minggu: q.minggu, batang: PK(S).rokok }; }
 
-  g.KK_DISTRIBUTOR = { buatMinggu: buatMinggu,
+  g.KK_DISTRIBUTOR = { buatMinggu: buatMinggu, daftarMalam: daftarMalam, mulaiMalam: mulaiMalam, cekMalam: cekMalam, MALAM: MALAM,
     PERUSAHAAN: PERUSAHAAN, POS: POS, HARI_NAMA: HARI_NAMA, SA_BUKA: SA_BUKA, SA_TUTUP: SA_TUTUP, POS_MASUK_AKHIR: POS_MASUK_AKHIR, SENIN_MASUK_AKHIR: SENIN_MASUK_AKHIR, TANGKI: TANGKI, KML: KML, BATANG_PER_DUS: BATANG_PER_DUS,
     siapkan: D, aktif: aktif, perusahaan: PK, perusahaanDari: perusahaanDari, pos: posKu, posDari: posDari, posUntukKota: posUntukKota, namaPos: namaPos, namaPosKu: namaPosKu, distrik: distrikKu, distrikUntuk: distrikUntuk, minggu: minggu, dinas: dinas, lemburAktif: lemburAktif, nHari: nHari,
     tarif: tarif, gajiPokok: gajiPokok, bisaLamar: bisaLamar, lamar: lamar, resign: resign, hargaUnit: hargaUnit,

@@ -2087,6 +2087,10 @@
         if (m >= DS.SA_BUKA && m <= DS.SA_TUTUP) { aksi.push(tombolDs('bongkar:cek', '📦 Turunkan & cek nota (' + st.dus + ' dus, ±' + (st.dus * 3 + 25) + ' mnt)')); aksi.push(tombolDs('bongkar:cepat', '⚡ Turunkan cepat (±' + (st.dus * 2 + 12) + ' mnt, risiko selisih)')); }
         else aksi.push('<small>' + esc(st.nama) + ' tutup (buka 07.00–20.30).</small>');
       }
+      if (lok.jenis === 'inap' && DS.bersamaTruk(S)) {
+        var dfM = DS.daftarMalam(S).filter(function (x) { return !x.err; });
+        if (dfM.length) { aksi.push('<small>🌙 Kegiatan malam di penginapan (14.00–23.00, sekali per malam):</small>'); dfM.forEach(function (x) { aksi.push(tombolDs('malam:' + x.id, x.label + ' (±' + x.menit + ' mnt' + (x.biaya ? ', ' + rupiahPendek(x.biaya) : '') + ')')); }); }
+      }
       if (lok.jenis === 'inap' && DS.bersamaTruk(S)) { aksi.push(tombolDs('tidur:losmen', '🛏️ Tidur di losmen (ditanggung kantor)')); aksi.push(tombolDs('tidur:hotel', '🏨 Tidur di hotel (' + rupiahPendek(DS.nilai(S, DS.HOTEL)) + ', lebih nyenyak)')); }
       if (w && !w.selesai && (w.muat || lembur) && DS.bersamaTruk(S)) aksi = aksi.concat(pilihanJalanDs());
     } else {
@@ -2182,6 +2186,7 @@
     if (cmd === 'closing') return mulaiFase(DS.mulaiClosing(S, arg || 'lapor'));
     if (cmd === 'bongkar') return mulaiFase(DS.mulaiBongkar(S, arg === 'cepat'));
     if (cmd === 'isi') return mulaiFase(DS.mulaiIsi(S, arg || 'jujur'));
+    if (cmd === 'malam') return mulaiFase(DS.mulaiMalam(S, arg));
     if (cmd === 'jalan') {
       var rj = DS.jalan(S, arg); if (!rj || !rj.ok) return hasil(rj);
       if (rj.langsung) return hasil(rj);
@@ -2232,6 +2237,12 @@
     if (f.jenis === 'closing' || f.jenis === 'bongkarPos') bukaLembar('kabar', kepala(f.jenis === 'closing' ? '🧾 Closing distrik' : '📦 Lembur selesai', namaTanggal(S.hari, true)) + '<p style="margin:6px 0 12px">' + esc(tx) + '</p><button type="button" class="kartu-item" data-tutup style="text-align:left;cursor:pointer"><div><b>OK</b></div></button>');
     else toast(tx, 4800);
   }
+  /* P208: sore di penginapan, sarankan makan malam lalu ngopi sebelum jam tidur */
+  function pilMalam(DS, w, m) {
+    if (!w || w.lok.jenis !== 'inap' || m < 1020 || m >= 1260) return null;
+    var daf = DS.daftarMalam(S), ada = ['makan', 'ngopi'].map(function (id) { return daf.filter(function (x) { return x.id === id; })[0]; }).filter(function (x) { return x && !x.err; })[0];
+    return ada ? { teks: ada.label, v: 'malam:' + ada.id } : null;
+  }
   /* status singkat untuk tombol pil kerja: { teks, v } */
   function pilDistrib() {
     var DS = window.KK_DISTRIBUTOR; if (!DS || !DS.aktif(S)) return null;
@@ -2246,6 +2257,7 @@
     }
     if (DS.bersamaTruk(S) && w && w.jenis === 'lembur' && !w.selesai) {
       if (DS.diAo(S) && !w.muat) return { teks: '📦 Muat stok POS di gudang AO', v: 'muatAo' };
+      var pmL = pilMalam(DS, w, m); if (pmL) return pmL;
       if (w.lok.jenis === 'inap' && (m >= 1260 || m < 240) && (!DIRI.bolehTidurSekarang || DIRI.bolehTidurSekarang(S).ok)) return { teks: '🛏️ Tidur di penginapan', v: 'tidur:losmen' };
       var srL = saranDistrib(); if (srL) { var sbL = DS.infoSpbu(S); if ((d.truk.bbm < 30 || DS.literKe(S, srL.v) > d.truk.bbm - 3) && sbL && sbL.kosong >= 5) return { teks: '⛽ Isi solar dulu (sisa ' + Math.round(d.truk.bbm) + ' L)', v: 'isi:jujur' }; return { teks: '🚛 Lanjut ke ' + srL.label, v: 'jalan:' + srL.v }; }
       return null;
@@ -2254,6 +2266,7 @@
       var st = DS.stopIni(S);
       if (st && st.status === 'belum' && m >= DS.SA_BUKA && m <= DS.SA_TUTUP) return { teks: '📦 Turunkan ' + st.dus + ' dus di ' + st.nama, v: 'bongkar:cek' };
       if (st && st.status === 'belum' && m < DS.SA_BUKA && m >= 240) return { teks: '⏳ Tunggu ' + st.nama + ' buka (07.00)', v: 'tunggu' };
+      var pmL = pilMalam(DS, w, m); if (pmL) return pmL;
       if (w.lok.jenis === 'inap' && (m >= 1260 || m < 240) && (!DIRI.bolehTidurSekarang || DIRI.bolehTidurSekarang(S).ok)) return { teks: '🛏️ Tidur di penginapan', v: 'tidur:losmen' };
       var sr = saranDistrib();
       if (sr && (w.berangkat || dw === 1)) {
