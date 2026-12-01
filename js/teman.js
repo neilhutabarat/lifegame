@@ -259,6 +259,7 @@
       interaksiHari: -1,
       tampilan: k.tampilan || null
     };
+    var LK = g.KK_OJEK && g.KK_OJEK.lokasiSekarang ? g.KK_OJEK.lokasiSekarang(S) : null; if (LK && LK.kecId) { x.kabId = LK.kabId; x.kecId = LK.kecId; } /* P217: asal kecamatan = tempat pemain saat berkenalan */
     daf.push(x);
     k.ditambahkan = true;
     return { ok: true, teman: x, teks: '🤝 ' + k.nama + ' (' + k.usia + ' thn · ' + k.kerja + ') resmi ditambahkan ke Daftar Teman!' };
@@ -276,6 +277,7 @@
       tglLahir: tglLahir || '1998-01-01', hubungan: peran === 'pacar' ? 60 : peran === 'sahabat' ? 65 : 45,
       perasaan: peran === 'pacar' ? 65 : peran === 'sahabat' ? 45 : 25, hb: 30, pacarId: null, pacarNama: '', interaksiHari: -1,
       tampilan: tampilan || null };
+    var LK2 = g.KK_OJEK && g.KK_OJEK.lokasiSekarang ? g.KK_OJEK.lokasiSekarang(S) : null; if (LK2 && LK2.kecId) { x.kabId = LK2.kabId; x.kecId = LK2.kecId; }
     siap(S).push(x);
     return { ok: true, teks: nama + ' ditambahkan sebagai ' + PERAN[peran].toLowerCase() + '.' };
   }

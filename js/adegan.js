@@ -6075,8 +6075,19 @@
   }
   /* adegan kerja kantoran live (waktu bergerak cepat 24x dari jam masuk s/d 17.00) */
   /* P188: halaman gudang ekspedisi (atau titik bongkar tujuan): bangunan gudang, pikap bos terparkir, pemain, dan kuli bongkar muat */
+  /* P217: kamar penginapan dinas: interior kamar kos AC polos (tanpa perabot rumah pemain), tamu bila ada */
+  function gambarKamarInap(s, t, G) {
+    var tm = G.kamar.tamu, s2 = {}, k;
+    for (k in s) s2[k] = s[k];
+    s2.hunianId = 'kos_ac'; s2.rumah = null; s2.barang = {}; s2.padam = false; s2.dekorasiAcara = null; s2.acNyala = true;
+    s2.keluargaRumah = tm ? [{ id: tm.id, nama: tm.nama, peran: tm.peran || 'teman', gender: tm.gender || 'cewek', pasangan: false, adalahTamu: true, hamil: false, usia: tm.usia || 24, tampilan: tm.tampilan || null }] : [];
+    gambarInteriorHunian(s2, t);
+    teksTengah('🛏️ ' + G.nama + ' · Kamar ' + G.kamar.nomor, 178, 15);
+    teksTengah(G.sub || '', 200, 12);
+  }
   function gambarGudang(s, t) {
     var G = s.gudang, m = s.menit % 1440, gp = gelap(m), tanah = H - 345, bj = s.warnaBaju || '#ea580c';
+    if (G.kamar) { gambarKamarInap(s, t, G); return; }
     gambarLangit(m, t, s);
     /* pepohonan jauh */
     [[30, 34], [96, 26], [262, 30], [330, 36]].forEach(function (p) { kotak(p[0] - 3, tanah - 214 - p[1] * 0.2, 6, 30, '#6b4f2a'); bulat(p[0], tanah - 218 - p[1] * 0.5, p[1], '#3f7d3a'); });

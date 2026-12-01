@@ -825,7 +825,7 @@
   /* tujuan: 'sa:<id>', 'inap:<kec>', 'pos', 'ao' */
   function jalan(S, tujuan) {
     var er = cekJalan(S); if (er) return er;
-    var d = D(S), w = minggu(S), p = posKu(S), tujT = null, nama = '', meta = {};
+    var d = D(S), w = minggu(S), p = posKu(S), tujT = null, nama = '', meta = {}; d.kamar = null;
     if (tujuan.indexOf('sa:') === 0) {
       var st = w.stops.filter(function (x) { return x.id === tujuan.slice(3); })[0]; if (!st || st.status !== 'belum') return 'Sub agent itu sudah selesai.';
       if (st.hari > hariKeMinggu(S)) return st.nama + ' dijadwalkan hari ' + HARI_NAMA[st.hari] + '. Pesanan sub agent baru dilayani sesuai hari jadwalnya (yang tertunda boleh disusul hari berikutnya).';
@@ -884,9 +884,10 @@
     cek: { label: '🔧 Cek muatan dan segel truk', menit: 40, biaya: 0, sub: 'Mengecek muatan, tali pengikat, dan segel...' },
     rekap: { label: '🧮 Rekap uang minyak dan nota', menit: 30, biaya: 0, sub: 'Menghitung sisa uang minyak dan nota...' },
     telepon: { label: '📞 Telepon keluarga', menit: 20, biaya: 0, sub: 'Menelepon keluarga di rumah...' },
-    rebahan: { label: '📱 Rebahan dan main HP', menit: 60, biaya: 0, sub: 'Rebahan di kamar sambil main HP...' }
+    rebahan: { label: '📱 Rebahan dan main HP', menit: 60, biaya: 0, sub: 'Rebahan di kamar sambil main HP...' },
+    cas: { label: '🔌 Cas HP di kamar', menit: 60, biaya: 0, kamar: true, sub: 'HP dicas di colokan kamar...' }
   };
-  var URUT_MALAM = ['makan', 'traktir', 'ngopi', 'cek', 'rekap', 'telepon', 'rebahan'];
+  var URUT_MALAM = ['makan', 'traktir', 'ngopi', 'cek', 'rekap', 'telepon', 'rebahan', 'cas'];
   function malamHari(S) { var d = D(S); if (!d.malam || d.malam.hari !== S.hari) d.malam = { hari: S.hari, sudah: {} }; return d.malam; }
   function biayaMalam(S, id) { return MALAM[id].biaya ? nilai(S, MALAM[id].biaya, 500) : 0; }
   function cekMalam(S, id) {
@@ -894,8 +895,9 @@
     if (!M) return 'Kegiatan tidak dikenal.';
     if (!aktif(S) || !w || w.selesai || !w.lok || w.lok.jenis !== 'inap' || !bersamaTruk(S)) return 'Kegiatan malam hanya di penginapan saat dinas.';
     if (d.fase || S.transit) return 'Selesaikan aktivitas saat ini dulu.';
-    if (m < 14 * 60 || m >= 23 * 60) return 'Kegiatan malam hanya antara pukul 14.00 dan 23.00.';
-    if (malamHari(S).sudah[id]) return 'Sudah dilakukan malam ini.';
+    if (M.kamar) { if (!kamarAktif(S)) return 'Masuk kamar penginapan dulu.'; if (S.hp && S.hp.baterai >= 98) return 'Baterai HP sudah penuh.'; }
+    else if (m < 14 * 60 || m >= 23 * 60) return 'Kegiatan malam hanya antara pukul 14.00 dan 23.00.';
+    if (!M.kamar && malamHari(S).sudah[id]) return 'Sudah dilakukan malam ini.';
     if (id === 'traktir' && malamHari(S).sudah.makan) return 'Sudah makan malam.';
     if (id === 'makan' && malamHari(S).sudah.traktir) return 'Sudah makan malam.';
     if (biayaMalam(S, id) > dana(S)) return 'Uang tidak cukup (' + rp(biayaMalam(S, id)) + ').';
@@ -909,7 +911,7 @@
     var er = cekMalam(S, id); if (er) return er;
     var d = D(S), M = MALAM[id], b = biayaMalam(S, id);
     if (b > 0) keluarUang(S, b, M.label.replace(/^\S+\s/, '') + ' saat dinas');
-    malamHari(S).sudah[id] = 1;
+    if (!M.kamar) malamHari(S).sudah[id] = 1;
     d.fase = { jenis: 'malam', total: M.menit, sisa: M.menit, mult: Math.max(2, M.menit / 10), malam: { id: id } };
     return { ok: true, teks: M.label + ' (±' + M.menit + ' menit' + (b ? ', ' + rp(b) : '') + ').' };
   }
@@ -944,8 +946,65 @@
       (S.keluarga || []).forEach(function (kl) { kl.bahagia = Math.min(100, (kl.bahagia || 80) + 6); });
       sx.stamina = st(3); return '📞 Kamu telepon keluarga di rumah. Mereka senang mendengar kabarmu dan semangatmu naik.';
     }
+    if (id === 'cas') { var b0 = S.hp ? (S.hp.baterai || 0) : 0, naikC = Math.min(100 - b0, 80); if (S.hp) { S.hp.baterai = Math.min(100, b0 + naikC); S.hp.cas = false; } return '🔌 HP dicas sejam di colokan kamar (+' + Math.round(naikC) + '% → ' + Math.round(S.hp ? S.hp.baterai : 0) + '%).'; }
     if (id === 'rebahan') { sx.stamina = st(6); if (S.hp) S.hp.baterai = Math.max(0, (S.hp.baterai || 0) - 6); return '📱 Rebahan sambil main HP sejam. Badan lebih segar, baterai HP berkurang.'; }
     return '';
+  }
+
+
+  /* ---------- P217: kamar penginapan (masing-masing kru punya kamar sendiri) ---------- */
+  function nomorMenit(S) { return S.hari * 1440 + mnt(S); }
+  function kamarAktif(S) {
+    var d = D(S), k = d.kamar; if (!k) return false; var w = minggu(S);
+    if (!aktif(S) || !w || w.selesai || !w.lok || w.lok.jenis !== 'inap' || w.lok.kec !== k.kec || !bersamaTruk(S)) { d.kamar = null; return false; }
+    return true;
+  }
+  function masukKamar(S) {
+    var d = D(S), w = minggu(S);
+    if (!aktif(S) || !w || w.selesai || !w.lok || w.lok.jenis !== 'inap' || !bersamaTruk(S)) return 'Kamar hanya ada di penginapan saat dinas.';
+    if (d.fase || S.transit) return 'Selesaikan aktivitas saat ini dulu.';
+    if (kamarAktif(S)) return 'Kamu sudah di kamar.';
+    d.kamar = { kab: w.lok.kab, kec: w.lok.kec, tamu: null };
+    return { ok: true, teks: '🚪 Masuk kamar ' + namaInap(w.lok.kec) + '. Kamu di kamar 2; ' + d.kru.sales + ' di kamar 1 dan ' + d.kru.helper + ' di kamar 3, masing-masing punya kamar sendiri. Ada colokan untuk cas HP.' };
+  }
+  function keluarKamar(S) {
+    var d = D(S); if (!kamarAktif(S)) return 'Kamu tidak sedang di kamar.';
+    var tm = tamuKamar(S); d.kamar = null;
+    return { ok: true, teks: '🚪 Keluar kamar.' + (tm ? ' ' + tm.nama + ' pamit pulang.' : '') };
+  }
+  function tamuKamar(S) {
+    var d = D(S), k = d.kamar, T = g.KK_TEMAN; if (!k || !k.tamu) return null;
+    if (nomorMenit(S) >= k.tamu.sampai || !T || !T.cari(S, k.tamu.id)) { k.tamu = null; return null; }
+    return k.tamu;
+  }
+  function asalTeman(S, x) { var r = g.KK_OJEK && g.KK_OJEK.lokasiRumah ? g.KK_OJEK.lokasiRumah(S) : null; return { kab: x.kabId || (r && r.kabId), kec: x.kecId || (r && r.kecId) }; }
+  /* hanya teman lawan jenis yang tinggal di kecamatan penginapan yang bisa datang */
+  function daftarTamuKamar(S) {
+    var d = D(S), k = d.kamar, T = g.KK_TEMAN, gP = (S.profil && S.profil.gender) || 'cowok', out = [];
+    if (!k || !T) return out;
+    (S.teman || []).forEach(function (x) {
+      if (x.gender === gP) return;
+      var as = asalTeman(S, x); if (as.kab !== k.kab || as.kec !== k.kec) return;
+      var sy = T.syaratHb(S, x.id);
+      out.push({ id: x.id, nama: x.nama, peran: (T.PERAN && T.PERAN[x.peran]) || x.peran, hub: Math.round(x.hubungan || 0), hb: Math.round(x.hb || 0), err: typeof sy === 'string' ? sy : null });
+    });
+    return out;
+  }
+  function undangTamu(S, id) {
+    var d = D(S), k = d.kamar, T = g.KK_TEMAN; if (!kamarAktif(S)) return 'Masuk kamar penginapan dulu.';
+    if (d.fase || S.transit) return 'Selesaikan aktivitas saat ini dulu.';
+    if (tamuKamar(S)) return 'Sudah ada tamu di kamar.';
+    var m = mnt(S); if (m < 14 * 60 || m >= 23 * 60) return 'Tamu hanya bisa diajak antara pukul 14.00 dan 23.00.';
+    var x = T.cari(S, id); if (!x) return 'Teman tidak ditemukan.';
+    var as = asalTeman(S, x); if (as.kab !== k.kab || as.kec !== k.kec) return x.nama + ' tinggal jauh dari ' + namaKec(k.kab, k.kec) + ', tidak bisa datang.';
+    var sy = T.syaratHb(S, id); if (typeof sy === 'string') return sy;
+    k.tamu = { id: x.id, nama: x.nama, gender: x.gender, peran: x.peran, usia: g.KK_KAL ? g.KK_KAL.usia(S.hari, x.tglLahir) : 24, tampilan: x.tampilan || null, sampai: (S.hari + 1) * 1440 + 300 };
+    x.hubungan = Math.min(100, (x.hubungan || 0) + 3);
+    return { ok: true, teks: '💌 ' + x.nama + ' datang ke kamarmu di ' + namaKec(k.kab, k.kec) + '. Dia pulang sebelum subuh.' };
+  }
+  function pulangkanTamuKamar(S) {
+    var tm = tamuKamar(S); if (!tm) return 'Tidak ada tamu di kamar.';
+    D(S).kamar.tamu = null; return { ok: true, teks: tm.nama + ' pamit pulang.' };
   }
 
   /* P209: uang operasional (uang minyak) yang sedang dipegang, untuk HUD dan Dompet; null bila tidak ada */
@@ -1236,7 +1295,7 @@
     if (!w || !bersamaTruk(S)) return null;
     if (w.lok.jenis === 'ao') return o({ mode: 'pos', nama: 'Gudang ' + posAo().nama, sub: an ? 'Memuat stok POS ke truk...' : (w.muat ? 'Stok termuat. Kembali ke POS.' : 'Muat stok untuk POS.') });
     if (w.lok.jenis === 'sa') { var st = stopIni(S); return o({ mode: 'sa', nama: st ? st.nama : 'Sub Agent', sub: an ? 'Helper menurunkan dus, sales mengurus transaksi...' : (st && st.status === 'selesai' ? 'Pesanan sudah diturunkan. Lanjut.' : 'Pesanan ' + (st ? st.dus : 0) + ' dus siap diturunkan.') }); }
-    if (w.lok.jenis === 'inap') return o({ mode: 'inap', nama: namaInap(w.lok.kec) + ' ' + namaKec(w.lok.kab, w.lok.kec), anim: null, sub: f && f.jenis === 'malam' && MALAM[f.malam.id] ? MALAM[f.malam.id].sub : 'Truk parkir di penginapan.' });
+    if (w.lok.jenis === 'inap') { var kmr = kamarAktif(S) ? { nomor: 2, tamu: tamuKamar(S) } : null; return o({ mode: 'inap', nama: namaInap(w.lok.kec) + ' ' + namaKec(w.lok.kab, w.lok.kec), kamar: kmr, anim: null, sub: f && f.jenis === 'malam' && MALAM[f.malam.id] ? MALAM[f.malam.id].sub : kmr ? (kmr.tamu ? 'Berdua dengan ' + kmr.tamu.nama + ' di kamar 2.' : 'Kamar 2. ' + d.kru.sales + ' di kamar 1, ' + d.kru.helper + ' di kamar 3.') : 'Truk parkir di penginapan.' }); }
     return null;
   }
   function fase(S) { var d = S && S.distrib; return d && d.fase ? d.fase : null; }
@@ -1254,7 +1313,7 @@
     PERUSAHAAN: PERUSAHAAN, POS: POS, HARI_NAMA: HARI_NAMA, SA_BUKA: SA_BUKA, SA_TUTUP: SA_TUTUP, POS_MASUK_AKHIR: POS_MASUK_AKHIR, SENIN_MASUK_AKHIR: SENIN_MASUK_AKHIR, TANGKI: TANGKI, KML: KML, BATANG_PER_DUS: BATANG_PER_DUS,
     masaAudit: masaAudit, cekGajian: cekGajian, hariGaji: hariGaji, siapkan: D, aktif: aktif, perusahaan: PK, perusahaanDari: perusahaanDari, pos: posKu, posDari: posDari, posUntukKota: posUntukKota, namaPos: namaPos, namaPosKu: namaPosKu, distrik: distrikKu, distrikUntuk: distrikUntuk, minggu: minggu, dinas: dinas, lemburAktif: lemburAktif, nHari: nHari,
     tarif: tarif, gajiPokok: gajiPokok, bisaLamar: bisaLamar, lamar: lamar, resign: resign, hargaUnit: hargaUnit,
-    cekKePos: cekKePos, masukPos: masukPos, titikPos: titikPos, diPos: diPos, diAo: diAo, bersamaTruk: bersamaTruk, letakTruk: letakTruk, hariKeMinggu: hariKeMinggu, inapHari: inapHari, daftarInap: daftarInap, titikInap: titikInap, namaInap: namaInap, namaKec: namaKec,
+    cekKePos: cekKePos, masukPos: masukPos, masukKamar: masukKamar, keluarKamar: keluarKamar, kamarAktif: kamarAktif, tamuKamar: tamuKamar, daftarTamuKamar: daftarTamuKamar, undangTamu: undangTamu, pulangkanTamuKamar: pulangkanTamuKamar, titikPos: titikPos, diPos: diPos, diAo: diAo, bersamaTruk: bersamaTruk, letakTruk: letakTruk, hariKeMinggu: hariKeMinggu, inapHari: inapHari, daftarInap: daftarInap, titikInap: titikInap, namaInap: namaInap, namaKec: namaKec,
     stopSisa: stopSisa, stopIni: stopIni, mulaiMuat: mulaiMuat, mulaiBongkar: mulaiBongkar, bolehClosing: bolehClosing, mulaiClosing: mulaiClosing, muatAwal: muatAwal, mulaiMuatAo: mulaiMuatAo, mulaiBongkarPos: mulaiBongkarPos, jawabLembur: jawabLembur,
     infoSpbu: infoSpbu, literKe: literKe, mulaiIsi: mulaiIsi, traktir: traktir, cekJalan: cekJalan, jalan: jalan, rencanaJalan: rencanaJalan, tiba: tiba, cekTidur: cekTidur, bayarHotel: bayarHotel, HOTEL: HOTEL, nilai: nilai,
     terkunci: terkunci, kunciPulang: kunciPulang, gantiHari: gantiHari, adegan: adegan, fase: fase, selesaiFase: selesaiFase, spAktif: spAktif, hariKerja: function (S, n) { return aktif(S) ? hariKerja(S, n) : hariKerjaP(PERUSAHAAN[0], n); }, dow: dow, seninDari: seninDari, namaHari: namaHari, jamTeks: jamTeks, bulanIni: bulanIni, dalamKota: dalamKota, infoKuartal: infoKuartal, targetMingguPos: targetMingguPos, posAo: posAo

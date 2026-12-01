@@ -2100,7 +2100,16 @@
         else aksi.push('<small>' + esc(st.nama) + ' tutup (buka 07.00–20.30).</small>');
       }
       if (lok.jenis === 'inap' && DS.bersamaTruk(S)) {
-        var dfM = DS.daftarMalam(S).filter(function (x) { return !x.err; });
+        if (DS.kamarAktif(S)) {
+          aksi.push('<small>🚪 Kamu di kamar penginapan. Tiap orang punya kamar sendiri.</small>');
+          var casK = DS.daftarMalam(S).filter(function (x) { return x.id === 'cas' && !x.err; })[0];
+          if (casK) aksi.push(tombolDs('malam:cas', '🔌 Cas HP di kamar (±60 mnt)'));
+          aksi.push(tombolDs('kamar:tamu', '💌 Tamu di kamar (ajak teman setempat)'));
+          aksi.push(tombolDs('kamar:keluar', '🚪 Keluar kamar'));
+        } else aksi.push(tombolDs('kamar:masuk', '🚪 Masuk kamar penginapan'));
+      }
+      if (lok.jenis === 'inap' && DS.bersamaTruk(S)) {
+        var dfM = DS.daftarMalam(S).filter(function (x) { return !x.err && x.id !== 'cas'; });
         if (dfM.length) { aksi.push('<small>🌙 Kegiatan malam di penginapan (14.00–23.00, sekali per malam):</small>'); dfM.forEach(function (x) { aksi.push(tombolDs('malam:' + x.id, x.label + ' (±' + x.menit + ' mnt' + (x.biaya ? ', ' + rupiahPendek(x.biaya) : '') + ')')); }); }
       }
       if (lok.jenis === 'inap' && DS.bersamaTruk(S)) { aksi.push(tombolDs('tidur:losmen', '🛏️ Tidur di losmen (ditanggung kantor)')); aksi.push(tombolDs('tidur:hotel', '🏨 Tidur di hotel (' + rupiahPendek(DS.nilai(S, DS.HOTEL)) + ', lebih nyenyak)')); }
@@ -2238,6 +2247,19 @@
     if (cmd === 'batalCuti') return hasil(DS.batalCuti(S));
     if (cmd === 'isi') return mulaiFase(DS.mulaiIsi(S, arg || 'jujur'));
     if (cmd === 'malam') return mulaiFase(DS.mulaiMalam(S, arg));
+    if (cmd === 'kamar') {
+      var pk = arg.split(':'), kc = pk[0];
+      if (kc === 'masuk') return hasil(DS.masukKamar(S));
+      if (kc === 'keluar') { tutupLembar(); return hasil(DS.keluarKamar(S)); }
+      if (kc === 'tamu') return bukaKamarTamu();
+      if (kc === 'undang' || kc === 'pulang') {
+        var rk = kc === 'undang' ? DS.undangTamu(S, pk[1]) : DS.pulangkanTamuKamar(S);
+        simpan(); perbaruiHUD(true); perbaruiAksi(); toast(rk && rk.ok ? rk.teks : (rk || 'Tidak bisa sekarang.'), rk && rk.ok ? 3400 : 2600);
+        return bukaKamarTamu();
+      }
+      if (kc === 'hb') { var tmk = DS.tamuKamar(S); if (!tmk) return toast('Belum ada tamu di kamar.', 2200); return mulaiHb(pk[1] === '1', 'teman:' + tmk.id, LOK_KAMAR_INAP); }
+      return;
+    }
     if (cmd === 'jalan') {
       var rj = DS.jalan(S, arg); if (!rj || !rj.ok) return hasil(rj);
       if (rj.langsung) return hasil(rj);
@@ -6389,6 +6411,28 @@
     { id: 'hotel5', nama: 'Hotel Bintang 5 Mewah', varian: 'hotel', biaya: 1200000, diRumah: false, ket: 'Mewah & romantis · Rp1.200.000' }
   ];
   if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(LOKASI_HB, ['biaya'], 'harga'); /* P196: harga ikut tahun game */
+  var LOK_KAMAR_INAP = { id: 'kamarinap', nama: 'Kamar Penginapan', varian: 'hotel', biaya: 0, diRumah: false, ket: 'Kamar penginapan dinas' };
+  /* P217: lembar tamu di kamar penginapan dinas (hanya teman lawan jenis yang tinggal di kecamatan itu) */
+  function bukaKamarTamu() {
+    var DS = window.KK_DISTRIBUTOR; if (!S || !DS || !DS.kamarAktif(S)) return toast('Masuk kamar penginapan dulu.', 2200);
+    var k = S.distrib.kamar, tm = DS.tamuKamar(S), h = kepala('💌 Tamu di kamar', DS.namaInap(k.kec) + ' ' + DS.namaKec(k.kab, k.kec));
+    if (tm) {
+      var x = TEMAN.cari(S, tm.id) || {}, kdm = (S.kesehatan && S.kesehatan.kondom) || 0;
+      h += '<div class="kartu-item"><div><b>' + esc(tm.nama) + '</b><small>🤝 Hubungan ' + Math.round(x.hubungan || 0) + '% · 💞 HB ' + Math.round(x.hb || 0) + '% · pulang sebelum subuh</small></div></div>' +
+        '<div class="bayar-baris" style="margin-top:12px">' +
+        (kdm > 0 ? '<button type="button" class="aksi kecil" data-aksi="distrib:kamar:hb:1">HB (pakai kondom · ' + kdm + ')</button>' : '') +
+        '<button type="button" class="aksi kecil" data-aksi="distrib:kamar:hb:0">HB (tanpa kondom)</button>' +
+        '<button type="button" class="tombol-lain gelap" data-aksi="distrib:kamar:pulang">👋 Pulangkan</button></div>';
+    } else {
+      var dft = DS.daftarTamuKamar(S);
+      h += '<small style="display:block;margin:6px 0 10px;color:var(--tinta-pudar)">Hanya teman yang tinggal di ' + esc(DS.namaKec(k.kab, k.kec)) + ' yang bisa datang, tidak bisa dari kecamatan atau kota lain. Ajak antara pukul 14.00 dan 23.00.</small>';
+      h += dft.length ? dft.map(function (c) {
+        return '<div class="kartu-item' + (c.err ? ' redup' : '') + '"><div><b>' + esc(c.nama) + '</b><small>' + esc(c.peran || '') + ' · hubungan ' + c.hub + '% · HB ' + c.hb + '%' + (c.err ? ' · ' + esc(c.err) : '') + '</small></div>' +
+          '<div class="ki-aksi">' + (c.err ? '' : '<button type="button" class="chip-tombol pilih" data-aksi="distrib:kamar:undang:' + esc(c.id) + '">Ajak ke kamar</button>') + '</div></div>';
+      }).join('') : '<div class="kartu-item"><div><small>Belum ada teman lawan jenis yang tinggal di ' + esc(DS.namaKec(k.kab, k.kec)) + '. Teman yang kamu tambah lewat Meet saat berada di sini dianggap warga setempat.</small></div></div>';
+    }
+    bukaLembar('kamarTamu', h);
+  }
   function daftarCalonHb() {
     var pg = (S.profil && S.profil.gender) || 'cowok', out = [];
     (S.keluarga || []).forEach(function (kl) {
