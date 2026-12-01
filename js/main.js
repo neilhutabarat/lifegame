@@ -477,7 +477,7 @@
     var popHud = (window.KK_WILAYAH && window.KK_WILAYAH.pendudukWilayah) ? window.KK_WILAYAH.formatPenduduk(window.KK_WILAYAH.pendudukWilayah(S)) : '685rb';
     var warnaBajuHud = HIDUP ? HIDUP.warnaBajuAktif(S) : '#00aa13';
     var stHud = Math.round((S.diri && S.diri.stamina) || 0), mkHud = Math.round((((S.diri && S.diri.kenyang) || 0) + ((S.diri && S.diri.minum) || 0)) / 2), hbHud = Math.round((S.diri && S.diri.hb) || 0), batHud = Math.round((S.hp && S.hp.baterai) || 0);
-    var kunciHUD = S.hari + ':' + Math.floor(S.menit) + ':' + S.fase + ':' + bbmHud + ':' + bbmCar + ':' + stHud + ':' + mkHud + ':' + hbHud + ':' + batHud + ':' + (lokHud ? (lokHud.desa + lokHud.kecNama) : '') + ':' + Math.round((jrHud || 0) * 10) + ':' + shHud.c + ':' + shHud.ket + ':' + popHud + ':' + warnaBajuHud + ':' + ((window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.uangOperasional) ? window.KK_DISTRIBUTOR.uangOperasional(S) : '');
+    var kunciHUD = S.hari + ':' + Math.floor(S.menit) + ':' + S.fase + ':' + bbmHud + ':' + bbmCar + ':' + (dinasTruk() ? 'T' + Math.round(S.distrib.truk.bbm) : '') + ':' + stHud + ':' + mkHud + ':' + hbHud + ':' + batHud + ':' + (lokHud ? (lokHud.desa + lokHud.kecNama) : '') + ':' + Math.round((jrHud || 0) * 10) + ':' + shHud.c + ':' + shHud.ket + ':' + popHud + ':' + warnaBajuHud + ':' + ((window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.uangOperasional) ? window.KK_DISTRIBUTOR.uangOperasional(S) : '');
     if (!paksa && kunciHUD === hudTerakhir) return; hudTerakhir = kunciHUD;
     $('h-jam').textContent = jam(S.menit);
     if ($('h-kec')) $('h-kec').textContent = '📍 ' + ((lokHud && lokHud.kecNama) ? (lokHud.desa && lokHud.desa !== lokHud.kecNama ? lokHud.desa + ', ' + lokHud.kecNama : lokHud.kecNama) : kotaIni().nama);
@@ -2114,8 +2114,7 @@
     if (w && !w.selesai && DS.bersamaTruk(S)) {
       var sb = DS.infoSpbu(S), M = w.minyak;
       h += '<div class="kartu-item"><div><b>⛽ Solar truk ' + Math.round(d.truk.bbm) + '/' + DS.TANGKI + ' L · uang minyak ' + (M ? rupiahPendek(M.saldo) + ' dari ' + rupiahPendek(M.awal) + ' (' + M.nota.length + ' nota)' : 'diterima saat berangkat') + '</b><small>' + (sb ? esc(sb.nama) + ' · operator ' + esc(sb.operator) + ' (keakraban ' + sb.akrab + '/100) · Bio Solar ' + rupiah(sb.solar) + '/L, Dex ' + rupiah(sb.dex) + '/L' : '') + (M && M.markup ? ' · uang main nota minggu ini ' + rupiahPendek(M.markup) : '') + '</small><div class="chip-baris" style="flex-wrap:wrap;margin-top:6px">' +
-        (sb && sb.kosong >= 5 && !d.fase ? tombolDs('isi:jujur', '⛽ Isi penuh ' + sb.kosong + ' L (nota jujur)') + (sb.akrab >= 50 ? '<button type="button" class="chip-tombol" data-aksi="distrib:isi:dex">🧾 Isi Bio Solar, nota Dex</button><button type="button" class="chip-tombol" data-aksi="distrib:isi:liter">🧾 Isi, nota liter +20%</button>' : '') : '') +
-        (sb ? '<button type="button" class="chip-tombol" data-aksi="distrib:traktir">☕ Traktir ' + esc(sb.operator) + ' (' + rupiahPendek(DS.nilai(S, 25000, 500)) + ')</button>' : '') + '</div></div></div>';
+        '<br><small>Isi solar lewat bar Solar di HUD atas.</small></div></div></div>';
     }
     if (w && !w.selesai && w.jenis !== 'lembur') {
       h += '<details open><summary>Jadwal distrik minggu ini</summary>' + ds.hari.map(function (hr, i) {
@@ -7940,7 +7939,7 @@
       return toast(rdr || 'Interaksi selesai.', 2400);
     }
     if (nama === 'tidurJalan') { tutupLembar(); return tidurJalan(+nilai); }
-    if (nama === 'bensinHud') { tutupLembar(); return popupBensin(); }
+    if (nama === 'bensinHud') { tutupLembar(); return dinasTruk() ? popupSolar() : popupBensin(); }
     if (nama === 'menuKarakter') return bukaAksiKarakterRumah();
     if (nama === 'aturKm') return bukaAturKamarMandi();
     if (nama === 'instalKm') {
@@ -8711,6 +8710,18 @@
       '<p class="catatan" style="margin:0 0 8px">Bar di layar utama menampilkan maks 100%. Stamina sebenarnya: <b>' + (Math.round(S.diri.stamina * 10) / 10) + '%</b> dari batas ' + Math.round(KK_STAMINA_MAKS(S)) + '%.</p>' +
       gymRingkasHtml());
   }
+  function popupSolar() {
+    var DS = window.KK_DISTRIBUTOR, d = S.distrib, w = DS.minggu(S);
+    if (!DS.dinas(S)) return popupBensin();
+    var sb = DS.infoSpbu(S), M = w && w.minyak, pct = Math.round(d.truk.bbm / DS.TANGKI * 100), dekat = DS.bersamaTruk(S);
+    var tb = function (v, l) { return '<button type="button" class="chip-tombol pilih" data-aksi="distrib:' + v + '">' + esc(l) + '</button>'; };
+    bukaLembar('hudBensin', kepala('⛽ Solar Truk Perusahaan', 'Hino · uang minyak ' + (M ? rupiahPendek(M.saldo) : '—')) +
+      '<div class="saldo-besar" style="background:linear-gradient(135deg,#92400e,#ca8a04)"><small>Tangki truk</small><b>' + Math.round(d.truk.bbm) + ' / ' + DS.TANGKI + ' L (' + pct + '%)</b>' + persenBar(pct) + '</div>' +
+      (sb ? '<p class="catatan">' + esc(sb.nama) + ' · operator ' + esc(sb.operator) + ' (keakraban ' + sb.akrab + '/100) · Bio Solar ' + rupiah(sb.solar) + '/L</p>' : '') +
+      (!dekat ? '<p class="catatan">Truk tidak bersamamu. Datangi truk dulu untuk isi solar.</p>' :
+        '<div class="kartu-aksi">' + (sb && sb.kosong >= 5 && !d.fase ? tb('isi:jujur', '⛽ Isi penuh ' + sb.kosong + ' L (nota jujur)') + (sb.akrab >= 50 ? '<button type="button" class="chip-tombol" data-aksi="distrib:isi:dex">🧾 Isi Bio Solar, nota Dex</button><button type="button" class="chip-tombol" data-aksi="distrib:isi:liter">🧾 Isi, nota liter +20%</button>' : '') : '<small>Tangki hampir penuh.</small>') +
+        (sb ? '<button type="button" class="chip-tombol" data-aksi="distrib:traktir">☕ Traktir ' + esc(sb.operator) + ' (' + rupiahPendek(DS.nilai(S, 25000, 500)) + ')</button>' : '') + '</div>'));
+  }
   function popupBensin(pesan, salah, paksaTarget) {
     if (paksaTarget) app.bensinTarget = paksaTarget;
     var punyaMtr = !!S.motor, punyaMbl = !!S.mobil;
@@ -8915,7 +8926,9 @@
     if (S.transit && (S.transit.kend === 'motor' || S.transit.kend === 'motorEv')) return 'motor';
     return jenisKendaraanJalan();
   }
+  function dinasTruk() { return !!(window.KK_DISTRIBUTOR && S && S.distrib && window.KK_DISTRIBUTOR.dinas(S)); }
   function barBensin() {
+    if (dinasTruk()) { var DSb = window.KK_DISTRIBUTOR; return bar('Solar', Math.max(0, Math.min(100, S.distrib.truk.bbm / DSb.TANGKI * 100)), false, 'solar'); }
     var pakaiMobil = kendaraanHud() === 'mobil' && !!S.mobil;
     var m = pakaiMobil ? S.mobil : S.motor;
     if (S.diri && S.diri.posisi === 'kos' && !S.transit && !(S.ojek && S.ojek.online)) return '<span class="bar-mati"><span class="bar-lbl"><span>BBM</span><em>Di rumah</em></span><i class="meteran"><i style="width:0%"></i></i></span>';
@@ -9769,7 +9782,7 @@
         bukaLaporan();
       }
     };
-    $('h-diri').onclick = function (e) { var hb = e.target.closest('[data-hud]'); if (hb && hb.dataset.hud === 'hp') return popupHp(); if (hb && hb.dataset.hud === 'bensin') return popupBensin(); if (hb && hb.dataset.hud === 'stamina') return popupStamina(); if (hb && hb.dataset.hud === 'hb') return popupHb(); bukaDiri(); };
+    $('h-diri').onclick = function (e) { var hb = e.target.closest('[data-hud]'); if (hb && hb.dataset.hud === 'hp') return popupHp(); if (hb && hb.dataset.hud === 'solar') return popupSolar(); if (hb && hb.dataset.hud === 'bensin') return popupBensin(); if (hb && hb.dataset.hud === 'stamina') return popupStamina(); if (hb && hb.dataset.hud === 'hb') return popupHb(); bukaDiri(); };
     if ($('h-chip')) $('h-chip').onclick = function (e) {
       var ch = e.target.closest('[data-chipapp]');
       if (!ch || !S) return;

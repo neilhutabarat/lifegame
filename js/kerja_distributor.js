@@ -72,11 +72,11 @@
       { spd: false, inap: null, sa: [sa('ktp_dpawan', 2), sa('ktp_bkayong', 2)], ket: 'Sub agent dalam kota, lalu closing' }
     ] },
     { id: 'd2', nama: 'Distrik Order 2 · Air Upas', ringkas: 'Air Upas', hariLuar: 5, hari: [
-      { spd: true, inap: [KTP, 'ktp_aupas'], sa: [], ket: 'Muat, lalu perjalanan ke Air Upas (tanpa sub agent)' },
+      { spd: true, inap: [KTP, 'ktp_aupas'], sa: [sa('ktp_mhs', 2), sa('ktp_smrayak', 2)], ket: 'Muat, lalu 4 toko sepanjang jalan ke Air Upas (Matan Hilir Selatan, Sungai Melayu Rayak)' },
       { spd: true, inap: [KTP, 'ktp_aupas'], sa: [sa('ktp_singkup', 7)], ket: 'Singkup bagian dalam sampai SP2, pulang ke Air Upas sekitar maghrib' },
       { spd: true, inap: [KTP, 'ktp_aupas'], sa: [sa('ktp_mmata', 3), sa('ktp_aupas', [3, 4])], ket: 'Manis Mata, lalu sub agent di Air Upas dekat penginapan' },
       { spd: true, inap: [KTP, 'ktp_aupas'], sa: [sa('ktp_marau', 6)], ket: 'Ke Marau, balik ke Air Upas sore atau malam' },
-      { spd: true, inap: null, sa: [], ket: 'Perjalanan pulang ke POS, lalu closing' }
+      { spd: true, inap: null, sa: [sa('ktp_marau', 2), sa('ktp_ttiti', 2), sa('ktp_pemahan', 2), sa('ktp_mhs', 2)], ket: '8 toko sepanjang jalan pulang ke POS (Marau, Tumbang Titi, Pemahan, Matan Hilir Selatan), lalu closing' }
     ] },
     { id: 'd3', nama: 'Distrik Order 3 · Sandai', ringkas: 'Sandai', hariLuar: 5, hari: [
       { spd: true, inap: [KTP, 'ktp_sandai'], sa: [], ket: 'Muat, lalu perjalanan ke Sandai lewat Siduk' },
