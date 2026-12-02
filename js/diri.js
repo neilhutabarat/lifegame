@@ -4943,7 +4943,7 @@
             ch.bulanTunggak = 0;
             if (ch.sisa <= 0) { kabar.push('Cicilan ' + ch.nama + ' untuk ' + ch.untuk + ' sudah LUNAS!'); S.cicilanHadiah.splice(ci, 1); }
           } else {
-            S.kreditBuruk = true;
+            if (g.KK_UANG && g.KK_UANG.tandaiKreditBuruk) g.KK_UANG.tandaiKreditBuruk(S, nBaru); else { S.kreditBuruk = true; S.kreditBurukSampai = nBaru + 365; }
             ch.bulanTunggak = (ch.bulanTunggak || 0) + 1;
             if (ch.bulanTunggak >= 2) {
               kabar.unshift('🚨 PENARIKAN UNIT KREDIT! Karena menunggak 2 bulan, unit hadiah ' + ch.nama + ' (untuk ' + ch.untuk + ') resmi ditarik kembali oleh pihak leasing!');

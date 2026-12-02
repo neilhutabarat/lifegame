@@ -1463,7 +1463,9 @@
           '<input id="in-kode-redeem" class="input-teks" type="text" maxlength="24" placeholder="Ketik kode (misal: CASH350JT)" style="flex:1;text-transform:uppercase;font-weight:800">' +
           '<button type="button" class="chip-tombol pilih" data-aksi="klaimRedeem:1">🎁 Klaim</button>' +
         '</div>' +
-        '<small style="display:block;margin-top:8px;color:#0f766e;font-weight:700">💡 Kode aktif saat ini: <b>CASH350JT</b> (Cash Rp350.000.000 ke dompet)</small>' +
+        '<small style="display:block;margin-top:8px;color:#0f766e;font-weight:700">💡 Kode aktif saat ini: <b>CASH350JT</b> (Cash Rp350jt) · <b>PUTIH1X</b> (Pemutihan Cicilan & SLIK 1×)</small>' +
+        (!S.pemutihanSekaliDipakai && (S.kreditBuruk || (S.kur && S.kur.tunggakan > 0) || (S.kk && S.kk.denda > 0) || (S.paylater && S.paylater.denda > 0))
+          ? '<div style="margin-top:8px"><button type="button" class="chip-tombol pilih" data-aksi="klaimRedeem:PUTIH1X">✨ Pemutihan Cicilan & SLIK (1× Gratis)</button></div>' : '') +
         '</div></div>' +
         (daftarRd.length ? '<h3 class="subjudul">✅ Kode Sudah Diklaim</h3><ul class="daftar angka">' + daftarRd.map(function (kd) { return baris('<b>' + esc(kd) + '</b>', 'Sudah dipakai ✓'); }).join('') + '</ul>' : '');
     } else {
@@ -6407,19 +6409,26 @@
       var KODE_REDEEM = {
         CASH350JT: { jenis: 'cash', jumlah: 350000000, ket: '🎉 Kode Redeem CASH350JT berhasil! Uang cash +Rp350.000.000 masuk ke dompet!' },
         BONUS100JT: { jenis: 'cash', jumlah: 100000000, ket: '🎉 Kode Redeem BONUS100JT berhasil! Uang cash +Rp100.000.000 masuk ke dompet!' },
-        STAMINA100: { jenis: 'stamina', ket: '⚡ Kode Redeem STAMINA100 berhasil! Stamina & kesehatan pulih 100%!' }
+        STAMINA100: { jenis: 'stamina', ket: '⚡ Kode Redeem STAMINA100 berhasil! Stamina & kesehatan pulih 100%!' },
+        PUTIH1X: { jenis: 'putih' }
       };
       var rd = KODE_REDEEM[kdIn];
       if (!rd) { hasilAksi('Kode redeem "' + kdIn + '" tidak valid atau sudah kedaluwarsa.'); return bukaHP('bank'); }
-      S.redeemDipakai[kdIn] = S.hari || 1;
-      if (rd.jenis === 'cash') {
-        if (UANG && UANG.tambahDompet) UANG.tambahDompet(S, rd.jumlah, 'Kode Redeem ' + kdIn);
-        else { S.uang = S.uang || {}; S.uang.dompet = (S.uang.dompet || 0) + rd.jumlah; }
-      } else if (rd.jenis === 'stamina' && S.diri) {
-        S.diri.stamina = KK_STAMINA_MAKS ? KK_STAMINA_MAKS(S) : 100;
-        S.diri.kesehatan = 100;
+      if (rd.jenis === 'putih') {
+        var rPt = UANG && UANG.pemutihanCicilan ? UANG.pemutihanCicilan(S) : 'Gagal memproses pemutihan.';
+        if (rPt && rPt.ok) { S.redeemDipakai[kdIn] = S.hari || 1; hasilAksi(true, rPt.teks); }
+        else { hasilAksi(rPt); return bukaHP('bank'); }
+      } else {
+        S.redeemDipakai[kdIn] = S.hari || 1;
+        if (rd.jenis === 'cash') {
+          if (UANG && UANG.tambahDompet) UANG.tambahDompet(S, rd.jumlah, 'Kode Redeem ' + kdIn);
+          else { S.uang = S.uang || {}; S.uang.dompet = (S.uang.dompet || 0) + rd.jumlah; }
+        } else if (rd.jenis === 'stamina' && S.diri) {
+          S.diri.stamina = KK_STAMINA_MAKS ? KK_STAMINA_MAKS(S) : 100;
+          S.diri.kesehatan = 100;
+        }
+        hasilAksi(true, rd.ket);
       }
-      hasilAksi(true, rd.ket);
     }
     else if (nama === 'kelTab') { app.kelTab = nilai; app.pesan = ''; }
     else if (nama === 'isiTabGaji') hasilAksi(UANG.isiTabunganGaji(S, v === Infinity ? 'semua' : v), 'Dana berhasil disimpan ke Tabungan Khusus (aman, tidak tertarik otomatis).');

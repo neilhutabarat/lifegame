@@ -147,8 +147,50 @@
     S.nib = S.nib || null;
     S.kur = S.kur || { status: 'tidak' };
     S.kreditBuruk = S.kreditBuruk || false;
+    if (S.kreditBuruk && !S.kreditBurukSampai) S.kreditBurukSampai = (S.hari || 0) + 365;
     siapkanKk(S);
     return S;
+  }
+
+  function tandaiKreditBuruk(S, hari) {
+    if (!S) return;
+    var h = hari != null ? hari : (S.hari || 0);
+    S.kreditBuruk = true;
+    S.kreditBurukPada = h;
+    S.kreditBurukSampai = h + 365; /* Pemutihan otomatis berlaku 1 tahun sejak tunggakan */
+  }
+  function pemutihanCicilan(S) {
+    if (!S) return 'Data tidak ditemukan.';
+    if (S.pemutihanSekaliDipakai) return 'Pemutihan cicilan 1× sudah pernah digunakan di save ini.';
+    S.pemutihanSekaliDipakai = true;
+    S.kreditBuruk = false;
+    S.kreditBurukPada = 0;
+    S.kreditBurukSampai = 0;
+    if (S.kur && S.kur.tunggakan > 0) S.kur.tunggakan = 0;
+    if (S.kk) {
+      if ((S.kk.denda || 0) > 0) S.kk.denda = 0;
+      if (S.kk.status === 'blokir') S.kk.status = 'aktif';
+    }
+    if (S.paylater) {
+      if ((S.paylater.denda || 0) > 0) S.paylater.denda = 0;
+      if (S.paylater.status === 'beku') S.paylater.status = 'aktif';
+    }
+    (S.armadaMotor || (S.motor ? [S.motor] : [])).forEach(function (m) {
+      if (m && m.kredit) { m.kredit.tunggakan = 0; m.kredit.denda = 0; m.kredit.bulanTelat = 0; }
+    });
+    (S.armadaMobil || (S.mobil ? [S.mobil] : [])).forEach(function (m) {
+      if (m && m.kredit) { m.kredit.tunggakan = 0; m.kredit.denda = 0; m.kredit.bulanTelat = 0; }
+    });
+    if (S.properti && Array.isArray(S.properti.rumah)) {
+      S.properti.rumah.forEach(function (r) {
+        if (r && r.kredit) { r.kredit.tunggakan = 0; r.kredit.bulanTelat = 0; }
+      });
+    }
+    if (Array.isArray(S.cicilanHadiah)) {
+      S.cicilanHadiah.forEach(function (c) { if (c) c.bulanTunggak = 0; });
+    }
+    if (S.eko) S.eko.slikKol = 1;
+    return { ok: true, teks: '✨ Pemutihan Cicilan 1× berhasil! Seluruh tunggakan, denda & catatan kredit buruk (SLIK) dibersihkan — kamu bisa mengajukan kredit lagi!' };
   }
 
   /* ---------- tunai dan kembalian ---------- */
@@ -533,7 +575,7 @@
       if (k.tunggakan > 0) {
         var bayar = Math.min(k.tunggakan, S.bank.saldo);
         if (bayar > 0) { S.bank.saldo -= bayar; k.tunggakan -= bayar; catat(S, 'Angsuran KUR', -bayar, nBaru); }
-        if (k.tunggakan > 0 && tB.d === k.tempo) { S.kreditBuruk = true; kabar.push('Saldo kurang untuk angsuran KUR. Tunggakan ' + rp(k.tunggakan) + ' tercatat di riwayat kredit.'); }
+        if (k.tunggakan > 0 && tB.d === k.tempo) { tandaiKreditBuruk(S, nBaru); kabar.push('Saldo kurang untuk angsuran KUR. Tunggakan ' + rp(k.tunggakan) + ' tercatat di riwayat kredit (pemutihan otomatis 1 tahun).'); }
         else if (bayar > 0) kabar.push('Angsuran KUR ' + rp(bayar) + ' dipotong dari rekening.');
       }
       if (k.sisa === 0 && k.tunggakan === 0) { k.status = 'lunas'; kabar.push('KUR lunas.'); }
@@ -576,7 +618,7 @@
         var dnd = Math.min(KK.dendaMaks, Math.max(10000, Math.round(kk.tagihan * KK.dendaPersen)));
         kk.denda += dnd;
         kk.status = 'blokir';
-        S.kreditBuruk = true;
+        tandaiKreditBuruk(S, nBaru);
         catatKk(S, 'Denda keterlambatan BI', -dnd, nBaru);
         kabar.push('Kartu kredit lewat jatuh tempo tanggal ' + KK.jatuhTempo + '. Kena denda BI ' + rp(dnd) + ' dan kartu diblokir sampai dibayar.');
       }
@@ -611,9 +653,20 @@
       var dndPl = Math.max(10000, Math.round(pl.tagihan * PL.dendaPersen));
       pl.denda = (pl.denda || 0) + dndPl;
       pl.status = 'beku';
-      S.kreditBuruk = true;
+      tandaiKreditBuruk(S, nBaru);
       catatPaylater(S, 'Denda telat bayar PayLater 5%', -dndPl, nBaru);
       kabar.push('⚠️ PayLater lewat jatuh tempo tanggal ' + PL.jatuhTempo + '! Kena denda ' + rp(dndPl) + ' dan akun dibekukan sementara.');
+    }
+    /* Pemutihan otomatis SLIK / riwayat kredit 1 tahun (365 hari) sejak tunggakan terakhir */
+    if (S.kreditBuruk) {
+      if (!S.kreditBurukSampai) S.kreditBurukSampai = nBaru + 365;
+      if (nBaru >= S.kreditBurukSampai) {
+        S.kreditBuruk = false;
+        S.kreditBurukPada = 0;
+        S.kreditBurukSampai = 0;
+        if (S.eko) S.eko.slikKol = 1;
+        kabar.push('✨ Pemutihan SLIK OJK 1 tahun selesai! Riwayat kreditmu kembali bersih (Kol 1) dan bisa mengajukan kredit lagi.');
+      }
     }
     return kabar;
   }
@@ -625,6 +678,6 @@
     angsuran: angsuran, syaratKur: syaratKur, ajukanKur: ajukanKur,
     penghasilanKk: penghasilanKk, cicilKk: cicilKk, lunasiCicilanKk: lunasiCicilanKk, cicilanKk: cicilanKk, TENOR_KK: TENOR_KK, hitungLimitKk: hitungLimitKk, syaratKk: syaratKk, ajukanKk: ajukanKk, naikLimitKk: naikLimitKk, sisaLimitKk: sisaLimitKk, pakaiKk: pakaiKk, bayarKk: bayarKk,
     siapkanPaylater: siapkanPaylater, terpakaiPaylater: terpakaiPaylater, sisaLimitPaylater: sisaLimitPaylater, cicilanPaylater: cicilanPaylater, pakaiPaylater: pakaiPaylater, bayarPaylater: bayarPaylater, naikLimitPaylater: naikLimitPaylater,
-    gantiHari: gantiHari, bankIni: bankIni, qrisIni: qrisIni,
+    gantiHari: gantiHari, bankIni: bankIni, qrisIni: qrisIni, tandaiKreditBuruk: tandaiKreditBuruk, pemutihanCicilan: pemutihanCicilan,
     hariKerja: hariKerja, BATAS_TUKAR_RECEH: BATAS_TUKAR_RECEH };
 })(window);

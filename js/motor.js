@@ -446,7 +446,7 @@
         if (k.sisa > 0 && tB.d === k.tempo && (k.terbayarSampai || 0) < blnBaruM) {
           k.terbayarSampai = blnBaruM;
           if (S.bank.saldo >= k.angsuran) { S.bank.saldo -= k.angsuran; k.sisa--; catatBank(S, 'Autodebit angsuran ' + KR.leasing + ' ' + mt.nama, -k.angsuran, nBaru); kabar.push('🏍️ Autodebit angsuran ' + mt.nama + ' ' + rp(k.angsuran) + ' berhasil. Sisa ' + k.sisa + ' bulan.'); }
-          else { k.tunggakan += k.angsuran; k.sisa--; k.bulanTelat++; S.kreditBuruk = true; kabar.push('⚠️ Saldo kurang untuk autodebit angsuran ' + mt.nama + ' (' + rp(k.angsuran) + '). Denda harian berjalan.'); }
+          else { k.tunggakan += k.angsuran; k.sisa--; k.bulanTelat++; if (g.KK_UANG && g.KK_UANG.tandaiKreditBuruk) g.KK_UANG.tandaiKreditBuruk(S, nBaru); else { S.kreditBuruk = true; S.kreditBurukSampai = nBaru + 365; } kabar.push('⚠️ Saldo kurang untuk autodebit angsuran ' + mt.nama + ' (' + rp(k.angsuran) + '). Denda harian berjalan.'); }
         }
         if (k.tunggakan > 0) {
           k.denda += Math.round(k.tunggakan * KR.dendaHarian);

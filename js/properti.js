@@ -373,7 +373,7 @@
             k.pokok = Math.max(0, k.pokok - (k.angsuran - k.pokok * k.bunga / 12)); k.sisa--;
             kabar.push('🏠 Autodebit KPR ' + nmLok + ' ' + rp(k.angsuran) + ' berhasil. Sisa ' + k.sisa + ' bulan.');
           } else {
-            k.tunggakan += k.angsuran; k.sisa--; k.bulanTelat++; S.kreditBuruk = true;
+            k.tunggakan += k.angsuran; k.sisa--; k.bulanTelat++; if (M().tandaiKreditBuruk) M().tandaiKreditBuruk(S, nBaru); else { S.kreditBuruk = true; S.kreditBurukSampai = nBaru + 365; }
             kabar.push('⚠️ Saldo kurang untuk autodebit KPR ' + nmLok + '. Menunggak ' + k.bulanTelat + ' bulan.');
             if (k.bulanTelat >= P.sitaSetelahBulan) {
               if (r.dihuni) pindah(S, 'kos', true);
