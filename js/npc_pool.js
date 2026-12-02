@@ -316,14 +316,11 @@
     if ((S.ojek && (S.ojek.trip || S.ojek.tawaran)) || (S.travel && S.travel.aktif) || S.transit || S.hbRun || S.kerjaRun || S.aktAnim) return null;
     if (S.npcDekatAktif) return S.npcDekatAktif;
     var jamSlot = (S.hari || 0) * 24 + Math.floor(((S.menit || 480) % 1440) / 60);
-    if (S._npcDekatJam === jamSlot) return null;
-    /* P160: pemain cowok lebih jarang didekati orang asing (maks 1 per hari, peluang 6% per jam) */
+    /* P239: sangat jarang orang asing minta kenalan di jalan — ~0,3% per bulan (0,01% per hari: 1 - (1 - 0.0001)^30 ≈ 0,3%) */
+    if (S._npcDekatCekHari === S.hari) return null;
+    S._npcDekatCekHari = S.hari;
     var gPem = (S.profil && S.profil.gender) || 'cowok';
-    var kapHari = gPem === 'cowok' ? 1 : 2;
-    if ((S._npcDekatHariCount || 0) >= kapHari && S._npcDekatHari === S.hari) return null;
-    S._npcDekatJam = jamSlot;
-    /* Peluang wajar tiap jam saat berada di luar rumah / tempat umum */
-    if (Math.random() > (gPem === 'cowok' ? 0.06 : 0.16)) return null;
+    if (Math.random() > 0.0001) return null;
 
     var list = wargaSekitar(S, false);
     var lawanList = list.filter(function (x) { return x.gender !== gPem && !x.sudahTeman; });

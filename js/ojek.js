@@ -17,7 +17,8 @@
   function platform(id) { return O.platform.filter(function (p) { return p.id === id; })[0]; }
 
   function siapkan(S) {
-    if (!S.ojek) S.ojek = { daftar: {}, platform: null, mode: 'motor', online: false, dompet: 0, tawaran: null, trip: null, berikut: 0, tolak: 0, mult: 1, jauhHariIni: 0, jatahJauh: 2, pos: { x: 0, y: 0 }, hariIni: { trip: 0, bersih: 0 }, total: { trip: 0, bersih: 0 } };
+    if (!S.ojek) S.ojek = { daftar: {}, daftarMobil: {}, platform: null, mode: 'motor', online: false, dompet: 0, tawaran: null, trip: null, berikut: 0, tolak: 0, mult: 1, jauhHariIni: 0, jatahJauh: 2, pos: { x: 0, y: 0 }, hariIni: { trip: 0, bersih: 0 }, total: { trip: 0, bersih: 0 } };
+    if (!S.ojek.daftarMobil) S.ojek.daftarMobil = {};
     if (!S.ojek.mode) S.ojek.mode = 'motor';
     if (typeof S.ojek.mult !== 'number' || isNaN(S.ojek.mult)) S.ojek.mult = 1;
     if (S.ojek.jauhHariIni == null) S.ojek.jauhHariIni = 0;
@@ -97,6 +98,32 @@
     }
     return true;
   }
+  function aktifCar(S, pid) {
+    var dm = S && S.ojek && S.ojek.daftarMobil;
+    return !!(dm && dm[pid] && dm[pid].status === 'aktif');
+  }
+  function daftarCar(S, pid) {
+    var id = pid === 'grab' ? 'grab' : 'gojek';
+    var namaCar = id === 'grab' ? 'GrabCar' : 'GoCar';
+    if (!S.mobil) return 'Daftar ' + namaCar + ' butuh mobil sendiri dan SIM A. Beli mobil dulu di Dealer Mobil.';
+    if (g.KK_MOBIL && g.KK_MOBIL.pikap && g.KK_MOBIL.pikap(S)) return 'Mobil pikap tidak bisa didaftarkan untuk ' + namaCar + '.';
+    S.ojek.daftarMobil = S.ojek.daftarMobil || {};
+    if (aktifCar(S, id)) return 'Sudah aktif sebagai mitra ' + namaCar + '.';
+    S.ojek.daftarMobil[id] = { status: 'aktif', aktifPada: S.hari };
+    return true;
+  }
+  function putusCar(S, pid) {
+    var id = pid === 'grab' ? 'grab' : 'gojek';
+    var namaCar = id === 'grab' ? 'GrabCar' : 'GoCar';
+    if (!S.ojek.daftarMobil || !S.ojek.daftarMobil[id]) return 'Belum terdaftar sebagai mitra ' + namaCar + '.';
+    if (S.ojek.online && S.ojek.mode === 'mobil' && S.ojek.platform === id) offline(S, true);
+    delete S.ojek.daftarMobil[id];
+    if (S.ojek.mode === 'mobil' && S.ojek.platform === id) {
+      var sisaC = ['gojek', 'grab'].filter(function (x) { return aktifCar(S, x); })[0];
+      S.ojek.platform = sisaC || null;
+    }
+    return true;
+  }
 
   /* tarif standar dunia nyata per zona (P82: fitur naik-turunkan tarif dihapus, selalu tarif standar resmi) */
   /* P195: zona dan tarif ojol mengikuti tahun. KP 348/2019 (berlaku Sep 2019), revisi zona II 16 Mar 2020, KP 564/2022 (4 Agu 2022). Angka = tengah batas bawah dan batas atas resmi. */
@@ -143,6 +170,7 @@
       if (c.mogokAir) return 'Mobil sedang mogok kena banjir (Water Hammer)! Kuras mesin dulu di Garasi.';
       if (g.KK_MOBIL && g.KK_MOBIL.disewakan && g.KK_MOBIL.disewakan(S)) return 'Mobil utama sedang disewakan di Sewa Aset. Hentikan sewa dulu atau ganti mobil utama di Garasi.';
       if (g.KK_MOBIL && g.KK_MOBIL.pikap(S)) return 'Mobil pikap tidak bisa untuk GoCar/GrabCar.';
+      if (!['gojek', 'grab'].some(function (id) { return aktifCar(S, id); })) return 'Belum terdaftar sebagai mitra GoCar / GrabCar. Daftar dulu di menu Ojol.';
       if (!g.KK_MOBIL.cukup(S, 6)) return c.bbm === 'listrik' ? 'Baterai mobil listrik hampir habis. Cas dulu.' : 'Bensin mobil hampir habis. Isi dulu.';
       if (S.diri && S.diri.stamina < 15) return 'Stamina terlalu rendah untuk narik. Istirahat dulu.';
       return null;
@@ -167,7 +195,10 @@
     /* P152: aki lemah (di bawah 30%) bisa gagal starter saat mau online */
     var kdStart = md === 'mobil' ? S.mobil : S.motor;
     if (kdStart && typeof kdStart.aki === 'number' && kdStart.aki < 30 && Math.random() < 0.25) return 'Starter gagal, aki ' + (md === 'mobil' ? 'mobil' : 'motor') + ' lemah (' + Math.round(kdStart.aki) + '%). Coba lagi atau ganti aki di Garasi.';
-    if (md === 'mobil') { pid = pid === 'grab' ? 'grab' : 'gojek'; }
+    if (md === 'mobil') {
+      pid = pid === 'grab' ? 'grab' : 'gojek';
+      if (!aktifCar(S, pid)) return 'Belum terdaftar sebagai mitra ' + (pid === 'grab' ? 'GrabCar' : 'GoCar') + '. Daftar dulu di menu Ojol.';
+    }
     else if (!aktif(S, pid)) { pid = O.platform.filter(function (p) { return aktif(S, p.id); })[0].id; }
     if (S.distrib) S.distrib.dipos = false;
     var o = S.ojek; o.online = true; o.mode = md; o.modeTerakhir = md; o.platform = pid; o.tawaran = null; o.trip = null;
@@ -274,7 +305,7 @@
     var sifatPnp = rSifat < 0.025 ? 'cancel_tengah' : (jenis === 'makanan' && rSifat < 0.045) ? 'order_fiktif' : rSifat < 0.18 ? 'dermawan' : rSifat < 0.30 ? 'rewel' : 'normal';
     if (sifatPnp === 'dermawan' && tipJauh < 15000) tipJauh = (15 + Math.floor(Math.random() * 36)) * 1000;
     return { jenis: jenis, layanan: lay, mobil: isCar, km: km, jemput: jemput, dx: dx, dy: dy, tujuanTitik: tujuanTitik, tujuanLabel: tujuanLabel, medan: medan, jarakJauh: bisaJauh, tarif: t, bersih: Math.round(t * (1 - pot)),
-      tunai: jenis === 'penumpang' && Math.random() < O.tunai, nama: (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S) : N.namaOrang[Math.floor(Math.random() * N.namaOrang.length)],
+      tunai: false, nama: (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S) : N.namaOrang[Math.floor(Math.random() * N.namaOrang.length)],
       tip: tipJauh, sifatPnp: sifatPnp };
   }
   function ambil(S) {
@@ -317,22 +348,9 @@
       else if (tr.bbmTarget === 'motor' && S.motor) S.motor.isi = Math.max(0, S.motor.isi - tr.bbmSisa);
       tr.bbmSisa = 0;
     }
-    var caraTeks = '';
-    if (x.tunai) {
-      /* order bayar tunai: uang penumpang masuk langsung ke Dompet Pribadi, potongan aplikasi ditarik dari saldo dompet aplikasi (atau diselisihkan jika belum cukup) */
-      var komisi = Math.max(0, (x.tarif || x.bersih) - x.bersih);
-      S.uang = S.uang || { kecil: 0, besar: 0, dompet: 0 };
-      if (o.dompet >= komisi) {
-        o.dompet -= komisi;
-        S.uang.dompet = (S.uang.dompet || 0) + (x.tarif || x.bersih) + (x.tip || 0);
-      } else {
-        S.uang.dompet = (S.uang.dompet || 0) + dapat;
-      }
-      caraTeks = ' (Tunai → Dompet)';
-    } else {
-      o.dompet += dapat;
-      caraTeks = ' (Non-tunai → Saldo Driver)';
-    }
+    /* P239: seluruh pembayaran ojol / GoCar / GrabCar non-tunai, langsung masuk Saldo Driver */
+    o.dompet += dapat;
+    var caraTeks = ' (Saldo Driver)';
     if (x.tip) kabar.push(x.nama + ' memberi tip ' + rp(x.tip) + '.');
     o.pos = o.pos || { x: 0, y: 0 };
     o.pos.x += (x.dx != null ? x.dx : x.km);
@@ -601,6 +619,6 @@
     return kabar;
   }
 
-  g.KK_OJEK = { __buat: buatTawaran, infoTarif: infoTarif, zonaOjol: zonaOjol, laju: laju, siapkan: siapkan, daftar: daftar, putus: putus, aktif: aktif, tarif: tarif, tarifStandar: tarifStandar, ubahTarif: ubahTarif, bisaOnline: bisaOnline, online: online, offline: offline, batalTrip: batalTrip, buatTawaran: buatTawaran, ambil: ambil, lewati: lewati,
+  g.KK_OJEK = { __buat: buatTawaran, infoTarif: infoTarif, zonaOjol: zonaOjol, laju: laju, siapkan: siapkan, daftar: daftar, putus: putus, aktif: aktif, aktifCar: aktifCar, daftarCar: daftarCar, putusCar: putusCar, tarif: tarif, tarifStandar: tarifStandar, ubahTarif: ubahTarif, bisaOnline: bisaOnline, online: online, offline: offline, batalTrip: batalTrip, buatTawaran: buatTawaran, ambil: ambil, lewati: lewati,
     kedaluwarsa: kedaluwarsa, lepasTungguSpbu: lepasTungguSpbu, jalan: jalan, fase: fase, kecepatan: kecepatan, lokasiLive: lokasiLive, tarikSaldo: tarikSaldo, gantiHari: gantiHari, platform: platform, lokasiRumah: lokasiRumah, lokasiSekarang: lokasiSekarang, jarakRumah: jarakRumah, resetPos: resetPos, statusMudik: statusMudik, CEPAT_TRIP: CEPAT_TRIP };
 })(window);

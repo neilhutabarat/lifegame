@@ -710,52 +710,43 @@
     return x.sikapPascaHb;
   }
 
+  function adalahUltahPemain(S) {
+    if (!S) return false;
+    if (S.ultahPemainHariIni === S.hari) return true;
+    if (S.profil && S.profil.tglLahir && g.KK_KAL && g.KK_KAL.tgl) {
+      var tl = String(S.profil.tglLahir).split('-'), tb = g.KK_KAL.tgl(S.hari);
+      if (tl.length === 3 && +tl[1] === tb.m && +tl[2] === tb.d) return true;
+    }
+    return false;
+  }
+
   function cekHadiahDariDekat(S, paksa) {
     if (!S) return null;
     if (S.hadiahMasuk) return S.hadiahMasuk;
+    /* P239: tidak ada orang yang tiba-tiba memberi uang/hadiah kecuali pada hari ulang tahun pemain */
+    if (!paksa && !adalahUltahPemain(S)) return null;
     var jamSlot = (S.hari || 0) * 24 + Math.floor(((S.menit || 480) % 1440) / 60);
-    if (!paksa && S._cekHadiahJam === jamSlot) return null;
-    S._cekHadiahJam = jamSlot;
     if (!paksa && S._hadiahHariTerakhir === S.hari) return null;
-    if (!paksa && Math.random() > 0.14) return null;
 
     var kandidat = [];
-    var sudahPacar = punyaPacar(S);
     (S.keluarga || []).forEach(function (kl) {
       if ((kl.peran === 'istri' || kl.peran === 'suami' || kl.peran === 'pasangan') && (kl.bahagia || 70) >= 65) {
         kandidat.push({ id: kl.id, nama: kl.nama, gender: kl.gender, usia: usiaTeman(S, kl), tampilan: kl.tampilan, peran: 'Pasangan', sikap: 'perhatian' });
       }
     });
     (S.teman || []).forEach(function (t) {
-      var dekat = t.peran === 'pacar' || (t.pernahHb || 0) > 0 || (t.perasaan || 0) >= 55 || (t.hubungan || 0) >= 65;
-      /* P113: setelah punya pacar, hadiah dari gebetan PDKT jauh berkurang */
-      if (dekat && t.peran !== 'pacar' && !((t.pernahHb || 0) > 0) && sudahPacar && Math.random() > 0.15) dekat = false;
+      var dekat = t.peran === 'pacar' || (t.hubungan || 0) >= 65;
       if (dekat) {
-        kandidat.push({ id: t.id, nama: t.nama, gender: t.gender, usia: usiaTeman(S, t), tampilan: t.tampilan, peran: t.peran === 'pacar' ? 'Pacar' : ((t.pernahHb || 0) > 0 ? 'Partner Dekat' : 'Gebetan PDKT'), sikap: t.sikapPascaHb || 'perhatian' });
+        kandidat.push({ id: t.id, nama: t.nama, gender: t.gender, usia: usiaTeman(S, t), tampilan: t.tampilan, peran: t.peran === 'pacar' ? 'Pacar' : 'Sahabat', sikap: t.sikapPascaHb || 'perhatian' });
       }
     });
     if (!kandidat.length) return null;
     var pengirim = kandidat[Math.floor(Math.random() * kandidat.length)];
 
-    /* Jika tipe mau_gratis pasca-HB, kadang mendekat untuk mengajak HB gratis! */
-    if (!paksa && pengirim.sikap === 'mau_gratis' && Math.random() < 0.45) {
-      S.hadiahMasuk = {
-        id: 'hdm_' + jamSlot,
-        dariId: pengirim.id, dariNama: pengirim.nama, gender: pengirim.gender, usia: pengirim.usia,
-        tampilan: pengirim.tampilan, peran: pengirim.peran,
-        jenis: 'ajak_hb_gratis', nilai: 0,
-        judul: '🔥 Pesan dari ' + pengirim.nama,
-        pesan: '"Kangen banget nih sama kamu... Nanti ketemuan santai berdua yuk di tempat biasa? Gratis tanpa ribet kok 😉"'
-      };
-      S._hadiahHariTerakhir = S.hari;
-      return S.hadiahMasuk;
-    }
-
     var pilihan = [
-      { jenis: 'uang', nilai: [50000, 100000, 150000, 250000, 350000][Math.floor(Math.random() * 5)], judul: '💸 Kiriman Uang Jajan', pesan: '"Buat beli bensin & jajan ya, semangat kerjanya hari ini! ❤️"' },
-      { jenis: 'traktir', nilai: 45000, judul: '🍱 Traktir Makan Enak', pesan: '"Aku kirimin makanan enak buat kamu nih biar gak telat makan ya 😊"' },
-      { jenis: 'kopi', nilai: 25000, judul: '☕ Kiriman Kopi Susu & Camilan', pesan: '"Ngopi dulu biar gak ngantuk di jalan ya! Jaga kesehatan ❤️"' },
-      { jenis: 'bensin', nilai: 35000, judul: '⛽ Uang Bensin / Kuota', pesan: '"Nih buat isi bensin atau kuota HP kamu biar lancar terus hari ini!"' }
+      { jenis: 'uang', nilai: [100000, 150000, 250000][Math.floor(Math.random() * 3)], judul: '🎂 Kado Ulang Tahun', pesan: '"Selamat ulang tahun! Semoga panjang umur, sehat selalu, dan rezekinya makin lancar ya! 🎉"' },
+      { jenis: 'traktir', nilai: 45000, judul: '🎂 Traktir Makan Ulang Tahun', pesan: '"Selamat ulang tahun! Aku kirimin makanan spesial buat merayakan hari lahirmu hari ini! 🥳"' },
+      { jenis: 'kopi', nilai: 25000, judul: '🎂 Kue & Kopi Ulang Tahun', pesan: '"Happy Birthday! Ini ada sedikit kue & kopi biar harimu makin manis! 🎂"' }
     ];
     var h = pilihan[Math.floor(Math.random() * pilihan.length)];
     S.hadiahMasuk = {
@@ -789,8 +780,9 @@
     return { ok: true, teks: '☕ Kopi susu & camilan kiriman ' + h.dariNama + ' bikin segar lagi!' };
   }
 
-  /* P86 (Fix #3): Sahabat sejenis dengan bar 100% otomatis menawarkan bantuan uang / pinjaman tanpa bunga saat pemain kesulitan dana */
+  /* P239: bantuan uang otomatis dari sahabat dinonaktifkan — hadiah/uang hanya diberikan saat ulang tahun pemain */
   function cekBantuanSahabat(S, paksa) {
+    if (!paksa) return null;
     if (!S || S.hadiahMasuk) return null;
     var gPem = (S.profil && S.profil.gender) || 'cowok';
     var totalDana = ((S.uang && S.uang.dompet) || 0) + ((S.bank && S.bank.saldo) || 0);

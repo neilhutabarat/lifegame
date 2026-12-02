@@ -2616,11 +2616,17 @@
       '<button type="button" data-aksi="tarikDriver:dompet">Tarik → Dompet</button>' +
       '<button type="button" data-aksi="tarikDriver:bank">Tarik → ' + esc(UANG.bankIni(S).nama) + '</button></div>';
     if (S.mobil && !MOBIL.pikap(S)) {
-      html += '<h3 class="subjudul">🚗 Mobil Online (' + esc(S.mobil.nama) + ')</h3><div class="grid-2">' +
-        '<div class="kartu-item"><div><span class="ki-tag" style="background:#00aa13;color:#fff">GoCar</span><b>Gojek Car</b><small>Dalam kota & jarak jauh</small></div><div class="ki-aksi">' +
-        (o.online && o.mode === 'mobil' && o.platform === 'gojek' ? '<span class="ki-tag milik">ONLINE</span>' : '<button type="button" class="chip-tombol pilih" data-aksi="onlineCar:gojek">Mulai GoCar</button>') + '</div></div>' +
-        '<div class="kartu-item"><div><span class="ki-tag" style="background:#00b14f;color:#fff">GrabCar</span><b>Grab Car</b><small>Dalam kota & jarak jauh</small></div><div class="ki-aksi">' +
-        (o.online && o.mode === 'mobil' && o.platform === 'grab' ? '<span class="ki-tag milik">ONLINE</span>' : '<button type="button" class="chip-tombol pilih" data-aksi="onlineCar:grab">Mulai GrabCar</button>') + '</div></div></div>';
+      var daftarCarList = [
+        { id: 'gojek', tag: 'GoCar', nama: 'Gojek Car', warna: '#00aa13' },
+        { id: 'grab', tag: 'GrabCar', nama: 'Grab Car', warna: '#00b14f' }
+      ];
+      html += '<h3 class="subjudul">🚗 Mitra Mobil Online (' + esc(S.mobil.nama) + ')</h3><div class="grid-2">' + daftarCarList.map(function (mc) {
+        var aktCar = OJEK.aktifCar && OJEK.aktifCar(S, mc.id);
+        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag" style="background:' + mc.warna + ';color:#fff">' + mc.tag + '</span>' + (aktCar ? '<span class="ki-tag milik">Aktif</span>' : '') + '</div><b>' + mc.nama + '</b><small>Dalam kota & jarak jauh</small></div><div class="ki-aksi">' +
+          (!aktCar ? '<button type="button" class="chip-tombol pilih" data-aksi="daftarCar:' + mc.id + '">Daftar Instan</button>' :
+            (o.online && o.mode === 'mobil' && o.platform === mc.id ? '<span class="ki-tag milik">ONLINE</span>' : '<button type="button" class="chip-tombol pilih" data-aksi="onlineCar:' + mc.id + '">Narik</button>') +
+            '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="putusCar:' + mc.id + '">Putus</button>') + '</div></div>';
+      }).join('') + '</div>';
     }
     html += '<h3 class="subjudul">🛵 Mitra Driver Motor (Langsung Aktif)</h3><div class="grid-2">' + N.ojol.platform.map(function (pl) {
       var d = o.daftar[pl.id];
@@ -4502,6 +4508,12 @@
     var jbRps = rpObj.jamBuka != null ? rpObj.jamBuka : 9, jtRps = rpObj.jamTutup != null ? rpObj.jamTutup : 23;
     html += '<div class="kartu-hero" style="background:linear-gradient(135deg,#0d47a1,#1565c0)"><small>' + esc(lokAktif.nama) + ' · ' + (rpObj.tutupSementara ? 'TUTUP SEMENTARA' : 'BUKA ' + jam(jbRps * 60) + '–' + jam(jtRps * 60)) + ' · Token ' + rpObj.kwh.toFixed(1).replace('.', ',') + ' kWh · ' + (rpObj.penjaga || 0) + ' penjaga</small>' +
       '<b>Hari ini: ' + (hi.pengunjung || 0) + ' org · ' + rupiah((hi.omzetSewa || 0) + (hi.omzetMinum || 0)) + '</b></div>' +
+      '<div class="stat-grid-2" style="margin-bottom:6px"><div class="stat-box"><small>💰 Kas Tertahan di Rental</small><b>' + rupiah(rpObj.kas || 0) + '</b></div>' +
+      '<div class="stat-box"><small>📈 Total Omzet Rental</small><b>' + rupiahPendek((rpObj.total && rpObj.total.omzet) || 0) + '</b></div></div>' +
+      '<div class="cat-strip" style="margin-bottom:8px">' +
+      '<button type="button" class="pilih" data-aksi="tarikKasRentalPs:bank">🏦 Ambil Kas → ' + esc(UANG.bankIni(S).nama) + '</button>' +
+      '<button type="button" data-aksi="tarikKasRentalPs:dompet">💵 Ambil Kas → Dompet</button>' +
+      '</div>' +
       '<div class="chip-baris" style="margin-bottom:8px">' +
       '<button type="button" class="chip-tombol ' + (rpObj.tutupSementara ? 'pilih' : 'bahaya-kecil') + '" data-aksi="tutupSementaraRentalPs:1">' + (rpObj.tutupSementara ? '🟢 Buka Operasional Rental' : '⏸️ Tutup Sementara') + '</button>' +
       '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="tutupUsahaRentalPs:1">🔒 Tutup Usaha Rental PS</button>' +
@@ -5394,6 +5406,8 @@
     else if (nama === 'bayarHadiah') { var bhd = DIRI.bayarCicilanHadiah(S, +nilai); hasilAksi(bhd && bhd.ok ? true : bhd, bhd && bhd.teks); }
     else if (nama === 'daftarDriver') hasilAksi(OJEK.daftar(S, nilai), 'Verifikasi e-KYC selesai! Akun ' + OJEK.platform(nilai).nama + ' LANGSUNG AKTIF — siap narik sekarang!');
     else if (nama === 'putusDriver') hasilAksi(OJEK.putus(S, nilai), 'Kerjasama mitra driver ' + OJEK.platform(nilai).nama + ' resmi diputus.');
+    else if (nama === 'daftarCar') hasilAksi(OJEK.daftarCar(S, nilai), 'Verifikasi selesai! Akun mitra ' + (nilai === 'grab' ? 'GrabCar' : 'GoCar') + ' LANGSUNG AKTIF — siap narik sekarang!');
+    else if (nama === 'putusCar') hasilAksi(OJEK.putusCar(S, nilai), 'Kerjasama mitra ' + (nilai === 'grab' ? 'GrabCar' : 'GoCar') + ' resmi diputus.');
     else if (nama === 'onlineDriver') return mulaiNarik(nilai);
     else if (nama === 'offlineDriver') return berhentiNarik();
     else if (nama === 'tarikDriver') { var td = OJEK.tarikSaldo(S, nilai === '1' ? 'bank' : nilai); hasilAksi(td && td.ok ? true : td, td && td.ok ? rupiah(td.jml) + ' ' + (td.ket || 'berhasil ditarik') + '.' : ''); }
@@ -5885,6 +5899,10 @@
     else if (nama === 'tutupUsahaRentalPs') {
       var rPrm = DIRI.tutupUsahaRentalPs(S);
       hasilAksi(rPrm && rPrm.ok ? true : rPrm, rPrm && rPrm.teks);
+    }
+    else if (nama === 'tarikKasRentalPs') {
+      var rTkr = DIRI.tarikKasRentalPs(S, nilai || 'bank');
+      hasilAksi(rTkr && rTkr.ok ? true : rTkr, rTkr && rTkr.teks);
     }
     else if (nama === 'jamRentalPs') {
       var pjR = nilai.split('|');
