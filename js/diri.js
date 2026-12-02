@@ -3144,14 +3144,26 @@
       tm.foreplayHari = -1;
       if (!pakaiKondom) S.diri.kesehatan = Math.max(10, Math.round(sebelum - 8));
       var nmLokT = (lokasiObj && lokasiObj.nama) || 'hotel';
-      var teksT = 'Waktu berdua bersama ' + tm.nama + ' (' + g.KK_TEMAN.PERAN[tm.peran].toLowerCase() + ') di ' + nmLokT + ' selesai.' + (adaFpT ? ' Didahului foreplay hangat — suasana makin romantis!' : '') + ' Stamina penuh, hubungan ' + Math.round(tm.hubungan) + '%, perasaan ' + Math.round(tm.perasaan) + '%.' + (pakaiKondom ? ' (Aman memakai kondom).' : ' (Tanpa pengaman, kesehatan turun).');
+      var teksT = 'Waktu berdua bersama ' + tm.nama + ' (' + g.KK_TEMAN.PERAN[tm.peran].toLowerCase() + ') di ' + nmLokT + ' selesai.' + (adaFpT ? ' Didahului foreplay hangat — suasana makin romantis!' : '') + ' Stamina penuh, hubungan ' + Math.round(tm.hubungan) + '%, perasaan ' + Math.round(tm.perasaan) + '%.' + (pakaiKondom ? ' (Memakai kondom · proteksi 99%).' : ' (Tanpa pengaman, kesehatan turun).');
+      /* P247 (Poin 3): catat ke riwayat HB milik NPC juga */
+      if (g.KK_TEMAN && g.KK_TEMAN.catatRiwayatHbNpc) g.KK_TEMAN.catatRiwayatHbNpc(tm, 'pemain', S.namaPemain || 'Pemain', S.hari || 0);
+      tm.pernahHb = (tm.pernahHb || 0) + 1;
+      tm.hbPenuhSejak = null;
       var kKhianatHb = cekPengkhianatanTeman(S, tm, 'hb');
       if (kKhianatHb) teksT += ' ' + kKhianatHb;
-      if (!pakaiKondom && S.profil && S.profil.gender === 'cewek' && !S.diri.hamil) {
-        S.diri.hbTanpaPengamanHari = S.hari || 0;
-        var terlindungKb = (S.kesehatan && (S.kesehatan.kbSampai || -1) >= S.hari);
-        if (!terlindungKb && Math.random() < 0.65) {
+      /* P247 (Poin 1): 87% hamil tanpa kondom/KB, 1% tetap bisa hamil meski pakai kondom/KB (keamanan 99%) */
+      var kbAktifT = (S.kesehatan && (S.kesehatan.kbSampai || -1) >= S.hari);
+      var terlindungT = !!pakaiKondom || kbAktifT;
+      var pHamilT = terlindungT ? 0.01 : 0.87;
+      if (S.profil && S.profil.gender === 'cewek' && !S.diri.hamil) {
+        if (!pakaiKondom) S.diri.hbTanpaPengamanHari = S.hari || 0;
+        if (Math.random() < pHamilT) {
           S.diri.hamil = { mulai: S.hari, lahir: S.hari + 270, terdeteksi: false };
+        }
+      } else if (tm.gender === 'cewek' && !tm.hamil && S.profil && S.profil.gender === 'cowok') {
+        if (Math.random() < pHamilT) {
+          tm.hamil = { mulai: S.hari, lahirPada: S.hari + 270, ayahId: 'pemain', ayahNama: S.namaPemain || 'Pemain' };
+          teksT += ' ⚠️ ' + tm.nama + ' berisiko HAMIL (' + (terlindungT ? 'kebobolan 1%' : 'tanpa pengaman 87%') + ')!';
         }
       }
       var psT = pasanganAktif(S);
@@ -3171,12 +3183,13 @@
       S.diri.stamina = Math.max(100, g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100);
       stafTarget.setia = 100;
       var hamilStaf = false;
-      if (!pakaiKondom && stafTarget.gender === 'cewek' && !stafTarget.hamil && Math.random() < 0.65) {
+      var pHamilSt = pakaiKondom ? 0.01 : 0.87;
+      if (stafTarget.gender === 'cewek' && !stafTarget.hamil && Math.random() < pHamilSt) {
         stafTarget.hamil = { mulai: S.hari, lahir: S.hari + 270 };
         hamilStaf = true;
       }
       var teksStaf = 'Hubungan rahasia bersama karyawan ' + stafTarget.nama + ' selesai. Stamina penuh 100%, kesetiaan ' + stafTarget.nama + ' naik ke 100%!' +
-        (hamilStaf ? ' ⚠️ Tanpa pengaman (peluang 65%): ' + stafTarget.nama + ' positif HAMIL anakmu!' : '');
+        (hamilStaf ? ' ⚠️ ' + (pakaiKondom ? 'Meski pakai kondom (risiko 1%): ' : 'Tanpa pengaman (peluang 87%): ') + stafTarget.nama + ' positif HAMIL anakmu!' : '');
       var psSah2 = pasanganAktif(S);
       if (psSah2) {
         S.diri.rasaBersalah = Math.min(100, (S.diri.rasaBersalah || 0) + 30);
@@ -3206,18 +3219,19 @@
     } else {
       S.diri.rasaBersalah = Math.min(100, (S.diri.rasaBersalah || 0) + 35);
     }
-    /* peluang hamil tanpa kontrasepsi adalah 65% (0.65) */
+    /* P247 (Poin 1): peluang hamil tanpa kontrasepsi 87% (0.87); pakai kondom/KB keamanan 99% -> tetap 1% (0.01) bisa hamil */
     var hamilBaru = false;
     var targetHamil = p.gender === 'cewek' ? p : ((S.profil && S.profil.gender === 'cewek') ? S.diri : null);
-    if (!terlindungi && targetHamil && !targetHamil.hamil) {
-      if (Math.random() < 0.65) {
+    var pHamilPas = terlindungi ? 0.01 : 0.87;
+    if (targetHamil && !targetHamil.hamil) {
+      if (Math.random() < pHamilPas) {
         targetHamil.hamil = { mulai: S.hari, lahir: S.hari + 270, terdeteksi: false };
         hamilBaru = true;
       }
     }
     var teks = (isLong ? '🔥 Long Time + Foreplay bersama ' : '⚡ Short Time bersama ') + p.nama + ' (' + labelPeran(S, p) + ') selesai' + (adaFp || isLong ? ' (didahului foreplay hangat — kepuasan & romansa maksimal!)' : '') + (pakaiGerigi ? ' (memakai Kondom Bergerigi — kepuasan maksimal!)' : '') + '. HB bar 0%, Perasaan ' + Math.round(p.perasaan) + '%, Stamina' + (jenisTarget === 'pasangan' ? ', Kesehatan & Kebahagiaan' : ' & Bahagia') + ' penuh 100%!' +
       (malamSkipSubuh ? ' Tidur nyenyak hingga pukul 04.00 subuh.' : ' (' + durasiMenit + ' menit).') +
-      (terlindungi ? ' (Aman memakai ' + (pakaiKondom ? 'kondom' : 'KB') + ').' : ' (Tanpa kontrasepsi — peluang hamil 65%).');
+      (terlindungi ? ' (Memakai ' + (pakaiKondom ? 'kondom' : 'KB') + ' · proteksi 99%).' : ' (Tanpa kontrasepsi — peluang hamil 87%).');
     if (jenisTarget === 'ipar') {
       var psSah3 = pasanganAktif(S);
       var dowHb = KAL.tgl(S.hari).dow, jamHb = Math.floor((S.menit % 1440) / 60);

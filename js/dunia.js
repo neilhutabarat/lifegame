@@ -149,8 +149,12 @@
         : rJ < 0.66 ? 'hujan_deras'
         : rJ < 0.86 ? 'deras_petir'
         : 'angin_ribut';
-      var kenaBanjir = (jenis === 'hujan_deras' || jenis === 'deras_petir' || jenis === 'angin_ribut' || pola === 'seharian' || pola === 'berhari') && Math.random() < (pola === 'berhari' ? 0.55 : hujanMusim ? 0.24 : 0.08);
-      var banjirCm = kenaBanjir ? (Math.random() < 0.55 ? 60 : 40) : 0;
+      /* P247 (Poin 6): banjir di Kalimantan sangat jarang — hanya saat puncak musim hujan (Nov–Feb), hujan deras berhari-hari, & cooldown minimal 45 hari */
+      var puncakHujan = t.m >= 11 || t.m <= 2;
+      var hariSejakBanjir = n - (S.dunia._banjirTerakhirHari || -999);
+      var kenaBanjir = puncakHujan && hariSejakBanjir >= 45 && pola === 'berhari' && (jenis === 'deras_petir' || jenis === 'angin_ribut') && Math.random() < 0.06;
+      var banjirCm = kenaBanjir ? (Math.random() < 0.4 ? 60 : 40) : 0;
+      if (kenaBanjir) S.dunia._banjirTerakhirHari = n;
       if (pola === 'berhari' && !lanjutStreak) S.dunia.hujanStreak = 1 + Math.floor(Math.random() * 2);
       else if (lanjutStreak) S.dunia.hujanStreak = Math.max(0, streak - 1);
       S.dunia.cuaca = { hari: n, dasar: 'berawan_tebal', jenis: jenis, pola: pola, mulai: mulai, selesai: Math.min(1435, mulai + lama), banjir: banjirCm >= 40, banjirCm: banjirCm };

@@ -608,7 +608,8 @@
         chipBayar += '<span class="chip event bisa-tap" data-chipapp="npcDekat">👋 ' + esc((S.npcDekatAktif.nama || 'Seseorang').split(' ')[0]) + ' Mendekatimu!</span>';
       }
       if (S.hadiahMasuk) {
-        chipBayar += '<span class="chip event bisa-tap" data-chipapp="hadiahMasuk">' + (S.hadiahMasuk.jenis === 'ajak_hb_gratis' ? '🔥 ' : '🎁 ') + esc((S.hadiahMasuk.dariNama || 'Seseorang').split(' ')[0]) + (S.hadiahMasuk.jenis === 'ajak_hb_gratis' ? ' Mengajakmu' : ' Kirim Hadiah!') + '</span>';
+        var hmJ = S.hadiahMasuk.jenis;
+        chipBayar += '<span class="chip event bisa-tap" data-chipapp="hadiahMasuk">' + (hmJ === 'ajak_hb_gratis' ? '🔥 ' : hmJ === 'minta_jajan' ? '💸 ' : '🎁 ') + esc((S.hadiahMasuk.dariNama || 'Seseorang').split(' ')[0]) + (hmJ === 'ajak_hb_gratis' ? ' Mengajakmu' : hmJ === 'minta_jajan' ? ' Minta Jajan' : ' Kirim Hadiah!') + '</span>';
       }
       if (S.butterfly && S.butterfly.tahapIms > 0 && S.butterfly.tahapIms < 3 && !d.hiv) {
         chipBayar += '<span class="chip libur bisa-tap" data-chipapp="apotek">🏥 ' + (S.butterfly.tahapIms === 2 ? 'IMS Kronis! Segera Berobat' : 'Gejala IMS · Berobat di Klinik') + '</span>';
@@ -3144,7 +3145,18 @@
         var prTm = Math.round(x.perasaan == null ? (x.hubungan || 45) : x.perasaan);
         var hbTm = Math.round(x.hb == null ? 30 : x.hb);
         var pasNikahD = x.menikahDenganId ? TEMAN.siap(S).filter(function (t) { return t.id === x.menikahDenganId; })[0] : null;
-        var statusPacar = x.peran === 'pacar' ? '❤️ Pacarmu' : pasNikahD ? ('💍 Menikah dgn ' + pasNikahD.nama) : x.pacarId && x.pacarNama ? ('💑 Pacaran dgn ' + x.pacarNama) : 'Lajang';
+        var statusPacar = x.peran === 'pacar' ? '❤️ Pacarmu' : pasNikahD ? ('💍 Menikah dgn ' + pasNikahD.nama) : (x.menikah && (x.menikahDenganNama || x.pacarNama)) ? ('💍 Menikah dgn ' + (x.menikahDenganNama || x.pacarNama)) : x.pacarId && x.pacarNama ? ('💑 Pacaran dgn ' + x.pacarNama) : 'Lajang';
+        var rwNpc = x.riwayatHb || { total: x.pernahHb || 0, daftar: [] };
+        var rwNpcDaftar = rwNpc.daftar || [];
+        var rwNpcHtml = '<details class="kartu-lipat" style="margin:6px 0"><summary>❤️ Riwayat HB ' + esc(x.nama) + ': ' + (rwNpc.total || 0) + '× (' + rwNpcDaftar.length + ' partner)</summary>' +
+          (rwNpcDaftar.length
+            ? '<div style="margin-top:6px">' + rwNpcDaftar.map(function (r) {
+                return '<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed rgba(0,0,0,.08)"><span><b>' + esc(r.nama || 'Seseorang') + '</b></span><small style="color:#be185d;font-weight:800">' + (r.jml || 1) + '×' + (r.terakhir ? ' · ' + namaTanggal(r.terakhir) : '') + '</small></div>';
+              }).join('') + '</div>'
+            : '<small style="display:block;margin-top:4px;color:var(--tinta-pudar)">Belum pernah HB dengan siapa pun.</small>') +
+          (x.hamil ? '<div style="margin-top:6px;font-size:12px;color:#be185d;font-weight:700">🤰 Sedang hamil (perkiraan lahir ' + namaTanggal(x.hamil.lahirPada || ((x.hamil.hari || S.hari) + 270)) + (x.hamil.ayahNama ? ' · Ayah: ' + esc(x.hamil.ayahNama) : '') + ')</div>' : '') +
+          '</details>';
+        var hbPenuhInfo = hbPenuhD && x.hbPenuhSejak != null ? (' · 🔥 Penuh hr ke-' + (Math.max(1, (S.hari - x.hbPenuhSejak) + 1)) + '/' + (x.hbTahanHari || 10)) : (hbPenuhD ? ' · 🔥 Bar HB 100%!' : '');
         var anakHtml = (x.anak && x.anak.length) ? '<h3 class="subjudul">Keluarga</h3><div class="kartu-item" style="margin-bottom:8px">' + x.anak.map(function (a) {
           return '<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0"><div><b>' + esc(a.nama) + '</b><small> · ' + (a.gender === 'cowok' ? 'Laki-laki' : 'Perempuan') + ' · ' + Math.max(0, Math.floor((S.hari - a.lahirHari) / 365)) + ' thn</small></div><small><b>' + esc(a.keluarga) + '</b></small></div>';
         }).join('') + '</div>' : '';
@@ -3155,11 +3167,11 @@
         return kepala(x.nama, TEMAN.PERAN[x.peran] + ' · ' + (x.gender === 'cowok' ? 'Cowok' : 'Cewek') + ' · ' + usiaD + ' thn (' + thnLahir + ')', '<button type="button" class="panah" data-aksi="tutupTeman:1" aria-label="Kembali ke daftar teman">‹</button>') + pesanApp() +
           '<div class="kartu-item" style="margin-bottom:8px"><div style="display:flex;align-items:center;gap:12px">' +
           fotoWajah(x.gender === 'cowok' ? 'char-pemain' : 'char-istri', 60, 'rgba(31,138,128,.45)', x.nama, x.gender, usiaD, x.peran, x.tampilan) +
-          '<div style="min-width:0;flex:1"><b>' + esc(x.nama) + (sedangBertamu ? ' · 🏠 Di Rumah' : '') + (isUltahTm ? ' · 🎂 Ultah!' : '') + (isSakitTm ? ' · 🤒 Sakit' : '') + '</b>' +
+          '<div style="min-width:0;flex:1"><b>' + esc(x.nama) + (sedangBertamu ? ' · 🏠 Di Rumah' : '') + (isUltahTm ? ' · 🎂 Ultah!' : '') + (isSakitTm ? ' · 🤒 Sakit' : '') + (x.hamil ? ' · 🤰 Hamil' : '') + '</b>' +
           '<small>' + (x.kerja ? esc(x.kerja) + ' · ' : '') + (x.gajiBln ? ('💰 ' + rupiahPendek(x.gajiBln) + '/bln · Saldo ' + rupiahPendek(x.uang || 0) + ' · ') : '') + '<b>' + esc(statusPacar) + '</b></small>' +
-          '<small>Hubungan: <b>' + Math.round(x.hubungan) + '%</b>' + (x.foreplayHari === S.hari ? ' · 🔥 Foreplay siap' : '') + (hbPenuhD ? ' · 🔥 Bar HB 100%!' : '') + '</small>' +
+          '<small>Hubungan: <b>' + Math.round(x.hubungan) + '%</b>' + (x.foreplayHari === S.hari ? ' · 🔥 Foreplay siap' : '') + hbPenuhInfo + '</small>' +
           (x.hadiah && x.hadiah.length ? '<small>🎁 Hadiah: ' + esc(x.hadiah.join(', ')) + '</small>' : '') + '</div></div>' +
-          barPerasaanHtml(prTm) + barHbHtml(hbTm) + '</div>' +
+          (lawanJenis ? barPerasaanHtml(prTm) : '') + barHbHtml(hbTm) + '</div>' + rwNpcHtml +
           (isUltahTm ? '<div class="isbat" style="margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:6px"><div><b>🎂 Hari Ini Ulang Tahun ' + esc(x.nama) + '!</b><br><small>Beri ucapan atau kirim kado spesial untuk mempererat hubungan.</small></div><div style="display:flex;gap:4px"><button type="button" class="chip-tombol" data-aksi="tmUltah:' + x.id + '|0">💬 Ucapkan</button><button type="button" class="chip-tombol pilih" data-aksi="tmUltah:' + x.id + '|1">🎁 Kado Rp150rb</button></div></div>' : '') +
           (isSakitTm ? '<div class="isbat peringatan" style="margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:6px"><div><b>🤒 ' + esc(x.nama) + ' Sedang Sakit</b><br><small>Jenguk dan bawakan buah/obat (Rp50rb) agar cepat sembuh.</small></div><button type="button" class="chip-tombol pilih" data-aksi="tmJenguk:' + x.id + '">🍎 Jenguk (Rp50rb)</button></div>' : '') +
           anakHtml + '<h3 class="subjudul">Interaksi & Undangan</h3>' +
@@ -8277,6 +8289,7 @@
     var h = S && S.hadiahMasuk;
     if (!h) return toast('Tidak ada pesan/hadiah baru.', 1800);
     var isAjak = h.jenis === 'ajak_hb_gratis';
+    var isJajan = h.jenis === 'minta_jajan';
     bukaLembar('npc',
       kepala(h.judul || '🎁 Kiriman Spesial', esc(h.peran || 'Orang Dekat') + ' · ' + esc(h.dariNama)) +
       '<div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(236,72,153,.1);border:1px solid rgba(236,72,153,.3);margin-bottom:12px">' +
@@ -8284,7 +8297,7 @@
         '<div style="flex:1;min-width:0"><b style="font-size:15px">' + esc(h.dariNama) + ' (' + esc(h.peran || 'Dekat') + ')</b>' +
         '<p style="font-size:12.5px;margin:4px 0 0">' + esc(h.pesan) + '</p></div></div>' +
       '<div class="chip-baris">' +
-        '<button type="button" class="aksi" style="flex:1" data-diri="hadiahMasukResp:1">' + (isAjak ? '🔥 Terima Ajakan' : (h.nilai > 0 && (h.jenis === 'uang' || h.jenis === 'bensin') ? ('🎁 Terima (' + rupiahPendek(h.nilai) + ')') : '🎁 Terima Hadiah')) + '</button>' +
+        '<button type="button" class="aksi" style="flex:1" data-diri="hadiahMasukResp:1">' + (isAjak ? '🔥 Terima Ajakan' : isJajan ? ('💸 Kasih (' + rupiahPendek(h.nilai) + ')') : (h.nilai > 0 && (h.jenis === 'uang' || h.jenis === 'bensin') ? ('🎁 Terima (' + rupiahPendek(h.nilai) + ')') : '🎁 Terima Hadiah')) + '</button>' +
         '<button type="button" class="chip-tombol bahaya-kecil" style="padding:11px 14px" data-diri="hadiahMasukResp:0">Tolak Sopan</button>' +
       '</div>');
   }
@@ -10107,7 +10120,7 @@
         if (!hdhBaru && TEMAN.cekHadiahDariDekat) hdhBaru = TEMAN.cekHadiahDariDekat(S);
         if (!sblmHdh && hdhBaru) {
           if (SUARA) SUARA.bunyi('order');
-          kabarStok.push((hdhBaru.jenis === 'ajak_hb_gratis' ? '🔥 ' : '🎁 ') + hdhBaru.dariNama + ' mengirim pesan/hadiah! Tap notifikasi di atas.');
+          kabarStok.push((hdhBaru.jenis === 'ajak_hb_gratis' ? '🔥 ' : hdhBaru.jenis === 'minta_jajan' ? '💸 ' : '🎁 ') + hdhBaru.dariNama + (hdhBaru.jenis === 'minta_jajan' ? ' minta uang jajan! Tap notifikasi di atas.' : ' mengirim pesan/hadiah! Tap notifikasi di atas.'));
           perbaruiHUD(true);
         }
       }
