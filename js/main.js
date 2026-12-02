@@ -4497,6 +4497,8 @@
     var lokAktif = DIRI.infoLokasiRental(rpObj.lokasi);
     var hi = rpObj.hariIni || { pengunjung: 0, omzetSewa: 0, omzetMinum: 0, listrik: 0 };
     var kasetRentalCount = Object.keys(rpObj.kaset || {}).length;
+    var thnRps = KAL.tanggal(S.hari).y;
+    var adaPs5 = thnRps >= 2021;
     var jbRps = rpObj.jamBuka != null ? rpObj.jamBuka : 9, jtRps = rpObj.jamTutup != null ? rpObj.jamTutup : 23;
     html += '<div class="kartu-hero" style="background:linear-gradient(135deg,#0d47a1,#1565c0)"><small>' + esc(lokAktif.nama) + ' · ' + (rpObj.tutupSementara ? 'TUTUP SEMENTARA' : 'BUKA ' + jam(jbRps * 60) + '–' + jam(jtRps * 60)) + ' · Token ' + rpObj.kwh.toFixed(1).replace('.', ',') + ' kWh · ' + (rpObj.penjaga || 0) + ' penjaga</small>' +
       '<b>Hari ini: ' + (hi.pengunjung || 0) + ' org · ' + rupiah((hi.omzetSewa || 0) + (hi.omzetMinum || 0)) + '</b></div>' +
@@ -4504,26 +4506,28 @@
       '<button type="button" class="chip-tombol ' + (rpObj.tutupSementara ? 'pilih' : 'bahaya-kecil') + '" data-aksi="tutupSementaraRentalPs:1">' + (rpObj.tutupSementara ? '🟢 Buka Operasional Rental' : '⏸️ Tutup Sementara') + '</button>' +
       '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="tutupUsahaRentalPs:1">🔒 Tutup Usaha Rental PS</button>' +
       '</div>' +
+      '<div class="atur-baris"><div><b>Jam Buka Rental</b><span>Operasional mulai jam ini</span></div><div class="langkah"><button type="button" data-aksi="jamRentalPs:buka|-1">−</button><output>' + jam(jbRps * 60) + '</output><button type="button" data-aksi="jamRentalPs:buka|1">+</button></div></div>' +
+      '<div class="atur-baris" style="margin-bottom:8px"><div><b>Jam Tutup Rental</b><span>Operasional selesai jam ini</span></div><div class="langkah"><button type="button" data-aksi="jamRentalPs:tutup|-1">−</button><output>' + jam(jtRps * 60) + '</output><button type="button" data-aksi="jamRentalPs:tutup|1">+</button></div></div>' +
       (rpObj.padam ? '<p class="racik-pesan salah">Listrik Rental PS padam! Isi token PLN di tab Game & Token.</p>' : '') +
-      segTab('rpsTab', [['bilik', '🎮 Bilik (' + rpObj.unit.length + ')'], ['tarif', '⚙️ Jam & Tarif'], ['game', '💿 Game & PLN']], rTab);
+      segTab('rpsTab', [['bilik', '🎮 Bilik (' + rpObj.unit.length + ')'], ['tarif', '⚙️ Tarif & Staf'], ['game', '💿 Game & PLN']], rTab);
     if (rTab === 'bilik') {
+      var listKonsolBilik = adaPs5 ? ['ps2', 'ps3', 'ps4', 'ps5', 'ps5disc'] : ['ps2', 'ps3', 'ps4'];
       html += '<div class="stat-grid-2"><div class="stat-box"><small>Bilik · TV Cadangan</small><b>' + rpObj.unit.length + '/16 · ' + (rpObj.tvStok || 0) + ' TV</b></div>' +
         '<div class="stat-box"><small>Total Omzet Rental</small><b>' + rupiahPendek((rpObj.total && rpObj.total.omzet) || 0) + '</b></div></div>' +
         '<div class="cat-strip"><button type="button" data-aksi="beliTvRentalPs:1">+ TV LED 32" (' + rupiahPendek(cfg.hargaTvUnit || 1950000) + ')</button>' +
         Object.keys((S.game && S.game.konsol) || {}).map(function (kid) { return '<button type="button" data-aksi="tambahUnitRentalPs:pindah|' + kid + '">Pindah ' + esc(kid.toUpperCase()) + '</button>'; }).join('') + '</div>' +
-        '<div class="grid-2">' + ['ps2', 'ps3', 'ps4', 'ps5', 'ps5disc'].map(function (kid) {
+        '<div class="grid-2">' + listKonsolBilik.map(function (kid) {
           var km = DIRI.konsolModel(kid); if (!km) return '';
           var hKon = km.harga || Math.round((km.min + km.maks) / 2);
           var hPaket = hKon + ((rpObj.tvStok || 0) > 0 ? 0 : (cfg.hargaTvUnit || 1950000));
           return '<div class="kartu-item"><div><span class="ki-tag">Paket Bilik</span><b>' + esc(kid.toUpperCase()) + ' + TV</b><div class="ki-harga">' + rupiahPendek(hPaket) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="tambahUnitRentalPs:beli|' + kid + '">+ Tambah</button></div></div>';
-        }).join('') + '</div>';
+        }).join('') + '</div>' + (!adaPs5 ? '<p class="catatan">💡 PS5 baru rilis resmi di Indonesia mulai tahun 2021.</p>' : '');
       return html;
     }
     if (rTab === 'tarif') {
+      var listKonsolTarif = adaPs5 ? ['ps2', 'ps3', 'ps4', 'ps5'] : ['ps2', 'ps3', 'ps4'];
       return html +
-        '<div class="atur-baris"><div><b>Jam Buka Rental</b><span>Pelanggan mulai datang</span></div><div class="langkah"><button type="button" data-aksi="jamRentalPs:buka|-1">−</button><output>' + jam(jbRps * 60) + '</output><button type="button" data-aksi="jamRentalPs:buka|1">+</button></div></div>' +
-        '<div class="atur-baris"><div><b>Jam Tutup Rental</b><span>Rental berhenti beroperasi</span></div><div class="langkah"><button type="button" data-aksi="jamRentalPs:tutup|-1">−</button><output>' + jam(jtRps * 60) + '</output><button type="button" data-aksi="jamRentalPs:tutup|1">+</button></div></div>' +
-        ['ps2', 'ps3', 'ps4', 'ps5'].map(function (kid) {
+        listKonsolTarif.map(function (kid) {
         var trf = rpObj.tarif[kid] || cfg.tarifDefault[kid] || 10000;
         return '<div class="atur-baris"><div><b>Tarif ' + esc(kid.toUpperCase()) + '/jam</b><span>Pasaran ' + rupiah(cfg.tarifDefault[kid] || 10000) + '</span></div>' +
           '<div class="langkah"><button type="button" data-aksi="tarifRentalPs:' + kid + '|-1">−</button><output>' + rupiah(trf) + '</output><button type="button" data-aksi="tarifRentalPs:' + kid + '|1">+</button></div></div>';
@@ -4533,20 +4537,27 @@
       '<div style="margin-top:8px"><button type="button" class="aksi kecil" data-aksi="stokMinumRentalPs:1">🥤 Kulakan 60 Minuman & Mie (' + rupiahPendek(cfg.modalStokMinum || 250000) + ' · Sisa ' + (rpObj.stokMinum || 0) + ')</button></div>';
     }
     var katGameRps = app.rpsGameKat || 'ps2';
-    var semuaGameRps = (N.gameKonsol || []).filter(function (gm) { return /^(ps1|ps2|ps3|ps4|ps5)$/.test(gm.konsol || ''); });
+    if (!adaPs5 && katGameRps === 'ps5') katGameRps = 'ps4';
+    var semuaGameRps = (N.gameKonsol || []).filter(function (gm) {
+      if (!/^(ps1|ps2|ps3|ps4|ps5)$/.test(gm.konsol || '')) return false;
+      if (!adaPs5 && gm.konsol === 'ps5') return false;
+      if (gm.tahun && gm.tahun > thnRps) return false;
+      return true;
+    });
     var listGameRps = semuaGameRps.filter(function (gm) { return katGameRps === 'semua' || gm.konsol === katGameRps; });
+    var tabGameRps = adaPs5 ? [['ps1', 'PS1'], ['ps2', 'PS2'], ['ps3', 'PS3'], ['ps4', 'PS4'], ['ps5', 'PS5'], ['semua', 'Semua']] : [['ps1', 'PS1'], ['ps2', 'PS2'], ['ps3', 'PS3'], ['ps4', 'PS4'], ['semua', 'Semua']];
     return html + '<h3 class="subjudul">⚡ Token PLN Rental (' + rpObj.kwh.toFixed(1).replace('.', ',') + ' kWh)</h3><div class="grid-2">' +
       [20000, 50000, 100000, 200000].map(function (nom) {
         var tk = USAHA.token(S, nom);
         return '<div class="kartu-item"><div><span class="ki-tag">+' + tk.kwh.toFixed(1).replace('.', ',') + ' kWh</span><b>Token ' + (nom / 1000) + 'rb</b></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="tokenRentalPs:' + nom + '">Beli</button></div></div>';
       }).join('') + '</div>' +
-      '<h3 class="subjudul">💿 Beli Game Rental PS (' + kasetRentalCount + ' dimiliki)</h3>' +
-      '<div class="cat-strip">' + [['ps1', 'PS1'], ['ps2', 'PS2'], ['ps3', 'PS3'], ['ps4', 'PS4'], ['ps5', 'PS5'], ['semua', 'Semua']].map(function (kt) {
+      '<h3 class="subjudul">💿 Beli Game Rental PS (' + kasetRentalCount + ' dimiliki · Rilis ≤ ' + thnRps + ')</h3>' +
+      '<div class="cat-strip">' + tabGameRps.map(function (kt) {
         return '<button type="button" class="' + (katGameRps === kt[0] ? 'pilih' : '') + '" data-aksi="rpsGameKat:' + kt[0] + '">' + kt[1] + '</button>';
       }).join('') + '</div>' +
       '<div class="grid-2">' + listGameRps.slice(0, 40).map(function (gm) {
         var sdh = !!(rpObj.kaset && rpObj.kaset[gm.id]);
-        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + esc((gm.konsol || '').toUpperCase()) + '</span>' + (sdh ? '<span class="ki-tag milik">Ada</span>' : '') + '</div><b>' + esc(gm.nama) + '</b><div class="ki-harga">' + rupiahPendek(gm.harga) + '</div></div>' +
+        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + esc((gm.konsol || '').toUpperCase()) + (gm.tahun ? ' · ' + gm.tahun : '') + '</span>' + (sdh ? '<span class="ki-tag milik">Ada</span>' : '') + '</div><b>' + esc(gm.nama) + '</b><div class="ki-harga">' + rupiahPendek(gm.harga) + '</div></div>' +
           '<div class="ki-aksi">' + (sdh ? '<small>Tersedia ✓</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="beliKasetRentalPs:' + gm.id + '">Beli</button>') + '</div></div>';
       }).join('') + '</div>';
   }
