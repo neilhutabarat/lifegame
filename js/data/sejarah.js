@@ -7,7 +7,7 @@
   'use strict';
   var HARI = 864e5;
   function dn(y, m, d) { return Math.floor(Date.UTC(y, m - 1, d) / HARI); }
-  var AKHIR_NYATA = dn(2026, 11, 19);
+  var AKHIR_NYATA = dn(2026, 12, 2);
 
   /* inflasi tahunan BPS (y-o-y Desember), persen */
   var INFLASI = { 2020: 1.68, 2021: 1.87, 2022: 5.51, 2023: 2.61, 2024: 1.57, 2025: 2.92, 2026: 2.9 /* 2026: perkiraan, tahun belum selesai */ };
