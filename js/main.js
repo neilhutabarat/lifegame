@@ -10068,12 +10068,13 @@
     var ek = S.eko || {}, f = (window.KK_GYM_FOKUS && window.KK_GYM_FOKUS(S)) || {};
     var bagian = [['lengan', 'Lengan'], ['dada', 'Dada'], ['bahu', 'Bahu'], ['perut', 'Perut'], ['paha', 'Paha'], ['pinggul', 'Pinggul']];
     var aktif = (ek.gymSampai || -1) >= S.hari, sisa = Math.max(0, (ek.gymSampai || 0) - S.hari + 1);
+    var autoGym = ek.gymAuto !== false;
     var rata = bagian.reduce(function (a, b) { return a + (f[b[0]] || 0); }, 0) / bagian.length;
     return '<h3 class="subjudul">🏋️ Progres Gym & Tubuh</h3><div class="kartu-item" style="display:block;margin-bottom:8px">' +
-      '<div class="ki-top"><span class="ki-tag ' + (aktif ? 'milik' : '') + '">' + (aktif ? 'Member · sisa ' + sisa + ' hari' : 'Belum member / habis') + '</span><span class="ki-tag">' + (ek.gymHari === S.hari ? 'Sudah latihan hari ini' : 'Belum latihan hari ini') + '</span></div>' +
-      '<p class="catatan" style="margin:6px 0">Bentuk tubuh ' + Math.round(rata * 100) + '% sempurna · stamina maks ' + Math.round(KK_STAMINA_MAKS(S)) + '% dari 300%.' + (aktif ? '' : ' Tanpa langganan, progres turun pelan 1% per hari.') + '</p>' +
+      '<div class="ki-top"><span class="ki-tag ' + (aktif ? 'milik' : '') + '">' + (aktif ? 'Member · sisa ' + sisa + ' hari' : 'Belum member / habis') + '</span><span class="ki-tag">' + (ek.gymHari === S.hari ? 'Sudah latihan hari ini' : 'Belum latihan hari ini') + '</span>' + (aktif ? '<span class="ki-tag ' + (autoGym ? 'milik' : '') + '">' + (autoGym ? '🔄 Auto-Perpanjang' : '⏹️ Auto Mati') + '</span>' : '') + '</div>' +
+      '<p class="catatan" style="margin:6px 0">Bentuk tubuh ' + Math.round(rata * 100) + '% sempurna · stamina maks ' + Math.round(KK_STAMINA_MAKS(S)) + '% dari 300%.' + (aktif ? (autoGym ? ' Perpanjangan otomatis Rp350rb/bln via autodebit bank aktif.' : ' Perpanjangan otomatis dibatalkan — berhenti setelah masa habis.') : ' Tanpa langganan, progres turun pelan 1% per hari.') + '</p>' +
       bagian.map(function (b) { var v = Math.round((f[b[0]] || 0) * 100); return '<div style="display:grid;grid-template-columns:62px 1fr 38px 64px;gap:6px;align-items:center;font-size:12px;margin:4px 0"><span>' + b[1] + '</span>' + persenBar(v) + '<b style="text-align:right">' + v + '%</b>' + (aktif ? '<button type="button" class="chip-tombol pilih" style="padding:5px 4px;font-size:11px;justify-content:center"' + (ek.gymHari === S.hari ? ' disabled' : '') + ' data-hud="gymLatih:' + b[0] + '">Latih</button>' : '<span></span>') + '</div>'; }).join('') +
-      '<div style="margin-top:8px">' + (aktif ? '<small>Latihan 1 jam, satu bagian per hari. Membership 30 hari Rp350rb.</small>' : '<button type="button" class="aksi" data-hud="gymDaftar">Daftar Member Gym · Rp350rb / 30 hari</button>') + '</div></div>';
+      '<div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' + (aktif ? '<small>Latihan 1 jam, satu bagian per hari. Membership 30 hari Rp350rb.</small><button type="button" class="chip-tombol ' + (autoGym ? 'bahaya-kecil' : 'pilih') + '" data-hud="gymAutoToggle">' + (autoGym ? 'Batalkan Perpanjangan Otomatis' : 'Aktifkan Auto-Perpanjang') + '</button>' : '<button type="button" class="aksi" data-hud="gymDaftar">Daftar Member Gym · Rp350rb / 30 hari</button>') + '</div></div>';
   }
   function popupStamina(pesan, salah) {
     bukaLembar('hudStamina', kepala('Stamina', Math.round(S.diri.stamina) + '%') + (pesan ? '<p class="racik-pesan ' + (salah ? 'salah' : 'siap') + '">' + esc(pesan) + '</p>' : '') +
@@ -10239,6 +10240,11 @@
         S._metodeBayar = metode;
         try { var rd = EKO.daftarGym(S); if (rd && rd.ok) { simpan(); perbaruiHUD(true); return popupStamina(rd.teks, false); } return popupStamina(rd, true); } finally { delete S._metodeBayar; }
       });
+    }
+    if (nama === 'gymAutoToggle' && EKO && EKO.toggleAutoGym) {
+      var rtG = EKO.toggleAutoGym(S);
+      if (rtG && rtG.ok) { simpan(); perbaruiHUD(true); return popupStamina(rtG.teks, false); }
+      return popupStamina(rtG, true);
     }
     if (nama === 'gymLatih') {
       var rl = EKO.latihanGym(S, nilai);

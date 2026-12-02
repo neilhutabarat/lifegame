@@ -434,7 +434,21 @@
     var by = UANG.bayarPilihan(S, biaya, 'Membership Gym Bulanan', S._metodeBayar || 'bank');
     if (by !== true) return by;
     e.gymSampai = Math.max(S.hari, e.gymSampai || S.hari) + 30;
-    return { ok: true, teks: '🏋️ Member Gym aktif 30 hari (' + rp(biaya) + ')! Bisa latihan rutin untuk pulihkan burnout & paru-paru.' };
+    e.gymAuto = true;
+    return { ok: true, teks: '🏋️ Member Gym aktif 30 hari (' + rp(biaya) + ')! Perpanjangan otomatis bulanan (autodebit bank) aktif — bisa dibatalkan kapan saja.' };
+  }
+  function toggleAutoGym(S) {
+    var e = siapkan(S);
+    if ((e.gymSampai || -1) < S.hari) return 'Membership Gym tidak sedang aktif.';
+    if (typeof e.gymAuto !== 'boolean') e.gymAuto = true;
+    e.gymAuto = !e.gymAuto;
+    return {
+      ok: true,
+      aktif: e.gymAuto,
+      teks: e.gymAuto
+        ? '🔄 Perpanjangan otomatis Gym bulanan diaktifkan kembali (autodebit Rp350.000 saat masa habis).'
+        : '⏹️ Perpanjangan otomatis Gym dibatalkan. Membership akan berhenti setelah masa aktif habis tanpa memotong saldo bank.'
+    };
   }
   function latihanGym(S, bagian) {
     var e = siapkan(S), tp = S.profil && S.profil.tampilan;
@@ -871,6 +885,19 @@
     e.kursMyr = Math.round((e.kursUsd / e.usdMyr) / 10) * 10;
     /* 2. Macet / Demo acak kota (~6%/hari di kota) */
     e.macetHari = Math.random() < 0.06 ? nBaru : -1;
+    /* Gym: perpanjangan otomatis bulanan via autodebit bank, kecuali dibatalkan atau saldo debit tidak mencukupi */
+    if ((e.gymSampai || -1) >= 0 && e.gymSampai < nBaru && e.gymAuto !== false) {
+      var biayaGym = 350000;
+      var byGym = UANG.bayarPilihan(S, biayaGym, 'Perpanjangan Otomatis Membership Gym Bulanan', 'bank');
+      if (byGym === true) {
+        e.gymSampai = nBaru + 30;
+        e.gymAuto = true;
+        kabar.push('🏋️ Membership Gym diperpanjang otomatis ' + rp(biayaGym) + ' (autodebit bank) untuk 30 hari ke depan!');
+      } else {
+        e.gymAuto = false;
+        kabar.push('⚠️ Perpanjangan otomatis Membership Gym gagal karena saldo debit/bank tidak mencukupi (' + rp(biayaGym) + '). Langganan dihentikan.');
+      }
+    }
     /* Gym: setelah langganan habis, bentuk tubuh turun perlahan (1%/hari), stamina maks ikut turun pelan */
     var fkGym = fokusGym(S);
     if ((e.gymSampai || -1) < nBaru && fkGym) {
@@ -1046,7 +1073,7 @@
     beliRenovasi: beliRenovasi, faktorHematPln: faktorHematPln,
     pemutihanAktif: pemutihanAktif, laporSpt: laporSpt,
     pinjamPinjol: pinjamPinjol, lunasPinjol: lunasPinjol,
-    daftarGym: daftarGym, latihanGym: latihanGym, mulaiBerhentiRokok: mulaiBerhentiRokok, medicalCheckup: medicalCheckup,
+    daftarGym: daftarGym, toggleAutoGym: toggleAutoGym, latihanGym: latihanGym, mulaiBerhentiRokok: mulaiBerhentiRokok, medicalCheckup: medicalCheckup,
     beliHewan: beliHewan, beliPakanHewan: beliPakanHewan, lombaBurung: lombaBurung,
     daftarLelang: daftarLelang, ikutBidLelang: ikutBidLelang,
     bangunKosan: bangunKosan, kelolaKosan: kelolaKosan, pastikanKosan: pastikanKosan, hargaWajarKosan: hargaWajarKosan,
