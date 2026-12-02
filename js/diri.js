@@ -936,8 +936,9 @@
     /* pasangan juga memiliki bar HB yang meningkat & bisa mengajak HB saat karakter di rumah jam >= 20.00 */
     if (S.keluarga && S.keluarga.length) {
       S.keluarga.forEach(function (kl) {
-        if (!adalahPasangan(kl)) return;
-        kl.hb = batas((kl.hb == null ? 30 : kl.hb) + 2.5 * j);
+        if (!adalahPasangan(kl) && !adalahSerumah(kl)) return;
+        var sdhHbK = (kl.pernahHb || 0) > 0 || adalahPasangan(kl) || kl.pernahMenikah || kl.statusNikah === 'cerai';
+        kl.hb = batas((kl.hb == null ? 30 : kl.hb) + (sdhHbK ? 4.5 : 1.2) * j);
         if (kl.peran === 'istri' || (kl.peran === 'pasangan' && kl.gender === 'cewek')) kl.hb = Math.max(kl.hb, 51); /* P224: HB istri selalu di atas 50% */
         if (d.posisi === 'kos' && (S.menit % 1440) >= 1200 && kl.lokasi !== 'kedai' && !kl.sakit && !(kl.keluar && (S.hari * 24 + Math.floor(S.menit / 60)) < kl.keluar.sampai) && !d.sakit && kl.hb >= 65 && S.ajakanHbHari !== S.hari) {
           S.ajakanHbHari = S.hari;
@@ -2346,6 +2347,7 @@
   }
   function adalahPasangan(kl) { return kl && (kl.peran === 'istri' || kl.peran === 'suami' || kl.peran === 'pasangan'); }
   function adalahIpar(kl) { return kl && (kl.peran === 'adik_ipar' || kl.peran === 'kakak_ipar'); }
+  function adalahSerumah(kl) { return kl && (kl.peran === 'serumah' || kl.peran === 'teman_rumah' || kl.livingTogether); }
   function daftarPasangan(S) { return (S.keluarga || []).filter(adalahPasangan); }
   function pasanganAktif(S) { return daftarPasangan(S)[0] || null; }
   function labelPeran(S, kl) {
@@ -2355,36 +2357,49 @@
     if (kl.peran === 'pasangan') return kl.gender === 'cewek' ? 'Istri' : 'Suami';
     if (kl.peran === 'adik_ipar') return 'Adik Ipar';
     if (kl.peran === 'kakak_ipar') return 'Kakak Ipar';
+    if (kl.peran === 'adik') return 'Adik';
+    if (kl.peran === 'kakak') return 'Kakak';
+    if (kl.peran === 'ayah') return 'Ayah (Orang Tua)';
+    if (kl.peran === 'ibu') return 'Ibu (Orang Tua)';
+    if (kl.peran === 'saudara') return 'Saudara';
+    if (kl.peran === 'teman_rumah') return 'Teman Serumah';
+    if (kl.peran === 'serumah') return 'Living Together';
     return 'Anak';
   }
   function tglIso(n) {
     var t = KAL.tgl(n);
     return t.y + '-' + (t.m < 10 ? '0' : '') + t.m + '-' + (t.d < 10 ? '0' : '') + t.d;
   }
-  function tambahKeluarga(S, nama, gender, tglLahir, peran) {
+  function tambahKeluarga(S, nama, gender, tglLahir, peran, tampilan) {
     S.keluarga = S.keluarga || [];
-    if (S.keluarga.length >= 12) return 'Jumlah anggota keluarga di rumah sudah maksimal (12 orang).';
+    if (S.keluarga.length >= 12) return 'Jumlah penghuni di rumah sudah maksimal (12 orang).';
     var nm = (nama || '').trim();
-    if (!nm) return 'Masukkan nama anggota keluarga dulu.';
+    if (!nm) return 'Masukkan nama karakter dulu.';
     var gnd = gender === 'cowok' ? 'cowok' : 'cewek';
     var p = peran;
     if (p === 'pasangan') p = gnd === 'cewek' ? 'istri' : 'suami';
-    if (['istri', 'suami', 'anak', 'adik_ipar', 'kakak_ipar'].indexOf(p) < 0) p = 'anak';
+    var PERAN_SAH = ['istri', 'suami', 'anak', 'adik_ipar', 'kakak_ipar', 'adik', 'kakak', 'ayah', 'ibu', 'saudara', 'teman_rumah', 'serumah'];
+    if (PERAN_SAH.indexOf(p) < 0) p = 'anak';
     /* poligami: boleh punya lebih dari 1 istri (maks 4 istri); suami maks 1 */
     var jmlIstri = (S.keluarga || []).filter(function (x) { return x.peran === 'istri'; }).length;
     var jmlSuami = (S.keluarga || []).filter(function (x) { return x.peran === 'suami'; }).length;
     if (p === 'istri' && jmlIstri >= 4) return 'Jumlah istri sudah maksimal (4 istri).';
     if (p === 'suami' && jmlSuami >= 1) return 'Kamu sudah memiliki suami.';
-    var tl = tglLahir || (p === 'anak' ? '2020-06-15' : p === 'adik_ipar' ? '2003-04-12' : '1999-08-20');
+    var gFinal = (p === 'istri' || p === 'ibu') ? 'cewek' : (p === 'suami' || p === 'ayah') ? 'cowok' : gnd;
+    var defTtl = { anak: '2020-06-15', adik: '2004-03-10', adik_ipar: '2003-04-12', kakak: '1993-07-14', ayah: '1968-05-12', ibu: '1971-08-18', saudara: '1996-11-05', teman_rumah: '1997-04-20', serumah: '1997-06-15' }[p] || '1999-08-20';
+    var tl = tglLahir || defTtl;
+    var tpBaru = tampilan ? JSON.parse(JSON.stringify(tampilan)) : ((g.KK_KARAKTER_ED && g.KK_KARAKTER_ED.acak) ? g.KK_KARAKTER_ED.acak(gFinal) : null);
     S.keluarga.push({
       id: 'kl' + (++noKeluarga) + '-' + S.hari,
       nama: nm.slice(0, 22),
-      gender: p === 'istri' ? 'cewek' : p === 'suami' ? 'cowok' : gnd,
+      gender: gFinal,
       tglLahir: tl,
       peran: p,
       lokasi: 'rumah',
       bahagia: 90,
-      hb: p === 'istri' ? 55 : (p === 'suami') ? 35 : 20,
+      hb: p === 'istri' ? 55 : (p === 'suami' || p === 'serumah') ? 35 : 20,
+      hbSkill: (p === 'istri' || p === 'suami') ? (45 + Math.floor(Math.random() * 35)) : (10 + Math.floor(Math.random() * 25)),
+      tampilan: tpBaru,
       sakit: null,
       hamil: null,
       kuliah: null,
@@ -2426,19 +2441,95 @@
     kl.peran = 'anak';
     return true;
   }
-  function ceraiPasangan(S, id, alasan) {
+  /* P253 (Poin 1 & 4): Proses Perceraian Realistis Indonesia — Pengajuan Surat Nikah -> Sidang Mediasi (Bisa Rujuk!) -> Terbit Akte Cerai Resmi -> Status Duda/Janda */
+  function ajukanCerai(S, id, alasan, olehNpc) {
     var kl = (S.keluarga || []).filter(function (x) { return x.id === id; })[0] || pasanganAktif(S);
-    if (!kl || !adalahPasangan(kl)) return 'Tidak ada pasangan untuk diceraikan.';
+    if (!kl || !adalahPasangan(kl)) return 'Tidak ada pasangan sah untuk diajukan gugatan cerai.';
+    if (kl.prosesCerai) {
+      var sisaC = Math.max(1, (kl.prosesCerai.putusanHari || (S.hari + 14)) - S.hari);
+      return '⚖️ Gugatan cerai dengan ' + kl.nama + ' sudah terdaftar (Surat Nikah ' + kl.prosesCerai.suratNikahNo + '). Akte Cerai terbit dalam ' + sisaC + ' hari lagi — selama belum terbit kamu masih bisa memilih Rujuk.';
+    }
+    var thnC = KAL && KAL.tgl ? KAL.tgl(S.hari).y : 2020;
+    var noSn = 'SN/' + thnC + '/' + (1000 + ((S.hari * 37 + kl.nama.length * 13) % 8999));
+    kl.prosesCerai = {
+      mulaiHari: S.hari,
+      sidangHari: S.hari + 5,
+      putusanHari: S.hari + 14,
+      alasan: alasan || (olehNpc ? 'Hubungan rumah tangga sudah tidak sehat' : 'Keputusan perceraian'),
+      olehNpc: !!olehNpc,
+      suratNikahNo: noSn,
+      tahap: 'pendaftaran'
+    };
+    return {
+      ok: true,
+      menungguAkte: true,
+      nama: kl.nama,
+      suratNikahNo: noSn,
+      teks: '⚖️ ' + (olehNpc ? (kl.nama + ' mendaftarkan gugatan cerai') : ('Gugatan cerai dengan ' + kl.nama + ' resmi didaftarkan')) + ' ke Pengadilan dengan lampiran Buku/Surat Nikah (' + noSn + '). Belum resmi cerai sampai Akte Cerai terbit (14 hari). Selama masa mediasi, kalian masih bisa Rujuk.'
+    };
+  }
+  function rujukPasangan(S, id) {
+    var kl = (S.keluarga || []).filter(function (x) { return x.id === id; })[0];
+    if (!kl || !kl.prosesCerai) return 'Tidak ada proses gugatan cerai aktif untuk ' + (kl ? kl.nama : 'pasangan') + '.';
+    if (S.hari >= (kl.prosesCerai.putusanHari || 999999)) return 'Akte Cerai sudah terbit — perceraian sudah berkekuatan hukum tetap.';
+    kl.prosesCerai = null;
+    kl.bahagia = Math.min(100, Math.max(55, (kl.bahagia || 40) + 22));
+    kl.perasaan = Math.min(100, Math.max(55, (kl.perasaan || 40) + 20));
+    kl.ketahuan = null;
+    return { ok: true, teks: '🕊️ Alhamdulillah! Kamu dan ' + kl.nama + ' sepakat rujuk di masa mediasi. Gugatan cerai dicabut & Buku Nikah tetap sah!' };
+  }
+  function selesaikanCeraiResmi(S, id, alasan) {
+    var kl = (S.keluarga || []).filter(function (x) { return x.id === id; })[0] || pasanganAktif(S);
+    if (!kl || !adalahPasangan(kl)) return 'Tidak ada pasangan untuk diselesaikan perceraiannya.';
+    var als = alasan || (kl.prosesCerai && kl.prosesCerai.alasan) || 'Putusan Pengadilan';
     var adaPrenup = !!(S.real && S.real.prenup);
     var gonoGini = adaPrenup ? 0 : Math.min(S.bank.saldo, Math.max(0, Math.round(S.bank.saldo * 0.25 / 50000) * 50000));
     if (gonoGini > 0) {
       S.bank.saldo -= gonoGini;
       S.bank.mutasi.unshift({ n: S.hari, ket: 'Harta gono-gini / mut\'ah perceraian (' + kl.nama + ')', jml: -gonoGini });
     }
+    var thnA = KAL && KAL.tgl ? KAL.tgl(S.hari).y : 2020;
+    var noAc = 'AC/' + thnA + '/' + (1000 + ((S.hari * 53 + kl.nama.length * 17) % 8999));
+    S.akteCerai = S.akteCerai || [];
+    S.akteCerai.unshift({ no: noAc, nama: kl.nama, gender: kl.gender, hari: S.hari, alasan: als, gonoGini: gonoGini });
     S.keluarga = (S.keluarga || []).filter(function (x) { return x.id !== kl.id; });
-    if (g.KK_TEMAN) g.KK_TEMAN.tambahMantan(S, kl, alasan);
+    if (S.profil) {
+      S.profil.pernahMenikah = true;
+      if (!daftarPasangan(S).length) S.profil.statusNikah = 'cerai';
+    }
+    if (g.KK_TEMAN) g.KK_TEMAN.tambahMantan(S, kl, als);
     S.diri.stamina = Math.max(10, S.diri.stamina - 20);
-    return { ok: true, nama: kl.nama, gonoGini: gonoGini, teks: 'Perceraian dengan ' + kl.nama + (alasan ? ' (' + alasan + ')' : '') + ' resmi tercatat. Pembagian harta gono-gini: ' + rp(gonoGini) + '.' };
+    var stDj = kl.gender === 'cowok' ? 'Duda' : 'Janda';
+    return { ok: true, resmi: true, noAkte: noAc, nama: kl.nama, gonoGini: gonoGini, teks: '📜 Akte Cerai (' + noAc + ') resmi terbit! Pernikahan dengan ' + kl.nama + ' sah berakhir. Status ' + kl.nama + ' kini ' + stDj + '. Gono-gini: ' + rp(gonoGini) + '.' };
+  }
+  function ceraiPasangan(S, id, alasan, paksaResmi) {
+    if (paksaResmi) return selesaikanCeraiResmi(S, id, alasan);
+    return ajukanCerai(S, id, alasan, false);
+  }
+  function cekCeraiHarian(S) {
+    var kabar = [];
+    if (!S || !Array.isArray(S.keluarga)) return kabar;
+    var butuhDapur = !S.rumahTangga || (S.rumahTangga.aktifSampai || -1) < (S.hari - 5);
+    S.keluarga.slice().forEach(function (kl) {
+      if (!adalahPasangan(kl)) return;
+      if (kl.prosesCerai) {
+        if (S.hari >= (kl.prosesCerai.putusanHari || 0)) {
+          var rs = selesaikanCeraiResmi(S, kl.id, kl.prosesCerai.alasan);
+          if (rs && rs.ok) kabar.unshift(rs.teks);
+        } else if (S.hari >= (kl.prosesCerai.sidangHari || 0) && kl.prosesCerai.tahap === 'pendaftaran') {
+          kl.prosesCerai.tahap = 'mediasi';
+          kabar.push('⚖️ Sidang Mediasi perceraian dengan ' + kl.nama + ' dimulai. Kamu masih bisa memilih Rujuk di menu Keluarga sebelum Akte Cerai terbit.');
+        }
+      } else {
+        /* Pasangan NPC menggugat cerai secara otomatis jika hubungan rumah tangga sudah tidak sehat */
+        var takSehat = (kl.bahagia != null && kl.bahagia < 25) || (kl.perasaan != null && kl.perasaan < 25) || (butuhDapur && (kl.bahagia || 70) < 38) || !!kl.ketahuan;
+        if (takSehat && Math.random() < 0.22) {
+          var rg = ajukanCerai(S, kl.id, kl.ketahuan ? 'Perselingkuhan' : 'Hubungan rumah tangga tidak sehat & kurang perhatian', true);
+          if (rg && rg.ok) kabar.unshift(rg.teks);
+        }
+      }
+    });
+    return kabar;
   }
   /* kirim pesan WA atau telepon ke pasangan, ipar, atau anak (minimal usia 10 tahun) */
   function kirimPesanKeluarga(S, id, jenis) {
@@ -4176,6 +4267,13 @@
     var kabar = [], r = S.rumah, t = KAL.tgl(nBaru);
     bayarJajanHarian(S, kabar);
     aturIuranBpjs(S);
+    /* P253 (Poin 3 & 4): Cek proses gugatan cerai / mediasi / terbit Akte Cerai & penurunan alami bar kepuasan */
+    var kbCerai = cekCeraiHarian(S);
+    if (kbCerai && kbCerai.length) kabar = kbCerai.concat(kabar);
+    if (S.diri) {
+      if (typeof S.diri.kepuasan !== 'number') S.diri.kepuasan = 65;
+      S.diri.kepuasan = Math.max(0, Math.round((S.diri.kepuasan - 5) * 10) / 10);
+    }
     /* P195: tidur kurang dari 5 jam dalam 24 jam terakhir menurunkan kesehatan (stamina tetap stabil); beruntun makin berat */
     if (S.diri.riwayatTidur === undefined) S.diri.riwayatTidur = [];
     else {
@@ -5339,7 +5437,8 @@
     pbModel: pbModel, pbDipakaiList: pbDipakaiList, pbRingkasan: pbRingkasan, pbAktifInfo: pbAktifInfo, beliPowerBank: beliPowerBank, pakaiPowerBank: pakaiPowerBank, togglePowerBank: togglePowerBank, togglePasangPbUnit: togglePasangPbUnit, toggleCasPowerBank: toggleCasPowerBank, toggleAutoCasPb: toggleAutoCasPb, nilaiJualPowerBank: nilaiJualPowerBank, jualPowerBank: jualPowerBank, casDiPangkalan: casDiPangkalan, casWarung: casWarung, apkModel: apkModel, hpAktif: hpAktif, adaWifi: adaWifi, pakaiKuota: pakaiKuota, toggleCasHp: toggleCasHp,
     beliPulsa: beliPulsa, beliKuota: beliKuota, toggleWifiRumah: toggleWifiRumah, infoStorageHp: infoStorageHp,
     beliGadget: beliGadget, pakaiHp: pakaiHp, nilaiJualGadget: nilaiJualGadget, jualGadget: jualGadget, instalApk: instalApk, hapusApk: hapusApk, mainGameHp: mainGameHp,
-    adalahPasangan: adalahPasangan, adalahIpar: adalahIpar, daftarPasangan: daftarPasangan, pasanganAktif: pasanganAktif, labelPeran: labelPeran,
+    adalahPasangan: adalahPasangan, adalahIpar: adalahIpar, adalahSerumah: adalahSerumah, daftarPasangan: daftarPasangan, pasanganAktif: pasanganAktif, labelPeran: labelPeran,
+    ajukanCerai: ajukanCerai, rujukPasangan: rujukPasangan, selesaikanCeraiResmi: selesaikanCeraiResmi, cekCeraiHarian: cekCeraiHarian,
     bayarNafkah: bayarNafkah, sisaHariNafkah: sisaHariNafkah, bayarCicilanHadiah: bayarCicilanHadiah, bayarKebutuhanKeluarga: bayarKebutuhanKeluarga, JALAN_KELUARGA: JALAN_KELUARGA, jalanKeluarga: jalanKeluarga, KATALOG_HADIAH: KATALOG_HADIAH, belikanHadiah: belikanHadiah, pinjamPasangan: pinjamPasangan, bayarUtangPasangan: bayarUtangPasangan, mintaBantuanPasangan: mintaBantuanPasangan, aturAktivitasKeluarga: aturAktivitasKeluarga, PENGINAPAN_LUAR: PENGINAPAN_LUAR, menginapLuar: menginapLuar,
     tambahKeluarga: tambahKeluarga, ubahTtlKeluarga: ubahTtlKeluarga, aturJajan: aturJajan, ENERGI: ENERGI, minumEnergi: minumEnergi, meTime: meTime, HIBURAN: HIBURAN, hiburanJalan: hiburanJalan, PAKET_NIKAH: PAKET_NIKAH, ajukanMaharNikah: ajukanMaharNikah, nikahiTeman: nikahiTeman, DAFTAR_AKSI_PENGANTIN: DAFTAR_AKSI_PENGANTIN, aksiPekanPengantin: aksiPekanPengantin, PAKET_DEKOR_ULTAH: PAKET_DEKOR_ULTAH, rayakanUltahSendiri: rayakanUltahSendiri, KATALOG_KEBUTUHAN_RUMAH: KATALOG_KEBUTUHAN_RUMAH, siapkanKebutuhanRumah: siapkanKebutuhanRumah, beliKebutuhanRumah: beliKebutuhanRumah, cuciBajuSendiri: cuciBajuSendiri, laundryKiloan: laundryKiloan, punyaJasHujan: punyaJasHujan, beliJasHujan: beliJasHujan, siapkanEtoll: siapkanEtoll, topupEtoll: topupEtoll, pakaiEtoll: pakaiEtoll, ambilKasbonWarung: ambilKasbonWarung, bayarKasbonWarung: bayarKasbonWarung, ambilPinjol: ambilPinjol, bayarPinjol: bayarPinjol, pastikanDosisSakit: pastikanDosisSakit, faktorPromo: faktorPromo, ubahNamaKeluarga: ubahNamaKeluarga, ubahStatusKeluarga: ubahStatusKeluarga, ceraiPasangan: ceraiPasangan,
     ALAT_MANDI: ALAT_MANDI, ALAT_WC: ALAT_WC, infoKamarMandi: infoKamarMandi, instalKamarMandi: instalKamarMandi, mandi: mandi, buangAir: buangAir, pbBaseId: pbBaseId,

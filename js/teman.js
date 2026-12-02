@@ -90,6 +90,36 @@
       x.riwayatHb = { total: x.pernahHb || 0, daftar: [] };
       if (x.pernahHb > 0) x.riwayatHb.daftar.push({ id: 'pemain', nama: (S && S.namaPemain) || 'Pemain', jml: x.pernahHb, terakhir: x.terakhirHbHari || 0 });
     }
+    /* P253 (Poin 1): Status pernikahan nyata — tidak pernah kembali Lajang setelah menikah & berpisah (Duda / Janda) */
+    if (!x.statusNikah) {
+      if (x.menikah || x.menikahDenganId) { x.statusNikah = 'menikah'; x.pernahMenikah = true; }
+      else if (x.pernahMenikah) { x.statusNikah = 'cerai'; }
+      else {
+        var uInit = usiaTeman(S || { hari: 0 }, x);
+        if (uInit >= 27 && (hashStr((x.id || x.nama) + '_dj') % 100) < 22) {
+          x.statusNikah = 'cerai'; x.pernahMenikah = true;
+          x.pernahHb = Math.max(x.pernahHb || 0, 4 + (hashStr(x.nama) % 8));
+          if (x.riwayatHb && x.riwayatHb.total < x.pernahHb) x.riwayatHb.total = x.pernahHb;
+        } else {
+          x.statusNikah = 'lajang';
+        }
+      }
+    }
+    if (x.menikah || x.menikahDenganId) { x.pernahMenikah = true; x.statusNikah = 'menikah'; }
+    else if (x.pernahMenikah && x.statusNikah !== 'cerai') { x.statusNikah = 'cerai'; }
+    /* P253 (Poin 3): HB Skills (1–100) untuk setiap karakter NPC (Janda/Duda & berpengalaman lebih pro!) */
+    if (typeof x.hbSkill !== 'number' || isNaN(x.hbSkill) || x.hbSkill < 1) {
+      var hSk = hashStr((x.id || x.nama) + '_hbsk');
+      var totHbX = Math.max(x.pernahHb || 0, (x.riwayatHb && x.riwayatHb.total) || 0);
+      if (x.statusNikah === 'cerai' || x.pernahMenikah) {
+        x.hbSkill = 62 + (hSk % 35); /* 62–96: Duda / Janda berpengalaman & pro! */
+      } else if (totHbX > 0) {
+        x.hbSkill = Math.min(92, 24 + totHbX * 6 + (hSk % 22));
+      } else {
+        x.hbSkill = 4 + (hSk % 19); /* 4–22: pemula */
+      }
+    }
+    x.hbSkill = Math.max(1, Math.min(100, Math.round(x.hbSkill)));
     /* P247 (Poin 2): Sifat dinamis cewek — sebagian suka minta uang jajan, sebagian tidak pernah minta sama sekali */
     if (x.gender === 'cewek' && typeof x.sukaMintaJajan !== 'boolean') {
       x.sukaMintaJajan = (hashStr(x.id || x.nama) % 100) < 55;
@@ -102,6 +132,57 @@
       x.pdktMulai = null;
       if (x.peran === 'pacar') x.peran = 'sahabat';
     }
+  }
+  function statusNikahLabel(S, x) {
+    if (!x) return 'Lajang';
+    var pasNikah = x.menikahDenganId ? cari(S, x.menikahDenganId) : null;
+    var dj = x.gender === 'cowok' ? 'Duda' : 'Janda';
+    var isDj = !!(x.pernahMenikah || x.statusNikah === 'cerai');
+    if (x.peran === 'pacar') return isDj ? ('❤️ Pacarmu (' + dj + ')') : '❤️ Pacarmu';
+    if (pasNikah) return '💍 Menikah dgn ' + pasNikah.nama;
+    if (x.menikah && (x.menikahDenganNama || x.pacarNama)) return '💍 Menikah dgn ' + (x.menikahDenganNama || x.pacarNama);
+    if (x.pacarId && x.pacarNama) return '💑 Pacaran dgn ' + x.pacarNama + (isDj ? (' (' + dj + ')') : '');
+    if (isDj) return dj;
+    return 'Lajang';
+  }
+  function labelHbSkill(sk) {
+    var s = Math.max(1, Math.min(100, Math.round(sk || 1)));
+    if (s >= 85) return 'Pro Master 🔥';
+    if (s >= 65) return 'Berpengalaman ⭐';
+    if (s >= 40) return 'Terampil';
+    if (s >= 20) return 'Menengah';
+    return 'Pemula';
+  }
+  function labelKepuasan(k) {
+    var v = Math.max(0, Math.min(100, Math.round(k || 0)));
+    if (v >= 90) return 'Luar Biasa Memuaskan! 💥';
+    if (v >= 75) return 'Sangat Memuaskan 🔥';
+    if (v >= 55) return 'Memuaskan 😊';
+    if (v >= 35) return 'Cukup Puas';
+    return 'Kurang Memuaskan';
+  }
+  function hitungKepuasanHb(S, partner, opsi) {
+    opsi = opsi || {};
+    var pSkill = Math.max(1, Math.min(100, Math.round((partner && partner.hbSkill) || 25)));
+    if (S && S.diri && (typeof S.diri.hbSkill !== 'number' || S.diri.hbSkill < 1)) S.diri.hbSkill = 15;
+    var mySkill = (S && S.diri && S.diri.hbSkill) || 15;
+    var isDjPro = !!(partner && (partner.pernahMenikah || partner.statusNikah === 'cerai') && pSkill >= 65);
+    var bonusFp = opsi.foreplay ? 14 : 0;
+    var bonusLong = opsi.isLong ? 10 : 0;
+    var bonusDj = isDjPro ? 8 : 0;
+    var bonusStam = (S && S.diri && S.diri.stamina >= 60) ? 6 : 0;
+    var skor = Math.max(18, Math.min(100, Math.round(pSkill * 0.62 + mySkill * 0.22 + bonusFp + bonusLong + bonusDj + bonusStam + (Math.random() * 8 - 3))));
+    /* Naikkan HB Skills partner & pemain secara alami */
+    if (partner) {
+      partner.hbSkill = Math.min(100, pSkill + (opsi.isLong ? 4 : 2));
+      partner.kepuasanTerakhir = skor;
+    }
+    if (S && S.diri) {
+      S.diri.hbSkill = Math.min(100, mySkill + (opsi.isLong ? 3 : 2));
+      S.diri.kepuasan = skor;
+    }
+    var ket = '✨ Kepuasan: ' + skor + '% (' + labelKepuasan(skor) + ') · HB Skill ' + ((partner && partner.nama) || 'Partner') + ' ' + ((partner && partner.hbSkill) || pSkill) + '/100' + (isDjPro ? ' (Pengalaman ' + (partner.gender === 'cowok' ? 'Duda' : 'Janda') + ' Pro!)' : '');
+    return { skor: skor, label: labelKepuasan(skor), skillPartner: (partner && partner.hbSkill) || pSkill, skillPemain: (S && S.diri && S.diri.hbSkill) || mySkill, ket: ket };
   }
   function siap(S) {
     if (!S.teman) S.teman = [];
@@ -455,9 +536,87 @@
     return 'Aksi tidak dikenal.';
   }
   function tambahMantan(S, kl, alasan) {
+    var daf = siap(S);
+    var ada = daf.filter(function (t) { return (kl.temanId && t.id === kl.temanId) || (t.nama === kl.nama && t.gender === (kl.gender || 'cewek')); })[0];
+    var hbSk = Math.max(60, Math.min(100, kl.hbSkill || (ada && ada.hbSkill) || (68 + Math.floor(Math.random() * 26))));
+    var hubBaru = Math.max(5, Math.min(70, Math.round((kl.bahagia || 60) - (/selingkuh/i.test(alasan || '') ? 45 : 25))));
+    if (ada) {
+      ada.peran = 'mantan';
+      ada.statusNikah = 'cerai';
+      ada.pernahMenikah = true;
+      ada.menikah = false;
+      ada.menikahDenganId = null;
+      ada.livingTogether = false;
+      ada.hbSkill = hbSk;
+      ada.pernahHb = Math.max(3, ada.pernahHb || kl.pernahHb || 5);
+      ada.hubungan = hubBaru;
+      ada.perasaan = 25;
+      ada.pacarId = null;
+      ada.pacarNama = '';
+      if (kl.tampilan) ada.tampilan = JSON.parse(JSON.stringify(kl.tampilan));
+      return ada;
+    }
     var x = { id: 'tm' + Date.now().toString(36) + Math.floor(Math.random() * 999), nama: kl.nama, gender: kl.gender || 'cewek', peran: 'mantan', tglLahir: kl.tglLahir || '1998-01-01',
-      hubungan: Math.max(5, Math.min(70, Math.round((kl.bahagia || 60) - (/selingkuh/i.test(alasan || '') ? 45 : 25)))), perasaan: 25, hb: 35, pacarId: null, pacarNama: '', interaksiHari: -1 };
-    siap(S).push(x); return x;
+      statusNikah: 'cerai', pernahMenikah: true,
+      hbSkill: hbSk,
+      pernahHb: Math.max(3, kl.pernahHb || 5),
+      tampilan: kl.tampilan ? JSON.parse(JSON.stringify(kl.tampilan)) : null,
+      hubungan: hubBaru, perasaan: 25, hb: 45, pacarId: null, pacarNama: '', interaksiHari: -1 };
+    daf.push(x); return x;
+  }
+
+  /* P253 (Poin 7): Ajak NPC Living Together (Tinggal Serumah — Cowok atau Cewek) */
+  function ajakLivingTogether(S, id) {
+    var x = cari(S, id);
+    if (!x) return 'Kontak tidak ditemukan.';
+    if (x.livingTogether) return x.nama + ' sudah tinggal serumah denganmu!';
+    if (x.menikah || x.menikahDenganId) return x.nama + ' sudah menikah dengan orang lain, tidak bisa diajak tinggal serumah.';
+    if ((S.keluarga || []).length >= 12) return 'Kapasitas rumah sudah penuh (maksimal 12 penghuni).';
+    var gPem = (S.profil && S.profil.gender) || 'cowok';
+    var sejenis = x.gender === gPem;
+    var minHub = x.peran === 'pacar' ? 50 : 60;
+    if ((x.hubungan || 0) < minHub) return 'Hubungan dengan ' + x.nama + ' minimal ' + minHub + '% dulu untuk mengajak tinggal serumah (sekarang ' + Math.round(x.hubungan || 0) + '%).';
+    var peluang = Math.min(0.95, 0.45 + ((x.hubungan || 50) - 45) * 0.012 + (x.peran === 'pacar' ? 0.25 : 0));
+    if (Math.random() > peluang) {
+      return '😅 ' + x.nama + ': "Wah, aku masih butuh waktu dulu sebelum pindah serumah ya. Nanti kita obrolin lagi!"';
+    }
+    x.livingTogether = true;
+    S.keluarga = S.keluarga || [];
+    var peranLt = sejenis ? 'teman_rumah' : 'serumah';
+    var adaDiKel = S.keluarga.some(function (kl) { return kl.temanId === x.id || kl.nama === x.nama; });
+    if (!adaDiKel) {
+      S.keluarga.push({
+        id: 'kl_lt_' + x.id,
+        temanId: x.id,
+        livingTogether: true,
+        nama: x.nama,
+        gender: x.gender,
+        tglLahir: x.tglLahir || '1998-01-01',
+        peran: peranLt,
+        lokasi: 'rumah',
+        bahagia: Math.max(78, Math.round(x.hubungan || 80)),
+        perasaan: sejenis ? 0 : Math.round(x.perasaan || 70),
+        hb: Math.round(x.hb || 35),
+        hbSkill: x.hbSkill || 30,
+        pernahHb: x.pernahHb || 0,
+        statusNikah: x.statusNikah || 'lajang',
+        pernahMenikah: !!x.pernahMenikah,
+        tampilan: x.tampilan ? JSON.parse(JSON.stringify(x.tampilan)) : null,
+        sakit: null, hamil: null, kuliah: null, lulus: [], gelar: '', kerja: null, sekolah: null, jajanHari: -1
+      });
+    }
+    return {
+      ok: true,
+      teks: sejenis
+        ? '🏠 ' + x.nama + ' setuju tinggal serumah sebagai Teman Serumah (Roommate)! Sekarang dia hadir di rumahmu & tampil di menu Keluarga.'
+        : '🏠❤️ ' + x.nama + ' setuju Living Together (tinggal serumah) bersamamu! Sekarang dia tinggal di rumahmu & tampil di menu Keluarga.'
+    };
+  }
+  function hentiLivingTogether(S, id) {
+    var x = cari(S, id);
+    if (x) x.livingTogether = false;
+    S.keluarga = (S.keluarga || []).filter(function (kl) { return kl.temanId !== id && kl.id !== ('kl_lt_' + id); });
+    return { ok: true, teks: '📦 ' + (x ? x.nama : 'Penghuni') + ' sudah pindah keluar dari rumahmu.' };
   }
 
   /* harian: dinamika kehidupan NPC (HB pasangan rutin turun, nikah, hamil, melahirkan bayi baru, sakit, & mortalitas realistis < angka kelahiran) */
@@ -570,9 +729,21 @@
         if ((x.hubungan || 0) >= 60) kabar.push('🤒 Teman dekatmu ' + x.nama + ' sedang sakit. Kamu bisa menjenguknya di aplikasi Teman!');
       }
       if (u >= 17) {
-        var tambahHb = x.pacarId ? (4 + Math.floor(Math.random() * 6)) : (6 + Math.floor(Math.random() * 9));
+        /* P253 (Poin 2): NPC cewek/cowok yang SUDAH pernah HB -> Bar HB terisi 300% lebih cepat (4× kecepatan!) dibanding yang belum pernah HB */
+        var sudahPernahHb = (x.pernahHb || 0) > 0 || (x.riwayatHb && (x.riwayatHb.total || 0) > 0) || !!x.pernahMenikah || x.statusNikah === 'cerai' || !!x.menikah;
+        var dasarHb = x.pacarId ? (3 + Math.floor(Math.random() * 3)) : (3 + Math.floor(Math.random() * 4));
+        var tambahHb = sudahPernahHb ? (dasarHb * 4) : dasarHb;
         if (x.sakitSampai) tambahHb = Math.floor(tambahHb * 0.3);
         x.hb = batas((x.hb == null ? 30 : x.hb) + tambahHb);
+        /* P253 (Poin 4): Pacar NPC bisa memutuskan hubungan jika hubungan sudah tidak sehat */
+        if (x.peran === 'pacar' && ((x.hubungan || 0) < 28 || (x.perasaan || 0) < 25 || (x.khianat && (x.hubungan || 0) < 42)) && Math.random() < 0.38) {
+          x.peran = 'mantan';
+          if (x.livingTogether) {
+            x.livingTogether = false;
+            S.keluarga = (S.keluarga || []).filter(function (kl) { return kl.temanId !== x.id && kl.id !== ('kl_lt_' + x.id); });
+          }
+          kabar.unshift('💔 ' + x.nama + ' memutuskan hubungan pacaran denganmu karena hubungan kalian dinilai sudah tidak sehat.');
+        }
         /* P247 (Poin 4): Bar HB penuh (100%) bertahan 7–14 hari; setelah itu NPC HB dengan NPC lawan jenis lain,
            atau pacar pemain memilih me-time vs melampiaskan ke NPC lawan jenis lain */
         if (x.hb >= 100 && u >= 18 && !x.sakitSampai) {
@@ -686,6 +857,14 @@
             var teksNikah = '💌 UNDANGAN PERNIKAHAN: Temanmu ' + x.nama + ' & ' + p.nama + ' menikah hari ini dan mengundangmu ke acara resepsi mereka!';
             kabar.unshift(teksNikah);
             postFeedNpc(S, teksNikah, 'ig');
+          } else if (x.menikah && Math.random() < 0.0025) {
+            /* P253 (Poin 1): Jika pasangan NPC menikah & berpisah -> status menjadi Duda (cowok) & Janda (cewek), bukan lagi Lajang! */
+            x.menikah = false; p.menikah = false;
+            x.menikahDenganId = null; p.menikahDenganId = null;
+            x.pernahMenikah = true; p.pernahMenikah = true;
+            x.statusNikah = 'cerai'; p.statusNikah = 'cerai';
+            lepasPacarNpc(S, x);
+            kabar.push('⚖️ Kabar teman: ' + x.nama + ' & ' + p.nama + ' resmi bercerai (kini berstatus ' + (x.gender === 'cowok' ? 'Duda & Janda' : 'Janda & Duda') + ').');
           } else if (!x.menikah && Math.random() < 0.022) {
             lepasPacarNpc(S, x);
             kabar.push('💔 Kabar teman: ' + x.nama + ' & ' + p.nama + ' baru saja putus.');
@@ -1177,7 +1356,8 @@
     undangKeRumah: undangKeRumah, pulangkanTamu: pulangkanTamu,
     beriUcapanUltah: beriUcapanUltah, jengukTemanSakit: jengukTemanSakit, hadiriNikahTeman: hadiriNikahTeman,
     terapkanPascaHbTeman: terapkanPascaHbTeman, cekHadiahDariDekat: cekHadiahDariDekat, cekMintaJajan: cekMintaJajan, terimaHadiahMasuk: terimaHadiahMasuk, cekBantuanSahabat: cekBantuanSahabat,
-    catatRiwayatHbNpc: catatRiwayatHbNpc,
+    catatRiwayatHbNpc: catatRiwayatHbNpc, statusNikahLabel: statusNikahLabel, labelHbSkill: labelHbSkill, labelKepuasan: labelKepuasan, hitungKepuasanHb: hitungKepuasanHb,
+    ajakLivingTogether: ajakLivingTogether, hentiLivingTogether: hentiLivingTogether,
     cari: cari, siap: siap, tolakHb: tolakHb, resetTolak: resetTolak, izinKerja: izinKerja, kirimPulang: kirimPulang, konfrontasi: konfrontasi, jalan: jalan, cekPulang: cekPulang,
     sedangKeluar: sedangKeluar, alasanTeks: alasanTeks, syaratHb: syaratHb, hubunganKl: hubunganKl, rp: rp };
 })(window);

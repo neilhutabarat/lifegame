@@ -359,19 +359,22 @@
   }
   function cuciSteam(S, jenis) {
     siapkan(S);
-    var isCar = jenis === 'mobil', knd = isCar ? S.mobil : S.motor;
-    if (!knd) return isCar ? 'Belum punya mobil.' : 'Belum punya motor.';
-    var biaya = isCar ? 45000 : 15000;
-    var kotorSebelum = isCar ? (knd.kotor || 0) : 0; /* P156: cuci steam membersihkan kekotoran mobil */
-    var by = UANG.bayarPilihan(S, biaya, 'Cuci steam ' + knd.nama, S._metodeBayar || 'dompet');
+    var isTruk = jenis === 'truk';
+    var isCar = jenis === 'mobil';
+    var knd = isTruk ? (S.distrib && S.distrib.truk) : (isCar ? S.mobil : S.motor);
+    if (!knd) return isTruk ? 'Tidak ada truk dinas aktif.' : (isCar ? 'Belum punya mobil.' : 'Belum punya motor.');
+    var biaya = isTruk ? 85000 : isCar ? 45000 : 15000;
+    var kotorSebelum = knd.kotor || 0;
+    var by = UANG.bayarPilihan(S, biaya, 'Cuci steam ' + (knd.nama || (isTruk ? 'Truk Box' : 'Kendaraan')), S._metodeBayar || 'dompet');
     if (by !== true) return by;
     if (S.ojek) {
       S.ojek.cuciSampai = S.hari + 3;
       S.ojek.rating = Math.min(5, Math.round(((S.ojek.rating || 4.85) + 0.04) * 100) / 100);
     }
     S.hariIni.bengkel = (S.hariIni.bengkel || 0) + biaya;
-    if (isCar) knd.kotor = 0;
-    return { ok: true, menit: 25, teks: '🚿 ' + knd.nama + ' dicuci steam kinclong (' + rp(biaya) + ')! ' + (kotorSebelum > 0 ? 'Kekotoran naik ' + Math.ceil(kotorSebelum) + '/10 jadi bersih. ' : '') + 'Rating penumpang lebih mantap selama 3 hari.' };
+    knd.kotor = 0;
+    knd.jenisKotor = '';
+    return { ok: true, menit: 25, teks: '🚿 ' + (knd.nama || 'Kendaraan') + ' dicuci steam kinclong (' + rp(biaya) + ')! ' + (kotorSebelum > 0 ? 'Kotoran ' + Math.ceil(kotorSebelum) + '/10 bersih total kembali. ' : '') + 'Rating penumpang lebih mantap selama 3 hari.' };
   }
 
   /* ---------- Mall & Toko Fashion: Pakaian, Bawahan, Sepatu & Aksesoris Driver (Sinkron 100% dengan Lemari & Karakter!) ---------- */

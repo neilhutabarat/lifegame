@@ -4677,13 +4677,87 @@
   var SPORT = { gsxr150: '#1e64b8', cbr150: '#d9443a', r15: '#1d4ed8', r15m: '#1e3a8a', mt25: '#3b3f46', cb150r: '#c62828', cbr250: '#d9443a', cbr250sp: '#b91c1c', ninja250: '#3da337', r25: '#1d4ed8', zx25r: '#3da337', zx25rr: '#2e8b2a', zx4rr: '#3da337', zx6r: '#3da337', zx10r: '#2e8b2a', cbr1000: '#c62828', h2: '#23272e', r6: '#1d4ed8', r1m: '#1e293b', s1000rr: '#1565c0', panigalev4: '#cc1d1d', harleysport: '#26292e' };
   var RETRO = { scoopy: 1, vespa: 1, vespasprint: 1, vespagts: 1, vespa946: 1, fazzio: 1, filano: 1, stylo160: 1 }, MAXI = { nmax: 1, nmaxturbo: 1, pcx160: 1, pcxroadsync: 1, adv160: 1, xmax250: 1, forza250: 1, aerox: 1, aeroxalpha: 1, lexi155: 1, alvacervo: 1 }, AYAGO = { satriafu: 1, mxking: 1 }, TRAIL = { klx150: 1, crf150l: 1, wr155r: 1 };
   /* motor menghadap kanan; dasar = permukaan jalan (100% vektor sesuai merk & model asli) */
+  /* P253 (Poin 5): Lapisan debu, cipratan hujan & lumpur permanen bertahap (1..10) pada Motor, Mobil, Pikap & Truk! */
+  function gambarLapisanKotorMotor(lv, jenis, t, jalan) {
+    if (!lv || lv <= 0) return;
+    var isLumpur = jenis === 'lumpur' || lv >= 6;
+    var isHujan = jenis === 'hujan';
+    var colUtama = isLumpur ? '#5a381d' : isHujan ? '#3e3a34' : '#9a8468';
+    var colGelap = isLumpur ? '#3b220e' : isHujan ? '#272420' : '#73624c';
+    cx.save();
+    /* Lapisan kabut debu/lumpur di bagian bawah bodi, spakbor & pelek ban */
+    cx.globalAlpha = Math.min(0.82, 0.16 + lv * 0.068);
+    cx.fillStyle = colUtama;
+    cx.beginPath(); cx.ellipse(0, -11, 24, 5.2 + lv * 0.35, 0, 0, Math.PI * 2); cx.fill();
+    /* Bercak cipratan tanah/lumpur di roda depan, roda belakang & kolong */
+    var jml = Math.min(22, 4 + lv * 2);
+    for (var i = 0; i < jml; i++) {
+      var bx = -24 + ((i * 19 + 7) % 48);
+      var by = -4 - ((i * 11 + 3) % (lv >= 7 ? 24 : 15));
+      var r = 1.2 + (i % 3) * 0.7 + (lv >= 7 ? 0.6 : 0);
+      cx.fillStyle = i % 2 ? colUtama : colGelap;
+      cx.beginPath(); cx.ellipse(bx, by, r * 1.35, r * 0.85, (i % 5) * 0.3, 0, Math.PI * 2); cx.fill();
+    }
+    /* Cipratan lumpur berterbangan saat melaju dalam kondisi berlumpur/kotor berat */
+    if (jalan && lv >= 5) {
+      cx.globalAlpha = 0.75;
+      for (var f = 0; f < 5; f++) {
+        var ph = ((t * 0.04 + f * 7) % 18);
+        cx.fillStyle = colGelap;
+        cx.beginPath(); cx.arc(-20 - ph * 1.1, -6 - Math.sin(ph * 0.25) * 10, 1.5, 0, Math.PI * 2); cx.fill();
+      }
+    }
+    cx.restore();
+  }
+  function gambarLapisanKotorMobil(bentuk, lv, jenis, t, jalan) {
+    if (!lv || lv <= 0) return;
+    var isTruk = bentuk === 'truk';
+    var isPikap = bentuk === 'pikap' || bentuk === 'pikapdc';
+    var isLumpur = jenis === 'lumpur' || lv >= 6;
+    var isHujan = jenis === 'hujan';
+    var colUtama = isLumpur ? '#5e3a1e' : isHujan ? '#3d3934' : '#9c876c';
+    var colGelap = isLumpur ? '#38200d' : isHujan ? '#24221f' : '#73614a';
+    var span = isTruk ? 66 : isPikap ? 56 : 50;
+    cx.save();
+    /* Lapisan lumpur/debu sepanjang lis bawah pintu, bumper & spakbor */
+    cx.globalAlpha = Math.min(0.86, 0.15 + lv * 0.072);
+    var grK = cx.createLinearGradient(0, -6, 0, -28 - lv * 1.4);
+    grK.addColorStop(0, colGelap);
+    grK.addColorStop(0.55, colUtama);
+    grK.addColorStop(1, 'rgba(90,56,28,0)');
+    cx.fillStyle = grK;
+    cx.fillRect(-span, -26 - lv * 1.2, span * 2, 22 + lv * 1.2);
+    /* Gumpalan & bercak lumpur nyata di sepatbor, bemper, roda & bak truk/pikap */
+    var jml = Math.min(34, 6 + lv * 3);
+    for (var i = 0; i < jml; i++) {
+      var bx = -span + 4 + ((i * 31 + 11) % (span * 2 - 8));
+      var maxH = isTruk ? (22 + lv * 2.4) : (14 + lv * 1.8);
+      var by = -5 - ((i * 17 + 5) % Math.round(maxH));
+      var rx = 2.0 + (i % 4) * 1.1 + (lv >= 7 ? 1.1 : 0);
+      var ry = 1.2 + (i % 3) * 0.65;
+      cx.fillStyle = i % 3 === 0 ? colGelap : colUtama;
+      cx.beginPath(); cx.ellipse(bx, by, rx, ry, (i % 4) * 0.25, 0, Math.PI * 2); cx.fill();
+    }
+    /* Percikan lumpur dari roda belakang saat truk/mobil melaju di jalan berlumpur */
+    if (jalan && lv >= 5) {
+      cx.globalAlpha = 0.78;
+      for (var f = 0; f < 6; f++) {
+        var ph = ((t * 0.05 + f * 9) % 24);
+        cx.fillStyle = colGelap;
+        cx.beginPath(); cx.arc(-span + 6 - ph * 1.1, -8 - Math.sin(ph * 0.22) * 14, 1.8, 0, Math.PI * 2); cx.fill();
+      }
+    }
+    cx.restore();
+  }
   function gambarMotorKu(x, y, id, o, t) {
     o = o || {};
     var bid = String(id || 'beat').replace(/-bekas$/, '');
     var putar = o.jalan ? t / 55 : 0;
+    var lvKtrM = (g.KK_REAL && g.KK_REAL.levelKotor) ? g.KK_REAL.levelKotor(o.kotor) : Math.min(10, Math.ceil(o.kotor || 0));
     if (g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN.gambarCanvas) {
       cx.save(); cx.translate(x, y); if (o.kiri) cx.scale(-1, 1);
       var gayaM = g.KK_MOTOR_DESAIN.gambarCanvas(cx, bid, putar, o.warnaCat || null, { jalan: !!o.jalan });
+      if (lvKtrM > 0) gambarLapisanKotorMotor(lvKtrM, o.jenisKotor || '', t || 0, !!o.jalan);
       if (o.muatan === 'paket') { kotak(-30, -44, 20, 16, '#c8a06a'); kotak(-30, -38, 20, 2, '#a5844f'); }
       if (o.muatan === 'makanan') { kotakBulat(-34, -50, 24, 24, 3, '#1f9a3f'); kotak(-32, -42, 20, 3, '#f3f1ea'); }
       if (o.bawaDus) {
@@ -4964,6 +5038,8 @@
     var lampu = (gp || 0) > 0.2 && (gerak || !!(opt && opt.mangkal));
     cx.save(); cx.translate(x, y); if (kiri) cx.scale(-1, 1);
     gambarMobilRealistis(bentuk, w, pt, lampu, bid, opt);
+    var lvKtrC = (g.KK_REAL && g.KK_REAL.levelKotor) ? g.KK_REAL.levelKotor(opt && opt.kotor) : Math.min(10, Math.ceil((opt && opt.kotor) || 0));
+    if (lvKtrC > 0) gambarLapisanKotorMobil(bentuk, lvKtrC, (opt && opt.jenisKotor) || '', (roda || 0) * 140, gerak);
     var pkB = (bentuk === 'pikap' || bentuk === 'pikapdc') ? { x0: -57, x1: 8, y: -24 } : null;
     if (pkB && (bawaDus || (opt && (opt.muatBox > 0 || opt.kernet > 0)))) {
       var nBx = bawaDus ? 5 : ((opt && opt.muatBox) || 0), terpB = bawaDus ? !(opt && opt.terpal === false) : !!(opt && opt.terpal);
@@ -5748,13 +5824,13 @@
     if (isCar) {
       gambarBloomLampuRem(vehX - 52, vehY - 16 + goyang, gp);
       cx.save(); cx.translate(vehX, vehY + goyang); cx.scale(1.22, 1.22);
-      gambarMobil(0, 0, s.mobil.bentuk, s.mobil.id, false, st.wheel, gp, false, { warnaCat: s.mobil.warnaCat, adaSupir: true, adaPenumpang: antar && f.jenis === 'penumpang', baju: s.warnaBaju });
+      gambarMobil(0, 0, s.mobil.bentuk, s.mobil.id, false, st.wheel, gp, false, { warnaCat: s.mobil.warnaCat, kotor: s.mobil.kotor || 0, jenisKotor: s.mobil.jenisKotor || '', adaSupir: true, adaPenumpang: antar && f.jenis === 'penumpang', baju: s.warnaBaju });
       cx.restore();
       pencahayaanLuar(m, t, jalan, vehX + 58, vehY - 22 + goyang, !!s.biled);
     } else {
       gambarBloomLampuRem(vehX - 18, vehY - 14 + goyang, gp);
       cx.save(); cx.translate(vehX, vehY + 2 + goyang); cx.scale(0.76, 0.76);
-      gambarMotorKu(0, 0, s.motorId, { naik: true, jalan: true, warnaCat: s.motorWarna, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, bonceng: antar && f.jenis === 'penumpang', muatan: antar && f.jenis !== 'penumpang' ? (f.jenis === 'makanan' ? 'makanan' : 'paket') : null }, t);
+      gambarMotorKu(0, 0, s.motorId, { naik: true, jalan: true, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '', baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, bonceng: antar && f.jenis === 'penumpang', muatan: antar && f.jenis !== 'penumpang' ? (f.jenis === 'makanan' ? 'makanan' : 'paket') : null }, t);
       cx.restore();
       pencahayaanLuar(m, t, jalan, vehX + 28, vehY - 26 + goyang, !!s.biled);
     }
@@ -5868,7 +5944,7 @@
     selimutMalam(gp, 0.34);
     kotak(18, G.jalanTop - 30, 4, 34, '#59656d'); kotakBulat(6, G.jalanTop - 52, 112, 24, 6, '#6a4fd8'); cx.font = '800 13px "Baloo 2", "Nunito", system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#fff'; cx.fillText('POOL TRAVEL', 62, G.jalanTop - 40);
     var mob = s.mobil || { bentuk: 'mpv', id: 'avanza' };
-    gambarMobil(W * 0.3, G.carY, mob.bentuk, mob.id, false, 0, gp, false, { warnaCat: mob.warnaCat, adaSupir: true, mangkal: true, baju: s.warnaBaju });
+    gambarMobil(W * 0.3, G.carY, mob.bentuk, mob.id, false, 0, gp, false, { warnaCat: mob.warnaCat, kotor: mob.kotor || 0, jenisKotor: mob.jenisKotor || '', adaSupir: true, mangkal: true, baju: s.warnaBaju });
     var warna = ['#d9553a', '#3b6fa0', '#4a9a5a', '#8a5aa0', '#e0b23a', '#2b8a8a'];
     for (var i = 0; i < f.penumpang; i++) orangAntre(W * 0.54 + i * 14, G.carY - 4 + (i % 2) * 3, 1.05, warna[i % warna.length], i % 2 ? '#7a4a2e' : null);
     teksTengah(RUTE_NAMA(f.kota) + (f.tujuan ? ' → ' + RUTE_NAMA(f.tujuan) : ''), 182, 17);
@@ -5898,7 +5974,7 @@
     var sx = W + 110 - (lajuLawanTrv % (W + 280));
     gambarMobil(sx, jt + 84, ['mpv', 'hatch', 'suv'][siklusTrv], ['avanza', 'agya', 'rush'][siklusTrv], true, t * 0.024, gp, false, { adaSupir: true, baju: '#334155' });
     gambarBloomLampuRem(carX - 44, carY - 14 + goyang, gp);
-    gambarMobil(carX, carY + goyang, mob.bentuk, mob.id, false, st.wheel, gp, false, { warnaCat: mob.warnaCat, adaSupir: true, adaPenumpang: (f.penumpang || 0) > 0, baju: s.warnaBaju });
+    gambarMobil(carX, carY + goyang, mob.bentuk, mob.id, false, st.wheel, gp, false, { warnaCat: mob.warnaCat, kotor: mob.kotor || 0, jenisKotor: mob.jenisKotor || '', adaSupir: true, adaPenumpang: (f.penumpang || 0) > 0, baju: s.warnaBaju });
     /* P156: bercak kotor di badan mobil sesuai level kekotoran (debu tipis sampai lumpur tebal) */
     var lvKtr = (window.KK_REAL && window.KK_REAL.levelKotor) ? window.KK_REAL.levelKotor(mob.kotor) : 0;
     if (lvKtr > 0) {
@@ -5925,7 +6001,7 @@
     ikonKota(f.dari === 'bakauheni' ? 'bakauheni' : 'merak', 60 - f.u * 200, hor + 2, G.sk, gp); ikonKota(f.ke === 'merak' ? 'merak' : 'bakauheni', 330 + (1 - f.u) * 260, hor + 2, G.sk, gp);
     var gl = Math.sin(t / 700) * 3, y0 = G.bawah - 40 + gl;
     poli([40, y0, 320, y0, 296, y0 + 30, 64, y0 + 30], '#e8e4da'); poli([40, y0, 320, y0, 316, y0 - 8, 44, y0 - 8], '#d9553a'); kotak(226, y0 - 46, 64, 38, '#f6f3ea'); kotak(232, y0 - 38, 50, 9, '#5b7a8a'); kotak(250, y0 - 62, 14, 18, '#d9553a');
-    var mob = s.mobil || { bentuk: 'mpv', id: 'avanza' }; gambarMobil(130, y0 - 6, mob.bentuk, mob.id, false, 0, gp, false, { warnaCat: mob.warnaCat, adaSupir: true, adaPenumpang: (f.penumpang || 0) > 0, baju: s.warnaBaju });
+    var mob = s.mobil || { bentuk: 'mpv', id: 'avanza' }; gambarMobil(130, y0 - 6, mob.bentuk, mob.id, false, 0, gp, false, { warnaCat: mob.warnaCat, kotor: mob.kotor || 0, jenisKotor: mob.jenisKotor || '', adaSupir: true, adaPenumpang: (f.penumpang || 0) > 0, baju: s.warnaBaju });
     cx.strokeStyle = 'rgba(255,255,255,.6)'; cx.lineWidth = 2; for (var w4 = 0; w4 < 9; w4++) { var wx = ((w4 * 52 - t * 0.05) % (W + 60) + W + 60) % (W + 60) - 30, wy = y0 + 36 + (w4 % 4) * 12; cx.beginPath(); cx.moveTo(wx, wy); cx.quadraticCurveTo(wx + 8, wy - 4, wx + 16, wy); cx.stroke(); }
     selimutMalam(gp, 0.36); hujanTravel(s, t);
     teksTengah('Kapal ' + RUTE_NAMA(f.dari) + ' → ' + RUTE_NAMA(f.ke), 182, 16);
@@ -5959,14 +6035,14 @@
       var mob = s.mobil || { bentuk: 'mpv', id: 'avanza' };
       gambarBloomLampuRem(vehX - 44, vehY - 14 + goyang, gp);
       cx.save(); cx.translate(vehX, vehY + goyang); cx.scale(1.22, 1.22);
-      gambarMobil(0, 0, mob.bentuk, mob.id, false, st.wheel, gp, !!f.bawaDus, { warnaCat: mob.warnaCat, adaSupir: true, adaPenumpang: (f.kernetN || 0) > 0, kernet: f.kernetN || 0, baju: s.warnaBaju });
+      gambarMobil(0, 0, mob.bentuk, mob.id, false, st.wheel, gp, !!f.bawaDus, { warnaCat: mob.warnaCat, kotor: mob.kotor || 0, jenisKotor: mob.jenisKotor || '', adaSupir: true, adaPenumpang: (f.kernetN || 0) > 0, kernet: f.kernetN || 0, baju: s.warnaBaju });
       cx.restore();
     } else if (kaki) {
       gambarKarakterRumah(vehX, vehY, s.gender === 'cowok' ? 'cowok' : 'cewek', t, { skala: 0.56, jalan: true, baju: s.warnaBaju || '#2b6cb0', tampilan: s.tampilan, label: s.namaPemain || 'Kamu' });
     } else {
       gambarBloomLampuRem(vehX - 18, vehY - 14 + goyang, gp);
       cx.save(); cx.translate(vehX, vehY + 2 + goyang); cx.scale(0.76, 0.76);
-      gambarMotorKu(0, 0, f.kend === 'motor' ? s.motorId : 'beat', { naik: true, jalan: true, warnaCat: f.kend === 'motor' ? s.motorWarna : null, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, bawaDus: !!f.bawaDus, bonceng: (f.kend === 'ojek' || f.kend === 'teman') && !f.bawaDus }, t);
+      gambarMotorKu(0, 0, f.kend === 'motor' ? s.motorId : 'beat', { naik: true, jalan: true, warnaCat: f.kend === 'motor' ? s.motorWarna : null, kotor: f.kend === 'motor' ? (s.motorKotor || 0) : 0, jenisKotor: f.kend === 'motor' ? (s.motorJenisKotor || '') : '', baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, bawaDus: !!f.bawaDus, bonceng: (f.kend === 'ojek' || f.kend === 'teman') && !f.bawaDus }, t);
       cx.restore();
     }
     pencahayaanLuar(m, t, jalan, kaki ? null : (isCar ? vehX + 46 : vehX + 28), kaki ? null : (isCar ? vehY - 18 + goyang : vehY - 26 + goyang), !!s.biled);
@@ -6041,8 +6117,8 @@
       kotak(82, yTanah - 6, 68, 12, '#94a3b8');
       /* Kendaraan pemain sedang diisi BBM */
       var isMbl = !!A.mobil && s.mobil;
-      if (isMbl) gambarMobil(242, yTanah + 22, s.mobil.bentuk, s.mobil.id, false, 0, gp, false, { warnaCat: s.mobil.warnaCat });
-      else gambarMotorKu(238, yTanah + 4, s.motorId || 'beat', { kiri: true, warnaCat: s.motorWarna, baju: bajuP }, t);
+      if (isMbl) gambarMobil(242, yTanah + 22, s.mobil.bentuk, s.mobil.id, false, 0, gp, false, { warnaCat: s.mobil.warnaCat, kotor: s.mobil.kotor || 0, jenisKotor: s.mobil.jenisKotor || '' });
+      else gambarMotorKu(238, yTanah + 4, s.motorId || 'beat', { kiri: true, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '', baju: bajuP }, t);
       /* Petugas SPBU berseragam merah-hitam memegang nozzle */
       var gerakTangan = Math.sin(t / 220) * 2.5;
       gambarKarakterRumah(166, yTanah + 6, 'cowok', t, { skala: 0.56, baju: '#dc2626', celana: '#1e293b', label: 'Petugas' });
@@ -6256,9 +6332,9 @@
         cx.strokeStyle = '#eab308'; cx.lineWidth = 3;
         cx.beginPath(); cx.moveTo(310, yTanah); cx.quadraticCurveTo(316, yTanah - 110, 276, yTanah - 130); cx.stroke();
         if (s.mobil) {
-          gambarMobil(170, yTanah + 34, s.mobil.bentuk, s.mobil.id, false, t * 0.03, gp, false, { warnaCat: s.mobil.warnaCat, adaSupir: true, baju: bajuP });
+          gambarMobil(170, yTanah + 34, s.mobil.bentuk, s.mobil.id, false, t * 0.03, gp, false, { warnaCat: s.mobil.warnaCat, kotor: s.mobil.kotor || 0, jenisKotor: s.mobil.jenisKotor || '', adaSupir: true, baju: bajuP });
         } else {
-          gambarMotorKu(170, yTanah + 28, s.motorId || 'beat', { naik: true, jalan: true, warnaCat: s.motorWarna, baju: bajuP, tampilan: tpP, gender: s.gender }, t);
+          gambarMotorKu(170, yTanah + 28, s.motorId || 'beat', { naik: true, jalan: true, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '', baju: bajuP, tampilan: tpP, gender: s.gender }, t);
         }
         judul = '🚗 Berangkat ke Acara Pernikahan';
         sub = 'Menuju resepsi ' + (A.temanNama || 'Teman') + ' & ' + (A.pasanganNama || 'Pasangan') + '...';
@@ -6478,8 +6554,8 @@
       for (var ro = 0; ro < 4; ro++) { kotak(32 + ro * 18, yTanah - 126, 12, 22, ro % 2 ? '#f59e0b' : '#ef4444'); kotak(32 + ro * 18, yTanah - 90, 12, 22, '#38bdf8'); }
       /* Kendaraan di hidrolik & mekanik */
       kotak(154, yTanah - 16, 140, 12, '#dc2626'); kotak(214, yTanah - 4, 20, 26, '#475569');
-      if (A.mobil && s.mobil) gambarMobil(224, yTanah - 14, s.mobil.bentuk, s.mobil.id, false, 0, 0, false, { warnaCat: s.mobil.warnaCat });
-      else gambarMotorKu(224, yTanah - 32, s.motorId || 'beat', { kiri: true, warnaCat: s.motorWarna }, t);
+      if (A.mobil && s.mobil) gambarMobil(224, yTanah - 14, s.mobil.bentuk, s.mobil.id, false, 0, 0, false, { warnaCat: s.mobil.warnaCat, kotor: s.mobil.kotor || 0, jenisKotor: s.mobil.jenisKotor || '' });
+      else gambarMotorKu(224, yTanah - 32, s.motorId || 'beat', { kiri: true, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '' }, t);
       gambarKarakterRumah(154, yTanah + 24, 'cowok', t, { skala: 0.58, baju: '#1d4ed8', celana: '#1e293b', label: 'Mekanik' });
       gambarKarakterRumah(308, yTanah + 28, s.gender || 'cewek', t, { skala: 0.56, baju: bajuP, tampilan: tpP, label: s.namaPemain || 'Kamu' });
     } else if (A.jenis === 'mall' || A.jenis === 'rs' || A.jenis === 'taman') {
@@ -6776,8 +6852,8 @@
     var terpal = A ? ((A.jenis === 'muat' && A.u > 0.9) || (A.jenis === 'bongkar' && A.u < 0.1)) : false;
     cx.fillStyle = 'rgba(0,0,0,.22)'; cx.beginPath(); cx.ellipse(xC, yC + 8, 92, 9, 0, 0, Math.PI * 2); cx.fill();
     cx.save(); cx.translate(xC, yC); cx.scale(TR ? 1.12 : 1.45, TR ? 1.12 : 1.45);
-    if (TR) gambarMobil(0, 0, 'truk', G.unitId, false, 0, gp, false, { adaSupir: false, mangkal: MD !== 'inap' });
-    else gambarMobil(0, 0, 'pikap', G.unitId, false, 0, gp, false, { adaSupir: false, mangkal: true, muatBox: boxBak, terpal: terpal });
+    if (TR) gambarMobil(0, 0, 'truk', G.unitId, false, 0, gp, false, { adaSupir: false, mangkal: MD !== 'inap', kotor: (s.mobil && s.mobil.kotor) || 0, jenisKotor: (s.mobil && s.mobil.jenisKotor) || '' });
+    else gambarMobil(0, 0, 'pikap', G.unitId, false, 0, gp, false, { adaSupir: false, mangkal: true, muatBox: boxBak, terpal: terpal, kotor: (s.mobil && s.mobil.kotor) || 0, jenisKotor: (s.mobil && s.mobil.jenisKotor) || '' });
     cx.restore();
     /* kernet (2–3 orang) yang mengangkut dus; supir (pemain) hanya mengawasi */
     var kru = G.kru || [], kx0 = 66, kx1 = xC - 98, tg = G.mode === 'gudang' ? 'gudang' : 'tujuan';
@@ -7364,17 +7440,17 @@
     }
     if (s.mobil) {
       var carStandby = s.ojek && s.ojek.status === 'standby' && s.ojek.mode === 'mobil';
-      gambarMobil(carStandby ? 260 : 80, jalan + (carStandby ? 44 : 38), s.mobil.bentuk, s.mobil.id, !carStandby, 0, gelap(m), false, { warnaCat: s.mobil.warnaCat, adaSupir: !!carStandby, mangkal: !!carStandby, baju: s.warnaBaju });
+      gambarMobil(carStandby ? 260 : 80, jalan + (carStandby ? 44 : 38), s.mobil.bentuk, s.mobil.id, !carStandby, 0, gelap(m), false, { warnaCat: s.mobil.warnaCat, kotor: s.mobil.kotor || 0, jenisKotor: s.mobil.jenisKotor || '', adaSupir: !!carStandby, mangkal: !!carStandby, baju: s.warnaBaju });
     }
     if (motorStandby) {
       /* Motor mangkal menghadap kanan di lajur kiri arah kanan (jalan+24) — 100% seragam dengan Dealer, Garasi, & saat narik! */
       cx.save(); cx.translate(206, jalan + 24); cx.scale(0.76, 0.76);
-      gambarMotorKu(0, 0, s.motorId, { naik: true, hp: true, kiri: false, warnaCat: s.motorWarna, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender }, t);
+      gambarMotorKu(0, 0, s.motorId, { naik: true, hp: true, kiri: false, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '', baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender }, t);
       cx.restore();
       kotakPemainLuar = { x: 172, y: jalan - 44, w: 72, h: 76 };
     } else if (s.motorParkir && !carStandby) {
       cx.save(); cx.translate(296, jalan + 28); cx.scale(0.82, 0.82);
-      gambarMotorKu(0, 0, s.motorParkir, { kiri: true, warnaCat: s.motorWarna }, t);
+      gambarMotorKu(0, 0, s.motorParkir, { kiri: true, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '' }, t);
       cx.restore();
     }
     /* P177 (animasi mangkal): saat standby menunggu order, sopir duduk di bangku warkop sambil main HP & menyeruput kopi; cincin radar memancar dari kendaraan */
