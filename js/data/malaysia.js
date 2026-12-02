@@ -123,10 +123,76 @@
     ])
   };
 
+  var SM = 'Semenanjung Malaysia';
+  var SEMENANJUNG = {
+    my_kl: bangun(SM, 'WP Kuala Lumpur', [
+      ['my_kl_pusat', 'Kuala Lumpur (KLCC)', 3.1390, 101.6869, 'kota', 'KLCC|Bukit Bintang|Chow Kit|Masjid Jamek|Kampung Baru|Bangsar|Cheras|Kepong|Setapak|Titiwangsa|Bukit Jalil'],
+      ['my_kl_wangsa', 'Wangsa Maju & Setiawangsa', 3.2030, 101.7350, 'kota', 'Wangsa Maju|Setiawangsa|Sri Rampai|Melawati|Keramat']
+    ]),
+    my_putrajaya: bangun(SM, 'WP Putrajaya', [
+      ['my_pjy_pusat', 'Putrajaya', 2.9264, 101.6964, 'kota', 'Presint 1|Presint 2|Presint 3|Presint 8|Presint 9|Presint 11|Presint 14|Presint 16|Cyberjaya']
+    ]),
+    my_selangor: bangun(SM, 'Negeri Selangor', [
+      ['my_slg_shahalam', 'Shah Alam & Petaling', 3.0738, 101.5183, 'kota', 'Shah Alam|Subang Jaya|Petaling Jaya|Damansara|Puchong|Sungai Buloh|Setia Alam'],
+      ['my_slg_klang', 'Klang', 3.0449, 101.4456, 'kota', 'Bandar Klang|Port Klang|Meru|Kapar|Bukit Tinggi|Pandamaran'],
+      ['my_slg_gombak', 'Gombak & Rawang', 3.2550, 101.6520, 'kota', 'Batu Caves|Rawang|Selayang|Gombak|Ampang|Ulu Kelang'],
+      ['my_slg_hlangat', 'Hulu Langat (Kajang)', 2.9935, 101.7874, 'kota', 'Kajang|Bangi|Semenyih|Cheras Selatan|Balakong'],
+      ['my_slg_sepang', 'Sepang (KLIA)', 2.7456, 101.7072, 'mulus', 'KLIA|Salak Tinggi|Dengkil|Cyberjaya Selatan|Sungai Pelek'],
+      ['my_slg_kselangor', 'Kuala Selangor & Sabak Bernam', 3.3400, 101.2500, 'mulus', 'Kuala Selangor|Tanjong Karang|Sekinchan|Sungai Besar|Sabak Bernam']
+    ]),
+    my_johor: bangun(SM, 'Negeri Johor', [
+      ['my_jhr_jb', 'Johor Bahru', 1.4927, 103.7414, 'kota', 'Johor Bahru Sentral|Larkin|Skudai|Tampoi|Pasir Gudang|Iskandar Puteri|Gelang Patah|Tebrau|Masai'],
+      ['my_jhr_kulai', 'Kulai & Pontian', 1.6560, 103.6030, 'mulus', 'Kulai|Senai|Kukup|Pontian Kechil|Pekan Nanas'],
+      ['my_jhr_batupahat', 'Batu Pahat & Kluang', 1.8548, 102.9325, 'mulus', 'Batu Pahat|Yong Peng|Parit Raja|Kluang|Simpang Renggam|Ayer Hitam'],
+      ['my_jhr_muar', 'Muar & Segamat', 2.0442, 102.5689, 'mulus', 'Muar|Tangkak|Pagoh|Segamat|Labis'],
+      ['my_jhr_mersing', 'Mersing & Kota Tinggi', 2.4312, 103.8405, 'pesisir', 'Mersing|Endau|Kota Tinggi|Desaru|Pengerang']
+    ]),
+    my_melaka: bangun(SM, 'Negeri Melaka', [
+      ['my_mlk_tengah', 'Melaka Tengah', 2.1896, 102.2501, 'kota', 'Bandar Hilir|Jonker Walk|Ayer Keroh|Batu Berendam|Bukit Baru|Klebang'],
+      ['my_mlk_alorgajah', 'Alor Gajah & Jasin', 2.3804, 102.2089, 'mulus', 'Alor Gajah|Masjid Tanah|Jasin|Merlimau']
+    ]),
+    my_n9: bangun(SM, 'Negeri Sembilan', [
+      ['my_n9_seremban', 'Seremban', 2.7258, 101.9424, 'kota', 'Seremban|Seremban 2|Senawang|Nilai|Mantin'],
+      ['my_n9_pd', 'Port Dickson & Kuala Pilah', 2.5225, 101.7963, 'pesisir', 'Port Dickson|Teluk Kemang|Kuala Pilah|Bahau|Tampin|Rembau']
+    ]),
+    my_perak: bangun(SM, 'Negeri Perak', [
+      ['my_prk_ipoh', 'Ipoh (Kinta)', 4.5975, 101.0901, 'kota', 'Ipoh Bandar|Tambun|Batu Gajah|Kampar|Bercham|Meru Raya'],
+      ['my_prk_taiping', 'Taiping & Kuala Kangsar', 4.8500, 100.7333, 'mulus', 'Taiping|Kamunting|Kuala Kangsar|Parit Buntar|Bagan Serai'],
+      ['my_prk_manjung', 'Manjung & Teluk Intan', 4.1972, 100.6611, 'pesisir', 'Lumut|Sitiawan|Seri Manjung|Pulau Pangkor|Teluk Intan|Tanjung Malim']
+    ]),
+    my_penang: bangun(SM, 'Pulau Pinang', [
+      ['my_png_georgetown', 'George Town (Timur Laut)', 5.4141, 100.3288, 'kota', 'George Town|Komtar|Bayan Lepas|Gelugor|Tanjung Bungah|Batu Ferringhi|Air Itam'],
+      ['my_png_seberang', 'Seberang Perai', 5.3991, 100.3638, 'kota', 'Butterworth|Bukit Mertajam|Perai|Kepala Batas|Nibong Tebal']
+    ]),
+    my_kedah: bangun(SM, 'Negeri Kedah', [
+      ['my_kdh_alorsetar', 'Alor Setar (Kota Setar)', 6.1248, 100.3678, 'kota', 'Alor Setar|Anak Bukit|Kuala Kedah|Jitra|Changlun'],
+      ['my_kdh_sp', 'Sungai Petani & Kulim', 5.6470, 100.4877, 'kota', 'Sungai Petani|Kulim|Baling|Sik|Pendang'],
+      ['my_kdh_langkawi', 'Langkawi', 6.3500, 99.8000, 'pesisir', 'Kuah|Pantai Cenang|Padang Matsirat|Datai']
+    ]),
+    my_perlis: bangun(SM, 'Negeri Perlis', [
+      ['my_pls_kangar', 'Kangar', 6.4414, 100.1986, 'mulus', 'Kangar|Arau|Kuala Perlis|Padang Besar']
+    ]),
+    my_pahang: bangun(SM, 'Negeri Pahang', [
+      ['my_phg_kuantan', 'Kuantan', 3.8077, 103.3260, 'kota', 'Kuantan Bandar|Indera Mahkota|Beserah|Gebeng|Teluk Cempedak|Pekan'],
+      ['my_phg_temerloh', 'Temerloh & Bentong', 3.4506, 102.4176, 'mulus', 'Temerloh|Mentakab|Bentong|Genting Highlands|Raub|Jerantut'],
+      ['my_phg_cameron', 'Cameron Highlands & Rompin', 4.4721, 101.3801, 'perbukitan', 'Tanah Rata|Brinchang|Kuala Lipis|Rompin|Tioman']
+    ]),
+    my_terengganu: bangun(SM, 'Negeri Terengganu', [
+      ['my_trg_kt', 'Kuala Terengganu', 5.3296, 103.1370, 'kota', 'Kuala Terengganu|Kuala Nerus|Gong Badak|Marang|Batu Buruk'],
+      ['my_trg_kemaman', 'Kemaman & Dungun', 4.2333, 103.4167, 'mulus', 'Chukai|Kerteh|Dungun|Besut|Setiu']
+    ]),
+    my_kelantan: bangun(SM, 'Negeri Kelantan', [
+      ['my_kln_kb', 'Kota Bharu', 6.1254, 102.2381, 'kota', 'Kota Bharu|Kubang Kerian|Pengkalan Chepa|Tumpat|Pasir Mas'],
+      ['my_kln_gm', 'Tanah Merah & Gua Musang', 5.8089, 102.1475, 'bergelombang', 'Tanah Merah|Pasir Puteh|Machang|Kuala Krai|Gua Musang']
+    ])
+  };
+
   var PENDUDUK_MY = {
     my_kuching: 700000, my_samarahan: 280000, my_serian: 100000, my_sriaman: 100000, my_betong: 130000, my_sarikei: 130000, my_sibu: 270000,
     my_mukah: 140000, my_kapit: 120000, my_bintulu: 270000, my_miri: 360000, my_limbang: 110000,
-    my_pantaibarat: 1100000, my_kudat: 200000, my_pedalaman: 450000, my_sandakan: 550000, my_tawau: 450000
+    my_pantaibarat: 1100000, my_kudat: 200000, my_pedalaman: 450000, my_sandakan: 550000, my_tawau: 450000,
+    my_kl: 2000000, my_putrajaya: 120000, my_selangor: 7000000, my_johor: 4000000, my_melaka: 1000000, my_n9: 1200000,
+    my_perak: 2500000, my_penang: 1750000, my_kedah: 2150000, my_perlis: 290000, my_pahang: 1600000, my_terengganu: 1200000, my_kelantan: 1800000
   };
   var IBADAH_SARAWAK = {
     my_kch_kuching: ['Masjid Bandaraya Kuching', 'Tua Pek Kong Temple', 'St Joseph\'s Cathedral'],
@@ -139,6 +205,13 @@
     my_twu_tawau: ['Masjid Al-Kauthar Tawau']
   };
 
+  var IBADAH_SEMENANJUNG = {
+    my_kl_pusat: ['Masjid Negara Kuala Lumpur', 'Masjid Jamek Sultan Abdul Samad', 'Batu Caves'],
+    my_pjy_pusat: ['Masjid Putra Putrajaya', 'Masjid Tuanku Mizan Zainal Abidin'],
+    my_jhr_jb: ['Masjid Sultan Abu Bakar Johor Bahru'],
+    my_png_georgetown: ['Masjid Kapitan Keling', 'Kek Lok Si Temple']
+  };
+
   function daftar(id, nama, data, masjid, penduduk) {
     var a = [id, nama, data, null, masjid, { luarNegeri: true, negara: 'my', penduduk: penduduk }];
     if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, a);
@@ -146,4 +219,5 @@
   }
   daftar('sarawak', 'Sarawak (Malaysia)', SARAWAK, IBADAH_SARAWAK, PENDUDUK_MY);
   daftar('sabah', 'Sabah (Malaysia)', SABAH, IBADAH_SABAH, PENDUDUK_MY);
+  daftar('semenanjung', 'Semenanjung (Malaysia)', SEMENANJUNG, IBADAH_SEMENANJUNG, PENDUDUK_MY);
 })(typeof window !== 'undefined' ? window : this);

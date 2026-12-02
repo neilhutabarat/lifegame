@@ -1746,11 +1746,12 @@
       if (rw.michatDaftar.length > 80) rw.michatDaftar.length = 80;
     }
 
-    /* P86 (Fix #8): Bar Kebersihan/Mandi — Jual jasa MiChat -> 0%; HB pasangan/teman -> turun dinamis 20–50% */
+    /* P86 (Fix #8): Bar Kebersihan/Mandi — Jual jasa MiChat -> 0%; HB pasangan resmi (Istri/Suami) -> tidak turun; selain itu turun dinamis 20–50% */
+    var isPasanganResmi = !isJasaJual && (!!(partner && (adalahPasangan(partner) || partner.peran === 'Istri' || partner.peran === 'Suami')) || opsi.sumber === 'pasangan');
     if (S.diri) {
       if (isJasaJual) {
         S.diri.kebersihan = 0;
-      } else {
+      } else if (!isPasanganResmi) {
         var turunMandi = 20 + Math.floor(Math.random() * 19) + (opsi.isLong ? 12 : 0);
         turunMandi = Math.max(20, Math.min(50, turunMandi));
         S.diri.kebersihan = Math.max(0, Math.round((S.diri.kebersihan == null ? 80 : S.diri.kebersihan) - turunMandi));

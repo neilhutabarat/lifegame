@@ -2575,7 +2575,7 @@
     return html + energiHtml +
       segTab('makanCara', [['warung', '🏪 Makan di Warung (Tunai)'], ['gofood', '🛵 Pesan GoFood (+Ongkir)']], caraM) +
       '<div class="cat-strip">' +
-      '<button type="button" class="' + (S.autoMakanMinum ? 'pilih' : '') + '" data-aksi="autoMakan:1">' + (S.autoMakanMinum ? '✓ Auto Makan' : 'Auto Makan') + '</button>' +
+      '<button type="button" class="' + (S.autoMakanMinum ? 'pilih' : '') + '" data-aksi="autoMakan:1">' + (S.autoMakanMinum ? '✓ Auto Makan & Minum' : 'Auto Makan & Minum') + '</button>' +
       (d.posisi === 'kos' && rtAktif ? '<button type="button" class="pilih" data-aksi="makanRumah:1">🏠 Makan Rumah (Gratis)</button>' : '') +
       '<button type="button" data-aksi="minumAir:1">' + (DIRI.punya(S, 'dispenser') && d.posisi === 'kos' ? '💧 Dispenser' : '💧 Air Mineral') + '</button>' +
       '<button type="button" data-app="pasarpokok">🛒 Dapur Rumah</button></div>' +
@@ -7457,7 +7457,7 @@
         kartuAksi('makan:air', '💧', 'Minum Air', 'Segarkan haus dengan cepat', false) +
         (diKos ? kartuAksi('tidurMalam:1', '🛏️', 'Tidur Malam', bolehTdr ? 'Pulihkan stamina di ranjang' : 'Baru bisa mulai pukul 21.00', bolehTdr)
                : kartuAksi('pulang:1', '🏠', 'Pulang ke ' + DIRI.tempat(S), 'Kembali istirahat di tempat tinggal', false)) +
-        kartuAksi('autoMakan:1', S.autoMakanMinum ? '✅' : '🍱', S.autoMakanMinum ? 'Auto Makan: Aktif' : 'Auto Makan: Mati', 'Otomatis makan saat lapar', !!S.autoMakanMinum) +
+        kartuAksi('autoMakan:1', S.autoMakanMinum ? '✅' : '🍱', S.autoMakanMinum ? 'Auto Makan & Minum: Aktif' : 'Auto Makan & Minum: Mati', 'Otomatis makan & minum saat lapar/haus', !!S.autoMakanMinum) +
       '</div>' +
       '<h3 class="subjudul">👗 Penampilan & Santai</h3>' +
       '<div class="grid-2">' +
@@ -7840,7 +7840,7 @@
       }
       tombol.push(['app:makan', '🍽️ Makan'], ['lemari:1', '👗 Lemari'], ['bensinHud:1', '⛽ Isi BBM']);
       if (DIRI.totalBatangRokok && DIRI.totalBatangRokok(S) > 0) tombol.push(['merokok:1', '🚬 Rokok (' + DIRI.totalBatangRokok(S) + ')']);
-      tombol.push(['wargaSekitar:1', '👥 Orang Sekitar'], ['app:hobi', '🎯 Hobi'], ['autoMakan:1', S.autoMakanMinum ? '✓ Auto Makan' : 'Auto Makan']);
+      tombol.push(['wargaSekitar:1', '👥 Orang Sekitar'], ['app:hobi', '🎯 Hobi'], ['autoMakan:1', S.autoMakanMinum ? '✓ Auto Makan & Minum' : 'Auto Makan & Minum']);
       if (sedangTunggu) {
         tombol.push(['hiburan:youtube', S.hiburan ? '✓ Relax aktif' : '😌 Relax']);
       }
@@ -7864,7 +7864,7 @@
     }
     tombol.push(['tidurMalam:1', '😴 Tidur']);
     if (DIRI.totalBatangRokok && DIRI.totalBatangRokok(S) > 0) tombol.push(['merokok:1', '🚬 Rokok (' + DIRI.totalBatangRokok(S) + ')']);
-    tombol.push(['app:hobi', '🎯 Akhir Pekan'], ['autoMakan:1', S.autoMakanMinum ? '✓ Auto Makan' : 'Auto Makan']);
+    tombol.push(['app:hobi', '🎯 Akhir Pekan'], ['autoMakan:1', S.autoMakanMinum ? '✓ Auto Makan & Minum' : 'Auto Makan & Minum']);
     lain.push(['istirahat:olahraga', '🏃 Olahraga']);
     if ((S.diri.hb || 0) >= 15) lain.push(['meTime:1', 'Me time']);
     if (rtAktif) lain.push(['makanRumah:1', 'Makan Rumah']);
@@ -9112,7 +9112,7 @@
       '<h3 class="subjudul">Aksi Cepat Makan & Minum</h3><div class="grid-2">' +
       '<div class="kartu-item"><div><span class="ki-tag milik">Warung & GoFood</span><b>🍽️ Pesan Makan</b><small>Pilih menu makanan & minuman lengkap</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-diri="app:makan">Buka Menu</button></div></div>' +
       '<div class="kartu-item"><div><span class="ki-tag">Hidrasi Cepat</span><b>💧 Minum Air</b><small>' + (!diKedai && DIRI.punya(S, 'dispenser') ? 'Gratis dari dispenser rumah' : 'Segarkan dahaga cepat') + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-diri="makan:air">Minum</button></div></div>' +
-      '<div class="kartu-item"><div><span class="ki-tag' + (S.autoMakanMinum ? ' milik' : '') + '">' + (S.autoMakanMinum ? 'Aktif ✓' : 'Otomatis') + '</span><b>🤖 Auto Makan</b><small>Makan/minum otomatis saat &lt;40%, pilih menu sampai penuh</small></div><div class="ki-aksi"><button type="button" class="chip-tombol' + (S.autoMakanMinum ? ' pilih' : '') + '" data-diri="autoMakan:1">' + (S.autoMakanMinum ? 'Matikan' : 'Aktifkan') + '</button></div></div>' +
+      '<div class="kartu-item"><div><span class="ki-tag' + (S.autoMakanMinum ? ' milik' : '') + '">' + (S.autoMakanMinum ? 'Aktif ✓' : 'Otomatis') + '</span><b>🤖 Auto Makan & Minum</b><small>Makan/minum otomatis saat &lt;40%, pilih menu sampai penuh</small></div><div class="ki-aksi"><button type="button" class="chip-tombol' + (S.autoMakanMinum ? ' pilih' : '') + '" data-diri="autoMakan:1">' + (S.autoMakanMinum ? 'Matikan' : 'Aktifkan') + '</button></div></div>' +
       (rtAktif && !diKedai
         ? '<div class="kartu-item"><div><span class="ki-tag milik">Gratis</span><b>🏠 Makan di Rumah</b><small>Stok dapur rumah tangga tersedia</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-diri="makanRumah:1">Makan</button></div></div>'
         : bisaMasak

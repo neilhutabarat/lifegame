@@ -97,7 +97,7 @@
     sg_novena: ['Church of Saints Peter and Paul'], sg_museum: ['St Andrew\'s Cathedral'], sg_bishan: ['Kong Meng San Phor Kark See Monastery']
   };
 
-  var PROV_OPSI = { luarNegeri: true, penduduk: PENDUDUK_SG };
+  var PROV_OPSI = { luarNegeri: true, negara: 'sg', penduduk: PENDUDUK_SG };
   if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) {
     g.KK_WILAYAH.daftarProvinsi('singapura', 'Singapura', SINGAPURA, null, IBADAH_SG, PROV_OPSI);
   } else {
