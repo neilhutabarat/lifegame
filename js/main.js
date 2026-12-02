@@ -1191,7 +1191,8 @@
       '<button type="button" class="chip-tombol pilih" data-simpan-nama>✅ Simpan Profil & Identitas</button></div></details>' +
       '<h3 class="subjudul">💾 Simpan & Muat Game (5 Slot)</h3>' +
       renderDaftarSlot('atur') +
-      '<div style="margin-top:6px"><button type="button" class="aksi kecil" data-ke-portal="1">🏠 Kembali ke Portal Utama</button></div>' +
+      '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="aksi kecil" style="flex:1" data-ke-portal="1">🏠 Kembali ke Portal Utama</button>' +
+      '<button type="button" class="chip-tombol pilih" data-aksi="bukaRedeem:1">🎁 Kode Redeem</button></div>' +
       '<h3 class="subjudul">Tampilan & Panduan</h3>' +
       '<div class="atur-baris"><div><b>⚡ Mode Performa Layar</b><span>Auto mengikuti layar 120Hz/90Hz agar animasi super mulus</span></div><div><button type="button" class="chip-tombol' + (S.fpsMode !== '60' ? ' pilih' : '') + '" data-fps="toggle">' + (S.fpsMode === '60' ? 'Hemat 60Hz' : 'Auto 120Hz') + '</button></div></div>' +
       '<div class="atur-baris"><div><b>📖 Panduan Permainan</b><span>Lihat kembali tutorial dasar cara bermain</span></div><div><button type="button" class="chip-tombol" data-tut="0">Buka Tutorial</button></div></div>' +
@@ -1428,7 +1429,7 @@
       '<div class="saldo-ringkas">' +
       '<div class="saldo-besar"><small>Rekening Utama</small><b>' + rupiah(S.bank.saldo) + '</b></div>' +
       '<div class="saldo-besar" style="background:#5e35b1"><small>Tabungan Khusus</small><b>' + rupiah(S.bank.tabunganGaji || 0) + '</b></div></div>' +
-      segTab('bankTab', [['tunai', '💵 Tunai'], ['tabungan', '🏦 Tabungan'], ['kredit', '💳 KK & KUR'], ['mutasi', '📜 Mutasi']], tabB) + pesanApp();
+      segTab('bankTab', [['tunai', '💵 Tunai'], ['tabungan', '🏦 Tabungan'], ['kredit', '💳 KK & KUR'], ['mutasi', '📜 Mutasi'], ['redeem', '🎁 Redeem']], tabB) + pesanApp();
     if (tabB === 'tunai') {
       html += '<h3 class="subjudul">Tarik Tunai ke Dompet Pribadi (Dompet: ' + rupiah(UANG.dompet(S)) + ')</h3>' +
         tombolNominalGrid('tarikDompet', NOMINAL_TARIK) +
@@ -1453,6 +1454,18 @@
         baris('Biaya admin bulanan', b.admin ? rupiah(b.admin) : 'Gratis') +
         baris('Transfer antarbank', b.gratisTransfer ? 'Gratis ' + Math.max(0, b.gratisTransfer - S.bank.transferBulanIni) + '× lagi' : rupiah(N.biFast) + ' (BI-FAST)') +
         baris('Batas transfer harian', b.batasTransfer ? rupiah(b.batasTransfer) : 'Tanpa batas') + '</ul>';
+    } else if (tabB === 'redeem') {
+      var rdUsed = S.redeemDipakai || {};
+      var daftarRd = Object.keys(rdUsed);
+      html += '<div class="kartu-item" style="margin-bottom:10px"><div style="width:100%"><b>🎁 Tukarkan Kode Redeem</b>' +
+        '<small style="display:block;margin:3px 0 8px">Masukkan kode redeem resmi untuk klaim uang cash langsung ke dompet atau bonus lainnya (1× per save).</small>' +
+        '<div style="display:flex;gap:6px;align-items:center">' +
+          '<input id="in-kode-redeem" class="input-teks" type="text" maxlength="24" placeholder="Ketik kode (misal: CASH350JT)" style="flex:1;text-transform:uppercase;font-weight:800">' +
+          '<button type="button" class="chip-tombol pilih" data-aksi="klaimRedeem:1">🎁 Klaim</button>' +
+        '</div>' +
+        '<small style="display:block;margin-top:8px;color:#0f766e;font-weight:700">💡 Kode aktif saat ini: <b>CASH350JT</b> (Cash Rp350.000.000 ke dompet)</small>' +
+        '</div></div>' +
+        (daftarRd.length ? '<h3 class="subjudul">✅ Kode Sudah Diklaim</h3><ul class="daftar angka">' + daftarRd.map(function (kd) { return baris('<b>' + esc(kd) + '</b>', 'Sudah dipakai ✓'); }).join('') + '</ul>' : '');
     } else {
       html += '<h3 class="subjudul">Mutasi Terakhir (' + Math.min(20, S.bank.mutasi.length) + ')</h3><ul class="daftar angka">' + (S.bank.mutasi.length ? S.bank.mutasi.slice(0, 20).map(function (m) {
         return baris(esc(m.ket) + '<small>' + namaTanggal(m.n) + '</small>', (m.jml < 0 ? '−' : '+') + rupiah(Math.abs(m.jml)), m.jml < 0 ? 'keluar' : 'masuk');
@@ -6385,6 +6398,29 @@
     else if (nama === 'daftarOjol') hasilAksi(ANTAR.daftar(S, nilai), 'Pendaftaran dikirim. Verifikasi sekitar 3 hari.');
     else if (nama === 'putusOjol') hasilAksi(ANTAR.putus(S, nilai), 'Kerjasama mitra pesan-antar resmi diputus.');
     else if (nama === 'bankTab') { app.bankTab = nilai; app.pesan = ''; }
+    else if (nama === 'bukaRedeem') { app.bankTab = 'redeem'; app.pesan = ''; return bukaHP('bank'); }
+    else if (nama === 'klaimRedeem') {
+      var kdIn = (($('in-kode-redeem') && $('in-kode-redeem').value) || nilai || '').trim().toUpperCase();
+      if (!kdIn || kdIn === '1') { hasilAksi('Masukkan kode redeem terlebih dahulu.'); return bukaHP('bank'); }
+      S.redeemDipakai = S.redeemDipakai || {};
+      if (S.redeemDipakai[kdIn]) { hasilAksi('Kode "' + kdIn + '" sudah pernah diklaim di save ini.'); return bukaHP('bank'); }
+      var KODE_REDEEM = {
+        CASH350JT: { jenis: 'cash', jumlah: 350000000, ket: '🎉 Kode Redeem CASH350JT berhasil! Uang cash +Rp350.000.000 masuk ke dompet!' },
+        BONUS100JT: { jenis: 'cash', jumlah: 100000000, ket: '🎉 Kode Redeem BONUS100JT berhasil! Uang cash +Rp100.000.000 masuk ke dompet!' },
+        STAMINA100: { jenis: 'stamina', ket: '⚡ Kode Redeem STAMINA100 berhasil! Stamina & kesehatan pulih 100%!' }
+      };
+      var rd = KODE_REDEEM[kdIn];
+      if (!rd) { hasilAksi('Kode redeem "' + kdIn + '" tidak valid atau sudah kedaluwarsa.'); return bukaHP('bank'); }
+      S.redeemDipakai[kdIn] = S.hari || 1;
+      if (rd.jenis === 'cash') {
+        if (UANG && UANG.tambahDompet) UANG.tambahDompet(S, rd.jumlah, 'Kode Redeem ' + kdIn);
+        else { S.uang = S.uang || {}; S.uang.dompet = (S.uang.dompet || 0) + rd.jumlah; }
+      } else if (rd.jenis === 'stamina' && S.diri) {
+        S.diri.stamina = KK_STAMINA_MAKS ? KK_STAMINA_MAKS(S) : 100;
+        S.diri.kesehatan = 100;
+      }
+      hasilAksi(true, rd.ket);
+    }
     else if (nama === 'kelTab') { app.kelTab = nilai; app.pesan = ''; }
     else if (nama === 'isiTabGaji') hasilAksi(UANG.isiTabunganGaji(S, v === Infinity ? 'semua' : v), 'Dana berhasil disimpan ke Tabungan Khusus (aman, tidak tertarik otomatis).');
     else if (nama === 'tarikTabGaji') hasilAksi(UANG.tarikTabunganGaji(S, v === Infinity ? 'semua' : v), 'Dana berhasil ditarik dari Tabungan Khusus ke rekening utama.');
