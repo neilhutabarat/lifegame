@@ -1495,9 +1495,33 @@
     }
     return html + '<p class="catatan">PayLater bisa dipilih pada Konfirmasi Pembayaran (tenor 1, 3, 6, atau 12 bulan) di Toko HP, Toko Online, Mall, hingga Toko Game.</p>';
   }
+  function potongKatalog(list, keyHal, perHal) {
+    var q = String(app.tokoCari || '').trim().toLowerCase();
+    var filtered = q ? list.filter(function (x) {
+      return (String(x.nama || '') + ' ' + String(x.merek || '') + ' ' + String(x.ket || '') + ' ' + String(x.kat || '')).toLowerCase().indexOf(q) >= 0;
+    }) : list;
+    var p = perHal || 20;
+    var maxH = Math.max(0, Math.ceil(filtered.length / p) - 1);
+    var hal = Math.max(0, Math.min(maxH, +(app[keyHal] || 0)));
+    app[keyHal] = hal;
+    var slice = filtered.slice(hal * p, (hal + 1) * p);
+    var bar = '<div style="display:flex;gap:6px;align-items:center;margin:0 0 6px">' +
+      '<input id="in-toko-cari" class="input-teks" type="search" placeholder="🔍 Cari nama atau merk produk..." value="' + esc(app.tokoCari || '') + '" style="flex:1;margin:0;padding:7px 10px;font-size:12.5px">' +
+      (app.tokoCari ? '<button type="button" class="chip-tombol" data-aksi="tokoCariReset:1">✕</button>' : '') +
+      '</div>';
+    if (filtered.length > p) {
+      bar += '<div class="pager-bar"><span>Menampilkan ' + (hal * p + 1) + '–' + Math.min(filtered.length, (hal + 1) * p) + ' dari ' + filtered.length + ' produk (Hal ' + (hal + 1) + '/' + (maxH + 1) + ')</span>' +
+        '<div style="display:flex;gap:4px">' +
+        '<button type="button" class="chip-tombol" data-aksi="tokoHal:' + keyHal + '|' + Math.max(0, hal - 1) + '"' + (hal <= 0 ? ' disabled' : '') + '>‹ Prev</button>' +
+        '<button type="button" class="chip-tombol" data-aksi="tokoHal:' + keyHal + '|' + Math.min(maxH, hal + 1) + '"' + (hal >= maxH ? ' disabled' : '') + '>Next ›</button></div></div>';
+    }
+    return { items: slice, total: filtered.length, bar: bar };
+  }
   function renderDaftarFashion(katList, judulSub, backAksi) {
     HIDUP.siapkan(S);
-    var items = HIDUP.PAKAIAN.filter(function (p) { return !katList || katList.indexOf(p.kat || 'lokal') >= 0; });
+    var itemsAll = HIDUP.PAKAIAN.filter(function (p) { return !katList || katList.indexOf(p.kat || 'lokal') >= 0; });
+    var pgF = potongKatalog(itemsAll, 'halFashion', 20);
+    var items = pgF.items;
     var itemCoba = app.cobaFashionId ? HIDUP.PAKAIAN.filter(function (x) { return x.id === app.cobaFashionId; })[0] : null;
     var prevBox = '<div class="karakter-preview sticky-prev" style="align-items:center">' +
       '<canvas id="cv-fashion-prev" width="160" height="200" style="width:86px;height:108px;border-radius:12px;background:#e8cfa9;flex-shrink:0;border:1px solid rgba(0,0,0,.14)"></canvas>' +
@@ -1507,8 +1531,8 @@
           '<div class="chip-baris" style="margin-top:6px"><button type="button" class="chip-tombol pilih" data-aksi="beliPakaian:' + itemCoba.id + '">🛍️ Beli Sekarang</button><button type="button" class="chip-tombol" data-aksi="cobaFashion:">Batal</button></div>'
         : '<b>🧍 Preview Karaktermu (Karisma Fashion +' + (HIDUP.karismaFashion ? HIDUP.karismaFashion(S) : 0) + ')</b><small>Ketuk <b>👁️ Coba</b> untuk melihat baju/celana di tubuh karaktermu sebelum membeli!</small>') +
       '</div></div>';
-    return kepalaSub(judulSub, items.length + ' produk resmi · Sinkron otomatis ke Lemari', backAksi) + pesanApp() + prevBox +
-      '<div class="grid-2">' + items.map(function (p) {
+    return kepalaSub(judulSub, itemsAll.length + ' produk resmi · Sinkron otomatis ke Lemari', backAksi) + pesanApp() + prevBox + pgF.bar +
+      (items.length ? '<div class="grid-2">' + items.map(function (p) {
         var punya = !!(S.pakaian.milik && S.pakaian.milik[p.id]);
         var pakai = (p.jenis === 'sepatu' ? S.pakaian.pakaiSepatu === p.id : p.jenis === 'bawahan' ? S.pakaian.pakaiBawahan === p.id : S.pakaian.pakai === p.id);
         var jnsLbl = p.jenis === 'sepatu' ? '👟 Sepatu' : p.jenis === 'bawahan' ? '👖 Bawahan' : '👕 Atasan';
@@ -1518,7 +1542,7 @@
           '<div class="ki-aksi">' + (pakai ? '<small>Sedang dipakai ✓</small>' : punya ? '<button type="button" class="chip-tombol pilih" data-aksi="pakaiBaju:' + p.id + '">Pakai</button>' :
             (p.jenis !== 'sepatu' ? '<button type="button" class="chip-tombol" data-aksi="cobaFashion:' + p.id + '">👁️ Coba</button>' : '') +
             '<button type="button" class="chip-tombol pilih" data-aksi="beliPakaian:' + p.id + '">Beli</button>') + '</div></div>';
-      }).join('') + '</div>';
+      }).join('') + '</div>' : '<p class="catatan">Tidak ada produk yang cocok dengan pencarian.</p>');
   }
   function layarHobiKonten(backTarget) {
     var dow = KAL.tgl(S.hari).dow, akhirPekan = dow === 0 || dow === 6;
@@ -3115,23 +3139,28 @@
     var tKiniHp = KAL.tgl(S.hari), thnKini = tKiniHp.y, blnKini = tKiniHp.m;
 
     if (menuT === 'utama') {
-      return kepalaApp('🛒 Toko Online', tk ? ('Promo ' + tk + ' (−' + Math.round(dsk * 100) + '%) · Pilih Kategori Toko') : 'Pilih Toko Resmi di Dalam Marketplace') + pesanApp() +
+      var cntTabLap = N.daftarGadget.filter(function (g) { return g.jenis !== 'hp'; }).length;
+      var cntChg = (N.daftarCharger || []).length;
+      var cntPb = (N.daftarPowerBank || []).length;
+      var cntRmh = (N.barangRumah || []).length;
+      var cntFsh = (HIDUP && HIDUP.PAKAIAN) ? HIDUP.PAKAIAN.length : 0;
+      return kepalaApp('🛒 Toko Online', tk ? ('Promo ' + tk + ' (−' + Math.round(dsk * 100) + '%) · Pilih Kategori Toko') : 'Ribuan Produk Resmi di Dalam Marketplace') + pesanApp() +
         '<div class="kartu-hero" style="background:linear-gradient(135deg,#15803d,#22c55e)"><small>Tokopedia & Shopee · ' + (tk ? ('🎉 DISKON ' + tk + ' (−' + Math.round(dsk * 100) + '%)') : 'Bisa Transfer, Dompet, KK & PayLater') + '</small><b>Pilih Toko / Gerai Resmi</b></div>' +
         '<div class="subapk-grup">📱 Gadget, HP & Aksesoris</div>' +
         '<div class="subapk-grid">' +
         kartuSubApk({ aksi: 'tokoMenu:hp', warna: '#2563eb', ikon: '📱', nama: 'Toko HP', sub: '14 Brand · Tahun Ini/Lalu' }) +
         kartuSubApk({ aksi: 'tokoMenu:second', warna: '#0284c7', ikon: '♻️', nama: 'Toko HP Bekas', sub: '100 Unit Acak / Hari', badge: '100', badgeHijau: true }) +
-        kartuSubApk({ aksi: 'tokoMenu:tablap', warna: '#4f46e5', ikon: '💻', nama: 'Laptop & Tablet', sub: 'iPad · MacBook · ROG' }) +
-        kartuSubApk({ aksi: 'tokoMenu:charger', warna: '#d97706', ikon: '🔌', nama: 'Toko Charger', sub: 'Original & GaN 10–120W' }) +
-        kartuSubApk({ aksi: 'tokoMenu:pb', warna: '#059669', ikon: '🔋', nama: 'Power Bank', sub: '5.000–256.000 mAh' }) +
+        kartuSubApk({ aksi: 'tokoMenu:tablap', warna: '#4f46e5', ikon: '💻', nama: 'Laptop & Tablet', sub: 'iPad · MacBook · ROG · PC', badge: String(cntTabLap) }) +
+        kartuSubApk({ aksi: 'tokoMenu:charger', warna: '#d97706', ikon: '🔌', nama: 'Toko Charger', sub: 'Original & GaN 10–140W', badge: String(cntChg) }) +
+        kartuSubApk({ aksi: 'tokoMenu:pb', warna: '#059669', ikon: '🔋', nama: 'Power Bank', sub: '5.000–256.000 mAh', badge: String(cntPb) }) +
         kartuSubApk({ aksi: 'tokoMenu:pulsa', warna: '#1e88e5', ikon: '📶', nama: 'Pulsa & Kuota', sub: 'Semua Operator Seluler' }) +
         kartuSubApk({ aksi: 'tokoMenu:wifi', warna: '#dc2626', ikon: '📡', nama: 'Instalasi WiFi', sub: 'IndiHome · Biznet · ICONNET', badge: S.rumah && S.rumah.wifi ? 'ON' : '', badgeHijau: true }) +
         '</div>' +
         '<div class="subapk-grup">🏠 Rumah, Baju, Game & Listrik</div>' +
         '<div class="subapk-grid">' +
-        kartuSubApk({ aksi: 'tokoMenu:rumah', warna: '#8a5a2b', ikon: '🛋️', nama: 'Toko Furniture', sub: 'TV · AC · Kulkas · Kasur' }) +
-        kartuSubApk({ aksi: 'tokoMenu:fashion', warna: '#ec407a', ikon: '👕', nama: 'Toko Baju & Sepatu', sub: 'Lokal · Global · Luxury' }) +
-        kartuSubApk({ aksi: 'bukaGameDari:toko', warna: '#00439c', ikon: '🎮', nama: 'Toko Game', sub: '300 Game PS1–PS5 & PC' }) +
+        kartuSubApk({ aksi: 'tokoMenu:rumah', warna: '#8a5a2b', ikon: '🛋️', nama: 'Toko Furniture', sub: 'TV · AC · Kulkas · Kasur', badge: String(cntRmh) }) +
+        kartuSubApk({ aksi: 'tokoMenu:fashion', warna: '#ec407a', ikon: '👕', nama: 'Toko Baju & Sepatu', sub: 'Lokal · Global · Luxury', badge: String(cntFsh) }) +
+        kartuSubApk({ aksi: 'bukaGameDari:toko', warna: '#00439c', ikon: '🎮', nama: 'Toko Game', sub: '300 Game PS1–PS5 & PC', badge: '300' }) +
         kartuSubApk({ aksi: 'bukaPlnDari:toko', warna: '#00a2e9', ikon: '⚡', nama: 'Toko Listrik PLN', sub: 'Token & Tambah Daya', badge: S.rumah.padam ? '!' : '' }) +
         '</div>';
     }
@@ -3331,10 +3360,11 @@
               '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="instalGudang:' + esc(gid) + '">🛠️ Instal</button></div></div>';
           }).join('') + '</div></div>';
       }
-      return kepalaSub('🛋️ Toko Furniture & Elektronik Rumah', tk ? ('Promo ' + tk + ' (−' + Math.round(dsk * 100) + '%)') : 'TV · Kulkas · AC · Kasur · Perabotan (Bisa Instal & Copot)', 'aksi:tokoMenu:utama') +
+      var pgRmh = potongKatalog(daftarB, 'halRumah', 20);
+      return kepalaSub('🛋️ Toko Furniture & Elektronik Rumah', tk ? ('Promo ' + tk + ' (−' + Math.round(dsk * 100) + '%)') : (daftarB.length + ' produk resmi · Bisa Instal & Copot'), 'aksi:tokoMenu:utama') +
         segTab('tokoTab', [['tokopedia', '🟢 Tokopedia'], ['shopee', '🟠 Shopee']], toko) +
-        catStrip('tokoKat', katAda.map(function (c) { return [c.id, c.nama]; }), kat) + pesanApp() + htmlGudang +
-        '<div class="grid-2">' + daftarB.map(function (b) {
+        catStrip('tokoKat', katAda.map(function (c) { return [c.id, c.nama]; }), kat) + pesanApp() + htmlGudang + pgRmh.bar +
+        (pgRmh.items.length ? '<div class="grid-2">' + pgRmh.items.map(function (b) {
           var punya = !!S.rumah.barang[b.id], diGudang = !!(S.gudangFurniture && S.gudangFurniture[b.id]), hAsli = b.harga, hPromo = DIRI.hargaToko(S, b, toko);
           var hJual = punya ? DIRI.nilaiJualBarang(S, b.id) : 0;
           return '<div class="kartu-item' + (b.rumah && !diRumah ? ' redup' : '') + '"><div>' +
@@ -3345,15 +3375,16 @@
             '<div class="ki-aksi">' + (!punya && !diGudang || b.banyak ? '<button type="button" class="chip-tombol pilih" data-aksi="barang:' + b.id + '-' + toko + '">Bank</button><button type="button" class="chip-tombol" data-aksi="barangDompet:' + b.id + '-' + toko + '">Tunai</button><button type="button" class="chip-tombol" data-aksi="barangKk:' + b.id + '-' + toko + '">KK</button>' : '') +
             (diGudang && !punya ? '<button type="button" class="chip-tombol pilih" data-aksi="instalGudang:' + b.id + '">🛠️ Instal</button>' : '') +
             (punya ? '<button type="button" class="chip-tombol" data-aksi="uninstalBarang:' + b.id + '">📦 Copot</button><button type="button" class="chip-tombol bahaya-kecil" data-aksi="jualBarang:' + b.id + '">Jual ' + rupiahPendek(hJual) + '</button>' : '') + '</div></div>';
-        }).join('') + '</div>';
+        }).join('') + '</div>' : '<p class="catatan">Tidak ada produk yang cocok dengan pencarian.</p>');
     }
 
     if (menuT === 'pb') {
       var pbListT = DIRI.pbDipakaiList ? DIRI.pbDipakaiList(S) : [];
       var pbMilikAll = (S.hp && S.hp.pbMilik) || {};
       var pbKeysAll = Object.keys(pbMilikAll);
-      return kepalaSub('🔋 Toko Power Bank', pbListT.length + '/5 aktif dipakai · Bisa beli model sama berkali-kali', 'aksi:tokoMenu:utama') + pesanApp() +
-        '<div class="grid-2">' + (N.daftarPowerBank || []).map(function (pb) {
+      var pgPb = potongKatalog(N.daftarPowerBank || [], 'halPb', 20);
+      return kepalaSub('🔋 Toko Power Bank', (N.daftarPowerBank || []).length + ' produk · ' + pbListT.length + '/5 aktif dipakai', 'aksi:tokoMenu:utama') + pesanApp() + pgPb.bar +
+        (pgPb.items.length ? '<div class="grid-2">' + pgPb.items.map(function (pb) {
         var unitSama = pbKeysAll.filter(function (k) { return (DIRI.pbBaseId ? DIRI.pbBaseId(k) : k.replace(/#\d+$/, '')) === pb.id; });
         var jmlPunya = unitSama.length;
         var aktAda = unitSama.some(function (k) { return pbListT.indexOf(k) >= 0; });
@@ -3364,17 +3395,18 @@
             '<button type="button" class="chip-tombol pilih" data-aksi="beliPb:' + pb.id + '-bank">' + (jmlPunya > 0 ? '+ Beli Lagi' : 'Beli') + '</button>' +
             '<button type="button" class="chip-tombol" data-aksi="beliPb:' + pb.id + '-kk">KK</button>' +
           '</div></div>';
-      }).join('') + '</div>';
+      }).join('') + '</div>' : '<p class="catatan">Tidak ada Power Bank yang cocok dengan pencarian.</p>');
     }
 
     if (menuT === 'charger') {
       if (DIRI.siapkanCharger) DIRI.siapkanCharger(S);
       var pFilt = app.chargerPort || 'semua';
       var listCh = (N.daftarCharger || []).filter(function (c) { return pFilt === 'semua' || c.port === pFilt; });
+      var pgCh = potongKatalog(listCh, 'halCharger', 20);
       var hmC = DIRI.hpAktif(S), pHpAkt = DIRI.portHp ? DIRI.portHp(hmC) : 'typec';
-      return kepalaSub('🔌 Toko Charger & Kabel', 'HP aktif: ' + DIRI.labelPort(pHpAkt) + ' (maks ' + hmC.watt + 'W)', 'aksi:tokoMenu:utama') +
-        catStrip('chargerPort', [['semua', 'Semua Port'], ['typec', '🔌 Type-C'], ['lightning', '⚡ Lightning (iPhone ≤14)'], ['microusb', '🔋 Micro-USB']], pFilt) + pesanApp() +
-        '<div class="grid-2">' + listCh.map(function (c) {
+      return kepalaSub('🔌 Toko Charger & Kabel', listCh.length + ' produk · HP aktif: ' + DIRI.labelPort(pHpAkt) + ' (maks ' + hmC.watt + 'W)', 'aksi:tokoMenu:utama') +
+        catStrip('chargerPort', [['semua', 'Semua Port'], ['typec', '🔌 Type-C'], ['lightning', '⚡ Lightning (iPhone ≤14)'], ['microusb', '🔋 Micro-USB']], pFilt) + pesanApp() + pgCh.bar +
+        (pgCh.items.length ? '<div class="grid-2">' + pgCh.items.map(function (c) {
           var milikC = !!(S.hp && S.hp.chargerMilik && S.hp.chargerMilik[c.id]);
           var aktC = S.hp && S.hp.chargerAktif === c.id;
           return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag' + (c.asli ? ' milik' : '') + '">' + (c.asli ? 'Original' : '3rd-Party') + ' · ' + c.watt + 'W</span>' + (aktC ? '<span class="ki-tag promo">Dipakai</span>' : milikC ? '<span class="ki-tag milik">Punya</span>' : '') + '</div>' +
@@ -3382,19 +3414,23 @@
             '<div class="ki-aksi">' + (milikC
               ? (!aktC ? '<button type="button" class="chip-tombol pilih" data-aksi="pakaiCharger:' + c.id + '">Pakai</button>' : '<small>Aktif ✓</small>') + '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="jualCharger:' + c.id + '">Jual</button>'
               : '<button type="button" class="chip-tombol pilih" data-aksi="beliCharger:' + c.id + '-bank">Beli</button><button type="button" class="chip-tombol" data-aksi="beliCharger:' + c.id + '-dompet">Tunai</button>') + '</div></div>';
-        }).join('') + '</div>';
+        }).join('') + '</div>' : '<p class="catatan">Tidak ada charger yang cocok dengan pencarian.</p>');
     }
 
     /* menuT === 'tablap': Tablet, iPad, Laptop & Komputer PC */
+    var tlKat = app.tablapKat || 'semua';
     var listG = N.daftarGadget.filter(function (g) {
       if (g.jenis === 'hp') return false;
+      if (tlKat !== 'semua' && g.jenis !== tlKat) return false;
       var rilisG = +(g.tahunRilis || g.tahun || 2020), blnG = +(g.bulanRilis || 1), sudahPunya = !!(S.gadget && S.gadget[g.id]);
       return sudahPunya || rilisG < thnKini || (rilisG === thnKini && blnG <= blnKini);
     }).sort(function (a, b) {
       return ((b.tahunRilis || b.tahun || 2020) - (a.tahunRilis || a.tahun || 2020)) || ((b.bulanRilis || 1) - (a.bulanRilis || 1)) || ((b.harga || 0) - (a.harga || 0));
     });
-    return kepalaSub('💻 Laptop, iPad, Tablet & PC', listG.length + ' unit resmi rilis s.d. ' + (BLN_SINGKAT_ID[blnKini - 1] || '') + ' ' + thnKini, 'aksi:tokoMenu:utama') + pesanApp() +
-      (listG.length ? '<div class="grid-2">' + listG.map(function (g) { return renderKartuGadget(g, thnKini, blnKini); }).join('') + '</div>' : '<p class="catatan">Belum ada unit pada tahun ini.</p>');
+    var pgTl = potongKatalog(listG, 'halTablap', 20);
+    return kepalaSub('💻 Laptop, iPad, Tablet & PC', listG.length + ' unit resmi rilis s.d. ' + (BLN_SINGKAT_ID[blnKini - 1] || '') + ' ' + thnKini, 'aksi:tokoMenu:utama') +
+      catStrip('tablapKat', [['semua', 'Semua'], ['laptop', '💻 Laptop'], ['tablet', '📱 Tablet & iPad'], ['pc', '🖥️ Komputer PC']], tlKat) + pesanApp() + pgTl.bar +
+      (pgTl.items.length ? '<div class="grid-2">' + pgTl.items.map(function (g) { return renderKartuGadget(g, thnKini, blnKini); }).join('') + '</div>' : '<p class="catatan">Tidak ada unit yang cocok pada filter/tahun ini.</p>');
   }
   function layarGame(backTarget) {
     var tab = app.gameTab || 'konsol', filterK = app.gameKonsolFilter || 'semua';
@@ -5048,10 +5084,13 @@
       return;
     }
     else if (nama === 'qrisTab') { app.qrisTab = nilai; app.pesan = ''; }
-    else if (nama === 'tokoMenu') { app.tokoMenu = nilai; app.hpSub = ''; app.fashionSub = ''; app.secHal = 0; app.cobaFashionId = ''; app.pesan = ''; }
+    else if (nama === 'tokoMenu') { app.tokoMenu = nilai; app.hpSub = ''; app.fashionSub = ''; app.secHal = 0; app.halRumah = 0; app.halPb = 0; app.halCharger = 0; app.halTablap = 0; app.halFashion = 0; app.tokoCari = ''; app.cobaFashionId = ''; app.pesan = ''; }
+    else if (nama === 'tokoHal') { var pth = String(nilai || '').split('|'); if (pth[0]) app[pth[0]] = Math.max(0, +pth[1] || 0); app.pesan = ''; }
+    else if (nama === 'tokoCariReset') { app.tokoCari = ''; app.halRumah = 0; app.halPb = 0; app.halCharger = 0; app.halTablap = 0; app.halFashion = 0; app.pesan = ''; }
+    else if (nama === 'tablapKat') { app.tablapKat = nilai; app.halTablap = 0; app.pesan = ''; }
     else if (nama === 'hpSub') { app.hpSub = nilai; app.pesan = ''; }
     else if (nama === 'hpVar') { var phv = String(nilai || '').split('|'); app.hpVar = app.hpVar || {}; if (phv[0] && phv[1]) app.hpVar[phv[0]] = phv[1]; app.pesan = ''; }
-    else if (nama === 'fashionSub') { app.fashionSub = nilai; app.cobaFashionId = ''; app.pesan = ''; }
+    else if (nama === 'fashionSub') { app.fashionSub = nilai; app.halFashion = 0; app.tokoCari = ''; app.cobaFashionId = ''; app.pesan = ''; }
     else if (nama === 'cobaFashion') { app.cobaFashionId = nilai || ''; app.pesan = ''; }
     else if (nama === 'kesehatanSub') { app.kesehatanSub = nilai; app.pesan = ''; }
     else if (nama === 'karierSub') { app.karierSub = nilai; app.pesan = ''; }
@@ -10322,6 +10361,10 @@
         simpan(); var sc = $('lembar-isi').scrollTop; bukaHP('travel'); $('lembar-isi').scrollTop = sc;
       } else if (el.id === 'in-spnew-rute') {
         app.spRuteBaru = el.value;
+      } else if (el.id === 'in-toko-cari') {
+        app.tokoCari = el.value || '';
+        app.halRumah = 0; app.halPb = 0; app.halCharger = 0; app.halTablap = 0; app.halFashion = 0;
+        bukaHP(app.nama || 'toko');
       } else if (el.id === 'in-prop-kota') {
         app.kotaProp = el.value; app.pesan = ''; bukaHP('properti');
       } else if (el.id === 'in-etnis' || el.id === 'in-agama' || el.id === 'in-ttl') {
