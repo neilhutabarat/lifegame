@@ -966,7 +966,9 @@
         var tunggak = (ks.terisi >= 2 && Math.random() < 0.25) ? 1 : 0;
         var bayarPintu = Math.max(0, ks.terisi - tunggak);
         var omzetKos = Math.round(bayarPintu * (ks.sewaPintu || 850000) / 10000) * 10000;
-        var biayaOpsKos = Math.round((ks.pintu * 85000 + ks.terisi * 65000 + (ks.fasilitas.wifi ? 350000 : 0) + (ks.penjaga || 0) * 1350000) / 10000) * 10000;
+        if (g.KK_STAF && g.KK_STAF.bisnis) g.KK_STAF.bisnis.pastikanDaftar(S, ks, 'penjaga', 'gajiPenjaga', null, 'Kos-Kosan');
+        var totGajiKos = (g.KK_STAF && g.KK_STAF.bisnis) ? g.KK_STAF.bisnis.totalGajiBulan(ks, 'penjaga', 'gajiPenjaga') : ((ks.penjaga || 0) * 1350000);
+        var biayaOpsKos = Math.round((ks.pintu * 85000 + ks.terisi * 65000 + (ks.fasilitas.wifi ? 350000 : 0) + totGajiKos) / 10000) * 10000;
         var hasilKos = omzetKos - biayaOpsKos;
         ks.kas = Math.max(0, (ks.kas || 0) + hasilKos);
         ks.totalHasil = (ks.totalHasil || 0) + hasilKos;

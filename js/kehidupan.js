@@ -1071,9 +1071,13 @@
       var fHarga = obj.hargaMult === 0.85 ? 1.18 : obj.hargaMult === 1.2 ? 0.74 : 1.0;
       var fPromo = (obj.promoHari || 0) > 0 ? 1.25 : 1.0;
       var fStok = obj.stok <= 5 ? 0.22 : obj.stok < 25 ? 0.65 : 1.0;
-      var fStaf = obj.karyawan <= 0 ? 0.35 : Math.min(1.45, (0.78 + obj.karyawan * 0.16) * (obj.gajiKaryawan >= 2000000 ? 1.12 : obj.gajiKaryawan < 1200000 ? 0.8 : 1.0));
+      if (g.KK_STAF && g.KK_STAF.bisnis) g.KK_STAF.bisnis.pastikanDaftar(S, obj, 'karyawan', 'gajiKaryawan', null, bm.nama);
+      var fStaf = (g.KK_STAF && g.KK_STAF.bisnis)
+        ? g.KK_STAF.bisnis.faktorStaf(obj)
+        : (obj.karyawan <= 0 ? 0.35 : Math.min(1.45, (0.78 + obj.karyawan * 0.16) * (obj.gajiKaryawan >= 2000000 ? 1.12 : obj.gajiKaryawan < 1200000 ? 0.8 : 1.0)));
+      var totGajiBln = (g.KK_STAF && g.KK_STAF.bisnis) ? g.KK_STAF.bisnis.totalGajiBulan(obj, 'karyawan', 'gajiKaryawan') : ((obj.karyawan || 0) * (obj.gajiKaryawan || 1400000));
       var omzetKotor = Math.round(bm.labaHari * 1.38 * fHari * fPasar * fLevel * fHarga * (obj.hargaMult || 1) * fPromo * fStok * fStaf * (1 + bnsBisK) / 5000) * 5000;
-      var biayaOps = Math.round((bm.labaHari * 0.28 * fLevel + (obj.karyawan || 0) * ((obj.gajiKaryawan || 1400000) / 30)) / 5000) * 5000;
+      var biayaOps = Math.round((bm.labaHari * 0.28 * fLevel + (totGajiBln / 30)) / 5000) * 5000;
       var labaBersih = omzetKotor - biayaOps;
       obj.stok = Math.max(0, Math.round(obj.stok - (8 + Math.random() * 10)));
       if (obj.promoHari > 0) obj.promoHari--;

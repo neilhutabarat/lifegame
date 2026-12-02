@@ -107,7 +107,8 @@
     var skorC = (tp && tp.skorCantik) || ((DIRI && DIRI.skorKecantikan && S) ? DIRI.skorKecantikan(S) : 65);
     return {
       kulitHex: kl.hex, kulitBayang: kl.bayang || kl.mid || '#ead2c4', rambutHex: wr.hex, rambutKilau: wr.kilau || wr.hi || '#3e3533',
-      tubuh: t.tubuh || 'normal', kulit: t.kulit, warnaRambut: t.warnaRambut, warnaMata: t.warnaMata || 'espresso',
+      tubuh: t.tubuh || 'normal', kulit: t.kulit, warnaRambut: t.warnaRambut, warnaHijab: t.warnaHijab || 'emerald', warnaMata: t.warnaMata || 'espresso',
+      bentukWajah: t.bentukWajah || 'oval', detailWajah: t.detailWajah || 'polos',
       rambut: t.rambut, mata: t.mata, alis: t.alis || 0, hidung: t.hidung || 0, mulut: t.mulut,
       atasan: t.atasan || 'none', bawahan: t.bawahan || 'none',
       warnaBaju: (tp && tp.warnaBaju) || null, warnaCelana: (tp && tp.warnaCelana) || null,
@@ -128,9 +129,9 @@
     var tp = profilAwal.tampilan;
     if (!tp.atasan) tp.atasan = 'none';
     if (!tp.bawahan) tp.bawahan = 'none';
-    var isZoom = (gd === 'cewek' && edTab !== 'tubuh' && edTab !== 'baju');
+    var isZoom = (edTab !== 'tubuh' && edTab !== 'baju');
     if ($('cv-awal-char') && ADEGAN && ADEGAN.gambarKarakterPreview) {
-      ADEGAN.gambarKarakterPreview($('cv-awal-char'), gd, tp, Date.now(), { zoom: isZoom, ekspresi: edEks });
+      ADEGAN.gambarKarakterPreview($('cv-awal-char'), gd, tp, Date.now(), { zoom: isZoom, ekspresi: edEks, usia: usia });
     }
     if ($('awal-nama-prev')) $('awal-nama-prev').textContent = nm;
     if ($('awal-usia-prev')) $('awal-usia-prev').textContent = (gd === 'cowok' ? 'Cowok' : 'Cewek') + ' · Usia ' + usia + ' tahun · Tahun 2020';
@@ -144,17 +145,25 @@
         return '<button type="button" class="chip-tombol" style="padding:2px 7px;font-size:10px" data-awal-preset="' + idx + '">' + esc(pr.nama) + '</button>';
       }).join('');
     }
+    /* P251: Cowok & Cewek keduanya dapat mengatur bentuk wajah, ciri unik, rambut, mata, alis, hidung, mulut & pakaian! */
     [].forEach.call(document.querySelectorAll('[data-ed-tab]'), function (b) {
       b.classList.toggle('pilih', b.dataset.edTab === edTab);
-      b.hidden = (gd !== 'cewek' && b.dataset.edTab !== 'baju' && b.dataset.edTab !== 'rambut');
+      b.hidden = false;
     });
-    if (gd !== 'cewek' && edTab !== 'baju' && edTab !== 'rambut') edTab = 'baju';
     var isi = $('awal-ed-isi');
     if (isi && ED) {
       if (edTab === 'tubuh') {
-        isi.innerHTML = '<div style="margin-bottom:6px"><small>Bentuk Tubuh</small><div class="opsi-chip">' +
+        var detList = (ED.DETAIL_WAJAH || []).filter(function (d) { return d.gender === 'all' || (gd === 'cowok' && d.gender === 'cowok'); });
+        isi.innerHTML = (gd === 'cewek' ? '<div style="margin-bottom:6px"><small>Bentuk Tubuh</small><div class="opsi-chip">' +
           ED.TUBUH.map(function (t) { return '<button type="button" class="chip-tombol' + (tp.tubuh === t.id ? ' pilih' : '') + '" data-awal-tp="tubuh:' + t.id + '">' + esc(t.nama) + '</button>'; }).join('') +
-          '</div></div><div><small>Warna Kulit (Asia – Hitam Legam)</small><div class="swatch-baris">' +
+          '</div></div>' : '') +
+          '<div style="margin-bottom:6px"><small>Bentuk Wajah</small><div class="opsi-chip">' +
+          (ED.BENTUK_WAJAH || []).map(function (bw) { return '<button type="button" class="chip-tombol' + ((tp.bentukWajah || 'oval') === bw.id ? ' pilih' : '') + '" data-awal-tp="bentukWajah:' + bw.id + '">' + esc(bw.nama) + '</button>'; }).join('') +
+          '</div></div>' +
+          '<div style="margin-bottom:6px"><small>Ciri Unik Wajah</small><div class="opsi-chip">' +
+          detList.map(function (dw) { return '<button type="button" class="chip-tombol' + ((tp.detailWajah || 'polos') === dw.id ? ' pilih' : '') + '" data-awal-tp="detailWajah:' + dw.id + '">' + esc(dw.nama) + '</button>'; }).join('') +
+          '</div></div>' +
+          '<div><small>Warna Kulit</small><div class="swatch-baris">' +
           ED.KULIT.map(function (k) { return '<button type="button" class="swatch' + (tp.kulit === k.id ? ' pilih' : '') + '" style="background:' + k.mid + '" title="' + esc(k.nama) + '" data-awal-tp="kulit:' + k.id + '"></button>'; }).join('') +
           '</div></div>';
       } else if (edTab === 'baju') {
@@ -175,6 +184,17 @@
           '<b style="font-size:12px">' + (idx + 1) + '/' + maxCnt + ' · ' + esc(mapArr[idx] || '') + '</b>' +
           '<button type="button" class="chip-tombol" data-ed-step="' + edTab + ':1">▶</button></div>';
         if (edTab === 'rambut') {
+          if (gd === 'cewek') {
+            var isHjIdx = idx >= 48 && idx <= 59;
+            h += '<div class="opsi-chip" style="margin-bottom:6px">' +
+              '<button type="button" class="chip-tombol' + (!isHjIdx ? ' pilih' : '') + '" data-awal-tp="rambut:30">💇‍♀️ Rambut</button>' +
+              '<button type="button" class="chip-tombol' + (isHjIdx ? ' pilih' : '') + '" data-awal-tp="rambut:48">🧕 12 Model Hijab</button></div>';
+            if (isHjIdx && ED.WARNA_HIJAB) {
+              h += '<small>Warna Hijab (12 Pilihan)</small><div class="swatch-baris" style="margin-bottom:6px">' + ED.WARNA_HIJAB.map(function (wh) {
+                return '<button type="button" class="swatch' + ((tp.warnaHijab || 'emerald') === wh.id ? ' pilih' : '') + '" style="background:' + wh.hex + '" title="' + esc(wh.nama) + '" data-awal-tp="warnaHijab:' + wh.id + '"></button>';
+              }).join('') + '</div>';
+            }
+          }
           h += '<small>Warna Rambut</small><div class="swatch-baris">' + ED.WARNA_RAMBUT.map(function (w) {
             return '<button type="button" class="swatch' + (tp.warnaRambut === w.id ? ' pilih' : '') + '" style="background:' + w.hex + '" title="' + esc(w.nama) + '" data-awal-tp="warnaRambut:' + w.id + '"></button>';
           }).join('') + '</div>';
@@ -1868,6 +1888,117 @@
       '</div><p class="catatan">💡 Menu <b>Bisnis, Usaha, Rental PS & Investasi</b> kini memiliki APK khusus tersendiri di beranda HP: <b>🏪 Bisnis & Aset</b>.</p>';
   }
 
+  /* ---------- P251 (Poin 5): Panel Karyawan Per-Individu (Profil NPC Cowok/Cewek, Gaji & Jadwal Jam Kerja Sendiri) ---------- */
+  function objBisnisDariSumber(sumber) {
+    if (sumber === 'rentalps') {
+      if (DIRI && DIRI.siapkanRentalPs) DIRI.siapkanRentalPs(S);
+      return S.rentalPs ? { obj: S.rentalPs, countKey: 'penjaga', gajiKey: 'gajiPenjaga', shiftKey: 'shiftPenjaga', maks: 6, tempat: 'Rental PS' } : null;
+    }
+    if (sumber === 'kosan') {
+      var ks = S.eko && S.eko.kosan;
+      return ks ? { obj: ks, countKey: 'penjaga', gajiKey: 'gajiPenjaga', shiftKey: null, maks: 4, tempat: 'Kos-Kosan' } : null;
+    }
+    if (String(sumber || '').indexOf('bisnis:') === 0) {
+      var bid = String(sumber).slice(7);
+      var bObj = S.bisnisLain && S.bisnisLain[bid];
+      var bMeta = HIDUP && HIDUP.BISNIS_LIST ? HIDUP.BISNIS_LIST.filter(function (x) { return x.id === bid; })[0] : null;
+      return bObj ? { obj: bObj, countKey: 'karyawan', gajiKey: 'gajiKaryawan', shiftKey: null, maks: 5, tempat: bMeta ? bMeta.nama : 'Usaha' } : null;
+    }
+    return null;
+  }
+
+  function bukaProfilKaryawan(empId) {
+    var found = STAF && STAF.bisnis && STAF.bisnis.cariSemua ? STAF.bisnis.cariSemua(S, empId) : null;
+    if (!found || !found.emp) return toast('Profil karyawan tidak ditemukan.', 2000);
+    var e = found.emp;
+    var gd = e.gender === 'cewek' ? 'cewek' : 'cowok';
+    var usiaE = e.usia || (e.tglLahir ? KAL.usia(S.hari, e.tglLahir) : 24);
+    var tpE = e.tampilan ? JSON.parse(JSON.stringify(e.tampilan)) : {};
+    tpE.usia = usiaE;
+    var rhb = e.riwayatHb || { total: 0, daftar: [] };
+    var durJam = Math.max(1, (e.jamSelesai || 16) - (e.jamMulai || 8));
+    var htmlP = kepala('🪪 Profil Karyawan (NPC)', esc(e.nama) + ' · ' + esc(e.tempat || 'Usaha')) +
+      '<div class="karakter-preview" style="align-items:center;margin-bottom:10px">' +
+        '<canvas id="cv-emp-prev" width="160" height="200" style="width:94px;height:118px;border-radius:14px;background:#e8cfa9;flex-shrink:0;border:1.5px solid rgba(15,23,42,.14)"></canvas>' +
+        '<div style="min-width:0;flex:1">' +
+          '<b style="font-size:15px">' + esc(e.nama) + '</b>' +
+          '<small>' + (gd === 'cowok' ? '👨 Laki-laki' : '👩 Perempuan') + ' · <b>' + usiaE + ' tahun</b>' + (e.tglLahir ? (' · Lahir ' + esc(e.tglLahir)) : '') + '</small>' +
+          '<small>🏢 Bekerja di: <b>' + esc(e.tempat || 'Usaha') + '</b></small>' +
+          '<small>✨ Sifat: <b>' + esc(e.sifat || 'Rajin & Jujur') + '</b></small>' +
+          '<small style="margin-top:4px;color:#334155">"' + esc(e.bio || 'Karyawan lokal yang ulet dan bertanggung jawab.') + '"</small>' +
+        '</div>' +
+      '</div>' +
+      '<div class="stat-grid-2">' +
+        '<div class="stat-box"><small>💰 Gaji Bulanan</small><b>' + rupiah(e.gaji || 1400000) + '</b></div>' +
+        '<div class="stat-box"><small>🕒 Jadwal Kerja</small><b>' + (e.jamMulai != null ? e.jamMulai : 8) + '.00–' + (e.jamSelesai != null ? e.jamSelesai : 16) + '.00 (' + durJam + ' jam)</b></div>' +
+      '</div>' +
+      '<div class="stat-grid-2">' +
+        '<div class="stat-box"><small>🤝 Hubungan Kerja</small><b>' + Math.round(e.hubungan || 55) + '%</b></div>' +
+        '<div class="stat-box"><small>❤️ Catatan HB NPC</small><b>' + (rhb.total || 0) + '×' + (rhb.daftar && rhb.daftar.length ? (' · ' + rhb.daftar.length + ' orang') : ' (Belum pernah)') + '</b></div>' +
+      '</div>' +
+      (rhb.daftar && rhb.daftar.length ? '<h3 class="subjudul">📋 Riwayat HB ' + esc(e.nama) + '</h3><ul class="daftar">' + rhb.daftar.slice(0, 6).map(function (r) {
+        return '<li><span><b>' + esc(r.nama || 'NPC') + '</b></span><span>' + (r.jumlah || 1) + '×</span></li>';
+      }).join('') + '</ul>' : '');
+    bukaLembar('profil_emp', htmlP);
+    if ($('cv-emp-prev') && ADEGAN && ADEGAN.gambarKarakterPreview) {
+      ADEGAN.gambarKarakterPreview($('cv-emp-prev'), gd, tpE, Date.now(), { zoom: true, usia: usiaE });
+    }
+  }
+
+  function htmlPanelKaryawanBisnis(sumber, obj, countKey, maks, tempat) {
+    if (!STAF || !STAF.bisnis || !obj) return '';
+    var daf = STAF.bisnis.pastikanDaftar(S, obj, countKey, sumber === 'rentalps' || sumber === 'kosan' ? 'gajiPenjaga' : 'gajiKaryawan', sumber === 'rentalps' ? 'shiftPenjaga' : null, tempat);
+    var totGaji = STAF.bisnis.totalGajiBulan(obj, countKey, sumber === 'rentalps' || sumber === 'kosan' ? 'gajiPenjaga' : 'gajiKaryawan');
+    var shiftBtns = [['pagi', '🌅 Pagi 08–16'], ['siang', '🌇 Siang 14–22'], ['malam', '🌙 Malam 18–24'], ['penuh', '🕐 Full 09–21']];
+    var htmlE = '<h3 class="subjudul">👷 Manajemen Karyawan Per Orang (' + daf.length + '/' + maks + ' · Total ' + rupiah(totGaji) + '/bln)</h3>';
+    if (!daf.length) {
+      htmlE += '<p class="catatan">Belum ada karyawan di ' + esc(tempat) + '. Rekrut karyawan cowok/cewek di bawah untuk mengatur jadwal kerja & gaji masing-masing!</p>';
+    } else {
+      htmlE += daf.map(function (emp) {
+        var gd = emp.gender === 'cewek' ? 'cewek' : 'cowok';
+        var durJ = Math.max(1, (emp.jamSelesai || 16) - (emp.jamMulai || 8));
+        var avHtml = fotoWajah(emp.nama, emp.tampilan, gd, 44, false, emp.usia || 24);
+        return '<div class="kartu-item emp-kartu" style="margin-bottom:8px">' +
+          '<div style="display:flex;gap:10px;align-items:center">' + avHtml +
+            '<div style="flex:1;min-width:0">' +
+              '<div class="ki-top"><span class="ki-tag ' + (gd === 'cewek' ? 'promo' : 'milik') + '">' + (gd === 'cewek' ? '👩 Cewek' : '👨 Cowok') + ' · ' + (emp.usia || 24) + ' thn</span><span class="ki-tag">' + esc(emp.sifat || 'Rajin') + '</span></div>' +
+              '<b>' + esc(emp.nama) + '</b>' +
+              '<small>🕒 ' + (emp.jamMulai != null ? emp.jamMulai : 8) + '.00–' + (emp.jamSelesai != null ? emp.jamSelesai : 16) + '.00 (' + durJ + ' jam/hr) · 💰 ' + rupiah(emp.gaji || 1400000) + '/bln</small>' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:4px">' +
+              '<button type="button" class="chip-tombol" style="padding:5px 8px;font-size:11px" data-aksi="profilKaryawan:' + esc(emp.id) + '">🪪 Profil</button>' +
+              '<button type="button" class="chip-tombol bahaya-kecil" style="padding:5px 8px;font-size:11px" data-aksi="empBisnis:pecat|' + esc(sumber) + '|' + esc(emp.id) + '">Pecat</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="atur-baris" style="margin:7px 0 5px;padding:7px 10px"><div><b>Gaji ' + esc(emp.nama.split(' ')[0]) + '</b><span>Atur gaji individu</span></div>' +
+            '<div class="langkah"><button type="button" data-aksi="empBisnis:gaji|' + esc(sumber) + '|' + esc(emp.id) + '|-1">−</button><output>' + rupiahPendek(emp.gaji || 1400000) + '</output><button type="button" data-aksi="empBisnis:gaji|' + esc(sumber) + '|' + esc(emp.id) + '|1">+</button></div></div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">' +
+            '<div class="atur-baris" style="margin:0;padding:6px 8px"><div><b>Masuk</b></div><div class="langkah"><button type="button" data-aksi="empBisnis:jam|' + esc(sumber) + '|' + esc(emp.id) + '|mulai|-1">−</button><output>' + (emp.jamMulai != null ? emp.jamMulai : 8) + '.00</output><button type="button" data-aksi="empBisnis:jam|' + esc(sumber) + '|' + esc(emp.id) + '|mulai|1">+</button></div></div>' +
+            '<div class="atur-baris" style="margin:0;padding:6px 8px"><div><b>Pulang</b></div><div class="langkah"><button type="button" data-aksi="empBisnis:jam|' + esc(sumber) + '|' + esc(emp.id) + '|selesai|-1">−</button><output>' + (emp.jamSelesai != null ? emp.jamSelesai : 16) + '.00</output><button type="button" data-aksi="empBisnis:jam|' + esc(sumber) + '|' + esc(emp.id) + '|selesai|1">+</button></div></div>' +
+          '</div>' +
+          '<div class="cat-strip" style="margin:0">' + shiftBtns.map(function (sb) {
+            var aktS = emp.shift === sb[0];
+            return '<button type="button" class="' + (aktS ? 'pilih aktif-on' : '') + '" data-aksi="empBisnis:shift|' + esc(sumber) + '|' + esc(emp.id) + '|' + sb[0] + '">' + sb[1] + '</button>';
+          }).join('') + '</div>' +
+        '</div>';
+      }).join('');
+    }
+    if (daf.length < maks) {
+      var pelamar = STAF.bisnis.daftarPelamar(S, tempat, false);
+      htmlE += '<details class="kartu-lipat" style="margin:8px 0"><summary>➕ Rekrut Karyawan Baru (' + pelamar.length + ' Pelamar Cowok & Cewek)</summary>' +
+        '<div style="display:flex;justify-content:flex-end;margin:6px 0"><button type="button" class="chip-tombol" style="padding:5px 10px;font-size:11.5px" data-aksi="empBisnis:segarkan|' + esc(sumber) + '">🔄 Cari Pelamar Lain</button></div>' +
+        '<div class="grid-2">' + pelamar.map(function (c) {
+          var gdC = c.gender === 'cewek' ? 'cewek' : 'cowok';
+          return '<div class="kartu-item"><div><div style="display:flex;gap:7px;align-items:center;margin-bottom:4px">' + fotoWajah(c.nama, c.tampilan, gdC, 36, false, c.usia || 24) +
+            '<div style="min-width:0"><span class="ki-tag ' + (gdC === 'cewek' ? 'promo' : 'milik') + '">' + (gdC === 'cewek' ? '👩 Cewek' : '👨 Cowok') + ' · ' + (c.usia || 24) + ' thn</span><b>' + esc(c.nama) + '</b></div></div>' +
+            '<small>✨ ' + esc(c.sifat) + ' · 🕒 ' + c.jamMulai + '.00–' + c.jamSelesai + '.00</small>' +
+            '<div class="ki-harga">' + rupiahPendek(c.gaji) + '/bln</div></div>' +
+            '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="empBisnis:rekrut|' + esc(sumber) + '|' + esc(c.id) + '">🤝 Rekrut</button></div></div>';
+        }).join('') + '</div></details>';
+    }
+    return htmlE;
+  }
+
   /* ---------- P78 (Poin 18): APK Bisnis & Investasi (Terpisah Rapi dalam App-in-App!) ---------- */
   function layarBisnis() {
     HIDUP.siapkan(S);
@@ -1892,8 +2023,7 @@
             '<div class="stat-grid-2"><div class="stat-box"><small>📦 Stok Bahan · Promo</small><b>' + Math.round(objD.stok || 0) + '% · ' + (objD.promoHari || 0) + ' hr</b></div>' +
             '<div class="stat-box"><small>📈 Total Laba · Level</small><b>' + rupiahPendek(objD.totalLaba || 0) + ' · Lv.' + (objD.level || 1) + '</b></div></div>' +
             '<h3 class="subjudul">⚙️ Operasional, Harga & Karyawan</h3>' +
-            '<div class="atur-baris"><div><b>Jumlah Karyawan</b><span>Gaji total ' + rupiah((objD.karyawan || 0) * (objD.gajiKaryawan || 1400000)) + '/bln</span></div><div class="langkah"><button type="button" data-aksi="kelolaBisnis:' + detailBid + '|karyawan|-1">−</button><output>' + (objD.karyawan || 0) + ' org</output><button type="button" data-aksi="kelolaBisnis:' + detailBid + '|karyawan|1">+</button></div></div>' +
-            '<div class="atur-baris"><div><b>Gaji per Karyawan</b><span>Gaji layak tingkatkan omzet</span></div><div class="langkah"><button type="button" data-aksi="kelolaBisnis:' + detailBid + '|gaji|-1">−</button><output>' + rupiah(objD.gajiKaryawan || 1400000) + '</output><button type="button" data-aksi="kelolaBisnis:' + detailBid + '|gaji|1">+</button></div></div>' +
+            htmlPanelKaryawanBisnis('bisnis:' + detailBid, objD, 'karyawan', 5, bmD.nama) +
             '<p class="catatan" style="margin:4px 0 4px"><b>Strategi Harga Jual:</b></p>' +
             '<div class="seg-tab">' +
             '<button type="button" class="' + (objD.hargaMult === 0.85 ? 'pilih' : '') + '" data-aksi="kelolaBisnis:' + detailBid + '|harga|0.85">🏷️ Murah (Ramai)</button>' +
@@ -1951,7 +2081,7 @@
           '</div>' +
           '<h3 class="subjudul">⚙️ Atur Tarif Sewa, Penjaga & Promosi</h3>' +
           '<div class="atur-baris"><div><b>Tarif Sewa / Kamar / Bln</b><span>Wajar: ' + rupiah(wajarK) + ' · ' + labelHargaK + '</span></div><div class="langkah"><button type="button" data-aksi="kelolaKosan:sewa|-1">−</button><output>' + rupiah(ks.sewaPintu || 850000) + '</output><button type="button" data-aksi="kelolaKosan:sewa|1">+</button></div></div>' +
-          '<div class="atur-baris"><div><b>Penjaga Kos</b><span>Jaga kebersihan & keamanan (' + rupiah((ks.penjaga || 0) * 1350000) + '/bln)</span></div><div class="langkah"><button type="button" data-aksi="kelolaKosan:penjaga|-1">−</button><output>' + (ks.penjaga || 0) + ' org</output><button type="button" data-aksi="kelolaKosan:penjaga|1">+</button></div></div>' +
+          htmlPanelKaryawanBisnis('kosan', ks, 'penjaga', 4, 'Kos-Kosan') +
           '<div class="grid-2" style="margin-top:6px">' +
           '<div class="kartu-item"><div><span class="ki-tag">Promo ' + (ks.promoBulan || 0) + ' bln</span><b>📣 Iklan Mamikos & Spanduk</b><small>Tarik penghuni baru ke kamar kosong</small><div class="ki-harga">Rp750rb</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="kelolaKosan:promo">Promosikan</button></div></div>' +
           '<div class="kartu-item"><div><span class="ki-tag">' + Math.round(ks.kebersihan || 85) + '%</span><b>🧹 Bersihkan Area Kos</b><small>Penghuni betah & tidak pindah</small><div class="ki-harga">Rp350rb</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="kelolaKosan:bersihkan">Bersihkan</button></div></div>' +
@@ -4345,8 +4475,10 @@
       var jkLabel = (k.gender === 'cewek' ? 'Cewek' : 'Cowok') + ' · ' + STAF.usiaKaryawan(S, k) + ' thn';
       var hubStaf = k.statusHubunganStaf === 'menikah' ? ' · 💍 Menikah dgn ' + k.pasanganStafNama : k.statusHubunganStaf === 'pacaran' ? ' · 💑 Pacaran dgn ' + k.pasanganStafNama : '';
       var tgkK = k.gajiTelat ? ' · ⚠️ Nunggak ' + rupiah(k.gajiTelat) : '';
-      return '<li class="kartu-pesanan"><button type="button" class="kartu-tombol" data-aksi="staf:' + k.id + '"><b>' + esc(k.nama) + ' (' + jkLabel + ')' + (k.paruh ? ' · paruh waktu' : '') + (k.punyaMotorPribadi ? ' · punya motor' : '') + esc(hubStaf) + '</b>' +
-        '<small>' + k.tugas.map(function (t) { return STAF.TUGAS[t]; }).join(', ') + esc(tgkK) + '</small><small class="status">' + esc(status) + '</small>' +
+      return '<li class="kartu-pesanan"><button type="button" class="kartu-tombol" data-aksi="staf:' + k.id + '"><div style="display:flex;gap:10px;align-items:center">' +
+        fotoWajah(k.nama, k.tampilan, k.gender === 'cewek' ? 'cewek' : 'cowok', 42, false, STAF.usiaKaryawan(S, k)) +
+        '<div style="flex:1;min-width:0"><b>' + esc(k.nama) + ' (' + jkLabel + ')' + (k.paruh ? ' · paruh waktu' : '') + (k.punyaMotorPribadi ? ' · punya motor' : '') + esc(hubStaf) + '</b>' +
+        '<small>' + k.tugas.map(function (t) { return STAF.TUGAS[t]; }).join(', ') + esc(tgkK) + '</small><small class="status">' + esc(status) + '</small></div></div>' +
         '<span class="dua-bar"><span>Tenaga' + persenBar(k.tenaga) + '</span><span>Betah' + persenBar(k.setia) + '</span></span></button></li>';
     }).join('') + '</ul>' : '<p class="catatan">Belum ada karyawan. Pasang lowongan untuk mendapat pelamar.</p>';
     html += '<h3 class="subjudul">Lowongan</h3>' + (S.lowongan ? '<p class="catatan">Lowongan terpasang di ' + (S.lowongan.lewat === 'sosmed' ? 'media sosial' : 'papan depan kedai') + ' sampai ' + namaTanggal(S.lowongan.sampai) + '. Pelamar datang tiap pagi.</p>' :
@@ -4371,7 +4503,10 @@
     var gPemain = (S.profil && S.profil.gender) || 'cowok', lawanJenis = k.gender !== gPemain;
     var statusHub = k.statusHubunganStaf === 'menikah' ? 'Menikah dengan ' + k.pasanganStafNama : k.statusHubunganStaf === 'pacaran' ? 'Berpacaran dengan ' + k.pasanganStafNama : 'Lajang';
     var kdmStok = (S.kesehatan && S.kesehatan.kondom) || 0;
-    return kepala(k.nama, jkStaf + ' · ' + k.agama + ' · mulai ' + namaTanggal(k.mulai) + (k.paruh ? ' · paruh waktu' : '') + (k.punyaMotorPribadi ? ' · motor pribadi' : ''), '<button type="button" class="panah" data-app="karyawan" aria-label="Kembali">‹</button>') + pesanApp() +
+    return kepala(k.nama, jkStaf + ' · ' + k.agama + ' · mulai ' + namaTanggal(k.mulai) + (k.paruh ? ' · paruh waktu' : '') + (k.punyaMotorPribadi ? ' · motor pribadi' : ''), '<button type="button" class="panah" data-app="karyawan" aria-label="Kembali">‹</button>', '<button type="button" class="chip-tombol" style="padding:5px 9px;font-size:11.5px" data-aksi="profilKaryawan:' + esc(k.id) + '">🪪 Profil NPC</button>') + pesanApp() +
+      '<div class="kartu-item" style="display:flex;gap:10px;align-items:center;margin-bottom:8px">' +
+      fotoWajah(k.nama, k.tampilan, k.gender === 'cewek' ? 'cewek' : 'cowok', 50, false, STAF.usiaKaryawan(S, k)) +
+      '<div style="flex:1;min-width:0"><b>' + esc(k.nama) + '</b><small>✨ ' + esc(k.sifat || 'Rajin & Jujur') + ' · "' + esc(k.bio || 'Karyawan kedai yang siap membantu operasional.') + '"</small></div></div>' +
       '<ul class="daftar angka">' + baris('Racik', bintang(k.racik)) + baris('Cepat', bintang(k.cepat)) + baris('Ramah', bintang(k.ramah)) +
       baris('Tenaga', Math.round(k.tenaga) + '%', k.tenaga < 30 ? 'rugi' : '') + baris('Betah', Math.round(k.setia) + '%', k.setia < 35 ? 'rugi' : '') +
       baris('Status hubungan', esc(statusHub) + (k.hamil ? ' · 🤰 Sedang hamil' : '')) +
@@ -4380,7 +4515,7 @@
       (k.bensinInsentif ? baris('Reimburse bensin kurir bulan ini', rupiah(k.bensinInsentif)) : '') + '</ul>' +
       (lawanJenis ? '<h3 class="subjudul">Pendekatan & Hubungan Intim (HB dengan Karyawan)</h3>' +
         '<div class="chip-baris"><button type="button" class="chip-tombol pilih" data-aksi="hbTarget:1|staf:' + k.id + '">HB Pakai Kondom (' + kdmStok + ')</button>' +
-        '<button type="button" class="chip-tombol" data-aksi="hbTarget:0|staf:' + k.id + '">HB Tanpa Kondom (65% Hamil)</button></div>' +
+        '<button type="button" class="chip-tombol" data-aksi="hbTarget:0|staf:' + k.id + '">HB Tanpa Kondom (87% Hamil)</button></div>' +
         '<p class="catatan" style="margin-top:2px">Meningkatkan kesetiaan karyawan & stamina penuh, tetapi bila kamu sudah menikah ada risiko 35% ketahuan pasangan dan digugat cerai!</p>' : '') +
       '<h3 class="subjudul">Tugas (boleh satu atau semua)</h3><div class="chip-baris">' +
       semuaKeys.map(function (t) { return '<button type="button" class="chip-tombol' + (k.tugas.indexOf(t) >= 0 ? ' pilih' : '') + '" data-aksi="tugas:' + t + '">' + STAF.TUGAS[t] + '</button>'; }).join('') +
@@ -4892,13 +5027,7 @@
         return '<div class="atur-baris"><div><b>Tarif ' + esc(kid.toUpperCase()) + '/jam</b><span>Pasaran ' + rupiah(cfg.tarifDefault[kid] || 10000) + '</span></div>' +
           '<div class="langkah"><button type="button" data-aksi="tarifRentalPs:' + kid + '|-1">−</button><output>' + rupiah(trf) + '</output><button type="button" data-aksi="tarifRentalPs:' + kid + '|1">+</button></div></div>';
       }).join('') +
-      '<h3 class="subjudul">👷 Karyawan Penjaga, Gaji & Jadwal Shift</h3>' +
-      '<div class="atur-baris"><div><b>Jumlah Penjaga</b><span>Total gaji ' + rupiah((rpObj.penjaga || 0) * gajiStafRps) + '/bln</span></div>' +
-      '<div class="langkah"><button type="button" data-aksi="penjagaRentalPs:-1">−</button><output>' + (rpObj.penjaga || 0) + ' org</output><button type="button" data-aksi="penjagaRentalPs:1">+</button></div></div>' +
-      '<div class="atur-baris"><div><b>Gaji per Penjaga</b><span>Gaji tinggi → pelayanan ramah & omzet naik</span></div>' +
-      '<div class="langkah"><button type="button" data-aksi="gajiPenjagaRentalPs:-1">−</button><output>' + rupiah(gajiStafRps) + '</output><button type="button" data-aksi="gajiPenjagaRentalPs:1">+</button></div></div>' +
-      '<p class="catatan" style="margin:4px 0 4px"><b>Jadwal Shift Kerja Penjaga:</b></p>' +
-      catStrip('shiftPenjagaRentalPs', shiftListR, shiftStafRps) +
+      htmlPanelKaryawanBisnis('rentalps', rpObj, 'penjaga', 6, 'Rental PS') +
       '<div style="margin:6px 0 10px"><button type="button" class="aksi kecil" data-aksi="stokMinumRentalPs:1">🥤 Kulakan 60 Minuman & Mie (' + rupiahPendek(cfg.modalStokMinum || 250000) + ' · Sisa ' + (rpObj.stokMinum || 0) + ')</button></div>' +
       '<h3 class="subjudul">🏢 Upgrade & Pindah Lokasi Tempat Usaha</h3>' +
       '<div class="kartu-item" style="margin-bottom:8px"><div><div class="ki-top"><span class="ki-tag milik">Lv.' + lvRps.lv + '</span><span class="ki-tag">Maks ' + maksBilikRps + ' Bilik</span></div>' +
@@ -5699,6 +5828,18 @@
     else if (nama === 'bukaBisnis') { var rbb4 = HIDUP.bukaBisnis(S, nilai); if (rbb4 && rbb4.ok) app.bisnisDetailId = nilai; hasilAksi(rbb4 && rbb4.ok ? true : rbb4, rbb4 && rbb4.ok ? rbb4.teks : ''); }
     else if (nama === 'bisnisDetail') { app.bisnisDetailId = nilai || ''; app.pesan = ''; }
     else if (nama === 'kelolaBisnis') { var pkb4 = String(nilai || '').split('|'), rkb4 = HIDUP.kelolaBisnis(S, pkb4[0], pkb4[1], pkb4[2]); if (pkb4[1] === 'tutupPermanen' && rkb4 && rkb4.ok) app.bisnisDetailId = ''; hasilAksi(rkb4 && rkb4.ok ? true : rkb4, rkb4 && rkb4.ok ? rkb4.teks : ''); }
+    else if (nama === 'profilKaryawan') { return bukaProfilKaryawan(nilai); }
+    else if (nama === 'empBisnis' && STAF && STAF.bisnis) {
+      var peb = String(nilai || '').split('|'), opE = peb[0], srcE = peb[1];
+      var infoE = objBisnisDariSumber(srcE);
+      if (!infoE) { hasilAksi('Data usaha tidak ditemukan.'); }
+      else if (opE === 'segarkan') { STAF.bisnis.daftarPelamar(S, infoE.tempat, true); hasilAksi(true, 'Daftar pelamar baru untuk ' + infoE.tempat + ' siap dilihat!'); }
+      else if (opE === 'rekrut') { var rrkE = STAF.bisnis.rekrut(S, infoE.obj, infoE.countKey, infoE.maks, infoE.tempat, peb[2]); hasilAksi(rrkE && rrkE.ok ? true : rrkE, rrkE && rrkE.ok ? rrkE.teks : ''); }
+      else if (opE === 'pecat') { var rpcE = STAF.bisnis.pecat(infoE.obj, infoE.countKey, peb[2]); hasilAksi(rpcE && rpcE.ok ? true : rpcE, rpcE && rpcE.ok ? rpcE.teks : ''); }
+      else if (opE === 'gaji') { var rgjE = STAF.bisnis.aturGaji(infoE.obj, peb[2], +peb[3]); hasilAksi(rgjE && rgjE.ok ? true : rgjE, rgjE && rgjE.ok ? rgjE.teks : ''); }
+      else if (opE === 'shift') { var rshE = STAF.bisnis.aturShift(infoE.obj, peb[2], peb[3]); hasilAksi(rshE && rshE.ok ? true : rshE, rshE && rshE.ok ? rshE.teks : ''); }
+      else if (opE === 'jam') { var rjmE = STAF.bisnis.aturJam(infoE.obj, peb[2], peb[3], +peb[4]); hasilAksi(rjmE && rjmE.ok ? true : rjmE, rjmE && rjmE.ok ? rjmE.teks : ''); }
+    }
     else if (nama === 'perpanjangSim') { var rps4 = HIDUP.perpanjangSim(S, nilai); hasilAksi(rps4 && rps4.ok ? true : rps4, rps4 && rps4.ok ? rps4.teks : ''); }
     else if (nama === 'bayarTilang') { var rbt4 = HIDUP.bayarTilang(S, +nilai); hasilAksi(rbt4 && rbt4.ok ? true : rbt4, rbt4 && rbt4.ok ? rbt4.teks : ''); }
     else if (nama === 'acaraSosial') { var ras4 = HIDUP.acaraSosial(S, nilai); if (ras4 && ras4.ok) { mulaiAktAnim({ jenis: nilai === 'kondangan' ? 'kondangan_pergi' : 'taman', judul: nilai === 'kondangan' ? '💐 Pergi Kondangan Warga' : '🤝 Acara Sosial Warga', sub: ras4.teks, menit: ras4.menit || 60, pesanAkhir: ras4.teks }); return; } else hasilAksi(ras4); }
@@ -7328,7 +7469,7 @@
   }
   function tombolHiburanRingkas() {
     if (S.hiburan) {
-      return '<button type="button" class="chip-tombol pilih" data-ojek="hiburan:stop">✓ Relax ✕</button>';
+      return '<button type="button" class="chip-tombol pilih aktif-on" data-ojek="hiburan:stop">✓ Relax ✕</button>';
     }
     return '<button type="button" class="chip-tombol" data-ojek="hiburan:acak">😌 Relax</button>';
   }
@@ -7967,8 +8108,8 @@
     var wcPct = Math.round(d.buangAir != null ? d.buangAir : 15);
     var bajuKotor = S.bajuKotor || 0;
     var bolehTdr = !DIRI.bolehTidurSekarang || DIRI.bolehTidurSekarang(S).ok;
-    var kartuAksi = function (cmd, ikon, judul, sub, primer) {
-      return '<button type="button" class="kartu-item" data-diri="' + cmd + '" style="text-align:left;cursor:pointer' + (primer ? ';border-color:rgba(242,165,22,.6);background:rgba(242,165,22,.08)' : '') + '">' +
+    var kartuAksi = function (cmd, ikon, judul, sub, primer, aktifOn) {
+      return '<button type="button" class="kartu-item' + (aktifOn ? ' aktif-on' : '') + '" data-diri="' + cmd + '" style="text-align:left;cursor:pointer' + (!aktifOn && primer ? ';border-color:rgba(242,165,22,.6);background:rgba(242,165,22,.08)' : '') + '">' +
         '<div><b>' + ikon + ' ' + esc(judul) + '</b><small>' + esc(sub) + '</small></div></button>';
     };
     bukaLembar('diri',
@@ -8003,7 +8144,7 @@
         kartuAksi('makan:air', '💧', 'Minum Air', 'Segarkan haus dengan cepat', false) +
         (diKos ? kartuAksi('tidurMalam:1', '🛏️', 'Tidur Malam', bolehTdr ? 'Pulihkan stamina di ranjang' : 'Baru bisa mulai pukul 21.00', bolehTdr)
                : kartuAksi('pulang:1', '🏠', 'Pulang ke ' + DIRI.tempat(S), 'Kembali istirahat di tempat tinggal', false)) +
-        kartuAksi('autoMakan:1', S.autoMakanMinum ? '✅' : '🍱', S.autoMakanMinum ? 'Auto Makan & Minum: Aktif' : 'Auto Makan & Minum: Mati', 'Otomatis makan & minum saat lapar/haus', !!S.autoMakanMinum) +
+        kartuAksi('autoMakan:1', S.autoMakanMinum ? '✅' : '🍱', S.autoMakanMinum ? 'Auto Makan & Minum: AKTIF' : 'Auto Makan & Minum: Mati', S.autoMakanMinum ? 'ON · Otomatis makan & minum saat lapar/haus' : 'Tap untuk mengaktifkan auto makan & minum', false, !!S.autoMakanMinum) +
       '</div>' +
       '<h3 class="subjudul">👗 Penampilan & Santai</h3>' +
       '<div class="grid-2">' +
@@ -8182,21 +8323,25 @@
     var skor = DIRI.skorKecantikan ? DIRI.skorKecantikan(S) : 65;
     var tpNow = sinkronTampilan();
     var K = N.karakterOpsi || {};
-    var daftarGaya = gd === 'cowok'
-      ? (K.rambutCowok || [])
-      : (K.rambutCewek || []);
-    var curRambutStr = tpNow.rambut != null ? String(tpNow.rambut) : (gd === 'cowok' ? 'rapi' : 'panjang');
+    var ED = window.KK_KARAKTER_ED || null;
+    var daftarGaya = (ED && (gd === 'cowok' ? ED.NAMA_RAMBUT_COWOK : ED.NAMA_RAMBUT))
+      ? (gd === 'cowok' ? ED.NAMA_RAMBUT_COWOK : ED.NAMA_RAMBUT).map(function (nm, idx) { return { id: String(idx), nama: nm }; })
+      : (gd === 'cowok' ? (K.rambutCowok || []) : (K.rambutCewek || []));
+    var curRambutStr = tpNow.rambut != null ? String(tpNow.rambut) : (gd === 'cowok' ? '0' : '30');
     var gayaRambutPil = app.salonRambut ? String(app.salonRambut) : curRambutStr;
     if (daftarGaya.length && !daftarGaya.some(function (x) { return String(x.id) === gayaRambutPil; })) gayaRambutPil = String(daftarGaya[0].id);
-    var wrList = gd === 'cewek' && window.KK_KARAKTER_ED && window.KK_KARAKTER_ED.WARNA_RAMBUT
-      ? window.KK_KARAKTER_ED.WARNA_RAMBUT
-      : (K.warnaRambut || []);
+    var wrList = (ED && ED.WARNA_RAMBUT) ? ED.WARNA_RAMBUT : (K.warnaRambut || []);
     var warnaRambutPil = app.salonWarna || tpNow.warnaRambut || 'hitam';
+    var hjList = (ED && ED.WARNA_HIJAB) ? ED.WARNA_HIJAB : [];
+    var warnaHijabPil = app.salonHijab || tpNow.warnaHijab || 'moka';
+    var isHijabPil = (gd === 'cewek') && (parseInt(gayaRambutPil, 10) >= 48 && parseInt(gayaRambutPil, 10) <= 59);
     var tumbuhCm = Math.round((Number(S.rambutTumbuhCm) || 0) * 10) / 10;
     var prevTpSalon = JSON.parse(JSON.stringify(tpNow));
-    prevTpSalon.rambut = gayaRambutPil;
+    prevTpSalon.rambut = isNaN(parseInt(gayaRambutPil, 10)) ? gayaRambutPil : parseInt(gayaRambutPil, 10);
     prevTpSalon.warnaRambut = warnaRambutPil;
+    prevTpSalon.warnaHijab = warnaHijabPil;
     prevTpSalon.skorCantik = skor;
+    prevTpSalon.usia = KAL.usia(S.hari, S.profil.tglLahir);
     prevTpSalon.ekstraCm = (gayaRambutPil === curRambutStr) ? tumbuhCm : 0;
     var idPotong = gd === 'cowok' ? 'barber_rapih' : 'potong_rambut';
     var hargaPotong = gd === 'cowok' ? 'Rp45rb' : 'Rp95rb';
@@ -8216,23 +8361,23 @@
     var objWr = wrList.filter(function (x) { return x.id === warnaRambutPil; })[0];
     var tabR = app.salonRambutKat || 'semua';
     var katRambutOpsi = gd === 'cowok'
-      ? [['semua', 'Semua (50)'], ['rapi', 'Rapi & Kantor'], ['fade', 'Fade & Undercut'], ['crop', 'Pendek & Crop'], ['pomp', 'Pompadour & Quiff'], ['trad', 'Peci & Topi']]
-      : [['semua', 'Semua (50)'], ['sebahu', 'Sebahu'], ['bob', 'Bob & Pixie'], ['panjang', 'Panjang & Ikal'], ['ikat', 'Kepang, Kuncir & Bun'], ['hijab', 'Hijab']];
+      ? [['semua', 'Semua (' + daftarGaya.length + ')'], ['rapi', 'Rapi & Modern'], ['fade', 'Fade & Undercut'], ['crop', 'Pendek & Crop'], ['pomp', 'Pompadour & Quiff'], ['trad', 'Peci & Topi']]
+      : [['semua', 'Semua (' + daftarGaya.length + ')'], ['hijab', '🧕 Hijab (12)'], ['sebahu', 'Sebahu'], ['bob', 'Bob & Pixie'], ['panjang', 'Panjang & Layer'], ['ikat', 'Kepang, Kuncir & Bun']];
     var daftarGayaFilter = daftarGaya.filter(function (r) {
       if (tabR === 'semua') return true;
-      var id = String(r.id), nm = String(r.nama || '').toLowerCase();
+      var idN = parseInt(r.id, 10), nm = String(r.nama || '').toLowerCase();
       if (gd === 'cowok') {
-        if (tabR === 'trad') return /peci|kopiah|blangkon|kupluk/.test(id);
-        if (tabR === 'fade') return /fade|undercut/.test(id);
-        if (tabR === 'crop') return /buzz|crew|crop|caesar|edgar|military|afro|waves/.test(id);
-        if (tabR === 'pomp') return /pomp|quiff|spiky|faux|mohawk|brush|flattop/.test(id);
-        return !/peci|kopiah|blangkon|kupluk|fade|undercut|buzz|crew|crop|caesar|edgar|military|afro|waves|pomp|quiff|spiky|faux|mohawk|brush|flattop/.test(id);
+        if (tabR === 'trad') return /peci|kopiah|blangkon|kupluk|topi/.test(nm);
+        if (tabR === 'fade') return /fade|undercut/.test(nm);
+        if (tabR === 'crop') return /buzz|crew|crop|caesar|edgar|military|afro|waves|cepak/.test(nm);
+        if (tabR === 'pomp') return /pomp|quiff|spiky|faux|mohawk|brush|flattop|mullet/.test(nm);
+        return !/peci|kopiah|blangkon|kupluk|topi|fade|undercut|buzz|crew|crop|caesar|edgar|military|afro|waves|cepak|pomp|quiff|spiky|faux|mohawk|brush|flattop|mullet/.test(nm);
       } else {
-        if (tabR === 'hijab') return /hijab/.test(id);
-        if (tabR === 'sebahu') return /sebahu|wolfcut|poni/.test(id) || /sebahu/.test(nm);
-        if (tabR === 'bob') return /bob|pixie|tomboy|bixie|short/.test(id) || /bob|pixie/.test(nm);
-        if (tabR === 'ikat') return /kuncir|twin|kepang|bun|ponytail|half|chignon|space/.test(id) || /kuncir|kepang|bun|ponytail/.test(nm);
-        return !/hijab|sebahu|wolfcut|poni|bob|pixie|tomboy|bixie|short|kuncir|twin|kepang|bun|ponytail|half|chignon|space/.test(id);
+        if (tabR === 'hijab') return /hijab/.test(nm) || (idN >= 48 && idN <= 59);
+        if (tabR === 'sebahu') return /sebahu|wolfcut|poni/.test(nm);
+        if (tabR === 'bob') return /bob|pixie|tomboy|bixie|short/.test(nm);
+        if (tabR === 'ikat') return /kuncir|twin|kepang|bun|ponytail|half|chignon|space/.test(nm);
+        return !/hijab|sebahu|wolfcut|poni|bob|pixie|tomboy|bixie|short|kuncir|twin|kepang|bun|ponytail|half|chignon|space/.test(nm);
       }
     });
     bukaLembar('diri',
@@ -8267,7 +8412,10 @@
         '<small style="display:block;margin:6px 0 4px">Warna Cat Rambut:</small>' +
         '<div class="swatch-baris">' + wrList.map(function (c) {
           return '<button type="button" class="swatch' + (warnaRambutPil === c.id ? ' pilih' : '') + '" style="background:' + c.hex + '" title="' + esc(c.nama) + '" data-diri="salonStyle:warna|' + esc(c.id) + '"></button>';
-        }).join('') + '</div></div>' +
+        }).join('') + '</div>' +
+        (isHijabPil && hjList.length ? ('<small style="display:block;margin:8px 0 4px">🧕 Warna Hijab (Langsung Ganti Gratis):</small><div class="swatch-baris">' + hjList.map(function (c) {
+          return '<button type="button" class="swatch' + (warnaHijabPil === c.id ? ' pilih' : '') + '" style="background:' + c.hex + '" title="' + esc(c.nama) + '" data-diri="salonStyle:hijab|' + esc(c.id) + '"></button>';
+        }).join('') + '</div>') : '') + '</div>' +
       '<div class="cat-strip">' + tabOpsiS.map(function (tb) {
         return '<button type="button" class="' + (tabS === tb[0] ? 'pilih' : '') + '" data-diri="salonTab:' + tb[0] + '">' + esc(tb[1]) + '</button>';
       }).join('') + '</div>' +
@@ -8393,7 +8541,7 @@
       }
       $('kos-aksi').innerHTML = tombol.map(function (x) {
         var isAkt = x[1].indexOf('✓ ') === 0;
-        return '<button type="button" class="chip-tombol' + (isAkt ? ' pilih' : '') + '" data-diri="' + x[0] + '">' + esc(x[1]) + '</button>';
+        return '<button type="button" class="chip-tombol' + (isAkt ? ' pilih aktif-on' : '') + '" data-diri="' + x[0] + '">' + esc(x[1]) + '</button>';
       }).join('');
       return;
     }
@@ -8422,7 +8570,7 @@
     if (kosLainnya) tombol = tombol.concat(lain);
     $('kos-aksi').innerHTML = tombol.map(function (x) {
       var isAkt2 = x[1].indexOf('✓ ') === 0;
-      return '<button type="button" class="chip-tombol' + (isAkt2 ? ' pilih' : '') + '" data-diri="' + x[0] + '">' + esc(x[1]) + '</button>';
+      return '<button type="button" class="chip-tombol' + (isAkt2 ? ' pilih aktif-on' : '') + '" data-diri="' + x[0] + '">' + esc(x[1]) + '</button>';
     }).join('');
   }
   function aksiDiri(nama, nilai) {
@@ -8457,6 +8605,12 @@
       var pss = String(nilai || '').split('|');
       if (pss[0] === 'rambut') app.salonRambut = pss[1];
       else if (pss[0] === 'warna') app.salonWarna = pss[1];
+      else if (pss[0] === 'hijab') {
+        app.salonHijab = pss[1];
+        if (S && S.profil && S.profil.tampilan) S.profil.tampilan.warnaHijab = pss[1];
+        if (S && S.tampilan) S.tampilan.warnaHijab = pss[1];
+        simpan(); perbaruiHUD(true);
+      }
       return bukaSalonKecantikan();
     }
     if (nama === 'rawatCantik') {
@@ -8746,7 +8900,7 @@
         return mulaiAktAnim({ jenis: 'rs', judul: '🩺 Berobat ke Dokter / Klinik', sub: 'Pemeriksaan dokter, infus vitamin & resep obat...', menit: rbd2.menit || 45, durDetik: 3.2, pesanAkhir: rbd2.teks });
       } else { toast(rbd2 || 'Kondisi kesehatan masih prima.', 2400); return; }
     }
-    else if (nama === 'autoMakan') { S.autoMakanMinum = !S.autoMakanMinum; toast(S.autoMakanMinum ? 'Auto Makan & Minum aktif (hemat biaya).' : 'Auto Makan & Minum mati.', 2000); simpan(); perbaruiAksi(); if (lembar === 'diri') bukaDiri(); return; }
+    else if (nama === 'autoMakan') { S.autoMakanMinum = !S.autoMakanMinum; toast(S.autoMakanMinum ? 'Auto Makan & Minum AKTIF (hemat biaya).' : 'Auto Makan & Minum mati.', 2000); simpan(); perbaruiAksi(); if (lembar === 'diri') { if (app._diriView === 'menu') bukaAksiKarakterRumah(); else bukaDiri(); } return; }
     if (r && r.ok) {
       if (SUARA) SUARA.bunyi(nama === 'makan' || nama === 'makanRumah' ? 'makan' : nilai === 'olahraga' ? 'olahraga' : 'tap');
       if (nama === 'makan' || nama === 'makanRumah') {
@@ -8890,13 +9044,23 @@
     var bg1 = isBoy ? '#e6f0f8' : '#fdf2f8', bg2 = isBoy ? '#bfd8eb' : '#f5d0e6';
     var gradId = 'fwBg' + (h % 997) + '_' + sz;
 
-    /* Normalisasi gaya rambut — P87 Fix #2: cowok 100% maskulin pendek, tidak pernah ada rambut belakang / mirip cewek */
-    var gayaR = tp.rambut;
+    /* P251 (Poin 2, 3 & 4): Resolusi rambut + 12 hijab + efek usia (uban & kerutan) di fotoWajah */
+    var usiaF = Math.max(5, Math.min(95, Number(usia != null ? usia : (tp.usia != null ? tp.usia : 24)) || 24));
+    if (usiaF >= 65) { ramHex = '#cbd5e1'; ramHi = '#f8fafc'; }
+    var gayaR = tp.rambut, hijabIdxF = -1;
     if (typeof gayaR === 'number') {
       if (isBoy) gayaR = ['rapi', 'undercut', 'crew', 'pompadour', 'sidepart', 'peci'][gayaR % 6];
-      else gayaR = gayaR < 10 ? (gayaR % 3 === 0 ? 'kuncir' : 'sebahu') : gayaR < 20 ? 'bob' : (gayaR === 22 || gayaR === 23 ? 'twintail' : gayaR === 24 || gayaR === 25 ? 'kepang' : 'panjang');
+      else if (gayaR >= 48 && gayaR <= 59) { hijabIdxF = gayaR - 48; gayaR = 'hijab'; }
+      else gayaR = gayaR < 15 ? (gayaR % 3 === 0 ? 'kuncir' : 'sebahu') : gayaR < 30 ? 'bob' : (gayaR === 32 || gayaR === 33 ? 'twintail' : gayaR === 34 || gayaR === 35 ? 'kepang' : gayaR === 38 ? 'bun' : 'panjang');
     } else if (!gayaR) {
       gayaR = isBoy ? 'rapi' : 'panjang';
+    } else if (/^hijab/.test(String(gayaR))) {
+      hijabIdxF = 0; gayaR = 'hijab';
+    }
+    var hijabHex = bajuHex;
+    if (gayaR === 'hijab' && ED && ED.WARNA_HIJAB && tp.warnaHijab) {
+      var hjF = ED.cari(ED.WARNA_HIJAB, tp.warnaHijab);
+      if (hjF) hijabHex = hjF.hex;
     }
     var RAMBUT_CEWEK_ONLY = ['hijab', 'twintail', 'kepang', 'kuncir', 'bun', 'hime', 'poni', 'bob', 'sebahu', 'panjang', 'gelombang', 'wolfcut', 'gondrong', 'shaggy', 'ikal', 'belah_tengah'];
     var RAMBUT_COWOK_ONLY = ['peci', 'buzz', 'crew', 'pompadour', 'undercut', 'sidepart', 'spiky', 'koma', 'rapi'];
@@ -8913,7 +9077,12 @@
     if (isAnak) {
       hairBack = '<circle cx="17" cy="24" r="6" fill="' + ramHex + '"/><circle cx="47" cy="24" r="6" fill="' + ramHex + '"/>';
     } else if (!isBoy) {
-      if (gayaR === 'hijab') hairBack = '<path d="M12 33 Q12 10 32 10 Q52 10 52 33 Q52 50 47 64 L17 64 Q12 50 12 33 Z" fill="' + bajuHex + '" stroke="#2b1e22" stroke-width="1.1"/>';
+      if (gayaR === 'hijab') {
+        hairBack = '<path d="M11 33 Q11 9 32 9 Q53 9 53 33 Q53 50 48 64 L16 64 Q11 50 11 33 Z" fill="' + hijabHex + '" stroke="#2b1e22" stroke-width="1.1"/>';
+        if (hijabIdxF === 6) hairBack += '<circle cx="40" cy="49" r="2.2" fill="#facc15" stroke="#92400e" stroke-width="0.7"/>';
+        if (hijabIdxF === 11) hairBack += '<ellipse cx="18" cy="45" rx="3" ry="1.8" fill="#fb7185" stroke="#2b1e22" stroke-width="0.7"/>';
+        if (hijabIdxF === 10) hairBack += '<path d="M20 35 Q32 37 44 35 L43 49 Q32 52 21 49 Z" fill="' + hijabHex + '" stroke="#2b1e22" stroke-width="0.9"/>';
+      }
       else if (gayaR === 'bob') hairBack = '<path d="M14 28 Q12 41 18 48 L46 48 Q52 41 50 28 Q48 12 32 12 Q16 12 14 28 Z" fill="' + ramHex + '"/>';
       else if (gayaR === 'kuncir') hairBack = '<path d="M15 27 Q13 42 18 52 L46 52 Q51 42 49 27 Z" fill="' + ramHex + '"/><path d="M44 17 Q58 12 56 36 Q51 42 47 35 Q49 25 44 20 Z" fill="' + ramHex + '" stroke="#2b1e22" stroke-width="1"/><ellipse cx="45" cy="18" rx="3.2" ry="1.9" fill="#fb7185"/>';
       else if (gayaR === 'twintail') hairBack = '<path d="M18 18 Q5 14 7 42 Q12 46 16 38 Z" fill="' + ramHex + '"/><path d="M46 18 Q59 14 57 42 Q52 46 48 38 Z" fill="' + ramHex + '"/><circle cx="18" cy="18" r="2.4" fill="#fb7185"/><circle cx="46" cy="18" r="2.4" fill="#fb7185"/>';
@@ -8937,8 +9106,18 @@
       (isBoy
         ? '<path d="M18.5 28 L19.5 39 Q25 47 32 49.5 Q39 47 44.5 39 L45.5 28 Q45.5 14 32 14 Q18.5 14 18.5 28 Z" fill="' + kulitHex + '" stroke="#3b2826" stroke-width="1.2"/>'
         : '<path d="M18.5 29 Q18.5 45 32 48.5 Q45.5 45 45.5 29 Q45.5 14 32 14 Q18.5 14 18.5 29 Z" fill="' + kulitHex + '" stroke="#3b2826" stroke-width="1.2"/>') +
-      '<ellipse cx="23.5" cy="37.2" rx="3" ry="1.5" fill="rgba(244,114,142,' + (isBoy ? '0.18' : '0.32') + ')"/>' +
-      '<ellipse cx="40.5" cy="37.2" rx="3" ry="1.5" fill="rgba(244,114,142,' + (isBoy ? '0.18' : '0.32') + ')"/>';
+      '<ellipse cx="23.5" cy="37.2" rx="3" ry="1.5" fill="rgba(244,114,142,' + (isBoy ? '0.18' : usiaF < 24 ? '0.38' : usiaF >= 60 ? '0.14' : '0.32') + ')"/>' +
+      '<ellipse cx="40.5" cy="37.2" rx="3" ry="1.5" fill="rgba(244,114,142,' + (isBoy ? '0.18' : usiaF < 24 ? '0.38' : usiaF >= 60 ? '0.14' : '0.32') + ')"/>' +
+      /* P251 (Poin 4): Garis penuaan fisik untuk paruh baya (45+) & tua (60+) */
+      (usiaF >= 45 ? '<path d="M25 22 Q32 21 39 22 M27 37 Q25 41 26 44 M37 37 Q39 41 38 44" fill="none" stroke="rgba(110,68,52,' + (usiaF >= 60 ? '0.52' : '0.28') + ')" stroke-width="' + (usiaF >= 60 ? '1.05' : '0.75') + '" stroke-linecap="round"/>' : '') +
+      (usiaF >= 60 ? '<path d="M26 19.5 Q32 18.8 38 19.5 M20.5 33 L18.5 32 M43.5 33 L45.5 32 M22.5 36 Q26 37.2 29 36 M35 36 Q38 37.2 41.5 36" fill="none" stroke="rgba(110,68,52,0.48)" stroke-width="0.85" stroke-linecap="round"/>' : '') +
+      /* P251 (Poin 3): Ciri unik wajah di portrait (tahi lalat, freckles, kacamata, kumis/brewok) */
+      (tp.detailWajah === 'tahi_lalat_pipi' ? '<circle cx="40" cy="38.5" r="0.9" fill="#3b241d"/>' : '') +
+      (tp.detailWajah === 'freckles' ? '<circle cx="22.5" cy="36.8" r="0.55" fill="#9a5a3e"/><circle cx="24.2" cy="37.6" r="0.55" fill="#9a5a3e"/><circle cx="41.5" cy="36.8" r="0.55" fill="#9a5a3e"/><circle cx="39.8" cy="37.6" r="0.55" fill="#9a5a3e"/>' : '') +
+      (tp.detailWajah === 'kacamata_bulat' ? '<circle cx="26" cy="33" r="4.3" fill="rgba(219,234,254,.22)" stroke="#1e293b" stroke-width="1.2"/><circle cx="38" cy="33" r="4.3" fill="rgba(219,234,254,.22)" stroke="#1e293b" stroke-width="1.2"/><path d="M30.3 33h3.4" stroke="#1e293b" stroke-width="1.2"/>' : '') +
+      (tp.detailWajah === 'kacamata_kotak' ? '<rect x="21.5" y="30.2" width="9" height="5.8" rx="1.8" fill="rgba(219,234,254,.22)" stroke="#1e293b" stroke-width="1.2"/><rect x="33.5" y="30.2" width="9" height="5.8" rx="1.8" fill="rgba(219,234,254,.22)" stroke="#1e293b" stroke-width="1.2"/><path d="M30.5 33h3" stroke="#1e293b" stroke-width="1.2"/>' : '') +
+      (isBoy && usiaF >= 20 && (tp.detailWajah === 'kumis_rapi' || tp.detailWajah === 'brewok_maskulin') ? '<path d="M28 39.2 Q32 38.2 36 39.2" fill="none" stroke="' + ramHex + '" stroke-width="1.6" stroke-linecap="round"/>' : '') +
+      (isBoy && usiaF >= 20 && (tp.detailWajah === 'jenggot_tipis' || tp.detailWajah === 'brewok_maskulin') ? '<path d="M24 43 Q32 50 40 43 Q32 45.5 24 43 Z" fill="' + ramHex + '" opacity="' + (tp.detailWajah === 'brewok_maskulin' ? '0.82' : '0.4') + '"/>' : '');
 
     /* Mata & Alis (P86 Fix #2: Lebih ekspresif, tampan & cantik dengan catchlight ganda & bulu mata halus) */
     var alisStroke = tp.alis === 'tebal' ? '1.85' : tp.alis === 'tipis' ? '0.95' : (isBoy ? '1.55' : '1.15');
@@ -10325,13 +10504,16 @@
     if ($('layar-karakter')) {
       $('layar-karakter').onclick = function (e) {
         var gBtn = e.target.closest('[data-awal-gender]');
-        if (gBtn) { profilAwal.gender = gBtn.dataset.awalGender; edTab = profilAwal.gender === 'cewek' ? 'tubuh' : 'baju'; perbaruiPreviewKarakter(); return; }
+        if (gBtn) { profilAwal.gender = gBtn.dataset.awalGender; edTab = 'tubuh'; perbaruiPreviewKarakter(); return; }
         var tabBtn = e.target.closest('[data-ed-tab]');
         if (tabBtn) { edTab = tabBtn.dataset.edTab; perbaruiPreviewKarakter(); return; }
         var stBtn = e.target.closest('[data-ed-step]');
         if (stBtn) {
           var sp = stBtn.dataset.edStep.split(':');
-          var modMax = sp[0] === 'rambut' ? 50 : 30;
+          var edM = window.KK_KARAKTER_ED;
+          var modMax = sp[0] === 'rambut'
+            ? (profilAwal.gender === 'cowok' ? (edM && edM.NAMA_RAMBUT_COWOK ? edM.NAMA_RAMBUT_COWOK.length : 60) : (edM && edM.NAMA_RAMBUT ? edM.NAMA_RAMBUT.length : 64))
+            : 30;
           var cur = parseInt(profilAwal.tampilan[sp[0]], 10) || 0;
           profilAwal.tampilan[sp[0]] = (cur + parseInt(sp[1], 10) + modMax) % modMax;
           perbaruiPreviewKarakter(); return;
@@ -10345,7 +10527,7 @@
         var eksBtn = e.target.closest('[data-awal-eks]');
         if (eksBtn) { edEks = (edEks === eksBtn.dataset.awalEks ? '' : eksBtn.dataset.awalEks); perbaruiPreviewKarakter(); return; }
         if (e.target.closest('#b-awal-acak') && window.KK_KARAKTER_ED) {
-          profilAwal.tampilan = window.KK_KARAKTER_ED.acak();
+          profilAwal.tampilan = window.KK_KARAKTER_ED.acak(profilAwal.gender);
           perbaruiPreviewKarakter(); return;
         }
         var tpBtn = e.target.closest('[data-awal-tp]');

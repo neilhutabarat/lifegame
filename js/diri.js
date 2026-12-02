@@ -4286,7 +4286,8 @@
       if (t.m !== tL0.m) {
         var lokRp = infoLokasiRental(S.rentalPs.lokasi);
         var sewaRp = (lokRp && !lokRp.butuhRuko2Lantai) ? lokRp.sewaBulan : 0;
-        var gajiPenjagaRp = (S.rentalPs.penjaga || 0) * (S.rentalPs.gajiPenjaga || (N.rentalPsConfig && N.rentalPsConfig.gajiPenjaga) || 1350000);
+        if (g.KK_STAF && g.KK_STAF.bisnis) g.KK_STAF.bisnis.pastikanDaftar(S, S.rentalPs, 'penjaga', 'gajiPenjaga', 'shiftPenjaga', 'Rental PS');
+        var gajiPenjagaRp = (g.KK_STAF && g.KK_STAF.bisnis) ? g.KK_STAF.bisnis.totalGajiBulan(S.rentalPs, 'penjaga', 'gajiPenjaga') : ((S.rentalPs.penjaga || 0) * (S.rentalPs.gajiPenjaga || (N.rentalPsConfig && N.rentalPsConfig.gajiPenjaga) || 1350000));
         var tagihBulanRp = sewaRp + gajiPenjagaRp;
         if (tagihBulanRp > 0) {
           if (S.bank.saldo >= tagihBulanRp) {

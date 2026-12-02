@@ -50,6 +50,12 @@
       var thnS = (S && S.hari) ? KAL.tgl(S.hari).y : 2023;
       k.tahunLahir = thnS - (20 + (k.nama ? k.nama.length % 10 : 3));
     }
+    if (!k.tampilan && g.KK_KARAKTER_ED && g.KK_KARAKTER_ED.acak) {
+      k.tampilan = g.KK_KARAKTER_ED.acak(k.gender);
+    }
+    if (!k.bio) k.bio = 'Pekerja rajin, ramah kepada pelanggan, dan siap lembur jika dibutuhkan.';
+    if (!k.sifat) k.sifat = ['ramah', 'tekun', 'cekatan', 'kalem'][(k.nama ? k.nama.length : 0) % 4];
+    if (!k.riwayatHb) k.riwayatHb = { total: 0, daftar: [] };
   }
   function usiaKaryawan(S, k) {
     var thn = (S && S.hari) ? KAL.tgl(S.hari).y : 2023;
@@ -596,8 +602,213 @@
     return { ok: true, total: total };
   }
 
+  /* ---------- P251 (Poin 5): Sistem Karyawan NPC Lengkap Per Orang untuk Semua Bisnis (Rental PS, Usaha Harian, Kos-Kosan) ---------- */
+  var SHIFT_BISNIS = {
+    pagi: { id: 'pagi', nama: 'Pagi', jamMulai: 7, jamSelesai: 15, label: '🌅 Pagi (07–15)' },
+    siang: { id: 'siang', nama: 'Siang', jamMulai: 12, jamSelesai: 20, label: '☀️ Siang (12–20)' },
+    malam: { id: 'malam', nama: 'Malam', jamMulai: 16, jamSelesai: 24, label: '🌙 Malam (16–24)' },
+    penuh: { id: 'penuh', nama: 'Full', jamMulai: 8, jamSelesai: 20, label: '🕐 Full (08–20)' }
+  };
+  var BIO_EMP = [
+    'Cekatan, ramah ke pelanggan, dan selalu datang tepat waktu.',
+    'Berpengalaman jaga toko & teliti mengurus pembukuan harian.',
+    'Sabar, pekerja keras, dan siap ambil shift malam bila diperlukan.',
+    'Lulusan SMK yang energik, rapi, dan cepat belajar operasional usaha.',
+    'Pribadi kalem, jujur menjaga kas, dan disiplin ikut SOP kerja.'
+  ];
+  var SIFAT_EMP = ['Ramah & Cekatan', 'Jujur & Teliti', 'Disiplin & Rajin', 'Sabar & Santun', 'Gesit & Inisiatif'];
+
+  function buatNpcKaryawan(S, gender, tempat, gajiDefault, shiftDefault, seed) {
+    var gd = gender === 'cowok' || gender === 'cewek' ? gender : (Math.random() < 0.5 ? 'cowok' : 'cewek');
+    var sh = SHIFT_BISNIS[shiftDefault] || SHIFT_BISNIS.pagi;
+    var thn = (S && S.hari && KAL && KAL.tgl) ? KAL.tgl(S.hari).y : 2020;
+    var refNpc = null;
+    if (g.KK_NPC_POOL && g.KK_NPC_POOL.ambilSampel) {
+      var smp = g.KK_NPC_POOL.ambilSampel(gd, 6, (S && S.hari ? S.hari : 1) * 23 + (seed || Math.floor(Math.random() * 997)), {});
+      if (smp && smp.length) refNpc = smp[Math.floor(Math.random() * smp.length)];
+    }
+    var nama = refNpc ? refNpc.nama : ((g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { gender: gd }) : acak(gd === 'cewek' ? (N.namaCewek || N.namaOrang) : (N.namaCowok || N.namaOrang)));
+    var usia = refNpc ? Math.max(18, Math.min(54, refNpc.usia || 24)) : (19 + Math.floor(Math.random() * 22));
+    var tglLahir = refNpc && g.KK_NPC_POOL && g.KK_NPC_POOL.ttlDariNpc ? g.KK_NPC_POOL.ttlDariNpc(S, refNpc) : ((thn - usia) + '-05-14');
+    var tampilan = (refNpc && refNpc.tampilan) ? JSON.parse(JSON.stringify(refNpc.tampilan)) : ((g.KK_KARAKTER_ED && g.KK_KARAKTER_ED.acak) ? g.KK_KARAKTER_ED.acak(gd) : null);
+    var gajiMinta = gajiDefault || (1200000 + Math.floor(Math.random() * 7) * 100000);
+    return {
+      id: 'emp_' + (++nomor) + '_' + Math.floor(Math.random() * 9999),
+      npcId: refNpc ? refNpc.id : null,
+      nama: nama,
+      gender: gd,
+      usia: usia,
+      tglLahir: tglLahir,
+      sifat: acak(SIFAT_EMP),
+      bio: (refNpc && refNpc.bio && refNpc.bio.length > 10) ? refNpc.bio : acak(BIO_EMP),
+      tampilan: tampilan,
+      gaji: Math.max(1000000, Math.round(gajiMinta / 50000) * 50000),
+      jamMulai: sh.jamMulai,
+      jamSelesai: sh.jamSelesai,
+      shift: sh.id,
+      tempat: tempat || 'Usaha',
+      hubungan: 52,
+      riwayatHb: { total: 0, daftar: [] }
+    };
+  }
+
+  function pastikanDaftarBisnis(S, obj, countKey, gajiKey, shiftKey, tempat) {
+    if (!obj) return [];
+    if (!Array.isArray(obj.daftarKaryawan)) {
+      obj.daftarKaryawan = [];
+      var jml = Math.max(0, Math.min(6, Number(obj[countKey] || 0)));
+      var gj0 = Number(obj[gajiKey] || 1400000);
+      var sh0 = (shiftKey && obj[shiftKey]) || 'pagi';
+      for (var i = 0; i < jml; i++) {
+        obj.daftarKaryawan.push(buatNpcKaryawan(S, i % 2 === 0 ? 'cowok' : 'cewek', tempat, gj0, sh0, i * 41 + 7));
+      }
+    }
+    obj.daftarKaryawan.forEach(function (emp, idx) {
+      if (!emp.id) emp.id = 'emp_m_' + idx + '_' + Date.now();
+      if (!emp.gender) emp.gender = 'cowok';
+      if (!emp.gaji) emp.gaji = Number(obj[gajiKey] || 1400000);
+      if (emp.jamMulai == null) emp.jamMulai = 8;
+      if (emp.jamSelesai == null) emp.jamSelesai = 16;
+      if (!emp.shift) emp.shift = 'pagi';
+      if (!emp.tempat) emp.tempat = tempat || 'Usaha';
+      if (!emp.riwayatHb) emp.riwayatHb = { total: 0, daftar: [] };
+      if (!emp.tampilan && g.KK_KARAKTER_ED && g.KK_KARAKTER_ED.acak) emp.tampilan = g.KK_KARAKTER_ED.acak(emp.gender);
+    });
+    obj[countKey] = obj.daftarKaryawan.length;
+    return obj.daftarKaryawan;
+  }
+
+  function daftarPelamarBisnis(S, tempat, paksa) {
+    S._pelamarBisnis = S._pelamarBisnis || {};
+    var cur = S._pelamarBisnis[tempat];
+    if (!paksa && cur && cur.hari === (S.hari || 0) && cur.list && cur.list.length) return cur.list;
+    var list = [];
+    for (var i = 0; i < 6; i++) {
+      var gd = i % 2 === 0 ? 'cowok' : 'cewek';
+      var sh = ['pagi', 'siang', 'malam', 'penuh'][i % 4];
+      var emp = buatNpcKaryawan(S, gd, tempat, 1200000 + (i % 4) * 150000, sh, (S.hari || 1) * 19 + i * 37 + (paksa ? Math.floor(Math.random() * 500) : 0));
+      list.push(emp);
+    }
+    S._pelamarBisnis[tempat] = { hari: S.hari || 0, list: list };
+    return list;
+  }
+
+  function rekrutBisnis(S, obj, countKey, maks, tempat, pelamarId) {
+    var daf = pastikanDaftarBisnis(S, obj, countKey, 'gajiKaryawan', null, tempat);
+    if (daf.length >= (maks || 6)) return 'Jumlah karyawan di ' + tempat + ' sudah maksimal (' + (maks || 6) + ' orang).';
+    var pool = daftarPelamarBisnis(S, tempat, false);
+    var cand = pelamarId ? pool.filter(function (x) { return x.id === pelamarId; })[0] : pool[0];
+    if (!cand) cand = buatNpcKaryawan(S, null, tempat, 1400000, 'pagi');
+    var empBaru = JSON.parse(JSON.stringify(cand));
+    empBaru.id = 'emp_' + (++nomor) + '_' + Math.floor(Math.random() * 9999);
+    empBaru.tempat = tempat;
+    daf.push(empBaru);
+    obj[countKey] = daf.length;
+    if (S._pelamarBisnis && S._pelamarBisnis[tempat]) {
+      S._pelamarBisnis[tempat].list = S._pelamarBisnis[tempat].list.filter(function (x) { return x.id !== cand.id; });
+    }
+    return { ok: true, emp: empBaru, teks: '🤝 ' + empBaru.nama + ' (' + (empBaru.gender === 'cowok' ? 'Cowok' : 'Cewek') + ', ' + empBaru.usia + ' thn) resmi bergabung di ' + tempat + ' (' + rp(empBaru.gaji) + '/bln · ' + empBaru.jamMulai + '.00–' + empBaru.jamSelesai + '.00)!' };
+  }
+
+  function pecatBisnis(obj, countKey, empId) {
+    if (!obj || !Array.isArray(obj.daftarKaryawan)) return 'Karyawan tidak ditemukan.';
+    var target = obj.daftarKaryawan.filter(function (x) { return x.id === empId; })[0];
+    if (!target) return 'Karyawan tidak ditemukan.';
+    obj.daftarKaryawan = obj.daftarKaryawan.filter(function (x) { return x.id !== empId; });
+    obj[countKey] = obj.daftarKaryawan.length;
+    return { ok: true, teks: '🚪 ' + target.nama + ' telah diberhentikan dari ' + (target.tempat || 'usaha') + '.' };
+  }
+
+  function aturGajiBisnis(obj, empId, delta) {
+    var target = obj && obj.daftarKaryawan && obj.daftarKaryawan.filter(function (x) { return x.id === empId; })[0];
+    if (!target) return 'Karyawan tidak ditemukan.';
+    target.gaji = Math.max(900000, Math.min(6000000, (target.gaji || 1400000) + (+delta || 0) * 100000));
+    return { ok: true, teks: '💰 Gaji ' + target.nama + ' diatur menjadi ' + rp(target.gaji) + '/bln.' };
+  }
+
+  function aturShiftBisnis(obj, empId, shiftId) {
+    var target = obj && obj.daftarKaryawan && obj.daftarKaryawan.filter(function (x) { return x.id === empId; })[0];
+    var sh = SHIFT_BISNIS[shiftId];
+    if (!target || !sh) return 'Jadwal shift tidak valid.';
+    target.shift = sh.id;
+    target.jamMulai = sh.jamMulai;
+    target.jamSelesai = sh.jamSelesai;
+    return { ok: true, teks: '🕒 Jadwal ' + target.nama + ' diatur ke Shift ' + sh.nama + ' (' + sh.jamMulai + '.00–' + sh.jamSelesai + '.00).' };
+  }
+
+  function aturJamBisnis(obj, empId, apa, delta) {
+    var target = obj && obj.daftarKaryawan && obj.daftarKaryawan.filter(function (x) { return x.id === empId; })[0];
+    if (!target) return 'Karyawan tidak ditemukan.';
+    var jm = target.jamMulai != null ? target.jamMulai : 8;
+    var js = target.jamSelesai != null ? target.jamSelesai : 16;
+    if (apa === 'mulai') jm = Math.max(5, Math.min(js - 3, jm + (+delta || 0)));
+    else js = Math.max(jm + 3, Math.min(24, js + (+delta || 0)));
+    target.jamMulai = jm;
+    target.jamSelesai = js;
+    target.shift = 'custom';
+    return { ok: true, teks: '🕒 Jam kerja ' + target.nama + ': ' + jm + '.00–' + js + '.00 (' + (js - jm) + ' jam/hari).' };
+  }
+
+  function totalGajiBulanBisnis(obj, countKey, gajiKey) {
+    if (obj && Array.isArray(obj.daftarKaryawan)) {
+      return obj.daftarKaryawan.reduce(function (t, e) { return t + (e.gaji || 1400000); }, 0);
+    }
+    return (Number(obj && obj[countKey]) || 0) * (Number(obj && obj[gajiKey]) || 1400000);
+  }
+
+  function faktorStafBisnis(obj) {
+    var daf = (obj && Array.isArray(obj.daftarKaryawan)) ? obj.daftarKaryawan : [];
+    if (!daf.length) return 0.42;
+    var skor = 0;
+    daf.forEach(function (e) {
+      var jam = Math.max(3, (e.jamSelesai || 16) - (e.jamMulai || 8));
+      var g = e.gaji || 1400000;
+      var moral = g >= 2200000 ? 1.18 : g >= 1600000 ? 1.08 : g < 1150000 ? 0.82 : 1.0;
+      skor += (Math.min(12, jam) / 8) * moral;
+    });
+    return Math.min(1.58, 0.72 + skor * 0.22);
+  }
+
+  function cariKaryawanSemua(S, empId) {
+    if (!S || !empId) return null;
+    var found = null;
+    (S.staf || []).forEach(function (k) { if (k.id === empId) found = { src: 'kedai', emp: k }; });
+    if (found) return found;
+    if (S.rentalPs && Array.isArray(S.rentalPs.daftarKaryawan)) {
+      S.rentalPs.daftarKaryawan.forEach(function (k) { if (k.id === empId) found = { src: 'rentalps', emp: k }; });
+    }
+    if (found) return found;
+    Object.keys(S.bisnisLain || {}).forEach(function (bid) {
+      var b = S.bisnisLain[bid];
+      if (b && Array.isArray(b.daftarKaryawan)) {
+        b.daftarKaryawan.forEach(function (k) { if (k.id === empId) found = { src: 'bisnis:' + bid, emp: k }; });
+      }
+    });
+    if (found) return found;
+    if (S.eko && S.eko.kosan && Array.isArray(S.eko.kosan.daftarKaryawan)) {
+      S.eko.kosan.daftarKaryawan.forEach(function (k) { if (k.id === empId) found = { src: 'kosan', emp: k }; });
+    }
+    return found;
+  }
+
+  var bisnisApi = {
+    SHIFT: SHIFT_BISNIS,
+    buatNpcKaryawan: buatNpcKaryawan,
+    pastikanDaftar: pastikanDaftarBisnis,
+    daftarPelamar: daftarPelamarBisnis,
+    rekrut: rekrutBisnis,
+    pecat: pecatBisnis,
+    aturGaji: aturGajiBisnis,
+    aturShift: aturShiftBisnis,
+    aturJam: aturJamBisnis,
+    totalGajiBulan: totalGajiBulanBisnis,
+    faktorStaf: faktorStafBisnis,
+    cariSemua: cariKaryawanSemua
+  };
+
   g.KK_STAF = { TUGAS: TUGAS, PATOKAN_UMKM: PATOKAN_UMKM, BIAYA_LOWONGAN: BIAYA_LOWONGAN, BIAYA_KURSUS: BIAYA_KURSUS, siapkan: siapkan, usiaKaryawan: usiaKaryawan, pasangLowongan: pasangLowongan, terima: terima, tolak: tolak,
     jamKerja: jamKerja, masuk: masuk, hadir: hadir, ada: ada, punyaTugas: punyaTugas, kerja: kerja, gantiHari: gantiHari, biayaHarian: biayaHarian,
     aturTugas: aturTugas, aturSif: aturSif, aturJam: aturJam, aturLibur: aturLibur, aturTunjangan: aturTunjangan, aturTarget: aturTarget, aturGaji: aturGaji, kursus: kursus, pecat: pecat, cari: cari, umk: umk, kelasUsaha: kelasUsaha, bpjsPersen: bpjsPersen,
-    totalTunggakanGaji: totalTunggakanGaji, maksHariTunggakan: maksHariTunggakan, bayarTunggakanGaji: bayarTunggakanGaji, eksekusiKasusGaji90Hari: eksekusiKasusGaji90Hari };
+    totalTunggakanGaji: totalTunggakanGaji, maksHariTunggakan: maksHariTunggakan, bayarTunggakanGaji: bayarTunggakanGaji, eksekusiKasusGaji90Hari: eksekusiKasusGaji90Hari,
+    bisnis: bisnisApi };
 })(window);

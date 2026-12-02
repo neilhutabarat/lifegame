@@ -37,7 +37,7 @@
     { id: 'sexy', nama: 'Sexy', bahu: 0.98, dada: 1.22, pinggang: 0.86, pinggul: 1.20, paha: 1.10, lengan: 0.96, pipi: 0.98 }
   ];
 
-  /* 50 Model Rambut Cewek (0-14: Sebahu & Kuncir, 15-29: Pendek, Bob & Pixie, 30-49: Panjang, Kepang, Bun & Hijab) */
+  /* 64 Model Rambut Cewek (0-14: Sebahu, 15-29: Bob & Pixie, 30-47: Panjang/Kepang/Bun, 48-59: 12 Model Hijab, 60-63: Modern Luxury Cuts) */
   var NAMA_RAMBUT = [
     'Sebahu Kuncir Kanan', 'Sebahu Poni Rata', 'Sebahu Belah Tengah', 'Sebahu Side-Swept', 'Sebahu Layer Tipis',
     'Sebahu Kuncir Kiri', 'Sebahu Half-Up', 'Sebahu Gelombang', 'Sebahu Poni Tipis', 'Sebahu Wolfcut',
@@ -48,10 +48,16 @@
     'Panjang Lurus', 'Panjang Kuncir Kuda', 'Twin-Tails Tinggi', 'Twin-Tails Rendah', 'Kepang Samping',
     'Kepang Dua', 'Panjang Bergelombang', 'Hime Cut Elegan', 'Messy Bun Atas', 'Panjang Poni Tirai',
     'Panjang Layer Korea', 'Panjang Ikal Besar', 'Low Ponytail Rapi', 'Half-Up Pita Panjang', 'Kepang Mahkota',
-    'Chignon Sanggul Rapi', 'Panjang Sleek Belah Tengah', 'Space Buns Imut', 'Hijab Pashmina Modern', 'Hijab Segiempat Rapi'
+    'Chignon Sanggul Rapi', 'Panjang Sleek Belah Tengah', 'Space Buns Imut',
+    /* 12 Pilihan Model Hijab Lengkap (48–59) */
+    'Hijab Pashmina Lilit', 'Hijab Segiempat Paris', 'Hijab Syar\'i Khimar', 'Hijab Bergo Instan',
+    'Hijab Turban Modern', 'Hijab Ceruty Layer', 'Hijab Satin Bros Emas', 'Hijab Sporty Simpel',
+    'Hijab Melayu Anggun', 'Hijab Plisket Elegan', 'Hijab Cadar / Niqab', 'Hijab Pita Samping',
+    /* 4 Model Rambut Modern Terbaru (60–63) */
+    'Butterfly Cut Berlayer', 'Long Wavy Balayage', 'Soft Hush Cut Trendy', 'Half-Crown Kepang'
   ];
 
-  /* 50 Model Rambut Cowok (100% Maskulin & Rapi) */
+  /* 60 Model Rambut Cowok (100% Maskulin, Detail & Modern) */
   var NAMA_RAMBUT_COWOK = [
     'Belah Samping Rapi', 'Undercut Modern', 'Crew Cut Maskulin', 'Cepak Tentara (Buzz)', 'Pompadour Tegas',
     'Spiky Pendek', 'Side Part Eksekutif', 'Comma Hair Pendek', 'Peci Hitam', 'Quiff Klasik',
@@ -62,7 +68,49 @@
     'Drop Fade', 'Razor Part', 'Messy Fringe Pendek', 'Spiky Fade', 'Pompadour Fade',
     'Quiff Fade', 'Side Sweep Maskulin', 'Brush Up Tegas', 'Military High & Tight', 'Skin Fade',
     'Temple Fade', 'Low Fade Klasik', 'Shadow Fade', 'Classic Taper', 'Executive Slick',
-    'Preppy Part', 'Sporty Crop', 'Kopiah Putih', 'Blangkon Jawa', 'Topi Kupluk Santai'
+    'Preppy Part', 'Sporty Crop', 'Kopiah Putih', 'Blangkon Jawa', 'Topi Kupluk Santai',
+    /* 10 Model Rambut Cowok Terbaru (50–59) */
+    'Mullet Modern Rapi', 'Comma Hair Korea Tebal', 'Textured Quiff Volume', 'Curtain Two-Block', 'Messy Wavy Natural',
+    'Mid Taper Wolf', 'Gentleman Sidepart', 'Low Drop Fade Crop', 'Slick Pomp Undercut', 'Topi Baseball Santai'
+  ];
+
+  /* Palet 12 Warna Hijab Elegan */
+  var WARNA_HIJAB = [
+    { id: 'emerald', nama: 'Emerald', hex: '#0f766e', bayang: '#115e59' },
+    { id: 'hitam', nama: 'Hitam Elegan', hex: '#1e293b', bayang: '#0f172a' },
+    { id: 'mocca', nama: 'Mocca', hex: '#9a7b64', bayang: '#785a45' },
+    { id: 'dusty', nama: 'Dusty Pink', hex: '#d88c9a', bayang: '#b56576' },
+    { id: 'navy', nama: 'Navy', hex: '#1e3a5f', bayang: '#172554' },
+    { id: 'maroon', nama: 'Maroon', hex: '#7f1d1d', bayang: '#581212' },
+    { id: 'cream', nama: 'Putih Tulang', hex: '#f1e7d6', bayang: '#d6c6ad' },
+    { id: 'sage', nama: 'Sage Green', hex: '#6b8e78', bayang: '#4d6f5a' },
+    { id: 'lavender', nama: 'Lavender', hex: '#8b7bb8', bayang: '#6b5b95' },
+    { id: 'mustard', nama: 'Mustard', hex: '#ca8a04', bayang: '#a16207' },
+    { id: 'silver', nama: 'Abu Silver', hex: '#94a3b8', bayang: '#64748b' },
+    { id: 'coksu', nama: 'Cokelat Susu', hex: '#b68f72', bayang: '#8c674c' }
+  ];
+
+  /* 5 Bentuk Wajah Unik */
+  var BENTUK_WAJAH = [
+    { id: 'oval', nama: 'Oval Proporsional' },
+    { id: 'bulat', nama: 'Bulat / Chubby' },
+    { id: 'tirus', nama: 'Tirus V-Line' },
+    { id: 'tegas', nama: 'Tegas / Rahang Kuat' },
+    { id: 'hati', nama: 'Hati / Dagu Runcing' }
+  ];
+
+  /* Ciri Unik Wajah (Tahi Lalat, Freckles, Lesung Pipi, Kacamata, Kumis/Jenggot Cowok) */
+  var DETAIL_WAJAH = [
+    { id: 'polos', nama: 'Alami Bersih', gender: 'all' },
+    { id: 'tahi_lalat_pipi', nama: 'Tahi Lalat Pipi', gender: 'all' },
+    { id: 'tahi_lalat_dagu', nama: 'Tahi Lalat Dagu', gender: 'all' },
+    { id: 'freckles', nama: 'Freckles Manis', gender: 'all' },
+    { id: 'lesung_pipi', nama: 'Lesung Pipi', gender: 'all' },
+    { id: 'kacamata_bulat', nama: 'Kacamata Bulat', gender: 'all' },
+    { id: 'kacamata_kotak', nama: 'Kacamata Modern', gender: 'all' },
+    { id: 'jenggot_tipis', nama: 'Jenggot Tipis', gender: 'cowok' },
+    { id: 'kumis_rapi', nama: 'Kumis Rapi', gender: 'cowok' },
+    { id: 'brewok_maskulin', nama: 'Brewok Maskulin', gender: 'cowok' }
   ];
 
   /* 30 Model Mata, Alis, Hidung, Mulut */
@@ -116,18 +164,25 @@
     return arr[0];
   }
   function clamp30(v) { var n = parseInt(v, 10); return isNaN(n) ? 0 : Math.max(0, Math.min(29, n)); }
-  function clamp50(v) { var n = parseInt(v, 10); return isNaN(n) ? 0 : Math.max(0, Math.min(49, n)); }
+  function clampRambut(v, isBoy) {
+    var maxN = isBoy ? (NAMA_RAMBUT_COWOK.length - 1) : (NAMA_RAMBUT.length - 1);
+    var n = parseInt(v, 10);
+    return isNaN(n) ? 0 : Math.max(0, Math.min(maxN, n));
+  }
   function normalisasi(tp, gender) {
     tp = tp || {};
     var isBoy = gender === 'cowok';
     var rambutVal = (!isBoy && typeof tp.rambut === 'string' && RAMBUT_CEWEK_STR[tp.rambut])
       ? tp.rambut
-      : (isBoy && typeof tp.rambut === 'string' ? tp.rambut : clamp50(tp.rambut));
+      : (isBoy && typeof tp.rambut === 'string' && isNaN(parseInt(tp.rambut, 10)) ? tp.rambut : clampRambut(tp.rambut, isBoy));
     return {
       tubuh: cari(TUBUH, tp.tubuh).id,
       kulit: cari(KULIT, tp.kulit, ALIAS_KULIT).id,
       warnaRambut: cari(WARNA_RAMBUT, tp.warnaRambut, ALIAS_WR).id,
+      warnaHijab: cari(WARNA_HIJAB, tp.warnaHijab).id,
       warnaMata: cari(WARNA_MATA, tp.warnaMata).id,
+      bentukWajah: cari(BENTUK_WAJAH, tp.bentukWajah).id,
+      detailWajah: cari(DETAIL_WAJAH, tp.detailWajah).id,
       rambut: rambutVal,
       mata: clamp30(tp.mata),
       alis: clamp30(tp.alis),
@@ -138,18 +193,23 @@
       ekstraCm: Number(tp.ekstraCm) || 0
     };
   }
-  function acak() {
+  function acak(gender) {
     function pk(a) { return a[Math.floor(Math.random() * a.length)].id; }
+    var isBoy = gender === 'cowok';
+    var detPool = DETAIL_WAJAH.filter(function (d) { return d.gender === 'all' || (isBoy && d.gender === 'cowok'); });
     return {
-      tubuh: pk(TUBUH), kulit: pk(KULIT), warnaRambut: pk(WARNA_RAMBUT), warnaMata: pk(WARNA_MATA),
-      rambut: Math.floor(Math.random() * 50), mata: Math.floor(Math.random() * 30),
-      alis: Math.floor(Math.random() * 30), hidung: Math.floor(Math.random() * 30),
-      mulut: Math.floor(Math.random() * 30), atasan: 'none', bawahan: 'none'
+      tubuh: pk(TUBUH), kulit: pk(KULIT), warnaRambut: pk(WARNA_RAMBUT), warnaHijab: pk(WARNA_HIJAB),
+      warnaMata: pk(WARNA_MATA), bentukWajah: pk(BENTUK_WAJAH), detailWajah: Math.random() < 0.55 ? 'polos' : pk(detPool),
+      rambut: Math.floor(Math.random() * (isBoy ? NAMA_RAMBUT_COWOK.length : NAMA_RAMBUT.length)),
+      mata: Math.floor(Math.random() * 30), alis: Math.floor(Math.random() * 30),
+      hidung: Math.floor(Math.random() * 30), mulut: Math.floor(Math.random() * 30),
+      atasan: 'none', bawahan: 'none'
     };
   }
 
   g.KK_KARAKTER_ED = {
-    KULIT: KULIT, WARNA_RAMBUT: WARNA_RAMBUT, WARNA_MATA: WARNA_MATA, TUBUH: TUBUH,
+    KULIT: KULIT, WARNA_RAMBUT: WARNA_RAMBUT, WARNA_HIJAB: WARNA_HIJAB, WARNA_MATA: WARNA_MATA, TUBUH: TUBUH,
+    BENTUK_WAJAH: BENTUK_WAJAH, DETAIL_WAJAH: DETAIL_WAJAH,
     NAMA_RAMBUT: NAMA_RAMBUT, NAMA_RAMBUT_COWOK: NAMA_RAMBUT_COWOK, NAMA_MATA: NAMA_MATA, NAMA_ALIS: NAMA_ALIS, NAMA_HIDUNG: NAMA_HIDUNG, NAMA_MULUT: NAMA_MULUT,
     PRESET: PRESET, cari: cari, normalisasi: normalisasi, acak: acak
   };

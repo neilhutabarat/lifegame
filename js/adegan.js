@@ -1940,10 +1940,18 @@
     } else if (!isBoy && ED && tp.warnaRambut) {
       wrObj = ED.cari(ED.WARNA_RAMBUT, tp.warnaRambut);
     }
+    var usiaChar = Math.max(5, Math.min(95, Number(o.usia != null ? o.usia : (tp.usia != null ? tp.usia : 24)) || 24));
+    var faseUsia = usiaChar < 24 ? 'muda' : usiaChar < 45 ? 'dewasa' : usiaChar < 60 ? 'paruh_baya' : 'tua';
+    /* P251 (Poin 4): Rambut mulai beruban alami di usia 50+ dan memutih perak di usia 65+ */
+    if (usiaChar >= 65) {
+      wrObj = { hex: '#cbd5e1', hi: 'rgba(255,255,255,0.62)', uban: 2 };
+    } else if (usiaChar >= 50) {
+      wrObj = { hex: wrObj.hex, hi: 'rgba(226,232,240,0.58)', uban: 1 };
+    }
     var wmObj = { top: '#23181a', mid: '#4c3230', bot: '#8c6258' };
     if (tp.mataHex) {
       wmObj = { top: '#1c1416', mid: tp.mataHex, bot: tp.mataHex };
-    } else if (!isBoy && ED && tp.warnaMata) {
+    } else if (ED && tp.warnaMata) {
       wmObj = ED.cari(ED.WARNA_MATA, tp.warnaMata);
     }
     var gayaStr = (typeof tp.rambut === 'string') ? tp.rambut : '';
@@ -1956,7 +1964,9 @@
       panjang: 30, twintail: 32, twintail_rendah: 33, kepang: 34, kepang_dua: 35, gelombang: 36,
       hime: 37, bun: 38, panjang_tirai: 39, panjang_korea: 40, panjang_ikal: 41, low_ponytail: 42,
       halfup_pita: 43, kepang_mahkota: 44, chignon: 45, sleek_tengah: 46, space_buns: 47,
-      hijab: 48, hijab_segiempat: 49
+      hijab: 48, hijab_pashmina: 48, hijab_segiempat: 49, hijab_syari: 50, hijab_bergo: 51, hijab_turban: 52,
+      hijab_ceruty: 53, hijab_satin: 54, hijab_sporty: 55, hijab_melayu: 56, hijab_plisket: 57, hijab_cadar: 58, hijab_pita: 59,
+      butterfly: 60, balayage: 61, hush_cut: 62, half_crown: 63
     };
     var MAP_R_COWOK = {
       rapi: 0, undercut: 1, crew: 2, buzz: 3, pompadour: 4, spiky: 5, sidepart: 6, koma: 7, peci: 8,
@@ -1966,22 +1976,28 @@
       dropfade: 30, razorpart: 31, messy_fringe: 32, spiky_fade: 33, pomp_fade: 34, quiff_fade: 35,
       side_sweep: 36, brush_up: 37, military_high: 38, skin_fade: 39, temple_fade: 40, low_fade: 41,
       shadow_fade: 42, classic_taper: 43, executive_slick: 44, preppy_part: 45, sporty_crop: 46,
-      kopiah_putih: 47, blangkon_rapi: 48, kupluk_santai: 49
+      kopiah_putih: 47, blangkon_rapi: 48, kupluk_santai: 49,
+      mullet_modern: 50, comma_tebal: 51, quiff_volume: 52, curtain_twoblock: 53, messy_wavy: 54,
+      mid_wolf: 55, gentleman: 56, drop_crop: 57, slick_pomp: 58, topi_baseball: 59
     };
     var idR = (!isBoy && tp.rambut != null)
-      ? (!isNaN(parseInt(tp.rambut, 10)) ? ((parseInt(tp.rambut, 10) % 50 + 50) % 50) : (MAP_R_CEWEK[gayaStr] != null ? MAP_R_CEWEK[gayaStr] : 30))
+      ? (!isNaN(parseInt(tp.rambut, 10)) ? ((parseInt(tp.rambut, 10) % 64 + 64) % 64) : (MAP_R_CEWEK[gayaStr] != null ? MAP_R_CEWEK[gayaStr] : 30))
       : 0;
     var idBoyR = (isBoy && tp.rambut != null)
-      ? (!isNaN(parseInt(tp.rambut, 10)) ? ((parseInt(tp.rambut, 10) % 50 + 50) % 50) : (MAP_R_COWOK[gayaStr] != null ? MAP_R_COWOK[gayaStr] : 0))
+      ? (!isNaN(parseInt(tp.rambut, 10)) ? ((parseInt(tp.rambut, 10) % 60 + 60) % 60) : (MAP_R_COWOK[gayaStr] != null ? MAP_R_COWOK[gayaStr] : 0))
       : 0;
-    var isHijab = !isBoy && (gayaStr === 'hijab' || gayaStr === 'hijab_segiempat' || idR === 48 || idR === 49);
+    var isHijab = !isBoy && (/^hijab/.test(gayaStr) || (idR >= 48 && idR <= 59));
+    var hijabSub = isHijab ? (idR >= 48 && idR <= 59 ? (idR - 48) : 0) : -1; /* 0..11 = 12 model hijab */
+    var hijabObj = (ED && ED.WARNA_HIJAB && tp.warnaHijab) ? ED.cari(ED.WARNA_HIJAB, tp.warnaHijab) : null;
+    var bentukWajah = tp.bentukWajah || (['oval', 'bulat', 'tirus', 'tegas', 'hati'][(idR + idBoyR + (parseInt(tp.mata, 10) || 0)) % 5]);
+    var detailWajah = tp.detailWajah || 'polos';
     var growCm = Math.max(0, Number(tp.ekstraCm || o.ekstraCm || 0));
     var pxGrow = !isBoy ? Math.min(34, growCm * 1.35) : 0;
     var pxBoyGrow = isBoy ? Math.min(3.8, growCm * 0.55) : 0;
-    var idM = (!isBoy && tp.mata != null && !isNaN(parseInt(tp.mata, 10))) ? (parseInt(tp.mata, 10) % 30) : 0;
-    var idA = (!isBoy && tp.alis != null && !isNaN(parseInt(tp.alis, 10))) ? (parseInt(tp.alis, 10) % 30) : 0;
-    var idH = (!isBoy && tp.hidung != null && !isNaN(parseInt(tp.hidung, 10))) ? (parseInt(tp.hidung, 10) % 30) : 0;
-    var idB = (!isBoy && tp.mulut != null && !isNaN(parseInt(tp.mulut, 10))) ? (parseInt(tp.mulut, 10) % 30) : 0;
+    var idM = (tp.mata != null && !isNaN(parseInt(tp.mata, 10))) ? ((parseInt(tp.mata, 10) % 30 + 30) % 30) : (isBoy ? (idBoyR % 12) : 0);
+    var idA = (tp.alis != null && !isNaN(parseInt(tp.alis, 10))) ? ((parseInt(tp.alis, 10) % 30 + 30) % 30) : (isBoy ? ((idBoyR + 3) % 12) : 0);
+    var idH = (tp.hidung != null && !isNaN(parseInt(tp.hidung, 10))) ? ((parseInt(tp.hidung, 10) % 30 + 30) % 30) : (isBoy ? ((idBoyR + 5) % 12) : 0);
+    var idB = (tp.mulut != null && !isNaN(parseInt(tp.mulut, 10))) ? ((parseInt(tp.mulut, 10) % 30 + 30) % 30) : (isBoy ? ((idBoyR + 7) % 12) : 0);
     var topWear = (tp.atasan && tp.atasan !== 'undefined') ? tp.atasan : (o.driver ? 'driver' : 'kaos');
     var botWear = (tp.bawahan && tp.bawahan !== 'undefined') ? tp.bawahan : (o.driver ? 'jeans' : 'panjang');
     var topId = String(tp.atasanId || '');
@@ -2012,32 +2028,50 @@
       gayaStr = 'undercut';
     }
     if (isHijab) {
-      c.fillStyle = customTopCol || '#0f766e'; c.strokeStyle = INK; c.lineWidth = 1.15;
+      var colHijab = (hijabObj && hijabObj.hex) || customTopCol || '#0f766e';
+      var colHijabSh = (hijabObj && hijabObj.bayang) || 'rgba(0,0,0,0.22)';
+      var syariLen = hijabSub === 2 || hijabSub === 10 ? -56 : hijabSub === 5 || hijabSub === 8 ? -68 : hijabSub === 4 || hijabSub === 7 ? -86 : -76;
+      var syariW = hijabSub === 2 || hijabSub === 10 ? 22 : hijabSub === 4 || hijabSub === 7 ? 15 : 18.5;
+      c.fillStyle = colHijab; c.strokeStyle = INK; c.lineWidth = 1.15;
       c.beginPath();
-      c.moveTo(-17.5, -118); c.quadraticCurveTo(-20, -96, -15, -76);
-      c.quadraticCurveTo(0, -70, 15, -76); c.quadraticCurveTo(20, -96, 17.5, -118);
+      c.moveTo(-17.5, -118); c.quadraticCurveTo(-syariW - 2, (-118 + syariLen) * 0.5, -syariW, syariLen);
+      c.quadraticCurveTo(0, syariLen + 7, syariW, syariLen); c.quadraticCurveTo(syariW + 2, (-118 + syariLen) * 0.5, 17.5, -118);
       c.closePath(); c.fill(); c.stroke();
+      /* lipatan kain hijab belakang realistis */
+      c.strokeStyle = colHijabSh; c.lineWidth = 1.0;
+      c.beginPath(); c.moveTo(-11, -96); c.quadraticCurveTo(-13, syariLen - 8, -10, syariLen + 1);
+      c.moveTo(11, -96); c.quadraticCurveTo(13, syariLen - 8, 10, syariLen + 1); c.stroke();
     } else if (!isBoy) {
-      c.fillStyle = wrObj.hex; c.strokeStyle = INK; c.lineWidth = 1.15;
-      var baseLenB = idR < 15 ? -82 : idR < 30 ? -96 : -52; /* 0-14 sebahu, 15-29 bob/pixie pendek, 30-47 panjang/kepang */
+      var hrG = c.createLinearGradient(0, -124, 0, -45);
+      hrG.addColorStop(0, wrObj.hex); hrG.addColorStop(0.55, wrObj.hex); hrG.addColorStop(1, geserHex(wrObj.hex, -22));
+      c.fillStyle = hrG; c.strokeStyle = INK; c.lineWidth = 1.15;
+      var baseLenB = idR < 15 ? -82 : idR < 30 ? -96 : idR >= 60 ? -46 : -52; /* 0-14 sebahu, 15-29 bob/pixie, 30-47 panjang, 60-63 luxury cuts */
       var lenB = Math.min(-18, baseLenB + pxGrow);
-      var wB = idR < 15 ? (17.2 + (idR % 3) * 0.8) : idR < 30 ? (15.5 + (idR % 3) * 0.7) : (18.8 + (idR % 3) * 0.9);
-      if (idR !== 38 && idR !== 31 && idR !== 45 && idR !== 47) { /* selain messy bun / high ponytail / chignon / space buns */
-        var waveAmp = (idR === 7 || idR === 36 || idR === 41 || idR === 19 || idR === 24 || idR === 12) ? 3.2 : 0;
+      var wB = idR < 15 ? (17.2 + (idR % 3) * 0.8) : idR < 30 ? (15.5 + (idR % 3) * 0.7) : idR >= 60 ? 20.5 : (18.8 + (idR % 3) * 0.9);
+      if (idR !== 38 && idR !== 31 && idR !== 45 && idR !== 47) {
+        var waveAmp = (idR === 7 || idR === 36 || idR === 41 || idR === 19 || idR === 24 || idR === 12 || idR === 60 || idR === 61) ? 3.8 : 0.8;
         c.beginPath();
         c.moveTo(-16.5, -118);
         c.quadraticCurveTo(-wB - 4 - waveAmp, (-118 + lenB) * 0.5, -wB - waveAmp * 0.4, lenB);
-        c.quadraticCurveTo(-wB * 0.5, lenB + 4 + waveAmp * 0.5, 0, lenB + (idR % 3 === 1 ? 6 : 2));
+        c.quadraticCurveTo(-wB * 0.5, lenB + 4 + waveAmp * 0.5, 0, lenB + (idR % 3 === 1 ? 7 : 3));
         c.quadraticCurveTo(wB * 0.5, lenB + 4 + waveAmp * 0.5, wB + waveAmp * 0.4, lenB);
         c.quadraticCurveTo(wB + 4 + waveAmp, (-118 + lenB) * 0.5, 16.5, -118);
         c.closePath(); c.fill(); c.stroke();
         _teksturRambut(c, wrObj, 'belakang', { atas: -118, lebar: wB, bawah: lenB, gelombang: waveAmp });
-        /* Tekstur helaian rambut belakang */
-        c.strokeStyle = wrObj.hi; c.lineWidth = 0.9; c.lineCap = 'round';
+        /* Layer helaian halus + highlight kilau rambut belakang */
+        c.strokeStyle = wrObj.hi; c.lineWidth = 1.0; c.lineCap = 'round';
         c.beginPath();
-        c.moveTo(-12, -104); c.quadraticCurveTo(-14 - waveAmp, (-104 + lenB) * 0.5, -12, lenB - 4);
-        c.moveTo(12, -104); c.quadraticCurveTo(14 + waveAmp, (-104 + lenB) * 0.5, 12, lenB - 4);
+        c.moveTo(-13, -106); c.quadraticCurveTo(-15 - waveAmp, (-104 + lenB) * 0.5, -12, lenB - 4);
+        c.moveTo(-6, -108); c.quadraticCurveTo(-8 - waveAmp * 0.6, (-104 + lenB) * 0.5, -5, lenB - 2);
+        c.moveTo(6, -108); c.quadraticCurveTo(8 + waveAmp * 0.6, (-104 + lenB) * 0.5, 5, lenB - 2);
+        c.moveTo(13, -106); c.quadraticCurveTo(15 + waveAmp, (-104 + lenB) * 0.5, 12, lenB - 4);
         c.stroke();
+        if (idR === 61) {
+          /* Balayage ujung rambut hangat */
+          var balG = c.createLinearGradient(0, lenB - 22, 0, lenB + 4);
+          balG.addColorStop(0, 'rgba(212,166,90,0)'); balG.addColorStop(1, 'rgba(212,166,90,0.45)');
+          c.fillStyle = balG; c.fillRect(-wB, lenB - 22, wB * 2, 26);
+        }
       }
       /* Twin-tails (32, 33) atau Kepang dua (35) atau Space Buns (47) */
       if (idR === 32 || idR === 33 || idR === 35 || idR === 47) {
@@ -2473,34 +2507,42 @@
 
     _rrAnime(c, -3.4, 9, 6.8, 11, 3, klObj.bayang, INK);
 
-    var fcG = c.createLinearGradient(0, -17, 0, 15);
-    fcG.addColorStop(0, klObj.hex); fcG.addColorStop(1, klObj.mid);
+    /* P251 (Poin 3, 4 & 7): Bentuk wajah 5 variasi + shading kulit realistis + perbedaan fisik usia (muda / dewasa / paruh baya / tua) */
+    var fcG = c.createRadialGradient(-2, -6, 2, 0, 2, 22);
+    fcG.addColorStop(0, klObj.hex); fcG.addColorStop(0.75, klObj.mid); fcG.addColorStop(1, klObj.bayang);
     c.fillStyle = fcG; c.strokeStyle = INK; c.lineWidth = 1.15;
+    var fW = bentukWajah === 'bulat' ? 1.07 : bentukWajah === 'tirus' ? 0.93 : bentukWajah === 'tegas' ? 1.04 : 1.0;
+    var fChin = bentukWajah === 'hati' || bentukWajah === 'tirus' ? 1.4 : bentukWajah === 'bulat' ? -0.9 : 0;
+    var fAgeCheek = faseUsia === 'muda' ? 1.04 : faseUsia === 'tua' ? 0.95 : 1.0;
     c.beginPath();
     if (isBoy) {
-      c.moveTo(-13.8, -5); c.lineTo(-13.2, 5.2); c.quadraticCurveTo(-7.5, 12.6, 0, 15.8);
-      c.quadraticCurveTo(7.5, 12.6, 13.2, 5.2); c.lineTo(13.8, -5);
-      c.bezierCurveTo(13.8, -17.5, 7.5, -20.8, 0, -20.8); c.bezierCurveTo(-7.5, -20.8, -13.8, -17.5, -13.8, -5);
+      var bw = 13.8 * fW * fAgeCheek;
+      var jawW = bentukWajah === 'tegas' ? 13.6 : 13.0 * fW;
+      c.moveTo(-bw, -5); c.lineTo(-jawW, 5.2); c.quadraticCurveTo(-7.5 * fW, 12.6 + fChin * 0.4, 0, 15.8 + fChin);
+      c.quadraticCurveTo(7.5 * fW, 12.6 + fChin * 0.4, jawW, 5.2); c.lineTo(bw, -5);
+      c.bezierCurveTo(bw, -17.5, 7.5 * fW, -20.8, 0, -20.8); c.bezierCurveTo(-7.5 * fW, -20.8, -bw, -17.5, -bw, -5);
     } else {
-      var pp = tb.pipi;
-      c.moveTo(-14.5 * pp, -4); c.bezierCurveTo(-14.8 * pp, 7.8, -7.8 * pp, 13.5, 0, 14.8);
-      c.bezierCurveTo(7.8 * pp, 13.5, 14.8 * pp, 7.8, 14.5 * pp, -4);
+      var pp = tb.pipi * fW * fAgeCheek;
+      c.moveTo(-14.5 * pp, -4); c.bezierCurveTo(-14.8 * pp, 7.8, -7.8 * pp, 13.5 + fChin * 0.4, 0, 14.8 + fChin);
+      c.bezierCurveTo(7.8 * pp, 13.5 + fChin * 0.4, 14.8 * pp, 7.8, 14.5 * pp, -4);
       c.bezierCurveTo(14.5, -17.8, 8, -20.8, 0, -20.8); c.bezierCurveTo(-8, -20.8, -14.5, -17.8, -14.5 * pp, -4);
     }
     c.closePath(); c.fill(); c.stroke();
+    /* Bayangan halus bawah dagu & kilau lembut batang hidung (realisme 3D) */
+    c.fillStyle = 'rgba(255,255,255,0.22)';
+    c.beginPath(); c.ellipse(0, 1.5, 1.1, 3.2, 0, 0, Math.PI * 2); c.fill();
 
     if (!isBoy) {
       var skCantik = Number(tp.skorCantik || o.skorCantik || 68);
       var glowLv = skCantik >= 85 ? 2 : skCantik >= 74 ? 1 : 0;
-      c.fillStyle = glowLv >= 2 ? 'rgba(244,114,182,0.40)' : glowLv === 1 ? 'rgba(251,113,133,0.34)' : 'rgba(251,146,162,0.28)';
+      var blushAlpha = faseUsia === 'muda' ? 0.36 : faseUsia === 'tua' ? 0.14 : (glowLv >= 2 ? 0.40 : 0.28);
+      c.fillStyle = 'rgba(244,114,182,' + blushAlpha.toFixed(2) + ')';
       c.beginPath(); c.ellipse(-8.2, 4.2, 3.5, 1.8, 0, 0, Math.PI * 2); c.fill();
       c.beginPath(); c.ellipse(8.2, 4.2, 3.5, 1.8, 0, 0, Math.PI * 2); c.fill();
-      if (glowLv >= 1) {
-        /* Kilau kulit glowing porcelain di tulang pipi & dahi */
+      if (glowLv >= 1 && faseUsia !== 'tua') {
         c.fillStyle = glowLv >= 2 ? 'rgba(255,255,255,0.52)' : 'rgba(255,255,255,0.35)';
         c.beginPath(); c.ellipse(-7.4, 2.7, 1.8, 0.8, -0.2, 0, Math.PI * 2); c.fill();
         c.beginPath(); c.ellipse(7.4, 2.7, 1.8, 0.8, 0.2, 0, Math.PI * 2); c.fill();
-        /* Bulu mata lentik ekstra & glossy lips saat kecantikan tinggi */
         c.strokeStyle = '#1e1418'; c.lineWidth = 1.15;
         c.beginPath();
         c.moveTo(-8.6, -0.5); c.lineTo(-10.2, -1.9);
@@ -2509,38 +2551,73 @@
         c.fillStyle = glowLv >= 2 ? 'rgba(244,63,94,0.42)' : 'rgba(251,113,133,0.30)';
         c.beginPath(); c.ellipse(0, 8.2, 2.6, 1.25, 0, 0, Math.PI * 2); c.fill();
       }
-      if (glowLv >= 2) {
-        /* Sparkle pesona lembut di sekitar wajah cantik */
+      if (glowLv >= 2 && faseUsia !== 'tua') {
         var spPulse = 0.55 + 0.45 * Math.abs(Math.sin(t / 320));
         c.fillStyle = 'rgba(254,240,138,' + spPulse.toFixed(2) + ')';
         c.beginPath(); c.arc(-15.5, -6, 1.3, 0, Math.PI * 2); c.arc(15.8, -3, 1.1, 0, Math.PI * 2); c.fill();
       }
     }
 
-    /* 30 Model Mata & 30 Model Alis */
+    /* P251 (Poin 4): Garis fisik usia (Dewasa = kontur rahang/pipi tegas; Paruh Baya 45-59 = garis dahi & garis senyum tipis; Tua 60+ = kerutan dahi, sudut mata, kantung mata & garis senyum tegas) */
+    if (faseUsia === 'dewasa') {
+      c.strokeStyle = 'rgba(130,85,68,0.18)'; c.lineWidth = 0.7;
+      c.beginPath(); c.moveTo(-10.5, 5.2); c.quadraticCurveTo(-9.2, 8.5, -6.5, 10.2);
+      c.moveTo(10.5, 5.2); c.quadraticCurveTo(9.2, 8.5, 6.5, 10.2); c.stroke();
+    } else if (faseUsia === 'paruh_baya' || faseUsia === 'tua') {
+      var aW = faseUsia === 'tua' ? 0.46 : 0.26;
+      c.strokeStyle = 'rgba(110,68,52,' + aW.toFixed(2) + ')'; c.lineWidth = faseUsia === 'tua' ? 0.9 : 0.7; c.lineCap = 'round';
+      /* Garis dahi */
+      c.beginPath(); c.moveTo(-5.5, -9.2); c.quadraticCurveTo(0, -9.8, 5.5, -9.2); c.stroke();
+      if (faseUsia === 'tua') {
+        c.beginPath(); c.moveTo(-4.2, -11.0); c.quadraticCurveTo(0, -11.4, 4.2, -11.0); c.stroke();
+      }
+      /* Garis senyum (nasolabial) kiri & kanan */
+      c.beginPath();
+      c.moveTo(-3.6, 5.0); c.quadraticCurveTo(-5.4, 7.6, -4.6, 10.2);
+      c.moveTo(3.6, 5.0); c.quadraticCurveTo(5.4, 7.6, 4.6, 10.2);
+      c.stroke();
+      /* Kantung mata & kerutan sudut mata (crow's feet) */
+      c.beginPath();
+      c.moveTo(-8.0, 2.8); c.quadraticCurveTo(-5.8, 3.8, -3.6, 2.9);
+      c.moveTo(3.6, 2.9); c.quadraticCurveTo(5.8, 3.8, 8.0, 2.8);
+      if (faseUsia === 'tua') {
+        c.moveTo(-9.4, 0.2); c.lineTo(-11.2, -0.6); c.moveTo(-9.4, 1.3); c.lineTo(-11.0, 1.9);
+        c.moveTo(9.4, 0.2); c.lineTo(11.2, -0.6); c.moveTo(9.4, 1.3); c.lineTo(11.0, 1.9);
+      }
+      c.stroke();
+    }
+
+    /* 30 Model Mata & 30 Model Alis — sekarang COWOK juga variatif & unik! */
     [-5.8, 5.8].forEach(function (ex, idx) {
       var sd = idx === 0 ? -1 : 1;
       if (blink) {
         c.strokeStyle = INK; c.lineWidth = 1.5; c.lineCap = 'round';
         c.beginPath(); c.moveTo(ex - 3.0, 1.0); c.quadraticCurveTo(ex, 2.2, ex + 3.0, 1.0); c.stroke();
       } else if (isBoy) {
-        c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(ex, 0.5, 3.0, 1.85, 0, 0, Math.PI * 2); c.fill();
-        var irB = c.createLinearGradient(ex, -1.2, ex, 2.2);
-        irB.addColorStop(0, '#3a2418'); irB.addColorStop(0.6, '#6b4732'); irB.addColorStop(1, '#9a6c48');
-        c.fillStyle = irB; c.beginPath(); c.ellipse(ex + (idx === 0 ? 0.18 : -0.18), 0.5, 1.85, 1.7, 0, 0, Math.PI * 2); c.fill();
-        c.fillStyle = '#ffffff'; c.beginPath(); c.arc(ex - 0.6, -0.25, 0.65, 0, Math.PI * 2); c.fill();
-        c.strokeStyle = '#241916'; c.lineWidth = 1.6; c.lineCap = 'round';
-        c.beginPath(); c.moveTo(ex - 3.3, 0.0); c.quadraticCurveTo(ex, -1.9, ex + 3.3, -0.2); c.stroke();
-        c.strokeStyle = '#2a1d18'; c.lineWidth = 1.4;
-        c.beginPath(); c.moveTo(ex - 3.2, -3.7); c.lineTo(ex + 3.0, -4.2); c.stroke();
+        var ewB = 2.7 + (idM % 3) * 0.25;
+        var ehB = (faseUsia === 'tua' ? 1.45 : faseUsia === 'muda' ? 1.95 : 1.75) + (Math.floor(idM / 3) % 3) * 0.14;
+        var tiltB = ((idM % 3) - 1) * 0.12;
+        c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(ex, 0.6, ewB, ehB, sd * tiltB, 0, Math.PI * 2); c.fill();
+        var irB = c.createLinearGradient(ex, -1.2, ex, 2.4);
+        irB.addColorStop(0, wmObj.top); irB.addColorStop(0.6, wmObj.mid); irB.addColorStop(1, wmObj.bot);
+        c.fillStyle = irB; c.beginPath(); c.ellipse(ex + (idx === 0 ? 0.16 : -0.16), 0.6, 1.75, ehB * 0.88, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#111827'; c.beginPath(); c.arc(ex + (idx === 0 ? 0.16 : -0.16), 0.65, 0.75, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#ffffff'; c.beginPath(); c.arc(ex - 0.55, -0.2, 0.6, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = '#241916'; c.lineWidth = 1.55; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(ex - ewB - 0.3, 0.0 + sd * tiltB); c.quadraticCurveTo(ex, -ehB - 0.1, ex + ewB + 0.3, -0.1 - sd * tiltB); c.stroke();
+        var ayB = -3.7 - (idA % 3) * 0.3;
+        var aSlB = ((idA % 3) - 1) * 0.4;
+        c.strokeStyle = usiaChar >= 62 ? '#94a3b8' : wrObj.hex; c.lineWidth = 1.25 + (idA % 3) * 0.25;
+        c.beginPath(); c.moveTo(ex - 3.2, ayB + sd * aSlB); c.quadraticCurveTo(ex, ayB - 0.6, ex + 3.1, ayB - sd * aSlB); c.stroke();
       } else {
         var ew = 2.6 + (idM % 4) * 0.22;
-        var eh = 1.85 + (Math.floor(idM / 4) % 4) * 0.25;
+        var eh = (faseUsia === 'tua' ? 1.55 : faseUsia === 'muda' ? 2.0 : 1.85) + (Math.floor(idM / 4) % 4) * 0.22;
         var tiltM = ((idM % 3) - 1) * 0.18;
         c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(ex, 0.7, ew, eh, sd * tiltM, 0, Math.PI * 2); c.fill();
         var irG = c.createLinearGradient(ex, -1.8, ex, 3.0);
         irG.addColorStop(0, wmObj.top); irG.addColorStop(0.65, wmObj.mid); irG.addColorStop(1, wmObj.bot);
         c.fillStyle = irG; c.beginPath(); c.ellipse(ex - sd * 0.18, 0.8, 1.8 + (idM % 3) * 0.15, eh * 0.86, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#181014'; c.beginPath(); c.arc(ex - sd * 0.18, 0.85, 0.85, 0, Math.PI * 2); c.fill();
         c.fillStyle = '#ffffff'; c.beginPath(); c.arc(ex - 0.7, -0.3, 0.75, 0, Math.PI * 2); c.fill();
         if (idM % 2 === 0) { c.beginPath(); c.arc(ex + 0.6, 1.3, 0.35, 0, Math.PI * 2); c.fill(); }
         c.strokeStyle = '#24181c'; c.lineWidth = 1.35 + (idM % 3) * 0.2; c.lineCap = 'round';
@@ -2548,17 +2625,22 @@
         /* 30 Alis */
         var ay = -4.6 - (idA % 3) * 0.35;
         var aArch = ((Math.floor(idA / 3) % 4) - 1) * 0.45;
-        c.strokeStyle = wrObj.hex; c.lineWidth = 0.85 + (idA % 3) * 0.25;
+        c.strokeStyle = usiaChar >= 62 ? '#94a3b8' : wrObj.hex; c.lineWidth = 0.85 + (idA % 3) * 0.25;
         c.beginPath(); c.moveTo(ex - 2.6, ay + sd * aArch * 0.4); c.quadraticCurveTo(ex, ay - 0.9 - aArch, ex + 2.6, ay - sd * aArch * 0.3); c.stroke();
       }
     });
 
-    /* 30 Hidung & 30 Mulut */
+    /* 30 Hidung & 30 Mulut (unik untuk cowok & cewek) */
     if (isBoy) {
       c.strokeStyle = '#c48d78'; c.lineWidth = 1.0; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(0, 2.2); c.lineTo(-0.4, 5.2); c.lineTo(0.8, 5.6); c.stroke();
+      if (idH % 3 === 0) { c.beginPath(); c.moveTo(0, 2.0); c.lineTo(-0.4, 5.2); c.lineTo(0.8, 5.6); c.stroke(); }
+      else if (idH % 3 === 1) { c.beginPath(); c.moveTo(0, 2.4); c.lineTo(0, 5.0); c.moveTo(-1.1, 5.2); c.quadraticCurveTo(0, 5.8, 1.1, 5.2); c.stroke(); }
+      else { c.beginPath(); c.moveTo(-0.2, 2.3); c.lineTo(-0.7, 5.0); c.lineTo(0.5, 5.3); c.stroke(); }
+      var eksB = o.ekspresi || '';
+      var mwB = 2.4 + (idB % 3) * 0.35;
+      var curvB = eksB === 'netral' ? 0.1 : eksB === 'cool' ? -0.5 : eksB === 'senyum' ? 1.5 : (((idB % 4) - 1) * 0.55);
       c.strokeStyle = '#9c5a54'; c.lineWidth = 1.25;
-      c.beginPath(); c.moveTo(-2.4, 9.0); c.quadraticCurveTo(0.4, 9.8, 3.0, 8.4); c.stroke();
+      c.beginPath(); c.moveTo(-mwB, 8.9); c.quadraticCurveTo(0.2, 8.9 + curvB, mwB, 8.6); c.stroke();
     } else {
       c.strokeStyle = '#b47868'; c.fillStyle = '#c88878'; c.lineWidth = 0.85; c.lineCap = 'round';
       if (idH % 3 === 0) { c.fillRect(-0.45, 3.8, 0.9, 1.1); }
@@ -2570,6 +2652,47 @@
       var mCurv = eks === 'netral' ? 0.1 : eks === 'cool' ? -0.6 : eks === 'senyum' ? 1.8 : (((idB % 5) - 1) * 0.65);
       c.strokeStyle = '#b45862'; c.lineWidth = 1.15 + (idB % 2) * 0.2; c.lineCap = 'round';
       c.beginPath(); c.moveTo(-mw, 7.8); c.quadraticCurveTo(0, 7.8 + mCurv, mw, 7.8 - (eks === 'cool' ? 0.6 : 0)); c.stroke();
+    }
+
+    /* P251 (Poin 3): Ciri Unik Wajah (Tahi lalat, Freckles, Lesung pipi, Kacamata, Kumis/Jenggot/Brewok) */
+    if (detailWajah === 'tahi_lalat_pipi') {
+      c.fillStyle = '#3b241d'; c.beginPath(); c.arc(6.8, 5.2, 0.85, 0, Math.PI * 2); c.fill();
+    } else if (detailWajah === 'tahi_lalat_dagu') {
+      c.fillStyle = '#3b241d'; c.beginPath(); c.arc(-4.2, 10.6, 0.85, 0, Math.PI * 2); c.fill();
+    } else if (detailWajah === 'freckles') {
+      c.fillStyle = 'rgba(154,90,62,0.55)';
+      [[-8.2, 3.8], [-6.8, 4.6], [-9.2, 4.8], [8.2, 3.8], [6.8, 4.6], [9.2, 4.8]].forEach(function (fp) {
+        c.beginPath(); c.arc(fp[0], fp[1], 0.55, 0, Math.PI * 2); c.fill();
+      });
+    } else if (detailWajah === 'lesung_pipi') {
+      c.strokeStyle = 'rgba(160,92,80,0.45)'; c.lineWidth = 0.8;
+      c.beginPath(); c.arc(-5.6, 7.8, 1.2, 0.4, 2.3); c.stroke();
+      c.beginPath(); c.arc(5.6, 7.8, 1.2, 0.8, 2.7); c.stroke();
+    } else if (detailWajah === 'kacamata_bulat' || detailWajah === 'kacamata_kotak') {
+      c.save();
+      c.strokeStyle = '#1e293b'; c.lineWidth = 1.05; c.fillStyle = 'rgba(219,234,254,0.22)';
+      [-5.8, 5.8].forEach(function (gx) {
+        c.beginPath();
+        if (detailWajah === 'kacamata_bulat') c.arc(gx, 0.7, 4.2, 0, Math.PI * 2);
+        else c.rect(gx - 4.3, -2.6, 8.6, 6.2);
+        c.fill(); c.stroke();
+      });
+      c.beginPath(); c.moveTo(-1.6, 0.4); c.lineTo(1.6, 0.4); c.stroke();
+      c.restore();
+    }
+    if (isBoy && usiaChar >= 20 && (detailWajah === 'kumis_rapi' || detailWajah === 'jenggot_tipis' || detailWajah === 'brewok_maskulin')) {
+      var colBr = usiaChar >= 62 ? 'rgba(148,163,184,0.85)' : wrObj.hex;
+      c.save(); c.strokeStyle = colBr; c.fillStyle = colBr; c.lineCap = 'round';
+      if (detailWajah === 'kumis_rapi' || detailWajah === 'brewok_maskulin') {
+        c.lineWidth = 1.5;
+        c.beginPath(); c.moveTo(-3.4, 7.3); c.quadraticCurveTo(0, 6.5, 3.4, 7.3); c.stroke();
+      }
+      if (detailWajah === 'jenggot_tipis' || detailWajah === 'brewok_maskulin') {
+        c.globalAlpha = detailWajah === 'brewok_maskulin' ? 0.82 : 0.42;
+        c.beginPath(); c.moveTo(-5.8, 10.6); c.quadraticCurveTo(0, 16.5, 5.8, 10.6);
+        c.quadraticCurveTo(0, 12.6, -5.8, 10.6); c.closePath(); c.fill();
+      }
+      c.restore();
     }
 
     if (isBoy) {
@@ -2655,33 +2778,102 @@
         c.stroke();
       }
     } else if (isHijab) {
-      c.fillStyle = customTopCol || '#0f766e'; c.strokeStyle = INK; c.lineWidth = 1.1;
-      c.beginPath();
-      c.moveTo(-16.5, 2); c.bezierCurveTo(-17.5, -22, -8, -24.5, 0, -24.5); c.bezierCurveTo(8, -24.5, 17.5, -22, 16.5, 2);
-      c.lineTo(14, 15); c.quadraticCurveTo(0, 19, -14, 15); c.closePath(); c.fill(); c.stroke();
-      c.fillStyle = klObj.hex; c.beginPath(); c.ellipse(0, -1, 12.2, 14, 0, 0, Math.PI * 2); c.fill();
+      /* P251 (Poin 2): 12 Model Hijab Detail dengan lipatan, pet, bros, pita, turban, plisket, syar'i & niqab! */
+      var colHj = (hijabObj && hijabObj.hex) || customTopCol || '#0f766e';
+      var colHjSh = (hijabObj && hijabObj.bayang) || 'rgba(0,0,0,0.22)';
+      c.save();
+      c.fillStyle = colHj; c.strokeStyle = INK; c.lineWidth = 1.1;
+      if (hijabSub === 4) {
+        /* Turban Modern: memeluk atas kepala + simpul depan */
+        c.beginPath();
+        c.moveTo(-15.5, -2); c.bezierCurveTo(-16.5, -22, -8, -25.5, 0, -25.5); c.bezierCurveTo(8, -25.5, 16.5, -22, 15.5, -2);
+        c.quadraticCurveTo(8, -11, 0, -13); c.quadraticCurveTo(-8, -11, -15.5, -2); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = colHjSh; c.beginPath(); c.ellipse(0, -16, 4.2, 3.0, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      } else {
+        /* Frame luar kerudung (lebih panjang & lebar untuk Syar'i/Cadar/Ceruty, pas untuk Sporty) */
+        var dropY = hijabSub === 2 || hijabSub === 10 ? 27 : hijabSub === 5 || hijabSub === 8 ? 22 : hijabSub === 7 ? 12 : 16;
+        var sideW = hijabSub === 2 || hijabSub === 10 ? 19.5 : hijabSub === 7 ? 15.0 : 17.0;
+        c.beginPath();
+        c.moveTo(-sideW, 2); c.bezierCurveTo(-sideW - 1, -22, -8.5, -25, 0, -25); c.bezierCurveTo(8.5, -25, sideW + 1, -22, sideW, 2);
+        c.lineTo(sideW - 1.5, dropY); c.quadraticCurveTo(0, dropY + 5, -(sideW - 1.5), dropY); c.closePath();
+        /* Potong lubang wajah dengan evenodd agar wajah & mata tetap terlihat tajam! */
+        c.moveTo(12.2, -1); c.ellipse(0, -1, 12.2, 13.8, 0, 0, Math.PI * 2, true);
+        c.fill('evenodd');
+        /* Garis luar rapi */
+        c.beginPath();
+        c.moveTo(-sideW, 2); c.bezierCurveTo(-sideW - 1, -22, -8.5, -25, 0, -25); c.bezierCurveTo(8.5, -25, sideW + 1, -22, sideW, 2);
+        c.lineTo(sideW - 1.5, dropY); c.quadraticCurveTo(0, dropY + 5, -(sideW - 1.5), dropY); c.closePath(); c.stroke();
+        /* Inner / ciput lembut di dahi */
+        c.strokeStyle = colHjSh; c.lineWidth = 1.4;
+        c.beginPath(); c.arc(0, -1, 12.4, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
+        /* Detail khas tiap model hijab */
+        if (hijabSub === 0) {
+          /* Pashmina Lilit: juntai selendang miring di bahu kanan */
+          c.fillStyle = colHj; c.strokeStyle = colHjSh; c.lineWidth = 1.0;
+          c.beginPath(); c.moveTo(-6, 13); c.quadraticCurveTo(5, 16, 14, 24); c.lineTo(18, 22); c.quadraticCurveTo(9, 13, 0, 11); c.closePath(); c.fill(); c.stroke();
+        } else if (hijabSub === 3) {
+          /* Bergo Instan: pet lengkung di dahi atas */
+          c.strokeStyle = colHjSh; c.lineWidth = 2.0;
+          c.beginPath(); c.arc(0, -3, 13.8, Math.PI * 1.16, Math.PI * 1.84); c.stroke();
+        } else if (hijabSub === 5) {
+          /* Ceruty Layer: 2 lapis kerut lembut di dada */
+          c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 1.1;
+          c.beginPath(); c.moveTo(-14, 15); c.quadraticCurveTo(0, 21, 14, 15);
+          c.moveTo(-13, 19); c.quadraticCurveTo(0, 25, 13, 19); c.stroke();
+        } else if (hijabSub === 6) {
+          /* Satin Pesta + Bros Emas & kilau satin */
+          c.strokeStyle = 'rgba(255,255,255,0.45)'; c.lineWidth = 1.8;
+          c.beginPath(); c.arc(-5, -14, 7, Math.PI * 1.2, Math.PI * 1.6); c.stroke();
+          c.fillStyle = '#facc15'; c.strokeStyle = '#92400e'; c.lineWidth = 0.8;
+          c.beginPath(); c.arc(7, 13.5, 2.3, 0, Math.PI * 2); c.fill(); c.stroke();
+        } else if (hijabSub === 9) {
+          /* Plisket Elegan: garis lipit vertikal halus */
+          c.strokeStyle = colHjSh; c.lineWidth = 0.7;
+          for (var pl = -11; pl <= 11; pl += 3.6) {
+            c.beginPath(); c.moveTo(pl, 13); c.lineTo(pl * 1.05, dropY + 1); c.stroke();
+          }
+        } else if (hijabSub === 10) {
+          /* Cadar / Niqab Syar'i: penutup bawah mata rapi */
+          c.fillStyle = colHjSh; c.strokeStyle = INK; c.lineWidth = 0.9;
+          c.beginPath(); c.moveTo(-12.2, 2.5); c.quadraticCurveTo(0, 4.0, 12.2, 2.5);
+          c.lineTo(11.4, 14.5); c.quadraticCurveTo(0, 17.5, -11.4, 14.5); c.closePath(); c.fill(); c.stroke();
+        } else if (hijabSub === 11) {
+          /* Pita Samping Manis */
+          c.fillStyle = '#fb7185'; c.strokeStyle = INK; c.lineWidth = 0.8;
+          c.beginPath(); c.ellipse(-13.5, 9, 3.2, 2.0, -0.4, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.beginPath(); c.ellipse(-10.5, 11.5, 3.2, 2.0, 0.5, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.beginPath(); c.arc(-12, 10.2, 1.4, 0, Math.PI * 2); c.fill();
+        }
+      }
+      c.restore();
     } else {
-      /* 30 Variasi Poni & Rambut Depan Bertekstur Detail (+ pertumbuhan bertahap harian cm) */
-      var pStyle = idR % 5; /* 0: poni rapi, 1: belah tengah, 2: side-swept, 3: poni tipis, 4: hime/tirai */
-      var sideEx = Math.min(11, pxGrow * 0.32);
+      /* 64 Variasi Rambut Depan Bertekstur Detail + Gradasi Kilau + Uban Alami (Usia 50+) */
+      var pStyle = idR % 6; /* 0: poni rapi, 1: belah tengah, 2: side-swept, 3: poni tipis, 4: hime/tirai, 5: butterfly layered */
+      var sideEx = Math.min(12, pxGrow * 0.34) + (idR >= 60 ? 5 : 0);
       var poniEx = Math.min(2.6, pxGrow * 0.09);
-      c.fillStyle = wrObj.hex; c.strokeStyle = INK; c.lineWidth = 1.1;
+      var hrDepG = c.createLinearGradient(0, -24, 0, 14);
+      hrDepG.addColorStop(0, wrObj.hex); hrDepG.addColorStop(0.7, wrObj.hex); hrDepG.addColorStop(1, geserHex(wrObj.hex, -18));
+      c.fillStyle = hrDepG; c.strokeStyle = INK; c.lineWidth = 1.1;
       c.beginPath();
-      c.moveTo(-16.5, 0); c.bezierCurveTo(-17.5, -21.5, -8.2, -24.2, 0, -24.2); c.bezierCurveTo(8.2, -24.2, 17.5, -21.5, 16.5, 0);
-      c.quadraticCurveTo(17.0, 6 + sideEx * 0.5, 14.5, 11.5 + sideEx); c.quadraticCurveTo(13.0, 4.6 + sideEx * 0.4, 12.0, -3.5 + poniEx * 0.5);
-      if (pStyle === 1) {
-        c.quadraticCurveTo(6.5, -5.5 + poniEx, 1.5, -10.5 + poniEx); c.lineTo(0, -13.5 + poniEx); c.lineTo(-1.5, -10.5 + poniEx); c.quadraticCurveTo(-6.5, -5.5 + poniEx, -12.0, -3.5 + poniEx * 0.5);
+      c.moveTo(-16.5, 0); c.bezierCurveTo(-17.5, -21.5, -8.2, -24.6, 0, -24.6); c.bezierCurveTo(8.2, -24.6, 17.5, -21.5, 16.5, 0);
+      c.quadraticCurveTo(17.2, 6 + sideEx * 0.5, 14.5, 11.5 + sideEx); c.quadraticCurveTo(13.0, 4.6 + sideEx * 0.4, 12.0, -3.5 + poniEx * 0.5);
+      if (pStyle === 1 || pStyle === 5) {
+        c.quadraticCurveTo(6.5, -5.5 + poniEx, 1.5, -10.8 + poniEx); c.lineTo(0, -14.0 + poniEx); c.lineTo(-1.5, -10.8 + poniEx); c.quadraticCurveTo(-6.5, -5.5 + poniEx, -12.0, -3.5 + poniEx * 0.5);
       } else if (pStyle === 2) {
         c.quadraticCurveTo(5.0, -7.2 + poniEx, -4.0, -3.5 + poniEx); c.quadraticCurveTo(-8.5, -2.5 + poniEx, -12.0, -3.5 + poniEx * 0.5);
       } else if (pStyle === 3) {
-        c.quadraticCurveTo(6.0, -6.2 + poniEx, 2.0, -4.5 + poniEx); c.lineTo(0, -6.5 + poniEx); c.lineTo(-2.0, -4.5 + poniEx); c.quadraticCurveTo(-6.0, -6.2 + poniEx, -12.0, -3.5 + poniEx * 0.5);
+        c.quadraticCurveTo(6.0, -6.2 + poniEx, 2.0, -4.5 + poniEx); c.lineTo(0, -6.8 + poniEx); c.lineTo(-2.0, -4.5 + poniEx); c.quadraticCurveTo(-6.0, -6.2 + poniEx, -12.0, -3.5 + poniEx * 0.5);
       } else {
         c.quadraticCurveTo(6.5, -3.2 + poniEx, 3.0, -4.2 + poniEx); c.quadraticCurveTo(0, -3.0 + poniEx, -3.0, -4.2 + poniEx); c.quadraticCurveTo(-6.5, -3.2 + poniEx, -12.0, -3.5 + poniEx * 0.5);
       }
-      c.quadraticCurveTo(-13.0, 4.6 + sideEx * 0.4, -14.5, 11.5 + sideEx); c.quadraticCurveTo(-17.0, 6 + sideEx * 0.5, -16.5, 0); c.closePath(); c.fill(); c.stroke(); _teksturRambut(c, wrObj, 'depan');
-      c.strokeStyle = wrObj.hi; c.lineWidth = 0.85; c.lineCap = 'round';
-      /* P95: satu kilau melengkung di atas kepala, menggantikan garis vertikal yang tampak seperti barcode */
-      c.beginPath(); c.arc(0, 0, 20.2, Math.PI * 1.2, Math.PI * 1.44); c.stroke();
+      c.quadraticCurveTo(-13.0, 4.6 + sideEx * 0.4, -14.5, 11.5 + sideEx); c.quadraticCurveTo(-17.2, 6 + sideEx * 0.5, -16.5, 0); c.closePath(); c.fill(); c.stroke(); _teksturRambut(c, wrObj, 'depan');
+      /* Uban lembut di pelipis untuk usia 50–64 */
+      if (wrObj.uban === 1) {
+        c.strokeStyle = 'rgba(226,232,240,0.68)'; c.lineWidth = 1.1;
+        c.beginPath(); c.moveTo(-14.2, -5); c.lineTo(-13.0, 4); c.moveTo(14.2, -5); c.lineTo(13.0, 4); c.stroke();
+      }
+      c.strokeStyle = wrObj.hi; c.lineWidth = 0.95; c.lineCap = 'round';
+      c.beginPath(); c.arc(0, 0, 20.2, Math.PI * 1.18, Math.PI * 1.46); c.stroke();
     }
     c.strokeStyle = wrObj.hi; c.lineWidth = 1.65; c.lineCap = 'round';
     c.beginPath(); c.arc(-4.8, -13.8, 6.2, Math.PI * 1.18, Math.PI * 1.54); c.stroke();
@@ -2709,10 +2901,11 @@
     var bg = c.createLinearGradient(0, 0, 0, ph);
     bg.addColorStop(0, '#f7e9d4'); bg.addColorStop(0.65, '#e8cfa9'); bg.addColorStop(1, '#c8925a');
     c.fillStyle = bg; c.fillRect(0, 0, pw, ph);
+    var uPrev = opts.usia != null ? opts.usia : (tp && tp.usia != null ? tp.usia : 24);
     if (opts.zoom) {
-      gambarKarakterAnime(c, pw * 0.5, ph * 1.48, gender, now || Date.now(), { skala: 2.05, tampilan: tp || {} });
+      gambarKarakterAnime(c, pw * 0.5, ph * 1.48, gender, now || Date.now(), { skala: 2.05, tampilan: tp || {}, usia: uPrev, ekspresi: opts.ekspresi || '' });
     } else {
-      gambarKarakterAnime(c, pw * 0.5, ph * 0.94, gender, now || Date.now(), { skala: 1.08, tampilan: tp || {} });
+      gambarKarakterAnime(c, pw * 0.5, ph * 0.94, gender, now || Date.now(), { skala: 1.08, tampilan: tp || {}, usia: uPrev, ekspresi: opts.ekspresi || '' });
     }
   }
 
