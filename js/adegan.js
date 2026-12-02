@@ -4093,15 +4093,25 @@
         cx.quadraticCurveTo(118, yRanjang - 14 + naikTurun * 0.55, 148, yRanjang + 4 + naikTurun * 0.45);
         cx.lineTo(148, yRanjang + 22); cx.lineTo(94, yRanjang + 22); cx.closePath(); cx.fill(); cx.stroke();
 
-        /* 3. Wajah Pasangan di SEBELAH KANAN (x=146, menghadap kiri dir=-1) & Wajah Kita di KIRI (x=116, menghadap kanan dir=1, digambar setelahnya agar profil samping wajah kita 100% tampak jelas!) */
+        /* 3. Wajah Pasangan Utama + hingga 6 Partner Tambahan (total sampai 7 partner sekaligus!) */
         gambarKepalaProfilAnime(146 - rapat * 0.4, yRanjang - 13 + pantulKasur * 0.45, 1.26, isPartnerBoy, -1, -0.18 - ritme * 0.035, tpB, uB);
         gambarKepalaProfilAnime(116 + rapat * 0.5, yRanjang - 16 + naikTurun * 0.45, 1.30, isPlayerBoy, 1, 0.16 + ritme * 0.035, tpA, uA);
-        if (A.nama2) {
-          gambarKepalaProfilAnime(172 - rapat * 0.3, yRanjang - 10 + pantulKasur * 0.4, 1.16, A.gC === 'cowok', -1, -0.22, tpC, A.usiaC || 24);
-        }
-        if (A.nama3) {
-          gambarKepalaProfilAnime(196 - rapat * 0.2, yRanjang - 7 + pantulKasur * 0.35, 1.08, A.gD === 'cowok', -1, -0.26, tpD, A.usiaD || 24);
-        }
+        var exList = Array.isArray(A.extraPartners) && A.extraPartners.length
+          ? A.extraPartners
+          : (A.nama2 ? [{ nama: A.nama2, g: A.gC || gB, tp: tpC, usia: A.usiaC || 24 }].concat(A.nama3 ? [{ nama: A.nama3, g: A.gD || gB, tp: tpD, usia: A.usiaD || 24 }] : []) : []);
+        var exSlot = [
+          { x: 172, y: -10, s: 1.16, r: -0.22 },
+          { x: 196, y: -7, s: 1.08, r: -0.26 },
+          { x: 86, y: -12, s: 1.12, r: 0.22 },
+          { x: 222, y: -4, s: 1.02, r: -0.24 },
+          { x: 64, y: -7, s: 1.02, r: 0.24 },
+          { x: 248, y: -2, s: 0.96, r: -0.22 }
+        ];
+        exList.slice(0, 6).forEach(function (ep, ei) {
+          var sl = exSlot[ei];
+          var tpEp = ep.tp || tampilanDariNama(ep.nama || ('P' + (ei + 2)), ep.g || gB, false);
+          gambarKepalaProfilAnime(sl.x - rapat * 0.25, yRanjang + sl.y + pantulKasur * 0.35, sl.s, ep.g === 'cowok', sl.x < 116 ? 1 : -1, sl.r, tpEp, ep.usia || 24);
+        });
 
         /* 4. Lengan kita merangkul mesra bahu pasangan ke arah kanan */
         cx.lineCap = 'round';
@@ -4175,9 +4185,19 @@
   }
   function gambarPenghuniRumah(s, t, xKasur, yBantal, yBerdiri) {
     var kel = s.keluargaRumah || [];
-    var pas = kel.filter(function (k) { return k.pasangan; })[0] || null;
-    var tamu = kel.filter(function (k) { return k.adalahTamu; })[0] || null;
-    var anakList = kel.filter(function (k) { return !k.pasangan && !k.adalahTamu; });
+    /* P256 (Poin 3): Deduplikasi penghuni + tamu agar karakter Living Together tidak pernah muncul 2 kali, dan SEMUA penghuni bisa di-tap! */
+    var seenNamaR = {};
+    var kelBersih = [];
+    kel.forEach(function (k) {
+      if (!k) return;
+      var kn = String(k.nama || '').toLowerCase() + '|' + (k.gender || '');
+      if (k.adalahTamu && seenNamaR[kn]) return;
+      if (!k.adalahTamu) seenNamaR[kn] = 1;
+      kelBersih.push(k);
+    });
+    var pas = kelBersih.filter(function (k) { return k.pasangan; })[0] || kelBersih.filter(function (k) { return k.livingTogether && !k.adalahTamu; })[0] || null;
+    var tamu = kelBersih.filter(function (k) { return k.adalahTamu; })[0] || null;
+    var anakList = kelBersih.filter(function (k) { return k !== pas && !k.adalahTamu; });
     if (s.hbAnim) { gambarAdeganHb(s, t); return; }
     var tpP = s.tampilan || tampilanDariNama(s.namaPemain, s.gender || 'cewek', false);
     var bajuPemain = s.warnaBaju || (s.gender === 'cewek' ? '#b84b6e' : '#1b6b63');
@@ -4193,18 +4213,21 @@
       cx.fillText('Z', xKasur + 72, yBantal - 42 - (t / 50) % 16);
       return;
     }
-    /* Berdiri tenang & natural di lantai kamar + simpan hitbox agar pemain, pasangan, & tamu yang diundang bisa langsung di-tap! */
+    /* Berdiri tenang & natural di lantai kamar + simpan hitbox untuk SETIAP penghuni (pasangan, living together, istri #2-#4, tamu) agar semua bisa langsung di-tap! */
     var xPemain = (pas || tamu) ? 222 : 186;
     kotakPemainRumah = { x: xPemain - 26, y: yBerdiri - 118, w: 52, h: 124 };
-    kotakPasanganRumah = pas ? { x: 136 - 26, y: yBerdiri + 4 - 118, w: 52, h: 124 } : null;
+    kotakPasanganRumah = null;
     kotakTamuRumah = null;
+    kotakPenghuniRumah = [];
     gambarKarakterRumah(xPemain, yBerdiri, s.gender || 'cewek', t, {
       diRumah: true, namaAsli: s.namaPemain || 'Kamu', baju: bajuPemain, tampilan: tpP, usia: s.usiaPemain, hamil: !!s.hamilPemain, label: s.namaPemain || 'Kamu'
     });
     if (pas) {
       var tpPas = pas.tampilan || tampilanDariNama(pas.nama, pas.gender, false);
+      if (pas.id) kotakPenghuniRumah.push({ id: pas.id, x: 136 - 26, y: yBerdiri + 4 - 118, w: 52, h: 124 });
+      else kotakPasanganRumah = { x: 136 - 26, y: yBerdiri + 4 - 118, w: 52, h: 124 };
       gambarKarakterRumah(136, yBerdiri + 4, pas.gender, t + 400, {
-        diRumah: true, namaAsli: pas.nama, baju: (tpPas && tpPas.baju) || (pas.gender === 'cewek' ? '#d46a7e' : '#2d5a88'), tampilan: tpPas, usia: pas.usia, hamil: !!pas.hamil, label: pas.nama
+        diRumah: true, namaAsli: pas.nama, baju: (tpPas && tpPas.baju) || (pas.gender === 'cewek' ? '#d46a7e' : '#2d5a88'), tampilan: tpPas, usia: pas.usia, hamil: !!pas.hamil, label: pas.nama + (pas.livingTogether ? ' (Serumah)' : '')
       });
     }
     if (tamu) {
@@ -4219,8 +4242,10 @@
     anakList.slice(0, 4).forEach(function (an, i) {
       var sk = an.usia < 2 ? 0.45 : an.usia < 5 ? 0.56 : an.usia < 10 ? 0.68 : an.usia < 15 ? 0.82 : 0.94;
       var tpAn = an.tampilan || tampilanDariNama(an.nama, an.gender, an.usia < 12);
-      gambarKarakterRumah(posAn[i][0], yBerdiri + posAn[i][1], an.gender, t + 700 * (i + 1), {
-        diRumah: true, skala: sk, namaAsli: an.nama, tampilan: tpAn, usia: an.usia, baju: an.gender === 'cewek' ? '#e88a3e' : '#3d8f52', label: an.nama + ' (' + an.usia + 't)'
+      var ax = posAn[i][0], ay = yBerdiri + posAn[i][1];
+      if (an.id) kotakPenghuniRumah.push({ id: an.id, x: ax - 24 * sk, y: ay - 112 * sk, w: 48 * sk, h: 118 * sk });
+      gambarKarakterRumah(ax, ay, an.gender, t + 700 * (i + 1), {
+        diRumah: true, skala: sk, namaAsli: an.nama, tampilan: tpAn, usia: an.usia, hamil: !!an.hamil, baju: (tpAn && tpAn.baju) || (an.gender === 'cewek' ? '#e88a3e' : '#3d8f52'), label: an.nama + (an.livingTogether ? ' (Serumah)' : an.pasangan ? '' : ' (' + an.usia + 't)')
       });
     });
   }
@@ -7634,12 +7659,15 @@
     kotakBarista = anim.rolling > 0.35 ? { x: kotakKedai.bx + kotakKedai.bw / 2 - 20, y: kotakKedai.by, w: 40, h: kotakKedai.bh } : null;
   }
 
-  var kotakPemainRumah = null, kotakPasanganRumah = null, kotakTamuRumah = null, kotakPemainLuar = null, kotakNpcSekitar = [];
+  var kotakPemainRumah = null, kotakPasanganRumah = null, kotakTamuRumah = null, kotakPenghuniRumah = [], kotakPemainLuar = null, kotakNpcSekitar = [];
   /* ketukan: koordinat layar (px CSS relatif kanvas) */
   function ketuk(px, py) {
     var r = cv.getBoundingClientRect(), x = px / r.width * W, y = py / r.width * W + anim.angkat;
     function di(k) { return k && x >= k.x && x <= k.x + k.w && y >= k.y && y <= k.y + k.h; }
     if (di(kotakPemainRumah)) return 'pemainRumah';
+    for (var pi = 0; pi < kotakPenghuniRumah.length; pi++) {
+      if (di(kotakPenghuniRumah[pi])) return 'penghuniRumah:' + kotakPenghuniRumah[pi].id;
+    }
     if (di(kotakPasanganRumah)) return 'pasanganRumah';
     if (di(kotakTamuRumah)) return 'tamuRumah';
     if (di(kotakPemainLuar)) return 'pemainLuar';

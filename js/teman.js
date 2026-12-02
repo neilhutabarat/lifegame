@@ -137,6 +137,180 @@
       if (x.peran === 'pacar') x.peran = 'sahabat';
     }
   }
+  /* P256 (Poin 5, 6 & 7): Satu fungsi kanonik pencatat sesi HB partner (menghindari duplikasi fungsi & menjamin SEMUA peserta + living together dari Menu Keluarga 100% terhitung!) */
+  function sinkronPartnerKeluarga(S, tm, kl) {
+    if (!S) return { tm: tm || null, kl: kl || null };
+    if (!kl && tm && Array.isArray(S.keluarga)) {
+      kl = S.keluarga.filter(function (k) { return k && (k.temanId === tm.id || (k.nama && tm.nama && k.nama.toLowerCase() === tm.nama.toLowerCase() && k.gender === tm.gender)); })[0] || null;
+    }
+    if (!tm && kl && Array.isArray(S.teman)) {
+      tm = S.teman.filter(function (t) { return t && ((kl.temanId && t.id === kl.temanId) || (t.nama && kl.nama && t.nama.toLowerCase() === kl.nama.toLowerCase() && t.gender === kl.gender)); })[0] || null;
+    }
+    if (tm && kl) {
+      kl.temanId = tm.id;
+      var totMax = Math.max(tm.pernahHb || 0, kl.pernahHb || 0);
+      tm.pernahHb = totMax; kl.pernahHb = totMax;
+      if (tm.riwayatHb && (!kl.riwayatHb || (tm.riwayatHb.total || 0) >= (kl.riwayatHb.total || 0))) {
+        kl.riwayatHb = JSON.parse(JSON.stringify(tm.riwayatHb));
+      } else if (kl.riwayatHb) {
+        tm.riwayatHb = JSON.parse(JSON.stringify(kl.riwayatHb));
+      }
+      var skMax = Math.max(tm.hbSkill || 15, kl.hbSkill || 15);
+      tm.hbSkill = skMax; kl.hbSkill = skMax;
+      if (typeof tm.hb === 'number') kl.hb = tm.hb;
+      kl.bahagia = Math.max(kl.bahagia || 70, Math.round(tm.hubungan || 70));
+      kl.perasaan = Math.max(kl.perasaan || 50, Math.round(tm.perasaan || 50));
+      if (tm.hamil && !kl.hamil) kl.hamil = Object.assign({ terdeteksi: false, lahir: tm.hamil.lahirPada || ((tm.hamil.mulai || S.hari) + 270) }, tm.hamil);
+      else if (kl.hamil && !tm.hamil) tm.hamil = Object.assign({ lahirPada: kl.hamil.lahir || ((kl.hamil.mulai || S.hari) + 270), ayahId: 'pemain', ayahNama: (S.namaPemain || 'Pemain') }, kl.hamil);
+    }
+    return { tm: tm || null, kl: kl || null };
+  }
+
+  function catatSesiHbPartner(S, target, opsi) {
+    if (!S || !target) return { hamilBaru: false, sikapPasca: 'perhatian' };
+    opsi = opsi || {};
+    var hari = S.hari || 0;
+    var isKelObj = !!(target.peran && (target.peran === 'istri' || target.peran === 'suami' || target.peran === 'pasangan' || target.peran === 'serumah' || target.peran === 'teman_rumah' || target.peran === 'adik_ipar' || target.peran === 'kakak_ipar'));
+    var pair = sinkronPartnerKeluarga(S, isKelObj ? null : target, isKelObj ? target : null);
+    var tm = pair.tm, kl = pair.kl, utama = tm || kl || target;
+    var nmPemain = opsi.partnerNama || S.namaPemain || 'Pemain';
+    var idPemain = opsi.partnerId || 'pemain';
+
+    /* Catat riwayat & jumlah HB tepat 1x untuk partner ini + sinkron ke Keluarga/Teman */
+    catatRiwayatHbNpc(utama, idPemain, nmPemain, hari);
+    utama.pernahHb = (utama.pernahHb || 0) + 1;
+    utama.terakhirHbHari = hari;
+    utama.hb = (kl && kl.peran === 'istri') ? 51 : 0;
+    utama.hbPenuhSejak = null;
+    utama.hbTahanHari = null;
+    utama.foreplayHari = -1;
+    if (opsi.naikHub !== false) {
+      var bonusH = opsi.adaForeplay ? 14 : 8;
+      var bonusP = opsi.adaForeplay ? 28 : 18;
+      if (tm) {
+        tm.hubungan = Math.min(100, (tm.hubungan || 50) + bonusH);
+        tm.perasaan = Math.min(100, (tm.perasaan == null ? 50 : tm.perasaan) + bonusP);
+      }
+      if (kl) {
+        kl.bahagia = Math.min(100, (kl.bahagia == null ? 80 : kl.bahagia) + Math.max(12, bonusH));
+        kl.perasaan = Math.min(100, (kl.perasaan == null ? 70 : kl.perasaan) + bonusP);
+      }
+    }
+    var sikapPasca = 'perhatian';
+    if (tm) {
+      var cenderungGratis = (tm.sifat === 'santai_hb' || tm.sifat === 'tawar_jasa' || (tm.peran !== 'pacar' && (tm.perasaan || 0) < 55 && Math.random() < 0.42));
+      tm.sikapPascaHb = cenderungGratis ? 'mau_gratis' : 'perhatian';
+      sikapPasca = tm.sikapPascaHb;
+    }
+
+    /* Cek peluang hamil jika cewek & pemain cowok (87% tanpa pengaman, 1% dengan kondom/KB) */
+    var hamilBaru = false;
+    var gPem = (S.profil && S.profil.gender) || 'cowok';
+    if (!opsi.lewatiHamil && gPem === 'cowok' && utama.gender === 'cewek' && !utama.hamil) {
+      var kbAkt = !!(S.kesehatan && (S.kesehatan.kbSampai || -1) >= hari && kl && (kl.peran === 'istri' || kl.peran === 'pasangan'));
+      var terlind = !!opsi.pakaiKondom || kbAkt;
+      var pH = terlind ? 0.01 : 0.87;
+      if (Math.random() < pH) {
+        hamilBaru = true;
+        var objH = { mulai: hari, hari: hari, lahir: hari + 270, lahirPada: hari + 270, terdeteksi: false, ayahId: 'pemain', ayahNama: S.namaPemain || 'Pemain' };
+        utama.hamil = objH;
+        if (tm && !tm.menikah && !(kl && (kl.peran === 'istri' || kl.peran === 'pasangan'))) {
+          aktifkanTuntutanHamil(S, tm);
+        }
+      }
+    }
+    sinkronPartnerKeluarga(S, tm, kl);
+    return { hamilBaru: hamilBaru, sikapPasca: sikapPasca, tm: tm, kl: kl };
+  }
+
+  /* P256 (Poin 8 & 11): Partner HB belum menikah yang hamil anak pemain -> menuntut menikah; jika dibiarkan akan melapor ke pacar/istri! */
+  function aktifkanTuntutanHamil(S, tm) {
+    if (!tm || !tm.hamil || tm.hamil.ayahId !== 'pemain') return null;
+    if (tm.menikah) return null;
+    if (tm.tuntutanHamil && tm.tuntutanHamil.aktif) return tm.tuntutanHamil;
+    var h = (S && S.hari) || 0;
+    tm.tuntutanHamil = {
+      aktif: true,
+      hariMulai: h,
+      batasHari: h + 5,
+      status: 'menuntut', /* menuntut | rahasia | hidup_terpisah | nikah_sementara | selesai */
+      dilaporkan: false,
+      rahasiaDisetujui: false,
+      hidupTerpisah: false,
+      nafkahBulan: 1500000
+    };
+    return tm.tuntutanHamil;
+  }
+
+  function gugurkanKandunganNpc(S, id) {
+    var x = cari(S, id);
+    if (!x) return 'Kontak tidak ditemukan.';
+    if (!x.hamil) return x.nama + ' sedang tidak hamil.';
+    if (x.hamil.ayahId && x.hamil.ayahId !== 'pemain') return 'Kandungan ' + x.nama + ' bukan anakmu, kamu tidak berhak menentukan.';
+    var biaya = 1500000;
+    var by = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, biaya, 'Biaya tindakan medis aborsi (' + x.nama + ')', S._metodeBayar || 'bank') : true;
+    if (by !== true && g.KK_UANG && g.KK_UANG.bayarPilihan) by = g.KK_UANG.bayarPilihan(S, biaya, 'Biaya tindakan medis aborsi (' + x.nama + ')', 'dompet');
+    if (by !== true) return 'Dana tidak cukup untuk biaya tindakan klinik (' + rp(biaya) + ').';
+    x.hamil = null;
+    x.tuntutanHamil = null;
+    x.riwayatGugur = (x.riwayatGugur || 0) + 1;
+    x.hubungan = Math.max(0, (x.hubungan || 50) - 24);
+    x.perasaan = Math.max(0, (x.perasaan || 50) - 28);
+    if (S.keluarga) {
+      S.keluarga.forEach(function (kl) {
+        if (kl.temanId === x.id || kl.nama === x.nama) kl.hamil = null;
+      });
+    }
+    if (S.diri) S.diri.rasaBersalah = Math.min(100, (S.diri.rasaBersalah || 0) + 28);
+    return { ok: true, teks: '🩺 ' + x.nama + ' menyetujui permintaanmu untuk menggugurkan kandungan (' + rp(biaya) + '). Hubungan & perasaan ' + x.nama + ' turun drastis.' };
+  }
+
+  function bujukRahasiaHamilNpc(S, id, jaminanRp) {
+    var x = cari(S, id);
+    if (!x) return 'Kontak tidak ditemukan.';
+    if (!x.hamil) return x.nama + ' sedang tidak hamil.';
+    if (x.hamil.ayahId && x.hamil.ayahId !== 'pemain') return 'Kandungan ' + x.nama + ' bukan anakmu.';
+    aktifkanTuntutanHamil(S, x);
+    var jam = Math.max(0, Math.round(+jaminanRp || 0));
+    if (jam > 0) {
+      var by = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, jam, 'Uang jaminan rahasia kehamilan (' + x.nama + ')', S._metodeBayar || 'bank') : true;
+      if (by !== true && g.KK_UANG && g.KK_UANG.bayarPilihan) by = g.KK_UANG.bayarPilihan(S, jam, 'Uang jaminan rahasia kehamilan (' + x.nama + ')', 'dompet');
+      if (by !== true) return 'Saldo tidak cukup untuk uang jaminan ' + rp(jam) + '.';
+      x.uang = (x.uang || 0) + jam;
+    }
+    var hub = x.hubungan || 50, prs = x.perasaan || 50;
+    var peluang = Math.min(0.95, 0.28 + (hub / 210) + (prs / 250) + (jam >= 5000000 ? 0.36 : jam >= 2000000 ? 0.22 : jam >= 1000000 ? 0.12 : 0));
+    if (Math.random() <= peluang) {
+      x.tuntutanHamil.status = 'rahasia';
+      x.tuntutanHamil.rahasiaDisetujui = true;
+      x.tuntutanHamil.hidupTerpisah = true;
+      x.tuntutanHamil.aktif = false;
+      x.hubungan = Math.max(15, hub - 5);
+      return { ok: true, teks: '🤫 Bujukan berhasil! ' + x.nama + ' setuju TIDAK menuntut menikah dan bersedia membesarkan anak secara diam-diam di luar pernikahan (dengan syarat kamu rutin membiayai anak setelah lahir' + (jam ? ' + menerima jaminan ' + rp(jam) : '') + '). Ia tidak akan melapor ke pasanganmu!' };
+    }
+    x.hubungan = Math.max(0, hub - 7);
+    x.tuntutanHamil.batasHari = Math.min(x.tuntutanHamil.batasHari, (S.hari || 0) + 2);
+    return '😤 ' + x.nama + ' menolak bujukanmu: "Aku gak mau disembunyiin terus! Kasih jaminan lebih besar atau nikahi aku, kalau gak aku bakal bilang ke pasanganmu!"';
+  }
+
+  function hidupTerpisahHamilNpc(S, id, nafkahRp) {
+    var x = cari(S, id);
+    if (!x) return 'Kontak tidak ditemukan.';
+    if (!x.hamil) return x.nama + ' sedang tidak hamil.';
+    if (x.hamil.ayahId && x.hamil.ayahId !== 'pemain') return 'Kandungan ' + x.nama + ' bukan anakmu.';
+    aktifkanTuntutanHamil(S, x);
+    var nf = Math.max(800000, Math.round(+nafkahRp || 1500000));
+    if (!x.tuntutanHamil.rahasiaDisetujui && (x.hubungan || 0) < 60 && nf < 2500000) {
+      return '⚠️ ' + x.nama + ' masih menuntut dinikahi! Gunakan tombol Bujukan dulu atau tawarkan komitmen nafkah minimal Rp2.500.000/bulan agar ia bersedia melahirkan & hidup terpisah.';
+    }
+    x.tuntutanHamil.status = 'hidup_terpisah';
+    x.tuntutanHamil.hidupTerpisah = true;
+    x.tuntutanHamil.rahasiaDisetujui = true;
+    x.tuntutanHamil.nafkahBulan = nf;
+    x.tuntutanHamil.aktif = false;
+    return { ok: true, teks: '🤝 Kesepakatan tercapai: ' + x.nama + ' akan melahirkan & membesarkan anak secara terpisah (tanpa menikah), sementara kamu wajib menafkahi ' + rp(nf) + '/bulan setelah bayi lahir.' };
+  }
+
   function statusNikahLabel(S, x) {
     if (!x) return 'Lajang';
     var pasNikah = x.menikahDenganId ? cari(S, x.menikahDenganId) : null;
@@ -145,7 +319,7 @@
     if (x.peran === 'pacar') return isDj ? ('❤️ Pacarmu (' + dj + ')') : '❤️ Pacarmu';
     if (pasNikah) return '💍 Menikah dgn ' + pasNikah.nama;
     if (x.menikah && (x.menikahDenganNama || x.pacarNama)) return '💍 Menikah dgn ' + (x.menikahDenganNama || x.pacarNama);
-    if (x.pacarId && x.pacarNama) return '💑 Pacaran dgn ' + x.pacarNama + (isDj ? (' (' + dj + ')') : '');
+    if (x.pacarId && x.pacarNama) return (x.livingTogetherNpc ? '🏠 Living Together dgn ' : '💑 Pacaran dgn ') + x.pacarNama + (isDj ? (' (' + dj + ')') : '');
     if (isDj) return dj;
     return 'Lajang';
   }
@@ -245,15 +419,34 @@
         }
       }
       if (fk) wajahPakai[fk] = 1;
-      /* Sinkronkan wajah kontak teman ke penghuni rumah (pasangan / living together) */
+      /* Sinkronkan wajah & status kontak teman ke penghuni rumah (pasangan / living together) */
       if (Array.isArray(S.keluarga) && t.tampilan) {
         S.keluarga.forEach(function (kl) {
-          if (kl && (kl.temanId === t.id || kl.nama === t.nama) && !kl._wajahEditUser) {
-            kl.tampilan = JSON.parse(JSON.stringify(t.tampilan));
+          if (kl && (kl.temanId === t.id || (kl.nama === t.nama && kl.gender === t.gender))) {
+            kl.temanId = t.id;
+            if (!kl._wajahEditUser) kl.tampilan = JSON.parse(JSON.stringify(t.tampilan));
+            sinkronPartnerKeluarga(S, t, kl);
           }
         });
       }
     });
+    /* P256 (Poin 3): Cegah duplikasi karakter Living Together di S.keluarga & hapus tamuRumah duplikat jika sudah tinggal serumah! */
+    if (Array.isArray(S.keluarga) && S.keluarga.length > 1) {
+      var seenKel = {};
+      S.keluarga = S.keluarga.filter(function (kl) {
+        if (!kl) return false;
+        var kUn = kl.temanId ? ('tid:' + kl.temanId) : ('nm:' + String(kl.nama || '').toLowerCase() + '|' + (kl.gender || '') + '|' + (kl.peran || ''));
+        if (seenKel[kUn]) return false;
+        seenKel[kUn] = 1;
+        return true;
+      });
+    }
+    if (S.tamuRumah && Array.isArray(S.keluarga)) {
+      var adaSerumahTamu = S.keluarga.some(function (kl) {
+        return kl && (kl.temanId === S.tamuRumah.id || (kl.nama && S.tamuRumah.nama && kl.nama.toLowerCase() === S.tamuRumah.nama.toLowerCase()));
+      });
+      if (adaSerumahTamu) S.tamuRumah = null;
+    }
     validasiPasanganNpc(S);
     return S.teman;
   }
@@ -640,10 +833,21 @@
       return '😅 ' + x.nama + ': "Wah, aku masih butuh waktu dulu sebelum pindah serumah ya. Nanti kita obrolin lagi!"';
     }
     x.livingTogether = true;
+    /* P256 (Poin 3): Jika sebelumnya sedang jadi tamu, bersihkan S.tamuRumah agar tidak pernah muncul 2 karakter ganda! */
+    if (S.tamuRumah && (S.tamuRumah.id === x.id || (S.tamuRumah.nama && S.tamuRumah.nama.toLowerCase() === x.nama.toLowerCase()))) {
+      S.tamuRumah = null;
+    }
     S.keluarga = S.keluarga || [];
     var peranLt = sejenis ? 'teman_rumah' : 'serumah';
-    var adaDiKel = S.keluarga.some(function (kl) { return kl.temanId === x.id || kl.nama === x.nama; });
-    if (!adaDiKel) {
+    var klSudah = S.keluarga.filter(function (kl) {
+      return kl && (kl.temanId === x.id || (kl.nama && kl.nama.toLowerCase() === x.nama.toLowerCase() && kl.gender === x.gender));
+    })[0];
+    if (klSudah) {
+      klSudah.temanId = x.id;
+      klSudah.livingTogether = true;
+      if (klSudah.peran !== 'istri' && klSudah.peran !== 'suami') klSudah.peran = peranLt;
+      sinkronPartnerKeluarga(S, x, klSudah);
+    } else {
       S.keluarga.push({
         id: 'kl_lt_' + x.id,
         temanId: x.id,
@@ -658,10 +862,11 @@
         hb: Math.round(x.hb || 35),
         hbSkill: x.hbSkill || 30,
         pernahHb: x.pernahHb || 0,
+        riwayatHb: x.riwayatHb ? JSON.parse(JSON.stringify(x.riwayatHb)) : { total: x.pernahHb || 0, daftar: [] },
         statusNikah: x.statusNikah || 'lajang',
         pernahMenikah: !!x.pernahMenikah,
         tampilan: x.tampilan ? JSON.parse(JSON.stringify(x.tampilan)) : null,
-        sakit: null, hamil: null, kuliah: null, lulus: [], gelar: '', kerja: null, sekolah: null, jajanHari: -1
+        sakit: null, hamil: x.hamil ? Object.assign({ terdeteksi: false, lahir: x.hamil.lahirPada || ((x.hamil.mulai || S.hari) + 270) }, x.hamil) : null, kuliah: null, lulus: [], gelar: '', kerja: null, sekolah: null, jajanHari: -1
       });
     }
     return {
@@ -855,13 +1060,73 @@
           x.hbTahanHari = null;
         }
       }
+      /* P256 (Poin 8): Partner HB yang hamil anak pemain menuntut menikah — bila tidak diputuskan dalam batas waktu, melapor ke pacar/istri! */
+      if (x.hamil && x.hamil.ayahId === 'pemain' && !x.menikah) {
+        aktifkanTuntutanHamil(S, x);
+        var th = x.tuntutanHamil;
+        if (th && th.aktif && th.status === 'menuntut' && nBaru >= (th.batasHari || 0) && !th.dilaporkan) {
+          th.dilaporkan = true;
+          var daftarIstri = (S.keluarga || []).filter(function (kl) { return kl && (kl.peran === 'istri' || kl.peran === 'pasangan') && kl.gender === 'cewek'; });
+          var daftarPacar = (S.teman || []).filter(function (tm) { return tm && tm.id !== x.id && tm.peran === 'pacar'; });
+          if (daftarIstri.length || daftarPacar.length) {
+            kabar.unshift('📢 GAWAT! Karena tidak ada keputusan atas kehamilannya, ' + x.nama + ' memberitahukan kehamilannya langsung kepada pasanganmu!');
+            daftarIstri.forEach(function (ist) {
+              if (Math.random() < 0.58) {
+                if (g.KK_DIRI && g.KK_DIRI.ajukanCerai) {
+                  var rgH = g.KK_DIRI.ajukanCerai(S, ist.id, x.nama + ' mengaku hamil anakmu tanpa penyelesaian', true, { kekuatanIstri: 86, sebabSalahSuami: true });
+                  if (rgH && rgH.ok) kabar.unshift('💔 ' + ist.nama + ' syok mendengar kabar kehamilan ' + x.nama + ' dan menggugat CERAI! (Kamu masih bisa memperbaiki hubungan / negosiasi sebelum Akte Cerai terbit).');
+                }
+              } else {
+                ist.bahagia = Math.max(25, (ist.bahagia || 80) - 18);
+                ist.perasaan = Math.max(25, (ist.perasaan || 75) - 15);
+                kabar.unshift('😢 ' + ist.nama + ' sangat kecewa mengetahui ' + x.nama + ' hamil anakmu, namun memilih MENERIMA & meminta kamu bertanggung jawab secara dewasa (poligami sah atau penyelesaian baik-baik).');
+              }
+            });
+            daftarPacar.forEach(function (pc) {
+              if (Math.random() < 0.55) {
+                pc.peran = 'mantan';
+                if (pc.livingTogether) {
+                  pc.livingTogether = false;
+                  S.keluarga = (S.keluarga || []).filter(function (kl) { return kl.temanId !== pc.id && kl.id !== ('kl_lt_' + pc.id); });
+                }
+                kabar.unshift('💔 Pacarmu ' + pc.nama + ' memutuskanmu setelah diberitahu ' + x.nama + ' bahwa dia sedang hamil anakmu!');
+              } else {
+                pc.hubungan = Math.max(20, (pc.hubungan || 70) - 16);
+                kabar.unshift('🥺 Pacarmu ' + pc.nama + ' mengetahui kehamilan ' + x.nama + ' tapi masih memberi kesempatan untuk menyelesaikan masalah ini.');
+              }
+            });
+          } else {
+            kabar.unshift('🤰 ' + x.nama + ' kembali mendesak keputusanmu soal kehamilannya! Buka profil ' + x.nama + ' di aplikasi Teman untuk memilih: Nikahi, Bujuk diam-diam, Hidup terpisah, atau Gugurkan.');
+          }
+        }
+      }
       /* proses persalinan NPC yang sedang hamil (270 hari) */
       if (x.hamil && nBaru >= (x.hamil.lahirPada || ((x.hamil.hari || nBaru) + 270))) {
         var genderBayi = Math.random() < 0.5 ? 'cowok' : 'cewek';
         var namaBayi = (genderBayi === 'cowok' ? acak(['Kenzo', 'Arka', 'Alvaro', 'Rayyan', 'Zidan', 'Rafka']) : acak(['Alesha', 'Aisyah', 'Kayla', 'Mikayla', 'Naira', 'Zara'])) + ' ' + (x.nama.split(' ')[1] || 'Pratama');
         var ayahNamaLhr = x.hamil.ayahNama || x.pacarNama || x.menikahDenganNama || '';
-        var anakBaru = { nama: namaBayi, gender: genderBayi, lahirHari: nBaru, keluarga: 'Keluarga ' + (x.nama.split(' ').pop() || 'Pratama') };
+        var anakDariPemain = x.hamil.ayahId === 'pemain';
+        var nafkahBlnBayi = (x.tuntutanHamil && x.tuntutanHamil.nafkahBulan) || 1500000;
+        var anakBaru = { nama: namaBayi, gender: genderBayi, lahirHari: nBaru, tglLahir: tglHariIni, keluarga: 'Keluarga ' + (x.nama.split(' ').pop() || 'Pratama'), ayahPemain: anakDariPemain };
         x.anak = (x.anak || []).concat([anakBaru]);
+        if (anakDariPemain) {
+          /* P256 (Poin 10 & 11): Anak kandung yang lahir di luar nikah / hidup terpisah tercatat sebagai kewajiban nafkah anak! */
+          S.anakTerpisah = S.anakTerpisah || [];
+          S.anakTerpisah.push({
+            id: 'ank_tp_' + nBaru + '_' + Math.floor(Math.random() * 999),
+            nama: namaBayi,
+            gender: genderBayi,
+            tglLahir: tglHariIni,
+            ibuId: x.id,
+            ibuNama: x.nama,
+            nafkahBulan: nafkahBlnBayi,
+            terbayarBulan: Math.floor(nBaru / 30),
+            tunggakanBulan: 0,
+            terakhirDikunjungi: nBaru,
+            hubunganAnak: 65,
+            status: (x.tuntutanHamil && x.tuntutanHamil.rahasiaDisetujui) ? 'rahasia_terpisah' : 'hidup_terpisah'
+          });
+        }
         if (x.menikahDenganId) {
           var ayahObj = cari(S, x.menikahDenganId);
           if (ayahObj) ayahObj.anak = (ayahObj.anak || []).concat([anakBaru]);
@@ -874,29 +1139,50 @@
           orangTua: x.nama + (ayahNamaLhr ? ' & ' + ayahNamaLhr : '')
         });
         x.hamil = null;
+        x.tuntutanHamil = null;
         S.popDelta = (S.popDelta || 0) + 1;
-        var teksLahir = '👶 Kabar bahagia! ' + x.nama + (ayahNamaLhr ? ' & ' + ayahNamaLhr : '') + ' baru saja melahirkan bayi ' + (genderBayi === 'cowok' ? 'laki-laki' : 'perempuan') + ' bernama ' + namaBayi + '!';
+        var teksLahir = '👶 Kabar bahagia! ' + x.nama + (ayahNamaLhr ? ' & ' + ayahNamaLhr : '') + ' baru saja melahirkan bayi ' + (genderBayi === 'cowok' ? 'laki-laki' : 'perempuan') + ' bernama ' + namaBayi + '!' + (anakDariPemain ? ' (Kewajiban nafkah anak ' + rp(nafkahBlnBayi) + '/bln aktif di menu Keluarga).' : '');
         kabar.push(teksLahir);
         postFeedNpc(S, teksLahir, 'fb');
       }
-      /* update pasangan NPC yang sudah pacaran / menikah (khusus lawan jenis) */
+      /* P256 (Poin 1 & 2): Pasangan NPC lebih realistis & aktif HB!
+         - Pacaran biasa: saat bar HB >= 30 -> HB 1-2x/hari
+         - Living Together antar NPC: HB 3-4x/hari
+         - Menikah: HB 2-5x/hari */
       if (x.pacarId && !sudahCek[x.id]) {
         var p = cari(S, x.pacarId);
         if (p && p.gender !== x.gender) {
           sudahCek[x.id] = true; sudahCek[p.id] = true;
           var uP = usiaTeman(S, p);
-          /* pasangan yang pacaran/menikah rutin HB bareng + tercatat di riwayatHb keduanya */
-          if (((x.hb || 0) + (p.hb || 0)) / 2 >= 50 && Math.min(x.hb || 0, p.hb || 0) >= 35 && !x.sakitSampai && !p.sakitSampai && Math.random() < (x.menikah ? 0.85 : 0.75)) {
-            x.hb = Math.max(8, (x.hb || 50) - (48 + Math.floor(Math.random() * 18)));
-            p.hb = Math.max(8, (p.hb || 50) - (48 + Math.floor(Math.random() * 18)));
+          /* Sebagian pasangan pacaran dewasa (~35%) tinggal serumah (Living Together antar NPC) */
+          if (!x.menikah && !x.livingTogetherNpc && u >= 20 && uP >= 20 && (hashStr(x.id + p.id) % 100) < 35) {
+            x.livingTogetherNpc = true; p.livingTogetherNpc = true;
+          }
+          var isMenikahPas = !!(x.menikah || x.menikahDenganId || p.menikah || p.menikahDenganId);
+          var isLtPas = !isMenikahPas && !!(x.livingTogetherNpc || p.livingTogetherNpc);
+          var ambangHb = (isMenikahPas || isLtPas) ? 20 : 30;
+          if ((Math.max(x.hb || 0, p.hb || 0) >= ambangHb || isMenikahPas || isLtPas) && !x.sakitSampai && !p.sakitSampai) {
+            var jmlHbHari = isMenikahPas
+              ? (2 + Math.floor(Math.random() * 4)) /* 2–5x sehari */
+              : isLtPas
+                ? (3 + Math.floor(Math.random() * 2)) /* 3–4x sehari */
+                : (1 + Math.floor(Math.random() * 2)); /* 1–2x sehari */
+            for (var sh = 0; sh < jmlHbHari; sh++) {
+              catatRiwayatHbNpc(x, p.id, p.nama, nBaru);
+              catatRiwayatHbNpc(p, x.id, x.nama, nBaru);
+              x.pernahHb = (x.pernahHb || 0) + 1;
+              p.pernahHb = (p.pernahHb || 0) + 1;
+            }
+            x.hbSkill = Math.min(100, (x.hbSkill || 20) + 1);
+            p.hbSkill = Math.min(100, (p.hbSkill || 20) + 1);
+            x.hb = 6 + Math.floor(Math.random() * 14);
+            p.hb = 6 + Math.floor(Math.random() * 14);
             x.hbPenuhSejak = null; x.hbTahanHari = null;
             p.hbPenuhSejak = null; p.hbTahanHari = null;
-            catatRiwayatHbNpc(x, p.id, p.nama, nBaru);
-            catatRiwayatHbNpc(p, x.id, x.nama, nBaru);
-            /* peluang hamil: pasangan menikah bisa program hamil (tanpa kondom) atau KB/kondom */
+            /* peluang hamil harian terkalibrasi (kondom/KB 99% aman vs program hamil) */
             var ibu = x.gender === 'cewek' ? x : p;
             var ayahP = x.gender === 'cowok' ? x : p;
-            var pakaiKdmPas = x.menikah ? (Math.random() < 0.94) : (Math.random() < 0.92);
+            var pakaiKdmPas = isMenikahPas ? (Math.random() < 0.96) : (Math.random() < 0.94);
             prosesKehamilanNpc(S, ibu, ayahP.id, ayahP.nama, ayahP, nBaru, kabar, pakaiKdmPas, false);
           }
           /* peluang menikah bagi pasangan pacaran dewasa (usia >= 22) + kirim Undangan Pernikahan ke pemain! */
@@ -1095,6 +1381,14 @@
   function undangKeRumah(S, id) {
     var x = cari(S, id); if (!x) return 'Kontak tidak ditemukan.';
     if (S.diri && S.diri.posisi !== 'kos') return 'Pulang dulu ke rumah/kos sebelum mengundang tamu.';
+    /* P256 (Poin 3): Jika sudah tinggal serumah (Living Together / pasangan), JANGAN buat tamu duplikat! */
+    var sudahSerumah = !!x.livingTogether || (S.keluarga || []).some(function (kl) {
+      return kl && (kl.temanId === x.id || (kl.nama && x.nama && kl.nama.toLowerCase() === x.nama.toLowerCase() && kl.gender === x.gender));
+    });
+    if (sudahSerumah) {
+      if (S.tamuRumah && S.tamuRumah.id === x.id) S.tamuRumah = null;
+      return { ok: true, sudahSerumah: true, teks: '🏠 ' + x.nama + ' sudah tinggal serumah denganmu! Langsung tap karakternya di kamar untuk ngobrol, ciuman, atau HB.' };
+    }
     if (S.tamuRumah && S.tamuRumah.id === x.id && S.tamuRumah.hari === S.hari) return x.nama + ' sudah sedang bertamu di rumahmu.';
     var gPem = (S.profil && S.profil.gender) || 'cowok';
     var hbPenuh = (x.hb || 0) >= 100 && usiaTeman(S, x) >= 18 && x.gender !== gPem;
@@ -1118,18 +1412,12 @@
     return { ok: true, teks: nm + ' pamit pulang ke rumahnya.' };
   }
 
-  /* P85 (Fix #6 & #7): Perubahan sikap pasca-HB (makin perhatian / mendekat minta HB gratis) + Hadiah spontan dari pacar/gebetan/partner HB */
+  /* P256 (Poin 7): Tanpa duplikasi hitungan pernahHb — terapkanPascaHbTeman hanya mengevaluasi sikap pasca-HB (hitungan sudah ditangani 1× di catatSesiHbPartner) */
   function terapkanPascaHbTeman(S, x) {
     if (!x) return null;
-    x.pernahHb = (x.pernahHb || 0) + 1;
-    x.terakhirHbHari = S.hari || 0;
-    var cenderungGratis = (x.sifat === 'santai_hb' || x.sifat === 'tawar_jasa' || (x.peran !== 'pacar' && (x.perasaan || 0) < 55 && Math.random() < 0.42));
-    x.sikapPascaHb = cenderungGratis ? 'mau_gratis' : 'perhatian';
-    if (x.sikapPascaHb === 'perhatian') {
-      x.hubungan = Math.min(100, (x.hubungan || 50) + 10);
-      x.perasaan = Math.min(100, (x.perasaan || 50) + 14);
-    } else {
-      x.hubungan = Math.min(100, (x.hubungan || 50) + 4);
+    if (!x.sikapPascaHb) {
+      var cenderungGratis = (x.sifat === 'santai_hb' || x.sifat === 'tawar_jasa' || (x.peran !== 'pacar' && (x.perasaan || 0) < 55 && Math.random() < 0.42));
+      x.sikapPascaHb = cenderungGratis ? 'mau_gratis' : 'perhatian';
     }
     return x.sikapPascaHb;
   }
@@ -1417,7 +1705,9 @@
     undangKeRumah: undangKeRumah, pulangkanTamu: pulangkanTamu,
     beriUcapanUltah: beriUcapanUltah, jengukTemanSakit: jengukTemanSakit, hadiriNikahTeman: hadiriNikahTeman,
     terapkanPascaHbTeman: terapkanPascaHbTeman, cekHadiahDariDekat: cekHadiahDariDekat, cekMintaJajan: cekMintaJajan, terimaHadiahMasuk: terimaHadiahMasuk, cekBantuanSahabat: cekBantuanSahabat,
-    catatRiwayatHbNpc: catatRiwayatHbNpc, statusNikahLabel: statusNikahLabel, labelHbSkill: labelHbSkill, labelKepuasan: labelKepuasan, hitungKepuasanHb: hitungKepuasanHb,
+    catatRiwayatHbNpc: catatRiwayatHbNpc, catatSesiHbPartner: catatSesiHbPartner, sinkronPartnerKeluarga: sinkronPartnerKeluarga,
+    aktifkanTuntutanHamil: aktifkanTuntutanHamil, gugurkanKandunganNpc: gugurkanKandunganNpc, bujukRahasiaHamilNpc: bujukRahasiaHamilNpc, hidupTerpisahHamilNpc: hidupTerpisahHamilNpc,
+    statusNikahLabel: statusNikahLabel, labelHbSkill: labelHbSkill, labelKepuasan: labelKepuasan, hitungKepuasanHb: hitungKepuasanHb,
     ajakLivingTogether: ajakLivingTogether, hentiLivingTogether: hentiLivingTogether,
     cari: cari, siap: siap, tolakHb: tolakHb, resetTolak: resetTolak, izinKerja: izinKerja, kirimPulang: kirimPulang, konfrontasi: konfrontasi, jalan: jalan, cekPulang: cekPulang,
     sedangKeluar: sedangKeluar, alasanTeks: alasanTeks, syaratHb: syaratHb, hubunganKl: hubunganKl, rp: rp };
