@@ -3927,37 +3927,46 @@
         '<b>' + esc(tj.nama) + '</b><small>' + (cara === 'jalan' ? 'Jalan kaki · bakar kalori' : cara === 'teman' ? 'Dijemput gratis' : 'Pakai BBM sendiri') + '</small></div>' +
         '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="pergiBebas:' + esc(tj.id) + '">Pergi ›</button></div></div>';
     }).join('') + '</div>';
+    var NEGARA_LABEL = { id: '🇮🇩 Indonesia', my: '🇲🇾 Malaysia', bn: '🇧🇳 Brunei', sg: '🇸🇬 Singapura' };
     var W = window.KK_WILAYAH;
     if (W && W.daftarProvinsiList) {
-      var provListP = W.daftarProvinsiList(true);
+      var provAllP = W.daftarProvinsiList(true);
       var lokProvP = (lok && lok.kabId && W.provDariKab) ? W.provDariKab(lok.kabId) : '';
-      var pProv = (app.petaProv && W.provinsi && W.provinsi[app.petaProv]) ? app.petaProv : (lokProvP || provListP[0].id);
+      var pProv = (app.petaProv && W.provinsi && W.provinsi[app.petaProv]) ? app.petaProv : (lokProvP || provAllP[0].id);
+      var provInfoP = provAllP.filter(function (x) { return x.id === pProv; })[0] || provAllP[0];
+      var negAktifP = (app.petaNeg && provAllP.some(function (x) { return (x.negara || 'id') === app.petaNeg; })) ? app.petaNeg : (provInfoP.negara || 'id');
+      var provListP = provAllP.filter(function (x) { return (x.negara || 'id') === negAktifP; });
+      if (!provListP.some(function (x) { return x.id === pProv; })) { pProv = provListP[0].id; provInfoP = provListP[0]; }
+      var negUrutP = ['id', 'my', 'bn', 'sg'].filter(function (nk) { return provAllP.some(function (x) { return (x.negara || 'id') === nk; }); });
       var pObjP = W.provinsi[pProv];
-      var provInfoP = provListP.filter(function (x) { return x.id === pProv; })[0] || {};
       var terkunciLN = !!provInfoP.luarNegeri && !provInfoP.akses;
       var kabListP = W.daftarKab(pProv);
       var pKab = (app.petaKab && pObjP.data[app.petaKab]) ? app.petaKab : ((lok && lok.kabId && pObjP.data[lok.kabId]) ? lok.kabId : kabListP[0].id);
       var kbObjP = pObjP.data[pKab];
       var pKec = (app.petaKec && kbObjP.kec.some(function (x) { return x.id === app.petaKec; })) ? app.petaKec : kbObjP.kec[0].id;
       var kcObjP = kbObjP.kec.filter(function (x) { return x.id === pKec; })[0] || kbObjP.kec[0];
-      html += '<h3 class="subjudul">🗺️ Jelajah ' + esc(pObjP.nama) + (terkunciLN ? ' 🔒' : '') + ' (' + pObjP.jmlKab + ' Kab/Kota · ' + pObjP.jmlKec + ' Kec · ' + pObjP.jmlDesa.toLocaleString('id-ID') + ' Desa)</h3>' +
+      html += '<h3 class="subjudul">🗺️ Jelajah ' + esc(pObjP.nama) + (terkunciLN ? ' 🔒' : '') + ' (' + pObjP.jmlKab + ' Wilayah · ' + pObjP.jmlKec + ' Kec/Daerah · ' + pObjP.jmlDesa.toLocaleString('id-ID') + ' Desa/Kg)</h3>' +
+        '<div class="seg-tab">' + negUrutP.map(function (nk) {
+          var adaAkses = provAllP.some(function (x) { return (x.negara || 'id') === nk && x.akses; });
+          return '<button type="button" class="' + (nk === negAktifP ? 'pilih' : '') + '" data-aksi="petaNeg:' + nk + '">' + (NEGARA_LABEL[nk] || nk) + (adaAkses ? '' : ' 🔒') + '</button>';
+        }).join('') + '</div>' +
         (terkunciLN ? '<p class="catatan" style="margin:0 0 8px">🔒 Wilayah luar negeri — peta sudah tersedia untuk dilihat, namun belum bisa dikunjungi sampai sistem izin/menetap luar negeri dibuka.</p>' : '') +
         '<div class="cat-strip">' + provListP.map(function (pr) {
-          return '<button type="button" class="' + (pr.id === pProv ? 'pilih' : '') + '" data-aksi="petaProv:' + pr.id + '">' + (pr.luarNegeri && !pr.akses ? '🔒 ' : '🗺️ ') + esc(pr.nama) + ' (' + pr.jmlKab + ')</button>';
+          return '<button type="button" class="' + (pr.id === pProv ? 'pilih' : '') + '" data-aksi="petaProv:' + pr.id + '">' + esc(pr.nama.replace(/ \(Malaysia\)$/, '')) + ' (' + pr.jmlKab + ')</button>';
         }).join('') + '</div>' +
         '<div class="cat-strip">' + kabListP.map(function (kb) {
-          return '<button type="button" class="' + (kb.id === pKab ? 'pilih' : '') + '" data-aksi="petaKab:' + kb.id + '">' + esc(kb.nama.replace(/^Kab\. |^Kota /, '')) + ' (' + kb.jmlKec + ')</button>';
+          return '<button type="button" class="' + (kb.id === pKab ? 'pilih' : '') + '" data-aksi="petaKab:' + kb.id + '">' + esc(kb.nama.replace(/^Kab\. |^Kota |^Bahagian |^Daerah /, '')) + ' (' + kb.jmlKec + ')</button>';
         }).join('') + '</div>' +
         '<div class="kec-wrap">' + kbObjP.kec.map(function (kc) {
           return '<button type="button" class="' + (kc.id === pKec ? 'pilih' : '') + '" data-aksi="petaKec:' + kc.id + '">' + esc(kc.nama) + (kc.pulau ? ' ⛵' : '') + '</button>';
         }).join('') + '</div>' +
-        '<p class="catatan" style="margin:0 0 6px">📍 <b>Kec. ' + esc(kcObjP.nama) + '</b> (' + esc(kbObjP.nama) + ' · ' + kcObjP.desa.length + ' Desa/Kel)</p>' +
+        '<p class="catatan" style="margin:0 0 6px">📍 <b>' + esc(kcObjP.nama) + '</b> (' + esc(kbObjP.nama) + ' · ' + kcObjP.desa.length + ' Desa/Kg)</p>' +
         '<div class="grid-2">' + kcObjP.desa.map(function (ds) {
           var tD = W.titikDesa(pKab, kcObjP, ds);
           var kmD = (lok && lok.lat != null) ? Math.max(0.8, W.jarakKm(lok, tD)) : 2;
           var mdD = W.medanJalan ? W.medanJalan(lok, tD) : { ikon: '🛣️', nama: 'Aspal' };
           return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + kmD.toLocaleString('id-ID') + ' km</span><span class="ki-tag">' + mdD.ikon + '</span></div>' +
-            '<b>' + esc(ds) + '</b><small>Kec. ' + esc(kcObjP.nama) + ' · ' + esc(mdD.nama) + '</small></div>' +
+            '<b>' + esc(ds) + '</b><small>' + esc(kcObjP.nama) + ' · ' + esc(mdD.nama) + '</small></div>' +
             '<div class="ki-aksi">' + (terkunciLN ? '<button type="button" class="chip-tombol" disabled>🔒 Terkunci</button>' : '<button type="button" class="chip-tombol pilih" data-aksi="pergiBebas:desa:' + pKab + ':' + kcObjP.id + ':' + esc(ds) + '">Pergi ›</button>') + '</div></div>';
         }).join('') + '</div>';
     }
@@ -5109,6 +5118,7 @@
     else if (nama === 'catKnd' && EKO) { var pck = nilai.split('|'), rck2 = EKO.catKendaraan(S, pck[0], pck[1]); if (rck2 && rck2.ok && rck2.menit) lompatWaktu(rck2.menit); hasilAksi(rck2 && rck2.ok ? true : rck2, rck2 && rck2.ok ? rck2.teks : ''); }
     else if (nama === 'petaCara') { app.petaCara = nilai; app.pesan = ''; }
     else if (nama === 'petaTeman') { app.petaTemanId = nilai; app.pesan = ''; }
+    else if (nama === 'petaNeg') { app.petaNeg = nilai; var pN0 = (window.KK_WILAYAH && window.KK_WILAYAH.daftarProvinsiList) ? window.KK_WILAYAH.daftarProvinsiList(true).filter(function (x) { return (x.negara || 'id') === nilai; })[0] : null; app.petaProv = pN0 ? pN0.id : null; app.petaKab = null; app.petaKec = null; app.pesan = ''; }
     else if (nama === 'petaProv') { app.petaProv = nilai; app.petaKab = null; app.petaKec = null; app.pesan = ''; }
     else if (nama === 'petaKab') { app.petaKab = nilai; app.petaKec = null; app.pesan = ''; }
     else if (nama === 'petaKec') { app.petaKec = nilai; app.pesan = ''; }
@@ -5737,6 +5747,7 @@
         return;
       }
     }
+    else if (nama === 'lihatNeg') { app._infoNeg = nilai; var pL0 = (window.KK_WILAYAH && window.KK_WILAYAH.daftarProvinsiList) ? window.KK_WILAYAH.daftarProvinsiList(true).filter(function (x) { return (x.negara || 'id') === nilai; })[0] : null; return bukaInfoLokasi(null, pL0 ? pL0.id : null); }
     else if (nama === 'lihatProv') { return bukaInfoLokasi(null, nilai); }
     else if (nama === 'lihatKab') { return bukaInfoLokasi(nilai); }
     else if (nama === 'tmHapus') { TEMAN.hapus(S, nilai); app.temanDetailId = null; hasilAksi(true, 'Dihapus dari daftar teman.'); }
@@ -8779,30 +8790,42 @@
       '<div class="stat-box"><small>Desa / Kelurahan</small><b>' + esc(lok ? lok.desa : '-') + '</b></div>' +
       '<div class="stat-box"><small>Rumah / Basecamp</small><b>' + esc(rm ? (rm.kecNama + ' (' + rm.kabNama + ')') : kotaIni().nama) + '</b></div></div>';
     if (W && W.daftarProvinsiList) {
-      var provList = W.daftarProvinsiList();
-      var provId = provLihat || (kabLihat && W.provDariKab ? W.provDariKab(kabLihat) : null) || (W.provDariKab ? W.provDariKab(kabId) : null) || app._infoProv || provList[0].id;
-      if (!W.provinsi || !W.provinsi[provId]) provId = provList[0].id;
+      var NEG_LBL = { id: '🇮🇩 Indonesia', my: '🇲🇾 Malaysia', bn: '🇧🇳 Brunei', sg: '🇸🇬 Singapura' };
+      var provAll = W.daftarProvinsiList(true);
+      var provId = provLihat || (kabLihat && W.provDariKab ? W.provDariKab(kabLihat) : null) || (W.provDariKab ? W.provDariKab(kabId) : null) || app._infoProv || provAll[0].id;
+      if (!W.provinsi || !W.provinsi[provId]) provId = provAll[0].id;
+      var provInf = provAll.filter(function (x) { return x.id === provId; })[0] || provAll[0];
+      var negId = provInf.negara || 'id';
+      app._infoNeg = negId;
+      var provList = provAll.filter(function (x) { return (x.negara || 'id') === negId; });
+      var negUrut = ['id', 'my', 'bn', 'sg'].filter(function (nk) { return provAll.some(function (x) { return (x.negara || 'id') === nk; }); });
       var pObj = W.provinsi[provId];
+      var terkunciLN = !!provInf.luarNegeri && !provInf.akses;
       var listKab = W.daftarKab(provId);
       if (!pObj.data[kabId]) kabId = listKab[0].id;
       app._infoProv = provId;
       app._infoKab = kabId;
       var kbObj = pObj.data[kabId];
-      html += '<h3 class="subjudul">🗺️ Provinsi ' + esc(pObj.nama) + ' (' + pObj.jmlKab + ' Kab/Kota · ' + pObj.jmlKec + ' Kec · ' + pObj.jmlDesa.toLocaleString('id-ID') + ' Desa/Kel)</h3>' +
+      html += '<h3 class="subjudul">🗺️ ' + esc(pObj.nama) + (terkunciLN ? ' 🔒' : '') + ' (' + pObj.jmlKab + ' Wilayah · ' + pObj.jmlKec + ' Kec/Daerah · ' + pObj.jmlDesa.toLocaleString('id-ID') + ' Desa/Kg)</h3>' +
+        '<div class="seg-tab">' + negUrut.map(function (nk) {
+          var adaAkses = provAll.some(function (x) { return (x.negara || 'id') === nk && x.akses; });
+          return '<button type="button" class="' + (nk === negId ? 'pilih' : '') + '" data-aksi="lihatNeg:' + nk + '">' + (NEG_LBL[nk] || nk) + (adaAkses ? '' : ' 🔒') + '</button>';
+        }).join('') + '</div>' +
+        (terkunciLN ? '<p class="catatan" style="margin:0 0 8px">🔒 Wilayah luar negeri — peta sudah tersedia untuk dilihat, namun belum bisa dikunjungi atau dijadikan tempat tinggal.</p>' : '') +
         '<div class="cat-strip">' + provList.map(function (pr) {
-          return '<button type="button" class="' + (pr.id === provId ? 'pilih' : '') + '" data-aksi="lihatProv:' + pr.id + '">🗺️ ' + esc(pr.nama) + ' (' + pr.jmlKab + ')</button>';
+          return '<button type="button" class="' + (pr.id === provId ? 'pilih' : '') + '" data-aksi="lihatProv:' + pr.id + '">' + esc(pr.nama.replace(/ \(Malaysia\)$/, '')) + ' (' + pr.jmlKab + ')</button>';
         }).join('') + '</div>' +
         '<div class="cat-strip">' + listKab.map(function (kb) {
-          return '<button type="button" class="' + (kb.id === kabId ? 'pilih' : '') + '" data-aksi="lihatKab:' + kb.id + '">' + esc(kb.nama.replace(/^Kab\. |^Kota /, '')) + ' (' + kb.jmlKec + ')</button>';
+          return '<button type="button" class="' + (kb.id === kabId ? 'pilih' : '') + '" data-aksi="lihatKab:' + kb.id + '">' + esc(kb.nama.replace(/^Kab\. |^Kota |^Bahagian |^Daerah /, '')) + ' (' + kb.jmlKec + ')</button>';
         }).join('') + '</div>' +
         '<div class="grid-2">' + kbObj.kec.map(function (kc) {
           var tKc = W.titikDesa(kabId, kc, kc.desa[0]);
           var dKm = (rm && rm.lat != null) ? W.jarakKm(rm, tKc) : 0;
           var mdKc = W.medanJalan ? W.medanJalan(tKc, tKc) : { ikon: '🛣️', nama: 'Aspal' };
           var isRm = rm && rm.kecId === kc.id;
-          return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + kc.desa.length + ' Desa/Kel</span>' + (isRm ? '<span class="ki-tag milik">Rumah</span>' : '<span class="ki-tag">' + (kc.pulau ? '⛵ ' : '') + dKm.toLocaleString('id-ID') + ' km</span>') + '</div>' +
-            '<b>Kec. ' + esc(kc.nama) + '</b><small>' + mdKc.ikon + ' ' + esc(mdKc.nama) + '</small><small>' + esc(kc.desa.slice(0, 4).join(', ')) + (kc.desa.length > 4 ? '…' : '') + '</small></div>' +
-            '<div class="ki-aksi"><button type="button" class="chip-tombol' + (isRm ? '' : ' pilih') + '" data-aksi="setWilRumah:' + kabId + '|' + kc.id + '">' + (isRm ? 'Aktif' : 'Pindah ke Sini') + '</button></div></div>';
+          return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + kc.desa.length + ' Desa/Kg</span>' + (isRm ? '<span class="ki-tag milik">Rumah</span>' : '<span class="ki-tag">' + (kc.pulau ? '⛵ ' : '') + dKm.toLocaleString('id-ID') + ' km</span>') + '</div>' +
+            '<b>' + esc(kc.nama) + '</b><small>' + mdKc.ikon + ' ' + esc(mdKc.nama) + '</small><small>' + esc(kc.desa.slice(0, 4).join(', ')) + (kc.desa.length > 4 ? '…' : '') + '</small></div>' +
+            '<div class="ki-aksi">' + (terkunciLN ? '<button type="button" class="chip-tombol" disabled>🔒 Terkunci</button>' : '<button type="button" class="chip-tombol' + (isRm ? '' : ' pilih') + '" data-aksi="setWilRumah:' + kabId + '|' + kc.id + '">' + (isRm ? 'Aktif' : 'Pindah ke Sini') + '</button>') + '</div></div>';
         }).join('') + '</div>';
     }
     bukaLembar('infoLokasi', html);

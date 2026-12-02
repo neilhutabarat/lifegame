@@ -791,7 +791,7 @@
         }
       });
     });
-    PROVINSI[id] = { id: id, nama: nama, data: dataObj, jmlKab: jmlKab, jmlKec: jmlKec, jmlDesa: jmlDesa, luarNegeri: !!(opsi && opsi.luarNegeri), negara: (opsi && opsi.negara) || 'sg' };
+    PROVINSI[id] = { id: id, nama: nama, data: dataObj, jmlKab: jmlKab, jmlKec: jmlKec, jmlDesa: jmlDesa, luarNegeri: !!(opsi && opsi.luarNegeri), negara: (opsi && opsi.negara) || (opsi && opsi.luarNegeri ? 'sg' : 'id') };
     if (opsi && opsi.penduduk) Object.keys(opsi.penduduk).forEach(function (pk) { PENDUDUK_WILAYAH[pk] = opsi.penduduk[pk]; });
     if (minLat <= maxLat) PROV_BBOX[id] = { minLat: minLat, maxLat: maxLat, minLon: minLon, maxLon: maxLon };
     delete CACHE_PROV[id];
