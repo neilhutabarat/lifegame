@@ -803,10 +803,15 @@
     }
     if (g.KK_WILAYAH) g.KK_WILAYAH[id] = dataObj;
   }
-  function daftarProvinsiList() {
-    return Object.keys(PROVINSI).filter(function (id) { var pv = PROVINSI[id]; return !pv.luarNegeri || (pv.negara === 'sg' ? g.KK_SG_AKSES : !!(g.KK_LN_AKSES && g.KK_LN_AKSES[pv.negara])); }).map(function (id) {
+  function daftarProvinsiList(termasukLN) {
+    return Object.keys(PROVINSI).filter(function (id) {
+      var pv = PROVINSI[id];
+      var akses = !pv.luarNegeri || (pv.negara === 'sg' ? !!g.KK_SG_AKSES : !!(g.KK_LN_AKSES && g.KK_LN_AKSES[pv.negara]));
+      return termasukLN || akses;
+    }).map(function (id) {
       var p = PROVINSI[id];
-      return { id: p.id, nama: p.nama, jmlKab: p.jmlKab, jmlKec: p.jmlKec, jmlDesa: p.jmlDesa };
+      var akses = !p.luarNegeri || (p.negara === 'sg' ? !!g.KK_SG_AKSES : !!(g.KK_LN_AKSES && g.KK_LN_AKSES[p.negara]));
+      return { id: p.id, nama: p.nama, jmlKab: p.jmlKab, jmlKec: p.jmlKec, jmlDesa: p.jmlDesa, luarNegeri: !!p.luarNegeri, negara: p.negara, akses: akses };
     });
   }
   function daftarKab(provId) {

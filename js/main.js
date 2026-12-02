@@ -3929,18 +3929,21 @@
     }).join('') + '</div>';
     var W = window.KK_WILAYAH;
     if (W && W.daftarProvinsiList) {
-      var provListP = W.daftarProvinsiList();
+      var provListP = W.daftarProvinsiList(true);
       var lokProvP = (lok && lok.kabId && W.provDariKab) ? W.provDariKab(lok.kabId) : '';
       var pProv = (app.petaProv && W.provinsi && W.provinsi[app.petaProv]) ? app.petaProv : (lokProvP || provListP[0].id);
       var pObjP = W.provinsi[pProv];
+      var provInfoP = provListP.filter(function (x) { return x.id === pProv; })[0] || {};
+      var terkunciLN = !!provInfoP.luarNegeri && !provInfoP.akses;
       var kabListP = W.daftarKab(pProv);
       var pKab = (app.petaKab && pObjP.data[app.petaKab]) ? app.petaKab : ((lok && lok.kabId && pObjP.data[lok.kabId]) ? lok.kabId : kabListP[0].id);
       var kbObjP = pObjP.data[pKab];
       var pKec = (app.petaKec && kbObjP.kec.some(function (x) { return x.id === app.petaKec; })) ? app.petaKec : kbObjP.kec[0].id;
       var kcObjP = kbObjP.kec.filter(function (x) { return x.id === pKec; })[0] || kbObjP.kec[0];
-      html += '<h3 class="subjudul">🗺️ Jelajah ' + esc(pObjP.nama) + ' (' + pObjP.jmlKab + ' Kab/Kota · ' + pObjP.jmlKec + ' Kec · ' + pObjP.jmlDesa.toLocaleString('id-ID') + ' Desa)</h3>' +
+      html += '<h3 class="subjudul">🗺️ Jelajah ' + esc(pObjP.nama) + (terkunciLN ? ' 🔒' : '') + ' (' + pObjP.jmlKab + ' Kab/Kota · ' + pObjP.jmlKec + ' Kec · ' + pObjP.jmlDesa.toLocaleString('id-ID') + ' Desa)</h3>' +
+        (terkunciLN ? '<p class="catatan" style="margin:0 0 8px">🔒 Wilayah luar negeri — peta sudah tersedia untuk dilihat, namun belum bisa dikunjungi sampai sistem izin/menetap luar negeri dibuka.</p>' : '') +
         '<div class="cat-strip">' + provListP.map(function (pr) {
-          return '<button type="button" class="' + (pr.id === pProv ? 'pilih' : '') + '" data-aksi="petaProv:' + pr.id + '">🗺️ ' + esc(pr.nama) + ' (' + pr.jmlKab + ')</button>';
+          return '<button type="button" class="' + (pr.id === pProv ? 'pilih' : '') + '" data-aksi="petaProv:' + pr.id + '">' + (pr.luarNegeri && !pr.akses ? '🔒 ' : '🗺️ ') + esc(pr.nama) + ' (' + pr.jmlKab + ')</button>';
         }).join('') + '</div>' +
         '<div class="cat-strip">' + kabListP.map(function (kb) {
           return '<button type="button" class="' + (kb.id === pKab ? 'pilih' : '') + '" data-aksi="petaKab:' + kb.id + '">' + esc(kb.nama.replace(/^Kab\. |^Kota /, '')) + ' (' + kb.jmlKec + ')</button>';
@@ -3955,7 +3958,7 @@
           var mdD = W.medanJalan ? W.medanJalan(lok, tD) : { ikon: '🛣️', nama: 'Aspal' };
           return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + kmD.toLocaleString('id-ID') + ' km</span><span class="ki-tag">' + mdD.ikon + '</span></div>' +
             '<b>' + esc(ds) + '</b><small>Kec. ' + esc(kcObjP.nama) + ' · ' + esc(mdD.nama) + '</small></div>' +
-            '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="pergiBebas:desa:' + pKab + ':' + kcObjP.id + ':' + esc(ds) + '">Pergi ›</button></div></div>';
+            '<div class="ki-aksi">' + (terkunciLN ? '<button type="button" class="chip-tombol" disabled>🔒 Terkunci</button>' : '<button type="button" class="chip-tombol pilih" data-aksi="pergiBebas:desa:' + pKab + ':' + kcObjP.id + ':' + esc(ds) + '">Pergi ›</button>') + '</div></div>';
         }).join('') + '</div>';
     }
     return html;
