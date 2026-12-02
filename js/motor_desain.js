@@ -428,7 +428,7 @@
   }
 
   function rakitMotor(sp, w, rot) {
-    var B = sp.wb, F = sp.wf, Y = sp.wy, R = sp.wr, o = [], fam = KELUARGA[sp.a] || 'sport';
+    var B = sp.wb, F = sp.wf, Y = sp.wy, R = sp.wr, o = [], clips = [], fam = KELUARGA[sp.a] || 'sport';
     var ev = !!sp.ev, rimCol = sp.rimCol || '#a1a1aa', gelapBodi = geserHex(w, -70);
     var bulat = sp.a === 'retro' || sp.a === 'vespa' || sp.a === 'vespa946';
     var tanpaCvt = sp.a === 'vespa' || sp.a === 'vespa946';
@@ -439,13 +439,15 @@
       o.push(L(B + 3, Y - 4, B + 12, Y - 21, '#3f3f46', 3.2));
       o.push(L(B + 4, Y - 6, B + 11, Y - 19, sp.tabungShock ? '#eab308' : '#b91c1c', 1.6));
       /* spakbor belakang */
-      o.push(P(D(['M', B - R * 0.85, Y - R * 0.55, 'C', B - R * 0.6, Y - R * 1.15, B + R * 0.35, Y - R * 1.2, B + R * 0.75, Y - R * 0.9, 'L', B + R * 0.6, Y - R * 0.75, 'C', B + R * 0.2, Y - R * 1.02, B - R * 0.5, Y - R * 0.98, B - R * 0.7, Y - R * 0.45, 'Z']), '#18181b'));
+      var spakB = D(['M', B - R * 0.85, Y - R * 0.55, 'C', B - R * 0.6, Y - R * 1.15, B + R * 0.35, Y - R * 1.2, B + R * 0.75, Y - R * 0.9, 'L', B + R * 0.6, Y - R * 0.75, 'C', B + R * 0.2, Y - R * 1.02, B - R * 0.5, Y - R * 0.98, B - R * 0.7, Y - R * 0.45, 'Z']);
+      o.push(P(spakB, '#18181b')); clips.push(spakB);
       o = o.concat(rodaOps(B, Y, R, rot, rimCol, false, ev ? 'hub' : 'drum'));
       o = o.concat(rodaOps(F, Y, R, rot, rimCol, false, 'disc', sp.caliper));
       /* CVT / blok mesin skutik (sisi kiri) */
       if (!ev && !tanpaCvt) {
         var cv = lg(B, Y - 14, B + 4, Y + 4, [[0, '#d4d4d8'], [0.5, '#a1a1aa'], [1, '#52525b']]);
-        o.push(P(D(['M', B - 5, Y - 2, 'C', B - 5, Y - 8, B - 1, Y - 11, B + 7, Y - 11, 'L', B + (mx ? 34 : 30), Y - 10, 'C', B + (mx ? 39 : 35), Y - 9, B + (mx ? 40 : 36), Y - 3, B + (mx ? 36 : 33), Y - 1, 'L', B + 8, Y + 4, 'C', B, Y + 4, B - 5, Y + 2, B - 5, Y - 2, 'Z']), cv, '#3f3f46', 0.6));
+        var cvP = D(['M', B - 5, Y - 2, 'C', B - 5, Y - 8, B - 1, Y - 11, B + 7, Y - 11, 'L', B + (mx ? 34 : 30), Y - 10, 'C', B + (mx ? 39 : 35), Y - 9, B + (mx ? 40 : 36), Y - 3, B + (mx ? 36 : 33), Y - 1, 'L', B + 8, Y + 4, 'C', B, Y + 4, B - 5, Y + 2, B - 5, Y - 2, 'Z']);
+        o.push(P(cvP, cv, '#3f3f46', 0.6)); clips.push(cvP);
         o.push(C(B, Y - 1, 3.6, lg(B - 3, Y - 4, B + 3, Y + 2, [[0, '#f4f4f5'], [1, '#71717a']]), '#3f3f46', 0.5));
         for (var rb = 0; rb < 4; rb++) o.push(L(B + 12 + rb * 4.5, Y - 9, B + 9 + rb * 4.5, Y + 1.5, 'rgba(63,63,70,0.55)', 0.7));
         o.push(C(B + (mx ? 31 : 27), Y - 6, 2.2, '#3f3f46'));
@@ -460,7 +462,7 @@
       var rear = bulat ? D(['M', tB - 2, Y - 18, 'C', tB - 4, Y - 27, B + 2, Y - 29, B + 28, Y - 21, 'C', B + 32, Y - 18, B + 33, Y - 12, B + 34, Y - 7, 'L', B + 18, Y - 7, 'C', B + (tanpaCvt ? 10 : 12), Y - (tanpaCvt ? 2 : 11), B - 4, Y - (tanpaCvt ? 2 : 13), B - 13, Y - (tanpaCvt ? 6 : 15), 'Z'])
         : mx ? D(['M', tB - 3, Y - 25, 'C', B - 4, Y - 31, B + 22, Y - 25, B + 34, Y - 19, 'L', B + 42, Y - 12, 'L', B + 26, Y - 11, 'C', B + 14, Y - 14, B + 2, Y - 17, B - 10, Y - 18, 'L', tB - 1, Y - 20, 'Z'])
         : D(['M', tB - 3, Y - 23, 'C', B - 5, Y - 28, B + 20, Y - 24, B + 30, Y - 20, 'L', B + 34, Y - 7, 'L', B + 22, Y - 9, 'C', B + 12, Y - 12, B + 2, Y - 14, B - 8, Y - 15, 'L', tB - 1, Y - 18, 'Z']);
-      tutupOps(sp, rear, w, o);
+      tutupOps(sp, rear, w, o); clips.push(rear);
       /* lekuk samping bodi */
       o.push(P(D(['M', tB + 4, Y - 20, 'C', B + 4, Y - 22, B + 20, Y - 19, B + 30, Y - 13]), 'none', 'rgba(255,255,255,0.35)', 0.8));
       if (sp.livery) o.push(P(D(['M', tB + 6, Y - 18, 'C', B + 6, Y - 19, B + 20, Y - 16, B + 31, Y - 10]), 'none', sp.livery, 2.2, 0.92));
@@ -468,10 +470,12 @@
       if (sp.chromeLis) o.push(P(D(['M', tB + 2, Y - 12, 'C', B + 6, Y - 13, B + 20, Y - 11, B + 30, Y - 8]), 'none', '#e2e8f0', 1.4));
       /* dek kaki / terowongan */
       if (mx) {
-        o.push(P(D(['M', B + 34, Y - 20, 'C', B + 44, Y - 21, B + 52, Y - 16, B + 56, Y - 8, 'L', F - 17, Y - 8, 'L', F - 15, Y - 2, 'L', B + 38, Y - 2, 'L', B + 36, Y - 11, 'Z']), cat(w), '#2a1d1b', 1));
+        var dekMx = D(['M', B + 34, Y - 20, 'C', B + 44, Y - 21, B + 52, Y - 16, B + 56, Y - 8, 'L', F - 17, Y - 8, 'L', F - 15, Y - 2, 'L', B + 38, Y - 2, 'L', B + 36, Y - 11, 'Z']);
+        o.push(P(dekMx, cat(w), '#2a1d1b', 1)); clips.push(dekMx);
         o.push(L(B + 52, Y - 8.5, F - 17, Y - 8.5, '#18181b', 1.6));
       } else {
-        o.push(P(D(['M', B + 31, Y - 9, 'L', F - 16, Y - 9, 'L', F - 14, Y - 3, 'L', B + 33, Y - 2, 'Z']), lg(0, Y - 9, 0, Y - 2, [[0, geserHex(w, -10)], [1, geserHex(w, -60)]]), '#2a1d1b', 0.9));
+        var dekSt = D(['M', B + 31, Y - 9, 'L', F - 16, Y - 9, 'L', F - 14, Y - 3, 'L', B + 33, Y - 2, 'Z']);
+        o.push(P(dekSt, lg(0, Y - 9, 0, Y - 2, [[0, geserHex(w, -10)], [1, geserHex(w, -60)]]), '#2a1d1b', 0.9)); clips.push(dekSt);
         o.push(L(B + 32, Y - 9.3, F - 16, Y - 9.3, '#18181b', 1.5));
       }
       /* sayap dalam (leg shield, plastik gelap) */
@@ -480,10 +484,11 @@
       var apr = bulat ? D(['M', F - 17, Y - 3, 'L', F - 15, Y - 8, 'L', F - 13, Y - 33, 'C', F - 10, Y - 41, F + 1, Y - 41, F + 4, Y - 33, 'C', F + 7, Y - 26, F + 6, Y - 20, F + 3, Y - 17, 'C', F - 3, Y - 17, F - 8, Y - 14, F - 11, Y - 9, 'L', F - 14, Y - 3, 'Z'])
         : mx ? D(['M', F - 19, Y - 2, 'L', F - 17, Y - 8, 'L', F - 15, Y - 32, 'C', F - 12, Y - 39, F - 4, Y - 41, F + 2, Y - 37, 'C', F + 8, Y - 31, F + 12, Y - 24, F + 10, Y - 18, 'C', F + 3, Y - 19, F - 5, Y - 16, F - 9, Y - 9, 'L', F - 15, Y - 2, 'Z'])
         : D(['M', F - 17, Y - 3, 'L', F - 15, Y - 8, 'L', F - 13, Y - 34, 'C', F - 11, Y - 40, F - 3, Y - 41, F + 1, Y - 36, 'C', F + 5, Y - 30, F + 7, Y - 23, F + 4, Y - 18, 'C', F - 2, Y - 18, F - 8, Y - 15, F - 11, Y - 9, 'L', F - 14, Y - 3, 'Z']);
-      tutupOps(sp, apr, w, o);
+      tutupOps(sp, apr, w, o); clips.push(apr);
       o.push(P(D(['M', F - 12, Y - 31, 'C', F - 9, Y - 37, F - 2, Y - 37, F + 1, Y - 32]), 'none', 'rgba(255,255,255,0.4)', 0.9));
       /* spakbor depan */
-      o.push(P(D(['M', F - R * 0.78, Y - R * 0.7, 'C', F - R * 0.5, Y - R * 1.22, F + R * 0.55, Y - R * 1.22, F + R * 0.92, Y - R * 0.62, 'L', F + R * 0.74, Y - R * 0.56, 'C', F + R * 0.4, Y - R * 1.02, F - R * 0.4, Y - R * 1.02, F - R * 0.62, Y - R * 0.62, 'Z']), cat(w), '#2a1d1b', 0.8));
+      var spakD = D(['M', F - R * 0.78, Y - R * 0.7, 'C', F - R * 0.5, Y - R * 1.22, F + R * 0.55, Y - R * 1.22, F + R * 0.92, Y - R * 0.62, 'L', F + R * 0.74, Y - R * 0.56, 'C', F + R * 0.4, Y - R * 1.02, F - R * 0.4, Y - R * 1.02, F - R * 0.62, Y - R * 0.62, 'Z']);
+      o.push(P(spakD, cat(w), '#2a1d1b', 0.8)); clips.push(spakD);
       /* batok setang + setang + spion */
       o.push(L(F - 15, Y - 43, F - 23, Y - 45, '#18181b', 2.4));
       o.push(L(F - 18, Y - 43.5, F - 23, Y - 45, '#3f3f46', 1.2));
@@ -517,12 +522,15 @@
       o.push(L(F - 0.6, Y - 3, F - 9.4, Y - 35, lg(F - 10, 0, F + 2, 0, KROM.map(function (c, i) { return [i / 2, c]; })), 2));
       /* bodi bebek: tutup bawah jok + rangka tulang punggung (underbone) + sayap kecil */
       var tBb = sp.tail ? sp.tail[0] + 2 : B - 18;
-      tutupOps(sp, D(['M', tBb - 3, Y - 23, 'C', B - 6, Y - 27, B + 20, Y - 25, B + 30, Y - 21, 'L', B + 31, Y - 13, 'C', B + 18, Y - 14, B, Y - 15, B - 10, Y - 17, 'L', tBb - 1, Y - 19, 'Z']), w, o);
+      var bbRear = D(['M', tBb - 3, Y - 23, 'C', B - 6, Y - 27, B + 20, Y - 25, B + 30, Y - 21, 'L', B + 31, Y - 13, 'C', B + 18, Y - 14, B, Y - 15, B - 10, Y - 17, 'L', tBb - 1, Y - 19, 'Z']);
+      tutupOps(sp, bbRear, w, o); clips.push(bbRear);
       o.push(P(D(['M', F - 14, Y - 35, 'L', F - 10, Y - 42, 'C', F - 6, Y - 40, F - 5, Y - 34, F - 7, Y - 28, 'L', F - 13, Y - 17, 'C', F - 16, Y - 23, F - 16, Y - 30, F - 14, Y - 35, 'Z']), '#262a31', '#111', 0.6));
-      tutupOps(sp, D(['M', B + 26, Y - 22, 'C', B + 40, Y - 24, B + 52, Y - 29, F - 17, Y - 38, 'L', F - 12, Y - 42, 'L', F - 8, Y - 34, 'C', F - 20, Y - 25, B + 48, Y - 16, B + 31, Y - 13, 'Z']), w, o);
+      var bbFront = D(['M', B + 26, Y - 22, 'C', B + 40, Y - 24, B + 52, Y - 29, F - 17, Y - 38, 'L', F - 12, Y - 42, 'L', F - 8, Y - 34, 'C', F - 20, Y - 25, B + 48, Y - 16, B + 31, Y - 13, 'Z']);
+      tutupOps(sp, bbFront, w, o); clips.push(bbFront);
       o.push(P(D(['M', tBb + 4, Y - 20, 'C', B + 4, Y - 22, B + 20, Y - 20, B + 29, Y - 16]), 'none', 'rgba(255,255,255,0.35)', 0.8));
       if (sp.livery) o.push(P(D(['M', B + 30, Y - 20, 'C', B + 42, Y - 22, B + 54, Y - 27, F - 15, Y - 36]), 'none', sp.livery, 1.8, 0.92));
-      o.push(P(D(['M', F - R * 0.78, Y - R * 0.7, 'C', F - R * 0.5, Y - R * 1.22, F + R * 0.55, Y - R * 1.22, F + R * 0.92, Y - R * 0.62, 'L', F + R * 0.74, Y - R * 0.56, 'C', F + R * 0.4, Y - R * 1.02, F - R * 0.4, Y - R * 1.02, F - R * 0.62, Y - R * 0.62, 'Z']), cat(w), '#2a1d1b', 0.8));
+      var spakBb = D(['M', F - R * 0.78, Y - R * 0.7, 'C', F - R * 0.5, Y - R * 1.22, F + R * 0.55, Y - R * 1.22, F + R * 0.92, Y - R * 0.62, 'L', F + R * 0.74, Y - R * 0.56, 'C', F + R * 0.4, Y - R * 1.02, F - R * 0.4, Y - R * 1.02, F - R * 0.62, Y - R * 0.62, 'Z']);
+      o.push(P(spakBb, cat(w), '#2a1d1b', 0.8)); clips.push(spakBb);
       o.push(L(F - 13, Y - 41, F - 21, Y - 43, '#18181b', 2.3));
       if (sp.headCap) o.push(P(sp.headCap, cat(w), '#2a1d1b', 0.9));
       if (sp.seat) o.push(P(sp.seat, lg(0, Y - 30, 0, Y - 18, [[0, '#4b4b50'], [0.5, sp.seatCol || '#1c1c1e'], [1, '#0b0b0c']]), '#0b0b0c', 0.7));
@@ -553,14 +561,14 @@
       var fk = sp.fork || [F, Y, F - 12, Y - 34];
       o.push(L(fk[0], fk[1], fk[2], fk[3], '#18181b', 4.4));
       o.push(L(fk[0] - 0.8, fk[1] - 2, fk[2] + 0.6, fk[3] + 2, sp.usdGold ? lg(fk[2] - 2, 0, fk[2] + 3, 0, [[0, '#fde68a'], [0.5, '#d4a843'], [1, '#92400e']]) : lg(fk[2] - 2, 0, fk[2] + 3, 0, KROM.map(function (c, i) { return [i / 2, c]; })), 2.4));
-      tutupOps(sp, sp.body, w, o);
+      tutupOps(sp, sp.body, w, o); if (sp.body) clips.push(sp.body);
       if (sp.trellis) o.push(P('M 60,44 L 84,38 L 96,49 L 70,51 Z', 'none', sp.trellis, 2));
       if (sp.livery) o.push(L(42, 44, 108, 41, sp.livery, 2.4));
       if (sp.livery2) o.push(L(48, 47.5, 104, 45, sp.livery2, 2));
       if (sp.headCap) o.push(P(sp.headCap, cat(w), '#2a1d1b', 0.9));
       if (sp.seat) o.push(P(sp.seat, lg(0, Y - 34, 0, Y - 18, [[0, '#4b4b50'], [0.5, sp.seatCol || '#1c1c1e'], [1, '#0b0b0c']]), '#0b0b0c', 0.7));
       if (sp.visor) o.push(P(sp.visor, lg(0, 18, 0, 38, [[0, 'rgba(148,163,184,0.85)'], [1, 'rgba(15,23,42,0.8)']]), '#64748b', 0.7));
-      if (sp.fender) o.push(P(sp.fender, cat(w), '#2a1d1b', 0.8));
+      if (sp.fender) { o.push(P(sp.fender, cat(w), '#2a1d1b', 0.8)); clips.push(sp.fender); }
       if (sp.winglet) o.push({ k: 'r', x: sp.winglet[0], y: sp.winglet[1], w: sp.winglet[2], h: sp.winglet[3], f: '#0f172a' });
       o.push(L(F - 14, Y - 40, F - 22, Y - 41, '#18181b', 2.2));
       if (sp.mirror) { o.push(L(sp.mirror[0] + 4, sp.mirror[1] + 9, sp.mirror[0], sp.mirror[1], '#27272a', 1)); o.push(P(D(['M', sp.mirror[0] - 6, sp.mirror[1], 'C', sp.mirror[0] - 5, sp.mirror[1] - 3, sp.mirror[0] + 2, sp.mirror[1] - 3, sp.mirror[0] + 2, sp.mirror[1], 'C', sp.mirror[0] + 1, sp.mirror[1] + 2, sp.mirror[0] - 5, sp.mirror[1] + 2, sp.mirror[0] - 6, sp.mirror[1], 'Z']), '#111827', '#475569', 0.5)); }
@@ -577,6 +585,7 @@
       else if (s.k === 'c') o.push(C(s.x, s.y, s.r, s.f, s.s, s.w));
       else if (s.k === 'r') o.push({ k: 'r', x: s.x, y: s.y, w: s.w, h: s.h, f: s.f, s: s.s, sw: s.sw });
     });
+    o._mudClips = clips;
     return o;
   }
 
@@ -650,6 +659,94 @@
     }
   }
 
+  /* P255 (Poin 3): Lumpur, cipratan hujan & debu 100% presisi mengikuti panel bodi, spakbor, dek, CVT, knalpot & roda berputar motor! */
+  function lukisLumpurMotorCanvas(cx, sp, clips, putar, opt) {
+    if (!opt || !opt.kotor || opt.kotor <= 0) return;
+    var lv = (g.KK_REAL && g.KK_REAL.levelKotor) ? g.KK_REAL.levelKotor(opt.kotor) : Math.min(10, Math.ceil(opt.kotor));
+    if (lv <= 0) return;
+    var jenis = opt.jenisKotor || '';
+    var isLumpur = jenis === 'lumpur' || lv >= 6;
+    var isHujan = jenis === 'hujan' && !isLumpur;
+    var cDark = isLumpur ? '#3b1f0b' : isHujan ? '#282520' : '#736048';
+    var cMid = isLumpur ? '#5e3416' : isHujan ? '#443e36' : '#968062';
+    var cDry = isLumpur ? '#85562b' : isHujan ? '#635c52' : '#b5a082';
+    var B = sp.wb, F = sp.wf, Y = sp.wy, R = sp.wr;
+    var seed = Math.round(B * 5 + F * 11 + R * 3);
+    function pr(n) { var x = Math.sin(seed + n * 12.9898) * 43758.5453; return x - Math.floor(x); }
+
+    /* 1. Lumpur & cipratan di-clip ketat ke SETIAP panel bodi, spakbor, dek, apron & blok CVT */
+    (clips || []).forEach(function (d, ci) {
+      if (!d) return;
+      cx.save();
+      parsePath(cx, d);
+      cx.clip();
+      var tinggi = 14 + lv * 2.4;
+      var gr = cx.createLinearGradient(0, Y + 8, 0, Y - tinggi - 12);
+      gr.addColorStop(0, cDark);
+      gr.addColorStop(0.48, cMid);
+      gr.addColorStop(0.85, cDry);
+      gr.addColorStop(1, 'rgba(94,52,22,0)');
+      cx.globalAlpha = Math.min(0.92, 0.24 + lv * 0.075);
+      cx.fillStyle = gr;
+      cx.fillRect(0, Y - tinggi - 14, 150, tinggi + 24);
+
+      /* Bercak cipratan organik yang menyapu mundur & ke atas di dalam panel motor */
+      var nSp = Math.min(20, 4 + lv * 2);
+      for (var s = 0; s < nSp; s++) {
+        var r1 = pr(ci * 50 + s * 3 + 1), r2 = pr(ci * 50 + s * 3 + 2), r3 = pr(ci * 50 + s * 3 + 3);
+        var sx = (B - R) + r1 * (F - B + R * 2);
+        var sy = Y + 2 - r2 * (12 + lv * 2.8);
+        cx.globalAlpha = Math.min(0.92, 0.36 + lv * 0.06) * (0.6 + r3 * 0.4);
+        cx.fillStyle = s % 3 === 0 ? cDark : s % 3 === 1 ? cMid : cDry;
+        cx.beginPath(); cx.ellipse(sx, sy, 1.3 + r3 * (1.8 + lv * 0.22), 0.8 + r1 * 1.1, -0.28, 0, Math.PI * 2); cx.fill();
+      }
+      cx.restore();
+    });
+
+    /* 2. Kotoran lumpur di blok mesin & knalpot (untuk motor bebek/sport/trail) */
+    if (sp.exhaust && sp.exhaust.length >= 4) {
+      cx.save();
+      cx.strokeStyle = cMid; cx.lineWidth = Math.min(4.2, 1.6 + lv * 0.3); cx.lineCap = 'round';
+      cx.globalAlpha = Math.min(0.84, 0.24 + lv * 0.065);
+      cx.beginPath(); cx.moveTo(sp.exhaust[0], sp.exhaust[1]); cx.lineTo(sp.exhaust[2], sp.exhaust[3]); cx.stroke();
+      cx.restore();
+    }
+
+    /* 3. Lumpur menempel langsung di tapak ban & pelek depan/belakang (ikut berputar!) */
+    [B, F].forEach(function (wx, wi) {
+      cx.save();
+      cx.beginPath(); cx.arc(wx, Y, R + 0.5, 0, Math.PI * 2); cx.clip();
+      cx.strokeStyle = cMid; cx.lineWidth = Math.min(R * 0.38, 1.5 + lv * 0.36);
+      cx.globalAlpha = Math.min(0.92, 0.28 + lv * 0.072);
+      cx.beginPath(); cx.arc(wx, Y, R * 0.85, 0, Math.PI * 2); cx.stroke();
+      var nC = Math.min(10, 3 + lv);
+      for (var c = 0; c < nC; c++) {
+        var ang = putar + (c * Math.PI * 2 / nC) + wi * 0.8;
+        var rad = R * (0.48 + pr(c * 13 + wi) * 0.42);
+        cx.globalAlpha = Math.min(0.94, 0.35 + lv * 0.065);
+        cx.fillStyle = c % 2 === 0 ? cDark : cDry;
+        cx.beginPath(); cx.ellipse(wx + Math.cos(ang) * rad, Y + Math.sin(ang) * rad, 1.4 + lv * 0.14, 0.95 + lv * 0.09, ang, 0, Math.PI * 2); cx.fill();
+      }
+      cx.restore();
+    });
+
+    /* 4. Semprotan lumpur/air di belakang ban saat motor melaju */
+    if (opt.jalan && lv >= 4) {
+      cx.save();
+      [B, F].forEach(function (wx, wi) {
+        for (var f = 0; f < 4; f++) {
+          var ph = (Math.abs(putar) * 14 + f * 6 + wi * 3) % 18;
+          cx.globalAlpha = Math.max(0, (1 - ph / 18) * 0.82);
+          cx.fillStyle = f % 2 === 0 ? cDark : cMid;
+          cx.beginPath();
+          cx.arc(wx - R * 0.85 - ph * 1.1, Y + R * 0.2 - Math.sin((ph / 18) * Math.PI) * (6 + lv * 0.5), 0.95 + (1 - ph / 18) * 1.1, 0, Math.PI * 2);
+          cx.fill();
+        }
+      });
+      cx.restore();
+    }
+  }
+
   /* Gambar motor di kanvas berpusat di (0, 0) = permukaan aspal tepat di bawah tengah motor */
   function gambarCanvas(cx, id, putar, warnaKustom, opt) {
     opt = opt || {};
@@ -674,7 +771,9 @@
 
     cx.fillStyle = 'rgba(2,6,23,0.45)';
     [sp.wb, sp.wf].forEach(function (wx) { cx.beginPath(); cx.ellipse(wx, sp.wy + sp.wr, sp.wr * 0.7, 1.8, 0, 0, Math.PI * 2); cx.fill(); });
-    lukisCanvas(cx, rakitMotor(sp, w, putar));
+    var ops = rakitMotor(sp, w, putar);
+    lukisCanvas(cx, ops);
+    lukisLumpurMotorCanvas(cx, sp, ops._mudClips, putar, opt);
 
     cx.restore();
     return sp.gaya || 'skutik';

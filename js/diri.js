@@ -2207,7 +2207,11 @@
       else { S.hp.id = id; S.hp.baterai = 75; S.hp.cas = false; }
     }
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + h;
-    return { ok: true, teks: '📱 ' + gm.nama + ' dibeli (' + rp(h) + ')! Tanpa adaptor charger di dalam kotak (port ' + labelPort(portHp(gm)) + ', maks ' + gm.watt + 'W).' };
+    if (gm.jenis === 'hp') {
+      return { ok: true, teks: '📱 ' + gm.nama + ' dibeli (' + rp(h) + ')! Tanpa adaptor charger di dalam kotak (port ' + labelPort(portHp(gm)) + ', maks ' + (gm.watt || 20) + 'W).' };
+    }
+    var ikG = gm.jenis === 'pc' ? '🖥️ ' : gm.jenis === 'laptop' ? '💻 ' : '📱 ';
+    return { ok: true, teks: ikG + gm.nama + ' resmi dibeli (' + rp(h) + ')! Bonus kerja freelance, konten, skripsi & manajemen bisnis langsung aktif!' };
   }
   function pakaiHp(S, id) {
     var gm = gadgetModel(id);

@@ -195,8 +195,10 @@
   function tambahGadget(obj) {
     if (adaGadget[obj.id]) return;
     adaGadget[obj.id] = 1;
-    obj.tahunRilis = obj.tahun;
+    obj.tahunRilis = obj.tahun || 2020;
     obj.bulanRilis = obj.bulanRilis || 3;
+    if (obj.mah == null) obj.mah = obj.jenis === 'tablet' ? 8400 : obj.jenis === 'laptop' ? 6800 : 0;
+    if (obj.watt == null) obj.watt = obj.jenis === 'tablet' ? 25 : obj.jenis === 'laptop' ? 65 : 450;
     N.daftarGadget.push(obj);
   }
 

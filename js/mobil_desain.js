@@ -802,6 +802,176 @@
     }
   }
 
+  function lukisLumpurMobilCanvas(cx, sp, pt, gerak, opt) {
+    if (!opt || !opt.kotor || opt.kotor <= 0) return;
+    var lv = (g.KK_REAL && g.KK_REAL.levelKotor) ? g.KK_REAL.levelKotor(opt.kotor) : Math.min(10, Math.ceil(opt.kotor));
+    if (lv <= 0) return;
+    var jenis = opt.jenisKotor || '';
+    var isLumpur = jenis === 'lumpur' || lv >= 6;
+    var isHujan = jenis === 'hujan' && !isLumpur;
+    var cDark = isLumpur ? '#3b1f0b' : isHujan ? '#282520' : '#736048';
+    var cMid = isLumpur ? '#5e3416' : isHujan ? '#443e36' : '#968062';
+    var cDry = isLumpur ? '#85562b' : isHujan ? '#635c52' : '#b5a082';
+    var intens = Math.min(1, 0.22 + lv * 0.082);
+    var seed = Math.round((sp.wb || 40) * 7 + (sp.wf || 150) * 3);
+    function pr(n) { var x = Math.sin(seed + n * 12.9898) * 43758.5453; return x - Math.floor(x); }
+
+    /* 1. Lumpur & cipratan pada bodi mobil / kabin truk — 100% di-clip tepat di dalam sp.body */
+    cx.save();
+    parsePathKeCanvas(cx, sp.body);
+    cx.clip();
+
+    /* Lapisan gradien lumpur / air hujan naik dari rocker panel bawah dengan kontur bergelombang alami */
+    var yBase = sp.wy + 10;
+    var tinggi = 11 + lv * 2.1;
+    var grB = cx.createLinearGradient(0, yBase, 0, yBase - tinggi - 7);
+    grB.addColorStop(0, cDark);
+    grB.addColorStop(0.42, cMid);
+    grB.addColorStop(0.82, cDry);
+    grB.addColorStop(1, 'rgba(94,52,22,0)');
+    cx.globalAlpha = Math.min(0.92, intens * 0.94);
+    cx.fillStyle = grB;
+    cx.beginPath();
+    cx.moveTo(0, yBase + 4);
+    for (var xw = 0; xw <= 200; xw += 10) {
+      var nearW = Math.min(Math.abs(xw - sp.wb), Math.abs(xw - sp.wf));
+      var boostW = nearW < sp.wr + 16 ? (1 - nearW / (sp.wr + 16)) * (5 + lv * 0.9) : 0;
+      var wave = (pr(xw * 0.31) - 0.35) * (3.5 + lv * 0.55);
+      cx.lineTo(xw, yBase - tinggi - boostW + wave);
+    }
+    cx.lineTo(200, yBase + 4);
+    cx.closePath();
+    cx.fill();
+
+    /* Kerak lumpur pekat melingkari tepi spakbor / wheel arch depan & belakang */
+    [sp.wb, sp.wf].forEach(function (wx, wi) {
+      var archR = sp.wr + 4.2 + lv * 0.42;
+      var grA = cx.createRadialGradient(wx, sp.wy, sp.wr + 1.2, wx, sp.wy, archR + 7);
+      grA.addColorStop(0, cDark);
+      grA.addColorStop(0.58, cMid);
+      grA.addColorStop(1, 'rgba(94,52,22,0)');
+      cx.globalAlpha = Math.min(0.94, 0.34 + lv * 0.072);
+      cx.fillStyle = grA;
+      cx.beginPath(); cx.arc(wx, sp.wy, archR + 7, Math.PI * 0.92, Math.PI * 2.08); cx.fill();
+
+      /* Kipas cipratan lumpur terlempar ke belakang dari roda depan & roda belakang */
+      var nSpray = Math.min(34, 6 + lv * 3);
+      for (var s = 0; s < nSpray; s++) {
+        var r1 = pr(wi * 100 + s * 3 + 1), r2 = pr(wi * 100 + s * 3 + 2), r3 = pr(wi * 100 + s * 3 + 3);
+        var dist = sp.wr * 0.75 + r1 * (16 + lv * 4.4);
+        var ang = Math.PI + (r2 * 0.78 - 0.14); /* menyapu mundur & naik ke pintu/bemper */
+        var sx = wx - Math.cos(ang - Math.PI) * dist;
+        var sy = sp.wy - Math.sin(ang - Math.PI) * dist * 0.72 + (r3 - 0.45) * 4;
+        var rx = 1.2 + r3 * (1.8 + lv * 0.28);
+        var ry = 0.75 + r2 * (1.0 + lv * 0.14);
+        cx.globalAlpha = Math.min(0.92, 0.38 + lv * 0.06) * (0.65 + r1 * 0.35);
+        cx.fillStyle = s % 3 === 0 ? cDark : s % 3 === 1 ? cMid : cDry;
+        cx.beginPath(); cx.ellipse(sx, sy, rx, ry, -0.22 - r2 * 0.35, 0, Math.PI * 2); cx.fill();
+      }
+    });
+
+    /* Tetesan lelehan air lumpur turun di panel pintu saat kotor berat / hujan */
+    if (lv >= 5) {
+      cx.strokeStyle = cDark; cx.lineWidth = 0.85; cx.lineCap = 'round';
+      cx.globalAlpha = Math.min(0.62, 0.22 + lv * 0.04);
+      for (var dr = 0; dr < lv + 3; dr++) {
+        var dx = 22 + pr(dr * 11 + 7) * 154;
+        var dy = sp.wy - 4 - pr(dr * 13 + 9) * (10 + lv * 1.6);
+        cx.beginPath(); cx.moveTo(dx, dy); cx.lineTo(dx - 0.6, dy + 4 + pr(dr * 5) * 7); cx.stroke();
+      }
+    }
+    cx.restore();
+
+    /* 2. Lumpur khusus boks aluminium truk — 100% di-clip ke sp.boxTruk */
+    if (sp.boxTruk) {
+      var bx = sp.boxTruk;
+      cx.save();
+      cx.beginPath(); cx.rect(bx[0], bx[1], bx[2], bx[3]); cx.clip();
+      var bBot = bx[1] + bx[3];
+      var bH = 10 + lv * 2.5;
+      var grBox = cx.createLinearGradient(0, bBot, 0, bBot - bH - 6);
+      grBox.addColorStop(0, cDark); grBox.addColorStop(0.5, cMid); grBox.addColorStop(1, 'rgba(94,52,22,0)');
+      cx.globalAlpha = Math.min(0.90, intens * 0.92);
+      cx.fillStyle = grBox;
+      cx.beginPath(); cx.moveTo(bx[0], bBot + 2);
+      for (var tx = bx[0]; tx <= bx[0] + bx[2]; tx += 12) {
+        var nWb = Math.abs(tx - sp.wb);
+        var bBoost = nWb < 34 ? (1 - nWb / 34) * (8 + lv * 1.4) : 0;
+        cx.lineTo(tx, bBot - bH - bBoost + (pr(tx * 0.27) - 0.4) * 5);
+      }
+      cx.lineTo(bx[0] + bx[2], bBot + 2); cx.closePath(); cx.fill();
+      /* Bercak cipratan tinggi di boks belakang truk */
+      for (var tb = 0; tb < 6 + lv * 3; tb++) {
+        var tbx = bx[0] + pr(tb * 7 + 21) * bx[2];
+        var tby = bBot - 2 - pr(tb * 9 + 33) * (12 + lv * 3.0);
+        cx.globalAlpha = Math.min(0.88, 0.35 + lv * 0.055);
+        cx.fillStyle = tb % 2 === 0 ? cDark : cMid;
+        cx.beginPath(); cx.ellipse(tbx, tby, 1.8 + pr(tb * 3) * 2.6, 1.0 + pr(tb * 5) * 1.4, -0.25, 0, Math.PI * 2); cx.fill();
+      }
+      cx.restore();
+    }
+
+    /* 3. Debu / cipratan tipis tepi bawah kaca (tengah tetap bersih tersapu wiper!) — di-clip ke sp.glass */
+    if (lv >= 3 && sp.glass) {
+      cx.save();
+      parsePathKeCanvas(cx, sp.glass);
+      cx.clip();
+      var gpkM = garisPintu(sp);
+      var ky0 = gpkM.kaca.y0 || 18;
+      var grGl = cx.createLinearGradient(0, ky0 + 26, 0, ky0 + 8);
+      grGl.addColorStop(0, cDry); grGl.addColorStop(1, 'rgba(133,86,43,0)');
+      cx.globalAlpha = Math.min(0.42, (lv - 2) * 0.052);
+      cx.fillStyle = grGl; cx.fillRect(0, ky0 + 8, 200, 22);
+      /* Titik percikan lumpur di sudut bawah kaca */
+      for (var gs = 0; gs < lv * 2; gs++) {
+        var gsx = gpkM.kaca.x0 + pr(gs * 19 + 4) * gpkM.kaca.w;
+        var gsy = ky0 + 16 + pr(gs * 23 + 8) * 10;
+        cx.globalAlpha = Math.min(0.55, 0.16 + lv * 0.04);
+        cx.fillStyle = gs % 2 ? cMid : cDry;
+        cx.beginPath(); cx.arc(gsx, gsy, 0.75 + pr(gs * 7) * 0.9, 0, Math.PI * 2); cx.fill();
+      }
+      cx.restore();
+    }
+
+    /* 4. Lumpur menempel langsung pada tapak ban & pelek yang ikut berputar mengikuti pt! */
+    [sp.wb, sp.wf].forEach(function (wx, wi) {
+      cx.save();
+      cx.beginPath(); cx.arc(wx, sp.wy, sp.wr + 0.6, 0, Math.PI * 2); cx.clip();
+      /* Cincin tapak ban berlumpur tebal */
+      cx.strokeStyle = cMid; cx.lineWidth = Math.min(sp.wr * 0.36, 1.4 + lv * 0.36);
+      cx.globalAlpha = Math.min(0.92, 0.28 + lv * 0.072);
+      cx.beginPath(); cx.arc(wx, sp.wy, sp.wr * 0.86, 0, Math.PI * 2); cx.stroke();
+      /* Gumpalan lumpur di dinding ban & pelek berputar nyata */
+      var nChunk = Math.min(12, 3 + lv);
+      for (var c = 0; c < nChunk; c++) {
+        var angC = pt + (c * Math.PI * 2 / nChunk) + wi * 0.7;
+        var radC = sp.wr * (0.48 + pr(c * 17 + wi) * 0.44);
+        var cxP = wx + Math.cos(angC) * radC;
+        var cyP = sp.wy + Math.sin(angC) * radC;
+        cx.globalAlpha = Math.min(0.94, 0.36 + lv * 0.065);
+        cx.fillStyle = c % 2 === 0 ? cDark : cDry;
+        cx.beginPath(); cx.ellipse(cxP, cyP, 1.5 + lv * 0.16, 1.0 + lv * 0.1, angC, 0, Math.PI * 2); cx.fill();
+      }
+      cx.restore();
+    });
+
+    /* 5. Semprotan partikel lumpur/air di belakang roda saat mobil/truk melaju */
+    if (gerak && lv >= 4) {
+      cx.save();
+      [sp.wb, sp.wf].forEach(function (wx, wi) {
+        for (var f = 0; f < 4; f++) {
+          var ph = (Math.abs(pt) * 16 + f * 7 + wi * 3.5) % 22;
+          cx.globalAlpha = Math.max(0, (1 - ph / 22) * 0.82);
+          cx.fillStyle = f % 2 === 0 ? cDark : cMid;
+          cx.beginPath();
+          cx.arc(wx - sp.wr * 0.85 - ph * 1.15, sp.wy + sp.wr * 0.25 - Math.sin((ph / 22) * Math.PI) * (7 + lv * 0.6), 1.0 + (1 - ph / 22) * 1.2, 0, Math.PI * 2);
+          cx.fill();
+        }
+      });
+      cx.restore();
+    }
+  }
+
   function gambarCanvas(cx, id, bentuk, pt, lampuNyala, warnaKustom, opt) {
     opt = opt || {};
     var sp = ambilSpek(id, bentuk);
@@ -884,10 +1054,19 @@
     cx.fillStyle = gl; cx.fill();
     if (opt.adaSupir || opt.adaPenumpang) {
       cx.save(); parsePathKeCanvas(cx, sp.glass); cx.clip();
-      if (opt.adaSupir && sp.drvX) gambarSiluetKabin(cx, sp.drvX, sp.drvY || 35, opt.baju || '#1f9a3f', !!opt.mangkal);
+      if (opt.adaSupir && sp.drvX) {
+        if (opt.tampilan && g.KK_ADEGAN && g.KK_ADEGAN.gambarKepalaMini) {
+          var dyD = sp.drvY || 35;
+          cx.fillStyle = opt.baju || '#1f9a3f';
+          cx.beginPath(); cx.moveTo(sp.drvX - 7, dyD + 8); cx.quadraticCurveTo(sp.drvX, dyD - 2, sp.drvX + 7, dyD + 8); cx.closePath(); cx.fill();
+          g.KK_ADEGAN.gambarKepalaMini(cx, sp.drvX, dyD - 6.8, 5.4, opt.gender || 'cewek', opt.tampilan, { usia: opt.usia, tanpaLeher: true, baju: opt.baju });
+        } else {
+          gambarSiluetKabin(cx, sp.drvX, sp.drvY || 35, opt.baju || '#1f9a3f', !!opt.mangkal);
+        }
+      }
       if (opt.adaPenumpang && sp.paxX) gambarSiluetKabin(cx, sp.paxX, sp.drvY || 35, '#64748b', false);
       /* Lapisan kaca film tipis di atas siluet kabin agar menyatu alami */
-      cx.fillStyle = 'rgba(15,23,42,0.34)'; cx.fillRect(0, 0, 200, 50);
+      cx.fillStyle = 'rgba(15,23,42,0.22)'; cx.fillRect(0, 0, 200, 50);
       cx.restore();
     }
     parsePathKeCanvas(cx, sp.glass); cx.strokeStyle = sp.chromeWin ? '#cbd5e1' : '#3b2826'; cx.lineWidth = sp.chromeWin ? 1.5 : 1.05; cx.lineJoin = 'round'; cx.stroke();
@@ -943,6 +1122,9 @@
     if (sp.flare) { cx.strokeStyle = '#27272a'; cx.lineWidth = 3; cx.lineCap = 'round'; [sp.wb, sp.wf].forEach(function (wx) { cx.beginPath(); cx.arc(wx, sp.wy, sp.wr + 5, Math.PI * 1.04, Math.PI * 1.96); cx.stroke(); }); }
     gambarRodaCanvas(cx, sp.wb, sp.wy, sp.wr, pt, sp.rim, sp.caliper);
     gambarRodaCanvas(cx, sp.wf, sp.wy, sp.wr, pt, sp.rim, sp.caliper);
+
+    /* P255 (Poin 3): Lumpur, cipratan hujan & debu 100% presisi mengikuti kontur bodi, spakbor, bak truk, kaca & roda berputar! */
+    lukisLumpurMobilCanvas(cx, sp, pt, gerak, opt);
 
     if (lampuNyala) {
       var lx = sp.head ? (sp.head[0] + sp.head[2]) : 186;

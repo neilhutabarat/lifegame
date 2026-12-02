@@ -124,6 +124,10 @@
     if (x.gender === 'cewek' && typeof x.sukaMintaJajan !== 'boolean') {
       x.sukaMintaJajan = (hashStr(x.id || x.nama) % 100) < 55;
     }
+    /* P254: Pastikan setiap teman selalu punya tampilan permanen agar foto profil, Meet, Rumah, & HB 100% identik! */
+    if (!x.tampilan && g.KK_ADEGAN && g.KK_ADEGAN.tampilanDariNama) {
+      x.tampilan = g.KK_ADEGAN.tampilanDariNama(x.nama || x.id || 'teman', x.gender || 'cewek', false);
+    }
     /* P247 (Poin 3): Anti-LGBTQ+ ketat — tidak ada perasaan cinta/PDKT/pacaran ke sesama jenis */
     var gPem = S && S.profil && S.profil.gender;
     if (gPem && x.gender === gPem) {
@@ -194,7 +198,62 @@
       S._hapusTemanBawaanP78 = true;
     }
     S.seedTeman50 = true;
-    S.teman.forEach(function (t) { normTeman(t, S); });
+    var namaPakai = {}, wajahPakai = {};
+    var pool = g.KK_NPC_POOL || null;
+    S.teman.forEach(function (t, ti) {
+      if (!t) return;
+      normTeman(t, S);
+      var gndT = t.gender === 'cowok' ? 'cowok' : 'cewek';
+      /* P255: Pastikan TIDAK ADA duplikasi nama di daftar kontak teman (termasuk save lama) */
+      var kNama = String(t.nama || '').trim().toLowerCase();
+      if (!kNama || namaPakai[kNama]) {
+        var gantiN = '';
+        if (pool && pool.get) {
+          for (var tryN = 0; tryN < 1500; tryN++) {
+            var candN = pool.get(gndT, (hashStr((t.id || '') + ':' + ti) + tryN * 13) % (pool.JUMLAH_PER_GENDER || 1500));
+            if (candN && !namaPakai[String(candN.nama).toLowerCase()]) { gantiN = candN.nama; break; }
+          }
+        }
+        if (gantiN) { t.nama = gantiN; kNama = gantiN.toLowerCase(); }
+      }
+      if (kNama) namaPakai[kNama] = 1;
+      /* P255: Upgrade wajah semua kontak lama (kecuali yang diedit manual oleh pemain) agar kompleks & 100% berbeda satu sama lain! */
+      if (!t._wajahEditUser && (!t.tampilan || t.tampilan._v !== 255)) {
+        var npcSrc = (pool && t.npcId && pool.byId) ? pool.byId(t.npcId) : null;
+        if (!npcSrc && pool && pool.get) {
+          var hIdx = hashStr((t.id || t.nama || 't') + '|' + gndT + '|' + ti) % (pool.JUMLAH_PER_GENDER || 1500);
+          for (var tryW = 0; tryW < 200; tryW++) {
+            var candW = pool.get(gndT, (hIdx + tryW * 7) % (pool.JUMLAH_PER_GENDER || 1500));
+            if (candW && candW.tampilan && !wajahPakai[candW.tampilan.faceKey]) { npcSrc = candW; break; }
+          }
+        }
+        if (npcSrc && npcSrc.tampilan) {
+          t.tampilan = JSON.parse(JSON.stringify(npcSrc.tampilan));
+          t.tampilan._v = 255;
+        }
+      }
+      var fk = (t.tampilan && t.tampilan.faceKey) || (t.tampilan ? [t.tampilan.kulit, t.tampilan.bentukWajah, t.tampilan.mata, t.tampilan.detailWajah, t.tampilan.rambut].join('|') : '');
+      if (fk && wajahPakai[fk] && !t._wajahEditUser && pool && pool.get) {
+        for (var tryU = 1; tryU < 300; tryU++) {
+          var cU = pool.get(gndT, (hashStr((t.id || '') + 'u' + ti) + tryU * 11) % (pool.JUMLAH_PER_GENDER || 1500));
+          if (cU && cU.tampilan && !wajahPakai[cU.tampilan.faceKey]) {
+            t.tampilan = JSON.parse(JSON.stringify(cU.tampilan));
+            t.tampilan._v = 255;
+            fk = t.tampilan.faceKey;
+            break;
+          }
+        }
+      }
+      if (fk) wajahPakai[fk] = 1;
+      /* Sinkronkan wajah kontak teman ke penghuni rumah (pasangan / living together) */
+      if (Array.isArray(S.keluarga) && t.tampilan) {
+        S.keluarga.forEach(function (kl) {
+          if (kl && (kl.temanId === t.id || kl.nama === t.nama) && !kl._wajahEditUser) {
+            kl.tampilan = JSON.parse(JSON.stringify(t.tampilan));
+          }
+        });
+      }
+    });
     validasiPasanganNpc(S);
     return S.teman;
   }
@@ -1334,6 +1393,8 @@
       jenisAnim: 'kondangan_pergi',
       temanNama: infoUndangan.nama,
       pasanganNama: infoUndangan.pasanganNama,
+      temanTampilan: infoUndangan.tampilan || (x && x.tampilan) || null,
+      pasanganTampilan: infoUndangan.pasanganTampilan || (p && p.tampilan) || null,
       menit: 90,
       teks: '🚗 Kamu berangkat naik kendaraan menghadiri resepsi pernikahan ' + infoUndangan.nama + ' & ' + infoUndangan.pasanganNama + ' (Amplop ' + rp(amp) + '). Makan prasmanan kenyang 100% & hubungan makin erat!'
     };

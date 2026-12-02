@@ -2,11 +2,13 @@
 (function (g) {
   'use strict';
   var KULIT = [
-    { id: 'putih_asia', nama: 'Putih Asia', hex: '#fff7f2', mid: '#fdf0e7', bayang: '#ead2c4' },
-    { id: 'putih', nama: 'Putih Cerah', hex: '#fffaf7', mid: '#fdf3ec', bayang: '#ecd6c8' },
-    { id: 'kuning_langsat', nama: 'Putih Langsat', hex: '#fdf3eb', mid: '#fbe9dc', bayang: '#e8cbb9' },
-    { id: 'sawo_terang', nama: 'Putih Gading', hex: '#fcefe6', mid: '#f8e2d4', bayang: '#e3c3b0' },
-    { id: 'sawo_matang', nama: 'Putih Pualam', hex: '#fbe7dc', mid: '#f5d9ca', bayang: '#dcb9a6' }
+    { id: 'putih', nama: 'Putih Cerah', hex: '#fff5ec', mid: '#fae6d6', bayang: '#e6c5b0' },
+    { id: 'putih_asia', nama: 'Putih Gading', hex: '#fcecd9', mid: '#f5dcc4', bayang: '#dfbaa0' },
+    { id: 'kuning_langsat', nama: 'Kuning Langsat', hex: '#f4d5b2', mid: '#eac298', bayang: '#cfa074' },
+    { id: 'sawo_terang', nama: 'Sawo Cerah', hex: '#e5b890', mid: '#d7a47a', bayang: '#b88258' },
+    { id: 'sawo_matang', nama: 'Sawo Matang', hex: '#ce956a', mid: '#bd8257', bayang: '#9c633b' },
+    { id: 'eksotis', nama: 'Eksotis Hangat', hex: '#b4784e', mid: '#a0653d', bayang: '#7e4a28' },
+    { id: 'cokelat_manis', nama: 'Cokelat Manis', hex: '#945d3b', mid: '#804d2e', bayang: '#61371d' }
   ];
 
   var WARNA_RAMBUT = [
@@ -90,27 +92,32 @@
     { id: 'coksu', nama: 'Cokelat Susu', hex: '#b68f72', bayang: '#8c674c' }
   ];
 
-  /* 5 Bentuk Wajah Unik */
+  /* 6 Bentuk Wajah Unik */
   var BENTUK_WAJAH = [
     { id: 'oval', nama: 'Oval Proporsional' },
     { id: 'bulat', nama: 'Bulat / Chubby' },
     { id: 'tirus', nama: 'Tirus V-Line' },
     { id: 'tegas', nama: 'Tegas / Rahang Kuat' },
-    { id: 'hati', nama: 'Hati / Dagu Runcing' }
+    { id: 'hati', nama: 'Hati / Dagu Runcing' },
+    { id: 'panjang', nama: 'Lonjong Elegan' }
   ];
 
-  /* Ciri Unik Wajah (Tahi Lalat, Freckles, Lesung Pipi, Kacamata, Kumis/Jenggot Cowok) */
+  /* 14 Ciri Unik Wajah (Tahi Lalat, Freckles, Lesung Pipi, Kacamata, Anting, Kumis/Jenggot/Goatee) */
   var DETAIL_WAJAH = [
     { id: 'polos', nama: 'Alami Bersih', gender: 'all' },
     { id: 'tahi_lalat_pipi', nama: 'Tahi Lalat Pipi', gender: 'all' },
     { id: 'tahi_lalat_dagu', nama: 'Tahi Lalat Dagu', gender: 'all' },
+    { id: 'tahi_lalat_mata', nama: 'Tahi Lalat Bawah Mata', gender: 'all' },
     { id: 'freckles', nama: 'Freckles Manis', gender: 'all' },
     { id: 'lesung_pipi', nama: 'Lesung Pipi', gender: 'all' },
     { id: 'kacamata_bulat', nama: 'Kacamata Bulat', gender: 'all' },
     { id: 'kacamata_kotak', nama: 'Kacamata Modern', gender: 'all' },
+    { id: 'kacamata_cat', nama: 'Kacamata Stylish', gender: 'all' },
+    { id: 'anting_mutiara', nama: 'Anting Mutiara', gender: 'cewek' },
     { id: 'jenggot_tipis', nama: 'Jenggot Tipis', gender: 'cowok' },
     { id: 'kumis_rapi', nama: 'Kumis Rapi', gender: 'cowok' },
-    { id: 'brewok_maskulin', nama: 'Brewok Maskulin', gender: 'cowok' }
+    { id: 'brewok_maskulin', nama: 'Brewok Maskulin', gender: 'cowok' },
+    { id: 'goatee', nama: 'Goatee Rapi', gender: 'cowok' }
   ];
 
   /* 30 Model Mata, Alis, Hidung, Mulut */
@@ -155,7 +162,7 @@
     { nama: 'Eksotis Anggun', tubuh: 'sexy', kulit: 'sawo_matang', warnaRambut: 'hitam', warnaMata: 'hazel', rambut: 34, mata: 18, alis: 2, hidung: 8, mulut: 19 }
   ];
 
-  var ALIAS_KULIT = { kuning: 'kuning_langsat', cerah: 'putih', sawo: 'putih', sawo_terang: 'putih', sawo_matang: 'putih', eksotis: 'putih', cokelat_eksotis: 'putih', cokelat_gelap: 'putih', hitam_legam: 'putih', gelap: 'putih' };
+  var ALIAS_KULIT = { kuning: 'kuning_langsat', cerah: 'putih', sawo: 'sawo_matang', cokelat_eksotis: 'eksotis', cokelat_gelap: 'cokelat_manis', hitam_legam: 'cokelat_manis', gelap: 'cokelat_manis' };
   var ALIAS_WR = { coklatTua: 'cokelat_tua', coklat: 'chestnut', merah: 'merah_marun', abu: 'abu_perak' };
   var RAMBUT_CEWEK_STR = { panjang: 1, gelombang: 1, bob: 1, sebahu: 1, kuncir: 1, poni: 1, hijab: 1, wolfcut: 1, hime: 1, twintail: 1, kepang: 1, bun: 1 };
   function cari(arr, id, aliasMap) {

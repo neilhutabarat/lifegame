@@ -6,30 +6,34 @@
 (function (g) {
   'use strict';
 
-  /* 40 nama depan cowok × 30 nama belakang = 1.200 kombinasi unik (dipakai 1.000 indeks tanpa duplikat) */
+  /* P255: 50 nama depan cowok × 35 nama belakang = 1.750 kombinasi unik (dipakai 1.500 indeks tanpa duplikat) */
   var DEPAN_L = [
     'Aditya', 'Agung', 'Ahmad', 'Aldi', 'Alif', 'Andi', 'Andre', 'Angga', 'Ardi', 'Arief',
     'Bagas', 'Bayu', 'Bima', 'Budi', 'Candra', 'Daffa', 'Dani', 'Dedi', 'Dimas', 'Doni',
     'Eko', 'Fajar', 'Farhan', 'Fikri', 'Galih', 'Gilang', 'Hadi', 'Hendra', 'Ilham', 'Irfan',
-    'Kevin', 'Lukman', 'Naufal', 'Raka', 'Rendi', 'Reza', 'Rian', 'Rizky', 'Satria', 'Yoga'
+    'Kevin', 'Lukman', 'Naufal', 'Raka', 'Rendi', 'Reza', 'Rian', 'Rizky', 'Satria', 'Yoga',
+    'Alvin', 'Bintang', 'Darma', 'Faisal', 'Guntur', 'Haris', 'Indra', 'Jefri', 'Miko', 'Taufik'
   ];
   var BELAKANG_L = [
     'Pratama', 'Saputra', 'Wijaya', 'Nugroho', 'Setiawan', 'Kurniawan', 'Santoso', 'Gunawan', 'Mahendra', 'Kusuma',
     'Ramadhan', 'Hidayat', 'Wibowo', 'Permana', 'Fauzan', 'Hakim', 'Putra', 'Syahputra', 'Prasetyo', 'Mulyadi',
-    'Hermawan', 'Firmansyah', 'Utomo', 'Sanjaya', 'Baskoro', 'Lesmana', 'Suryadi', 'Pangestu', 'Alfarizi', 'Nugraha'
+    'Hermawan', 'Firmansyah', 'Utomo', 'Sanjaya', 'Baskoro', 'Lesmana', 'Suryadi', 'Pangestu', 'Alfarizi', 'Nugraha',
+    'Wicaksono', 'Purnama', 'Subagyo', 'Darmawan', 'Chandra'
   ];
 
-  /* 40 nama depan cewek × 30 nama belakang = 1.200 kombinasi unik (dipakai 1.000 indeks tanpa duplikat) */
+  /* P255: 50 nama depan cewek × 35 nama belakang = 1.750 kombinasi unik (dipakai 1.500 indeks tanpa duplikat) */
   var DEPAN_P = [
     'Aisyah', 'Alya', 'Amanda', 'Anisa', 'Aulia', 'Ayu', 'Bella', 'Bunga', 'Cinta', 'Citra',
     'Dewi', 'Dina', 'Dinda', 'Elsa', 'Fanny', 'Fitri', 'Gita', 'Hana', 'Indah', 'Intan',
     'Jessica', 'Karina', 'Kirana', 'Laras', 'Lestari', 'Maya', 'Melati', 'Nabila', 'Nadia', 'Putri',
-    'Rani', 'Ratna', 'Rina', 'Salsa', 'Sari', 'Sinta', 'Syifa', 'Tiara', 'Vina', 'Wulan'
+    'Rani', 'Ratna', 'Rina', 'Salsa', 'Sari', 'Sinta', 'Syifa', 'Tiara', 'Vina', 'Wulan',
+    'Alisa', 'Celine', 'Dahlia', 'Erina', 'Farah', 'Kayla', 'Mila', 'Nayla', 'Selvi', 'Zahra'
   ];
   var BELAKANG_P = [
     'Putri', 'Wulandari', 'Anggraini', 'Puspitasari', 'Maharani', 'Permata', 'Handayani', 'Azzahra', 'Safitri', 'Larasati',
     'Rahmawati', 'Amelia', 'Kusuma', 'Ningsih', 'Kartika', 'Sartika', 'Melani', 'Cahyani', 'Oktaviani', 'Pratiwi',
-    'Novita', 'Kamilah', 'Salsabila', 'Fadilah', 'Utami', 'Widya', 'Pramesti', 'Maulida', 'Kirani', 'Nurlita'
+    'Novita', 'Kamilah', 'Salsabila', 'Fadilah', 'Utami', 'Widya', 'Pramesti', 'Maulida', 'Kirani', 'Nurlita',
+    'Febrianti', 'Kusnadi', 'Rosita', 'Yulianti', 'Damayanti'
   ];
 
   /* P245: pekerjaan realistis berdasarkan rentang usia (tidak mungkin usia 19 sudah jadi Dokter / Pilot / Manajer / Notaris) */
@@ -88,10 +92,13 @@
   ];
 
   var KULIT_PAL = [
-    { id: 'putih_asia', hex: '#fff7f2', bayang: '#ead2c4' },
-    { id: 'kuning_langsat', hex: '#fdf3eb', bayang: '#e8cbb9' },
-    { id: 'sawo_terang', hex: '#fcefe6', bayang: '#e3c3b0' },
-    { id: 'sawo_matang', hex: '#fbe7dc', bayang: '#dcb9a6' }
+    { id: 'putih', hex: '#fff5ec', bayang: '#e6c5b0' },
+    { id: 'putih_asia', hex: '#fcecd9', bayang: '#dfbaa0' },
+    { id: 'kuning_langsat', hex: '#f4d5b2', bayang: '#cfa074' },
+    { id: 'sawo_terang', hex: '#e5b890', bayang: '#b88258' },
+    { id: 'sawo_matang', hex: '#ce956a', bayang: '#9c633b' },
+    { id: 'eksotis', hex: '#b4784e', bayang: '#7e4a28' },
+    { id: 'cokelat_manis', hex: '#945d3b', bayang: '#61371d' }
   ];
   var RAMBUT_WARNA = [
     { id: 'hitam', hex: '#1b1824', kilau: '#463f56' },
@@ -133,43 +140,52 @@
     { id: 'ramah', label: 'Ramah & Supel', ikon: '😊' }
   ];
 
-  var JUMLAH_PER_GENDER = 1000;
+  var JUMLAH_PER_GENDER = 1500;
   var cacheL = {}, cacheP = {};
 
-  /* Permutasi bijektif deterministik pada range 0..999 agar nama & wajah 100% unik (0 kolisi) */
+  /* P255: Permutasi bijektif deterministik pada range 0..1499 (3.000 karakter unik: 1.500 cowok + 1.500 cewek — 0 duplikat nama & 0 duplikat wajah!) */
   function buatKarakter(gender, idx) {
     var isBoy = gender === 'cowok';
     idx = ((idx % JUMLAH_PER_GENDER) + JUMLAH_PER_GENDER) % JUMLAH_PER_GENDER;
     var cache = isBoy ? cacheL : cacheP;
     if (cache[idx]) return cache[idx];
 
-    /* 1. Nama 100% unik dari matriks 40×30 (gcd(37, 1200) = 1 -> permutasi bijektif 1.200 slot) */
-    var slotNama = (idx * 37 + (isBoy ? 11 : 29)) % 1200;
-    var iDepan = slotNama % 40;
-    var iBelakang = Math.floor(slotNama / 40) % 30;
+    /* 1. Nama 100% unik dari matriks 50×35 = 1.750 (gcd(43, 1750) = 1 -> permutasi bijektif 100% tanpa kolisi!) */
+    var slotNama = (idx * 43 + (isBoy ? 17 : 311)) % 1750;
+    var iDepan = slotNama % 50;
+    var iBelakang = Math.floor(slotNama / 50) % 35;
     var nama = (isBoy ? DEPAN_L[iDepan] : DEPAN_P[iDepan]) + ' ' + (isBoy ? BELAKANG_L[iBelakang] : BELAKANG_P[iBelakang]);
 
-    /* 2. Wajah 100% unik melalui mixed-radix bijektif atas (kulit 4 × warnaRambut 8 × gayaRambut 12 × mata 7 × aksesori 8) = 21.504 kombinasi!
-       Karena idx 0..999 dipetakan secara bijektif ke (idx * 37 + offset) % 37632, (gcd(37, 21504) = 1) TIDAK ADA 2 karakter pun yang memiliki kombinasi wajah sama! */
-    var faceCode = (idx * 37 + (isBoy ? 5 : 193)) % (KULIT_PAL.length * RAMBUT_WARNA.length * 12 * MATA_GAYA.length * 8);
-    var c0 = faceCode;
-    var iKulit = c0 % KULIT_PAL.length; c0 = Math.floor(c0 / KULIT_PAL.length);
-    var iWrRam = c0 % 8; c0 = Math.floor(c0 / 8);
-    var iGayaR = c0 % 12; c0 = Math.floor(c0 / 12);
-    var iMata = c0 % 7; c0 = Math.floor(c0 / 7);
-    var iAks = c0 % 8;
+    /* 2. Wajah 100% kompleks & berbeda nyata (mixed-radix bijektif atas 7 kulit × 6 bentukWajah × 30 mata × 14 detailWajah × 60/64 rambut × 8 warnaRambut) */
+    var HIJAB_PAL = ['emerald', 'hitam', 'mocca', 'dusty', 'navy', 'maroon', 'cream', 'sage', 'lavender', 'mustard', 'silver', 'coksu'];
+    var BENTUK_PAL = ['oval', 'bulat', 'tirus', 'tegas', 'hati', 'panjang'];
+    var DET_L = ['polos', 'polos', 'tahi_lalat_pipi', 'tahi_lalat_dagu', 'tahi_lalat_mata', 'freckles', 'lesung_pipi', 'kacamata_bulat', 'kacamata_kotak', 'kacamata_cat', 'jenggot_tipis', 'kumis_rapi', 'brewok_maskulin', 'goatee'];
+    var DET_P = ['polos', 'polos', 'tahi_lalat_pipi', 'tahi_lalat_dagu', 'tahi_lalat_mata', 'freckles', 'lesung_pipi', 'kacamata_bulat', 'kacamata_kotak', 'kacamata_cat', 'anting_mutiara'];
+    var detArr = isBoy ? DET_L : DET_P;
+    var rMax = isBoy ? 60 : 64;
 
-    var iWrMata = (idx * 5 + 3) % MATA_WARNA.length;
-    var iMulut = (idx * 3 + 1) % MULUT_GAYA.length;
-    var iAlis = (idx * 7 + 2) % ALIS_GAYA.length;
+    /* Permutasi coprime atas (7 × 6 × 30 × detArr.length) agar setiap 1.500 karakter punya struktur wajah unik (bukan sekadar beda rambut!) */
+    var faceMod = KULIT_PAL.length * BENTUK_PAL.length * 30 * detArr.length;
+    var fCode = (idx * 97 + (isBoy ? 13 : 521)) % faceMod;
+    var iKulit = fCode % KULIT_PAL.length; fCode = Math.floor(fCode / KULIT_PAL.length);
+    var iBentuk = fCode % BENTUK_PAL.length; fCode = Math.floor(fCode / BENTUK_PAL.length);
+    var mNum = fCode % 30; fCode = Math.floor(fCode / 30);
+    var iDet = fCode % detArr.length;
+
+    var iWrRam = (idx * 3 + (isBoy ? 1 : 4)) % RAMBUT_WARNA.length;
+    var iWrMata = (idx * 5 + (isBoy ? 2 : 0)) % MATA_WARNA.length;
+    var aNum = (idx * 11 + (isBoy ? 3 : 7)) % 30;
+    var hNum = (idx * 13 + (isBoy ? 5 : 11)) % 30;
+    var bNum = (idx * 17 + (isBoy ? 2 : 9)) % 30;
+    var rNum = (idx * 19 + (isBoy ? 7 : 13)) % rMax;
     var iBaju = (idx * 11 + (isBoy ? 2 : 5)) % 12;
     var iAtasan = idx % ATASAN_OPSI.length;
-    var iTubuh = (idx * 3) % TUBUH_OPSI.length;
+    var iTubuh = (idx * 3 + (isBoy ? 0 : 1)) % TUBUH_OPSI.length;
 
     var kl = KULIT_PAL[iKulit], wr = RAMBUT_WARNA[iWrRam], wm = MATA_WARNA[iWrMata];
-    var gayaR = isBoy ? RAMBUT_L[iGayaR] : RAMBUT_P[iGayaR];
-    var aks = isBoy ? AKSESORI_L[iAks] : AKSESORI_P[iAks];
+    var aks = isBoy ? AKSESORI_L[idx % AKSESORI_L.length] : AKSESORI_P[idx % AKSESORI_P.length];
     var bajuHex = isBoy ? BAJU_L[iBaju] : BAJU_P[iBaju];
+    var detId = detArr[iDet];
 
     /* Distribusi sifat alami: ramah 28%, serius_teman 24%, cari_pasangan 20%, santai_hb 12%, tawar_jasa 8%, penipu 8% */
     var rSif = (idx * 19 + 7) % 100;
@@ -184,23 +200,30 @@
     var id = (isBoy ? 'npc_m_' : 'npc_f_') + (pad < 10 ? '000' : pad < 100 ? '00' : pad < 1000 ? '0' : '') + pad;
 
     var tampil = {
+      _v: 255,
       kulit: kl.id,
       kulitHex: kl.hex,
       kulitBayang: kl.bayang,
       warnaRambut: wr.id,
       rambutHex: wr.hex,
       rambutKilau: wr.kilau,
-      rambut: gayaR,
+      rambut: rNum,
+      warnaHijab: HIJAB_PAL[(idx * 3 + iBaju) % HIJAB_PAL.length],
       warnaMata: wm.id,
       mataHex: wm.hex,
-      mata: MATA_GAYA[iMata],
-      alis: ALIS_GAYA[iAlis],
-      mulut: MULUT_GAYA[iMulut],
+      bentukWajah: BENTUK_PAL[iBentuk],
+      detailWajah: detId,
+      mata: mNum,
+      alis: aNum,
+      hidung: hNum,
+      mulut: bNum,
       aksesori: aks,
       atasan: ATASAN_OPSI[iAtasan],
       baju: bajuHex,
+      warnaBaju: bajuHex,
       tubuh: TUBUH_OPSI[iTubuh],
-      faceKey: [kl.id, wr.id, gayaR, MATA_GAYA[iMata], aks].join('|')
+      usia: usia,
+      faceKey: [kl.id, BENTUK_PAL[iBentuk], mNum, aNum, hNum, bNum, detId, wr.id, rNum].join('|')
     };
 
     var obj = {
