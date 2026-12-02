@@ -170,6 +170,8 @@
           usia: c.usia,
           tglLahir: g.KK_NPC_POOL.ttlDariNpc(S, c),
           kerja: c.kerja,
+          gajiBln: c.gajiBln || 0,
+          uang: c.uang || 0,
           bio: c.bio,
           sifat: c.sifat,
           jarakKm: Math.round((0.4 + ((i * 11 + seri * 3) % 115) * 0.1) * 10) / 10,
@@ -249,6 +251,8 @@
       peran: 'teman',
       tglLahir: k.tglLahir || '2000-05-15',
       kerja: k.kerja || '',
+      gajiBln: k.gajiBln || ((g.KK_NPC_POOL && g.KK_NPC_POOL.gajiDanSaldoDariKerja) ? g.KK_NPC_POOL.gajiDanSaldoDariKerja(k.kerja, k.usia || 22, daf.length).gajiBln : 4200000),
+      uang: k.uang || ((g.KK_NPC_POOL && g.KK_NPC_POOL.gajiDanSaldoDariKerja) ? g.KK_NPC_POOL.gajiDanSaldoDariKerja(k.kerja, k.usia || 22, daf.length).uang : 3500000),
       bio: k.bio || '',
       sifat: k.sifat || 'ramah',
       hubungan: hubAwal,
@@ -424,9 +428,24 @@
     if (!daf.length) return kabar;
     var sudahCek = {}, meninggalIds = [], lahirBaru = [];
     var tB = g.KK_KAL ? g.KK_KAL.tgl(nBaru) : { y: 2026, m: 1, d: 1 };
+    var tL0 = g.KK_KAL ? g.KK_KAL.tgl(nLama) : { y: 2026, m: 1, d: 1 };
+    var gantiBulan = tB.m !== tL0.m;
     var tglHariIni = tB.y + '-' + (tB.m < 10 ? '0' : '') + tB.m + '-' + (tB.d < 10 ? '0' : '') + tB.d;
-    daf.forEach(function (x) {
+    daf.forEach(function (x, idxT) {
       var u = usiaTeman(S, x);
+      /* P246 (Poin 2): pastikan tiap NPC teman punya gaji & saldo nyata, dan menabung gaji bersih tiap bulan */
+      if (x.kerja !== 'Balita / Anak Teman' && u >= 18) {
+        if (!x.gajiBln || typeof x.uang !== 'number') {
+          var kf = (g.KK_NPC_POOL && g.KK_NPC_POOL.gajiDanSaldoDariKerja) ? g.KK_NPC_POOL.gajiDanSaldoDariKerja(x.kerja || 'Karyawan Swasta', u, idxT + 1) : { gajiBln: 4200000, uang: 3000000 };
+          if (!x.gajiBln) x.gajiBln = kf.gajiBln;
+          if (typeof x.uang !== 'number') x.uang = kf.uang;
+        }
+        if (gantiBulan) {
+          /* tabung 20–38% dari gaji bulanan (sisanya biaya hidup NPC sendiri) */
+          var sisih = Math.round(x.gajiBln * (0.20 + Math.random() * 0.18) / 25000) * 25000;
+          x.uang = Math.max(0, (x.uang || 0) + sisih);
+        }
+      }
       /* P87 (Ide #7): Cek ulang tahun teman */
       var tlT = String(x.tglLahir || '').split('-');
       if (tlT.length === 3 && tB.m === (+tlT[1]) && tB.d === (+tlT[2])) {

@@ -201,6 +201,44 @@
   }
 
   var SERI_LAPTOP = [
+    /* ===================== ERA 2018–JAN 2020 (Tersedia langsung sejak Hari 1 Januari 2020!) ===================== */
+    ['Apple', 'MacBook Air 2019 Retina', 'laptop', 2019, 7, 15999000, [[8, 128, 'Intel Core i5 Gen 8', 1, 'Retina True Tone · Touch ID · Ultra tipis'], [8, 256, 'Intel Core i5 Gen 8', 1.15, 'SSD 256GB kencang untuk kerja & kuliah']]],
+    ['Apple', 'MacBook Pro 13 2019 Touch Bar', 'laptop', 2019, 7, 19999000, [[8, 256, 'Intel Core i5 Quad-Core', 1, 'Touch Bar · Layar P3 warna akurat'], [16, 512, 'Intel Core i7 Quad-Core', 1.32, 'Cocok edit video & programming']]],
+    ['Apple', 'MacBook Pro 16 2019', 'laptop', 2019, 11, 36999000, [[16, 512, 'Intel Core i7 + Radeon Pro 5300M', 1, 'Keyboard Magic baru · 6-Speaker studio'], [16, 1024, 'Intel Core i9 + Radeon Pro 5500M', 1.18, 'Flagship kreator 2019/2020']]],
+    ['ASUS', 'VivoBook 14 A412', 'laptop', 2019, 5, 6499000, [[4, 256, 'Intel Core i3 Gen 8 / Ryzen 3', 1, 'Ringkas 1,5 kg · Bezel NanoEdge tipis'], [8, 512, 'Intel Core i5 / Ryzen 5', 1.35, 'SSD NVMe cepat untuk kuliah & kantor']]],
+    ['ASUS', 'ZenBook 14 UX433', 'laptop', 2019, 3, 13499000, [[8, 512, 'Intel Core i5-8265U', 1, 'Ultrabook 1,19 kg · NumberPad di touchpad'], [16, 512, 'Intel Core i7-8565U + MX150', 1.28, 'Elegan premium standar militer']]],
+    ['ASUS', 'TUF Gaming FX505', 'laptop', 2019, 4, 11999000, [[8, 512, 'Ryzen 5 3550H + GTX 1650', 1, 'Gaming 120Hz tangguh tahan banting'], [16, 512, 'Ryzen 7 3750H + GTX 1660 Ti', 1.28, 'Lancar game AAA & render']]],
+    ['ASUS', 'ROG Strix G531', 'laptop', 2019, 6, 15999000, [[8, 512, 'Core i5-9300H + GTX 1650', 1, 'Desain BMW Designworks + RGB Lightbar'], [16, 512, 'Core i7-9750H + RTX 2060', 1.45, '144Hz Ray Tracing gaming 2019/2020']]],
+    ['ASUS', 'ROG Zephyrus G GA502', 'laptop', 2019, 7, 17999000, [[8, 512, 'Ryzen 7 3750H + GTX 1660 Ti', 1, 'Laptop gaming tipis 2,1 kg baterai awet'], [16, 1024, 'Ryzen 7 + GTX 1660 Ti', 1.15, 'RAM 16GB + 1TB SSD siap kerja berat']]],
+    ['Lenovo', 'IdeaPad S340', 'laptop', 2019, 4, 6799000, [[8, 256, 'Ryzen 3 / Core i3', 1, 'Tipis elegan dengan privacy shutter kamera'], [8, 512, 'Ryzen 5 / Core i5-1035G1', 1.28, 'Multitasking kantor & kuliah lancar']]],
+    ['Lenovo', 'ThinkPad X1 Carbon Gen 7', 'laptop', 2019, 8, 22999000, [[8, 256, 'Intel Core i5-8265U', 1, 'Serat karbon 1,09 kg · Keyboard terbaik'], [16, 512, 'Intel Core i7-8565U', 1.24, 'Andalan eksekutif & developer']]],
+    ['Lenovo', 'Legion Y540', 'laptop', 2019, 6, 14999000, [[8, 512, 'Core i5-9300H + GTX 1650', 1, 'Desain minimalis port lengkap di belakang'], [16, 512, 'Core i7-9750H + RTX 2060', 1.38, '144Hz dingin untuk gaming & editing']]],
+    ['Acer', 'Swift 3 SF314 (2019)', 'laptop', 2019, 5, 7999000, [[8, 256, 'Ryzen 5 3500U / Core i5', 1, 'Bodi aluminium tipis · Baterai 11 jam'], [8, 512, 'Core i5-1035G1 + MX250', 1.18, 'Ringan 1,19 kg siap mobile']]],
+    ['Acer', 'Nitro 5 AN515 (2019)', 'laptop', 2019, 6, 11499000, [[8, 512, 'Core i5-9300H + GTX 1650', 1, 'Laptop gaming sejuta umat pendingin ganda'], [16, 512, 'Core i7-9750H + GTX 1660 Ti', 1.35, 'Layar IPS 144Hz mulus']]],
+    ['Acer', 'Predator Helios 300 (2019)', 'laptop', 2019, 7, 21999000, [[16, 512, 'Core i7-9750H + GTX 1660 Ti', 1, 'Kipas AeroBlade 3D Gen 4 super dingin'], [16, 1024, 'Core i7-9750H + RTX 2060', 1.18, 'Juara laptop gaming 2019/2020']]],
+    ['HP', 'Pavilion 14 (2019)', 'laptop', 2019, 5, 8499000, [[8, 512, 'Core i5-8265U / i5-1035G1', 1, 'Audio B&O · Desain rapi profesional'], [16, 512, 'Core i7-1065G7 + MX250', 1.3, 'Tipis kencang untuk bisnis']]],
+    ['HP', 'Envy 13 (2019)', 'laptop', 2019, 6, 14499000, [[8, 512, 'Core i5-8265U', 1, 'Bodi logam mewah + fingerprint'], [16, 512, 'Core i7-10510U + MX250', 1.24, 'Ultrabook stylish baterai awet']]],
+    ['HP', 'OMEN 15 (2019)', 'laptop', 2019, 7, 18999000, [[16, 512, 'Core i7-9750H + GTX 1660 Ti', 1, '144Hz G-Sync · Audio Bang & Olufsen'], [16, 1024, 'Core i7-9750H + RTX 2070 Max-Q', 1.38, 'Gaming berat & rendering cepat']]],
+    ['Dell', 'XPS 13 9380 (2019)', 'laptop', 2019, 4, 21499000, [[8, 256, 'Core i5-8265U', 1, 'InfinityEdge bezel tipis ikonik'], [16, 512, 'Core i7-8565U', 1.25, 'Layar 4K tajam kelas profesional']]],
+    ['Dell', 'XPS 15 7590 (2019)', 'laptop', 2019, 8, 27999000, [[16, 512, 'Core i7-9750H + GTX 1650', 1, 'Workstation tipis layar OLED 4K'], [32, 1024, 'Core i9-9980HK + GTX 1650', 1.35, 'Andalan editor video & arsitek']]],
+    ['MSI', 'GF63 Thin 9SC', 'laptop', 2019, 6, 11999000, [[8, 512, 'Core i5-9300H + GTX 1650 Max-Q', 1, 'Gaming tipis 1,86 kg bodi brushed metal'], [16, 512, 'Core i7-9750H + GTX 1650 Max-Q', 1.24, 'Portabel untuk kampus & game']]],
+    ['MSI', 'GS65 Stealth 9SD', 'laptop', 2019, 7, 24999000, [[16, 512, 'Core i7-9750H + GTX 1660 Ti', 1, 'Ultra tipis emas-hitam 144Hz'], [32, 1024, 'Core i7-9750H + RTX 2060', 1.25, 'Gaming stealth super elegan']]],
+    /* Tablet & iPad 2018–Jan 2020 */
+    ['Apple', 'iPad Gen 7 (2019)', 'tablet', 2019, 9, 5499000, [[3, 32, 'Apple A10 Fusion', 1, 'Layar 10,2" + dukungan Smart Keyboard & Pencil'], [3, 128, 'Apple A10 Fusion', 1.25, 'Storage lega 128GB untuk kasir & belajar']]],
+    ['Apple', 'iPad mini 5 (2019)', 'tablet', 2019, 4, 6999000, [[3, 64, 'Apple A12 Bionic', 1, 'Ringkas 7,9" chip kencang favorit gamer'], [3, 256, 'Apple A12 Bionic', 1.28, 'Kapasitas besar muat banyak game']]],
+    ['Apple', 'iPad Air 3 (2019)', 'tablet', 2019, 4, 8499000, [[3, 64, 'Apple A12 Bionic', 1, 'Layar 10,5" laminated True Tone tipis'], [3, 256, 'Apple A12 Bionic', 1.25, 'Cocok catatan, desain & kerja mobile']]],
+    ['Apple', 'iPad Pro 11 (2018)', 'tablet', 2018, 11, 13999000, [[4, 64, 'Apple A12X Bionic', 1, 'ProMotion 120Hz · Face ID · USB-C'], [4, 256, 'Apple A12X Bionic', 1.18, 'Performa setara laptop untuk ilustrator']]],
+    ['Apple', 'iPad Pro 12.9 (2018)', 'tablet', 2018, 11, 16999000, [[4, 256, 'Apple A12X Bionic', 1, 'Layar besar 12,9" 120Hz kreator pro'], [6, 1024, 'Apple A12X Bionic', 1.45, 'Storage 1TB + RAM 6GB kelas studio']]],
+    ['Samsung', 'Galaxy Tab A 10.1 (2019)', 'tablet', 2019, 5, 3699000, [[3, 32, 'Exynos 7904', 1, 'Bodi logam + Dual Speaker Dolby Atmos'], [3, 64, 'Exynos 7904', 1.12, 'Tablet keluarga & hiburan ekonomis']]],
+    ['Samsung', 'Galaxy Tab S5e (2019)', 'tablet', 2019, 5, 6999000, [[4, 64, 'Snapdragon 670', 1, 'Super AMOLED 10,5" super tipis 5,5 mm'], [6, 128, 'Snapdragon 670', 1.16, 'Quad speaker AKG + Samsung DeX']]],
+    ['Samsung', 'Galaxy Tab S6 (2019)', 'tablet', 2019, 9, 11999000, [[6, 128, 'Snapdragon 855', 1, 'Super AMOLED + S-Pen magnetik + DeX'], [8, 256, 'Snapdragon 855', 1.16, 'Flagship tablet Android terbaik 2019/2020']]],
+    ['Huawei', 'MediaPad M5 Lite', 'tablet', 2019, 3, 4499000, [[3, 32, 'Kirin 659', 1, 'Quad speaker Harman Kardon 10,1"'], [4, 64, 'Kirin 659', 1.15, 'Nyaman buat nonton & baca e-book']]],
+    /* PC Rakitan & iMac 2019–Jan 2020 */
+    ['PC Rakitan', 'PC Gaming GTX 1650 Super', 'pc', 2019, 11, 7900000, [[8, 256, 'Ryzen 3 3200G / Core i3-9100F + GTX 1650S', 1, '1080p High gaming & editing lancar'], [16, 512, 'Ryzen 5 2600 + GTX 1650S', 1.24, 'Multitasking streaming + gaming']]],
+    ['PC Rakitan', 'PC Gaming GTX 1660 Super', 'pc', 2019, 11, 10200000, [[16, 512, 'Ryzen 5 3600 + GTX 1660 Super', 1, 'Best value PC gaming 2019/2020']]],
+    ['PC Rakitan', 'PC Creator RTX 2070 Super', 'pc', 2019, 8, 18500000, [[16, 1024, 'Ryzen 7 3700X + RTX 2070 Super', 1, 'Ray Tracing 1440p + render video cepat'], [32, 1024, 'Core i9-9900K + RTX 2080 Ti', 1.65, 'PC Sultan 2019/2020 4K Ultra']]],
+    ['Apple', 'iMac 27" 5K (2019)', 'pc', 2019, 4, 28999000, [[8, 1024, 'Intel Core i5 + Radeon Pro 570X', 1, 'Layar Retina 5K 27" tajam luar biasa'], [32, 1024, 'Intel Core i9 + Radeon Pro Vega 48', 1.55, 'Workstation studio desain & video']]],
+    /* ===================== ERA 2020–2026 ===================== */
     /* [merek, seri, jenis, tahun, bln, hargaDasar, specsArray([ram, stor, chip, mult, ket])] */
     ['Apple', 'MacBook Air M1', 'laptop', 2020, 11, 14999000, [[8, 256, 'Apple M1', 1, 'Tipis tanpa kipas · Baterai 18 jam'], [16, 512, 'Apple M1', 1.28, 'Multitasking lancar untuk kerja & edit']]],
     ['Apple', 'MacBook Pro 14 M1 Pro', 'laptop', 2021, 10, 29999000, [[16, 512, 'Apple M1 Pro', 1, 'Liquid Retina XDR 120Hz · Pro kreator'], [16, 1024, 'Apple M1 Pro', 1.18, 'Storage 1TB untuk video 4K']]],
@@ -272,6 +310,12 @@
 
   /* Tambahan variasi generasi & warna/edisi untuk menembus 220+ unit Laptop/Tablet/PC */
   var BRAND_LAP_GEN = [
+    ['ASUS', 'VivoBook X441', 2019, 5199000], ['ASUS', 'ExpertBook P1', 2019, 8499000],
+    ['Lenovo', 'IdeaPad 330s', 2019, 6299000], ['Lenovo', 'ThinkPad E490', 2019, 10999000],
+    ['Acer', 'Aspire 3 A314', 2019, 5299000], ['Acer', 'Spin 3 2-in-1', 2019, 9499000],
+    ['HP', '14s Intel Core i3/i5', 2019, 6199000], ['HP', 'ProBook 440 G6', 2019, 11499000],
+    ['Dell', 'Inspiron 3480', 2019, 6899000], ['Dell', 'Latitude 3400', 2019, 10999000],
+    ['MSI', 'PS42 Modern 8M', 2019, 12499000], ['Apple', 'Mac mini (2018)', 2019, 12999000],
     ['ASUS', 'VivoBook Go 14', 2023, 5999000], ['ASUS', 'ExpertBook B1', 2022, 10499000], ['ASUS', 'ROG Flow Z13', 2023, 28999000],
     ['Lenovo', 'IdeaPad Flex 5', 2022, 11999000], ['Lenovo', 'Yoga Slim 7i', 2024, 17999000], ['Lenovo', 'ThinkBook 14', 2021, 11499000],
     ['Acer', 'Aspire Lite 14', 2024, 5499000], ['Acer', 'Swift 3 Infinity', 2021, 11999000], ['Acer', 'TravelMate P4', 2022, 13499000],

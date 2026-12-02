@@ -3916,9 +3916,25 @@
     S.rentalPs.tvStok = (S.rentalPs.tvStok || 0) + 1;
     return true;
   }
+  var LEVEL_TEMPAT_RPS = [
+    { lv: 1, nama: 'Ruang Standar', maksUnit: 8, multRamai: 1.0, biayaUp: 12000000, ket: 'Maks 8 bilik · Kipas & kursi standar' },
+    { lv: 2, nama: 'AC + Sofa Gaming', maksUnit: 12, multRamai: 1.18, biayaUp: 28000000, ket: 'Maks 12 bilik · Ruangan sejuk AC + sofa empuk' },
+    { lv: 3, nama: 'VIP Lounge & Audio', maksUnit: 18, multRamai: 1.36, biayaUp: 65000000, ket: 'Maks 18 bilik · Bilik VIP + sound system mantap' },
+    { lv: 4, nama: 'Esports Arena Pro', maksUnit: 24, multRamai: 1.56, biayaUp: 0, ket: 'Maks 24 bilik · Arena turnamen & lounge premium' }
+  ];
+  var SHIFT_PENJAGA_RPS = {
+    pagi: { id: 'pagi', nama: 'Pagi (08.00–16.00)', jamA: 8, jamB: 16, mult: 0.95 },
+    sore: { id: 'sore', nama: 'Sore (15.00–23.00)', jamA: 15, jamB: 23, mult: 1.12 },
+    penuh: { id: 'penuh', nama: 'Full (09.00–23.00)', jamA: 9, jamB: 23, mult: 1.18 },
+    malam: { id: 'malam', nama: 'Malam (18.00–24.00)', jamA: 18, jamB: 24, mult: 1.08 }
+  };
+  function infoLevelRentalPs(lv) {
+    return LEVEL_TEMPAT_RPS[Math.max(0, Math.min(LEVEL_TEMPAT_RPS.length - 1, (lv || 1) - 1))];
+  }
   function tambahUnitRentalPs(S, cara, konsolId) {
     if (!S.rentalPs || !S.rentalPs.aktif) return 'Buka usaha Rental PS terlebih dahulu.';
-    if (S.rentalPs.unit.length >= 16) return 'Kapasitas ruko Rental PS sudah penuh (maksimal 16 bilik unit PS).';
+    var lvInfo = infoLevelRentalPs(S.rentalPs.levelTempat || 1);
+    if (S.rentalPs.unit.length >= lvInfo.maksUnit) return 'Kapasitas ' + lvInfo.nama + ' penuh (maks ' + lvInfo.maksUnit + ' bilik). Upgrade tempat atau pindah lokasi lebih besar!';
     var km = konsolModel(konsolId);
     if (!km) return 'Tipe konsol tidak dikenal.';
     var thnU = g.KK_KAL && g.KK_KAL.tgl ? g.KK_KAL.tgl(S.hari).y : 2020;
@@ -3974,9 +3990,60 @@
   }
   function aturPenjagaRentalPs(S, d) {
     if (!S.rentalPs || !S.rentalPs.aktif) return 'Buka usaha Rental PS dulu.';
-    var baru = Math.max(0, Math.min(4, (S.rentalPs.penjaga || 0) + d));
+    var baru = Math.max(0, Math.min(6, (S.rentalPs.penjaga || 0) + d));
     S.rentalPs.penjaga = baru;
+    if (!S.rentalPs.gajiPenjaga) S.rentalPs.gajiPenjaga = (N.rentalPsConfig && N.rentalPsConfig.gajiPenjaga) || 1350000;
+    if (!S.rentalPs.shiftPenjaga) S.rentalPs.shiftPenjaga = 'penuh';
     return true;
+  }
+  function jualUnitRentalPs(S, idx) {
+    if (!S.rentalPs || !S.rentalPs.aktif) return 'Usaha Rental PS belum aktif.';
+    var u = S.rentalPs.unit && S.rentalPs.unit[idx];
+    if (!u) return 'Unit bilik tidak ditemukan.';
+    var km = konsolModel(u.konsolId);
+    var hKon = km ? (km.harga || Math.round(((km.min || 1000000) + (km.maks || 2000000)) / 2)) : 1500000;
+    var hTv = (N.rentalPsConfig && N.rentalPsConfig.hargaTvUnit) || 1950000;
+    var hargaJual = Math.round((hKon + hTv) * 0.65 / 50000) * 50000;
+    S.rentalPs.unit.splice(idx, 1);
+    S.rentalPs.kas = (S.rentalPs.kas || 0) + hargaJual;
+    return { ok: true, harga: hargaJual, teks: 'Unit ' + u.nama + ' terjual ' + rp(hargaJual) + ', masuk ke Kas Rental PS!' };
+  }
+  function aturGajiPenjagaRentalPs(S, d) {
+    if (!S.rentalPs || !S.rentalPs.aktif) return 'Buka usaha Rental PS dulu.';
+    var cur = S.rentalPs.gajiPenjaga || ((N.rentalPsConfig && N.rentalPsConfig.gajiPenjaga) || 1350000);
+    S.rentalPs.gajiPenjaga = Math.max(1000000, Math.min(5000000, cur + d * 100000));
+    return true;
+  }
+  function aturShiftPenjagaRentalPs(S, shift) {
+    if (!S.rentalPs || !S.rentalPs.aktif) return 'Buka usaha Rental PS dulu.';
+    if (!SHIFT_PENJAGA_RPS[shift]) return 'Jadwal shift tidak valid.';
+    S.rentalPs.shiftPenjaga = shift;
+    return true;
+  }
+  function upgradeTempatRentalPs(S) {
+    if (!S.rentalPs || !S.rentalPs.aktif) return 'Buka usaha Rental PS dulu.';
+    var lv = S.rentalPs.levelTempat || 1;
+    var cur = infoLevelRentalPs(lv);
+    if (lv >= LEVEL_TEMPAT_RPS.length || !cur.biayaUp) return 'Tempat usaha Rental PS sudah di level maksimal (Esports Arena Pro)!';
+    var next = infoLevelRentalPs(lv + 1);
+    if (S.bank.saldo < cur.biayaUp) return 'Saldo rekening kurang untuk upgrade ke ' + next.nama + ' (' + rp(cur.biayaUp) + ').';
+    S.bank.saldo -= cur.biayaUp;
+    S.bank.mutasi.unshift({ n: S.hari, ket: 'Upgrade Tempat Rental PS → ' + next.nama, jml: -cur.biayaUp });
+    S.rentalPs.levelTempat = lv + 1;
+    return { ok: true, teks: '🏢 Tempat Rental PS naik ke Lv.' + (lv + 1) + ' (' + next.nama + ') · Kapasitas maks ' + next.maksUnit + ' bilik!' };
+  }
+  function pindahLokasiRentalPs(S, lokasiId) {
+    if (!S.rentalPs || !S.rentalPs.aktif) return 'Buka usaha Rental PS dulu.';
+    if (S.rentalPs.lokasi === lokasiId) return 'Usaha sudah berada di lokasi ini.';
+    var lok = infoLokasiRental(lokasiId);
+    if (!lok) return 'Lokasi tidak ditemukan.';
+    if (lok.butuhRuko2Lantai && (!S.usaha || !S.usaha.ruko2Lantai)) return 'Butuh Ruko 2 Lantai untuk pindah ke lokasi ini.';
+    var biayaPindah = Math.round((lok.biayaBuka * 0.6) + (lok.butuhRuko2Lantai ? 0 : lok.sewaBulan));
+    if (S.bank.saldo < biayaPindah) return 'Saldo rekening kurang untuk pindah & renovasi ke ' + lok.nama + ' (' + rp(biayaPindah) + ').';
+    S.bank.saldo -= biayaPindah;
+    S.bank.mutasi.unshift({ n: S.hari, ket: 'Pindah Lokasi Rental PS → ' + lok.nama, jml: -biayaPindah });
+    S.rentalPs.lokasi = lok.id;
+    return { ok: true, teks: '🚚 Usaha Rental PS berhasil pindah ke ' + lok.nama + '! Seluruh unit, kaset & kas ikut terbawa.' };
   }
   function stokMinumRentalPs(S) {
     if (!S.rentalPs || !S.rentalPs.aktif) return 'Buka usaha Rental PS dulu.';
@@ -4008,15 +4075,28 @@
     var mTutup = (rpObj.jamTutup != null ? rpObj.jamTutup : 23) * 60;
     if (m < mBuka || m >= mTutup) return kabar;
     if (rpObj.kwh <= 0) { rpObj.padam = true; return kabar; }
-    /* syarat jalan: ada penjaga rental ATAU pemain tidak sedang sibuk narik ojol */
-    if ((rpObj.penjaga || 0) <= 0 && S.ojek && S.ojek.online) return kabar;
+    /* syarat jalan: ada penjaga di jam shift-nya ATAU pemain tidak sedang sibuk narik ojol */
+    var jamSkrg = m / 60;
+    var shObj = SHIFT_PENJAGA_RPS[rpObj.shiftPenjaga || 'penuh'] || SHIFT_PENJAGA_RPS.penuh;
+    var penjagaJaga = (rpObj.penjaga || 0) > 0 && jamSkrg >= shObj.jamA && jamSkrg < shObj.jamB;
+    if (!penjagaJaga && S.ojek && S.ojek.online) return kabar;
     var lok = infoLokasiRental(rpObj.lokasi);
-    var fLokasi = (lok && lok.ramai) || 1.1;
+    var lvInfoR = infoLevelRentalPs(rpObj.levelTempat || 1);
+    var fLokasi = ((lok && lok.ramai) || 1.1) * lvInfoR.multRamai;
     var jmlKaset = Object.keys(rpObj.kaset || {}).length + Object.keys((S.game && S.game.kaset) || {}).length;
     var bonusKaset = Math.min(1.45, 0.85 + jmlKaset * 0.04);
     var bonusPromo = faktorPromo(S);
-    var fPenjaga = (rpObj.penjaga || 0) > 0 ? Math.min(1.25, 0.9 + rpObj.penjaga * 0.15) : 0.7;
-    var okupansi = Math.min(0.95, 0.42 * fLokasi * bonusKaset * bonusPromo * fPenjaga);
+    /* fluktuasi permintaan harian dinamis (turun-naik realistis: akhir pekan ramai, hari kerja/hujan bervariasi) */
+    if (rpObj._faktorHariTgl !== S.hari) {
+      var dowR = (g.KK_KAL && g.KK_KAL.tgl) ? g.KK_KAL.tgl(S.hari).dow : 3;
+      var baseDow = (dowR === 0 || dowR === 6) ? 1.25 : (dowR === 5 ? 1.12 : 0.88);
+      rpObj._faktorHari = Math.round((baseDow * (0.68 + Math.random() * 0.62)) * 100) / 100;
+      rpObj._faktorHariTgl = S.hari;
+    }
+    var gajiP = rpObj.gajiPenjaga || ((N.rentalPsConfig && N.rentalPsConfig.gajiPenjaga) || 1350000);
+    var moralGaji = gajiP >= 2200000 ? 1.16 : gajiP >= 1500000 ? 1.05 : gajiP < 1200000 ? 0.78 : 0.96;
+    var fPenjaga = penjagaJaga ? Math.min(1.38, (0.9 + rpObj.penjaga * 0.12) * shObj.mult * moralGaji) : 0.65;
+    var okupansi = Math.min(0.96, 0.38 * fLokasi * bonusKaset * bonusPromo * fPenjaga * (rpObj._faktorHari || 1));
     var j = dMenit / 60;
     var kwTotal = 0.08; /* lampu & kipas ruko rental */
     var sewaMenit = 0;
@@ -4192,7 +4272,7 @@
       if (t.m !== tL0.m) {
         var lokRp = infoLokasiRental(S.rentalPs.lokasi);
         var sewaRp = (lokRp && !lokRp.butuhRuko2Lantai) ? lokRp.sewaBulan : 0;
-        var gajiPenjagaRp = (S.rentalPs.penjaga || 0) * ((N.rentalPsConfig && N.rentalPsConfig.gajiPenjaga) || 1350000);
+        var gajiPenjagaRp = (S.rentalPs.penjaga || 0) * (S.rentalPs.gajiPenjaga || (N.rentalPsConfig && N.rentalPsConfig.gajiPenjaga) || 1350000);
         var tagihBulanRp = sewaRp + gajiPenjagaRp;
         if (tagihBulanRp > 0) {
           if (S.bank.saldo >= tagihBulanRp) {
@@ -5255,8 +5335,9 @@
     itemApotek: itemApotek, beliApotek: beliApotek, pakaiObat: pakaiObat, berobatDokter: berobatDokter, lakukanHb: lakukanHb, momenMesra: momenMesra, labelPerasaan: labelPerasaan,
     BPJS_KELAS: BPJS_KELAS, aturIuranBpjs: aturIuranBpjs, LAYANAN_RS: LAYANAN_RS, hargaRs: hargaRs, daftarBpjs: daftarBpjs, bayarTunggakanBpjs: bayarTunggakanBpjs, masukRumahSakit: masukRumahSakit,
     daftarBisaDisewa: daftarBisaDisewa, toggleSewaBarang: toggleSewaBarang,
-    infoLokasiRental: infoLokasiRental, bukaRentalPs: bukaRentalPs, toggleTutupRentalPs: toggleTutupRentalPs, tutupUsahaRentalPs: tutupUsahaRentalPs, tarikKasRentalPs: tarikKasRentalPs, aturJamRentalPs: aturJamRentalPs, beliTvRentalPs: beliTvRentalPs, tambahUnitRentalPs: tambahUnitRentalPs,
-    aturTarifRentalPs: aturTarifRentalPs, beliKasetRentalPs: beliKasetRentalPs, aturPenjagaRentalPs: aturPenjagaRentalPs,
+    LEVEL_TEMPAT_RPS: LEVEL_TEMPAT_RPS, SHIFT_PENJAGA_RPS: SHIFT_PENJAGA_RPS, infoLevelRentalPs: infoLevelRentalPs,
+    infoLokasiRental: infoLokasiRental, bukaRentalPs: bukaRentalPs, toggleTutupRentalPs: toggleTutupRentalPs, tutupUsahaRentalPs: tutupUsahaRentalPs, tarikKasRentalPs: tarikKasRentalPs, aturJamRentalPs: aturJamRentalPs, beliTvRentalPs: beliTvRentalPs, tambahUnitRentalPs: tambahUnitRentalPs, jualUnitRentalPs: jualUnitRentalPs,
+    aturTarifRentalPs: aturTarifRentalPs, beliKasetRentalPs: beliKasetRentalPs, aturPenjagaRentalPs: aturPenjagaRentalPs, aturGajiPenjagaRentalPs: aturGajiPenjagaRentalPs, aturShiftPenjagaRentalPs: aturShiftPenjagaRentalPs, upgradeTempatRentalPs: upgradeTempatRentalPs, pindahLokasiRentalPs: pindahLokasiRentalPs,
     stokMinumRentalPs: stokMinumRentalPs, beliTokenRentalPs: beliTokenRentalPs, jalanRentalPs: jalanRentalPs,
     beliTokenKos: beliTokenKos, punya: punya, tempat: tempat, adaAc: adaAc, adaSpringbed: adaSpringbed, muatBarangRumah: muatBarangRumah, hunianInfo: hunianInfo, hargaSewaHunian: hargaSewaHunian, setHunianAwal: setHunianAwal, pindahHunianSewa: pindahHunianSewa, barang: barang, kameraHp: kameraHp, gantiHari: gantiHari, ramah: ramah, lambat: lambat, kota: kota, kotaDi: kotaDi, kabDi: kabDi, faktorTerpencil: faktorTerpencil };
 })(window);

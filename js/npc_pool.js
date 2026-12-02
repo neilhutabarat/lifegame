@@ -46,6 +46,31 @@
       : (u <= 21 ? KERJA_P_MUDA : u <= 24 ? KERJA_P_SEDANG : KERJA_P_DEWASA);
     return pool[i % pool.length];
   }
+  /* P246 (Poin 2): NPC punya penghasilan & saldo nyata sesuai pekerjaan dan usianya */
+  var GAJI_KERJA_MAP = {
+    'Mahasiswa S1': 1600000, 'Mahasiswa Teknik': 1700000, 'Mahasiswi S1': 1600000, 'Mahasiswi Kedokteran': 2200000,
+    'Kasir Kafe': 2900000, 'Barista Kafe': 3200000, 'Admin Olshop': 3100000, 'Customer Service': 3400000,
+    'Kurir Ekspedisi': 3500000, 'Driver Ojol': 3600000, 'Mekanik Bengkel': 3800000, 'Model Katalog': 4500000,
+    'Make Up Artist': 4800000, 'Fotografer Freelance': 4200000, 'Editor Video': 4600000, 'Content Creator': 5500000,
+    'Musisi Akustik': 3900000, 'Owner Olshop': 6200000, 'Admin Kantor': 4200000, 'Teller Bank': 4800000,
+    'Guru SD': 4200000, 'Guru Olahraga': 4300000, 'Perawat RS': 5200000, 'Bidan Klinik': 5100000,
+    'Karyawan Swasta': 5600000, 'Staf Logistik': 5200000, 'Teknisi Jaringan': 5500000, 'Sales Otomotif': 6400000,
+    'Staf HRD': 6200000, 'Desainer Grafis': 5800000, 'Desainer UI/UX': 8500000, 'Fotografer': 5600000,
+    'Chef Pastry': 6200000, 'Pramugari': 11500000, 'Pegawai Bank': 7800000, 'Akuntan Junior': 6500000,
+    'Akuntan': 9500000, 'Analis Data': 10500000, 'Programmer': 11000000, 'Apoteker': 9800000,
+    'Psikolog Muda': 9500000, 'Arsitek Muda': 11500000, 'Arsitek Interior': 10800000, 'Pegawai BUMN': 12500000,
+    'Dokter Muda': 14500000, 'Notaris Junior': 15500000, 'Konsultan Bisnis': 16500000, 'Manajer Proyek': 18500000,
+    'Pengusaha Kuliner': 22000000, 'Pilot Junior': 28000000
+  };
+  function gajiDanSaldoDariKerja(kerja, usia, idx) {
+    var base = GAJI_KERJA_MAP[kerja] || 4200000;
+    var u = Math.max(18, +(usia || 22));
+    var varP = 0.85 + ((Math.abs(+(idx || 0)) * 7) % 7) * 0.05;
+    var gajiBln = Math.round((base * varP) / 50000) * 50000;
+    var thnKerja = Math.max(0.4, Math.min(12, (u - 18) * 0.65));
+    var uang = Math.round((gajiBln * thnKerja * (0.65 + ((Math.abs(+(idx || 0)) * 3) % 5) * 0.18)) / 50000) * 50000;
+    return { gajiBln: gajiBln, uang: Math.max(350000, uang) };
+  }
 
   var BIO_POOL = [
     'Suka kopi susu sore habis pulang kerja, salam kenal ya!',
@@ -153,6 +178,7 @@
     var usia = 19 + ((idx * 7 + (isBoy ? 3 : 1)) % 18); /* 19–36 tahun */
     var bln = 1 + (idx % 12), tgl = 1 + ((idx * 5) % 28);
     var kerja = pilihKerjaSesuaiUsia(isBoy, usia, idx);
+    var keu = gajiDanSaldoDariKerja(kerja, usia, idx);
     var bio = BIO_POOL[(idx * 5 + (isBoy ? 1 : 4)) % BIO_POOL.length];
     var pad = idx + 1;
     var id = (isBoy ? 'npc_m_' : 'npc_f_') + (pad < 10 ? '000' : pad < 100 ? '00' : pad < 1000 ? '0' : '') + pad;
@@ -186,6 +212,8 @@
       blnLahir: bln,
       tglLahirHari: tgl,
       kerja: kerja,
+      gajiBln: keu.gajiBln,
+      uang: keu.uang,
       bio: bio,
       sifat: sifatId,
       tampilan: tampil
@@ -824,6 +852,7 @@
 
   g.KK_NPC_POOL = {
     pilihKerjaSesuaiUsia: pilihKerjaSesuaiUsia,
+    gajiDanSaldoDariKerja: gajiDanSaldoDariKerja,
     JUMLAH_PER_GENDER: JUMLAH_PER_GENDER,
     SOSMED_LIST: SOSMED_LIST,
     PILIHAN_TARIF_MC: PILIHAN_TARIF_MC,

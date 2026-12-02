@@ -549,32 +549,110 @@
     return { ok: true, teks: '🔨 MENANG LELANG! ' + it.nama + ' berhasil dimenangkan seharga ' + rp(it.bid) + ' (hemat ' + rp(it.pasar - it.bid) + ')!' };
   }
 
-  /* ---------- 14. Bisnis Kos-Kosan Pintu & Kontrakan ---------- */
+  /* ---------- 14. Bisnis Kos-Kosan Pintu & Kontrakan (P246 Poin 7: Manajemen Mendalam + Kas Tertahan + Okupansi Dinamis) ---------- */
+  function pastikanKosan(k) {
+    if (!k) return null;
+    if (typeof k.kas !== 'number' || isNaN(k.kas)) k.kas = 0;
+    if (k.terisi == null) k.terisi = Math.max(1, Math.min(k.pintu, Math.round(k.pintu * 0.4)));
+    if (!k.fasilitas) k.fasilitas = { wifi: !!k.wifi, ac: false, cctv: false, parkir: false, dapur: false };
+    if (k.wifi) k.fasilitas.wifi = true;
+    if (k.kebersihan == null) k.kebersihan = 85;
+    if (k.penjaga == null) k.penjaga = 0;
+    if (k.promoBulan == null) k.promoBulan = 0;
+    if (!k.riwayat) k.riwayat = [];
+    if (k.hargaWajar == null) k.hargaWajar = k.sewaPintu || 850000;
+    return k;
+  }
+  function hargaWajarKosan(k) {
+    pastikanKosan(k);
+    var base = k.hargaWajar || 850000;
+    var f = k.fasilitas || {};
+    var mult = 1 + (f.wifi ? 0.14 : 0) + (f.ac ? 0.35 : 0) + (f.cctv ? 0.08 : 0) + (f.parkir ? 0.1 : 0) + (f.dapur ? 0.1 : 0);
+    return Math.round((base * mult) / 25000) * 25000;
+  }
   function bangunKosan(S, paketId) {
     var e = siapkan(S), pk = KOSAN_PAKET.filter(function (x) { return x.id === paketId; })[0];
     if (!pk) return 'Paket kos-kosan tidak ditemukan.';
     var by = UANG.bayarPilihan(S, pk.modal, 'Bangun Properti Sewa: ' + pk.nama, S._metodeBayar || 'bank');
     if (by !== true) return by;
-    if (!e.kosan) e.kosan = { pintu: pk.pintu, sewaPintu: pk.sewaPintu, wifi: false, rusak: false, totalHasil: 0 };
-    else { e.kosan.pintu += pk.pintu; e.kosan.sewaPintu = Math.max(e.kosan.sewaPintu, pk.sewaPintu); }
-    return { ok: true, teks: '🏘️ ' + pk.nama + ' selesai dibangun! Total ' + e.kosan.pintu + ' pintu kos aktif menghasilkan passive income tiap tanggal 1.' };
+    if (!e.kosan) {
+      /* Baru dibangun: kamar mulai dari 0–1 terisi dulu! Pemain harus atur harga, pasang fasilitas & promo agar ramai */
+      e.kosan = pastikanKosan({
+        pintu: pk.pintu, terisi: 0, sewaPintu: pk.sewaPintu, hargaWajar: pk.sewaPintu,
+        wifi: false, rusak: false, kas: 0, totalHasil: 0, kebersihan: 100, penjaga: 0, promoBulan: 0,
+        fasilitas: { wifi: false, ac: pk.id === 'kos20', cctv: false, parkir: false, dapur: false },
+        riwayat: []
+      });
+    } else {
+      pastikanKosan(e.kosan);
+      e.kosan.pintu += pk.pintu;
+      e.kosan.hargaWajar = Math.max(e.kosan.hargaWajar || 850000, pk.sewaPintu);
+    }
+    return { ok: true, teks: '🏘️ ' + pk.nama + ' selesai dibangun (' + e.kosan.pintu + ' pintu)! Atur tarif sewa, fasilitas & promosi di menu Kelola Kos untuk mulai menerima penghuni.' };
   }
-  function kelolaKosan(S, aksi) {
+  function kelolaKosan(S, aksi, val) {
     var e = siapkan(S);
     if (!e.kosan) return 'Belum memiliki usaha Kos-kosan.';
-    if (aksi === 'wifi') {
-      if (e.kosan.wifi) return 'WiFi Kos sudah terpasang.';
-      var byW = UANG.bayarPilihan(S, g.KK_HARGA(S, 3500000), 'Pasang WiFi Mesh Kos-kosan', S._metodeBayar || 'bank');
-      if (byW !== true) return byW;
-      e.kosan.wifi = true;
-      return { ok: true, teks: '📶 WiFi Kos terpasang! Harga sewa tiap pintu naik +15% & anak kos makin betah.' };
+    var k = pastikanKosan(e.kosan);
+    if (aksi === 'tarikBank' || aksi === 'tarikDompet') {
+      var j = Math.round(k.kas || 0);
+      if (j <= 0) return 'Kas Kos-kosan masih Rp0.';
+      k.kas = 0;
+      if (aksi === 'tarikDompet') {
+        S.uang = S.uang || { kecil: 0, besar: 0, dompet: 0 };
+        S.uang.dompet = (S.uang.dompet || 0) + j;
+        return { ok: true, teks: '💵 Kas Kos-kosan ' + rp(j) + ' diambil ke dompet pribadi.' };
+      }
+      S.bank.saldo += j;
+      S.bank.mutasi.unshift({ n: S.hari, ket: 'Tarik Kas Usaha Kos-kosan', jml: j });
+      return { ok: true, teks: '🏦 Kas Kos-kosan ' + rp(j) + ' disetor ke rekening bank.' };
+    }
+    if (aksi === 'sewa') {
+      k.sewaPintu = Math.max(300000, Math.min(4000000, (k.sewaPintu || 850000) + (+val || 0) * 50000));
+      return { ok: true, teks: '💰 Tarif sewa diatur ke ' + rp(k.sewaPintu) + '/kamar/bln (Wajar fasilitas: ~' + rp(hargaWajarKosan(k)) + ').' };
+    }
+    if (aksi === 'wifi' || aksi === 'ac' || aksi === 'cctv' || aksi === 'parkir' || aksi === 'dapur') {
+      if (k.fasilitas[aksi]) return 'Fasilitas ini sudah terpasang di kos.';
+      var biayaMap = { wifi: 3500000, ac: 3200000 * Math.min(k.pintu, 10), cctv: 2500000, parkir: 6000000, dapur: 4500000 };
+      var namaMap = { wifi: 'WiFi Mesh Fiber', ac: 'AC Semua Kamar', cctv: 'CCTV Keamanan 24 Jam', parkir: 'Kanopi Parkir Motor/Mobil', dapur: 'Dapur Bersama & Kulkas' };
+      var biayaF = g.KK_HARGA ? g.KK_HARGA(S, biayaMap[aksi]) : biayaMap[aksi];
+      var byF = UANG.bayarPilihan(S, biayaF, 'Fasilitas Kos: ' + namaMap[aksi], S._metodeBayar || 'bank');
+      if (byF !== true) return byF;
+      k.fasilitas[aksi] = true;
+      if (aksi === 'wifi') k.wifi = true;
+      return { ok: true, teks: '✨ ' + namaMap[aksi] + ' terpasang! Harga sewa wajar kini ' + rp(hargaWajarKosan(k)) + '/kamar & daya tarik penghuni meningkat!' };
+    }
+    if (aksi === 'promo') {
+      var biayaPr = g.KK_HARGA ? g.KK_HARGA(S, 750000) : 750000;
+      var byPr = UANG.bayarPilihan(S, biayaPr, 'Iklan Kos (Mamikos & Spanduk)', S._metodeBayar || 'bank');
+      if (byPr !== true) return byPr;
+      k.promoBulan = (k.promoBulan || 0) + 2;
+      /* promo langsung menarik 1-2 calon penghuni baru jika masih ada kamar kosong & harga masuk akal */
+      var wajarP = hargaWajarKosan(k);
+      if (k.terisi < k.pintu && k.sewaPintu <= wajarP * 1.25) {
+        var masuk = Math.min(k.pintu - k.terisi, 1 + Math.floor(Math.random() * 2));
+        k.terisi += masuk;
+        return { ok: true, teks: '📣 Iklan Kos aktif ' + k.promoBulan + ' bln! ' + masuk + ' penghuni baru langsung survei & masuk (' + k.terisi + '/' + k.pintu + ' terisi).' };
+      }
+      return { ok: true, teks: '📣 Iklan Kos aktif ' + k.promoBulan + ' bln! ' + (k.sewaPintu > wajarP * 1.25 ? 'Catatan: harga sewa agak kemahalan dibanding fasilitas.' : 'Siap menjaring penyewa baru.') };
+    }
+    if (aksi === 'bersihkan') {
+      var biayaBr = g.KK_HARGA ? g.KK_HARGA(S, 350000) : 350000;
+      var byBr = UANG.bayarPilihan(S, biayaBr, 'Jasa Bersih-Bersih Area Kos', S._metodeBayar || 'bank');
+      if (byBr !== true) return byBr;
+      k.kebersihan = 100;
+      return { ok: true, teks: '🧹 Area kos dibersihkan total (100%)! Penghuni makin betah.' };
+    }
+    if (aksi === 'penjaga') {
+      k.penjaga = Math.max(0, Math.min(2, (k.penjaga || 0) + (+val || 0)));
+      return { ok: true, teks: '👮 Penjaga Kos: ' + k.penjaga + ' orang (gaji ' + rp(k.penjaga * 1350000) + '/bln, jaga kebersihan & keamanan).' };
     }
     if (aksi === 'perbaiki') {
-      if (!e.kosan.rusak) return 'Kondisi bangunan kos sedang bagus.';
+      if (!k.rusak) return 'Kondisi bangunan kos sedang bagus.';
       var byR = UANG.bayarPilihan(S, g.KK_HARGA(S, 1500000), 'Perbaiki Atap Bocor & Keran Kos', S._metodeBayar || 'bank');
       if (byR !== true) return byR;
-      e.kosan.rusak = false;
-      return { ok: true, teks: '🔧 Genteng bocor & keran kos selesai diperbaiki! Pendapatan sewa kembali 100%.' };
+      k.rusak = false;
+      return { ok: true, teks: '🔧 Genteng bocor & keran kos selesai diperbaiki! Penghuni tenang kembali.' };
     }
     return 'Aksi tidak dikenal.';
   }
@@ -867,14 +945,35 @@
     if (tB.m !== tL.m) {
       e.faktorBbm = Math.round((0.94 + Math.random() * 0.14) * 100) / 100;
       if (e.kosan && e.kosan.pintu > 0) {
-        if (!e.kosan.rusak && Math.random() < 0.14) { e.kosan.rusak = true; kabar.push('🏚️ Drama Anak Kos: Ada atap bocor di Kos-kosan! Perbaiki di APK Ekosistem agar sewa tidak turun.'); }
-        var multK = (e.kosan.wifi ? 1.15 : 1) * (e.kosan.rusak ? 0.75 : 1) * (0.88 + Math.random() * 0.12);
-        var hasilKos = Math.round(e.kosan.pintu * e.kosan.sewaPintu * multK * (e.inflasi || 1) / 10000) * 10000;
-        e.kosan.totalHasil = (e.kosan.totalHasil || 0) + hasilKos;
-        S.bank.saldo += hasilKos;
-        S.bank.mutasi.unshift({ n: nBaru, ket: 'Sewa Bulanan Kos-kosan (' + e.kosan.pintu + ' pintu)', jml: hasilKos });
-        S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + hasilKos;
-        kabar.push('🏘️ Passive Income Kos-kosan (' + e.kosan.pintu + ' pintu) cair ' + rp(hasilKos) + ' ke rekening!');
+        var ks = pastikanKosan(e.kosan);
+        /* P246 (Poin 7): logika bisnis kos realistis — okupansi naik turun, kebersihan, kerusakan, tunggakan, biaya air/listrik/penjaga, & kas tertahan! */
+        ks.kebersihan = Math.max(20, Math.min(100, (ks.kebersihan || 80) + (ks.penjaga > 0 ? 12 : -14)));
+        if (!ks.rusak && Math.random() < 0.16) { ks.rusak = true; kabar.push('🏚️ Drama Anak Kos: Ada atap bocor / pompa rusak di Kos-kosan! Segera perbaiki di menu Kos-kosan agar penghuni tidak kabur.'); }
+        var wajarK = hargaWajarKosan(ks);
+        var rasioHarga = (ks.sewaPintu || wajarK) / Math.max(1, wajarK);
+        var keluar = 0, masuk = 0;
+        if (ks.terisi > 0) {
+          var pKeluar = 0.08 + (rasioHarga > 1.2 ? 0.28 : 0) + (ks.rusak ? 0.18 : 0) + (ks.kebersihan < 50 ? 0.2 : 0);
+          for (var ci = 0; ci < ks.terisi; ci++) if (Math.random() < pKeluar) keluar++;
+        }
+        var kosongK = Math.max(0, ks.pintu - (ks.terisi - keluar));
+        if (kosongK > 0) {
+          var pMasuk = (rasioHarga <= 0.9 ? 0.55 : rasioHarga <= 1.08 ? 0.35 : rasioHarga <= 1.25 ? 0.16 : 0.04) + (ks.promoBulan > 0 ? 0.28 : 0) + (ks.fasilitas.wifi ? 0.08 : 0) - (ks.rusak ? 0.18 : 0);
+          for (var cj = 0; cj < kosongK; cj++) if (Math.random() < Math.max(0.02, pMasuk)) masuk++;
+        }
+        ks.terisi = Math.max(0, Math.min(ks.pintu, ks.terisi - keluar + masuk));
+        if (ks.promoBulan > 0) ks.promoBulan--;
+        var tunggak = (ks.terisi >= 2 && Math.random() < 0.25) ? 1 : 0;
+        var bayarPintu = Math.max(0, ks.terisi - tunggak);
+        var omzetKos = Math.round(bayarPintu * (ks.sewaPintu || 850000) / 10000) * 10000;
+        var biayaOpsKos = Math.round((ks.pintu * 85000 + ks.terisi * 65000 + (ks.fasilitas.wifi ? 350000 : 0) + (ks.penjaga || 0) * 1350000) / 10000) * 10000;
+        var hasilKos = omzetKos - biayaOpsKos;
+        ks.kas = Math.max(0, (ks.kas || 0) + hasilKos);
+        ks.totalHasil = (ks.totalHasil || 0) + hasilKos;
+        ks.riwayat.unshift({ n: nBaru, terisi: ks.terisi, pintu: ks.pintu, omzet: omzetKos, biaya: biayaOpsKos, laba: hasilKos, tunggak: tunggak });
+        if (ks.riwayat.length > 12) ks.riwayat.length = 12;
+        if (hasilKos > 0) S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + hasilKos;
+        kabar.push('🏘️ Laporan Kos-kosan (' + ks.terisi + '/' + ks.pintu + ' kamar terisi' + (tunggak ? ', 1 telat bayar' : '') + '): ' + (hasilKos >= 0 ? 'laba +' : 'rugi ') + rp(hasilKos) + ' (Kas Kos: ' + rp(ks.kas) + ' — ambil di menu Kos-kosan).');
       }
       if (e.pensiun > 0) {
         e.pensiun = Math.round(e.pensiun * (1 + 0.075 / 12));
@@ -948,7 +1047,7 @@
     daftarGym: daftarGym, latihanGym: latihanGym, mulaiBerhentiRokok: mulaiBerhentiRokok, medicalCheckup: medicalCheckup,
     beliHewan: beliHewan, beliPakanHewan: beliPakanHewan, lombaBurung: lombaBurung,
     daftarLelang: daftarLelang, ikutBidLelang: ikutBidLelang,
-    bangunKosan: bangunKosan, kelolaKosan: kelolaKosan,
+    bangunKosan: bangunKosan, kelolaKosan: kelolaKosan, pastikanKosan: pastikanKosan, hargaWajarKosan: hargaWajarKosan,
     kirimOrtu: kirimOrtu, teleponOrtu: teleponOrtu,
     transaksiUsd: transaksiUsd, transaksiSgd: transaksiSgd, bayarSgd: bayarSgd, terimaSgd: terimaSgd, transaksiLn: transaksiLn, bayarLn: bayarLn, terimaLn: terimaLn, kursLn: kursLn, MATA_LN: MATA_LN, modifKendaraan: modifKendaraan, catKendaraan: catKendaraan,
     gantiProvider: gantiProvider, buatNomorHp: buatNomorHp, PREFIX_PROVIDER: PREFIX_PROVIDER, infoSinyal: infoSinyal,

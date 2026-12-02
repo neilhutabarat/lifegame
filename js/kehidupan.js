@@ -647,6 +647,21 @@
   }
 
   /* ---------- Bisnis Tambahan Nyata ---------- */
+  function pastikanDataBisnis(obj) {
+    if (!obj) return null;
+    if (typeof obj.kas !== 'number' || isNaN(obj.kas)) obj.kas = 0;
+    if (obj.aktif == null) obj.aktif = true;
+    if (!obj.level) obj.level = 1;
+    if (obj.karyawan == null) obj.karyawan = 1;
+    if (!obj.gajiKaryawan) obj.gajiKaryawan = 1400000;
+    if (!obj.hargaMult) obj.hargaMult = 1;
+    if (typeof obj.stok !== 'number' || isNaN(obj.stok)) obj.stok = 80;
+    if (obj.promoHari == null) obj.promoHari = 0;
+    if (obj.labaKemarin == null) obj.labaKemarin = 0;
+    if (!obj.statusKemarin) obj.statusKemarin = 'Baru dibuka · atur strategi & stok';
+    if (!obj.riwayat) obj.riwayat = [];
+    return obj;
+  }
   function bukaBisnis(S, id) {
     siapkan(S);
     var b = BISNIS_LIST.filter(function (x) { return x.id === id; })[0];
@@ -654,8 +669,76 @@
     if (S.bisnisLain[id]) return 'Kamu sudah memiliki usaha ' + b.nama + '.';
     var by = UANG.bayarPilihan(S, b.modal, 'Modal buka usaha: ' + b.nama, S._metodeBayar || 'bank');
     if (by !== true) return by;
-    S.bisnisLain[id] = { dibuka: S.hari, level: 1, totalLaba: 0 };
-    return { ok: true, teks: b.ikon + ' Usaha ' + b.nama + ' resmi dibuka! Laba bersih ±' + rp(b.labaHari) + '/hari cair otomatis tiap pagi ke rekening.' };
+    S.bisnisLain[id] = pastikanDataBisnis({ dibuka: S.hari, level: 1, totalLaba: 0, kas: 0, aktif: true, karyawan: 1, gajiKaryawan: 1400000, hargaMult: 1, stok: 85, promoHari: 0 });
+    return { ok: true, teks: b.ikon + ' Usaha ' + b.nama + ' resmi dibuka! Masuk ke menu kelola untuk atur harga, stok, karyawan & tarik kas usaha.' };
+  }
+  function kelolaBisnis(S, id, aksi, val) {
+    siapkan(S);
+    var b = BISNIS_LIST.filter(function (x) { return x.id === id; })[0];
+    var obj = S.bisnisLain && S.bisnisLain[id];
+    if (!b || !obj) return 'Usaha belum dimiliki.';
+    pastikanDataBisnis(obj);
+    if (aksi === 'tarikBank' || aksi === 'tarikDompet') {
+      var j = Math.round(obj.kas || 0);
+      if (j <= 0) return 'Kas ' + b.nama + ' masih Rp0.';
+      obj.kas = 0;
+      if (aksi === 'tarikDompet') {
+        S.uang = S.uang || { kecil: 0, besar: 0, dompet: 0 };
+        S.uang.dompet = (S.uang.dompet || 0) + j;
+        return { ok: true, teks: '💵 Kas ' + b.nama + ' ' + rp(j) + ' diambil ke dompet pribadi.' };
+      }
+      S.bank.saldo += j;
+      S.bank.mutasi.unshift({ n: S.hari, ket: 'Tarik Kas Usaha: ' + b.nama, jml: j });
+      return { ok: true, teks: '🏦 Kas ' + b.nama + ' ' + rp(j) + ' disetor ke rekening bank.' };
+    }
+    if (aksi === 'toggleBuka') {
+      obj.aktif = !obj.aktif;
+      return { ok: true, teks: b.nama + (obj.aktif ? ' dibuka kembali.' : ' ditutup sementara (tanpa omzet, hemat operasional).') };
+    }
+    if (aksi === 'restok') {
+      var biayaStok = Math.round(b.modal * 0.04 / 10000) * 10000;
+      var byS = UANG.bayarPilihan(S, biayaStok, 'Restok bahan ' + b.nama, S._metodeBayar || 'bank');
+      if (byS !== true) return byS;
+      obj.stok = 100;
+      return { ok: true, teks: '📦 Stok bahan & operasional ' + b.nama + ' diisi penuh 100% (' + rp(biayaStok) + ').' };
+    }
+    if (aksi === 'upgrade') {
+      if (obj.level >= 4) return b.nama + ' sudah di level maksimal (Lv.4).';
+      var biayaUp = Math.round(b.modal * (0.55 + obj.level * 0.35) / 50000) * 50000;
+      var byU = UANG.bayarPilihan(S, biayaUp, 'Upgrade ' + b.nama + ' → Lv.' + (obj.level + 1), S._metodeBayar || 'bank');
+      if (byU !== true) return byU;
+      obj.level++;
+      return { ok: true, teks: '⬆️ ' + b.nama + ' naik ke Level ' + obj.level + '! Kapasitas & potensi omzet naik signifikan.' };
+    }
+    if (aksi === 'karyawan') {
+      obj.karyawan = Math.max(0, Math.min(5, (obj.karyawan || 0) + (+val || 0)));
+      return { ok: true, teks: '👷 Karyawan ' + b.nama + ': ' + obj.karyawan + ' orang.' };
+    }
+    if (aksi === 'gaji') {
+      obj.gajiKaryawan = Math.max(1000000, Math.min(4500000, (obj.gajiKaryawan || 1400000) + (+val || 0) * 100000));
+      return { ok: true, teks: '💰 Gaji karyawan ' + b.nama + ' diatur ke ' + rp(obj.gajiKaryawan) + '/bln.' };
+    }
+    if (aksi === 'harga') {
+      var hm = +val;
+      if (hm === 0.85 || hm === 1 || hm === 1.2) obj.hargaMult = hm;
+      return { ok: true, teks: '🏷️ Strategi harga ' + b.nama + ' diubah.' };
+    }
+    if (aksi === 'promo') {
+      var bPromo = Math.round(b.modal * 0.03 / 10000) * 10000;
+      var byP = UANG.bayarPilihan(S, bPromo, 'Promo & Spanduk ' + b.nama, S._metodeBayar || 'bank');
+      if (byP !== true) return byP;
+      obj.promoHari = (obj.promoHari || 0) + 5;
+      return { ok: true, teks: '📣 Promo ' + b.nama + ' aktif ' + obj.promoHari + ' hari! Trafik pelanggan meningkat.' };
+    }
+    if (aksi === 'tutupPermanen') {
+      var sisaK = Math.round(obj.kas || 0);
+      var jualAset = Math.round(b.modal * 0.45 / 50000) * 50000;
+      S.bank.saldo += sisaK + jualAset;
+      S.bank.mutasi.unshift({ n: S.hari, ket: 'Tutup & jual aset ' + b.nama, jml: sisaK + jualAset });
+      delete S.bisnisLain[id];
+      return { ok: true, teks: '🔒 Usaha ' + b.nama + ' resmi ditutup. Nilai jual aset + sisa kas ' + rp(sisaK + jualAset) + ' masuk rekening.' };
+    }
+    return 'Aksi bisnis tidak dikenal.';
   }
 
   /* ---------- Komunitas Driver & Acara Sosial ---------- */
@@ -901,21 +984,44 @@
         S.invest.harga[a.id] = baru;
       }
     });
-    /* 2. Laba harian bisnis tambahan (ditingkatkan Laptop/PC & Rak Buku!) */
-    var totBisnis = 0;
+    /* 2. P246 (Poin 6): Laba harian bisnis tambahan dinamis naik-turun realistis & TERTAHAN di kas usaha masing-masing */
     var bnsBisK = (g.KK_DIRI && g.KK_DIRI.efekKomputer ? g.KK_DIRI.efekKomputer(S).bonusBisnis : 0) + (g.KK_DIRI && g.KK_DIRI.efekRumah ? g.KK_DIRI.efekRumah(S).bonusBisnis : 0);
+    var dowB = KAL.tgl(nBaru).dow;
+    var akhirPekanB = dowB === 0 || dowB === 6;
+    var ringkasKasBisnis = [];
     Object.keys(S.bisnisLain || {}).forEach(function (bid) {
       var bm = BISNIS_LIST.filter(function (x) { return x.id === bid; })[0];
-      if (!bm) return;
-      var lb = Math.round(bm.labaHari * (1 + bnsBisK) * (0.85 + Math.random() * 0.35) / 5000) * 5000;
-      S.bisnisLain[bid].totalLaba = (S.bisnisLain[bid].totalLaba || 0) + lb;
-      totBisnis += lb;
+      var obj = pastikanDataBisnis(S.bisnisLain[bid]);
+      if (!bm || !obj) return;
+      if (!obj.aktif) {
+        obj.labaKemarin = 0;
+        obj.statusKemarin = 'Tutup sementara';
+        return;
+      }
+      /* logika bisnis nyata: akhir pekan, cuaca/permintaan pasar acak, stok bahan, karyawan & gaji, strategi harga, promo, dan biaya operasional harian */
+      var fHari = akhirPekanB ? (bid === 'cuci_steam' || bid === 'barbershop' ? 1.32 : 1.15) : 0.92;
+      var fPasar = 0.48 + Math.random() * 1.05; /* naik turun dinamis: bisa sangat sepi (0.48x) atau sangat ramai (1.53x) */
+      var fLevel = 1 + ((obj.level || 1) - 1) * 0.32;
+      var fHarga = obj.hargaMult === 0.85 ? 1.18 : obj.hargaMult === 1.2 ? 0.74 : 1.0;
+      var fPromo = (obj.promoHari || 0) > 0 ? 1.25 : 1.0;
+      var fStok = obj.stok <= 5 ? 0.22 : obj.stok < 25 ? 0.65 : 1.0;
+      var fStaf = obj.karyawan <= 0 ? 0.35 : Math.min(1.45, (0.78 + obj.karyawan * 0.16) * (obj.gajiKaryawan >= 2000000 ? 1.12 : obj.gajiKaryawan < 1200000 ? 0.8 : 1.0));
+      var omzetKotor = Math.round(bm.labaHari * 1.38 * fHari * fPasar * fLevel * fHarga * (obj.hargaMult || 1) * fPromo * fStok * fStaf * (1 + bnsBisK) / 5000) * 5000;
+      var biayaOps = Math.round((bm.labaHari * 0.28 * fLevel + (obj.karyawan || 0) * ((obj.gajiKaryawan || 1400000) / 30)) / 5000) * 5000;
+      var labaBersih = omzetKotor - biayaOps;
+      obj.stok = Math.max(0, Math.round(obj.stok - (8 + Math.random() * 10)));
+      if (obj.promoHari > 0) obj.promoHari--;
+      obj.labaKemarin = labaBersih;
+      obj.kas = Math.max(0, (obj.kas || 0) + labaBersih);
+      obj.totalLaba = (obj.totalLaba || 0) + labaBersih;
+      obj.statusKemarin = labaBersih < 0 ? ('Rugi ops ' + rp(labaBersih) + (obj.stok < 15 ? ' (stok menipis!)' : ' (hari sepi)')) : (fPasar > 1.2 ? 'Ramai banget!' : fPasar < 0.72 ? 'Agak sepi' : 'Normal stabil');
+      obj.riwayat.unshift({ n: nBaru, omzet: omzetKotor, biaya: biayaOps, laba: labaBersih, ket: obj.statusKemarin });
+      if (obj.riwayat.length > 10) obj.riwayat.length = 10;
+      if (labaBersih > 0) S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + labaBersih;
+      ringkasKasBisnis.push(bm.nama + ' ' + (labaBersih >= 0 ? '+' : '') + rp(labaBersih));
     });
-    if (totBisnis > 0) {
-      S.bank.saldo += totBisnis;
-      S.bank.mutasi.unshift({ n: nBaru, ket: 'Laba harian bisnis tambahan', jml: totBisnis });
-      S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + totBisnis;
-      kabar.push('🏪 Laba bisnis tambahan +' + rp(totBisnis) + ' masuk rekening.');
+    if (ringkasKasBisnis.length) {
+      kabar.push('🏪 Laporan Usaha (tertahan di Kas Bisnis — ambil sendiri): ' + ringkasKasBisnis.join(' · '));
     }
     /* 3. Gaji bulanan karier tetap & bunga Deposito/Dividen tiap tgl 1 */
     if (tB.m !== tL.m) {
@@ -975,7 +1081,7 @@
     kuliahUpgrade: kuliahUpgrade, kuliahJurusan: kuliahJurusan, daftarKedinasan: daftarKedinasan, lanjutTahapDokter: lanjutTahapDokter, berhentiStudi: berhentiStudi,
     lamarKerja: lamarKerja, berhentiKerja: berhentiKerja, masukKerjaHariIni: masukKerjaHariIni, selesaiKerjaKantor: selesaiKerjaKantor, kerjaSampingan: kerjaSampingan,
     klaimEndorse: klaimEndorse, daftarMichat: daftarMichat, bookingMichat: bookingMichat,
-    bukaBisnis: bukaBisnis, infoSpotGacor: infoSpotGacor, acaraSosial: acaraSosial,
+    bukaBisnis: bukaBisnis, kelolaBisnis: kelolaBisnis, pastikanDataBisnis: pastikanDataBisnis, infoSpotGacor: infoSpotGacor, acaraSosial: acaraSosial,
     tierWilayah: tierWilayah, pindahDomisili: pindahDomisili, gantiHari: gantiHari
   };
 })(window);

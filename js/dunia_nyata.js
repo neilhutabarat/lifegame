@@ -832,6 +832,23 @@
     return { ok: true, teks: '🏪 Selamat! Cabang ' + f.nama + ' resmi buka! Bagi hasil otomatis ~' + rp(f.labaBln) + '/bulan.' };
   }
 
+  function tarikKasFranchise(S, id, tujuan) {
+    var R = siapkan(S);
+    R.franchiseKas = R.franchiseKas || {};
+    var f = FRANCHISE_LIST.filter(function (x) { return x.id === id; })[0];
+    if (!f) return 'Franchise tidak dikenal.';
+    var j = Math.round(R.franchiseKas[id] || 0);
+    if (j <= 0) return 'Kas ' + f.nama + ' masih Rp0.';
+    R.franchiseKas[id] = 0;
+    if (tujuan === 'dompet') {
+      S.uang = S.uang || { kecil: 0, besar: 0, dompet: 0 };
+      S.uang.dompet = (S.uang.dompet || 0) + j;
+      return { ok: true, teks: '💵 Kas ' + f.nama + ' ' + rp(j) + ' diambil ke dompet.' };
+    }
+    S.bank.saldo += j;
+    S.bank.mutasi.unshift({ n: S.hari, ket: 'Tarik Kas Franchise: ' + f.nama, jml: j });
+    return { ok: true, teks: '🏦 Kas ' + f.nama + ' ' + rp(j) + ' disetor ke rekening bank.' };
+  }
   /* ---------- 11. Perjanjian Pra-Nikah (Prenup) ---------- */
   function buatPrenup(S) {
     var R = siapkan(S);
@@ -1357,15 +1374,20 @@
           }
         }
       }
+      /* P246 (Poin 6): Profit Franchise dinamis naik-turun & tertahan di kas franchise masing-masing */
+      R.franchiseKas = R.franchiseKas || {};
       var totFran = 0;
       FRANCHISE_LIST.forEach(function (f) {
         var qty = R.franchise[f.id] || 0;
-        if (qty > 0) totFran += qty * Math.round(f.labaBln * (0.85 + Math.random() * 0.3));
+        if (qty > 0) {
+          var fluk = 0.55 + Math.random() * 0.90;
+          var profitF = Math.round(qty * f.labaBln * fluk / 10000) * 10000;
+          R.franchiseKas[f.id] = (R.franchiseKas[f.id] || 0) + profitF;
+          totFran += profitF;
+        }
       });
       if (totFran > 0) {
-        S.bank.saldo += totFran;
-        S.bank.mutasi.unshift({ n: nBaru, ket: 'Bagi Hasil Bulanan Bisnis Franchise', jml: totFran });
-        kabar.push('🏪 Profit bulanan Bisnis Franchise masuk rekening ' + rp(totFran) + '!');
+        kabar.push('🏢 Bagi hasil Franchise bulan ini +' + rp(totFran) + ' tertahan di Kas Franchise (ambil sendiri di menu Bisnis → Franchise).');
       }
       if (R.rt.jabatan) {
         S.bank.saldo += 750000;
@@ -1406,7 +1428,7 @@
     beliMaskerN95: beliMaskerN95,
     pinjamkanTeman: pinjamkanTeman, tolakPinjamanTeman: tolakPinjamanTeman, tagihUtangTeman: tagihUtangTeman, ikhlaskanUtang: ikhlaskanUtang,
     klaimJht: klaimJht, kerjakanSkripsi: kerjakanSkripsi, liveStreaming: liveStreaming,
-    FRANCHISE_LIST: FRANCHISE_LIST, beliFranchise: beliFranchise,
+    FRANCHISE_LIST: FRANCHISE_LIST, beliFranchise: beliFranchise, tarikKasFranchise: tarikKasFranchise,
     buatPrenup: buatPrenup, toggleAsuransiSwasta: toggleAsuransiSwasta,
     KRIPTO_LIST: KRIPTO_LIST, beliKripto: beliKripto, jualKripto: jualKripto,
     LUAR_NEGERI_LIST: LUAR_NEGERI_LIST, buatPaspor: buatPaspor, tripLuarNegeri: tripLuarNegeri,
