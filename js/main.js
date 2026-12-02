@@ -2759,6 +2759,10 @@
       baris('Sewa', sewaTeks) +
       baris('Listrik', t.listrik === 'numpang' ? 'numpang, ' + rupiah(t.listrikBulan) + ' sebulan' : 'PLN prabayar, sisa ' + u.kwh.toFixed(1).replace('.', ',') + ' kWh', u.padam ? 'rugi' : '') +
       (u.tunggakanSewa ? baris('Tunggakan sewa', rupiah(u.tunggakanSewa), 'rugi') : '') + '</ul>' +
+      (!u.berhentiSewa ? '<h3 class="subjudul">Jam Operasional & Buka/Tutup Kedai</h3>' +
+        '<div class="atur-baris"><div><b>Jam Buka</b><span>Otomatis buka saat tiba jamnya</span></div><div class="langkah"><button type="button" data-aksi="jamUsaha:buka|-1">−</button><output>' + jam(S.jamBuka * 60) + '</output><button type="button" data-aksi="jamUsaha:buka|1">+</button></div></div>' +
+        '<div class="atur-baris"><div><b>Jam Tutup</b><span>Tutup kedai otomatis</span></div><div class="langkah"><button type="button" data-aksi="jamUsaha:tutup|-1">−</button><output>' + jam(S.jamTutup * 60) + '</output><button type="button" data-aksi="jamUsaha:tutup|1">+</button></div></div>' +
+        '<div class="chip-baris" style="margin-bottom:6px"><button type="button" class="chip-tombol ' + (S.fase === 'buka' && !S.tutupSementara ? 'bahaya-kecil' : 'pilih') + '" data-aksi="bukaTutupKedai:1">' + (S.fase === 'buka' && !S.tutupSementara ? '🔒 Tutup Kedai Sekarang' : '🟢 Buka Kedai Sekarang') + '</button></div>' : '') +
       '<h3 class="subjudul">Kepemilikan, sewa ruko & fokus ojol</h3><div class="chip-baris">' +
       (!u.milikKontainer && u.tier < 4 ? '<button type="button" class="chip-tombol" data-aksi="beliKontainer:1">Beli kontainer sendiri ' + rupiah(USAHA.hargaKontainer()) + '</button>' : '') +
       (!u.milikLahan ? '<button type="button" class="chip-tombol" data-aksi="beliLahan:1">Beli lahan SHM ' + rupiah(USAHA.hargaLahan(S)) + '</button>' : '') +
@@ -4493,10 +4497,15 @@
     var lokAktif = DIRI.infoLokasiRental(rpObj.lokasi);
     var hi = rpObj.hariIni || { pengunjung: 0, omzetSewa: 0, omzetMinum: 0, listrik: 0 };
     var kasetRentalCount = Object.keys(rpObj.kaset || {}).length;
-    html += '<div class="kartu-hero" style="background:linear-gradient(135deg,#0d47a1,#1565c0)"><small>' + esc(lokAktif.nama) + ' · Token ' + rpObj.kwh.toFixed(1).replace('.', ',') + ' kWh · ' + (rpObj.penjaga || 0) + ' penjaga</small>' +
+    var jbRps = rpObj.jamBuka != null ? rpObj.jamBuka : 9, jtRps = rpObj.jamTutup != null ? rpObj.jamTutup : 23;
+    html += '<div class="kartu-hero" style="background:linear-gradient(135deg,#0d47a1,#1565c0)"><small>' + esc(lokAktif.nama) + ' · ' + (rpObj.tutupSementara ? 'TUTUP SEMENTARA' : 'BUKA ' + jam(jbRps * 60) + '–' + jam(jtRps * 60)) + ' · Token ' + rpObj.kwh.toFixed(1).replace('.', ',') + ' kWh · ' + (rpObj.penjaga || 0) + ' penjaga</small>' +
       '<b>Hari ini: ' + (hi.pengunjung || 0) + ' org · ' + rupiah((hi.omzetSewa || 0) + (hi.omzetMinum || 0)) + '</b></div>' +
+      '<div class="chip-baris" style="margin-bottom:8px">' +
+      '<button type="button" class="chip-tombol ' + (rpObj.tutupSementara ? 'pilih' : 'bahaya-kecil') + '" data-aksi="tutupSementaraRentalPs:1">' + (rpObj.tutupSementara ? '🟢 Buka Operasional Rental' : '⏸️ Tutup Sementara') + '</button>' +
+      '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="tutupUsahaRentalPs:1">🔒 Tutup Usaha Rental PS</button>' +
+      '</div>' +
       (rpObj.padam ? '<p class="racik-pesan salah">Listrik Rental PS padam! Isi token PLN di tab Game & Token.</p>' : '') +
-      segTab('rpsTab', [['bilik', '🎮 Bilik (' + rpObj.unit.length + ')'], ['tarif', '⚙️ Tarif & Staf'], ['game', '💿 Game & PLN']], rTab);
+      segTab('rpsTab', [['bilik', '🎮 Bilik (' + rpObj.unit.length + ')'], ['tarif', '⚙️ Jam & Tarif'], ['game', '💿 Game & PLN']], rTab);
     if (rTab === 'bilik') {
       html += '<div class="stat-grid-2"><div class="stat-box"><small>Bilik · TV Cadangan</small><b>' + rpObj.unit.length + '/16 · ' + (rpObj.tvStok || 0) + ' TV</b></div>' +
         '<div class="stat-box"><small>Total Omzet Rental</small><b>' + rupiahPendek((rpObj.total && rpObj.total.omzet) || 0) + '</b></div></div>' +
@@ -4511,7 +4520,10 @@
       return html;
     }
     if (rTab === 'tarif') {
-      return html + ['ps2', 'ps3', 'ps4', 'ps5'].map(function (kid) {
+      return html +
+        '<div class="atur-baris"><div><b>Jam Buka Rental</b><span>Pelanggan mulai datang</span></div><div class="langkah"><button type="button" data-aksi="jamRentalPs:buka|-1">−</button><output>' + jam(jbRps * 60) + '</output><button type="button" data-aksi="jamRentalPs:buka|1">+</button></div></div>' +
+        '<div class="atur-baris"><div><b>Jam Tutup Rental</b><span>Rental berhenti beroperasi</span></div><div class="langkah"><button type="button" data-aksi="jamRentalPs:tutup|-1">−</button><output>' + jam(jtRps * 60) + '</output><button type="button" data-aksi="jamRentalPs:tutup|1">+</button></div></div>' +
+        ['ps2', 'ps3', 'ps4', 'ps5'].map(function (kid) {
         var trf = rpObj.tarif[kid] || cfg.tarifDefault[kid] || 10000;
         return '<div class="atur-baris"><div><b>Tarif ' + esc(kid.toUpperCase()) + '/jam</b><span>Pasaran ' + rupiah(cfg.tarifDefault[kid] || 10000) + '</span></div>' +
           '<div class="langkah"><button type="button" data-aksi="tarifRentalPs:' + kid + '|-1">−</button><output>' + rupiah(trf) + '</output><button type="button" data-aksi="tarifRentalPs:' + kid + '|1">+</button></div></div>';
@@ -4520,16 +4532,22 @@
       '<div class="langkah"><button type="button" data-aksi="penjagaRentalPs:-1">−</button><output>' + (rpObj.penjaga || 0) + ' org</output><button type="button" data-aksi="penjagaRentalPs:1">+</button></div></div>' +
       '<div style="margin-top:8px"><button type="button" class="aksi kecil" data-aksi="stokMinumRentalPs:1">🥤 Kulakan 60 Minuman & Mie (' + rupiahPendek(cfg.modalStokMinum || 250000) + ' · Sisa ' + (rpObj.stokMinum || 0) + ')</button></div>';
     }
+    var katGameRps = app.rpsGameKat || 'ps2';
+    var semuaGameRps = (N.gameKonsol || []).filter(function (gm) { return /^(ps1|ps2|ps3|ps4|ps5)$/.test(gm.konsol || ''); });
+    var listGameRps = semuaGameRps.filter(function (gm) { return katGameRps === 'semua' || gm.konsol === katGameRps; });
     return html + '<h3 class="subjudul">⚡ Token PLN Rental (' + rpObj.kwh.toFixed(1).replace('.', ',') + ' kWh)</h3><div class="grid-2">' +
       [20000, 50000, 100000, 200000].map(function (nom) {
         var tk = USAHA.token(S, nom);
         return '<div class="kartu-item"><div><span class="ki-tag">+' + tk.kwh.toFixed(1).replace('.', ',') + ' kWh</span><b>Token ' + (nom / 1000) + 'rb</b></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="tokenRentalPs:' + nom + '">Beli</button></div></div>';
       }).join('') + '</div>' +
-      '<h3 class="subjudul">💿 Koleksi Kaset (' + kasetRentalCount + ' judul)</h3><div class="grid-2">' +
-      (N.gameKonsol || []).filter(function (g) { return ['g_ps2_gtasa', 'g_ps2_we10', 'g_ps2_downhill', 'g_ps3_gtav', 'g_ps3_pes18', 'g_ps4_fc25', 'g_ps4_gowr', 'g_ps5_fc26', 'g_ps5_spider2', 'g_ps5_wukong'].indexOf(g.id) >= 0; }).map(function (g) {
-        var sdh = !!(rpObj.kaset && rpObj.kaset[g.id]);
-        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + esc(g.konsol.toUpperCase()) + '</span>' + (sdh ? '<span class="ki-tag milik">Ada</span>' : '') + '</div><b>' + esc(g.nama) + '</b><div class="ki-harga">' + rupiahPendek(g.harga) + '</div></div>' +
-          '<div class="ki-aksi">' + (sdh ? '<small>Tersedia ✓</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="beliKasetRentalPs:' + g.id + '">Beli</button>') + '</div></div>';
+      '<h3 class="subjudul">💿 Beli Game Rental PS (' + kasetRentalCount + ' dimiliki)</h3>' +
+      '<div class="cat-strip">' + [['ps1', 'PS1'], ['ps2', 'PS2'], ['ps3', 'PS3'], ['ps4', 'PS4'], ['ps5', 'PS5'], ['semua', 'Semua']].map(function (kt) {
+        return '<button type="button" class="' + (katGameRps === kt[0] ? 'pilih' : '') + '" data-aksi="rpsGameKat:' + kt[0] + '">' + kt[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div class="grid-2">' + listGameRps.slice(0, 40).map(function (gm) {
+        var sdh = !!(rpObj.kaset && rpObj.kaset[gm.id]);
+        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + esc((gm.konsol || '').toUpperCase()) + '</span>' + (sdh ? '<span class="ki-tag milik">Ada</span>' : '') + '</div><b>' + esc(gm.nama) + '</b><div class="ki-harga">' + rupiahPendek(gm.harga) + '</div></div>' +
+          '<div class="ki-aksi">' + (sdh ? '<small>Tersedia ✓</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="beliKasetRentalPs:' + gm.id + '">Beli</button>') + '</div></div>';
       }).join('') + '</div>';
   }
 
@@ -5848,6 +5866,32 @@
     }
     else if (nama === 'beliKasetRentalPs') {
       hasilAksi(DIRI.beliKasetRentalPs(S, nilai), 'Kaset game baru ditambahkan ke rak Rental PS!');
+    }
+    else if (nama === 'tutupSementaraRentalPs') {
+      var rTtp = DIRI.toggleTutupRentalPs(S);
+      hasilAksi(rTtp, S.rentalPs && S.rentalPs.tutupSementara ? 'Rental PS ditutup sementara.' : 'Rental PS dibuka kembali!');
+    }
+    else if (nama === 'tutupUsahaRentalPs') {
+      var rPrm = DIRI.tutupUsahaRentalPs(S);
+      hasilAksi(rPrm && rPrm.ok ? true : rPrm, rPrm && rPrm.teks);
+    }
+    else if (nama === 'jamRentalPs') {
+      var pjR = nilai.split('|');
+      DIRI.aturJamRentalPs(S, pjR[0], +pjR[1]);
+      simpan(); app.pesan = '';
+    }
+    else if (nama === 'rpsGameKat') {
+      app.rpsGameKat = nilai; app.pesan = '';
+    }
+    else if (nama === 'jamUsaha') {
+      var pjU = nilai.split('|');
+      aturJam(pjU[0], +pjU[1]);
+      simpan(); app.pesan = '';
+    }
+    else if (nama === 'bukaTutupKedai') {
+      if (S.fase === 'buka' && !S.tutupSementara) { S.tutupSementara = true; if (R) tutupRacik(); hasilAksi(true, 'Kedai ditutup sementara.'); }
+      else if (S.fase === 'buka' && S.tutupSementara) { S.tutupSementara = false; hasilAksi(true, 'Kedai dibuka kembali!'); }
+      else { bukaKedai(false); hasilAksi(true, 'Kedai dibuka!'); }
     }
     else if (nama === 'penjagaRentalPs') {
       DIRI.aturPenjagaRentalPs(S, +nilai);

@@ -3834,8 +3834,40 @@
     S.bank.mutasi.unshift({ n: S.hari, ket: 'Buka Usaha Rental PS (' + lok.nama + ')', jml: -biaya });
     S.rentalPs.aktif = true;
     S.rentalPs.lokasi = lok.id;
+    S.rentalPs.tutupSementara = false;
+    if (S.rentalPs.jamBuka == null) S.rentalPs.jamBuka = 9;
+    if (S.rentalPs.jamTutup == null) S.rentalPs.jamTutup = 23;
     if (S.rentalPs.kwh < 25) S.rentalPs.kwh = 25;
     S.rentalPs.padam = false;
+    return true;
+  }
+  function toggleTutupRentalPs(S) {
+    if (!S.rentalPs || !S.rentalPs.aktif) return 'Usaha Rental PS belum dibuka.';
+    S.rentalPs.tutupSementara = !S.rentalPs.tutupSementara;
+    return true;
+  }
+  function tutupUsahaRentalPs(S) {
+    if (!S.rentalPs || !S.rentalPs.aktif) return 'Usaha Rental PS belum aktif.';
+    S.game = S.game || { konsol: {}, kaset: {} };
+    S.game.konsol = S.game.konsol || {};
+    var balik = 0;
+    (S.rentalPs.unit || []).forEach(function (u) {
+      if (u && u.konsolId && !S.game.konsol[u.konsolId]) { S.game.konsol[u.konsolId] = true; balik++; }
+    });
+    S.rentalPs.unit = [];
+    S.rentalPs.aktif = false;
+    S.rentalPs.tutupSementara = false;
+    S.rentalPs.penjaga = 0;
+    return { ok: true, teks: 'Usaha Rental PS resmi ditutup.' + (balik ? ' ' + balik + ' unit konsol dipindahkan ke koleksi rumah.' : '') };
+  }
+  function aturJamRentalPs(S, apa, d) {
+    if (!S.rentalPs || !S.rentalPs.aktif) return 'Buka usaha Rental PS dulu.';
+    var jb = S.rentalPs.jamBuka != null ? S.rentalPs.jamBuka : 9;
+    var jt = S.rentalPs.jamTutup != null ? S.rentalPs.jamTutup : 23;
+    if (apa === 'buka') jb = Math.max(5, Math.min(jt - 2, jb + d));
+    else jt = Math.max(jb + 2, Math.min(24, jt + d));
+    S.rentalPs.jamBuka = jb;
+    S.rentalPs.jamTutup = jt;
     return true;
   }
   function beliTvRentalPs(S) {
@@ -3926,12 +3958,14 @@
     S.rentalPs.padam = false;
     return { ok: true, kwh: t.kwh, bayar: t.bayar };
   }
-  /* simulasi pelanggan & listrik Rental PS setiap menit (buka pukul 09.00 s/d 23.00) */
+  /* simulasi pelanggan & listrik Rental PS setiap menit (sesuai jamBuka - jamTutup) */
   function jalanRentalPs(S, dMenit) {
     var rpObj = S.rentalPs, kabar = [];
-    if (!rpObj || !rpObj.aktif || dMenit <= 0 || !rpObj.unit.length) return kabar;
+    if (!rpObj || !rpObj.aktif || rpObj.tutupSementara || dMenit <= 0 || !rpObj.unit.length) return kabar;
     var m = S.menit % 1440;
-    if (m < 540 || m >= 1380) return kabar; /* beroperasi 09.00 - 23.00 */
+    var mBuka = (rpObj.jamBuka != null ? rpObj.jamBuka : 9) * 60;
+    var mTutup = (rpObj.jamTutup != null ? rpObj.jamTutup : 23) * 60;
+    if (m < mBuka || m >= mTutup) return kabar;
     if (rpObj.kwh <= 0) { rpObj.padam = true; return kabar; }
     /* syarat jalan: ada penjaga rental ATAU pemain tidak sedang sibuk narik ojol */
     if ((rpObj.penjaga || 0) <= 0 && S.ojek && S.ojek.online) return kabar;
@@ -5180,7 +5214,7 @@
     itemApotek: itemApotek, beliApotek: beliApotek, pakaiObat: pakaiObat, berobatDokter: berobatDokter, lakukanHb: lakukanHb, momenMesra: momenMesra, labelPerasaan: labelPerasaan,
     BPJS_KELAS: BPJS_KELAS, aturIuranBpjs: aturIuranBpjs, LAYANAN_RS: LAYANAN_RS, hargaRs: hargaRs, daftarBpjs: daftarBpjs, bayarTunggakanBpjs: bayarTunggakanBpjs, masukRumahSakit: masukRumahSakit,
     daftarBisaDisewa: daftarBisaDisewa, toggleSewaBarang: toggleSewaBarang,
-    infoLokasiRental: infoLokasiRental, bukaRentalPs: bukaRentalPs, beliTvRentalPs: beliTvRentalPs, tambahUnitRentalPs: tambahUnitRentalPs,
+    infoLokasiRental: infoLokasiRental, bukaRentalPs: bukaRentalPs, toggleTutupRentalPs: toggleTutupRentalPs, tutupUsahaRentalPs: tutupUsahaRentalPs, aturJamRentalPs: aturJamRentalPs, beliTvRentalPs: beliTvRentalPs, tambahUnitRentalPs: tambahUnitRentalPs,
     aturTarifRentalPs: aturTarifRentalPs, beliKasetRentalPs: beliKasetRentalPs, aturPenjagaRentalPs: aturPenjagaRentalPs,
     stokMinumRentalPs: stokMinumRentalPs, beliTokenRentalPs: beliTokenRentalPs, jalanRentalPs: jalanRentalPs,
     beliTokenKos: beliTokenKos, punya: punya, tempat: tempat, adaAc: adaAc, adaSpringbed: adaSpringbed, muatBarangRumah: muatBarangRumah, hunianInfo: hunianInfo, hargaSewaHunian: hargaSewaHunian, setHunianAwal: setHunianAwal, pindahHunianSewa: pindahHunianSewa, barang: barang, kameraHp: kameraHp, gantiHari: gantiHari, ramah: ramah, lambat: lambat, kota: kota, kotaDi: kotaDi, kabDi: kabDi, faktorTerpencil: faktorTerpencil };
