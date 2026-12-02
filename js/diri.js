@@ -3884,7 +3884,7 @@
     if (S.rentalPs.unit.length >= 16) return 'Kapasitas ruko Rental PS sudah penuh (maksimal 16 bilik unit PS).';
     var km = konsolModel(konsolId);
     if (!km) return 'Tipe konsol tidak dikenal.';
-    var thnU = g.KK_KAL ? g.KK_KAL.tanggal(S.hari).y : 2020;
+    var thnU = g.KK_KAL && g.KK_KAL.tgl ? g.KK_KAL.tgl(S.hari).y : 2020;
     if ((konsolId === 'ps5' || konsolId === 'ps5disc') && thnU < 2021) return 'PS5 baru rilis resmi di Indonesia mulai tahun 2021.';
     var hTv = (N.rentalPsConfig && N.rentalPsConfig.hargaTvUnit) || 1950000;
     if (cara === 'pindah') {
@@ -3926,7 +3926,7 @@
   function beliKasetRentalPs(S, gameId) {
     if (!S.rentalPs || !S.rentalPs.aktif) return 'Buka usaha Rental PS dulu.';
     var gm = gameModel(gameId); if (!gm) return 'Kaset game tidak ditemukan.';
-    var thn = g.KK_KAL ? g.KK_KAL.tanggal(S.hari).y : 2020;
+    var thn = g.KK_KAL && g.KK_KAL.tgl ? g.KK_KAL.tgl(S.hari).y : 2020;
     if ((gm.konsol === 'ps5' && thn < 2021) || (gm.tahun && gm.tahun > thn)) return gm.nama + ' belum rilis di tahun ' + thn + '.';
     if (S.rentalPs.kaset[gameId]) return gm.nama + ' sudah tersedia di rak kaset Rental PS.';
     if (S.bank.saldo < gm.harga) return 'Saldo rekening tidak cukup untuk membeli kaset ' + gm.nama + ' (' + rp(gm.harga) + ').';

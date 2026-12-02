@@ -4497,7 +4497,7 @@
     var lokAktif = DIRI.infoLokasiRental(rpObj.lokasi);
     var hi = rpObj.hariIni || { pengunjung: 0, omzetSewa: 0, omzetMinum: 0, listrik: 0 };
     var kasetRentalCount = Object.keys(rpObj.kaset || {}).length;
-    var thnRps = KAL.tanggal(S.hari).y;
+    var thnRps = (KAL && KAL.tgl) ? KAL.tgl(S.hari).y : 2020;
     var adaPs5 = thnRps >= 2021;
     var jbRps = rpObj.jamBuka != null ? rpObj.jamBuka : 9, jtRps = rpObj.jamTutup != null ? rpObj.jamTutup : 23;
     html += '<div class="kartu-hero" style="background:linear-gradient(135deg,#0d47a1,#1565c0)"><small>' + esc(lokAktif.nama) + ' · ' + (rpObj.tutupSementara ? 'TUTUP SEMENTARA' : 'BUKA ' + jam(jbRps * 60) + '–' + jam(jtRps * 60)) + ' · Token ' + rpObj.kwh.toFixed(1).replace('.', ',') + ' kWh · ' + (rpObj.penjaga || 0) + ' penjaga</small>' +
