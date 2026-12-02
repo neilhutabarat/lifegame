@@ -1274,12 +1274,9 @@
     { id: 'sosmed', nama: function () { return 'Sosmed'; }, warna: function () { return '#e1306c'; },
       ikon: function () { return svgIkon('<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor"/>'); },
       badge: function () { var sm = S.dunia && S.dunia.sosmed; return (sm && S.hari <= (sm.viralSampai || -1)) ? 'HOT' : ''; } },
-    { id: 'ponsel', nama: function () { return 'Ponsel'; }, warna: function () { return '#111827'; },
-      ikon: function () { return svgIkon('<rect x="6" y="2.5" width="12" height="19" rx="3"/><rect x="9" y="6" width="2.6" height="2.6" rx=".7"/><rect x="12.6" y="6" width="2.6" height="2.6" rx=".7"/><rect x="9" y="9.8" width="2.6" height="2.6" rx=".7"/><rect x="12.6" y="9.8" width="2.6" height="2.6" rx=".7"/>'); },
-      badge: function () { return (window.KK_PONSEL && window.KK_PONSEL.badge) ? window.KK_PONSEL.badge(S) : ''; } },
     { id: 'gadget', nama: function () { return 'Perangkat & SIM'; }, warna: function () { return '#1e88e5'; },
       ikon: function () { return svgIkon('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 5.5h4M12 18.5h.01"/>'); },
-      badge: function () { return (S.hp && (S.hp.baterai < 20 || S.hp.lcdRetak || (!DIRI.adaWifi(S) && S.hp.kuota < 1))) ? '!' : ''; } },
+      badge: function () { return (S.hp && (S.hp.baterai < 20 || S.hp.lcdRetak || (!DIRI.adaWifi(S) && S.hp.kuota < 1))) ? '!' : ((window.KK_PONSEL && window.KK_PONSEL.badge) ? window.KK_PONSEL.badge(S) : ''); } },
     { id: 'layanan', nama: function () { return 'Layanan Warga'; }, warna: function () { return '#475569'; },
       ikon: function () { return svgIkon('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4M14 14h4"/>'); },
       badge: function () { var tl = (S.surat && S.surat.tilang && S.surat.tilang.length) || 0; return tl ? String(tl) : ''; } },
@@ -1372,7 +1369,7 @@
     else if (app.nama === 'chat') html = layarChat();
     else if (app.nama === 'peta') html = layarPeta();
     else if (app.nama === 'staf') html = layarStaf();
-    else if (app.nama === 'ponsel') html = (window.KK_PONSEL ? window.KK_PONSEL.layar(S, app, { kepala: kepalaApp, pesan: pesanApp() }) : layarGadget());
+    else if (app.nama === 'ponsel') { app.nama = 'gadget'; app.gadgetTab = 'layar'; html = layarGadget(); }
     else if (app.nama === 'gadget') html = layarGadget();
     else if (app.nama === 'keluarga') html = layarKeluarga();
     else if (app.nama === 'pasarpokok') html = layarPasarPokok();
@@ -4271,7 +4268,7 @@
   function layarGadget() {
     if (DIRI.siapkanCharger) DIRI.siapkanCharger(S);
     var tab = app.gadgetTab || 'data';
-    if (tab !== 'data' && tab !== 'apk' && tab !== 'pb' && tab !== 'charger') tab = 'data';
+    if (tab !== 'data' && tab !== 'layar' && tab !== 'apk' && tab !== 'pb' && tab !== 'charger') tab = 'data';
     var hm = DIRI.hpAktif(S), wifi = DIRI.adaWifi(S);
     var bat = Math.round((S.hp && S.hp.baterai) || 95), wfInfo = N.paketData.wifiRumah;
     var pbInfoG = DIRI.pbAktifInfo ? DIRI.pbAktifInfo(S) : null;
@@ -4291,7 +4288,10 @@
           ? '<button type="button" class="chip-tombol' + (S.hp.pbPasang ? ' pilih' : '') + '" style="width:100%;justify-content:center" data-aksi="togglePb:1">' + (S.hp.pbPasang ? '🔋 Cabut PB' : '🔋 Pakai PB ' + pbInfoG.persen + '%') + '</button>'
           : '<button type="button" class="chip-tombol" style="width:100%;justify-content:center" data-aksi="bukaTokoMenu:hp">🛒 Toko HP & Gadget</button>') +
       '</div>' +
-      segTab('gadgetTab', [['data', '📶 SIM & Kuota'], ['charger', '🔌 Charger'], ['pb', '🔋 Power Bank'], ['apk', '📲 APK']], tab) + pesanApp();
+      segTab('gadgetTab', [['data', '📶 SIM'], ['layar', '📱 Layar HP'], ['charger', '🔌 Charger'], ['pb', '🔋 PB'], ['apk', '📲 APK']], tab) + pesanApp();
+    if (tab === 'layar' && window.KK_PONSEL && window.KK_PONSEL.layar) {
+      return html + window.KK_PONSEL.layar(S, app, { kepala: function () { return ''; }, pesan: '' });
+    }
     if (tab === 'charger') {
       var milikChKeys = Object.keys((S.hp && S.hp.chargerMilik) || {});
       return html + '<div class="chip-baris" style="margin-bottom:8px"><button type="button" class="chip-tombol pilih" data-aksi="bukaTokoMenu:charger">🛒 Beli Charger Baru</button></div>' +
@@ -5751,12 +5751,12 @@
     else if (nama === 'jualGadget') { var rjg2 = DIRI.jualGadget(S, nilai); hasilAksi(rjg2 && rjg2.ok ? true : rjg2, rjg2 && rjg2.ok ? rjg2.nama + ' terjual ' + rupiah(rjg2.harga) + ', masuk rekening.' : ''); }
     else if (nama === 'ponsel') {
       var rps = window.KK_PONSEL.aksi(S, nilai, app);
-      if (rps && rps.ui) { app.pesan = ''; app.nama = 'ponsel'; }
+      if (rps && rps.ui) { app.pesan = ''; app.nama = 'gadget'; app.gadgetTab = 'layar'; }
       else if (rps && rps.buka) { app.pesan = ''; app.nama = rps.buka; }
-      else if (rps && rps.ok) { if (rps.menit) lompatWaktu(rps.menit); hasilAksi(true, rps.teks); }
+      else if (rps && rps.ok) { if (rps.menit) lompatWaktu(rps.menit); hasilAksi(true, rps.teks); app.nama = 'gadget'; app.gadgetTab = 'layar'; }
       else hasilAksi(rps);
     }
-    else if (nama === 'ponselCas') { var rpc = window.KK_PONSEL.toggleCas(S, nilai); hasilAksi(rpc, 'Status cas HP diubah.'); app.nama = 'ponsel'; }
+    else if (nama === 'ponselCas') { var rpc = window.KK_PONSEL.toggleCas(S, nilai); hasilAksi(rpc, 'Status cas HP diubah.'); app.nama = 'gadget'; app.gadgetTab = 'layar'; }
     else if (nama === 'instalApk') { hasilAksi(DIRI.instalApk(S, nilai), DIRI.apkModel(nilai).nama + ' selesai diinstal di HP!'); }
     else if (nama === 'hapusApk') { hasilAksi(DIRI.hapusApk(S, nilai), 'Aplikasi dihapus untuk mengosongkan ruang penyimpanan.'); }
     else if (nama === 'mainApk') {

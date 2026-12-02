@@ -697,15 +697,14 @@
     if (T.status !== 'tunggu' || !T.tujuan) return 'Pilih tujuan dulu.';
     if (T.antri.length >= kursi(S)) return 'Kursi sudah penuh.';
     if (T.jemput >= JEMPUT_MAKS) return 'Sudah menjemput ' + JEMPUT_MAKS + ' penumpang. Setelah itu langsung berangkat.';
-    var m = S.mobil, autoKet = '';
+    var m = S.mobil;
+    /* P244: beli BBM otomatis saat Travel dimatikan — isi manual di SPBU/SPKLU */
     if (!g.KK_MOBIL.cukup(S, 4)) {
-      var aiJ = autoIsiBbmTravel(S, m);
-      if (!aiJ) return 'Dana & BBM tidak cukup untuk menjemput.';
-      autoKet = ' (⛽ Auto isi ' + aiJ.namaBbm + ' ' + aiJ.liter + (aiJ.ev ? ' kWh' : ' L') + ' · ' + rp(aiJ.biaya) + ')';
+      return m && m.bbm === 'listrik' ? 'Baterai mobil listrik tidak cukup untuk menjemput. Cas dulu di SPKLU.' : 'BBM mobil tidak cukup untuk menjemput. Isi BBM dulu di SPBU.';
     }
     m.isi = Math.max(0, m.isi - 4 / Math.max(1, m.kml || 12) / Math.max(1, m.tangki || 40)); m.km += 4; T.jemput++;
     T.antri.push(penumpangBaru(S));
-    return { ok: true, menit: 25, teks: 'Menjemput ' + T.antri[T.antri.length - 1].nama + ' di rumahnya. Kursi terisi ' + T.antri.length + '/' + kursi(S) + '.' + autoKet };
+    return { ok: true, menit: 25, teks: 'Menjemput ' + T.antri[T.antri.length - 1].nama + ' di rumahnya. Kursi terisi ' + T.antri.length + '/' + kursi(S) + '.' };
   }
 
   /* ---------- berangkat ---------- */
@@ -718,11 +717,8 @@
     if (dana(S) < wajib) return 'Uang untuk tol dan kapal kurang. Butuh sekitar ' + rp(wajib) + '.';
     if (S.diri.stamina < 12) return 'Kamu terlalu capek dan ngantuk untuk menyetir jauh. Istirahat dulu.';
     var m = S.mobil, kabarAuto = [];
-    if (m.isi < 0.25 || m.isi * m.tangki < 5) {
-      var aiB = autoIsiBbmTravel(S, m);
-      if (aiB) kabarAuto.push((aiB.ev ? '⚡ Auto cas SPKLU ' : '⛽ Auto isi ' + aiB.namaBbm + ' ') + aiB.liter + (aiB.ev ? ' kWh' : ' L') + ' (' + rp(aiB.biaya) + ') sebelum berangkat.');
-    }
-    if (m.isi * m.tangki < 2) return m.bbm === 'listrik' ? 'Baterai mobil listrik hampir habis & saldo kurang untuk auto cas.' : 'Bensin hampir habis & saldo kurang untuk auto isi BBM.';
+    /* P244: tidak ada auto isi BBM/cas otomatis sebelum berangkat Travel */
+    if (m.isi * m.tangki < 2) return m.bbm === 'listrik' ? 'Baterai mobil listrik hampir habis! Cas dulu di SPKLU sebelum berangkat.' : 'Bensin hampir habis! Isi BBM dulu di SPBU sebelum berangkat.';
     var pnp = T.antri.length;
     S.hiburan = null;
     T.trip = { lokAwal: (S.ojek && S.ojek.lokasi && S.ojek.lokasi.lat != null) ? { lat: S.ojek.lokasi.lat, lon: S.ojek.lokasi.lon, nama: S.ojek.lokasi.kecNama || '' } : null, dari: T.di, dariNama: (rc.jalur && rc.jalur.extraKmAwal && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kecNama) ? ('Kec. ' + S.ojek.lokasi.kecNama) : '', ke: T.tujuan, tujuanDetail: T.tujuanDetail || null, tujuanNama: rc.nama, simpul: rc.jalur.simpul, ruas: rc.jalur.ruas, km: rc.km, idx: 0, kmRuas: 0, kmSelesai: 0, mulai: waktu(S), menitGerak: 0, menitHenti: 0, sisaKapal: 0,
@@ -784,19 +780,10 @@
     var kmlL = Math.max(1, m.kml || 12), tangkiL = Math.max(1, m.tangki || 40);
     var liter = km / kmlL * gi.boros * (kdR.boros || 1) * (m.ngelitik ? 1.08 : 1);
     var evM = m.bbm === 'listrik';
-    /* mode Travel: otomatis isi BBM di SPBU / cas di SPKLU saat tangki < 18% (GoCar/Ojol tetap manual) */
-    if (m.isi < 0.18 || m.isi * tangkiL < liter + 0.8) {
-      var aiJln = autoIsiBbmTravel(S, m);
-      if (aiJln) {
-        tr.menitHenti += 8; T.lompat += 8;
-        var msgAi = (aiJln.ev ? '⚡ Auto cas SPKLU ' : '⛽ Auto isi ' + aiJln.namaBbm + ' ') + aiJln.liter + (aiJln.ev ? ' kWh' : ' L') + ' (' + rp(aiJln.biaya) + ') di jalur travel.';
-        tr.kejadian.push(msgAi);
-        kabar.push(msgAi);
-      }
-    }
+    /* P244: beli BBM otomatis saat Travel dimatikan sepenuhnya — pemain isi manual di Rest Area / SPBU */
     if (m.isi * tangkiL < liter + 0.2) {
       var derek = Math.min(750000, dana(S)); var bayarDerek = bayar(S, derek, evM ? 'Derek dan cas darurat' : 'Derek dan bensin darurat');
-      m.isi = Math.min(1, m.isi + 8 / tangkiL); tambahKejadian(T, (evM ? 'Baterai habis di jalan (saldo kurang untuk auto cas). Derek ' : 'Bensin habis di jalan (saldo kurang untuk auto isi BBM). Derek ') + rp(bayarDerek) + '.', bayarDerek, 90, 0.7);
+      m.isi = Math.min(1, m.isi + 8 / tangkiL); tambahKejadian(T, (evM ? 'Baterai habis di jalan. Derek ' : 'Bensin habis di jalan. Derek ') + rp(bayarDerek) + '.', bayarDerek, 90, 0.7);
       kabar.push((evM ? 'Baterai mobil listrik habis di jalan. Derek dan cas darurat ' : 'Bensin habis di jalan. Derek dan beli bensin darurat ') + rp(bayarDerek) + ', telat sekitar 1,5 jam.'); return kabar;
     }
     m.isi = Math.max(0, m.isi - liter / tangkiL); tr.bensinTerpakai = (tr.bensinTerpakai || 0) + liter; m.km += km; tr.kmRuas += km; tr.kmSelesai += km; tr.menitGerak += dMenit; tr.gigiMenit[v.gigi] += dMenit;

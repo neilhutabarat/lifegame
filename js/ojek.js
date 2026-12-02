@@ -180,11 +180,7 @@
     if (m.mogokAir) return 'Motor sedang mogok kemasukan air banjir (Water Hammer)! Kuras mesin dulu di Garasi.';
     if (g.KK_MOTOR && g.KK_MOTOR.disewakan && g.KK_MOTOR.disewakan(S)) return 'Motor utama sedang disewakan di Sewa Aset. Hentikan sewa dulu atau ganti motor utama di Garasi.';
     if (!O.platform.some(function (p) { return aktif(S, p.id); })) return 'Akun driver belum aktif.';
-    /* pengaman anti-buntu: uang habis dan bensin kering, warung eceran langganan mengutangi 1 liter (sekali sehari) agar order termurah tetap bisa jalan */
-    if (m.bbm !== 'listrik' && !g.KK_MOTOR.cukup(S, 6) && S.bantuBensinHari !== S.hari) {
-      var tunai = ((S.bank && S.bank.saldo) || 0) + ((S.uang && ((S.uang.dompet || 0) + (S.uang.kecil || 0) + (S.uang.besar || 0))) || 0);
-      if (tunai < 15000) { m.isi = (m.isi || 0) + 1; S.bantuBensinHari = S.hari; }
-    }
+    /* P244: tidak ada isi BBM otomatis saat Ojol — isi manual di SPBU/warung */
     if (!g.KK_MOTOR.cukup(S, 6)) return m.bbm === 'listrik' ? 'Baterai motor hampir habis.' : 'Bensin motor hampir habis. Isi dulu.';
     if (S.diri && S.diri.stamina < 15) return 'Stamina terlalu rendah untuk narik. Istirahat dulu.';
     return null;

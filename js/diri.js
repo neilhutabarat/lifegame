@@ -1184,12 +1184,15 @@
         }
       }
     }
-    /* Auto Makan & Minum (P148): di bawah 40% otomatis makan/minum, pilih menu yang bikin penuh (100%), termurah dulu */
+    /* Auto Makan & Minum (P148 + P244): di bawah 40% otomatis makan & minum (pakai dompet atau bank jika dompet kurang) */
     if (S.autoMakanMinum && j > 0) {
       if (d.minum < 40) {
-        var pMin = pilihAutoMakan(S, 'minum', 100 - d.minum);
-        var rmAuto = pMin && eksekusiAutoMakan(S, pMin);
-        if (rmAuto && rmAuto.ok) kabar.push('Auto Minum: ' + rmAuto.teks);
+        for (var miAuto = 0; miAuto < 2 && d.minum < 75; miAuto++) {
+          var pMin = pilihAutoMakan(S, 'minum', 100 - d.minum);
+          var rmAuto = pMin && eksekusiAutoMakan(S, pMin);
+          if (rmAuto && rmAuto.ok) kabar.push('Auto Minum: ' + rmAuto.teks);
+          else break;
+        }
       }
       if (d.kenyang < 40) {
         var pMak = pilihAutoMakan(S, 'kenyang', 100 - d.kenyang);
@@ -1228,17 +1231,19 @@
   /* jenis: warung | ojol | masak | air | kopi. Hasil: { ok, menit (waktu yang dipakai), teks } atau teks alasan */
   /* P148: Auto Makan & Minum memilih kandidat yang paling murah dan cukup mengisi sampai penuh; jika tidak ada yang cukup, pilih yang paling banyak mengisi */
   function pilihAutoMakan(S, jenis, butuh) {
-    var d = S.diri, kos = d.posisi === 'kos', dompet = (S.uang && S.uang.dompet) || 0, daftar = [];
+    var d = S.diri, kos = d.posisi === 'kos', dompet = (S.uang && S.uang.dompet) || 0, bankSaldo = (S.bank && S.bank.saldo) || 0;
+    var danaBisa = Math.max(dompet, bankSaldo), daftar = [];
     if (jenis === 'kenyang') {
       if (kos && S.rumahTangga && (S.rumahTangga.aktifSampai || -1) >= S.hari) daftar.push({ kind: 'rumahMakan', efek: 80, harga: 0 });
       if (kos && (punya(S, 'ricecooker') || punya(S, 'kompor'))) daftar.push({ kind: 'rumahMasak', efek: 55 + efekRumah(S).bonusKenyang, harga: g.KK_HARGA ? g.KK_HARGA(S, 7000) : 7000 });
       (N.makanan || []).forEach(function (x) { if ((x.kenyang || 0) > 0) daftar.push({ kind: 'warung', id: x.id, efek: x.kenyang, harga: hargaItem(S, x) }); });
     } else {
       if (kos && punya(S, 'dispenser')) daftar.push({ kind: 'rumahAir', efek: 40 + (punya(S, 'kulkas2') ? 16 : punya(S, 'kulkas') ? 10 : 0), harga: ((siapkanKebutuhanRumah(S).galon || 0) > 0 ? 0 : (g.KK_HARGA ? g.KK_HARGA(S, 4000) : 4000)) });
-      daftar.push({ kind: 'warung', id: 'air', efek: 35, harga: hargaItem(S, itemMakan('air')) });
+      var itAir = itemMakan('air');
+      if (itAir) daftar.push({ kind: 'warung', id: 'air', efek: itAir.minum || 35, harga: hargaItem(S, itAir) });
       (N.minuman || []).forEach(function (x) { if ((x.minum || 0) > 0) daftar.push({ kind: 'warung', id: x.id, efek: x.minum, harga: hargaItem(S, x) }); });
     }
-    var ada = daftar.filter(function (c) { return c.harga <= dompet; });
+    var ada = daftar.filter(function (c) { return !isNaN(c.harga) && c.harga <= danaBisa; });
     if (!ada.length) return null;
     var cukup = ada.filter(function (c) { return c.efek >= butuh; });
     if (cukup.length) return cukup.sort(function (a, b) { return a.harga - b.harga || a.efek - b.efek; })[0];
@@ -1247,8 +1252,18 @@
   function eksekusiAutoMakan(S, c) {
     if (c.kind === 'rumahMakan') return makanDiRumah(S);
     if (c.kind === 'rumahMasak') return makan(S, 'masak');
-    if (c.kind === 'rumahAir') return makan(S, 'air');
-    return beli(S, c.id, 'warung');
+    if (c.kind === 'rumahAir') {
+      var rAir = makan(S, 'air');
+      if (rAir && rAir.ok) return rAir;
+    }
+    var metodeLama = S._metodeBayar;
+    var dompet = (S.uang && S.uang.dompet) || 0;
+    if (dompet < (c.harga || 0) + 5000 && S.bank && S.bank.saldo >= (c.harga || 0) + 5000) {
+      S._metodeBayar = 'bank';
+    }
+    var resB = beli(S, c.id || 'air', 'warung');
+    S._metodeBayar = metodeLama;
+    return resB;
   }
   function makan(S, jenis) {
     var d = S.diri, k = kotaDi(S);
