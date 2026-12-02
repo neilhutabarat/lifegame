@@ -246,23 +246,24 @@
     return hasil.slice(0, jumlah);
   }
 
-  /* suasana Lebaran (0 = biasa, 1 = mendekati H-5..H-1 50%, 2 = Hari Lebaran 2 hari penuh!) */
+  /* suasana Lebaran (0 = biasa, 1 = mendekati H-5..H-1 50%, 2 = Hari Lebaran 3 hari penuh!) */
   function statusLebaran(n) {
     var t = tgl(n), l = lebaranTahun(t.y);
     if (l == null) return 0;
-    if (n === l || n === l + 1) return 2;
+    if (n >= l && n <= l + 2) return 2;
     if (n >= l - 5 && n <= l - 1) return 1;
     return 0;
   }
+  /* P249 (Poin 8): Momen Natal 23–31 Desember, Tahun Baru 1–7 Januari, setelah itu kembali normal */
   function apakahNatal(n, menit) {
-    var t = tgl(n), m = (menit == null ? 1200 : menit) % 1440;
-    return (t.m === 12 && t.d >= 20 && t.d <= 26);
+    var t = tgl(n);
+    return (t.m === 12 && t.d >= 23 && t.d <= 31);
   }
   function apakahMalamTahunBaru(n, menit) {
-    var t = tgl(n), m = (menit == null ? 1320 : menit) % 1440;
-    return (t.m === 12 && t.d === 31 && m >= 1020) || (t.m === 1 && t.d === 1);
+    var t = tgl(n), m = (menit == null ? 720 : menit) % 1440;
+    return (t.m === 1 && t.d >= 1 && t.d <= 7) || (t.m === 12 && t.d === 31 && m >= 1260);
   }
-  /* P84: Deteksi seluruh event keagamaan & kebudayaan Indonesia untuk dekorasi visual jalanan & suasana */
+  /* P84 + P249: Deteksi seluruh event keagamaan & kebudayaan Indonesia untuk dekorasi visual kota & backsound */
   function cariLiburNama(y, pola) {
     var peta = liburTahun(y), ks = Object.keys(peta), out = [];
     for (var i = 0; i < ks.length; i++) {
@@ -277,11 +278,14 @@
     var nyepiList = cariLiburNama(y, /Nyepi/i);
     var waisakList = cariLiburNama(y, /Waisak/i);
     var adhaList = cariLiburNama(y, /Iduladha/i);
-    var imlek = imlekList.some(function (d0) { return n >= d0 - 4 && n <= d0 + 3; });
-    var capgomeh = imlekList.some(function (d0) { return n >= d0 + 13 && n <= d0 + 16; });
+    var muharramList = cariLiburNama(y, /Tahun Baru Islam/i);
+    /* P249 (Poin 8): Imlek panjang & menyambung penuh hingga Cap Go Meh (hari ke-15) */
+    var imlek = imlekList.some(function (d0) { return n >= d0 - 3 && n <= d0 + 14; });
+    var capgomeh = imlekList.some(function (d0) { return n >= d0 + 14 && n <= d0 + 16; });
     var nyepi = nyepiList.some(function (d0) { return n >= d0 - 2 && n <= d0 + 1; });
     var waisak = waisakList.some(function (d0) { return n >= d0 - 2 && n <= d0 + 1; });
-    var iduladha = adhaList.some(function (d0) { return n >= d0 - 2 && n <= d0 + 2; });
+    var iduladha = adhaList.some(function (d0) { return n >= d0 - 1 && n <= d0 + 2; });
+    var tahunBaruIslam = muharramList.some(function (d0) { return n >= d0 - 1 && n <= d0 + 1; });
     var agustus17 = t.m === 8 && t.d >= 1 && t.d <= 18;
     var ramadan = apakahRamadan(n) > 0;
     var lebaran = statusLebaran(n);
@@ -293,13 +297,14 @@
     else if (natal) label = 'Natal';
     else if (capgomeh) label = 'Cap Go Meh';
     else if (imlek) label = 'Imlek';
+    else if (iduladha) label = 'Iduladha';
+    else if (tahunBaruIslam) label = 'Tahun Baru Islam';
     else if (nyepi) label = 'Nyepi';
     else if (waisak) label = 'Waisak';
-    else if (iduladha) label = 'Iduladha';
     else if (agustus17) label = 'HUT RI 17 Agustus';
     else if (ramadan) label = 'Ramadan';
     return {
-      ramadan: ramadan, lebaran: lebaran, iduladha: iduladha,
+      ramadan: ramadan, lebaran: lebaran, iduladha: iduladha, tahunBaruIslam: tahunBaruIslam,
       imlek: imlek, capgomeh: capgomeh, nyepi: nyepi, waisak: waisak,
       natal: natal, tahunBaru: tahunBaru, agustus17: agustus17, label: label
     };

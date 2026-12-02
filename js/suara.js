@@ -130,35 +130,35 @@
         76, 0, 73, 76, 81, 0, 79, 0
       ]
     },
-    /* MALAM: elektrik piano Rhodes teduh & menenangkan setelah tutup kedai (Am7 - Dm7 - G7 - Cmaj7) */
+    /* MALAM (19.00–05.59): backsound penenang ambient Rhodes + pad lembut & lonceng malam pelan */
     malam: {
-      tempoMs: 460,
+      tempoMs: 540,
       akor: [
-        [57, 60, 64, 67], [62, 65, 69, 72], [55, 59, 62, 65], [60, 64, 67, 71]
+        [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 67], [60, 64, 67, 71]
       ],
-      bas: [45, 0, 0, 0, 52, 0, 0, 0, 50, 0, 0, 0, 57, 0, 0, 0, 43, 0, 0, 0, 50, 0, 0, 0, 48, 0, 0, 0, 52, 0, 0, 0],
+      bas: [45, 0, 0, 0, 0, 0, 52, 0, 41, 0, 0, 0, 0, 0, 48, 0, 43, 0, 0, 0, 0, 0, 50, 0, 48, 0, 0, 0, 0, 0, 52, 0],
       melodi: [
-        69, 0, 72, 0, 76, 0, 74, 72,
-        74, 0, 69, 0, 65, 0, 0, 0,
-        67, 0, 71, 0, 74, 0, 72, 71,
-        72, 0, 67, 0, 64, 0, 0, 0
+        69, 0, 0, 72, 0, 0, 71, 0,
+        69, 0, 0, 65, 0, 0, 0, 0,
+        67, 0, 0, 71, 0, 0, 72, 0,
+        74, 0, 0, 72, 0, 0, 0, 0
       ]
     },
-    /* RAMADAN: Gambus & Marawis bernuansa Hijaz (D - Eb - F# - G - A - Bb - C - D) sepanjang bulan puasa */
+    /* RAMADAN (P249): feel mendalam, syahdu & hangat (Maqam Hijaz + pad oud + rebana halus) */
     ramadan: {
-      tempoMs: 280,
+      tempoMs: 370,
       akor: [
         [62, 66, 69], [63, 67, 70], [67, 70, 74], [62, 66, 69]
       ],
-      bas: [50, 0, 50, 57, 50, 0, 57, 0, 51, 0, 51, 58, 51, 0, 58, 0, 55, 0, 55, 62, 55, 0, 62, 0, 50, 0, 57, 0, 50, 0, 0, 0],
+      bas: [50, 0, 0, 57, 50, 0, 0, 0, 51, 0, 0, 58, 51, 0, 0, 0, 55, 0, 0, 62, 55, 0, 0, 0, 50, 0, 0, 57, 50, 0, 0, 0],
       melodi: [
-        74, 75, 78, 79, 81, 0, 79, 78,
-        75, 78, 75, 74, 72, 0, 74, 0,
-        79, 81, 82, 81, 79, 78, 75, 74,
-        75, 78, 75, 74, 74, 0, 0, 0
+        74, 0, 75, 78, 79, 0, 78, 75,
+        74, 0, 72, 74, 75, 0, 0, 0,
+        79, 0, 81, 82, 81, 79, 78, 75,
+        74, 75, 78, 75, 74, 0, 0, 0
       ]
     },
-    /* TAKBIRAN: Gema Takbir & Bedug Idulfitri (2 malam: malam Lebaran & malam esoknya) */
+    /* TAKBIRAN: Gema Takbir & Bedug Idulfitri */
     takbiran: {
       tempoMs: 300,
       akor: [
@@ -166,13 +166,108 @@
       ],
       bas: [50, 50, 0, 50, 57, 0, 50, 0, 50, 50, 0, 50, 53, 0, 50, 0, 55, 55, 0, 55, 58, 0, 55, 0, 50, 0, 57, 50, 50, 0, 0, 0],
       melodi: [
-        /* Allahu Akbar, Allahu Akbar, Allahu Akbar */
         74, 74, 77, 74, 0, 74, 74, 77,
         74, 0, 74, 77, 81, 79, 77, 0,
-        /* Laa ilaaha illallaahu wallaahu Akbar */
         79, 81, 82, 81, 79, 77, 76, 77,
-        /* Allahu Akbar walillaahil hamd */
         79, 77, 76, 74, 74, 0, 0, 0
+      ]
+    },
+    /* IDULFITRI: Hangat, meriah silaturahmi & kemenangan (gambus cerah + marawis) */
+    idulfitri: {
+      tempoMs: 280,
+      akor: [
+        [62, 66, 69, 74], [67, 71, 74, 79], [69, 73, 76, 81], [62, 66, 69, 74]
+      ],
+      bas: [50, 0, 57, 0, 50, 0, 54, 0, 55, 0, 62, 0, 55, 0, 59, 0, 57, 0, 64, 0, 57, 0, 61, 0, 50, 0, 57, 50, 50, 0, 0, 0],
+      melodi: [
+        74, 78, 81, 0, 81, 79, 78, 76,
+        79, 78, 74, 0, 74, 76, 78, 0,
+        81, 83, 86, 0, 85, 83, 81, 79,
+        78, 76, 74, 76, 74, 0, 0, 0
+      ]
+    },
+    /* IDULADHA: Khidmat, agung & damai dengan ketukan bedug tenang */
+    iduladha: {
+      tempoMs: 350,
+      akor: [
+        [62, 65, 69], [65, 69, 72], [67, 70, 74], [62, 65, 69]
+      ],
+      bas: [50, 0, 0, 57, 50, 0, 53, 0, 53, 0, 0, 60, 53, 0, 57, 0, 55, 0, 0, 62, 55, 0, 58, 0, 50, 0, 57, 0, 50, 0, 0, 0],
+      melodi: [
+        74, 0, 77, 76, 74, 0, 72, 0,
+        77, 0, 81, 79, 77, 0, 0, 0,
+        79, 0, 82, 81, 79, 77, 76, 0,
+        74, 0, 76, 74, 74, 0, 0, 0
+      ]
+    },
+    /* TAHUN BARU ISLAM (1 Muharram): Shalawat lembut, tenang & penuh harapan */
+    tahun_baru_islam: {
+      tempoMs: 400,
+      akor: [
+        [60, 64, 67], [65, 69, 72], [62, 65, 69], [55, 59, 62]
+      ],
+      bas: [48, 0, 0, 55, 48, 0, 0, 0, 53, 0, 0, 60, 53, 0, 0, 0, 50, 0, 0, 57, 50, 0, 0, 0, 43, 0, 0, 50, 43, 0, 0, 0],
+      melodi: [
+        72, 0, 74, 76, 79, 0, 76, 0,
+        77, 0, 76, 74, 72, 0, 0, 0,
+        74, 0, 77, 76, 74, 0, 72, 0,
+        71, 0, 74, 72, 72, 0, 0, 0
+      ]
+    },
+    /* IMLEK (Chinatown Autentik): Tangga nada Pentatonik Cina (C-D-E-G-A) · Petikan Guzheng + Gong */
+    imlek: {
+      tempoMs: 285,
+      akor: [
+        [60, 64, 67, 72], [62, 67, 69, 74], [57, 60, 64, 69], [55, 60, 62, 67]
+      ],
+      bas: [48, 0, 55, 0, 48, 0, 52, 0, 50, 0, 57, 0, 50, 0, 55, 0, 45, 0, 52, 0, 45, 0, 48, 0, 43, 0, 50, 0, 48, 0, 0, 0],
+      melodi: [
+        79, 81, 84, 0, 81, 79, 76, 74,
+        72, 74, 76, 79, 74, 0, 0, 0,
+        76, 79, 81, 0, 79, 76, 74, 72,
+        74, 76, 74, 72, 72, 0, 0, 0
+      ]
+    },
+    /* CAP GO MEH (Parade Barongsai & Naga Chinatown): Pentatonik cepat + tabuhan tambur Barongsai & simbal */
+    cap_go_meh: {
+      tempoMs: 225,
+      akor: [
+        [60, 67, 72], [62, 69, 74], [64, 69, 76], [67, 72, 79]
+      ],
+      bas: [48, 0, 48, 55, 48, 0, 55, 0, 50, 0, 50, 57, 50, 0, 57, 0, 52, 0, 52, 57, 52, 0, 55, 0, 48, 55, 48, 55, 48, 0, 55, 0],
+      melodi: [
+        84, 81, 79, 81, 84, 0, 79, 76,
+        74, 76, 79, 81, 79, 0, 76, 0,
+        81, 84, 86, 84, 81, 79, 76, 74,
+        76, 79, 81, 79, 84, 0, 0, 0
+      ]
+    },
+    /* NATAL (23–31 Des): Hangat, damai, lonceng celesta Natal & harmoni penuh kasih */
+    natal: {
+      tempoMs: 340,
+      akor: [
+        [60, 64, 67, 72], [65, 69, 72, 77], [62, 67, 71, 74], [60, 64, 67, 72]
+      ],
+      bas: [48, 0, 0, 55, 48, 0, 52, 0, 53, 0, 0, 60, 53, 0, 57, 0, 55, 0, 0, 62, 55, 0, 59, 0, 48, 0, 55, 0, 48, 0, 0, 0],
+      melodi: [
+        76, 76, 76, 0, 76, 76, 76, 0,
+        76, 79, 72, 74, 76, 0, 0, 0,
+        77, 77, 77, 77, 77, 76, 76, 0,
+        74, 74, 76, 74, 79, 0, 72, 0
+      ]
+    },
+    /* TAHUN BARU (1–7 Jan): Semarak, optimis & meriah menyambut lembaran baru */
+    tahun_baru: {
+      tempoMs: 255,
+      akor: [
+        [60, 64, 67, 71], [67, 71, 74, 79], [69, 72, 76, 81], [65, 69, 72, 77]
+      ],
+      bas: [48, 0, 55, 48, 0, 55, 48, 0, 55, 0, 62, 55, 0, 62, 55, 0, 57, 0, 64, 57, 0, 64, 57, 0, 53, 0, 60, 53, 55, 0, 55, 0],
+      melodi: [
+        79, 0, 76, 79, 84, 0, 83, 79,
+        83, 0, 79, 83, 86, 0, 84, 83,
+        81, 0, 79, 81, 84, 0, 81, 79,
+        77, 79, 81, 83, 84, 0, 0, 0
       ]
     }
   };
@@ -186,53 +281,86 @@
     var akor = t.akor[idxAkor];
     var durKetuk = t.tempoMs / 1000;
 
-    /* Akor pengiring */
+    /* Akor & perkusi pengiring khusus tiap suasana/event */
     if (suasanaAktif === 'pagi') {
-      /* Petikan arpeggio lembut di pagi hari */
       var nadaArp = akor[i % akor.length];
       mainNada(nadaArp, durKetuk * 1.6, 'triangle', 0.14, 0);
-    } else if (suasanaAktif === 'buka' || suasanaAktif === 'ramadan') {
-      /* Sinkopasi bossa nova di jam buka atau petikan gambus & marawis di bulan Ramadan */
+    } else if (suasanaAktif === 'buka') {
       if (i % 8 === 0 || i % 8 === 3 || i % 8 === 6) {
-        for (var a = 0; a < akor.length; a++) {
-          mainNada(akor[a], durKetuk * 1.3, 'triangle', 0.11, a * 0.012);
-        }
+        for (var a = 0; a < akor.length; a++) mainNada(akor[a], durKetuk * 1.3, 'triangle', 0.11, a * 0.012);
       }
-      if (i % 4 === 0 || (suasanaAktif === 'ramadan' && i % 8 === 6)) mainKetukan('kick', 0.18, 0);
+      if (i % 4 === 0) mainKetukan('kick', 0.18, 0);
       if (i % 8 === 2 || i % 8 === 5 || i % 8 === 7) mainKetukan('rim', 0.09, 0);
-    } else if (suasanaAktif === 'takbiran') {
-      /* Tabuhan bedug takbiran meriah + akor penuh */
-      if (i % 4 === 0) {
-        for (var tk = 0; tk < akor.length; tk++) mainNada(akor[tk], durKetuk * 2.5, 'triangle', 0.14, tk * 0.015);
+    } else if (suasanaAktif === 'ramadan' || suasanaAktif === 'iduladha' || suasanaAktif === 'tahun_baru_islam') {
+      /* Pad mendalam + petikan oud & rebana lembut */
+      if (i % 8 === 0) {
+        for (var rm = 0; rm < akor.length; rm++) mainNada(akor[rm], durKetuk * 5.2, 'sine', 0.12, rm * 0.025);
+      } else if (i % 4 === 2) {
+        mainNada(akor[i % akor.length], durKetuk * 1.5, 'triangle', 0.10, 0);
       }
-      if (i % 4 === 0 || i % 8 === 1 || i % 8 === 6) mainKetukan('kick', 0.28, 0);
-      if (i % 2 === 1) mainKetukan('rim', 0.12, 0);
+      if (i % 8 === 0 || i % 8 === 5) mainKetukan('kick', 0.16, 0);
+      if (i % 8 === 3 || i % 8 === 7) mainKetukan('rim', 0.07, 0);
+    } else if (suasanaAktif === 'takbiran' || suasanaAktif === 'idulfitri') {
+      /* Tabuhan bedug & marawis meriah */
+      if (i % 4 === 0) {
+        for (var tk = 0; tk < akor.length; tk++) mainNada(akor[tk], durKetuk * 2.4, 'triangle', 0.13, tk * 0.015);
+      }
+      if (i % 4 === 0 || i % 8 === 1 || i % 8 === 6) mainKetukan('kick', suasanaAktif === 'takbiran' ? 0.28 : 0.21, 0);
+      if (i % 2 === 1) mainKetukan('rim', 0.10, 0);
+    } else if (suasanaAktif === 'imlek' || suasanaAktif === 'cap_go_meh') {
+      /* Petikan Guzheng cepat + aksen Gong Chinatown + tambur Barongsai saat Cap Go Meh */
+      mainNada(akor[i % akor.length] + (i % 2 === 0 ? 0 : 12), durKetuk * 1.25, 'triangle', 0.12, 0);
+      if (i % 16 === 0) {
+        /* Suara gong resonan hangat */
+        mainNada(48, durKetuk * 6.0, 'sine', 0.20, 0);
+        mainNada(55, durKetuk * 4.5, 'triangle', 0.09, 0.02);
+      }
+      if (suasanaAktif === 'cap_go_meh') {
+        if (i % 4 === 0 || i % 8 === 2 || i % 8 === 6) mainKetukan('kick', 0.26, 0);
+        if (i % 2 === 1) mainKetukan('rim', 0.13, 0);
+      } else {
+        if (i % 8 === 0) mainKetukan('kick', 0.14, 0);
+        if (i % 8 === 4) mainKetukan('rim', 0.08, 0);
+      }
+    } else if (suasanaAktif === 'natal') {
+      /* Celesta lonceng Natal hangat + pad lembut */
+      if (i % 8 === 0) {
+        for (var nt = 0; nt < akor.length; nt++) mainNada(akor[nt], durKetuk * 5.0, 'sine', 0.11, nt * 0.02);
+      }
+      if (i % 4 === 0 || i % 4 === 2) mainNada(akor[(i / 2) % akor.length] + 12, durKetuk * 1.6, 'sine', 0.08, 0.01);
+    } else if (suasanaAktif === 'tahun_baru') {
+      /* Semarak Tahun Baru: akor cerah + beat ringan + kilau bell */
+      if (i % 4 === 0) {
+        for (var tb = 0; tb < akor.length; tb++) mainNada(akor[tb], durKetuk * 2.0, 'triangle', 0.12, tb * 0.01);
+      }
+      if (i % 4 === 0) mainKetukan('kick', 0.20, 0);
+      if (i % 4 === 2) mainKetukan('rim', 0.10, 0);
+      if (i % 8 === 6) mainNada(akor[akor.length - 1] + 12, durKetuk * 1.5, 'sine', 0.09, 0);
     } else {
-      /* Pad & Rhodes panjang di malam hari */
+      /* MALAM PENENANG (19.00–05.59): pad Rhodes super lembut & menenangkan */
       if (i % 8 === 0) {
         for (var m = 0; m < akor.length; m++) {
-          mainNada(akor[m], durKetuk * 6.5, 'sine', 0.11, m * 0.03);
+          mainNada(akor[m], durKetuk * 7.2, 'sine', 0.10, m * 0.04);
         }
-      } else if (i % 4 === 2) {
-        mainNada(akor[(i / 2) % akor.length] + 12, durKetuk * 2.2, 'sine', 0.07, 0);
+      } else if (i % 8 === 4) {
+        mainNada(akor[1] + 12, durKetuk * 3.0, 'sine', 0.055, 0);
       }
     }
 
     /* Bas */
     var nadaBas = t.bas[i];
     if (nadaBas) {
-      mainNada(nadaBas, durKetuk * (suasanaAktif === 'malam' ? 3.2 : 1.7), 'sine', suasanaAktif === 'buka' ? 0.24 : 0.19, 0);
+      mainNada(nadaBas, durKetuk * (suasanaAktif === 'malam' ? 4.2 : 1.8), 'sine', suasanaAktif === 'malam' ? 0.14 : (suasanaAktif === 'buka' || suasanaAktif === 'cap_go_meh' ? 0.23 : 0.19), 0);
     }
 
     /* Melodi utama */
     var nadaMel = t.melodi[i];
     if (nadaMel) {
-      var warnaMel = suasanaAktif === 'buka' ? 'triangle' : 'sine';
-      var volMel = suasanaAktif === 'buka' ? 0.2 : suasanaAktif === 'pagi' ? 0.18 : 0.15;
-      mainNada(nadaMel, durKetuk * 1.85, warnaMel, volMel, 0.01);
-      if (suasanaAktif === 'pagi') {
-        /* Harmoni oktaf kalimba tipis */
-        mainNada(nadaMel + 12, durKetuk * 0.7, 'sine', 0.05, 0.015);
+      var warnaMel = (suasanaAktif === 'buka' || suasanaAktif === 'imlek' || suasanaAktif === 'cap_go_meh' || suasanaAktif === 'idulfitri') ? 'triangle' : 'sine';
+      var volMel = suasanaAktif === 'malam' ? 0.11 : (suasanaAktif === 'buka' || suasanaAktif === 'cap_go_meh' ? 0.2 : 0.17);
+      mainNada(nadaMel, durKetuk * (suasanaAktif === 'malam' ? 2.6 : 1.85), warnaMel, volMel, 0.01);
+      if (suasanaAktif === 'pagi' || suasanaAktif === 'natal' || suasanaAktif === 'tahun_baru') {
+        mainNada(nadaMel + 12, durKetuk * 0.85, 'sine', 0.06, 0.015);
       }
     }
 

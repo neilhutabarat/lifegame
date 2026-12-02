@@ -320,13 +320,36 @@
     var gr = cx.createLinearGradient(0, 0, 0, H * 0.75);
     gr.addColorStop(0, l[0]); gr.addColorStop(1, l[1]);
     cx.fillStyle = gr; cx.fillRect(0, 0, W, H);
+    /* P249 (Poin 7): cahaya horizon golden hour (pagi 05.30–07.30 & senja 16.50–18.45) */
+    var senjaF = (m >= 330 && m <= 450) ? Math.sin(((m - 330) / 120) * Math.PI)
+      : (m >= 1010 && m <= 1125) ? Math.sin(((m - 1010) / 115) * Math.PI) : 0;
+    if (senjaF > 0.05 && mendung < 0.7) {
+      var grHz = cx.createLinearGradient(0, H * 0.25, 0, H * 0.58);
+      grHz.addColorStop(0, 'rgba(255,155,75,0)');
+      grHz.addColorStop(0.6, 'rgba(255,148,78,' + (senjaF * 0.28 * (1 - mendung * 0.7)).toFixed(3) + ')');
+      grHz.addColorStop(1, 'rgba(255,190,115,' + (senjaF * 0.16 * (1 - mendung * 0.7)).toFixed(3) + ')');
+      cx.fillStyle = grHz; cx.fillRect(0, H * 0.25, W, H * 0.35);
+    }
     var gp = gelap(m);
     if (gp > 0.3 && mendung < 0.75) {
       var starVis = (gp - 0.3) * (1 - mendung * 0.85);
-      for (var i = 0; i < 42; i++) {
+      for (var i = 0; i < 48; i++) {
         var kel = 0.45 + 0.55 * Math.sin(t / 700 + i * 3.1);
         cx.fillStyle = 'rgba(255,255,240,' + (starVis * 0.92 * kel).toFixed(3) + ')';
         cx.fillRect(acak(i + 50) * W, acak(i + 90) * H * 0.48, (i % 5 === 0) ? 2.1 : 1.4, (i % 5 === 0) ? 2.1 : 1.4);
+      }
+      /* bintang jatuh halus sesekali di langit malam cerah */
+      if (gp > 0.65 && mendung < 0.3) {
+        var bjPhase = ((t / 9500) % 1);
+        if (bjPhase < 0.09) {
+          var pBj = bjPhase / 0.09;
+          var xBj = 40 + pBj * 180, yBj = 56 + pBj * 48;
+          var grBj = cx.createLinearGradient(xBj, yBj, xBj - 26, yBj - 8);
+          grBj.addColorStop(0, 'rgba(255,255,240,' + ((1 - pBj) * 0.85).toFixed(2) + ')');
+          grBj.addColorStop(1, 'rgba(255,255,240,0)');
+          cx.strokeStyle = grBj; cx.lineWidth = 1.4;
+          cx.beginPath(); cx.moveTo(xBj, yBj); cx.lineTo(xBj - 26, yBj - 8); cx.stroke();
+        }
       }
     }
     /* Matahari (05.45–18.15) dengan pencahayaan atmosfer realistis; Bulan (18.15–05.45) dengan fase & arah sabit astronomis nyata */
@@ -551,6 +574,30 @@
     grBahu.addColorStop(0, hujan ? '#2b3e28' : '#587c44');
     grBahu.addColorStop(1, hujan ? '#182416' : '#38542a');
     cx.fillStyle = grBahu; cx.fillRect(0, jalan + roadH + 5, W, H - (jalan + roadH + 5) + 120);
+    /* P249 (Poin 7): cahaya lampu jalan hangat di malam hari + kunang-kunang halus dekat bahu rumput */
+    var gpJ = gelap((s && s.menit) || 480);
+    if (gpJ > 0.32) {
+      cx.save();
+      var aLmp = Math.min(0.32, (gpJ - 0.3) * 0.45);
+      [68, 292].forEach(function (lx) {
+        var grLp = cx.createRadialGradient(lx, trotoar + 8, 2, lx, jalan + 22, 76);
+        grLp.addColorStop(0, 'rgba(255,222,140,' + aLmp.toFixed(3) + ')');
+        grLp.addColorStop(0.55, 'rgba(255,200,110,' + (aLmp * 0.35).toFixed(3) + ')');
+        grLp.addColorStop(1, 'rgba(255,200,110,0)');
+        cx.fillStyle = grLp;
+        cx.fillRect(lx - 76, trotoar - 12, 152, 110);
+      });
+      if (!hujan && gpJ > 0.5) {
+        for (var kf = 0; kf < 6; kf++) {
+          var kx = ((kf * 67 + Math.sin((t || 0) / 1400 + kf * 2.1) * 18) % W + W) % W;
+          var ky = jalan + roadH + 14 + (kf % 3) * 16 + Math.cos((t || 0) / 900 + kf) * 5;
+          var ka = 0.25 + 0.55 * Math.abs(Math.sin((t || 0) / 600 + kf * 1.9));
+          cx.fillStyle = 'rgba(253,230,138,' + ka.toFixed(2) + ')';
+          cx.beginPath(); cx.arc(kx, ky, 1.5, 0, Math.PI * 2); cx.fill();
+        }
+      }
+      cx.restore();
+    }
     /* efek pantulan basah & genangan cermin langit saat hujan */
     if (hujan) {
       var shim = 0.08 + 0.04 * Math.sin((t || 0) / 380);
@@ -6268,25 +6315,97 @@
       cx.fillStyle = 'rgba(255,240,170,' + (0.55 + 0.35 * Math.sin(t / 260 + j * 2)).toFixed(2) + ')'; cx.fillRect(x + sw - 2, yT + 19, 4, 8);
       if (malam) { var gr = cx.createRadialGradient(x + sw, yT + 23, 0, x + sw, yT + 23, 22); gr.addColorStop(0, 'rgba(255,220,120,.35)'); gr.addColorStop(1, 'rgba(255,220,120,0)'); cx.fillStyle = gr; cx.fillRect(x + sw - 22, yT, 44, 46); }
     }
+    /* Spanduk Ramadan terhias rapi di puncak jalan */
+    kotakBulat(W / 2 - 90, 169, 180, 20, 10, 'rgba(6,78,59,.86)');
+    cx.strokeStyle = 'rgba(250,204,21,.85)'; cx.lineWidth = 1;
+    cx.strokeRect(W / 2 - 88, 171, 176, 16);
+    cx.font = '800 10.5px "Nunito", system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillStyle = '#fef08a'; cx.fillText('🌙 Marhaban Ya Ramadan 🌙', W / 2, 179);
     cx.restore();
   }
-  /* suasana Hari Raya: H-5..H-1 (50% menjelang Lebaran), 2 hari Lebaran penuh (ketupat & lentera), Malam Natal, & Kembang Api Tahun Baru */
+  /* P249 (Poin 8): Parade animasi Naga/Liong & Barongsai realistis untuk perayaan Cap Go Meh */
+  function gambarParadeCapGoMeh(t) {
+    var yJalan = H - 315;
+    cx.save();
+    /* 1. Naga / Liong Emas-Merah meliuk melintasi jalan raya */
+    var xNaga = ((t * 0.048) % (W + 220)) - 110;
+    var segN = 14;
+    for (var sI = segN; sI >= 0; sI--) {
+      var sx = xNaga - sI * 9.5;
+      var sy = yJalan - 18 + Math.sin(t / 220 - sI * 0.55) * 10;
+      /* tiang pemegang naga */
+      if (sI % 4 === 0) {
+        cx.strokeStyle = '#78350f'; cx.lineWidth = 1.6;
+        cx.beginPath(); cx.moveTo(sx, sy + 5); cx.lineTo(sx, yJalan + 22); cx.stroke();
+      }
+      var radS = sI === 0 ? 10 : Math.max(4, 8.5 - sI * 0.25);
+      cx.fillStyle = sI % 2 === 0 ? '#dc2626' : '#f59e0b';
+      cx.beginPath(); cx.arc(sx, sy, radS, 0, Math.PI * 2); cx.fill();
+      cx.strokeStyle = '#fde047'; cx.lineWidth = 1.1; cx.stroke();
+      /* sisik / punggung naga */
+      if (sI > 0 && sI < segN) {
+        cx.fillStyle = '#fde047';
+        cx.beginPath(); cx.moveTo(sx - 2, sy - radS); cx.lineTo(sx, sy - radS - 4); cx.lineTo(sx + 2, sy - radS); cx.closePath(); cx.fill();
+      }
+    }
+    /* Kepala Naga detail: tanduk, mata menyala, kumis, mulut merah */
+    var hyN = yJalan - 18 + Math.sin(t / 220) * 10;
+    cx.fillStyle = '#b91c1c';
+    cx.beginPath(); cx.ellipse(xNaga + 5, hyN, 12, 9, 0, 0, Math.PI * 2); cx.fill();
+    cx.strokeStyle = '#facc15'; cx.lineWidth = 1.5; cx.stroke();
+    /* tanduk emas */
+    cx.strokeStyle = '#fde047'; cx.lineWidth = 2;
+    cx.beginPath(); cx.moveTo(xNaga, hyN - 7); cx.lineTo(xNaga - 5, hyN - 16); cx.moveTo(xNaga + 4, hyN - 8); cx.lineTo(xNaga + 2, hyN - 17); cx.stroke();
+    /* mata & kumis */
+    bulat(xNaga + 9, hyN - 3, 2.5, '#ffffff'); bulat(xNaga + 10, hyN - 3, 1.3, '#111827');
+    cx.strokeStyle = '#fef08a'; cx.lineWidth = 1;
+    cx.beginPath(); cx.moveTo(xNaga + 15, hyN + 1); cx.quadraticCurveTo(xNaga + 22, hyN - 3, xNaga + 25, hyN + 2); cx.stroke();
+    /* bola mutiara di depan naga */
+    var xpB = xNaga + 28, ypB = hyN - 6 + Math.sin(t / 180) * 5;
+    bulat(xpB, ypB, 4, '#fef08a');
+    cx.strokeStyle = '#ef4444'; cx.lineWidth = 1; cx.beginPath(); cx.arc(xpB, ypB, 4, 0, Math.PI * 2); cx.stroke();
+
+    /* 2. Barongsai (Lion Dance) melompat-lompat riang dari arah berlawanan */
+    var xBr = W + 70 - ((t * 0.036 + 160) % (W + 170));
+    var lompat = Math.abs(Math.sin(t / 190)) * 9;
+    var yBr = yJalan + 14 - lompat;
+    /* badan kain barongsai bergoyang + 2 pasang kaki penari */
+    cx.fillStyle = '#ea580c';
+    cx.beginPath(); cx.roundRect ? cx.roundRect(xBr + 6, yBr - 9, 26, 15, 6) : cx.fillRect(xBr + 6, yBr - 9, 26, 15); cx.fill();
+    cx.strokeStyle = '#fde047'; cx.lineWidth = 1.4; cx.strokeRect(xBr + 8, yBr - 7, 22, 11);
+    /* kaki penari merah-kuning */
+    var stepB = Math.sin(t / 140) * 3;
+    kotak(xBr + 9, yBr + 5, 4, 9 + stepB * 0.4, '#facc15'); kotak(xBr + 24, yBr + 5, 4, 9 - stepB * 0.4, '#facc15');
+    /* kepala Barongsai berbulu putih-emas, mata besar berkedip, mulut merah */
+    bulat(xBr, yBr - 5, 11, '#dc2626');
+    cx.strokeStyle = '#fef9c3'; cx.lineWidth = 2.4; cx.beginPath(); cx.arc(xBr, yBr - 5, 11, 0, Math.PI * 2); cx.stroke();
+    bulat(xBr - 4, yBr - 7, 3.2, '#ffffff'); bulat(xBr - 4.5, yBr - 7, 1.5, '#111827');
+    bulat(xBr + 2, yBr - 7, 3.2, '#ffffff'); bulat(xBr + 1.5, yBr - 7, 1.5, '#111827');
+    /* tanduk kecil & jambul barongsai */
+    bulat(xBr, yBr - 16, 3, '#facc15');
+    /* mulut buka-tutup */
+    var bukaMul = 2 + Math.abs(Math.sin(t / 220)) * 3;
+    kotak(xBr - 7, yBr - 1, 9, bukaMul, '#fef08a');
+    cx.restore();
+  }
+  /* suasana Hari Raya: Lebaran, Natal (23-31 Des), Tahun Baru (1-7 Jan), Imlek & Cap Go Meh Chinatown, Iduladha, Tahun Baru Islam, Nyepi, Waisak, 17 Agustus */
   function hiasHariRaya(s, t) {
     cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0);
     var m = s.menit % 1440, malam = m >= 1080 || m < 340;
-    if (s.lebaran === 1 || s.lebaran === 2) {
-      var penuh = s.lebaran === 2;
+    var ev = s.evVis || {};
+    var lebLvl = s.lebaran || ev.lebaran || 0;
+    if (lebLvl === 1 || lebLvl === 2) {
+      var penuh = lebLvl === 2;
       cx.save();
       /* tali hiasan ketupat & janur kuning */
-      cx.strokeStyle = penuh ? 'rgba(242,185,35,.8)' : 'rgba(130,180,70,.55)';
-      cx.lineWidth = penuh ? 2 : 1.3;
+      cx.strokeStyle = penuh ? 'rgba(242,185,35,.85)' : 'rgba(130,180,70,.55)';
+      cx.lineWidth = penuh ? 2.2 : 1.3;
       cx.beginPath(); cx.moveTo(0, 194); cx.quadraticCurveTo(W / 2, 212, W, 194); cx.stroke();
       var jmlK = penuh ? 7 : 4;
       for (var k = 0; k < jmlK; k++) {
         var xk = (W / (jmlK + 1)) * (k + 1), yk = 194 + Math.sin((xk / W) * Math.PI) * 9, swk = Math.sin(t / 650 + k * 1.1) * 3.5;
         cx.strokeStyle = 'rgba(200,175,60,.75)'; cx.lineWidth = 1;
         cx.beginPath(); cx.moveTo(xk, yk); cx.lineTo(xk + swk, yk + 11); cx.stroke();
-        /* bentuk ketupat wajik hijau-kuning */
         cx.save(); cx.translate(xk + swk, yk + 19); cx.rotate(Math.PI / 4);
         cx.fillStyle = k % 2 === 0 ? '#7cb342' : '#fbc02d';
         cx.fillRect(-6, -6, 12, 12);
@@ -6294,87 +6413,174 @@
         cx.strokeRect(-6, -6, 12, 12);
         cx.beginPath(); cx.moveTo(-6, 0); cx.lineTo(6, 0); cx.moveTo(0, -6); cx.lineTo(0, 6); cx.stroke();
         cx.restore();
-        /* pita ujung ketupat */
         cx.strokeStyle = '#d4e157'; cx.lineWidth = 1.2;
         cx.beginPath(); cx.moveTo(xk + swk, yk + 27); cx.lineTo(xk + swk - 3, yk + 33); cx.moveTo(xk + swk, yk + 27); cx.lineTo(xk + swk + 3, yk + 33); cx.stroke();
         if (penuh && malam) {
-          var grL = cx.createRadialGradient(xk + swk, yk + 19, 0, xk + swk, yk + 19, 20);
-          grL.addColorStop(0, 'rgba(255,235,120,.38)'); grL.addColorStop(1, 'rgba(255,235,120,0)');
-          cx.fillStyle = grL; cx.fillRect(xk + swk - 20, yk, 40, 40);
+          var grL = cx.createRadialGradient(xk + swk, yk + 19, 0, xk + swk, yk + 19, 22);
+          grL.addColorStop(0, 'rgba(255,235,120,.42)'); grL.addColorStop(1, 'rgba(255,235,120,0)');
+          cx.fillStyle = grL; cx.fillRect(xk + swk - 22, yk - 2, 44, 44);
         }
       }
       if (penuh) {
-        /* spanduk tipis Idulfitri di puncak langit */
-        kotakBulat(W / 2 - 92, 170, 184, 20, 10, 'rgba(13,92,70,.82)');
-        cx.strokeStyle = 'rgba(242,195,55,.85)'; cx.lineWidth = 1;
-        cx.strokeRect(W / 2 - 90, 172, 180, 16);
+        /* kilau keemasan halus merayakan Idulfitri */
+        for (var spI = 0; spI < 8; spI++) {
+          var sIx = 25 + spI * 44 + Math.sin(t / 800 + spI) * 8;
+          var sIy = 225 + Math.cos(t / 700 + spI * 1.4) * 14;
+          var sIa = 0.35 + 0.55 * Math.abs(Math.sin(t / 450 + spI));
+          bulat(sIx, sIy, 2, 'rgba(254,240,138,' + sIa.toFixed(2) + ')');
+        }
+        kotakBulat(W / 2 - 102, 168, 204, 21, 10, 'rgba(13,92,70,.88)');
+        cx.strokeStyle = 'rgba(242,195,55,.9)'; cx.lineWidth = 1;
+        cx.strokeRect(W / 2 - 100, 170, 200, 17);
         cx.font = '800 10.5px "Nunito", system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-        cx.fillStyle = '#fff5cc'; cx.fillText('✨ Selamat Hari Raya Idulfitri ✨', W / 2, 180);
+        cx.fillStyle = '#fff5cc'; cx.fillText('✨ Selamat Hari Raya Idulfitri ✨', W / 2, 178.5);
       }
       cx.restore();
     }
-    if (s.natal) {
+    if (s.natal || ev.natal) {
       cx.save();
-      cx.strokeStyle = 'rgba(40,95,55,.8)'; cx.lineWidth = 2.2;
+      cx.strokeStyle = 'rgba(40,95,55,.85)'; cx.lineWidth = 2.4;
       cx.beginPath(); cx.moveTo(0, 195); cx.quadraticCurveTo(W / 2, 210, W, 195); cx.stroke();
       var wrN = ['#ff5252', '#ffd740', '#40c4ff', '#69f0ae', '#ff80ab'];
       for (var ni = 0; ni < 11; ni++) {
         var xn = 16 + ni * 32.8, yn = 195 + Math.sin((xn / W) * Math.PI) * 8;
         var kedip = 0.5 + 0.5 * Math.sin(t / 320 + ni * 1.4);
-        cx.fillStyle = wrN[ni % wrN.length]; cx.globalAlpha = 0.45 + 0.55 * kedip;
-        cx.beginPath(); cx.arc(xn, yn + 4, 3.3, 0, Math.PI * 2); cx.fill();
+        cx.fillStyle = wrN[ni % wrN.length]; cx.globalAlpha = 0.5 + 0.5 * kedip;
+        cx.beginPath(); cx.arc(xn, yn + 4, 3.5, 0, Math.PI * 2); cx.fill();
         if (malam) {
-          var grN = cx.createRadialGradient(xn, yn + 4, 0, xn, yn + 4, 14);
+          var grN = cx.createRadialGradient(xn, yn + 4, 0, xn, yn + 4, 15);
           grN.addColorStop(0, wrN[ni % wrN.length]); grN.addColorStop(1, 'rgba(255,255,255,0)');
-          cx.globalAlpha = 0.25 * kedip; cx.fillStyle = grN; cx.fillRect(xn - 14, yn - 10, 28, 28);
+          cx.globalAlpha = 0.3 * kedip; cx.fillStyle = grN; cx.fillRect(xn - 15, yn - 11, 30, 30);
         }
       }
       cx.globalAlpha = 1;
+      /* Pohon Natal berlampu di tepi trotoar */
+      var pxN = 322, pyN = H - 365;
+      kotak(pxN - 3, pyN - 10, 6, 12, '#78350f');
+      cx.fillStyle = '#166534';
+      cx.beginPath(); cx.moveTo(pxN - 18, pyN - 8); cx.lineTo(pxN, pyN - 32); cx.lineTo(pxN + 18, pyN - 8); cx.closePath(); cx.fill();
+      cx.fillStyle = '#15803d';
+      cx.beginPath(); cx.moveTo(pxN - 14, pyN - 22); cx.lineTo(pxN, pyN - 44); cx.lineTo(pxN + 14, pyN - 22); cx.closePath(); cx.fill();
+      cx.fillStyle = '#22c55e';
+      cx.beginPath(); cx.moveTo(pxN - 10, pyN - 34); cx.lineTo(pxN, pyN - 52); cx.lineTo(pxN + 10, pyN - 34); cx.closePath(); cx.fill();
+      /* Bintang puncak & bola ornamen kelap-kelip */
+      bulat(pxN, pyN - 54, 4, '#fde047');
+      [[pxN - 6, pyN - 15, '#ef4444'], [pxN + 6, pyN - 16, '#facc15'], [pxN - 4, pyN - 28, '#38bdf8'], [pxN + 5, pyN - 29, '#f472b6'], [pxN, pyN - 39, '#fde047']].forEach(function (o, oi) {
+        cx.globalAlpha = 0.65 + 0.35 * Math.sin(t / 280 + oi * 1.3);
+        bulat(o[0], o[1], 2.2, o[2]);
+      });
+      cx.globalAlpha = 1;
+      /* Kotak kado di bawah pohon natal */
+      kotak(pxN - 14, pyN - 5, 8, 7, '#dc2626'); kotak(pxN - 11, pyN - 5, 2, 7, '#fde047');
+      kotak(pxN + 6, pyN - 4, 8, 6, '#2563eb'); kotak(pxN + 9, pyN - 4, 2, 6, '#ffffff');
+      /* Spanduk Natal */
+      kotakBulat(W / 2 - 88, 169, 176, 20, 10, 'rgba(20,83,45,.88)');
+      cx.strokeStyle = '#ef4444'; cx.lineWidth = 1; cx.strokeRect(W / 2 - 86, 171, 172, 16);
+      cx.font = '800 10.5px "Nunito", system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillStyle = '#fef08a'; cx.fillText('🎄 Selamat Hari Natal 🎄', W / 2, 179);
       cx.restore();
     }
-    if (s.tahunBaru) {
+    if (s.tahunBaru || ev.tahunBaru) {
       cx.save();
       var wrK = ['#ff5252', '#ffd740', '#40c4ff', '#ea80fc', '#69f0ae'];
-      for (var fi = 0; fi < 4; fi++) {
-        var siklus = ((t / 1400 + fi * 0.27) % 1);
-        var fx = 58 + fi * 82 + Math.sin(fi * 4.2) * 14;
-        var fy = 212 + (fi % 2) * 28;
-        var rad = 6 + siklus * 38, alpha = Math.max(0, 1 - Math.pow(siklus, 1.5));
-        cx.strokeStyle = wrK[fi % wrK.length]; cx.globalAlpha = alpha * 0.9; cx.lineWidth = 1.6;
-        for (var sp = 0; sp < 10; sp++) {
-          var ang = (sp / 10) * Math.PI * 2 + fi;
+      for (var fi = 0; fi < 5; fi++) {
+        var siklus = ((t / 1350 + fi * 0.21) % 1);
+        var fx = 42 + fi * 70 + Math.sin(fi * 4.2) * 14;
+        var fy = 208 + (fi % 2) * 28;
+        var rad = 6 + siklus * 40, alpha = Math.max(0, 1 - Math.pow(siklus, 1.4));
+        cx.strokeStyle = wrK[fi % wrK.length]; cx.globalAlpha = alpha * 0.92; cx.lineWidth = 1.7;
+        for (var sp = 0; sp < 12; sp++) {
+          var ang = (sp / 12) * Math.PI * 2 + fi;
           cx.beginPath();
-          cx.moveTo(fx + Math.cos(ang) * (rad * 0.45), fy + Math.sin(ang) * (rad * 0.45));
+          cx.moveTo(fx + Math.cos(ang) * (rad * 0.42), fy + Math.sin(ang) * (rad * 0.42));
           cx.lineTo(fx + Math.cos(ang) * rad, fy + Math.sin(ang) * rad);
           cx.stroke();
         }
       }
       cx.globalAlpha = 1;
+      kotakBulat(W / 2 - 86, 169, 172, 20, 10, 'rgba(30,58,138,.88)');
+      cx.strokeStyle = '#facc15'; cx.lineWidth = 1; cx.strokeRect(W / 2 - 84, 171, 168, 16);
+      cx.font = '800 10.5px "Nunito", system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillStyle = '#fef08a'; cx.fillText('🎆 Selamat Tahun Baru! 🎆', W / 2, 179);
       cx.restore();
     }
-    /* P84: Dekorasi Event Keagamaan & Kebudayaan Indonesia Lengkap (Imlek, Cap Go Meh, Nyepi, Waisak, Iduladha, 17 Agustus) */
-    var ev = s.evVis || {};
+    /* P84 + P249: Dekorasi Chinatown Imlek & Cap Go Meh lengkap (Gapura Paifang, Lampion Ganda, Kuplet, & Parade Naga+Barongsai!) */
     if (ev.imlek || ev.capgomeh) {
       cx.save();
-      cx.strokeStyle = 'rgba(185,28,28,.8)'; cx.lineWidth = 2;
-      cx.beginPath(); cx.moveTo(0, 194); cx.quadraticCurveTo(W / 2, 212, W, 194); cx.stroke();
-      for (var li = 0; li < 7; li++) {
-        var xl = 28 + li * 50.5, yl = 194 + Math.sin((xl / W) * Math.PI) * 9, swl = Math.sin(t / 600 + li) * 3.5;
+      /* Pilar & Atap Gapura Chinatown (Paifang) di sisi kiri & kanan layar */
+      [8, W - 20].forEach(function (gx, gi) {
+        kotak(gx, 210, 12, 165, '#991b1b');
+        kotak(gx + 2, 210, 2, 165, '#facc15');
+        /* atap melengkung pagoda merah-emas */
+        cx.fillStyle = '#b91c1c';
+        cx.beginPath();
+        cx.moveTo(gx - 8, 212); cx.quadraticCurveTo(gx + 6, 198, gx + 20, 212);
+        cx.lineTo(gx + 16, 218); cx.lineTo(gx - 4, 218); cx.closePath(); cx.fill();
+        cx.strokeStyle = '#facc15'; cx.lineWidth = 1.4; cx.stroke();
+        /* kuplet kertas merah vertical (Chunlian) */
+        kotak(gx + 1, 240, 10, 34, '#dc2626');
+        cx.strokeStyle = '#fde047'; cx.lineWidth = 0.8; cx.strokeRect(gx + 1.5, 240.5, 9, 33);
+        cx.font = 'bold 9px serif'; cx.fillStyle = '#fef08a'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+        cx.fillText(gi === 0 ? '福' : '春', gx + 6, 257);
+      });
+      /* Dua lapis tali lampion Chinatown penuh warna merah-emas */
+      cx.strokeStyle = 'rgba(185,28,28,.9)'; cx.lineWidth = 2.2;
+      cx.beginPath(); cx.moveTo(0, 192); cx.quadraticCurveTo(W / 2, 212, W, 192); cx.stroke();
+      cx.strokeStyle = 'rgba(250,204,21,.75)'; cx.lineWidth = 1.2;
+      cx.beginPath(); cx.moveTo(0, 206); cx.quadraticCurveTo(W / 2, 224, W, 206); cx.stroke();
+      for (var li = 0; li < 8; li++) {
+        var xl = 22 + li * 45, yl = 192 + Math.sin((xl / W) * Math.PI) * 10, swl = Math.sin(t / 580 + li * 0.9) * 3.8;
         cx.strokeStyle = '#facc15'; cx.lineWidth = 1.2;
         cx.beginPath(); cx.moveTo(xl, yl); cx.lineTo(xl + swl, yl + 10); cx.stroke();
         cx.fillStyle = '#dc2626';
-        cx.beginPath(); cx.ellipse(xl + swl, yl + 20, 8.5, 10, 0, 0, Math.PI * 2); cx.fill();
-        kotak(xl + swl - 5, yl + 9, 10, 3, '#facc15'); kotak(xl + swl - 5, yl + 29, 10, 3, '#facc15');
-        cx.strokeStyle = '#facc15'; cx.beginPath(); cx.moveTo(xl + swl, yl + 32); cx.lineTo(xl + swl, yl + 39); cx.stroke();
+        cx.beginPath(); cx.ellipse(xl + swl, yl + 21, 9, 10.5, 0, 0, Math.PI * 2); cx.fill();
+        cx.strokeStyle = 'rgba(250,204,21,.65)'; cx.lineWidth = 0.8;
+        cx.beginPath(); cx.ellipse(xl + swl, yl + 21, 4.5, 10.5, 0, 0, Math.PI * 2); cx.stroke();
+        kotak(xl + swl - 5.5, yl + 9.5, 11, 3, '#facc15'); kotak(xl + swl - 5.5, yl + 30, 11, 3, '#facc15');
+        cx.strokeStyle = '#facc15'; cx.beginPath(); cx.moveTo(xl + swl, yl + 33); cx.lineTo(xl + swl, yl + 42); cx.stroke();
         if (malam) {
-          var grIm = cx.createRadialGradient(xl + swl, yl + 20, 1, xl + swl, yl + 20, 22);
-          grIm.addColorStop(0, 'rgba(239,68,68,.42)'); grIm.addColorStop(1, 'rgba(239,68,68,0)');
-          cx.fillStyle = grIm; cx.fillRect(xl + swl - 22, yl, 44, 44);
+          var grIm = cx.createRadialGradient(xl + swl, yl + 21, 1, xl + swl, yl + 21, 26);
+          grIm.addColorStop(0, 'rgba(239,68,68,.50)'); grIm.addColorStop(0.5, 'rgba(250,204,21,.18)'); grIm.addColorStop(1, 'rgba(239,68,68,0)');
+          cx.fillStyle = grIm; cx.fillRect(xl + swl - 26, yl - 4, 52, 52);
         }
       }
-      kotakBulat(W / 2 - 92, 169, 184, 20, 10, 'rgba(153,27,27,.86)');
+      /* Percikan petasan / kembang api merah-emas khas Imlek */
+      for (var pi = 0; pi < 2; pi++) {
+        var pCyc = ((t / 1700 + pi * 0.5) % 1);
+        var pxI = 95 + pi * 170, pyI = 222 + pi * 12;
+        var rP = 4 + pCyc * 24, aP = Math.max(0, 1 - pCyc * 1.3);
+        cx.strokeStyle = pi === 0 ? '#fde047' : '#ef4444'; cx.globalAlpha = aP * 0.8; cx.lineWidth = 1.4;
+        for (var ps = 0; ps < 8; ps++) {
+          var pa = (ps / 8) * Math.PI * 2;
+          cx.beginPath(); cx.moveTo(pxI + Math.cos(pa) * rP * 0.4, pyI + Math.sin(pa) * rP * 0.4); cx.lineTo(pxI + Math.cos(pa) * rP, pyI + Math.sin(pa) * rP); cx.stroke();
+        }
+      }
+      cx.globalAlpha = 1;
+      kotakBulat(W / 2 - 96, 168, 192, 21, 10, 'rgba(153,27,27,.92)');
+      cx.strokeStyle = '#facc15'; cx.lineWidth = 1.2; cx.strokeRect(W / 2 - 94, 170, 188, 17);
       cx.font = '800 10.5px "Nunito", system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-      cx.fillStyle = '#fef08a'; cx.fillText(ev.capgomeh ? '🐉 Selamat Cap Go Meh 🐉' : '🏮 Gong Xi Fa Cai · Imlek 🏮', W / 2, 179);
+      cx.fillStyle = '#fef08a'; cx.fillText(ev.capgomeh ? '🐉 Cap Go Meh · Barongsai & Naga 🐉' : '🏮 Gong Xi Fa Cai · Chinatown 🏮', W / 2, 178.5);
+      cx.restore();
+      /* Khusus Cap Go Meh: Parade animasi Naga/Liong & Barongsai hidup di jalanan! */
+      if (ev.capgomeh) gambarParadeCapGoMeh(t);
+    }
+    if (ev.tahunBaruIslam) {
+      cx.save();
+      cx.strokeStyle = 'rgba(16,185,129,.75)'; cx.lineWidth = 1.8;
+      cx.beginPath(); cx.moveTo(0, 195); cx.quadraticCurveTo(W / 2, 211, W, 195); cx.stroke();
+      for (var mi = 0; mi < 6; mi++) {
+        var xmI = 34 + mi * 58, ymI = 195 + Math.sin((xmI / W) * Math.PI) * 8;
+        bulat(xmI, ymI + 12, 6, mi % 2 === 0 ? '#10b981' : '#facc15');
+        if (malam) {
+          var grM1 = cx.createRadialGradient(xmI, ymI + 12, 1, xmI, ymI + 12, 18);
+          grM1.addColorStop(0, 'rgba(250,204,21,.4)'); grM1.addColorStop(1, 'rgba(250,204,21,0)');
+          cx.fillStyle = grM1; cx.fillRect(xmI - 18, ymI - 6, 36, 36);
+        }
+      }
+      kotakBulat(W / 2 - 96, 169, 192, 20, 10, 'rgba(6,78,59,.88)');
+      cx.strokeStyle = '#facc15'; cx.lineWidth = 1; cx.strokeRect(W / 2 - 94, 171, 188, 16);
+      cx.font = '800 10.5px "Nunito", system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillStyle = '#fef08a'; cx.fillText('🌙 Tahun Baru Islam 1 Muharram 🌙', W / 2, 179);
       cx.restore();
     }
     if (ev.agustus17) {
@@ -6455,8 +6661,10 @@
     if (!s.hbAnim && cx) {
       try {
         gambarAtmosferCuaca(s);
-        if (s.ramadan) hiasRamadan(s, t);
-        if (s.lebaran || s.natal || s.tahunBaru) hiasHariRaya(s, t);
+        if (s.posisi !== 'kos' && !s.latarAwal) {
+          if (s.ramadan) hiasRamadan(s, t);
+          if (s.lebaran || s.natal || s.tahunBaru || (s.evVis && s.evVis.label)) hiasHariRaya(s, t);
+        }
       } catch (e3) {
         pulihKanvas();
         if (_errGambar++ < 3 && window.console) console.error('atmosfer error:', e3 && e3.stack ? e3.stack : e3);

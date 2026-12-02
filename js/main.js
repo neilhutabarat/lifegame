@@ -697,9 +697,23 @@
 
   /* ---------- alur hari ---------- */
   function suasanaMusik(S) {
-    if (KAL.apakahMalamTakbiran && KAL.apakahMalamTakbiran(S.hari, S.menit)) return 'takbiran';
-    if (KAL.apakahRamadan && KAL.apakahRamadan(S.hari) > 0) return 'ramadan';
-    return S.fase === 'buka' ? 'buka' : S.fase === 'malam' ? 'malam' : 'pagi';
+    if (!S) return 'pagi';
+    var m = Math.floor(S.menit || 480) % 1440;
+    if (KAL.apakahMalamTakbiran && KAL.apakahMalamTakbiran(S.hari, m)) return 'takbiran';
+    var ev = KAL.eventVisual ? KAL.eventVisual(S.hari, m) : null;
+    if (ev) {
+      if (ev.lebaran === 2) return 'idulfitri';
+      if (ev.iduladha) return 'iduladha';
+      if (ev.tahunBaruIslam) return 'tahun_baru_islam';
+      if (ev.capgomeh) return 'cap_go_meh';
+      if (ev.imlek) return 'imlek';
+      if (ev.tahunBaru) return 'tahun_baru';
+      if (ev.natal) return 'natal';
+      if (ev.ramadan) return 'ramadan';
+    }
+    /* P249 (Poin 8): 19.00–05.59 backsound malam penenang; 06.00–18.59 balik ke backsound utama */
+    if (m >= 1140 || m < 360) return 'malam';
+    return S.fase === 'buka' ? 'buka' : 'pagi';
   }
   function bukaKedai(otomatis) {
     if (S.fase === 'buka') return;
