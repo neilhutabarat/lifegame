@@ -333,6 +333,17 @@
       drlBar: [173, 44, 16, 3], tail: [9, 24, 5, 28], mirror: [152, 39], handles: [[110, 47], [134, 47]],
       drvX: 138, drvY: 35, paxX: 74
     },
+    /* P257 (Poin 9): Bus Besar SHD / Executive / DAMRI / Pariwisata — bodi coach tinggi, jendela panoramik, bagasi bawah, LED rute, & avatar supir terlihat di kabin depan */
+    bus_coach: {
+      body: 'M 4,67 L 4,10 C 4,6 10,5 18,5 L 180,5 C 188,5 193,9 195,18 L 196,65 C 196,67 194,68 190,68 L 8,68 C 5,68 4,67 4,67 Z',
+      glass: 'M 10,36 L 10,12 L 188,12 L 192,36 Z',
+      pillars: [[42, 12, 3, 24], [76, 12, 3, 24], [110, 12, 3, 24], [144, 12, 3, 24], [170, 12, 3, 24]],
+      crease: 'M 8,42 L 192,42',
+      chassis: [58, 49, 86, 17],
+      wb: 42, wf: 162, wy: 70, wr: 12.5, rim: 'alloy10', chromeWin: true,
+      head: [189, 50, 7, 6], tail: [4, 46, 4, 14], bumperF: [184, 60, 12, 8], mirror: [195, 20], handles: [[176, 44]],
+      drvX: 181, drvY: 31, paxX: 128
+    },
     /* Alphard / Vellfire / Lexus LM: VIP luxury van dengan pilar B bersirip & krom */
     luxvan: {
       body: 'M 9,68 L 9,13 C 16,11 128,11 142,14 L 168,36 L 188,41 C 191,45 191,58 188,68 Z',
@@ -413,7 +424,11 @@
     omoda5:     { a: 'coupe_suv',    w: '#cbd5e1', roof: '#18181b', caliper: '#ef4444' },
     omoda_e5:   { a: 'coupe_suv',    w: '#10b981', roof: '#0f172a', rim: 'aero', ev: true },
     mazda3:     { a: 'brio',         w: '#991b1b', rim: 'alloy10' },
-    konaev20:   { a: 'compact_suv',  w: '#f8fafc', roof: '#1e293b', rim: 'aero', ev: true }
+    konaev20:   { a: 'compact_suv',  w: '#f8fafc', roof: '#1e293b', rim: 'aero', ev: true },
+    /* P257 (Poin 9): 3 Armada Bus Resmi PO Kalimantan */
+    bus_damri:      { a: 'bus_coach', w: '#1d4ed8', roof: '#f8fafc', caliper: '#facc15' },
+    bus_borneo:     { a: 'bus_coach', w: '#b91c1c', roof: '#111827', caliper: '#f59e0b' },
+    bus_pariwisata: { a: 'bus_coach', w: '#0f766e', roof: '#fef3c7', caliper: '#38bdf8' }
   };
 
   /* P137: ciri khas tiap model populer (lampu depan/belakang, cladding, fender flare) */

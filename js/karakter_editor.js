@@ -1,14 +1,12 @@
-/* js/karakter_editor.js — Katalog 30 gaya (Rambut, Mata, Alis, Hidung, Mulut), 4 bentuk tubuh, & palet warna kulit Asia–Hitam Legam */
+/* js/karakter_editor.js — Katalog 30+ gaya (Rambut, Mata, Alis, Hidung, Mulut), 4 bentuk tubuh, & palet warna kulit cerah natural Asia */
 (function (g) {
   'use strict';
   var KULIT = [
-    { id: 'putih', nama: 'Putih Cerah', hex: '#fff5ec', mid: '#fae6d6', bayang: '#e6c5b0' },
-    { id: 'putih_asia', nama: 'Putih Gading', hex: '#fcecd9', mid: '#f5dcc4', bayang: '#dfbaa0' },
-    { id: 'kuning_langsat', nama: 'Kuning Langsat', hex: '#f4d5b2', mid: '#eac298', bayang: '#cfa074' },
-    { id: 'sawo_terang', nama: 'Sawo Cerah', hex: '#e5b890', mid: '#d7a47a', bayang: '#b88258' },
-    { id: 'sawo_matang', nama: 'Sawo Matang', hex: '#ce956a', mid: '#bd8257', bayang: '#9c633b' },
-    { id: 'eksotis', nama: 'Eksotis Hangat', hex: '#b4784e', mid: '#a0653d', bayang: '#7e4a28' },
-    { id: 'cokelat_manis', nama: 'Cokelat Manis', hex: '#945d3b', mid: '#804d2e', bayang: '#61371d' }
+    { id: 'putih', nama: 'Putih Cerah', hex: '#fff6ef', mid: '#fae9dc', bayang: '#e8cbb8' },
+    { id: 'putih_asia', nama: 'Putih Gading', hex: '#fdf0e4', mid: '#f7e2d0', bayang: '#e2c2aa' },
+    { id: 'putih_merona', nama: 'Putih Merona', hex: '#fff2ee', mid: '#fbe2db', bayang: '#e5bfb6' },
+    { id: 'kuning_langsat', nama: 'Kuning Langsat', hex: '#f9e3cb', mid: '#f0d3b6', bayang: '#d8b392' },
+    { id: 'cerah_hangat', nama: 'Cerah Hangat', hex: '#f4d8bc', mid: '#e8c6a4', bayang: '#cda682' }
   ];
 
   var WARNA_RAMBUT = [
@@ -155,22 +153,34 @@
   ];
 
   var PRESET = [
-    { nama: 'Imut Kuncir', tubuh: 'normal', kulit: 'putih_asia', warnaRambut: 'hitam', warnaMata: 'espresso', rambut: 0, mata: 0, alis: 0, hidung: 0, mulut: 0 },
-    { nama: 'Elegan Dewasa', tubuh: 'sexy', kulit: 'kuning_langsat', warnaRambut: 'cokelat_tua', warnaMata: 'hazel', rambut: 26, mata: 12, alis: 3, hidung: 1, mulut: 5 },
-    { nama: 'Sporty Atletis', tubuh: 'atletis', kulit: 'sawo_terang', warnaRambut: 'chestnut', warnaMata: 'amber', rambut: 21, mata: 5, alis: 4, hidung: 3, mulut: 4 },
-    { nama: 'Chubby Manis', tubuh: 'gendut', kulit: 'sawo_matang', warnaRambut: 'karamel', warnaMata: 'espresso', rambut: 10, mata: 4, alis: 1, hidung: 2, mulut: 7 },
-    { nama: 'Eksotis Anggun', tubuh: 'sexy', kulit: 'sawo_matang', warnaRambut: 'hitam', warnaMata: 'hazel', rambut: 34, mata: 18, alis: 2, hidung: 8, mulut: 19 }
+    { nama: 'Imut Kuncir', tubuh: 'normal', kulit: 'putih', warnaRambut: 'hitam', warnaMata: 'espresso', rambut: 0, mata: 0, alis: 0, hidung: 0, mulut: 0 },
+    { nama: 'Elegan Dewasa', tubuh: 'sexy', kulit: 'putih_asia', warnaRambut: 'cokelat_tua', warnaMata: 'hazel', rambut: 26, mata: 12, alis: 3, hidung: 1, mulut: 5 },
+    { nama: 'Sporty Atletis', tubuh: 'atletis', kulit: 'kuning_langsat', warnaRambut: 'chestnut', warnaMata: 'amber', rambut: 21, mata: 5, alis: 4, hidung: 3, mulut: 4 },
+    { nama: 'Chubby Manis', tubuh: 'gendut', kulit: 'putih_merona', warnaRambut: 'karamel', warnaMata: 'espresso', rambut: 10, mata: 4, alis: 1, hidung: 2, mulut: 7 },
+    { nama: 'Anggun Natural', tubuh: 'sexy', kulit: 'cerah_hangat', warnaRambut: 'hitam', warnaMata: 'hazel', rambut: 34, mata: 18, alis: 2, hidung: 8, mulut: 19 }
   ];
 
-  var ALIAS_KULIT = { kuning: 'kuning_langsat', cerah: 'putih', sawo: 'sawo_matang', cokelat_eksotis: 'eksotis', cokelat_gelap: 'cokelat_manis', hitam_legam: 'cokelat_manis', gelap: 'cokelat_manis' };
+  var ALIAS_KULIT = {
+    kuning: 'kuning_langsat', cerah: 'putih', sawo: 'cerah_hangat', sawo_terang: 'cerah_hangat',
+    sawo_matang: 'kuning_langsat', eksotis: 'cerah_hangat', cokelat_manis: 'cerah_hangat',
+    cokelat_eksotis: 'cerah_hangat', cokelat_gelap: 'kuning_langsat', hitam_legam: 'kuning_langsat',
+    gelap: 'kuning_langsat', coklat: 'cerah_hangat'
+  };
   var ALIAS_WR = { coklatTua: 'cokelat_tua', coklat: 'chestnut', merah: 'merah_marun', abu: 'abu_perak' };
+  var MAP_MATA_STR = { cerah: 0, lembut: 2, sipit: 3, bulat: 4, tajam: 5, sayu: 6, kacamata: 1 };
+  var MAP_ALIS_STR = { lengkung: 0, lurus: 1, tebal: 2, tipis: 3, tegas: 4 };
+  var MAP_MULUT_STR = { senyum: 0, lebar: 1, kalem: 3, smirk: 4, mungil: 6 };
   var RAMBUT_CEWEK_STR = { panjang: 1, gelombang: 1, bob: 1, sebahu: 1, kuncir: 1, poni: 1, hijab: 1, wolfcut: 1, hime: 1, twintail: 1, kepang: 1, bun: 1 };
   function cari(arr, id, aliasMap) {
     var q = (aliasMap && aliasMap[id]) ? aliasMap[id] : id;
     for (var i = 0; i < arr.length; i++) if (arr[i].id === q) return arr[i];
     return arr[0];
   }
-  function clamp30(v) { var n = parseInt(v, 10); return isNaN(n) ? 0 : Math.max(0, Math.min(29, n)); }
+  function clamp30(v, strMap) {
+    if (typeof v === 'string' && strMap && strMap[v] != null) return strMap[v];
+    var n = parseInt(v, 10);
+    return isNaN(n) ? 0 : Math.max(0, Math.min(29, n));
+  }
   function clampRambut(v, isBoy) {
     var maxN = isBoy ? (NAMA_RAMBUT_COWOK.length - 1) : (NAMA_RAMBUT.length - 1);
     var n = parseInt(v, 10);
@@ -182,19 +192,27 @@
     var rambutVal = (!isBoy && typeof tp.rambut === 'string' && RAMBUT_CEWEK_STR[tp.rambut])
       ? tp.rambut
       : (isBoy && typeof tp.rambut === 'string' && isNaN(parseInt(tp.rambut, 10)) ? tp.rambut : clampRambut(tp.rambut, isBoy));
+    var klObj = cari(KULIT, tp.kulit, ALIAS_KULIT);
+    var wrObj = cari(WARNA_RAMBUT, tp.warnaRambut, ALIAS_WR);
+    var wmObj = cari(WARNA_MATA, tp.warnaMata);
     return {
       tubuh: cari(TUBUH, tp.tubuh).id,
-      kulit: cari(KULIT, tp.kulit, ALIAS_KULIT).id,
-      warnaRambut: cari(WARNA_RAMBUT, tp.warnaRambut, ALIAS_WR).id,
+      kulit: klObj.id,
+      kulitHex: klObj.hex,
+      kulitBayang: klObj.bayang,
+      warnaRambut: wrObj.id,
+      rambutHex: wrObj.hex,
+      rambutKilau: wrObj.hi,
       warnaHijab: cari(WARNA_HIJAB, tp.warnaHijab).id,
-      warnaMata: cari(WARNA_MATA, tp.warnaMata).id,
+      warnaMata: wmObj.id,
+      mataHex: wmObj.mid,
       bentukWajah: cari(BENTUK_WAJAH, tp.bentukWajah).id,
       detailWajah: cari(DETAIL_WAJAH, tp.detailWajah).id,
       rambut: rambutVal,
-      mata: clamp30(tp.mata),
-      alis: clamp30(tp.alis),
+      mata: clamp30(tp.mata, MAP_MATA_STR),
+      alis: clamp30(tp.alis, MAP_ALIS_STR),
       hidung: clamp30(tp.hidung),
-      mulut: clamp30(tp.mulut),
+      mulut: clamp30(tp.mulut, MAP_MULUT_STR),
       atasan: tp.atasan || 'none',
       bawahan: tp.bawahan || 'none',
       ekstraCm: Number(tp.ekstraCm) || 0
@@ -204,18 +222,18 @@
     function pk(a) { return a[Math.floor(Math.random() * a.length)].id; }
     var isBoy = gender === 'cowok';
     var detPool = DETAIL_WAJAH.filter(function (d) { return d.gender === 'all' || (isBoy && d.gender === 'cowok'); });
-    return {
+    return normalisasi({
       tubuh: pk(TUBUH), kulit: pk(KULIT), warnaRambut: pk(WARNA_RAMBUT), warnaHijab: pk(WARNA_HIJAB),
-      warnaMata: pk(WARNA_MATA), bentukWajah: pk(BENTUK_WAJAH), detailWajah: Math.random() < 0.55 ? 'polos' : pk(detPool),
+      warnaMata: pk(WARNA_MATA), bentukWajah: pk(BENTUK_WAJAH), detailWajah: Math.random() < 0.65 ? 'polos' : pk(detPool),
       rambut: Math.floor(Math.random() * (isBoy ? NAMA_RAMBUT_COWOK.length : NAMA_RAMBUT.length)),
       mata: Math.floor(Math.random() * 30), alis: Math.floor(Math.random() * 30),
       hidung: Math.floor(Math.random() * 30), mulut: Math.floor(Math.random() * 30),
       atasan: 'none', bawahan: 'none'
-    };
+    }, gender);
   }
 
   g.KK_KARAKTER_ED = {
-    KULIT: KULIT, WARNA_RAMBUT: WARNA_RAMBUT, WARNA_HIJAB: WARNA_HIJAB, WARNA_MATA: WARNA_MATA, TUBUH: TUBUH,
+    KULIT: KULIT, ALIAS_KULIT: ALIAS_KULIT, WARNA_RAMBUT: WARNA_RAMBUT, WARNA_HIJAB: WARNA_HIJAB, WARNA_MATA: WARNA_MATA, TUBUH: TUBUH,
     BENTUK_WAJAH: BENTUK_WAJAH, DETAIL_WAJAH: DETAIL_WAJAH,
     NAMA_RAMBUT: NAMA_RAMBUT, NAMA_RAMBUT_COWOK: NAMA_RAMBUT_COWOK, NAMA_MATA: NAMA_MATA, NAMA_ALIS: NAMA_ALIS, NAMA_HIDUNG: NAMA_HIDUNG, NAMA_MULUT: NAMA_MULUT,
     PRESET: PRESET, cari: cari, normalisasi: normalisasi, acak: acak

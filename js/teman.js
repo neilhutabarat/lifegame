@@ -20,7 +20,7 @@
     'Suka traveling antarkota & foto pemandangan jalanan.',
     'Lagi cari teman diskusi bisnis, karir, atau sekadar ngopi bareng.'
   ];
-  var KULIT_OPSI = ['putih', 'kuning', 'sawo', 'cokelat'];
+  var KULIT_OPSI = ['putih', 'putih_asia', 'putih_merona', 'kuning_langsat', 'cerah_hangat'];
   var RAMBUT_CWK = ['panjang', 'gelombang', 'bob', 'kuncir', 'poni', 'hijab'];
   var RAMBUT_LKI = ['rapi', 'undercut', 'crew', 'buzz', 'pompadour', 'spiky', 'sidepart'];
   var WARNA_RAMBUT_OPSI = ['hitam', 'cokelat_tua', 'cokelat'];
@@ -61,12 +61,14 @@
     if (!x) return;
     if (typeof x.hb !== 'number' || isNaN(x.hb)) x.hb = 30;
     if (typeof x.perasaan !== 'number' || isNaN(x.perasaan)) x.perasaan = x.hubungan || 40;
-    /* P85 (Fix #2): Sinkronisasi ketat gender & avatar agar nama cowok TIDAK PERNAH memakai avatar cewek (atau sebaliknya) */
+    /* P85 + P257: Sinkronisasi gender & avatar — hormati _wajahEditUser agar hasil edit wajah NPC tidak pernah tertimpa ulang! */
     if (x.npcId && g.KK_NPC_POOL && g.KK_NPC_POOL.byId) {
       var refNpc = g.KK_NPC_POOL.byId(x.npcId);
       if (refNpc) {
         x.gender = refNpc.gender;
-        x.tampilan = refNpc.tampilan;
+        if (!x._wajahEditUser && (!x.tampilan || !x.tampilan._editUser)) {
+          x.tampilan = JSON.parse(JSON.stringify(refNpc.tampilan));
+        }
         if (!x.nama) x.nama = refNpc.nama;
       }
     } else if (x.npcId && /^npc_m_/.test(x.npcId)) {
@@ -78,6 +80,14 @@
       var nmDepan = String(x.nama || '').split(' ')[0];
       if (NAMA_L.indexOf(nmDepan) >= 0) x.gender = 'cowok';
       else x.gender = 'cewek';
+    }
+    if (x.tampilan && g.KK_KARAKTER_ED && g.KK_KARAKTER_ED.normalisasi) {
+      var edN = g.KK_KARAKTER_ED.normalisasi(x.tampilan, x.gender);
+      if (x.tampilan.warnaBaju) edN.warnaBaju = x.tampilan.warnaBaju;
+      if (x.tampilan.warnaCelana) edN.warnaCelana = x.tampilan.warnaCelana;
+      if (x.tampilan._editUser) edN._editUser = true;
+      if (x.tampilan._v) edN._v = x.tampilan._v;
+      x.tampilan = edN;
     }
     if (x.tampilan && x.gender === 'cowok' && /panjang|gelombang|bob|kuncir|poni|hijab|twintail|kepang|bun|sebahu|hime|wolfcut|gondrong|shaggy|ikal|belah_tengah/.test(String(x.tampilan.rambut || ''))) {
       x.tampilan.rambut = 'undercut';

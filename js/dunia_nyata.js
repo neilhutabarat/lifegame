@@ -599,35 +599,37 @@
     }
     var faktorLubang = (mdObj && mdObj.aus) ? mdObj.aus : 1.0;
     var adaShockModif = !!(k.modif && k.modif.shock);
-    /* P253 (Poin 5): Kekotoran permanen bertahap untuk MOTOR, MOBIL, & TRUK (sampai dicuci!).
-       - Jalan aspal kering: berdebu bertahap;
-       - Hujan di jalan aspal: membuat motor & mobil/truk cepat kotor cipratan air jalanan;
-       - Jalan rusak/tanah berlumpur: langsung berlumpur coklat tebal secara nyata! */
+    /* P257 (Poin 8): Kendaraan kotor MURNI berdasarkan kondisi jalan & cuaca (bukan pemakaian di aspal kering mulus!):
+       - Aspal kering (mulus/kota/tol/pesisir/perbukitan) tanpa hujan = 0 kotoran!
+       - Hujan = cipratan air jalanan bikin motor & mobil/truk kotor;
+       - Jalan bergelombang kering = debu tipis;
+       - Jalan rusak/tanah = berlumpur coklat tebal secara nyata! */
     var kodeMd = (mdObj && mdObj.kode) || (typeof medan === 'string' ? medan : 'kota');
     var hujanSkrg = !!(g.KK_DUNIA && g.KK_DUNIA.hujanSekarang && g.KK_DUNIA.hujanSekarang(S)) || S.cuaca === 'hujan';
-    var kotorPerKm = { tanah: 0.34, rusak: 0.14, bergelombang: 0.055, perbukitan: 0.032, pesisir: 0.018, mulus: 0.012, kota: 0.008, tol: 0.006 }[kodeMd] || 0.012;
+    var kotorPerKm = { tanah: 0.34, rusak: 0.14, bergelombang: 0.032, perbukitan: 0, pesisir: 0, mulus: 0, kota: 0, tol: 0 }[kodeMd] || 0;
     var bonusInstan = 0;
     if (kodeMd === 'tanah') {
       kotorPerKm *= hujanSkrg ? 2.1 : 1.35;
-      bonusInstan = hujanSkrg ? 2.4 : 1.1; /* jalan tanah berlumpur langsung bikin kotor nyata */
+      bonusInstan = hujanSkrg ? 2.4 : 1.1;
     } else if (kodeMd === 'rusak') {
-      kotorPerKm *= hujanSkrg ? 1.9 : 1.15;
-      bonusInstan = hujanSkrg ? 1.4 : 0.45;
+      kotorPerKm *= hujanSkrg ? 1.8 : 1.1;
+      bonusInstan = hujanSkrg ? 1.2 : 0.4;
     } else if (hujanSkrg) {
-      /* Hujan di aspal mulus sekalipun membuat motor cepat kotor & mobil ikut kotor cipratan aspal basah */
-      kotorPerKm = Math.max(kotorPerKm, mode === 'motor' ? 0.15 : 0.095);
-      bonusInstan = mode === 'motor' ? 0.95 : 0.5;
+      kotorPerKm = mode === 'motor' ? 0.14 : 0.09;
+      bonusInstan = mode === 'motor' ? 0.85 : 0.45;
     }
     var tambahKtr = km * kotorPerKm + bonusInstan;
-    k.kotor = Math.min(10, Math.round(((k.kotor || 0) + tambahKtr) * 100) / 100);
-    if (kodeMd === 'tanah' || (kodeMd === 'rusak' && hujanSkrg) || k.kotor >= 6.5) k.jenisKotor = 'lumpur';
-    else if (hujanSkrg) k.jenisKotor = k.jenisKotor === 'lumpur' ? 'lumpur' : 'hujan';
-    else if (!k.jenisKotor) k.jenisKotor = 'debu';
-    /* Ikut kotori truk distributor bila sedang dinas truk */
-    if (mode !== 'truk' && S.distrib && S.distrib.truk && S.transit && S.transit.ke === 'distrib') {
-      var tk = S.distrib.truk;
-      tk.kotor = Math.min(10, Math.round(((tk.kotor || 0) + tambahKtr * 1.15) * 100) / 100);
-      tk.jenisKotor = (kodeMd === 'tanah' || (kodeMd === 'rusak' && hujanSkrg) || tk.kotor >= 6) ? 'lumpur' : (hujanSkrg ? 'hujan' : (tk.jenisKotor || 'debu'));
+    if (tambahKtr > 0) {
+      k.kotor = Math.min(10, Math.round(((k.kotor || 0) + tambahKtr) * 100) / 100);
+      if (kodeMd === 'tanah' || (kodeMd === 'rusak' && hujanSkrg) || k.kotor >= 6.5) k.jenisKotor = 'lumpur';
+      else if (hujanSkrg) k.jenisKotor = k.jenisKotor === 'lumpur' ? 'lumpur' : 'hujan';
+      else if (!k.jenisKotor) k.jenisKotor = 'debu';
+      /* Ikut kotori truk distributor bila sedang dinas truk di jalan kotor/hujan */
+      if (mode !== 'truk' && S.distrib && S.distrib.truk && S.transit && S.transit.ke === 'distrib') {
+        var tk = S.distrib.truk;
+        tk.kotor = Math.min(10, Math.round(((tk.kotor || 0) + tambahKtr * 1.15) * 100) / 100);
+        tk.jenisKotor = (kodeMd === 'tanah' || (kodeMd === 'rusak' && hujanSkrg) || tk.kotor >= 6) ? 'lumpur' : (hujanSkrg ? 'hujan' : (tk.jenisKotor || 'debu'));
+      }
     }
     k.suspensi = Math.max(0, Math.round(((k.suspensi == null ? 100 : k.suspensi) - km * 0.0045 * faktorLubang * (adaShockModif ? 0.45 : 1)) * 10) / 10);
     k.aki = Math.max(0, Math.round(((k.aki == null ? 100 : k.aki) - km * 0.002) * 10) / 10);

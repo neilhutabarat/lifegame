@@ -92,13 +92,11 @@
   ];
 
   var KULIT_PAL = [
-    { id: 'putih', hex: '#fff5ec', bayang: '#e6c5b0' },
-    { id: 'putih_asia', hex: '#fcecd9', bayang: '#dfbaa0' },
-    { id: 'kuning_langsat', hex: '#f4d5b2', bayang: '#cfa074' },
-    { id: 'sawo_terang', hex: '#e5b890', bayang: '#b88258' },
-    { id: 'sawo_matang', hex: '#ce956a', bayang: '#9c633b' },
-    { id: 'eksotis', hex: '#b4784e', bayang: '#7e4a28' },
-    { id: 'cokelat_manis', hex: '#945d3b', bayang: '#61371d' }
+    { id: 'putih', hex: '#fff6ef', bayang: '#e8cbb8' },
+    { id: 'putih_asia', hex: '#fdf0e4', bayang: '#e2c2aa' },
+    { id: 'putih_merona', hex: '#fff2ee', bayang: '#e5bfb6' },
+    { id: 'kuning_langsat', hex: '#f9e3cb', bayang: '#d8b392' },
+    { id: 'cerah_hangat', hex: '#f4d8bc', bayang: '#cda682' }
   ];
   var RAMBUT_WARNA = [
     { id: 'hitam', hex: '#1b1824', kilau: '#463f56' },

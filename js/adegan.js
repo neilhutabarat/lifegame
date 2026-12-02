@@ -1482,18 +1482,45 @@
   /* ---------- wajah & proporsi karakter anatomis 1:1 dengan potret profil (kulit, rambut, mata, kacamata, mulut) ---------- */
   /* P94: pakai data penampilan yang tersimpan apa adanya (kulit/rambut id), agar pemain tidak berganti rupa saat rumah/kerja/narik */
   /* P254: Satu sumber kebenaran penampilan karakter & NPC — foto profil dan seluruh adegan 100% identik dengan avatar utama! */
+  function _lumaHex(h) {
+    var s = String(h || '').replace('#', '');
+    if (s.length === 3) s = s[0] + s[0] + s[1] + s[1] + s[2] + s[2];
+    if (s.length !== 6) return 240;
+    var r = parseInt(s.slice(0, 2), 16) || 0, gr = parseInt(s.slice(2, 4), 16) || 0, b = parseInt(s.slice(4, 6), 16) || 0;
+    return 0.299 * r + 0.587 * gr + 0.114 * b;
+  }
+  function _kulitCerahObj(tp, isBoy) {
+    var ED = g.KK_KARAKTER_ED;
+    if (ED && tp && tp.kulit) {
+      var klE = ED.cari(ED.KULIT, tp.kulit, ED.ALIAS_KULIT);
+      return { hex: klE.hex, mid: klE.mid || klE.hex, bayang: klE.bayang || '#e2c2aa' };
+    }
+    if (tp && tp.kulitHex && _lumaHex(tp.kulitHex) >= 198) {
+      return { hex: tp.kulitHex, mid: tp.kulitMid || tp.kulitHex, bayang: tp.kulitBayang || '#e2c2aa' };
+    }
+    if (ED && ED.KULIT && ED.KULIT.length) {
+      var klDef = ED.KULIT[isBoy ? 1 : 0];
+      return { hex: klDef.hex, mid: klDef.mid || klDef.hex, bayang: klDef.bayang || '#e2c2aa' };
+    }
+    return { hex: isBoy ? '#fdf0e4' : '#fff6ef', mid: isBoy ? '#f7e2d0' : '#fae9dc', bayang: '#e2c2aa' };
+  }
   function tampilanPakai(tp, label, gender, isAnak) {
     var gnd = gender === 'cowok' ? 'cowok' : 'cewek';
     if (!tp || (!tp.kulitHex && !tp.kulit && tp.rambut === undefined)) return tampilanDariNama(label || '', gnd, isAnak);
     var ED = g.KK_KARAKTER_ED;
     var out = Object.assign({}, tp);
-    if (!out.kulitHex) {
-      var kl = ED ? ED.cari(ED.KULIT, out.kulit) : { hex: '#fff7f2', bayang: '#ead2c4' };
-      out.kulitHex = kl.hex; out.kulitBayang = kl.bayang || kl.mid || '#ead2c4';
-    }
-    if (!out.rambutHex) {
-      var wr = ED ? ED.cari(ED.WARNA_RAMBUT, out.warnaRambut) : { hex: '#1b1824', hi: 'rgba(226,232,255,0.34)' };
+    var kl = _kulitCerahObj(out, gnd === 'cowok');
+    out.kulitHex = kl.hex; out.kulitBayang = kl.bayang;
+    if (ED && out.warnaRambut) {
+      var wr = ED.cari(ED.WARNA_RAMBUT, out.warnaRambut);
       out.rambutHex = wr.hex; out.rambutKilau = wr.kilau || wr.hi || 'rgba(226,232,255,0.34)';
+    } else if (!out.rambutHex) {
+      var wr0 = ED ? ED.cari(ED.WARNA_RAMBUT, out.warnaRambut) : { hex: '#1b1824', hi: 'rgba(226,232,255,0.34)' };
+      out.rambutHex = wr0.hex; out.rambutKilau = wr0.kilau || wr0.hi || 'rgba(226,232,255,0.34)';
+    }
+    if (ED && out.warnaMata) {
+      var wm = ED.cari(ED.WARNA_MATA, out.warnaMata);
+      out.mataHex = wm.mid || wm.top;
     }
     return out;
   }
@@ -1845,28 +1872,16 @@
         pinggang: tb.pinggang * (1 - 0.08 * (gfk.perut || 0))
       });
     }
-    /* P87 (Tambahan #3 & #4 + Fix #2): Warna kulit putih cerah akurat, rambut cowok 100% maskulin, & efek wajah makin cantik/glowing saat skorCantik tinggi */
-    var klObj = { hex: isBoy ? '#fff5ee' : '#fff7f2', mid: isBoy ? '#fdede2' : '#fdf0e7', bayang: isBoy ? '#e8cbb8' : '#ead2c4' };
-    if (tp.kulit === 'putih' || tp.kulit === 'putih_asia') {
-      klObj = { hex: '#fff7f2', mid: '#fdf0e7', bayang: '#ead2c4' };
-    } else if (tp.kulitHex) {
-      klObj = { hex: tp.kulitHex, mid: tp.kulitHex, bayang: tp.kulitBayang || tp.kulitHex };
-    } else if (tp.kulit && KO.kulit) {
-      var kKo = KO.kulit.filter(function (x) { return x.id === tp.kulit; })[0];
-      if (kKo) klObj = { hex: kKo.hex, mid: kKo.hex, bayang: kKo.bayang || kKo.hex };
-      else if (ED) klObj = ED.cari(ED.KULIT, tp.kulit);
-    } else if (ED && tp.kulit) {
-      klObj = ED.cari(ED.KULIT, tp.kulit);
-    }
+    /* P257 (Poin 1 & 3): Warna kulit selalu cerah natural (tidak ada wajah hitam/gelap) + prioritas penuh pada hasil edit tp.kulit/warnaRambut/warnaMata! */
+    var klObj = _kulitCerahObj(tp, isBoy);
     var wrObj = { hex: isBoy ? '#241a16' : '#1b1824', hi: 'rgba(226,232,255,0.34)' };
-    if (tp.rambutHex) {
+    if (ED && tp.warnaRambut) {
+      wrObj = ED.cari(ED.WARNA_RAMBUT, tp.warnaRambut);
+    } else if (tp.rambutHex) {
       wrObj = { hex: tp.rambutHex, hi: tp.rambutKilau || 'rgba(226,232,255,0.34)' };
     } else if (tp.warnaRambut && KO.warnaRambut) {
       var rKo = KO.warnaRambut.filter(function (x) { return x.id === tp.warnaRambut; })[0];
       if (rKo) wrObj = { hex: rKo.hex, hi: rKo.kilau || 'rgba(226,232,255,0.34)' };
-      else if (ED) wrObj = ED.cari(ED.WARNA_RAMBUT, tp.warnaRambut);
-    } else if (ED && tp.warnaRambut) {
-      wrObj = ED.cari(ED.WARNA_RAMBUT, tp.warnaRambut);
     }
     var usiaChar = Math.max(5, Math.min(95, Number(o.usia != null ? o.usia : (tp.usia != null ? tp.usia : 24)) || 24));
     var faseUsia = usiaChar < 24 ? 'muda' : usiaChar < 45 ? 'dewasa' : usiaChar < 60 ? 'paruh_baya' : 'tua';
@@ -1877,10 +1892,10 @@
       wrObj = { hex: wrObj.hex, hi: 'rgba(226,232,240,0.58)', uban: 1 };
     }
     var wmObj = { top: '#23181a', mid: '#4c3230', bot: '#8c6258' };
-    if (tp.mataHex) {
-      wmObj = { top: '#1c1416', mid: tp.mataHex, bot: tp.mataHex };
-    } else if (ED && tp.warnaMata) {
+    if (ED && tp.warnaMata) {
       wmObj = ED.cari(ED.WARNA_MATA, tp.warnaMata);
+    } else if (tp.mataHex) {
+      wmObj = { top: '#1c1416', mid: tp.mataHex, bot: tp.mataHex };
     }
     var gayaStr = (typeof tp.rambut === 'string') ? tp.rambut : '';
     var MAP_R_CEWEK = {
@@ -2605,316 +2620,216 @@
 
     if (!o.tanpaLeher) _rrAnime(c, -3.4, 9, 6.8, 11, 3, klObj.bayang, INK);
 
-    /* P255 (Poin 1): Wajah 100% Kompleks & Berkarakter — 6 bentuk kontur nyata + telinga + shading 3D tulang pipi/rahang + 30 mata/alis/hidung/bibir + 14 detail unik */
-    var fW = bentukWajah === 'bulat' ? 1.10 : bentukWajah === 'tirus' ? 0.90 : bentukWajah === 'tegas' ? 1.06 : bentukWajah === 'hati' ? 1.04 : bentukWajah === 'panjang' ? 0.91 : 1.0;
-    var fJaw = bentukWajah === 'bulat' ? 1.08 : bentukWajah === 'tirus' ? 0.84 : bentukWajah === 'tegas' ? 1.13 : bentukWajah === 'hati' ? 0.85 : bentukWajah === 'panjang' ? 0.91 : 1.0;
-    var fChin = bentukWajah === 'tirus' ? 2.0 : bentukWajah === 'hati' ? 1.7 : bentukWajah === 'panjang' ? 2.3 : bentukWajah === 'bulat' ? -1.4 : bentukWajah === 'tegas' ? -0.3 : 0;
-    var fTop = bentukWajah === 'panjang' ? -22.0 : bentukWajah === 'bulat' ? -19.8 : -20.8;
-    var fAgeCheek = faseUsia === 'muda' ? 1.04 : faseUsia === 'tua' ? 0.94 : 1.0;
-    var earX = (isBoy ? 13.8 : 14.3 * tb.pipi) * fW * fAgeCheek;
+    /* P257 (Poin 2 & 4): Wajah anime bersih, cantik/tampan, proporsional & enak dipandang (bebas telinga aneh, bayangan pipi kusam, hidung/bibir freak!) */
+    var fW = bentukWajah === 'bulat' ? 1.05 : bentukWajah === 'tirus' ? 0.94 : bentukWajah === 'tegas' ? 1.03 : bentukWajah === 'hati' ? 1.02 : bentukWajah === 'panjang' ? 0.95 : 1.0;
+    var fJaw = bentukWajah === 'bulat' ? 1.04 : bentukWajah === 'tirus' ? 0.91 : bentukWajah === 'tegas' ? 1.05 : bentukWajah === 'hati' ? 0.92 : bentukWajah === 'panjang' ? 0.94 : 1.0;
+    var fChin = bentukWajah === 'tirus' ? 0.95 : bentukWajah === 'hati' ? 0.85 : bentukWajah === 'panjang' ? 1.05 : bentukWajah === 'bulat' ? -0.65 : 0;
+    var fTop = -20.6;
+    var fAgeCheek = faseUsia === 'muda' ? 1.02 : faseUsia === 'tua' ? 0.96 : 1.0;
+    var earX = (isBoy ? 13.6 : 14.0 * tb.pipi) * fW * fAgeCheek;
 
-    /* Telinga anatomis kiri & kanan di belakang rahang (tampak rapi jika rambut tidak menutup) */
-    if (!isHijab) {
-      [-1, 1].forEach(function (esd) {
-        c.fillStyle = klObj.mid; c.strokeStyle = INK; c.lineWidth = 0.95;
-        c.beginPath(); c.ellipse(esd * (earX - 0.2), 1.6, 2.3, 3.6, esd * 0.14, 0, Math.PI * 2); c.fill(); c.stroke();
-        c.strokeStyle = klObj.bayang; c.lineWidth = 0.75;
-        c.beginPath(); c.arc(esd * (earX - 0.1), 1.7, 1.3, esd < 0 ? -0.7 : 2.3, esd < 0 ? 1.0 : 4.0); c.stroke();
-      });
-    }
-
-    var fcG = c.createRadialGradient(-2.4, -7.2, 2.2, 0, 2.5, 23);
-    fcG.addColorStop(0, klObj.hex); fcG.addColorStop(0.72, klObj.mid); fcG.addColorStop(1, klObj.bayang);
-    c.fillStyle = fcG; c.strokeStyle = INK; c.lineWidth = 1.15;
+    var fcG = c.createRadialGradient(-2.0, -7.5, 2.5, 0, 2.0, 22.5);
+    fcG.addColorStop(0, klObj.hex); fcG.addColorStop(0.76, klObj.mid); fcG.addColorStop(1, klObj.bayang);
+    c.fillStyle = fcG; c.strokeStyle = INK; c.lineWidth = 1.08;
     c.beginPath();
     if (isBoy) {
-      var bw = 13.8 * fW * fAgeCheek;
-      var jawW = 12.8 * fJaw * fAgeCheek;
-      var jawY = bentukWajah === 'tegas' ? 7.4 : bentukWajah === 'bulat' ? 6.0 : 5.6;
-      c.moveTo(-bw, -5); c.lineTo(-jawW, jawY);
-      c.quadraticCurveTo(-7.2 * fJaw, 13.2 + fChin * 0.55, 0, 15.8 + fChin);
-      c.quadraticCurveTo(7.2 * fJaw, 13.2 + fChin * 0.55, jawW, jawY);
-      c.lineTo(bw, -5);
-      c.bezierCurveTo(bw, fTop + 3.2, 7.6 * fW, fTop, 0, fTop);
-      c.bezierCurveTo(-7.6 * fW, fTop, -bw, fTop + 3.2, -bw, -5);
+      var bw = 13.5 * fW * fAgeCheek;
+      var jawW = 12.2 * fJaw * fAgeCheek;
+      c.moveTo(-bw, -4.8); c.lineTo(-jawW, 5.4);
+      c.quadraticCurveTo(-6.8 * fJaw, 12.8 + fChin * 0.5, 0, 15.0 + fChin);
+      c.quadraticCurveTo(6.8 * fJaw, 12.8 + fChin * 0.5, jawW, 5.4);
+      c.lineTo(bw, -4.8);
+      c.bezierCurveTo(bw, fTop + 3.0, 7.6 * fW, fTop, 0, fTop);
+      c.bezierCurveTo(-7.6 * fW, fTop, -bw, fTop + 3.0, -bw, -4.8);
     } else {
       var pp = tb.pipi * fW * fAgeCheek;
       var jwF = tb.pipi * fJaw * fAgeCheek;
-      c.moveTo(-14.3 * pp, -4.2);
-      c.bezierCurveTo(-14.6 * jwF, 7.4, -7.6 * jwF, 13.2 + fChin * 0.55, 0, 14.9 + fChin);
-      c.bezierCurveTo(7.6 * jwF, 13.2 + fChin * 0.55, 14.6 * jwF, 7.4, 14.3 * pp, -4.2);
-      c.bezierCurveTo(14.3 * fW, fTop + 3.2, 7.8 * fW, fTop, 0, fTop);
-      c.bezierCurveTo(-7.8 * fW, fTop, -14.3 * fW, fTop + 3.2, -14.3 * pp, -4.2);
+      c.moveTo(-14.0 * pp, -4.2);
+      c.bezierCurveTo(-14.2 * jwF, 7.2, -7.2 * jwF, 12.8 + fChin * 0.5, 0, 14.4 + fChin);
+      c.bezierCurveTo(7.2 * jwF, 12.8 + fChin * 0.5, 14.2 * jwF, 7.2, 14.0 * pp, -4.2);
+      c.bezierCurveTo(14.0 * fW, fTop + 3.0, 7.6 * fW, fTop, 0, fTop);
+      c.bezierCurveTo(-7.6 * fW, fTop, -14.0 * fW, fTop + 3.0, -14.0 * pp, -4.2);
     }
     c.closePath(); c.fill(); c.stroke();
 
-    /* Shading 3D kontur wajah: kilau dahi/batang hidung/dagu + bayangan tulang pipi */
-    c.fillStyle = 'rgba(255,255,255,0.20)';
-    c.beginPath(); c.ellipse(0, 1.8, 1.0, 3.1, 0, 0, Math.PI * 2); c.fill();
-    c.beginPath(); c.ellipse(0, 12.2 + fChin * 0.6, 2.2, 1.0, 0, 0, Math.PI * 2); c.fill();
-    c.fillStyle = klObj.bayang; c.globalAlpha = isBoy ? 0.30 : 0.18;
-    c.beginPath(); c.ellipse(-10.2 * fJaw, 6.2, 2.2, 4.0, 0.35, 0, Math.PI * 2); c.fill();
-    c.beginPath(); c.ellipse(10.2 * fJaw, 6.2, 2.2, 4.0, -0.35, 0, Math.PI * 2); c.fill();
-    c.globalAlpha = 1;
-
     if (!isBoy) {
-      var skCantik = Number(tp.skorCantik || o.skorCantik || 68);
+      var skCantik = Number(tp.skorCantik || o.skorCantik || 72);
       var glowLv = skCantik >= 85 ? 2 : skCantik >= 74 ? 1 : 0;
-      var blushAlpha = faseUsia === 'muda' ? 0.34 : faseUsia === 'tua' ? 0.12 : (glowLv >= 2 ? 0.38 : 0.25);
-      var blushTone = (idB % 3 === 1) ? '249,115,102' : (idB % 3 === 2) ? '217,104,138' : '244,114,182';
+      var blushAlpha = faseUsia === 'muda' ? 0.30 : faseUsia === 'tua' ? 0.10 : (glowLv >= 2 ? 0.34 : 0.24);
+      var blushTone = (idB % 3 === 1) ? '251,146,142' : (idB % 3 === 2) ? '236,130,168' : '249,142,188';
       c.fillStyle = 'rgba(' + blushTone + ',' + blushAlpha.toFixed(2) + ')';
-      c.beginPath(); c.ellipse(-8.2 * fW, 4.3, 3.4, 1.7, 0.08, 0, Math.PI * 2); c.fill();
-      c.beginPath(); c.ellipse(8.2 * fW, 4.3, 3.4, 1.7, -0.08, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse(-8.0 * fW, 4.4, 3.2, 1.55, 0.06, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse(8.0 * fW, 4.4, 3.2, 1.55, -0.06, 0, Math.PI * 2); c.fill();
       if (glowLv >= 1 && faseUsia !== 'tua') {
-        c.fillStyle = glowLv >= 2 ? 'rgba(255,255,255,0.48)' : 'rgba(255,255,255,0.32)';
-        c.beginPath(); c.ellipse(-7.4 * fW, 2.8, 1.7, 0.75, -0.2, 0, Math.PI * 2); c.fill();
-        c.beginPath(); c.ellipse(7.4 * fW, 2.8, 1.7, 0.75, 0.2, 0, Math.PI * 2); c.fill();
+        c.fillStyle = glowLv >= 2 ? 'rgba(255,255,255,0.44)' : 'rgba(255,255,255,0.28)';
+        c.beginPath(); c.ellipse(-7.2 * fW, 3.0, 1.55, 0.65, -0.18, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.ellipse(7.2 * fW, 3.0, 1.55, 0.65, 0.18, 0, Math.PI * 2); c.fill();
       }
       if (glowLv >= 2 && faseUsia !== 'tua') {
         var spPulse = 0.55 + 0.45 * Math.abs(Math.sin(t / 320));
         c.fillStyle = 'rgba(254,240,138,' + spPulse.toFixed(2) + ')';
-        c.beginPath(); c.arc(-15.5, -6, 1.25, 0, Math.PI * 2); c.arc(15.8, -3, 1.05, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(-15.5, -6, 1.15, 0, Math.PI * 2); c.arc(15.8, -3, 1.0, 0, Math.PI * 2); c.fill();
       }
     }
 
-    /* P251 (Poin 4): Garis fisik usia (Dewasa = kontur rahang/pipi tegas; Paruh Baya 45-59 = garis dahi & garis senyum tipis; Tua 60+ = kerutan dahi, sudut mata, kantung mata & garis senyum tegas) */
-    if (faseUsia === 'dewasa') {
-      c.strokeStyle = 'rgba(120,76,58,0.18)'; c.lineWidth = 0.7;
-      c.beginPath(); c.moveTo(-10.2 * fJaw, 5.4); c.quadraticCurveTo(-9.0 * fJaw, 8.6, -6.2 * fJaw, 10.4);
-      c.moveTo(10.2 * fJaw, 5.4); c.quadraticCurveTo(9.0 * fJaw, 8.6, 6.2 * fJaw, 10.4); c.stroke();
-    } else if (faseUsia === 'paruh_baya' || faseUsia === 'tua') {
-      var aW = faseUsia === 'tua' ? 0.46 : 0.26;
-      c.strokeStyle = 'rgba(105,64,48,' + aW.toFixed(2) + ')'; c.lineWidth = faseUsia === 'tua' ? 0.9 : 0.7; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(-5.5, -9.2); c.quadraticCurveTo(0, -9.8, 5.5, -9.2); c.stroke();
-      if (faseUsia === 'tua') {
-        c.beginPath(); c.moveTo(-4.2, -11.0); c.quadraticCurveTo(0, -11.4, 4.2, -11.0); c.stroke();
-      }
+    /* P251 (Poin 4): Garis fisik usia yang halus & alami (hanya terlihat jelas di paruh baya & tua) */
+    if (faseUsia === 'paruh_baya' || faseUsia === 'tua') {
+      var aW = faseUsia === 'tua' ? 0.36 : 0.18;
+      c.strokeStyle = 'rgba(130,86,68,' + aW.toFixed(2) + ')'; c.lineWidth = faseUsia === 'tua' ? 0.78 : 0.58; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(-4.8, -9.2); c.quadraticCurveTo(0, -9.7, 4.8, -9.2); c.stroke();
       c.beginPath();
-      c.moveTo(-3.6, 5.0); c.quadraticCurveTo(-5.4, 7.6, -4.6, 10.2);
-      c.moveTo(3.6, 5.0); c.quadraticCurveTo(5.4, 7.6, 4.6, 10.2);
+      c.moveTo(-3.8, 5.4); c.quadraticCurveTo(-5.0, 7.6, -4.4, 9.6);
+      c.moveTo(3.8, 5.4); c.quadraticCurveTo(5.0, 7.6, 4.4, 9.6);
       c.stroke();
-      c.beginPath();
-      c.moveTo(-8.0, 2.8); c.quadraticCurveTo(-5.8, 3.8, -3.6, 2.9);
-      c.moveTo(3.6, 2.9); c.quadraticCurveTo(5.8, 3.8, 8.0, 2.8);
       if (faseUsia === 'tua') {
-        c.moveTo(-9.4, 0.2); c.lineTo(-11.2, -0.6); c.moveTo(-9.4, 1.3); c.lineTo(-11.0, 1.9);
-        c.moveTo(9.4, 0.2); c.lineTo(11.2, -0.6); c.moveTo(9.4, 1.3); c.lineTo(11.0, 1.9);
+        c.beginPath();
+        c.moveTo(-9.2, 0.4); c.lineTo(-10.6, -0.2); c.moveTo(9.2, 0.4); c.lineTo(10.6, -0.2);
+        c.stroke();
       }
-      c.stroke();
     }
 
-    /* P255: 30 Model Mata Kompleks (10 Arketipe Anatomi x 3 Proporsi Jarak/Tinggi) + 30 Model Alis Berkarakter */
-    var eyeArch = idM % 10;
-    var eyeSet = Math.floor(idM / 10); /* 0: standar, 1: rapat/tinggi, 2: lebar/rendah */
-    var eyeSpX = (eyeSet === 1 ? 5.25 : eyeSet === 2 ? 6.15 : 5.72) * (0.94 + fW * 0.06);
-    var eyeY = (eyeSet === 1 ? 0.25 : eyeSet === 2 ? 0.95 : 0.62);
-    var browArch = idA % 6;
-    var browVar = Math.floor(idA / 6); /* 0..4 variasi ketebalan & tinggi */
+    /* P257 (Poin 2 & 4): 30 Model Mata Anime Bersih, Cerah & Berbinar (variasi lembut & menawan, tidak pernah aneh/sipit ekstrem) */
+    var eyeStyle = idM % 6;
+    var eyeSpX = (isBoy ? 5.6 : 5.7) * (0.97 + fW * 0.03);
+    var eyeY = 0.65;
+    var browArch = idA % 5;
 
     [-eyeSpX, eyeSpX].forEach(function (ex, idx) {
       var sd = idx === 0 ? -1 : 1;
       if (blink) {
-        c.strokeStyle = INK; c.lineWidth = 1.5; c.lineCap = 'round';
-        c.beginPath(); c.moveTo(ex - 3.1, eyeY + 0.4); c.quadraticCurveTo(ex, eyeY + 1.8, ex + 3.1, eyeY + 0.4); c.stroke();
+        c.strokeStyle = INK; c.lineWidth = 1.4; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(ex - 2.9, eyeY + 0.4); c.quadraticCurveTo(ex, eyeY + 1.6, ex + 2.9, eyeY + 0.4); c.stroke();
       } else {
-        /* 10 arketipe mata yang langsung terlihat beda di potret maupun adegan! */
-        var ewBase = isBoy ? 2.85 : 2.95;
-        var ehBase = isBoy ? (faseUsia === 'tua' ? 1.38 : faseUsia === 'muda' ? 1.88 : 1.66) : (faseUsia === 'tua' ? 1.55 : faseUsia === 'muda' ? 2.22 : 1.98);
-        var ew = ewBase * (eyeArch === 0 || eyeArch === 7 ? 1.12 : eyeArch === 4 ? 1.06 : eyeArch === 5 || eyeArch === 2 ? 1.14 : eyeArch === 3 ? 0.96 : 1.0);
-        var eh = ehBase * (eyeArch === 0 || eyeArch === 7 ? 1.24 : eyeArch === 4 ? 0.68 : eyeArch === 2 || eyeArch === 8 ? 0.80 : eyeArch === 5 ? 0.86 : eyeArch === 9 ? 1.12 : 1.0);
-        var tilt = (eyeArch === 2 || eyeArch === 5) ? -0.24 : (eyeArch === 3) ? 0.22 : (eyeArch === 8) ? -0.14 : (eyeArch === 1) ? -0.05 : 0;
-        var outLift = (eyeArch === 2 || eyeArch === 5) ? -0.95 : (eyeArch === 3) ? 0.72 : (eyeArch === 8) ? -0.45 : 0;
-        var inLift = (eyeArch === 2 || eyeArch === 5) ? 0.35 : (eyeArch === 3) ? -0.25 : 0;
+        var ew = (isBoy ? 2.75 : 2.95) * (eyeStyle === 0 || eyeStyle === 5 ? 1.06 : eyeStyle === 2 ? 1.08 : 1.0);
+        var eh = (isBoy ? (faseUsia === 'tua' ? 1.5 : 1.85) : (faseUsia === 'tua' ? 1.8 : 2.38)) *
+                 (eyeStyle === 0 ? 1.10 : eyeStyle === 1 ? 1.04 : eyeStyle === 2 ? 0.90 : eyeStyle === 3 ? 0.94 : eyeStyle === 4 ? 0.86 : 1.06);
+        var outLift = eyeStyle === 2 ? -0.35 : eyeStyle === 3 ? 0.25 : 0;
 
-        /* Bayangan kelopak tipis / eyeshadow halus */
-        if (!isBoy && (eyeArch === 5 || eyeArch === 6 || eyeArch === 9 || eyeArch === 2)) {
-          c.fillStyle = eyeArch === 5 ? 'rgba(136,74,98,0.22)' : 'rgba(166,112,92,0.18)';
-          c.beginPath(); c.ellipse(ex + sd * 0.3, eyeY - eh * 0.45, ew + 0.8, eh * 0.75, sd * tilt, 0, Math.PI * 2); c.fill();
-        }
-
-        /* Sklera (putih mata dengan bentuk almond/doe/fox/sipit sesuai arketipe) */
-        c.fillStyle = '#fdfefe';
-        c.beginPath();
-        c.moveTo(ex - sd * ew, eyeY + inLift);
-        c.quadraticCurveTo(ex, eyeY - eh * 1.18, ex + sd * ew, eyeY + outLift);
-        c.quadraticCurveTo(ex, eyeY + eh * (eyeArch === 0 || eyeArch === 7 ? 1.16 : 0.92), ex - sd * ew, eyeY + inLift);
-        c.closePath(); c.fill();
-
-        /* Clip iris & bayangan kelopak tepat di dalam bentuk mata */
-        c.save(); c.clip();
-        var irX = ex - sd * (eyeArch === 7 ? 0.05 : 0.16);
-        var irR = Math.min(ew * 0.74, eh * (eyeArch === 4 ? 1.25 : 0.96) + (isBoy ? 0.12 : 0.32));
-        var irG = c.createRadialGradient(irX, eyeY + 0.5, irR * 0.18, irX, eyeY, irR * 1.08);
-        irG.addColorStop(0, wmObj.bot); irG.addColorStop(0.55, wmObj.mid); irG.addColorStop(0.88, wmObj.top); irG.addColorStop(1, '#111015');
-        c.fillStyle = irG;
-        c.beginPath(); c.ellipse(irX, eyeY + 0.1, irR, irR * (eyeArch === 7 ? 1.08 : 0.98), 0, 0, Math.PI * 2); c.fill();
-        /* Cincin limbal luar iris */
-        c.strokeStyle = 'rgba(15,12,20,0.68)'; c.lineWidth = 0.55;
-        c.beginPath(); c.ellipse(irX, eyeY + 0.1, irR, irR * 0.98, 0, 0, Math.PI * 2); c.stroke();
-        /* Pupil */
-        c.fillStyle = '#0e0c12';
-        c.beginPath(); c.arc(irX, eyeY + 0.12, irR * (eyeArch === 8 ? 0.40 : 0.48), 0, Math.PI * 2); c.fill();
-        /* Bayangan kelopak atas pada bola mata (memberi kedalaman realistis) */
-        c.fillStyle = 'rgba(20,16,32,0.20)';
-        c.fillRect(ex - ew - 1, eyeY - eh - 1, ew * 2 + 2, eh * 0.65);
-        /* Pantulan cahaya (catchlight) bervariasi tiap arketipe */
+        /* Sklera bersih putih lembut */
         c.fillStyle = '#ffffff';
-        c.beginPath(); c.arc(irX - 0.62, eyeY - eh * 0.34, isBoy ? 0.52 : 0.68, 0, Math.PI * 2); c.fill();
-        if (!isBoy || eyeArch === 7 || eyeArch === 0) {
-          c.beginPath(); c.arc(irX + 0.58, eyeY + eh * 0.38, 0.34, 0, Math.PI * 2); c.fill();
-        }
-        if (eyeArch === 7) {
-          c.fillStyle = 'rgba(255,255,255,0.65)';
-          c.beginPath(); c.ellipse(irX, eyeY + eh * 0.55, irR * 0.45, 0.28, 0, 0, Math.PI * 2); c.fill();
-        }
+        c.beginPath();
+        c.ellipse(ex, eyeY + 0.08, ew, eh * 0.96, 0, 0, Math.PI * 2);
+        c.fill();
+
+        /* Iris anime bergradasi jernih & berbinar */
+        c.save(); c.clip();
+        var irX = ex - sd * 0.12;
+        var irR = Math.min(ew * 0.72, eh * 0.96 + (isBoy ? 0.05 : 0.22));
+        var irG = c.createRadialGradient(irX, eyeY + eh * 0.28, irR * 0.14, irX, eyeY, irR * 1.06);
+        irG.addColorStop(0, wmObj.bot); irG.addColorStop(0.55, wmObj.mid); irG.addColorStop(0.92, wmObj.top); irG.addColorStop(1, '#1a1420');
+        c.fillStyle = irG;
+        c.beginPath(); c.ellipse(irX, eyeY + 0.1, irR, irR * 1.04, 0, 0, Math.PI * 2); c.fill();
+        /* Pupil lembut */
+        c.fillStyle = '#14101c';
+        c.beginPath(); c.arc(irX, eyeY + 0.12, irR * 0.42, 0, Math.PI * 2); c.fill();
+        /* Catchlight anime berbinar (membuat wajah tampak hidup & manis!) */
+        c.fillStyle = '#ffffff';
+        c.beginPath(); c.arc(irX - 0.65, eyeY - eh * 0.32, isBoy ? 0.56 : 0.78, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(irX + 0.62, eyeY + eh * 0.34, isBoy ? 0.28 : 0.42, 0, Math.PI * 2); c.fill();
         c.restore();
 
-        /* Garis bulu mata atas (tebal, lentik, atau winged sesuai arketipe) */
-        c.strokeStyle = '#1b1416'; c.lineCap = 'round';
-        c.lineWidth = isBoy ? (eyeArch === 8 || eyeArch === 4 ? 1.75 : 1.45) : (eyeArch === 5 || eyeArch === 9 ? 1.8 : 1.45);
+        /* Garis bulu mata atas lembut & lentik */
+        c.strokeStyle = '#231920'; c.lineCap = 'round';
+        c.lineWidth = isBoy ? 1.45 : (eyeStyle === 2 || eyeStyle === 5 ? 1.7 : 1.5);
         c.beginPath();
-        c.moveTo(ex - sd * (ew + 0.2), eyeY + inLift);
-        c.quadraticCurveTo(ex, eyeY - eh * 1.18, ex + sd * (ew + 0.25), eyeY + outLift);
-        if (!isBoy && (eyeArch === 2 || eyeArch === 5 || eyeArch === 9)) {
-          /* Winged eyeliner halus di sudut luar */
-          c.lineTo(ex + sd * (ew + 1.55), eyeY + outLift - (eyeArch === 5 ? 1.15 : 0.72));
+        c.moveTo(ex - sd * (ew + 0.15), eyeY + 0.1);
+        c.quadraticCurveTo(ex, eyeY - eh * 1.15, ex + sd * (ew + 0.2), eyeY + outLift);
+        if (!isBoy && (eyeStyle === 0 || eyeStyle === 2 || eyeStyle === 5)) {
+          c.lineTo(ex + sd * (ew + 1.05), eyeY + outLift - 0.55);
         }
         c.stroke();
 
-        /* Garis kelopak ganda / lipatan mata (double eyelid) — tidak muncul pada monolid (eyeArch 4) */
-        if (eyeArch !== 4) {
-          c.strokeStyle = 'rgba(68,42,34,' + (eyeArch === 6 ? '0.52' : '0.32') + ')';
-          c.lineWidth = eyeArch === 6 ? 0.85 : 0.6;
+        /* Lipatan kelopak tipis & super halus */
+        if (!isBoy && eyeStyle !== 4) {
+          c.strokeStyle = 'rgba(90,56,48,0.22)'; c.lineWidth = 0.55;
           c.beginPath();
-          c.moveTo(ex - sd * (ew * 0.82), eyeY - eh * 0.78 + inLift * 0.5);
-          c.quadraticCurveTo(ex, eyeY - eh * (eyeArch === 6 ? 1.58 : 1.42), ex + sd * (ew * 0.88), eyeY - eh * 0.65 + outLift * 0.6);
+          c.moveTo(ex - sd * (ew * 0.7), eyeY - eh * 0.95);
+          c.quadraticCurveTo(ex, eyeY - eh * 1.38, ex + sd * (ew * 0.75), eyeY - eh * 0.85);
           c.stroke();
         }
-        /* Garis bulu mata bawah halus */
-        c.strokeStyle = 'rgba(42,28,28,' + (isBoy ? '0.32' : '0.42') + ')'; c.lineWidth = 0.6;
-        c.beginPath();
-        c.moveTo(ex - sd * (ew * 0.55), eyeY + eh * 0.76);
-        c.quadraticCurveTo(ex + sd * 0.2, eyeY + eh * 0.96, ex + sd * (ew * 0.85), eyeY + eh * 0.45 + outLift * 0.4);
-        c.stroke();
       }
 
-      /* 30 Alis dengan 6 bentuk arketipe jelas + variasi ketebalan & tinggi */
-      var ay = (isBoy ? -3.45 : -4.25) - (browVar % 3) * 0.38 + (eyeSet === 1 ? -0.35 : eyeSet === 2 ? 0.35 : 0);
+      /* Alis rapi & proporsional */
+      var ay = (isBoy ? -3.45 : -4.15) - (idA % 3) * 0.22;
       var bCol = usiaChar >= 62 ? '#94a3b8' : wrObj.hex;
-      var bW = (isBoy ? 1.38 : 0.92) + (browArch === 3 ? 0.68 : browArch === 0 ? 0.15 : 0) + (browVar % 3) * 0.18;
-      var bLen = browArch === 4 ? 2.75 : browArch === 1 ? 3.2 : 3.05;
-      var inY = ay + (browArch === 2 ? 0.45 : browArch === 4 ? -0.35 : browArch === 5 ? 0.5 : 0.1);
-      var midY = ay - (browArch === 2 ? 1.45 : browArch === 1 ? 0.25 : browArch === 3 ? 0.75 : browArch === 5 ? 1.05 : 0.82);
-      var outY = ay + (browArch === 4 ? 0.85 : browArch === 2 ? 0.15 : browArch === 5 ? -0.3 : 0.2);
+      var bW = (isBoy ? 1.32 : 0.88) + (browArch === 2 ? 0.28 : 0);
+      var bLen = 2.85;
+      var inY = ay + (browArch === 1 ? 0.15 : browArch === 3 ? -0.15 : 0.1);
+      var midY = ay - (browArch === 1 ? 0.25 : browArch === 4 ? 0.95 : 0.65);
+      var outY = ay + (browArch === 3 ? 0.45 : 0.15);
 
       c.strokeStyle = bCol; c.lineWidth = bW; c.lineCap = 'round';
       c.beginPath();
-      c.moveTo(ex - sd * bLen * 0.88, inY);
-      c.quadraticCurveTo(ex + sd * 0.35, midY, ex + sd * bLen, outY);
+      c.moveTo(ex - sd * bLen * 0.85, inY);
+      c.quadraticCurveTo(ex + sd * 0.25, midY, ex + sd * bLen, outY);
       c.stroke();
-      /* Ciri khas slit alis kecil untuk cowok pada arketipe 5 */
-      if (isBoy && browArch === 5 && idx === 1) {
-        c.strokeStyle = klObj.hex; c.lineWidth = 0.85;
-        c.beginPath(); c.moveTo(ex + 1.4, midY - 0.8); c.lineTo(ex + 2.0, outY + 0.8); c.stroke();
-      }
     });
 
-    /* P255: 30 Hidung Anatomis (6 Arketipe x 5 Proporsi, selaras dengan semua 7 warna kulit Nusantara) */
-    var noseArch = idH % 6;
-    var noseVar = Math.floor(idH / 6);
-    var nLen = (isBoy ? 5.25 : 4.65) + (noseVar - 2) * 0.22;
-    var nW = (isBoy ? 1.65 : 1.22) + (noseArch === 2 ? 0.55 : noseArch === 1 ? -0.25 : 0);
-    c.strokeStyle = geserHex(klObj.bayang, -26);
-    c.fillStyle = geserHex(klObj.bayang, -18);
-    c.lineCap = 'round'; c.lineWidth = isBoy ? 0.95 : 0.8;
-    if (noseArch === 0) {
-      /* Mancung ramping: batang hidung + bayangan ujung tajam */
-      c.beginPath(); c.moveTo(-0.35, 1.5); c.lineTo(-0.55, nLen - 0.2); c.quadraticCurveTo(0, nLen + 0.55, 0.85, nLen - 0.1); c.stroke();
-    } else if (noseArch === 1) {
-      /* Mungil / button nose */
-      c.beginPath(); c.moveTo(-nW * 0.65, nLen - 0.2); c.quadraticCurveTo(0, nLen + 0.65, nW * 0.65, nLen - 0.2); c.stroke();
-      c.fillStyle = 'rgba(255,255,255,0.38)'; c.beginPath(); c.arc(0, nLen - 0.45, 0.55, 0, Math.PI * 2); c.fill();
-    } else if (noseArch === 2) {
-      /* Lebar ramah Nusantara: cuping kiri-kanan + lubang tipis */
-      c.beginPath(); c.moveTo(-nW, nLen - 0.3); c.quadraticCurveTo(0, nLen + 0.72, nW, nLen - 0.3); c.stroke();
-      c.globalAlpha = 0.55;
-      c.beginPath(); c.ellipse(-nW * 0.48, nLen - 0.05, 0.45, 0.26, 0.2, 0, Math.PI * 2); c.fill();
-      c.beginPath(); c.ellipse(nW * 0.48, nLen - 0.05, 0.45, 0.26, -0.2, 0, Math.PI * 2); c.fill();
-      c.globalAlpha = 1;
-    } else if (noseArch === 3) {
-      /* Tegas lurus */
-      c.beginPath(); c.moveTo(0, 1.4); c.lineTo(0, nLen - 0.25); c.moveTo(-nW * 0.72, nLen); c.quadraticCurveTo(0, nLen + 0.5, nW * 0.72, nLen); c.stroke();
-    } else if (noseArch === 4) {
-      /* Bulat lembut */
-      c.globalAlpha = 0.42;
-      c.beginPath(); c.ellipse(0, nLen - 0.1, nW * 0.78, 0.75, 0, 0, Math.PI * 2); c.fill();
-      c.globalAlpha = 1;
-      c.beginPath(); c.moveTo(-nW * 0.6, nLen + 0.25); c.quadraticCurveTo(0, nLen + 0.7, nW * 0.6, nLen + 0.25); c.stroke();
+    /* P257 (Poin 2 & 4): Hidung anime halus & mungil (tidak pernah tampak gelap/kotor/snout) */
+    var noseStyle = idH % 4;
+    var nY = isBoy ? 4.85 : 4.45;
+    c.strokeStyle = 'rgba(155,105,82,0.52)';
+    c.fillStyle = 'rgba(155,105,82,0.42)';
+    c.lineCap = 'round'; c.lineWidth = isBoy ? 0.82 : 0.68;
+    if (noseStyle === 0) {
+      /* Titik/bayangan mungil manis khas anime */
+      c.beginPath(); c.arc(0, nY, isBoy ? 0.55 : 0.45, 0, Math.PI * 2); c.fill();
+    } else if (noseStyle === 1) {
+      /* Garis mancung halus pendek */
+      c.beginPath(); c.moveTo(-0.2, nY - 1.5); c.lineTo(-0.35, nY); c.lineTo(0.45, nY + 0.15); c.stroke();
+    } else if (noseStyle === 2) {
+      /* Lengkung tipis manis */
+      c.beginPath(); c.moveTo(-0.55, nY - 0.1); c.quadraticCurveTo(0, nY + 0.45, 0.55, nY - 0.1); c.stroke();
     } else {
-      /* Lengkung klasik / aquiline */
-      c.beginPath(); c.moveTo(0.1, 1.4); c.quadraticCurveTo(-0.7, 3.2, -0.35, nLen); c.lineTo(0.75, nLen + 0.15); c.stroke();
+      /* Bayangan batang halus klasik */
+      c.beginPath(); c.moveTo(0.15, nY - 1.1); c.quadraticCurveTo(-0.35, nY - 0.1, 0.25, nY + 0.25); c.stroke();
     }
 
-    /* P255: 30 Mulut & Bibir Realistis (6 Arketipe x 5 Warna Bibir Alami + Gloss / Senyum Gigi / Smirk / Pout) */
+    /* P257 (Poin 2 & 4): Mulut & senyum anime manis natural (bebas bibir blob tebal & gigi aneh!) */
     var eksM = o.ekspresi || '';
-    var mouthArch = idB % 6;
-    var lipIdx = Math.floor(idB / 6) % 5;
-    var LIP_F = ['#d97282', '#e07a6c', '#c77c74', '#b45672', '#e2888b'];
-    var LIP_M = ['#b36f65', '#a6685e', '#9c635b', '#b8766a', '#8f5a52'];
-    var lipCol = isBoy ? LIP_M[lipIdx] : LIP_F[lipIdx];
-    var mY = isBoy ? (8.95 + fChin * 0.2) : (8.15 + fChin * 0.2);
-    var mW = (isBoy ? 2.75 : 2.55) + (mouthArch === 2 ? 0.85 : mouthArch === 4 ? -0.55 : mouthArch === 1 ? 0.35 : 0);
+    var mouthStyle = idB % 5;
+    var lipCol = isBoy ? '#b8766a' : ['#e28296', '#e68c82', '#d9788e', '#e8969e', '#d67e8a'][Math.floor(idB / 6) % 5];
+    var mY = isBoy ? (8.65 + fChin * 0.2) : (8.05 + fChin * 0.2);
+    var mW = isBoy ? 2.65 : 2.35;
 
+    c.lineCap = 'round';
     if (eksM === 'netral' || eksM === 'cool') {
-      c.strokeStyle = geserHex(lipCol, -24); c.lineWidth = isBoy ? 1.25 : 1.15; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(-mW, mY); c.quadraticCurveTo(0, mY + (eksM === 'cool' ? -0.55 : 0.12), mW, mY - (eksM === 'cool' ? 0.55 : 0)); c.stroke();
-    } else if (mouthArch === 1 || mouthArch === 4) {
-      /* Bibir penuh bervolume (1) atau mungil pout manis (4) dengan cupid's bow + kilau bibir bawah */
-      var fullH = mouthArch === 1 ? (isBoy ? 1.15 : 1.55) : (isBoy ? 0.95 : 1.32);
-      c.fillStyle = lipCol; c.globalAlpha = isBoy ? 0.52 : 0.80;
-      /* Bibir atas berbentuk cupid's bow */
+      c.strokeStyle = '#9a5856'; c.lineWidth = 1.15;
+      c.beginPath(); c.moveTo(-mW * 0.85, mY); c.quadraticCurveTo(0, mY + 0.1, mW * 0.85, mY - (eksM === 'cool' ? 0.35 : 0)); c.stroke();
+    } else if (mouthStyle === 1 || eksM === 'senyum') {
+      /* Senyum cerah manis terbuka kecil (anime kawaii) */
+      c.fillStyle = '#f28b9c'; c.strokeStyle = '#9c4e5c'; c.lineWidth = 0.85;
       c.beginPath();
-      c.moveTo(-mW, mY);
-      c.quadraticCurveTo(-mW * 0.45, mY - fullH * 0.82, 0, mY - fullH * 0.32);
-      c.quadraticCurveTo(mW * 0.45, mY - fullH * 0.82, mW, mY);
-      /* Bibir bawah penuh */
-      c.quadraticCurveTo(0, mY + fullH * 1.45, -mW, mY);
-      c.closePath(); c.fill(); c.globalAlpha = 1;
-      /* Garis belahan bibir */
-      c.strokeStyle = geserHex(lipCol, -36); c.lineWidth = 0.85; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(-mW * 0.95, mY); c.quadraticCurveTo(0, mY + 0.45, mW * 0.95, mY); c.stroke();
-      if (!isBoy) {
-        c.fillStyle = 'rgba(255,255,255,0.48)';
-        c.beginPath(); c.ellipse(0, mY + fullH * 0.65, mW * 0.34, 0.36, 0, 0, Math.PI * 2); c.fill();
-      }
-    } else if (mouthArch === 2 || eksM === 'senyum') {
-      /* Senyum lebar cerah memperlihatkan senyum gigi rapi */
-      c.fillStyle = '#ffffff'; c.strokeStyle = geserHex(lipCol, -28); c.lineWidth = 0.95;
-      c.beginPath();
-      c.moveTo(-mW, mY - 0.1);
-      c.quadraticCurveTo(0, mY + 0.55, mW, mY - 0.1);
-      c.quadraticCurveTo(0, mY + 2.65, -mW, mY - 0.1);
+      c.moveTo(-mW * 0.92, mY - 0.1);
+      c.quadraticCurveTo(0, mY + 0.35, mW * 0.92, mY - 0.1);
+      c.quadraticCurveTo(0, mY + 2.05, -mW * 0.92, mY - 0.1);
       c.closePath(); c.fill(); c.stroke();
-      c.strokeStyle = lipCol; c.lineWidth = isBoy ? 0.75 : 1.05;
-      c.beginPath(); c.moveTo(-mW * 0.85, mY + 1.55); c.quadraticCurveTo(0, mY + 2.55, mW * 0.85, mY + 1.55); c.stroke();
-    } else if (mouthArch === 3) {
-      /* Smirk / senyum miring karismatik */
-      c.strokeStyle = geserHex(lipCol, -24); c.lineWidth = isBoy ? 1.28 : 1.18; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(-mW * 0.85, mY + 0.35); c.quadraticCurveTo(0.3, mY + 0.6, mW * 1.05, mY - 0.78); c.stroke();
-      c.fillStyle = lipCol; c.globalAlpha = isBoy ? 0.25 : 0.42;
-      c.beginPath(); c.ellipse(0.1, mY + 0.85, mW * 0.55, 0.52, -0.1, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
-    } else if (mouthArch === 5) {
-      /* Tenang kalem / tegas */
-      c.fillStyle = lipCol; c.globalAlpha = isBoy ? 0.32 : 0.56;
-      c.beginPath(); c.ellipse(0, mY + 0.45, mW * 0.72, 0.78, 0, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
-      c.strokeStyle = geserHex(lipCol, -30); c.lineWidth = 1.1; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(-mW, mY); c.quadraticCurveTo(0, mY + 0.25, mW, mY); c.stroke();
+    } else if (mouthStyle === 2) {
+      /* Senyum lembut berona peach/pink halus */
+      c.fillStyle = lipCol; c.globalAlpha = isBoy ? 0.28 : 0.50;
+      c.beginPath(); c.ellipse(0, mY + 0.45, mW * 0.68, 0.72, 0, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
+      c.strokeStyle = '#9c525c'; c.lineWidth = 1.05;
+      c.beginPath(); c.moveTo(-mW * 0.9, mY - 0.05); c.quadraticCurveTo(0, mY + 1.05, mW * 0.9, mY - 0.05); c.stroke();
+    } else if (mouthStyle === 3) {
+      /* Smirk halus keren */
+      c.strokeStyle = '#965454'; c.lineWidth = 1.15;
+      c.beginPath(); c.moveTo(-mW * 0.8, mY + 0.2); c.quadraticCurveTo(0.25, mY + 0.55, mW * 0.95, mY - 0.55); c.stroke();
+    } else if (mouthStyle === 4) {
+      /* Senyum kalem anggun */
+      if (!isBoy) {
+        c.fillStyle = lipCol; c.globalAlpha = 0.42;
+        c.beginPath(); c.ellipse(0, mY + 0.35, mW * 0.58, 0.62, 0, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
+      }
+      c.strokeStyle = '#9c545c'; c.lineWidth = 1.0;
+      c.beginPath(); c.moveTo(-mW * 0.78, mY); c.quadraticCurveTo(0, mY + 0.65, mW * 0.78, mY); c.stroke();
     } else {
-      /* Senyum manis natural + shading bibir bawah */
-      c.fillStyle = lipCol; c.globalAlpha = isBoy ? 0.30 : 0.55;
-      c.beginPath(); c.ellipse(0, mY + 0.75, mW * 0.76, 0.85, 0, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
-      c.strokeStyle = geserHex(lipCol, -26); c.lineWidth = isBoy ? 1.2 : 1.15; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(-mW, mY - 0.1); c.quadraticCurveTo(0, mY + 1.45, mW, mY - 0.1); c.stroke();
+      /* Senyum manis klasik anime */
+      if (!isBoy) {
+        c.fillStyle = lipCol; c.globalAlpha = 0.36;
+        c.beginPath(); c.ellipse(0, mY + 0.55, mW * 0.62, 0.62, 0, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
+      }
+      c.strokeStyle = '#9a5258'; c.lineWidth = 1.1;
+      c.beginPath(); c.moveTo(-mW * 0.92, mY - 0.1); c.quadraticCurveTo(0, mY + 1.25, mW * 0.92, mY - 0.1); c.stroke();
     }
 
     /* P255: Seluruh 14 Ciri Unik Wajah (Tahi lalat pipi/dagu/mata, Freckles, Lesung pipi, 3 Kacamata, Anting mutiara, Kumis/Jenggot/Brewok/Goatee) */
@@ -3407,6 +3322,10 @@
       }
     }
     return url;
+  }
+  function clearPotretCache() {
+    _potretCache = {};
+    _potretKeys = [];
   }
 
   function _gambarKarakterRumahLegacy(x, y, gender, t, o) {
@@ -5441,7 +5360,7 @@
     rusak:        { road: [62, 58, 54], shoulder: [102, 90, 66], hill1: [72, 86, 98], hill2: [46, 72, 52], kota: 0.06, hutan: 0.85, bukit: 0.55, laut: 0, holes: 1.0, mud: 0.38, bounce: 2.35, tol: 0, basePud: 0.88 },
     tanah:        { road: [112, 72, 42], shoulder: [74, 54, 30], hill1: [54, 74, 76], hill2: [32, 62, 44], kota: 0, hutan: 1.0, bukit: 0.75, laut: 0, holes: 0.92, mud: 1.0, bounce: 3.1, tol: 0, basePud: 0.92 }
   };
-  var bioCur = { road: [52, 56, 64], shoulder: [122, 126, 132], hill1: [76, 94, 120], hill2: [52, 74, 86], kota: 1, hutan: 0.15, bukit: 0.35, laut: 0, holes: 0.12, mud: 0, bounce: 0.35, tol: 0, wet: 0.15, puddles: 0.15 };
+  var bioCur = { road: [52, 56, 64], shoulder: [122, 126, 132], hill1: [76, 94, 120], hill2: [52, 74, 86], kota: 1, hutan: 0.15, bukit: 0.35, laut: 0, holes: 0.12, mud: 0, bounce: 0.35, tol: 0, wet: 0, puddles: 0, swerveY: 0 };
 
   function hdLerp(a, b, k) { return a + (b - a) * k; }
   function hdLerpRgb(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
@@ -5608,9 +5527,10 @@
     /* 1. Continuous Smooth Biome Morphing (zero cuts!) */
     var keyT = kunciBiomaDari(cfg);
     var tgt = BIO_PRESET[keyT] || BIO_PRESET.mulus;
-    var tgtWet = lvlHujan > 0 ? Math.min(1, 0.7 + lvlHujan * 0.15) : (mendung > 0.45 ? 0.45 : (tgt.basePud > 0.5 ? 0.55 : 0.22));
-    var tgtPud = lvlHujan > 0 ? Math.min(1, 0.72 + lvlHujan * 0.14) : (tgt.holes > 0.6 || tgt.mud > 0.5 ? tgt.basePud : (mendung > 0.45 ? 0.42 : tgt.basePud * 0.65));
-    var kLerp = 1 - Math.exp(-Math.max(1, dt) * 0.0038);
+    /* P257 (Poin 8): Jika tidak hujan, jalanan 100% KERING (tidak ada genangan air / aspal basah fiktif)! */
+    var tgtWet = lvlHujan > 0 ? Math.min(1, 0.68 + lvlHujan * 0.16) : 0;
+    var tgtPud = lvlHujan > 0 ? Math.min(1, 0.70 + lvlHujan * 0.15) : 0;
+    var kLerp = 1 - Math.exp(-Math.max(1, dt) * 0.0052);
     bioCur.road = hdLerpRgb(bioCur.road, lvlHujan > 0 ? [tgt.road[0] * 0.74, tgt.road[1] * 0.76, tgt.road[2] * 0.80] : tgt.road, kLerp);
     bioCur.shoulder = hdLerpRgb(bioCur.shoulder, tgt.shoulder, kLerp);
     bioCur.hill1 = hdLerpRgb(bioCur.hill1, tgt.hill1, kLerp);
@@ -5890,16 +5810,17 @@
       cx.restore();
     }
 
-    /* 7. GENANGAN AIR REFLEKTIF (WARUNG LIFE SIMULATOR STYLE) + DETEKSI BAN + CIPRATAN REAL-TIME! */
+    /* 7. GENANGAN AIR REFLEKTIF (HANYA SAAT HUJAN!) + PENGEMUDI PINTAR MENGHINDARI LUBANG GENANGAN! */
     var fTireX = cfg.frontTireX, rTireX = cfg.rearTireX, tireY = cfg.tireY;
+    var tgtSwerve = 0;
     for (var pi = 0; pi < hdPuddles.length; pi++) {
       var p = hdPuddles[pi];
       p.x -= dxRoad;
       if (p.x < -p.rx - 24) {
         p.x = W + 45 + Math.random() * 110;
-        p.rx = 24 + Math.random() * 20;
-        p.ry = 5.8 + Math.random() * 2.8;
-        p.yOff = 32 + Math.random() * 24;
+        p.rx = 22 + Math.random() * 18;
+        p.ry = 5.4 + Math.random() * 2.4;
+        p.yOff = 24 + Math.random() * 34;
       }
       if (bioCur.puddles > 0.06) {
         var py = jt + p.yOff;
@@ -5921,12 +5842,27 @@
         cx.beginPath(); cx.ellipse(p.x, py - 0.6, p.rx * 0.82, p.ry * 0.65, 0, Math.PI * 1.1, Math.PI * 1.9); cx.stroke();
         cx.restore();
 
-        /* Deteksi real-time ban depan & belakang melibas genangan! */
-        if (fTireX != null && Math.abs(fTireX - p.x) < p.rx * 0.92 && Math.abs(tireY - py) < 28) {
-          spawnCipratan(fTireX - 3, tireY, kmh, bioCur.mud > 0.5);
+        /* P257 (Poin 8): Deteksi genangan di depan & belok halus menghindar (tidak menabrak lubang basah seperti bot!) */
+        if (cfg.vehX != null && cfg.vehY != null && kmh > 6) {
+          var dxPud = p.x - cfg.vehX;
+          if (dxPud > -38 && dxPud < 118 && Math.abs(py - cfg.vehY) < 15) {
+            /* Pilih sisi yang aman di dalam lajur kiri (atas atau bawah genangan) */
+            var ruangAtas = (py - (jt + 18));
+            tgtSwerve = ruangAtas >= 16 ? -Math.min(13, (15 - (cfg.vehY - py)) * 0.72 + 7) : Math.min(12, (15 - (py - cfg.vehY)) * 0.72 + 7);
+          }
         }
-        if (rTireX != null && Math.abs(rTireX - p.x) < p.rx * 0.92 && Math.abs(tireY - py) < 28) {
-          spawnCipratan(rTireX - 3, tireY, kmh, bioCur.mud > 0.5);
+      }
+    }
+    bioCur.swerveY = hdLerp(bioCur.swerveY || 0, tgtSwerve, 1 - Math.exp(-Math.max(1, dt) * 0.0085));
+    var tireYActual = tireY != null ? (tireY + (bioCur.swerveY || 0)) : null;
+    if (bioCur.puddles > 0.06 && tireYActual != null) {
+      for (var pi2 = 0; pi2 < hdPuddles.length; pi2++) {
+        var p2 = hdPuddles[pi2], py2 = jt + p2.yOff;
+        if (fTireX != null && Math.abs(fTireX - p2.x) < p2.rx * 0.72 && Math.abs(tireYActual - py2) < 7.5) {
+          spawnCipratan(fTireX - 3, tireYActual, kmh, bioCur.mud > 0.5);
+        }
+        if (rTireX != null && Math.abs(rTireX - p2.x) < p2.rx * 0.72 && Math.abs(tireYActual - py2) < 7.5) {
+          spawnCipratan(rTireX - 3, tireYActual, kmh, bioCur.mud > 0.5);
         }
       }
     }
@@ -5972,7 +5908,7 @@
     var spRedam = kdRedam && (kdRedam.suspensi == null ? 100 : kdRedam.suspensi) > 0 ? 100 : 0;
     var redam = 1 - 0.9 * spRedam / 100;
     var goyang = Math.sin(t / (bioCur.holes > 0.5 ? 52 : 88)) * bioCur.bounce * Math.min(1.4, kmh / 26 + 0.25) * redam;
-    return { goyang: goyang, wheel: hdWheel, dxRoad: dxRoad, gp: gp };
+    return { goyang: goyang, swerveY: bioCur.swerveY || 0, wheel: hdWheel, dxRoad: dxRoad, gp: gp };
   }
   function gambarCipratanHD(dt) {
     for (var si = hdSplashes.length - 1; si >= 0; si--) {
@@ -6010,7 +5946,7 @@
       tier: s.tierWilayah || 'kota', isCar: isCar, vehX: vehX, vehY: vehY,
       frontTireX: isCar ? vehX + 26 : vehX + 16, rearTireX: isCar ? vehX - 26 : vehX - 16, tireY: vehY + 4
     });
-    var gp = st.gp, goyang = st.goyang;
+    var gp = st.gp, goyang = st.goyang + (st.swerveY || 0);
     /* P76 (Poin 3): Kendaraan lawan arah di lajur bawah (jalan+84) melaju cepat ke KIRI dengan laju relatif (hdScroll + t) sehingga tidak pernah terlihat jalan mundur! */
     var lajuLawan1 = hdScroll * 2.4 + t * 0.085;
     var siklus1 = Math.floor(lajuLawan1 / (W + 260)) % 3;
@@ -6163,7 +6099,7 @@
       ikonAsal: f.dari, ikonTujuan: f.ke, rambuX: txR, rambuTeks: tekR,
       isCar: true, vehX: carX, vehY: carY, frontTireX: carX + 26, rearTireX: carX - 26, tireY: carY + 2
     });
-    var gp = st.gp, goyang = st.goyang, mob = s.mobil || { bentuk: 'mpv', id: 'avanza' };
+    var gp = st.gp, goyang = st.goyang + (st.swerveY || 0), mob = s.mobil || { bentuk: 'mpv', id: 'avanza' };
     /* P76 (Poin 3): Mobil lawan arah Travel di lajur bawah (jt+84) menghadap KIRI (kiri=true) & melaju ke KIRI (tidak lagi jalan mundur di lajur kita!) */
     var lajuLawanTrv = hdScroll * 2.4 + t * 0.085;
     var siklusTrv = Math.floor(lajuLawanTrv / (W + 280)) % 3;
@@ -6212,7 +6148,7 @@
       rearTireX: kaki ? null : (isCar ? vehX - 26 : vehX - 16),
       tireY: vehY + 4
     });
-    var gp = st.gp, goyang = st.goyang;
+    var gp = st.gp, goyang = st.goyang + (st.swerveY || 0);
     if (kaki) anim.pejalan.forEach(function (pj) { gambarPejalanKaki(pj, jalan - 14, t, s.hujan); });
     if (!kaki) {
       var lajuLawan2 = hdScroll * 2.4 + t * 0.085;
@@ -6243,6 +6179,7 @@
       : f.ke === 'ekspedisi' ? ('🚚 Ekspedisi ke ' + (f.tujuanNama || 'kota tujuan'))
       : f.ke === 'gudang' ? ('🚚 ' + (f.tujuanNama || 'Berangkat ke gudang'))
       : f.ke === 'distrib' ? ('🚛 ' + (f.tujuanNama || 'Dinas distrik'))
+      : f.ke === 'bus' ? ('🚌 ' + (f.tujuanNama || 'Trayek Bus'))
       : f.ke === 'distribPos' ? ('🏢 Berangkat ke ' + (f.tujuanNama || 'POS'))
       : f.ke === 'angkutan' ? ('🚚 ' + (f.tujuanNama || 'Jasa angkutan'))
       : f.ke === 'peta' ? ((kaki ? '🚶 ' : f.kend === 'teman' ? '🤝 ' : isCar ? '🚗 ' : '🏍️ ') + (f.tujuanNama || 'Menuju Lokasi'))
@@ -6977,6 +6914,82 @@
         gambarKepalaPotret(cxW, yBaseW - 96 + Math.sin(t / 550) * 1.2, 20, s.gender || 'cewek', tpP, { tanpaLeher: false, baju: bajuP });
         gambarSensorSims(cxW - 22, yBaseW - 44, 44, 28, t);
       }
+    } else if (A.jenis === 'onlyfans') {
+      /* P257 (Poin 10): Studio Kreator OnlyFans 4K Neon — Ring Light, Kamera DSLR REC, Efek Privasi Wajah (Blur/Topeng/Tanpa Wajah/Full), Solo atau Partner! */
+      var privO = A.subTipe || 'topeng';
+      var grOf = cx.createLinearGradient(0, 0, 0, yTanah);
+      grOf.addColorStop(0, '#140c29'); grOf.addColorStop(0.65, '#3b0764'); grOf.addColorStop(1, '#500724');
+      cx.fillStyle = grOf; cx.fillRect(0, 0, W, yTanah);
+      /* Lantai studio karpet gelap mewah + refleksi neon */
+      var grFlO = cx.createLinearGradient(0, yTanah, 0, H);
+      grFlO.addColorStop(0, '#1e1b4b'); grFlO.addColorStop(1, '#09090b');
+      cx.fillStyle = grFlO; cx.fillRect(0, yTanah, W, H - yTanah);
+      /* Strip LED neon pink & cyan di dinding studio */
+      cx.save();
+      cx.strokeStyle = 'rgba(236,72,153,0.75)'; cx.lineWidth = 4;
+      cx.beginPath(); cx.moveTo(22, yTanah - 185); cx.lineTo(W - 22, yTanah - 185); cx.stroke();
+      cx.strokeStyle = 'rgba(56,189,248,0.65)'; cx.lineWidth = 3;
+      cx.beginPath(); cx.moveTo(30, yTanah - 12); cx.lineTo(W - 30, yTanah - 12); cx.stroke();
+      /* Backdrop bokeh lampu studio */
+      for (var bk = 0; bk < 12; bk++) {
+        var bkx = 28 + ((bk * 31) % (W - 56)), bky = yTanah - 165 + ((bk * 27) % 130);
+        bulat(bkx, bky, 8 + (bk % 3) * 4, bk % 2 ? 'rgba(236,72,153,0.16)' : 'rgba(56,189,248,0.15)');
+      }
+      cx.restore();
+      /* Tempat tidur / sofa studio beludru mewah */
+      kotakBulat(72, yTanah - 18, 216, 62, 16, '#881337');
+      kotakBulat(82, yTanah - 8, 196, 42, 12, '#be185d');
+      kotakBulat(92, yTanah - 24, 46, 22, 8, '#f472b6');
+      kotakBulat(222, yTanah - 24, 46, 22, 8, '#f472b6');
+      /* Avatar pemain (dan partner bila kolab/pasangan) */
+      var adaPt = !!A.pasanganNama;
+      var pxOf = adaPt ? W * 0.40 : W * 0.50;
+      var bobOf = Math.sin(t / 340) * 3.5;
+      gambarKarakterAnime(cx, pxOf, yTanah + 62 + bobOf, s.gender || 'cewek', t, { skala: 1.05, diRumah: true, tampilan: tpP, usia: s.usiaPemain, baju: '#db2777' });
+      if (adaPt) {
+        gambarKarakterAnime(cx, W * 0.62, yTanah + 62 - bobOf * 0.8, A.pasanganGender || (s.gender === 'cowok' ? 'cewek' : 'cowok'), t, { skala: 1.05, diRumah: true, tampilan: A.pasanganTampilan || tampilanDariNama(A.pasanganNama, A.pasanganGender || 'cewek', false), baju: '#7c3aed' });
+      }
+      /* Efek Privasi Wajah tepat di posisi kepala avatar */
+      var hxOf = pxOf, hyOf = yTanah - 28 + bobOf;
+      if (privO === 'tutup_wajah') {
+        gambarSensorSims(hxOf - 18, hyOf - 18, 36, 32, t);
+      } else if (privO === 'topeng') {
+        cx.save();
+        cx.fillStyle = '#0f172a'; cx.strokeStyle = '#facc15'; cx.lineWidth = 1.4;
+        cx.beginPath(); cx.ellipse(hxOf, hyOf - 2, 14, 6.2, 0, 0, Math.PI * 2); cx.fill(); cx.stroke();
+        cx.fillStyle = '#f8fafc'; cx.beginPath(); cx.ellipse(hxOf - 5.5, hyOf - 2, 3.2, 1.8, 0, 0, Math.PI * 2); cx.ellipse(hxOf + 5.5, hyOf - 2, 3.2, 1.8, 0, 0, Math.PI * 2); cx.fill();
+        cx.restore();
+      } else if (privO === 'tanpa_wajah') {
+        kotakBulat(hxOf - 22, hyOf - 26, 44, 34, 8, 'rgba(15,23,42,0.88)');
+        cx.fillStyle = '#38bdf8'; cx.font = '800 9px system-ui, sans-serif'; cx.textAlign = 'center';
+        cx.fillText('NO FACE', hxOf, hyOf - 7);
+      }
+      /* Ring Light LED bersinar di kanan + Tripod Kamera 4K REC di kiri */
+      cx.save();
+      cx.strokeStyle = '#94a3b8'; cx.lineWidth = 3;
+      cx.beginPath(); cx.moveTo(306, yTanah - 78); cx.lineTo(306, yTanah + 68); cx.moveTo(306, yTanah + 46); cx.lineTo(290, yTanah + 78); cx.moveTo(306, yTanah + 46); cx.lineTo(322, yTanah + 78); cx.stroke();
+      cx.strokeStyle = '#ffffff'; cx.lineWidth = 6; cx.shadowColor = '#f472b6'; cx.shadowBlur = 18;
+      cx.beginPath(); cx.arc(306, yTanah - 102, 22, 0, Math.PI * 2); cx.stroke();
+      cx.shadowBlur = 0;
+      /* Kamera DSLR di tripod kiri */
+      cx.strokeStyle = '#64748b'; cx.lineWidth = 3;
+      cx.beginPath(); cx.moveTo(54, yTanah - 48); cx.lineTo(54, yTanah + 68); cx.moveTo(54, yTanah + 46); cx.lineTo(38, yTanah + 78); cx.moveTo(54, yTanah + 46); cx.lineTo(70, yTanah + 78); cx.stroke();
+      kotakBulat(34, yTanah - 70, 40, 26, 5, '#0f172a');
+      bulat(62, yTanah - 57, 9, '#334155'); bulat(62, yTanah - 57, 5, '#38bdf8');
+      if (Math.floor(t / 450) % 2 === 0) {
+        bulat(42, yTanah - 62, 3.2, '#ef4444');
+        cx.fillStyle = '#ef4444'; cx.font = '800 9px system-ui, sans-serif'; cx.textAlign = 'left';
+        cx.fillText('REC 4K', 26, yTanah - 78);
+      }
+      /* Floating love / dolar tips penonton */
+      for (var ht = 0; ht < 6; ht++) {
+        var hty = yTanah + 25 - ((t * 0.055 + ht * 32) % 165);
+        var htx = 110 + ht * 28 + Math.sin(t / 300 + ht) * 10;
+        cx.font = '700 13px system-ui, sans-serif'; cx.textAlign = 'center';
+        cx.fillStyle = ht % 2 ? 'rgba(244,114,182,0.85)' : 'rgba(56,189,248,0.85)';
+        cx.fillText(ht % 3 === 0 ? '💵' : '❤️', htx, hty);
+      }
+      cx.restore();
     }
 
     /* Banner judul & progres bar di atas adegan */
@@ -7004,16 +7017,16 @@
     /* pepohonan jauh */
     [[30, 34], [96, 26], [262, 30], [330, 36]].forEach(function (p) { kotak(p[0] - 3, tanah - 214 - p[1] * 0.2, 6, 30, '#6b4f2a'); bulat(p[0], tanah - 218 - p[1] * 0.5, p[1], '#3f7d3a'); });
     /* bangunan gudang */
-    var gx = 12, gw = W - 24, gy = tanah - 196, TR = !!G.truk, MD = G.mode;
-    var warnaDinding = MD === 'sa' ? '#fde68a' : MD === 'inap' ? '#bbf7d0' : MD === 'pos' ? '#e5e7eb' : MD === 'spbu' ? '#fee2e2' : '#cfd6de';
-    var warnaPapan = MD === 'sa' ? '#1d4ed8' : MD === 'inap' ? '#15803d' : MD === 'pos' ? '#b91c1c' : MD === 'spbu' ? '#dc2626' : '#ea580c';
+    var gx = 12, gw = W - 24, gy = tanah - 196, TR = !!(G.truk || G.bus), MD = G.mode;
+    var warnaDinding = MD === 'sa' ? '#fde68a' : MD === 'inap' ? '#bbf7d0' : MD === 'pos' ? '#e5e7eb' : MD === 'spbu' ? '#fee2e2' : MD === 'cuci' ? '#e0f2fe' : MD === 'terminal' ? '#dbeafe' : MD === 'rm' ? '#fef3c7' : '#cfd6de';
+    var warnaPapan = MD === 'sa' ? '#1d4ed8' : MD === 'inap' ? '#15803d' : MD === 'pos' ? '#b91c1c' : MD === 'spbu' ? '#dc2626' : MD === 'cuci' ? '#0284c7' : MD === 'terminal' ? '#1e40af' : MD === 'rm' ? '#b45309' : '#ea580c';
     kotak(gx, gy, gw, 196, warnaDinding);
     cx.strokeStyle = 'rgba(100,116,139,.35)'; cx.lineWidth = 1;
     for (var rx = gx + 8; rx < gx + gw; rx += 12) { cx.beginPath(); cx.moveTo(rx, gy + 16); cx.lineTo(rx, tanah); cx.stroke(); }
     kotak(gx - 4, gy - 12, gw + 8, 16, '#475569');
     kotakBulat(gx + 34, gy + 14, gw - 68, 30, 5, warnaPapan);
     cx.fillStyle = '#fff'; cx.font = '700 15px system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-    var papan = MD === 'pos' ? String(G.nama).toUpperCase() + ' · ' + String(G.label || '').toUpperCase() : MD === 'spbu' ? 'PERTAMINA · ' + String(G.nama).toUpperCase() : MD === 'sa' ? String(G.nama).toUpperCase() : MD === 'inap' ? String(G.nama).toUpperCase() : G.mode === 'gudang' ? 'EKSPEDISI ' + String(G.nama).replace(/^Kab\. |^Kota /, '').toUpperCase() : 'GUDANG PENERIMA';
+    var papan = MD === 'pos' ? String(G.nama).toUpperCase() + ' · ' + String(G.label || '').toUpperCase() : MD === 'spbu' ? 'PERTAMINA · ' + String(G.nama).toUpperCase() : MD === 'cuci' ? 'DOORSMEER · ' + String(G.nama).toUpperCase() : MD === 'terminal' ? '🚌 ' + String(G.nama).toUpperCase() : MD === 'rm' ? '🍽️ ' + String(G.nama).toUpperCase() : MD === 'sa' ? String(G.nama).toUpperCase() : MD === 'inap' ? String(G.nama).toUpperCase() : G.mode === 'gudang' ? 'EKSPEDISI ' + String(G.nama).replace(/^Kab\. |^Kota /, '').toUpperCase() : 'GUDANG PENERIMA';
     cx.font = '700 ' + (papan.length > 26 ? 12 : 15) + 'px system-ui, sans-serif';
     cx.fillText(papan, W / 2, gy + 29);
     cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
@@ -7032,18 +7045,35 @@
     for (var yl = 0; yl < W; yl += 44) kotak(yl + 6, tanah + 214, 26, 4, '#facc15');
     /* tumpukan dus di depan dok: berkurang saat memuat, bertambah saat membongkar */
     var A = G.anim, NT = 5, selesaiT = A ? Math.min(NT, Math.floor(A.u * NT)) : 0;
-    var nStack = A ? (A.jenis === 'muat' ? NT - selesaiT : A.jenis === 'closing' || A.jenis === 'isi' ? 0 : selesaiT) : (G.mode === 'gudang' || G.mode === 'pos' ? 3 : G.mode === 'inap' || G.mode === 'spbu' ? 0 : G.mode === 'sa' ? 1 : NT);
+    var nStack = A ? (A.jenis === 'muat' ? NT - selesaiT : A.jenis === 'closing' || A.jenis === 'isi' || A.jenis === 'cuci' || G.bus ? 0 : selesaiT) : (G.bus ? 0 : G.mode === 'gudang' || G.mode === 'pos' ? 3 : G.mode === 'inap' || G.mode === 'spbu' || G.mode === 'cuci' ? 0 : G.mode === 'sa' ? 1 : NT);
     var yC = tanah + 128, xC = W * 0.70, ybs = yC + 8;
     var slot = [[6, ybs - 26, 40, 26, '#a16207'], [48, ybs - 22, 32, 22, '#b45309'], [10, ybs - 50, 34, 24, '#b45309'], [48, ybs - 44, 28, 22, '#c2873c'], [26, ybs - 72, 30, 22, '#a16207']];
     for (var sl = 0; sl < nStack && sl < slot.length; sl++) { var bx = slot[sl]; kotak(bx[0], bx[1], bx[2], bx[3], bx[4]); kotak(bx[0], bx[1] + bx[3] * 0.4, bx[2], 3, 'rgba(255,255,255,.35)'); }
-    /* pikap bos terparkir: bak berisi dus sesuai kemajuan muat, terpal terpasang di ujung muat dan terbuka saat mulai bongkar */
+    /* P257 (Poin 6): Lumpur truk & pikap 100% KONSISTEN di SEMUA adegan (jalan, Sub Agent, POS, SPBU, Pencucian, Inap, Ekspedisi)! */
+    var ktrG = G.kotor != null ? G.kotor : ((s.mobil && s.mobil.kotor) || 0);
+    var jkG = G.jenisKotor || ((s.mobil && s.mobil.jenisKotor) || '');
     var boxBak = A ? (A.jenis === 'muat' ? selesaiT : NT - selesaiT) : 0;
     var terpal = A ? ((A.jenis === 'muat' && A.u > 0.9) || (A.jenis === 'bongkar' && A.u < 0.1)) : false;
     cx.fillStyle = 'rgba(0,0,0,.22)'; cx.beginPath(); cx.ellipse(xC, yC + 8, 92, 9, 0, 0, Math.PI * 2); cx.fill();
     cx.save(); cx.translate(xC, yC); cx.scale(TR ? 1.12 : 1.45, TR ? 1.12 : 1.45);
-    if (TR) gambarMobil(0, 0, 'truk', G.unitId, false, 0, gp, false, { adaSupir: false, mangkal: MD !== 'inap', kotor: (s.mobil && s.mobil.kotor) || 0, jenisKotor: (s.mobil && s.mobil.jenisKotor) || '' });
-    else gambarMobil(0, 0, 'pikap', G.unitId, false, 0, gp, false, { adaSupir: false, mangkal: true, muatBox: boxBak, terpal: terpal, kotor: (s.mobil && s.mobil.kotor) || 0, jenisKotor: (s.mobil && s.mobil.jenisKotor) || '' });
+    if (TR) gambarMobil(0, 0, 'truk', G.unitId, false, 0, gp, false, { adaSupir: false, mangkal: MD !== 'inap', kotor: ktrG, jenisKotor: jkG });
+    else gambarMobil(0, 0, 'pikap', G.unitId, false, 0, gp, false, { adaSupir: false, mangkal: true, muatBox: boxBak, terpal: terpal, kotor: ktrG, jenisKotor: jkG });
     cx.restore();
+    if (MD === 'cuci') {
+      /* P257 (Poin 7): Semprotan steam bertekanan tinggi + busa salju di Doorsmeer Pencucian Truk */
+      cx.save();
+      cx.strokeStyle = 'rgba(56,189,248,0.72)'; cx.lineWidth = 2.4;
+      for (var sj = 0; sj < 6; sj++) {
+        var jx = xC - 85 + sj * 30 + Math.sin(t / 140 + sj) * 8;
+        cx.beginPath(); cx.moveTo(jx - 28, yC - 68); cx.lineTo(jx, yC - 16 + (sj % 3) * 10); cx.stroke();
+      }
+      for (var fb = 0; fb < 14; fb++) {
+        var fbx = xC - 74 + fb * 11 + Math.sin(t / 280 + fb) * 3;
+        var fby = yC - 26 + Math.cos(t / 220 + fb * 1.4) * 14;
+        bulat(fbx, fby, 5 + (fb % 3) * 2.5, 'rgba(255,255,255,0.82)');
+      }
+      cx.restore();
+    }
     /* kernet (2–3 orang) yang mengangkut dus; supir (pemain) hanya mengawasi */
     var kru = G.kru || [], kx0 = 66, kx1 = xC - 98, tg = G.mode === 'gudang' ? 'gudang' : 'tujuan';
     var tpG = s.tampilan || tampilanDariNama(s.namaPemain || 'Kamu', s.gender || 'cewek', false), gdr = s.gender === 'cowok' ? 'cowok' : 'cewek';
@@ -7066,7 +7096,7 @@
       gambarKarakterRumah(W - 30, yC + 58, 'cowok', t, { skala: 0.56, jalan: false, baju: '#0f766e', label: MD === 'pos' ? 'Kepala Gudang' : MD === 'sa' ? 'Pemilik SA' : MD === 'spbu' ? (G.operator || 'Operator') : 'Penjaga' });
       if (MD === 'spbu') { var pxP = xC - 150; kotakBulat(pxP, yC - 52, 26, 58, 4, '#dc2626'); kotak(pxP + 4, yC - 44, 18, 12, '#f8fafc'); cx.strokeStyle = '#111827'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(pxP + 26, yC - 20); cx.quadraticCurveTo(pxP + 50, yC + 6, xC - 60, yC - 6); cx.stroke(); }
       if (gp > 0) { cx.fillStyle = 'rgba(10,18,45,' + (gp * 0.38).toFixed(3) + ')'; cx.fillRect(0, 0, W, H); }
-      teksTengah(MD === 'pos' ? '🏢 ' + G.nama : MD === 'sa' ? '📍 ' + G.nama : MD === 'spbu' ? '⛽ ' + G.nama : '🛏️ ' + G.nama, 178, 15);
+      teksTengah(MD === 'pos' ? '🏢 ' + G.nama : MD === 'sa' ? '📍 ' + G.nama : MD === 'spbu' ? '⛽ ' + G.nama : MD === 'cuci' ? '🚿 ' + G.nama : '🛏️ ' + G.nama, 178, 15);
       teksTengah(G.sub || '', 200, 12);
       return;
     }
@@ -7681,5 +7711,5 @@
   }
 
   function racikSaja() { anim.pantulBarista = 1; }
-  g.KK_ADEGAN = { init: init, gambar: gambar, ketuk: ketuk, ukur: ukur, gelap: gelap, racikSaja: racikSaja, pilihChar: pilihKunciChar, svgMobil: svgMobil, svgMotor: svgMotor, gambarKarakterPreview: gambarKarakterPreview, renderPotretDataUrl: renderPotretDataUrl, tampilanDariNama: tampilanDariNama, gambarKepalaMini: gambarKepalaMini };
+  g.KK_ADEGAN = { init: init, gambar: gambar, ketuk: ketuk, ukur: ukur, gelap: gelap, racikSaja: racikSaja, pilihChar: pilihKunciChar, svgMobil: svgMobil, svgMotor: svgMotor, gambarKarakterPreview: gambarKarakterPreview, renderPotretDataUrl: renderPotretDataUrl, clearPotretCache: clearPotretCache, tampilanDariNama: tampilanDariNama, gambarKepalaMini: gambarKepalaMini };
 })(window);

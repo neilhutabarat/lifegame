@@ -98,15 +98,17 @@
   }
   function warnaTampilanHex(tp, gender) {
     var K = N.karakterOpsi || {}, ED = window.KK_KARAKTER_ED || null, t = tampilanLengkap(tp, gender);
-    var kl = (K.kulit || []).filter(function (x) { return x.id === t.kulit; })[0] ||
-             (ED && ED.KULIT ? ED.KULIT.filter(function (x) { return x.id === t.kulit; })[0] : null) ||
-             ((t.kulit === 'putih' || t.kulit === 'putih_asia') ? { hex: '#fff7f2', bayang: '#ead2c4' } : { hex: '#fdf0e7', bayang: '#ead2c4' });
-    var wr = (K.warnaRambut || []).filter(function (x) { return x.id === t.warnaRambut; })[0] ||
-             (ED && ED.WARNA_RAMBUT ? ED.WARNA_RAMBUT.filter(function (x) { return x.id === t.warnaRambut; })[0] : null) ||
-             { hex: '#1c1817', kilau: '#3e3533' };
-    var skorC = (tp && tp.skorCantik) || ((DIRI && DIRI.skorKecantikan && S) ? DIRI.skorKecantikan(S) : 65);
+    var kl = (ED && ED.KULIT ? ED.cari(ED.KULIT, t.kulit, ED.ALIAS_KULIT) : null) ||
+             (K.kulit || []).filter(function (x) { return x.id === t.kulit; })[0] ||
+             { hex: '#fff6ef', mid: '#fae9dc', bayang: '#e8cbb8' };
+    var wr = (ED && ED.WARNA_RAMBUT ? ED.cari(ED.WARNA_RAMBUT, t.warnaRambut) : null) ||
+             (K.warnaRambut || []).filter(function (x) { return x.id === t.warnaRambut; })[0] ||
+             { hex: '#1b1824', hi: 'rgba(200,210,245,0.34)' };
+    var wm = (ED && ED.WARNA_MATA ? ED.cari(ED.WARNA_MATA, t.warnaMata) : null) || { mid: '#4c3230' };
+    var skorC = (tp && tp.skorCantik) || ((DIRI && DIRI.skorKecantikan && S) ? DIRI.skorKecantikan(S) : 72);
     return {
-      kulitHex: kl.hex, kulitBayang: kl.bayang || kl.mid || '#ead2c4', rambutHex: wr.hex, rambutKilau: wr.kilau || wr.hi || '#3e3533',
+      kulitHex: kl.hex, kulitBayang: kl.bayang || kl.mid || '#e8cbb8', rambutHex: wr.hex, rambutKilau: wr.kilau || wr.hi || 'rgba(200,210,245,0.34)',
+      mataHex: wm.mid || '#4c3230',
       tubuh: t.tubuh || 'normal', kulit: t.kulit, warnaRambut: t.warnaRambut, warnaHijab: t.warnaHijab || 'emerald', warnaMata: t.warnaMata || 'espresso',
       bentukWajah: t.bentukWajah || 'oval', detailWajah: t.detailWajah || 'polos',
       rambut: t.rambut, mata: t.mata, alis: t.alis || 0, hidung: t.hidung || 0, mulut: t.mulut,
@@ -1184,12 +1186,9 @@
       '<div class="form-grid-2" style="margin-top:6px"><label class="form-lbl">Agama<select id="in-agama" class="input-teks">' + (K.agama || ['Islam']).map(function (a) { return '<option value="' + esc(a) + '"' + (pr.agama === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select></label>' +
       '<label class="form-lbl">Etnis / Suku<select id="in-etnis" class="input-teks">' + (K.etnis || ['Jawa']).map(function (e) { return '<option value="' + esc(e) + '"' + (pr.etnis === e ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select></label></div>' +
       '<div class="form-lbl" style="margin-top:6px">Jenis kelamin<div class="opsi-chip"><button type="button" class="chip-tombol' + (pr.gender === 'cewek' ? ' pilih' : '') + '" data-gender="cewek">👩 Cewek</button><button type="button" class="chip-tombol' + (pr.gender === 'cowok' ? ' pilih' : '') + '" data-gender="cowok">👨 Cowok</button></div></div>' +
-      '<div class="form-lbl" style="margin-top:6px">Warna kulit<div class="swatch-baris">' + (K.kulit || []).map(function (c) { return '<button type="button" class="swatch' + (tp.kulit === c.id ? ' pilih' : '') + '" style="background:' + c.hex + '" title="' + esc(c.nama) + '" data-atur-tp="kulit:' + c.id + '"></button>'; }).join('') + '</div></div>' +
-      '<div class="form-lbl" style="margin-top:6px">Gaya rambut<div class="opsi-chip">' + listR.map(function (r) { return '<button type="button" class="chip-tombol' + (tp.rambut === r.id ? ' pilih' : '') + '" data-atur-tp="rambut:' + r.id + '">' + esc(r.nama) + '</button>'; }).join('') + '</div></div>' +
-      '<div class="form-lbl" style="margin-top:6px">Warna rambut<div class="swatch-baris">' + (K.warnaRambut || []).map(function (c) { return '<button type="button" class="swatch' + (tp.warnaRambut === c.id ? ' pilih' : '') + '" style="background:' + c.hex + '" title="' + esc(c.nama) + '" data-atur-tp="warnaRambut:' + c.id + '"></button>'; }).join('') + '</div></div>' +
-      '<div class="form-lbl" style="margin-top:6px">Jenis mata<div class="opsi-chip">' + (K.mata || []).map(function (m) { return '<button type="button" class="chip-tombol' + (tp.mata === m.id ? ' pilih' : '') + '" data-atur-tp="mata:' + m.id + '">' + esc(m.nama) + '</button>'; }).join('') + '</div></div>' +
-      '<div class="form-lbl" style="margin-top:6px">Jenis mulut<div class="opsi-chip">' + (K.mulut || []).map(function (m) { return '<button type="button" class="chip-tombol' + (tp.mulut === m.id ? ' pilih' : '') + '" data-atur-tp="mulut:' + m.id + '">' + esc(m.nama) + '</button>'; }).join('') + '</div></div>' +
-      '<div style="margin-top:8px"><button type="button" class="chip-tombol pilih" data-simpan-nama>Simpan profil & identitas</button></div></details>' +
+      '<div class="form-lbl" style="margin-top:6px">Warna kulit<div class="swatch-baris">' + ((window.KK_KARAKTER_ED && window.KK_KARAKTER_ED.KULIT) || K.kulit || []).map(function (c) { return '<button type="button" class="swatch' + (tp.kulit === c.id ? ' pilih' : '') + '" style="background:' + (c.mid || c.hex) + '" title="' + esc(c.nama) + '" data-atur-tp="kulit:' + c.id + '"></button>'; }).join('') + '</div></div>' +
+      '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="chip-tombol pilih" data-diri="editWajah:pemain">🎨 Buka Editor Wajah Lengkap</button>' +
+      '<button type="button" class="chip-tombol pilih" data-simpan-nama>✅ Simpan Profil & Identitas</button></div></details>' +
       '<h3 class="subjudul">💾 Simpan & Muat Game (5 Slot)</h3>' +
       renderDaftarSlot('atur') +
       '<div style="margin-top:6px"><button type="button" class="aksi kecil" data-ke-portal="1">🏠 Kembali ke Portal Utama</button></div>' +
@@ -1314,6 +1313,9 @@
     { id: 'sosmed', nama: function () { return 'Sosmed'; }, warna: function () { return '#e1306c'; },
       ikon: function () { return svgIkon('<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor"/>'); },
       badge: function () { var sm = S.dunia && S.dunia.sosmed; return (sm && S.hari <= (sm.viralSampai || -1)) ? 'HOT' : ''; } },
+    { id: 'onlyfans', nama: function () { return 'OnlyFans'; }, warna: function () { return '#00aff0'; },
+      ikon: function () { return svgIkon('<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3"/><path d="M16.5 7.5 19.5 4.5"/>'); },
+      badge: function () { var of = S.onlyfans; return (of && of.live && of.live.aktif) ? 'LIVE' : (of && of.aktif && of.saldoUsd >= 10) ? '$' : ''; } },
     { id: 'gadget', nama: function () { return 'Perangkat & SIM'; }, warna: function () { return '#1e88e5'; },
       ikon: function () { return svgIkon('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 5.5h4M12 18.5h.01"/>'); },
       badge: function () { return (S.hp && (S.hp.baterai < 20 || S.hp.lcdRetak || (!DIRI.adaWifi(S) && S.hp.kuota < 1))) ? '!' : ((window.KK_PONSEL && window.KK_PONSEL.badge) ? window.KK_PONSEL.badge(S) : ''); } },
@@ -1413,6 +1415,7 @@
     else if (app.nama === 'ponsel') { app.nama = 'gadget'; app.gadgetTab = 'layar'; html = layarGadget(); }
     else if (app.nama === 'gadget') html = layarGadget();
     else if (app.nama === 'keluarga') html = layarKeluarga();
+    else if (app.nama === 'onlyfans') html = layarOnlyfans();
     else if (app.nama === 'pasarpokok') html = layarPasarPokok();
     else html = layarOtomotif();
     bukaLembar('hp', html);
@@ -1816,7 +1819,7 @@
       }
       var sekPil = app.karierSektor || 'semua';
       var listLow = HIDUP.KARIER_TETAP.filter(function (kj) { return sekPil === 'semua' || (kj.sektor || 'kantor') === sekPil; });
-      return kepalaSub('🏢 Lowongan & Meja Kerja Indonesia', HIDUP.KARIER_TETAP.length + ' Profesi · ' + subTitle, 'aksi:karierSub:') + pesanApp() + htmlKerjaDistributor() + htmlKerjaSupir() +
+      return kepalaSub('🏢 Lowongan & Meja Kerja Indonesia', HIDUP.KARIER_TETAP.length + ' Profesi · ' + subTitle, 'aksi:karierSub:') + pesanApp() + htmlKerjaDistributor() + htmlKerjaBus() + htmlKerjaSupir() +
         panelAktif +
         '<h3 class="subjudul">📂 Lowongan Pekerjaan Indonesia (' + listLow.length + ')</h3>' +
         catStrip('karierSektor', (KK && KK.SEKTOR) || [['semua', 'Semua']], sekPil) +
@@ -1880,12 +1883,23 @@
             '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="kerjaSampingan:' + ks.id + '">Kerjakan</button></div></div>';
         }).join('') + '</div>';
     }
+    if (sub === 'bus') {
+      return kepalaSub('🚌 Karier Supir Bus Profesional', '3 PO Bus · Kebijakan Berbeda · Rute Kalimantan', 'aksi:karierSub:') + pesanApp() + htmlKerjaBus();
+    }
+    if (sub === 'onlyfans') {
+      app.nama = 'onlyfans';
+      return layarOnlyfans();
+    }
     var gajiRingkas = curJob ? HIDUP.gajiEfektif(S, curJob) : 0;
+    var busAkt = !!(window.KK_KERJA_BUS && window.KK_KERJA_BUS.aktif(S));
+    var ofAkt = !!(S.onlyfans && S.onlyfans.aktif);
     return kepalaApp('💼 Karir & Pendidikan', subTitle) + pesanApp() +
-      '<div class="kartu-hero" style="background:linear-gradient(135deg,#1e3a8a,#2563eb)"><small>' + (ka ? '🎓 Sedang Kuliah: ' + esc(ka.nama) : 'Ijazah: ' + esc(subTitle)) + '</small><b>' + (curJob ? esc(curJob.nama) + ' · ' + rupiahPendek(gajiRingkas) + '/bln' : 'Pilih Jalur Karir atau Pendidikan') + '</b>' +
+      '<div class="kartu-hero" style="background:linear-gradient(135deg,#1e3a8a,#2563eb)"><small>' + (ka ? '🎓 Sedang Kuliah: ' + esc(ka.nama) : 'Ijazah: ' + esc(subTitle)) + '</small><b>' + (curJob ? esc(curJob.nama) + ' · ' + rupiahPendek(gajiRingkas) + '/bln' : busAkt ? ('🚌 Supir Bus ' + esc(window.KK_KERJA_BUS.poAktif(S).singkat)) : 'Pilih Jalur Karir atau Pendidikan') + '</b>' +
       (curJob ? '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol pilih" style="background:#fff;color:#1e3a8a" data-aksi="masukKerja:1">🏢 Berangkat Kerja Sekarang</button></div>' : '') + '</div>' +
       '<div class="subapk-grid">' +
-      kartuSubApk({ aksi: 'karierSub:tetap', warna: '#1e40af', ikon: '🏢', nama: 'Karir Kantor', sub: 'Lowongan & Gaji', badge: curJob ? 'JOB' : '' }) +
+      kartuSubApk({ aksi: 'karierSub:tetap', warna: '#1e40af', ikon: '🏢', nama: 'Karir & PT', sub: 'Kantor · Gudang Garam · Ekspedisi', badge: curJob ? 'JOB' : '' }) +
+      kartuSubApk({ aksi: 'karierSub:bus', warna: '#0f766e', ikon: '🚌', nama: 'Supir Bus', sub: 'DAMRI · AKAP · Pariwisata', badge: busAkt ? 'ON' : 'NEW' }) +
+      kartuSubApk({ aksi: 'karierSub:onlyfans', warna: '#00aff0', ikon: '💙', nama: 'OnlyFans', sub: 'Kreator · Sub USD · Live', badge: ofAkt ? 'ON' : 'NEW' }) +
       kartuSubApk({ aksi: 'karierSub:univ', warna: '#0d9488', ikon: '🎓', nama: 'Universitas', sub: 'D3 · S1 · S2 (24 Jurusan)', badge: ka && ka.tipe === 'kuliah' ? 'ON' : '' }) +
       kartuSubApk({ aksi: 'karierSub:kedinasan', warna: '#b45309', ikon: '🎖️', nama: 'Kedinasan', sub: 'Polri · TNI · Pilot · STAN', badge: ka && ka.tipe === 'kedinasan' ? 'ON' : '' }) +
       kartuSubApk({ aksi: 'karierSub:dokter', warna: '#dc2626', ikon: '🩺', nama: 'Jalur Dokter', sub: 'Koas · SIP · Spesialis' }) +
@@ -2652,8 +2666,12 @@
   }
   function pilihanJalanDs() {
     var DS = window.KK_DISTRIBUTOR, w = DS.minggu(S), out = [], sr = saranDistrib(), lp = OJEK.lokasiSekarang ? OJEK.lokasiSekarang(S) : null, WL = window.KK_WILAYAH;
-    if (sr) out.push(tombolDs('jalan:' + sr.v, '🚛 Lanjut ke ' + sr.label));
-    var sudah = {}; if (sr) sudah[sr.v] = 1;
+    if (DS.wajibCuciTruk && DS.wajibCuciTruk(S)) {
+      out.push(tombolDs('cuci', '🚿 Cuci Truk di Pencucian (Wajib 1–3 Jam Sebelum Pulang POS)'));
+    } else if (sr) {
+      out.push(tombolDs('jalan:' + sr.v, '🚛 Lanjut ke ' + sr.label));
+    }
+    var sudah = {}; if (sr && !(DS.wajibCuciTruk && DS.wajibCuciTruk(S))) sudah[sr.v] = 1;
     if (w.jenis === 'lembur') {
       if (!sudah.ao && !w.muat && !DS.diAo(S)) out.push('<button type="button" class="chip-tombol" data-aksi="distrib:jalan:ao">🏢 Ke gudang ' + esc(DS.posAo().nama) + '</button>');
       if (!sudah.pos && w.lok.jenis !== 'pos' && w.muat) out.push('<button type="button" class="chip-tombol" data-aksi="distrib:jalan:pos">🏢 ' + esc('Pulang ke ' + DS.namaPosKu(S)) + '</button>');
@@ -2692,6 +2710,7 @@
     if (cmd === 'muatAo') return mulaiFase(DS.mulaiMuatAo(S));
     if (cmd === 'bongkarPos') return mulaiFase(DS.mulaiBongkarPos(S));
     if (cmd === 'closing') return mulaiFase(DS.mulaiClosing(S, arg || 'lapor'));
+    if (cmd === 'cuci') return mulaiFase(DS.mulaiCuciTruk(S));
     if (cmd === 'bongkar') return mulaiFase(DS.mulaiBongkar(S, arg === 'cepat', arg === 'pita'));
     if (cmd === 'kantor') return mulaiFase(DS.mulaiKantor(S, arg));
     if (cmd === 'cuti') return hasil(DS.ajukanCuti(S, arg));
@@ -2799,6 +2818,7 @@
       var st = DS.stopIni(S);
       if (st && st.status === 'belum' && m >= DS.SA_BUKA && m <= DS.SA_TUTUP) return DS.perluPita(S, st) && m <= 14 * 60 && DS.stopSisa(S).filter(function (x) { return x.hari <= DS.hariKeMinggu(S); }).length <= 4 ? { teks: '🔄 Turunkan ' + st.dus + ' dus + tarik pita lama di ' + st.nama, v: 'bongkar:pita' } : { teks: '📦 Helper turunkan ' + st.dus + ' dus di ' + st.nama, v: 'bongkar:cek' };
       if (st && st.status === 'belum' && m < DS.SA_BUKA && m >= 240) return { teks: '⏳ Tunggu ' + st.nama + ' buka (07.00)', v: 'tunggu' };
+      if (DS.wajibCuciTruk && DS.wajibCuciTruk(S)) return { teks: '🚿 Cuci Truk Dulu Sebelum Pulang POS (1–3 jam)', v: 'cuci' };
       var pmL = pilMalam(DS, w, m); if (pmL) return pmL;
       if (w.lok.jenis === 'inap' && (m >= 1260 || m < 240) && (!DIRI.bolehTidurSekarang || DIRI.bolehTidurSekarang(S).ok)) return { teks: '🛏️ Tidur di penginapan', v: 'tidur:losmen' };
       var sr = saranDistrib();
@@ -2813,6 +2833,186 @@
     if (DS.hariMasuk(S, S.hari) && !DS.izinHari(S, S.hari) && S.hari >= d.mulaiKerja && !d.hadir[S.hari] && m >= 330 && m < (DS.hariMuat(S, S.hari) ? DS.SENIN_MASUK_AKHIR : DS.POS_MASUK_AKHIR) && !DS.cekKePos(S)) return { teks: '🚛 Berangkat ke ' + DS.namaPosKu(S) + (DS.hariMuat(S, S.hari) ? ' (muat)' : ''), v: 'pos' };
     return null;
   }
+  /* P257 (Poin 9): Karier Supir Bus Super Detail (3 PO dengan kebijakan berbeda: DAMRI BUMN, Borneo AKAP, Khatulistiwa Pariwisata) */
+  function htmlKerjaBus() {
+    var KB = window.KK_KERJA_BUS; if (!KB) return '';
+    var kb = KB.siapkan(S), h = '<h3 class="subjudul">🚌 Karier Supir Bus Profesional · 3 PO Berbeda</h3>';
+    if (!kb.aktif) {
+      var simBtn = kb.simB2
+        ? '<span class="ki-tag milik">🪪 SIM B2 Umum Aktif ✓</span>'
+        : '<button type="button" class="chip-tombol pilih" data-aksi="busKerja:simB2">🪪 Urus SIM B2 Umum (' + rupiahPendek(KB.nilai(S, KB.BIAYA_SIM_B2, 10000)) + ')</button>';
+      h += '<div class="kartu-item" style="margin-bottom:8px"><div><b>Syarat Wajib: SIM B2 Umum</b><small>Pilih satu dari 3 PO Bus Kalimantan dengan sistem gaji, premi, armada, dan aturan perusahaan yang berbeda.</small></div><div class="ki-aksi">' + simBtn + '</div></div>';
+      h += '<div class="grid-2">' + KB.PERUSAHAAN.map(function (po) {
+        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag" style="background:' + po.warna + ';color:#fff">' + esc(po.singkat) + '</span><span class="ki-tag">' + po.rute.length + ' Rute</span></div>' +
+          '<b>' + esc(po.nama) + '</b><small>' + esc(po.tipe) + '<br>🚌 Armada awal: ' + esc(po.armada[0].nama) + '<br>📋 ' + esc(po.kebijakan.ringkas) + '<br>🕒 ' + esc(po.kebijakan.hariKerja) + '</small></div>' +
+          '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="busKerja:lamar|' + po.id + '"' + (!kb.simB2 ? ' disabled' : '') + '>' + (kb.simB2 ? 'Lamar PO' : 'Butuh SIM B2') + '</button></div></div>';
+      }).join('') + '</div>';
+      return h;
+    }
+    var po = KB.poAktif(S), arm = KB.armadaAktif(S), pnk = KB.pangkat(S), tr = kb.tripAktif;
+    var kotorBus = Math.round(kb.bus.kotor || 0);
+    h += '<div class="kartu-hero" style="background:linear-gradient(135deg,' + po.warna + ',#0f172a)"><small>' + esc(po.nama) + ' · ' + esc(po.tipe) + '</small>' +
+      '<b>' + esc(pnk.nama) + ' · ★' + (kb.rating || 4.75).toFixed(2) + ' (' + kb.trip + ' Trip)</b>' +
+      '<small>🚌 ' + esc(arm.nama) + ' (' + arm.kursi + ' Kursi) · Kernet: ' + esc(kb.kernet) + '<br>' +
+      '⛽ Solar: ' + Math.round(kb.bus.bbm || 0) + '/' + arm.bbm + ' L · 🧽 Kotor: ' + kotorBus + '/10 · Pre-Trip: ' + (kb.bus.cekHari === S.hari ? '✅ Lolos' : '⚠️ Belum Cek') + '</small></div>';
+    h += '<div class="kartu-item" style="margin-bottom:8px"><div><b>🔧 Operasional Pool (' + esc(po.pool.nama) + ')</b><small>' + esc(po.kebijakan.ringkas) + '</small>' +
+      '<div class="chip-baris" style="flex-wrap:wrap;margin-top:6px">' +
+      '<button type="button" class="chip-tombol' + (kb.bus.cekHari === S.hari ? '' : ' pilih') + '" data-aksi="busKerja:pretrip">🔧 Pre-Trip Check</button>' +
+      '<button type="button" class="chip-tombol' + ((kb.bus.bbm || 0) < arm.bbm * 0.6 ? ' pilih' : '') + '" data-aksi="busKerja:solar">⛽ Isi Solar Pool (Gratis)</button>' +
+      '<button type="button" class="chip-tombol' + (kotorBus >= 3 ? ' pilih' : '') + '" data-aksi="busKerja:cuci">🚿 Cuci Bus di Pool</button>' +
+      '</div></div></div>';
+    if (tr) {
+      h += '<div class="kartu-item" style="border:1.5px solid ' + po.warna + ';margin-bottom:8px"><div><span class="ki-tag milik">Trayek Aktif</span><b>🚌 ' + esc(tr.nama) + '</b><small>Tujuan: ' + esc(tr.tujuan) + ' · ' + tr.penumpang + '/' + tr.kursi + ' penumpang · ' + tr.km + ' km' + (tr.restArea ? (' · Rest Area: ' + esc(tr.rmNama) + (tr.sudahRest ? ' ✓' : '')) : '') + '</small>' +
+        '<div class="chip-baris" style="margin-top:6px">' +
+        (tr.status === 'di_rm'
+          ? '<button type="button" class="chip-tombol pilih" data-aksi="busKerja:restRm">🍽️ Istirahat & Makan Gratis di ' + esc(tr.rmNama) + ' (30 mnt)</button>'
+          : tr.status === 'siap_jalan'
+            ? '<button type="button" class="chip-tombol pilih" data-aksi="busKerja:jalan">🚌 Berangkat Menuju ' + esc(tr.restArea && !tr.sudahRest ? tr.rmNama : tr.tujuan) + '</button>'
+            : '<small>Sedang proses boarding/perjalanan...</small>') +
+        '</div></div></div>';
+    } else {
+      h += '<h3 class="subjudul">🗺️ Pilih Jadwal Trayek ' + esc(po.singkat) + '</h3><div class="grid-2">' + po.rute.map(function (rt) {
+        var estUpah = rt.borongan > 0 ? KB.nilai(S, rt.borongan, 5000) : KB.nilai(S, po.kebijakan.premiPerTrip, 5000);
+        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + rt.km + ' km</span><span class="ki-tag">' + esc(rt.medan) + '</span></div>' +
+          '<b>' + esc(rt.nama) + '</b><small>Tujuan: ' + esc(rt.tujuan) + (rt.restArea ? (' · RM: ' + esc(rt.rmNama)) : '') + '</small>' +
+          '<div class="ki-harga">~' + rupiahPendek(Math.round(estUpah * pnk.mult)) + ' + tips</div></div>' +
+          '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="busKerja:board|' + rt.id + '">🎫 Boarding</button></div></div>';
+      }).join('') + '</div>';
+    }
+    if (kb.riwayat && kb.riwayat.length) {
+      h += '<h3 class="subjudul">📋 Riwayat Trayek Terakhir</h3>' + kb.riwayat.slice(0, 4).map(function (rw) {
+        return '<div class="kartu-item"><div><b>' + esc(rw.rute) + '</b><small>' + rw.pnp + ' pnp · ' + rw.km + ' km · ' + rupiah(rw.total) + '</small></div></div>';
+      }).join('');
+    }
+    h += '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol bahaya-kecil" data-aksi="busKerja:resign">Resign dari ' + esc(po.singkat) + '</button></div>';
+    return h;
+  }
+
+  /* P257 (Poin 10): Menu Lengkap Konten Kreator OnlyFans (Langganan USD, Privasi Wajah, Izin & Partner Pasangan, Viral ID 0,35% vs Global 35-50%, Live Video + Chat, Koleksi Video Thumbnail) */
+  function layarOnlyfans() {
+    var OF = window.KK_ONLYFANS; if (!OF) return kepalaApp('💙 OnlyFans', 'Modul belum siap');
+    var of = OF.siapkan(S), tab = app.ofTab || 'dash';
+    var tabs = [['dash', '🏠 Dashboard'], ['buat', '🎬 Konten'], ['live', of.live && of.live.aktif ? '🔴 LIVE ON' : '🔴 Live'], ['koleksi', '🎞️ Video (' + of.video.length + ')'], ['partner', '💞 Pasangan']];
+    var kepalaOf = kepalaApp('💙 OnlyFans Creator', of.aktif ? ('@' + of.username + ' · ' + of.subscribers.toLocaleString('id-ID') + ' Sub') : 'Karier Konten Kreator Profesional');
+    if (!of.aktif) {
+      return kepalaOf + pesanApp() +
+        '<div class="kartu-hero" style="background:linear-gradient(135deg,#0284c7,#7c3aed)"><small>Karier Konten Kreator Profesional</small><b>💙 OnlyFans Creator Studio</b><small>Bukan gaji bulanan tetap — penghasilan murni mengalir dari <b>langganan bulanan penonton (USD)</b> & tips Live Video!<br>• Pilih privasi wajah: Tutup Wajah (Blur), Topeng, Tanpa Wajah, atau Full Wajah.<br>• Peluang viral luar negeri 35%–50% (ledakan subscriber!).<br>• Peluang viral di Indonesia 0,35% (waspada cibiran & risiko penjara UU ITE).</small>' +
+        '<div class="chip-baris" style="margin-top:10px"><button type="button" class="chip-tombol pilih" style="background:#fff;color:#0284c7" data-aksi="onlyfans:daftar">✨ Aktifkan Akun Kreator Gratis</button></div></div>';
+    }
+    var strip = '<div class="cat-strip">' + tabs.map(function (tb) {
+      return '<button type="button" class="' + (tab === tb[0] ? 'pilih' : '') + '" data-aksi="onlyfans:tab|' + tb[0] + '">' + tb[1] + '</button>';
+    }).join('') + '</div>';
+    var body = '';
+    var estBulananUsd = Math.round(of.subscribers * of.hargaSubUsd * 0.80);
+    if (tab === 'dash') {
+      var psList = OF.pasanganPemain(S), izinOk = OF.semuaPasanganSetuju(S);
+      body = '<div class="kartu-hero" style="background:linear-gradient(135deg,#0369a1,#6d28d9)"><small>@' + esc(of.username) + ' · Tarif $' + of.hargaSubUsd + '/bln · ' + esc(OF.cariPrivasi(of.privasi).nama) + '</small>' +
+        '<b>💵 Saldo: $' + (of.saldoUsd || 0).toFixed(2) + ' (' + rupiah(Math.round((of.saldoUsd || 0) * OF.KURS_USD)) + ')</b>' +
+        '<small>👥 ' + of.subscribers.toLocaleString('id-ID') + ' Subscriber Aktif · Est. Langganan/bln: $' + estBulananUsd.toLocaleString('id-ID') + ' (' + rupiahPendek(estBulananUsd * OF.KURS_USD) + ')<br>' +
+        '👁️ Total Tayangan: ' + (of.totalViews || 0).toLocaleString('id-ID') + ' · 🌍 Viral Global: ' + (of.viralGlobalCount || 0) + '× · 🚨 Viral ID: ' + (of.viralIndoCount || 0) + '×</small>' +
+        '<div class="chip-baris" style="margin-top:8px">' +
+        '<button type="button" class="chip-tombol pilih" style="background:#fff;color:#0369a1" data-aksi="onlyfans:tarik"' + ((of.saldoUsd || 0) < 1 ? ' disabled' : '') + '>💸 Tarik ke Bank</button>' +
+        '<button type="button" class="chip-tombol" style="background:rgba(255,255,255,.18);color:#fff" data-aksi="onlyfans:tab|buat">🎬 Buat Video</button>' +
+        '<button type="button" class="chip-tombol" style="background:rgba(239,68,68,.85);color:#fff" data-aksi="onlyfans:tab|live">🔴 Live Video</button>' +
+        '</div></div>' +
+        (!izinOk && psList.length ? '<div class="kartu-item" style="border-color:#ec4899;margin-bottom:8px"><div><b>💞 Perlu Izin Pasangan Dulu</b><small>Pasangan tidak marah, tapi kamu wajib diskusi panjang sampai ia 100% setuju sebelum upload/live.</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="onlyfans:tab|partner">Buka Panel Izin</button></div></div>' : '') +
+        '<div class="kartu-item"><div><b>💵 Atur Harga Langganan Bulanan</b><small>Harga murah memancing lebih banyak subscriber baru; harga mahal menaikkan pemasukan per pelanggan.</small>' +
+        '<div class="chip-baris" style="flex-wrap:wrap;margin-top:6px">' + [5, 10, 15, 25, 35, 50].map(function (hUsd) {
+          return '<button type="button" class="chip-tombol' + (of.hargaSubUsd === hUsd ? ' pilih aktif-on' : '') + '" data-aksi="onlyfans:harga|' + hUsd + '">$' + hUsd + '/bln</button>';
+        }).join('') + '</div></div></div>' +
+        '<div class="kartu-item" style="margin-top:8px"><div><b>📊 Statistik & Risiko Viral</b><small>🌍 Peluang Viral Luar Negeri: <b>35% – 50%</b> (mendatangkan ratusan subscriber bulanan).<br>🇮🇩 Peluang Viral di Indonesia: <b>0,35%</b> (situs diblokir di ID, namun jika bocor viral ada potensi cibiran publik & pidana penjara UU ITE terutama bila tampil Full Wajah).<br>Total dicairkan sepanjang karier: <b>' + rupiah(of.totalPendapatanRp || 0) + '</b>.</small></div></div>';
+    } else if (tab === 'buat') {
+      var privAkt = app.ofPriv || of.privasi || 'topeng';
+      var partners = OF.daftarPartnerTersedia(S);
+      var ptSel = app.ofPartner || 'solo';
+      if (!partners.some(function (x) { return x.id === ptSel; })) ptSel = 'solo';
+      body = '<div class="kartu-item" style="margin-bottom:8px"><div><b>🎭 1. Pilih Mode Privasi Wajah</b><div class="opsi-chip" style="margin-top:6px">' +
+        OF.PRIVASI.map(function (pr) {
+          return '<button type="button" class="chip-tombol' + (privAkt === pr.id ? ' pilih aktif-on' : '') + '" data-aksi="onlyfans:priv|' + pr.id + '">' + pr.ikon + ' ' + esc(pr.nama) + '</button>';
+        }).join('') + '</div><small style="display:block;margin-top:5px">' + esc(OF.cariPrivasi(privAkt).ket) + '</small></div></div>' +
+        '<div class="kartu-item" style="margin-bottom:8px"><div><b>🤝 2. Pilih Partner Konten</b><div class="opsi-chip" style="margin-top:6px">' +
+        partners.map(function (pt) {
+          return '<button type="button" class="chip-tombol' + (ptSel === pt.id ? ' pilih aktif-on' : '') + '" data-aksi="onlyfans:selPartner|' + esc(pt.id) + '">' + esc(pt.nama) + (pt.fee ? (' · ' + rupiahPendek(pt.fee)) : '') + '</button>';
+        }).join('') + '</div><small style="display:block;margin-top:4px">Pasangan yang sudah 100% setuju jadi partner otomatis muncul di sini (gratis & daya tarik tertinggi!).</small></div></div>' +
+        '<h3 class="subjudul">🎬 3. Pilih Konsep Studio 4K</h3><div class="grid-2">' + OF.TEMA_VIDEO.map(function (tm) {
+          return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + tm.ikon + ' ' + tm.dur + '</span><span class="ki-tag">⚡-' + tm.stamina + '</span></div>' +
+            '<b>' + esc(tm.nama) + '</b><small>' + (tm.perluPartner ? 'Wajib dengan partner/pasangan · ' : 'Bisa Solo / Partner · ') + 'Produksi Studio Neon 4K</small></div>' +
+            '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="onlyfans:rekam|' + tm.id + '|' + esc(ptSel) + '|' + privAkt + '">🎥 Rekam</button></div></div>';
+        }).join('') + '</div>';
+    } else if (tab === 'live') {
+      var lv = of.live;
+      if (!lv || !lv.aktif) {
+        body = '<div class="kartu-hero" style="background:linear-gradient(135deg,#991b1b,#db2777)"><small>Siaran Langsung Khusus Subscriber</small><b>🔴 Live Video Studio</b><small>Berinteraksi langsung dengan penonton luar negeri lewat <b>Live Chat real-time</b>, terima tip dolar ($5–$50+), dan kumpulkan subscriber baru secara instan!</small>' +
+          '<div class="chip-baris" style="margin-top:10px"><button type="button" class="chip-tombol pilih" style="background:#fff;color:#be123c" data-aksi="onlyfans:liveMulai">🔴 Mulai Live Video Sekarang</button></div></div>';
+      } else {
+        body = '<div class="kartu-hero" style="background:linear-gradient(135deg,#dc2626,#7c3aed)"><small>🔴 SEDANG LIVE · Mode ' + esc(OF.cariPrivasi(of.privasi).nama) + '</small>' +
+          '<b>👁️ ' + lv.viewers.toLocaleString('id-ID') + ' Penonton · ❤️ ' + lv.likes.toLocaleString('id-ID') + ' · 💵 Tip $' + (lv.tipUsd || 0).toFixed(2) + '</b>' +
+          '<small>+' + (lv.subBaru || 0) + ' subscriber baru bergabung selama live ini!</small></div>' +
+          '<div class="kartu-item" style="margin-bottom:8px;background:#0f172a;color:#f8fafc;border-color:#334155"><div style="width:100%"><b style="color:#f472b6">💬 Live Chat Penonton</b>' +
+          '<div style="max-height:175px;overflow-y:auto;margin-top:6px;display:flex;flex-direction:column;gap:5px;font-size:11.5px">' +
+          lv.chat.slice(-10).map(function (c) {
+            return '<div style="padding:5px 8px;border-radius:8px;background:' + (c.isHost ? 'rgba(56,189,248,.18)' : c.tip ? 'rgba(234,179,8,.20)' : 'rgba(255,255,255,.07)') + '">' +
+              '<b style="color:' + (c.isHost ? '#38bdf8' : c.tip ? '#facc15' : '#f472b6') + '">' + esc(c.user) + (c.tip ? (' [TIP $' + c.tip + ']') : '') + ':</b> ' + esc(c.msg) + '</div>';
+          }).join('') + '</div></div></div>' +
+          '<div class="chip-baris" style="flex-wrap:wrap">' +
+          '<button type="button" class="chip-tombol pilih" data-aksi="onlyfans:liveAksi|sapa">👋 Sapa Chat</button>' +
+          '<button type="button" class="chip-tombol pilih" data-aksi="onlyfans:liveAksi|pose">✨ Pose Spesial</button>' +
+          '<button type="button" class="chip-tombol pilih" data-aksi="onlyfans:liveAksi|vip">💎 Request VIP (Tip Besar)</button>' +
+          '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="onlyfans:liveStop">⏹️ Akhiri Live</button>' +
+          '</div>';
+      }
+    } else if (tab === 'koleksi') {
+      if (!of.video.length) {
+        body = '<div class="kartu-item"><div><b>🎞️ Koleksi Video Masih Kosong</b><small>Buat konten video pertamamu di tab Konten atau rekam Live Video untuk mengisi galeri thumbnail!</small></div></div>';
+      } else {
+        body = '<p class="catatan">🎞️ Koleksi Video Kreator (tampilan kartu thumbnail non-putar · data tayang, like & komentar penonton).</p><div class="grid-2">' + of.video.map(function (v) {
+          var bg1 = (v.warna && v.warna[0]) || '#4c1d95', bg2 = (v.warna && v.warna[1]) || '#db2777';
+          return '<div class="kartu-item" style="flex-direction:column;align-items:stretch;padding:8px">' +
+            '<div style="height:82px;border-radius:10px;background:linear-gradient(135deg,' + bg1 + ',' + bg2 + ');position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;margin-bottom:6px;overflow:hidden">' +
+              '<span style="font-size:26px;line-height:1">' + (v.ikon || '🎬') + '</span>' +
+              '<span style="font-size:10px;font-weight:800;opacity:.92;margin-top:3px">THUMBNAIL · ' + esc(v.privasiLabel || '') + '</span>' +
+              '<span style="position:absolute;bottom:5px;right:6px;background:rgba(0,0,0,.65);padding:1px 5px;border-radius:4px;font-size:9.5px;font-weight:800">' + esc(v.durasi || '12:00') + '</span>' +
+              (v.viralLuar ? '<span style="position:absolute;top:5px;left:6px;background:#f59e0b;color:#111;padding:1px 5px;border-radius:4px;font-size:9px;font-weight:900">🔥 VIRAL GLOBAL</span>' : '') +
+              (v.viralIndo ? '<span style="position:absolute;top:5px;right:6px;background:#dc2626;color:#fff;padding:1px 5px;border-radius:4px;font-size:9px;font-weight:900">🚨 VIRAL ID</span>' : '') +
+            '</div>' +
+            '<b style="font-size:12px">' + esc(v.judul) + '</b>' +
+            '<small>👁️ ' + (v.views || 0).toLocaleString('id-ID') + ' tayang · ❤️ ' + (v.likes || 0).toLocaleString('id-ID') + ' · 💬 ' + (v.comments || 0).toLocaleString('id-ID') + '</small>' +
+            (v.komentarTop && v.komentarTop[0] ? '<small style="color:#475569;font-style:italic;margin-top:2px">"' + esc(v.komentarTop[0]) + '"</small>' : '') +
+            '</div>';
+        }).join('') + '</div>';
+      }
+    } else if (tab === 'partner') {
+      var psAll = OF.pasanganPemain(S);
+      body = '<h3 class="subjudul">💞 Izin & Ajak Pasangan Jadi Partner</h3>';
+      if (!psAll.length) {
+        body += '<div class="kartu-item"><div><b>Belum Punya Pasangan</b><small>Karena kamu masih single, kamu bebas langsung membuat konten Solo atau berkolaborasi dengan Partner Kolab Freelance!</small></div></div>';
+      } else {
+        body += psAll.map(function (ps) {
+          var st = OF.statusIzin(S, ps.id);
+          return '<div class="kartu-item" style="margin-bottom:8px"><div><div class="ki-top"><span class="ki-tag">' + esc(ps.status) + '</span>' + (st.setuju ? '<span class="ki-tag milik">Izin Disetujui ✓</span>' : '<span class="ki-tag">Izin ' + st.progres + '%</span>') + (st.partnerSetuju ? '<span class="ki-tag milik">Partner Aktif 🔥</span>' : '') + '</div>' +
+            '<b>' + esc(ps.nama) + '</b><small>Pasangan tidak akan marah atau keberatan, namun perlu pembicaraan tenang hingga ia yakin 100%.</small>' +
+            '<div class="meteran" style="height:5px;margin:4px 0"><i style="width:' + st.progres + '%;background:#0ea5e9"></i></div>' +
+            (st.setuju ? '<small>Progres Ajak Jadi Partner Konten: <b>' + st.partnerProgres + '%</b></small><div class="meteran" style="height:5px;margin:4px 0"><i style="width:' + st.partnerProgres + '%;background:#ec4899"></i></div>' : '') +
+            '<div class="chip-baris" style="margin-top:6px">' +
+            (!st.setuju
+              ? '<button type="button" class="chip-tombol pilih" data-aksi="onlyfans:izin|' + esc(ps.id) + '">💬 Diskusi Minta Izin</button>'
+              : !st.partnerSetuju
+                ? '<button type="button" class="chip-tombol pilih" data-aksi="onlyfans:ajakPartner|' + esc(ps.id) + '">💞 Ajak Jadi Partner Konten</button>'
+                : '<small style="color:#0f766e;font-weight:800">✅ Siap diajak syuting bersama di tab Konten!</small>') +
+            '</div></div></div>';
+        }).join('');
+      }
+      var gPm = (S.profil && S.profil.gender) || 'cewek';
+      body += '<h3 class="subjudul">🤝 Partner Kolab Profesional (Freelance)</h3><div class="grid-2">' +
+        OF.PARTNER_FREELANCE.filter(function (pf) { return pf.gender !== gPm; }).map(function (pf) {
+          return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">Kolab Pro</span><span class="ki-tag">' + pf.usia + ' thn</span></div>' +
+            '<b>' + esc(pf.nama) + '</b><small>' + esc(pf.ket) + '</small><div class="ki-harga">Fee ' + rupiahPendek(pf.fee) + '/sesi</div></div>' +
+            '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="onlyfans:pilihKolab|' + pf.id + '">Pilih</button></div></div>';
+        }).join('') + '</div>';
+    }
+    return kepalaOf + pesanApp() + strip + body;
+  }
+
   /* P187: kerja jadi supir ekspedisi upahan */
   function htmlKerjaSupir() {
     var KS = window.KK_KERJA_SUPIR; if (!KS) return '';
@@ -5989,6 +6189,72 @@
     }
     else if (nama === 'klaimSehat') { var DSk = window.KK_DISTRIBUTOR, rkS = DSk ? DSk.putuskanKlaim(S, nilai === 'ya') : 'Tidak tersedia.'; if (lembar === 'klaimSehat') tutupLembar(); simpan(); perbaruiHUD(true); if (lembar === 'hp') { app.pesan = rkS && rkS.ok ? rkS.teks : rkS; app.salah = !(rkS && rkS.ok); return bukaHP(app.nama || 'karier'); } return toast(rkS && rkS.ok ? rkS.teks : rkS, 4200); }
     else if (nama === 'distrib') return aksiDistrib(nilai);
+    else if (nama === 'busKerja') {
+      var KB = window.KK_KERJA_BUS, bp = String(nilai || '').split('|'), bCmd = bp[0], bArg = bp[1] || '';
+      if (!KB) return;
+      if (bCmd === 'simB2') { var rS2 = KB.buatSimB2(S); hasilAksi(rS2 && rS2.ok ? true : rS2, rS2 && rS2.ok ? rS2.teks : ''); }
+      else if (bCmd === 'lamar') { var rLb = KB.lamar(S, bArg); hasilAksi(rLb && rLb.ok ? true : rLb, rLb && rLb.ok ? rLb.teks : ''); }
+      else if (bCmd === 'resign') { var rRb = KB.resign(S); hasilAksi(rRb && rRb.ok ? true : rRb, rRb && rRb.ok ? rRb.teks : ''); }
+      else if (bCmd === 'solar') { var rSl = KB.isiSolarPool(S); hasilAksi(rSl && rSl.ok ? true : rSl, rSl && rSl.ok ? rSl.teks : ''); }
+      else if (bCmd === 'pretrip' || bCmd === 'cuci' || bCmd === 'board' || bCmd === 'restRm') {
+        if (sedangAnimasi()) { toast('Tunggu aktivitas atau perjalanan saat ini selesai dulu.', 1800); return; }
+        var rFb = bCmd === 'pretrip' ? KB.mulaiPreTrip(S) : bCmd === 'cuci' ? KB.mulaiCuciBus(S) : bCmd === 'restRm' ? KB.mulaiIstirahatRm(S) : KB.mulaiBoarding(S, bArg, false);
+        if (!rFb || !rFb.ok) hasilAksi(rFb);
+        else { tutupLembar(); if (R) tutupRacik(); S.diri.posisi = 'kedai'; simpan(); perbaruiHUD(true); perbaruiAksi(); toast(rFb.teks, 3400); return; }
+      }
+      else if (bCmd === 'jalan') {
+        if (sedangAnimasi()) { toast('Tunggu aktivitas atau perjalanan saat ini selesai dulu.', 1800); return; }
+        var rJb = KB.berangkatTrayek(S);
+        if (!rJb || !rJb.ok) hasilAksi(rJb);
+        else {
+          var rcB = rJb.rencana;
+          tutupLembar(); if (R) tutupRacik();
+          S.diri.posisi = 'kedai';
+          S.transit = { ke: 'bus', bus: rcB, tujuanNama: rcB.tujuanNama, medan: rcB.medan, kondisi: rcB.medan, total: rcB.menit, sisa: rcB.menit, km: rcB.km, ket: rJb.teks, kabar: [], kend: 'mobil', bawaDus: false, bbmTarget: null, bbmSisa: 0, mult: rcB.menit > 240 ? 6 : 4 };
+          if (SUARA) SUARA.bunyi('motor');
+          simpan(); perbaruiHUD(true); perbaruiAksi(); toast(rJb.teks, 3400); return;
+        }
+      }
+    }
+    else if (nama === 'onlyfans') {
+      var OF = window.KK_ONLYFANS, op = String(nilai || '').split('|'), oCmd = op[0];
+      if (!OF) return;
+      if (oCmd === 'tab') { app.ofTab = op[1] || 'dash'; app.pesan = ''; return bukaHP('onlyfans'); }
+      if (oCmd === 'priv') { app.ofPriv = op[1]; OF.aturPrivasi(S, op[1]); simpan(); return bukaHP('onlyfans'); }
+      if (oCmd === 'selPartner') { app.ofPartner = op[1]; return bukaHP('onlyfans'); }
+      if (oCmd === 'pilihKolab') { app.ofPartner = op[1]; app.ofTab = 'buat'; return bukaHP('onlyfans'); }
+      if (oCmd === 'daftar') { var rDf = OF.daftarAkun(S, S.namaPemain); hasilAksi(rDf && rDf.ok ? true : rDf, rDf && rDf.ok ? rDf.teks : ''); }
+      else if (oCmd === 'harga') { var rHg = OF.aturHargaSub(S, op[1]); hasilAksi(rHg && rHg.ok ? true : rHg, rHg && rHg.ok ? rHg.teks : ''); }
+      else if (oCmd === 'tarik') { var rTr = OF.tarikSaldo(S); hasilAksi(rTr && rTr.ok ? true : rTr, rTr && rTr.ok ? rTr.teks : ''); }
+      else if (oCmd === 'izin') { var rIz = OF.bicarakanIzinPasangan(S, op[1]); if (rIz && rIz.ok) lompatWaktu(20); hasilAksi(rIz && rIz.ok ? true : rIz, rIz && rIz.ok ? rIz.teks : ''); }
+      else if (oCmd === 'ajakPartner') { var rAp = OF.ajakPasanganPartner(S, op[1]); if (rAp && rAp.ok) lompatWaktu(15); hasilAksi(rAp && rAp.ok ? true : rAp, rAp && rAp.ok ? rAp.teks : ''); }
+      else if (oCmd === 'liveMulai') { var rLm = OF.mulaiLive(S); if (rLm && rLm.ok) app.ofTab = 'live'; hasilAksi(rLm && rLm.ok ? true : rLm, rLm && rLm.ok ? rLm.teks : ''); }
+      else if (oCmd === 'liveAksi') { var rLa = OF.interaksiLive(S, op[1]); if (rLa && rLa.ok) lompatWaktu(12); hasilAksi(rLa && rLa.ok ? true : rLa, rLa && rLa.ok ? rLa.teks : ''); }
+      else if (oCmd === 'liveStop') { var rLs = OF.akhiriLive(S); hasilAksi(rLs && rLs.ok ? true : rLs, rLs && rLs.ok ? rLs.teks : ''); }
+      else if (oCmd === 'rekam') {
+        if (sedangAnimasi()) { toast('Tunggu aktivitas saat ini selesai dulu.', 1800); return; }
+        var rRk = OF.buatKontenVideo(S, op[1], op[2], op[3]);
+        if (!rRk || !rRk.ok) { hasilAksi(rRk); }
+        else {
+          tutupLembar(); if (R) tutupRacik();
+          simpan(); perbaruiHUD(true); perbaruiAksi();
+          mulaiAktAnim({
+            jenis: 'onlyfans',
+            subTipe: rRk.privasi ? rRk.privasi.id : 'topeng',
+            judul: '🎬 Studio OnlyFans · ' + (rRk.tema ? rRk.tema.nama : 'Produksi 4K'),
+            sub: (rRk.privasi ? rRk.privasi.nama : '') + (rRk.partner && rRk.partner.id !== 'solo' ? (' · ft. ' + rRk.partner.nama.split(' (')[0]) : ' · Solo'),
+            pasanganNama: (rRk.partner && rRk.partner.id !== 'solo') ? rRk.partner.nama.split(' (')[0] : '',
+            pasanganGender: (rRk.partner && rRk.partner.gender) || '',
+            pasanganTampilan: (rRk.partner && rRk.partner.tampilan) || null,
+            menit: 45,
+            durDetik: 4.2,
+            pesanAkhir: rRk.teks
+          });
+          return;
+        }
+      }
+      return bukaHP('onlyfans');
+    }
     else if (nama === 'supirKerja') {
       var KSk = window.KK_KERJA_SUPIR, ksp = nilai.split('-');
       if (ksp[0] === 'lamar') { var rl = KSk.lamar(S); hasilAksi(rl && rl.ok ? true : rl, rl && rl.ok ? rl.teks : ''); }
@@ -6819,7 +7085,7 @@
   function kepalaMasuk() { return S.staf.some(function (k) { return !k.cabang && k.tugas.indexOf('kepala') >= 0 && STAF.masuk(S, k); }); }
   function sedangMenyetir() { return !!(S && S.transit && !(S.hbRun || S.kerjaRun || S.aktAnim)); }
   /* P199: bongkar muat di gudang (fase kerja supir) = jeda di tempat, jadi kebutuhan dasar boleh dipenuhi */
-  function faseKerja() { return (S && S.kerjaSupir && S.kerjaSupir.fase) || (S && S.distrib && S.distrib.fase) || null; }
+  function faseKerja() { return (S && S.kerjaSupir && S.kerjaSupir.fase) || (S && S.distrib && S.distrib.fase) || (S && S.kerjaBus && S.kerjaBus.fase) || null; }
   function sedangBongkarMuat() { return !!(S && faseKerja() && !(S.transit || S.hbRun || S.kerjaRun || S.aktAnim)); }
   var AMAN_SAAT_JALAN = { menuKarakter: 1, makan: 1, merokok: 1, lainnya: 1, bensinHud: 1, bukaKeuanganCepat: 1, bukaP3k: 1, pakaiP3k: 1, tutup: 1, topupEtoll: 1, riwayatHb: 1, profilNpc: 1 };
   var AMAN_SAAT_BONGKAR = { menuKarakter: 1, makan: 1, merokok: 1, lainnya: 1, bensinHud: 1, bukaKeuanganCepat: 1, bukaP3k: 1, pakaiP3k: 1, tutup: 1, topupEtoll: 1, riwayatHb: 1, profilNpc: 1, mandi: 1, buangAir: 1, app: 1, lemari: 1, pakaiBaju: 1, cobaBaju: 1, lemariTab: 1 };
@@ -6921,6 +7187,13 @@
       S.diri.posisi = 'kedai'; if (tbD.titik && S.ojek) { S.ojek.lokasi = tbD.titik; S.ojek.pos = { x: 0, y: 0 }; }
       simpan(); perbaruiAksi(); perbaruiHUD(true);
       toast(tbD.teks, 4200);
+      return;
+    }
+    if (T.ke === 'bus' && T.bus && window.KK_KERJA_BUS) {
+      var txB = window.KK_KERJA_BUS.tibaTransitBus(S, T.bus);
+      S.diri.posisi = 'kedai';
+      simpan(); perbaruiAksi(); perbaruiHUD(true);
+      toast(txB, 4600);
       return;
     }
     if (T.ke === 'distribPos' && window.KK_DISTRIBUTOR) {
@@ -8887,28 +9160,50 @@
     if (nama === 'ewSimpan' && _ew.tp) {
       var tgtS = cariTargetEditorWajah(_ew.mode, _ew.id);
       if (tgtS) {
-        var baruTp = JSON.parse(JSON.stringify(_ew.tp));
+        var EDsv = window.KK_KARAKTER_ED;
+        var rawTp = JSON.parse(JSON.stringify(_ew.tp));
+        var baruTp = EDsv ? EDsv.normalisasi(rawTp, _ew.gender) : rawTp;
+        baruTp.usia = _ew.usia;
+        baruTp._editUser = true;
+        baruTp._v = 257;
         if (_ew.mode === 'pemain') {
           var lamaTp = sinkronTampilan();
           baruTp.atasan = lamaTp.atasan; baruTp.bawahan = lamaTp.bawahan;
           baruTp.warnaBaju = lamaTp.warnaBaju; baruTp.warnaCelana = lamaTp.warnaCelana;
           baruTp.atasanId = lamaTp.atasanId; baruTp.bawahanId = lamaTp.bawahanId;
+          baruTp.ekstraCm = Number(S && S.rambutTumbuhCm) || 0;
           S.profil.tampilan = baruTp; S.tampilan = baruTp;
           sinkronTampilan();
         } else {
-          baruTp._v = 255;
-          tgtS.obj.tampilan = baruTp;
+          if (tgtS.obj && tgtS.obj.tampilan) {
+            if (tgtS.obj.tampilan.warnaBaju) baruTp.warnaBaju = tgtS.obj.tampilan.warnaBaju;
+            if (tgtS.obj.tampilan.warnaCelana) baruTp.warnaCelana = tgtS.obj.tampilan.warnaCelana;
+          }
+          tgtS.obj.tampilan = JSON.parse(JSON.stringify(baruTp));
           tgtS.obj._wajahEditUser = true;
           if (_ew.mode === 'teman' && Array.isArray(S.keluarga)) {
-            S.keluarga.forEach(function (kl) { if (kl.temanId === _ew.id || kl.nama === tgtS.obj.nama) { kl.tampilan = JSON.parse(JSON.stringify(baruTp)); kl._wajahEditUser = true; } });
+            S.keluarga.forEach(function (kl) {
+              if (kl.temanId === _ew.id || (kl.nama && tgtS.obj.nama && kl.nama.toLowerCase() === tgtS.obj.nama.toLowerCase())) {
+                kl.tampilan = JSON.parse(JSON.stringify(baruTp)); kl._wajahEditUser = true;
+              }
+            });
           }
-          if (_ew.mode === 'keluarga' && tgtS.obj && tgtS.obj.temanId && Array.isArray(S.teman)) {
-            S.teman.forEach(function (tm) { if (tm.id === tgtS.obj.temanId) { tm.tampilan = JSON.parse(JSON.stringify(baruTp)); tm._wajahEditUser = true; } });
+          if (_ew.mode === 'keluarga' && tgtS.obj && Array.isArray(S.teman)) {
+            S.teman.forEach(function (tm) {
+              if ((tgtS.obj.temanId && tm.id === tgtS.obj.temanId) || (tm.nama && tgtS.obj.nama && tm.nama.toLowerCase() === tgtS.obj.nama.toLowerCase())) {
+                tm.tampilan = JSON.parse(JSON.stringify(baruTp)); tm._wajahEditUser = true;
+              }
+            });
+          }
+          if (S.tamuRumah && (S.tamuRumah.id === _ew.id || (tgtS.obj.nama && S.tamuRumah.nama === tgtS.obj.nama))) {
+            S.tamuRumah.tampilan = JSON.parse(JSON.stringify(baruTp));
           }
         }
+        if (ADEGAN && ADEGAN.clearPotretCache) ADEGAN.clearPotretCache();
+        if ($('h-foto')) $('h-foto').dataset.k = '';
         simpan(); perbaruiHUD(true);
         if (SUARA) SUARA.bunyi('beli');
-        toast('✅ Wajah ' + _ew.nama + ' berhasil diperbarui!', 2400);
+        toast('✅ Wajah ' + _ew.nama + ' berhasil disimpan & langsung diterapkan!', 2600);
         if (_ew.mode === 'teman') { app.nama = 'teman'; app.temanDetailId = _ew.id; return bukaHP('teman'); }
         if (_ew.mode === 'keluarga') { app.nama = 'keluarga'; return bukaHP('keluarga'); }
         return bukaAksiKarakterRumah();
@@ -10302,14 +10597,15 @@
   /* P188: data adegan gudang ekspedisi / titik bongkar bagi pemain yang bekerja jadi supir */
   function gudangAdegan() {
     if (window.KK_DISTRIBUTOR && !(S.ojek && (S.ojek.online || S.ojek.trip || S.ojek.tawaran))) { var adD = window.KK_DISTRIBUTOR.adegan(S); if (adD) return adD; }
+    if (window.KK_KERJA_BUS && !(S.ojek && (S.ojek.online || S.ojek.trip || S.ojek.tawaran))) { var adB = window.KK_KERJA_BUS.adegan(S); if (adB) return adB; }
     var KS = window.KK_KERJA_SUPIR; if (!KS || !KS.aktif(S) || S.transit || !S.diri || S.diri.posisi === 'kos') return null;
     if ((S.ojek && (S.ojek.online || S.ojek.trip || S.ojek.tawaran)) || (S.travel && S.travel.aktif)) return null; /* P191: narik ojol/travel tidak boleh tertahan di adegan gudang */
     var k = KS.siapkan(S), unit = k.unit; if (!unit) return null;
     var fs = KS.fase(S), an = fs ? { jenis: fs.jenis, u: Math.max(0, Math.min(1, 1 - fs.sisa / fs.total)) } : null;
-    if (k.posisi) return { mode: 'tujuan', kru: KS.kruHari(S, 3), unitId: unit.id, nama: RUTE.nama(k.posisi), sub: an ? 'Menurunkan muatan...' : 'Muatan diturunkan. Pulang ke gudang.', bawa: false, muat: false, anim: an };
+    if (k.posisi) return { mode: 'tujuan', kru: KS.kruHari(S, 3), unitId: unit.id, kotor: unit.kotor || 0, jenisKotor: unit.jenisKotor || '', nama: RUTE.nama(k.posisi), sub: an ? 'Menurunkan muatan...' : 'Muatan diturunkan. Pulang ke gudang.', bawa: false, muat: false, anim: an };
     if (!KS.diGudang(S)) return null;
     var shift = KS.sedangShift(S);
-    return { mode: 'gudang', kru: KS.kruHari(S, 3), unitId: unit.id, nama: RUTE.nama(k.kota), anim: an, sub: an ? 'Memuat dus ke bak pikap...' : shift ? (k.hariIni.antar ? (KS.sisaPoin(S) <= 0 ? 'Kuota antar hari ini selesai. Tunggu jam pulang 17.00.' : 'Sudah antar ' + k.hariIni.antar + ' kali hari ini. Ambil muatan lagi.') : 'Jam kerja berjalan. Ambil muatan dari bos.') : 'Di luar jam kerja.', bawa: false, muat: shift };
+    return { mode: 'gudang', kru: KS.kruHari(S, 3), unitId: unit.id, kotor: unit.kotor || 0, jenisKotor: unit.jenisKotor || '', nama: RUTE.nama(k.kota), anim: an, sub: an ? 'Memuat dus ke bak pikap...' : shift ? (k.hariIni.antar ? (KS.sisaPoin(S) <= 0 ? 'Kuota antar hari ini selesai. Tunggu jam pulang 17.00.' : 'Sudah antar ' + k.hariIni.antar + ' kali hari ini. Ambil muatan lagi.') : 'Jam kerja berjalan. Ambil muatan dari bos.') : 'Di luar jam kerja.', bawa: false, muat: shift };
   }
   function cekIbadahDanHariRaya() {
     var btn = $('ibadah-btn'), btnK = $('kerja-btn');
@@ -10547,10 +10843,13 @@
       else if (S.kerjaRun) { S.kerjaRun.sisa -= dMenit; if (S.kerjaRun.sisa <= 0.001) selesaiKerjaRun(); }
       else if (S.kerjaSupir && S.kerjaSupir.fase) { S.kerjaSupir.fase.sisa -= dMenit; if (S.kerjaSupir.fase.sisa <= 0.001) selesaiFaseGudang(); }
       else if (S.distrib && S.distrib.fase) { S.distrib.fase.sisa -= dMenit; if (S.distrib.fase.sisa <= 0.001) selesaiFaseDistrib(); }
+      else if (S.kerjaBus && S.kerjaBus.fase) { S.kerjaBus.fase.sisa -= dMenit; if (S.kerjaBus.fase.sisa <= 0.001) { var txFb = window.KK_KERJA_BUS.selesaiFase(S); simpan(); perbaruiAksi(); perbaruiHUD(true); if (txFb) toast(txFb, 4400); } }
       else if (S.aktAnim) { S.aktAnim.sisa -= dMenit; if (S.aktAnim.sisa <= 0.001) selesaiAktAnim(); }
       else if (S.hbRun) { S.hbRun.sisa -= dMenit; if (S.hbRun.sisa <= 0.001) selesaiHb(); }
       cekGantiHari();
       if (S.distrib && S.distrib.aktif && window.KK_DISTRIBUTOR) { var tgj = window.KK_DISTRIBUTOR.cekGajian(S); if (tgj) { toast(tgj, 6000); perbaruiHUD(true); } }
+      if (S.kerjaBus && S.kerjaBus.aktif && window.KK_KERJA_BUS) { var tgb = window.KK_KERJA_BUS.cekGajian(S); if (tgb) { toast(tgb, 5500); perbaruiHUD(true); } }
+      if (S.onlyfans && S.onlyfans.aktif && window.KK_ONLYFANS) { var tof = window.KK_ONLYFANS.cekLanggananHarian(S); if (tof) { toast(tof, 4200); perbaruiHUD(true); } }
       if (S.distrib && S.distrib.klaimTawar && !S.distrib.klaimTawar.tampil && !lembar && !sedangAnimasi()) bukaKlaimSehat();
       if (S.fase === 'buka' && S.menit >= S.jamTutup * 60) {
         if (JUAL.antre().length > 0 || R) {
@@ -10597,7 +10896,7 @@
           kendAktif = true;
           kmhA = trnF ? (trnF.kmh || 42) : 42;
           kndA = (trnF && trnF.kondisi) || S.transit.medan || 'mulus';
-          tipeK = S.transit.ke === 'distrib' ? 'truk' : (S.transit.ekspedisi && S.transit.ekspedisi.kerja) ? 'pikap' : (S.transit.kend === 'mobil' ? tipeMobil : tipeMotor);
+          tipeK = S.transit.ke === 'distrib' ? 'truk' : S.transit.ke === 'bus' ? 'bus' : (S.transit.ekspedisi && S.transit.ekspedisi.kerja) ? 'pikap' : (S.transit.kend === 'mobil' ? tipeMobil : tipeMotor);
         } else if (trvF && trvF.status !== 'kapal') {
           kendAktif = true;
           kmhA = trvF.status === 'jalan' ? (trvF.kmh || 50) : 0; /* standby di pool = 0 km/h */
@@ -10610,20 +10909,22 @@
           tipeK = ojkF.mode === 'mobil' ? tipeMobil : tipeMotor;
         }
         var jedaAu = !!lembar || document.hidden || (S.kec || 0) <= 0;
-        /* P253 (Poin 5): Kotor & lumpur naik bertahap live saat melaju di jalan rusak/tanah atau saat hujan (termasuk motor di aspal!) — permanen sampai dicuci */
+        /* P257 (Poin 8): Kotor & lumpur murni berdasarkan kondisi jalan (tanah/rusak/bergelombang) atau saat hujan — aspal kering mulus = 0 kotor! */
         if (kendAktif && !jedaAu && kmhA > 4) {
-          var kObjLive = tipeK === 'truk' ? (S.distrib && S.distrib.truk) : (tipeK === 'mobil' || tipeK === 'pikap') ? S.mobil : S.motor;
+          var kObjLive = tipeK === 'truk' ? (S.distrib && S.distrib.truk) : tipeK === 'bus' ? (S.kerjaBus && S.kerjaBus.bus) : (tipeK === 'mobil' || tipeK === 'pikap') ? S.mobil : S.motor;
           if (kObjLive) {
             var isTnhL = kndA === 'tanah', isRskL = kndA === 'rusak', isGlbL = kndA === 'bergelombang';
-            var rateL = isTnhL ? (lvlHjA > 0 ? 0.048 : 0.022) : isRskL ? (lvlHjA > 0 ? 0.028 : 0.011) : lvlHjA > 0 ? (tipeK.indexOf('motor') === 0 ? 0.018 : 0.010) : isGlbL ? 0.004 : 0.0012;
-            kObjLive.kotor = Math.min(10, (kObjLive.kotor || 0) + rateL * (kmhA / 40));
-            if (isTnhL || (isRskL && lvlHjA > 0) || kObjLive.kotor >= 6.5) kObjLive.jenisKotor = 'lumpur';
-            else if (lvlHjA > 0) kObjLive.jenisKotor = kObjLive.jenisKotor === 'lumpur' ? 'lumpur' : 'hujan';
-            else if (!kObjLive.jenisKotor) kObjLive.jenisKotor = 'debu';
+            var rateL = isTnhL ? (lvlHjA > 0 ? 0.048 : 0.022) : isRskL ? (lvlHjA > 0 ? 0.026 : 0.011) : lvlHjA > 0 ? (tipeK.indexOf('motor') === 0 ? 0.016 : 0.009) : isGlbL ? 0.0025 : 0;
+            if (rateL > 0) {
+              kObjLive.kotor = Math.min(10, (kObjLive.kotor || 0) + rateL * (kmhA / 40));
+              if (isTnhL || (isRskL && lvlHjA > 0) || kObjLive.kotor >= 6.5) kObjLive.jenisKotor = 'lumpur';
+              else if (lvlHjA > 0) kObjLive.jenisKotor = kObjLive.jenisKotor === 'lumpur' ? 'lumpur' : 'hujan';
+              else if (!kObjLive.jenisKotor) kObjLive.jenisKotor = 'debu';
+            }
           }
         }
         if (SUARA.mesinUpdate) {
-          SUARA.mesinUpdate({ aktif: kendAktif && !jedaAu, tipe: tipeK, kmh: kmhA, kondisi: kndA, hujan: lvlHjA });
+          SUARA.mesinUpdate({ aktif: kendAktif && !jedaAu, tipe: tipeK === 'bus' ? 'truk' : tipeK, kmh: kmhA, kondisi: kndA, hujan: lvlHjA });
         }
         if (SUARA.lingkunganUpdate) {
           var jamM = (S.menit || 600) % 1440;
@@ -10692,7 +10993,7 @@
     var lewatGambar = !!(lembar && main && (t - (window._tGambarLb || 0)) < 33);
     if (!lewatGambar) window._tGambarLb = t;
     if (!lewatGambar) try {
-      ADEGAN.gambar(main ? { kota: S.kota, tierWilayah: HIDUP ? HIDUP.tierWilayah(S) : 'kota', agama: (S.profil && S.profil.agama) || 'Islam', warnaBaju: HIDUP ? HIDUP.warnaBajuAktif(S) : '#00aa13', biled: !!(S.motor && S.motor.modif && S.motor.modif.biled) || !!(S.mobil && S.mobil.modif && S.mobil.modif.biled), kabutAsap: !!(S.real && S.real.bencana && S.real.bencana.kabutAsap), cuacaInfo: cwNow, faseBulan: moonNow, ramadan: KAL.apakahRamadan(S.hari) > 0, lebaran: KAL.statusLebaran ? KAL.statusLebaran(S.hari) : 0, natal: KAL.apakahNatal ? KAL.apakahNatal(S.hari, S.menit) : false, tahunBaru: KAL.apakahMalamTahunBaru ? KAL.apakahMalamTahunBaru(S.hari, S.menit) : false, evVis: KAL.eventVisual ? KAL.eventVisual(S.hari, S.menit) : null, namaToko: S.namaToko || 'Kopi Kontainer', namaPemain: S.namaPemain || 'Kamu', gender: (S.profil && S.profil.gender) || 'cewek', usiaPemain: KAL.usia(S.hari, S.profil && S.profil.tglLahir), tampilan: warnaTampilanHex(S.profil && S.profil.tampilan, (S.profil && S.profil.gender) || 'cewek'), punyaJasHujan: DIRI.punyaJasHujan ? DIRI.punyaJasHujan(S) : false, dekorasiAcara: (S.dekorasiAcara && S.hari <= S.dekorasiAcara.sampaiHari) ? S.dekorasiAcara : null, berhentiSewa: !!(S.usaha && S.usaha.berhentiSewa), sakitPemain: !!S.diri.sakit, capekPemain: capekP, hbTinggi: hb >= 75, hamilPemain: !!(S.diri.hamil && S.diri.hamil.terdeteksi), keluargaRumah: kelDiRumah, gudang: gudangAdegan(), hbAnim: S.hbRun ? { u: Math.min(1, 1 - S.hbRun.sisa / S.hbRun.total), isLong: !!S.hbRun.isLong, varian: S.hbRun.varian, nama: S.hbRun.nama, nama2: S.hbRun.nama2 || '', nama3: S.hbRun.nama3 || '', gB: S.hbRun.gB, gC: S.hbRun.gC || S.hbRun.gB, gD: S.hbRun.gD || S.hbRun.gB, tpB: S.hbRun.partnerTp || null, usiaB: S.hbRun.partnerUsia || 24, tpC: S.hbRun.partnerTp2 || null, usiaC: S.hbRun.partnerUsia2 || 24, tpD: S.hbRun.partnerTp3 || null, usiaD: S.hbRun.partnerUsia3 || 24, extraPartners: S.hbRun.extraPartners || [] } : null, kerjaAnim: S.kerjaRun ? { u: Math.min(1, 1 - S.kerjaRun.sisa / S.kerjaRun.total), kantor: S.kerjaRun.kantor, peran: S.kerjaRun.peran, pulang: S.kerjaRun.pulang } : null, aktAnim: S.aktAnim ? { u: Math.min(1, 1 - S.aktAnim.sisa / S.aktAnim.total), jenis: S.aktAnim.jenis, subTipe: S.aktAnim.subTipe || '', subJenis: S.aktAnim.subJenis || '', dest: S.aktAnim.dest, mobil: !!S.aktAnim.mobil, liter: S.aktAnim.liter, ev: !!S.aktAnim.ev, bbmNama: S.aktAnim.bbmNama, warnaMinum: S.aktAnim.warnaMinum, alatMakan: S.aktAnim.alatMakan, tier: S.aktAnim.tier, konsep: S.aktAnim.konsep, temanNama: S.aktAnim.temanNama, temanTampilan: S.aktAnim.temanTampilan || null, pasanganNama: S.aktAnim.pasanganNama, pasanganGender: S.aktAnim.pasanganGender, pasanganTampilan: S.aktAnim.pasanganTampilan, judul: S.aktAnim.judul, sub: S.aktAnim.sub } : null, posisi: S.diri.posisi, transit: S.transit ? { ke: S.transit.ke, u: trInfoAdg ? trInfoAdg.u : (1 - S.transit.sisa / S.transit.total), km: S.transit.km, kend: S.transit.kend, kmh: trInfoAdg ? trInfoAdg.kmh : 38, medan: trInfoAdg ? trInfoAdg.medan : 'kota', kondisi: trInfoAdg ? trInfoAdg.kondisi : 'mulus', lokSekarang: trInfoAdg ? trInfoAdg.lokSekarang : null, mult: S.transit.mult, bawaDus: !!S.transit.bawaDus, pindahWilayah: !!S.transit.pindahWilayah, kernetN: (S.transit.ke === 'distrib' ? 2 : 0) || (S.transit.ekspedisi && S.transit.ekspedisi.kerja && S.transit.ekspedisi.kernetN) || 0, tujuanNama: S.transit.tujuanNama || '', kantorNama: S.transit.kantorNama || '', tier: trInfoAdg ? trInfoAdg.tierJalan : null, tema: trInfoAdg ? trInfoAdg.temaJalan : null } : null, ojek: OJEK.fase(S), travel: TRAVEL.fase(S), motorId: S.motor ? S.motor.id : null, motorWarna: S.motor ? (S.motor.warnaCat || null) : null, motorKotor: S.motor ? (S.motor.kotor || 0) : 0, motorJenisKotor: S.motor ? (S.motor.jenisKotor || '') : '', mobil: (S.transit && S.transit.ke === 'distrib') ? { id: (window.KK_DISTRIBUTOR ? window.KK_DISTRIBUTOR.perusahaan(S).truk.id : 'hino_gg'), bentuk: 'truk', warnaCat: null, kotor: (S.distrib && S.distrib.truk && S.distrib.truk.kotor) || 0, jenisKotor: (S.distrib && S.distrib.truk && S.distrib.truk.jenisKotor) || '' } : (S.transit && S.transit.ekspedisi && S.transit.ekspedisi.kerja && S.kerjaSupir && S.kerjaSupir.unit) ? { id: S.kerjaSupir.unit.id, bentuk: 'pikap', warnaCat: null, kotor: S.kerjaSupir.unit.kotor || 0, jenisKotor: S.kerjaSupir.unit.jenisKotor || '' } : S.mobil && !kendDiLuar('motor') ? { id: S.mobil.id, bentuk: S.mobil.bentuk, warnaCat: S.mobil.warnaCat || null, kotor: S.mobil.kotor || 0, jenisKotor: S.mobil.jenisKotor || '' } : null, rumah: S.rumah.jenis === 'rumah' ? S.rumah.tipe : null, hunianId: (S.rumah && S.rumah.hunianId) || 'kos_ac',
+      ADEGAN.gambar(main ? { kota: S.kota, tierWilayah: HIDUP ? HIDUP.tierWilayah(S) : 'kota', agama: (S.profil && S.profil.agama) || 'Islam', warnaBaju: HIDUP ? HIDUP.warnaBajuAktif(S) : '#00aa13', biled: !!(S.motor && S.motor.modif && S.motor.modif.biled) || !!(S.mobil && S.mobil.modif && S.mobil.modif.biled), kabutAsap: !!(S.real && S.real.bencana && S.real.bencana.kabutAsap), cuacaInfo: cwNow, faseBulan: moonNow, ramadan: KAL.apakahRamadan(S.hari) > 0, lebaran: KAL.statusLebaran ? KAL.statusLebaran(S.hari) : 0, natal: KAL.apakahNatal ? KAL.apakahNatal(S.hari, S.menit) : false, tahunBaru: KAL.apakahMalamTahunBaru ? KAL.apakahMalamTahunBaru(S.hari, S.menit) : false, evVis: KAL.eventVisual ? KAL.eventVisual(S.hari, S.menit) : null, namaToko: S.namaToko || 'Kopi Kontainer', namaPemain: S.namaPemain || 'Kamu', gender: (S.profil && S.profil.gender) || 'cewek', usiaPemain: KAL.usia(S.hari, S.profil && S.profil.tglLahir), tampilan: warnaTampilanHex(S.profil && S.profil.tampilan, (S.profil && S.profil.gender) || 'cewek'), punyaJasHujan: DIRI.punyaJasHujan ? DIRI.punyaJasHujan(S) : false, dekorasiAcara: (S.dekorasiAcara && S.hari <= S.dekorasiAcara.sampaiHari) ? S.dekorasiAcara : null, berhentiSewa: !!(S.usaha && S.usaha.berhentiSewa), sakitPemain: !!S.diri.sakit, capekPemain: capekP, hbTinggi: hb >= 75, hamilPemain: !!(S.diri.hamil && S.diri.hamil.terdeteksi), keluargaRumah: kelDiRumah, gudang: gudangAdegan(), hbAnim: S.hbRun ? { u: Math.min(1, 1 - S.hbRun.sisa / S.hbRun.total), isLong: !!S.hbRun.isLong, varian: S.hbRun.varian, nama: S.hbRun.nama, nama2: S.hbRun.nama2 || '', nama3: S.hbRun.nama3 || '', gB: S.hbRun.gB, gC: S.hbRun.gC || S.hbRun.gB, gD: S.hbRun.gD || S.hbRun.gB, tpB: S.hbRun.partnerTp || null, usiaB: S.hbRun.partnerUsia || 24, tpC: S.hbRun.partnerTp2 || null, usiaC: S.hbRun.partnerUsia2 || 24, tpD: S.hbRun.partnerTp3 || null, usiaD: S.hbRun.partnerUsia3 || 24, extraPartners: S.hbRun.extraPartners || [] } : null, kerjaAnim: S.kerjaRun ? { u: Math.min(1, 1 - S.kerjaRun.sisa / S.kerjaRun.total), kantor: S.kerjaRun.kantor, peran: S.kerjaRun.peran, pulang: S.kerjaRun.pulang } : null, aktAnim: S.aktAnim ? { u: Math.min(1, 1 - S.aktAnim.sisa / S.aktAnim.total), jenis: S.aktAnim.jenis, subTipe: S.aktAnim.subTipe || '', subJenis: S.aktAnim.subJenis || '', dest: S.aktAnim.dest, mobil: !!S.aktAnim.mobil, liter: S.aktAnim.liter, ev: !!S.aktAnim.ev, bbmNama: S.aktAnim.bbmNama, warnaMinum: S.aktAnim.warnaMinum, alatMakan: S.aktAnim.alatMakan, tier: S.aktAnim.tier, konsep: S.aktAnim.konsep, temanNama: S.aktAnim.temanNama, temanTampilan: S.aktAnim.temanTampilan || null, pasanganNama: S.aktAnim.pasanganNama, pasanganGender: S.aktAnim.pasanganGender, pasanganTampilan: S.aktAnim.pasanganTampilan, judul: S.aktAnim.judul, sub: S.aktAnim.sub } : null, posisi: S.diri.posisi, transit: S.transit ? { ke: S.transit.ke, u: trInfoAdg ? trInfoAdg.u : (1 - S.transit.sisa / S.transit.total), km: S.transit.km, kend: S.transit.kend, kmh: trInfoAdg ? trInfoAdg.kmh : 38, medan: trInfoAdg ? trInfoAdg.medan : 'kota', kondisi: trInfoAdg ? trInfoAdg.kondisi : 'mulus', lokSekarang: trInfoAdg ? trInfoAdg.lokSekarang : null, mult: S.transit.mult, bawaDus: !!S.transit.bawaDus, pindahWilayah: !!S.transit.pindahWilayah, kernetN: (S.transit.ke === 'distrib' ? 2 : 0) || (S.transit.ekspedisi && S.transit.ekspedisi.kerja && S.transit.ekspedisi.kernetN) || 0, tujuanNama: S.transit.tujuanNama || '', kantorNama: S.transit.kantorNama || '', tier: trInfoAdg ? trInfoAdg.tierJalan : null, tema: trInfoAdg ? trInfoAdg.temaJalan : null } : null, ojek: OJEK.fase(S), travel: TRAVEL.fase(S), motorId: S.motor ? S.motor.id : null, motorWarna: S.motor ? (S.motor.warnaCat || null) : null, motorKotor: S.motor ? (S.motor.kotor || 0) : 0, motorJenisKotor: S.motor ? (S.motor.jenisKotor || '') : '', mobil: (S.transit && S.transit.ke === 'distrib') ? { id: (window.KK_DISTRIBUTOR ? window.KK_DISTRIBUTOR.perusahaan(S).truk.id : 'hino_gg'), bentuk: 'truk', warnaCat: null, kotor: (S.distrib && S.distrib.truk && S.distrib.truk.kotor) || 0, jenisKotor: (S.distrib && S.distrib.truk && S.distrib.truk.jenisKotor) || '' } : (S.transit && S.transit.ke === 'bus' && S.transit.bus) ? { id: S.transit.bus.unitId || 'bus_damri', bentuk: 'bus', warnaCat: null, kotor: (S.kerjaBus && S.kerjaBus.bus && S.kerjaBus.bus.kotor) || 0, jenisKotor: (S.kerjaBus && S.kerjaBus.bus && S.kerjaBus.bus.jenisKotor) || '' } : (S.transit && S.transit.ekspedisi && S.transit.ekspedisi.kerja && S.kerjaSupir && S.kerjaSupir.unit) ? { id: S.kerjaSupir.unit.id, bentuk: 'pikap', warnaCat: null, kotor: S.kerjaSupir.unit.kotor || 0, jenisKotor: S.kerjaSupir.unit.jenisKotor || '' } : S.mobil && !kendDiLuar('motor') ? { id: S.mobil.id, bentuk: S.mobil.bentuk, warnaCat: S.mobil.warnaCat || null, kotor: S.mobil.kotor || 0, jenisKotor: S.mobil.jenisKotor || '' } : null, rumah: S.rumah.jenis === 'rumah' ? S.rumah.tipe : null, hunianId: (S.rumah && S.rumah.hunianId) || 'kos_ac',
         pindah: pindahAnim ? { u: (t - pindahAnim.mulai) / 3800, pikap: pindahAnim.pikap, warna: pindahAnim.warna } : null, barang: S.rumah.barang, tidur: !!S.tidurAnim, acNyala: !S.rumah.padam && DIRI.adaAc(S), menit: S.menit, buka: S.fase === 'buka' && !S.tutupSementara, kecepatan: S.kec, jalan: !lembar && S.kec > 0, pembeli: JUAL.semua(), wargaSekitar: (S.diri.posisi !== 'kos' && NPC && NPC.wargaSekitar) ? NPC.wargaSekitar(S) : [], dMenit: dMenit, ruangBawah: ruang, motorParkir: S.motor && !kendDiLuar('mobil') && ANTAR.waktu(S) >= (S.motorSibukSampai || 0) ? S.motor.id : null, staf: stafHadir.length, stafGender: stafHadir.map(function (k) { return k.gender || 'cewek'; }), anakBantu: anakDiKedai, hujan: DUNIA.hujanSekarang(S) ? (S.dunia.cuaca.banjir ? 2 : 1) : 0, kotor: S.dunia.kotor, tier: S.usaha.tier, kayu: USAHA.punya(S, 'kursiKayu'), padam: !USAHA.listrikNyala(S) }
         : { latarAwal: true, namaToko: 'The Driver', menit: 1050, buka: false, kecepatan: 1, jalan: true, pembeli: [], dMenit: 0 }, t);
     } catch (errAdg) { if (window.console && console.error) console.error('ADEGAN.gambar error:', errAdg); }
@@ -11090,8 +11391,12 @@
         if ($('in-ttl') && $('in-ttl').value) S.profil.tglLahir = $('in-ttl').value;
         if ($('in-agama') && $('in-agama').value) S.profil.agama = $('in-agama').value;
         if ($('in-etnis') && $('in-etnis').value) S.profil.etnis = $('in-etnis').value;
-        S.profil.tampilan = tampilanLengkap(S.profil.tampilan, S.profil.gender || 'cewek');
-        S.profil.tampilan[atp[0]] = atp[1];
+        var curTpA = Object.assign({}, sinkronTampilan());
+        curTpA[atp[0]] = atp[1];
+        S.profil.tampilan = curTpA;
+        sinkronTampilan();
+        if (ADEGAN && ADEGAN.clearPotretCache) ADEGAN.clearPotretCache();
+        if ($('h-foto')) $('h-foto').dataset.k = '';
         simpan(); perbaruiHUD(true); bukaAtur();
         var dtp2 = $('lembar-isi').querySelector('.kartu-lipat'); if (dtp2) dtp2.open = true;
         return;

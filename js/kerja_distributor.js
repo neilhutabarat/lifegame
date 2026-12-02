@@ -649,10 +649,47 @@
     if (f.cepat && Math.random() < (d.cekMuat != null && S.hari - d.cekMuat <= 1 ? 0.05 : 0.12)) { var sl = acak(1, 3); w.selisihSlop += sl; w.catatan.push(st.nama + ': selisih ' + sl + ' ' + PK(S).unit); }
     tandaiHadir(S); if (!dalamKota(posKu(S), titik(st.kab, st.kec, st.desa))) tandaiSpd(S);
     var sisa = stopSisa(S).length;
-    return '✅ ' + st.dus + ' dus diterima ' + st.nama + ' (' + st.desa + ').' + tPita + (sisa ? ' Sisa ' + sisa + ' sub agent minggu ini.' : ' Semua sub agent minggu ini selesai. Pulang ke POS untuk closing.');
+    return '✅ ' + st.dus + ' dus diterima ' + st.nama + ' (' + st.desa + ').' + tPita + (sisa ? ' Sisa ' + sisa + ' sub agent minggu ini.' : ' Semua sub agent minggu ini selesai! Wajib mampir ke Pencucian Truk dulu sebelum pulang ke POS untuk closing.');
+  }
+  /* P257 (Poin 7): Sepulang SPD (setelah SA terakhir selesai), wajib cuci truk dulu sebelum pulang ke POS & closing (1–2 jam normal, 2–3 jam jika ramai) */
+  function wajibCuciTruk(S) {
+    var d = D(S), w = minggu(S);
+    if (!d || !w || !w.berangkat || w.selesai || w.jenis === 'lembur') return false;
+    if (stopSisa(S).length > 0) return false;
+    return !w.sudahCuci;
+  }
+  function mulaiCuciTruk(S) {
+    var d = D(S), w = minggu(S);
+    if (!aktif(S) || !w || w.selesai || !bersamaTruk(S)) return 'Cuci truk hanya bisa dilakukan saat dinas bersama truk.';
+    if (d.fase || S.transit) return 'Selesaikan aktivitas atau perjalanan saat ini dulu.';
+    if (!wajibCuciTruk(S) && ((d.truk && d.truk.kotor) || 0) < 0.5) return 'Truk masih bersih mengkilap, belum perlu dicuci.';
+    var ramai = Math.random() < 0.35;
+    var durMenit = ramai ? acak(120, 180) : acak(60, 120); /* 1–2 jam normal, 2–3 jam jika ramai */
+    var biaya = nilai(S, 75000, 5000);
+    if (!w.minyak) beriMinyak(S, w);
+    var dariMinyak = Math.min(w.minyak.saldo || 0, biaya);
+    if (dariMinyak > 0) w.minyak.saldo -= dariMinyak;
+    var sisaBiaya = biaya - dariMinyak;
+    if (sisaBiaya > 0) {
+      if (dana(S) < sisaBiaya) return 'Saldo uang minyak & pribadi tidak cukup untuk cuci truk (' + rp(biaya) + ').';
+      keluarUang(S, sisaBiaya, 'Talangan cuci truk dinas');
+      w.minyak.talangan = (w.minyak.talangan || 0) + sisaBiaya;
+    }
+    d.fase = { jenis: 'cuci', total: durMenit, sisa: durMenit, mult: Math.max(4, durMenit / 14), cuci: { ramai: ramai, biaya: biaya, menit: durMenit } };
+    var jamStr = (Math.round(durMenit / 6) / 10).toString().replace('.', ',') + ' jam';
+    return { ok: true, teks: '🚿 Masuk Pencucian Truk (' + (ramai ? 'antrean ramai ±' : 'normal ±') + jamStr + ', biaya ' + rp(biaya) + ' dari operasional). Truk dicuci total sampai kolong & boks bersih!' };
+  }
+  function selesaiCuciTruk(S) {
+    var d = D(S), f = d.fase, w = minggu(S); d.fase = null;
+    if (d.truk) { d.truk.kotor = 0; d.truk.jenisKotor = ''; }
+    if (w) w.sudahCuci = true;
+    var c = (f && f.cuci) || { ramai: false, menit: 90 };
+    var jamStr = (Math.round((c.menit || 90) / 6) / 10).toString().replace('.', ',') + ' jam';
+    return '✨ Truk selesai dicuci bersih mengkilap (' + (c.ramai ? 'antre ramai ' : '') + jamStr + ')! Sekarang langsung pulang ke ' + namaPosKu(S) + ' untuk closing — Senin pagi mobil siap dinas dalam keadaan bersih.';
   }
   function bolehClosing(S) {
     var w = minggu(S); if (!w || !w.berangkat || w.selesai || w.jenis === 'lembur') return 'Tidak ada minggu dinas yang perlu closing.';
+    if (wajibCuciTruk(S)) return 'Wajib cuci truk dulu di Pencucian Truk sebelum closing!';
     if (!diPos(S)) return 'Closing dilakukan di POS.';
     var sisa = stopSisa(S).length, ke = S.hari - w.senin, akhir = akhirW(S, w);
     if (sisa && !(ke > akhir || (ke === akhir && mnt(S) >= 12 * 60))) return 'Masih ada ' + sisa + ' sub agent. Closing dengan sub agent tertinggal baru bisa ' + HARI_NAMA[akhir] + ' siang.';
@@ -838,7 +875,10 @@
       var ip = daftarInap(S).filter(function (x) { return x.kec === tujuan.slice(5); })[0]; if (!ip) return 'Penginapan tidak ditemukan.';
       tujT = titikInap(ip); nama = namaInap(ip.kec) + ' ' + namaKec(ip.kab, ip.kec); meta = { jenis: 'inap', kec: ip.kec, kab: ip.kab };
     } else if (tujuan === 'ao') { var ao = posAo(); tujT = titikPos(ao); nama = 'Gudang ' + ao.nama; meta = { jenis: 'ao' }; }
-    else { tujT = titikPos(p); nama = namaPosKu(S); meta = { jenis: 'pos' }; }
+    else {
+      if (wajibCuciTruk(S)) return '🚿 Semua Sub Agent selesai! Sebelum pulang ke POS & closing, wajib cuci truk dulu di Pencucian Truk (1–2 jam normal, 2–3 jam jika ramai) agar Senin truk bersih kembali.';
+      tujT = titikPos(p); nama = namaPosKu(S); meta = { jenis: 'pos' };
+    }
     if (!tujT) return 'Lokasi tujuan tidak ditemukan.';
     if (samaTitik(lokPemain(S), tujT)) {
       if (w.lok && w.lok.jenis === meta.jenis && (w.lok.id || w.lok.kec) === (meta.id || meta.kec)) return 'Kamu sudah di ' + nama + '.';
@@ -1309,21 +1349,24 @@
   function adegan(S) {
     if (!aktif(S) || S.transit || !S.diri || S.diri.posisi === 'kos') return null;
     var d = D(S), w = minggu(S), f = d.fase, P = PK(S), an = f && f.jenis !== 'kantor' ? { jenis: f.jenis === 'muatAo' ? 'muat' : f.jenis === 'bongkarPos' ? 'bongkar' : f.jenis, u: Math.max(0, Math.min(1, 1 - f.sisa / f.total)) } : null;
-    var kru = [d.kru.sales + ' (Sales)', d.kru.helper + ' (Helper)'], dasar = { truk: true, unitId: P.truk.id, kru: kru, anim: an, perusahaan: P.nama, label: P.induk };
+    var trukKotor = (d.truk && d.truk.kotor) || 0, trukJK = (d.truk && d.truk.jenisKotor) || '';
+    if (f && f.jenis === 'cuci' && an) trukKotor = Math.max(0, trukKotor * (1 - an.u));
+    var kru = [d.kru.sales + ' (Sales)', d.kru.helper + ' (Helper)'], dasar = { truk: true, unitId: P.truk.id, kotor: trukKotor, jenisKotor: trukJK, kru: kru, anim: an, perusahaan: P.nama, label: P.induk };
     function o(x) { for (var k in dasar) if (x[k] === undefined) x[k] = dasar[k]; return x; }
+    if (f && f.jenis === 'cuci') return o({ mode: 'cuci', nama: 'Pencucian Truk ' + ((lokPemain(S) || {}).kecNama || 'Distrik'), sub: (f.cuci && f.cuci.ramai ? 'Antre ramai · ' : '') + 'Steam & cuci boks, kabin, dan kolong truk sampai bersih mengkilap...' });
     if (f && f.jenis === 'isi') return o({ mode: 'spbu', nama: 'SPBU ' + ((lokPemain(S) || {}).kecNama || ''), sub: 'Mengisi Bio Solar... dilayani ' + operatorSpbu(f.isi.kec), operator: operatorSpbu(f.isi.kec) });
     if (diPos(S) && f && f.jenis === 'kantor') return o({ mode: 'pos', nama: namaPosKu(S), anim: null, sub: KANTOR[f.kantor.id].sub });
     if (diPos(S)) return o({ mode: 'pos', nama: namaPosKu(S), sub: an ? (an.jenis === 'muat' ? 'Memuat dus ke truk...' : an.jenis === 'bongkar' ? 'Membongkar stok ke gudang...' : 'Closing: setor nota dan hitung sisa barang...') : (w && !w.selesai ? (w.jenis === 'lembur' ? (w.muat ? 'Truk lembur kembali. Bongkar stok.' : 'Lembur: berangkat ke Pontianak.') : w.muat ? (w.berangkat ? 'Truk di POS. Sub agent terlayani ' + (w.stops.length - stopSisa(S).length) + '/' + w.stops.length + '.' : 'Truk sudah termuat. Siap berangkat.') : 'Muatan minggu ini belum dimuat.') : 'Gudang POS.') });
     if (!w || !bersamaTruk(S)) return null;
     if (w.lok.jenis === 'ao') return o({ mode: 'pos', nama: 'Gudang ' + posAo().nama, sub: an ? 'Memuat stok POS ke truk...' : (w.muat ? 'Stok termuat. Kembali ke POS.' : 'Muat stok untuk POS.') });
-    if (w.lok.jenis === 'sa') { var st = stopIni(S); return o({ mode: 'sa', nama: st ? st.nama : 'Sub Agent', sub: an ? 'Helper menurunkan dus, sales mengurus transaksi...' : (st && st.status === 'selesai' ? 'Pesanan sudah diturunkan. Lanjut.' : 'Pesanan ' + (st ? st.dus : 0) + ' dus siap diturunkan.') }); }
+    if (w.lok.jenis === 'sa') { var st = stopIni(S); return o({ mode: 'sa', nama: st ? st.nama : 'Sub Agent', sub: an ? 'Helper menurunkan dus, sales mengurus transaksi...' : (st && st.status === 'selesai' ? (wajibCuciTruk(S) ? 'Semua SA selesai! Lanjut cuci truk dulu sebelum ke POS.' : 'Pesanan sudah diturunkan. Lanjut.') : 'Pesanan ' + (st ? st.dus : 0) + ' dus siap diturunkan.') }); }
     if (w.lok.jenis === 'inap') { var kmr = kamarAktif(S) ? { nomor: 2, tamu: tamuKamar(S) } : null; return o({ mode: 'inap', nama: namaInap(w.lok.kec) + ' ' + namaKec(w.lok.kab, w.lok.kec), kamar: kmr, anim: null, sub: f && f.jenis === 'malam' && MALAM[f.malam.id] ? MALAM[f.malam.id].sub : kmr ? (kmr.tamu ? 'Berdua dengan ' + kmr.tamu.nama + ' di kamar 2.' : 'Kamar 2. ' + d.kru.sales + ' di kamar 1, ' + d.kru.helper + ' di kamar 3.') : 'Truk parkir di penginapan.' }); }
     return null;
   }
   function fase(S) { var d = S && S.distrib; return d && d.fase ? d.fase : null; }
   function selesaiFase(S) {
     var f = fase(S); if (!f) return { jenis: null, teks: '' };
-    var t = f.jenis === 'kantor' ? selesaiKantor(S) : f.jenis === 'malam' ? selesaiMalam(S) : f.jenis === 'muat' ? selesaiMuat(S) : f.jenis === 'closing' ? selesaiClosing(S) : f.jenis === 'isi' ? selesaiIsi(S) : f.jenis === 'muatAo' ? selesaiMuatAo(S) : f.jenis === 'bongkarPos' ? selesaiBongkarPos(S) : selesaiBongkar(S);
+    var t = f.jenis === 'kantor' ? selesaiKantor(S) : f.jenis === 'malam' ? selesaiMalam(S) : f.jenis === 'cuci' ? selesaiCuciTruk(S) : f.jenis === 'muat' ? selesaiMuat(S) : f.jenis === 'closing' ? selesaiClosing(S) : f.jenis === 'isi' ? selesaiIsi(S) : f.jenis === 'muatAo' ? selesaiMuatAo(S) : f.jenis === 'bongkarPos' ? selesaiBongkarPos(S) : selesaiBongkar(S);
     return { jenis: f.jenis, teks: t };
   }
   function infoKuartal(S) { var q = kuartal(S); return { kunci: q.kunci, target: q.target, real: q.real, pct: q.target ? q.real / q.target : 0, minggu: q.minggu, batang: PK(S).rokok }; }
@@ -1336,7 +1379,7 @@
     masaAudit: masaAudit, cekGajian: cekGajian, hariGaji: hariGaji, siapkan: D, aktif: aktif, perusahaan: PK, perusahaanDari: perusahaanDari, pos: posKu, posDari: posDari, posUntukKota: posUntukKota, namaPos: namaPos, namaPosKu: namaPosKu, distrik: distrikKu, distrikUntuk: distrikUntuk, minggu: minggu, dinas: dinas, lemburAktif: lemburAktif, nHari: nHari,
     tarif: tarif, gajiPokok: gajiPokok, bisaLamar: bisaLamar, lamar: lamar, resign: resign, hargaUnit: hargaUnit,
     cekKePos: cekKePos, masukPos: masukPos, masukKamar: masukKamar, keluarKamar: keluarKamar, kamarAktif: kamarAktif, kruPartner: kruPartner, daftarJoinKamar: daftarJoinKamar, tamuKamar: tamuKamar, daftarTamuKamar: daftarTamuKamar, undangTamu: undangTamu, pulangkanTamuKamar: pulangkanTamuKamar, titikPos: titikPos, diPos: diPos, diAo: diAo, bersamaTruk: bersamaTruk, letakTruk: letakTruk, hariKeMinggu: hariKeMinggu, inapHari: inapHari, daftarInap: daftarInap, titikInap: titikInap, namaInap: namaInap, namaKec: namaKec,
-    stopSisa: stopSisa, stopIni: stopIni, mulaiMuat: mulaiMuat, mulaiBongkar: mulaiBongkar, bolehClosing: bolehClosing, mulaiClosing: mulaiClosing, muatAwal: muatAwal, mulaiMuatAo: mulaiMuatAo, mulaiBongkarPos: mulaiBongkarPos, jawabLembur: jawabLembur,
+    stopSisa: stopSisa, stopIni: stopIni, mulaiMuat: mulaiMuat, mulaiBongkar: mulaiBongkar, wajibCuciTruk: wajibCuciTruk, mulaiCuciTruk: mulaiCuciTruk, selesaiCuciTruk: selesaiCuciTruk, bolehClosing: bolehClosing, mulaiClosing: mulaiClosing, muatAwal: muatAwal, mulaiMuatAo: mulaiMuatAo, mulaiBongkarPos: mulaiBongkarPos, jawabLembur: jawabLembur,
     infoSpbu: infoSpbu, literKe: literKe, mulaiIsi: mulaiIsi, traktir: traktir, cekJalan: cekJalan, jalan: jalan, rencanaJalan: rencanaJalan, tiba: tiba, cekTidur: cekTidur, bayarHotel: bayarHotel, HOTEL: HOTEL, nilai: nilai,
     terkunci: terkunci, kunciPulang: kunciPulang, gantiHari: gantiHari, adegan: adegan, fase: fase, selesaiFase: selesaiFase, spAktif: spAktif, hariKerja: function (S, n) { return aktif(S) ? hariKerja(S, n) : hariKerjaP(PERUSAHAAN[0], n); }, dow: dow, seninDari: seninDari, namaHari: namaHari, jamTeks: jamTeks, bulanIni: bulanIni, dalamKota: dalamKota, infoKuartal: infoKuartal, targetMingguPos: targetMingguPos, posAo: posAo
   };
