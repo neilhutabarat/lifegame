@@ -1724,21 +1724,70 @@
     var nmJur = HIDUP.namaJurusan ? HIDUP.namaJurusan(jurId) : '', ka = S.kuliahAktif;
     var subTitle = HIDUP.namaDidik(did) + (nmJur ? ' · ' + nmJur : '') + (S.profil.spesialisGelar ? ' · ' + S.profil.spesialisGelar : S.profil.dokterTahap === 'sip' ? ' · dr. (SIP)' : '');
     if (sub === 'tetap') {
-      var gajiCur = curJob ? HIDUP.gajiEfektif(S, curJob) : 0;
+      var KK = window.KK_KARIER;
+      if (KK && KK.siapkan) KK.siapkan(S);
+      var gajiCur = curJob ? (KK && KK.gajiPokokLevel ? KK.gajiPokokLevel(S, curJob) : HIDUP.gajiEfektif(S, curJob)) : 0;
       var jhtSaldo = (REAL && S.real && S.real.jht) ? (S.real.jht.saldo || 0) : 0;
-      return kepalaSub('🏢 Lowongan & Karir Kantor', subTitle, 'aksi:karierSub:') + pesanApp() + htmlKerjaDistributor() + htmlKerjaSupir() +
-        '<div class="kartu-hero" style="background:linear-gradient(135deg,#1a237e,#3949ab)"><small>Pekerjaan Tetap · Saldo JHT BPJS TK: ' + rupiahPendek(jhtSaldo) + '</small><b>' + (curJob ? esc(curJob.nama) + ' (' + rupiahPendek(gajiCur) + '/bln)' : 'Belum bekerja tetap (Bebas / Driver)') + '</b></div>' +
-        '<div class="chip-baris" style="margin-bottom:8px">' +
-        (curJob ? '<button type="button" class="chip-tombol pilih" data-aksi="masukKerja:1">🏢 Berangkat Kerja (' + esc(curJob.kantorNama) + ')</button><button type="button" class="chip-tombol bahaya-kecil" data-aksi="resignKerja:1">Resign</button>' : '') +
-        (jhtSaldo >= 100000 && !curJob && !(S.distrib && S.distrib.aktif) ? '<button type="button" class="chip-tombol pilih" data-aksi="klaimJht:1">🏛️ Cairkan JHT (' + rupiahPendek(jhtSaldo) + ')</button>' : '') + '</div>' +
-        '<div class="grid-2">' + HIDUP.KARIER_TETAP.map(function (kj) {
+      var panelAktif = '';
+      if (curJob && KK) {
+        var kSt = S.karier, pf = KK.profilJob(curJob), slip = KK.hitungEstimasiSlip(S), hr = kSt.harian || {};
+        var hariIniKerja = KK.hariKerjaAktif(S);
+        var pangkatNow = KK.pangkatSekarang(S);
+        var spCount = (kSt.sp || []).length;
+        panelAktif =
+          '<div class="kartu-hero" style="background:linear-gradient(135deg,#1e3a8a,#3b82f6);margin-bottom:8px">' +
+            '<small>' + esc(pf.namaSektor) + ' · ' + esc(curJob.kantorNama) + ' · ' + (pf.hariKerja >= 6 ? '6 Hr (Sen–Sab)' : '5 Hr (Sen–Jum)') + ' ' + (curJob.jamMasuk || 8) + '.00–' + (curJob.jamPulang || 17) + '.00</small>' +
+            '<b>' + esc(curJob.nama) + ' — ' + esc(pangkatNow) + ' (Lv.' + (kSt.level || 1) + ')</b>' +
+            '<small style="margin-top:3px;opacity:.92">Gaji Pokok: ' + rupiah(gajiCur) + '/bln · Hadir: ' + (kSt.hadirBulan || 0) + '/' + slip.targetHari + ' hr · Cuti: ' + (kSt.cuti || 0) + ' hr · SP: ' + (spCount ? ('⚠️ SP' + spCount) : 'Bersih ✓') + '</small>' +
+            '<div style="margin-top:6px"><small>KPI & Performa Bulan Ini: <b>' + slip.kpi + '%</b>' + (pf.bonusKuartal ? ' (≥80% bonus kuartal)' : '') + (pf.gajiKe13 ? ' · +Gaji ke-13 (Jun)' : '') + '</small><div class="meteran" style="height:6px;margin-top:3px;background:rgba(255,255,255,.25)"><i style="width:' + slip.kpi + '%;background:#fde047"></i></div></div>' +
+          '</div>' +
+          '<div class="kartu-item" style="margin-bottom:8px"><b>🖥️ Meja Kerja & Tugas Harian (' + (hariIniKerja ? (hr.cuti ? '🏖️ Cuti Resmi' : hr.absen ? '✅ Sudah Absen' : '⏰ Belum Absen') : '🗓️ Hari Libur') + ')</b>' +
+            '<div class="chip-baris" style="margin-top:6px">' +
+              (hariIniKerja && !hr.absen && !hr.cuti ? '<button type="button" class="chip-tombol pilih" data-aksi="masukKerja:1">🚗 Berangkat & Kerja</button><button type="button" class="chip-tombol pilih" data-aksi="karierAbsen:1">✅ Absen Masuk</button><button type="button" class="chip-tombol" data-aksi="karierCuti:1">🏖️ Cuti (' + (kSt.cuti || 0) + ')</button>' : '') +
+              (hr.absen && !hr.inti ? '<button type="button" class="chip-tombol pilih" data-aksi="karierTugas:inti">' + pf.tugasInti.ikon + ' ' + esc(pf.tugasInti.nama) + '</button>' : '') +
+              (hr.absen && !hr.khusus ? '<button type="button" class="chip-tombol pilih" data-aksi="karierTugas:khusus">' + pf.tugasKhusus.ikon + ' ' + esc(pf.tugasKhusus.nama) + '</button>' : '') +
+              (hr.absen && !hr.lembur ? '<button type="button" class="chip-tombol" data-aksi="karierLembur:1">🌙 Lembur 2 Jam</button>' : '') +
+              '<button type="button" class="chip-tombol" data-aksi="karierLatih:1">📜 Pelatihan (' + rupiahPendek(250000 * (kSt.level || 1)) + ')</button>' +
+              '<button type="button" class="chip-tombol pilih" data-aksi="karierPromosi:1">⭐ Naik Pangkat</button>' +
+              '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="resignKerja:1">Resign</button>' +
+            '</div>' +
+            '<small style="display:block;margin-top:6px;color:var(--tinta-pudar)">' + pf.tugasInti.ikon + ' <b>SOP Inti:</b> ' + esc(pf.tugasInti.ket) + '<br>' + pf.tugasKhusus.ikon + ' <b>Tugas Khusus:</b> ' + esc(pf.tugasKhusus.ket) + '</small>' +
+          '</div>' +
+          '<details class="kartu-lipat" style="margin-bottom:8px"><summary>💵 Estimasi Slip Gaji Bulan Ini: <b>' + rupiah(slip.totalBersih) + '</b></summary>' +
+            '<div style="font-size:12px;margin-top:6px;line-height:1.65">' +
+              '• Gaji Pokok (prorata ' + slip.hadir + '/' + slip.targetHari + ' hr): <b>' + rupiah(slip.pokokProrata) + '</b><br>' +
+              '• Tunjangan Makan & Transport: <b>' + rupiah(slip.tunjMakan + slip.tunjTrans) + '</b><br>' +
+              (slip.tunjJab > 0 ? '• Tunjangan Jabatan / Tukin: <b>' + rupiah(slip.tunjJab) + '</b><br>' : '') +
+              '• Insentif / Komisi / Jaspel / Premi: <b style="color:#15803d">+' + rupiah(slip.insentif) + '</b><br>' +
+              '• Lembur (' + (kSt.jamLemburBulan || 0) + ' jam): <b style="color:#15803d">+' + rupiah(slip.lembur) + '</b><br>' +
+              (slip.potongan > 0 ? '• Potongan Telat/Mangkir/Selisih: <b style="color:#dc2626">-' + rupiah(slip.potongan) + '</b><br>' : '') +
+              '<div style="border-top:1px dashed rgba(0,0,0,.15);margin-top:4px;padding-top:4px"><b>Total Estimasi Cair Tgl 1: ' + rupiah(slip.totalBersih) + '</b></div>' +
+            '</div></details>' +
+          '<details class="kartu-lipat" style="margin-bottom:10px"><summary>📋 Aturan Resmi Profesi & Riwayat Slip (' + (kSt.riwayatSlip || []).length + ')</summary>' +
+            '<div style="font-size:12px;margin-top:6px;line-height:1.55">' +
+              pf.aturan.map(function (a) { return '• ' + esc(a); }).join('<br>') +
+              '<br>• Jenjang Pangkat: <b>' + pf.pangkat.map(esc).join(' → ') + '</b>' +
+              ((kSt.riwayatSlip || []).length ? '<div style="margin-top:6px;border-top:1px dashed rgba(0,0,0,.12);padding-top:6px"><b>Slip Terakhir:</b><br>' + kSt.riwayatSlip.slice(0, 3).map(function (rs) { return '• ' + esc(rs.bulan) + ' (' + esc(rs.pangkat) + '): <b>' + rupiah(rs.totalMasuk) + '</b>'; }).join('<br>') + '</div>' : '') +
+            '</div></details>';
+      } else {
+        panelAktif =
+          '<div class="kartu-hero" style="background:linear-gradient(135deg,#1a237e,#3949ab)"><small>Pekerjaan Tetap · Saldo JHT BPJS TK: ' + rupiahPendek(jhtSaldo) + '</small><b>Belum bekerja tetap (Bebas / Driver)</b></div>' +
+          (jhtSaldo >= 100000 && !(S.distrib && S.distrib.aktif) ? '<div class="chip-baris" style="margin-bottom:8px"><button type="button" class="chip-tombol pilih" data-aksi="klaimJht:1">🏛️ Cairkan JHT (' + rupiahPendek(jhtSaldo) + ')</button></div>' : '');
+      }
+      var sekPil = app.karierSektor || 'semua';
+      var listLow = HIDUP.KARIER_TETAP.filter(function (kj) { return sekPil === 'semua' || (kj.sektor || 'kantor') === sekPil; });
+      return kepalaSub('🏢 Lowongan & Meja Kerja Indonesia', HIDUP.KARIER_TETAP.length + ' Profesi · ' + subTitle, 'aksi:karierSub:') + pesanApp() + htmlKerjaDistributor() + htmlKerjaSupir() +
+        panelAktif +
+        '<h3 class="subjudul">📂 Lowongan Pekerjaan Indonesia (' + listLow.length + ')</h3>' +
+        catStrip('karierSektor', (KK && KK.SEKTOR) || [['semua', 'Semua']], sekPil) +
+        '<div class="grid-2">' + listLow.map(function (kj) {
           var kedOk = !kj.syaratKedinasan || kj.syaratKedinasan.some(function (kid) { return S.profil.kedinasan && S.profil.kedinasan[kid]; });
           var tdCur = S.profil.dokterTahap || '';
           var dokOk = !kj.syaratDokter || (kj.syaratDokter === 'sip' ? (tdCur === 'sip' || tdCur === 'spesialis') : tdCur === 'spesialis');
           var cocok = HIDUP.levelDidik(did) >= kj.minLvl && kedOk && dokOk, akt = curJob && curJob.id === kj.id;
           var gjEf = HIDUP.gajiEfektif(S, kj), adaBns = gjEf > kj.gaji;
           var tagSyarat = kj.syaratKedinasan ? 'Kedinasan' : kj.syaratDokter === 'spesialis' ? 'PPDS Sp.' : kj.syaratDokter === 'sip' ? 'dr. + SIP' : HIDUP.PENDIDIKAN[kj.minLvl - 1].nama;
-          return '<div class="kartu-item' + (!cocok ? ' redup' : '') + '"><div><div class="ki-top"><span class="ki-tag">' + esc(tagSyarat) + '</span>' + (akt ? '<span class="ki-tag milik">Aktif</span>' : adaBns ? '<span class="ki-tag milik">+15% Linear</span>' : '') + '</div><b>' + esc(kj.nama) + '</b><small>' + esc(kj.kantorNama) + ' · ' + kj.jarakKm + ' km · ' + (kj.jamMasuk || 8) + '–' + (kj.jamPulang || 17) + '</small><div class="ki-harga">' + rupiahPendek(gjEf) + '/bln</div></div>' +
+          return '<div class="kartu-item' + (!cocok ? ' redup' : '') + '"><div><div class="ki-top"><span class="ki-tag">' + esc(tagSyarat) + '</span>' + (akt ? '<span class="ki-tag milik">Aktif</span>' : adaBns ? '<span class="ki-tag milik">+15% Linear</span>' : '') + '</div><b>' + esc(kj.nama) + '</b><small>' + esc(kj.kantorNama) + ' · ' + (kj.hariKerja >= 6 ? '6 hr' : '5 hr') + ' · ' + (kj.jamMasuk || 8) + '–' + (kj.jamPulang || 17) + '<br>' + esc(kj.ket || '') + '</small><div class="ki-harga">' + rupiahPendek(gjEf) + '/bln</div></div>' +
             '<div class="ki-aksi">' + (akt ? '<small>Pekerjaan saat ini ✓</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="lamarKerja:' + kj.id + '"' + (!cocok ? ' disabled' : '') + '>' + (cocok ? 'Lamar' : 'Butuh ' + tagSyarat) + '</button>') + '</div></div>';
         }).join('') + '</div>';
     }
@@ -5624,6 +5673,13 @@
     }
     else if (nama === 'resignKerja') { var rrk4 = HIDUP.berhentiKerja(S); hasilAksi(rrk4 && rrk4.ok ? true : rrk4, rrk4 && rrk4.ok ? rrk4.teks : ''); }
     else if (nama === 'masukKerja') { return mulaiBerangkatKerja(); }
+    else if (nama === 'karierSektor') { app.karierSektor = nilai || 'semua'; app.pesan = ''; }
+    else if (nama === 'karierAbsen' && window.KK_KARIER) { var rka = window.KK_KARIER.absenMasuk(S); if (rka && rka.ok) { if (rka.menit) lompatWaktu(rka.menit); hasilAksi(true, rka.teks); } else hasilAksi(rka); }
+    else if (nama === 'karierTugas' && window.KK_KARIER) { var rkt = window.KK_KARIER.kerjakanTugas(S, nilai); if (rkt && rkt.ok) { mulaiAktAnim({ jenis: 'taman', judul: '💼 Bertugas di Tempat Kerja', sub: rkt.teks, menit: rkt.menit || 120, pesanAkhir: rkt.teks }); return; } else hasilAksi(rkt); }
+    else if (nama === 'karierLembur' && window.KK_KARIER) { var rkl = window.KK_KARIER.kerjaLembur(S); if (rkl && rkl.ok) { mulaiAktAnim({ jenis: 'taman', judul: '🌙 Lembur Resmi (2 Jam)', sub: rkl.teks, menit: rkl.menit || 120, pesanAkhir: rkl.teks }); return; } else hasilAksi(rkl); }
+    else if (nama === 'karierCuti' && window.KK_KARIER) { var rkc = window.KK_KARIER.ambilCuti(S); hasilAksi(rkc && rkc.ok ? true : rkc, rkc && rkc.ok ? rkc.teks : ''); }
+    else if (nama === 'karierLatih' && window.KK_KARIER) { var rkp = window.KK_KARIER.ikutPelatihan(S); if (rkp && rkp.ok) { if (rkp.menit) lompatWaktu(rkp.menit); hasilAksi(true, rkp.teks); } else hasilAksi(rkp); }
+    else if (nama === 'karierPromosi' && window.KK_KARIER) { var rkpr = window.KK_KARIER.ajukanPromosi(S); hasilAksi(rkpr && rkpr.ok ? true : rkpr, rkpr && rkpr.ok ? rkpr.teks : ''); }
     else if (nama === 'kerjaSampingan') { var rks4 = HIDUP.kerjaSampingan(S, nilai); if (rks4 && rks4.ok) { mulaiAktAnim({ jenis: 'taman', judul: '⚡ Kerja Sampingan (Freelance)', sub: rks4.teks, menit: rks4.menit || 120, pesanAkhir: rks4.teks }); return; } else hasilAksi(rks4); }
     else if (nama === 'bukaBisnis') { var rbb4 = HIDUP.bukaBisnis(S, nilai); if (rbb4 && rbb4.ok) app.bisnisDetailId = nilai; hasilAksi(rbb4 && rbb4.ok ? true : rbb4, rbb4 && rbb4.ok ? rbb4.teks : ''); }
     else if (nama === 'bisnisDetail') { app.bisnisDetailId = nilai || ''; app.pesan = ''; }

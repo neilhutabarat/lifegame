@@ -167,23 +167,62 @@
     { id: 'kelautan', nama: 'Perikanan, Kelautan & Kehutanan', kat: 'alam', gelar: 'S.Pi', bidang: 'alam', ket: 'Sumber daya alam, maritim & konservasi' }
   ];
   var KARIER_TETAP = [
-    { id: 'kurir_hub', nama: 'Admin & Logistik Gudang Ekspedisi', kantorNama: 'Hub Logistik Nusantara', minLvl: 1, gaji: 3800000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 6.5, cocok: ['tindustri', 'manajemen'], ket: 'Syarat SMA/SMK · Jam 08.00–17.00 (Sen–Jum) · Gaji tgl 1 + THR' },
-    { id: 'staf_admin', nama: 'Staf Administrasi & Kasir Kantor', kantorNama: 'PT Sinar Niaga Mandiri', minLvl: 1, gaji: 4300000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 7.2, cocok: ['akuntansi', 'manajemen', 'admpublik'], ket: 'Syarat SMA/SMK · Jam 08.00–17.00 (Sen–Jum) · Ruang ber-AC' },
-    { id: 'staf_it', nama: 'Staf Finance / IT Support', kantorNama: 'PT Cakra Digital Indonesia', minLvl: 2, gaji: 6200000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 9.4, cocok: ['ti', 'si', 'akuntansi', 'telektro', 'dkv'], ket: 'Syarat D3 · Jam 08.00–17.00 (Sen–Jum) · +15% jika jurusan cocok' },
-    { id: 'analis_spv', nama: 'Analis Bisnis / Supervisor Operasional', kantorNama: 'Bank & Korporasi Regional', minLvl: 3, gaji: 9800000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 11.5, cocok: ['manajemen', 'ekonomi', 'akuntansi', 'hukum', 'ti', 'si', 'psikologi', 'komunikasi', 'tsipil', 'tmesin', 'kedokteran', 'farmasi'], ket: 'Syarat S1 · Jam 08.00–17.00 (Sen–Jum) · +15% jika jurusan cocok' },
-    { id: 'manager_pro', nama: 'Senior Manager / Konsultan Eksekutif', kantorNama: 'Menara Korporat Utama', minLvl: 4, gaji: 18500000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 13.8, cocok: ['manajemen', 'ekonomi', 'hukum', 'ti', 'tindustri', 'kedokteran', 'hi', 'arsitektur'], ket: 'Syarat S2 · Jam 08.00–17.00 (Sen–Jum) · Gaji eksekutif + THR' },
-    /* Karier Kedinasan & Profesi Khusus */
-    { id: 'polri_bintara', nama: 'Anggota Polri (Bintara)', kantorNama: 'Polres / Polda Daerah', minLvl: 1, syaratKedinasan: ['bintara_polri', 'akpol'], gaji: 6400000, jamMasuk: 7, jamPulang: 16, jam: 9, jarakKm: 8.5, cocok: [], ket: 'Syarat lulus SPN Bintara / AKPOL · Tunjangan kinerja & seragam dinas' },
-    { id: 'polri_perwira', nama: 'Perwira Polisi (AKPOL)', kantorNama: 'Mapolda / Mabes Polri', minLvl: 1, syaratKedinasan: ['akpol'], gaji: 11800000, jamMasuk: 7, jamPulang: 16, jam: 9, jarakKm: 10.2, cocok: [], ket: 'Syarat lulus AKPOL (4 thn) · Gaji + tunjangan jabatan perwira' },
-    { id: 'tni_perwira', nama: 'Perwira TNI (AKMIL)', kantorNama: 'Kodam / Batalyon TNI', minLvl: 1, syaratKedinasan: ['akmil'], gaji: 12000000, jamMasuk: 7, jamPulang: 16, jam: 9, jarakKm: 11.0, cocok: [], ket: 'Syarat lulus AKMIL (4 thn) · Disiplin tinggi + tunjangan dinas' },
-    { id: 'asn_kedinasan', nama: 'ASN Kementerian / Pemda', kantorNama: 'Kantor Gubernur / Kementerian', minLvl: 1, syaratKedinasan: ['stan_ipdn'], gaji: 10800000, jamMasuk: 8, jamPulang: 16, jam: 8, jarakKm: 9.0, cocok: [], ket: 'Syarat lulus PKN STAN / IPDN · Tukin + gaji ke-13 & THR' },
-    { id: 'pelayaran', nama: 'Perwira Pelayaran / Nahkoda', kantorNama: 'Pelabuhan & Armada Niaga', minLvl: 1, syaratKedinasan: ['stip_pelayaran'], gaji: 19500000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 14.5, cocok: [], ket: 'Syarat lulus STIP Pelayaran · Karier maritim gaji tinggi' },
-    { id: 'pilot_maskapai', nama: 'Pilot Maskapai Komersial', kantorNama: 'Bandara Internasional', minLvl: 1, syaratKedinasan: ['pilot_cpl'], gaji: 36000000, jamMasuk: 7, jamPulang: 16, jam: 9, jarakKm: 18.0, cocok: [], ket: 'Syarat Lisensi Sekolah Penerbang CPL-IR · Gaji elit Rp36jt/bln!' },
-    { id: 'dokter_umum', nama: 'Dokter Umum (Klinik & RS)', kantorNama: 'RSUD / Klinik Pratama', minLvl: 3, syaratDokter: 'sip', gaji: 18500000, jamMasuk: 8, jamPulang: 16, jam: 8, jarakKm: 8.8, cocok: ['kedokteran'], ket: 'Syarat S1 Kedokteran + Koas (2 thn) + STR & SIP aktif' },
-    { id: 'dokter_spesialis', nama: 'Dokter Spesialis Rumah Sakit', kantorNama: 'RS Tipe A / Spesialis Utama', minLvl: 3, syaratDokter: 'spesialis', gaji: 42000000, jamMasuk: 8, jamPulang: 16, jam: 8, jarakKm: 10.5, cocok: ['kedokteran'], ket: 'Syarat lulus PPDS Spesialis (Sp.PD/Sp.B/Sp.A/Sp.JP) · Gaji Rp42jt/bln!' },
-    /* Karier Internasional Gaji Dolar USD (Remote & Kapal Pesiar) */
-    { id: 'remote_usd', nama: 'Remote Engineer / Designer (Klien US)', kantorNama: 'Remote Global (WFH · USD)', minLvl: 3, gajiUsd: 1800, gaji: 29160000, jamMasuk: 9, jamPulang: 17, jam: 8, jarakKm: 0.5, cocok: ['ti', 'si', 'dkv', 'komunikasi'], ket: 'Syarat S1 IT/DKV · Gaji $1.800 USD/bln mengikuti kurs harian!' },
-    { id: 'kapal_pesiar', nama: 'Kru / Perwira Kapal Pesiar Internasional', kantorNama: 'Cruise Line Internasional (USD)', minLvl: 1, syaratKedinasan: ['stip_pelayaran'], gajiUsd: 2400, gaji: 38880000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 15.0, cocok: ['perhotelan', 'kelautan'], ket: 'Syarat STIP Pelayaran · Gaji $2.400 USD/bln ikut kurs harian!' }
+    /* 1. Ritel, Gudang, Pabrik & Layanan (SMA/SMK) */
+    { id: 'kasir_minimarket', sektor: 'ritel', hariKerja: 6, nama: 'Kasir & Pramuniaga Minimarket', kantorNama: 'Indomaret / Alfamart Regional', minLvl: 1, gaji: 3400000, jamMasuk: 7, jamPulang: 15, jam: 8, jarakKm: 3.2, cocok: ['manajemen', 'akuntansi'], ket: 'Syarat SMA/SMK · 6 hr shift · Zero selisih kasir, stok opname & lembur tutup toko' },
+    { id: 'barista_kafe', sektor: 'ritel', hariKerja: 6, nama: 'Barista & Crew Kafe / Restoran', kantorNama: 'Kopi Kenangan / Janji Jiwa', minLvl: 1, gaji: 3600000, jamMasuk: 8, jamPulang: 16, jam: 8, jarakKm: 4.1, cocok: ['perhotelan', 'manajemen'], ket: 'Syarat SMA/SMK · 6 hr shift · Tip harian, upselling minuman & rating layanan' },
+    { id: 'satpam_gedung', sektor: 'ritel', hariKerja: 6, nama: 'Satpam / Security Gedung (Gada Pratama)', kantorNama: 'PT Garda Nusantara Security', minLvl: 1, gaji: 3900000, jamMasuk: 7, jamPulang: 19, jam: 12, jarakKm: 5.5, cocok: [], ket: 'Syarat SMA/SMK · Shift 12 jam · Patroli QR, buku tamu & tunjangan shift malam' },
+    { id: 'kurir_hub', sektor: 'ritel', hariKerja: 6, nama: 'Admin & Logistik Gudang Ekspedisi', kantorNama: 'Hub Logistik JNE / J&T / SPX', minLvl: 1, gaji: 3950000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 6.5, cocok: ['tindustri', 'manajemen'], ket: 'Syarat SMA/SMK · 6 hr · Sortir paket, SLA pengiriman & insentif bongkar muat' },
+    { id: 'mekanik_ahass', sektor: 'ritel', hariKerja: 6, nama: 'Mekanik Bengkel Resmi (AHASS / Auto2000)', kantorNama: 'Bengkel Resmi Astra Motor', minLvl: 1, gaji: 4400000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 6.0, cocok: ['tmesin', 'telektro'], ket: 'Syarat SMK/SMA · 6 hr · Target unit servis & komisi sparepart asli' },
+    { id: 'operator_pabrik', sektor: 'ritel', hariKerja: 6, nama: 'Operator Produksi Pabrik Manufaktur', kantorNama: 'Kawasan Industri / Pabrik Astra', minLvl: 1, gaji: 4900000, jamMasuk: 7, jamPulang: 16, jam: 9, jarakKm: 12.0, cocok: ['tmesin', 'tindustri', 'telektro'], ket: 'Syarat SMA/SMK · 3 Shift · APD K3 wajib, target output & tarif lembur Depnaker' },
+    { id: 'spg_sales', sektor: 'ritel', hariKerja: 6, nama: 'Sales Executive / Marketing Dealer & Properti', kantorNama: 'Dealer Otomotif & Properti Kota', minLvl: 1, gaji: 3800000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 7.8, cocok: ['manajemen', 'komunikasi', 'ekonomi'], ket: 'Syarat SMA/SMK · Gaji pokok + komisi closing SPK besar tiap target tercapai!' },
+
+    /* 2. Perkantoran, Keuangan & Perbankan */
+    { id: 'staf_admin', sektor: 'kantor', hariKerja: 5, nama: 'Staf Administrasi & Kasir Kantor', kantorNama: 'PT Sinar Niaga Mandiri', minLvl: 1, gaji: 4300000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 7.2, cocok: ['akuntansi', 'manajemen', 'admpublik'], ket: 'Syarat SMA/SMK · Sen–Jum 08–17 · Ruang ber-AC, uang makan & transport' },
+    { id: 'teller_cs_bank', sektor: 'kantor', hariKerja: 5, nama: 'Teller & Customer Service Bank', kantorNama: 'Bank BRI / BCA / Mandiri Cabang', minLvl: 2, gaji: 6400000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 8.0, cocok: ['akuntansi', 'ekonomi', 'manajemen', 'komunikasi'], ket: 'Syarat D3 · Grooming ketat, zero selisih kas, komisi produk & bonus tantiem' },
+    { id: 'account_officer', sektor: 'kantor', hariKerja: 5, nama: 'Account Officer / Mantri Kredit Bank (KUR)', kantorNama: 'Bank BUMN / Regional Unit', minLvl: 3, gaji: 7800000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 9.5, cocok: ['ekonomi', 'manajemen', 'akuntansi', 'agrotek'], ket: 'Syarat S1 · Survei debitur UMKM, jaga NPL rendah & insentif pencairan kredit' },
+    { id: 'akuntan_pajak', sektor: 'kantor', hariKerja: 5, nama: 'Akuntan & Konsultan Pajak (KAP)', kantorNama: 'Kantor Akuntan Publik & Pajak', minLvl: 3, gaji: 8600000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 10.2, cocok: ['akuntansi', 'ekonomi'], ket: 'Syarat S1 Akuntansi · Tutup buku bulanan, lapor SPT & bonus audit' },
+    { id: 'analis_spv', sektor: 'kantor', hariKerja: 5, nama: 'Analis Bisnis / Supervisor Operasional', kantorNama: 'Bank & Korporasi Regional', minLvl: 3, gaji: 9800000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 11.5, cocok: ['manajemen', 'ekonomi', 'akuntansi', 'hukum', 'ti', 'si', 'psikologi', 'komunikasi', 'tsipil', 'tmesin'], ket: 'Syarat S1 · Sen–Jum · Kelola tim, KPI mingguan & bonus kuartal' },
+    { id: 'manager_pro', sektor: 'kantor', hariKerja: 5, nama: 'Senior Manager / Konsultan Eksekutif', kantorNama: 'Menara Korporat Utama', minLvl: 4, gaji: 18500000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 13.8, cocok: ['manajemen', 'ekonomi', 'hukum', 'ti', 'tindustri', 'hi', 'arsitektur'], ket: 'Syarat S2 · Keputusan strategis direksi, tunjangan jabatan besar & tantiem' },
+
+    /* 3. BUMN, Energi, Tambang & Perkebunan Sawit Kalimantan */
+    { id: 'mandor_sawit', sektor: 'bumn', hariKerja: 6, nama: 'Mandor / Asisten Kebun Sawit Kalimantan', kantorNama: 'PT Perkebunan Sawit Kalimantan', minLvl: 1, gaji: 6200000, jamMasuk: 6, jamPulang: 15, jam: 9, jarakKm: 16.5, cocok: ['agrotek', 'kelautan', 'manajemen'], ket: 'Syarat SMA/SMK · Apel pagi kebun, tonase TBS, premi panen & tunjangan site' },
+    { id: 'operator_tambang', sektor: 'bumn', hariKerja: 6, nama: 'Operator Alat Berat & Site Tambang Kalimantan', kantorNama: 'Site Tambang Batubara / Bauksit', minLvl: 1, gaji: 9200000, jamMasuk: 7, jamPulang: 17, jam: 10, jarakKm: 22.0, cocok: ['tmesin', 'tsipil', 'tindustri'], ket: 'Syarat SMA/SMK · Wajib P5M K3 ketat! Tunjangan bahaya, site & lembur jumbo' },
+    { id: 'pegawai_telkom', sektor: 'bumn', hariKerja: 5, nama: 'Engineer & Staff BUMN Telekomunikasi', kantorNama: 'PT Telkom Indonesia / IndiHome', minLvl: 2, gaji: 8800000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 9.0, cocok: ['telektro', 'ti', 'si'], ket: 'Syarat D3 · Maintenance jaringan FO, SLA 24 jam & bonus Jasprod BUMN' },
+    { id: 'teknisi_pln', sektor: 'bumn', hariKerja: 5, nama: 'Teknisi & Pegawai BUMN Energi (PLN / Pertamina)', kantorNama: 'PLN Wilayah / Depot Pertamina', minLvl: 3, gaji: 12400000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 11.8, cocok: ['telektro', 'tmesin', 'tindustri', 'kesmas'], ket: 'Syarat S1 · Tangani gangguan energi, tunjangan risiko tinggi & Jasprod BUMN' },
+
+    /* 4. Kesehatan & Medis */
+    { id: 'perawat_rs', sektor: 'medis', hariKerja: 6, nama: 'Perawat / Bidan Rumah Sakit & Klinik', kantorNama: 'RSUD / Rumah Sakit Swasta', minLvl: 2, gaji: 5800000, jamMasuk: 7, jamPulang: 15, jam: 8, jarakKm: 7.5, cocok: ['keperawatan', 'kesmas'], ket: 'Syarat D3 Keperawatan · Shift jaga bangsal/IGD, Jaspel pasien & uang shift' },
+    { id: 'apoteker_klinis', sektor: 'medis', hariKerja: 6, nama: 'Apoteker Penanggung Jawab (SIPA)', kantorNama: 'Apotek Kimia Farma / Instalasi RS', minLvl: 3, gaji: 8500000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 6.8, cocok: ['farmasi', 'kesmas'], ket: 'Syarat S1 Farmasi · Verifikasi resep zero error, stok obat & tunjangan SIPA' },
+    { id: 'dokter_umum', sektor: 'medis', hariKerja: 6, nama: 'Dokter Umum (Klinik & RSUD)', kantorNama: 'RSUD / Klinik Pratama', minLvl: 3, syaratDokter: 'sip', gaji: 18500000, jamMasuk: 8, jamPulang: 16, jam: 8, jarakKm: 8.8, cocok: ['kedokteran'], ket: 'Syarat dr. + STR & SIP aktif · Poli harian, visite, Jaspel & jaga IGD malam' },
+    { id: 'dokter_spesialis', sektor: 'medis', hariKerja: 5, nama: 'Dokter Spesialis Rumah Sakit', kantorNama: 'RS Tipe A / Spesialis Utama', minLvl: 3, syaratDokter: 'spesialis', gaji: 42000000, jamMasuk: 8, jamPulang: 16, jam: 8, jarakKm: 10.5, cocok: ['kedokteran'], ket: 'Syarat lulus PPDS Spesialis · Fee tindakan & operasi besar (Rp42jt/bln!)' },
+
+    /* 5. Pendidikan & Akademisi */
+    { id: 'guru_honorer', sektor: 'didik', hariKerja: 5, nama: 'Guru Sekolah (SD / SMP / SMA)', kantorNama: 'Sekolah Negeri & Swasta Kota', minLvl: 3, gaji: 5200000, jamMasuk: 7, jamPulang: 14, jam: 7, jarakKm: 5.4, cocok: ['pgsd', 'psikologi', 'komunikasi'], ket: 'Syarat S1 · Mengajar tatap muka, bimbingan lomba, THR & tunjangan profesi' },
+    { id: 'dosen_kampus', sektor: 'didik', hariKerja: 5, nama: 'Dosen Perguruan Tinggi', kantorNama: 'Universitas Negeri / Swasta', minLvl: 4, gaji: 11200000, jamMasuk: 8, jamPulang: 16, jam: 8, jarakKm: 9.8, cocok: ['pgsd', 'ti', 'ekonomi', 'hukum', 'kedokteran', 'manajemen'], ket: 'Syarat S2 · Tri Dharma (mengajar, riset SINTA, pengabdian) + Gaji ke-13' },
+
+    /* 6. Aparatur Negara, Polri & TNI */
+    { id: 'polri_bintara', sektor: 'aparat', hariKerja: 6, nama: 'Anggota Polri (Bintara)', kantorNama: 'Polres / Polda Daerah', minLvl: 1, syaratKedinasan: ['bintara_polri', 'akpol'], gaji: 6400000, jamMasuk: 7, jamPulang: 16, jam: 9, jarakKm: 8.5, cocok: [], ket: 'Syarat SPN Bintara / AKPOL · Patroli kamtibmas, Tukin, Gaji ke-13 & pangkat' },
+    { id: 'asn_kedinasan', sektor: 'aparat', hariKerja: 5, nama: 'ASN / PNS Kementerian & Pemda', kantorNama: 'Kantor Gubernur / Kementerian', minLvl: 1, syaratKedinasan: ['stan_ipdn'], gaji: 10800000, jamMasuk: 8, jamPulang: 16, jam: 8, jarakKm: 9.0, cocok: ['admpublik', 'akuntansi', 'hukum'], ket: 'Syarat PKN STAN / IPDN · Absen finger ketat, Tukin, SKP, THR & Gaji ke-13' },
+    { id: 'polri_perwira', sektor: 'aparat', hariKerja: 5, nama: 'Perwira Polisi (AKPOL)', kantorNama: 'Mapolda / Mabes Polri', minLvl: 1, syaratKedinasan: ['akpol'], gaji: 11800000, jamMasuk: 7, jamPulang: 16, jam: 9, jarakKm: 10.2, cocok: ['hukum'], ket: 'Syarat AKPOL · Komando operasi & penyidikan, Tukin perwira & Gaji ke-13' },
+    { id: 'tni_perwira', sektor: 'aparat', hariKerja: 5, nama: 'Perwira TNI (AKMIL)', kantorNama: 'Kodam / Batalyon TNI', minLvl: 1, syaratKedinasan: ['akmil'], gaji: 12000000, jamMasuk: 7, jamPulang: 16, jam: 9, jarakKm: 11.0, cocok: [], ket: 'Syarat AKMIL · Disiplin militer tinggi, tugas perbatasan & tunjangan operasi' },
+
+    /* 7. IT, Digital & Media Kreatif */
+    { id: 'staf_it', sektor: 'tech', hariKerja: 5, nama: 'IT Support & SysAdmin Kantor', kantorNama: 'PT Cakra Digital Indonesia', minLvl: 2, gaji: 6200000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 9.4, cocok: ['ti', 'si', 'telektro'], ket: 'Syarat D3 · Troubleshooting, maintenance server & bonus kuartal' },
+    { id: 'desainer_kreator', sektor: 'tech', hariKerja: 5, nama: 'Desainer UI/UX & Social Media Specialist', kantorNama: 'Agensi Kreatif Digital Nusantara', minLvl: 2, gaji: 7200000, jamMasuk: 9, jamPulang: 17, jam: 8, jarakKm: 7.0, cocok: ['dkv', 'komunikasi', 'si'], ket: 'Syarat D3 · Kampanye konten, desain produk & bonus proyek viral' },
+    { id: 'jurnalis_media', sektor: 'tech', hariKerja: 6, nama: 'Jurnalis / Reporter Media & TV', kantorNama: 'Redaksi Media & TV Nasional', minLvl: 3, gaji: 7600000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 8.6, cocok: ['komunikasi', 'hi', 'hukum'], ket: 'Syarat S1 · Liputan lapangan, deadline berita & bonus berita eksklusif' },
+    { id: 'software_engineer', sektor: 'tech', hariKerja: 5, nama: 'Software Engineer / Programmer', kantorNama: 'Startup & Tech Unicorn Indonesia', minLvl: 3, gaji: 13500000, jamMasuk: 9, jamPulang: 18, jam: 9, jarakKm: 10.0, cocok: ['ti', 'si', 'telektro'], ket: 'Syarat S1 IT · Sprint coding, deploy produksi, hotfix & bonus kuartal besar' },
+    { id: 'remote_usd', sektor: 'tech', hariKerja: 5, nama: 'Remote Engineer / Designer (Klien US)', kantorNama: 'Remote Global (WFH · USD)', minLvl: 3, gajiUsd: 1800, gaji: 29160000, jamMasuk: 9, jamPulang: 17, jam: 8, jarakKm: 0.5, cocok: ['ti', 'si', 'dkv', 'komunikasi'], ket: 'Syarat S1 IT/DKV · WFH gaji $1.800 USD/bln mengikuti kurs dolar harian!' },
+
+    /* 8. Transportasi, Penerbangan & Maritim */
+    { id: 'masinis_kai', sektor: 'trans', hariKerja: 6, nama: 'Petugas Operasional Bandara / Avsec & Ground', kantorNama: 'Angkasa Pura / Operasional Trans', minLvl: 1, gaji: 6800000, jamMasuk: 7, jamPulang: 16, jam: 9, jarakKm: 15.0, cocok: ['tindustri', 'telektro', 'perhotelan'], ket: 'Syarat SMA/SMK · Tes kesehatan pre-dinas, zero incident & tunjangan dinas' },
+    { id: 'pelayaran', sektor: 'trans', hariKerja: 6, nama: 'Perwira Pelayaran / Nahkoda Niaga', kantorNama: 'Pelabuhan & Armada Niaga', minLvl: 1, syaratKedinasan: ['stip_pelayaran'], gaji: 19500000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 14.5, cocok: ['kelautan'], ket: 'Syarat STIP Pelayaran · Navigasi muatan, uang layar & sertifikasi ANT' },
+    { id: 'pilot_maskapai', sektor: 'trans', hariKerja: 6, nama: 'Pilot Maskapai Komersial', kantorNama: 'Bandara Internasional', minLvl: 1, syaratKedinasan: ['pilot_cpl'], gaji: 36000000, jamMasuk: 7, jamPulang: 16, jam: 9, jarakKm: 18.0, cocok: [], ket: 'Syarat Lisensi Pilot CPL-IR · Flight allowance ekstra & gaji Rp36jt/bln!' },
+    { id: 'kapal_pesiar', sektor: 'trans', hariKerja: 6, nama: 'Kru / Perwira Kapal Pesiar Internasional', kantorNama: 'Cruise Line Internasional (USD)', minLvl: 1, syaratKedinasan: ['stip_pelayaran'], gajiUsd: 2400, gaji: 38880000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 15.0, cocok: ['perhotelan', 'kelautan'], ket: 'Syarat STIP Pelayaran · Gaji $2.400 USD/bln + tips dolar & akomodasi!' },
+
+    /* 9. Perhotelan, Konstruksi & Hukum */
+    { id: 'chef_hotel', sektor: 'pro', hariKerja: 6, nama: 'Chef / Koki Hotel & Restoran Bintang', kantorNama: 'Grand Hotel & Resort Kota', minLvl: 2, gaji: 7400000, jamMasuk: 9, jamPulang: 18, jam: 9, jarakKm: 7.4, cocok: ['perhotelan', 'manajemen'], ket: 'Syarat D3 · Rush hour kitchen, VIP banquet & service charge bulanan' },
+    { id: 'arsitek_sipil', sektor: 'pro', hariKerja: 6, nama: 'Site Engineer / Arsitek Proyek Konstruksi', kantorNama: 'PT Wijaya Karya / Konsultan Proyek', minLvl: 3, gaji: 11500000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 12.6, cocok: ['tsipil', 'arsitektur', 'tmesin'], ket: 'Syarat S1 Sipil/Arsitektur · Pengawasan proyek, RAB & bonus serah terima' },
+    { id: 'advokat_notaris', sektor: 'pro', hariKerja: 5, nama: 'Pengacara / Legal Officer & Notaris', kantorNama: 'Firma Hukum & Kantor Notaris', minLvl: 3, gaji: 12800000, jamMasuk: 8, jamPulang: 17, jam: 9, jarakKm: 9.2, cocok: ['hukum', 'admpublik'], ket: 'Syarat S1 Hukum · Drafting kontrak/akta, sidang klien & success fee perkara' }
   ];
   var KERJA_SAMPINGAN = [
     { id: 'spx_borong', nama: 'Kurir Paket Borongan (SPX/J&T)', menit: 180, upah: 115000, stamina: -24, stres: 10, butuhMotor: true, ket: 'Antar 35 paket area sekitar (3 jam) · cair tunai langsung' },
@@ -586,14 +625,31 @@
     }
     S.karier.id = kj.id;
     S.karier.hadirBulan = 0;
+    S.karier.level = 1;
+    S.karier.kpi = 68;
+    S.karier.cuti = 3;
+    S.karier.sp = [];
+    S.karier.insentifBulan = 0;
+    S.karier.lemburBulan = 0;
+    S.karier.jamLemburBulan = 0;
+    S.karier.potonganBulan = 0;
+    S.karier.telatBulan = 0;
+    S.karier.mangkirBulan = 0;
+    S.karier.totalHadir = 0;
+    S.karier.mulaiKerja = S.hari || 0;
+    S.karier.harian = { hari: S.hari || 0, absen: false, telat: false, inti: false, khusus: false, lembur: false, cuti: false };
     var gj = gajiEfektif(S, kj);
-    return { ok: true, teks: '💼 Diterima bekerja sebagai ' + kj.nama + ' di ' + kj.kantorNama + ' (gaji ' + rp(gj) + '/bln · ' + (kj.jamMasuk || 8) + '.00–' + (kj.jamPulang || 17) + '.00 Sen–Jum)!' };
+    var pangkat0 = (g.KK_KARIER && g.KK_KARIER.pangkatSekarang) ? g.KK_KARIER.pangkatSekarang(S) : 'Staff';
+    var hKerja = (kj.hariKerja || 5) >= 6 ? 'Sen–Sab' : 'Sen–Jum';
+    return { ok: true, teks: '💼 Diterima sebagai ' + kj.nama + ' (' + pangkat0 + ') di ' + kj.kantorNama + ' (gaji pokok ' + rp(gj) + '/bln + tunjangan · ' + (kj.jamMasuk || 8) + '.00–' + (kj.jamPulang || 17) + '.00 ' + hKerja + ')! Buka panel meja kerjamu di menu Karir.' };
   }
   function berhentiKerja(S) {
     siapkan(S);
     if (!S.karier.id) return 'Kamu sedang tidak terikat pekerjaan kantoran.';
     S.karier.id = null;
-    return { ok: true, teks: 'Resign dari pekerjaan kantoran selesai. Kini bebas penuh waktu.' };
+    S.karier.level = 1;
+    S.karier.sp = [];
+    return { ok: true, teks: 'Resign dari pekerjaan tetap selesai. Kini bebas penuh waktu.' };
   }
   function selesaiKerjaKantor(S) {
     siapkan(S);
@@ -601,26 +657,36 @@
     if (!kj) return { ok: false, teks: 'Pekerjaan tidak ditemukan.' };
     S.karier.kerjaHariIni = S.hari;
     S.karier.hadirBulan = (S.karier.hadirBulan || 0) + 1;
-    S.diri.stamina = batas((S.diri.stamina || 60) - 26);
-    S.diri.kenyang = batas((S.diri.kenyang || 60) - 18);
-    S.diri.minum = batas((S.diri.minum || 60) - 20);
-    ubahStres(S, 12);
-    var uangMakan = 45000;
+    S.karier.totalHadir = (S.karier.totalHadir || 0) + 1;
+    if (g.KK_KARIER && g.KK_KARIER.siapkan) {
+      var kk = g.KK_KARIER.siapkan(S);
+      var pfK = g.KK_KARIER.profilJob(kj);
+      kk.harian.absen = true;
+      kk.harian.inti = true;
+      kk.kpi = batas((kk.kpi || 65) + 8);
+      kk.insentifBulan = (kk.insentifBulan || 0) + Math.round((pfK.tugasInti.insentif || 50000) * 0.7 / 5000) * 5000;
+    }
+    S.diri.stamina = batas((S.diri.stamina || 60) - 24);
+    S.diri.kenyang = batas((S.diri.kenyang || 60) - 16);
+    S.diri.minum = batas((S.diri.minum || 60) - 18);
+    ubahStres(S, 10);
+    var uangMakan = (g.KK_KARIER && g.KK_KARIER.profilJob) ? g.KK_KARIER.profilJob(kj).makanHarian : 45000;
     S.uang.dompet = (S.uang.dompet || 0) + uangMakan;
-    return { ok: true, teks: '🏢 Jam 17.00 selesai kerja di ' + kj.kantorNama + ' (hadir bulan ini: ' + S.karier.hadirBulan + ' hr) + uang makan ' + rp(uangMakan) + '! Sore ini bebas pulang atau narik ojol.' };
+    return { ok: true, teks: '🏢 Shift kerja di ' + kj.kantorNama + ' selesai (hadir bulan ini: ' + S.karier.hadirBulan + ' hr) + uang makan ' + rp(uangMakan) + '! Kamu juga bisa ambil tugas khusus/lembur di Meja Kerja.' };
   }
   function masukKerjaHariIni(S) {
     siapkan(S);
     var kj = KARIER_TETAP.filter(function (x) { return x.id === S.karier.id; })[0];
     if (!kj) return 'Belum memiliki pekerjaan tetap. Lamar dulu di menu Karier.';
     var dow = KAL.tgl(S.hari).dow;
-    if (dow === 0 || dow === 6) return 'Hari ini akhir pekan (Sabtu/Minggu) — kantor libur! Nikmati waktu luang atau narik ojol.';
+    var hKerja = kj.hariKerja || 5;
+    if (dow === 0 || (hKerja <= 5 && dow === 6)) return 'Hari ini hari libur jadwal kerjamu! Nikmati waktu luang atau narik ojol.';
     if (S.kerjaSupir && S.kerjaSupir.aktif && S.kerjaSupir.hariIni && S.kerjaSupir.hariIni.masuk === S.hari) return 'Hari ini kamu sudah masuk shift supir ekspedisi. Kantor bisa dijalani di hari yang berbeda.';
     if (S.kerjaSupir && S.kerjaSupir.aktif && S.kerjaSupir.posisi) return 'Pikap bos masih di luar kota. Bawa pulang ke gudang dulu.';
-    if (S.karier.kerjaHariIni === S.hari) return 'Kamu sudah selesai sif kerja kantor hari ini! Sore ini bisa santai atau narik ojol.';
-    if (S.diri.stamina < 20) return 'Stamina terlalu rendah untuk kerja kantor. Tidur atau minum kopi dulu.';
+    if (S.karier.kerjaHariIni === S.hari) return 'Kamu sudah masuk shift kerja hari ini! Cek Meja Kerja untuk tugas tambahan atau lembur.';
+    if (S.diri.stamina < 20) return 'Stamina terlalu rendah untuk kerja. Tidur atau minum kopi dulu.';
     var mSkrg = Math.floor(S.menit) % 1440;
-    if (mSkrg >= (kj.jamPulang || 17) * 60 - 30) return 'Jam kantor (08.00–17.00) sudah hampir habis hari ini. Berangkat besok pagi pukul 07.00!';
+    if (mSkrg >= (kj.jamPulang || 17) * 60 - 30) return 'Jam kerja (' + (kj.jamMasuk || 8) + '.00–' + (kj.jamPulang || 17) + '.00) sudah hampir habis hari ini. Berangkat besok pagi!';
     return { ok: true, job: kj };
   }
   function kerjaSampingan(S, id) {
@@ -1023,9 +1089,14 @@
     if (ringkasKasBisnis.length) {
       kabar.push('🏪 Laporan Usaha (tertahan di Kas Bisnis — ambil sendiri): ' + ringkasKasBisnis.join(' · '));
     }
-    /* 3. Gaji bulanan karier tetap & bunga Deposito/Dividen tiap tgl 1 */
+    /* 3. P248: Sistem karier detail harian & gajian rinci (tunjangan, insentif, lembur, bonus kuartal, gaji ke-13, SP) */
+    if (g.KK_KARIER && g.KK_KARIER.gantiHari) {
+      var kbKar = g.KK_KARIER.gantiHari(S, nLama, nBaru);
+      if (kbKar && kbKar.length) kabar = kabar.concat(kbKar);
+    }
+    /* Bunga Deposito/Dividen tiap tgl 1 (serta fallback gaji jika KK_KARIER belum termuat) */
     if (tB.m !== tL.m) {
-      if (S.karier && S.karier.id) {
+      if (!(g.KK_KARIER && g.KK_KARIER.gantiHari) && S.karier && S.karier.id) {
         var kj = KARIER_TETAP.filter(function (x) { return x.id === S.karier.id; })[0];
         if (kj) {
           var rasio = Math.min(1, Math.max(0.25, (S.karier.hadirBulan || 1) / 20));
