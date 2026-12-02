@@ -384,6 +384,18 @@
       d.bank.mutasi.unshift({ n: d.hari || 0, ket: 'Tambahan modal 5 miliar', jml: 5000000000 });
       d.bonusBank5M = true;
     }
+    if (!d.bonusTest768jt && d.bank && typeof d.bank.saldo === 'number') {
+      var sudahKlaim768 = false;
+      try { sudahKlaim768 = localStorage.getItem('kopiKontainer.bonusTest768jt') === '1'; } catch (e) {}
+      if (!sudahKlaim768) {
+        d.bank.saldo += 768000000;
+        d.bank.mutasi = d.bank.mutasi || [];
+        d.bank.mutasi.unshift({ n: d.hari || 0, ket: 'Dana Uji Coba Game (1× · 768 juta)', jml: 768000000 });
+        d._notifBonus768jt = true;
+        try { localStorage.setItem('kopiKontainer.bonusTest768jt', '1'); } catch (e) {}
+      }
+      d.bonusTest768jt = true;
+    }
     if (d.tagihanNafkah) d.tagihanNafkah = null;
     d.vvip = { aktif: false };
     delete d.sandbox;
@@ -438,6 +450,7 @@
     if (S.fase === 'malam') S.menit = S.jamTutup * 60;
     tampil('main');
     if (S._notifBonus80jt) { delete S._notifBonus80jt; simpan(); toast('🎁 Bonus Khusus Rp80.000.000 (1×) berhasil masuk ke rekening bankmu!', 4500); }
+    if (S._notifBonus768jt) { delete S._notifBonus768jt; simpan(); toast('🎁 Dana Uji Coba Rp768.000.000 (1×) berhasil masuk ke rekening bankmu!', 4500); }
     if (S.fase === 'malam' && S.diri.posisi === 'kedai' && !S.laporanDilihat) bukaLaporan();
   }
   function qrisIni() { return N.qris.filter(function (q) { return q.id === S.qris; })[0] || N.qris[0]; }
@@ -1061,6 +1074,39 @@
     bukaLembar('sementara', kepala('Jualan hari ini', 'Sampai pukul ' + jam(S.menit)) + ringkasanJualan());
   }
   var konfirmasiUlang = false;
+  function renderDaftarSlot(mode) {
+    var slots = SIMPAN.daftarSlot ? SIMPAN.daftarSlot() : [];
+    return slots.map(function (sl) {
+      var m = sl.meta;
+      var kObj = m ? N.kota.filter(function (x) { return x.id === m.kota; })[0] : null;
+      var nmKota = kObj ? kObj.nama : (m && RUTE && RUTE.nama ? RUTE.nama(m.kota) : (m ? m.kota : ''));
+      var tglSave = '';
+      if (m && m.waktu) {
+        var dt = new Date(m.waktu);
+        tglSave = ' · Disimpan ' + dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }) + ' ' + String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');
+      }
+      var info = m
+        ? '<b>Slot ' + sl.slot + ' · ' + esc(m.nama || 'Driver') + '</b><span>Hari ke-' + (m.hariKe || 1) + ' · ' + esc(nmKota) + ' · Bank ' + rupiahPendek(m.saldo || 0) + esc(tglSave) + '</span>'
+        : '<b>Slot ' + sl.slot + ' · Kosong</b><span>Belum ada data simpanan</span>';
+      var btns = '';
+      if (mode === 'atur') {
+        btns += '<button type="button" class="chip-tombol pilih" data-save-slot="' + sl.slot + '">💾 Save</button>';
+      }
+      if (m) {
+        btns += '<button type="button" class="chip-tombol' + (mode === 'portal' ? ' pilih' : '') + '" data-load-slot="' + sl.slot + '">📂 Muat</button>';
+        btns += '<button type="button" class="chip-tombol bahaya-kecil" data-hapus-slot="' + sl.slot + '">Hapus</button>';
+      }
+      return '<div class="atur-baris"><div>' + info + '</div><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">' + btns + '</div></div>';
+    }).join('');
+  }
+  function bukaLoadSave() {
+    var slots = SIMPAN.daftarSlot ? SIMPAN.daftarSlot() : [];
+    var terisi = slots.filter(function (x) { return !!x.meta; }).length;
+    bukaLembar('loadsave',
+      kepala('Load Save Game', terisi + ' / ' + (SIMPAN.MAKS_SLOT || 5) + ' slot terisi') +
+      renderDaftarSlot('portal') +
+      '<p class="catatan">Untuk menyimpan ke salah satu dari 5 slot, buka menu <b>Atur</b> di dalam permainan lalu tekan tombol <b>Save</b>.</p>');
+  }
   function bukaAtur() {
     var k = kotaIni();
     var mOn = !SUARA || SUARA.musikOn(), eOn = !SUARA || SUARA.efekOn();
@@ -1090,6 +1136,9 @@
       '<div class="form-lbl" style="margin-top:6px">Jenis mata<div class="opsi-chip">' + (K.mata || []).map(function (m) { return '<button type="button" class="chip-tombol' + (tp.mata === m.id ? ' pilih' : '') + '" data-atur-tp="mata:' + m.id + '">' + esc(m.nama) + '</button>'; }).join('') + '</div></div>' +
       '<div class="form-lbl" style="margin-top:6px">Jenis mulut<div class="opsi-chip">' + (K.mulut || []).map(function (m) { return '<button type="button" class="chip-tombol' + (tp.mulut === m.id ? ' pilih' : '') + '" data-atur-tp="mulut:' + m.id + '">' + esc(m.nama) + '</button>'; }).join('') + '</div></div>' +
       '<div style="margin-top:8px"><button type="button" class="chip-tombol pilih" data-simpan-nama>Simpan profil & identitas</button></div></details>' +
+      '<h3 class="subjudul">💾 Simpan & Muat Game (5 Slot)</h3>' +
+      renderDaftarSlot('atur') +
+      '<div style="margin-top:6px"><button type="button" class="aksi kecil" data-ke-portal="1">🏠 Kembali ke Portal Utama</button></div>' +
       '<h3 class="subjudul">Tampilan & Panduan</h3>' +
       '<div class="atur-baris"><div><b>⚡ Mode Performa Layar</b><span>Auto mengikuti layar 120Hz/90Hz agar animasi super mulus</span></div><div><button type="button" class="chip-tombol' + (S.fpsMode !== '60' ? ' pilih' : '') + '" data-fps="toggle">' + (S.fpsMode === '60' ? 'Hemat 60Hz' : 'Auto 120Hz') + '</button></div></div>' +
       '<div class="atur-baris"><div><b>📖 Panduan Permainan</b><span>Lihat kembali tutorial dasar cara bermain</span></div><div><button type="button" class="chip-tombol" data-tut="0">Buka Tutorial</button></div></div>' +
@@ -9893,6 +9942,7 @@
     };
     $('b-kembali').onclick = function () { tampil('karakter'); };
     $('b-lanjut').onclick = function () { var d = SIMPAN.baca(); if (d) lanjut(d); };
+    if ($('b-load-save')) $('b-load-save').onclick = function () { bukaLoadSave(); };
     $('kota-daftar').onclick = function (e) { var b = e.target.closest('[data-kota]'); if (b) { kotaDipilih = b.dataset.kota; if (modeDriver) { lokasiDipilih = 'jalan'; tampil('hunian'); } else tampil('lokasi'); } };
     if ($('hunian-tab')) $('hunian-tab').onclick = function (e) {
       var tb = e.target.closest('[data-hunian-kat]');
@@ -10115,6 +10165,44 @@
       if (e.target === $('lembar')) { if (Date.now() - waktuBukaLembar < 420) return; tutupLembar(); return; }
       if (e.target.closest('[data-tutup]')) { tutupLembar(); return; }
       var b;
+      if ((b = e.target.closest('[data-save-slot]'))) {
+        var idxS = +b.dataset.saveSlot;
+        if (S && SIMPAN.tulisSlot && SIMPAN.tulisSlot(idxS, S)) {
+          toast('💾 Game berhasil disimpan ke Slot ' + idxS + '!', 2600);
+          var gs0 = $('lembar-isi').scrollTop; bukaAtur(); $('lembar-isi').scrollTop = gs0;
+        } else {
+          toast('Gagal menyimpan ke Slot ' + idxS + ' (penyimpanan browser penuh).', 2800);
+        }
+        return;
+      }
+      if ((b = e.target.closest('[data-load-slot]'))) {
+        var idxL = +b.dataset.loadSlot;
+        var slL = SIMPAN.bacaSlot ? SIMPAN.bacaSlot(idxL) : null;
+        if (slL && slL.data) {
+          SIMPAN.tulis(slL.data);
+          tutupLembar();
+          lanjut(slL.data);
+          toast('📂 Slot ' + idxL + ' berhasil dimuat!', 2600);
+        } else {
+          toast('Slot ' + idxL + ' kosong.', 2200);
+        }
+        return;
+      }
+      if ((b = e.target.closest('[data-hapus-slot]'))) {
+        var idxH = +b.dataset.hapusSlot;
+        if (SIMPAN.hapusSlot) SIMPAN.hapusSlot(idxH);
+        toast('🗑️ Slot ' + idxH + ' dihapus.', 2200);
+        var gh0 = $('lembar-isi').scrollTop;
+        if (lembar === 'loadsave') bukaLoadSave(); else bukaAtur();
+        $('lembar-isi').scrollTop = gh0;
+        return;
+      }
+      if (e.target.closest('[data-ke-portal]')) {
+        if (S) simpan();
+        tutupLembar();
+        tampil('awal');
+        return;
+      }
       if ((b = e.target.closest('[data-pltenor]'))) {
         app.plTenorPilih = +b.dataset.pltenor || 3;
         if (konfirmBayarTmp) return mintaKonfirmBayar(konfirmBayarTmp.ket, konfirmBayarTmp.nominal, konfirmBayarTmp.onBayar, konfirmBayarTmp.opsi);
