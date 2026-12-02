@@ -1127,9 +1127,10 @@
       var kjThr = KARIER_TETAP.filter(function (x) { return x.id === S.karier.id; })[0];
       if (kjThr) {
         S.karier.thrTahun = tB.y;
-        S.bank.saldo += kjThr.gaji;
-        S.bank.mutasi.unshift({ n: nBaru, ket: 'THR Lebaran ' + tB.y + ' (' + kjThr.nama + ')', jml: kjThr.gaji });
-        kabar.push('🎁 THR Lebaran 1× gaji (' + rp(kjThr.gaji) + ') dari kantor cair ke rekening!');
+        var nomThr = (g.KK_KARIER && g.KK_KARIER.gajiPokokLevel) ? g.KK_KARIER.gajiPokokLevel(S, kjThr) : gajiEfektif(S, kjThr);
+        S.bank.saldo += nomThr;
+        S.bank.mutasi.unshift({ n: nBaru, ket: 'THR Lebaran ' + tB.y + ' (' + kjThr.nama + ')', jml: nomThr });
+        kabar.push('🎁 THR Lebaran 1× gaji (' + rp(nomThr) + ') dari kantor cair ke rekening!');
       }
     }
     if (g.KK_EKO && g.KK_EKO.gantiHari) {

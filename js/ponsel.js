@@ -297,7 +297,7 @@
       aus(S, 'kerja', j, kabar);
     }
     if (S.hp2) aus(S, 'pribadi', j, kabar);
-    if (!S.p224 && S.bank) { S.p224 = 1; S.bank.saldo = (S.bank.saldo || 0) + 500000000; if (g.KK_MOTOR && g.KK_MOTOR.catatBank) g.KK_MOTOR.catatBank(S, 'Tambahan saldo dari pengembang', 500000000); kabar.push('💰 Saldo rekening bertambah Rp500.000.000 dari pengembang.'); }
+    if (!S.p224) S.p224 = 1; /* P250: hapus grant 500jt pengembang lama agar game baru tetap modal awal Rp10jt */
     var st = S.hp2; if (!st || !st.id || !(j > 0)) return;
     var m = gm(st.id); if (!m) return;
     if (typeof st.baterai !== 'number') st.baterai = 70;

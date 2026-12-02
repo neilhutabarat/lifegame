@@ -428,7 +428,7 @@
         atasan: ['none'].concat(prAwal.tampilan.atasan && prAwal.tampilan.atasan !== 'none' ? [prAwal.tampilan.atasan] : []),
         bawahan: ['none'].concat(prAwal.tampilan.bawahan && prAwal.tampilan.bawahan !== 'none' ? [prAwal.tampilan.bawahan] : [])
       },
-      bonusBank50jt: true, bonusBank200jt: true, bonusBank500jt: true, gantiRugiKk500jt: true, bonusBank5M: true, pemutihanKredit1: true, pemutihanKredit2: true, bonusDana80jt: true, bonusTest768jt: true,
+      bonusBank50jt: true, bonusBank200jt: true, bonusBank500jt: true, gantiRugiKk500jt: true, bonusBank5M: true, pemutihanKredit1: true, pemutihanKredit2: true, bonusDana80jt: true, bonusTest768jt: true, p224: 1,
       tutorialSelesai: false
     });
     S.bank = null; S.uang = null;
@@ -1335,6 +1335,7 @@
       app.nama = 'layanan'; app.layananSub = '';
     }
     var html;
+    if (!S) return;
     if (app.nama === 'beranda') {
       var noHp = (S.hp && S.hp.nomor) || '081256000088';
       html = kepala('Menu · ' + (S.namaPemain || 'Pemilik') + ' (' + noHp + ')', jam(S.menit) + ' · ' + namaTanggal(S.hari, true)) + pesanApp() + '<div class="hp-grid" id="hp-grid">' + susunApps().map(function (a) {
@@ -5809,7 +5810,6 @@
     else if (nama === 'bayarHadiah') { var bhd = DIRI.bayarCicilanHadiah(S, +nilai); hasilAksi(bhd && bhd.ok ? true : bhd, bhd && bhd.teks); }
     else if (nama === 'daftarDriver') hasilAksi(OJEK.daftar(S, nilai), 'Verifikasi e-KYC selesai! Akun ' + OJEK.platform(nilai).nama + ' LANGSUNG AKTIF — siap narik sekarang!');
     else if (nama === 'putusDriver') hasilAksi(OJEK.putus(S, nilai), 'Kerjasama mitra driver ' + OJEK.platform(nilai).nama + ' resmi diputus.');
-    else if (nama === 'daftarCar') hasilAksi(OJEK.daftarCar(S, nilai), 'Verifikasi selesai! Akun mitra ' + (nilai === 'grab' ? 'GrabCar' : 'GoCar') + ' LANGSUNG AKTIF — siap narik sekarang!');
     else if (nama === 'putusCar') hasilAksi(OJEK.putusCar(S, nilai), 'Kerjasama mitra ' + (nilai === 'grab' ? 'GrabCar' : 'GoCar') + ' resmi diputus.');
     else if (nama === 'onlineDriver') return mulaiNarik(nilai);
     else if (nama === 'offlineDriver') return berhentiNarik();
@@ -7280,7 +7280,7 @@
     {
       ikon: '🚐',
       judul: 'Selamat Datang di The Driver (2020)!',
-      isi: 'Kamu memulai perjalanan hidup di <b>Januari 2020</b> dengan modal awal <b>Rp2.500.000</b> (Rp2.350.000 di rekening bank + Rp150.000 tunai di dompet) dan sebuah motor 2-tak lama. Ikuti perkembangan zaman & rilis produk asli dari 2020 ke tahun-tahun berikutnya!'
+      isi: 'Kamu memulai perjalanan hidup di <b>Januari 2020</b> dengan modal awal <b>Rp10.000.000</b> (Rp9.850.000 di rekening bank + Rp150.000 tunai di dompet) dan sebuah motor 2-tak lama. Ikuti perkembangan zaman & rilis produk asli dari 2020 ke tahun-tahun berikutnya!'
     },
     {
       ikon: '📊',

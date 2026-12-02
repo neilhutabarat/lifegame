@@ -3,7 +3,7 @@
 (function (g) {
   'use strict';
   var N = g.KK_NYATA, KAL = g.KK_KAL;
-  var MODAL_BANK = 2350000, MODAL_DOMPET = 150000, MODAL_RECEH = 0; /* P181: modal awal Rp2.500.000 (Rp2.350.000 bank + Rp150.000 dompet): cukup kos, makan, dan BBM kira-kira 2-3 minggu sambil narik ojol */
+  var MODAL_BANK = 9850000, MODAL_DOMPET = 150000, MODAL_RECEH = 0; /* P250: modal awal game baru Rp10.000.000 (Rp9.850.000 bank + Rp150.000 dompet) */
   var BATAS_TUKAR_RECEH = 200000;                    /* setelan: tukar ke pecahan kecil di warung/minimarket per hari */
 
   function bankIni(S) { return N.bank.filter(function (b) { return b.id === S.bank.id; })[0] || N.bank[0]; }
@@ -141,7 +141,7 @@
     if (!S.uang || typeof S.uang.kecil !== 'number') S.uang = { kecil: MODAL_RECEH, besar: lamaLaci, dompet: MODAL_DOMPET, tukarHariIni: 0 };
     if (typeof S.uang.dompet !== 'number') S.uang.dompet = MODAL_DOMPET;
     if (!S.merchants) { S.merchants = {}; S.merchants[S.qris || 'gopay'] = S.merchant || { tersedia: lamaMerchant, menunggu: [], tarikBulanIni: 0 }; delete S.merchant; }
-    if (!S.bank) { S.bank = { id: bankId, saldo: 0, tabunganGaji: 0, mutasi: [], transferBulanIni: 0, tarikHariIni: 0 }; S.bank.saldo = MODAL_BANK; catat(S, 'Modal awal (total Rp2.500.000 dgn dompet)', MODAL_BANK); }
+    if (!S.bank) { S.bank = { id: bankId, saldo: 0, tabunganGaji: 0, mutasi: [], transferBulanIni: 0, tarikHariIni: 0 }; S.bank.saldo = MODAL_BANK; catat(S, 'Modal awal (total Rp10.000.000 dgn dompet)', MODAL_BANK); }
     if (typeof S.bank.tabunganGaji !== 'number') S.bank.tabunganGaji = 0;
     S.pajak = S.pajak || { tagihan: [], omzetBulan: 0 };
     S.nib = S.nib || null;
