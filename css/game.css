@@ -856,3 +856,23 @@ html, body { overflow-x: hidden; max-width: 100%; }
 .po-ringkas { text-align: center; margin: 4px 0; }
 .po-ganti { margin-top: 6px; }
 .po-ganti summary { font-weight: 800; font-size: 13px; cursor: pointer; padding: 6px 2px; }
+
+/* ---------- P241 (Poin 11): UI lebih nyaman dipandang, rapi, dan mudah dioperasikan ---------- */
+.lembar-isi { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-bottom: max(26px, env(safe-area-inset-bottom, 0px)); }
+.lembar-isi .subjudul { margin: 14px 0 7px; font-size: 13px; font-weight: 800; letter-spacing: .01em; color: #0f4c45; }
+.seg-tab { gap: 4px; padding: 4px; border-radius: 14px; background: rgba(15, 23, 42, .08); margin: 6px 0 10px; }
+.seg-tab > button { padding: 8px 8px; border-radius: 11px; font-size: 12px; font-weight: 800; color: #334155; }
+.seg-tab > button.pilih { background: #fff; color: #0b5f58; box-shadow: 0 2px 8px -2px rgba(15, 23, 42, .2); }
+.cat-strip { gap: 6px; padding: 3px 2px 6px; margin-bottom: 8px; }
+.cat-strip > button { padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .78); border: 1px solid rgba(15, 23, 42, .12); color: #334155; font-size: 12px; font-weight: 800; transition: background .15s, color .15s, border-color .15s; }
+.cat-strip > button.pilih { background: var(--kontainer); border-color: var(--kontainer); color: #fff; box-shadow: 0 3px 8px -3px rgba(31, 138, 128, .55); }
+.kartu-item { padding: 11px 12px; border-radius: 16px; gap: 7px; border: 1px solid rgba(15, 23, 42, .09); background: rgba(255, 255, 255, .92); }
+.kartu-item b { font-size: 13px; line-height: 1.28; color: #0f172a; }
+.kartu-item small { font-size: 11px; line-height: 1.35; color: #475569; }
+.kartu-item .ki-harga { font-size: 14px; color: #0b5f58; }
+.kartu-item .ki-aksi { gap: 5px; margin-top: 4px; }
+.kartu-item .ki-aksi .chip-tombol { padding: 7px 8px; font-size: 11.5px; border-radius: 10px; font-weight: 800; }
+.atur-baris { padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .82); border: 1px solid rgba(15, 23, 42, .08); margin-bottom: 6px; }
+.atur-baris b { font-size: 13px; color: #0f172a; }
+.atur-baris span { font-size: 11.5px; color: #475569; }
+.grid-2 { gap: 9px; }

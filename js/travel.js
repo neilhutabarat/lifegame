@@ -290,9 +290,11 @@
     var asal = S.kota, kAsal = R.kota[asal], out = [];
     Object.keys(R.kota).forEach(function (id) {
       if (id === asal) return;
+      var k = R.kota[id];
+      /* P241 (Poin 6): hanya jalur wilayah Kalimantan yang sudah dikembangkan */
+      if (!k || k.pulau !== 'Kalimantan') return;
       var j = R.jalur(asal, id);
       if (!j) return;
-      var k = R.kota[id];
       out.push({ id: id, nama: k.nama, prov: k.prov || k.pulau, pulau: k.pulau, samaPulau: !!(kAsal && k.pulau === kAsal.pulau), km: j.km, tarif: R.tarifStandar(j) });
     });
     out.sort(function (a, b) {

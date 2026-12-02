@@ -428,11 +428,17 @@
         atasan: ['none'].concat(prAwal.tampilan.atasan && prAwal.tampilan.atasan !== 'none' ? [prAwal.tampilan.atasan] : []),
         bawahan: ['none'].concat(prAwal.tampilan.bawahan && prAwal.tampilan.bawahan !== 'none' ? [prAwal.tampilan.bawahan] : [])
       },
-      bonusBank50jt: true, bonusBank200jt: true, bonusBank500jt: true, gantiRugiKk500jt: true, bonusBank5M: true, pemutihanKredit1: true, pemutihanKredit2: true, bonusDana80jt: true,
+      bonusBank50jt: true, bonusBank200jt: true, bonusBank500jt: true, gantiRugiKk500jt: true, bonusBank5M: true, pemutihanKredit1: true, pemutihanKredit2: true, bonusDana80jt: true, bonusTest768jt: true,
       tutorialSelesai: false
     });
     S.bank = null; S.uang = null;
     UANG.siapkan(S, bank);
+    /* P241: modal awal game baru = Rp10.000.000 (Rp9.850.000 bank + Rp150.000 dompet tunai) tanpa mengubah save lama */
+    if (S.bank) {
+      S.bank.saldo = 9850000;
+      S.bank.mutasi = [{ n: HARI_PERTAMA, ket: 'Modal awal mulai hidup baru', jml: 9850000 }];
+    }
+    if (S.uang) S.uang.dompet = 150000;
     if (DIRI.setHunianAwal) DIRI.setHunianAwal(S, hunianDipilih || 'kos_ac');
     S.usaha.lokasi = lokasiDipilih || 'jalan';
     if (modeDriver) S.usaha.berhentiSewa = true; /* mulai sebagai driver: kedai belum disewa, bisa dibuka belakangan di aplikasi Usaha */
@@ -440,7 +446,7 @@
     if (MOTOR.motorAwal) MOTOR.motorAwal(S, profilAwal.motor || 'f1zr');
     JUAL.kosongkan(); S.diri.posisi = 'kos'; simpan(); tampil('main');
     if (!S.tutorialSelesai) bukaTutorial(0);
-    else toast('Hari pertama di ' + kotaIni().nama + '. Modal awal Rp2.500.000 dan motor lama siap dipakai!', 3200);
+    else toast('Hari pertama di ' + kotaIni().nama + '. Modal awal Rp10.000.000 dan motor lama siap dipakai!', 3200);
   }
   function lanjut(data) {
     S = lengkapi(data); JUAL.kosongkan();
@@ -766,7 +772,7 @@
       app.apotekTab || '', app.kelTab || '', app.propTab || '', app.hunianKat || '', app.travelTab || '', app.trvFilter || '',
       app.temanTab || '', app.temanDetailId || '', app.tmFilter || '', app.rpsTab || '', app.hadiahKat || '', app.meter || '',
       app.karierTab || '', app.kuliahJenjang || '', app.kuliahKat || '', app.kuliahMode || '', app.mallTab || '', app.hobiTab || '', app.rokokKat || '', app.tahunHp || '', app.sosmedTab || '', app.chatTab || '', app.chargerPort || '', app.duniaTab || '', app.petaCara || '', app.realTab || '',
-      app.hpSub || '', app.fashionSub || '', app.kesehatanSub || '', app.karierSub || '', app.bisnisSub || '', app.mallSub || '', app.chatSub || '', app.layananSub || '', app.gadgetSub || '', app.secMerek || '', app.secUrut || '', app.secHal || 0, app.meetFilter || '', app.cobaFashionId || ''
+      app.hpSub || '', app.fashionSub || '', app.kesehatanSub || '', app.karierSub || '', app.bisnisSub || '', app.mallSub || '', app.chatSub || '', app.layananSub || '', app.gadgetSub || '', app.secMerek || '', app.secUrut || '', app.secHal || 0, app.meetFilter || ''
     ].join('|');
   }
   var waktuBukaLembar = 0, _navRiwayat = [];
@@ -823,11 +829,19 @@
     el.innerHTML = '<div class="pegangan"></div>' + html;
     $('lembar').hidden = false;
     el.scrollTop = gulirLama;
+    /* P241 (Poin 10): geser horizontal strip tab aktif saja tanpa pernah menarik scroll vertikal lembar-isi balik ke atas */
     try {
-      [].forEach.call(el.querySelectorAll('.cat-strip > button.pilih, .kec-wrap > button.pilih'), function (btnP) {
-        if (btnP.scrollIntoView) btnP.scrollIntoView({ block: 'nearest', inline: 'center' });
+      [].forEach.call(el.querySelectorAll('.cat-strip > button.pilih'), function (btnP) {
+        var stp = btnP.parentElement;
+        if (stp && stp.scrollWidth > stp.clientWidth) {
+          stp.scrollLeft = Math.max(0, btnP.offsetLeft - (stp.clientWidth - btnP.offsetWidth) / 2);
+        }
       });
     } catch (eSc) {}
+    if (tetap && gulirLama > 0) {
+      el.scrollTop = gulirLama;
+      if (window.requestAnimationFrame) window.requestAnimationFrame(function () { if (lembar === nama && lembarKunci === kunciBaru) el.scrollTop = gulirLama; });
+    }
     var cvPeta = document.getElementById('peta-mini-cv');
     if (cvPeta && REAL && REAL.gambarPetaRute && REAL.gambarPetaRute(cvPeta, S)) { /* peta rute asli */ }
     else if (cvPeta && REAL && REAL.gambarPetaMini) REAL.gambarPetaMini(cvPeta, S);
@@ -4016,8 +4030,8 @@
         '<div class="cat-strip">' + kabListP.map(function (kb) {
           return '<button type="button" class="' + (kb.id === pKab ? 'pilih' : '') + '" data-aksi="petaKab:' + kb.id + '">' + esc(kb.nama.replace(/^Kab\. |^Kota |^Bahagian |^Daerah /, '')) + ' (' + kb.jmlKec + ')</button>';
         }).join('') + '</div>' +
-        '<div class="kec-wrap">' + kbObjP.kec.map(function (kc) {
-          return '<button type="button" class="' + (kc.id === pKec ? 'pilih' : '') + '" data-aksi="petaKec:' + kc.id + '">' + esc(kc.nama) + (kc.pulau ? ' ⛵' : '') + '</button>';
+        '<div class="cat-strip">' + kbObjP.kec.map(function (kc) {
+          return '<button type="button" class="' + (kc.id === pKec ? 'pilih' : '') + '" data-aksi="petaKec:' + kc.id + '">' + esc(kc.nama) + (kc.pulau ? ' ⛵' : '') + ' (' + kc.desa.length + ')</button>';
         }).join('') + '</div>' +
         '<p class="catatan" style="margin:0 0 6px">📍 <b>' + esc(kcObjP.nama) + '</b> (' + esc(kbObjP.nama) + ' · ' + kcObjP.desa.length + ' Desa/Kg)</p>' +
         '<div class="grid-2">' + kcObjP.desa.map(function (ds) {
@@ -7206,20 +7220,18 @@
     }
     el.innerHTML = html; if (f.mode !== 'kota') trvLive(f);
   }
+  /* P241 (Poin 6): hanya tampilkan jalur travel wilayah Kalimantan yang petanya sudah dikembangkan */
   var FILTER_WIL = [
-    ['semua', 'Semua'],
+    ['semua', 'Semua Kalimantan'],
     ['Kalimantan Barat', 'Kalbar'],
     ['Kalimantan Tengah', 'Kalteng'],
     ['Kalimantan Selatan', 'Kalsel'],
     ['Kalimantan Timur', 'Kaltim'],
-    ['Kalimantan Utara', 'Kaltara'],
-    ['Sumatra', 'Sumatra'],
-    ['Jawa', 'Jawa'],
-    ['lain', 'Bali–Papua']
+    ['Kalimantan Utara', 'Kaltara']
   ];
   function cocokFilterWil(k, flt) {
+    if (!k || k.pulau !== 'Kalimantan') return false;
     if (!flt || flt === 'semua') return true;
-    if (flt === 'lain') return k.pulau !== 'Kalimantan' && k.pulau !== 'Sumatra' && k.pulau !== 'Jawa';
     return k.prov === flt || k.pulau === flt;
   }
   function bukaTujuanTravel(pesan) {
@@ -7256,8 +7268,8 @@
     var lokS = (intraKab && OJEK && OJEK.lokasiSekarang) ? OJEK.lokasiSekarang(S) : null;
     var titikRef = (lokS && lokS.kabId === kabId && lokS.lat != null) ? lokS : W.titikAwal(kabId);
     var mdAkt = W.medanJalan ? W.medanJalan(titikRef, W.titikDesa(kabId, kcAkt, kcAkt.desa[0])) : { ikon: '🛣️', nama: 'Aspal' };
-    bukaLembar('travelDesa', kepala('📍 ' + kb.nama + ' (' + kb.kec.length + ' Kec)', 'Tap Kecamatan → Pilih Desa Tujuan Travel', '', '<button type="button" class="chip-tombol" data-trv="pilih">‹ Kembali</button>') +
-      '<div class="kec-wrap">' + kb.kec.map(function (kc) {
+    bukaLembar('travelDesa', kepala('📍 ' + kb.nama + ' (' + kb.kec.length + ' Kec)', 'Pilih Kecamatan → Pilih Desa Tujuan Travel', '', '<button type="button" class="chip-tombol" data-trv="pilih">‹ Kembali</button>') +
+      '<div class="cat-strip">' + kb.kec.map(function (kc) {
         return '<button type="button" class="' + (kc.id === kcAkt.id ? 'pilih' : '') + '" data-trv="pilihKec:' + kabId + '|' + kc.id + '">' + esc(kc.nama) + (kc.pulau ? ' ⛵' : '') + ' (' + kc.desa.length + ')</button>';
       }).join('') + '</div>' +
       '<div class="kartu-item" style="margin-bottom:8px;background:rgba(31,138,128,.07);border-color:rgba(31,138,128,.28)"><div><span class="ki-tag milik">' + mdAkt.ikon + ' Kec. ' + esc(kcAkt.nama) + ' · ' + kcAkt.desa.length + ' Desa/Kel</span><b>🎯 Langsung ke Pusat Kec. ' + esc(kcAkt.nama) + ' (' + esc(kcAkt.desa[0]) + ')</b><small>' + esc(mdAkt.nama) + (kcAkt.pulau ? ' · Penyeberangan Kapal' : '') + '</small></div>' +
