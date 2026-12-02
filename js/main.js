@@ -5548,7 +5548,11 @@
     else if (nama === 'pilihMotor') { hasilAksi(MOTOR.pilihAktif(S, +nilai), 'Motor utama diganti ke ' + (S.motor ? S.motor.nama : '') + '.'); }
     else if (nama === 'pilihMobil') { hasilAksi(MOBIL.pilihAktif(S, +nilai), 'Mobil utama diganti ke ' + (S.mobil ? S.mobil.nama : '') + '.'); }
     else if (nama === 'mulaiTravel') return mulaiTravel();
-    else if (nama === 'daftarCar') { hasilAksi(MOBIL.daftarCar(S), 'Akun GoCar / GrabCar aktif! Bisa langsung ambil order.'); }
+    else if (nama === 'daftarCar') {
+      var rDc = OJEK.daftarCar(S, nilai || 'gojek');
+      if (rDc === true && S.bisnisMobil) S.bisnisMobil.carAktif = true;
+      hasilAksi(rDc, 'Verifikasi selesai! Akun mitra ' + (nilai === 'grab' ? 'GrabCar' : 'GoCar') + ' LANGSUNG AKTIF — siap narik sekarang!');
+    }
     else if (nama === 'orderCar') {
       var oc = MOBIL.ambilOrderCar(S);
       if (oc && oc.ok) { lompatWaktu(oc.menit); hasilAksi(true, oc.teks); } else hasilAksi(oc);

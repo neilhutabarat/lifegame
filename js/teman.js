@@ -139,7 +139,7 @@
     var gPem = (S.profil && S.profil.gender) || 'cowok';
     var targetGender = gPem === 'cowok' ? 'cewek' : 'cowok';
     var cocokGender = !!(S.meet.kandidat && S.meet.kandidat.length && S.meet.targetGender === targetGender);
-    if (!paksaAcak && S.meet.hari === S.hari && cocokGender) {
+    if (!paksaAcak && S.meet.hari === S.hari && cocokGender && S.meet.vKerjaUsia === 2) {
       /* sinkronkan status sudah berteman jika ada perubahan */
       var adaUid = {}, adaNama = {};
       (S.teman || []).forEach(function (t) {
@@ -193,7 +193,7 @@
           gender: gd,
           usia: usia,
           tglLahir: ttl,
-          kerja: gd === 'cowok' ? acak(KERJA_COWOK) : acak(KERJA_CEWEK),
+          kerja: (g.KK_NPC_POOL && g.KK_NPC_POOL.pilihKerjaSesuaiUsia) ? g.KK_NPC_POOL.pilihKerjaSesuaiUsia(gd === 'cowok', usia, i) : (usia <= 21 ? (gd === 'cowok' ? 'Mahasiswa Teknik' : 'Mahasiswi S1') : (gd === 'cowok' ? acak(KERJA_COWOK) : acak(KERJA_CEWEK))),
           bio: acak(BIO_MEET),
           jarakKm: Math.round((0.4 + Math.random() * 11.6) * 10) / 10,
           online: Math.random() < 0.78,
@@ -209,7 +209,7 @@
         });
       }
     }
-    S.meet = { hari: S.hari, seri: seri, targetGender: targetGender, kandidat: list };
+    S.meet = { hari: S.hari, seri: seri, targetGender: targetGender, vKerjaUsia: 2, kandidat: list };
     return list;
   }
 

@@ -32,18 +32,20 @@
     'Novita', 'Kamilah', 'Salsabila', 'Fadilah', 'Utami', 'Widya', 'Pramesti', 'Maulida', 'Kirani', 'Nurlita'
   ];
 
-  var KERJA_L = [
-    'Karyawan Swasta', 'Programmer', 'Barista Kafe', 'Mekanik Bengkel', 'Fotografer', 'Mahasiswa S1',
-    'Sales Otomotif', 'Kurir Ekspedisi', 'Editor Video', 'Pengusaha Kuliner', 'Teknisi Jaringan', 'Arsitek Muda',
-    'Staf Logistik', 'Pegawai BUMN', 'Guru Olahraga', 'Desainer UI/UX', 'Manajer Proyek', 'Dokter Muda',
-    'Konsultan Bisnis', 'Musisi Akustik', 'Analis Data', 'Pilot Junior', 'Akuntan', 'Content Creator'
-  ];
-  var KERJA_P = [
-    'Perawat RS', 'Pegawai Bank', 'Barista Kafe', 'Mahasiswi S1', 'Desainer Grafis', 'Guru SD',
-    'Apoteker', 'Content Creator', 'Admin Kantor', 'Teller Bank', 'Make Up Artist', 'Owner Olshop',
-    'Customer Service', 'Staf HRD', 'Fotografer', 'Bidan Klinik', 'Akuntan', 'Dokter Muda',
-    'Arsitek Interior', 'Pramugari', 'Model Katalog', 'Psikolog Muda', 'Chef Pastry', 'Notaris Junior'
-  ];
+  /* P245: pekerjaan realistis berdasarkan rentang usia (tidak mungkin usia 19 sudah jadi Dokter / Pilot / Manajer / Notaris) */
+  var KERJA_L_MUDA = ['Mahasiswa S1', 'Mahasiswa Teknik', 'Barista Kafe', 'Kurir Ekspedisi', 'Mekanik Bengkel', 'Editor Video', 'Content Creator', 'Musisi Akustik', 'Admin Olshop', 'Fotografer Freelance', 'Kasir Kafe', 'Driver Ojol'];
+  var KERJA_L_SEDANG = ['Karyawan Swasta', 'Programmer', 'Sales Otomotif', 'Teknisi Jaringan', 'Staf Logistik', 'Desainer UI/UX', 'Guru Olahraga', 'Analis Data', 'Fotografer', 'Editor Video', 'Akuntan Junior', 'Content Creator'];
+  var KERJA_L_DEWASA = ['Dokter Muda', 'Arsitek Muda', 'Pegawai BUMN', 'Manajer Proyek', 'Pengusaha Kuliner', 'Konsultan Bisnis', 'Pilot Junior', 'Akuntan', 'Analis Data', 'Programmer', 'Desainer UI/UX', 'Karyawan Swasta'];
+  var KERJA_P_MUDA = ['Mahasiswi S1', 'Mahasiswi Kedokteran', 'Barista Kafe', 'Content Creator', 'Admin Olshop', 'Make Up Artist', 'Model Katalog', 'Kasir Kafe', 'Customer Service', 'Desainer Grafis', 'Fotografer Freelance', 'Owner Olshop'];
+  var KERJA_P_SEDANG = ['Perawat RS', 'Pegawai Bank', 'Desainer Grafis', 'Guru SD', 'Admin Kantor', 'Teller Bank', 'Make Up Artist', 'Owner Olshop', 'Customer Service', 'Staf HRD', 'Bidan Klinik', 'Pramugari', 'Chef Pastry'];
+  var KERJA_P_DEWASA = ['Dokter Muda', 'Apoteker', 'Akuntan', 'Arsitek Interior', 'Psikolog Muda', 'Notaris Junior', 'Staf HRD', 'Pegawai Bank', 'Perawat RS', 'Bidan Klinik', 'Guru SD', 'Chef Pastry', 'Owner Olshop'];
+  function pilihKerjaSesuaiUsia(isBoy, usia, idx) {
+    var u = +(usia || 22), i = Math.abs(+(idx || 0));
+    var pool = isBoy
+      ? (u <= 21 ? KERJA_L_MUDA : u <= 24 ? KERJA_L_SEDANG : KERJA_L_DEWASA)
+      : (u <= 21 ? KERJA_P_MUDA : u <= 24 ? KERJA_P_SEDANG : KERJA_P_DEWASA);
+    return pool[i % pool.length];
+  }
 
   var BIO_POOL = [
     'Suka kopi susu sore habis pulang kerja, salam kenal ya!',
@@ -150,7 +152,7 @@
 
     var usia = 19 + ((idx * 7 + (isBoy ? 3 : 1)) % 18); /* 19–36 tahun */
     var bln = 1 + (idx % 12), tgl = 1 + ((idx * 5) % 28);
-    var kerja = isBoy ? KERJA_L[idx % KERJA_L.length] : KERJA_P[idx % KERJA_P.length];
+    var kerja = pilihKerjaSesuaiUsia(isBoy, usia, idx);
     var bio = BIO_POOL[(idx * 5 + (isBoy ? 1 : 4)) % BIO_POOL.length];
     var pad = idx + 1;
     var id = (isBoy ? 'npc_m_' : 'npc_f_') + (pad < 10 ? '000' : pad < 100 ? '00' : pad < 1000 ? '0' : '') + pad;
@@ -821,6 +823,7 @@
   }
 
   g.KK_NPC_POOL = {
+    pilihKerjaSesuaiUsia: pilihKerjaSesuaiUsia,
     JUMLAH_PER_GENDER: JUMLAH_PER_GENDER,
     SOSMED_LIST: SOSMED_LIST,
     PILIHAN_TARIF_MC: PILIHAN_TARIF_MC,
