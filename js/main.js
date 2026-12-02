@@ -1566,15 +1566,86 @@
         '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="hobi:' + a.id + '">Berangkat</button></div></div>';
     }).join('') + '</div>';
   }
+  var MALL_KULINER = [
+    { id: 'mixue', nama: '🍦 Mixue Ice Cream & Boba', harga: 22000, kenyang: 14, minum: 32, stamina: 6, stres: -6, menit: 15, ket: 'Es krim & boba segar hemat di lantai 1' },
+    { id: 'kenangan', nama: '☕ Kopi Kenangan Mantan (L)', harga: 29000, kenyang: 8, minum: 38, stamina: 12, stres: -6, menit: 15, ket: 'Kopi gula aren favorit bikin melek seharian' },
+    { id: 'fore', nama: '☕ Fore Coffee Butterscotch Latte', harga: 42000, kenyang: 10, minum: 40, stamina: 14, stres: -8, menit: 20, ket: 'Kafe estetik adem dengan WiFi kencang' },
+    { id: 'starbucks', nama: '☕ Starbucks Caramel Macchiato + Croissant', harga: 98000, kenyang: 34, minum: 45, stamina: 18, stres: -12, menit: 25, ket: 'Nongkrong santai sambil cari ide bisnis' },
+    { id: 'hokben', nama: '🍱 HokBen Bento Special + Ocha', harga: 62000, kenyang: 58, minum: 28, stamina: 14, stres: -8, menit: 25, ket: 'Ebi furai, salad & nasi pulen khas mall' },
+    { id: 'marugame', nama: '🍜 Marugame Udon + Tempura', harga: 85000, kenyang: 68, minum: 30, stamina: 18, stres: -10, menit: 30, ket: 'Udon hangat kuah kaldu gurih bikin nagih' },
+    { id: 'solaria', nama: '🍛 Solaria Nasi Goreng Seafood + Es Teh', harga: 55000, kenyang: 64, minum: 32, stamina: 14, stres: -8, menit: 25, ket: 'Porsi melimpah andalan makan keluarga di mall' },
+    { id: 'ramenya', nama: '🍜 RamenYA Legendary Chicken Ramen', harga: 58000, kenyang: 60, minum: 28, stamina: 15, stres: -9, menit: 25, ket: 'Ramen halal kuah kental favorit anak muda' },
+    { id: 'sushitei', nama: '🍣 Sushi Tei Salmon Sashimi & Roll', harga: 185000, kenyang: 62, minum: 30, stamina: 20, stres: -14, menit: 35, ket: 'Sushi segar berkualitas restoran Jepang' },
+    { id: 'pepperlunch', nama: '🥩 Pepper Lunch Beef Pepper Rice', harga: 115000, kenyang: 70, minum: 24, stamina: 20, stres: -12, menit: 30, ket: 'Hotplate daging sapi wangi lada hitam' },
+    { id: 'pizzahut', nama: '🍕 Pizza Hut Pan Regular + Drink', harga: 125000, kenyang: 75, minum: 34, stamina: 18, stres: -12, menit: 35, ket: 'Pizza hangat keju melimpah' },
+    { id: 'gyukaku', nama: '🔥 Gyu-Kaku All You Can Eat BBQ', harga: 289000, kenyang: 100, minum: 60, stamina: 28, stres: -22, menit: 60, ket: 'Pesta daging wagyu panggang sepuasnya!' },
+    { id: 'shaburi', nama: '🍲 Shaburi & Kintan Buffet', harga: 265000, kenyang: 100, minum: 65, stamina: 26, stres: -20, menit: 60, ket: 'Shabu-shabu & yakiniku lengkap sepuasnya' },
+    { id: 'steakhouse', nama: '🥂 Fine Dining Wagyu Steakhouse', harga: 650000, kenyang: 100, minum: 70, stamina: 35, stres: -30, menit: 60, ket: 'Makan malam kelas sultan di rooftop mall' }
+  ];
+  var MALL_BIOSKOP = [
+    { id: 'xxi_reg', nama: '🎬 XXI Studio Reguler 2D', harga: 45000, stamina: 18, stres: -22, menit: 110, ket: 'Nonton film box office terbaru + AC dingin' },
+    { id: 'cgv_4dx', nama: '🎢 CGV 4DX Motion + Popcorn', harga: 115000, stamina: 22, stres: -28, menit: 115, ket: 'Kursi gerak, efek angin & percikan air seru!' },
+    { id: 'imax', nama: '📽️ IMAX Laser 3D + Combo Popcorn', harga: 135000, stamina: 25, stres: -32, menit: 120, ket: 'Layar raksasa & audio menggelegar' },
+    { id: 'premiere', nama: '🛋️ XXI The Premiere (Recliner)', harga: 175000, stamina: 35, stres: -38, menit: 120, ket: 'Kursi kulit rebahan empuk + selimut & pelayan' },
+    { id: 'velvet', nama: '🛏️ CGV Velvet Bed Suite', harga: 240000, stamina: 42, stres: -44, menit: 120, ket: 'Nonton sambil rebahan di sofa bed mewah' },
+    { id: 'vip_cinema', nama: '👑 Private Screening Lounge VIP', harga: 1250000, stamina: 55, stres: -60, menit: 120, ket: 'Sewa mini teater eksklusif + hidangan lengkap' }
+  ];
+  var MALL_ARCADE = [
+    { id: 'timezone', nama: '🕹️ Timezone Paket 50 Saldo', harga: 75000, stamina: 10, stres: -24, menit: 45, ket: 'Main balap mobil, basket, & mesin capit seru' },
+    { id: 'photobox', nama: '📸 Photobox & Claw Machine', harga: 45000, stamina: 8, stres: -18, menit: 30, ket: 'Abadikan momen & coba peruntungan boneka' },
+    { id: 'vr_arena', nama: '🥽 VR Arena 360° Multiplayer', harga: 120000, stamina: 12, stres: -30, menit: 45, ket: 'Petualangan dunia virtual super imersif' },
+    { id: 'bowling', nama: '🎳 Bowling Alley (2 Game)', harga: 135000, stamina: 8, sehat: 4, stres: -28, menit: 60, ket: 'Olahraga santai & hiburan kelas mall besar' },
+    { id: 'karaoke', nama: '🎤 Karaoke Keluarga 2 Jam', harga: 165000, stamina: 15, stres: -36, menit: 90, ket: 'Lepas penat nyanyi sepuasnya di ruang kedap suara' },
+    { id: 'billiard', nama: '🎱 Billiard Lounge VIP (2 Jam)', harga: 140000, stamina: 14, stres: -26, menit: 90, ket: 'Main biliar santai di lounge ber-AC' }
+  ];
+  var MALL_GYM_SPA = [
+    { id: 'gym_visit', nama: '🏋️ Gym & Fitness (Cardio + Beban)', harga: 85000, stamina: -10, sehat: 12, stres: -18, bersih: -12, menit: 60, ket: 'Latihan lengkap alat modern — jaga kebugaran & BMI' },
+    { id: 'yoga', nama: '🧘 Kelas Yoga & Pilates Studio', harga: 110000, stamina: 14, sehat: 10, stres: -26, menit: 50, ket: 'Lenturkan otot & tenangkan pikiran' },
+    { id: 'sauna', nama: '♨️ Sauna & Jacuzzi Wellness', harga: 145000, stamina: 32, sehat: 8, stres: -30, bersih: 25, menit: 45, ket: 'Detoks tubuh & hilangkan pegal habis kerja' },
+    { id: 'barber', nama: '💇 Barbershop / Hair Salon Premium', harga: 125000, stamina: 12, stres: -16, bersih: 35, menit: 40, ket: 'Potong rambut rapi + keramas pijat kepala' },
+    { id: 'facial', nama: '✨ Klinik Facial & Skincare Glow', harga: 285000, stamina: 18, sehat: 5, stres: -22, bersih: 45, menit: 50, ket: 'Perawatan wajah kinclong bikin percaya diri' },
+    { id: 'spa_full', nama: '💆 Pijat Refleksi & Spa Full Body', harga: 320000, stamina: 55, sehat: 10, stres: -45, bersih: 35, menit: 75, ket: 'Pijat aromaterapi seluruh badan — bugar seperti baru!' }
+  ];
+  var MALL_BUKU = [
+    { id: 'bk_atomic', nama: '📘 Atomic Habits — James Clear', harga: 118000, stres: -16, stamina: 8, menit: 30, ket: 'Bangun kebiasaan kecil yang menghasilkan perubahan besar' },
+    { id: 'bk_psych', nama: '📗 The Psychology of Money', harga: 105000, stres: -15, stamina: 8, menit: 30, ket: 'Pola pikir keuangan & investasi jangka panjang' },
+    { id: 'bk_richdad', nama: '📕 Rich Dad Poor Dad', harga: 98000, stres: -14, stamina: 6, menit: 30, ket: 'Membedakan aset produktif dan liabilitas' },
+    { id: 'bk_teras', nama: '📙 Filosofi Teras — Henry Manampiring', harga: 108000, stres: -24, stamina: 12, menit: 30, ket: 'Stoikisme praktis agar tenang menghadapi tekanan hidup' },
+    { id: 'bk_saham', nama: '📊 Panduan Investasi Saham Indonesia', harga: 135000, stres: -12, stamina: 6, menit: 30, ket: 'Analisis fundamental saham blue-chip IDX' },
+    { id: 'bk_umkm', nama: '🏪 Strategi Skala Bisnis UMKM & F&B', harga: 125000, stres: -12, stamina: 6, menit: 30, ket: 'Kelola arus kas, cabang & karyawan secara profesional' },
+    { id: 'bk_ai', nama: '💻 Pemrograman & AI Modern', harga: 165000, stres: -10, stamina: 6, menit: 30, ket: 'Bekal skill digital bergaji tinggi untuk freelance' },
+    { id: 'bk_novel', nama: '📖 Novel Bestseller Indonesia', harga: 95000, stres: -22, stamina: 14, menit: 35, ket: 'Bacaan ringan pengusir penat di kafe mall' }
+  ];
+  function renderKartuMallAkt(kat, list, judul, subKet, btnLabel) {
+    return kepalaSub(judul, subKet, 'aksi:mallSub:') + pesanApp() +
+      '<div class="grid-2">' + list.map(function (x) {
+        var tags = [];
+        if (x.kenyang) tags.push('🍽️+' + x.kenyang);
+        if (x.minum) tags.push('💧+' + x.minum);
+        if (x.stamina > 0) tags.push('⚡+' + x.stamina);
+        if (x.sehat) tags.push('❤️+' + x.sehat);
+        if (x.stres) tags.push('😌' + x.stres);
+        if (x.bersih > 0) tags.push('🧼+' + x.bersih);
+        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + (x.menit || 20) + ' mnt</span><span class="ki-tag milik">' + tags.slice(0, 2).join(' ') + '</span></div>' +
+          '<b>' + esc(x.nama) + '</b><small>' + esc(x.ket) + (tags.length > 2 ? '<br>' + tags.join(' · ') : '') + '</small>' +
+          '<div class="ki-harga">' + rupiah(x.harga) + '</div></div>' +
+          '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="mallAkt:' + kat + '|' + x.id + '">' + btnLabel + '</button></div></div>';
+      }).join('') + '</div>';
+  }
   function layarMall() {
     HIDUP.siapkan(S);
     var sub = app.mallSub || '';
     if (sub === 'lokal_global') return renderDaftarFashion(['lokal', 'global'], '👗 Butik Pakaian & Brand Mall', 'aksi:mallSub:');
     if (sub === 'luxury') return renderDaftarFashion(['luxury'], '💎 Plaza Luxury & High-End', 'aksi:mallSub:');
     if (sub === 'sepatu') return renderDaftarFashion(['sepatu'], '👟 Toko Sepatu Resmi Mall', 'aksi:mallSub:');
+    if (sub === 'kuliner') return renderKartuMallAkt('kuliner', MALL_KULINER, '🍽️ Food Court & Restoran Mall', '14 kafe & restoran populer · Langsung makan & pulihkan energi', 'Pesan');
+    if (sub === 'bioskop') return renderKartuMallAkt('bioskop', MALL_BIOSKOP, '🎬 Bioskop XXI / CGV / IMAX', '6 pilihan studio dari Reguler 2D hingga VIP Lounge', 'Nonton');
+    if (sub === 'arcade') return renderKartuMallAkt('arcade', MALL_ARCADE, '🕹️ Timezone, Bowling & Karaoke', 'Hiburan seru lantai 2 untuk melepas stres', 'Main');
+    if (sub === 'gym_spa') return renderKartuMallAkt('gym_spa', MALL_GYM_SPA, '💆 Gym, Salon, Barber & Spa Mall', 'Jaga kebugaran, penampilan & relaksasi total', 'Layanan');
+    if (sub === 'buku') return renderKartuMallAkt('buku', MALL_BUKU, '📚 Gramedia & Toko Buku Mall', '8 buku bestseller · Baca santai & tambah wawasan', 'Beli & Baca');
     if (sub === 'mewah' && REAL) {
       var R = REAL.siapkan(S);
-      return kepalaSub('⌚ Butik Jam Mewah & Parfum', 'Koleksi resmi Rolex, Omega, Seiko & Dior', 'aksi:mallSub:') + pesanApp() +
+      return kepalaSub('⌚ Butik Jam Mewah, Parfum & Perhiasan', REAL.MEWAH_LIST.length + ' koleksi resmi Rolex, Omega, AP, Dior, Frank & Co', 'aksi:mallSub:') + pesanApp() +
         '<div class="grid-2">' + REAL.MEWAH_LIST.map(function (it) {
           var st = R.mewah.milik[it.id], dipakai = R.mewah.pakaiJam === it.id || R.mewah.pakaiParfum === it.id;
           return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">+' + it.karisma + ' Karisma</span>' + (dipakai ? '<span class="ki-tag milik">Dipakai ✓</span>' : '') + '</div>' +
@@ -1584,7 +1655,7 @@
         }).join('') + '</div>';
     }
     if (sub === 'aks') {
-      return kepalaSub('🧥 Toko Perlengkapan Driver', 'Helm SNI/Arai, Jas Hujan, Holder & Box', 'aksi:mallSub:') + pesanApp() +
+      return kepalaSub('🧥 Toko Perlengkapan Driver & Otomotif', HIDUP.AKS_DRIVER.length + ' perlengkapan resmi · Helm, Intercom, Dashcam & Box', 'aksi:mallSub:') + pesanApp() +
         '<div class="grid-2">' + HIDUP.AKS_DRIVER.map(function (a) {
           var punya = !!(S.pakaian.aks && S.pakaian.aks[a.id]);
           return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag' + (punya ? ' milik' : '') + '">' + (punya ? 'Dimiliki ✓' : 'Mall') + '</span></div><b>' + esc(a.nama) + '</b><small>' + esc(a.ket) + '</small><div class="ki-harga">' + rupiah(a.harga) + '</div></div>' +
@@ -1592,22 +1663,44 @@
         }).join('') + '</div>';
     }
     if (sub === 'cuci') {
-      return kepalaSub('🚿 Salon & Cuci Steam Basement Mall', 'Kendaraan kinclong 3 hari + boost rating ★', 'aksi:mallSub:') + pesanApp() +
+      return kepalaSub('🚿 Salon & Cuci Steam Basement Mall', 'Kendaraan kinclong 3–7 hari + boost rating ★', 'aksi:mallSub:') + pesanApp() +
         '<div class="grid-2">' +
         '<div class="kartu-item"><div><span class="ki-tag">25 mnt</span><b>🏍️ Cuci Steam Motor</b><small>Kinclong 3 hari + boost rating driver ★</small><div class="ki-harga">Rp15.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="cuciSteam:motor"' + (S.motor ? '' : ' disabled') + '>Cuci</button></div></div>' +
         '<div class="kartu-item"><div><span class="ki-tag">25 mnt</span><b>🚗 Cuci Steam Mobil</b><small>Body & interior wangi 3 hari + rating ★</small><div class="ki-harga">Rp45.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="cuciSteam:mobil"' + (S.mobil ? '' : ' disabled') + '>Cuci</button></div></div></div>';
     }
-    return kepalaApp('🏬 Grand Mall Kota', 'Pilih gerai & toko resmi di dalam Mall') + pesanApp() +
-      '<div class="kartu-hero" style="background:linear-gradient(135deg,#ad1457,#ec407a)"><small>Pusat Perbelanjaan & Gaya Hidup · Karisma Total ' + (REAL ? REAL.karismaTotal(S) : 0) + '</small><b>Direktori Gerai Resmi Mall</b></div>' +
+    var cntMewah = (REAL && REAL.MEWAH_LIST) ? REAL.MEWAH_LIST.length : 6;
+    return kepalaApp('🏬 Grand Mall Kota', 'Direktori Lengkap 5 Lantai · Belanja, Kuliner & Hiburan') + pesanApp() +
+      '<div class="kartu-hero" style="background:linear-gradient(135deg,#ad1457,#ec407a)"><small>Pusat Perbelanjaan & Gaya Hidup · Karisma Total ' + (REAL ? REAL.karismaTotal(S) : 0) + '</small><b>Grand Mall Kota (5 Lantai)</b></div>' +
+      '<div class="subapk-grup">👗 Lantai Ground — Fashion, Luxury & Perhiasan</div>' +
       '<div class="subapk-grid">' +
       kartuSubApk({ aksi: 'mallSub:lokal_global', warna: '#2563eb', ikon: '👕', nama: 'Butik Baju', sub: 'Uniqlo · Zara · Erigo' }) +
       kartuSubApk({ aksi: 'mallSub:luxury', warna: '#7c2d12', ikon: '💎', nama: 'Brand Mewah', sub: 'Gucci · LV · Dior · Hermès' }) +
       kartuSubApk({ aksi: 'mallSub:sepatu', warna: '#dc2626', ikon: '👟', nama: 'Toko Sepatu', sub: 'Compass · Nike · Jordan' }) +
-      kartuSubApk({ aksi: 'bukaGameDari:mall', warna: '#00439c', ikon: '🎮', nama: 'Toko Game', sub: 'PS5 Resmi & Kaset' }) +
-      kartuSubApk({ aksi: 'mallSub:mewah', warna: '#b45309', ikon: '⌚', nama: 'Jam & Parfum', sub: 'Rolex · Omega · Dior' }) +
-      kartuSubApk({ aksi: 'mallSub:aks', warna: '#059669', ikon: '🧥', nama: 'Atribut Driver', sub: 'Helm Arai/KYT · Box' }) +
-      kartuSubApk({ aksi: 'mallSub:cuci', warna: '#0284c7', ikon: '🚿', nama: 'Cuci Steam', sub: 'Salon Motor & Mobil' }) +
+      kartuSubApk({ aksi: 'mallSub:mewah', warna: '#b45309', ikon: '⌚', nama: 'Jam, Parfum & Emas', sub: 'Rolex · AP · Frank & Co', badge: String(cntMewah) }) +
       kartuSubApk({ aksi: 'bukaLemariDariMall:1', warna: '#6d28d9', ikon: '🚪', nama: 'Lemari Pakaian', sub: 'Ganti Baju Dipakai' }) +
+      '</div>' +
+      '<div class="subapk-grup">🍽️ Lantai 1 — Kuliner, Kafe & Hypermarket</div>' +
+      '<div class="subapk-grid">' +
+      kartuSubApk({ aksi: 'mallSub:kuliner', warna: '#ea580c', ikon: '🍽️', nama: 'Food Court & Resto', sub: 'Starbucks · Sushi Tei · BBQ', badge: String(MALL_KULINER.length) }) +
+      kartuSubApk({ aksi: 'bukaTokoDariMall:rumah', warna: '#15803d', ikon: '🛒', nama: 'Department Store', sub: 'Elektronik & Perabot' }) +
+      '</div>' +
+      '<div class="subapk-grup">🎬 Lantai 2 — Bioskop, Arcade, Gym & Spa</div>' +
+      '<div class="subapk-grid">' +
+      kartuSubApk({ aksi: 'mallSub:bioskop', warna: '#be123c', ikon: '🎬', nama: 'Bioskop XXI / IMAX', sub: '2D · 4DX · The Premiere', badge: String(MALL_BIOSKOP.length) }) +
+      kartuSubApk({ aksi: 'mallSub:arcade', warna: '#7c3aed', ikon: '🕹️', nama: 'Timezone & Karaoke', sub: 'Arcade · VR · Bowling', badge: String(MALL_ARCADE.length) }) +
+      kartuSubApk({ aksi: 'mallSub:gym_spa', warna: '#0d9488', ikon: '💆', nama: 'Gym, Salon & Spa', sub: 'Fitness · Barber · Refleksi', badge: String(MALL_GYM_SPA.length) }) +
+      kartuSubApk({ aksi: 'bukaGameDari:mall', warna: '#00439c', ikon: '🎮', nama: 'Toko Game Resmi', sub: 'PS5 & 300 Game Original' }) +
+      '</div>' +
+      '<div class="subapk-grup">📱 Lantai 3 — Gadget Center & Toko Buku</div>' +
+      '<div class="subapk-grid">' +
+      kartuSubApk({ aksi: 'bukaTokoDariMall:hp', warna: '#1d4ed8', ikon: '📱', nama: 'iBox & Erafone', sub: '14 Brand HP Resmi' }) +
+      kartuSubApk({ aksi: 'bukaTokoDariMall:tablap', warna: '#4338ca', ikon: '💻', nama: 'Laptop & PC Center', sub: 'MacBook · iPad · ROG' }) +
+      kartuSubApk({ aksi: 'mallSub:buku', warna: '#0369a1', ikon: '📚', nama: 'Gramedia & Buku', sub: 'Bisnis · Investasi · Novel', badge: String(MALL_BUKU.length) }) +
+      '</div>' +
+      '<div class="subapk-grup">🚗 Basement — Otomotif & Driver</div>' +
+      '<div class="subapk-grid">' +
+      kartuSubApk({ aksi: 'mallSub:aks', warna: '#059669', ikon: '🧥', nama: 'Atribut Driver', sub: 'Helm · Intercom · Dashcam', badge: String(HIDUP.AKS_DRIVER.length) }) +
+      kartuSubApk({ aksi: 'mallSub:cuci', warna: '#0284c7', ikon: '🚿', nama: 'Cuci Steam Mall', sub: 'Salon Motor & Mobil' }) +
       '</div>';
   }
 
@@ -5095,7 +5188,31 @@
     else if (nama === 'kesehatanSub') { app.kesehatanSub = nilai; app.pesan = ''; }
     else if (nama === 'karierSub') { app.karierSub = nilai; app.pesan = ''; }
     else if (nama === 'bisnisSub') { app.bisnisSub = nilai; app.pesan = ''; }
-    else if (nama === 'mallSub') { app.mallSub = nilai; app.cobaFashionId = ''; app.pesan = ''; }
+    else if (nama === 'mallSub') { app.mallSub = nilai; app.halFashion = 0; app.tokoCari = ''; app.cobaFashionId = ''; app.pesan = ''; }
+    else if (nama === 'bukaTokoDariMall') { app.nama = 'toko'; app.tokoMenu = nilai || 'utama'; app.hpSub = ''; app.halRumah = 0; app.halTablap = 0; app.tokoCari = ''; app.pesan = ''; }
+    else if (nama === 'mallAkt') {
+      var pma = String(nilai || '').split('|'), katM = pma[0], idM = pma[1];
+      var srcMap = { kuliner: MALL_KULINER, bioskop: MALL_BIOSKOP, arcade: MALL_ARCADE, gym_spa: MALL_GYM_SPA, buku: MALL_BUKU };
+      var itemM = (srcMap[katM] || []).filter(function (x) { return x.id === idM; })[0];
+      if (!itemM) { hasilAksi('Layanan mall tidak ditemukan.'); }
+      else {
+        var byM = UANG.bayarPilihan(S, itemM.harga, 'Grand Mall: ' + itemM.nama, S._metodeBayar || 'bank');
+        if (byM !== true) hasilAksi(byM);
+        else {
+          S.hariIni.pribadi = (S.hariIni.pribadi || 0) + itemM.harga;
+          var dM = S.diri;
+          var mxSt = window.KK_STAMINA_MAKS ? window.KK_STAMINA_MAKS(S) : 100;
+          if (itemM.kenyang) dM.kenyang = Math.min(100, (dM.kenyang || 0) + itemM.kenyang);
+          if (itemM.minum) dM.minum = Math.min(100, (dM.minum || 0) + itemM.minum);
+          if (itemM.stamina) dM.stamina = Math.max(5, Math.min(mxSt, (dM.stamina || 50) + itemM.stamina));
+          if (itemM.sehat) dM.kesehatan = Math.min(100, (dM.kesehatan == null ? 100 : dM.kesehatan) + itemM.sehat);
+          if (itemM.bersih) dM.kebersihan = Math.max(0, Math.min(100, (dM.kebersihan == null ? 80 : dM.kebersihan) + itemM.bersih));
+          if (itemM.stres && typeof dM.stres === 'number') dM.stres = Math.max(0, dM.stres + itemM.stres);
+          if (itemM.menit) lompatWaktu(itemM.menit);
+          hasilAksi(true, '✅ ' + itemM.nama + ' selesai dinikmati di Grand Mall Kota!');
+        }
+      }
+    }
     else if (nama === 'chatSub') { app.chatSub = nilai; app.pesan = ''; }
     else if (nama === 'layananSub') { app.layananSub = nilai; app.pesan = ''; }
     else if (nama === 'gadgetSub') { app.gadgetSub = nilai; app.pesan = ''; }

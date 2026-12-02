@@ -40,11 +40,28 @@
 
   var MEWAH_LIST = [
     { id: 'parfum_lokal', jenis: 'parfum', nama: 'Parfum HMNS Orgasm 100ml', harga: 385000, karisma: 6, naikThn: 0, ket: 'Wangi elegan lokal favorit anak muda, tahan 8 jam' },
+    { id: 'parfum_saff', jenis: 'parfum', nama: 'SAFF & Co. Ostara EDP 30ml', harga: 249000, karisma: 5, naikThn: 0, ket: 'Parfum lokal manis segar cocok harian & kencan' },
     { id: 'parfum_dior', jenis: 'parfum', nama: 'Dior Sauvage EDP 100ml', harga: 2650000, karisma: 16, naikThn: 0, ket: 'Parfum desainer ikonik — tambah daya tarik saat kencan & negosiasi' },
+    { id: 'parfum_chanel', jenis: 'parfum', nama: 'Bleu de Chanel EDP 100ml', harga: 2950000, karisma: 18, naikThn: 0, ket: 'Aroma woody elegan khas eksekutif muda' },
+    { id: 'parfum_ysl', jenis: 'parfum', nama: 'YSL Y Eau de Parfum 100ml', harga: 2550000, karisma: 15, naikThn: 0, ket: 'Segar maskulin modern tahan hingga 12 jam' },
+    { id: 'parfum_jomalone', jenis: 'parfum', nama: 'Jo Malone English Pear & Freesia', harga: 2750000, karisma: 17, naikThn: 0, ket: 'Cologne klasik Inggris lembut & berkelas' },
+    { id: 'parfum_tomford', jenis: 'parfum', nama: 'Tom Ford Oud Wood EDP 100ml', harga: 6450000, karisma: 24, naikThn: 0, ket: 'Aroma kayu oud mewah kelas butik premium' },
+    { id: 'parfum_creed', jenis: 'parfum', nama: 'Creed Aventus EDP 100ml', harga: 6850000, karisma: 26, naikThn: 0, ket: 'Parfum niche legendaris favorit pebisnis dunia' },
+    { id: 'parfum_mfk', jenis: 'parfum', nama: 'MFK Baccarat Rouge 540 Extrait', harga: 8950000, karisma: 30, naikThn: 0.02, ket: 'Wangi mewah ikonik Paris yang langsung dikenali' },
     { id: 'jam_gshock', jenis: 'jam', nama: 'Casio G-Shock GA-2100 Casioak', harga: 1850000, karisma: 8, naikThn: 0.01, ket: 'Tangguh di jalanan hujan/panas, cocok untuk driver & lapangan' },
     { id: 'jam_seiko', jenis: 'jam', nama: 'Seiko Presage Cocktail Time', harga: 6800000, karisma: 15, naikThn: 0.04, ket: 'Automatic Jepang berkelas untuk acara formal & kencan' },
+    { id: 'jam_tissot', jenis: 'jam', nama: 'Tissot PRX Powermatic 80', harga: 11500000, karisma: 18, naikThn: 0.04, ket: 'Swiss automatic 80 jam power reserve · Desain retro-modern' },
+    { id: 'jam_longines', jenis: 'jam', nama: 'Longines HydroConquest Automatic', harga: 28500000, karisma: 22, naikThn: 0.05, ket: 'Diver watch Swiss elegan tahan 300 meter' },
+    { id: 'jam_tagheuer', jenis: 'jam', nama: 'TAG Heuer Carrera Chronograph', harga: 88000000, karisma: 26, naikThn: 0.06, ket: 'Kronograf balap ikonik Swiss' },
     { id: 'jam_omega', jenis: 'jam', nama: 'Omega Speedmaster Moonwatch', harga: 112000000, karisma: 28, naikThn: 0.08, ket: 'Jam tangan mewah Swiss, nilai koleksi naik ~8%/tahun' },
-    { id: 'jam_rolex', jenis: 'jam', nama: 'Rolex Submariner Date Steel', harga: 215000000, karisma: 40, naikThn: 0.11, ket: 'Simbol puncak kesuksesan — nilai pasar sekunder naik ~11%/tahun' }
+    { id: 'jam_rolex', jenis: 'jam', nama: 'Rolex Submariner Date Steel', harga: 215000000, karisma: 40, naikThn: 0.11, ket: 'Simbol puncak kesuksesan — nilai pasar sekunder naik ~11%/tahun' },
+    { id: 'jam_rolex_daytona', jenis: 'jam', nama: 'Rolex Cosmograph Daytona Panda', harga: 485000000, karisma: 52, naikThn: 0.13, ket: 'Rolex paling diburu kolektor · Nilai naik ~13%/tahun' },
+    { id: 'jam_ap', jenis: 'jam', nama: 'Audemars Piguet Royal Oak 41mm', harga: 780000000, karisma: 60, naikThn: 0.14, ket: 'Haute Horlogerie Swiss — nilai naik ~14%/tahun' },
+    { id: 'jam_patek', jenis: 'jam', nama: 'Patek Philippe Nautilus 5711', harga: 1650000000, karisma: 72, naikThn: 0.15, ket: 'Mahakarya jam tangan konglomerat dunia' },
+    { id: 'perhiasan_cincin', jenis: 'jam', nama: 'Frank & Co. Cincin Berlian Solitaire', harga: 24500000, karisma: 20, naikThn: 0.07, ket: 'Berlian bersertifikat GIA · Cocok hadiah atau investasi mewah' },
+    { id: 'perhiasan_kalung', jenis: 'jam', nama: 'The Palace Kalung Emas 24K (25 gr)', harga: 38500000, karisma: 22, naikThn: 0.09, ket: 'Emas murni 24K · Lindung nilai inflasi & tampil elegan' },
+    { id: 'perhiasan_cartier', jenis: 'jam', nama: 'Cartier Love Bracelet 18K Gold', harga: 128000000, karisma: 34, naikThn: 0.08, ket: 'Gelang emas 18K ikonik Paris · Prestise kelas atas' },
+    { id: 'perhiasan_tiffany', jenis: 'jam', nama: 'Tiffany & Co. Victoria Diamond Pendant', harga: 96000000, karisma: 31, naikThn: 0.08, ket: 'Liontin berlian platinum butik mewah New York' }
   ];
   if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(MEWAH_LIST, ['harga'], 'harga'); /* P196: harga ikut tahun game */
 

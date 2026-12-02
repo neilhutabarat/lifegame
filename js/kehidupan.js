@@ -83,8 +83,15 @@
     { id: 'jashujan', nama: 'Jas Hujan Anti-Bocor', harga: 135000, ket: 'Cegah masuk angin & flu saat narik di tengah hujan!' },
     { id: 'holder_hp', nama: 'Holder HP Waterproof', harga: 75000, ket: 'Navigasi Maps lebih aman & cepat saat hujan/panas' },
     { id: 'helm_kyt', nama: 'Helm KYT / INK SNI', harga: 390000, ket: 'Aman dari razia helm & penumpang lebih percaya (+rating)' },
+    { id: 'helm_shoei', nama: 'Helm Shoei X-14 Touring', harga: 8900000, ket: 'Aerodinamika sunyi & ringan khas touring kelas atas' },
     { id: 'helm_arai', nama: 'Helm Arai Full-Face Original', harga: 6500000, ket: 'Perlindungan sultan & gaya maksimal saat Sunmori' },
-    { id: 'box_deliv', nama: 'Box Delivery / Rak Bagasi', harga: 480000, ket: 'Bawa paket/makanan aman dari hujan (+tip order)' }
+    { id: 'sarung_tangan', nama: 'Sarung Tangan Touring Kulit', harga: 245000, ket: 'Tangan tidak pegal & terlindung dari panas matahari' },
+    { id: 'intercom_cardo', nama: 'Intercom Helm Cardo Packtalk', harga: 3250000, ket: 'Komunikasi & GPS suara jernih di dalam helm' },
+    { id: 'box_deliv', nama: 'Box Delivery / Rak Bagasi', harga: 480000, ket: 'Bawa paket/makanan aman dari hujan (+tip order)' },
+    { id: 'dashcam_4k', nama: 'Dashcam Mobil 4K Depan-Belakang', harga: 1650000, ket: 'Rekam perjalanan 24 jam — bukti aman di jalan raya' },
+    { id: 'parfum_mobil', nama: 'Diffuser Parfum Mobil Premium', harga: 185000, ket: 'Kabin mobil selalu wangi segar (+rating GoCar & Travel)' },
+    { id: 'vacuum_mobil', nama: 'Vacuum Cleaner Mini Cordless', harga: 345000, ket: 'Bersihkan jok & karpet mobil kapan saja' },
+    { id: 'pompa_ban', nama: 'Pompa Ban Portable Elektrik', harga: 425000, ket: 'Siaga darurat isi angin motor & mobil di tengah perjalanan' }
   ];
   if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(AKS_DRIVER, ['harga'], 'harga'); /* P196: harga ikut tahun game */
 
