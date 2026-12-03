@@ -1239,6 +1239,115 @@
     return m ? [m] : [];
   }
 
+  /* ==========================================================================
+     P289 (Poin 9 & 10): PORNHUB SIDE-INCOME (Maks $399.78/video, TIDAK PERNAH VIRAL!)
+     - Rekam saat HB biasa (Stand/Tripod sendiri, Kameramen, Istri sbg Kameramen, atau Suami merekam Istri + Partner Pria dgn izin)
+     - Disimpan di Arsip dulu, bisa di-upload ke Pornhub kapan saja!
+     ========================================================================== */
+  var PH_MAKS_USD = 399.78;
+  var PH_MODE_KAMERA = {
+    stand: { id: 'stand', nama: '📷 Tripod / Stand Sendiri', ket: 'Rekam mandiri tanpa bantuan orang lain' },
+    kameramen: { id: 'kameramen', nama: '🎥 Dibantu Kameramen', ket: 'Angle stabil dibantu teman/kru kameramen' },
+    istri_cam: { id: 'istri_cam', nama: '🎥 Pasangan / Istri jadi Kameramen', ket: 'Pasangan membantu merekam sudut terbaik' },
+    suami_rekam_istri: { id: 'suami_rekam_istri', nama: '🎥 Suami Merekam Istri + Partner Pria', ket: 'Konten khusus istri dgn partner pria (wajib sepakat semua pihak)' }
+  };
+
+  function siapkanPh(S) {
+    if (!S) return null;
+    if (!S.pornhub) {
+      S.pornhub = { arsip: [], upload: [], saldoUsd: 0, totalUsd: 0, totalViews: 0 };
+    }
+    S.pornhub.arsip = S.pornhub.arsip || [];
+    S.pornhub.upload = S.pornhub.upload || [];
+    return S.pornhub;
+  }
+
+  function simpanRekamanPh(S, opts) {
+    var ph = siapkanPh(S); if (!ph) return null;
+    var o = opts || {};
+    var mKam = PH_MODE_KAMERA[o.modeKamera] || PH_MODE_KAMERA.stand;
+    var idV = 'ph_' + (S.hari || 0) + '_' + Math.floor(Math.random() * 99999);
+    var rec = {
+      id: idV,
+      judul: o.judul || ('Rekaman ' + (o.partnerNama || 'Berdua') + ' (' + mKam.nama.replace(/^[^\s]+\s/, '') + ')'),
+      partnerNama: o.partnerNama || 'Pasangan',
+      modeKamera: mKam.id,
+      modeNama: mKam.nama,
+      kameramenNama: o.kameramenNama || '',
+      lokasi: o.lokasi || 'Kamar',
+      hariRekam: S.hari || 0,
+      views: 0,
+      usdDiraih: 0,
+      maksUsd: Math.round((85 + Math.random() * (PH_MAKS_USD - 85)) * 100) / 100 /* Selalu <= $399.78! */
+    };
+    ph.arsip.unshift(rec);
+    if (ph.arsip.length > 40) ph.arsip.length = 40;
+    return rec;
+  }
+
+  function uploadVideoPh(S, arsipId) {
+    var ph = siapkanPh(S); if (!ph) return 'Data tidak siap.';
+    var idx = -1;
+    for (var i = 0; i < ph.arsip.length; i++) { if (ph.arsip[i].id === arsipId) { idx = i; break; } }
+    if (idx < 0) return 'Rekaman tidak ditemukan di arsip.';
+    var v = ph.arsip.splice(idx, 1)[0];
+    v.hariUpload = S.hari || 0;
+    /* Tidak pernah viral! Pendapatan awal kecil realistis ($3 - $18), total maksimal $399.78 */
+    var awalUsd = Math.min(v.maksUsd, Math.round((3.2 + Math.random() * 14.5) * 100) / 100);
+    var awalViews = Math.round(awalUsd * 1200);
+    v.usdDiraih = awalUsd;
+    v.views = awalViews;
+    ph.upload.unshift(v);
+    ph.saldoUsd = Math.round(((ph.saldoUsd || 0) + awalUsd) * 100) / 100;
+    ph.totalUsd = Math.round(((ph.totalUsd || 0) + awalUsd) * 100) / 100;
+    ph.totalViews = (ph.totalViews || 0) + awalViews;
+    return { ok: true, teks: '🟠 Video "' + v.judul + '" berhasil di-upload ke Pornhub! (Aman, tidak viral · Pendapatan awal $' + awalUsd.toFixed(2) + ', batas maks $' + v.maksUsd.toFixed(2) + ').' };
+  }
+
+  function gantiHariPh(S) {
+    var ph = S && S.pornhub;
+    if (!ph || !ph.upload || !ph.upload.length) return [];
+    var totTambah = 0;
+    ph.upload.forEach(function (v) {
+      var batasV = Math.min(PH_MAKS_USD, v.maksUsd || PH_MAKS_USD);
+      if ((v.usdDiraih || 0) >= batasV) return;
+      var sisa = batasV - (v.usdDiraih || 0);
+      var harian = Math.min(sisa, Math.round((0.85 + Math.random() * 6.4) * 100) / 100);
+      if (harian > 0) {
+        v.usdDiraih = Math.min(batasV, Math.round(((v.usdDiraih || 0) + harian) * 100) / 100);
+        var vAdd = Math.round(harian * 1150);
+        v.views = (v.views || 0) + vAdd;
+        ph.totalViews = (ph.totalViews || 0) + vAdd;
+        totTambah = Math.round((totTambah + harian) * 100) / 100;
+      }
+    });
+    if (totTambah > 0) {
+      ph.saldoUsd = Math.round(((ph.saldoUsd || 0) + totTambah) * 100) / 100;
+      ph.totalUsd = Math.round(((ph.totalUsd || 0) + totTambah) * 100) / 100;
+    }
+    return [];
+  }
+
+  function tarikSaldoPh(S) {
+    var ph = siapkanPh(S); if (!ph) return 'Data tidak siap.';
+    var usd = Math.round((ph.saldoUsd || 0) * 100) / 100;
+    if (usd < 1) return 'Saldo Pornhub belum cukup untuk ditarik (minimal $1.00).';
+    var rpCair = Math.round(usd * KURS_USD);
+    if (S.bank) S.bank.saldo = (S.bank.saldo || 0) + rpCair;
+    ph.saldoUsd = 0;
+    return { ok: true, teks: '💸 Saldo Pornhub $' + usd.toFixed(2) + ' cair ke rekening bank: +Rp' + rpCair.toLocaleString('id-ID') + '!' };
+  }
+
+  g.KK_PH = {
+    MAKS_USD: PH_MAKS_USD,
+    MODE_KAMERA: PH_MODE_KAMERA,
+    siapkan: siapkanPh,
+    simpanRekaman: simpanRekamanPh,
+    uploadVideo: uploadVideoPh,
+    gantiHari: gantiHariPh,
+    tarikSaldo: tarikSaldoPh
+  };
+
   g.KK_ONLYFANS = {
     KURS_USD: KURS_USD,
     POTONGAN_TARIK: POTONGAN_TARIK,

@@ -7200,15 +7200,25 @@
       var mob = s.mobil || { bentuk: 'mpv', id: 'avanza' };
       gambarBloomLampuRem(vehX - 44, vehY - 14 + goyang, gp);
       cx.save(); cx.translate(vehX, vehY + goyang); cx.scale(1.22, 1.22);
-      gambarMobil(0, 0, mob.bentuk, mob.id, false, st.wheel, gp, !!f.bawaDus, { warnaCat: mob.warnaCat, kotor: mob.kotor || 0, jenisKotor: mob.jenisKotor || '', adaSupir: true, adaPenumpang: (f.kernetN || 0) > 0, kernet: f.kernetN || 0, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain });
+      gambarMobil(0, 0, mob.bentuk, mob.id, false, st.wheel, gp, !!f.bawaDus, { warnaCat: mob.warnaCat, kotor: mob.kotor || 0, jenisKotor: mob.jenisKotor || '', adaSupir: true, adaPenumpang: (f.kernetN || 0) > 0 || !!f.penumpangPasangan, kernet: f.kernetN || 0, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain });
       cx.restore();
+      if (f.penumpangPasangan && f.penumpangPasangan.nama) {
+        kotakBulat(vehX - 58, vehY - 52 + goyang, 116, 17, 6, 'rgba(190,24,93,0.85)');
+        cx.font = '800 8.5px system-ui, sans-serif'; cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+        cx.fillText('❤️ Bersama ' + String(f.penumpangPasangan.nama).slice(0, 14), vehX, vehY - 43.5 + goyang);
+      }
     } else if (kaki) {
       gambarKarakterRumah(vehX, vehY, s.gender === 'cowok' ? 'cowok' : 'cewek', t, { skala: 0.56, jalan: true, baju: s.warnaBaju || '#2b6cb0', tampilan: s.tampilan, label: s.namaPemain || 'Kamu' });
     } else {
       gambarBloomLampuRem(vehX - 18, vehY - 14 + goyang, gp);
       cx.save(); cx.translate(vehX, vehY + 2 + goyang); cx.scale(0.76, 0.76);
-      gambarMotorKu(0, 0, f.kend === 'motor' ? s.motorId : 'beat', { naik: true, jalan: true, warnaCat: f.kend === 'motor' ? s.motorWarna : null, kotor: f.kend === 'motor' ? (s.motorKotor || 0) : 0, jenisKotor: f.kend === 'motor' ? (s.motorJenisKotor || '') : '', baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, bawaDus: !!f.bawaDus, bonceng: (f.kend === 'ojek' || f.kend === 'teman') && !f.bawaDus }, t);
+      gambarMotorKu(0, 0, f.kend === 'motor' ? s.motorId : 'beat', { naik: true, jalan: true, warnaCat: f.kend === 'motor' ? s.motorWarna : null, kotor: f.kend === 'motor' ? (s.motorKotor || 0) : 0, jenisKotor: f.kend === 'motor' ? (s.motorJenisKotor || '') : '', baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, bawaDus: !!f.bawaDus, bonceng: ((f.kend === 'ojek' || f.kend === 'teman') || !!f.penumpangPasangan) && !f.bawaDus }, t);
       cx.restore();
+      if (f.penumpangPasangan && f.penumpangPasangan.nama) {
+        kotakBulat(vehX - 60, vehY - 56 + goyang, 120, 17, 6, 'rgba(190,24,93,0.85)');
+        cx.font = '800 8.5px system-ui, sans-serif'; cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+        cx.fillText('❤️ Bonceng ' + String(f.penumpangPasangan.nama).slice(0, 14), vehX, vehY - 47.5 + goyang);
+      }
     }
     pencahayaanLuar(m, t, jalan, kaki ? null : (isCar ? vehX + 46 : vehX + 28), kaki ? null : (isCar ? vehY - 18 + goyang : vehY - 26 + goyang), !!s.biled);
     gambarCipratanHD(dt || 16);

@@ -1932,13 +1932,93 @@
     return { ok: false, alasan: '📍 ' + x.nama + ' berada di ' + jrk.namaNpc + ', sedangkan kamu di ' + jrk.namaPem + '. Undang dulu via Travel/Pesawat/Kapal sebelum bisa ketemu langsung!' };
   }
 
-  /* HB dengan teman/pacar/mantan: lawan jenis & usia >= 18; butuh hubungan > 70% KECUALI Bar HB 100% */
-  function syaratHb(S, id) {
+  /* P289 (Poin 5 & 6): Teman berkunjung sendiri ke rumah, Berkunjung ke Rumah Teman Bareng Istri & Ajukan Tukar Pasangan! */
+  function cekKunjunganTeman(S) {
+    if (!S || S.tamuRumah || !S.diri || S.diri.posisi !== 'kos') return null;
+    if (S._kunjungHari === S.hari) return null;
+    var jamS = Math.floor(((S.menit || 480) % 1440) / 60);
+    if (jamS < 9 || jamS > 20) return null;
+    var daf = siap(S).filter(function (x) {
+      if (!x || x.livingTogether || x.sakitSampai) return false;
+      if ((x.hubungan || 0) < 55) return false;
+      var jrk = infoJarakTeman(S, x);
+      return jrk && jrk.samaKota;
+    });
+    if (!daf.length || Math.random() >= 0.08) return null;
+    S._kunjungHari = S.hari;
+    var x = daf[Math.floor(Math.random() * daf.length)];
+    var bawaPas = !!(x.menikah || x.menikahDenganId || x.pasanganNama);
+    S.tamuRumah = {
+      id: x.id, npcId: x.npcId || null, nama: x.nama, gender: x.gender, peran: x.peran,
+      usia: usiaTeman(S, x), hari: S.hari, sampaiJam: ((S.menit || 540) % 1440) + 180,
+      tampilan: x.tampilan || null, berkunjungSendiri: true,
+      bawaPasangan: bawaPas, pasanganNama: x.pasanganNama || (x.gender === 'cowok' ? 'Istrinya' : 'Suaminya')
+    };
+    return '🚪 Tok tok! ' + x.nama + (bawaPas ? (' bersama pasangannya (' + S.tamuRumah.pasanganNama + ')') : '') + ' datang berkunjung main ke rumahmu tanpa perlu diundang!';
+  }
+
+  function kunjungiRumahTeman(S, id, ajakIstri) {
+    var x = cari(S, id);
+    if (!x) return 'Kontak tidak ditemukan.';
+    var jrk = infoJarakTeman(S, x);
+    if (!jrk.samaKota) return '📍 ' + x.nama + ' tinggal di ' + jrk.namaNpc + ', beda kota denganmu (' + jrk.namaPem + ').';
+    var ps = ajakIstri && g.KK_DIRI && g.KK_DIRI.daftarPasangan ? g.KK_DIRI.daftarPasangan(S).filter(function (p) { return !(p.ldr && p.ldr.aktif) && !p.sakit; })[0] : null;
+    if (ajakIstri && !ps) return 'Tidak ada istri/pasangan di rumah yang bisa diajak berkunjung saat ini.';
+    var kotaPem = (g.KK_DIRI && g.KK_DIRI.kabDi) ? g.KK_DIRI.kabDi(S) : (S.kota || 'pontianak');
+    x.ketemuLangsung = { hari: S.hari || 0, kota: kotaPem, jam: (S.menit || 480) % 1440, diRumahTeman: true };
+    x.hubungan = Math.min(100, (x.hubungan || 50) + 7);
+    if (ps) { ps.bahagia = Math.min(100, (ps.bahagia || 75) + 8); ps.perasaan = Math.min(100, (ps.perasaan || 70) + 6); }
+    var menikahT = !!(x.menikah || x.menikahDenganId || x.pasanganNama);
+    return {
+      ok: true,
+      menit: 75,
+      pasangan: ps,
+      teman: x,
+      teks: '🏡 Kamu' + (ps ? (' bersama ' + ps.nama) : '') + ' berkunjung silaturahmi ke rumah ' + x.nama + (menikahT ? (' & pasangannya (' + (x.pasanganNama || 'Pasangan') + ')') : '') + '! Hubungan +7%' + (ps ? ', Bahagia ' + ps.nama + ' +8%.' : '.')
+    };
+  }
+
+  function ajukanTukarPasangan(S, temanId, pakaiKondom) {
+    var x = cari(S, temanId);
+    if (!x) return 'Teman tidak ditemukan.';
+    var menikahT = !!(x.menikah || x.menikahDenganId || x.pasanganNama);
+    if (!menikahT) return x.nama + ' belum menikah — tukar pasangan hanya bisa diajukan ke teman yang sudah menikah.';
+    var bkf = bisaKetemuFisik(S, x);
+    if (!bkf.ok) return bkf.alasan;
+    var ps = g.KK_DIRI && g.KK_DIRI.daftarPasangan ? g.KK_DIRI.daftarPasangan(S).filter(function (p) { return !(p.ldr && p.ldr.aktif) && !p.sakit; })[0] : null;
+    if (!ps) return 'Kamu harus punya pasangan sah di rumah dulu untuk mengajukan tukar pasangan.';
+    if (!(ps.izinHbGrup && ps.izinHbGrup.tukarPasangan)) {
+      ps.bahagia = Math.max(0, (ps.bahagia || 80) - 18);
+      return '😡 ' + ps.nama + ' MARAH! Kamu belum minta persetujuannya untuk Tukar Pasangan (Bahagia −18%). Diskusikan & minta izin dulu di menu Keluarga → Pasangan!';
+    }
+    if ((x.hubungan || 0) < 65 && (x.hb || 0) < 90) {
+      return '😅 ' + x.nama + ' & pasangannya masih canggung menolak tawaran tukar pasangan (butuh Hubungan ≥65% atau Bar HB tinggi).';
+    }
+    var namaPasT = x.pasanganNama || (x.gender === 'cowok' ? 'Istri ' + x.nama : 'Suami ' + x.nama);
+    var gPem = (S.profil && S.profil.gender) || 'cowok';
+    var gPasT = x.gender === 'cowok' ? 'cewek' : 'cowok';
+    if (S.diri) { S.diri.hb = 0; S.diri.stamina = Math.max(100, (g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100)); }
+    ps.hb = ps.peran === 'istri' ? 51 : 0; ps.bahagia = 100; ps.perasaan = Math.min(100, (ps.perasaan || 75) + 15); ps.hariHbTerakhir = S.hari || 0;
+    x.hb = 0; x.hubungan = Math.min(100, (x.hubungan || 70) + 12); x.pernahHb = (x.pernahHb || 0) + 1;
+    return {
+      ok: true,
+      menit: 110,
+      partnerUtamaNama: gPasT !== gPem ? namaPasT : x.nama,
+      partnerGender: gPem === 'cowok' ? 'cewek' : 'cowok',
+      pasanganNama: ps.nama,
+      temanNama: x.nama,
+      pasanganTemanNama: namaPasT,
+      teks: '🔥💞 Tukar Pasangan (Swinging) disepakati! Kamu bersama ' + (gPasT !== gPem ? namaPasT : x.nama) + ', sementara ' + ps.nama + ' bersama ' + (x.gender !== ps.gender ? x.nama : namaPasT) + '. Semua pihak puas & hubungan makin akrab!'
+    };
+  }
+
+  /* HB dengan teman/pacar/mantan: lawan jenis & usia >= 18; atau sesama jenis jika diundang khusus untuk istri (untukIstri=true)! */
+  function syaratHb(S, id, untukIstri) {
     var x = cari(S, id); if (!x) return 'Tidak ditemukan.';
     var bkf = bisaKetemuFisik(S, x);
     if (!bkf.ok) return bkf.alasan;
     var gPem = (S.profil && S.profil.gender) || 'cowok';
-    if (x.gender === gPem) return 'HB hanya bisa dilakukan dengan lawan jenis.';
+    if (!untukIstri && x.gender === gPem) return 'HB hanya bisa dilakukan dengan lawan jenis.';
     if (usiaTeman(S, x) < 18) return x.nama + ' masih di bawah 18 tahun.';
     if ((x.hb || 0) < 100 && x.hubungan <= MIN_HB) return 'Hubungan dengan ' + x.nama + ' baru ' + Math.round(x.hubungan) + '%. Butuh di atas ' + MIN_HB + '% (atau Bar HB 100%).';
     return x;
@@ -1948,7 +2028,7 @@
     daftarMeet: daftarMeet, segarkanMeet: segarkanMeet, sapaMeet: sapaMeet, tambahDariMeet: tambahDariMeet,
     tambah: tambah, tembak: tembak, infoPdkt: infoPdkt, tambahPdkt: tambahPdkt, punyaPacar: punyaPacar, ubahPeran: ubahPeran, ubahNama: ubahNama, ubahTtl: ubahTtl, hapus: hapus, interaksi: interaksi, tambahMantan: tambahMantan,
     isiKarakterBawaan: isiKarakterBawaan, lepasPacarNpc: lepasPacarNpc, validasiPasanganNpc: validasiPasanganNpc, gantiHari: gantiHari,
-    undangKeRumah: undangKeRumah, pulangkanTamu: pulangkanTamu, ajakKetemu: ajakKetemu, infoJarakTeman: infoJarakTeman, bisaKetemuFisik: bisaKetemuFisik, toggleBiayaiKos: toggleBiayaiKos,
+    undangKeRumah: undangKeRumah, pulangkanTamu: pulangkanTamu, ajakKetemu: ajakKetemu, cekKunjunganTeman: cekKunjunganTeman, kunjungiRumahTeman: kunjungiRumahTeman, ajukanTukarPasangan: ajukanTukarPasangan, infoJarakTeman: infoJarakTeman, bisaKetemuFisik: bisaKetemuFisik, toggleBiayaiKos: toggleBiayaiKos,
     beriUcapanUltah: beriUcapanUltah, jengukTemanSakit: jengukTemanSakit, hadiriNikahTeman: hadiriNikahTeman,
     terapkanPascaHbTeman: terapkanPascaHbTeman, cekHadiahDariDekat: cekHadiahDariDekat, cekMintaJajan: cekMintaJajan, terimaHadiahMasuk: terimaHadiahMasuk, cekBantuanSahabat: cekBantuanSahabat,
     catatRiwayatHbNpc: catatRiwayatHbNpc, catatSesiHbPartner: catatSesiHbPartner, sinkronPartnerKeluarga: sinkronPartnerKeluarga,
