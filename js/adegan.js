@@ -3827,7 +3827,7 @@
   function kepalaV(x, y, r, jenis, rot, tpCustom) {
     gambarKepalaPotret(x, y, r, jenis, tpCustom, { rot: rot || 0, merem: true, tanpaLeher: false });
   }
-  var HB_JUDUL = { metime: 'Me time', ciuman: 'Ciuman hangat', foreplay: 'Foreplay romantis', kamar: 'Malam hangat berdua', sofa: 'Berdua di depan TV', hotel: 'Kamar hotel', mandi: 'Berdua di balik uap', pelukan: 'Pelukan hangat', balkon: 'Angin malam di balkon' };
+  var HB_JUDUL = { metime: 'Me time', ciuman: 'Ciuman hangat', foreplay: 'Foreplay romantis', kamar: 'Malam hangat berdua', sofa: 'Berdua di depan TV', tv: 'Berdua di depan TV', hotel: 'Kamar hotel', mandi: 'Berdua di balik uap', pelukan: 'Pelukan hangat', balkon: 'Angin malam di balkon', pantai: 'Romantis di tepi pantai malam', mobil: 'Berdua di dalam mobil', villa: 'Villa Puncak & jacuzzi hangat', rooftop: 'Rooftop penthouse malam', bioskop: 'Kursi VIP bioskop berdua' };
   /* adegan HB sinematik: latar berbeda tiap varian, kedua karakter hanya terlihat dari bahu ke atas, bagian bawah tertutup selimut atau kaca buram */
   /* P84 (Fase C): Sensor mosaic blur kotak ala The Sims untuk adegan kamar mandi / WC */
   function gambarSensorSims(x, y, w, h, t) {
@@ -3951,6 +3951,11 @@
     else if (v === 'mandi') { gr.addColorStop(0, '#6b8fa0'); gr.addColorStop(1, '#a9c4cf'); }
     else if (v === 'pelukan') { gr.addColorStop(0, '#ff9a6a'); gr.addColorStop(1, '#6a3a6e'); }
     else if (v === 'balkon') { gr.addColorStop(0, '#0b1230'); gr.addColorStop(1, '#2a2f5a'); }
+    else if (v === 'pantai') { gr.addColorStop(0, '#091a33'); gr.addColorStop(0.58, '#17375e'); gr.addColorStop(1, '#c2a472'); }
+    else if (v === 'mobil') { gr.addColorStop(0, '#0f172a'); gr.addColorStop(0.55, '#1e293b'); gr.addColorStop(1, '#090d16'); }
+    else if (v === 'villa') { gr.addColorStop(0, '#122620'); gr.addColorStop(0.58, '#1f4238'); gr.addColorStop(1, '#2d5a4c'); }
+    else if (v === 'rooftop') { gr.addColorStop(0, '#090d24'); gr.addColorStop(0.55, '#1e1b4b'); gr.addColorStop(1, '#312e81'); }
+    else if (v === 'bioskop') { gr.addColorStop(0, '#14080e'); gr.addColorStop(0.55, '#2b0d1a'); gr.addColorStop(1, '#12060b'); }
     else { gr.addColorStop(0, '#2b1a2a'); gr.addColorStop(1, '#4a2a38'); }
     cx.fillStyle = gr; cx.fillRect(0, 0, W, H);
     if (isOfCam) {
@@ -4019,9 +4024,58 @@
       kotak(166, 344, 28, 8, '#334155'); kotakBulat(82, 352, 196, 16, 4, '#5c4033');
     }
     if (v === 'balkon') { for (var st = 0; st < 26; st++) { cx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(t / 700 + st)); bulat((st * 53) % W, 40 + (st * 29) % 200, 1.4, '#fff'); } cx.globalAlpha = 1; bulat(290, 90, 22, '#fff3c4'); }
+    if (v === 'pantai') {
+      /* Bulan purnama, pantulan ombak laut malam & api unggun hangat */
+      bulat(292, 130, 24, '#fef3c7');
+      kotak(0, cy - 30, W, 56, '#0c4a6e');
+      for (var om = 0; om < 6; om++) {
+        var ox = 30 + om * 56 + Math.sin(t / 480 + om) * 10;
+        kotak(ox, cy - 16 + (om % 3) * 14, 34, 2.5, 'rgba(224,242,254,0.45)');
+      }
+      /* Api unggun kecil hangat di sisi kanan */
+      bulat(308, cy + 88, 12 + Math.sin(t / 120) * 2, '#f97316');
+      bulat(308, cy + 84, 7 + Math.cos(t / 110) * 1.5, '#fde047');
+    }
+    if (v === 'mobil') {
+      /* Kabin belakang mobil privat + jendela kaca berembun dgn bokeh lampu kota malam */
+      kotakBulat(24, cy - 118, W - 48, 136, 18, '#1e293b');
+      kotakBulat(36, cy - 108, W - 72, 92, 12, '#0f172a');
+      for (var bkM = 0; bkM < 10; bkM++) {
+        cx.globalAlpha = 0.35 + 0.25 * Math.sin(t / 500 + bkM);
+        bulat(54 + bkM * 28, cy - 84 + (bkM % 3) * 22, 6 + (bkM % 2) * 3, bkM % 2 ? '#fde047' : '#38bdf8');
+      }
+      cx.globalAlpha = 1;
+      kotak(36, cy - 108, W - 72, 92, 'rgba(203,213,225,0.14)'); /* embun tipis kaca */
+    }
+    if (v === 'villa') {
+      /* Pegunungan Puncak berkabut + lampu taman hangat + kolam jacuzzi berbusa */
+      bukitLatar(cy + 10, 88, '#16332b', 0, 95, 2);
+      for (var lv = 0; lv < 5; lv++) {
+        bulat(48 + lv * 66, cy - 76, 4.5, '#fef08a');
+      }
+      kotakBulat(38, cy + 48, W - 76, 68, 16, '#0ea5e9');
+      for (var bv = 0; bv < 12; bv++) bulat(58 + bv * 22, cy + 54 + Math.sin(t / 350 + bv) * 2.5, 9, 'rgba(255,255,255,0.72)');
+    }
+    if (v === 'rooftop') {
+      /* Skyline gedung pencakar langit malam berkilau + lilin romantis */
+      for (var rt = 0; rt < 9; rt++) {
+        var rth = 64 + ((rt * 43) % 92);
+        kotak(12 + rt * 38, cy + 32 - rth, 30, rth, '#0f172a');
+        cx.fillStyle = 'rgba(253,224,71,0.55)';
+        for (var rwy = cy + 20 - rth; rwy < cy + 20; rwy += 10) kotak(17 + rt * 38, rwy, 4, 4, 'rgba(253,224,71,0.55)');
+      }
+      bulat(52, cy + 88, 6, '#fde047'); bulat(308, cy + 88, 6, '#fde047');
+    }
+    if (v === 'bioskop') {
+      /* Layar lebar bioskop menyala + cahaya proyektor */
+      var flBio = 0.52 + Math.abs(Math.sin(t / 310)) * 0.28;
+      kotakBulat(36, cy - 118, W - 72, 86, 6, 'rgba(147,197,253,' + flBio.toFixed(2) + ')');
+      kotak(42, cy - 112, W - 84, 74, 'rgba(244,114,182,0.18)');
+      kotakBulat(28, cy + 28, W - 56, 86, 14, '#7f1d1d');
+    }
     if (v === 'pelukan') { cx.fillStyle = 'rgba(40,20,50,.85)'; for (var gd = 0; gd < 9; gd++) cx.fillRect(gd * 42 - 10, 300 - ((gd * 37) % 90), 30, 200); }
-    /* karakter & selimut: tiap lokasi punya properti & suasana berbeda (kasur kamar, kursi sofa ruang tamu, depan TV, hotel, kamar mandi, balkon) */
-    var isRanjang = v === 'kamar' || v === 'hotel' || v === 'sofa' || v === 'tv' || v === 'foreplay';
+    /* karakter & selimut: tiap lokasi punya properti & suasana berbeda */
+    var isRanjang = v === 'kamar' || v === 'hotel' || v === 'sofa' || v === 'tv' || v === 'foreplay' || v === 'pantai' || v === 'mobil' || v === 'villa' || v === 'rooftop' || v === 'bioskop';
     var isForeplayIntro = v === 'foreplay' || !!(A.isLong && u < 0.30);
     var g2 = Math.sin(t / 210 + 1.1) * 6;
     var rr = (v === 'pelukan' || v === 'ciuman') ? 30 : 27;
@@ -7203,15 +7257,14 @@
         cx.beginPath(); cx.rect(92, yTanah - 110, 120, 88); cx.clip();
         gambarKepalaPotret(152, yTanah - 48 + goy * 0.5, 21, s.gender || 'cewek', tpMandi, { tanpaLeher: false, baju: kulitM });
         cx.restore();
-        /* Sensor blur Sims di bagian tengah tubuh */
-        gambarSensorSims(122, yTanah - 14, 72, 34, t);
+        /* P278: Tanpa kotak blur — busa sabun tebal & lembut menutupi permukaan bathtub secara natural */
         /* Bathtub porselen */
         kotakBulat(64, yTanah - 16, 232, 74, 28, '#ffffff');
         cx.strokeStyle = '#cbd5e1'; cx.lineWidth = 2.5; cx.strokeRect(70, yTanah - 12, 220, 62);
-        /* Busa sabun gelembung mengapung */
-        for (var bs = 0; bs < 14; bs++) {
-          var bx = 86 + bs * 14, by = yTanah - 16 + Math.sin(t / 450 + bs) * 3;
-          bulat(bx, by, 9 + (bs % 3) * 3, 'rgba(255,255,255,.92)');
+        /* Busa sabun gelembung mengapung tebal & natural */
+        for (var bs = 0; bs < 16; bs++) {
+          var bx = 80 + bs * 13, by = yTanah - 18 + Math.sin(t / 450 + bs) * 3;
+          bulat(bx, by, 11 + (bs % 3) * 3.5, 'rgba(255,255,255,.96)');
         }
         /* Uap hangat naik */
         for (var up = 0; up < 5; up++) {
@@ -7219,7 +7272,7 @@
           bulat(100 + up * 42 + Math.sin(t / 400 + up) * 8, uy, 11, 'rgba(255,255,255,.22)');
         }
       } else {
-        /* Avatar berdiri: kaki s/d paha atas, bahu, lengan, kepala (rambut di-clip rapi di atas bahu agar tubuh tidak tertutup rambut!), sensor blur Sims */
+        /* P278: Tanpa kotak blur — avatar berdiri bersih dengan handuk mandi rapi & busa sabun natural */
         var cxP = W / 2, yKakiM = yTanah + 62;
         /* Kaki sampai paha atas (terlihat jelas) */
         kotakBulat(cxP - 17, yKakiM - 56, 13, 56, 6, kulitM);
@@ -7231,13 +7284,18 @@
         cx.beginPath(); cx.moveTo(cxP + 20, yKakiM - 102); cx.lineTo(cxP + 36, yKakiM - 84 - ayunTgn); cx.stroke();
         /* Bahu & dada atas (terlihat jelas) */
         kotakBulat(cxP - 22, yKakiM - 112, 44, 24, 10, kulitM);
+        /* Handuk mandi lembut warna pastel/putih melilit rapi (gantikan kotak blur!) */
+        var wrnHanduk = (s.gender === 'cewek') ? '#f9a8d4' : '#38bdf8';
+        kotakBulat(cxP - 23, yKakiM - 98, 46, 52, 8, wrnHanduk);
+        kotak(cxP - 23, yKakiM - 95, 46, 4, 'rgba(255,255,255,0.55)');
+        /* Busa sabun segar di bahu & sekitar */
+        bulat(cxP - 16, yKakiM - 106, 6, 'rgba(255,255,255,0.88)');
+        bulat(cxP + 15, yKakiM - 104, 5.5, 'rgba(255,255,255,0.88)');
         /* Kepala avatar asli (di-clip tepat di batas bahu agar rambut panjang tidak menutupi badan) */
         cx.save();
         cx.beginPath(); cx.rect(cxP - 44, yKakiM - 195, 88, 86); cx.clip();
         gambarKepalaPotret(cxP, yKakiM - 134 + goy * 0.4, 20, s.gender || 'cewek', tpMandi, { tanpaLeher: false, baju: kulitM });
         cx.restore();
-        /* Sensor blur kotak ala The Sims menutupi dada hingga bokong */
-        gambarSensorSims(cxP - 28, yKakiM - 98, 56, 56, t);
 
         if (tipeM === 'shower') {
           /* Shower modern + pancuran air berkilau */
@@ -7280,22 +7338,27 @@
         kotakBulat(cxW - 38, yBaseW - 92, 24, 56, 6, '#ffffff');
         kotakBulat(cxW - 34, yBaseW - 44, 62, 44, 12, '#ffffff');
         cx.strokeStyle = '#94a3b8'; cx.lineWidth = 2; cx.strokeRect(cxW - 38, yBaseW - 92, 24, 56);
-        /* Avatar duduk memakai atasan asli, kaki tampak, bagian vital bawah di-blur ala Sims */
+        /* P278: Tanpa kotak blur — avatar duduk rapi memakai atasan & celana + pegang HP santai */
         kotakBulat(cxW - 14, yBaseW - 98, 36, 46, 10, bajuP);
-        kotakBulat(cxW + 8, yBaseW - 52, 14, 52, 6, kulitW);
+        kotakBulat(cxW - 12, yBaseW - 56, 34, 22, 7, '#334155');
+        kotakBulat(cxW + 8, yBaseW - 50, 14, 50, 6, kulitW);
+        /* Tangan pegang HP saat di WC duduk */
+        cx.strokeStyle = kulitW; cx.lineWidth = 6; cx.lineCap = 'round';
+        cx.beginPath(); cx.moveTo(cxW + 10, yBaseW - 84); cx.lineTo(cxW + 30, yBaseW - 70); cx.stroke();
+        kotakBulat(cxW + 28, yBaseW - 82, 10, 16, 2, '#1e293b');
+        kotak(cxW + 30, yBaseW - 80, 6, 12, '#38bdf8');
         gambarKepalaPotret(cxW + 4, yBaseW - 118 + Math.sin(t / 600) * 1.2, 20, s.gender || 'cewek', tpP, { tanpaLeher: false, baju: bajuP });
-        gambarSensorSims(cxW - 22, yBaseW - 60, 44, 28, t);
       } else {
         /* Kloset jongkok keramik Indonesia + bak air */
         kotakBulat(250, yTanah - 10, 86, 68, 8, '#0284c7');
         kotakBulat(258, yTanah - 4, 70, 18, 4, '#7dd3fc');
         kotakBulat(cxW - 32, yBaseW - 12, 64, 16, 6, '#ffffff');
-        /* Avatar jongkok memakai atasan asli, kaki jongkok, bagian vital bawah di-blur ala Sims */
+        /* P278: Tanpa kotak blur — avatar jongkok natural memakai atasan & bawahan rapi */
         kotakBulat(cxW - 18, yBaseW - 76, 36, 42, 10, bajuP);
-        kotakBulat(cxW - 24, yBaseW - 36, 14, 34, 6, kulitW);
-        kotakBulat(cxW + 10, yBaseW - 36, 14, 34, 6, kulitW);
+        kotakBulat(cxW - 16, yBaseW - 40, 32, 18, 6, '#334155');
+        kotakBulat(cxW - 24, yBaseW - 34, 14, 32, 6, kulitW);
+        kotakBulat(cxW + 10, yBaseW - 34, 14, 32, 6, kulitW);
         gambarKepalaPotret(cxW, yBaseW - 96 + Math.sin(t / 550) * 1.2, 20, s.gender || 'cewek', tpP, { tanpaLeher: false, baju: bajuP });
-        gambarSensorSims(cxW - 22, yBaseW - 44, 44, 28, t);
       }
     } else if (A.jenis === 'onlyfans') {
       /* P257 (Poin 10): Studio Kreator OnlyFans 4K Neon — Ring Light, Kamera DSLR REC, Efek Privasi Wajah (Blur/Topeng/Tanpa Wajah/Full), Solo atau Partner! */

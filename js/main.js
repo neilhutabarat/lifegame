@@ -8086,7 +8086,12 @@
     { id: 'balkon', nama: 'Balkon Malam', varian: 'balkon', biaya: 0, diRumah: true, ket: 'Gratis, angin malam berdua' },
     { id: 'melati', nama: 'Penginapan Melati', varian: 'hotel', biaya: 50000, diRumah: false, ket: 'Privat di luar rumah · Rp50.000' },
     { id: 'hotel3', nama: 'Hotel Bintang 3', varian: 'hotel', biaya: 350000, diRumah: false, ket: 'Nyaman & privat · Rp350.000' },
-    { id: 'hotel5', nama: 'Hotel Bintang 5 Mewah', varian: 'hotel', biaya: 1200000, diRumah: false, ket: 'Mewah & romantis · Rp1.200.000' }
+    { id: 'hotel5', nama: 'Hotel Bintang 5 Mewah', varian: 'hotel', biaya: 1200000, diRumah: false, ket: 'Mewah & romantis · Rp1.200.000' },
+    { id: 'mobil', nama: '🚗 Dalam Mobil Parkiran Sepi', varian: 'mobil', biaya: 0, diRumah: false, ket: 'Gratis, kaca berembun dgn lampu kota malam' },
+    { id: 'pantai', nama: '🏖️ Tepi Pantai Malam', varian: 'pantai', biaya: 150000, diRumah: false, ket: 'Bulan purnama, ombak & api unggun hangat · Rp150.000' },
+    { id: 'bioskop', nama: '🎬 Kursi VIP Bioskop', varian: 'bioskop', biaya: 220000, diRumah: false, ket: 'Kursi couple belakang di layar lebar · Rp220.000' },
+    { id: 'villa', nama: '🏡 Villa Puncak & Jacuzzi', varian: 'villa', biaya: 850000, diRumah: false, ket: 'Pegunungan berkabut & jacuzzi hangat · Rp850.000' },
+    { id: 'rooftop', nama: '🏙️ Rooftop Penthouse Malam', varian: 'rooftop', biaya: 1500000, diRumah: false, ket: 'Pemandangan gedung kota malam & lilin · Rp1.500.000' }
   ];
   if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(LOKASI_HB, ['biaya'], 'harga'); /* P196: harga ikut tahun game */
   var LOK_KAMAR_INAP = { id: 'kamarinap', nama: 'Kamar Penginapan', varian: 'hotel', biaya: 0, diRumah: false, ket: 'Kamar penginapan dinas' };
