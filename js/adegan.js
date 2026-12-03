@@ -1573,7 +1573,19 @@
     });
   }
   function gambarKepalaPotret(x, y, r, gender, tp, opts) {
+    opts = opts || {};
+    if (opts.tanpaClip) {
+      gambarKepalaMini(cx, x, y, r, gender, tp, opts);
+      return;
+    }
+    /* P276: Clip otomatis tepat di garis leher/bahu agar rambut panjang TIDAK PERNAH menutupi tubuh di scene WC/berak, mandi, tidur, me-time, kerja, & HB */
+    var batasBawah = opts.batasBawah != null ? opts.batasBawah : (r * 1.22);
+    cx.save();
+    cx.beginPath();
+    cx.rect(x - r * 2.2, y - r * 2.4, r * 4.4, r * 2.4 + batasBawah);
+    cx.clip();
     gambarKepalaMini(cx, x, y, r, gender, tp, opts);
+    cx.restore();
   }
   function _gambarKepalaPotretLegacy(x, y, r, gender, tp, opts) {
     opts = opts || {};
@@ -3540,8 +3552,29 @@
     cx.restore();
   }
   /* adegan ciuman bibir romantis profil samping */
-  /* P254: Kepala Profil Samping 100% Mengikuti Avatar Utama (warna kulit, warna & model rambut / 12 hijab, kacamata, kumis/jenggot, & usia!) */
+  /* P276: Semua adegan HB (ciuman, foreplay, ranjang, hotel, sofa, tv, mandi, pelukan, balkon, OnlyFans) kini memakai KARAKTER ASLI pemain & pasangan (gambarKepalaPotret), bukan karakter profil lama! */
   function gambarKepalaProfilAnime(x, y, sk, isBoy, dir, rot, tp, usia) {
+    var gnd = isBoy ? 'cowok' : 'cewek';
+    var tpAsli = tampilanPakai(tp, '', gnd, false) || {};
+    var rKep = Math.max(12, 13.8 * (sk || 1.25));
+    cx.save();
+    cx.translate(x, y);
+    if (rot) cx.rotate(rot);
+    if (dir < 0) cx.scale(-1, 1);
+    gambarKepalaPotret(0, 0, rKep, gnd, tpAsli, {
+      merem: true,
+      tanpaLeher: true,
+      usia: usia != null ? usia : (tpAsli.usia != null ? tpAsli.usia : 24),
+      baju: tpAsli.kulitHex || '#fdeee4',
+      batasBawah: rKep * 1.15
+    });
+    /* Rona pipi hangat romantis di atas wajah karakter asli */
+    cx.fillStyle = 'rgba(244,114,182,0.22)';
+    cx.beginPath(); cx.ellipse(-rKep * 0.42, rKep * 0.22, rKep * 0.22, rKep * 0.12, 0, 0, Math.PI * 2); cx.fill();
+    cx.beginPath(); cx.ellipse(rKep * 0.42, rKep * 0.22, rKep * 0.22, rKep * 0.12, 0, 0, Math.PI * 2); cx.fill();
+    cx.restore();
+  }
+  function _gambarKepalaProfilAnimeLegacy(x, y, sk, isBoy, dir, rot, tp, usia) {
     var INK = '#3b2826';
     var ED = g.KK_KARAKTER_ED;
     tp = tampilanPakai(tp, '', isBoy ? 'cowok' : 'cewek', false) || {};
