@@ -796,4 +796,56 @@
     if (DAMPAK_RUMAH[b.id]) b.dampak = DAMPAK_RUMAH[b.id];
     else if (!b.dampak) b.dampak = '✨ ' + (b.ket || 'Meningkatkan kenyamanan & nilai properti rumah');
   });
+
+  /* P271 (Tahap 2): Lengkapi Agen Motor Bekas & Mobil Bekas dengan KESELURUHAN model rilis + helper filter tahun rilis ketat */
+  N.sudahRilis = function (item, thn, bln) {
+    if (!item) return true;
+    var rT = +(item.tahunRilis || (Array.isArray(item.tahun) ? item.tahun[0] : item.tahun) || 2019);
+    var rB = +(item.bulanRilis || 1);
+    return rT < thn || (rT === thn && rB <= (bln || 12));
+  };
+  var adaMtrB = {};
+  (N.motorBekas || []).forEach(function (x) { adaMtrB[x.id] = 1; adaMtrB[String(x.id).replace(/-bekas$/, '')] = 1; });
+  N.motorBekas = N.motorBekas || [];
+  (N.motor || []).forEach(function (m) {
+    if (adaMtrB[m.id]) return;
+    adaMtrB[m.id] = 1;
+    var thM = m.tahun || 2020;
+    N.motorBekas.push({
+      id: m.id,
+      nama: m.nama + ' (bekas)',
+      tahun: [thM, Math.max(thM, 2028)],
+      bulanRilis: m.bulanRilis || 1,
+      min: Math.round((m.harga * 0.52) / 100000) * 100000,
+      maks: Math.round((m.harga * 0.78) / 100000) * 100000,
+      kml: m.kml || 45,
+      bbm: m.bbm || 'pertalite',
+      tangki: m.tangki || 4.5,
+      jarakPenuh: m.jarakPenuh || 0,
+      kelas: m.kelas || 'harian'
+    });
+  });
+  var adaMblB = {};
+  (N.mobilBekas || []).forEach(function (x) { adaMblB[x.id] = 1; adaMblB[String(x.id).replace(/-bekas$/, '')] = 1; });
+  N.mobilBekas = N.mobilBekas || [];
+  (N.mobil || []).forEach(function (c) {
+    if (adaMblB[c.id]) return;
+    adaMblB[c.id] = 1;
+    var thC = c.tahun || 2020;
+    N.mobilBekas.push({
+      id: c.id,
+      nama: c.nama + ' (bekas)',
+      tahun: [thC, Math.max(thC, 2028)],
+      bulanRilis: c.bulanRilis || 1,
+      min: Math.round((c.harga * 0.54) / 500000) * 500000,
+      maks: Math.round((c.harga * 0.80) / 500000) * 500000,
+      kml: c.kml || 12,
+      bbm: c.bbm || 'pertalite',
+      tangki: c.tangki || 45,
+      kursi: c.kursi || 5,
+      muat: c.muat || 0,
+      bentuk: c.bentuk || 'mpv',
+      kelas: c.kelas || 'keluarga'
+    });
+  });
 })(typeof window !== 'undefined' ? window : this);

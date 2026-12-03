@@ -366,20 +366,27 @@
 
   function pasanganPemain(S) {
     var list = [], seen = {};
+    var gPem = (S.profil && S.profil.gender) || 'cowok';
     function pushItem(id, nama, gender, status, tampilan, usia) {
-      var k = String(id || nama).toLowerCase();
+      if (gender && gender === gPem) return; /* Sesama jenis bukan pasangan asmara */
+      var k = String(nama || id).toLowerCase();
       if (seen[k]) return;
       seen[k] = 1;
-      list.push({ id: id, nama: nama, gender: gender || 'cewek', status: status, tampilan: tampilan || null, usia: usia || 24 });
+      list.push({ id: id, nama: nama, gender: gender || (gPem === 'cowok' ? 'cewek' : 'cowok'), status: status, tampilan: tampilan || null, usia: usia || 24 });
     }
     (S.keluarga || []).forEach(function (kl) {
-      if (kl && (kl.peran === 'istri' || kl.peran === 'suami' || kl.peran === 'pasangan' || kl.livingTogether || kl.peran === 'serumah')) {
-        pushItem(kl.temanId || kl.id, kl.nama, kl.gender, kl.peran === 'istri' || kl.peran === 'suami' ? 'Pasangan Sah' : 'Living Together', kl.tampilan, kl.usia);
+      if (!kl || kl.peran === 'anak' || kl.peran === 'teman_rumah') return;
+      var isPasSah = kl.peran === 'istri' || kl.peran === 'suami' || kl.peran === 'pasangan';
+      var isSerumahLawan = (kl.peran === 'serumah' || kl.livingTogether) && kl.gender !== gPem;
+      if (isPasSah || isSerumahLawan) {
+        pushItem(kl.temanId || kl.id, kl.nama, kl.gender, isPasSah ? 'Pasangan Sah' : 'Living Together', kl.tampilan, kl.usia);
       }
     });
     (S.teman || []).forEach(function (tm) {
-      if (tm && (tm.peran === 'pacar' || tm.livingTogether || tm.menikah)) {
-        pushItem(tm.id, tm.nama, tm.gender, tm.menikah ? 'Pasangan Sah' : tm.livingTogether ? 'Living Together' : 'Pacar', tm.tampilan, tm.usia);
+      if (!tm || tm.gender === gPem) return;
+      /* P271: Hanya pacar pemain atau livingTogether lawan jenis (BUKAN tm.menikah karena itu teman yang menikah dgn NPC lain!) */
+      if (tm.peran === 'pacar' || tm.livingTogether) {
+        pushItem(tm.id, tm.nama, tm.gender, tm.livingTogether ? 'Living Together' : 'Pacar', tm.tampilan, tm.usia);
       }
     });
     return list;

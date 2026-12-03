@@ -217,15 +217,21 @@
     return true;
   }
   function bekasBaru(S) {
-    var unit = [], thnKini = KAL.tgl(S.hari).y, pool = N.motorBekas.filter(function (x) { return !x.tahun || x.tahun[0] <= thnKini; }), dipakai = {};
-    if (!pool.length) pool = N.motorBekas.slice();
-    /* selalu tampilkan 10 unit motor bekas beragam agar pilihan luas (termasuk minimal 2 motor terjangkau <12jt) */
+    var tK = KAL.tgl(S.hari), thnKini = tK.y, blnKini = tK.m;
+    var unit = [], pool = N.motorBekas.filter(function (x) {
+      var th0 = x.tahun ? x.tahun[0] : 2019;
+      var bl0 = x.bulanRilis || 1;
+      return th0 < thnKini || (th0 === thnKini && bl0 <= blnKini);
+    }), dipakai = {};
+    if (!pool.length) { S.pasarBekas = { minggu: Math.floor(S.hari / 7), unit: [] }; return; }
+    /* P271: Tampilkan hingga 18 unit motor bekas beragam dari seluruh model yg sudah rilis */
     var murah = pool.filter(function (x) { return x.min <= 7e6; });
-    for (var i = 0; i < 10; i++) {
+    var batas = Math.min(18, pool.length);
+    for (var i = 0; i < batas; i++) {
       var calon = i < 2 && murah.length ? murah[i % murah.length] : pool[Math.floor(Math.random() * pool.length)];
-      if (calon.jarang && Math.random() > calon.jarang) calon = pool[Math.floor(Math.random() * Math.min(10, pool.length))];
+      if (calon.jarang && Math.random() > calon.jarang) calon = pool[Math.floor(Math.random() * Math.min(12, pool.length))];
       var coba = 0;
-      while (dipakai[calon.id] && coba++ < 8) calon = pool[Math.floor(Math.random() * pool.length)];
+      while (dipakai[calon.id] && coba++ < 20) calon = pool[Math.floor(Math.random() * pool.length)];
       dipakai[calon.id] = true;
       var thnMaks = Math.min(calon.tahun[1], thnKini), thnMin = Math.min(calon.tahun[0], thnMaks);
       var tahun = thnMin + Math.floor(Math.random() * (thnMaks - thnMin + 1));

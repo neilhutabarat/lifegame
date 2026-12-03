@@ -1480,15 +1480,12 @@
     } else if (tabB === 'redeem') {
       var rdUsed = S.redeemDipakai || {};
       var daftarRd = Object.keys(rdUsed);
-      html += '<div class="kartu-item" style="margin-bottom:10px"><div style="width:100%"><b>🎁 Tukarkan Kode Redeem</b>' +
-        '<small style="display:block;margin:3px 0 8px">Masukkan kode redeem resmi untuk klaim uang cash langsung ke dompet atau bonus lainnya (1× per save).</small>' +
+      html += '<div class="kartu-item" style="margin-bottom:10px"><div style="width:100%"><b>🎁 Tukarkan Kode</b>' +
+        '<small style="display:block;margin:3px 0 8px">Masukkan kode khusus jika kamu memilikinya.</small>' +
         '<div style="display:flex;gap:6px;align-items:center">' +
-          '<input id="in-kode-redeem" class="input-teks" type="text" maxlength="24" placeholder="Ketik kode (misal: CASH350JT)" style="flex:1;text-transform:uppercase;font-weight:800">' +
+          '<input id="in-kode-redeem" class="input-teks" type="text" maxlength="24" placeholder="Masukkan kode..." style="flex:1;text-transform:uppercase;font-weight:800">' +
           '<button type="button" class="chip-tombol pilih" data-aksi="klaimRedeem:1">🎁 Klaim</button>' +
         '</div>' +
-        '<small style="display:block;margin-top:8px;color:#0f766e;font-weight:700">💡 Kode aktif saat ini: <b>CASH350JT</b> (Cash Rp350jt) · <b>PUTIH1X</b> (Pemutihan Cicilan & SLIK 1×)</small>' +
-        (!S.pemutihanSekaliDipakai && (S.kreditBuruk || (S.kur && S.kur.tunggakan > 0) || (S.kk && S.kk.denda > 0) || (S.paylater && S.paylater.denda > 0))
-          ? '<div style="margin-top:8px"><button type="button" class="chip-tombol pilih" data-aksi="klaimRedeem:PUTIH1X">✨ Pemutihan Cicilan & SLIK (1× Gratis)</button></div>' : '') +
         '</div></div>' +
         (daftarRd.length ? '<h3 class="subjudul">✅ Kode Sudah Diklaim</h3><ul class="daftar angka">' + daftarRd.map(function (kd) { return baris('<b>' + esc(kd) + '</b>', 'Sudah dipakai ✓'); }).join('') + '</ul>' : '');
     } else {
@@ -3382,14 +3379,15 @@
     return h;
   }
   function layarDealerMotor() {
-    var kls = app.kelasMotor || 'harian', tM = KAL.tgl(S.hari), thnM = tM.y, blnM = tM.m;
+    var kls = app.kelasMotor || 'semua', tM = KAL.tgl(S.hari), thnM = tM.y, blnM = tM.m;
     var blnNm = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     var listMotor = N.motor.filter(function (x) {
       var th = x.tahun || 2020, bl = x.bulanRilis || 1;
-      return (x.kelas || 'harian') === kls && (th < thnM || (th === thnM && bl <= blnM));
+      var rilisOk = th < thnM || (th === thnM && bl <= blnM);
+      return rilisOk && (kls === 'semua' || (x.kelas || 'harian') === kls);
     });
-    return kepalaSub('🏍️ Agen Resmi Motor', 'Unit Baru OTR ' + thnM + ' · ' + listMotor.length + ' model rilis', 'otomotif') +
-      segTab('kelasMotor', [['harian', 'Harian'], ['sport', 'Sport'], ['moge', 'Moge'], ['listrik', '⚡ Listrik']], kls) + pesanApp() +
+    return kepalaSub('🏍️ Agen Resmi Motor', 'Katalog Lengkap OTR ' + thnM + ' · ' + listMotor.length + ' model rilis', 'otomotif') +
+      segTab('kelasMotor', [['semua', '📋 Semua'], ['harian', 'Harian'], ['sport', 'Sport'], ['moge', 'Moge'], ['listrik', '⚡ Listrik']], kls) + pesanApp() +
       (listMotor.length ? '<div class="grid-2">' + listMotor.map(function (x) {
         var spek = x.bbm === 'listrik' ? ('EV ' + x.jarakPenuh + ' km') : (x.kml + ' km/L · ' + N.bbm.nama[x.bbm]);
         var dpMin = Math.round(x.harga * 0.1 / 100000) * 100000;
@@ -3404,16 +3402,17 @@
       }).join('') + '</div>' : '<p class="catatan">Belum ada model baru di kelas ini pada ' + (blnNm[blnM - 1] || '') + ' ' + thnM + '. Cek kelas lain atau tunggu tanggal rilis resmi.</p>');
   }
   function layarDealerMobil() {
-    var km2 = app.kelasMobil || 'keluarga', tC = KAL.tgl(S.hari), thnC = tC.y, blnC = tC.m;
+    var km2 = app.kelasMobil || 'semua', tC = KAL.tgl(S.hari), thnC = tC.y, blnC = tC.m;
     var blnNm = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     var listMobil = N.mobil.filter(function (x) {
       var th = x.tahun || 2020, bl = x.bulanRilis || 1;
       var akh = x.akhir; /* P221: model yang sudah berhenti dijual (mis. Jazz RS sejak Mar 2021) */
       if (akh && (thnC > akh[0] || (thnC === akh[0] && blnC >= akh[1]))) return false;
-      return x.kelas === km2 && (th < thnC || (th === thnC && bl <= blnC));
+      var rilisOk = th < thnC || (th === thnC && bl <= blnC);
+      return rilisOk && (km2 === 'semua' || x.kelas === km2);
     });
-    return kepalaSub('🚗 Agen Resmi Mobil', 'Unit Baru OTR ' + thnC + ' · ' + listMobil.length + ' model rilis', 'otomotif') +
-      segTab('kelasMobil', [['pikap', 'Pikap'], ['keluarga', 'Keluarga'], ['mewah', 'Mewah'], ['sultan', 'Sultan']], km2) + pesanApp() +
+    return kepalaSub('🚗 Agen Resmi Mobil', 'Katalog Lengkap OTR ' + thnC + ' · ' + listMobil.length + ' model rilis', 'otomotif') +
+      segTab('kelasMobil', [['semua', '📋 Semua'], ['pikap', 'Pikap'], ['keluarga', 'Keluarga'], ['mewah', 'Mewah'], ['sultan', 'Sultan']], km2) + pesanApp() +
       (listMobil.length ? '<div class="grid-2">' + listMobil.map(function (x) {
         var pnpM = x.bentuk === 'pikap' ? 0 : Math.max(0, (x.kursi || (N.bisnisMobil && N.bisnisMobil.kapasitas[x.bentuk]) || 5) - 1);
         var tag = x.bbm === 'listrik' ? ('EV ' + x.tangki + ' kWh') : (N.bbm.nama[x.bbm] + ' · ' + x.tangki + 'L');
@@ -4085,7 +4084,11 @@
     var tKiniHp = KAL.tgl(S.hari), thnKini = tKiniHp.y, blnKini = tKiniHp.m;
 
     if (menuT === 'utama') {
-      var cntTabLap = N.daftarGadget.filter(function (g) { return g.jenis !== 'hp'; }).length;
+      var cntTabLap = N.daftarGadget.filter(function (g) {
+        if (g.jenis === 'hp') return false;
+        var rT = +(g.tahunRilis || g.tahun || 2020), rB = +(g.bulanRilis || 1);
+        return rT < thnKini || (rT === thnKini && rB <= blnKini);
+      }).length;
       var cntChg = (N.daftarCharger || []).length;
       var cntPb = (N.daftarPowerBank || []).length;
       var cntRmh = (N.barangRumah || []).length;
@@ -4164,8 +4167,7 @@
         var semuaMerek = N.daftarGadget.filter(function (g) { return g.jenis === 'hp' && !g.hanyaSecond && DIRI.merekHpResmi && DIRI.merekHpResmi(g) === hpSub; })
           .sort(function (a, b) { return ((a.tahunRilis || 2020) - (b.tahunRilis || 2020)) || ((a.bulanRilis || 1) - (b.bulanRilis || 1)); });
         if (semuaMerek.length && +(semuaMerek[0].tahunRilis || 2020) > thnKini) {
-          var firstG = semuaMerek[0];
-          infoDebut = '<b>' + esc(brObj.nama) + '</b> baru debut resmi di Indonesia pada <b>' + (BLN_SINGKAT_ID[(firstG.bulanRilis || 1) - 1] || 'Jan') + ' ' + firstG.tahunRilis + '</b> (' + esc(firstG.seriNama || firstG.nama) + ').';
+          infoDebut = '<b>' + esc(brObj.nama) + '</b> belum merilis unit resmi di Indonesia pada tahun <b>' + thnKini + '</b>. Cek lagi di tahun-tahun mendatang.';
         } else {
           infoDebut = 'Belum ada rilisan <b>' + esc(brObj.nama) + '</b> pada filter tahun ini. Coba cek tab <b>📦 Tahun Lalu (' + (thnKini - 1) + ')</b> atau <b>📋 Semua Seri</b> di atas.';
         }
@@ -4465,9 +4467,9 @@
     var efHp = DIRI.efekHp ? DIRI.efekHp(S) : { kontenBonus: 0, prestise: 0, label: 'Standar' };
     var popW = (window.KK_WILAYAH && window.KK_WILAYAH.pendudukWilayah) ? window.KK_WILAYAH.formatPenduduk(window.KK_WILAYAH.pendudukWilayah(S)) : '685rb';
     var totFol = (so.ig || 0) + (so.threads || 0) + (so.x || 0) + (so.fb || 0) + (so.tiktok || 0);
-    var warnaPlat = { ig: 'linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045)', threads: 'linear-gradient(135deg,#111,#334155)', x: 'linear-gradient(135deg,#0f172a,#1e293b)', fb: 'linear-gradient(135deg,#1877f2,#0d47a1)' };
-    var labelPlat = { ig: 'Instagram', threads: 'Threads', x: 'X (Twitter)', fb: 'Facebook' };
-    var folPlat = { ig: so.ig || 0, threads: so.threads || 0, x: so.x || 0, fb: so.fb || 0 };
+    var warnaPlat = { ig: 'linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045)', tiktok: 'linear-gradient(135deg,#0f172a,#fe2c55,#25f4ee)', threads: 'linear-gradient(135deg,#111,#334155)', x: 'linear-gradient(135deg,#0f172a,#1e293b)', fb: 'linear-gradient(135deg,#1877f2,#0d47a1)' };
+    var labelPlat = { ig: 'Instagram', tiktok: 'TikTok', threads: 'Threads', x: 'X (Twitter)', fb: 'Facebook' };
+    var folPlat = { ig: so.ig || 0, tiktok: so.tiktok || 0, threads: so.threads || 0, x: so.x || 0, fb: so.fb || 0 };
     var listPlat = (NPC && NPC.SOSMED_LIST) || [
       { id: 'ig', nama: 'Instagram', ikon: '📸', tipe: 'foto', ket: 'Posting foto unik' },
       { id: 'threads', nama: 'Threads', ikon: '🧵', tipe: 'teks', ket: 'Tulis utas harian' },
@@ -4514,6 +4516,53 @@
         '<div class="chip-baris"><button type="button" class="chip-tombol pilih" data-aksi="postNyata:ig">📸 Posting (' + listPilF.length + ' Foto) ke Instagram</button>' +
         '<button type="button" class="chip-tombol" data-aksi="klaimEndorse:1">💸 Klaim Endorse</button>' +
         (EKO ? '<button type="button" class="chip-tombol" data-aksi="klarifikasi:1">📹 Klarifikasi (Rep ' + ((S.eko && S.eko.reputasi) || 68) + ')</button>' : '') + '</div></div>';
+    } else if (smTab === 'tiktok' && NPC && NPC.siapkanTikTok) {
+      var tt = NPC.siapkanTikTok(S);
+      var lvTt = tt.tiktokLive && tt.tiktokLive.aktif ? tt.tiktokLive : null;
+      var gPemTt = (S.profil && S.profil.gender) || 'cowok';
+      var usiaPemTt = KAL.usia(S.hari, S.profil && S.profil.tglLahir);
+      html += '<div class="kartu-item" style="margin-bottom:8px;justify-content:space-between;align-items:center"><div><b>💎 Saldo Diamond TikTok LIVE: ' + rupiah(tt.tiktokSaldoRp || 0) + '</b><small>Rate nyata: 1 koin ≈ Rp250 (potongan TikTok 50% → Rp125/koin) · Min. tarik Rp50rb</small></div>' +
+        '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="ttTarikKoin:1"' + ((tt.tiktokSaldoRp || 0) < 50000 ? ' disabled' : '') + '>💸 Tarik</button></div></div>';
+      if (lvTt) {
+        html += '<div class="kartu-pesanan" style="padding:10px;border-radius:14px;background:linear-gradient(135deg,#111827,#be123c);color:#fff;margin-bottom:10px">' +
+          '<small>🔴 SEDANG TIKTOK LIVE · ' + lvTt.viewers.toLocaleString('id-ID') + ' Penonton · ❤️ ' + lvTt.likes.toLocaleString('id-ID') + '</small>' +
+          '<b style="display:block;margin:2px 0 6px">🎁 Gift Sesi Ini: ' + lvTt.koinTotal.toLocaleString('id-ID') + ' Koin (' + rupiah(lvTt.bersihRp) + ' bersih) · +' + lvTt.folBaru + ' Fol</b>' +
+          '<div style="max-height:130px;overflow-y:auto;background:rgba(0,0,0,.35);border-radius:8px;padding:6px;margin-bottom:8px;font-size:11.5px;display:flex;flex-direction:column;gap:4px">' +
+          lvTt.chat.slice(-8).map(function (c) {
+            return '<div><b style="color:' + (c.isGift ? '#facc15' : c.isHost ? '#38bdf8' : '#f472b6') + '">' + esc(c.user) + ':</b> ' + esc(c.msg) + '</div>';
+          }).join('') + '</div>' +
+          '<div class="chip-baris"><button type="button" class="chip-tombol pilih" data-aksi="ttLiveAksi:sapa">👋 Sapa</button>' +
+          '<button type="button" class="chip-tombol pilih" data-aksi="ttLiveAksi:joget">💃 Joget Live</button>' +
+          '<button type="button" class="chip-tombol pilih" data-aksi="ttLiveAksi:battle">⚔️ PK Battle</button>' +
+          '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="ttLiveStop:1">⏹️ Akhiri Live</button></div></div>';
+      } else {
+        html += '<div class="kartu-pesanan" style="padding:10px;border-radius:14px;background:rgba(15,23,42,.06);margin-bottom:10px">' +
+          '<b>🎵 Rekam Video Joget & Live Streaming TikTok</b>' +
+          '<small style="display:block;margin:2px 0 6px">Setiap video joget otomatis berganti pakaian, pose & thumbnail karakter yang unik!</small>' +
+          '<input id="in-tt-teks" class="input-teks" type="text" maxlength="140" placeholder="Tulis caption video joget (opsional)..." style="margin-bottom:6px">' +
+          '<div class="chip-baris"><button type="button" class="chip-tombol pilih" data-aksi="ttPostJoget:1">💃 Posting Video Joget (−10⚡)</button>' +
+          '<button type="button" class="chip-tombol pilih" style="background:#fe2c55;color:#fff" data-aksi="ttLiveMulai:1">🔴 Mulai TikTok LIVE</button>' +
+          '<button type="button" class="chip-tombol" data-aksi="klaimEndorse:1">💸 Klaim Endorse</button></div></div>';
+      }
+      html += '<h3 class="subjudul">🎞️ Galeri Video Joget TikTok (' + tt.tiktokVideos.length + ')</h3>';
+      if (!tt.tiktokVideos.length) {
+        html += '<p class="catatan">Belum ada video joget TikTok. Klik <b>💃 Posting Video Joget</b> di atas untuk membuat video pertamamu!</p>';
+      } else {
+        html += '<div class="grid-2">' + tt.tiktokVideos.slice(0, 12).map(function (v) {
+          var bg1 = (v.bg && v.bg[0]) || '#0f172a', bg2 = (v.bg && v.bg[1]) || '#fe2c55';
+          var tpV = S.profil && S.profil.tampilan ? Object.assign({}, S.profil.tampilan, { warnaBaju: v.warnaBaju }) : null;
+          return '<div class="kartu-item" style="flex-direction:column;align-items:stretch;padding:6px">' +
+            '<div style="height:132px;border-radius:10px;background:linear-gradient(145deg,' + bg1 + ',' + bg2 + ');position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;margin-bottom:6px;color:#fff">' +
+              fotoWajah('tt-th-' + v.id, 66, 'rgba(255,255,255,.55)', S.namaPemain || 'Kamu', gPemTt, usiaPemTt, 'pemain', tpV, v.warnaBaju) +
+              '<span style="margin-top:4px;font-size:10px;font-weight:800;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:99px">' + esc(v.pose) + ' ' + esc(v.outfit) + '</span>' +
+              (v.fyp ? '<span style="position:absolute;top:5px;left:5px;background:#facc15;color:#111;font-size:9px;font-weight:900;padding:1px 5px;border-radius:4px">🔥 FYP</span>' : '') +
+              '<span style="position:absolute;bottom:4px;right:6px;font-size:9.5px;font-weight:800;text-shadow:0 1px 2px #000">▶ ' + (v.views || 0).toLocaleString('id-ID') + '</span>' +
+            '</div>' +
+            '<b style="font-size:11.5px">' + esc(v.judul) + '</b>' +
+            '<small>❤️ ' + (v.likes || 0).toLocaleString('id-ID') + ' · 💬 ' + (v.comments || 0).toLocaleString('id-ID') + ' · +' + (v.folBaru || 0) + ' fol</small></div>';
+        }).join('') + '</div>';
+      }
+      return html;
     } else {
       html += '<div class="kartu-pesanan" style="padding:10px;border-radius:14px;background:rgba(15,23,42,.05);margin-bottom:10px">' +
         '<b>✍️ Tulis Postingan di ' + esc(labelPlat[smTab]) + '</b>' +
@@ -6207,6 +6256,20 @@
         } else hasilAksi(rpn);
       }
     }
+    else if (nama === 'ttPostJoget' && NPC && NPC.postTikTokJoget) {
+      var ckTt = DIRI.pakaiKuota(S, 0.045);
+      if (ckTt !== true) { hasilAksi(ckTt); }
+      else {
+        var inpTt = $('in-tt-teks') ? $('in-tt-teks').value : '';
+        var rTt = NPC.postTikTokJoget(S, inpTt);
+        if (rTt && rTt.ok) { if (S.fase === 'buka') lompatWaktu(20); else S.menit += 20; hasilAksi(true, rTt.teks); }
+        else hasilAksi(rTt);
+      }
+    }
+    else if (nama === 'ttLiveMulai' && NPC && NPC.mulaiLiveTikTok) { var rTm = NPC.mulaiLiveTikTok(S); hasilAksi(rTm && rTm.ok ? true : rTm, rTm && rTm.ok ? rTm.teks : ''); }
+    else if (nama === 'ttLiveAksi' && NPC && NPC.aksiLiveTikTok) { var rTa2 = NPC.aksiLiveTikTok(S, nilai); if (rTa2 && rTa2.ok) { if (S.fase === 'buka') lompatWaktu(15); else S.menit += 15; } hasilAksi(rTa2 && rTa2.ok ? true : rTa2, rTa2 && rTa2.ok ? rTa2.teks : ''); }
+    else if (nama === 'ttLiveStop' && NPC && NPC.akhiriLiveTikTok) { var rTs = NPC.akhiriLiveTikTok(S); hasilAksi(rTs && rTs.ok ? true : rTs, rTs && rTs.ok ? rTs.teks : ''); }
+    else if (nama === 'ttTarikKoin' && NPC && NPC.tarikKoinTikTok) { var rTk = NPC.tarikKoinTikTok(S); hasilAksi(rTk && rTk.ok ? true : rTk, rTk && rTk.ok ? rTk.teks : ''); }
     else if (nama === 'kenalanSosmed' && NPC) {
       var npcK = NPC.byId(nilai);
       var rks = npcK ? NPC.tambahkanNpcJadiTeman(S, npcK, 'sosmed') : 'Profil tidak ditemukan.';
@@ -6788,32 +6851,27 @@
     else if (nama === 'bukaRedeem') { app.bankTab = 'redeem'; app.pesan = ''; return bukaHP('bank'); }
     else if (nama === 'klaimRedeem') {
       var kdIn = (($('in-kode-redeem') && $('in-kode-redeem').value) || nilai || '').trim().toUpperCase();
-      if (!kdIn || kdIn === '1') { hasilAksi('Masukkan kode redeem terlebih dahulu.'); return bukaHP('bank'); }
+      if (!kdIn || kdIn === '1') { hasilAksi('Masukkan kode terlebih dahulu.'); return bukaHP('bank'); }
       S.redeemDipakai = S.redeemDipakai || {};
-      if (S.redeemDipakai[kdIn]) { hasilAksi('Kode "' + kdIn + '" sudah pernah diklaim di save ini.'); return bukaHP('bank'); }
       var KODE_REDEEM = {
-        CASH350JT: { jenis: 'cash', jumlah: 350000000, ket: '🎉 Kode Redeem CASH350JT berhasil! Uang cash +Rp350.000.000 masuk ke dompet!' },
-        BONUS100JT: { jenis: 'cash', jumlah: 100000000, ket: '🎉 Kode Redeem BONUS100JT berhasil! Uang cash +Rp100.000.000 masuk ke dompet!' },
-        STAMINA100: { jenis: 'stamina', ket: '⚡ Kode Redeem STAMINA100 berhasil! Stamina & kesehatan pulih 100%!' },
+        CASHX100JT: { jenis: 'cash', jumlah: 100000000, unlimited: true, aktif: true, ket: '🎉 Kode CASHX100JT berhasil! Uang cash +Rp100.000.000 masuk ke dompet!' },
         PUTIH1X: { jenis: 'putih' },
         OFOWN234: { jenis: 'onlyfans_owner', ket: '🔓💙 Kode Owner OFOWN234 berhasil! APK OnlyFans & Studio sekarang terbuka di beranda HP-mu.' }
       };
       var rd = KODE_REDEEM[kdIn];
-      if (!rd) { hasilAksi('Kode redeem "' + kdIn + '" tidak valid atau sudah kedaluwarsa.'); return bukaHP('bank'); }
+      if (!rd || rd.aktif === false) { hasilAksi('Kode "' + kdIn + '" tidak valid atau sudah dinonaktifkan.'); return bukaHP('bank'); }
+      if (!rd.unlimited && S.redeemDipakai[kdIn]) { hasilAksi('Kode "' + kdIn + '" sudah pernah diklaim di save ini.'); return bukaHP('bank'); }
       if (rd.jenis === 'putih') {
         var rPt = UANG && UANG.pemutihanCicilan ? UANG.pemutihanCicilan(S) : 'Gagal memproses pemutihan.';
         if (rPt && rPt.ok) { S.redeemDipakai[kdIn] = S.hari || 1; hasilAksi(true, rPt.teks); }
         else { hasilAksi(rPt); return bukaHP('bank'); }
       } else {
-        S.redeemDipakai[kdIn] = S.hari || 1;
+        if (!rd.unlimited) S.redeemDipakai[kdIn] = S.hari || 1;
         if (rd.jenis === 'onlyfans_owner') {
           S.onlyfansOwner = true;
         } else if (rd.jenis === 'cash') {
-          if (UANG && UANG.tambahDompet) UANG.tambahDompet(S, rd.jumlah, 'Kode Redeem ' + kdIn);
+          if (UANG && UANG.tambahDompet) UANG.tambahDompet(S, rd.jumlah, 'Kode Khusus ' + kdIn);
           else { S.uang = S.uang || {}; S.uang.dompet = (S.uang.dompet || 0) + rd.jumlah; }
-        } else if (rd.jenis === 'stamina' && S.diri) {
-          S.diri.stamina = KK_STAMINA_MAKS ? KK_STAMINA_MAKS(S) : 100;
-          S.diri.kesehatan = 100;
         }
         hasilAksi(true, rd.ket);
       }
@@ -8150,6 +8208,13 @@
           sikapPasca: isRisky ? 'mau_gratis' : sikapPasca
         });
         if (resBf && resBf.kabar && resBf.kabar.length) kabarBf = kabarBf.concat(resBf.kabar);
+        /* P271: Saat HB di OnlyFans bersama teman/pasangan, catat juga ke statistik pernahHb & riwayatHb teman/pasangan tsb! */
+        if ((H.sumber === 'onlyfans' || H.sumber === 'ph_singapore') && TEMAN && TEMAN.catatSesiHbPartner) {
+          var targetT = (S.teman || []).filter(function (t) { return t && (t.id === psR.id || (t.nama && psR.nama && t.nama.toLowerCase() === psR.nama.toLowerCase())); })[0];
+          var targetK = (S.keluarga || []).filter(function (k) { return k && (k.id === psR.id || k.temanId === psR.id || (k.nama && psR.nama && k.nama.toLowerCase() === psR.nama.toLowerCase())); })[0];
+          if (targetK) TEMAN.catatSesiHbPartner(S, targetK, { adaForeplay: true, pakaiKondom: !!H.pakaiKondom });
+          else if (targetT) TEMAN.catatSesiHbPartner(S, targetT, { adaForeplay: true, pakaiKondom: !!H.pakaiKondom });
+        }
       });
     }
     if (H.malam) besok(H.bangun);
@@ -8164,9 +8229,12 @@
       ? (S.teman || []).filter(function (x) { return x.id === targetId; })[0]
       : (S.keluarga || []).filter(function (x) { return x.id === targetId; })[0];
     if (!target) return toast('Penerima tidak ditemukan.', 2000);
-    var balikApp = targetJenis === 'teman' ? 'teman' : 'keluarga', thnHad = KAL.tgl(S.hari).y;
+    var balikApp = targetJenis === 'teman' ? 'teman' : 'keluarga', tHad = KAL.tgl(S.hari), thnHad = tHad.y, blnHad = tHad.m;
     var hKat = app.hadiahKat || 'semua';
-    var semuaHad = (DIRI.KATALOG_HADIAH || []).filter(function (it) { return (it.tahun || 2023) <= thnHad && (!it.sampai || it.sampai >= thnHad); });
+    var semuaHad = (DIRI.KATALOG_HADIAH || []).filter(function (it) {
+      var thI = +(it.tahun || 2020), blI = +(it.bulanRilis || 1);
+      return (thI < thnHad || (thI === thnHad && blI <= blnHad)) && (!it.sampai || it.sampai >= thnHad);
+    });
     var katsH = [['semua', 'Semua']];
     semuaHad.forEach(function (it) { if (!katsH.some(function (k) { return k[0] === it.kat; })) katsH.push([it.kat, it.kat]); });
     var listHad = semuaHad.filter(function (it) { return hKat === 'semua' || it.kat === hKat; });

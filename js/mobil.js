@@ -81,13 +81,16 @@
     return S;
   }
   function bekasBaru(S) {
-    var thnKini = KAL.tgl(S.hari || 0).y;
-    var pool = (N.mobilBekas || []).filter(function (x) { return !x.tahun || x.tahun[0] <= thnKini; }), unit = [], dipakai = {};
-    if (!pool.length) pool = (N.mobilBekas || []).slice();
+    var tK = KAL.tgl(S.hari || 0), thnKini = tK.y, blnKini = tK.m;
+    var pool = (N.mobilBekas || []).filter(function (x) {
+      var th0 = x.tahun ? x.tahun[0] : 2019;
+      var bl0 = x.bulanRilis || 1;
+      return th0 < thnKini || (th0 === thnKini && bl0 <= blnKini);
+    }), unit = [], dipakai = {};
     if (!pool.length) { S.pasarMobilBekas = { minggu: Math.floor((S.hari || 0) / 7), unit: [] }; return; }
-    for (var i = 0; i < Math.min(8, pool.length); i++) {
+    for (var i = 0; i < Math.min(16, pool.length); i++) {
       var b = pool[Math.floor(Math.random() * pool.length)], coba = 0;
-      while (dipakai[b.id] && coba++ < 10) b = pool[Math.floor(Math.random() * pool.length)];
+      while (dipakai[b.id] && coba++ < 20) b = pool[Math.floor(Math.random() * pool.length)];
       dipakai[b.id] = true;
       var thnMaks = Math.min(b.tahun[1], thnKini), thnMin = Math.min(b.tahun[0], thnMaks);
       var tahun = thnMin + Math.floor(Math.random() * (thnMaks - thnMin + 1));

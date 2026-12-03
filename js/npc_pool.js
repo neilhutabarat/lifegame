@@ -466,24 +466,208 @@
      ========================================================================== */
   var SOSMED_LIST = [
     { id: 'ig', nama: 'Instagram', ikon: '📸', tipe: 'foto', ket: 'Posting foto unik (4 pilihan selalu baru), Reels, & kenalan lewat DM/komentar' },
+    { id: 'tiktok', nama: 'TikTok', ikon: '🎵', tipe: 'video', ket: 'Posting video joget (thumbnail karakter beda pakaian) & Live Streaming Gift realistis' },
     { id: 'threads', nama: 'Threads', ikon: '🧵', tipe: 'teks', ket: 'Tulis utas harian, cerita kerja, & balas komentar warga' },
     { id: 'x', nama: 'X (Twitter)', ikon: '𝕏', tipe: 'teks', ket: 'Tulis tweet bebas, bahas tren kota, & tambah teman baru' },
     { id: 'fb', nama: 'Facebook', ikon: '📘', tipe: 'teks', ket: 'Update status, grup warga kota, & kabar teman' }
   ];
+
+  /* P271 (Tahap 3): 12 gaya joget & pakaian unik untuk setiap thumbnail video TikTok */
+  var GAYA_JOGET_TT = [
+    { id: 'tt_jedag', judul: 'Jedag-Jedug Viral FYP', outfit: 'Hoodie Streetwear', warnaBaju: '#ef4444', bg: ['#1e1b4b', '#be123c'], pose: '✌️', tag: '#fyp #jedagjedug' },
+    { id: 'tt_kpop', judul: 'Dance Challenge K-Pop', outfit: 'Crop Top Neon', warnaBaju: '#ec4899', bg: ['#312e81', '#db2777'], pose: '💃', tag: '#dancechallenge #kpop' },
+    { id: 'tt_koplo', judul: 'Joget Dangdut Koplo Santai', outfit: 'Kemeja Oversize', warnaBaju: '#0ea5e9', bg: ['#0f172a', '#0369a1'], pose: '🕺', tag: '#koplo #joget' },
+    { id: 'tt_hiphop', judul: 'Freestyle Hip-Hop Urban', outfit: 'Jaket Bomber Hitam', warnaBaju: '#334155', bg: ['#18181b', '#f59e0b'], pose: '🔥', tag: '#freestyle #urban' },
+    { id: 'tt_transisi', judul: 'Transisi Outfit OOTD', outfit: 'Blazer Chic Cream', warnaBaju: '#d97706', bg: ['#451a03', '#b45309'], pose: '✨', tag: '#ootd #transisi' },
+    { id: 'tt_retro', judul: 'Joget Lagu 90an Nostalgia', outfit: 'Jersey Retro 90s', warnaBaju: '#10b981', bg: ['#064e3b', '#059669'], pose: '📼', tag: '#nostalgia #retro' },
+    { id: 'tt_kebaya', judul: 'Tari Tradisional Modern', outfit: 'Kebaya / Batik Modern', warnaBaju: '#7c3aed', bg: ['#2e1065', '#9333ea'], pose: '🌺', tag: '#budaya #batik' },
+    { id: 'tt_sporty', judul: 'Cardio Dance Workout', outfit: 'Sporty Gym Set', warnaBaju: '#06b6d4', bg: ['#083344', '#0891b2'], pose: '⚡', tag: '#workout #sehat' },
+    { id: 'tt_denim', judul: 'Slowmo Senja Estetik', outfit: 'Jaket Denim Vintage', warnaBaju: '#2563eb', bg: ['#1e3a8a', '#f97316'], pose: '🌅', tag: '#estetik #senja' },
+    { id: 'tt_cafe', judul: 'Joget Santai di Kafe', outfit: 'Kaos Polos Earth Tone', warnaBaju: '#78716c', bg: ['#292524', '#a8a29e'], pose: '☕', tag: '#ngopi #santai' },
+    { id: 'tt_neon', judul: 'Shuffle Dance Malam', outfit: 'Varsity Neon Purple', warnaBaju: '#a855f7', bg: ['#09090b', '#7e22ce'], pose: '🎆', tag: '#shuffle #malam' },
+    { id: 'tt_piyama', judul: 'Joget Gabut Sebelum Tidur', outfit: 'Piyama Pastel', warnaBaju: '#f472b6', bg: ['#4a044e', '#ec4899'], pose: '🌙', tag: '#gabut #fyp' }
+  ];
+
+  function siapkanTikTok(S) {
+    S.dunia = S.dunia || {};
+    S.dunia.sosmed = S.dunia.sosmed || { ig: 0, threads: 0, x: 0, fb: 0, tiktok: 0 };
+    var sm = S.dunia.sosmed;
+    if (typeof sm.tiktok !== 'number') sm.tiktok = 0;
+    if (!Array.isArray(sm.tiktokVideos)) sm.tiktokVideos = [];
+    if (typeof sm.tiktokSaldoRp !== 'number') sm.tiktokSaldoRp = 0;
+    if (typeof sm.tiktokTotalCairRp !== 'number') sm.tiktokTotalCairRp = 0;
+    if (typeof sm.tiktokSeq !== 'number') sm.tiktokSeq = 0;
+    return sm;
+  }
+
+  function postTikTokJoget(S, captionKustom) {
+    if (S.diri && S.diri.sakit) return 'Kamu sedang sakit! Istirahat & berobat dulu sebelum bikin video joget.';
+    if (S.diri && (S.diri.stamina || 0) < 12) return 'Stamina kurang untuk joget (butuh minimal 12%).';
+    var sm = siapkanTikTok(S);
+    var idx = sm.tiktokSeq % GAYA_JOGET_TT.length;
+    sm.tiktokSeq++;
+    var gaya = GAYA_JOGET_TT[idx];
+    var fol = sm.tiktok || 0;
+    var efHp = (g.KK_DIRI && g.KK_DIRI.efekHp) ? g.KK_DIRI.efekHp(S) : { kontenBonus: 0 };
+    var bonusHp = 1 + (efHp.kontenBonus || 0);
+    var fyp = Math.random() < Math.min(0.32, 0.12 + (fol / 50000) * 0.12);
+    var baseViews = Math.max(80, Math.round((120 + fol * (0.28 + Math.random() * 0.45)) * bonusHp));
+    if (fyp) baseViews = Math.round(baseViews * (3.5 + Math.random() * 6.5) + 1200 + Math.floor(Math.random() * 4800));
+    var likes = Math.max(8, Math.round(baseViews * (0.08 + Math.random() * 0.09)));
+    var comments = Math.max(1, Math.round(likes * (0.04 + Math.random() * 0.05)));
+    var folBaru = Math.max(1, Math.round(likes * (fyp ? 0.09 : 0.035)));
+    sm.tiktok = fol + folBaru;
+    if (S.diri) S.diri.stamina = Math.max(0, (S.diri.stamina || 50) - 10);
+    var cap = String(captionKustom || '').trim() || (gaya.judul + ' · ' + gaya.outfit + ' ' + gaya.tag);
+    var vid = {
+      id: 'ttv_' + Date.now() + '_' + sm.tiktokSeq,
+      hari: S.hari || 0,
+      judul: gaya.judul,
+      caption: cap,
+      outfit: gaya.outfit,
+      warnaBaju: gaya.warnaBaju,
+      bg: gaya.bg,
+      pose: gaya.pose,
+      views: baseViews,
+      likes: likes,
+      comments: comments,
+      folBaru: folBaru,
+      fyp: fyp
+    };
+    sm.tiktokVideos.unshift(vid);
+    if (sm.tiktokVideos.length > 36) sm.tiktokVideos.length = 36;
+    if (fyp) sm.viralSampai = Math.max(sm.viralSampai || 0, (S.hari || 0) + 2);
+    return {
+      ok: true,
+      video: vid,
+      teks: '🎵 Video joget "' + gaya.judul + '" (Outfit: ' + gaya.outfit + ') diposting! 👁️ ' + baseViews.toLocaleString('id-ID') + ' views · ❤️ ' + likes.toLocaleString('id-ID') + ' · +' + folBaru.toLocaleString('id-ID') + ' followers' + (fyp ? ' 🔥 MASUK FYP!' : '!')
+    };
+  }
+
+  var GIFT_TIKTOK = [
+    { nama: '🌹 Mawar', koin: 1, minFol: 0 },
+    { nama: '👍 Jempol', koin: 5, minFol: 0 },
+    { nama: '🍦 Es Krim', koin: 10, minFol: 200 },
+    { nama: '🧢 Topi Keren', koin: 99, minFol: 1000 },
+    { nama: '🐕 Corgi', koin: 299, minFol: 5000 },
+    { nama: '🏎️ Mobil Sport', koin: 1500, minFol: 25000 },
+    { nama: '🦁 Singa', koin: 29999, minFol: 150000 }
+  ];
+  var CHAT_TT = [
+    'Kakak keren banget bajunya hari ini! 😍',
+    'Joget lagi dong kak, semangat live-nya! 🔥',
+    'Halo dari Jakarta kak, izin tap-tap layar ❤️',
+    'Baru mampir dari FYP langsung follow!',
+    'Lagunya enak banget, lanjut terus kak 🙌',
+    'Spill outfit-nya dong kak ✨'
+  ];
+
+  function mulaiLiveTikTok(S) {
+    if (S.diri && S.diri.sakit) return 'Kamu sedang sakit! Istirahat dulu sebelum Live TikTok.';
+    if (S.ojek && S.ojek.online) return 'Berhenti narik ojol dulu sebelum Live TikTok.';
+    if (S.travel && S.travel.aktif) return 'Selesaikan Travel dulu sebelum Live TikTok.';
+    var sm = siapkanTikTok(S);
+    if (sm.tiktokLive && sm.tiktokLive.aktif) return 'Kamu sedang Live TikTok sekarang!';
+    var fol = sm.tiktok || 0;
+    var awalView = fol < 1000 ? (4 + Math.floor(Math.random() * 14))
+      : fol < 10000 ? (22 + Math.floor(Math.random() * 65))
+      : fol < 100000 ? (110 + Math.floor(Math.random() * 280))
+      : (450 + Math.floor(Math.random() * 1200));
+    sm.tiktokLive = {
+      aktif: true,
+      viewers: awalView,
+      peak: awalView,
+      likes: awalView * 4,
+      koinTotal: 0,
+      bersihRp: 0,
+      folBaru: 0,
+      ronde: 0,
+      chat: [{ user: 'TikTok LIVE', msg: '🔴 Live dimulai! ' + awalView + ' penonton bergabung.' + (fol < 1000 ? ' (Di bawah 1.000 followers: hanya gift kecil/tap layar).' : ' (Potongan platform ~50%, 1 koin ≈ Rp125 bersih).') }]
+    };
+    return { ok: true, teks: '🔴 TikTok LIVE dimulai! ' + awalView + ' penonton langsung masuk.' };
+  }
+
+  function aksiLiveTikTok(S, aksi) {
+    var sm = siapkanTikTok(S), lv = sm.tiktokLive;
+    if (!lv || !lv.aktif) return 'Kamu sedang tidak Live TikTok.';
+    if (S.diri && (S.diri.stamina || 0) < 6) return 'Stamina terlalu rendah untuk lanjut Live. Akhiri live & istirahat dulu.';
+    var fol = sm.tiktok || 0;
+    lv.ronde++;
+    var mult = aksi === 'joget' ? 1.45 : aksi === 'battle' ? 1.65 : 1.05;
+    var deltaV = fol < 1000 ? Math.floor((1 + Math.random() * 6) * mult)
+      : fol < 10000 ? Math.floor((8 + Math.random() * 28) * mult)
+      : Math.floor((30 + Math.random() * 120) * mult);
+    lv.viewers = Math.max(3, lv.viewers + deltaV);
+    lv.peak = Math.max(lv.peak, lv.viewers);
+    lv.likes += Math.round(lv.viewers * (1.8 + Math.random() * 2.2));
+    var fAdd = Math.max(1, Math.round((lv.viewers * 0.04) * (0.6 + Math.random() * 0.8)));
+    lv.folBaru += fAdd;
+    sm.tiktok = fol + fAdd;
+
+    var koinRonde = 0, giftLogs = [];
+    var elig = GIFT_TIKTOK.filter(function (gf) { return fol >= gf.minFol; });
+    var nGift = fol < 1000 ? (Math.random() < 0.55 ? 1 : 0) : (1 + Math.floor(Math.random() * (fol >= 25000 ? 4 : 2)));
+    for (var i = 0; i < nGift; i++) {
+      var pick = elig[Math.min(elig.length - 1, Math.floor(Math.pow(Math.random(), 2.2) * elig.length))];
+      if (pick) {
+        var qty = pick.koin <= 10 ? (1 + Math.floor(Math.random() * 4)) : 1;
+        koinRonde += pick.koin * qty;
+        giftLogs.push(qty + '× ' + pick.nama + ' (' + (pick.koin * qty) + ' koin)');
+      }
+    }
+    var dapatRp = Math.round(koinRonde * 125);
+    lv.koinTotal += koinRonde;
+    lv.bersihRp += dapatRp;
+    sm.tiktokSaldoRp = (sm.tiktokSaldoRp || 0) + dapatRp;
+    if (S.diri) S.diri.stamina = Math.max(0, (S.diri.stamina || 50) - (aksi === 'joget' ? 6 : 4));
+
+    var hostAct = aksi === 'joget' ? '💃 Joget ikut request penonton!' : aksi === 'battle' ? '⚔️ PK Battle seru bareng kreator lain!' : '👋 Sapa & ngobrol santai bareng penonton!';
+    lv.chat.push({ user: '@' + String(S.namaPemain || 'kamu').toLowerCase().replace(/\s+/g, ''), msg: hostAct, isHost: true });
+    if (giftLogs.length) {
+      lv.chat.push({ user: 'viewer_' + (100 + Math.floor(Math.random() * 899)), msg: 'Mengirim ' + giftLogs.join(', ') + ' (+Rp' + dapatRp.toLocaleString('id-ID') + ' bersih)!', isGift: true });
+    } else {
+      lv.chat.push({ user: 'warga_' + (10 + Math.floor(Math.random() * 89)), msg: CHAT_TT[Math.floor(Math.random() * CHAT_TT.length)] });
+    }
+    if (lv.chat.length > 20) lv.chat = lv.chat.slice(lv.chat.length - 20);
+    return {
+      ok: true,
+      teks: '🔴 Live (' + lv.viewers.toLocaleString('id-ID') + ' penonton) · +' + fAdd + ' fol' + (dapatRp > 0 ? (' · 🎁 Gift +' + koinRonde + ' koin (Rp' + dapatRp.toLocaleString('id-ID') + ' bersih)') : ' · Penonton tap-tap layar ❤️')
+    };
+  }
+
+  function akhiriLiveTikTok(S) {
+    var sm = siapkanTikTok(S), lv = sm.tiktokLive;
+    if (!lv || !lv.aktif) return 'Tidak sedang Live TikTok.';
+    var ringkas = { peak: lv.peak, koin: lv.koinTotal, rp: lv.bersihRp, fol: lv.folBaru };
+    sm.tiktokLive = null;
+    return { ok: true, teks: '🏁 TikTok LIVE selesai! Puncak ' + ringkas.peak.toLocaleString('id-ID') + ' penonton · +' + ringkas.fol + ' followers · Total Gift ' + ringkas.koin.toLocaleString('id-ID') + ' koin (Rp' + ringkas.rp.toLocaleString('id-ID') + ' masuk Saldo TikTok).' };
+  }
+
+  function tarikKoinTikTok(S) {
+    var sm = siapkanTikTok(S);
+    if ((sm.tiktokSaldoRp || 0) < 50000) return 'Saldo Diamond TikTok minimal Rp50.000 untuk ditarik ke Rekening Bank (saat ini Rp' + Math.round(sm.tiktokSaldoRp || 0).toLocaleString('id-ID') + ').';
+    var nom = Math.round(sm.tiktokSaldoRp);
+    sm.tiktokSaldoRp = 0;
+    sm.tiktokTotalCairRp = (sm.tiktokTotalCairRp || 0) + nom;
+    if (g.KK_UANG && g.KK_UANG.tambahBank) g.KK_UANG.tambahBank(S, nom, 'Pencairan Saldo Diamond TikTok LIVE');
+    else if (S.bank) S.bank.saldo = (S.bank.saldo || 0) + nom;
+    return { ok: true, teks: '💸 Saldo TikTok LIVE Rp' + nom.toLocaleString('id-ID') + ' berhasil dicairkan ke Rekening Bank!' };
+  }
 
   function siapkanSosmed(S) {
     if (!S) return null;
     if (!S.sosmedApp) {
       /* Pemain bebas memilih sosmed mana yang mau diinstal di HP-nya; default awal hanya Instagram terinstal */
       S.sosmedApp = {
-        terinstal: { ig: true, threads: false, x: false, fb: false },
+        terinstal: { ig: true, tiktok: true, threads: false, x: false, fb: false },
         fotoSeq: 1,
         pilihanFotoIg: null,
         dipilihFotoIdx: 0,
         dipilihFotoList: [0]
       };
     }
-    S.sosmedApp.terinstal = S.sosmedApp.terinstal || { ig: true, threads: false, x: false, fb: false };
+    S.sosmedApp.terinstal = S.sosmedApp.terinstal || { ig: true, tiktok: true, threads: false, x: false, fb: false };
+    if (S.sosmedApp.terinstal.tiktok == null) S.sosmedApp.terinstal.tiktok = true;
     if (!S.sosmedApp.fotoSeq) S.sosmedApp.fotoSeq = 1;
     if (!Array.isArray(S.sosmedApp.dipilihFotoList) || !S.sosmedApp.dipilihFotoList.length) S.sosmedApp.dipilihFotoList = [0];
     S.sosmedFeed = S.sosmedFeed || [];
@@ -876,6 +1060,13 @@
     gajiDanSaldoDariKerja: gajiDanSaldoDariKerja,
     JUMLAH_PER_GENDER: JUMLAH_PER_GENDER,
     SOSMED_LIST: SOSMED_LIST,
+    GAYA_JOGET_TT: GAYA_JOGET_TT,
+    siapkanTikTok: siapkanTikTok,
+    postTikTokJoget: postTikTokJoget,
+    mulaiLiveTikTok: mulaiLiveTikTok,
+    aksiLiveTikTok: aksiLiveTikTok,
+    akhiriLiveTikTok: akhiriLiveTikTok,
+    tarikKoinTikTok: tarikKoinTikTok,
     PILIHAN_TARIF_MC: PILIHAN_TARIF_MC,
     SIFAT_POOL: SIFAT_POOL,
     get: buatKarakter,

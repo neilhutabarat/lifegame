@@ -467,7 +467,11 @@
     var lawasMerek = {}, lawasUrut = [];
     lawas.forEach(function (gd) { var m = merekHpResmi(gd); if (!lawasMerek[m]) { lawasMerek[m] = []; lawasUrut.push(m); } lawasMerek[m].push(gd); });
     if (!pool.length) {
-      pool = (N.daftarGadget || []).filter(function (gd) { return gd.jenis === 'hp' && !!merekHpResmi(gd); });
+      pool = (N.daftarGadget || []).filter(function (gd) {
+        if (gd.jenis !== 'hp' || !merekHpResmi(gd)) return false;
+        var thF = +(gd.tahunRilis || gd.tahun || 2019), blF = +(gd.bulanRilis || 1);
+        return thF < thn || (thF === thn && blF <= bln);
+      });
     }
     if (!pool.length) return [];
     var kondisiList = [
@@ -5648,6 +5652,7 @@
     var namaLama = S.namaPemain || 'Driver';
     var genderLama = (S.profil && S.profil.gender) || 'cewek';
     var usiaLama = KAL.usia(S.hari, S.profil && S.profil.tglLahir);
+    var tampilanLama = (S.profil && S.profil.tampilan) ? JSON.parse(JSON.stringify(S.profil.tampilan)) : null;
     var genLama = S.generasiKe || 1;
     S.riwayatGenerasi = S.riwayatGenerasi || [];
     S.riwayatGenerasi.unshift({
@@ -5686,9 +5691,27 @@
     if (jenisPewaris === 'pasangan') {
       /* Pasangan yang ditinggal wafat kini berstatus Janda/Duda (single parent) dan bebas membesarkan anak hingga 18 thn atau menikah lagi */
       S.keluarga = S.keluarga.filter(function (kl) { return !adalahPasangan(kl); });
+      /* P271: Reset riwayat HB agar tidak membawa riwayat almarhum — set 1 partner (almarhum) dengan 451x HB */
+      S.riwayatHb = {
+        total: 451,
+        daftar: [{
+          id: 'almarhum_gen_' + genLama,
+          nama: namaLama + ' (Almarhum)',
+          gender: genderLama,
+          usia: usiaLama,
+          tampilan: tampilanLama,
+          jumlah: 451,
+          terakhirHari: S.hari || 0,
+          sumber: 'pasangan',
+          sikapPasca: 'perhatian'
+        }],
+        michatTotal: 0,
+        michatDaftar: []
+      };
     } else if (jenisPewaris === 'anak') {
       /* Anak dewasa menjadi karakter utama; anggota keluarga lain yang tersisa (adik) tetap di rumah, pasangan orangtua dihapus dari slot istri/suami pemain */
       S.keluarga = S.keluarga.filter(function (kl) { return !adalahPasangan(kl); });
+      S.riwayatHb = { total: 0, daftar: [], michatTotal: 0, michatDaftar: [] };
     }
 
     /* Pulihkan kondisi fisik karakter penerus yang baru memulai gilirannya */
