@@ -6692,9 +6692,7 @@
     kotakBulat(W - 134, H * 0.62 + 6, 24, 14, 2, '#0f172a'); /* radio / laptop */
     /* Karakter pemain berdiri/bersantai di kamar mess */
     var yOrg = Math.round(H * 0.62 + 46);
-    if (typeof gambarOrang === 'function') {
-      gambarOrang(W * 0.56, yOrg, 1.0, s.gender || 'cowok', s.tampilan, s.warnaBaju || '#0284c7', t, { diam: true, usia: s.usiaPemain || 26 });
-    }
+    gambarKarakterRumah(W * 0.56, yOrg, s.gender || 'cowok', t, { diRumah: true, namaAsli: s.namaPemain || 'Kamu', baju: s.warnaBaju || '#0284c7', tampilan: s.tampilan, usia: s.usiaPemain, hamil: !!s.hamilPemain, label: s.namaPemain || 'Kamu' });
     if (gp > 0) { cx.fillStyle = 'rgba(10,18,45,' + (gp * 0.28).toFixed(3) + ')'; cx.fillRect(0, 0, W, H); }
   }
 
