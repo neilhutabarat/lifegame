@@ -824,6 +824,9 @@
     if (window.KK_NPC_POOL && window.KK_NPC_POOL.gantiHariGosipStalker) {
       kabar = kabar.concat(window.KK_NPC_POOL.gantiHariGosipStalker(S));
     }
+    if (window.KK_KAPAL && window.KK_KAPAL.gantiHari) {
+      kabar = kabar.concat(window.KK_KAPAL.gantiHari(S, nLama, S.hari));
+    }
     S.motorSibukSampai = 0;
     if (KAL.tgl(S.hari).y !== S.tahunOmzet) { S.tahunOmzet = KAL.tgl(S.hari).y; S.omzetTahun = 0; }
     if (S.profil && S.profil.tglLahir) {
@@ -935,6 +938,10 @@
     if (cvIndo && window.KK_MARITIM) {
       window.KK_MARITIM.gambarPetaIndonesia(cvIndo, S);
       window.KK_MARITIM.pasangInteraksiPeta(cvIndo, S);
+    }
+    var cvDenahK = document.getElementById('denah-kapal-cv');
+    if (cvDenahK && window.KK_KAPAL && window.KK_KAPAL.gambarDenahKapal) {
+      window.KK_KAPAL.gambarDenahKapal(cvDenahK, S);
     }
     var cvFash = document.getElementById('cv-fashion-prev');
     if (cvFash && ADEGAN && ADEGAN.gambarKarakterPreview) {
@@ -1961,14 +1968,19 @@
     if (sub === 'bus') {
       return kepalaSub('🚌 Karier Supir Bus Profesional', '3 PO Bus · Kebijakan Berbeda · Rute Kalimantan', 'aksi:karierSub:') + pesanApp() + htmlKerjaBus();
     }
+    if (sub === 'kapal') {
+      return kepalaSub('⛴️ Nahkoda Kapal Express', 'Kapal Cepat Aluminium · 224 Kursi · Jadwal Realistis', 'aksi:karierSub:') + pesanApp() + htmlKerjaKapal();
+    }
     var gajiRingkas = curJob ? HIDUP.gajiEfektif(S, curJob) : 0;
     var busAkt = !!(window.KK_KERJA_BUS && window.KK_KERJA_BUS.aktif(S));
+    var kapalAkt = !!(window.KK_KAPAL && window.KK_KAPAL.aktif(S));
     return kepalaApp('💼 Karir & Pendidikan', subTitle) + pesanApp() +
-      '<div class="kartu-hero" style="background:linear-gradient(135deg,#1e3a8a,#2563eb)"><small>' + (ka ? '🎓 Sedang Kuliah: ' + esc(ka.nama) : 'Ijazah: ' + esc(subTitle)) + '</small><b>' + (curJob ? esc(curJob.nama) + ' · ' + rupiahPendek(gajiRingkas) + '/bln' : busAkt ? ('🚌 Supir Bus ' + esc(window.KK_KERJA_BUS.poAktif(S).singkat)) : 'Pilih Jalur Karir atau Pendidikan') + '</b>' +
+      '<div class="kartu-hero" style="background:linear-gradient(135deg,#1e3a8a,#2563eb)"><small>' + (ka ? '🎓 Sedang Kuliah: ' + esc(ka.nama) : 'Ijazah: ' + esc(subTitle)) + '</small><b>' + (curJob ? esc(curJob.nama) + ' · ' + rupiahPendek(gajiRingkas) + '/bln' : kapalAkt ? ('⛴️ Nahkoda ' + esc(window.KK_KAPAL.SPEK_KAPAL.nama)) : busAkt ? ('🚌 Supir Bus ' + esc(window.KK_KERJA_BUS.poAktif(S).singkat)) : 'Pilih Jalur Karir atau Pendidikan') + '</b>' +
       (curJob ? '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol pilih" style="background:#fff;color:#1e3a8a" data-aksi="masukKerja:1">🏢 Berangkat Kerja Sekarang</button></div>' : '') + '</div>' +
       '<div class="subapk-grid">' +
       kartuSubApk({ aksi: 'karierSub:tetap', warna: '#1e40af', ikon: '🏢', nama: 'Karir & PT', sub: 'Kantor · Gudang Garam · Ekspedisi', badge: curJob ? 'JOB' : '' }) +
-      kartuSubApk({ aksi: 'karierSub:bus', warna: '#0f766e', ikon: '🚌', nama: 'Supir Bus', sub: 'DAMRI · AKAP · Pariwisata', badge: busAkt ? 'ON' : 'NEW' }) +
+      kartuSubApk({ aksi: 'karierSub:kapal', warna: '#0369a1', ikon: '⛴️', nama: 'Nahkoda Express', sub: 'Kapal Cepat 224 Kursi · Ketapang–PTK–JKT', badge: kapalAkt ? 'ON' : 'NEW' }) +
+      kartuSubApk({ aksi: 'karierSub:bus', warna: '#0f766e', ikon: '🚌', nama: 'Supir Bus', sub: 'DAMRI · AKAP · Pariwisata', badge: busAkt ? 'ON' : '' }) +
       kartuSubApk({ aksi: 'karierSub:univ', warna: '#0d9488', ikon: '🎓', nama: 'Universitas', sub: 'D3 · S1 · S2 (24 Jurusan)', badge: ka && ka.tipe === 'kuliah' ? 'ON' : '' }) +
       kartuSubApk({ aksi: 'karierSub:kedinasan', warna: '#b45309', ikon: '🎖️', nama: 'Kedinasan', sub: 'Polri · TNI · Pilot · STAN', badge: ka && ka.tipe === 'kedinasan' ? 'ON' : '' }) +
       kartuSubApk({ aksi: 'karierSub:dokter', warna: '#dc2626', ikon: '🩺', nama: 'Jalur Dokter', sub: 'Koas · SIP · Spesialis' }) +
@@ -2981,6 +2993,61 @@
     var acP = DS.acaraHariIni(S); if (acP && !(d.acara && d.acara[acP.id] === S.hari) && m >= 330 && m < 600 && !DS.cekKePos(S) && !(w && w.berangkat && !w.selesai)) return { teks: '🚛 Berangkat ke ' + DS.namaPosKu(S) + (acP.id === 'agustus' ? ' (acara 17 Agustus)' : ' (gathering kantor)'), v: 'pos' };
     if (DS.hariMasuk(S, S.hari) && !DS.izinHari(S, S.hari) && S.hari >= d.mulaiKerja && !d.hadir[S.hari] && m >= 330 && m < (DS.hariMuat(S, S.hari) ? DS.SENIN_MASUK_AKHIR : DS.POS_MASUK_AKHIR) && !DS.cekKePos(S)) return { teks: '🚛 Berangkat ke ' + DS.namaPosKu(S) + (DS.hariMuat(S, S.hari) ? ' (muat)' : ''), v: 'pos' };
     return null;
+  }
+  /* P284 (Tahap 2): Karir Nahkoda Kapal Express Aluminium — 224 Kursi Real-Time, Jadwal Berselang-Seling, SIB & BMKG */
+  function htmlKerjaKapal() {
+    var KP = window.KK_KAPAL, M = window.KK_MARITIM;
+    if (!KP) return '';
+    var K = KP.siapkan(S), sp = KP.SPEK_KAPAL, pk = KP.pangkatDariTrip(K.totalTrip);
+    var h = '<div class="kartu-hero" style="background:linear-gradient(135deg,#0c4a6e,#0284c7)"><small>⚓ ' + esc(sp.material) + ' · ' + sp.totalKursi + ' Kursi (120 Eko · 64 VIP · 40 VVIP)</small><b>' + esc(sp.nama) + '</b><small style="opacity:.9">1 Mesin Sungai (0–15 km/j) + 4 Mesin Utama (2=45 km/j · 4=63 km/j)</small></div>';
+    if (!K.aktif) {
+      h += '<div class="kartu-item" style="margin-bottom:8px"><div><span class="ki-tag milik">Gaji per Trip · Bukan Bagi Hasil</span><b>Lamar Jadi Nahkoda Kapal Express</b>' +
+        '<small>Tahun ke-1 bertugas di rute <b>Pelabuhan Sukabangun (Ketapang) ↔ Pelabuhan Senghi (Pontianak)</b> jadwal berselang-seling hari (08.00–13.30 WIB, gaji Rp1,25jt/trip). Maintenance kapal ditanggung perusahaan!</small></div>' +
+        '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="kapalExpress:lamar">⚓ Lamar Nahkoda</button></div></div>' +
+        '<canvas id="denah-kapal-cv" class="peta-canvas" style="height:265px"></canvas>';
+      return h;
+    }
+    var jd = KP.infoJadwalHariIni(S);
+    var st = K.standby;
+    h += '<div class="stat-grid-2" style="margin-bottom:8px">' +
+      '<div class="stat-box"><small>Pangkat Nahkoda</small><b>' + esc(pk.nama) + '</b></div>' +
+      '<div class="stat-box"><small>Total Trip · Rating</small><b>' + (K.totalTrip || 0) + ' trip · ★' + (K.rating || 4.8).toFixed(1) + '</b></div>' +
+      '<div class="stat-box"><small>Gaji per Trip</small><b>' + rupiahPendek(jd ? jd.gajiTrip : 1250000) + '</b></div>' +
+      '<div class="stat-box"><small>Posisi Dermaga</small><b>' + esc(jd ? jd.asal.kota : 'Ketapang') + '</b></div></div>';
+    if (jd) {
+      var cw = jd.estimasi2Mesin && jd.estimasi2Mesin.cuaca;
+      h += '<div class="kartu-item" style="margin-bottom:8px;border:1.5px solid #0284c7;background:rgba(14,165,233,.06)"><div>' +
+        '<div class="ki-top"><span class="ki-tag milik">📅 Jadwal ' + jd.jamBerangkatTeks + ' WIB</span><span class="ki-tag">' + (jd.estimasi2Mesin ? jd.estimasi2Mesin.totalKm + ' km' : '240 km') + '</span></div>' +
+        '<b>' + esc(jd.asal.nama) + ' → ' + esc(jd.tujuan.nama) + '</b>' +
+        '<small>Est. 2 Mesin (45 km/j): <b>' + (jd.estimasi2Mesin ? jd.estimasi2Mesin.jamTeks : '5j 30m') + '</b> (tiba ~' + jd.jamTibaEstimasiTeks + ' WIB) · 4 Mesin (63 km/j): <b>' + (jd.estimasi4Mesin ? jd.estimasi4Mesin.jamTeks : '4j 20m') + '</b></small>' +
+        (cw ? '<small>📡 BMKG: <b>' + esc(cw.statusBmkg) + '</b> · 🌊 Gelombang ' + cw.gelombangM + 'm · 💨 Angin ' + cw.anginKmh + ' km/j dari ' + esc(cw.anginDari) + ' (' + esc(jd.estimasi2Mesin.pengaruhAngin) + ')</small>' : '') +
+        '</div></div>';
+    }
+    /* Canvas Denah 224 Kursi Real-Time saat Standby */
+    h += '<h3 class="subjudul">📐 Denah Kapal Real-Time (' + (st ? (st.jml.total + '/224 Kursi · ' + st.jml.persen + '%') : 'Belum Boarding') + ')</h3>' +
+      '<canvas id="denah-kapal-cv" class="peta-canvas" style="height:265px"></canvas>';
+    if (st) {
+      h += '<div class="kartu-item" style="margin:8px 0"><div><b>🎫 Manifest Penumpang Aktual: ' + st.jml.total + '/224 Kursi (' + st.jml.persen + '%)</b>' +
+        '<small>Ekonomi: <b>' + st.jml.ekonomi + '/120</b> · VIP: <b>' + st.jml.vip + '/64</b> · VVIP: <b>' + st.jml.vvip + '/40</b> · Bagasi Dek Atas: <b>' + st.bagasiKg + ' kg</b></small>' +
+        (st.sib ? ('<small style="color:' + (st.sib.terbit ? '#0f766e' : '#dc2626') + ';font-weight:700">' + (st.sib.terbit ? '✅ ' + esc(st.sib.nomor) + ' TERBIT · ' + esc(st.sib.catatan) : '⚠️ ' + esc(st.sib.alasan)) + '</small>') : '<small>Langkah berikutnya: Urus Surat Izin Berlayar (SIB) & cek BMKG ke Syahbandar.</small>') +
+        '</div><div class="chip-baris" style="margin-top:6px">' +
+        (!st.sib || !st.sib.terbit ? '<button type="button" class="chip-tombol pilih" data-aksi="kapalExpress:sib">📋 Urus Syahbandar (SIB & BMKG)</button>' : '<button type="button" class="chip-tombol pilih" style="background:#0f766e;color:#fff" data-aksi="kapalExpress:tahap3">⚓ Siap Lepas Tali (Kendali Tahap 3)</button>') +
+        '<button type="button" class="chip-tombol" data-aksi="kapalExpress:boarding">🔄 Muat Ulang Boarding</button>' +
+        '</div></div>';
+    } else {
+      h += '<div style="margin:8px 0"><button type="button" class="aksi" data-aksi="kapalExpress:boarding">🎫 Standby Dermaga & Buka Boarding (>80% Kursi)</button></div>';
+    }
+    /* Pilihan Rute Tugas (Tahun ke-1 Ketapang–Pontianak, 60 trip buka Pontianak–Jakarta) */
+    if (M && M.RUTE_LAUT) {
+      h += '<h3 class="subjudul">🗺️ Rute Tugas Pelayaran</h3><div class="grid-2">' + Object.keys(M.RUTE_LAUT).map(function (rid) {
+        var r = M.RUTE_LAUT[rid], aktifR = K.ruteId === rid, kunci = (K.totalTrip || 0) < (r.syaratTrip || 0);
+        return '<div class="kartu-item' + (kunci ? ' redup' : '') + '"><div><span class="ki-tag ' + (aktifR ? 'milik' : '') + '">' + (aktifR ? 'Aktif ✓' : kunci ? ('🔒 Butuh ' + r.syaratTrip + ' trip') : 'Tersedia') + '</span>' +
+          '<b>' + esc(r.nama) + '</b><small>Gaji dasar ' + rupiahPendek(r.gajiPerTrip) + '/trip · Pesisir ' + esc(r.jarakPantaiKm) + '</small></div>' +
+          '<div class="ki-aksi">' + (aktifR ? '' : '<button type="button" class="chip-tombol pilih" data-aksi="kapalExpress:rute|' + rid + '">Pindah Rute</button>') + '</div></div>';
+      }).join('') + '</div>';
+    }
+    h += '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol" data-aksi="petaMode:indonesia" data-app="peta">🇮🇩 Buka Peta Maritim</button><button type="button" class="chip-tombol bahaya-kecil" data-aksi="kapalExpress:berhenti">Berhenti Nahkoda</button></div>';
+    return h;
   }
   /* P257 (Poin 9): Karier Supir Bus Super Detail (3 PO dengan kebijakan berbeda: DAMRI BUMN, Borneo AKAP, Khatulistiwa Pariwisata) */
   function htmlKerjaBus() {
@@ -7444,6 +7511,17 @@
     else if (nama === 'pinjamPas') { var ppj = nilai.split('|'), rpj = DIRI.pinjamPasangan(S, ppj[0], +ppj[1]); hasilAksi(rpj && rpj.ok ? true : rpj, rpj && rpj.teks); }
     else if (nama === 'bayarUtangPas') { var rbu = DIRI.bayarUtangPasangan(S); hasilAksi(rbu && rbu.ok ? true : rbu, rbu && rbu.teks); }
     else if (nama === 'mintaBantu') { var rmb = DIRI.mintaBantuanPasangan(S, nilai === 'semua' ? 'semua' : +nilai); hasilAksi(rmb && rmb.ok ? true : rmb, rmb && rmb.teks); }
+    else if (nama === 'kapalExpress' && window.KK_KAPAL) {
+      var kpP = String(nilai || '').split('|'), kpCmd = kpP[0], kpArg = kpP[1] || '';
+      var rKp = null;
+      if (kpCmd === 'lamar') rKp = window.KK_KAPAL.lamarNahkoda(S);
+      else if (kpCmd === 'berhenti') rKp = window.KK_KAPAL.berhentiNahkoda(S);
+      else if (kpCmd === 'rute') rKp = window.KK_KAPAL.pilihRuteTugas(S, kpArg);
+      else if (kpCmd === 'boarding') rKp = window.KK_KAPAL.mulaiStandbyBoarding(S);
+      else if (kpCmd === 'sib') rKp = window.KK_KAPAL.urusSyahbandar(S);
+      else if (kpCmd === 'tahap3') rKp = { ok: true, teks: '⚓ Kapal sudah 100% siap lepas tali! Kendali kemudi & animasi berlayar akan aktif di Tahap 3.' };
+      hasilAksi(rKp && rKp.ok ? true : rKp, rKp && rKp.ok ? rKp.teks : '');
+    }
     else if (nama === 'petaMode') { app.petaMode = nilai || 'lokal'; app.pesan = ''; }
     else if (nama === 'petaIndoCam' && window.KK_MARITIM) {
       var MRM2 = window.KK_MARITIM;
