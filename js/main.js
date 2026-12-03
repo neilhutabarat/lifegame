@@ -243,11 +243,20 @@
     } else { b.hidden = true; $('info-simpan').textContent = ''; }
   }
   function isiKota() {
-    /* P73.5: Fokus pemetaan awal hanya wilayah Kalimantan yang sudah detail (Kalbar, Kalteng, Kaltim, Kalsel & Kaltara) */
-    var KOTA_DETAIL = { pontianak: 1, palangkaraya: 1, samarinda: 1, banjarbaru: 1, tanjungselor: 1 };
-    var daftar = N.kota.filter(function (k) { return !!KOTA_DETAIL[k.id]; });
+    /* P264: Wilayah detail mencakup Kalimantan (5 provinsi) & Pulau Jawa (mulai dari DKI Jakarta) */
+    var KOTA_DETAIL = { pontianak: 1, palangkaraya: 1, samarinda: 1, banjarbaru: 1, tanjungselor: 1, jakarta: 1 };
+    var semua = N.kota.filter(function (k) { return !!KOTA_DETAIL[k.id]; });
+    var flt = kotaPulauFilter || 'Semua';
+    if (flt !== 'Semua' && flt !== 'Kalimantan' && flt !== 'Jawa') flt = 'Semua';
+    var daftar = flt === 'Semua' ? semua : semua.filter(function (k) { return (k.pulau || 'Kalimantan') === flt; });
     if ($('kota-filter')) {
-      $('kota-filter').innerHTML = '<button type="button" class="chip-tombol pilih" data-pulau="Kalimantan">Kalimantan Detail (' + daftar.length + ')</button>';
+      $('kota-filter').innerHTML = [
+        ['Semua', 'Semua Detail (' + semua.length + ')'],
+        ['Kalimantan', 'Kalimantan (' + semua.filter(function (x) { return x.pulau !== 'Jawa'; }).length + ')'],
+        ['Jawa', 'Pulau Jawa (' + semua.filter(function (x) { return x.pulau === 'Jawa'; }).length + ')']
+      ].map(function (b) {
+        return '<button type="button" class="chip-tombol' + (flt === b[0] ? ' pilih' : '') + '" data-pulau="' + b[0] + '">' + b[1] + '</button>';
+      }).join('');
     }
     $('kota-daftar').innerHTML = daftar.map(function (k) {
       return '<button type="button" class="kota" data-kota="' + k.id + '"><b>' + esc(k.nama) + '</b>' +
