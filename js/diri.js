@@ -3494,15 +3494,37 @@
       if (jenisTarget === 'ipar' && !adalahSerumah(p) && g.KK_TEMAN.hubunganKl(p) <= g.KK_TEMAN.MIN_HB) return 'Hubungan dengan ' + p.nama + ' baru ' + Math.round(g.KK_TEMAN.hubunganKl(p)) + '%. Butuh di atas ' + g.KK_TEMAN.MIN_HB + '%.';
       if (adalahSerumah(p) && (p.hb || 0) < 100 && g.KK_TEMAN.hubunganKl(p) < 45) return p.nama + ' belum mood sekarang (Bahagia ' + Math.round(g.KK_TEMAN.hubunganKl(p)) + '%). Ajak ngobrol atau ciuman dulu.';
       if (jenisTarget === 'pasangan' && g.KK_TEMAN.hubunganKl(p) < 25) return p.nama + ' lagi marah besar dan menolak. Perbaiki hubungan dulu.';
-      /* P289 (Poin 3 & 4): Wajib ada persetujuan istri sebelum HB bertiga s/d bertujuh (baik bawa cewek lain maupun ajak cowok lain)! Jika nekat tanpa izin -> ISTRI MARAH! */
+      /* P289 + P290: Sistem Izin Per-Sesi (Single-Use, Bukan 1x Selamanya!).
+         Wajib ada izin sesi aktif untuk HB Grup (cewek), Ajak Pria Lain (cowok), & Tukar Pasangan. */
       if (jenisTarget === 'pasangan' && extras.length > 0) {
-        var izinG = p.izinHbGrup || {};
         var adaCewekEx = extras.some(function (e) { return e.o && e.o.gender === 'cewek'; });
         var adaCowokEx = extras.some(function (e) { return e.o && e.o.gender === 'cowok'; });
-        if ((adaCewekEx && !izinG.cewek) || (adaCowokEx && !izinG.cowok)) {
+        var butuhJenisG = adaCowokEx ? 'cowok' : 'cewek';
+        var izAktG = cekIzinSesiAktif(S, p, butuhJenisG);
+        if (!izAktG) {
           p.bahagia = Math.max(0, (p.bahagia == null ? 80 : p.bahagia) - 22);
           p.perasaan = Math.max(0, (p.perasaan == null ? 75 : p.perasaan) - 18);
-          return '😡 ' + p.nama + ' MARAH BESAR! Kamu langsung mau HB bertiga/ramai-ramai tanpa persetujuan dia dulu (Bahagia −22%, Perasaan −18%)! Minta persetujuan dulu di menu Keluarga → Pasangan.';
+          return '😡 ' + p.nama + ' MARAH BESAR! Kamu langsung mau ' + (adaCowokEx ? 'mengajak pria lain' : 'HB grup ramai-ramai') + ' tanpa izin dia untuk sesi ini (Bahagia −22%, Perasaan −18%)! Minta izin & sampaikan alasanmu dulu.';
+        }
+      }
+    }
+    /* P290: Jika punya pasangan sah & target HB adalah orang lain (teman/ipar/staf/PSK):
+       - Jika hari ini baru saja DITOLAK istri saat minta izin, tidak bisa melakukannya secara terbuka / harus menghormati keputusan istri hari ini.
+       - Jika ada izinSesi aktif untuk 'orang_lain' / 'cewek', konsumsi izin 1× pakai itu! */
+    var pasIzinLain = null, modeSelingkuhDiam = false;
+    if (jenisTarget !== 'pasangan') {
+      pasIzinLain = pasanganAktif(S);
+      if (pasIzinLain && !(pasIzinLain.ldr && pasIzinLain.ldr.aktif)) {
+        var izLain = cekIzinSesiAktif(S, pasIzinLain, 'orang_lain') || cekIzinSesiAktif(S, pasIzinLain, 'cewek');
+        if (!izLain) {
+          if (lokasiObj && lokasiObj.pakaiModeDiam) {
+            if (pasIzinLain.hariDitolakTerakhir === S.hari) {
+              return '⚠️ ' + pasIzinLain.nama + ' barusan MENOLAK izinmu hari ini dan sedang curiga penuh! Kamu tidak bisa diam-diam hari ini.';
+            }
+            modeSelingkuhDiam = true;
+          } else {
+            return '💬 Kamu memiliki pasangan (' + pasIzinLain.nama + '). Setiap mau HB dengan orang lain, sampaikan alasan & minta izin dulu (berlaku 1× sesi), atau pilih opsi diam-diam di tempat privat.';
+          }
         }
       }
     }
@@ -3538,6 +3560,18 @@
       }
     }
 
+    /* P290: Konsumsi izin sekali pakai begitu HB dieksekusi! */
+    if (jenisTarget === 'pasangan' && p && extras.length > 0) {
+      var adaCwkEx2 = extras.some(function (e) { return e.o && e.o.gender === 'cowok'; });
+      pakaiIzinSesi(S, p, adaCwkEx2 ? 'cowok' : 'cewek');
+    } else if (jenisTarget !== 'pasangan' && pasIzinLain && !modeSelingkuhDiam) {
+      var izTerpakai = pakaiIzinSesi(S, pasIzinLain, 'orang_lain') || pakaiIzinSesi(S, pasIzinLain, 'cewek');
+      if (izTerpakai) {
+        /* Karena diizinkan resmi oleh pasangan, kurangi rasa bersalah & tandai resmi! */
+        S._hbDenganIzinResmi = true;
+      }
+    }
+
     var jamSekarang = S.menit % 1440;
     var malamSkipSubuh = false;
     var isLong = modeDurasi === 'long';
@@ -3565,12 +3599,15 @@
         teksPsk += ' ⚠️ PERINGATAN MEDIS: Kamu tertular HIV (risiko ' + (peluangHiv * 100).toFixed(1).replace('.0', '') + '% saat kesehatan ' + Math.round(kesSebelum) + '%)! Segera beli Terapi ARV di Apotek K-24.';
       }
       var psSah = pasanganAktif(S);
+      var denganIzin1 = !!(S._hbDenganIzinResmi);
+      delete S._hbDenganIzinResmi;
+      if (denganIzin1) S.diri.rasaBersalah = Math.max(0, (S.diri.rasaBersalah || 0) - 45);
       var psDiLuar1 = !psSah || (psSah.ldr && psSah.ldr.aktif) || psSah.lokasi === 'kedai' || (g.KK_TEMAN && g.KK_TEMAN.sedangKeluar && g.KK_TEMAN.sedangKeluar(psSah, S));
-      if (psSah && !diHotel && !psDiLuar1 && Math.random() < 0.25) {
+      if (!denganIzin1 && psSah && !diHotel && !psDiLuar1 && Math.random() < 0.25) {
         var crPsk = ceraiPasangan(S, psSah.id, 'Ketahuan selingkuh / jajan nakal');
         if (crPsk && crPsk.ok) teksPsk += ' 💔 ' + psSah.nama + ' memergoki perselingkuhanmu di rumah dan langsung menggugat CERAI! (Gono-gini ' + rp(crPsk.gonoGini) + ').';
       }
-      return { ok: true, malam: malamSkipSubuh, menit: durasiMenit, bangun: 240, kenaHiv: kenaHivBaru, teks: teksPsk };
+      return { ok: true, denganIzin: denganIzin1, malam: malamSkipSubuh, menit: durasiMenit, bangun: 240, kenaHiv: kenaHivBaru, teks: teksPsk };
     }
 
     /* KASUS 1B: TEMAN / SAHABAT / PACAR / MANTAN (menggunakan 1 fungsi kanonik catatSesiHbPartner!) */
@@ -3598,15 +3635,19 @@
         teksT += ' ⚠️ ' + tm.nama + ' HAMIL (' + (terlindungT ? 'kebobolan 1%' : 'tanpa pengaman 87%') + ') dan mulai menuntut kejelasan pernikahan! Cek profilnya di aplikasi Teman.';
       }
       var psT = pasanganAktif(S);
-      if (psT) {
+      var denganIzinT = !!(S._hbDenganIzinResmi);
+      delete S._hbDenganIzinResmi;
+      if (psT && !denganIzinT) {
         S.diri.rasaBersalah = Math.min(100, (S.diri.rasaBersalah || 0) + 20);
         var psTDiLuar = (psT.ldr && psT.ldr.aktif) || psT.lokasi === 'kedai' || (g.KK_TEMAN && g.KK_TEMAN.sedangKeluar && g.KK_TEMAN.sedangKeluar(psT, S));
         if (!diHotel && !psTDiLuar && Math.random() < 0.25) {
           var crT = ceraiPasangan(S, psT.id, 'Ketahuan selingkuh dengan ' + tm.nama);
           if (crT && crT.ok) teksT += ' 💔 ' + psT.nama + ' memergokimu di rumah dan mendaftarkan gugatan CERAI!';
         }
+      } else if (denganIzinT) {
+        teksT += ' (✅ Atas izin resmi pasanganmu untuk sesi ini).';
       }
-      return terapkanP2({ ok: true, malam: false, menit: durasiMenit, bangun: 240, teks: (isLong ? '🔥 Long Time + Foreplay: ' : '⚡ Short Time: ') + teksT, tempat: diHotel ? 'hotel' : 'rumah', nama: tm.nama });
+      return terapkanP2({ ok: true, denganIzin: denganIzinT, malam: false, menit: durasiMenit, bangun: 240, teks: (isLong ? '🔥 Long Time + Foreplay: ' : '⚡ Short Time: ') + teksT, tempat: diHotel ? 'hotel' : 'rumah', nama: tm.nama });
     }
 
     /* KASUS 2: SELINGKUH DENGAN KARYAWAN LAWAN JENIS */
@@ -3623,7 +3664,9 @@
       var teksStaf = 'Hubungan rahasia bersama karyawan ' + stafTarget.nama + ' selesai. Stamina penuh 100%, kesetiaan ' + stafTarget.nama + ' naik ke 100%!' +
         (hamilStaf ? ' ⚠️ ' + (pakaiKondom ? 'Meski pakai kondom (risiko 1%): ' : 'Tanpa pengaman (peluang 87%): ') + stafTarget.nama + ' positif HAMIL anakmu!' : '');
       var psSah2 = pasanganAktif(S);
-      if (psSah2) {
+      var denganIzinS = !!(S._hbDenganIzinResmi);
+      delete S._hbDenganIzinResmi;
+      if (psSah2 && !denganIzinS) {
         S.diri.rasaBersalah = Math.min(100, (S.diri.rasaBersalah || 0) + 20);
         var ps2DiLuar = (psSah2.ldr && psSah2.ldr.aktif) || psSah2.lokasi === 'kedai' || (g.KK_TEMAN && g.KK_TEMAN.sedangKeluar && g.KK_TEMAN.sedangKeluar(psSah2, S));
         if (!diHotel && !ps2DiLuar && Math.random() < 0.25) {
@@ -3631,7 +3674,7 @@
           if (crStaf && crStaf.ok) teksStaf += ' 💔 ' + psSah2.nama + ' memergoki perselingkuhanmu di rumah dan resmi MENCERAIKANMU! (Gono-gini ' + rp(crStaf.gonoGini) + ').';
         }
       }
-      return { ok: true, malam: false, menit: 60, bangun: 240, hamilBaru: hamilStaf, teks: teksStaf };
+      return { ok: true, denganIzin: denganIzinS, malam: false, menit: 60, bangun: 240, hamilBaru: hamilStaf, teks: teksStaf };
     }
 
     /* KASUS 3: PASANGAN SAH (ISTRI/SUAMI), LIVING TOGETHER (SERUMAH), ATAU ADIK/KAKAK IPAR — 100% terhitung lewat catatSesiHbPartner! */
@@ -3673,15 +3716,17 @@
       var dowHb = KAL.tgl(S.hari).dow, jamHb = Math.floor((S.menit % 1440) / 60);
       var pasSedangKerja = !!(psSah3 && psSah3.kerja && dowHb >= 1 && dowHb <= 5 && jamHb >= 8 && jamHb < 17);
       var pasDiLuar = !psSah3 || psSah3.lokasi === 'kedai' || pasSedangKerja || (g.KK_TEMAN && g.KK_TEMAN.sedangKeluar(psSah3, S));
-      /* Aman (0% ketahuan) selama dilakukan di hotel/penginapan atau saat pasangan sedang kerja/di luar rumah */
-      if (psSah3 && !diHotel && !pasDiLuar && Math.random() < 0.38) {
+      var denganIzinI = !!(S._hbDenganIzinResmi);
+      delete S._hbDenganIzinResmi;
+      /* Aman (0% ketahuan) bila sudah diizinkan untuk sesi ini, di hotel, atau saat pasangan di luar */
+      if (!denganIzinI && psSah3 && !diHotel && !pasDiLuar && Math.random() < 0.38) {
         var crIpar = ceraiPasangan(S, psSah3.id, 'Ketahuan selingkuh dengan ' + labelPeran(S, p) + ' (' + p.nama + ')');
         if (crIpar && crIpar.ok) teks += ' 💔 GAWAT! ' + psSah3.nama + ' memergoki kamu selingkuh dengan ' + p.nama + ' dan langsung menuntut CERAI! (Gono-gini ' + rp(crIpar.gonoGini) + ').';
-      } else if (psSah3 && (diHotel || pasDiLuar)) {
-        teks += ' (Aman, tidak diketahui ' + psSah3.nama + ').';
+      } else if (psSah3 && (denganIzinI || diHotel || pasDiLuar)) {
+        teks += ' (' + (denganIzinI ? '✅ Diizinkan resmi ' : 'Aman, tidak diketahui ') + psSah3.nama + ').';
       }
     }
-    return terapkanP2({ ok: true, malam: malamSkipSubuh, menit: durasiMenit, bangun: 240, hamilBaru: hamilBaru, teks: teks });
+    return terapkanP2({ ok: true, denganIzin: !!(jenisTarget === 'pasangan' || (typeof denganIzinI !== 'undefined' && denganIzinI)), malam: malamSkipSubuh, menit: durasiMenit, bangun: 240, hamilBaru: hamilBaru, teks: teks });
   }
   /* ---------- stamina: kopi / minuman energi (harga warung) ---------- */
   var ENERGI = [
@@ -6004,24 +6049,201 @@
     return { terdeteksi: !!(h.terdeteksi || usiaHari >= 14), minggu: minggu, trimester: trimester, sisaHari: sisaHari, persen: persen, lahirHari: lahir };
   }
 
-  function mintaIzinHbGrup(S, pasId, jenis) {
-    var ps = (S.keluarga || []).filter(function (k) { return k.id === pasId && adalahPasangan(k); })[0];
+  /* P290: Sistem Izin Per-Sesi (Single-Use, Punya Kehendak Sendiri, Alasan Pemain & Pertanyaan Balik Istri!) */
+  var ALASAN_IZIN_PEMAIN = {
+    orang_lain: [
+      { id: 'kebutuhan', bobot: 12, label: 'Kamu sedang capek/hamil/jauh, aku butuh penyaluran resmi tanpa berbohong padamu' },
+      { id: 'suasana', bobot: 8, label: 'Aku ingin jujur terbuka & tetap menjadikanmu prioritas utama di rumah' },
+      { id: 'bantu_kenalan', bobot: 4, label: 'Dia lagi kesepian & kami dekat, aku izin sekali ini saja dengan jujur' },
+      { id: 'iseng', bobot: -10, label: 'Cuma penasaran dan pengen coba-coba aja sih sebentar' }
+    ],
+    cewek: [
+      { id: 'fantasi_bareng', bobot: 14, label: 'Aku ingin kita bertiga eksplorasi bareng biar gairah kita berdua makin menyala' },
+      { id: 'hadiah_istri', bobot: 10, label: 'Biar kamu juga dimanjakan & kita merasakan hal baru bersama-sama' },
+      { id: 'terbuka', bobot: 6, label: 'Lebih baik jujur menikmati bersama daripada punya rahasia di belakangmu' },
+      { id: 'bosen', bobot: -14, label: 'Aku agak bosan kalau cuma berdua terus, butuh penyegaran' }
+    ],
+    cowok: [
+      { id: 'puaskan_istri', bobot: 16, label: 'Aku ingin melihatmu benar-benar terpuaskan maksimal dengan sensasi berbeda' },
+      { id: 'fantasi_suami', bobot: 10, label: 'Ini fantasi kita bersama, aku tetap mendampingimu dari awal sampai selesai' },
+      { id: 'tamu_dekat', bobot: 4, label: 'Dia teman yang bisa dipercaya, aman & saling menghormati batas' },
+      { id: 'asal', bobot: -12, label: 'Penasaran saja pengen lihat gimana reaksinya nanti' }
+    ],
+    tukarPasangan: [
+      { id: 'kepercayaan', bobot: 14, label: 'Mereka pasangan baik & sudah menikah, kita lakukan terbuka dengan persetujuan 4 pihak' },
+      { id: 'hangat_lagi', bobot: 10, label: 'Sebagai pengalaman dewasa bersama pasangan lain tanpa ada kebohongan' },
+      { id: 'ikut_tren', bobot: -8, label: 'Teman yang ngajak duluan, gak enak kalau nolak ajakan mereka' }
+    ]
+  };
+
+  function cekIzinSesiAktif(S, ps, jenis) {
+    if (!ps || !ps.izinSesi || !ps.izinSesi.aktif) return null;
+    var iz = ps.izinSesi;
+    if ((S.hari || 0) - (iz.hari || 0) > 1) { ps.izinSesi = null; return null; } /* Hangus otomatis lewat 1 hari kalau tidak dipakai */
+    if (!jenis || iz.jenis === jenis) return iz;
+    if (jenis === 'orang_lain' && iz.jenis === 'cewek') return iz;
+    return null;
+  }
+
+  function pakaiIzinSesi(S, ps, jenis) {
+    var iz = cekIzinSesiAktif(S, ps, jenis);
+    if (!iz) return null;
+    ps.izinSesi = null; /* P290: HANYA BERLAKU 1× SESI! Langsung hangus saat dipakai */
+    return iz;
+  }
+
+  function _kalimatTanyaIstri(S, ps, jenis, alasanTeks, targetNama) {
+    var hariIni = S.hari || 0;
+    var rwy = ps.riwayatIzin || [];
+    var pernahSetuju = rwy.filter(function (x) { return x.setuju; });
+    var terakhirSetuju = pernahSetuju[0] || null;
+    var pernahTolak = rwy.filter(function (x) { return !x.setuju; })[0] || null;
+    var jarakSetuju = terakhirSetuju ? (hariIni - terakhirSetuju.hari) : 999;
+    var ih = infoKehamilan(S, ps);
+    var namaTg = targetNama ? ('dengan ' + targetNama) : (jenis === 'cowok' ? 'mengajak pria lain' : jenis === 'tukarPasangan' ? 'tukar pasangan' : jenis === 'cewek' ? 'HB ramai-ramai' : 'dengan orang lain');
+
+    var pembuka = [];
+    if (jarakSetuju <= 3) {
+      pembuka.push('"' + ps.nama + ' menatapmu heran: \'Baru ' + (jarakSetuju === 0 ? 'tadi' : jarakSetuju + ' hari lalu') + ' aku kasih kelonggaran, sekarang kamu minta lagi ' + namaTg + '? Memangnya kurang cukup ya bersamaku?\'');
+    } else if (pernahTolak && (hariIni - pernahTolak.hari) <= 7) {
+      pembuka.push('"' + ps.nama + ' menghela napas panjang mengingat permintaanmu tempo hari: \'Kamu masih membahas soal ' + namaTg + ' lagi... Sebenarnya apa sih yang ada di pikiranmu sekarang?\'');
+    } else if (ih && ih.terdeteksi) {
+      pembuka.push('"' + ps.nama + ' memegang perutnya (hamil ' + ih.minggu + ' minggu) lalu menatap matamu: \'Di kondisiku yang lagi hamil begini, kenapa kamu tiba-tiba minta izin ' + namaTg + '?\'');
+    } else if ((ps.bahagia || 80) < 60) {
+      pembuka.push('"' + ps.nama + ' mengerutkan kening sedikit dingin: \'Hubungan kita lagi kurang hangat belakangan ini, tapi kamu malah datang minta izin ' + namaTg + '. Kenapa harus begini?\'');
+    } else {
+      pembuka.push('"' + ps.nama + ' duduk menatapmu serius: \'Aku dengar alasanmu soal "' + alasanTeks + '". Tapi aku bukan boneka — jelaskan dulu, kenapa aku harus percaya & mengizinkanmu ' + namaTg + ' kali ini?\'');
+    }
+    return pembuka[0] + '"';
+  }
+
+  /* Tahap 1 Dialog: Pemain sampaikan alasan -> Istri mempertanyakan kembali ("kenapa?") */
+  function bukaPertanyaanIzinHb(S, pasId, jenis, alasanIdOrTeks, targetNama) {
+    var ps = (S.keluarga || []).filter(function (k) { return k.id === pasId && adalahPasangan(k); })[0] || pasanganAktif(S);
     if (!ps) return 'Pasangan tidak ditemukan.';
-    ps.izinHbGrup = ps.izinHbGrup || { cewek: false, cowok: false, tukarPasangan: false };
-    var labelJ = jenis === 'cowok' ? 'mengajak pria lain untuk HB bersama istri' : jenis === 'tukarPasangan' ? 'tukar pasangan (swinging) dengan teman yang sudah menikah' : 'HB grup bertiga s/d bertujuh bersama cewek lain';
-    if (ps.izinHbGrup[jenis]) return ps.nama + ' sudah menyetujui ' + labelJ + ' ✓.';
+    if (cekIzinSesiAktif(S, ps, jenis)) {
+      return { ok: true, sudahAdaIzin: true, teks: '✅ ' + ps.nama + ' sudah memberi izin untuk sesi ini (berlaku 1× saja).' };
+    }
+    var daftarAl = ALASAN_IZIN_PEMAIN[jenis] || ALASAN_IZIN_PEMAIN.orang_lain;
+    var foundAl = daftarAl.filter(function (a) { return a.id === alasanIdOrTeks; })[0];
+    var alasanTeks = foundAl ? foundAl.label : String(alasanIdOrTeks || '').trim();
+    if (!alasanTeks || alasanTeks.length < 6) {
+      return '💬 Sampaikan alasanmu dengan jelas dulu sebelum meminta izin ke ' + ps.nama + '!';
+    }
+    var bobotAl = foundAl ? foundAl.bobot : (alasanTeks.length >= 20 ? 10 : 4);
+    var pertanyaan = _kalimatTanyaIstri(S, ps, jenis, alasanTeks, targetNama);
+    return {
+      ok: true,
+      tahap: 'istri_bertanya',
+      pasId: ps.id,
+      pasNama: ps.nama,
+      jenis: jenis,
+      targetNama: targetNama || '',
+      alasanTeks: alasanTeks,
+      bobotAlasan: bobotAl,
+      pertanyaanIstri: pertanyaan
+    };
+  }
+
+  /* Tahap 2 Dialog: Setelah menjawab pertanyaan istri, istri memutuskan berdasar kehendak & alasannya sendiri! */
+  function putuskanIzinHb(S, pasId, jenis, alasanTeks, bobotAlasan, sikapJawab, targetNama) {
+    var ps = (S.keluarga || []).filter(function (k) { return k.id === pasId && adalahPasangan(k); })[0] || pasanganAktif(S);
+    if (!ps) return 'Pasangan tidak ditemukan.';
+    ps.riwayatIzin = ps.riwayatIzin || [];
+    var hariIni = S.hari || 0;
     var bah = ps.bahagia == null ? 80 : ps.bahagia;
     var per = ps.perasaan == null ? 75 : ps.perasaan;
-    if (bah < 60 || per < 60) {
-      return '💬 ' + ps.nama + ' menolak diskusi ini karena hubungan kalian belum cukup harmonis (butuh Bahagia ≥60% & Perasaan ≥60%).';
+    var hbPs = ps.hb == null ? 55 : ps.hb;
+    var skillPs = ps.hbSkill == null ? 55 : ps.hbSkill;
+    var ih = infoKehamilan(S, ps);
+    var nafkahOk = !!(S.rumahTangga && (S.rumahTangga.aktifSampai || -1) > hariIni) && (S.bulanTanpaNafkah || 0) === 0;
+
+    /* Cek recency: kalau baru saja diizinkan hari ini / 1-3 hari terakhir -> kehendak menolak sangat kuat!
+       Sebaliknya kalau sebelumnya ditolak & sekarang baik -> melunak! */
+    var rwy = ps.riwayatIzin;
+    var setujuAkh = rwy.filter(function (x) { return x.setuju; })[0] || null;
+    var tolakAkh = rwy.filter(function (x) { return !x.setuju; })[0] || null;
+    var jarakSetujuRwy = setujuAkh ? (hariIni - setujuAkh.hari) : 999;
+    var jarakSetujuHr = ps.hariDiizinkanTerakhir != null ? (hariIni - ps.hariDiizinkanTerakhir) : 999;
+    var jarakSetuju = Math.min(jarakSetujuRwy, jarakSetujuHr);
+    var baruSajaDiizinkan = jarakSetuju <= 3;
+    var tolakHariAkh = Math.max(tolakAkh ? tolakAkh.hari : -1, ps.hariDitolakTerakhir != null ? ps.hariDitolakTerakhir : -1);
+    var setujuHariAkh = Math.max(setujuAkh ? setujuAkh.hari : -1, ps.hariDiizinkanTerakhir != null ? ps.hariDiizinkanTerakhir : -1);
+    var pernahDitolakLaluBaik = !!(tolakHariAkh >= 0 && (hariIni - tolakHariAkh) >= 1 && (setujuHariAkh < 0 || tolakHariAkh > setujuHariAkh));
+
+    var bonusSikap = sikapJawab === 'jujur_prioritas' ? 12 : sikapJawab === 'rayu_kencan' ? 10 : sikapJawab === 'janji_nafkah' ? 14 : 4;
+    if (/bosen|asal|iseng|ikut_tren/i.test(alasanTeks)) bonusSikap -= 16;
+
+    /* Hitung probabilitas murni kehendak istri (TIDAK pernah 100% pasti ya & TIDAK pernah 100% pasti tidak kecuali syarat keras!) */
+    var peluang = 0.42;
+    peluang += ((bah - 65) * 0.005) + ((per - 65) * 0.005) + ((skillPs - 50) * 0.003);
+    peluang += ((bobotAlasan || 0) + bonusSikap) * 0.008;
+    if (nafkahOk) peluang += 0.06;
+    if (hbPs >= 80 && (jenis === 'cowok' || jenis === 'cewek' || jenis === 'tukarPasangan')) peluang += 0.08;
+    if (ih && ih.terdeteksi && jenis === 'orang_lain' && /hamil|capek|kebutuhan/i.test(alasanTeks)) peluang += 0.07;
+    if (ps.sakit || (ih && ih.terdeteksi && ih.trimester === 3 && jenis !== 'orang_lain')) peluang -= 0.18;
+    if (pernahDitolakLaluBaik && bah >= 68) peluang += 0.24;
+
+    /* Aturan kunci user: "misal kali ini diizinkan, kalo hb lagi, dia tidak akan terima. begitupula sebaliknya." */
+    if (jarakSetuju === 0) peluang = 0.05;
+    else if (baruSajaDiizinkan) peluang -= 0.48;
+    if (bah < 45 || per < 45) peluang -= 0.30;
+
+    peluang = Math.max(0.04, Math.min(0.88, peluang));
+    var setuju = Math.random() < peluang;
+
+    /* Susun alasan otentik sang istri berdasar kondisi riil & riwayatnya (bukan kalimat template statis!) */
+    var faktorAlasan = [];
+    if (setuju) {
+      if (pernahDitolakLaluBaik) faktorAlasan.push('kemarin sempat kutolak, tapi melihat sikapmu belakangan ini aku luluh dan mau coba percaya sekali ini');
+      else if (ih && ih.terdeteksi) faktorAlasan.push('aku tahu lagi hamil ' + ih.minggu + ' minggu & tidak selalu bisa mengimbangimu');
+      else if (nafkahOk) faktorAlasan.push('kamu bertanggung jawab ke keluarga dan mau jujur bicara baik-baik dulu');
+      else faktorAlasan.push('aku menghargai kejujuran alasanmu ("' + alasanTeks.slice(0, 48) + '")');
+
+      if (jenis === 'cowok') faktorAlasan.push('dan jujur aku juga penasaran tapi dengan syarat kamu tetap di sisiku selama sesi ini');
+      else if (jenis === 'tukarPasangan') faktorAlasan.push('asal batas aman tetap dijaga dan tidak ada perasaan ke pasangan mereka');
+      else faktorAlasan.push('tapi ingat, izin ini HANYA untuk satu kali sesi ini saja, jangan minta seenaknya lagi nanti');
+
+      var teksSetuju = '💞 ' + ps.nama + ' Mengizinkan (Hanya 1× Sesi Ini): "' + faktorAlasan.join(', ') + '."';
+      ps.izinSesi = {
+        id: 'iz_' + hariIni + '_' + Math.floor(Math.random() * 9999),
+        aktif: true,
+        jenis: jenis,
+        targetNama: targetNama || '',
+        alasanPemain: alasanTeks,
+        alasanIstri: teksSetuju,
+        hari: hariIni
+      };
+      ps.hariDiizinkanTerakhir = hariIni;
+      ps.riwayatIzin.unshift({ hari: hariIni, jenis: jenis, target: targetNama || '', alasanPemain: alasanTeks, setuju: true, catatan: faktorAlasan[0] });
+      if (ps.riwayatIzin.length > 15) ps.riwayatIzin.pop();
+      return { ok: true, setuju: true, izin: ps.izinSesi, teks: teksSetuju };
     }
-    var skorSetuju = (bah * 0.35 + per * 0.35 + (ps.hbSkill || 50) * 0.30);
-    if (skorSetuju >= 62 || Math.random() < 0.65) {
-      ps.izinHbGrup[jenis] = true;
-      return { ok: true, teks: '💞 Setelah diskusi terbuka & saling percaya, ' + ps.nama + ' MENYETUJUI ' + labelJ + '! Sekarang kamu bisa melakukannya dengan tenang tanpa dia marah.' };
+
+    /* Ditolak istri — bangun alasan penolakan yang realistis sesuai situasi! */
+    if (baruSajaDiizinkan) {
+      faktorAlasan.push('baru ' + (jarakSetuju === 0 ? 'hari ini' : jarakSetuju + ' hari lalu') + ' aku kasih izin! Aku bukan orang yang mau terus-menerus berbagi begitu');
+    } else if (bah < 60 || per < 60) {
+      faktorAlasan.push('perasaanku saja belum nyaman (' + Math.round(bah) + '% bahagia), masa kamu malah mikirin yang begini');
+    } else if (!nafkahOk) {
+      faktorAlasan.push('urusan nafkah & perhatian di rumah saja masih keteteran, aku belum bisa rela');
+    } else if (/bosen|asal|iseng/i.test(alasanTeks)) {
+      faktorAlasan.push('alasanmu terdengar cuma main-main & egois ("' + alasanTeks.slice(0, 40) + '"), hatiku tidak sreg');
+    } else {
+      faktorAlasan.push('hari ini aku benar-benar lagi ingin menjaga kehormatan & hatiku sendiri, perasaanku bilang tidak');
     }
-    ps.bahagia = Math.max(25, bah - 5);
-    return '😅 ' + ps.nama + ' masih ragu dan belum setuju kali ini ("Nanti kita bahas lagi ya sayang"). Tingkatkan kemesraan & coba diskusi lagi nanti.';
+    var teksTolak = '🙅 ' + ps.nama + ' TIDAK Mengizinkan: "' + faktorAlasan.join('. ') + '."';
+    ps.izinSesi = null;
+    ps.hariDitolakTerakhir = hariIni;
+    ps.bahagia = Math.max(20, bah - (baruSajaDiizinkan ? 10 : 4));
+    ps.riwayatIzin.unshift({ hari: hariIni, jenis: jenis, target: targetNama || '', alasanPemain: alasanTeks, setuju: false, catatan: faktorAlasan[0] });
+    if (ps.riwayatIzin.length > 15) ps.riwayatIzin.pop();
+    return { ok: true, setuju: false, teks: teksTolak };
+  }
+
+  function mintaIzinHbGrup(S, pasId, jenis, alasanPemain, sikapJawab, targetNama) {
+    var r = putuskanIzinHb(S, pasId, jenis, alasanPemain || 'Aku ingin jujur & tetap memprioritaskanmu', 10, sikapJawab || 'jujur_prioritas', targetNama || '');
+    return r;
   }
 
   var KARIR_USUL_ISTRI = [
@@ -6099,8 +6321,10 @@
     }
     if (pilihan === 'izinkan') {
       var psG = (S.keluarga || []).filter(function (k) { return k.id === gd.pasanganId; })[0];
-      if (psG) { psG.izinHbGrup = psG.izinHbGrup || {}; psG.izinHbGrup.cowok = true; }
-      return { ok: true, teks: '💬 Kamu justru membicarakan hal ini terbuka dengan ' + gd.pasanganNama + ' dan memberi izin kedekatan bila sama-sama sepakat.' };
+      if (psG) {
+        psG.izinSesi = { id: 'iz_gd_' + (S.hari || 0), aktif: true, jenis: 'cowok', targetNama: gd.pelakuNama, alasanPemain: 'Izin terbuka berdua saat serumah', hari: S.hari || 0 };
+      }
+      return { ok: true, teks: '💬 Kamu membicarakan hal ini terbuka dengan ' + gd.pasanganNama + ' dan memberi izin 1× sesi bila sama-sama sepakat.' };
     }
     if (pel) pel.hb = Math.max(20, (pel.hb || 70) - 25);
     return { ok: true, teks: '⚠️ Kamu memperingatkan ' + gd.pelakuNama + ' agar menjaga sopan santun terhadap ' + gd.pasanganNama + '!' };
@@ -6278,7 +6502,7 @@
     beliGadget: beliGadget, pakaiHp: pakaiHp, nilaiJualGadget: nilaiJualGadget, jualGadget: jualGadget, instalApk: instalApk, hapusApk: hapusApk, mainGameHp: mainGameHp,
     adalahPasangan: adalahPasangan, adalahIpar: adalahIpar, adalahSerumah: adalahSerumah, daftarPasangan: daftarPasangan, pasanganAktif: pasanganAktif, labelPeran: labelPeran,
     ajukanCerai: ajukanCerai, perbaikiHubunganCerai: perbaikiHubunganCerai, sewaPengacaraCerai: sewaPengacaraCerai, rujukPasangan: rujukPasangan, selesaikanCeraiResmi: selesaikanCeraiResmi, cekCeraiHarian: cekCeraiHarian, bisaKetemuKeluarga: bisaKetemuKeluarga, aturLdrPasangan: aturLdrPasangan, cekLdrHarian: cekLdrHarian,
-    infoKehamilan: infoKehamilan, mintaIzinHbGrup: mintaIzinHbGrup, KARIR_USUL_ISTRI: KARIR_USUL_ISTRI, ajukanUsulKerjaIstri: ajukanUsulKerjaIstri, responUsulKerjaIstri: responUsulKerjaIstri, putusKontrakKerjaIstri: putusKontrakKerjaIstri, responGodaanSerumah: responGodaanSerumah, TUJUAN_JALAN_ISTRI: TUJUAN_JALAN_ISTRI, jalanBarengIstri: jalanBarengIstri,
+    infoKehamilan: infoKehamilan, ALASAN_IZIN_PEMAIN: ALASAN_IZIN_PEMAIN, cekIzinSesiAktif: cekIzinSesiAktif, pakaiIzinSesi: pakaiIzinSesi, bukaPertanyaanIzinHb: bukaPertanyaanIzinHb, putuskanIzinHb: putuskanIzinHb, mintaIzinHbGrup: mintaIzinHbGrup, KARIR_USUL_ISTRI: KARIR_USUL_ISTRI, ajukanUsulKerjaIstri: ajukanUsulKerjaIstri, responUsulKerjaIstri: responUsulKerjaIstri, putusKontrakKerjaIstri: putusKontrakKerjaIstri, responGodaanSerumah: responGodaanSerumah, TUJUAN_JALAN_ISTRI: TUJUAN_JALAN_ISTRI, jalanBarengIstri: jalanBarengIstri,
     kunjungiAnakTerpisah: kunjungiAnakTerpisah, bayarNafkahAnak: bayarNafkahAnak, jalankanHukumanPenjara: jalankanHukumanPenjara,
     bayarNafkah: bayarNafkah, sisaHariNafkah: sisaHariNafkah, bayarCicilanHadiah: bayarCicilanHadiah, bayarKebutuhanKeluarga: bayarKebutuhanKeluarga, JALAN_KELUARGA: JALAN_KELUARGA, jalanKeluarga: jalanKeluarga, KATALOG_HADIAH: KATALOG_HADIAH, belikanHadiah: belikanHadiah, pinjamPasangan: pinjamPasangan, bayarUtangPasangan: bayarUtangPasangan, mintaBantuanPasangan: mintaBantuanPasangan, aturAktivitasKeluarga: aturAktivitasKeluarga, PENGINAPAN_LUAR: PENGINAPAN_LUAR, menginapLuar: menginapLuar,
     tambahKeluarga: tambahKeluarga, ubahTtlKeluarga: ubahTtlKeluarga, aturJajan: aturJajan, ENERGI: ENERGI, minumEnergi: minumEnergi, meTime: meTime, HIBURAN: HIBURAN, hiburanJalan: hiburanJalan, PAKET_NIKAH: PAKET_NIKAH, ajukanMaharNikah: ajukanMaharNikah, nikahiTeman: nikahiTeman, DAFTAR_AKSI_PENGANTIN: DAFTAR_AKSI_PENGANTIN, aksiPekanPengantin: aksiPekanPengantin, PAKET_DEKOR_ULTAH: PAKET_DEKOR_ULTAH, rayakanUltahSendiri: rayakanUltahSendiri, KATALOG_KEBUTUHAN_RUMAH: KATALOG_KEBUTUHAN_RUMAH, siapkanKebutuhanRumah: siapkanKebutuhanRumah, beliKebutuhanRumah: beliKebutuhanRumah, cuciBajuSendiri: cuciBajuSendiri, laundryKiloan: laundryKiloan, punyaJasHujan: punyaJasHujan, beliJasHujan: beliJasHujan, siapkanEtoll: siapkanEtoll, topupEtoll: topupEtoll, pakaiEtoll: pakaiEtoll, ambilKasbonWarung: ambilKasbonWarung, bayarKasbonWarung: bayarKasbonWarung, ambilPinjol: ambilPinjol, bayarPinjol: bayarPinjol, pastikanDosisSakit: pastikanDosisSakit, faktorPromo: faktorPromo, ubahNamaKeluarga: ubahNamaKeluarga, ubahStatusKeluarga: ubahStatusKeluarga, ceraiPasangan: ceraiPasangan,

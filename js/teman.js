@@ -1987,9 +1987,10 @@
     if (!bkf.ok) return bkf.alasan;
     var ps = g.KK_DIRI && g.KK_DIRI.daftarPasangan ? g.KK_DIRI.daftarPasangan(S).filter(function (p) { return !(p.ldr && p.ldr.aktif) && !p.sakit; })[0] : null;
     if (!ps) return 'Kamu harus punya pasangan sah di rumah dulu untuk mengajukan tukar pasangan.';
-    if (!(ps.izinHbGrup && ps.izinHbGrup.tukarPasangan)) {
+    var izTp = g.KK_DIRI && g.KK_DIRI.pakaiIzinSesi ? g.KK_DIRI.pakaiIzinSesi(S, ps, 'tukarPasangan') : null;
+    if (!izTp) {
       ps.bahagia = Math.max(0, (ps.bahagia || 80) - 18);
-      return '😡 ' + ps.nama + ' MARAH! Kamu belum minta persetujuannya untuk Tukar Pasangan (Bahagia −18%). Diskusikan & minta izin dulu di menu Keluarga → Pasangan!';
+      return '😡 ' + ps.nama + ' MARAH! Kamu belum dapat izin dia untuk Tukar Pasangan sesi ini (Bahagia −18%). Minta izin & sampaikan alasanmu dulu di menu Keluarga → Pasangan!';
     }
     if ((x.hubungan || 0) < 65 && (x.hb || 0) < 90) {
       return '😅 ' + x.nama + ' & pasangannya masih canggung menolak tawaran tukar pasangan (butuh Hubungan ≥65% atau Bar HB tinggi).';

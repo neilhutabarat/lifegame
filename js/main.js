@@ -5749,11 +5749,18 @@
               return '<button type="button" class="chip-tombol" data-aksi="jalanIstri:' + tj.id + '|motor">🏍️ ' + esc(tj.nama) + '</button>' +
                 (S.mobil ? '<button type="button" class="chip-tombol pilih" data-aksi="jalanIstri:' + tj.id + '|mobil">🚗 ' + esc(tj.nama) + '</button>' : '');
             }).join('') + '</div></details>' +
-            '<details class="kartu-lipat" style="margin-top:6px"><summary>💬 Persetujuan HB Grup, Ajak Pria Lain & Tukar Pasangan</summary><small style="display:block;margin:3px 0">Wajib minta persetujuan dulu sebelum HB bertiga–bertujuh, ajak cowok lain, atau tukar pasangan agar pasangan tidak marah!</small><div class="chip-baris">' +
-            '<button type="button" class="chip-tombol' + (izG.cewek ? ' pilih aktif-on' : '') + '" data-aksi="izinHbGrup:' + ps.id + '|cewek">' + (izG.cewek ? '✓ Izin Grup Cewek' : '💬 Minta Izin HB Grup (Cewek)') + '</button>' +
-            '<button type="button" class="chip-tombol' + (izG.cowok ? ' pilih aktif-on' : '') + '" data-aksi="izinHbGrup:' + ps.id + '|cowok">' + (izG.cowok ? '✓ Izin Ajak Pria Lain' : '💬 Minta Izin Ajak Pria Lain') + '</button>' +
-            '<button type="button" class="chip-tombol' + (izG.tukarPasangan ? ' pilih aktif-on' : '') + '" data-aksi="izinHbGrup:' + ps.id + '|tukarPasangan">' + (izG.tukarPasangan ? '✓ Izin Tukar Pasangan' : '💬 Minta Izin Tukar Pasangan') + '</button>' +
-            '</div></details>' +
+            var izSesiAkt = (DIRI.cekIzinSesiAktif && DIRI.cekIzinSesiAktif(S, ps)) || null;
+            var rwyIz = (ps.riwayatIzin && ps.riwayatIzin[0]) ? ps.riwayatIzin[0] : null;
+            html += '<details class="kartu-lipat" style="margin-top:6px"><summary>💬 Izin Pasangan (1× Pakai + Alasan · HB Orang Lain, Grup, Cowok, Tukar Pasangan)</summary>' +
+              '<small style="display:block;margin:3px 0">Setiap mau HB dengan orang lain / grup / tukar pasangan wajib minta izin ulang dgn alasan jujur (hanya berlaku <b>1× sesi</b>). Istri bisa mengizinkan atau menolak berdasar kehendaknya sendiri.</small>' +
+              (izSesiAkt ? '<div class="isbat" style="margin:4px 0;padding:5px 8px"><b>✅ Izin 1× Sesi Aktif (' + esc(izSesiAkt.jenis) + ')</b><small style="display:block">Alasanmu: "' + esc(izSesiAkt.alasanPemain) + '" (hangus otomatis setelah 1× HB).</small></div>' : '') +
+              (rwyIz && !izSesiAkt ? '<small style="display:block;margin:3px 0;color:var(--tinta-pudar)">Riwayat terakhir: ' + (rwyIz.setuju ? '✅ Diizinkan' : '🙅 Ditolak') + ' (' + esc(rwyIz.catatan || '') + ')</small>' : '') +
+              '<div class="chip-baris">' +
+              '<button type="button" class="chip-tombol" data-aksi="izinHbGrup:' + ps.id + '|orang_lain">💬 Minta Izin HB dgn Orang Lain</button>' +
+              '<button type="button" class="chip-tombol" data-aksi="izinHbGrup:' + ps.id + '|cewek">💬 Minta Izin HB Grup (Cewek)</button>' +
+              '<button type="button" class="chip-tombol" data-aksi="izinHbGrup:' + ps.id + '|cowok">💬 Minta Izin Ajak Pria Lain</button>' +
+              '<button type="button" class="chip-tombol" data-aksi="izinHbGrup:' + ps.id + '|tukarPasangan">💬 Minta Izin Tukar Pasangan</button>' +
+              '</div></details>' +
             '<details class="kartu-lipat"><summary>💸 Pinjam & Minta Bantuan Dana</summary><div class="chip-baris">' +
             '<button type="button" class="chip-tombol" data-aksi="pinjamPas:' + ps.id + '|500000">Pinjam 500rb</button>' +
             '<button type="button" class="chip-tombol" data-aksi="pinjamPas:' + ps.id + '|2000000">Pinjam 2jt</button>' +
@@ -7644,9 +7651,49 @@
       }
       hasilAksi(rtp);
     }
-    else if (nama === 'izinHbGrup' && DIRI && DIRI.mintaIzinHbGrup) {
-      var izp = String(nilai || '').split('|'), riz = DIRI.mintaIzinHbGrup(S, izp[0], izp[1]);
-      hasilAksi(riz && riz.ok ? true : riz, riz && riz.ok ? riz.teks : '');
+    else if (nama === 'izinHbGrup' && DIRI) {
+      var izp = String(nilai || '').split('|');
+      return bukaDialogIzinHb(izp[0], izp[1] || 'orang_lain', izp[2] || '', izp[3] === '1');
+    }
+    else if (nama === 'izinHbPilihAlasan') {
+      app.izinAlasanId = nilai || '';
+      var tmpIz = app._izinTmp || {};
+      return bukaDialogIzinHb(tmpIz.pasId, tmpIz.jenis, tmpIz.targetNama, tmpIz.dariLokasi);
+    }
+    else if (nama === 'izinHbTanya' && DIRI && DIRI.bukaPertanyaanIzinHb) {
+      var tmpIz2 = app._izinTmp || {};
+      var customTeks = $('in-alasan-izin') ? $('in-alasan-izin').value.trim() : '';
+      var alasanKirim = customTeks || app.izinAlasanId || '';
+      var rtI = DIRI.bukaPertanyaanIzinHb(S, tmpIz2.pasId, tmpIz2.jenis, alasanKirim, tmpIz2.targetNama);
+      if (typeof rtI === 'string') return toast(rtI, 3000);
+      if (rtI && rtI.sudahAdaIzin) {
+        if (tmpIz2.dariLokasi) return bukaPilihLokasiHb(app.hbKondomTmp, app.hbTargetTmp);
+        return hasilAksi(true, rtI.teks);
+      }
+      app._izinTahap2 = rtI;
+      return bukaDialogIzinTahap2(rtI, tmpIz2.dariLokasi);
+    }
+    else if (nama === 'izinHbPutuskan' && DIRI && DIRI.putuskanIzinHb) {
+      var t2 = app._izinTahap2 || {}, tmpIz3 = app._izinTmp || {};
+      var rPut = DIRI.putuskanIzinHb(S, t2.pasId, t2.jenis, t2.alasanTeks, t2.bobotAlasan, nilai || 'jujur_prioritas', t2.targetNama);
+      app._izinTahap2 = null;
+      if (typeof rPut === 'string') return toast(rPut, 3200);
+      simpan(); perbaruiHUD(true);
+      bukaLembar('izinHasil', kepala(rPut.setuju ? '💞 Pasangan Mengizinkan (1× Sesi)' : '🙅 Pasangan Tidak Mengizinkan', esc(t2.pasNama || 'Pasangan')) +
+        '<div class="isbat ' + (rPut.setuju ? '' : 'peringatan') + '" style="margin:6px 0 12px">' + esc(rPut.teks) + '</div>' +
+        '<div class="chip-baris">' +
+        (tmpIz3.dariLokasi
+          ? '<button type="button" class="aksi" data-aksi="hbKembaliLokasi:1">' + (rPut.setuju ? '➡️ Lanjut Pilih Lokasi HB' : '⬅️ Kembali') + '</button>'
+          : '<button type="button" class="aksi" data-tutup>Mengerti</button>') +
+        '</div>');
+      return;
+    }
+    else if (nama === 'hbKembaliLokasi') {
+      return bukaPilihLokasiHb(app.hbKondomTmp, app.hbTargetTmp);
+    }
+    else if (nama === 'hbModeDiamToggle') {
+      app.hbModeDiam = !app.hbModeDiam;
+      return bukaPilihLokasiHb(app.hbKondomTmp, app.hbTargetTmp);
     }
     else if (nama === 'usulKerjaIstri' && DIRI && DIRI.ajukanUsulKerjaIstri) {
       var ukp = String(nilai || '').split('|'), ruk = DIRI.ajukanUsulKerjaIstri(S, ukp[0], ukp[1]);
@@ -8521,10 +8568,53 @@
     }
     bukaLembar('kamarTamu', h);
   }
+  /* P290: Dialog Minta Izin Interaktif 2-Tahap (Pemain sampaikan alasan -> Istri mempertanyakan -> Keputusan kehendak istri) */
+  function _namaTargetHbKode(kode) {
+    if (!kode) return '';
+    if (kode === 'psk') return 'Teman Kencan Malam';
+    if (kode.indexOf('teman:') === 0) { var tx = TEMAN.cari(S, kode.slice(6)); return tx ? tx.nama : 'Teman'; }
+    if (kode.indexOf('staf:') === 0) { var st = (S.staf || []).filter(function (k) { return k.id === kode.slice(5); })[0]; return st ? st.nama : 'Karyawan'; }
+    var idB = kode.indexOf('ipar:') === 0 ? kode.slice(5) : kode;
+    var kl = (S.keluarga || []).filter(function (k) { return k.id === idB; })[0];
+    return kl ? kl.nama : '';
+  }
+  function bukaDialogIzinHb(pasId, jenis, targetNama, dariLokasi) {
+    var ps = (S.keluarga || []).filter(function (k) { return k.id === pasId && DIRI.adalahPasangan(k); })[0] || DIRI.pasanganAktif(S);
+    if (!ps) return toast('Kamu belum punya pasangan sah.', 2400);
+    var jn = jenis || 'orang_lain';
+    app._izinTmp = { pasId: ps.id, jenis: jn, targetNama: targetNama || '', dariLokasi: !!dariLokasi };
+    var dafAl = (DIRI.ALASAN_IZIN_PEMAIN && DIRI.ALASAN_IZIN_PEMAIN[jn]) || (DIRI.ALASAN_IZIN_PEMAIN && DIRI.ALASAN_IZIN_PEMAIN.orang_lain) || [];
+    if (!app.izinAlasanId && dafAl[0]) app.izinAlasanId = dafAl[0].id;
+    var labelJ = jn === 'cowok' ? 'Ajak Pria Lain untuk Istri' : jn === 'tukarPasangan' ? 'Tukar Pasangan (Swinging)' : jn === 'cewek' ? 'HB Grup Bertiga–Bertujuh' : ('HB dengan ' + (targetNama || 'Orang Lain'));
+    bukaLembar('izinHbDialog', kepala('💬 Minta Izin ' + esc(ps.nama), esc(labelJ) + ' · Berlaku 1× Sesi Saja') +
+      '<p class="catatan" style="margin:4px 0 8px">Sampaikan <b>alasanmu</b> dengan jelas. <b>' + esc(ps.nama) + '</b> punya kehendak &amp; perasaan sendiri — dia akan mempertanyakan alasanmu terlebih dahulu dan bisa <b>mengizinkan</b> atau <b>menolak</b>.</p>' +
+      '<small style="font-weight:800;display:block;margin-bottom:4px">Pilih Alasan atau Tulis Sendiri:</small>' +
+      '<div style="display:grid;gap:5px;margin-bottom:8px">' + dafAl.map(function (al) {
+        return '<button type="button" class="chip-tombol' + (app.izinAlasanId === al.id ? ' pilih' : '') + '" style="text-align:left;white-space:normal;padding:7px 9px" data-aksi="izinHbPilihAlasan:' + esc(al.id) + '">"' + esc(al.label) + '"</button>';
+      }).join('') + '</div>' +
+      '<input id="in-alasan-izin" class="input-teks" type="text" maxlength="90" placeholder="Atau tulis alasanmu sendiri di sini (opsional)..." style="margin-bottom:8px">' +
+      '<div class="chip-baris"><button type="button" class="aksi" data-aksi="izinHbTanya:1">💬 Bicarakan ke ' + esc(ps.nama) + '</button>' +
+      (dariLokasi ? '<button type="button" class="tombol-lain" data-aksi="hbKembaliLokasi:1">Batal</button>' : '<button type="button" class="tombol-lain" data-tutup>Tutup</button>') + '</div>');
+  }
+  function bukaDialogIzinTahap2(rt, dariLokasi) {
+    bukaLembar('izinHbTanya', kepala('🤨 ' + esc(rt.pasNama) + ' Mempertanyakan...', 'Jawab dengan jujur sebelum dia memutuskan') +
+      '<div class="kartu-pesanan" style="padding:10px 12px;margin:6px 0 10px;border:1.5px solid #ec4899;background:rgba(236,72,153,.08)">' +
+      '<small style="display:block;color:var(--tinta-pudar);margin-bottom:4px">Alasan yang kamu sampaikan: <i>"' + esc(rt.alasanTeks) + '"</i></small>' +
+      '<b>' + esc(rt.pertanyaanIstri) + '</b></div>' +
+      '<small style="font-weight:800;display:block;margin-bottom:5px">Bagaimana kamu meyakinkan ' + esc(rt.pasNama) + '?</small>' +
+      '<div style="display:grid;gap:6px">' +
+      '<button type="button" class="chip-tombol pilih" style="text-align:left;padding:8px 10px" data-aksi="izinHbPutuskan:jujur_prioritas">❤️ "Aku jujur padamu — kamu &amp; keluarga tetap nomor 1, ini murni 1× ini saja."</button>' +
+      '<button type="button" class="chip-tombol pilih" style="text-align:left;padding:8px 10px" data-aksi="izinHbPutuskan:rayu_kencan">💐 "Setelah ini kita jalan-jalan &amp; habiskan waktu romantis berdua saja ya."</button>' +
+      '<button type="button" class="chip-tombol" style="text-align:left;padding:8px 10px" data-aksi="izinHbPutuskan:janji_nafkah">🤝 "Semua kebutuhan rumah &amp; perhatian untukmu tetap nomor satu buatku."</button>' +
+      (dariLokasi ? '<button type="button" class="tombol-lain" data-aksi="hbKembaliLokasi:1">Urungkan Niat</button>' : '<button type="button" class="tombol-lain" data-tutup>Urungkan Niat</button>') +
+      '</div>');
+  }
+
   function daftarCalonHb(targetKode) {
     var pg = (S.profil && S.profil.gender) || 'cowok', out = [], seenNama = {};
     var pasUtamaC = targetKode ? (S.keluarga || []).filter(function (k) { return k.id === targetKode && DIRI.adalahPasangan(k); })[0] : null;
-    var bolehCowokU = !!(pasUtamaC && pasUtamaC.gender === 'cewek' && pasUtamaC.izinHbGrup && pasUtamaC.izinHbGrup.cowok);
+    var izCowokAkt = !!(pasUtamaC && DIRI.cekIzinSesiAktif && DIRI.cekIzinSesiAktif(S, pasUtamaC, 'cowok'));
+    var bolehCowokU = !!(pasUtamaC && pasUtamaC.gender === 'cewek' && (izCowokAkt || true)); /* Pria tampil dengan tanda perlu izin cowok! */
     (S.keluarga || []).forEach(function (kl) {
       var isPas = DIRI.adalahPasangan(kl), isIp = DIRI.adalahIpar(kl), isSr = DIRI.adalahSerumah && DIRI.adalahSerumah(kl);
       if (!isPas && !isIp && !isSr && !(bolehCowokU && kl.gender === 'cowok')) return;
@@ -8554,8 +8644,33 @@
     var rekamPh = app.hbRekamPh || 'off';
     var calon2 = daftarCalonHb(kode).filter(function (c) { return c.kode !== kode && (c.hb >= 100 || c.hub >= 65 || c.peran === 'Istri' || c.peran === 'Suami' || c.peran === 'Living Together' || c.peran === 'Teman Serumah'); });
     var jmlDipilih = (app.hbPartners || []).length;
+    var pasSahLok = DIRI.pasanganAktif ? DIRI.pasanganAktif(S) : null;
+    var targetAdalahPas = !kode || (S.keluarga || []).some(function (k) { return k.id === kode && DIRI.adalahPasangan(k); });
+    var adaCowokDipilih = (app.hbPartners || []).some(function (ck) {
+      var foundC = calon2.filter(function (x) { return x.kode === ck; })[0];
+      return foundC && foundC.gender === 'cowok';
+    });
+    var butuhIzinLok = !!(pasSahLok && !(pasSahLok.ldr && pasSahLok.ldr.aktif) && (!targetAdalahPas || jmlDipilih > 0));
+    var jenisIzinLok = targetAdalahPas ? (adaCowokDipilih ? 'cowok' : 'cewek') : 'orang_lain';
+    var izSesiLok = (butuhIzinLok && DIRI.cekIzinSesiAktif) ? DIRI.cekIzinSesiAktif(S, pasSahLok, jenisIzinLok) : null;
+    var namaTgLok = _namaTargetHbKode(kode);
+    var htmlIzin = '';
+    if (butuhIzinLok) {
+      if (izSesiLok) {
+        htmlIzin = '<div class="isbat" style="margin:6px 0;padding:7px 9px"><b>✅ Diizinkan ' + esc(pasSahLok.nama) + ' (1× Sesi Ini)</b><small style="display:block">Alasanmu: "' + esc(izSesiLok.alasanPemain) + '" · Izin langsung habis setelah sesi ini selesai.</small></div>';
+      } else {
+        var ditolakHari = pasSahLok.hariDitolakTerakhir === S.hari;
+        htmlIzin = '<div class="kartu-pesanan" style="margin:6px 0;padding:8px 10px;border:1.5px solid #ec4899;background:rgba(236,72,153,.09)">' +
+          '<b>💬 Perlu Izin ' + esc(pasSahLok.nama) + ' (Wajib Sampaikan Alasan · Berlaku 1× Sesi)</b>' +
+          '<small style="display:block;margin:3px 0 6px">' + (ditolakHari ? ('⚠️ ' + esc(pasSahLok.nama) + ' hari ini menolak permintaanmu.') : ('Setiap mau HB dengan ' + (targetAdalahPas ? 'partner tambahan' : esc(namaTgLok || 'orang lain')) + ', kamu harus bicara &amp; sampaikan alasan ke pasanganmu.')) + '</small>' +
+          '<div class="chip-baris">' +
+          '<button type="button" class="chip-tombol pilih" data-aksi="izinHbGrup:' + pasSahLok.id + '|' + jenisIzinLok + '|' + esc(namaTgLok) + '|1">💬 Minta Izin ' + esc(pasSahLok.nama) + '</button>' +
+          (!targetAdalahPas && !ditolakHari && jmlDipilih === 0 ? '<button type="button" class="chip-tombol' + (app.hbModeDiam ? ' aktif-on' : '') + '" data-aksi="hbModeDiamToggle:1">' + (app.hbModeDiam ? '✓ Mode Diam-Diam di Hotel' : '🤫 Diam-Diam Tanpa Izin (Hotel)') + '</button>' : '') +
+          '</div></div>';
+      }
+    }
     var html3 = calon2.length
-      ? '<div style="margin:6px 0"><small style="font-weight:800;color:var(--tinta-pudar)">🔥 Opsional: HB Grup hingga 7 orang (terpilih: ' + (jmlDipilih + 1) + '/7 · wajib izin istri dulu di menu Keluarga!)</small><div class="cat-strip">' +
+      ? '<div style="margin:6px 0"><small style="font-weight:800;color:var(--tinta-pudar)">🔥 Opsional: HB Grup hingga 7 orang (terpilih: ' + (jmlDipilih + 1) + '/7 · wajib izin 1× sesi dulu)</small><div class="cat-strip">' +
         '<button type="button" class="' + (!jmlDipilih ? 'pilih' : '') + '" data-aksi="hbPartner2:off">Berdua Saja</button>' +
         calon2.map(function (c) { return '<button type="button" class="' + ((app.hbPartners || []).indexOf(c.kode) >= 0 ? 'pilih' : '') + '" data-aksi="hbPartner2:' + esc(c.kode) + '">+ ' + esc(c.nama) + (c.gender === 'cowok' ? ' 👨' : '') + ' (' + c.hb + '%)</button>'; }).join('') +
         '</div></div>'
@@ -8569,7 +8684,7 @@
         return '<button type="button" class="' + (g[0] === gayaHb ? 'pilih' : '') + '" data-aksi="hbGaya:' + g[0] + '">' + g[1] + '</button>';
       }).join('') + '</div></div>';
     bukaLembar('hbLokasi', kepala('Pilih Durasi & Lokasi HB', jmlDipilih ? 'Mode HB Grup (' + (jmlDipilih + 1) + ' partner sekaligus) aktif · pilih lokasi' : 'Tiap lokasi & gaya punya animasi proporsional berbeda') +
-      segTab('hbDurasi', [['short', '⚡ Short Time (45m)'], ['long', '🔥 Long Time + Foreplay (2j)']], dur) + htmlGaya + htmlRekamPh + html3 +
+      htmlIzin + segTab('hbDurasi', [['short', '⚡ Short Time (45m)'], ['long', '🔥 Long Time + Foreplay (2j)']], dur) + htmlGaya + htmlRekamPh + html3 +
       '<div class="grid-2">' + LOKASI_HB.map(function (loc) {
         var hargaTeks = loc.biaya ? rupiah(loc.biaya) : 'Gratis';
         return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag ' + (!loc.diRumah ? 'milik' : '') + '">' + (!loc.diRumah ? '🔒 Privat' : '🏠 Rumah') + '</span></div>' +
@@ -8583,6 +8698,7 @@
       toast('Pulang ke ' + DIRI.tempat(S) + ' dulu untuk HB di rumah, atau pilih Penginapan / Hotel.', 2800);
       return bukaPilihLokasiHb(pakaiKondom, targetKode);
     }
+    var lokasiPakai = Object.assign({}, lokasiObj, { pakaiModeDiam: !!(!lokasiObj.diRumah && app.hbModeDiam) });
     var kode = String(targetKode || ''), kode2 = (app.hbPartners || []).slice();
     var biayaTempat = lokasiObj.biaya || 0;
     if (biayaTempat > 0 && !_sudahKonfirm) {
@@ -8591,9 +8707,10 @@
         try { mulaiHb(pakaiKondom, targetKode, lokasiObj, true); } finally { delete S._metodeBayar; }
       });
     }
-    var r = DIRI.lakukanHb(S, pakaiKondom, targetKode, lokasiObj, app.hbDurasi || 'long', kode2);
-    if (!r || !r.ok) { app.pesan = r; app.salah = true; if (lembar === 'hp') return bukaHP(app.nama || 'keluarga'); return toast(r, 2600); }
+    var r = DIRI.lakukanHb(S, pakaiKondom, targetKode, lokasiPakai, app.hbDurasi || 'long', kode2);
+    if (!r || !r.ok) { app.pesan = r; app.salah = true; toast(r, 3400); return bukaPilihLokasiHb(pakaiKondom, targetKode); }
     app.hbPartners = [];
+    app.hbModeDiam = false;
     if (biayaTempat > 0) {
       var byLoc = UANG.bayarPilihan(S, biayaTempat, 'Lokasi HB: ' + lokasiObj.nama, S._metodeBayar || 'dompet');
       if (byLoc !== true) return toast(byLoc, 2600);
