@@ -822,23 +822,23 @@
     var lv = (g.KK_REAL && g.KK_REAL.levelKotor) ? g.KK_REAL.levelKotor(opt.kotor) : Math.min(10, Math.ceil(opt.kotor));
     if (lv <= 0) return;
     var jenis = opt.jenisKotor || '';
-    var isLumpur = jenis === 'lumpur' || lv >= 6;
+    var isLumpur = jenis === 'lumpur' || lv >= 8;
     var isHujan = jenis === 'hujan' && !isLumpur;
     var cDark = isLumpur ? '#3b1f0b' : isHujan ? '#282520' : '#736048';
     var cMid = isLumpur ? '#5e3416' : isHujan ? '#443e36' : '#968062';
     var cDry = isLumpur ? '#85562b' : isHujan ? '#635c52' : '#b5a082';
-    var intens = Math.min(1, 0.22 + lv * 0.082);
+    var intens = isLumpur ? (lv >= 8 ? Math.min(1, 0.35 + lv * 0.065) : Math.min(0.65, 0.18 + lv * 0.055)) : Math.min(0.32, 0.08 + lv * 0.03);
     var seed = Math.round((sp.wb || 40) * 7 + (sp.wf || 150) * 3);
     function pr(n) { var x = Math.sin(seed + n * 12.9898) * 43758.5453; return x - Math.floor(x); }
 
-    /* 1. Lumpur & cipratan pada bodi mobil / kabin truk — 100% di-clip tepat di dalam sp.body */
+    /* 1. Lumpur & cipratan pada bodi mobil / kabin truk — bawah/spakbor dulu; lv >= 8 baru naik ke bodi atas */
     cx.save();
     parsePathKeCanvas(cx, sp.body);
     cx.clip();
 
-    /* Lapisan gradien lumpur / air hujan naik dari rocker panel bawah dengan kontur bergelombang alami */
+    /* Lapisan gradien lumpur / air hujan naik dari rocker panel bawah; lv < 8 tetap rendah di bawah/ban */
     var yBase = sp.wy + 10;
-    var tinggi = 11 + lv * 2.1;
+    var tinggi = lv >= 8 ? (10 + lv * 1.9) : (2.5 + lv * 0.75);
     var grB = cx.createLinearGradient(0, yBase, 0, yBase - tinggi - 7);
     grB.addColorStop(0, cDark);
     grB.addColorStop(0.42, cMid);

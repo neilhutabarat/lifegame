@@ -599,36 +599,34 @@
     }
     var faktorLubang = (mdObj && mdObj.aus) ? mdObj.aus : 1.0;
     var adaShockModif = !!(k.modif && k.modif.shock);
-    /* P257 (Poin 8): Kendaraan kotor MURNI berdasarkan kondisi jalan & cuaca (bukan pemakaian di aspal kering mulus!):
-       - Aspal kering (mulus/kota/tol/pesisir/perbukitan) tanpa hujan = 0 kotoran!
-       - Hujan = cipratan air jalanan bikin motor & mobil/truk kotor;
-       - Jalan bergelombang kering = debu tipis;
-       - Jalan rusak/tanah = berlumpur coklat tebal secara nyata! */
+    /* P267: Akumulasi kotor realistis:
+       - Debu jalanan sangat tipis & butuh ~semingguan baru terasa berdebu
+       - Jalan tanah/rusak mengotori ban & kolong bawah dulu; butuh ~sebulanan (lv >= 8) baru lumpur naik ke bodi atas */
     var kodeMd = (mdObj && mdObj.kode) || (typeof medan === 'string' ? medan : 'kota');
     var hujanSkrg = !!(g.KK_DUNIA && g.KK_DUNIA.hujanSekarang && g.KK_DUNIA.hujanSekarang(S)) || S.cuaca === 'hujan';
-    var kotorPerKm = { tanah: 0.34, rusak: 0.14, bergelombang: 0.032, perbukitan: 0, pesisir: 0, mulus: 0, kota: 0, tol: 0 }[kodeMd] || 0;
+    var kotorPerKm = { tanah: 0.055, rusak: 0.022, bergelombang: 0.008, perbukitan: 0.003, pesisir: 0.003, mulus: 0.002, kota: 0.002, tol: 0.001 }[kodeMd] || 0.002;
     var bonusInstan = 0;
     if (kodeMd === 'tanah') {
-      kotorPerKm *= hujanSkrg ? 2.1 : 1.35;
-      bonusInstan = hujanSkrg ? 2.4 : 1.1;
+      kotorPerKm *= hujanSkrg ? 1.45 : 1.0;
+      bonusInstan = hujanSkrg ? 0.35 : 0.18;
     } else if (kodeMd === 'rusak') {
-      kotorPerKm *= hujanSkrg ? 1.8 : 1.1;
-      bonusInstan = hujanSkrg ? 1.2 : 0.4;
+      kotorPerKm *= hujanSkrg ? 1.4 : 1.0;
+      bonusInstan = hujanSkrg ? 0.16 : 0.06;
     } else if (hujanSkrg) {
-      kotorPerKm = mode === 'motor' ? 0.14 : 0.09;
-      bonusInstan = mode === 'motor' ? 0.85 : 0.45;
+      kotorPerKm = mode === 'motor' ? 0.028 : 0.018;
+      bonusInstan = mode === 'motor' ? 0.14 : 0.07;
     }
     var tambahKtr = km * kotorPerKm + bonusInstan;
     if (tambahKtr > 0) {
       k.kotor = Math.min(10, Math.round(((k.kotor || 0) + tambahKtr) * 100) / 100);
-      if (kodeMd === 'tanah' || (kodeMd === 'rusak' && hujanSkrg) || k.kotor >= 6.5) k.jenisKotor = 'lumpur';
+      if (kodeMd === 'tanah' || (kodeMd === 'rusak' && hujanSkrg) || k.kotor >= 7.5) k.jenisKotor = 'lumpur';
       else if (hujanSkrg) k.jenisKotor = k.jenisKotor === 'lumpur' ? 'lumpur' : 'hujan';
       else if (!k.jenisKotor) k.jenisKotor = 'debu';
       /* Ikut kotori truk distributor bila sedang dinas truk di jalan kotor/hujan */
       if (mode !== 'truk' && S.distrib && S.distrib.truk && S.transit && S.transit.ke === 'distrib') {
         var tk = S.distrib.truk;
-        tk.kotor = Math.min(10, Math.round(((tk.kotor || 0) + tambahKtr * 1.15) * 100) / 100);
-        tk.jenisKotor = (kodeMd === 'tanah' || (kodeMd === 'rusak' && hujanSkrg) || tk.kotor >= 6) ? 'lumpur' : (hujanSkrg ? 'hujan' : (tk.jenisKotor || 'debu'));
+        tk.kotor = Math.min(10, Math.round(((tk.kotor || 0) + tambahKtr * 1.1) * 100) / 100);
+        tk.jenisKotor = (kodeMd === 'tanah' || (kodeMd === 'rusak' && hujanSkrg) || tk.kotor >= 7.5) ? 'lumpur' : (hujanSkrg ? 'hujan' : (tk.jenisKotor || 'debu'));
       }
     }
     k.suspensi = Math.max(0, Math.round(((k.suspensi == null ? 100 : k.suspensi) - km * 0.0045 * faktorLubang * (adaShockModif ? 0.45 : 1)) * 10) / 10);

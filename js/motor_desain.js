@@ -665,7 +665,7 @@
     var lv = (g.KK_REAL && g.KK_REAL.levelKotor) ? g.KK_REAL.levelKotor(opt.kotor) : Math.min(10, Math.ceil(opt.kotor));
     if (lv <= 0) return;
     var jenis = opt.jenisKotor || '';
-    var isLumpur = jenis === 'lumpur' || lv >= 6;
+    var isLumpur = jenis === 'lumpur' || lv >= 8;
     var isHujan = jenis === 'hujan' && !isLumpur;
     var cDark = isLumpur ? '#3b1f0b' : isHujan ? '#282520' : '#736048';
     var cMid = isLumpur ? '#5e3416' : isHujan ? '#443e36' : '#968062';
@@ -674,31 +674,31 @@
     var seed = Math.round(B * 5 + F * 11 + R * 3);
     function pr(n) { var x = Math.sin(seed + n * 12.9898) * 43758.5453; return x - Math.floor(x); }
 
-    /* 1. Lumpur & cipratan di-clip ketat ke SETIAP panel bodi, spakbor, dek, apron & blok CVT */
+    /* 1. Lumpur & cipratan: debu & lumpur ringan cukup di area bawah (ban/spakbor bawah); lv >= 8 baru naik ke panel atas */
     (clips || []).forEach(function (d, ci) {
       if (!d) return;
       cx.save();
       parsePath(cx, d);
       cx.clip();
-      var tinggi = 14 + lv * 2.4;
-      var gr = cx.createLinearGradient(0, Y + 8, 0, Y - tinggi - 12);
+      var tinggi = lv >= 8 ? (12 + lv * 2.2) : (3 + lv * 0.9);
+      var gr = cx.createLinearGradient(0, Y + 8, 0, Y - tinggi - 8);
       gr.addColorStop(0, cDark);
       gr.addColorStop(0.48, cMid);
       gr.addColorStop(0.85, cDry);
       gr.addColorStop(1, 'rgba(94,52,22,0)');
-      cx.globalAlpha = Math.min(0.92, 0.24 + lv * 0.075);
+      cx.globalAlpha = isLumpur ? Math.min(0.88, 0.22 + lv * 0.065) : Math.min(0.32, 0.08 + lv * 0.03);
       cx.fillStyle = gr;
-      cx.fillRect(0, Y - tinggi - 14, 150, tinggi + 24);
+      cx.fillRect(0, Y - tinggi - 10, 150, tinggi + 20);
 
-      /* Bercak cipratan organik yang menyapu mundur & ke atas di dalam panel motor */
-      var nSp = Math.min(20, 4 + lv * 2);
+      /* Bercak cipratan organik — di bawah saja kecuali lv >= 8 */
+      var nSp = lv >= 8 ? Math.min(18, 4 + lv * 2) : Math.min(8, 2 + lv);
       for (var s = 0; s < nSp; s++) {
         var r1 = pr(ci * 50 + s * 3 + 1), r2 = pr(ci * 50 + s * 3 + 2), r3 = pr(ci * 50 + s * 3 + 3);
         var sx = (B - R) + r1 * (F - B + R * 2);
-        var sy = Y + 2 - r2 * (12 + lv * 2.8);
-        cx.globalAlpha = Math.min(0.92, 0.36 + lv * 0.06) * (0.6 + r3 * 0.4);
+        var sy = Y + 2 - r2 * (lv >= 8 ? (12 + lv * 2.6) : (4 + lv * 0.8));
+        cx.globalAlpha = (isLumpur ? Math.min(0.85, 0.28 + lv * 0.05) : 0.25) * (0.6 + r3 * 0.4);
         cx.fillStyle = s % 3 === 0 ? cDark : s % 3 === 1 ? cMid : cDry;
-        cx.beginPath(); cx.ellipse(sx, sy, 1.3 + r3 * (1.8 + lv * 0.22), 0.8 + r1 * 1.1, -0.28, 0, Math.PI * 2); cx.fill();
+        cx.beginPath(); cx.ellipse(sx, sy, 1.2 + r3 * (1.4 + lv * 0.18), 0.75 + r1 * 0.9, -0.28, 0, Math.PI * 2); cx.fill();
       }
       cx.restore();
     });
