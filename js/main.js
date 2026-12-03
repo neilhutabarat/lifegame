@@ -5748,7 +5748,7 @@
             (DIRI.TUJUAN_JALAN_ISTRI || []).map(function (tj) {
               return '<button type="button" class="chip-tombol" data-aksi="jalanIstri:' + tj.id + '|motor">🏍️ ' + esc(tj.nama) + '</button>' +
                 (S.mobil ? '<button type="button" class="chip-tombol pilih" data-aksi="jalanIstri:' + tj.id + '|mobil">🚗 ' + esc(tj.nama) + '</button>' : '');
-            }).join('') + '</div></details>' +
+            }).join('') + '</div></details>';
             var izSesiAkt = (DIRI.cekIzinSesiAktif && DIRI.cekIzinSesiAktif(S, ps)) || null;
             var rwyIz = (ps.riwayatIzin && ps.riwayatIzin[0]) ? ps.riwayatIzin[0] : null;
             html += '<details class="kartu-lipat" style="margin-top:6px"><summary>💬 Izin Pasangan (1× Pakai + Alasan · HB Orang Lain, Grup, Cowok, Tukar Pasangan)</summary>' +

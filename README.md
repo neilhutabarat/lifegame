@@ -256,3 +256,4 @@ P226. Battery health (BH) kedua HP kini turun mengikuti usia, jumlah siklus isi-
 P227. Power bank UNEED baru: 256.000 mAh (64W, 120W), 512.000 mAh (5W, 18W, 120W, 240W, 240W Slim), 1.024.000 mAh (5W, 18W, 67W, 120W, 240W). Charger UNEED 5W, 25W, 67W, 120W, 240W.
 P228. Katalog HP dilengkapi: semua seri resmi Indonesia 2019 dan 2020 per brand (Samsung, Xiaomi/Redmi, OPPO, vivo, realme, Huawei, Infinix, Sony, ASUS, Google) dengan spesifikasi dan harga peluncuran. Unit 2019 tetap dijual di 2020; unit 2020 baru bisa dibeli di bulan rilisnya. Penulisan brand "Realme" disamakan menjadi "realme".
 P289. Perbaikan: scene Kamar Mess Nahkoda crash (gambar kosong, HUD tetap tampil) setelah melamar nahkoda atau Lanjutkan game; pemain kini digambar dengan karakter rumah yang benar.
+P291. Perbaikan: game macet di layar awal (tanpa tombol Lanjutkan, gambar kosong) akibat salah sintaks di tab Pasangan menu Keluarga setelah update izin HB; menu Izin Pasangan kini tampil normal.
