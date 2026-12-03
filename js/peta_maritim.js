@@ -105,27 +105,30 @@
       tahunMinimal: 1,
       gajiPerTrip: 2750000, /* P286: Gaji Nahkoda Rp2,75jt/trip */
       jadwalJam: 8 * 60, /* 08.00 WIB */
-      durasiTargetJam: 5.5, /* 08.00 - 13.30 WIB (realistis Ekspres Poly 2!) */
+      durasiTargetJam: 6.5, /* ~38m Sungai Pawan (9.6km) + ~4j 50m Laut Lepas (219km @ 45km/j) + ~1j Sungai Kapuas (15.2km) */
       jarakPantaiKm: '5–10 km',
-      /* Waypoints presisi: Sungai Pawan (~5 km) -> Muara Pawan -> Pesisir Sukadana-Maya-Padang Tikar (5-10km dr pantai, ~205 km) -> Muara Kapuas -> Sungai Kapuas (~13 km) -> Pelabuhan Senghi */
+      /* Waypoints presisi realistis:
+         - Sungai Pawan (Sukabangun -> Ambang Luar Muara Pawan): ~9.2 km (~37 menit @ 15 km/j)
+         - Laut Lepas Pesisir 5-10 km dr pantai (Sukadana -> Pulau Maya -> Padang Tikar -> Kubu/Kakap): ~195 km (~4j 20m @ 2 mesin 45 km/j)
+         - Sungai Kapuas Kecil (Ambang Luar Jungkat -> Wajok -> Jungkat -> Jeruju -> Pelabuhan Senghi): ~15.1 km (~1 jam @ 15 km/j!)
+         Total ~219 km · Est. 2 Mesin ~5j 50m (realistis sesuai dunia nyata!) */
       waypoints: [
         { lat: -1.8548, lon: 109.9612, zona: 'sungai', label: 'Pelabuhan Sukabangun (Sungai Pawan)' },
-        { lat: -1.8320, lon: 109.9230, zona: 'muara', label: 'Muara Sungai Pawan (Waspada Pasang Surut)' },
-        { lat: -1.5200, lon: 109.7600, zona: 'laut', label: 'Perairan Pesisir Sukadana (7 km dr pantai)' },
-        { lat: -1.1900, lon: 109.5200, zona: 'laut', label: 'Selat Pulau Maya (6 km dr pantai)' },
-        { lat: -0.7800, lon: 109.2800, zona: 'laut', label: 'Perairan Padang Tikar (8 km dr pantai)' },
-        { lat: -0.3400, lon: 109.1450, zona: 'laut', label: 'Perairan Kubu–Sungai Kakap (6 km dr pantai)' },
-        { lat: -0.0480, lon: 109.2280, zona: 'muara', label: 'Muara Sungai Kapuas' },
+        { lat: -1.8380, lon: 109.9350, zona: 'sungai', label: 'Alur Sungai Pawan Hilir' },
+        { lat: -1.8410, lon: 109.9080, zona: 'sungai', label: 'Tikungan Kuala Pawan' },
+        { lat: -1.8250, lon: 109.8850, zona: 'muara',  label: 'Ambang Luar Muara Pawan' },
+        { lat: -1.5200, lon: 109.7500, zona: 'laut',   label: 'Perairan Pesisir Sukadana (7 km dr pantai)' },
+        { lat: -1.1900, lon: 109.5150, zona: 'laut',   label: 'Selat Pulau Maya (6 km dr pantai)' },
+        { lat: -0.7800, lon: 109.2750, zona: 'laut',   label: 'Perairan Padang Tikar (8 km dr pantai)' },
+        { lat: -0.3400, lon: 109.1450, zona: 'laut',   label: 'Perairan Kubu–Sungai Kakap (6 km dr pantai)' },
+        { lat: -0.0520, lon: 109.2180, zona: 'muara',  label: 'Ambang Luar Muara Jungkat (Sungai Kapuas)' },
+        { lat: -0.0420, lon: 109.2540, zona: 'sungai', label: 'Alur Sungai Kapuas · Wajok Hilir' },
+        { lat: -0.0180, lon: 109.2860, zona: 'sungai', label: 'Alur Sungai Kapuas · Jungkat' },
+        { lat: -0.0120, lon: 109.3180, zona: 'sungai', label: 'Alur Sungai Kapuas · Jeruju' },
         { lat: -0.0225, lon: 109.3422, zona: 'sungai', label: 'Pelabuhan Senghi Pontianak' }
       ],
-      /* Titik laut dangkal / gosong pasir asli di sekitar jalur (untuk Radar Tahap 3) */
-      gosongDangkal: [
-        { lat: -1.775, lon: 109.865, rKm: 2.2, nama: 'Gosong Muara Pawan' },
-        { lat: -1.360, lon: 109.680, rKm: 3.0, nama: 'Karang Sukadana' },
-        { lat: -0.960, lon: 109.390, rKm: 2.6, nama: 'Gosong Pulau Maya' },
-        { lat: -0.540, lon: 109.180, rKm: 2.8, nama: 'Betting Padang Tikar' },
-        { lat: -0.068, lon: 109.152, rKm: 2.0, nama: 'Lumpur Muara Jungkat' }
-      ]
+      /* Penanda gosong visual di peta (non-penalti, hanya referensi peta maritim) */
+      gosongDangkal: []
     },
     senghi_tgpriok: {
       id: 'senghi_tgpriok',
@@ -140,20 +143,18 @@
       jarakPantaiKm: '10–60 km (Selat Karimata & Laut Jawa)',
       waypoints: [
         { lat: -0.0225, lon: 109.3422, zona: 'sungai', label: 'Pelabuhan Senghi Pontianak' },
-        { lat: -0.0580, lon: 109.1680, zona: 'muara', label: 'Muara Sungai Kapuas' },
-        { lat: -1.1200, lon: 108.7600, zona: 'laut', label: 'Utara Kepulauan Karimata' },
-        { lat: -2.4800, lon: 108.2200, zona: 'laut', label: 'Selat Karimata Timur Belitung' },
-        { lat: -3.9500, lon: 107.6800, zona: 'laut', label: 'Laut Jawa Utara' },
-        { lat: -5.2200, lon: 107.1800, zona: 'laut', label: 'Perairan Kepulauan Seribu Timur' },
-        { lat: -6.0400, lon: 106.8950, zona: 'muara', label: 'Alur Masuk Teluk Jakarta' },
+        { lat: -0.0120, lon: 109.3180, zona: 'sungai', label: 'Alur Sungai Kapuas · Jeruju' },
+        { lat: -0.0180, lon: 109.2860, zona: 'sungai', label: 'Alur Sungai Kapuas · Jungkat' },
+        { lat: -0.0420, lon: 109.2540, zona: 'sungai', label: 'Alur Sungai Kapuas · Wajok Hilir' },
+        { lat: -0.0520, lon: 109.2180, zona: 'muara',  label: 'Ambang Luar Muara Jungkat' },
+        { lat: -1.1200, lon: 108.7600, zona: 'laut',   label: 'Utara Kepulauan Karimata' },
+        { lat: -2.4800, lon: 108.2200, zona: 'laut',   label: 'Selat Karimata Timur Belitung' },
+        { lat: -3.9500, lon: 107.6800, zona: 'laut',   label: 'Laut Jawa Utara' },
+        { lat: -5.2200, lon: 107.1800, zona: 'laut',   label: 'Perairan Kepulauan Seribu Timur' },
+        { lat: -6.0400, lon: 106.8950, zona: 'muara',  label: 'Alur Masuk Teluk Jakarta' },
         { lat: -6.1045, lon: 106.8832, zona: 'sungai', label: 'Pelabuhan Tanjung Priok Jakarta' }
       ],
-      gosongDangkal: [
-        { lat: -0.072, lon: 109.148, rKm: 2.2, nama: 'Lumpur Muara Kapuas' },
-        { lat: -1.580, lon: 108.820, rKm: 4.5, nama: 'Terumbu Kepulauan Karimata' },
-        { lat: -2.850, lon: 108.150, rKm: 4.0, nama: 'Karang Timur Belitung' },
-        { lat: -5.650, lon: 106.720, rKm: 3.5, nama: 'Gosong Kepulauan Seribu' }
-      ]
+      gosongDangkal: []
     }
   };
 

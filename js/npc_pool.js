@@ -1162,33 +1162,61 @@
     return null;
   }
 
-  function catatHbDiamDiam(S, namaPartner, konteks) {
+  function isLokasiPublikHb(lokasiObj, konteks) {
+    if (lokasiObj && typeof lokasiObj === 'object') {
+      var lid = String(lokasiObj.id || '').toLowerCase();
+      var lv = String(lokasiObj.varian || '').toLowerCase();
+      /* Lokasi privat tertutup (rumah/kamar/kamar mandi/balkon/hotel/penginapan/villa/rooftop penthouse) -> 0% gosip tetangga! */
+      if (lokasiObj.diRumah) return false;
+      if (lid === 'kamar' || lid === 'mandi' || lid === 'balkon' || lid === 'melati' || lid === 'hotel3' || lid === 'hotel5' || lid === 'villa' || lid === 'rooftop' || lid === 'kamarinap') return false;
+      if (lv === 'kamar' || lv === 'mandi' || lv === 'balkon' || lv === 'hotel' || lv === 'villa' || lv === 'rooftop') return false;
+      /* Hanya tempat terbuka/umum (pantai, bioskop, parkiran mobil) yang berisiko kecil terlihat orang */
+      return (lid === 'pantai' || lid === 'bioskop' || lid === 'mobil' || lv === 'pantai' || lv === 'bioskop' || lv === 'mobil');
+    }
+    var kt = String(konteks || '').toLowerCase();
+    return /pantai|bioskop|parkiran|mobil/.test(kt) && !/hotel|penginapan|kamar|villa|rumah|mandi|penthouse/.test(kt);
+  }
+
+  function catatHbDiamDiam(S, namaPartner, konteks, lokasiObj) {
     if (!S) return null;
     var pas = pasanganResmiAktif(S);
     if (!pas) return null;
-    if (namaPartner && String(namaPartner).toLowerCase() === String(pas.nama).toLowerCase()) return null;
+    /* Aman untuk semua istri/suami sah (mendukung poligami) */
+    var nmLow = String(namaPartner || '').toLowerCase();
+    var kelAll = S.keluarga || [];
+    for (var ii = 0; ii < kelAll.length; ii++) {
+      var klI = kelAll[ii];
+      if ((klI.peran === 'istri' || klI.peran === 'suami') && !klI.cerai && !klI.meninggal) {
+        if (nmLow && nmLow === String(klI.nama || '').toLowerCase()) return null;
+      }
+    }
+    if (nmLow && nmLow === String(pas.nama || '').toLowerCase()) return null;
+    /* P287 FIX: Di tempat privat (rumah, kamar, hotel, penginapan, villa, rooftop penthouse) -> 0% gosip tetangga & 0% melapor! */
+    if (!isLokasiPublikHb(lokasiObj, konteks)) return null;
+    /* Di tempat umum/terbuka pun hanya peluang kecil (18%) ada kenalan yg kebetulan melihat, bukan tiap kali langsung gosip! */
+    if (Math.random() >= 0.18) return null;
     S.gosip = S.gosip || { skor: 0, riwayat: [], drama: null };
-    S.gosip.skor = Math.min(100, (S.gosip.skor || 0) + 18);
+    S.gosip.skor = Math.min(100, (S.gosip.skor || 0) + 12);
     S.gosip.riwayat = S.gosip.riwayat || [];
-    S.gosip.riwayat.unshift({ hari: S.hari || 0, dengan: namaPartner || 'Seseorang', konteks: konteks || 'HB diam-diam' });
+    S.gosip.riwayat.unshift({ hari: S.hari || 0, dengan: namaPartner || 'Seseorang', konteks: konteks || 'Terlihat di tempat umum' });
     if (S.gosip.riwayat.length > 15) S.gosip.riwayat.pop();
     var pesan = null;
-    if (S.gosip.skor >= 36 && S.eko) {
-      var turunRep = S.gosip.skor >= 70 ? 4 : 2;
+    if (S.gosip.skor >= 40 && S.eko) {
+      var turunRep = S.gosip.skor >= 75 ? 3 : 1;
       S.eko.reputasi = Math.max(0, (S.eko.reputasi || 65) - turunRep);
-      pesan = '🗣️ Gosip tetangga & rekan kerja menyebar (Kecurigaan ' + S.gosip.skor + '%, Reputasi -' + turunRep + ').';
+      pesan = '🗣️ Ada kenalan melihatmu di tempat umum (Kecurigaan ' + S.gosip.skor + '%, Reputasi -' + turunRep + ').';
     }
-    var peluangKetahuan = Math.min(0.65, 0.14 + S.gosip.skor * 0.005);
-    if (!S.gosip.drama && Math.random() < peluangKetahuan) {
+    var peluangKetahuan = S.gosip.skor >= 45 ? Math.min(0.35, 0.08 + S.gosip.skor * 0.0025) : 0;
+    if (!S.gosip.drama && peluangKetahuan > 0 && Math.random() < peluangKetahuan) {
       S.gosip.drama = {
         pasanganId: pas.id,
         pasanganNama: pas.nama,
         pasanganTipe: pas.tipe,
         dengan: namaPartner || 'Seseorang',
-        konteks: konteks || 'HB diam-diam',
+        konteks: konteks || 'Terlihat di tempat umum',
         hari: S.hari || 0
       };
-      pesan = '🚨 KEPERGOK / KETAHUAN! ' + pas.nama + ' mendengar gosip & bukti kamu HB diam-diam dengan ' + (namaPartner || 'orang lain') + '! Segera selesaikan di aplikasi Teman.';
+      pesan = '🚨 KEPERGOK DI TEMPAT UMUM! ' + pas.nama + ' mendengar kabar kamu terlihat berduaan dengan ' + (namaPartner || 'orang lain') + '! Selesaikan di aplikasi Teman.';
     }
     return { skor: S.gosip.skor, drama: S.gosip.drama, pesan: pesan };
   }
@@ -1202,7 +1230,7 @@
       var biayaBujuk = 250000;
       var terbayar = false;
       if (S.uang && (S.uang.dompet || 0) >= biayaBujuk) { S.uang.dompet -= biayaBujuk; terbayar = true; }
-      else if (S.uang && (S.uang.bank || 0) >= biayaBujuk) { S.uang.bank -= biayaBujuk; terbayar = true; }
+      else if (S.bank && (S.bank.saldo || 0) >= biayaBujuk) { S.bank.saldo -= biayaBujuk; terbayar = true; }
       S.gosip.skor = Math.max(0, (S.gosip.skor || 0) - 25);
       if (pas && pas.obj) {
         if (pas.tipe === 'nikah') pas.obj.bahagia = Math.max(15, (pas.obj.bahagia || 65) - (terbayar ? 16 : 26));

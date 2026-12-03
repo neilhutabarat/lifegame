@@ -6832,47 +6832,33 @@
     if (gp > 0) { cx.fillStyle = 'rgba(10,18,45,' + (gp * 0.34).toFixed(3) + ')'; cx.fillRect(0, 0, W, H); }
     gambarHujanRealistis(s, t, yAir + 70, 0);
 
-    /* 6. MINI-RADAR MARITIM LIVE (Pojok Kanan Atas: Sweep Hijau, Gosong Dangkal & Kapal Lain!) */
-    var rxR = W - 54, ryR = 128, radR = 40;
+    /* 6. MINI-RADAR MARITIM LIVE (P287: Dipindah bersih di bawah top HUD bar, tanpa titik karang/kapal bikin panik!) */
+    var radR = 32, rxR = W - 44, ryR = Math.max(216, yAir - 44);
     cx.save();
-    cx.fillStyle = 'rgba(6,28,22,0.86)';
-    cx.strokeStyle = '#10b981'; cx.lineWidth = 1.8;
+    cx.fillStyle = 'rgba(6,28,22,0.84)';
+    cx.strokeStyle = '#10b981'; cx.lineWidth = 1.6;
     cx.beginPath(); cx.arc(rxR, ryR, radR, 0, Math.PI * 2); cx.fill(); cx.stroke();
     cx.strokeStyle = 'rgba(16,185,129,0.28)'; cx.lineWidth = 0.8;
     cx.beginPath(); cx.arc(rxR, ryR, radR * 0.5, 0, Math.PI * 2); cx.stroke();
     cx.beginPath(); cx.moveTo(rxR - radR, ryR); cx.lineTo(rxR + radR, ryR); cx.moveTo(rxR, ryR - radR); cx.lineTo(rxR, ryR + radR); cx.stroke();
     /* Garis sapuan sweep berputar */
-    var angSw = ((t || 0) / 550) % (Math.PI * 2);
-    cx.strokeStyle = 'rgba(52,211,153,0.85)'; cx.lineWidth = 1.6;
+    var angSw = ((t || 0) / 700) % (Math.PI * 2);
+    cx.strokeStyle = 'rgba(52,211,153,0.85)'; cx.lineWidth = 1.5;
     cx.beginPath(); cx.moveTo(rxR, ryR); cx.lineTo(rxR + Math.cos(angSw) * radR, ryR + Math.sin(angSw) * radR); cx.stroke();
-    /* Garis pantai di sisi kanan radar sesuai jarak pantai */
-    var xCoast = rxR + Math.min(radR - 4, Math.max(8, offPantai * 3.2));
-    cx.strokeStyle = 'rgba(250,204,21,0.55)'; cx.lineWidth = 2;
-    cx.beginPath(); cx.moveTo(xCoast, ryR - 26); cx.lineTo(xCoast, ryR + 26); cx.stroke();
-    /* Titik bahaya gosong dangkal / kapal lain */
-    if (tr.radarPeringatan && tr.radarPeringatan.indexOf('RADAR') >= 0) {
-      bulat(rxR + 8, ryR - 18, 3.8, '#f59e0b');
-    }
-    if (tr.kapalLain) {
-      var kyKl = ryR - Math.min(32, Math.max(6, tr.kapalLain.jarakKm * 8));
-      bulat(rxR + (tr.kapalLain.sisi === 'kiri' ? -9 : 9), kyKl, 3.8, '#ef4444');
-    }
-    /* Titik kapal kita di tengah + arah kemudi */
-    bulat(rxR, ryR, 3, '#38bdf8');
-    var angKem = -Math.PI / 2 + (tr.kemudi || 0) * 0.14;
-    cx.strokeStyle = '#38bdf8'; cx.lineWidth = 2;
-    cx.beginPath(); cx.moveTo(rxR, ryR); cx.lineTo(rxR + Math.cos(angKem) * 14, ryR + Math.sin(angKem) * 14); cx.stroke();
-    cx.font = '800 8px system-ui, sans-serif'; cx.fillStyle = '#6ee7b7'; cx.textAlign = 'center';
-    cx.fillText('RADAR · ' + offPantai.toFixed(1) + 'km', rxR, ryR + radR + 10);
+    /* Garis pantai di sisi kanan radar */
+    var xCoast = rxR + Math.min(radR - 5, Math.max(10, offPantai * 2.6));
+    cx.strokeStyle = 'rgba(250,204,21,0.52)'; cx.lineWidth = 1.8;
+    cx.beginPath(); cx.moveTo(xCoast, ryR - 20); cx.lineTo(xCoast, ryR + 20); cx.stroke();
+    /* Titik kapal kita di tengah + arah haluan lurus jalur aman */
+    bulat(rxR, ryR, 2.8, '#38bdf8');
+    cx.strokeStyle = '#38bdf8'; cx.lineWidth = 1.8;
+    cx.beginPath(); cx.moveTo(rxR, ryR); cx.lineTo(rxR, ryR - 12); cx.stroke();
+    cx.font = '800 7.5px system-ui, sans-serif'; cx.fillStyle = '#6ee7b7'; cx.textAlign = 'center';
+    cx.fillText(isSungai ? 'SUNGAI · ALUR' : ('RADAR · ' + offPantai.toFixed(1) + 'km'), rxR, ryR + radR + 9);
     cx.restore();
 
-    /* 7. Judul Rute & Peringatan Radar di Atas Canvas */
-    teksTengah('⛴️ ' + (tr.asalKota || 'Ketapang') + ' → ' + (tr.tujuanKota || 'Pontianak'), 112, 14.5);
-    if (tr.radarPeringatan) {
-      kotakBulat(14, 186, W - 28, 22, 6, 'rgba(185,28,28,0.88)');
-      cx.font = '800 9.5px system-ui, sans-serif'; cx.fillStyle = '#fef2f2'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-      cx.fillText(tr.radarPeringatan.slice(0, 56), W / 2, 197);
-    }
+    /* 7. Judul Rute & Zona Aktif (bersih di bawah top HUD bar) */
+    teksTengah('⛴️ ' + (tr.asalKota || 'Ketapang') + ' → ' + (tr.tujuanKota || 'Pontianak'), Math.max(186, yAir - 74), 13.5);
   }
   /* pool: mobil menunggu penumpang di kota */
   function gambarPoolTravel(s, t) {

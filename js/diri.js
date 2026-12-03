@@ -48,8 +48,10 @@
     return N.kota[0];
   }  /* P185: kabupaten/kota tempat pemain berada secara fisik (bukan domisili) */
   function kabDi(S) {
+    var fKp = (S && S.kapalExpress && S.kapalExpress.aktif && g.KK_KAPAL && g.KK_KAPAL.lokasiSekarang) ? g.KK_KAPAL.lokasiSekarang(S) : null;
+    if (S && S.kapalExpress && S.kapalExpress.trip && fKp && fKp.kabId) return fKp.kabId;
     var fT = (S && S.travel && S.travel.aktif && g.KK_TRAVEL && g.KK_TRAVEL.fase) ? g.KK_TRAVEL.fase(S) : null;
-    return (fT && fT.lokSekarang && fT.lokSekarang.kabId) || (S && S.travel && S.travel.aktif && S.travel.di) || (S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) || (S && S.kota);
+    return (fT && fT.lokSekarang && fT.lokSekarang.kabId) || (S && S.travel && S.travel.aktif && S.travel.di) || (fKp && fKp.kabId && fKp.kabId !== S.kota && fKp.kabId) || (S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) || (S && S.kota);
   }
   /* daerah terpencil: harga lebih mahal karena ongkos angkut dari ibu kota provinsi terdekat (+0% s/d +30%) */
   var _terpencil = {};
@@ -3514,9 +3516,10 @@
         teksPsk += ' ⚠️ PERINGATAN MEDIS: Kamu tertular HIV (risiko ' + (peluangHiv * 100).toFixed(1).replace('.0', '') + '% saat kesehatan ' + Math.round(kesSebelum) + '%)! Segera beli Terapi ARV di Apotek K-24.';
       }
       var psSah = pasanganAktif(S);
-      if (psSah && !diHotel && Math.random() < 0.28) {
+      var psDiLuar1 = !psSah || (psSah.ldr && psSah.ldr.aktif) || psSah.lokasi === 'kedai' || (g.KK_TEMAN && g.KK_TEMAN.sedangKeluar && g.KK_TEMAN.sedangKeluar(psSah, S));
+      if (psSah && !diHotel && !psDiLuar1 && Math.random() < 0.25) {
         var crPsk = ceraiPasangan(S, psSah.id, 'Ketahuan selingkuh / jajan nakal');
-        if (crPsk && crPsk.ok) teksPsk += ' 💔 ' + psSah.nama + ' memergoki perselingkuhanmu dan langsung menggugat CERAI! (Gono-gini ' + rp(crPsk.gonoGini) + ').';
+        if (crPsk && crPsk.ok) teksPsk += ' 💔 ' + psSah.nama + ' memergoki perselingkuhanmu di rumah dan langsung menggugat CERAI! (Gono-gini ' + rp(crPsk.gonoGini) + ').';
       }
       return { ok: true, malam: malamSkipSubuh, menit: durasiMenit, bangun: 240, kenaHiv: kenaHivBaru, teks: teksPsk };
     }
@@ -3546,10 +3549,11 @@
       }
       var psT = pasanganAktif(S);
       if (psT) {
-        S.diri.rasaBersalah = Math.min(100, (S.diri.rasaBersalah || 0) + 30);
-        if (!diHotel && Math.random() < 0.3) {
+        S.diri.rasaBersalah = Math.min(100, (S.diri.rasaBersalah || 0) + 20);
+        var psTDiLuar = (psT.ldr && psT.ldr.aktif) || psT.lokasi === 'kedai' || (g.KK_TEMAN && g.KK_TEMAN.sedangKeluar && g.KK_TEMAN.sedangKeluar(psT, S));
+        if (!diHotel && !psTDiLuar && Math.random() < 0.25) {
           var crT = ceraiPasangan(S, psT.id, 'Ketahuan selingkuh dengan ' + tm.nama);
-          if (crT && crT.ok) teksT += ' 💔 ' + psT.nama + ' mengetahuinya dan mendaftarkan gugatan CERAI!';
+          if (crT && crT.ok) teksT += ' 💔 ' + psT.nama + ' memergokimu di rumah dan mendaftarkan gugatan CERAI!';
         }
       }
       return terapkanP2({ ok: true, malam: false, menit: durasiMenit, bangun: 240, teks: (isLong ? '🔥 Long Time + Foreplay: ' : '⚡ Short Time: ') + teksT, tempat: diHotel ? 'hotel' : 'rumah', nama: tm.nama });
@@ -3570,10 +3574,11 @@
         (hamilStaf ? ' ⚠️ ' + (pakaiKondom ? 'Meski pakai kondom (risiko 1%): ' : 'Tanpa pengaman (peluang 87%): ') + stafTarget.nama + ' positif HAMIL anakmu!' : '');
       var psSah2 = pasanganAktif(S);
       if (psSah2) {
-        S.diri.rasaBersalah = Math.min(100, (S.diri.rasaBersalah || 0) + 30);
-        if (!diHotel && Math.random() < 0.35) {
+        S.diri.rasaBersalah = Math.min(100, (S.diri.rasaBersalah || 0) + 20);
+        var ps2DiLuar = (psSah2.ldr && psSah2.ldr.aktif) || psSah2.lokasi === 'kedai' || (g.KK_TEMAN && g.KK_TEMAN.sedangKeluar && g.KK_TEMAN.sedangKeluar(psSah2, S));
+        if (!diHotel && !ps2DiLuar && Math.random() < 0.25) {
           var crStaf = ceraiPasangan(S, psSah2.id, 'Ketahuan selingkuh dengan karyawan ' + stafTarget.nama);
-          if (crStaf && crStaf.ok) teksStaf += ' 💔 ' + psSah2.nama + ' mengetahui perselingkuhanmu dengan ' + stafTarget.nama + ' dan resmi MENCERAIKANMU! (Gono-gini ' + rp(crStaf.gonoGini) + ').';
+          if (crStaf && crStaf.ok) teksStaf += ' 💔 ' + psSah2.nama + ' memergoki perselingkuhanmu di rumah dan resmi MENCERAIKANMU! (Gono-gini ' + rp(crStaf.gonoGini) + ').';
         }
       }
       return { ok: true, malam: false, menit: 60, bangun: 240, hamilBaru: hamilStaf, teks: teksStaf };

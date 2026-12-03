@@ -529,12 +529,21 @@
     var fTrvHud = (S.travel && S.travel.aktif && TRAVEL && TRAVEL.fase) ? TRAVEL.fase(S) : null;
     var fOjkHud = (S.ojek && S.ojek.online && S.ojek.trip && OJEK && OJEK.fase) ? OJEK.fase(S) : null;
     var fTrnHud = S.transit ? transitLiveInfo(S.transit) : null;
-    var lokHud = (fTrvHud && fTrvHud.lokSekarang) ? fTrvHud.lokSekarang
+    var fKpHud = (S.kapalExpress && S.kapalExpress.aktif && window.KK_KAPAL && window.KK_KAPAL.lokasiSekarang) ? window.KK_KAPAL.lokasiSekarang(S) : null;
+    var lokHud = (S.kapalExpress && S.kapalExpress.trip && fKpHud) ? fKpHud
+      : (fTrvHud && fTrvHud.lokSekarang) ? fTrvHud.lokSekarang
       : (fOjkHud && fOjkHud.lokSekarang) ? fOjkHud.lokSekarang
       : (fTrnHud && fTrnHud.lokSekarang) ? fTrnHud.lokSekarang
-      : ((OJEK && OJEK.lokasiSekarang) ? OJEK.lokasiSekarang(S) : null);
+      : (fKpHud && fKpHud.kabId && fKpHud.kabId !== S.kota) ? fKpHud
+      : ((OJEK && OJEK.lokasiSekarang) ? OJEK.lokasiSekarang(S) : (fKpHud || null));
     var jrHud = 0;
-    if (S.travel && S.travel.aktif) {
+    if (S.kapalExpress && S.kapalExpress.trip) {
+      var trKpH = S.kapalExpress.trip;
+      var asalKabKp = (window.KK_MARITIM && window.KK_MARITIM.PELABUHAN[trKpH.asalId]) ? window.KK_MARITIM.PELABUHAN[trKpH.asalId].kabId : S.kota;
+      jrHud = (asalKabKp === S.kota) ? Math.max(0, trKpH.kmSelesai || 0) : Math.max(0, (trKpH.totalKm || 0) - (trKpH.kmSelesai || 0));
+    } else if (fKpHud && fKpHud.kabId && fKpHud.kabId !== S.kota) {
+      jrHud = ((RUTE && RUTE.jalur && RUTE.jalur(S.kota, fKpHud.kabId)) || { km: 220 }).km;
+    } else if (S.travel && S.travel.aktif) {
       if (S.travel.trip && fTrvHud && fTrvHud.mode !== 'kota') {
         var trH = S.travel.trip;
         if (trH.dari === S.kota) jrHud = Math.max(0, trH.kmSelesai || 0);
@@ -8426,7 +8435,7 @@
     nmT2 = (exPartners[0] && exPartners[0].nama) || ''; nmT3 = (exPartners[1] && exPartners[1].nama) || '';
     gC = (exPartners[0] && exPartners[0].g) || lawanG; gD = (exPartners[1] && exPartners[1].g) || lawanG;
     if (sumberHb !== 'pasangan' && window.KK_NPC_POOL && window.KK_NPC_POOL.catatHbDiamDiam) {
-      var rGsp = window.KK_NPC_POOL.catatHbDiamDiam(S, nmT || 'Seseorang', 'HB di ' + lokasiObj.nama);
+      var rGsp = window.KK_NPC_POOL.catatHbDiamDiam(S, nmT || 'Seseorang', 'HB di ' + lokasiObj.nama, lokasiObj);
       if (rGsp && rGsp.pesan) toast(rGsp.pesan, 4200);
     }
     S.hbRun = {
@@ -9054,14 +9063,14 @@
     }
     el.innerHTML = html; if (f.mode !== 'kota') trvLive(f);
   }
-  /* P285-P286 (Tahap 3 & 4): Kokpit Nahkoda Kapal Express Live + VHF Ch.16 + Event Kabin/Dek + Laporan Lengkap */
+  /* P285-P287: Kokpit Nahkoda Kapal Express Santai (Sama seperti Travel — Fokus Kontrol Kecepatan, Tanpa Kemudi/Rintangan!) */
   var _kapalKunci = '';
   function panelKapal(paksa) {
     var tr = S && S.kapalExpress && S.kapalExpress.trip, el = $('travel-panel');
     if (!el) return;
     if (!tr) { if (!(S.travel && S.travel.aktif)) { el.innerHTML = ''; el.hidden = true; } _kapalKunci = ''; return; }
     el.hidden = false;
-    var key = [tr.zona, tr.mesinUtama, tr.kemudi, tr.sorot ? 1 : 0, tr.mult, tr.overheat ? 1 : 0, tr.kapalLain ? tr.kapalLain.nama : '', tr.eventKapal ? tr.eventKapal.jenis : ''].join('|');
+    var key = [tr.zona, tr.mesinUtama, tr.sorot ? 1 : 0, tr.mult, tr.overheat ? 1 : 0, tr.eventKapal ? tr.eventKapal.jenis : ''].join('|');
     if (!paksa && key === _kapalKunci) {
       var spEl = $('kp-sog'), infEl = $('kp-info'), barEl = $('kp-maju'), gEl = $('kp-gas-lbl'), vhfEl = $('kp-vhf');
       if (spEl) spEl.textContent = (tr.sog || 0).toFixed(1);
@@ -9070,7 +9079,7 @@
       if (vhfEl && tr.vhfPesan) vhfEl.textContent = tr.vhfPesan;
       if (infEl) {
         var sisaKm = Math.max(0, tr.totalKm - tr.kmSelesai);
-        infEl.textContent = (tr.zona === 'sungai' ? '🏞️ Sungai (Batas 15 km/j)' : '🌊 Laut Lepas (' + tr.offsetPantaiKm.toFixed(1) + ' km dr pantai)') +
+        infEl.textContent = (tr.zona === 'sungai' ? '🏞️ Alur Sungai (Maks 15 km/j)' : '🌊 Laut Lepas (' + tr.offsetPantaiKm.toFixed(1) + ' km dr pantai)') +
           ' · Sisa ' + sisaKm.toFixed(1) + ' km · 🌡️ ' + Math.round(tr.suhuC) + '°C · ⛽ ' + Math.round(tr.solarL) + 'L';
       }
       return;
@@ -9082,16 +9091,12 @@
       var lbl = n === 0 ? 'Off' : n === 2 ? '2 (45)' : n === 4 ? '4 (63)' : String(n);
       return '<button type="button" class="chip-tombol' + (tr.mesinUtama === n ? ' pilih' : '') + '" style="padding:3px 7px;font-size:11px" data-kapal="mesin:' + n + '">' + lbl + '</button>';
     }).join('');
-    var kemBtns = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map(function (k) {
-      var lblK = k === 0 ? '⬆' : (k < 0 ? ('◀' + Math.abs(k)) : (k + '▶'));
-      return '<button type="button" class="chip-tombol' + (tr.kemudi === k ? ' pilih' : '') + '" style="padding:2px 5px;font-size:10.5px;min-width:24px" data-kapal="kemudi:' + k + '">' + lblK + '</button>';
-    }).join('');
     var evBox = tr.eventKapal
-      ? '<div style="margin:4px 0;padding:5px 7px;border-radius:8px;background:rgba(217,119,6,.16);border:1px solid #d97706;display:flex;justify-content:space-between;align-items:center;gap:6px"><small style="color:#92400e;font-weight:700">' + esc(tr.eventKapal.judul) + '</small><button type="button" class="chip-tombol pilih" style="background:#d97706;color:#fff;white-space:nowrap" data-kapal="event:' + esc(tr.eventKapal.jenis) + '">' + (tr.eventKapal.jenis === 'mabuk' ? '💊 Bagikan Antimo' : '🛡️ Tutup Terpal') + '</button></div>'
+      ? '<div style="margin:4px 0;padding:5px 7px;border-radius:8px;background:rgba(217,119,6,.14);border:1px solid #d97706;display:flex;justify-content:space-between;align-items:center;gap:6px"><small style="color:#92400e;font-weight:700">' + esc(tr.eventKapal.judul) + '</small><button type="button" class="chip-tombol pilih" style="background:#d97706;color:#fff;white-space:nowrap" data-kapal="event:' + esc(tr.eventKapal.jenis) + '">' + (tr.eventKapal.jenis === 'mabuk' ? '💊 Bagikan Antimo' : '🛡️ Tutup Terpal') + '</button></div>'
       : '';
     el.innerHTML = '<div class="ojek-kartu travel kecil" style="padding:9px 10px">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">' +
-      '<div><b>⛴️ ' + esc(tr.asalKota) + ' → ' + esc(tr.tujuanKota) + (tr.misiKhusus ? ' · ' + esc(tr.misiKhusus.nama) : '') + '</b><small id="kp-info">' + (tr.zona === 'sungai' ? '🏞️ Sungai (Batas 15 km/j)' : '🌊 Laut Lepas (' + tr.offsetPantaiKm.toFixed(1) + ' km dr pantai)') + ' · Sisa ' + sisaK.toFixed(1) + ' km · 🌡️ ' + Math.round(tr.suhuC) + '°C · ⛽ ' + Math.round(tr.solarL) + 'L</small></div>' +
+      '<div><b>⛴️ ' + esc(tr.asalKota) + ' → ' + esc(tr.tujuanKota) + (tr.misiKhusus ? ' · ' + esc(tr.misiKhusus.nama) : '') + '</b><small id="kp-info">' + (tr.zona === 'sungai' ? '🏞️ Alur Sungai (Maks 15 km/j)' : '🌊 Laut Lepas (' + tr.offsetPantaiKm.toFixed(1) + ' km dr pantai)') + ' · Sisa ' + sisaK.toFixed(1) + ' km · 🌡️ ' + Math.round(tr.suhuC) + '°C · ⛽ ' + Math.round(tr.solarL) + 'L</small></div>' +
       '<div style="text-align:right"><b id="kp-sog" style="font-size:18px;color:#0284c7">' + (tr.sog || 0).toFixed(1) + '</b><small style="display:block;font-size:10px">km/j</small></div></div>' +
       '<div class="meteran" style="margin:4px 0"><i id="kp-maju" style="width:' + pct + '%"></i></div>' +
       (tr.vhfPesan ? '<small id="kp-vhf" style="display:block;font-size:10.5px;color:#0f766e;background:rgba(15,118,110,.08);padding:3px 6px;border-radius:6px;margin-bottom:4px">' + esc(tr.vhfPesan) + '</small>' : '') +
@@ -9100,11 +9105,10 @@
       '<input id="in-gas-sungai" type="range" min="0" max="15" step="0.5" value="' + (tr.mesinSungaiKmh || 0) + '" style="flex:1;accent-color:#0284c7">' +
       '<small id="kp-gas-lbl" style="min-width:52px;text-align:right;font-weight:800">' + (tr.mesinSungaiKmh || 0).toFixed(1) + ' km/j</small></div>' +
       '<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:4px 0"><small><b>🔥 Mesin Utama:</b></small>' + mBtns + '</div>' +
-      '<div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;margin:4px 0"><small><b>🧭 Kemudi:</b></small>' + kemBtns + '</div>' +
       '<div class="ojek-tombol" style="margin-top:5px;gap:4px">' +
       '<button type="button" class="chip-tombol pilih" data-kapal="klakson:1">📣 Klakson</button>' +
       '<button type="button" class="chip-tombol' + (tr.sorot ? ' pilih' : '') + '" data-kapal="sorot:1">🔦 Sorot</button>' +
-      '<button type="button" class="chip-tombol" data-kapal="cepat:' + (tr.mult === 1 ? 4 : tr.mult === 4 ? 10 : 1) + '">⏩ ' + tr.mult + '×</button>' +
+      '<button type="button" class="chip-tombol" data-kapal="cepat:' + (tr.mult === 1 ? 2 : tr.mult === 2 ? 4 : 1) + '">⏱️ ' + (tr.mult || 1) + '×</button>' +
       '<button type="button" class="chip-tombol" data-kapal="peta:1">🗺️ GPS</button></div></div>';
   }
   function aksiKapalPanel(kode) {
@@ -11756,7 +11760,7 @@
     if (main && !lembar && !document.hidden && S.kec > 0 && !animasi) {
       var trvTunggu = trv && S.travel.status === 'tunggu';
       var trvKapal = trv && S.travel.status === 'kapal';
-      var multTr = S.transit ? (S.transit.mult || 3) : S.kerjaRun ? (S.kerjaRun.mult || 8) : S.aktAnim ? (S.aktAnim.mult || 3) : S.hbRun ? (S.hbRun.mult || 3) : faseKerja() ? faseKerja().mult : (S.distrib && S.distrib.cepat && window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.bolehCepat(S) && !window.KK_DISTRIBUTOR.cepatBerhenti(S) ? 3 : 1);
+      var multTr = S.transit ? (S.transit.mult || 3) : S.kerjaRun ? (S.kerjaRun.mult || 8) : S.aktAnim ? (S.aktAnim.mult || 3) : S.hbRun ? (S.hbRun.mult || 3) : (S.kapalExpress && S.kapalExpress.trip) ? (S.kapalExpress.trip.mult || 1) : faseKerja() ? faseKerja().mult : (S.distrib && S.distrib.cepat && window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.bolehCepat(S) && !window.KK_DISTRIBUTOR.cepatBerhenti(S) ? 3 : 1);
       dMenit = dt / 1000 * MENIT_PER_DETIK * S.kec * (narik && (S.ojek.trip || (S.hiburan && !S.ojek.tawaran)) ? OJEK.CEPAT_TRIP : 1) * (trv ? (S.hiburan && trvTunggu ? OJEK.CEPAT_TRIP : TRAVEL.cepatWaktu(S)) : 1) * multTr;
       if (!isFinite(dMenit) || isNaN(dMenit)) dMenit = 0;
       if (S.transit) dMenit = Math.min(dMenit, Math.max(0, S.transit.sisa || 0));
