@@ -243,8 +243,8 @@
     } else { b.hidden = true; $('info-simpan').textContent = ''; }
   }
   function isiKota() {
-    /* P264: Wilayah detail mencakup Kalimantan (5 provinsi) & Pulau Jawa (mulai dari DKI Jakarta) */
-    var KOTA_DETAIL = { pontianak: 1, palangkaraya: 1, samarinda: 1, banjarbaru: 1, tanjungselor: 1, jakarta: 1 };
+    /* P264: Wilayah detail mencakup Kalimantan (5 provinsi) & Pulau Jawa (DKI Jakarta + Banten) */
+    var KOTA_DETAIL = { pontianak: 1, palangkaraya: 1, samarinda: 1, banjarbaru: 1, tanjungselor: 1, jakarta: 1, serang: 1 };
     var semua = N.kota.filter(function (k) { return !!KOTA_DETAIL[k.id]; });
     var flt = kotaPulauFilter || 'Semua';
     if (flt !== 'Semua' && flt !== 'Kalimantan' && flt !== 'Jawa') flt = 'Semua';
