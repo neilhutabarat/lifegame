@@ -5617,6 +5617,9 @@
     if (raw.indexOf('serang') >= 0 || raw.indexOf('tangerang') >= 0 || raw.indexOf('cilegon') >= 0 || prov === 'banten') {
       return { id: 'serang', label: 'Banten', padat: 1.55, maxPejalan: 8, metro: true };
     }
+    if (raw.indexOf('denpasar') >= 0 || raw.indexOf('badung') >= 0 || raw.indexOf('gianyar') >= 0 || raw.indexOf('tabanan') >= 0 || raw.indexOf('klungkung') >= 0 || raw.indexOf('bangli') >= 0 || raw.indexOf('karangasem') >= 0 || raw.indexOf('buleleng') >= 0 || raw.indexOf('jembrana') >= 0 || prov === 'bali') {
+      return { id: 'bali', label: 'Pulau Dewata Bali', padat: 1.5, maxPejalan: 9, metro: false };
+    }
     if (raw.indexOf('pontianak') >= 0 || raw.indexOf('singkawang') >= 0) {
       return { id: 'pontianak', label: 'Pontianak', padat: 1.35, maxPejalan: 7, metro: false };
     }
@@ -5759,6 +5762,21 @@
       kotak(bxM - 8, dasar - 126, 16, 24, '#f8f6f0');
       poli([bxM - 12, dasar - 126, bxM, dasar - 144, bxM + 12, dasar - 126], '#b45309');
       gedungTinggiKhas(286, dasar - 8, 34, 132, '#475569', gp, t, 'spire');
+    } else if (id === 'bali') {
+      /* P281: Ciri Khas Bali — Gunung Agung, Gapura Candi Bentar, Pura Meru bertingkat & pohon kelapa pantai */
+      poli([18, dasar - 10, 112, dasar - 132, 130, dasar - 136, 224, dasar - 10], malam ? '#1e2f3d' : '#5f8799');
+      /* Gapura Candi Bentar kembar khas Bali di tengah */
+      var gxB = 182;
+      poli([gxB - 34, dasar - 10, gxB - 28, dasar - 92, gxB - 14, dasar - 92, gxB - 10, dasar - 10], malam ? '#4b3b34' : '#9c6644');
+      poli([gxB + 10, dasar - 10, gxB + 14, dasar - 92, gxB + 28, dasar - 92, gxB + 34, dasar - 10], malam ? '#4b3b34' : '#9c6644');
+      /* Pura Meru atap bertingkat di sisi kanan */
+      var pxB = 278;
+      kotak(pxB - 14, dasar - 34, 28, 24, '#7f5539');
+      poli([pxB - 22, dasar - 34, pxB, dasar - 54, pxB + 22, dasar - 34], '#2b2d42');
+      poli([pxB - 17, dasar - 50, pxB, dasar - 68, pxB + 17, dasar - 50], '#2b2d42');
+      poli([pxB - 12, dasar - 64, pxB, dasar - 84, pxB + 12, dasar - 64], '#2b2d42');
+      pohonSawit(54, dasar - 4, 0.95);
+      pohonSawit(322, dasar - 4, 0.9);
     } else if (id === 'pontianak') {
       /* Tugu Khatulistiwa ikonik + Sungai Kapuas di kejauhan */
       bukitLatar(dasar - 14, 34, malam ? '#1e3a34' : '#588c75', off * 0.08, 95, 4);

@@ -8857,25 +8857,36 @@
     ['Kalimantan Utara', 'Kaltara']
   ];
   var FILTER_WIL_JAWA = [
-    ['semua', 'Semua Jawa'],
+    ['semua', 'Semua Jawa–Bali'],
     ['DKI Jakarta', 'Jakarta'],
     ['Banten', 'Banten'],
     ['Jawa Barat', 'Jabar'],
     ['Jawa Tengah', 'Jateng'],
     ['DI Yogyakarta', 'DIY'],
     ['Jawa Timur', 'Jatim'],
+    ['Bali', 'Bali (Feri)'],
     ['Sumatra', 'Sumatra (Feri)']
+  ];
+  var FILTER_WIL_BALI = [
+    ['semua', 'Semua Bali–Jawa'],
+    ['Bali', 'Provinsi Bali'],
+    ['Jawa Timur', 'Jatim (Feri)'],
+    ['Jawa Tengah', 'Jateng'],
+    ['DI Yogyakarta', 'DIY'],
+    ['Jawa Barat', 'Jabar'],
+    ['DKI Jakarta', 'Jakarta']
   ];
   function daftarFilterWil(asalId) {
     var kA = RUTE && RUTE.kota && RUTE.kota[asalId];
+    if (kA && kA.pulau === 'Bali') return FILTER_WIL_BALI;
     return (kA && kA.pulau === 'Jawa') ? FILTER_WIL_JAWA : FILTER_WIL_KAL;
   }
   function cocokFilterWil(k, flt, asalId) {
     var kA = RUTE && RUTE.kota && RUTE.kota[asalId || (S && S.kota)];
     var pulauA = (kA && kA.pulau) || 'Kalimantan';
     if (!k) return false;
-    if (pulauA === 'Jawa') {
-      if (k.pulau !== 'Jawa' && k.pulau !== 'Sumatra') return false;
+    if (pulauA === 'Jawa' || pulauA === 'Bali') {
+      if (k.pulau !== 'Jawa' && k.pulau !== 'Bali' && k.pulau !== 'Sumatra') return false;
     } else if (k.pulau !== pulauA) {
       return false;
     }
