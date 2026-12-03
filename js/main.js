@@ -856,7 +856,7 @@
       app.gameTab || '', app.gameKonsolFilter || '', app.gadgetTab || '', app.merekGadget || '',
       app.apotekTab || '', app.kelTab || '', app.propTab || '', app.hunianKat || '', app.travelTab || '', app.trvFilter || '',
       app.temanTab || '', app.temanDetailId || '', app.tmFilter || '', app.rpsTab || '', app.hadiahKat || '', app.meter || '',
-      app.karierTab || '', app.kuliahJenjang || '', app.kuliahKat || '', app.kuliahMode || '', app.mallTab || '', app.hobiTab || '', app.rokokKat || '', app.tahunHp || '', app.sosmedTab || '', app.chatTab || '', app.chargerPort || '', app.duniaTab || '', app.petaCara || '', app.realTab || '',
+      app.karierTab || '', app.kuliahJenjang || '', app.kuliahKat || '', app.kuliahMode || '', app.mallTab || '', app.hobiTab || '', app.rokokKat || '', app.tahunHp || '', app.sosmedTab || '', app.chatTab || '', app.chargerPort || '', app.duniaTab || '', app.petaCara || '', app.petaMode || '', app.realTab || '',
       app.hpSub || '', app.fashionSub || '', app.kesehatanSub || '', app.karierSub || '', app.bisnisSub || '', app.mallSub || '', app.chatSub || '', app.layananSub || '', app.gadgetSub || '', app.ofTab || '', app.secMerek || '', app.secUrut || '', app.secHal || 0, app.meetFilter || ''
     ].join('|');
   }
@@ -931,6 +931,11 @@
     var cvPeta = document.getElementById('peta-mini-cv');
     if (cvPeta && REAL && REAL.gambarPetaRute && REAL.gambarPetaRute(cvPeta, S)) { /* peta rute asli */ }
     else if (cvPeta && REAL && REAL.gambarPetaMini) REAL.gambarPetaMini(cvPeta, S);
+    var cvIndo = document.getElementById('peta-indo-cv');
+    if (cvIndo && window.KK_MARITIM) {
+      window.KK_MARITIM.gambarPetaIndonesia(cvIndo, S);
+      window.KK_MARITIM.pasangInteraksiPeta(cvIndo, S);
+    }
     var cvFash = document.getElementById('cv-fashion-prev');
     if (cvFash && ADEGAN && ADEGAN.gambarKarakterPreview) {
       var tpPrevF = JSON.parse(JSON.stringify(sinkronTampilan()));
@@ -5091,7 +5096,42 @@
       app.petaTemanId = temanJemput[0] ? temanJemput[0].id : '';
     }
     var listTj = REAL.daftarTujuanPeta(S);
-    var html = kepalaApp('🗺️ Peta & Pergi Bebas', esc(lok.desa || kotaIni().nama) + ' · ' + esc(lok.kecNama || '')) + pesanApp() +
+    var modePeta = app.petaMode || 'lokal';
+    var tabModePeta = '<div class="seg-tab" style="margin-bottom:8px">' +
+      '<button type="button" class="' + (modePeta === 'lokal' ? 'pilih' : '') + '" data-aksi="petaMode:lokal">📍 Peta Lokal & Pergi</button>' +
+      '<button type="button" class="' + (modePeta === 'indonesia' ? 'pilih' : '') + '" data-aksi="petaMode:indonesia">🇮🇩 Peta Indonesia & Pelabuhan</button></div>';
+    if (modePeta === 'indonesia' && window.KK_MARITIM) {
+      var MRM = window.KK_MARITIM;
+      var est1A = MRM.estimasiPelayaran('sukabangun_senghi', false, S.hari, 2, 13);
+      var est1B = MRM.estimasiPelayaran('sukabangun_senghi', true, (S.hari || 18500) + 1, 2, 13);
+      var est2A = MRM.estimasiPelayaran('senghi_tgpriok', false, S.hari, 2, 13);
+      var pelList = MRM.daftarPelabuhan(false);
+      var pelAktif = pelList.filter(function (p) { return p.bisaDikunjungi; });
+      return kepalaApp('🇮🇩 Peta Vektor Indonesia', 'Geser & Cubit/Zoom · ' + pelAktif.length + ' Pelabuhan Terpetakan') + pesanApp() + tabModePeta +
+        '<canvas id="peta-indo-cv" class="peta-canvas" style="height:285px;touch-action:none;cursor:grab"></canvas>' +
+        '<div class="cat-strip" style="margin-top:6px">' +
+        '<button type="button" data-aksi="petaIndoCam:zoomIn">➕ Zoom In</button>' +
+        '<button type="button" data-aksi="petaIndoCam:zoomOut">➖ Zoom Out</button>' +
+        '<button type="button" data-aksi="petaIndoCam:gps">🎯 Posisiku</button>' +
+        '<button type="button" data-aksi="petaIndoCam:all">🇮🇩 Seluruh RI</button>' +
+        '<button type="button" class="' + (MRM.CAM.ruteSorot === 'sukabangun_senghi' ? 'pilih' : '') + '" data-aksi="petaIndoCam:rute_ktp_ptk">⛴️ Ketapang–Pontianak</button>' +
+        '<button type="button" class="' + (MRM.CAM.ruteSorot === 'senghi_tgpriok' ? 'pilih' : '') + '" data-aksi="petaIndoCam:rute_ptk_jkt">🚢 Pontianak–Jakarta</button>' +
+        '</div>' +
+        '<p class="catatan" style="margin:4px 0 8px">💡 Geser peta untuk menjelajah seluruh kepulauan Indonesia. Zoom ≥3.2× menampilkan gosong laut dangkal, zoom ≥6.5× menampilkan kecamatan.</p>' +
+        '<h3 class="subjudul">⛴️ Simulasi Fisika Pelayaran Express (Hari Ini vs Esok)</h3>' +
+        '<div class="grid-2">' +
+        (est1A ? '<div class="kartu-item"><div><span class="ki-tag milik">Rute Awal · Thn 1</span><b>Ketapang → Pontianak</b><small>' + est1A.totalKm + ' km (Sungai ' + est1A.sungaiKm + ' km · Laut ' + est1A.lautKm + ' km)<br>🌊 Gelombang ' + est1A.cuaca.gelombangM + 'm · 💨 Angin ' + est1A.cuaca.anginKmh + ' km/j (' + esc(est1A.pengaruhAngin) + ')<br>⚡ 2 Mesin: SOG <b>' + est1A.rataSogLaut + ' km/j</b> → Est. <b>' + est1A.jamTeks + '</b></small></div></div>' : '') +
+        (est1B ? '<div class="kartu-item"><div><span class="ki-tag">Balik Esok Hari</span><b>Pontianak → Ketapang</b><small>🌊 Gelombang ' + est1B.cuaca.gelombangM + 'm · 💨 Angin ' + est1B.cuaca.anginKmh + ' km/j (' + esc(est1B.pengaruhAngin) + ')<br>⚡ 2 Mesin: SOG <b>' + est1B.rataSogLaut + ' km/j</b> → Est. <b>' + est1B.jamTeks + '</b><br>📡 BMKG: ' + esc(est1B.cuaca.statusBmkg) + '</small></div></div>' : '') +
+        (est2A ? '<div class="kartu-item" style="grid-column:1/-1"><div><span class="ki-tag promo">Rute Jauh · Thn 2+</span><b>Pontianak (Senghi) ↔ Jakarta (Tanjung Priok)</b><small>' + est2A.totalKm + ' km melintasi Selat Karimata & Laut Jawa · 🌊 Gelombang ' + est2A.cuaca.gelombangM + 'm · Est. 2 Mesin: <b>' + est2A.jamTeks + '</b> (4 Mesin 63 km/j jauh lebih cepat)</small></div></div>' : '') +
+        '</div>' +
+        '<h3 class="subjudul">⚓ Daftar Pelabuhan Asli Indonesia (' + pelAktif.length + '/' + pelList.length + ' Terpetakan)</h3>' +
+        '<div class="grid-2">' + pelList.map(function (pl) {
+          return '<div class="kartu-item' + (pl.bisaDikunjungi ? '' : ' redup') + '"><div><div class="ki-top"><span class="ki-tag ' + (pl.aktifTahap1 ? 'milik' : '') + '">' + (pl.aktifTahap1 ? '⚓ Rute Express' : pl.bisaDikunjungi ? '✓ Terpetakan' : '🔒 Belum Dipetakan') + '</span></div>' +
+            '<b>' + esc(pl.nama) + '</b><small>' + esc(pl.kota) + ' · ' + esc(pl.provNama) + '<br>' + esc(pl.sungai) + ' (' + pl.panjangSungaiKm + ' km)</small></div>' +
+            '<div class="ki-aksi"><button type="button" class="chip-tombol" data-aksi="petaIndoCam:pel|' + pl.id + '">Lihat di Peta</button></div></div>';
+        }).join('') + '</div>';
+    }
+    var html = kepalaApp('🗺️ Peta & Pergi Bebas', esc(lok.desa || kotaIni().nama) + ' · ' + esc(lok.kecNama || '')) + pesanApp() + tabModePeta +
       '<canvas id="peta-mini-cv" class="peta-canvas"></canvas>' +
       '<div class="cat-strip">' +
       ((window.KK_SG && window.KK_SG.diSingapura(S)) ? '<button type="button" class="' + (cara === 'mrt' ? 'pilih' : '') + '" data-aksi="petaCara:mrt">🚇 MRT/Bus (tarif SGD)</button>' : '') +
@@ -7404,6 +7444,22 @@
     else if (nama === 'pinjamPas') { var ppj = nilai.split('|'), rpj = DIRI.pinjamPasangan(S, ppj[0], +ppj[1]); hasilAksi(rpj && rpj.ok ? true : rpj, rpj && rpj.teks); }
     else if (nama === 'bayarUtangPas') { var rbu = DIRI.bayarUtangPasangan(S); hasilAksi(rbu && rbu.ok ? true : rbu, rbu && rbu.teks); }
     else if (nama === 'mintaBantu') { var rmb = DIRI.mintaBantuanPasangan(S, nilai === 'semua' ? 'semua' : +nilai); hasilAksi(rmb && rmb.ok ? true : rmb, rmb && rmb.teks); }
+    else if (nama === 'petaMode') { app.petaMode = nilai || 'lokal'; app.pesan = ''; }
+    else if (nama === 'petaIndoCam' && window.KK_MARITIM) {
+      var MRM2 = window.KK_MARITIM;
+      if (nilai === 'zoomIn') MRM2.aturKamera(MRM2.CAM.lon, MRM2.CAM.lat, MRM2.CAM.zoom * 1.45);
+      else if (nilai === 'zoomOut') MRM2.aturKamera(MRM2.CAM.lon, MRM2.CAM.lat, MRM2.CAM.zoom / 1.45);
+      else if (nilai === 'all') MRM2.aturKamera(117.5, -2.5, 1.0);
+      else if (nilai === 'gps') { var gpM = MRM2.koordinatPemain(S); MRM2.aturKamera(gpM.lon, gpM.lat, 5.2); }
+      else if (nilai === 'rute_ktp_ptk') MRM2.aturKamera(109.55, -0.95, 5.5, 'sukabangun_senghi');
+      else if (nilai === 'rute_ptk_jkt') MRM2.aturKamera(108.1, -3.1, 2.5, 'senghi_tgpriok');
+      else if (String(nilai).indexOf('pel|') === 0) {
+        var pObjM = MRM2.PELABUHAN[String(nilai).slice(4)];
+        if (pObjM) MRM2.aturKamera(pObjM.lon, pObjM.lat, 6.2);
+      }
+      var cvI2 = document.getElementById('peta-indo-cv');
+      if (cvI2) { MRM2.gambarPetaIndonesia(cvI2, S); return; }
+    }
     else if (nama === 'ldrPas' && DIRI && DIRI.aturLdrPasangan) {
       var pLdr = String(nilai || '').split('|');
       var rLdr = DIRI.aturLdrPasangan(S, pLdr[0], pLdr[1], pLdr[2] || '');
