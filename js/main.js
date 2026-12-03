@@ -8833,8 +8833,8 @@
     }
     el.innerHTML = html; if (f.mode !== 'kota') trvLive(f);
   }
-  /* P241 (Poin 6): hanya tampilkan jalur travel wilayah Kalimantan yang petanya sudah dikembangkan */
-  var FILTER_WIL = [
+  /* P277: Filter wilayah travel dinamis mengikuti pulau aktif pemain (Pulau Jawa 6 provinsi & Pulau Kalimantan 5 provinsi!) */
+  var FILTER_WIL_KAL = [
     ['semua', 'Semua Kalimantan'],
     ['Kalimantan Barat', 'Kalbar'],
     ['Kalimantan Tengah', 'Kalteng'],
@@ -8842,16 +8842,40 @@
     ['Kalimantan Timur', 'Kaltim'],
     ['Kalimantan Utara', 'Kaltara']
   ];
-  function cocokFilterWil(k, flt) {
-    if (!k || k.pulau !== 'Kalimantan') return false;
+  var FILTER_WIL_JAWA = [
+    ['semua', 'Semua Jawa'],
+    ['DKI Jakarta', 'Jakarta'],
+    ['Banten', 'Banten'],
+    ['Jawa Barat', 'Jabar'],
+    ['Jawa Tengah', 'Jateng'],
+    ['DI Yogyakarta', 'DIY'],
+    ['Jawa Timur', 'Jatim'],
+    ['Sumatra', 'Sumatra (Feri)']
+  ];
+  function daftarFilterWil(asalId) {
+    var kA = RUTE && RUTE.kota && RUTE.kota[asalId];
+    return (kA && kA.pulau === 'Jawa') ? FILTER_WIL_JAWA : FILTER_WIL_KAL;
+  }
+  function cocokFilterWil(k, flt, asalId) {
+    var kA = RUTE && RUTE.kota && RUTE.kota[asalId || (S && S.kota)];
+    var pulauA = (kA && kA.pulau) || 'Kalimantan';
+    if (!k) return false;
+    if (pulauA === 'Jawa') {
+      if (k.pulau !== 'Jawa' && k.pulau !== 'Sumatra') return false;
+    } else if (k.pulau !== pulauA) {
+      return false;
+    }
     if (!flt || flt === 'semua') return true;
     return k.prov === flt || k.pulau === flt;
   }
   function bukaTujuanTravel(pesan) {
-    var T = S.travel, flt = app.trvFilter || 'semua', W = window.KK_WILAYAH;
-    var ids = Object.keys(RUTE.kota).filter(function (id) { return id !== T.di && cocokFilterWil(RUTE.kota[id], flt); }).map(function (id) { return { id: id, rc: TRAVEL.rencana(S, id, null, null) }; }).filter(function (x) { return x.rc; });
+    var T = S.travel, W = window.KK_WILAYAH;
+    var fwList = daftarFilterWil(T.di);
+    var flt = (app.trvFilter && fwList.some(function (f) { return f[0] === app.trvFilter; })) ? app.trvFilter : 'semua';
+    app.trvFilter = flt;
+    var ids = Object.keys(RUTE.kota).filter(function (id) { return id !== T.di && cocokFilterWil(RUTE.kota[id], flt, T.di); }).map(function (id) { return { id: id, rc: TRAVEL.rencana(S, id, null, null) }; }).filter(function (x) { return x.rc; });
     ids.sort(function (a, b) { return a.rc.km - b.rc.km; });
-    var chipF = '<div class="cat-strip">' + FILTER_WIL.map(function (fw) {
+    var chipF = '<div class="cat-strip">' + fwList.map(function (fw) {
       return '<button type="button" class="' + (fw[0] === flt ? 'pilih' : '') + '" data-trv="filter:' + fw[0] + '">' + fw[1] + '</button>';
     }).join('') + '</div>';
     var kbDi = (W && W.kab) ? W.kab(T.di) : (W && W.kalbar && W.kalbar[T.di]);
@@ -9065,9 +9089,11 @@
       return html;
     }
     if (tab === 'rute') {
-      var daf = Object.keys(RUTE.kota).filter(function (id) { return id !== asal && cocokFilterWil(RUTE.kota[id], flt); }).map(function (id) { var j = RUTE.jalur(asal, id); return j ? { id: id, j: j } : null; }).filter(Boolean);
+      var fwListR = daftarFilterWil(asal);
+      var fltR = (flt && fwListR.some(function (f) { return f[0] === flt; })) ? flt : 'semua';
+      var daf = Object.keys(RUTE.kota).filter(function (id) { return id !== asal && cocokFilterWil(RUTE.kota[id], fltR, asal); }).map(function (id) { var j = RUTE.jalur(asal, id); return j ? { id: id, j: j } : null; }).filter(Boolean);
       daf.sort(function (a, b) { return a.j.km - b.j.km; });
-      return html + catStrip('trvFilter', FILTER_WIL, flt) + '<div class="grid-2">' + daf.map(function (x) {
+      return html + catStrip('trvFilter', fwListR, fltR) + '<div class="grid-2">' + daf.map(function (x) {
         var k = RUTE.kota[x.id], r0 = x.j.ruas[0], kd = RUTE.infoKondisi ? RUTE.infoKondisi(r0) : { nama: 'Mulus' };
         return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + x.j.km.toLocaleString('id-ID') + ' km</span><span class="ki-tag">' + (x.j.laut ? '⛴️ Feri' : esc(kd.nama.split(' ')[0])) + '</span></div>' +
           '<b>' + esc(k.nama) + '</b><small>' + esc(k.prov || k.pulau) + (x.j.tol ? ' · Tol ' + rupiahPendek(x.j.tol) : '') + '</small>' +

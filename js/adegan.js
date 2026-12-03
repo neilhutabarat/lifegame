@@ -3721,12 +3721,11 @@
     _rrAnime(cx, -15, -34, 29, 64, 12, colM, '#3b2826');
     cx.restore();
 
-    /* 3. Kepala Profil Samping: MULUT KETEMU MULUT 100% menempel rapat, cewek miring & sedikit ditekan! */
-    /* Pada sk=1.50, ujung bibir berada ~18.5px di depan titik pusat kepala. Jarak 34px membuat kedua bibir bertemu tepat di tengah! */
-    var kxM = 163 + tekan * 1.5, kyM = cy - 4 + tekan * 1.4;
-    var kxF = 196 + tekan * 1.2, kyF = cy + 3 + tekan * 2.3;
-    gambarKepalaProfilAnime(kxF, kyF, 1.48, false, -1, -0.26 - tekan * 0.04, tpF, cwk.usia);
-    gambarKepalaProfilAnime(kxM, kyM, 1.52, true, 1, 0.21 + tekan * 0.035, tpM, cwo.usia);
+    /* 3. P277: Wajah karakter asli menempel rapat berhadapan (berciuman!) & tubuh saling menimpa erat */
+    var kxM = 169 + tekan * 1.6, kyM = cy - 4 + tekan * 1.4;
+    var kxF = 188 - tekan * 0.5, kyF = cy + 2 + tekan * 2.0;
+    gambarKepalaProfilAnime(kxF, kyF, 1.44, false, -1, -0.24 - tekan * 0.04, tpF, cwk.usia);
+    gambarKepalaProfilAnime(kxM, kyM, 1.48, true, 1, 0.22 + tekan * 0.035, tpM, cwo.usia);
 
     /* 4. Lengan Pelukan Erat (sambil pelukan: lengan cowok mendekap pinggang & punggung cewek, tangan cewek mengalung di leher/bahu cowok) */
     cx.lineCap = 'round'; cx.lineJoin = 'round';
@@ -3773,8 +3772,9 @@
     cx.lineTo(186, yRanjang + 28); cx.lineTo(134, yRanjang + 28); cx.closePath(); cx.fill(); cx.stroke();
 
     /* 2. Wajah kita (kiri, menghadap kanan) & wajah pasangan (sebelah kanan, menghadap kiri) saling menempel & berciuman lembut */
-    gambarKepalaProfilAnime(116 + dekap * 0.5, yRanjang - 12 + ayun * 0.8, 1.28, cwo.g === 'cowok', 1, 0.14 + ayun * 0.03, cwo.tp, cwo.usia);
-    gambarKepalaProfilAnime(145 - dekap * 0.5, yRanjang - 10 - ayun * 0.6, 1.25, cwk.g === 'cowok', -1, -0.18 - ayun * 0.03, cwk.tp, cwk.usia);
+    /* P277: Foreplay — kedua karakter saling menimpa & wajah menempel rapat berciuman */
+    gambarKepalaProfilAnime(138 - dekap * 0.5, yRanjang - 8 - ayun * 0.5, 1.24, cwk.g === 'cowok', -1, -0.22 - ayun * 0.03, cwk.tp, cwk.usia);
+    gambarKepalaProfilAnime(122 + dekap * 0.6, yRanjang - 16 + ayun * 0.7, 1.26, cwo.g === 'cowok', 1, 0.24 + ayun * 0.03, cwo.tp, cwo.usia);
 
     /* 3. Lengan atas saling membelai leher/bahu di atas tepi selimut (saling raba intim) */
     cx.lineCap = 'round';
@@ -4069,28 +4069,29 @@
         var rapat = Math.sin(t / 360) * 1.4;
 
         var isSoloOf = !!(isOfCam && A.soloOf);
-        /* 1. Bahu & tubuh atas pasangan di sebelah kanan (hanya digambar bila bersama partner!) */
+        /* P277: Pose HB di ranjang SALING MENIMPA — pasangan berbaring di bawah (bantal), karakter atas menimpa/menindih di atasnya dengan wajah menempel rapat berhadapan (berciuman)! */
+        /* 1. Tubuh bawah (pasangan berbaring telentang di atas kasur) */
         if (!isSoloOf) {
           cx.fillStyle = klPas; cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.15;
           cx.beginPath();
-          cx.moveTo(138, yRanjang + 4 + pantulKasur * 0.5);
-          cx.quadraticCurveTo(164, yRanjang - 10 + naikTurun * 0.4, 194, yRanjang + 8 + pantulKasur * 0.4);
-          cx.lineTo(194, yRanjang + 24); cx.lineTo(136, yRanjang + 22); cx.closePath(); cx.fill(); cx.stroke();
+          cx.moveTo(96, yRanjang + 10 + pantulKasur * 0.45);
+          cx.quadraticCurveTo(148, yRanjang + 2 + pantulKasur * 0.5, 214, yRanjang + 12 + pantulKasur * 0.4);
+          cx.lineTo(214, yRanjang + 26); cx.lineTo(96, yRanjang + 24); cx.closePath(); cx.fill(); cx.stroke();
         }
 
-        /* 2. Bahu & punggung kita di ranjang */
+        /* 2. Tubuh atas (MENIMPA di atas tubuh pasangan, melengkung & bergerak seirama!) */
         cx.fillStyle = klKita; cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.15;
         cx.beginPath();
-        cx.moveTo(isSoloOf ? 124 : 94, yRanjang + 10 + naikTurun * 0.4);
-        cx.quadraticCurveTo(isSoloOf ? 154 : 118, yRanjang - 14 + naikTurun * 0.55, isSoloOf ? 184 : 148, yRanjang + 4 + naikTurun * 0.45);
-        cx.lineTo(isSoloOf ? 184 : 148, yRanjang + 22); cx.lineTo(isSoloOf ? 124 : 94, yRanjang + 22); cx.closePath(); cx.fill(); cx.stroke();
+        cx.moveTo(isSoloOf ? 124 : 112, yRanjang - 8 + naikTurun * 0.55);
+        cx.quadraticCurveTo(isSoloOf ? 154 : 156, yRanjang - 26 + naikTurun * 0.72, isSoloOf ? 184 : 206, yRanjang + 6 + naikTurun * 0.45);
+        cx.lineTo(isSoloOf ? 184 : 206, yRanjang + 20); cx.lineTo(isSoloOf ? 124 : 112, yRanjang + 12); cx.closePath(); cx.fill(); cx.stroke();
 
-        /* 3. Wajah Pasangan Utama + hingga 6 Partner Tambahan (total sampai 7 partner sekaligus!) */
+        /* 3. Wajah Pasangan di Bawah (menengadah di bantal) & Wajah Kita di Atas (menunduk menempel berhadapan BERCIUMAN!) */
         if (!isSoloOf) {
-          gambarKepalaProfilAnime(146 - rapat * 0.4, yRanjang - 13 + pantulKasur * 0.45, 1.26, isPartnerBoy, -1, -0.18 - ritme * 0.035, tpB, uB);
+          gambarKepalaProfilAnime(116 + rapat * 0.35, yRanjang - 7 + pantulKasur * 0.45, 1.24, isPartnerBoy, 1, -0.28 - ritme * 0.03, tpB, uB);
         }
-        var pxKita = (isSoloOf ? 152 : 116) + rapat * 0.5, pyKita = yRanjang - 16 + naikTurun * 0.45;
-        gambarKepalaProfilAnime(pxKita, pyKita, 1.30, isPlayerBoy, 1, 0.16 + ritme * 0.035, tpA, uA);
+        var pxKita = (isSoloOf ? 152 : 133) - rapat * 0.65, pyKita = yRanjang - 20 + naikTurun * 0.52;
+        gambarKepalaProfilAnime(pxKita, pyKita, 1.28, isPlayerBoy, -1, 0.32 + ritme * 0.04, tpA, uA);
         if (isOfCam && A.privasiOf && A.privasiOf !== 'full_face') {
           cx.save();
           if (A.privasiOf === 'topeng') {
@@ -4160,12 +4161,12 @@
         cx.stroke();
       }
     } else {
-      /* Pelukan / Mandi / Balkon: pakai profil Anime 2D baru yang wajahnya saling menempel mesra! */
+      /* P277: Pelukan / Mandi / Balkon — wajah saling menempel erat berhadapan (berciuman!) & bahu saling menimpa */
       var gDekat = Math.sin(t / 480) * 1.5;
-      gambarKepalaProfilAnime((isOfCam && A.soloOf ? 180 : 162) + gDekat, cy - 6 - Math.abs(goyang) * 0.25, 1.44, gA === 'cowok', 1, 0.06, tpA, uA);
       if (!(isOfCam && A.soloOf)) {
-        gambarKepalaProfilAnime(198 - gDekat, cy - 4 - Math.abs(g2) * 0.25, 1.40, gB === 'cowok', -1, -0.06, tpB, uB);
+        gambarKepalaProfilAnime(189 - gDekat, cy - 3 - Math.abs(g2) * 0.25, 1.38, gB === 'cowok', -1, -0.22, tpB, uB);
       }
+      gambarKepalaProfilAnime((isOfCam && A.soloOf ? 180 : 171) + gDekat, cy - 8 - Math.abs(goyang) * 0.25, 1.42, gA === 'cowok', 1, 0.20, tpA, uA);
       if (v === 'mandi') { cx.fillStyle = 'rgba(235,245,250,.78)'; cx.fillRect(60, cy + 34, 240, 260); for (var dr = 0; dr < 14; dr++) { cx.fillStyle = 'rgba(255,255,255,.55)'; cx.fillRect(70 + dr * 17, (t / 8 + dr * 53) % 300 + 80, 2, 12); } }
       else if (v === 'pelukan' || v === 'ciuman') {
         var fgG = cx.createLinearGradient(0, cy + 36, 0, H);

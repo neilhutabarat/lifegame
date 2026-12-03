@@ -270,7 +270,8 @@
       if (id === asal) return;
       var k = R.kota[id];
       /* P241 (Poin 6): hanya jalur wilayah Kalimantan yang sudah dikembangkan */
-      if (!k || k.pulau !== 'Kalimantan') return;
+      var pulauAsalSp = (kAsal && kAsal.pulau) || 'Kalimantan';
+      if (!k || (k.pulau !== pulauAsalSp && !(pulauAsalSp === 'Jawa' && k.pulau === 'Sumatra'))) return;
       var j = R.jalur(asal, id);
       if (!j) return;
       out.push({ id: id, nama: k.nama, prov: k.prov || k.pulau, pulau: k.pulau, samaPulau: !!(kAsal && k.pulau === kAsal.pulau), km: j.km, tarif: R.tarifStandar(j) });
