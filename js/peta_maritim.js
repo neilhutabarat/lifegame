@@ -399,8 +399,8 @@
   }
 
   function koordinatPemain(S) {
-    if (S && S.ekspres && S.ekspres.trip && S.ekspres.trip.lat != null) {
-      return { lat: S.ekspres.trip.lat, lon: S.ekspres.trip.lon, nama: 'Kapal Express (Live)', isKapal: true, heading: S.ekspres.trip.heading || 0 };
+    if (S && S.kapalExpress && S.kapalExpress.trip && S.kapalExpress.trip.lat != null) {
+      return { lat: S.kapalExpress.trip.lat, lon: S.kapalExpress.trip.lon, nama: 'Kapal Express (Live)', isKapal: true, heading: S.kapalExpress.trip.heading || 0 };
     }
     if (S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.lat != null) {
       return { lat: S.ojek.lokasi.lat, lon: S.ojek.lokasi.lon, nama: S.ojek.lokasi.kecNama || 'Posisimu' };
