@@ -5692,6 +5692,7 @@
       /* Pasangan yang ditinggal wafat kini berstatus Janda/Duda (single parent) dan bebas membesarkan anak hingga 18 thn atau menikah lagi */
       S.keluarga = S.keluarga.filter(function (kl) { return !adalahPasangan(kl); });
       /* P271: Reset riwayat HB agar tidak membawa riwayat almarhum — set 1 partner (almarhum) dengan 451x HB */
+      S._migWarisHb451 = true;
       S.riwayatHb = {
         total: 451,
         daftar: [{
@@ -5711,6 +5712,7 @@
     } else if (jenisPewaris === 'anak') {
       /* Anak dewasa menjadi karakter utama; anggota keluarga lain yang tersisa (adik) tetap di rumah, pasangan orangtua dihapus dari slot istri/suami pemain */
       S.keluarga = S.keluarga.filter(function (kl) { return !adalahPasangan(kl); });
+      S._migWarisHb451 = true;
       S.riwayatHb = { total: 0, daftar: [], michatTotal: 0, michatDaftar: [] };
     }
 

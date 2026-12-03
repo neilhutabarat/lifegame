@@ -380,6 +380,29 @@
       }
     }
     STOK.siapkan(d); MOTOR.siapkan(d); MOBIL.siapkan(d); OJEK.siapkan(d); PROPERTI.siapkan(d); TRAVEL.siapkan(d); ANTAR.siapkan(d); STAF.siapkan(d); DUNIA.siapkan(d); USAHA.siapkan(d); DUNIA.terapkanHarga(d); DIRI.siapkan(d); TEMAN.siap(d); if (HIDUP) HIDUP.siapkan(d);
+    /* P272: Migrasi 1x untuk save lama yang sudah terlanjur mewariskan ke istri/pasangan sebelum P271 -> reset riwayatHb ke 1 partner (almarhum), 451x HB */
+    if (!d._migWarisHb451) {
+      d._migWarisHb451 = true;
+      var rg0 = d.riwayatGenerasi && d.riwayatGenerasi[0];
+      if ((d.generasiKe || 1) >= 2 && rg0 && rg0.status === 'Meninggal Dunia' && rg0.peranPenerus !== 'Anak Kandung') {
+        d.riwayatHb = {
+          total: 451,
+          daftar: [{
+            id: 'almarhum_gen_' + (rg0.generasi || 1),
+            nama: (rg0.nama || 'Suami') + ' (Almarhum)',
+            gender: rg0.gender || ((d.profil && d.profil.gender === 'cewek') ? 'cowok' : 'cewek'),
+            usia: rg0.usia || 28,
+            tampilan: null,
+            jumlah: 451,
+            terakhirHari: rg0.hari || d.hari || 0,
+            sumber: 'pasangan',
+            sikapPasca: 'perhatian'
+          }],
+          michatTotal: 0,
+          michatDaftar: []
+        };
+      }
+    }
     if (!d.pemutihanKredit2) {
       var tPm = KAL.tgl(d.hari || 0), blnPm = tPm.y * 12 + tPm.m;
       d.kreditBuruk = false;
