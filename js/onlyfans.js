@@ -1,64 +1,299 @@
-/* js/onlyfans.js — P257 (Poin 10): Karier Profesional Konten Kreator OnlyFans
-   - Penghasilan murni dari langganan bulanan penonton (bukan gaji tetap) + tips Live Video
-   - 4 Pilihan Privasi Wajah: Tutup Wajah (Blur), Pakai Topeng, Tidak Menampakkan Wajah, Bodoamat Full Wajah
-   - Bisa Solo, Cari Partner Kolab, atau Bersama Pasangan Sendiri (dengan tahap Izin Pasangan & Progres Ajak Partner tanpa marah)
-   - Mekanik Viral Realistis: 0,35% Viral di Indonesia (risiko cibiran masyarakat & penjara UU ITE), 35–50% Viral Luar Negeri (ledakan subscriber!)
-   - Live Video dengan Live Chat penonton aktif & tips USD
-   - Koleksi Video lengkap dengan thumbnail visual (non-playable), jumlah tayang, like, komentar & cuplikan chat */
+/* js/onlyfans.js — P261: Platform Mandiri Konten Kreator OnlyFans & Production House Singapore
+   - APK Mandiri di HP (dikeluarkan dari menu Karir agar tidak pernah mengunci navigasi)
+   - Akun baru / buka ulang mulai dari 0 Subscriber; video awal 10–50 views ($10–$45) kecuali pasang Iklan Situs Porn atau Collab Artis Ternama
+   - Bisa hapus video satuan, tutup akun, dan buka akun baru kapan saja (kembali 0 subscriber)
+   - Potongan pencairan saldo 35% setiap tarik ke rekening bank
+   - 100 Pornstar Dunia & Indonesia (HB Skill = 100, tampilan cerah bersih, bisa jatuh suka & cinta / jadi pacar!)
+   - Bisa ajak Teman, Pasangan, atau Collab hingga 7 orang sekaligus (bayar fee per artis pornstar)
+   - Jika video bocor / viral di Indonesia: waktu 7 hari untuk bayar Hacker $10.000 hapus jejak digital sebelum kena sanksi sosial & pidana
+   - Kontrak kerja Production House (PH) Pornstar di Singapore (syarat E-Paspor RI, risiko bocor & cibiran di Indonesia tetap nyata)
+   - Scene syuting memakai animasi HB penuh dengan perlengkapan Kamera Studio 4K & Ring Light */
 (function (g) {
   'use strict';
 
   var KURS_USD = 15500;
+  var POTONGAN_TARIK = 0.35; /* P261 (Poin 8): potongan 35% setiap narik saldo */
+  var BIAYA_HACKER_USD = 10000; /* P261 (Poin 9): $10.000 untuk membatalkan viral dalam 7 hari */
+
   var PRIVASI = [
-    { id: 'tutup_wajah', nama: 'Tutup Wajah (Blur)', ikon: '🌫️', multSub: 0.85, multViral: 0.90, risikoTangkap: 0.15, ket: 'Wajah diblur rapi — privasi aman, risiko dikenali sangat rendah.' },
-    { id: 'topeng', nama: 'Pakai Topeng Estetik', ikon: '🎭', multSub: 1.05, multViral: 1.05, risikoTangkap: 0.20, ket: 'Topeng elegan misterius — sangat disukai penonton luar negeri!' },
-    { id: 'tanpa_wajah', nama: 'Tidak Menampakkan Wajah', ikon: '🎥', multSub: 0.92, multViral: 0.95, risikoTangkap: 0.08, ket: 'Angle kamera estetik dari leher ke bawah — privasi paling aman.' },
-    { id: 'full_face', nama: 'Bodoamat Tampil Full Wajah', ikon: '✨', multSub: 1.48, multViral: 1.25, risikoTangkap: 0.78, ket: 'Tampil percaya diri penuh! Subscriber & viral luar negeri melejit drastis, tapi paling berisiko jika bocor viral di Indonesia.' }
+    { id: 'tutup_wajah', nama: 'Tutup Wajah (Blur)', ikon: '🌫️', multSub: 0.88, multViral: 0.90, risikoTangkap: 0.25, ket: 'Wajah diblur sensor mozaik — privasi terjaga rapi di depan kamera.' },
+    { id: 'topeng', nama: 'Pakai Topeng Estetik', ikon: '🎭', multSub: 1.06, multViral: 1.05, risikoTangkap: 0.30, ket: 'Topeng renda/neon misterius — disukai penonton internasional.' },
+    { id: 'tanpa_wajah', nama: 'Tidak Menampakkan Wajah', ikon: '🎥', multSub: 0.92, multViral: 0.95, risikoTangkap: 0.18, ket: 'Angle kamera studio fokus dari leher ke bawah.' },
+    { id: 'full_face', nama: 'Bodoamat Tampil Full Wajah', ikon: '✨', multSub: 1.38, multViral: 1.25, risikoTangkap: 0.90, ket: 'Tampil ekspresi penuh! Penonton & bayaran naik, tapi paling berbahaya jika bocor di Indonesia.' }
   ];
 
   var TEMA_VIDEO = [
-    { id: 'glamour', nama: 'Glamour Lingerie & Ring Light', ikon: '💡', dur: '12:40', warna: ['#4c1d95', '#db2777'], kualitas: 1.0, stamina: 12 },
-    { id: 'cosplay', nama: 'Cosplay Anime / Maid Studio Neon', ikon: '🎀', dur: '18:15', warna: ['#1e1b4b', '#ec4899'], kualitas: 1.18, stamina: 15 },
-    { id: 'hotel_vip', nama: 'Private Luxury Suite Cinematic 4K', ikon: '🥂', dur: '24:30', warna: ['#0f172a', '#be123c'], kualitas: 1.35, stamina: 18 },
-    { id: 'couple_intimate', nama: 'Intimate Collab / Pasangan Premium', ikon: '🔥', dur: '28:50', warna: ['#450a0a', '#e11d48'], kualitas: 1.55, stamina: 22, perluPartner: true },
-    { id: 'bathtub_foam', nama: 'Jacuzzi & Foam Aesthetic Shoot', ikon: '🛁', dur: '15:20', warna: ['#0c4a6e', '#0284c7'], kualitas: 1.15, stamina: 14 },
-    { id: 'asmr_vip', nama: 'Midnight Soft Whisper & Tease VIP', ikon: '🎧', dur: '21:10', warna: ['#312e81', '#7c3aed'], kualitas: 1.22, stamina: 12 }
+    { id: 'glamour', nama: ' Bedroom Studio Ring Light 4K', varianHb: 'kamar', ikon: '💡', dur: '14:20', warna: ['#4c1d95', '#db2777'], kualitas: 1.0, stamina: 14 },
+    { id: 'cosplay', nama: 'Cosplay Neon Cyber Studio', varianHb: 'kamar', ikon: '🎀', dur: '19:45', warna: ['#1e1b4b', '#ec4899'], kualitas: 1.15, stamina: 16 },
+    { id: 'hotel_vip', nama: 'Penthouse Suite Multi-Cam 4K', varianHb: 'hotel', ikon: '🥂', dur: '26:30', warna: ['#0f172a', '#be123c'], kualitas: 1.30, stamina: 18 },
+    { id: 'sofa_lounge', nama: 'VIP Sofa Lounge & Mirror Cam', varianHb: 'sofa', ikon: '🛋️', dur: '22:15', warna: ['#134e4a', '#0284c7'], kualitas: 1.22, stamina: 16 },
+    { id: 'shower_steam', nama: 'Glass Shower & Bathtub Cam', varianHb: 'mandi', ikon: '🚿', dur: '17:50', warna: ['#0c4a6e', '#06b6d4'], kualitas: 1.18, stamina: 15 },
+    { id: 'party_collab', nama: 'Mega Group Party Studio (1–7 Partner)', varianHb: 'hotel', ikon: '🔥', dur: '34:10', warna: ['#450a0a', '#e11d48'], kualitas: 1.45, stamina: 24, perluPartner: true }
   ];
 
-  var PARTNER_FREELANCE = [
-    { id: 'of_p1', nama: 'Aurelia Vex', gender: 'cewek', usia: 23, fee: 850000, dayaTarik: 1.25, ket: 'Model studio freelance profesional, luwes depan kamera 4K.' },
-    { id: 'of_p2', nama: 'Kendra Luxe', gender: 'cewek', usia: 25, fee: 1200000, dayaTarik: 1.40, ket: 'Kreator kolab berpengalaman dengan basis fans Asia & Eropa.' },
-    { id: 'of_p3', nama: 'Marco Vance', gender: 'cowok', usia: 26, fee: 900000, dayaTarik: 1.30, ket: 'Partner gym & konten profesional, menjaga privasi kontrak.' },
-    { id: 'of_p4', nama: 'Reno Valen', gender: 'cowok', usia: 24, fee: 750000, dayaTarik: 1.20, ket: 'Fotografer sekaligus partner konten studio estetik.' }
+  /* P261 (Poin 4): Paket Iklan berbayar agar akun baru (0 subscriber) tampil di situs porn internasional */
+  var PAKET_IKLAN = [
+    { id: 'ads_starter', nama: 'Banner Sidebar Situs Porn', hari: 3, biayaUsd: 20, bonusViews: [22, 55], bonusSub: [2, 6], ikon: '📢', ket: 'Tampil 3 hari di sidebar situs tube dewasa agar akun 0 sub mulai dilirik.' },
+    { id: 'ads_preroll', nama: 'Pre-Roll Teaser Video Tube', hari: 7, biayaUsd: 65, bonusViews: [85, 240], bonusSub: [8, 20], ikon: '🎞️', ket: 'Cuplikan 5 detik diputar sebelum video populer selama 7 hari.' },
+    { id: 'ads_spotlight', nama: 'Featured Creator Spotlight', hari: 14, biayaUsd: 180, bonusViews: [320, 950], bonusSub: [25, 65], ikon: '🌟', ket: 'Masuk rekomendasi halaman depan situs porn global selama 14 hari!' },
+    { id: 'ads_global', nama: 'Global Porn Network Mega Ads', hari: 30, biayaUsd: 480, bonusViews: [1200, 3800], bonusSub: [75, 190], ikon: '🚀', ket: 'Kampanye iklan penuh 30 hari di seluruh jaringan situs dewasa dunia!' }
+  ];
+
+  /* P261 (Poin 11): Kontrak Production House (PH) Pornstar di Singapore */
+  var PH_SINGAPORE = [
+    {
+      id: 'ph_orchard',
+      nama: 'Lion City Velvet PH · Orchard SG',
+      ikon: '🇸🇬',
+      bayaranUsd: 950,
+      jmlLawan: 1,
+      stamina: 22,
+      risikoViralId: 0.08,
+      subBonus: [18, 45],
+      ket: 'Syuting 1 hari di studio butik Orchard Road bersama 1 pornstar Asia. Tiket & hotel ditanggung PH.'
+    },
+    {
+      id: 'ph_marina',
+      nama: 'Marina Adult Cinema Studio · SG',
+      ikon: '🎬',
+      bayaranUsd: 2600,
+      jmlLawan: 3,
+      stamina: 28,
+      risikoViralId: 0.12,
+      subBonus: [55, 130],
+      ket: 'Produksi film dewasa sinematik 4K di Marina Bay bersama 3 pornstar internasional sekaligus!'
+    },
+    {
+      id: 'ph_sentosa',
+      nama: 'AsiaPrime All-Star PH · Sentosa SG',
+      ikon: '💎',
+      bayaranUsd: 6400,
+      jmlLawan: 7,
+      stamina: 35,
+      risikoViralId: 0.17,
+      subBonus: [140, 340],
+      ket: 'Mega produksi eksklusif villa Sentosa bersama 7 pornstar ternama dunia! Bayaran tertinggi, namun risiko bocor ke netizen Indonesia sangat nyata.'
+    }
   ];
 
   var CHAT_PENONTON = [
-    { user: 'alex_uk99', msg: 'OMG lighting & vibe-nya keren banget!! 😍🔥', tip: 0 },
-    { user: 'tokyo_vip', msg: 'Worth every dollar subscribe di sini! 💖', tip: 15 },
-    { user: 'lucas_de', msg: 'Hello from Germany! Topengnya estetik parah 🎭', tip: 10 },
-    { user: 'mike_nyc', msg: 'Just renewed my monthly sub! Keep it up 🔥🔥', tip: 25 },
-    { user: 'sakura_jp', msg: 'Kualitas kameranya cinematic banget 4K!!', tip: 0 },
-    { user: 'sultan_sg', msg: 'Request pose spesial dong kak, ini tip buat studio 💎', tip: 50 },
-    { user: 'david_au', msg: 'Best creator from SEA right now!! 🙌', tip: 20 },
-    { user: 'chloe_fr', msg: 'Magnifique!! Love the neon studio setup ✨', tip: 0 },
-    { user: 'anon_my', msg: 'Bangga lihat kualitas produksi profesional begini 👏', tip: 5 },
-    { user: 'eric_ca', msg: 'Drop more collab videos please!! 🔥', tip: 15 },
-    { user: 'jason_us', msg: 'Sending love from California! ❤️', tip: 30 },
-    { user: 'kevin_nl', msg: 'Instant fan! Subscribed for 6 months! 💙', tip: 40 }
+    { user: 'alex_uk99', msg: 'OMG camera angle & lighting-nya gila keren banget!! 😍🔥', tip: 0 },
+    { user: 'tokyo_vip', msg: 'Subscribed! Worth every dollar 💖', tip: 10 },
+    { user: 'lucas_de', msg: 'Greetings from Berlin! Setup studionya niat parah 🎭', tip: 15 },
+    { user: 'mike_nyc', msg: 'saw your ad on tube site, instant sub!! 🔥🔥', tip: 20 },
+    { user: 'sakura_jp', msg: '4K 60fps jernih banget kameranya!!', tip: 0 },
+    { user: 'sultan_sg', msg: 'Mantap kolaborasinya, ini tip buat upgrade lensa kamera 💎', tip: 50 },
+    { user: 'david_au', msg: 'Top tier SEA creator right now!! 🙌', tip: 15 },
+    { user: 'chloe_fr', msg: 'Magnifique!! Chemistry kalian dapet banget ✨', tip: 0 },
+    { user: 'marco_it', msg: 'Bellissima! Ditunggu konten collab berikutnya 👏', tip: 10 },
+    { user: 'jason_us', msg: 'Sending love from Los Angeles! ❤️', tip: 25 }
   ];
 
   var KOMEN_VIDEO = [
-    'Produksinya rapi banget kayak studio luar negeri 🔥',
-    'Worth it banget langganan tiap bulan di sini!',
-    'Angle kameranya estetik parah, lanjut part 2 dong 😍',
-    'Best subscription this month! 10/10 ❤️',
-    'Lighting neon + konsepnya beda dari yang lain ✨',
-    'Langsung perpanjang langganan otomatis bulan depan!'
+    'Angle kamera 4K-nya dapet banget, puas langganan di sini 🔥',
+    'Chemistry-nya gila sih, apalagi pas close-up ring light!',
+    'Baru nemu dari iklan situs sebelah, langsung subscribe!',
+    'Best collab this month! 100/10 ❤️',
+    'Kualitas studio profesional, lanjut part 2 dong 😍',
+    'Langsung nyalain auto-renew bulan depan!'
   ];
+
+  function hashStr(s) {
+    var h = 0;
+    for (var i = 0; i < s.length; i++) h = ((h * 31) + s.charCodeAt(i)) >>> 0;
+    return h;
+  }
+
+  function buatTampilanPornstar(nama, gender, idx) {
+    var ED = g.KK_KARAKTER_ED;
+    var h = hashStr('ps100_' + nama + '_' + idx);
+    var kulitArr = (ED && ED.KULIT && ED.KULIT.length) ? ED.KULIT : [{ id: 'putih_susu', mid: '#fde4d2' }, { id: 'putih_cerah', mid: '#fae0cc' }];
+    var kl = kulitArr[h % kulitArr.length];
+    var wrArr = (ED && ED.WARNA_RAMBUT && ED.WARNA_RAMBUT.length) ? ED.WARNA_RAMBUT : [{ id: 'hitam', hex: '#1e1b18' }, { id: 'pirang', hex: '#d4a359' }, { id: 'coklat_muda', hex: '#6e4730' }];
+    var wr = wrArr[(h >>> 3) % wrArr.length];
+    var wmArr = (ED && ED.WARNA_MATA && ED.WARNA_MATA.length) ? ED.WARNA_MATA : [{ id: 'coklat_tua' }, { id: 'biru' }];
+    var wm = wmArr[(h >>> 5) % wmArr.length];
+    var rMax = gender === 'cowok' ? 38 : 45; /* tanpa hijab untuk katalog pornstar, rambut glamor/rapi */
+    return {
+      kulit: kl.id,
+      kulitHex: kl.mid || '#fde4d2',
+      bentukWajah: ['oval', 'tirus', 'hati', 'diamond'][(h >>> 2) % 4],
+      detailWajah: (h % 5 === 0) ? 'tahi_lalat_pipi' : 'polos',
+      tubuh: gender === 'cewek' ? ['ideal', 'berisi', 'langsing'][(h >>> 4) % 3] : 'ideal',
+      rambut: (h >>> 6) % rMax,
+      warnaRambut: wr.id,
+      mata: (h >>> 8) % 10,
+      warnaMata: wm.id,
+      alis: (h >>> 10) % 8,
+      hidung: (h >>> 12) % 6,
+      mulut: (h >>> 14) % 8,
+      atasan: gender === 'cewek' ? 'tanktop' : 'kaos',
+      warnaBaju: gender === 'cewek' ? ['#ec4899', '#e11d48', '#9333ea', '#0284c7'][idx % 4] : ['#1e293b', '#0f766e', '#1d4ed8'][idx % 3]
+    };
+  }
+
+  /* P261 (Poin 3 & 5): 100 Pornstar Dunia & Indonesia (70 Cewek + 30 Cowok = tepat 100!)
+     Setiap pornstar punya HB Skill = 100, tier popularitas, fee collab USD, dan bisa suka/cinta dengan pemain! */
+  var RAW_PS_CEWEK = [
+    /* Indonesia (11) */
+    ['Siska Kirana', '🇮🇩 Indonesia', 23, 'ternama', 1350],
+    ['Vania Aurel', '🇮🇩 Indonesia', 22, 'pro', 480],
+    ['Clara Maharani', '🇮🇩 Indonesia', 25, 'ternama', 1500],
+    ['Nadya Velvet', '🇮🇩 Indonesia', 24, 'pro', 520],
+    ['Karin Permata', '🇮🇩 Indonesia', 21, 'rising', 160],
+    ['Tasya Belluci', '🇮🇩 Indonesia', 26, 'ternama', 1650],
+    ['Rania Kusuma', '🇮🇩 Indonesia', 23, 'rising', 180],
+    ['Bella Anandita', '🇮🇩 Indonesia', 24, 'pro', 450],
+    ['Dita Anggraini', '🇮🇩 Indonesia', 22, 'rising', 150],
+    ['Maya Safira', '🇮🇩 Indonesia', 27, 'pro', 590],
+    ['Keisya Putri', '🇮🇩 Indonesia', 21, 'rising', 140],
+    /* Jepang (12) */
+    ['Yua Mikami', '🇯🇵 Jepang', 27, 'ternama', 3200],
+    ['Aoi Sora', '🇯🇵 Jepang', 29, 'ternama', 3400],
+    ['Eimi Fukada', '🇯🇵 Jepang', 25, 'ternama', 2800],
+    ['Remu Suzumori', '🇯🇵 Jepang', 24, 'ternama', 2500],
+    ['Kana Momonogi', '🇯🇵 Jepang', 26, 'ternama', 2600],
+    ['Minami Aizawa', '🇯🇵 Jepang', 25, 'ternama', 2400],
+    ['Saika Kawakita', '🇯🇵 Jepang', 23, 'ternama', 2900],
+    ['Arina Hashimoto', '🇯🇵 Jepang', 25, 'pro', 820],
+    ['Rara Anzai', '🇯🇵 Jepang', 26, 'pro', 780],
+    ['Moe Amatsuka', '🇯🇵 Jepang', 24, 'pro', 680],
+    ['Karen Kaede', '🇯🇵 Jepang', 23, 'pro', 720],
+    ['Mei Washio', '🇯🇵 Jepang', 22, 'rising', 260],
+    /* Amerika Serikat (13) */
+    ['Lana Rhoades', '🇺🇸 Amerika Serikat', 26, 'ternama', 3800],
+    ['Mia Malkova', '🇺🇸 Amerika Serikat', 28, 'ternama', 3300],
+    ['Riley Reid', '🇺🇸 Amerika Serikat', 29, 'ternama', 3500],
+    ['Angela White', '🇦🇺 Australia / AS', 31, 'ternama', 3400],
+    ['Abella Danger', '🇺🇸 Amerika Serikat', 27, 'ternama', 3100],
+    ['Emily Willis', '🇺🇸 Amerika Serikat', 24, 'ternama', 2600],
+    ['Autumn Falls', '🇺🇸 Amerika Serikat', 23, 'ternama', 2500],
+    ['Gabbie Carter', '🇺🇸 Amerika Serikat', 23, 'ternama', 2450],
+    ['Violet Myers', '🇺🇸 Amerika Serikat', 25, 'pro', 880],
+    ['Adriana Chechik', '🇺🇸 Amerika Serikat', 29, 'pro', 840],
+    ['Skylar Vox', '🇺🇸 Amerika Serikat', 23, 'pro', 690],
+    ['Kendra Sunderland', '🇺🇸 Amerika Serikat', 26, 'pro', 760],
+    ['Blake Blossom', '🇺🇸 Amerika Serikat', 22, 'rising', 290],
+    /* Rusia & Eropa Timur (10) */
+    ['Eva Elfie', '🇷🇺 Rusia', 23, 'ternama', 3600],
+    ['Sweetie Fox', '🇷🇺 Rusia', 22, 'ternama', 2950],
+    ['Jia Lissa', '🇷🇺 Rusia', 25, 'ternama', 2400],
+    ['Liya Silver', '🇷🇺 Rusia', 23, 'ternama', 2350],
+    ['Sybil Kailena', '🇺🇦 Ukraina', 26, 'pro', 740],
+    ['Little Caprice', '🇨🇿 Ceko', 29, 'ternama', 2700],
+    ['Nancy Ace', '🇺🇦 Ukraina', 26, 'pro', 680],
+    ['Gina Gerson', '🇷🇺 Rusia', 28, 'pro', 650],
+    ['Stacy Cruz', '🇨🇿 Ceko', 24, 'rising', 240],
+    ['Anya Olsen', '🇵🇱 Polandia', 25, 'rising', 230],
+    /* Eropa Barat (9) */
+    ['Valentina Nappi', '🇮🇹 Italia', 29, 'ternama', 2800],
+    ['Clea Gaultier', '🇫🇷 Prancis', 28, 'pro', 760],
+    ['Apolonia Lapiedra', '🇪🇸 Spanyol', 27, 'ternama', 2300],
+    ['Lena Nitro', '🇩🇪 Jerman', 26, 'pro', 620],
+    ['Sophie Dee', '🇬🇧 Inggris', 31, 'ternama', 2500],
+    ['Ella Hughes', '🇬🇧 Inggris', 27, 'pro', 670],
+    ['Anissa Kate', '🇫🇷 Prancis', 30, 'pro', 710],
+    ['Martina Smeraldi', '🇮🇹 Italia', 24, 'rising', 250],
+    ['Nekane Sweet', '🇪🇸 Spanyol', 25, 'rising', 220],
+    /* Korea & Taiwan (6) */
+    ['Clara Seo', '🇰🇷 Korea Selatan', 24, 'ternama', 2100],
+    ['Yuna Kang', '🇰🇷 Korea Selatan', 23, 'pro', 640],
+    ['Jiwoo Han', '🇰🇷 Korea Selatan', 22, 'rising', 210],
+    ['Mina Choi', '🇰🇷 Korea Selatan', 25, 'pro', 580],
+    ['Amber Lin', '🇹🇼 Taiwan', 24, 'pro', 560],
+    ['Chloe Wu', '🇹🇼 Taiwan', 22, 'rising', 195],
+    /* Amerika Latin (5) */
+    ['Esperanza Gomez', '🇨🇴 Kolombia', 31, 'ternama', 2650],
+    ['Elisa Sanches', '🇧🇷 Brasil', 28, 'pro', 690],
+    ['Agatha Vega', '🇻🇪 Venezuela', 25, 'pro', 720],
+    ['Franceska Jaimes', '🇨🇴 Kolombia', 29, 'pro', 660],
+    ['Luna Star', '🇨🇺 Kuba', 28, 'ternama', 2350],
+    /* Asia Tenggara (4) */
+    ['Cheryl Tan', '🇸🇬 Singapura', 24, 'pro', 620],
+    ['Rae Lil Black', '🇹🇭 Thailand / JP', 26, 'ternama', 2750],
+    ['Ivana Alawiya', '🇵🇭 Filipina', 23, 'pro', 540],
+    ['Natacha Lim', '🇸🇬 Singapura', 22, 'rising', 210]
+  ];
+
+  var RAW_PS_COWOK = [
+    /* Indonesia (5) */
+    ['Reza Valen', '🇮🇩 Indonesia', 26, 'ternama', 1200],
+    ['Dion Mahendra', '🇮🇩 Indonesia', 25, 'pro', 420],
+    ['Vino Pratama', '🇮🇩 Indonesia', 24, 'rising', 150],
+    ['Arya Bima', '🇮🇩 Indonesia', 28, 'pro', 490],
+    ['Galang Wijaya', '🇮🇩 Indonesia', 23, 'rising', 140],
+    /* Jepang (4) */
+    ['Ken Shimizu', '🇯🇵 Jepang', 32, 'ternama', 2600],
+    ['Ittetsu Suzuki', '🇯🇵 Jepang', 29, 'ternama', 2200],
+    ['Tetsuya Kuroda', '🇯🇵 Jepang', 27, 'pro', 620],
+    ['Renji Sato', '🇯🇵 Jepang', 24, 'rising', 210],
+    /* AS (5) */
+    ['Johnny Sins', '🇺🇸 Amerika Serikat', 33, 'ternama', 3600],
+    ['Jordi ENP', '🇪🇸 Spanyol / AS', 25, 'ternama', 2900],
+    ['Damon Dice', '🇺🇸 Amerika Serikat', 29, 'pro', 750],
+    ['Alex Adams', '🇺🇸 Amerika Serikat', 26, 'ternama', 2300],
+    ['Owen Gray', '🇺🇸 Amerika Serikat', 28, 'pro', 680],
+    /* Rusia & Eropa Timur (2) */
+    ['Markus Dupree', '🇷🇺 Rusia', 30, 'ternama', 2400],
+    ['Lutro Prague', '🇨🇿 Ceko', 27, 'pro', 590],
+    /* Eropa Barat (3) */
+    ['Rocco Siffredi', '🇮🇹 Italia', 35, 'ternama', 3100],
+    ['Danny D', '🇬🇧 Inggris', 31, 'ternama', 2350],
+    ['Emilio Ardana', '🇪🇸 Spanyol', 26, 'pro', 580],
+    /* Korea & Taiwan (2) */
+    ['Minho Park', '🇰🇷 Korea Selatan', 26, 'pro', 610],
+    ['Jayden Chen', '🇹🇼 Taiwan', 25, 'rising', 200],
+    /* Amerika Latin (5) */
+    ['Bruno Dickemz', '🇧🇷 Brasil', 28, 'pro', 640],
+    ['Rafael Alencar', '🇧🇷 Brasil', 31, 'ternama', 2150],
+    ['Juan El Caballo', '🇨🇴 Kolombia', 24, 'pro', 580],
+    ['Diego Reyes', '🇲🇽 Meksiko', 27, 'rising', 220],
+    ['Mateo Cruz', '🇦🇷 Argentina', 25, 'rising', 190],
+    /* Asia Tenggara (4) */
+    ['Marcus Lee', '🇸🇬 Singapura', 27, 'pro', 650],
+    ['Ethan Ong', '🇸🇬 Singapura', 25, 'rising', 230],
+    ['Liam Tan', '🇹🇭 Thailand', 24, 'rising', 185],
+    ['Marco Santos', '🇵🇭 Filipina', 26, 'pro', 480]
+  ];
+
+  var DAFTAR_PORNSTAR = (function () {
+    var list = [];
+    RAW_PS_CEWEK.forEach(function (r, idx) {
+      list.push({
+        id: 'ps_f_' + (idx + 1),
+        nama: r[0],
+        negara: r[1],
+        gender: 'cewek',
+        usia: r[2],
+        tier: r[3],
+        feeUsd: r[4],
+        hbSkill: 100, /* P261 (Poin 3): Skill HB artis pornstar wajib 100! */
+        dayaTarik: r[3] === 'ternama' ? 3.8 : r[3] === 'pro' ? 2.1 : 1.4,
+        tampilan: buatTampilanPornstar(r[0], 'cewek', idx)
+      });
+    });
+    RAW_PS_COWOK.forEach(function (r, idx) {
+      list.push({
+        id: 'ps_m_' + (idx + 1),
+        nama: r[0],
+        negara: r[1],
+        gender: 'cowok',
+        usia: r[2],
+        tier: r[3],
+        feeUsd: r[4],
+        hbSkill: 100,
+        dayaTarik: r[3] === 'ternama' ? 3.8 : r[3] === 'pro' ? 2.1 : 1.4,
+        tampilan: buatTampilanPornstar(r[0], 'cowok', 100 + idx)
+      });
+    });
+    return list;
+  })();
 
   function rp(n) { return 'Rp' + Math.round(n || 0).toLocaleString('id-ID'); }
   function usd(n) { return '$' + (Math.round((n || 0) * 100) / 100).toFixed(2); }
   function acak(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function randInt(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+
   function cariPrivasi(id) {
     for (var i = 0; i < PRIVASI.length; i++) if (PRIVASI[i].id === id) return PRIVASI[i];
     return PRIVASI[1];
@@ -67,13 +302,25 @@
     for (var i = 0; i < TEMA_VIDEO.length; i++) if (TEMA_VIDEO[i].id === id) return TEMA_VIDEO[i];
     return TEMA_VIDEO[0];
   }
+  function cariPornstar(id) {
+    for (var i = 0; i < DAFTAR_PORNSTAR.length; i++) if (DAFTAR_PORNSTAR[i].id === id) return DAFTAR_PORNSTAR[i];
+    return null;
+  }
+  function cariPaketIklan(id) {
+    for (var i = 0; i < PAKET_IKLAN.length; i++) if (PAKET_IKLAN[i].id === id) return PAKET_IKLAN[i];
+    return PAKET_IKLAN[0];
+  }
+  function cariPhSg(id) {
+    for (var i = 0; i < PH_SINGAPORE.length; i++) if (PH_SINGAPORE[i].id === id) return PH_SINGAPORE[i];
+    return PH_SINGAPORE[0];
+  }
 
   function siapkan(S) {
     if (!S.onlyfans) {
       S.onlyfans = {
         aktif: false,
         username: '',
-        hargaSubUsd: 12,
+        hargaSubUsd: 10,
         privasi: 'topeng',
         subscribers: 0,
         saldoUsd: 0,
@@ -83,20 +330,42 @@
         viralIndoCount: 0,
         cibiranIndo: 0,
         hariBayarSubTerakhir: 0,
+        akunKe: 0,
         video: [],
-        izinPasangan: {},     /* { [partnerKey]: { progres: 0..100, setuju: bool, partnerProgres: 0..100, partnerSetuju: bool, openMinded: bool } } */
-        live: null            /* { aktif, viewers, likes, tipUsd, chat: [{user,msg,tip}], durasiMenit, mulaiJam } */
+        izinPasangan: {},
+        relasiPornstar: {},   /* { [psId]: { suka: 0..100, cinta: 0..100, status: 'kenalan'|'suka'|'pacar', jmlCollab: 0 } } */
+        iklanAktif: null,     /* { id, nama, mulaiHari, sampaiHari, bonusViews, bonusSub } */
+        ancamanViral: null,   /* { aktif, judul, sumber, mulaiHari, batasHari, biayaUsd: 10000 } */
+        riwayatPhSg: [],
+        live: null
       };
     }
     var of = S.onlyfans;
     if (!of.video) of.video = [];
     if (!of.izinPasangan) of.izinPasangan = {};
+    if (!of.relasiPornstar) of.relasiPornstar = {};
+    if (!of.riwayatPhSg) of.riwayatPhSg = [];
+    if (of.iklanAktif && (S.hari || 0) > of.iklanAktif.sampaiHari) of.iklanAktif = null;
     return of;
   }
 
+  function relasiPs(S, psId) {
+    var of = siapkan(S);
+    if (!of.relasiPornstar[psId]) {
+      of.relasiPornstar[psId] = { suka: 0, cinta: 0, status: 'kenalan', jmlCollab: 0 };
+    }
+    return of.relasiPornstar[psId];
+  }
+
+  function feeEfektifPornstar(S, ps) {
+    var rel = relasiPs(S, ps.id);
+    if (rel.status === 'pacar' || rel.cinta >= 85) return 0; /* Jatuh cinta penuh = mau collab gratis! */
+    if (rel.suka >= 60 || rel.cinta >= 50) return Math.round(ps.feeUsd * 0.5);
+    return ps.feeUsd;
+  }
+
   function pasanganPemain(S) {
-    var list = [];
-    var seen = {};
+    var list = [], seen = {};
     function pushItem(id, nama, gender, status, tampilan, usia) {
       var k = String(id || nama).toLowerCase();
       if (seen[k]) return;
@@ -118,17 +387,20 @@
 
   function statusIzin(S, partnerId) {
     var of = siapkan(S);
+    var tmPs = (S.teman || []).filter(function (t) { return (t.id === partnerId || t.npcId === partnerId) && t.adalahPornstar; })[0];
+    if (tmPs || cariPornstar(partnerId)) {
+      of.izinPasangan[partnerId] = { progres: 100, setuju: true, partnerProgres: 100, partnerSetuju: true, langsungIzin: true, langsungPartner: true };
+      return of.izinPasangan[partnerId];
+    }
     if (!of.izinPasangan[partnerId]) {
-      /* Sebagian pasangan langsung setuju (open-minded ~28%), sebagian perlu proses diskusi panjang yang tenang tanpa marah */
-      var hash = 0, str = String(partnerId || 'p');
-      for (var i = 0; i < str.length; i++) hash = ((hash * 31) + str.charCodeAt(i)) % 1000;
+      var h = hashStr(String(partnerId || 'p'));
       of.izinPasangan[partnerId] = {
         progres: 0,
         setuju: false,
         partnerProgres: 0,
         partnerSetuju: false,
-        langsungIzin: (hash % 100) < 28,
-        langsungPartner: ((hash * 7) % 100) < 25
+        langsungIzin: (h % 100) < 28,
+        langsungPartner: ((h >>> 3) % 100) < 25
       };
     }
     return of.izinPasangan[partnerId];
@@ -143,183 +415,612 @@
     return true;
   }
 
+  /* P261 (Poin 4): Buka akun baru selalu mulai dari 0 subscriber! */
   function daftarAkun(S, username) {
     var of = siapkan(S);
     if (of.aktif) return 'Akun kreator OnlyFans kamu sudah aktif (@' + of.username + ').';
     var nm = String(username || S.namaPemain || 'creator').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 18) || 'creator_id';
+    of.akunKe = (of.akunKe || 0) + 1;
+    if (of.akunKe > 1 && nm === of.username) nm = (nm.slice(0, 14) + '_' + of.akunKe);
     of.aktif = true;
     of.username = nm;
+    of.subscribers = 0; /* P261: Wajib 0 subscriber di awal maupun saat buka akun baru lagi! */
+    of.iklanAktif = null;
+    of.live = null;
     of.hariBayarSubTerakhir = S.hari || 0;
-    of.subscribers = Math.max(of.subscribers || 0, 12);
-    return { ok: true, teks: '💙 Akun Kreator OnlyFans @' + nm + ' resmi aktif! Atur privasi wajah, minta izin pasangan (jika punya), lalu unggah konten atau Live Video.' };
+    return {
+      ok: true,
+      teks: '💙 Akun Kreator OnlyFans @' + nm + ' resmi dibuka dengan 0 Subscriber! Pasang Iklan di Situs Porn agar profilmu tampil dan mulai mendapat penonton & pelanggan.'
+    };
+  }
+
+  /* P261 (Poin 4): Hapus video satuan & Tutup akun (bisa buka akun baru lagi dari 0 subscriber) */
+  function hapusVideo(S, vidId) {
+    var of = siapkan(S);
+    var idx = -1;
+    for (var i = 0; i < of.video.length; i++) {
+      if (of.video[i].id === vidId) { idx = i; break; }
+    }
+    if (idx < 0) return 'Video tidak ditemukan di koleksimu.';
+    var v = of.video.splice(idx, 1)[0];
+    return { ok: true, teks: '🗑️ Video "' + v.judul + '" telah dihapus permanen dari akun OnlyFans-mu.' };
+  }
+
+  function tutupAkun(S) {
+    var of = siapkan(S);
+    if (!of.aktif) return 'Akun OnlyFans kamu memang sedang tidak aktif.';
+    var cairInfo = '';
+    if ((of.saldoUsd || 0) >= 1) {
+      var resT = tarikSaldo(S);
+      if (resT && resT.ok) cairInfo = ' Sisa saldo otomatis dicairkan ke bank (dipotong 35%).';
+    } else {
+      of.saldoUsd = 0;
+    }
+    var oldUser = of.username;
+    of.aktif = false;
+    of.subscribers = 0;
+    of.video = [];
+    of.iklanAktif = null;
+    of.live = null;
+    return {
+      ok: true,
+      teks: '🔒 Akun OnlyFans @' + oldUser + ' dan seluruh koleksi videonya telah ditutup permanen.' + cairInfo + ' Kamu bisa membuat akun baru lagi kapan saja (mulai dari 0 subscriber).'
+    };
+  }
+
+  /* P261 (Poin 4): Bayar Iklan di Situs Porn agar akun tampil dan dapat subscriber */
+  function pasangIklan(S, paketId) {
+    var of = siapkan(S);
+    if (!of.aktif) return 'Buka akun OnlyFans terlebih dahulu sebelum memasang iklan.';
+    var pk = cariPaketIklan(paketId);
+    var biayaRp = Math.round(pk.biayaUsd * KURS_USD);
+    if ((of.saldoUsd || 0) >= pk.biayaUsd) {
+      of.saldoUsd = Math.round((of.saldoUsd - pk.biayaUsd) * 100) / 100;
+    } else {
+      var by = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, biayaRp, 'Iklan Situs Porn: ' + pk.nama + ' (' + usd(pk.biayaUsd) + ')', S._metodeBayar || 'bank') : 'Saldo tidak cukup.';
+      if (by !== true) return by;
+    }
+    var subAwal = randInt(Math.max(1, Math.floor(pk.bonusSub[0] * 0.5)), pk.bonusSub[0]);
+    of.subscribers = (of.subscribers || 0) + subAwal;
+    of.iklanAktif = {
+      id: pk.id,
+      nama: pk.nama,
+      mulaiHari: S.hari || 0,
+      sampaiHari: (S.hari || 0) + pk.hari,
+      bonusViews: pk.bonusViews,
+      bonusSub: pk.bonusSub
+    };
+    return {
+      ok: true,
+      teks: pk.ikon + ' Iklan "' + pk.nama + '" aktif selama ' + pk.hari + ' hari di jaringan situs porn internasional! Profilmu langsung dikunjungi & mendapat +' + subAwal + ' subscriber awal.'
+    };
   }
 
   function aturHargaSub(S, hargaUsd) {
     var of = siapkan(S);
-    var h = Math.max(5, Math.min(50, Math.round(Number(hargaUsd) || 12)));
+    var h = Math.max(5, Math.min(50, Math.round(Number(hargaUsd) || 10)));
     of.hargaSubUsd = h;
-    return { ok: true, teks: '💵 Harga langganan bulanan diubah menjadi ' + usd(h) + '/bulan (' + rp(h * KURS_USD) + ').' };
+    return { ok: true, teks: '💵 Tarif langganan bulanan diatur ke ' + usd(h) + '/bulan (' + rp(h * KURS_USD) + ').' };
   }
 
   function aturPrivasi(S, privId) {
     var of = siapkan(S);
     var p = cariPrivasi(privId);
     of.privasi = p.id;
-    return { ok: true, teks: p.ikon + ' Mode tampil diatur ke: ' + p.nama + '.' };
+    return { ok: true, teks: p.ikon + ' Mode tampil kamera diatur ke: ' + p.nama + '.' };
   }
 
-  /* Tahap 1: Minta izin pasangan (pasangan tidak marah, tapi perlu diskusi panjang sampai 100% setuju; ada yg langsung setuju!) */
   function bicarakanIzinPasangan(S, partnerId) {
-    var of = siapkan(S);
     var ps = pasanganPemain(S).filter(function (x) { return x.id === partnerId; })[0];
     if (!ps) return 'Pasangan tidak ditemukan.';
     var st = statusIzin(S, partnerId);
-    if (st.setuju) return ps.nama + ' sudah menyetujui kariermu sebagai konten kreator OnlyFans.';
+    if (st.setuju) return ps.nama + ' sudah menyetujui kariermu di OnlyFans.';
     if (st.langsungIzin && st.progres === 0) {
-      st.progres = 100;
-      st.setuju = true;
-      return { ok: true, teks: '💬 ' + ps.nama + ' mendengarkan dengan tenang dan langsung setuju! "Asal profesional, jaga privasi & tetap sayang sama aku, aku dukung penuh!" (Izin 100% ✅)' };
+      st.progres = 100; st.setuju = true;
+      return { ok: true, teks: '💬 ' + ps.nama + ' langsung setuju dengan tenang! "Asal profesional & jaga keamanan, aku dukung!" (Izin 100% ✅)' };
     }
-    var naik = 22 + Math.floor(Math.random() * 16); /* 22-37% per sesi diskusi panjang */
-    st.progres = Math.min(100, (st.progres || 0) + naik);
+    st.progres = Math.min(100, (st.progres || 0) + randInt(24, 38));
     if (st.progres >= 100) {
       st.setuju = true;
-      return { ok: true, teks: '✅ Setelah diskusi panjang & terbuka, ' + ps.nama + ' akhirnya 100% setuju dan mendukung karier konten kreator OnlyFans-mu! Sekarang kamu juga bisa mulai mengajaknya jadi partner konten.' };
+      return { ok: true, teks: '✅ Setelah diskusi terbuka, ' + ps.nama + ' 100% setuju mendukung karier OnlyFans-mu!' };
     }
-    return { ok: true, teks: '💬 Kamu berdiskusi panjang & tenang dengan ' + ps.nama + ' soal keamanan privasi dan potensi penghasilan dolar. Ia tidak marah dan makin paham (Progres Izin: ' + st.progres + '%).' };
+    return { ok: true, teks: '💬 Diskusi tenang dengan ' + ps.nama + ' berjalan hangat tanpa marah (Progres Izin: ' + st.progres + '%).' };
   }
 
-  /* Tahap 2: Ajak pasangan jadi partner konten (setelah setuju izin; ada yg langsung setuju, ada yg butuh progres!) */
   function ajakPasanganPartner(S, partnerId) {
-    var of = siapkan(S);
     var ps = pasanganPemain(S).filter(function (x) { return x.id === partnerId; })[0];
     if (!ps) return 'Pasangan tidak ditemukan.';
     var st = statusIzin(S, partnerId);
-    if (!st.setuju) return 'Minta izin ' + ps.nama + ' terlebih dahulu sampai 100% setuju sebelum mengajaknya jadi partner konten.';
-    if (st.partnerSetuju) return ps.nama + ' sudah bersedia menjadi partner kontenmu!';
+    if (!st.setuju) return 'Minta izin ' + ps.nama + ' sampai 100% dulu sebelum mengajaknya tampil bareng.';
+    if (st.partnerSetuju) return ps.nama + ' sudah siap jadi partner kontenmu!';
     if (st.langsungPartner && st.partnerProgres === 0) {
-      st.partnerProgres = 100;
-      st.partnerSetuju = true;
-      return { ok: true, teks: '🔥 ' + ps.nama + ' tersenyum dan langsung setuju jadi partner konten! "Boleh banget, sekalian kita pakai topeng / angle estetik biar makin seru!" (Partner Konten Aktif ✅)' };
+      st.partnerProgres = 100; st.partnerSetuju = true;
+      return { ok: true, teks: '🔥 ' + ps.nama + ' langsung antusias setuju jadi partner syutingmu!' };
     }
-    var naik = 25 + Math.floor(Math.random() * 20);
-    st.partnerProgres = Math.min(100, (st.partnerProgres || 0) + naik);
+    st.partnerProgres = Math.min(100, (st.partnerProgres || 0) + randInt(26, 42));
     if (st.partnerProgres >= 100) {
       st.partnerSetuju = true;
-      return { ok: true, teks: '💖 ' + ps.nama + ' sekarang resmi 100% setuju menjadi Partner Konten OnlyFans bersamamu! Kamu bisa memilihnya di menu Buat Konten.' };
+      return { ok: true, teks: '💖 ' + ps.nama + ' resmi 100% bersedia tampil sebagai Partner Konten OnlyFans bersamamu!' };
     }
-    return { ok: true, teks: '💬 Kamu membujuk halus ' + ps.nama + ' untuk tampil bareng sebagai partner konten (bisa tutup wajah/topeng). Ia tampak tertarik dan mulai nyaman (Progres Partner: ' + st.partnerProgres + '%).' };
+    return { ok: true, teks: '💬 ' + ps.nama + ' mulai tertarik tampil bareng di studio (Progres Partner: ' + st.partnerProgres + '%).' };
   }
 
+  /* P261 (Poin 3): Interaksi perasaan Suka & Cinta dengan Artis Pornstar (HB Skill 100, lawan jenis) */
+  function interaksiPornstar(S, psId, aksi) {
+    var ps = cariPornstar(psId);
+    if (!ps) return 'Artis tidak ditemukan.';
+    var gPem = (S.profil && S.profil.gender) || 'cowok';
+    if (ps.gender === gPem) return 'Hubungan asmara / perasaan cinta hanya berlaku dengan lawan jenis.';
+    var rel = relasiPs(S, ps.id);
+    if (aksi === 'chat') {
+      rel.suka = Math.min(100, rel.suka + randInt(10, 18));
+      rel.cinta = Math.min(100, rel.cinta + randInt(6, 12));
+      if (rel.suka >= 50 && rel.status === 'kenalan') rel.status = 'suka';
+      sinkronPornstarKeTeman(S, ps, rel, false);
+      return { ok: true, teks: '💬 Kamu mengobrol hangat & merayu ' + ps.nama + ' (' + ps.negara + '). Rasa Suka: ' + rel.suka + '% · Cinta: ' + rel.cinta + '%!' };
+    }
+    if (aksi === 'hadiah') {
+      var hrgGift = Math.round(150 * KURS_USD);
+      var bg = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, hrgGift, 'Hadiah Luxury untuk ' + ps.nama, S._metodeBayar || 'bank') : 'Saldo kurang.';
+      if (bg !== true) return bg;
+      rel.suka = Math.min(100, rel.suka + randInt(18, 28));
+      rel.cinta = Math.min(100, rel.cinta + randInt(16, 26));
+      if (rel.suka >= 50 && rel.status === 'kenalan') rel.status = 'suka';
+      sinkronPornstarKeTeman(S, ps, rel, false);
+      return { ok: true, teks: '🎁 ' + ps.nama + ' sangat tersentuh menerima hadiah mewahmu ($150)! Rasa Suka ' + rel.suka + '% · Cinta ' + rel.cinta + '%.' };
+    }
+    if (aksi === 'kencan') {
+      var hrgDate = Math.round(350 * KURS_USD);
+      var bd = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, hrgDate, 'Fine Dining Romantis bersama ' + ps.nama, S._metodeBayar || 'bank') : 'Saldo kurang.';
+      if (bd !== true) return bd;
+      rel.suka = Math.min(100, rel.suka + 25);
+      rel.cinta = Math.min(100, rel.cinta + randInt(24, 34));
+      if (rel.suka >= 50 && rel.status === 'kenalan') rel.status = 'suka';
+      sinkronPornstarKeTeman(S, ps, rel, true);
+      return { ok: true, teks: '🍷 Malam romantis bersama ' + ps.nama + '! Ia mulai jatuh hati padamu (Suka ' + rel.suka + '% · Cinta ' + rel.cinta + '% · HB Skill 100/100).' };
+    }
+    if (aksi === 'pacar') {
+      if (rel.suka < 70 || rel.cinta < 65) {
+        return ps.nama + ' belum cukup jatuh cinta (butuh Suka ≥70% & Cinta ≥65%, saat ini Suka ' + rel.suka + '% / Cinta ' + rel.cinta + '%). Ajak chat, beri hadiah, atau kencan dulu!';
+      }
+      rel.status = 'pacar';
+      rel.suka = 100;
+      rel.cinta = Math.max(88, rel.cinta);
+      var tm = sinkronPornstarKeTeman(S, ps, rel, true);
+      if (tm) tm.peran = 'pacar';
+      return {
+        ok: true,
+        teks: '💖 ' + ps.nama + ' (' + ps.negara + ' · HB Skill 100) resmi menerima cintamu dan menjadi PACARMU! Ia masuk daftar Teman/Pasangan (bisa diajak HB, Living Together, Menikah, & Collab GRATIS!).'
+      };
+    }
+    return 'Aksi tidak dikenal.';
+  }
+
+  function sinkronPornstarKeTeman(S, ps, rel, paksaMasuk) {
+    S.teman = S.teman || [];
+    var ex = S.teman.filter(function (t) { return t.id === ps.id || t.npcId === ps.id || t.nama.toLowerCase() === ps.nama.toLowerCase(); })[0];
+    if (!ex && !paksaMasuk && rel.suka < 40) return null;
+    var thnLahir = (g.KK_KAL ? g.KK_KAL.tgl(S.hari || 0).y : 2020) - (ps.usia || 24);
+    if (!ex) {
+      ex = {
+        id: ps.id,
+        npcId: ps.id,
+        nama: ps.nama,
+        gender: ps.gender,
+        tglLahir: thnLahir + '-04-12',
+        peran: rel.status === 'pacar' ? 'pacar' : 'teman',
+        kerja: 'Artis Internasional (' + ps.negara + ')',
+        hubungan: Math.max(55, rel.cinta),
+        perasaan: Math.max(50, rel.suka),
+        hb: 85,
+        hbSkill: 100, /* Wajib 100! */
+        pernahHb: true,
+        kabId: S.kota || 'pontianak',
+        tampilan: JSON.parse(JSON.stringify(ps.tampilan)),
+        _wajahEditUser: true,
+        adalahPornstar: true
+      };
+      S.teman.unshift(ex);
+    } else {
+      ex.hbSkill = 100;
+      ex.pernahHb = true;
+      ex.hubungan = Math.max(ex.hubungan || 0, rel.cinta);
+      ex.perasaan = Math.max(ex.perasaan || 0, rel.suka);
+      if (rel.status === 'pacar') ex.peran = 'pacar';
+    }
+    return ex;
+  }
+
+  /* P261 (Poin 6 & 10): Daftar SEMUA calon kolaborasi (Pasangan, Teman/Siapapun di kontak, & 100 Pornstar), bisa pilih s/d 7 orang sekaligus! */
   function daftarPartnerTersedia(S) {
-    var gPem = (S.profil && S.profil.gender) || 'cewek';
-    var out = [{ id: 'solo', nama: 'Solo (Sendiri)', tipe: 'solo', fee: 0, dayaTarik: 1.0, gender: gPem, tampilan: null }];
-    /* Pasangan sendiri yang sudah setuju jadi partner */
+    var gPem = (S.profil && S.profil.gender) || 'cowok';
+    var out = [], seenNama = {};
+    /* 1. Pasangan yang sudah setuju jadi partner */
     pasanganPemain(S).forEach(function (ps) {
       var st = statusIzin(S, ps.id);
       if (st.setuju && st.partnerSetuju) {
-        out.push({ id: 'pasangan:' + ps.id, nama: ps.nama + ' (' + ps.status + ')', tipe: 'pasangan', fee: 0, dayaTarik: 1.55, gender: ps.gender, tampilan: ps.tampilan, usia: ps.usia });
+        seenNama[String(ps.nama || '').toLowerCase()] = 1;
+        out.push({
+          id: 'pasangan:' + ps.id,
+          rawId: ps.id,
+          nama: ps.nama,
+          label: ps.nama + ' (' + ps.status + ')',
+          kategori: 'pasangan',
+          tipe: 'pasangan',
+          feeRp: 0,
+          feeUsd: 0,
+          dayaTarik: 1.35,
+          ternama: false,
+          hbSkill: 85,
+          gender: ps.gender,
+          tampilan: ps.tampilan,
+          usia: ps.usia || 24
+        });
       }
     });
-    /* Partner freelance profesional (lawan jenis — menjaga konsistensi anti-LGBTQ+) */
-    PARTNER_FREELANCE.forEach(function (pf) {
-      if (pf.gender !== gPem) {
-        out.push({ id: pf.id, nama: pf.nama + ' (Partner Kolab)', tipe: 'kolab', fee: pf.fee, dayaTarik: pf.dayaTarik, gender: pf.gender, tampilan: null, usia: pf.usia });
-      }
+    /* 2. Teman / Kenalan / Siapa pun di daftar Teman atau Keluarga Serumah dewasa lawan jenis (Poin 6) */
+    (S.teman || []).forEach(function (tm) {
+      if (!tm || tm.gender === gPem) return;
+      var usiaT = g.KK_KAL ? g.KK_KAL.usia(S.hari || 0, tm.tglLahir) : 24;
+      if (usiaT < 18) return;
+      var kn = String(tm.nama || '').toLowerCase();
+      if (seenNama[kn]) return;
+      seenNama[kn] = 1;
+      var bagiHasilRp = (tm.peran === 'pacar' || (tm.hubungan || 0) >= 80) ? 0 : 350000;
+      out.push({
+        id: 'teman:' + tm.id,
+        rawId: tm.id,
+        temanId: tm.id,
+        nama: tm.nama,
+        label: tm.nama + ' (Teman' + (tm.adalahPornstar ? ' · Star' : '') + ')',
+        kategori: 'teman',
+        tipe: 'teman',
+        feeRp: tm.adalahPornstar ? 0 : bagiHasilRp,
+        feeUsd: 0,
+        dayaTarik: tm.adalahPornstar ? 3.2 : 1.25,
+        ternama: !!tm.adalahPornstar,
+        hbSkill: tm.hbSkill || 65,
+        gender: tm.gender,
+        tampilan: tm.tampilan || null,
+        usia: usiaT
+      });
+    });
+    (S.keluarga || []).forEach(function (kl) {
+      if (!kl || kl.peran === 'anak' || kl.gender === gPem) return;
+      var usiaK = g.KK_KAL ? g.KK_KAL.usia(S.hari || 0, kl.tglLahir) : 24;
+      if (usiaK < 18) return;
+      var kn2 = String(kl.nama || '').toLowerCase();
+      if (seenNama[kn2]) return;
+      seenNama[kn2] = 1;
+      out.push({
+        id: 'kel:' + kl.id,
+        rawId: kl.id,
+        nama: kl.nama,
+        label: kl.nama + ' (Serumah)',
+        kategori: 'teman',
+        tipe: 'teman',
+        feeRp: 0,
+        feeUsd: 0,
+        dayaTarik: 1.25,
+        ternama: false,
+        hbSkill: kl.hbSkill || 60,
+        gender: kl.gender,
+        tampilan: kl.tampilan || null,
+        usia: usiaK
+      });
+    });
+    /* 3. 100 Pornstar Dunia & Indonesia (lawan jenis agar konsisten dengan adegan HB) */
+    DAFTAR_PORNSTAR.forEach(function (ps) {
+      if (ps.gender === gPem) return;
+      var feeU = feeEfektifPornstar(S, ps);
+      out.push({
+        id: 'ps:' + ps.id,
+        rawId: ps.id,
+        psObj: ps,
+        nama: ps.nama,
+        negara: ps.negara,
+        tier: ps.tier,
+        label: ps.nama + ' (' + ps.negara.split(' ')[0] + ' · ' + (ps.tier === 'ternama' ? '⭐ Ternama' : ps.tier === 'pro' ? 'Pro' : 'Rising') + ')',
+        kategori: 'pornstar',
+        tipe: 'pornstar',
+        feeUsd: feeU,
+        feeRp: Math.round(feeU * KURS_USD),
+        dayaTarik: ps.dayaTarik,
+        ternama: ps.tier === 'ternama',
+        hbSkill: 100,
+        gender: ps.gender,
+        tampilan: ps.tampilan,
+        usia: ps.usia
+      });
     });
     return out;
   }
 
-  function buatKontenVideo(S, temaId, partnerSelId, privasiId) {
+  function picuAncamanViralIndo(S, judulKonten, dariPhSg) {
+    var of = siapkan(S);
+    of.viralIndoCount = (of.viralIndoCount || 0) + 1;
+    of.cibiranIndo = (of.cibiranIndo || 0) + (dariPhSg ? 8 : 5);
+    if (!of.ancamanViral || !of.ancamanViral.aktif) {
+      of.ancamanViral = {
+        aktif: true,
+        judul: judulKonten,
+        dariPhSg: !!dariPhSg,
+        mulaiHari: S.hari || 0,
+        batasHari: (S.hari || 0) + 7,
+        biayaUsd: BIAYA_HACKER_USD
+      };
+    }
+    return ' 🚨 BAHAYA! Video "' + judulKonten + '" BOCOR & mulai VIRAL di medsos Indonesia! Kamu punya waktu 7 HARI untuk membayar Hacker ($10,000 / ' + rp(BIAYA_HACKER_USD * KURS_USD) + ') guna menghapus jejak digital sebelum diciduk polisi & dicibir habis-habisan!';
+  }
+
+  /* P261 (Poin 9): Bayar Hacker $10.000 dalam 7 hari untuk menghapus jejak digital & membatalkan viral! */
+  function bayarHacker(S) {
+    var of = siapkan(S);
+    var av = of.ancamanViral;
+    if (!av || !av.aktif) return 'Tidak ada kebocoran video viral aktif yang perlu dihapus hacker saat ini.';
+    if ((S.hari || 0) > av.batasHari) return 'Batas waktu 7 hari sudah lewat! Jejak digital sudah telanjur menyebar luas.';
+    var butuhUsd = av.biayaUsd || BIAYA_HACKER_USD;
+    var butuhRp = Math.round(butuhUsd * KURS_USD);
+    if ((of.saldoUsd || 0) >= butuhUsd) {
+      of.saldoUsd = Math.round((of.saldoUsd - butuhUsd) * 100) / 100;
+    } else {
+      var potongSaldoUsd = Math.max(0, of.saldoUsd || 0);
+      var sisaRp = Math.round((butuhUsd - potongSaldoUsd) * KURS_USD);
+      var by = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, sisaRp, 'Tim Cyber Hacker: Takedown & Hapus Jejak Digital Viral ($10,000)', S._metodeBayar || 'bank') : 'Dana tidak cukup.';
+      if (by !== true) {
+        /* Coba dompet tunai jika bank kurang */
+        if (S.uang && (S.uang.dompet || 0) >= sisaRp) {
+          S.uang.dompet -= sisaRp;
+        } else {
+          return 'Dana tidak cukup untuk membayar Hacker ' + usd(butuhUsd) + ' (' + rp(butuhRp) + '). Kumpulkan dana sebelum hari ke-' + (av.batasHari - (S.hari || 0)) + ' berakhir!';
+        }
+      }
+      of.saldoUsd = 0;
+    }
+    var jdl = av.judul;
+    of.ancamanViral = null;
+    of.cibiranIndo = Math.max(0, (of.cibiranIndo || 0) - 5);
+    return {
+      ok: true,
+      teks: '🕵️‍♂️💻 SUKSES! Tim Hacker bayaran ($10,000) berhasil meretas server mirror, menghapus seluruh link bocoran "' + jdl + '", dan membersihkan jejak digitalmu! Ancaman viral & pidana resmi DIBATALKAN.'
+    };
+  }
+
+  /* P261 (Poin 2, 3, 4, 6, 9, 10): Produksi Video OnlyFans (Solo atau 1–7 Partner sekaligus!) */
+  function buatKontenVideo(S, temaId, partnerSelInput, privasiId) {
     var of = siapkan(S);
     if (!of.aktif) return 'Aktifkan akun Kreator OnlyFans terlebih dahulu.';
     if (!semuaPasanganSetuju(S)) {
-      return '💬 Kamu punya pasangan — bicarakan & dapatkan izin pasanganmu dulu di tab Pasangan & Partner sampai 100% setuju sebelum produksi konten!';
+      return '💬 Kamu punya pasangan — diskusikan & minta izin pasanganmu dulu di tab Pasangan sampai 100% setuju!';
     }
     var tema = cariTema(temaId);
     var priv = cariPrivasi(privasiId || of.privasi);
     of.privasi = priv.id;
-    var partners = daftarPartnerTersedia(S);
-    var pt = partners.filter(function (x) { return x.id === partnerSelId; })[0] || partners[0];
-    if (tema.perluPartner && pt.id === 'solo') {
-      return 'Tema "' + tema.nama + '" membutuhkan partner! Pilih Pasangan yang sudah setuju atau Partner Kolab.';
+
+    var allPartners = daftarPartnerTersedia(S);
+    var rawIds = Array.isArray(partnerSelInput)
+      ? partnerSelInput
+      : String(partnerSelInput || '').split(',').map(function (x) { return x.trim(); }).filter(function (x) { return x && x !== 'solo'; });
+    /* Maksimal 7 partner sekaligus! Cocokkan id langsung maupun rawId lintas pasangan/teman/pornstar */
+    var chosen = [];
+    var seenRaw = {};
+    rawIds.forEach(function (pid) {
+      if (chosen.length >= 7) return;
+      var bare = String(pid).replace(/^(pasangan|teman|kel|ps):/, '');
+      var found = allPartners.filter(function (x) { return x.id === pid || x.rawId === bare; })[0];
+      if (found && !seenRaw[found.rawId || found.id]) {
+        seenRaw[found.rawId || found.id] = 1;
+        chosen.push(found);
+      }
+    });
+
+    if (tema.perluPartner && !chosen.length) {
+      return 'Konsep "' + tema.nama + '" membutuhkan minimal 1 partner (bisa pilih 1 sampai 7 orang sekaligus)!';
     }
-    if (S.diri && (S.diri.stamina || 0) < tema.stamina) {
-      return 'Stamina terlalu lelah untuk syuting studio (butuh minimal ' + tema.stamina + '%). Istirahat/makan dulu.';
+    var stamCost = tema.stamina + Math.max(0, chosen.length - 1) * 3;
+    if (S.diri && (S.diri.stamina || 0) < stamCost) {
+      return 'Stamina kurang untuk syuting ini (butuh minimal ' + stamCost + '%). Makan atau istirahat dulu.';
     }
-    if (pt.fee > 0) {
-      var byr = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, pt.fee, 'Fee Partner Kolab OnlyFans (' + pt.nama + ')', S._metodeBayar || 'bank') : 'Saldo tidak cukup.';
+
+    /* Hitung total fee seluruh partner / pornstar yang diajak (bayar per artis!) */
+    var totalFeeRp = chosen.reduce(function (acc, p) { return acc + (p.feeRp || 0); }, 0);
+    if (totalFeeRp > 0) {
+      var byr = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, totalFeeRp, 'Fee Collab OnlyFans (' + chosen.length + ' Partner)', S._metodeBayar || 'bank') : 'Saldo tidak cukup.';
       if (byr !== true) return byr;
     }
-    if (S.diri) S.diri.stamina = Math.max(0, (S.diri.stamina || 50) - tema.stamina);
+    if (S.diri) S.diri.stamina = Math.max(0, (S.diri.stamina || 50) - stamCost);
 
-    /* Hitung Viral Luar Negeri (35%–50%) & Viral Indonesia (TEPAT 0,35% = 0.0035!) */
-    var peluangViralLuar = Math.min(0.50, Math.max(0.35, (0.36 + Math.random() * 0.14) * priv.multViral * (pt.id !== 'solo' ? 1.06 : 1.0)));
-    var viralLuar = Math.random() < peluangViralLuar;
-    var viralIndo = Math.random() < 0.0035; /* 0.35% peluang viral di Indonesia (situs diblokir di ID) */
+    /* Naikkan kedekatan/perasaan pornstar yang diajak syuting bareng! */
+    var adaTernama = false, adaPro = false, sumDayaTarik = 1.0;
+    chosen.forEach(function (cp, idx) {
+      if (cp.ternama) adaTernama = true;
+      else if (cp.psObj && cp.psObj.tier === 'pro') adaPro = true;
+      sumDayaTarik += (cp.dayaTarik - 0.75) * (idx === 0 ? 1 : 0.45);
+      if (cp.psObj) {
+        var rel = relasiPs(S, cp.psObj.id);
+        rel.jmlCollab = (rel.jmlCollab || 0) + 1;
+        rel.suka = Math.min(100, rel.suka + randInt(8, 15));
+        rel.cinta = Math.min(100, rel.cinta + randInt(5, 11));
+        if (rel.suka >= 50 && rel.status === 'kenalan') rel.status = 'suka';
+        sinkronPornstarKeTeman(S, cp.psObj, rel, false);
+      }
+    });
 
-    var baseViews = Math.round((800 + (of.subscribers || 10) * (14 + Math.random() * 18)) * tema.kualitas * pt.dayaTarik * priv.multSub);
-    if (viralLuar) baseViews = Math.round(baseViews * (4.5 + Math.random() * 6.5) + 18000 + Math.random() * 65000);
-    if (viralIndo) baseViews = Math.round(baseViews + 25000 + Math.random() * 45000);
+    var subSkrg = of.subscribers || 0;
+    var iklan = (of.iklanAktif && (S.hari || 0) <= of.iklanAktif.sampaiHari) ? of.iklanAktif : null;
 
-    var likes = Math.round(baseViews * (0.09 + Math.random() * 0.08));
-    var comments = Math.round(likes * (0.06 + Math.random() * 0.07)) + 4;
-    var subBaru = Math.max(2, Math.round((viralLuar ? (95 + Math.random() * 240) : (6 + Math.random() * 22)) * priv.multSub * pt.dayaTarik * (15 / Math.max(8, of.hargaSubUsd))));
+    /* P261 (Poin 3 & 4): Realisme Akun Baru!
+       - Akun baru (sub < 30) TANPA collab artis ternama: 1 video hanya 10–50 views & penghasilan belasan–puluhan dollar ($11–$45)!
+       - Jika 0 sub & belum bayar iklan situs porn & tanpa pornstar: penonton sangat sepi (10–24 views, +0–1 sub).
+       - KECUALI Collab sama Artis Ternama: langsung meledak puluhan ribu views & ratusan subscriber! */
+    var views = 0, subBaru = 0, pemasukanUsd = 0, viralLuar = false;
+    var viralIndo = Math.random() < (adaTernama ? 0.008 : 0.0035); /* 0,35% standar, sedikit naik jika bintang besar */
+
+    if (adaTernama) {
+      var peluangViralStar = Math.min(0.72, 0.42 * priv.multViral + chosen.length * 0.03);
+      viralLuar = Math.random() < peluangViralStar;
+      views = Math.round((9500 + randInt(4000, 18000) + subSkrg * 18) * sumDayaTarik * priv.multSub);
+      if (viralLuar) views = Math.round(views * (2.4 + Math.random() * 2.5));
+      subBaru = Math.round((85 + randInt(40, 160)) * Math.min(2.6, sumDayaTarik * 0.55) * priv.multSub);
+      if (viralLuar) subBaru += randInt(110, 290);
+      pemasukanUsd = Math.round((subBaru * of.hargaSubUsd + views * 0.018) * 100) / 100;
+    } else if (subSkrg < 35 && !adaPro) {
+      /* Fase Akun Baru Merintis: 10–50 views, penghasilan belasan hingga puluhan dollar ($11–$46)! */
+      if (!iklan && subSkrg === 0) {
+        views = randInt(10, 25);
+        subBaru = Math.random() < 0.35 ? 1 : 0;
+        pemasukanUsd = Math.round((10.5 + Math.random() * 8.5 + subBaru * of.hargaSubUsd * 0.5) * 100) / 100; /* $10.50 - $24 */
+      } else {
+        views = Math.min(50, randInt(15, 36) + Math.min(14, Math.floor(subSkrg * 0.4)) + (iklan ? randInt(4, 12) : 0));
+        subBaru = iklan ? randInt(2, Math.min(5, iklan.bonusSub[1])) : randInt(1, 2);
+        var ppvTip = 11 + Math.random() * 16;
+        pemasukanUsd = Math.min(48, Math.max(12, Math.round((subBaru * Math.min(12, of.hargaSubUsd) + ppvTip) * 100) / 100)); /* $12 - $48 */
+      }
+    } else {
+      /* Akun berkembang / pakai Iklan besar / Pro Star */
+      var pelViral = Math.min(0.50, Math.max(0.25, 0.32 * priv.multViral * (iklan ? 1.15 : 0.85)));
+      viralLuar = subSkrg >= 60 && Math.random() < pelViral;
+      var extraAdViews = iklan ? randInt(iklan.bonusViews[0], iklan.bonusViews[1]) : 0;
+      views = Math.round((65 + subSkrg * randInt(6, 12) + extraAdViews) * tema.kualitas * Math.min(2.4, sumDayaTarik) * priv.multSub);
+      if (viralLuar) views = Math.round(views * (2.8 + Math.random() * 3.2) + randInt(3500, 14000));
+      var extraAdSub = iklan ? randInt(iklan.bonusSub[0], iklan.bonusSub[1]) : randInt(2, 9);
+      subBaru = Math.max(1, Math.round((extraAdSub + (viralLuar ? randInt(45, 130) : Math.floor(subSkrg * 0.06))) * priv.multSub));
+      pemasukanUsd = Math.round((subBaru * of.hargaSubUsd + views * 0.012) * 100) / 100;
+    }
+
+    var likes = Math.max(2, Math.round(views * (0.12 + Math.random() * 0.10)));
+    var comments = Math.max(1, Math.round(likes * (0.10 + Math.random() * 0.08)));
+
     of.subscribers = (of.subscribers || 0) + subBaru;
-    of.totalViews = (of.totalViews || 0) + baseViews;
+    of.totalViews = (of.totalViews || 0) + views;
     if (viralLuar) of.viralGlobalCount = (of.viralGlobalCount || 0) + 1;
-
-    /* Langganan baru langsung bayar bulan pertama ke saldo USD kreator (potongan platform OnlyFans 20%) */
-    var pemasukanUsd = Math.round(subBaru * of.hargaSubUsd * 0.80 * 100) / 100;
     of.saldoUsd = Math.round(((of.saldoUsd || 0) + pemasukanUsd) * 100) / 100;
 
+    var labelPartner = !chosen.length
+      ? 'Solo'
+      : chosen.length === 1
+        ? chosen[0].nama
+        : (chosen[0].nama + ' +' + (chosen.length - 1) + ' lainnya (' + chosen.length + ' Partner)');
+
     var vid = {
-      id: 'vid_' + Date.now() + '_' + Math.floor(Math.random() * 999),
-      judul: tema.nama + (pt.id !== 'solo' ? (' ft. ' + pt.nama.split(' (')[0]) : ' (Solo)'),
+      id: 'vid_' + Date.now() + '_' + randInt(100, 999),
+      judul: tema.nama.trim() + (!chosen.length ? ' (Solo)' : (' ft. ' + labelPartner)),
       temaId: tema.id,
       ikon: tema.ikon,
       warna: tema.warna,
       durasi: tema.dur,
       privasi: priv.id,
       privasiLabel: priv.nama,
-      partnerNama: pt.id === 'solo' ? 'Solo' : pt.nama,
+      partnerNama: labelPartner,
+      jmlPartner: chosen.length,
       hari: S.hari || 0,
-      views: baseViews,
+      views: views,
       likes: likes,
       comments: comments,
+      earnUsd: pemasukanUsd,
       komentarTop: [acak(KOMEN_VIDEO), acak(KOMEN_VIDEO)],
       viralLuar: viralLuar,
       viralIndo: viralIndo
     };
     of.video.unshift(vid);
-    if (of.video.length > 40) of.video.length = 40;
+    if (of.video.length > 50) of.video.length = 50;
 
-    var beritaPenjara = '';
-    if (viralIndo) {
-      of.viralIndoCount = (of.viralIndoCount || 0) + 1;
-      of.cibiranIndo = (of.cibiranIndo || 0) + 1;
-      if (Math.random() < priv.risikoTangkap) {
-        if (g.KK_DIRI && g.KK_DIRI.jalankanHukumanPenjara) {
-          var rPj = g.KK_DIRI.jalankanHukumanPenjara(S, 3, 'Konten OnlyFans Viral di Indonesia (UU ITE & Pornografi)');
-          beritaPenjara = ' 🚨 GAWAT! Kontenmu bocor & VIRAL di Indonesia (0,35%)! Netizen mencibir keras & identitasmu terbongkar — ' + (rPj && rPj.teks ? rPj.teks : 'kamu dijatuhi hukuman penjara 3 tahun!');
-        } else {
-          beritaPenjara = ' 🚨 GAWAT! Kontenmu bocor & viral di Indonesia (0,35%)! Masyarakat mencibir keras dan aparat sedang menyelidiki kasusmu.';
-        }
-      } else {
-        beritaPenjara = ' ⚠️ Kontenmu sempat viral di medsos Indonesia (0,35%) & menuai cibiran netizen, tapi untung mode ' + priv.nama + ' menyelamatkan identitas aslimu dari aparat!';
-      }
-    }
+    var infoViralId = viralIndo ? picuAncamanViralIndo(S, vid.judul, false) : '';
+    var hintIklan = (!iklan && subSkrg === 0 && !adaTernama) ? ' 💡 Tip: Pasang Iklan di Situs Porn agar akun 0 sub-mu cepat dikenal!' : '';
 
     return {
       ok: true,
       video: vid,
-      partner: pt,
+      partners: chosen,
       privasi: priv,
       tema: tema,
       viralLuar: viralLuar,
       viralIndo: viralIndo,
-      teks: '🎬 Video "' + vid.judul + '" tayang! ' + baseViews.toLocaleString('id-ID') + ' tayang · ❤️ ' + likes.toLocaleString('id-ID') + ' · 💬 ' + comments + ' · +' + subBaru + ' subscriber baru (+' + usd(pemasukanUsd) + ' / ' + rp(pemasukanUsd * KURS_USD) + ').' +
-        (viralLuar ? ' 🌍🔥 VIRAL DI LUAR NEGERI! Subscriber bulanan melonjak drastis!' : '') + beritaPenjara
+      teks: '🎬 "' + vid.judul + '" selesai diproduksi! 👁️ ' + views.toLocaleString('id-ID') + ' views · ❤️ ' + likes.toLocaleString('id-ID') + ' · +' + subBaru + ' sub · +' + usd(pemasukanUsd) + ' (' + rp(pemasukanUsd * KURS_USD) + ').' +
+        (viralLuar ? ' 🌍🔥 VIRAL INTERNASIONAL!' : '') + hintIklan + infoViralId
+    };
+  }
+
+  /* P261 (Poin 11): Kontrak Kerja Production House (PH) Pornstar di Singapore */
+  function kerjaPhSingapore(S, phId, privasiId) {
+    var of = siapkan(S);
+    var R = g.KK_REAL && g.KK_REAL.siapkan ? g.KK_REAL.siapkan(S) : null;
+    if (!R || !R.paspor || !R.paspor.punya) {
+      return '🛂 Wajib memiliki E-Paspor RI aktif untuk terbang & bekerja di Production House Singapore! Klik tombol "Buat E-Paspor RI" terlebih dahulu.';
+    }
+    if (!semuaPasanganSetuju(S)) {
+      return '💬 Diskusikan & minta izin pasanganmu dulu sampai 100% setuju sebelum mengambil kontrak PH Singapore!';
+    }
+    var ph = cariPhSg(phId);
+    var priv = cariPrivasi(privasiId || of.privasi || 'full_face');
+    if (S.diri && (S.diri.stamina || 0) < ph.stamina) {
+      return 'Stamina kurang untuk terbang & syuting di PH Singapore (butuh minimal ' + ph.stamina + '%).';
+    }
+    if (S.diri) S.diri.stamina = Math.max(0, (S.diri.stamina || 60) - ph.stamina);
+
+    var gPem = (S.profil && S.profil.gender) || 'cowok';
+    var poolLawan = DAFTAR_PORNSTAR.filter(function (p) { return p.gender !== gPem && (ph.jmlLawan >= 3 ? p.tier !== 'rising' : true); });
+    var cast = [];
+    var copyPool = poolLawan.slice();
+    for (var i = 0; i < ph.jmlLawan && copyPool.length; i++) {
+      var pickIdx = Math.floor(Math.random() * copyPool.length);
+      var ps = copyPool.splice(pickIdx, 1)[0];
+      var rel = relasiPs(S, ps.id);
+      rel.jmlCollab = (rel.jmlCollab || 0) + 1;
+      rel.suka = Math.min(100, rel.suka + 10);
+      rel.cinta = Math.min(100, rel.cinta + 7);
+      sinkronPornstarKeTeman(S, ps, rel, false);
+      cast.push({
+        id: ps.id,
+        temanId: ps.id,
+        nama: ps.nama,
+        gender: ps.gender,
+        tampilan: ps.tampilan,
+        usia: ps.usia,
+        hbSkill: 100
+      });
+    }
+
+    var bayaranUsd = Math.round(ph.bayaranUsd * (priv.id === 'full_face' ? 1.25 : 1.0));
+    var bayaranRp = Math.round(bayaranUsd * KURS_USD);
+    if (g.KK_UANG && g.KK_UANG.tambahBank) {
+      g.KK_UANG.tambahBank(S, bayaranRp, 'Honor Kontrak PH Singapore: ' + ph.nama + ' (' + usd(bayaranUsd) + ')');
+    } else if (S.bank) {
+      S.bank.saldo = (S.bank.saldo || 0) + bayaranRp;
+    }
+    of.totalPendapatanRp = (of.totalPendapatanRp || 0) + bayaranRp;
+
+    var bonusSub = of.aktif ? randInt(ph.subBonus[0], ph.subBonus[1]) : 0;
+    if (of.aktif) of.subscribers = (of.subscribers || 0) + bonusSub;
+
+    /* Risiko tetap viral & cibiran di Indonesia jelas nyata! */
+    var bocorIndo = Math.random() < (ph.risikoViralId * (priv.id === 'full_face' ? 1.35 : 0.85));
+    var pesanBocor = '';
+    if (bocorIndo) {
+      pesanBocor = picuAncamanViralIndo(S, ph.nama + ' ft. ' + (cast[0] ? cast[0].nama : 'Star'), true);
+    } else if (Math.random() < 0.30) {
+      of.cibiranIndo = (of.cibiranIndo || 0) + 2;
+      pesanBocor = ' ⚠️ Beberapa netizen Indonesia mulai curiga & bergosip soal kemiripanmu di rilis film Singapore (Cibiran +2).';
+    }
+
+    of.riwayatPhSg.unshift({
+      hari: S.hari || 0,
+      phNama: ph.nama,
+      castNama: cast.map(function (c) { return c.nama; }).join(', '),
+      bayaranUsd: bayaranUsd,
+      bocorIndo: bocorIndo
+    });
+    if (of.riwayatPhSg.length > 20) of.riwayatPhSg.length = 20;
+
+    return {
+      ok: true,
+      ph: ph,
+      cast: cast,
+      privasi: priv,
+      bayaranUsd: bayaranUsd,
+      bayaranRp: bayaranRp,
+      bocorIndo: bocorIndo,
+      teks: '🇸🇬🎬 Syuting kontrak "' + ph.nama + '" bersama ' + cast.length + ' pornstar (' + cast.slice(0, 3).map(function (c) { return c.nama; }).join(', ') + (cast.length > 3 ? ' dkk' : '') + ') selesai! Honor ' + usd(bayaranUsd) + ' (' + rp(bayaranRp) + ') cair ke Bank' + (bonusSub > 0 ? (' + ' + bonusSub + ' sub OnlyFans!') : '!') + pesanBocor
     };
   }
 
@@ -329,68 +1030,68 @@
     if (!of.aktif) return 'Aktifkan akun OnlyFans terlebih dahulu.';
     if (!semuaPasanganSetuju(S)) return 'Dapatkan izin pasanganmu dulu sampai 100% setuju sebelum Live Video.';
     if (of.live && of.live.aktif) return 'Kamu sedang Live Video sekarang!';
-    var awalView = Math.max(18, Math.round((of.subscribers || 12) * (0.45 + Math.random() * 0.65)));
+    var iklan = (of.iklanAktif && (S.hari || 0) <= of.iklanAktif.sampaiHari) ? of.iklanAktif : null;
+    var awalView = Math.max(2, Math.round((of.subscribers || 0) * 0.35 + (iklan ? randInt(8, 22) : randInt(2, 7))));
     of.live = {
       aktif: true,
       viewers: awalView,
       peakViewers: awalView,
-      likes: Math.round(awalView * 2.4),
+      likes: Math.max(3, Math.round(awalView * 1.8)),
       tipUsd: 0,
       subBaru: 0,
       ronde: 0,
       chat: [
-        { user: 'system', msg: '🔴 LIVE dimulai! Penonton dari luar negeri mulai bergabung...', tip: 0 },
-        acak(CHAT_PENONTON),
+        { user: 'system', msg: '🔴 LIVE Studio 4K dimulai! (' + awalView + ' penonton bergabung)', tip: 0 },
         acak(CHAT_PENONTON)
       ]
     };
-    return { ok: true, teks: '🔴 LIVE Video OnlyFans dimulai! ' + awalView + ' penonton langsung masuk ke ruang live.' };
+    return { ok: true, teks: '🔴 LIVE Video dimulai! ' + awalView + ' penonton masuk ke ruang live.' };
   }
 
   function interaksiLive(S, aksi) {
     var of = siapkan(S), lv = of.live;
     if (!lv || !lv.aktif) return 'Tidak sedang Live Video.';
     var priv = cariPrivasi(of.privasi);
+    var iklan = (of.iklanAktif && (S.hari || 0) <= of.iklanAktif.sampaiHari) ? of.iklanAktif : null;
     lv.ronde = (lv.ronde || 0) + 1;
-    var multAksi = aksi === 'pose' ? 1.45 : aksi === 'vip' ? 1.65 : 1.15;
-    var deltaV = Math.round((12 + Math.random() * 45) * multAksi * priv.multSub);
-    if (Math.random() < 0.42) deltaV = Math.round(deltaV * 2.1); /* lonjakan penonton internasional */
-    lv.viewers = Math.max(15, lv.viewers + deltaV);
+    var kecil = (of.subscribers || 0) < 30 && !iklan;
+    var multAksi = aksi === 'pose' ? 1.35 : aksi === 'vip' ? 1.55 : 1.1;
+    var deltaV = kecil ? randInt(1, 6) : Math.round(randInt(5, 24) * multAksi * priv.multSub);
+    lv.viewers = Math.max(3, lv.viewers + deltaV);
     lv.peakViewers = Math.max(lv.peakViewers || 0, lv.viewers);
-    lv.likes += Math.round(lv.viewers * (0.8 + Math.random() * 1.4));
-    var subAdd = Math.max(1, Math.round((deltaV / 14) * priv.multSub));
+    lv.likes += Math.round(lv.viewers * 0.9);
+    var subAdd = kecil ? (Math.random() < 0.45 ? 1 : 0) : Math.max(1, Math.round((deltaV / 10) * priv.multSub));
     lv.subBaru += subAdd;
     of.subscribers = (of.subscribers || 0) + subAdd;
 
-    var pesanBaru = [];
-    var nMsg = 2 + Math.floor(Math.random() * 2);
-    var tipRonde = 0;
+    var pesanBaru = [], tipRonde = 0;
+    var nMsg = 2;
     for (var i = 0; i < nMsg; i++) {
       var c = Object.assign({}, acak(CHAT_PENONTON));
-      if (aksi === 'vip' && c.tip === 0 && Math.random() < 0.65) c.tip = [10, 20, 35, 50][Math.floor(Math.random() * 4)];
+      if (kecil && c.tip > 15) c.tip = 5;
+      if (aksi === 'vip' && c.tip === 0 && Math.random() < 0.55) c.tip = kecil ? 5 : [10, 15, 25][randInt(0, 2)];
       if (c.tip > 0) tipRonde += c.tip;
       pesanBaru.push(c);
     }
-    var hostMsg = aksi === 'pose' ? '✨ Kamu melakukan pose spesial di bawah ring light!' : aksi === 'vip' ? '💎 Kamu membacakan & mengabulkan request VIP penonton!' : '👋 Kamu menyapa hangat semua penonton di live chat!';
+    var hostMsg = aksi === 'pose' ? '✨ Pose spesial di depan kamera 4K & ring light!' : aksi === 'vip' ? '💎 Mengabulkan request VIP penonton!' : '👋 Menyapa hangat penonton di live chat!';
     lv.chat.push({ user: '@' + (of.username || 'host'), msg: hostMsg, tip: 0, isHost: true });
     pesanBaru.forEach(function (m) { lv.chat.push(m); });
     if (lv.chat.length > 24) lv.chat = lv.chat.slice(lv.chat.length - 24);
-    var netTip = Math.round(tipRonde * 0.80 * 100) / 100;
-    var netSub = Math.round(subAdd * of.hargaSubUsd * 0.80 * 100) / 100;
-    lv.tipUsd = Math.round(((lv.tipUsd || 0) + netTip) * 100) / 100;
-    of.saldoUsd = Math.round(((of.saldoUsd || 0) + netTip + netSub) * 100) / 100;
+
+    var grossSub = Math.round(subAdd * of.hargaSubUsd * 100) / 100;
+    lv.tipUsd = Math.round(((lv.tipUsd || 0) + tipRonde) * 100) / 100;
+    of.saldoUsd = Math.round(((of.saldoUsd || 0) + tipRonde + grossSub) * 100) / 100;
     if (S.diri) S.diri.stamina = Math.max(0, (S.diri.stamina || 50) - 4);
-    return { ok: true, teks: '🔴 Live makin ramai (' + lv.viewers + ' penonton)! +' + subAdd + ' sub baru' + (netTip > 0 ? (' + Tip ' + usd(netTip)) : '') + '.' };
+    return { ok: true, teks: '🔴 Live (' + lv.viewers + ' penonton)! +' + subAdd + ' sub' + (tipRonde > 0 ? (' + Tip ' + usd(tipRonde)) : '') + '.' };
   }
 
   function akhiriLive(S) {
     var of = siapkan(S), lv = of.live;
     if (!lv || !lv.aktif) return 'Tidak sedang Live Video.';
     var ringkas = { peak: lv.peakViewers || lv.viewers, likes: lv.likes, tipUsd: lv.tipUsd || 0, subBaru: lv.subBaru || 0 };
-    /* Simpan rekaman siaran live ke koleksi video juga! */
     of.video.unshift({
       id: 'live_' + Date.now(),
-      judul: '🔴 Rekaman Live Stream (' + ringkas.peak + ' Penonton)',
+      judul: '🔴 Replay Live Stream (' + ringkas.peak + ' Viewers)',
       temaId: 'glamour',
       ikon: '🔴',
       warna: ['#991b1b', '#ec4899'],
@@ -398,54 +1099,139 @@
       privasi: of.privasi,
       privasiLabel: cariPrivasi(of.privasi).nama,
       partnerNama: 'Live Solo',
+      jmlPartner: 0,
       hari: S.hari || 0,
-      views: ringkas.peak * 6,
+      views: Math.max(10, ringkas.peak * 2),
       likes: ringkas.likes,
-      comments: lv.chat.length * 4,
+      comments: lv.chat.length * 2,
+      earnUsd: ringkas.tipUsd,
       komentarTop: lv.chat.filter(function (c) { return !c.isHost && c.user !== 'system'; }).slice(-2).map(function (c) { return c.user + ': ' + c.msg; }),
       viralLuar: ringkas.peak >= 220,
       viralIndo: false
     });
-    if (of.video.length > 40) of.video.length = 40;
+    if (of.video.length > 50) of.video.length = 50;
     of.live = null;
-    return { ok: true, teks: '🏁 Live Video selesai! Puncak ' + ringkas.peak + ' penonton · ❤️ ' + ringkas.likes + ' · +' + ringkas.subBaru + ' subscriber · Tip bersih ' + usd(ringkas.tipUsd) + ' masuk Saldo Kreator.' };
+    return { ok: true, teks: '🏁 Live selesai! Puncak ' + ringkas.peak + ' penonton · +' + ringkas.subBaru + ' sub · Total Tip ' + usd(ringkas.tipUsd) + ' masuk Saldo OnlyFans.' };
   }
 
+  /* P261 (Poin 8): Potongan penghasilan OnlyFans adalah TEPAT 35% setiap narik saldo! */
   function tarikSaldo(S) {
     var of = siapkan(S);
     if ((of.saldoUsd || 0) < 1) return 'Saldo kreator minimal $1.00 untuk ditarik.';
-    var usdTarik = of.saldoUsd;
-    var idr = Math.round(usdTarik * KURS_USD);
+    var kotorUsd = Math.round(of.saldoUsd * 100) / 100;
+    var potonganUsd = Math.round(kotorUsd * POTONGAN_TARIK * 100) / 100;
+    var bersihUsd = Math.round((kotorUsd - potonganUsd) * 100) / 100;
+    var idrBersih = Math.round(bersihUsd * KURS_USD);
     of.saldoUsd = 0;
-    of.totalPendapatanRp = (of.totalPendapatanRp || 0) + idr;
-    if (g.KK_UANG && g.KK_UANG.tambahBank) g.KK_UANG.tambahBank(S, idr, 'Pencairan Pendapatan Kreator OnlyFans (' + usd(usdTarik) + ')');
-    else if (S.bank) S.bank.saldo = (S.bank.saldo || 0) + idr;
-    return { ok: true, teks: '💸 Cair! ' + usd(usdTarik) + ' (' + rp(idr) + ') dari langganan penonton & tips masuk ke rekening bank!' };
+    of.totalPendapatanRp = (of.totalPendapatanRp || 0) + idrBersih;
+    if (g.KK_UANG && g.KK_UANG.tambahBank) g.KK_UANG.tambahBank(S, idrBersih, 'Pencairan OnlyFans ' + usd(bersihUsd) + ' (Kotor ' + usd(kotorUsd) + ' − Potongan 35%)');
+    else if (S.bank) S.bank.saldo = (S.bank.saldo || 0) + idrBersih;
+    return {
+      ok: true,
+      kotorUsd: kotorUsd,
+      potonganUsd: potonganUsd,
+      bersihUsd: bersihUsd,
+      idrBersih: idrBersih,
+      teks: '💸 Saldo ditarik! Kotor ' + usd(kotorUsd) + ' − Potongan Platform 35% (' + usd(potonganUsd) + ') = Bersih ' + usd(bersihUsd) + ' (' + rp(idrBersih) + ') masuk Rekening Bank!'
+    };
   }
 
-  /* P257: Perpanjangan langganan bulanan otomatis setiap hari ke-30 (pemasukan murni dari pelanggan aktif!) */
+  /* Cek harian: batas 7 hari Hacker Viral + perpanjangan langganan bulanan + iklan aktif */
+  function cekAncamanViralHarian(S) {
+    if (!S || !S.onlyfans || !S.onlyfans.ancamanViral || !S.onlyfans.ancamanViral.aktif) return null;
+    var of = S.onlyfans, av = of.ancamanViral;
+    if ((S.hari || 0) > av.batasHari) {
+      var jdl = av.judul;
+      of.ancamanViral = null;
+      of.cibiranIndo = (of.cibiranIndo || 0) + 30;
+      if (g.KK_DIRI && g.KK_DIRI.jalankanHukumanPenjara) {
+        var rPj = g.KK_DIRI.jalankanHukumanPenjara(S, 3, 'Video Dewasa "' + jdl + '" Viral Luas di Indonesia (Lewat 7 Hari Tanpa Takedown Hacker · UU ITE)');
+        return '🚨⛓️ BATAS 7 HARI HABIS! Video "' + jdl + '" viral nasional di Indonesia, masyarakat mencibir keras & polisi menangkapmu! ' + ((rPj && rPj.teks) || 'Vonis penjara 3 tahun!');
+      }
+      return '🚨 BATAS 7 HARI HABIS! Video "' + jdl + '" viral luas di Indonesia & menuai cibiran masyarakat!';
+    }
+    var sisa = av.batasHari - (S.hari || 0);
+    return '⚠️ PERINGATAN VIRAL: Sisa ' + sisa + ' hari untuk bayar Hacker ($10,000) di APK OnlyFans sebelum video "' + av.judul + '" berujung penjara!';
+  }
+
   function cekLanggananHarian(S) {
+    if (!S || !S.onlyfans) return null;
     var of = siapkan(S);
-    if (!of.aktif || (of.subscribers || 0) <= 0) return null;
-    /* Setiap hari sebagian kecil pelanggan memperpanjang paket bulanannya (1/30 dari basis subscriber aktif) */
     if (of.hariBayarSubTerakhir === S.hari) return null;
     of.hariBayarSubTerakhir = S.hari || 0;
-    var churn = Math.floor((of.subscribers || 0) * 0.012); /* 1.2% alami berhenti jika jarang upload */
-    if (of.video.length && (S.hari - of.video[0].hari) > 7) of.subscribers = Math.max(5, of.subscribers - Math.max(1, churn));
-    var renewCount = Math.max(1, Math.round((of.subscribers || 0) / 30));
-    var earnUsd = Math.round(renewCount * (of.hargaSubUsd || 12) * 0.80 * 100) / 100;
-    of.saldoUsd = Math.round(((of.saldoUsd || 0) + earnUsd) * 100) / 100;
-    return earnUsd >= 5 ? ('💙 Langganan penonton OnlyFans hari ini: +' + usd(earnUsd) + ' (' + rp(earnUsd * KURS_USD) + ') dari ' + of.subscribers.toLocaleString('id-ID') + ' subscriber aktif.') : null;
+
+    var msgViral = cekAncamanViralHarian(S);
+    var msgSub = null;
+
+    if (of.aktif) {
+      /* Efek harian iklan situs porn yang sedang berjalan */
+      if (of.iklanAktif && (S.hari || 0) <= of.iklanAktif.sampaiHari) {
+        var addAds = Math.max(1, Math.round(of.iklanAktif.bonusSub[0] * 0.4));
+        of.subscribers = (of.subscribers || 0) + addAds;
+      } else if (of.iklanAktif && (S.hari || 0) > of.iklanAktif.sampaiHari) {
+        of.iklanAktif = null;
+      }
+      if ((of.subscribers || 0) > 0) {
+        var churn = Math.floor(of.subscribers * 0.015);
+        if (of.video.length && ((S.hari || 0) - of.video[0].hari) > 7) {
+          of.subscribers = Math.max(0, of.subscribers - Math.max(1, churn));
+        }
+        var renewCount = Math.floor((of.subscribers || 0) / 30);
+        if (renewCount > 0) {
+          var earnUsd = Math.round(renewCount * (of.hargaSubUsd || 10) * 100) / 100;
+          of.saldoUsd = Math.round(((of.saldoUsd || 0) + earnUsd) * 100) / 100;
+          if (earnUsd >= 5) msgSub = '💙 Perpanjangan subscriber OnlyFans: +' + usd(earnUsd) + ' dari ' + of.subscribers.toLocaleString('id-ID') + ' sub aktif.';
+        }
+      }
+    }
+    return msgViral || msgSub;
+  }
+
+  function gantiHari(S) {
+    var m = cekLanggananHarian(S);
+    return m ? [m] : [];
   }
 
   g.KK_ONLYFANS = {
-    KURS_USD: KURS_USD, PRIVASI: PRIVASI, TEMA_VIDEO: TEMA_VIDEO, PARTNER_FREELANCE: PARTNER_FREELANCE,
-    siapkan: siapkan, pasanganPemain: pasanganPemain, statusIzin: statusIzin, semuaPasanganSetuju: semuaPasanganSetuju,
-    daftarAkun: daftarAkun, aturHargaSub: aturHargaSub, aturPrivasi: aturPrivasi,
-    bicarakanIzinPasangan: bicarakanIzinPasangan, ajakPasanganPartner: ajakPasanganPartner,
-    daftarPartnerTersedia: daftarPartnerTersedia, buatKontenVideo: buatKontenVideo,
-    mulaiLive: mulaiLive, interaksiLive: interaksiLive, akhiriLive: akhiriLive,
-    tarikSaldo: tarikSaldo, cekLanggananHarian: cekLanggananHarian,
-    cariPrivasi: cariPrivasi, cariTema: cariTema
+    KURS_USD: KURS_USD,
+    POTONGAN_TARIK: POTONGAN_TARIK,
+    BIAYA_HACKER_USD: BIAYA_HACKER_USD,
+    PRIVASI: PRIVASI,
+    TEMA_VIDEO: TEMA_VIDEO,
+    PAKET_IKLAN: PAKET_IKLAN,
+    PH_SINGAPORE: PH_SINGAPORE,
+    DAFTAR_PORNSTAR: DAFTAR_PORNSTAR,
+    PARTNER_FREELANCE: DAFTAR_PORNSTAR.slice(0, 8),
+    siapkan: siapkan,
+    relasiPs: relasiPs,
+    feeEfektifPornstar: feeEfektifPornstar,
+    pasanganPemain: pasanganPemain,
+    statusIzin: statusIzin,
+    semuaPasanganSetuju: semuaPasanganSetuju,
+    daftarAkun: daftarAkun,
+    hapusVideo: hapusVideo,
+    tutupAkun: tutupAkun,
+    pasangIklan: pasangIklan,
+    aturHargaSub: aturHargaSub,
+    aturPrivasi: aturPrivasi,
+    bicarakanIzinPasangan: bicarakanIzinPasangan,
+    ajakPasanganPartner: ajakPasanganPartner,
+    interaksiPornstar: interaksiPornstar,
+    daftarPartnerTersedia: daftarPartnerTersedia,
+    buatKontenVideo: buatKontenVideo,
+    kerjaPhSingapore: kerjaPhSingapore,
+    bayarHacker: bayarHacker,
+    mulaiLive: mulaiLive,
+    interaksiLive: interaksiLive,
+    akhiriLive: akhiriLive,
+    tarikSaldo: tarikSaldo,
+    cekLanggananHarian: cekLanggananHarian,
+    cekAncamanViralHarian: cekAncamanViralHarian,
+    gantiHari: gantiHari,
+    cariPrivasi: cariPrivasi,
+    cariTema: cariTema,
+    cariPornstar: cariPornstar,
+    cariPaketIklan: cariPaketIklan,
+    cariPhSg: cariPhSg
   };
 })(window);

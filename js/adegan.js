@@ -3898,14 +3898,16 @@
   }
   function gambarAdeganHb(s, t) {
     var A = s.hbAnim || {}, u = Math.min(1, A.u || 0), v = A.varian || 'kamar', gA = s.gender || 'cewek', gB = A.gB || (gA === 'cowok' ? 'cewek' : 'cowok');
+    var isOfCam = !!A.onlyfansCam;
     var irama = Math.sin(t / 240), cy = Math.round(H * 0.52);
     if (v === 'metime') { gambarMeTime(s, t, u, gA); return; }
 
-    /* P73.2: Kembalikan animasi HB di ranjang/hotel/sofa/mandi/balkon/ciuman asli dengan kepala Anime 2D baru! */
+    /* P73.2 + P261 (Poin 2): Animasi HB asli diperkaya Set Studio Kamera 4K & Ring Light saat syuting OnlyFans / PH Singapore! */
     var ayun = irama * 2.2, goyang = irama * 9;
     /* latar */
     var gr = cx.createLinearGradient(0, 0, 0, H);
-    if (v === 'ciuman') { gr.addColorStop(0, '#5a1a38'); gr.addColorStop(1, '#a83b62'); }
+    if (isOfCam) { gr.addColorStop(0, '#0f0722'); gr.addColorStop(0.55, '#2b0d3e'); gr.addColorStop(1, '#451238'); }
+    else if (v === 'ciuman') { gr.addColorStop(0, '#5a1a38'); gr.addColorStop(1, '#a83b62'); }
     else if (v === 'foreplay') { gr.addColorStop(0, '#361024'); gr.addColorStop(1, '#752242'); }
     else if (v === 'hotel') { gr.addColorStop(0, '#2a1240'); gr.addColorStop(1, '#4a1e50'); }
     else if (v === 'sofa') { gr.addColorStop(0, '#18363c'); gr.addColorStop(1, '#26545a'); }
@@ -3915,6 +3917,38 @@
     else if (v === 'balkon') { gr.addColorStop(0, '#0b1230'); gr.addColorStop(1, '#2a2f5a'); }
     else { gr.addColorStop(0, '#2b1a2a'); gr.addColorStop(1, '#4a2a38'); }
     cx.fillStyle = gr; cx.fillRect(0, 0, W, H);
+    if (isOfCam) {
+      /* Panel akustik studio + sorot lampu neon magenta & cyan + Ring Light berdiri + Boom Mic atas */
+      for (var pn = 0; pn < 7; pn++) kotak(18 + pn * 48, 255, 38, 92, 'rgba(255,255,255,0.035)');
+      var pulseNeon = 0.22 + Math.abs(Math.sin(t / 320)) * 0.10;
+      var gRimL = cx.createRadialGradient(54, cy - 20, 6, 54, cy - 20, 155);
+      gRimL.addColorStop(0, 'rgba(236,72,153,' + pulseNeon.toFixed(2) + ')');
+      gRimL.addColorStop(1, 'rgba(236,72,153,0)');
+      cx.fillStyle = gRimL; cx.fillRect(0, cy - 175, 220, 330);
+      var gRimR = cx.createRadialGradient(W - 46, cy - 10, 6, W - 46, cy - 10, 150);
+      gRimR.addColorStop(0, 'rgba(6,182,212,' + pulseNeon.toFixed(2) + ')');
+      gRimR.addColorStop(1, 'rgba(6,182,212,0)');
+      cx.fillStyle = gRimR; cx.fillRect(W - 200, cy - 165, 200, 320);
+      /* Neon Sign Studio */
+      kotakBulat(98, 272, 164, 24, 7, 'rgba(15,23,42,0.78)');
+      cx.strokeStyle = A.sgPh ? '#f59e0b' : '#00aff0'; cx.lineWidth = 1.6;
+      cx.strokeRect(100, 274, 160, 20);
+      cx.fillStyle = A.sgPh ? '#fde68a' : '#7dd3fc'; cx.font = '800 11.5px system-ui, sans-serif';
+      cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillText(A.sgPh ? '🇸🇬 SINGAPORE PH STUDIO 4K' : '💙 ONLYFANS CREATOR STUDIO', 180, 284);
+      /* Stand Ring Light Kiri */
+      kotak(25, cy - 26, 4, 128, '#334155');
+      cx.beginPath(); cx.moveTo(27, cy + 98); cx.lineTo(12, cy + 116); cx.moveTo(27, cy + 98); cx.lineTo(42, cy + 116);
+      cx.strokeStyle = '#475569'; cx.lineWidth = 3; cx.stroke();
+      cx.beginPath(); cx.arc(27, cy - 42, 19, 0, Math.PI * 2);
+      cx.strokeStyle = 'rgba(255,255,255,0.95)'; cx.lineWidth = 5; cx.stroke();
+      cx.beginPath(); cx.arc(27, cy - 42, 23, 0, Math.PI * 2);
+      cx.strokeStyle = 'rgba(244,114,182,0.45)'; cx.lineWidth = 3; cx.stroke();
+      /* Boom Mic Profesional dari Atas */
+      cx.strokeStyle = '#1e293b'; cx.lineWidth = 3.2;
+      cx.beginPath(); cx.moveTo(W - 10, cy - 115); cx.lineTo(188, cy - 72); cx.stroke();
+      kotakBulat(166, cy - 77, 26, 10, 5, '#475569');
+    }
     if (v === 'ciuman') {
       for (var bk = 0; bk < 12; bk++) {
         cx.globalAlpha = 0.14 + 0.14 * Math.abs(Math.sin(t / 700 + bk));
@@ -3998,23 +4032,44 @@
         var klPas = (tpB && tpB.kulitHex) || (isPartnerBoy ? '#fff3ea' : '#fff5ee');
         var rapat = Math.sin(t / 360) * 1.4;
 
-        /* 1. Bahu & tubuh atas pasangan di sebelah kanan (x=140..192) */
-        cx.fillStyle = klPas; cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.15;
-        cx.beginPath();
-        cx.moveTo(138, yRanjang + 4 + pantulKasur * 0.5);
-        cx.quadraticCurveTo(164, yRanjang - 10 + naikTurun * 0.4, 194, yRanjang + 8 + pantulKasur * 0.4);
-        cx.lineTo(194, yRanjang + 24); cx.lineTo(136, yRanjang + 22); cx.closePath(); cx.fill(); cx.stroke();
+        var isSoloOf = !!(isOfCam && A.soloOf);
+        /* 1. Bahu & tubuh atas pasangan di sebelah kanan (hanya digambar bila bersama partner!) */
+        if (!isSoloOf) {
+          cx.fillStyle = klPas; cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.15;
+          cx.beginPath();
+          cx.moveTo(138, yRanjang + 4 + pantulKasur * 0.5);
+          cx.quadraticCurveTo(164, yRanjang - 10 + naikTurun * 0.4, 194, yRanjang + 8 + pantulKasur * 0.4);
+          cx.lineTo(194, yRanjang + 24); cx.lineTo(136, yRanjang + 22); cx.closePath(); cx.fill(); cx.stroke();
+        }
 
-        /* 2. Bahu & punggung kita di sebelah kiri (x=96..152), memeluk ke arah kanan */
+        /* 2. Bahu & punggung kita di ranjang */
         cx.fillStyle = klKita; cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.15;
         cx.beginPath();
-        cx.moveTo(94, yRanjang + 10 + naikTurun * 0.4);
-        cx.quadraticCurveTo(118, yRanjang - 14 + naikTurun * 0.55, 148, yRanjang + 4 + naikTurun * 0.45);
-        cx.lineTo(148, yRanjang + 22); cx.lineTo(94, yRanjang + 22); cx.closePath(); cx.fill(); cx.stroke();
+        cx.moveTo(isSoloOf ? 124 : 94, yRanjang + 10 + naikTurun * 0.4);
+        cx.quadraticCurveTo(isSoloOf ? 154 : 118, yRanjang - 14 + naikTurun * 0.55, isSoloOf ? 184 : 148, yRanjang + 4 + naikTurun * 0.45);
+        cx.lineTo(isSoloOf ? 184 : 148, yRanjang + 22); cx.lineTo(isSoloOf ? 124 : 94, yRanjang + 22); cx.closePath(); cx.fill(); cx.stroke();
 
         /* 3. Wajah Pasangan Utama + hingga 6 Partner Tambahan (total sampai 7 partner sekaligus!) */
-        gambarKepalaProfilAnime(146 - rapat * 0.4, yRanjang - 13 + pantulKasur * 0.45, 1.26, isPartnerBoy, -1, -0.18 - ritme * 0.035, tpB, uB);
-        gambarKepalaProfilAnime(116 + rapat * 0.5, yRanjang - 16 + naikTurun * 0.45, 1.30, isPlayerBoy, 1, 0.16 + ritme * 0.035, tpA, uA);
+        if (!isSoloOf) {
+          gambarKepalaProfilAnime(146 - rapat * 0.4, yRanjang - 13 + pantulKasur * 0.45, 1.26, isPartnerBoy, -1, -0.18 - ritme * 0.035, tpB, uB);
+        }
+        var pxKita = (isSoloOf ? 152 : 116) + rapat * 0.5, pyKita = yRanjang - 16 + naikTurun * 0.45;
+        gambarKepalaProfilAnime(pxKita, pyKita, 1.30, isPlayerBoy, 1, 0.16 + ritme * 0.035, tpA, uA);
+        if (isOfCam && A.privasiOf && A.privasiOf !== 'full_face') {
+          cx.save();
+          if (A.privasiOf === 'topeng') {
+            kotakBulat(pxKita - 5, pyKita - 6, 18, 9, 4, '#111827');
+            cx.strokeStyle = '#facc15'; cx.lineWidth = 1.1; cx.strokeRect(pxKita - 4, pyKita - 5, 16, 7);
+          } else if (A.privasiOf === 'tutup_wajah') {
+            for (var mx = 0; mx < 4; mx++) for (var my = 0; my < 4; my++) {
+              kotak(pxKita - 6 + mx * 4.5, pyKita - 8 + my * 4.5, 4.2, 4.2, (mx + my) % 2 ? 'rgba(253,228,210,0.92)' : 'rgba(214,175,148,0.92)');
+            }
+          } else if (A.privasiOf === 'tanpa_wajah') {
+            kotakBulat(pxKita - 11, pyKita - 14, 25, 22, 5, 'rgba(15,23,42,0.88)');
+            cx.fillStyle = '#38bdf8'; cx.font = '800 6.5px system-ui, sans-serif'; cx.textAlign = 'center'; cx.fillText('CROP', pxKita + 2, pyKita - 2);
+          }
+          cx.restore();
+        }
         var exList = Array.isArray(A.extraPartners) && A.extraPartners.length
           ? A.extraPartners
           : (A.nama2 ? [{ nama: A.nama2, g: A.gC || gB, tp: tpC, usia: A.usiaC || 24 }].concat(A.nama3 ? [{ nama: A.nama3, g: A.gD || gB, tp: tpD, usia: A.usiaD || 24 }] : []) : []);
@@ -4071,8 +4126,10 @@
     } else {
       /* Pelukan / Mandi / Balkon: pakai profil Anime 2D baru yang wajahnya saling menempel mesra! */
       var gDekat = Math.sin(t / 480) * 1.5;
-      gambarKepalaProfilAnime(162 + gDekat, cy - 6 - Math.abs(goyang) * 0.25, 1.44, gA === 'cowok', 1, 0.06, tpA, uA);
-      gambarKepalaProfilAnime(198 - gDekat, cy - 4 - Math.abs(g2) * 0.25, 1.40, gB === 'cowok', -1, -0.06, tpB, uB);
+      gambarKepalaProfilAnime((isOfCam && A.soloOf ? 180 : 162) + gDekat, cy - 6 - Math.abs(goyang) * 0.25, 1.44, gA === 'cowok', 1, 0.06, tpA, uA);
+      if (!(isOfCam && A.soloOf)) {
+        gambarKepalaProfilAnime(198 - gDekat, cy - 4 - Math.abs(g2) * 0.25, 1.40, gB === 'cowok', -1, -0.06, tpB, uB);
+      }
       if (v === 'mandi') { cx.fillStyle = 'rgba(235,245,250,.78)'; cx.fillRect(60, cy + 34, 240, 260); for (var dr = 0; dr < 14; dr++) { cx.fillStyle = 'rgba(255,255,255,.55)'; cx.fillRect(70 + dr * 17, (t / 8 + dr * 53) % 300 + 80, 2, 12); } }
       else if (v === 'pelukan' || v === 'ciuman') {
         var fgG = cx.createLinearGradient(0, cy + 36, 0, H);
@@ -4086,21 +4143,69 @@
     cx.textAlign = 'center'; cx.textBaseline = 'alphabetic';
     for (var hg = 0; hg < 8; hg++) {
       var fg = (t / 24 + hg * 22) % 100; cx.globalAlpha = Math.max(0, 1 - fg / 100) * 0.9;
-      cx.fillStyle = v === 'mandi' ? '#ffffff' : v === 'foreplay' ? (hg % 2 ? '#ff8a5c' : '#ff5c8a') : '#ff5c8a';
-      cx.font = '800 ' + (v === 'mandi' ? 22 : 24) + 'px system-ui, sans-serif';
-      var sym = v === 'mandi' ? '○' : v === 'ciuman' ? (hg % 2 ? '💋' : '♥') : v === 'foreplay' ? (hg % 2 ? '🔥' : '♥') : '♥';
+      cx.fillStyle = isOfCam ? (hg % 3 === 0 ? '#34d399' : hg % 2 ? '#38bdf8' : '#ff5c8a') : v === 'mandi' ? '#ffffff' : v === 'foreplay' ? (hg % 2 ? '#ff8a5c' : '#ff5c8a') : '#ff5c8a';
+      cx.font = '800 ' + (v === 'mandi' ? 22 : 22) + 'px system-ui, sans-serif';
+      var sym = isOfCam ? (hg % 3 === 0 ? '💵' : hg % 2 ? '🔥' : '♥') : v === 'mandi' ? '○' : v === 'ciuman' ? (hg % 2 ? '💋' : '♥') : v === 'foreplay' ? (hg % 2 ? '🔥' : '♥') : '♥';
       cx.fillText(sym, 70 + hg * 31 + Math.sin(t / 500 + hg) * 12, cy - 40 - fg * 1.5);
     }
     cx.globalAlpha = 1;
-    var dim = Math.min(0.45, u * 0.7); cx.fillStyle = 'rgba(20,6,20,' + dim.toFixed(2) + ')'; cx.fillRect(0, 0, W, H);
+    if (isOfCam) {
+      /* P261 (Poin 2): Kamera Sinema 4K di Atas Tripod + Layar LCD Preview + Viewfinder REC 4K */
+      var camX = W - 54, camY = cy + 30;
+      cx.save();
+      /* Kaki Tripod */
+      cx.strokeStyle = '#1e293b'; cx.lineWidth = 4;
+      cx.beginPath();
+      cx.moveTo(camX, camY + 14); cx.lineTo(camX - 24, camY + 95);
+      cx.moveTo(camX, camY + 14); cx.lineTo(camX + 2, camY + 98);
+      cx.moveTo(camX, camY + 14); cx.lineTo(camX + 24, camY + 95);
+      cx.stroke();
+      /* Bodi Kamera 4K menghadap ranjang kiri */
+      kotakBulat(camX - 22, camY - 14, 38, 26, 5, '#0f172a');
+      kotakBulat(camX - 38, camY - 9, 18, 16, 3, '#334155'); /* Lensa Tele/Prime */
+      bulat(camX - 38, camY - 1, 6.5, '#0ea5e9');
+      bulat(camX - 40, camY - 3, 2.2, '#e0f2fe');
+      /* Layar Flip-out Monitor Kamera menyala */
+      kotakBulat(camX + 16, camY - 11, 24, 17, 3, '#1e293b');
+      kotak(camX + 18, camY - 9, 20, 13, '#db2777');
+      bulat(camX + 26, camY - 2, 3.5, '#fde4d2');
+      bulat(camX + 32, camY - 2, 3.5, '#f7d3ba');
+      /* Lampu Tally Merah Kedip di Kamera */
+      var recBlink = Math.floor(t / 420) % 2 === 0;
+      if (recBlink) bulat(camX - 16, camY - 9, 3, '#ef4444');
+      /* Bingkai Viewfinder Kamera Studio di Layar */
+      cx.strokeStyle = 'rgba(255,255,255,0.55)'; cx.lineWidth = 2;
+      var vx0 = 18, vy0 = 166, vx1 = W - 18, vy1 = cy + 124, cl = 16;
+      cx.beginPath();
+      cx.moveTo(vx0, vy0 + cl); cx.lineTo(vx0, vy0); cx.lineTo(vx0 + cl, vy0);
+      cx.moveTo(vx1 - cl, vy0); cx.lineTo(vx1, vy0); cx.lineTo(vx1, vy0 + cl);
+      cx.moveTo(vx0, vy1 - cl); cx.lineTo(vx0, vy1); cx.lineTo(vx0 + cl, vy1);
+      cx.moveTo(vx1 - cl, vy1); cx.lineTo(vx1, vy1); cx.lineTo(vx1, vy1 - cl);
+      cx.stroke();
+      /* Badge REC 4K 60FPS & Timecode */
+      kotakBulat(26, 174, 96, 20, 6, 'rgba(15,23,42,0.78)');
+      if (recBlink) bulat(37, 184, 4.5, '#ef4444');
+      cx.fillStyle = '#fff'; cx.font = '800 10.5px system-ui, sans-serif'; cx.textAlign = 'left'; cx.textBaseline = 'middle';
+      cx.fillText('REC 4K 60FPS', 46, 184);
+      var secRec = Math.floor((u * 1240) % 60), minRec = Math.floor((u * 1240) / 60);
+      kotakBulat(W - 106, 174, 80, 20, 6, 'rgba(15,23,42,0.78)');
+      cx.textAlign = 'center';
+      cx.fillText('00:' + ('0' + minRec).slice(-2) + ':' + ('0' + secRec).slice(-2), W - 66, 184);
+      cx.restore();
+    }
+    var dim = Math.min(isOfCam ? 0.22 : 0.45, u * (isOfCam ? 0.3 : 0.7)); cx.fillStyle = 'rgba(20,6,20,' + dim.toFixed(2) + ')'; cx.fillRect(0, 0, W, H);
     /* judul, jam, progres */
     var jm = s.menit % 1440, jj = ('0' + Math.floor(jm / 60)).slice(-2) + '.' + ('0' + Math.floor(jm % 60)).slice(-2);
     cx.textBaseline = 'middle'; cx.lineWidth = 5; cx.strokeStyle = 'rgba(30,12,28,.75)'; cx.fillStyle = '#fff';
-    cx.font = '800 20px "Baloo 2", "Nunito", system-ui, sans-serif';
-    var jd = (v === 'ciuman' ? 'Ciuman hangat' : isForeplayIntro ? 'Foreplay romantis' : A.nama3 ? 'Waktu hangat ber-4' : A.nama2 ? 'Waktu hangat bertiga' : (HB_JUDUL[v] || 'Waktu berdua')) + (A.nama ? ' · ' + A.nama + (A.nama2 ? ' & ' + A.nama2 : '') + (A.nama3 ? ' & ' + A.nama3 : '') : '');
+    cx.font = '800 ' + (isOfCam ? '16px' : '20px') + ' "Baloo 2", "Nunito", system-ui, sans-serif';
+    var totalPtn = 1 + ((A.extraPartners && A.extraPartners.length) || 0);
+    var jd = isOfCam
+      ? (A.judulOf || ((A.sgPh ? '🇸🇬 Syuting PH Singapore' : '🎥 Rekaman Studio OnlyFans') + (A.nama ? (' · ' + A.nama + (totalPtn > 1 ? (' +' + (totalPtn - 1)) : '')) : ' · Solo')))
+      : ((v === 'ciuman' ? 'Ciuman hangat' : isForeplayIntro ? 'Foreplay romantis' : A.nama3 ? 'Waktu hangat ber-4' : A.nama2 ? 'Waktu hangat bertiga' : (HB_JUDUL[v] || 'Waktu berdua')) + (A.nama ? ' · ' + A.nama + (A.nama2 ? ' & ' + A.nama2 : '') + (A.nama3 ? ' & ' + A.nama3 : '') : ''));
+    cx.textAlign = 'center';
     cx.strokeText(jd, W / 2, 212); cx.fillText(jd, W / 2, 212);
-    cx.font = '800 15px "Nunito", system-ui, sans-serif'; cx.strokeText('Pukul ' + jj, W / 2, 238); cx.fillText('Pukul ' + jj, W / 2, 238);
-    kotakBulat(70, 256, 220, 8, 4, 'rgba(255,255,255,.3)'); kotakBulat(70, 256, Math.max(8, 220 * u), 8, 4, '#ff5c8a');
+    cx.font = '800 14px "Nunito", system-ui, sans-serif'; cx.strokeText((isOfCam ? '🎥 Studio Kamera Aktif · ' : '') + 'Pukul ' + jj, W / 2, 238); cx.fillText((isOfCam ? '🎥 Studio Kamera Aktif · ' : '') + 'Pukul ' + jj, W / 2, 238);
+    kotakBulat(70, 256, 220, 8, 4, 'rgba(255,255,255,.3)'); kotakBulat(70, 256, Math.max(8, 220 * u), 8, 4, isOfCam ? '#00aff0' : '#ff5c8a');
   }
   function gambarPenghuniRumah(s, t, xKasur, yBantal, yBerdiri) {
     var kel = s.keluargaRumah || [];
@@ -7086,7 +7191,12 @@
         gambarKarakterRumah(kxn, ky, 'cowok', t, { skala: 0.56, jalan: true, baju: '#475569', label: nm });
         if (bawa) { kotak(kxn - 10, ky - 34 - bob, 20, 15, '#b91c1c'); kotak(kxn - 10, ky - 28 - bob, 20, 3, 'rgba(255,255,255,.55)'); }
       });
-      kru.forEach(function (nm, i) { if (i === 1 && MD === 'sa' && A && A.jenis === 'bongkar') return; gambarKarakterRumah(26 + i * 40, yC + 62 + i * 6, 'cowok', t, { skala: 0.54, jalan: false, baju: i ? '#0369a1' : '#b91c1c', label: String(nm).split(' ')[0] }); });
+      kru.forEach(function (nm, i) {
+        if (i === 1 && MD === 'sa' && A && A.jenis === 'bongkar') return;
+        var gKru = (G.kruGender && G.kruGender[i]) || 'cowok';
+        var tpKru = (G.kruTampilan && G.kruTampilan[i]) || null;
+        gambarKarakterRumah(26 + i * 40, yC + 62 + i * 6, gKru, t, { skala: 0.54, jalan: false, baju: i ? '#0369a1' : '#be123c', label: String(nm).split(' ')[0], tampilan: tpKru });
+      });
       var px = W * 0.46, py = yC + 66, bawaP = false;
       /* P210: di sub agent yang menurunkan dus adalah helper (kru ke-2); supir tetap di kabin */
       var helpBawa = MD === 'sa' && A && A.jenis === 'bongkar', kxH = xC - 106; /* P216: ujung belakang boks Hino di xC-98; helper berhenti tepat di pintu boks, sejajar tanah truk */

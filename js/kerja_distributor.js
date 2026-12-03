@@ -151,9 +151,130 @@
 
   var NAMA_SA = ['Sinar Jaya', 'Maju Bersama', 'Sumber Rezeki', 'Harapan Baru', 'Usaha Mandiri', 'Berkah Abadi', 'Cahaya Baru', 'Mitra Usaha', 'Sentosa', 'Karya Baru', 'Bintang Terang', 'Rezeki Lancar', 'Hok Seng', 'Aneka Jaya', 'Sido Mulyo', 'Sinar Harapan', 'Jaya Makmur', 'Surya Baru', 'Sumber Makmur', 'Kurnia', 'Lestari', 'Bahagia', 'Mulia Jaya', 'Tunas Baru', 'Mekar Sari', 'Setia Kawan', 'Abadi Jaya', 'Barokah', 'Nusantara', 'Fajar Baru'];
   var NAMA_PENGINAPAN = ['Losmen Sederhana', 'Penginapan Harapan', 'Losmen Sri Rejeki', 'Wisma Bahagia', 'Penginapan Mekar'];
-  var NAMA_KRU = { sales: ['Rizal', 'Hendra', 'Fajar', 'Yudi', 'Arif', 'Dodi'], helper: ['Ujang', 'Iwan', 'Bayu', 'Rian', 'Andi', 'Eko'] };
+  /* P261 (Poin 7): Sales pendamping rokok sekarang CEWEK (12 pilihan bisa diatur bebas oleh pemain!) + Total 85 Karyawan Kantor POS (termasuk pemain)! */
+  var SALES_CEWEK_LIST = [
+    { id: 'sls_ayu', nama: 'Ayu Lestari', usia: 23, hbSkill: 78, gaya: 'Ramah & jago negosiasi sub agent' },
+    { id: 'sls_nadia', nama: 'Nadia Putri', usia: 24, hbSkill: 84, gaya: 'Cekatan rekap faktur & rapi' },
+    { id: 'sls_sinta', nama: 'Sinta Maharani', usia: 25, hbSkill: 88, gaya: 'Luwes, supel & disukai pemilik toko' },
+    { id: 'sls_rina', nama: 'Rina Anggraini', usia: 22, hbSkill: 74, gaya: 'Ceria, teliti hitung pita cukai' },
+    { id: 'sls_tiara', nama: 'Tiara Kusuma', usia: 24, hbSkill: 86, gaya: 'Elegan, target kuartal selalu tembus' },
+    { id: 'sls_dinda', nama: 'Dinda Permata', usia: 23, hbSkill: 80, gaya: 'Sabar di jalur jauh & perhatian' },
+    { id: 'sls_citra', nama: 'Citra Kirana', usia: 26, hbSkill: 91, gaya: 'Senior sales andalan area luar kota' },
+    { id: 'sls_melati', nama: 'Melati Sari', usia: 22, hbSkill: 76, gaya: 'Kalem, rapi pembukuan nota kontan' },
+    { id: 'sls_vina', nama: 'Vina Oktavia', usia: 25, hbSkill: 89, gaya: 'Energik, asik diajak ngopi sore' },
+    { id: 'sls_bella', nama: 'Bella Safitri', usia: 23, hbSkill: 82, gaya: 'Modis, cepat akrab dengan kru truk' },
+    { id: 'sls_nisa', nama: 'Nisa Amelia', usia: 24, hbSkill: 79, gaya: 'Santun, disiplin & tepat waktu' },
+    { id: 'sls_laras', nama: 'Larasati Dewi', usia: 26, hbSkill: 93, gaya: 'Dewasa, tenang & paling berpengalaman' }
+  ];
+  var NAMA_KRU = {
+    sales: SALES_CEWEK_LIST.map(function (s) { return s.nama; }),
+    helper: ['Ujang', 'Iwan', 'Bayu', 'Rian', 'Andi', 'Eko']
+  };
+  var SALES_COWOK_LAMA = { Rizal: 1, Hendra: 1, Fajar: 1, Yudi: 1, Arif: 1, Dodi: 1 };
   var NAMA_OPERATOR = ['Bang Jali', 'Mas Teguh', 'Pak Rusdi', 'Bang Ucok', 'Kak Yanti', 'Mas Bowo', 'Pak Herman', 'Bang Iyan'];
   function hashStr(s) { var h = 0; for (var i = 0; i < s.length; i++) h = ((h * 31) + s.charCodeAt(i)) >>> 0; return h; }
+  function buatTampilanKantor(seedStr, gender, idx) {
+    var ED = g.KK_KARAKTER_ED;
+    var h = hashStr(seedStr + '|' + idx);
+    var kulitArr = (ED && ED.KULIT && ED.KULIT.length) ? ED.KULIT : [{ id: 'putih_susu', mid: '#fde4d2' }, { id: 'kuning_langsat', mid: '#f7d3ba' }];
+    var kl = kulitArr[h % kulitArr.length];
+    var wrArr = (ED && ED.WARNA_RAMBUT && ED.WARNA_RAMBUT.length) ? ED.WARNA_RAMBUT : [{ id: 'hitam', hex: '#1e1b18' }, { id: 'coklat_tua', hex: '#3b261d' }];
+    var wr = wrArr[(h >>> 3) % wrArr.length];
+    var wmArr = (ED && ED.WARNA_MATA && ED.WARNA_MATA.length) ? ED.WARNA_MATA : [{ id: 'coklat_tua' }];
+    var wm = wmArr[(h >>> 5) % wmArr.length];
+    var rMax = gender === 'cowok' ? 40 : 46; /* hindari indeks acak aneh, pakai rambut rapi/cantik */
+    return {
+      kulit: kl.id,
+      kulitHex: kl.mid || '#fde4d2',
+      bentukWajah: ['oval', 'tirus', 'hati', 'bulat_manis'][(h >>> 2) % 4],
+      detailWajah: 'polos',
+      tubuh: gender === 'cewek' ? ['langsing', 'ideal', 'berisi'][(h >>> 4) % 3] : 'ideal',
+      rambut: (h >>> 6) % rMax,
+      warnaRambut: wr.id,
+      mata: (h >>> 8) % 10,
+      warnaMata: wm.id,
+      alis: (h >>> 10) % 8,
+      hidung: (h >>> 12) % 6,
+      mulut: (h >>> 14) % 8,
+      atasan: 'kemeja',
+      warnaBaju: gender === 'cewek' ? '#be123c' : '#1e3a8a'
+    };
+  }
+  function daftarSalesCewek() {
+    return SALES_CEWEK_LIST.map(function (s, idx) {
+      return {
+        id: s.id,
+        nama: s.nama,
+        gender: 'cewek',
+        usia: s.usia,
+        hbSkill: s.hbSkill,
+        gaya: s.gaya,
+        jabatan: 'Sales Rokok',
+        tampilan: buatTampilanKantor('sales_gg_' + s.id, 'cewek', idx)
+      };
+    });
+  }
+  function cariSalesObj(namaAtauId) {
+    var list = daftarSalesCewek();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === namaAtauId || list[i].nama === namaAtauId) return list[i];
+    }
+    return list[0];
+  }
+  /* Daftar lengkap 85 Karyawan Kantor POS (84 rekan kerja + 1 Pemain = tepat 85 orang!) */
+  var _cacheKaryawan84 = null;
+  function daftar84RekanKantor() {
+    if (_cacheKaryawan84) return _cacheKaryawan84;
+    var out = [];
+    /* 1 Kepala POS + 3 Supervisor (4) */
+    var pimpinan = [
+      { nama: 'Hendra Kusuma', gender: 'cowok', usia: 42, jabatan: 'Kepala Kantor POS' },
+      { nama: 'Bambang Suryanto', gender: 'cowok', usia: 38, jabatan: 'Supervisor Distribusi' },
+      { nama: 'Ratna Wulandari', gender: 'cewek', usia: 35, jabatan: 'Supervisor Sales Area' },
+      { nama: 'Agung Prasetyo', gender: 'cowok', usia: 37, jabatan: 'Kepala Gudang Utama' }
+    ];
+    pimpinan.forEach(function (p, i) { out.push({ id: 'pos_pmp_' + i, nama: p.nama, gender: p.gender, usia: p.usia, divisi: 'Pimpinan & SPV', jabatan: p.jabatan, tampilan: buatTampilanKantor(p.nama, p.gender, i) }); });
+    /* 12 Sales Cewek (total 16) */
+    daftarSalesCewek().forEach(function (s) {
+      out.push({ id: s.id, nama: s.nama, gender: 'cewek', usia: s.usia, divisi: 'Sales Rokok (Cewek)', jabatan: 'Sales Rokok', gaya: s.gaya, hbSkill: s.hbSkill, bisaPilihSales: true, tampilan: s.tampilan });
+    });
+    /* 17 Supir Distrik Rekan (total 33) */
+    var nmSupir = ['Slamet Riyadi', 'Wahyu Hidayat', 'Dedi Kurniawan', 'Lukman Hakim', 'Ridwan Kamiludin', 'Surya Darma', 'Taufik Rahman', 'Gunawan Wibowo', 'Joko Susilo', 'Aris Munandar', 'Feri Irawan', 'Heri Setiawan', 'Ilham Saputra', 'Kurnia Sandi', 'Mulyadi Putra', 'Nanang Kosim', 'Rahmat Hidayat'];
+    nmSupir.forEach(function (nm, i) { out.push({ id: 'pos_drv_' + i, nama: nm, gender: 'cowok', usia: 26 + (i % 14), divisi: 'Supir Distrik', jabatan: 'Supir Truk Distrik', tampilan: buatTampilanKantor(nm, 'cowok', 20 + i) }); });
+    /* 18 Helper / Kernet Truk (total 51) */
+    var nmHelper = ['Ujang Suryana', 'Iwan Falsafah', 'Bayu Anggara', 'Rian Pratama', 'Andi Permana', 'Eko Purnomo', 'Dimas Aditya', 'Galih Prakoso', 'Reza Mahendra', 'Yoga Saputra', 'Bagus Setiawan', 'Candra Wijaya', 'Dani Ramdani', 'Farhan Akbar', 'Gilang Ramadhan', 'Hafiz Maulana', 'Irvan Hakim', 'Kevin Sanjaya'];
+    nmHelper.forEach(function (nm, i) { out.push({ id: 'pos_hlp_' + i, nama: nm, gender: 'cowok', usia: 20 + (i % 10), divisi: 'Helper Distribusi', jabatan: 'Helper / Kernet Truk', tampilan: buatTampilanKantor(nm, 'cowok', 40 + i) }); });
+    /* 16 Staf Gudang & Logistik (total 67) */
+    var nmGudang = ['Anton Wijaya', 'Budi Santoso', 'Cecep Supriadi', 'Darmawan Putra', 'Edi Supono', 'Firman Utina', 'Guntur Bumi', 'Hasan Basri', 'Imam Bonjolito', 'Jajang Nurjaman', 'Kiki Amaliawan', 'Lutfi Halim', 'Maman Abdurrahman', 'Nugroho Adi', 'Oki Setiawan', 'Pandu Dewanata'];
+    nmGudang.forEach(function (nm, i) { out.push({ id: 'pos_gdg_' + i, nama: nm, gender: 'cowok', usia: 22 + (i % 13), divisi: 'Staf Gudang', jabatan: 'Staf Gudang & Muat', tampilan: buatTampilanKantor(nm, 'cowok', 60 + i) }); });
+    /* 10 Admin Faktur & Kasir Cewek (total 77) */
+    var nmAdmin = ['Putri Oktaviani', 'Dewi Sartika', 'Mega Utami', 'Novita Sari', 'Fitriani Nur', 'Intan Permatasari', 'Kartika Putri', 'Lia Ramadhani', 'Maya Estianty', 'Yuni Shara'];
+    nmAdmin.forEach(function (nm, i) { out.push({ id: 'pos_adm_' + i, nama: nm, gender: 'cewek', usia: 22 + (i % 8), divisi: 'Admin & Kasir', jabatan: i < 4 ? 'Kasir Closing POS' : 'Admin Faktur & Pita', tampilan: buatTampilanKantor(nm, 'cewek', 80 + i) }); });
+    /* 7 Security, Mekanik Truk & Umum (total 84 + 1 Pemain = 85 Karyawan!) */
+    var nmUmum = ['Pak Mahmud', 'Bang Tigor', 'Mas Wawan', 'Kang Deden', 'Bang Roy', 'Mas Sigit', 'Bu Sri Wahyuni'];
+    nmUmum.forEach(function (nm, i) {
+      var gdU = i === 6 ? 'cewek' : 'cowok';
+      var jbU = i < 3 ? 'Security Gerbang POS' : i < 5 ? 'Mekanik Armada Hino' : 'Staf Kebersihan & Dapur POS';
+      out.push({ id: 'pos_umm_' + i, nama: nm, gender: gdU, usia: 28 + (i % 15), divisi: 'Umum & Mekanik', jabatan: jbU, tampilan: buatTampilanKantor(nm, gdU, 95 + i) });
+    });
+    _cacheKaryawan84 = out;
+    return out;
+  }
+  function daftarKaryawanKantor(S) {
+    var gPem = (S && S.profil && S.profil.gender) || 'cowok';
+    var uPem = (S && g.KK_KAL && S.profil && S.profil.tglLahir) ? g.KK_KAL.usia(S.hari || 0, S.profil.tglLahir) : 24;
+    var pemainRow = {
+      id: 'pemain',
+      nama: (S && S.namaPemain) || 'Kamu',
+      gender: gPem,
+      usia: uPem,
+      divisi: 'Supir Distrik',
+      jabatan: 'Supir Truk Distrik (Kamu)',
+      adalahPemain: true,
+      tampilan: (S && S.profil && S.profil.tampilan) || null
+    };
+    return [pemainRow].concat(daftar84RekanKantor());
+  }
   function namaSa(kab, kec, idx) { return NAMA_SA[hashStr(kab + kec + idx) % NAMA_SA.length]; }
   function namaInap(kec) { return NAMA_PENGINAPAN[hashStr(kec) % NAMA_PENGINAPAN.length]; }
   function operatorSpbu(kec) { return NAMA_OPERATOR[hashStr('spbu' + kec) % NAMA_OPERATOR.length]; }
@@ -177,6 +298,13 @@
     if (!d.spbu) d.spbu = {};
     if (!d.truk) d.truk = { km: 0, bbm: 60 };
     if (d.truk.bbm == null) d.truk.bbm = 60;
+    /* P261 (Poin 7): Migrasi otomatis sales cowok lama ke Sales Cewek pilihan */
+    if (d.kru && (!d.kru.salesId || SALES_COWOK_LAMA[d.kru.sales] || d.kru.salesGender !== 'cewek')) {
+      var slsDef = cariSalesObj(d.kru.salesId || d.kru.sales);
+      d.kru.sales = slsDef.nama;
+      d.kru.salesId = slsDef.id;
+      d.kru.salesGender = 'cewek';
+    }
     return d;
   }
   function aktif(S) { return !!(S && S.distrib && S.distrib.aktif); }
@@ -418,6 +546,7 @@
     if (!p) return { ok: false, ket: 'Lowongan supir distrik hanya ada di Pontianak, Ketapang, Singkawang, dan Sintang. Pindah domisili ke salah satu kota itu dulu.' };
     if (S.karier && S.karier.id) return { ok: false, ket: 'Kamu masih terikat kerja kantor. Resign dulu.' };
     if (S.kerjaSupir && S.kerjaSupir.aktif) return { ok: false, ket: 'Kamu masih jadi supir ekspedisi. Resign dulu.' };
+    if (S.kerjaBus && S.kerjaBus.aktif) return { ok: false, ket: 'Kamu masih bekerja sebagai Supir Bus. Resign dulu.' };
     return { ok: true, pos: p, ket: '' };
   }
   function namaPos(p, P) { return (P.id === 'gg' ? p.nama : (p.status === 'AO' ? 'Kantor Cabang ' : 'Depo ') + p.nama.replace(/^(AO|POS) /, '')); }
@@ -432,10 +561,56 @@
     d.aktif = true; d.perusahaan = P.id; d.pos = p.id; d.distrik = ds.id; d.mulai = S.hari; d.mulaiKerja = senin; d.minggu = null; d.fase = null; d.hadir = {}; d.absen = []; d.lembur = null; d.utang = 0;
     d.izin = {}; d.cuti = 0; d.cutiNikah = 0; d.bawa = null; d.sakitMulai = null; d.klaimTawar = null; d.nikahDicatat = S.pekanPengantin ? S.pekanPengantin.mulaiHari : null;
     aturBpjs(S, true);
-    d.kru = { sales: NAMA_KRU.sales[acak(0, NAMA_KRU.sales.length - 1)], helper: NAMA_KRU.helper[acak(0, NAMA_KRU.helper.length - 1)] };
+    var slsAwal = daftarSalesCewek()[acak(0, SALES_CEWEK_LIST.length - 1)];
+    d.kru = { sales: slsAwal.nama, salesId: slsAwal.id, salesGender: 'cewek', helper: NAMA_KRU.helper[acak(0, NAMA_KRU.helper.length - 1)] };
     d.truk = { km: acak(40000, 160000), bbm: 60 };
     d.kuartal = null; kuartal(S); bulanIni(S);
-    return { ok: true, teks: '🚛 Diterima jadi supir distrik ' + P.nama + ' (' + P.induk + '), ' + namaPos(p, P) + ', ' + ds.nama + '. Truk: ' + P.truk.nama + '. Sales ' + d.kru.sales + ', helper ' + d.kru.helper + '. ' + (hariMulai != null ? 'Muat pertama ' + HARI_NAMA[imS.mulai] + ', ' + namaHari(hariMulai) + (hariMulai === S.hari ? ' (hari ini)' : '') + '. Datang ke POS pukul 06.00–12.00 untuk muat barang.' : 'Minggu pertama (' + namaHari(senin) + ') minggu kantor: ' + teksMinggu(S, imS)) + ' Gaji dibayar di hari kerja terakhir tiap bulan, BPJS Kesehatan Kelas 2 dan JHT ditanggung kantor.' };
+    return { ok: true, teks: '🚛 Diterima jadi supir distrik ' + P.nama + ' (' + P.induk + '), ' + namaPos(p, P) + ', ' + ds.nama + '. Total karyawan kantor: 85 orang termasuk kamu. Truk: ' + P.truk.nama + '. Sales pendamping: ' + d.kru.sales + ' (cewek · bisa kamu atur/ganti di menu kantor), helper: ' + d.kru.helper + '. ' + (hariMulai != null ? 'Muat pertama ' + HARI_NAMA[imS.mulai] + ', ' + namaHari(hariMulai) + (hariMulai === S.hari ? ' (hari ini)' : '') + '. Datang ke POS pukul 06.00–12.00 untuk muat barang.' : 'Minggu pertama (' + namaHari(senin) + ') minggu kantor: ' + teksMinggu(S, imS)) + ' Gaji dibayar di hari kerja terakhir tiap bulan, BPJS Kesehatan Kelas 2 dan JHT ditanggung kantor.' };
+  }
+  function pilihSales(S, salesId) {
+    var d = D(S);
+    if (!d.aktif) return 'Kamu belum bekerja sebagai supir distrik.';
+    if (S.transit) return 'Tidak bisa mengganti sales saat kendaraan sedang berjalan.';
+    if (dinas(S) && !diPos(S)) return 'Pergantian Sales pendamping hanya bisa diatur saat berada di kantor POS / sebelum berangkat dinas luar kota.';
+    var sls = cariSalesObj(salesId);
+    if (!sls) return 'Data sales tidak ditemukan.';
+    d.kru = d.kru || { helper: 'Ujang' };
+    d.kru.sales = sls.nama;
+    d.kru.salesId = sls.id;
+    d.kru.salesGender = 'cewek';
+    return { ok: true, sales: sls, teks: '👩 Sales pendamping trukmu berhasil diatur ke ' + sls.nama + ' (' + sls.usia + ' thn · ' + sls.gaya + ')!' };
+  }
+  function kenalanKaryawanPos(S, karId) {
+    var d = D(S);
+    if (!d.aktif) return 'Kamu belum bekerja di kantor POS.';
+    var kr = daftarKaryawanKantor(S).filter(function (x) { return x.id === karId && !x.adalahPemain; })[0];
+    if (!kr) return 'Karyawan tidak ditemukan.';
+    S.teman = S.teman || [];
+    var sdh = S.teman.filter(function (t) { return t.id === ('pos_' + kr.id) || t.nama.toLowerCase() === kr.nama.toLowerCase(); })[0];
+    if (sdh) {
+      sdh.hubungan = Math.min(100, (sdh.hubungan || 45) + 6);
+      return { ok: true, teman: sdh, teks: '💬 Kamu ngobrol akrab dengan rekan sekantor ' + kr.nama + ' (' + kr.jabatan + '). Hubungan naik jadi ' + Math.round(sdh.hubungan) + '%!' };
+    }
+    var thnLahir = (g.KK_KAL ? g.KK_KAL.tgl(S.hari || 0).y : 2020) - (kr.usia || 24);
+    var tBaru = {
+      id: 'pos_' + kr.id,
+      npcId: 'pos_' + kr.id,
+      nama: kr.nama,
+      gender: kr.gender,
+      tglLahir: thnLahir + '-06-15',
+      peran: 'teman',
+      kerja: kr.jabatan + ' (' + PK(S).singkat + ')',
+      hubungan: 52,
+      perasaan: 25,
+      hb: 15,
+      hbSkill: kr.hbSkill || (45 + (hashStr(kr.nama) % 45)),
+      kabId: d.pos || S.kota,
+      kecId: (posKu(S) && posKu(S).kec) || '',
+      tampilan: JSON.parse(JSON.stringify(kr.tampilan || {})),
+      _wajahEditUser: true
+    };
+    S.teman.unshift(tBaru);
+    return { ok: true, teman: tBaru, teks: '🤝 ' + kr.nama + ' (' + kr.jabatan + ') ditambahkan ke kontak Temanmu! Kalian bisa lanjut chat, jalan bareng, atau collab.' };
   }
   function namaHari(n) { var t = KAL().tgl(n), B = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']; return t.d + ' ' + B[t.m - 1] + ' ' + t.y; }
   function resign(S) {
@@ -1047,20 +1222,37 @@
     x.hubungan = Math.min(100, (x.hubungan || 0) + 3);
     return { ok: true, teks: '💌 ' + x.nama + ' datang ke kamarmu di ' + namaKec(k.kab, k.kec) + '. Dia pulang sebelum subuh.' };
   }
-  /* teman HB dari kru truk (sales atau helper); catatan hubungan disimpan per orang */
+  /* teman HB dari kru truk (sales cewek atau helper cowok); catatan hubungan disimpan per orang */
   function kruPartner(S, key) {
     var d = D(S); if (!d.aktif || !d.kru) return null;
     var nm = key === 'sales' ? d.kru.sales : key === 'helper' ? d.kru.helper : null; if (!nm) return null;
+    var slsObj = key === 'sales' ? cariSalesObj(d.kru.salesId || nm) : null;
+    var gKru = key === 'sales' ? 'cewek' : 'cowok';
     d.kruRel = d.kruRel || {}; var r = d.kruRel[key];
-    if (!r || r.nama !== nm) r = d.kruRel[key] = { nama: nm, gender: 'cowok', hb: 0, perasaan: 40, hubungan: 50, kru: true, tampilan: null };
+    if (!r || r.nama !== nm || r.gender !== gKru) {
+      r = d.kruRel[key] = {
+        id: slsObj ? slsObj.id : ('kru_' + key),
+        nama: nm,
+        gender: gKru,
+        usia: slsObj ? slsObj.usia : 25,
+        hb: 35,
+        hbSkill: slsObj ? slsObj.hbSkill : 60,
+        perasaan: 45,
+        hubungan: 58,
+        kru: true,
+        tampilan: slsObj ? slsObj.tampilan : buatTampilanKantor(nm, 'cowok', 41)
+      };
+    }
     return r;
   }
-  /* yang boleh diajak join: teman setempat selain tamu utama, sales, dan helper (lawan jenis saja, jam 14.00–23.00) */
+  /* yang boleh diajak join: teman setempat selain tamu utama, sales (cewek), dan helper (cowok) (lawan jenis saja, jam 14.00–23.00) */
   function daftarJoinKamar(S) {
     var d = D(S), out = [], tm = tamuKamar(S), gP = (S.profil && S.profil.gender) || 'cowok', m = mnt(S);
     if (!kamarAktif(S) || !tm) return out;
     daftarTamuKamar(S).forEach(function (c) { if (c.id !== tm.id) out.push({ kode: 'teman:' + c.id, nama: c.nama, ket: 'teman setempat', err: c.err }); });
-    [['sales', d.kru.sales], ['helper', d.kru.helper]].forEach(function (x) { out.push({ kode: 'crew:' + x[0], nama: x[1], ket: x[0], err: gP === 'cowok' ? x[1] + ' bukan lawan jenis' : null }); });
+    [['sales', d.kru.sales, 'cewek'], ['helper', d.kru.helper, 'cowok']].forEach(function (x) {
+      out.push({ kode: 'crew:' + x[0], nama: x[1], ket: x[0] + ' (' + x[2] + ')', err: gP === x[2] ? x[1] + ' bukan lawan jenis' : null });
+    });
     if (m < 14 * 60 || m >= 23 * 60) out.forEach(function (o) { if (!o.err) o.err = 'Hanya antara 14.00 dan 23.00'; });
     return out;
   }
@@ -1351,7 +1543,8 @@
     var d = D(S), w = minggu(S), f = d.fase, P = PK(S), an = f && f.jenis !== 'kantor' ? { jenis: f.jenis === 'muatAo' ? 'muat' : f.jenis === 'bongkarPos' ? 'bongkar' : f.jenis, u: Math.max(0, Math.min(1, 1 - f.sisa / f.total)) } : null;
     var trukKotor = (d.truk && d.truk.kotor) || 0, trukJK = (d.truk && d.truk.jenisKotor) || '';
     if (f && f.jenis === 'cuci' && an) trukKotor = Math.max(0, trukKotor * (1 - an.u));
-    var kru = [d.kru.sales + ' (Sales)', d.kru.helper + ' (Helper)'], dasar = { truk: true, unitId: P.truk.id, kotor: trukKotor, jenisKotor: trukJK, kru: kru, anim: an, perusahaan: P.nama, label: P.induk };
+    var slsAdg = cariSalesObj(d.kru.salesId || d.kru.sales);
+    var kru = [d.kru.sales + ' (Sales)', d.kru.helper + ' (Helper)'], dasar = { truk: true, unitId: P.truk.id, kotor: trukKotor, jenisKotor: trukJK, kru: kru, kruGender: ['cewek', 'cowok'], kruTampilan: [slsAdg ? slsAdg.tampilan : null, null], anim: an, perusahaan: P.nama, label: P.induk };
     function o(x) { for (var k in dasar) if (x[k] === undefined) x[k] = dasar[k]; return x; }
     if (f && f.jenis === 'cuci') return o({ mode: 'cuci', nama: 'Pencucian Truk ' + ((lokPemain(S) || {}).kecNama || 'Distrik'), sub: (f.cuci && f.cuci.ramai ? 'Antre ramai · ' : '') + 'Steam & cuci boks, kabin, dan kolong truk sampai bersih mengkilap...' });
     if (f && f.jenis === 'isi') return o({ mode: 'spbu', nama: 'SPBU ' + ((lokPemain(S) || {}).kecNama || ''), sub: 'Mengisi Bio Solar... dilayani ' + operatorSpbu(f.isi.kec), operator: operatorSpbu(f.isi.kec) });
@@ -1381,6 +1574,7 @@
     cekKePos: cekKePos, masukPos: masukPos, masukKamar: masukKamar, keluarKamar: keluarKamar, kamarAktif: kamarAktif, kruPartner: kruPartner, daftarJoinKamar: daftarJoinKamar, tamuKamar: tamuKamar, daftarTamuKamar: daftarTamuKamar, undangTamu: undangTamu, pulangkanTamuKamar: pulangkanTamuKamar, titikPos: titikPos, diPos: diPos, diAo: diAo, bersamaTruk: bersamaTruk, letakTruk: letakTruk, hariKeMinggu: hariKeMinggu, inapHari: inapHari, daftarInap: daftarInap, titikInap: titikInap, namaInap: namaInap, namaKec: namaKec,
     stopSisa: stopSisa, stopIni: stopIni, mulaiMuat: mulaiMuat, mulaiBongkar: mulaiBongkar, wajibCuciTruk: wajibCuciTruk, mulaiCuciTruk: mulaiCuciTruk, selesaiCuciTruk: selesaiCuciTruk, bolehClosing: bolehClosing, mulaiClosing: mulaiClosing, muatAwal: muatAwal, mulaiMuatAo: mulaiMuatAo, mulaiBongkarPos: mulaiBongkarPos, jawabLembur: jawabLembur,
     infoSpbu: infoSpbu, literKe: literKe, mulaiIsi: mulaiIsi, traktir: traktir, cekJalan: cekJalan, jalan: jalan, rencanaJalan: rencanaJalan, tiba: tiba, cekTidur: cekTidur, bayarHotel: bayarHotel, HOTEL: HOTEL, nilai: nilai,
-    terkunci: terkunci, kunciPulang: kunciPulang, gantiHari: gantiHari, adegan: adegan, fase: fase, selesaiFase: selesaiFase, spAktif: spAktif, hariKerja: function (S, n) { return aktif(S) ? hariKerja(S, n) : hariKerjaP(PERUSAHAAN[0], n); }, dow: dow, seninDari: seninDari, namaHari: namaHari, jamTeks: jamTeks, bulanIni: bulanIni, dalamKota: dalamKota, infoKuartal: infoKuartal, targetMingguPos: targetMingguPos, posAo: posAo
+    terkunci: terkunci, kunciPulang: kunciPulang, gantiHari: gantiHari, adegan: adegan, fase: fase, selesaiFase: selesaiFase, spAktif: spAktif, hariKerja: function (S, n) { return aktif(S) ? hariKerja(S, n) : hariKerjaP(PERUSAHAAN[0], n); }, dow: dow, seninDari: seninDari, namaHari: namaHari, jamTeks: jamTeks, bulanIni: bulanIni, dalamKota: dalamKota, infoKuartal: infoKuartal, targetMingguPos: targetMingguPos, posAo: posAo,
+    daftarSalesCewek: daftarSalesCewek, pilihSales: pilihSales, daftarKaryawanKantor: daftarKaryawanKantor, kenalanKaryawanPos: kenalanKaryawanPos, cariSalesObj: cariSalesObj
   };
 })(window);

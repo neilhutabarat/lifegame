@@ -423,13 +423,18 @@
     };
   }
 
+  function gantiHari(S) {
+    var pesan = cekGajian(S);
+    return pesan ? [pesan] : [];
+  }
+
   g.KK_KERJA_BUS = {
     PERUSAHAAN: PERUSAHAAN, PANGKAT: PANGKAT, BIAYA_SIM_B2: BIAYA_SIM_B2,
     siapkan: siapkan, aktif: aktif, poAktif: poAktif, cariPO: cariPO, pangkat: pangkat, armadaAktif: armadaAktif,
     buatSimB2: buatSimB2, lamar: lamar, resign: resign,
     mulaiPreTrip: mulaiPreTrip, mulaiCuciBus: mulaiCuciBus, isiSolarPool: isiSolarPool,
     mulaiBoarding: mulaiBoarding, berangkatTrayek: berangkatTrayek, tibaTransitBus: tibaTransitBus,
-    mulaiIstirahatRm: mulaiIstirahatRm, selesaiFase: selesaiFase, cekGajian: cekGajian, adegan: adegan,
+    mulaiIstirahatRm: mulaiIstirahatRm, selesaiFase: selesaiFase, cekGajian: cekGajian, gantiHari: gantiHari, adegan: adegan,
     fase: function (S) { return S && S.kerjaBus && S.kerjaBus.fase ? S.kerjaBus.fase : null; },
     nilai: nilai
   };

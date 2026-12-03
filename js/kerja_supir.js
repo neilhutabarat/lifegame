@@ -55,6 +55,8 @@
     var k = K(S);
     if (k.aktif) return 'Kamu sudah bekerja sebagai supir ekspedisi.';
     if (S.distrib && S.distrib.aktif) return 'Kamu masih bekerja sebagai supir distrik distributor. Resign dulu.';
+    if (S.kerjaBus && S.kerjaBus.aktif) return 'Kamu masih bekerja sebagai Supir Bus. Resign dulu.';
+    if (S.karier && S.karier.id) return 'Kamu masih terikat kerja kantor. Resign dulu.';
     var kota = S.kota, u = UNIT[acak(0, UNIT.length - 1)];
     k.aktif = true; k.kota = kota; k.mulai = S.hari; k.hadir = 0; k.bolosHari = []; k.tegurHari = []; k.posisi = null; k.orders = null;
     k.hariIni = { masuk: -1, rit: 0, antar: 0, dibayar: false, potong: 0, premi: 0, lembur: false };
@@ -77,6 +79,7 @@
   /* alasan kendaraan atau waktu pemain terkunci, null bila bebas */
   function terkunci(S) {
     var dk = g.KK_DISTRIBUTOR && g.KK_DISTRIBUTOR.terkunci(S); if (dk) return dk; /* P201: dinas distributor ikut mengunci ojol, kedai, dan kendaraan pribadi */
+    if (g.KK_KERJA_BUS && g.KK_KERJA_BUS.aktif(S) && S.kerjaBus && (S.kerjaBus.tripAktif || S.kerjaBus.fase)) return 'Kamu sedang bertugas membawa armada Bus (' + g.KK_KERJA_BUS.poAktif(S).singkat + ').';
     if (!aktif(S)) return null;
     var k = K(S);
     if (k.posisi) return 'Pikap bos masih di ' + namaKota(k.posisi) + '. Bawa pulang ke gudang dulu.';

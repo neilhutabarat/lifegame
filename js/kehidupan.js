@@ -613,6 +613,8 @@
     var kj = KARIER_TETAP.filter(function (x) { return x.id === id; })[0];
     if (!kj) return 'Lowongan tidak ditemukan.';
     if (S.distrib && S.distrib.aktif) return 'Kamu masih bekerja sebagai supir distrik distributor. Resign dulu sebelum melamar kerja kantor.';
+    if (S.kerjaBus && S.kerjaBus.aktif) return 'Kamu masih bekerja sebagai Supir Bus. Resign dulu sebelum melamar kerja kantor.';
+    if (S.kerjaSupir && S.kerjaSupir.aktif) return 'Kamu masih bekerja sebagai Supir Ekspedisi. Resign dulu sebelum melamar kerja kantor.';
     if (kj.syaratKedinasan && kj.syaratKedinasan.length) {
       var punyaKed = kj.syaratKedinasan.some(function (kid) { return S.profil.kedinasan && S.profil.kedinasan[kid]; });
       if (!punyaKed) return 'Butuh lulusan Sekolah Kedinasan (' + kj.syaratKedinasan.join(' / ') + ') untuk melamar ' + kj.nama + '. Daftar di tab 🎓 Kuliah & Kedinasan!';

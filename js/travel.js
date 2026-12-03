@@ -19,8 +19,7 @@
     if (!S.travel.total.km) S.travel.total.km = 0;
     if (!S.travel.supir) S.travel.supir = [];
     if (typeof S.travel.kas !== 'number' || isNaN(S.travel.kas)) S.travel.kas = 0;
-    if (typeof S.travel.kasTarget !== 'number' || S.travel.kasTarget < 1000000 || S.travel.kasTarget === 50000000) S.travel.kasTarget = KAS_MIN;
-    if (typeof S.travel.autoTopupKas !== 'boolean') S.travel.autoTopupKas = true;
+    S.travel.autoTopupKas = false; /* P261 (Poin 12): Auto top-up Kas Travel dihapus permanen — isi manual saja */
     if (!Array.isArray(S.travel.kasMutasi)) S.travel.kasMutasi = [];
     S.travel.supir.forEach(function (sp) {
       if (typeof sp.qrisSaldo !== 'number' || isNaN(sp.qrisSaldo)) sp.qrisSaldo = 0;
@@ -33,36 +32,23 @@
     sinkronMobilSupir(S);
     return S.travel;
   }
-  /* ---------- Kas Travel (khusus bensin, perawatan, tol, kapal, gaji supir; auto top-up dari bank jika < 5 juta) ---------- */
+  /* ---------- Kas Travel (khusus bensin, perawatan, tol, kapal, gaji supir; 100% manual tanpa auto top-up) ---------- */
   function catatKas(S, ket, jml, n) {
     var T = siapkan(S);
     T.kasMutasi.unshift({ n: n != null ? n : (S.hari || 0), ket: ket, jml: Math.round(jml) });
     if (T.kasMutasi.length > 50) T.kasMutasi.length = 50;
   }
-  function pastikanKasTravel(S, butuh, n) {
-    var T = siapkan(S);
-    if (!S.bank || typeof S.bank.saldo !== 'number') return 0;
-    if (T.autoTopupKas === false) return 0;
-    var target = Math.max(T.kasTarget || KAS_MIN, Math.round(butuh || 0));
-    if (T.kas >= target || S.bank.saldo <= 0) return 0;
-    var kurang = Math.min(Math.floor(S.bank.saldo), Math.ceil(target - T.kas));
-    if (kurang <= 0) return 0;
-    S.bank.saldo -= kurang;
-    M().catatBank(S, 'Auto top-up Kas Travel (jaga minimal ' + rp(T.kasTarget || KAS_MIN) + ')', -kurang, n);
-    T.kas += kurang;
-    catatKas(S, 'Auto transfer dari Bank' + (g.KK_UANG ? ' ' + g.KK_UANG.bankIni(S).nama : ''), kurang, n);
-    return kurang;
+  function pastikanKasTravel(S) {
+    if (S && S.travel) S.travel.autoTopupKas = false;
+    return 0;
   }
   function danaKas(S) {
     var T = siapkan(S);
-    var kas = Math.max(0, T.kas || 0);
-    var drBank = (T.autoTopupKas !== false && S.bank) ? Math.max(0, S.bank.saldo || 0) : 0;
-    return kas + drBank;
+    return Math.max(0, T.kas || 0);
   }
   function bayarKasTravel(S, jml, ket, n, fallbackDompet) {
     var T = siapkan(S);
     jml = Math.round(jml); if (jml <= 0) return 0;
-    pastikanKasTravel(S, jml, n);
     var sisa = jml;
     var dariKas = Math.min(Math.max(0, T.kas || 0), sisa);
     if (dariKas > 0) {
@@ -70,16 +56,10 @@
       catatKas(S, ket, -dariKas, n);
       sisa -= dariKas;
     }
-    if (sisa > 0 && S.bank && S.bank.saldo > 0) {
-      var dariBank = Math.min(Math.max(0, S.bank.saldo), sisa);
-      if (dariBank > 0) { S.bank.saldo -= dariBank; M().catatBank(S, ket, -dariBank, n); sisa -= dariBank; }
-    }
-    if (sisa > 0 && fallbackDompet !== false && S.uang && S.uang.dompet > 0) {
+    if (sisa > 0 && fallbackDompet === true && S.uang && S.uang.dompet > 0) {
       var d = Math.min(Math.max(0, S.uang.dompet || 0), sisa);
       S.uang.dompet -= d; sisa -= d;
     }
-    /* setelah dipotong, jika saldo Kas Travel turun di bawah batas minimum (Rp5jt), otomatis transfer lagi dari bank */
-    pastikanKasTravel(S, 0, n);
     return jml - sisa;
   }
   function isiKasTravel(S, jml) {
@@ -107,10 +87,8 @@
   }
   function toggleAutoKasTravel(S) {
     var T = siapkan(S);
-    T.autoTopupKas = !T.autoTopupKas;
-    var isiAuto = 0;
-    if (T.autoTopupKas) isiAuto = pastikanKasTravel(S, 0);
-    return { ok: true, aktif: T.autoTopupKas, teks: T.autoTopupKas ? ('Auto top-up Kas Travel (< ' + rp(T.kasTarget || KAS_MIN) + ') AKTIF.' + (isiAuto > 0 ? ' Otomatis isi ' + rp(isiAuto) + ' dari bank.' : '')) : 'Auto top-up Kas Travel dimatikan (isi manual dari bank).' };
+    T.autoTopupKas = false;
+    return { ok: true, aktif: false, teks: 'Auto top-up Kas Travel telah dihapus. Silakan isi Kas Travel secara manual.' };
   }
   function daftarMobilPenumpang(S) {
     var armada = S.armadaMobil || (S.mobil ? [S.mobil] : []);
@@ -317,10 +295,6 @@
   }
   function gantiHari(S, nLama, nBaru) {
     var T = siapkan(S), kabar = [];
-    if (S.mobil || (T.supir && T.supir.length)) {
-      var topupPagi = pastikanKasTravel(S, 0, nBaru);
-      if (topupPagi > 0) kabar.push('💼 Auto top-up Kas Travel ' + rp(topupPagi) + ' dari rekening bank (saldo dijaga minimal ' + rp(T.kasTarget || KAS_MIN) + ').');
-    }
     if (!T.supir || !T.supir.length) return kabar;
     var tB = g.KK_KAL.tgl(nBaru), gantiBulan = tB.d === 1;
     sinkronMobilSupir(S);
@@ -362,6 +336,10 @@
             var bbmRp = Math.round((j.km / Math.max(1, m.kml || 12)) * (M().hargaBbm(S, m.bbm || 'pertalite') || 10000) * tripHari);
             var tolRp = (j.tol || 0) * tripHari;
             var opsKas = bbmRp + tolRp;
+            if (opsKas > 0 && danaKas(S) < opsKas) {
+              kabar.push('⚠️ Supir ' + sp.nama + ' tidak bisa narik hari ini karena Saldo Kas Travel kurang untuk BBM/Tol (' + rp(opsKas) + '). Isi Kas Travel secara manual.');
+              continue;
+            }
             if (opsKas > 0) {
               bayarKasTravel(S, opsKas, 'BBM & Tol Supir ' + sp.nama + ' (' + m.nama + ' · ' + tripHari + '× ' + R.nama(tujuanId) + ')', nBaru, false);
             }

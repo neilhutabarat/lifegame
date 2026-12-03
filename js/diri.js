@@ -2676,10 +2676,17 @@
     var perubahan = [];
 
     /* 1. Keluar dalam keadaan miskin (aset cair habis untuk denda/biaya hukum & bisnis/pekerjaan lama tutup) */
-    if (S.bank) { S.bank.saldo = 0; S.bank.mutasi = S.bank.mutasi || []; S.bank.mutasi.unshift({ n: S.hari, ket: '⛓️ Sita denda & biaya perkara pidana penelantaran anak (' + thn + ' thn)', jml: 0 }); }
+    var ketVonis = alasan || 'Perkara Pidana';
+    if (S.bank) { S.bank.saldo = 0; S.bank.mutasi = S.bank.mutasi || []; S.bank.mutasi.unshift({ n: S.hari, ket: '⛓️ Sita denda & biaya perkara pidana (' + ketVonis + ' · ' + thn + ' thn)', jml: 0 }); }
     if (S.uang) { S.uang.dompet = 50000; S.uang.kecil = 0; S.uang.besar = 0; }
     if (S.rentalPs && S.rentalPs.aktif) { S.rentalPs.aktif = false; S.rentalPs.kas = 0; perubahan.push('🎮 Usaha Rental PS tutup permanen selama kamu di penjara.'); }
-    if (S.kerjaKarier && S.kerjaKarier.aktif) { S.kerjaKarier.aktif = false; perubahan.push('💼 Pekerjaan kantoranmu dihentikan (PHK) akibat vonis pidana.'); }
+    if (S.karier && S.karier.id) { S.karier.id = null; S.karier.hadirBulan = 0; perubahan.push('💼 Pekerjaan kantoranmu dihentikan (PHK) akibat vonis pidana.'); }
+    if (S.kerjaKarier && S.kerjaKarier.aktif) { S.kerjaKarier.aktif = false; }
+    if (S.distrib && S.distrib.aktif) { S.distrib.aktif = false; S.distrib.minggu = null; S.distrib.fase = null; S.distrib.dipos = false; perubahan.push('🚛 Kontrak Supir Distrik Distributor diputus akibat vonis pidana.'); }
+    if (S.kerjaSupir && S.kerjaSupir.aktif) { S.kerjaSupir.aktif = false; S.kerjaSupir.posisi = null; S.kerjaSupir.fase = null; perubahan.push('🚚 Pekerjaan Supir Ekspedisi dihentikan selama masa hukuman.'); }
+    if (S.kerjaBus && S.kerjaBus.aktif) { S.kerjaBus.aktif = false; S.kerjaBus.tripAktif = null; S.kerjaBus.fase = null; perubahan.push('🚌 Kontrak Supir Bus dihentikan akibat vonis pidana.'); }
+    if (S.onlyfans) { S.onlyfans.live = null; S.onlyfans.ancamanViral = null; }
+    S.transit = null; S.kerjaRun = null; S.aktAnim = null; S.hbRun = null;
     if (S.diri) { S.diri.posisi = 'kos'; S.diri.stamina = 65; S.diri.kenyang = 65; S.diri.minum = 65; S.diri.hb = 60; }
     S.tunggakanNafkahAnak = 0;
     S.bulanTanpaNafkah = 0;
