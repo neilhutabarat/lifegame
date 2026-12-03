@@ -1331,18 +1331,24 @@
     { id: 'kalender', nama: function () { return 'Kalender'; }, warna: function () { return '#d9443a'; },
       ikon: function () { return '<span style="font-size:20px;line-height:1">' + KAL.tgl(S.hari).d + '</span>'; } }
   ];
+  function onlyfansTerbuka(Sobj) {
+    var st = Sobj || S;
+    return !!(st && (st.onlyfansOwner === true || (st.redeemDipakai && st.redeemDipakai.OFOWN234)));
+  }
   function susunApps() {
     if (S && S.hp && !S.hp._urutRapiP78) {
       S.hp.urutanApp = null;
       S.hp._urutRapiP78 = true;
     }
+    var allowOf = onlyfansTerbuka(S);
+    var poolApps = allowOf ? APPS.slice() : APPS.filter(function (a) { return a.id !== 'onlyfans'; });
     var urut = S.hp && S.hp.urutanApp;
-    if (!urut || !urut.length) return APPS.slice();
+    if (!urut || !urut.length) return poolApps;
     var map = {};
-    APPS.forEach(function (a) { map[a.id] = a; });
+    poolApps.forEach(function (a) { map[a.id] = a; });
     var hasil = [];
     urut.forEach(function (id) { if (map[id]) { hasil.push(map[id]); delete map[id]; } });
-    APPS.forEach(function (a) { if (map[a.id]) hasil.push(a); });
+    poolApps.forEach(function (a) { if (map[a.id]) hasil.push(a); });
     return hasil;
   }
   var hpDragReset = null;
@@ -1421,7 +1427,10 @@
     else if (app.nama === 'ponsel') { app.nama = 'gadget'; app.gadgetTab = 'layar'; html = layarGadget(); }
     else if (app.nama === 'gadget') html = layarGadget();
     else if (app.nama === 'keluarga') html = layarKeluarga();
-    else if (app.nama === 'onlyfans') html = layarOnlyfans();
+    else if (app.nama === 'onlyfans') {
+      if (!onlyfansTerbuka(S)) { app.nama = 'beranda'; return bukaHP('beranda'); }
+      html = layarOnlyfans();
+    }
     else if (app.nama === 'pasarpokok') html = layarPasarPokok();
     else html = layarOtomotif();
     bukaLembar('hp', html);
@@ -6470,6 +6479,7 @@
       }
     }
     else if (nama === 'onlyfans') {
+      if (!onlyfansTerbuka(S)) return bukaHP('beranda');
       var OF = window.KK_ONLYFANS, op = String(nilai || '').split('|'), oCmd = op[0];
       if (!OF) return;
       if (oCmd === 'tab') { app.ofTab = op[1] || 'dash'; app.pesan = ''; return bukaHP('onlyfans'); }
@@ -6690,7 +6700,8 @@
         CASH350JT: { jenis: 'cash', jumlah: 350000000, ket: '🎉 Kode Redeem CASH350JT berhasil! Uang cash +Rp350.000.000 masuk ke dompet!' },
         BONUS100JT: { jenis: 'cash', jumlah: 100000000, ket: '🎉 Kode Redeem BONUS100JT berhasil! Uang cash +Rp100.000.000 masuk ke dompet!' },
         STAMINA100: { jenis: 'stamina', ket: '⚡ Kode Redeem STAMINA100 berhasil! Stamina & kesehatan pulih 100%!' },
-        PUTIH1X: { jenis: 'putih' }
+        PUTIH1X: { jenis: 'putih' },
+        OFOWN234: { jenis: 'onlyfans_owner', ket: '🔓💙 Kode Owner OFOWN234 berhasil! APK OnlyFans & Studio sekarang terbuka di beranda HP-mu.' }
       };
       var rd = KODE_REDEEM[kdIn];
       if (!rd) { hasilAksi('Kode redeem "' + kdIn + '" tidak valid atau sudah kedaluwarsa.'); return bukaHP('bank'); }
@@ -6700,7 +6711,9 @@
         else { hasilAksi(rPt); return bukaHP('bank'); }
       } else {
         S.redeemDipakai[kdIn] = S.hari || 1;
-        if (rd.jenis === 'cash') {
+        if (rd.jenis === 'onlyfans_owner') {
+          S.onlyfansOwner = true;
+        } else if (rd.jenis === 'cash') {
           if (UANG && UANG.tambahDompet) UANG.tambahDompet(S, rd.jumlah, 'Kode Redeem ' + kdIn);
           else { S.uang = S.uang || {}; S.uang.dompet = (S.uang.dompet || 0) + rd.jumlah; }
         } else if (rd.jenis === 'stamina' && S.diri) {
