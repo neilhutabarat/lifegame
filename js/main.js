@@ -784,7 +784,7 @@
     var nLama = S.hari, kabar = UANG.gantiHari(S, S.hari, S.hari + 1);
     S.hari += 1; S.hariKe += 1; S.menit = lanjutDiJalan ? Math.max(0, S.menit - 1440) : (bangun || 360); if (S.travel) S.travel.hariIni = { trip: 0, bersih: 0 }; S.hariIni = JUAL.hariBaru(); JUAL.kosongkan(); S.laporanDilihat = false;
     if (SUARA) SUARA.suasana(suasanaMusik(S));
-    kabar = kabar.concat(MOTOR.gantiHari(S, nLama, S.hari), DUNIA.gantiHari(S, nLama, S.hari).filter(function (k) { return k.indexOf('Prakiraan cuaca') === 0; }), DIRI.gantiHari(S, nLama, S.hari), TEMAN.gantiHari ? TEMAN.gantiHari(S, nLama, S.hari) : [], MOBIL.gantiHari(S, nLama, S.hari), OJEK.gantiHari(S, nLama, S.hari, !!lanjutDiJalan), TRAVEL.gantiHari ? TRAVEL.gantiHari(S, nLama, S.hari) : [], window.KK_EKSPEDISI ? window.KK_EKSPEDISI.gantiHari(S, nLama, S.hari) : [], window.KK_DISTRIBUTOR ? window.KK_DISTRIBUTOR.gantiHari(S, nLama, S.hari) : [], window.KK_KERJA_SUPIR ? window.KK_KERJA_SUPIR.gantiHari(S, nLama, S.hari) : [], window.KK_KERJA_BUS && window.KK_KERJA_BUS.gantiHari ? window.KK_KERJA_BUS.gantiHari(S, nLama, S.hari) : [], window.KK_ONLYFANS && window.KK_ONLYFANS.gantiHari ? window.KK_ONLYFANS.gantiHari(S, nLama, S.hari) : [], PROPERTI.gantiHari(S, nLama, S.hari), HIDUP ? HIDUP.gantiHari(S, nLama, S.hari) : [], EKO ? EKO.gantiHari(S, nLama, S.hari) : [], REAL ? REAL.gantiHari(S, nLama, S.hari) : []);
+    kabar = kabar.concat(MOTOR.gantiHari(S, nLama, S.hari), DUNIA.gantiHari(S, nLama, S.hari).filter(function (k) { return k.indexOf('Prakiraan cuaca') === 0; }), DIRI.gantiHari(S, nLama, S.hari), TEMAN.gantiHari ? TEMAN.gantiHari(S, nLama, S.hari) : [], MOBIL.gantiHari(S, nLama, S.hari), OJEK.gantiHari(S, nLama, S.hari, !!lanjutDiJalan), TRAVEL.gantiHari ? TRAVEL.gantiHari(S, nLama, S.hari) : [], window.KK_EKSPEDISI ? window.KK_EKSPEDISI.gantiHari(S, nLama, S.hari) : [], window.KK_DISTRIBUTOR ? window.KK_DISTRIBUTOR.gantiHari(S, nLama, S.hari) : [], window.KK_KERJA_SUPIR ? window.KK_KERJA_SUPIR.gantiHari(S, nLama, S.hari) : [], window.KK_KERJA_BUS && window.KK_KERJA_BUS.gantiHari ? window.KK_KERJA_BUS.gantiHari(S, nLama, S.hari) : [], window.KK_ONLYFANS && window.KK_ONLYFANS.gantiHari ? window.KK_ONLYFANS.gantiHari(S, nLama, S.hari) : [], window.KK_PASIF_USD && window.KK_PASIF_USD.gantiHari ? window.KK_PASIF_USD.gantiHari(S, nLama, S.hari) : [], PROPERTI.gantiHari(S, nLama, S.hari), HIDUP ? HIDUP.gantiHari(S, nLama, S.hari) : [], EKO ? EKO.gantiHari(S, nLama, S.hari) : [], REAL ? REAL.gantiHari(S, nLama, S.hari) : []);
     S.motorSibukSampai = 0;
     if (KAL.tgl(S.hari).y !== S.tahunOmzet) { S.tahunOmzet = KAL.tgl(S.hari).y; S.omzetTahun = 0; }
     if (S.profil && S.profil.tglLahir) {
@@ -2047,6 +2047,49 @@
   }
 
   /* ---------- P78 (Poin 18): APK Bisnis & Investasi (Terpisah Rapi dalam App-in-App!) ---------- */
+  function layarPasifUsd() {
+    var PU = window.KK_PASIF_USD;
+    if (!PU) return kepalaSub('💵 Pasif Income USD', 'Modul belum siap', 'aksi:bisnisSub:');
+    var p = PU.siapkan(S), tab = app.pasifUsdTab || 'server';
+    var srv = p.server, st = p.studio;
+    var sld = Math.round((p.saldoUsd || 0) * 100) / 100;
+    var bersihIdr = Math.round(sld * (1 - PU.FEE_SWIFT) * PU.KURS_USD);
+    return kepalaSub('💵 Pasif Income USD ($1–$300/bln)', 'Modal tinggi · Hasil variatif cair tiap ganti bulan', 'aksi:bisnisSub:') + pesanApp() +
+      '<div class="kartu-hero" style="background:linear-gradient(135deg,#0c4a6e,#0369a1)"><small>Saldo Pasif USD · Potongan SWIFT 5%</small>' +
+      '<b>$' + sld.toFixed(2) + ' → Cair ±' + rupiah(bersihIdr) + '</b>' +
+      '<small>Server: ' + (srv ? (esc(srv.nama) + ' (' + Math.round(srv.sehat || 100) + '%)') : 'Belum ada') + ' · Karya Royalti: ' + p.karya.length + (st ? ('/' + st.maksKarya) : '/0') + '</small>' +
+      '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol pilih" style="background:#fff;color:#0c4a6e" data-aksi="pasifUsd:tarik"' + (sld < 1 ? ' disabled' : '') + '>💸 Cairkan ke Bank (−5% SWIFT)</button></div></div>' +
+      '<div class="seg-tab">' +
+      '<button type="button" class="' + (tab === 'server' ? 'pilih' : '') + '" data-aksi="pasifUsd:tab|server">🖥️ Sewa Server Cloud</button>' +
+      '<button type="button" class="' + (tab === 'royalti' ? 'pilih' : '') + '" data-aksi="pasifUsd:tab|royalti">🎵 Royalti Musik &amp; E-Book</button>' +
+      '</div>' +
+      (tab === 'server'
+        ? (srv ? '<div class="kartu-item" style="border:1.5px solid #0284c7;margin-bottom:8px"><div><div class="ki-top"><span class="ki-tag milik">' + (srv.aktif ? 'Online ✓' : 'Mati') + '</span><span class="ki-tag">Sehat ' + Math.round(srv.sehat || 100) + '%</span>' + (srv.ups ? '<span class="ki-tag milik">UPS ✓</span>' : '') + '</div><b>' + esc(srv.nama) + '</b><small>Total hasil sepanjang waktu: $' + (srv.totalUsd || 0).toFixed(2) + '</small><div class="chip-baris" style="margin-top:6px">' +
+            ((srv.sehat || 100) < 95 ? '<button type="button" class="chip-tombol pilih" data-aksi="pasifUsd:rawatServer">🔧 Maintenance (Rp650rb)</button>' : '') +
+            (!srv.ups ? '<button type="button" class="chip-tombol" data-aksi="pasifUsd:beliUps">🔋 Pasang UPS &amp; Cooling (Rp18jt)</button>' : '') +
+            '</div></div></div>' : '') +
+          '<h3 class="subjudul">🖥️ Paket Infrastruktur Server Cloud</h3><div class="grid-2">' + PU.SERVER_TIERS.map(function (t) {
+            var milik = srv && srv.id === t.id;
+            return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag' + (milik ? ' milik' : '') + '">' + t.ikon + ' $' + t.minUsd + '–$' + t.maxUsd + '/bln</span><span class="ki-tag">Listrik ' + rupiahPendek(t.listrikBln) + '/bln</span></div>' +
+              '<b>' + esc(t.nama) + '</b><small>' + esc(t.ket) + '</small><div class="ki-harga">' + rupiahPendek(t.modal) + '</div></div>' +
+              '<div class="ki-aksi">' + (milik ? '<small>Aktif ✓</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="pasifUsd:beliServer|' + t.id + '">Investasi</button>') + '</div></div>';
+          }).join('') + '</div>'
+        : '<h3 class="subjudul">🎧 1. Investasi Setup Studio Produksi</h3><div class="grid-2">' + PU.STUDIO_TIERS.map(function (sT) {
+            var milik = st && st.id === sT.id;
+            return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag' + (milik ? ' milik' : '') + '">' + sT.ikon + ' Maks ' + sT.maksKarya + ' Karya</span></div><b>' + esc(sT.nama) + '</b><small>' + esc(sT.ket) + '</small><div class="ki-harga">' + rupiahPendek(sT.modal) + '</div></div>' +
+              '<div class="ki-aksi">' + (milik ? '<small>Dimiliki ✓</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="pasifUsd:beliStudio|' + sT.id + '">Beli Studio</button>') + '</div></div>';
+          }).join('') + '</div>' +
+          '<h3 class="subjudul">🎵 2. Rilis Album Lo-Fi &amp; E-Book Global (Spotify / Amazon KDP)</h3><div class="grid-2">' + PU.KATALOG_KARYA.map(function (k) {
+            var rls = p.karya.filter(function (x) { return x.id === k.id; })[0];
+            return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag' + (rls ? ' milik' : '') + '">' + k.ikon + ' ' + esc(k.jenis) + '</span><span class="ki-tag">$' + k.minUsd + '–$' + k.maxUsd + '/bln</span></div>' +
+              '<b>' + esc(k.nama) + '</b><small>' + (rls ? ('Total royalti: $' + (rls.totalUsd || 0).toFixed(2) + (rls.boostBln ? ' · 📢 Iklan Aktif' : '')) : esc(k.ket)) + '</small>' +
+              '<div class="ki-harga">' + (rls ? 'Sudah Rilis ✓' : ('Biaya ' + rupiahPendek(k.biaya))) + '</div></div>' +
+              '<div class="ki-aksi">' + (rls ? (!rls.boostBln ? '<button type="button" class="chip-tombol" data-aksi="pasifUsd:promoKarya|' + k.id + '">📢 Iklan $25</button>' : '<small>Boost ✓</small>') : '<button type="button" class="chip-tombol pilih" data-aksi="pasifUsd:rilisKarya|' + k.id + '"' + (!st ? ' disabled' : '') + '>' + (st ? 'Rilis' : 'Butuh Studio') + '</button>') + '</div></div>';
+          }).join('') + '</div>') +
+      (p.riwayat.length ? '<h3 class="subjudul">📊 Laporan Bulanan Pasif USD</h3><ul class="daftar">' + p.riwayat.slice(0, 6).map(function (rw) {
+        return '<li><span><b>' + namaTanggal(rw.hari) + '</b><small>' + esc(rw.ket) + (rw.listrikRp ? (' · Listrik −' + rupiahPendek(rw.listrikRp)) : '') + '</small></span><b style="color:#0369a1">+$' + Number(rw.totalUsd || 0).toFixed(2) + '</b></li>';
+      }).join('') + '</ul>' : '');
+  }
   function layarBisnis() {
     HIDUP.siapkan(S);
     if (EKO) EKO.siapkan(S);
@@ -2112,6 +2155,7 @@
     }
     if (sub === 'rentalps') return layarRentalPs('aksi:bisnisSub:');
     if (sub === 'sewa') return layarRental('aksi:bisnisSub:');
+    if (sub === 'pasifusd') return layarPasifUsd();
     if (sub === 'kosan' && EKO) {
       var ek = S.eko;
       var ks = ek.kosan && EKO.pastikanKosan ? EKO.pastikanKosan(ek.kosan) : ek.kosan;
@@ -2208,6 +2252,7 @@
       kartuSubApk({ aksi: 'bisnisSub:invest', warna: '#15803d', ikon: '📈', nama: 'Saham & Emas', sub: 'IHSG · Antam · Deposito' }) +
       kartuSubApk({ aksi: 'bisnisSub:kripto', warna: '#d97706', ikon: '🪙', nama: 'Pasar Kripto', sub: 'BTC · ETH · SOL · USDT' }) +
       kartuSubApk({ aksi: 'bisnisSub:kavling', warna: '#9333ea', ikon: '🗺️', nama: 'Kavling Proyek', sub: 'Tanah Tol & Bandara' }) +
+      kartuSubApk({ aksi: 'bisnisSub:pasifusd', warna: '#0369a1', ikon: '💵', nama: 'Server & Royalti USD', sub: 'Pasif $1–$300/bln' }) +
       '</div>';
   }
   function layarSuratKonten(backTarget) {
@@ -6035,6 +6080,20 @@
     else if (nama === 'kesehatanSub') { app.kesehatanSub = nilai; app.pesan = ''; }
     else if (nama === 'karierSub') { app.karierSub = nilai; app.pesan = ''; }
     else if (nama === 'bisnisSub') { app.bisnisSub = nilai; app.pesan = ''; }
+    else if (nama === 'pasifUsd') {
+      var PU = window.KK_PASIF_USD, ppu = String(nilai || '').split('|'), cmdP = ppu[0], argP = ppu[1] || '';
+      if (!PU) return;
+      if (cmdP === 'tab') { app.pasifUsdTab = argP || 'server'; app.pesan = ''; return bukaHP('bisnis'); }
+      var rPu = cmdP === 'beliServer' ? PU.beliServer(S, argP)
+        : cmdP === 'beliUps' ? PU.beliUpsServer(S)
+        : cmdP === 'rawatServer' ? PU.rawatServer(S)
+        : cmdP === 'beliStudio' ? PU.beliStudio(S, argP)
+        : cmdP === 'rilisKarya' ? PU.rilisKarya(S, argP)
+        : cmdP === 'promoKarya' ? PU.promosiKarya(S, argP)
+        : cmdP === 'tarik' ? PU.tarikUsd(S)
+        : 'Aksi tidak dikenal.';
+      hasilAksi(rPu && rPu.ok ? true : rPu, rPu && rPu.ok ? rPu.teks : '');
+    }
     else if (nama === 'mallSub') { app.mallSub = nilai; app.halFashion = 0; app.tokoCari = ''; app.cobaFashionId = ''; app.pesan = ''; }
     else if (nama === 'bukaTokoDariMall') { app.nama = 'toko'; app.tokoMenu = nilai || 'utama'; app.hpSub = ''; app.halRumah = 0; app.halTablap = 0; app.tokoCari = ''; app.pesan = ''; }
     else if (nama === 'mallAkt') {
