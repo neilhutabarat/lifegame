@@ -765,14 +765,17 @@
     cx.beginPath(); cx.arc(x + 19, dasar - 34, 3, -Math.PI / 2, Math.PI / 2); cx.stroke();
   }
 
-  /* lalu lintas jalan raya: motor (skutik, maxi, sport) & mobil (MPV, hatchback, SUV, pikap, sedan) melintas cepat */
-  function aturMotor(dt, m, kec) {
-    var ramai = m < 300 ? 0.2 : m < 420 ? 0.65 : m < 1260 ? 1.15 : 0.45;
+  /* lalu lintas jalan raya: motor (skutik, maxi, sport) & mobil (MPV, hatchback, SUV, pikap, sedan) melintas cepat — P274: kepadatan mengikuti kota (Jakarta jauh lebih padat!) */
+  function aturMotor(dt, m, kec, s) {
+    var profL = profilKotaVisual(s);
+    var padatKota = profL ? profL.padat : 1.0;
+    var maxPejalan = profL ? profL.maxPejalan : 6;
+    var ramai = (m < 300 ? 0.2 : m < 420 ? 0.65 : m < 1260 ? 1.15 : 0.45) * padatKota;
     anim.tMotor -= dt * Math.max(0.5, kec);
-    if (anim.tMotor <= 0) {
-      anim.tMotor = (1100 + Math.random() * 2200) / ramai;
+    if (anim.tMotor <= 0 && anim.motor.length < (profL && profL.metro ? 11 : 7)) {
+      anim.tMotor = (1100 + Math.random() * 2200) / Math.max(0.2, ramai);
       var kanan = Math.random() < 0.5;
-      var jadiMobil = Math.random() < 0.38;
+      var jadiMobil = Math.random() < (profL && profL.metro ? 0.52 : 0.38);
       if (jadiMobil) {
         var bentukList = ['mpv', 'hatch', 'suv', 'pikap', 'sedan'];
         var bentuk = bentukList[Math.floor(Math.random() * bentukList.length)];
@@ -793,9 +796,9 @@
     anim.motor = anim.motor.filter(function (mt) { return mt.x > -130 && mt.x < W + 130; });
     /* Animasi pejalan kaki lalu-lalang di trotoar/pinggir jalan (ramai siang, sepi tengah malam) */
     var jamP = ((m || 480) % 1440) / 60;
-    var ramaiP = (jamP >= 6 && jamP < 21) ? 1.15 : 0.25;
+    var ramaiP = ((jamP >= 6 && jamP < 21) ? 1.15 : 0.25) * Math.max(0.5, padatKota * 0.85);
     anim.tPejalan -= dt * Math.max(0.5, kec);
-    if (anim.tPejalan <= 0 && anim.pejalan.length < 6) {
+    if (anim.tPejalan <= 0 && anim.pejalan.length < maxPejalan) {
       anim.tPejalan = (1800 + Math.random() * 2600) / ramaiP;
       var keKanan = Math.random() < 0.5;
       anim.pejalan.push({
@@ -5363,8 +5366,233 @@
     var g3 = (t * 0.1) % 70; cx.fillStyle = '#e9e4d4'; for (var x1 = -70; x1 < W + 70; x1 += 70) cx.fillRect(x1 - g3, jalan + 64, 34, 3);
     if (gp > 0) { cx.fillStyle = 'rgba(10,18,45,' + (gp * 0.35).toFixed(3) + ')'; cx.fillRect(0, 0, W, H); }
   }
-  /* latar wilayah realistis: KOTA (ruko/gedung), KABUPATEN (pertokoan rendah & tugu/pepohonan), DESA (sawah, rumah kampung kayu & pohon kelapa/pisang) */
-  function gambarLatarWilayah(tier, m, dasar) {
+  /* P274: Profil visual khas ibukota & tiap ibukota provinsi agar animasi kota tidak flat/monoton */
+  function profilKotaVisual(s) {
+    var raw = String((s && (s.wilayahId || s.kota)) || '').toLowerCase();
+    var prov = String((s && s.provId) || '').toLowerCase();
+    var tier = (s && s.tierWilayah) || 'kota';
+    if (raw.indexOf('jakarta') >= 0 || prov.indexOf('jakarta') >= 0 || prov === 'dki' || raw === 'kep_seribu') {
+      return { id: 'jakarta', label: 'DKI Jakarta', padat: 2.25, maxPejalan: 11, metro: true };
+    }
+    if (raw.indexOf('singapura') >= 0 || raw === 'sg' || prov === 'singapura') {
+      return { id: 'singapura', label: 'Singapura', padat: 2.0, maxPejalan: 10, metro: true };
+    }
+    if (raw.indexOf('malaysia') >= 0 || raw.indexOf('kuala_lumpur') >= 0 || prov === 'malaysia') {
+      return { id: 'malaysia', label: 'Kuala Lumpur', padat: 1.85, maxPejalan: 9, metro: true };
+    }
+    if (raw.indexOf('brunei') >= 0 || raw.indexOf('bandar_seri') >= 0 || prov === 'brunei') {
+      return { id: 'brunei', label: 'Brunei', padat: 1.2, maxPejalan: 6, metro: false };
+    }
+    if (raw.indexOf('surabaya') >= 0 || raw.indexOf('sidoarjo') >= 0 || raw.indexOf('gresik') >= 0) {
+      return { id: 'surabaya', label: 'Surabaya', padat: 1.75, maxPejalan: 9, metro: true };
+    }
+    if (raw.indexOf('bandung') >= 0 || raw.indexOf('cimahi') >= 0 || raw.indexOf('bekasi') >= 0 || raw.indexOf('depok') >= 0 || raw.indexOf('bogor') >= 0) {
+      return { id: 'bandung', label: 'Bandung', padat: 1.6, maxPejalan: 8, metro: true };
+    }
+    if (raw.indexOf('semarang') >= 0 || raw.indexOf('surakarta') >= 0 || raw.indexOf('solo') >= 0) {
+      return { id: 'semarang', label: 'Semarang', padat: 1.45, maxPejalan: 8, metro: false };
+    }
+    if (raw.indexOf('yogyakarta') >= 0 || raw.indexOf('jogja') >= 0 || raw.indexOf('sleman') >= 0 || raw.indexOf('bantul') >= 0 || prov === 'diy') {
+      return { id: 'yogyakarta', label: 'Yogyakarta', padat: 1.45, maxPejalan: 8, metro: false };
+    }
+    if (raw.indexOf('serang') >= 0 || raw.indexOf('tangerang') >= 0 || raw.indexOf('cilegon') >= 0 || prov === 'banten') {
+      return { id: 'serang', label: 'Banten', padat: 1.55, maxPejalan: 8, metro: true };
+    }
+    if (raw.indexOf('pontianak') >= 0 || raw.indexOf('singkawang') >= 0) {
+      return { id: 'pontianak', label: 'Pontianak', padat: 1.35, maxPejalan: 7, metro: false };
+    }
+    if (raw.indexOf('samarinda') >= 0 || raw.indexOf('balikpapan') >= 0 || raw.indexOf('banjarmasin') >= 0 || raw.indexOf('palangkaraya') >= 0 || raw.indexOf('tanjung_selor') >= 0 || raw.indexOf('ikn') >= 0) {
+      return { id: 'kalimantan_ibukota', label: 'Ibukota Kalimantan', padat: 1.3, maxPejalan: 7, metro: false };
+    }
+    if (tier === 'desa') return { id: 'desa', label: 'Desa', padat: 0.45, maxPejalan: 3, metro: false };
+    if (tier === 'kabupaten') return { id: 'kabupaten', label: 'Kabupaten', padat: 0.8, maxPejalan: 5, metro: false };
+    return { id: 'kota_umum', label: 'Kota', padat: 1.15, maxPejalan: 6, metro: false };
+  }
+
+  /* Gambar gedung pencakar langit berjendela kaca + lampu penerbangan kedip */
+  function gedungTinggiKhas(x, dasar, w, h, warna, gp, t, gaya) {
+    var malam = gp > 0.35;
+    var gr = cx.createLinearGradient(x, dasar - h, x + w, dasar);
+    gr.addColorStop(0, malam ? geserHex(warna, -34) : warna);
+    gr.addColorStop(1, malam ? geserHex(warna, -54) : geserHex(warna, -24));
+    cx.fillStyle = gr;
+    cx.fillRect(x, dasar - h, w, h);
+    /* tepi bayangan 3D */
+    cx.fillStyle = 'rgba(15,23,42,0.22)';
+    cx.fillRect(x + w - Math.max(3, w * 0.16), dasar - h, Math.max(3, w * 0.16), h);
+    /* mahkota atap bervariasi */
+    if (gaya === 'spire') {
+      kotak(x + w * 0.2, dasar - h - 10, w * 0.6, 10, malam ? '#1e293b' : geserHex(warna, -15));
+      kotak(x + w * 0.5 - 1, dasar - h - 28, 2, 18, '#64748b');
+      if (Math.sin((t || 0) / 420 + x) > -0.2) bulat(x + w * 0.5, dasar - h - 29, 1.8, '#ef4444');
+    } else if (gaya === 'miring') {
+      poli([x, dasar - h, x + w, dasar - h - 14, x + w, dasar - h], malam ? '#1e293b' : geserHex(warna, -10));
+    } else if (gaya === 'led') {
+      kotak(x + 2, dasar - h + 6, w - 4, 14, malam ? '#0ea5e9' : '#0284c7');
+      if (malam) {
+        cx.fillStyle = 'rgba(56,189,248,0.22)';
+        cx.fillRect(x - 4, dasar - h + 2, w + 8, 22);
+      }
+    }
+    /* kisi jendela kaca */
+    var stepX = 5, stepY = 7;
+    for (var wy = dasar - h + (gaya === 'led' ? 24 : 8); wy < dasar - 14; wy += stepY) {
+      for (var wx = x + 3; wx < x + w - 5; wx += stepX) {
+        var nyalaJ = malam ? (acak(wx * 1.3 + wy * 0.9 + x) > 0.42) : true;
+        if (!nyalaJ) continue;
+        cx.fillStyle = malam
+          ? (acak(wx + wy) > 0.65 ? 'rgba(254,240,138,0.78)' : 'rgba(186,230,253,0.58)')
+          : 'rgba(224,242,254,0.34)';
+        cx.fillRect(wx, wy, 2.5, 3.6);
+      }
+    }
+  }
+
+  /* P274: Skyline & Landmark Khas Tiap Ibukota Provinsi */
+  function gambarSkylineKotaKhas(prof, m, dasar, t, offX) {
+    if (!prof || prof.id === 'desa' || prof.id === 'kabupaten') return;
+    var gp = gelap(m), malam = gp > 0.35, off = offX || 0;
+    var id = prof.id;
+    cx.save();
+    if (id === 'jakarta') {
+      /* 1. Lapisan belakang gedung pencakar langit SCBD / Sudirman-Thamrin sangat padat */
+      var bgTowers = [
+        [4, 28, 138, '#64748b', 'spire'], [30, 34, 178, '#475569', 'miring'], [62, 26, 152, '#5b6b7d', ''],
+        [86, 36, 198, '#3b5169', 'spire'], [120, 30, 162, '#64748b', 'led'], [182, 34, 188, '#475569', 'spire'],
+        [214, 28, 156, '#52657a', 'miring'], [240, 38, 206, '#334155', 'spire'], [276, 32, 168, '#5a6b7c', 'led'],
+        [306, 30, 148, '#64748b', ''], [332, 34, 174, '#475569', 'miring']
+      ];
+      for (var ji = 0; ji < bgTowers.length; ji++) {
+        var bt = bgTowers[ji];
+        var bx = ((bt[0] - off * 0.14) % (W + 40) + (W + 40)) % (W + 40) - 20;
+        gedungTinggiKhas(bx, dasar, bt[1], bt[2], bt[3], gp, t, bt[4]);
+      }
+      /* 2. Ikon Monas megah di tengah cakrawala Jakarta */
+      var mx = ((156 - off * 0.08) % (W + 60) + (W + 60)) % (W + 60) - 20;
+      ikonKota('jakarta', mx, dasar - 18, 1.08, gp);
+      if (malam) {
+        var grMon = cx.createRadialGradient(mx, dasar - 170, 2, mx, dasar - 170, 34);
+        grMon.addColorStop(0, 'rgba(251,191,36,0.52)'); grMon.addColorStop(1, 'rgba(251,191,36,0)');
+        cx.fillStyle = grMon; cx.beginPath(); cx.arc(mx, dasar - 170, 34, 0, Math.PI * 2); cx.fill();
+      }
+      /* 3. Jalur layang MRT / LRT Jakarta + kereta meluncur halus */
+      var yMrt = dasar - 96;
+      kotak(0, yMrt, W, 6, malam ? '#1e293b' : '#64748b');
+      kotak(0, yMrt + 5, W, 2.5, 'rgba(15,23,42,0.35)');
+      for (var tp = 18; tp < W; tp += 64) {
+        kotak(tp, yMrt + 6, 7, 46, malam ? '#1f2937' : '#7b8794');
+      }
+      var txMrt = (((t || 0) * 0.055) % (W + 170)) - 130;
+      kotakBulat(txMrt, yMrt - 9, 112, 9, 3, '#f8fafc');
+      kotak(txMrt + 2, yMrt - 4, 108, 2.2, '#0284c7');
+      for (var jm = 0; jm < 8; jm++) kotak(txMrt + 7 + jm * 13, yMrt - 7.5, 8, 3, malam ? '#fde047' : '#38bdf8');
+      if (malam) {
+        var grHead = cx.createLinearGradient(txMrt + 112, yMrt - 5, txMrt + 144, yMrt - 5);
+        grHead.addColorStop(0, 'rgba(254,240,138,0.55)'); grHead.addColorStop(1, 'rgba(254,240,138,0)');
+        cx.fillStyle = grHead; cx.fillRect(txMrt + 112, yMrt - 9, 32, 8);
+      }
+    } else if (id === 'bandung') {
+      /* Pegunungan Bandung Utara (Tangkuban Parahu) + Gedung Sate + gedung sejuk Art Deco */
+      bukitLatar(dasar - 36, 98, malam ? '#1e2f3d' : '#5f8a8b', off * 0.06, 110, 2);
+      bukitLatar(dasar - 18, 62, malam ? '#1c382c' : '#4d8263', off * 0.12, 78, 5);
+      gedungTinggiKhas(24, dasar - 10, 30, 102, '#7c8b99', gp, t, '');
+      gedungTinggiKhas(298, dasar - 10, 32, 112, '#6b7e91', gp, t, 'miring');
+      ikonKota('bandung', 178, dasar - 14, 1.15, gp);
+    } else if (id === 'semarang') {
+      /* Lawang Sewu ikonik + siluet gedung bisnis Simpang Lima & Menara MAJT */
+      bukitLatar(dasar - 16, 48, malam ? '#213142' : '#7a95a8', off * 0.08, 100, 3);
+      gedungTinggiKhas(18, dasar - 8, 32, 118, '#64748b', gp, t, 'spire');
+      gedungTinggiKhas(296, dasar - 8, 34, 128, '#53687e', gp, t, '');
+      ikonKota('semarang', 176, dasar - 12, 1.15, gp);
+    } else if (id === 'yogyakarta') {
+      /* Gunung Merapi berasap tipis di kejauhan + Tugu Jogja Golong Gilig + atap Joglo */
+      poli([20, dasar - 12, 118, dasar - 134, 134, dasar - 138, 152, dasar - 132, 248, dasar - 12], malam ? '#243447' : '#6f8ea1');
+      bulat(134, dasar - 148 + Math.sin((t || 0) / 1400) * 3, 10, 'rgba(241,245,249,0.55)');
+      bulat(146, dasar - 158 + Math.cos((t || 0) / 1600) * 3, 13, 'rgba(241,245,249,0.35)');
+      ikonKota('yogyakarta', 268, dasar - 12, 1.05, gp);
+      /* Siluet pendopo Joglo */
+      kotak(42, dasar - 46, 56, 28, '#8d5d3b');
+      poli([32, dasar - 46, 70, dasar - 78, 108, dasar - 46], '#6e3a24');
+    } else if (id === 'surabaya') {
+      /* Jembatan Suramadu di cakrawala + Tugu Pahlawan + gedung pencakar langit Tunjungan */
+      cx.strokeStyle = malam ? '#94a3b8' : '#cbd5e1'; cx.lineWidth = 1.6;
+      kotak(18, dasar - 52, 136, 4, malam ? '#334155' : '#94a3b8');
+      [54, 118].forEach(function (pxS) {
+        kotak(pxS - 3, dasar - 112, 6, 64, malam ? '#475569' : '#e2e8f0');
+        cx.beginPath();
+        cx.moveTo(pxS, dasar - 108); cx.lineTo(pxS - 32, dasar - 52);
+        cx.moveTo(pxS, dasar - 108); cx.lineTo(pxS + 32, dasar - 52);
+        cx.stroke();
+      });
+      gedungTinggiKhas(244, dasar - 8, 34, 156, '#475569', gp, t, 'spire');
+      gedungTinggiKhas(282, dasar - 8, 32, 136, '#5b6c80', gp, t, 'led');
+      gedungTinggiKhas(318, dasar - 8, 34, 168, '#334155', gp, t, 'miring');
+      ikonKota('surabaya', 194, dasar - 10, 1.02, gp);
+    } else if (id === 'serang') {
+      /* Menara Masjid Agung Banten putih khas + gedung modern Tangerang/Banten */
+      gedungTinggiKhas(26, dasar - 8, 34, 138, '#53687e', gp, t, 'miring');
+      gedungTinggiKhas(66, dasar - 8, 30, 118, '#64748b', gp, t, '');
+      /* Menara Banten bertingkat */
+      var bxM = 204;
+      kotak(bxM - 16, dasar - 44, 32, 34, '#f1efe8');
+      kotak(bxM - 11, dasar - 96, 22, 54, '#f8f6f0');
+      kotak(bxM - 15, dasar - 102, 30, 6, '#e2dfd5');
+      kotak(bxM - 8, dasar - 126, 16, 24, '#f8f6f0');
+      poli([bxM - 12, dasar - 126, bxM, dasar - 144, bxM + 12, dasar - 126], '#b45309');
+      gedungTinggiKhas(286, dasar - 8, 34, 132, '#475569', gp, t, 'spire');
+    } else if (id === 'pontianak') {
+      /* Tugu Khatulistiwa ikonik + Sungai Kapuas di kejauhan */
+      bukitLatar(dasar - 14, 34, malam ? '#1e3a34' : '#588c75', off * 0.08, 95, 4);
+      var pxK = 186;
+      kotak(pxK - 22, dasar - 34, 44, 24, '#e5e0d5');
+      kotak(pxK - 12, dasar - 96, 5, 64, '#cbd5e1');
+      kotak(pxK + 7, dasar - 96, 5, 64, '#cbd5e1');
+      cx.strokeStyle = '#d97706'; cx.lineWidth = 3;
+      cx.beginPath(); cx.arc(pxK, dasar - 106, 16, 0, Math.PI * 2); cx.stroke();
+      cx.beginPath(); cx.moveTo(pxK - 22, dasar - 106); cx.lineTo(pxK + 22, dasar - 106); cx.stroke();
+      poli([pxK + 18, dasar - 110, pxK + 26, dasar - 106, pxK + 18, dasar - 102], '#f59e0b');
+      gedungTinggiKhas(34, dasar - 8, 30, 96, '#64748b', gp, t, '');
+      gedungTinggiKhas(292, dasar - 8, 32, 108, '#5b6c80', gp, t, '');
+    } else if (id === 'kalimantan_ibukota') {
+      /* Jembatan lengkung khas sungai besar Kalimantan (Mahakam/Kahayan/Barito) + gedung modern */
+      cx.strokeStyle = malam ? '#94a3b8' : '#e2e8f0'; cx.lineWidth = 2.4;
+      cx.beginPath(); cx.arc(178, dasar - 34, 72, Math.PI, 0); cx.stroke();
+      kotak(94, dasar - 36, 168, 5, malam ? '#334155' : '#cbd5e1');
+      gedungTinggiKhas(26, dasar - 8, 30, 108, '#5b6c80', gp, t, '');
+      gedungTinggiKhas(298, dasar - 8, 32, 118, '#475569', gp, t, 'spire');
+    } else if (id === 'singapura') {
+      /* Marina Bay Sands 3 menara + skydeck + skyline super padat */
+      gedungTinggiKhas(14, dasar - 8, 30, 174, '#334155', gp, t, 'spire');
+      gedungTinggiKhas(48, dasar - 8, 32, 192, '#475569', gp, t, 'led');
+      [148, 176, 204].forEach(function (mxS) { gedungTinggiKhas(mxS, dasar - 8, 22, 156, '#64748b', gp, t, ''); });
+      kotakBulat(134, dasar - 172, 104, 11, 5, malam ? '#e2e8f0' : '#f8fafc');
+      gedungTinggiKhas(272, dasar - 8, 34, 186, '#3b5169', gp, t, 'spire');
+      gedungTinggiKhas(312, dasar - 8, 32, 164, '#475569', gp, t, 'miring');
+    } else if (id === 'malaysia') {
+      /* Menara Kembar Petronas + skybridge */
+      gedungTinggiKhas(22, dasar - 8, 30, 152, '#475569', gp, t, '');
+      [144, 192].forEach(function (pxP) {
+        gedungTinggiKhas(pxP, dasar - 8, 26, 178, '#94a3b8', gp, t, 'spire');
+      });
+      kotak(170, dasar - 96, 22, 5, '#e2e8f0');
+      gedungTinggiKhas(284, dasar - 8, 34, 162, '#334155', gp, t, 'led');
+    } else if (id === 'brunei') {
+      /* Kubah Emas Masjid Sultan Omar Ali Saifuddien */
+      kotak(134, dasar - 56, 92, 46, '#f8fafc');
+      kubah(180, dasar - 56, 28, '#eab308');
+      kotak(122, dasar - 118, 10, 108, '#f1f5f9');
+      kubah(127, dasar - 118, 7, '#eab308');
+    }
+    /* Kabut atmosfer tipis di dasar skyline agar menyatu lembut di belakang ruko */
+    var grKab = cx.createLinearGradient(0, dasar - 72, 0, dasar);
+    grKab.addColorStop(0, 'rgba(203,213,225,0)');
+    grKab.addColorStop(1, malam ? 'rgba(15,23,42,0.48)' : 'rgba(226,232,240,0.42)');
+    cx.fillStyle = grKab; cx.fillRect(0, dasar - 72, W, 72);
+    cx.restore();
+  }
+
+  /* latar wilayah realistis: KOTA (ruko/gedung + skyline khas ibukota provinsi), KABUPATEN (pertokoan rendah & tugu/pepohonan), DESA (sawah, rumah kampung kayu & pohon kelapa/pisang) */
+  function gambarLatarWilayah(tier, m, dasar, s, t) {
     var gp = gelap(m);
     if (tier === 'desa') {
       /* perbukitan hijau & sawah berundak khas desa Indonesia */
@@ -5413,6 +5641,7 @@
       }
       return;
     }
+    gambarSkylineKotaKhas(profilKotaVisual(s), m, dasar, t, 0);
     gambarRuko(m, dasar);
   }
   /* stand tenda penjual takjil Ramadan di pinggir jalan (muncul sore 14.00–19.30 saat bulan puasa) */
@@ -5748,7 +5977,14 @@
 
     /* 5. Ruko Modern Neon + Hutan Tropis Kalimantan + Tiang Lampu Jalan / Tol */
     if (bioCur.kota > 0.02) {
-      gambarSkylineJauh(hor + 2, gp, bioCur.kota);
+      var profHD = profilKotaVisual(s);
+      if (profHD && profHD.id !== 'kota_umum' && profHD.id !== 'desa' && profHD.id !== 'kabupaten') {
+        cx.save(); cx.globalAlpha = Math.min(1, bioCur.kota * 0.95);
+        gambarSkylineKotaKhas(profHD, m, hor + 2, t, hdScroll);
+        cx.restore();
+      } else {
+        gambarSkylineJauh(hor + 2, gp, bioCur.kota);
+      }
       cx.save(); cx.globalAlpha = bioCur.kota;
       for (var rk = 0; rk < 7; rk++) {
         var rx = (((rk * 76 - hdScroll * 0.45) % (W + 90)) + W + 90) % (W + 90) - 62;
@@ -7671,7 +7907,7 @@
     anim.pantulKedai = Math.max(0, anim.pantulKedai - dt / 600);
     anim.pantulBarista = Math.max(0, anim.pantulBarista - dt / 500);
     anim.kedip -= dt; if (anim.kedip < -3400 - Math.random() * 1500) anim.kedip = 140;
-    aturMotor(dt, s.menit, s.jalan ? s.kecepatan : 0.4);
+    aturMotor(dt, s.menit, s.jalan ? s.kecepatan : 0.4, s);
 
     if (s.hbAnim && s.posisi !== 'kos') { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); cx.fillStyle = '#2a1a26'; cx.fillRect(0, 0, W, H); gambarAdeganHb(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     if (s.latarAwal) { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarLatarAwal(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
@@ -7697,7 +7933,7 @@
     cx.setTransform(f, 0, 0, f, 0, -anim.angkat * f);
     var gp = gelap(m), tierW = s.tierWilayah || 'kota';
     gambarLangit(m, t, s);
-    gambarLatarWilayah(tierW, m, dasarRuko);
+    gambarLatarWilayah(tierW, m, dasarRuko, s, t);
     if (s.ramadan) gambarStandTakjil(dasarRuko + 14, m, t);
     if (gp > 0) { cx.fillStyle = 'rgba(10,18,45,' + (gp * 0.38).toFixed(3) + ')'; cx.fillRect(0, 0, W, dasarRuko); }
     gambarJalan(trotoar, jalan, s, t);
