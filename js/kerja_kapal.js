@@ -469,6 +469,9 @@
     var titipanJml = st.titipanDiambil ? (st.titipanTersedia || 0) : 0;
     K.trip = {
       status: 'berlayar', /* berlayar | sandar */
+      fase: 'lepas_tali', /* P288: lepas_tali (4s) -> kabin_ekonomi (5s) -> kabin_vip (5s) -> kabin_vvip (5s) -> berlayar */
+      faseDetik: 4.0,
+      faseDurasi: 4.0,
       ruteId: st.ruteId,
       balik: st.balik,
       asalId: det.asal.id,
@@ -479,39 +482,40 @@
       tujuanKota: det.tujuan.kota,
       tujuanKabId: det.tujuan.kabId,
       gajiTrip: jd ? jd.gajiTrip : TUNJANGAN.gajiTripDasar,
-      durasiTargetMenit: Math.round((det.rute.durasiTargetJam || 5.5) * 60),
+      durasiTargetMenit: Math.round((det.rute.durasiTargetJam || 6.5) * 60),
       penumpang: st.jml.total,
+      jmlKelas: { ekonomi: st.jml.ekonomi, vip: st.jml.vip, vvip: st.jml.vvip },
       bagasiKg: st.bagasiKg,
       titipanJml: titipanJml,
       titipanRp: titipanJml * TUNJANGAN.tarifTitipan,
       misiKhusus: st.misiKhusus || null,
-      kantinRp: 0,
-      vhfPesan: '📻 VHF Ch.16: ' + det.asal.nama + ' — Izin keluar alur ' + det.asal.sungai + ' diberikan. Selamat berlayar Capt!',
+      vhfPesan: '📻 VHF Ch.16: ' + det.asal.nama + ' — Tali tambat dilepas, izin keluar alur ' + det.asal.sungai + ' diberikan.',
       vhfCd: 28,
-      eventKapal: null, /* { jenis: 'mabuk'|'terpal', judul, sisaMenit } */
-      eventCd: 45,
+      eventKapal: null,
+      eventCd: 90,
       cuaca: cw,
       batasAmanKmh: (st.sib && st.sib.batasAmanKmh) || 63,
       waypoints: det.waypoints,
       segmen: det.segmen,
-      gosong: (det.rute.gosongDangkal || []).map(function (gs) { return Object.assign({}, gs, { kena: false }); }),
+      gosong: [],
       totalKm: det.totalKm,
       kmSelesai: 0,
       idxSeg: 0,
       kmDiSeg: 0,
       zona: det.segmen[0].zona || 'sungai',
+      jarakKeSungaiKm: 0,
       lat: wp0.lat,
       lon: wp0.lon,
       heading: det.segmen[0].bearing || 0,
-      offsetPantaiKm: 7.0, /* 5-10 km dr pantai */
-      /* Kontrol Mesin Santai (sama seperti Travel, pemain cukup atur kecepatan! Waktu default 1x game!) */
-      mesinSungaiKmh: 14.5, /* 1 mesin tunggal sungai: slider 0 - 15 km/j (default 14.5 km/j ~1 jam Sungai Kapuas) */
-      mesinUtama: 0,        /* 0..4 mesin utama (hanya aktif saat di laut lepas) */
+      offsetPantaiKm: 7.0,
+      /* Kontrol Mesin 100% Manual & Halus (waktu jalan 0.5x = setengah dari 1x agar santai!) */
+      mesinSungaiKmh: 12.0,
+      mesinUtama: 0,
       kemudi: 0,
       sorot: false,
-      mult: 1,              /* P287: Default 1x waktu game asli (sinkron 1:1 dgn jam HUD!) */
+      mult: 0.5,
       /* Telemetri Real-Time */
-      sog: 14.5,
+      sog: 4.0,
       suhuC: 68,
       overheat: false,
       solarL: 2400,
@@ -528,8 +532,63 @@
     K.standby = null;
     return {
       ok: true,
-      teks: '⚓ Tali dilepas dari ' + det.asal.nama + '! Kapal menyusuri ' + det.asal.sungai + ' dengan Mesin Sungai (0–15 km/j) — santai tanpa hambatan, begitu keluar muara ke laut lepas silakan nyalakan 2–4 Mesin Utama!'
+      teks: '⚓ Tali tambat dilepas dari ' + det.asal.nama + '! Pengecekan kabin Ekonomi → VIP → VVIP sebelum pelayaran utama dimulai.'
     };
+  }
+
+  /* P288: Jalankan urutan animasi intro kapal (lepas tali 4s -> kabin Ekonomi 5s -> VIP 5s -> VVIP 5s -> berlayar) */
+  function langkahIntro(S, dtDetik) {
+    var tr = S && S.kapalExpress && S.kapalExpress.trip;
+    if (!tr || !tr.fase || tr.fase === 'berlayar' || tr.fase === 'sandar') return false;
+    tr.faseDetik = Math.max(0, (tr.faseDetik || 0) - Math.max(0.001, dtDetik || 0.016));
+    if (tr.faseDetik > 0) return false;
+    if (tr.fase === 'lepas_tali') { tr.fase = 'kabin_ekonomi'; tr.faseDetik = 5.0; tr.faseDurasi = 5.0; return 'kabin_ekonomi'; }
+    if (tr.fase === 'kabin_ekonomi') { tr.fase = 'kabin_vip'; tr.faseDetik = 5.0; tr.faseDurasi = 5.0; return 'kabin_vip'; }
+    if (tr.fase === 'kabin_vip') { tr.fase = 'kabin_vvip'; tr.faseDetik = 5.0; tr.faseDurasi = 5.0; return 'kabin_vvip'; }
+    tr.fase = 'berlayar'; tr.faseDetik = 0; tr.faseDurasi = 0;
+    return 'berlayar';
+  }
+
+  function lewatiIntro(S) {
+    var tr = S && S.kapalExpress && S.kapalExpress.trip;
+    if (!tr) return false;
+    tr.fase = 'berlayar'; tr.faseDetik = 0; tr.faseDurasi = 0;
+    return true;
+  }
+
+  /* P288: Info tombol notif pengingat kerja di atas bar bawah & deteksi kamar Mess saat di Pontianak */
+  function statusDinasHariIni(S) {
+    if (!S || !S.kapalExpress || !S.kapalExpress.aktif) return null;
+    var K = S.kapalExpress;
+    if (K.trip) return null;
+    var jd = infoJadwalHariIni(S);
+    if (!jd || jd.isMinggu || jd.sedangCuti || jd.sudahTripHariIni) return null;
+    var diKotaRumah = (jd.asal && jd.asal.kabId === S.kota);
+    var pakaiGojek = !diKotaRumah; /* Di Pontianak (Mess) naik Gojek, di Ketapang (Rumah/Kos) naik motor utama! */
+    return {
+      tampil: true,
+      pelabuhanId: jd.asal.id,
+      pelabuhanNama: jd.asal.nama,
+      kotaAsal: jd.asal.kota,
+      kotaTujuan: jd.tujuan.kota,
+      pakaiGojek: pakaiGojek,
+      sudahStandby: !!K.standby,
+      teks: K.standby
+        ? ('⚓ Lanjut Boarding di ' + jd.asal.nama)
+        : ('⛴️ Dinas Nahkoda → ' + jd.asal.nama + (pakaiGojek ? ' (Naik Gojek dr Mess)' : ' (Naik Motor Utama)'))
+    };
+  }
+
+  function sedangDiMess(S) {
+    if (!S || !S.kapalExpress || !S.kapalExpress.aktif) return null;
+    var K = S.kapalExpress, M = g.KK_MARITIM;
+    if (K.trip) return null;
+    var pObj = M && M.PELABUHAN && M.PELABUHAN[K.pelabuhanDi || 'sukabangun'];
+    if (!pObj) return null;
+    if (pObj.kabId && pObj.kabId !== S.kota) {
+      return { nama: 'Kamar Mess Nahkoda ' + pObj.kota, kota: pObj.kota, pelabuhan: pObj.nama };
+    }
+    return null;
   }
 
   function tanganiEventKapal(S, jenis) {
@@ -630,34 +689,37 @@
     if (!S || !S.kapalExpress || !S.kapalExpress.trip) return kabar;
     var K = S.kapalExpress, tr = K.trip, M = g.KK_MARITIM;
     if (tr.laporan) return kabar;
-    /* P287: Sinkron 1:1 dengan jam game (dMenitRaw sudah membawa S.kec & tr.mult dari main.js!) */
+    /* Selama masih fase intro (lepas tali / view kabin Ekonomi-VIP-VVIP), kapal belum melaju jauh */
+    if (tr.fase && tr.fase !== 'berlayar') return kabar;
+
+    /* P288: Sinkron halus 0.5x (setengah kecepatan 1x) dari main.js */
     var dMenit = Math.max(0.001, dMenitRaw || 0);
     var dJam = dMenit / 60;
     tr.menitJalan += dMenit;
     if (tr.klaksonCd > 0) tr.klaksonCd = Math.max(0, tr.klaksonCd - dMenit);
 
-    /* 1. Tentukan segmen & zona aktif (sungai / laut) */
+    /* 1. Tentukan segmen & zona aktif (sungai / laut) — TANPA auto-nyalakan mesin 2! Kontrol mesin 100% di pemain */
     var sg = tr.segmen[tr.idxSeg] || tr.segmen[tr.segmen.length - 1];
     var zonaBaru = sg ? sg.zona : 'laut';
     if (zonaBaru !== tr.zona) {
       tr.zona = zonaBaru;
       if (zonaBaru === 'laut') {
-        if (tr.mesinUtama === 0) tr.mesinUtama = 2; /* Otomatis masuk 2 mesin santai saat keluar muara! */
-        kabar.push('🌊 Keluar muara menuju LAUT LEPAS! 2 Mesin Utama (45 km/j) aktif — kamu bebas atur 1–4 mesin.');
+        kabar.push('🌊 Keluar muara menuju LAUT LEPAS! Kontrol mesin penuh di tanganmu — silakan nyalakan 1–4 Mesin Utama saat siap.');
       } else {
-        tr.mesinUtama = 0;
-        if ((tr.mesinSungaiKmh || 0) < 12) tr.mesinSungaiKmh = 14.5;
-        kabar.push('🏞️ Memasuki ALUR SUNGAI! Mesin otomatis beralih ke Mesin Sungai (maks 15 km/j) agar aman & santai.');
+        if (tr.mesinUtama > 0) tr.mesinUtama = 0;
+        kabar.push('🏞️ Memasuki ALUR SUNGAI! Mesin Utama dimatikan — kendalikan laju kapal dengan Mesin Sungai (0–15 km/j).');
       }
     }
 
-    /* 2. Hitung kecepatan presisi (SOG mempertimbangkan angin, arus & gelombang), suhu & solar HSD */
+    /* 2. Hitung target SOG & akselerasi HALUS (tidak pernah melompat saat ganti zona / mesin!) */
     var vMesin = (tr.zona === 'laut' && tr.mesinUtama > 0) ? (M.KECEPATAN_MESIN.utama[tr.mesinUtama] || 45) : (tr.mesinSungaiKmh || 0);
     if (tr.solarL <= 0) { vMesin = Math.min(vMesin, 12); tr.mesinUtama = 0; }
-    var sog = M.hitungKecepatanEfektif(vMesin, sg ? sg.bearing : tr.heading, tr.zona, tr.cuaca);
-    tr.sog = sog;
+    var targetSog = M.hitungKecepatanEfektif(vMesin, sg ? sg.bearing : tr.heading, tr.zona, tr.cuaca);
+    var lerpSog = Math.min(1, dMenit * 0.45);
+    tr.sog = Math.round(((tr.sog || 0) + (targetSog - (tr.sog || 0)) * lerpSog) * 10) / 10;
+    var sog = tr.sog;
 
-    /* Suhu mesin: 4 mesin memanaskan perlahan, 2 mesin stabil ~78°C, 0-1 mesin dingin */
+    /* Suhu mesin & konsumsi solar HSD */
     var targetSuhu = tr.mesinUtama === 4 ? 108 : tr.mesinUtama === 3 ? 94 : tr.mesinUtama === 2 ? 79 : tr.mesinUtama === 1 ? 72 : 66;
     tr.suhuC += (targetSuhu - tr.suhuC) * Math.min(1, dJam * (tr.mesinUtama >= 3 ? 1.2 : 2.4));
     if (tr.suhuC >= 103 && tr.mesinUtama >= 3) {
@@ -668,16 +730,13 @@
       tr.overheat = false;
       kabar.push('❄️ Suhu mesin sudah normal (<84°C). Semua 4 mesin siap digunakan lagi.');
     }
-
-    /* Solar HSD (liter/jam — ditanggung perusahaan) */
     var konsLJam = tr.mesinUtama === 4 ? 390 : tr.mesinUtama === 3 ? 265 : tr.mesinUtama === 2 ? 165 : tr.mesinUtama === 1 ? 85 : (tr.mesinSungaiKmh > 0 ? 18 : 2);
     tr.solarL = Math.max(0, Math.round((tr.solarL - konsLJam * dJam) * 10) / 10);
 
-    /* P287: Nol rintangan karang/gosong, nol kapal menabrak, nol denda nombok! Pelayaran realistis & santai seperti Travel */
     tr.radarPeringatan = '';
     tr.kapalLain = null;
 
-    /* 3. Radio VHF Ch.16, Event Opsional (tanpa denda!) & Komisi Kantin Kapal */
+    /* 3. Radio VHF Ch.16 & Event Opsional (tanpa denda & tanpa komisi kantin) */
     if (typeof tr.vhfCd === 'number') {
       tr.vhfCd -= dMenit;
       if (tr.vhfCd <= 0) {
@@ -685,27 +744,22 @@
         tr.vhfPesan = '📻 ' + PESAN_VHF[Math.floor(Math.random() * PESAN_VHF.length)];
       }
     }
-    if (typeof tr.kantinRp === 'number' && Math.random() < 0.06 * Math.min(2, dMenit)) {
-      tr.kantinRp += (15000 + Math.floor(Math.random() * 4) * 5000);
-    }
     if (tr.eventKapal) {
       tr.eventKapal.sisaMenit -= dMenit;
-      if (tr.eventKapal.sisaMenit <= 0) {
-        tr.eventKapal = null; /* ABK otomatis tangani — tidak ada denda/nombok! */
-      }
+      if (tr.eventKapal.sisaMenit <= 0) tr.eventKapal = null;
     } else if (tr.zona === 'laut' && typeof tr.eventCd === 'number') {
       tr.eventCd -= dMenit;
       if (tr.eventCd <= 0) {
-        tr.eventCd = 95 + Math.random() * 45;
+        tr.eventCd = 110 + Math.random() * 45;
         if (Math.random() < 0.55) {
-          tr.eventKapal = { jenis: 'mabuk', judul: '🤢 Penumpang dek Ekonomi mabuk laut — klik untuk bantu bagikan Antimo (+Rating).', sisaMenit: 35 };
+          tr.eventKapal = { jenis: 'mabuk', judul: '🤢 Penumpang dek Ekonomi mabuk laut — klik untuk bantu bagikan Antimo.', sisaMenit: 35 };
         } else {
-          tr.eventKapal = { jenis: 'terpal', judul: '🌧️ Gerimis di laut lepas — klik untuk bantu ABK tutup terpal bagasi (+Rating).', sisaMenit: 35 };
+          tr.eventKapal = { jenis: 'terpal', judul: '🌧️ Gerimis di laut lepas — klik untuk bantu ABK tutup terpal bagasi.', sisaMenit: 35 };
         }
       }
     }
 
-    /* 4. Gerakkan posisi kapal presisi sepanjang segmen GPS */
+    /* 4. Gerakkan posisi kapal presisi sepanjang segmen GPS & hitung jarak ke muara/sungai terdekat */
     var dKm = sog * dJam;
     tr.kmSelesai = Math.min(tr.totalKm, tr.kmSelesai + dKm);
     tr.kmDiSeg += dKm;
@@ -720,29 +774,43 @@
       tr.lon = sgNow.dari.lon + (sgNow.ke.lon - sgNow.dari.lon) * fr;
       tr.heading = sgNow.bearing;
     }
+    /* Hitung jarak ke segmen sungai terdekat (untuk tampilan laut lepas murni tanpa daratan!) */
+    if (tr.zona === 'sungai') {
+      tr.jarakKeSungaiKm = 0;
+    } else {
+      var kmDariSgBelakang = tr.kmDiSeg;
+      for (var bi = tr.idxSeg - 1; bi >= 0; bi--) {
+        if (tr.segmen[bi].zona === 'sungai') break;
+        kmDariSgBelakang += tr.segmen[bi].km;
+      }
+      var kmKeSgDepan = Math.max(0, (sgNow ? sgNow.km : 0) - tr.kmDiSeg);
+      for (var fi = tr.idxSeg + 1; fi < tr.segmen.length; fi++) {
+        if (tr.segmen[fi].zona === 'sungai') break;
+        kmKeSgDepan += tr.segmen[fi].km;
+      }
+      tr.jarakKeSungaiKm = Math.round(Math.min(kmDariSgBelakang, kmKeSgDepan) * 10) / 10;
+    }
 
-    /* 5. Auto-Sandar Pelabuhan Tujuan! (Selalu terima gaji penuh — nol nombok!) */
+    /* 5. Auto-Sandar Pelabuhan Tujuan! (Realistis: Gaji murni per trip + titipan dokumen, TANPA bonus lomba/komisi kantin!) */
     if (tr.kmSelesai >= tr.totalKm - 0.35) {
       tr.status = 'sandar';
+      tr.fase = 'sandar';
       tr.kmSelesai = tr.totalKm;
       tr.mesinUtama = 0;
       tr.mesinSungaiKmh = 0;
       tr.sog = 0;
       tr.eventKapal = null;
-      var tepatWaktu = tr.menitJalan <= tr.durasiTargetMenit + 60;
-      var bonus = tepatWaktu ? 200000 : 0;
-      var misiBonus = (tr.misiKhusus && tepatWaktu) ? (tr.misiKhusus.bonus || TUNJANGAN.bonusMisi) : 0;
-      var bersihBank = tr.gajiTrip + bonus + misiBonus;
+      var misiBonus = tr.misiKhusus ? (tr.misiKhusus.bonus || TUNJANGAN.bonusMisi) : 0;
+      var bersihBank = tr.gajiTrip + misiBonus;
       var titipanRp = tr.titipanRp || 0;
-      var kantinRp = Math.round(tr.kantinRp || 0);
       _masukBank(S, bersihBank, 'Gaji Trip Nahkoda ' + tr.asalKota + ' → ' + tr.tujuanKota);
-      if (titipanRp + kantinRp > 0) _masukDompet(S, titipanRp + kantinRp);
+      if (titipanRp > 0) _masukDompet(S, titipanRp);
       K.totalTrip = (K.totalTrip || 0) + 1;
-      K.totalGaji = (K.totalGaji || 0) + bersihBank + titipanRp + kantinRp;
+      K.totalGaji = (K.totalGaji || 0) + bersihBank + titipanRp;
       if (tr.titipanJml) K.totalTitipan = (K.totalTitipan || 0) + tr.titipanJml;
       K.hariTripTerakhir = S.hari || 18500;
-      K.pelabuhanDi = tr.tujuanId; /* Kartu HUD di atas otomatis pindah ke pelabuhan tujuan! */
-      if (tepatWaktu) K.rating = Math.min(5.0, Math.round((K.rating + 0.05) * 100) / 100);
+      K.pelabuhanDi = tr.tujuanId;
+      K.rating = Math.min(5.0, Math.round(((K.rating || 4.8) + 0.02) * 100) / 100);
       tr.laporan = {
         asalNama: tr.asalNama,
         tujuanNama: tr.tujuanNama,
@@ -750,21 +818,16 @@
         penumpang: tr.penumpang,
         totalKm: tr.totalKm,
         durasiMenit: Math.round(tr.menitJalan),
-        tepatWaktu: tepatWaktu,
         gajiTrip: tr.gajiTrip,
-        bonus: bonus,
         misiNama: tr.misiKhusus ? tr.misiKhusus.nama : '',
         misiBonus: misiBonus,
         titipanJml: tr.titipanJml || 0,
         titipanRp: titipanRp,
-        kantinRp: kantinRp,
-        denda: 0,
         bersih: bersihBank,
-        totalTunai: titipanRp + kantinRp,
-        insiden: 0,
+        totalTunai: titipanRp,
         solarTerpakai: Math.round(tr.solarMaks - tr.solarL)
       };
-      kabar.push('⚓ AUTO-SANDAR SEMPURNA di ' + tr.tujuanNama + '! Gaji bersih Rp' + bersihBank.toLocaleString('id-ID') + ' masuk rekening' + (titipanRp + kantinRp > 0 ? (' + Rp' + (titipanRp + kantinRp).toLocaleString('id-ID') + ' tunai titipan/kantin ke dompet!') : '.'));
+      kabar.push('⚓ AUTO-SANDAR di ' + tr.tujuanNama + '! Gaji Rp' + bersihBank.toLocaleString('id-ID') + ' masuk rekening' + (titipanRp > 0 ? (' + Rp' + titipanRp.toLocaleString('id-ID') + ' tunai titipan dokumen ke dompet.') : '.'));
     }
     return kabar;
   }
@@ -978,6 +1041,10 @@
     bunyikanKlakson: bunyikanKlakson,
     tanganiEventKapal: tanganiEventKapal,
     lokasiSekarang: lokasiSekarang,
+    langkahIntro: langkahIntro,
+    lewatiIntro: lewatiIntro,
+    statusDinasHariIni: statusDinasHariIni,
+    sedangDiMess: sedangDiMess,
     langkahBerlayar: langkahBerlayar,
     tutupLaporanTrip: tutupLaporanTrip,
     gantiHari: gantiHari,

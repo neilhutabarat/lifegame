@@ -6642,12 +6642,205 @@
     return { bawah: bawah, jalanTop: jalanTop, hor: hor, carY: bawah - 6, sk: Math.max(0.42, Math.min(1.5, (hor - 170) / 150)) };
   }
   /* P285 (Tahap 3): Animasi Eksterior Kapal Express Aluminium Proporsional + Asap Knalpot Realistis + Radar Maritim Live */
+  /* P288: Animasi Kamar Mess Nahkoda saat bermalam/istirahat di Pontianak (bukan latar rumah Ketapang!) */
+  function gambarKamarMess(s, t) {
+    var m = (s.menit || 480) % 1440, gp = gelap(m), malam = gp > 0.35;
+    var info = s.diMessKapal || { nama: 'Kamar Mess Nahkoda', kota: 'Pontianak' };
+    /* Dinding & lantai keramik kamar mess pelayaran */
+    var grD = cx.createLinearGradient(0, 0, 0, H * 0.62);
+    grD.addColorStop(0, malam ? '#1e293b' : '#dbeafe');
+    grD.addColorStop(1, malam ? '#0f172a' : '#eff6ff');
+    cx.fillStyle = grD; cx.fillRect(0, 0, W, H * 0.62);
+    kotak(0, H * 0.62, W, H * 0.38, malam ? '#1e293b' : '#cbd5e1');
+    /* Garis keramik lantai */
+    cx.strokeStyle = malam ? 'rgba(148,163,184,0.12)' : 'rgba(100,116,139,0.22)'; cx.lineWidth = 1;
+    for (var ly = Math.round(H * 0.62); ly < H; ly += 28) { cx.beginPath(); cx.moveTo(0, ly); cx.lineTo(W, ly); cx.stroke(); }
+    for (var lx = 0; lx < W; lx += 44) { cx.beginPath(); cx.moveTo(lx, H * 0.62); cx.lineTo(lx, H); cx.stroke(); }
+    /* Jendela menghadap Pontianak / Sungai Kapuas */
+    var jx = 26, jy = 188, jw = 112, jh = 74;
+    kotakBulat(jx - 4, jy - 4, jw + 8, jh + 8, 5, '#475569');
+    var grSky = cx.createLinearGradient(0, jy, 0, jy + jh);
+    grSky.addColorStop(0, malam ? '#0f172a' : '#38bdf8');
+    grSky.addColorStop(0.65, malam ? '#1e293b' : '#bae6fd');
+    grSky.addColorStop(1, malam ? '#0b1524' : '#0284c7');
+    cx.fillStyle = grSky; cx.fillRect(jx, jy, jw, jh);
+    kotak(jx, jy + jh - 16, jw, 16, malam ? '#0f293a' : '#0369a1'); /* Sungai Kapuas di luar jendela */
+    cx.strokeStyle = '#334155'; cx.lineWidth = 2; cx.strokeRect(jx, jy, jw, jh);
+    cx.beginPath(); cx.moveTo(jx + jw / 2, jy); cx.lineTo(jx + jw / 2, jy + jh); cx.stroke();
+    /* Unit AC Dinding & Papan Nama Mess Nahkoda */
+    kotakBulat(W - 118, 184, 92, 22, 5, '#f8fafc'); kotak(W - 112, 200, 80, 3, '#38bdf8');
+    kotakBulat(W / 2 - 84, 186, 168, 22, 6, '#0c4a6e');
+    cx.font = '800 9.5px system-ui, sans-serif'; cx.fillStyle = '#e0f2fe'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillText('⚓ ' + String(info.nama || 'MESS NAHKODA').toUpperCase(), W / 2, 197);
+    /* Peta Maritim kecil & Loker Besi Kru */
+    kotakBulat(154, 218, 86, 48, 4, '#e0f2fe');
+    cx.strokeStyle = '#0284c7'; cx.lineWidth = 1.5; cx.strokeRect(154, 218, 86, 48);
+    cx.font = '700 7.5px system-ui, sans-serif'; cx.fillStyle = '#0369a1'; cx.fillText('JADWAL LAYAR', 197, 232);
+    cx.fillStyle = '#0f766e'; cx.fillText('PTK ↔ KTP', 197, 248);
+    kotakBulat(W - 82, H * 0.62 - 96, 56, 98, 4, '#64748b');
+    kotak(W - 76, H * 0.62 - 88, 44, 6, '#334155');
+    kotak(W - 76, H * 0.62 - 78, 44, 6, '#334155');
+    bulat(W - 35, H * 0.62 - 46, 3, '#cbd5e1');
+    /* Tempat tidur Mess Nahkoda rapi (biru dongker) */
+    var bx = 24, by = H * 0.62 + 12, bw = 152, bh = 54;
+    kotakBulat(bx, by - 22, 12, 74, 3, '#78350f');
+    kotakBulat(bx + 10, by, bw, bh, 6, '#1e3a8a');
+    kotakBulat(bx + 14, by + 5, 36, 22, 5, '#f8fafc'); /* bantal */
+    kotakBulat(bx + 54, by + 4, bw - 48, bh - 8, 5, '#2563eb'); /* selimut */
+    /* Meja kerja kecil & lampu baca */
+    kotakBulat(W - 146, H * 0.62 + 16, 78, 36, 4, '#92400e');
+    kotakBulat(W - 134, H * 0.62 + 6, 24, 14, 2, '#0f172a'); /* radio / laptop */
+    /* Karakter pemain berdiri/bersantai di kamar mess */
+    var yOrg = Math.round(H * 0.62 + 46);
+    if (typeof gambarOrang === 'function') {
+      gambarOrang(W * 0.56, yOrg, 1.0, s.gender || 'cowok', s.tampilan, s.warnaBaju || '#0284c7', t, { diam: true, usia: s.usiaPemain || 26 });
+    }
+    if (gp > 0) { cx.fillStyle = 'rgba(10,18,45,' + (gp * 0.28).toFixed(3) + ')'; cx.fillRect(0, 0, W, H); }
+  }
+
+  /* P288: Animasi Perjalanan Naik Motor Utama / Gojek menuju Pelabuhan + Boarding Penumpang di Pintu Bawah (Antara Ekonomi & VIP) */
+  function gambarBoardingKapal(s, t) {
+    var st = s.boardingKapal || {};
+    var m = (s.menit || 480) % 1440, gp = gelap(m), malam = gp > 0.35;
+    var yAir = Math.round(H * 0.48);
+    gambarLangit(m, t, s);
+    bukitLatar(yAir - 4, 22, malam ? '#183024' : '#4b7c54', 0, 80, 3);
+    /* Air sungai tenang di dermaga */
+    var grA = cx.createLinearGradient(0, yAir, 0, H);
+    grA.addColorStop(0, malam ? '#152528' : '#3d6b5e'); grA.addColorStop(1, malam ? '#0b1518' : '#1e3a34');
+    cx.fillStyle = grA; cx.fillRect(0, yAir, W, H - yAir);
+    /* Kapal Express bersandar di samping dermaga (pintu masuk tepat di antara Ekonomi kiri & VIP kanan!) */
+    var cxK = W * 0.52, cyK = yAir + 38;
+    cx.save(); cx.translate(cxK, cyK);
+    /* Dek atas VVIP + pagar bagasi */
+    cx.strokeStyle = '#94a3b8'; cx.lineWidth = 1.4;
+    cx.beginPath(); cx.moveTo(-112, -26); cx.lineTo(10, -26); cx.stroke();
+    cx.fillStyle = '#f8fafc'; cx.strokeStyle = '#334155'; cx.lineWidth = 1.2;
+    cx.beginPath(); cx.moveTo(10, -15); cx.lineTo(10, -35); cx.lineTo(84, -35); cx.lineTo(108, -15); cx.closePath(); cx.fill(); cx.stroke();
+    kotak(10, -36.5, 74, 2.5, '#0284c7');
+    for (var jv = 0; jv < 5; jv++) kotakBulat(15 + jv * 11.5, -31, 9.2, 8.5, 2.4, '#0f172a');
+    /* Lambung aluminium */
+    cx.fillStyle = '#f8fafc'; cx.strokeStyle = '#334155'; cx.lineWidth = 1.4;
+    cx.beginPath(); cx.moveTo(-138, -15); cx.lineTo(116, -15); cx.lineTo(146, -10); cx.quadraticCurveTo(140, 6, 122, 14); cx.lineTo(-134, 14); cx.closePath(); cx.fill(); cx.stroke();
+    kotak(-136, 4, 266, 4.5, '#0284c7'); kotak(-135, 8.5, 258, 2.2, '#dc2626');
+    /* Jendela Ekonomi (kiri) & VIP (kanan) */
+    for (var je = 0; je < 12; je++) kotakBulat(-116 + je * 8.4, -10.5, 6.8, 8.2, 2.0, '#0f172a');
+    for (var jp = 0; jp < 7; jp++) kotakBulat(22 + jp * 10.2, -10.5, 8.2, 8.2, 2.2, '#0f172a');
+    /* PINTU MASUK PENUMPANG BAWAH (terbuka tepat di antara Ruang Ekonomi & VIP!) */
+    kotakBulat(-4, -13, 18, 24, 2, '#1e293b');
+    kotak(-2, -11, 14, 20, '#fde68a'); /* cahaya hangat pintu kabin terbuka */
+    cx.font = '800 6.5px system-ui, sans-serif'; cx.fillStyle = '#0f172a'; cx.textAlign = 'center';
+    cx.fillText('EKO', -62, -17); cx.fillText('PINTU', 5, -17); cx.fillText('VIP', 54, -17);
+    cx.restore();
+    /* Dermaga Beton & Gangway (Jembatan Masuk ke Pintu Tengah Bawah Kapal!) */
+    var yDerm = yAir + 66;
+    kotak(0, yDerm, W, H - yDerm, malam ? '#334155' : '#94a3b8');
+    kotak(0, yDerm, W, 6, '#e2e8f0');
+    /* Papan gangway miring menuju pintu antara Ekonomi dan VIP */
+    cx.strokeStyle = '#78350f'; cx.lineWidth = 10;
+    cx.beginPath(); cx.moveTo(cxK - 18, yDerm + 8); cx.lineTo(cxK + 4, cyK + 8); cx.stroke();
+    cx.strokeStyle = '#cbd5e1'; cx.lineWidth = 2;
+    cx.beginPath(); cx.moveTo(cxK - 24, yDerm - 6); cx.lineTo(cxK - 2, cyK - 6); cx.stroke();
+    /* Tali tambat dermaga */
+    cx.strokeStyle = '#fef08a'; cx.lineWidth = 2;
+    cx.beginPath(); cx.moveTo(cxK - 110, cyK + 6); cx.lineTo(cxK - 125, yDerm + 4); cx.moveTo(cxK + 115, cyK + 4); cx.lineTo(cxK + 132, yDerm + 4); cx.stroke();
+    /* Animasi penumpang berjalan antre masuk lewat pintu bawah antara Ekonomi & VIP! */
+    var warnaB = ['#ef4444', '#0284c7', '#16a34a', '#d97706', '#7c3aed', '#0f766e'];
+    for (var ip = 0; ip < 6; ip++) {
+      var ph = (((t || 0) / 3600 + ip / 6) % 1);
+      var px, py;
+      if (ph < 0.65) {
+        var u1 = ph / 0.65;
+        px = 24 + u1 * (cxK - 42);
+        py = yDerm + 22 + Math.sin(u1 * 18) * 1.2;
+      } else {
+        var u2 = (ph - 0.65) / 0.35;
+        px = (cxK - 18) + u2 * 22;
+        py = (yDerm + 14) + u2 * ((cyK + 10) - (yDerm + 14));
+      }
+      var alpP = ph > 0.92 ? Math.max(0, (1 - ph) / 0.08) : 1;
+      cx.save(); cx.globalAlpha = alpP;
+      bulat(px, py - 15, 4.2, '#f1c27d');
+      kotakBulat(px - 4.5, py - 10, 9, 11, 2.5, warnaB[ip % warnaB.length]);
+      kotak(px - 3.5, py + 1, 3, 7, '#1e293b'); kotak(px + 0.5, py + 1, 3, 7, '#1e293b');
+      cx.restore();
+    }
+    teksTengah('🎫 BOARDING DERMAGA · ' + String(st.pelabuhanNama || 'PELABUHAN').toUpperCase(), Math.max(188, yAir - 68), 13);
+    teksTengah('Penumpang masuk lewat pintu bawah (antara Ekonomi & VIP) · ' + (st.jmlTotal || 192) + '/224 Kursi', Math.max(206, yAir - 50), 10.5);
+  }
+
+  /* P288: Animasi Intro Kabin (Ekonomi 5s -> VIP 5s -> VVIP 5s) sebelum pelayaran utama dimulai */
+  function gambarKabinKapal(s, t, tr, kelas) {
+    var isVvip = kelas === 'kabin_vvip', isVip = kelas === 'kabin_vip';
+    var bgAtas = isVvip ? '#451a03' : isVip ? '#134e4a' : '#0c4a6e';
+    var bgDind = isVvip ? '#fef3c7' : isVip ? '#ccfbf1' : '#e0f2fe';
+    var wKursi = isVvip ? '#b45309' : isVip ? '#0f766e' : '#0284c7';
+    var jmlK = tr.jmlKelas ? (isVvip ? (tr.jmlKelas.vvip + '/40') : isVip ? (tr.jmlKelas.vip + '/64') : (tr.jmlKelas.ekonomi + '/120')) : '';
+    var judulK = isVvip ? '👑 KABIN VVIP (DEK ATAS)' : isVip ? '⭐ KABIN VIP (DEK BAWAH DEPAN)' : '💺 KABIN EKONOMI (DEK BAWAH BELAKANG)';
+    /* Dinding kabin, plafon AC & lantai lorong perspektif */
+    kotak(0, 0, W, H, bgDind);
+    kotak(0, 0, W, 210, bgAtas);
+    /* Lampu plafon LED & kisi AC */
+    for (var lp = 0; lp < 4; lp++) {
+      var yl = 160 + lp * 12;
+      kotakBulat(W / 2 - (44 + lp * 16), yl, (44 + lp * 16) * 2, 4, 2, 'rgba(255,255,255,0.75)');
+    }
+    /* Jendela samping kanan-kiri menampilkan air & langit luar */
+    for (var jw = 0; jw < 4; jw++) {
+      var yw = 222 + jw * 36;
+      kotakBulat(8, yw, 34, 24, 4, '#0284c7');
+      kotakBulat(W - 42, yw, 34, 24, 4, '#0284c7');
+      kotak(10, yw + 13, 30, 9, '#0369a1'); kotak(W - 40, yw + 13, 30, 9, '#0369a1');
+    }
+    /* Lantai lorong tengah */
+    poli([W / 2 - 22, 220, W / 2 + 22, 220, W / 2 + 48, H, W / 2 - 48, H], '#94a3b8');
+    /* Barisan kursi 4 kiri + 4 kanan terisi penumpang duduk tenang */
+    var warnaBajuP = ['#ef4444', '#2563eb', '#16a34a', '#9333ea', '#ea580c', '#0d9488', '#334155', '#db2777'];
+    var nBaris = isVvip ? 4 : isVip ? 5 : 6;
+    for (var b = 0; b < nBaris; b++) {
+      var u = b / Math.max(1, nBaris - 1);
+      var yb = 236 + u * (H - 360);
+      var sc = 0.62 + u * 0.52;
+      var lorHalf = 22 + u * 24;
+      var seatW = Math.round(18 * sc), seatH = Math.round(24 * sc);
+      for (var k = 0; k < 4; k++) {
+        var xL = W / 2 - lorHalf - (k + 1) * (seatW + 3);
+        var xR = W / 2 + lorHalf + k * (seatW + 3);
+        var swB = Math.sin((t || 0) / 900 + b + k) * 0.6;
+        /* Kursi & penumpang kiri */
+        kotakBulat(xL, yb, seatW, seatH, 4, wKursi);
+        if ((b * 7 + k * 3) % 9 !== 0) {
+          bulat(xL + seatW / 2, yb + 3 + swB, 4.5 * sc, '#f1c27d');
+          kotakBulat(xL + 2, yb + 8 * sc, seatW - 4, 12 * sc, 3, warnaBajuP[(b + k) % warnaBajuP.length]);
+        }
+        /* Kursi & penumpang kanan */
+        kotakBulat(xR, yb, seatW, seatH, 4, wKursi);
+        if ((b * 5 + k * 2) % 11 !== 0) {
+          bulat(xR + seatW / 2, yb + 3 - swB, 4.5 * sc, '#e0ac69');
+          kotakBulat(xR + 2, yb + 8 * sc, seatW - 4, 12 * sc, 3, warnaBajuP[(b + k + 3) % warnaBajuP.length]);
+        }
+      }
+    }
+    var sisaS = Math.ceil(tr.faseDetik || 0);
+    kotakBulat(18, 178, W - 36, 36, 9, 'rgba(15,23,42,0.82)');
+    cx.font = '800 11px system-ui, sans-serif'; cx.fillStyle = '#f8fafc'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillText(judulK + (jmlK ? (' · ' + jmlK + ' Terisi') : ''), W / 2, 190);
+    cx.font = '700 9.5px system-ui, sans-serif'; cx.fillStyle = '#38bdf8';
+    cx.fillText('Pengecekan penumpang kabin · lanjut dalam ' + sisaS + ' detik...', W / 2, 205);
+  }
+
   function gambarKapalExpress(s, t) {
     var tr = s.kapalExpress || {};
+    /* P288: Urutan Intro: Lepas Tali (4s) -> Kabin Ekonomi (5s) -> Kabin VIP (5s) -> Kabin VVIP (5s) -> Berlayar Utama */
+    if (tr.fase === 'kabin_ekonomi' || tr.fase === 'kabin_vip' || tr.fase === 'kabin_vvip') {
+      return gambarKabinKapal(s, t, tr, tr.fase);
+    }
     var m = (s.menit || 540) % 1440, gp = gelap(m);
     var malam = gp > 0.35;
-    var sog = tr.sog || 0;
-    var isSungai = tr.zona === 'sungai';
+    var isLepasTali = tr.fase === 'lepas_tali';
+    var sog = isLepasTali ? 4.5 : (tr.sog || 0);
+    var isSungai = isLepasTali || tr.zona === 'sungai';
+    var jarakSg = tr.jarakKeSungaiKm != null ? tr.jarakKeSungaiKm : (isSungai ? 0 : 50);
     var gelM = (tr.cuaca && tr.cuaca.gelombangM) || 0.8;
     var offPantai = tr.offsetPantaiKm != null ? tr.offsetPantaiKm : 7.0;
     var yAir = Math.round(H * 0.44);
@@ -6655,10 +6848,12 @@
     /* 1. Langit Dinamis */
     gambarLangit(m, t, s);
 
-    /* 2. Garis Pantai / Tepian Sungai (bergeser hidup sesuai SOG & jarak dari pantai!) */
-    var geserLatar = ((t || 0) * Math.max(0.015, sog * 0.0022)) % (W + 120);
+    /* 2. Garis Pantai / Tepian Sungai:
+       - Di sungai: pepohonan & rumah lanting tepi sungai
+       - Di laut lepas (jarakKeSungaiKm > 12 km): MURNI LAUT LEPAS 360°, TIDAK ADA DARATAN!
+       - Saat mendekati muara/sungai (<= 12 km): garis pantai muncul pelan dari kejauhan! */
+    var geserLatar = ((t || 0) * Math.max(0.012, sog * 0.0018)) % (W + 120);
     if (isSungai) {
-      /* Tepian Sungai Kapuas / Sungai Pawan: pohon nipah, hutan hijau, & rumah lanting kayu warga */
       bukitLatar(yAir - 4, 24, malam ? '#183024' : '#3d7a4a', geserLatar * 0.35, 70, 3);
       for (var rh = 0; rh < 5; rh++) {
         var rx = (((rh * 98 - geserLatar) % (W + 110)) + W + 110) % (W + 110) - 40;
@@ -6668,17 +6863,13 @@
         kotak(rx + 20, yAir - 14, 7, 7, malam ? '#fde047' : '#334155');
         pohonSawit(rx + 46, yAir, 0.72);
       }
-    } else {
-      /* Laut Lepas Pesisir 5-10 km: garis pantai samar di kejauhan (makin kecil bila menjauh ke tengah laut!) */
-      var skPantai = Math.max(0.25, Math.min(1.0, (14 - offPantai) / 10));
-      bukitLatar(yAir - 1, Math.round(28 * skPantai), malam ? '#1d2f3e' : '#6f9c88', geserLatar * 0.14, 95, 2);
-      /* Pelampung Suar (Buoy) penanda alur aman */
-      var bxBuoy = (((220 - geserLatar * 0.9) % (W + 80)) + W + 80) % (W + 80) - 20;
-      kotak(bxBuoy - 2, yAir + 22, 4, 10, '#10b981');
-      if (Math.sin((t || 0) / 380) > 0) bulat(bxBuoy, yAir + 21, 2.5, '#34d399');
+    } else if (jarakSg <= 12) {
+      /* Mendekati muara sungai: siluet pantai perlahan muncul di cakrawala */
+      var frPantai = Math.max(0.12, Math.min(1, (12 - jarakSg) / 12));
+      bukitLatar(yAir - 1, Math.round(20 * frPantai), malam ? '#1d2f3e' : '#6f9c88', geserLatar * 0.12, 95, 2);
     }
 
-    /* 3. Permukaan Air Sungai (cokelat-kehijauan) vs Laut Lepas (biru dalam) + Ombak Hidup */
+    /* 3. Permukaan Air Sungai (cokelat-kehijauan) vs Laut Lepas (biru dalam) + Ombak Tenang Realistis */
     var grAir = cx.createLinearGradient(0, yAir, 0, H);
     if (isSungai) {
       grAir.addColorStop(0, malam ? '#152528' : '#3d6b5e');
@@ -6690,40 +6881,69 @@
     }
     cx.fillStyle = grAir; cx.fillRect(0, yAir, W, H - yAir);
 
-    /* Garis gelombang bergerak */
-    var ampGel = isSungai ? 1.4 : Math.min(6.5, 1.5 + gelM * 2.1);
-    var gOmbak = ((t || 0) * Math.max(0.03, sog * 0.0045)) % 68;
-    cx.strokeStyle = malam ? 'rgba(148,163,184,0.20)' : 'rgba(224,242,254,0.36)';
-    cx.lineWidth = 1.6;
+    /* Garis gelombang bergerak halus */
+    var ampGel = isSungai ? 0.9 : Math.min(2.6, 1.0 + gelM * 0.7);
+    var gOmbak = ((t || 0) * Math.max(0.025, sog * 0.0038)) % 68;
+    cx.strokeStyle = malam ? 'rgba(148,163,184,0.18)' : 'rgba(224,242,254,0.34)';
+    cx.lineWidth = 1.4;
     for (var wRow = 0; wRow < 5; wRow++) {
       var wy = yAir + 16 + wRow * 24;
       for (var wx = -68; wx < W + 68; wx += 68) {
         var xx = wx - gOmbak + (wRow % 2) * 34;
-        cx.beginPath(); cx.moveTo(xx, wy); cx.quadraticCurveTo(xx + 16, wy - ampGel * 0.7, xx + 32, wy); cx.stroke();
+        cx.beginPath(); cx.moveTo(xx, wy); cx.quadraticCurveTo(xx + 16, wy - ampGel * 0.65, xx + 32, wy); cx.stroke();
       }
     }
 
-    /* 4. EKSTERIOR KAPAL EXPRESS ALUMINIUM PROPORSIONAL (Tampak Samping, Kiri=Buritan, Kanan=Haluan) */
-    var bobY = Math.sin((t || 0) / (isSungai ? 520 : 280)) * (ampGel * 0.9);
-    var pitchR = Math.cos((t || 0) / (isSungai ? 580 : 300)) * (isSungai ? 0.008 : 0.015 + gelM * 0.01) - (sog > 35 ? 0.022 : 0);
-    var cxK = W * 0.5, cyK = yAir + 56 + bobY;
+    /* 4. EKSTERIOR KAPAL EXPRESS ALUMINIUM STABIL (Tidak melompat-lompat / terombang-ambing liar!) */
+    var uLepas = isLepasTali ? Math.max(0, Math.min(1, 1 - (tr.faseDetik || 0) / Math.max(1, tr.faseDurasi || 4))) : 0;
+    var bobY = isLepasTali ? 0 : Math.sin((t || 0) / (isSungai ? 1100 : 820)) * (isSungai ? 0.55 : Math.min(1.4, 0.7 + gelM * 0.35));
+    var pitchR = isLepasTali ? 0 : (Math.cos((t || 0) / (isSungai ? 1300 : 960)) * (isSungai ? 0.002 : 0.0045) - (sog > 40 ? 0.006 : 0));
+    var cxK = W * 0.5 + (isLepasTali ? uLepas * 28 : 0);
+    var cyK = yAir + 56 + bobY;
 
-    /* Riak air buritan (Wake) & Buih Haluan (Bow Spray) sesuai kecepatan aktual! */
-    if (sog > 2) {
-      var pWake = Math.min(1, sog / 50);
-      cx.fillStyle = 'rgba(240,249,255,' + (0.28 + pWake * 0.44).toFixed(2) + ')';
-      for (var wk = 0; wk < 7; wk++) {
-        var wxK = cxK - 142 - wk * 14 - (((t || 0) * 0.08 * (1 + pWake)) % 14);
-        var wyK = cyK + 8 + Math.sin((t || 0) / 140 + wk) * 2.5;
-        cx.beginPath(); cx.ellipse(wxK, wyK, 10 + wk * 2, 2.6 + pWake * 2.5, 0, 0, Math.PI * 2); cx.fill();
+    /* Jika fase lepas tali: gambar dermaga & tali tambat yang dilepas */
+    if (isLepasTali) {
+      var xDerm = -uLepas * 45;
+      kotak(xDerm, yAir + 74, W * 0.72, 22, '#64748b');
+      kotak(xDerm, yAir + 74, W * 0.72, 4, '#e2e8f0');
+      if (uLepas < 0.55) {
+        cx.strokeStyle = '#fef08a'; cx.lineWidth = 2;
+        cx.beginPath(); cx.moveTo(cxK - 115, cyK + 8); cx.lineTo(xDerm + 75, yAir + 78); cx.stroke();
       }
-      /* Cipratan haluan saat melaju cepat */
-      if (sog > 14) {
-        for (var sp = 0; sp < 5; sp++) {
-          var sPh = (((t || 0) / 180 + sp * 0.2) % 1);
-          bulat(cxK + 132 - sPh * 24, cyK + 4 - Math.sin(sPh * Math.PI) * (6 + pWake * 12), 2.5 + (1 - sPh) * 3, 'rgba(255,255,255,' + ((1 - sPh) * 0.8).toFixed(2) + ')');
-        }
+    }
+
+    /* Riak air buritan (Wake) & SEMBURAN AIR HALUAN DEPAN MEMBELAH AIR (Bow Spray!) */
+    if (sog > 1.5) {
+      var pWake = Math.min(1, sog / 52);
+      /* Wake buritan */
+      cx.fillStyle = 'rgba(240,249,255,' + (0.30 + pWake * 0.45).toFixed(2) + ')';
+      for (var wk = 0; wk < 8; wk++) {
+        var wxK = cxK - 140 - wk * 14 - (((t || 0) * 0.075 * (1 + pWake)) % 14);
+        var wyK = cyK + 9 + Math.sin((t || 0) / 220 + wk) * 1.4;
+        cx.beginPath(); cx.ellipse(wxK, wyK, 10 + wk * 2.2, 2.4 + pWake * 2.4, 0, 0, Math.PI * 2); cx.fill();
       }
+      /* Semburan air ujung bawah haluan depan membelah air! */
+      var bowH = 5 + pWake * 16;
+      var bowLen = 18 + pWake * 34;
+      cx.save();
+      var grBow = cx.createLinearGradient(cxK + 144, cyK + 12, cxK + 144 - bowLen, cyK + 12 - bowH);
+      grBow.addColorStop(0, 'rgba(255,255,255,' + (0.65 + pWake * 0.30).toFixed(2) + ')');
+      grBow.addColorStop(0.55, 'rgba(224,242,254,' + (0.48 + pWake * 0.28).toFixed(2) + ')');
+      grBow.addColorStop(1, 'rgba(224,242,254,0)');
+      cx.fillStyle = grBow;
+      cx.beginPath();
+      cx.moveTo(cxK + 146, cyK + 11);
+      cx.quadraticCurveTo(cxK + 136 - bowLen * 0.35, cyK + 8 - bowH * 1.15, cxK + 132 - bowLen, cyK + 13 - bowH * 0.25);
+      cx.lineTo(cxK + 122, cyK + 14);
+      cx.closePath(); cx.fill();
+      /* Percikan halus buih haluan membelah ombak */
+      for (var sp = 0; sp < 8; sp++) {
+        var sPh = (((t || 0) / 220 + sp / 8) % 1);
+        var spX = cxK + 144 - sPh * (bowLen + 8);
+        var spY = cyK + 10 - Math.sin(sPh * Math.PI) * (bowH * (0.65 + (sp % 3) * 0.22));
+        bulat(spX, spY, 1.8 + (1 - sPh) * (1.8 + pWake * 2.2), 'rgba(255,255,255,' + ((1 - sPh) * (0.65 + pWake * 0.3)).toFixed(2) + ')');
+      }
+      cx.restore();
     }
 
     cx.save();
@@ -6757,13 +6977,11 @@
     kotak(-132, -28, 12, 3, '#0f172a');
 
     /* B) Dek Atas Belakang: BAGASI TERBUKA BERPAGAR (tanpa atap, tepat di atas Ekonomi) */
-    /* Pagar pengaman sepanjang dek bagasi (-112 s/d +10) */
     cx.strokeStyle = '#94a3b8'; cx.lineWidth = 1.4;
     cx.beginPath(); cx.moveTo(-112, -26); cx.lineTo(10, -26); cx.stroke();
     for (var pgX = -110; pgX <= 10; pgX += 15) {
       cx.beginPath(); cx.moveTo(pgX, -26); cx.lineTo(pgX, -15); cx.stroke();
     }
-    /* Koper & kardus bagasi penumpang di dek terbuka */
     kotakBulat(-96, -24, 18, 9, 2, '#b45309');
     kotakBulat(-74, -23, 14, 8, 2, '#0284c7');
     kotakBulat(-54, -25, 22, 10, 2, '#475569');
@@ -6777,16 +6995,14 @@
     cx.lineTo(84, -35);
     cx.lineTo(108, -15);
     cx.closePath(); cx.fill(); cx.stroke();
-    /* Lis biru atap VVIP & radar berputar */
     kotak(10, -36.5, 74, 2.5, '#0284c7');
     kotak(66, -42, 3, 6, '#475569');
     var wRad = 12 * Math.abs(Math.cos((t || 0) / 260));
     kotak(67.5 - wRad / 2, -43.5, Math.max(2, wRad), 2.2, '#f8fafc');
-    /* 5 Jendela kotak panjang rounded gelap VVIP + kaca miring Ruang Kemudi */
     for (var jv = 0; jv < 5; jv++) {
       kotakBulat(15 + jv * 11.5, -31, 9.2, 8.5, 2.4, malam ? '#1e3a5f' : '#0f172a');
     }
-    poli([76, -32, 86, -32, 100, -19, 76, -19], '#0f172a'); /* Kaca depan ruang kemudi */
+    poli([76, -32, 86, -32, 100, -19, 76, -19], '#0f172a');
 
     /* Lampu Sorot Haluan (Searchlight) saat diaktifkan! */
     if (tr.sorot) {
@@ -6797,7 +7013,7 @@
       cx.beginPath(); cx.moveTo(102, -24); cx.lineTo(235, -34); cx.lineTo(235, 36); cx.lineTo(102, -18); cx.closePath(); cx.fill();
     }
 
-    /* D) Lambung Utama Aluminium (Dek Bawah: Ruang Mesin + Toilet + Ekonomi 15 Baris + VIP 8 Baris + Haluan Runcing) */
+    /* D) Lambung Utama Aluminium (Dek Bawah: Ruang Mesin + Toilet + Ekonomi + Pintu Tengah + VIP + Haluan Runcing) */
     var grHull = cx.createLinearGradient(0, -16, 0, 16);
     grHull.addColorStop(0, '#ffffff');
     grHull.addColorStop(0.58, '#e2e8f0');
@@ -6812,25 +7028,54 @@
     cx.lineTo(-138, -15);
     cx.closePath(); cx.fill(); cx.stroke();
 
-    /* Strip livery khas Express Bahari / Poly Nusantara (Biru Laut + Garis Merah Dinamis) */
+    /* Strip livery khas Express Bahari / Poly Nusantara */
     kotak(-136, 4, 268, 4.5, '#0284c7');
     kotak(-135, 8.5, 260, 2.2, '#dc2626');
     kotak(-134, 11, 256, 3, '#1e3a8a');
 
-    /* Jendela kotak panjang rounded gelap Dek Bawah: Ekonomi (15 baris) + VIP (8 baris) — tampak luar bersih! */
-    for (var je = 0; je < 15; je++) {
-      kotakBulat(-104 + je * 7.6, -10.5, 6.2, 8.2, 2.0, malam ? '#1e3a5f' : '#0f172a');
+    /* Jendela Dek Bawah: Ekonomi (kiri) + Pintu Bawah (tengah) + VIP (kanan) */
+    for (var je = 0; je < 13; je++) {
+      kotakBulat(-108 + je * 7.8, -10.5, 6.2, 8.2, 2.0, malam ? '#1e3a5f' : '#0f172a');
     }
+    kotakBulat(-2, -11.5, 11, 14, 1.8, '#cbd5e1'); /* pintu penumpang tertutup antara Ekonomi & VIP */
+    cx.strokeStyle = '#475569'; cx.lineWidth = 1; cx.strokeRect(-2, -11.5, 11, 14);
     for (var jp = 0; jp < 8; jp++) {
       kotakBulat(15 + jp * 9.8, -10.5, 8.0, 8.2, 2.2, malam ? '#1e3a5f' : '#0f172a');
     }
     /* Ventilasi Ruang Mesin di buritan */
     kotakBulat(-132, -9, 16, 7, 1.5, '#334155');
+
+    /* E) P288: 4 SELANG / PIPA PEMBUANGAN AIR BILGE (Bilge Pump Outlets) sepanjang lambung kapal! */
+    var bilgeX = [-94, -36, 26, 82];
+    for (var bxI = 0; bxI < bilgeX.length; bxI++) {
+      var bx0 = bilgeX[bxI];
+      /* Lubang pipa pembuangan aluminium */
+      bulat(bx0, 1.5, 2.0, '#334155');
+      /* Aliran air melengkung memancar ke bawah permukaan air */
+      var swayB = Math.sin((t || 0) / 140 + bxI * 1.3) * 1.1;
+      cx.strokeStyle = 'rgba(224,242,254,0.85)'; cx.lineWidth = 1.7;
+      cx.beginPath();
+      cx.moveTo(bx0, 2);
+      cx.quadraticCurveTo(bx0 - 4 - Math.min(8, sog * 0.14), 7, bx0 - 7 - Math.min(12, sog * 0.20) + swayB, 14.5);
+      cx.stroke();
+      /* Percikan kecil saat air pembuangan menyentuh permukaan laut */
+      var dropPh = (((t || 0) / 240 + bxI * 0.25) % 1);
+      bulat(bx0 - 7 - Math.min(12, sog * 0.20), 14.5 - dropPh * 2, 1.5 + (1 - dropPh) * 1.2, 'rgba(255,255,255,' + ((1 - dropPh) * 0.7).toFixed(2) + ')');
+    }
     cx.restore();
 
     /* 5. Gelap malam lembut & Hujan */
     if (gp > 0) { cx.fillStyle = 'rgba(10,18,45,' + (gp * 0.34).toFixed(3) + ')'; cx.fillRect(0, 0, W, H); }
     gambarHujanRealistis(s, t, yAir + 70, 0);
+
+    if (isLepasTali) {
+      kotakBulat(18, 178, W - 36, 36, 9, 'rgba(15,23,42,0.82)');
+      cx.font = '800 11px system-ui, sans-serif'; cx.fillStyle = '#f8fafc'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillText('⚓ MELEPAS TALI TAMBAT · ' + String(tr.asalNama || 'DERMAGA').toUpperCase(), W / 2, 190);
+      cx.font = '700 9.5px system-ui, sans-serif'; cx.fillStyle = '#38bdf8';
+      cx.fillText('Kapal bergerak perlahan meninggalkan dermaga (' + Math.ceil(tr.faseDetik || 0) + ' dtk)...', W / 2, 205);
+      return;
+    }
 
     /* 6. MINI-RADAR MARITIM LIVE (P287: Dipindah bersih di bawah top HUD bar, tanpa titik karang/kapal bikin panik!) */
     var radR = 32, rxR = W - 44, ryR = Math.max(216, yAir - 44);
@@ -8382,13 +8627,14 @@
     if (s.transit) { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarPerjalanan(s, t, dt); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     if (s.gudang && s.posisi !== 'kos') { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarGudang(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     if (s.kapalExpress) { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarKapalExpress(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
+    if (s.boardingKapal) { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarBoardingKapal(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     if (s.travel) {
       cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0);
       if (s.travel.mode === 'jalan') gambarJalanTravel(s, t, dt); else if (s.travel.mode === 'kapal') gambarKapalTravel(s, t); else gambarPoolTravel(s, t);
       kotakKedai = null; kotakBarista = null; kotakDepan = null; return;
     }
     if (s.ojek && s.ojek.status !== 'standby' && (s.ojek.mode === 'mobil' ? s.mobil : s.motorId)) { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarJalanRaya(s, t, dt); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
-    if (s.posisi === 'kos') { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarKos(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
+    if (s.posisi === 'kos') { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); if (s.diMessKapal) gambarKamarMess(s, t); else gambarKos(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     kotakPemainRumah = null; kotakPasanganRumah = null;
     var jalan = H - 345, trotoar = jalan - 56, dasarRuko = trotoar + 4, dasarKedai = jalan - 20, m = s.menit, yKaki = jalan - 9;
     /* angkat adegan saat panel racik menutupi kaki pembeli */

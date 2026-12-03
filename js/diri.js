@@ -2369,6 +2369,7 @@
     if (kl.peran === 'kakak_ipar') return 'Kakak Ipar';
     if (kl.peran === 'adik') return 'Adik';
     if (kl.peran === 'kakak') return 'Kakak';
+    if (kl.peran === 'sepupu') return 'Sepupu';
     if (kl.peran === 'ayah') return 'Ayah (Orang Tua)';
     if (kl.peran === 'ibu') return 'Ibu (Orang Tua)';
     if (kl.peran === 'saudara') return 'Saudara';
@@ -2388,7 +2389,7 @@
     var gnd = gender === 'cowok' ? 'cowok' : 'cewek';
     var p = peran;
     if (p === 'pasangan') p = gnd === 'cewek' ? 'istri' : 'suami';
-    var PERAN_SAH = ['istri', 'suami', 'anak', 'adik_ipar', 'kakak_ipar', 'adik', 'kakak', 'ayah', 'ibu', 'saudara', 'teman_rumah', 'serumah'];
+    var PERAN_SAH = ['istri', 'suami', 'anak', 'adik_ipar', 'kakak_ipar', 'adik', 'kakak', 'sepupu', 'ayah', 'ibu', 'saudara', 'teman_rumah', 'serumah'];
     if (PERAN_SAH.indexOf(p) < 0) p = 'anak';
     /* P256 (Poin 8): Hukum Poligami Indonesia — cowok boleh punya 4 istri sah; istri ke-5+ boleh (siri/ilegal) tapi merusak hubungan 4 istri yang sudah ada! Suami maks 1 */
     var daftarIstriAda = (S.keluarga || []).filter(function (x) { return x.peran === 'istri'; });
@@ -2397,7 +2398,7 @@
     var nikahIlegal = (p === 'istri' && jmlIstri >= 4);
     if (p === 'suami' && jmlSuami >= 1) return 'Kamu sudah memiliki suami.';
     var gFinal = (p === 'istri' || p === 'ibu') ? 'cewek' : (p === 'suami' || p === 'ayah') ? 'cowok' : gnd;
-    var defTtl = { anak: '2020-06-15', adik: '2004-03-10', adik_ipar: '2003-04-12', kakak: '1993-07-14', ayah: '1968-05-12', ibu: '1971-08-18', saudara: '1996-11-05', teman_rumah: '1997-04-20', serumah: '1997-06-15' }[p] || '1999-08-20';
+    var defTtl = { anak: '2020-06-15', adik: '2004-03-10', adik_ipar: '2003-04-12', kakak: '1993-07-14', sepupu: '1999-05-18', ayah: '1968-05-12', ibu: '1971-08-18', saudara: '1996-11-05', teman_rumah: '1997-04-20', serumah: '1997-06-15' }[p] || '1999-08-20';
     var tl = tglLahir || defTtl;
     var tpBaru = tampilan ? JSON.parse(JSON.stringify(tampilan)) : ((g.KK_KARAKTER_ED && g.KK_KARAKTER_ED.acak) ? g.KK_KARAKTER_ED.acak(gFinal) : null);
     S.keluarga.push({
@@ -3447,7 +3448,8 @@
     if (jenisTarget === 'pasangan' && !p) p = pasanganAktif(S);
 
     if (jenisTarget === 'pasangan' || jenisTarget === 'ipar') {
-      if (!diHotel && S.diri.posisi !== 'kos') return 'Pulang ke rumah/kos dulu, atau pilih lokasi Penginapan / Hotel.';
+      var bkkHb = bisaKetemuKeluarga(S, p, diHotel);
+      if (!bkkHb.ok) return bkkHb.alasan;
       if (!p) return 'Kamu belum memiliki pasangan (Istri/Suami). Tambahkan dulu di aplikasi Keluarga.';
       if (p.gender === ((S.profil && S.profil.gender) || 'cowok')) return 'HB hanya bisa dilakukan dengan lawan jenis.';
       if (!diHotel && p.lokasi === 'kedai') return p.nama + ' sedang tidak di rumah. Minta pulang dulu di aplikasi Keluarga.';
@@ -3532,6 +3534,7 @@
       var resCatatT = (g.KK_TEMAN && g.KK_TEMAN.catatSesiHbPartner)
         ? g.KK_TEMAN.catatSesiHbPartner(S, tm, { adaForeplay: adaFpT || isLong, pakaiKondom: !!pakaiKondom })
         : { hamilBaru: false };
+      tm.hariHbTerakhir = S.hari || 0;
       if (!pakaiKondom) S.diri.kesehatan = Math.max(10, Math.round(sebelum - 8));
       var nmLokT = (lokasiObj && lokasiObj.nama) || 'hotel';
       var teksT = 'Waktu berdua bersama ' + tm.nama + ' (' + g.KK_TEMAN.PERAN[tm.peran].toLowerCase() + ') di ' + nmLokT + ' selesai.' + (adaFpT ? ' Didahului foreplay hangat — suasana makin romantis!' : '') + ' Stamina penuh, hubungan ' + Math.round(tm.hubungan) + '%, perasaan ' + Math.round(tm.perasaan) + '%.' + (pakaiKondom ? ' (Memakai kondom · proteksi 99%).' : ' (Tanpa pengaman, kesehatan turun).');
@@ -3596,6 +3599,8 @@
       : { hamilBaru: false };
     p.bahagia = 100;
     p.hb = (p.peran === 'istri') ? 51 : 0;
+    p.hariHbTerakhir = S.hari || 0;
+    if (p.ldr && p.ldr.aktif) p.ldr.hariHbTerakhir = S.hari || 0;
     p.perasaan = adaFp ? 100 : Math.min(100, (p.perasaan == null ? 75 : p.perasaan) + 18);
     p.foreplayHari = -1;
     if (jenisTarget === 'pasangan') { g.KK_TEMAN.resetTolak(S, p.id); p.ketahuan = null; }
@@ -5406,8 +5411,9 @@
       if (!bkfT.ok) return bkfT.alasan;
     }
     if (!isTeman) {
+      var bkkM = bisaKetemuKeluarga(S, target, false);
+      if (!bkkM.ok) return bkkM.alasan;
       if (target.sakit) return target.nama + ' sedang sakit. Obati dulu di Apotek K-24.';
-      if (g.KK_TEMAN && g.KK_TEMAN.sedangKeluar(target, S)) return target.nama + ' sedang tidak di rumah (' + g.KK_TEMAN.alasanTeks(target) + ').';
     }
     var pr = typeof target.perasaan === 'number' ? target.perasaan : (isPas ? 75 : isTeman ? (target.hubungan || 45) : 50);
     var hub = isTeman ? (target.hubungan || 45) : (target.bahagia == null ? 80 : target.bahagia);
@@ -5815,36 +5821,99 @@
     var R = g.KK_RUTE;
     return (R && R.kota && R.kota[kotaId] && R.kota[kotaId].pulau) || '';
   }
-  function aturLdrPasangan(S, id, aksi, moda) {
+  /* P288: Cek apakah anggota keluarga / pasangan benar-benar berada di depan muka (serumah & satu kota, NO teleport jarak jauh!) */
+  function bisaKetemuKeluarga(S, kl, diHotel) {
+    if (!S || !kl) return { ok: false, alasan: 'Karakter tidak ditemukan.' };
+    var kotaPem = kabDi(S) || S.kota || 'pontianak';
+    var kotaKl = (kl.ldr && kl.ldr.aktif && kl.ldr.kotaId) ? kl.ldr.kotaId : (S.kota || 'pontianak');
+    if (kl.ldr && kl.ldr.aktif && kl.ldr.menyusulSampai && (S.hari || 0) < kl.ldr.menyusulSampai) {
+      return { ok: false, alasan: '🛫 ' + kl.nama + ' sedang dalam perjalanan menyusulmu. Belum bisa ketemu langsung!' };
+    }
+    if (kotaPem !== kotaKl) {
+      return { ok: false, alasan: '📍 ' + kl.nama + ' sedang berada di ' + _namaKotaLdr(S, kotaKl) + ', sedangkan kamu di ' + _namaKotaLdr(S, kotaPem) + '. Harus ketemu langsung — tidak bisa ciuman/foreplay/HB jarak jauh!' };
+    }
+    if (!diHotel && S.diri && S.diri.posisi !== 'kos') {
+      return { ok: false, alasan: '🏠 Kamu belum di rumah (' + kl.nama + ' ada di rumah). Pulang ke rumah dulu agar ketemu langsung!' };
+    }
+    if (!diHotel && kl.lokasi === 'kedai') {
+      return { ok: false, alasan: '📍 ' + kl.nama + ' sedang di kedai, bukan di depan muka. Minta pulang dulu.' };
+    }
+    if (g.KK_TEMAN && g.KK_TEMAN.sedangKeluar && g.KK_TEMAN.sedangKeluar(kl, S)) {
+      return { ok: false, alasan: '📍 ' + kl.nama + ' sedang tidak di rumah (' + g.KK_TEMAN.alasanTeks(kl) + ').' };
+    }
+    return { ok: true };
+  }
+
+  function aturLdrPasangan(S, id, aksi, moda, arg2) {
     var kl = (S.keluarga || []).filter(function (k) { return k.id === id && adalahPasangan(k); })[0];
     if (!kl) return 'Pasangan tidak ditemukan.';
-    var kotaSkrg = (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId) || S.kota || 'jakarta';
+    var kotaSkrg = S.kota || (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId) || 'pontianak';
     var namaKotaSkrg = _namaKotaLdr(S, kotaSkrg);
     if (aksi === 'pisah') {
-      if (kl.ldr && kl.ldr.aktif) return kl.nama + ' sudah dalam status LDR tinggal di ' + kl.ldr.kotaNama + '.';
-      var sewaKos = (S.rumah && S.rumah.sewaBulanan) || 900000;
-      var namaHunian = (typeof tempat === 'function' ? tempat(S) : 'Kos') + ' di ' + namaKotaSkrg;
+      if (kl.ldr && kl.ldr.aktif) return kl.nama + ' sudah menetap di ' + kl.ldr.hunianNama + ' (mode LDR).';
+      var isRumahSendiri = !!(S.rumah && S.rumah.jenis === 'rumah');
+      var rAktif = (S.properti && S.properti.rumah) ? S.properti.rumah : null;
+      var sewaKos = isRumahSendiri ? 0 : ((S.rumah && (S.rumah.sewa || S.rumah.sewaBulanan)) || 900000);
+      var namaHunian = (isRumahSendiri && rAktif ? rAktif.nama : (typeof tempat === 'function' ? tempat(S) : 'Kos')) + ' di ' + namaKotaSkrg;
+      kl.lokasi = 'rumah';
       kl.ldr = {
         aktif: true,
         kotaId: kotaSkrg,
         kotaNama: namaKotaSkrg,
         hunianNama: namaHunian,
-        biayaKosBln: Math.max(450000, Math.min(3500000, sewaKos)),
+        rumahTetap: isRumahSendiri,
+        biayaKosBln: isRumahSendiri ? 0 : Math.max(450000, Math.min(3500000, sewaKos)),
         sejakHari: S.hari || 0,
+        hariHbTerakhir: kl.hariHbTerakhir || S.hari || 0,
         menyusulSampai: 0,
-        moda: ''
+        moda: '',
+        pendamping: null,
+        riwayatPendampingHb: []
       };
-      return { ok: true, teks: '🧳 ' + kl.nama + ' sekarang tetap tinggal di ' + namaHunian + ' (mode LDR). Kamu bebas merantau kerja ke kota/pulau lain, dan bisa memanggilnya menyusul kapan saja!' };
+      return { ok: true, teks: '🏠 ' + kl.nama + ' tetap tinggal di ' + namaHunian + (isRumahSendiri ? ' (rumah sendiri, bebas biaya kos, tidak pindah ke mana-mana!)' : ' (mode LDR)') + '. Kamu bebas merantau/dinas ke kota lain!' };
+    }
+    if (aksi === 'pendamping') {
+      if (!kl.ldr || !kl.ldr.aktif) return 'Aktifkan mode LDR untuk ' + kl.nama + ' dulu agar bisa menempatkan teman tinggal bersama selama LDR.';
+      if (!moda || moda === 'lepas') {
+        var nmLama = kl.ldr.pendamping ? kl.ldr.pendamping.nama : 'pendamping';
+        kl.ldr.pendamping = null;
+        return { ok: true, teks: '👋 ' + nmLama + ' sudah pulang dan tidak lagi tinggal menemani ' + kl.nama + '.' };
+      }
+      var pArr = String(moda).split(':'), pTipe = pArr[0], pId = pArr.slice(1).join(':');
+      var targetP = null, peranLbl = 'Teman';
+      if (pTipe === 'keluarga') {
+        targetP = (S.keluarga || []).filter(function (k) { return k.id === pId && k.id !== kl.id; })[0];
+        if (!targetP) return 'Anggota keluarga tidak ditemukan.';
+        if (KAL.usia(S.hari, targetP.tglLahir) < 17) return targetP.nama + ' masih di bawah 17 tahun.';
+        peranLbl = labelPeran(S, targetP);
+      } else if (pTipe === 'teman') {
+        targetP = (S.teman || []).filter(function (t) { return t.id === pId; })[0];
+        if (!targetP) return 'Kontak teman tidak ditemukan.';
+        if (KAL.usia(S.hari, targetP.tglLahir) < 17) return targetP.nama + ' masih di bawah 17 tahun.';
+        peranLbl = (g.KK_TEMAN && g.KK_TEMAN.PERAN && g.KK_TEMAN.PERAN[targetP.peran]) || 'Teman';
+      }
+      if (!targetP) return 'Karakter pendamping tidak ditemukan.';
+      kl.ldr.pendamping = {
+        tipe: pTipe,
+        id: targetP.id,
+        nama: targetP.nama,
+        gender: targetP.gender || 'cowok',
+        peranLabel: peranLbl,
+        sejakHari: S.hari || 0
+      };
+      kl.bahagia = Math.min(100, (kl.bahagia || 70) + 12);
+      var warnLawan = (targetP.gender !== kl.gender) ? ' (⚠️ Lawan jenis — hati-hati ada risiko 80% HB jika bar HB salah satu memuncak!)' : '';
+      return { ok: true, teks: '🏠 ' + targetP.nama + ' (' + peranLbl + ') ditempatkan tinggal serumah menemani ' + kl.nama + ' di ' + kl.ldr.hunianNama + ' selama kamu LDR!' + warnLawan };
     }
     if (aksi === 'nafkah_kos') {
       if (!kl.ldr || !kl.ldr.aktif) return kl.nama + ' sedang serumah denganmu.';
       var nomNaf = 1000000;
-      var sD = (S.uang && S.uang.dompet) || 0, sB = (S.uang && S.uang.bank) || 0;
-      if (sD + sB < nomNaf) return 'Saldo tidak cukup (butuh Rp1.000.000 untuk kirim nafkah & biaya kos).';
-      if (sB >= nomNaf) S.uang.bank -= nomNaf; else { S.uang.bank = 0; S.uang.dompet -= (nomNaf - sB); }
+      var sD = (S.uang && S.uang.dompet) || 0, sB = (S.bank && S.bank.saldo) || 0;
+      if (sD + sB < nomNaf) return 'Saldo tidak cukup (butuh Rp1.000.000 untuk kirim nafkah & kebutuhan).';
+      if (sB >= nomNaf) S.bank.saldo -= nomNaf; else { if (S.bank) S.bank.saldo = 0; S.uang.dompet -= (nomNaf - sB); }
       kl.bahagia = Math.min(100, (kl.bahagia || 70) + 14);
       kl.perasaan = Math.min(100, (kl.perasaan || 70) + 10);
-      return { ok: true, teks: '💸 Kamu mentransfer Rp1.000.000 biaya kos & kebutuhan hidup ke ' + kl.nama + ' di ' + kl.ldr.kotaNama + '. ' + kl.nama + ' sangat senang (Bahagia +14%)!' };
+      return { ok: true, teks: '💸 Kamu mentransfer Rp1.000.000 nafkah & kebutuhan hidup ke ' + kl.nama + ' di ' + kl.ldr.kotaNama + '. ' + kl.nama + ' sangat senang (Bahagia +14%)!' };
     }
     if (aksi === 'susul') {
       if (!kl.ldr || !kl.ldr.aktif) return kl.nama + ' sudah serumah denganmu.';
@@ -5861,9 +5930,9 @@
       var mPil = moda || (bedaPulau ? 'pesawat' : 'darat');
       var biayaTiket = bedaPulau ? (mPil === 'kapal' ? 420000 : 1350000) : 250000;
       var lamaHari = bedaPulau ? (mPil === 'kapal' ? 3 : 1) : 1;
-      var sD2 = (S.uang && S.uang.dompet) || 0, sB2 = (S.uang && S.uang.bank) || 0;
+      var sD2 = (S.uang && S.uang.dompet) || 0, sB2 = (S.bank && S.bank.saldo) || 0;
       if (sD2 + sB2 < biayaTiket) return 'Uang kurang untuk membelikan tiket menyusul (butuh Rp' + biayaTiket.toLocaleString('id-ID') + ').';
-      if (sB2 >= biayaTiket) S.uang.bank -= biayaTiket; else { S.uang.bank = 0; S.uang.dompet -= (biayaTiket - sB2); }
+      if (sB2 >= biayaTiket) S.bank.saldo -= biayaTiket; else { if (S.bank) S.bank.saldo = 0; S.uang.dompet -= (biayaTiket - sB2); }
       kl.ldr.menyusulSampai = (S.hari || 0) + lamaHari;
       kl.ldr.moda = mPil;
       kl.ldr.tujuanKota = namaKotaSkrg;
@@ -5876,10 +5945,65 @@
     var kabar = [];
     if (!S || !S.keluarga) return kabar;
     var tglB = KAL.tgl(nBaru);
-    var kotaSkrg = (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId) || S.kota || 'jakarta';
+    var kotaSkrg = S.kota || (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId) || 'pontianak';
     var namaKotaSkrg = _namaKotaLdr(S, kotaSkrg);
+    var namaLawanL = ['Rama', 'Dika', 'Arif', 'Bayu', 'Reza', 'Fajar', 'Dimas'];
+    var namaLawanP = ['Nadia', 'Sinta', 'Dina', 'Ayu', 'Bella', 'Putri', 'Citra'];
+
     S.keluarga.forEach(function (kl) {
-      if (!kl || !kl.ldr || !kl.ldr.aktif) return;
+      if (!kl || !adalahPasangan(kl)) return;
+      var sedangLdr = !!(kl.ldr && kl.ldr.aktif) || (kabDi(S) !== kotaSkrg);
+
+      /* 1. P288: Jika Bar HB istri/pasangan penuh (>=95%), berkurang 5-10% tiap hari dgn notifikasi me time sendiri */
+      if ((kl.hb || 0) >= 95) {
+        var kurHb = 5 + Math.floor(Math.random() * 6); /* 5% - 10% */
+        kl.hb = Math.max(51, Math.round((kl.hb || 100) - kurHb));
+        kabar.push('🌙 ' + kl.nama + ' sedang me time sendiri di kamar untuk meredakan rindu (Bar HB −' + kurHb + '% → ' + kl.hb + '%).');
+      }
+
+      /* 2. P288: Cek adik/kakak/sepupu/pendamping yang tinggal serumah dengan pasangan -> 80% HB jika bar HB salah satu memuncak! */
+      var daftarTemanSerumah = [];
+      if (kl.ldr && kl.ldr.aktif && kl.ldr.pendamping) {
+        var pd = kl.ldr.pendamping;
+        var objPd = pd.tipe === 'keluarga'
+          ? (S.keluarga || []).filter(function (x) { return x.id === pd.id; })[0]
+          : (S.teman || []).filter(function (x) { return x.id === pd.id; })[0];
+        if (objPd && objPd.gender !== kl.gender) daftarTemanSerumah.push({ obj: objPd, nama: objPd.nama, peran: pd.peranLabel || 'Pendamping LDR' });
+      }
+      /* Adik / Kakak / Sepupu lawan jenis dewasa yang tinggal serumah dengan pasangan */
+      (S.keluarga || []).forEach(function (sd) {
+        if (!sd || sd.id === kl.id) return;
+        if (['adik', 'kakak', 'sepupu', 'adik_ipar', 'kakak_ipar'].indexOf(sd.peran) < 0) return;
+        if (sd.gender === kl.gender) return;
+        if (KAL.usia(nBaru, sd.tglLahir) < 17) return;
+        if (!daftarTemanSerumah.some(function (u) { return u.obj.id === sd.id; })) {
+          daftarTemanSerumah.push({ obj: sd, nama: sd.nama, peran: labelPeran(S, sd) });
+        }
+      });
+      if (daftarTemanSerumah.length && (sedangLdr || (S.diri && S.diri.posisi !== 'kos'))) {
+        for (var di = 0; di < daftarTemanSerumah.length; di++) {
+          var tmS = daftarTemanSerumah[di];
+          var hbPas = kl.hb || 55, hbTm = tmS.obj.hb || 30;
+          if (hbPas >= 85 || hbTm >= 85) {
+            if (Math.random() < 0.80) {
+              kl.hb = kl.peran === 'istri' ? 51 : 10;
+              tmS.obj.hb = 10;
+              if (kl.ldr && kl.ldr.aktif) {
+                kl.ldr.hariHbTerakhir = nBaru;
+                kl.ldr.riwayatPendampingHb = kl.ldr.riwayatPendampingHb || [];
+                kl.ldr.riwayatPendampingHb.unshift({ hari: nBaru, dengan: tmS.nama, peran: tmS.peran });
+              }
+              kl.ketahuan = { dengan: tmS.nama + ' (' + tmS.peran + ')', tempat: 'rumah', hari: nBaru, alasan: 'HB serumah saat bar HB memuncak' };
+              kabar.push('🚨 SKANDAL SERUMAH! Saat bar HB memuncak, ' + kl.nama + ' dan ' + tmS.nama + ' (' + tmS.peran + ') yang tinggal serumah melakukan HB diam-diam di rumah!');
+              break;
+            }
+          }
+        }
+      }
+
+      if (!kl.ldr || !kl.ldr.aktif) return;
+
+      /* 3. Menyusul tiba */
       if (kl.ldr.menyusulSampai && nBaru >= kl.ldr.menyusulSampai) {
         var dariK = kl.ldr.kotaNama || 'kota asal';
         kl.ldr = null;
@@ -5888,11 +6012,24 @@
         kabar.push('✈️💕 ' + kl.nama + ' sudah tiba menyusulmu dari ' + dariK + ' ke ' + namaKotaSkrg + '! Kalian resmi kembali serumah.');
         return;
       }
-      if (tglB.d === 1) {
+
+      /* 4. P288: LDR minimal 1 bulan (30 hari) wajib HB — lewat 30 hari & HB penuh -> istri bisa selingkuh dengan orang lain! */
+      var hariHbAkhir = kl.ldr.hariHbTerakhir || kl.ldr.sejakHari || nBaru;
+      var lamaTanpaHb = nBaru - hariHbAkhir;
+      if (lamaTanpaHb >= 30 && (kl.hb || 0) >= 85 && Math.random() < 0.35) {
+        var nmSlg = kl.gender === 'cewek' ? namaLawanL[Math.floor(Math.random() * namaLawanL.length)] : namaLawanP[Math.floor(Math.random() * namaLawanP.length)];
+        kl.hb = kl.peran === 'istri' ? 51 : 10;
+        kl.ldr.hariHbTerakhir = nBaru;
+        kl.ketahuan = { dengan: nmSlg, tempat: 'hotel', hari: nBaru, alasan: 'LDR ' + lamaTanpaHb + ' hari tanpa HB' };
+        kabar.push('💔 LDR ' + lamaTanpaHb + ' HARI TANPA HB! ' + kl.nama + ' tidak kuat menahan rindu di ' + kl.ldr.kotaNama + ' dan ketahuan HB dengan ' + nmSlg + '!');
+      }
+
+      /* 5. Biaya kos bulanan (0 jika tinggal di rumah sendiri!) */
+      if (tglB.d === 1 && !kl.ldr.rumahTetap && (kl.ldr.biayaKosBln || 0) > 0) {
         var kosLdr = kl.ldr.biayaKosBln || 900000;
-        var sB = (S.uang && S.uang.bank) || 0, sD = (S.uang && S.uang.dompet) || 0;
+        var sB = (S.bank && S.bank.saldo) || 0, sD = (S.uang && S.uang.dompet) || 0;
         if (sB >= kosLdr) {
-          S.uang.bank -= kosLdr;
+          S.bank.saldo -= kosLdr;
           kabar.push('🏠 Biaya kos bulanan ' + kl.nama + ' di ' + kl.ldr.kotaNama + ' terbayar otomatis: −Rp' + kosLdr.toLocaleString('id-ID') + '.');
         } else if (sD >= kosLdr) {
           S.uang.dompet -= kosLdr;
@@ -5923,7 +6060,7 @@
     beliPulsa: beliPulsa, beliKuota: beliKuota, toggleWifiRumah: toggleWifiRumah, infoStorageHp: infoStorageHp,
     beliGadget: beliGadget, pakaiHp: pakaiHp, nilaiJualGadget: nilaiJualGadget, jualGadget: jualGadget, instalApk: instalApk, hapusApk: hapusApk, mainGameHp: mainGameHp,
     adalahPasangan: adalahPasangan, adalahIpar: adalahIpar, adalahSerumah: adalahSerumah, daftarPasangan: daftarPasangan, pasanganAktif: pasanganAktif, labelPeran: labelPeran,
-    ajukanCerai: ajukanCerai, perbaikiHubunganCerai: perbaikiHubunganCerai, sewaPengacaraCerai: sewaPengacaraCerai, rujukPasangan: rujukPasangan, selesaikanCeraiResmi: selesaikanCeraiResmi, cekCeraiHarian: cekCeraiHarian, aturLdrPasangan: aturLdrPasangan, cekLdrHarian: cekLdrHarian,
+    ajukanCerai: ajukanCerai, perbaikiHubunganCerai: perbaikiHubunganCerai, sewaPengacaraCerai: sewaPengacaraCerai, rujukPasangan: rujukPasangan, selesaikanCeraiResmi: selesaikanCeraiResmi, cekCeraiHarian: cekCeraiHarian, bisaKetemuKeluarga: bisaKetemuKeluarga, aturLdrPasangan: aturLdrPasangan, cekLdrHarian: cekLdrHarian,
     kunjungiAnakTerpisah: kunjungiAnakTerpisah, bayarNafkahAnak: bayarNafkahAnak, jalankanHukumanPenjara: jalankanHukumanPenjara,
     bayarNafkah: bayarNafkah, sisaHariNafkah: sisaHariNafkah, bayarCicilanHadiah: bayarCicilanHadiah, bayarKebutuhanKeluarga: bayarKebutuhanKeluarga, JALAN_KELUARGA: JALAN_KELUARGA, jalanKeluarga: jalanKeluarga, KATALOG_HADIAH: KATALOG_HADIAH, belikanHadiah: belikanHadiah, pinjamPasangan: pinjamPasangan, bayarUtangPasangan: bayarUtangPasangan, mintaBantuanPasangan: mintaBantuanPasangan, aturAktivitasKeluarga: aturAktivitasKeluarga, PENGINAPAN_LUAR: PENGINAPAN_LUAR, menginapLuar: menginapLuar,
     tambahKeluarga: tambahKeluarga, ubahTtlKeluarga: ubahTtlKeluarga, aturJajan: aturJajan, ENERGI: ENERGI, minumEnergi: minumEnergi, meTime: meTime, HIBURAN: HIBURAN, hiburanJalan: hiburanJalan, PAKET_NIKAH: PAKET_NIKAH, ajukanMaharNikah: ajukanMaharNikah, nikahiTeman: nikahiTeman, DAFTAR_AKSI_PENGANTIN: DAFTAR_AKSI_PENGANTIN, aksiPekanPengantin: aksiPekanPengantin, PAKET_DEKOR_ULTAH: PAKET_DEKOR_ULTAH, rayakanUltahSendiri: rayakanUltahSendiri, KATALOG_KEBUTUHAN_RUMAH: KATALOG_KEBUTUHAN_RUMAH, siapkanKebutuhanRumah: siapkanKebutuhanRumah, beliKebutuhanRumah: beliKebutuhanRumah, cuciBajuSendiri: cuciBajuSendiri, laundryKiloan: laundryKiloan, punyaJasHujan: punyaJasHujan, beliJasHujan: beliJasHujan, siapkanEtoll: siapkanEtoll, topupEtoll: topupEtoll, pakaiEtoll: pakaiEtoll, ambilKasbonWarung: ambilKasbonWarung, bayarKasbonWarung: bayarKasbonWarung, ambilPinjol: ambilPinjol, bayarPinjol: bayarPinjol, pastikanDosisSakit: pastikanDosisSakit, faktorPromo: faktorPromo, ubahNamaKeluarga: ubahNamaKeluarga, ubahStatusKeluarga: ubahStatusKeluarga, ceraiPasangan: ceraiPasangan,

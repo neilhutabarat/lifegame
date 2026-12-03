@@ -1055,6 +1055,21 @@
         var tambahHb = sudahPernahHb ? (dasarHb * 4) : dasarHb;
         if (x.sakitSampai) tambahHb = Math.floor(tambahHb * 0.3);
         x.hb = batas((x.hb == null ? 30 : x.hb) + tambahHb);
+        /* P288: Pacar yg 3-7 hari tidak HB (bar HB tinggi) akan HB dengan orang lain! */
+        if (x.peran === 'pacar' && u >= 18) {
+          if (typeof x.hariHbTerakhir !== 'number') x.hariHbTerakhir = nLama || nBaru;
+          if (!x.ambangHbPacar) x.ambangHbPacar = 3 + Math.floor(Math.random() * 5); /* 3 - 7 hari */
+          var hariTanpaHbPcr = nBaru - x.hariHbTerakhir;
+          if (hariTanpaHbPcr >= x.ambangHbPacar && (x.hb || 0) >= 75) {
+            var nmLainPcr = x.gender === 'cewek' ? acak(NAMA_L) : acak(NAMA_P);
+            x.hb = 10;
+            x.hariHbTerakhir = nBaru;
+            x.ambangHbPacar = 3 + Math.floor(Math.random() * 5);
+            x.selingkuhPacar = { hari: nBaru, dengan: nmLainPcr, hariTanpaHb: hariTanpaHbPcr };
+            x.hubungan = Math.max(20, (x.hubungan || 70) - 8);
+            kabar.push('💔 Pacarmu ' + x.nama + ' sudah ' + hariTanpaHbPcr + ' hari tidak HB denganmu — dia tidak tahan dan HB dengan ' + nmLainPcr + '!');
+          }
+        }
         /* P253 (Poin 4): Pacar NPC bisa memutuskan hubungan jika hubungan sudah tidak sehat */
         if (x.peran === 'pacar' && ((x.hubungan || 0) < 28 || (x.perasaan || 0) < 25 || (x.khianat && (x.hubungan || 0) < 42)) && Math.random() < 0.38) {
           x.peran = 'mantan';
@@ -1886,13 +1901,30 @@
     };
   }
 
-  /* P268: Cek apakah teman/pasangan berada di tempat/kota yang sama (atau sedang bertamu / serumah) untuk aksi fisik */
+  /* P288: Ajak ketemu langsung di depan muka (hanya jika satu kota!) agar bisa ciuman/foreplay/HB secara logis */
+  function ajakKetemu(S, id) {
+    var x = cari(S, id);
+    if (!x) return 'Kontak tidak ditemukan.';
+    var jrk = infoJarakTeman(S, x);
+    if (!jrk.samaKota) {
+      return '📍 ' + x.nama + ' berada di ' + jrk.namaNpc + ', sedangkan kamu di ' + jrk.namaPem + '. Undang dulu via Travel/Pesawat/Kapal!';
+    }
+    var kotaPem = (g.KK_DIRI && g.KK_DIRI.kabDi) ? g.KK_DIRI.kabDi(S) : (S.kota || 'pontianak');
+    x.ketemuLangsung = { hari: S.hari || 0, kota: kotaPem, jam: (S.menit || 480) % 1440 };
+    return { ok: true, menit: 20, teks: '🤝 Kamu bertemu langsung tatap muka dengan ' + x.nama + ' di ' + jrk.namaPem + '! Sekarang kalian sedang bersama di lokasi yang sama.' };
+  }
+
+  /* P268 + P288: Cek apakah teman/pacar BENAR-BENAR sedang di depan muka (serumah / bertamu / sudah ketemu langsung hari ini di kota yg sama) — NO TELEPORT! */
   function bisaKetemuFisik(S, x) {
     if (!x) return { ok: false, alasan: 'Kontak tidak ditemukan.' };
-    if (x.livingTogether) return { ok: true };
-    if (S && S.tamuRumah && S.tamuRumah.id === x.id && S.tamuRumah.hari === S.hari) return { ok: true };
+    var kotaPem = (g.KK_DIRI && g.KK_DIRI.kabDi) ? g.KK_DIRI.kabDi(S) : (S.kota || 'pontianak');
+    if (x.livingTogether && kotaPem === (S.kota || kotaPem) && S.diri && S.diri.posisi === 'kos') return { ok: true };
+    if (S && S.tamuRumah && S.tamuRumah.id === x.id && S.tamuRumah.hari === S.hari && S.diri && S.diri.posisi === 'kos') return { ok: true };
+    if (x.ketemuLangsung && x.ketemuLangsung.hari === S.hari && x.ketemuLangsung.kota === kotaPem) return { ok: true };
     var jrk = infoJarakTeman(S, x);
-    if (jrk.samaKota) return { ok: true };
+    if (jrk.samaKota) {
+      return { ok: false, samaKota: true, alasan: '📍 Kamu dan ' + x.nama + ' belum bertemu langsung di depan muka. Klik 🤝 Ketemu Langsung atau 🏠 Undang ke Rumah dulu (tidak bisa teleport ciuman/foreplay/HB jarak jauh)!' };
+    }
     if (x.perjalananTemu && S.hari < x.perjalananTemu.tibaHari) {
       var sisaH = x.perjalananTemu.tibaHari - S.hari;
       return { ok: false, alasan: '⏳ ' + x.nama + ' sedang dalam perjalanan dari ' + x.perjalananTemu.dariNama + ' ke ' + jrk.namaPem + ' (tiba ' + sisaH + ' hari lagi). Belum bisa ketemu langsung!' };
@@ -1916,7 +1948,7 @@
     daftarMeet: daftarMeet, segarkanMeet: segarkanMeet, sapaMeet: sapaMeet, tambahDariMeet: tambahDariMeet,
     tambah: tambah, tembak: tembak, infoPdkt: infoPdkt, tambahPdkt: tambahPdkt, punyaPacar: punyaPacar, ubahPeran: ubahPeran, ubahNama: ubahNama, ubahTtl: ubahTtl, hapus: hapus, interaksi: interaksi, tambahMantan: tambahMantan,
     isiKarakterBawaan: isiKarakterBawaan, lepasPacarNpc: lepasPacarNpc, validasiPasanganNpc: validasiPasanganNpc, gantiHari: gantiHari,
-    undangKeRumah: undangKeRumah, pulangkanTamu: pulangkanTamu, infoJarakTeman: infoJarakTeman, bisaKetemuFisik: bisaKetemuFisik, toggleBiayaiKos: toggleBiayaiKos,
+    undangKeRumah: undangKeRumah, pulangkanTamu: pulangkanTamu, ajakKetemu: ajakKetemu, infoJarakTeman: infoJarakTeman, bisaKetemuFisik: bisaKetemuFisik, toggleBiayaiKos: toggleBiayaiKos,
     beriUcapanUltah: beriUcapanUltah, jengukTemanSakit: jengukTemanSakit, hadiriNikahTeman: hadiriNikahTeman,
     terapkanPascaHbTeman: terapkanPascaHbTeman, cekHadiahDariDekat: cekHadiahDariDekat, cekMintaJajan: cekMintaJajan, terimaHadiahMasuk: terimaHadiahMasuk, cekBantuanSahabat: cekBantuanSahabat,
     catatRiwayatHbNpc: catatRiwayatHbNpc, catatSesiHbPartner: catatSesiHbPartner, sinkronPartnerKeluarga: sinkronPartnerKeluarga,
