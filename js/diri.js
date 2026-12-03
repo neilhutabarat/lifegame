@@ -3740,6 +3740,10 @@
     opsiNikah = opsiNikah || {};
     var T = g.KK_TEMAN, x = T.cari(S, id), pk = PAKET_NIKAH.filter(function (q) { return q.id === paketId; })[0] || PAKET_NIKAH[0];
     if (!x || !pk) return 'Data tidak ditemukan.';
+    if (T && T.bisaKetemuFisik) {
+      var bkfNk = T.bisaKetemuFisik(S, x);
+      if (!bkfNk.ok) return bkfNk.alasan;
+    }
     var sedangHamilPemain = !!(x.hamil && x.hamil.ayahId === 'pemain');
     var adalahMantanIstri = !!(x.peran === 'mantan' && (x.mantanIstriPemain || x.pernahMenikah || x.statusNikah === 'cerai'));
     if (x.peran === 'mantan' && !adalahMantanIstri) return 'Mantan pacar tidak bisa dinikahi langsung. Perbaiki hubungan & ubah perannya jadi pacar dulu.';

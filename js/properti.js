@@ -232,14 +232,22 @@
       if (r.dihuni) return 'Sudah tinggal di rumah ini.';
       if (r.sewa) return 'Rumah ini sedang disewakan. Hentikan sewa dulu sebelum ditempati.';
     } else if (S.rumah.jenis === 'kos') return 'Sudah tinggal di kos.';
-    var pikap = g.KK_MOBIL && g.KK_MOBIL.pikap(S), biaya = pikap || paksa ? 0 : P.jasaPindahan;
-    if (biaya && S.bank.saldo < biaya) return 'Saldo rekening tidak cukup untuk jasa pindahan ' + rp(biaya) + '.';
-    if (biaya) { S.bank.saldo -= biaya; M().catatBank(S, 'Jasa pindahan (pikap + 2 orang)', -biaya); S.hariIni.pribadi = (S.hariIni.pribadi || 0) + biaya; }
-    var barang = S.rumah.barang, infoBarang = S.rumah.infoBarang || {};
+    var pikap = g.KK_MOBIL && g.KK_MOBIL.pikap(S);
+    var pAsal = (g.KK_RUTE && g.KK_RUTE.kota && g.KK_RUTE.kota[S.kota] && g.KK_RUTE.kota[S.kota].pulau) || 'Kalimantan';
+    var pTuj = (ke === 'rumah' && r && r.kota && g.KK_RUTE && g.KK_RUTE.kota && g.KK_RUTE.kota[r.kota] && g.KK_RUTE.kota[r.kota].pulau) || pAsal;
+    var bedaPulauR = ke === 'rumah' && pAsal !== pTuj;
+    var biaya = paksa ? 0 : bedaPulauR ? 1850000 : (pikap ? 0 : P.jasaPindahan);
+    if (biaya && S.bank.saldo < biaya) return 'Saldo rekening tidak cukup untuk ' + (bedaPulauR ? 'ekspedisi kapal laut pindahan antar pulau ' : 'jasa pindahan ') + rp(biaya) + '.';
+    if (biaya) { S.bank.saldo -= biaya; M().catatBank(S, bedaPulauR ? 'Ekspedisi kapal pindahan antar pulau' : 'Jasa pindahan (pikap + 2 orang)', -biaya); S.hariIni.pribadi = (S.hariIni.pribadi || 0) + biaya; }
+    var barang = S.rumah.barang, infoBarang = S.rumah.infoBarang || {}, oldWil = S.rumah.wilayah || null;
     list.forEach(function (x) { x.dihuni = false; });
     if (ke === 'rumah') {
       r.dihuni = true;
       if (r.kota) S.kota = r.kota;
+      var titikBaruR = (g.KK_WILAYAH && g.KK_WILAYAH.titikAwal && r.kota) ? g.KK_WILAYAH.titikAwal(r.kota) : oldWil;
+      if (S.ojek && titikBaruR) { S.ojek.lokasi = titikBaruR; S.ojek.pos = { x: 0, y: 0 }; }
+      S.tamuRumah = null;
+      (S.teman || []).forEach(function (t) { if (t && t.livingTogether && r.kota) t.kabId = r.kota; });
       if (S.travel && !S.travel.trip) {
         S.travel.di = S.kota; S.travel.tujuan = null; S.travel.antri = [];
         if (S.travel.aktif && S.travel.status === 'tunggu') S.travel.aktif = false;
@@ -251,10 +259,10 @@
       }
       sinkronRumahUtama(S);
       var jrkWil = (WILAYAH[r.wilayah] && WILAYAH[r.wilayah].jarakTambah) || 0;
-      S.rumah = { jenis: 'rumah', tipe: r.tipe, sewa: 0, kwh: 0, barang: barang, infoBarang: infoBarang, wifi: false, tempo: S.rumah.tempo, padam: true, jarak: dataKota(S, r.kota).jarak[r.tipe] + jrkWil };
+      S.rumah = { jenis: 'rumah', tipe: r.tipe, sewa: 0, kwh: 0, barang: barang, infoBarang: infoBarang, wifi: false, tempo: S.rumah.tempo, padam: true, jarak: dataKota(S, r.kota).jarak[r.tipe] + jrkWil, wilayah: titikBaruR };
     } else {
       sinkronRumahUtama(S);
-      S.rumah = { jenis: 'kos', sewa: kos.kos, kwh: 10, barang: barang, infoBarang: infoBarang, wifi: false, tempo: Math.min(28, KAL.tgl(S.hari).d), padam: false, jarak: N.jarakKos };
+      S.rumah = { jenis: 'kos', sewa: kos.kos, kwh: 10, barang: barang, infoBarang: infoBarang, wifi: false, tempo: Math.min(28, KAL.tgl(S.hari).d), padam: false, jarak: N.jarakKos, wilayah: oldWil };
       S.gudangFurniture = S.gudangFurniture || {};
       var jmlKemas = 0;
       Object.keys(barang).forEach(function (id) {

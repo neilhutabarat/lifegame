@@ -468,6 +468,14 @@
     };
   }
 
+  /* P270: Helper pembayaran OnlyFans (bank -> fallback dompet) */
+  function bayarOf(S, nom, ket) {
+    if (!g.KK_UANG || !g.KK_UANG.bayarPilihan) return 'Saldo tidak cukup.';
+    var b = g.KK_UANG.bayarPilihan(S, nom, ket, S._metodeBayar || 'bank');
+    if (b !== true && !S._metodeBayar) b = g.KK_UANG.bayarPilihan(S, nom, ket, 'dompet');
+    return b;
+  }
+
   /* P261 (Poin 4): Bayar Iklan di Situs Porn agar akun tampil dan dapat subscriber */
   function pasangIklan(S, paketId) {
     var of = siapkan(S);
@@ -477,7 +485,7 @@
     if ((of.saldoUsd || 0) >= pk.biayaUsd) {
       of.saldoUsd = Math.round((of.saldoUsd - pk.biayaUsd) * 100) / 100;
     } else {
-      var by = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, biayaRp, 'Iklan Situs Porn: ' + pk.nama + ' (' + usd(pk.biayaUsd) + ')', S._metodeBayar || 'bank') : 'Saldo tidak cukup.';
+      var by = bayarOf(S, biayaRp, 'Iklan Situs Porn: ' + pk.nama + ' (' + usd(pk.biayaUsd) + ')');
       if (by !== true) return by;
     }
     var subAwal = randInt(Math.max(1, Math.floor(pk.bonusSub[0] * 0.5)), pk.bonusSub[0]);
@@ -515,6 +523,8 @@
     if (!ps) return 'Pasangan tidak ditemukan.';
     var st = statusIzin(S, partnerId);
     if (st.setuju) return ps.nama + ' sudah menyetujui kariermu di OnlyFans.';
+    if (st.diskusiHari === (S.hari || 0)) return 'Kamu sudah mendiskusikan izin dengan ' + ps.nama + ' hari ini. Beri waktu & bicarakan lagi besok.';
+    st.diskusiHari = S.hari || 0;
     if (st.langsungIzin && st.progres === 0) {
       st.progres = 100; st.setuju = true;
       return { ok: true, teks: '💬 ' + ps.nama + ' langsung setuju dengan tenang! "Asal profesional & jaga keamanan, aku dukung!" (Izin 100% ✅)' };
@@ -533,6 +543,8 @@
     var st = statusIzin(S, partnerId);
     if (!st.setuju) return 'Minta izin ' + ps.nama + ' sampai 100% dulu sebelum mengajaknya tampil bareng.';
     if (st.partnerSetuju) return ps.nama + ' sudah siap jadi partner kontenmu!';
+    if (st.ajakHari === (S.hari || 0)) return 'Kamu sudah membujuk ' + ps.nama + ' hari ini. Lanjutkan obrolan besok agar lebih alami.';
+    st.ajakHari = S.hari || 0;
     if (st.langsungPartner && st.partnerProgres === 0) {
       st.partnerProgres = 100; st.partnerSetuju = true;
       return { ok: true, teks: '🔥 ' + ps.nama + ' langsung antusias setuju jadi partner syutingmu!' };
@@ -553,6 +565,8 @@
     if (ps.gender === gPem) return 'Hubungan asmara / perasaan cinta hanya berlaku dengan lawan jenis.';
     var rel = relasiPs(S, ps.id);
     if (aksi === 'chat') {
+      if (rel.chatHari === (S.hari || 0)) return 'Kamu sudah mengirim DM/rayuan ke ' + ps.nama + ' hari ini. Tunggu besok agar tidak dianggap spam!';
+      rel.chatHari = S.hari || 0;
       rel.suka = Math.min(100, rel.suka + randInt(10, 18));
       rel.cinta = Math.min(100, rel.cinta + randInt(6, 12));
       if (rel.suka >= 50 && rel.status === 'kenalan') rel.status = 'suka';
@@ -560,9 +574,11 @@
       return { ok: true, teks: '💬 Kamu mengobrol hangat & merayu ' + ps.nama + ' (' + ps.negara + '). Rasa Suka: ' + rel.suka + '% · Cinta: ' + rel.cinta + '%!' };
     }
     if (aksi === 'hadiah') {
+      if (rel.hadiahHari === (S.hari || 0)) return 'Kamu sudah mengirim hadiah ke ' + ps.nama + ' hari ini.';
       var hrgGift = Math.round(150 * KURS_USD);
-      var bg = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, hrgGift, 'Hadiah Luxury untuk ' + ps.nama, S._metodeBayar || 'bank') : 'Saldo kurang.';
+      var bg = bayarOf(S, hrgGift, 'Hadiah Luxury untuk ' + ps.nama);
       if (bg !== true) return bg;
+      rel.hadiahHari = S.hari || 0;
       rel.suka = Math.min(100, rel.suka + randInt(18, 28));
       rel.cinta = Math.min(100, rel.cinta + randInt(16, 26));
       if (rel.suka >= 50 && rel.status === 'kenalan') rel.status = 'suka';
@@ -570,14 +586,21 @@
       return { ok: true, teks: '🎁 ' + ps.nama + ' sangat tersentuh menerima hadiah mewahmu ($150)! Rasa Suka ' + rel.suka + '% · Cinta ' + rel.cinta + '%.' };
     }
     if (aksi === 'kencan') {
-      var hrgDate = Math.round(350 * KURS_USD);
-      var bd = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, hrgDate, 'Fine Dining Romantis bersama ' + ps.nama, S._metodeBayar || 'bank') : 'Saldo kurang.';
+      if (rel.kencanHari === (S.hari || 0)) return 'Kamu sudah berkencan dengan ' + ps.nama + ' hari ini.';
+      var isIndo = String(ps.negara || '').indexOf('Indonesia') >= 0;
+      if (!isIndo) {
+        var Rps = g.KK_REAL && g.KK_REAL.siapkan ? g.KK_REAL.siapkan(S) : null;
+        if (!Rps || !Rps.paspor || !Rps.paspor.punya) return '🛂 ' + ps.nama + ' berdomisili di ' + ps.negara + '. Urus E-Paspor RI dulu di tab PH SG / Layanan Warga untuk terbang kencan internasional!';
+      }
+      var hrgDate = Math.round((isIndo ? 350 : 650) * KURS_USD);
+      var bd = bayarOf(S, hrgDate, (isIndo ? 'Fine Dining bersama ' : 'Tiket & Fine Dining Internasional bersama ') + ps.nama);
       if (bd !== true) return bd;
+      rel.kencanHari = S.hari || 0;
       rel.suka = Math.min(100, rel.suka + 25);
       rel.cinta = Math.min(100, rel.cinta + randInt(24, 34));
       if (rel.suka >= 50 && rel.status === 'kenalan') rel.status = 'suka';
       sinkronPornstarKeTeman(S, ps, rel, true);
-      return { ok: true, teks: '🍷 Malam romantis bersama ' + ps.nama + '! Ia mulai jatuh hati padamu (Suka ' + rel.suka + '% · Cinta ' + rel.cinta + '% · HB Skill 100/100).' };
+      return { ok: true, teks: '🍷 Malam romantis bersama ' + ps.nama + ' (' + (isIndo ? '$350' : '$650 incl. flight') + ')! Ia mulai jatuh hati padamu (Suka ' + rel.suka + '% · Cinta ' + rel.cinta + '% · HB Skill 100/100).' };
     }
     if (aksi === 'pacar') {
       if (rel.suka < 70 || rel.cinta < 65) {
@@ -614,8 +637,8 @@
         perasaan: Math.max(50, rel.suka),
         hb: 85,
         hbSkill: 100, /* Wajib 100! */
-        pernahHb: true,
-        kabId: S.kota || 'pontianak',
+        pernahHb: 12,
+        kabId: String(ps.negara || '').indexOf('Indonesia') >= 0 ? 'jaksel' : 'singapura',
         tampilan: JSON.parse(JSON.stringify(ps.tampilan)),
         _wajahEditUser: true,
         adalahPornstar: true
@@ -623,7 +646,7 @@
       S.teman.unshift(ex);
     } else {
       ex.hbSkill = 100;
-      ex.pernahHb = true;
+      if (typeof ex.pernahHb !== 'number') ex.pernahHb = 12;
       ex.hubungan = Math.max(ex.hubungan || 0, rel.cinta);
       ex.perasaan = Math.max(ex.perasaan || 0, rel.suka);
       if (rel.status === 'pacar') ex.peran = 'pacar';
@@ -658,11 +681,14 @@
         });
       }
     });
-    /* 2. Teman / Kenalan / Siapa pun di daftar Teman atau Keluarga Serumah dewasa lawan jenis (Poin 6) */
+    /* 2. Teman / Kenalan dewasa lawan jenis yang dekat (≥60% / pacar / serumah), tidak bersuami/istri orang lain, & berada di kota yang sama/sedang bertamu! */
     (S.teman || []).forEach(function (tm) {
       if (!tm || tm.gender === gPem) return;
+      if (tm.menikah && tm.menikahDenganId) return;
       var usiaT = g.KK_KAL ? g.KK_KAL.usia(S.hari || 0, tm.tglLahir) : 24;
       if (usiaT < 18) return;
+      if (!tm.adalahPornstar && tm.peran !== 'pacar' && !tm.livingTogether && (tm.hubungan || 0) < 60) return;
+      if (!tm.adalahPornstar && g.KK_TEMAN && g.KK_TEMAN.bisaKetemuFisik && !g.KK_TEMAN.bisaKetemuFisik(S, tm).ok) return;
       var kn = String(tm.nama || '').toLowerCase();
       if (seenNama[kn]) return;
       seenNama[kn] = 1;
@@ -790,6 +816,12 @@
   function buatKontenVideo(S, temaId, partnerSelInput, privasiId) {
     var of = siapkan(S);
     if (!of.aktif) return 'Aktifkan akun Kreator OnlyFans terlebih dahulu.';
+    if (S.diri && S.diri.sakit) return 'Kamu sedang sakit! Obati dulu di Apotek K-24 sebelum syuting.';
+    if (S.penjara && S.penjara.aktif) return 'Tidak bisa syuting saat sedang menjalani masa tahanan.';
+    if (S.ojek && S.ojek.online) return 'Berhenti narik ojol dulu sebelum syuting di studio rumah.';
+    if (S.travel && S.travel.aktif) return 'Selesaikan perjalanan Travel dulu sebelum syuting.';
+    if (S.diri && S.diri.posisi !== 'kos') return 'Pulang dulu ke rumah/kos (studio 4K) sebelum merekam video.';
+    if (of.live && of.live.aktif) return 'Akhiri sesi Live Streaming dulu sebelum merekam video baru.';
     if (!semuaPasanganSetuju(S)) {
       return '💬 Kamu punya pasangan — diskusikan & minta izin pasanganmu dulu di tab Pasangan sampai 100% setuju!';
     }
@@ -825,7 +857,7 @@
     /* Hitung total fee seluruh partner / pornstar yang diajak (bayar per artis!) */
     var totalFeeRp = chosen.reduce(function (acc, p) { return acc + (p.feeRp || 0); }, 0);
     if (totalFeeRp > 0) {
-      var byr = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, totalFeeRp, 'Fee Collab OnlyFans (' + chosen.length + ' Partner)', S._metodeBayar || 'bank') : 'Saldo tidak cukup.';
+      var byr = bayarOf(S, totalFeeRp, 'Fee Collab OnlyFans (' + chosen.length + ' Partner)');
       if (byr !== true) return byr;
     }
     if (S.diri) S.diri.stamina = Math.max(0, (S.diri.stamina || 50) - stamCost);
@@ -944,6 +976,10 @@
   /* P261 (Poin 11): Kontrak Kerja Production House (PH) Pornstar di Singapore */
   function kerjaPhSingapore(S, phId, privasiId) {
     var of = siapkan(S);
+    if (S.diri && S.diri.sakit) return 'Kamu sedang sakit! Obati dulu sebelum terbang syuting ke Singapore.';
+    if (S.penjara && S.penjara.aktif) return 'Tidak bisa terbang ke luar negeri saat sedang menjalani masa tahanan.';
+    if (S.ojek && S.ojek.online) return 'Berhenti narik ojol dulu sebelum terbang ke Singapore.';
+    if (S.travel && S.travel.aktif) return 'Selesaikan perjalanan Travel dulu sebelum terbang ke Singapore.';
     var R = g.KK_REAL && g.KK_REAL.siapkan ? g.KK_REAL.siapkan(S) : null;
     if (!R || !R.paspor || !R.paspor.punya) {
       return '🛂 Wajib memiliki E-Paspor RI aktif untuk terbang & bekerja di Production House Singapore! Klik tombol "Buat E-Paspor RI" terlebih dahulu.';
@@ -1028,6 +1064,11 @@
   function mulaiLive(S) {
     var of = siapkan(S);
     if (!of.aktif) return 'Aktifkan akun OnlyFans terlebih dahulu.';
+    if (S.diri && S.diri.sakit) return 'Kamu sedang sakit! Istirahat & berobat dulu sebelum Live Video.';
+    if (S.penjara && S.penjara.aktif) return 'Tidak bisa Live Video saat sedang menjalani tahanan.';
+    if (S.ojek && S.ojek.online) return 'Berhenti narik ojol dulu sebelum Live Video.';
+    if (S.travel && S.travel.aktif) return 'Selesaikan Travel dulu sebelum Live Video.';
+    if (S.diri && S.diri.posisi !== 'kos') return 'Pulang dulu ke rumah/kos sebelum mulai Live Video Studio.';
     if (!semuaPasanganSetuju(S)) return 'Dapatkan izin pasanganmu dulu sampai 100% setuju sebelum Live Video.';
     if (of.live && of.live.aktif) return 'Kamu sedang Live Video sekarang!';
     var iklan = (of.iklanAktif && (S.hari || 0) <= of.iklanAktif.sampaiHari) ? of.iklanAktif : null;
@@ -1176,9 +1217,8 @@
         if (of.video.length && ((S.hari || 0) - of.video[0].hari) > 7) {
           of.subscribers = Math.max(0, of.subscribers - Math.max(1, churn));
         }
-        var renewCount = Math.floor((of.subscribers || 0) / 30);
-        if (renewCount > 0) {
-          var earnUsd = Math.round(renewCount * (of.hargaSubUsd || 10) * 100) / 100;
+        var earnUsd = Math.round(((of.subscribers || 0) * (of.hargaSubUsd || 10) / 30) * 100) / 100;
+        if (earnUsd >= 0.05) {
           of.saldoUsd = Math.round(((of.saldoUsd || 0) + earnUsd) * 100) / 100;
           if (earnUsd >= 5) msgSub = '💙 Perpanjangan subscriber OnlyFans: +' + usd(earnUsd) + ' dari ' + of.subscribers.toLocaleString('id-ID') + ' sub aktif.';
         }

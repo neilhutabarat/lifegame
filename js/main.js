@@ -3180,7 +3180,7 @@
         (selIds.length ? '<button type="button" data-aksi="onlyfans:resetPartner">🔄 Set Solo</button>' : '') +
         '</div>' +
         '<div style="max-height:175px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:5px">' +
-        listTampil.slice(0, 60).map(function (pt) {
+        listTampil.slice(0, 120).map(function (pt) {
           var on = selIds.indexOf(pt.id) >= 0;
           return '<button type="button" class="chip-tombol' + (on ? ' pilih aktif-on' : '') + '" style="font-size:11px;padding:5px 8px" data-aksi="onlyfans:togglePartner|' + esc(pt.id) + '">' +
             (on ? '✓ ' : '+ ') + esc(pt.label) + (pt.feeUsd ? (' ($' + pt.feeUsd + ')') : pt.feeRp ? (' (' + rupiahPendek(pt.feeRp) + ')') : ' (Gratis)') + '</button>';
@@ -6647,7 +6647,7 @@
             privasiId: rPh.privasi ? rPh.privasi.id : 'full_face',
             sgPh: true,
             judulOf: '🇸🇬 ' + (rPh.ph ? rPh.ph.nama.split(' ·')[0] : 'PH Singapore') + ' (' + (rPh.cast ? rPh.cast.length : 1) + ' Star)',
-            menit: 60,
+            menit: 360,
             pesanAkhir: rPh.teks
           });
           return;
@@ -7096,9 +7096,20 @@
         var tAsal = (OJEK && OJEK.lokasiRumah) ? OJEK.lokasiRumah(S) : null;
         if (tAsal && tAsal.kabId === tBaru.kabId && tAsal.kecId === tBaru.kecId) { toast('Kamu sudah tinggal di Kec. ' + tBaru.kecNama + ', ' + tBaru.kabNama + '.', 2200); return; }
         var kmPindah = (tAsal && tAsal.lat != null && tBaru.lat != null) ? Math.max(6, Math.round(window.KK_WILAYAH.jarakKm(tAsal, tBaru) * 10) / 10) : 18;
-        var pulauAsal = (RUTE && RUTE.kota && tAsal && RUTE.kota[tAsal.kabId] && RUTE.kota[tAsal.kabId].pulau) || 'Kalimantan';
-        var pulauBaru = (RUTE && RUTE.kota && RUTE.kota[tBaru.kabId] && RUTE.kota[tBaru.kabId].pulau) || pulauAsal;
+        function deteksiPulauP(kabIdP) {
+          if (RUTE && RUTE.kota && RUTE.kota[kabIdP] && RUTE.kota[kabIdP].pulau) return RUTE.kota[kabIdP].pulau;
+          var wInfP = window.KK_WILAYAH && window.KK_WILAYAH.kabInfo ? window.KK_WILAYAH.kabInfo(kabIdP) : null;
+          var prP = (wInfP && wInfP.prov) || '';
+          if (/Jawa|Jakarta|Banten|Yogyakarta/i.test(prP)) return 'Jawa';
+          if (/Kalimantan/i.test(prP)) return 'Kalimantan';
+          if (/Sumat|Aceh|Riau|Jambi|Bengkulu|Lampung|Bangka/i.test(prP)) return 'Sumatra';
+          return 'Kalimantan';
+        }
+        var pulauAsal = deteksiPulauP(tAsal ? tAsal.kabId : S.kota);
+        var pulauBaru = deteksiPulauP(tBaru.kabId);
         var bedaPulauP = pulauAsal !== pulauBaru;
+        var punyaMobilP = !!(S.mobil && S.mobil.punya);
+        var punyaMotorP = !!(S.motor && S.motor.punya);
         var mobilOk = MOBIL.siapPakai(S) && S.mobil && ((S.mobil.isi || 0) > 0.2);
         var motorOk = MOTOR.siapPakai(S) && S.motor && (S.motor.bbm === 'listrik' ? (S.motor.baterai || 0) > 2 : (S.motor.isi || 0) > 0.1);
         var bbmDipakaiP = 0, bbmTargetP = null;
@@ -7106,12 +7117,12 @@
         var menitP = Math.max(15, Math.min(360, Math.round(kmPindah / (mobilOk ? 55 : 42) * 60)));
         var ketP = kendP === 'mobil' ? ('mobil ' + S.mobil.nama + ' (bawa dus pindahan)') : kendP === 'motor' ? ('motor ' + S.motor.nama + ' (dus baju di jok belakang)') : 'angkutan pindahan';
         if (bedaPulauP) {
-          /* P267: Pindah pulau TIDAK mengendarai motor/mobil melintasi laut & TIDAK menguras BBM!
-             - Bawa kendaraan -> Kapal Feri Ro-Ro
-             - Tanpa kendaraan -> Pesawat Terbang */
-          var bawaKendP = !!(mobilOk || motorOk);
+          /* P267/P270: Pindah pulau TIDAK mengendarai motor/mobil melintasi laut & TIDAK menguras BBM!
+             - Punya kendaraan pribadi -> Kapal Feri Ro-Ro
+             - Tidak punya kendaraan -> Pesawat Terbang */
+          var bawaKendP = !!(punyaMobilP || punyaMotorP);
           var biayaAntarPulau = bawaKendP
-            ? (mobilOk ? (kmPindah > 700 ? 1350000 : 850000) : (kmPindah > 700 ? 350000 : 225000))
+            ? (punyaMobilP ? (kmPindah > 700 ? 1350000 : 850000) : (kmPindah > 700 ? 350000 : 225000))
             : (kmPindah > 700 ? 1150000 : 750000);
           var labelModaP = bawaKendP ? 'Kapal Feri Ro-Ro' : 'Pesawat Terbang';
           var byrP = UANG.bayarPilihan(S, biayaAntarPulau, 'Pindah Pulau (' + labelModaP + ')', S._metodeBayar || 'bank');
@@ -7123,7 +7134,7 @@
           kendP = bawaKendP ? 'kapal' : 'pesawat';
           menitP = bawaKendP ? Math.max(480, Math.min(1440, Math.round(kmPindah * 1.1))) : Math.max(90, Math.min(210, Math.round(kmPindah * 0.14)));
           ketP = bawaKendP
-            ? ('Kapal Feri Ro-Ro (membawa ' + (mobilOk ? 'mobil ' + S.mobil.nama : 'motor ' + S.motor.nama) + ' & dus pindahan)')
+            ? ('Kapal Feri Ro-Ro (membawa ' + (punyaMobilP ? 'mobil ' + S.mobil.nama : 'motor ' + S.motor.nama) + ' & dus pindahan)')
             : ('Pesawat Terbang ke ' + tBaru.kabNama + ' (tanpa kendaraan pribadi)');
         } else if (kendP === 'mobil' && S.mobil) {
           var kmlMb = Math.max(1, S.mobil.kml || 12), tgkMb = Math.max(1, S.mobil.tangki || 45);
@@ -8099,9 +8110,9 @@
         sikapPasca = TEMAN.terapkanPascaHbTeman(S, txDone) || 'perhatian';
         kabarBf.push(sikapPasca === 'mau_gratis' ? ('🔥 ' + txDone.nama + ' tampak makin sering ingin bertemu santai denganmu.') : ('💝 ' + txDone.nama + ' jadi jauh lebih perhatian padamu!'));
       }
-    } else if (S.keluarga && H.partnerId) {
+    } else if (S.keluarga && H.partnerId && H.sumber !== 'onlyfans' && H.sumber !== 'ph_singapore') {
       ptnObjHb = S.keluarga.filter(function (k) { return k.id === H.partnerId || k.nama === H.nama; })[0] || DIRI.pasanganAktif(S);
-    } else if (DIRI && DIRI.pasanganAktif) {
+    } else if (DIRI && DIRI.pasanganAktif && H.sumber !== 'onlyfans' && H.sumber !== 'ph_singapore') {
       ptnObjHb = DIRI.pasanganAktif(S);
     }
     /* P253 (Poin 3): Hitung Tingkat Kepuasan & naikkan HB Skills (1–100) partner + pemain */
@@ -11364,7 +11375,7 @@
         var motorIdA = S.motor ? String(S.motor.id || '') : '';
         var tipeMotor = (S.motor && S.motor.bbm === 'listrik') ? 'motorEv' : (/f1zr|satria120|rxking/i.test(motorIdA) ? 'motor2t' : 'motor4t');
         var tipeMobil = (S.mobil && S.mobil.bentuk === 'pikap') ? 'pikap' : 'mobil';
-        if (S.transit && S.transit.kend !== 'kaki') {
+        if (S.transit && S.transit.kend !== 'kaki' && S.transit.kend !== 'kapal' && S.transit.kend !== 'pesawat') {
           kendAktif = true;
           kmhA = trnF ? (trnF.kmh || 42) : 42;
           kndA = (trnF && trnF.kondisi) || S.transit.medan || 'mulus';
@@ -11381,15 +11392,15 @@
           tipeK = ojkF.mode === 'mobil' ? tipeMobil : tipeMotor;
         }
         var jedaAu = !!lembar || document.hidden || (S.kec || 0) <= 0;
-        /* P257 (Poin 8): Kotor & lumpur murni berdasarkan kondisi jalan (tanah/rusak/bergelombang) atau saat hujan — aspal kering mulus = 0 kotor! */
+        /* P270: Akumulasi kotor live diperlambat realistis (~10x lebih halus agar debu tahan semingguan & lumpur naik bertahap ke bodi atas dalam ~sebulanan) */
         if (kendAktif && !jedaAu && kmhA > 4) {
           var kObjLive = tipeK === 'truk' ? (S.distrib && S.distrib.truk) : tipeK === 'bus' ? (S.kerjaBus && S.kerjaBus.bus) : (tipeK === 'mobil' || tipeK === 'pikap') ? S.mobil : S.motor;
           if (kObjLive) {
             var isTnhL = kndA === 'tanah', isRskL = kndA === 'rusak', isGlbL = kndA === 'bergelombang';
-            var rateL = isTnhL ? (lvlHjA > 0 ? 0.048 : 0.022) : isRskL ? (lvlHjA > 0 ? 0.026 : 0.011) : lvlHjA > 0 ? (tipeK.indexOf('motor') === 0 ? 0.016 : 0.009) : isGlbL ? 0.0025 : 0;
+            var rateL = isTnhL ? (lvlHjA > 0 ? 0.0055 : 0.0028) : isRskL ? (lvlHjA > 0 ? 0.003 : 0.0014) : lvlHjA > 0 ? (tipeK.indexOf('motor') === 0 ? 0.0018 : 0.0012) : isGlbL ? 0.00035 : 0;
             if (rateL > 0) {
               kObjLive.kotor = Math.min(10, (kObjLive.kotor || 0) + rateL * (kmhA / 40));
-              if (isTnhL || (isRskL && lvlHjA > 0) || kObjLive.kotor >= 6.5) kObjLive.jenisKotor = 'lumpur';
+              if (isTnhL || (isRskL && lvlHjA > 0) || kObjLive.kotor >= 7.5) kObjLive.jenisKotor = 'lumpur';
               else if (lvlHjA > 0) kObjLive.jenisKotor = kObjLive.jenisKotor === 'lumpur' ? 'lumpur' : 'hujan';
               else if (!kObjLive.jenisKotor) kObjLive.jenisKotor = 'debu';
             }

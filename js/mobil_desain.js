@@ -836,22 +836,22 @@
     parsePathKeCanvas(cx, sp.body);
     cx.clip();
 
-    /* Lapisan gradien lumpur / air hujan naik dari rocker panel bawah; lv < 8 tetap rendah di bawah/ban */
-    var yBase = sp.wy + 10;
-    var tinggi = lv >= 8 ? (10 + lv * 1.9) : (2.5 + lv * 0.75);
-    var grB = cx.createLinearGradient(0, yBase, 0, yBase - tinggi - 7);
+    /* Lapisan gradien lumpur / air hujan naik dari tepi bawah bodi (sp.wy + 3); lv < 8 fokus bawah/ban, lv >= 8 naik ke bodi atas */
+    var yBase = sp.wy + 3;
+    var tinggi = lv >= 8 ? (16 + lv * 1.6) : (isLumpur ? (5 + lv * 0.9) : (3.5 + lv * 0.55));
+    var grB = cx.createLinearGradient(0, yBase, 0, yBase - tinggi - 5);
     grB.addColorStop(0, cDark);
-    grB.addColorStop(0.42, cMid);
-    grB.addColorStop(0.82, cDry);
+    grB.addColorStop(0.45, cMid);
+    grB.addColorStop(0.84, cDry);
     grB.addColorStop(1, 'rgba(94,52,22,0)');
-    cx.globalAlpha = Math.min(0.92, intens * 0.94);
+    cx.globalAlpha = isLumpur ? Math.min(0.92, 0.55 + lv * 0.04) : Math.min(0.45, intens * 1.15);
     cx.fillStyle = grB;
     cx.beginPath();
     cx.moveTo(0, yBase + 4);
     for (var xw = 0; xw <= 200; xw += 10) {
       var nearW = Math.min(Math.abs(xw - sp.wb), Math.abs(xw - sp.wf));
-      var boostW = nearW < sp.wr + 16 ? (1 - nearW / (sp.wr + 16)) * (5 + lv * 0.9) : 0;
-      var wave = (pr(xw * 0.31) - 0.35) * (3.5 + lv * 0.55);
+      var boostW = nearW < sp.wr + 16 ? (1 - nearW / (sp.wr + 16)) * (lv >= 8 ? (6 + lv * 0.9) : (3 + lv * 0.45)) : 0;
+      var wave = (pr(xw * 0.31) - 0.35) * (lv >= 8 ? (3.5 + lv * 0.5) : 1.8);
       cx.lineTo(xw, yBase - tinggi - boostW + wave);
     }
     cx.lineTo(200, yBase + 4);
@@ -860,33 +860,33 @@
 
     /* Kerak lumpur pekat melingkari tepi spakbor / wheel arch depan & belakang */
     [sp.wb, sp.wf].forEach(function (wx, wi) {
-      var archR = sp.wr + 4.2 + lv * 0.42;
-      var grA = cx.createRadialGradient(wx, sp.wy, sp.wr + 1.2, wx, sp.wy, archR + 7);
+      var archR = sp.wr + (lv >= 8 ? (4.5 + lv * 0.4) : (2.8 + lv * 0.28));
+      var grA = cx.createRadialGradient(wx, sp.wy, sp.wr + 0.8, wx, sp.wy, archR + (lv >= 8 ? 7 : 4));
       grA.addColorStop(0, cDark);
       grA.addColorStop(0.58, cMid);
       grA.addColorStop(1, 'rgba(94,52,22,0)');
-      cx.globalAlpha = Math.min(0.94, 0.34 + lv * 0.072);
+      cx.globalAlpha = isLumpur ? Math.min(0.94, 0.50 + lv * 0.05) : Math.min(0.48, 0.16 + lv * 0.04);
       cx.fillStyle = grA;
-      cx.beginPath(); cx.arc(wx, sp.wy, archR + 7, Math.PI * 0.92, Math.PI * 2.08); cx.fill();
+      cx.beginPath(); cx.arc(wx, sp.wy, archR + (lv >= 8 ? 7 : 4), Math.PI * 0.92, Math.PI * 2.08); cx.fill();
 
-      /* Kipas cipratan lumpur terlempar ke belakang dari roda depan & roda belakang */
-      var nSpray = Math.min(34, 6 + lv * 3);
+      /* Kipas cipratan lumpur: lv < 8 rendah di belakang ban & kolong; lv >= 8 naik menyapu pintu */
+      var nSpray = lv >= 8 ? Math.min(34, 8 + lv * 3) : Math.min(14, 4 + lv * 1.5);
       for (var s = 0; s < nSpray; s++) {
         var r1 = pr(wi * 100 + s * 3 + 1), r2 = pr(wi * 100 + s * 3 + 2), r3 = pr(wi * 100 + s * 3 + 3);
-        var dist = sp.wr * 0.75 + r1 * (16 + lv * 4.4);
-        var ang = Math.PI + (r2 * 0.78 - 0.14); /* menyapu mundur & naik ke pintu/bemper */
+        var dist = sp.wr * 0.78 + r1 * (lv >= 8 ? (16 + lv * 4.2) : (8 + lv * 1.4));
+        var ang = Math.PI + (r2 * (lv >= 8 ? 0.78 : 0.34) - 0.12);
         var sx = wx - Math.cos(ang - Math.PI) * dist;
-        var sy = sp.wy - Math.sin(ang - Math.PI) * dist * 0.72 + (r3 - 0.45) * 4;
-        var rx = 1.2 + r3 * (1.8 + lv * 0.28);
-        var ry = 0.75 + r2 * (1.0 + lv * 0.14);
-        cx.globalAlpha = Math.min(0.92, 0.38 + lv * 0.06) * (0.65 + r1 * 0.35);
+        var sy = sp.wy - Math.sin(ang - Math.PI) * dist * (lv >= 8 ? 0.72 : 0.32) + (r3 - 0.45) * 2.5;
+        var rx = 1.2 + r3 * (lv >= 8 ? (1.8 + lv * 0.25) : 1.5);
+        var ry = 0.75 + r2 * (lv >= 8 ? (1.0 + lv * 0.14) : 0.9);
+        cx.globalAlpha = (isLumpur ? Math.min(0.92, 0.48 + lv * 0.05) : 0.32) * (0.65 + r1 * 0.35);
         cx.fillStyle = s % 3 === 0 ? cDark : s % 3 === 1 ? cMid : cDry;
         cx.beginPath(); cx.ellipse(sx, sy, rx, ry, -0.22 - r2 * 0.35, 0, Math.PI * 2); cx.fill();
       }
     });
 
-    /* Tetesan lelehan air lumpur turun di panel pintu saat kotor berat / hujan */
-    if (lv >= 5) {
+    /* Tetesan lelehan air lumpur turun di panel pintu hanya saat lumpur berat (~sebulanan, lv >= 8) */
+    if (lv >= 8) {
       cx.strokeStyle = cDark; cx.lineWidth = 0.85; cx.lineCap = 'round';
       cx.globalAlpha = Math.min(0.62, 0.22 + lv * 0.04);
       for (var dr = 0; dr < lv + 3; dr++) {
@@ -903,31 +903,32 @@
       cx.save();
       cx.beginPath(); cx.rect(bx[0], bx[1], bx[2], bx[3]); cx.clip();
       var bBot = bx[1] + bx[3];
-      var bH = 10 + lv * 2.5;
+      var bH = lv >= 8 ? (10 + lv * 2.5) : (4 + lv * 0.9);
       var grBox = cx.createLinearGradient(0, bBot, 0, bBot - bH - 6);
       grBox.addColorStop(0, cDark); grBox.addColorStop(0.5, cMid); grBox.addColorStop(1, 'rgba(94,52,22,0)');
-      cx.globalAlpha = Math.min(0.90, intens * 0.92);
+      cx.globalAlpha = isLumpur ? Math.min(0.90, 0.55 + lv * 0.04) : Math.min(0.45, intens * 1.1);
       cx.fillStyle = grBox;
       cx.beginPath(); cx.moveTo(bx[0], bBot + 2);
       for (var tx = bx[0]; tx <= bx[0] + bx[2]; tx += 12) {
         var nWb = Math.abs(tx - sp.wb);
-        var bBoost = nWb < 34 ? (1 - nWb / 34) * (8 + lv * 1.4) : 0;
-        cx.lineTo(tx, bBot - bH - bBoost + (pr(tx * 0.27) - 0.4) * 5);
+        var bBoost = nWb < 34 ? (1 - nWb / 34) * (lv >= 8 ? (8 + lv * 1.4) : (3 + lv * 0.5)) : 0;
+        cx.lineTo(tx, bBot - bH - bBoost + (pr(tx * 0.27) - 0.4) * 4);
       }
       cx.lineTo(bx[0] + bx[2], bBot + 2); cx.closePath(); cx.fill();
-      /* Bercak cipratan tinggi di boks belakang truk */
-      for (var tb = 0; tb < 6 + lv * 3; tb++) {
-        var tbx = bx[0] + pr(tb * 7 + 21) * bx[2];
-        var tby = bBot - 2 - pr(tb * 9 + 33) * (12 + lv * 3.0);
-        cx.globalAlpha = Math.min(0.88, 0.35 + lv * 0.055);
-        cx.fillStyle = tb % 2 === 0 ? cDark : cMid;
-        cx.beginPath(); cx.ellipse(tbx, tby, 1.8 + pr(tb * 3) * 2.6, 1.0 + pr(tb * 5) * 1.4, -0.25, 0, Math.PI * 2); cx.fill();
+      if (lv >= 8) {
+        for (var tb = 0; tb < 6 + lv * 3; tb++) {
+          var tbx = bx[0] + pr(tb * 7 + 21) * bx[2];
+          var tby = bBot - 2 - pr(tb * 9 + 33) * (12 + lv * 3.0);
+          cx.globalAlpha = Math.min(0.88, 0.35 + lv * 0.055);
+          cx.fillStyle = tb % 2 === 0 ? cDark : cMid;
+          cx.beginPath(); cx.ellipse(tbx, tby, 1.8 + pr(tb * 3) * 2.6, 1.0 + pr(tb * 5) * 1.4, -0.25, 0, Math.PI * 2); cx.fill();
+        }
       }
       cx.restore();
     }
 
-    /* 3. Debu / cipratan tipis tepi bawah kaca (tengah tetap bersih tersapu wiper!) — di-clip ke sp.glass */
-    if (lv >= 3 && sp.glass) {
+    /* 3. Debu / cipratan di kaca hanya saat sangat kotor (~sebulanan, lv >= 8) */
+    if (lv >= 8 && sp.glass) {
       cx.save();
       parsePathKeCanvas(cx, sp.glass);
       cx.clip();

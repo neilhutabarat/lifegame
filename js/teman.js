@@ -846,6 +846,17 @@
     if (Math.random() > peluang) {
       return '😅 ' + x.nama + ': "Wah, aku masih butuh waktu dulu sebelum pindah serumah ya. Nanti kita obrolin lagi!"';
     }
+    var jrkLt = infoJarakTeman(S, x);
+    if (!jrkLt.samaKota && jrkLt.opsi && jrkLt.opsi.length) {
+      var ongPindah = jrkLt.opsi[0].biaya || 350000;
+      if ((x.uang || 0) >= ongPindah) {
+        x.uang -= ongPindah;
+      } else {
+        var byLt = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, ongPindah, 'Ongkos Pindahan ' + x.nama + ' (' + jrkLt.namaNpc + ' → ' + jrkLt.namaPem + ')', S._metodeBayar || 'bank') : false;
+        if (byLt !== true && !S._metodeBayar && g.KK_UANG && g.KK_UANG.bayarPilihan) byLt = g.KK_UANG.bayarPilihan(S, ongPindah, 'Ongkos Pindahan ' + x.nama, 'dompet');
+        if (byLt !== true) return '🧳 ' + x.nama + ' tinggal di ' + jrkLt.namaNpc + ' & butuh ongkos pindahan ' + rp(ongPindah) + ' (uangnya belum cukup, saldo kamu juga belum cukup).';
+      }
+    }
     x.kabId = kotaPemainAktif(S);
     x.perjalananTemu = null;
     x.biayaiKos = null;
@@ -1822,6 +1833,8 @@
   }
   function jengukTemanSakit(S, id) {
     var x = cari(S, id); if (!x) return 'Teman tidak ditemukan.';
+    var bkfJg = bisaKetemuFisik(S, x);
+    if (!bkfJg.ok) return bkfJg.alasan;
     if (!x.sakitSampai || S.hari >= x.sakitSampai) return x.nama + ' sudah sehat!';
     var biayaBuah = 55000;
     var by = g.KK_UANG.bayarPilihan(S, biayaBuah, 'Buah tangan jenguk ' + x.nama, S._metodeBayar || 'dompet');

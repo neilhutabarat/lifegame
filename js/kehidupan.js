@@ -896,6 +896,11 @@
     S.rumah = S.rumah || {};
     S.rumah.wilayah = titik;
     if (S.ojek) { S.ojek.lokasi = titik; S.ojek.pos = { x: 0, y: 0 }; }
+    /* P270: Sinkronkan domisili partner Living Together & bersihkan tamu rumah lama agar tidak teleport */
+    S.tamuRumah = null;
+    (S.teman || []).forEach(function (t) {
+      if (t && t.livingTogether) { t.kabId = kabId; t.kecId = kc.id; }
+    });
     return { ok: true, teks: '🚚 Berhasil pindah domisili ke ' + titik.desa + ', Kec. ' + titik.kecNama + ' (' + titik.kabNama + ') · Suasana lingkungan: ' + tierWilayah(S).toUpperCase() + '!' };
   }
 

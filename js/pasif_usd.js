@@ -113,6 +113,13 @@
     return p;
   }
 
+  function bayarPasif(S, nom, ket) {
+    if (!g.KK_UANG || !g.KK_UANG.bayarPilihan) return 'Sistem pembayaran tidak tersedia.';
+    var b = g.KK_UANG.bayarPilihan(S, nom, ket, S._metodeBayar || 'bank');
+    if (b !== true && !S._metodeBayar) b = g.KK_UANG.bayarPilihan(S, nom, ket, 'dompet');
+    return b;
+  }
+
   function beliServer(S, tierId) {
     var p = siapkan(S);
     var tier = cariServer(tierId);
@@ -122,7 +129,7 @@
       var curTier = cariServer(p.server.id);
       if (curTier && curTier.modal >= tier.modal) return 'Kamu sudah memiliki paket server setara atau lebih tinggi.';
     }
-    var by = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, tier.modal, 'Investasi ' + tier.nama, S._metodeBayar || 'bank') : 'Saldo tidak cukup.';
+    var by = bayarPasif(S, tier.modal, 'Investasi ' + tier.nama);
     if (by !== true) return by;
     var oldUsd = p.server ? (p.server.totalUsd || 0) : 0;
     var oldUps = p.server ? !!p.server.ups : false;
@@ -142,7 +149,7 @@
     if (!p.server) return 'Beli paket Server Cloud terlebih dahulu.';
     if (p.server.ups) return 'UPS & Pendingin Server sudah terpasang.';
     var harga = 18000000;
-    var by = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, harga, 'Pasang UPS & Cooling Server Cloud', S._metodeBayar || 'bank') : 'Saldo tidak cukup.';
+    var by = bayarPasif(S, harga, 'Pasang UPS & Cooling Server Cloud');
     if (by !== true) return by;
     p.server.ups = true;
     return { ok: true, teks: '🔋 UPS Backup & Pendingin Server terpasang! Uptime server terjaga stabil saat listrik padam.' };
@@ -151,13 +158,13 @@
   function rawatServer(S) {
     var p = siapkan(S);
     if (!p.server) return 'Belum memiliki server.';
-    if ((p.server.sehat || 100) >= 95) return 'Kondisi server masih prima (' + Math.round(p.server.sehat) + '%).';
-    var biaya = 650000;
-    var by = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, biaya, 'Maintenance & Ganti Thermal Server', S._metodeBayar || 'bank') : 'Saldo tidak cukup.';
+    if (p.server.aktif && (p.server.sehat || 100) >= 95) return 'Kondisi server masih prima (' + Math.round(p.server.sehat) + '%) dan aktif.';
+    var biaya = p.server.aktif ? 650000 : ((cariServer(p.server.id) && cariServer(p.server.id).listrikBln) || 650000);
+    var by = bayarPasif(S, biaya, p.server.aktif ? 'Maintenance & Ganti Thermal Server' : 'Aktivasi Ulang & Listrik Server Cloud');
     if (by !== true) return by;
     p.server.sehat = 100;
     p.server.aktif = true;
-    return { ok: true, teks: '🔧 Maintenance server selesai! Kesehatan perangkat kembali 100%.' };
+    return { ok: true, teks: '🔧 Maintenance & aktivasi server selesai! Perangkat aktif dengan kesehatan 100%.' };
   }
 
   function beliStudio(S, studioId) {
@@ -166,7 +173,7 @@
     if (!st) return 'Paket studio tidak ditemukan.';
     if (p.studio && p.studio.id === st.id) return 'Kamu sudah memiliki ' + st.nama + '.';
     if (p.studio && p.studio.id === 'std_pro') return 'Kamu sudah memiliki Studio Mastering & Publishing Pro.';
-    var by = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, st.modal, 'Investasi ' + st.nama, S._metodeBayar || 'bank') : 'Saldo tidak cukup.';
+    var by = bayarPasif(S, st.modal, 'Investasi ' + st.nama);
     if (by !== true) return by;
     p.studio = { id: st.id, nama: st.nama, maksKarya: st.maksKarya, multRoyalti: st.multRoyalti };
     return { ok: true, teks: st.ikon + ' ' + st.nama + ' siap! Sekarang kamu bisa merilis Album Lo-Fi / E-Book Global untuk royalti USD bulanan.' };
@@ -181,7 +188,7 @@
     var kat = cariKarya(karyaId);
     if (!kat) return 'Karya tidak ditemukan.';
     if (p.karya.some(function (k) { return k.id === kat.id; })) return 'Karya "' + kat.nama + '" sudah dirilis.';
-    var by = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, kat.biaya, 'Produksi & Rilis: ' + kat.nama, S._metodeBayar || 'bank') : 'Saldo tidak cukup.';
+    var by = bayarPasif(S, kat.biaya, 'Produksi & Rilis: ' + kat.nama);
     if (by !== true) return by;
     p.karya.push({
       id: kat.id,
@@ -202,7 +209,7 @@
     if (!kr) return 'Karya tidak ditemukan.';
     if (kr.boostBln > 0) return 'Iklan untuk "' + kr.nama + '" bulan ini sudah aktif.';
     var biayaRp = Math.round(25 * KURS_USD);
-    var by = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, biayaRp, 'Iklan Global ($25): ' + kr.nama, S._metodeBayar || 'bank') : 'Saldo tidak cukup.';
+    var by = bayarPasif(S, biayaRp, 'Iklan Global ($25): ' + kr.nama);
     if (by !== true) return by;
     kr.boostBln = 1;
     return { ok: true, teks: '📢 Iklan Spotify/Amazon ($25) aktif untuk "' + kr.nama + '"! Peluang royalti bulan depan meningkat.' };
