@@ -3433,16 +3433,29 @@
       if (extras.length) {
         extras.forEach(function (e) {
           var p2 = e.o;
+          /* P291: Jika target utama adalah Istri/Pasangan dan partner tambahan sesama jenis dengan pemain
+             (mis. Fajar Sanjaya cowok ikut HB bertiga dengan Istri), catat riwayat HB p2 dengan NAMA ISTRI — BUKAN 'Pemain'! */
+          var untukIstriSaja = !!(targetUtamaPas && p && p2.gender === gPemX);
           if (g.KK_TEMAN && g.KK_TEMAN.catatSesiHbPartner) {
-            var rEx = g.KK_TEMAN.catatSesiHbPartner(S, p2, {
+            var opsiEx = {
               adaForeplay: isLong,
               pakaiKondom: !!pakaiKondom
-            });
+            };
+            if (untukIstriSaja) {
+              opsiEx.partnerId = p.temanId || p.id;
+              opsiEx.partnerNama = p.nama;
+              opsiEx.lewatiHamil = true;
+            }
+            var rEx = g.KK_TEMAN.catatSesiHbPartner(S, p2, opsiEx);
             if (rEx && rEx.hamilBaru) hamilEx.push(p2.nama);
           } else {
             p2.hb = (p2.peran === 'istri') ? 51 : 0;
             p2.pernahHb = (p2.pernahHb || 0) + 1;
             p2.perasaan = Math.min(100, (p2.perasaan == null ? 60 : p2.perasaan) + 22);
+          }
+          if (untukIstriSaja && g.KK_TEMAN && g.KK_TEMAN.catatRiwayatHbNpc) {
+            g.KK_TEMAN.catatRiwayatHbNpc(p, p2.temanId || p2.id, p2.nama, S.hari);
+            if (g.KK_TEMAN.sinkronPartnerKeluarga) g.KK_TEMAN.sinkronPartnerKeluarga(S, null, p);
           }
           if (g.KK_TEMAN && g.KK_TEMAN.hitungKepuasanHb) {
             g.KK_TEMAN.hitungKepuasanHb(S, p2, { foreplay: isLong, isLong: isLong });
@@ -3727,6 +3740,87 @@
       }
     }
     return terapkanP2({ ok: true, denganIzin: !!(jenisTarget === 'pasangan' || (typeof denganIzinI !== 'undefined' && denganIzinI)), malam: malamSkipSubuh, menit: durasiMenit, bangun: 240, hamilBaru: hamilBaru, teks: teks });
+  }
+
+  /* P291: Istri HB berdua dengan pria lain (suami menonton / merekam saja, tanpa suami ikut HB) */
+  function lakukanHbIstriDenganPria(S, pasId, priaKode, pakaiKondom, lokasiObj, modeDurasi) {
+    S.kesehatan = S.kesehatan || { obat: {}, kondom: 0, kondomGerigi: 0, kbSampai: -1 };
+    var ps = (S.keluarga || []).filter(function (k) { return k.id === pasId && adalahPasangan(k); })[0] || pasanganAktif(S);
+    if (!ps) return 'Kamu belum memiliki pasangan sah.';
+    if (ps.ldr && ps.ldr.aktif) return '✈️ ' + ps.nama + ' sedang LDR di ' + (ps.ldr.kotaNama || 'kota lain') + '. Panggil menyusul dulu.';
+    var diHotel = !!(lokasiObj && !lokasiObj.diRumah);
+    var bkk = bisaKetemuKeluarga(S, ps, diHotel);
+    if (!bkk.ok) return bkk.alasan;
+    if (!diHotel && ps.lokasi === 'kedai') return ps.nama + ' sedang berada di kedai. Minta pulang dulu.';
+    if (ps.sakit) return ps.nama + ' sedang sakit. Obati dulu sebelum beraktivitas.';
+    if (g.KK_TEMAN && g.KK_TEMAN.sedangKeluar && g.KK_TEMAN.sedangKeluar(ps, S)) return ps.nama + ' sedang di luar (' + g.KK_TEMAN.alasanTeks(ps) + ').';
+
+    var kd = String(priaKode || ''), pria = null;
+    if (!kd) return 'Pilih pria partner yang akan bersama ' + ps.nama + '.';
+    if (kd.indexOf('teman:') === 0) {
+      var chk = g.KK_TEMAN.syaratHb(S, kd.slice(6), true);
+      if (typeof chk === 'string') return chk;
+      pria = chk;
+    } else if (kd.indexOf('crew:') === 0) {
+      pria = g.KK_DISTRIBUTOR && g.KK_DISTRIBUTOR.kruPartner ? g.KK_DISTRIBUTOR.kruPartner(S, kd.slice(5)) : null;
+      if (!pria) return 'Kru tidak ditemukan.';
+    } else {
+      var idK = kd.indexOf('ipar:') === 0 ? kd.slice(5) : kd;
+      pria = (S.keluarga || []).filter(function (k) { return k.id === idK; })[0];
+      if (!pria) return 'Karakter pria tidak ditemukan.';
+      if (pria.peran === 'anak' || KAL.usia(S.hari, pria.tglLahir) < 18) return 'Hanya berlaku untuk karakter dewasa (18+).';
+    }
+    if (pria.gender !== 'cowok') return pria.nama + ' bukan laki-laki.';
+
+    var iz = cekIzinSesiAktif(S, ps, 'cowok');
+    if (!iz) {
+      return '💬 Belum ada kesepakatan/izin 1× sesi dari ' + ps.nama + ' untuk HB bersama ' + pria.nama + '. Minta izin dulu (berlaku 1× saja).';
+    }
+    if (pakaiKondom && (S.kesehatan.kondom || 0) <= 0) {
+      return 'Stok kondom habis! Beli dulu di aplikasi Apotek & RS.';
+    }
+
+    pakaiIzinSesi(S, ps, 'cowok');
+    if (pakaiKondom) {
+      S.kesehatan.kondom--;
+      if ((S.kesehatan.kondomGerigi || 0) > 0) S.kesehatan.kondomGerigi--;
+    }
+
+    var isLong = modeDurasi === 'long';
+    var durasiMenit = isLong ? (105 + Math.floor(Math.random() * 46)) : (40 + Math.floor(Math.random() * 21));
+    var kbAktif = (S.kesehatan.kbSampai || -1) >= S.hari;
+    var terlindung = !!pakaiKondom || kbAktif;
+
+    if (g.KK_TEMAN && g.KK_TEMAN.catatSesiHbPartner) {
+      /* Catat riwayat HB pria dengan ISTRI (bukan dengan Pemain!), & riwayat HB istri dengan PRIA */
+      g.KK_TEMAN.catatSesiHbPartner(S, pria, { adaForeplay: isLong, pakaiKondom: terlindung, partnerId: ps.temanId || ps.id, partnerNama: ps.nama, lewatiHamil: true });
+      g.KK_TEMAN.catatSesiHbPartner(S, ps, { adaForeplay: isLong, pakaiKondom: terlindung, partnerId: pria.temanId || pria.id, partnerNama: pria.nama, lewatiHamil: true });
+    } else {
+      pria.pernahHb = (pria.pernahHb || 0) + 1;
+      pria.hb = 0;
+      ps.pernahHb = (ps.pernahHb || 0) + 1;
+    }
+    if (g.KK_TEMAN && g.KK_TEMAN.hitungKepuasanHb) {
+      g.KK_TEMAN.hitungKepuasanHb(S, pria, { foreplay: isLong, isLong: isLong });
+      g.KK_TEMAN.hitungKepuasanHb(S, ps, { foreplay: isLong, isLong: isLong });
+    }
+    ps.hb = 51;
+    ps.bahagia = 100;
+    ps.perasaan = 100;
+    ps.hariHbTerakhir = S.hari || 0;
+    pria.hb = 0;
+    if (S.diri) S.diri.bahagia = Math.min(100, (S.diri.bahagia || 70) + 14);
+
+    var hamilBaru = false;
+    if (ps.gender === 'cewek' && !ps.hamil && Math.random() < (terlindung ? 0.01 : 0.87)) {
+      hamilBaru = true;
+      ps.hamil = { mulai: S.hari || 0, hari: S.hari || 0, lahir: (S.hari || 0) + 270, lahirPada: (S.hari || 0) + 270, terdeteksi: false, ayahId: pria.temanId || pria.id, ayahNama: pria.nama };
+      if (g.KK_TEMAN && g.KK_TEMAN.sinkronPartnerKeluarga) g.KK_TEMAN.sinkronPartnerKeluarga(S, null, ps);
+    }
+
+    var teks = '🔥 ' + ps.nama + ' & ' + pria.nama + ' selesai HB berdua (' + durasiMenit + ' menit' + (terlindung ? ' · proteksi 99%' : ' · tanpa pengaman') + ') atas kesepakatanmu berdua!' +
+      (hamilBaru ? (' ⚠️ ' + ps.nama + ' berisiko HAMIL dari ' + pria.nama + '!') : '');
+    return { ok: true, denganIzin: true, istriDanPriaSaja: true, malam: false, menit: durasiMenit, bangun: 240, ps: ps, pria: pria, hamilBaru: hamilBaru, teks: teks };
   }
   /* ---------- stamina: kopi / minuman energi (harga warung) ---------- */
   var ENERGI = [
@@ -6511,7 +6605,7 @@
     aturLokasiKeluarga: aturLokasiKeluarga, beriBiayaKeluarga: beriBiayaKeluarga, hapusKeluarga: hapusKeluarga,
     hargaRumahTangga: hargaRumahTangga, beriRumahTangga: beriRumahTangga, makanDiRumah: makanDiRumah,
     daftarKuliahPasangan: daftarKuliahPasangan, aturKerjaPasangan: aturKerjaPasangan, daftarSekolahAnak: daftarSekolahAnak,
-    itemApotek: itemApotek, beliApotek: beliApotek, pakaiObat: pakaiObat, berobatDokter: berobatDokter, lakukanHb: lakukanHb, momenMesra: momenMesra, labelPerasaan: labelPerasaan,
+    itemApotek: itemApotek, beliApotek: beliApotek, pakaiObat: pakaiObat, berobatDokter: berobatDokter, lakukanHb: lakukanHb, lakukanHbIstriDenganPria: lakukanHbIstriDenganPria, momenMesra: momenMesra, labelPerasaan: labelPerasaan,
     BPJS_KELAS: BPJS_KELAS, aturIuranBpjs: aturIuranBpjs, LAYANAN_RS: LAYANAN_RS, hargaRs: hargaRs, daftarBpjs: daftarBpjs, bayarTunggakanBpjs: bayarTunggakanBpjs, masukRumahSakit: masukRumahSakit,
     daftarBisaDisewa: daftarBisaDisewa, toggleSewaBarang: toggleSewaBarang,
     LEVEL_TEMPAT_RPS: LEVEL_TEMPAT_RPS, SHIFT_PENJAGA_RPS: SHIFT_PENJAGA_RPS, infoLevelRentalPs: infoLevelRentalPs,
