@@ -8158,7 +8158,7 @@
         '</div></div>'
       : '';
     var htmlGaya = '<div style="margin:6px 0"><small style="font-weight:800;color:var(--tinta-pudar)">💞 Pilih Gaya Animasi HB:</small><div class="cat-strip">' +
-      [['romantis', '💕 Romantis Menimpa'], ['peluk_belakang', '🫂 Peluk dari Belakang'], ['duduk_peluk', '💑 Duduk Berpelukan'], ['tatap_mesra', '✨ Tatap & Belai Pipi'], ['cuddling_tidur', '🌙 Bersandar di Dada']].map(function (g) {
+      [['romantis', '💕 Normal (Cewek di Bawah)'], ['cewek_atas', '💃 Cewek di Atas'], ['duduk_peluk', '💑 Duduk Berpelukan'], ['peluk_belakang', '🫂 Peluk dari Belakang'], ['tatap_mesra', '✨ Tatap & Belai Pipi'], ['cuddling_tidur', '🌙 Bersandar di Dada']].map(function (g) {
         return '<button type="button" class="' + (g[0] === gayaHb ? 'pilih' : '') + '" data-aksi="hbGaya:' + g[0] + '">' + g[1] + '</button>';
       }).join('') + '</div></div>';
     bukaLembar('hbLokasi', kepala('Pilih Durasi & Lokasi HB', jmlDipilih ? 'Mode HB Grup (' + (jmlDipilih + 1) + ' partner sekaligus) aktif · pilih lokasi' : 'Tiap lokasi & gaya punya animasi proporsional berbeda') +
