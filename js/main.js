@@ -817,6 +817,10 @@
     S.hari += 1; S.hariKe += 1; S.menit = lanjutDiJalan ? Math.max(0, S.menit - 1440) : (bangun || 360); if (S.travel) S.travel.hariIni = { trip: 0, bersih: 0 }; S.hariIni = JUAL.hariBaru(); JUAL.kosongkan(); S.laporanDilihat = false;
     if (SUARA) SUARA.suasana(suasanaMusik(S));
     kabar = kabar.concat(MOTOR.gantiHari(S, nLama, S.hari), DUNIA.gantiHari(S, nLama, S.hari).filter(function (k) { return k.indexOf('Prakiraan cuaca') === 0; }), DIRI.gantiHari(S, nLama, S.hari), TEMAN.gantiHari ? TEMAN.gantiHari(S, nLama, S.hari) : [], MOBIL.gantiHari(S, nLama, S.hari), OJEK.gantiHari(S, nLama, S.hari, !!lanjutDiJalan), TRAVEL.gantiHari ? TRAVEL.gantiHari(S, nLama, S.hari) : [], window.KK_EKSPEDISI ? window.KK_EKSPEDISI.gantiHari(S, nLama, S.hari) : [], window.KK_DISTRIBUTOR ? window.KK_DISTRIBUTOR.gantiHari(S, nLama, S.hari) : [], window.KK_KERJA_SUPIR ? window.KK_KERJA_SUPIR.gantiHari(S, nLama, S.hari) : [], window.KK_KERJA_BUS && window.KK_KERJA_BUS.gantiHari ? window.KK_KERJA_BUS.gantiHari(S, nLama, S.hari) : [], window.KK_ONLYFANS && window.KK_ONLYFANS.gantiHari ? window.KK_ONLYFANS.gantiHari(S, nLama, S.hari) : [], window.KK_PASIF_USD && window.KK_PASIF_USD.gantiHari ? window.KK_PASIF_USD.gantiHari(S, nLama, S.hari) : [], PROPERTI.gantiHari(S, nLama, S.hari), HIDUP ? HIDUP.gantiHari(S, nLama, S.hari) : [], EKO ? EKO.gantiHari(S, nLama, S.hari) : [], REAL ? REAL.gantiHari(S, nLama, S.hari) : []);
+    if (window.KK_NPC_POOL && window.KK_NPC_POOL.cekGodaanCowokCewek) {
+      var gdC = window.KK_NPC_POOL.cekGodaanCowokCewek(S);
+      if (gdC) kabar.push('💘 ' + gdC.nama + ' (' + gdC.gaya + ') mendekat & menggoda kamu! Cek di aplikasi Teman untuk merespon.');
+    }
     S.motorSibukSampai = 0;
     if (KAL.tgl(S.hari).y !== S.tahunOmzet) { S.tahunOmzet = KAL.tgl(S.hari).y; S.omzetTahun = 0; }
     if (S.profil && S.profil.tglLahir) {
@@ -4015,7 +4019,26 @@
     }
 
     /* P78 (Poin 11): Semua kontak bawaan dihapus; teman hanya bertambah lewat APK Meet di APK Chat! */
-    var html = kepalaApp('Teman', daftar.length + ' kontak (' + jmlCwk + ' cewek · ' + jmlCwk2 + ' cowok)') + pesanApp() +
+    if (gPem === 'cewek' && window.KK_NPC_POOL && window.KK_NPC_POOL.cekGodaanCowokCewek && !S.godaanCowok) {
+      window.KK_NPC_POOL.cekGodaanCowokCewek(S);
+    }
+    var godaHtml = '';
+    if (gPem === 'cewek' && S.godaanCowok) {
+      var gd = S.godaanCowok;
+      godaHtml = '<div class="kartu-item" style="margin-bottom:8px;border:1.5px solid #ec4899;background:linear-gradient(135deg,#fdf2f8,#fff1f2)">' +
+        '<div style="display:flex;align-items:center;gap:10px">' +
+        fotoWajah('char-pemain', 50, 'rgba(236,72,153,.5)', gd.nama, 'cowok', gd.usia || 25, 'kenalan', gd.tampilan) +
+        '<div style="flex:1;min-width:0"><span class="ki-tag promo" style="background:#db2777;color:#fff">💘 Cowok Menggoda · ' + esc(gd.gaya) + '</span>' +
+        '<b style="display:block;margin-top:3px">' + esc(gd.nama) + ' (' + (gd.usia || 25) + ' thn)</b>' +
+        '<small>' + esc(gd.kerja || 'Karyawan') + (gd.tawarUang ? (' · 💸 Iming-iming ' + rupiahPendek(gd.tawarUang)) : '') + '</small></div></div>' +
+        '<p style="margin:8px 0 6px;font-size:12.5px;line-height:1.45;color:#831843;font-style:italic">' + esc(gd.dialog || '') + '</p>' +
+        '<div class="chip-baris" style="gap:6px">' +
+        '<button type="button" class="chip-tombol pilih" data-aksi="responGodaan:kenalan">👋 Terima Kenalan</button>' +
+        '<button type="button" class="chip-tombol" style="background:#db2777;color:#fff;border-color:#be185d" data-aksi="responGodaan:terima_hb">🔥 Terima Ajakan HB' + (gd.tawarUang ? ' (+' + rupiahPendek(gd.tawarUang) + ')' : '') + '</button>' +
+        '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="responGodaan:tolak">🙅 Tolak Tegas</button>' +
+        '</div></div>';
+    }
+    var html = kepalaApp('Teman', daftar.length + ' kontak (' + jmlCwk + ' cewek · ' + jmlCwk2 + ' cowok)') + pesanApp() + godaHtml +
       '<div class="subapk-banner"><div><b>🤝 Tambah Teman Lewat APK Meet</b><small>Teman baru ditemukan & ditambahkan lewat aplikasi Meet di menu Chat.</small></div>' +
       '<button type="button" class="chip-tombol pilih" data-aksi="bukaChatSub:meet">Buka Meet ›</button></div>';
     if (!daftar.length) {
@@ -6082,6 +6105,20 @@
       var rab = DIRI.aborsiKehamilan ? DIRI.aborsiKehamilan(S) : 'Gagal.';
       hasilAksi(rab && rab.ok ? true : rab, rab && rab.ok ? rab.teks : '');
       if (rab && rab.fatal) cekKondisiKritisPemain();
+    }
+    else if (nama === 'responGodaan' && window.KK_NPC_POOL && window.KK_NPC_POOL.responGodaanCowok) {
+      var rGd = window.KK_NPC_POOL.responGodaanCowok(S, nilai);
+      if (rGd && rGd.ok) {
+        if (rGd.rewardUang > 0 && S.uang) S.uang.dompet = (S.uang.dompet || 0) + rGd.rewardUang;
+        hasilAksi(true, rGd.teks);
+        if (rGd.mulaiHbTemanId && typeof mulaiHb === 'function') {
+          tutupLembar();
+          mulaiHb(true, 'teman:' + rGd.mulaiHbTemanId);
+          return;
+        }
+      } else {
+        hasilAksi(false, (rGd && rGd.teks) || 'Tidak ada godaan aktif.');
+      }
     }
     else if (nama === 'wifiProv') { app.wifiProv = nilai || ''; app.pesan = ''; }
     else if (nama === 'pasangWifi') {

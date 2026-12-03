@@ -6924,10 +6924,15 @@
       kotakBulat(302, yTanah - 126, 12, 16, 4, '#0ea5e9');
 
       var goy = Math.sin(t / 320) * 2.5;
+      /* P273: Saat mandi, rambut diikat/di-clip di belakang bahu agar TIDAK pernah menutupi seluruh tubuh! */
+      var tpMandi = Object.assign({}, tpP, { hijab: false });
       if (tipeM === 'bathtub') {
-        /* Bathtub mewah berbusa + avatar berendam (bahu atas & kepala terlihat, bagian tengah busa + sensor blur) */
-        gambarKepalaPotret(152, yTanah - 48 + goy * 0.5, 21, s.gender || 'cewek', tpP, { tanpaLeher: false, baju: kulitM });
+        /* Bathtub mewah berbusa + avatar berendam: gambar bahu dulu, lalu kepala di-clip rapi di atas dada agar rambut tidak menutupi tubuh */
         kotakBulat(126, yTanah - 24, 54, 24, 10, kulitM); /* dada atas / bahu */
+        cx.save();
+        cx.beginPath(); cx.rect(92, yTanah - 110, 120, 88); cx.clip();
+        gambarKepalaPotret(152, yTanah - 48 + goy * 0.5, 21, s.gender || 'cewek', tpMandi, { tanpaLeher: false, baju: kulitM });
+        cx.restore();
         /* Sensor blur Sims di bagian tengah tubuh */
         gambarSensorSims(122, yTanah - 14, 72, 34, t);
         /* Bathtub porselen */
@@ -6944,7 +6949,7 @@
           bulat(100 + up * 42 + Math.sin(t / 400 + up) * 8, uy, 11, 'rgba(255,255,255,.22)');
         }
       } else {
-        /* Avatar berdiri: terlihat jelas kaki s/d paha atas, dada atas/bahu, kepala avatar asli; dada hingga bokong disensor blur Sims! */
+        /* Avatar berdiri: kaki s/d paha atas, bahu, lengan, kepala (rambut di-clip rapi di atas bahu agar tubuh tidak tertutup rambut!), sensor blur Sims */
         var cxP = W / 2, yKakiM = yTanah + 62;
         /* Kaki sampai paha atas (terlihat jelas) */
         kotakBulat(cxP - 17, yKakiM - 56, 13, 56, 6, kulitM);
@@ -6956,8 +6961,11 @@
         cx.beginPath(); cx.moveTo(cxP + 20, yKakiM - 102); cx.lineTo(cxP + 36, yKakiM - 84 - ayunTgn); cx.stroke();
         /* Bahu & dada atas (terlihat jelas) */
         kotakBulat(cxP - 22, yKakiM - 112, 44, 24, 10, kulitM);
-        /* Kepala avatar asli */
-        gambarKepalaPotret(cxP, yKakiM - 134 + goy * 0.4, 20, s.gender || 'cewek', tpP, { tanpaLeher: false, baju: kulitM });
+        /* Kepala avatar asli (di-clip tepat di batas bahu agar rambut panjang tidak menutupi badan) */
+        cx.save();
+        cx.beginPath(); cx.rect(cxP - 44, yKakiM - 195, 88, 86); cx.clip();
+        gambarKepalaPotret(cxP, yKakiM - 134 + goy * 0.4, 20, s.gender || 'cewek', tpMandi, { tanpaLeher: false, baju: kulitM });
+        cx.restore();
         /* Sensor blur kotak ala The Sims menutupi dada hingga bokong */
         gambarSensorSims(cxP - 28, yKakiM - 98, 56, 56, t);
 

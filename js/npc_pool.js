@@ -1055,6 +1055,94 @@
     });
   }
 
+  /* P273: Sistem Cowok Menggoda & Mendekati Karakter Cewek dengan berbagai cara untuk mendapatkan HB */
+  var SKENARIO_GODA_COWOK = [
+    { gaya: 'Eksekutif di Kafe', kerja: 'Manajer Bank', tawarUang: 350000, dialog: '"Hai cantik, sendirian aja? Boleh aku traktir kopi & makan malam? Kalau cocok, nanti malam kita santai bareng di hotel yuk 😉"' },
+    { gaya: 'Pengusaha Sultan', kerja: 'Pengusaha Properti', tawarUang: 1500000, dialog: '"Kamu manis banget sih. Ini ada uang jajan Rp1,5jt buat belanja, mau temani aku malam ini di penthouse? 🔥"' },
+    { gaya: 'Pria Tampan di Mall', kerja: 'Arsitek', tawarUang: 250000, dialog: '"Permisi, dari tadi aku perhatiin kamu paling mempesona di sini. Boleh kenalan & jalan bareng? Aku jemput pakai mobilku ya."' },
+    { gaya: 'Kenalan Gym / Tetangga', kerja: 'Personal Trainer', tawarUang: 0, dialog: '"Body kamu makin bagus aja nih! Habis ini mampir ke apartemenku yuk, aku pijitin sekalian kita ngobrol berdua 😏"' },
+    { gaya: 'DM Genit Sosmed', kerja: 'Content Creator', tawarUang: 200000, dialog: '"Halo kak, foto kamu di IG/TikTok bikin aku nggak bisa tidur. Ketemuan yuk hari ini, aku traktir apa aja asal bisa berduaan ❤️"' },
+    { gaya: 'Klien / Rekan Kerja', kerja: 'Pengacara', tawarUang: 500000, dialog: '"Kerjaan kamu keren banget, orangnya juga cantik. Malam ini free nggak? Aku booking kamar VIP biar kita bisa lebih dekat."' }
+  ];
+  var NAMA_COWOK_GODA = ['Rendi Pratama', 'Alvaro Wijaya', 'Dimas Saputra', 'Kevin Gunawan', 'Fajar Nugroho', 'Reza Mahendra', 'Bagas Kusuma', 'Riko Santoso', 'Andre Setiawan', 'Hendra Wijaya', 'Bima Aditya', 'Davin Prakoso'];
+
+  function cekGodaanCowokCewek(S, paksa) {
+    if (!S || !S.profil || S.profil.gender !== 'cewek') return null;
+    if (S.penjara && S.penjara.aktif) return null;
+    var usiaP = (g.KK_KAL && g.KK_KAL.usia) ? g.KK_KAL.usia(S.hari || 0, S.profil.tglLahir) : 22;
+    if (usiaP < 18) return null;
+    if (!paksa && S.godaanCowok && S.godaanCowok.hari === (S.hari || 0)) return S.godaanCowok;
+    if (!paksa && S._godaanCekHari === (S.hari || 0)) return S.godaanCowok || null;
+    S._godaanCekHari = S.hari || 0;
+    if (!paksa && Math.random() > 0.48) return null;
+    var sk = SKENARIO_GODA_COWOK[Math.floor(Math.random() * SKENARIO_GODA_COWOK.length)];
+    var nm = NAMA_COWOK_GODA[Math.floor(Math.random() * NAMA_COWOK_GODA.length)];
+    var usiaC = 23 + Math.floor(Math.random() * 14);
+    var tpC = (g.KK_ADEGAN && g.KK_ADEGAN.tampilanDariNama) ? g.KK_ADEGAN.tampilanDariNama(nm, 'cowok') : null;
+    S.godaanCowok = {
+      id: 'goda_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+      nama: nm,
+      usia: usiaC,
+      kerja: sk.kerja,
+      gaya: sk.gaya,
+      dialog: sk.dialog,
+      tawarUang: sk.tawarUang,
+      tampilan: tpC,
+      hari: S.hari || 0
+    };
+    return S.godaanCowok;
+  }
+
+  function responGodaanCowok(S, pilihan) {
+    var gd = S && S.godaanCowok;
+    if (!gd) return 'Tidak ada cowok yang sedang mendekatimu saat ini.';
+    S.godaanCowok = null;
+    if (pilihan === 'tolak') {
+      if (S.eko) S.eko.reputasi = Math.min(100, (S.eko.reputasi || 68) + 1);
+      return { ok: true, teks: '🚫 Kamu menolak godaan ' + gd.nama + ' dengan tegas.' };
+    }
+    var thnL = (g.KK_KAL ? g.KK_KAL.tgl(S.hari || 0).y : 2020) - gd.usia;
+    var kotaSkrg = (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId) || S.kota || 'jakarta';
+    S.teman = S.teman || [];
+    var tm = S.teman.filter(function (t) { return t.nama === gd.nama && t.gender === 'cowok'; })[0];
+    if (!tm) {
+      tm = {
+        id: 'tm_' + Date.now().toString(36) + Math.floor(Math.random() * 999),
+        nama: gd.nama,
+        gender: 'cowok',
+        peran: 'teman',
+        kerja: gd.kerja,
+        gajiBln: gd.tawarUang >= 1000000 ? 25000000 : 9500000,
+        uang: gd.tawarUang >= 1000000 ? 45000000 : 12000000,
+        tglLahir: thnL + '-06-15',
+        hubungan: pilihan === 'terima_hb' ? 76 : 55,
+        perasaan: pilihan === 'terima_hb' ? 82 : 68,
+        hb: 85,
+        hbSkill: 55 + Math.floor(Math.random() * 30),
+        kabId: kotaSkrg,
+        tampilan: gd.tampilan || null,
+        interaksiHari: -1
+      };
+      S.teman.unshift(tm);
+    } else {
+      tm.kabId = kotaSkrg;
+      tm.hubungan = Math.min(100, (tm.hubungan || 50) + (pilihan === 'terima_hb' ? 18 : 10));
+      tm.perasaan = Math.min(100, (tm.perasaan || 50) + 15);
+    }
+    if (pilihan === 'kenalan') {
+      return { ok: true, teks: '🤝 Kamu menerima ajakan kenalan ' + gd.nama + ' (' + gd.kerja + '). Dia masuk ke daftar Temanmu!' };
+    }
+    if (pilihan === 'terima_hb') {
+      return {
+        ok: true,
+        mulaiHbTemanId: tm.id,
+        rewardUang: gd.tawarUang || 0,
+        teks: '🔥 Kamu menerima godaan & ajakan ' + gd.nama + ' (' + gd.gaya + ')' + (gd.tawarUang ? (' + hadiah/traktiran Rp' + gd.tawarUang.toLocaleString('id-ID')) : '') + '!'
+      };
+    }
+    return 'Pilihan tidak dikenal.';
+  }
+
   g.KK_NPC_POOL = {
     pilihKerjaSesuaiUsia: pilihKerjaSesuaiUsia,
     gajiDanSaldoDariKerja: gajiDanSaldoDariKerja,
@@ -1067,6 +1155,8 @@
     aksiLiveTikTok: aksiLiveTikTok,
     akhiriLiveTikTok: akhiriLiveTikTok,
     tarikKoinTikTok: tarikKoinTikTok,
+    cekGodaanCowokCewek: cekGodaanCowokCewek,
+    responGodaanCowok: responGodaanCowok,
     PILIHAN_TARIF_MC: PILIHAN_TARIF_MC,
     SIFAT_POOL: SIFAT_POOL,
     get: buatKarakter,
