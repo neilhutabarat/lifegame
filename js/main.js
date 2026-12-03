@@ -243,8 +243,8 @@
     } else { b.hidden = true; $('info-simpan').textContent = ''; }
   }
   function isiKota() {
-    /* P264: Wilayah detail mencakup Kalimantan (5 provinsi) & Pulau Jawa (DKI Jakarta + Banten) */
-    var KOTA_DETAIL = { pontianak: 1, palangkaraya: 1, samarinda: 1, banjarbaru: 1, tanjungselor: 1, jakarta: 1, serang: 1 };
+    /* P266: Wilayah detail mencakup Kalimantan (5 provinsi) & Pulau Jawa (DKI Jakarta, Banten, Jawa Barat) */
+    var KOTA_DETAIL = { pontianak: 1, palangkaraya: 1, samarinda: 1, banjarbaru: 1, tanjungselor: 1, jakarta: 1, serang: 1, bandung: 1 };
     var semua = N.kota.filter(function (k) { return !!KOTA_DETAIL[k.id]; });
     var flt = kotaPulauFilter || 'Semua';
     if (flt !== 'Semua' && flt !== 'Kalimantan' && flt !== 'Jawa') flt = 'Semua';
@@ -3914,11 +3914,32 @@
               '</div></div>';
           })() : '') +
           '<h3 class="subjudul">Interaksi & Undangan</h3>' +
+          (function () {
+            var jrkT = TEMAN.infoJarakTeman ? TEMAN.infoJarakTeman(S, x) : { samaKota: true, opsi: [] };
+            var perj = x.perjalananTemu && S.hari < x.perjalananTemu.tibaHari ? x.perjalananTemu : null;
+            var htmlJrk = '';
+            if (perj) {
+              htmlJrk = '<div class="isbat" style="margin:6px 0"><b>⏳ ' + esc(x.nama) + ' Sedang dalam Perjalanan Menemuimu</b><br><small>Dari <b>' + esc(perj.dariNama) + '</b> naik ' + esc(perj.modaLabel) + ' (' + (perj.penanggung === 'pemain' ? 'kamu yang bayari ' : 'pakai uang sendiri ') + rupiahPendek(perj.biaya) + ') · Tiba dalam <b>' + Math.max(1, perj.tibaHari - S.hari) + ' hari lagi</b>.</small></div>';
+            } else if (!jrkT.samaKota && !x.livingTogether && !sedangBertamu) {
+              htmlJrk = '<div class="kartu-item" style="margin:6px 0;padding:10px"><b>📍 Domisili Berbeda: ' + esc(jrkT.namaNpc) + ' → ' + esc(jrkT.namaPem) + ' (~' + jrkT.km + ' km)</b>' +
+                '<small style="display:block;margin:3px 0 6px">' + (jrkT.bedaPulau ? '🌊 Beda pulau — perlu persiapan & perjalanan pesawat (1 hr) atau kapal laut (3 hr jika ada jadwal minggu ini).' : '🛣️ Beda kota/provinsi — perlu persiapan & perjalanan 1–2 hari (darat/pesawat).') + '</small>' +
+                jrkT.opsi.map(function (o) {
+                  return '<div style="border-top:1px dashed rgba(128,128,128,.25);padding:6px 0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px">' +
+                    '<div><b>' + esc(o.label) + '</b> · ' + rupiahPendek(o.biaya) + ' · ' + o.durasiHari + ' hari<br><small>' + esc(o.ket) + '</small></div>' +
+                    (o.tersedia
+                      ? '<div style="display:flex;gap:4px"><button type="button" class="chip-tombol" data-aksi="tmUndangJarak:' + x.id + '|' + o.moda + '|npc">👤 Ongkos Dia (' + rupiahPendek(o.biaya) + ')</button><button type="button" class="chip-tombol pilih" data-aksi="tmUndangJarak:' + x.id + '|' + o.moda + '|pemain">💳 Kamu Bayari</button></div>'
+                      : '<span class="ki-tag">Jadwal Kosong</span>') +
+                    '</div>';
+                }).join('') + '</div>';
+            }
+            return htmlJrk;
+          })() +
           '<div class="chip-baris">' +
           (x.livingTogether
             ? '<button type="button" class="chip-tombol aktif-on" data-aksi="tmHentiSerumah:' + x.id + '">🏠 Living Together ✓ (Akhiri)</button>'
-            : (sedangBertamu ? '<button type="button" class="chip-tombol" data-aksi="tmPulangkan:1">👋 Antar Pulang</button>' : '<button type="button" class="chip-tombol pilih" data-aksi="tmUndang:' + x.id + '">🏠 Undang ke Rumah</button>') +
-              (!x.menikah && !x.menikahDenganId ? '<button type="button" class="chip-tombol pilih" data-aksi="tmSerumah:' + x.id + '">🏠 Ajak Living Together</button>' : '')) +
+            : (sedangBertamu ? '<button type="button" class="chip-tombol" data-aksi="tmPulangkan:1">👋 Antar Pulang</button>' : (!x.perjalananTemu && (!TEMAN.infoJarakTeman || TEMAN.infoJarakTeman(S, x).samaKota) ? '<button type="button" class="chip-tombol pilih" data-aksi="tmUndang:' + x.id + '">🏠 Undang ke Rumah</button>' : '')) +
+              (!x.menikah && !x.menikahDenganId ? '<button type="button" class="chip-tombol pilih" data-aksi="tmSerumah:' + x.id + '">🏠 Ajak Living Together</button>' : '') +
+              (!x.menikah && !x.menikahDenganId ? '<button type="button" class="chip-tombol' + (x.biayaiKos && x.biayaiKos.aktif ? ' aktif-on' : '') + '" data-aksi="tmBiayaiKos:' + x.id + '">' + (x.biayaiKos && x.biayaiKos.aktif ? '🏢 Biayai Kos ✓ (Stop)' : '🏢 Biayai Kosnya') + '</button>' : '')) +
           '<button type="button" class="chip-tombol pilih" data-aksi="tmInteraksi:' + x.id + '|hubungi">💬 Hubungi</button><button type="button" class="chip-tombol" data-aksi="tmInteraksi:' + x.id + '|traktir">🍽️ Traktir Rp50rb</button><button type="button" class="chip-tombol pilih" data-aksi="bukaHadiah:teman|' + x.id + '">🎁 Hadiah</button><button type="button" class="chip-tombol bahaya-kecil" data-aksi="tmInteraksi:' + x.id + '|ribut">⚡ Ribut</button></div>' +
           (x.khianat ? '<div class="isbat peringatan" style="margin:6px 0"><b>💔 Luka Pengkhianatan:</b> ' + esc(x.nama) + ' kecewa berat atas insiden bersama ' + esc(x.khianat.targetNama || 'pasangannya') + '.<div style="margin-top:6px"><button type="button" class="chip-tombol pilih" data-aksi="tmInteraksi:' + x.id + '|minta_maaf">🙏 Minta Maaf Tulus</button></div></div>' : '') +
           (!lawanJenis ? '<p class="catatan" style="margin:6px 0">🤝 Teman sesama jenis dapat naik menjadi <b>Sahabat</b> (≥70%). Di <b>100%</b>, sahabat sejati siap menawarkan bantuan dana saat kamu kesulitan keuangan!</p>' : '') +
@@ -7053,6 +7074,8 @@
       hasilAksi(rn);
     }
     else if (nama === 'tmUndang') { var rund = TEMAN.undangKeRumah(S, nilai); hasilAksi(rund && rund.ok ? true : rund, rund && rund.ok ? rund.teks : ''); }
+    else if (nama === 'tmUndangJarak') { var pj = String(nilai || '').split('|'); var rundJ = TEMAN.undangKeRumah(S, pj[0], { moda: pj[1], penanggung: pj[2] }); hasilAksi(rundJ && rundJ.ok ? true : rundJ, rundJ && rundJ.ok ? rundJ.teks : ''); }
+    else if (nama === 'tmBiayaiKos' && TEMAN && TEMAN.toggleBiayaiKos) { var rbk = TEMAN.toggleBiayaiKos(S, nilai); hasilAksi(rbk && rbk.ok ? true : rbk, rbk && rbk.ok ? rbk.teks : ''); }
     else if (nama === 'tmPulangkan') { var rpul = TEMAN.pulangkanTamu(S); hasilAksi(rpul && rpul.ok ? true : rpul, rpul && rpul.ok ? rpul.teks : ''); }
     else if (nama === 'hbDurasi') { app.hbDurasi = nilai; return bukaPilihLokasiHb(app.hbKondomTmp, app.hbTargetTmp); }
     else if (nama === 'hbPartner2') { var lsP = app.hbPartners || []; if (nilai === 'off') lsP = []; else if (lsP.indexOf(nilai) >= 0) lsP = lsP.filter(function (x) { return x !== nilai; }); else if (lsP.length < 6) lsP = lsP.concat([nilai]); else toast('Maksimal 7 partner sekaligus (kamu + 7 orang).', 2200); app.hbPartners = lsP; return bukaPilihLokasiHb(app.hbKondomTmp, app.hbTargetTmp); }

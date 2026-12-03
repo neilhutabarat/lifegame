@@ -842,6 +842,9 @@
     if (Math.random() > peluang) {
       return '😅 ' + x.nama + ': "Wah, aku masih butuh waktu dulu sebelum pindah serumah ya. Nanti kita obrolin lagi!"';
     }
+    x.kabId = (S.diri && S.diri.kota) || x.kabId;
+    x.perjalananTemu = null;
+    x.biayaiKos = null;
     x.livingTogether = true;
     /* P256 (Poin 3): Jika sebelumnya sedang jadi tamu, bersihkan S.tamuRumah agar tidak pernah muncul 2 karakter ganda! */
     if (S.tamuRumah && (S.tamuRumah.id === x.id || (S.tamuRumah.nama && S.tamuRumah.nama.toLowerCase() === x.nama.toLowerCase()))) {
@@ -988,7 +991,35 @@
           /* tabung 20–38% dari gaji bulanan (sisanya biaya hidup NPC sendiri) */
           var sisih = Math.round(x.gajiBln * (0.20 + Math.random() * 0.18) / 25000) * 25000;
           x.uang = Math.max(0, (x.uang || 0) + sisih);
+          /* P266: Tagihan bulanan membiayai kos teman/pasangan */
+          if (x.biayaiKos && x.biayaiKos.aktif && !x.livingTogether) {
+            var bKos = x.biayaiKos.biayaBln || 650000;
+            var byKos = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, bKos, 'Biayai Kos ' + x.nama, 'bank') : false;
+            if (byKos !== true && g.KK_UANG && g.KK_UANG.bayarPilihan) byKos = g.KK_UANG.bayarPilihan(S, bKos, 'Biayai Kos ' + x.nama, 'dompet');
+            if (byKos === true) {
+              x.hubungan = Math.min(100, (x.hubungan || 50) + 4);
+              x.perasaan = Math.min(100, (x.perasaan || 40) + 4);
+              x.uang = (x.uang || 0) + Math.round(bKos * 0.35);
+              kabar.push('🏢 Biaya kos bulanan ' + x.nama + ' (' + rp(bKos) + ') telah dibayarkan. Hubungan & perasaan makin hangat!');
+            } else {
+              x.biayaiKos.aktif = false;
+              kabar.push('⚠️ Saldo tidak cukup untuk membayar kos bulanan ' + x.nama + ' (' + rp(bKos) + '). Pembayaran kos dijeda.');
+            }
+          }
         }
+      }
+      /* P266: Kedatangan teman/pasangan dari luar kota/provinsi/pulau */
+      if (x.perjalananTemu && nBaru >= x.perjalananTemu.tibaHari) {
+        var pj = x.perjalananTemu;
+        x.perjalananTemu = null;
+        S.tamuRumah = {
+          id: x.id, npcId: x.npcId || null, nama: x.nama, gender: x.gender, peran: x.peran,
+          usia: u, hari: nBaru, sampaiJam: (S.menit % 1440) + 240, tampilan: x.tampilan || null,
+          lintasKota: true, dariKota: pj.dariNama || pj.dariKota
+        };
+        x.hubungan = Math.min(100, (x.hubungan || 0) + 6);
+        if (x.gender !== ((S.profil && S.profil.gender) || 'cowok')) x.perasaan = Math.min(100, (x.perasaan || 0) + 5);
+        kabar.unshift('🧳 ' + x.nama + ' akhirnya tiba di kotamu dari ' + (pj.dariNama || pj.dariKota) + ' naik ' + (pj.modaLabel || pj.moda) + '! Tap karakternya di rumah untuk ketemu.');
       }
       /* P87 (Ide #7): Cek ulang tahun teman */
       var tlT = String(x.tglLahir || '').split('-');
@@ -1386,9 +1417,86 @@
     return kabar;
   }
 
+  /* P266: Hitung jarak, moda transportasi (darat/pesawat/kapal), durasi persiapan & jadwal kapal mingguan */
+  function infoKotaWilayah(kotaId) {
+    var rK = g.KK_RUTE && g.KK_RUTE.kota && g.KK_RUTE.kota[kotaId];
+    var wK = g.KK_WILAYAH && g.KK_WILAYAH.kabInfo ? g.KK_WILAYAH.kabInfo(kotaId) : null;
+    var nK = (g.KK_NYATA && g.KK_NYATA.kota ? g.KK_NYATA.kota.filter(function (c) { return c.id === kotaId; })[0] : null);
+    return {
+      id: kotaId,
+      nama: (wK && wK.nama) || (rK && rK.nama) || (nK && nK.nama) || kotaId,
+      prov: (wK && wK.prov) || (rK && rK.prov) || (nK && nK.provinsi) || '',
+      pulau: (rK && rK.pulau) || (nK && nK.pulau) || 'Indonesia',
+      lat: wK && wK.kec && wK.kec[0] ? wK.kec[0].lat : null,
+      lon: wK && wK.kec && wK.kec[0] ? wK.kec[0].lon : null,
+      kosBln: (nK && nK.kos) || 650000
+    };
+  }
+  function jarakKm(a, b) {
+    if (g.KK_RUTE && g.KK_RUTE.jalur) {
+      var j = g.KK_RUTE.jalur(a.id, b.id);
+      if (j && j.km > 0) return j.km;
+    }
+    if (a.lat != null && b.lat != null) {
+      var R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLon = (b.lon - a.lon) * Math.PI / 180;
+      var s = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return Math.round(R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s)) * 1.25);
+    }
+    return a.pulau === b.pulau ? 320 : 950;
+  }
+  function infoJarakTeman(S, x) {
+    var kotaPem = (S.diri && S.diri.kota) || 'pontianak';
+    var kotaNpc = (x && x.kabId) || kotaPem;
+    if (!x || x.livingTogether || kotaPem === kotaNpc) {
+      return { samaKota: true, kotaPem: kotaPem, kotaNpc: kotaNpc, opsi: [] };
+    }
+    var iPem = infoKotaWilayah(kotaPem), iNpc = infoKotaWilayah(kotaNpc);
+    var bedaPulau = iPem.pulau !== iNpc.pulau;
+    var bedaProv = !!(iPem.prov && iNpc.prov && iPem.prov !== iNpc.prov);
+    var km = jarakKm(iNpc, iPem);
+    var opsi = [];
+    if (!bedaPulau) {
+      var biayaDarat = Math.round(Math.max(75000, km * 850) / 25000) * 25000;
+      opsi.push({
+        moda: 'darat', label: '🚌 Travel / Darat', durasiHari: km > 320 ? 2 : 1,
+        biaya: biayaDarat, tersedia: true,
+        ket: 'Persiapan & perjalanan darat ' + (km > 320 ? '2' : '1') + ' hari (~' + km + ' km)'
+      });
+      if (km >= 240 || bedaProv) {
+        var biayaPsw = Math.round(Math.max(650000, 480000 + km * 1100) / 50000) * 50000;
+        opsi.push({
+          moda: 'pesawat', label: '✈️ Pesawat', durasiHari: 1,
+          biaya: biayaPsw, tersedia: true,
+          ket: 'Persiapan & penerbangan 1 hari'
+        });
+      }
+    } else {
+      var biayaPswL = Math.round(Math.max(950000, 650000 + km * 1200) / 50000) * 50000;
+      opsi.push({
+        moda: 'pesawat', label: '✈️ Pesawat', durasiHari: 1,
+        biaya: biayaPswL, tersedia: true,
+        ket: 'Beda pulau (' + iNpc.pulau + ' → ' + iPem.pulau + '), 1 hari persiapan & terbang'
+      });
+      var mingguKe = Math.floor((S.hari || 0) / 7);
+      var kapalAda = ((mingguKe + hashStr(kotaNpc + kotaPem)) % 4) !== 0;
+      var biayaKapal = Math.round(Math.max(250000, 180000 + km * 350) / 25000) * 25000;
+      opsi.push({
+        moda: 'kapal', label: '🚢 Kapal Laut', durasiHari: 3,
+        biaya: biayaKapal, tersedia: kapalAda,
+        ket: kapalAda ? 'Jadwal kapal minggu ini TERSEDIA (persiapan & berlayar 3 hari)' : 'Minggu ini TIDAK ADA jadwal kapal berangkat (tunggu minggu depan atau pilih Pesawat)'
+      });
+    }
+    return {
+      samaKota: false, bedaPulau: bedaPulau, bedaProv: bedaProv, km: km,
+      kotaPem: kotaPem, namaPem: iPem.nama, kotaNpc: kotaNpc, namaNpc: iNpc.nama,
+      kosBln: iNpc.kosBln, opsi: opsi
+    };
+  }
+
   /* undang teman/sahabat/pacar/mantan ke rumah:
-     - hubungan < 30% biasanya menolak, KECUALI bar HB teman sudah 100% (tetap mau walau hubungan 0%) */
-  function undangKeRumah(S, id) {
+     - jika satu kota: langsung datang
+     - jika beda kota/provinsi/pulau: ada biaya & waktu tunggu 1-3 hari persiapan + perjalanan */
+  function undangKeRumah(S, id, opsi) {
     var x = cari(S, id); if (!x) return 'Kontak tidak ditemukan.';
     if (S.diri && S.diri.posisi !== 'kos') return 'Pulang dulu ke rumah/kos sebelum mengundang tamu.';
     /* P256 (Poin 3): Jika sudah tinggal serumah (Living Together / pasangan), JANGAN buat tamu duplikat! */
@@ -1400,10 +1508,44 @@
       return { ok: true, sudahSerumah: true, teks: '🏠 ' + x.nama + ' sudah tinggal serumah denganmu! Langsung tap karakternya di kamar untuk ngobrol, ciuman, atau HB.' };
     }
     if (S.tamuRumah && S.tamuRumah.id === x.id && S.tamuRumah.hari === S.hari) return x.nama + ' sudah sedang bertamu di rumahmu.';
+    if (x.perjalananTemu && S.hari < x.perjalananTemu.tibaHari) {
+      var sisaH = x.perjalananTemu.tibaHari - S.hari;
+      return '⏳ ' + x.nama + ' sedang bersiap & dalam perjalanan dari ' + x.perjalananTemu.dariNama + ' (' + x.perjalananTemu.modaLabel + '). Tiba dalam ' + sisaH + ' hari lagi.';
+    }
     var gPem = (S.profil && S.profil.gender) || 'cowok';
     var hbPenuh = (x.hb || 0) >= 100 && usiaTeman(S, x) >= 18 && x.gender !== gPem;
     if (!hbPenuh && (x.hubungan || 0) < 30) {
       return x.nama + ' menolak undanganmu ("Maaf, kita belum terlalu dekat..."). Butuh hubungan minimal 30% (atau Bar HB 100%).';
+    }
+    var jrk = infoJarakTeman(S, x);
+    if (!jrk.samaKota) {
+      var pilModa = (opsi && opsi.moda) || (jrk.opsi[0] && jrk.opsi[0].moda);
+      var modObj = jrk.opsi.filter(function (o) { return o.moda === pilModa; })[0] || jrk.opsi[0];
+      if (!modObj || !modObj.tersedia) {
+        return '🚢 Jadwal kapal dari ' + jrk.namaNpc + ' ke ' + jrk.namaPem + ' minggu ini tidak ada yang berangkat. Tunggu minggu depan atau pilih Pesawat!';
+      }
+      var penanggung = (opsi && opsi.penanggung) || 'npc';
+      if (penanggung === 'pemain') {
+        var byr = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, modObj.biaya, 'Ongkos ' + x.nama + ' (' + modObj.label + ')', S._metodeBayar || 'bank') : false;
+        if (byr !== true && !S._metodeBayar && g.KK_UANG && g.KK_UANG.bayarPilihan) byr = g.KK_UANG.bayarPilihan(S, modObj.biaya, 'Ongkos ' + x.nama + ' (' + modObj.label + ')', 'dompet');
+        if (byr !== true) return byr || ('Saldo tidak cukup untuk menanggung ongkos ' + rp(modObj.biaya) + '.');
+        x.hubungan = Math.min(100, (x.hubungan || 0) + 5);
+        if (x.gender !== gPem) x.perasaan = Math.min(100, (x.perasaan || 0) + 4);
+      } else {
+        if ((x.uang || 0) < modObj.biaya) {
+          return '😅 ' + x.nama + ': "Uangku lagi kurang buat tiket ' + modObj.label + ' (' + rp(modObj.biaya) + ', saldoku cuma ' + rp(x.uang || 0) + '). Kamu mau bayarin dulu?"';
+        }
+        x.uang -= modObj.biaya;
+      }
+      x.perjalananTemu = {
+        moda: modObj.moda, modaLabel: modObj.label, penanggung: penanggung, biaya: modObj.biaya,
+        dariKota: jrk.kotaNpc, dariNama: jrk.namaNpc, keKota: jrk.kotaPem, keNama: jrk.namaPem,
+        mulaiHari: S.hari, tibaHari: S.hari + modObj.durasiHari
+      };
+      return {
+        ok: true,
+        teks: '🧳 ' + x.nama + ' setuju datang dari ' + jrk.namaNpc + ' ke ' + jrk.namaPem + ' naik ' + modObj.label + ' (' + (penanggung === 'pemain' ? 'kamu yang bayari ' : 'pakai uang sendiri ') + rp(modObj.biaya) + '). Persiapan & perjalanan ' + modObj.durasiHari + ' hari!'
+      };
     }
     S.tamuRumah = {
       id: x.id, npcId: x.npcId || null, nama: x.nama, gender: x.gender, peran: x.peran,
@@ -1414,6 +1556,28 @@
     return { ok: true, teks: hbPenuh && (x.hubungan || 0) < 30
       ? '🔥 Bar HB ' + x.nama + ' sedang 100% — langsung menerima undangan dan datang ke rumahmu! Tap dia di kamar untuk berinteraksi.'
       : '🏠 ' + x.nama + ' datang bertamu ke rumahmu! Tap karakternya di dalam kamar untuk ngobrol atau berinteraksi.' };
+  }
+  /* P266: Toggle membiayai kos bulanan teman/pasangan yang tinggal terpisah */
+  function toggleBiayaiKos(S, id) {
+    var x = cari(S, id);
+    if (!x) return 'Kontak tidak ditemukan.';
+    if (x.livingTogether) return x.nama + ' sudah tinggal serumah denganmu!';
+    if (x.menikah || x.menikahDenganId) return x.nama + ' sudah menikah dengan orang lain.';
+    if (x.biayaiKos && x.biayaiKos.aktif) {
+      x.biayaiKos.aktif = false;
+      return { ok: true, teks: '🏢 Kamu berhenti membiayai kos bulanan ' + x.nama + '.' };
+    }
+    if ((x.hubungan || 0) < 40 && x.peran !== 'pacar') return 'Hubungan minimal 40% atau berstatus Pacar untuk membiayai kosnya.';
+    var infoK = infoKotaWilayah(x.kabId || (S.diri && S.diri.kota) || 'pontianak');
+    var biayaBln = Math.round((infoK.kosBln || 650000) / 25000) * 25000;
+    var byr = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, biayaBln, 'Bayar Kos ' + x.nama, S._metodeBayar || 'bank') : false;
+    if (byr !== true && !S._metodeBayar && g.KK_UANG && g.KK_UANG.bayarPilihan) byr = g.KK_UANG.bayarPilihan(S, biayaBln, 'Bayar Kos ' + x.nama, 'dompet');
+    if (byr !== true) return byr || ('Saldo tidak cukup untuk membayar kos ' + rp(biayaBln) + '.');
+    x.biayaiKos = { aktif: true, biayaBln: biayaBln, kota: infoK.nama, mulaiHari: S.hari };
+    x.hubungan = Math.min(100, (x.hubungan || 0) + 6);
+    if (x.gender !== ((S.profil && S.profil.gender) || 'cowok')) x.perasaan = Math.min(100, (x.perasaan || 0) + 6);
+    x.uang = (x.uang || 0) + Math.round(biayaBln * 0.35);
+    return { ok: true, teks: '🏢 Kamu mulai membiayai kos ' + x.nama + ' di ' + infoK.nama + ' (' + rp(biayaBln) + '/bln). Dia sangat berterima kasih!' };
   }
   function pulangkanTamu(S) {
     if (!S.tamuRumah) return 'Tidak ada tamu di rumah.';
@@ -1712,7 +1876,7 @@
     daftarMeet: daftarMeet, segarkanMeet: segarkanMeet, sapaMeet: sapaMeet, tambahDariMeet: tambahDariMeet,
     tambah: tambah, tembak: tembak, infoPdkt: infoPdkt, tambahPdkt: tambahPdkt, punyaPacar: punyaPacar, ubahPeran: ubahPeran, ubahNama: ubahNama, ubahTtl: ubahTtl, hapus: hapus, interaksi: interaksi, tambahMantan: tambahMantan,
     isiKarakterBawaan: isiKarakterBawaan, lepasPacarNpc: lepasPacarNpc, validasiPasanganNpc: validasiPasanganNpc, gantiHari: gantiHari,
-    undangKeRumah: undangKeRumah, pulangkanTamu: pulangkanTamu,
+    undangKeRumah: undangKeRumah, pulangkanTamu: pulangkanTamu, infoJarakTeman: infoJarakTeman, toggleBiayaiKos: toggleBiayaiKos,
     beriUcapanUltah: beriUcapanUltah, jengukTemanSakit: jengukTemanSakit, hadiriNikahTeman: hadiriNikahTeman,
     terapkanPascaHbTeman: terapkanPascaHbTeman, cekHadiahDariDekat: cekHadiahDariDekat, cekMintaJajan: cekMintaJajan, terimaHadiahMasuk: terimaHadiahMasuk, cekBantuanSahabat: cekBantuanSahabat,
     catatRiwayatHbNpc: catatRiwayatHbNpc, catatSesiHbPartner: catatSesiHbPartner, sinkronPartnerKeluarga: sinkronPartnerKeluarga,
