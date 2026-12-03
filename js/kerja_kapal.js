@@ -25,6 +25,46 @@
     { minTrip: 140, nama: 'Master Mariner', multGaji: 1.50, ket: 'Kapten elit samudra · Bonus gaji +50%' }
   ];
 
+  /* P286: Paket Kompensasi, Tunjangan, Cuti & Sampingan Nahkoda */
+  var TUNJANGAN = {
+    gajiTripDasar: 2750000,   /* Rp2.750.000 per trip (Ketapang ↔ Pontianak) */
+    uangMakanBln: 4500000,    /* Rp4.500.000 per bulan (cair tiap tgl 1) */
+    uangTinggalThn: 15000000, /* Rp15.000.000 per tahun (cair awal kontrak & tiap 1 Jan) */
+    klaimSehatThn: 12000000,  /* Plafon Rp12.000.000 per tahun (reset 1 Jan) */
+    jhtBln: 650000,           /* Saldo JHT bertambah Rp650.000/bulan, cair saat resign */
+    tarifTitipan: 50000,      /* Rp50.000 per titipan dokumen/paket kilat (tunai) */
+    cutiPerBulan: 2,          /* 2 hari/bulan, hangus di pergantian tahun (1 Jan) */
+    bonusMisi: 1500000        /* Bonus Misi Medevac / VIP Charter */
+  };
+
+  function _tgl(hari) {
+    if (g.KK_KAL && g.KK_KAL.tgl) return g.KK_KAL.tgl(hari || 18500);
+    var d = new Date((hari || 18500) * 864e5);
+    return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), dow: d.getUTCDay() };
+  }
+
+  function _masukBank(S, jml, ket) {
+    var n = Math.round(jml || 0);
+    if (!S || n <= 0) return;
+    if (!S.bank) S.bank = { saldo: 0, mutasi: [] };
+    S.bank.saldo = (S.bank.saldo || 0) + n;
+    if (Array.isArray(S.bank.mutasi)) {
+      S.bank.mutasi.unshift({ n: S.hari || 18500, ket: ket || 'Gaji Nahkoda Express', jml: n });
+      if (S.bank.mutasi.length > 40) S.bank.mutasi.length = 40;
+    }
+  }
+
+  function _masukDompet(S, jml) {
+    var n = Math.round(jml || 0);
+    if (!S || n <= 0) return;
+    if (!S.uang) S.uang = { dompet: 0 };
+    S.uang.dompet = (S.uang.dompet || 0) + n;
+  }
+
+  function isHariMinggu(S) {
+    return _tgl((S && S.hari) || 18500).dow === 0;
+  }
+
   function pangkatDariTrip(nTrip) {
     var cur = PANGKAT[0];
     for (var i = 0; i < PANGKAT.length; i++) {
@@ -35,20 +75,43 @@
 
   function siapkan(S) {
     if (!S) return null;
+    var tNow = _tgl(S.hari || 18500);
     if (!S.kapalExpress) {
       S.kapalExpress = {
         aktif: false,
         ruteId: 'sukabangun_senghi',
-        pelabuhanDi: 'sukabangun', /* Hari 1 mulai dari Ketapang (Sukabangun) -> Pontianak (Senghi), esoknya balik */
+        pelabuhanDi: 'sukabangun',
         hariMulai: S.hari || 18500,
         totalTrip: 0,
         totalGaji: 0,
         rating: 4.8,
         reputasiLaut: 80,
         hariTripTerakhir: -1,
-        standby: null, /* { hari, ruteId, balik, asalId, tujuanId, boardingSelesai, kursi:{ekonomi:[],vip:[],vvip:[]}, jml:{ekonomi,vip,vvip,total}, bagasiKg, sib:null, cuaca:null, estimasi:null } */
-        trip: null     /* dipakai Tahap 3 saat berlayar */
+        cutiSaldo: 2,
+        cutiTahun: tNow.y,
+        hariCuti: -1,
+        klaimSehatSisa: TUNJANGAN.klaimSehatThn,
+        klaimSehatTahun: tNow.y,
+        uangTinggalTahun: 0,
+        jhtSaldo: 0,
+        bpjsKelas1: true,
+        asuransiJiwa: true,
+        totalTitipan: 0,
+        standby: null,
+        trip: null
       };
+    } else {
+      var K = S.kapalExpress;
+      if (typeof K.cutiSaldo !== 'number') K.cutiSaldo = 2;
+      if (typeof K.cutiTahun !== 'number') K.cutiTahun = tNow.y;
+      if (typeof K.hariCuti !== 'number') K.hariCuti = -1;
+      if (typeof K.klaimSehatSisa !== 'number') K.klaimSehatSisa = TUNJANGAN.klaimSehatThn;
+      if (typeof K.klaimSehatTahun !== 'number') K.klaimSehatTahun = tNow.y;
+      if (typeof K.uangTinggalTahun !== 'number') K.uangTinggalTahun = 0;
+      if (typeof K.jhtSaldo !== 'number') K.jhtSaldo = 0;
+      if (typeof K.bpjsKelas1 !== 'boolean') K.bpjsKelas1 = true;
+      if (typeof K.asuransiJiwa !== 'boolean') K.asuransiJiwa = true;
+      if (typeof K.totalTitipan !== 'number') K.totalTitipan = 0;
     }
     return S.kapalExpress;
   }
@@ -58,15 +121,29 @@
   function lamarNahkoda(S) {
     var K = siapkan(S);
     if (K.aktif) return 'Kamu sudah bekerja sebagai Nahkoda ' + SPEK_KAPAL.nama + '.';
+    var tNow = _tgl(S.hari || 18500);
     K.aktif = true;
     K.ruteId = 'sukabangun_senghi';
     K.pelabuhanDi = 'sukabangun';
     K.hariMulai = S.hari || 18500;
+    K.cutiSaldo = TUNJANGAN.cutiPerBulan;
+    K.cutiTahun = tNow.y;
+    K.hariCuti = -1;
+    K.klaimSehatSisa = TUNJANGAN.klaimSehatThn;
+    K.klaimSehatTahun = tNow.y;
+    K.bpjsKelas1 = true;
+    K.asuransiJiwa = true;
     K.standby = null;
     K.trip = null;
+    var bonusTinggalTeks = '';
+    if (K.uangTinggalTahun !== tNow.y) {
+      K.uangTinggalTahun = tNow.y;
+      _masukBank(S, TUNJANGAN.uangTinggalThn, 'Uang Tempat Tinggal Nahkoda (Tahunan)');
+      bonusTinggalTeks = ' Uang tempat tinggal tahunan Rp15.000.000 langsung cair ke rekening!';
+    }
     return {
       ok: true,
-      teks: '⚓ Resmi diterima sebagai ' + pangkatDariTrip(K.totalTrip).nama + ' ' + SPEK_KAPAL.nama + '! Rute tugas awal: Pelabuhan Sukabangun (Ketapang) ↔ Pelabuhan Senghi (Pontianak), gaji per trip Rp1.250.000.'
+      teks: '⚓ Resmi diterima sebagai ' + pangkatDariTrip(K.totalTrip).nama + ' ' + SPEK_KAPAL.nama + '! Gaji Rp2.750.000/trip (Senin–Sabtu, Minggu libur maintenance), Uang Makan Rp4,5jt/bln, Klaim Kesehatan Rp12jt/thn, BPJS Kelas 1 (Istri+2 Anak), Asuransi Jiwa & JHT.' + bonusTinggalTeks
     };
   }
 
@@ -74,9 +151,84 @@
     var K = siapkan(S);
     if (!K.aktif) return 'Kamu belum bekerja sebagai Nahkoda.';
     if (K.trip) return 'Selesaikan pelayaran dulu sebelum berhenti.';
+    var jhtCair = Math.round(K.jhtSaldo || 0);
+    if (jhtCair > 0) {
+      _masukBank(S, jhtCair, 'Pencairan Saldo JHT Nahkoda Express');
+      K.jhtSaldo = 0;
+    }
     K.aktif = false;
     K.standby = null;
-    return { ok: true, teks: '⚓ Kamu resmi mengundurkan diri dari tugas Nahkoda Kapal Express.' };
+    return {
+      ok: true,
+      teks: '⚓ Kamu resmi mengundurkan diri dari tugas Nahkoda Kapal Express.' + (jhtCair > 0 ? (' Saldo JHT sebesar Rp' + jhtCair.toLocaleString('id-ID') + ' langsung dicairkan ke rekening bank!') : '')
+    };
+  }
+
+  function ambilCuti(S) {
+    var K = siapkan(S);
+    if (!K.aktif) return 'Lamar jadi Nahkoda dulu.';
+    if (K.trip) return 'Tidak bisa ambil cuti saat kapal sedang berlayar.';
+    if (isHariMinggu(S)) return 'Hari Minggu memang jadwal LIBUR resmi & maintenance kapal perusahaan — tidak perlu pakai cuti!';
+    if (K.hariCuti === (S.hari || 0)) return 'Kamu sudah mengambil cuti hari ini.';
+    if (K.hariTripTerakhir === (S.hari || 0)) return 'Trip hari ini sudah selesai dikerjakan.';
+    if ((K.cutiSaldo || 0) <= 0) return 'Saldo cuti habis (0 hari). Jatah +2 hari cuti masuk tiap tanggal 1 bulan baru.';
+    K.cutiSaldo -= 1;
+    K.hariCuti = S.hari || 0;
+    K.standby = null;
+    if (S.diri) {
+      S.diri.stamina = Math.min(100, (S.diri.stamina || 60) + 35);
+      if (typeof S.diri.melek === 'number') S.diri.melek = Math.min(100, S.diri.melek + 25);
+    }
+    return { ok: true, teks: '🏖️ Cuti 1 hari disetujui! Kapal digantikan nahkoda cadangan hari ini. Sisa cuti: ' + K.cutiSaldo + ' hari (hangus di pergantian tahun).' };
+  }
+
+  function klaimKesehatan(S) {
+    var K = siapkan(S);
+    if (!K.aktif) return 'Lamar jadi Nahkoda dulu.';
+    var sisa = K.klaimSehatSisa || 0;
+    if (sisa <= 0) return 'Plafon Klaim Kesehatan tahun ini (Rp12.000.000) sudah habis. Reset otomatis 1 Januari.';
+    var sakit = !!(S.diri && S.diri.sakit);
+    var biaya = sakit ? 1500000 : 750000;
+    if (biaya > sisa) biaya = sisa;
+    K.klaimSehatSisa = Math.max(0, sisa - biaya);
+    if (S.diri) {
+      S.diri.sakit = false;
+      S.diri.stamina = Math.min(100, (S.diri.stamina || 50) + (sakit ? 50 : 30));
+      if (typeof S.diri.melek === 'number') S.diri.melek = Math.min(100, S.diri.melek + 25);
+    }
+    return {
+      ok: true,
+      teks: '🏥 Klaim Kesehatan perusahaan cair Rp' + biaya.toLocaleString('id-ID') + ' (ditanggung penuh via BPJS Kelas 1 & plafon kesehatan)! ' + (sakit ? 'Sakit sembuh total & stamina pulih.' : 'Medical check-up & vitamin selesai, tubuh kembali bugar.') + ' Sisa plafon tahun ini: Rp' + K.klaimSehatSisa.toLocaleString('id-ID') + '.'
+    };
+  }
+
+  function terimaTitipan(S) {
+    var K = siapkan(S);
+    if (!K.aktif || !K.standby) return 'Buka boarding di dermaga dulu untuk menerima titipan dokumen/paket kilat.';
+    var st = K.standby;
+    if (st.titipanDiambil) return 'Semua ' + st.titipanTersedia + ' titipan dokumen/paket untuk trip ini sudah masuk ruang nahkoda.';
+    st.titipanDiambil = true;
+    var totRp = st.titipanTersedia * TUNJANGAN.tarifTitipan;
+    return {
+      ok: true,
+      teks: '📦 Menerima ' + st.titipanTersedia + ' titipan dokumen & paket kilat (@Rp50.000)! Total Rp' + totRp.toLocaleString('id-ID') + ' tunai akan dibayar saat kapal sandar di ' + (g.KK_MARITIM && g.KK_MARITIM.PELABUHAN[st.tujuanId] ? g.KK_MARITIM.PELABUHAN[st.tujuanId].kota : 'tujuan') + '.'
+    };
+  }
+
+  function istirahatMess(S) {
+    var K = siapkan(S);
+    if (!K.aktif) return 'Lamar jadi Nahkoda dulu.';
+    if (K.trip) return 'Selesaikan pelayaran dulu sebelum istirahat di Mess Nahkoda.';
+    var jd = infoJadwalHariIni(S);
+    if (S.diri) {
+      S.diri.stamina = Math.min(100, (S.diri.stamina || 50) + 45);
+      if (typeof S.diri.melek === 'number') S.diri.melek = Math.min(100, S.diri.melek + 45);
+    }
+    if (typeof S.menit === 'number') S.menit = Math.min(1430, S.menit + 120);
+    return {
+      ok: true,
+      teks: '🛏️ Istirahat 2 jam di Mess Nahkoda Gratis dekat ' + (jd ? jd.asal.nama : 'pelabuhan') + ' (fasilitas perusahaan)! Stamina & kesegaran pulih tanpa biaya hotel.'
+    };
   }
 
   function pilihRuteTugas(S, ruteId) {
@@ -97,7 +249,7 @@
     return { ok: true, teks: '🗺️ Rute tugas dipindah ke ' + rt.nama + ' (posisi dermaga: ' + M.PELABUHAN[rt.asal].nama + ').' };
   }
 
-  /* Jadwal berselang-seling hari (1 trip/hari: misal Senin Ketapang->Pontianak, Selasa Pontianak->Ketapang) */
+  /* Jadwal berselang-seling hari (Senin–Sabtu, Minggu LIBUR maintenance tim perusahaan!) */
   function infoJadwalHariIni(S) {
     var K = siapkan(S), M = g.KK_MARITIM;
     var rt = (M && M.RUTE_LAUT && M.RUTE_LAUT[K.ruteId]) || null;
@@ -106,8 +258,10 @@
     var asal = M.PELABUHAN[balik ? rt.tujuan : rt.asal];
     var tujuan = M.PELABUHAN[balik ? rt.asal : rt.tujuan];
     var sudahTripHariIni = (K.hariTripTerakhir === (S.hari || 0));
+    var minggu = isHariMinggu(S);
+    var sedangCuti = (K.hariCuti === (S.hari || 0));
     var pk = pangkatDariTrip(K.totalTrip);
-    var gajiTrip = Math.round((rt.gajiPerTrip || 1250000) * pk.multGaji);
+    var gajiTrip = Math.round((rt.gajiPerTrip || TUNJANGAN.gajiTripDasar) * pk.multGaji);
     var est = M.estimasiPelayaran(K.ruteId, balik, S.hari || 18500, 2, 13);
     var est4 = M.estimasiPelayaran(K.ruteId, balik, S.hari || 18500, 4, 13);
     var jamBrg = rt.jadwalJam || 480; /* 08.00 WIB */
@@ -122,6 +276,8 @@
       asal: asal,
       tujuan: tujuan,
       sudahTripHariIni: sudahTripHariIni,
+      isMinggu: minggu,
+      sedangCuti: sedangCuti,
       pangkat: pk,
       gajiTrip: gajiTrip,
       jamBerangkatTeks: fmtJam(jamBrg),
@@ -150,8 +306,14 @@
     if (K.trip) return 'Kapal sedang berlayar.';
     var jd = infoJadwalHariIni(S);
     if (!jd) return 'Jadwal rute tidak tersedia.';
+    if (jd.isMinggu) {
+      return '🛠️ Hari MINGGU LIBUR! Kapal sedang menjalani maintenance mingguan rutin oleh tim teknisi perusahaan. Jadwal layar kembali Senin pagi.';
+    }
+    if (jd.sedangCuti) {
+      return '🏖️ Kamu sedang CUTI hari ini! Nikmati hari liburmu, jadwal layar kembali esok hari.';
+    }
     if (jd.sudahTripHariIni) {
-      return '📅 Jadwal trip hari ini sudah selesai! Besok pagi pukul ' + jd.jamBerangkatTeks + ' WIB giliran berangkat balik dari ' + jd.asal.nama + ' → ' + jd.tujuan.nama + '.';
+      return '📅 Jadwal trip hari ini sudah selesai! Hari kerja berikutnya pukul ' + jd.jamBerangkatTeks + ' WIB giliran berangkat balik dari ' + jd.asal.nama + ' → ' + jd.tujuan.nama + '.';
     }
     /* Selalu di atas 80% penumpang (82% - 97%) per kelas */
     var rEko = 0.82 + Math.random() * 0.15;
@@ -163,6 +325,16 @@
     var totPnp = kEko.isi + kVip.isi + kVvip.isi;
     var persen = Math.round((totPnp / SPEK_KAPAL.totalKursi) * 100);
     var bagasiKg = Math.round(totPnp * (11 + Math.random() * 6));
+    /* Titipan Dokumen / Paket Kilat (6-18 paket @Rp50.000 tunai!) */
+    var titipanTersedia = 6 + Math.floor(Math.random() * 13);
+    /* 22% peluang Misi Darurat Medevac / VIP Charter (+Rp1.500.000) */
+    var misiKhusus = null;
+    var rMisi = Math.random();
+    if (rMisi < 0.12) {
+      misiKhusus = { id: 'medevac', nama: '🚑 Medevac Darurat', ket: 'Rujukan pasien darurat! Wajib tiba tepat waktu tanpa insiden.', bonus: TUNJANGAN.bonusMisi };
+    } else if (rMisi < 0.22) {
+      misiKhusus = { id: 'vip_charter', nama: '🎖️ Pengawalan Rombongan VIP', ket: 'Pejabat daerah di kabin VVIP! Tiba tepat waktu & mulus untuk bonus.', bonus: TUNJANGAN.bonusMisi };
+    }
 
     K.standby = {
       hari: S.hari || 18500,
@@ -173,6 +345,9 @@
       kursi: { ekonomi: kEko.arr, vip: kVip.arr, vvip: kVvip.arr },
       jml: { ekonomi: kEko.isi, vip: kVip.isi, vvip: kVvip.isi, total: totPnp, persen: persen },
       bagasiKg: bagasiKg,
+      titipanTersedia: titipanTersedia,
+      titipanDiambil: false,
+      misiKhusus: misiKhusus,
       sib: null,
       cuaca: jd.estimasi2Mesin ? jd.estimasi2Mesin.cuaca : null,
       estimasi: jd.estimasi2Mesin || null,
@@ -180,7 +355,7 @@
     };
     return {
       ok: true,
-      teks: '🎫 Boarding dibuka di ' + jd.asal.nama + '! Terisi ' + totPnp + '/224 kursi (' + persen + '%): Ekonomi ' + kEko.isi + '/120, VIP ' + kVip.isi + '/64, VVIP ' + kVvip.isi + '/40. Lanjut urus Syahbandar (SIB)!'
+      teks: '🎫 Boarding dibuka di ' + jd.asal.nama + '! Terisi ' + totPnp + '/224 kursi (' + persen + '%). Ada ' + titipanTersedia + ' titipan dokumen (@Rp50rb)' + (misiKhusus ? (' & ' + misiKhusus.nama + ' (+Rp1,5jt)') : '') + '. Lanjut urus Syahbandar (SIB)!'
     };
   }
 
@@ -221,23 +396,69 @@
   function gantiHari(S, nLama, nBaru) {
     var kabar = [];
     if (!S || !S.kapalExpress || !S.kapalExpress.aktif) return kabar;
-    var K = S.kapalExpress;
+    var K = siapkan(S);
     if (K.standby && K.standby.hari !== nBaru) K.standby = null;
+    var tB = _tgl(nBaru);
+
+    /* Pergantian Tahun (1 Januari): hanguskan sisa cuti tahun lalu, reset plafon kesehatan & cairkan uang tempat tinggal Rp15jt! */
+    if (tB.y !== K.cutiTahun || (tB.m === 1 && tB.d === 1)) {
+      var hangus = K.cutiSaldo || 0;
+      K.cutiTahun = tB.y;
+      K.cutiSaldo = TUNJANGAN.cutiPerBulan; /* jatah Januari (+2 hari) */
+      if (hangus > 0) {
+        kabar.push('📆 Pergantian Tahun! Sisa cuti tahun lalu (' + hangus + ' hari) hangus tidak terpakai. Jatah cuti Januari (+2 hari) aktif.');
+      } else {
+        kabar.push('📆 Pergantian Tahun! Jatah cuti Januari (+2 hari) aktif.');
+      }
+      K.klaimSehatSisa = TUNJANGAN.klaimSehatThn;
+      K.klaimSehatTahun = tB.y;
+      if (K.uangTinggalTahun !== tB.y) {
+        K.uangTinggalTahun = tB.y;
+        _masukBank(S, TUNJANGAN.uangTinggalThn, 'Uang Tempat Tinggal Nahkoda (Tahunan)');
+        kabar.push('🏠 Uang Tempat Tinggal tahunan Nahkoda sebesar Rp15.000.000 masuk rekening! Plafon Klaim Kesehatan reset Rp12.000.000.');
+      }
+    } else if (tB.d === 1) {
+      /* Awal bulan baru (selain 1 Jan): tambah +2 hari cuti */
+      K.cutiSaldo = (K.cutiSaldo || 0) + TUNJANGAN.cutiPerBulan;
+      kabar.push('📅 Jatah cuti bulanan +2 hari ditambahkan (saldo cuti sekarang: ' + K.cutiSaldo + ' hari).');
+    }
+
+    /* Setiap Tanggal 1: Cair Uang Makan Rp4.500.000/bulan + Iuran JHT Rp650.000/bulan */
+    if (tB.d === 1) {
+      _masukBank(S, TUNJANGAN.uangMakanBln, 'Uang Makan Bulanan Nahkoda Express');
+      K.jhtSaldo = (K.jhtSaldo || 0) + TUNJANGAN.jhtBln;
+      kabar.push('🍽️ Uang Makan Nahkoda Rp4.500.000 masuk rekening bank! Saldo JHT +Rp650.000 (total Rp' + K.jhtSaldo.toLocaleString('id-ID') + ').');
+    }
+
     var jd = infoJadwalHariIni(S);
     if (jd) {
-      kabar.push('⚓ Jadwal Nahkoda Express hari ini (' + jd.jamBerangkatTeks + ' WIB): ' + jd.asal.nama + ' → ' + jd.tujuan.nama + ' (Est. ' + (jd.estimasi2Mesin ? jd.estimasi2Mesin.jamTeks : '5j 30m') + ', BMKG: ' + (jd.estimasi2Mesin ? jd.estimasi2Mesin.cuaca.statusBmkg : 'Aman') + ').');
+      if (jd.isMinggu) {
+        kabar.push('🛠️ Hari MINGGU LIBUR Nahkoda Express! Kapal sedang menjalani maintenance mingguan oleh tim teknisi perusahaan.');
+      } else {
+        kabar.push('⚓ Jadwal Nahkoda Express hari ini (' + jd.jamBerangkatTeks + ' WIB): ' + jd.asal.nama + ' → ' + jd.tujuan.nama + ' (Est. ' + (jd.estimasi2Mesin ? jd.estimasi2Mesin.jamTeks : '5j 30m') + ', BMKG: ' + (jd.estimasi2Mesin ? jd.estimasi2Mesin.cuaca.statusBmkg : 'Aman') + ').');
+      }
     }
     return kabar;
   }
 
   /* ==========================================================================
-     TAHAP 3 (P285): ENGINE BERLAYAR REAL-TIME (Mesin Sungai 0-15 Slider, 4 Mesin Utama,
-     Suhu/Solar HSD, Kemudi Tap Kiri/Kanan 1-5, Radar Gosong/Kapal Lain & Auto-Sandar)
+     TAHAP 3 & 4 (P285-P286): ENGINE BERLAYAR REAL-TIME (Mesin Sungai 0-15 Slider,
+     4 Mesin Utama, Suhu/Solar HSD, Kemudi Tap 1-5, Radar, VHF Ch.16, Event & Auto-Sandar)
      ========================================================================== */
+  var PESAN_VHF = [
+    'VTS Pontianak Ch.16: Alur Muara Jungkat terpantau ramai tongkang sawit, harap jaga jarak aman.',
+    'Syahbandar Sukabangun Ch.16: Pemantauan cuaca Selat Karimata stabil, laporkan posisi tiap 1 jam.',
+    'KM. Sabuk Nusantara Ch.16: Kami melintas haluan barat 6 mil laut, salam pelayaran aman Capt!',
+    'BMKG Maritim Ch.16: Update arus pasang surut Kalimantan Barat normal, waspadai awan konvektif sore hari.',
+    'VTS Karimata Ch.16: Jalur pesisir 6–9 km dari pantai bebas ranjau gosong utama, selamat berlayar!'
+  ];
+
   function mulaiBerlayar(S) {
     var K = siapkan(S), M = g.KK_MARITIM;
     if (!K.aktif) return 'Lamar jadi Nahkoda dulu.';
     if (K.trip) return 'Kapal sudah sedang berlayar.';
+    if (isHariMinggu(S)) return 'Hari Minggu LIBUR! Kapal sedang maintenance oleh tim perusahaan.';
+    if (K.hariCuti === (S.hari || 0)) return 'Kamu sedang mengambil cuti hari ini.';
     if (!K.standby || !K.standby.siapBerlayar) return 'Selesaikan Boarding & urus Surat Izin Berlayar (SIB) di Syahbandar dulu.';
     var st = K.standby;
     var det = M.detailJarakRute(st.ruteId, st.balik);
@@ -245,6 +466,7 @@
     var cw = st.cuaca || M.kondisiLautHari(S.hari || 18500, st.ruteId);
     var jd = infoJadwalHariIni(S);
     var wp0 = det.waypoints[0];
+    var titipanJml = st.titipanDiambil ? (st.titipanTersedia || 0) : 0;
     K.trip = {
       status: 'berlayar', /* berlayar | sandar */
       ruteId: st.ruteId,
@@ -256,10 +478,18 @@
       asalKota: det.asal.kota,
       tujuanKota: det.tujuan.kota,
       tujuanKabId: det.tujuan.kabId,
-      gajiTrip: jd ? jd.gajiTrip : 1250000,
+      gajiTrip: jd ? jd.gajiTrip : TUNJANGAN.gajiTripDasar,
       durasiTargetMenit: Math.round((det.rute.durasiTargetJam || 5.5) * 60),
       penumpang: st.jml.total,
       bagasiKg: st.bagasiKg,
+      titipanJml: titipanJml,
+      titipanRp: titipanJml * TUNJANGAN.tarifTitipan,
+      misiKhusus: st.misiKhusus || null,
+      kantinRp: 0,
+      vhfPesan: '📻 VHF Ch.16: ' + det.asal.nama + ' — Izin keluar alur ' + det.asal.sungai + ' diberikan. Selamat berlayar Capt!',
+      vhfCd: 28,
+      eventKapal: null, /* { jenis: 'mabuk'|'terpal', judul, sisaMenit } */
+      eventCd: 45,
       cuaca: cw,
       batasAmanKmh: (st.sib && st.sib.batasAmanKmh) || 63,
       waypoints: det.waypoints,
@@ -300,6 +530,21 @@
       ok: true,
       teks: '⚓ Tali dilepas dari ' + det.asal.nama + '! Kamu sedang di alur ' + det.asal.sungai + ' — gunakan slider Mesin Sungai (0–15 km/j) dulu sampai keluar ke laut lepas.'
     };
+  }
+
+  function tanganiEventKapal(S, jenis) {
+    var K = siapkan(S);
+    var tr = K && K.trip;
+    if (!tr || !tr.eventKapal) return 'Tidak ada insiden kabin/dek yang perlu ditangani saat ini.';
+    var ev = tr.eventKapal;
+    if (jenis && ev.jenis !== jenis) return 'Aksi tidak sesuai insiden aktif.';
+    tr.eventKapal = null;
+    if (ev.jenis === 'mabuk') {
+      K.rating = Math.min(5.0, Math.round(((K.rating || 4.8) + 0.04) * 100) / 100);
+      return { ok: true, teks: '💊 ABK langsung membagikan Antimo, teh hangat & kantong plastik! Penumpang kembali nyaman (Rating +0.04).' };
+    }
+    K.rating = Math.min(5.0, Math.round(((K.rating || 4.8) + 0.03) * 100) / 100);
+    return { ok: true, teks: '🛡️ ABK cepat menutup dek bagasi terbuka dengan terpal anti-air! Semua koper penumpang aman kering.' };
   }
 
   function aturGasSungai(S, kmh) {
@@ -471,6 +716,44 @@
       }
     }
 
+    /* 5b. Tahap 4: Radio VHF Ch.16, Event Kabin/Dek (Mabuk Laut / Hujan Terpal Bagasi) & Komisi Kantin Kapal */
+    if (typeof tr.vhfCd === 'number') {
+      tr.vhfCd -= dMenit;
+      if (tr.vhfCd <= 0) {
+        tr.vhfCd = 40 + Math.random() * 30;
+        tr.vhfPesan = '📻 ' + PESAN_VHF[Math.floor(Math.random() * PESAN_VHF.length)];
+      }
+    }
+    if (typeof tr.kantinRp === 'number' && Math.random() < 0.08 * Math.min(3, dMenit)) {
+      tr.kantinRp += (15000 + Math.floor(Math.random() * 4) * 5000);
+    }
+    if (tr.eventKapal) {
+      tr.eventKapal.sisaMenit -= dMenit;
+      if (tr.eventKapal.sisaMenit <= 0) {
+        var evExp = tr.eventKapal;
+        tr.eventKapal = null;
+        K.rating = Math.max(2.5, Math.round(((K.rating || 4.8) - 0.12) * 100) / 100);
+        if (evExp.jenis === 'terpal') {
+          tr.dendaTotal += 150000;
+          kabar.push('🌧️ Terlambat tutup terpal bagasi! Beberapa koper basah (ganti rugi Rp150.000 & rating -0.12).');
+        } else {
+          kabar.push('🤢 Beberapa penumpang mabuk laut belum sempat diberi Antimo (rating -0.12).');
+        }
+      }
+    } else if (tr.zona === 'laut' && typeof tr.eventCd === 'number') {
+      tr.eventCd -= dMenit;
+      if (tr.eventCd <= 0) {
+        tr.eventCd = 75 + Math.random() * 40;
+        if (Math.random() < 0.55) {
+          tr.eventKapal = { jenis: 'mabuk', judul: '🤢 Penumpang dek Ekonomi mabuk laut! Perintahkan ABK bagikan Antimo.', sisaMenit: 30 };
+          kabar.push('🤢 ABK melapor: Beberapa penumpang Ekonomi mabuk laut! Klik tombol Bagikan Antimo di panel kemudi.');
+        } else {
+          tr.eventKapal = { jenis: 'terpal', judul: '🌧️ Hujan turun di laut lepas! Tutup terpal Dek Bagasi Terbuka segera!', sisaMenit: 30 };
+          kabar.push('🌧️ Hujan mengguyur Dek Bagasi Terbuka! Klik tombol Tutup Terpal sebelum koper penumpang basah.');
+        }
+      }
+    }
+
     /* 6. Gerakkan posisi kapal sepanjang segmen GPS */
     var dKm = sog * dJam;
     tr.kmSelesai = Math.min(tr.totalKm, tr.kmSelesai + dKm);
@@ -496,14 +779,20 @@
       tr.mesinUtama = 0;
       tr.mesinSungaiKmh = 0;
       tr.sog = 0;
+      tr.eventKapal = null;
       var tepatWaktu = tr.menitJalan <= tr.durasiTargetMenit + 25;
       var bonus = (tepatWaktu && tr.insiden === 0) ? 200000 : 0;
-      var bersih = Math.max(250000, tr.gajiTrip + bonus - tr.dendaTotal);
-      if (S.uang) S.uang.bank = (S.uang.bank || 0) + bersih;
+      var misiBonus = (tr.misiKhusus && tepatWaktu && tr.insiden === 0) ? (tr.misiKhusus.bonus || TUNJANGAN.bonusMisi) : 0;
+      var bersihBank = Math.max(250000, tr.gajiTrip + bonus + misiBonus - tr.dendaTotal);
+      var titipanRp = tr.titipanRp || 0;
+      var kantinRp = Math.round(tr.kantinRp || 0);
+      _masukBank(S, bersihBank, 'Gaji Trip Nahkoda ' + tr.asalKota + ' → ' + tr.tujuanKota);
+      if (titipanRp + kantinRp > 0) _masukDompet(S, titipanRp + kantinRp);
       K.totalTrip = (K.totalTrip || 0) + 1;
-      K.totalGaji = (K.totalGaji || 0) + bersih;
+      K.totalGaji = (K.totalGaji || 0) + bersihBank + titipanRp + kantinRp;
+      if (tr.titipanJml) K.totalTitipan = (K.totalTitipan || 0) + tr.titipanJml;
       K.hariTripTerakhir = S.hari || 18500;
-      K.pelabuhanDi = tr.tujuanId; /* Besok giliran balik dari pelabuhan tujuan! */
+      K.pelabuhanDi = tr.tujuanId; /* Hari kerja berikutnya giliran balik dari pelabuhan tujuan! */
       if (tepatWaktu && tr.insiden === 0) K.rating = Math.min(5.0, Math.round((K.rating + 0.05) * 100) / 100);
       tr.laporan = {
         asalNama: tr.asalNama,
@@ -515,12 +804,18 @@
         tepatWaktu: tepatWaktu,
         gajiTrip: tr.gajiTrip,
         bonus: bonus,
+        misiNama: tr.misiKhusus ? tr.misiKhusus.nama : '',
+        misiBonus: misiBonus,
+        titipanJml: tr.titipanJml || 0,
+        titipanRp: titipanRp,
+        kantinRp: kantinRp,
         denda: tr.dendaTotal,
-        bersih: bersih,
+        bersih: bersihBank,
+        totalTunai: titipanRp + kantinRp,
         insiden: tr.insiden,
         solarTerpakai: Math.round(tr.solarMaks - tr.solarL)
       };
-      kabar.push('⚓ AUTO-SANDAR SEMPURNA di ' + tr.tujuanNama + '! Gaji bersih Rp' + bersih.toLocaleString('id-ID') + ' masuk rekening.');
+      kabar.push('⚓ AUTO-SANDAR SEMPURNA di ' + tr.tujuanNama + '! Gaji bersih Rp' + bersihBank.toLocaleString('id-ID') + ' masuk rekening' + (titipanRp + kantinRp > 0 ? (' + Rp' + (titipanRp + kantinRp).toLocaleString('id-ID') + ' tunai titipan/kantin ke dompet!') : '.'));
     }
     return kabar;
   }
@@ -710,11 +1005,17 @@
   g.KK_KAPAL = {
     SPEK_KAPAL: SPEK_KAPAL,
     PANGKAT: PANGKAT,
+    TUNJANGAN: TUNJANGAN,
     pangkatDariTrip: pangkatDariTrip,
+    isHariMinggu: isHariMinggu,
     siapkan: siapkan,
     aktif: aktif,
     lamarNahkoda: lamarNahkoda,
     berhentiNahkoda: berhentiNahkoda,
+    ambilCuti: ambilCuti,
+    klaimKesehatan: klaimKesehatan,
+    terimaTitipan: terimaTitipan,
+    istirahatMess: istirahatMess,
     pilihRuteTugas: pilihRuteTugas,
     infoJadwalHariIni: infoJadwalHariIni,
     mulaiStandbyBoarding: mulaiStandbyBoarding,
@@ -726,6 +1027,7 @@
     toggleSorot: toggleSorot,
     aturCepat: aturCepat,
     bunyikanKlakson: bunyikanKlakson,
+    tanganiEventKapal: tanganiEventKapal,
     langkahBerlayar: langkahBerlayar,
     tutupLaporanTrip: tutupLaporanTrip,
     gantiHari: gantiHari,
