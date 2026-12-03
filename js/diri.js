@@ -5378,6 +5378,10 @@
     if (target.gender === gPem) return 'Aksi mesra hanya bisa dilakukan dengan lawan jenis. Sesama jenis hanya untuk persahabatan.';
     if (!isPas && usia < 17) return 'Aksi ini hanya untuk karakter usia 17 tahun ke atas.';
     if (!isTeman && !isPas && target.peran === 'anak') return 'Aksi mesra tidak bisa dilakukan ke anak.';
+    if (isTeman && g.KK_TEMAN && g.KK_TEMAN.bisaKetemuFisik) {
+      var bkfT = g.KK_TEMAN.bisaKetemuFisik(S, target);
+      if (!bkfT.ok) return bkfT.alasan;
+    }
     if (!isTeman) {
       if (target.sakit) return target.nama + ' sedang sakit. Obati dulu di Apotek K-24.';
       if (g.KK_TEMAN && g.KK_TEMAN.sedangKeluar(target, S)) return target.nama + ' sedang tidak di rumah (' + g.KK_TEMAN.alasanTeks(target) + ').';

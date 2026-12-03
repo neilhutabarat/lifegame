@@ -759,6 +759,10 @@
       }
       return { terkunci: false, naik: n, promosiSahabat: promosiSahabat };
     }
+    if (jenis === 'traktir') {
+      var bkfTr = bisaKetemuFisik(S, x);
+      if (!bkfTr.ok) return bkfTr.alasan;
+    }
     if (jenis === 'hubungi' || jenis === 'kumpul') {
       if (jenis === 'hubungi' && x.interaksiHari === S.hari) return 'Kamu sudah menghubungi ' + x.nama + ' hari ini.';
       if (jenis === 'hubungi') x.interaksiHari = S.hari;
@@ -842,7 +846,7 @@
     if (Math.random() > peluang) {
       return '😅 ' + x.nama + ': "Wah, aku masih butuh waktu dulu sebelum pindah serumah ya. Nanti kita obrolin lagi!"';
     }
-    x.kabId = (S.diri && S.diri.kota) || x.kabId;
+    x.kabId = kotaPemainAktif(S);
     x.perjalananTemu = null;
     x.biayaiKos = null;
     x.livingTogether = true;
@@ -1444,8 +1448,15 @@
     }
     return a.pulau === b.pulau ? 320 : 950;
   }
+  function kotaPemainAktif(S) {
+    return (S && S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId) ||
+      (S && S.kota) ||
+      (S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) ||
+      (S && S.diri && S.diri.kota) ||
+      'pontianak';
+  }
   function infoJarakTeman(S, x) {
-    var kotaPem = (S.diri && S.diri.kota) || 'pontianak';
+    var kotaPem = kotaPemainAktif(S);
     var kotaNpc = (x && x.kabId) || kotaPem;
     if (!x || x.livingTogether || kotaPem === kotaNpc) {
       return { samaKota: true, kotaPem: kotaPem, kotaNpc: kotaNpc, opsi: [] };
@@ -1568,7 +1579,7 @@
       return { ok: true, teks: '🏢 Kamu berhenti membiayai kos bulanan ' + x.nama + '.' };
     }
     if ((x.hubungan || 0) < 40 && x.peran !== 'pacar') return 'Hubungan minimal 40% atau berstatus Pacar untuk membiayai kosnya.';
-    var infoK = infoKotaWilayah(x.kabId || (S.diri && S.diri.kota) || 'pontianak');
+    var infoK = infoKotaWilayah(x.kabId || kotaPemainAktif(S));
     var biayaBln = Math.round((infoK.kosBln || 650000) / 25000) * 25000;
     var byr = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, biayaBln, 'Bayar Kos ' + x.nama, S._metodeBayar || 'bank') : false;
     if (byr !== true && !S._metodeBayar && g.KK_UANG && g.KK_UANG.bayarPilihan) byr = g.KK_UANG.bayarPilihan(S, biayaBln, 'Bayar Kos ' + x.nama, 'dompet');
@@ -1862,9 +1873,25 @@
     };
   }
 
+  /* P268: Cek apakah teman/pasangan berada di tempat/kota yang sama (atau sedang bertamu / serumah) untuk aksi fisik */
+  function bisaKetemuFisik(S, x) {
+    if (!x) return { ok: false, alasan: 'Kontak tidak ditemukan.' };
+    if (x.livingTogether) return { ok: true };
+    if (S && S.tamuRumah && S.tamuRumah.id === x.id && S.tamuRumah.hari === S.hari) return { ok: true };
+    var jrk = infoJarakTeman(S, x);
+    if (jrk.samaKota) return { ok: true };
+    if (x.perjalananTemu && S.hari < x.perjalananTemu.tibaHari) {
+      var sisaH = x.perjalananTemu.tibaHari - S.hari;
+      return { ok: false, alasan: '⏳ ' + x.nama + ' sedang dalam perjalanan dari ' + x.perjalananTemu.dariNama + ' ke ' + jrk.namaPem + ' (tiba ' + sisaH + ' hari lagi). Belum bisa ketemu langsung!' };
+    }
+    return { ok: false, alasan: '📍 ' + x.nama + ' berada di ' + jrk.namaNpc + ', sedangkan kamu di ' + jrk.namaPem + '. Undang dulu via Travel/Pesawat/Kapal sebelum bisa ketemu langsung!' };
+  }
+
   /* HB dengan teman/pacar/mantan: lawan jenis & usia >= 18; butuh hubungan > 70% KECUALI Bar HB 100% */
   function syaratHb(S, id) {
     var x = cari(S, id); if (!x) return 'Tidak ditemukan.';
+    var bkf = bisaKetemuFisik(S, x);
+    if (!bkf.ok) return bkf.alasan;
     var gPem = (S.profil && S.profil.gender) || 'cowok';
     if (x.gender === gPem) return 'HB hanya bisa dilakukan dengan lawan jenis.';
     if (usiaTeman(S, x) < 18) return x.nama + ' masih di bawah 18 tahun.';
@@ -1876,7 +1903,7 @@
     daftarMeet: daftarMeet, segarkanMeet: segarkanMeet, sapaMeet: sapaMeet, tambahDariMeet: tambahDariMeet,
     tambah: tambah, tembak: tembak, infoPdkt: infoPdkt, tambahPdkt: tambahPdkt, punyaPacar: punyaPacar, ubahPeran: ubahPeran, ubahNama: ubahNama, ubahTtl: ubahTtl, hapus: hapus, interaksi: interaksi, tambahMantan: tambahMantan,
     isiKarakterBawaan: isiKarakterBawaan, lepasPacarNpc: lepasPacarNpc, validasiPasanganNpc: validasiPasanganNpc, gantiHari: gantiHari,
-    undangKeRumah: undangKeRumah, pulangkanTamu: pulangkanTamu, infoJarakTeman: infoJarakTeman, toggleBiayaiKos: toggleBiayaiKos,
+    undangKeRumah: undangKeRumah, pulangkanTamu: pulangkanTamu, infoJarakTeman: infoJarakTeman, bisaKetemuFisik: bisaKetemuFisik, toggleBiayaiKos: toggleBiayaiKos,
     beriUcapanUltah: beriUcapanUltah, jengukTemanSakit: jengukTemanSakit, hadiriNikahTeman: hadiriNikahTeman,
     terapkanPascaHbTeman: terapkanPascaHbTeman, cekHadiahDariDekat: cekHadiahDariDekat, cekMintaJajan: cekMintaJajan, terimaHadiahMasuk: terimaHadiahMasuk, cekBantuanSahabat: cekBantuanSahabat,
     catatRiwayatHbNpc: catatRiwayatHbNpc, catatSesiHbPartner: catatSesiHbPartner, sinkronPartnerKeluarga: sinkronPartnerKeluarga,
