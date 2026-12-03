@@ -4123,7 +4123,68 @@
         var rapat = Math.sin(t / 360) * 1.4;
 
         var isSoloOf = !!(isOfCam && A.soloOf);
-        /* P277: Pose HB di ranjang SALING MENIMPA — pasangan berbaring di bawah (bantal), karakter atas menimpa/menindih di atasnya dengan wajah menempel rapat berhadapan (berciuman)! */
+        var gayaHb = A.gaya || 'romantis';
+        var napasS = Math.sin(t / 420) * 2.2;
+        var pxKita = 133, pyKita = yRanjang - 20;
+        if (!isSoloOf && gayaHb === 'peluk_belakang') {
+          /* P279 Gaya 2: Pelukan Hangat dari Belakang (Spooning) — proporsional & presisi di bawah selimut */
+          cx.fillStyle = klKita; cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.15;
+          cx.beginPath(); cx.moveTo(92, yRanjang + 12 + napasS * 0.4); cx.quadraticCurveTo(132, yRanjang - 10 + napasS * 0.5, 186, yRanjang + 8); cx.lineTo(186, yRanjang + 24); cx.lineTo(92, yRanjang + 24); cx.closePath(); cx.fill(); cx.stroke();
+          cx.fillStyle = klPas;
+          cx.beginPath(); cx.moveTo(122, yRanjang + 14 + napasS * 0.3); cx.quadraticCurveTo(164, yRanjang - 4 + napasS * 0.4, 222, yRanjang + 12); cx.lineTo(222, yRanjang + 26); cx.lineTo(122, yRanjang + 26); cx.closePath(); cx.fill(); cx.stroke();
+          gambarKepalaProfilAnime(114 + rapat * 0.3, yRanjang - 15 + napasS * 0.4, 1.26, isPlayerBoy, 1, 0.14, tpA, uA);
+          gambarKepalaProfilAnime(138 + rapat * 0.3, yRanjang - 10 + napasS * 0.35, 1.24, isPartnerBoy, 1, 0.08, tpB, uB);
+          cx.lineCap = 'round';
+          cx.strokeStyle = '#3b2826'; cx.lineWidth = 9.2;
+          cx.beginPath(); cx.moveTo(116, yRanjang + 4 + napasS * 0.3); cx.quadraticCurveTo(144, yRanjang + 12 + napasS * 0.3, 174, yRanjang + 6 + napasS * 0.3); cx.stroke();
+          cx.strokeStyle = klKita; cx.lineWidth = 7.4;
+          cx.beginPath(); cx.moveTo(116, yRanjang + 4 + napasS * 0.3); cx.quadraticCurveTo(144, yRanjang + 12 + napasS * 0.3, 174, yRanjang + 6 + napasS * 0.3); cx.stroke();
+          bulat(176, yRanjang + 6 + napasS * 0.3, 4.2, klKita);
+        } else if (!isSoloOf && gayaHb === 'duduk_peluk') {
+          /* P279 Gaya 3: Duduk Saling Memeluk & Berciuman — torso tegak proporsional, selimut melilit pinggang */
+          var gDk = Math.sin(t / 380) * 1.4;
+          cx.fillStyle = klPas; cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.15;
+          _rrAnime(cx, 184 - gDk * 0.4, yRanjang - 38, 30, 52, 11, klPas, '#3b2826');
+          cx.fillStyle = klKita;
+          _rrAnime(cx, 146 + gDk * 0.4, yRanjang - 40, 32, 54, 11, klKita, '#3b2826');
+          gambarKepalaProfilAnime(191 - gDk * 0.5, yRanjang - 54 + napasS * 0.25, 1.28, isPartnerBoy, -1, -0.22, tpB, uB);
+          gambarKepalaProfilAnime(170 + gDk * 0.5, yRanjang - 56 + napasS * 0.25, 1.30, isPlayerBoy, 1, 0.20, tpA, uA);
+          cx.lineCap = 'round';
+          cx.strokeStyle = '#3b2826'; cx.lineWidth = 9.0;
+          cx.beginPath(); cx.moveTo(158, yRanjang - 24); cx.quadraticCurveTo(180, yRanjang - 14, 204, yRanjang - 20); cx.stroke();
+          cx.strokeStyle = klKita; cx.lineWidth = 7.2;
+          cx.beginPath(); cx.moveTo(158, yRanjang - 24); cx.quadraticCurveTo(180, yRanjang - 14, 204, yRanjang - 20); cx.stroke();
+          bulat(206, yRanjang - 20, 4.0, klKita);
+        } else if (!isSoloOf && gayaHb === 'tatap_mesra') {
+          /* P279 Gaya 4: Saling Menatap & Membelai Pipi di Atas Bantal */
+          var belai = Math.sin(t / 350) * 2.5;
+          cx.fillStyle = klKita; cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.15;
+          cx.beginPath(); cx.moveTo(86, yRanjang + 12); cx.quadraticCurveTo(118, yRanjang - 4, 152, yRanjang + 14); cx.lineTo(152, yRanjang + 26); cx.lineTo(86, yRanjang + 26); cx.closePath(); cx.fill(); cx.stroke();
+          cx.fillStyle = klPas;
+          cx.beginPath(); cx.moveTo(164, yRanjang + 14); cx.quadraticCurveTo(196, yRanjang - 4, 230, yRanjang + 12); cx.lineTo(230, yRanjang + 26); cx.lineTo(164, yRanjang + 26); cx.closePath(); cx.fill(); cx.stroke();
+          gambarKepalaProfilAnime(136 + belai * 0.5, yRanjang - 13 + napasS * 0.3, 1.28, isPlayerBoy, 1, 0.12, tpA, uA);
+          gambarKepalaProfilAnime(180 - belai * 0.5, yRanjang - 13 + napasS * 0.3, 1.28, isPartnerBoy, -1, -0.12, tpB, uB);
+          /* Tangan membelai pipi lembut */
+          cx.lineCap = 'round';
+          cx.strokeStyle = '#3b2826'; cx.lineWidth = 8.4;
+          cx.beginPath(); cx.moveTo(132, yRanjang + 10); cx.quadraticCurveTo(152, yRanjang - 2, 166, yRanjang - 8 + belai); cx.stroke();
+          cx.strokeStyle = klKita; cx.lineWidth = 6.6;
+          cx.beginPath(); cx.moveTo(132, yRanjang + 10); cx.quadraticCurveTo(152, yRanjang - 2, 166, yRanjang - 8 + belai); cx.stroke();
+          bulat(168, yRanjang - 9 + belai, 3.8, klKita);
+        } else if (!isSoloOf && gayaHb === 'cuddling_tidur') {
+          /* P279 Gaya 5: Bersandar di Dada & Berpelukan Santai */
+          cx.fillStyle = klKita; cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.15;
+          cx.beginPath(); cx.moveTo(94, yRanjang + 10 + napasS * 0.3); cx.quadraticCurveTo(140, yRanjang - 8 + napasS * 0.4, 204, yRanjang + 10); cx.lineTo(204, yRanjang + 26); cx.lineTo(94, yRanjang + 26); cx.closePath(); cx.fill(); cx.stroke();
+          gambarKepalaProfilAnime(120, yRanjang - 17 + napasS * 0.35, 1.28, isPlayerBoy, 1, -0.12, tpA, uA);
+          gambarKepalaProfilAnime(146, yRanjang - 3 + napasS * 0.45, 1.24, isPartnerBoy, -1, 0.24, tpB, uB);
+          cx.lineCap = 'round';
+          cx.strokeStyle = '#3b2826'; cx.lineWidth = 8.8;
+          cx.beginPath(); cx.moveTo(124, yRanjang + 4); cx.quadraticCurveTo(150, yRanjang + 12 + napasS * 0.3, 174, yRanjang + 4); cx.stroke();
+          cx.strokeStyle = klKita; cx.lineWidth = 7.0;
+          cx.beginPath(); cx.moveTo(124, yRanjang + 4); cx.quadraticCurveTo(150, yRanjang + 12 + napasS * 0.3, 174, yRanjang + 4); cx.stroke();
+          bulat(176, yRanjang + 4, 4.0, klKita);
+        } else {
+        /* P277 Gaya 1 (Default): Pose HB di ranjang SALING MENIMPA — pasangan berbaring di bawah (bantal), karakter atas menimpa/menindih di atasnya dengan wajah menempel rapat berhadapan (berciuman)! */
         /* 1. Tubuh bawah (pasangan berbaring telentang di atas kasur) */
         if (!isSoloOf) {
           cx.fillStyle = klPas; cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.15;
@@ -4146,6 +4207,7 @@
         }
         var pxKita = (isSoloOf ? 152 : 133) - rapat * 0.65, pyKita = yRanjang - 20 + naikTurun * 0.52;
         gambarKepalaProfilAnime(pxKita, pyKita, 1.28, isPlayerBoy, -1, 0.32 + ritme * 0.04, tpA, uA);
+        }
         if (isOfCam && A.privasiOf && A.privasiOf !== 'full_face') {
           cx.save();
           if (A.privasiOf === 'topeng') {
@@ -4178,13 +4240,15 @@
           gambarKepalaProfilAnime(sl.x - rapat * 0.25, yRanjang + sl.y + pantulKasur * 0.35, sl.s, ep.g === 'cowok', sl.x < 116 ? 1 : -1, sl.r, tpEp, ep.usia || 24);
         });
 
-        /* 4. Lengan kita merangkul mesra bahu pasangan ke arah kanan */
-        cx.lineCap = 'round';
-        cx.strokeStyle = '#3b2826'; cx.lineWidth = 9.4;
-        cx.beginPath(); cx.moveTo(116, yRanjang + 4 + naikTurun * 0.5); cx.quadraticCurveTo(142, yRanjang + 10 + naikTurun * 0.4, 166, yRanjang + 4 + pantulKasur * 0.4); cx.stroke();
-        cx.strokeStyle = klKita; cx.lineWidth = 7.6;
-        cx.beginPath(); cx.moveTo(116, yRanjang + 4 + naikTurun * 0.5); cx.quadraticCurveTo(142, yRanjang + 10 + naikTurun * 0.4, 166, yRanjang + 4 + pantulKasur * 0.4); cx.stroke();
-        bulat(168, yRanjang + 4 + pantulKasur * 0.4, 4.2, klKita);
+        /* 4. Lengan kita merangkul mesra bahu pasangan (khusus gaya default romantis agar tidak ada lengan ganda!) */
+        if (isSoloOf || gayaHb === 'romantis') {
+          cx.lineCap = 'round';
+          cx.strokeStyle = '#3b2826'; cx.lineWidth = 9.4;
+          cx.beginPath(); cx.moveTo(116, yRanjang + 4 + naikTurun * 0.5); cx.quadraticCurveTo(142, yRanjang + 10 + naikTurun * 0.4, 166, yRanjang + 4 + pantulKasur * 0.4); cx.stroke();
+          cx.strokeStyle = klKita; cx.lineWidth = 7.6;
+          cx.beginPath(); cx.moveTo(116, yRanjang + 4 + naikTurun * 0.5); cx.quadraticCurveTo(142, yRanjang + 10 + naikTurun * 0.4, 166, yRanjang + 4 + pantulKasur * 0.4); cx.stroke();
+          bulat(168, yRanjang + 4 + pantulKasur * 0.4, 4.2, klKita);
+        }
 
         /* 5. Selimut tebal menutupi kedua tubuh dari dada/punggung hingga kaki (dimulai di yRanjang+14 agar wajah kita & pasangan sama sekali tidak tertutup selimut!) */
         cx.fillStyle = wrnSel;
