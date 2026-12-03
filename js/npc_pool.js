@@ -1143,6 +1143,227 @@
     return 'Pilihan tidak dikenal.';
   }
 
+  /* ---------- P275 (#2): Sistem Gosip, Reputasi & Risiko Ketahuan Pasangan ---------- */
+  function pasanganResmiAktif(S) {
+    if (!S) return null;
+    var kel = S.keluarga || [];
+    for (var i = 0; i < kel.length; i++) {
+      var k = kel[i];
+      if ((k.peran === 'istri' || k.peran === 'suami') && !k.cerai && !k.meninggal) {
+        return { tipe: 'nikah', id: k.id, nama: k.nama || (k.peran === 'istri' ? 'Istri' : 'Suami'), obj: k };
+      }
+    }
+    var tm = S.teman || [];
+    for (var j = 0; j < tm.length; j++) {
+      if (tm[j].peran === 'pacar') {
+        return { tipe: 'pacar', id: tm[j].id, nama: tm[j].nama || 'Pacar', obj: tm[j] };
+      }
+    }
+    return null;
+  }
+
+  function catatHbDiamDiam(S, namaPartner, konteks) {
+    if (!S) return null;
+    var pas = pasanganResmiAktif(S);
+    if (!pas) return null;
+    if (namaPartner && String(namaPartner).toLowerCase() === String(pas.nama).toLowerCase()) return null;
+    S.gosip = S.gosip || { skor: 0, riwayat: [], drama: null };
+    S.gosip.skor = Math.min(100, (S.gosip.skor || 0) + 18);
+    S.gosip.riwayat = S.gosip.riwayat || [];
+    S.gosip.riwayat.unshift({ hari: S.hari || 0, dengan: namaPartner || 'Seseorang', konteks: konteks || 'HB diam-diam' });
+    if (S.gosip.riwayat.length > 15) S.gosip.riwayat.pop();
+    var pesan = null;
+    if (S.gosip.skor >= 36 && S.eko) {
+      var turunRep = S.gosip.skor >= 70 ? 4 : 2;
+      S.eko.reputasi = Math.max(0, (S.eko.reputasi || 65) - turunRep);
+      pesan = '🗣️ Gosip tetangga & rekan kerja menyebar (Kecurigaan ' + S.gosip.skor + '%, Reputasi -' + turunRep + ').';
+    }
+    var peluangKetahuan = Math.min(0.65, 0.14 + S.gosip.skor * 0.005);
+    if (!S.gosip.drama && Math.random() < peluangKetahuan) {
+      S.gosip.drama = {
+        pasanganId: pas.id,
+        pasanganNama: pas.nama,
+        pasanganTipe: pas.tipe,
+        dengan: namaPartner || 'Seseorang',
+        konteks: konteks || 'HB diam-diam',
+        hari: S.hari || 0
+      };
+      pesan = '🚨 KEPERGOK / KETAHUAN! ' + pas.nama + ' mendengar gosip & bukti kamu HB diam-diam dengan ' + (namaPartner || 'orang lain') + '! Segera selesaikan di aplikasi Teman.';
+    }
+    return { skor: S.gosip.skor, drama: S.gosip.drama, pesan: pesan };
+  }
+
+  function responDramaGosip(S, pilihan) {
+    if (!S || !S.gosip || !S.gosip.drama) return 'Tidak ada drama rumah tangga/gosip yang perlu diselesaikan.';
+    var dr = S.gosip.drama;
+    var pas = pasanganResmiAktif(S);
+    S.gosip.drama = null;
+    if (pilihan === 'minta_maaf') {
+      var biayaBujuk = 250000;
+      var terbayar = false;
+      if (S.uang && (S.uang.dompet || 0) >= biayaBujuk) { S.uang.dompet -= biayaBujuk; terbayar = true; }
+      else if (S.uang && (S.uang.bank || 0) >= biayaBujuk) { S.uang.bank -= biayaBujuk; terbayar = true; }
+      S.gosip.skor = Math.max(0, (S.gosip.skor || 0) - 25);
+      if (pas && pas.obj) {
+        if (pas.tipe === 'nikah') pas.obj.bahagia = Math.max(15, (pas.obj.bahagia || 65) - (terbayar ? 16 : 26));
+        else pas.obj.hubungan = Math.max(15, (pas.obj.hubungan || 65) - (terbayar ? 18 : 28));
+      }
+      return { ok: true, teks: '🙏 Kamu meminta maaf dengan tulus kepada ' + dr.pasanganNama + (terbayar ? ' sambil membelikan hadiah penenang Rp250rb.' : '.') + ' Hubungan sempat renggang tapi drama mereda.' };
+    }
+    if (pilihan === 'bantah') {
+      if (Math.random() < 0.45) {
+        S.gosip.skor = Math.max(0, (S.gosip.skor || 0) - 10);
+        return { ok: true, teks: '🎭 Kamu membantah keras & ' + dr.pasanganNama + ' akhirnya percaya itu cuma gosip miring.' };
+      }
+      if (pas && pas.obj) {
+        if (pas.tipe === 'nikah') pas.obj.bahagia = Math.max(5, (pas.obj.bahagia || 60) - 38);
+        else pas.obj.hubungan = Math.max(5, (pas.obj.hubungan || 60) - 42);
+      }
+      if (S.eko) S.eko.reputasi = Math.max(0, (S.eko.reputasi || 60) - 6);
+      return { ok: true, teks: '💥 Ketahuan bohong! ' + dr.pasanganNama + ' makin murka, hubungan anjlok & reputasi -6!' };
+    }
+    if (pilihan === 'putus_cerai') {
+      S.gosip.skor = 0;
+      if (S.eko) S.eko.reputasi = Math.max(0, (S.eko.reputasi || 60) - 5);
+      if (pas && pas.obj) {
+        if (pas.tipe === 'pacar') {
+          pas.obj.peran = 'teman';
+          pas.obj.hubungan = Math.max(10, (pas.obj.hubungan || 50) - 45);
+          return { ok: true, teks: '💔 Kamu mengaku jujur dan sepakat putus dengan ' + dr.pasanganNama + '.' };
+        }
+        pas.obj.cerai = true;
+        pas.obj.tglCerai = S.hari || 0;
+        return { ok: true, teks: '⚖️ Kamu mengaku jujur dan rumah tangga dengan ' + dr.pasanganNama + ' resmi berakhir cerai.' };
+      }
+      return { ok: true, teks: '💔 Drama gosip ditutup dengan perpisahan.' };
+    }
+    return 'Pilihan tidak dikenal.';
+  }
+
+  /* ---------- P275 (#3): Pengawal / Bodyguard & Blokir Penguntit (Stalker) ---------- */
+  var SKENARIO_PENGUNTIT = [
+    { gaya: 'Fans Fanatik TikTok', bahaya: 'Tinggi', pesan: '"Aku tahu alamat rumahmu dari background video jogetmu! Keluar dong, aku udah nunggu di depan gang!"' },
+    { gaya: 'Penguntit OnlyFans', bahaya: 'Tinggi', pesan: '"Aku pelanggan setiamu! Jangan blokir aku, malam ini aku mau ketemu langsung di depan rumahmu!"' },
+    { gaya: 'Cowok Obsesif di Parkiran', bahaya: 'Sedang', pesan: '"Kenapa pesan aku nggak dibalas? Aku ikutin kamu dari mall tadi lho, ayo naik mobilku sebentar."' },
+    { gaya: 'Hater & Doxxer Sosmed', bahaya: 'Sedang', pesan: '"Awas ya, kalau nggak mau ketemuan aku sebar nomor HP & foto kamu ke grup warga!"' },
+    { gaya: 'Paparazzi / Penguntit Kafe', bahaya: 'Sedang', pesan: '"Halo seleb, dari pagi aku fotoin aktivitasmu. Kasih perhatian dong biar fotonya nggak aku sebar!"' }
+  ];
+  var NAMA_BODYGUARD = ['Bang Tigor (Eks Marinir)', 'Raka Pratama (VIP Security)', 'Darmawan (Bodyguard Pro)', 'Hendrik (Pengawal Elit)'];
+  var PAKET_BODYGUARD = {
+    reguler: { id: 'reguler', nama: 'Bodyguard Harian', tarif: 300000, ket: 'Halau penguntit & jaga keamanan harian' },
+    vip: { id: 'vip', nama: 'Pengawal VIP 24 Jam', tarif: 750000, ket: 'Perlindungan total anti-stalker + karisma & reputasi +2/hari' }
+  };
+
+  function aturBodyguard(S, aksi, paketId) {
+    if (!S) return 'Gagal.';
+    if (aksi === 'berhenti') {
+      if (!S.bodyguard || !S.bodyguard.aktif) return 'Kamu belum menyewa bodyguard.';
+      var nmB = S.bodyguard.nama || 'Bodyguard';
+      S.bodyguard = { aktif: false };
+      return { ok: true, teks: '🕶️ Kontrak ' + nmB + ' dihentikan.' };
+    }
+    var pk = PAKET_BODYGUARD[paketId] || PAKET_BODYGUARD.reguler;
+    var saldoD = (S.uang && S.uang.dompet) || 0, saldoB = (S.uang && S.uang.bank) || 0;
+    if (saldoD + saldoB < pk.tarif) return 'Uang tidak cukup (butuh Rp' + pk.tarif.toLocaleString('id-ID') + '/hari).';
+    if (saldoD >= pk.tarif) S.uang.dompet -= pk.tarif;
+    else { var sisa = pk.tarif - saldoD; S.uang.dompet = 0; S.uang.bank -= sisa; }
+    var nm = NAMA_BODYGUARD[Math.floor(Math.random() * NAMA_BODYGUARD.length)];
+    S.bodyguard = { aktif: true, paket: pk.id, namaPaket: pk.nama, tarif: pk.tarif, nama: nm, mulaiHari: S.hari || 0 };
+    if (S.penguntit) {
+      var stNama = S.penguntit.nama;
+      S.penguntit = null;
+      return { ok: true, teks: '🕶️ ' + nm + ' (' + pk.nama + ') resmi bertugas & langsung mengusir penguntit ' + stNama + '!' };
+    }
+    return { ok: true, teks: '🕶️ ' + nm + ' (' + pk.nama + ', Rp' + pk.tarif.toLocaleString('id-ID') + '/hari) sekarang mengawalmu!' };
+  }
+
+  function cekPenguntit(S, paksa) {
+    if (!S || (S.penjara && S.penjara.aktif)) return null;
+    var fTikTok = (S.tiktok && S.tiktok.followers) || 0;
+    var fOf = (S.onlyfans && S.onlyfans.subs) || 0;
+    var fIg = (S.sosmed && S.sosmed.ig && S.sosmed.ig.followers) || 0;
+    var isCewek = S.profil && S.profil.gender === 'cewek';
+    var populer = fTikTok >= 150 || fOf >= 5 || fIg >= 200 || (isCewek && ((S.eko && S.eko.reputasi) || 50) >= 60);
+    if (!paksa && !populer) return null;
+    if (!paksa && S.penguntit && S.penguntit.hari === (S.hari || 0)) return { penguntit: S.penguntit };
+    if (!paksa && S._stalkerCekHari === (S.hari || 0)) return null;
+    S._stalkerCekHari = S.hari || 0;
+    if (!paksa && Math.random() > 0.30) return null;
+
+    var sk = SKENARIO_PENGUNTIT[Math.floor(Math.random() * SKENARIO_PENGUNTIT.length)];
+    var nm = NAMA_COWOK_GODA[Math.floor(Math.random() * NAMA_COWOK_GODA.length)];
+    if (S.bodyguard && S.bodyguard.aktif) {
+      if (S.eko) S.eko.reputasi = Math.min(100, (S.eko.reputasi || 65) + 1);
+      return {
+        dicegah: true,
+        teks: '🕶️ Pengawalmu (' + S.bodyguard.nama + ') sigap menghalau penguntit "' + nm + '" (' + sk.gaya + ') sebelum sempat mendekat!'
+      };
+    }
+    S.penguntit = {
+      id: 'stk_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+      nama: nm,
+      gaya: sk.gaya,
+      bahaya: sk.bahaya,
+      pesan: sk.pesan,
+      hari: S.hari || 0
+    };
+    return { penguntit: S.penguntit, teks: '🚨 PENGUNTIT! ' + nm + ' (' + sk.gaya + ') menerormu! Segera blokir atau sewa bodyguard di aplikasi Teman.' };
+  }
+
+  function responPenguntit(S, pilihan) {
+    if (!S || !S.penguntit) return 'Tidak ada penguntit aktif saat ini.';
+    var st = S.penguntit;
+    S.blokirStalker = S.blokirStalker || [];
+    if (pilihan === 'sewa_bodyguard') {
+      return aturBodyguard(S, 'sewa', 'reguler');
+    }
+    if (pilihan === 'lapor_polisi') {
+      var biayaPol = 150000;
+      var sD = (S.uang && S.uang.dompet) || 0, sB = (S.uang && S.uang.bank) || 0;
+      if (sD + sB < biayaPol) return 'Butuh Rp150rb untuk biaya transport & administrasi laporan polisi.';
+      if (sD >= biayaPol) S.uang.dompet -= biayaPol; else { S.uang.dompet = 0; S.uang.bank -= (biayaPol - sD); }
+      S.penguntit = null;
+      S.blokirStalker.push(st.nama);
+      if (S.eko) S.eko.reputasi = Math.min(100, (S.eko.reputasi || 65) + 2);
+      return { ok: true, teks: '🚓 Polisi mengamankan laporanmu! ' + st.nama + ' diperingatkan keras & masuk daftar blokir permanen (+2 reputasi).' };
+    }
+    if (pilihan === 'blokir') {
+      S.penguntit = null;
+      S.blokirStalker.push(st.nama);
+      if (Math.random() < 0.72) {
+        return { ok: true, teks: '🚫 Akun & nomor ' + st.nama + ' berhasil diblokir! Penguntit akhirnya mundur.' };
+      }
+      if (S.diri) S.diri.energi = Math.max(10, (S.diri.energi || 70) - 8);
+      return { ok: true, teks: '😰 Kamu memblokir ' + st.nama + ', tapi sempat bikin kamu stres (Energi -8). Pertimbangkan sewa Bodyguard!' };
+    }
+    return 'Pilihan tidak dikenal.';
+  }
+
+  function gantiHariGosipStalker(S) {
+    var kabar = [];
+    if (!S) return kabar;
+    if (S.gosip && S.gosip.skor > 0) {
+      S.gosip.skor = Math.max(0, S.gosip.skor - 3);
+    }
+    if (S.bodyguard && S.bodyguard.aktif) {
+      var tarif = S.bodyguard.tarif || 300000;
+      var sD = (S.uang && S.uang.dompet) || 0, sB = (S.uang && S.uang.bank) || 0;
+      if (sB >= tarif) {
+        S.uang.bank -= tarif;
+        if (S.bodyguard.paket === 'vip' && S.eko) S.eko.reputasi = Math.min(100, (S.eko.reputasi || 65) + 2);
+      } else if (sD >= tarif) {
+        S.uang.dompet -= tarif;
+        if (S.bodyguard.paket === 'vip' && S.eko) S.eko.reputasi = Math.min(100, (S.eko.reputasi || 65) + 2);
+      } else {
+        kabar.push('🕶️ Saldo tidak cukup untuk gaji harian ' + (S.bodyguard.nama || 'Bodyguard') + '. Kontrak pengawal otomatis berhenti.');
+        S.bodyguard = { aktif: false };
+      }
+    }
+    var rSt = cekPenguntit(S, false);
+    if (rSt && rSt.teks) kabar.push(rSt.teks);
+    return kabar;
+  }
+
   g.KK_NPC_POOL = {
     pilihKerjaSesuaiUsia: pilihKerjaSesuaiUsia,
     gajiDanSaldoDariKerja: gajiDanSaldoDariKerja,
@@ -1157,6 +1378,13 @@
     tarikKoinTikTok: tarikKoinTikTok,
     cekGodaanCowokCewek: cekGodaanCowokCewek,
     responGodaanCowok: responGodaanCowok,
+    PAKET_BODYGUARD: PAKET_BODYGUARD,
+    catatHbDiamDiam: catatHbDiamDiam,
+    responDramaGosip: responDramaGosip,
+    aturBodyguard: aturBodyguard,
+    cekPenguntit: cekPenguntit,
+    responPenguntit: responPenguntit,
+    gantiHariGosipStalker: gantiHariGosipStalker,
     PILIHAN_TARIF_MC: PILIHAN_TARIF_MC,
     SIFAT_POOL: SIFAT_POOL,
     get: buatKarakter,

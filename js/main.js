@@ -821,6 +821,9 @@
       var gdC = window.KK_NPC_POOL.cekGodaanCowokCewek(S);
       if (gdC) kabar.push('💘 ' + gdC.nama + ' (' + gdC.gaya + ') mendekat & menggoda kamu! Cek di aplikasi Teman untuk merespon.');
     }
+    if (window.KK_NPC_POOL && window.KK_NPC_POOL.gantiHariGosipStalker) {
+      kabar = kabar.concat(window.KK_NPC_POOL.gantiHariGosipStalker(S));
+    }
     S.motorSibukSampai = 0;
     if (KAL.tgl(S.hari).y !== S.tahunOmzet) { S.tahunOmzet = KAL.tgl(S.hari).y; S.omzetTahun = 0; }
     if (S.profil && S.profil.tglLahir) {
@@ -4023,9 +4026,33 @@
       window.KK_NPC_POOL.cekGodaanCowokCewek(S);
     }
     var godaHtml = '';
+    if (S.gosip && S.gosip.drama) {
+      var drG = S.gosip.drama;
+      godaHtml += '<div class="kartu-item" style="margin-bottom:8px;border:1.5px solid #dc2626;background:linear-gradient(135deg,#fef2f2,#fff7ed)">' +
+        '<span class="ki-tag promo" style="background:#dc2626;color:#fff">🚨 KEPERGOK / GOSIP MENYEBAR</span>' +
+        '<b style="display:block;margin-top:4px">' + esc(drG.pasanganNama) + ' Tahu Kamu HB Diam-Diam!</b>' +
+        '<small style="display:block;margin:4px 0;color:#7f1d1d">Tetangga & rekan kerja membicarakanmu bersama <b>' + esc(drG.dengan) + '</b> (' + esc(drG.konteks || 'HB diam-diam') + '). Kecurigaan: <b>' + ((S.gosip && S.gosip.skor) || 0) + '%</b>.</small>' +
+        '<div class="chip-baris" style="gap:6px;margin-top:6px">' +
+        '<button type="button" class="chip-tombol pilih" data-aksi="responDramaGosip:minta_maaf">🙏 Minta Maaf (+Hadiah Rp250rb)</button>' +
+        '<button type="button" class="chip-tombol" data-aksi="responDramaGosip:bantah">🎭 Bantah Keras (45%)</button>' +
+        '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="responDramaGosip:putus_cerai">💔 Akui & Putus/Cerai</button>' +
+        '</div></div>';
+    }
+    if (S.penguntit) {
+      var stP = S.penguntit;
+      godaHtml += '<div class="kartu-item" style="margin-bottom:8px;border:1.5px solid #d97706;background:linear-gradient(135deg,#fffbeb,#fef3c7)">' +
+        '<span class="ki-tag promo" style="background:#d97706;color:#fff">⚠️ PENGUNTIT (STALKER) · Risiko ' + esc(stP.bahaya || 'Tinggi') + '</span>' +
+        '<b style="display:block;margin-top:4px">' + esc(stP.nama) + ' (' + esc(stP.gaya) + ')</b>' +
+        '<p style="margin:5px 0;font-size:12px;color:#78350f;font-style:italic">' + esc(stP.pesan) + '</p>' +
+        '<div class="chip-baris" style="gap:6px">' +
+        '<button type="button" class="chip-tombol" data-aksi="responPenguntit:blokir">🚫 Blokir Akun</button>' +
+        '<button type="button" class="chip-tombol pilih" data-aksi="responPenguntit:lapor_polisi">🚓 Lapor Polisi (Rp150rb)</button>' +
+        '<button type="button" class="chip-tombol" style="background:#1e293b;color:#fff" data-aksi="responPenguntit:sewa_bodyguard">🕶️ Sewa Bodyguard (Rp300rb/hr)</button>' +
+        '</div></div>';
+    }
     if (gPem === 'cewek' && S.godaanCowok) {
       var gd = S.godaanCowok;
-      godaHtml = '<div class="kartu-item" style="margin-bottom:8px;border:1.5px solid #ec4899;background:linear-gradient(135deg,#fdf2f8,#fff1f2)">' +
+      godaHtml += '<div class="kartu-item" style="margin-bottom:8px;border:1.5px solid #ec4899;background:linear-gradient(135deg,#fdf2f8,#fff1f2)">' +
         '<div style="display:flex;align-items:center;gap:10px">' +
         fotoWajah('char-pemain', 50, 'rgba(236,72,153,.5)', gd.nama, 'cowok', gd.usia || 25, 'kenalan', gd.tampilan) +
         '<div style="flex:1;min-width:0"><span class="ki-tag promo" style="background:#db2777;color:#fff">💘 Cowok Menggoda · ' + esc(gd.gaya) + '</span>' +
@@ -4038,6 +4065,16 @@
         '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="responGodaan:tolak">🙅 Tolak Tegas</button>' +
         '</div></div>';
     }
+    var bgAktif = S.bodyguard && S.bodyguard.aktif;
+    var skorGsp = (S.gosip && S.gosip.skor) || 0;
+    var jmlBlok = (S.blokirStalker && S.blokirStalker.length) || 0;
+    godaHtml += '<details class="kartu-lipat" style="margin-bottom:8px"><summary>🕶️ Keamanan, Pengawal & Gosip ' + (bgAktif ? '(Pengawal Aktif ✓)' : skorGsp > 0 ? '(Gosip ' + skorGsp + '%)' : '') + '</summary>' +
+      '<div style="margin-top:6px;font-size:12px">' +
+      (bgAktif
+        ? '<div style="margin-bottom:6px"><b>🕶️ ' + esc(S.bodyguard.nama) + '</b> (' + esc(S.bodyguard.namaPaket || 'Pengawal') + ' · ' + rupiahPendek(S.bodyguard.tarif || 300000) + '/hr)<br><small>Otomatis menghalau seluruh penguntit & fans fanatik.</small><div style="margin-top:5px"><button type="button" class="chip-tombol bahaya-kecil" data-aksi="aturBodyguard:berhenti">Hentikan Kontrak</button></div></div>'
+        : '<div style="margin-bottom:6px"><small>Sewa pengawal pribadi untuk menghalau penguntit/stalker secara otomatis:</small><div class="chip-baris" style="margin-top:5px;gap:6px"><button type="button" class="chip-tombol pilih" data-aksi="aturBodyguard:reguler">🕶️ Reguler (Rp300rb/hr)</button><button type="button" class="chip-tombol" style="background:#1e293b;color:#fff" data-aksi="aturBodyguard:vip">🛡️ VIP 24 Jam (Rp750rb/hr)</button></div></div>') +
+      '<div style="padding-top:6px;border-top:1px dashed rgba(0,0,0,.1)">🗣️ Tingkat Gosip / Kecurigaan Pasangan: <b>' + skorGsp + '%</b> · 🚫 Penguntit Diblokir: <b>' + jmlBlok + '</b></div>' +
+      '</div></details>';
     var html = kepalaApp('Teman', daftar.length + ' kontak (' + jmlCwk + ' cewek · ' + jmlCwk2 + ' cowok)') + pesanApp() + godaHtml +
       '<div class="subapk-banner"><div><b>🤝 Tambah Teman Lewat APK Meet</b><small>Teman baru ditemukan & ditambahkan lewat aplikasi Meet di menu Chat.</small></div>' +
       '<button type="button" class="chip-tombol pilih" data-aksi="bukaChatSub:meet">Buka Meet ›</button></div>';
@@ -6120,6 +6157,18 @@
         hasilAksi(false, (rGd && rGd.teks) || 'Tidak ada godaan aktif.');
       }
     }
+    else if (nama === 'responDramaGosip' && window.KK_NPC_POOL && window.KK_NPC_POOL.responDramaGosip) {
+      var rDg = window.KK_NPC_POOL.responDramaGosip(S, nilai);
+      hasilAksi(rDg && rDg.ok ? true : rDg, rDg && rDg.ok ? rDg.teks : '');
+    }
+    else if (nama === 'responPenguntit' && window.KK_NPC_POOL && window.KK_NPC_POOL.responPenguntit) {
+      var rPg = window.KK_NPC_POOL.responPenguntit(S, nilai);
+      hasilAksi(rPg && rPg.ok ? true : rPg, rPg && rPg.ok ? rPg.teks : '');
+    }
+    else if (nama === 'aturBodyguard' && window.KK_NPC_POOL && window.KK_NPC_POOL.aturBodyguard) {
+      var rBg = window.KK_NPC_POOL.aturBodyguard(S, nilai === 'berhenti' ? 'berhenti' : 'sewa', nilai);
+      hasilAksi(rBg && rBg.ok ? true : rBg, rBg && rBg.ok ? rBg.teks : '');
+    }
     else if (nama === 'wifiProv') { app.wifiProv = nilai || ''; app.pesan = ''; }
     else if (nama === 'pasangWifi') {
       var pwf2 = String(nilai || '').split('|');
@@ -8155,6 +8204,10 @@
     });
     nmT2 = (exPartners[0] && exPartners[0].nama) || ''; nmT3 = (exPartners[1] && exPartners[1].nama) || '';
     gC = (exPartners[0] && exPartners[0].g) || lawanG; gD = (exPartners[1] && exPartners[1].g) || lawanG;
+    if (sumberHb !== 'pasangan' && window.KK_NPC_POOL && window.KK_NPC_POOL.catatHbDiamDiam) {
+      var rGsp = window.KK_NPC_POOL.catatHbDiamDiam(S, nmT || 'Seseorang', 'HB di ' + lokasiObj.nama);
+      if (rGsp && rGsp.pesan) toast(rGsp.pesan, 4200);
+    }
     S.hbRun = {
       total: total, sisa: total, isLong: isLong, malam: !!r.malam, bangun: r.bangun || 240,
       teks: r.teks + ' (Lokasi: ' + lokasiObj.nama + ')', varian: lokasiObj.varian || 'kamar',
