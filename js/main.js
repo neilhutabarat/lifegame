@@ -5642,10 +5642,33 @@
               '</div></div>';
           }
           var ilegalBadge = kl.nikahIlegal ? ' <span class="ki-tag" style="background:#dc2626;color:#fff">⚠️ Ilegal (Istri ke-5+)</span>' : (kl.nikahSementara ? ' <span class="ki-tag">📝 Nikah s/d Lahir</span>' : '');
+          var ldrBanner = '';
+          if (isPas) {
+            if (kl.ldr && kl.ldr.aktif) {
+              var sisaSusul = kl.ldr.menyusulSampai ? Math.max(0, kl.ldr.menyusulSampai - (S.hari || 0)) : 0;
+              var kotaAktLdr = (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId) || S.kota || '';
+              var pAsLdr = RUTE && RUTE.kota && RUTE.kota[kl.ldr.kotaId] ? RUTE.kota[kl.ldr.kotaId].pulau : '';
+              var pSkLdr = RUTE && RUTE.kota && RUTE.kota[kotaAktLdr] ? RUTE.kota[kotaAktLdr].pulau : '';
+              var bedaPulauLdr = !!(pAsLdr && pSkLdr && pAsLdr !== pSkLdr);
+              ldrBanner = '<div class="kartu-pesanan" style="margin-top:6px;padding:8px 10px;border-radius:10px;background:rgba(14,165,233,.09);border:1px solid rgba(14,165,233,.28)">' +
+                '<b>' + (sisaSusul > 0 ? ('🛫 Dalam Perjalanan Menyusul (' + esc(kl.ldr.moda || 'pesawat') + ' · tiba ' + sisaSusul + ' hr lagi)') : ('🧳 LDR · Tinggal di ' + esc(kl.ldr.kotaNama || 'Kota Asal'))) + '</b>' +
+                '<small>' + esc(kl.ldr.hunianNama || 'Kos') + ' · Biaya kos ' + rupiahPendek(kl.ldr.biayaKosBln || 900000) + '/bln (otomatis tgl 1)</small>' +
+                '<div class="chip-baris" style="margin-top:5px">' +
+                '<button type="button" class="chip-tombol" data-aksi="ldrPas:' + kl.id + '|nafkah_kos">💸 Kirim Nafkah & Kos 1jt</button>' +
+                (sisaSusul > 0 ? '' : (kl.ldr.kotaId === kotaAktLdr
+                  ? '<button type="button" class="chip-tombol pilih" data-aksi="ldrPas:' + kl.id + '|susul|darat">🏠 Gabung Serumah Lagi</button>'
+                  : bedaPulauLdr
+                    ? '<button type="button" class="chip-tombol pilih" data-aksi="ldrPas:' + kl.id + '|susul|pesawat">✈️ Panggil Menyusul (Pesawat 1,35jt · 1hr)</button><button type="button" class="chip-tombol" data-aksi="ldrPas:' + kl.id + '|susul|kapal">⛴️ Kapal Laut (420rb · 3hr)</button>'
+                    : '<button type="button" class="chip-tombol pilih" data-aksi="ldrPas:' + kl.id + '|susul|darat">🚐 Panggil Menyusul (Travel 250rb · 1hr)</button>')) +
+                '</div></div>';
+            } else {
+              ldrBanner = '<div class="chip-baris" style="margin-top:5px"><button type="button" class="chip-tombol" data-aksi="ldrPas:' + kl.id + '|pisah">🧳 Pisah Sementara (Tetap di Kos Sini untuk LDR Kerja)</button></div>';
+            }
+          }
           return '<li class="kartu-pesanan"><div style="display:flex;align-items:center;gap:9px">' + fotoWajah(fotoKel, 42, 'rgba(194,24,91,.35)', kl.nama, kl.gender, usia, kl.peran, kl.tampilan) + '<div style="min-width:0;flex:1"><b>' + esc(kl.nama) + esc(gelarDisp) + ' · ' + peranLabel + ' (' + usia + ' thn)' + esc(teksHamil) + esc(teksSakit) + '</b>' + ilegalBadge +
             '<small>' + esc(subRingkas) + ' · Bahagia <b>' + Math.round(kl.bahagia || 85) + '%</b>' + (isPas || isSerumah ? (' · 🔥 HB Skills ' + hbSkK + '/100') : '') + '</small></div>' +
             '<button type="button" class="chip-tombol" style="padding:5px 8px;font-size:11px" data-aksi="editWajahKel:' + esc(kl.id) + '">🎨 Wajah</button></div>' +
-            (isPas || isIpar || isSerumah || usia >= 17 ? barHbHtml(kl.hb == null ? 30 : kl.hb) : '') + ceraiBanner +
+            (isPas || isIpar || isSerumah || usia >= 17 ? barHbHtml(kl.hb == null ? 30 : kl.hb) : '') + ceraiBanner + ldrBanner +
             (kl.ketahuan ? '<div class="kartu-pesanan" style="margin-top:4px;background:rgba(200,40,60,.12)"><b>Ketahuan bersama ' + esc(kl.ketahuan.dengan) + ' (' + (kl.ketahuan.tempat === 'hotel' ? 'hotel' : 'rumah') + ').</b><div class="chip-baris"><button type="button" class="chip-tombol" data-aksi="konfrontasi:' + kl.id + '|maaf">Maafkan</button><button type="button" class="chip-tombol bahaya-kecil" data-aksi="konfrontasi:' + kl.id + '|cerai">Ceraikan</button></div></div>' : '') +
             '<div class="chip-baris" style="margin-top:4px">' + tombolKontak +
             (kl.peran === 'anak' && usia >= 18 ? '<button type="button" class="chip-tombol pilih" style="background:#d97706;color:#fff" data-aksi="teruskanAnak:' + kl.id + '">👑 Teruskan ke ' + esc(kl.nama.split(' ')[0]) + ' (' + usia + ' thn)</button>' : '') +
@@ -7381,6 +7404,11 @@
     else if (nama === 'pinjamPas') { var ppj = nilai.split('|'), rpj = DIRI.pinjamPasangan(S, ppj[0], +ppj[1]); hasilAksi(rpj && rpj.ok ? true : rpj, rpj && rpj.teks); }
     else if (nama === 'bayarUtangPas') { var rbu = DIRI.bayarUtangPasangan(S); hasilAksi(rbu && rbu.ok ? true : rbu, rbu && rbu.teks); }
     else if (nama === 'mintaBantu') { var rmb = DIRI.mintaBantuanPasangan(S, nilai === 'semua' ? 'semua' : +nilai); hasilAksi(rmb && rmb.ok ? true : rmb, rmb && rmb.teks); }
+    else if (nama === 'ldrPas' && DIRI && DIRI.aturLdrPasangan) {
+      var pLdr = String(nilai || '').split('|');
+      var rLdr = DIRI.aturLdrPasangan(S, pLdr[0], pLdr[1], pLdr[2] || '');
+      hasilAksi(rLdr && rLdr.ok ? true : rLdr, rLdr && rLdr.ok ? rLdr.teks : '');
+    }
     else if (nama === 'aktivitasKel') { var pak = nilai.split('|'), rak = DIRI.aturAktivitasKeluarga(S, pak[0], pak[1]); hasilAksi(rak && rak.ok ? true : rak, rak && rak.teks); }
     else if (nama === 'bukaBensin') return popupBensin(null, false, nilai);
     else if (nama === 'onlineCar') return mulaiNarik(nilai || 'gojek', 'mobil');
@@ -8128,6 +8156,7 @@
     (S.keluarga || []).forEach(function (kl) {
       var isPas = DIRI.adalahPasangan(kl), isIp = DIRI.adalahIpar(kl), isSr = DIRI.adalahSerumah && DIRI.adalahSerumah(kl);
       if (!isPas && !isIp && !isSr) return;
+      if (kl.ldr && kl.ldr.aktif) return;
       if (kl.peran === 'anak' || KAL.usia(S.hari, kl.tglLahir) < 18) return;
       if (!isPas && kl.gender === pg) return;
       var kNama = String(kl.nama || '').toLowerCase();
@@ -11672,7 +11701,7 @@
     var ruang = 0; try { ruang = layar !== 'main' ? 0 : R ? ($('racik').offsetHeight + 56) : $('bawah').offsetHeight; } catch (eRg) {}
     var stafHadir = main ? S.staf.filter(function (k) { return STAF.hadir(S, k) && STAF.punyaTugas(k, 'barista'); }) : [];
     var anakDiKedai = main && S.keluarga ? S.keluarga.filter(function (kl) { return kl.lokasi === 'kedai'; }).map(function (kl) { return kl.gender || 'cewek'; }) : [];
-    var kelDiRumah = main && S.keluarga ? S.keluarga.filter(function (kl) { return kl.lokasi !== 'kedai' && !TEMAN.sedangKeluar(kl, S); }).map(function (kl) {
+    var kelDiRumah = main && S.keluarga ? S.keluarga.filter(function (kl) { return kl.lokasi !== 'kedai' && !(kl.ldr && kl.ldr.aktif) && !TEMAN.sedangKeluar(kl, S); }).map(function (kl) {
       return { id: kl.id, temanId: kl.temanId || null, nama: kl.nama, peran: kl.peran, gender: kl.gender || 'cewek', pasangan: DIRI.adalahPasangan(kl), livingTogether: !!(kl.livingTogether || kl.peran === 'serumah' || kl.peran === 'teman_rumah'), hamil: !!(kl.hamil && kl.hamil.terdeteksi), usia: KAL.usia(S.hari, kl.tglLahir), tampilan: kl.tampilan || null };
     }) : [];
     if (main && S.tamuRumah) {
