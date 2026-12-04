@@ -574,7 +574,9 @@
     var tujuan = M.PELABUHAN[etInfo ? etInfo.tujuanId : (balik ? rt.asal : rt.tujuan)];
     var maksTrip = (K.ruteId === 'sukabangun_senghi') ? 2 : 1;
     var tripHariIni = (K.hariTripHitung === (S.hari || 0)) ? (K.tripHariIni || 0) : 0;
-    var sudahTripHariIni = tripHariIni >= maksTrip;
+    var sudahTripHariIni = isTransit
+      ? (K.etapeSelesaiHari === (S.hari || 0) && (K.etapeIdx || 0) === 0)
+      : (tripHariIni >= maksTrip);
     var minggu = isHariMinggu(S);
     var sedangCuti = (K.hariCuti === (S.hari || 0));
     var pk = pangkatDariTrip(K.totalTrip);
@@ -961,26 +963,48 @@
     return true;
   }
 
-  /* P288: Info tombol notif pengingat kerja di atas bar bawah & deteksi kamar Mess saat di Pontianak */
+  /* P288 & P319: Info tombol notif pengingat kerja / lanjutkan pelayaran di atas bar bawah */
   function statusDinasHariIni(S) {
     if (!S || !S.kapalExpress || !S.kapalExpress.aktif) return null;
     var K = S.kapalExpress;
     if (K.trip) return null;
     var jd = infoJadwalHariIni(S);
     if (!jd || jd.isMinggu || jd.sedangCuti || jd.sudahTripHariIni) return null;
+    var stT = statusTinggal(S);
+    var diKabinKapal = !!(stT && stT.mode === 'kabin_kapal');
+    var diRumahDinas = !!(stT && stT.mode === 'rumah_dinas');
     var diKotaRumah = (jd.asal && jd.asal.kabId === S.kota);
-    var pakaiGojek = !diKotaRumah; /* Di Pontianak (Mess) naik Gojek, di Ketapang (Rumah/Kos) naik motor utama! */
+    var pakaiGojek = !diKotaRumah && !diKabinKapal;
+    var mNow = typeof S.menit === 'number' ? S.menit : 480;
+    var jdwBrg = jd.jamBerangkatMenit || 480;
+    var waktunyaBoarding = mNow >= (jdwBrg - 90);
+    var etTag = jd.isTransit ? (' (Etape ' + (jd.etapeIdx + 1) + '/' + jd.totalEtape + ' · ' + jd.jamBerangkatTeks + ')') : (' (' + jd.jamBerangkatTeks + ')');
+    var teksBtn = K.standby
+      ? ('⚓ Lanjut Boarding di ' + jd.asal.nama)
+      : diKabinKapal
+        ? (waktunyaBoarding
+          ? ('⚓ Lanjutkan Pelayaran → ' + jd.tujuan.kota + etTag)
+          : ('⛴️ Pelayaran Berikutnya → ' + jd.tujuan.kota + etTag))
+        : diRumahDinas
+          ? ('⛴️ Dinas Nahkoda → ' + jd.asal.nama + ' (Dari ' + (stT.temaKota === 'bali' ? 'Villa Dinas Bali' : 'Rumah Dinas') + ')')
+          : ('⛴️ Dinas Nahkoda → ' + jd.asal.nama + (pakaiGojek ? ' (Naik Gojek)' : ' (Naik Motor Utama)'));
     return {
       tampil: true,
       pelabuhanId: jd.asal.id,
       pelabuhanNama: jd.asal.nama,
       kotaAsal: jd.asal.kota,
       kotaTujuan: jd.tujuan.kota,
+      diKabinKapal: diKabinKapal,
+      diRumahDinas: diRumahDinas,
+      rumahDinasNama: stT ? stT.nama : '',
       pakaiGojek: pakaiGojek,
+      waktunyaBoarding: waktunyaBoarding,
+      jamBerangkatMenit: jdwBrg,
+      jamBerangkatTeks: jd.jamBerangkatTeks,
+      etapeIdx: jd.etapeIdx,
+      balik: jd.balik,
       sudahStandby: !!K.standby,
-      teks: K.standby
-        ? ('⚓ Lanjut Boarding di ' + jd.asal.nama)
-        : ('⛴️ Dinas Nahkoda → ' + jd.asal.nama + (pakaiGojek ? ' (Naik Gojek dr Mess)' : ' (Naik Motor Utama)'))
+      teks: teksBtn
     };
   }
 
@@ -1255,10 +1279,12 @@
       if (isTransitTrip) {
         if (tr.etapeIdx < tr.totalEtape - 1) {
           K.etapeIdx = tr.etapeIdx + 1;
+          K.etapeSelesaiHari = 0; /* Masih ada etape transit berikutnya: jangan blokir boarding etape selanjutnya! */
         } else {
           ruteSelesaiPenuh = true;
           K.arahTransit = (K.arahTransit === 'balik') ? 'pergi' : 'balik';
           K.etapeIdx = 0;
+          K.etapeSelesaiHari = S.hari || 18500;
         }
       }
       K.rating = Math.min(5.0, Math.round(((K.rating || 4.8) + 0.02) * 100) / 100);

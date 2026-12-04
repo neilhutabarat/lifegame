@@ -8871,11 +8871,12 @@
     var rTgg = OJEK ? OJEK.lepasTungguSpbu(S) : null;
     if (A.lanjutKapalBoarding && window.KK_KAPAL) {
       var rBrdA = window.KK_KAPAL.mulaiStandbyBoarding(S);
-      simpan(); perbaruiAksi(); panelKapal(true); perbaruiHUD(true);
+      if (rBrdA && rBrdA.ok && S.diri) S.diri.posisi = 'luar';
+      simpan(); perbaruiAksi(); panelKapal(true); perbaruiHUD(true); cekIbadahDanHariRaya();
       toast(rBrdA && rBrdA.ok ? rBrdA.teks : (rBrdA || A.pesanAkhir || 'Tiba di dermaga!'), 4200);
       return;
     }
-    simpan(); perbaruiAksi(); perbaruiHUD(true);
+    simpan(); perbaruiAksi(); perbaruiHUD(true); cekIbadahDanHariRaya();
     if (A.pesanAkhir) toast(A.pesanAkhir, 3400);
     if (A.bukaApp) bukaHP(A.bukaApp);
     else if (rTgg) {
@@ -12623,7 +12624,15 @@
         var stKpBtn = window.KK_KAPAL.statusDinasHariIni(S);
         if (stKpBtn && stKpBtn.tampil && !(S.kapalExpress && S.kapalExpress.standby)) {
           teksPill = stKpBtn.teks;
-          btnK.dataset.kapalDinas = stKpBtn.pakaiGojek ? 'gojek' : 'motor';
+          btnK.dataset.kapalDinas = stKpBtn.diKabinKapal ? 'kabin' : (stKpBtn.pakaiGojek ? 'gojek' : 'motor');
+          if (stKpBtn.waktunyaBoarding) {
+            var kNotifKp = S.hari + ':kpBrg:' + (stKpBtn.etapeIdx != null ? stKpBtn.etapeIdx : 0) + ':' + (stKpBtn.balik ? 'B' : 'P');
+            if (S._kapalNotifBrg !== kNotifKp) {
+              S._kapalNotifBrg = kNotifKp;
+              if (SUARA) SUARA.bunyi('order');
+              toast('⚓ Waktunya lanjutkan pelayaran! Boarding ' + stKpBtn.kotaAsal + ' → ' + stKpBtn.kotaTujuan + ' (berangkat ' + stKpBtn.jamBerangkatTeks + ') sudah dibuka. Tap tombol di bawah!', 4200);
+            }
+          }
         }
       }
       if (!teksPill) { var pD = pilDistrib(); if (pD) { teksPill = pD.teks; btnK.dataset.distrib = pD.v; } }
@@ -13173,8 +13182,26 @@
     if ($('kerja-btn')) $('kerja-btn').onclick = function () {
       if (this.dataset.kapalDinas && window.KK_KAPAL) {
         var stKpC = window.KK_KAPAL.statusDinasHariIni(S);
+        if (!stKpC || !stKpC.tampil) { this.hidden = true; return; }
+        /* P319: Jika sedang di Kabin Nahkoda (pelabuhan transit), langsung buka Boarding di anjungan tanpa naik Gojek! */
+        if (stKpC.diKabinKapal) {
+          var rBrdK = window.KK_KAPAL.mulaiStandbyBoarding(S);
+          if (rBrdK && rBrdK.ok) {
+            this.hidden = true;
+            if (S.diri) S.diri.posisi = 'luar';
+            simpan(); perbaruiAksi(); panelKapal(true); perbaruiHUD(true); cekIbadahDanHariRaya();
+            toast(rBrdK.teks, 4200);
+          } else {
+            toast(typeof rBrdK === 'string' ? rBrdK : 'Belum masuk waktu boarding.', 3600);
+          }
+          return;
+        }
+        if (!stKpC.waktunyaBoarding) {
+          var rCekB = window.KK_KAPAL.mulaiStandbyBoarding(S);
+          toast(typeof rCekB === 'string' ? rCekB : 'Belum masuk waktu boarding.', 3600);
+          return;
+        }
         this.hidden = true;
-        if (!stKpC || !stKpC.tampil) return;
         var pakaiGjk = stKpC.pakaiGojek;
         if (pakaiGjk && S.uang && (S.uang.dompet || 0) >= 15000) S.uang.dompet -= 15000;
         var istAnt = (!pakaiGjk && DIRI && DIRI.daftarPasangan)
@@ -13189,7 +13216,7 @@
             ? ('🛵 Naik Gojek ke ' + stKpC.pelabuhanNama)
             : (istAnt ? ('🏍️ Diantar ' + istAnt.nama + ' ke ' + stKpC.pelabuhanNama) : ('🏍️ Berangkat Motor Utama ke ' + stKpC.pelabuhanNama)),
           sub: pakaiGjk
-            ? ('Dari Mess Nahkoda ' + stKpC.kotaAsal + ' → Dermaga')
+            ? ('Dari ' + (stKpC.rumahDinasNama || ('Rumah Dinas ' + stKpC.kotaAsal)) + ' → Dermaga')
             : (istAnt ? ('Suami nyetir ' + ((S.motor && S.motor.nama) || 'motor utama') + ' → ' + istAnt.nama + ' bawa pulang motor') : ('Dari Rumah/Kos ' + stKpC.kotaAsal + ' → Dermaga')),
           menit: 18,
           durDetik: istAnt ? 4.8 : 3.8,
