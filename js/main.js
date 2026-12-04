@@ -4161,8 +4161,17 @@
               (!x.menikah && !x.menikahDenganId ? '<button type="button" class="chip-tombol pilih" data-aksi="tmSerumah:' + x.id + '">🏠 Ajak Living Together</button>' : '') +
               (!x.menikah && !x.menikahDenganId ? '<button type="button" class="chip-tombol' + (x.biayaiKos && x.biayaiKos.aktif ? ' aktif-on' : '') + '" data-aksi="tmBiayaiKos:' + x.id + '">' + (x.biayaiKos && x.biayaiKos.aktif ? '🏢 Biayai Kos ✓ (Stop)' : '🏢 Biayai Kosnya') + '</button>' : '')) +
           '<button type="button" class="chip-tombol pilih" data-aksi="tmInteraksi:' + x.id + '|hubungi">💬 Hubungi</button>' +
-          ((!TEMAN.infoJarakTeman || TEMAN.infoJarakTeman(S, x).samaKota)
-            ? '<button type="button" class="chip-tombol" data-aksi="tmKunjung:' + x.id + '|1">🏡 Kunjungi (Ajak Istri)</button><button type="button" class="chip-tombol" data-aksi="tmKunjung:' + x.id + '|0">🏡 Kunjungi Sendiri</button>' : '') +
+          (function () {
+            var jrkKnj = TEMAN.infoJarakTeman ? TEMAN.infoJarakTeman(S, x) : { samaKota: true, opsi: [] };
+            if (jrkKnj.samaKota) {
+              return '<button type="button" class="chip-tombol" data-aksi="tmKunjung:' + x.id + '|1">🏡 Kunjungi (Ajak Istri)</button><button type="button" class="chip-tombol" data-aksi="tmKunjung:' + x.id + '|0">🏡 Kunjungi Sendiri</button>';
+            }
+            var modTersedia = (jrkKnj.opsi || []).filter(function (o) { return o && o.tersedia; })[0];
+            return modTersedia
+              ? '<button type="button" class="chip-tombol" data-aksi="tmKunjung:' + x.id + '|0|' + esc(modTersedia.moda) + '">🏡 Kunjungi Beda Kota (' + rupiahPendek(modTersedia.biaya) + ')</button>' +
+                '<button type="button" class="chip-tombol" data-aksi="tmKunjung:' + x.id + '|1|' + esc(modTersedia.moda) + '">🏡 Kunjungi + Istri (' + rupiahPendek((modTersedia.biaya || 0) * 2) + ')</button>'
+              : '';
+          })() +
           ((x.menikah || x.menikahDenganId || x.pasanganNama) ? '<button type="button" class="chip-tombol pilih" style="background:#be185d;color:#fff" data-aksi="tmTukarPas:' + x.id + '">🔥 Ajukan Tukar Pasangan</button>' : '') +
           (function () {
             var pasCwk = (!lawanJenis && x.gender === 'cowok' && DIRI && DIRI.pasanganAktif) ? DIRI.pasanganAktif(S) : null;
@@ -7710,7 +7719,7 @@
     else if (nama === 'tmHapusBanyak') { var jmlHps = (app.tmPilih || []).length; (app.tmPilih || []).forEach(function (idH) { TEMAN.hapus(S, idH); }); app.tmPilih = []; app.tmKelola = false; hasilAksi(true, jmlHps + ' teman dihapus dari kontak.'); }
     else if (nama === 'tmHb') { var th = nilai.split('|'); mulaiHb(th[1] === '1', 'teman:' + th[0]); return; }
     else if (nama === 'tmKunjung' && TEMAN && TEMAN.kunjungiRumahTeman) {
-      var tkp = String(nilai || '').split('|'), rkjT = TEMAN.kunjungiRumahTeman(S, tkp[0], tkp[1] === '1');
+      var tkp = String(nilai || '').split('|'), rkjT = TEMAN.kunjungiRumahTeman(S, tkp[0], tkp[1] === '1', tkp[2] ? { moda: tkp[2] } : undefined);
       if (rkjT && rkjT.ok) {
         tutupLembar();
         var kendKj = S.mobil ? 'mobil' : 'motor';
@@ -8643,7 +8652,7 @@
     { id: 'tv', nama: 'Depan TV Ruang Santai', varian: 'tv', biaya: 0, diRumah: true, ket: 'Gratis, karpet hangat di depan layar TV' },
     { id: 'mandi', nama: 'Kamar Mandi (Balik Uap)', varian: 'mandi', biaya: 0, diRumah: true, ket: 'Gratis, suasana hangat di balik uap' },
     { id: 'balkon', nama: 'Balkon Malam', varian: 'balkon', biaya: 0, diRumah: true, ket: 'Gratis, angin malam berdua' },
-    { id: 'melati', nama: 'Penginapan Melati', varian: 'hotel', biaya: 50000, diRumah: false, ket: 'Privat di luar rumah · Rp50.000' },
+    { id: 'melati', nama: 'Losmen / Penginapan Melati', varian: 'hotel', biaya: 50000, diRumah: false, ket: 'Losmen privat di luar rumah/mess · Rp50.000' },
     { id: 'hotel3', nama: 'Hotel Bintang 3', varian: 'hotel', biaya: 350000, diRumah: false, ket: 'Nyaman & privat · Rp350.000' },
     { id: 'hotel5', nama: 'Hotel Bintang 5 Mewah', varian: 'hotel', biaya: 1200000, diRumah: false, ket: 'Mewah & romantis · Rp1.200.000' },
     { id: 'mobil', nama: '🚗 Dalam Mobil Parkiran Sepi', varian: 'mobil', biaya: 0, diRumah: false, ket: 'Gratis, kaca berembun dgn lampu kota malam' },
@@ -8781,9 +8790,12 @@
       [['romantis', '💕 Normal'], ['cewek_atas', '💃 Cewek di Atas'], ['duduk_peluk', '💑 Duduk'], ['peluk_belakang', '🫂 Dari Belakang'], ['tatap_mesra', '✨ Tatap Mesra'], ['cuddling_tidur', '🌙 Bersandar']].map(function (g) {
         return '<button type="button" class="' + (g[0] === st.gaya ? 'pilih' : '') + '" data-aksi="istriPriaSet:gaya|' + g[0] + '">' + g[1] + '</button>';
       }).join('') + '</div></div>';
+    var diMessIp = !!(window.KK_KAPAL && window.KK_KAPAL.sedangDiMess && window.KK_KAPAL.sedangDiMess(S));
+    var lokListIp = LOKASI_HB.filter(function (loc) { return !diMessIp || !loc.diRumah; });
     bukaLembar('istriPriaHb', kepala('🔥 ' + esc(ps.nama) + ' HB dengan Pria Lain', 'Pilih pria, izin 1× sesi, mode rekam & lokasi', '<button type="button" class="panah" data-app="keluarga" aria-label="Kembali">‹</button>') +
+      (diMessIp ? '<div class="isbat peringatan" style="margin:6px 0">🏨 Kamu sedang di <b>Kamar Mess</b> — pilih <b>Losmen / Penginapan Melati</b> atau <b>Hotel</b> di luar mess.</div>' : '') +
       htmlIz + htmlPria + htmlMode + htmlKondom + htmlGayaIp +
-      '<div class="grid-2">' + LOKASI_HB.map(function (loc) {
+      '<div class="grid-2">' + lokListIp.map(function (loc) {
         return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag ' + (!loc.diRumah ? 'milik' : '') + '">' + (!loc.diRumah ? '🔒 Privat' : '🏠 Rumah') + '</span></div>' +
           '<b>' + esc(loc.nama) + '</b><small>' + esc(loc.ket) + '</small><div class="ki-harga">' + (loc.biaya ? rupiah(loc.biaya) : 'Gratis') + '</div></div>' +
           '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="istriPriaMulai:' + loc.id + '">Mulai</button></div></div>';
@@ -8863,9 +8875,12 @@
       [['romantis', '💕 Normal (Cewek di Bawah)'], ['cewek_atas', '💃 Cewek di Atas'], ['duduk_peluk', '💑 Duduk Berpelukan'], ['peluk_belakang', '🫂 Peluk dari Belakang'], ['tatap_mesra', '✨ Tatap & Belai Pipi'], ['cuddling_tidur', '🌙 Bersandar di Dada']].map(function (g) {
         return '<button type="button" class="' + (g[0] === gayaHb ? 'pilih' : '') + '" data-aksi="hbGaya:' + g[0] + '">' + g[1] + '</button>';
       }).join('') + '</div></div>';
+    var diMessLok = !!(window.KK_KAPAL && window.KK_KAPAL.sedangDiMess && window.KK_KAPAL.sedangDiMess(S));
+    var lokListHb = LOKASI_HB.filter(function (loc) { return !diMessLok || !loc.diRumah; });
     bukaLembar('hbLokasi', kepala('Pilih Durasi & Lokasi HB', jmlDipilih ? 'Mode HB Grup (' + (jmlDipilih + 1) + ' partner sekaligus) aktif · pilih lokasi' : 'Tiap lokasi & gaya punya animasi proporsional berbeda') +
+      (diMessLok ? '<div class="isbat peringatan" style="margin:6px 0">🏨 Kamu sedang di <b>Kamar Mess</b> — tidak bisa HB di mess. Pilih <b>Losmen / Penginapan Melati</b>, <b>Hotel</b>, atau lokasi privat di luar mess.</div>' : '') +
       htmlIzin + segTab('hbDurasi', [['short', '⚡ Short Time (45m)'], ['long', '🔥 Long Time + Foreplay (2j)']], dur) + htmlGaya + htmlRekamPh + html3 +
-      '<div class="grid-2">' + LOKASI_HB.map(function (loc) {
+      '<div class="grid-2">' + lokListHb.map(function (loc) {
         var hargaTeks = loc.biaya ? rupiah(loc.biaya) : 'Gratis';
         return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag ' + (!loc.diRumah ? 'milik' : '') + '">' + (!loc.diRumah ? '🔒 Privat' : '🏠 Rumah') + '</span></div>' +
           '<b>' + esc(loc.nama) + '</b><small>' + esc(loc.ket) + '</small><div class="ki-harga">' + hargaTeks + '</div></div>' +

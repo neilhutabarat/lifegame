@@ -1475,6 +1475,10 @@
     return a.pulau === b.pulau ? 320 : 950;
   }
   function kotaPemainAktif(S) {
+    if (g.KK_DIRI && g.KK_DIRI.kabDi) {
+      var kAct = g.KK_DIRI.kabDi(S);
+      if (kAct) return kAct;
+    }
     return (S && S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId) ||
       (S && S.kota) ||
       (S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) ||
@@ -1535,6 +1539,9 @@
      - jika beda kota/provinsi/pulau: ada biaya & waktu tunggu 1-3 hari persiapan + perjalanan */
   function undangKeRumah(S, id, opsi) {
     var x = cari(S, id); if (!x) return 'Kontak tidak ditemukan.';
+    if (g.KK_KAPAL && g.KK_KAPAL.sedangDiMess && g.KK_KAPAL.sedangDiMess(S)) {
+      return '🏨 Kamu sedang di kamar mess kapal — tidak bisa mengundang tamu ke mess! Klik 🤝 Ketemu Langsung lalu pilih Losmen / Hotel.';
+    }
     if (S.diri && S.diri.posisi !== 'kos') return 'Pulang dulu ke rumah/kos sebelum mengundang tamu.';
     /* P256 (Poin 3): Jika sudah tinggal serumah (Living Together / pasangan), JANGAN buat tamu duplikat! */
     var sudahSerumah = !!x.livingTogether || (S.keluarga || []).some(function (kl) {
@@ -1935,6 +1942,7 @@
   /* P289 (Poin 5 & 6): Teman berkunjung sendiri ke rumah, Berkunjung ke Rumah Teman Bareng Istri & Ajukan Tukar Pasangan! */
   function cekKunjunganTeman(S) {
     if (!S || S.tamuRumah || !S.diri || S.diri.posisi !== 'kos') return null;
+    if (g.KK_KAPAL && g.KK_KAPAL.sedangDiMess && g.KK_KAPAL.sedangDiMess(S)) return null;
     if (S._kunjungHari === S.hari) return null;
     var jamS = Math.floor(((S.menit || 480) % 1440) / 60);
     if (jamS < 9 || jamS > 20) return null;
@@ -1957,24 +1965,37 @@
     return '🚪 Tok tok! ' + x.nama + (bawaPas ? (' bersama pasangannya (' + S.tamuRumah.pasanganNama + ')') : '') + ' datang berkunjung main ke rumahmu tanpa perlu diundang!';
   }
 
-  function kunjungiRumahTeman(S, id, ajakIstri) {
+  function kunjungiRumahTeman(S, id, ajakIstri, opsi) {
     var x = cari(S, id);
     if (!x) return 'Kontak tidak ditemukan.';
     var jrk = infoJarakTeman(S, x);
-    if (!jrk.samaKota) return '📍 ' + x.nama + ' tinggal di ' + jrk.namaNpc + ', beda kota denganmu (' + jrk.namaPem + ').';
     var ps = ajakIstri && g.KK_DIRI && g.KK_DIRI.daftarPasangan ? g.KK_DIRI.daftarPasangan(S).filter(function (p) { return !(p.ldr && p.ldr.aktif) && !p.sakit; })[0] : null;
     if (ajakIstri && !ps) return 'Tidak ada istri/pasangan di rumah yang bisa diajak berkunjung saat ini.';
-    var kotaPem = (g.KK_DIRI && g.KK_DIRI.kabDi) ? g.KK_DIRI.kabDi(S) : (S.kota || 'pontianak');
-    x.ketemuLangsung = { hari: S.hari || 0, kota: kotaPem, jam: (S.menit || 480) % 1440, diRumahTeman: true };
-    x.hubungan = Math.min(100, (x.hubungan || 50) + 7);
+    var biayaJalan = 0, ketModa = '';
+    if (!jrk.samaKota) {
+      var modList = (jrk.opsi || []).filter(function (o) { return o && o.tersedia; });
+      if (!modList.length) return '📍 Tidak ada jadwal transportasi tersedia dari ' + jrk.namaPem + ' ke ' + jrk.namaNpc + ' minggu ini.';
+      var pilM = (opsi && opsi.moda) ? modList.filter(function (o) { return o.moda === opsi.moda; })[0] : null;
+      var modPakai = pilM || modList[0];
+      biayaJalan = (modPakai.biaya || 0) * (ps ? 2 : 1);
+      ketModa = modPakai.label;
+      var byrK = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, biayaJalan, 'Kunjungi ' + x.nama + ' ke ' + jrk.namaNpc + ' (' + ketModa + ')', (S && S._metodeBayar) || 'dompet') : false;
+      if (byrK !== true && g.KK_UANG && g.KK_UANG.bayarPilihan) byrK = g.KK_UANG.bayarPilihan(S, biayaJalan, 'Kunjungi ' + x.nama + ' ke ' + jrk.namaNpc + ' (' + ketModa + ')', 'bank');
+      if (byrK !== true) return byrK || ('Saldo tidak cukup untuk biaya perjalanan ' + rp(biayaJalan) + ' ke ' + jrk.namaNpc + '.');
+    }
+    var kotaPem = kotaPemainAktif(S);
+    x.ketemuLangsung = { hari: S.hari || 0, kota: jrk.samaKota ? kotaPem : jrk.kotaNpc, jam: (S.menit || 480) % 1440, diRumahTeman: true };
+    x.hubungan = Math.min(100, (x.hubungan || 50) + (jrk.samaKota ? 7 : 11));
     if (ps) { ps.bahagia = Math.min(100, (ps.bahagia || 75) + 8); ps.perasaan = Math.min(100, (ps.perasaan || 70) + 6); }
     var menikahT = !!(x.menikah || x.menikahDenganId || x.pasanganNama);
     return {
       ok: true,
-      menit: 75,
+      menit: jrk.samaKota ? 75 : 180,
+      biayaPerjalanan: biayaJalan,
+      bedaKota: !jrk.samaKota,
       pasangan: ps,
       teman: x,
-      teks: '🏡 Kamu' + (ps ? (' bersama ' + ps.nama) : '') + ' berkunjung silaturahmi ke rumah ' + x.nama + (menikahT ? (' & pasangannya (' + (x.pasanganNama || 'Pasangan') + ')') : '') + '! Hubungan +7%' + (ps ? ', Bahagia ' + ps.nama + ' +8%.' : '.')
+      teks: '🏡 Kamu' + (ps ? (' bersama ' + ps.nama) : '') + ' berkunjung silaturahmi ke rumah ' + x.nama + (!jrk.samaKota ? (' di ' + jrk.namaNpc + ' (' + ketModa + ' · biaya ' + rp(biayaJalan) + ')') : '') + (menikahT ? (' & pasangannya (' + (x.pasanganNama || 'Pasangan') + ')') : '') + '! Hubungan +' + (jrk.samaKota ? 7 : 11) + '%' + (ps ? ', Bahagia ' + ps.nama + ' +8%.' : '.')
     };
   }
 

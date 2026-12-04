@@ -3469,6 +3469,9 @@
       return res;
     }
     var diHotel = !!(lokasiObj && !lokasiObj.diRumah);
+    if (!diHotel && g.KK_KAPAL && g.KK_KAPAL.sedangDiMess && g.KK_KAPAL.sedangDiMess(S)) {
+      return '🏨 Tidak bisa HB di kamar mess! Pilih Losmen / Penginapan Melati, Hotel, atau lokasi privat di luar mess.';
+    }
     var jenisTarget = 'pasangan', p = null, stafTarget = null;
     if (targetKode === 'psk') {
       jenisTarget = 'psk';
@@ -3749,6 +3752,9 @@
     if (!ps) return 'Kamu belum memiliki pasangan sah.';
     if (ps.ldr && ps.ldr.aktif) return '✈️ ' + ps.nama + ' sedang LDR di ' + (ps.ldr.kotaNama || 'kota lain') + '. Panggil menyusul dulu.';
     var diHotel = !!(lokasiObj && !lokasiObj.diRumah);
+    if (!diHotel && g.KK_KAPAL && g.KK_KAPAL.sedangDiMess && g.KK_KAPAL.sedangDiMess(S)) {
+      return '🏨 Tidak bisa HB di kamar mess! Pilih Losmen / Penginapan Melati, Hotel, atau lokasi privat di luar mess.';
+    }
     var bkk = bisaKetemuKeluarga(S, ps, diHotel);
     if (!bkk.ok) return bkk.alasan;
     if (!diHotel && ps.lokasi === 'kedai') return ps.nama + ' sedang berada di kedai. Minta pulang dulu.';
