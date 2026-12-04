@@ -86,6 +86,16 @@
     }
     return '';
   }
+  /* P302: hari ke-n Idulfitri (hari pertama) pada tahun y */
+  function _hariIdulfitri(y) {
+    var KAL = g.KK_KAL, n0 = null;
+    if (!KAL || !KAL.liburTahun) return null;
+    var peta = KAL.liburTahun(y);
+    Object.keys(peta).forEach(function (k) {
+      peta[k].forEach(function (x) { if (x.jenis === 'libur' && x.nama === 'Idulfitri' && (n0 === null || +k < n0)) n0 = +k; });
+    });
+    return n0;
+  }
   function ketLibur(S) { return alasanLiburPelayaran(S) || 'Sabtu/Minggu'; }
   function isHariMinggu(S) {
     var h = (S && S.hari) || 18500;
@@ -456,6 +466,16 @@
       var pctNaik = ((K.gajiTahun * 7 + 3) % 4) + 5;
       K.gajiNaik = Math.round((K.gajiNaik || 1) * (1 + pctNaik / 100) * 10000) / 10000;
       kabar.push('📈 Gaji Nahkoda naik ' + pctNaik + '% di tahun ' + K.gajiTahun + '! Gaji per PP kini Rp' + (Math.round(TUNJANGAN.gajiTripDasar * pangkatDariTrip(K.totalTrip).multGaji * K.gajiNaik / 1000) * 1000).toLocaleString('id-ID') + '.');
+    }
+
+    /* P302: THR = 1× gaji sebulan (22 hari kerja × gaji per PP), cair H-7 Idulfitri (maksimal seminggu sebelum Lebaran) */
+    var nId = _hariIdulfitri(tB.y);
+    if (nId !== null && nBaru >= nId - 7 && nBaru <= nId && K.thrTahun !== tB.y && (K.hariMulai || 0) <= nBaru) {
+      K.thrTahun = tB.y;
+      var thr = Math.round(TUNJANGAN.gajiTripDasar * pangkatDariTrip(K.totalTrip).multGaji * (K.gajiNaik || 1) / 1000) * 1000 * 22;
+      _masukBank(S, thr, 'THR Idulfitri Nahkoda');
+      K.totalGaji = (K.totalGaji || 0) + thr;
+      kabar.push('🌙 THR Idulfitri Nahkoda Rp' + thr.toLocaleString('id-ID') + ' (1× gaji sebulan = 22 hari kerja) masuk rekening bank!');
     }
 
     /* Pergantian Tahun (1 Januari): hanguskan sisa cuti tahun lalu, reset plafon kesehatan & cairkan uang tempat tinggal Rp15jt! */
