@@ -4864,6 +4864,50 @@
     kotakBulat(jx - 8, jy - 5, 16, jh + 10, 4, T.gorden);
     kotakBulat(jx + jw - 8, jy - 5, 16, jh + 10, 4, T.gorden);
 
+    /* P316: Nuansa Interior Khas Kota (Bali banget vs Pontianak/Kapuas) agar tiap rumah kota terasa berbeda! */
+    var temaKotaH = (s.diMessKapal && s.diMessKapal.temaKota) || (s.provId === 'bali' || s.wilayahId === 'denpasar' ? 'bali' : s.wilayahId === 'pontianak' ? 'pontianak' : '');
+    if (temaKotaH === 'bali') {
+      /* Aksen Villa Bali: bata terakota hangat di dinding kiri-kanan, ukiran paras Bali di atas jendela, siluet Candi Bentar & pot kamboja! */
+      cx.save();
+      kotak(0, lantai - 72, W, 65, 'rgba(180,83,9,0.16)');
+      cx.strokeStyle = 'rgba(154,52,18,0.32)'; cx.lineWidth = 1;
+      for (var byB = lantai - 68; byB < lantai - 8; byB += 12) {
+        cx.beginPath(); cx.moveTo(0, byB); cx.lineTo(W, byB); cx.stroke();
+      }
+      /* Ornamen ukiran kayu/paras Bali keemasan di atas jendela */
+      kotakBulat(jx - 6, jy - 22, jw + 12, 12, 4, '#78350f');
+      kotak(jx + 4, jy - 19, jw - 8, 6, '#d97706');
+      bulat(jx + jw / 2, jy - 16, 4.5, '#f59e0b');
+      /* Siluet Gapura Candi Bentar di luar jendela Bali */
+      kotak(jx + 10, jy + jh - 32, 12, 32, 'rgba(120,53,15,0.75)');
+      kotak(jx + jw - 22, jy + jh - 32, 12, 32, 'rgba(120,53,15,0.75)');
+      kotak(jx + 8, jy + jh - 36, 16, 5, 'rgba(146,64,14,0.85)');
+      kotak(jx + jw - 24, jy + jh - 36, 16, 5, 'rgba(146,64,14,0.85)');
+      /* Pot bunga Kamboja (Frangipani) khas Bali di sudut kiri lantai */
+      kotakBulat(14, lantai - 18, 22, 20, 4, '#9a3412');
+      bulat(20, lantai - 24, 6, '#15803d'); bulat(30, lantai - 26, 6, '#16a34a'); bulat(25, lantai - 30, 5.5, '#15803d');
+      bulat(22, lantai - 28, 3, '#fef9c3'); bulat(29, lantai - 24, 3, '#fef08a'); bulat(26, lantai - 32, 2.5, '#ffffff');
+      /* Papan elegan Villa Dinas Bali */
+      kotakBulat(W / 2 - 78, 12, 156, 18, 6, 'rgba(120,53,15,0.86)');
+      cx.font = '800 8.5px system-ui, sans-serif'; cx.fillStyle = '#fef3c7'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillText('🌺 VILLA DINAS BALI · GRATIS', W / 2, 21);
+      cx.restore();
+    } else if (temaKotaH === 'pontianak' && s.diMessKapal && s.diMessKapal.mode === 'rumah_dinas') {
+      /* Aksen Rumah Dinas Pontianak: panel kayu ulin hangat, ornamen corak insang Melayu & nuansa tepian Sungai Kapuas */
+      cx.save();
+      kotak(0, lantai - 68, W, 61, 'rgba(120,53,15,0.12)');
+      cx.strokeStyle = 'rgba(202,138,4,0.42)'; cx.lineWidth = 1.6;
+      for (var ixP = 8; ixP < W - 8; ixP += 18) {
+        cx.beginPath(); cx.moveTo(ixP, lantai - 66); cx.lineTo(ixP + 9, lantai - 72); cx.lineTo(ixP + 18, lantai - 66); cx.stroke();
+      }
+      /* Kilau air Sungai Kapuas di bagian bawah jendela */
+      kotak(jx, jy + jh - 14, jw, 14, 'rgba(3,105,161,0.55)');
+      kotakBulat(W / 2 - 86, 12, 172, 18, 6, 'rgba(12,74,110,0.86)');
+      cx.font = '800 8.5px system-ui, sans-serif'; cx.fillStyle = '#e0f2fe'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillText('🌊 RUMAH DINAS PONTIANAK · GRATIS', W / 2, 21);
+      cx.restore();
+    }
+
     /* 4. Pintu kamar 2.5D proporsional + Lemari Pakaian kayu 2.5D (satu style dengan bangunan luar 2.5D!) */
     var px0 = 288, pw = 60, ph = 166;
     kotak(px0 - 5, lantai - ph - 4, pw + 10, ph + 5, 'rgba(15,23,42,0.16)');
@@ -6688,60 +6732,87 @@
     return { bawah: bawah, jalanTop: jalanTop, hor: hor, carY: bawah - 6, sk: Math.max(0.42, Math.min(1.5, (hor - 170) / 150)) };
   }
   /* P285 (Tahap 3): Animasi Eksterior Kapal Express Aluminium Proporsional + Asap Knalpot Realistis + Radar Maritim Live */
-  /* P288: Animasi Kamar Mess Nahkoda saat bermalam/istirahat di Pontianak (bukan latar rumah Ketapang!) */
+  /* P316: Desain Kabin Nahkoda di Dalam Kapal (khusus saat transit Jakarta/Surabaya/Makassar — bukan kamar rumahan!)
+     Lengkap dengan kasur kapten, jendela bulat (porthole) menghadap dermaga/laut, panel aluminium-kayu maritim, + tap karakter/simpanan! */
   function gambarKamarMess(s, t) {
     var m = (s.menit || 480) % 1440, gp = gelap(m), malam = gp > 0.35;
-    var info = s.diMessKapal || { nama: 'Kamar Mess Nahkoda', kota: 'Pontianak' };
-    /* Dinding & lantai keramik kamar mess pelayaran */
+    var info = s.diMessKapal || { nama: 'Kabin Nahkoda Kapal', kota: 'Pelabuhan Transit', kapalNama: 'KM. Express Poly Nusantara 3' };
+    /* 1. Dinding panel kabin kapal (aluminium-navy & kayu mahoni maritim) + langit-langit pipa kapal */
     var grD = cx.createLinearGradient(0, 0, 0, H * 0.62);
-    grD.addColorStop(0, malam ? '#1e293b' : '#dbeafe');
-    grD.addColorStop(1, malam ? '#0f172a' : '#eff6ff');
+    grD.addColorStop(0, malam ? '#0f172a' : '#1e3a5f');
+    grD.addColorStop(0.55, malam ? '#1e293b' : '#334155');
+    grD.addColorStop(1, malam ? '#271e16' : '#5c3d24');
     cx.fillStyle = grD; cx.fillRect(0, 0, W, H * 0.62);
-    kotak(0, H * 0.62, W, H * 0.38, malam ? '#1e293b' : '#cbd5e1');
-    /* Garis keramik lantai */
-    cx.strokeStyle = malam ? 'rgba(148,163,184,0.12)' : 'rgba(100,116,139,0.22)'; cx.lineWidth = 1;
-    for (var ly = Math.round(H * 0.62); ly < H; ly += 28) { cx.beginPath(); cx.moveTo(0, ly); cx.lineTo(W, ly); cx.stroke(); }
-    for (var lx = 0; lx < W; lx += 44) { cx.beginPath(); cx.moveTo(lx, H * 0.62); cx.lineTo(lx, H); cx.stroke(); }
-    /* Jendela menghadap Pontianak / Sungai Kapuas */
-    var jx = 26, jy = 188, jw = 112, jh = 74;
-    kotakBulat(jx - 4, jy - 4, jw + 8, jh + 8, 5, '#475569');
-    var grSky = cx.createLinearGradient(0, jy, 0, jy + jh);
-    grSky.addColorStop(0, malam ? '#0f172a' : '#38bdf8');
-    grSky.addColorStop(0.65, malam ? '#1e293b' : '#bae6fd');
-    grSky.addColorStop(1, malam ? '#0b1524' : '#0284c7');
-    cx.fillStyle = grSky; cx.fillRect(jx, jy, jw, jh);
-    kotak(jx, jy + jh - 16, jw, 16, malam ? '#0f293a' : '#0369a1'); /* Sungai Kapuas di luar jendela */
-    cx.strokeStyle = '#334155'; cx.lineWidth = 2; cx.strokeRect(jx, jy, jw, jh);
-    cx.beginPath(); cx.moveTo(jx + jw / 2, jy); cx.lineTo(jx + jw / 2, jy + jh); cx.stroke();
-    /* Unit AC Dinding & Papan Nama Mess Nahkoda */
-    kotakBulat(W - 118, 184, 92, 22, 5, '#f8fafc'); kotak(W - 112, 200, 80, 3, '#38bdf8');
-    kotakBulat(W / 2 - 84, 186, 168, 22, 6, '#0c4a6e');
-    cx.font = '800 9.5px system-ui, sans-serif'; cx.fillStyle = '#e0f2fe'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-    cx.fillText('⚓ ' + String(info.nama || 'MESS NAHKODA').toUpperCase(), W / 2, 197);
-    /* Peta Maritim kecil & Loker Besi Kru */
-    kotakBulat(154, 218, 86, 48, 4, '#e0f2fe');
-    cx.strokeStyle = '#0284c7'; cx.lineWidth = 1.5; cx.strokeRect(154, 218, 86, 48);
-    cx.font = '700 7.5px system-ui, sans-serif'; cx.fillStyle = '#0369a1'; cx.fillText('JADWAL LAYAR', 197, 232);
-    cx.fillStyle = '#0f766e'; cx.fillText('PTK ↔ KTP', 197, 248);
-    kotakBulat(W - 82, H * 0.62 - 96, 56, 98, 4, '#64748b');
-    kotak(W - 76, H * 0.62 - 88, 44, 6, '#334155');
-    kotak(W - 76, H * 0.62 - 78, 44, 6, '#334155');
-    bulat(W - 35, H * 0.62 - 46, 3, '#cbd5e1');
-    /* Tempat tidur Mess Nahkoda rapi (biru dongker) */
-    var bx = 24, by = H * 0.62 + 12, bw = 152, bh = 54;
-    kotakBulat(bx, by - 22, 12, 74, 3, '#78350f');
-    kotakBulat(bx + 10, by, bw, bh, 6, '#1e3a8a');
-    kotakBulat(bx + 14, by + 5, 36, 22, 5, '#f8fafc'); /* bantal */
-    kotakBulat(bx + 54, by + 4, bw - 48, bh - 8, 5, '#2563eb'); /* selimut */
-    /* Meja kerja kecil & lampu baca */
-    kotakBulat(W - 146, H * 0.62 + 16, 78, 36, 4, '#92400e');
-    kotakBulat(W - 134, H * 0.62 + 6, 24, 14, 2, '#0f172a'); /* radio / laptop */
-    /* Karakter pemain berdiri/bersantai di kamar mess + tamu jika sedang mengundang teman ke mess (P294) */
-    var yOrg = Math.round(H * 0.62 + 46);
-    var tmM = s.tamuRumah || ((s.keluargaRumah || []).filter(function (k) { return k && k.adalahTamu; })[0]) || null;
-    gambarKarakterRumah(tmM ? W * 0.44 : W * 0.56, yOrg, s.gender || 'cowok', t, { diRumah: true, namaAsli: s.namaPemain || 'Kamu', baju: s.warnaBaju || '#0284c7', tampilan: s.tampilan, usia: s.usiaPemain, hamil: !!s.hamilPemain, label: s.namaPemain || 'Kamu' });
-    if (tmM) {
-      gambarKarakterRumah(W * 0.72, yOrg, tmM.gender || 'cewek', t + 500, { diRumah: true, namaAsli: tmM.nama, baju: tmM.gender === 'cewek' ? '#ec4899' : '#0f766e', tampilan: tmM.tampilan || null, usia: tmM.usia || 24, label: tmM.nama });
+    /* Panel sambungan dinding kabin + paku keling maritim */
+    cx.strokeStyle = 'rgba(255,255,255,0.12)'; cx.lineWidth = 1.2;
+    for (var pxK = 60; pxK < W; pxK += 60) { cx.beginPath(); cx.moveTo(pxK, 0); cx.lineTo(pxK, H * 0.62); cx.stroke(); }
+    kotak(0, H * 0.62 - 64, W, 64, malam ? '#2b1d12' : '#6d472a');
+    kotak(0, H * 0.62 - 67, W, 4, '#d97706'); /* lis kuningan kabin kapal */
+    /* Dek lantai kayu jati kapal (teak deck planks) */
+    kotak(0, H * 0.62, W, H * 0.38, malam ? '#291c12' : '#7c5230');
+    cx.strokeStyle = 'rgba(15,23,42,0.38)'; cx.lineWidth = 1.2;
+    for (var ly = Math.round(H * 0.62) + 14; ly < H; ly += 16) { cx.beginPath(); cx.moveTo(0, ly); cx.lineTo(W, ly); cx.stroke(); }
+    /* 2. Dua Jendela Bulat Kapal (Porthole Kuningan) menghadap laut & dermaga kota transit! */
+    [76, W - 76].forEach(function (cxP) {
+      var cyP = 212, rP = 30;
+      bulat(cxP, cyP, rP + 6, '#92400e');
+      bulat(cxP, cyP, rP + 3, '#d97706');
+      cx.save();
+      cx.beginPath(); cx.arc(cxP, cyP, rP, 0, Math.PI * 2); cx.clip();
+      var grSky = cx.createLinearGradient(0, cyP - rP, 0, cyP + rP);
+      grSky.addColorStop(0, malam ? '#020617' : '#38bdf8');
+      grSky.addColorStop(0.55, malam ? '#1e293b' : '#bae6fd');
+      grSky.addColorStop(1, malam ? '#0c4a6e' : '#0284c7');
+      cx.fillStyle = grSky; cx.fillRect(cxP - rP, cyP - rP, rP * 2, rP * 2);
+      kotak(cxP - rP, cyP + 6, rP * 2, rP, malam ? '#082f49' : '#0369a1'); /* air laut dermaga */
+      if (malam) { bulat(cxP - 10, cyP - 8, 2, '#fef08a'); bulat(cxP + 12, cyP - 2, 1.5, '#fde047'); }
+      cx.restore();
+      /* Baut kuningan di sekeliling porthole */
+      for (var ba = 0; ba < 6; ba++) {
+        var angB = (ba * Math.PI) / 3;
+        bulat(cxP + Math.cos(angB) * (rP + 3), cyP + Math.sin(angB) * (rP + 3), 2, '#fef08a');
+      }
+    });
+    /* 3. Papan Nama Kabin Kapten + Radio VHF & Radar Mini Dinding */
+    kotakBulat(W / 2 - 96, 174, 192, 22, 6, '#0c4a6e');
+    cx.strokeStyle = '#38bdf8'; cx.lineWidth = 1.2; cx.strokeRect(W / 2 - 95, 175, 190, 20);
+    cx.font = '800 8.5px system-ui, sans-serif'; cx.fillStyle = '#e0f2fe'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillText('⚓ KABIN NAHKODA · ' + String(info.kota || 'TRANSIT').toUpperCase(), W / 2, 185);
+    /* Layar Radar / Peta Laut kecil di dinding tengah */
+    kotakBulat(W / 2 - 42, 204, 84, 44, 4, '#0f172a');
+    cx.strokeStyle = '#10b981'; cx.lineWidth = 1.2;
+    cx.beginPath(); cx.arc(W / 2 - 14, 226, 14, 0, Math.PI * 2); cx.stroke();
+    cx.fillStyle = '#34d399'; cx.font = '700 7px system-ui, sans-serif';
+    cx.fillText('VHF CH.16', W / 2 + 18, 220);
+    cx.fillStyle = '#38bdf8'; cx.fillText('TRANSIT', W / 2 + 18, 234);
+    /* 4. Kasur Kapten (Bunk Bed Maritim menempel lambung kiri) */
+    var bx = 18, by = H * 0.62 + 8, bw = 152, bh = 52;
+    kotakBulat(bx, by - 18, bw + 6, 70, 5, '#451a03'); /* rangka kayu kabin */
+    kotakBulat(bx + 6, by, bw - 4, bh - 4, 5, '#1e3a8a'); /* kasur kapten */
+    kotakBulat(bx + 10, by + 5, 34, 20, 4, '#f8fafc'); /* bantal putih */
+    kotakBulat(bx + 48, by + 4, bw - 50, bh - 12, 4, '#0284c7'); /* selimut biru laut */
+    /* Meja Peta Navigasi & Lemari Pelampung di kanan */
+    kotakBulat(W - 134, H * 0.62 + 14, 114, 34, 4, '#5c3d24');
+    kotakBulat(W - 122, H * 0.62 + 6, 38, 12, 2, '#fef3c7'); /* gulungan peta laut */
+    kotakBulat(W - 72, H * 0.62 + 4, 26, 14, 2, '#0f172a'); /* konsol radio */
+    /* 5. Karakter Pemain + Penghuni/Simpanan/Tamu di Kabin (BISA DI-TAP LANGSUNG!) */
+    var yOrg = Math.round(H * 0.62 + 52);
+    var penghuniKabin = (s.keluargaRumah || []).slice(0, 3);
+    var xPemK = penghuniKabin.length ? W * 0.40 : W * 0.54;
+    gambarKarakterRumah(xPemK, yOrg, s.gender || 'cowok', t, { diRumah: true, namaAsli: s.namaPemain || 'Kamu', baju: s.warnaBaju || '#0284c7', tampilan: s.tampilan, usia: s.usiaPemain, hamil: !!s.hamilPemain, label: s.namaPemain || 'Kamu' });
+    kotakPemainRumah = { x: xPemK - 26, y: yOrg - 118, w: 52, h: 124 };
+    kotakPenghuniRumah = [];
+    kotakPasanganRumah = null;
+    kotakTamuRumah = null;
+    penghuniKabin.forEach(function (pk, idxK) {
+      var xPk = W * 0.64 + idxK * 44;
+      gambarKarakterRumah(xPk, yOrg + 2, pk.gender || 'cewek', t + 400 + idxK * 220, { diRumah: true, namaAsli: pk.nama, baju: pk.baju || (pk.gender === 'cewek' ? '#ec4899' : '#0f766e'), tampilan: pk.tampilan || null, usia: pk.usia || 24, label: pk.nama });
+      if (pk.id) kotakPenghuniRumah.push({ id: pk.id, x: xPk - 26, y: yOrg - 116, w: 52, h: 124 });
+    });
+    if (s.tamuRumah) {
+      var xTmK = W * 0.78;
+      gambarKarakterRumah(xTmK, yOrg + 4, s.tamuRumah.gender || 'cewek', t + 650, { diRumah: true, namaAsli: s.tamuRumah.nama, baju: s.tamuRumah.gender === 'cewek' ? '#ec4899' : '#0f766e', tampilan: s.tamuRumah.tampilan || null, usia: s.tamuRumah.usia || 24, label: s.tamuRumah.nama });
+      kotakTamuRumah = { x: xTmK - 26, y: yOrg - 114, w: 52, h: 124 };
     }
     if (gp > 0) { cx.fillStyle = 'rgba(10,18,45,' + (gp * 0.28).toFixed(3) + ')'; cx.fillRect(0, 0, W, H); }
   }
@@ -9084,7 +9155,7 @@
       kotakKedai = null; kotakBarista = null; kotakDepan = null; return;
     }
     if (s.ojek && s.ojek.status !== 'standby' && (s.ojek.mode === 'mobil' ? s.mobil : s.motorId)) { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarJalanRaya(s, t, dt); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
-    if (s.posisi === 'kos') { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); if (s.diMessKapal) gambarKamarMess(s, t); else gambarKos(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
+    if (s.posisi === 'kos') { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); if (s.diMessKapal && s.diMessKapal.mode === 'kabin_kapal') gambarKamarMess(s, t); else gambarKos(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     kotakPemainRumah = null; kotakPasanganRumah = null;
     var jalan = H - 345, trotoar = jalan - 56, dasarRuko = trotoar + 4, dasarKedai = jalan - 20, m = s.menit, yKaki = jalan - 9;
     /* angkat adegan saat panel racik menutupi kaki pembeli */

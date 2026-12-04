@@ -44,6 +44,134 @@
     return (rid === 'pontianak_bali_transit' || (rt && rt.kapalSeri === 3)) ? SPEK_KAPAL_SERI3 : SPEK_KAPAL;
   }
 
+  var KRU_DEFAULT = [
+    { id: 'kru_mualim1',  nama: 'Hendra Wijaya',   gender: 'cowok', jabatan: 'Mualim I (Chief Officer)',   tglLahir: '1989-04-12', hubungan: 50, hb: 35, pernahHb: 0, tampilan: { kulit: '#d9a47b', rambut: '#1e1b18', baju: '#1e3a8a' } },
+    { id: 'kru_kkm',      nama: 'Rudi Hartono',    gender: 'cowok', jabatan: 'KKM (Kepala Kamar Mesin)',   tglLahir: '1986-09-21', hubungan: 48, hb: 30, pernahHb: 0, tampilan: { kulit: '#c88d65', rambut: '#18181b', baju: '#334155' } },
+    { id: 'kru_purser',   nama: 'Nadia Kusuma',    gender: 'cewek', jabatan: 'Purser / Administrasi',      tglLahir: '1995-03-18', hubungan: 52, hb: 45, pernahHb: 0, tampilan: { kulit: '#e6b89c', rambut: '#271c19', baju: '#0284c7' } },
+    { id: 'kru_steward1', nama: 'Bella Oktaviani', gender: 'cewek', jabatan: 'Pramugari Kabin VVIP',       tglLahir: '1997-08-05', hubungan: 55, hb: 50, pernahHb: 0, tampilan: { kulit: '#f1c7a6', rambut: '#3b2416', baju: '#0f766e' } },
+    { id: 'kru_steward2', nama: 'Sinta Wulandari', gender: 'cewek', jabatan: 'Pramugari Kabin VIP',        tglLahir: '1996-11-14', hubungan: 50, hb: 45, pernahHb: 0, tampilan: { kulit: '#e3b28e', rambut: '#1f1612', baju: '#be185d' } },
+    { id: 'kru_abk',      nama: 'Fajar Pratama',   gender: 'cowok', jabatan: 'Juru Mudi / ABK Dek',        tglLahir: '1994-06-27', hubungan: 48, hb: 35, pernahHb: 0, tampilan: { kulit: '#c68a62', rambut: '#1c1917', baju: '#0369a1' } }
+  ];
+
+  function _siapkanKru(K) {
+    if (!Array.isArray(K.kru) || !K.kru.length) {
+      K.kru = KRU_DEFAULT.map(function (c) {
+        return Object.assign({}, c, { riwayatHb: { total: 0, daftar: [] } });
+      });
+    }
+    return K.kru;
+  }
+
+  function daftarKru(S) {
+    var K = siapkan(S);
+    return _siapkanKru(K);
+  }
+
+  function kruPartner(S, kruId) {
+    var list = daftarKru(S);
+    for (var i = 0; i < list.length; i++) if (list[i].id === kruId) return list[i];
+    return null;
+  }
+
+  function ngobrolKru(S, kruId) {
+    var K = siapkan(S);
+    if (!K.aktif) return 'Lamar jadi Nahkoda dulu.';
+    var kr = kruPartner(S, kruId);
+    if (!kr) return 'Kru kapal tidak ditemukan.';
+    kr.hubungan = Math.min(100, (kr.hubungan || 45) + 8);
+    kr.hb = Math.min(100, (kr.hb || 40) + 6);
+    if (typeof S.menit === 'number') S.menit = Math.min(1430, S.menit + 15);
+    return { ok: true, teks: '💬 Ngobrol santai dengan ' + kr.nama + ' (' + kr.jabatan + '). Hubungan +8% (' + Math.round(kr.hubungan) + '%).' };
+  }
+
+  /* P316: Cek apakah pasangan sah sedang ikut bersama pemain di lokasi kapal/rumah dinas */
+  function pasanganSahIkutDiKapal(S) {
+    if (!S || !Array.isArray(S.keluarga)) return false;
+    var D = g.KK_DIRI;
+    var stT = statusTinggal(S);
+    if (!stT) return false;
+    return S.keluarga.some(function (kl) {
+      if (!kl || !(D && D.adalahPasangan && D.adalahPasangan(kl))) return false;
+      if (kl.ikutKapal) return true;
+      if (kl.ldr && kl.ldr.aktif) return kl.ldr.kotaId === stT.kabId;
+      return S.kota === stT.kabId;
+    });
+  }
+
+  /* P316: Simpanan di Kapal / Rumah Dinas (lawan jenis, biaya hidup ditanggung Rp2,5jt/bln, mengerti jika bawa pasangan sah!) */
+  function jadikanSimpanan(S, kode) {
+    var K = siapkan(S);
+    if (!K.aktif) return 'Lamar jadi Nahkoda dulu.';
+    var gPem = (S.profil && S.profil.gender) || 'cowok';
+    var src = null, tipe = '', asalKota = '';
+    var kd = String(kode || '');
+    if (kd.indexOf('krukapal:') === 0) {
+      src = kruPartner(S, kd.slice(9));
+      tipe = 'krukapal';
+      asalKota = 'Kru Kapal';
+    } else if (kd.indexOf('teman:') === 0 && g.KK_TEMAN && g.KK_TEMAN.cari) {
+      src = g.KK_TEMAN.cari(S, kd.slice(6));
+      tipe = 'teman';
+      asalKota = (src && src.kotaNama) || 'Kota Singgah';
+    }
+    if (!src) return 'Karakter tidak ditemukan.';
+    if (src.gender === gPem) return 'Simpanan hanya bisa dari lawan jenis.';
+    if ((src.hubungan || 0) < 55 && (src.pernahHb || 0) < 1) {
+      return 'Dekati ' + src.nama + ' dulu (Hubungan minimal 55% atau sudah pernah HB) sebelum mengajaknya jadi simpanan di kapal.';
+    }
+    K.simpanan = {
+      kode: kd,
+      tipe: tipe,
+      id: src.id,
+      nama: src.nama,
+      gender: src.gender,
+      jabatan: src.jabatan || 'Simpanan Pribadi',
+      asalKota: asalKota,
+      tglLahir: src.tglLahir || '1996-05-10',
+      tampilan: src.tampilan || null,
+      biayaHidupBln: 2500000,
+      sejakHari: S.hari || 18500
+    };
+    var pasIkut = pasanganSahIkutDiKapal(S);
+    return {
+      ok: true,
+      teks: '💋 ' + src.nama + ' resmi menjadi simpananmu (biaya hidup Rp2.500.000/bulan ditanggung otomatis).' + (pasIkut ? ' Karena kamu sedang membawa pasangan sah, ' + src.nama + ' mengerti dan tidak ikut naik kapal dulu.' : ' Dia kini standby menunggumu di Kabin Nahkoda & Rumah Dinas (Pontianak/Bali) dan bisa langsung di-tap!')
+    };
+  }
+
+  function lepasSimpanan(S) {
+    var K = siapkan(S);
+    if (!K.simpanan) return 'Kamu tidak memiliki simpanan aktif di kapal.';
+    var nm = K.simpanan.nama;
+    K.simpanan = null;
+    return { ok: true, teks: '👋 Hubungan simpanan dengan ' + nm + ' diakhiri baik-baik. Biaya hidup bulanan dihentikan.' };
+  }
+
+  function simpananAktifDiRuangan(S) {
+    var K = S && S.kapalExpress;
+    if (!K || !K.aktif || !K.simpanan) return null;
+    var stT = statusTinggal(S);
+    if (!stT) return null; /* Hanya standby di kabin kapal (transit) atau rumah dinas (Pontianak/Bali), bukan di rumah domisili istri! */
+    if (pasanganSahIkutDiKapal(S)) return null; /* Mengerti & tidak ikut kapal jika bawa pasangan sah! */
+    var sp = K.simpanan;
+    var src = sp.tipe === 'krukapal' ? kruPartner(S, sp.id) : (g.KK_TEMAN && g.KK_TEMAN.cari ? g.KK_TEMAN.cari(S, sp.id) : null);
+    return {
+      id: sp.id,
+      kode: sp.kode,
+      tipe: sp.tipe,
+      nama: sp.nama,
+      gender: sp.gender,
+      jabatan: sp.jabatan,
+      tglLahir: (src && src.tglLahir) || sp.tglLahir,
+      tampilan: (src && src.tampilan) || sp.tampilan,
+      hubungan: (src && src.hubungan) || 75,
+      hb: (src && src.hb) || 60,
+      pernahHb: (src && src.pernahHb) || 0,
+      biayaHidupBln: sp.biayaHidupBln || 2500000,
+      adalahSimpanan: true
+    };
+  }
+
   var PANGKAT = [
     { minTrip: 0,  nama: 'Nahkoda Junior',  multGaji: 1.0,  ket: 'Kontrak tahun ke-1 · Rute Ketapang ↔ Pontianak' },
     { minTrip: 25, nama: 'Nahkoda Madya',   multGaji: 1.15, ket: 'Pengalaman pesisir mantap · Bonus gaji +15%' },
@@ -223,6 +351,9 @@
         totalTitipan: 0,
         arahTransit: 'pergi',
         etapeIdx: 0,
+        migP296: true,
+        migP309: true,
+        migP310: true,
         standby: null,
         trip: null
       };
@@ -241,6 +372,7 @@
       if (K.arahTransit !== 'pergi' && K.arahTransit !== 'balik') K.arahTransit = 'pergi';
       if (typeof K.etapeIdx !== 'number' || K.etapeIdx < 0) K.etapeIdx = 0;
     }
+    _siapkanKru(S.kapalExpress);
     return S.kapalExpress;
   }
 
@@ -616,12 +748,29 @@
       kabar.push('📅 Jatah cuti bulanan +2 hari ditambahkan (saldo cuti sekarang: ' + K.cutiSaldo + ' hari).');
     }
 
-    /* Setiap Tanggal 1: Cair Uang Makan Rp4.500.000/bulan + Iuran JHT Rp650.000/bulan */
+    /* Setiap Tanggal 1: Cair Uang Makan Rp4.500.000/bulan + Iuran JHT Rp650.000/bulan + Biaya Hidup Simpanan (jika ada) */
     if (tB.d === 1) {
       _masukBank(S, TUNJANGAN.uangMakanBln, 'Uang Makan Bulanan Nahkoda Express');
       K.jhtSaldo = (K.jhtSaldo || 0) + TUNJANGAN.jhtBln;
       kabar.push('🍽️ Uang Makan Nahkoda Rp4.500.000 masuk rekening bank! Saldo JHT +Rp650.000 (total Rp' + K.jhtSaldo.toLocaleString('id-ID') + ').');
+      if (K.simpanan && (K.simpanan.biayaHidupBln || 0) > 0) {
+        var bSmp = K.simpanan.biayaHidupBln || 2500000;
+        var sB = (S.bank && S.bank.saldo) || 0, sD = (S.uang && S.uang.dompet) || 0;
+        if (sB >= bSmp) {
+          S.bank.saldo -= bSmp;
+          kabar.push('💋 Biaya hidup bulanan simpanan (' + K.simpanan.nama + ') terbayar: −Rp' + bSmp.toLocaleString('id-ID') + '.');
+        } else if (sD >= bSmp) {
+          S.uang.dompet -= bSmp;
+          kabar.push('💋 Biaya hidup bulanan simpanan (' + K.simpanan.nama + ') dibayar tunai: −Rp' + bSmp.toLocaleString('id-ID') + '.');
+        } else {
+          kabar.push('⚠️ Saldo kurang untuk biaya hidup simpanan (' + K.simpanan.nama + ', Rp' + bSmp.toLocaleString('id-ID') + ').');
+        }
+      }
     }
+    /* Kenaikan bar HB alami kru kapal */
+    _siapkanKru(K).forEach(function (kr) {
+      kr.hb = Math.min(100, (kr.hb || 35) + 4);
+    });
 
     var jd = infoJadwalHariIni(S);
     if (jd) {
@@ -789,16 +938,36 @@
     return !!(K && K.aktif && (K.trip || K.standby));
   }
 
-  function sedangDiMess(S) {
+  /* P316: Status tempat tinggal Nahkoda saat di luar domisili:
+     - Pontianak (senghi) & Bali (benoa): Rumah/Villa Dinas Perusahaan (GRATIS, akses penuh seperti rumah sendiri, suasana khas kota!)
+     - Pelabuhan transit lain (Jakarta/Surabaya/Makassar): Kabin Nahkoda di dalam Kapal (desain kabin kapal + kasur, bebas akses keluar!)
+     - Di kota domisili sendiri: null (pakai rumah sendiri) */
+  function statusTinggal(S) {
     if (!S || !S.kapalExpress || !S.kapalExpress.aktif) return null;
     var K = S.kapalExpress, M = g.KK_MARITIM;
     if (K.trip) return null;
-    var pObj = M && M.PELABUHAN && M.PELABUHAN[K.pelabuhanDi || 'sukabangun'];
+    var pelId = K.pelabuhanDi || 'sukabangun';
+    var pObj = M && M.PELABUHAN && M.PELABUHAN[pelId];
     if (!pObj) return null;
-    if (pObj.kabId && pObj.kabId !== S.kota) {
-      return { nama: 'Kamar Mess Nahkoda ' + pObj.kota, kota: pObj.kota, pelabuhan: pObj.nama };
-    }
-    return null;
+    if (pObj.kabId && pObj.kabId === S.kota) return null;
+    var isRumahDinas = (pelId === 'senghi' || pelId === 'benoa');
+    var sp = spekAktif(S);
+    return {
+      mode: isRumahDinas ? 'rumah_dinas' : 'kabin_kapal',
+      temaKota: pelId === 'benoa' ? 'bali' : pelId === 'senghi' ? 'pontianak' : 'kapal',
+      nama: pelId === 'benoa' ? 'Villa Dinas Bali (Perusahaan)' : pelId === 'senghi' ? 'Rumah Dinas Pontianak (Perusahaan)' : ('Kabin Nahkoda · ' + sp.nama),
+      kota: pObj.kota,
+      kabId: pObj.kabId,
+      provId: pObj.provId,
+      pelabuhanId: pelId,
+      pelabuhan: pObj.nama,
+      kapalNama: sp.nama,
+      gratis: true
+    };
+  }
+
+  function sedangDiMess(S) {
+    return statusTinggal(S);
   }
 
   function tanganiEventKapal(S, jenis) {
@@ -888,13 +1057,17 @@
         desa: lblSeg,
         kecNama: (tr.zona === 'sungai' ? '🏞️ Sungai' : '🌊 Laut') + ' · ' + tr.asalKota + ' → ' + tr.tujuanKota,
         kabId: kabNow,
+        lat: tr.lat,
+        lon: tr.lon,
         pelayaran: true
       };
     }
     var pelId = K.pelabuhanDi || 'sukabangun';
-    if (INFO_PEL_HUD[pelId]) return Object.assign({}, INFO_PEL_HUD[pelId]);
     var pObj = M && M.PELABUHAN && M.PELABUHAN[pelId];
-    if (pObj) return { desa: pObj.nama, kecNama: pObj.kota + ', ' + pObj.provNama, kabId: pObj.kabId };
+    if (INFO_PEL_HUD[pelId]) {
+      return Object.assign({}, INFO_PEL_HUD[pelId], pObj ? { lat: pObj.lat, lon: pObj.lon, provId: pObj.provId } : {});
+    }
+    if (pObj) return { desa: pObj.nama, kecNama: pObj.kota + ', ' + pObj.provNama, kabId: pObj.kabId, provId: pObj.provId, lat: pObj.lat, lon: pObj.lon };
     return null;
   }
 
@@ -1303,8 +1476,16 @@
     langkahIntro: langkahIntro,
     lewatiIntro: lewatiIntro,
     statusDinasHariIni: statusDinasHariIni,
+    statusTinggal: statusTinggal,
     sedangDiMess: sedangDiMess,
     sedangBertugas: sedangBertugas,
+    daftarKru: daftarKru,
+    kruPartner: kruPartner,
+    ngobrolKru: ngobrolKru,
+    jadikanSimpanan: jadikanSimpanan,
+    lepasSimpanan: lepasSimpanan,
+    simpananAktifDiRuangan: simpananAktifDiRuangan,
+    pasanganSahIkutDiKapal: pasanganSahIkutDiKapal,
     langkahBerlayar: langkahBerlayar,
     tutupLaporanTrip: tutupLaporanTrip,
     gantiHari: gantiHari,
