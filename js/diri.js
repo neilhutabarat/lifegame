@@ -5366,9 +5366,22 @@
   ];
   if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(JALAN_KELUARGA, ['biaya'], 'harga'); /* P196: harga ikut tahun game */
   function jalanKeluarga(S, id) {
-    if (!S.mobil) return 'Butuh mobil sendiri untuk jalan-jalan bersama keluarga.';
-    if (g.KK_MOBIL && g.KK_MOBIL.pikap(S)) return 'Mobil pikap kurang nyaman untuk jalan-jalan keluarga. Pakai MPV/SUV/Hatchback/Sedan.';
+    var kotaPem = kabDi(S) || S.kota || 'pontianak';
+    var nmKotaPem = _namaKotaLdr(S, kotaPem);
+    var nmKotaDom = _namaKotaLdr(S, S.kota || 'pontianak');
     if (!S.keluarga || !S.keluarga.length) return 'Belum ada anggota keluarga untuk diajak jalan-jalan.';
+    var kelDiSini = S.keluarga.filter(function (kl) {
+      var kKl = (kl.ldr && kl.ldr.aktif && kl.ldr.kotaId) ? kl.ldr.kotaId : (S.kota || 'pontianak');
+      return kKl === kotaPem;
+    });
+    if (!kelDiSini.length) {
+      return '📍 Keluargamu sedang berada di ' + nmKotaDom + ', sedangkan kamu di ' + nmKotaPem + '. Tidak bisa jalan-jalan bareng saat beda kota!';
+    }
+    if (!S.mobil) return 'Butuh mobil sendiri untuk jalan-jalan bersama keluarga.';
+    if ((S.mobil.kotaLokasi || S.kota) !== kotaPem) {
+      return '🚫 Mobil pribadimu sedang terparkir di ' + _namaKotaLdr(S, S.mobil.kotaLokasi || S.kota) + ', bukan di ' + nmKotaPem + '.';
+    }
+    if (g.KK_MOBIL && g.KK_MOBIL.pikap(S)) return 'Mobil pikap kurang nyaman untuk jalan-jalan keluarga. Pakai MPV/SUV/Hatchback/Sedan.';
     var x = JALAN_KELUARGA.filter(function (j) { return j.id === id; })[0];
     if (!x) return 'Tujuan tidak ditemukan.';
     if (!g.KK_MOBIL.cukup(S, x.km)) return S.mobil.bbm === 'listrik' ? 'Baterai mobil listrik tidak cukup untuk jalan-jalan ' + x.km + ' km.' : 'Bensin mobil tidak cukup untuk jalan-jalan ' + x.km + ' km.';
@@ -6518,14 +6531,31 @@
   ];
 
   function jalanBarengIstri(S, tujuanId, kendaraan) {
-    var ps = daftarPasangan(S).filter(function (p) { return !(p.ldr && p.ldr.aktif) && !p.sakit; })[0];
-    if (!ps) return 'Belum ada pasangan di rumah yang bisa diajak jalan-jalan.';
+    var kotaPem = kabDi(S) || S.kota || 'pontianak';
+    var ps = daftarPasangan(S).filter(function (p) {
+      if (p.sakit) return false;
+      var kPs = (p.ldr && p.ldr.aktif && p.ldr.kotaId) ? p.ldr.kotaId : (S.kota || 'pontianak');
+      return kPs === kotaPem;
+    })[0];
+    if (!ps) {
+      var psLain = daftarPasangan(S)[0];
+      if (psLain) {
+        var kLain = (psLain.ldr && psLain.ldr.aktif && psLain.ldr.kotaId) ? psLain.ldr.kotaId : (S.kota || 'pontianak');
+        return '📍 ' + psLain.nama + ' sedang berada di ' + _namaKotaLdr(S, kLain) + ', sedangkan kamu di ' + _namaKotaLdr(S, kotaPem) + '. Tidak bisa jalan-jalan bareng saat beda domisili!';
+      }
+      return 'Belum ada pasangan di rumah yang bisa diajak jalan-jalan.';
+    }
     var bkkJ = bisaKetemuKeluarga(S, ps, true);
     if (!bkkJ.ok) return bkkJ.alasan;
     var tj = TUJUAN_JALAN_ISTRI.filter(function (x) { return x.id === tujuanId; })[0] || TUJUAN_JALAN_ISTRI[0];
     var pakaiMobil = kendaraan === 'mobil';
-    if (pakaiMobil && !S.mobil) return 'Kamu belum punya mobil pribadi. Pilih naik Motor atau beli mobil dulu.';
-    if (!pakaiMobil && !S.motor) return 'Kamu belum punya motor pribadi.';
+    if (pakaiMobil) {
+      if (!S.mobil) return 'Kamu belum punya mobil pribadi. Pilih naik Motor atau beli mobil dulu.';
+      if ((S.mobil.kotaLokasi || S.kota) !== kotaPem) return '🚫 Mobil pribadimu terparkir di ' + _namaKotaLdr(S, S.mobil.kotaLokasi || S.kota) + ', bukan di ' + _namaKotaLdr(S, kotaPem) + '.';
+    } else {
+      if (!S.motor) return 'Kamu belum punya motor pribadi.';
+      if ((S.motor.kotaLokasi || S.kota) !== kotaPem) return '🚫 Motor pribadimu terparkir di ' + _namaKotaLdr(S, S.motor.kotaLokasi || S.kota) + ', bukan di ' + _namaKotaLdr(S, kotaPem) + '.';
+    }
     var biaya = tj.biaya || 0;
     if (biaya > 0) {
       var by = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, biaya, 'Jalan-jalan bareng ' + ps.nama + ' (' + tj.nama + ')', 'dompet') : true;
