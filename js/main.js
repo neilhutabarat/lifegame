@@ -4236,10 +4236,16 @@
           })() +
           '<div class="chip-baris">' +
           (x.livingTogether
-            ? '<button type="button" class="chip-tombol aktif-on" data-aksi="tmHentiSerumah:' + x.id + '">🏠 Living Together ✓ (Akhiri)</button>'
+            ? '<button type="button" class="chip-tombol aktif-on" data-aksi="tmHentiSerumah:' + x.id + '">🏠 Living Together ✓ (Akhiri)</button>' +
+              (S.kapalExpress && S.kapalExpress.aktif ? '<button type="button" class="chip-tombol' + (x.ikutKapal ? ' aktif-on' : '') + '" data-aksi="toggleIkutKapal:' + x.id + '">' + (x.ikutKapal ? '⚓ Di Kapal ✓ (Turunkan)' : '⚓ Ajak Ikut ke Kapal') + '</button>' : '')
             : (sedangBertamu ? '<button type="button" class="chip-tombol" data-aksi="tmPulangkan:1">👋 Antar Pulang</button>' : (!x.perjalananTemu && (!TEMAN.infoJarakTeman || TEMAN.infoJarakTeman(S, x).samaKota) ? '<button type="button" class="chip-tombol pilih" data-aksi="tmUndang:' + x.id + '">🏠 Undang ke Rumah</button>' : '')) +
               (!x.menikah && !x.menikahDenganId ? '<button type="button" class="chip-tombol pilih" data-aksi="tmSerumah:' + x.id + '">🏠 Ajak Living Together</button>' : '') +
               (!x.menikah && !x.menikahDenganId ? '<button type="button" class="chip-tombol' + (x.biayaiKos && x.biayaiKos.aktif ? ' aktif-on' : '') + '" data-aksi="tmBiayaiKos:' + x.id + '">' + (x.biayaiKos && x.biayaiKos.aktif ? '🏢 Biayai Kos ✓ (Stop)' : '🏢 Biayai Kosnya') + '</button>' : '')) +
+          (!x.menikah && !x.menikahDenganId && x.gender !== gPem
+            ? (x.simpanan || (S.kapalExpress && S.kapalExpress.simpanan && S.kapalExpress.simpanan.id === x.id)
+                ? '<button type="button" class="chip-tombol aktif-on" data-aksi="kapalExpress:lepasSimpanan">💋 Simpanan ✓ (Akhiri)</button>'
+                : '<button type="button" class="chip-tombol" style="border-color:#db2777;color:#be185d" data-aksi="jadiSimpananTeman:teman:' + x.id + '">💋 Jadikan Simpanan</button>')
+            : '') +
           '<button type="button" class="chip-tombol pilih" data-aksi="tmInteraksi:' + x.id + '|hubungi">💬 Hubungi</button>' +
           (function () {
             var jrkKnj = TEMAN.infoJarakTeman ? TEMAN.infoJarakTeman(S, x) : { samaKota: true, opsi: [] };
@@ -4370,7 +4376,7 @@
     var html = kepalaApp('Teman', daftar.length + ' kontak (' + jmlCwk + ' cewek · ' + jmlCwk2 + ' cowok)') + pesanApp() + godaHtml +
       '<div class="subapk-banner"><div><b>🤝 Tambah Teman Lewat APK Meet</b><small>Teman baru ditemukan & ditambahkan lewat aplikasi Meet di menu Chat.</small></div>' +
       '<button type="button" class="chip-tombol pilih" data-aksi="bukaChatSub:meet">Buka Meet ›</button></div>';
-    var smpAkt = (S.kapalExpress && S.kapalExpress.aktif && S.kapalExpress.simpanan) ? S.kapalExpress.simpanan : null;
+    var smpAkt = (S.kapalExpress && S.kapalExpress.simpanan) ? S.kapalExpress.simpanan : null;
     var tabTemanList = [
       ['semua', 'Semua (' + daftar.length + ')'],
       ['cewek', 'Cewek (' + jmlCwk + ')'],
@@ -4420,13 +4426,13 @@
       } else {
         html += '<div class="kartu-item" style="text-align:center;padding:14px;margin-bottom:8px">' +
           '<b>💋 Belum Ada Simpanan Aktif</b>' +
-          '<small>' + (S.kapalExpress && S.kapalExpress.aktif
-            ? 'Pilih lawan jenis dari Kru Kapal atau Kontak Teman (hubungan min. 55% atau pernah HB) untuk dijadikan simpanan di Kabin Kapal & Rumah Dinas (biaya hidup default Rp2.500.000/bln).'
-            : 'Fitur simpanan kapal aktif setelah kamu bekerja sebagai Nahkoda Kapal Express.') + '</small></div>';
+          '<small>' + ((S.kapalExpress && S.kapalExpress.aktif) || daftar.some(function (tm) { return tm && !tm.menikah && !tm.menikahDenganId; })
+            ? 'Pilih lawan jenis dari Kontak Teman atau Kru Kapal (hubungan min. 55% atau pernah HB) untuk dijadikan simpanan (biaya hidup default Rp2.500.000/bln).'
+            : 'Kenalan dengan lawan jenis di APK Meet atau lamar jadi Nahkoda Kapal Express dulu.') + '</small></div>';
       }
-      if (S.kapalExpress && S.kapalExpress.aktif && KP_T) {
+      if (KP_T) {
         var gPemSmp = (S.profil && S.profil.gender) || 'cowok';
-        var kruCalon = (KP_T.daftarKru ? KP_T.daftarKru(S) : []).filter(function (kr) {
+        var kruCalon = (S.kapalExpress && S.kapalExpress.aktif && KP_T.daftarKru ? KP_T.daftarKru(S) : []).filter(function (kr) {
           return kr.gender !== gPemSmp && !(smpAkt && smpAkt.tipe === 'krukapal' && smpAkt.id === kr.id);
         });
         var tmCalon = daftar.filter(function (tm) {
@@ -5921,7 +5927,7 @@
       var kAktKel = kotaAktifSekarang();
       var mobDiKotaKel = !!(S.mobil && !MOBIL.pikap(S) && (S.mobil.kotaLokasi || S.kota) === kAktKel);
       var kelDiKotaKel = kel.some(function (kl) {
-        var kKl = (kl.ldr && kl.ldr.aktif && kl.ldr.kotaId) ? kl.ldr.kotaId : S.kota;
+        var kKl = DIRI.kotaKeluarga ? DIRI.kotaKeluarga(S, kl) : ((kl.ldr && kl.ldr.aktif && kl.ldr.kotaId) ? kl.ldr.kotaId : (kl.kabId || S.kota));
         return kKl === kAktKel;
       });
       if (mobDiKotaKel && kelDiKotaKel) {
@@ -6109,9 +6115,17 @@
             if (isIpar || (kl.peran === 'serumah' && lawanJenisK)) {
               var hbKodeKl = (kl.temanId ? ('teman:' + kl.temanId) : ('ipar:' + kl.id));
               var bkkKl = DIRI.bisaKetemuKeluarga ? DIRI.bisaKetemuKeluarga(S, kl, false) : { ok: true };
+              var kotaKlInfo = DIRI.kotaKeluarga ? DIRI.kotaKeluarga(S, kl) : (kl.kabId || S.kota);
+              var nmKotaKl = (RUTE && RUTE.nama) ? RUTE.nama(kotaKlInfo) : kotaKlInfo;
+              var adaIstriDiDom = (S.keluarga || []).some(function (k) { return k && k.id !== kl.id && DIRI.adalahPasangan(k) && (!k.ldr || !k.ldr.aktif || k.ldr.kotaId === S.kota); });
+              var punyaSewaAkt = !!(kl.rumahSewa && kl.rumahSewa.kabId === kotaAktifSekarang() && (kl.rumahSewa.sampaiHari == null || (S.hari || 0) <= kl.rumahSewa.sampaiHari));
+              isiLipat += '<p class="catatan" style="margin:4px 0">📍 Lokasi: <b>' + (kl.ikutKapal ? '⚓ Ikut di Kapal' : (kl.rumahSewa ? '🏠 Rumah Sewa di ' + esc(nmKotaKl) : '🏠 Tinggal di ' + esc(nmKotaKl))) + '</b>' + (kl.simpanan ? ' · 💋 Simpanan' : '') + '</p>';
               isiLipat += (bkkKl.ok
                 ? '<div class="chip-baris" style="margin-top:6px"><button type="button" class="chip-tombol" data-aksi="momenMesra:ciuman|keluarga|' + kl.id + '">💋 Ciuman</button><button type="button" class="chip-tombol" data-aksi="momenMesra:foreplay|keluarga|' + kl.id + '">🔥 Foreplay</button><button type="button" class="chip-tombol pilih" data-aksi="hbTarget:1|' + hbKodeKl + '">HB Kondom</button><button type="button" class="chip-tombol" data-aksi="hbTarget:0|' + hbKodeKl + '">HB Tanpa</button>'
                 : '<p class="catatan" style="margin:6px 0">' + esc(bkkKl.alasan) + '</p><div class="chip-baris">') +
+                (kl.peran === 'serumah' && kl.temanId && !kl.simpanan ? '<button type="button" class="chip-tombol" style="border-color:#db2777;color:#be185d" data-aksi="jadiSimpananTeman:teman:' + kl.temanId + '">💋 Jadikan Simpanan</button>' : '') +
+                (S.kapalExpress && S.kapalExpress.aktif ? '<button type="button" class="chip-tombol' + (kl.ikutKapal ? ' aktif-on' : '') + '" data-aksi="toggleIkutKapal:' + kl.id + '">' + (kl.ikutKapal ? '⚓ Turunkan di Kota Ini' : '⚓ Ajak Ikut ke Kapal') + '</button>' : '') +
+                (kl.peran === 'serumah' && kotaAktifSekarang() === S.kota && adaIstriDiDom && !punyaSewaAkt ? '<button type="button" class="chip-tombol pilih" data-aksi="sewaRumahKel:' + kl.id + '">🏠 Sewakan Rumah (Rp1,5jt/bln)</button>' : '') +
                 (kl.gender === 'cewek' && gPemK === 'cowok' ? '<button type="button" class="chip-tombol pilih" data-aksi="ubahStatusKel:' + kl.id + '-istri">💍 Nikahi jadi Istri</button>' : (kl.gender === 'cowok' && gPemK === 'cewek' ? '<button type="button" class="chip-tombol pilih" data-aksi="ubahStatusKel:' + kl.id + '-suami">💍 Nikahi jadi Suami</button>' : '')) + '</div>';
             }
           }
@@ -7738,6 +7752,14 @@
     else if (nama === 'jadiSimpananTeman' && window.KK_KAPAL && window.KK_KAPAL.jadikanSimpanan) {
       var rJs = window.KK_KAPAL.jadikanSimpanan(S, nilai);
       hasilAksi(rJs && rJs.ok ? true : rJs, rJs && rJs.teks);
+    }
+    else if (nama === 'sewaRumahKel' && TEMAN && TEMAN.sewaRumahKeluarga) {
+      var rSrk = TEMAN.sewaRumahKeluarga(S, nilai);
+      hasilAksi(rSrk && rSrk.ok ? true : rSrk, rSrk && rSrk.teks);
+    }
+    else if (nama === 'toggleIkutKapal' && TEMAN && TEMAN.toggleIkutKapal) {
+      var rTik = TEMAN.toggleIkutKapal(S, nilai);
+      hasilAksi(rTik && rTik.ok ? true : rTik, rTik && rTik.teks);
     }
     else if (nama === 'tmCari') { app.tmCari = nilai === 'reset' ? '' : ($('in-tm-cari') ? $('in-tm-cari').value : ''); app.pesan = ''; }
     else if (nama === 'spPeriode') { var psp = nilai.split('|'), rsp2 = TRAVEL.aturSupir(S, psp[0], { periode: psp[1] }); hasilAksi(rsp2 && rsp2.ok ? true : rsp2, rsp2 && rsp2.teks); }
@@ -13036,8 +13058,8 @@
     var kotaFisikSekarang = (DIRI && DIRI.kabDi) ? DIRI.kabDi(S) : (S && S.kota);
     var kelDiRumah = main && S.keluarga ? S.keluarga.filter(function (kl) {
       if (kl.lokasi === 'kedai' || TEMAN.sedangKeluar(kl, S)) return false;
-      if (kl.ldr && kl.ldr.aktif) return kl.ldr.kotaId === kotaFisikSekarang; /* Tetap ada di rumahnya sendiri jika pemain di kota yg sama! */
-      return kotaFisikSekarang === S.kota;
+      var kKlR = (DIRI && DIRI.kotaKeluarga) ? DIRI.kotaKeluarga(S, kl) : ((kl.ldr && kl.ldr.aktif && kl.ldr.kotaId) ? kl.ldr.kotaId : (kl.kabId || S.kota));
+      return kKlR === kotaFisikSekarang;
     }).map(function (kl) {
       return { id: kl.id, temanId: kl.temanId || null, nama: kl.nama, peran: kl.peran, gender: kl.gender || 'cewek', pasangan: DIRI.adalahPasangan(kl), livingTogether: !!(kl.livingTogether || kl.peran === 'serumah' || kl.peran === 'teman_rumah'), hamil: !!(kl.hamil && kl.hamil.terdeteksi), usia: KAL.usia(S.hari, kl.tglLahir), tampilan: kl.tampilan || null };
     }) : [];

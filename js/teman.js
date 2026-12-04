@@ -878,7 +878,12 @@
         if (byLt !== true) return '🧳 ' + x.nama + ' tinggal di ' + jrkLt.namaNpc + ' & butuh ongkos pindahan ' + rp(ongPindah) + ' (uangnya belum cukup, saldo kamu juga belum cukup).';
       }
     }
-    x.kabId = kotaPemainAktif(S);
+    var kotaAktifLt = kotaPemainAktif(S) || S.kota || 'pontianak';
+    var domisiliLt = S.kota || 'pontianak';
+    var adaPasDomLt = (S.keluarga || []).some(function (k) {
+      return k && (k.peran === 'istri' || k.peran === 'suami' || k.peran === 'pasangan') && (!k.ldr || !k.ldr.aktif || k.ldr.kotaId === domisiliLt);
+    });
+    x.kabId = kotaAktifLt;
     x.perjalananTemu = null;
     x.biayaiKos = null;
     x.livingTogether = true;
@@ -888,12 +893,15 @@
     }
     S.keluarga = S.keluarga || [];
     var peranLt = sejenis ? 'teman_rumah' : 'serumah';
+    var perluSewaTerpisah = (kotaAktifLt === domisiliLt && adaPasDomLt && !sejenis);
     var klSudah = S.keluarga.filter(function (kl) {
       return kl && (kl.temanId === x.id || (kl.nama && kl.nama.toLowerCase() === x.nama.toLowerCase() && kl.gender === x.gender));
     })[0];
     if (klSudah) {
       klSudah.temanId = x.id;
       klSudah.livingTogether = true;
+      klSudah.kabId = kotaAktifLt;
+      klSudah.butuhSewaRumah = perluSewaTerpisah && !(klSudah.rumahSewa && klSudah.rumahSewa.kabId === domisiliLt);
       if (klSudah.peran !== 'istri' && klSudah.peran !== 'suami') klSudah.peran = peranLt;
       sinkronPartnerKeluarga(S, x, klSudah);
     } else {
@@ -901,6 +909,9 @@
         id: 'kl_lt_' + x.id,
         temanId: x.id,
         livingTogether: true,
+        simpanan: !!x.simpanan,
+        kabId: kotaAktifLt,
+        butuhSewaRumah: perluSewaTerpisah,
         nama: x.nama,
         gender: x.gender,
         tglLahir: x.tglLahir || '1998-01-01',
@@ -918,12 +929,61 @@
         sakit: null, hamil: x.hamil ? Object.assign({ terdeteksi: false, lahir: x.hamil.lahirPada || ((x.hamil.mulai || S.hari) + 270) }, x.hamil) : null, kuliah: null, lulus: [], gelar: '', kerja: null, sekolah: null, jajanHari: -1
       });
     }
+    var nmKotaLt = (g.KK_RUTE && g.KK_RUTE.nama) ? g.KK_RUTE.nama(kotaAktifLt) : kotaAktifLt;
     return {
       ok: true,
       teks: sejenis
-        ? '🏠 ' + x.nama + ' setuju tinggal serumah sebagai Teman Serumah (Roommate)! Sekarang dia hadir di rumahmu & tampil di menu Keluarga.'
-        : '🏠❤️ ' + x.nama + ' setuju Living Together (tinggal serumah) bersamamu! Sekarang dia tinggal di rumahmu & tampil di menu Keluarga.'
+        ? '🏠 ' + x.nama + ' setuju tinggal serumah sebagai Teman Serumah (Roommate) di ' + nmKotaLt + '!'
+        : perluSewaTerpisah
+          ? '🏠❤️ ' + x.nama + ' setuju Living Together di ' + nmKotaLt + '! Karena ada pasangan sah di rumah domisili, kamu bisa menyewakan rumah terpisah untuknya di menu Keluarga / Teman.'
+          : '🏠❤️ ' + x.nama + ' setuju Living Together bersamamu di ' + nmKotaLt + ' (bukan rumah domisili lain)!'
     };
+  }
+  function sewaRumahKeluarga(S, targetId) {
+    if (!S) return 'Data tidak valid.';
+    var kl = (S.keluarga || []).filter(function (k) { return k && (k.id === targetId || k.temanId === targetId); })[0];
+    if (!kl) return 'Penghuni tidak ditemukan.';
+    var kotaSkrg = kotaPemainAktif(S) || S.kota || 'pontianak';
+    var biaya = 1500000;
+    var by = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, biaya, 'Sewa Rumah Terpisah untuk ' + kl.nama, S._metodeBayar || 'bank') : false;
+    if (by !== true && !S._metodeBayar && g.KK_UANG && g.KK_UANG.bayarPilihan) by = g.KK_UANG.bayarPilihan(S, biaya, 'Sewa Rumah ' + kl.nama, 'dompet');
+    if (by !== true) return '⚠️ Saldo bank/dompet belum cukup untuk sewa rumah Rp1.500.000/bulan.';
+    kl.rumahSewa = { kabId: kotaSkrg, biayaBln: biaya, sampaiHari: (S.hari || 0) + 30 };
+    kl.kabId = kotaSkrg;
+    kl.ikutKapal = false;
+    kl.butuhSewaRumah = false;
+    kl.lokasi = 'rumah';
+    var x = kl.temanId ? cari(S, kl.temanId) : null;
+    if (x) { x.kabId = kotaSkrg; x.ikutKapal = false; }
+    var nmKota = (g.KK_RUTE && g.KK_RUTE.nama) ? g.KK_RUTE.nama(kotaSkrg) : kotaSkrg;
+    return { ok: true, teks: '🏠 Rumah terpisah di ' + nmKota + ' resmi disewa untuk ' + kl.nama + ' (Rp1.500.000/bln). Sekarang dia tinggal nyaman di sana!' };
+  }
+  function toggleIkutKapal(S, targetId) {
+    if (!S || !S.kapalExpress || !S.kapalExpress.aktif) return 'Kamu harus bekerja sebagai Nahkoda Kapal Express dulu untuk mengajak ikut kapal.';
+    var kl = (S.keluarga || []).filter(function (k) { return k && (k.id === targetId || k.temanId === targetId); })[0];
+    if (!kl) return 'Penghuni tidak ditemukan di daftar Keluarga.';
+    var x = kl.temanId ? cari(S, kl.temanId) : null;
+    var kotaSkrg = kotaPemainAktif(S) || S.kota || 'pontianak';
+    var nmKota = (g.KK_RUTE && g.KK_RUTE.nama) ? g.KK_RUTE.nama(kotaSkrg) : kotaSkrg;
+    if (kl.ikutKapal) {
+      var domisili = S.kota || 'pontianak';
+      var adaIstriDom = (S.keluarga || []).some(function (k) {
+        return k && k.id !== kl.id && (k.peran === 'istri' || k.peran === 'suami' || k.peran === 'pasangan') && (!k.ldr || !k.ldr.aktif || k.ldr.kotaId === domisili);
+      });
+      var punyaSewa = !!(kl.rumahSewa && kl.rumahSewa.kabId === kotaSkrg && (kl.rumahSewa.sampaiHari == null || (S.hari || 0) <= kl.rumahSewa.sampaiHari));
+      if (kotaSkrg === domisili && adaIstriDom && kl.peran === 'serumah' && !punyaSewa) {
+        kl.butuhSewaRumah = true;
+        return '🏠 Di kota domisili ada pasangan sahmu! Sewakan rumah terpisah dulu untuk ' + kl.nama + ' sebelum dia turun di ' + nmKota + '.';
+      }
+      kl.ikutKapal = false;
+      kl.kabId = kotaSkrg;
+      kl.lokasi = 'rumah';
+      if (x) { x.ikutKapal = false; x.kabId = kotaSkrg; }
+      return { ok: true, teks: '🏠 ' + kl.nama + ' turun dari kapal dan tinggal di ' + (punyaSewa ? 'rumah sewanya' : 'rumah') + ' di ' + nmKota + '.' };
+    }
+    kl.ikutKapal = true;
+    if (x) x.ikutKapal = true;
+    return { ok: true, teks: '⚓ ' + kl.nama + ' ikut naik kapal bersamamu! Jika kapal tiba di kota tempat tinggalnya (selain domisili), dia akan otomatis kembali ke rumah.' };
   }
   function hentiLivingTogether(S, id) {
     var x = cari(S, id);
@@ -2174,5 +2234,6 @@
     statusNikahLabel: statusNikahLabel, labelHbSkill: labelHbSkill, labelKepuasan: labelKepuasan, hitungKepuasanHb: hitungKepuasanHb,
     ajakLivingTogether: ajakLivingTogether, hentiLivingTogether: hentiLivingTogether,
     cari: cari, siap: siap, tolakHb: tolakHb, resetTolak: resetTolak, izinKerja: izinKerja, kirimPulang: kirimPulang, konfrontasi: konfrontasi, jalan: jalan, cekPulang: cekPulang,
-    sedangKeluar: sedangKeluar, alasanTeks: alasanTeks, syaratHb: syaratHb, hubunganKl: hubunganKl, rp: rp };
+    sedangKeluar: sedangKeluar, alasanTeks: alasanTeks, syaratHb: syaratHb, hubunganKl: hubunganKl, rp: rp,
+    sewaRumahKeluarga: sewaRumahKeluarga, toggleIkutKapal: toggleIkutKapal };
 })(window);

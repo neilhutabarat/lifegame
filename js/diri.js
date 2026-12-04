@@ -985,8 +985,7 @@
         if (kl.peran === 'istri' || (kl.peran === 'pasangan' && kl.gender === 'cewek')) kl.hb = Math.max(kl.hb, 51);
         /* 1) Ajakan HB ke PEMAIN hanya boleh dari pasangan / serumah LAWAN JENIS yg tidak LDR & pemain benar-benar di rumah domisili (bukan beda kota / bukan di mess)! */
         var sedangMessJ = !!(g.KK_KAPAL && ((g.KK_KAPAL.sedangDiMess && g.KK_KAPAL.sedangDiMess(S)) || (g.KK_KAPAL.sedangBertugas && g.KK_KAPAL.sedangBertugas(S)))); /* P303: bertugas di kapal juga tidak ketemu muka */
-        var kabDomJ = (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId) || S.kota;
-        var diKotaRumahJ = !sedangMessJ && (!kabDomJ || kabDi(S) === kabDomJ);
+        var diKotaRumahJ = !sedangMessJ && (kabDi(S) === kotaKeluarga(S, kl));
         if (diKotaRumahJ && kl.gender !== gPemJ && (adalahPasangan(kl) || adalahSerumah(kl)) && !(kl.ldr && kl.ldr.aktif) && d.posisi === 'kos' && (S.menit % 1440) >= 1200 && kl.lokasi !== 'kedai' && !kl.sakit && !(kl.keluar && (S.hari * 24 + Math.floor(S.menit / 60)) < kl.keluar.sampai) && !d.sakit && kl.hb >= 65 && S.ajakanHbHari !== S.hari) {
           S.ajakanHbHari = S.hari;
           S.ajakanHbPasanganId = kl.id;
@@ -5389,7 +5388,7 @@
     var nmKotaDom = _namaKotaLdr(S, S.kota || 'pontianak');
     if (!S.keluarga || !S.keluarga.length) return 'Belum ada anggota keluarga untuk diajak jalan-jalan.';
     var kelDiSini = S.keluarga.filter(function (kl) {
-      var kKl = (kl.ldr && kl.ldr.aktif && kl.ldr.kotaId) ? kl.ldr.kotaId : (S.kota || 'pontianak');
+      var kKl = kotaKeluarga(S, kl);
       return kKl === kotaPem;
     });
     if (!kelDiSini.length) {
@@ -6123,17 +6122,27 @@
     return (R && R.kota && R.kota[kotaId] && R.kota[kotaId].pulau) || '';
   }
   /* P288: Cek apakah anggota keluarga / pasangan benar-benar berada di depan muka (serumah & satu kota, NO teleport jarak jauh!) */
+  function kotaKeluarga(S, kl) {
+    if (!S || !kl) return (S && S.kota) || 'pontianak';
+    if (kl.ikutKapal && S.kapalExpress && S.kapalExpress.aktif) return kabDi(S) || S.kota || 'pontianak';
+    if (kl.ldr && kl.ldr.aktif && kl.ldr.kotaId) return kl.ldr.kotaId;
+    if (kl.rumahSewa && kl.rumahSewa.kabId && (kl.rumahSewa.sampaiHari == null || (S.hari || 0) <= kl.rumahSewa.sampaiHari)) return kl.rumahSewa.kabId;
+    if (kl.kabId) return kl.kabId;
+    return S.kota || 'pontianak';
+  }
   function bisaKetemuKeluarga(S, kl, diHotel) {
     if (!S || !kl) return { ok: false, alasan: 'Karakter tidak ditemukan.' };
     var kotaPem = kabDi(S) || S.kota || 'pontianak';
-    var kotaKl = (kl.ldr && kl.ldr.aktif && kl.ldr.kotaId) ? kl.ldr.kotaId : (S.kota || 'pontianak');
+    var kotaKl = kotaKeluarga(S, kl);
     if (kl.ldr && kl.ldr.aktif && kl.ldr.menyusulSampai && (S.hari || 0) < kl.ldr.menyusulSampai) {
       return { ok: false, alasan: '🛫 ' + kl.nama + ' sedang dalam perjalanan menyusulmu. Belum bisa ketemu langsung!' };
     }
     if (kotaPem !== kotaKl) {
       return { ok: false, alasan: '📍 ' + kl.nama + ' sedang berada di ' + _namaKotaLdr(S, kotaKl) + ', sedangkan kamu di ' + _namaKotaLdr(S, kotaPem) + '. Harus ketemu langsung — tidak bisa ciuman/foreplay/HB jarak jauh!' };
     }
-    if (!diHotel && S.diri && S.diri.posisi !== 'kos') {
+    var diRumahSewa = !!(kl.rumahSewa && kl.rumahSewa.kabId === kotaPem && (kl.rumahSewa.sampaiHari == null || (S.hari || 0) <= kl.rumahSewa.sampaiHari));
+    var diKotaLuar = !!(kl.kabId && kl.kabId === kotaPem && kotaPem !== (S.kota || 'pontianak'));
+    if (!diHotel && S.diri && S.diri.posisi !== 'kos' && !kl.ikutKapal && !diRumahSewa && !diKotaLuar) {
       return { ok: false, alasan: '🏠 Kamu belum di rumah (' + kl.nama + ' ada di rumah). Pulang ke rumah dulu agar ketemu langsung!' };
     }
     if (!diHotel && kl.lokasi === 'kedai') {
@@ -6552,7 +6561,7 @@
     var kotaPem = kabDi(S) || S.kota || 'pontianak';
     var ps = daftarPasangan(S).filter(function (p) {
       if (p.sakit) return false;
-      var kPs = (p.ldr && p.ldr.aktif && p.ldr.kotaId) ? p.ldr.kotaId : (S.kota || 'pontianak');
+      var kPs = kotaKeluarga(S, p);
       return kPs === kotaPem;
     })[0];
     if (!ps) {
@@ -6797,7 +6806,7 @@
     beliPulsa: beliPulsa, beliKuota: beliKuota, toggleWifiRumah: toggleWifiRumah, infoStorageHp: infoStorageHp,
     beliGadget: beliGadget, pakaiHp: pakaiHp, nilaiJualGadget: nilaiJualGadget, jualGadget: jualGadget, instalApk: instalApk, hapusApk: hapusApk, mainGameHp: mainGameHp,
     adalahPasangan: adalahPasangan, adalahIpar: adalahIpar, adalahSerumah: adalahSerumah, daftarPasangan: daftarPasangan, pasanganAktif: pasanganAktif, labelPeran: labelPeran,
-    ajukanCerai: ajukanCerai, perbaikiHubunganCerai: perbaikiHubunganCerai, sewaPengacaraCerai: sewaPengacaraCerai, rujukPasangan: rujukPasangan, selesaikanCeraiResmi: selesaikanCeraiResmi, cekCeraiHarian: cekCeraiHarian, bisaKetemuKeluarga: bisaKetemuKeluarga, aturLdrPasangan: aturLdrPasangan, cekLdrHarian: cekLdrHarian, tuduhPasanganSelingkuh: tuduhPasanganSelingkuh,
+    ajukanCerai: ajukanCerai, perbaikiHubunganCerai: perbaikiHubunganCerai, sewaPengacaraCerai: sewaPengacaraCerai, rujukPasangan: rujukPasangan, selesaikanCeraiResmi: selesaikanCeraiResmi, cekCeraiHarian: cekCeraiHarian, kotaKeluarga: kotaKeluarga, bisaKetemuKeluarga: bisaKetemuKeluarga, aturLdrPasangan: aturLdrPasangan, cekLdrHarian: cekLdrHarian, tuduhPasanganSelingkuh: tuduhPasanganSelingkuh,
     infoKehamilan: infoKehamilan, ALASAN_IZIN_PEMAIN: ALASAN_IZIN_PEMAIN, cekIzinSesiAktif: cekIzinSesiAktif, pakaiIzinSesi: pakaiIzinSesi, bukaPertanyaanIzinHb: bukaPertanyaanIzinHb, putuskanIzinHb: putuskanIzinHb, mintaIzinHbGrup: mintaIzinHbGrup, KARIR_USUL_ISTRI: KARIR_USUL_ISTRI, ajukanUsulKerjaIstri: ajukanUsulKerjaIstri, responUsulKerjaIstri: responUsulKerjaIstri, putusKontrakKerjaIstri: putusKontrakKerjaIstri, responGodaanSerumah: responGodaanSerumah, TUJUAN_JALAN_ISTRI: TUJUAN_JALAN_ISTRI, jalanBarengIstri: jalanBarengIstri,
     kunjungiAnakTerpisah: kunjungiAnakTerpisah, bayarNafkahAnak: bayarNafkahAnak, jalankanHukumanPenjara: jalankanHukumanPenjara,
     bayarNafkah: bayarNafkah, sisaHariNafkah: sisaHariNafkah, bayarCicilanHadiah: bayarCicilanHadiah, bayarKebutuhanKeluarga: bayarKebutuhanKeluarga, JALAN_KELUARGA: JALAN_KELUARGA, jalanKeluarga: jalanKeluarga, KATALOG_HADIAH: KATALOG_HADIAH, belikanHadiah: belikanHadiah, pinjamPasangan: pinjamPasangan, bayarUtangPasangan: bayarUtangPasangan, mintaBantuanPasangan: mintaBantuanPasangan, aturAktivitasKeluarga: aturAktivitasKeluarga, PENGINAPAN_LUAR: PENGINAPAN_LUAR, menginapLuar: menginapLuar,

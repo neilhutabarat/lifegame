@@ -98,26 +98,34 @@
     });
   }
 
-  /* P316: Simpanan di Kapal / Rumah Dinas (lawan jenis, biaya hidup ditanggung Rp2,5jt/bln, mengerti jika bawa pasangan sah!) */
+  /* P316: Simpanan di Kapal / Rumah Dinas / Kota Singgah (lawan jenis, biaya hidup ditanggung Rp2,5jt/bln, mengerti jika bawa pasangan sah!) */
   function jadikanSimpanan(S, kode) {
     var K = siapkan(S);
-    if (!K.aktif) return 'Lamar jadi Nahkoda dulu.';
     var gPem = (S.profil && S.profil.gender) || 'cowok';
     var src = null, tipe = '', asalKota = '';
     var kd = String(kode || '');
     if (kd.indexOf('krukapal:') === 0) {
+      if (!K.aktif) return 'Lamar jadi Nahkoda dulu untuk menjadikan kru kapal sebagai simpanan.';
       src = kruPartner(S, kd.slice(9));
       tipe = 'krukapal';
       asalKota = 'Kru Kapal';
     } else if (kd.indexOf('teman:') === 0 && g.KK_TEMAN && g.KK_TEMAN.cari) {
       src = g.KK_TEMAN.cari(S, kd.slice(6));
       tipe = 'teman';
-      asalKota = (src && src.kotaNama) || 'Kota Singgah';
+      asalKota = (src && (src.kotaNama || src.kabId)) || 'Kota Singgah';
     }
     if (!src) return 'Karakter tidak ditemukan.';
     if (src.gender === gPem) return 'Simpanan hanya bisa dari lawan jenis.';
     if ((src.hubungan || 0) < 55 && (src.pernahHb || 0) < 1) {
-      return 'Dekati ' + src.nama + ' dulu (Hubungan minimal 55% atau sudah pernah HB) sebelum mengajaknya jadi simpanan di kapal.';
+      return 'Dekati ' + src.nama + ' dulu (Hubungan minimal 55% atau sudah pernah HB) sebelum mengajaknya jadi simpanan.';
+    }
+    src.simpanan = true;
+    if (Array.isArray(S.keluarga)) {
+      S.keluarga.forEach(function (kl) {
+        if (kl && (kl.temanId === src.id || (kl.nama && src.nama && kl.nama.toLowerCase() === src.nama.toLowerCase() && kl.gender === src.gender))) {
+          kl.simpanan = true;
+        }
+      });
     }
     var tNowSmp = (g.KK_KAL && g.KK_KAL.tgl) ? g.KK_KAL.tgl(S.hari || 18500) : { y: 2020, m: 1, d: 1 };
     K.simpanan = {
@@ -147,7 +155,14 @@
     var K = siapkan(S);
     if (!K.simpanan) return 'Kamu tidak memiliki simpanan aktif di kapal.';
     var nm = K.simpanan.nama;
+    var spId = K.simpanan.id;
     K.simpanan = null;
+    if (Array.isArray(S.teman)) {
+      S.teman.forEach(function (t) { if (t && (t.id === spId || t.nama === nm)) t.simpanan = false; });
+    }
+    if (Array.isArray(S.keluarga)) {
+      S.keluarga.forEach(function (kl) { if (kl && (kl.temanId === spId || kl.nama === nm)) kl.simpanan = false; });
+    }
     return { ok: true, teks: '👋 Hubungan simpanan dengan ' + nm + ' diakhiri baik-baik. Biaya hidup bulanan dihentikan.' };
   }
 
@@ -1281,6 +1296,36 @@
       K.tripHariIni = (K.hariTripHitung === hBrgTrip ? (K.tripHariIni || 0) : 0) + 1;
       K.hariTripHitung = hBrgTrip;
       K.pelabuhanDi = tr.tujuanId;
+      /* P328: Penumpang Living Together / Simpanan yang ikut kapal: turun otomatis di kota tempat tinggalnya (bukan domisili), atau minta sewa rumah jika di domisili & ada istri */
+      var pelLabuh = g.KK_MARITIM && g.KK_MARITIM.PELABUHAN && g.KK_MARITIM.PELABUHAN[tr.tujuanId];
+      var kotaLabuh = pelLabuh && pelLabuh.kabId;
+      if (kotaLabuh && Array.isArray(S.keluarga)) {
+        var domisiliKp = S.kota || 'pontianak';
+        var adaIstriKp = S.keluarga.some(function (k) {
+          return k && (k.peran === 'istri' || k.peran === 'suami' || k.peran === 'pasangan') && (!k.ldr || !k.ldr.aktif || k.ldr.kotaId === domisiliKp);
+        });
+        S.keluarga.forEach(function (kl) {
+          if (!kl || !kl.ikutKapal) return;
+          var tmLink = (kl.temanId && g.KK_TEMAN && g.KK_TEMAN.cari) ? g.KK_TEMAN.cari(S, kl.temanId) : null;
+          if (kl.kabId && kl.kabId === kotaLabuh && kotaLabuh !== domisiliKp) {
+            kl.ikutKapal = false;
+            kl.lokasi = 'rumah';
+            if (tmLink) tmLink.ikutKapal = false;
+            kabar.push('🏠 ' + kl.nama + ' turun dari kapal dan kembali tinggal di rumah di ' + (pelLabuh.kota || kotaLabuh) + '.');
+          } else if (kotaLabuh === domisiliKp && adaIstriKp && (kl.peran === 'serumah' || kl.simpanan)) {
+            var punyaSewaKp = !!(kl.rumahSewa && kl.rumahSewa.kabId === domisiliKp && (kl.rumahSewa.sampaiHari == null || (S.hari || 0) <= kl.rumahSewa.sampaiHari));
+            if (punyaSewaKp) {
+              kl.ikutKapal = false;
+              kl.lokasi = 'rumah';
+              if (tmLink) tmLink.ikutKapal = false;
+              kabar.push('🏠 ' + kl.nama + ' turun dari kapal dan tinggal di rumah sewanya di ' + (pelLabuh.kota || domisiliKp) + '.');
+            } else {
+              kl.butuhSewaRumah = true;
+              kabar.push('💬 ' + kl.nama + ' tetap di kapal dulu — karena di domisili ada istrimu, sewakan rumah terpisah untuknya di menu Keluarga.');
+            }
+          }
+        });
+      }
       var isTransitTrip = (tr.etapeIdx != null && (tr.totalEtape || 1) > 1);
       var ruteSelesaiPenuh = false;
       if (isTransitTrip) {
