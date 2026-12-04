@@ -276,7 +276,8 @@
   function wargaSekitar(S, paksa) {
     if (!S) return [];
     var jamSlot = (S.hari || 0) * 24 + Math.floor(((S.menit || 480) % 1440) / 60);
-    var lokKey = (S.ojek && S.ojek.lokasi && S.ojek.lokasi.desa) || S.kota || 'kota';
+    var lokNowN = (g.KK_OJEK && g.KK_OJEK.lokasiSekarang) ? g.KK_OJEK.lokasiSekarang(S) : null;
+    var lokKey = (lokNowN && lokNowN.desa) || (S.ojek && S.ojek.lokasi && S.ojek.lokasi.desa) || S.kota || 'kota';
     var kunci = jamSlot + '|' + lokKey;
     if (!paksa && S._wargaSekitar && S._wargaSekitar.kunci === kunci && S._wargaSekitar.list && S._wargaSekitar.list.length) {
       return S._wargaSekitar.list;
@@ -1102,7 +1103,7 @@
       return { ok: true, teks: '🚫 Kamu menolak godaan ' + gd.nama + ' dengan tegas.' };
     }
     var thnL = (g.KK_KAL ? g.KK_KAL.tgl(S.hari || 0).y : 2020) - gd.usia;
-    var kotaSkrg = (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId) || S.kota || 'jakarta';
+    var kotaSkrg = (g.KK_DIRI && g.KK_DIRI.kabDi && g.KK_DIRI.kabDi(S)) || (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId) || S.kota || 'jakarta';
     S.teman = S.teman || [];
     var tm = S.teman.filter(function (t) { return t.nama === gd.nama && t.gender === 'cowok'; })[0];
     if (!tm) {

@@ -5918,12 +5918,20 @@
       } else {
         html += '<p class="catatan">Belum punya pasangan. Tambah pasangan di tab <b>Tambah & WA</b> atau nikahi pacar di menu <b>Teman</b>.</p>';
       }
-      if (S.mobil && !MOBIL.pikap(S) && kel.length) {
+      var kAktKel = kotaAktifSekarang();
+      var mobDiKotaKel = !!(S.mobil && !MOBIL.pikap(S) && (S.mobil.kotaLokasi || S.kota) === kAktKel);
+      var kelDiKotaKel = kel.some(function (kl) {
+        var kKl = (kl.ldr && kl.ldr.aktif && kl.ldr.kotaId) ? kl.ldr.kotaId : S.kota;
+        return kKl === kAktKel;
+      });
+      if (mobDiKotaKel && kelDiKotaKel) {
         html += '<h3 class="subjudul">🚗 Jalan-jalan Keluarga (' + esc(S.mobil.nama) + ')</h3><ul class="daftar belanja">' +
           (DIRI.JALAN_KELUARGA || []).map(function (jk) {
             return '<li><span><b>' + esc(jk.nama) + '</b><small>' + jk.km + ' km · ' + jk.jam + ' jam · Bahagia +' + jk.bahagia + '%</small><small class="harga">' + rupiah(jk.biaya) + '</small></span>' +
               '<span><button type="button" class="chip-tombol pilih" data-aksi="jalanKel:' + jk.id + '">Berangkat</button></span></li>';
           }).join('') + '</ul>';
+      } else if (kel.length && kAktKel !== S.kota) {
+        html += '<p class="catatan" style="margin:6px 0">📍 Kamu sedang berada di <b>' + esc(RUTE && RUTE.nama ? RUTE.nama(kAktKel) : kAktKel) + '</b>, sedangkan keluarga & rumah utamamu di <b>' + esc(RUTE && RUTE.nama ? RUTE.nama(S.kota) : 'domisili') + '</b>. Jalan-jalan bareng keluarga tersedia saat kamu pulang.</p>';
       }
       if (S.cicilanHadiah && S.cicilanHadiah.length) {
         var blnNextK = KAL.tgl(S.hari).y * 12 + KAL.tgl(S.hari).m + 1;
@@ -5979,13 +5987,16 @@
                 '<button type="button" class="chip-tombol pilih" data-aksi="hbTarget:1|' + ps.id + '">HB Kondom (' + (ks.kondom || 0) + ')</button>' +
                 '<button type="button" class="chip-tombol" data-aksi="hbTarget:0|' + ps.id + '">HB Tanpa Kondom</button>' +
                 (ps.gender === 'cewek' ? '<button type="button" class="chip-tombol pilih" style="background:#9d174d;color:#fff" data-aksi="bukaIstriPriaHb:' + ps.id + '">🔥 Istri HB dgn Pria Lain</button>' : '') +
-                '<button type="button" class="chip-tombol" data-app="apotek">Beli KB</button></div>'
-              : '<p class="catatan" style="margin:6px 0 0">' + esc(bkkPs.alasan) + '</p>') +
-            '<details class="kartu-lipat" style="margin-top:6px"><summary>🚗 Jalan-Jalan Bareng (Motor / Mobil Pribadi)</summary><div class="chip-baris" style="margin-top:4px">' +
-            (DIRI.TUJUAN_JALAN_ISTRI || []).map(function (tj) {
-              return '<button type="button" class="chip-tombol" data-aksi="jalanIstri:' + tj.id + '|motor">🏍️ ' + esc(tj.nama) + '</button>' +
-                (S.mobil ? '<button type="button" class="chip-tombol pilih" data-aksi="jalanIstri:' + tj.id + '|mobil">🚗 ' + esc(tj.nama) + '</button>' : '');
-            }).join('') + '</div></details>';
+                '<button type="button" class="chip-tombol" data-app="apotek">Beli KB</button></div>' +
+                '<details class="kartu-lipat" style="margin-top:6px"><summary>🚗 Jalan-Jalan Bareng (Motor / Mobil Pribadi)</summary><div class="chip-baris" style="margin-top:4px">' +
+                (DIRI.TUJUAN_JALAN_ISTRI || []).map(function (tj) {
+                  var kAktJ = kotaAktifSekarang();
+                  var adaMotJ = !!(S.motor && (S.motor.kotaLokasi || S.kota) === kAktJ);
+                  var adaMobJ = !!(S.mobil && (S.mobil.kotaLokasi || S.kota) === kAktJ);
+                  return (adaMotJ ? '<button type="button" class="chip-tombol" data-aksi="jalanIstri:' + tj.id + '|motor">🏍️ ' + esc(tj.nama) + '</button>' : '') +
+                    (adaMobJ ? '<button type="button" class="chip-tombol pilih" data-aksi="jalanIstri:' + tj.id + '|mobil">🚗 ' + esc(tj.nama) + '</button>' : '');
+                }).join('') + '</div></details>'
+              : '<p class="catatan" style="margin:6px 0 0">' + esc(bkkPs.alasan) + '</p>');
             var izSesiAkt = (DIRI.cekIzinSesiAktif && DIRI.cekIzinSesiAktif(S, ps)) || null;
             var rwyIz = (ps.riwayatIzin && ps.riwayatIzin[0]) ? ps.riwayatIzin[0] : null;
             html += '<details class="kartu-lipat" style="margin-top:6px"><summary>💬 Izin Pasangan (1× Pakai + Alasan · HB Orang Lain, Grup, Cowok, Tukar Pasangan)</summary>' +
@@ -7169,7 +7180,7 @@
     else if (nama === 'karierTab') { app.karierTab = nilai; app.pesan = ''; }
     else if (nama === 'gantiBanMerek') { var pbm4 = nilai.split('|'), rbm4 = HIDUP.gantiBanMerek(S, pbm4[0], pbm4[1]); hasilAksi(rbm4 && rbm4.ok ? true : rbm4, rbm4 && rbm4.ok ? rbm4.teks : ''); }
     else if (nama === 'tambalBan') { var rtb4 = HIDUP.tambalBan(S, nilai); if (rtb4 && rtb4.ok) { mulaiAktAnim({ jenis: 'bengkel', mobil: nilai === 'mobil', judul: '🔧 Tambal Ban Kendaraan', sub: rtb4.teks, menit: rtb4.menit || 20, pesanAkhir: rtb4.teks }); return; } else hasilAksi(rtb4); }
-    else if (nama === 'cuciSteam') { var rcs4 = HIDUP.cuciSteam(S, nilai); if (rcs4 && rcs4.ok) { mulaiAktAnim({ jenis: 'bengkel', mobil: nilai === 'mobil', judul: '🚿 Cuci Steam Kendaraan', sub: rcs4.teks, menit: rcs4.menit || 25, pesanAkhir: rcs4.teks }); return; } else hasilAksi(rcs4); }
+    else if (nama === 'cuciSteam') { var eCs = cekKendDiKotaIni(nilai === 'mobil' ? 'mobil' : 'motor'); if (eCs) { hasilAksi(eCs); return; } var rcs4 = HIDUP.cuciSteam(S, nilai); if (rcs4 && rcs4.ok) { mulaiAktAnim({ jenis: 'bengkel', mobil: nilai === 'mobil', judul: '🚿 Cuci Steam Kendaraan', sub: rcs4.teks, menit: rcs4.menit || 25, pesanAkhir: rcs4.teks }); return; } else hasilAksi(rcs4); }
     else if (nama === 'beliPakaian') { var rbp4 = HIDUP.beliPakaian(S, nilai); hasilAksi(rbp4 && rbp4.ok ? true : rbp4, rbp4 && rbp4.ok ? rbp4.teks : ''); }
     else if (nama === 'pakaiBaju') { var rpb4 = HIDUP.pakaiBaju(S, nilai); hasilAksi(rpb4 && rpb4.ok ? true : rpb4, rpb4 && rpb4.ok ? rpb4.teks : ''); }
     else if (nama === 'beliAksDrv') { var rba4 = HIDUP.beliAksDriver(S, nilai); hasilAksi(rba4 && rba4.ok ? true : rba4, rba4 && rba4.ok ? rba4.teks : ''); }
@@ -7506,12 +7517,12 @@
       } else hasilAksi(rmk);
     }
     else if (nama === 'bbmPilih') { app.bbmPilih = nilai; app.pesan = ''; }
-    else if (nama === 'bensin') { var pb = nilai.split('-'), rb = MOTOR.isiBensin(S, pb[0], pb[1]); hasilAksi(rb && rb.ok ? true : rb, rb && rb.ok ? 'Isi ' + N.bbm.nama[rb.jenis] + ' ' + rb.liter.toFixed(1).replace('.', ',') + ' liter, ' + rupiah(rb.biaya) + '.' + (rb.ngelitik ? ' Mesin mulai ngelitik karena bensin di bawah anjuran.' : '') : ''); }
-    else if (nama === 'oli') hasilAksi(MOTOR.rawat(S, 'oli'), 'Oli sudah diganti.');
-    else if (nama === 'servis') hasilAksi(MOTOR.rawat(S, 'servis'), 'Motor sudah diservis.');
-    else if (nama === 'banMotor') { var rbm = MOTOR.gantiBan(S); hasilAksi(rbm && rbm.ok ? true : rbm, rbm && rbm.teks); }
-    else if (nama === 'banMobil') { var rbc = MOBIL.gantiBan(S); hasilAksi(rbc && rbc.ok ? true : rbc, rbc && rbc.teks); }
-    else if (nama === 'aks') hasilAksi(MOTOR.beliAks(S, nilai), 'Perlengkapan sudah terpasang.');
+    else if (nama === 'bensin') { var eBmt = cekKendDiKotaIni('motor'); if (eBmt) { hasilAksi(eBmt); return; } var pb = nilai.split('-'), rb = MOTOR.isiBensin(S, pb[0], pb[1]); hasilAksi(rb && rb.ok ? true : rb, rb && rb.ok ? 'Isi ' + N.bbm.nama[rb.jenis] + ' ' + rb.liter.toFixed(1).replace('.', ',') + ' liter, ' + rupiah(rb.biaya) + '.' + (rb.ngelitik ? ' Mesin mulai ngelitik karena bensin di bawah anjuran.' : '') : ''); }
+    else if (nama === 'oli') { var eOli = cekKendDiKotaIni('motor'); if (eOli) { hasilAksi(eOli); return; } hasilAksi(MOTOR.rawat(S, 'oli'), 'Oli sudah diganti.'); }
+    else if (nama === 'servis') { var eSmt = cekKendDiKotaIni('motor'); if (eSmt) { hasilAksi(eSmt); return; } hasilAksi(MOTOR.rawat(S, 'servis'), 'Motor sudah diservis.'); }
+    else if (nama === 'banMotor') { var eBm2 = cekKendDiKotaIni('motor'); if (eBm2) { hasilAksi(eBm2); return; } var rbm = MOTOR.gantiBan(S); hasilAksi(rbm && rbm.ok ? true : rbm, rbm && rbm.teks); }
+    else if (nama === 'banMobil') { var eBc2 = cekKendDiKotaIni('mobil'); if (eBc2) { hasilAksi(eBc2); return; } var rbc = MOBIL.gantiBan(S); hasilAksi(rbc && rbc.ok ? true : rbc, rbc && rbc.teks); }
+    else if (nama === 'aks') { var eAks = cekKendDiKotaIni('motor'); if (eAks) { hasilAksi(eAks); return; } hasilAksi(MOTOR.beliAks(S, nilai), 'Perlengkapan sudah terpasang.'); }
     else if (nama === 'pajakMotor') hasilAksi(MOTOR.bayarPajak(S), 'Pajak motor lunas setahun.');
     else if (nama === 'daftarOjol') hasilAksi(ANTAR.daftar(S, nilai), 'Pendaftaran dikirim. Verifikasi sekitar 3 hari.');
     else if (nama === 'putusOjol') hasilAksi(ANTAR.putus(S, nilai), 'Kerjasama mitra pesan-antar resmi diputus.');
@@ -9492,9 +9503,15 @@
   var _pilihNarik = { mode: 'motor', pid: 'gojek', travel: false };
   function bukaPilihKendaraanNarik(mode, pidOpt, untukTravel) {
     var isCar = mode === 'mobil';
+    var kAktPn = kotaAktifSekarang();
     var listKend = isCar
-      ? (S.armadaMobil || (S.mobil ? [S.mobil] : [])).map(function (m, i) { return { u: m, i: i }; }).filter(function (x) { return x.u && x.u.bentuk !== 'pikap'; })
-      : (S.armadaMotor || (S.motor ? [S.motor] : [])).map(function (m, i) { return { u: m, i: i }; }).filter(function (x) { return !!x.u; });
+      ? (S.armadaMobil || (S.mobil ? [S.mobil] : [])).map(function (m, i) { return { u: m, i: i }; }).filter(function (x) { return x.u && x.u.bentuk !== 'pikap' && (x.u.kotaLokasi || S.kota) === kAktPn; })
+      : (S.armadaMotor || (S.motor ? [S.motor] : [])).map(function (m, i) { return { u: m, i: i }; }).filter(function (x) { return !!x.u && (x.u.kotaLokasi || S.kota) === kAktPn; });
+    if (!listKend.length) {
+      var nmKAktPn = (RUTE && RUTE.nama) ? RUTE.nama(kAktPn) : kAktPn;
+      var msgNoK = '🚫 Kamu belum punya ' + (isCar ? 'mobil penumpang' : 'motor') + ' di ' + nmKAktPn + '. Beli kendaraan di Dealer ' + nmKAktPn + ' dulu!';
+      toast(msgNoK, 3400); app.pesan = msgNoK; app.salah = true; return bukaHP(untukTravel ? 'travel' : 'driver');
+    }
     var idxAkt = isCar ? (S.mobilAktif || 0) : (S.motorAktif || 0);
     var platOpsi = isCar
       ? [{ id: 'gojek', nama: 'GoCar', akt: !!(OJEK.aktifCar && OJEK.aktifCar(S, 'gojek')) }, { id: 'grab', nama: 'GrabCar', akt: !!(OJEK.aktifCar && OJEK.aktifCar(S, 'grab')) }]
@@ -10574,8 +10591,9 @@
     var wBaju = HIDUP ? HIDUP.warnaBajuAktif(S) : null;
     var d = S.diri || {};
     var diKos = d.posisi === 'kos';
-    var bisaCar = MOBIL.siapPakai(S) && !MOBIL.pikap(S);
-    var bisaMtr = MOTOR.siapPakai(S) && N.ojol.platform.some(function (p) { return OJEK.aktif(S, p.id); });
+    var kAktKar = kotaAktifSekarang();
+    var bisaCar = MOBIL.siapPakai(S) && !MOBIL.pikap(S) && (S.armadaMobil || (S.mobil ? [S.mobil] : [])).some(function (m) { return m && m.bentuk !== 'pikap' && (m.kotaLokasi || S.kota) === kAktKar; });
+    var bisaMtr = MOTOR.siapPakai(S) && (S.armadaMotor || (S.motor ? [S.motor] : [])).some(function (m) { return m && (m.kotaLokasi || S.kota) === kAktKar; }) && N.ojol.platform.some(function (p) { return OJEK.aktif(S, p.id); });
     var km = DIRI.infoKamarMandi ? DIRI.infoKamarMandi(S) : { mandi: 'centong', wc: 'jongkok', bisaUbah: false };
     var lblMandi = km.mandi === 'bathtub' ? 'Bathtub' : km.mandi === 'shower' ? 'Shower' : 'Bak & Centong';
     var lblWc = km.wc === 'duduk' ? 'WC Duduk' : 'WC Jongkok';

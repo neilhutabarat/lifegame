@@ -46,8 +46,19 @@
     if (n >= leb + 2 && n <= leb + 7) return 'balik';
     return '';
   }
+  function _titikTinggalKapal(S) {
+    if (!S || !S.kapalExpress || !S.kapalExpress.aktif || !g.KK_KAPAL) return null;
+    var stT = g.KK_KAPAL.statusTinggal ? g.KK_KAPAL.statusTinggal(S) : null;
+    if (!stT || !stT.kabId || stT.kabId === S.kota) return null;
+    var lokK = g.KK_KAPAL.lokasiSekarang ? g.KK_KAPAL.lokasiSekarang(S) : null;
+    if (lokK && lokK.kabId === stT.kabId) return lokK;
+    var W = g.KK_WILAYAH;
+    return W && W.titikAwal ? W.titikAwal(stT.kabId) : { kabId: stT.kabId, kabNama: stT.kota || stT.kabId, kecId: 'pusat', kecNama: stT.kota || stT.kabId, desa: stT.pelabuhan || stT.kota || stT.kabId, lat: null, lon: null };
+  }
   function lokasiRumah(S) {
     if (!S) return null;
+    var tkKp = _titikTinggalKapal(S);
+    if (tkKp) return tkKp;
     var W = g.KK_WILAYAH;
     if (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId) {
       var punyaWil = !W || (W.kab ? !!W.kab(S.rumah.wilayah.kabId) : (W.kalbar && !!W.kalbar[S.rumah.wilayah.kabId]));
@@ -61,6 +72,13 @@
     if (!S) return null;
     var rm = lokasiRumah(S);
     if (S.diri && S.diri.posisi === 'kos') return rm;
+    var tkKp = _titikTinggalKapal(S);
+    if (tkKp && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId !== tkKp.kabId) {
+      /* P326: Sinkronkan lokasi jalanan saat berada di kota dinas kapal (Bali/Pontianak/transit), jangan nyangkut di domisili lama! */
+      S.ojek.lokasi = tkKp;
+      S.ojek.pos = { x: 0, y: 0 };
+      return tkKp;
+    }
     if (S.ojek && S.ojek.lokasi && S.ojek.lokasi.kecNama) return S.ojek.lokasi;
     if (S.ojek) S.ojek.lokasi = rm;
     return rm;

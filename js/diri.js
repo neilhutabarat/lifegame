@@ -890,6 +890,10 @@
     return { ok: true, menit: 90, teks: 'Pindah ke ' + h.nama + ' (' + rp(sewaBaru) + '/bln) selesai! Suasana hunian baru siap ditempati.' };
   }
   function tempat(S) {
+    if (S && S.kapalExpress && S.kapalExpress.aktif && g.KK_KAPAL && g.KK_KAPAL.statusTinggal) {
+      var stTk = g.KK_KAPAL.statusTinggal(S);
+      if (stTk && stTk.nama) return stTk.nama;
+    }
     if (S.rumah && S.rumah.jenis === 'rumah') return 'rumah';
     var kh = (S.rumah && S.rumah.katHunian) || hunianInfo(S.rumah && S.rumah.hunianId).kat;
     return kh === 'apartemen' ? 'apartemen' : kh === 'kontrakan' ? 'kontrakan' : 'kos';
@@ -4123,6 +4127,11 @@
   function aksiPekanPengantin(S, aksiId) {
     var pp = S && S.pekanPengantin;
     if (!pp || !pp.aktif || S.hari > pp.sampaiHari) return 'Masa 7 hari pengantin baru sudah selesai.';
+    var pasCek = pasanganAktif(S);
+    if (pasCek) {
+      var bkkPp = bisaKetemuKeluarga(S, pasCek, true);
+      if (!bkkPp.ok) return bkkPp.alasan;
+    }
     var act = DAFTAR_AKSI_PENGANTIN.filter(function (x) { return x.id === aksiId; })[0];
     if (!act) return 'Pilihan aktivitas pengantin tidak ditemukan.';
     if (act.biaya > 0) {
