@@ -243,8 +243,8 @@
     } else { b.hidden = true; $('info-simpan').textContent = ''; }
   }
   function isiKota() {
-    /* P269 + Sumatera Tahap 1-2: Kalimantan (5 prov), Jawa (6 prov), Aceh & Sumut (Sumatera) */
-    var KOTA_DETAIL = { bandaaceh: 1, medan: 1, pontianak: 1, palangkaraya: 1, samarinda: 1, banjarbaru: 1, tanjungselor: 1, jakarta: 1, serang: 1, bandung: 1, semarang: 1, yogyakarta: 1, surabaya: 1 };
+    /* P269 + Sumatera Tahap 1-3: Kalimantan (5 prov), Jawa (6 prov), Aceh, Sumut & Sumbar (Sumatera) */
+    var KOTA_DETAIL = { bandaaceh: 1, medan: 1, padang: 1, pontianak: 1, palangkaraya: 1, samarinda: 1, banjarbaru: 1, tanjungselor: 1, jakarta: 1, serang: 1, bandung: 1, semarang: 1, yogyakarta: 1, surabaya: 1 };
     var semua = N.kota.filter(function (k) { return !!KOTA_DETAIL[k.id]; });
     var flt = kotaPulauFilter || 'Semua';
     if (flt !== 'Semua' && flt !== 'Kalimantan' && flt !== 'Jawa' && flt !== 'Sumatera') flt = 'Semua';

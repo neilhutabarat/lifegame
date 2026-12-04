@@ -30,6 +30,8 @@
   var UMK_ACEH = { bandaaceh: 4070000, sabang: 3920000, lhokseumawe: 3860000, langsa: 3820000, subulussalam: 3800000 };
   /* Perkiraan UMK Sumatera Utara 2026 */
   var UMK_SUMUT = { medan: 4335198, deliserdang: 3945000, batubara: 3820000, kisaran: 3580000, siantar: 3420000, tebingtinggi: 3410000, binjai: 3420000, rantauprapat: 3560000, labuhanbatuutara: 3520000, labuhanbatuselatan: 3540000, padangsidimpuan: 3420000, sibolga: 3580000, tanjungbalai: 3440000, karo: 3650000 };
+  /* Perkiraan UMK Sumatera Barat 2026 */
+  var UMK_SUMBAR = { padang: 3180000, bukittinggi: 3150000, payakumbuh: 3100000, padangpanjang: 3100000, kotasolok: 3100000, sawahlunto: 3100000, pariaman: 3080000, dharmasraya: 3180000 };
   /* P196: kab/kota hasil bangkitan (di luar N.kota) berbasis harga 2026, disesuaikan ke tahun game */
   function skalaKota(S, k) { var SJ = g.KK_SEJARAH; if (!SJ || !SJ.fh) return k; var f = SJ.fh(S), w = SJ.fu(S); k.makan = Math.round(k.makan * f / 500) * 500; k.kos = Math.round(k.kos * f / 25000) * 25000; k.umk = Math.round(k.umk * w / 1000) * 1000; return k; }
   function kotaId(S, id) {
@@ -43,12 +45,13 @@
       var pKb = (g.KK_WILAYAH.provDariKab && g.KK_WILAYAH.provDariKab(id)) || '';
       var isAceh = kb.prov === 'Aceh' || pKb === 'aceh';
       var isSumut = kb.prov === 'Sumatera Utara' || pKb === 'sumut';
+      var isSumbar = kb.prov === 'Sumatera Barat' || pKb === 'sumbar';
       var isKalteng = kb.prov === 'Kalimantan Tengah' || pKb === 'kalteng';
       var isKaltim = kb.prov === 'Kalimantan Timur' || pKb === 'kaltim';
       var isKalsel = kb.prov === 'Kalimantan Selatan' || pKb === 'kalsel';
       var isKaltara = kb.prov === 'Kalimantan Utara' || pKb === 'kaltara';
-      var umkK = isAceh ? (UMK_ACEH[id] || 3800000) : isSumut ? (UMK_SUMUT[id] || 3450000) : isKaltara ? (UMK_KALTARA[id] || 3680000) : isKalsel ? (UMK_KALSEL[id] || 3750000) : isKaltim ? (UMK_KALTIM[id] || 3950000) : isKalteng ? (UMK_KALTENG_2026[id] || 3550000) : 3054552;
-      return { id: id, nama: kb.nama, provinsi: kb.prov || (isAceh ? 'Aceh' : isSumut ? 'Sumatera Utara' : isKaltara ? 'Kalimantan Utara' : isKalsel ? 'Kalimantan Selatan' : isKaltim ? 'Kalimantan Timur' : isKalteng ? 'Kalimantan Tengah' : 'Kalimantan Barat'), umk: umkK, bbm: 'sumatera', kos: (isAceh || isSumut) ? 550000 : isKaltara ? 700000 : isKalsel ? 650000 : isKaltim ? 700000 : isKalteng ? 600000 : 550000, makan: (isAceh || isSumut) ? 16000 : isKaltara ? 19000 : isKalsel ? 17000 : isKaltim ? 19000 : isKalteng ? 17000 : 16000, ppj: 0.03, hargaKopi: 1, zona: (id === 'medan' ? 2 : 1) };
+      var umkK = isAceh ? (UMK_ACEH[id] || 3800000) : isSumut ? (UMK_SUMUT[id] || 3450000) : isSumbar ? (UMK_SUMBAR[id] || 3080000) : isKaltara ? (UMK_KALTARA[id] || 3680000) : isKalsel ? (UMK_KALSEL[id] || 3750000) : isKaltim ? (UMK_KALTIM[id] || 3950000) : isKalteng ? (UMK_KALTENG_2026[id] || 3550000) : 3054552;
+      return { id: id, nama: kb.nama, provinsi: kb.prov || (isAceh ? 'Aceh' : isSumut ? 'Sumatera Utara' : isSumbar ? 'Sumatera Barat' : isKaltara ? 'Kalimantan Utara' : isKalsel ? 'Kalimantan Selatan' : isKaltim ? 'Kalimantan Timur' : isKalteng ? 'Kalimantan Tengah' : 'Kalimantan Barat'), umk: umkK, bbm: 'sumatera', kos: isSumbar ? 520000 : (isAceh || isSumut) ? 550000 : isKaltara ? 700000 : isKalsel ? 650000 : isKaltim ? 700000 : isKalteng ? 600000 : 550000, makan: isSumbar ? 15000 : (isAceh || isSumut) ? 16000 : isKaltara ? 19000 : isKalsel ? 17000 : isKaltim ? 19000 : isKalteng ? 17000 : 16000, ppj: 0.03, hargaKopi: 1, zona: (id === 'medan' ? 2 : 1) };
     }
     var rk = g.KK_RUTE && g.KK_RUTE.kota && g.KK_RUTE.kota[id];
     if (rk) return { id: id, nama: rk.nama, provinsi: rk.prov || rk.pulau || 'Indonesia', umk: 3600000, bbm: rk.pulau === 'Jawa' ? 'jawa' : 'sumatera', kos: 650000, makan: 17000, ppj: 0.03, hargaKopi: 1, zona: rk.tema === 'metropolis' ? 2 : 1 };
