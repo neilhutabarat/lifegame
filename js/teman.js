@@ -941,7 +941,10 @@
   }
   function sewaRumahKeluarga(S, targetId) {
     if (!S) return 'Data tidak valid.';
-    var kl = (S.keluarga || []).filter(function (k) { return k && (k.id === targetId || k.temanId === targetId); })[0];
+    var klIk = (S && Array.isArray(S.keluarga)) ? S.keluarga.filter(function (k) { return k && (k.id === targetId || k.temanId === targetId); })[0] : null;
+    if (S.kapalExpress.trip) {
+      return '🌊 Kapal sedang berlayar di tengah laut! Tunggu kapal sandar di pelabuhan sebelum menaikkan atau menurunkan penumpang.';
+    }
     if (!kl) return 'Penghuni tidak ditemukan.';
     var kotaSkrg = kotaPemainAktif(S) || S.kota || 'pontianak';
     var biaya = 1500000;
@@ -960,8 +963,11 @@
   }
   function toggleIkutKapal(S, targetId) {
     if (!S || !S.kapalExpress || !S.kapalExpress.aktif) return 'Kamu harus bekerja sebagai Nahkoda Kapal Express dulu untuk mengajak ikut kapal.';
-    var kl = (S.keluarga || []).filter(function (k) { return k && (k.id === targetId || k.temanId === targetId); })[0];
-    if (!kl) return 'Penghuni tidak ditemukan di daftar Keluarga.';
+    var klIk = (S && Array.isArray(S.keluarga)) ? S.keluarga.filter(function (k) { return k && (k.id === targetId || k.temanId === targetId); })[0] : null;
+    if (S.kapalExpress.trip) {
+      return '🌊 Kapal sedang berlayar di tengah laut! Tunggu kapal sandar di pelabuhan sebelum menaikkan atau menurunkan penumpang.';
+    }
+    var kl = klIk;
     var x = kl.temanId ? cari(S, kl.temanId) : null;
     var kotaSkrg = kotaPemainAktif(S) || S.kota || 'pontianak';
     var nmKota = (g.KK_RUTE && g.KK_RUTE.nama) ? g.KK_RUTE.nama(kotaSkrg) : kotaSkrg;
@@ -984,6 +990,11 @@
     var sudahNikahIk = (kl.statusNikah === 'menikah') || !!(x && (x.menikah || x.menikahDenganId));
     if (!kl.ikutKapal && sudahNikahIk) {
       return '💍 ' + kl.nama + ' sudah menikah dengan orang lain — tetap bisa jadi simpanan, tapi tidak bisa dibawa berlayar ikut kapal!';
+    }
+    var kotaKlIk = (g.KK_DIRI && g.KK_DIRI.kotaKeluarga) ? g.KK_DIRI.kotaKeluarga(S, kl) : (kl.kabId || S.kota);
+    if (!kl.ikutKapal && kotaKlIk && kotaSkrg && kotaKlIk !== kotaSkrg) {
+      var nmKlIk = (g.KK_RUTE && g.KK_RUTE.nama) ? g.KK_RUTE.nama(kotaKlIk) : kotaKlIk;
+      return '📍 ' + kl.nama + ' sedang berada di ' + nmKlIk + ', sedangkan kapal sandar di ' + nmKota + '. Dia hanya bisa naik kapal saat kapal berada di kotanya!';
     }
     kl.ikutKapal = true;
     if (x) x.ikutKapal = true;
@@ -2068,8 +2079,17 @@
   function bisaKetemuFisik(S, x) {
     if (!x) return { ok: false, alasan: 'Kontak tidak ditemukan.' };
     var kotaPem = (g.KK_DIRI && g.KK_DIRI.kabDi) ? g.KK_DIRI.kabDi(S) : (S.kota || 'pontianak');
+    /* P331: Jika dia adalah simpanan yang sedang berada di ruangan/kabin bersama pemain, dia benar-benar ada di depan muka! */
+    if (g.KK_KAPAL && g.KK_KAPAL.simpananAktifDiRuangan) {
+      var smpRuang = g.KK_KAPAL.simpananAktifDiRuangan(S);
+      if (smpRuang && smpRuang.id === x.id) return { ok: true };
+    }
+    var klMatch = (S && Array.isArray(S.keluarga)) ? S.keluarga.filter(function (k) { return k && (k.temanId === x.id || (k.nama && x.nama && k.nama.toLowerCase() === x.nama.toLowerCase() && k.gender === x.gender)); })[0] : null;
     if (x.livingTogether && g.KK_KAPAL && g.KK_KAPAL.sedangBertugas && g.KK_KAPAL.sedangBertugas(S)) return { ok: false, alasan: '⚓ Kamu sedang bertugas di kapal — ' + x.nama + ' tidak ada di depan matamu. Tunggu sandar & pulang dulu.' };
-    if (x.livingTogether && kotaPem === (S.kota || kotaPem) && S.diri && S.diri.posisi === 'kos') return { ok: true };
+    if (x.livingTogether) {
+      var kotaLt = (klMatch && g.KK_DIRI && g.KK_DIRI.kotaKeluarga) ? g.KK_DIRI.kotaKeluarga(S, klMatch) : (x.kabId || S.kota || kotaPem);
+      if (kotaPem === kotaLt && ((S.diri && S.diri.posisi === 'kos') || (klMatch && (klMatch.ikutKapal || klMatch.rumahSewa)))) return { ok: true };
+    }
     if (S && S.tamuRumah && S.tamuRumah.id === x.id && S.tamuRumah.hari === S.hari && S.diri && S.diri.posisi === 'kos') return { ok: true };
     if (x.ketemuLangsung && x.ketemuLangsung.hari === S.hari && x.ketemuLangsung.kota === kotaPem) return { ok: true };
     var jrk = infoJarakTeman(S, x);

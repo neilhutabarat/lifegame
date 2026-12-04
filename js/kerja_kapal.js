@@ -120,13 +120,17 @@
       return 'Dekati ' + src.nama + ' dulu (Hubungan minimal 55% atau sudah pernah HB) sebelum mengajaknya jadi simpanan.';
     }
     var sudahMenikah = !!(src.menikah || src.menikahDenganId);
-    if (sudahMenikah) src.ikutKapal = false;
+    var sedangBerlayar = !!(K.aktif && K.trip);
+    var stSekarang = statusTinggal(S);
+    var diKotaSrc = !!(stSekarang && (!src.kabId || src.kabId === stSekarang.kabId));
+    var bisaIkutSekarang = !!(K.aktif && !sedangBerlayar && !sudahMenikah && diKotaSrc);
+    src.ikutKapal = (tipe === 'krukapal') ? !sudahMenikah : bisaIkutSekarang;
     src.simpanan = true;
     if (Array.isArray(S.keluarga)) {
       S.keluarga.forEach(function (kl) {
         if (kl && (kl.temanId === src.id || (kl.nama && src.nama && kl.nama.toLowerCase() === src.nama.toLowerCase() && kl.gender === src.gender))) {
           kl.simpanan = true;
-          if (sudahMenikah) kl.ikutKapal = false;
+          kl.ikutKapal = src.ikutKapal;
         }
       });
     }
@@ -152,7 +156,7 @@
     var mkhSmp = !!(src.menikah || src.menikahDenganId);
     return {
       ok: true,
-      teks: '💋 ' + src.nama + ' resmi menjadi simpananmu (status tetap ' + (mkhSmp ? 'menikah dengan pasangannya' : src.pacarId ? 'pacaran' : 'lajang') + ', biaya hidup Rp2.500.000/bulan).' + (mkhSmp ? ' Karena sudah menikah, dia tidak bisa dibawa berlayar ikut kapal dan tetap tinggal di kotanya.' : pasIkut ? ' Karena kamu sedang membawa pasangan sah, ' + src.nama + ' mengerti dan tidak ikut naik kapal dulu.' : ' Dia kini bisa ditemui di Kabin Nahkoda / Rumah Dinas (atau diajak berlayar).')
+      teks: '💋 ' + src.nama + ' resmi menjadi simpananmu (status tetap ' + (mkhSmp ? 'menikah dengan pasangannya' : src.pacarId ? 'pacaran' : 'lajang') + ', biaya hidup Rp2.500.000/bulan).' + (mkhSmp ? ' Karena sudah menikah, dia tidak bisa dibawa berlayar ikut kapal dan tetap tinggal di kotanya.' : sedangBerlayar ? ' Karena kapal sedang berlayar di laut, dia tidak langsung teleport ke kapal dan baru bisa ditemui saat kapal sandar di kotanya.' : !diKotaSrc && tipe === 'teman' ? ' Dia tetap di kotanya (' + asalKota + ') dan baru bisa naik saat kapal sandar di sana.' : pasIkut ? ' Karena kamu sedang membawa pasangan sah, ' + src.nama + ' mengerti dan tidak ikut naik kapal dulu.' : ' Dia kini ada bersamamu di ' + (stSekarang ? stSekarang.nama : 'kotanya') + '!')
     };
   }
 
@@ -219,10 +223,14 @@
     if (pasanganSahIkutDiKapal(S)) return null; /* Mengerti & tidak ikut kapal jika bawa pasangan sah! */
     var sp = K.simpanan;
     var src = sp.tipe === 'krukapal' ? kruPartner(S, sp.id) : (g.KK_TEMAN && g.KK_TEMAN.cari ? g.KK_TEMAN.cari(S, sp.id) : null);
-    /* P330: Simpanan yang sudah menikah dengan orang lain TIDAK bisa dibawa berlayar (hanya bisa ditemui di kotanya sendiri, bukan di kapal / kota lain) */
-    if (src && (src.menikah || src.menikahDenganId || sp.menikahSimpanan)) {
+    /* P330 + P331: Simpanan yang sudah menikah TIDAK bisa dibawa berlayar; simpanan dari teman juga TIDAK boleh teleport ke kapal jika tidak sedang ikutKapal dan bukan di kotanya! */
+    if (src && sp.tipe === 'teman') {
       var kotaSrc = src.kabId || S.kota;
-      if (stT.mode === 'kabin_kapal' || (kotaSrc && stT.kabId !== kotaSrc)) return null;
+      if (src.menikah || src.menikahDenganId || sp.menikahSimpanan) {
+        if (stT.mode === 'kabin_kapal' || (kotaSrc && stT.kabId !== kotaSrc)) return null;
+      } else if (!src.ikutKapal && kotaSrc && stT.kabId !== kotaSrc) {
+        return null;
+      }
     }
     return {
       id: sp.id,
