@@ -185,6 +185,8 @@
       }
       var skMax = Math.max(tm.hbSkill || 15, kl.hbSkill || 15);
       tm.hbSkill = skMax; kl.hbSkill = skMax;
+      var pemMax = Math.max(tm.terakhirHbPemainHari || 0, kl.terakhirHbPemainHari || 0);
+      if (pemMax > 0) { tm.terakhirHbPemainHari = pemMax; kl.terakhirHbPemainHari = pemMax; }
       if (typeof tm.hb === 'number') kl.hb = tm.hb;
       kl.bahagia = Math.max(kl.bahagia || 70, Math.round(tm.hubungan || 70));
       kl.perasaan = Math.max(kl.perasaan || 50, Math.round(tm.perasaan || 50));
@@ -208,6 +210,7 @@
     catatRiwayatHbNpc(utama, idPemain, nmPemain, hari);
     utama.pernahHb = (utama.pernahHb || 0) + 1;
     utama.terakhirHbHari = hari;
+    if (idPemain === 'pemain') utama.terakhirHbPemainHari = hari;
     utama.hb = (kl && kl.peran === 'istri') ? 51 : 0;
     utama.hbPenuhSejak = null;
     utama.hbTahanHari = null;
@@ -1410,6 +1413,26 @@
     return { ok: true, teks: 'Kamu memaafkan ' + kl.nama + '. Hubungan membaik pelan-pelan.' };
   }
 
+  function hitungHariTanpaHbSah(S, p) {
+    if (!S || !p) return 0;
+    var ref = p.terakhirHbPemainHari;
+    if (ref == null && p.riwayatHb && Array.isArray(p.riwayatHb.daftar)) {
+      var dPem = p.riwayatHb.daftar.filter(function (d) { return d && d.id === 'pemain'; })[0];
+      if (dPem && typeof dPem.terakhir === 'number') ref = dPem.terakhir;
+    }
+    if (ref == null) ref = (p.menikahHari != null ? p.menikahHari : (p.terakhirHbHari != null ? p.terakhirHbHari : (S.hari || 0)));
+    return Math.max(0, (S.hari || 0) - ref);
+  }
+  function daftarOrangBaruPasangan(p) {
+    if (!p || !p.riwayatHb || !Array.isArray(p.riwayatHb.daftar)) return [];
+    return p.riwayatHb.daftar.filter(function (d) { return d && (d.selingkuh || /^sling_/.test(d.id || '')); });
+  }
+  function buatNamaOrangBaru(genderPasangan) {
+    var depan = (genderPasangan === 'cewek') ? acak(NAMA_L) : acak(NAMA_P);
+    var marga = acak(MARGA_POOL).trim();
+    return depan + ' ' + marga;
+  }
+
   /* dipanggil tiap menit permainan; bertindak sekali per jam. Mengembalikan daftar kabar dan dapat mengisi S.popupSelingkuh */
   function jalan(S) {
     var jamNo = nomorJam(S); if (S.temanJam === jamNo) return [];
@@ -1423,17 +1446,56 @@
       var bahagia = hubunganKl(p), tolak = p.tolak || 0;
       /* bekerja kalau diizinkan */
       if (p.kerja && dow >= 1 && dow <= 5 && h === 8) { p.keluar = { alasan: 'kerja', sampai: jamNo + 8, anak: [] }; return; }
-      /* selingkuh karena sering ditolak atau hubungan buruk (hanya dengan lawan jenis) */
-      if ((tolak >= 3 || bahagia < 35) && h >= 10 && h <= 22) {
-        var peluang = Math.min(0.3, 0.04 * Math.max(0, tolak - 2) + (bahagia < 35 ? 0.06 : 0));
+      /* HB dengan orang baru: lebih sering jika lama tak HB dengan pasangan sah, dan makin rutin jika sudah menemukan 1–2 orang baru (dinamis, non-template) */
+      var lamaTanpaHb = hitungHariTanpaHbSah(S, p);
+      var hbBar = p.hb == null ? 55 : p.hb;
+      var orangBaru = daftarOrangBaruPasangan(p);
+      var jmlBaru = orangBaru.length;
+      var ldrAktif = !!(p.ldr && p.ldr.aktif);
+      var jedaMin = (jmlBaru >= 2 ? 14 : jmlBaru === 1 ? 20 : 30) + (hashStr((p.id || p.nama) + '_' + (S.hari || 0)) % (jmlBaru >= 2 ? 14 : jmlBaru === 1 ? 18 : 24));
+      var jamSejak = jamNo - (p.terakhirSelingkuhJam == null ? -999 : p.terakhirSelingkuhJam);
+      var bolehCoba = (tolak >= 3 || bahagia < 35)
+        || (lamaTanpaHb >= 7 && hbBar >= 68)
+        || (jmlBaru >= 1 && lamaTanpaHb >= 4 && hbBar >= 62)
+        || (ldrAktif && lamaTanpaHb >= 5 && hbBar >= 65);
+      if (bolehCoba && jamSejak >= jedaMin && h >= 9 && h <= 23) {
+        var peluang = 0.035 * Math.max(0, tolak - 2) + (bahagia < 40 ? (40 - bahagia) * 0.0025 : 0);
+        if (lamaTanpaHb >= 7) peluang += Math.min(0.14, (lamaTanpaHb - 5) * 0.005);
+        if (hbBar >= 70) peluang += (hbBar - 65) * 0.002;
+        if (jmlBaru === 1) peluang += 0.07;
+        else if (jmlBaru >= 2) peluang += 0.13;
+        peluang = Math.min(0.42, peluang);
         if (Math.random() < peluang) {
-          var lawan = (p.gender === 'cewek') ? acak(NAMA_L) : acak(NAMA_P);
-          var rumah = !dirumah && Math.random() < 0.5;
-          var info = { dengan: lawan, tempat: rumah ? 'rumah' : 'hotel', hari: S.hari, jam: S.menit % 1440 };
-          if (rumah) p.tamu = { sampai: jamNo + 2, dengan: lawan }; else p.keluar = { alasan: 'selingkuh', tempat: 'hotel', sampai: jamNo + 2, dengan: lawan, anak: [] };
-          p.bahagia = Math.min(100, bahagia + 8); p.hb = 0;
+          var lawan = null;
+          if (jmlBaru >= 2) {
+            if (jmlBaru < 3 && Math.random() < 0.12) lawan = buatNamaOrangBaru(p.gender);
+            else lawan = acak(orangBaru).nama;
+          } else if (jmlBaru === 1) {
+            lawan = (Math.random() < 0.72) ? orangBaru[0].nama : buatNamaOrangBaru(p.gender);
+          } else {
+            lawan = buatNamaOrangBaru(p.gender);
+          }
+          var rumah = !dirumah && Math.random() < 0.42;
+          var tempatLuar = acak(['hotel', 'apartemen', 'vila']);
+          var durasi = 2 + Math.floor(Math.random() * 2);
+          var info = { dengan: lawan, tempat: rumah ? 'rumah' : tempatLuar, hari: S.hari, jam: S.menit % 1440 };
+          if (rumah) p.tamu = { sampai: jamNo + durasi, dengan: lawan };
+          else p.keluar = { alasan: 'selingkuh', tempat: tempatLuar, sampai: jamNo + durasi, dengan: lawan, anak: [] };
+          p.bahagia = Math.min(100, bahagia + (jmlBaru >= 1 ? 5 : 8));
+          p.hb = (p.peran === 'istri' || (p.peran === 'pasangan' && p.gender === 'cewek')) ? 51 : 0;
+          p.terakhirSelingkuhJam = jamNo;
           catatSelingkuhPasangan(S, p, lawan, p.gender === 'cewek' ? 'cowok' : 'cewek', S.hari);
-          if (!dirumah) { p.ketahuan = info; S.popupSelingkuh = { id: p.id, nama: p.nama, dengan: lawan, tempat: info.tempat, jamNo: jamNo }; kabar.push('📱 Ada kiriman klip: ' + p.nama + ' terlihat bersama orang lain.'); }
+          var pelKetahuan = (rumah ? 0.24 : 0.15) + Math.min(0.16, jmlBaru * 0.04);
+          if (!dirumah && Math.random() < pelKetahuan) {
+            p.ketahuan = info;
+            S.popupSelingkuh = { id: p.id, nama: p.nama, dengan: lawan, tempat: info.tempat, jamNo: jamNo };
+            var variasiKabar = [
+              '📱 Ada kiriman klip: ' + p.nama + ' terlihat berduaan dengan ' + lawan + ' di ' + info.tempat + '.',
+              '👀 Tetangga mengirim pesan: melihat ' + p.nama + ' bersama ' + lawan + (rumah ? ' masuk ke rumah.' : ' menuju ' + info.tempat + '.'),
+              '🧾 Ada jejak mencurigakan: ' + p.nama + ' kedapatan berkirim pesan mesra dengan ' + lawan + '.'
+            ];
+            kabar.push(acak(variasiKabar));
+          }
           return;
         }
       }

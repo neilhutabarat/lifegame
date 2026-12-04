@@ -978,7 +978,10 @@
         var isSdrHidup = ['adik', 'kakak', 'sepupu', 'adik_ipar', 'kakak_ipar'].indexOf(kl.peran) >= 0 && KAL.usia(S.hari, kl.tglLahir) >= 18;
         if (!adalahPasangan(kl) && !adalahSerumah(kl) && !isSdrHidup) return;
         var sdhHbK = (kl.pernahHb || 0) > 0 || adalahPasangan(kl) || kl.pernahMenikah || kl.statusNikah === 'cerai';
-        kl.hb = batas((kl.hb == null ? 30 : kl.hb) + (sdhHbK ? 4.5 : 1.4) * j);
+        var refSahK = kl.terakhirHbPemainHari != null ? kl.terakhirHbPemainHari : (kl.terakhirHbHari != null ? kl.terakhirHbHari : (S.hari || 0));
+        var hariTanpaSahK = adalahPasangan(kl) ? Math.max(0, (S.hari || 0) - refSahK) : 0;
+        var ekstraLamaK = hariTanpaSahK >= 7 ? Math.min(2.0, (hariTanpaSahK - 5) * 0.12) : 0;
+        kl.hb = batas((kl.hb == null ? 30 : kl.hb) + ((sdhHbK ? 4.5 : 1.4) + ekstraLamaK) * j);
         if (kl.peran === 'istri' || (kl.peran === 'pasangan' && kl.gender === 'cewek')) kl.hb = Math.max(kl.hb, 51);
         /* 1) Ajakan HB ke PEMAIN hanya boleh dari pasangan / serumah LAWAN JENIS yg tidak LDR & pemain benar-benar di rumah domisili (bukan beda kota / bukan di mess)! */
         var sedangMessJ = !!(g.KK_KAPAL && ((g.KK_KAPAL.sedangDiMess && g.KK_KAPAL.sedangDiMess(S)) || (g.KK_KAPAL.sedangBertugas && g.KK_KAPAL.sedangBertugas(S)))); /* P303: bertugas di kapal juga tidak ketemu muka */
@@ -991,9 +994,15 @@
         /* 2) P289 (Poin 1 & 12): Teman serumah / adik / kakak / sepupu SESAMA JENIS pemain (lawan jenis istri!) yg HB tinggi -> diam-diam menggoda istri! */
         if (!adalahPasangan(kl) && kl.gender === gPemJ && istRumah && kl.gender !== istRumah.gender && kl.hb >= 75 && S.godaanHari !== S.hari && !S.godaanSerumah && Math.random() < 0.14 * j) {
           S.godaanHari = S.hari;
-          var istMau = ((istRumah.hb || 55) >= 85 || (istRumah.bahagia || 80) < 45) && Math.random() < 0.45;
+          var refIstSah = istRumah.terakhirHbPemainHari != null ? istRumah.terakhirHbPemainHari : (istRumah.terakhirHbHari != null ? istRumah.terakhirHbHari : (S.hari || 0));
+          var lamaIstSah = Math.max(0, (S.hari || 0) - refIstSah);
+          var pelIstMau = 0.45 + (lamaIstSah >= 10 ? Math.min(0.25, (lamaIstSah - 8) * 0.02) : 0);
+          var istMau = ((istRumah.hb || 55) >= 85 || (istRumah.bahagia || 80) < 45 || lamaIstSah >= 12) && Math.random() < pelIstMau;
           if (istMau) {
             kl.hb = 10; istRumah.hb = 51;
+            if (g.KK_TEMAN && g.KK_TEMAN.catatSelingkuhPasangan) {
+              g.KK_TEMAN.catatSelingkuhPasangan(S, istRumah, kl.nama + ' (' + labelPeran(S, kl) + ')', kl.gender, S.hari);
+            }
             istRumah.ketahuan = { dengan: kl.nama + ' (' + labelPeran(S, kl) + ')', tempat: 'rumah', hari: S.hari, alasan: 'Digoda diam-diam saat serumah' };
             kabar.push('😳 ' + kl.nama + ' (' + labelPeran(S, kl) + ') diam-diam menggoda ' + istRumah.nama + ' saat bar HB tinggi — keduanya kepergok terlalu mesra di rumah!');
           } else {
