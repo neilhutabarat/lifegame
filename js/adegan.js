@@ -6821,7 +6821,7 @@
   function gambarBoardingKapal(s, t) {
     var st = s.boardingKapal || {};
     var m = (s.menit || 480) % 1440, gp = gelap(m), malam = gp > 0.35;
-    var yAir = Math.round(H * 0.40);
+    var yAir = Math.round(H * 0.46);
     gambarLangit(m, t, s);
     bukitLatar(yAir - 4, 22, malam ? '#183024' : '#4b7c54', 0, 80, 3);
     /* Air sungai tenang di dermaga */
@@ -6830,7 +6830,7 @@
     cx.fillStyle = grA; cx.fillRect(0, yAir, W, H - yAir);
     /* Kapal Express bersandar di samping dermaga (P317: Seri 3 lebih besar, panjang, 3 tingkat & livery biru-emas samudra!) */
     var isS3B = st.kapalSeri === 3;
-    var cxK = W * 0.50, cyK = yAir + 32;
+    var cxK = W * 0.50, cyK = yAir + 38;
     cx.save(); cx.translate(cxK, cyK);
     if (isS3B) {
       /* KM. Express Poly Nusantara 3 (54m · 448 Kursi · 3 Tingkat: Dek Bawah + Dek Atas Full + Bridge Komando) */
@@ -7001,7 +7001,7 @@
     var jarakSg = tr.jarakKeSungaiKm != null ? tr.jarakKeSungaiKm : (isSungai ? 0 : 50);
     var gelM = (tr.cuaca && tr.cuaca.gelombangM) || 0.8;
     var offPantai = tr.offsetPantaiKm != null ? tr.offsetPantaiKm : 7.0;
-    var yAir = Math.round(H * 0.36);
+    var yAir = Math.round(H * 0.45);
 
     /* 1. Langit Dinamis */
     gambarLangit(m, t, s);
@@ -7057,7 +7057,7 @@
     var bobY = isLepasTali ? 0 : Math.sin((t || 0) / (isSungai ? 1100 : 820)) * (isSungai ? 0.55 : Math.min(1.4, 0.7 + gelM * 0.35));
     var pitchR = isLepasTali ? 0 : (Math.cos((t || 0) / (isSungai ? 1300 : 960)) * (isSungai ? 0.002 : 0.0045) - (sog > 40 ? 0.006 : 0));
     var cxK = W * 0.5 + (isLepasTali ? uLepas * 28 : 0);
-    var cyK = yAir + 46 + bobY;
+    var cyK = yAir + 52 + bobY;
 
     /* Jika fase lepas tali: gambar dermaga & tali tambat yang dilepas */
     if (isLepasTali) {
@@ -7122,6 +7122,7 @@
     }
     var isS3E = (tr.kapalSeri === 3);
     if (isS3E) {
+      cx.scale(0.92, 0.92);
       /* === DESAIN KHUSUS KM. EXPRESS POLY NUSANTARA 3 (54m · 448 KURSI · 3 TINGKAT · LIVERY NAVY-EMAS SAMUDRA) === */
       /* Cerobong Knalpot Kembar Besar */
       kotakBulat(-154, -44, 15, 26, 3, '#1e293b'); kotak(-154, -44, 15, 4, '#d97706');
@@ -7326,33 +7327,30 @@
       return;
     }
 
-    /* 6. MINI-RADAR MARITIM LIVE (P287: Dipindah bersih di bawah top HUD bar, tanpa titik karang/kapal bikin panik!) */
-    var radR = 32, rxR = W - 44, ryR = Math.max(216, yAir - 44);
+    /* 6. MINI-RADAR MARITIM LIVE (P322: ramping di pojok kanan atas langit, tidak pernah menabrak kapal) */
+    var radR = 24, rxR = W - 34, ryR = Math.max(198, Math.min(yAir - 34, cyK - 82));
     cx.save();
     cx.fillStyle = 'rgba(6,28,22,0.84)';
-    cx.strokeStyle = '#10b981'; cx.lineWidth = 1.6;
+    cx.strokeStyle = '#10b981'; cx.lineWidth = 1.4;
     cx.beginPath(); cx.arc(rxR, ryR, radR, 0, Math.PI * 2); cx.fill(); cx.stroke();
     cx.strokeStyle = 'rgba(16,185,129,0.28)'; cx.lineWidth = 0.8;
     cx.beginPath(); cx.arc(rxR, ryR, radR * 0.5, 0, Math.PI * 2); cx.stroke();
     cx.beginPath(); cx.moveTo(rxR - radR, ryR); cx.lineTo(rxR + radR, ryR); cx.moveTo(rxR, ryR - radR); cx.lineTo(rxR, ryR + radR); cx.stroke();
     /* Garis sapuan sweep berputar */
     var angSw = ((t || 0) / 700) % (Math.PI * 2);
-    cx.strokeStyle = 'rgba(52,211,153,0.85)'; cx.lineWidth = 1.5;
+    cx.strokeStyle = 'rgba(52,211,153,0.85)'; cx.lineWidth = 1.3;
     cx.beginPath(); cx.moveTo(rxR, ryR); cx.lineTo(rxR + Math.cos(angSw) * radR, ryR + Math.sin(angSw) * radR); cx.stroke();
     /* Garis pantai di sisi kanan radar */
-    var xCoast = rxR + Math.min(radR - 5, Math.max(10, offPantai * 2.6));
-    cx.strokeStyle = 'rgba(250,204,21,0.52)'; cx.lineWidth = 1.8;
-    cx.beginPath(); cx.moveTo(xCoast, ryR - 20); cx.lineTo(xCoast, ryR + 20); cx.stroke();
+    var xCoast = rxR + Math.min(radR - 4, Math.max(8, offPantai * 2.0));
+    cx.strokeStyle = 'rgba(250,204,21,0.52)'; cx.lineWidth = 1.6;
+    cx.beginPath(); cx.moveTo(xCoast, ryR - 14); cx.lineTo(xCoast, ryR + 14); cx.stroke();
     /* Titik kapal kita di tengah + arah haluan lurus jalur aman */
-    bulat(rxR, ryR, 2.8, '#38bdf8');
-    cx.strokeStyle = '#38bdf8'; cx.lineWidth = 1.8;
-    cx.beginPath(); cx.moveTo(rxR, ryR); cx.lineTo(rxR, ryR - 12); cx.stroke();
-    cx.font = '800 7.5px system-ui, sans-serif'; cx.fillStyle = '#6ee7b7'; cx.textAlign = 'center';
-    cx.fillText(isSungai ? 'SUNGAI · ALUR' : ('RADAR · ' + offPantai.toFixed(1) + 'km'), rxR, ryR + radR + 9);
+    bulat(rxR, ryR, 2.4, '#38bdf8');
+    cx.strokeStyle = '#38bdf8'; cx.lineWidth = 1.6;
+    cx.beginPath(); cx.moveTo(rxR, ryR); cx.lineTo(rxR, ryR - 10); cx.stroke();
+    cx.font = '800 7px system-ui, sans-serif'; cx.fillStyle = '#6ee7b7'; cx.textAlign = 'center';
+    cx.fillText(isSungai ? 'SUNGAI' : (offPantai.toFixed(1) + 'km'), rxR, ryR + radR + 8);
     cx.restore();
-
-    /* 7. Judul Rute & Zona Aktif (bersih di bawah top HUD bar) */
-    teksTengah('⛴️ ' + (tr.asalKota || 'Ketapang') + ' → ' + (tr.tujuanKota || 'Pontianak'), Math.max(186, yAir - 74), 13.5);
   }
   /* pool: mobil menunggu penumpang di kota */
   function gambarPoolTravel(s, t) {
