@@ -154,6 +154,12 @@
       { id: 'kul_gulaitepek', nama: '🐟 Gulai Tepek Ikan Tenggiri', harga: 28000, kenyang: 68, minum: 14, kalori: 490, sehat: true, ket: 'Pempek ikan tepek berkuah santan kemiri & nanas khas kenduri Jambi' },
       { id: 'kul_sotosemurup', nama: '🥣 Soto Semurup Kerinci + Kopi Kayu Aro', harga: 24000, kenyang: 62, minum: 34, stamina: 12, kalori: 430, sehat: true, ket: 'Soto hangat dendeng ragi khas Semurup Kerinci dengan seduhan kopi Kayu Aro' }
     ],
+    sumsel: [
+      { id: 'kul_pempek', nama: '🥟 Pempek Kapal Selam + Cuko Palembang', harga: 25000, kenyang: 64, minum: 10, kalori: 510, sehat: false, ket: 'Pempek ikan tenggiri/gabus isi telur bebek dengan cuko gula batok pedas asam' },
+      { id: 'kul_tekwan', nama: '🥣 Tekwan Ikan Tenggiri Kuah Udang', harga: 22000, kenyang: 58, minum: 26, kalori: 390, sehat: true, ket: 'Sup hangat bakso ikan dengan bengkoang, jamur kuping & soun khas Palembang' },
+      { id: 'kul_pindangpatin', nama: '🍲 Pindang Patin Pegagan Sungai Musi', harga: 34000, kenyang: 74, minum: 20, kalori: 460, sehat: true, ket: 'Ikan patin segar dimasak kuah asam pedas segar nanas, kemangi & serai' },
+      { id: 'kul_miecelor', nama: '🍜 Mie Celor 26 Ilir Kuah Santan Ebi', harga: 24000, kenyang: 68, minum: 16, kalori: 540, sehat: false, ket: 'Mie kuning tebal disiram kuah santan kaldu udang gurih & telur rebus' }
+    ],
     sumbar: [
       { id: 'kul_rendang', nama: '🍛 Nasi Rendang Daging Asli Minang', harga: 30000, kenyang: 76, minum: 10, kalori: 650, sehat: false, ket: 'Masakan terlezat dunia + daun singkong & sambal ijo' },
       { id: 'kul_satepadang', nama: '🍢 Sate Padang Kuah Kental', harga: 25000, kenyang: 62, minum: 8, kalori: 510, sehat: false, ket: 'Lidah/daging sapi bakar siram kuah rempah kuning pedas' },
@@ -726,6 +732,7 @@
     if (pId === 'kalbar' || prov.indexOf('kalimantan barat') >= 0 || (g.KK_WILAYAH && g.KK_WILAYAH.kalbar && g.KK_WILAYAH.kalbar[kid])) return { kode: 'kalbar', label: 'Kalimantan Barat' };
     if (pId === 'kepri' || prov.indexOf('kepulauan riau') >= 0) return { kode: 'kepri', label: 'Kepulauan Riau' };
     if (pId === 'jambi' || prov.indexOf('jambi') >= 0) return { kode: 'jambi', label: 'Jambi' };
+    if (pId === 'sumsel' || prov.indexOf('sumatera selatan') >= 0) return { kode: 'sumsel', label: 'Sumatera Selatan' };
     if (pId === 'riau' || prov === 'riau') return { kode: 'riau', label: 'Melayu / Riau' };
     if (pId === 'aceh' || prov.indexOf('aceh') >= 0) return { kode: 'aceh', label: 'Aceh' };
     if (kid === 'medan' || prov.indexOf('sumatera utara') >= 0) return { kode: 'sumut', label: 'Medan & Sumut' };

@@ -38,6 +38,8 @@
   var UMK_KEPRI = { batam: 4989600, bintan: 4207762, karimun: 3956475, tanjungpinang: 3890000, anambas: 4084919, natuna: 3628002, lingga: 3623654 };
   /* Perkiraan UMK Jambi 2026 */
   var UMK_JAMBI = { jambi: 3850000, bungo: 3560000, tanjabbarat: 3580000, sarolangun: 3520000, batanghari: 3500000, muarojambi: 3560000, tebo: 3480000, merangin: 3480000, kerinci: 3460000, sungaipenuh: 3460000, tanjabtimur: 3460000 };
+  /* Perkiraan UMK Sumatera Selatan 2026 */
+  var UMK_SUMSEL = { palembang: 4160000, muaraenim: 4120000, muba: 4040000, prabumulih: 3980000, banyuasin: 3980000, oki: 3960000, oganilir: 3960000, pali: 3960000, musirawas: 3980000, muratara: 3960000, lahat: 3960000, oku: 3960000, okutimur: 3960000, okuselatan: 3950000, lubuklinggau: 3960000, pagaralam: 3950000, empatlawang: 3950000 };
   /* P196: kab/kota hasil bangkitan (di luar N.kota) berbasis harga 2026, disesuaikan ke tahun game */
   function skalaKota(S, k) { var SJ = g.KK_SEJARAH; if (!SJ || !SJ.fh) return k; var f = SJ.fh(S), w = SJ.fu(S); k.makan = Math.round(k.makan * f / 500) * 500; k.kos = Math.round(k.kos * f / 25000) * 25000; k.umk = Math.round(k.umk * w / 1000) * 1000; return k; }
   function kotaId(S, id) {
@@ -55,12 +57,13 @@
       var isRiau = kb.prov === 'Riau' || pKb === 'riau';
       var isKepri = kb.prov === 'Kepulauan Riau' || pKb === 'kepri';
       var isJambi = kb.prov === 'Jambi' || pKb === 'jambi';
+      var isSumsel = kb.prov === 'Sumatera Selatan' || pKb === 'sumsel';
       var isKalteng = kb.prov === 'Kalimantan Tengah' || pKb === 'kalteng';
       var isKaltim = kb.prov === 'Kalimantan Timur' || pKb === 'kaltim';
       var isKalsel = kb.prov === 'Kalimantan Selatan' || pKb === 'kalsel';
       var isKaltara = kb.prov === 'Kalimantan Utara' || pKb === 'kaltara';
-      var umkK = isAceh ? (UMK_ACEH[id] || 3800000) : isSumut ? (UMK_SUMUT[id] || 3450000) : isSumbar ? (UMK_SUMBAR[id] || 3080000) : isRiau ? (UMK_RIAU[id] || 3850000) : isKepri ? (UMK_KEPRI[id] || 3890000) : isJambi ? (UMK_JAMBI[id] || 3500000) : isKaltara ? (UMK_KALTARA[id] || 3680000) : isKalsel ? (UMK_KALSEL[id] || 3750000) : isKaltim ? (UMK_KALTIM[id] || 3950000) : isKalteng ? (UMK_KALTENG_2026[id] || 3550000) : 3054552;
-      return { id: id, nama: kb.nama, provinsi: kb.prov || (isAceh ? 'Aceh' : isSumut ? 'Sumatera Utara' : isSumbar ? 'Sumatera Barat' : isRiau ? 'Riau' : isKepri ? 'Kepulauan Riau' : isJambi ? 'Jambi' : isKaltara ? 'Kalimantan Utara' : isKalsel ? 'Kalimantan Selatan' : isKaltim ? 'Kalimantan Timur' : isKalteng ? 'Kalimantan Tengah' : 'Kalimantan Barat'), umk: umkK, bbm: 'sumatera', kos: isKepri ? 700000 : isRiau ? 600000 : isSumbar ? 520000 : (isAceh || isSumut || isJambi) ? 550000 : isKaltara ? 700000 : isKalsel ? 650000 : isKaltim ? 700000 : isKalteng ? 600000 : 550000, makan: isKepri ? 18000 : isSumbar ? 15000 : (isAceh || isSumut || isRiau || isJambi) ? 16000 : isKaltara ? 19000 : isKalsel ? 17000 : isKaltim ? 19000 : isKalteng ? 17000 : 16000, ppj: 0.03, hargaKopi: 1.05, zona: (id === 'medan' || id === 'batam' ? 2 : 1) };
+      var umkK = isAceh ? (UMK_ACEH[id] || 3800000) : isSumut ? (UMK_SUMUT[id] || 3450000) : isSumbar ? (UMK_SUMBAR[id] || 3080000) : isRiau ? (UMK_RIAU[id] || 3850000) : isKepri ? (UMK_KEPRI[id] || 3890000) : isJambi ? (UMK_JAMBI[id] || 3500000) : isSumsel ? (UMK_SUMSEL[id] || 3960000) : isKaltara ? (UMK_KALTARA[id] || 3680000) : isKalsel ? (UMK_KALSEL[id] || 3750000) : isKaltim ? (UMK_KALTIM[id] || 3950000) : isKalteng ? (UMK_KALTENG_2026[id] || 3550000) : 3054552;
+      return { id: id, nama: kb.nama, provinsi: kb.prov || (isAceh ? 'Aceh' : isSumut ? 'Sumatera Utara' : isSumbar ? 'Sumatera Barat' : isRiau ? 'Riau' : isKepri ? 'Kepulauan Riau' : isJambi ? 'Jambi' : isSumsel ? 'Sumatera Selatan' : isKaltara ? 'Kalimantan Utara' : isKalsel ? 'Kalimantan Selatan' : isKaltim ? 'Kalimantan Timur' : isKalteng ? 'Kalimantan Tengah' : 'Kalimantan Barat'), umk: umkK, bbm: 'sumatera', kos: isKepri ? 700000 : (isRiau || isSumsel) ? 600000 : isSumbar ? 520000 : (isAceh || isSumut || isJambi) ? 550000 : isKaltara ? 700000 : isKalsel ? 650000 : isKaltim ? 700000 : isKalteng ? 600000 : 550000, makan: isKepri ? 18000 : isSumbar ? 15000 : (isAceh || isSumut || isRiau || isJambi || isSumsel) ? 16000 : isKaltara ? 19000 : isKalsel ? 17000 : isKaltim ? 19000 : isKalteng ? 17000 : 16000, ppj: 0.03, hargaKopi: 1.05, zona: (id === 'medan' || id === 'batam' || id === 'palembang' ? 2 : 1) };
     }
     var rk = g.KK_RUTE && g.KK_RUTE.kota && g.KK_RUTE.kota[id];
     if (rk) return { id: id, nama: rk.nama, provinsi: rk.prov || rk.pulau || 'Indonesia', umk: 3600000, bbm: rk.pulau === 'Jawa' ? 'jawa' : 'sumatera', kos: 650000, makan: 17000, ppj: 0.03, hargaKopi: 1, zona: rk.tema === 'metropolis' ? 2 : 1 };
