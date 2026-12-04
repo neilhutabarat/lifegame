@@ -1,0 +1,78 @@
+/* P299 — Penyegaran UI "Segar & Berwarna": lapisan gaya di atas game.css (tidak mengubah tata letak) */
+:root {
+  --sg-teal: #14b8a6; --sg-hijau: #22c55e; --sg-matahari: #ffb703; --sg-jingga: #ff8a1f;
+  --sg-koral: #ff5d73; --sg-ungu: #7c5cff; --sg-langit: #38bdf8; --sg-indigo: #6366f1;
+  --one-aksen: #0fa596; --panel: #f6f8fc; --tinta: #16222c; --tinta-pudar: #64748b;
+}
+body { background: #0f1720; }
+
+/* ---------- HUD atas ---------- */
+.kartu-hud { border: 1.5px solid rgba(255, 255, 255, .85); border-radius: 18px; background: linear-gradient(135deg, rgba(255,255,255,.96), rgba(255,255,255,.82)); box-shadow: 0 8px 20px -10px rgba(15, 23, 42, .45); }
+.kartu-hud.tanggal { background: linear-gradient(135deg, #ffffff 0%, #d9fbf3 100%); }
+.kartu-hud.jam { background: linear-gradient(135deg, #ffffff 0%, #fff0cf 100%); }
+.kartu-hud.uang { background: linear-gradient(135deg, #ffffff 0%, #e8eaff 100%); }
+.kartu-hud.uang b { color: #0b6b61; letter-spacing: -.2px; }
+.kartu-hud.uang small { color: #6b7a90; font-weight: 800; }
+.kartu-hud.tanggal .tgl-teks b { color: #0b5f58; }
+.kartu-hud .foto-hud, .kartu-hud.tanggal .foto-hud { box-shadow: 0 0 0 2.5px #fff, 0 0 0 4.5px rgba(20,184,166,.55); border-radius: 50%; }
+.chips .chip { box-shadow: 0 3px 8px -5px rgba(15,23,42,.45); border: 1px solid rgba(255,255,255,.7); transition: transform .12s ease; }
+.chips .chip:active { transform: scale(.96); }
+
+/* ---------- Bar bawah ---------- */
+#bawah .nav-btn { border-radius: 20px; background: linear-gradient(160deg, #ffffff, #f1f5fb); color: #334155; box-shadow: 0 6px 14px -8px rgba(15,23,42,.5), inset 0 -2px 0 rgba(15,23,42,.05); font-weight: 800; transition: transform .12s ease, box-shadow .12s ease; }
+#bawah .nav-btn:active { transform: scale(.94); }
+#b-home svg { color: var(--sg-indigo); }
+#b-karakter svg { color: var(--sg-jingga); }
+#b-atur svg { color: var(--sg-langit); }
+#bawah .nav-btn.nav-hp { background: linear-gradient(135deg, #14b8a6, #22c55e); color: #fff; box-shadow: 0 8px 18px -8px rgba(20,184,166,.9), inset 0 1.5px 0 rgba(255,255,255,.4); }
+#bawah .nav-btn.aktif-home { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; }
+#bawah .nav-btn.aktif-home svg, #bawah .nav-btn.aktif-aksi svg { color: #fff; }
+#bawah .nav-btn.aktif-aksi { background: linear-gradient(135deg, #ff9f1c, #ff6b3d); color: #fff; }
+.aksi { background: linear-gradient(135deg, #ffd166, #ff9f1c); color: #3b2300; border-radius: 999px; box-shadow: 0 8px 16px -8px rgba(255,138,31,.85), inset 0 1.5px 0 rgba(255,255,255,.5); }
+.aksi:active { transform: translateY(1px) scale(.985); box-shadow: 0 3px 8px -5px rgba(255,138,31,.8); }
+.aksi:disabled { background: #e5e9f0; color: #98a2b3; box-shadow: none; }
+.dok-diri { border: 1.5px solid rgba(255,255,255,.85); border-radius: 18px; background: linear-gradient(135deg, rgba(255,255,255,.96), rgba(222,251,243,.9)); box-shadow: 0 8px 20px -10px rgba(15,23,42,.45); }
+.meteran { height: 9px; background: #e4e9f1; box-shadow: inset 0 1px 2px rgba(15,23,42,.12); }
+.meteran i { background: linear-gradient(90deg, #ffb703, #ff5d73); border-radius: 999px; }
+
+/* ---------- Lembar / popup ---------- */
+.lembar { background: rgba(14, 20, 38, .5); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.lembar-isi { background: linear-gradient(180deg, #e7f8f6 0, #f4f6fd 150px, #f6f8fc 100%); border-radius: 30px 30px 0 0; box-shadow: 0 -14px 34px -16px rgba(15,23,42,.5); }
+.pegangan { width: 46px; height: 5px; background: linear-gradient(90deg, #14b8a6, #7c5cff); opacity: .75; }
+.kepala-lembar h2 { background: linear-gradient(90deg, #0b6b61, #6d3df0); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.kepala-lembar p { color: #64748b; }
+.subjudul { border-left: 4px solid var(--sg-teal); padding-left: 8px; color: #16222c; }
+.lembar-isi h3.subjudul:nth-of-type(3n+2) { border-left-color: var(--sg-koral); }
+.lembar-isi h3.subjudul:nth-of-type(3n) { border-left-color: var(--sg-ungu); }
+
+/* ---------- Kartu, daftar, tombol ---------- */
+.kartu-item, .kartu { --ac: var(--sg-teal); border-radius: 20px; background: #fff; box-shadow: inset 5px 0 0 var(--ac), 0 8px 18px -12px rgba(15,23,42,.4); transition: transform .12s ease; }
+.kartu-item:nth-child(5n+2) { --ac: var(--sg-matahari); }
+.kartu-item:nth-child(5n+3) { --ac: var(--sg-koral); }
+.kartu-item:nth-child(5n+4) { --ac: var(--sg-ungu); }
+.kartu-item:nth-child(5n+5) { --ac: var(--sg-langit); }
+.kartu-item:active { transform: scale(.987); }
+.kartu-item .ki-tag { padding: 3px 9px; border-radius: 999px; background: rgba(20,184,166,.15); color: #0b6b61; }
+.kartu-item .ki-tag.promo { background: rgba(255,93,115,.16); color: #d6293f; }
+.kartu-item .ki-tag.milik { background: rgba(34,197,94,.18); color: #15803d; }
+.kartu-hero { border-radius: 22px; background: linear-gradient(135deg, #0f766e, #6d3df0); box-shadow: 0 12px 24px -14px rgba(76,29,149,.7); }
+.stat-box { background: #fff; border-radius: 15px; box-shadow: 0 4px 12px -8px rgba(15,23,42,.35); }
+.stat-box:nth-child(4n+1) b { color: #0f766e; }
+.stat-box:nth-child(4n+2) b { color: #d97706; }
+.stat-box:nth-child(4n+3) b { color: #7c3aed; }
+.stat-box:nth-child(4n+4) b { color: #e11d48; }
+.daftar li { background: #fff; border-radius: 15px; box-shadow: 0 3px 10px -8px rgba(15,23,42,.35); }
+.isbat { background: linear-gradient(135deg, rgba(20,184,166,.14), rgba(124,92,255,.1)); border-radius: 16px; }
+.chip-tombol { background: #e9edfb; color: #3730a3; border-radius: 999px; transition: transform .12s ease; }
+.chip-tombol.pilih { background: linear-gradient(135deg, #14b8a6, #22c55e); color: #fff; box-shadow: 0 6px 12px -6px rgba(20,184,166,.8); }
+.chip-tombol.bahaya-kecil { background: #ffe3e7; color: #d6293f; }
+
+/* ---------- Menu HP ---------- */
+.hp-grid { gap: 16px 8px; }
+.hp-app { color: #334155; font-weight: 800; transition: transform .12s ease; }
+.hp-app:active { transform: scale(.92); }
+.hp-app i { border-radius: 19px; box-shadow: 0 10px 18px -10px rgba(15,23,42,.6), inset 0 -3px 0 rgba(0,0,0,.14), inset 0 1.5px 0 rgba(255,255,255,.45); overflow: visible; }
+.hp-app i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(155deg, rgba(255,255,255,.4), rgba(255,255,255,0) 55%); pointer-events: none; }
+.hp-app .hp-badge { background: #ff3b5c; color: #fff; box-shadow: 0 0 0 2px #fff; z-index: 2; }
+
+@media (prefers-reduced-motion: reduce) { .hp-app, .kartu-item, .chip-tombol, .nav-btn, .chip { transition: none !important; } }

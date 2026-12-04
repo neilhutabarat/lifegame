@@ -261,3 +261,4 @@ P295. Jadwal kapal Nahkoda jadi PP: 08.00 Ketapang→Pontianak dan 16.00 Pontian
 P296. Jadwal kapal selalu mulai pagi dari Ketapang (08.00 → Pontianak, 16.00 → Ketapang); save yang tersangkut di mess Pontianak dikembalikan ke rumah Ketapang; hari kerja Senin–Jumat berlaku mulai 27 Januari 2020 (sebelumnya Senin–Sabtu).
 P297. Gaji Nahkoda jadi per PP Rp1.768.000 (cair saat kembali ke Ketapang), naik 5–8% tiap pergantian tahun; tarif titipan jadi Rp30.000/paket.
 P298. Kapal Nahkoda maintenance besar: tidak ada keberangkatan sebelum Senin 27 Januari 2020 (boarding yang sudah terbuka dibatalkan).
+P299. Penyegaran UI "Segar & Berwarna": lapisan css/segar.css (HUD, bar bawah, menu HP, kartu, lembar/popup, tombol, warna & bayangan).
