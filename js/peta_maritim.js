@@ -103,7 +103,7 @@
       tujuan: 'senghi',
       syaratTrip: 0,
       tahunMinimal: 1,
-      gajiPerTrip: 1768000, /* P297: Gaji Nahkoda Rp1.768.000 per PP (cair saat kembali ke Ketapang) */
+      gajiPerTrip: 1000000, /* P307: ±Rp22 jt/bulan ÷ 22 hari kerja = Rp1.000.000 per PP (cair saat kembali ke Ketapang) */
       jadwalJam: 8 * 60, /* 08.00 WIB */
       durasiTargetJam: 6.5, /* ~38m Sungai Pawan (9.6km) + ~4j 50m Laut Lepas (219km @ 45km/j) + ~1j Sungai Kapuas (15.2km) */
       jarakPantaiKm: '5–10 km',
@@ -135,9 +135,9 @@
       nama: 'Pontianak (Senghi) ↔ Jakarta (Tanjung Priok)',
       asal: 'senghi',
       tujuan: 'tgpriok',
-      syaratTrip: 60, /* Terbuka setelah pengalaman kerja setahun pertama di rute Ketapang–Pontianak */
+      syaratTrip: 40, /* P307: terbuka setelah 40 trip di rute Ketapang–Pontianak */
       tahunMinimal: 2,
-      gajiPerTrip: 5500000, /* P286: Rute jauh Pontianak-Jakarta */
+      gajiPerTrip: 7500000, /* P307: rute jauh Pontianak–Tanjung Priok, digaji PER TRIP (tidak PP): ±Rp30 jt/bulan */
       jadwalJam: 7 * 60, /* 07.00 WIB */
       durasiTargetJam: 18.0,
       jarakPantaiKm: '10–60 km (Selat Karimata & Laut Jawa)',

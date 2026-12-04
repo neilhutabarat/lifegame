@@ -2020,26 +2020,62 @@
   function ajukanTukarPasangan(S, temanId, pakaiKondom) {
     var x = cari(S, temanId);
     if (!x) return 'Teman tidak ditemukan.';
-    var menikahT = !!(x.menikah || x.menikahDenganId || x.pasanganNama);
-    if (!menikahT) return x.nama + ' belum menikah — tukar pasangan hanya bisa diajukan ke teman yang sudah menikah.';
+    var menikahT = !!(x.menikah || x.menikahDenganId || x.pasanganNama || (x.pacarId && x.pacarNama && x.peran !== 'pacar'));
+    if (!menikahT) return x.nama + ' belum punya pasangan (menikah / pacaran) — tukar pasangan hanya bisa diajukan ke teman yang sudah punya pasangan.';
     var bkf = bisaKetemuFisik(S, x);
     if (!bkf.ok) return bkf.alasan;
     var ps = g.KK_DIRI && g.KK_DIRI.daftarPasangan ? g.KK_DIRI.daftarPasangan(S).filter(function (p) { return !(p.ldr && p.ldr.aktif) && !p.sakit; })[0] : null;
-    if (!ps) return 'Kamu harus punya pasangan sah di rumah dulu untuk mengajukan tukar pasangan.';
-    var izTp = g.KK_DIRI && g.KK_DIRI.pakaiIzinSesi ? g.KK_DIRI.pakaiIzinSesi(S, ps, 'tukarPasangan') : null;
-    if (!izTp) {
-      ps.bahagia = Math.max(0, (ps.bahagia || 80) - 18);
-      return '😡 ' + ps.nama + ' MARAH! Kamu belum dapat izin dia untuk Tukar Pasangan sesi ini (Bahagia −18%). Minta izin & sampaikan alasanmu dulu di menu Keluarga → Pasangan!';
+    var psPacar = false;
+    if (!ps) { /* P307: pasangan pacaran juga boleh tukar pasangan */
+      ps = (S.teman || []).filter(function (t) { return t.peran === 'pacar' && t.id !== x.id && !t.sakitSampai; })[0] || null;
+      psPacar = !!ps;
+    }
+    if (!ps) return 'Kamu harus punya pasangan (istri/suami sah atau pacar) dulu untuk mengajukan tukar pasangan.';
+    if (psPacar) {
+      if ((ps.hubungan || 0) < 70) return '😅 ' + ps.nama + ' (pacarmu) belum cukup nyaman untuk tukar pasangan (butuh Hubungan ≥70%, sekarang ' + Math.round(ps.hubungan || 0) + '%).';
+    } else {
+      var izTp = g.KK_DIRI && g.KK_DIRI.pakaiIzinSesi ? g.KK_DIRI.pakaiIzinSesi(S, ps, 'tukarPasangan') : null;
+      if (!izTp) {
+        ps.bahagia = Math.max(0, (ps.bahagia || 80) - 18);
+        return '😡 ' + ps.nama + ' MARAH! Kamu belum dapat izin dia untuk Tukar Pasangan sesi ini (Bahagia −18%). Minta izin & sampaikan alasanmu dulu di menu Keluarga → Pasangan!';
+      }
     }
     if ((x.hubungan || 0) < 65 && (x.hb || 0) < 90) {
       return '😅 ' + x.nama + ' & pasangannya masih canggung menolak tawaran tukar pasangan (butuh Hubungan ≥65% atau Bar HB tinggi).';
     }
-    var namaPasT = x.pasanganNama || (x.gender === 'cowok' ? 'Istri ' + x.nama : 'Suami ' + x.nama);
+    var namaPasT = x.pasanganNama || x.menikahDenganNama || x.pacarNama || (x.gender === 'cowok' ? 'Istri ' + x.nama : 'Suami ' + x.nama);
     var gPem = (S.profil && S.profil.gender) || 'cowok';
     var gPasT = x.gender === 'cowok' ? 'cewek' : 'cowok';
     if (S.diri) { S.diri.hb = 0; S.diri.stamina = Math.max(100, (g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100)); }
-    ps.hb = ps.peran === 'istri' ? 51 : 0; ps.bahagia = 100; ps.perasaan = Math.min(100, (ps.perasaan || 75) + 15); ps.hariHbTerakhir = S.hari || 0;
-    x.hb = 0; x.hubungan = Math.min(100, (x.hubungan || 70) + 12); x.pernahHb = (x.pernahHb || 0) + 1;
+    ps.bahagia = 100; ps.perasaan = Math.min(100, (ps.perasaan || 75) + 15); ps.hariHbTerakhir = S.hari || 0;
+    x.hubungan = Math.min(100, (x.hubungan || 70) + 12);
+    if (psPacar) ps.hubungan = Math.min(100, (ps.hubungan || 70) + 8);
+    /* P307: catat riwayat HB di SEMUA pihak (kamu, pasanganmu, temanmu, pasangan temanmu) */
+    var hariTp = S.hari || 0, kdmTp = !!pakaiKondom;
+    var idSpouse = 'sling_' + hashStr(String(namaPasT).toLowerCase()).toString(36);
+    var pPemain = gPasT !== gPem ? { id: 'spouse_' + idSpouse, nama: namaPasT, gender: gPasT, tanpaId: true } : { id: x.id, nama: x.nama, gender: x.gender, npcId: x.npcId, tampilan: x.tampilan };
+    var xDenganPs = x.gender !== ps.gender; /* teman sejenis lawan jenis istri/pacarmu → teman berpasangan dgn pasanganmu, pasangan teman dgn kamu */
+    var pPasangan = xDenganPs ? { id: x.temanId || x.id, nama: x.nama } : { id: 'spouse_' + idSpouse, nama: namaPasT };
+    /* 1) Kamu ↔ partner (nama partner tercatat) */
+    if (g.KK_DIRI && g.KK_DIRI.catatRiwayatHb) {
+      var pPemainRef = pPemain.tanpaId ? { nama: pPemain.nama, gender: pPemain.gender, id: pPemain.id } : pPemain;
+      g.KK_DIRI.catatRiwayatHb(S, pPemainRef, { sumber: 'tukar_pasangan' });
+    }
+    /* 2) Pasanganmu ↔ kamu (+1) dan ↔ partnernya (+1) */
+    catatSesiHbPartner(S, ps, { adaForeplay: true, pakaiKondom: kdmTp });
+    catatRiwayatHbNpc(ps, pPasangan.id, pPasangan.nama, hariTp);
+    sinkronPartnerKeluarga(S, psPacar ? ps : null, psPacar ? null : ps);
+    /* 3) Temanmu ↔ lawan mainnya */
+    var lawanX = xDenganPs ? { id: ps.temanId || ps.id, nama: ps.nama } : { id: 'pemain', nama: S.namaPemain || 'Pemain' };
+    catatSesiHbPartner(S, x, { adaForeplay: true, pakaiKondom: kdmTp, partnerId: lawanX.id, partnerNama: lawanX.nama, lewatiHamil: xDenganPs });
+    sinkronPartnerKeluarga(S, x, null);
+    /* 4) Pasangan temanmu ↔ lawan mainnya (dicatat di registri pihak luar) */
+    if (!S.selingkuhan) S.selingkuhan = {};
+    var lvSp = S.selingkuhan[idSpouse] || (S.selingkuhan[idSpouse] = { id: idSpouse, nama: namaPasT, gender: gPasT, riwayatHb: { total: 0, daftar: [] } });
+    var lawanSp = xDenganPs ? { id: 'pemain', nama: S.namaPemain || 'Pemain' } : { id: ps.temanId || ps.id, nama: ps.nama };
+    catatRiwayatHbNpc(lvSp, lawanSp.id, lawanSp.nama, hariTp);
+    var itSp = lvSp.riwayatHb.daftar.filter(function (d) { return d.id === lawanSp.id; })[0];
+    if (itSp) itSp.ket = '🔁 tukar pasangan dengan ' + x.nama;
     return {
       ok: true,
       menit: 110,

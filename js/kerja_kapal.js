@@ -21,13 +21,13 @@
   var PANGKAT = [
     { minTrip: 0,  nama: 'Nahkoda Junior',  multGaji: 1.0,  ket: 'Kontrak tahun ke-1 · Rute Ketapang ↔ Pontianak' },
     { minTrip: 25, nama: 'Nahkoda Madya',   multGaji: 1.15, ket: 'Pengalaman pesisir mantap · Bonus gaji +15%' },
-    { minTrip: 60, nama: 'Kapten Senior',   multGaji: 1.30, ket: 'Buka rute jauh Pontianak ↔ Jakarta · Bonus gaji +30%' },
+    { minTrip: 40, nama: 'Kapten Senior',   multGaji: 1.30, ket: 'Buka rute jauh Pontianak ↔ Jakarta · Bonus gaji +30%' },
     { minTrip: 140, nama: 'Master Mariner', multGaji: 1.50, ket: 'Kapten elit samudra · Bonus gaji +50%' }
   ];
 
   /* P286: Paket Kompensasi, Tunjangan, Cuti & Sampingan Nahkoda */
   var TUNJANGAN = {
-    gajiTripDasar: 1768000,   /* P297: Rp1.768.000 per PP (Ketapang → Pontianak → Ketapang), naik 5–8% tiap pergantian tahun */
+    gajiTripDasar: 1000000,   /* P307: Rp1.000.000 per PP (Ketapang → Pontianak → Ketapang), naik 5–8% tiap pergantian tahun */
     uangMakanBln: 4500000,    /* Rp4.500.000 per bulan (cair tiap tgl 1) */
     uangTinggalThn: 15000000, /* Rp15.000.000 per tahun (cair awal kontrak & tiap 1 Jan) */
     klaimSehatThn: 12000000,  /* Plafon Rp12.000.000 per tahun (reset 1 Jan) */
@@ -95,6 +95,24 @@
       peta[k].forEach(function (x) { if (x.jenis === 'libur' && x.nama === 'Idulfitri' && (n0 === null || +k < n0)) n0 = +k; });
     });
     return n0;
+  }
+  /* P307: pemain menentukan sendiri jam berangkat (Ketapang→Pontianak) & jam balik (Pontianak→Ketapang) */
+  function aturJadwal(S, jamOut, jamBalik) {
+    var K = S && S.kapalExpress;
+    if (!K || !K.aktif) return 'Lamar jadi Nahkoda dulu.';
+    if (K.trip) return 'Tidak bisa ubah jadwal saat sedang berlayar.';
+    if (K.standby) return 'Tidak bisa ubah jadwal saat boarding sudah dibuka. Selesaikan dulu pelayaran hari ini.';
+    if (K.ruteId && K.ruteId !== 'sukabangun_senghi') return 'Jadwal bebas hanya untuk rute Ketapang ↔ Pontianak.';
+    var o = jamOut != null ? Math.round(jamOut) : (K.jamBerangkat || 480);
+    if (o < 300 || o > 540) return 'Jam berangkat dari Ketapang harus antara 05.00 – 09.00.';
+    var b = jamBalik != null ? Math.round(jamBalik) : (K.jamBalik || 960);
+    var minB = Math.ceil((o + 450) / 60) * 60; /* pelayaran ±6,5 jam + 1 jam bongkar muat */
+    if (jamBalik != null && b < minB) return 'Jam balik dari Pontianak minimal ' + ('0' + Math.floor(minB / 60)).slice(-2) + '.00 (pelayaran 6,5 jam + bongkar muat).';
+    if (b < minB) b = minB;
+    if (b > 1020) return 'Jam balik dari Pontianak paling lambat 17.00 agar tiba di Ketapang sebelum tengah malam.';
+    K.jamBerangkat = o; K.jamBalik = b;
+    function f(m) { return ('0' + Math.floor(m / 60)).slice(-2) + '.' + ('0' + (m % 60)).slice(-2); }
+    return { ok: true, teks: '🕒 Jadwal baru: ' + f(o) + ' Ketapang → Pontianak, ' + f(b) + ' Pontianak → Ketapang. Boarding dibuka 90 menit sebelumnya.' };
   }
   function ketLibur(S) { return alasanLiburPelayaran(S) || 'Sabtu/Minggu'; }
   function isHariMinggu(S) {
@@ -190,7 +208,7 @@
     }
     return {
       ok: true,
-      teks: '⚓ Resmi diterima sebagai ' + pangkatDariTrip(K.totalTrip).nama + ' ' + SPEK_KAPAL.nama + '! Gaji Rp1.768.000 per PP, dibayar saat kembali ke Ketapang, naik 5–8% tiap tahun (Senin–Jumat, Sabtu & Minggu libur maintenance), Uang Makan Rp4,5jt/bln, Klaim Kesehatan Rp12jt/thn, BPJS Kelas 1 (Istri+2 Anak), Asuransi Jiwa & JHT.' + bonusTinggalTeks
+      teks: '⚓ Resmi diterima sebagai ' + pangkatDariTrip(K.totalTrip).nama + ' ' + SPEK_KAPAL.nama + '! Gaji Rp1.000.000 per PP, dibayar saat kembali ke Ketapang, naik 5–8% tiap tahun (Senin–Jumat, Sabtu & Minggu libur maintenance), Uang Makan Rp4,5jt/bln, Klaim Kesehatan Rp12jt/thn, BPJS Kelas 1 (Istri+2 Anak), Asuransi Jiwa & JHT.' + bonusTinggalTeks
     };
   }
 
@@ -315,7 +333,7 @@
     var est = M.estimasiPelayaran(K.ruteId, balik, S.hari || 18500, 2, 13);
     var est4 = M.estimasiPelayaran(K.ruteId, balik, S.hari || 18500, 4, 13);
     var jamBrg = rt.jadwalJam || 480; /* 08.00 WIB */
-    if (K.ruteId === 'sukabangun_senghi') jamBrg = balik ? 16 * 60 : 8 * 60; /* P295: 08.00 Ketapang→Pontianak, 16.00 Pontianak→Ketapang (PP) */
+    if (K.ruteId === 'sukabangun_senghi') jamBrg = balik ? (K.jamBalik || 16 * 60) : (K.jamBerangkat || 8 * 60); /* P295: bawaan 08.00 Ketapang→Pontianak, 16.00 Pontianak→Ketapang (PP); P307: bisa diatur pemain */
     var jamTibaMenit = jamBrg + (est ? est.totalMenit : 330);
     function fmtJam(mn) {
       var m2 = ((Math.round(mn) % 1440) + 1440) % 1440;
@@ -358,7 +376,7 @@
     if (K.trip) return 'Kapal sedang berlayar.';
     var jd = infoJadwalHariIni(S);
     if (!jd) return 'Jadwal rute tidak tersedia.';
-    if (masaMaintenance(S)) return '🛠️ Kapal sedang maintenance besar oleh tim teknisi perusahaan. Belum ada keberangkatan — kapal mulai berlayar kembali Senin, 27 Januari 2020 pukul 08:00 WIB dari Ketapang.';
+    if (masaMaintenance(S)) return '🛠️ Kapal sedang maintenance besar oleh tim teknisi perusahaan. Belum ada keberangkatan — kapal mulai berlayar kembali Senin, 27 Januari 2020 dari Ketapang.';
     if (jd.isMinggu) {
       return '🛠️ Hari LIBUR (' + ketLibur(S) + ')! Pelayaran libur dan kapal dirawat tim teknisi perusahaan. Jadwal layar kembali di hari kerja berikutnya pukul 08:00 WIB dari Ketapang.';
     }
@@ -1117,6 +1135,7 @@
     isHariMinggu: isHariMinggu,
     alasanLiburPelayaran: alasanLiburPelayaran,
     ketLibur: ketLibur,
+    aturJadwal: aturJadwal,
     masaMaintenance: masaMaintenance,
     siapkan: siapkan,
     aktif: aktif,

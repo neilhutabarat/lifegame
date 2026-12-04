@@ -267,3 +267,4 @@ P301. UI "Stiker Nusantara": garis tinta tebal, bayangan keras, warna cerah, pol
 P302. THR Idulfitri Nahkoda: 1× gaji sebulan (22 hari kerja × gaji per PP), cair H-7 Lebaran.
 P303. Istri tidak lagi mengajak HB saat kamu bertugas di kapal (boarding/berlayar); HB hanya saat bertemu muka.
 P304. Semua jalur HB (ajakan istri, menu HB, HB grup) diblokir saat bertugas di kapal (boarding/berlayar).
+P307. Riwayat HB tukar pasangan tercatat di 4 pihak; tukar pasangan juga untuk pacaran; status kartu kontak = detail; jadwal berangkat/balik kapal bisa diatur (rute Ketapang–Pontianak); syarat Pontianak–Tanjung Priok 40 trip; gaji Ketapang–Pontianak Rp1.000.000/PP, Pontianak–Tanjung Priok Rp7.500.000/trip.
