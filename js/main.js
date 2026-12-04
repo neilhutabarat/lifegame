@@ -650,7 +650,8 @@
     $('h-merchant-nama').textContent = Object.keys(S.merchants).length > 1 ? 'QRIS' : qrisIni().nama;
     $('h-antre').textContent = JUAL.antre().length;
     if ($('h-antre').parentElement) $('h-antre').parentElement.hidden = tanpaToko;
-    if (paksa || Math.floor(S.menit) % 30 === 0) {
+    var kapalAktHud = !!(S.kapalExpress && S.kapalExpress.aktif);
+    if (paksa || kapalAktHud || Math.floor(S.menit) % 30 === 0) {
       var isi = KAL.hariIni(S.hari).filter(function (x) { if (x.nama === 'Tanggal muda' || x.nama === 'Tanggal tua' || x.nama === 'Musim hujan') return false; return x.jenis !== 'suasana' || x.nama !== 'Car Free Day pagi' || S.menit < 600; });
       var tipis = (!tanpaToko && S.fase !== 'malam') ? STOK.menipis(S) : [];
       var kelSakit = (S.keluarga || []).filter(function (kl) { return !!kl.sakit; });
@@ -660,6 +661,16 @@
       function selisihTgl(tempo) { var sd = tempo - tglSkrg; if (sd < 0) sd += 30; return sd; }
       function blnTagihH(tempo) { return blnIniH + (tglSkrg > tempo ? 1 : 0); }
       var chipBayar = '';
+      /* P318: Live countdown jadwal keberangkatan kapal selalu tampil paling depan di HUD saat aktif jadi Nahkoda */
+      if (kapalAktHud && window.KK_KAPAL && window.KK_KAPAL.infoHudKapal) {
+        var hudKp = window.KK_KAPAL.infoHudKapal(S);
+        if (hudKp && hudKp.teks) {
+          chipBayar += '<span class="chip ' + (hudKp.segera ? 'libur' : 'event') + ' bisa-tap" data-chipapp="kapal">' + esc(hudKp.teks) + '</span>';
+        }
+        if (S.kapalExpress.simpanan && (S.kapalExpress.simpanan.tunggakanBln || 0) > 0) {
+          chipBayar += '<span class="chip libur bisa-tap" data-chipapp="simpanan">💋 Biaya Simpanan Menunggak (' + S.kapalExpress.simpanan.tunggakanBln + ' bln)</span>';
+        }
+      }
       if (EKO && EKO.notifBayarDekat) {
         EKO.notifBayarDekat(S).forEach(function (nb) {
           chipBayar += '<span class="chip ' + (nb.kritis ? 'libur' : 'event') + ' bisa-tap" data-chipapp="' + esc(nb.app) + '">' + esc(nb.teks) + '</span>';
@@ -3164,6 +3175,22 @@
           (cw ? '<small>📡 BMKG: <b>' + esc(cw.statusBmkg) + '</b> · 🌊 Gelombang ' + cw.gelombangM + 'm · 💨 Angin ' + cw.anginKmh + ' km/j dari ' + esc(cw.anginDari) + ' (' + esc(jd.estimasi2Mesin.pengaruhAngin) + ')</small>' : '') +
           '</div></div>';
       }
+      var jdwMinggu = KP.daftarJadwalMingguan ? KP.daftarJadwalMingguan(S) : [];
+      if (jdwMinggu.length) {
+        h += '<div class="kartu-item" style="margin-bottom:8px;border:1px solid rgba(2,132,199,.35);background:rgba(2,132,199,.04)"><div>' +
+          '<div class="ki-top"><span class="ki-tag milik">🗓️ Jadwal Keberangkatan Mingguan (Senin–Jumat)</span></div>' +
+          '<div style="display:flex;flex-direction:column;gap:4px;margin-top:5px">' +
+          jdwMinggu.map(function (jm) {
+            return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 7px;border-radius:8px;font-size:12px;' +
+              (jm.aktif ? 'background:rgba(2,132,199,.14);border:1px solid #0284c7;font-weight:800' : 'background:rgba(0,0,0,.03)') +
+              (jm.selesai ? ';opacity:.55;text-decoration:line-through' : '') + '">' +
+              '<span>' + (jm.aktif ? '▶ ' : jm.selesai ? '✓ ' : '• ') + '<b>' + esc(jm.hari) + '</b> · ' + esc(jm.rute) + '</span>' +
+              '<span style="white-space:nowrap;color:#0369a1;font-weight:800">' + esc(jm.jam) + '</span>' +
+              '</div>';
+          }).join('') +
+          '</div><small style="margin-top:5px;display:block">💡 Hitung mundur keberangkatan kapal juga tampil langsung di HUD atas layar utama (tap untuk buka menu ini).</small>' +
+          '</div></div>';
+      }
     }
     /* Canvas Denah Kursi Real-Time saat Standby (224 atau 448 kursi!) */
     h += '<h3 class="subjudul">📐 Denah Kapal Real-Time (' + (st ? (st.jml.total + '/' + sp.totalKursi + ' Kursi · ' + st.jml.persen + '%') : ('Belum Boarding · ' + sp.totalKursi + ' Kursi')) + ')</h3>' +
@@ -4372,8 +4399,84 @@
     var html = kepalaApp('Teman', daftar.length + ' kontak (' + jmlCwk + ' cewek · ' + jmlCwk2 + ' cowok)') + pesanApp() + godaHtml +
       '<div class="subapk-banner"><div><b>🤝 Tambah Teman Lewat APK Meet</b><small>Teman baru ditemukan & ditambahkan lewat aplikasi Meet di menu Chat.</small></div>' +
       '<button type="button" class="chip-tombol pilih" data-aksi="bukaChatSub:meet">Buka Meet ›</button></div>';
+    var smpAkt = (S.kapalExpress && S.kapalExpress.aktif && S.kapalExpress.simpanan) ? S.kapalExpress.simpanan : null;
+    var tabTemanList = [
+      ['semua', 'Semua (' + daftar.length + ')'],
+      ['cewek', 'Cewek (' + jmlCwk + ')'],
+      ['cowok', 'Cowok (' + jmlCwk2 + ')'],
+      ['pacaran', '💑 Pacaran (' + jmlPac + ')'],
+      ['jomblo', 'Lajang'],
+      ['simpanan', '💋 Simpanan' + (smpAkt ? ' (1)' : '')]
+    ];
+    if (flt === 'simpanan') {
+      html += catStrip('tmFilter', tabTemanList, flt);
+      var KP_T = window.KK_KAPAL;
+      var tBlnSmp = KAL.tgl(S.hari), blnSmpIni = tBlnSmp.y * 12 + tBlnSmp.m;
+      if (smpAkt) {
+        var biayaBln = smpAkt.biayaHidupBln || 2500000;
+        var lunasBln = (smpAkt.biayaTerbayarBln || 0) >= blnSmpIni && !(smpAkt.tunggakanBln > 0);
+        var tunggakBln = smpAkt.tunggakanBln || 0;
+        var pasIkutSmp = !!(KP_T && KP_T.pasanganSahIkutDiKapal && KP_T.pasanganSahIkutDiKapal(S));
+        var srcSmp = smpAkt.tipe === 'krukapal'
+          ? (KP_T && KP_T.kruPartner ? KP_T.kruPartner(S, smpAkt.id) : null)
+          : (TEMAN.cari ? TEMAN.cari(S, smpAkt.id) : null);
+        var hubSmp = Math.round((srcSmp && srcSmp.hubungan) || 75);
+        var usiaSmp = KAL.usia(S.hari, (srcSmp && srcSmp.tglLahir) || smpAkt.tglLahir || '1996-05-10');
+        var statusTagBayar = tunggakBln > 0
+          ? '<span class="ki-tag" style="background:#dc2626;color:#fff">⚠️ Menunggak ' + tunggakBln + ' bln</span>'
+          : lunasBln
+            ? '<span class="ki-tag milik">✅ Biaya Hidup Bulan Ini Lunas</span>'
+            : '<span class="ki-tag promo">⏳ Jatuh Tempo Tgl 1</span>';
+        html += '<div class="kartu-item" style="border:1.5px solid #be185d;background:rgba(219,39,119,.06);margin-bottom:8px">' +
+          '<div style="display:flex;align-items:center;gap:10px">' +
+          fotoWajah(smpAkt.gender === 'cowok' ? 'char-pemain' : 'char-istri', 50, 'rgba(219,39,119,.5)', smpAkt.nama, smpAkt.gender, usiaSmp, 'simpanan', (srcSmp && srcSmp.tampilan) || smpAkt.tampilan) +
+          '<div style="flex:1;min-width:0"><div class="ki-top"><span class="ki-tag" style="background:#be185d;color:#fff">💋 Simpanan Aktif</span>' + statusTagBayar + '</div>' +
+          '<b style="display:block;margin-top:2px">' + esc(smpAkt.nama) + ' (' + usiaSmp + ' thn)</b>' +
+          '<small>' + esc(smpAkt.jabatan || 'Simpanan Pribadi') + ' · ' + esc(smpAkt.asalKota || 'Kapal') + ' · Hubungan ' + hubSmp + '%</small></div></div>' +
+          '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(190,24,93,.25);font-size:12.5px">' +
+          '<div>💸 <b>Biaya Hidup Bulanan:</b> ' + rupiah(biayaBln) + '/bulan ' + (tunggakBln > 0 ? '(<b style="color:#dc2626">Tunggakan: ' + rupiah(biayaBln * tunggakBln) + '</b>)' : '(otomatis potong tgl 1 jika belum dibayar manual)') + '</div>' +
+          '<div style="margin-top:4px;color:#475569">📍 <b>Status Lokasi:</b> ' + (pasIkutSmp ? 'Mengerti kamu sedang membawa pasangan sah, jadi dia tidak ikut naik kapal dulu.' : 'Standby menunggumu di Kabin Nahkoda (saat transit) & Rumah Dinas (Pontianak/Bali).') + '</div>' +
+          '<div class="chip-baris" style="margin-top:8px;gap:6px">' +
+          (!lunasBln ? '<button type="button" class="chip-tombol pilih" style="background:#be185d;color:#fff;border-color:#9d174d" data-aksi="bayarSimpanan:1">💸 Bayar Biaya Hidup (' + rupiahPendek(biayaBln * Math.max(1, tunggakBln || 1)) + ')</button>' : '<span class="ki-tag milik">✓ Sudah Transfer Bulan Ini</span>') +
+          (smpAkt.tipe === 'teman' ? '<button type="button" class="chip-tombol" data-aksi="bukaTeman:' + esc(smpAkt.id) + '">👤 Buka Profil</button>' : '') +
+          '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="kapalExpress:lepasSimpanan">👋 Akhiri Simpanan</button>' +
+          '</div>' +
+          '<div style="margin-top:8px"><small style="font-weight:700">Atur Jatah Biaya Hidup Bulanan:</small><div class="chip-baris" style="margin-top:4px">' +
+          [1500000, 2500000, 4000000, 6000000].map(function (nom) {
+            return '<button type="button" class="chip-tombol' + (biayaBln === nom ? ' pilih' : '') + '" data-aksi="aturBiayaSimpanan:' + nom + '">' + rupiahPendek(nom) + '/bln</button>';
+          }).join('') +
+          '</div></div></div></div>';
+      } else {
+        html += '<div class="kartu-item" style="text-align:center;padding:14px;margin-bottom:8px">' +
+          '<b>💋 Belum Ada Simpanan Aktif</b>' +
+          '<small>' + (S.kapalExpress && S.kapalExpress.aktif
+            ? 'Pilih lawan jenis dari Kru Kapal atau Kontak Teman (hubungan min. 55% atau pernah HB) untuk dijadikan simpanan di Kabin Kapal & Rumah Dinas (biaya hidup default Rp2.500.000/bln).'
+            : 'Fitur simpanan kapal aktif setelah kamu bekerja sebagai Nahkoda Kapal Express.') + '</small></div>';
+      }
+      if (S.kapalExpress && S.kapalExpress.aktif && KP_T) {
+        var gPemSmp = (S.profil && S.profil.gender) || 'cowok';
+        var kruCalon = (KP_T.daftarKru ? KP_T.daftarKru(S) : []).filter(function (kr) {
+          return kr.gender !== gPemSmp && !(smpAkt && smpAkt.tipe === 'krukapal' && smpAkt.id === kr.id);
+        });
+        var tmCalon = daftar.filter(function (tm) {
+          return tm.gender !== gPemSmp && tm.peran !== 'pacar' && !(smpAkt && smpAkt.tipe === 'teman' && smpAkt.id === tm.id) && ((tm.hubungan || 0) >= 55 || (tm.pernahHb || 0) > 0);
+        });
+        if (kruCalon.length || tmCalon.length) {
+          html += '<div class="kartu-item"><div><b>➕ Pilih / Ganti Simpanan (Lawan Jenis)</b><small>Syarat: hubungan minimal 55% atau sudah pernah HB.</small><div class="chip-baris" style="margin-top:6px">' +
+            kruCalon.map(function (kr) {
+              return '<button type="button" class="chip-tombol" data-aksi="jadiSimpananTeman:krukapal:' + esc(kr.id) + '">⚓ ' + esc(kr.nama) + ' (' + esc(kr.jabatan) + ' · ' + Math.round(kr.hubungan || 40) + '%)</button>';
+            }).join('') +
+            tmCalon.slice(0, 12).map(function (tm) {
+              return '<button type="button" class="chip-tombol" data-aksi="jadiSimpananTeman:teman:' + esc(tm.id) + '">💋 ' + esc(tm.nama) + ' (' + Math.round(tm.hubungan || 0) + '%)</button>';
+            }).join('') +
+            '</div></div></div>';
+        }
+      }
+      return html;
+    }
     if (!daftar.length) {
-      return html + '<div class="kartu-item" style="text-align:center;padding:16px"><b>👥 Daftar Kontak Masih Kosong</b>' +
+      return html + catStrip('tmFilter', tabTemanList, flt) +
+        '<div class="kartu-item" style="text-align:center;padding:16px"><b>👥 Daftar Kontak Masih Kosong</b>' +
         '<small>Mulai berkenalan dengan warga kota di sekitar melalui <b>APK Meet</b> (di dalam Chat & Meet) atau Dating, lalu tambahkan mereka ke kontakmu.</small>' +
         '<div style="margin-top:10px"><button type="button" class="aksi kecil" data-aksi="bukaChatSub:meet">🤝 Cari Teman di APK Meet</button></div></div>';
     }
@@ -4390,7 +4493,7 @@
       return true;
     });
     html += '<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="in-tm-cari" class="input-teks" type="text" maxlength="24" style="margin:0;flex:1;padding:8px 10px" placeholder="Cari nama, profesi, tahun..." value="' + esc(app.tmCari || '') + '"><button type="button" class="chip-tombol pilih" data-aksi="tmCari:1">🔍</button>' + (cariQ ? '<button type="button" class="chip-tombol" data-aksi="tmCari:reset">✕</button>' : '') + '</div>' +
-      catStrip('tmFilter', [['semua', 'Semua (' + daftar.length + ')'], ['cewek', 'Cewek (' + jmlCwk + ')'], ['cowok', 'Cowok (' + jmlCwk2 + ')'], ['pacaran', '💑 Pacaran (' + jmlPac + ')'], ['jomblo', 'Lajang']], flt) +
+      catStrip('tmFilter', tabTemanList, flt) +
       '<div class="chip-baris" style="margin-bottom:6px">' + (app.tmKelola ? '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="tmHapusBanyak:1"' + ((app.tmPilih || []).length ? '' : ' disabled') + '>🗑️ Hapus terpilih (' + (app.tmPilih || []).length + ')</button><button type="button" class="chip-tombol" data-aksi="tmKelola:1">Batal</button>' : '<button type="button" class="chip-tombol" data-aksi="tmKelola:1">☑️ Pilih teman untuk dihapus</button>') + '</div>' +
       '<div class="grid-2">' + tampilDaftar.map(function (x) {
         var usia = KAL.usia(S.hari, x.tglLahir), hub = Math.round(x.hubungan || 0);
@@ -7636,6 +7739,18 @@
     else if (nama === 'bukaTeman') { app.temanDetailId = nilai; app.pesan = ''; }
     else if (nama === 'tutupTeman') { app.temanDetailId = null; app.pesan = ''; }
     else if (nama === 'tmFilter') { app.tmFilter = nilai; app.pesan = ''; }
+    else if (nama === 'bayarSimpanan' && window.KK_KAPAL && window.KK_KAPAL.bayarBiayaSimpanan) {
+      var rBs = window.KK_KAPAL.bayarBiayaSimpanan(S);
+      hasilAksi(rBs && rBs.ok ? true : rBs, rBs && rBs.teks);
+    }
+    else if (nama === 'aturBiayaSimpanan' && window.KK_KAPAL && window.KK_KAPAL.aturBiayaSimpanan) {
+      var rAb = window.KK_KAPAL.aturBiayaSimpanan(S, +nilai);
+      hasilAksi(rAb && rAb.ok ? true : rAb, rAb && rAb.teks);
+    }
+    else if (nama === 'jadiSimpananTeman' && window.KK_KAPAL && window.KK_KAPAL.jadikanSimpanan) {
+      var rJs = window.KK_KAPAL.jadikanSimpanan(S, nilai);
+      hasilAksi(rJs && rJs.ok ? true : rJs, rJs && rJs.teks);
+    }
     else if (nama === 'tmCari') { app.tmCari = nilai === 'reset' ? '' : ($('in-tm-cari') ? $('in-tm-cari').value : ''); app.pesan = ''; }
     else if (nama === 'spPeriode') { var psp = nilai.split('|'), rsp2 = TRAVEL.aturSupir(S, psp[0], { periode: psp[1] }); hasilAksi(rsp2 && rsp2.ok ? true : rsp2, rsp2 && rsp2.teks); }
     else if (nama === 'spBpjs') { var spO = (S.travel.supir || []).filter(function (x) { return x.id === nilai; })[0]; var rsb = TRAVEL.aturSupir(S, nilai, { bpjs: !(spO && spO.bpjs) }); hasilAksi(rsb && rsb.ok ? true : rsb, rsb && rsb.teks); }
@@ -13138,6 +13253,8 @@
       var ch = e.target.closest('[data-chipapp]');
       if (!ch || !S) return;
       app.pesan = '';
+      if (ch.dataset.chipapp === 'kapal') { app.karierSub = 'kapal'; return bukaHP('karier'); }
+      if (ch.dataset.chipapp === 'simpanan') { app.tmFilter = 'simpanan'; app.temanDetailId = null; return bukaHP('teman'); }
       if (ch.dataset.chipapp === 'michatOrder') { app.chatSub = 'michat'; app.michatTab = 'jasa'; return bukaHP('chat'); }
       if (ch.dataset.chipapp === 'npcDekat') return bukaPopupNpcMendekat();
       if (ch.dataset.chipapp === 'hadiahMasuk') return bukaPopupHadiahMasuk();

@@ -119,6 +119,7 @@
     if ((src.hubungan || 0) < 55 && (src.pernahHb || 0) < 1) {
       return 'Dekati ' + src.nama + ' dulu (Hubungan minimal 55% atau sudah pernah HB) sebelum mengajaknya jadi simpanan di kapal.';
     }
+    var tNowSmp = (g.KK_KAL && g.KK_KAL.tgl) ? g.KK_KAL.tgl(S.hari || 18500) : { y: 2020, m: 1, d: 1 };
     K.simpanan = {
       kode: kd,
       tipe: tipe,
@@ -130,7 +131,10 @@
       tglLahir: src.tglLahir || '1996-05-10',
       tampilan: src.tampilan || null,
       biayaHidupBln: 2500000,
-      sejakHari: S.hari || 18500
+      biayaTerbayarBln: 0,
+      tunggakanBln: 0,
+      sejakHari: S.hari || 18500,
+      sejakBln: tNowSmp.y * 12 + tNowSmp.m
     };
     var pasIkut = pasanganSahIkutDiKapal(S);
     return {
@@ -145,6 +149,46 @@
     var nm = K.simpanan.nama;
     K.simpanan = null;
     return { ok: true, teks: '👋 Hubungan simpanan dengan ' + nm + ' diakhiri baik-baik. Biaya hidup bulanan dihentikan.' };
+  }
+
+  /* P318: Bayar / kirim biaya hidup simpanan manual dari tab Simpanan (Kontak Teman) + atur nominal bulanan */
+  function bayarBiayaSimpanan(S) {
+    var K = siapkan(S);
+    if (!K.simpanan) return 'Kamu belum memiliki simpanan aktif.';
+    var sp = K.simpanan;
+    var tNow = (g.KK_KAL && g.KK_KAL.tgl) ? g.KK_KAL.tgl(S.hari || 18500) : { y: 2020, m: 1, d: 1 };
+    var blnIni = tNow.y * 12 + tNow.m;
+    var tunggak = Math.max(0, sp.tunggakanBln || 0);
+    if ((sp.biayaTerbayarBln || 0) >= blnIni && tunggak <= 0) {
+      return '✅ Biaya hidup bulan ini untuk ' + sp.nama + ' sudah lunas.';
+    }
+    var bSmp = (sp.biayaHidupBln || 2500000) * Math.max(1, tunggak || 1);
+    var sB = (S.bank && S.bank.saldo) || 0, sD = (S.uang && S.uang.dompet) || 0;
+    var sumber = '';
+    if (sB >= bSmp) {
+      S.bank.saldo -= bSmp;
+      sumber = 'rekening bank';
+    } else if (sD >= bSmp) {
+      S.uang.dompet -= bSmp;
+      sumber = 'tunai dompet';
+    } else {
+      return '⚠️ Saldo tidak cukup! Butuh Rp' + bSmp.toLocaleString('id-ID') + ' untuk biaya hidup ' + sp.nama + '.';
+    }
+    sp.biayaTerbayarBln = blnIni;
+    sp.tunggakanBln = 0;
+    sp.terakhirBayarHari = S.hari || 18500;
+    var src = sp.tipe === 'krukapal' ? kruPartner(S, sp.id) : (g.KK_TEMAN && g.KK_TEMAN.cari ? g.KK_TEMAN.cari(S, sp.id) : null);
+    if (src) src.hubungan = Math.min(100, (src.hubungan || 65) + 6);
+    if (S.diri) S.diri.mood = Math.min(100, (S.diri.mood || 60) + 4);
+    return { ok: true, teks: '💋 Biaya hidup ' + sp.nama + ' sebesar Rp' + bSmp.toLocaleString('id-ID') + ' dibayar via ' + sumber + '. Hubungan makin mesra (+6%)!' };
+  }
+
+  function aturBiayaSimpanan(S, nominal) {
+    var K = siapkan(S);
+    if (!K.simpanan) return 'Kamu belum memiliki simpanan aktif.';
+    var nom = Math.max(1000000, Math.min(15000000, Number(nominal) || 2500000));
+    K.simpanan.biayaHidupBln = nom;
+    return { ok: true, teks: '💸 Biaya hidup bulanan ' + K.simpanan.nama + ' diatur menjadi Rp' + nom.toLocaleString('id-ID') + '/bulan.' };
   }
 
   function simpananAktifDiRuangan(S) {
@@ -754,16 +798,24 @@
       K.jhtSaldo = (K.jhtSaldo || 0) + TUNJANGAN.jhtBln;
       kabar.push('🍽️ Uang Makan Nahkoda Rp4.500.000 masuk rekening bank! Saldo JHT +Rp650.000 (total Rp' + K.jhtSaldo.toLocaleString('id-ID') + ').');
       if (K.simpanan && (K.simpanan.biayaHidupBln || 0) > 0) {
-        var bSmp = K.simpanan.biayaHidupBln || 2500000;
-        var sB = (S.bank && S.bank.saldo) || 0, sD = (S.uang && S.uang.dompet) || 0;
-        if (sB >= bSmp) {
-          S.bank.saldo -= bSmp;
-          kabar.push('💋 Biaya hidup bulanan simpanan (' + K.simpanan.nama + ') terbayar: −Rp' + bSmp.toLocaleString('id-ID') + '.');
-        } else if (sD >= bSmp) {
-          S.uang.dompet -= bSmp;
-          kabar.push('💋 Biaya hidup bulanan simpanan (' + K.simpanan.nama + ') dibayar tunai: −Rp' + bSmp.toLocaleString('id-ID') + '.');
-        } else {
-          kabar.push('⚠️ Saldo kurang untuk biaya hidup simpanan (' + K.simpanan.nama + ', Rp' + bSmp.toLocaleString('id-ID') + ').');
+        var blnIniT = tB.y * 12 + tB.m;
+        if ((K.simpanan.biayaTerbayarBln || 0) < blnIniT) {
+          var bSmp = K.simpanan.biayaHidupBln || 2500000;
+          var sB = (S.bank && S.bank.saldo) || 0, sD = (S.uang && S.uang.dompet) || 0;
+          if (sB >= bSmp) {
+            S.bank.saldo -= bSmp;
+            K.simpanan.biayaTerbayarBln = blnIniT;
+            K.simpanan.tunggakanBln = 0;
+            kabar.push('💋 Biaya hidup bulanan simpanan (' + K.simpanan.nama + ') terbayar: −Rp' + bSmp.toLocaleString('id-ID') + '.');
+          } else if (sD >= bSmp) {
+            S.uang.dompet -= bSmp;
+            K.simpanan.biayaTerbayarBln = blnIniT;
+            K.simpanan.tunggakanBln = 0;
+            kabar.push('💋 Biaya hidup bulanan simpanan (' + K.simpanan.nama + ') dibayar tunai: −Rp' + bSmp.toLocaleString('id-ID') + '.');
+          } else {
+            K.simpanan.tunggakanBln = (K.simpanan.tunggakanBln || 0) + 1;
+            kabar.push('⚠️ Saldo kurang untuk biaya hidup simpanan (' + K.simpanan.nama + ', Rp' + bSmp.toLocaleString('id-ID') + '). Bayar di menu Teman → Tab Simpanan.');
+          }
         }
       }
     }
@@ -1426,6 +1478,139 @@
     return true;
   }
 
+  /* P318: Countdown live keberangkatan kapal untuk HUD + daftar jadwal lengkap Senin–Jumat */
+  function _fmtDurasiPendek(menitTotal) {
+    var m = Math.max(0, Math.round(menitTotal || 0));
+    var j = Math.floor(m / 60), s = m % 60;
+    if (j >= 24) {
+      var hr = Math.floor(j / 24), sj = j % 24;
+      return hr + 'h ' + sj + 'j';
+    }
+    return j > 0 ? (j + 'j ' + s + 'm') : (s + 'm');
+  }
+  function _fmtJamHHMM(mn) {
+    var m2 = ((Math.round(mn) % 1440) + 1440) % 1440;
+    return ('0' + Math.floor(m2 / 60)).slice(-2) + ':' + ('0' + (m2 % 60)).slice(-2);
+  }
+  function infoHudKapal(S) {
+    var K = S && S.kapalExpress;
+    if (!K || !K.aktif) return null;
+    var M = g.KK_MARITIM;
+    var jd = infoJadwalHariIni(S);
+    if (!jd) return null;
+    var nmAs = jd.asal ? (jd.asal.kota || jd.asal.nama) : 'Dermaga';
+    var nmTj = jd.tujuan ? (jd.tujuan.kota || jd.tujuan.nama) : 'Tujuan';
+    if (K.trip) {
+      var tr = K.trip;
+      var sisaKm = Math.max(0, (tr.totalKm || tr.jarakKm || 0) - (tr.kmSelesai || tr.tempuhKm || 0));
+      var spd = Math.max(12, tr.kecepatanKmh || tr.kecepatan || 45);
+      var sisaMnt = Math.round((sisaKm / spd) * 60);
+      var tjTr = (M && M.PELABUHAN && M.PELABUHAN[tr.tujuanId || tr.tujuan]) ? M.PELABUHAN[tr.tujuanId || tr.tujuan].kota : nmTj;
+      return {
+        status: 'berlayar',
+        segera: false,
+        teks: '🚢 Berlayar → ' + tjTr + ' · sisa ' + _fmtDurasiPendek(sisaMnt)
+      };
+    }
+    if (K.standby) {
+      var selSt = Math.max(0, (jd.jamBerangkatMenit || 480) - (S.menit || 0));
+      return {
+        status: 'boarding',
+        segera: true,
+        teks: selSt > 0
+          ? ('⚓ Boarding ' + nmAs + '→' + nmTj + ' · ' + _fmtDurasiPendek(selSt) + ' lagi')
+          : ('⚓ Siap Berangkat! ' + nmAs + '→' + nmTj)
+      };
+    }
+    if (masaMaintenance(S)) {
+      return { status: 'libur', segera: false, teks: '🛠️ Kapal Maintenance · Berlayar 27 Jan' };
+    }
+    var NM_HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+    var dowNow = (g.KK_KAL && g.KK_KAL.hariPekan) ? g.KK_KAL.hariPekan(S.hari || 18500) : 1;
+    var Jd = jadwalRute(K, jd.rute);
+    var hariAktif = (Jd && Jd.hari && Jd.hari.length) ? Jd.hari : [1, 2, 3, 4, 5];
+    var mNow = typeof S.menit === 'number' ? S.menit : 480;
+    if (!jd.isMinggu && !jd.sedangCuti && !jd.sudahTripHariIni) {
+      var sel = jd.jamBerangkatMenit - mNow;
+      if (sel > 90) {
+        return {
+          status: 'tunggu',
+          segera: false,
+          teks: '🚢 Kapal ' + _fmtDurasiPendek(sel) + ' lagi (' + jd.jamBerangkatTeks + ' · ' + nmAs + '→' + nmTj + ')'
+        };
+      }
+      if (sel > 0) {
+        return {
+          status: 'boarding_buka',
+          segera: true,
+          teks: '⚓ Boarding! Kapal ' + _fmtDurasiPendek(sel) + ' lagi (' + jd.jamBerangkatTeks + ' · ' + nmAs + '→' + nmTj + ')'
+        };
+      }
+      return {
+        status: 'siap',
+        segera: true,
+        teks: '🚢 Jadwal ' + jd.jamBerangkatTeks + ' (' + nmAs + '→' + nmTj + ') · Tap Boarding!'
+      };
+    }
+    /* Cari hari kerja berikutnya (1..7 hari ke depan) */
+    var offsetH = 1;
+    for (var dOff = 1; dOff <= 7; dOff++) {
+      var dNext = (dowNow + dOff) % 7;
+      if (hariAktif.indexOf(dNext) >= 0) { offsetH = dOff; break; }
+    }
+    var dowNext = (dowNow + offsetH) % 7;
+    var totalMntNext = (offsetH * 1440) - mNow + (jd.jamBerangkatMenit || 480);
+    return {
+      status: 'berikutnya',
+      segera: false,
+      teks: '🚢 Berikutnya: ' + NM_HARI[dowNext] + ' ' + jd.jamBerangkatTeks + ' (' + nmAs + '→' + nmTj + ') · ' + _fmtDurasiPendek(totalMntNext) + ' lagi'
+    };
+  }
+
+  function daftarJadwalMingguan(S) {
+    var K = siapkan(S), M = g.KK_MARITIM;
+    var jd = infoJadwalHariIni(S);
+    if (!jd || !jd.rute) return [];
+    var rt = jd.rute;
+    var PL = (M && M.PELABUHAN) || {};
+    if (jd.isTransit && rt.etape && rt.etape.length) {
+      var balik = !!jd.balik;
+      var listEt = balik ? rt.etape.slice().reverse() : rt.etape.slice();
+      var hariLabel = balik
+        ? ['Senin', 'Selasa', 'Rabu', 'Kamis → Jumat']
+        : ['Senin', 'Selasa', 'Rabu', 'Kamis → Jumat'];
+      return listEt.map(function (et, idx) {
+        var asId = balik ? et.ke : et.dari;
+        var tjId = balik ? et.dari : et.ke;
+        var jamM = balik ? (et.jamBalik || 420) : (et.jamPergi || 420);
+        return {
+          hari: hariLabel[idx] || ('Etape ' + (idx + 1)),
+          jam: _fmtJamHHMM(jamM),
+          rute: (PL[asId] ? PL[asId].kota : asId) + ' → ' + (PL[tjId] ? PL[tjId].kota : tjId),
+          ket: balik ? (et.ketBalik || '') : (et.ketPergi || ''),
+          aktif: idx === (jd.etapeIdx || 0),
+          selesai: idx < (jd.etapeIdx || 0)
+        };
+      });
+    }
+    var Jd = jadwalRute(K, rt);
+    var NM_PANJANG = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    var dowNow = (g.KK_KAL && g.KK_KAL.hariPekan) ? g.KK_KAL.hariPekan(S.hari || 18500) : 1;
+    var nAs = PL[rt.asal] ? PL[rt.asal].kota : rt.asal;
+    var nTj = PL[rt.tujuan] ? PL[rt.tujuan].kota : rt.tujuan;
+    var urutH = [1, 2, 3, 4, 5, 6, 0].filter(function (d) { return (Jd.hari || [1, 2, 3, 4, 5]).indexOf(d) >= 0; });
+    return urutH.map(function (d) {
+      return {
+        hari: NM_PANJANG[d],
+        jam: _fmtJamHHMM(Jd.out) + ' & ' + _fmtJamHHMM(Jd.balik),
+        rute: nAs + ' ↔ ' + nTj + ' (PP)',
+        ket: 'Berangkat ' + _fmtJamHHMM(Jd.out) + ' · Balik ' + _fmtJamHHMM(Jd.balik),
+        aktif: d === dowNow,
+        selesai: false
+      };
+    });
+  }
+
   g.KK_KAPAL = {
     SPEK_KAPAL: SPEK_KAPAL,
     SPEK_KAPAL_SERI3: SPEK_KAPAL_SERI3,
@@ -1471,8 +1656,12 @@
     ngobrolKru: ngobrolKru,
     jadikanSimpanan: jadikanSimpanan,
     lepasSimpanan: lepasSimpanan,
+    bayarBiayaSimpanan: bayarBiayaSimpanan,
+    aturBiayaSimpanan: aturBiayaSimpanan,
     simpananAktifDiRuangan: simpananAktifDiRuangan,
     pasanganSahIkutDiKapal: pasanganSahIkutDiKapal,
+    infoHudKapal: infoHudKapal,
+    daftarJadwalMingguan: daftarJadwalMingguan,
     langkahBerlayar: langkahBerlayar,
     tutupLaporanTrip: tutupLaporanTrip,
     gantiHari: gantiHari,
