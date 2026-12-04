@@ -6821,7 +6821,7 @@
   function gambarBoardingKapal(s, t) {
     var st = s.boardingKapal || {};
     var m = (s.menit || 480) % 1440, gp = gelap(m), malam = gp > 0.35;
-    var yAir = Math.round(H * 0.48);
+    var yAir = Math.round(H * 0.40);
     gambarLangit(m, t, s);
     bukitLatar(yAir - 4, 22, malam ? '#183024' : '#4b7c54', 0, 80, 3);
     /* Air sungai tenang di dermaga */
@@ -6830,7 +6830,7 @@
     cx.fillStyle = grA; cx.fillRect(0, yAir, W, H - yAir);
     /* Kapal Express bersandar di samping dermaga (P317: Seri 3 lebih besar, panjang, 3 tingkat & livery biru-emas samudra!) */
     var isS3B = st.kapalSeri === 3;
-    var cxK = W * 0.50, cyK = yAir + 38;
+    var cxK = W * 0.50, cyK = yAir + 32;
     cx.save(); cx.translate(cxK, cyK);
     if (isS3B) {
       /* KM. Express Poly Nusantara 3 (54m · 448 Kursi · 3 Tingkat: Dek Bawah + Dek Atas Full + Bridge Komando) */
@@ -7001,7 +7001,7 @@
     var jarakSg = tr.jarakKeSungaiKm != null ? tr.jarakKeSungaiKm : (isSungai ? 0 : 50);
     var gelM = (tr.cuaca && tr.cuaca.gelombangM) || 0.8;
     var offPantai = tr.offsetPantaiKm != null ? tr.offsetPantaiKm : 7.0;
-    var yAir = Math.round(H * 0.44);
+    var yAir = Math.round(H * 0.36);
 
     /* 1. Langit Dinamis */
     gambarLangit(m, t, s);
@@ -7057,7 +7057,7 @@
     var bobY = isLepasTali ? 0 : Math.sin((t || 0) / (isSungai ? 1100 : 820)) * (isSungai ? 0.55 : Math.min(1.4, 0.7 + gelM * 0.35));
     var pitchR = isLepasTali ? 0 : (Math.cos((t || 0) / (isSungai ? 1300 : 960)) * (isSungai ? 0.002 : 0.0045) - (sog > 40 ? 0.006 : 0));
     var cxK = W * 0.5 + (isLepasTali ? uLepas * 28 : 0);
-    var cyK = yAir + 56 + bobY;
+    var cyK = yAir + 46 + bobY;
 
     /* Jika fase lepas tali: gambar dermaga & tali tambat yang dilepas */
     if (isLepasTali) {

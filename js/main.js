@@ -9947,15 +9947,16 @@
       var tarifTSt = (window.KK_KAPAL && window.KK_KAPAL.TUNJANGAN && window.KK_KAPAL.TUNJANGAN.tarifTitipan) || 30000;
       var titipTotSt = (st.titipanTersedia || 0) * tarifTSt;
       var etTagSt = (st.etapeIdx != null && (st.totalEtape || 1) > 1) ? (' · Etape ' + (st.etapeIdx + 1) + '/' + st.totalEtape) : '';
-      el.innerHTML = '<div class="ojek-kartu travel kecil" style="padding:9px 10px">' +
-        '<div><b>🎫 Boarding ' + esc(st.kapalNama || 'Kapal Express') + etTagSt + ' · ' + st.jml.total + '/' + kapKursiSt + ' Kursi (' + st.jml.persen + '%)</b>' +
-        '<small>Penumpang masuk pintu bawah (Ekonomi ' + st.jml.ekonomi + ' · VIP ' + st.jml.vip + ' · VVIP ' + st.jml.vvip + ' · ⛽ ' + (st.solarMaks || 2400).toLocaleString('id-ID') + 'L)</small></div>' +
-        '<div class="ojek-tombol" style="margin-top:6px;gap:4px;flex-wrap:wrap">' +
-        (!st.titipanDiambil ? '<button type="button" class="chip-tombol" data-kapal="titipan:1">📦 Titipan ' + (st.titipanTersedia || 0) + ' (+' + rupiahPendek(titipTotSt) + ')</button>' : '<span class="ki-tag milik">📦 Titipan ✓</span>') +
+      el.innerHTML = '<div class="ojek-kartu travel kecil" style="padding:6px 8px;gap:3px">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px">' +
+        '<b style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🎫 ' + esc(st.kapalNama || 'Kapal Express') + etTagSt + '</b>' +
+        '<span style="font-size:10.5px;font-weight:800;color:#0369a1;white-space:nowrap">' + st.jml.total + '/' + kapKursiSt + ' (' + st.jml.persen + '%) · ⛽' + (st.solarMaks || 2400) + 'L</span></div>' +
+        '<div class="ojek-tombol" style="margin-top:4px;gap:4px;flex-wrap:wrap">' +
+        (!st.titipanDiambil ? '<button type="button" class="chip-tombol" style="padding:3px 7px;font-size:10.5px" data-kapal="titipan:1">📦 Titipan +' + rupiahPendek(titipTotSt) + '</button>' : '<span class="ki-tag milik" style="font-size:10px">📦 ✓</span>') +
         (!st.sib || !st.sib.terbit
-          ? '<button type="button" class="chip-tombol pilih" data-kapal="sib:1">📋 Urus Syahbandar (SIB)</button>'
-          : '<button type="button" class="chip-tombol pilih" style="background:#0f766e;color:#fff" data-kapal="berlayar:1">⚓ Lepas Tali & Berlayar!</button>') +
-        '<button type="button" class="chip-tombol" data-kapal="bukaMenu:1">📐 Denah</button></div></div>';
+          ? '<button type="button" class="chip-tombol pilih" style="padding:3px 8px;font-size:10.5px" data-kapal="sib:1">📋 Urus SIB</button>'
+          : '<button type="button" class="chip-tombol pilih" style="padding:3px 8px;font-size:10.5px;background:#0f766e;color:#fff" data-kapal="berlayar:1">⚓ Berlayar!</button>') +
+        '<button type="button" class="chip-tombol" style="padding:3px 7px;font-size:10.5px" data-kapal="bukaMenu:1">📐 Denah</button></div></div>';
       return;
     }
     /* B) Panel Intro Sinematik (Lepas Tali 4s -> Ekonomi 5s -> VIP 5s -> VVIP 5s) */
@@ -9992,26 +9993,28 @@
     var sisaK = Math.max(0, tr.totalKm - tr.kmSelesai);
     var isS3 = tr.kapalSeri === 3;
     var mBtns = [0, 1, 2, 3, 4].map(function (n) {
-      var lbl = n === 0 ? 'Off' : isS3 ? (n === 1 ? '1 (28)' : n === 2 ? '2 (45)' : n === 3 ? '3 (55)' : '4 (65)') : (n === 2 ? '2 (55)' : n === 4 ? '4 (85)' : String(n));
-      return '<button type="button" class="chip-tombol' + (tr.mesinUtama === n ? ' pilih' : '') + '" style="padding:3px 7px;font-size:11px" data-kapal="mesin:' + n + '">' + lbl + '</button>';
+      var lbl = n === 0 ? 'Off' : isS3 ? (n === 1 ? '1' : n === 2 ? '2' : n === 3 ? '3' : '4') : (n === 2 ? '2' : n === 4 ? '4' : String(n));
+      return '<button type="button" class="chip-tombol' + (tr.mesinUtama === n ? ' pilih' : '') + '" style="padding:2px 6px;font-size:10.5px;min-width:24px" data-kapal="mesin:' + n + '">' + lbl + '</button>';
     }).join('');
     var evBox = '';
-    var etLblTr = (tr.etapeIdx != null && (tr.totalEtape || 1) > 1) ? (' [Etape ' + (tr.etapeIdx + 1) + '/' + tr.totalEtape + ']') : '';
-    el.innerHTML = '<div class="ojek-kartu travel kecil" style="padding:9px 10px">' +
+    var etLblTr = (tr.etapeIdx != null && (tr.totalEtape || 1) > 1) ? (' [' + (tr.etapeIdx + 1) + '/' + tr.totalEtape + ']') : '';
+    el.innerHTML = '<div class="ojek-kartu travel kecil" style="padding:5px 8px">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">' +
-      '<div><b>⛴️ ' + esc(tr.asalKota) + ' → ' + esc(tr.tujuanKota) + etLblTr + (tr.misiKhusus ? ' · ' + esc(tr.misiKhusus.nama) : '') + '</b><small id="kp-info">' + (tr.zona === 'sungai' ? '🏞️ Alur Sungai (Maks 15 km/j)' : '🌊 Laut Lepas') + ' · Sisa ' + sisaK.toFixed(1) + ' km · 🌡️ ' + Math.round(tr.suhuC) + '°C · ⛽ ' + Math.round(tr.solarL) + '/' + (tr.solarMaks || 2400) + 'L</small></div>' +
-      '<div style="text-align:right"><b id="kp-sog" style="font-size:18px;color:#0284c7">' + (tr.sog || 0).toFixed(1) + '</b><small style="display:block;font-size:10px">km/j</small></div></div>' +
-      '<div class="meteran" style="margin:4px 0"><i id="kp-maju" style="width:' + pct + '%"></i></div>' +
-      (tr.vhfPesan ? '<small id="kp-vhf" style="display:block;font-size:10.5px;color:#0f766e;background:rgba(15,118,110,.08);padding:3px 6px;border-radius:6px;margin-bottom:4px">' + esc(tr.vhfPesan) + '</small>' : '') +
+      '<div style="min-width:0;flex:1"><b style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">⛴️ ' + esc(tr.asalKota) + ' → ' + esc(tr.tujuanKota) + etLblTr + '</b>' +
+      '<small id="kp-info" style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">' + (tr.zona === 'sungai' ? '🏞️ Sungai' : '🌊 Laut') + ' · Sisa ' + sisaK.toFixed(1) + 'km · 🌡️' + Math.round(tr.suhuC) + '°C · ⛽' + Math.round(tr.solarL) + 'L</small></div>' +
+      '<div style="text-align:right;white-space:nowrap"><b id="kp-sog" style="font-size:15px;color:#0284c7">' + (tr.sog || 0).toFixed(1) + '</b><small style="font-size:9.5px;margin-left:2px">km/j</small></div></div>' +
+      '<div class="meteran" style="margin:3px 0;height:4px"><i id="kp-maju" style="width:' + pct + '%"></i></div>' +
+      (tr.vhfPesan ? '<small id="kp-vhf" style="display:block;font-size:9.5px;color:#0f766e;background:rgba(15,118,110,.08);padding:1px 5px;border-radius:4px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(tr.vhfPesan) + '</small>' : '') +
       evBox +
-      '<div style="display:flex;align-items:center;gap:6px;margin:4px 0"><small style="white-space:nowrap"><b>🚤 Mesin Sungai:</b></small>' +
-      '<input id="in-gas-sungai" type="range" min="0" max="15" step="0.5" value="' + (tr.mesinSungaiKmh || 0) + '" style="flex:1;accent-color:#0284c7">' +
-      '<small id="kp-gas-lbl" style="min-width:52px;text-align:right;font-weight:800">' + (tr.mesinSungaiKmh || 0).toFixed(1) + ' km/j</small></div>' +
-      '<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:4px 0"><small><b>🔥 Mesin Utama:</b></small>' + mBtns + '</div>' +
-      '<div class="ojek-tombol" style="margin-top:5px;gap:4px">' +
-      '<button type="button" class="chip-tombol pilih" data-kapal="klakson:1">📣 Klakson</button>' +
-      '<button type="button" class="chip-tombol' + (tr.sorot ? ' pilih' : '') + '" data-kapal="sorot:1">🔦 Sorot</button>' +
-      '<button type="button" class="chip-tombol" data-kapal="peta:1">🗺️ GPS</button></div></div>';
+      '<div style="display:flex;align-items:center;gap:5px;margin:2px 0"><small style="font-size:10px;white-space:nowrap"><b>🚤</b></small>' +
+      '<input id="in-gas-sungai" type="range" min="0" max="15" step="0.5" value="' + (tr.mesinSungaiKmh || 0) + '" style="flex:1;height:14px;accent-color:#0284c7">' +
+      '<small id="kp-gas-lbl" style="min-width:44px;text-align:right;font-size:10px;font-weight:800">' + (tr.mesinSungaiKmh || 0).toFixed(1) + ' km/j</small></div>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:3px;flex-wrap:wrap">' +
+      '<div style="display:flex;align-items:center;gap:3px"><small style="font-size:10px"><b>🔥</b></small>' + mBtns + '</div>' +
+      '<div style="display:flex;align-items:center;gap:3px">' +
+      '<button type="button" class="chip-tombol pilih" style="padding:2px 6px;font-size:10px" data-kapal="klakson:1">📣</button>' +
+      '<button type="button" class="chip-tombol' + (tr.sorot ? ' pilih' : '') + '" style="padding:2px 6px;font-size:10px" data-kapal="sorot:1">🔦</button>' +
+      '<button type="button" class="chip-tombol" style="padding:2px 6px;font-size:10px" data-kapal="peta:1">🗺️ GPS</button></div></div></div>';
   }
   function aksiKapalPanel(kode) {
     if (!window.KK_KAPAL) return;
