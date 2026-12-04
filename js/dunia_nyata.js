@@ -136,6 +136,12 @@
       { id: 'kul_satematang', nama: '🍢 Sate Matang Bireuen + Kuah Soto', harga: 26000, kenyang: 64, minum: 16, kalori: 490, sehat: false, ket: 'Sate daging empuk bumbu kacang halus & semangkuk kuah kaldu hangat' },
       { id: 'kul_sanger', nama: '☕ Kopi Sanger Ulee Kareng', harga: 14000, kenyang: 16, minum: 48, stamina: 18, kalori: 210, sehat: true, ket: 'Kopi tarik saring khas Banda Aceh berpadu susu kental manis hangat' }
     ],
+    kepri: [
+      { id: 'kul_gonggong', nama: '🐚 Gonggong Rebus Batam + Sambal Kecap', harga: 35000, kenyang: 56, minum: 10, kalori: 360, sehat: true, ket: 'Siput laut ikonik Kepulauan Riau dengan sambal kacang-cabai pedas segar' },
+      { id: 'kul_mietarempa', nama: '🍜 Mie Tarempa Pedas Manis Anambas', harga: 26000, kenyang: 68, minum: 10, kalori: 520, sehat: false, ket: 'Mie pipih kenyal tumis ikan tongkol khas Kepulauan Anambas & Batam' },
+      { id: 'kul_otakotak', nama: '🐟 Otak-Otak Ikan Tenggiri Tanjungpinang', harga: 20000, kenyang: 42, minum: 6, kalori: 340, sehat: true, ket: 'Otak-otak ikan bakar berbalut daun kelapa khas Bintan & Penyengat' },
+      { id: 'kul_laksakepri', nama: '🥣 Laksa Kuah Kari Ikan Bintan', harga: 25000, kenyang: 64, minum: 22, kalori: 460, sehat: true, ket: 'Mie sagu tebal dengan kuah santan ikan tongkol gurih khas Melayu Kepri' }
+    ],
     riau: [
       { id: 'kul_patinriau', nama: '🍲 Gulai Ikan Patin Asam Pedas', harga: 32000, kenyang: 74, minum: 18, kalori: 520, sehat: true, ket: 'Ikan patin segar Sungai Kampar dalam kuah kuning asam pedas khas Melayu Riau' },
       { id: 'kul_miesagu', nama: '🍜 Mie Sagu Goreng Selatpanjang', harga: 22000, kenyang: 64, minum: 8, kalori: 490, sehat: false, ket: 'Mie kenyal berbahan sagu Meranti dengan teri, tauge & daun kucai' },
@@ -712,6 +718,7 @@
     if (pId === 'kaltim' || prov.indexOf('kalimantan timur') >= 0) return { kode: 'kaltim', label: 'Kalimantan Timur' };
     if (pId === 'kalteng' || prov.indexOf('kalimantan tengah') >= 0) return { kode: 'kalteng', label: 'Kalimantan Tengah' };
     if (pId === 'kalbar' || prov.indexOf('kalimantan barat') >= 0 || (g.KK_WILAYAH && g.KK_WILAYAH.kalbar && g.KK_WILAYAH.kalbar[kid])) return { kode: 'kalbar', label: 'Kalimantan Barat' };
+    if (pId === 'kepri' || prov.indexOf('kepulauan riau') >= 0) return { kode: 'kepri', label: 'Kepulauan Riau' };
     if (pId === 'riau' || prov === 'riau') return { kode: 'riau', label: 'Melayu / Riau' };
     if (pId === 'aceh' || prov.indexOf('aceh') >= 0) return { kode: 'aceh', label: 'Aceh' };
     if (kid === 'medan' || prov.indexOf('sumatera utara') >= 0) return { kode: 'sumut', label: 'Medan & Sumut' };
