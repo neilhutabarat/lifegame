@@ -9523,10 +9523,34 @@
   function mulaiNarik(pid, mode, sudahPilih) {
     var md = mode === 'mobil' ? 'mobil' : 'motor';
     if (S.travel && S.travel.aktif) return toast('Selesaikan Travel dulu sebelum narik ' + (md === 'mobil' ? 'GoCar / GrabCar.' : 'ojol.'), 2200);
+    /* P324: Cek kendaraan di KOTA TERKINI (mis. di Bali/Pontianak) — dilarang pakai kendaraan domisili & dilarang teleport balik ke domisili! */
+    var stTglN = (window.KK_KAPAL && window.KK_KAPAL.statusTinggal) ? window.KK_KAPAL.statusTinggal(S) : null;
+    var kotaAktN = (stTglN && stTglN.kabId) ? stTglN.kabId : S.kota;
+    var nmKotaAktN = (stTglN && stTglN.kota) ? stTglN.kota : ((RUTE && RUTE.nama) ? RUTE.nama(kotaAktN) : 'kota ini');
+    var nmKotaDomN = (RUTE && RUTE.nama) ? RUTE.nama(S.kota) : 'domisili';
+    if (md === 'mobil') {
+      var mblDiSini = (S.armadaMobil || (S.mobil ? [S.mobil] : [])).filter(function (x) { return x && x.bentuk !== 'pikap' && (x.kotaLokasi || S.kota) === kotaAktN; });
+      if (!mblDiSini.length) {
+        var msgMbl = kotaAktN !== S.kota
+          ? ('🚫 Kamu belum punya mobil di ' + nmKotaAktN + '! Mobil pribadimu tertinggal di ' + nmKotaDomN + '. Beli mobil di Dealer ' + nmKotaAktN + ' dulu untuk narik GoCar/GrabCar di sini.')
+          : 'Kamu belum memiliki mobil penumpang untuk narik GoCar / GrabCar.';
+        toast(msgMbl, 3600); app.pesan = msgMbl; app.salah = true; return bukaHP('driver');
+      }
+      if (S.mobil && (S.mobil.kotaLokasi || S.kota) !== kotaAktN) S.mobil = mblDiSini[0];
+    } else {
+      var mtrDiSini = (S.armadaMotor || (S.motor ? [S.motor] : [])).filter(function (x) { return x && (x.kotaLokasi || S.kota) === kotaAktN; });
+      if (!mtrDiSini.length) {
+        var msgMtr = kotaAktN !== S.kota
+          ? ('🚫 Kamu belum punya motor di ' + nmKotaAktN + '! Motor pribadimu tertinggal di ' + nmKotaDomN + '. Beli motor di Dealer ' + nmKotaAktN + ' dulu untuk narik ojol di sini.')
+          : 'Kamu belum memiliki motor untuk narik ojol.';
+        toast(msgMtr, 3600); app.pesan = msgMtr; app.salah = true; return bukaHP('driver');
+      }
+      if (S.motor && (S.motor.kotaLokasi || S.kota) !== kotaAktN) S.motor = mtrDiSini[0];
+    }
     if (!S.usaha.berhentiSewa && S.fase === 'buka' && !kepalaMasuk()) { app.pesan = 'Kedai sedang buka. Narik sebelum buka atau setelah tutup, atau tugaskan kepala toko.'; app.salah = true; return bukaHP('driver'); }
     if (!sudahPilih) {
       if (md === 'mobil') {
-        var mblList = (S.armadaMobil || (S.mobil ? [S.mobil] : [])).filter(function (x) { return x && x.bentuk !== 'pikap'; });
+        var mblList = (S.armadaMobil || (S.mobil ? [S.mobil] : [])).filter(function (x) { return x && x.bentuk !== 'pikap' && (x.kotaLokasi || S.kota) === kotaAktN; });
         var platCarAkt = ['gojek', 'grab'].filter(function (id) { return OJEK.aktifCar && OJEK.aktifCar(S, id); });
         if (!platCarAkt.length) { app.pesan = 'Belum terdaftar sebagai mitra GoCar / GrabCar. Daftar dulu di bawah.'; app.salah = true; return bukaHP('driver'); }
         if (mblList.length > 1 || ((!pid || pid === 'auto') && platCarAkt.length > 1)) {
@@ -9534,7 +9558,7 @@
         }
         if (!pid || pid === 'auto') pid = platCarAkt[0];
       } else {
-        var mtrList = (S.armadaMotor || (S.motor ? [S.motor] : [])).filter(Boolean);
+        var mtrList = (S.armadaMotor || (S.motor ? [S.motor] : [])).filter(function (x) { return x && (x.kotaLokasi || S.kota) === kotaAktN; });
         var platMtrAkt = N.ojol.platform.filter(function (p) { return OJEK.aktif && OJEK.aktif(S, p.id); }).map(function (p) { return p.id; });
         if (platMtrAkt.length && (mtrList.length > 1 || (!pid && platMtrAkt.length > 1))) {
           return bukaPilihKendaraanNarik('motor', pid || platMtrAkt[0], false);

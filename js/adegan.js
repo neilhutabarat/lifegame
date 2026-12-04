@@ -4723,7 +4723,9 @@
     apt_2br: { dinding: '#f4efe7', plint: '#63462d', lantai: '#eae4da', ubin: 'marmer', panelMewah: true, lukisan: true, jendela: 'panorama', kasur: 'king', lampu: 'chandelier', gorden: '#6b4e71', sprei: '#7a3b58', ac: true },
     rumah_subsidi: { dinding: '#dfe8dc', plint: '#aebaa9', lantai: '#dad2c4', ubin: 'kotakBesar', jendela: 'pohon', kasur: 'kayu', lampu: 'plafon', gorden: '#5a8a7a', sprei: '#7a9e6a' },
     rumah_komersial: { dinding: '#efe7d8', plint: '#9c7d58', lantai: '#e3dcd0', ubin: 'granit', listDinding: true, lukisan: true, jendela: 'taman', kasur: 'springbed', lampu: 'gantung', gorden: '#8a624a', sprei: '#b85c52' },
-    rumah_mewah: { dinding: '#f6f1ea', plint: '#b89b67', lantai: '#ece6dc', ubin: 'marmer', panelMewah: true, lukisan: true, jendela: 'panorama', kasur: 'king', lampu: 'chandelier', gorden: '#7a5a8a', sprei: '#8e3b56' }
+    rumah_mewah: { dinding: '#f6f1ea', plint: '#b89b67', lantai: '#ece6dc', ubin: 'marmer', panelMewah: true, lukisan: true, jendela: 'panorama', kasur: 'king', lampu: 'chandelier', gorden: '#7a5a8a', sprei: '#8e3b56' },
+    villa_dinas_bali: { dinding: '#f3e1c8', plint: '#7c2d12', lantai: '#b87644', ubin: 'parket', panelKayu: true, jendela: 'taman', kasur: 'kayu', lampu: 'gantung', gorden: '#b45309', sprei: '#9a3412', ac: true },
+    rumah_dinas_pontianak: { dinding: '#e8edf0', plint: '#0c4a6e', lantai: '#cbd5e1', ubin: 'granit', listDinding: true, jendela: 'kacaLebar', kasur: 'springbed', lampu: 'plafon', gorden: '#0369a1', sprei: '#0f766e', ac: true }
   };
   function gambarPemandanganJendela(jenis, x, y, w, h, m) {
     var l = langit(m), gp = gelap(m);
@@ -4774,8 +4776,13 @@
     cx.restore();
   }
   function gambarInteriorHunian(s, t) {
-    var m = s.menit % 1440, b = s.barang || {};
-    var kunciTema = s.rumah ? ('rumah_' + s.rumah) : (s.hunianId || 'kos_ac');
+    var m = s.menit % 1440;
+    var isRumahDinas = !!(s.diMessKapal && s.diMessKapal.mode === 'rumah_dinas');
+    var temaDinas = isRumahDinas ? (s.diMessKapal.temaKota || '') : '';
+    var b = isRumahDinas ? { ac: true, tv: true } : (s.barang || {});
+    var kunciTema = isRumahDinas
+      ? (temaDinas === 'bali' ? 'villa_dinas_bali' : 'rumah_dinas_pontianak')
+      : (s.rumah ? ('rumah_' + s.rumah) : (s.hunianId || 'kos_ac'));
     var T = TEMA_HUNIAN[kunciTema] || TEMA_HUNIAN.kos_ac;
     /* P74.9: Interior 2D konsisten 100% menyatu dengan karakter Anime 2D (tanpa wallpaper foto P72) */
     /* garis pertemuan dinding & lantai: menyisakan ruang bersih di atas dock bawah */
@@ -4867,30 +4874,41 @@
     /* P316: Nuansa Interior Khas Kota (Bali banget vs Pontianak/Kapuas) agar tiap rumah kota terasa berbeda! */
     var temaKotaH = (s.diMessKapal && s.diMessKapal.temaKota) || (s.provId === 'bali' || s.wilayahId === 'denpasar' ? 'bali' : s.wilayahId === 'pontianak' ? 'pontianak' : '');
     if (temaKotaH === 'bali') {
-      /* Aksen Villa Bali: bata terakota hangat di dinding kiri-kanan, ukiran paras Bali di atas jendela, siluet Candi Bentar & pot kamboja! */
+      /* P324: Desain Villa Bali 100% autentik (kaso kayu jati plafon, pilar batu paras, dinding bata terakota, ukiran Bali, Candi Bentar, kelapa & pot kamboja) */
       cx.save();
-      kotak(0, lantai - 72, W, 65, 'rgba(180,83,9,0.16)');
-      cx.strokeStyle = 'rgba(154,52,18,0.32)'; cx.lineWidth = 1;
+      /* Balok & kaso kayu jati tropis di plafon atas */
+      kotak(0, 0, W, 14, '#5c2d0e');
+      for (var rkB = 18; rkB < W; rkB += 44) { kotak(rkB, 0, 8, 22, '#78350f'); }
+      /* Pilar batu paras Bali di tepi kiri & kanan ruangan */
+      kotak(0, 14, 18, lantai - 14, '#d6b892');
+      kotak(W - 18, 14, 18, lantai - 14, '#d6b892');
+      cx.strokeStyle = 'rgba(120,53,15,0.35)'; cx.lineWidth = 1;
+      for (var bpY = 26; bpY < lantai - 8; bpY += 16) {
+        cx.beginPath(); cx.moveTo(0, bpY); cx.lineTo(18, bpY); cx.moveTo(W - 18, bpY); cx.lineTo(W, bpY); cx.stroke();
+      }
+      /* Dinding bata terakota hangat bagian bawah */
+      kotak(18, lantai - 72, W - 36, 65, 'rgba(180,83,9,0.22)');
+      cx.strokeStyle = 'rgba(154,52,18,0.36)'; cx.lineWidth = 1;
       for (var byB = lantai - 68; byB < lantai - 8; byB += 12) {
-        cx.beginPath(); cx.moveTo(0, byB); cx.lineTo(W, byB); cx.stroke();
+        cx.beginPath(); cx.moveTo(18, byB); cx.lineTo(W - 18, byB); cx.stroke();
       }
       /* Ornamen ukiran kayu/paras Bali keemasan di atas jendela */
-      kotakBulat(jx - 6, jy - 22, jw + 12, 12, 4, '#78350f');
-      kotak(jx + 4, jy - 19, jw - 8, 6, '#d97706');
-      bulat(jx + jw / 2, jy - 16, 4.5, '#f59e0b');
-      /* Siluet Gapura Candi Bentar di luar jendela Bali */
-      kotak(jx + 10, jy + jh - 32, 12, 32, 'rgba(120,53,15,0.75)');
-      kotak(jx + jw - 22, jy + jh - 32, 12, 32, 'rgba(120,53,15,0.75)');
-      kotak(jx + 8, jy + jh - 36, 16, 5, 'rgba(146,64,14,0.85)');
-      kotak(jx + jw - 24, jy + jh - 36, 16, 5, 'rgba(146,64,14,0.85)');
+      kotakBulat(jx - 8, jy - 24, jw + 16, 14, 4, '#78350f');
+      kotak(jx + 4, jy - 20, jw - 8, 6, '#d97706');
+      bulat(jx + jw / 2, jy - 17, 5, '#f59e0b');
+      /* Siluet Gapura Candi Bentar & pohon kelapa di luar jendela Bali */
+      kotak(jx + 10, jy + jh - 34, 12, 34, 'rgba(120,53,15,0.82)');
+      kotak(jx + jw - 22, jy + jh - 34, 12, 34, 'rgba(120,53,15,0.82)');
+      kotak(jx + 7, jy + jh - 39, 18, 5, 'rgba(146,64,14,0.9)');
+      kotak(jx + jw - 25, jy + jh - 39, 18, 5, 'rgba(146,64,14,0.9)');
       /* Pot bunga Kamboja (Frangipani) khas Bali di sudut kiri lantai */
-      kotakBulat(14, lantai - 18, 22, 20, 4, '#9a3412');
-      bulat(20, lantai - 24, 6, '#15803d'); bulat(30, lantai - 26, 6, '#16a34a'); bulat(25, lantai - 30, 5.5, '#15803d');
-      bulat(22, lantai - 28, 3, '#fef9c3'); bulat(29, lantai - 24, 3, '#fef08a'); bulat(26, lantai - 32, 2.5, '#ffffff');
-      /* Papan elegan Villa Dinas Bali */
-      kotakBulat(W / 2 - 78, 12, 156, 18, 6, 'rgba(120,53,15,0.86)');
+      kotakBulat(20, lantai - 20, 22, 22, 4, '#9a3412');
+      bulat(26, lantai - 26, 6.5, '#15803d'); bulat(36, lantai - 28, 6.5, '#16a34a'); bulat(31, lantai - 33, 6, '#15803d');
+      bulat(28, lantai - 30, 3.2, '#fef9c3'); bulat(35, lantai - 26, 3.2, '#fef08a'); bulat(32, lantai - 35, 2.8, '#ffffff');
+      /* Papan elegan Villa Dinas Bali (di bawah lampu gantung agar tidak tertimpa) */
+      kotakBulat(W / 2 - 80, 48, 160, 18, 6, 'rgba(120,53,15,0.90)');
       cx.font = '800 8.5px system-ui, sans-serif'; cx.fillStyle = '#fef3c7'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-      cx.fillText('🌺 VILLA DINAS BALI · GRATIS', W / 2, 21);
+      cx.fillText('🌺 VILLA DINAS BALI · GRATIS', W / 2, 57);
       cx.restore();
     } else if (temaKotaH === 'pontianak' && s.diMessKapal && s.diMessKapal.mode === 'rumah_dinas') {
       /* Aksen Rumah Dinas Pontianak: panel kayu ulin hangat, ornamen corak insang Melayu & nuansa tepian Sungai Kapuas */
