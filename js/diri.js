@@ -26,6 +26,8 @@
   };
   /* Perkiraan UMK Kaltara (bukan angka resmi) */
   var UMK_KALTARA = { tanjungselor: 3680000, tarakan: 3800000, tanatidung: 3650000, malinau: 3720000, nunukan: 3650000 };
+  /* Perkiraan UMK Aceh 2026 */
+  var UMK_ACEH = { bandaaceh: 4070000, sabang: 3920000, lhokseumawe: 3860000, langsa: 3820000, subulussalam: 3800000 };
   /* P196: kab/kota hasil bangkitan (di luar N.kota) berbasis harga 2026, disesuaikan ke tahun game */
   function skalaKota(S, k) { var SJ = g.KK_SEJARAH; if (!SJ || !SJ.fh) return k; var f = SJ.fh(S), w = SJ.fu(S); k.makan = Math.round(k.makan * f / 500) * 500; k.kos = Math.round(k.kos * f / 25000) * 25000; k.umk = Math.round(k.umk * w / 1000) * 1000; return k; }
   function kotaId(S, id) {
@@ -36,12 +38,14 @@
   function kotaIdMentah(S, id) {
     var kb = g.KK_WILAYAH && (g.KK_WILAYAH.kab ? g.KK_WILAYAH.kab(id) : (g.KK_WILAYAH.kalbar && g.KK_WILAYAH.kalbar[id]));
     if (kb) {
-      var isKalteng = kb.prov === 'Kalimantan Tengah' || (g.KK_WILAYAH.provDariKab && g.KK_WILAYAH.provDariKab(id) === 'kalteng');
-      var isKaltim = kb.prov === 'Kalimantan Timur' || (g.KK_WILAYAH.provDariKab && g.KK_WILAYAH.provDariKab(id) === 'kaltim');
-      var isKalsel = kb.prov === 'Kalimantan Selatan' || (g.KK_WILAYAH.provDariKab && g.KK_WILAYAH.provDariKab(id) === 'kalsel');
-      var isKaltara = kb.prov === 'Kalimantan Utara' || (g.KK_WILAYAH.provDariKab && g.KK_WILAYAH.provDariKab(id) === 'kaltara');
-      var umkK = isKaltara ? (UMK_KALTARA[id] || 3680000) : isKalsel ? (UMK_KALSEL[id] || 3750000) : isKaltim ? (UMK_KALTIM[id] || 3950000) : isKalteng ? (UMK_KALTENG_2026[id] || 3550000) : 3054552;
-      return { id: id, nama: kb.nama, provinsi: kb.prov || (isKaltara ? 'Kalimantan Utara' : isKalsel ? 'Kalimantan Selatan' : isKaltim ? 'Kalimantan Timur' : isKalteng ? 'Kalimantan Tengah' : 'Kalimantan Barat'), umk: umkK, bbm: 'sumatera', kos: isKaltara ? 700000 : isKalsel ? 650000 : isKaltim ? 700000 : isKalteng ? 600000 : 550000, makan: isKaltara ? 19000 : isKalsel ? 17000 : isKaltim ? 19000 : isKalteng ? 17000 : 16000, ppj: 0.03, hargaKopi: 1, zona: 1 };
+      var pKb = (g.KK_WILAYAH.provDariKab && g.KK_WILAYAH.provDariKab(id)) || '';
+      var isAceh = kb.prov === 'Aceh' || pKb === 'aceh';
+      var isKalteng = kb.prov === 'Kalimantan Tengah' || pKb === 'kalteng';
+      var isKaltim = kb.prov === 'Kalimantan Timur' || pKb === 'kaltim';
+      var isKalsel = kb.prov === 'Kalimantan Selatan' || pKb === 'kalsel';
+      var isKaltara = kb.prov === 'Kalimantan Utara' || pKb === 'kaltara';
+      var umkK = isAceh ? (UMK_ACEH[id] || 3800000) : isKaltara ? (UMK_KALTARA[id] || 3680000) : isKalsel ? (UMK_KALSEL[id] || 3750000) : isKaltim ? (UMK_KALTIM[id] || 3950000) : isKalteng ? (UMK_KALTENG_2026[id] || 3550000) : 3054552;
+      return { id: id, nama: kb.nama, provinsi: kb.prov || (isAceh ? 'Aceh' : isKaltara ? 'Kalimantan Utara' : isKalsel ? 'Kalimantan Selatan' : isKaltim ? 'Kalimantan Timur' : isKalteng ? 'Kalimantan Tengah' : 'Kalimantan Barat'), umk: umkK, bbm: 'sumatera', kos: isAceh ? 550000 : isKaltara ? 700000 : isKalsel ? 650000 : isKaltim ? 700000 : isKalteng ? 600000 : 550000, makan: isAceh ? 16000 : isKaltara ? 19000 : isKalsel ? 17000 : isKaltim ? 19000 : isKalteng ? 17000 : 16000, ppj: 0.03, hargaKopi: 1, zona: 1 };
     }
     var rk = g.KK_RUTE && g.KK_RUTE.kota && g.KK_RUTE.kota[id];
     if (rk) return { id: id, nama: rk.nama, provinsi: rk.prov || rk.pulau || 'Indonesia', umk: 3600000, bbm: rk.pulau === 'Jawa' ? 'jawa' : 'sumatera', kos: 650000, makan: 17000, ppj: 0.03, hargaKopi: 1, zona: rk.tema === 'metropolis' ? 2 : 1 };

@@ -129,6 +129,13 @@
       { id: 'kul_konro', nama: '🍖 Sop Konro Iga Bakar', harga: 55000, kenyang: 82, minum: 16, kalori: 720, sehat: false, ket: 'Iga sapi empuk bumbu kluwek & kacang gurih' },
       { id: 'kul_pisangijo', nama: '🍧 Es Pisang Ijo Makassar', harga: 16000, kenyang: 28, minum: 52, kalori: 310, sehat: true, ket: 'Pisang balut adonan pandan + bubur sumsum & sirup DHT' }
     ],
+    aceh: [
+      { id: 'kul_mieaceh', nama: '🍜 Mie Aceh Kepiting Tumis', harga: 35000, kenyang: 74, minum: 12, kalori: 620, sehat: false, ket: 'Mie kuning tebal rempah kari khas Banda Aceh & Sabang dengan kepiting segar' },
+      { id: 'kul_ayamtangkap', nama: '🍗 Ayam Tangkap Aceh Besar', harga: 28000, kenyang: 68, minum: 10, kalori: 540, sehat: false, ket: 'Ayam kampung goreng kering dengan daun temurui & pandan renyah' },
+      { id: 'kul_kuahbeulangong', nama: '🍲 Kuah Beulangong Daging', harga: 32000, kenyang: 72, minum: 18, kalori: 580, sehat: true, ket: 'Gulai rempah Aceh Besar dimasak dalam belanga besi bersama nangka muda' },
+      { id: 'kul_satematang', nama: '🍢 Sate Matang Bireuen + Kuah Soto', harga: 26000, kenyang: 64, minum: 16, kalori: 490, sehat: false, ket: 'Sate daging empuk bumbu kacang halus & semangkuk kuah kaldu hangat' },
+      { id: 'kul_sanger', nama: '☕ Kopi Sanger Ulee Kareng', harga: 14000, kenyang: 16, minum: 48, stamina: 18, kalori: 210, sehat: true, ket: 'Kopi tarik saring khas Banda Aceh berpadu susu kental manis hangat' }
+    ],
     sumbar: [
       { id: 'kul_rendang', nama: '🍛 Nasi Rendang Daging Asli Minang', harga: 30000, kenyang: 76, minum: 10, kalori: 650, sehat: false, ket: 'Masakan terlezat dunia + daun singkong & sambal ijo' },
       { id: 'kul_satepadang', nama: '🍢 Sate Padang Kuah Kental', harga: 25000, kenyang: 62, minum: 8, kalori: 510, sehat: false, ket: 'Lidah/daging sapi bakar siram kuah rempah kuning pedas' },
@@ -699,6 +706,7 @@
     if (pId === 'kaltim' || prov.indexOf('kalimantan timur') >= 0) return { kode: 'kaltim', label: 'Kalimantan Timur' };
     if (pId === 'kalteng' || prov.indexOf('kalimantan tengah') >= 0) return { kode: 'kalteng', label: 'Kalimantan Tengah' };
     if (pId === 'kalbar' || prov.indexOf('kalimantan barat') >= 0 || (g.KK_WILAYAH && g.KK_WILAYAH.kalbar && g.KK_WILAYAH.kalbar[kid])) return { kode: 'kalbar', label: 'Kalimantan Barat' };
+    if (pId === 'aceh' || prov.indexOf('aceh') >= 0) return { kode: 'aceh', label: 'Aceh' };
     if (kid === 'medan' || prov.indexOf('sumatera utara') >= 0) return { kode: 'sumut', label: 'Medan & Sumut' };
     if (kid === 'jakarta' || prov.indexOf('jakarta') >= 0 || prov.indexOf('banten') >= 0) return { kode: 'jakarta', label: 'Betawi / Jakarta' };
     if (kid === 'bandung' || prov.indexOf('jawa barat') >= 0) return { kode: 'jabar', label: 'Sunda / Bandung' };

@@ -243,16 +243,17 @@
     } else { b.hidden = true; $('info-simpan').textContent = ''; }
   }
   function isiKota() {
-    /* P269: Wilayah detail lengkap Kalimantan (5 provinsi) & Pulau Jawa (6 provinsi: DKI Jakarta, Banten, Jawa Barat, Jawa Tengah, DI Yogyakarta, Jawa Timur) */
-    var KOTA_DETAIL = { pontianak: 1, palangkaraya: 1, samarinda: 1, banjarbaru: 1, tanjungselor: 1, jakarta: 1, serang: 1, bandung: 1, semarang: 1, yogyakarta: 1, surabaya: 1 };
+    /* P269 + Sumatera Tahap 1: Kalimantan (5 prov), Jawa (6 prov), & Aceh (Sumatera) */
+    var KOTA_DETAIL = { bandaaceh: 1, pontianak: 1, palangkaraya: 1, samarinda: 1, banjarbaru: 1, tanjungselor: 1, jakarta: 1, serang: 1, bandung: 1, semarang: 1, yogyakarta: 1, surabaya: 1 };
     var semua = N.kota.filter(function (k) { return !!KOTA_DETAIL[k.id]; });
     var flt = kotaPulauFilter || 'Semua';
-    if (flt !== 'Semua' && flt !== 'Kalimantan' && flt !== 'Jawa') flt = 'Semua';
+    if (flt !== 'Semua' && flt !== 'Kalimantan' && flt !== 'Jawa' && flt !== 'Sumatera') flt = 'Semua';
     var daftar = flt === 'Semua' ? semua : semua.filter(function (k) { return (k.pulau || 'Kalimantan') === flt; });
     if ($('kota-filter')) {
       $('kota-filter').innerHTML = [
         ['Semua', 'Semua Detail (' + semua.length + ')'],
-        ['Kalimantan', 'Kalimantan (' + semua.filter(function (x) { return x.pulau !== 'Jawa'; }).length + ')'],
+        ['Sumatera', 'Sumatera (' + semua.filter(function (x) { return x.pulau === 'Sumatera'; }).length + ')'],
+        ['Kalimantan', 'Kalimantan (' + semua.filter(function (x) { return x.pulau === 'Kalimantan'; }).length + ')'],
         ['Jawa', 'Pulau Jawa (' + semua.filter(function (x) { return x.pulau === 'Jawa'; }).length + ')']
       ].map(function (b) {
         return '<button type="button" class="chip-tombol' + (flt === b[0] ? ' pilih' : '') + '" data-pulau="' + b[0] + '">' + b[1] + '</button>';
