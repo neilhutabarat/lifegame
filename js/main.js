@@ -5765,6 +5765,19 @@
     }
 
     if (kTab === 'pasangan') {
+      var renderRiwayatHbPas = function (org) {
+        if (!org) return '';
+        var rwO = org.riwayatHb || { total: org.pernahHb || 0, daftar: [] };
+        var dafO = rwO.daftar || [];
+        var totO = Math.max(rwO.total || 0, org.pernahHb || 0);
+        return '<details class="kartu-lipat" style="margin-top:6px"><summary>❤️ Riwayat HB ' + esc(org.nama) + ': ' + totO + '× (' + dafO.length + ' partner)</summary>' +
+          (dafO.length
+            ? '<div style="margin-top:5px">' + dafO.map(function (r) {
+                return '<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed rgba(0,0,0,.08)"><span><b>' + esc(r.nama || 'Seseorang') + '</b></span><small style="color:#be185d;font-weight:800">' + (r.jml || 1) + '×' + (r.terakhir ? ' · ' + namaTanggal(r.terakhir) : '') + '</small></div>';
+              }).join('') + '</div>'
+            : '<small style="display:block;margin-top:4px;color:var(--tinta-pudar)">' + (totO > 0 ? ('Total ' + totO + '× HB tercatat.') : 'Belum pernah HB dengan siapa pun.') + '</small>') +
+          '</details>';
+      };
       html += '<div class="saldo-besar" style="background:#c2185b"><small>Kondom: ' + (ks.kondom || 0) + (ks.kondomGerigi ? ' (' + ks.kondomGerigi + ' gerigi)' : '') + (kbAktif ? ' · KB Aktif' : '') + ' · Kesehatan ' + Math.round(S.diri.kesehatan == null ? 100 : S.diri.kesehatan) + '%' + (S.diri.rasaBersalah ? ' · Bersalah ' + Math.round(S.diri.rasaBersalah) + '%' : '') + (S.diri.hiv ? ' · ⚠️ HIV+' : '') + '</small>' +
         '<b>HB Kamu ' + Math.round(S.diri.hb || 0) + '%</b>' + persenBar(S.diri.hb || 0) + '</div>';
       if (daftarPas.length) {
@@ -5785,6 +5798,7 @@
             '<small>Bahagia: <b>' + Math.round(ps.bahagia || 90) + '%</b> · Dompet: <b>' + rupiahPendek(ps.dompet || 0) + '</b> · Tab: <b>' + rupiahPendek(ps.tabungan || 0) + '</b>' + (S.utangPasangan ? ' · Utang: <b>' + rupiahPendek(S.utangPasangan) + '</b>' : '') + '</small>' +
             kotakHamil +
             barPerasaanHtml(prPs) + barHbHtml(hbPs, hbPs >= 65 ? '(Ingin HB!)' : '') +
+            renderRiwayatHbPas(ps) +
             (bkkPs.ok
               ? '<div class="chip-baris" style="margin-top:6px">' +
                 '<button type="button" class="chip-tombol pilih" data-aksi="momenMesra:ciuman|keluarga|' + ps.id + '">💋 Ciuman</button>' +
@@ -5853,6 +5867,18 @@
             : (isIpar ? ('Ipar · ' + (kl.aktivitas === 'kerja' ? 'Bekerja' : 'Di rumah')) : (kl.sekolah ? 'Sekolah: ' + kl.sekolah.nama : (kl.kuliah ? 'Kuliah: ' + kl.kuliah.nama : usia + ' thn')));
           var isiLipat = '<div style="display:flex;gap:5px;align-items:center;margin-bottom:5px"><input id="in-nama-' + esc(kl.id) + '" class="input-teks" type="text" maxlength="24" style="margin:0;flex:1;padding:6px 8px" value="' + esc(kl.nama) + '"><button type="button" class="chip-tombol pilih" data-aksi="simpanNamaKel:' + kl.id + '">Nama</button></div>' +
             '<div style="display:flex;gap:5px;align-items:center;margin-bottom:6px"><input id="in-ttl-' + esc(kl.id) + '" class="input-teks" type="date" style="margin:0;flex:1;padding:6px 8px" value="' + esc(kl.tglLahir) + '"><button type="button" class="chip-tombol pilih" data-aksi="simpanTtlKel:' + kl.id + '">TTL</button></div>';
+          if (isPas || isIpar || isSerumah) {
+            var rwKl = kl.riwayatHb || { total: kl.pernahHb || 0, daftar: [] };
+            var dafKl = rwKl.daftar || [];
+            var totKl = Math.max(rwKl.total || 0, kl.pernahHb || 0);
+            isiLipat += '<details class="kartu-lipat" style="margin:5px 0"><summary>❤️ Riwayat HB ' + esc(kl.nama) + ': ' + totKl + '× (' + dafKl.length + ' partner)</summary>' +
+              (dafKl.length
+                ? '<div style="margin-top:4px">' + dafKl.map(function (r) {
+                    return '<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed rgba(0,0,0,.08)"><span><b>' + esc(r.nama || 'Seseorang') + '</b></span><small style="color:#be185d;font-weight:800">' + (r.jml || 1) + '×' + (r.terakhir ? ' · ' + namaTanggal(r.terakhir) : '') + '</small></div>';
+                  }).join('') + '</div>'
+                : '<small style="display:block;margin-top:4px;color:var(--tinta-pudar)">' + (totKl > 0 ? ('Total ' + totKl + '× HB tercatat.') : 'Belum pernah HB dengan siapa pun.') + '</small>') +
+              '</details>';
+          }
           if (isPas) {
             var htmlKontrakPas = '';
             if (kl.kontrakKerja) {
@@ -5924,6 +5950,18 @@
           }
           var ilegalBadge = kl.nikahIlegal ? ' <span class="ki-tag" style="background:#dc2626;color:#fff">⚠️ Ilegal (Istri ke-5+)</span>' : (kl.nikahSementara ? ' <span class="ki-tag">📝 Nikah s/d Lahir</span>' : '');
           var ldrBanner = '';
+          if (isPas || isIpar || isSerumah) {
+            var rwKl = kl.riwayatHb || { total: kl.pernahHb || 0, daftar: [] };
+            var dafKl = rwKl.daftar || [];
+            var totKl = Math.max(rwKl.total || 0, kl.pernahHb || 0);
+            isiLipat += '<details class="kartu-lipat" style="margin:5px 0"><summary>❤️ Riwayat HB ' + esc(kl.nama) + ': ' + totKl + '× (' + dafKl.length + ' partner)</summary>' +
+              (dafKl.length
+                ? '<div style="margin-top:4px">' + dafKl.map(function (r) {
+                    return '<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed rgba(0,0,0,.08)"><span><b>' + esc(r.nama || 'Seseorang') + '</b></span><small style="color:#be185d;font-weight:800">' + (r.jml || 1) + '×' + (r.terakhir ? ' · ' + namaTanggal(r.terakhir) : '') + '</small></div>';
+                  }).join('') + '</div>'
+                : '<small style="display:block;margin-top:4px;color:var(--tinta-pudar)">' + (totKl > 0 ? ('Total ' + totKl + '× HB tercatat.') : 'Belum pernah HB dengan siapa pun.') + '</small>') +
+              '</details>';
+          }
           if (isPas) {
             if (kl.ldr && kl.ldr.aktif) {
               var sisaSusul = kl.ldr.menyusulSampai ? Math.max(0, kl.ldr.menyusulSampai - (S.hari || 0)) : 0;
@@ -10310,8 +10348,20 @@
       '<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(219,39,119,.08);border:1px solid rgba(219,39,119,.2);margin-bottom:10px">' +
         fotoWajah(pas.gender === 'cowok' ? 'char-pemain' : 'char-istri', 54, '#ec4899', pas.nama, pas.gender, uPas, pas.peran, pas.tampilan) +
         '<div style="flex:1;min-width:0"><b style="font-size:15px">' + esc(pas.nama) + ' (' + uPas + ' thn)</b>' +
-        '<div style="font-size:11.5px;color:var(--tinta-pudar);font-weight:700;margin-top:2px">😊 Bahagia ' + Math.round(pas.bahagia || 75) + '% · 💞 Bar HB ' + Math.round(pas.hb || 35) + '% · 🔥 HB ' + (pas.pernahHb || 0) + '×</div></div>' +
+        '<div style="font-size:11.5px;color:var(--tinta-pudar);font-weight:700;margin-top:2px">😊 Bahagia ' + Math.round(pas.bahagia || 75) + '% · 💞 Bar HB ' + Math.round(pas.hb || 35) + '% · 🔥 HB ' + Math.max((pas.riwayatHb && pas.riwayatHb.total) || 0, pas.pernahHb || 0) + '×</div></div>' +
       '</div>' +
+      (function () {
+        var rwP = pas.riwayatHb || { total: pas.pernahHb || 0, daftar: [] };
+        var dafP = rwP.daftar || [];
+        var totP = Math.max(rwP.total || 0, pas.pernahHb || 0);
+        return '<details class="kartu-lipat" style="margin-bottom:8px"><summary>❤️ Riwayat HB ' + esc(pas.nama) + ': ' + totP + '× (' + dafP.length + ' partner)</summary>' +
+          (dafP.length
+            ? '<div style="margin-top:4px">' + dafP.map(function (r) {
+                return '<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed rgba(0,0,0,.08)"><span><b>' + esc(r.nama || 'Seseorang') + '</b></span><small style="color:#be185d;font-weight:800">' + (r.jml || 1) + '×' + (r.terakhir ? ' · ' + namaTanggal(r.terakhir) : '') + '</small></div>';
+              }).join('') + '</div>'
+            : '<small style="display:block;margin-top:4px;color:var(--tinta-pudar)">Belum ada catatan detail partner HB.</small>') +
+          '</details>';
+      })() +
       (bisaIntim
         ? '<h3 class="subjudul" style="margin-top:4px">❤️ Momen Mesra & HB</h3>' +
           '<div class="grid-2">' +
