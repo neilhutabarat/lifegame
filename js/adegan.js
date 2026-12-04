@@ -6828,28 +6828,56 @@
     var grA = cx.createLinearGradient(0, yAir, 0, H);
     grA.addColorStop(0, malam ? '#152528' : '#3d6b5e'); grA.addColorStop(1, malam ? '#0b1518' : '#1e3a34');
     cx.fillStyle = grA; cx.fillRect(0, yAir, W, H - yAir);
-    /* Kapal Express bersandar di samping dermaga (pintu masuk tepat di antara Ekonomi kiri & VIP kanan!) */
-    var cxK = W * 0.52, cyK = yAir + 38;
+    /* Kapal Express bersandar di samping dermaga (P317: Seri 3 lebih besar, panjang, 3 tingkat & livery biru-emas samudra!) */
+    var isS3B = st.kapalSeri === 3;
+    var cxK = W * 0.50, cyK = yAir + 38;
     cx.save(); cx.translate(cxK, cyK);
-    /* Dek atas VVIP + pagar bagasi */
-    cx.strokeStyle = '#94a3b8'; cx.lineWidth = 1.4;
-    cx.beginPath(); cx.moveTo(-112, -26); cx.lineTo(10, -26); cx.stroke();
-    cx.fillStyle = '#f8fafc'; cx.strokeStyle = '#334155'; cx.lineWidth = 1.2;
-    cx.beginPath(); cx.moveTo(10, -15); cx.lineTo(10, -35); cx.lineTo(84, -35); cx.lineTo(108, -15); cx.closePath(); cx.fill(); cx.stroke();
-    kotak(10, -36.5, 74, 2.5, '#0284c7');
-    for (var jv = 0; jv < 5; jv++) kotakBulat(15 + jv * 11.5, -31, 9.2, 8.5, 2.4, '#0f172a');
-    /* Lambung aluminium */
-    cx.fillStyle = '#f8fafc'; cx.strokeStyle = '#334155'; cx.lineWidth = 1.4;
-    cx.beginPath(); cx.moveTo(-138, -15); cx.lineTo(116, -15); cx.lineTo(146, -10); cx.quadraticCurveTo(140, 6, 122, 14); cx.lineTo(-134, 14); cx.closePath(); cx.fill(); cx.stroke();
-    kotak(-136, 4, 266, 4.5, '#0284c7'); kotak(-135, 8.5, 258, 2.2, '#dc2626');
-    /* Jendela Ekonomi (kiri) & VIP (kanan) */
-    for (var je = 0; je < 12; je++) kotakBulat(-116 + je * 8.4, -10.5, 6.8, 8.2, 2.0, '#0f172a');
-    for (var jp = 0; jp < 7; jp++) kotakBulat(22 + jp * 10.2, -10.5, 8.2, 8.2, 2.2, '#0f172a');
-    /* PINTU MASUK PENUMPANG BAWAH (terbuka tepat di antara Ruang Ekonomi & VIP!) */
-    kotakBulat(-4, -13, 18, 24, 2, '#1e293b');
-    kotak(-2, -11, 14, 20, '#fde68a'); /* cahaya hangat pintu kabin terbuka */
-    cx.font = '800 6.5px system-ui, sans-serif'; cx.fillStyle = '#0f172a'; cx.textAlign = 'center';
-    cx.fillText('EKO', -62, -17); cx.fillText('PINTU', 5, -17); cx.fillText('VIP', 54, -17);
+    if (isS3B) {
+      /* KM. Express Poly Nusantara 3 (54m · 448 Kursi · 3 Tingkat: Dek Bawah + Dek Atas Full + Bridge Komando) */
+      /* Knalpot kembar besar di buritan */
+      kotakBulat(-154, -44, 14, 24, 3, '#1e293b'); kotakBulat(-136, -40, 12, 20, 3, '#334155');
+      kotak(-154, -44, 14, 4, '#d97706'); kotak(-136, -40, 12, 3.5, '#d97706');
+      /* Dek 3: Bridge / Anjungan Komando Tinggi + Kubah Radar Satelit */
+      cx.fillStyle = '#f8fafc'; cx.strokeStyle = '#1e293b'; cx.lineWidth = 1.3;
+      cx.beginPath(); cx.moveTo(42, -38); cx.lineTo(42, -56); cx.lineTo(106, -56); cx.lineTo(126, -38); cx.closePath(); cx.fill(); cx.stroke();
+      kotak(42, -58, 64, 3, '#d97706');
+      bulat(64, -63, 5.5, '#f8fafc'); kotak(82, -66, 2.5, 10, '#334155');
+      poli([92, -53, 104, -53, 118, -41, 92, -41], '#0f172a');
+      /* Dek 2: Kabin Atas Full-Length (VVIP + VIP Atas) */
+      cx.fillStyle = '#f8fafc'; cx.strokeStyle = '#1e293b'; cx.lineWidth = 1.3;
+      cx.beginPath(); cx.moveTo(-124, -18); cx.lineTo(-124, -38); cx.lineTo(128, -38); cx.lineTo(148, -18); cx.closePath(); cx.fill(); cx.stroke();
+      kotak(-124, -39.5, 252, 2.5, '#0f172a');
+      for (var j2b = 0; j2b < 16; j2b++) kotakBulat(-116 + j2b * 14.5, -33.5, 11.2, 9.5, 2.2, '#0f172a');
+      /* Dek 1: Lambung Samudra Besar (putih-navy-emas) */
+      cx.fillStyle = '#f8fafc'; cx.strokeStyle = '#1e293b'; cx.lineWidth = 1.5;
+      cx.beginPath(); cx.moveTo(-162, -18); cx.lineTo(140, -18); cx.lineTo(172, -11); cx.quadraticCurveTo(164, 9, 144, 17); cx.lineTo(-158, 17); cx.closePath(); cx.fill(); cx.stroke();
+      kotak(-160, 4, 316, 6, '#0f172a'); kotak(-159, 10, 308, 3, '#d97706'); kotak(-158, 13, 302, 4, '#0369a1');
+      for (var je3 = 0; je3 < 15; je3++) kotakBulat(-136 + je3 * 8.4, -13, 6.4, 8.8, 1.8, '#0f172a');
+      for (var jp3 = 0; jp3 < 11; jp3++) kotakBulat(20 + jp3 * 10.2, -13, 8.0, 8.8, 2.0, '#0f172a');
+      kotakBulat(-4, -15, 18, 27, 2, '#1e293b'); kotak(-2, -13, 14, 23, '#fde68a');
+      cx.font = '800 6.5px system-ui, sans-serif'; cx.fillStyle = '#fef08a'; cx.textAlign = 'center';
+      cx.fillText('KM. EXPRESS POLY NUSANTARA 3', -2, 8.5);
+    } else {
+      /* Dek atas VVIP + pagar bagasi (Seri 02 · 224 Kursi) */
+      cx.strokeStyle = '#94a3b8'; cx.lineWidth = 1.4;
+      cx.beginPath(); cx.moveTo(-112, -26); cx.lineTo(10, -26); cx.stroke();
+      cx.fillStyle = '#f8fafc'; cx.strokeStyle = '#334155'; cx.lineWidth = 1.2;
+      cx.beginPath(); cx.moveTo(10, -15); cx.lineTo(10, -35); cx.lineTo(84, -35); cx.lineTo(108, -15); cx.closePath(); cx.fill(); cx.stroke();
+      kotak(10, -36.5, 74, 2.5, '#0284c7');
+      for (var jv = 0; jv < 5; jv++) kotakBulat(15 + jv * 11.5, -31, 9.2, 8.5, 2.4, '#0f172a');
+      /* Lambung aluminium */
+      cx.fillStyle = '#f8fafc'; cx.strokeStyle = '#334155'; cx.lineWidth = 1.4;
+      cx.beginPath(); cx.moveTo(-138, -15); cx.lineTo(116, -15); cx.lineTo(146, -10); cx.quadraticCurveTo(140, 6, 122, 14); cx.lineTo(-134, 14); cx.closePath(); cx.fill(); cx.stroke();
+      kotak(-136, 4, 266, 4.5, '#0284c7'); kotak(-135, 8.5, 258, 2.2, '#dc2626');
+      /* Jendela Ekonomi (kiri) & VIP (kanan) */
+      for (var je = 0; je < 12; je++) kotakBulat(-116 + je * 8.4, -10.5, 6.8, 8.2, 2.0, '#0f172a');
+      for (var jp = 0; jp < 7; jp++) kotakBulat(22 + jp * 10.2, -10.5, 8.2, 8.2, 2.2, '#0f172a');
+      /* PINTU MASUK PENUMPANG BAWAH (terbuka tepat di antara Ruang Ekonomi & VIP!) */
+      kotakBulat(-4, -13, 18, 24, 2, '#1e293b');
+      kotak(-2, -11, 14, 20, '#fde68a'); /* cahaya hangat pintu kabin terbuka */
+      cx.font = '800 6.5px system-ui, sans-serif'; cx.fillStyle = '#0f172a'; cx.textAlign = 'center';
+      cx.fillText('EKO', -62, -17); cx.fillText('PINTU', 5, -17); cx.fillText('VIP', 54, -17);
+    }
     cx.restore();
     /* Dermaga Beton & Gangway (Jembatan Masuk ke Pintu Tengah Bawah Kapal!) */
     var yDerm = yAir + 66;
@@ -6888,7 +6916,7 @@
     /* Nahkoda (avatar terkini pemain) berdiri di tepi dermaga memantau boarding */
     gambarKarakterRumah(W - 56, yDerm + 52, s.gender || 'cowok', t, { skala: 0.60, baju: '#f8fafc', celana: '#0f172a', tampilan: s.tampilan, usia: s.usiaPemain, label: '⚓ ' + (s.namaPemain || 'Nahkoda') });
     teksTengah('🎫 BOARDING DERMAGA · ' + String(st.pelabuhanNama || 'PELABUHAN').toUpperCase(), Math.max(188, yAir - 68), 13);
-    teksTengah('Penumpang masuk lewat pintu bawah (antara Ekonomi & VIP) · ' + (st.jmlTotal || 192) + '/224 Kursi', Math.max(206, yAir - 50), 10.5);
+    teksTengah('Penumpang masuk lewat pintu bawah (antara Ekonomi & VIP) · ' + (st.jmlTotal || 192) + '/' + (st.totalKursi || 224) + ' Kursi', Math.max(206, yAir - 50), 10.5);
   }
 
   /* P288: Animasi Intro Kabin (Ekonomi 5s -> VIP 5s -> VVIP 5s) sebelum pelayaran utama dimulai */
@@ -6897,7 +6925,8 @@
     var bgAtas = isVvip ? '#451a03' : isVip ? '#134e4a' : '#0c4a6e';
     var bgDind = isVvip ? '#fef3c7' : isVip ? '#ccfbf1' : '#e0f2fe';
     var wKursi = isVvip ? '#b45309' : isVip ? '#0f766e' : '#0284c7';
-    var jmlK = tr.jmlKelas ? (isVvip ? (tr.jmlKelas.vvip + '/40') : isVip ? (tr.jmlKelas.vip + '/64') : (tr.jmlKelas.ekonomi + '/120')) : '';
+    var isS3K = tr.kapalSeri === 3;
+    var jmlK = tr.jmlKelas ? (isVvip ? (tr.jmlKelas.vvip + '/' + (isS3K ? 80 : 40)) : isVip ? (tr.jmlKelas.vip + '/' + (isS3K ? 128 : 64)) : (tr.jmlKelas.ekonomi + '/' + (isS3K ? 240 : 120))) : '';
     var judulK = isVvip ? '👑 KABIN VVIP (DEK ATAS)' : isVip ? '⭐ KABIN VIP (DEK BAWAH DEPAN)' : '💺 KABIN EKONOMI (DEK BAWAH BELAKANG)';
     /* Dinding kabin, plafon AC & lantai lorong perspektif */
     kotak(0, 0, W, H, bgDind);
@@ -7091,6 +7120,49 @@
         bulat(ax, ay, ar, colAsap);
       }
     }
+    var isS3E = (tr.kapalSeri === 3);
+    if (isS3E) {
+      /* === DESAIN KHUSUS KM. EXPRESS POLY NUSANTARA 3 (54m · 448 KURSI · 3 TINGKAT · LIVERY NAVY-EMAS SAMUDRA) === */
+      /* Cerobong Knalpot Kembar Besar */
+      kotakBulat(-154, -44, 15, 26, 3, '#1e293b'); kotak(-154, -44, 15, 4, '#d97706');
+      kotakBulat(-136, -40, 13, 22, 3, '#334155'); kotak(-136, -40, 13, 3.5, '#d97706');
+      /* Dek 3: Bridge / Anjungan Komando Tinggi + Kubah Radar Satelit + Tiang Radar Berputar */
+      cx.fillStyle = '#f8fafc'; cx.strokeStyle = '#1e293b'; cx.lineWidth = 1.3;
+      cx.beginPath(); cx.moveTo(42, -38); cx.lineTo(42, -56); cx.lineTo(108, -56); cx.lineTo(128, -38); cx.closePath(); cx.fill(); cx.stroke();
+      kotak(42, -58, 66, 3, '#d97706');
+      bulat(62, -63, 5.5, '#f8fafc'); cx.strokeStyle = '#94a3b8'; cx.lineWidth = 1; cx.beginPath(); cx.arc(62, -63, 5.5, 0, Math.PI * 2); cx.stroke();
+      kotak(82, -66, 3, 10, '#334155');
+      var wRad3 = 16 * Math.abs(Math.cos((t || 0) / 240));
+      kotak(83.5 - wRad3 / 2, -67.5, Math.max(3, wRad3), 2.6, '#f8fafc');
+      poli([92, -53, 106, -53, 120, -40, 92, -40], '#0f172a');
+      if (tr.sorot) {
+        var grSor3 = cx.createLinearGradient(122, -42, 245, 16);
+        grSor3.addColorStop(0, 'rgba(254,249,195,0.75)'); grSor3.addColorStop(1, 'rgba(254,249,195,0)');
+        cx.fillStyle = grSor3;
+        cx.beginPath(); cx.moveTo(120, -44); cx.lineTo(248, -54); cx.lineTo(248, 36); cx.lineTo(120, -38); cx.closePath(); cx.fill();
+      }
+      /* Dek 2: Kabin Atas Full-Length (VVIP 80 kursi + Dek Bagasi Tertutup/Berpagar Modern) */
+      cx.fillStyle = '#f8fafc'; cx.strokeStyle = '#1e293b'; cx.lineWidth = 1.3;
+      cx.beginPath(); cx.moveTo(-124, -18); cx.lineTo(-124, -38); cx.lineTo(128, -38); cx.lineTo(148, -18); cx.closePath(); cx.fill(); cx.stroke();
+      kotak(-124, -39.5, 252, 2.5, '#0f172a');
+      for (var jv3 = 0; jv3 < 16; jv3++) {
+        kotakBulat(-116 + jv3 * 14.5, -33.5, 11.2, 9.5, 2.2, malam ? '#1e3a5f' : '#0f172a');
+      }
+      /* Dek 1: Lambung Utama Besar (54m · 2× kapasitas · Livery Navy-Emas-Biru Samudra) */
+      var grHull3 = cx.createLinearGradient(0, -18, 0, 18);
+      grHull3.addColorStop(0, '#ffffff'); grHull3.addColorStop(0.55, '#e2e8f0'); grHull3.addColorStop(1, '#94a3b8');
+      cx.fillStyle = grHull3; cx.strokeStyle = '#1e293b'; cx.lineWidth = 1.5;
+      cx.beginPath(); cx.moveTo(-162, -18); cx.lineTo(140, -18); cx.lineTo(172, -11); cx.quadraticCurveTo(164, 9, 144, 17); cx.lineTo(-158, 17); cx.closePath(); cx.fill(); cx.stroke();
+      kotak(-160, 4, 316, 6, '#0f172a');
+      kotak(-159, 10, 308, 3, '#d97706');
+      kotak(-158, 13, 302, 4, '#0369a1');
+      for (var je3e = 0; je3e < 15; je3e++) kotakBulat(-136 + je3e * 8.4, -13, 6.4, 8.8, 1.8, malam ? '#1e3a5f' : '#0f172a');
+      kotakBulat(-4, -14, 12, 16, 1.8, '#cbd5e1'); cx.strokeStyle = '#475569'; cx.lineWidth = 1; cx.strokeRect(-4, -14, 12, 16);
+      for (var jp3e = 0; jp3e < 11; jp3e++) kotakBulat(16 + jp3e * 10.6, -13, 8.2, 8.8, 2.0, malam ? '#1e3a5f' : '#0f172a');
+      kotakBulat(-156, -11, 16, 8, 1.5, '#334155');
+      cx.font = '800 6.5px system-ui, sans-serif'; cx.fillStyle = '#fef08a'; cx.textAlign = 'center';
+      cx.fillText('KM. EXPRESS POLY NUSANTARA 3', -2, 8.5);
+    } else {
     kotakBulat(-132, -28, 12, 14, 2, '#475569');
     kotak(-132, -28, 12, 3, '#0f172a');
 
@@ -7162,6 +7234,7 @@
     }
     /* Ventilasi Ruang Mesin di buritan */
     kotakBulat(-132, -9, 16, 7, 1.5, '#334155');
+    }
 
     /* E) P288: 4 SELANG / PIPA PEMBUANGAN AIR BILGE (Bilge Pump Outlets) sepanjang lambung kapal! */
     var bilgeX = [-94, -36, 26, 82];

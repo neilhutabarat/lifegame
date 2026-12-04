@@ -1129,7 +1129,7 @@
     tr.radarPeringatan = '';
     tr.kapalLain = null;
 
-    /* 3. Radio VHF Ch.16 & Event Opsional (tanpa denda & tanpa komisi kantin) */
+    /* 3. Radio VHF Ch.16 (P317: tanpa event Antimo/tutup terpal — urusan penumpang & bagasi ditangani otomatis oleh ABK/Pramugari, bukan tugas Nahkoda!) */
     if (typeof tr.vhfCd === 'number') {
       tr.vhfCd -= dMenit;
       if (tr.vhfCd <= 0) {
@@ -1137,20 +1137,7 @@
         tr.vhfPesan = '📻 ' + PESAN_VHF[Math.floor(Math.random() * PESAN_VHF.length)];
       }
     }
-    if (tr.eventKapal) {
-      tr.eventKapal.sisaMenit -= dMenit;
-      if (tr.eventKapal.sisaMenit <= 0) tr.eventKapal = null;
-    } else if (tr.zona === 'laut' && typeof tr.eventCd === 'number') {
-      tr.eventCd -= dMenit;
-      if (tr.eventCd <= 0) {
-        tr.eventCd = 110 + Math.random() * 45;
-        if (Math.random() < 0.55) {
-          tr.eventKapal = { jenis: 'mabuk', judul: '🤢 Penumpang dek Ekonomi mabuk laut — klik untuk bantu bagikan Antimo.', sisaMenit: 35 };
-        } else {
-          tr.eventKapal = { jenis: 'terpal', judul: '🌧️ Gerimis di laut lepas — klik untuk bantu ABK tutup terpal bagasi.', sisaMenit: 35 };
-        }
-      }
-    }
+    tr.eventKapal = null;
 
     /* 4. Gerakkan posisi kapal presisi sepanjang segmen GPS & hitung jarak ke muara/sungai terdekat */
     var dKm = sog * dJam;
