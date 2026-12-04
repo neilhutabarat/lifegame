@@ -952,7 +952,7 @@
         kl.hb = batas((kl.hb == null ? 30 : kl.hb) + (sdhHbK ? 4.5 : 1.4) * j);
         if (kl.peran === 'istri' || (kl.peran === 'pasangan' && kl.gender === 'cewek')) kl.hb = Math.max(kl.hb, 51);
         /* 1) Ajakan HB ke PEMAIN hanya boleh dari pasangan / serumah LAWAN JENIS yg tidak LDR & pemain benar-benar di rumah domisili (bukan beda kota / bukan di mess)! */
-        var sedangMessJ = !!(g.KK_KAPAL && g.KK_KAPAL.sedangDiMess && g.KK_KAPAL.sedangDiMess(S));
+        var sedangMessJ = !!(g.KK_KAPAL && ((g.KK_KAPAL.sedangDiMess && g.KK_KAPAL.sedangDiMess(S)) || (g.KK_KAPAL.sedangBertugas && g.KK_KAPAL.sedangBertugas(S)))); /* P303: bertugas di kapal juga tidak ketemu muka */
         var kabDomJ = (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId) || S.kota;
         var diKotaRumahJ = !sedangMessJ && (!kabDomJ || kabDi(S) === kabDomJ);
         if (diKotaRumahJ && kl.gender !== gPemJ && (adalahPasangan(kl) || adalahSerumah(kl)) && !(kl.ldr && kl.ldr.aktif) && d.posisi === 'kos' && (S.menit % 1440) >= 1200 && kl.lokasi !== 'kedai' && !kl.sakit && !(kl.keluar && (S.hari * 24 + Math.floor(S.menit / 60)) < kl.keluar.sampai) && !d.sakit && kl.hb >= 65 && S.ajakanHbHari !== S.hari) {

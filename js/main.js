@@ -8669,7 +8669,7 @@
   function cekAjakanHbPasangan() {
     if (!S || S.diri.posisi !== 'kos' || (S.menit % 1440) < 1200 || S.diri.sakit || lembar) return;
     /* P294: Istri/pasangan minta HB WAJIB saat pemain benar-benar di rumah domisili (bukan beda kota / bukan di mess)! */
-    if (window.KK_KAPAL && window.KK_KAPAL.sedangDiMess && window.KK_KAPAL.sedangDiMess(S)) { S.ajakanHbPasanganId = null; return; }
+    if (window.KK_KAPAL && ((window.KK_KAPAL.sedangDiMess && window.KK_KAPAL.sedangDiMess(S)) || (window.KK_KAPAL.sedangBertugas && window.KK_KAPAL.sedangBertugas(S)))) { S.ajakanHbPasanganId = null; return; }
     var kabNowHb = (DIRI && DIRI.kabDi) ? DIRI.kabDi(S) : S.kota;
     var kabDomHb = (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId) || S.kota;
     if (kabNowHb && kabDomHb && kabNowHb !== kabDomHb) { S.ajakanHbPasanganId = null; return; }

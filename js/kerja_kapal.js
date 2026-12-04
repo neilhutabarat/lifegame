@@ -660,6 +660,12 @@
     };
   }
 
+  /* P303: sedang bertugas di kapal (boarding / berlayar) — tidak bertemu muka dengan pasangan */
+  function sedangBertugas(S) {
+    var K = S && S.kapalExpress;
+    return !!(K && K.aktif && (K.trip || K.standby));
+  }
+
   function sedangDiMess(S) {
     if (!S || !S.kapalExpress || !S.kapalExpress.aktif) return null;
     var K = S.kapalExpress, M = g.KK_MARITIM;
@@ -1137,6 +1143,7 @@
     lewatiIntro: lewatiIntro,
     statusDinasHariIni: statusDinasHariIni,
     sedangDiMess: sedangDiMess,
+    sedangBertugas: sedangBertugas,
     langkahBerlayar: langkahBerlayar,
     tutupLaporanTrip: tutupLaporanTrip,
     gantiHari: gantiHari,

@@ -1942,6 +1942,7 @@
   function bisaKetemuFisik(S, x) {
     if (!x) return { ok: false, alasan: 'Kontak tidak ditemukan.' };
     var kotaPem = (g.KK_DIRI && g.KK_DIRI.kabDi) ? g.KK_DIRI.kabDi(S) : (S.kota || 'pontianak');
+    if (x.livingTogether && g.KK_KAPAL && g.KK_KAPAL.sedangBertugas && g.KK_KAPAL.sedangBertugas(S)) return { ok: false, alasan: '⚓ Kamu sedang bertugas di kapal — ' + x.nama + ' tidak ada di depan matamu. Tunggu sandar & pulang dulu.' };
     if (x.livingTogether && kotaPem === (S.kota || kotaPem) && S.diri && S.diri.posisi === 'kos') return { ok: true };
     if (S && S.tamuRumah && S.tamuRumah.id === x.id && S.tamuRumah.hari === S.hari && S.diri && S.diri.posisi === 'kos') return { ok: true };
     if (x.ketemuLangsung && x.ketemuLangsung.hari === S.hari && x.ketemuLangsung.kota === kotaPem) return { ok: true };

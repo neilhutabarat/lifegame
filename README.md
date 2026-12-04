@@ -265,3 +265,4 @@ P299. Penyegaran UI "Segar & Berwarna": lapisan css/segar.css (HUD, bar bawah, m
 P300. Aturan libur pelayaran: hari merah nasional libur (cuti bersama tidak), libur panjang hanya Idulfitri (H-1 s.d. H+5) & Tahun Baru (31 Des–1 Jan), Natal 24–26 Des, Iduladha 1 hari; trip panjang tidak ikut libur serentak.
 P301. UI "Stiker Nusantara": garis tinta tebal, bayangan keras, warna cerah, pola titik batik di lembar (css/segar.css v3).
 P302. THR Idulfitri Nahkoda: 1× gaji sebulan (22 hari kerja × gaji per PP), cair H-7 Lebaran.
+P303. Istri tidak lagi mengajak HB saat kamu bertugas di kapal (boarding/berlayar); HB hanya saat bertemu muka.
