@@ -821,7 +821,11 @@
     { a: 'tanatidung', b: 'malinau', km: 112, tol: 0, jalan: 'Jl. Nasional Tideng Pale–Malinau', kondisi: 'rusak' },
     { a: 'tanatidung', b: 'nunukan', km: 148, tol: 0, laut: true, jam: 4.5, kapalMobil: 290000, kapalOrang: 85000, jalan: 'Jl. Sei Ular–Feri Penyeberangan ke Pulau Nunukan', kondisi: 'bergelombang' },
     { a: 'tarakan', b: 'nunukan', km: 125, tol: 0, laut: true, jam: 3.5, kapalMobil: 390000, kapalOrang: 150000, jalan: 'Feri Penyeberangan Tarakan–Tunon Taka Nunukan', kondisi: 'mulus' },
-    { a: 'surabaya', b: 'makassar', km: 780, tol: 0, laut: true, jam: 20, kapalMobil: 1650000, kapalOrang: 320000 },
+    { a: 'surabaya', b: 'makassar', km: 840, tol: 0, laut: true, jam: 18.5, kapalMobil: 1950000, kapalOrang: 480000, jalan: 'KM. Express Poly Nusantara 3 / Ro-Ro (Tanjung Perak Surabaya – Soekarno-Hatta Makassar)', kondisi: 'mulus' },
+    /* === KORIDOR LAUT TRANSIT KM. EXPRESS POLY NUSANTARA 3 (Pontianak ↔ Jakarta ↔ Surabaya ↔ Makassar ↔ Bali) === */
+    { a: 'pontianak', b: 'jakut', km: 740, tol: 0, laut: true, jam: 16.5, kapalMobil: 1850000, kapalOrang: 450000, jalan: 'KM. Express Poly Nusantara 3 (Pelabuhan Senghi Pontianak – Tanjung Priok Jakarta)', kondisi: 'mulus' },
+    { a: 'jakut', b: 'surabaya', km: 780, tol: 0, laut: true, jam: 17.5, kapalMobil: 1900000, kapalOrang: 475000, jalan: 'KM. Express Poly Nusantara 3 (Pelabuhan Tanjung Priok Jakarta – Tanjung Perak Surabaya)', kondisi: 'mulus' },
+    { a: 'makassar', b: 'denpasar', km: 680, tol: 0, laut: true, jam: 15.5, kapalMobil: 1750000, kapalOrang: 420000, jalan: 'KM. Express Poly Nusantara 3 (Pelabuhan Soekarno-Hatta Makassar – Pelabuhan Benoa Bali)', kondisi: 'mulus' },
     { a: 'makassar', b: 'parepare', km: 155, tol: 0 },
     { a: 'makassar', b: 'kendari', km: 620, tol: 0 },
     { a: 'parepare', b: 'mamuju', km: 285, tol: 0, jalan: 'Trans-Sulawesi Barat (Parepare–Majene–Mamuju)', kondisi: 'bergelombang' },

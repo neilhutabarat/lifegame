@@ -2043,7 +2043,7 @@
     var busAkt = !!(window.KK_KERJA_BUS && window.KK_KERJA_BUS.aktif(S));
     var kapalAkt = !!(window.KK_KAPAL && window.KK_KAPAL.aktif(S));
     return kepalaApp('💼 Karir & Pendidikan', subTitle) + pesanApp() +
-      '<div class="kartu-hero" style="background:linear-gradient(135deg,#1e3a8a,#2563eb)"><small>' + (ka ? '🎓 Sedang Kuliah: ' + esc(ka.nama) : 'Ijazah: ' + esc(subTitle)) + '</small><b>' + (curJob ? esc(curJob.nama) + ' · ' + rupiahPendek(gajiRingkas) + '/bln' : kapalAkt ? ('⛴️ Nahkoda ' + esc(window.KK_KAPAL.SPEK_KAPAL.nama)) : busAkt ? ('🚌 Supir Bus ' + esc(window.KK_KERJA_BUS.poAktif(S).singkat)) : 'Pilih Jalur Karir atau Pendidikan') + '</b>' +
+      '<div class="kartu-hero" style="background:linear-gradient(135deg,#1e3a8a,#2563eb)"><small>' + (ka ? '🎓 Sedang Kuliah: ' + esc(ka.nama) : 'Ijazah: ' + esc(subTitle)) + '</small><b>' + (curJob ? esc(curJob.nama) + ' · ' + rupiahPendek(gajiRingkas) + '/bln' : kapalAkt ? ('⛴️ Nahkoda ' + esc(window.KK_KAPAL.spekAktif ? window.KK_KAPAL.spekAktif(S).nama : window.KK_KAPAL.SPEK_KAPAL.nama)) : busAkt ? ('🚌 Supir Bus ' + esc(window.KK_KERJA_BUS.poAktif(S).singkat)) : 'Pilih Jalur Karir atau Pendidikan') + '</b>' +
       (curJob ? '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol pilih" style="background:#fff;color:#1e3a8a" data-aksi="masukKerja:1">🏢 Berangkat Kerja Sekarang</button></div>' : '') + '</div>' +
       '<div class="subapk-grid">' +
       kartuSubApk({ aksi: 'karierSub:tetap', warna: '#1e40af', ikon: '🏢', nama: 'Karir & PT', sub: 'Kantor · Gudang Garam · Ekspedisi', badge: curJob ? 'JOB' : '' }) +
@@ -3066,8 +3066,12 @@
   function htmlKerjaKapal() {
     var KP = window.KK_KAPAL, M = window.KK_MARITIM;
     if (!KP) return '';
-    var K = KP.siapkan(S), sp = KP.SPEK_KAPAL, pk = KP.pangkatDariTrip(K.totalTrip), tj = KP.TUNJANGAN || {};
-    var h = '<div class="kartu-hero" style="background:linear-gradient(135deg,#0c4a6e,#0284c7)"><small>⚓ ' + esc(sp.material) + ' · ' + sp.totalKursi + ' Kursi (120 Eko · 64 VIP · 40 VVIP)</small><b>' + esc(sp.nama) + '</b><small style="opacity:.9">1 Mesin Sungai (0–15 km/j) + 4 Mesin Utama V2 (2=55 km/j · 4=85 km/j) · Senin–Jumat</small></div>';
+    var K = KP.siapkan(S), sp = KP.spekAktif ? KP.spekAktif(S) : KP.SPEK_KAPAL, pk = KP.pangkatDariTrip(K.totalTrip), tj = KP.TUNJANGAN || {};
+    var kEkoT = sp.kelas.ekonomi.total, kVipT = sp.kelas.vip.total, kVvipT = sp.kelas.vvip.total;
+    var spekMesinLbl = sp.seri === 3
+      ? ('1 Mesin Sungai (0–15) + 4 Mesin Seri 3 (2=45 · 3=55 Anti-Overheat · 4=65 km/j) · Tangki ' + (sp.solarMaks || 10000).toLocaleString('id-ID') + ' L')
+      : ('1 Mesin Sungai (0–15 km/j) + 4 Mesin Utama V2 (2=55 km/j · 4=85 km/j) · Tangki 2.400 L');
+    var h = '<div class="kartu-hero" style="background:linear-gradient(135deg,#0c4a6e,#0284c7)"><small>⚓ ' + esc(sp.material) + ' · ' + sp.totalKursi + ' Kursi (' + kEkoT + ' Eko · ' + kVipT + ' VIP · ' + kVvipT + ' VVIP)</small><b>' + esc(sp.nama) + '</b><small style="opacity:.9">' + spekMesinLbl + ' · Senin–Jumat</small></div>';
     if (!K.aktif) {
       h += '<div class="kartu-item" style="margin-bottom:8px"><div><span class="ki-tag milik">Rp1.000.000/PP · Benefit Korporat Lengkap</span><b>Lamar Jadi Nahkoda Kapal Express</b>' +
         '<small>Tahun ke-1 rute <b>Sukabangun (Ketapang) ↔ Senghi (Pontianak)</b> masuk <b>Senin–Jumat</b> (Sabtu & Minggu LIBUR maintenance tim perusahaan) dengan jadwal PP: <b>08.00 Ketapang → Pontianak</b>, <b>16.00 Pontianak → Ketapang</b>. Gaji <b>Rp1.768.000 per PP</b> (cair saat kembali ke Ketapang, naik 5–8%/thn) + Uang Makan <b>Rp4,5jt/bln</b> + Tempat Tinggal <b>Rp15jt/thn</b> + Klaim Kesehatan <b>Rp12jt/thn</b> + <b>BPJS Kelas 1</b> (1 Istri + 2 Anak) + <b>Asuransi Jiwa</b> + <b>JHT</b> + Cuti 2 hari/bln + Sampingan Titipan Rp30rb/paket!</small></div>' +
@@ -3077,10 +3081,11 @@
     }
     var jd = KP.infoJadwalHariIni(S);
     var st = K.standby;
+    var lblGajiBox = (jd && jd.isTransit) ? 'Gaji per Etape' : (K.ruteId === 'sukabangun_senghi' ? 'Gaji per PP' : 'Gaji per Trip');
     h += '<div class="stat-grid-2" style="margin-bottom:8px">' +
       '<div class="stat-box"><small>Pangkat Nahkoda</small><b>' + esc(pk.nama) + '</b></div>' +
       '<div class="stat-box"><small>Total Trip · Rating</small><b>' + (K.totalTrip || 0) + ' trip · ★' + (K.rating || 4.8).toFixed(1) + '</b></div>' +
-      '<div class="stat-box"><small>Gaji per PP</small><b>' + rupiahPendek(jd ? jd.gajiTrip : 1000000) + '</b></div>' +
+      '<div class="stat-box"><small>' + lblGajiBox + '</small><b>' + rupiahPendek(jd ? jd.gajiTrip : 1000000) + '</b></div>' +
       '<div class="stat-box"><small>Posisi Dermaga</small><b>' + esc(jd ? jd.asal.kota : 'Ketapang') + '</b></div></div>';
 
     /* P309: Atur jadwal bebas — hari Senin–Minggu & jam 00.00–23.59 (tiap rute punya jadwalnya sendiri) */
@@ -3118,11 +3123,29 @@
 
     if (jd) {
       var cw = jd.estimasi2Mesin && jd.estimasi2Mesin.cuaca;
+      if (jd.isTransit && jd.urutanPelabuhan && M && M.PELABUHAN) {
+        var rantaiHtml = jd.urutanPelabuhan.map(function (pid, idxP) {
+          var nmP = M.PELABUHAN[pid] ? M.PELABUHAN[pid].kota : pid;
+          var doneP = idxP < jd.etapeIdx;
+          var curP = idxP === jd.etapeIdx;
+          return '<span class="ki-tag' + (curP ? ' milik' : '') + '" style="' + (doneP ? 'opacity:.6;text-decoration:line-through' : '') + '">' + (curP ? '⚓ ' : doneP ? '✓ ' : '') + esc(nmP) + '</span>';
+        }).join(' <span style="opacity:.5">→</span> ');
+        h += '<div class="kartu-item" style="margin-bottom:8px;border:1.5px solid #0369a1;background:rgba(2,132,199,.07)"><div>' +
+          '<div class="ki-top"><span class="ki-tag milik">🚢 ' + (jd.balik ? 'RUTE BALIK (Senin–Jumat)' : 'RUTE PERGI (Senin–Jumat)') + '</span><span class="ki-tag">Etape ' + (jd.etapeIdx + 1) + '/' + jd.totalEtape + '</span></div>' +
+          '<b>Koridor Transit Nusantara · ' + esc(sp.nama) + '</b>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:5px 0">' + rantaiHtml + '</div>' +
+          '<small>⛽ Tangki BBM <b>10.000 L</b> + <b>Refuel penuh otomatis</b> di setiap pelabuhan transit. Sabtu–Minggu <b>Standby di ' + (jd.balik ? 'Bali / Pontianak' : 'Bali') + '</b> lalu Senin pagi mulai rute sebaliknya.</small>' +
+          (jd.etapeInfo && jd.etapeInfo.ketJadwal ? '<small style="color:#0369a1;font-weight:700">🗓️ ' + esc(jd.etapeInfo.ketJadwal) + '</small>' : '') +
+          '</div></div>';
+      }
       if (jd.isMinggu) {
+        var teksLibur = jd.isTransit
+          ? ('Kapal ' + esc(sp.nama) + ' sedang STANDBY akhir pekan di <b>' + esc(jd.asal.nama) + '</b> untuk perawatan mesin & pengisian logistik. Senin–Jumat berikutnya langsung berlayar rute ' + (jd.balik ? '<b>Bali → Makassar → Surabaya → Jakarta → Pontianak</b>' : '<b>Pontianak → Jakarta → Surabaya → Makassar → Bali</b>') + '!')
+          : ((window.KK_KAPAL.masaMaintenance(S) ? 'Belum ada keberangkatan. Kapal baru berlayar kembali Senin, 27 Januari 2020 dari Ketapang. ' : '') + 'Jadwal kerja Nahkoda adalah Senin–Jumat (PP 08.00 & 16.00). Hari Sabtu & Minggu kapal libur berlayar untuk cek mesin, lambung aluminium & keselamatan oleh tim teknisi perusahaan. Selamat beristirahat!');
         h += '<div class="kartu-item" style="margin-bottom:8px;border:1.5px solid #d97706;background:rgba(245,158,11,.1)"><div>' +
-          '<div class="ki-top"><span class="ki-tag" style="background:#d97706;color:#fff">🛠️ ' + (window.KK_KAPAL.masaMaintenance(S) ? 'MAINTENANCE BESAR' : ('LIBUR · ' + window.KK_KAPAL.ketLibur(S).toUpperCase())) + '</span></div>' +
-          '<b>' + (window.KK_KAPAL.masaMaintenance(S) ? 'Kapal Maintenance — Berlayar Lagi 27 Januari 2020' : 'Kapal Sedang Perawatan Rutin Tim Perusahaan') + '</b>' +
-          '<small>' + (window.KK_KAPAL.masaMaintenance(S) ? 'Belum ada keberangkatan. Kapal baru berlayar kembali Senin, 27 Januari 2020 dari Ketapang. ' : '') + 'Jadwal kerja Nahkoda adalah Senin–Jumat (PP 08.00 & 16.00). Hari Sabtu & Minggu kapal libur berlayar untuk cek mesin, lambung aluminium & keselamatan oleh tim teknisi perusahaan. Selamat beristirahat!</small>' +
+          '<div class="ki-top"><span class="ki-tag" style="background:#d97706;color:#fff">🛠️ ' + (window.KK_KAPAL.masaMaintenance(S) ? 'MAINTENANCE BESAR' : jd.isTransit ? ('STANDBY AKHIR PEKAN · ' + esc(jd.asal.kota).toUpperCase()) : ('LIBUR · ' + window.KK_KAPAL.ketLibur(S).toUpperCase())) + '</span></div>' +
+          '<b>' + (window.KK_KAPAL.masaMaintenance(S) ? 'Kapal Maintenance — Berlayar Lagi 27 Januari 2020' : jd.isTransit ? ('Standby di ' + esc(jd.asal.nama)) : 'Kapal Sedang Perawatan Rutin Tim Perusahaan') + '</b>' +
+          '<small>' + teksLibur + '</small>' +
           '</div></div>';
       } else if (jd.sedangCuti) {
         h += '<div class="kartu-item" style="margin-bottom:8px;border:1.5px solid #0f766e;background:rgba(15,118,110,.08)"><div>' +
@@ -3131,21 +3154,24 @@
           '<small>Nikmati hari cutimu bersama keluarga! Jadwal layar kembali aktif di hari kerja berikutnya.</small>' +
           '</div></div>';
       } else {
+        var estBaris = sp.seri === 3
+          ? ('Est. 2 Mesin (45 km/j): <b>' + (jd.estimasi2Mesin ? jd.estimasi2Mesin.jamTeks : '17j') + '</b> · 3 Mesin Anti-Overheat (55 km/j): <b>' + (jd.estimasi3Mesin ? jd.estimasi3Mesin.jamTeks : '14j') + '</b> · 4 Mesin (65 km/j): <b>' + (jd.estimasi4Mesin ? jd.estimasi4Mesin.jamTeks : '12j') + '</b>')
+          : ('Est. 2 Mesin V2 (55 km/j): <b>' + (jd.estimasi2Mesin ? jd.estimasi2Mesin.jamTeks : '4j 30m') + '</b> (tiba ~' + jd.jamTibaEstimasiTeks + ' WIB) · 4 Mesin V2 (85 km/j): <b>' + (jd.estimasi4Mesin ? jd.estimasi4Mesin.jamTeks : '3j 15m') + '</b>');
         h += '<div class="kartu-item" style="margin-bottom:8px;border:1.5px solid #0284c7;background:rgba(14,165,233,.06)"><div>' +
-          '<div class="ki-top"><span class="ki-tag milik">📅 Senin–Jumat · ' + jd.jamBerangkatTeks + ' WIB (PP · jadwal bisa diatur)</span><span class="ki-tag">' + (jd.estimasi2Mesin ? jd.estimasi2Mesin.totalKm + ' km' : '240 km') + '</span></div>' +
+          '<div class="ki-top"><span class="ki-tag milik">📅 Senin–Jumat · ' + jd.jamBerangkatTeks + (jd.isTransit ? (' · Etape ' + (jd.etapeIdx + 1) + '/' + jd.totalEtape) : ' WIB (PP · jadwal bisa diatur)') + '</span><span class="ki-tag">' + (jd.estimasi2Mesin ? jd.estimasi2Mesin.totalKm + ' km' : '240 km') + '</span></div>' +
           '<b>' + esc(jd.asal.nama) + ' → ' + esc(jd.tujuan.nama) + '</b>' +
-          '<small>Est. 2 Mesin V2 (55 km/j): <b>' + (jd.estimasi2Mesin ? jd.estimasi2Mesin.jamTeks : '4j 30m') + '</b> (tiba ~' + jd.jamTibaEstimasiTeks + ' WIB) · 4 Mesin V2 (85 km/j): <b>' + (jd.estimasi4Mesin ? jd.estimasi4Mesin.jamTeks : '3j 15m') + '</b></small>' +
+          '<small>' + estBaris + '</small>' +
           (cw ? '<small>📡 BMKG: <b>' + esc(cw.statusBmkg) + '</b> · 🌊 Gelombang ' + cw.gelombangM + 'm · 💨 Angin ' + cw.anginKmh + ' km/j dari ' + esc(cw.anginDari) + ' (' + esc(jd.estimasi2Mesin.pengaruhAngin) + ')</small>' : '') +
           '</div></div>';
       }
     }
-    /* Canvas Denah 224 Kursi Real-Time saat Standby */
-    h += '<h3 class="subjudul">📐 Denah Kapal Real-Time (' + (st ? (st.jml.total + '/224 Kursi · ' + st.jml.persen + '%') : 'Belum Boarding') + ')</h3>' +
+    /* Canvas Denah Kursi Real-Time saat Standby (224 atau 448 kursi!) */
+    h += '<h3 class="subjudul">📐 Denah Kapal Real-Time (' + (st ? (st.jml.total + '/' + sp.totalKursi + ' Kursi · ' + st.jml.persen + '%') : ('Belum Boarding · ' + sp.totalKursi + ' Kursi')) + ')</h3>' +
       '<canvas id="denah-kapal-cv" class="peta-canvas" style="height:265px"></canvas>';
     if (st) {
       var titipTot = (st.titipanTersedia || 0) * (tj.tarifTitipan || 30000);
-      h += '<div class="kartu-item" style="margin:8px 0"><div><b>🎫 Manifest Penumpang Aktual: ' + st.jml.total + '/224 Kursi (' + st.jml.persen + '%)</b>' +
-        '<small>Ekonomi: <b>' + st.jml.ekonomi + '/120</b> · VIP: <b>' + st.jml.vip + '/64</b> · VVIP: <b>' + st.jml.vvip + '/40</b> · Bagasi Dek Atas: <b>' + st.bagasiKg + ' kg</b></small>' +
+      h += '<div class="kartu-item" style="margin:8px 0"><div><b>🎫 Manifest Penumpang Aktual: ' + st.jml.total + '/' + sp.totalKursi + ' Kursi (' + st.jml.persen + '%)</b>' +
+        '<small>Ekonomi: <b>' + st.jml.ekonomi + '/' + kEkoT + '</b> · VIP: <b>' + st.jml.vip + '/' + kVipT + '</b> · VVIP: <b>' + st.jml.vvip + '/' + kVvipT + '</b> · Bagasi Dek Atas: <b>' + st.bagasiKg + ' kg</b></small>' +
         '<small style="color:#0369a1;font-weight:700">📦 Sampingan Titipan Dokumen/Paket: <b>' + (st.titipanTersedia || 0) + ' paket × Rp30.000 = ' + rupiah(titipTot) + '</b> (' + (st.titipanDiambil ? '✅ Sudah Diterima di Ruang Kemudi' : 'Belum diambil') + ')</small>' +
         (st.misiKhusus ? '<small style="color:#b45309;font-weight:800">' + esc(st.misiKhusus.nama) + ' (+' + rupiahPendek(st.misiKhusus.bonus) + '): ' + esc(st.misiKhusus.ket) + '</small>' : '') +
         (st.sib ? ('<small style="color:' + (st.sib.terbit ? '#0f766e' : '#dc2626') + ';font-weight:700">' + (st.sib.terbit ? '✅ ' + esc(st.sib.nomor) + ' TERBIT · ' + esc(st.sib.catatan) : '⚠️ ' + esc(st.sib.alasan)) + '</small>') : '<small>Langkah berikutnya: Terima titipan (opsional) lalu urus Surat Izin Berlayar (SIB) ke Syahbandar.</small>') +
@@ -3157,12 +3183,13 @@
     } else if (jd && !jd.isMinggu && !jd.sedangCuti) {
       h += '<div style="margin:8px 0"><button type="button" class="aksi" data-aksi="kapalExpress:boarding">🎫 Standby Dermaga & Buka Boarding (>80% Kursi)</button></div>';
     }
-    /* Pilihan Rute Tugas (Tahun ke-1 Ketapang–Pontianak, 40 trip buka Pontianak–Tanjung Priok) */
+    /* Pilihan Rute Tugas (Tahun ke-1 Ketapang–Pontianak, 40 trip buka Pontianak–Jakarta & Nusantara Bali Seri 3) */
     if (M && M.RUTE_LAUT) {
       h += '<h3 class="subjudul">🗺️ Rute Tugas Pelayaran</h3><div class="grid-2">' + Object.keys(M.RUTE_LAUT).map(function (rid) {
         var r = M.RUTE_LAUT[rid], aktifR = K.ruteId === rid, kunci = (K.totalTrip || 0) < (r.syaratTrip || 0);
-        return '<div class="kartu-item' + (kunci ? ' redup' : '') + '"><div><span class="ki-tag ' + (aktifR ? 'milik' : '') + '">' + (aktifR ? 'Aktif ✓' : kunci ? ('🔒 Butuh ' + r.syaratTrip + ' trip') : 'Tersedia') + '</span>' +
-          '<b>' + esc(r.nama) + '</b><small>Gaji dasar ' + rupiahPendek(r.gajiPerTrip) + (r.id === 'sukabangun_senghi' ? '/PP' : '/trip') + ' · Pesisir ' + esc(r.jarakPantaiKm) + '</small></div>' +
+        var unitG = r.etape ? '/etape (4 etape/mgg · Seri 3)' : (r.id === 'sukabangun_senghi' ? '/PP' : '/trip');
+        return '<div class="kartu-item' + (kunci ? ' redup' : '') + '"><div><span class="ki-tag ' + (aktifR ? 'milik' : '') + '">' + (aktifR ? 'Aktif ✓' : kunci ? ('🔒 Butuh ' + r.syaratTrip + ' trip') : (r.kapalSeri === 3 ? 'Seri 3 · 448 Kursi' : 'Tersedia')) + '</span>' +
+          '<b>' + esc(r.nama) + '</b><small>Gaji dasar ' + rupiahPendek(r.gajiPerTrip) + unitG + ' · ' + esc(r.jarakPantaiKm) + '</small></div>' +
           '<div class="ki-aksi">' + (aktifR ? '' : '<button type="button" class="chip-tombol pilih" data-aksi="kapalExpress:rute|' + rid + '">Pindah Rute</button>') + '</div></div>';
       }).join('') + '</div>';
     }
@@ -5333,6 +5360,7 @@
       var est1A = MRM.estimasiPelayaran('sukabangun_senghi', false, S.hari, 2, 13);
       var est1B = MRM.estimasiPelayaran('sukabangun_senghi', true, (S.hari || 18500) + 1, 2, 13);
       var est2A = MRM.estimasiPelayaran('senghi_tgpriok', false, S.hari, 2, 13);
+      var est3A = MRM.estimasiPelayaran('pontianak_bali_transit', false, S.hari, 2, 13);
       var pelList = MRM.daftarPelabuhan(false);
       var pelAktif = pelList.filter(function (p) { return p.bisaDikunjungi; });
       return kepalaApp('🇮🇩 Peta Vektor Indonesia', 'Geser & Cubit/Zoom · ' + pelAktif.length + ' Pelabuhan Terpetakan') + pesanApp() + tabModePeta +
@@ -5344,13 +5372,15 @@
         '<button type="button" data-aksi="petaIndoCam:all">🇮🇩 Seluruh RI</button>' +
         '<button type="button" class="' + (MRM.CAM.ruteSorot === 'sukabangun_senghi' ? 'pilih' : '') + '" data-aksi="petaIndoCam:rute_ktp_ptk">⛴️ Ketapang–Pontianak</button>' +
         '<button type="button" class="' + (MRM.CAM.ruteSorot === 'senghi_tgpriok' ? 'pilih' : '') + '" data-aksi="petaIndoCam:rute_ptk_jkt">🚢 Pontianak–Jakarta</button>' +
+        '<button type="button" class="' + (MRM.CAM.ruteSorot === 'pontianak_bali_transit' ? 'pilih' : '') + '" data-aksi="petaIndoCam:rute_ptk_bali">🛳️ Nusantara–Bali (Seri 3)</button>' +
         '</div>' +
         '<p class="catatan" style="margin:4px 0 8px">💡 Geser peta untuk menjelajah seluruh kepulauan Indonesia. Zoom ≥3.2× menampilkan gosong laut dangkal, zoom ≥6.5× menampilkan kecamatan.</p>' +
         '<h3 class="subjudul">⛴️ Simulasi Fisika Pelayaran Express (Hari Ini vs Esok)</h3>' +
         '<div class="grid-2">' +
         (est1A ? '<div class="kartu-item"><div><span class="ki-tag milik">Rute Awal · Thn 1</span><b>Ketapang → Pontianak</b><small>' + est1A.totalKm + ' km (Sungai ' + est1A.sungaiKm + ' km · Laut ' + est1A.lautKm + ' km)<br>🌊 Gelombang ' + est1A.cuaca.gelombangM + 'm · 💨 Angin ' + est1A.cuaca.anginKmh + ' km/j (' + esc(est1A.pengaruhAngin) + ')<br>⚡ 2 Mesin: SOG <b>' + est1A.rataSogLaut + ' km/j</b> → Est. <b>' + est1A.jamTeks + '</b></small></div></div>' : '') +
         (est1B ? '<div class="kartu-item"><div><span class="ki-tag">Balik Esok Hari</span><b>Pontianak → Ketapang</b><small>🌊 Gelombang ' + est1B.cuaca.gelombangM + 'm · 💨 Angin ' + est1B.cuaca.anginKmh + ' km/j (' + esc(est1B.pengaruhAngin) + ')<br>⚡ 2 Mesin: SOG <b>' + est1B.rataSogLaut + ' km/j</b> → Est. <b>' + est1B.jamTeks + '</b><br>📡 BMKG: ' + esc(est1B.cuaca.statusBmkg) + '</small></div></div>' : '') +
-        (est2A ? '<div class="kartu-item" style="grid-column:1/-1"><div><span class="ki-tag promo">Rute Jauh · Thn 2+</span><b>Pontianak (Senghi) ↔ Jakarta (Tanjung Priok)</b><small>' + est2A.totalKm + ' km melintasi Selat Karimata & Laut Jawa · 🌊 Gelombang ' + est2A.cuaca.gelombangM + 'm · Est. 2 Mesin V2 (55 km/j): <b>' + est2A.jamTeks + '</b> (4 Mesin V2 85 km/j jauh lebih cepat)</small></div></div>' : '') +
+        (est2A ? '<div class="kartu-item" style="grid-column:1/-1"><div><span class="ki-tag promo">Rute Jauh · Seri 02</span><b>Pontianak (Senghi) ↔ Jakarta (Tanjung Priok)</b><small>' + est2A.totalKm + ' km melintasi Selat Karimata & Laut Jawa · 🌊 Gelombang ' + est2A.cuaca.gelombangM + 'm · Est. 2 Mesin V2 (55 km/j): <b>' + est2A.jamTeks + '</b> (4 Mesin V2 85 km/j jauh lebih cepat)</small></div></div>' : '') +
+        (est3A ? '<div class="kartu-item" style="grid-column:1/-1"><div><span class="ki-tag milik">Transit 4 Etape · KM. Express Poly Nusantara 3 (448 Kursi · 10.000L)</span><b>Pontianak ↔ Jakarta ↔ Surabaya ↔ Makassar ↔ Bali</b><small>Total ±' + est3A.totalKm + ' km (Senin pagi → Jumat malam · 4 etape + refuel di tiap pelabuhan transit · Standby Sabtu–Minggu di Bali, minggu depan balik) · Jelajah aman anti-overheat 2–3 Mesin (45–55 km/j)</small></div></div>' : '') +
         '</div>' +
         '<h3 class="subjudul">⚓ Daftar Pelabuhan Asli Indonesia (' + pelAktif.length + '/' + pelList.length + ' Terpetakan)</h3>' +
         '<div class="grid-2">' + pelList.map(function (pl) {
@@ -7969,6 +7999,7 @@
       else if (nilai === 'gps') { var gpM = MRM2.koordinatPemain(S); MRM2.aturKamera(gpM.lon, gpM.lat, 5.2); }
       else if (nilai === 'rute_ktp_ptk') MRM2.aturKamera(109.55, -0.95, 5.5, 'sukabangun_senghi');
       else if (nilai === 'rute_ptk_jkt') MRM2.aturKamera(108.1, -3.1, 2.5, 'senghi_tgpriok');
+      else if (nilai === 'rute_ptk_bali') MRM2.aturKamera(113.2, -4.6, 1.55, 'pontianak_bali_transit');
       else if (String(nilai).indexOf('pel|') === 0) {
         var pObjM = MRM2.PELABUHAN[String(nilai).slice(4)];
         if (pObjM) MRM2.aturKamera(pObjM.lon, pObjM.lat, 6.2);
@@ -9751,10 +9782,13 @@
       var kSt = 'st|' + st.jml.total + '|' + (st.titipanDiambil ? 1 : 0) + '|' + (st.sib && st.sib.terbit ? 1 : 0);
       if (!paksa && kSt === _kapalKunci) return;
       _kapalKunci = kSt;
-      var titipTotSt = (st.titipanTersedia || 0) * 50000;
+      var kapKursiSt = st.totalKursi || 224;
+      var tarifTSt = (window.KK_KAPAL && window.KK_KAPAL.TUNJANGAN && window.KK_KAPAL.TUNJANGAN.tarifTitipan) || 30000;
+      var titipTotSt = (st.titipanTersedia || 0) * tarifTSt;
+      var etTagSt = (st.etapeIdx != null && (st.totalEtape || 1) > 1) ? (' · Etape ' + (st.etapeIdx + 1) + '/' + st.totalEtape) : '';
       el.innerHTML = '<div class="ojek-kartu travel kecil" style="padding:9px 10px">' +
-        '<div><b>🎫 Boarding Tepi Kapal · ' + st.jml.total + '/224 Kursi (' + st.jml.persen + '%)</b>' +
-        '<small>Penumpang masuk pintu bawah (antara Ekonomi ' + st.jml.ekonomi + ' & VIP ' + st.jml.vip + ' · VVIP ' + st.jml.vvip + ')</small></div>' +
+        '<div><b>🎫 Boarding ' + esc(st.kapalNama || 'Kapal Express') + etTagSt + ' · ' + st.jml.total + '/' + kapKursiSt + ' Kursi (' + st.jml.persen + '%)</b>' +
+        '<small>Penumpang masuk pintu bawah (Ekonomi ' + st.jml.ekonomi + ' · VIP ' + st.jml.vip + ' · VVIP ' + st.jml.vvip + ' · ⛽ ' + (st.solarMaks || 2400).toLocaleString('id-ID') + 'L)</small></div>' +
         '<div class="ojek-tombol" style="margin-top:6px;gap:4px;flex-wrap:wrap">' +
         (!st.titipanDiambil ? '<button type="button" class="chip-tombol" data-kapal="titipan:1">📦 Titipan ' + (st.titipanTersedia || 0) + ' (+' + rupiahPendek(titipTotSt) + ')</button>' : '<span class="ki-tag milik">📦 Titipan ✓</span>') +
         (!st.sib || !st.sib.terbit
@@ -9788,23 +9822,25 @@
       if (infEl) {
         var sisaKm = Math.max(0, tr.totalKm - tr.kmSelesai);
         infEl.textContent = (tr.zona === 'sungai' ? '🏞️ Alur Sungai (Maks 15 km/j)' : '🌊 Laut Lepas') +
-          ' · Sisa ' + sisaKm.toFixed(1) + ' km · 🌡️ ' + Math.round(tr.suhuC) + '°C · ⛽ ' + Math.round(tr.solarL) + 'L';
+          ' · Sisa ' + sisaKm.toFixed(1) + ' km · 🌡️ ' + Math.round(tr.suhuC) + '°C · ⛽ ' + Math.round(tr.solarL) + '/' + (tr.solarMaks || 2400) + 'L';
       }
       return;
     }
     _kapalKunci = key;
     var pct = Math.min(100, Math.round((tr.kmSelesai / Math.max(1, tr.totalKm)) * 100));
     var sisaK = Math.max(0, tr.totalKm - tr.kmSelesai);
+    var isS3 = tr.kapalSeri === 3;
     var mBtns = [0, 1, 2, 3, 4].map(function (n) {
-      var lbl = n === 0 ? 'Off' : n === 2 ? '2 (55)' : n === 4 ? '4 (85)' : String(n);
+      var lbl = n === 0 ? 'Off' : isS3 ? (n === 1 ? '1 (28)' : n === 2 ? '2 (45)' : n === 3 ? '3 (55)' : '4 (65)') : (n === 2 ? '2 (55)' : n === 4 ? '4 (85)' : String(n));
       return '<button type="button" class="chip-tombol' + (tr.mesinUtama === n ? ' pilih' : '') + '" style="padding:3px 7px;font-size:11px" data-kapal="mesin:' + n + '">' + lbl + '</button>';
     }).join('');
     var evBox = tr.eventKapal
       ? '<div style="margin:4px 0;padding:5px 7px;border-radius:8px;background:rgba(217,119,6,.14);border:1px solid #d97706;display:flex;justify-content:space-between;align-items:center;gap:6px"><small style="color:#92400e;font-weight:700">' + esc(tr.eventKapal.judul) + '</small><button type="button" class="chip-tombol pilih" style="background:#d97706;color:#fff;white-space:nowrap" data-kapal="event:' + esc(tr.eventKapal.jenis) + '">' + (tr.eventKapal.jenis === 'mabuk' ? '💊 Bagikan Antimo' : '🛡️ Tutup Terpal') + '</button></div>'
       : '';
+    var etLblTr = (tr.etapeIdx != null && (tr.totalEtape || 1) > 1) ? (' [Etape ' + (tr.etapeIdx + 1) + '/' + tr.totalEtape + ']') : '';
     el.innerHTML = '<div class="ojek-kartu travel kecil" style="padding:9px 10px">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">' +
-      '<div><b>⛴️ ' + esc(tr.asalKota) + ' → ' + esc(tr.tujuanKota) + (tr.misiKhusus ? ' · ' + esc(tr.misiKhusus.nama) : '') + '</b><small id="kp-info">' + (tr.zona === 'sungai' ? '🏞️ Alur Sungai (Maks 15 km/j)' : '🌊 Laut Lepas') + ' · Sisa ' + sisaK.toFixed(1) + ' km · 🌡️ ' + Math.round(tr.suhuC) + '°C · ⛽ ' + Math.round(tr.solarL) + 'L</small></div>' +
+      '<div><b>⛴️ ' + esc(tr.asalKota) + ' → ' + esc(tr.tujuanKota) + etLblTr + (tr.misiKhusus ? ' · ' + esc(tr.misiKhusus.nama) : '') + '</b><small id="kp-info">' + (tr.zona === 'sungai' ? '🏞️ Alur Sungai (Maks 15 km/j)' : '🌊 Laut Lepas') + ' · Sisa ' + sisaK.toFixed(1) + ' km · 🌡️ ' + Math.round(tr.suhuC) + '°C · ⛽ ' + Math.round(tr.solarL) + '/' + (tr.solarMaks || 2400) + 'L</small></div>' +
       '<div style="text-align:right"><b id="kp-sog" style="font-size:18px;color:#0284c7">' + (tr.sog || 0).toFixed(1) + '</b><small style="display:block;font-size:10px">km/j</small></div></div>' +
       '<div class="meteran" style="margin:4px 0"><i id="kp-maju" style="width:' + pct + '%"></i></div>' +
       (tr.vhfPesan ? '<small id="kp-vhf" style="display:block;font-size:10.5px;color:#0f766e;background:rgba(15,118,110,.08);padding:3px 6px;border-radius:6px;margin-bottom:4px">' + esc(tr.vhfPesan) + '</small>' : '') +
@@ -9840,15 +9876,21 @@
     var tr = S && S.kapalExpress && S.kapalExpress.trip;
     if (!tr || !tr.laporan) return;
     var L = tr.laporan;
-    bukaLembar('laporanKapal', kepala('⚓ Auto-Sandar Berhasil!', esc(L.asalNama) + ' → ' + esc(L.tujuanNama)) +
+    var lblGajiLap = L.isTransit ? ('Gaji Pokok Etape ' + L.etapeSelesai + '/' + L.totalEtape) : ('Gaji Pokok per PP' + (L.gajiCair ? '' : ' (cair saat kembali)'));
+    var catatanLap = L.isTransit
+      ? (L.ruteSelesaiPenuh
+        ? ('🏖️ Pelayaran penuh 4 etape (' + esc(L.kapalNama || 'KM. Express Poly Nusantara 3') + ') SELESAI di <b>' + esc(L.tujuanNama) + '</b>! Tangki BBM <b>Refuel penuh ' + (L.refuelL || 10000).toLocaleString('id-ID') + ' L</b>. Akhir pekan Sabtu–Minggu <b>Standby di ' + esc(L.tujuanKota) + '</b>, lalu Senin–Jumat berikutnya langsung berlayar rute <b>' + (L.arahBerikut === 'balik' ? 'Bali → Makassar → Surabaya → Jakarta → Pontianak' : 'Pontianak → Jakarta → Surabaya → Makassar → Bali') + '</b>!')
+        : ('⛽ Kapal sandar transit di <b>' + esc(L.tujuanNama) + '</b> — Tangki BBM otomatis <b>Refuel penuh ' + (L.refuelL || 10000).toLocaleString('id-ID') + ' L</b> & mesin didinginkan. Istirahat gratis tersedia di Mess Nahkoda, lalu lanjut <b>Etape ' + (L.etapeSelesai + 1) + '/' + L.totalEtape + '</b> sesuai jadwal!'))
+      : ('📅 Hari kerja berikutnya (Senin–Jumat) giliran jadwal berangkat dari <b>' + esc(L.tujuanNama) + '</b>. Istirahat gratis tersedia di Mess Nahkoda.');
+    bukaLembar('laporanKapal', kepala('⚓ Auto-Sandar Berhasil!' + (L.isTransit ? (' · Etape ' + L.etapeSelesai + '/' + L.totalEtape) : ''), esc(L.asalNama) + ' → ' + esc(L.tujuanNama)) +
       '<div class="kartu-hero" style="background:linear-gradient(135deg,#0f766e,#0284c7)"><small>' + (L.bersih > 0 ? 'Gaji Masuk Rekening' : 'Gaji PP cair saat kembali ke Ketapang') + '</small><b>' + rupiah(L.bersih) + '</b><small>' + (L.totalTunai > 0 ? ('+ ' + rupiah(L.totalTunai) + ' Tunai Titipan · ') : '') + L.penumpang + ' Penumpang · ' + L.totalKm + ' km</small></div>' +
       '<ul class="daftar">' +
       '<li><span>Durasi Pelayaran</span><b>' + Math.floor(L.durasiMenit / 60) + 'j ' + (L.durasiMenit % 60) + 'm</b></li>' +
-      '<li><span>Gaji Pokok per PP' + (L.gajiCair ? '' : ' (cair saat kembali)') + '</span><b>' + rupiah(L.gajiTrip) + '</b></li>' +
+      '<li><span>' + lblGajiLap + '</span><b>' + rupiah(L.gajiTrip) + '</b></li>' +
       (L.misiBonus ? '<li><span>Bonus ' + esc(L.misiNama || 'Misi Khusus') + '</span><b style="color:#0f766e">+' + rupiah(L.misiBonus) + '</b></li>' : '') +
       (L.titipanRp ? '<li><span>📦 Titipan Dokumen/Paket (' + L.titipanJml + ' × Rp30rb, Tunai)</span><b style="color:#0369a1">+' + rupiah(L.titipanRp) + '</b></li>' : '') +
-      '<li><span>Solar HSD Terpakai (Ditanggung Perusahaan)</span><b>' + L.solarTerpakai + ' Liter</b></li></ul>' +
-      '<p class="catatan">📅 Hari kerja berikutnya (Senin–Jumat) giliran jadwal berangkat dari <b>' + esc(L.tujuanNama) + '</b>. Istirahat gratis tersedia di Mess Nahkoda.</p>' +
+      '<li><span>Solar HSD Terpakai (Ditanggung Perusahaan)</span><b>' + L.solarTerpakai.toLocaleString('id-ID') + ' Liter' + (L.isTransit ? ' (Refuel Penuh ✓)' : '') + '</b></li></ul>' +
+      '<p class="catatan">' + catatanLap + '</p>' +
       '<div style="margin-top:12px"><button type="button" class="aksi" data-aksi="kapalExpress:tutupLaporan">Selesai & Turun ke Dermaga</button></div>');
   }
   /* P277: Filter wilayah travel dinamis mengikuti pulau aktif pemain (Pulau Jawa 6 provinsi & Pulau Kalimantan 5 provinsi!) */

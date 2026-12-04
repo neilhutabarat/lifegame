@@ -56,17 +56,17 @@
     merak_pel: { id: 'merak_pel', nama: 'Pelabuhan Merak', kota: 'Cilegon', kabId: 'cilegon', provId: 'banten', provNama: 'Banten', lat: -5.9312, lon: 105.9922, sungai: 'Selat Sunda', panjangSungaiKm: 3, kedalamanMuaraM: 10.0, kelas: 'feri' },
     cirebon_pel: { id: 'cirebon_pel', nama: 'Pelabuhan Cirebon', kota: 'Cirebon', kabId: 'cirebon', provId: 'jabar', provNama: 'Jawa Barat', lat: -6.7165, lon: 108.5742, sungai: 'Alur Cirebon', panjangSungaiKm: 4, kedalamanMuaraM: 6.5, kelas: 'regional' },
     tgmas: { id: 'tgmas', nama: 'Pelabuhan Tanjung Emas', kota: 'Semarang', kabId: 'semarang', provId: 'jateng', provNama: 'Jawa Tengah', lat: -6.9482, lon: 110.4245, sungai: 'Alur Tanjung Emas', panjangSungaiKm: 5, kedalamanMuaraM: 9.0, kelas: 'utama' },
-    tgperak: { id: 'tgperak', nama: 'Pelabuhan Tanjung Perak', kota: 'Surabaya', kabId: 'surabaya', provId: 'jatim', provNama: 'Jawa Timur', lat: -7.1995, lon: 112.7324, sungai: 'Selat Madura', panjangSungaiKm: 8, kedalamanMuaraM: 11.0, kelas: 'utama' },
+    tgperak: { id: 'tgperak', nama: 'Pelabuhan Tanjung Perak', kota: 'Surabaya', kabId: 'surabaya', provId: 'jatim', provNama: 'Jawa Timur', lat: -7.1995, lon: 112.7324, sungai: 'Selat Madura', panjangSungaiKm: 8, kedalamanMuaraM: 11.0, kelas: 'utama', aktifTransit: true, ket: 'Pelabuhan utama Jawa Timur & hub transit Nusantara Express Seri 3' },
     ketapang_bwi: { id: 'ketapang_bwi', nama: 'Pelabuhan Ketapang', kota: 'Banyuwangi', kabId: 'banyuwangi', provId: 'jatim', provNama: 'Jawa Timur', lat: -8.1456, lon: 114.3982, sungai: 'Selat Bali', panjangSungaiKm: 2, kedalamanMuaraM: 9.0, kelas: 'feri' },
     gilimanuk: { id: 'gilimanuk', nama: 'Pelabuhan Gilimanuk', kota: 'Jembrana', kabId: 'jembrana', provId: 'bali', provNama: 'Bali', lat: -8.1632, lon: 114.4368, sungai: 'Selat Bali', panjangSungaiKm: 2, kedalamanMuaraM: 8.5, kelas: 'feri' },
-    benoa: { id: 'benoa', nama: 'Pelabuhan Benoa', kota: 'Denpasar', kabId: 'denpasar', provId: 'bali', provNama: 'Bali', lat: -8.7428, lon: 115.2115, sungai: 'Alur Benoa', panjangSungaiKm: 4, kedalamanMuaraM: 9.5, kelas: 'utama' },
+    benoa: { id: 'benoa', nama: 'Pelabuhan Benoa', kota: 'Denpasar', kabId: 'denpasar', provId: 'bali', provNama: 'Bali', lat: -8.7428, lon: 115.2115, sungai: 'Alur Benoa', panjangSungaiKm: 4, kedalamanMuaraM: 9.5, kelas: 'utama', aktifTransit: true, ket: 'Pelabuhan penumpang & wisata internasional Bali, tujuan akhir Nusantara Express' },
     padangbai: { id: 'padangbai', nama: 'Pelabuhan Padangbai', kota: 'Karangasem', kabId: 'karangasem', provId: 'bali', provNama: 'Bali', lat: -8.5322, lon: 115.5092, sungai: 'Selat Lombok', panjangSungaiKm: 2, kedalamanMuaraM: 9.0, kelas: 'express' },
 
     /* --- Pelabuhan Nasional (otomatis terkunci sampai provinsinya dipetakan di KK_WILAYAH!) --- */
     belawan: { id: 'belawan', nama: 'Pelabuhan Belawan', kota: 'Medan', kabId: 'medan', provId: 'sumut', provNama: 'Sumatera Utara', lat: 3.7825, lon: 98.6865, sungai: 'Alur Belawan', panjangSungaiKm: 8, kedalamanMuaraM: 10.0, kelas: 'utama' },
     lembar: { id: 'lembar', nama: 'Pelabuhan Lembar', kota: 'Lombok Barat', kabId: 'mataram', provId: 'ntb', provNama: 'Nusa Tenggara Barat', lat: -8.7278, lon: 116.0715, sungai: 'Teluk Lembar', panjangSungaiKm: 4, kedalamanMuaraM: 8.0, kelas: 'express' },
     labuanbajo: { id: 'labuanbajo', nama: 'Pelabuhan Labuan Bajo', kota: 'Manggarai Barat', kabId: 'labuanbajo', provId: 'ntt', provNama: 'Nusa Tenggara Timur', lat: -8.4964, lon: 119.8768, sungai: 'Perairan Komodo', panjangSungaiKm: 3, kedalamanMuaraM: 9.0, kelas: 'express' },
-    soekarnohatta_mks: { id: 'soekarnohatta_mks', nama: 'Pelabuhan Soekarno-Hatta', kota: 'Makassar', kabId: 'makassar', provId: 'sulsel', provNama: 'Sulawesi Selatan', lat: -5.1192, lon: 119.4068, sungai: 'Alur Makassar', panjangSungaiKm: 4, kedalamanMuaraM: 12.0, kelas: 'utama' },
+    soekarnohatta_mks: { id: 'soekarnohatta_mks', nama: 'Pelabuhan Soekarno-Hatta', kota: 'Makassar', kabId: 'makassar', provId: 'sulsel', provNama: 'Sulawesi Selatan', lat: -5.1192, lon: 119.4068, sungai: 'Alur Makassar', panjangSungaiKm: 4, kedalamanMuaraM: 12.0, kelas: 'utama', aktifTransit: true, ket: 'Pelabuhan gerbang Indonesia Timur & transit utama Nusantara Express Seri 3' },
     jayapura_pel: { id: 'jayapura_pel', nama: 'Pelabuhan Jayapura', kota: 'Jayapura', kabId: 'jayapura', provId: 'papua', provNama: 'Papua', lat: -2.5435, lon: 140.7128, sungai: 'Teluk Yos Sudarso', panjangSungaiKm: 3, kedalamanMuaraM: 11.0, kelas: 'utama' }
   };
 
@@ -82,6 +82,7 @@
   function pelabuhanBisaDikunjungi(id) {
     var p = PELABUHAN[id];
     if (!p) return false;
+    if (p.aktifTahap1 || p.aktifTransit) return true;
     return provinsiTerpetakan(p.provId);
   }
 
@@ -155,13 +156,137 @@
         { lat: -6.1045, lon: 106.8832, zona: 'sungai', label: 'Pelabuhan Tanjung Priok Jakarta' }
       ],
       gosongDangkal: []
+    },
+    /* P315: Rute Transit Nusantara Express Seri 3 (KM. Express Poly Nusantara 3 · 448 Kursi · Tangki 10.000 L)
+       Senin–Jumat: Pontianak → Jakarta → Surabaya → Makassar → Bali (Standby Sabtu–Minggu di Bali),
+       Senin–Jumat berikutnya: rute balik Bali → Makassar → Surabaya → Jakarta → Pontianak! */
+    pontianak_bali_transit: {
+      id: 'pontianak_bali_transit',
+      nama: 'Nusantara Express: Pontianak ↔ Jakarta ↔ Surabaya ↔ Makassar ↔ Bali',
+      asal: 'senghi',
+      tujuan: 'benoa',
+      kapalSeri: 3,
+      syaratTrip: 40, /* Terbuka untuk Kapten Senior (≥40 trip), sama dengan koridor antar-pulau */
+      tahunMinimal: 2,
+      gajiPerTrip: 1900000, /* Referensi Master ANT-II Kapal Penumpang Cepat 2020: Rp1,9 jt/etape × 4 etape/mgg (16 etape/bln) = Rp30,4 jt/bln dasar */
+      jadwalJam: 7 * 60, /* 07.00 WIB/WITA Senin pagi */
+      durasiTargetJam: 17.0, /* rata-rata per etape (4 etape = Senin pagi s.d. Jumat malam) */
+      jarakPantaiKm: '15–120 km (Selat Karimata · Laut Jawa · Laut Flores · Selat Bali)',
+      transitPelabuhan: ['senghi', 'tgpriok', 'tgperak', 'soekarnohatta_mks', 'benoa'],
+      etape: [
+        {
+          id: 'ptk_jkt', dari: 'senghi', ke: 'tgpriok', durasiJam: 17.0,
+          jamPergi: 7 * 60, jamBalik: 19 * 60, /* Pergi: Sen 07.00 -> Sel 00.00 | Balik (etape 4): Kam 19.00 -> Jum 12.00 */
+          ketPergi: 'Senin 07.00 WIB → Selasa ~00.30 WIB (Transit & Refuel 10.000L di Tanjung Priok)',
+          ketBalik: 'Kamis 19.00 WIB → Jumat ~12.30 WIB (Tiba di Pontianak · Standby Akhir Pekan)',
+          waypoints: [
+            { lat: -0.0225, lon: 109.3422, zona: 'sungai', label: 'Pelabuhan Senghi Pontianak' },
+            { lat: -0.0120, lon: 109.3180, zona: 'sungai', label: 'Alur Sungai Kapuas · Jeruju' },
+            { lat: -0.0180, lon: 109.2860, zona: 'sungai', label: 'Alur Sungai Kapuas · Jungkat' },
+            { lat: -0.0420, lon: 109.2540, zona: 'sungai', label: 'Alur Sungai Kapuas · Wajok Hilir' },
+            { lat: -0.0520, lon: 109.2180, zona: 'muara',  label: 'Ambang Luar Muara Jungkat' },
+            { lat: -1.1200, lon: 108.7600, zona: 'laut',   label: 'Utara Kepulauan Karimata' },
+            { lat: -2.4800, lon: 108.2200, zona: 'laut',   label: 'Selat Karimata Timur Belitung' },
+            { lat: -3.9500, lon: 107.6800, zona: 'laut',   label: 'Laut Jawa Utara' },
+            { lat: -5.2200, lon: 107.1800, zona: 'laut',   label: 'Perairan Kepulauan Seribu Timur' },
+            { lat: -6.0400, lon: 106.8950, zona: 'muara',  label: 'Alur Masuk Teluk Jakarta' },
+            { lat: -6.1045, lon: 106.8832, zona: 'sungai', label: 'Pelabuhan Tanjung Priok Jakarta' }
+          ]
+        },
+        {
+          id: 'jkt_sby', dari: 'tgpriok', ke: 'tgperak', durasiJam: 17.5,
+          jamPergi: 9 * 60, jamBalik: 18 * 60, /* Pergi: Sel 09.00 -> Rab 02.30 | Balik (etape 3): Rab 18.00 -> Kam 11.30 */
+          ketPergi: 'Selasa 09.00 WIB → Rabu ~02.30 WIB (Transit & Refuel 10.000L di Tanjung Perak)',
+          ketBalik: 'Rabu 18.00 WIB → Kamis ~11.30 WIB (Transit & Refuel 10.000L di Tanjung Priok)',
+          waypoints: [
+            { lat: -6.1045, lon: 106.8832, zona: 'sungai', label: 'Pelabuhan Tanjung Priok Jakarta' },
+            { lat: -6.0350, lon: 106.9200, zona: 'muara',  label: 'Alur Luar Teluk Jakarta' },
+            { lat: -5.9200, lon: 107.7500, zona: 'laut',   label: 'Perairan Utara Karawang–Indramayu' },
+            { lat: -6.2800, lon: 108.8500, zona: 'laut',   label: 'Perairan Utara Cirebon–Tegal' },
+            { lat: -6.4500, lon: 110.2500, zona: 'laut',   label: 'Laut Jawa · Utara Semarang' },
+            { lat: -6.2200, lon: 111.1500, zona: 'laut',   label: 'Perairan Utara Semenanjung Muria' },
+            { lat: -6.6200, lon: 112.1800, zona: 'laut',   label: 'Perairan Utara Tuban–Gresik' },
+            { lat: -7.0800, lon: 112.6900, zona: 'muara',  label: 'Alur Pelayaran Barat Surabaya (APBS)' },
+            { lat: -7.1995, lon: 112.7324, zona: 'sungai', label: 'Pelabuhan Tanjung Perak Surabaya' }
+          ]
+        },
+        {
+          id: 'sby_mks', dari: 'tgperak', ke: 'soekarnohatta_mks', durasiJam: 19.0,
+          jamPergi: 10 * 60, jamBalik: 14 * 60, /* Pergi: Rab 10.00 -> Kam 06.00 WITA | Balik (etape 2): Sel 14.00 WITA -> Rab 08.00 WIB */
+          ketPergi: 'Rabu 10.00 WIB → Kamis ~06.00 WITA (Transit & Refuel 10.000L di Makassar)',
+          ketBalik: 'Selasa 14.00 WITA → Rabu ~08.00 WIB (Transit & Refuel 10.000L di Tanjung Perak)',
+          waypoints: [
+            { lat: -7.1995, lon: 112.7324, zona: 'sungai', label: 'Pelabuhan Tanjung Perak Surabaya' },
+            { lat: -7.0800, lon: 112.6900, zona: 'muara',  label: 'Alur Pelayaran Barat Surabaya (APBS)' },
+            { lat: -6.6500, lon: 113.3500, zona: 'laut',   label: 'Utara Pulau Madura' },
+            { lat: -6.3200, lon: 114.6500, zona: 'laut',   label: 'Perairan Kepulauan Masalembu–Kangean' },
+            { lat: -5.9200, lon: 116.2500, zona: 'laut',   label: 'Laut Jawa Timur · Perairan Sabalana' },
+            { lat: -5.5200, lon: 117.8500, zona: 'laut',   label: 'Selat Makassar Bagian Selatan' },
+            { lat: -5.2200, lon: 119.0800, zona: 'laut',   label: 'Perairan Kepulauan Spermonde' },
+            { lat: -5.1450, lon: 119.3450, zona: 'muara',  label: 'Alur Masuk Pelabuhan Makassar' },
+            { lat: -5.1192, lon: 119.4068, zona: 'sungai', label: 'Pelabuhan Soekarno-Hatta Makassar' }
+          ]
+        },
+        {
+          id: 'mks_bli', dari: 'soekarnohatta_mks', ke: 'benoa', durasiJam: 15.5,
+          jamPergi: 18 * 60, jamBalik: 7 * 60, /* Pergi: Kam 18.00 WITA -> Jum ~10.00–19.00 WITA | Balik (etape 1): Sen 07.00 WITA -> Sen 22.30 WITA */
+          ketPergi: 'Kamis 18.00 WITA → Jumat Sore/Malam WITA (Tiba Bali · Standby Sabtu–Minggu)',
+          ketBalik: 'Senin 07.00 WITA → Senin ~22.30 WITA (Transit & Refuel 10.000L di Makassar)',
+          waypoints: [
+            { lat: -5.1192, lon: 119.4068, zona: 'sungai', label: 'Pelabuhan Soekarno-Hatta Makassar' },
+            { lat: -5.1450, lon: 119.3450, zona: 'muara',  label: 'Alur Luar Pelabuhan Makassar' },
+            { lat: -5.7800, lon: 118.7200, zona: 'laut',   label: 'Laut Flores Utara' },
+            { lat: -6.6800, lon: 117.6500, zona: 'laut',   label: 'Perairan Laut Flores Tengah' },
+            { lat: -7.5800, lon: 116.5800, zona: 'laut',   label: 'Perairan Utara Lombok' },
+            { lat: -8.1800, lon: 115.8200, zona: 'laut',   label: 'Selat Lombok Utara' },
+            { lat: -8.6200, lon: 115.5200, zona: 'laut',   label: 'Perairan Nusa Penida–Sanur' },
+            { lat: -8.7650, lon: 115.2650, zona: 'muara',  label: 'Alur Masuk Pelabuhan Benoa' },
+            { lat: -8.7428, lon: 115.2115, zona: 'sungai', label: 'Pelabuhan Benoa Denpasar (Bali)' }
+          ]
+        }
+      ],
+      waypoints: [
+        { lat: -0.0225, lon: 109.3422, zona: 'sungai', label: 'Pelabuhan Senghi Pontianak' },
+        { lat: -0.0520, lon: 109.2180, zona: 'muara',  label: 'Ambang Luar Muara Jungkat' },
+        { lat: -2.4800, lon: 108.2200, zona: 'laut',   label: 'Selat Karimata Timur Belitung' },
+        { lat: -6.1045, lon: 106.8832, zona: 'sungai', label: 'Pelabuhan Tanjung Priok Jakarta' },
+        { lat: -6.4500, lon: 110.2500, zona: 'laut',   label: 'Laut Jawa · Utara Semarang' },
+        { lat: -7.1995, lon: 112.7324, zona: 'sungai', label: 'Pelabuhan Tanjung Perak Surabaya' },
+        { lat: -5.9200, lon: 116.2500, zona: 'laut',   label: 'Laut Jawa Timur · Sabalana' },
+        { lat: -5.1192, lon: 119.4068, zona: 'sungai', label: 'Pelabuhan Soekarno-Hatta Makassar' },
+        { lat: -6.6800, lon: 117.6500, zona: 'laut',   label: 'Laut Flores Tengah' },
+        { lat: -8.6200, lon: 115.5200, zona: 'laut',   label: 'Perairan Nusa Penida–Sanur' },
+        { lat: -8.7428, lon: 115.2115, zona: 'sungai', label: 'Pelabuhan Benoa Denpasar (Bali)' }
+      ],
+      gosongDangkal: []
     }
   };
 
-  function detailJarakRute(ruteId, balik) {
+  function detailEtapeRute(ruteId, balik, etapeIdx) {
+    var rt = RUTE_LAUT[ruteId];
+    if (!rt || !rt.etape || !rt.etape.length) return null;
+    var n = rt.etape.length;
+    var idx = Math.max(0, Math.min(n - 1, parseInt(etapeIdx, 10) || 0));
+    var srcIdx = balik ? (n - 1 - idx) : idx;
+    var et = rt.etape[srcIdx];
+    var wps = balik ? et.waypoints.slice().reverse() : et.waypoints.slice();
+    return {
+      etapeIdx: idx,
+      totalEtape: n,
+      etape: et,
+      asalId: balik ? et.ke : et.dari,
+      tujuanId: balik ? et.dari : et.ke,
+      jamBerangkat: balik ? et.jamBalik : et.jamPergi,
+      ketJadwal: balik ? et.ketBalik : et.ketPergi,
+      waypoints: wps
+    };
+  }
+
+  function detailJarakRute(ruteId, balik, etapeIdx) {
     var rt = RUTE_LAUT[ruteId];
     if (!rt) return null;
-    var wps = balik ? rt.waypoints.slice().reverse() : rt.waypoints.slice();
+    var etInfo = (etapeIdx != null && rt.etape && rt.etape.length) ? detailEtapeRute(ruteId, balik, etapeIdx) : null;
+    var wps = etInfo ? etInfo.waypoints : (balik ? rt.waypoints.slice().reverse() : rt.waypoints.slice());
     var totalKm = 0, sungaiKm = 0, lautKm = 0, segmen = [];
     for (var i = 0; i < wps.length - 1; i++) {
       var a = wps[i], b = wps[i + 1];
@@ -172,10 +297,13 @@
       if (isSungai) sungaiKm += d; else lautKm += d;
       segmen.push({ dari: a, ke: b, km: d, bearing: brg, zona: isSungai ? 'sungai' : 'laut' });
     }
+    var asalId = etInfo ? etInfo.asalId : (balik ? rt.tujuan : rt.asal);
+    var tujuanId = etInfo ? etInfo.tujuanId : (balik ? rt.asal : rt.tujuan);
     return {
       rute: rt,
-      asal: PELABUHAN[balik ? rt.tujuan : rt.asal],
-      tujuan: PELABUHAN[balik ? rt.asal : rt.tujuan],
+      etapeInfo: etInfo,
+      asal: PELABUHAN[asalId],
+      tujuan: PELABUHAN[tujuanId],
       waypoints: wps,
       segmen: segmen,
       totalKm: Math.round(totalKm * 10) / 10,
@@ -189,8 +317,15 @@
      ========================================================================== */
   var KECEPATAN_MESIN = {
     sungaiMaks: 15, /* 1 mesin tunggal sungai: slider 0 - 15 km/j */
-    utama: { 0: 0, 1: 32, 2: 55, 3: 70, 4: 85 } /* P294 Mesin Upgrade V2: 2 mesin = 55 km/j, 4 mesin = 85 km/j */
+    utama: { 0: 0, 1: 32, 2: 55, 3: 70, 4: 85 }, /* P294 Seri 02 (224 kursi): 2 mesin = 55 km/j, 4 mesin = 85 km/j */
+    utamaSeri3: { 0: 0, 1: 28, 2: 45, 3: 55, 4: 65 } /* P315 Seri 3 (448 kursi, 2x kapasitas): jelajah aman 2=45 km/j, 3=55 km/j, maks 4=65 km/j */
   };
+
+  function kecepatanUtama(ruteId, jmlMesin) {
+    var rt = RUTE_LAUT[ruteId];
+    var tbl = (rt && rt.kapalSeri === 3) ? KECEPATAN_MESIN.utamaSeri3 : KECEPATAN_MESIN.utama;
+    return tbl[jmlMesin] || 0;
+  }
 
   function _hashHari(n, garam) {
     var x = Math.sin((n || 1) * 12.9898 + (garam || 1) * 78.233) * 43758.5453;
@@ -202,7 +337,7 @@
     var h = hari || 18500;
     var bln = (g.KK_KAL && g.KK_KAL.tgl) ? g.KK_KAL.tgl(h).m : 6;
     var musonBarat = (bln >= 11 || bln <= 3);
-    var seed = ruteId === 'senghi_tgpriok' ? 31 : 17;
+    var seed = ruteId === 'pontianak_bali_transit' ? 47 : ruteId === 'senghi_tgpriok' ? 31 : 17;
     var r1 = _hashHari(h, seed), r2 = _hashHari(h, seed + 5), r3 = _hashHari(h, seed + 11);
 
     /* Arah angin (derajat: ke mana angin bertiup). Muson Barat bertiup dr Barat Laut (315°) -> ke Tenggara (135°); Muson Timur dr Tenggara -> ke Barat Laut (315°) */
@@ -255,12 +390,12 @@
   }
 
   /* Simulasi penuh waktu tempuh presisi per segmen (berangkat vs pulang esoknya bisa beda sesuai arah angin & arus!) */
-  function estimasiPelayaran(ruteId, balik, hari, jmlMesinUtama, kecSungai) {
-    var det = detailJarakRute(ruteId, balik);
+  function estimasiPelayaran(ruteId, balik, hari, jmlMesinUtama, kecSungai, etapeIdx) {
+    var det = detailJarakRute(ruteId, balik, etapeIdx);
     if (!det) return null;
     var cuaca = kondisiLautHari(hari, ruteId);
     var mUtama = Math.max(1, Math.min(4, jmlMesinUtama == null ? 2 : jmlMesinUtama));
-    var vUtama = KECEPATAN_MESIN.utama[mUtama] || 55;
+    var vUtama = kecepatanUtama(ruteId, mUtama) || 45;
     var vSungai = Math.max(4, Math.min(15, kecSungai == null ? 13 : kecSungai));
 
     var totalJam = 0, jamSungai = 0, jamLaut = 0;
@@ -654,14 +789,15 @@
 
     /* 7. Marker Pelabuhan Asli Indonesia (biru=aktif/terpetakan, abu=belum dipetakan) */
     daftarPelabuhan(false).forEach(function (pl) {
-      if (!pl.aktifTahap1 && CAM.zoom < 1.8) return;
+      if (!pl.aktifTahap1 && !pl.aktifTransit && CAM.zoom < 1.8) return;
       var xy = toXY(pl.lat, pl.lon);
       if (xy[0] < -10 || xy[0] > W + 10 || xy[1] < -10 || xy[1] > H + 10) return;
-      ctx.fillStyle = pl.aktifTahap1 ? '#0369a1' : pl.bisaDikunjungi ? '#0f766e' : '#94a3b8';
+      var sorotPel = !!(pl.aktifTahap1 || pl.aktifTransit);
+      ctx.fillStyle = sorotPel ? '#0369a1' : pl.bisaDikunjungi ? '#0f766e' : '#94a3b8';
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(xy[0], xy[1], pl.aktifTahap1 ? 4.6 : 3.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.font = pl.aktifTahap1 ? '800 9.5px system-ui, sans-serif' : '700 8.5px system-ui, sans-serif';
-      var lblP = '⚓ ' + (pl.aktifTahap1 ? pl.nama.replace('Pelabuhan ', '') : pl.kota);
+      ctx.beginPath(); ctx.arc(xy[0], xy[1], sorotPel ? 4.6 : 3.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.font = sorotPel ? '800 9.5px system-ui, sans-serif' : '700 8.5px system-ui, sans-serif';
+      var lblP = '⚓ ' + (sorotPel ? pl.nama.replace('Pelabuhan ', '') : pl.kota);
       var twp = ctx.measureText(lblP).width + 8;
       if (bolehTulis(xy[0] + 6, xy[1] - 6, twp, 13)) {
         ctx.fillStyle = 'rgba(255,255,255,0.88)';
@@ -756,7 +892,9 @@
     provinsiTerpetakan: provinsiTerpetakan,
     pelabuhanBisaDikunjungi: pelabuhanBisaDikunjungi,
     daftarPelabuhan: daftarPelabuhan,
+    detailEtapeRute: detailEtapeRute,
     detailJarakRute: detailJarakRute,
+    kecepatanUtama: kecepatanUtama,
     kondisiLautHari: kondisiLautHari,
     hitungKecepatanEfektif: hitungKecepatanEfektif,
     estimasiPelayaran: estimasiPelayaran,
