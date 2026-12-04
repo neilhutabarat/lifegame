@@ -259,3 +259,4 @@ P289. Perbaikan: scene Kamar Mess Nahkoda crash (gambar kosong, HUD tetap tampil
 P291. Perbaikan: game macet di layar awal (tanpa tombol Lanjutkan, gambar kosong) akibat salah sintaks di tab Pasangan menu Keluarga setelah update izin HB; menu Izin Pasangan kini tampil normal.
 P295. Jadwal kapal Nahkoda jadi PP: 08.00 Ketapang→Pontianak dan 16.00 Pontianak→Ketapang (2 trip/hari, boarding dibuka 90 menit sebelumnya); hari kerja Senin–Jumat (Sabtu & Minggu libur). Perselingkuhan istri/suami (otomatis maupun LDR) kini tercatat di riwayat HB kedua pihak dengan nama masing-masing.
 P296. Jadwal kapal selalu mulai pagi dari Ketapang (08.00 → Pontianak, 16.00 → Ketapang); save yang tersangkut di mess Pontianak dikembalikan ke rumah Ketapang; hari kerja Senin–Jumat berlaku mulai 27 Januari 2020 (sebelumnya Senin–Sabtu).
+P297. Gaji Nahkoda jadi per PP Rp1.768.000 (cair saat kembali ke Ketapang), naik 5–8% tiap pergantian tahun; tarif titipan jadi Rp30.000/paket.

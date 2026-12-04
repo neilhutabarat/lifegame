@@ -103,7 +103,7 @@
       tujuan: 'senghi',
       syaratTrip: 0,
       tahunMinimal: 1,
-      gajiPerTrip: 2750000, /* P286: Gaji Nahkoda Rp2,75jt/trip */
+      gajiPerTrip: 1768000, /* P297: Gaji Nahkoda Rp1.768.000 per PP (cair saat kembali ke Ketapang) */
       jadwalJam: 8 * 60, /* 08.00 WIB */
       durasiTargetJam: 6.5, /* ~38m Sungai Pawan (9.6km) + ~4j 50m Laut Lepas (219km @ 45km/j) + ~1j Sungai Kapuas (15.2km) */
       jarakPantaiKm: '5–10 km',

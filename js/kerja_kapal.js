@@ -27,12 +27,12 @@
 
   /* P286: Paket Kompensasi, Tunjangan, Cuti & Sampingan Nahkoda */
   var TUNJANGAN = {
-    gajiTripDasar: 2750000,   /* Rp2.750.000 per trip (Ketapang ↔ Pontianak) */
+    gajiTripDasar: 1768000,   /* P297: Rp1.768.000 per PP (Ketapang → Pontianak → Ketapang), naik 5–8% tiap pergantian tahun */
     uangMakanBln: 4500000,    /* Rp4.500.000 per bulan (cair tiap tgl 1) */
     uangTinggalThn: 15000000, /* Rp15.000.000 per tahun (cair awal kontrak & tiap 1 Jan) */
     klaimSehatThn: 12000000,  /* Plafon Rp12.000.000 per tahun (reset 1 Jan) */
     jhtBln: 650000,           /* Saldo JHT bertambah Rp650.000/bulan, cair saat resign */
-    tarifTitipan: 50000,      /* Rp50.000 per titipan dokumen/paket kilat (tunai) */
+    tarifTitipan: 30000,      /* P297: Rp30.000 per titipan dokumen/paket kilat (tunai) */
     cutiPerBulan: 2,          /* 2 hari/bulan, hangus di pergantian tahun (1 Jan) */
     bonusMisi: 1500000        /* Bonus Misi Medevac / VIP Charter */
   };
@@ -152,7 +152,7 @@
     }
     return {
       ok: true,
-      teks: '⚓ Resmi diterima sebagai ' + pangkatDariTrip(K.totalTrip).nama + ' ' + SPEK_KAPAL.nama + '! Gaji Rp2.750.000/trip (Senin–Jumat, Sabtu & Minggu libur maintenance), Uang Makan Rp4,5jt/bln, Klaim Kesehatan Rp12jt/thn, BPJS Kelas 1 (Istri+2 Anak), Asuransi Jiwa & JHT.' + bonusTinggalTeks
+      teks: '⚓ Resmi diterima sebagai ' + pangkatDariTrip(K.totalTrip).nama + ' ' + SPEK_KAPAL.nama + '! Gaji Rp1.768.000 per PP, dibayar saat kembali ke Ketapang, naik 5–8% tiap tahun (Senin–Jumat, Sabtu & Minggu libur maintenance), Uang Makan Rp4,5jt/bln, Klaim Kesehatan Rp12jt/thn, BPJS Kelas 1 (Istri+2 Anak), Asuransi Jiwa & JHT.' + bonusTinggalTeks
     };
   }
 
@@ -220,7 +220,7 @@
     var totRp = st.titipanTersedia * TUNJANGAN.tarifTitipan;
     return {
       ok: true,
-      teks: '📦 Menerima ' + st.titipanTersedia + ' titipan dokumen & paket kilat (@Rp50.000)! Total Rp' + totRp.toLocaleString('id-ID') + ' tunai akan dibayar saat kapal sandar di ' + (g.KK_MARITIM && g.KK_MARITIM.PELABUHAN[st.tujuanId] ? g.KK_MARITIM.PELABUHAN[st.tujuanId].kota : 'tujuan') + '.'
+      teks: '📦 Menerima ' + st.titipanTersedia + ' titipan dokumen & paket kilat (@Rp30.000)! Total Rp' + totRp.toLocaleString('id-ID') + ' tunai akan dibayar saat kapal sandar di ' + (g.KK_MARITIM && g.KK_MARITIM.PELABUHAN[st.tujuanId] ? g.KK_MARITIM.PELABUHAN[st.tujuanId].kota : 'tujuan') + '.'
     };
   }
 
@@ -272,7 +272,7 @@
     var minggu = isHariMinggu(S);
     var sedangCuti = (K.hariCuti === (S.hari || 0));
     var pk = pangkatDariTrip(K.totalTrip);
-    var gajiTrip = Math.round((rt.gajiPerTrip || TUNJANGAN.gajiTripDasar) * pk.multGaji);
+    var gajiTrip = Math.round((rt.gajiPerTrip || TUNJANGAN.gajiTripDasar) * pk.multGaji * (K.gajiNaik || 1) / 1000) * 1000; /* P297: per PP + kenaikan tahunan */
     var est = M.estimasiPelayaran(K.ruteId, balik, S.hari || 18500, 2, 13);
     var est4 = M.estimasiPelayaran(K.ruteId, balik, S.hari || 18500, 4, 13);
     var jamBrg = rt.jadwalJam || 480; /* 08.00 WIB */
@@ -342,7 +342,7 @@
     var totPnp = kEko.isi + kVip.isi + kVvip.isi;
     var persen = Math.round((totPnp / SPEK_KAPAL.totalKursi) * 100);
     var bagasiKg = Math.round(totPnp * (11 + Math.random() * 6));
-    /* Titipan Dokumen / Paket Kilat (6-18 paket @Rp50.000 tunai!) */
+    /* Titipan Dokumen / Paket Kilat (6-18 paket @Rp30.000 tunai!) */
     var titipanTersedia = 6 + Math.floor(Math.random() * 13);
     /* 22% peluang Misi Darurat Medevac / VIP Charter (+Rp1.500.000) */
     var misiKhusus = null;
@@ -372,7 +372,7 @@
     };
     return {
       ok: true,
-      teks: '🎫 Boarding dibuka di ' + jd.asal.nama + '! Terisi ' + totPnp + '/224 kursi (' + persen + '%). Ada ' + titipanTersedia + ' titipan dokumen (@Rp50rb)' + (misiKhusus ? (' & ' + misiKhusus.nama + ' (+Rp1,5jt)') : '') + '. Lanjut urus Syahbandar (SIB)!'
+      teks: '🎫 Boarding dibuka di ' + jd.asal.nama + '! Terisi ' + totPnp + '/224 kursi (' + persen + '%). Ada ' + titipanTersedia + ' titipan dokumen (@Rp30rb)' + (misiKhusus ? (' & ' + misiKhusus.nama + ' (+Rp1,5jt)') : '') + '. Lanjut urus Syahbandar (SIB)!'
     };
   }
 
@@ -418,6 +418,15 @@
     var tB = _tgl(nBaru);
     /* P296: tiap pagi kapal & nahkoda mulai dari Ketapang (pulang ke rumah) agar jadwal 08.00 Ketapang→Pontianak */
     if (!K.trip) { K.pelabuhanDi = 'sukabangun'; K.standby = null; }
+
+    /* P297: kenaikan gaji 5–8% tiap pergantian tahun */
+    if (K.gajiTahun == null) K.gajiTahun = K.cutiTahun || tB.y;
+    while (K.gajiTahun < tB.y) {
+      K.gajiTahun++;
+      var pctNaik = ((K.gajiTahun * 7 + 3) % 4) + 5;
+      K.gajiNaik = Math.round((K.gajiNaik || 1) * (1 + pctNaik / 100) * 10000) / 10000;
+      kabar.push('📈 Gaji Nahkoda naik ' + pctNaik + '% di tahun ' + K.gajiTahun + '! Gaji per PP kini Rp' + (Math.round(TUNJANGAN.gajiTripDasar * pangkatDariTrip(K.totalTrip).multGaji * K.gajiNaik / 1000) * 1000).toLocaleString('id-ID') + '.');
+    }
 
     /* Pergantian Tahun (1 Januari): hanguskan sisa cuti tahun lalu, reset plafon kesehatan & cairkan uang tempat tinggal Rp15jt! */
     if (tB.y !== K.cutiTahun || (tB.m === 1 && tB.d === 1)) {
@@ -820,9 +829,14 @@
       tr.sog = 0;
       tr.eventKapal = null;
       var misiBonus = tr.misiKhusus ? (tr.misiKhusus.bonus || TUNJANGAN.bonusMisi) : 0;
-      var bersihBank = tr.gajiTrip + misiBonus;
+      /* P297: rute Ketapang↔Pontianak digaji per PP — cair saat kembali ke Ketapang (pelabuhan asal rute) */
+      var rtG = (g.KK_MARITIM && g.KK_MARITIM.RUTE_LAUT && g.KK_MARITIM.RUTE_LAUT[K.ruteId]) || null;
+      var gajiCair = tr.gajiTrip;
+      if (K.ruteId === 'sukabangun_senghi' && rtG && tr.tujuanId !== rtG.asal) gajiCair = 0;
+      tr.gajiCair = gajiCair;
+      var bersihBank = gajiCair + misiBonus;
       var titipanRp = tr.titipanRp || 0;
-      _masukBank(S, bersihBank, 'Gaji Trip Nahkoda ' + tr.asalKota + ' → ' + tr.tujuanKota);
+      if (bersihBank > 0) _masukBank(S, bersihBank, gajiCair > 0 ? 'Gaji PP Nahkoda ' + tr.tujuanKota + ' (kembali)' : 'Bonus Misi Nahkoda');
       if (titipanRp > 0) _masukDompet(S, titipanRp);
       K.totalTrip = (K.totalTrip || 0) + 1;
       K.totalGaji = (K.totalGaji || 0) + bersihBank + titipanRp;
@@ -840,6 +854,7 @@
         totalKm: tr.totalKm,
         durasiMenit: Math.round(tr.menitJalan),
         gajiTrip: tr.gajiTrip,
+        gajiCair: gajiCair,
         misiNama: tr.misiKhusus ? tr.misiKhusus.nama : '',
         misiBonus: misiBonus,
         titipanJml: tr.titipanJml || 0,
@@ -848,7 +863,7 @@
         totalTunai: titipanRp,
         solarTerpakai: Math.round(tr.solarMaks - tr.solarL)
       };
-      kabar.push('⚓ AUTO-SANDAR di ' + tr.tujuanNama + '! Gaji Rp' + bersihBank.toLocaleString('id-ID') + ' masuk rekening' + (titipanRp > 0 ? (' + Rp' + titipanRp.toLocaleString('id-ID') + ' tunai titipan dokumen ke dompet.') : '.'));
+      kabar.push('⚓ AUTO-SANDAR di ' + tr.tujuanNama + '! ' + (bersihBank > 0 ? ('Gaji Rp' + bersihBank.toLocaleString('id-ID') + ' masuk rekening') : 'Gaji PP cair saat kembali ke Ketapang') + (titipanRp > 0 ? (' + Rp' + titipanRp.toLocaleString('id-ID') + ' tunai titipan dokumen ke dompet.') : '.'));
     }
     return kabar;
   }

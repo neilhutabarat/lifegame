@@ -3061,15 +3061,15 @@
     if (DS.hariMasuk(S, S.hari) && !DS.izinHari(S, S.hari) && S.hari >= d.mulaiKerja && !d.hadir[S.hari] && m >= 330 && m < (DS.hariMuat(S, S.hari) ? DS.SENIN_MASUK_AKHIR : DS.POS_MASUK_AKHIR) && !DS.cekKePos(S)) return { teks: '🚛 Berangkat ke ' + DS.namaPosKu(S) + (DS.hariMuat(S, S.hari) ? ' (muat)' : ''), v: 'pos' };
     return null;
   }
-  /* P284-P286: Karir Nahkoda Kapal Express Aluminium — Gaji Rp2,75jt/trip, Benefit Lengkap, Cuti, Titipan Rp50rb & Tahap 4 */
+  /* P284-P286: Karir Nahkoda Kapal Express Aluminium — Gaji per PP, Benefit Lengkap, Cuti, Titipan Rp30rb & Tahap 4 */
   function htmlKerjaKapal() {
     var KP = window.KK_KAPAL, M = window.KK_MARITIM;
     if (!KP) return '';
     var K = KP.siapkan(S), sp = KP.SPEK_KAPAL, pk = KP.pangkatDariTrip(K.totalTrip), tj = KP.TUNJANGAN || {};
     var h = '<div class="kartu-hero" style="background:linear-gradient(135deg,#0c4a6e,#0284c7)"><small>⚓ ' + esc(sp.material) + ' · ' + sp.totalKursi + ' Kursi (120 Eko · 64 VIP · 40 VVIP)</small><b>' + esc(sp.nama) + '</b><small style="opacity:.9">1 Mesin Sungai (0–15 km/j) + 4 Mesin Utama V2 (2=55 km/j · 4=85 km/j) · Senin–Jumat</small></div>';
     if (!K.aktif) {
-      h += '<div class="kartu-item" style="margin-bottom:8px"><div><span class="ki-tag milik">Rp2,75jt/Trip · Benefit Korporat Lengkap</span><b>Lamar Jadi Nahkoda Kapal Express</b>' +
-        '<small>Tahun ke-1 rute <b>Sukabangun (Ketapang) ↔ Senghi (Pontianak)</b> masuk <b>Senin–Jumat</b> (Sabtu & Minggu LIBUR maintenance tim perusahaan) dengan jadwal PP: <b>08.00 Ketapang → Pontianak</b>, <b>16.00 Pontianak → Ketapang</b>. Gaji <b>Rp2,75jt/trip</b> + Uang Makan <b>Rp4,5jt/bln</b> + Tempat Tinggal <b>Rp15jt/thn</b> + Klaim Kesehatan <b>Rp12jt/thn</b> + <b>BPJS Kelas 1</b> (1 Istri + 2 Anak) + <b>Asuransi Jiwa</b> + <b>JHT</b> + Cuti 2 hari/bln + Sampingan Titipan Rp50rb/paket!</small></div>' +
+      h += '<div class="kartu-item" style="margin-bottom:8px"><div><span class="ki-tag milik">Rp1.768.000/PP · Benefit Korporat Lengkap</span><b>Lamar Jadi Nahkoda Kapal Express</b>' +
+        '<small>Tahun ke-1 rute <b>Sukabangun (Ketapang) ↔ Senghi (Pontianak)</b> masuk <b>Senin–Jumat</b> (Sabtu & Minggu LIBUR maintenance tim perusahaan) dengan jadwal PP: <b>08.00 Ketapang → Pontianak</b>, <b>16.00 Pontianak → Ketapang</b>. Gaji <b>Rp1.768.000 per PP</b> (cair saat kembali ke Ketapang, naik 5–8%/thn) + Uang Makan <b>Rp4,5jt/bln</b> + Tempat Tinggal <b>Rp15jt/thn</b> + Klaim Kesehatan <b>Rp12jt/thn</b> + <b>BPJS Kelas 1</b> (1 Istri + 2 Anak) + <b>Asuransi Jiwa</b> + <b>JHT</b> + Cuti 2 hari/bln + Sampingan Titipan Rp30rb/paket!</small></div>' +
         '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="kapalExpress:lamar">⚓ Lamar Nahkoda</button></div></div>' +
         '<canvas id="denah-kapal-cv" class="peta-canvas" style="height:265px"></canvas>';
       return h;
@@ -3079,7 +3079,7 @@
     h += '<div class="stat-grid-2" style="margin-bottom:8px">' +
       '<div class="stat-box"><small>Pangkat Nahkoda</small><b>' + esc(pk.nama) + '</b></div>' +
       '<div class="stat-box"><small>Total Trip · Rating</small><b>' + (K.totalTrip || 0) + ' trip · ★' + (K.rating || 4.8).toFixed(1) + '</b></div>' +
-      '<div class="stat-box"><small>Gaji per Trip</small><b>' + rupiahPendek(jd ? jd.gajiTrip : 2750000) + '</b></div>' +
+      '<div class="stat-box"><small>Gaji per PP</small><b>' + rupiahPendek(jd ? jd.gajiTrip : 1768000) + '</b></div>' +
       '<div class="stat-box"><small>Posisi Dermaga</small><b>' + esc(jd ? jd.asal.kota : 'Ketapang') + '</b></div></div>';
 
     /* Kartu Tunjangan, Asuransi, JHT & Cuti (P286) */
@@ -3122,10 +3122,10 @@
     h += '<h3 class="subjudul">📐 Denah Kapal Real-Time (' + (st ? (st.jml.total + '/224 Kursi · ' + st.jml.persen + '%') : 'Belum Boarding') + ')</h3>' +
       '<canvas id="denah-kapal-cv" class="peta-canvas" style="height:265px"></canvas>';
     if (st) {
-      var titipTot = (st.titipanTersedia || 0) * (tj.tarifTitipan || 50000);
+      var titipTot = (st.titipanTersedia || 0) * (tj.tarifTitipan || 30000);
       h += '<div class="kartu-item" style="margin:8px 0"><div><b>🎫 Manifest Penumpang Aktual: ' + st.jml.total + '/224 Kursi (' + st.jml.persen + '%)</b>' +
         '<small>Ekonomi: <b>' + st.jml.ekonomi + '/120</b> · VIP: <b>' + st.jml.vip + '/64</b> · VVIP: <b>' + st.jml.vvip + '/40</b> · Bagasi Dek Atas: <b>' + st.bagasiKg + ' kg</b></small>' +
-        '<small style="color:#0369a1;font-weight:700">📦 Sampingan Titipan Dokumen/Paket: <b>' + (st.titipanTersedia || 0) + ' paket × Rp50.000 = ' + rupiah(titipTot) + '</b> (' + (st.titipanDiambil ? '✅ Sudah Diterima di Ruang Kemudi' : 'Belum diambil') + ')</small>' +
+        '<small style="color:#0369a1;font-weight:700">📦 Sampingan Titipan Dokumen/Paket: <b>' + (st.titipanTersedia || 0) + ' paket × Rp30.000 = ' + rupiah(titipTot) + '</b> (' + (st.titipanDiambil ? '✅ Sudah Diterima di Ruang Kemudi' : 'Belum diambil') + ')</small>' +
         (st.misiKhusus ? '<small style="color:#b45309;font-weight:800">' + esc(st.misiKhusus.nama) + ' (+' + rupiahPendek(st.misiKhusus.bonus) + '): ' + esc(st.misiKhusus.ket) + '</small>' : '') +
         (st.sib ? ('<small style="color:' + (st.sib.terbit ? '#0f766e' : '#dc2626') + ';font-weight:700">' + (st.sib.terbit ? '✅ ' + esc(st.sib.nomor) + ' TERBIT · ' + esc(st.sib.catatan) : '⚠️ ' + esc(st.sib.alasan)) + '</small>') : '<small>Langkah berikutnya: Terima titipan (opsional) lalu urus Surat Izin Berlayar (SIB) ke Syahbandar.</small>') +
         '</div><div class="chip-baris" style="margin-top:6px">' +
@@ -3141,7 +3141,7 @@
       h += '<h3 class="subjudul">🗺️ Rute Tugas Pelayaran</h3><div class="grid-2">' + Object.keys(M.RUTE_LAUT).map(function (rid) {
         var r = M.RUTE_LAUT[rid], aktifR = K.ruteId === rid, kunci = (K.totalTrip || 0) < (r.syaratTrip || 0);
         return '<div class="kartu-item' + (kunci ? ' redup' : '') + '"><div><span class="ki-tag ' + (aktifR ? 'milik' : '') + '">' + (aktifR ? 'Aktif ✓' : kunci ? ('🔒 Butuh ' + r.syaratTrip + ' trip') : 'Tersedia') + '</span>' +
-          '<b>' + esc(r.nama) + '</b><small>Gaji dasar ' + rupiahPendek(r.gajiPerTrip) + '/trip · Pesisir ' + esc(r.jarakPantaiKm) + '</small></div>' +
+          '<b>' + esc(r.nama) + '</b><small>Gaji dasar ' + rupiahPendek(r.gajiPerTrip) + (r.id === 'sukabangun_senghi' ? '/PP' : '/trip') + ' · Pesisir ' + esc(r.jarakPantaiKm) + '</small></div>' +
           '<div class="ki-aksi">' + (aktifR ? '' : '<button type="button" class="chip-tombol pilih" data-aksi="kapalExpress:rute|' + rid + '">Pindah Rute</button>') + '</div></div>';
       }).join('') + '</div>';
     }
@@ -9805,12 +9805,12 @@
     if (!tr || !tr.laporan) return;
     var L = tr.laporan;
     bukaLembar('laporanKapal', kepala('⚓ Auto-Sandar Berhasil!', esc(L.asalNama) + ' → ' + esc(L.tujuanNama)) +
-      '<div class="kartu-hero" style="background:linear-gradient(135deg,#0f766e,#0284c7)"><small>Gaji Trip Masuk Rekening</small><b>' + rupiah(L.bersih) + '</b><small>' + (L.totalTunai > 0 ? ('+ ' + rupiah(L.totalTunai) + ' Tunai Titipan · ') : '') + L.penumpang + ' Penumpang · ' + L.totalKm + ' km</small></div>' +
+      '<div class="kartu-hero" style="background:linear-gradient(135deg,#0f766e,#0284c7)"><small>' + (L.bersih > 0 ? 'Gaji Masuk Rekening' : 'Gaji PP cair saat kembali ke Ketapang') + '</small><b>' + rupiah(L.bersih) + '</b><small>' + (L.totalTunai > 0 ? ('+ ' + rupiah(L.totalTunai) + ' Tunai Titipan · ') : '') + L.penumpang + ' Penumpang · ' + L.totalKm + ' km</small></div>' +
       '<ul class="daftar">' +
       '<li><span>Durasi Pelayaran</span><b>' + Math.floor(L.durasiMenit / 60) + 'j ' + (L.durasiMenit % 60) + 'm</b></li>' +
-      '<li><span>Gaji Pokok per Trip</span><b>' + rupiah(L.gajiTrip) + '</b></li>' +
+      '<li><span>Gaji Pokok per PP' + (L.gajiCair ? '' : ' (cair saat kembali)') + '</span><b>' + rupiah(L.gajiTrip) + '</b></li>' +
       (L.misiBonus ? '<li><span>Bonus ' + esc(L.misiNama || 'Misi Khusus') + '</span><b style="color:#0f766e">+' + rupiah(L.misiBonus) + '</b></li>' : '') +
-      (L.titipanRp ? '<li><span>📦 Titipan Dokumen/Paket (' + L.titipanJml + ' × Rp50rb, Tunai)</span><b style="color:#0369a1">+' + rupiah(L.titipanRp) + '</b></li>' : '') +
+      (L.titipanRp ? '<li><span>📦 Titipan Dokumen/Paket (' + L.titipanJml + ' × Rp30rb, Tunai)</span><b style="color:#0369a1">+' + rupiah(L.titipanRp) + '</b></li>' : '') +
       '<li><span>Solar HSD Terpakai (Ditanggung Perusahaan)</span><b>' + L.solarTerpakai + ' Liter</b></li></ul>' +
       '<p class="catatan">📅 Hari kerja berikutnya (Senin–Jumat) giliran jadwal berangkat dari <b>' + esc(L.tujuanNama) + '</b>. Istirahat gratis tersedia di Mess Nahkoda.</p>' +
       '<div style="margin-top:12px"><button type="button" class="aksi" data-aksi="kapalExpress:tutupLaporan">Selesai & Turun ke Dermaga</button></div>');
