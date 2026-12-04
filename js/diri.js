@@ -4244,6 +4244,25 @@
     }
     return { ok: false, sisa: et.saldo || 0 };
   }
+  function siapkanKasbonPinjol(S) {
+    if (!S) return { kasbon: { utang: 0, limit: 300000 }, pinjol: { pokok: 0, bunga: 0, totalTagihan: 0, limit: 15000000 } };
+    S.kasbonWarung = S.kasbonWarung || { utang: 0, tempoHari: -1 };
+    S.pinjol = S.pinjol || { pokok: 0, totalTagihan: 0, ambilHari: -1, tempoHari: -1, terorCount: 0 };
+    var bungaPj = Math.max(0, (S.pinjol.totalTagihan || 0) - (S.pinjol.pokok || 0));
+    return {
+      kasbon: { utang: S.kasbonWarung.utang || 0, limit: 300000, tempoHari: S.kasbonWarung.tempoHari },
+      pinjol: { pokok: S.pinjol.pokok || 0, bunga: bungaPj, totalTagihan: S.pinjol.totalTagihan || 0, limit: 15000000 }
+    };
+  }
+  function siapkanRentalPs(S) {
+    if (!S) return null;
+    S.rentalPs = S.rentalPs || {
+      aktif: false, lokasi: null, unit: [], kaset: {}, tvStok: 0, kwh: 25, padam: false, penjaga: 0,
+      jualMinum: false, stokMinum: 0, tarif: { ps1: 3000, ps2: 5000, ps3: 8000, ps4: 12000, ps5: 20000, ps5disc: 20000 },
+      kas: 0, hariIni: { pengunjung: 0, omzetSewa: 0, omzetMinum: 0, listrik: 0 }, total: { omzet: 0, laba: 0 }
+    };
+    return S.rentalPs;
+  }
   function ambilKasbonWarung(S, nominal) {
     S.kasbonWarung = S.kasbonWarung || { utang: 0, tempoHari: -1 };
     var jml = Math.max(25000, Math.min(300000, Math.round(+nominal || 100000)));
@@ -6605,7 +6624,7 @@
     infoKehamilan: infoKehamilan, ALASAN_IZIN_PEMAIN: ALASAN_IZIN_PEMAIN, cekIzinSesiAktif: cekIzinSesiAktif, pakaiIzinSesi: pakaiIzinSesi, bukaPertanyaanIzinHb: bukaPertanyaanIzinHb, putuskanIzinHb: putuskanIzinHb, mintaIzinHbGrup: mintaIzinHbGrup, KARIR_USUL_ISTRI: KARIR_USUL_ISTRI, ajukanUsulKerjaIstri: ajukanUsulKerjaIstri, responUsulKerjaIstri: responUsulKerjaIstri, putusKontrakKerjaIstri: putusKontrakKerjaIstri, responGodaanSerumah: responGodaanSerumah, TUJUAN_JALAN_ISTRI: TUJUAN_JALAN_ISTRI, jalanBarengIstri: jalanBarengIstri,
     kunjungiAnakTerpisah: kunjungiAnakTerpisah, bayarNafkahAnak: bayarNafkahAnak, jalankanHukumanPenjara: jalankanHukumanPenjara,
     bayarNafkah: bayarNafkah, sisaHariNafkah: sisaHariNafkah, bayarCicilanHadiah: bayarCicilanHadiah, bayarKebutuhanKeluarga: bayarKebutuhanKeluarga, JALAN_KELUARGA: JALAN_KELUARGA, jalanKeluarga: jalanKeluarga, KATALOG_HADIAH: KATALOG_HADIAH, belikanHadiah: belikanHadiah, pinjamPasangan: pinjamPasangan, bayarUtangPasangan: bayarUtangPasangan, mintaBantuanPasangan: mintaBantuanPasangan, aturAktivitasKeluarga: aturAktivitasKeluarga, PENGINAPAN_LUAR: PENGINAPAN_LUAR, menginapLuar: menginapLuar,
-    tambahKeluarga: tambahKeluarga, ubahTtlKeluarga: ubahTtlKeluarga, aturJajan: aturJajan, ENERGI: ENERGI, minumEnergi: minumEnergi, meTime: meTime, HIBURAN: HIBURAN, hiburanJalan: hiburanJalan, PAKET_NIKAH: PAKET_NIKAH, ajukanMaharNikah: ajukanMaharNikah, nikahiTeman: nikahiTeman, DAFTAR_AKSI_PENGANTIN: DAFTAR_AKSI_PENGANTIN, aksiPekanPengantin: aksiPekanPengantin, PAKET_DEKOR_ULTAH: PAKET_DEKOR_ULTAH, rayakanUltahSendiri: rayakanUltahSendiri, KATALOG_KEBUTUHAN_RUMAH: KATALOG_KEBUTUHAN_RUMAH, siapkanKebutuhanRumah: siapkanKebutuhanRumah, beliKebutuhanRumah: beliKebutuhanRumah, cuciBajuSendiri: cuciBajuSendiri, laundryKiloan: laundryKiloan, punyaJasHujan: punyaJasHujan, beliJasHujan: beliJasHujan, siapkanEtoll: siapkanEtoll, topupEtoll: topupEtoll, pakaiEtoll: pakaiEtoll, ambilKasbonWarung: ambilKasbonWarung, bayarKasbonWarung: bayarKasbonWarung, ambilPinjol: ambilPinjol, bayarPinjol: bayarPinjol, pastikanDosisSakit: pastikanDosisSakit, faktorPromo: faktorPromo, ubahNamaKeluarga: ubahNamaKeluarga, ubahStatusKeluarga: ubahStatusKeluarga, ceraiPasangan: ceraiPasangan,
+    tambahKeluarga: tambahKeluarga, ubahTtlKeluarga: ubahTtlKeluarga, aturJajan: aturJajan, ENERGI: ENERGI, minumEnergi: minumEnergi, meTime: meTime, HIBURAN: HIBURAN, hiburanJalan: hiburanJalan, PAKET_NIKAH: PAKET_NIKAH, ajukanMaharNikah: ajukanMaharNikah, nikahiTeman: nikahiTeman, DAFTAR_AKSI_PENGANTIN: DAFTAR_AKSI_PENGANTIN, aksiPekanPengantin: aksiPekanPengantin, PAKET_DEKOR_ULTAH: PAKET_DEKOR_ULTAH, rayakanUltahSendiri: rayakanUltahSendiri, KATALOG_KEBUTUHAN_RUMAH: KATALOG_KEBUTUHAN_RUMAH, siapkanKebutuhanRumah: siapkanKebutuhanRumah, beliKebutuhanRumah: beliKebutuhanRumah, cuciBajuSendiri: cuciBajuSendiri, laundryKiloan: laundryKiloan, punyaJasHujan: punyaJasHujan, beliJasHujan: beliJasHujan, siapkanEtoll: siapkanEtoll, topupEtoll: topupEtoll, pakaiEtoll: pakaiEtoll, siapkanKasbonPinjol: siapkanKasbonPinjol, siapkanRentalPs: siapkanRentalPs, ambilKasbonWarung: ambilKasbonWarung, bayarKasbonWarung: bayarKasbonWarung, ambilPinjol: ambilPinjol, bayarPinjol: bayarPinjol, pastikanDosisSakit: pastikanDosisSakit, faktorPromo: faktorPromo, ubahNamaKeluarga: ubahNamaKeluarga, ubahStatusKeluarga: ubahStatusKeluarga, ceraiPasangan: ceraiPasangan,
     ALAT_MANDI: ALAT_MANDI, ALAT_WC: ALAT_WC, infoKamarMandi: infoKamarMandi, instalKamarMandi: instalKamarMandi, mandi: mandi, buangAir: buangAir, pbBaseId: pbBaseId,
     kirimPesanKeluarga: kirimPesanKeluarga, belanjaPasarPokok: belanjaPasarPokok,
     aturLokasiKeluarga: aturLokasiKeluarga, beriBiayaKeluarga: beriBiayaKeluarga, hapusKeluarga: hapusKeluarga,

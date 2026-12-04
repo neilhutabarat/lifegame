@@ -233,6 +233,28 @@
     S.uang.dompet -= jml;
     return true;
   }
+  /* P293: Fungsi resmi tambahDompet & tambahBank (fix upah supir bus, kode hadiah, & pencairan USD) */
+  function tambahDompet(S, jml, ket) {
+    jml = Math.max(0, Math.round(+jml || 0));
+    if (!S || jml <= 0) return false;
+    S.uang = S.uang || { kecil: 0, besar: 0, dompet: 0 };
+    S.uang.dompet = (S.uang.dompet || 0) + jml;
+    S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + jml;
+    if (ket && S.bank && Array.isArray(S.bank.mutasi)) {
+      S.bank.mutasi.unshift({ n: S.hari || 0, ket: '💵 ' + ket, jml: jml });
+      if (S.bank.mutasi.length > 80) S.bank.mutasi.length = 80;
+    }
+    return true;
+  }
+  function tambahBank(S, jml, ket) {
+    jml = Math.max(0, Math.round(+jml || 0));
+    if (!S || jml <= 0) return false;
+    S.bank = S.bank || { id: 'bca', saldo: 0, mutasi: [] };
+    S.bank.saldo = (S.bank.saldo || 0) + jml;
+    S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + jml;
+    catat(S, ket || 'Pemasukan rekening', jml);
+    return true;
+  }
   /* Pembayaran sesuai pilihan konfirmasi pemain: 'dompet' (Cash) | 'ewallet' (Dompet Digital/QRIS) | 'bank' (Transfer Bank) | 'kk' (Kartu Kredit) | 'paylater' (PayLater 1/3/6/12 bln). */
   function bayarPilihan(S, jml, ket, metode) {
     var m = metode || (S && S._metodeBayar) || 'bank';
@@ -673,7 +695,7 @@
   function rp(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
 
   g.KK_UANG = { siapkan: siapkan, migrasi: migrasi, qrisData: qrisData, qrisAktif: qrisAktif, tersedia: tersedia, bayarQris: bayarQris, pasangQris: pasangQris, tutupQris: tutupQris,
-    biayaTransfer: biayaTransfer, catatTransfer: catatTransfer, saldoMerchant: saldoMerchant, bayarTunai: bayarTunai, terimaQris: terimaQris, laci: laci, dompet: dompet, bayarDompet: bayarDompet, bayarPilihan: bayarPilihan, pindahKeDompet: pindahKeDompet, pindahKeLaci: pindahKeLaci, isiTabunganGaji: isiTabunganGaji, tarikTabunganGaji: tarikTabunganGaji, merchantTotal: merchantTotal,
+    biayaTransfer: biayaTransfer, catatTransfer: catatTransfer, saldoMerchant: saldoMerchant, bayarTunai: bayarTunai, terimaQris: terimaQris, laci: laci, dompet: dompet, bayarDompet: bayarDompet, tambahDompet: tambahDompet, tambahBank: tambahBank, bayarPilihan: bayarPilihan, pindahKeDompet: pindahKeDompet, pindahKeLaci: pindahKeLaci, isiTabunganGaji: isiTabunganGaji, tarikTabunganGaji: tarikTabunganGaji, merchantTotal: merchantTotal,
     bolehKeAtm: bolehKeAtm, setor: setor, tarik: tarik, tukarReceh: tukarReceh, tarikMerchant: tarikMerchant, topupEwallet: topupEwallet, bayarPajak: bayarPajak, daftarNib: daftarNib,
     angsuran: angsuran, syaratKur: syaratKur, ajukanKur: ajukanKur,
     penghasilanKk: penghasilanKk, cicilKk: cicilKk, lunasiCicilanKk: lunasiCicilanKk, cicilanKk: cicilanKk, TENOR_KK: TENOR_KK, hitungLimitKk: hitungLimitKk, syaratKk: syaratKk, ajukanKk: ajukanKk, naikLimitKk: naikLimitKk, sisaLimitKk: sisaLimitKk, pakaiKk: pakaiKk, bayarKk: bayarKk,

@@ -6969,7 +6969,7 @@
     else if (nama === 'hobi') {
       var rhb = DIRI.jalankanHobi(S, nilai);
       if (rhb && rhb.ok) {
-        mulaiAktAnim({ jenis: 'taman', judul: '🎯 Aktivitas & Hobi', sub: rhb.teks, menit: rhb.menit || 90, durDetik: 3.4, pesanAkhir: rhb.teks });
+        mulaiAktAnim({ jenis: 'hobi', judul: '🎯 Aktivitas & Hobi', sub: rhb.teks, menit: rhb.menit || 90, durDetik: 3.4, pesanAkhir: rhb.teks });
         return;
       }
       else hasilAksi(rhb);
@@ -7001,12 +7001,12 @@
     else if (nama === 'masukKerja') { return mulaiBerangkatKerja(); }
     else if (nama === 'karierSektor') { app.karierSektor = nilai || 'semua'; app.pesan = ''; }
     else if (nama === 'karierAbsen' && window.KK_KARIER) { var rka = window.KK_KARIER.absenMasuk(S); if (rka && rka.ok) { if (rka.menit) lompatWaktu(rka.menit); hasilAksi(true, rka.teks); } else hasilAksi(rka); }
-    else if (nama === 'karierTugas' && window.KK_KARIER) { var rkt = window.KK_KARIER.kerjakanTugas(S, nilai); if (rkt && rkt.ok) { mulaiAktAnim({ jenis: 'taman', judul: '💼 Bertugas di Tempat Kerja', sub: rkt.teks, menit: rkt.menit || 120, pesanAkhir: rkt.teks }); return; } else hasilAksi(rkt); }
-    else if (nama === 'karierLembur' && window.KK_KARIER) { var rkl = window.KK_KARIER.kerjaLembur(S); if (rkl && rkl.ok) { mulaiAktAnim({ jenis: 'taman', judul: '🌙 Lembur Resmi (2 Jam)', sub: rkl.teks, menit: rkl.menit || 120, pesanAkhir: rkl.teks }); return; } else hasilAksi(rkl); }
+    else if (nama === 'karierTugas' && window.KK_KARIER) { var rkt = window.KK_KARIER.kerjakanTugas(S, nilai); if (rkt && rkt.ok) { mulaiAktAnim({ jenis: 'karier', judul: '💼 Bertugas di Tempat Kerja', sub: rkt.teks, menit: rkt.menit || 120, pesanAkhir: rkt.teks }); return; } else hasilAksi(rkt); }
+    else if (nama === 'karierLembur' && window.KK_KARIER) { var rkl = window.KK_KARIER.kerjaLembur(S); if (rkl && rkl.ok) { mulaiAktAnim({ jenis: 'karier', judul: '🌙 Lembur Resmi (2 Jam)', sub: rkl.teks, menit: rkl.menit || 120, pesanAkhir: rkl.teks }); return; } else hasilAksi(rkl); }
     else if (nama === 'karierCuti' && window.KK_KARIER) { var rkc = window.KK_KARIER.ambilCuti(S); hasilAksi(rkc && rkc.ok ? true : rkc, rkc && rkc.ok ? rkc.teks : ''); }
-    else if (nama === 'karierLatih' && window.KK_KARIER) { var rkp = window.KK_KARIER.ikutPelatihan(S); if (rkp && rkp.ok) { if (rkp.menit) lompatWaktu(rkp.menit); hasilAksi(true, rkp.teks); } else hasilAksi(rkp); }
+    else if (nama === 'karierLatih' && window.KK_KARIER) { var rkp = window.KK_KARIER.ikutPelatihan(S); if (rkp && rkp.ok) { mulaiAktAnim({ jenis: 'kuliah', judul: '🎓 Pelatihan & Sertifikasi', sub: rkp.teks, menit: rkp.menit || 120, pesanAkhir: rkp.teks }); return; } else hasilAksi(rkp); }
     else if (nama === 'karierPromosi' && window.KK_KARIER) { var rkpr = window.KK_KARIER.ajukanPromosi(S); hasilAksi(rkpr && rkpr.ok ? true : rkpr, rkpr && rkpr.ok ? rkpr.teks : ''); }
-    else if (nama === 'kerjaSampingan') { var rks4 = HIDUP.kerjaSampingan(S, nilai); if (rks4 && rks4.ok) { mulaiAktAnim({ jenis: 'taman', judul: '⚡ Kerja Sampingan (Freelance)', sub: rks4.teks, menit: rks4.menit || 120, pesanAkhir: rks4.teks }); return; } else hasilAksi(rks4); }
+    else if (nama === 'kerjaSampingan') { var rks4 = HIDUP.kerjaSampingan(S, nilai); if (rks4 && rks4.ok) { mulaiAktAnim({ jenis: 'karier', judul: '⚡ Kerja Sampingan (Freelance)', sub: rks4.teks, menit: rks4.menit || 120, pesanAkhir: rks4.teks }); return; } else hasilAksi(rks4); }
     else if (nama === 'bukaBisnis') { var rbb4 = HIDUP.bukaBisnis(S, nilai); if (rbb4 && rbb4.ok) app.bisnisDetailId = nilai; hasilAksi(rbb4 && rbb4.ok ? true : rbb4, rbb4 && rbb4.ok ? rbb4.teks : ''); }
     else if (nama === 'bisnisDetail') { app.bisnisDetailId = nilai || ''; app.pesan = ''; }
     else if (nama === 'kelolaBisnis') { var pkb4 = String(nilai || '').split('|'), rkb4 = HIDUP.kelolaBisnis(S, pkb4[0], pkb4[1], pkb4[2]); if (pkb4[1] === 'tutupPermanen' && rkb4 && rkb4.ok) app.bisnisDetailId = ''; hasilAksi(rkb4 && rkb4.ok ? true : rkb4, rkb4 && rkb4.ok ? rkb4.teks : ''); }
@@ -7038,7 +7038,7 @@
     }
     else if (nama === 'perpanjangSim') { var rps4 = HIDUP.perpanjangSim(S, nilai); hasilAksi(rps4 && rps4.ok ? true : rps4, rps4 && rps4.ok ? rps4.teks : ''); }
     else if (nama === 'bayarTilang') { var rbt4 = HIDUP.bayarTilang(S, +nilai); hasilAksi(rbt4 && rbt4.ok ? true : rbt4, rbt4 && rbt4.ok ? rbt4.teks : ''); }
-    else if (nama === 'acaraSosial') { var ras4 = HIDUP.acaraSosial(S, nilai); if (ras4 && ras4.ok) { mulaiAktAnim({ jenis: nilai === 'kondangan' ? 'kondangan_pergi' : 'taman', judul: nilai === 'kondangan' ? '💐 Pergi Kondangan Warga' : '🤝 Acara Sosial Warga', sub: ras4.teks, menit: ras4.menit || 60, pesanAkhir: ras4.teks }); return; } else hasilAksi(ras4); }
+    else if (nama === 'acaraSosial') { var ras4 = HIDUP.acaraSosial(S, nilai); if (ras4 && ras4.ok) { mulaiAktAnim({ jenis: nilai === 'kondangan' ? 'kondangan_pergi' : 'kunjung_teman', temanNama: 'Tetangga', subJenis: 'cowok', judul: nilai === 'kondangan' ? '💐 Pergi Kondangan Warga' : '🤝 Acara Sosial Warga', sub: ras4.teks, menit: ras4.menit || 60, pesanAkhir: ras4.teks }); return; } else hasilAksi(ras4); }
     else if (nama === 'bukaTokoMenu') { app.nama = 'toko'; app.tokoMenu = nilai; app.hpSub = ''; app.fashionSub = ''; app.secHal = 0; app.cobaFashionId = ''; app.pesan = ''; }
     else if (nama === 'kelasMotor') { app.kelasMotor = nilai; app.pesan = ''; }
     else if (nama === 'kelasMobil') { app.kelasMobil = nilai; app.pesan = ''; }
@@ -7471,7 +7471,11 @@
     }
     else if (nama === 'jalanKel') {
       var rjk2 = DIRI.jalanKeluarga(S, nilai);
-      if (rjk2 && rjk2.ok) { mulaiAktAnim({ jenis: 'taman', judul: '🚗 Jalan-Jalan Keluarga', sub: rjk2.teks, menit: rjk2.menit || 120, pesanAkhir: rjk2.teks }); return; }
+      if (rjk2 && rjk2.ok) {
+        var psJk = DIRI.pasanganAktif ? DIRI.pasanganAktif(S) : null;
+        mulaiAktAnim({ jenis: 'keluarga_jalan', pasanganNama: psJk ? psJk.nama : '', pasanganGender: psJk ? psJk.gender : 'cewek', pasanganTampilan: psJk ? psJk.tampilan : null, judul: '🚗 Jalan-Jalan Keluarga', sub: rjk2.teks, menit: rjk2.menit || 120, pesanAkhir: rjk2.teks });
+        return;
+      }
       else hasilAksi(rjk2);
     }
     else if (nama === 'bukaHadiah') {
@@ -7727,6 +7731,7 @@
           ke: 'kunjungTeman', kend: kendKj, total: 22, sisa: 22, km: 5, mult: 3,
           tujuanNama: 'Rumah ' + (rkjT.teman ? rkjT.teman.nama : 'Teman'),
           ket: rkjT.teks, kabar: [],
+          temanObj: rkjT.teman ? { nama: rkjT.teman.nama, gender: rkjT.teman.gender, tampilan: rkjT.teman.tampilan } : null,
           penumpangPasangan: rkjT.pasangan ? { nama: rkjT.pasangan.nama, gender: rkjT.pasangan.gender, tampilan: rkjT.pasangan.tampilan } : null
         };
         simpan(); perbaruiAksi(); perbaruiHUD(true); toast(rkjT.teks, 3800); return;
@@ -8425,6 +8430,35 @@
       S.diri.posisi = 'kedai';
       mulaiKerjaRun(T.job);
       return;
+    }
+    if (T.ke === 'kunjungTeman') {
+      S.diri.posisi = 'kos';
+      simpan(); perbaruiAksi(); perbaruiHUD(true);
+      return mulaiAktAnim({
+        jenis: 'kunjung_teman',
+        temanNama: (T.temanObj && T.temanObj.nama) || 'Teman',
+        subJenis: (T.temanObj && T.temanObj.gender) || 'cowok',
+        temanTampilan: (T.temanObj && T.temanObj.tampilan) || null,
+        pasanganNama: (T.penumpangPasangan && T.penumpangPasangan.nama) || '',
+        pasanganGender: (T.penumpangPasangan && T.penumpangPasangan.gender) || 'cewek',
+        pasanganTampilan: (T.penumpangPasangan && T.penumpangPasangan.tampilan) || null,
+        judul: '🏡 Bertamu di ' + (T.tujuanNama || 'Rumah Teman'),
+        sub: 'Ngobrol akrab & silaturahmi di ruang tamu...',
+        menit: 45, durDetik: 3.6, pesanAkhir: T.ket || '🏡 Selesai berkunjung ke rumah teman!'
+      });
+    }
+    if (T.ke === 'jalanIstri') {
+      S.diri.posisi = 'kos';
+      simpan(); perbaruiAksi(); perbaruiHUD(true);
+      return mulaiAktAnim({
+        jenis: 'keluarga_jalan',
+        pasanganNama: (T.penumpangPasangan && T.penumpangPasangan.nama) || '',
+        pasanganGender: (T.penumpangPasangan && T.penumpangPasangan.gender) || 'cewek',
+        pasanganTampilan: (T.penumpangPasangan && T.penumpangPasangan.tampilan) || null,
+        judul: '💕 ' + (T.tujuanNama || 'Jalan-Jalan Berdua'),
+        sub: 'Menikmati waktu santai bersama pasangan...',
+        menit: 50, durDetik: 3.6, pesanAkhir: T.ket || '💕 Pulang jalan-jalan dengan hati gembira!'
+      });
     }
     if (T.ke === 'peta') {
       if (T.petaAksi === 'pulang') {
@@ -12401,7 +12435,7 @@
     if (main && !lembar && !document.hidden && S.kec > 0 && !animasi) {
       var trvTunggu = trv && S.travel.status === 'tunggu';
       var trvKapal = trv && S.travel.status === 'kapal';
-      var multTr = S.transit ? (S.transit.mult || 3) : S.kerjaRun ? (S.kerjaRun.mult || 8) : S.aktAnim ? (S.aktAnim.mult || 3) : S.hbRun ? (S.hbRun.mult || 3) : (S.kapalExpress && S.kapalExpress.trip) ? ((S.kapalExpress.trip.fase && S.kapalExpress.trip.fase !== 'berlayar') ? 0.05 : 0.5) : faseKerja() ? faseKerja().mult : (S.distrib && S.distrib.cepat && window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.bolehCepat(S) && !window.KK_DISTRIBUTOR.cepatBerhenti(S) ? 3 : 1);
+      var multTr = S.transit ? (S.transit.mult || 3) : S.kerjaRun ? (S.kerjaRun.mult || 8) : S.aktAnim ? (S.aktAnim.mult || 3) : S.hbRun ? (S.hbRun.mult || 3) : (S.kapalExpress && S.kapalExpress.trip) ? ((S.kapalExpress.trip.fase && S.kapalExpress.trip.fase !== 'berlayar') ? 0.05 : 1) : faseKerja() ? faseKerja().mult : (S.distrib && S.distrib.cepat && window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.bolehCepat(S) && !window.KK_DISTRIBUTOR.cepatBerhenti(S) ? 3 : 1);
       dMenit = dt / 1000 * MENIT_PER_DETIK * S.kec * (narik && (S.ojek.trip || (S.hiburan && !S.ojek.tawaran)) ? OJEK.CEPAT_TRIP : 1) * (trv ? (S.hiburan && trvTunggu ? OJEK.CEPAT_TRIP : TRAVEL.cepatWaktu(S)) : 1) * multTr;
       if (!isFinite(dMenit) || isNaN(dMenit)) dMenit = 0;
       if (S.transit) dMenit = Math.min(dMenit, Math.max(0, S.transit.sisa || 0));

@@ -508,12 +508,12 @@
       lon: wp0.lon,
       heading: det.segmen[0].bearing || 0,
       offsetPantaiKm: 7.0,
-      /* Kontrol Mesin 100% Manual & Halus (waktu jalan 0.5x = setengah dari 1x agar santai!) */
+      /* Kontrol Mesin 100% Manual & Halus (waktu jalan 1x normal!) */
       mesinSungaiKmh: 12.0,
       mesinUtama: 0,
       kemudi: 0,
       sorot: false,
-      mult: 0.5,
+      mult: 1,
       /* Telemetri Real-Time */
       sog: 4.0,
       suhuC: 68,
@@ -692,7 +692,7 @@
     /* Selama masih fase intro (lepas tali / view kabin Ekonomi-VIP-VVIP), kapal belum melaju jauh */
     if (tr.fase && tr.fase !== 'berlayar') return kabar;
 
-    /* P288: Sinkron halus 0.5x (setengah kecepatan 1x) dari main.js */
+    /* P293: Sinkron kecepatan waktu 1x normal dari main.js */
     var dMenit = Math.max(0.001, dMenitRaw || 0);
     var dJam = dMenit / 60;
     tr.menitJalan += dMenit;
