@@ -9,7 +9,7 @@
     panjangM: 36.5,
     lebarM: 7.4,
     mesinSungai: { jumlah: 1, maksKmh: 15, nama: 'Mesin Tunggal Sungai (0–15 km/j)' },
-    mesinUtama: { jumlah: 4, v2Kmh: 45, v4Kmh: 63, nama: '4× Marine Diesel HSD' },
+    mesinUtama: { jumlah: 4, v2Kmh: 55, v4Kmh: 85, nama: '4× Marine Diesel HSD Upgrade V2' },
     kelas: {
       ekonomi: { nama: 'Ekonomi (Dek Bawah Belakang)', baris: 15, kiri: 4, kanan: 4, total: 120, warnaIsi: '#0284c7', hargaTiket: 260000 },
       vip:     { nama: 'VIP (Dek Bawah Depan)',        baris: 8,  kiri: 4, kanan: 4, total: 64,  warnaIsi: '#0f766e', hargaTiket: 340000 },
@@ -376,7 +376,7 @@
         teks: '⚠️ SYAHBANDAR MENUNDA KEBERANGKATAN! Gelombang BMKG ' + cw.gelombangM + 'm (' + cw.statusBmkg + '). Tunggu cuaca membaik besok atau cek ulang.'
       };
     }
-    var batasAman = cw.gelombangM >= 1.8 ? 45 : 63;
+    var batasAman = cw.gelombangM >= 1.8 ? 55 : 85;
     st.sib = {
       nomor: noSib,
       terbit: true,
@@ -384,7 +384,7 @@
       batasAmanKmh: batasAman,
       catatan: cw.gelombangM >= 1.5
         ? 'Gelombang sedang (' + cw.gelombangM + 'm) — wajib jaga kecepatan aman maks ' + batasAman + ' km/j & waspada mabuk laut.'
-        : 'Perairan kondusif (' + cw.gelombangM + 'm) — semua mesin (hingga 63 km/j di laut lepas) diizinkan.'
+        : 'Perairan kondusif (' + cw.gelombangM + 'm) — semua mesin V2 (hingga 85 km/j di laut lepas) diizinkan.'
     };
     st.siapBerlayar = true;
     return {
@@ -494,7 +494,7 @@
       eventKapal: null,
       eventCd: 90,
       cuaca: cw,
-      batasAmanKmh: (st.sib && st.sib.batasAmanKmh) || 63,
+      batasAmanKmh: (st.sib && st.sib.batasAmanKmh) || 85,
       waypoints: det.waypoints,
       segmen: det.segmen,
       gosong: [],
@@ -623,7 +623,7 @@
     }
     if (tr.overheat && n > 2) return '🔥 Mesin sedang hangat (' + Math.round(tr.suhuC) + '°C)! Tunggu turun di bawah 85°C sebelum nyalakan 3–4 mesin.';
     tr.mesinUtama = n;
-    return { ok: true, teks: n === 0 ? '⚙️ Semua mesin utama dimatikan (mode Mesin Sungai).' : '🔥 ' + n + ' Mesin Utama AKTIF (target ' + (g.KK_MARITIM.KECEPATAN_MESIN.utama[n] || 45) + ' km/j di laut lepas).' };
+    return { ok: true, teks: n === 0 ? '⚙️ Semua mesin utama dimatikan (mode Mesin Sungai).' : '🔥 ' + n + ' Mesin Utama V2 AKTIF (target ' + (g.KK_MARITIM.KECEPATAN_MESIN.utama[n] || 55) + ' km/j di laut lepas).' };
   }
 
   function aturKemudi(S, lvl) {
@@ -712,7 +712,7 @@
     }
 
     /* 2. Hitung target SOG & akselerasi HALUS (tidak pernah melompat saat ganti zona / mesin!) */
-    var vMesin = (tr.zona === 'laut' && tr.mesinUtama > 0) ? (M.KECEPATAN_MESIN.utama[tr.mesinUtama] || 45) : (tr.mesinSungaiKmh || 0);
+    var vMesin = (tr.zona === 'laut' && tr.mesinUtama > 0) ? (M.KECEPATAN_MESIN.utama[tr.mesinUtama] || 55) : (tr.mesinSungaiKmh || 0);
     if (tr.solarL <= 0) { vMesin = Math.min(vMesin, 12); tr.mesinUtama = 0; }
     var targetSog = M.hitungKecepatanEfektif(vMesin, sg ? sg.bearing : tr.heading, tr.zona, tr.cuaca);
     var lerpSog = Math.min(1, dMenit * 0.45);

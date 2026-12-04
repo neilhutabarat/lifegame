@@ -951,8 +951,11 @@
         var sdhHbK = (kl.pernahHb || 0) > 0 || adalahPasangan(kl) || kl.pernahMenikah || kl.statusNikah === 'cerai';
         kl.hb = batas((kl.hb == null ? 30 : kl.hb) + (sdhHbK ? 4.5 : 1.4) * j);
         if (kl.peran === 'istri' || (kl.peran === 'pasangan' && kl.gender === 'cewek')) kl.hb = Math.max(kl.hb, 51);
-        /* 1) Ajakan HB ke PEMAIN hanya boleh dari pasangan / serumah LAWAN JENIS yg tidak LDR! */
-        if (kl.gender !== gPemJ && (adalahPasangan(kl) || adalahSerumah(kl)) && !(kl.ldr && kl.ldr.aktif) && d.posisi === 'kos' && (S.menit % 1440) >= 1200 && kl.lokasi !== 'kedai' && !kl.sakit && !(kl.keluar && (S.hari * 24 + Math.floor(S.menit / 60)) < kl.keluar.sampai) && !d.sakit && kl.hb >= 65 && S.ajakanHbHari !== S.hari) {
+        /* 1) Ajakan HB ke PEMAIN hanya boleh dari pasangan / serumah LAWAN JENIS yg tidak LDR & pemain benar-benar di rumah domisili (bukan beda kota / bukan di mess)! */
+        var sedangMessJ = !!(g.KK_KAPAL && g.KK_KAPAL.sedangDiMess && g.KK_KAPAL.sedangDiMess(S));
+        var kabDomJ = (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId) || S.kota;
+        var diKotaRumahJ = !sedangMessJ && (!kabDomJ || kabDi(S) === kabDomJ);
+        if (diKotaRumahJ && kl.gender !== gPemJ && (adalahPasangan(kl) || adalahSerumah(kl)) && !(kl.ldr && kl.ldr.aktif) && d.posisi === 'kos' && (S.menit % 1440) >= 1200 && kl.lokasi !== 'kedai' && !kl.sakit && !(kl.keluar && (S.hari * 24 + Math.floor(S.menit / 60)) < kl.keluar.sampai) && !d.sakit && kl.hb >= 65 && S.ajakanHbHari !== S.hari) {
           S.ajakanHbHari = S.hari;
           S.ajakanHbPasanganId = kl.id;
         }
@@ -3469,9 +3472,7 @@
       return res;
     }
     var diHotel = !!(lokasiObj && !lokasiObj.diRumah);
-    if (!diHotel && g.KK_KAPAL && g.KK_KAPAL.sedangDiMess && g.KK_KAPAL.sedangDiMess(S)) {
-      return '🏨 Tidak bisa HB di kamar mess! Pilih Losmen / Penginapan Melati, Hotel, atau lokasi privat di luar mess.';
-    }
+    /* P294: Kamar Mess adalah kamar pribadi sendiri — boleh HB di kamar mess maupun di Losmen/Hotel! */
     var jenisTarget = 'pasangan', p = null, stafTarget = null;
     if (targetKode === 'psk') {
       jenisTarget = 'psk';
@@ -3533,7 +3534,8 @@
       if (pasIzinLain && !(pasIzinLain.ldr && pasIzinLain.ldr.aktif)) {
         var izLain = cekIzinSesiAktif(S, pasIzinLain, 'orang_lain') || cekIzinSesiAktif(S, pasIzinLain, 'cewek');
         if (!izLain) {
-          if (lokasiObj && lokasiObj.pakaiModeDiam) {
+          var diMessPrivHb = !!(g.KK_KAPAL && g.KK_KAPAL.sedangDiMess && g.KK_KAPAL.sedangDiMess(S));
+          if ((lokasiObj && lokasiObj.pakaiModeDiam) || diMessPrivHb) {
             if (pasIzinLain.hariDitolakTerakhir === S.hari) {
               return '⚠️ ' + pasIzinLain.nama + ' barusan MENOLAK izinmu hari ini dan sedang curiga penuh! Kamu tidak bisa diam-diam hari ini.';
             }
@@ -3752,9 +3754,7 @@
     if (!ps) return 'Kamu belum memiliki pasangan sah.';
     if (ps.ldr && ps.ldr.aktif) return '✈️ ' + ps.nama + ' sedang LDR di ' + (ps.ldr.kotaNama || 'kota lain') + '. Panggil menyusul dulu.';
     var diHotel = !!(lokasiObj && !lokasiObj.diRumah);
-    if (!diHotel && g.KK_KAPAL && g.KK_KAPAL.sedangDiMess && g.KK_KAPAL.sedangDiMess(S)) {
-      return '🏨 Tidak bisa HB di kamar mess! Pilih Losmen / Penginapan Melati, Hotel, atau lokasi privat di luar mess.';
-    }
+    /* P294: Kamar Mess pribadi boleh dipakai untuk HB, selain Losmen/Hotel */
     var bkk = bisaKetemuKeluarga(S, ps, diHotel);
     if (!bkk.ok) return bkk.alasan;
     if (!diHotel && ps.lokasi === 'kedai') return ps.nama + ' sedang berada di kedai. Minta pulang dulu.';
@@ -6451,9 +6451,11 @@
 
   var TUJUAN_JALAN_ISTRI = [
     { id: 'mall', nama: 'Mall & Belanja Santai', biaya: 150000, menit: 90, bahagia: 15, perasaan: 12, jenisAnim: 'mall' },
-    { id: 'kuliner', nama: 'Wisata Kuliner & Kafe', biaya: 120000, menit: 75, bahagia: 14, perasaan: 12, jenisAnim: 'makan' },
-    { id: 'pantai', nama: 'Pantai Sore & Sunset', biaya: 60000, menit: 100, bahagia: 18, perasaan: 16, jenisAnim: 'taman' },
-    { id: 'keliling', nama: 'Keliling Kota Santai', biaya: 25000, menit: 60, bahagia: 12, perasaan: 10, jenisAnim: 'taman' }
+    { id: 'kuliner', nama: 'Wisata Kuliner & Kafe', biaya: 120000, menit: 75, bahagia: 14, perasaan: 12, jenisAnim: 'kuliner' },
+    { id: 'pantai', nama: 'Pantai Sore & Sunset', biaya: 60000, menit: 100, bahagia: 18, perasaan: 16, jenisAnim: 'pantai' },
+    { id: 'bioskop', nama: 'Nonton Bioskop Bareng', biaya: 110000, menit: 110, bahagia: 16, perasaan: 14, jenisAnim: 'bioskop' },
+    { id: 'taman', nama: 'Taman Kota & Jajan', biaya: 40000, menit: 70, bahagia: 13, perasaan: 11, jenisAnim: 'taman' },
+    { id: 'keliling', nama: 'Keliling Kota Santai', biaya: 25000, menit: 60, bahagia: 12, perasaan: 10, jenisAnim: 'keliling' }
   ];
 
   function jalanBarengIstri(S, tujuanId, kendaraan) {

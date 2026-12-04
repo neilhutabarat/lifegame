@@ -1539,10 +1539,8 @@
      - jika beda kota/provinsi/pulau: ada biaya & waktu tunggu 1-3 hari persiapan + perjalanan */
   function undangKeRumah(S, id, opsi) {
     var x = cari(S, id); if (!x) return 'Kontak tidak ditemukan.';
-    if (g.KK_KAPAL && g.KK_KAPAL.sedangDiMess && g.KK_KAPAL.sedangDiMess(S)) {
-      return '🏨 Kamu sedang di kamar mess kapal — tidak bisa mengundang tamu ke mess! Klik 🤝 Ketemu Langsung lalu pilih Losmen / Hotel.';
-    }
-    if (S.diri && S.diri.posisi !== 'kos') return 'Pulang dulu ke rumah/kos sebelum mengundang tamu.';
+    /* P294: Di kamar mess pribadi tetap bisa mengundang teman atau siapapun! */
+    if (S.diri && S.diri.posisi !== 'kos') return 'Pulang dulu ke rumah/kos/mess sebelum mengundang tamu.';
     /* P256 (Poin 3): Jika sudah tinggal serumah (Living Together / pasangan), JANGAN buat tamu duplikat! */
     var sudahSerumah = !!x.livingTogether || (S.keluarga || []).some(function (kl) {
       return kl && (kl.temanId === x.id || (kl.nama && x.nama && kl.nama.toLowerCase() === x.nama.toLowerCase() && kl.gender === x.gender));

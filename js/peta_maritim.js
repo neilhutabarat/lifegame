@@ -189,7 +189,7 @@
      ========================================================================== */
   var KECEPATAN_MESIN = {
     sungaiMaks: 15, /* 1 mesin tunggal sungai: slider 0 - 15 km/j */
-    utama: { 0: 0, 1: 26, 2: 45, 3: 55, 4: 63 } /* 2 mesin = 45 km/j, 4 mesin = maks 63 km/j */
+    utama: { 0: 0, 1: 32, 2: 55, 3: 70, 4: 85 } /* P294 Mesin Upgrade V2: 2 mesin = 55 km/j, 4 mesin = 85 km/j */
   };
 
   function _hashHari(n, garam) {
@@ -260,7 +260,7 @@
     if (!det) return null;
     var cuaca = kondisiLautHari(hari, ruteId);
     var mUtama = Math.max(1, Math.min(4, jmlMesinUtama == null ? 2 : jmlMesinUtama));
-    var vUtama = KECEPATAN_MESIN.utama[mUtama] || 45;
+    var vUtama = KECEPATAN_MESIN.utama[mUtama] || 55;
     var vSungai = Math.max(4, Math.min(15, kecSungai == null ? 13 : kecSungai));
 
     var totalJam = 0, jamSungai = 0, jamLaut = 0;
