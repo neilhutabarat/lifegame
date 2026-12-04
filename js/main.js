@@ -8938,6 +8938,7 @@
       }).join('') + '</div>');
   }
   function mulaiHb(pakaiKondom, targetKode, lokasiObj, _sudahKonfirm) {
+    if (window.KK_KAPAL && window.KK_KAPAL.sedangBertugas && window.KK_KAPAL.sedangBertugas(S)) { S.ajakanHbPasanganId = null; tutupLembar(); return toast('⚓ Kamu sedang bertugas di kapal — HB hanya bisa saat ketemu muka. Tunggu sandar & pulang dulu.', 3200); } /* P304 */
     if (!lokasiObj) return bukaPilihLokasiHb(pakaiKondom, targetKode);
     if (lokasiObj.diRumah && S.diri.posisi !== 'kos') {
       toast('Pulang ke ' + DIRI.tempat(S) + ' dulu untuk HB di rumah, atau pilih Penginapan / Hotel.', 2800);
@@ -9031,6 +9032,7 @@
     simpan(); perbaruiAksi(); perbaruiHUD(true);
   }
   function mulaiHbIstriPria(lokasiObj, _sudahKonfirm) {
+    if (window.KK_KAPAL && window.KK_KAPAL.sedangBertugas && window.KK_KAPAL.sedangBertugas(S)) { tutupLembar(); return toast('⚓ Kamu sedang bertugas di kapal — tidak bisa HB sekarang.', 3000); } /* P304 */
     var st = app._ipState || {};
     var ps = (st.pasId ? (S.keluarga || []).filter(function (k) { return k.id === st.pasId && DIRI.adalahPasangan(k); })[0] : null) || DIRI.pasanganAktif(S);
     if (!ps || !st.priaKode) return toast('Pilih pasangan dan pria partner dulu.', 2400);

@@ -266,3 +266,4 @@ P300. Aturan libur pelayaran: hari merah nasional libur (cuti bersama tidak), li
 P301. UI "Stiker Nusantara": garis tinta tebal, bayangan keras, warna cerah, pola titik batik di lembar (css/segar.css v3).
 P302. THR Idulfitri Nahkoda: 1× gaji sebulan (22 hari kerja × gaji per PP), cair H-7 Lebaran.
 P303. Istri tidak lagi mengajak HB saat kamu bertugas di kapal (boarding/berlayar); HB hanya saat bertemu muka.
+P304. Semua jalur HB (ajakan istri, menu HB, HB grup) diblokir saat bertugas di kapal (boarding/berlayar).

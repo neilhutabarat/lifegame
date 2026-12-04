@@ -3390,6 +3390,7 @@
     };
   }
   function lakukanHb(S, pakaiKondom, targetKode, lokasiObj, modeDurasi, targetKode2) {
+    if (g.KK_KAPAL && g.KK_KAPAL.sedangBertugas && g.KK_KAPAL.sedangBertugas(S)) return '⚓ Kamu sedang bertugas di kapal (boarding/berlayar) — tidak bisa HB. Tunggu sandar & ketemu muka dulu.'; /* P304 */
     S.kesehatan = S.kesehatan || { obat: {}, kondom: 0, kondomGerigi: 0, kbSampai: -1 };
     if (S.diri && S.diri.cederaIntimSampai != null && S.hari <= S.diri.cederaIntimSampai) {
       var sisaHr = S.diri.cederaIntimSampai - S.hari + 1;
@@ -3749,6 +3750,7 @@
 
   /* P291: Istri HB berdua dengan pria lain (suami menonton / merekam saja, tanpa suami ikut HB) */
   function lakukanHbIstriDenganPria(S, pasId, priaKode, pakaiKondom, lokasiObj, modeDurasi) {
+    if (g.KK_KAPAL && g.KK_KAPAL.sedangBertugas && g.KK_KAPAL.sedangBertugas(S)) return '⚓ Kamu sedang bertugas di kapal — tidak bisa HB sekarang.'; /* P304 */
     S.kesehatan = S.kesehatan || { obat: {}, kondom: 0, kondomGerigi: 0, kbSampai: -1 };
     var ps = (S.keluarga || []).filter(function (k) { return k.id === pasId && adalahPasangan(k); })[0] || pasanganAktif(S);
     if (!ps) return 'Kamu belum memiliki pasangan sah.';
