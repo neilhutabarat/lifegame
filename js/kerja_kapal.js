@@ -159,6 +159,14 @@
       S.kapalExpress.migP296 = true;
       if (!S.kapalExpress.trip) { S.kapalExpress.pelabuhanDi = 'sukabangun'; S.kapalExpress.standby = null; }
     }
+    /* P310: pemain yang terjebak di mess pelabuhan lain dipulangkan ke rumah di Ketapang (rute kembali ke Ketapang–Pontianak) */
+    if (S.kapalExpress && S.kapalExpress.aktif && !S.kapalExpress.migP310) {
+      S.kapalExpress.migP310 = true;
+      if (!S.kapalExpress.trip && S.kapalExpress.ruteId === 'senghi_tgpriok') {
+        S.kapalExpress.ruteId = 'sukabangun_senghi'; S.kapalExpress.pelabuhanDi = 'sukabangun'; S.kapalExpress.standby = null;
+        S.kapalExpress.migP309 = true;
+      }
+    }
     /* P309: save yang kapalnya tertarik pulang ke Pontianak saat rute Priok — kembalikan ke Tanjung Priok (posisi terakhir pelayaran) */
     if (S.kapalExpress && S.kapalExpress.ruteId === 'senghi_tgpriok' && !S.kapalExpress.migP309) {
       S.kapalExpress.migP309 = true;
