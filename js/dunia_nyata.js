@@ -160,6 +160,12 @@
       { id: 'kul_pindangpatin', nama: '🍲 Pindang Patin Pegagan Sungai Musi', harga: 34000, kenyang: 74, minum: 20, kalori: 460, sehat: true, ket: 'Ikan patin segar dimasak kuah asam pedas segar nanas, kemangi & serai' },
       { id: 'kul_miecelor', nama: '🍜 Mie Celor 26 Ilir Kuah Santan Ebi', harga: 24000, kenyang: 68, minum: 16, kalori: 540, sehat: false, ket: 'Mie kuning tebal disiram kuah santan kaldu udang gurih & telur rebus' }
     ],
+    babel: [
+      { id: 'kul_miekoba', nama: '🍜 Mie Koba Kuah Ikan Tenggiri', harga: 26000, kenyang: 66, minum: 18, kalori: 450, sehat: true, ket: 'Mie kuah kaldu ikan tenggiri manis gurih khas Koba Bangka Tengah + jeruk kunci' },
+      { id: 'kul_lempahkuning', nama: '🍲 Lempah Kuning Ikan Tenggiri Bangka', harga: 34000, kenyang: 72, minum: 18, kalori: 440, sehat: true, ket: 'Sup ikan bumbu kunyit, terasi Bangka & potongan nanas segar' },
+      { id: 'kul_berego', nama: '🐟 Berego & Lakso Kuah Kari Belitung', harga: 22000, kenyang: 60, minum: 18, kalori: 430, sehat: true, ket: 'Kue beras berkuah kari ikan bersantan harum khas Bangka Belitung' },
+      { id: 'kul_kongdjie', nama: '☕ Kopi O & Kopi Susu Kong Djie Manggar', harga: 15000, kenyang: 14, minum: 46, stamina: 18, kalori: 190, sehat: true, ket: 'Seduhan kopi legendaris Kota 1001 Warung Kopi Manggar Belitung Timur' }
+    ],
     sumbar: [
       { id: 'kul_rendang', nama: '🍛 Nasi Rendang Daging Asli Minang', harga: 30000, kenyang: 76, minum: 10, kalori: 650, sehat: false, ket: 'Masakan terlezat dunia + daun singkong & sambal ijo' },
       { id: 'kul_satepadang', nama: '🍢 Sate Padang Kuah Kental', harga: 25000, kenyang: 62, minum: 8, kalori: 510, sehat: false, ket: 'Lidah/daging sapi bakar siram kuah rempah kuning pedas' },
@@ -733,6 +739,7 @@
     if (pId === 'kepri' || prov.indexOf('kepulauan riau') >= 0) return { kode: 'kepri', label: 'Kepulauan Riau' };
     if (pId === 'jambi' || prov.indexOf('jambi') >= 0) return { kode: 'jambi', label: 'Jambi' };
     if (pId === 'sumsel' || prov.indexOf('sumatera selatan') >= 0) return { kode: 'sumsel', label: 'Sumatera Selatan' };
+    if (pId === 'babel' || prov.indexOf('bangka belitung') >= 0) return { kode: 'babel', label: 'Bangka Belitung' };
     if (pId === 'riau' || prov === 'riau') return { kode: 'riau', label: 'Melayu / Riau' };
     if (pId === 'aceh' || prov.indexOf('aceh') >= 0) return { kode: 'aceh', label: 'Aceh' };
     if (kid === 'medan' || prov.indexOf('sumatera utara') >= 0) return { kode: 'sumut', label: 'Medan & Sumut' };
