@@ -262,3 +262,4 @@ P296. Jadwal kapal selalu mulai pagi dari Ketapang (08.00 → Pontianak, 16.00 �
 P297. Gaji Nahkoda jadi per PP Rp1.768.000 (cair saat kembali ke Ketapang), naik 5–8% tiap pergantian tahun; tarif titipan jadi Rp30.000/paket.
 P298. Kapal Nahkoda maintenance besar: tidak ada keberangkatan sebelum Senin 27 Januari 2020 (boarding yang sudah terbuka dibatalkan).
 P299. Penyegaran UI "Segar & Berwarna": lapisan css/segar.css (HUD, bar bawah, menu HP, kartu, lembar/popup, tombol, warna & bayangan).
+P300. Aturan libur pelayaran: hari merah nasional libur (cuti bersama tidak), libur panjang hanya Idulfitri (H-1 s.d. H+5) & Tahun Baru (31 Des–1 Jan), Natal 24–26 Des, Iduladha 1 hari; trip panjang tidak ikut libur serentak.

@@ -66,11 +66,33 @@
     var mulai = (g.KK_KAL && g.KK_KAL.dn) ? g.KK_KAL.dn(2020, 1, 27) : 18288;
     return ((S && S.hari) || 18500) < mulai;
   }
+  /* P300: aturan libur pelayaran — hari merah nasional libur, cuti bersama TIDAK dianggap libur;
+     libur panjang hanya Idulfitri (H-1 s.d. H+5) & Tahun Baru (31 Des–1 Jan); Natal 24–26 Des; Iduladha 1 hari */
+  function alasanLiburPelayaran(S) {
+    var h = (S && S.hari) || 18500, K = S && S.kapalExpress;
+    if (K && K.ruteId && K.ruteId !== 'sukabangun_senghi') return ''; /* trip panjang: hari libur digeser, tidak libur serentak */
+    var t = _tgl(h), KAL = g.KK_KAL;
+    if (t.m === 12 && t.d >= 24 && t.d <= 26) return 'Libur Natal';
+    if ((t.m === 12 && t.d === 31) || (t.m === 1 && t.d === 1)) return 'Libur Tahun Baru';
+    if (KAL && KAL.liburTahun) {
+      var peta = KAL.liburTahun(t.y), n0 = null, nm;
+      Object.keys(peta).forEach(function (k) {
+        peta[k].forEach(function (x) { if (x.jenis === 'libur' && x.nama === 'Idulfitri' && (n0 === null || +k < n0)) n0 = +k; });
+      });
+      if (n0 !== null && h >= n0 - 1 && h <= n0 + 5) return 'Libur Panjang Idulfitri';
+      var ent = peta[h] || [];
+      for (var i = 0; i < ent.length; i++) if (ent[i].jenis === 'libur') { nm = ent[i].nama; break; }
+      if (nm) return 'Libur Nasional · ' + nm;
+    }
+    return '';
+  }
+  function ketLibur(S) { return alasanLiburPelayaran(S) || 'Sabtu/Minggu'; }
   function isHariMinggu(S) {
     var h = (S && S.hari) || 18500;
     if (masaMaintenance(S)) return true;
     var dw = _tgl(h).dow;
-    return dw === 0 || dw === 6; /* Senin–Jumat kerja; Sabtu & Minggu libur */
+    if (dw === 0 || dw === 6) return true; /* Senin–Jumat kerja; Sabtu & Minggu libur */
+    return !!alasanLiburPelayaran(S);
   }
 
   function pangkatDariTrip(nTrip) {
@@ -184,7 +206,7 @@
     if (!K.aktif) return 'Lamar jadi Nahkoda dulu.';
     if (K.trip) return 'Tidak bisa ambil cuti saat kapal sedang berlayar.';
     if (masaMaintenance(S)) return 'Kapal masih maintenance — belum ada keberangkatan sampai 27 Januari 2020, tidak perlu pakai cuti!';
-    if (isHariMinggu(S)) return 'Sabtu & Minggu memang jadwal LIBUR resmi & maintenance kapal perusahaan — tidak perlu pakai cuti!';
+    if (isHariMinggu(S)) return ketLibur(S) + ' — pelayaran memang LIBUR resmi hari ini, tidak perlu pakai cuti!';
     if (K.hariCuti === (S.hari || 0)) return 'Kamu sudah mengambil cuti hari ini.';
     if (K.hariTripTerakhir === (S.hari || 0)) return 'Trip hari ini sudah selesai dikerjakan.';
     if ((K.cutiSaldo || 0) <= 0) return 'Saldo cuti habis (0 hari). Jatah +2 hari cuti masuk tiap tanggal 1 bulan baru.';
@@ -328,7 +350,7 @@
     if (!jd) return 'Jadwal rute tidak tersedia.';
     if (masaMaintenance(S)) return '🛠️ Kapal sedang maintenance besar oleh tim teknisi perusahaan. Belum ada keberangkatan — kapal mulai berlayar kembali Senin, 27 Januari 2020 pukul 08:00 WIB dari Ketapang.';
     if (jd.isMinggu) {
-      return '🛠️ Hari LIBUR (Sabtu/Minggu)! Kapal sedang menjalani maintenance mingguan rutin oleh tim teknisi perusahaan. Jadwal layar kembali Senin pukul 08:00 WIB.';
+      return '🛠️ Hari LIBUR (' + ketLibur(S) + ')! Pelayaran libur dan kapal dirawat tim teknisi perusahaan. Jadwal layar kembali di hari kerja berikutnya pukul 08:00 WIB dari Ketapang.';
     }
     if (jd.sedangCuti) {
       return '🏖️ Kamu sedang CUTI hari ini! Nikmati hari liburmu, jadwal layar kembali esok hari.';
@@ -471,7 +493,7 @@
       if (masaMaintenance(S)) {
         kabar.push('🛠️ Kapal Nahkoda Express masih maintenance besar. Belum ada keberangkatan — mulai berlayar Senin, 27 Januari 2020 pukul 08:00 dari Ketapang.');
       } else if (jd.isMinggu) {
-        kabar.push('🛠️ Hari LIBUR (Sabtu/Minggu) Nahkoda Express! Kapal sedang menjalani maintenance mingguan oleh tim teknisi perusahaan.');
+        kabar.push('🛠️ Hari LIBUR (' + ketLibur(S) + ') Nahkoda Express! Pelayaran libur, kapal dirawat tim teknisi perusahaan.');
       } else {
         kabar.push('⚓ Jadwal Nahkoda Express hari ini (' + jd.jamBerangkatTeks + ' WIB): ' + jd.asal.nama + ' → ' + jd.tujuan.nama + ' (Est. ' + (jd.estimasi2Mesin ? jd.estimasi2Mesin.jamTeks : '5j 30m') + ', BMKG: ' + (jd.estimasi2Mesin ? jd.estimasi2Mesin.cuaca.statusBmkg : 'Aman') + ').');
       }
@@ -496,7 +518,7 @@
     if (!K.aktif) return 'Lamar jadi Nahkoda dulu.';
     if (K.trip) return 'Kapal sudah sedang berlayar.';
     if (masaMaintenance(S)) return 'Kapal masih maintenance — mulai berlayar 27 Januari 2020.';
-    if (isHariMinggu(S)) return 'Hari LIBUR (Sabtu/Minggu)! Kapal sedang maintenance oleh tim perusahaan.';
+    if (isHariMinggu(S)) return 'Hari LIBUR (' + ketLibur(S) + ')! Kapal sedang maintenance oleh tim perusahaan.';
     if (K.hariCuti === (S.hari || 0)) return 'Kamu sedang mengambil cuti hari ini.';
     if (!K.standby || !K.standby.siapBerlayar) return 'Selesaikan Boarding & urus Surat Izin Berlayar (SIB) di Syahbandar dulu.';
     var st = K.standby;
@@ -1067,6 +1089,8 @@
     TUNJANGAN: TUNJANGAN,
     pangkatDariTrip: pangkatDariTrip,
     isHariMinggu: isHariMinggu,
+    alasanLiburPelayaran: alasanLiburPelayaran,
+    ketLibur: ketLibur,
     masaMaintenance: masaMaintenance,
     siapkan: siapkan,
     aktif: aktif,

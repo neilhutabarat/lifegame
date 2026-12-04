@@ -3099,7 +3099,7 @@
       var cw = jd.estimasi2Mesin && jd.estimasi2Mesin.cuaca;
       if (jd.isMinggu) {
         h += '<div class="kartu-item" style="margin-bottom:8px;border:1.5px solid #d97706;background:rgba(245,158,11,.1)"><div>' +
-          '<div class="ki-top"><span class="ki-tag" style="background:#d97706;color:#fff">🛠️ ' + (window.KK_KAPAL.masaMaintenance(S) ? 'MAINTENANCE BESAR' : 'AKHIR PEKAN LIBUR · MAINTENANCE') + '</span></div>' +
+          '<div class="ki-top"><span class="ki-tag" style="background:#d97706;color:#fff">🛠️ ' + (window.KK_KAPAL.masaMaintenance(S) ? 'MAINTENANCE BESAR' : ('LIBUR · ' + window.KK_KAPAL.ketLibur(S).toUpperCase())) + '</span></div>' +
           '<b>' + (window.KK_KAPAL.masaMaintenance(S) ? 'Kapal Maintenance — Berlayar Lagi 27 Januari 2020' : 'Kapal Sedang Perawatan Rutin Tim Perusahaan') + '</b>' +
           '<small>' + (window.KK_KAPAL.masaMaintenance(S) ? 'Belum ada keberangkatan. Kapal baru berlayar kembali Senin, 27 Januari 2020 pukul 08.00 dari Ketapang. ' : '') + 'Jadwal kerja Nahkoda adalah Senin–Jumat (PP 08.00 & 16.00). Hari Sabtu & Minggu kapal libur berlayar untuk cek mesin, lambung aluminium & keselamatan oleh tim teknisi perusahaan. Selamat beristirahat!</small>' +
           '</div></div>';
