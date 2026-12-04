@@ -6583,6 +6583,7 @@
         kl.hb = kl.peran === 'istri' ? 51 : 10;
         kl.ldr.hariHbTerakhir = nBaru;
         kl.ketahuan = { dengan: nmSlg, tempat: 'hotel', hari: nBaru, alasan: 'LDR ' + lamaTanpaHb + ' hari tanpa HB' };
+        if (g.KK_TEMAN && g.KK_TEMAN.catatSelingkuhPasangan) g.KK_TEMAN.catatSelingkuhPasangan(S, kl, nmSlg, kl.gender === 'cewek' ? 'cowok' : 'cewek', nBaru);
         kabar.push('💔 LDR ' + lamaTanpaHb + ' HARI TANPA HB! ' + kl.nama + ' tidak kuat menahan rindu di ' + kl.ldr.kotaNama + ' dan ketahuan HB dengan ' + nmSlg + '!');
       }
 

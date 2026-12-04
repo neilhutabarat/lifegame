@@ -3066,10 +3066,10 @@
     var KP = window.KK_KAPAL, M = window.KK_MARITIM;
     if (!KP) return '';
     var K = KP.siapkan(S), sp = KP.SPEK_KAPAL, pk = KP.pangkatDariTrip(K.totalTrip), tj = KP.TUNJANGAN || {};
-    var h = '<div class="kartu-hero" style="background:linear-gradient(135deg,#0c4a6e,#0284c7)"><small>⚓ ' + esc(sp.material) + ' · ' + sp.totalKursi + ' Kursi (120 Eko · 64 VIP · 40 VVIP)</small><b>' + esc(sp.nama) + '</b><small style="opacity:.9">1 Mesin Sungai (0–15 km/j) + 4 Mesin Utama V2 (2=55 km/j · 4=85 km/j) · Senin–Sabtu</small></div>';
+    var h = '<div class="kartu-hero" style="background:linear-gradient(135deg,#0c4a6e,#0284c7)"><small>⚓ ' + esc(sp.material) + ' · ' + sp.totalKursi + ' Kursi (120 Eko · 64 VIP · 40 VVIP)</small><b>' + esc(sp.nama) + '</b><small style="opacity:.9">1 Mesin Sungai (0–15 km/j) + 4 Mesin Utama V2 (2=55 km/j · 4=85 km/j) · Senin–Jumat</small></div>';
     if (!K.aktif) {
       h += '<div class="kartu-item" style="margin-bottom:8px"><div><span class="ki-tag milik">Rp2,75jt/Trip · Benefit Korporat Lengkap</span><b>Lamar Jadi Nahkoda Kapal Express</b>' +
-        '<small>Tahun ke-1 rute <b>Sukabangun (Ketapang) ↔ Senghi (Pontianak)</b> masuk <b>Senin–Sabtu</b> (Minggu LIBUR maintenance tim perusahaan). Gaji <b>Rp2,75jt/trip</b> + Uang Makan <b>Rp4,5jt/bln</b> + Tempat Tinggal <b>Rp15jt/thn</b> + Klaim Kesehatan <b>Rp12jt/thn</b> + <b>BPJS Kelas 1</b> (1 Istri + 2 Anak) + <b>Asuransi Jiwa</b> + <b>JHT</b> + Cuti 2 hari/bln + Sampingan Titipan Rp50rb/paket!</small></div>' +
+        '<small>Tahun ke-1 rute <b>Sukabangun (Ketapang) ↔ Senghi (Pontianak)</b> masuk <b>Senin–Jumat</b> (Sabtu & Minggu LIBUR maintenance tim perusahaan) dengan jadwal PP: <b>08.00 Ketapang → Pontianak</b>, <b>16.00 Pontianak → Ketapang</b>. Gaji <b>Rp2,75jt/trip</b> + Uang Makan <b>Rp4,5jt/bln</b> + Tempat Tinggal <b>Rp15jt/thn</b> + Klaim Kesehatan <b>Rp12jt/thn</b> + <b>BPJS Kelas 1</b> (1 Istri + 2 Anak) + <b>Asuransi Jiwa</b> + <b>JHT</b> + Cuti 2 hari/bln + Sampingan Titipan Rp50rb/paket!</small></div>' +
         '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="kapalExpress:lamar">⚓ Lamar Nahkoda</button></div></div>' +
         '<canvas id="denah-kapal-cv" class="peta-canvas" style="height:265px"></canvas>';
       return h;
@@ -3099,9 +3099,9 @@
       var cw = jd.estimasi2Mesin && jd.estimasi2Mesin.cuaca;
       if (jd.isMinggu) {
         h += '<div class="kartu-item" style="margin-bottom:8px;border:1.5px solid #d97706;background:rgba(245,158,11,.1)"><div>' +
-          '<div class="ki-top"><span class="ki-tag" style="background:#d97706;color:#fff">🛠️ MINGGU LIBUR · MAINTENANCE</span></div>' +
+          '<div class="ki-top"><span class="ki-tag" style="background:#d97706;color:#fff">🛠️ AKHIR PEKAN LIBUR · MAINTENANCE</span></div>' +
           '<b>Kapal Sedang Perawatan Rutin Tim Perusahaan</b>' +
-          '<small>Jadwal kerja Nahkoda adalah Senin–Sabtu. Hari Minggu kapal libur berlayar untuk cek mesin, lambung aluminium & keselamatan oleh tim teknisi perusahaan. Selamat beristirahat!</small>' +
+          '<small>Jadwal kerja Nahkoda adalah Senin–Jumat (PP 08.00 & 16.00). Hari Sabtu & Minggu kapal libur berlayar untuk cek mesin, lambung aluminium & keselamatan oleh tim teknisi perusahaan. Selamat beristirahat!</small>' +
           '</div></div>';
       } else if (jd.sedangCuti) {
         h += '<div class="kartu-item" style="margin-bottom:8px;border:1.5px solid #0f766e;background:rgba(15,118,110,.08)"><div>' +
@@ -3111,7 +3111,7 @@
           '</div></div>';
       } else {
         h += '<div class="kartu-item" style="margin-bottom:8px;border:1.5px solid #0284c7;background:rgba(14,165,233,.06)"><div>' +
-          '<div class="ki-top"><span class="ki-tag milik">📅 Senin–Sabtu · ' + jd.jamBerangkatTeks + ' WIB</span><span class="ki-tag">' + (jd.estimasi2Mesin ? jd.estimasi2Mesin.totalKm + ' km' : '240 km') + '</span></div>' +
+          '<div class="ki-top"><span class="ki-tag milik">📅 Senin–Jumat · ' + jd.jamBerangkatTeks + ' WIB (PP 08.00 / 16.00)</span><span class="ki-tag">' + (jd.estimasi2Mesin ? jd.estimasi2Mesin.totalKm + ' km' : '240 km') + '</span></div>' +
           '<b>' + esc(jd.asal.nama) + ' → ' + esc(jd.tujuan.nama) + '</b>' +
           '<small>Est. 2 Mesin V2 (55 km/j): <b>' + (jd.estimasi2Mesin ? jd.estimasi2Mesin.jamTeks : '4j 30m') + '</b> (tiba ~' + jd.jamTibaEstimasiTeks + ' WIB) · 4 Mesin V2 (85 km/j): <b>' + (jd.estimasi4Mesin ? jd.estimasi4Mesin.jamTeks : '3j 15m') + '</b></small>' +
           (cw ? '<small>📡 BMKG: <b>' + esc(cw.statusBmkg) + '</b> · 🌊 Gelombang ' + cw.gelombangM + 'm · 💨 Angin ' + cw.anginKmh + ' km/j dari ' + esc(cw.anginDari) + ' (' + esc(jd.estimasi2Mesin.pengaruhAngin) + ')</small>' : '') +
@@ -4088,7 +4088,7 @@
         var rwNpcHtml = '<details class="kartu-lipat" style="margin:6px 0"><summary>❤️ Riwayat HB ' + esc(x.nama) + ': ' + (rwNpc.total || 0) + '× (' + rwNpcDaftar.length + ' partner)</summary>' +
           (rwNpcDaftar.length
             ? '<div style="margin-top:6px">' + rwNpcDaftar.map(function (r) {
-                return '<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed rgba(0,0,0,.08)"><span><b>' + esc(r.nama || 'Seseorang') + '</b></span><small style="color:#be185d;font-weight:800">' + (r.jml || 1) + '×' + (r.terakhir ? ' · ' + namaTanggal(r.terakhir) : '') + '</small></div>';
+                return '<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed rgba(0,0,0,.08)"><span><b>' + esc(r.nama || 'Seseorang') + '</b>' + (r.ket ? '<small style="display:block;color:#7c3aed">' + esc(r.ket) + '</small>' : '') + '</span><small style="color:#be185d;font-weight:800">' + (r.jml || 1) + '×' + (r.terakhir ? ' · ' + namaTanggal(r.terakhir) : '') + '</small></div>';
               }).join('') + '</div>'
             : '<small style="display:block;margin-top:4px;color:var(--tinta-pudar)">Belum pernah HB dengan siapa pun.</small>') +
           (x.hamil ? '<div style="margin-top:6px;font-size:12px;color:#be185d;font-weight:700">🤰 Sedang hamil (perkiraan lahir ' + namaTanggal(x.hamil.lahirPada || ((x.hamil.hari || S.hari) + 270)) + (x.hamil.ayahNama ? ' · Ayah: ' + esc(x.hamil.ayahNama) : '') + ')</div>' : '') +
@@ -5782,7 +5782,7 @@
         return '<details class="kartu-lipat" style="margin-top:6px"><summary>❤️ Riwayat HB ' + esc(org.nama) + ': ' + totO + '× (' + dafO.length + ' partner)</summary>' +
           (dafO.length
             ? '<div style="margin-top:5px">' + dafO.map(function (r) {
-                return '<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed rgba(0,0,0,.08)"><span><b>' + esc(r.nama || 'Seseorang') + '</b></span><small style="color:#be185d;font-weight:800">' + (r.jml || 1) + '×' + (r.terakhir ? ' · ' + namaTanggal(r.terakhir) : '') + '</small></div>';
+                return '<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed rgba(0,0,0,.08)"><span><b>' + esc(r.nama || 'Seseorang') + '</b>' + (r.ket ? '<small style="display:block;color:#7c3aed">' + esc(r.ket) + '</small>' : '') + '</span><small style="color:#be185d;font-weight:800">' + (r.jml || 1) + '×' + (r.terakhir ? ' · ' + namaTanggal(r.terakhir) : '') + '</small></div>';
               }).join('') + '</div>'
             : '<small style="display:block;margin-top:4px;color:var(--tinta-pudar)">' + (totO > 0 ? ('Total ' + totO + '× HB tercatat.') : 'Belum pernah HB dengan siapa pun.') + '</small>') +
           '</details>';
@@ -5883,7 +5883,7 @@
             isiLipat += '<details class="kartu-lipat" style="margin:5px 0"><summary>❤️ Riwayat HB ' + esc(kl.nama) + ': ' + totKl + '× (' + dafKl.length + ' partner)</summary>' +
               (dafKl.length
                 ? '<div style="margin-top:4px">' + dafKl.map(function (r) {
-                    return '<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed rgba(0,0,0,.08)"><span><b>' + esc(r.nama || 'Seseorang') + '</b></span><small style="color:#be185d;font-weight:800">' + (r.jml || 1) + '×' + (r.terakhir ? ' · ' + namaTanggal(r.terakhir) : '') + '</small></div>';
+                    return '<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed rgba(0,0,0,.08)"><span><b>' + esc(r.nama || 'Seseorang') + '</b>' + (r.ket ? '<small style="display:block;color:#7c3aed">' + esc(r.ket) + '</small>' : '') + '</span><small style="color:#be185d;font-weight:800">' + (r.jml || 1) + '×' + (r.terakhir ? ' · ' + namaTanggal(r.terakhir) : '') + '</small></div>';
                   }).join('') + '</div>'
                 : '<small style="display:block;margin-top:4px;color:var(--tinta-pudar)">' + (totKl > 0 ? ('Total ' + totKl + '× HB tercatat.') : 'Belum pernah HB dengan siapa pun.') + '</small>') +
               '</details>';
@@ -5966,7 +5966,7 @@
             isiLipat += '<details class="kartu-lipat" style="margin:5px 0"><summary>❤️ Riwayat HB ' + esc(kl.nama) + ': ' + totKl + '× (' + dafKl.length + ' partner)</summary>' +
               (dafKl.length
                 ? '<div style="margin-top:4px">' + dafKl.map(function (r) {
-                    return '<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed rgba(0,0,0,.08)"><span><b>' + esc(r.nama || 'Seseorang') + '</b></span><small style="color:#be185d;font-weight:800">' + (r.jml || 1) + '×' + (r.terakhir ? ' · ' + namaTanggal(r.terakhir) : '') + '</small></div>';
+                    return '<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed rgba(0,0,0,.08)"><span><b>' + esc(r.nama || 'Seseorang') + '</b>' + (r.ket ? '<small style="display:block;color:#7c3aed">' + esc(r.ket) + '</small>' : '') + '</span><small style="color:#be185d;font-weight:800">' + (r.jml || 1) + '×' + (r.terakhir ? ' · ' + namaTanggal(r.terakhir) : '') + '</small></div>';
                   }).join('') + '</div>'
                 : '<small style="display:block;margin-top:4px;color:var(--tinta-pudar)">' + (totKl > 0 ? ('Total ' + totKl + '× HB tercatat.') : 'Belum pernah HB dengan siapa pun.') + '</small>') +
               '</details>';
@@ -9812,7 +9812,7 @@
       (L.misiBonus ? '<li><span>Bonus ' + esc(L.misiNama || 'Misi Khusus') + '</span><b style="color:#0f766e">+' + rupiah(L.misiBonus) + '</b></li>' : '') +
       (L.titipanRp ? '<li><span>📦 Titipan Dokumen/Paket (' + L.titipanJml + ' × Rp50rb, Tunai)</span><b style="color:#0369a1">+' + rupiah(L.titipanRp) + '</b></li>' : '') +
       '<li><span>Solar HSD Terpakai (Ditanggung Perusahaan)</span><b>' + L.solarTerpakai + ' Liter</b></li></ul>' +
-      '<p class="catatan">📅 Hari kerja berikutnya (Senin–Sabtu) pukul 08.00 WIB giliran jadwal balik dari <b>' + esc(L.tujuanNama) + '</b>. Istirahat gratis tersedia di Mess Nahkoda.</p>' +
+      '<p class="catatan">📅 Hari kerja berikutnya (Senin–Jumat) giliran jadwal berangkat dari <b>' + esc(L.tujuanNama) + '</b>. Istirahat gratis tersedia di Mess Nahkoda.</p>' +
       '<div style="margin-top:12px"><button type="button" class="aksi" data-aksi="kapalExpress:tutupLaporan">Selesai & Turun ke Dermaga</button></div>');
   }
   /* P277: Filter wilayah travel dinamis mengikuti pulau aktif pemain (Pulau Jawa 6 provinsi & Pulau Kalimantan 5 provinsi!) */
@@ -10422,7 +10422,7 @@
         return '<details class="kartu-lipat" style="margin-bottom:8px"><summary>❤️ Riwayat HB ' + esc(pas.nama) + ': ' + totP + '× (' + dafP.length + ' partner)</summary>' +
           (dafP.length
             ? '<div style="margin-top:4px">' + dafP.map(function (r) {
-                return '<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed rgba(0,0,0,.08)"><span><b>' + esc(r.nama || 'Seseorang') + '</b></span><small style="color:#be185d;font-weight:800">' + (r.jml || 1) + '×' + (r.terakhir ? ' · ' + namaTanggal(r.terakhir) : '') + '</small></div>';
+                return '<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed rgba(0,0,0,.08)"><span><b>' + esc(r.nama || 'Seseorang') + '</b>' + (r.ket ? '<small style="display:block;color:#7c3aed">' + esc(r.ket) + '</small>' : '') + '</span><small style="color:#be185d;font-weight:800">' + (r.jml || 1) + '×' + (r.terakhir ? ' · ' + namaTanggal(r.terakhir) : '') + '</small></div>';
               }).join('') + '</div>'
             : '<small style="display:block;margin-top:4px;color:var(--tinta-pudar)">Belum ada catatan detail partner HB.</small>') +
           '</details>';

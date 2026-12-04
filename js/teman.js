@@ -52,6 +52,24 @@
       daf.push({ id: pid, nama: partnerNama || 'Seseorang', jml: 1, terakhir: hari || 0 });
     }
   }
+  /* P295: perselingkuhan pasangan sah tercatat di riwayat HB kedua pihak (nama masing-masing) */
+  function catatSelingkuhPasangan(S, pas, namaLawan, genderLawan, hari) {
+    if (!S || !pas || !namaLawan) return null;
+    hari = hari || S.hari || 0;
+    var idL = 'sling_' + hashStr(String(namaLawan).toLowerCase()).toString(36);
+    if (!S.selingkuhan) S.selingkuhan = {};
+    var lv = S.selingkuhan[idL];
+    if (!lv) lv = S.selingkuhan[idL] = { id: idL, nama: namaLawan, gender: genderLawan || (pas.gender === 'cewek' ? 'cowok' : 'cewek'), riwayatHb: { total: 0, daftar: [] } };
+    var idP = pas.temanId || pas.id;
+    catatRiwayatHbNpc(pas, idL, namaLawan, hari);
+    catatRiwayatHbNpc(lv, idP, pas.nama, hari);
+    pas.pernahHb = (pas.pernahHb || 0) + 1;
+    pas.terakhirHbHari = hari;
+    var item = (pas.riwayatHb.daftar || []).filter(function (d) { return d.id === idL; })[0];
+    var kb = lv.riwayatHb.daftar.filter(function (d) { return d.id === idP; })[0];
+    if (item) { item.selingkuh = true; item.ket = '🕵️ selingkuhan · Riwayat HB ' + namaLawan + ': ' + pas.nama + ' ' + (kb ? kb.jml : 1) + '×'; }
+    return lv;
+  }
   function hashStr(s) {
     var h = 2166136261, str = String(s || '');
     for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -1414,6 +1432,7 @@
           var info = { dengan: lawan, tempat: rumah ? 'rumah' : 'hotel', hari: S.hari, jam: S.menit % 1440 };
           if (rumah) p.tamu = { sampai: jamNo + 2, dengan: lawan }; else p.keluar = { alasan: 'selingkuh', tempat: 'hotel', sampai: jamNo + 2, dengan: lawan, anak: [] };
           p.bahagia = Math.min(100, bahagia + 8); p.hb = 0;
+          catatSelingkuhPasangan(S, p, lawan, p.gender === 'cewek' ? 'cowok' : 'cewek', S.hari);
           if (!dirumah) { p.ketahuan = info; S.popupSelingkuh = { id: p.id, nama: p.nama, dengan: lawan, tempat: info.tempat, jamNo: jamNo }; kabar.push('📱 Ada kiriman klip: ' + p.nama + ' terlihat bersama orang lain.'); }
           return;
         }
@@ -2044,7 +2063,7 @@
     return x;
   }
 
-  g.KK_TEMAN = { PERAN: PERAN, HOTEL: HOTEL, MIN_HB: MIN_HB, KARAKTER_BAWAAN: KARAKTER_BAWAAN,
+  g.KK_TEMAN = { catatSelingkuhPasangan: catatSelingkuhPasangan, PERAN: PERAN, HOTEL: HOTEL, MIN_HB: MIN_HB, KARAKTER_BAWAAN: KARAKTER_BAWAAN,
     daftarMeet: daftarMeet, segarkanMeet: segarkanMeet, sapaMeet: sapaMeet, tambahDariMeet: tambahDariMeet,
     tambah: tambah, tembak: tembak, infoPdkt: infoPdkt, tambahPdkt: tambahPdkt, punyaPacar: punyaPacar, ubahPeran: ubahPeran, ubahNama: ubahNama, ubahTtl: ubahTtl, hapus: hapus, interaksi: interaksi, tambahMantan: tambahMantan,
     isiKarakterBawaan: isiKarakterBawaan, lepasPacarNpc: lepasPacarNpc, validasiPasanganNpc: validasiPasanganNpc, gantiHari: gantiHari,

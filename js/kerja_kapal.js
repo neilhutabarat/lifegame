@@ -62,7 +62,7 @@
   }
 
   function isHariMinggu(S) {
-    return _tgl((S && S.hari) || 18500).dow === 0;
+    var dw = _tgl((S && S.hari) || 18500).dow; return dw === 0 || dw === 6; /* P295: kerja Senin–Jumat, Sabtu & Minggu libur */
   }
 
   function pangkatDariTrip(nTrip) {
@@ -143,7 +143,7 @@
     }
     return {
       ok: true,
-      teks: '⚓ Resmi diterima sebagai ' + pangkatDariTrip(K.totalTrip).nama + ' ' + SPEK_KAPAL.nama + '! Gaji Rp2.750.000/trip (Senin–Sabtu, Minggu libur maintenance), Uang Makan Rp4,5jt/bln, Klaim Kesehatan Rp12jt/thn, BPJS Kelas 1 (Istri+2 Anak), Asuransi Jiwa & JHT.' + bonusTinggalTeks
+      teks: '⚓ Resmi diterima sebagai ' + pangkatDariTrip(K.totalTrip).nama + ' ' + SPEK_KAPAL.nama + '! Gaji Rp2.750.000/trip (Senin–Jumat, Sabtu & Minggu libur maintenance), Uang Makan Rp4,5jt/bln, Klaim Kesehatan Rp12jt/thn, BPJS Kelas 1 (Istri+2 Anak), Asuransi Jiwa & JHT.' + bonusTinggalTeks
     };
   }
 
@@ -168,7 +168,7 @@
     var K = siapkan(S);
     if (!K.aktif) return 'Lamar jadi Nahkoda dulu.';
     if (K.trip) return 'Tidak bisa ambil cuti saat kapal sedang berlayar.';
-    if (isHariMinggu(S)) return 'Hari Minggu memang jadwal LIBUR resmi & maintenance kapal perusahaan — tidak perlu pakai cuti!';
+    if (isHariMinggu(S)) return 'Sabtu & Minggu memang jadwal LIBUR resmi & maintenance kapal perusahaan — tidak perlu pakai cuti!';
     if (K.hariCuti === (S.hari || 0)) return 'Kamu sudah mengambil cuti hari ini.';
     if (K.hariTripTerakhir === (S.hari || 0)) return 'Trip hari ini sudah selesai dikerjakan.';
     if ((K.cutiSaldo || 0) <= 0) return 'Saldo cuti habis (0 hari). Jatah +2 hari cuti masuk tiap tanggal 1 bulan baru.';
@@ -257,7 +257,9 @@
     var balik = (K.pelabuhanDi === rt.tujuan);
     var asal = M.PELABUHAN[balik ? rt.tujuan : rt.asal];
     var tujuan = M.PELABUHAN[balik ? rt.asal : rt.tujuan];
-    var sudahTripHariIni = (K.hariTripTerakhir === (S.hari || 0));
+    var maksTrip = (K.ruteId === 'sukabangun_senghi') ? 2 : 1;
+    var tripHariIni = (K.hariTripHitung === (S.hari || 0)) ? (K.tripHariIni || 0) : 0;
+    var sudahTripHariIni = tripHariIni >= maksTrip;
     var minggu = isHariMinggu(S);
     var sedangCuti = (K.hariCuti === (S.hari || 0));
     var pk = pangkatDariTrip(K.totalTrip);
@@ -265,6 +267,7 @@
     var est = M.estimasiPelayaran(K.ruteId, balik, S.hari || 18500, 2, 13);
     var est4 = M.estimasiPelayaran(K.ruteId, balik, S.hari || 18500, 4, 13);
     var jamBrg = rt.jadwalJam || 480; /* 08.00 WIB */
+    if (K.ruteId === 'sukabangun_senghi') jamBrg = balik ? 16 * 60 : 8 * 60; /* P295: 08.00 Ketapang→Pontianak, 16.00 Pontianak→Ketapang (PP) */
     var jamTibaMenit = jamBrg + (est ? est.totalMenit : 330);
     function fmtJam(mn) {
       var m2 = ((Math.round(mn) % 1440) + 1440) % 1440;
@@ -276,6 +279,7 @@
       asal: asal,
       tujuan: tujuan,
       sudahTripHariIni: sudahTripHariIni,
+      jamBerangkatMenit: jamBrg,
       isMinggu: minggu,
       sedangCuti: sedangCuti,
       pangkat: pk,
@@ -307,13 +311,17 @@
     var jd = infoJadwalHariIni(S);
     if (!jd) return 'Jadwal rute tidak tersedia.';
     if (jd.isMinggu) {
-      return '🛠️ Hari MINGGU LIBUR! Kapal sedang menjalani maintenance mingguan rutin oleh tim teknisi perusahaan. Jadwal layar kembali Senin pagi.';
+      return '🛠️ Hari LIBUR (Sabtu/Minggu)! Kapal sedang menjalani maintenance mingguan rutin oleh tim teknisi perusahaan. Jadwal layar kembali Senin pukul 08:00 WIB.';
     }
     if (jd.sedangCuti) {
       return '🏖️ Kamu sedang CUTI hari ini! Nikmati hari liburmu, jadwal layar kembali esok hari.';
     }
     if (jd.sudahTripHariIni) {
-      return '📅 Jadwal trip hari ini sudah selesai! Hari kerja berikutnya pukul ' + jd.jamBerangkatTeks + ' WIB giliran berangkat balik dari ' + jd.asal.nama + ' → ' + jd.tujuan.nama + '.';
+      return '📅 Jadwal trip hari ini sudah selesai! Hari kerja berikutnya (Senin–Jumat) pukul ' + jd.jamBerangkatTeks + ' WIB giliran berangkat dari ' + jd.asal.nama + ' → ' + jd.tujuan.nama + '.';
+    }
+    if (typeof S.menit === 'number' && jd.jamBerangkatMenit && S.menit < jd.jamBerangkatMenit - 90) {
+      var mb = jd.jamBerangkatMenit - 90;
+      return '⏳ Boarding ' + jd.asal.nama + ' → ' + jd.tujuan.nama + ' dibuka pukul ' + ('0' + Math.floor(mb / 60)).slice(-2) + ':' + ('0' + (mb % 60)).slice(-2) + ' WIB (berangkat ' + jd.jamBerangkatTeks + ' WIB).';
     }
     /* Selalu di atas 80% penumpang (82% - 97%) per kelas */
     var rEko = 0.82 + Math.random() * 0.15;
@@ -433,7 +441,7 @@
     var jd = infoJadwalHariIni(S);
     if (jd) {
       if (jd.isMinggu) {
-        kabar.push('🛠️ Hari MINGGU LIBUR Nahkoda Express! Kapal sedang menjalani maintenance mingguan oleh tim teknisi perusahaan.');
+        kabar.push('🛠️ Hari LIBUR (Sabtu/Minggu) Nahkoda Express! Kapal sedang menjalani maintenance mingguan oleh tim teknisi perusahaan.');
       } else {
         kabar.push('⚓ Jadwal Nahkoda Express hari ini (' + jd.jamBerangkatTeks + ' WIB): ' + jd.asal.nama + ' → ' + jd.tujuan.nama + ' (Est. ' + (jd.estimasi2Mesin ? jd.estimasi2Mesin.jamTeks : '5j 30m') + ', BMKG: ' + (jd.estimasi2Mesin ? jd.estimasi2Mesin.cuaca.statusBmkg : 'Aman') + ').');
       }
@@ -457,7 +465,7 @@
     var K = siapkan(S), M = g.KK_MARITIM;
     if (!K.aktif) return 'Lamar jadi Nahkoda dulu.';
     if (K.trip) return 'Kapal sudah sedang berlayar.';
-    if (isHariMinggu(S)) return 'Hari Minggu LIBUR! Kapal sedang maintenance oleh tim perusahaan.';
+    if (isHariMinggu(S)) return 'Hari LIBUR (Sabtu/Minggu)! Kapal sedang maintenance oleh tim perusahaan.';
     if (K.hariCuti === (S.hari || 0)) return 'Kamu sedang mengambil cuti hari ini.';
     if (!K.standby || !K.standby.siapBerlayar) return 'Selesaikan Boarding & urus Surat Izin Berlayar (SIB) di Syahbandar dulu.';
     var st = K.standby;
@@ -809,6 +817,8 @@
       K.totalGaji = (K.totalGaji || 0) + bersihBank + titipanRp;
       if (tr.titipanJml) K.totalTitipan = (K.totalTitipan || 0) + tr.titipanJml;
       K.hariTripTerakhir = S.hari || 18500;
+      K.tripHariIni = (K.hariTripHitung === (S.hari || 18500) ? (K.tripHariIni || 0) : 0) + 1;
+      K.hariTripHitung = S.hari || 18500;
       K.pelabuhanDi = tr.tujuanId;
       K.rating = Math.min(5.0, Math.round(((K.rating || 4.8) + 0.02) * 100) / 100);
       tr.laporan = {
