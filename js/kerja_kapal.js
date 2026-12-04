@@ -989,7 +989,7 @@
   function statusDinasHariIni(S) {
     if (!S || !S.kapalExpress || !S.kapalExpress.aktif) return null;
     var K = S.kapalExpress;
-    if (K.trip) return null;
+    if (K.trip || K.pulangSementara) return null;
     var jd = infoJadwalHariIni(S);
     if (!jd || jd.isMinggu || jd.sedangCuti || jd.sudahTripHariIni) return null;
     var stT = statusTinggal(S);
@@ -1043,7 +1043,7 @@
   function statusTinggal(S) {
     if (!S || !S.kapalExpress || !S.kapalExpress.aktif) return null;
     var K = S.kapalExpress, M = g.KK_MARITIM;
-    if (K.trip) return null;
+    if (K.trip || K.pulangSementara) return null;
     var pelId = K.pelabuhanDi || 'sukabangun';
     var pObj = M && M.PELABUHAN && M.PELABUHAN[pelId];
     if (!pObj) return null;
@@ -1145,6 +1145,7 @@
   function lokasiSekarang(S) {
     if (!S || !S.kapalExpress || !S.kapalExpress.aktif) return null;
     var K = S.kapalExpress, M = g.KK_MARITIM;
+    if (!K.trip && K.pulangSementara) return null;
     if (K.trip) {
       var tr = K.trip;
       var sg = tr.segmen && tr.segmen[tr.idxSeg];
@@ -1578,6 +1579,7 @@
     if (!jd) return null;
     var nmAs = jd.asal ? (jd.asal.kota || jd.asal.nama) : 'Dermaga';
     var nmTj = jd.tujuan ? (jd.tujuan.kota || jd.tujuan.nama) : 'Tujuan';
+    if (!K.trip && K.pulangSementara) return null;
     if (K.trip) {
       var tr = K.trip;
       var sisaKm = Math.max(0, (tr.totalKm || tr.jarakKm || 0) - (tr.kmSelesai || tr.tempuhKm || 0));

@@ -3150,6 +3150,28 @@
         }
       }
       /* Tombol aksi utama langsung di depan (tidak perlu scroll melewati denah!) */
+      /* P329: Pulang sementara ke rumah domisili / kembali ke kota dinas */
+      var pelNowKp = (window.KK_MARITIM && window.KK_MARITIM.PELABUHAN && window.KK_MARITIM.PELABUHAN[K.pelabuhanDi || 'sukabangun']) || null;
+      var kabPelKp = pelNowKp && pelNowKp.kabId;
+      if (K.pulangSementara && kabPelKp && kabPelKp !== S.kota && DIRI && DIRI.opsiTiketAntarKota) {
+        var opsBalik = DIRI.opsiTiketAntarKota(S, S.kota, kabPelKp);
+        h += '<div class="kartu-item" style="margin-bottom:8px;border:1.5px solid #0284c7;background:rgba(14,165,233,.06)"><div>' +
+          '<b>⚓ Kapal Standby di ' + esc(pelNowKp.kota || kabPelKp) + '</b>' +
+          '<small>Kamu sedang berada di rumah domisili (' + esc(RUTE && RUTE.nama ? RUTE.nama(S.kota) : S.kota) + '). Pilih transportasi untuk kembali ke kota dinas:</small>' +
+          '<div class="chip-baris" style="margin-top:6px">' +
+          opsBalik.map(function (o) {
+            return '<button type="button" class="chip-tombol pilih" data-aksi="balikKeDinas:' + o.moda + '">' + o.ikon + ' ' + esc(o.label) + ' (' + (o.harga ? rupiahPendek(o.harga) : 'Gratis') + ')</button>';
+          }).join('') + '</div></div></div>';
+      } else if (stT && stT.kabId && stT.kabId !== S.kota && !K.trip && DIRI && DIRI.opsiTiketAntarKota) {
+        var opsPulangKp = DIRI.opsiTiketAntarKota(S, stT.kabId, S.kota);
+        h += '<div class="kartu-item" style="margin-bottom:8px;border:1.5px solid #16a34a;background:rgba(22,163,74,.06)"><div>' +
+          '<b>🏠 Pulang ke Rumah Domisili (' + esc(RUTE && RUTE.nama ? RUTE.nama(S.kota) : S.kota) + ')</b>' +
+          '<small>Tarif tahun ' + (opsPulangKp[0] ? opsPulangKp[0].tahun : 2020) + ' (menyesuaikan tiap tahun):</small>' +
+          '<div class="chip-baris" style="margin-top:6px">' +
+          opsPulangKp.map(function (o) {
+            return '<button type="button" class="chip-tombol" data-aksi="pulangDomisili:' + o.moda + '">' + o.ikon + ' ' + esc(o.label) + ' (' + (o.harga ? rupiahPendek(o.harga) : 'Gratis') + ')</button>';
+          }).join('') + '</div></div></div>';
+      }
       if (st) {
         var titipTot = (st.titipanTersedia || 0) * (tj.tarifTitipan || 30000);
         h += '<div class="kartu-item" style="margin-bottom:8px"><div><b>🎫 Manifest: ' + st.jml.total + '/' + sp.totalKursi + ' Kursi (' + st.jml.persen + '%)</b>' +
@@ -5503,12 +5525,27 @@
             '<div class="ki-aksi"><button type="button" class="chip-tombol" data-aksi="petaIndoCam:pel|' + pl.id + '">Lihat di Peta</button></div></div>';
         }).join('') + '</div>';
     }
-    var kotaAktP = (window.KK_KAPAL && window.KK_KAPAL.statusTinggal && window.KK_KAPAL.statusTinggal(S)) ? window.KK_KAPAL.statusTinggal(S).kabId : (S.kota || 'pontianak');
+    var kotaAktP = kotaAktifSekarang();
+    var htmlPulangPeta = '';
+    if (kotaAktP && kotaAktP !== S.kota && DIRI && DIRI.opsiTiketAntarKota) {
+      var opsPulPeta = DIRI.opsiTiketAntarKota(S, kotaAktP, S.kota);
+      if (opsPulPeta.length) {
+        htmlPulangPeta = '<div class="kartu-item" style="margin-bottom:8px;border:1.5px solid #16a34a;background:rgba(22,163,74,.07)"><div>' +
+          '<div class="ki-top"><span class="ki-tag milik">🏠 Pulang ke Domisili</span><span class="ki-tag">Tarif ' + opsPulPeta[0].tahun + '</span></div>' +
+          '<b>' + esc(RUTE && RUTE.nama ? RUTE.nama(kotaAktP) : kotaAktP) + ' → ' + esc(RUTE && RUTE.nama ? RUTE.nama(S.kota) : S.kota) + '</b>' +
+          '<small>Pilih transportasi untuk pulang ke rumah domisili (tarif asli tahun 2020 & bertahap naik tiap tahun):</small>' +
+          '<div class="chip-baris" style="margin-top:6px">' +
+          opsPulPeta.map(function (o) {
+            return '<button type="button" class="chip-tombol pilih" data-aksi="pulangDomisili:' + o.moda + '">' + o.ikon + ' ' + esc(o.label) + ' · ' + (o.harga ? rupiahPendek(o.harga) : 'Gratis') + '</button>';
+          }).join('') + '</div></div></div>';
+      }
+    }
     var motDiSini = !!(S.motor && (!S.motor.kotaLokasi || S.motor.kotaLokasi === kotaAktP));
     var mobDiSini = !!(S.mobil && (!S.mobil.kotaLokasi || S.mobil.kotaLokasi === kotaAktP));
     var nmKotaMot = (S.motor && S.motor.kotaLokasi && RUTE && RUTE.nama) ? RUTE.nama(S.motor.kotaLokasi) : (RUTE && RUTE.nama ? RUTE.nama(S.kota) : 'Domisili');
     var nmKotaMob = (S.mobil && S.mobil.kotaLokasi && RUTE && RUTE.nama) ? RUTE.nama(S.mobil.kotaLokasi) : (RUTE && RUTE.nama ? RUTE.nama(S.kota) : 'Domisili');
     var html = kepalaApp('🗺️ Peta & Pergi Bebas', esc(lok.desa || kotaIni().nama) + ' · ' + esc(lok.kecNama || '')) + pesanApp() + tabModePeta +
+      htmlPulangPeta +
       '<canvas id="peta-mini-cv" class="peta-canvas"></canvas>' +
       '<div class="cat-strip">' +
       ((window.KK_SG && window.KK_SG.diSingapura(S)) ? '<button type="button" class="' + (cara === 'mrt' ? 'pilih' : '') + '" data-aksi="petaCara:mrt">🚇 MRT/Bus (tarif SGD)</button>' : '') +
@@ -7760,6 +7797,50 @@
     else if (nama === 'toggleIkutKapal' && TEMAN && TEMAN.toggleIkutKapal) {
       var rTik = TEMAN.toggleIkutKapal(S, nilai);
       hasilAksi(rTik && rTik.ok ? true : rTik, rTik && rTik.teks);
+    }
+    else if (nama === 'pulangDomisili' && DIRI && DIRI.opsiTiketAntarKota) {
+      var kAsalPd = kotaAktifSekarang();
+      if (kAsalPd === S.kota) { hasilAksi(true, 'Kamu sudah berada di kota domisili.'); }
+      else {
+        var opPd = DIRI.opsiTiketAntarKota(S, kAsalPd, S.kota).filter(function (o) { return o.moda === nilai; })[0];
+        if (!opPd) { hasilAksi('Moda transportasi tidak tersedia untuk rute ini.'); }
+        else {
+          var byPd = opPd.harga <= 0 ? true : UANG.bayarPilihan(S, opPd.harga, 'Pulang ke ' + RUTE.nama(S.kota) + ' (' + opPd.label + ')', S._metodeBayar || 'bank');
+          if (byPd !== true && !S._metodeBayar && opPd.harga > 0) byPd = UANG.bayarPilihan(S, opPd.harga, 'Pulang ke ' + RUTE.nama(S.kota), 'dompet');
+          if (byPd !== true) { hasilAksi('Saldo belum cukup untuk tiket ' + opPd.label + ' (' + rupiah(opPd.harga) + ').'); }
+          else {
+            if (S.kapalExpress && S.kapalExpress.aktif) S.kapalExpress.pulangSementara = true;
+            if (S.ojek && S.ojek.lokasi) S.ojek.lokasi = null;
+            if (opPd.moda === 'mobil' && S.mobil) S.mobil.kotaLokasi = S.kota;
+            if (opPd.moda === 'motor' && S.motor) S.motor.kotaLokasi = S.kota;
+            S.diri.posisi = 'kos';
+            lompatWaktu(Math.min(480, opPd.menit || 90));
+            hasilAksi(true, opPd.ikon + ' Tiba di rumah domisili ' + RUTE.nama(S.kota) + ' naik ' + opPd.label + (opPd.harga ? ' (' + rupiah(opPd.harga) + ')' : '') + '.');
+          }
+        }
+      }
+    }
+    else if (nama === 'balikKeDinas' && DIRI && DIRI.opsiTiketAntarKota && S.kapalExpress && S.kapalExpress.aktif) {
+      var pelDinas = (window.KK_MARITIM && window.KK_MARITIM.PELABUHAN && window.KK_MARITIM.PELABUHAN[S.kapalExpress.pelabuhanDi || 'sukabangun']) || null;
+      var kDinas = pelDinas && pelDinas.kabId;
+      if (!kDinas) { hasilAksi('Pelabuhan dinas tidak ditemukan.'); }
+      else {
+        var opBd = DIRI.opsiTiketAntarKota(S, S.kota, kDinas).filter(function (o) { return o.moda === nilai; })[0];
+        if (!opBd) { hasilAksi('Moda transportasi tidak tersedia.'); }
+        else {
+          var byBd = opBd.harga <= 0 ? true : UANG.bayarPilihan(S, opBd.harga, 'Kembali ke Kota Dinas ' + RUTE.nama(kDinas) + ' (' + opBd.label + ')', S._metodeBayar || 'bank');
+          if (byBd !== true && !S._metodeBayar && opBd.harga > 0) byBd = UANG.bayarPilihan(S, opBd.harga, 'Kembali ke ' + RUTE.nama(kDinas), 'dompet');
+          if (byBd !== true) { hasilAksi('Saldo belum cukup untuk tiket ' + opBd.label + ' (' + rupiah(opBd.harga) + ').'); }
+          else {
+            S.kapalExpress.pulangSementara = false;
+            if (opBd.moda === 'mobil' && S.mobil) S.mobil.kotaLokasi = kDinas;
+            if (opBd.moda === 'motor' && S.motor) S.motor.kotaLokasi = kDinas;
+            S.diri.posisi = 'kos';
+            lompatWaktu(Math.min(480, opBd.menit || 90));
+            hasilAksi(true, opBd.ikon + ' Tiba kembali di kota dinas ' + RUTE.nama(kDinas) + ' naik ' + opBd.label + (opBd.harga ? ' (' + rupiah(opBd.harga) + ')' : '') + '.');
+          }
+        }
+      }
     }
     else if (nama === 'tmCari') { app.tmCari = nilai === 'reset' ? '' : ($('in-tm-cari') ? $('in-tm-cari').value : ''); app.pesan = ''; }
     else if (nama === 'spPeriode') { var psp = nilai.split('|'), rsp2 = TRAVEL.aturSupir(S, psp[0], { periode: psp[1] }); hasilAksi(rsp2 && rsp2.ok ? true : rsp2, rsp2 && rsp2.teks); }

@@ -6122,6 +6122,71 @@
     return (R && R.kota && R.kota[kotaId] && R.kota[kotaId].pulau) || '';
   }
   /* P288: Cek apakah anggota keluarga / pasangan benar-benar berada di depan muka (serumah & satu kota, NO teleport jarak jauh!) */
+  function faktorHargaTahun(S) {
+    var thn = (g.KK_KAL && g.KK_KAL.tgl) ? g.KK_KAL.tgl(S && S.hari ? S.hari : 18262).y : 2020;
+    return { thn: thn, faktor: Math.pow(1.045, Math.max(0, thn - 2020)) };
+  }
+  function _bulat5kD(n) { return Math.max(5000, Math.round(n / 5000) * 5000); }
+  function opsiTiketAntarKota(S, asalKab, tujuanKab) {
+    if (!S || !asalKab || !tujuanKab || asalKab === tujuanKab) return [];
+    var R = g.KK_RUTE;
+    var j = (R && R.jalur) ? R.jalur(asalKab, tujuanKab) : null;
+    var km = (j && j.km) ? j.km : 320;
+    var adaLaut = !!(j && j.laut);
+    var pAs = _pulauKotaLdr(asalKab), pTj = _pulauKotaLdr(tujuanKab);
+    var bedaPulau = (pAs && pTj && pAs !== pTj);
+    var fh = faktorHargaTahun(S);
+    var out = [];
+    if (km >= 100 || bedaPulau) {
+      var basePsw = km < 300 ? 485000 : km < 700 ? 785000 : km < 1400 ? 1150000 : 1650000;
+      out.push({
+        moda: 'pesawat', ikon: '✈️', label: 'Pesawat Terbang',
+        harga: _bulat5kD(basePsw * fh.faktor), tahun: fh.thn,
+        menit: Math.max(45, Math.min(180, Math.round(km * 0.14))),
+        ket: 'Cepat lewat bandara · Tarif real ' + fh.thn
+      });
+    }
+    if (!bedaPulau && !adaLaut) {
+      var baseTrv = Math.max(95000, _bulat5kD(km * 650 + 45000));
+      out.push({
+        moda: 'travel', ikon: '🚐', label: 'Travel Antarkota',
+        harga: _bulat5kD(baseTrv * fh.faktor), tahun: fh.thn,
+        menit: Math.max(60, Math.min(600, Math.round((km / 65) * 60))),
+        ket: 'Antar-jemput darat (' + Math.round(km) + ' km)'
+      });
+      var baseBus = Math.max(65000, _bulat5kD(km * 420 + 25000));
+      out.push({
+        moda: 'bus', ikon: '🚌', label: 'Bus AKAP',
+        harga: _bulat5kD(baseBus * fh.faktor), tahun: fh.thn,
+        menit: Math.max(75, Math.min(720, Math.round((km / 55) * 60))),
+        ket: 'Ekonomi terminal (' + Math.round(km) + ' km)'
+      });
+    }
+    var adaPel = (R && R.kota && R.kota[asalKab] && R.kota[asalKab].tema === 'pelabuhan') || (R && R.kota && R.kota[tujuanKab] && R.kota[tujuanKab].tema === 'pelabuhan');
+    if (bedaPulau || adaLaut || adaPel || asalKab === 'pontianak' || tujuanKab === 'pontianak' || asalKab === 'ketapang' || tujuanKab === 'ketapang') {
+      var baseKpl = Math.max(120000, _bulat5kD(km * 450 + 75000));
+      out.push({
+        moda: 'kapal', ikon: '⛴️', label: 'Kapal Express / Feri',
+        harga: _bulat5kD(baseKpl * fh.faktor), tahun: fh.thn,
+        menit: Math.max(120, Math.min(960, Math.round((km / 40) * 60))),
+        ket: 'Jalur laut / sungai (' + Math.round(km) + ' km)'
+      });
+    }
+    if (!bedaPulau && !adaLaut) {
+      var mobDi = S.mobil && S.mobil.punya && (S.mobil.kotaLokasi || S.kota) === asalKab;
+      var motDi = S.motor && S.motor.punya && (S.motor.kotaLokasi || S.kota) === asalKab;
+      if (mobDi || motDi) {
+        out.push({
+          moda: mobDi ? 'mobil' : 'motor', ikon: mobDi ? '🚗' : '🏍️',
+          label: mobDi ? ('Bawa Mobil (' + S.mobil.nama + ')') : ('Bawa Motor (' + S.motor.nama + ')'),
+          harga: 0, tahun: fh.thn,
+          menit: Math.max(60, Math.min(540, Math.round((km / 62) * 60))),
+          ket: 'Kendaraan terparkir di kota ini'
+        });
+      }
+    }
+    return out;
+  }
   function kotaKeluarga(S, kl) {
     if (!S || !kl) return (S && S.kota) || 'pontianak';
     if (kl.ikutKapal && S.kapalExpress && S.kapalExpress.aktif) return kabDi(S) || S.kota || 'pontianak';
@@ -6806,7 +6871,7 @@
     beliPulsa: beliPulsa, beliKuota: beliKuota, toggleWifiRumah: toggleWifiRumah, infoStorageHp: infoStorageHp,
     beliGadget: beliGadget, pakaiHp: pakaiHp, nilaiJualGadget: nilaiJualGadget, jualGadget: jualGadget, instalApk: instalApk, hapusApk: hapusApk, mainGameHp: mainGameHp,
     adalahPasangan: adalahPasangan, adalahIpar: adalahIpar, adalahSerumah: adalahSerumah, daftarPasangan: daftarPasangan, pasanganAktif: pasanganAktif, labelPeran: labelPeran,
-    ajukanCerai: ajukanCerai, perbaikiHubunganCerai: perbaikiHubunganCerai, sewaPengacaraCerai: sewaPengacaraCerai, rujukPasangan: rujukPasangan, selesaikanCeraiResmi: selesaikanCeraiResmi, cekCeraiHarian: cekCeraiHarian, kotaKeluarga: kotaKeluarga, bisaKetemuKeluarga: bisaKetemuKeluarga, aturLdrPasangan: aturLdrPasangan, cekLdrHarian: cekLdrHarian, tuduhPasanganSelingkuh: tuduhPasanganSelingkuh,
+    ajukanCerai: ajukanCerai, perbaikiHubunganCerai: perbaikiHubunganCerai, sewaPengacaraCerai: sewaPengacaraCerai, rujukPasangan: rujukPasangan, selesaikanCeraiResmi: selesaikanCeraiResmi, cekCeraiHarian: cekCeraiHarian, kotaKeluarga: kotaKeluarga, opsiTiketAntarKota: opsiTiketAntarKota, bisaKetemuKeluarga: bisaKetemuKeluarga, aturLdrPasangan: aturLdrPasangan, cekLdrHarian: cekLdrHarian, tuduhPasanganSelingkuh: tuduhPasanganSelingkuh,
     infoKehamilan: infoKehamilan, ALASAN_IZIN_PEMAIN: ALASAN_IZIN_PEMAIN, cekIzinSesiAktif: cekIzinSesiAktif, pakaiIzinSesi: pakaiIzinSesi, bukaPertanyaanIzinHb: bukaPertanyaanIzinHb, putuskanIzinHb: putuskanIzinHb, mintaIzinHbGrup: mintaIzinHbGrup, KARIR_USUL_ISTRI: KARIR_USUL_ISTRI, ajukanUsulKerjaIstri: ajukanUsulKerjaIstri, responUsulKerjaIstri: responUsulKerjaIstri, putusKontrakKerjaIstri: putusKontrakKerjaIstri, responGodaanSerumah: responGodaanSerumah, TUJUAN_JALAN_ISTRI: TUJUAN_JALAN_ISTRI, jalanBarengIstri: jalanBarengIstri,
     kunjungiAnakTerpisah: kunjungiAnakTerpisah, bayarNafkahAnak: bayarNafkahAnak, jalankanHukumanPenjara: jalankanHukumanPenjara,
     bayarNafkah: bayarNafkah, sisaHariNafkah: sisaHariNafkah, bayarCicilanHadiah: bayarCicilanHadiah, bayarKebutuhanKeluarga: bayarKebutuhanKeluarga, JALAN_KELUARGA: JALAN_KELUARGA, jalanKeluarga: jalanKeluarga, KATALOG_HADIAH: KATALOG_HADIAH, belikanHadiah: belikanHadiah, pinjamPasangan: pinjamPasangan, bayarUtangPasangan: bayarUtangPasangan, mintaBantuanPasangan: mintaBantuanPasangan, aturAktivitasKeluarga: aturAktivitasKeluarga, PENGINAPAN_LUAR: PENGINAPAN_LUAR, menginapLuar: menginapLuar,
