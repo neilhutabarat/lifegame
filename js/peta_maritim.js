@@ -137,7 +137,7 @@
       tujuan: 'tgpriok',
       syaratTrip: 40, /* P307: terbuka setelah 40 trip di rute Ketapang–Pontianak */
       tahunMinimal: 2,
-      gajiPerTrip: 7500000, /* P307: rute jauh Pontianak–Tanjung Priok, digaji PER TRIP (tidak PP): ±Rp30 jt/bulan */
+      gajiPerTrip: 2200000, /* P308: kapal & nahkoda sama (±Rp22 jt/bulan), digaji PER TRIP (tidak PP): ±10 trip/bulan (layar 18 jam + sandar/istirahat awak) = Rp2,2 jt/trip */
       jadwalJam: 7 * 60, /* 07.00 WIB */
       durasiTargetJam: 18.0,
       jarakPantaiKm: '10–60 km (Selat Karimata & Laut Jawa)',
