@@ -316,27 +316,23 @@
     return { ok: true, teks: '🕒 Jadwal tersimpan: ' + hari.map(function (d) { return NM[d]; }).join('·') + ' — ' + f(o) + ' ' + asalN + ' → ' + tujN + ', ' + f(b) + ' ' + tujN + ' → ' + asalN + '. Boarding dibuka 90 menit sebelumnya.' };
   }
   function ketLibur(S) { var d = _tgl((S && S.hari) || 18500).dow; return alasanLiburPelayaran(S) || ((d === 0 || d === 6) ? 'Sabtu/Minggu' : 'Di luar hari jadwal'); }
-  /* P309: jadwal bebas per rute — hari operasi (0=Min..6=Sab) & jam berangkat/balik 00.00–23.59 */
+  /* P321: Jadwal resmi per rute (Senin–Jumat, tanpa override jadwal manual lama yang bisa menyangkut di save!) */
   function jadwalRute(K, rt) {
     var id = (K && K.ruteId) || 'sukabangun_senghi';
     var r1 = (id === 'sukabangun_senghi');
-    var def = r1 ? { hari: [1, 2, 3, 4, 5], out: K && K.jamBerangkat || 480, balik: K && K.jamBalik || 960 }
-                 : { hari: [1, 2, 3, 4, 5], out: (rt && rt.jadwalJam) || 420, balik: (rt && rt.jadwalJam) || 420 };
-    var u = (K && K.jadwalRute && K.jadwalRute[id]) || null;
-    if (!u) return def;
-    return {
-      hari: (u.hari && u.hari.length) ? u.hari.slice() : def.hari,
-      out: typeof u.out === 'number' ? u.out : def.out,
-      balik: typeof u.balik === 'number' ? u.balik : def.balik
-    };
+    return r1
+      ? { hari: [1, 2, 3, 4, 5], out: 480, balik: 960 }
+      : { hari: [1, 2, 3, 4, 5], out: (rt && rt.jadwalJam) || 420, balik: (rt && rt.jadwalJam) || 420 };
   }
   function isHariMinggu(S) {
     var h = (S && S.hari) || 18500;
     if (masaMaintenance(S)) return true;
     var dw = _tgl(h).dow, K = S && S.kapalExpress, M = g.KK_MARITIM;
     var rt = K && M && M.RUTE_LAUT && M.RUTE_LAUT[K.ruteId || 'sukabangun_senghi'];
+    /* P321: Jika sedang di pelabuhan transit tengah koridor (Jakarta/Surabaya/Makassar), tetap boleh lanjutkan pelayaran walau kena akhir pekan! */
+    if (rt && rt.etape && rt.etape.length && K && (K.etapeIdx || 0) > 0) return false;
     var J = jadwalRute(K, rt);
-    if (J.hari.indexOf(dw) < 0) return true; /* di luar hari jadwal yang kamu atur */
+    if (J.hari.indexOf(dw) < 0) return true;
     return !!alasanLiburPelayaran(S);
   }
 
@@ -403,7 +399,16 @@
       };
     } else {
       var K = S.kapalExpress;
+      if (K.jadwalRute) delete K.jadwalRute; /* P321: bersihkan sisa jadwal manual lama dari save */
       if (typeof K.cutiSaldo !== 'number') K.cutiSaldo = 2;
+      if (K.aktif && !K.trip && K.ruteId === 'pontianak_bali_transit' && g.KK_MARITIM && g.KK_MARITIM.RUTE_LAUT && g.KK_MARITIM.RUTE_LAUT.pontianak_bali_transit) {
+        var rtSync = g.KK_MARITIM.RUTE_LAUT.pontianak_bali_transit;
+        var urSync = (K.arahTransit === 'balik') ? rtSync.transitPelabuhan.slice().reverse() : rtSync.transitPelabuhan.slice();
+        var idxSync = urSync.indexOf(K.pelabuhanDi);
+        if (idxSync >= 0 && idxSync < rtSync.etape.length && idxSync !== K.etapeIdx) {
+          K.etapeIdx = idxSync;
+        }
+      }
       if (typeof K.cutiTahun !== 'number') K.cutiTahun = tNow.y;
       if (typeof K.hariCuti !== 'number') K.hariCuti = -1;
       if (typeof K.klaimSehatSisa !== 'number') K.klaimSehatSisa = TUNJANGAN.klaimSehatThn;
@@ -585,7 +590,7 @@
     var est3 = M.estimasiPelayaran(K.ruteId, balik, S.hari || 18500, 3, 13, etIdx);
     var est4 = M.estimasiPelayaran(K.ruteId, balik, S.hari || 18500, 4, 13, etIdx);
     var Jd = jadwalRute(K, rt);
-    var jamBrg = (isTransit && !(K.jadwalRute && K.jadwalRute[K.ruteId]) && etInfo) ? etInfo.jamBerangkat : (balik ? Jd.balik : Jd.out);
+    var jamBrg = (isTransit && etInfo) ? etInfo.jamBerangkat : (balik ? Jd.balik : Jd.out);
     var jamTibaMenit = jamBrg + (est ? est.totalMenit : 330);
     function fmtJam(mn) {
       var m2 = ((Math.round(mn) % 1440) + 1440) % 1440;
@@ -649,7 +654,8 @@
     if (jd.sudahTripHariIni) {
       return '📅 Jadwal trip hari ini sudah selesai! Hari kerja berikutnya (Senin–Jumat) pukul ' + jd.jamBerangkatTeks + ' WIB giliran berangkat dari ' + jd.asal.nama + ' → ' + jd.tujuan.nama + '.';
     }
-    if (typeof S.menit === 'number' && jd.jamBerangkatMenit && S.menit < jd.jamBerangkatMenit - 90) {
+    var mNowB = typeof S.menit === 'number' ? (((Math.floor(S.menit) % 1440) + 1440) % 1440) : 480;
+    if (jd.jamBerangkatMenit && mNowB < jd.jamBerangkatMenit - 90) {
       var mb = jd.jamBerangkatMenit - 90;
       return '⏳ Boarding ' + jd.asal.nama + ' → ' + jd.tujuan.nama + ' dibuka pukul ' + ('0' + Math.floor(mb / 60)).slice(-2) + ':' + ('0' + (mb % 60)).slice(-2) + ' (berangkat ' + jd.jamBerangkatTeks + ').';
     }
@@ -713,7 +719,8 @@
     var cw = M ? M.kondisiLautHari(S.hari || 18500, st.ruteId) : { gelombangM: 0.9, anginKmh: 14, statusBmkg: 'AMAN', bolehBerlayar: true };
     st.cuaca = cw;
     var noSib = 'SIB-' + String((S.hari || 18500) % 10000) + '-' + (st.asalId.slice(0, 3).toUpperCase());
-    if (!cw.bolehBerlayar) {
+    var batasGelTolak = (sp.seri === 3) ? 3.4 : 2.8;
+    if ((cw.gelombangM || 0) >= batasGelTolak) {
       st.sib = { nomor: noSib, terbit: false, ditunda: true, alasan: 'Gelombang ekstrem ' + cw.gelombangM + 'm! Syahbandar menunda keberangkatan demi keselamatan.' };
       st.siapBerlayar = false;
       return {
@@ -975,7 +982,7 @@
     var diRumahDinas = !!(stT && stT.mode === 'rumah_dinas');
     var diKotaRumah = (jd.asal && jd.asal.kabId === S.kota);
     var pakaiGojek = !diKotaRumah && !diKabinKapal;
-    var mNow = typeof S.menit === 'number' ? S.menit : 480;
+    var mNow = typeof S.menit === 'number' ? (((Math.floor(S.menit) % 1440) + 1440) % 1440) : 480;
     var jdwBrg = jd.jamBerangkatMenit || 480;
     var waktunyaBoarding = mNow >= (jdwBrg - 90);
     var etTag = jd.isTransit ? (' (Etape ' + (jd.etapeIdx + 1) + '/' + jd.totalEtape + ' · ' + jd.jamBerangkatTeks + ')') : (' (' + jd.jamBerangkatTeks + ')');

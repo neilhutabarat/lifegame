@@ -8131,7 +8131,13 @@
         if (rKp && rKp.ok) { app.jdwHari = null; app.jdwOut = null; app.jdwBalik = null; }
       }
       else if (kpCmd === 'rute') rKp = window.KK_KAPAL.pilihRuteTugas(S, kpArg);
-      else if (kpCmd === 'boarding') rKp = window.KK_KAPAL.mulaiStandbyBoarding(S);
+      else if (kpCmd === 'boarding') {
+        rKp = window.KK_KAPAL.mulaiStandbyBoarding(S);
+        if (rKp && rKp.ok) {
+          if (S.diri) S.diri.posisi = 'luar';
+          perbaruiAksi(); panelKapal(true); perbaruiHUD(true); cekIbadahDanHariRaya();
+        }
+      }
       else if (kpCmd === 'sib') rKp = window.KK_KAPAL.urusSyahbandar(S);
       else if (kpCmd === 'berlayar') {
         rKp = window.KK_KAPAL.mulaiBerlayar(S);
