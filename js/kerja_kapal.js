@@ -61,12 +61,16 @@
     S.uang.dompet = (S.uang.dompet || 0) + n;
   }
 
+  /* P297: kapal maintenance — belum ada keberangkatan sebelum 27 Jan 2020 */
+  function masaMaintenance(S) {
+    var mulai = (g.KK_KAL && g.KK_KAL.dn) ? g.KK_KAL.dn(2020, 1, 27) : 18288;
+    return ((S && S.hari) || 18500) < mulai;
+  }
   function isHariMinggu(S) {
     var h = (S && S.hari) || 18500;
+    if (masaMaintenance(S)) return true;
     var dw = _tgl(h).dow;
-    /* P296: Senin–Jumat berlaku mulai 27 Jan 2020; sebelumnya Senin–Sabtu (Minggu libur) */
-    var mulai = (g.KK_KAL && g.KK_KAL.dn) ? g.KK_KAL.dn(2020, 1, 27) : 18288;
-    return h >= mulai ? (dw === 0 || dw === 6) : dw === 0;
+    return dw === 0 || dw === 6; /* Senin–Jumat kerja; Sabtu & Minggu libur */
   }
 
   function pangkatDariTrip(nTrip) {
@@ -85,6 +89,8 @@
       S.kapalExpress.migP296 = true;
       if (!S.kapalExpress.trip) { S.kapalExpress.pelabuhanDi = 'sukabangun'; S.kapalExpress.standby = null; }
     }
+    /* P297: standby/boarding yang sudah terlanjur dibuka sebelum 27 Jan dibatalkan (kapal maintenance) */
+    if (S.kapalExpress && !S.kapalExpress.trip && S.kapalExpress.standby && masaMaintenance(S)) S.kapalExpress.standby = null;
     if (!S.kapalExpress) {
       S.kapalExpress = {
         aktif: false,
@@ -177,6 +183,7 @@
     var K = siapkan(S);
     if (!K.aktif) return 'Lamar jadi Nahkoda dulu.';
     if (K.trip) return 'Tidak bisa ambil cuti saat kapal sedang berlayar.';
+    if (masaMaintenance(S)) return 'Kapal masih maintenance — belum ada keberangkatan sampai 27 Januari 2020, tidak perlu pakai cuti!';
     if (isHariMinggu(S)) return 'Sabtu & Minggu memang jadwal LIBUR resmi & maintenance kapal perusahaan — tidak perlu pakai cuti!';
     if (K.hariCuti === (S.hari || 0)) return 'Kamu sudah mengambil cuti hari ini.';
     if (K.hariTripTerakhir === (S.hari || 0)) return 'Trip hari ini sudah selesai dikerjakan.';
@@ -319,6 +326,7 @@
     if (K.trip) return 'Kapal sedang berlayar.';
     var jd = infoJadwalHariIni(S);
     if (!jd) return 'Jadwal rute tidak tersedia.';
+    if (masaMaintenance(S)) return '🛠️ Kapal sedang maintenance besar oleh tim teknisi perusahaan. Belum ada keberangkatan — kapal mulai berlayar kembali Senin, 27 Januari 2020 pukul 08:00 WIB dari Ketapang.';
     if (jd.isMinggu) {
       return '🛠️ Hari LIBUR (Sabtu/Minggu)! Kapal sedang menjalani maintenance mingguan rutin oleh tim teknisi perusahaan. Jadwal layar kembali Senin pukul 08:00 WIB.';
     }
@@ -460,7 +468,9 @@
 
     var jd = infoJadwalHariIni(S);
     if (jd) {
-      if (jd.isMinggu) {
+      if (masaMaintenance(S)) {
+        kabar.push('🛠️ Kapal Nahkoda Express masih maintenance besar. Belum ada keberangkatan — mulai berlayar Senin, 27 Januari 2020 pukul 08:00 dari Ketapang.');
+      } else if (jd.isMinggu) {
         kabar.push('🛠️ Hari LIBUR (Sabtu/Minggu) Nahkoda Express! Kapal sedang menjalani maintenance mingguan oleh tim teknisi perusahaan.');
       } else {
         kabar.push('⚓ Jadwal Nahkoda Express hari ini (' + jd.jamBerangkatTeks + ' WIB): ' + jd.asal.nama + ' → ' + jd.tujuan.nama + ' (Est. ' + (jd.estimasi2Mesin ? jd.estimasi2Mesin.jamTeks : '5j 30m') + ', BMKG: ' + (jd.estimasi2Mesin ? jd.estimasi2Mesin.cuaca.statusBmkg : 'Aman') + ').');
@@ -485,6 +495,7 @@
     var K = siapkan(S), M = g.KK_MARITIM;
     if (!K.aktif) return 'Lamar jadi Nahkoda dulu.';
     if (K.trip) return 'Kapal sudah sedang berlayar.';
+    if (masaMaintenance(S)) return 'Kapal masih maintenance — mulai berlayar 27 Januari 2020.';
     if (isHariMinggu(S)) return 'Hari LIBUR (Sabtu/Minggu)! Kapal sedang maintenance oleh tim perusahaan.';
     if (K.hariCuti === (S.hari || 0)) return 'Kamu sedang mengambil cuti hari ini.';
     if (!K.standby || !K.standby.siapBerlayar) return 'Selesaikan Boarding & urus Surat Izin Berlayar (SIB) di Syahbandar dulu.';
@@ -1056,6 +1067,7 @@
     TUNJANGAN: TUNJANGAN,
     pangkatDariTrip: pangkatDariTrip,
     isHariMinggu: isHariMinggu,
+    masaMaintenance: masaMaintenance,
     siapkan: siapkan,
     aktif: aktif,
     lamarNahkoda: lamarNahkoda,
