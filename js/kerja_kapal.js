@@ -96,32 +96,52 @@
     });
     return n0;
   }
-  /* P307: pemain menentukan sendiri jam berangkat (Ketapang→Pontianak) & jam balik (Pontianak→Ketapang) */
-  function aturJadwal(S, jamOut, jamBalik) {
+  /* P309: atur jadwal bebas rute yang sedang dipegang: opsi = {hari:[0..6], out:menit, balik:menit} */
+  function aturJadwal(S, opsi) {
     var K = S && S.kapalExpress;
     if (!K || !K.aktif) return 'Lamar jadi Nahkoda dulu.';
     if (K.trip) return 'Tidak bisa ubah jadwal saat sedang berlayar.';
     if (K.standby) return 'Tidak bisa ubah jadwal saat boarding sudah dibuka. Selesaikan dulu pelayaran hari ini.';
-    if (K.ruteId && K.ruteId !== 'sukabangun_senghi') return 'Jadwal bebas hanya untuk rute Ketapang ↔ Pontianak.';
-    var o = jamOut != null ? Math.round(jamOut) : (K.jamBerangkat || 480);
-    if (o < 300 || o > 540) return 'Jam berangkat dari Ketapang harus antara 05.00 – 09.00.';
-    var b = jamBalik != null ? Math.round(jamBalik) : (K.jamBalik || 960);
-    var minB = Math.ceil((o + 450) / 60) * 60; /* pelayaran ±6,5 jam + 1 jam bongkar muat */
-    if (jamBalik != null && b < minB) return 'Jam balik dari Pontianak minimal ' + ('0' + Math.floor(minB / 60)).slice(-2) + '.00 (pelayaran 6,5 jam + bongkar muat).';
-    if (b < minB) b = minB;
-    if (b > 1020) return 'Jam balik dari Pontianak paling lambat 17.00 agar tiba di Ketapang sebelum tengah malam.';
-    K.jamBerangkat = o; K.jamBalik = b;
+    var id = K.ruteId || 'sukabangun_senghi';
+    var M = g.KK_MARITIM, rt = M && M.RUTE_LAUT && M.RUTE_LAUT[id];
+    var cur = jadwalRute(K, rt);
+    var hari = (opsi && opsi.hari) ? opsi.hari.map(Number).filter(function (d, ix, a) { return d >= 0 && d <= 6 && a.indexOf(d) === ix; }).sort() : cur.hari;
+    if (!hari.length) return 'Pilih minimal satu hari berlayar.';
+    var o = (opsi && opsi.out != null) ? Math.round(opsi.out) : cur.out;
+    var b = (opsi && opsi.balik != null) ? Math.round(opsi.balik) : cur.balik;
+    if (!(o >= 0 && o <= 1439) || !(b >= 0 && b <= 1439)) return 'Jam harus antara 00.00 – 23.59.';
+    if (!K.jadwalRute) K.jadwalRute = {};
+    K.jadwalRute[id] = { hari: hari, out: o, balik: b };
+    var NM = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
     function f(m) { return ('0' + Math.floor(m / 60)).slice(-2) + '.' + ('0' + (m % 60)).slice(-2); }
-    return { ok: true, teks: '🕒 Jadwal baru: ' + f(o) + ' Ketapang → Pontianak, ' + f(b) + ' Pontianak → Ketapang. Boarding dibuka 90 menit sebelumnya.' };
+    var asalN = rt ? (M.PELABUHAN[rt.asal].kota) : 'Ketapang', tujN = rt ? (M.PELABUHAN[rt.tujuan].kota) : 'Pontianak';
+    return { ok: true, teks: '🕒 Jadwal tersimpan: ' + hari.map(function (d) { return NM[d]; }).join('·') + ' — ' + f(o) + ' ' + asalN + ' → ' + tujN + ', ' + f(b) + ' ' + tujN + ' → ' + asalN + '. Boarding dibuka 90 menit sebelumnya.' };
   }
-  function ketLibur(S) { return alasanLiburPelayaran(S) || 'Sabtu/Minggu'; }
+  function ketLibur(S) { var d = _tgl((S && S.hari) || 18500).dow; return alasanLiburPelayaran(S) || ((d === 0 || d === 6) ? 'Sabtu/Minggu' : 'Di luar hari jadwal'); }
+  /* P309: jadwal bebas per rute — hari operasi (0=Min..6=Sab) & jam berangkat/balik 00.00–23.59 */
+  function jadwalRute(K, rt) {
+    var id = (K && K.ruteId) || 'sukabangun_senghi';
+    var r1 = (id === 'sukabangun_senghi');
+    var def = r1 ? { hari: [1, 2, 3, 4, 5], out: K && K.jamBerangkat || 480, balik: K && K.jamBalik || 960 }
+                 : { hari: [1, 2, 3, 4, 5], out: (rt && rt.jadwalJam) || 420, balik: (rt && rt.jadwalJam) || 420 };
+    var u = (K && K.jadwalRute && K.jadwalRute[id]) || null;
+    if (!u) return def;
+    return {
+      hari: (u.hari && u.hari.length) ? u.hari.slice() : def.hari,
+      out: typeof u.out === 'number' ? u.out : def.out,
+      balik: typeof u.balik === 'number' ? u.balik : def.balik
+    };
+  }
   function isHariMinggu(S) {
     var h = (S && S.hari) || 18500;
     if (masaMaintenance(S)) return true;
-    var dw = _tgl(h).dow;
-    if (dw === 0 || dw === 6) return true; /* Senin–Jumat kerja; Sabtu & Minggu libur */
+    var dw = _tgl(h).dow, K = S && S.kapalExpress, M = g.KK_MARITIM;
+    var rt = K && M && M.RUTE_LAUT && M.RUTE_LAUT[K.ruteId || 'sukabangun_senghi'];
+    var J = jadwalRute(K, rt);
+    if (J.hari.indexOf(dw) < 0) return true; /* di luar hari jadwal yang kamu atur */
     return !!alasanLiburPelayaran(S);
   }
+
 
   function pangkatDariTrip(nTrip) {
     var cur = PANGKAT[0];
@@ -138,6 +158,11 @@
     if (S.kapalExpress && S.kapalExpress.aktif && !S.kapalExpress.migP296) {
       S.kapalExpress.migP296 = true;
       if (!S.kapalExpress.trip) { S.kapalExpress.pelabuhanDi = 'sukabangun'; S.kapalExpress.standby = null; }
+    }
+    /* P309: save yang kapalnya tertarik pulang ke Pontianak saat rute Priok — kembalikan ke Tanjung Priok (posisi terakhir pelayaran) */
+    if (S.kapalExpress && S.kapalExpress.ruteId === 'senghi_tgpriok' && !S.kapalExpress.migP309) {
+      S.kapalExpress.migP309 = true;
+      if (!S.kapalExpress.trip && S.kapalExpress.pelabuhanDi !== 'tgpriok' && (S.kapalExpress.totalTrip || 0) > 0 && S.kapalExpress.pelabuhanDi === 'sukabangun') S.kapalExpress.pelabuhanDi = 'tgpriok';
     }
     /* P297: standby/boarding yang sudah terlanjur dibuka sebelum 27 Jan dibatalkan (kapal maintenance) */
     if (S.kapalExpress && !S.kapalExpress.trip && S.kapalExpress.standby && masaMaintenance(S)) S.kapalExpress.standby = null;
@@ -333,7 +358,7 @@
     var est = M.estimasiPelayaran(K.ruteId, balik, S.hari || 18500, 2, 13);
     var est4 = M.estimasiPelayaran(K.ruteId, balik, S.hari || 18500, 4, 13);
     var jamBrg = rt.jadwalJam || 480; /* 08.00 WIB */
-    if (K.ruteId === 'sukabangun_senghi') jamBrg = balik ? (K.jamBalik || 16 * 60) : (K.jamBerangkat || 8 * 60); /* P295: bawaan 08.00 Ketapang→Pontianak, 16.00 Pontianak→Ketapang (PP); P307: bisa diatur pemain */
+    var Jd = jadwalRute(K, rt); jamBrg = balik ? Jd.balik : Jd.out; /* P309: jadwal bebas */
     var jamTibaMenit = jamBrg + (est ? est.totalMenit : 330);
     function fmtJam(mn) {
       var m2 = ((Math.round(mn) % 1440) + 1440) % 1440;
@@ -475,7 +500,7 @@
     if (K.standby && K.standby.hari !== nBaru) K.standby = null;
     var tB = _tgl(nBaru);
     /* P296: tiap pagi kapal & nahkoda mulai dari Ketapang (pulang ke rumah) agar jadwal 08.00 Ketapang→Pontianak */
-    if (!K.trip) { K.pelabuhanDi = 'sukabangun'; K.standby = null; }
+    if (!K.trip) { if (K.ruteId === 'sukabangun_senghi') K.pelabuhanDi = 'sukabangun'; K.standby = null; } /* P309: rute Priok tetap PP, kapal tidak 'spawn' balik ke Pontianak */
 
     /* P297: kenaikan gaji 5–8% tiap pergantian tahun */
     if (K.gajiTahun == null) K.gajiTahun = K.cutiTahun || tB.y;
@@ -567,6 +592,7 @@
     var wp0 = det.waypoints[0];
     var titipanJml = st.titipanDiambil ? (st.titipanTersedia || 0) : 0;
     K.trip = {
+      hariBerangkat: S.hari || 18500,
       status: 'berlayar', /* berlayar | sandar */
       fase: 'lepas_tali', /* P288: lepas_tali (4s) -> kabin_ekonomi (5s) -> kabin_vip (5s) -> kabin_vvip (5s) -> berlayar */
       faseDetik: 4.0,
@@ -918,9 +944,10 @@
       K.totalTrip = (K.totalTrip || 0) + 1;
       K.totalGaji = (K.totalGaji || 0) + bersihBank + titipanRp;
       if (tr.titipanJml) K.totalTitipan = (K.totalTitipan || 0) + tr.titipanJml;
-      K.hariTripTerakhir = S.hari || 18500;
-      K.tripHariIni = (K.hariTripHitung === (S.hari || 18500) ? (K.tripHariIni || 0) : 0) + 1;
-      K.hariTripHitung = S.hari || 18500;
+      var hBrgTrip = tr.hariBerangkat || S.hari || 18500; /* P309: trip dihitung pada hari BERANGKAT (trip lewat tengah malam) */
+      K.hariTripTerakhir = hBrgTrip;
+      K.tripHariIni = (K.hariTripHitung === hBrgTrip ? (K.tripHariIni || 0) : 0) + 1;
+      K.hariTripHitung = hBrgTrip;
       K.pelabuhanDi = tr.tujuanId;
       K.rating = Math.min(5.0, Math.round(((K.rating || 4.8) + 0.02) * 100) / 100);
       tr.laporan = {
@@ -1136,6 +1163,7 @@
     alasanLiburPelayaran: alasanLiburPelayaran,
     ketLibur: ketLibur,
     aturJadwal: aturJadwal,
+    jadwalRute: jadwalRute,
     masaMaintenance: masaMaintenance,
     siapkan: siapkan,
     aktif: aktif,

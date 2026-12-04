@@ -3083,17 +3083,25 @@
       '<div class="stat-box"><small>Gaji per PP</small><b>' + rupiahPendek(jd ? jd.gajiTrip : 1000000) + '</b></div>' +
       '<div class="stat-box"><small>Posisi Dermaga</small><b>' + esc(jd ? jd.asal.kota : 'Ketapang') + '</b></div></div>';
 
-    /* P307: Atur jadwal keberangkatan sendiri (rute Ketapang ↔ Pontianak) */
-    if (!K.ruteId || K.ruteId === 'sukabangun_senghi') {
-      var jOut = Math.round((K.jamBerangkat || 480) / 60), jBal = Math.round((K.jamBalik || 960) / 60), jBalMin = Math.ceil(((K.jamBerangkat || 480) + 450) / 60);
-      h += '<div class="kartu-item" style="margin-bottom:8px"><div><b>🕒 Atur Jadwal Keberangkatan</b>' +
-        '<small>Sekarang: <b>' + ('0' + jOut).slice(-2) + '.00</b> Ketapang → Pontianak · <b>' + ('0' + jBal).slice(-2) + '.00</b> Pontianak → Ketapang (PP, boarding dibuka 90 menit sebelumnya)</small>' +
-        '<small style="margin-top:4px">Berangkat dari Ketapang:</small><div class="chip-baris">' +
-        [5, 6, 7, 8, 9].map(function (j) { return '<button type="button" class="chip-tombol' + (j === jOut ? ' pilih' : '') + '" data-aksi="kapalExpress:jadwalOut|' + j + '">' + ('0' + j).slice(-2) + '.00</button>'; }).join('') +
-        '</div><small style="margin-top:4px">Balik dari Pontianak:</small><div class="chip-baris">' +
-        [13, 14, 15, 16, 17].filter(function (j) { return j >= jBalMin; }).map(function (j) { return '<button type="button" class="chip-tombol' + (j === jBal ? ' pilih' : '') + '" data-aksi="kapalExpress:jadwalBalik|' + j + '">' + ('0' + j).slice(-2) + '.00</button>'; }).join('') +
-        '</div></div></div>';
-    }
+    /* P309: Atur jadwal bebas — hari Senin–Minggu & jam 00.00–23.59 (tiap rute punya jadwalnya sendiri) */
+    (function () {
+      var J = window.KK_KAPAL.jadwalRute(K, jd ? jd.rute : null);
+      var hariPil = app.jdwHari || J.hari;
+      var jo = typeof app.jdwOut === 'number' ? app.jdwOut : J.out, jb = typeof app.jdwBalik === 'number' ? app.jdwBalik : J.balik;
+      function hhmm(m) { return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
+      var NMH = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'], urut = [1, 2, 3, 4, 5, 6, 0];
+      var asK = jd ? jd.rute.asal : 'sukabangun', tjK = jd ? jd.rute.tujuan : 'senghi';
+      var PL = window.KK_MARITIM && window.KK_MARITIM.PELABUHAN || {};
+      var nAs = PL[asK] ? PL[asK].kota : 'Asal', nTj = PL[tjK] ? PL[tjK].kota : 'Tujuan';
+      h += '<div class="kartu-item" style="margin-bottom:8px"><div><b>🕒 Atur Jadwal Pelayaran</b>' +
+        '<small>' + esc(jd ? jd.rute.nama : '') + ' · boarding dibuka 90 menit sebelum berangkat</small>' +
+        '<small style="margin-top:4px">Hari berlayar:</small><div class="chip-baris">' +
+        urut.map(function (d) { return '<button type="button" class="chip-tombol' + (hariPil.indexOf(d) >= 0 ? ' pilih' : '') + '" data-aksi="kapalExpress:jadwalHari|' + d + '">' + NMH[d] + '</button>'; }).join('') +
+        '</div><div class="chip-baris" style="margin-top:6px;align-items:center">' +
+        '<label style="font-weight:800;font-size:12px">Berangkat ' + esc(nAs) + ' → ' + esc(nTj) + '<br><input id="jdw-out" type="time" value="' + hhmm(jo) + '" class="input-teks" style="margin-top:3px"></label>' +
+        '<label style="font-weight:800;font-size:12px">Berangkat ' + esc(nTj) + ' → ' + esc(nAs) + '<br><input id="jdw-balik" type="time" value="' + hhmm(jb) + '" class="input-teks" style="margin-top:3px"></label>' +
+        '</div><div class="chip-baris" style="margin-top:6px"><button type="button" class="chip-tombol pilih" data-aksi="kapalExpress:jadwalSimpan">💾 Simpan Jadwal</button></div></div></div>';
+    })();
 
     /* Kartu Tunjangan, Asuransi, JHT & Cuti (P286) */
     h += '<div class="kartu-item" style="margin-bottom:8px;border:1px solid #0f766e;background:rgba(15,118,110,.05)"><div>' +
@@ -7926,8 +7934,19 @@
       else if (kpCmd === 'klaimSehat') rKp = window.KK_KAPAL.klaimKesehatan(S);
       else if (kpCmd === 'titipan') rKp = window.KK_KAPAL.terimaTitipan(S);
       else if (kpCmd === 'mess') rKp = window.KK_KAPAL.istirahatMess(S);
-      else if (kpCmd === 'jadwalOut') rKp = window.KK_KAPAL.aturJadwal(S, (+kpArg) * 60, null);
-      else if (kpCmd === 'jadwalBalik') rKp = window.KK_KAPAL.aturJadwal(S, null, (+kpArg) * 60);
+      else if (kpCmd === 'jadwalHari') {
+        var jIn = function (id) { var el = document.getElementById(id); if (!el || !el.value) return null; var q = el.value.split(':'); return (+q[0]) * 60 + (+q[1]); };
+        var jo = jIn('jdw-out'), jb = jIn('jdw-balik'); if (jo != null) app.jdwOut = jo; if (jb != null) app.jdwBalik = jb;
+        var jh = app.jdwHari || window.KK_KAPAL.jadwalRute(S.kapalExpress, null).hari.slice(), dI = +kpArg, ix = jh.indexOf(dI);
+        if (ix >= 0) jh.splice(ix, 1); else jh.push(dI);
+        app.jdwHari = jh; rKp = { ok: true, teks: '' };
+      }
+      else if (kpCmd === 'jadwalSimpan') {
+        var jIn2 = function (id) { var el = document.getElementById(id); if (!el || !el.value) return null; var q = el.value.split(':'); return (+q[0]) * 60 + (+q[1]); };
+        var jo2 = jIn2('jdw-out'), jb2 = jIn2('jdw-balik');
+        rKp = window.KK_KAPAL.aturJadwal(S, { hari: app.jdwHari || null, out: jo2, balik: jb2 });
+        if (rKp && rKp.ok) { app.jdwHari = null; app.jdwOut = null; app.jdwBalik = null; }
+      }
       else if (kpCmd === 'rute') rKp = window.KK_KAPAL.pilihRuteTugas(S, kpArg);
       else if (kpCmd === 'boarding') rKp = window.KK_KAPAL.mulaiStandbyBoarding(S);
       else if (kpCmd === 'sib') rKp = window.KK_KAPAL.urusSyahbandar(S);
