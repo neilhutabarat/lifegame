@@ -743,8 +743,12 @@
   function terimaSgd(S, jmlSgd) { var e = siapkan(S); e.tabunganSgd = Math.round(((e.tabunganSgd || 0) + (+jmlSgd || 0)) * 100) / 100; return e.tabunganSgd; }
 
   /* ---------- 16c. Dompet MYR & BND (Malaysia / Brunei) — BND dipatok 1:1 dengan SGD, selisih beli/jual 1% ---------- */
-  var MATA_LN = { MYR: { kunci: 'tabunganMyr', simbol: 'RM', nama: 'Ringgit', kurs: 'kursMyr' }, BND: { kunci: 'tabunganBnd', simbol: 'B$', nama: 'Dolar Brunei', kurs: 'kursSgd' } };
-  function kursLn(S, mata) { var e = siapkan(S); return e[MATA_LN[mata].kurs] || (mata === 'MYR' ? 3860 : 12460); }
+  var MATA_LN = {
+    MYR: { kunci: 'tabunganMyr', simbol: 'RM', nama: 'Ringgit', kurs: 'kursMyr' },
+    BND: { kunci: 'tabunganBnd', simbol: 'B$', nama: 'Dolar Brunei', kurs: 'kursSgd' },
+    USD: { kunci: 'tabunganUsd', simbol: '$', nama: 'Dolar AS', kurs: 'kursUsd' }
+  };
+  function kursLn(S, mata) { var e = siapkan(S); return e[MATA_LN[mata].kurs] || (mata === 'MYR' ? 3860 : mata === 'USD' ? 14500 : 12460); }
   function transaksiLn(S, mata, aksi, jml) {
     var m = MATA_LN[mata]; if (!m) return 'Mata uang tidak dikenal.';
     var e = siapkan(S), kurs = kursLn(S, mata);

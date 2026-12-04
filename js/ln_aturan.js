@@ -8,7 +8,8 @@
   var BAN_HARI = 30;
   var NEGARA = {
     my: { id: 'my', nama: 'Malaysia', bendera: '🇲🇾', hari: 30, mata: 'MYR', simbol: 'RM', tarifKm: 0.30, tarifMin: 1.5 },
-    bn: { id: 'bn', nama: 'Brunei Darussalam', bendera: '🇧🇳', hari: 14, mata: 'BND', simbol: 'B$', tarifKm: 0.22, tarifMin: 1.0 }
+    bn: { id: 'bn', nama: 'Brunei Darussalam', bendera: '🇧🇳', hari: 14, mata: 'BND', simbol: 'B$', tarifKm: 0.22, tarifMin: 1.0 },
+    tl: { id: 'tl', nama: 'Timor-Leste', bendera: '🇹🇱', hari: 30, mata: 'USD', simbol: '$', tarifKm: 0.25, tarifMin: 1.0, voaUsd: 30 }
   };
   /* indo = sisi Indonesia {kab, kec}; luar = sisi asing; biayaRp = tiket feri/angkutan penyeberangan (nilai game) */
   var POS = [
@@ -18,20 +19,25 @@
     { id: 'badau', nama: 'PLBN Nanga Badau ↔ Lubok Antu', indo: ['kapuashulu', 'kh_badau'], luar: ['my_sriaman', 'my_sri_lubokantu'], neg: 'my', biayaRp: 0 },
     { id: 'nunukan', nama: 'Pelabuhan Nunukan ↔ Tawau (kapal)', indo: ['nunukan', 'nnk_kota'], luar: ['my_tawau', 'my_twu_tawau'], neg: 'my', biayaRp: 350000 },
     { id: 'tujoh', nama: 'Sungai Tujoh (Miri) ↔ Kuala Belait', luar: ['my_miri', 'my_mri_sibuti'], luar2: ['bn_belait', 'bn_bl_kbelait'], neg: 'my', neg2: 'bn', biayaRp: 0 },
-    { id: 'pandaruan', nama: 'Pandaruan (Limbang) ↔ Bangar (Temburong)', luar: ['my_limbang', 'my_lmb_limbang'], luar2: ['bn_temburong', 'bn_tb_bangar'], neg: 'my', neg2: 'bn', biayaRp: 0 }
+    { id: 'pandaruan', nama: 'Pandaruan (Limbang) ↔ Bangar (Temburong)', luar: ['my_limbang', 'my_lmb_limbang'], luar2: ['bn_temburong', 'bn_tb_bangar'], neg: 'my', neg2: 'bn', biayaRp: 0 },
+    { id: 'motaain', nama: 'PLBN Motaain (Belu) ↔ Batugade', indo: ['belu', 'blu_tasifetotimur'], luar: ['tl_bobonaro', 'tl_bb_balibo'], neg: 'tl', biayaRp: 0 },
+    { id: 'motamasin', nama: 'PLBN Motamasin (Malaka) ↔ Salele', indo: ['malaka', 'mlk_kobalimatimur'], luar: ['tl_covalima', 'tl_cv_tilomar'], neg: 'tl', biayaRp: 0 },
+    { id: 'wini', nama: 'PLBN Wini (TTU) ↔ Sakato (Oecusse)', indo: ['timortengahutara', 'ttu_insanautara'], luar: ['tl_oecusse', 'tl_oc_pantemacassar'], neg: 'tl', biayaRp: 0 }
   ];
 
   function siapkan(S) {
     if (!S) return null;
-    if (!S.ln) S.ln = { neg: 'id', masuk: -1, batas: -1, ban: { my: -1, bn: -1 } };
-    if (!S.ln.ban) S.ln.ban = { my: -1, bn: -1 };
-    g.KK_LN_AKSES = { my: S.ln.neg === 'my', bn: S.ln.neg === 'bn' };
+    if (!S.ln) S.ln = { neg: 'id', masuk: -1, batas: -1, ban: { my: -1, bn: -1, tl: -1 } };
+    if (!S.ln.ban) S.ln.ban = { my: -1, bn: -1, tl: -1 };
+    if (typeof S.ln.ban.tl !== 'number') S.ln.ban.tl = -1;
+    g.KK_LN_AKSES = { my: S.ln.neg === 'my', bn: S.ln.neg === 'bn', tl: S.ln.neg === 'tl' };
     return S.ln;
   }
   function negaraKab(kabId) {
     kabId = String(kabId || '');
     if (kabId.indexOf('my_') === 0) return 'my';
     if (kabId.indexOf('bn_') === 0) return 'bn';
+    if (kabId.indexOf('tl_') === 0) return 'tl';
     if (kabId.indexOf('sg_') === 0) return 'sg';
     return 'id';
   }
@@ -39,7 +45,7 @@
   function lokSekarang(S) { return (g.KK_OJEK && g.KK_OJEK.lokasiSekarang) ? g.KK_OJEK.lokasiSekarang(S) : null; }
   function diLN(S) { var l = S && S.ln; return !!(l && l.neg && l.neg !== 'id'); }
   function mataAktif(S) { var l = S && S.ln; return (l && NEGARA[l.neg]) ? NEGARA[l.neg].mata : null; }
-  function rumahDiLN(S) { var w = S.rumah && S.rumah.wilayah; return !!(w && w.kabId && /^(my|bn)_/.test(String(w.kabId))); }
+  function rumahDiLN(S) { var w = S.rumah && S.rumah.wilayah; return !!(w && w.kabId && /^(my|bn|tl)_/.test(String(w.kabId))); }
   function pindahKe(S, kab, kec) {
     if (g.KK_WILAYAH && S.ojek) { S.ojek.lokasi = g.KK_WILAYAH.titikAwal(kab, kec); if (S.diri) S.diri.posisi = 'kedai'; }
   }
@@ -76,7 +82,7 @@
     return null;
   }
   function bayarBus(S, km) { /* bus lokal dalam mata uang negara yang sedang dikunjungi */
-    var neg = S.ln && NEGARA[S.ln.neg]; if (!neg) return 'Bus lokal hanya di Malaysia/Brunei.';
+    var neg = S.ln && NEGARA[S.ln.neg]; if (!neg) return 'Bus lokal hanya di luar negeri (Malaysia/Brunei/Timor-Leste).';
     var tarif = Math.round(Math.max(neg.tarifMin, km * neg.tarifKm) * 100) / 100;
     var by = g.KK_EKO.bayarLn(S, neg.mata, tarif, 'Bus ' + km.toFixed(1) + ' km');
     return by === true ? tarif : by;
@@ -93,28 +99,42 @@
     }
     if (arah === 'masuk') {
       if (S.sg && S.sg.diSG) return 'Kamu masih di Singapura.';
+      var N = NEGARA[ke], ketVoa = '';
+      if (N.voaUsd > 0) {
+        var eUsd = g.KK_EKO && g.KK_EKO.siapkan ? g.KK_EKO.siapkan(S) : null;
+        if (eUsd && (eUsd.tabunganUsd || 0) >= N.voaUsd) {
+          eUsd.tabunganUsd = Math.round((eUsd.tabunganUsd - N.voaUsd) * 100) / 100;
+          ketVoa = ' Biaya Visa on Arrival $' + N.voaUsd + ' USD dipotong dari Dompet USD.';
+        } else {
+          var kursV = (g.KK_EKO && g.KK_EKO.kursLn) ? g.KK_EKO.kursLn(S, 'USD') : 14500;
+          var rpVoa = Math.round(N.voaUsd * kursV);
+          var byV = g.KK_UANG.bayarPilihan(S, rpVoa, 'Visa on Arrival ' + N.nama + ' ($' + N.voaUsd + ')', S._metodeBayar || 'bank');
+          if (byV !== true) return 'Butuh $' + N.voaUsd + ' USD (atau Rp' + rpVoa.toLocaleString('id-ID') + ') untuk Visa on Arrival ' + N.nama + '.';
+          ketVoa = ' Visa on Arrival $' + N.voaUsd + ' (Rp' + rpVoa.toLocaleString('id-ID') + ') terbayar.';
+        }
+      }
       pindahKe(S, p.luar[0], p.luar[1]);
-      var N = NEGARA[ke]; ln.neg = ke; ln.masuk = S.hari; ln.batas = S.hari + N.hari;
-      g.KK_LN_AKSES = { my: ke === 'my', bn: ke === 'bn' };
-      return { ok: true, menit: 90, teks: N.bendera + ' Lolos imigrasi ' + p.nama + '! Bebas visa WNI ' + N.hari + ' hari (sampai hari ke-' + ln.batas + '). Tukar rupiah ke ' + N.mata + ' di Layanan Warga → Valas untuk naik bus. Lewat batas = overstay → dideportasi.' };
+      ln.neg = ke; ln.masuk = S.hari; ln.batas = S.hari + N.hari;
+      g.KK_LN_AKSES = { my: ke === 'my', bn: ke === 'bn', tl: ke === 'tl' };
+      return { ok: true, menit: 90, teks: N.bendera + ' Lolos imigrasi ' + p.nama + '!' + ketVoa + ' Izin tinggal ' + N.hari + ' hari (sampai hari ke-' + ln.batas + '). Transaksi di ' + N.nama + ' memakai ' + N.mata + ' (' + N.simbol + ').' };
     }
     if (arah === 'pulang') {
       if (rumahDiLN(S)) return 'Rumah/basecamp kamu masih di luar negeri. Pindahkan domisili ke Indonesia dulu.';
       pindahKe(S, p.indo[0], p.indo[1]);
-      ln.neg = 'id'; ln.batas = -1; g.KK_LN_AKSES = { my: false, bn: false };
+      ln.neg = 'id'; ln.batas = -1; g.KK_LN_AKSES = { my: false, bn: false, tl: false };
       if (S.ojek) S.ojek.lokasi = g.KK_WILAYAH.titikAwal(p.indo[0], p.indo[1]);
       return { ok: true, menit: 90, teks: '🇮🇩 Kembali ke Indonesia lewat ' + p.nama + '. Pemilih wilayah luar negeri ditutup lagi.' };
     }
     var Nb = NEGARA[ke];
     pindahKe(S, (ke === p.neg ? p.luar : p.luar2)[0], (ke === p.neg ? p.luar : p.luar2)[1]);
     ln.neg = ke; ln.masuk = S.hari; ln.batas = S.hari + Nb.hari;
-    g.KK_LN_AKSES = { my: ke === 'my', bn: ke === 'bn' };
+    g.KK_LN_AKSES = { my: ke === 'my', bn: ke === 'bn', tl: ke === 'tl' };
     return { ok: true, menit: 60, teks: Nb.bendera + ' Masuk ' + Nb.nama + ' lewat ' + p.nama + '. Bebas visa ' + Nb.hari + ' hari (sampai hari ke-' + ln.batas + ').' };
   }
   function deportasi(S, sebab, hariIni) {
     var ln = S.ln, neg = ln.neg, N = NEGARA[neg];
     ln.ban[neg] = (hariIni != null ? hariIni : (S.hari || 0)) + BAN_HARI;
-    ln.neg = 'id'; ln.batas = -1; g.KK_LN_AKSES = { my: false, bn: false };
+    ln.neg = 'id'; ln.batas = -1; g.KK_LN_AKSES = { my: false, bn: false, tl: false };
     if (S.rumah) delete S.rumah.wilayah;
     if (S.ojek) { S.ojek.lokasi = null; S.ojek.online = false; }
     return '🚨 DIDEPORTASI dari ' + N.nama + ' (' + sebab + '). Dilarang masuk ' + BAN_HARI + ' hari. Kamu dipulangkan ke kota asal di Indonesia.';
