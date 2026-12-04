@@ -62,7 +62,11 @@
   }
 
   function isHariMinggu(S) {
-    var dw = _tgl((S && S.hari) || 18500).dow; return dw === 0 || dw === 6; /* P295: kerja Senin–Jumat, Sabtu & Minggu libur */
+    var h = (S && S.hari) || 18500;
+    var dw = _tgl(h).dow;
+    /* P296: Senin–Jumat berlaku mulai 27 Jan 2020; sebelumnya Senin–Sabtu (Minggu libur) */
+    var mulai = (g.KK_KAL && g.KK_KAL.dn) ? g.KK_KAL.dn(2020, 1, 27) : 18288;
+    return h >= mulai ? (dw === 0 || dw === 6) : dw === 0;
   }
 
   function pangkatDariTrip(nTrip) {
@@ -76,6 +80,11 @@
   function siapkan(S) {
     if (!S) return null;
     var tNow = _tgl(S.hari || 18500);
+    /* P296: migrasi sekali — save yang tersangkut di mess Pontianak dikembalikan ke rumah Ketapang */
+    if (S.kapalExpress && S.kapalExpress.aktif && !S.kapalExpress.migP296) {
+      S.kapalExpress.migP296 = true;
+      if (!S.kapalExpress.trip) { S.kapalExpress.pelabuhanDi = 'sukabangun'; S.kapalExpress.standby = null; }
+    }
     if (!S.kapalExpress) {
       S.kapalExpress = {
         aktif: false,
@@ -407,6 +416,8 @@
     var K = siapkan(S);
     if (K.standby && K.standby.hari !== nBaru) K.standby = null;
     var tB = _tgl(nBaru);
+    /* P296: tiap pagi kapal & nahkoda mulai dari Ketapang (pulang ke rumah) agar jadwal 08.00 Ketapang→Pontianak */
+    if (!K.trip) { K.pelabuhanDi = 'sukabangun'; K.standby = null; }
 
     /* Pergantian Tahun (1 Januari): hanguskan sisa cuti tahun lalu, reset plafon kesehatan & cairkan uang tempat tinggal Rp15jt! */
     if (tB.y !== K.cutiTahun || (tB.m === 1 && tB.d === 1)) {
