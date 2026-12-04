@@ -119,11 +119,14 @@
     if ((src.hubungan || 0) < 55 && (src.pernahHb || 0) < 1) {
       return 'Dekati ' + src.nama + ' dulu (Hubungan minimal 55% atau sudah pernah HB) sebelum mengajaknya jadi simpanan.';
     }
+    var sudahMenikah = !!(src.menikah || src.menikahDenganId);
+    if (sudahMenikah) src.ikutKapal = false;
     src.simpanan = true;
     if (Array.isArray(S.keluarga)) {
       S.keluarga.forEach(function (kl) {
         if (kl && (kl.temanId === src.id || (kl.nama && src.nama && kl.nama.toLowerCase() === src.nama.toLowerCase() && kl.gender === src.gender))) {
           kl.simpanan = true;
+          if (sudahMenikah) kl.ikutKapal = false;
         }
       });
     }
@@ -141,13 +144,15 @@
       biayaHidupBln: 2500000,
       biayaTerbayarBln: 0,
       tunggakanBln: 0,
+      menikahSimpanan: !!(src.menikah || src.menikahDenganId),
       sejakHari: S.hari || 18500,
       sejakBln: tNowSmp.y * 12 + tNowSmp.m
     };
     var pasIkut = pasanganSahIkutDiKapal(S);
+    var mkhSmp = !!(src.menikah || src.menikahDenganId);
     return {
       ok: true,
-      teks: '💋 ' + src.nama + ' resmi menjadi simpananmu (biaya hidup Rp2.500.000/bulan ditanggung otomatis).' + (pasIkut ? ' Karena kamu sedang membawa pasangan sah, ' + src.nama + ' mengerti dan tidak ikut naik kapal dulu.' : ' Dia kini standby menunggumu di Kabin Nahkoda & Rumah Dinas (Pontianak/Bali) dan bisa langsung di-tap!')
+      teks: '💋 ' + src.nama + ' resmi menjadi simpananmu (status tetap ' + (mkhSmp ? 'menikah dengan pasangannya' : src.pacarId ? 'pacaran' : 'lajang') + ', biaya hidup Rp2.500.000/bulan).' + (mkhSmp ? ' Karena sudah menikah, dia tidak bisa dibawa berlayar ikut kapal dan tetap tinggal di kotanya.' : pasIkut ? ' Karena kamu sedang membawa pasangan sah, ' + src.nama + ' mengerti dan tidak ikut naik kapal dulu.' : ' Dia kini bisa ditemui di Kabin Nahkoda / Rumah Dinas (atau diajak berlayar).')
     };
   }
 
@@ -214,6 +219,11 @@
     if (pasanganSahIkutDiKapal(S)) return null; /* Mengerti & tidak ikut kapal jika bawa pasangan sah! */
     var sp = K.simpanan;
     var src = sp.tipe === 'krukapal' ? kruPartner(S, sp.id) : (g.KK_TEMAN && g.KK_TEMAN.cari ? g.KK_TEMAN.cari(S, sp.id) : null);
+    /* P330: Simpanan yang sudah menikah dengan orang lain TIDAK bisa dibawa berlayar (hanya bisa ditemui di kotanya sendiri, bukan di kapal / kota lain) */
+    if (src && (src.menikah || src.menikahDenganId || sp.menikahSimpanan)) {
+      var kotaSrc = src.kabId || S.kota;
+      if (stT.mode === 'kabin_kapal' || (kotaSrc && stT.kabId !== kotaSrc)) return null;
+    }
     return {
       id: sp.id,
       kode: sp.kode,

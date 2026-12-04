@@ -4259,11 +4259,11 @@
           '<div class="chip-baris">' +
           (x.livingTogether
             ? '<button type="button" class="chip-tombol aktif-on" data-aksi="tmHentiSerumah:' + x.id + '">🏠 Living Together ✓ (Akhiri)</button>' +
-              (S.kapalExpress && S.kapalExpress.aktif ? '<button type="button" class="chip-tombol' + (x.ikutKapal ? ' aktif-on' : '') + '" data-aksi="toggleIkutKapal:' + x.id + '">' + (x.ikutKapal ? '⚓ Di Kapal ✓ (Turunkan)' : '⚓ Ajak Ikut ke Kapal') + '</button>' : '')
+              (S.kapalExpress && S.kapalExpress.aktif && !x.menikah && !x.menikahDenganId ? '<button type="button" class="chip-tombol' + (x.ikutKapal ? ' aktif-on' : '') + '" data-aksi="toggleIkutKapal:' + x.id + '">' + (x.ikutKapal ? '⚓ Di Kapal ✓ (Turunkan)' : '⚓ Ajak Ikut ke Kapal') + '</button>' : '')
             : (sedangBertamu ? '<button type="button" class="chip-tombol" data-aksi="tmPulangkan:1">👋 Antar Pulang</button>' : (!x.perjalananTemu && (!TEMAN.infoJarakTeman || TEMAN.infoJarakTeman(S, x).samaKota) ? '<button type="button" class="chip-tombol pilih" data-aksi="tmUndang:' + x.id + '">🏠 Undang ke Rumah</button>' : '')) +
               (!x.menikah && !x.menikahDenganId ? '<button type="button" class="chip-tombol pilih" data-aksi="tmSerumah:' + x.id + '">🏠 Ajak Living Together</button>' : '') +
               (!x.menikah && !x.menikahDenganId ? '<button type="button" class="chip-tombol' + (x.biayaiKos && x.biayaiKos.aktif ? ' aktif-on' : '') + '" data-aksi="tmBiayaiKos:' + x.id + '">' + (x.biayaiKos && x.biayaiKos.aktif ? '🏢 Biayai Kos ✓ (Stop)' : '🏢 Biayai Kosnya') + '</button>' : '')) +
-          (!x.menikah && !x.menikahDenganId && x.gender !== gPem
+          (x.gender !== gPem
             ? (x.simpanan || (S.kapalExpress && S.kapalExpress.simpanan && S.kapalExpress.simpanan.id === x.id)
                 ? '<button type="button" class="chip-tombol aktif-on" data-aksi="kapalExpress:lepasSimpanan">💋 Simpanan ✓ (Akhiri)</button>'
                 : '<button type="button" class="chip-tombol" style="border-color:#db2777;color:#be185d" data-aksi="jadiSimpananTeman:teman:' + x.id + '">💋 Jadikan Simpanan</button>')
@@ -4448,7 +4448,7 @@
       } else {
         html += '<div class="kartu-item" style="text-align:center;padding:14px;margin-bottom:8px">' +
           '<b>💋 Belum Ada Simpanan Aktif</b>' +
-          '<small>' + ((S.kapalExpress && S.kapalExpress.aktif) || daftar.some(function (tm) { return tm && !tm.menikah && !tm.menikahDenganId; })
+          '<small>' + ((S.kapalExpress && S.kapalExpress.aktif) || daftar.some(function (tm) { return tm && tm.gender !== gPemSmp; })
             ? 'Pilih lawan jenis dari Kontak Teman atau Kru Kapal (hubungan min. 55% atau pernah HB) untuk dijadikan simpanan (biaya hidup default Rp2.500.000/bln).'
             : 'Kenalan dengan lawan jenis di APK Meet atau lamar jadi Nahkoda Kapal Express dulu.') + '</small></div>';
       }

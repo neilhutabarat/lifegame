@@ -981,6 +981,10 @@
       if (x) { x.ikutKapal = false; x.kabId = kotaSkrg; }
       return { ok: true, teks: '🏠 ' + kl.nama + ' turun dari kapal dan tinggal di ' + (punyaSewa ? 'rumah sewanya' : 'rumah') + ' di ' + nmKota + '.' };
     }
+    var sudahNikahIk = (kl.statusNikah === 'menikah') || !!(x && (x.menikah || x.menikahDenganId));
+    if (!kl.ikutKapal && sudahNikahIk) {
+      return '💍 ' + kl.nama + ' sudah menikah dengan orang lain — tetap bisa jadi simpanan, tapi tidak bisa dibawa berlayar ikut kapal!';
+    }
     kl.ikutKapal = true;
     if (x) x.ikutKapal = true;
     return { ok: true, teks: '⚓ ' + kl.nama + ' ikut naik kapal bersamamu! Jika kapal tiba di kota tempat tinggalnya (selain domisili), dia akan otomatis kembali ke rumah.' };
