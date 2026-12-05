@@ -9275,7 +9275,7 @@
       '<button type="button" class="' + (st.dur === 'long' ? 'pilih' : '') + '" data-aksi="istriPriaSet:dur|long">🔥 Long (2j)</button>' +
       '</div></div>';
     var htmlGayaIp = '<div style="margin:6px 0"><small style="font-weight:800;color:var(--tinta-pudar)">💞 Gaya Animasi:</small><div class="cat-strip">' +
-      [['romantis', '💕 Normal'], ['cewek_atas', '💃 Cewek di Atas'], ['duduk_peluk', '💑 Duduk'], ['doggy', '🔥 Doggy'], ['gaya_69', '🔄 69'], ['peluk_belakang', '🫂 Dari Belakang'], ['tatap_mesra', '✨ Tatap Mesra'], ['cuddling_tidur', '🌙 Bersandar'], ['berdiri_angkat', '💞 Angkat']].map(function (g) {
+      [['romantis', '💕 Normal'], ['cewek_atas', '💃 Cewek di Atas'], ['duduk_peluk', '💑 Duduk'], ['doggy', '🔥 Doggy'], ['gaya_69', '🔄 69'], ['peluk_belakang', '🫂 Sentuhan Intim'], ['cuddling_tidur', '🌙 Manja di Dada'], ['berdiri_angkat', '💞 Angkat']].map(function (g) {
         return '<button type="button" class="' + (g[0] === st.gaya ? 'pilih' : '') + '" data-aksi="istriPriaSet:gaya|' + g[0] + '">' + g[1] + '</button>';
       }).join('') + '</div></div>';
     var stTinggalIp = (window.KK_KAPAL && window.KK_KAPAL.statusTinggal) ? window.KK_KAPAL.statusTinggal(S) : null;
@@ -9362,7 +9362,7 @@
         return '<button type="button" class="' + (rk[0] === rekamPh ? 'pilih' : '') + '" data-aksi="hbRekamPh:' + rk[0] + '">' + rk[1] + '</button>';
       }).join('') + '</div></div>';
     var htmlGaya = '<div style="margin:6px 0"><small style="font-weight:800;color:var(--tinta-pudar)">💞 Pilih Gaya Animasi HB:</small><div class="cat-strip">' +
-      [['romantis', '💕 Normal (Cewek di Bawah)'], ['cewek_atas', '💃 Cewek di Atas'], ['duduk_peluk', '💑 Duduk Berpelukan'], ['doggy', '🔥 Doggy Style'], ['gaya_69', '🔄 Posisi 69'], ['peluk_belakang', '🫂 Peluk dari Belakang'], ['tatap_mesra', '✨ Tatap & Belai Pipi'], ['cuddling_tidur', '🌙 Bersandar di Dada'], ['berdiri_angkat', '💞 Berdiri / Angkat']].map(function (g) {
+      [['romantis', '💕 Normal (Cewek di Bawah)'], ['cewek_atas', '💃 Cewek di Atas'], ['duduk_peluk', '💑 Duduk Berpelukan'], ['doggy', '🔥 Doggy Style'], ['gaya_69', '🔄 Posisi 69'], ['peluk_belakang', '🫂 Sentuhan Intim'], ['cuddling_tidur', '🌙 Manja di Dada'], ['berdiri_angkat', '💞 Berdiri / Angkat']].map(function (g) {
         return '<button type="button" class="' + (g[0] === gayaHb ? 'pilih' : '') + '" data-aksi="hbGaya:' + g[0] + '">' + g[1] + '</button>';
       }).join('') + '</div></div>';
     var stTinggalLok = (window.KK_KAPAL && window.KK_KAPAL.statusTinggal) ? window.KK_KAPAL.statusTinggal(S) : null;
@@ -9384,6 +9384,16 @@
     if (lokasiObj.diRumah && S.diri.posisi !== 'kos') {
       toast('Pulang ke ' + DIRI.tempat(S) + ' dulu untuk HB di rumah, atau pilih Penginapan / Hotel.', 2800);
       return bukaPilihLokasiHb(pakaiKondom, targetKode);
+    }
+    if (lokasiObj.id === 'kamar' && S.diri.posisi === 'kos' && S.keluarga) {
+      var nowHbC = (S.hari || 0) * 1440 + Math.floor(S.menit || 0);
+      var pakaiKasur = S.keluarga.filter(function (kl) {
+        return kl && kl.sedangHb && nowHbC < (kl.sedangHb.sampaiTotal || 0) && (kl.sedangHb.lokasi || 'kasur') === 'kasur';
+      })[0];
+      if (pakaiKasur) {
+        toast('🛏️ Kasur kamar sedang dipakai ' + pakaiKasur.nama + ' & ' + (pakaiKasur.sedangHb.partnerNama || 'pasangannya') + '! Pilih lokasi Sofa atau Matras depan TV.', 3400);
+        return bukaPilihLokasiHb(pakaiKondom, targetKode);
+      }
     }
     var lokasiPakai = Object.assign({}, lokasiObj, { pakaiModeDiam: !!(!lokasiObj.diRumah && app.hbModeDiam) });
     var kode = String(targetKode || ''), kode2 = (app.hbPartners || []).slice();
