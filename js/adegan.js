@@ -4496,6 +4496,16 @@
     return v === 'kamar' || v === 'foreplay' || v === 'sofa' || v === 'tv';
   }
   var HB_GARIS = 'rgba(120,72,62,0.28)';
+  function _hbBulatPath(x, y, w, h, r) {
+    var rr = Math.min(r || 0, w / 2, h / 2);
+    cx.beginPath();
+    cx.moveTo(x + rr, y);
+    cx.lineTo(x + w - rr, y); cx.quadraticCurveTo(x + w, y, x + w, y + rr);
+    cx.lineTo(x + w, y + h - rr); cx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    cx.lineTo(x + rr, y + h); cx.quadraticCurveTo(x, y + h, x, y + h - rr);
+    cx.lineTo(x, y + rr); cx.quadraticCurveTo(x, y, x + rr, y);
+    cx.closePath();
+  }
   function _hbKapsul(x0, y0, x1, y1, kl, tebal, tepi) {
     cx.lineCap = 'round'; cx.lineJoin = 'round';
     if (tepi) {
@@ -4563,10 +4573,10 @@
       var xD = xKasur + 46, yD = yKas + 6;
       _hbTubuhDanKaki(klBawah, function () {
         _hbKurva(xD + 2, yD - 2, xD + 20, yD - 5, xD + 34, yD + 3, HB_GARIS, 7.6);
-        cx.beginPath(); cx.roundRect(xD - 9, yD - 31, 18, 33, 8); cx.stroke();
+        _hbBulatPath(xD - 9, yD - 31, 18, 33, 8); cx.stroke();
       }, function () {
         _hbKurva(xD + 2, yD - 2, xD + 20, yD - 5, xD + 34, yD + 3, klBawah, 6.8);
-        cx.beginPath(); cx.roundRect(xD - 9, yD - 31, 18, 33, 8); cx.fill();
+        _hbBulatPath(xD - 9, yD - 31, 18, 33, 8); cx.fill();
         _hbKapsul(xD, yD - 29, xD, yD - 37, klBawah, 7.0);
       });
       gambarKepalaPotret(xD, yD - 41, 11.0, pBawah.gender, pBawah.tp, Object.assign({ rot: 0.16, usia: pBawah.usia }, eB));
@@ -4688,11 +4698,11 @@
       _hbTubuhDanKaki(klBawah, function () {
         _hbKapsul(xB - 4, yB - 7, xB - 5, yB + 6, HB_GARIS, 7.4);
         _hbKapsul(xB + 5, yB - 7, xB + 6, yB + 6, HB_GARIS, 7.4);
-        cx.beginPath(); cx.roundRect(xB - 9, yB - 37, 18, 32, 8); cx.stroke();
+        _hbBulatPath(xB - 9, yB - 37, 18, 32, 8); cx.stroke();
       }, function () {
         _hbKapsul(xB - 4, yB - 7, xB - 5, yB + 6, klBawah, 6.6);
         _hbKapsul(xB + 5, yB - 7, xB + 6, yB + 6, klBawah, 6.6);
-        cx.beginPath(); cx.roundRect(xB - 9, yB - 37, 18, 32, 8); cx.fill();
+        _hbBulatPath(xB - 9, yB - 37, 18, 32, 8); cx.fill();
         _hbKapsul(xB, yB - 36, xB, yB - 44, klBawah, 6.8);
       });
       gambarKepalaPotret(xB, yB - 47, 10.8, pBawah.gender, pBawah.tp, Object.assign({ rot: 0.14, usia: pBawah.usia }, eB));
@@ -4886,10 +4896,10 @@
       var eEx = _hbEks(t, 2.1 + ei);
       _hbTubuhDanKaki(klE, function () {
         _hbKurva(psE.x, psE.y, psE.x + psE.dir * 12, psE.y + 4, psE.x + psE.dir * 18, psE.y + 3, HB_GARIS, 6.6);
-        cx.beginPath(); cx.roundRect(psE.x - 7, psE.y - 26 + ayE * 0.4, 14, 28, 7); cx.stroke();
+        _hbBulatPath(psE.x - 7, psE.y - 26 + ayE * 0.4, 14, 28, 7); cx.stroke();
       }, function () {
         _hbKurva(psE.x, psE.y, psE.x + psE.dir * 12, psE.y + 4, psE.x + psE.dir * 18, psE.y + 3, klE, 5.8);
-        cx.beginPath(); cx.roundRect(psE.x - 7, psE.y - 26 + ayE * 0.4, 14, 28, 7); cx.fill();
+        _hbBulatPath(psE.x - 7, psE.y - 26 + ayE * 0.4, 14, 28, 7); cx.fill();
         _hbKapsul(psE.x, psE.y - 25 + ayE * 0.4, psE.x, psE.y - 32 + ayE * 0.4, klE, 5.8);
       });
       gambarKepalaPotret(psE.x, psE.y - 35 + ayE * 0.4, 9.8, ep.g || 'cewek', ep.tp, Object.assign({ rot: psE.dir * 0.18, usia: ep.usia || 23 }, eEx));
