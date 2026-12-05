@@ -13190,16 +13190,11 @@
 
   /* ---------- putaran waktu (Native 120Hz+ rAF / Opsional Hemat 60Hz) ---------- */
   function putar(t) {
-    /* Hemat baterai tanpa membuat animasi patah: 0ms saat bergerak/beranimasi (mulus penuh), 24ms hanya saat diam di kamar, 250ms saat tab tersembunyi. */
+    /* Animasi mulus tanpa patah; hemat daya hanya saat tab tersembunyi atau mode 60Hz pada layar >90Hz */
     if (tPrev) {
       var selangFrame = 0;
       if (document.hidden) selangFrame = 250;
-      else if (!S || layar !== 'main') selangFrame = 18;
-      else if (S.fpsMode === '60') selangFrame = 12;
-      else {
-        var bergerak = (S.ojek && S.ojek.online) || (S.travel && S.travel.aktif) || S.hbRun || S.transit || S.kerjaRun || S.aktAnim || S.tidurAnim || S.dekorasiAcara || pindahAnim || (S.kapalExpress && S.kapalExpress.trip);
-        if (!bergerak && S.diri && S.diri.posisi === 'kos') selangFrame = 24;
-      }
+      else if (S && S.fpsMode === '60') selangFrame = 8;
       if (selangFrame > 0 && (t - tPrev) < selangFrame) { requestAnimationFrame(putar); return; }
     }
     var dt = tPrev ? Math.min(250, Math.max(0, t - tPrev)) : 16; tPrev = t;

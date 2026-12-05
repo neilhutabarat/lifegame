@@ -8154,7 +8154,7 @@
     var tp = s.tampilan || tampilanDariNama(s.namaPemain || 'Kamu', s.gender || 'cewek', false);
     var gd = s.gender || 'cewek', R = 27, X = W - 36, Y = Math.round(H * 0.66) + 58;
     cx.save();
-    cx.shadowColor = 'rgba(0,0,0,.35)'; cx.shadowBlur = 8; cx.shadowOffsetY = 2;
+    /* tanpa shadowBlur CPU-berat */
     cx.beginPath(); cx.arc(X, Y, R + 2.5, 0, Math.PI * 2); cx.fillStyle = '#fff'; cx.fill();
     cx.shadowColor = 'transparent';
     cx.beginPath(); cx.arc(X, Y, R, 0, Math.PI * 2); cx.clip();
@@ -9268,7 +9268,9 @@
       cx.save();
       cx.strokeStyle = '#94a3b8'; cx.lineWidth = 3;
       cx.beginPath(); cx.moveTo(306, yTanah - 78); cx.lineTo(306, yTanah + 68); cx.moveTo(306, yTanah + 46); cx.lineTo(290, yTanah + 78); cx.moveTo(306, yTanah + 46); cx.lineTo(322, yTanah + 78); cx.stroke();
-      cx.strokeStyle = '#ffffff'; cx.lineWidth = 6; cx.shadowColor = '#f472b6'; cx.shadowBlur = 18;
+      cx.strokeStyle = 'rgba(244,114,182,0.55)'; cx.lineWidth = 8;
+      cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke();
+      cx.strokeStyle = '#ffffff'; cx.lineWidth = 4;
       cx.beginPath(); cx.arc(306, yTanah - 102, 22, 0, Math.PI * 2); cx.stroke();
       cx.shadowBlur = 0;
       /* Kamera DSLR di tripod kiri */

@@ -174,28 +174,54 @@ body { background: #0f1d24; }
   max-width: 100% !important;
   margin: 0 !important;
   padding: 0 max(8px, env(safe-area-inset-right, 0px)) 6px max(8px, env(safe-area-inset-left, 0px)) !important;
-  display: grid !important;
-  grid-template-columns: minmax(0, 260px) 1fr minmax(0, 250px) !important;
-  align-items: end !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: flex-end !important;
+  justify-content: space-between !important;
   gap: 6px !important;
   pointer-events: none !important;
 }
 #app.mode-landscape #bawah > * {
   pointer-events: auto !important;
-  grid-column: 1 !important;
   margin: 0 !important;
-}
-#app.mode-landscape #bawah > .baris {
-  grid-column: 3 !important;
-  grid-row: 1 / span 4 !important;
-  align-self: end !important;
+  min-width: 0 !important;
 }
 #app.mode-landscape #bawah > #h-diri {
-  grid-column: 1 !important;
+  order: 1 !important;
+  flex: 0 1 170px !important;
+  padding: 5px 8px !important;
 }
-#app.mode-landscape #bawah > .ojek-panel {
-  grid-column: 1 !important;
-  max-width: 260px !important;
+#app.mode-landscape #bawah > #b-aksi {
+  order: 2 !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  padding: 8px 14px !important;
+  font-size: 13px !important;
+  white-space: nowrap !important;
+}
+#app.mode-landscape #bawah > .ojek-panel,
+#app.mode-landscape #bawah > .kos-aksi {
+  order: 3 !important;
+  flex: 1 1 220px !important;
+  max-width: 280px !important;
+}
+#app.mode-landscape #bawah > .baris {
+  order: 4 !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  margin-left: auto !important;
+}
+#app.mode-landscape #bawah .dok.dok-utama {
+  width: auto !important;
+  gap: 4px !important;
+  padding: 4px !important;
+}
+#app.mode-landscape #bawah .dok-utama .nav-btn {
+  padding: 0 9px !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  font-size: 11px !important;
 }
 #app.mode-landscape .lembar-isi {
   max-width: 660px !important;
