@@ -6042,8 +6042,8 @@
                 '<details class="kartu-lipat" style="margin-top:6px"><summary>🚗 Jalan-Jalan Bareng (Motor / Mobil Pribadi)</summary><div class="chip-baris" style="margin-top:4px">' +
                 (DIRI.TUJUAN_JALAN_ISTRI || []).map(function (tj) {
                   var kAktJ = kotaAktifSekarang();
-                  var adaMotJ = !!(S.motor && (S.motor.kotaLokasi || S.kota) === kAktJ);
-                  var adaMobJ = !!(S.mobil && (S.mobil.kotaLokasi || S.kota) === kAktJ);
+                  var adaMotJ = !!(S.motor && S.motor.id && S.motor.punya !== false && (S.motor.kotaLokasi || S.kota) === kAktJ);
+                  var adaMobJ = !!(S.mobil && S.mobil.id && S.mobil.punya !== false && (S.mobil.kotaLokasi || S.kota) === kAktJ);
                   return (adaMotJ ? '<button type="button" class="chip-tombol" data-aksi="jalanIstri:' + tj.id + '|motor">🏍️ ' + esc(tj.nama) + '</button>' : '') +
                     (adaMobJ ? '<button type="button" class="chip-tombol pilih" data-aksi="jalanIstri:' + tj.id + '|mobil">🚗 ' + esc(tj.nama) + '</button>' : '');
                 }).join('') + '</div></details>'
@@ -8075,7 +8075,7 @@
           total: rtp.menit || 110, sisa: rtp.menit || 110, isLong: true, malam: false, bangun: 240,
           teks: rtp.teks, varian: 'kamar', gaya: app.hbGaya || 'romantis',
           nama: rtp.partnerUtamaNama, nama2: rtp.pasanganNama, nama3: rtp.temanNama,
-          gB: rtp.partnerGender, gC: 'cewek', gD: 'cowok', mult: 3, sumber: 'tukar_pasangan'
+          gB: rtp.partnerGender, gC: rtp.pasanganGender || 'cewek', gD: rtp.temanGender || 'cowok', mult: 3, sumber: 'tukar_pasangan'
         };
         simpan(); perbaruiAksi(); perbaruiHUD(true); toast(rtp.teks, 4200); return;
       }
@@ -9238,7 +9238,7 @@
     var rekamPh = app.hbRekamPh || 'off';
     var calon2 = daftarCalonHb(kode).filter(function (c) { return c.kode !== kode && (c.hb >= 100 || c.hub >= 65 || c.peran === 'Istri' || c.peran === 'Suami' || c.peran === 'Living Together' || c.peran === 'Teman Serumah'); });
     var jmlDipilih = (app.hbPartners || []).length;
-    var pasSahLok = DIRI.pasanganAktif ? DIRI.pasanganAktif(S) : null;
+    var pasSahLok = DIRI.daftarPasangan ? (DIRI.daftarPasangan(S).filter(function (p) { return !(p.ldr && p.ldr.aktif); })[0] || DIRI.pasanganAktif(S)) : (DIRI.pasanganAktif ? DIRI.pasanganAktif(S) : null);
     var targetAdalahPas = !kode || (S.keluarga || []).some(function (k) { return k.id === kode && DIRI.adalahPasangan(k); });
     var adaCowokDipilih = (app.hbPartners || []).some(function (ck) {
       var foundC = calon2.filter(function (x) { return x.kode === ck; })[0];

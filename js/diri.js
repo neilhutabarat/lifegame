@@ -3579,7 +3579,7 @@
        - Jika ada izinSesi aktif untuk 'orang_lain' / 'cewek', konsumsi izin 1× pakai itu! */
     var pasIzinLain = null, modeSelingkuhDiam = false;
     if (jenisTarget !== 'pasangan') {
-      pasIzinLain = pasanganAktif(S);
+      pasIzinLain = daftarPasangan(S).filter(function (p) { return !(p.ldr && p.ldr.aktif); })[0] || pasanganAktif(S);
       if (pasIzinLain && !(pasIzinLain.ldr && pasIzinLain.ldr.aktif)) {
         var izLain = cekIzinSesiAktif(S, pasIzinLain, 'orang_lain') || cekIzinSesiAktif(S, pasIzinLain, 'cewek');
         if (!izLain) {
@@ -6642,10 +6642,10 @@
     var tj = TUJUAN_JALAN_ISTRI.filter(function (x) { return x.id === tujuanId; })[0] || TUJUAN_JALAN_ISTRI[0];
     var pakaiMobil = kendaraan === 'mobil';
     if (pakaiMobil) {
-      if (!S.mobil) return 'Kamu belum punya mobil pribadi. Pilih naik Motor atau beli mobil dulu.';
+      if (!S.mobil || !S.mobil.id || S.mobil.punya === false) return 'Kamu belum punya mobil pribadi. Pilih naik Motor atau beli mobil dulu.';
       if ((S.mobil.kotaLokasi || S.kota) !== kotaPem) return '🚫 Mobil pribadimu terparkir di ' + _namaKotaLdr(S, S.mobil.kotaLokasi || S.kota) + ', bukan di ' + _namaKotaLdr(S, kotaPem) + '.';
     } else {
-      if (!S.motor) return 'Kamu belum punya motor pribadi.';
+      if (!S.motor || !S.motor.id || S.motor.punya === false) return 'Kamu belum punya motor pribadi.';
       if ((S.motor.kotaLokasi || S.kota) !== kotaPem) return '🚫 Motor pribadimu terparkir di ' + _namaKotaLdr(S, S.motor.kotaLokasi || S.kota) + ', bukan di ' + _namaKotaLdr(S, kotaPem) + '.';
     }
     var biaya = tj.biaya || 0;

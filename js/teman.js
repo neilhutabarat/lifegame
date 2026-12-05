@@ -2125,7 +2125,23 @@
     var x = cari(S, id);
     if (!x) return 'Kontak tidak ditemukan.';
     var jrk = infoJarakTeman(S, x);
-    var ps = ajakIstri && g.KK_DIRI && g.KK_DIRI.daftarPasangan ? g.KK_DIRI.daftarPasangan(S).filter(function (p) { return !(p.ldr && p.ldr.aktif) && !p.sakit; })[0] : null;
+    var semuaPasSahK = (g.KK_DIRI && g.KK_DIRI.daftarPasangan) ? g.KK_DIRI.daftarPasangan(S) : [];
+    var ps = null;
+    if (ajakIstri) {
+      if (!semuaPasSahK.length) return 'Kamu belum punya pasangan sah untuk diajak berkunjung.';
+      ps = semuaPasSahK.filter(function (p) { return !(p.ldr && p.ldr.aktif) && !p.sakit; })[0] || null;
+      if (!ps) {
+        var psK0 = semuaPasSahK[0];
+        if (psK0.ldr && psK0.ldr.aktif) return '📍 Pasanganmu (' + psK0.nama + ') sedang LDR di ' + (psK0.ldr.kotaNama || 'kota lain') + ', tidak bisa ikut berkunjung sekarang.';
+        if (psK0.sakit) return '🤒 Pasanganmu (' + psK0.nama + ') sedang sakit, tidak bisa ikut berkunjung sekarang.';
+      }
+      if (g.KK_DIRI && g.KK_DIRI.kabDi && g.KK_DIRI.kotaKeluarga) {
+        var kotaPemK = g.KK_DIRI.kabDi(S), kotaPsK = g.KK_DIRI.kotaKeluarga(S, ps);
+        if (kotaPemK !== kotaPsK) {
+          return '📍 Pasanganmu (' + ps.nama + ') sedang berada di ' + (g.KK_RUTE && g.KK_RUTE.nama ? g.KK_RUTE.nama(kotaPsK) : kotaPsK) + ', sedangkan kamu di ' + (g.KK_RUTE && g.KK_RUTE.nama ? g.KK_RUTE.nama(kotaPemK) : kotaPemK) + '.';
+        }
+      }
+    }
     if (ajakIstri && !ps) return 'Tidak ada istri/pasangan di rumah yang bisa diajak berkunjung saat ini.';
     var biayaJalan = 0, ketModa = '';
     if (!jrk.samaKota) {
@@ -2162,13 +2178,30 @@
     if (!menikahT) return x.nama + ' belum punya pasangan (menikah / pacaran) — tukar pasangan hanya bisa diajukan ke teman yang sudah punya pasangan.';
     var bkf = bisaKetemuFisik(S, x);
     if (!bkf.ok) return bkf.alasan;
-    var ps = g.KK_DIRI && g.KK_DIRI.daftarPasangan ? g.KK_DIRI.daftarPasangan(S).filter(function (p) { return !(p.ldr && p.ldr.aktif) && !p.sakit; })[0] : null;
+    var semuaPasSah = (g.KK_DIRI && g.KK_DIRI.daftarPasangan) ? g.KK_DIRI.daftarPasangan(S) : [];
+    var kotaPemTp = (g.KK_DIRI && g.KK_DIRI.kabDi) ? g.KK_DIRI.kabDi(S) : (S.kota || 'pontianak');
+    var ps = semuaPasSah.filter(function (p) {
+      if ((p.ldr && p.ldr.aktif) || p.sakit) return false;
+      if (g.KK_DIRI && g.KK_DIRI.kotaKeluarga) return g.KK_DIRI.kotaKeluarga(S, p) === kotaPemTp;
+      return true;
+    })[0] || null;
     var psPacar = false;
-    if (!ps) { /* P307: pasangan pacaran juga boleh tukar pasangan */
-      ps = (S.teman || []).filter(function (t) { return t.peran === 'pacar' && t.id !== x.id && !t.sakitSampai; })[0] || null;
+    if (!ps && !semuaPasSah.length) { /* P307: pasangan pacaran juga boleh tukar pasangan jika belum menikah */
+      ps = (Array.isArray(S.teman) ? S.teman : []).filter(function (t) { return t && t.peran === 'pacar' && t.id !== x.id && !t.sakitSampai; })[0] || null;
       psPacar = !!ps;
     }
-    if (!ps) return 'Kamu harus punya pasangan (istri/suami sah atau pacar) dulu untuk mengajukan tukar pasangan.';
+    if (!ps) {
+      if (semuaPasSah.length) {
+        var pasTp0 = semuaPasSah[0];
+        if (pasTp0.sakit) return '🤒 Pasanganmu (' + pasTp0.nama + ') sedang sakit, tidak bisa ikut tukar pasangan sekarang.';
+        var kPsTp = (g.KK_DIRI && g.KK_DIRI.kotaKeluarga) ? g.KK_DIRI.kotaKeluarga(S, pasTp0) : ((pasTp0.ldr && pasTp0.ldr.kotaId) || S.kota || 'pontianak');
+        var nmPsTp = (g.KK_RUTE && g.KK_RUTE.nama) ? g.KK_RUTE.nama(kPsTp) : kPsTp;
+        var nmPemTp = (g.KK_RUTE && g.KK_RUTE.nama) ? g.KK_RUTE.nama(kotaPemTp) : kotaPemTp;
+        if (pasTp0.ldr && pasTp0.ldr.aktif) return '📍 Pasanganmu (' + pasTp0.nama + ') sedang LDR di ' + (pasTp0.ldr.kotaNama || nmPsTp) + ', sedangkan kamu di ' + nmPemTp + '. Ajak pasanganmu menyusul atau pulang dulu sebelum tukar pasangan.';
+        if (kPsTp !== kotaPemTp) return '📍 Pasanganmu (' + pasTp0.nama + ') sedang berada di ' + nmPsTp + ', sedangkan kamu di ' + nmPemTp + '. Pulang atau ajak pasanganmu ke kota ini dulu.';
+      }
+      return 'Kamu harus punya pasangan (istri/suami sah atau pacar) dulu untuk mengajukan tukar pasangan.';
+    }
     if (psPacar) {
       if ((ps.hubungan || 0) < 70) return '😅 ' + ps.nama + ' (pacarmu) belum cukup nyaman untuk tukar pasangan (butuh Hubungan ≥70%, sekarang ' + Math.round(ps.hubungan || 0) + '%).';
     } else {
@@ -2220,7 +2253,9 @@
       partnerUtamaNama: gPasT !== gPem ? namaPasT : x.nama,
       partnerGender: gPem === 'cowok' ? 'cewek' : 'cowok',
       pasanganNama: ps.nama,
+      pasanganGender: ps.gender || 'cewek',
       temanNama: x.nama,
+      temanGender: x.gender || 'cowok',
       pasanganTemanNama: namaPasT,
       teks: '🔥💞 Tukar Pasangan (Swinging) disepakati! Kamu bersama ' + (gPasT !== gPem ? namaPasT : x.nama) + ', sementara ' + ps.nama + ' bersama ' + (x.gender !== ps.gender ? x.nama : namaPasT) + '. Semua pihak puas & hubungan makin akrab!'
     };
