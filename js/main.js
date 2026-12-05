@@ -13992,8 +13992,10 @@
       if ((b = e.target.closest('[data-orientasi]'))) {
         S.orientasi = b.dataset.orientasi || 'auto'; simpan();
         terapkanOrientasi(true);
-        var lblOr = S.orientasi === 'landscape' ? 'Miring (Landscape)' : S.orientasi === 'portrait' ? 'Vertikal (Portrait)' : 'Otomatis ikut putaran HP';
-        toast('📐 Orientasi layar: ' + lblOr + '.', 2200);
+        var lblOr = S.orientasi === 'landscape'
+          ? 'Miring (Landscape) — jika belum berputar, aktifkan Auto-Rotate & miringkan HP'
+          : S.orientasi === 'portrait' ? 'Vertikal (Portrait)' : 'Otomatis ikut putaran HP';
+        toast('📐 Orientasi layar: ' + lblOr + '.', 3000);
         var go = $('lembar-isi').scrollTop; bukaAtur(); $('lembar-isi').scrollTop = go; return;
       }
       if ((b = e.target.closest('[data-fps]'))) {
@@ -14079,10 +14081,26 @@
     appEl.classList.toggle('mode-landscape', !!jadiLandscape);
     if (cobaLock) {
       try {
-        if (screen.orientation) {
-          if (modeO === 'landscape' && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {});
-          else if (modeO === 'portrait' && screen.orientation.lock) screen.orientation.lock('portrait').catch(function () {});
-          else if (modeO === 'auto' && screen.orientation.unlock) screen.orientation.unlock();
+        var docEl = document.documentElement;
+        var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        var kunci = function (arah) {
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock(arah).catch(function () {});
+          }
+        };
+        if (modeO === 'landscape') {
+          if (!fsEl && (docEl.requestFullscreen || docEl.webkitRequestFullscreen)) {
+            var pFs = docEl.requestFullscreen ? docEl.requestFullscreen() : docEl.webkitRequestFullscreen();
+            if (pFs && pFs.then) pFs.then(function () { kunci('landscape'); }).catch(function () { kunci('landscape'); });
+            else kunci('landscape');
+          } else {
+            kunci('landscape');
+          }
+        } else if (modeO === 'portrait') {
+          kunci('portrait');
+          if (fsEl && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+        } else if (screen.orientation && screen.orientation.unlock) {
+          screen.orientation.unlock();
         }
       } catch (e) {}
       try { window.dispatchEvent(new Event('resize')); } catch (e) {}
