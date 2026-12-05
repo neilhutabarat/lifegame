@@ -170,3 +170,47 @@ body { background: #0f1d24; }
   padding: 5px 8px !important;
   gap: 6px !important;
 }
+
+/* ---------- P362: Mode Miring / Landscape Presisi ---------- */
+#app.mode-landscape {
+  max-width: 100% !important;
+  width: 100% !important;
+}
+#app.mode-landscape #hud {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  padding: 6px max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px)) !important;
+}
+#app.mode-landscape #hud .kartu-hud.tanggal,
+#app.mode-landscape #hud .kartu-hud.jam {
+  flex: 0 0 auto !important;
+}
+#app.mode-landscape #hud .kartu-hud.uang {
+  flex: 1 1 auto !important;
+  max-width: 360px !important;
+  margin-left: auto !important;
+}
+#app.mode-landscape #hud .chips {
+  display: none !important;
+}
+#app.mode-landscape #bawah {
+  padding-right: 72px !important;
+  padding-left: max(12px, env(safe-area-inset-left, 0px)) !important;
+}
+#app.mode-landscape #bawah > .aksi,
+#app.mode-landscape #bawah > #h-diri,
+#app.mode-landscape #bawah > .ojek-panel,
+#app.mode-landscape #bawah > .kos-aksi {
+  max-width: 400px !important;
+}
+#app.mode-landscape .lembar-isi {
+  max-width: 680px !important;
+  max-height: 92% !important;
+  margin: 0 auto !important;
+}
+#app.mode-landscape .lembar-isi .grid-2 {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}

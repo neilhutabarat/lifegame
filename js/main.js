@@ -576,6 +576,7 @@
     if (!S.bank) { kotaDipilih = null; tampil('bank'); return; }
     if (S.fase === 'buka' || S.fase === 'pagi') { /* pembeli yang sedang antre tidak ikut tersimpan */ }
     if (S.fase === 'malam') S.menit = S.jamTutup * 60;
+    terapkanOrientasi(false);
     tampil('main');
     if (S._notifBonus80jt) { delete S._notifBonus80jt; simpan(); toast('🎁 Bonus Khusus Rp80.000.000 (1×) berhasil masuk ke rekening bankmu!', 4500); }
     if (S._notifBonus768jt) { delete S._notifBonus768jt; simpan(); toast('🎁 Dana Uji Coba Rp768.000.000 (1×) berhasil masuk ke rekening bankmu!', 4500); }
@@ -1361,6 +1362,11 @@
       '<div class="grid-2" style="margin-top:6px"><button type="button" class="chip-tombol" style="padding:8px 10px;font-weight:800" data-ke-portal="1">🏠 Portal Utama</button>' +
       '<button type="button" class="chip-tombol pilih" style="padding:8px 10px;font-weight:800" data-aksi="bukaRedeem:1">🎁 Kode Redeem</button></div>' +
       '<h3 class="subjudul">Tampilan & Panduan</h3>' +
+      '<div class="atur-baris"><div><b>📐 Orientasi Layar</b><span>Pilih Vertikal, Miring (Landscape), atau Otomatis ikut HP</span></div><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">' +
+        [['auto', 'Auto'], ['portrait', 'Vertikal'], ['landscape', 'Miring']].map(function (o) {
+          var aktO = (S.orientasi || 'auto') === o[0];
+          return '<button type="button" class="chip-tombol' + (aktO ? ' pilih' : '') + '" data-orientasi="' + o[0] + '">' + o[1] + '</button>';
+        }).join('') + '</div></div>' +
       '<div class="atur-baris"><div><b>⚡ Mode Performa Layar</b><span>Adaptif hemat baterai & suhu (60fps saat bergerak, 30fps saat diam)</span></div><div><button type="button" class="chip-tombol' + (S.fpsMode !== '60' ? ' pilih' : '') + '" data-fps="toggle">' + (S.fpsMode === '60' ? '60Hz Tetap' : 'Adaptif Hemat') + '</button></div></div>' +
       '<div class="atur-baris"><div><b>📖 Panduan Permainan</b><span>Lihat kembali tutorial dasar cara bermain</span></div><div><button type="button" class="chip-tombol" data-tut="0">Buka Tutorial</button></div></div>' +
       '<h3 class="subjudul">Suara & lagu tema</h3>' +
@@ -13983,6 +13989,13 @@
         if (net) S.profil.etnis = net;
         simpan(); perbaruiHUD(true); toast('Profil, identitas & tampilan disimpan.'); bukaAtur(); return;
       }
+      if ((b = e.target.closest('[data-orientasi]'))) {
+        S.orientasi = b.dataset.orientasi || 'auto'; simpan();
+        terapkanOrientasi(true);
+        var lblOr = S.orientasi === 'landscape' ? 'Miring (Landscape)' : S.orientasi === 'portrait' ? 'Vertikal (Portrait)' : 'Otomatis ikut putaran HP';
+        toast('📐 Orientasi layar: ' + lblOr + '.', 2200);
+        var go = $('lembar-isi').scrollTop; bukaAtur(); $('lembar-isi').scrollTop = go; return;
+      }
       if ((b = e.target.closest('[data-fps]'))) {
         S.fpsMode = S.fpsMode === '60' ? 'auto' : '60'; simpan();
         toast(S.fpsMode === '60' ? '⚡ Mode 60Hz tetap aktif.' : '⚡ Mode Adaptif Hemat aktif (baterai awet & HP tidak panas).', 2000);
@@ -14058,12 +14071,31 @@
 
   /* ---------- mulai ---------- */
   var kunciLayar = null;
+  function terapkanOrientasi(cobaLock) {
+    var appEl = $('app');
+    if (!appEl) return;
+    var modeO = (S && S.orientasi) || 'auto';
+    var jadiLandscape = modeO === 'landscape' || (modeO === 'auto' && window.innerWidth > window.innerHeight);
+    appEl.classList.toggle('mode-landscape', !!jadiLandscape);
+    if (cobaLock) {
+      try {
+        if (screen.orientation) {
+          if (modeO === 'landscape' && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {});
+          else if (modeO === 'portrait' && screen.orientation.lock) screen.orientation.lock('portrait').catch(function () {});
+          else if (modeO === 'auto' && screen.orientation.unlock) screen.orientation.unlock();
+        }
+      } catch (e) {}
+      try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+    }
+  }
   function tahanLayar() {
     try { if (navigator.wakeLock && !kunciLayar && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(function (k) { kunciLayar = k; k.addEventListener('release', function () { kunciLayar = null; }); }).catch(function () {}); } catch (e) {}
   }
   function mulai(data) {
     document.addEventListener('pointerdown', tahanLayar);
     document.addEventListener('visibilitychange', tahanLayar);
+    window.addEventListener('resize', function () { terapkanOrientasi(false); });
+    terapkanOrientasi(false);
     ADEGAN.init($('adegan'));
     pasangEvent();
     if (data && data.S) lanjut(data.S); else tampil('awal');
