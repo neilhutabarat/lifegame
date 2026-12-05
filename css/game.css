@@ -72,6 +72,8 @@ button:focus-visible { outline: 3px solid var(--kunyit); outline-offset: 2px; }
 
 /* ---------- layar awal & pilih kota ---------- */
 .layar { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; padding: 24px max(18px, env(safe-area-inset-right, 0px)) 22px max(18px, env(safe-area-inset-left, 0px)); background: linear-gradient(180deg, rgba(18, 25, 29, 0) 20%, rgba(18, 25, 29, .78) 62%, rgba(18, 25, 29, .94)); color: #fff; }
+.logo-portal { display: flex; justify-content: center; margin-bottom: 4px; }
+.logo-portal img { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
 .judul-game { font-family: var(--font-judul); font-size: 46px; line-height: .95; font-weight: 800; margin: 0; text-wrap: balance; }
 .judul-game small { display: block; font-size: 16px; font-weight: 600; opacity: .8; margin-top: 8px; font-family: var(--font-isi); }
 .tombol-dua { display: grid; gap: 10px; margin-top: 8px; }
