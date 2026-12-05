@@ -511,6 +511,24 @@
     d.tahunOmzet = d.tahunOmzet || KAL.tgl(d.hari).y;
     if (EKO && EKO.siapkan) EKO.siapkan(d);
     if (REAL && REAL.siapkan) REAL.siapkan(d);
+    /* P341: sembuhkan save lama jika karakter sudah di rumah tetapi kotaLokasi kendaraan masih tertinggal di kab sebelah */
+    if (d.diri && d.diri.posisi === 'kos' && !d.transit && !(d.travel && d.travel.aktif) && !(d.ekspedisi && d.ekspedisi.aktif)) {
+      var kRmh = (d.rumah && d.rumah.wilayah && d.rumah.wilayah.kabId) || d.kota;
+      var stTglL = (window.KK_KAPAL && window.KK_KAPAL.statusTinggal) ? window.KK_KAPAL.statusTinggal(d) : null;
+      if (!stTglL || !stTglL.kabId || stTglL.kabId === kRmh) {
+        var Wl = window.KK_WILAYAH;
+        var provRmh = (Wl && Wl.provDariKab) ? Wl.provDariKab(kRmh) : '';
+        var sembuhkanLok = function (v) {
+          if (!v || !v.kotaLokasi || v.kotaLokasi === kRmh) return;
+          var provV = (Wl && Wl.provDariKab) ? Wl.provDariKab(v.kotaLokasi) : '';
+          if (!provRmh || !provV || provV === provRmh) v.kotaLokasi = kRmh;
+        };
+        sembuhkanLok(d.mobil);
+        (d.armadaMobil || []).forEach(sembuhkanLok);
+        sembuhkanLok(d.motor);
+        (d.armadaMotor || []).forEach(sembuhkanLok);
+      }
+    }
     return d;
   }
   function mulaiBaru(kota, qris, bank) {
@@ -8857,13 +8875,22 @@
         menit: 50, durDetik: 4.5, pesanAkhir: (T.ket || '💕 Asyik jalan-jalan berdua!') + ' Tap Home (🏠) untuk pulang bareng pasangan.'
       });
     }
+    function setKotaKend(kend, kab) {
+      if (!S || !kab) return;
+      if (kend === 'mobil') {
+        if (S.mobil) S.mobil.kotaLokasi = kab;
+        if (S.armadaMobil && S.armadaMobil[S.mobilAktif || 0]) S.armadaMobil[S.mobilAktif || 0].kotaLokasi = kab;
+      } else if (kend === 'motor') {
+        if (S.motor) S.motor.kotaLokasi = kab;
+        if (S.armadaMotor && S.armadaMotor[S.motorAktif || 0]) S.armadaMotor[S.motorAktif || 0].kotaLokasi = kab;
+      }
+    }
     if (T.ke === 'peta') {
       if (T.petaAksi === 'pulang') {
         S.diri.posisi = 'kos';
         S.sedangJalanPasangan = null;
         if (OJEK.resetPos) OJEK.resetPos(S, 0, 0);
-        if (T.kend === 'mobil' && S.mobil) S.mobil.kotaLokasi = kotaAktifSekarang();
-        else if (T.kend === 'motor' && S.motor) S.motor.kotaLokasi = kotaAktifSekarang();
+        setKotaKend(T.kend, kotaAktifSekarang());
         var rHbP1 = (DIRI && DIRI.cekHbKeluargaSaatPulang) ? DIRI.cekHbKeluargaSaatPulang(S) : null;
         simpan(); perbaruiAksi(); perbaruiHUD(true);
         toast((rHbP1 && rHbP1.teks) ? rHbP1.teks : ('🏠 Tiba di rumah pukul ' + jam(S.menit) + '!'), rHbP1 ? 4200 : 2600);
@@ -8871,10 +8898,7 @@
       }
       S.diri.posisi = 'kedai';
       if (T.tujuanTitik && S.ojek) S.ojek.lokasi = T.tujuanTitik;
-      if (T.tujuanTitik && T.tujuanTitik.kabId) {
-        if (T.kend === 'mobil' && S.mobil) S.mobil.kotaLokasi = T.tujuanTitik.kabId;
-        else if (T.kend === 'motor' && S.motor) S.motor.kotaLokasi = T.tujuanTitik.kabId;
-      }
+      if (T.tujuanTitik && T.tujuanTitik.kabId) setKotaKend(T.kend, T.tujuanTitik.kabId);
       simpan(); perbaruiAksi(); perbaruiHUD(true);
       if (T.petaAksi === 'makan') { toast('🍲 Tiba di Sentra Kuliner & Warung! Pilih menu makananmu.', 2400); return bukaHP('makan'); }
       if (T.petaAksi === 'spbu') { toast('⛽ Tiba di SPBU Pertamina! Pilih jenis & liter BBM.', 2400); return popupBensin(); }
@@ -8898,8 +8922,7 @@
     if (T.ke === 'kos') {
       S.sedangJalanPasangan = null;
       if (OJEK.resetPos) OJEK.resetPos(S, 0, 0);
-      if (T.kend === 'mobil' && S.mobil) S.mobil.kotaLokasi = kotaAktifSekarang();
-      else if (T.kend === 'motor' && S.motor) S.motor.kotaLokasi = kotaAktifSekarang();
+      setKotaKend(T.kend, kotaAktifSekarang());
     }
     simpan(); perbaruiAksi(); perbaruiHUD(true);
     toast('Sampai di ' + (T.ke === 'kos' ? DIRI.tempat(S) : (S.usaha && S.usaha.berhentiSewa ? 'luar' : 'kedai')) + ' pukul ' + jam(S.menit) + ', ' + T.ket + ' (' + T.km.toLocaleString('id-ID') + ' km).' + (T.kabar && T.kabar.length ? ' ' + T.kabar.join(' ') : ''), 2800);
@@ -9750,7 +9773,11 @@
           : 'Kamu belum memiliki mobil penumpang untuk narik GoCar / GrabCar.';
         toast(msgMbl, 3600); app.pesan = msgMbl; app.salah = true; return bukaHP('driver');
       }
-      if (S.mobil && (S.mobil.kotaLokasi || S.kota) !== kotaAktN) S.mobil = mblDiSini[0];
+      if (!S.mobil || S.mobil.bentuk === 'pikap' || (S.mobil.kotaLokasi || S.kota) !== kotaAktN) {
+        var idxMbl = (S.armadaMobil || []).indexOf(mblDiSini[0]);
+        if (idxMbl >= 0 && MOBIL.pilihAktif) MOBIL.pilihAktif(S, idxMbl);
+        else S.mobil = mblDiSini[0];
+      }
     } else {
       var mtrDiSini = (S.armadaMotor || (S.motor ? [S.motor] : [])).filter(function (x) { return x && (x.kotaLokasi || S.kota) === kotaAktN; });
       if (!mtrDiSini.length) {
@@ -10069,6 +10096,13 @@
     return null;
   }
   function mulaiTravel() {
+    var kTrvAkt = kotaAktifSekarang();
+    var mblPenDiSini = (S.armadaMobil || (S.mobil ? [S.mobil] : [])).filter(function (x) { return x && x.bentuk !== 'pikap' && (x.kotaLokasi || S.kota) === kTrvAkt; });
+    if (mblPenDiSini.length && (!S.mobil || S.mobil.bentuk === 'pikap' || (S.mobil.kotaLokasi || S.kota) !== kTrvAkt)) {
+      var idxTrv = (S.armadaMobil || []).indexOf(mblPenDiSini[0]);
+      if (idxTrv >= 0 && MOBIL.pilihAktif) MOBIL.pilihAktif(S, idxTrv);
+      else S.mobil = mblPenDiSini[0];
+    }
     var eTrvK = cekKendDiKotaIni('mobil');
     if (eTrvK) { toast(eTrvK, 3400); app.pesan = eTrvK; app.salah = true; return bukaHP('travel'); }
     var r = TRAVEL.mulai(S); if (r !== true) { app.pesan = r; app.salah = true; return bukaHP('travel'); }
@@ -10527,7 +10561,18 @@
     travelKunci = ''; panelTravel(true); perbaruiHUD(true); simpan();
   }
   function layarTravel() {
-    var T = TRAVEL.siapkan(S), m = S.mobil, e = TRAVEL.bisaMulai(S), asal = T.aktif ? (T.di || S.kota) : S.kota, kota = RUTE.nama(asal);
+    var T = TRAVEL.siapkan(S), kTrvL = kotaAktifSekarang();
+    var mblPenL = (S.armadaMobil || (S.mobil ? [S.mobil] : [])).filter(function (x) { return x && x.bentuk !== 'pikap' && (x.kotaLokasi || S.kota) === kTrvL; });
+    var m = (S.mobil && S.mobil.bentuk !== 'pikap' && (S.mobil.kotaLokasi || S.kota) === kTrvL) ? S.mobil : (mblPenL[0] || S.mobil);
+    var e = cekKendDiKotaIni('mobil');
+    if (e && mblPenL.length) e = null;
+    if (!e) {
+      var prevMobL = S.mobil;
+      if (m && m !== prevMobL) S.mobil = m;
+      e = TRAVEL.bisaMulai(S);
+      if (m && m !== prevMobL) S.mobil = prevMobL;
+    }
+    var asal = T.aktif ? (T.di || S.kota) : kTrvL, kota = RUTE.nama(asal);
     var tab = app.travelTab || 'sendiri', flt = app.trvFilter || 'semua';
     var html = kepalaApp('Travel Antarkota', T.aktif ? 'Sedang di ' + kota : 'Pool ' + kota) +
       segTab('travelTab', [['sendiri', '🚐 Travel'], ['rute', '🗺️ Tarif & Rute'], ['supir', '👨‍✈️ Supir (' + (T.supir ? T.supir.length : 0) + ')']], tab) + pesanApp();
