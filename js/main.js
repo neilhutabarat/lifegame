@@ -562,6 +562,7 @@
     if (S._notifBonus80jt) { delete S._notifBonus80jt; simpan(); toast('🎁 Bonus Khusus Rp80.000.000 (1×) berhasil masuk ke rekening bankmu!', 4500); }
     if (S._notifBonus768jt) { delete S._notifBonus768jt; simpan(); toast('🎁 Dana Uji Coba Rp768.000.000 (1×) berhasil masuk ke rekening bankmu!', 4500); }
     if (S.fase === 'malam' && S.diri.posisi === 'kedai' && !S.laporanDilihat) bukaLaporan();
+    if (!lembar && S.diri && S.diri.posisi === 'kos' && (S.menit % 1440) >= 1200) cekAjakanHbPasangan();
   }
   function qrisIni() { return N.qris.filter(function (q) { return q.id === S.qris; })[0] || N.qris[0]; }
   function simpan() { if (S) { SIMPAN.tulis(S); menitSimpan = S.menit; } }
@@ -9019,31 +9020,45 @@
     clearTimeout(popupTimer); popupTimer = setTimeout(function () { el.hidden = true; el.classList.remove('muncul'); }, 16000);
   }
   function cekAjakanHbPasangan() {
-    if (!S || S.diri.posisi !== 'kos' || (S.menit % 1440) < 1200 || S.diri.sakit || lembar) return;
-    /* P294: Istri/pasangan minta HB WAJIB saat pemain benar-benar di rumah domisili (bukan beda kota / bukan di mess)! */
-    if (window.KK_KAPAL && ((window.KK_KAPAL.sedangDiMess && window.KK_KAPAL.sedangDiMess(S)) || (window.KK_KAPAL.sedangBertugas && window.KK_KAPAL.sedangBertugas(S)))) { S.ajakanHbPasanganId = null; return; }
+    if (!S || S.diri.posisi !== 'kos' || (S.menit % 1440) < 1200 || S.diri.sakit || lembar || S.hbRun) return;
+    if (S.ajakanHbTampilHari === S.hari) return;
+    var sedangBertugasKp = !!(window.KK_KAPAL && window.KK_KAPAL.sedangBertugas && window.KK_KAPAL.sedangBertugas(S));
+    if (sedangBertugasKp) { S.ajakanHbPasanganId = null; return; }
+    var sedangMessKp = !!(window.KK_KAPAL && window.KK_KAPAL.sedangDiMess && window.KK_KAPAL.sedangDiMess(S));
     var kabNowHb = (DIRI && DIRI.kabDi) ? DIRI.kabDi(S) : S.kota;
     var kabDomHb = (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId) || S.kota;
-    if (kabNowHb && kabDomHb && kabNowHb !== kabDomHb) { S.ajakanHbPasanganId = null; return; }
-    var pasList = DIRI.daftarPasangan ? DIRI.daftarPasangan(S) : [];
-    var calon = pasList.filter(function (kl) { return !(kl.ldr && kl.ldr.aktif) && kl.lokasi !== 'kedai' && !kl.sakit && !TEMAN.sedangKeluar(kl, S) && (kl.hb == null ? 35 : kl.hb) >= 60; })[0];
+    var gPemAj = (S.profil && S.profil.gender) || 'cowok';
+    var poolAj = (S.keluarga || []).filter(function (kl) {
+      if (!kl || kl.gender === gPemAj) return false;
+      var isPas = DIRI.adalahPasangan && DIRI.adalahPasangan(kl);
+      var isSr = DIRI.adalahSerumah && DIRI.adalahSerumah(kl);
+      if (!isPas && !isSr) return false;
+      if ((kl.ldr && kl.ldr.aktif) || kl.lokasi === 'kedai' || kl.sakit) return false;
+      if (TEMAN && TEMAN.sedangKeluar && TEMAN.sedangKeluar(kl, S)) return false;
+      var kotaKlAj = (DIRI && DIRI.kotaKeluarga) ? DIRI.kotaKeluarga(S, kl) : (kl.kabId || kabDomHb);
+      if (kotaKlAj !== kabNowHb) return false;
+      if (sedangMessKp && !kl.ikutKapal && !(kl.rumahSewa && kl.rumahSewa.kabId === kabNowHb) && !(isSr && kl.kabId === kabNowHb)) return false;
+      return (kl.hb == null ? 35 : kl.hb) >= 65;
+    });
+    var calon = poolAj[0] || null;
     if (!calon && S.ajakanHbPasanganId) {
-      calon = (S.keluarga || []).filter(function (kl) { return kl.id === S.ajakanHbPasanganId && !(kl.ldr && kl.ldr.aktif); })[0];
+      calon = poolAj.filter(function (kl) { return kl.id === S.ajakanHbPasanganId; })[0] || null;
     }
-    if (!calon || S.ajakanHbTampilHari === S.hari) return;
+    if (!calon) return;
     S.ajakanHbTampilHari = S.hari;
     S.ajakanHbPasanganId = null;
     var kdm = (S.kesehatan && S.kesehatan.kondom) || 0;
+    var targetKodeAj = (DIRI.adalahSerumah && DIRI.adalahSerumah(calon) && calon.temanId) ? ('teman:' + calon.temanId) : calon.id;
     bukaLembar('ajakanHb',
       kepala('Ajakan Mesra ' + calon.nama, 'Pukul ' + jam(S.menit) + ' di ' + DIRI.tempat(S)) +
       '<div class="kartu-pesanan" style="padding:14px;border-radius:14px;background:rgba(194,24,91,.11)">' +
       '<b>❤️ ' + esc(calon.nama) + ' (' + DIRI.labelPeran(S, calon) + ' · Bar HB ' + Math.round(calon.hb || 75) + '%)</b>' +
       '<p style="margin:8px 0 4px">"Sayang, udah malam nih dan kamu udah di rumah. Bar HB-ku udah memuncak, yuk kita HB malam ini sebelum tidur ❤️"</p>' +
-      '<small>HB bersama pasangan sah akan memulihkan Stamina 100%, Kesehatan 100%, dan Bahagia 100% (durasi 1–3 jam).</small></div>' +
+      '<small>HB bersama pasangan akan memulihkan Stamina 100%, Kesehatan 100%, dan Bahagia 100% (durasi 1–3 jam).</small></div>' +
       '<div class="bayar-baris" style="margin-top:14px">' +
-      (kdm > 0 ? '<button type="button" class="aksi kecil" data-diri="hbTarget:1|' + calon.id + '">Terima (Pakai Kondom · ' + kdm + ')</button>' : '') +
-      '<button type="button" class="aksi kecil" data-diri="hbTarget:0|' + calon.id + '">Terima (Tanpa Kondom · 65% Hamil)</button>' +
-      '<button type="button" class="tombol-lain gelap" data-diri="tolakHb:' + calon.id + '">Nanti dulu, capek</button></div>');
+      (kdm > 0 ? '<button type="button" class="aksi kecil" data-diri="hbTarget:1|' + esc(targetKodeAj) + '">Terima (Pakai Kondom · ' + kdm + ')</button>' : '') +
+      '<button type="button" class="aksi kecil" data-diri="hbTarget:0|' + esc(targetKodeAj) + '">Terima (Tanpa Kondom · 65% Hamil)</button>' +
+      '<button type="button" class="tombol-lain gelap" data-diri="tolakHb:' + esc(calon.id) + '">Nanti dulu, capek</button></div>');
   }
   /* pilihan lokasi HB untuk pasangan, ipar, teman, atau siapa pun */
   var LOKASI_HB = [
@@ -13046,7 +13061,7 @@
         }
       }
       if (S.menit - menitSimpan >= 30) simpan();
-      if (S.ajakanHbPasanganId && S.diri.posisi === 'kos' && (S.menit % 1440) >= 1200 && !lembar) {
+      if (S.ajakanHbTampilHari !== S.hari && S.diri.posisi === 'kos' && (S.menit % 1440) >= 1200 && !lembar && !S.hbRun) {
         cekAjakanHbPasangan();
       }
     }
