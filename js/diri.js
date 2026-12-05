@@ -21,7 +21,7 @@
   };
   /* Perkiraan UMK Kalsel (bukan angka resmi) */
   var UMK_KALSEL = {
-    banjarmasin: 3900000, banjarbaru: 3820000, banjar: 3800000, baritokuala: 3700000, tanahlaut: 3850000, tapin: 3750000,
+    banjarmasin: 3900000, banjarbaru: 3820000, kabbanjar: 3800000, baritokuala: 3700000, tanahlaut: 3850000, tapin: 3750000,
     hss: 3650000, hst: 3650000, hsu: 3650000, balangan: 3800000, tabalong: 3900000, tanahbumbu: 3950000, kotabaru: 3900000
   };
   /* Perkiraan UMK Kaltara (bukan angka resmi) */

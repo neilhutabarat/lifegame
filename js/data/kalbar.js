@@ -731,7 +731,7 @@
     kapuas: 424000, gunungmas: 142000, baritoselatan: 137000, baritotimur: 119000,
     baritoutara: 162000, murungraya: 118000,
     /* Kalimantan Selatan */
-    banjarmasin: 682000, banjarbaru: 285000, banjar: 584000, baritokuala: 326000,
+    banjarmasin: 682000, banjarbaru: 285000, kabbanjar: 584000, baritokuala: 326000,
     tanahlaut: 368000, tapin: 198000, hss: 238000, hst: 268000,
     hsu: 236000, balangan: 138000, tabalong: 264000, tanahbumbu: 348000, kotabaru: 336000,
     /* Kalimantan Timur & Utara */

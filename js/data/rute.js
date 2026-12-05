@@ -379,7 +379,7 @@
     /* === KALIMANTAN SELATAN (13 Kota & Kabupaten: 2 Kota, 11 Kabupaten) === */
     banjarmasin: { nama: 'Kota Banjarmasin', pulau: 'Kalimantan', prov: 'Kalimantan Selatan', luas: 98, tema: 'sungai', ramai: 1.35, ket: 'Kota Seribu Sungai, Pasar Terapung & Pelabuhan Trisakti' },
     banjarbaru: { nama: 'Kota Banjarbaru', pulau: 'Kalimantan', prov: 'Kalimantan Selatan', luas: 305, tema: 'kotaBesar', ramai: 1.25, ket: 'Ibu kota Provinsi Kalsel & Bandara Syamsudin Noor' },
-    banjar: { nama: 'Kab. Banjar (Martapura)', pulau: 'Kalimantan', prov: 'Kalimantan Selatan', luas: 4588, tema: 'budaya', ramai: 1.15, ket: 'Kota Intan Martapura & wisata religi Sekumpul' },
+    kabbanjar: { nama: 'Kab. Banjar (Martapura)', pulau: 'Kalimantan', prov: 'Kalimantan Selatan', luas: 4588, tema: 'budaya', ramai: 1.15, ket: 'Kota Intan Martapura & wisata religi Sekumpul' },
     baritokuala: { nama: 'Kab. Barito Kuala (Marabahan)', pulau: 'Kalimantan', prov: 'Kalimantan Selatan', luas: 2426, tema: 'sungai', ramai: 0.85, ket: 'Jembatan Barito & Jembatan Sei Alalak, lumbung padi Kalsel' },
     tanahlaut: { nama: 'Kab. Tanah Laut (Pelaihari)', pulau: 'Kalimantan', prov: 'Kalimantan Selatan', luas: 3841, tema: 'pantai', ramai: 0.95, ket: 'Pelaihari, Pantai Takisung & jalur selatan ke Batulicin' },
     tapin: { nama: 'Kab. Tapin (Rantau)', pulau: 'Kalimantan', prov: 'Kalimantan Selatan', luas: 2156, tema: 'sawit', ramai: 0.88, ket: 'Kota Rantau di Jalan Nasional Ahmad Yani lintas Banua Anam' },
@@ -1100,9 +1100,9 @@
     /* === JARINGAN JALAN ASLI KALIMANTAN SELATAN (Kondisi 2020) === */
     { a: 'baritokuala', b: 'banjarmasin', km: 28, tol: 0, jalan: 'Jl. Brigjen Hasan Basri (Marabahan–Jembatan Alalak–Banjarmasin)', kondisi: 'mulus' },
     { a: 'banjarmasin', b: 'banjarbaru', km: 34, tol: 0, jalan: 'Jl. Ahmad Yani / Jl. Gubernur Syarkawi', kondisi: 'mulus' },
-    { a: 'banjarbaru', b: 'banjar', km: 10, tol: 0, jalan: 'Jl. Ahmad Yani (Banjarbaru–Martapura)', kondisi: 'mulus' },
+    { a: 'banjarbaru', b: 'kabbanjar', km: 10, tol: 0, jalan: 'Jl. Ahmad Yani (Banjarbaru–Martapura)', kondisi: 'mulus' },
     { a: 'banjarbaru', b: 'tanahlaut', km: 48, tol: 0, jalan: 'Jl. Nasional Banjarbaru–Bati-Bati–Pelaihari', kondisi: 'mulus' },
-    { a: 'banjar', b: 'tapin', km: 76, tol: 0, jalan: 'Jl. Nasional Ahmad Yani (Martapura–Rantau)', kondisi: 'mulus' },
+    { a: 'kabbanjar', b: 'tapin', km: 76, tol: 0, jalan: 'Jl. Nasional Ahmad Yani (Martapura–Rantau)', kondisi: 'mulus' },
     { a: 'tapin', b: 'hss', km: 25, tol: 0, jalan: 'Jl. Nasional Rantau–Kandangan', kondisi: 'mulus' },
     { a: 'hss', b: 'hst', km: 30, tol: 0, jalan: 'Jl. Nasional Kandangan–Barabai', kondisi: 'mulus' },
     { a: 'hst', b: 'hsu', km: 32, tol: 0, jalan: 'Jl. Nasional Barabai–Amuntai', kondisi: 'mulus' },

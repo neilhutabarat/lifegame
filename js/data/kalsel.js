@@ -30,7 +30,7 @@
       ['bjb_cempaka', 'Cempaka', -3.4950, 114.8580, 'bergelombang', 'Bangkal|Cempaka|Palam|Sungai Tiung']
     ]),
     /* 3. KAB. BANJAR (Martapura) — 20 kecamatan · 290 desa/kelurahan */
-    banjar: bangun(P, 'Kab. Banjar (Martapura)', [
+    kabbanjar: bangun(P, 'Kab. Banjar (Martapura)', [
       ['bnj_martapura', 'Martapura', -3.4105, 114.8475, 'kota', 'Bincau|Bincau Muara|Cindai Alus|Indrasari|Jawa|Jawa Laut|Keraton|Labuan Tabu|Murung Kenanga|Murung Keraton|Pasayangan|Pasayangan Barat|Pasayangan Selatan|Pasayangan Utara|Sekumpul|Sungai Paring|Sungai Sipai|Tambak Baru|Tambak Baru Ilir|Tambak Baru Ulu|Tanjung Rema|Tanjung Rema Darat|Tunggul Irang|Tunggul Irang Ilir|Tunggul Irang Ulu|Tungkaran'],
       ['bnj_mbarat', 'Martapura Barat', -3.3720, 114.7980, 'mulus', 'Antasan Sutun|Keliling Benteng Tengah|Keliling Benteng Ulu|Penggalaman|Sungai Batang|Sungai Batang Ilir|Sungai Rangas|Sungai Rangas Hambuku|Sungai Rangas Tengah|Sungai Rangas Ulu|Tangkas|Teluk Selong|Teluk Selong Ulu'],
       ['bnj_mtimur', 'Martapura Timur', -3.3950, 114.8720, 'mulus', 'Akar Bagantung|Akar Baru|Antasan Senor|Antasan Senor Ilir|Dalam Pagar|Dalam Pagar Ulu|Keramat|Keramat Baru|Mekar|Melayu Ilir|Melayu Tengah|Melayu Ulu|Pekauman|Pekauman Dalam|Pekauman Ulu|Pematang Baru|Sungai Kitano|Tambak Anyar|Tambak Anyar Ilir|Tambak Anyar Ulu'],
@@ -213,10 +213,10 @@
   /* Koridor antar-kabupaten (urutan kecamatan yang dilewati) */
   var KORIDOR_KALSEL = {
     'baritokuala|banjarmasin': [['baritokuala', 'btk_marabahan'], ['baritokuala', 'btk_alalak'], ['banjarmasin', 'bjm_utara'], ['banjarmasin', 'bjm_tengah']],
-    'banjarmasin|banjarbaru': [['banjarmasin', 'bjm_tengah'], ['banjarmasin', 'bjm_timur'], ['banjar', 'bnj_kertak'], ['banjarbaru', 'bjb_selatan'], ['banjarbaru', 'bjb_utara']],
-    'banjarbaru|banjar': [['banjarbaru', 'bjb_utara'], ['banjar', 'bnj_martapura']],
+    'banjarmasin|banjarbaru': [['banjarmasin', 'bjm_tengah'], ['banjarmasin', 'bjm_timur'], ['kabbanjar', 'bnj_kertak'], ['banjarbaru', 'bjb_selatan'], ['banjarbaru', 'bjb_utara']],
+    'banjarbaru|kabbanjar': [['banjarbaru', 'bjb_utara'], ['kabbanjar', 'bnj_martapura']],
     'banjarbaru|tanahlaut': [['banjarbaru', 'bjb_selatan'], ['banjarbaru', 'bjb_landasan'], ['tanahlaut', 'tla_batiati'], ['tanahlaut', 'tla_tambangulang'], ['tanahlaut', 'tla_pelaihari']],
-    'banjar|tapin': [['banjar', 'bnj_martapura'], ['banjar', 'bnj_astambul'], ['banjar', 'bnj_kintan'], ['tapin', 'tpn_selatan'], ['tapin', 'tpn_utara']],
+    'kabbanjar|tapin': [['kabbanjar', 'bnj_martapura'], ['kabbanjar', 'bnj_astambul'], ['kabbanjar', 'bnj_kintan'], ['tapin', 'tpn_selatan'], ['tapin', 'tpn_utara']],
     'tapin|hss': [['tapin', 'tpn_utara'], ['tapin', 'tpn_bakarangan'], ['hss', 'hss_angkinang'], ['hss', 'hss_kandangan']],
     'hss|hst': [['hss', 'hss_kandangan'], ['hss', 'hss_simpur'], ['hst', 'hst_pandawan'], ['hst', 'hst_barabai']],
     'hst|hsu': [['hst', 'hst_barabai'], ['hst', 'hst_las'], ['hsu', 'hsu_aselatan'], ['hsu', 'hsu_atengah']],
@@ -224,7 +224,7 @@
     'hsu|tabalong': [['hsu', 'hsu_atengah'], ['hsu', 'hsu_spandan'], ['tabalong', 'tbl_kelua'], ['tabalong', 'tbl_tanjung']],
     'balangan|tabalong': [['balangan', 'blg_paringin'], ['balangan', 'blg_juai'], ['tabalong', 'tbl_haruai'], ['tabalong', 'tbl_tanjung']],
     'tanahlaut|tanahbumbu': [['tanahlaut', 'tla_pelaihari'], ['tanahlaut', 'tla_jorong'], ['tanahlaut', 'tla_kintap'], ['tanahbumbu', 'tbb_satui'], ['tanahbumbu', 'tbb_angsana'], ['tanahbumbu', 'tbb_batulicin']],
-    'banjarbaru|tanahbumbu': [['banjarbaru', 'bjb_cempaka'], ['banjar', 'bnj_pengaron'], ['tanahbumbu', 'tbb_ksnhulu'], ['tanahbumbu', 'tbb_ksnhilir'], ['tanahbumbu', 'tbb_batulicin']],
+    'banjarbaru|tanahbumbu': [['banjarbaru', 'bjb_cempaka'], ['kabbanjar', 'bnj_pengaron'], ['tanahbumbu', 'tbb_ksnhulu'], ['tanahbumbu', 'tbb_ksnhilir'], ['tanahbumbu', 'tbb_batulicin']],
     'tanahbumbu|kotabaru': [['tanahbumbu', 'tbb_batulicin'], ['kotabaru', 'ktb_pltengah'], ['kotabaru', 'ktb_plutara']]
   };
 
