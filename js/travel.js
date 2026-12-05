@@ -454,34 +454,47 @@
 
   /* ---------- perhitungan kecepatan per ruas (P82: otomatis realistis sesuai kondisi jalan & cuaca tanpa gigi 1–5) ---------- */
   function kecepatanRuas(S, r, levelGigi, pakaiVariasi, kenaHujan) {
-    var n = 3, ket = '', m = S.mobil;
+    var n = 4, ket = '', m = S.mobil;
     var isHujan = kenaHujan != null ? !!kenaHujan : hujan(S);
     var vmax = R.vmaxKendaraan ? R.vmaxKendaraan(S, 'mobil') : (R.vmax[m ? m.bentuk : 'mpv'] || 170);
-    var kdJ = R.infoKondisi ? R.infoKondisi(r) : { faktorV: 0.76, vMaxJalan: 92, nama: 'Aspal Mulus' };
+    var kdJ = R.infoKondisi ? R.infoKondisi(r) : { faktorV: 0.92, vMaxJalan: 100, nama: 'Aspal Mulus' };
     var kId = (r && r.kondisi) || (r && r.tol > 0 ? 'tol' : 'mulus');
-    var gi = gigiObj(n, S);
     var isSuvT = !!(m && (m.bentuk === 'suv' || m.bentuk === 'pikap'));
-    var v = pakaiVariasi
-      ? gi.lo + (gi.hi - gi.lo) * (0.5 + 0.24 * Math.sin(S.menit / 3.5))
-      : (gi.lo + gi.hi) / 2;
-    if (v > vmax) v = vmax;
-    var fK = kdJ.faktorV * (kId === 'tanah' && isHujan ? 0.56 : kId === 'rusak' && isHujan ? 0.78 : isHujan ? 0.86 : 1);
-    if ((kId === 'tanah' || kId === 'rusak') && isSuvT) fK *= 1.24;
-    v *= fK;
-    var maxJ = kId === 'tanah' ? (isHujan ? 18 : 30) : kId === 'rusak' ? (isHujan ? 26 : 32) : kId === 'bergelombang' ? (isHujan ? 54 : 62) : (kdJ.vMaxJalan || 92) * (isHujan ? 0.86 : 1);
-    if ((kId === 'tanah' || kId === 'rusak') && isSuvT) maxJ = Math.round(maxJ * 1.2);
-    var batasJalan = maxJ;
+    var wave = pakaiVariasi ? (0.5 + 0.42 * Math.sin(S.menit / 3.5)) : 0.5;
+    var v, maxJ;
+    if (kId === 'tol') {
+      v = 105 + 22 * wave;
+      maxJ = (kdJ.vMaxJalan || 160) * (isHujan ? 0.86 : 1);
+    } else if (kId === 'bergelombang') {
+      v = (50 + 10 * wave) * (isHujan ? 0.88 : 1);
+      maxJ = isHujan ? 54 : 60;
+      n = 3;
+    } else if (kId === 'rusak') {
+      v = (35 + 10 * wave) * (isHujan ? 0.86 : 1);
+      maxJ = isHujan ? 38 : 45;
+      if (isSuvT) { v *= 1.08; maxJ = Math.min(45, Math.round(maxJ * 1.1)); }
+      if (m) {
+        var spB = (m.suspensi == null ? 100 : m.suspensi) > 0 ? 100 : 0;
+        var bonusB = 0.92 + 0.08 * spB / 100;
+        v *= bonusB;
+      }
+      n = 2;
+    } else if (kId === 'tanah') {
+      v = (22 + 8 * wave) * (isHujan ? 0.72 : 1);
+      maxJ = isHujan ? 22 : 30;
+      if (isSuvT) { v *= 1.18; maxJ = Math.round(maxJ * 1.2); }
+      n = 1;
+    } else {
+      /* Jalan aspal mulus: rata-rata 80–100 km/jam */
+      v = (82 + 16 * wave) * (isHujan ? 0.88 : 1);
+      maxJ = (kdJ.vMaxJalan || 100) * (isHujan ? 0.88 : 1);
+    }
+    var batasJalan = Math.min(vmax, maxJ);
     if (v > batasJalan) v = batasJalan;
     if (kId === 'tanah' || kId === 'rusak' || kId === 'bergelombang') {
       ket = kdJ.nama + (kId === 'tanah' && isHujan ? ' (lumpur licin!)' : kId === 'rusak' && isHujan ? ' (lubang berair!)' : '');
     }
-    /* P152: jalan berlubang: shock 100% bisa melaju hingga +35%, makin aus makin kecil bonusnya */
-    if (kId === 'rusak' && m) {
-      var spB = (m.suspensi == null ? 100 : m.suspensi) > 0 ? 100 : 0;
-      var bonusB = 1 + 0.35 * spB / 100;
-      v *= bonusB; batasJalan = Math.round(batasJalan * bonusB);
-    }
-    return { kmh: Math.max(8, v), gigi: n, ket: ket, batasJalan: batasJalan, vmax: vmax };
+    return { kmh: Math.max(8, Math.round(v * 10) / 10), gigi: n, ket: ket, batasJalan: batasJalan, vmax: vmax };
   }
 
   /* ---------- rencana perjalanan (mendukung jalur alternatif pilihan pemain & tujuan spesifik kecamatan/desa seluruh provinsi terpetakan) ---------- */

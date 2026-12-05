@@ -4471,28 +4471,22 @@
     cx.font = '800 13.5px "Nunito", system-ui, sans-serif'; cx.strokeText(subRec, W / 2, 238); cx.fillText(subRec, W / 2, 238);
     kotakBulat(70, 256, 220, 8, 4, 'rgba(255,255,255,.3)'); kotakBulat(70, 256, Math.max(8, 220 * u), 8, 4, A.isPornhubCam ? '#f97316' : (isOfCam ? '#00aff0' : '#ff5c8a'));
   }
+  function isHbDiRanjangRumah(s) {
+    var A = s && s.hbAnim;
+    if (!A || s.posisi !== 'kos') return false;
+    if (A.onlyfansCam || A.isPornhubCam || A.sgPh) return false;
+    var v = A.varian || 'kamar';
+    return v === 'kamar' || v === 'foreplay';
+  }
   function gambarPasanganHbDiRuangan(khb, t, xKasur, yBantal, lantai, b) {
     var sh = khb.sedangHb;
     if (!sh) return;
-    var lok = sh.lokasi || 'kasur';
     var tpA = khb.tampilan || tampilanDariNama(khb.nama, khb.gender || 'cewek', false);
     var tpB = sh.partnerTp || tampilanDariNama(sh.partnerNama || 'Pacar', sh.partnerGender || 'cowok', false);
     var bob = Math.sin(t / 140) * 2.2;
-    var gx = xKasur + 42, gy = yBantal + 4;
-    if (lok === 'sofa') {
-      gx = 286; gy = (lantai || 300) + 32;
-      if (!b || !b.sofa) {
-        kotakBulat(246, gy - 12, 82, 26, 6, '#5c7f9e');
-        kotakBulat(242, gy, 90, 22, 7, '#4b6b88');
-      }
-      kotakBulat(gx - 30, gy - 2 + bob * 0.4, 60, 18, 8, '#3b4e8c');
-    } else if (lok === 'tv') {
-      gx = 186; gy = (lantai || 300) + 64;
-      kotakBulat(gx - 38, gy - 4, 76, 22, 8, '#e2d5c1');
-      kotakBulat(gx - 30, gy - 2 + bob * 0.4, 60, 16, 7, '#7c2d12');
-    } else {
-      kotakBulat(xKasur + 20, yBantal + 4 + bob * 0.35, 76, 20, 8, '#be185d');
-    }
+    var gx = xKasur + 46, gy = yBantal + 4;
+    /* Langsung di atas ranjang/kasur kamar */
+    kotakBulat(xKasur + 18, yBantal + 4 + bob * 0.35, 82, 20, 8, '#be185d');
     gambarKepalaPotret(gx - 12, gy - 8 + bob, 10.5, khb.gender || 'cewek', tpA, { merem: true, rot: -0.18, tanpaLeher: true, baju: '#db2777', usia: khb.usia || 20 });
     gambarKepalaPotret(gx + 10, gy - 6 - bob * 0.5, 10.5, sh.partnerGender || 'cowok', tpB, { merem: true, rot: 0.16, tanpaLeher: true, baju: '#1e3a8a', usia: 23 });
     cx.save();
@@ -4502,7 +4496,6 @@
     cx.fillText('♥', gx - 2, gy - 24 - ((t / 60) % 12));
     cx.fillText('♥', gx + 14, gy - 30 - (((t + 300) / 70) % 12));
     cx.font = '700 9.5px "Nunito", system-ui, sans-serif';
-    cx.fillStyle = 'rgba(15,23,42,0.72)';
     kotakBulat(gx - 42, gy + 14, 84, 15, 6, 'rgba(15,23,42,0.72)');
     cx.fillStyle = '#fbcfe8';
     cx.fillText((khb.nama || '').split(' ')[0] + ' ❤️ ' + (sh.partnerNama || 'Pacar').split(' ')[0], gx, gy + 24.5);
@@ -4522,7 +4515,24 @@
       if (!k.adalahTamu) seenNamaR[kn] = 1;
       kelBersih.push(k);
     });
-    if (s.hbAnim) { gambarAdeganHb(s, t); return; }
+    if (s.hbAnim) {
+      var Ahb = s.hbAnim;
+      var bobHb = Math.sin(t / 140) * 2.2;
+      var gAhb = Ahb.castAGender || s.gender || 'cewek';
+      var gBhb = Ahb.gB || (gAhb === 'cowok' ? 'cewek' : 'cowok');
+      var tpAhb = Ahb.castATp || s.tampilan || tampilanDariNama(Ahb.castANama || s.namaPemain || '', gAhb, false);
+      var tpBhb = Ahb.tpB || tampilanDariNama(Ahb.nama || 'Pasangan', gBhb, false);
+      var gxHb = xKasur + 46, gyHb = yBantal + 4;
+      kotakBulat(xKasur + 18, yBantal + 4 + bobHb * 0.35, 82, 20, 8, '#be185d');
+      gambarKepalaPotret(gxHb - 12, gyHb - 8 + bobHb, 11, gAhb, tpAhb, { merem: true, rot: -0.18, tanpaLeher: true, baju: s.warnaBaju || '#db2777', usia: Ahb.castAUsia || s.usiaPemain || 24 });
+      gambarKepalaPotret(gxHb + 10, gyHb - 6 - bobHb * 0.5, 11, gBhb, tpBhb, { merem: true, rot: 0.16, tanpaLeher: true, baju: '#1e3a8a', usia: Ahb.usiaB || 24 });
+      cx.save();
+      cx.fillStyle = '#fb7185'; cx.font = '800 14px "Baloo 2", system-ui, sans-serif'; cx.textAlign = 'center';
+      cx.fillText('♥', gxHb - 2, gyHb - 24 - ((t / 60) % 12));
+      cx.fillText('♥', gxHb + 14, gyHb - 30 - (((t + 300) / 70) % 12));
+      cx.restore();
+      return;
+    }
     var hbList = kelBersih.filter(function (k) { return !!k.sedangHb && !k.adalahTamu; });
     var nonHb = kelBersih.filter(function (k) { return !k.sedangHb; });
     var pas = nonHb.filter(function (k) { return k.pasangan; })[0] || nonHb.filter(function (k) { return k.livingTogether && !k.adalahTamu; })[0] || null;
@@ -9291,7 +9301,7 @@
     anim.kedip -= dt; if (anim.kedip < -3400 - Math.random() * 1500) anim.kedip = 140;
     aturMotor(dt, s.menit, s.jalan ? s.kecepatan : 0.4, s);
 
-    if (s.hbAnim) { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); cx.fillStyle = '#2a1a26'; cx.fillRect(0, 0, W, H); gambarAdeganHb(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
+    if (s.hbAnim && !isHbDiRanjangRumah(s)) { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); cx.fillStyle = '#2a1a26'; cx.fillRect(0, 0, W, H); gambarAdeganHb(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     if (s.latarAwal) { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarLatarAwal(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     if (s.pindah) { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarPindahan(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     if (s.kerjaAnim) { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarKantor(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }

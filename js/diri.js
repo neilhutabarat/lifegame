@@ -6731,8 +6731,8 @@
         ? { id: tmC.id, nama: tmC.nama, gender: tmC.gender, tampilan: tmC.tampilan || null }
         : { id: 'npc_tamu_' + S.hari, nama: (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, pilihK.gender === 'cewek' ? 'cowok' : 'cewek') : 'Dimas', gender: pilihK.gender === 'cewek' ? 'cowok' : 'cewek', tampilan: (g.KK_KARAKTER_ED && g.KK_KARAKTER_ED.acak) ? g.KK_KARAKTER_ED.acak('cowok') : null };
     }
-    var opsiLok = ['kasur', 'sofa', 'tv'];
-    var lok = (opsi && opsi.lokasi && opsiLok.indexOf(opsi.lokasi) >= 0) ? opsi.lokasi : opsiLok[Math.floor(Math.random() * opsiLok.length)];
+    var opsiLok = ['kasur'];
+    var lok = (opsi && opsi.lokasi && opsiLok.indexOf(opsi.lokasi) >= 0) ? opsi.lokasi : 'kasur';
     pilihK.sedangHb = {
       lokasi: lok,
       partnerId: pNpc.id,
