@@ -354,6 +354,71 @@
       wb: 44, wf: 158, wy: 68, wr: 14.5, rim: 'alloy10', chromeWin: true,
       head: [174, 42, 14, 5.5], tail: [9, 35, 9, 8], mirror: [148, 36], handles: [[108, 43], [126, 43]],
       drvX: 136, drvY: 34, paxX: 78
+    },
+    /* P339: Archetype Supercar Eropa & Luxury Sultan 2018-2020 */
+    lambo_mid: {
+      body: 'M 10,67 C 8,60 11,48 18,45 L 40,39 L 76,26 C 92,22 114,23 132,33 L 160,41 C 175,43 188,48 192,55 C 193,60 190,65 186,67 Z',
+      glass: 'M 64,39 L 82,28 C 96,25 112,26 126,33 L 146,41 Z',
+      pillars: [[110, 27, 2.5, 13]], crease: 'M 42,52 L 138,44',
+      wb: 46, wf: 158, wy: 68, wr: 14.8, rim: 'sport', caliper: '#facc15',
+      head: [173, 47, 15, 3.8], tail: [11, 47, 11, 3.5], spoiler: [10, 35, 18, 3.5], mirror: [138, 38], handles: [[98, 46]],
+      drvX: 112, drvY: 38, paxX: 0
+    },
+    ferrari_mid: {
+      body: 'M 11,67 C 9,59 12,48 20,44 L 46,38 C 62,25 84,22 110,25 C 128,28 144,37 158,41 C 173,42 187,47 191,54 C 192,59 189,65 185,67 Z',
+      glass: 'M 60,39 C 72,28 90,25 108,27 C 122,29 135,35 146,40 Z',
+      pillars: [[104, 27, 2.2, 13]], crease: 'M 54,53 C 80,45 108,44 134,47',
+      wb: 46, wf: 157, wy: 68, wr: 14.8, rim: 'sport', caliper: '#ef4444',
+      head: [172, 44, 14, 5], tail: [12, 45, 9, 4.5], spoiler: [14, 41, 14, 2.5], mirror: [136, 38], handles: [[100, 46]],
+      drvX: 112, drvY: 37, paxX: 0
+    },
+    gt_euro: {
+      body: 'M 10,67 C 9,58 11,47 18,43 L 40,38 L 62,23 C 76,20 104,20 118,26 L 142,38 C 160,39 180,42 188,48 C 191,54 190,62 186,67 Z',
+      glass: 'M 48,39 L 66,25 C 79,23 102,23 114,28 L 136,39 Z',
+      pillars: [[94, 24, 2.6, 15]], crease: 'M 32,47 L 168,45',
+      wb: 45, wf: 158, wy: 68, wr: 14.5, rim: 'alloy10', caliper: '#ef4444', chromeWin: true,
+      head: [173, 45, 13, 5], tail: [11, 44, 11, 4.5], spoiler: [13, 40, 14, 2.5], mirror: [130, 37], handles: [[98, 45]],
+      drvX: 106, drvY: 36, paxX: 0
+    },
+    urus_suv: {
+      body: 'M 12,65 C 10,55 12,42 19,35 L 40,18 C 56,15 118,15 135,20 L 158,36 L 187,41 C 191,44 192,55 188,65 Z',
+      glass: 'M 30,36 L 45,21 C 62,19 116,19 131,23 L 152,36 Z',
+      pillars: [[98, 20, 3.4, 16], [62, 20, 3, 16]], crease: 'M 22,47 L 176,41',
+      wb: 46, wf: 158, wy: 66, wr: 16, rim: 'sport', caliper: '#facc15', clad: true,
+      head: [174, 42, 13, 4.5], tail: [13, 39, 11, 4.5], spoiler: [24, 18, 15, 3.2], mirror: [142, 34], handles: [[78, 41], [118, 41]],
+      drvX: 120, drvY: 33, paxX: 80
+    },
+    rolls_sedan: {
+      body: 'M 8,67 C 7,57 8,45 13,40 L 34,37 L 48,18 C 66,15 116,15 132,19 L 152,36 L 188,39 C 192,42 192,56 189,67 Z',
+      glass: 'M 40,37 L 52,21 C 68,18 114,18 128,21 L 146,37 Z',
+      pillars: [[96, 19, 3.8, 18], [58, 20, 3, 17]], chromeWin: true, chromeGrille: [185, 42, 6, 21],
+      wb: 43, wf: 160, wy: 68, wr: 14.8, rim: 'retro',
+      head: [174, 42, 11, 5.5], tail: [9, 43, 8, 7], mirror: [138, 35], handles: [[90, 42], [102, 42]],
+      drvX: 118, drvY: 34, paxX: 74
+    },
+    rolls_suv: {
+      body: 'M 10,64 L 10,36 L 20,13 C 34,11 128,11 142,15 L 158,34 L 189,37 C 193,40 193,54 190,64 Z',
+      glass: 'M 22,35 L 27,17 L 136,17 L 152,35 Z',
+      pillars: [[102, 17, 4, 18], [58, 17, 3.6, 18]], chromeWin: true, chromeGrille: [186, 40, 6, 20],
+      wb: 44, wf: 160, wy: 66, wr: 16.5, rim: 'alloy10', clad: true,
+      head: [175, 39, 11, 6], tail: [10, 38, 6, 10], step: [62, 64, 78, 3.4], mirror: [144, 32], handles: [[90, 40], [102, 40]],
+      drvX: 122, drvY: 32, paxX: 76
+    },
+    taycan_ev: {
+      body: 'M 10,68 C 9,59 11,48 18,43 L 40,36 C 58,22 86,19 118,22 C 134,25 148,35 160,40 L 186,45 C 190,48 190,59 187,68 Z',
+      glass: 'M 42,39 L 60,24 C 76,22 114,22 128,25 L 148,39 Z',
+      pillars: [[98, 22, 3, 17]], ev: true,
+      wb: 45, wf: 158, wy: 68, wr: 14.5, rim: 'aero', caliper: '#ef4444',
+      head: [173, 46, 13, 4.5], tail: [11, 45, 12, 3.5], mirror: [138, 37], handles: [[76, 44], [116, 44]],
+      drvX: 116, drvY: 36, paxX: 78
+    },
+    mini_hatch: {
+      body: 'M 26,68 C 23,59 23,46 27,39 L 36,20 C 46,17 108,17 120,21 L 142,38 L 172,44 C 178,47 179,57 176,68 Z',
+      glass: 'M 36,39 L 42,23 C 56,21 104,21 116,24 L 136,39 Z',
+      pillars: [[90, 22, 3.2, 17], [56, 22, 2.8, 17]],
+      wb: 50, wf: 148, wy: 68, wr: 13.8, rim: 'sport', caliper: '#ef4444',
+      head: [164, 44, 11, 7], tail: [24, 43, 7, 7], spoiler: [28, 19, 13, 3.5], mirror: [130, 36], handles: [[104, 43]],
+      drvX: 110, drvY: 36, paxX: 74
     }
   };
 
@@ -490,7 +555,68 @@
     pajerodakar4x4:{ a: 'pajerosport', w: '#111827', caliper: '#ef4444', rim: 'sport', headStyle: 'sipit', tailStyle: 'vert', cladding: true, flare: true },
     dolphin:      { a: 'binguoev',     w: '#f8fafc', roof: '#38bdf8', ev: true },
     airevlr:      { a: 'airev',        w: '#93c5fd', roof: '#1e293b' },
-    vf5:          { a: 'compact_suv',  w: '#facc15', roof: '#18181b', rim: 'aero', ev: true, headStyle: 'sipit', tailStyle: 'strip', cladding: true }
+    vf5:          { a: 'compact_suv',  w: '#facc15', roof: '#18181b', rim: 'aero', ev: true, headStyle: 'sipit', tailStyle: 'strip', cladding: true },
+    /* P339: 60 Mobil Terbaru Rilis 2018–2020 */
+    t120ss:       { a: 'carry',        w: '#f8fafc', headStyle: 'tegak', tailStyle: 'vert' },
+    dfsksupercab: { a: 'granmax',      w: '#e2e8f0', headStyle: 'sipit', tailStyle: 'vert' },
+    tatasuperace: { a: 'granmax',      w: '#f1f5f9', headStyle: 'tegak', tailStyle: 'vert' },
+    formo_pu:     { a: 'granmax',      w: '#cbd5e1', headStyle: 'sipit', tailStyle: 'vert' },
+    dfskdiesel:   { a: 'traga',        w: '#cbd5e1', headStyle: 'sipit', tailStyle: 'vert' },
+    k2700:        { a: 'traga',        w: '#f8fafc', headStyle: 'tegak', tailStyle: 'vert' },
+    dmax_sc:      { a: 'triton_sc',    w: '#e2e8f0', headStyle: 'sipit', tailStyle: 'vert', flare: true },
+    navara_sc:    { a: 'triton_sc',    w: '#cbd5e1', headStyle: 'sipit', tailStyle: 'vert', flare: true },
+    ranger_xl:    { a: 'hilux_rangga', w: '#f1f5f9', headStyle: 'tegak', tailStyle: 'vert', flare: true },
+    colorado_lt:  { a: 'triton_sc',    w: '#dc2626', headStyle: 'sipit', tailStyle: 'vert', flare: true },
+    datsungo:     { a: 'calya_sigra',  w: '#cbd5e1', headStyle: 'sipit', tailStyle: 'vert' },
+    wagonr:       { a: 'agya_ayla',    w: '#94a3b8', headStyle: 'tegak', tailStyle: 'vert' },
+    confero19:    { a: 'avanza_mpv',   w: '#991b1b', headStyle: 'sipit', tailStyle: 'vert' },
+    sirion18:     { a: 'brio',         w: '#0284c7', headStyle: 'sipit', tailStyle: 'strip' },
+    luxio19:      { a: 'hiace',        w: '#cbd5e1', headStyle: 'tegak', tailStyle: 'vert' },
+    baleno20:     { a: 'brio',         w: '#334155', rim: 'alloy10', headStyle: 'sipit', tailStyle: 'strip' },
+    glory560:     { a: 'lsuv',         w: '#b91c1c', roof: '#18181b', headStyle: 'sipit', tailStyle: 'strip', cladding: true },
+    mobilio19:    { a: 'avanza_mpv',   w: '#dc2626', roof: '#18181b', headStyle: 'sipit', tailStyle: 'strip' },
+    cortez19:     { a: 'innova_reborn',w: '#cbd5e1', chromeWin: true, headStyle: 'sipit', tailStyle: 'strip' },
+    sienta19:     { a: 'ertiga',       w: '#f97316', headStyle: 'sipit', tailStyle: 'strip' },
+    mazda2_19:    { a: 'brio',         w: '#991b1b', rim: 'alloy10', headStyle: 'sipit', tailStyle: 'strip' },
+    trax19:       { a: 'compact_suv',  w: '#dc2626', cladding: true, headStyle: 'sipit', tailStyle: 'vert' },
+    serena19:     { a: 'luxvan',       w: '#f8fafc', roof: '#18181b', headStyle: 'sipit', tailStyle: 'vert' },
+    grandsedona19:{ a: 'staria',       w: '#334155', chromeWin: true, headStyle: 'sipit', tailStyle: 'strip' },
+    eclipsecross: { a: 'coupe_suv',    w: '#991b1b', rim: 'sport', cladding: true, headStyle: 'sipit', tailStyle: 'strip' },
+    xtrail19:     { a: 'flagship_suv', w: '#cbd5e1', cladding: true, headStyle: 'sipit', tailStyle: 'boomerang' },
+    forester19:   { a: 'flagship_suv', w: '#15803d', cladding: true, headStyle: 'sipit', tailStyle: 'boomerang' },
+    cx5_19:       { a: 'coupe_suv',    w: '#7f1d1d', chromeWin: true, rim: 'alloy10', headStyle: 'sipit', tailStyle: 'strip' },
+    tiguan19:     { a: 'flagship_suv', w: '#f8fafc', chromeWin: true, headStyle: 'sipit', tailStyle: 'strip', cladding: true },
+    bmwx1_19:     { a: 'compact_suv',  w: '#1e3a8a', chromeWin: true, headStyle: 'sipit', tailStyle: 'strip', cladding: true },
+    minicooper19: { a: 'mini_hatch',   w: '#dc2626', roof: '#f8fafc', headStyle: 'bulat', tailStyle: 'vert' },
+    golfgti19:    { a: 'brio',         w: '#f8fafc', roof: '#18181b', rim: 'sport', caliper: '#ef4444', headStyle: 'sipit', tailStyle: 'strip' },
+    cx9_19:       { a: 'flagship_suv', w: '#991b1b', chromeWin: true, rim: 'alloy10', headStyle: 'sipit', tailStyle: 'strip' },
+    lexusux19:    { a: 'coupe_suv',    w: '#f97316', chromeWin: true, headStyle: 'sipit', tailStyle: 'strip', cladding: true },
+    mercc300:     { a: 'sedan_exec',   w: '#e2e8f0', rim: 'sport', caliper: '#ef4444', headStyle: 'sipit', tailStyle: 'strip' },
+    audiq5_19:    { a: 'flagship_suv', w: '#475569', chromeWin: true, headStyle: 'sipit', tailStyle: 'strip' },
+    bmw530i:      { a: 'sedan_exec',   w: '#1e293b', rim: 'alloy10', chromeWin: true, headStyle: 'sipit', tailStyle: 'strip' },
+    merce300:     { a: 'sedan_exec',   w: '#18181b', rim: 'alloy10', chromeWin: true, headStyle: 'sipit', tailStyle: 'strip' },
+    bmwz4_19:     { a: 'gt_euro',      w: '#dc2626', rim: 'sport', caliper: '#ef4444', headStyle: 'sipit', tailStyle: 'strip' },
+    macans19:     { a: 'urus_suv',     w: '#1e3a8a', rim: 'sport', caliper: '#ef4444', headStyle: 'bulat', tailStyle: 'strip' },
+    cayman718:    { a: 'porsche911',   w: '#facc15', rim: 'sport', caliper: '#ef4444', headStyle: 'bulat', tailStyle: 'strip' },
+    bmwm4_19:     { a: 'gt_euro',      w: '#facc15', roof: '#18181b', rim: 'sport', caliper: '#38bdf8', headStyle: 'sipit', tailStyle: 'strip' },
+    mercs450:     { a: 'sedan_exec',   w: '#111827', chromeWin: true, rim: 'alloy10', headStyle: 'sipit', tailStyle: 'strip' },
+    panamera19:   { a: 'taycan_ev',    w: '#cbd5e1', chromeWin: true, rim: 'sport', caliper: '#84cc16', headStyle: 'bulat', tailStyle: 'strip' },
+    bmwi8_19:     { a: 'ferrari_mid',  w: '#f8fafc', roof: '#18181b', rim: 'aero', caliper: '#38bdf8', ev: true, headStyle: 'sipit', tailStyle: 'strip' },
+    taycan20:     { a: 'taycan_ev',    w: '#f8fafc', rim: 'aero', caliper: '#facc15', ev: true, headStyle: 'piksel', tailStyle: 'strip' },
+    rangerover19: { a: 'rolls_suv',    w: '#334155', roof: '#18181b', chromeWin: true, headStyle: 'sipit', tailStyle: 'vert' },
+    astonvantage: { a: 'gt_euro',      w: '#15803d', rim: 'sport', caliper: '#facc15', headStyle: 'sipit', tailStyle: 'strip' },
+    amggtr:       { a: 'gt_euro',      w: '#16a34a', rim: 'sport', caliper: '#facc15', headStyle: 'sipit', tailStyle: 'strip' },
+    audir8_19:    { a: 'ferrari_mid',  w: '#3b82f6', rim: 'sport', caliper: '#ef4444', headStyle: 'sipit', tailStyle: 'strip' },
+    urus19:       { a: 'urus_suv',     w: '#facc15', roof: '#18181b', rim: 'sport', caliper: '#facc15', headStyle: 'sipit', tailStyle: 'strip' },
+    bentleymul:   { a: 'gt_euro',      w: '#1e3a5f', chromeWin: true, rim: 'alloy10', headStyle: 'bulat', tailStyle: 'strip' },
+    portofino19:  { a: 'ferrari_mid',  w: '#dc2626', rim: 'sport', caliper: '#facc15', headStyle: 'sipit', tailStyle: 'bulat' },
+    huracanevo:   { a: 'lambo_mid',    w: '#f97316', rim: 'sport', caliper: '#f97316', headStyle: 'sipit', tailStyle: 'strip' },
+    mclaren720s:  { a: 'ferrari_mid',  w: '#ea580c', roof: '#18181b', rim: 'sport', caliper: '#f97316', headStyle: 'sipit', tailStyle: 'strip' },
+    ferrarif8:    { a: 'ferrari_mid',  w: '#dc2626', rim: 'sport', caliper: '#facc15', headStyle: 'sipit', tailStyle: 'strip' },
+    ferrari488pista:{ a: 'ferrari_mid',w: '#b91c1c', roof: '#f8fafc', rim: 'sport', caliper: '#facc15', headStyle: 'sipit', tailStyle: 'strip' },
+    cullinan19:   { a: 'rolls_suv',    w: '#18181b', chromeWin: true, rim: 'alloy10', caliper: '#ef4444', headStyle: 'tegak', tailStyle: 'vert' },
+    aventadorsvj: { a: 'lambo_mid',    w: '#16a34a', roof: '#18181b', rim: 'sport', caliper: '#22c55e', headStyle: 'sipit', tailStyle: 'strip' },
+    phantom19:    { a: 'rolls_sedan',  w: '#1e293b', roof: '#cbd5e1', chromeWin: true, headStyle: 'tegak', tailStyle: 'vert' }
   };
   Object.keys(MOBIL_P221).forEach(function (k) { SPEK[k] = MOBIL_P221[k]; });
   /* P201: truk Hino long chassis untuk kerja supir distrik (Gudang Garam: kabin merah, boks silver; lainnya kabin putih/warna perusahaan) */
@@ -540,6 +666,9 @@
         o.push({ k: 'r', x: tx - 1, y: ty + th * 0.1, w: tw + 4, h: Math.max(2.4, th * 0.42), f: '#dc2626', s: INK, sw: 0.6 });
       } else if (ts === 'vert') {
         o.push({ k: 'r', x: tx - 1, y: ty - 3, w: Math.max(3.4, tw * 0.6), h: th + 8, f: '#dc2626', s: INK, sw: 0.6 });
+      } else if (ts === 'bulat') {
+        o.push({ k: 'c', x: tx + 3, y: ty + th * 0.5, r: 2.6, f: '#dc2626', s: INK, w: 0.6 });
+        o.push({ k: 'c', x: tx + 8, y: ty + th * 0.5, r: 2.2, f: '#ef4444', s: INK, w: 0.6 });
       } else if (ts === 'boomerang') {
         o.push({ k: 'p', d: 'M ' + (tx - 1) + ',' + (ty - 4) + ' L ' + (tx + 3) + ',' + (ty - 4) + ' L ' + (tx + 3) + ',' + (ty + th - 2) + ' L ' + (tx + 9) + ',' + (ty + th - 2) + ' L ' + (tx + 9) + ',' + (ty + th + 1) + ' L ' + (tx - 1) + ',' + (ty + th + 1) + ' Z', f: '#dc2626', s: INK, w: 0.6 });
       }
@@ -1095,7 +1224,21 @@
 
     if (sp.floatD) { parsePathKeCanvas(cx, sp.floatD); cx.fillStyle = '#0f172a'; cx.fill(); }
     if (sp.pillars) { cx.fillStyle = '#0f172a'; sp.pillars.forEach(function (pl) { cx.fillRect(pl[0], pl[1], pl[2], pl[3]); }); }
-    if (sp.bedLine) { cx.strokeStyle = 'rgba(15,23,42,0.38)'; cx.lineWidth = 1.3; cx.beginPath(); cx.moveTo(sp.bedLine[0], sp.bedLine[1]); cx.lineTo(sp.bedLine[2], sp.bedLine[3]); cx.stroke(); }
+    if (sp.bedLine) {
+      if (opt.muatanPikap) {
+        /* P339: Muatan barang & kargo di bak pikap saat mengantar order Mode Pick Up */
+        var bY = sp.bedLine[1] - 4, bX0 = sp.bedLine[0] + 4, bX1 = sp.bedLine[2] - 4;
+        cx.fillStyle = '#c2854b'; cx.strokeStyle = '#3b2826'; cx.lineWidth = 1;
+        cx.fillRect(bX0, bY - 14, 34, 15); cx.strokeRect(bX0, bY - 14, 34, 15);
+        cx.fillStyle = '#3b82f6';
+        cx.fillRect(bX0 + 36, bY - 18, 32, 19); cx.strokeRect(bX0 + 36, bY - 18, 32, 19);
+        cx.fillStyle = '#eab308';
+        cx.fillRect(Math.min(bX1 - 24, bX0 + 70), bY - 12, 24, 13); cx.strokeRect(Math.min(bX1 - 24, bX0 + 70), bY - 12, 24, 13);
+        cx.strokeStyle = '#f8fafc'; cx.lineWidth = 1.2;
+        cx.beginPath(); cx.moveTo(bX0, bY - 4); cx.lineTo(Math.min(bX1, bX0 + 94), bY - 8); cx.stroke();
+      }
+      cx.strokeStyle = 'rgba(15,23,42,0.38)'; cx.lineWidth = 1.3; cx.beginPath(); cx.moveTo(sp.bedLine[0], sp.bedLine[1]); cx.lineTo(sp.bedLine[2], sp.bedLine[3]); cx.stroke();
+    }
     if (sp.bedWall) { cx.fillStyle = geserHex(w, -50); cx.fillRect(sp.bedWall[0], sp.bedWall[1], sp.bedWall[2], sp.bedWall[3]); }
     if (sp.teralis) { cx.strokeStyle = '#3f3f46'; cx.lineWidth = 1.6; cx.beginPath(); cx.moveTo(112, 12); cx.lineTo(112, 44); cx.stroke(); }
     if (sp.crease) { cx.strokeStyle = 'rgba(255,255,255,0.52)'; cx.lineWidth = 1.4; parsePathKeCanvas(cx, sp.crease); cx.stroke(); }

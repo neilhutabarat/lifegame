@@ -74,7 +74,7 @@
   }
   function pilihAktif(S, idx) {
     if (!S.armadaMotor || !S.armadaMotor[idx]) return 'Motor tidak ditemukan.';
-    if (S.ojek && S.ojek.online && S.ojek.mode !== 'mobil') return 'Berhenti narik ojol motor dulu sebelum ganti motor utama.';
+    if (S.ojek && S.ojek.online && S.ojek.mode !== 'mobil' && S.ojek.mode !== 'pikap') return 'Berhenti narik ojol motor dulu sebelum ganti motor utama.';
     S.motorAktif = idx;
     S.armadaMotor.forEach(function (mt) {
       if (mt.kmBan == null) mt.kmBan = mt.km || 0;

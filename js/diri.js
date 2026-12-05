@@ -1047,7 +1047,7 @@
     /* peluang sakit akibat aktivitas berlebihan, telat makan, atau cuaca hujan */
     if (!d.sakit && S.hari > (d.kebalSampai || -1) && j > 0) {
       var hujan = g.KK_DUNIA && g.KK_DUNIA.hujanSekarang(S);
-      var naikMobilOnline = S.ojek && S.ojek.online && S.ojek.mode === 'mobil';
+      var naikMobilOnline = S.ojek && S.ojek.online && (S.ojek.mode === 'mobil' || S.ojek.mode === 'pikap');
       var diluarHujan = hujan && d.posisi !== 'kos' && !(S.mobil && (!S.ojek.online || naikMobilOnline));
       var pakaiJas = diluarHujan && punyaJasHujan(S);
       S.pakaiJasHujanAktif = !!pakaiJas;
@@ -1415,7 +1415,7 @@
     var parkirRp = 0;
     var slotParkir = Math.floor((S.hari * 1440 + S.menit) / 180);
     if (d.posisi !== 'kos' && d.posisi !== 'kedai' && S._slotParkirTerakhir !== slotParkir && (S.motor || S.mobil)) {
-      var pakaiMblP = (S.ojek && S.ojek.mode === 'mobil' && S.mobil) || (!S.motor && S.mobil);
+      var pakaiMblP = (S.ojek && (S.ojek.mode === 'mobil' || S.ojek.mode === 'pikap') && S.mobil) || (!S.motor && S.mobil);
       parkirRp = pakaiMblP ? 5000 : 2000;
       S._slotParkirTerakhir = slotParkir;
     }
@@ -4526,7 +4526,7 @@
     S.sewaBarang = S.sewaBarang || {};
     if (!S.sewaBarang[kunci] && String(kunci || '').indexOf('motor:') === 0) {
       var idxMt = +String(kunci).slice(6);
-      if (S.ojek && S.ojek.online && S.ojek.mode !== 'mobil' && idxMt === (S.motorAktif || 0)) {
+      if (S.ojek && S.ojek.online && S.ojek.mode !== 'mobil' && S.ojek.mode !== 'pikap' && idxMt === (S.motorAktif || 0)) {
         return 'Motor ini sedang dipakai narik ojol! Berhenti narik dulu jika ingin menyewakannya.';
       }
       S.sewaBarang[kunci] = true;
@@ -4540,7 +4540,7 @@
     }
     if (!S.sewaBarang[kunci] && String(kunci || '').indexOf('mobil:') === 0) {
       var idxM = +String(kunci).slice(6);
-      if (idxM === (S.mobilAktif || 0) && ((S.ojek && S.ojek.online && S.ojek.mode === 'mobil') || (S.travel && S.travel.aktif))) {
+      if (idxM === (S.mobilAktif || 0) && ((S.ojek && S.ojek.online && (S.ojek.mode === 'mobil' || S.ojek.mode === 'pikap')) || (S.travel && S.travel.aktif))) {
         return 'Mobil ini sedang kamu pakai jalan (GoCar/Travel)! Berhenti dulu sebelum menyewakannya.';
       }
       if (S.travel && S.travel.supir) {

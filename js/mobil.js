@@ -120,7 +120,7 @@
   }
   function pilihAktif(S, idx) {
     if (!S.armadaMobil || !S.armadaMobil[idx]) return 'Mobil tidak ditemukan.';
-    if (S.ojek && S.ojek.online && S.ojek.mode === 'mobil') return 'Berhenti narik GoCar/GrabCar dulu sebelum ganti mobil utama.';
+    if (S.ojek && S.ojek.online && (S.ojek.mode === 'mobil' || S.ojek.mode === 'pikap')) return 'Berhenti narik GoCar/GrabCar/Pick Up dulu sebelum ganti mobil utama.';
     if (S.travel && S.travel.aktif) return 'Selesaikan Travel dulu sebelum ganti mobil utama.';
     var spE = g.KK_EKSPEDISI && g.KK_EKSPEDISI.supirUntukMobil(S, +idx);
     if (spE) return 'Pikap ini dipegang supir ekspedisi ' + spE.nama + (spE.lokasi !== S.kota ? ' dan sedang ada di ' + g.KK_EKSPEDISI.nama(spE.lokasi) : '') + '. Lepas supirnya dulu.';
@@ -273,7 +273,7 @@
     var m = (S.armadaMobil && S.armadaMobil[i]) || S.mobil;
     if (!m) return 'Belum punya mobil.';
     if (m.kredit) return 'Mobil masih kredit. Lunasi dulu sebelum dijual.';
-    if (i === (S.mobilAktif || 0) && ((S.ojek && S.ojek.online && S.ojek.mode === 'mobil') || (S.travel && S.travel.aktif))) return 'Selesaikan GoCar/Travel dulu sebelum menjual mobil aktif.';
+    if (i === (S.mobilAktif || 0) && ((S.ojek && S.ojek.online && (S.ojek.mode === 'mobil' || S.ojek.mode === 'pikap')) || (S.travel && S.travel.aktif))) return 'Selesaikan GoCar/Pick Up/Travel dulu sebelum menjual mobil aktif.';
     var h = M().nilaiJual(S, m); S.bank.saldo += h; M().catatBank(S, 'Jual ' + m.nama, h);
     if (S.armadaMobil && S.armadaMobil.length) {
       S.armadaMobil.splice(i, 1); S.mobilAktif = 0; sinkronAktif(S);

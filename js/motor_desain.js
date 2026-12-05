@@ -283,7 +283,36 @@
     unitedt1800:  { a: 'retro',  w: '#f8fafc', livery: '#0ea5e9', ev: true, headStyle: 'bulat', tailStyle: 'pill', aksen: '#22c55e' },
     polytron_foxs:{ a: 'vario',  w: '#1e293b', livery: '#38bdf8', ev: true, headStyle: 'sipit', tailStyle: 'strip', aksen: '#22c55e' },
     smoot_tempur: { a: 'retro',  w: '#d6d3d1', livery: '#15803d', ev: true, headStyle: 'bulat', tailStyle: 'pill', seatCol: '#6b4226' },
-    yadea_g5:     { a: 'maxi',   w: '#0ea5e9', livery: '#f8fafc', ev: true, headStyle: 'tajam', tailStyle: 'T', aksen: '#22c55e' }
+    yadea_g5:     { a: 'maxi',   w: '#0ea5e9', livery: '#f8fafc', ev: true, headStyle: 'tajam', tailStyle: 'T', aksen: '#22c55e' },
+    /* P339: Tambahan Katalog Motor 2018–2020 */
+    mio_s18:      { a: 'skutik', w: '#f8fafc', livery: '#0ea5e9', headStyle: 'sipit', tailStyle: 'pill' },
+    nex2cross:    { a: 'skutik', w: '#18181b', livery: '#22c55e', headStyle: 'tajam', tailStyle: 'strip' },
+    lexi125:      { a: 'vario',  w: '#1f2937', livery: '#cbd5e1', headStyle: 'sipit', tailStyle: 'strip' },
+    pcx150:       { a: 'maxi',   w: '#f8fafc', livery: '#94a3b8', headStyle: 'sipit', tailStyle: 'strip' },
+    vespalx125:   { a: 'vespa',  w: '#dc2626', seatCol: '#18181b', headStyle: 'bulat', tailStyle: 'pill' },
+    lambrettav200:{ a: 'vespa',  w: '#f97316', livery: '#18181b', seatCol: '#18181b', headStyle: 'sipit', tailStyle: 'strip' },
+    monkey125:    { a: 'klasik', w: '#facc15', livery: '#f8fafc', usdGold: true, headStyle: 'bulat', tailStyle: 'pill' },
+    supercub125:  { a: 'bebek',  w: '#1d4ed8', livery: '#f8fafc', seatCol: '#991b1b', headStyle: 'bulat', tailStyle: 'pill' },
+    niu_nqi:      { a: 'retro',  w: '#18181b', livery: '#dc2626', ev: true, headStyle: 'bulat', tailStyle: 'pill' },
+    w175tr:       { a: 'trail',  w: '#f8fafc', livery: '#16a34a', headStyle: 'bulat', tailStyle: 'pill' },
+    w175cafe:     { a: 'klasik', w: '#facc15', livery: '#18181b', headStyle: 'bulat', tailStyle: 'pill' },
+    xsr155:       { a: 'klasik', w: '#cbd5e1', livery: '#18181b', usdGold: true, headStyle: 'bulat', tailStyle: 'pill' },
+    gsx250_katana:{ a: 'sport',  w: '#18181b', livery: '#dc2626', headStyle: 'tajam', tailStyle: 'strip' },
+    versysx250:   { a: 'adv',    w: '#16a34a', livery: '#18181b', headStyle: 'tajam', tailStyle: 'pill' },
+    crf250rally:  { a: 'trail',  w: '#dc2626', livery: '#f8fafc', usdGold: true, headStyle: 'bulat', tailStyle: 'pill' },
+    bmw_g310r:    { a: 'naked',  w: '#f8fafc', livery: '#1d4ed8', usdGold: true, headStyle: 'tajam', tailStyle: 'strip' },
+    rebel500:     { a: 'cruiser',w: '#18181b', livery: '#334155', headStyle: 'bulat', tailStyle: 'pill' },
+    cbr500r:      { a: 'sport',  w: '#dc2626', livery: '#18181b', headStyle: 'tajam', tailStyle: 'strip' },
+    ninja650_20:  { a: 'sport',  w: '#16a34a', livery: '#18181b', headStyle: 'tajam', tailStyle: 'strip' },
+    cbr650r:      { a: 'superbike', w: '#b91c1c', livery: '#18181b', usdGold: true, headStyle: 'tajam', tailStyle: 'strip' },
+    mt09_19:      { a: 'naked',  w: '#334155', livery: '#f97316', rimCol: '#f97316', headStyle: 'tajam', tailStyle: 'strip' },
+    z900rs:       { a: 'klasik', w: '#7c2d12', livery: '#f59e0b', usdGold: true, headStyle: 'bulat', tailStyle: 'pill' },
+    tmaxdx:       { a: 'maxi',   w: '#1e293b', livery: '#d4a843', rimCol: '#c9a654', headStyle: 'tajam', tailStyle: 'T' },
+    scrambler800: { a: 'klasik', w: '#facc15', livery: '#18181b', usdGold: true, headStyle: 'bulat', tailStyle: 'pill' },
+    monster821:   { a: 'naked',  w: '#dc2626', livery: '#18181b', trellis: '#dc2626', headStyle: 'bulat', tailStyle: 'strip' },
+    africatwin20: { a: 'trail',  w: '#dc2626', livery: '#1d4ed8', usdGold: true, rimCol: '#d4a843', headStyle: 'tajam', tailStyle: 'strip' },
+    r1250gs:      { a: 'adv',    w: '#cbd5e1', livery: '#1d4ed8', usdGold: true, rimCol: '#d4a843', headStyle: 'tajam', tailStyle: 'strip' },
+    goldwing19:   { a: 'maxi',   w: '#7f1d1d', livery: '#d4a843', rimCol: '#cbd5e1', headStyle: 'tajam', tailStyle: 'strip' }
   };
   Object.keys(MOTOR_P221).forEach(function (k) { SPEK[k] = MOTOR_P221[k]; });
 

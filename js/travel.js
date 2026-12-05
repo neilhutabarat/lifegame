@@ -300,7 +300,7 @@
     if (!T.supir || !T.supir.length) return kabar;
     var tB = g.KK_KAL.tgl(nBaru), gantiBulan = tB.d === 1;
     sinkronMobilSupir(S);
-    var pemainPakaiMobil = !!(T.aktif || (S.ojek && S.ojek.online && S.ojek.mode === 'mobil'));
+    var pemainPakaiMobil = !!(T.aktif || (S.ojek && S.ojek.online && (S.ojek.mode === 'mobil' || S.ojek.mode === 'pikap')));
     for (var i = T.supir.length - 1; i >= 0; i--) {
       var sp = T.supir[i], puas = kepuasanSupir(S, sp);
       if (puas < 30 && Math.random() < 0.25) {

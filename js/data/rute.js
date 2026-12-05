@@ -1603,7 +1603,8 @@
     if (!k) return { pengali: 1, tarifMult: 1, label: 'Reguler', hematStamina: 0, tipMult: 1, karisma: 0, kontenBonus: 0, ratingBonus: 0, tahanBanjir: false };
     var h = +(k.harga || 180e6), b = k.bentuk || 'mpv';
     var pengali = 1.0, label = 'Reguler', hemat = 0, tip = 1.0, kar = 6, knt = 0, rat = 0;
-    if (h >= 3800e6) { pengali = 3.95; label = 'Supercar VIP'; hemat = 0.42; tip = 5.0; kar = 105; knt = 0.65; rat = 0.25; }
+    if (h >= 10000e6) { pengali = 5.20; label = 'Hypercar VVIP'; hemat = 0.48; tip = 6.5; kar = 150; knt = 0.85; rat = 0.30; }
+    else if (h >= 3800e6) { pengali = 3.95; label = 'Supercar VIP'; hemat = 0.42; tip = 5.0; kar = 105; knt = 0.65; rat = 0.25; }
     else if (h >= 2200e6) { pengali = 3.20; label = 'First-Class VIP'; hemat = 0.38; tip = 4.0; kar = 75; knt = 0.48; rat = 0.22; }
     else if (h >= 1100e6 || k.kelas === 'sultan') { pengali = 2.50; label = 'VIP Sultan'; hemat = 0.32; tip = 3.2; kar = 52; knt = 0.35; rat = 0.20; }
     else if (h >= 650e6 || k.kelas === 'mewah') { pengali = 1.95; label = 'Luxe Executive'; hemat = 0.25; tip = 2.3; kar = 32; knt = 0.22; rat = 0.16; }
