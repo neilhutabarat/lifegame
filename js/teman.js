@@ -1560,17 +1560,9 @@
           p.hb = (p.peran === 'istri' || (p.peran === 'pasangan' && p.gender === 'cewek')) ? 51 : 0;
           p.terakhirSelingkuhJam = jamNo;
           catatSelingkuhPasangan(S, p, lawan, p.gender === 'cewek' ? 'cowok' : 'cewek', S.hari);
-          var pelKetahuan = (rumah ? 0.24 : 0.15) + Math.min(0.16, jmlBaru * 0.04);
-          if (!dirumah && Math.random() < pelKetahuan) {
-            p.ketahuan = info;
-            S.popupSelingkuh = { id: p.id, nama: p.nama, dengan: lawan, tempat: info.tempat, jamNo: jamNo };
-            var variasiKabar = [
-              '📱 Ada kiriman klip: ' + p.nama + ' terlihat berduaan dengan ' + lawan + ' di ' + info.tempat + '.',
-              '👀 Tetangga mengirim pesan: melihat ' + p.nama + ' bersama ' + lawan + (rumah ? ' masuk ke rumah.' : ' menuju ' + info.tempat + '.'),
-              '🧾 Ada jejak mencurigakan: ' + p.nama + ' kedapatan berkirim pesan mesra dengan ' + lawan + '.'
-            ];
-            kabar.push(acak(variasiKabar));
-          }
+          p.selingkuhDiam = p.selingkuhDiam || [];
+          p.selingkuhDiam.push({ dengan: lawan, tempat: info.tempat, hari: S.hari });
+          if (p.selingkuhDiam.length > 20) p.selingkuhDiam.shift();
           return;
         }
       }

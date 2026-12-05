@@ -329,6 +329,7 @@
     d.tidurAnim = false; /* anti-macet: animasi tidur hanya sementara, jangan terbawa ke save */
     UANG.migrasi(d); d.tutupSementara = false;
     d.teman = d.teman || []; d.pesanan = []; d.namaToko = d.namaToko || 'The Driver'; if (d.usaha) d.usaha.berhentiSewa = true; /* kedai dihapus: semua simpanan jadi mode driver */
+    if (Array.isArray(d.keluarga)) d.keluarga.forEach(function (kl) { if (kl && kl.ketahuan) kl.ketahuan = null; });
     d.namaPemain = d.namaPemain || 'Driver';
     d.profil = d.profil || { gender: 'cewek', tglLahir: '2000-05-15', agama: 'Islam', etnis: 'Jawa', tampilan: tampilanDefault('cewek') };
     if (!d.profil.agama) d.profil.agama = 'Islam';
@@ -667,8 +668,10 @@
         if (hudKp && hudKp.teks) {
           chipBayar += '<span class="chip ' + (hudKp.segera ? 'libur' : 'event') + ' bisa-tap" data-chipapp="kapal">' + esc(hudKp.teks) + '</span>';
         }
-        if (S.kapalExpress.simpanan && (S.kapalExpress.simpanan.tunggakanBln || 0) > 0) {
-          chipBayar += '<span class="chip libur bisa-tap" data-chipapp="simpanan">💋 Biaya Simpanan Menunggak (' + S.kapalExpress.simpanan.tunggakanBln + ' bln)</span>';
+        var listSmpHud = (window.KK_KAPAL && window.KK_KAPAL.daftarSimpanan) ? window.KK_KAPAL.daftarSimpanan(S) : (S.kapalExpress.simpanan ? [S.kapalExpress.simpanan] : []);
+        var totTunggakSmp = listSmpHud.reduce(function (acc, sp) { return acc + ((sp && sp.tunggakanBln) ? sp.tunggakanBln : 0); }, 0);
+        if (totTunggakSmp > 0) {
+          chipBayar += '<span class="chip libur bisa-tap" data-chipapp="simpanan">💋 Biaya Simpanan Menunggak (' + totTunggakSmp + ' bln)</span>';
         }
       }
       if (EKO && EKO.notifBayarDekat) {
@@ -1566,7 +1569,7 @@
     bukaLembar('hp', html);
   }
   function layarBank() {
-    var b = UANG.bankIni(S), k = S.kur, kk = S.kk || {}, tabB = app.bankTab || 'tunai';
+    var b = UANG.bankIni(S), k = S.kur || {}, kk = S.kk || {}, tabB = app.bankTab || 'tunai';
     var kur = k.status === 'menunggu' ? 'Pengajuan ' + rupiah(k.plafon) + ' diproses' : k.status === 'aktif' ? 'Angsuran ' + rupiah(k.angsuran) + ' tgl ' + k.tempo + ', sisa ' + k.sisa + ' bln' + (k.tunggakan ? ', nunggak ' + rupiah(k.tunggakan) : '') : k.status === 'lunas' ? 'Lunas' : 'Belum punya';
     var infoKk = !kk.status || kk.status === 'tidak' ? 'Belum punya · bunga maks 1,75%/bln' : (kk.status === 'blokir' ? 'Diblokir · ' : '') + 'Limit ' + rupiahPendek(kk.limit) + ' · sisa ' + rupiahPendek(UANG.sisaLimitKk(S)) + (kk.tagihan > 0 ? ' · tagih ' + rupiahPendek(kk.tagihan + (kk.denda || 0)) : '');
     var html = kepalaApp(b.app, 'Rekening ' + b.nama + ' · Dompet ' + rupiahPendek(UANG.dompet(S))) +
@@ -3150,7 +3153,8 @@
         }
       }
       /* Tombol aksi utama langsung di depan (tidak perlu scroll melewati denah!) */
-      /* P329: Pulang sementara ke rumah domisili / kembali ke kota dinas */
+      /* P329 + P332: Pulang sementara ke rumah domisili / kembali ke kota dinas */
+      var stT = KP.statusTinggal ? KP.statusTinggal(S) : null;
       var pelNowKp = (window.KK_MARITIM && window.KK_MARITIM.PELABUHAN && window.KK_MARITIM.PELABUHAN[K.pelabuhanDi || 'sukabangun']) || null;
       var kabPelKp = pelNowKp && pelNowKp.kabId;
       if (K.pulangSementara && kabPelKp && kabPelKp !== S.kota && DIRI && DIRI.opsiTiketAntarKota) {
@@ -3215,17 +3219,18 @@
     } else if (kTab === 'kru') {
       if (KP.daftarKru) {
         var kruList = KP.daftarKru(S), gPemK = (S.profil && S.profil.gender) || 'cowok';
-        var smpNow = K.simpanan || null;
-        if (smpNow) {
+        var smpListK = KP.daftarSimpanan ? KP.daftarSimpanan(S) : (K.simpanan ? [K.simpanan] : []);
+        if (smpListK.length) {
+          var totBiayaK = smpListK.reduce(function (a, b) { return a + (b.biayaHidupBln || 2500000); }, 0);
           h += '<div class="kartu-item" style="margin-bottom:8px;border:1.5px solid #ec4899;background:rgba(236,72,153,.07)"><div>' +
-            '<div class="ki-top"><span class="ki-tag milik">💋 Simpanan Aktif</span><span class="ki-tag">' + rupiahPendek(smpNow.biayaHidupBln || 2500000) + '/bln</span></div>' +
-            '<b>' + esc(smpNow.nama) + ' (' + esc(smpNow.jabatan || 'Simpanan') + ')</b>' +
-            '<small>Kelola biaya hidup & status simpanan di Menu Teman → Tab Simpanan.</small></div>' +
+            '<div class="ki-top"><span class="ki-tag milik">💋 Simpanan Aktif (' + smpListK.length + ')</span><span class="ki-tag">' + rupiahPendek(totBiayaK) + '/bln</span></div>' +
+            '<b>' + esc(smpListK.map(function (sp) { return sp.nama; }).join(', ')) + '</b>' +
+            '<small>Kelola biaya hidup & status semua simpanan di Menu Teman → Tab Simpanan.</small></div>' +
             '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="bukaSimpananTab:1">💋 Kelola</button></div></div>';
         }
         h += '<div class="grid-2">' + kruList.map(function (kr) {
           var lawanK = kr.gender !== gPemK;
-          var isSmpK = !!(smpNow && smpNow.kode === ('krukapal:' + kr.id));
+          var isSmpK = smpListK.some(function (sp) { return sp && sp.kode === ('krukapal:' + kr.id); });
           return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + (kr.gender === 'cewek' ? '👩' : '👨') + ' ' + esc(kr.jabatan) + '</span></div>' +
             '<b>' + esc(kr.nama) + '</b><small>Hub ' + Math.round(kr.hubungan || 50) + '% · HB ' + Math.round(kr.hb || 40) + '% (' + (kr.pernahHb || 0) + '×)</small></div>' +
             '<div class="chip-baris" style="margin-top:5px">' +
@@ -4264,8 +4269,8 @@
               (!x.menikah && !x.menikahDenganId ? '<button type="button" class="chip-tombol pilih" data-aksi="tmSerumah:' + x.id + '">🏠 Ajak Living Together</button>' : '') +
               (!x.menikah && !x.menikahDenganId ? '<button type="button" class="chip-tombol' + (x.biayaiKos && x.biayaiKos.aktif ? ' aktif-on' : '') + '" data-aksi="tmBiayaiKos:' + x.id + '">' + (x.biayaiKos && x.biayaiKos.aktif ? '🏢 Biayai Kos ✓ (Stop)' : '🏢 Biayai Kosnya') + '</button>' : '')) +
           (x.gender !== gPem
-            ? (x.simpanan || (S.kapalExpress && S.kapalExpress.simpanan && S.kapalExpress.simpanan.id === x.id)
-                ? '<button type="button" class="chip-tombol aktif-on" data-aksi="kapalExpress:lepasSimpanan">💋 Simpanan ✓ (Akhiri)</button>'
+            ? (x.simpanan || ((window.KK_KAPAL && window.KK_KAPAL.daftarSimpanan ? window.KK_KAPAL.daftarSimpanan(S) : []).some(function (sp) { return sp && sp.id === x.id; }))
+                ? '<button type="button" class="chip-tombol aktif-on" data-aksi="kapalExpress:lepasSimpanan|' + x.id + '">💋 Simpanan ✓ (Akhiri)</button>'
                 : '<button type="button" class="chip-tombol" style="border-color:#db2777;color:#be185d" data-aksi="jadiSimpananTeman:teman:' + x.id + '">💋 Jadikan Simpanan</button>')
             : '') +
           '<button type="button" class="chip-tombol pilih" data-aksi="tmInteraksi:' + x.id + '|hubungi">💬 Hubungi</button>' +
@@ -4398,70 +4403,73 @@
     var html = kepalaApp('Teman', daftar.length + ' kontak (' + jmlCwk + ' cewek · ' + jmlCwk2 + ' cowok)') + pesanApp() + godaHtml +
       '<div class="subapk-banner"><div><b>🤝 Tambah Teman Lewat APK Meet</b><small>Teman baru ditemukan & ditambahkan lewat aplikasi Meet di menu Chat.</small></div>' +
       '<button type="button" class="chip-tombol pilih" data-aksi="bukaChatSub:meet">Buka Meet ›</button></div>';
-    var smpAkt = (S.kapalExpress && S.kapalExpress.simpanan) ? S.kapalExpress.simpanan : null;
+    var KP_T = window.KK_KAPAL;
+    var smpList = (KP_T && KP_T.daftarSimpanan) ? KP_T.daftarSimpanan(S) : (S.kapalExpress && S.kapalExpress.simpanan ? [S.kapalExpress.simpanan] : []);
     var tabTemanList = [
       ['semua', 'Semua (' + daftar.length + ')'],
       ['cewek', 'Cewek (' + jmlCwk + ')'],
       ['cowok', 'Cowok (' + jmlCwk2 + ')'],
       ['pacaran', '💑 Pacaran (' + jmlPac + ')'],
       ['jomblo', 'Lajang'],
-      ['simpanan', '💋 Simpanan' + (smpAkt ? ' (1)' : '')]
+      ['simpanan', '💋 Simpanan' + (smpList.length ? ' (' + smpList.length + ')' : '')]
     ];
     if (flt === 'simpanan') {
       html += catStrip('tmFilter', tabTemanList, flt);
-      var KP_T = window.KK_KAPAL;
+      var gPemSmp = (S.profil && S.profil.gender) || 'cowok';
       var tBlnSmp = KAL.tgl(S.hari), blnSmpIni = tBlnSmp.y * 12 + tBlnSmp.m;
-      if (smpAkt) {
-        var biayaBln = smpAkt.biayaHidupBln || 2500000;
-        var lunasBln = (smpAkt.biayaTerbayarBln || 0) >= blnSmpIni && !(smpAkt.tunggakanBln > 0);
-        var tunggakBln = smpAkt.tunggakanBln || 0;
-        var pasIkutSmp = !!(KP_T && KP_T.pasanganSahIkutDiKapal && KP_T.pasanganSahIkutDiKapal(S));
-        var srcSmp = smpAkt.tipe === 'krukapal'
-          ? (KP_T && KP_T.kruPartner ? KP_T.kruPartner(S, smpAkt.id) : null)
-          : (TEMAN.cari ? TEMAN.cari(S, smpAkt.id) : null);
-        var hubSmp = Math.round((srcSmp && srcSmp.hubungan) || 75);
-        var usiaSmp = KAL.usia(S.hari, (srcSmp && srcSmp.tglLahir) || smpAkt.tglLahir || '1996-05-10');
-        var statusTagBayar = tunggakBln > 0
-          ? '<span class="ki-tag" style="background:#dc2626;color:#fff">⚠️ Menunggak ' + tunggakBln + ' bln</span>'
-          : lunasBln
-            ? '<span class="ki-tag milik">✅ Biaya Hidup Bulan Ini Lunas</span>'
-            : '<span class="ki-tag promo">⏳ Jatuh Tempo Tgl 1</span>';
-        html += '<div class="kartu-item" style="border:1.5px solid #be185d;background:rgba(219,39,119,.06);margin-bottom:8px">' +
-          '<div style="display:flex;align-items:center;gap:10px">' +
-          fotoWajah(smpAkt.gender === 'cowok' ? 'char-pemain' : 'char-istri', 50, 'rgba(219,39,119,.5)', smpAkt.nama, smpAkt.gender, usiaSmp, 'simpanan', (srcSmp && srcSmp.tampilan) || smpAkt.tampilan) +
-          '<div style="flex:1;min-width:0"><div class="ki-top"><span class="ki-tag" style="background:#be185d;color:#fff">💋 Simpanan Aktif</span>' + statusTagBayar + '</div>' +
-          '<b style="display:block;margin-top:2px">' + esc(smpAkt.nama) + ' (' + usiaSmp + ' thn)</b>' +
-          '<small>' + esc(smpAkt.jabatan || 'Simpanan Pribadi') + ' · ' + esc(smpAkt.asalKota || 'Kapal') + ' · Hubungan ' + hubSmp + '%</small></div></div>' +
-          '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(190,24,93,.25);font-size:12.5px">' +
-          '<div>💸 <b>Biaya Hidup Bulanan:</b> ' + rupiah(biayaBln) + '/bulan ' + (tunggakBln > 0 ? '(<b style="color:#dc2626">Tunggakan: ' + rupiah(biayaBln * tunggakBln) + '</b>)' : '(otomatis potong tgl 1 jika belum dibayar manual)') + '</div>' +
-          '<div style="margin-top:4px;color:#475569">📍 <b>Status Lokasi:</b> ' + (pasIkutSmp ? 'Mengerti kamu sedang membawa pasangan sah, jadi dia tidak ikut naik kapal dulu.' : 'Standby menunggumu di Kabin Nahkoda (saat transit) & Rumah Dinas (Pontianak/Bali).') + '</div>' +
-          '<div class="chip-baris" style="margin-top:8px;gap:6px">' +
-          (!lunasBln ? '<button type="button" class="chip-tombol pilih" style="background:#be185d;color:#fff;border-color:#9d174d" data-aksi="bayarSimpanan:1">💸 Bayar Biaya Hidup (' + rupiahPendek(biayaBln * Math.max(1, tunggakBln || 1)) + ')</button>' : '<span class="ki-tag milik">✓ Sudah Transfer Bulan Ini</span>') +
-          (smpAkt.tipe === 'teman' ? '<button type="button" class="chip-tombol" data-aksi="bukaTeman:' + esc(smpAkt.id) + '">👤 Buka Profil</button>' : '') +
-          '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="kapalExpress:lepasSimpanan">👋 Akhiri Simpanan</button>' +
-          '</div>' +
-          '<div style="margin-top:8px"><small style="font-weight:700">Atur Jatah Biaya Hidup Bulanan:</small><div class="chip-baris" style="margin-top:4px">' +
-          [1500000, 2500000, 4000000, 6000000].map(function (nom) {
-            return '<button type="button" class="chip-tombol' + (biayaBln === nom ? ' pilih' : '') + '" data-aksi="aturBiayaSimpanan:' + nom + '">' + rupiahPendek(nom) + '/bln</button>';
-          }).join('') +
-          '</div></div></div></div>';
+      var pasIkutSmp = !!(KP_T && KP_T.pasanganSahIkutDiKapal && KP_T.pasanganSahIkutDiKapal(S));
+      if (smpList.length) {
+        smpList.forEach(function (smpAkt) {
+          var biayaBln = smpAkt.biayaHidupBln || 2500000;
+          var lunasBln = (smpAkt.biayaTerbayarBln || 0) >= blnSmpIni && !(smpAkt.tunggakanBln > 0);
+          var tunggakBln = smpAkt.tunggakanBln || 0;
+          var srcSmp = smpAkt.tipe === 'krukapal'
+            ? (KP_T && KP_T.kruPartner ? KP_T.kruPartner(S, smpAkt.id) : null)
+            : (TEMAN.cari ? TEMAN.cari(S, smpAkt.id) : null);
+          var hubSmp = Math.round((srcSmp && srcSmp.hubungan) || 75);
+          var usiaSmp = KAL.usia(S.hari, (srcSmp && srcSmp.tglLahir) || smpAkt.tglLahir || '1996-05-10');
+          var mkhLbl = (srcSmp && (srcSmp.menikah || srcSmp.menikahDenganId)) || smpAkt.menikahSimpanan;
+          var statusTagBayar = tunggakBln > 0
+            ? '<span class="ki-tag" style="background:#dc2626;color:#fff">⚠️ Menunggak ' + tunggakBln + ' bln</span>'
+            : lunasBln
+              ? '<span class="ki-tag milik">✅ Biaya Hidup Bulan Ini Lunas</span>'
+              : '<span class="ki-tag promo">⏳ Jatuh Tempo Tgl 1</span>';
+          html += '<div class="kartu-item" style="border:1.5px solid #be185d;background:rgba(219,39,119,.06);margin-bottom:8px">' +
+            '<div style="display:flex;align-items:center;gap:10px">' +
+            fotoWajah(smpAkt.gender === 'cowok' ? 'char-pemain' : 'char-istri', 50, 'rgba(219,39,119,.5)', smpAkt.nama, smpAkt.gender, usiaSmp, 'simpanan', (srcSmp && srcSmp.tampilan) || smpAkt.tampilan) +
+            '<div style="flex:1;min-width:0"><div class="ki-top"><span class="ki-tag" style="background:#be185d;color:#fff">💋 Simpanan Aktif</span>' + statusTagBayar + '</div>' +
+            '<b style="display:block;margin-top:2px">' + esc(smpAkt.nama) + ' (' + usiaSmp + ' thn)</b>' +
+            '<small>' + esc(smpAkt.jabatan || 'Simpanan Pribadi') + ' · ' + esc(smpAkt.asalKota || 'Kota Singgah') + ' · Hubungan ' + hubSmp + '%' + (mkhLbl ? ' · 💍 Tetap Menikah' : '') + '</small></div></div>' +
+            '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(190,24,93,.25);font-size:12.5px">' +
+            '<div>💸 <b>Biaya Hidup Bulanan:</b> ' + rupiah(biayaBln) + '/bulan ' + (tunggakBln > 0 ? '(<b style="color:#dc2626">Tunggakan: ' + rupiah(biayaBln * tunggakBln) + '</b>)' : '(otomatis potong tgl 1 jika belum dibayar manual)') + '</div>' +
+            '<div style="margin-top:4px;color:#475569">📍 <b>Status:</b> ' + (mkhLbl ? 'Sudah menikah — tidak bisa dibawa berlayar, ditemui di kotanya sendiri.' : pasIkutSmp ? 'Mengerti kamu sedang membawa pasangan sah, tidak ikut naik kapal dulu.' : 'Bisa ditemui di kotanya atau diajak naik kapal saat kapal sandar di kotanya.') + '</div>' +
+            '<div class="chip-baris" style="margin-top:8px;gap:6px">' +
+            (!lunasBln ? '<button type="button" class="chip-tombol pilih" style="background:#be185d;color:#fff;border-color:#9d174d" data-aksi="bayarSimpanan:' + esc(smpAkt.id) + '">💸 Bayar (' + rupiahPendek(biayaBln * Math.max(1, tunggakBln || 1)) + ')</button>' : '<span class="ki-tag milik">✓ Sudah Transfer Bulan Ini</span>') +
+            (smpAkt.tipe === 'teman' ? '<button type="button" class="chip-tombol" data-aksi="bukaTeman:' + esc(smpAkt.id) + '">👤 Buka Profil</button>' : '') +
+            '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="kapalExpress:lepasSimpanan|' + esc(smpAkt.id) + '">👋 Akhiri Simpanan</button>' +
+            '</div>' +
+            '<div style="margin-top:8px"><small style="font-weight:700">Atur Jatah Biaya Hidup Bulanan:</small><div class="chip-baris" style="margin-top:4px">' +
+            [1500000, 2500000, 4000000, 6000000].map(function (nom) {
+              return '<button type="button" class="chip-tombol' + (biayaBln === nom ? ' pilih' : '') + '" data-aksi="aturBiayaSimpanan:' + nom + '|' + esc(smpAkt.id) + '">' + rupiahPendek(nom) + '/bln</button>';
+            }).join('') +
+            '</div></div></div></div>';
+        });
       } else {
         html += '<div class="kartu-item" style="text-align:center;padding:14px;margin-bottom:8px">' +
           '<b>💋 Belum Ada Simpanan Aktif</b>' +
           '<small>' + ((S.kapalExpress && S.kapalExpress.aktif) || daftar.some(function (tm) { return tm && tm.gender !== gPemSmp; })
-            ? 'Pilih lawan jenis dari Kontak Teman atau Kru Kapal (hubungan min. 55% atau pernah HB) untuk dijadikan simpanan (biaya hidup default Rp2.500.000/bln).'
+            ? 'Pilih lawan jenis dari Kontak Teman atau Kru Kapal (hubungan min. 55% atau pernah HB) untuk dijadikan simpanan tanpa batas jumlah orang!'
             : 'Kenalan dengan lawan jenis di APK Meet atau lamar jadi Nahkoda Kapal Express dulu.') + '</small></div>';
       }
       if (KP_T) {
-        var gPemSmp = (S.profil && S.profil.gender) || 'cowok';
         var kruCalon = (S.kapalExpress && S.kapalExpress.aktif && KP_T.daftarKru ? KP_T.daftarKru(S) : []).filter(function (kr) {
-          return kr.gender !== gPemSmp && !(smpAkt && smpAkt.tipe === 'krukapal' && smpAkt.id === kr.id);
+          return kr.gender !== gPemSmp && !smpList.some(function (sp) { return sp && sp.tipe === 'krukapal' && sp.id === kr.id; });
         });
         var tmCalon = daftar.filter(function (tm) {
-          return tm.gender !== gPemSmp && tm.peran !== 'pacar' && !(smpAkt && smpAkt.tipe === 'teman' && smpAkt.id === tm.id) && ((tm.hubungan || 0) >= 55 || (tm.pernahHb || 0) > 0);
+          return tm.gender !== gPemSmp && tm.peran !== 'pacar' && !smpList.some(function (sp) { return sp && sp.tipe === 'teman' && sp.id === tm.id; }) && ((tm.hubungan || 0) >= 55 || (tm.pernahHb || 0) > 0);
         });
         if (kruCalon.length || tmCalon.length) {
-          html += '<div class="kartu-item"><div><b>➕ Pilih / Ganti Simpanan (Lawan Jenis)</b><small>Syarat: hubungan minimal 55% atau sudah pernah HB.</small><div class="chip-baris" style="margin-top:6px">' +
+          html += '<div class="kartu-item"><div><b>➕ Tambah Simpanan (Tanpa Batas Jumlah · Lawan Jenis)</b><small>Syarat: hubungan minimal 55% atau sudah pernah HB.</small><div class="chip-baris" style="margin-top:6px">' +
             kruCalon.map(function (kr) {
               return '<button type="button" class="chip-tombol" data-aksi="jadiSimpananTeman:krukapal:' + esc(kr.id) + '">⚓ ' + esc(kr.nama) + ' (' + esc(kr.jabatan) + ' · ' + Math.round(kr.hubungan || 40) + '%)</button>';
             }).join('') +
@@ -6240,7 +6248,7 @@
             '<small>' + esc(subRingkas) + ' · Bahagia <b>' + Math.round(kl.bahagia || 85) + '%</b>' + (isPas || isSerumah ? (' · 🔥 HB Skills ' + hbSkK + '/100') : '') + '</small></div>' +
             '<button type="button" class="chip-tombol" style="padding:5px 8px;font-size:11px" data-aksi="editWajahKel:' + esc(kl.id) + '">🎨 Wajah</button></div>' +
             (isPas || isIpar || isSerumah || usia >= 17 ? barHbHtml(kl.hb == null ? 30 : kl.hb) : '') + ceraiBanner + ldrBanner +
-            (kl.ketahuan ? '<div class="kartu-pesanan" style="margin-top:4px;background:rgba(200,40,60,.12)"><b>Ketahuan bersama ' + esc(kl.ketahuan.dengan) + ' (' + (kl.ketahuan.tempat === 'hotel' ? 'hotel' : 'rumah') + ').</b><div class="chip-baris"><button type="button" class="chip-tombol" data-aksi="konfrontasi:' + kl.id + '|maaf">Maafkan</button><button type="button" class="chip-tombol bahaya-kecil" data-aksi="konfrontasi:' + kl.id + '|cerai">Ceraikan</button></div></div>' : '') +
+            '' +
             '<div class="chip-baris" style="margin-top:4px">' + tombolKontak +
             (kl.peran === 'anak' && usia >= 18 ? '<button type="button" class="chip-tombol pilih" style="background:#d97706;color:#fff" data-aksi="teruskanAnak:' + kl.id + '">👑 Teruskan ke ' + esc(kl.nama.split(' ')[0]) + ' (' + usia + ' thn)</button>' : '') +
             (kl.peran === 'anak' && usia < 18 ? '<span class="ki-tag">⏳ Penerus (18 thn · ' + (18 - usia) + ' thn lagi)</span>' : '') +
@@ -6730,7 +6738,7 @@
       return toast(rNk || 'Gagal ngobrol.', 2400);
     }
     else if (nama === 'lepasSimpanan' && window.KK_KAPAL && window.KK_KAPAL.lepasSimpanan) {
-      var rLs = window.KK_KAPAL.lepasSimpanan(S);
+      var rLs = window.KK_KAPAL.lepasSimpanan(S, nilai);
       tutupLembar(); simpan(); perbaruiHUD(true); toast((rLs && rLs.teks) || rLs, 3000); return;
     }
     else if (nama === 'autoMakan') { S.autoMakanMinum = !S.autoMakanMinum; hasilAksi(true, S.autoMakanMinum ? 'Auto Makan & Minum aktif! Otomatis mencari makanan/minuman paling hemat atau gratis saat lapar/haus.' : 'Auto Makan & Minum dimatikan.'); }
@@ -7779,11 +7787,12 @@
     else if (nama === 'kapalTab') { app.kapalTab = nilai; app.pesan = ''; }
     else if (nama === 'bukaSimpananTab') { app.tmFilter = 'simpanan'; app.temanDetailId = null; app.pesan = ''; return bukaHP('teman'); }
     else if (nama === 'bayarSimpanan' && window.KK_KAPAL && window.KK_KAPAL.bayarBiayaSimpanan) {
-      var rBs = window.KK_KAPAL.bayarBiayaSimpanan(S);
+      var rBs = window.KK_KAPAL.bayarBiayaSimpanan(S, nilai);
       hasilAksi(rBs && rBs.ok ? true : rBs, rBs && rBs.teks);
     }
     else if (nama === 'aturBiayaSimpanan' && window.KK_KAPAL && window.KK_KAPAL.aturBiayaSimpanan) {
-      var rAb = window.KK_KAPAL.aturBiayaSimpanan(S, +nilai);
+      var pAb = String(nilai || '').split('|');
+      var rAb = window.KK_KAPAL.aturBiayaSimpanan(S, +pAb[0], pAb[1]);
       hasilAksi(rAb && rAb.ok ? true : rAb, rAb && rAb.teks);
     }
     else if (nama === 'jadiSimpananTeman' && window.KK_KAPAL && window.KK_KAPAL.jadikanSimpanan) {
@@ -8234,7 +8243,7 @@
       else if (kpCmd === 'mess') rKp = window.KK_KAPAL.istirahatMess(S);
       else if (kpCmd === 'ngobrolKru') rKp = window.KK_KAPAL.ngobrolKru(S, kpArg);
       else if (kpCmd === 'simpanan') rKp = window.KK_KAPAL.jadikanSimpanan(S, kpArg);
-      else if (kpCmd === 'lepasSimpanan') rKp = window.KK_KAPAL.lepasSimpanan(S);
+      else if (kpCmd === 'lepasSimpanan') rKp = window.KK_KAPAL.lepasSimpanan(S, kpArg);
       else if (kpCmd === 'jadwalHari') {
         var jIn = function (id) { var el = document.getElementById(id); if (!el || !el.value) return null; var q = el.value.split(':'); return (+q[0]) * 60 + (+q[1]); };
         var jo = jIn('jdw-out'), jb = jIn('jdw-balik'); if (jo != null) app.jdwOut = jo; if (jb != null) app.jdwBalik = jb;
@@ -10803,7 +10812,7 @@
     app._diriView = 'pasangan';
     /* P316: Tap simpanan yang standby di Kabin Nahkoda / Rumah Dinas (Pontianak & Bali) */
     if (klId && String(klId).indexOf('simpanan:') === 0 && window.KK_KAPAL && window.KK_KAPAL.simpananAktifDiRuangan) {
-      var smp = window.KK_KAPAL.simpananAktifDiRuangan(S);
+      var smp = window.KK_KAPAL.simpananAktifDiRuangan(S, String(klId).slice(9));
       if (!smp) return;
       var uSmp = KAL.usia(S.hari, smp.tglLahir);
       var kSmp = function (cmd, ikon, judul, sub, primer) {
@@ -10821,7 +10830,7 @@
           kSmp('hbTarget:1|' + esc(smp.kode), '🛡️', 'HB (Pakai Pengaman)', 'Momen intim aman bersama ' + smp.nama.split(' ')[0], true) +
           kSmp('hbTarget:0|' + esc(smp.kode), '❤️', 'HB (Tanpa Pengaman)', 'Momen intim langsung di kamar/kabin', true) +
           (smp.tipe === 'krukapal' ? kSmp('ngobrolKru:' + esc(smp.id), '💬', 'Ngobrol Santai', 'Dekatkan hubungan (+8%)', false) : '') +
-          kSmp('lepasSimpanan:1', '👋', 'Akhiri Simpanan', 'Hentikan biaya hidup bulanan baik-baik', false) +
+          kSmp('lepasSimpanan:' + esc(smp.id), '👋', 'Akhiri Simpanan', 'Hentikan biaya hidup bulanan baik-baik', false) +
         '</div>');
     }
     var pas = klId
@@ -11643,7 +11652,7 @@
       return toast(rNk || 'Gagal ngobrol.', 2400);
     }
     else if (nama === 'lepasSimpanan' && window.KK_KAPAL && window.KK_KAPAL.lepasSimpanan) {
-      var rLs = window.KK_KAPAL.lepasSimpanan(S);
+      var rLs = window.KK_KAPAL.lepasSimpanan(S, nilai);
       tutupLembar(); simpan(); perbaruiHUD(true); toast((rLs && rLs.teks) || rLs, 3000); return;
     }
     else if (nama === 'autoMakan') { S.autoMakanMinum = !S.autoMakanMinum; toast(S.autoMakanMinum ? 'Auto Makan & Minum AKTIF (hemat biaya).' : 'Auto Makan & Minum mati.', 2000); simpan(); perbaruiAksi(); if (lembar === 'diri') { if (app._diriView === 'menu') bukaAksiKarakterRumah(); else bukaDiri(); } return; }
@@ -13144,11 +13153,12 @@
     }).map(function (kl) {
       return { id: kl.id, temanId: kl.temanId || null, nama: kl.nama, peran: kl.peran, gender: kl.gender || 'cewek', pasangan: DIRI.adalahPasangan(kl), livingTogether: !!(kl.livingTogether || kl.peran === 'serumah' || kl.peran === 'teman_rumah'), hamil: !!(kl.hamil && kl.hamil.terdeteksi), usia: KAL.usia(S.hari, kl.tglLahir), tampilan: kl.tampilan || null };
     }) : [];
-    if (main && window.KK_KAPAL && window.KK_KAPAL.simpananAktifDiRuangan) {
-      var smpRuang = window.KK_KAPAL.simpananAktifDiRuangan(S);
-      if (smpRuang) {
-        kelDiRumah.push({ id: 'simpanan:' + smpRuang.id, nama: smpRuang.nama, peran: 'simpanan', gender: smpRuang.gender || 'cewek', pasangan: false, adalahSimpanan: true, hamil: false, usia: KAL.usia(S.hari, smpRuang.tglLahir), tampilan: smpRuang.tampilan || null, baju: smpRuang.gender === 'cewek' ? '#ec4899' : '#0284c7' });
-      }
+    if (main && window.KK_KAPAL && window.KK_KAPAL.simpananAktifDiRuanganList) {
+      window.KK_KAPAL.simpananAktifDiRuanganList(S).forEach(function (smpRuang) {
+        if (smpRuang && !kelDiRumah.some(function (k) { return k.temanId === smpRuang.id || k.id === ('simpanan:' + smpRuang.id); })) {
+          kelDiRumah.push({ id: 'simpanan:' + smpRuang.id, nama: smpRuang.nama, peran: 'simpanan', gender: smpRuang.gender || 'cewek', pasangan: false, adalahSimpanan: true, hamil: false, usia: KAL.usia(S.hari, smpRuang.tglLahir), tampilan: smpRuang.tampilan || null, baju: smpRuang.gender === 'cewek' ? '#ec4899' : '#0284c7' });
+        }
+      });
     }
     if (main && S.tamuRumah) {
       var tamuDuplikat = kelDiRumah.some(function (k) { return (k.temanId && k.temanId === S.tamuRumah.id) || (k.nama && S.tamuRumah.nama && k.nama.toLowerCase() === S.tamuRumah.nama.toLowerCase()); });

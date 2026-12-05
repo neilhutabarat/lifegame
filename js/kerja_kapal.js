@@ -98,7 +98,28 @@
     });
   }
 
-  /* P316: Simpanan di Kapal / Rumah Dinas / Kota Singgah (lawan jenis, biaya hidup ditanggung Rp2,5jt/bln, mengerti jika bawa pasangan sah!) */
+  /* P332: Unlimited multi-person Simpanan (kompatibel penuh dengan simpanan tunggal lama K.simpanan) */
+  function daftarSimpanan(S) {
+    var K = siapkan(S);
+    if (!Array.isArray(K.simpananList)) {
+      K.simpananList = K.simpanan ? [K.simpanan] : [];
+    } else if (K.simpanan && !K.simpananList.some(function (x) { return x && x.id === K.simpanan.id; })) {
+      K.simpananList.unshift(K.simpanan);
+    }
+    K.simpananList = K.simpananList.filter(function (x) { return !!(x && x.id); });
+    K.simpanan = K.simpananList[0] || null;
+    return K.simpananList;
+  }
+  function cariSimpanan(S, targetId) {
+    var list = daftarSimpanan(S);
+    if (!targetId || targetId === '1') return list[0] || null;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === targetId || list[i].kode === targetId) return list[i];
+    }
+    return null;
+  }
+
+  /* P316 + P332: Simpanan di Kapal / Rumah Dinas / Kota Singgah (tanpa batasan jumlah orang!) */
   function jadikanSimpanan(S, kode) {
     var K = siapkan(S);
     var gPem = (S.profil && S.profil.gender) || 'cowok';
@@ -135,39 +156,51 @@
       });
     }
     var tNowSmp = (g.KK_KAL && g.KK_KAL.tgl) ? g.KK_KAL.tgl(S.hari || 18500) : { y: 2020, m: 1, d: 1 };
-    K.simpanan = {
-      kode: kd,
-      tipe: tipe,
-      id: src.id,
-      nama: src.nama,
-      gender: src.gender,
-      jabatan: src.jabatan || 'Simpanan Pribadi',
-      asalKota: asalKota,
-      tglLahir: src.tglLahir || '1996-05-10',
-      tampilan: src.tampilan || null,
-      biayaHidupBln: 2500000,
-      biayaTerbayarBln: 0,
-      tunggakanBln: 0,
-      menikahSimpanan: !!(src.menikah || src.menikahDenganId),
-      sejakHari: S.hari || 18500,
-      sejakBln: tNowSmp.y * 12 + tNowSmp.m
-    };
+    var listSmp = daftarSimpanan(S);
+    var eksSmp = listSmp.filter(function (x) { return x.id === src.id && x.tipe === tipe; })[0];
+    if (!eksSmp) {
+      eksSmp = {
+        kode: kd,
+        tipe: tipe,
+        id: src.id,
+        nama: src.nama,
+        gender: src.gender,
+        jabatan: src.jabatan || 'Simpanan Pribadi',
+        asalKota: asalKota,
+        tglLahir: src.tglLahir || '1996-05-10',
+        tampilan: src.tampilan || null,
+        biayaHidupBln: 2500000,
+        biayaTerbayarBln: 0,
+        tunggakanBln: 0,
+        menikahSimpanan: sudahMenikah,
+        sejakHari: S.hari || 18500,
+        sejakBln: tNowSmp.y * 12 + tNowSmp.m
+      };
+      listSmp.push(eksSmp);
+    } else {
+      eksSmp.menikahSimpanan = sudahMenikah;
+      eksSmp.asalKota = asalKota;
+      eksSmp.tampilan = src.tampilan || eksSmp.tampilan;
+    }
+    K.simpanan = listSmp[0] || null;
     var pasIkut = pasanganSahIkutDiKapal(S);
-    var mkhSmp = !!(src.menikah || src.menikahDenganId);
+    var mkhSmp = sudahMenikah;
     return {
       ok: true,
-      teks: '💋 ' + src.nama + ' resmi menjadi simpananmu (status tetap ' + (mkhSmp ? 'menikah dengan pasangannya' : src.pacarId ? 'pacaran' : 'lajang') + ', biaya hidup Rp2.500.000/bulan).' + (mkhSmp ? ' Karena sudah menikah, dia tidak bisa dibawa berlayar ikut kapal dan tetap tinggal di kotanya.' : sedangBerlayar ? ' Karena kapal sedang berlayar di laut, dia tidak langsung teleport ke kapal dan baru bisa ditemui saat kapal sandar di kotanya.' : !diKotaSrc && tipe === 'teman' ? ' Dia tetap di kotanya (' + asalKota + ') dan baru bisa naik saat kapal sandar di sana.' : pasIkut ? ' Karena kamu sedang membawa pasangan sah, ' + src.nama + ' mengerti dan tidak ikut naik kapal dulu.' : ' Dia kini ada bersamamu di ' + (stSekarang ? stSekarang.nama : 'kotanya') + '!')
+      teks: '💋 ' + src.nama + ' resmi menjadi simpananmu (total ' + listSmp.length + ' simpanan · status tetap ' + (mkhSmp ? 'menikah dengan pasangannya' : src.pacarId ? 'pacaran' : 'lajang') + ', biaya hidup Rp2.500.000/bulan).' + (mkhSmp ? ' Karena sudah menikah, dia tidak bisa dibawa berlayar ikut kapal dan tetap tinggal di kotanya.' : sedangBerlayar ? ' Karena kapal sedang berlayar di laut, dia tidak langsung teleport ke kapal dan baru bisa ditemui saat kapal sandar di kotanya.' : !diKotaSrc && tipe === 'teman' ? ' Dia tetap di kotanya (' + asalKota + ') dan baru bisa naik saat kapal sandar di sana.' : pasIkut ? ' Karena kamu sedang membawa pasangan sah, ' + src.nama + ' mengerti dan tidak ikut naik kapal dulu.' : ' Dia kini ada bersamamu di ' + (stSekarang ? stSekarang.nama : 'kotanya') + '!')
     };
   }
 
-  function lepasSimpanan(S) {
+  function lepasSimpanan(S, targetId) {
     var K = siapkan(S);
-    if (!K.simpanan) return 'Kamu tidak memiliki simpanan aktif di kapal.';
-    var nm = K.simpanan.nama;
-    var spId = K.simpanan.id;
-    K.simpanan = null;
+    var list = daftarSimpanan(S);
+    var sp = cariSimpanan(S, targetId);
+    if (!sp) return 'Kamu tidak memiliki simpanan aktif.';
+    var nm = sp.nama, spId = sp.id;
+    K.simpananList = list.filter(function (x) { return !(x.id === spId && x.tipe === sp.tipe); });
+    K.simpanan = K.simpananList[0] || null;
     if (Array.isArray(S.teman)) {
-      S.teman.forEach(function (t) { if (t && (t.id === spId || t.nama === nm)) t.simpanan = false; });
+      S.teman.forEach(function (t) { if (t && (t.id === spId || t.nama === nm)) { t.simpanan = false; t.ikutKapal = false; } });
     }
     if (Array.isArray(S.keluarga)) {
       S.keluarga.forEach(function (kl) { if (kl && (kl.temanId === spId || kl.nama === nm)) kl.simpanan = false; });
@@ -175,11 +208,10 @@
     return { ok: true, teks: '👋 Hubungan simpanan dengan ' + nm + ' diakhiri baik-baik. Biaya hidup bulanan dihentikan.' };
   }
 
-  /* P318: Bayar / kirim biaya hidup simpanan manual dari tab Simpanan (Kontak Teman) + atur nominal bulanan */
-  function bayarBiayaSimpanan(S) {
-    var K = siapkan(S);
-    if (!K.simpanan) return 'Kamu belum memiliki simpanan aktif.';
-    var sp = K.simpanan;
+  /* P318 + P332: Bayar / kirim biaya hidup simpanan manual (per orang) + atur nominal bulanan */
+  function bayarBiayaSimpanan(S, targetId) {
+    var sp = cariSimpanan(S, targetId);
+    if (!sp) return 'Kamu belum memiliki simpanan aktif.';
     var tNow = (g.KK_KAL && g.KK_KAL.tgl) ? g.KK_KAL.tgl(S.hari || 18500) : { y: 2020, m: 1, d: 1 };
     var blnIni = tNow.y * 12 + tNow.m;
     var tunggak = Math.max(0, sp.tunggakanBln || 0);
@@ -207,46 +239,57 @@
     return { ok: true, teks: '💋 Biaya hidup ' + sp.nama + ' sebesar Rp' + bSmp.toLocaleString('id-ID') + ' dibayar via ' + sumber + '. Hubungan makin mesra (+6%)!' };
   }
 
-  function aturBiayaSimpanan(S, nominal) {
-    var K = siapkan(S);
-    if (!K.simpanan) return 'Kamu belum memiliki simpanan aktif.';
+  function aturBiayaSimpanan(S, nominal, targetId) {
+    var sp = cariSimpanan(S, targetId);
+    if (!sp) return 'Kamu belum memiliki simpanan aktif.';
     var nom = Math.max(1000000, Math.min(15000000, Number(nominal) || 2500000));
-    K.simpanan.biayaHidupBln = nom;
-    return { ok: true, teks: '💸 Biaya hidup bulanan ' + K.simpanan.nama + ' diatur menjadi Rp' + nom.toLocaleString('id-ID') + '/bulan.' };
+    sp.biayaHidupBln = nom;
+    return { ok: true, teks: '💸 Biaya hidup bulanan ' + sp.nama + ' diatur menjadi Rp' + nom.toLocaleString('id-ID') + '/bulan.' };
   }
 
-  function simpananAktifDiRuangan(S) {
+  function simpananAktifDiRuanganList(S) {
     var K = S && S.kapalExpress;
-    if (!K || !K.aktif || !K.simpanan) return null;
+    if (!K || !K.aktif) return [];
     var stT = statusTinggal(S);
-    if (!stT) return null; /* Hanya standby di kabin kapal (transit) atau rumah dinas (Pontianak/Bali), bukan di rumah domisili istri! */
-    if (pasanganSahIkutDiKapal(S)) return null; /* Mengerti & tidak ikut kapal jika bawa pasangan sah! */
-    var sp = K.simpanan;
-    var src = sp.tipe === 'krukapal' ? kruPartner(S, sp.id) : (g.KK_TEMAN && g.KK_TEMAN.cari ? g.KK_TEMAN.cari(S, sp.id) : null);
-    /* P330 + P331: Simpanan yang sudah menikah TIDAK bisa dibawa berlayar; simpanan dari teman juga TIDAK boleh teleport ke kapal jika tidak sedang ikutKapal dan bukan di kotanya! */
-    if (src && sp.tipe === 'teman') {
-      var kotaSrc = src.kabId || S.kota;
-      if (src.menikah || src.menikahDenganId || sp.menikahSimpanan) {
-        if (stT.mode === 'kabin_kapal' || (kotaSrc && stT.kabId !== kotaSrc)) return null;
-      } else if (!src.ikutKapal && kotaSrc && stT.kabId !== kotaSrc) {
-        return null;
+    if (!stT) return [];
+    if (pasanganSahIkutDiKapal(S)) return [];
+    var list = daftarSimpanan(S);
+    var out = [];
+    list.forEach(function (sp) {
+      var src = sp.tipe === 'krukapal' ? kruPartner(S, sp.id) : (g.KK_TEMAN && g.KK_TEMAN.cari ? g.KK_TEMAN.cari(S, sp.id) : null);
+      if (src && sp.tipe === 'teman') {
+        var kotaSrc = src.kabId || S.kota;
+        if (src.menikah || src.menikahDenganId || sp.menikahSimpanan) {
+          if (stT.mode === 'kabin_kapal' || (kotaSrc && stT.kabId !== kotaSrc)) return;
+        } else if (!src.ikutKapal && kotaSrc && stT.kabId !== kotaSrc) {
+          return;
+        }
       }
-    }
-    return {
-      id: sp.id,
-      kode: sp.kode,
-      tipe: sp.tipe,
-      nama: sp.nama,
-      gender: sp.gender,
-      jabatan: sp.jabatan,
-      tglLahir: (src && src.tglLahir) || sp.tglLahir,
-      tampilan: (src && src.tampilan) || sp.tampilan,
-      hubungan: (src && src.hubungan) || 75,
-      hb: (src && src.hb) || 60,
-      pernahHb: (src && src.pernahHb) || 0,
-      biayaHidupBln: sp.biayaHidupBln || 2500000,
-      adalahSimpanan: true
-    };
+      out.push({
+        id: sp.id,
+        kode: sp.kode,
+        tipe: sp.tipe,
+        nama: sp.nama,
+        gender: sp.gender,
+        jabatan: sp.jabatan,
+        tglLahir: (src && src.tglLahir) || sp.tglLahir,
+        tampilan: (src && src.tampilan) || sp.tampilan,
+        hubungan: (src && src.hubungan) || 75,
+        hb: (src && src.hb) || 60,
+        pernahHb: (src && src.pernahHb) || 0,
+        biayaHidupBln: sp.biayaHidupBln || 2500000,
+        adalahSimpanan: true
+      });
+    });
+    return out;
+  }
+
+  function simpananAktifDiRuangan(S, targetId) {
+    var list = simpananAktifDiRuanganList(S);
+    if (!list.length) return null;
+    if (!targetId) return list[0];
+    for (var i = 0; i < list.length; i++) if (list[i].id === targetId) return list[i];
+    return list[0];
   }
 
   var PANGKAT = [
@@ -839,27 +882,27 @@
       _masukBank(S, TUNJANGAN.uangMakanBln, 'Uang Makan Bulanan Nahkoda Express');
       K.jhtSaldo = (K.jhtSaldo || 0) + TUNJANGAN.jhtBln;
       kabar.push('🍽️ Uang Makan Nahkoda Rp4.500.000 masuk rekening bank! Saldo JHT +Rp650.000 (total Rp' + K.jhtSaldo.toLocaleString('id-ID') + ').');
-      if (K.simpanan && (K.simpanan.biayaHidupBln || 0) > 0) {
-        var blnIniT = tB.y * 12 + tB.m;
-        if ((K.simpanan.biayaTerbayarBln || 0) < blnIniT) {
-          var bSmp = K.simpanan.biayaHidupBln || 2500000;
+      var blnIniT = tB.y * 12 + tB.m;
+      daftarSimpanan(S).forEach(function (sp) {
+        if (sp && (sp.biayaHidupBln || 0) > 0 && (sp.biayaTerbayarBln || 0) < blnIniT) {
+          var bSmp = sp.biayaHidupBln || 2500000;
           var sB = (S.bank && S.bank.saldo) || 0, sD = (S.uang && S.uang.dompet) || 0;
           if (sB >= bSmp) {
             S.bank.saldo -= bSmp;
-            K.simpanan.biayaTerbayarBln = blnIniT;
-            K.simpanan.tunggakanBln = 0;
-            kabar.push('💋 Biaya hidup bulanan simpanan (' + K.simpanan.nama + ') terbayar: −Rp' + bSmp.toLocaleString('id-ID') + '.');
+            sp.biayaTerbayarBln = blnIniT;
+            sp.tunggakanBln = 0;
+            kabar.push('💋 Biaya hidup bulanan simpanan (' + sp.nama + ') terbayar: −Rp' + bSmp.toLocaleString('id-ID') + '.');
           } else if (sD >= bSmp) {
             S.uang.dompet -= bSmp;
-            K.simpanan.biayaTerbayarBln = blnIniT;
-            K.simpanan.tunggakanBln = 0;
-            kabar.push('💋 Biaya hidup bulanan simpanan (' + K.simpanan.nama + ') dibayar tunai: −Rp' + bSmp.toLocaleString('id-ID') + '.');
+            sp.biayaTerbayarBln = blnIniT;
+            sp.tunggakanBln = 0;
+            kabar.push('💋 Biaya hidup bulanan simpanan (' + sp.nama + ') dibayar tunai: −Rp' + bSmp.toLocaleString('id-ID') + '.');
           } else {
-            K.simpanan.tunggakanBln = (K.simpanan.tunggakanBln || 0) + 1;
-            kabar.push('⚠️ Saldo kurang untuk biaya hidup simpanan (' + K.simpanan.nama + ', Rp' + bSmp.toLocaleString('id-ID') + '). Bayar di menu Teman → Tab Simpanan.');
+            sp.tunggakanBln = (sp.tunggakanBln || 0) + 1;
+            kabar.push('⚠️ Saldo kurang untuk biaya hidup simpanan (' + sp.nama + ', Rp' + bSmp.toLocaleString('id-ID') + '). Bayar di menu Teman → Tab Simpanan.');
           }
         }
-      }
+      });
     }
     /* Kenaikan bar HB alami kru kapal */
     _siapkanKru(K).forEach(function (kr) {
@@ -1752,11 +1795,13 @@
     daftarKru: daftarKru,
     kruPartner: kruPartner,
     ngobrolKru: ngobrolKru,
+    daftarSimpanan: daftarSimpanan,
     jadikanSimpanan: jadikanSimpanan,
     lepasSimpanan: lepasSimpanan,
     bayarBiayaSimpanan: bayarBiayaSimpanan,
     aturBiayaSimpanan: aturBiayaSimpanan,
     simpananAktifDiRuangan: simpananAktifDiRuangan,
+    simpananAktifDiRuanganList: simpananAktifDiRuanganList,
     pasanganSahIkutDiKapal: pasanganSahIkutDiKapal,
     infoHudKapal: infoHudKapal,
     daftarJadwalMingguan: daftarJadwalMingguan,
