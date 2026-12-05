@@ -5860,35 +5860,43 @@
             ? [{ nama: 'Kamar 2', dinding: '#f1f5f9', sprei: '#60a5fa' }]
             : [];
     if (extraRooms.length) {
-      /* Label Kamar Utama agar jelas terpisah dari kamar lainnya */
+      /* Lantai 2 Vertikal untuk Kamar Tidur Tambahan Rumah KPR (membentang rapi di lantai atas) */
       cx.save();
-      kotakBulat(10, 10, 96, 17, 6, 'rgba(15,23,42,0.62)');
-      cx.font = '800 8.5px "Baloo 2", sans-serif'; cx.fillStyle = '#fef3c7'; cx.textAlign = 'left'; cx.textBaseline = 'middle';
-      cx.fillText('🛏️ Kamar Utama', 16, 18.5);
-      /* Panel cutaway kamar tidur tambahan di sisi kanan rumah */
-      var rxK = 248, rwK = W - rxK - 6;
-      var topY0 = 10, totalH = Math.max(120, lantai - topY0 - 6);
-      var gapH = 5, perH = Math.floor((totalH - gapH * (extraRooms.length - 1)) / extraRooms.length);
+      var topY0 = 8, fl2H = 86, fl2Bot = topY0 + fl2H;
+      var totalW2 = W - 16, gapW = 5;
+      var perW2 = Math.floor((totalW2 - gapW * (extraRooms.length - 1)) / extraRooms.length);
+      /* Balok lantai pemisah Lantai 2 & Lantai 1 */
+      kotak(4, fl2Bot, W - 8, 6, '#5c432c');
+      kotak(4, fl2Bot + 6, W - 8, 3, 'rgba(15,23,42,0.18)');
       extraRooms.forEach(function (rm, idxR) {
-        var ry = topY0 + idxR * (perH + gapH);
-        kotakBulat(rxK, ry, rwK, perH, 8, rm.dinding);
-        cx.strokeStyle = 'rgba(30,41,59,0.28)'; cx.lineWidth = 1.6;
-        cx.strokeRect(rxK, ry, rwK, perH);
-        /* Lantai kamar tambahan */
-        var yLntK = ry + perH - 18;
-        kotak(rxK + 1, yLntK, rwK - 2, 17, T.lantai);
+        var rxK = 8 + idxR * (perW2 + gapW);
+        kotakBulat(rxK, topY0, perW2, fl2H, 6, rm.dinding);
+        cx.strokeStyle = 'rgba(30,41,59,0.28)'; cx.lineWidth = 1.5;
+        cx.strokeRect(rxK, topY0, perW2, fl2H);
+        /* Lantai kamar atas */
+        kotak(rxK + 1, fl2Bot - 14, perW2 - 2, 14, T.lantai);
+        /* Jendela kecil di kamar atas */
+        if (perW2 >= 95) {
+          kotak(rxK + perW2 - 34, topY0 + 22, 24, 24, '#bae6fd');
+          cx.strokeStyle = '#64748b'; cx.lineWidth = 1.2;
+          cx.strokeRect(rxK + perW2 - 34, topY0 + 22, 24, 24);
+        }
         /* Label nama kamar */
-        kotakBulat(rxK + 4, ry + 4, rwK - 8, 14, 4, 'rgba(15,23,42,0.66)');
-        cx.font = '800 8px "Baloo 2", sans-serif'; cx.fillStyle = '#ffffff'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-        cx.fillText('🛏️ ' + rm.nama, rxK + rwK / 2, ry + 11);
-        /* Kasur di kamar tambahan */
-        var bxK = rxK + 8, bwK = rwK - 16, byK = ry + perH - 28;
-        kotakBulat(bxK, byK - 14, 6, 22, 2, '#6b4c35');
+        kotakBulat(rxK + 4, topY0 + 4, Math.min(perW2 - 8, 92), 14, 4, 'rgba(15,23,42,0.68)');
+        cx.font = '800 8px "Baloo 2", sans-serif'; cx.fillStyle = '#ffffff'; cx.textAlign = 'left'; cx.textBaseline = 'middle';
+        cx.fillText('🛏️ ' + rm.nama, rxK + 8, topY0 + 11);
+        /* Kasur di kamar atas */
+        var bxK = rxK + 6, bwK = Math.min(perW2 - 14, 96), byK = fl2Bot - 24;
+        kotakBulat(bxK, byK - 12, 6, 20, 2, '#6b4c35');
         kotakBulat(bxK + 4, byK, bwK - 4, 12, 3, '#f8fafc');
         kotakBulat(bxK + 7, byK - 4, 18, 6, 3, '#ffffff');
         kotakBulat(bxK + 27, byK - 1, bwK - 29, 12, 3, rm.sprei);
         kamarTidurSlots.push({ nama: rm.nama, xKasur: bxK, yBantal: byK - 3, wKasur: bwK });
       });
+      /* Label Lantai 1 (Kamar Utama) */
+      kotakBulat(10, fl2Bot + 12, 114, 17, 6, 'rgba(15,23,42,0.62)');
+      cx.font = '800 8.5px "Baloo 2", sans-serif'; cx.fillStyle = '#fef3c7'; cx.textAlign = 'left'; cx.textBaseline = 'middle';
+      cx.fillText('🛏️ Lt.1 · Kamar Utama', 16, fl2Bot + 20.5);
       cx.restore();
     }
 

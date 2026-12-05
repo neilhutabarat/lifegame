@@ -118,3 +118,55 @@ body { background: #0f1d24; }
 .ojek-kartu .chip-tombol.bahaya-kecil { background: #ffeceb !important; color: #a32619 !important; }
 .ojek-kartu .chip-pnp.cepat { background: #fff1cf !important; color: #8a4b05 !important; }
 .ojek-kartu .chip-pnp.santai { background: #d9f6e8 !important; color: #0b6b4a !important; }
+
+/* ---------- P361: Mode Vertikal (Dock Vertikal Samping Kanan + Kanvas Tinggi Penuh + HUD Ramping) ---------- */
+#bawah {
+  box-sizing: border-box !important;
+  padding-right: 66px !important;
+  gap: 5px !important;
+}
+#bawah .baris {
+  position: static !important;
+  height: 0 !important;
+  margin: 0 !important;
+  overflow: visible !important;
+}
+.dok.dok-utama {
+  display: flex !important;
+  position: absolute !important;
+  right: max(8px, env(safe-area-inset-right, 0px)) !important;
+  bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important;
+  flex-direction: column !important;
+  width: 52px !important;
+  padding: 5px 4px !important;
+  gap: 5px !important;
+  border-radius: 18px !important;
+  z-index: 6 !important;
+}
+.dok-utama .nav-btn {
+  width: 100% !important;
+  min-height: 40px !important;
+  height: auto !important;
+  padding: 4px 2px !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  border-radius: 13px !important;
+  font-size: 9.5px !important;
+  line-height: 1.05 !important;
+}
+.dok-utama .nav-btn svg {
+  width: 17px !important;
+  height: 17px !important;
+}
+#h-diri, .dok-diri {
+  padding: 6px 9px !important;
+}
+#hud {
+  gap: 5px !important;
+  padding-left: max(8px, env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(8px, env(safe-area-inset-right, 0px)) !important;
+}
+.kartu-hud.uang {
+  padding: 5px 8px !important;
+  gap: 6px !important;
+}
