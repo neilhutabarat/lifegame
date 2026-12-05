@@ -532,24 +532,33 @@
     return _eng;
   }
 
+  var _lastMesinMs = 0, _engMuted = true;
   function mesinUpdate(st) {
     if (!sudahInteraksi || !ctx || !setelan.efek || document.hidden) {
-      if (_eng && ctx) {
+      if (_eng && ctx && !_engMuted) {
+        _engMuted = true;
         _eng.gEng.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.08);
         _eng.gExh.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.08);
         _eng.gTire.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.08);
       }
       return;
     }
+    var nowMsM = Date.now();
+    if (nowMsM - _lastMesinMs < 80) return;
+    _lastMesinMs = nowMsM;
     var e = pastikanMesinNodes();
     if (!e) return;
     var tNow = ctx.currentTime;
     if (!st || !st.aktif) {
-      e.gEng.gain.setTargetAtTime(0.0001, tNow, 0.12);
-      e.gExh.gain.setTargetAtTime(0.0001, tNow, 0.12);
-      e.gTire.gain.setTargetAtTime(0.0001, tNow, 0.12);
+      if (!_engMuted) {
+        _engMuted = true;
+        e.gEng.gain.setTargetAtTime(0.0001, tNow, 0.12);
+        e.gExh.gain.setTargetAtTime(0.0001, tNow, 0.12);
+        e.gTire.gain.setTargetAtTime(0.0001, tNow, 0.12);
+      }
       return;
     }
+    _engMuted = false;
     var tipe = st.tipe || 'motor4t';
     var kmh = Math.max(0, Number(st.kmh) || 0);
     var kondisi = st.kondisi || 'mulus';
@@ -714,9 +723,11 @@
     return _amb;
   }
 
+  var _lastAmbMs = 0, _ambMuted = true;
   function lingkunganUpdate(st) {
     if (!sudahInteraksi || !ctx || !setelan.efek || document.hidden) {
-      if (_amb && ctx) {
+      if (_amb && ctx && !_ambMuted) {
+        _ambMuted = true;
         _amb.gRain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
         _amb.gWind.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
         _amb.gTraf.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
@@ -725,6 +736,10 @@
       }
       return;
     }
+    var nowMs = Date.now();
+    if (nowMs - _lastAmbMs < 110) return;
+    _lastAmbMs = nowMs;
+    _ambMuted = false;
     var a = pastikanAmbNodes();
     if (!a) return;
     var tNow = ctx.currentTime;

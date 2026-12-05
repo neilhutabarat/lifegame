@@ -1463,50 +1463,103 @@
   }
   function bolehKhususJalan(S) { var hujan = g.KK_DUNIA && g.KK_DUNIA.hujanSekarang && g.KK_DUNIA.hujanSekarang(S); return !!(S && S.vvip && S.vvip.aktif) && !hujan; }
   function nama(id) { return KOTA[id] ? KOTA[id].nama : id; }
-  function ruasAntara(a, b) { for (var i = 0; i < RUAS.length; i++) { var r = RUAS[i]; if ((r.a === a && r.b === b) || (r.a === b && r.b === a)) return r; } return null; }
-  function tetangga(id) {
-    var h = [];
-    RUAS.forEach(function (r) { if (r.a === id) h.push({ ke: r.b, r: r }); else if (r.b === id) h.push({ ke: r.a, r: r }); });
-    return h;
+  /* Precompute adjacency list & edge lookup once at load so pathfinding is O((V+E) log V) instead of O(V^2 * E) */
+  var _adj = null, _ruasMap = null, _cacheJalur = {}, _cacheSemuaJalur = {};
+  function pastikanGraf() {
+    if (_adj) return;
+    _adj = {}; _ruasMap = {};
+    for (var i = 0; i < RUAS.length; i++) {
+      var r = RUAS[i];
+      if (!_adj[r.a]) _adj[r.a] = [];
+      if (!_adj[r.b]) _adj[r.b] = [];
+      _adj[r.a].push({ ke: r.b, r: r });
+      _adj[r.b].push({ ke: r.a, r: r });
+      var k1 = r.a + '|' + r.b, k2 = r.b + '|' + r.a;
+      if (!_ruasMap[k1]) _ruasMap[k1] = r;
+      if (!_ruasMap[k2]) _ruasMap[k2] = r;
+    }
   }
-  /* jalur terpendek dengan Dijkstra fleksibel (bisa hindari laut, paksa prioritaskan laut, atau blokir ruas tertentu untuk jalur alternatif) */
+  function ruasAntara(a, b) { pastikanGraf(); return _ruasMap[a + '|' + b] || null; }
+  function tetangga(id) { pastikanGraf(); return _adj[id] || []; }
+  /* jalur terpendek dengan Dijkstra + binary min-heap (bisa hindari laut, paksa prioritaskan laut, atau blokir ruas tertentu untuk jalur alternatif) */
   function jalurOpsi(a, b, opsi) {
     if (a === b || !KOTA[a] || !KOTA[b]) return null;
+    pastikanGraf();
     opsi = opsi || {};
-    var dist = {}, dari = {}, sel = {}, ids = Object.keys(KOTA);
-    var blokir = opsi.blokir || {};
-    ids.forEach(function (k) { dist[k] = Infinity; }); dist[a] = 0;
-    for (var n = 0; n < ids.length; n++) {
-      var u = null; ids.forEach(function (k) { if (!sel[k] && (u === null || dist[k] < dist[u])) u = k; });
-      if (u === null || dist[u] === Infinity) break; sel[u] = true; if (u === b) break;
-      tetangga(u).forEach(function (t) {
-        if (opsi.hindariLaut && t.r.laut) return;
-        var k1 = u + '|' + t.ke, k2 = t.ke + '|' + u;
-        if (blokir[k1] || blokir[k2]) return;
-        var penLaut = opsi.preferLaut ? 0 : (t.r.laut ? 220 : 0);
-        var bobot = t.r.km + penLaut;
-        var d = dist[u] + bobot;
-        if (d < dist[t.ke]) { dist[t.ke] = d; dari[t.ke] = u; }
-      });
+    var dist = {}, dari = {}, sel = {};
+    var blokir = opsi.blokir || null;
+    var hindariLaut = !!opsi.hindariLaut, preferLaut = !!opsi.preferLaut;
+    dist[a] = 0;
+    var heap = [{ id: a, d: 0 }];
+    while (heap.length) {
+      var top = heap[0];
+      var last = heap.pop();
+      if (heap.length) {
+        heap[0] = last;
+        var idx = 0, len = heap.length;
+        while (true) {
+          var l = idx * 2 + 1, ri = l + 1, sm = idx;
+          if (l < len && heap[l].d < heap[sm].d) sm = l;
+          if (ri < len && heap[ri].d < heap[sm].d) sm = ri;
+          if (sm === idx) break;
+          var tmp = heap[idx]; heap[idx] = heap[sm]; heap[sm] = tmp; idx = sm;
+        }
+      }
+      var u = top.id;
+      if (sel[u]) continue;
+      sel[u] = true;
+      if (u === b) break;
+      var du = dist[u];
+      var listT = _adj[u];
+      if (!listT) continue;
+      for (var ti = 0; ti < listT.length; ti++) {
+        var t = listT[ti], v = t.ke;
+        if (sel[v]) continue;
+        var tr = t.r;
+        if (hindariLaut && tr.laut) continue;
+        if (blokir && (blokir[u + '|' + v] || blokir[v + '|' + u])) continue;
+        var penLaut = preferLaut ? 0 : (tr.laut ? 220 : 0);
+        var d = du + tr.km + penLaut;
+        if (dist[v] === undefined || d < dist[v]) {
+          dist[v] = d; dari[v] = u;
+          heap.push({ id: v, d: d });
+          var c = heap.length - 1;
+          while (c > 0) {
+            var p = (c - 1) >> 1;
+            if (heap[p].d <= heap[c].d) break;
+            var tmp2 = heap[p]; heap[p] = heap[c]; heap[c] = tmp2; c = p;
+          }
+        }
+      }
     }
-    if (dist[b] === Infinity) return null;
-    var simpul = [b]; while (simpul[0] !== a) simpul.unshift(dari[simpul[0]]);
+    if (dist[b] === undefined) return null;
+    var simpul = [b], cur = b;
+    while (cur !== a) { cur = dari[cur]; simpul.unshift(cur); }
     var ruas = [], km = 0, tol = 0, laut = false, kapalMobil = 0, kapalOrang = 0;
     for (var i = 0; i < simpul.length - 1; i++) {
-      var r = ruasAntara(simpul[i], simpul[i + 1]);
+      var r = _ruasMap[simpul[i] + '|' + simpul[i + 1]];
       if (!r) return null;
       ruas.push(r); km += r.km; tol += r.tol || 0;
       if (r.laut) { laut = true; kapalMobil += r.kapalMobil || 0; kapalOrang += r.kapalOrang || 0; }
     }
     return { simpul: simpul, ruas: ruas, km: km, tol: tol, laut: laut, kapalMobil: kapalMobil, kapalOrang: kapalOrang };
   }
-  function jalur(a, b) { return jalurOpsi(a, b, null); }
+  function jalur(a, b) {
+    if (a === b || !KOTA[a] || !KOTA[b]) return null;
+    var k = a + '|' + b;
+    if (_cacheJalur[k] !== undefined) return _cacheJalur[k];
+    var res = jalurOpsi(a, b, null);
+    _cacheJalur[k] = res;
+    return res;
+  }
 
   /* Cari hingga 3 jalur alternatif berbeda antara a dan b (contoh: Jalur Feri vs Jalur Darat Memutar lebih hemat biaya kapal, atau jalur Trans-Kalimantan Utara vs Tengah) */
   function semuaJalur(a, b, maks) {
     maks = maks || 3;
+    var ck = a + '|' + b + '|' + maks;
+    if (_cacheSemuaJalur[ck]) return _cacheSemuaJalur[ck];
     var utama = jalurOpsi(a, b, null);
-    if (!utama) return [];
+    if (!utama) { _cacheSemuaJalur[ck] = []; return _cacheSemuaJalur[ck]; }
     var hasil = [], kunciAda = {};
     function tambah(j, tag) {
       if (!j || !j.simpul || j.simpul.length < 2) return;
@@ -1540,7 +1593,8 @@
       var alt = jalurOpsi(a, b, { blokir: blk, hindariLaut: !utama.laut });
       if (alt) tambah(alt, alt.laut ? 'feri' : 'alt');
     }
-    return hasil.slice(0, maks);
+    _cacheSemuaJalur[ck] = hasil.slice(0, maks);
+    return _cacheSemuaJalur[ck];
   }
   function bulat5k(n) { return Math.round(n / 5000) * 5000; }
   /* tarif standar per kursi. Jakarta–Bandung ±Rp105.000, Jakarta–Semarang ±Rp265.000 */
