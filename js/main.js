@@ -13190,16 +13190,17 @@
 
   /* ---------- putaran waktu (Native 120Hz+ rAF / Opsional Hemat 60Hz) ---------- */
   function putar(t) {
-    /* Hemat baterai: batasi frame adaptif (aktif bergerak ≤60fps, adegan diam/di dalam ruangan ≤30fps). Waktu game memakai dt nyata sehingga kecepatan tidak berubah. */
+    /* Hemat baterai tanpa membuat animasi patah: 0ms saat bergerak/beranimasi (mulus penuh), 24ms hanya saat diam di kamar, 250ms saat tab tersembunyi. */
     if (tPrev) {
-      var selangFrame = 14.5;
+      var selangFrame = 0;
       if (document.hidden) selangFrame = 250;
-      else if (!S || layar !== 'main') selangFrame = 28;
-      else if (S.fpsMode !== '60') {
-        var adegDiam = S.diri && S.diri.posisi === 'kos' && !S.hbRun && !S.transit && !S.kerjaRun && !S.aktAnim && !S.tidurAnim && !S.dekorasiAcara && !pindahAnim;
-        if (adegDiam) selangFrame = 28;
+      else if (!S || layar !== 'main') selangFrame = 18;
+      else if (S.fpsMode === '60') selangFrame = 12;
+      else {
+        var bergerak = (S.ojek && S.ojek.online) || (S.travel && S.travel.aktif) || S.hbRun || S.transit || S.kerjaRun || S.aktAnim || S.tidurAnim || S.dekorasiAcara || pindahAnim || (S.kapalExpress && S.kapalExpress.trip);
+        if (!bergerak && S.diri && S.diri.posisi === 'kos') selangFrame = 24;
       }
-      if ((t - tPrev) < selangFrame) { requestAnimationFrame(putar); return; }
+      if (selangFrame > 0 && (t - tPrev) < selangFrame) { requestAnimationFrame(putar); return; }
     }
     var dt = tPrev ? Math.min(250, Math.max(0, t - tPrev)) : 16; tPrev = t;
     try {
