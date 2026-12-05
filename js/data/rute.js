@@ -564,8 +564,20 @@
     supiori: { nama: 'Kab. Supiori (Sorendiweri)', pulau: 'Papua', prov: 'Papua', tema: 'pantai', ramai: 0.84, ket: 'Sorendiweri, Taman Wisata Alam Pulau Supiori & Pantai Rani' },
     kepulauanyapen: { nama: 'Kab. Kepulauan Yapen (Serui)', pulau: 'Papua', prov: 'Papua', tema: 'pantai', ramai: 0.95, ket: 'Serui Kota Kembang, habitat Cenderawasih & Teluk Saireri' },
     waropen: { nama: 'Kab. Waropen (Botawa)', pulau: 'Papua', prov: 'Papua', tema: 'pantai', ramai: 0.86, ket: 'Botawa, hutan bakau Waren & pesisir timur Teluk Cenderawasih' },
-    wamena: { nama: 'Wamena', pulau: 'Papua', prov: 'Papua Pegunungan', tema: 'gunung', ramai: 0.78, ket: 'Ibu kota Papua Pegunungan, Lembah Baliem' },
-    merauke: { nama: 'Merauke', pulau: 'Papua', prov: 'Papua Selatan', tema: 'pantai', ramai: 0.85, ket: 'Ibu kota Papua Selatan, titik paling timur Indonesia' }
+    /* === PROVINSI PAPUA PEGUNUNGAN (8 Kabupaten) === */
+    wamena: { nama: 'Kab. Jayawijaya (Wamena)', pulau: 'Papua', prov: 'Papua Pegunungan', tema: 'gunung', ramai: 1.04, ket: 'Wamena, Ibu Kota Papua Pegunungan, Lembah Baliem & Pasir Putih Pikhe' },
+    lannyjaya: { nama: 'Kab. Lanny Jaya (Tiom)', pulau: 'Papua', prov: 'Papua Pegunungan', tema: 'gunung', ramai: 0.90, ket: 'Tiom, pegunungan tengah Papua & sentra kopi arabika Lanny Jaya' },
+    mamberamotengah: { nama: 'Kab. Mamberamo Tengah (Kobakma)', pulau: 'Papua', prov: 'Papua Pegunungan', tema: 'gunung', ramai: 0.83, ket: 'Kobakma, hutan pegunungan utara & persimpangan Trans-Papua Jayapura–Wamena' },
+    nduga: { nama: 'Kab. Nduga (Kenyam)', pulau: 'Papua', prov: 'Papua Pegunungan', tema: 'gunung', ramai: 0.85, ket: 'Kenyam, lereng Taman Nasional Lorentz & danau pegunungan Habema' },
+    pegununganbintang: { nama: 'Kab. Pegunungan Bintang (Oksibil)', pulau: 'Papua', prov: 'Papua Pegunungan', tema: 'gunung', ramai: 0.87, ket: 'Oksibil, Puncak Mandala (4.760 mdpl) & perbatasan RI–PNG' },
+    tolikara: { nama: 'Kab. Tolikara (Karubaga)', pulau: 'Papua', prov: 'Papua Pegunungan', tema: 'gunung', ramai: 0.91, ket: 'Karubaga, lembah pegunungan tengah & jalur lintas Wamena–Puncak Jaya' },
+    yahukimo: { nama: 'Kab. Yahukimo (Dekai)', pulau: 'Papua', prov: 'Papua Pegunungan', tema: 'gunung', ramai: 0.94, ket: 'Dekai/Sumohai, pegunungan selatan Jayawijaya & hulu Sungai Brazza' },
+    yalimo: { nama: 'Kab. Yalimo (Elelim)', pulau: 'Papua', prov: 'Papua Pegunungan', tema: 'gunung', ramai: 0.86, ket: 'Elelim, gerbang Trans-Papua Jayapura–Wamena' },
+    /* === PROVINSI PAPUA SELATAN (4 Kabupaten) === */
+    merauke: { nama: 'Kab. Merauke', pulau: 'Papua', prov: 'Papua Selatan', tema: 'pantai', ramai: 1.12, ket: 'Ibu Kota Papua Selatan, Titik Nol Kilometer Timur Indonesia, PLBN Sota & Taman Nasional Wasur' },
+    bovendigoel: { nama: 'Kab. Boven Digoel (Tanah Merah)', pulau: 'Papua', prov: 'Papua Selatan', tema: 'mulus', ramai: 0.92, ket: 'Tanah Merah, Sungai Digoel & situs sejarah pengasingan Bung Hatta' },
+    mappi: { nama: 'Kab. Mappi (Kepi)', pulau: 'Papua', prov: 'Papua Selatan', tema: 'pantai', ramai: 0.89, ket: 'Kepi, Kota Sejuta Rawa & sentra perikanan sungai selatan Papua' },
+    asmat: { nama: 'Kab. Asmat (Agats)', pulau: 'Papua', prov: 'Papua Selatan', tema: 'pantai', ramai: 0.93, ket: 'Agats Kota Seribu Papan, seni ukir kayu mendunia & muara Teluk Flamingo' }
   };
   /* ruas: a-b dua arah. km jalan, tol golongan I (Rp), laut = penyeberangan kapal */
   var RUAS = [
@@ -1340,7 +1352,26 @@
     { a: 'mimika', b: 'puncak', km: 130, tol: 0, jalan: 'Jalur Pegunungan Timika–Ilaga (Puncak)', kondisi: 'tanah' },
     { a: 'intanjaya', b: 'puncak', km: 95, tol: 0, jalan: 'Jalur Pegunungan Sugapa–Ilaga (Puncak)', kondisi: 'tanah' },
     { a: 'puncak', b: 'puncakjaya', km: 82, tol: 0, jalan: 'Jalur Pegunungan Ilaga–Mulia (Puncak Jaya)', kondisi: 'tanah' },
-    { a: 'puncakjaya', b: 'wamena', km: 145, tol: 0, jalan: 'Jl. Trans-Papua Mulia–Tiom–Wamena', kondisi: 'bukit' }
+    { a: 'puncakjaya', b: 'wamena', km: 145, tol: 0, jalan: 'Jl. Trans-Papua Mulia–Tiom–Wamena', kondisi: 'bukit' },
+    /* === JARINGAN JALAN & PELAYARAN PROVINSI PAPUA PEGUNUNGAN & PAPUA SELATAN (12 Kab/Kota) === */
+    { a: 'wamena', b: 'lannyjaya', km: 68, tol: 0, jalan: 'Jl. Trans-Papua Wamena–Tiom (Lanny Jaya)', kondisi: 'bukit' },
+    { a: 'lannyjaya', b: 'tolikara', km: 74, tol: 0, jalan: 'Jl. Poros Tiom–Karubaga (Tolikara)', kondisi: 'bukit' },
+    { a: 'tolikara', b: 'puncakjaya', km: 112, tol: 0, jalan: 'Jl. Trans-Papua Karubaga–Mulia (Puncak Jaya)', kondisi: 'bukit' },
+    { a: 'wamena', b: 'mamberamotengah', km: 92, tol: 0, jalan: 'Jl. Trans-Papua Wamena–Kobakma (Mamberamo Tengah)', kondisi: 'bukit' },
+    { a: 'mamberamotengah', b: 'yalimo', km: 65, tol: 0, jalan: 'Jl. Poros Kobakma–Elelim (Yalimo)', kondisi: 'bukit' },
+    { a: 'wamena', b: 'yalimo', km: 115, tol: 0, jalan: 'Jl. Trans-Papua Wamena–Elelim (Yalimo)', kondisi: 'bukit' },
+    { a: 'yalimo', b: 'keerom', km: 285, tol: 0, jalan: 'Jl. Trans-Papua Elelim–Senggi–Arso (Keerom)', kondisi: 'tanah' },
+    { a: 'wamena', b: 'nduga', km: 108, tol: 0, jalan: 'Jl. Trans-Papua Wamena–Habema–Kenyam (Nduga)', kondisi: 'tanah' },
+    { a: 'wamena', b: 'yahukimo', km: 142, tol: 0, jalan: 'Jl. Trans-Papua Wamena–Kurima–Dekai (Yahukimo)', kondisi: 'tanah' },
+    { a: 'yahukimo', b: 'pegununganbintang', km: 195, tol: 0, jalan: 'Jalur Pegunungan Dekai–Oksibil (Peg. Bintang)', kondisi: 'tanah' },
+    { a: 'keerom', b: 'pegununganbintang', km: 270, tol: 0, jalan: 'Jl. Trans-Papua Perbatasan Waris–Oksibil (Peg. Bintang)', kondisi: 'tanah' },
+    { a: 'pegununganbintang', b: 'bovendigoel', km: 210, tol: 0, jalan: 'Jl. Trans-Papua Oksibil–Tanah Merah (Boven Digoel)', kondisi: 'tanah' },
+    { a: 'bovendigoel', b: 'merauke', km: 345, tol: 0, jalan: 'Jl. Trans-Papua Tanah Merah–Muting–Merauke', kondisi: 'mulus' },
+    { a: 'bovendigoel', b: 'mappi', km: 165, tol: 0, jalan: 'Jl. Poros Tanah Merah–Getentiri–Kepi (Mappi)', kondisi: 'bergelombang' },
+    { a: 'merauke', b: 'mappi', km: 245, tol: 0, laut: true, jam: 8.0, kapalMobil: 780000, kapalOrang: 140000, jalan: 'Kapal Sungai & Pesisir Merauke–Kepi (Mappi)', kondisi: 'mulus' },
+    { a: 'mappi', b: 'asmat', km: 175, tol: 0, laut: true, jam: 6.0, kapalMobil: 640000, kapalOrang: 115000, jalan: 'Kapal Sungai & Pesisir Kepi–Agats (Asmat)', kondisi: 'mulus' },
+    { a: 'asmat', b: 'mimika', km: 220, tol: 0, laut: true, jam: 7.5, kapalMobil: 760000, kapalOrang: 135000, jalan: 'Kapal Ro-Ro Agats (Asmat)–Pelabuhan Pomako (Timika)', kondisi: 'mulus' },
+    { a: 'asmat', b: 'yahukimo', km: 165, tol: 0, laut: true, jam: 6.0, kapalMobil: 620000, kapalOrang: 110000, jalan: 'Kapal Sungai Asmat–Pelabuhan Logpon Dekai (Yahukimo)', kondisi: 'mulus' }
   ];
   /* 5 level kecepatan mobil: 1 (0-25), 2 (25-50), 3 (50-75), 4 (75-100), 5 (100 - top speed asli mobil) */
   var GIGI = [
