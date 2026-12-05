@@ -104,3 +104,17 @@ body { background: #0f1d24; }
 .judul-game small { color: #bfe9e4; }
 #toast { border-radius: 14px; box-shadow: var(--bayang-m); }
 .versi-game { margin: 6px 0 0; text-align: center; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; color: rgba(255, 255, 255, .6); pointer-events: none; }
+
+/* ---------- Bar perjalanan & kartu ojek: latar terang + teks gelap kontras tinggi ---------- */
+.trip-hud, .ojek-kartu, .ojek-kartu.kecil, .ojek-kartu.tawaran { background: rgba(255, 255, 255, .97) !important; color: var(--tk) !important; border: 1px solid var(--garis) !important; border-left: 4px solid var(--sg-mint) !important; box-shadow: var(--bayang-m) !important; }
+.ojek-kartu.travel { border-left-color: var(--sg-anggur) !important; }
+.ojek-kartu.tawaran { border-left-color: var(--sg-mangga) !important; }
+.trip-hud-lok, .trip-unit { color: #0b6b62 !important; }
+.trip-hud-sub, .ojek-kartu small, .ojek-kartu.kecil small { color: #3f5861 !important; }
+.trip-spd, .trip-hud b, .ojek-kartu b, .ojek-kartu.kecil b, .ojek-bare .gigi-slider, .ojek-bare .gigi-slider span { color: var(--tk) !important; }
+.trip-hud .meteran, .ojek-kartu .meteran { background: #dfe9ed !important; border: 0 !important; }
+.ojek-kartu .chip-tombol, .ojek-kartu .chip-pnp { background: #f1f6f8 !important; color: var(--tk) !important; border: 1px solid var(--garis) !important; }
+.ojek-kartu .chip-tombol.pilih { background: linear-gradient(135deg, #2dd4bf, #0d9488) !important; color: #fff !important; border-color: transparent !important; }
+.ojek-kartu .chip-tombol.bahaya-kecil { background: #ffeceb !important; color: #a32619 !important; }
+.ojek-kartu .chip-pnp.cepat { background: #fff1cf !important; color: #8a4b05 !important; }
+.ojek-kartu .chip-pnp.santai { background: #d9f6e8 !important; color: #0b6b4a !important; }

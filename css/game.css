@@ -1269,5 +1269,5 @@ html, body { overflow-x: hidden; max-width: 100%; }
 *, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .kartu-hud, .nav-btn, .dok-diri, .dok.dok-utama { will-change: auto; }
 .lembar { background: rgba(10, 16, 24, .5) !important; }
-.ojek-kartu, .trip-hud { background: rgba(14, 18, 24, .92); }
+/* bar perjalanan/tawaran: latar terang agar teks gelap terbaca (lihat segar.css) */
 @media (hover: none) { .kartu-item, .ewallet-card { transition: none !important; } }
