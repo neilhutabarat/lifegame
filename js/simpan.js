@@ -48,6 +48,46 @@
     return out;
   }
 
+
+  /* Migrasi sekali jalan: id 'banjar' dulu dipakai ganda (Kota Banjar Jabar & Kab. Banjar Kalsel).
+     Kab. Banjar (Kalsel) kini 'kabbanjar'. Penanda: kecId bnj_* / kabNama 'Kab. Banjar' = Kalsel, banj_* / 'Kota Banjar' = Jabar.
+     Tanpa penanda, ikut provinsi rumah (Jawa = Kota Banjar) dan default Kalsel. */
+  function migrasiBanjar(d) {
+    if (!d || typeof d !== 'object' || d.migBanjar) return d;
+    d.migBanjar = 1;
+    function pilih(o) {
+      var t = String(o.kecId || '') + ' ' + String(o.kabNama || '') + ' ' + String(o.provNama || o.prov || '');
+      if (/(^|\s)bnj_|Kab\. Banjar|Martapura|Kalimantan Selatan/i.test(t)) return 1;
+      if (/(^|\s)banj_|Kota Banjar|Jawa Barat/i.test(t)) return -1;
+      return 0;
+    }
+    var suara = 0;
+    (function cari(o, dalam) {
+      if (!o || typeof o !== 'object' || dalam > 10) return;
+      if (!Array.isArray(o) && o.kabId === 'banjar') suara += pilih(o);
+      Object.keys(o).forEach(function (k) { cari(o[k], dalam + 1); });
+    })(d, 0);
+    var kalsel;
+    if (suara !== 0) kalsel = suara > 0;
+    else {
+      var pv = String((d.rumah && d.rumah.wilayah && (d.rumah.wilayah.provNama || d.rumah.wilayah.prov)) || '');
+      kalsel = !/Jawa/i.test(pv);
+    }
+    var GANTI = /(^|[:|>])banjar(?=$|[:|>])/;
+    (function ubah(o, dalam) {
+      if (!o || typeof o !== 'object' || dalam > 10) return;
+      var lokal = (!Array.isArray(o) && o.kabId === 'banjar') ? pilih(o) : 0;
+      var pakai = lokal ? lokal > 0 : kalsel;
+      Object.keys(o).forEach(function (k) {
+        var v = o[k];
+        if (typeof v === 'string' && v.length < 90 && pakai && GANTI.test(v)) o[k] = v.replace(GANTI, '$1kabbanjar');
+        else if (v && typeof v === 'object') ubah(v, dalam + 1);
+        if (k === 'banjar' && pakai && !Array.isArray(o) && !('kabbanjar' in o)) { o.kabbanjar = o[k]; delete o[k]; }
+      });
+    })(d, 0);
+    return d;
+  }
+
   g.KK_SIMPAN = {
     MAKS_SLOT: MAKS_SLOT,
     baca: function () { try { var t = localStorage.getItem(KUNCI); return t ? JSON.parse(t) : null; } catch (e) { return null; } },
@@ -56,6 +96,7 @@
     bacaSlot: bacaSlot,
     tulisSlot: tulisSlot,
     hapusSlot: hapusSlot,
-    daftarSlot: daftarSlot
+    daftarSlot: daftarSlot,
+    migrasiBanjar: migrasiBanjar
   };
 })(window);

@@ -323,6 +323,7 @@
   }
   /* lengkapi simpanan lama (tahap 1 dan 2) */
   function lengkapi(d) {
+    if (window.KK_SIMPAN && window.KK_SIMPAN.migrasiBanjar) window.KK_SIMPAN.migrasiBanjar(d); /* id banjar Kalsel -> kabbanjar (sekali per save) */
     if (window.KK_SEJARAH) window.KK_SEJARAH.terapkan(d);
     d.v = 3;
     if (!Array.isArray(d.tanki)) d.tanki = [];
