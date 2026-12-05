@@ -119,25 +119,53 @@ body { background: #0f1d24; }
 .ojek-kartu .chip-pnp.cepat { background: #fff1cf !important; color: #8a4b05 !important; }
 .ojek-kartu .chip-pnp.santai { background: #d9f6e8 !important; color: #0b6b4a !important; }
 
-/* ---------- P365: Mode Miring (Landscape) Bersih & Utuh ---------- */
+/* ---------- P366: Mode Miring (Landscape) — Tengah Bersih untuk Kanvas & Mobil ---------- */
 #app.mode-landscape {
   max-width: 100% !important;
   width: 100% !important;
 }
 #app.mode-landscape #hud {
   display: flex !important;
-  flex-wrap: wrap !important;
+  flex-wrap: nowrap !important;
   align-items: flex-start !important;
+  justify-content: space-between !important;
   gap: 6px !important;
-  padding: 6px max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px)) !important;
+  padding: 5px max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px)) !important;
+}
+#app.mode-landscape #hud .kartu-hud {
+  padding: 4px 8px !important;
+  border-radius: 12px !important;
 }
 #app.mode-landscape #hud .kartu-hud.uang {
   margin-left: auto !important;
-  max-width: 380px !important;
+  max-width: 340px !important;
 }
 #app.mode-landscape #bawah {
-  max-width: 520px !important;
-  margin: 0 auto !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 max(8px, env(safe-area-inset-right, 0px)) 6px max(8px, env(safe-area-inset-left, 0px)) !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 260px) 1fr minmax(0, 250px) !important;
+  align-items: end !important;
+  gap: 6px !important;
+  pointer-events: none !important;
+}
+#app.mode-landscape #bawah > * {
+  pointer-events: auto !important;
+  grid-column: 1 !important;
+  margin: 0 !important;
+}
+#app.mode-landscape #bawah > .baris {
+  grid-column: 3 !important;
+  grid-row: 1 / span 4 !important;
+  align-self: end !important;
+}
+#app.mode-landscape #bawah > #h-diri {
+  grid-column: 1 !important;
+}
+#app.mode-landscape #bawah > .ojek-panel {
+  grid-column: 1 !important;
+  max-width: 260px !important;
 }
 #app.mode-landscape .lembar-isi {
   max-width: 660px !important;

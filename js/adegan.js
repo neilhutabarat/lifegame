@@ -142,7 +142,7 @@
   }
   function skalaKanvas() {
     if (cv.width > cv.height && cv.height > 0) {
-      var f = cv.height / 600;
+      var f = cv.height / 540;
       return { f: f, ox: (cv.width - W * f) / 2 };
     }
     return { f: cv.width / W, ox: 0 };
@@ -156,7 +156,7 @@
     var r = cv.getBoundingClientRect();
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
-    H = (cv.width > cv.height) ? 600 : (r.height / r.width * W);
+    H = (cv.width > cv.height) ? 540 : (r.height / r.width * W);
   }
 
   /* ---------- warna langit ---------- */
