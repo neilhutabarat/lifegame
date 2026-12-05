@@ -1116,3 +1116,101 @@ html, body { overflow-x: hidden; max-width: 100%; }
   border: 2px solid rgba(14, 165, 233, .55);
   box-shadow: 0 2px 8px -3px rgba(15, 23, 42, .3);
 }
+
+/* 3. Tombol Aksi Ramping, Save Slot Padat, Saldo E-Wallet & Poles UI */
+.grid-2.grid-aksi-ramping {
+  gap: 6px;
+  margin-top: 3px;
+}
+.kartu-item.kartu-aksi-ramping {
+  padding: 7px 9px;
+  border-radius: 12px;
+  gap: 2px;
+  transition: transform .1s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.kartu-item.kartu-aksi-ramping:active {
+  transform: scale(.98);
+}
+.kartu-item.kartu-aksi-ramping b {
+  font-size: 12px;
+  line-height: 1.2;
+}
+.kartu-item.kartu-aksi-ramping small {
+  font-size: 10px;
+  line-height: 1.2;
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.save-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 4px;
+}
+.save-slot-kartu {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 7px 9px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .92);
+  border: 1px solid rgba(15, 23, 42, .09);
+  box-shadow: 0 2px 8px -6px rgba(15, 23, 42, .25);
+  min-width: 0;
+}
+.save-slot-kartu .ssk-info b {
+  display: block;
+  font-size: 11.5px;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.save-slot-kartu .ssk-info span {
+  display: block;
+  font-size: 10px;
+  color: #475569;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.save-slot-kartu .ssk-btns {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.save-slot-kartu .ssk-btns .chip-tombol {
+  flex: 1;
+  padding: 4px 6px;
+  font-size: 10.5px;
+  border-radius: 8px;
+  text-align: center;
+}
+.save-slot-kartu .ssk-btns .chip-tombol.bahaya-kecil {
+  flex: 0 0 auto;
+  padding: 4px 7px;
+}
+
+.ewallet-topup-box {
+  background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%) !important;
+  border: 1px solid rgba(2, 132, 199, .18) !important;
+}
+.ewallet-card {
+  border-radius: 15px !important;
+  transition: transform .12s ease, box-shadow .16s ease;
+}
+.ewallet-card:hover {
+  box-shadow: 0 6px 16px -10px rgba(2, 132, 199, .35) !important;
+}
+.kartu-item {
+  transition: transform .1s ease, box-shadow .16s ease;
+}
+.saldo-besar {
+  border-radius: 18px;
+  box-shadow: 0 10px 24px -12px rgba(2, 132, 199, .45);
+}

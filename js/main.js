@@ -1289,6 +1289,19 @@
   var konfirmasiUlang = false;
   function renderDaftarSlot(mode) {
     var slots = SIMPAN.daftarSlot ? SIMPAN.daftarSlot() : [];
+    if (mode === 'atur') {
+      return '<div class="save-slot-grid">' + slots.map(function (sl) {
+        var m = sl.meta;
+        var kObj = m ? N.kota.filter(function (x) { return x.id === m.kota; })[0] : null;
+        var nmKota = kObj ? kObj.nama : (m && RUTE && RUTE.nama ? RUTE.nama(m.kota) : (m ? m.kota : ''));
+        var info = m
+          ? '<b>Slot ' + sl.slot + ' · ' + esc(m.nama || 'Driver') + '</b><span>Hr ' + (m.hariKe || 1) + ' · ' + esc(nmKota) + ' · ' + rupiahPendek(m.saldo || 0) + '</span>'
+          : '<b>Slot ' + sl.slot + ' · Kosong</b><span>Belum ada simpanan</span>';
+        var btns = '<button type="button" class="chip-tombol pilih" data-save-slot="' + sl.slot + '">💾 Save</button>' +
+          (m ? '<button type="button" class="chip-tombol" data-load-slot="' + sl.slot + '">📂 Muat</button><button type="button" class="chip-tombol bahaya-kecil" data-hapus-slot="' + sl.slot + '" title="Hapus slot">🗑️</button>' : '');
+        return '<div class="save-slot-kartu"><div class="ssk-info">' + info + '</div><div class="ssk-btns">' + btns + '</div></div>';
+      }).join('') + '</div>';
+    }
     return slots.map(function (sl) {
       var m = sl.meta;
       var kObj = m ? N.kota.filter(function (x) { return x.id === m.kota; })[0] : null;
@@ -1302,11 +1315,8 @@
         ? '<b>Slot ' + sl.slot + ' · ' + esc(m.nama || 'Driver') + '</b><span>Hari ke-' + (m.hariKe || 1) + ' · ' + esc(nmKota) + ' · Bank ' + rupiahPendek(m.saldo || 0) + esc(tglSave) + '</span>'
         : '<b>Slot ' + sl.slot + ' · Kosong</b><span>Belum ada data simpanan</span>';
       var btns = '';
-      if (mode === 'atur') {
-        btns += '<button type="button" class="chip-tombol pilih" data-save-slot="' + sl.slot + '">💾 Save</button>';
-      }
       if (m) {
-        btns += '<button type="button" class="chip-tombol' + (mode === 'portal' ? ' pilih' : '') + '" data-load-slot="' + sl.slot + '">📂 Muat</button>';
+        btns += '<button type="button" class="chip-tombol pilih" data-load-slot="' + sl.slot + '">📂 Muat</button>';
         btns += '<button type="button" class="chip-tombol bahaya-kecil" data-hapus-slot="' + sl.slot + '">Hapus</button>';
       }
       return '<div class="atur-baris"><div>' + info + '</div><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">' + btns + '</div></div>';
@@ -1346,10 +1356,10 @@
       '<div class="form-lbl" style="margin-top:6px">Warna kulit<div class="swatch-baris">' + ((window.KK_KARAKTER_ED && window.KK_KARAKTER_ED.KULIT) || K.kulit || []).map(function (c) { return '<button type="button" class="swatch' + (tp.kulit === c.id ? ' pilih' : '') + '" style="background:' + (c.mid || c.hex) + '" title="' + esc(c.nama) + '" data-atur-tp="kulit:' + c.id + '"></button>'; }).join('') + '</div></div>' +
       '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="chip-tombol pilih" data-diri="editWajah:pemain">🎨 Buka Editor Wajah Lengkap</button>' +
       '<button type="button" class="chip-tombol pilih" data-simpan-nama>✅ Simpan Profil & Identitas</button></div></details>' +
-      '<h3 class="subjudul">💾 Simpan & Muat Game (5 Slot)</h3>' +
+      '<h3 class="subjudul" style="margin-top:8px">💾 Simpan & Muat Game (5 Slot)</h3>' +
       renderDaftarSlot('atur') +
-      '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="aksi kecil" style="flex:1" data-ke-portal="1">🏠 Kembali ke Portal Utama</button>' +
-      '<button type="button" class="chip-tombol pilih" data-aksi="bukaRedeem:1">🎁 Kode Redeem</button></div>' +
+      '<div class="grid-2" style="margin-top:6px"><button type="button" class="chip-tombol" style="padding:8px 10px;font-weight:800" data-ke-portal="1">🏠 Portal Utama</button>' +
+      '<button type="button" class="chip-tombol pilih" style="padding:8px 10px;font-weight:800" data-aksi="bukaRedeem:1">🎁 Kode Redeem</button></div>' +
       '<h3 class="subjudul">Tampilan & Panduan</h3>' +
       '<div class="atur-baris"><div><b>⚡ Mode Performa Layar</b><span>Auto mengikuti layar 120Hz/90Hz agar animasi super mulus</span></div><div><button type="button" class="chip-tombol' + (S.fpsMode !== '60' ? ' pilih' : '') + '" data-fps="toggle">' + (S.fpsMode === '60' ? 'Hemat 60Hz' : 'Auto 120Hz') + '</button></div></div>' +
       '<div class="atur-baris"><div><b>📖 Panduan Permainan</b><span>Lihat kembali tutorial dasar cara bermain</span></div><div><button type="button" class="chip-tombol" data-tut="0">Buka Tutorial</button></div></div>' +
@@ -1443,9 +1453,12 @@
     /* Baris 3: Keuangan, Karir & Bisnis (Dipisahkan 100%) */
     { id: 'bank', nama: function () { return UANG.bankIni(S).app; }, warna: function () { return UANG.bankIni(S).warna; },
       ikon: function () { return svgIkon('<path d="M3 10h18M5 10v8M10 10v8M14 10v8M19 10v8M2 18h20M12 3 2 8v2h20V8z"/>'); } },
-    { id: 'merchant', nama: function () { return 'Dompet Digital'; }, warna: function () { return '#00aed6'; },
+    { id: 'ewallet', nama: function () { return 'Saldo E-Wallet'; }, warna: function () { return '#0284c7'; },
+      ikon: function () { return svgIkon('<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M15 14h3"/>'); },
+      badge: function () { var ewTot = UANG.tersedia(S); return ewTot > 0 ? rupiahPendek(ewTot) : ''; } },
+    { id: 'merchant', nama: function () { return 'QRIS & PayLater'; }, warna: function () { return '#00aed6'; },
       ikon: function () { return svgIkon('<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h2.5v2.5H14zM18 14h2.5M14 18.5h6.5M18 16.5v4"/>'); },
-      badge: function () { return (S.paylater && (S.paylater.tagihan || 0) > 0) ? '!' : ((UANG.tersedia(S) > 0 || (TRAVEL.totalQrisSupir && TRAVEL.totalQrisSupir(S) > 0)) ? 'Rp' : ''); } },
+      badge: function () { return (S.paylater && (S.paylater.tagihan || 0) > 0) ? '!' : ((TRAVEL.totalQrisSupir && TRAVEL.totalQrisSupir(S) > 0) ? 'Rp' : ''); } },
     { id: 'karier', nama: function () { return 'Karir & Kuliah'; }, warna: function () { return '#283593'; },
       ikon: function () { return svgIkon('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>'); },
       badge: function () { return (S.karier && S.karier.id) ? 'JOB' : (S.kuliahAktif ? '🎓' : ''); } },
@@ -1546,6 +1559,7 @@
     else if (app.nama === 'paylater') html = layarPaylater();
     else if (app.nama === 'mall') html = layarMall();
     else if (app.nama === 'karier') html = layarKarier();
+    else if (app.nama === 'ewallet') html = layarEwallet();
     else if (app.nama === 'merchant') html = layarMerchant();
     else if (app.nama === 'qriskaryawan') { app.qrisTab = 'supir'; app.nama = 'merchant'; html = layarMerchant(); }
     else if (app.nama === 'laci') { app.nama = 'bank'; html = layarBank(); }
@@ -2437,6 +2451,44 @@
     return kepala('KUR mikro', UANG.bankIni(S).nama + ' · proses ' + N.kur.hariProses + ' hari', '<button type="button" class="panah" data-app="bank" aria-label="Kembali ke bank">‹</button>') + pesanApp() + isi +
       '<p class="catatan">Bank menyetujui kalau angsuran tidak lebih dari separuh rata-rata penghasilan bersih sebulan. Telat bayar tercatat di riwayat kredit.</p>';
   }
+  function layarEwallet() {
+    S.merchants = S.merchants || {};
+    var totEwTersedia = UANG.tersedia(S);
+    var totEwMenunggu = Math.max(0, UANG.merchantTotal(S) - totEwTersedia);
+    var aktifList = N.qris.filter(function (q) { return !!S.merchants[q.id]; });
+    var ewPilih = app.topupEwId || (aktifList[0] && aktifList[0].id) || (N.qris[0] && N.qris[0].id) || 'gopay';
+    var html = kepalaApp('Saldo E-Wallet', aktifList.length + '/' + N.qris.length + ' dompet digital aktif') + pesanApp() +
+      '<div class="saldo-besar" style="background:linear-gradient(135deg,#0284c7,#0369a1)"><small>Total Saldo E-Wallet Siap Pakai</small><b>' + rupiah(totEwTersedia) + '</b>' +
+      (totEwMenunggu > 0 ? '<div style="font-size:11.5px;opacity:.9;margin-top:3px">⏳ Cair hari kerja berikutnya: ' + rupiah(totEwMenunggu) + '</div>' : '') + '</div>' +
+      '<div class="chip-baris" style="margin-bottom:8px">' +
+      (totEwTersedia > 0 ? '<button type="button" class="chip-tombol pilih" data-aksi="tarikMerchant:semua">💸 Tarik Semua ke ' + esc(UANG.bankIni(S).nama) + '</button>' : '') +
+      '<button type="button" class="chip-tombol" data-app="merchant">📲 Buka QRIS & PayLater ›</button></div>' +
+      '<div class="kartu-item ewallet-topup-box" style="margin-bottom:10px"><div><div class="ki-top"><span class="ki-tag milik">💸 Top Up dari ' + esc(UANG.bankIni(S).nama) + '</span><span class="ki-tag">Admin Rp1.000</span></div>' +
+      '<b>Isi Saldo E-Wallet</b><small>Saldo Bank: ' + rupiah(S.bank.saldo) + ' · Langsung masuk ke dompet pilihanmu</small></div>' +
+      catStrip('pilihTopupEw', N.qris.map(function (q) { return [q.id, q.nama]; }), ewPilih) +
+      '<div class="grid-nominal">' + [50000, 100000, 250000, 500000, 1000000, 2000000, 5000000].map(function (nom) {
+        return '<button type="button" class="chip-tombol" data-aksi="topupEwallet:' + ewPilih + '|' + nom + '">+' + labelNominal(nom) + '</button>';
+      }).join('') + '</div></div>' +
+      '<h3 class="subjudul">Dompet Digital Kamu</h3><div class="grid-2">' +
+      N.qris.map(function (q) {
+        var mm = S.merchants[q.id];
+        if (!mm) {
+          return '<div class="kartu-item ewallet-card"><div><div class="ki-top"><span class="ki-tag" style="background:' + q.warna + ';color:#fff">' + esc(q.nama) + '</span></div><b>' + esc(q.app) + '</b><small>Belum aktif · ' + esc(q.transfer) + '</small></div>' +
+            '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="pasangQris:' + q.id + '">Aktifkan</button></div></div>';
+        }
+        var menunggu = Math.max(0, UANG.saldoMerchant(mm) - mm.tersedia);
+        var sisaGratis = q.gratis === Infinity ? 'Gratis ∞' : q.gratis === 0 ? rupiahPendek(q.biayaLebih) + '/tarik' : Math.max(0, q.gratis - mm.tarikBulanIni) + '× gratis';
+        return '<div class="kartu-item ewallet-card"><div><div class="ki-top"><span class="ki-tag" style="background:' + q.warna + ';color:#fff">' + esc(q.nama) + '</span><span class="ki-tag milik">' + sisaGratis + '</span></div>' +
+          '<b>' + esc(q.app) + '</b>' +
+          (mm.aktifPada && S.hari < mm.aktifPada
+            ? '<small>Aktif ' + namaTanggal(mm.aktifPada) + '</small>'
+            : '<div class="ki-harga">' + rupiah(mm.tersedia) + '</div>' + (menunggu > 0 ? '<small>Cair besok: ' + rupiahPendek(menunggu) + '</small>' : '<small>Siap dipakai / ditarik</small>')) +
+          '</div><div class="ki-aksi">' +
+          '<button type="button" class="chip-tombol pilih" data-aksi="tarikMerchant:' + q.id + '"' + (mm.tersedia > 0 ? '' : ' disabled') + '>💸 Tarik</button>' +
+          '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="tutupQris:' + q.id + '">Tutup</button></div></div>';
+      }).join('') + '</div>';
+    return html;
+  }
   function layarMerchant() {
     S.merchants = S.merchants || {};
     var tabQ = app.qrisTab || 'pribadi', totQrisK = TRAVEL.totalQrisSupir ? TRAVEL.totalQrisSupir(S) : 0;
@@ -2471,15 +2523,10 @@
       }).join('') + '</div>';
     }
     var totEwTersedia = UANG.tersedia(S);
-    html += '<div class="saldo-besar"><small>Saldo Dompet Digital Siap Pakai (' + Object.keys(S.merchants || {}).length + '/' + N.qris.length + ' akun)</small><b>' + rupiah(totEwTersedia) + '</b></div>' +
-      (totEwTersedia > 0 ? '<div class="chip-baris" style="margin-bottom:8px"><button type="button" class="chip-tombol pilih" style="width:100%" data-aksi="tarikMerchant:semua">💸 Tarik Semua Saldo ke Bank ' + esc(UANG.bankIni(S).nama) + ' (' + rupiah(totEwTersedia) + ')</button></div>' : '');
-    var ewPilih = app.topupEwId || Object.keys(S.merchants || {})[0] || (N.qris[0] && N.qris[0].id) || 'gopay';
-    html += '<div class="kartu-item" style="margin-bottom:10px"><div><div class="ki-top"><span class="ki-tag milik">💸 Top Up dari ' + esc(UANG.bankIni(S).nama) + '</span><span class="ki-tag">Admin Rp1.000</span></div>' +
-      '<b>Isi Saldo Dompet Digital</b><small>Saldo Bank: ' + rupiah(S.bank.saldo) + ' · Langsung masuk & bisa dipakai bayar di mana saja</small></div>' +
-      catStrip('pilihTopupEw', N.qris.map(function (q) { return [q.id, q.nama]; }), ewPilih) +
-      '<div class="grid-nominal">' + [50000, 100000, 250000, 500000, 1000000, 2000000, 5000000].map(function (nom) {
-        return '<button type="button" class="chip-tombol" data-aksi="topupEwallet:' + ewPilih + '|' + nom + '">+' + labelNominal(nom) + '</button>';
-      }).join('') + '</div></div><div class="grid-2">';
+    html += '<div class="saldo-besar"><small>Saldo QRIS & Dompet Digital Siap Pakai (' + Object.keys(S.merchants || {}).length + '/' + N.qris.length + ' akun)</small><b>' + rupiah(totEwTersedia) + '</b></div>' +
+      '<div class="chip-baris" style="margin-bottom:8px">' +
+      '<button type="button" class="chip-tombol pilih" data-app="ewallet">💳 Kelola Saldo & Top Up E-Wallet ›</button>' +
+      (totEwTersedia > 0 ? '<button type="button" class="chip-tombol" data-aksi="tarikMerchant:semua">💸 Tarik Semua ke ' + esc(UANG.bankIni(S).nama) + '</button>' : '') + '</div><div class="grid-2">';
     html += N.qris.map(function (q) {
       var mm = S.merchants[q.id];
       if (!mm) return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag" style="background:' + q.warna + ';color:#fff">' + esc(q.nama) + '</span></div><b>' + esc(q.app) + '</b><small>' + esc(q.transfer) + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="pasangQris:' + q.id + '">Pasang</button></div></div>';
@@ -4246,7 +4293,7 @@
 
     /* Tampilan detail karakter teman saat kartu grid di-tap */
     if (app.temanDetailId) {
-      var x = daftar.filter(function (it) { return it.id === app.temanDetailId; })[0];
+      var x = daftar.filter(function (it) { return it.id === app.temanDetailId || it.kelId === app.temanDetailId; })[0];
       if (!x) { app.temanDetailId = null; }
       else {
         var usiaD = KAL.usia(S.hari, x.tglLahir), lawanJenis = x.gender !== gPem;
@@ -4334,8 +4381,10 @@
           })() +
           '<div class="chip-baris">' +
           (x.isKeluarga
-            ? ((x.isPasangan || x.peran === 'adik' || x.peran === 'ipar') && usiaD >= 18
-                ? '<button type="button" class="chip-tombol pilih" style="background:#db2777;color:#fff;border-color:#be185d" data-aksi="bukaHb:' + (x.isPasangan ? ('pas:' + esc(x.kelId)) : ('ipar:' + esc(x.kelId))) + '">🔥 Ajak HB</button>'
+            ? ((x.isPasangan || x.peran === 'adik' || x.peran === 'ipar' || x.peran === 'serumah') && lawanJenis && usiaD >= 18
+                ? '<button type="button" class="chip-tombol pilih" data-aksi="momenMesra:ciuman|keluarga|' + esc(x.kelId) + '">💋 Ciuman</button>' +
+                  '<button type="button" class="chip-tombol pilih" data-aksi="momenMesra:foreplay|keluarga|' + esc(x.kelId) + '">🔥 Foreplay</button>' +
+                  '<button type="button" class="chip-tombol pilih" style="background:#db2777;color:#fff;border-color:#be185d" data-aksi="bukaHb:' + (x.isPasangan ? ('pas:' + esc(x.kelId)) : ('ipar:' + esc(x.kelId))) + '">🔥 Ajak HB</button>'
                 : '') +
               '<button type="button" class="chip-tombol pilih" data-app="keluarga">👪 Buka Menu Keluarga</button>' +
               '<button type="button" class="chip-tombol pilih" data-aksi="bukaHadiah:keluarga|' + esc(x.kelId) + '">🎁 Hadiah</button>' +
@@ -4373,8 +4422,8 @@
           ((!TEMAN.bisaKetemuFisik || TEMAN.bisaKetemuFisik(S, x).ok) ? '<button type="button" class="chip-tombol" data-aksi="tmInteraksi:' + x.id + '|traktir">🍽️ Traktir Rp50rb</button>' : '') +
           '<button type="button" class="chip-tombol pilih" data-aksi="bukaHadiah:teman|' + x.id + '">🎁 Hadiah</button><button type="button" class="chip-tombol bahaya-kecil" data-aksi="tmInteraksi:' + x.id + '|ribut">⚡ Ribut</button></div>')) +
           (x.khianat ? '<div class="isbat peringatan" style="margin:6px 0"><b>💔 Luka Pengkhianatan:</b> ' + esc(x.nama) + ' kecewa berat atas insiden bersama ' + esc(x.khianat.targetNama || 'pasangannya') + '.<div style="margin-top:6px"><button type="button" class="chip-tombol pilih" data-aksi="tmInteraksi:' + x.id + '|minta_maaf">🙏 Minta Maaf Tulus</button></div></div>' : '') +
-          (!lawanJenis ? '<p class="catatan" style="margin:6px 0">🤝 Teman sesama jenis dapat naik menjadi <b>Sahabat</b> (≥70%). Di <b>100%</b>, sahabat sejati siap menawarkan bantuan dana saat kamu kesulitan keuangan!</p>' : '') +
-          (lawanJenis && usiaD >= 17 ? (function () {
+          (!x.isKeluarga && !lawanJenis ? '<p class="catatan" style="margin:6px 0">🤝 Teman sesama jenis dapat naik menjadi <b>Sahabat</b> (≥70%). Di <b>100%</b>, sahabat sejati siap menawarkan bantuan dana saat kamu kesulitan keuangan!</p>' : '') +
+          (!x.isKeluarga && lawanJenis && usiaD >= 17 ? (function () {
             var bkfUi = TEMAN.bisaKetemuFisik ? TEMAN.bisaKetemuFisik(S, x) : { ok: true };
             if (!bkfUi.ok) {
               return '<div style="margin:6px 0"><p class="catatan" style="margin:0 0 6px">' + esc(bkfUi.alasan) + '</p>' +
@@ -4383,7 +4432,7 @@
             return '<div class="chip-baris"><button type="button" class="chip-tombol pilih" data-aksi="momenMesra:ciuman|teman|' + x.id + '">💋 Ciuman</button><button type="button" class="chip-tombol pilih" data-aksi="momenMesra:foreplay|teman|' + x.id + '">🔥 Foreplay</button>' +
               (bisaHb ? (kdm > 0 ? '<button type="button" class="chip-tombol pilih" data-aksi="tmHb:' + x.id + '|1">❤️ HB Kondom (' + kdm + ')</button>' : '') + '<button type="button" class="chip-tombol" data-aksi="tmHb:' + x.id + '|0">❤️ HB Tanpa Kondom</button>' : '<small style="align-self:center">HB terbuka di atas ' + TEMAN.MIN_HB + '% atau saat HB 100%</small>') + '</div>';
           })() : '') +
-          '<h3 class="subjudul">Status Hubungan</h3>' +
+          (!x.isKeluarga ? ('<h3 class="subjudul">Status Hubungan</h3>' +
           (lawanJenis && x.peran !== 'pacar' && x.peran !== 'mantan' ? (function () { var pd = TEMAN.infoPdkt(S, x); return '<div style="margin:4px 0 8px"><small>💘 Progres PDKT: <b>' + pd.persen + '%</b> · ' + esc(pd.ket) + '</small><div class="meteran hb" style="margin-top:3px"><i style="width:' + pd.persen + '%"></i></div><div class="chip-baris" style="margin-top:6px"><button type="button" class="chip-tombol' + (pd.siap ? ' pilih' : '') + '" data-aksi="tmTembak:' + x.id + '">💘 Tembak (Ajak Pacaran)</button></div></div>'; })() : '') +
           segTab('tmPeranUbah', ['teman', 'sahabat', 'pacar', 'mantan'].filter(function (r) { return r === 'pacar' ? x.peran === 'pacar' : (r !== 'mantan' || lawanJenis); }).map(function (r) { return [x.id + '|' + r, TEMAN.PERAN[r]]; }), x.id + '|' + x.peran) +
           (lawanJenis && (bisaHb || (x.hamil && x.hamil.ayahId === 'pemain') || (x.peran === 'mantan' && (x.mantanIstriPemain || x.pernahMenikah) && (x.hubungan || 0) >= 75)) ? (
@@ -4416,11 +4465,11 @@
                 '<b>' + esc(pk.nama) + '</b><small>' + esc(pk.ket || '') + '</small><div class="ki-harga">' + (pk.biaya > 0 ? rupiahPendek(pk.biaya) : 'Gratis') + '</div></div>' +
                 '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="tmNikah:' + x.id + '|' + pk.id + '">💍 Nikahi</button></div></div>';
             }).join('') + '</div>'
-          ) : '') +
-          '<details class="kartu-lipat" style="margin-top:10px"><summary>✏️ Edit Profil (Nama, Tanggal Lahir & Hapus)</summary>' +
+          ) : '')) : '') +
+          '<details class="kartu-lipat" style="margin-top:10px"><summary>✏️ Edit Profil (Nama, Tanggal Lahir' + (x.isKeluarga ? '' : ' & Hapus') + ')</summary>' +
           '<div style="display:flex;gap:6px;align-items:center;margin-top:4px"><input id="in-tmn-' + x.id + '" class="input-teks" type="text" maxlength="24" style="margin:0;flex:1" value="' + esc(x.nama) + '"><button type="button" class="chip-tombol pilih" data-aksi="tmNama:' + x.id + '">Simpan Nama</button></div>' +
           '<div style="display:flex;gap:6px;align-items:center;margin-top:6px"><input id="in-tmt-' + x.id + '" class="input-teks" type="date" style="margin:0;flex:1" value="' + esc(x.tglLahir) + '"><button type="button" class="chip-tombol pilih" data-aksi="tmTtl:' + x.id + '">Simpan TTL</button></div>' +
-          '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol pilih" data-aksi="' + editWajahAksi + '">🎨 Edit Wajah & Rambut ' + esc(x.nama.split(' ')[0]) + '</button>' + (x.isKeluarga ? '' : '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="tmHapus:' + x.id + '">🗑️ Hapus dari Kontak</button>') + '</div></details>';
+          (x.isKeluarga ? '' : '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol bahaya-kecil" data-aksi="tmHapus:' + x.id + '">🗑️ Hapus dari Kontak</button></div>') + '</details>';
       }
     }
 
@@ -10916,75 +10965,77 @@
     var bajuKotor = S.bajuKotor || 0;
     var bolehTdr = !DIRI.bolehTidurSekarang || DIRI.bolehTidurSekarang(S).ok;
     var kartuAksi = function (cmd, ikon, judul, sub, primer, aktifOn) {
-      return '<button type="button" class="kartu-item' + (aktifOn ? ' aktif-on' : '') + '" data-diri="' + cmd + '" style="text-align:left;cursor:pointer' + (!aktifOn && primer ? ';border-color:rgba(242,165,22,.6);background:rgba(242,165,22,.08)' : '') + '">' +
+      return '<button type="button" class="kartu-item kartu-aksi-ramping' + (aktifOn ? ' aktif-on' : '') + '" data-diri="' + cmd + '" style="text-align:left;cursor:pointer' + (!aktifOn && primer ? ';border-color:rgba(242,165,22,.6);background:rgba(242,165,22,.08)' : '') + '">' +
         '<div><b>' + ikon + ' ' + esc(judul) + '</b><small>' + esc(sub) + '</small></div></button>';
     };
     bukaLembar('diri',
       kepala('Menu Karakter', diKos ? DIRI.tempat(S) : 'Di Luar · Jalanan') +
-      '<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.8);border:1px solid rgba(40,30,20,.1);margin-bottom:10px">' +
-        fotoWajah(srcPemain(), 54, null, S.namaPemain, pr.gender, usia, null, tp, wBaju) +
-        '<div style="flex:1;min-width:0"><b style="font-size:15px">' + esc(S.namaPemain || 'Kamu') + '</b>' +
-        '<div style="font-size:11.5px;color:var(--tinta-pudar);font-weight:700;margin-top:2px">🍽️ ' + kyPct + '% · 💧 ' + mnPct + '% · 🧼 ' + brPct + '% · 🚽 ' + wcPct + '%</div>' +
-        '<div style="font-size:11.5px;color:var(--tinta-pudar);font-weight:700;margin-top:1px">⚡ ' + Math.round(d.stamina || 0) + '% · ❤️ ' + Math.round(d.kesehatan == null ? 100 : d.kesehatan) + '% · 💞 HB ' + Math.round(d.hb || 0) + '%</div>' +
-        '<div style="font-size:11px;color:#0f766e;font-weight:800;margin-top:2px">✨ Kepuasan: ' + Math.round(d.kepuasan == null ? 65 : d.kepuasan) + '% · 🔥 HB Skills: ' + Math.round(d.hbSkill || 15) + '/100</div>' +
-        '<div class="meteran" style="height:5px;margin-top:3px"><i style="width:' + Math.max(0, Math.min(100, Math.round(d.kepuasan == null ? 65 : d.kepuasan))) + '%;background:linear-gradient(90deg,#ec4899,#f59e0b)"></i></div></div>' +
-        '<button type="button" class="chip-tombol pilih" style="padding:6px 10px;font-size:11.5px;flex-shrink:0" data-diri="editWajah:pemain">🎨 Edit Wajah</button>' +
+      '<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.85);border:1px solid rgba(40,30,20,.1);margin-bottom:8px">' +
+        fotoWajah(srcPemain(), 48, null, S.namaPemain, pr.gender, usia, null, tp, wBaju) +
+        '<div style="flex:1;min-width:0"><b style="font-size:14px">' + esc(S.namaPemain || 'Kamu') + '</b>' +
+        '<div style="font-size:11px;color:var(--tinta-pudar);font-weight:700;margin-top:1px">🍽️ ' + kyPct + '% · 💧 ' + mnPct + '% · 🧼 ' + brPct + '% · 🚽 ' + wcPct + '%</div>' +
+        '<div style="font-size:11px;color:var(--tinta-pudar);font-weight:700;margin-top:1px">⚡ ' + Math.round(d.stamina || 0) + '% · ❤️ ' + Math.round(d.kesehatan == null ? 100 : d.kesehatan) + '% · 💞 HB ' + Math.round(d.hb || 0) + '%</div>' +
+        '<div style="font-size:10.5px;color:#0f766e;font-weight:800;margin-top:1px">✨ Kepuasan: ' + Math.round(d.kepuasan == null ? 65 : d.kepuasan) + '% · 🔥 HB Skills: ' + Math.round(d.hbSkill || 15) + '/100</div>' +
+        '<div class="meteran" style="height:4px;margin-top:3px"><i style="width:' + Math.max(0, Math.min(100, Math.round(d.kepuasan == null ? 65 : d.kepuasan))) + '%;background:linear-gradient(90deg,#ec4899,#f59e0b)"></i></div></div>' +
       '</div>' +
-      '<h3 class="subjudul" style="margin-top:4px">🛵 Mulai Kerja & Cari Nafkah</h3>' +
-      '<div class="grid-2">' +
-        kartuAksi('narik:1', '🛵', 'Narik Ojol', bisaMtr ? 'Gojek / Grab Motor online' : 'Buka menu daftar driver', true) +
+      '<h3 class="subjudul" style="margin:4px 0 2px">🛵 Kerja & Kendaraan</h3>' +
+      '<div class="grid-2 grid-aksi-ramping">' +
+        kartuAksi('narik:1', '🛵', 'Narik Ojol', bisaMtr ? 'Gojek / Grab Motor' : 'Menu daftar driver', true) +
         (bisaCar
-          ? kartuAksi('gocar:auto', '🚗', 'Narik GoCar / GrabCar', 'Online driver mobil penumpang', true) +
-            kartuAksi('travel:1', '🚐', 'Mulai Travel', 'Antar penumpang antarkota', false) +
-            kartuAksi('app:karier', '💼', 'Kerja Kantor & Karier', 'Lamaran kerja, gaji & promosi', false)
-          : kartuAksi('app:karier', '💼', 'Kerja Kantor & Karier', 'Lamaran kerja, gaji & promosi', false)) +
+          ? kartuAksi('gocar:auto', '🚗', 'Narik GoCar', 'Driver mobil online', true) +
+            kartuAksi('travel:1', '🚐', 'Mulai Travel', 'Antarkota & rute', false)
+          : '') +
+        kartuAksi('app:karier', '💼', 'Karir & Kerja', 'Kantor & promosi', false) +
+        kartuAksi('cuciKendaraanAksi:1', '🚿', 'Cuci Kendaraan', (S.motor || S.mobil) ? 'Cuci steam motor/mobil' : 'Belum punya kendaraan', false) +
+        (!diKos ? kartuAksi('bensinHud:1', '⛽', 'Isi BBM / SPBU', 'Isi bahan bakar', false) : '') +
       '</div>' +
-      '<h3 class="subjudul">🛁 Kebersihan & Kamar Mandi</h3>' +
-      '<div class="grid-2">' +
-        kartuAksi('mandi:1', km.mandi === 'bathtub' ? '🛁' : km.mandi === 'shower' ? '🚿' : '🪣', 'Mandi (' + lblMandi + ')', 'Kebersihan ' + brPct + '% → 100% (3×)', brPct < 45) +
-        kartuAksi('buangAir:1', '🚽', 'Buang Air (' + lblWc + ')', wcPct >= 60 ? 'Sudah kebelet (' + wcPct + '%)' : 'Kebutuhan WC ' + wcPct + '%', wcPct >= 65) +
-        (diKos ? kartuAksi('aturKm:1', '🛠️', 'Atur Kamar Mandi', km.bisaUbah ? 'Pasang Shower / Bathtub / WC Duduk' : 'Lihat fasilitas kos saat ini', false)
-               : kartuAksi('wargaSekitar:1', '👥', 'Orang di Sekitarmu', 'Sapa & kenalan warga sekitar', true)) +
-        (diKos ? kartuAksi('cuciBaju:sendiri', '🫧', 'Cuci Baju Sendiri', 'Baju kotor: ' + bajuKotor + ' stel (pakai deterjen)', bajuKotor >= 4)
-               : kartuAksi('cuciBaju:laundry', '🏪', 'Laundry Kiloan', 'Titip cuci ' + bajuKotor + ' stel baju kotor', bajuKotor >= 4)) +
+      '<h3 class="subjudul" style="margin:6px 0 2px">🛁 Kebersihan & Kamar Mandi</h3>' +
+      '<div class="grid-2 grid-aksi-ramping">' +
+        kartuAksi('mandi:1', km.mandi === 'bathtub' ? '🛁' : km.mandi === 'shower' ? '🚿' : '🪣', 'Mandi (' + lblMandi + ')', 'Kebersihan ' + brPct + '%', brPct < 45) +
+        kartuAksi('buangAir:1', '🚽', 'Buang Air (' + lblWc + ')', 'Kebutuhan WC ' + wcPct + '%', wcPct >= 65) +
+        (diKos ? kartuAksi('aturKm:1', '🛠️', 'Kamar Mandi', km.bisaUbah ? 'Upgrade Shower/WC' : 'Fasilitas kos', false)
+               : kartuAksi('wargaSekitar:1', '👥', 'Warga Sekitar', 'Sapa & kenalan', true)) +
+        (diKos ? kartuAksi('cuciBaju:sendiri', '🫧', 'Cuci Baju', 'Kotor: ' + bajuKotor + ' stel', bajuKotor >= 4)
+               : kartuAksi('cuciBaju:laundry', '🏪', 'Laundry Kiloan', 'Titip ' + bajuKotor + ' stel', bajuKotor >= 4)) +
       '</div>' +
-      '<h3 class="subjudul">🍽️ Kebutuhan Dasar</h3>' +
-      '<div class="grid-2">' +
+      '<h3 class="subjudul" style="margin:6px 0 2px">🍽️ Kebutuhan Dasar</h3>' +
+      '<div class="grid-2 grid-aksi-ramping">' +
         kartuAksi('app:makan', '🍽️', 'Makan & Minum', 'Kenyang ' + kyPct + '% · Minum ' + mnPct + '%', kyPct < 35) +
-        kartuAksi('makan:air', '💧', 'Minum Air', 'Segarkan haus dengan cepat', false) +
-        (diKos ? kartuAksi('tidurMalam:1', '🛏️', 'Tidur Malam', bolehTdr ? 'Pulihkan stamina di ranjang' : 'Baru bisa mulai pukul 21.00', bolehTdr)
-               : kartuAksi('pulang:1', '🏠', 'Pulang ke ' + DIRI.tempat(S), 'Kembali istirahat di tempat tinggal', false)) +
-        kartuAksi('autoMakan:1', S.autoMakanMinum ? '✅' : '🍱', S.autoMakanMinum ? 'Auto Makan & Minum: AKTIF' : 'Auto Makan & Minum: Mati', S.autoMakanMinum ? 'ON · Otomatis makan & minum saat lapar/haus' : 'Tap untuk mengaktifkan auto makan & minum', false, !!S.autoMakanMinum) +
+        kartuAksi('makan:air', '💧', 'Minum Air', 'Segarkan haus cepat', false) +
+        (diKos ? kartuAksi('tidurMalam:1', '🛏️', 'Tidur Malam', bolehTdr ? 'Pulihkan stamina' : 'Mulai pukul 21.00', bolehTdr)
+               : kartuAksi('pulang:1', '🏠', 'Pulang', 'Ke ' + DIRI.tempat(S), false)) +
+        kartuAksi('autoMakan:1', S.autoMakanMinum ? '✅' : '🍱', S.autoMakanMinum ? 'Auto Makan: ON' : 'Auto Makan: OFF', S.autoMakanMinum ? 'Aktif otomatis' : 'Tap untuk aktifkan', false, !!S.autoMakanMinum) +
       '</div>' +
-      '<h3 class="subjudul">👗 Penampilan & Santai</h3>' +
-      '<div class="grid-2">' +
-        kartuAksi('lemari:1', '👗', 'Lemari & Baju', 'Ganti baju & ' + TOKO_BAJU_DISTRO.length + ' koleksi distro', true) +
-        kartuAksi('editWajah:pemain', '🎨', 'Edit Wajah & Rambut', 'Ubah bentuk wajah, mata, alis, hidung, mulut & rambut', true) +
-        kartuAksi('salon:1', pr.gender === 'cewek' ? '💅' : '💈', pr.gender === 'cewek' ? ('Salon & Kecantikan (' + (DIRI.skorKecantikan ? DIRI.skorKecantikan(S) : 65) + ')') : 'Barbershop & Perawatan', 'Preview potong/cat rambut & perawatan', false) +
-        kartuAksi('riwayatHb:1', '📜', 'Riwayat HB (' + ((S.riwayatHb && S.riwayatHb.total) || 0) + '×)', 'Daftar partner HB & jasa MiChat', false) +
-        kartuAksi('istirahat:olahraga', '🏃', 'Olahraga', 'Jaga kebugaran & kesehatan', false) +
-        (diKos ? kartuAksi('meTime:1', '💆', 'Me-Time', 'Santai di ranjang kurangi stres', false) : kartuAksi('bensinHud:1', '⛽', 'Isi BBM / SPBU', 'Isi bahan bakar kendaraanmu', false)) +
-        kartuAksi('app:hobi', ikIb, 'Aktivitas & Hobi', 'Ibadah, game, hiburan & santai', false) +
+      '<h3 class="subjudul" style="margin:6px 0 2px">👗 Penampilan & Santai</h3>' +
+      '<div class="grid-2 grid-aksi-ramping">' +
+        kartuAksi('lemari:1', '👗', 'Lemari & Baju', TOKO_BAJU_DISTRO.length + ' koleksi distro', true) +
+        kartuAksi('editWajah:pemain', '🎨', 'Edit Wajah', 'Wajah & gaya rambut', true) +
+        kartuAksi('salon:1', pr.gender === 'cewek' ? '💅' : '💈', pr.gender === 'cewek' ? ('Salon (' + (DIRI.skorKecantikan ? DIRI.skorKecantikan(S) : 65) + ')') : 'Barbershop', 'Potong & cat rambut', false) +
+        kartuAksi('riwayatHb:1', '📜', 'Riwayat HB (' + ((S.riwayatHb && S.riwayatHb.total) || 0) + '×)', 'Daftar partner HB', false) +
+        kartuAksi('istirahat:olahraga', '🏃', 'Olahraga', 'Jaga kebugaran', false) +
+        (diKos ? kartuAksi('meTime:1', '💆', 'Me-Time', 'Santai kurangi stres', false) : '') +
+        kartuAksi('app:hobi', ikIb, 'Hobi & Ibadah', 'Game & hiburan', false) +
       '</div>' +
       ((S.pekanPengantin && S.pekanPengantin.aktif && S.hari <= S.pekanPengantin.sampaiHari)
-        ? '<h3 class="subjudul">💍 Pekan Pengantin Baru (Hari ke-' + Math.max(1, 8 - (S.pekanPengantin.sampaiHari - S.hari + 1)) + '/7 · ' + esc(S.pekanPengantin.pasanganNama || 'Pasangan') + ')</h3>' +
-          '<div class="grid-2">' + (DIRI.DAFTAR_AKSI_PENGANTIN || []).map(function (ap) {
-            return kartuAksi('aksiPengantin:' + ap.id, '💞', ap.nama, (ap.biaya > 0 ? rupiahPendek(ap.biaya) + ' · ' : 'Gratis · ') + 'Scene romantis (3×)', ap.id === 'layani' || ap.id === 'mertua');
+        ? '<h3 class="subjudul" style="margin:6px 0 2px">💍 Pekan Pengantin Baru (Hari ke-' + Math.max(1, 8 - (S.pekanPengantin.sampaiHari - S.hari + 1)) + '/7 · ' + esc(S.pekanPengantin.pasanganNama || 'Pasangan') + ')</h3>' +
+          '<div class="grid-2 grid-aksi-ramping">' + (DIRI.DAFTAR_AKSI_PENGANTIN || []).map(function (ap) {
+            return kartuAksi('aksiPengantin:' + ap.id, '💞', ap.nama, (ap.biaya > 0 ? rupiahPendek(ap.biaya) + ' · ' : 'Gratis · ') + 'Romantis', ap.id === 'layani' || ap.id === 'mertua');
           }).join('') + '</div>'
         : '') +
       (S.undanganNikahTeman
-        ? '<div class="isbat" style="margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px">' +
-          '<div><b>💌 Undangan Pernikahan ' + esc(S.undanganNikahTeman.nama) + ' & ' + esc(S.undanganNikahTeman.pasangan) + '</b><br><small>Berangkat naik kendaraan & hadiri resepsi pernikahan temanmu!</small></div>' +
+        ? '<div class="isbat" style="margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:8px">' +
+          '<div><b>💌 Undangan ' + esc(S.undanganNikahTeman.nama) + ' & ' + esc(S.undanganNikahTeman.pasangan) + '</b><br><small>Hadiri resepsi pernikahan temanmu!</small></div>' +
           '<button type="button" class="chip-tombol pilih" data-diri="hadiriNikahTeman:150000">💐 Hadiri (Rp150rb)</button></div>'
         : '') +
-      '<h3 class="subjudul">🏠 Kebutuhan Rumah, Kesehatan & Keuangan</h3>' +
-      '<div class="grid-2">' +
-        kartuAksi('bukaP3k:1', '🧰', 'Kotak P3K & Vitamin', 'Lihat stok obat, vitamin & minum langsung', !!(S.diri && (S.diri.sakit || (S.diri.kesehatan != null && S.diri.kesehatan < 80)))) +
-        kartuAksi('berobatDokter:1', '🩺', 'Berobat ke Dokter', ((S.diri && S.diri.sakit) || ((S.diri && S.diri.kesehatan != null ? S.diri.kesehatan : 100) < 70)) ? 'Pulihkan kesehatan (' + Math.round(d.kesehatan == null ? 100 : d.kesehatan) + '%) & sembuhkan sakit' : 'Kondisi kesehatan masih prima (' + Math.round(d.kesehatan == null ? 100 : d.kesehatan) + '%)', !!((S.diri && S.diri.sakit) || ((S.diri && S.diri.kesehatan != null ? S.diri.kesehatan : 100) < 85))) +
-        kartuAksi('bukaStokRumah:1', '🛒', 'Stok Harian & Laundry (' + bajuKotor + ')', 'Galon, LPG 3kg, Sabun, Cuci Baju & Jas Hujan', bajuKotor >= 4) +
-        kartuAksi('bukaUltahSendiri:1', '🎂', 'Acara Ultah & Dekorasi', '3 Paket dekorasi ruangan & pesta di rumah', false) +
-        kartuAksi('bukaKeuanganCepat:1', '💳', 'E-Toll, Kasbon & Pinjol', 'Saldo E-Toll ' + rupiahPendek(DIRI.siapkanEtoll ? DIRI.siapkanEtoll(S).saldo : 0) + ' · Kasbon Warung', false) +
-        kartuAksi('app:properti', '🏡', 'Hunian & Perabot Rumah', 'Beli kulkas, AC, kompor, kasur & pindah rumah', false) +
+      '<h3 class="subjudul" style="margin:6px 0 2px">🏠 Rumah, Kesehatan & Keuangan</h3>' +
+      '<div class="grid-2 grid-aksi-ramping">' +
+        kartuAksi('bukaP3k:1', '🧰', 'Kotak P3K', 'Stok obat & vitamin', !!(S.diri && (S.diri.sakit || (S.diri.kesehatan != null && S.diri.kesehatan < 80)))) +
+        kartuAksi('berobatDokter:1', '🩺', 'Berobat Dokter', 'Kesehatan ' + Math.round(d.kesehatan == null ? 100 : d.kesehatan) + '%', !!((S.diri && S.diri.sakit) || ((S.diri && S.diri.kesehatan != null ? S.diri.kesehatan : 100) < 85))) +
+        kartuAksi('bukaStokRumah:1', '🛒', 'Stok & Laundry (' + bajuKotor + ')', 'Galon, LPG & sabun', bajuKotor >= 4) +
+        kartuAksi('bukaUltahSendiri:1', '🎂', 'Acara Ultah', 'Dekorasi & pesta', false) +
+        kartuAksi('bukaKeuanganCepat:1', '💳', 'E-Toll & Pinjol', 'E-Toll ' + rupiahPendek(DIRI.siapkanEtoll ? DIRI.siapkanEtoll(S).saldo : 0), false) +
+        kartuAksi('app:ewallet', '📲', 'Saldo E-Wallet', 'Dompet ' + rupiahPendek(UANG.tersedia(S)), false) +
+        kartuAksi('app:properti', '🏡', 'Hunian & Perabot', 'Pindah & perabotan', false) +
       '</div>');
   }
   function bukaKotakP3kModal() {
@@ -11152,6 +11203,12 @@
     var tmn = (S.teman || []).filter(function (t) { return t.id === q || t.npcId === q || t.nama === q; })[0];
     if (tmn) {
       app.temanDetailId = tmn.id;
+      app.pesan = '';
+      return bukaHP('teman');
+    }
+    var klMatch = (S.keluarga || []).filter(function (k) { return k && (k.id === q || ('kel_' + k.id) === q || k.nama === q); })[0];
+    if (klMatch) {
+      app.temanDetailId = 'kel_' + klMatch.id;
       app.pesan = '';
       return bukaHP('teman');
     }
@@ -11572,6 +11629,28 @@
       return toast(rrc || 'Gagal melakukan perawatan.', 2600);
     }
     if (nama === 'bukaStokRumah') return bukaStokKebutuhanRumahModal();
+    if (nama === 'cuciKendaraanAksi') {
+      var adaMtr = !!S.motor, adaMbl = !!S.mobil;
+      if (!adaMtr && !adaMbl) return toast('Kamu belum memiliki motor atau mobil.', 2200);
+      var jnsCuci = (nilai === 'motor' || nilai === 'mobil') ? nilai : (adaMtr && !adaMbl ? 'motor' : (!adaMtr && adaMbl ? 'mobil' : 'pilih'));
+      if (jnsCuci === 'pilih') {
+        return bukaLembar('diri',
+          kepala('🚿 Cuci Steam Kendaraan', 'Pilih kendaraan yang ingin dicuci sekarang') +
+          '<div class="grid-2">' +
+            '<button type="button" class="kartu-item kartu-aksi-ramping" data-diri="cuciKendaraanAksi:motor" style="text-align:left;cursor:pointer"><div><b>🏍️ Cuci Motor (Rp15.000)</b><small>Kinclong 3 hari + boost rating driver ★</small></div></button>' +
+            '<button type="button" class="kartu-item kartu-aksi-ramping" data-diri="cuciKendaraanAksi:mobil" style="text-align:left;cursor:pointer"><div><b>🚗 Cuci Mobil (Rp45.000)</b><small>Body & interior wangi 3 hari + rating ★</small></div></button>' +
+          '</div>' +
+          '<div class="chip-baris" style="margin-top:10px"><button type="button" class="tombol-lain" data-diri="menuKarakter:1">‹ Kembali ke Menu Karakter</button></div>');
+      }
+      var errKnd = cekKendDiKotaIni(jnsCuci);
+      if (errKnd) return toast(errKnd, 2400);
+      var rCuci = HIDUP.cuciSteam(S, jnsCuci);
+      if (rCuci && rCuci.ok) {
+        if (SUARA) SUARA.bunyi('tap');
+        return mulaiAktAnim({ jenis: 'bengkel', mobil: jnsCuci === 'mobil', judul: '🚿 Cuci Steam Kendaraan', sub: rCuci.teks, menit: rCuci.menit || 25, pesanAkhir: rCuci.teks });
+      }
+      return toast(rCuci || 'Gagal mencuci kendaraan.', 2400);
+    }
     if (nama === 'bukaUltahSendiri') return bukaUltahSendiriModal();
     if (nama === 'bukaKeuanganCepat') return bukaKeuanganCepatModal();
     if (nama === 'beliKebutuhan') {
