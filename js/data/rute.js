@@ -1042,7 +1042,10 @@
     { a: 'tl_baucau', b: 'tl_lautem', km: 88, tol: 0, jalan: 'Jl. Nasional Baucau–Laga–Lautém–Lospalos (Pulau Jaco)', kondisi: 'mulus' },
     { a: 'tl_viqueque', b: 'tl_lautem', km: 76, tol: 0, jalan: 'Jl. Lintas Timur Viqueque–Uatucarbau–Iliomar–Lospalos', kondisi: 'bukit' },
     { a: 'surabaya', b: 'banjarmasin', km: 480, tol: 0, laut: true, jam: 15, kapalMobil: 1200000, kapalOrang: 250000, jalan: 'Feri Laut Jawa (Tanjung Perak–Trisakti)', kondisi: 'mulus' },
-    { a: 'surabaya', b: 'pontianak', km: 790, tol: 0, laut: true, jam: 28, kapalMobil: 1650000, kapalOrang: 340000, jalan: 'Kapal Ro-Ro Surabaya–Dwikora Pontianak', kondisi: 'mulus' },
+    /* Kalbar ↔ Jawa. Sumber (detik Kalimantan 1 Des 2025, kumparan Jan 2025): tarif orang = ekonomi dewasa, jam = lama pelayaran. kapalMobil = PERKIRAAN (tarif kendaraan belum ditemukan di sumber). */
+    { a: 'surabaya', b: 'pontianak', km: 790, tol: 0, laut: true, jam: 30, kapalMobil: 1650000, kapalOrang: 415500, jalan: 'KM Bukit Raya (Pelni) Surabaya (Tanjung Perak) – Pontianak', kondisi: 'mulus' },
+    { a: 'pontianak', b: 'semarang', km: 850, tol: 0, laut: true, jam: 35, kapalMobil: 1950000, kapalOrang: 430000, jalan: 'KM Dharma Kartika 7 (DLU) Pontianak – Semarang (Tanjung Emas); alternatif KM Kelimutu (Pelni)', kondisi: 'mulus' },
+    { a: 'ketapang', b: 'semarang', km: 620, tol: 0, laut: true, jam: 39, kapalMobil: 2100000, kapalOrang: 280000, jalan: 'KM Dharma Ferry II (DLU) Ketapang (Kalbar) – Semarang (Tanjung Emas)', kondisi: 'mulus' },
     { a: 'surabaya', b: 'kotawaringinbarat', km: 440, tol: 0, laut: true, jam: 16, kapalMobil: 1150000, kapalOrang: 240000, jalan: 'Kapal Ro-Ro Surabaya–Kumai', kondisi: 'mulus' },
     { a: 'surabaya', b: 'kotawaringintimur', km: 470, tol: 0, laut: true, jam: 17, kapalMobil: 1200000, kapalOrang: 250000, jalan: 'Kapal Ro-Ro Surabaya–Sampit', kondisi: 'mulus' },
     { a: 'balikpapan', b: 'parepare', km: 350, tol: 0, laut: true, jam: 12, kapalMobil: 1100000, kapalOrang: 220000, jalan: 'Feri Selat Makassar (Balikpapan–Parepare)', kondisi: 'mulus' },
