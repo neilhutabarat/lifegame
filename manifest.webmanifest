@@ -3,7 +3,7 @@
   "short_name": "The Driver",
   "start_url": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#0f1d24",
   "theme_color": "#0f1d24",
   "icons": [

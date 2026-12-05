@@ -140,11 +140,23 @@
     catch (eCtx) { cx = cv.getContext('2d'); }
     ukur(); siapkanRuko(); siapkanTeksturHD(); window.addEventListener('resize', ukur);
   }
+  function skalaKanvas() {
+    if (cv.width > cv.height && cv.height > 0) {
+      var f = cv.height / 600;
+      return { f: f, ox: (cv.width - W * f) / 2 };
+    }
+    return { f: cv.width / W, ox: 0 };
+  }
+  function setSkala(dy) {
+    var sk = skalaKanvas();
+    cx.setTransform(sk.f, 0, 0, sk.f, sk.ox, (dy || 0) * sk.f);
+    return sk;
+  }
   function ukur() {
     var r = cv.getBoundingClientRect();
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
-    H = r.height / r.width * W;
+    H = (cv.width > cv.height) ? 600 : (r.height / r.width * W);
   }
 
   /* ---------- warna langit ---------- */
@@ -9842,30 +9854,34 @@
     anim.kedip -= dt; if (anim.kedip < -3400 - Math.random() * 1500) anim.kedip = 140;
     aturMotor(dt, s.menit, s.jalan ? s.kecepatan : 0.4, s);
 
-    if (s.hbAnim && !isHbDiRanjangRumah(s)) { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); cx.fillStyle = '#2a1a26'; cx.fillRect(0, 0, W, H); gambarAdeganHb(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
-    if (s.latarAwal) { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarLatarAwal(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
-    if (s.pindah) { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarPindahan(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
-    if (s.kerjaAnim) { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarKantor(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
-    if (s.aktAnim) { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarAktivitas(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
-    if (s.transit) { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarPerjalanan(s, t, dt); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
-    if (s.gudang && s.posisi !== 'kos') { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarGudang(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
-    if (s.kapalExpress) { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarKapalExpress(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
-    if (s.boardingKapal) { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarBoardingKapal(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
+    if (cv.width > cv.height) {
+      cx.setTransform(1, 0, 0, 1, 0, 0);
+      cx.fillStyle = '#0f1d24';
+      cx.fillRect(0, 0, cv.width, cv.height);
+    }
+    if (s.hbAnim && !isHbDiRanjangRumah(s)) { setSkala(0); cx.fillStyle = '#2a1a26'; cx.fillRect(0, 0, W, H); gambarAdeganHb(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
+    if (s.latarAwal) { setSkala(0); gambarLatarAwal(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
+    if (s.pindah) { setSkala(0); gambarPindahan(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
+    if (s.kerjaAnim) { setSkala(0); gambarKantor(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
+    if (s.aktAnim) { setSkala(0); gambarAktivitas(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
+    if (s.transit) { setSkala(0); gambarPerjalanan(s, t, dt); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
+    if (s.gudang && s.posisi !== 'kos') { setSkala(0); gambarGudang(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
+    if (s.kapalExpress) { setSkala(0); gambarKapalExpress(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
+    if (s.boardingKapal) { setSkala(0); gambarBoardingKapal(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     if (s.travel) {
-      cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0);
+      setSkala(0);
       if (s.travel.mode === 'jalan') gambarJalanTravel(s, t, dt); else if (s.travel.mode === 'kapal') gambarKapalTravel(s, t); else gambarPoolTravel(s, t);
       kotakKedai = null; kotakBarista = null; kotakDepan = null; return;
     }
-    if (s.ojek && s.ojek.status !== 'standby' && ((s.ojek.mode === 'mobil' || s.ojek.mode === 'pikap') ? s.mobil : (s.motorId || true))) { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); gambarJalanRaya(s, t, dt); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
-    if (s.posisi === 'kos') { cx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); if (s.diMessKapal && s.diMessKapal.mode === 'kabin_kapal') gambarKamarMess(s, t); else gambarKos(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
+    if (s.ojek && s.ojek.status !== 'standby' && ((s.ojek.mode === 'mobil' || s.ojek.mode === 'pikap') ? s.mobil : (s.motorId || true))) { setSkala(0); gambarJalanRaya(s, t, dt); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
+    if (s.posisi === 'kos') { setSkala(0); if (s.diMessKapal && s.diMessKapal.mode === 'kabin_kapal') gambarKamarMess(s, t); else gambarKos(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     kotakPemainRumah = null; kotakPasanganRumah = null;
     var jalan = H - 345, trotoar = jalan - 56, dasarRuko = trotoar + 4, dasarKedai = jalan - 20, m = s.menit, yKaki = jalan - 9;
     /* angkat adegan saat panel racik menutupi kaki pembeli */
-    var skala = cv.getBoundingClientRect().width / W || 1;
+    var skala = skalaKanvas().f / (dpr || 1) || 1;
     var targetAngkat = Math.max(0, yKaki + 12 - (H - (s.ruangBawah || 0) / skala));
     anim.angkat += (targetAngkat - anim.angkat) * Math.min(1, dt / 160);
-    var f = cv.width / W;
-    cx.setTransform(f, 0, 0, f, 0, -anim.angkat * f);
+    setSkala(-anim.angkat);
     var gp = gelap(m), tierW = s.tierWilayah || 'kota';
     gambarLangit(m, t, s);
     gambarLatarWilayah(tierW, m, dasarRuko, s, t);
@@ -9981,7 +9997,8 @@
   var kotakPemainRumah = null, kotakPasanganRumah = null, kotakTamuRumah = null, kotakPenghuniRumah = [], kotakPemainLuar = null, kotakNpcSekitar = [];
   /* ketukan: koordinat layar (px CSS relatif kanvas) */
   function ketuk(px, py) {
-    var r = cv.getBoundingClientRect(), x = px / r.width * W, y = py / r.width * W + anim.angkat;
+    var sk = skalaKanvas(), fCss = sk.f / (dpr || 1), oxCss = sk.ox / (dpr || 1);
+    var x = (px - oxCss) / fCss, y = py / fCss + anim.angkat;
     function di(k) { return k && x >= k.x && x <= k.x + k.w && y >= k.y && y <= k.y + k.h; }
     if (di(kotakPemainRumah)) return 'pemainRumah';
     for (var pi = 0; pi < kotakPenghuniRumah.length; pi++) {

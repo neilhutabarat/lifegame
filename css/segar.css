@@ -118,3 +118,29 @@ body { background: #0f1d24; }
 .ojek-kartu .chip-tombol.bahaya-kecil { background: #ffeceb !important; color: #a32619 !important; }
 .ojek-kartu .chip-pnp.cepat { background: #fff1cf !important; color: #8a4b05 !important; }
 .ojek-kartu .chip-pnp.santai { background: #d9f6e8 !important; color: #0b6b4a !important; }
+
+/* ---------- P365: Mode Miring (Landscape) Bersih & Utuh ---------- */
+#app.mode-landscape {
+  max-width: 100% !important;
+  width: 100% !important;
+}
+#app.mode-landscape #hud {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+  padding: 6px max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px)) !important;
+}
+#app.mode-landscape #hud .kartu-hud.uang {
+  margin-left: auto !important;
+  max-width: 380px !important;
+}
+#app.mode-landscape #bawah {
+  max-width: 520px !important;
+  margin: 0 auto !important;
+}
+#app.mode-landscape .lembar-isi {
+  max-width: 660px !important;
+  max-height: 92% !important;
+  margin: 0 auto !important;
+}
