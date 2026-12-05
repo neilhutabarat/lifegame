@@ -909,6 +909,7 @@
         S.ojek.lokasi = g.KK_WILAYAH.titikAwal ? g.KK_WILAYAH.titikAwal(tujuan) : { kabId: tujuan, kabNama: R.nama(tujuan), kecId: tujuan + '_0', kecNama: R.nama(tujuan), desa: R.nama(tujuan), lat: null, lon: null };
       }
     }
+    if (S.mobil) S.mobil.kotaLokasi = tujuan;
     kabar.push('Tiba di ' + (tr.tujuanNama || R.nama(tujuan)) + (pnp ? '. Pendapatan ' + rp(total + tip) + ' (Tunai ' + rp(bayarTunai || 0) + ', QRIS ' + rp(bayarQris || 0) + ' cair besok).' : '.'));
     T.di = tujuan; T.status = 'tunggu'; T.trip = null; T.antri = []; T.tujuan = null; T.tujuanDetail = null; T.jalurPilihan = null; T.jemput = 0; T.berikut = 0;
     return kabar;

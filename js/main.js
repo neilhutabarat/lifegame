@@ -8713,7 +8713,7 @@
     }
     var motorBisa = MOTOR.siapPakai(S) && MOTOR.cukup(S, km), mobilBisa = MOBIL.siapPakai(S) && MOBIL.cukup(S, km);
     var kendPasPul = (ke === 'kos' && S.sedangJalanPasangan && S.sedangJalanPasangan.kend) || null;
-    var pakaiMobil = mobilBisa && (kendPasPul === 'mobil' || (kendPasPul !== 'motor' && modeSebelum !== 'motor' && (modeSebelum === 'mobil' || DUNIA.hujanSekarang(S) || !motorBisa || km >= 25)));
+    var pakaiMobil = mobilBisa && (kendPasPul === 'mobil' || (kendPasPul !== 'motor' && modeSebelum !== 'motor' && (modeSebelum === 'mobil' || modeSebelum === 'pikap' || DUNIA.hujanSekarang(S) || !motorBisa || km >= 25)));
     if (pakaiMobil) {
       var isiMbl0 = S.mobil.isi;
       r = MOBIL.jalan(S, km, 1); menit = r.menit; ket = 'naik ' + S.mobil.nama; kend = 'mobil';
@@ -8862,6 +8862,8 @@
         S.diri.posisi = 'kos';
         S.sedangJalanPasangan = null;
         if (OJEK.resetPos) OJEK.resetPos(S, 0, 0);
+        if (T.kend === 'mobil' && S.mobil) S.mobil.kotaLokasi = kotaAktifSekarang();
+        else if (T.kend === 'motor' && S.motor) S.motor.kotaLokasi = kotaAktifSekarang();
         var rHbP1 = (DIRI && DIRI.cekHbKeluargaSaatPulang) ? DIRI.cekHbKeluargaSaatPulang(S) : null;
         simpan(); perbaruiAksi(); perbaruiHUD(true);
         toast((rHbP1 && rHbP1.teks) ? rHbP1.teks : ('🏠 Tiba di rumah pukul ' + jam(S.menit) + '!'), rHbP1 ? 4200 : 2600);
@@ -8869,6 +8871,10 @@
       }
       S.diri.posisi = 'kedai';
       if (T.tujuanTitik && S.ojek) S.ojek.lokasi = T.tujuanTitik;
+      if (T.tujuanTitik && T.tujuanTitik.kabId) {
+        if (T.kend === 'mobil' && S.mobil) S.mobil.kotaLokasi = T.tujuanTitik.kabId;
+        else if (T.kend === 'motor' && S.motor) S.motor.kotaLokasi = T.tujuanTitik.kabId;
+      }
       simpan(); perbaruiAksi(); perbaruiHUD(true);
       if (T.petaAksi === 'makan') { toast('🍲 Tiba di Sentra Kuliner & Warung! Pilih menu makananmu.', 2400); return bukaHP('makan'); }
       if (T.petaAksi === 'spbu') { toast('⛽ Tiba di SPBU Pertamina! Pilih jenis & liter BBM.', 2400); return popupBensin(); }
@@ -8889,9 +8895,15 @@
       return;
     }
     S.diri.posisi = T.ke;
+    if (T.ke === 'kos') {
+      S.sedangJalanPasangan = null;
+      if (OJEK.resetPos) OJEK.resetPos(S, 0, 0);
+      if (T.kend === 'mobil' && S.mobil) S.mobil.kotaLokasi = kotaAktifSekarang();
+      else if (T.kend === 'motor' && S.motor) S.motor.kotaLokasi = kotaAktifSekarang();
+    }
     simpan(); perbaruiAksi(); perbaruiHUD(true);
     toast('Sampai di ' + (T.ke === 'kos' ? DIRI.tempat(S) : (S.usaha && S.usaha.berhentiSewa ? 'luar' : 'kedai')) + ' pukul ' + jam(S.menit) + ', ' + T.ket + ' (' + T.km.toLocaleString('id-ID') + ' km).' + (T.kabar && T.kabar.length ? ' ' + T.kabar.join(' ') : ''), 2800);
-    if (T.ke === 'kos') { S.sedangJalanPasangan = null; if (OJEK.resetPos) OJEK.resetPos(S, 0, 0); var rHbP2 = (DIRI && DIRI.cekHbKeluargaSaatPulang) ? DIRI.cekHbKeluargaSaatPulang(S) : null; if (rHbP2 && rHbP2.teks) toast(rHbP2.teks, 4200); cekAjakanHbPasangan(); infoPulang(); }
+    if (T.ke === 'kos') { var rHbP2 = (DIRI && DIRI.cekHbKeluargaSaatPulang) ? DIRI.cekHbKeluargaSaatPulang(S) : null; if (rHbP2 && rHbP2.teks) toast(rHbP2.teks, 4200); cekAjakanHbPasangan(); infoPulang(); }
   }
   /* P187: berangkat ke gudang ekspedisi untuk masuk shift (perjalanan langsung, tanpa teleport) */
   function mulaiBerangkatGudang() {
