@@ -142,21 +142,27 @@
   }
   function skalaKanvas() {
     if (cv.width > cv.height && cv.height > 0) {
-      var f = cv.height / 540;
-      return { f: f, ox: (cv.width - W * f) / 2 };
+      return { f: cv.height / H, ox: 0 };
     }
     return { f: cv.width / W, ox: 0 };
   }
   function setSkala(dy) {
     var sk = skalaKanvas();
-    cx.setTransform(sk.f, 0, 0, sk.f, sk.ox, (dy || 0) * sk.f);
+    cx.setTransform(sk.f, 0, 0, sk.f, 0, (dy || 0) * sk.f);
     return sk;
   }
   function ukur() {
     var r = cv.getBoundingClientRect();
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
-    H = (cv.width > cv.height) ? 540 : (r.height / r.width * W);
+    if (cv.width > cv.height && cv.height > 0) {
+      H = 520;
+      W = Math.max(360, Math.round(cv.width / (cv.height / H)));
+    } else {
+      W = 360;
+      H = r.height / r.width * W;
+    }
+    siapkanRuko();
   }
 
   /* ---------- warna langit ---------- */
@@ -9854,11 +9860,6 @@
     anim.kedip -= dt; if (anim.kedip < -3400 - Math.random() * 1500) anim.kedip = 140;
     aturMotor(dt, s.menit, s.jalan ? s.kecepatan : 0.4, s);
 
-    if (cv.width > cv.height) {
-      cx.setTransform(1, 0, 0, 1, 0, 0);
-      cx.fillStyle = '#0f1d24';
-      cx.fillRect(0, 0, cv.width, cv.height);
-    }
     if (s.hbAnim && !isHbDiRanjangRumah(s)) { setSkala(0); cx.fillStyle = '#2a1a26'; cx.fillRect(0, 0, W, H); gambarAdeganHb(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     if (s.latarAwal) { setSkala(0); gambarLatarAwal(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     if (s.pindah) { setSkala(0); gambarPindahan(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
