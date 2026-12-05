@@ -2429,6 +2429,7 @@
   }
   function adalahPasangan(kl) { return kl && (kl.peran === 'istri' || kl.peran === 'suami' || kl.peran === 'pasangan'); }
   function adalahIpar(kl) { return kl && (kl.peran === 'adik_ipar' || kl.peran === 'kakak_ipar'); }
+  function adalahSaudaraHb(kl) { return kl && (kl.peran === 'adik_ipar' || kl.peran === 'kakak_ipar' || kl.peran === 'adik'); }
   function adalahSerumah(kl) { return kl && (kl.peran === 'serumah' || kl.peran === 'teman_rumah' || kl.livingTogether); }
   function daftarPasangan(S) { return (S.keluarga || []).filter(adalahPasangan); }
   function pasanganAktif(S) { return daftarPasangan(S)[0] || null; }
@@ -3529,7 +3530,8 @@
     } else if (String(targetKode || '').indexOf('ipar:') === 0) {
       var iid = String(targetKode).slice(5);
       p = (S.keluarga || []).filter(function (x) { return x.id === iid; })[0];
-      if (!p) return 'Adik/kakak ipar tidak ditemukan.';
+      if (!p) return 'Anggota keluarga tidak ditemukan.';
+      if (KAL.usia(S.hari, p.tglLahir) < 18) return p.nama + ' masih di bawah 18 tahun.';
       if (p.gender === ((S.profil && S.profil.gender) || 'cowok')) return 'HB hanya bisa dilakukan dengan lawan jenis.';
       jenisTarget = 'ipar';
     } else if (String(targetKode || '').indexOf('krukapal:') === 0) {
@@ -3545,7 +3547,7 @@
       stafTarget = tcek; jenisTarget = 'teman';
     } else if (targetKode) {
       p = (S.keluarga || []).filter(function (x) { return x.id === targetKode; })[0];
-      if (p && adalahIpar(p)) jenisTarget = 'ipar';
+      if (p && (adalahIpar(p) || p.peran === 'adik')) jenisTarget = 'ipar';
     }
     if (jenisTarget === 'pasangan' && !p) p = pasanganAktif(S);
 
@@ -6666,10 +6668,115 @@
     };
   }
 
+  function carikanPacarAdik(S, klId, paksaGanti) {
+    if (!S || !S.keluarga) return 'Keluarga tidak ditemukan.';
+    var kl = S.keluarga.filter(function (x) { return x && x.id === klId; })[0];
+    if (!kl) return 'Anggota keluarga tidak ditemukan.';
+    if (kl.peran !== 'adik' || kl.gender !== 'cewek') return 'Fitur pacar NPC ini khusus untuk adik perempuan.';
+    if (KAL.usia(S.hari, kl.tglLahir) < 18) return kl.nama + ' harus berusia minimal 18 tahun untuk mulai berpacaran.';
+    if (kl.pacarNpc && !paksaGanti) return { ok: true, pacar: kl.pacarNpc, teks: kl.nama + ' sudah berpacaran dengan ' + kl.pacarNpc.nama + '.' };
+    var calonT = (S.teman || []).filter(function (t) {
+      return t && t.gender === 'cowok' && !t.menikah && !t.pacarId && KAL.usia(S.hari, t.tglLahir) >= 18 && (!kl.pacarNpc || t.id !== kl.pacarNpc.id);
+    });
+    var pc = null;
+    if (calonT.length) {
+      var pickT = calonT[Math.floor(Math.random() * calonT.length)];
+      pc = { id: pickT.id, nama: pickT.nama, gender: 'cowok', usia: KAL.usia(S.hari, pickT.tglLahir), tampilan: pickT.tampilan || null, sejakHari: S.hari, hbBersama: 0 };
+    } else {
+      var nmB = (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, 'cowok') : ('Rizky ' + (10 + Math.floor(Math.random() * 89)));
+      var tpB = (g.KK_KARAKTER_ED && g.KK_KARAKTER_ED.acak) ? g.KK_KARAKTER_ED.acak('cowok') : null;
+      pc = { id: 'pcr_' + kl.id + '_' + S.hari, nama: nmB, gender: 'cowok', usia: 21 + Math.floor(Math.random() * 6), tampilan: tpB, sejakHari: S.hari, hbBersama: 0 };
+    }
+    kl.pacarNpc = pc;
+    return { ok: true, pacar: pc, teks: '💘 ' + kl.nama + ' sekarang resmi berpacaran dengan ' + pc.nama + '!' };
+  }
+
+  function cekHbKeluargaSaatPulang(S, opsi) {
+    if (!S || !S.keluarga || S.diri.posisi !== 'kos') return null;
+    var nowTot = (S.hari || 0) * 1440 + Math.floor(S.menit || 0);
+    var jamM = Math.floor(S.menit || 0) % 1440;
+    S.keluarga.forEach(function (kl) {
+      if (kl && kl.sedangHb && nowTot >= (kl.sedangHb.sampaiTotal || 0)) kl.sedangHb = null;
+    });
+    var sudahAda = S.keluarga.filter(function (kl) { return kl && kl.sedangHb && nowTot < kl.sedangHb.sampaiTotal; })[0];
+    if (sudahAda) return { ok: true, anggota: sudahAda, lokasi: sudahAda.sedangHb.lokasi };
+    if (jamM < 420 || jamM >= 1320) return null;
+    var paksa = !!(opsi && opsi.paksa);
+    var kabNow = kabDi(S);
+    var kandidat = S.keluarga.filter(function (kl) {
+      if (!kl || kl.sakit || kl.lokasi === 'kedai') return false;
+      if (kl.ldr && kl.ldr.aktif) return false;
+      if (g.KK_TEMAN && g.KK_TEMAN.sedangKeluar && g.KK_TEMAN.sedangKeluar(kl, S)) return false;
+      if (kotaKeluarga(S, kl) !== kabNow) return false;
+      if (KAL.usia(S.hari, kl.tglLahir) < 18) return false;
+      if (kl.peran === 'adik' && kl.gender === 'cewek') {
+        if (!kl.pacarNpc && paksa) carikanPacarAdik(S, kl.id);
+        return !!kl.pacarNpc && ((kl.hb || 20) >= 45 || paksa);
+      }
+      if ((adalahPasangan(kl) || adalahSerumah(kl) || adalahIpar(kl)) && (kl.hb || 35) >= 72) {
+        var adaPria = !!(kl.pacarNpc || (kl.selingkuhDiam && kl.selingkuhDiam.length) || (S.teman || []).some(function (t) { return t && t.gender === 'cowok'; }));
+        return adaPria;
+      }
+      return false;
+    });
+    if (!kandidat.length) return null;
+    var pilihK = kandidat[Math.floor(Math.random() * kandidat.length)];
+    var peluang = paksa ? 1.0 : ((pilihK.hb || 35) >= 75 ? 0.65 : 0.40);
+    if (Math.random() > peluang) return null;
+    if (pilihK.peran === 'adik' && !pilihK.pacarNpc) carikanPacarAdik(S, pilihK.id);
+    var pNpc = pilihK.pacarNpc;
+    if (!pNpc) {
+      var tmC = (S.teman || []).filter(function (t) { return t && t.gender !== pilihK.gender && KAL.usia(S.hari, t.tglLahir) >= 18; })[0];
+      pNpc = tmC
+        ? { id: tmC.id, nama: tmC.nama, gender: tmC.gender, tampilan: tmC.tampilan || null }
+        : { id: 'npc_tamu_' + S.hari, nama: (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, pilihK.gender === 'cewek' ? 'cowok' : 'cewek') : 'Dimas', gender: pilihK.gender === 'cewek' ? 'cowok' : 'cewek', tampilan: (g.KK_KARAKTER_ED && g.KK_KARAKTER_ED.acak) ? g.KK_KARAKTER_ED.acak('cowok') : null };
+    }
+    var opsiLok = ['kasur', 'sofa', 'tv'];
+    var lok = (opsi && opsi.lokasi && opsiLok.indexOf(opsi.lokasi) >= 0) ? opsi.lokasi : opsiLok[Math.floor(Math.random() * opsiLok.length)];
+    pilihK.sedangHb = {
+      lokasi: lok,
+      partnerId: pNpc.id,
+      partnerNama: pNpc.nama,
+      partnerGender: pNpc.gender || 'cowok',
+      partnerTp: pNpc.tampilan || null,
+      mulaiTotal: nowTot,
+      sampaiTotal: nowTot + 40
+    };
+    pilihK.hb = 15;
+    pilihK.pernahHb = (pilihK.pernahHb || 0) + 1;
+    if (pilihK.pacarNpc) pilihK.pacarNpc.hbBersama = (pilihK.pacarNpc.hbBersama || 0) + 1;
+    if (g.KK_TEMAN && g.KK_TEMAN.catatRiwayatHbNpc) {
+      g.KK_TEMAN.catatRiwayatHbNpc(pilihK, pNpc.id, pNpc.nama, S.hari);
+    } else {
+      pilihK.riwayatHb = pilihK.riwayatHb || { total: 0, daftar: [] };
+      pilihK.riwayatHb.total = (pilihK.riwayatHb.total || 0) + 1;
+      var exR = pilihK.riwayatHb.daftar.filter(function (r) { return r.nama === pNpc.nama; })[0];
+      if (exR) { exR.jml = (exR.jml || 1) + 1; exR.terakhir = S.hari; }
+      else pilihK.riwayatHb.daftar.unshift({ id: pNpc.id, nama: pNpc.nama, jml: 1, terakhir: S.hari });
+    }
+    var lblLok = lok === 'sofa' ? 'sofa ruang tamu' : lok === 'tv' ? 'depan TV' : 'atas kasur';
+    return { ok: true, anggota: pilihK, lokasi: lok, teks: '👀 Kamu pulang dan melihat ' + pilihK.nama + ' sedang HB bersama ' + pNpc.nama + ' di ' + lblLok + '!' };
+  }
+
   function cekLdrHarian(S, nBaru) {
     var kabar = [];
     if (!S || !S.keluarga) return kabar;
     var tglB = KAL.tgl(nBaru);
+    /* P340: Adik perempuan dewasa bisa otomatis mulai pacaran dengan NPC lain */
+    S.keluarga.forEach(function (ad) {
+      if (!ad || ad.peran !== 'adik' || ad.gender !== 'cewek') return;
+      if (KAL.usia(nBaru, ad.tglLahir) < 18) return;
+      if (!ad.pacarNpc && Math.random() < 0.35) {
+        var rPc = carikanPacarAdik(S, ad.id);
+        if (rPc && rPc.ok) kabar.push(rPc.teks);
+      }
+      if (ad.pacarNpc && (ad.hb || 20) >= 65 && Math.random() < 0.45) {
+        ad.hb = 15;
+        ad.pacarNpc.hbBersama = (ad.pacarNpc.hbBersama || 0) + 1;
+        ad.pernahHb = (ad.pernahHb || 0) + 1;
+        if (g.KK_TEMAN && g.KK_TEMAN.catatRiwayatHbNpc) g.KK_TEMAN.catatRiwayatHbNpc(ad, ad.pacarNpc.id, ad.pacarNpc.nama, nBaru);
+      }
+    });
     var kotaSkrg = S.kota || (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId) || 'pontianak';
     var namaKotaSkrg = _namaKotaLdr(S, kotaSkrg);
     var namaLawanL = ['Rama', 'Dika', 'Arif', 'Bayu', 'Reza', 'Fajar', 'Dimas'];
@@ -6870,7 +6977,8 @@
     pbModel: pbModel, pbDipakaiList: pbDipakaiList, pbRingkasan: pbRingkasan, pbAktifInfo: pbAktifInfo, beliPowerBank: beliPowerBank, pakaiPowerBank: pakaiPowerBank, togglePowerBank: togglePowerBank, togglePasangPbUnit: togglePasangPbUnit, toggleCasPowerBank: toggleCasPowerBank, toggleAutoCasPb: toggleAutoCasPb, nilaiJualPowerBank: nilaiJualPowerBank, jualPowerBank: jualPowerBank, casDiPangkalan: casDiPangkalan, casWarung: casWarung, apkModel: apkModel, hpAktif: hpAktif, adaWifi: adaWifi, pakaiKuota: pakaiKuota, toggleCasHp: toggleCasHp,
     beliPulsa: beliPulsa, beliKuota: beliKuota, toggleWifiRumah: toggleWifiRumah, infoStorageHp: infoStorageHp,
     beliGadget: beliGadget, pakaiHp: pakaiHp, nilaiJualGadget: nilaiJualGadget, jualGadget: jualGadget, instalApk: instalApk, hapusApk: hapusApk, mainGameHp: mainGameHp,
-    adalahPasangan: adalahPasangan, adalahIpar: adalahIpar, adalahSerumah: adalahSerumah, daftarPasangan: daftarPasangan, pasanganAktif: pasanganAktif, labelPeran: labelPeran,
+    adalahPasangan: adalahPasangan, adalahIpar: adalahIpar, adalahSaudaraHb: adalahSaudaraHb, adalahSerumah: adalahSerumah, daftarPasangan: daftarPasangan, pasanganAktif: pasanganAktif, labelPeran: labelPeran,
+    carikanPacarAdik: carikanPacarAdik, cekHbKeluargaSaatPulang: cekHbKeluargaSaatPulang,
     ajukanCerai: ajukanCerai, perbaikiHubunganCerai: perbaikiHubunganCerai, sewaPengacaraCerai: sewaPengacaraCerai, rujukPasangan: rujukPasangan, selesaikanCeraiResmi: selesaikanCeraiResmi, cekCeraiHarian: cekCeraiHarian, kotaKeluarga: kotaKeluarga, opsiTiketAntarKota: opsiTiketAntarKota, bisaKetemuKeluarga: bisaKetemuKeluarga, aturLdrPasangan: aturLdrPasangan, cekLdrHarian: cekLdrHarian, tuduhPasanganSelingkuh: tuduhPasanganSelingkuh,
     infoKehamilan: infoKehamilan, ALASAN_IZIN_PEMAIN: ALASAN_IZIN_PEMAIN, cekIzinSesiAktif: cekIzinSesiAktif, pakaiIzinSesi: pakaiIzinSesi, bukaPertanyaanIzinHb: bukaPertanyaanIzinHb, putuskanIzinHb: putuskanIzinHb, mintaIzinHbGrup: mintaIzinHbGrup, KARIR_USUL_ISTRI: KARIR_USUL_ISTRI, ajukanUsulKerjaIstri: ajukanUsulKerjaIstri, responUsulKerjaIstri: responUsulKerjaIstri, putusKontrakKerjaIstri: putusKontrakKerjaIstri, responGodaanSerumah: responGodaanSerumah, TUJUAN_JALAN_ISTRI: TUJUAN_JALAN_ISTRI, jalanBarengIstri: jalanBarengIstri,
     kunjungiAnakTerpisah: kunjungiAnakTerpisah, bayarNafkahAnak: bayarNafkahAnak, jalankanHukumanPenjara: jalankanHukumanPenjara,

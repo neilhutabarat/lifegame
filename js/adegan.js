@@ -4471,7 +4471,46 @@
     cx.font = '800 13.5px "Nunito", system-ui, sans-serif'; cx.strokeText(subRec, W / 2, 238); cx.fillText(subRec, W / 2, 238);
     kotakBulat(70, 256, 220, 8, 4, 'rgba(255,255,255,.3)'); kotakBulat(70, 256, Math.max(8, 220 * u), 8, 4, A.isPornhubCam ? '#f97316' : (isOfCam ? '#00aff0' : '#ff5c8a'));
   }
-  function gambarPenghuniRumah(s, t, xKasur, yBantal, yBerdiri) {
+  function gambarPasanganHbDiRuangan(khb, t, xKasur, yBantal, lantai, b) {
+    var sh = khb.sedangHb;
+    if (!sh) return;
+    var lok = sh.lokasi || 'kasur';
+    var tpA = khb.tampilan || tampilanDariNama(khb.nama, khb.gender || 'cewek', false);
+    var tpB = sh.partnerTp || tampilanDariNama(sh.partnerNama || 'Pacar', sh.partnerGender || 'cowok', false);
+    var bob = Math.sin(t / 140) * 2.2;
+    var gx = xKasur + 42, gy = yBantal + 4;
+    if (lok === 'sofa') {
+      gx = 286; gy = (lantai || 300) + 32;
+      if (!b || !b.sofa) {
+        kotakBulat(246, gy - 12, 82, 26, 6, '#5c7f9e');
+        kotakBulat(242, gy, 90, 22, 7, '#4b6b88');
+      }
+      kotakBulat(gx - 30, gy - 2 + bob * 0.4, 60, 18, 8, '#3b4e8c');
+    } else if (lok === 'tv') {
+      gx = 186; gy = (lantai || 300) + 64;
+      kotakBulat(gx - 38, gy - 4, 76, 22, 8, '#e2d5c1');
+      kotakBulat(gx - 30, gy - 2 + bob * 0.4, 60, 16, 7, '#7c2d12');
+    } else {
+      kotakBulat(xKasur + 20, yBantal + 4 + bob * 0.35, 76, 20, 8, '#be185d');
+    }
+    gambarKepalaPotret(gx - 12, gy - 8 + bob, 10.5, khb.gender || 'cewek', tpA, { merem: true, rot: -0.18, tanpaLeher: true, baju: '#db2777', usia: khb.usia || 20 });
+    gambarKepalaPotret(gx + 10, gy - 6 - bob * 0.5, 10.5, sh.partnerGender || 'cowok', tpB, { merem: true, rot: 0.16, tanpaLeher: true, baju: '#1e3a8a', usia: 23 });
+    cx.save();
+    cx.fillStyle = '#fb7185';
+    cx.font = '800 13px "Baloo 2", system-ui, sans-serif';
+    cx.textAlign = 'center';
+    cx.fillText('♥', gx - 2, gy - 24 - ((t / 60) % 12));
+    cx.fillText('♥', gx + 14, gy - 30 - (((t + 300) / 70) % 12));
+    cx.font = '700 9.5px "Nunito", system-ui, sans-serif';
+    cx.fillStyle = 'rgba(15,23,42,0.72)';
+    kotakBulat(gx - 42, gy + 14, 84, 15, 6, 'rgba(15,23,42,0.72)');
+    cx.fillStyle = '#fbcfe8';
+    cx.fillText((khb.nama || '').split(' ')[0] + ' ❤️ ' + (sh.partnerNama || 'Pacar').split(' ')[0], gx, gy + 24.5);
+    cx.restore();
+    if (khb.id) kotakPenghuniRumah.push({ id: khb.id, x: gx - 42, y: gy - 34, w: 84, h: 64 });
+  }
+
+  function gambarPenghuniRumah(s, t, xKasur, yBantal, yBerdiri, lantai, b) {
     var kel = s.keluargaRumah || [];
     /* P256 (Poin 3): Deduplikasi penghuni + tamu agar karakter Living Together tidak pernah muncul 2 kali, dan SEMUA penghuni bisa di-tap! */
     var seenNamaR = {};
@@ -4483,10 +4522,12 @@
       if (!k.adalahTamu) seenNamaR[kn] = 1;
       kelBersih.push(k);
     });
-    var pas = kelBersih.filter(function (k) { return k.pasangan; })[0] || kelBersih.filter(function (k) { return k.livingTogether && !k.adalahTamu; })[0] || null;
-    var tamu = kelBersih.filter(function (k) { return k.adalahTamu; })[0] || null;
-    var anakList = kelBersih.filter(function (k) { return k !== pas && !k.adalahTamu; });
     if (s.hbAnim) { gambarAdeganHb(s, t); return; }
+    var hbList = kelBersih.filter(function (k) { return !!k.sedangHb && !k.adalahTamu; });
+    var nonHb = kelBersih.filter(function (k) { return !k.sedangHb; });
+    var pas = nonHb.filter(function (k) { return k.pasangan; })[0] || nonHb.filter(function (k) { return k.livingTogether && !k.adalahTamu; })[0] || null;
+    var tamu = nonHb.filter(function (k) { return k.adalahTamu; })[0] || null;
+    var anakList = nonHb.filter(function (k) { return k !== pas && !k.adalahTamu; });
     var tpP = s.tampilan || tampilanDariNama(s.namaPemain, s.gender || 'cewek', false);
     var bajuPemain = s.warnaBaju || (s.gender === 'cewek' ? '#b84b6e' : '#1b6b63');
     if (s.tidur) {
@@ -4501,8 +4542,10 @@
       cx.fillText('Z', xKasur + 72, yBantal - 42 - (t / 50) % 16);
       return;
     }
-    /* Berdiri tenang & natural di lantai kamar + simpan hitbox untuk SETIAP penghuni (pasangan, living together, istri #2-#4, tamu) agar semua bisa langsung di-tap! */
-    var xPemain = (pas || tamu) ? 222 : 186;
+    var jamM = (s.menit || 0) % 1440;
+    var lewatJam22 = jamM >= 1320 || jamM < 300;
+    /* Berdiri tenang & natural di lantai kamar + simpan hitbox untuk SETIAP penghuni */
+    var xPemain = (!lewatJam22 && (pas || tamu)) ? 222 : 186;
     kotakPemainRumah = { x: xPemain - 26, y: yBerdiri - 118, w: 52, h: 124 };
     kotakPasanganRumah = null;
     kotakTamuRumah = null;
@@ -4510,6 +4553,24 @@
     gambarKarakterRumah(xPemain, yBerdiri, s.gender || 'cewek', t, {
       diRumah: true, namaAsli: s.namaPemain || 'Kamu', baju: bajuPemain, tampilan: tpP, usia: s.usiaPemain, hamil: !!s.hamilPemain, label: s.namaPemain || 'Kamu'
     });
+    hbList.forEach(function (khb) { gambarPasanganHbDiRuangan(khb, t, xKasur, yBantal, lantai, b); });
+    if (lewatJam22) {
+      /* P340: Lewat jam 22.00, penghuni serumah yang tidak sedang HB sudah tidur di kasur */
+      var tidurList = nonHb.filter(function (k) { return !k.adalahTamu; });
+      tidurList.slice(0, 4).forEach(function (klT, idxT) {
+        var tpKlT = klT.tampilan || tampilanDariNama(klT.nama, klT.gender, klT.usia < 12);
+        var kyT = yBantal - 4 + idxT * 14;
+        var kxT = xKasur + 26 + (idxT % 2) * 18;
+        gambarKepalaPotret(kxT, kyT, 10.5, klT.gender || 'cewek', tpKlT, { merem: true, rot: -0.14, tanpaLeher: true, baju: klT.gender === 'cewek' ? '#d46a7e' : '#35608a', usia: klT.usia });
+        if (klT.id) kotakPenghuniRumah.push({ id: klT.id, x: xKasur, y: yBantal - 18, w: 128, h: 58 });
+      });
+      if (tidurList.length) {
+        cx.fillStyle = '#fef3c7'; cx.font = '800 15px "Baloo 2", system-ui, sans-serif';
+        cx.fillText('z', xKasur + 56, yBantal - 24 - (t / 40) % 14);
+        cx.fillText('Z', xKasur + 72, yBantal - 38 - (t / 50) % 16);
+      }
+      return;
+    }
     if (pas) {
       var tpPas = pas.tampilan || tampilanDariNama(pas.nama, pas.gender, false);
       if (pas.id) kotakPenghuniRumah.push({ id: pas.id, x: 136 - 26, y: yBerdiri + 4 - 118, w: 52, h: 124 });
@@ -5289,7 +5350,7 @@
     }
 
     /* 8. Gambar penghuni rumah berdiri tegak proporsional di depan perabot */
-    gambarPenghuniRumah(s, t, xKasur, yBantal, yBerdiri);
+    gambarPenghuniRumah(s, t, xKasur, yBantal, yBerdiri, lantai, b);
     pencahayaanRuangan(m, s.tidur, t);
   }
   function gambarRumah(s, t) { gambarInteriorHunian(s, t); }
