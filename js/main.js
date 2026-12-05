@@ -2092,7 +2092,7 @@
     if (sub === 'bus') {
       return kepalaSub('🚌 Karier Supir Bus Profesional', '3 PO Bus · Kebijakan Berbeda · Rute Kalimantan', 'aksi:karierSub:') + pesanApp() + htmlKerjaBus();
     }
-    if (sub === 'kapal') {
+    if (sub === 'kapal' && FITUR_TAMPIL('kapal')) {
       return kepalaSub('⛴️ Nahkoda Kapal Express', 'Kapal Cepat Aluminium · 224 Kursi · Jadwal Realistis', 'aksi:karierSub:') + pesanApp() + htmlKerjaKapal();
     }
     var gajiRingkas = curJob ? HIDUP.gajiEfektif(S, curJob) : 0;
@@ -2103,7 +2103,7 @@
       (curJob ? '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol pilih" style="background:#fff;color:#1e3a8a" data-aksi="masukKerja:1">🏢 Berangkat Kerja Sekarang</button></div>' : '') + '</div>' +
       '<div class="subapk-grid">' +
       kartuSubApk({ aksi: 'karierSub:tetap', warna: '#1e40af', ikon: '🏢', nama: 'Karir & PT', sub: 'Kantor · Gudang Garam · Ekspedisi', badge: curJob ? 'JOB' : '' }) +
-      kartuSubApk({ aksi: 'karierSub:kapal', warna: '#0369a1', ikon: '⛴️', nama: 'Nahkoda Express', sub: 'Kapal Cepat 224 Kursi · Ketapang–PTK–JKT', badge: kapalAkt ? 'ON' : 'NEW' }) +
+      (FITUR_TAMPIL('kapal') ? kartuSubApk({ aksi: 'karierSub:kapal', warna: '#0369a1', ikon: '⛴️', nama: 'Nahkoda Express', sub: 'Kapal Cepat 224 Kursi · Ketapang–PTK–JKT', badge: kapalAkt ? 'ON' : 'NEW' }) : '') +
       kartuSubApk({ aksi: 'karierSub:bus', warna: '#0f766e', ikon: '🚌', nama: 'Supir Bus', sub: 'DAMRI · AKAP · Pariwisata', badge: busAkt ? 'ON' : '' }) +
       kartuSubApk({ aksi: 'karierSub:univ', warna: '#0d9488', ikon: '🎓', nama: 'Universitas', sub: 'D3 · S1 · S2 (24 Jurusan)', badge: ka && ka.tipe === 'kuliah' ? 'ON' : '' }) +
       kartuSubApk({ aksi: 'karierSub:kedinasan', warna: '#b45309', ikon: '🎖️', nama: 'Kedinasan', sub: 'Polri · TNI · Pilot · STAN', badge: ka && ka.tipe === 'kedinasan' ? 'ON' : '' }) +
@@ -2772,9 +2772,9 @@
         '<button type="button" class="chip-tombol pilih" data-aksi="onlinePikap:deliveree">📦 Narik Deliveree Kargo</button></div>' +
         '<h3 class="subjudul">Jasa Angkutan Pikap Instan</h3><div class="grid-2">' + (N.bisnisMobil.angkutan || []).map(function (ag) {
           return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + ag.km + ' km · ' + ag.jam + 'j</span></div><b>' + esc(ag.nama) + '</b><div class="ki-harga">' + rupiahPendek(ag.bayar) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="angkutan:' + ag.id + '">Ambil</button></div></div>';
-        }).join('') + '</div>' + htmlEkspedisi() :
+        }).join('') + '</div>' + (FITUR_TAMPIL('ekspedisi') ? htmlEkspedisi() : '') :
         '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol pilih" data-aksi="onlineCar:gojek">🚗 GoCar</button><button type="button" class="chip-tombol pilih" data-aksi="onlineCar:grab">🚗 GrabCar</button><button type="button" class="chip-tombol" data-app="travel">🚐 Travel</button></div>');
-    if (!MOBIL.pikap(S) && window.KK_EKSPEDISI && window.KK_EKSPEDISI.pikapList(S).length) html += '<h3 class="subjudul">Ekspedisi Antarkota Pikap</h3>' + htmlSupirEks();
+    if (FITUR_TAMPIL('ekspedisi') && !MOBIL.pikap(S) && window.KK_EKSPEDISI && window.KK_EKSPEDISI.pikapList(S).length) html += '<h3 class="subjudul">Ekspedisi Antarkota Pikap</h3>' + htmlSupirEks();
     return html;
   }
   /* P186: supir ekspedisi dan pangkalan antarkota */
@@ -3156,6 +3156,7 @@
   }
   /* P284-P286: Karir Nahkoda Kapal Express Aluminium — Gaji per PP, Benefit Lengkap, Cuti, Titipan Rp30rb & Tahap 4 */
   function htmlKerjaKapal() {
+    if (!FITUR_TAMPIL('kapal')) return '';
     var KP = window.KK_KAPAL, M = window.KK_MARITIM;
     if (!KP) return '';
     var K = KP.siapkan(S), sp = KP.spekAktif ? KP.spekAktif(S) : KP.SPEK_KAPAL, pk = KP.pangkatDariTrip(K.totalTrip), tj = KP.TUNJANGAN || {};
@@ -3734,6 +3735,7 @@
 
   /* P187: kerja jadi supir ekspedisi upahan */
   function htmlKerjaSupir() {
+    if (!FITUR_TAMPIL('ekspedisi')) return '';
     var KS = window.KK_KERJA_SUPIR; if (!KS) return '';
     var k = KS.siapkan(S), tf = KS.tarif(S), h = '<h3 class="subjudul">🚚 Supir Ekspedisi · tanpa ijazah</h3>';
     if (!k.aktif) {
@@ -3768,6 +3770,7 @@
     return h;
   }
   function htmlEkspedisi() {
+    if (!FITUR_TAMPIL('ekspedisi')) return '';
     var EK = window.KK_EKSPEDISI; if (!EK) return '';
     var pos = EK.posisi(S), h = '<h3 class="subjudul">Ekspedisi Antarkota Pikap</h3>';
     if (pos) {
@@ -5935,7 +5938,7 @@
       var pbListG = DIRI.pbDipakaiList ? DIRI.pbDipakaiList(S) : [];
       var pbSumG = DIRI.pbRingkasan ? DIRI.pbRingkasan(S) : { jumlah: 0, sisaMah: 0, totalMah: 0, tampilSisaMah: 0, tampilTotalMah: 0, tampilPersen: 0 };
       if (!milikKeys.length) {
-        return html + '<p class="catatan">Belum punya Power Bank. Beli Power Bank 5.000–256.000 mAh (termasuk seri <b>UNEED Real Capacity 100%</b>) di <b>Toko Online</b>. Maksimal 5 unit bisa dipakai bersamaan!</p>' +
+        return html + '<p class="catatan">Belum punya Power Bank. Beli Power Bank (termasuk <b>UNEED Real Capacity 100%</b>) di <b>Toko Online</b>. Maksimal 5 unit bisa dipakai bersamaan!</p>' +
           '<div class="chip-baris"><button type="button" class="chip-tombol pilih" data-aksi="bukaTokoMenu:pb">🛒 Beli Power Bank</button></div>';
       }
       return html + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:8px">' +
@@ -7742,6 +7745,7 @@
         OFOWN234: { jenis: 'onlyfans_owner', ket: '🔓💙 Kode Owner OFOWN234 berhasil! APK OnlyFans & Studio sekarang terbuka di beranda HP-mu.' }
       };
       var rd = KODE_REDEEM[kdIn];
+      if (!rd) { var mCash = /^CASHX(\d+)JT$/.exec(kdIn); if (mCash && +mCash[1] > 0) { var nJt = +mCash[1]; rd = { jenis: 'cash', jumlah: nJt * 1000000, unlimited: true, aktif: true, ket: '🎉 Kode ' + kdIn + ' berhasil! Uang cash +Rp' + (nJt * 1000000).toLocaleString('id-ID') + ' masuk ke dompet!' }; } }
       if (!rd || rd.aktif === false) { hasilAksi('Kode "' + kdIn + '" tidak valid atau sudah dinonaktifkan.'); return bukaHP('bank'); }
       if (!rd.unlimited && S.redeemDipakai[kdIn]) { hasilAksi('Kode "' + kdIn + '" sudah pernah diklaim di save ini.'); return bukaHP('bank'); }
       if (rd.jenis === 'putih') {
