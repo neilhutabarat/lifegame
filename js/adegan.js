@@ -4480,94 +4480,123 @@
   }
   function gambarHbTubuhDiRanjang(xKasur, yBantal, t, pBawah, pAtas, gaya) {
     var ritme = Math.sin(t / 195);
-    var ayun = ritme * 2.4;
-    var gerakY = ritme * 3.6;
+    var ayun = ritme * 2.2;
+    var gerakY = ritme * 3.8;
     var klBawah = (pBawah.tp && pBawah.tp.kulitHex) || '#f6d5c3';
     var klAtas = (pAtas.tp && pAtas.tp.kulitHex) || '#f1c7b2';
     var yKas = yBantal + 10;
+    var cwkBawah = pBawah.gender === 'cewek';
     cx.save();
-    /* 1. Tubuh bawah berbaring di atas kasur (bahu, dada, pinggul, paha & kaki memanjang ke kanan) */
-    cx.fillStyle = klBawah; cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.2;
-    cx.beginPath();
-    cx.moveTo(xKasur + 26, yKas - 4);
-    cx.quadraticCurveTo(xKasur + 56, yKas - 9 + ayun * 0.3, xKasur + 88, yKas - 3);
-    cx.lineTo(xKasur + 114, yKas + 1);
-    cx.quadraticCurveTo(xKasur + 118, yKas + 8, xKasur + 112, yKas + 11);
-    cx.lineTo(xKasur + 26, yKas + 11);
-    cx.closePath(); cx.fill(); cx.stroke();
-    /* Pakaian dalam / celana pendek tipis */
-    cx.fillStyle = '#334155';
-    cx.beginPath();
-    cx.moveTo(xKasur + 68, yKas - 4);
-    cx.lineTo(xKasur + 86, yKas - 3);
-    cx.lineTo(xKasur + 86, yKas + 10);
-    cx.lineTo(xKasur + 68, yKas + 10);
-    cx.closePath(); cx.fill();
 
-    /* 2. Tubuh atas bergerak ritmis di atas ranjang */
-    if (gaya === 'cewek_atas' || gaya === 'duduk_peluk') {
-      /* Duduk di atas pinggang pasangan (naik-turun jelas dengan punggung, pinggul & paha) */
-      var cxA = xKasur + 68, cyA = yKas - 18 + gerakY;
-      /* Paha & pinggul di atas tubuh bawah */
-      cx.fillStyle = klAtas; cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.2;
-      cx.beginPath();
-      cx.moveTo(cxA - 10, cyA + 12);
-      cx.quadraticCurveTo(cxA + 8, cyA + 8, cxA + 22, cyA + 22);
-      cx.lineTo(cxA + 14, cyA + 27);
-      cx.lineTo(cxA - 12, cyA + 22);
-      cx.closePath(); cx.fill(); cx.stroke();
-      /* Torso tegak/condong */
-      _rrAnime(cx, cxA - 9, cyA - 14, 18, 28, 7, klAtas, '#3b2826');
-      /* Lengan atas bertumpu ke dada pasangan */
-      cx.lineCap = 'round';
-      cx.strokeStyle = '#3b2826'; cx.lineWidth = 6;
-      cx.beginPath(); cx.moveTo(cxA - 4, cyA - 8); cx.quadraticCurveTo(cxA - 16, cyA + 2, xKasur + 42, yKas - 4); cx.stroke();
-      cx.strokeStyle = klAtas; cx.lineWidth = 4.4;
-      cx.beginPath(); cx.moveTo(cxA - 4, cyA - 8); cx.quadraticCurveTo(cxA - 16, cyA + 2, xKasur + 42, yKas - 4); cx.stroke();
-      /* Kepala di atas bahu */
-      gambarKepalaPotret(cxA - 2, cyA - 22, 10, pAtas.gender, pAtas.tp, { merem: true, rot: 0.14, tanpaLeher: true, usia: pAtas.usia });
+    /* 1. Tubuh bawah berbaring JELAS di atas kasur (dada, pinggang, pinggul, paha & kaki — bukan garis datar!) */
+    cx.fillStyle = klBawah; cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.25;
+    cx.beginPath();
+    cx.moveTo(xKasur + 22, yKas + 6);
+    if (cwkBawah) {
+      /* Lekuk tubuh cewek di bawah: dada naik, pinggang ramping, pinggul melengkung, paha & betis */
+      cx.quadraticCurveTo(xKasur + 36, yKas - 10 + ayun * 0.25, xKasur + 48, yKas - 6);
+      cx.quadraticCurveTo(xKasur + 56, yKas - 2, xKasur + 68, yKas - 9 + ayun * 0.35);
+      cx.quadraticCurveTo(xKasur + 82, yKas - 10, xKasur + 96, yKas - 2);
+      cx.lineTo(xKasur + 114, yKas + 2);
+      cx.quadraticCurveTo(xKasur + 118, yKas + 8, xKasur + 110, yKas + 10);
     } else {
-      /* Posisi berbaring berhadapan di atas ranjang: torso, pinggul, punggung & paha bergerak ritmis */
-      var dyA = gerakY * 0.7;
-      cx.fillStyle = klAtas; cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.2;
+      /* Tubuh cowok di bawah: bahu & dada bidang, pinggul, kaki memanjang */
+      cx.quadraticCurveTo(xKasur + 42, yKas - 9 + ayun * 0.2, xKasur + 68, yKas - 7);
+      cx.quadraticCurveTo(xKasur + 92, yKas - 6, xKasur + 114, yKas);
+      cx.quadraticCurveTo(xKasur + 118, yKas + 7, xKasur + 110, yKas + 10);
+    }
+    cx.lineTo(xKasur + 22, yKas + 10);
+    cx.closePath(); cx.fill(); cx.stroke();
+
+    /* Pakaian dalam tubuh bawah agar kontras dengan kasur */
+    cx.fillStyle = cwkBawah ? '#db2777' : '#334155';
+    cx.beginPath();
+    if (cwkBawah) {
+      cx.moveTo(xKasur + 34, yKas - 7); cx.quadraticCurveTo(xKasur + 42, yKas - 8, xKasur + 46, yKas + 3); cx.lineTo(xKasur + 33, yKas + 3); cx.closePath();
+      cx.moveTo(xKasur + 64, yKas - 7); cx.lineTo(xKasur + 78, yKas - 7); cx.lineTo(xKasur + 76, yKas + 9); cx.lineTo(xKasur + 62, yKas + 9); cx.closePath();
+    } else {
+      cx.moveTo(xKasur + 62, yKas - 7); cx.lineTo(xKasur + 82, yKas - 6); cx.lineTo(xKasur + 82, yKas + 9); cx.lineTo(xKasur + 62, yKas + 9); cx.closePath();
+    }
+    cx.fill();
+
+    /* 2. Tubuh atas bergerak ritmis di atas tubuh bawah */
+    if (gaya === 'cewek_atas' || gaya === 'duduk_peluk') {
+      /* Posisi Cewek di Atas: cewek duduk di atas pinggang cowok, torso + lekuk dada + pinggul + paha naik-turun */
+      var cxA = xKasur + 66, cyA = yKas - 18 + gerakY;
+      /* Paha & pinggul cewek di atas */
+      cx.fillStyle = klAtas; cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.25;
       cx.beginPath();
-      cx.moveTo(xKasur + 42, yKas - 10 + dyA);
-      cx.quadraticCurveTo(xKasur + 68, yKas - 20 + dyA * 1.15, xKasur + 92, yKas - 8 + dyA * 0.6);
-      cx.quadraticCurveTo(xKasur + 106, yKas - 2, xKasur + 112, yKas + 6);
-      cx.lineTo(xKasur + 82, yKas + 6);
-      cx.quadraticCurveTo(xKasur + 64, yKas - 1 + dyA * 0.5, xKasur + 42, yKas - 2 + dyA);
+      cx.moveTo(cxA - 12, cyA + 10);
+      cx.quadraticCurveTo(cxA + 8, cyA + 6, cxA + 24, cyA + 20);
+      cx.lineTo(cxA + 14, cyA + 26);
+      cx.lineTo(cxA - 13, cyA + 22);
       cx.closePath(); cx.fill(); cx.stroke();
-      /* Lengan atas memeluk ke bantal/bahu */
+      /* Torso cewek ramping dengan lekuk dada */
+      cx.beginPath();
+      cx.moveTo(cxA - 8, cyA + 12);
+      cx.quadraticCurveTo(cxA - 13, cyA - 2, cxA - 6, cyA - 14);
+      cx.lineTo(cxA + 8, cyA - 14);
+      cx.quadraticCurveTo(cxA + 11, cyA, cxA + 8, cyA + 12);
+      cx.closePath(); cx.fill(); cx.stroke();
+      /* Bra & celana pendek cewek di atas */
+      cx.fillStyle = '#ec4899';
+      kotakBulat(cxA - 10, cyA - 10, 18, 7, 3, '#ec4899');
+      kotakBulat(cxA - 10, cyA + 8, 22, 8, 3, '#db2777');
+      /* Lengan cewek bertumpu ke dada cowok */
+      cx.lineCap = 'round';
+      cx.strokeStyle = '#3b2826'; cx.lineWidth = 5.6;
+      cx.beginPath(); cx.moveTo(cxA - 5, cyA - 10); cx.quadraticCurveTo(cxA - 18, cyA, xKasur + 42, yKas - 5); cx.stroke();
+      cx.strokeStyle = klAtas; cx.lineWidth = 4.0;
+      cx.beginPath(); cx.moveTo(cxA - 5, cyA - 10); cx.quadraticCurveTo(cxA - 18, cyA, xKasur + 42, yKas - 5); cx.stroke();
+      /* Kepala cewek di atas bahu */
+      gambarKepalaPotret(cxA - 1, cyA - 23, 10, pAtas.gender, pAtas.tp, { merem: true, rot: 0.14, tanpaLeher: true, usia: pAtas.usia });
+    } else {
+      /* Posisi Cowok di Atas / Romantis: tubuh atas di atas tubuh bawah dengan gerak pinggul & punggung */
+      var dyA = gerakY * 0.7;
+      cx.fillStyle = klAtas; cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.25;
+      cx.beginPath();
+      cx.moveTo(xKasur + 44, yKas - 14 + dyA);
+      cx.quadraticCurveTo(xKasur + 68, yKas - 24 + dyA * 1.15, xKasur + 92, yKas - 12 + dyA * 0.6);
+      cx.quadraticCurveTo(xKasur + 106, yKas - 5, xKasur + 112, yKas + 2);
+      cx.lineTo(xKasur + 82, yKas + 2);
+      cx.quadraticCurveTo(xKasur + 64, yKas - 6 + dyA * 0.5, xKasur + 44, yKas - 6 + dyA);
+      cx.closePath(); cx.fill(); cx.stroke();
+      /* Celana pendek pasangan atas */
+      cx.fillStyle = pAtas.gender === 'cewek' ? '#ec4899' : '#1e3a8a';
+      cx.beginPath();
+      cx.moveTo(xKasur + 72, yKas - 18 + dyA * 0.9); cx.lineTo(xKasur + 88, yKas - 13 + dyA * 0.6); cx.lineTo(xKasur + 85, yKas + 1); cx.lineTo(xKasur + 70, yKas - 2 + dyA * 0.5); cx.closePath();
+      cx.fill();
+      /* Lengan atas bertumpu di bantal/bahu */
       cx.lineCap = 'round';
       cx.strokeStyle = '#3b2826'; cx.lineWidth = 5.8;
-      cx.beginPath(); cx.moveTo(xKasur + 48, yKas - 8 + dyA); cx.quadraticCurveTo(xKasur + 36, yKas - 2, xKasur + 30, yKas - 6); cx.stroke();
+      cx.beginPath(); cx.moveTo(xKasur + 48, yKas - 12 + dyA); cx.quadraticCurveTo(xKasur + 36, yKas - 5, xKasur + 30, yKas - 8); cx.stroke();
       cx.strokeStyle = klAtas; cx.lineWidth = 4.2;
-      cx.beginPath(); cx.moveTo(xKasur + 48, yKas - 8 + dyA); cx.quadraticCurveTo(xKasur + 36, yKas - 2, xKasur + 30, yKas - 6); cx.stroke();
+      cx.beginPath(); cx.moveTo(xKasur + 48, yKas - 12 + dyA); cx.quadraticCurveTo(xKasur + 36, yKas - 5, xKasur + 30, yKas - 8); cx.stroke();
       /* Kepala pasangan atas menghadap ke kiri */
-      gambarKepalaPotret(xKasur + 44, yBantal - 6 + dyA, 10.2, pAtas.gender, pAtas.tp, { merem: true, rot: 0.22, tanpaLeher: true, usia: pAtas.usia });
+      gambarKepalaPotret(xKasur + 44, yBantal - 10 + dyA, 10.2, pAtas.gender, pAtas.tp, { merem: true, rot: 0.22, tanpaLeher: true, usia: pAtas.usia });
     }
 
-    /* 3. Kepala pasangan bawah di bantal kiri + lengan bawah memeluk pinggang pasangan atas */
-    gambarKepalaPotret(xKasur + 22, yBantal - 2 + ayun * 0.2, 10.5, pBawah.gender, pBawah.tp, { merem: true, rot: -0.20, tanpaLeher: true, usia: pBawah.usia });
+    /* 3. Kepala pasangan bawah di bantal kiri + lengan memeluk pinggang pasangan atas */
+    gambarKepalaPotret(xKasur + 22, yBantal - 3 + ayun * 0.2, 10.5, pBawah.gender, pBawah.tp, { merem: true, rot: -0.20, tanpaLeher: true, usia: pBawah.usia });
     cx.lineCap = 'round';
-    cx.strokeStyle = '#3b2826'; cx.lineWidth = 5.8;
-    cx.beginPath(); cx.moveTo(xKasur + 34, yKas + 1); cx.quadraticCurveTo(xKasur + 50, yKas + 5, xKasur + 66, yKas - 4 + gerakY * 0.4); cx.stroke();
-    cx.strokeStyle = klBawah; cx.lineWidth = 4.2;
-    cx.beginPath(); cx.moveTo(xKasur + 34, yKas + 1); cx.quadraticCurveTo(xKasur + 50, yKas + 5, xKasur + 66, yKas - 4 + gerakY * 0.4); cx.stroke();
+    cx.strokeStyle = '#3b2826'; cx.lineWidth = 5.6;
+    cx.beginPath(); cx.moveTo(xKasur + 34, yKas - 2); cx.quadraticCurveTo(xKasur + 50, yKas + 2, xKasur + 66, yKas - 8 + gerakY * 0.4); cx.stroke();
+    cx.strokeStyle = klBawah; cx.lineWidth = 4.0;
+    cx.beginPath(); cx.moveTo(xKasur + 34, yKas - 2); cx.quadraticCurveTo(xKasur + 50, yKas + 2, xKasur + 66, yKas - 8 + gerakY * 0.4); cx.stroke();
 
-    /* 4. Selimut tipis hanya di ujung kaki kanan agar tubuh terlihat jelas */
-    cx.fillStyle = 'rgba(190,24,93,0.88)';
+    /* 4. Selimut tipis hanya di ujung kaki kanan agar kedua tubuh terlihat penuh */
+    cx.fillStyle = 'rgba(190,24,93,0.85)';
     cx.beginPath();
-    cx.moveTo(xKasur + 82, yKas - 1 + ayun * 0.3);
-    cx.quadraticCurveTo(xKasur + 102, yKas - 3, xKasur + 118, yKas + 2);
-    cx.lineTo(xKasur + 118, yKas + 16);
-    cx.lineTo(xKasur + 80, yKas + 16);
+    cx.moveTo(xKasur + 92, yKas - 2 + ayun * 0.3);
+    cx.quadraticCurveTo(xKasur + 106, yKas - 4, xKasur + 118, yKas + 1);
+    cx.lineTo(xKasur + 118, yKas + 14);
+    cx.lineTo(xKasur + 90, yKas + 14);
     cx.closePath(); cx.fill();
 
     /* 5. Hati melayang di atas ranjang */
     cx.fillStyle = '#fb7185'; cx.font = '800 13px "Baloo 2", system-ui, sans-serif'; cx.textAlign = 'center';
-    cx.fillText('♥', xKasur + 42, yBantal - 24 - ((t / 60) % 12));
-    cx.fillText('♥', xKasur + 66, yBantal - 30 - (((t + 300) / 70) % 12));
+    cx.fillText('♥', xKasur + 42, yBantal - 26 - ((t / 60) % 12));
+    cx.fillText('♥', xKasur + 66, yBantal - 32 - (((t + 300) / 70) % 12));
     cx.restore();
   }
   function gambarPasanganHbDiRuangan(khb, t, xKasur, yBantal, lantai, b) {
@@ -4602,15 +4631,19 @@
       kelBersih.push(k);
     });
     if (s.hbAnim) {
-      var Ahb = s.hbAnim;
+      var Ahb = s.hbAnim, gayaR = Ahb.gaya || 'romantis';
       var gAhb = Ahb.castAGender || s.gender || 'cewek';
       var gBhb = Ahb.gB || (gAhb === 'cowok' ? 'cewek' : 'cowok');
       var tpAhb = Ahb.castATp || s.tampilan || tampilanDariNama(Ahb.castANama || s.namaPemain || '', gAhb, false);
       var tpBhb = Ahb.tpB || tampilanDariNama(Ahb.nama || 'Pasangan', gBhb, false);
       var uAhb = Ahb.castAUsia || s.usiaPemain || 24, uBhb = Ahb.usiaB || 24;
-      var pBawahHb = gAhb === 'cewek' ? { gender: gAhb, tp: tpAhb, usia: uAhb } : { gender: gBhb, tp: tpBhb, usia: uBhb };
-      var pAtasHb = gAhb === 'cewek' ? { gender: gBhb, tp: tpBhb, usia: uBhb } : { gender: gAhb, tp: tpAhb, usia: uAhb };
-      gambarHbTubuhDiRanjang(xKasur, yBantal, t, pBawahHb, pAtasHb, Ahb.gaya || 'romantis');
+      var objCwo = gAhb === 'cowok' ? { gender: 'cowok', tp: tpAhb, usia: uAhb } : { gender: 'cowok', tp: tpBhb, usia: uBhb };
+      var objCwk = gAhb === 'cewek' ? { gender: 'cewek', tp: tpAhb, usia: uAhb } : { gender: 'cewek', tp: tpBhb, usia: uBhb };
+      /* Logika posisi benar: cewek_atas / duduk_peluk => cowok di bawah, cewek di atas; romantis => cewek di bawah, cowok di atas */
+      var cewekDiAtasR = (gayaR === 'cewek_atas' || gayaR === 'duduk_peluk');
+      var pBawahHb = (gAhb === gBhb) ? { gender: gAhb, tp: tpAhb, usia: uAhb } : (cewekDiAtasR ? objCwo : objCwk);
+      var pAtasHb = (gAhb === gBhb) ? { gender: gBhb, tp: tpBhb, usia: uBhb } : (cewekDiAtasR ? objCwk : objCwo);
+      gambarHbTubuhDiRanjang(xKasur, yBantal, t, pBawahHb, pAtasHb, gayaR);
       return;
     }
     var hbList = kelBersih.filter(function (k) { return !!k.sedangHb && !k.adalahTamu; });
