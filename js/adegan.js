@@ -4953,6 +4953,8 @@
       if (!k.adalahTamu) seenNamaR[kn] = 1;
       kelBersih.push(k);
     });
+    var hbList = kelBersih.filter(function (k) { return !!k.sedangHb && !k.adalahTamu; });
+    var nonHb = kelBersih.filter(function (k) { return !k.sedangHb; });
     if (s.hbAnim) {
       var Ahb = s.hbAnim, gayaR = Ahb.gaya || 'romantis', varR = Ahb.varian || 'kamar';
       var gAhb = Ahb.castAGender || s.gender || 'cewek';
@@ -4994,8 +4996,6 @@
       });
       return;
     }
-    var hbList = kelBersih.filter(function (k) { return !!k.sedangHb && !k.adalahTamu; });
-    var nonHb = kelBersih.filter(function (k) { return !k.sedangHb; });
     var pas = nonHb.filter(function (k) { return k.pasangan; })[0] || nonHb.filter(function (k) { return k.livingTogether && !k.adalahTamu; })[0] || null;
     var tamu = nonHb.filter(function (k) { return k.adalahTamu; })[0] || null;
     var anakList = nonHb.filter(function (k) { return k !== pas && !k.adalahTamu; });
