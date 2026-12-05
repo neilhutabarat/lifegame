@@ -9341,7 +9341,7 @@
     if (motorStandby) {
       /* Motor mangkal menghadap kanan di lajur kiri arah kanan (jalan+24) — 100% seragam dengan Dealer, Garasi, & saat narik! */
       cx.save(); cx.translate(206, jalan + 24); cx.scale(0.76, 0.76);
-      gambarMotorKu(0, 0, s.motorId, { naik: false, hp: false, kiri: false, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '', baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender }, t);
+      gambarMotorKu(0, 0, s.motorId, { naik: true, hp: true, kiri: false, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '', baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender }, t);
       cx.restore();
       kotakPemainLuar = { x: 172, y: jalan - 44, w: 72, h: 76 };
     } else if (s.motorParkir && !carStandby) {
@@ -9357,7 +9357,7 @@
         cx.save(); cx.globalAlpha = (1 - fase) * 0.45; cx.strokeStyle = '#22c55e'; cx.lineWidth = 2.5;
         cx.beginPath(); cx.ellipse(mkX, mkY + 6, rr * 1.5, rr * 0.55, 0, 0, Math.PI * 2); cx.stroke(); cx.restore();
       }
-      gambarWarkopSopir(140, yKaki - 2, nowMk, s);
+      if (carStandby) gambarWarkopSopir(140, yKaki - 2, nowMk, s);
     }
     anim.motor.forEach(function (mt) { gambarMotor(mt, jalan, m, t); });
     pencahayaanLuar(m, t, jalan, null, null);
