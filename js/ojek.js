@@ -371,6 +371,10 @@
     o.pos.y += (x.dy != null ? x.dy : 0);
     if (x.tujuanTitik) {
       o.lokasi = x.tujuanTitik;
+      if (x.tujuanTitik.kabId) {
+        if (o.mode === 'mobil' && S.mobil) S.mobil.kotaLokasi = x.tujuanTitik.kabId;
+        else if (o.mode !== 'mobil' && S.motor) S.motor.kotaLokasi = x.tujuanTitik.kabId;
+      }
       o.riwayatDesa = o.riwayatDesa || [];
       if (x.tujuanTitik.desa) {
         o.riwayatDesa.push(x.tujuanTitik.desa);
