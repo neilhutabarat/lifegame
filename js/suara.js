@@ -4,10 +4,24 @@
   'use strict';
   var KUNCI = 'kk_suara_v1';
   var ctx = null, masterMusik = null, masterEfek = null, masterLim = null;
-  var VOL_MUSIK = 2.88, VOL_EFEK = 1.40; /* 400% volume dari setelan sebelumnya, dilindungi limiter anti-pecah */
+  var VOL_MUSIK = 0.44, VOL_EFEK = 1.65; /* Musik latar hangat seimbang agar SFX kendaraan, alam & UI terdengar jernih */
   var setelan = { musik: true, efek: true };
   var suasanaAktif = 'pagi';
   var timerMusik = null, langkah = 0, sudahInteraksi = false;
+  var _duckUntil = 0;
+
+  function duckMusik(durSec) {
+    if (!ctx || !masterMusik || !setelan.musik) return;
+    var tNow = ctx.currentTime;
+    var dur = Math.max(0.25, durSec || 0.8);
+    if (tNow + dur <= _duckUntil) return;
+    _duckUntil = tNow + dur;
+    try {
+      masterMusik.gain.cancelScheduledValues(tNow);
+      masterMusik.gain.setTargetAtTime(VOL_MUSIK * 0.34, tNow, 0.04);
+      masterMusik.gain.setTargetAtTime(VOL_MUSIK, tNow + dur * 0.65, 0.25);
+    } catch (e) {}
+  }
 
   try {
     var simpanan = JSON.parse(localStorage.getItem(KUNCI) || 'null');
@@ -28,11 +42,11 @@
       ctx = new AC();
       masterLim = ctx.createDynamicsCompressor ? ctx.createDynamicsCompressor() : null;
       if (masterLim) {
-        masterLim.threshold.value = -3;
-        masterLim.knee.value = 6;
-        masterLim.ratio.value = 12;
-        masterLim.attack.value = 0.003;
-        masterLim.release.value = 0.15;
+        masterLim.threshold.value = -6;
+        masterLim.knee.value = 12;
+        masterLim.ratio.value = 4;
+        masterLim.attack.value = 0.005;
+        masterLim.release.value = 0.18;
         masterLim.connect(ctx.destination);
       }
       var tujuanOut = masterLim || ctx.destination;
@@ -463,40 +477,58 @@
     }
   }
 
-  /* 2. Sintesis Mesin Kendaraan Kontinyu (Standby / Santai / Normal / Ngebut + Ban di Jalan) */
+  /* 2. Sintesis Mesin Kendaraan Realistis (Pulse-Combustion + Knalpot + Ban/Ombak) */
   var _eng = null, _engLastLubang = 0;
+  function buatKurvaKnalpot() {
+    var n = 256, curve = new Float32Array(n);
+    for (var i = 0; i < n; i++) {
+      var x = (i * 2) / n - 1;
+      curve[i] = Math.tanh(x * 2.4 + 0.18 * x * x);
+    }
+    return curve;
+  }
   function pastikanMesinNodes() {
     if (_eng || !ctx || !masterEfek) return _eng;
     pastikanNoiseBuf();
     var osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator(), oscSub = ctx.createOscillator();
     var lfo = ctx.createOscillator(), lfoG = ctx.createGain();
+    var shaper = ctx.createWaveShaper();
+    shaper.curve = buatKurvaKnalpot();
+    shaper.oversample = '2x';
     var flt = ctx.createBiquadFilter(), flt2 = ctx.createBiquadFilter();
     var gEng = ctx.createGain();
     osc1.type = 'sawtooth'; osc2.type = 'triangle'; oscSub.type = 'sine';
     lfo.type = 'sine'; lfo.frequency.value = 14; lfoG.gain.value = 0;
-    flt.type = 'lowpass'; flt.frequency.value = 260; flt.Q.value = 1.6;
-    flt2.type = 'bandpass'; flt2.frequency.value = 540; flt2.Q.value = 1.2;
+    flt.type = 'lowpass'; flt.frequency.value = 260; flt.Q.value = 1.4;
+    flt2.type = 'bandpass'; flt2.frequency.value = 540; flt2.Q.value = 1.1;
     gEng.gain.value = 0.0001;
 
     var gO1 = ctx.createGain(), gO2 = ctx.createGain(), gSub = ctx.createGain();
-    gO1.gain.value = 0.5; gO2.gain.value = 0.35; gSub.gain.value = 0.45;
+    gO1.gain.value = 0.45; gO2.gain.value = 0.30; gSub.gain.value = 0.55;
     osc1.connect(gO1); osc2.connect(gO2); oscSub.connect(gSub);
-    gO1.connect(flt); gO2.connect(flt); gSub.connect(flt);
-    gO1.connect(flt2);
+    gO1.connect(shaper); gO2.connect(shaper); gSub.connect(flt);
+    shaper.connect(flt);
+    shaper.connect(flt2);
     var gF2 = ctx.createGain(); gF2.gain.value = 0.18;
     flt2.connect(gF2); gF2.connect(gEng);
     flt.connect(gEng);
     lfo.connect(lfoG); lfoG.connect(gEng.gain);
     gEng.connect(masterEfek);
 
-    /* Noise ban / gesekan aspal & tanah */
+    /* Layer napas knalpot & udara mesin (brown noise beresonansi — bikin suara motor/kapal terasa hidup!) */
+    var exhSrc = ctx.createBufferSource(); exhSrc.buffer = _bufBrown; exhSrc.loop = true;
+    var exhFlt = ctx.createBiquadFilter(); exhFlt.type = 'bandpass'; exhFlt.frequency.value = 220; exhFlt.Q.value = 1.8;
+    var gExh = ctx.createGain(); gExh.gain.value = 0.0001;
+    exhSrc.connect(exhFlt); exhFlt.connect(gExh); gExh.connect(masterEfek);
+
+    /* Noise ban / gesekan aspal, tanah, atau belahan ombak haluan kapal */
     var tireSrc = ctx.createBufferSource(); tireSrc.buffer = _bufPink; tireSrc.loop = true;
     var tireFlt = ctx.createBiquadFilter(); tireFlt.type = 'bandpass'; tireFlt.frequency.value = 340; tireFlt.Q.value = 0.7;
     var gTire = ctx.createGain(); gTire.gain.value = 0.0001;
     tireSrc.connect(tireFlt); tireFlt.connect(gTire); gTire.connect(masterEfek);
 
-    osc1.start(); osc2.start(); oscSub.start(); lfo.start(); tireSrc.start();
-    _eng = { osc1: osc1, osc2: osc2, oscSub: oscSub, lfo: lfo, lfoG: lfoG, flt: flt, flt2: flt2, gF2: gF2, gEng: gEng, gO1: gO1, gO2: gO2, gSub: gSub, tireFlt: tireFlt, gTire: gTire, tipe: '' };
+    osc1.start(); osc2.start(); oscSub.start(); lfo.start(); exhSrc.start(); tireSrc.start();
+    _eng = { osc1: osc1, osc2: osc2, oscSub: oscSub, lfo: lfo, lfoG: lfoG, flt: flt, flt2: flt2, gF2: gF2, gEng: gEng, gO1: gO1, gO2: gO2, gSub: gSub, exhFlt: exhFlt, gExh: gExh, tireFlt: tireFlt, gTire: gTire, tipe: '' };
     return _eng;
   }
 
@@ -504,6 +536,7 @@
     if (!sudahInteraksi || !ctx || !setelan.efek || document.hidden) {
       if (_eng && ctx) {
         _eng.gEng.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.08);
+        _eng.gExh.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.08);
         _eng.gTire.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.08);
       }
       return;
@@ -513,6 +546,7 @@
     var tNow = ctx.currentTime;
     if (!st || !st.aktif) {
       e.gEng.gain.setTargetAtTime(0.0001, tNow, 0.12);
+      e.gExh.gain.setTargetAtTime(0.0001, tNow, 0.12);
       e.gTire.gain.setTargetAtTime(0.0001, tNow, 0.12);
       return;
     }
@@ -524,34 +558,52 @@
     /* Simulasi pindah gigi realistis agar RPM naik-turun alami saat berakselerasi */
     var gearMod = kmh < 20 ? kmh / 20 : kmh < 42 ? 0.35 + (kmh - 20) / 34 : kmh < 72 ? 0.45 + (kmh - 42) / 50 : 0.65 + Math.min(1, (kmh - 72) / 65) * 0.45;
     var f1 = 55, f2 = 110, fSub = 28, cut = 260, cut2 = 520, f2Gain = 0.16, vol = 0.055, lfoHz = 12, lfoAmt = 0.006;
+    var exhFreq = 220, exhVol = 0.04;
 
-    if (tipe === 'motor2t') {
-      /* 2-tak (F1ZR / Satria 2T / RX-King): suara kering nyaring khas "teng-teng-treng!" */
-      f1 = standby ? 54 : (72 + gearMod * 118 + (ngebut ? 28 : 0));
-      f2 = f1 * 2.02; fSub = f1 * 0.5;
-      cut = standby ? 480 : (650 + gearMod * 920);
-      cut2 = standby ? 920 : (1100 + gearMod * 1250);
-      f2Gain = 0.36;
-      vol = standby ? 0.048 : santai ? 0.072 : ngebut ? 0.115 : 0.09;
-      lfoHz = standby ? 17 : (24 + gearMod * 40);
+    if (tipe === 'kapal') {
+      /* Kapal Express / Feri: mesin diesel laut ganda berat, berirama rendah & derau air haluan */
+      f1 = standby ? 26 : (30 + Math.min(1, kmh / 65) * 18);
+      f2 = f1 * 1.98; fSub = f1 * 0.5;
+      cut = standby ? 130 : (175 + Math.min(1, kmh / 65) * 110);
+      cut2 = 340 + Math.min(1, kmh / 65) * 200;
+      f2Gain = 0.16;
+      vol = standby ? 0.075 : 0.125;
+      lfoHz = standby ? 6.5 : (9.5 + Math.min(1, kmh / 65) * 5.5);
       lfoAmt = vol * 0.28;
+      exhFreq = standby ? 140 : 210;
+      exhVol = standby ? 0.05 : 0.11;
+    } else if (tipe === 'motor2t') {
+      /* 2-tak (F1ZR / Satria 2T / RX-King): suara kering nyaring khas "treng-teng-teng!" */
+      f1 = standby ? 54 : (74 + gearMod * 114 + (ngebut ? 26 : 0));
+      f2 = f1 * 2.02; fSub = f1 * 0.5;
+      cut = standby ? 460 : (640 + gearMod * 880);
+      cut2 = standby ? 920 : (1120 + gearMod * 1200);
+      f2Gain = 0.34;
+      vol = standby ? 0.055 : santai ? 0.088 : ngebut ? 0.135 : 0.11;
+      lfoHz = standby ? 18 : (25 + gearMod * 38);
+      lfoAmt = vol * 0.32;
+      exhFreq = standby ? 320 : (480 + gearMod * 420);
+      exhVol = standby ? 0.035 : (0.07 + gearMod * 0.05);
     } else if (tipe === 'motorEv') {
       /* Motor listrik: senyap saat standby, mendenging halus saat jalan */
       f1 = standby ? 120 : (240 + kmh * 6.5);
       f2 = f1 * 1.5; fSub = f1 * 0.5;
       cut = 1400; cut2 = 1800; f2Gain = 0.06;
-      vol = standby ? 0.0001 : (0.022 + Math.min(0.045, kmh * 0.0006));
+      vol = standby ? 0.0001 : (0.025 + Math.min(0.05, kmh * 0.00065));
       lfoHz = 6; lfoAmt = 0;
+      exhFreq = 600; exhVol = standby ? 0.0001 : 0.015;
     } else if (tipe === 'truk' || tipe === 'pikap') {
       /* Truk Diesel / Pikap Niaga: suara diesel berat, bass tebal & ketukan mesin kuat */
       f1 = standby ? 32 : (38 + gearMod * 48 + (ngebut ? 12 : 0));
       f2 = f1 * 1.98; fSub = f1 * 0.5;
       cut = standby ? 165 : (210 + gearMod * 260);
       cut2 = standby ? 520 : (640 + gearMod * 420);
-      f2Gain = 0.26;
-      vol = standby ? 0.072 : santai ? 0.095 : ngebut ? 0.13 : 0.11;
+      f2Gain = 0.24;
+      vol = standby ? 0.08 : santai ? 0.11 : ngebut ? 0.145 : 0.125;
       lfoHz = standby ? 9.5 : (13 + gearMod * 18);
       lfoAmt = vol * 0.30;
+      exhFreq = 160 + gearMod * 140;
+      exhVol = standby ? 0.045 : 0.085;
     } else if (tipe === 'mobil') {
       /* Mobil penumpang (MPV/SUV/Sedan): mesin halus, hangat & stabil */
       f1 = standby ? 38 : (46 + gearMod * 64 + (ngebut ? 22 : 0));
@@ -559,19 +611,23 @@
       cut = standby ? 150 : (210 + gearMod * 360);
       cut2 = 420 + gearMod * 340;
       f2Gain = 0.12;
-      vol = standby ? 0.036 : santai ? 0.056 : ngebut ? 0.095 : 0.072;
+      vol = standby ? 0.042 : santai ? 0.068 : ngebut ? 0.105 : 0.085;
       lfoHz = standby ? 11 : (16 + gearMod * 22);
-      lfoAmt = vol * 0.10;
+      lfoAmt = vol * 0.12;
+      exhFreq = 180 + gearMod * 160;
+      exhVol = standby ? 0.025 : 0.055;
     } else {
       /* Motor 4-tak matic/sport standar */
-      f1 = standby ? 46 : (58 + gearMod * 88 + (ngebut ? 26 : 0));
+      f1 = standby ? 46 : (58 + gearMod * 84 + (ngebut ? 24 : 0));
       f2 = f1 * 2.0; fSub = f1 * 0.5;
-      cut = standby ? 240 : (340 + gearMod * 560);
-      cut2 = 580 + gearMod * 520;
-      f2Gain = 0.18;
-      vol = standby ? 0.042 : santai ? 0.064 : ngebut ? 0.105 : 0.082;
+      cut = standby ? 240 : (340 + gearMod * 520);
+      cut2 = 580 + gearMod * 480;
+      f2Gain = 0.20;
+      vol = standby ? 0.052 : santai ? 0.082 : ngebut ? 0.128 : 0.105;
       lfoHz = standby ? 13 : (19 + gearMod * 26);
-      lfoAmt = vol * 0.16;
+      lfoAmt = vol * 0.20;
+      exhFreq = standby ? 210 : (290 + gearMod * 280);
+      exhVol = standby ? 0.032 : (0.065 + gearMod * 0.04);
     }
 
     e.osc1.frequency.setTargetAtTime(f1, tNow, 0.08);
@@ -583,18 +639,20 @@
     e.lfo.frequency.setTargetAtTime(lfoHz, tNow, 0.08);
     e.lfoG.gain.setTargetAtTime(lfoAmt, tNow, 0.08);
     e.gEng.gain.setTargetAtTime(vol, tNow, 0.10);
+    e.exhFlt.frequency.setTargetAtTime(exhFreq, tNow, 0.10);
+    e.gExh.gain.setTargetAtTime(exhVol, tNow, 0.10);
 
-    /* Gesekan ban di aspal / tanah / basah */
+    /* Gesekan ban di aspal / tanah / basah atau belahan air haluan kapal */
     var isTanah = kondisi === 'tanah';
     var isRusak = kondisi === 'rusak' || kondisi === 'bergelombang';
-    var tireVol = standby ? 0.0001 : Math.min(0.11, (kmh / 100) * (isTanah ? 0.12 : isRusak ? 0.09 : 0.065) + (st.hujan > 0 ? 0.03 : 0));
-    var tireFreq = isTanah ? 520 + kmh * 6 : (st.hujan > 0 ? 850 + kmh * 9 : 260 + kmh * 4.5);
+    var tireVol = standby ? 0.0001 : tipe === 'kapal' ? Math.min(0.14, 0.04 + (kmh / 60) * 0.09) : Math.min(0.12, (kmh / 100) * (isTanah ? 0.13 : isRusak ? 0.095 : 0.07) + (st.hujan > 0 ? 0.035 : 0));
+    var tireFreq = tipe === 'kapal' ? (680 + kmh * 8) : isTanah ? (520 + kmh * 6) : (st.hujan > 0 ? 850 + kmh * 9 : 260 + kmh * 4.5);
     e.tireFlt.frequency.setTargetAtTime(tireFreq, tNow, 0.12);
     e.gTire.gain.setTargetAtTime(tireVol, tNow, 0.12);
 
     /* Trigger realistis suara lubang jalan & getaran bak/box saat melaju di jalan rusak/bergelombang/tanah */
     var nowMs = Date.now();
-    if (kmh > 6 && (isRusak || isTanah)) {
+    if (tipe !== 'kapal' && kmh > 6 && (isRusak || isTanah)) {
       var intervalMs = kondisi === 'tanah' ? Math.max(420, 1450 - kmh * 16) : kondisi === 'rusak' ? Math.max(520, 1700 - kmh * 17) : Math.max(1150, 2900 - kmh * 20);
       if (nowMs - _engLastLubang >= intervalMs) {
         _engLastLubang = nowMs + Math.floor(Math.random() * 480);
@@ -603,8 +661,8 @@
     }
   }
 
-  /* 3. Ambient Lingkungan Kontinyu: Hujan, Angin Kencang & Lalu Lintas Jalan */
-  var _amb = null, _lastPassMs = 0, _lastHornMs = 0;
+  /* 3. Ambient Lingkungan Kontinyu: Hujan, Angin, Lalu Lintas, Keramaian Kota/Kedai & Ombak Laut */
+  var _amb = null, _lastPassMs = 0, _lastHornMs = 0, _lastChatterMs = 0;
   function pastikanAmbNodes() {
     if (_amb || !ctx || !masterEfek) return _amb;
     pastikanNoiseBuf();
@@ -627,14 +685,32 @@
     var gWind = ctx.createGain(); gWind.gain.value = 0.0001;
     wSrc.connect(wFlt); wFlt.connect(gWind); gWind.connect(masterEfek);
 
-    /* Layer Lalu Lintas Jauh (brown noise lowpass hangat) */
+    /* Layer Lalu Lintas Jauh */
     var trSrc = ctx.createBufferSource(); trSrc.buffer = _bufBrown; trSrc.loop = true;
     var trFlt = ctx.createBiquadFilter(); trFlt.type = 'bandpass'; trFlt.frequency.value = 240; trFlt.Q.value = 0.65;
     var gTraf = ctx.createGain(); gTraf.gain.value = 0.0001;
     trSrc.connect(trFlt); trFlt.connect(gTraf); gTraf.connect(masterEfek);
 
-    rHi.start(); rLo.start(); wSrc.start(); wLfo.start(); trSrc.start();
-    _amb = { rHiF: rHiF, rLoF: rLoF, gRain: gRain, wFlt: wFlt, gWind: gWind, gTraf: gTraf };
+    /* Layer Keramaian (murmur obrolan kedai/pasar/kota dengan formant bandpass 520-1200Hz) */
+    var crSrc = ctx.createBufferSource(); crSrc.buffer = _bufPink; crSrc.loop = true;
+    var crFlt = ctx.createBiquadFilter(); crFlt.type = 'bandpass'; crFlt.frequency.value = 780; crFlt.Q.value = 1.1;
+    var crLfo = ctx.createOscillator(), crLfoG = ctx.createGain();
+    crLfo.type = 'sine'; crLfo.frequency.value = 0.45; crLfoG.gain.value = 210;
+    crLfo.connect(crLfoG); crLfoG.connect(crFlt.frequency);
+    var gCrowd = ctx.createGain(); gCrowd.gain.value = 0.0001;
+    crSrc.connect(crFlt); crFlt.connect(gCrowd); gCrowd.connect(masterEfek);
+
+    /* Layer Ombak Laut (gelombang pantai & kapal berlayar) */
+    var seaSrc = ctx.createBufferSource(); seaSrc.buffer = _bufBrown; seaSrc.loop = true;
+    var seaFlt = ctx.createBiquadFilter(); seaFlt.type = 'lowpass'; seaFlt.frequency.value = 420;
+    var seaLfo = ctx.createOscillator(), seaLfoG = ctx.createGain();
+    seaLfo.type = 'sine'; seaLfo.frequency.value = 0.14; seaLfoG.gain.value = 260;
+    seaLfo.connect(seaLfoG); seaLfoG.connect(seaFlt.frequency);
+    var gSea = ctx.createGain(); gSea.gain.value = 0.0001;
+    seaSrc.connect(seaFlt); seaFlt.connect(gSea); gSea.connect(masterEfek);
+
+    rHi.start(); rLo.start(); wSrc.start(); wLfo.start(); trSrc.start(); crSrc.start(); crLfo.start(); seaSrc.start(); seaLfo.start();
+    _amb = { rHiF: rHiF, rLoF: rLoF, gRain: gRain, wFlt: wFlt, gWind: gWind, gTraf: gTraf, gCrowd: gCrowd, gSea: gSea };
     return _amb;
   }
 
@@ -644,6 +720,8 @@
         _amb.gRain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
         _amb.gWind.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
         _amb.gTraf.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
+        _amb.gCrowd.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
+        _amb.gSea.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
       }
       return;
     }
@@ -651,46 +729,55 @@
     if (!a) return;
     var tNow = ctx.currentTime;
     st = st || {};
-    var hj = Math.max(0, Number(st.hujan) || 0); /* 0 = cerah, 1 = gerimis/hujan, 2 = hujan deras/badai */
+    var hj = Math.max(0, Number(st.hujan) || 0);
     var diRumah = !!st.diRumah;
     var angin = Math.max(0, Math.min(1, Number(st.angin) || 0));
     var lalu = Math.max(0, Math.min(1, Number(st.laluLintas) || 0));
+    var ramai = Math.max(0, Math.min(1, Number(st.keramaian) || 0));
+    var laut = Math.max(0, Math.min(1, Number(st.laut) || 0));
 
-    /* Hujan (terdengar lembut teredam atap saat di dalam rumah, jernih & deras di luar!) */
-    var rainVol = hj <= 0 ? 0.0001 : (hj >= 2 ? 0.135 : 0.078) * (diRumah ? 0.42 : 1.0);
+    var rainVol = hj <= 0 ? 0.0001 : (hj >= 2 ? 0.155 : 0.088) * (diRumah ? 0.42 : 1.0);
     a.rHiF.frequency.setTargetAtTime(diRumah ? 1250 : (hj >= 2 ? 2900 : 2200), tNow, 0.25);
     a.rLoF.frequency.setTargetAtTime(diRumah ? 360 : (hj >= 2 ? 780 : 520), tNow, 0.25);
     a.gRain.gain.setTargetAtTime(rainVol, tNow, 0.28);
 
-    /* Angin kencang */
-    var windVol = angin <= 0.05 ? 0.0001 : (0.025 + angin * 0.105) * (diRumah ? 0.35 : 1.0);
+    var windVol = angin <= 0.05 ? 0.0001 : (0.028 + angin * 0.115) * (diRumah ? 0.35 : 1.0);
     a.wFlt.frequency.setTargetAtTime(310 + angin * 340, tNow, 0.3);
     a.gWind.gain.setTargetAtTime(windVol, tNow, 0.25);
 
-    /* Lalu lintas jalan */
-    var trafVol = lalu <= 0.05 ? 0.0001 : (0.028 + lalu * 0.055) * (diRumah ? 0.22 : 1.0);
+    var trafVol = lalu <= 0.05 ? 0.0001 : (0.032 + lalu * 0.065) * (diRumah ? 0.20 : 1.0);
     a.gTraf.gain.setTargetAtTime(trafVol, tNow, 0.3);
 
-    /* Kendaraan melintas (Doppler whoosh) & klakson jauh alami saat di jalan */
+    var crowdVol = ramai <= 0.05 ? 0.0001 : (0.025 + ramai * 0.075) * (diRumah ? 0.15 : 1.0);
+    a.gCrowd.gain.setTargetAtTime(crowdVol, tNow, 0.3);
+
+    var seaVol = laut <= 0.05 ? 0.0001 : (0.04 + laut * 0.12) * (diRumah ? 0.3 : 1.0);
+    a.gSea.gain.setTargetAtTime(seaVol, tNow, 0.35);
+
+    /* Kendaraan melintas (Doppler whoosh), klakson jalan, & riuh obrolan singkat keramaian */
     var nowMs = Date.now();
-    if (!diRumah && lalu >= 0.45) {
-      if (nowMs - _lastPassMs > 4200 + Math.random() * 5500) {
+    if (!diRumah && lalu >= 0.45 && laut < 0.5) {
+      if (nowMs - _lastPassMs > 3800 + Math.random() * 4800) {
         _lastPassMs = nowMs;
-        /* Suara mobil/motor melintas berlawanan arah: wuuuush! */
-        mainNoise('pink', 0.65, 'bandpass', 540 + Math.random() * 220, 175, 1.3, 0.075 * lalu, 0, 0.18);
+        mainNoise('pink', 0.65, 'bandpass', 580 + Math.random() * 220, 175, 1.3, 0.095 * lalu, 0, 0.18);
       }
-      if (nowMs - _lastHornMs > 11000 + Math.random() * 14000) {
+      if (nowMs - _lastHornMs > 10000 + Math.random() * 13000) {
         _lastHornMs = nowMs;
-        /* Klakson lalu lintas jauh halus */
         var klTruk = Math.random() < 0.28;
         if (klTruk) {
-          mainNada(50, 0.38, 'sawtooth', 0.045 * lalu, 0, masterEfek);
-          mainNada(55, 0.38, 'sawtooth', 0.040 * lalu, 0, masterEfek);
+          mainNada(50, 0.38, 'sawtooth', 0.06 * lalu, 0, masterEfek);
+          mainNada(55, 0.38, 'sawtooth', 0.055 * lalu, 0, masterEfek);
         } else {
-          mainNada(69, 0.09, 'triangle', 0.045 * lalu, 0, masterEfek);
-          mainNada(73, 0.09, 'triangle', 0.040 * lalu, 0.13, masterEfek);
+          mainNada(69, 0.09, 'triangle', 0.065 * lalu, 0, masterEfek);
+          mainNada(73, 0.09, 'triangle', 0.06 * lalu, 0.13, masterEfek);
         }
       }
+    }
+    if (!diRumah && ramai >= 0.4 && nowMs - _lastChatterMs > 5200 + Math.random() * 6500) {
+      _lastChatterMs = nowMs;
+      /* Gelas/sendok kedai atau riuh orang sekitar */
+      mainNada(86 + Math.floor(Math.random() * 6), 0.06, 'sine', 0.045 * ramai, 0, masterEfek);
+      mainNada(91 + Math.floor(Math.random() * 5), 0.05, 'sine', 0.035 * ramai, 0.09, masterEfek);
     }
   }
 
@@ -728,22 +815,43 @@
       mainNada(52, 0.12, 'sawtooth', 0.14, 0, masterEfek);
       mainNada(48, 0.18, 'sawtooth', 0.14, 0.09, masterEfek);
     } else if (jenis === 'motor' || jenis === 'gas') {
-      /* Starter + tarikan gas mesin motor realistis */
+      /* Starter elektrik + tarikan gas mesin motor realistis ("cek-cek-BRUUM!") */
+      duckMusik(0.85);
       var tM = ctx.currentTime;
+      mainNoise('white', 0.09, 'bandpass', 2200, 1200, 2.2, 0.16, 0, 0.005);
+      mainNoise('brown', 0.55, 'bandpass', 210, 420, 1.5, 0.26, 0.06, 0.04);
       var oscM = ctx.createOscillator(), oscM2 = ctx.createOscillator(), flt = ctx.createBiquadFilter(), gM = ctx.createGain();
       oscM.type = 'sawtooth'; oscM2.type = 'triangle';
-      oscM.frequency.setValueAtTime(56, tM);
-      oscM.frequency.exponentialRampToValueAtTime(142, tM + 0.24);
-      oscM.frequency.exponentialRampToValueAtTime(92, tM + 0.56);
-      oscM2.frequency.setValueAtTime(112, tM);
-      oscM2.frequency.exponentialRampToValueAtTime(284, tM + 0.24);
-      oscM2.frequency.exponentialRampToValueAtTime(184, tM + 0.56);
-      flt.type = 'lowpass'; flt.frequency.setValueAtTime(420, tM);
-      gM.gain.setValueAtTime(0.001, tM);
-      gM.gain.linearRampToValueAtTime(0.24, tM + 0.06);
-      gM.gain.exponentialRampToValueAtTime(0.001, tM + 0.58);
+      oscM.frequency.setValueAtTime(52, tM + 0.05);
+      oscM.frequency.exponentialRampToValueAtTime(148, tM + 0.26);
+      oscM.frequency.exponentialRampToValueAtTime(86, tM + 0.62);
+      oscM2.frequency.setValueAtTime(104, tM + 0.05);
+      oscM2.frequency.exponentialRampToValueAtTime(296, tM + 0.26);
+      oscM2.frequency.exponentialRampToValueAtTime(172, tM + 0.62);
+      flt.type = 'lowpass'; flt.frequency.setValueAtTime(520, tM);
+      gM.gain.setValueAtTime(0.001, tM + 0.04);
+      gM.gain.linearRampToValueAtTime(0.28, tM + 0.10);
+      gM.gain.exponentialRampToValueAtTime(0.001, tM + 0.64);
       oscM.connect(flt); oscM2.connect(flt); flt.connect(gM); gM.connect(masterEfek);
-      oscM.start(tM); oscM2.start(tM); oscM.stop(tM + 0.6); oscM2.stop(tM + 0.6);
+      oscM.start(tM + 0.04); oscM2.start(tM + 0.04); oscM.stop(tM + 0.66); oscM2.stop(tM + 0.66);
+    } else if (jenis === 'kapal' || jenis === 'kapal_klakson') {
+      /* Suara klakson kapal laut berat ("TUUUUT!") + deburan ombak haluan */
+      duckMusik(1.8);
+      var tKp = ctx.currentTime;
+      [110, 146.8, 220].forEach(function (fk, idx) {
+        var oK = ctx.createOscillator(), fK = ctx.createBiquadFilter(), gK = ctx.createGain();
+        oK.type = idx === 0 ? 'sawtooth' : 'triangle';
+        oK.frequency.setValueAtTime(fk, tKp);
+        oK.frequency.linearRampToValueAtTime(fk * 0.98, tKp + 1.35);
+        fK.type = 'lowpass'; fK.frequency.value = 620;
+        gK.gain.setValueAtTime(0.001, tKp);
+        gK.gain.linearRampToValueAtTime(idx === 0 ? 0.22 : 0.13, tKp + 0.12);
+        gK.gain.setValueAtTime(idx === 0 ? 0.20 : 0.12, tKp + 1.05);
+        gK.gain.exponentialRampToValueAtTime(0.0008, tKp + 1.45);
+        oK.connect(fK); fK.connect(gK); gK.connect(masterEfek);
+        oK.start(tKp); oK.stop(tKp + 1.5);
+      });
+      mainNoise('brown', 1.2, 'lowpass', 380, 180, 0.9, 0.22, 0.05, 0.15);
     } else if (jenis === 'mobil_start') {
       /* Suara starter & deruman mesin mobil halus */
       var tC = ctx.currentTime;

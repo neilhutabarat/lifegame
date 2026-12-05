@@ -8269,7 +8269,7 @@
       else if (kpCmd === 'sib') rKp = window.KK_KAPAL.urusSyahbandar(S);
       else if (kpCmd === 'berlayar') {
         rKp = window.KK_KAPAL.mulaiBerlayar(S);
-        if (rKp && rKp.ok) { tutupLembar(); perbaruiAksi(); panelKapal(true); perbaruiHUD(true); simpan(); toast(rKp.teks, 4200); return; }
+        if (rKp && rKp.ok) { if (SUARA) SUARA.bunyi('kapal'); tutupLembar(); perbaruiAksi(); panelKapal(true); perbaruiHUD(true); simpan(); toast(rKp.teks, 4200); return; }
       }
       else if (kpCmd === 'tutupLaporan') {
         window.KK_KAPAL.tutupLaporanTrip(S);
@@ -13095,11 +13095,18 @@
         var motorIdA = S.motor ? String(S.motor.id || '') : '';
         var tipeMotor = (S.motor && S.motor.bbm === 'listrik') ? 'motorEv' : (/f1zr|satria120|rxking/i.test(motorIdA) ? 'motor2t' : 'motor4t');
         var tipeMobil = (S.mobil && S.mobil.bentuk === 'pikap') ? 'pikap' : 'mobil';
+        var kpTripF = (S.kapalExpress && S.kapalExpress.trip) ? S.kapalExpress.trip : null;
+        var kpBrdF = (S.kapalExpress && S.kapalExpress.standby && !kpTripF) ? S.kapalExpress.standby : null;
         if (S.transit && S.transit.kend !== 'kaki' && S.transit.kend !== 'kapal' && S.transit.kend !== 'pesawat') {
           kendAktif = true;
           kmhA = trnF ? (trnF.kmh || 42) : 42;
           kndA = (trnF && trnF.kondisi) || S.transit.medan || 'mulus';
           tipeK = S.transit.ke === 'distrib' ? 'truk' : S.transit.ke === 'bus' ? 'bus' : (S.transit.ekspedisi && S.transit.ekspedisi.kerja) ? 'pikap' : (S.transit.kend === 'mobil' ? tipeMobil : tipeMotor);
+        } else if (kpTripF && kpTripF.fase === 'berlayar') {
+          kendAktif = true;
+          kmhA = 46;
+          kndA = 'mulus';
+          tipeK = 'kapal';
         } else if (trvF && trvF.status !== 'kapal') {
           kendAktif = true;
           kmhA = trvF.status === 'jalan' ? (trvF.kmh || 50) : 0; /* standby di pool = 0 km/h */
@@ -13107,7 +13114,7 @@
           tipeK = tipeMobil;
         } else if (ojkF) {
           kendAktif = true;
-          kmhA = ojkF.status === 'tunggu' ? 0 : (ojkF.kmh || 38); /* standby menunggu order = 0 km/h */
+          kmhA = (ojkF.status === 'standby' || ojkF.status === 'tunggu') ? 0 : (ojkF.kmh || 38); /* standby menunggu order = 0 km/h */
           kndA = ojkF.kondisi || 'mulus';
           tipeK = ojkF.mode === 'mobil' ? tipeMobil : tipeMotor;
         }
@@ -13133,9 +13140,12 @@
           var jamM = (S.menit || 600) % 1440;
           var jamRamai = (jamM >= 420 && jamM <= 1260) ? 1.0 : 0.35;
           var tierA = HIDUP ? HIDUP.tierWilayah(S) : 'kota';
-          var laluA = diRumahA ? (tierA === 'kota' ? 0.25 : 0.08) : (tierA === 'kota' ? 0.85 : tierA === 'kecamatan' ? 0.55 : 0.25) * jamRamai;
-          var anginA = (lvlHjA >= 2 ? 0.85 : lvlHjA === 1 ? 0.42 : (cwA && cwA.mendung > 0.5 ? 0.28 : 0.05)) + (kendAktif && kmhA > 50 ? Math.min(0.65, (kmhA - 45) / 80) : 0);
-          SUARA.lingkunganUpdate({ hujan: jedaAu ? 0 : lvlHjA, diRumah: diRumahA, angin: jedaAu ? 0 : Math.min(1, anginA), laluLintas: jedaAu ? 0 : laluA });
+          var diLautA = !!(kpTripF && kpTripF.fase === 'berlayar');
+          var lautA = diLautA ? 1.0 : kpBrdF ? 0.55 : 0;
+          var laluA = diLautA ? 0 : diRumahA ? (tierA === 'kota' ? 0.25 : 0.08) : (tierA === 'kota' ? 0.85 : tierA === 'kecamatan' ? 0.55 : 0.25) * jamRamai;
+          var ramaiA = diLautA ? 0.25 : diRumahA ? 0.05 : ((S.fase === 'buka' && !S.tutupSementara ? 0.65 : 0.30) + (kpBrdF ? 0.45 : 0)) * jamRamai;
+          var anginA = (lvlHjA >= 2 ? 0.85 : lvlHjA === 1 ? 0.42 : (cwA && cwA.mendung > 0.5 ? 0.28 : 0.05)) + (kendAktif && kmhA > 50 ? Math.min(0.65, (kmhA - 45) / 80) : 0) + (diLautA ? 0.35 : 0);
+          SUARA.lingkunganUpdate({ hujan: jedaAu ? 0 : lvlHjA, diRumah: diRumahA, angin: jedaAu ? 0 : Math.min(1, anginA), laluLintas: jedaAu ? 0 : laluA, keramaian: jedaAu ? 0 : Math.min(1, ramaiA), laut: jedaAu ? 0 : lautA });
         }
       }
       if (!lembar && !document.hidden) {
