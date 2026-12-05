@@ -1460,9 +1460,12 @@
     { id: 'chat', nama: function () { return 'Chat & Meet'; }, warna: function () { return '#25d366'; },
       ikon: function () { return svgIkon('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8A2.5 2.5 0 0 1 17.5 16H9l-5 4v-4.5z"/><path d="M8 8.5h8M8 12h5"/>'); },
       badge: function () { return (S.real && S.real.utangTeman && S.real.utangTeman.some(function (u) { return u.status === 'minta'; })) ? 'WA' : 'Meet'; } },
-    { id: 'teman', nama: function () { return 'Teman'; }, warna: function () { return '#3f8fd9'; },
+    { id: 'teman', nama: function () { return 'Kontak'; }, warna: function () { return '#3f8fd9'; },
       ikon: function () { return svgIkon('<circle cx="8" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M2.5 19c0-3.2 2.4-5.2 5.5-5.2s5.5 2 5.5 5.2M14 14.2c3 0 7 1.4 7 4.8"/>'); },
-      badge: function () { var n = (S.teman && S.teman.length) || 0; return S.popupSelingkuh ? '!' : (n ? String(n) : ''); } },
+      badge: function () {
+        var tmL = S.teman || [], klL = (S.keluarga || []).filter(function (k) { return k && !tmL.some(function (t) { return (k.temanId && t.id === k.temanId) || (t.nama && k.nama && String(t.nama).toLowerCase() === String(k.nama).toLowerCase() && t.gender === k.gender); }); });
+        var n = tmL.length + klL.length; return S.popupSelingkuh ? '!' : (n ? String(n) : '');
+      } },
     { id: 'keluarga', nama: function () { return 'Keluarga'; }, warna: function () { return '#e91e63'; },
       ikon: function () { return svgIkon('<circle cx="9" cy="7" r="3"/><circle cx="16.5" cy="9.5" r="2.3"/><path d="M3.5 19c0-3 2.5-5.2 5.5-5.2s5.5 2.2 5.5 5.2"/><path d="M14 19c0-2.1 1.5-3.8 3.5-3.8S21 16.9 21 19"/>'); },
       badge: function () { return (S.bulanTanpaNafkah || 0) > 0 ? '!' : ((S.diri.hb || 0) >= 85 && DIRI.pasanganAktif(S) ? 'HB' : (S.keluarga && S.keluarga.length ? String(S.keluarga.length) : '')); } },
@@ -4204,11 +4207,35 @@
   }
   function layarTeman() {
     (S.undanganNpc || []).forEach(function (u) { u.dibuka = true; });
-    var daftar = TEMAN.siap(S), flt = app.tmFilter || 'semua';
+    var daftarTeman = TEMAN.siap(S), flt = app.tmFilter || 'semua';
+    var peranKelLabel = { istri: '💍 Istri', suami: '💍 Suami', pasangan: '❤️ Pasangan', serumah: '🏠 Serumah', anak: '👶 Anak', adik: '👧 Adik', kakak: '👦 Kakak', ortu: '👵 Orang Tua', ayah: '👨 Ayah', ibu: '👩 Ibu', mertua: '👪 Mertua', ipar: '👪 Ipar' };
+    var kelKontak = (S.keluarga || []).filter(function (k) {
+      if (!k || !k.nama) return false;
+      return !daftarTeman.some(function (t) {
+        return t && ((k.temanId && t.id === k.temanId) || (String(t.nama || '').toLowerCase() === String(k.nama || '').toLowerCase() && t.gender === k.gender));
+      });
+    }).map(function (k) {
+      var prK = String(k.peran || 'keluarga').toLowerCase();
+      return {
+        id: 'kel_' + k.id,
+        kelId: k.id,
+        isKeluarga: true,
+        isPasangan: !!(DIRI && (DIRI.adalahPasangan(k) || DIRI.adalahSerumah(k))),
+        nama: k.nama,
+        gender: k.gender || 'cewek',
+        tglLahir: k.tglLahir || '1997-01-01',
+        hubungan: k.bahagia != null ? k.bahagia : 80,
+        kerja: peranKelLabel[prK] || ('👪 ' + (k.peran || 'Keluarga')),
+        peran: prK,
+        tampilan: k.tampilan || null,
+        menikah: prK === 'istri' || prK === 'suami'
+      };
+    });
+    var daftar = kelKontak.concat(daftarTeman);
     var kdm = (S.kesehatan && S.kesehatan.kondom) || 0, gPem = (S.profil && S.profil.gender) || 'cowok';
     var jmlCwk = daftar.filter(function (x) { return x.gender === 'cewek'; }).length;
     var jmlCwk2 = daftar.filter(function (x) { return x.gender === 'cowok'; }).length;
-    var jmlPac = daftar.filter(function (x) { return !!x.pacarId || x.peran === 'pacar'; }).length;
+    var jmlPac = daftar.filter(function (x) { return !!x.pacarId || x.peran === 'pacar' || x.isPasangan; }).length;
 
     /* Tampilan detail karakter teman saat kartu grid di-tap */
     if (app.temanDetailId) {
@@ -4435,16 +4462,17 @@
         : '<div style="margin-bottom:6px"><small>Sewa pengawal pribadi untuk menghalau penguntit/stalker secara otomatis:</small><div class="chip-baris" style="margin-top:5px;gap:6px"><button type="button" class="chip-tombol pilih" data-aksi="aturBodyguard:reguler">🕶️ Reguler (Rp300rb/hr)</button><button type="button" class="chip-tombol" style="background:#1e293b;color:#fff" data-aksi="aturBodyguard:vip">🛡️ VIP 24 Jam (Rp750rb/hr)</button></div></div>') +
       '<div style="padding-top:6px;border-top:1px dashed rgba(0,0,0,.1)">🗣️ Tingkat Gosip / Kecurigaan Pasangan: <b>' + skorGsp + '%</b> · 🚫 Penguntit Diblokir: <b>' + jmlBlok + '</b></div>' +
       '</div></details>';
-    var html = kepalaApp('Teman', daftar.length + ' kontak (' + jmlCwk + ' cewek · ' + jmlCwk2 + ' cowok)') + pesanApp() + godaHtml +
-      '<div class="subapk-banner"><div><b>🤝 Tambah Teman Lewat APK Meet</b><small>Teman baru ditemukan & ditambahkan lewat aplikasi Meet di menu Chat.</small></div>' +
+    var html = kepalaApp('Kontak', daftar.length + ' kontak (' + jmlCwk + ' cewek · ' + jmlCwk2 + ' cowok)') + pesanApp() + godaHtml +
+      '<div class="subapk-banner"><div><b>🤝 Tambah Kontak Lewat APK Meet</b><small>Kenalan baru ditambahkan ke Kontak lewat aplikasi Meet di menu Chat.</small></div>' +
       '<button type="button" class="chip-tombol pilih" data-aksi="bukaChatSub:meet">Buka Meet ›</button></div>';
     var KP_T = window.KK_KAPAL;
     var smpList = (KP_T && KP_T.daftarSimpanan) ? KP_T.daftarSimpanan(S) : (S.kapalExpress && S.kapalExpress.simpanan ? [S.kapalExpress.simpanan] : []);
     var tabTemanList = [
       ['semua', 'Semua (' + daftar.length + ')'],
+      ['keluarga', '👪 Keluarga (' + kelKontak.length + ')'],
       ['cewek', 'Cewek (' + jmlCwk + ')'],
       ['cowok', 'Cowok (' + jmlCwk2 + ')'],
-      ['pacaran', '💑 Pacaran (' + jmlPac + ')'],
+      ['pacaran', '💑 Pasangan/Pacar (' + jmlPac + ')'],
       ['jomblo', 'Lajang'],
       ['simpanan', '💋 Simpanan' + (smpList.length ? ' (' + smpList.length + ')' : '')]
     ];
@@ -4524,10 +4552,11 @@
     }
     var cariQ = String(app.tmCari || '').trim().toLowerCase();
     var tampilDaftar = daftar.filter(function (x) {
+      if (flt === 'keluarga' && !x.isKeluarga) return false;
       if (flt === 'cewek' && x.gender !== 'cewek') return false;
       if (flt === 'cowok' && x.gender !== 'cowok') return false;
-      if (flt === 'pacaran' && !x.pacarId && x.peran !== 'pacar') return false;
-      if (flt === 'jomblo' && (x.pacarId || x.peran === 'pacar')) return false;
+      if (flt === 'pacaran' && !x.pacarId && x.peran !== 'pacar' && !x.isPasangan) return false;
+      if (flt === 'jomblo' && (x.pacarId || x.peran === 'pacar' || x.isPasangan || x.menikah)) return false;
       if (cariQ) {
         var hay = (x.nama + ' ' + (x.kerja || '') + ' ' + (x.pacarNama || '') + ' ' + String(x.tglLahir || '')).toLowerCase();
         if (hay.indexOf(cariQ) < 0) return false;
@@ -4536,14 +4565,15 @@
     });
     html += '<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="in-tm-cari" class="input-teks" type="text" maxlength="24" style="margin:0;flex:1;padding:8px 10px" placeholder="Cari nama, profesi, tahun..." value="' + esc(app.tmCari || '') + '"><button type="button" class="chip-tombol pilih" data-aksi="tmCari:1">🔍</button>' + (cariQ ? '<button type="button" class="chip-tombol" data-aksi="tmCari:reset">✕</button>' : '') + '</div>' +
       catStrip('tmFilter', tabTemanList, flt) +
-      '<div class="chip-baris" style="margin-bottom:6px">' + (app.tmKelola ? '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="tmHapusBanyak:1"' + ((app.tmPilih || []).length ? '' : ' disabled') + '>🗑️ Hapus terpilih (' + (app.tmPilih || []).length + ')</button><button type="button" class="chip-tombol" data-aksi="tmKelola:1">Batal</button>' : '<button type="button" class="chip-tombol" data-aksi="tmKelola:1">☑️ Pilih teman untuk dihapus</button>') + '</div>' +
+      '<div class="chip-baris" style="margin-bottom:6px">' + (app.tmKelola ? '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="tmHapusBanyak:1"' + ((app.tmPilih || []).length ? '' : ' disabled') + '>🗑️ Hapus terpilih (' + (app.tmPilih || []).length + ')</button><button type="button" class="chip-tombol" data-aksi="tmKelola:1">Batal</button>' : '<button type="button" class="chip-tombol" data-aksi="tmKelola:1">☑️ Pilih kontak untuk dihapus</button>') + '</div>' +
       '<div class="grid-2">' + tampilDaftar.map(function (x) {
         var usia = KAL.usia(S.hari, x.tglLahir), hub = Math.round(x.hubungan || 0);
-        var stTag = x.peran === 'pacar' ? '❤️ Pacarmu' : (x.menikah || x.menikahDenganId) ? '💍 Menikah' : x.pacarId ? (x.livingTogetherNpc ? '🏠 Serumah' : '💑 Pacaran') : TEMAN.PERAN[x.peran]; /* P307: status kartu sama dengan detail */
-        var clsTag = x.peran === 'pacar' ? 'promo' : hub >= 70 ? 'milik' : '';
-        var dipilihTm = app.tmKelola && (app.tmPilih || []).indexOf(x.id) >= 0;
-        return '<button type="button" class="kartu-item kartu-teman" data-aksi="' + (app.tmKelola ? 'tmPilih:' + x.id : 'bukaTeman:' + x.id) + '"' + (dipilihTm ? ' style="outline:3px solid #dc2626"' : '') + '>' +
-          (app.tmKelola ? '<small style="font-weight:800;color:' + (dipilihTm ? '#dc2626' : '#64748b') + '">' + (dipilihTm ? '☑ Dipilih' : '☐ Pilih') + '</small>' : '') +
+        var stTag = x.isKeluarga ? x.kerja : (x.peran === 'pacar' ? '❤️ Pacarmu' : (x.menikah || x.menikahDenganId) ? '💍 Menikah' : x.pacarId ? (x.livingTogetherNpc ? '🏠 Serumah' : '💑 Pacaran') : TEMAN.PERAN[x.peran]); /* P307: status kartu sama dengan detail */
+        var clsTag = (x.peran === 'pacar' || x.isPasangan) ? 'promo' : (hub >= 70 || x.isKeluarga) ? 'milik' : '';
+        var dipilihTm = !x.isKeluarga && app.tmKelola && (app.tmPilih || []).indexOf(x.id) >= 0;
+        var aksiCard = x.isKeluarga ? ('bukaKontakKel:' + x.kelId) : (app.tmKelola ? 'tmPilih:' + x.id : 'bukaTeman:' + x.id);
+        return '<button type="button" class="kartu-item kartu-teman" data-aksi="' + aksiCard + '"' + (dipilihTm ? ' style="outline:3px solid #dc2626"' : '') + '>' +
+          (app.tmKelola && !x.isKeluarga ? '<small style="font-weight:800;color:' + (dipilihTm ? '#dc2626' : '#64748b') + '">' + (dipilihTm ? '☑ Dipilih' : '☐ Pilih') + '</small>' : '') +
           '<div class="kt-head">' + fotoWajah(x.gender === 'cowok' ? 'char-pemain' : 'char-istri', 42, 'rgba(31,138,128,.4)', x.nama, x.gender, usia, x.peran, x.tampilan) +
           '<div class="kt-info"><b>' + esc(x.nama) + '</b><small>' + usia + ' thn · ' + esc(x.kerja || (x.gender === 'cowok' ? 'Cowok' : 'Cewek')) + '</small></div></div>' +
           '<div><div class="ki-top" style="margin-top:2px"><span class="ki-tag ' + clsTag + '">' + esc(stTag) + '</span><span style="font-size:10.5px;font-weight:800;color:var(--kontainer-tua)">' + hub + '%</span></div>' +
@@ -7831,6 +7861,7 @@
     else if (nama === 'tarikQrisSupir') { var rtq = TRAVEL.tarikQrisSupir(S, nilai); hasilAksi(rtq && rtq.ok ? true : rtq, rtq && rtq.teks); }
     else if (nama === 'temanTab') { app.temanTab = nilai; app.temanDetailId = null; app.pesan = ''; }
     else if (nama === 'bukaTeman') { app.temanDetailId = nilai; app.pesan = ''; }
+    else if (nama === 'bukaKontakKel') { app.pesan = ''; return bukaHP('keluarga'); }
     else if (nama === 'tutupTeman') { app.temanDetailId = null; app.pesan = ''; }
     else if (nama === 'tmFilter') { app.tmFilter = nilai; app.pesan = ''; }
     else if (nama === 'kapalTab') { app.kapalTab = nilai; app.pesan = ''; }
