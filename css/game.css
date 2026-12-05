@@ -1264,3 +1264,10 @@ html, body { overflow-x: hidden; max-width: 100%; }
 .hp-app i { width: 48px !important; height: 48px !important; border-radius: 15px !important; }
 .grid-nominal { gap: 5px !important; }
 .grid-nominal .chip-tombol { padding: 5px 6px !important; font-size: 11px !important; }
+
+/* 5. Hemat baterai: blur latar (backdrop-filter) di atas kanvas animasi dimatikan, kaca sudah hampir buram sehingga tampilan tetap sama */
+*, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.kartu-hud, .nav-btn, .dok-diri, .dok.dok-utama { will-change: auto; }
+.lembar { background: rgba(10, 16, 24, .5) !important; }
+.ojek-kartu, .trip-hud { background: rgba(14, 18, 24, .92); }
+@media (hover: none) { .kartu-item, .ewallet-card { transition: none !important; } }

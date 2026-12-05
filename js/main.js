@@ -1361,7 +1361,7 @@
       '<div class="grid-2" style="margin-top:6px"><button type="button" class="chip-tombol" style="padding:8px 10px;font-weight:800" data-ke-portal="1">🏠 Portal Utama</button>' +
       '<button type="button" class="chip-tombol pilih" style="padding:8px 10px;font-weight:800" data-aksi="bukaRedeem:1">🎁 Kode Redeem</button></div>' +
       '<h3 class="subjudul">Tampilan & Panduan</h3>' +
-      '<div class="atur-baris"><div><b>⚡ Mode Performa Layar</b><span>Auto mengikuti layar 120Hz/90Hz agar animasi super mulus</span></div><div><button type="button" class="chip-tombol' + (S.fpsMode !== '60' ? ' pilih' : '') + '" data-fps="toggle">' + (S.fpsMode === '60' ? 'Hemat 60Hz' : 'Auto 120Hz') + '</button></div></div>' +
+      '<div class="atur-baris"><div><b>⚡ Mode Performa Layar</b><span>Adaptif hemat baterai & suhu (60fps saat bergerak, 30fps saat diam)</span></div><div><button type="button" class="chip-tombol' + (S.fpsMode !== '60' ? ' pilih' : '') + '" data-fps="toggle">' + (S.fpsMode === '60' ? '60Hz Tetap' : 'Adaptif Hemat') + '</button></div></div>' +
       '<div class="atur-baris"><div><b>📖 Panduan Permainan</b><span>Lihat kembali tutorial dasar cara bermain</span></div><div><button type="button" class="chip-tombol" data-tut="0">Buka Tutorial</button></div></div>' +
       '<h3 class="subjudul">Suara & lagu tema</h3>' +
       '<div class="atur-baris"><div><b>Lagu tema orisinal</b><span>Pagi, siang, dan malam beda suasana</span></div><div><button type="button" class="chip-tombol' + (mOn ? ' pilih' : '') + '" data-suara="musik">' + (mOn ? 'Nyala' : 'Mati') + '</button></div></div>' +
@@ -13184,7 +13184,17 @@
 
   /* ---------- putaran waktu (Native 120Hz+ rAF / Opsional Hemat 60Hz) ---------- */
   function putar(t) {
-    if (S && S.fpsMode === '60' && tPrev && (t - tPrev) < 15.5) { requestAnimationFrame(putar); return; }
+    /* Hemat baterai: batasi frame adaptif (aktif bergerak ≤60fps, adegan diam/di dalam ruangan ≤30fps). Waktu game memakai dt nyata sehingga kecepatan tidak berubah. */
+    if (tPrev) {
+      var selangFrame = 14.5;
+      if (document.hidden) selangFrame = 250;
+      else if (!S || layar !== 'main') selangFrame = 28;
+      else if (S.fpsMode !== '60') {
+        var adegDiam = S.diri && S.diri.posisi === 'kos' && !S.hbRun && !S.transit && !S.kerjaRun && !S.aktAnim && !S.tidurAnim && !S.dekorasiAcara && !pindahAnim;
+        if (adegDiam) selangFrame = 28;
+      }
+      if ((t - tPrev) < selangFrame) { requestAnimationFrame(putar); return; }
+    }
     var dt = tPrev ? Math.min(250, Math.max(0, t - tPrev)) : 16; tPrev = t;
     try {
     var main = layar === 'main' && S;
@@ -13975,7 +13985,7 @@
       }
       if ((b = e.target.closest('[data-fps]'))) {
         S.fpsMode = S.fpsMode === '60' ? 'auto' : '60'; simpan();
-        toast(S.fpsMode === '60' ? '⚡ Mode Hemat 60Hz aktif.' : '⚡ Mode Auto 120Hz aktif (mengikuti refresh rate layar).', 2000);
+        toast(S.fpsMode === '60' ? '⚡ Mode 60Hz tetap aktif.' : '⚡ Mode Adaptif Hemat aktif (baterai awet & HP tidak panas).', 2000);
         var gf = $('lembar-isi').scrollTop; bukaAtur(); $('lembar-isi').scrollTop = gf; return;
       }
       if ((b = e.target.closest('[data-suara]'))) {
