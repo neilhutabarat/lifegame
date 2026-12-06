@@ -1782,12 +1782,78 @@
     }
     return S.butterfly;
   }
+  function migrasiHbP378(S) {
+    if (!S || S._p378HbMigrasi) return;
+    S._p378HbMigrasi = true;
+    var nmPem = S.namaPemain || 'Suami';
+    var pasanganSah = (S.keluarga || []).filter(function (kl) { return kl && adalahPasangan(kl); });
+    var sahMap = {};
+    pasanganSah.forEach(function (kl) { sahMap[kl.id] = kl; sahMap[kl.nama] = kl; });
+    /* P378: Bersihkan riwayat HB istri Neil dari orang lain & pindahkan totalnya hanya ke pemain */
+    pasanganSah.forEach(function (kl) {
+      if (!/neil/i.test(kl.nama || '')) return;
+      var rwK = kl.riwayatHb;
+      var pindahJml = 0;
+      if (rwK && Array.isArray(rwK.daftar)) {
+        var milikPem = null;
+        rwK.daftar.forEach(function (d) {
+          if (!d) return;
+          if (d.id === 'pemain' || d.nama === nmPem) milikPem = d;
+          else pindahJml += (d.jml || 1);
+        });
+        if (milikPem) {
+          milikPem.jml = (milikPem.jml || 0) + pindahJml;
+          milikPem.nama = nmPem;
+          rwK.daftar = [milikPem];
+        } else if (pindahJml > 0 || (rwK.total || 0) > 0) {
+          var totN = Math.max(pindahJml, rwK.total || 0);
+          rwK.daftar = totN > 0 ? [{ id: 'pemain', nama: nmPem, jml: totN, terakhir: S.hari || 0 }] : [];
+          rwK.total = totN;
+        } else {
+          rwK.daftar = [];
+        }
+      }
+      if (kl.selingkuhDiam) kl.selingkuhDiam = [];
+      if (kl.ldr && kl.ldr.riwayatPendampingHb) kl.ldr.riwayatPendampingHb = [];
+      if (S.selingkuhan) {
+        Object.keys(S.selingkuhan).forEach(function (kS) {
+          if (S.selingkuhan[kS] && /neil/i.test(S.selingkuhan[kS].pasNama || '')) delete S.selingkuhan[kS];
+        });
+      }
+    });
+    /* P378: Reset riwayat HB pemain hanya kepada istri sah saat ini agar bisa mulai HB dgn org lain lagi */
+    if (S.riwayatHb) {
+      var daftarBaru = [];
+      var totalBaru = 0;
+      pasanganSah.forEach(function (kl) {
+        var eks = (S.riwayatHb.daftar || []).filter(function (d) { return d && (d.id === kl.id || d.nama === kl.nama); })[0];
+        var jmlK = (eks && eks.jml) || 0;
+        if (/neil/i.test(kl.nama || '') && kl.riwayatHb && kl.riwayatHb.total) {
+          jmlK = Math.max(jmlK, kl.riwayatHb.total);
+        }
+        if (jmlK > 0) {
+          totalBaru += jmlK;
+          daftarBaru.push({
+            id: kl.id, nama: kl.nama, gender: kl.gender || 'cewek',
+            usia: (eks && eks.usia) || 24, tampilan: kl.tampilan || (eks && eks.tampilan) || null,
+            jumlah: jmlK, terakhirHari: (eks && eks.terakhirHari) || S.hari || 0,
+            sumber: 'hubungan', sikapPasca: (eks && eks.sikapPasca) || 'mesra'
+          });
+        }
+      });
+      S.riwayatHb.daftar = daftarBaru;
+      S.riwayatHb.total = totalBaru;
+      S.riwayatHb.michatDaftar = [];
+      S.riwayatHb.michatTotal = 0;
+    }
+  }
   function siapkanRiwayatHb(S) {
     if (!S) return { total: 0, daftar: [], michatTotal: 0, michatDaftar: [] };
     if (!S.riwayatHb) S.riwayatHb = { total: 0, daftar: [], michatTotal: 0, michatDaftar: [] };
     if (!Array.isArray(S.riwayatHb.daftar)) S.riwayatHb.daftar = [];
     if (!Array.isArray(S.riwayatHb.michatDaftar)) S.riwayatHb.michatDaftar = [];
     if (typeof S.riwayatHb.michatTotal !== 'number') S.riwayatHb.michatTotal = 0;
+    migrasiHbP378(S);
     return S.riwayatHb;
   }
   function catatRiwayatHb(S, partner, opsi) {
@@ -6786,11 +6852,18 @@
       if (!kl || !adalahPasangan(kl)) return;
       var sedangLdr = !!(kl.ldr && kl.ldr.aktif) || (kabDi(S) !== kotaSkrg);
 
-      /* 1. P288: Jika Bar HB istri/pasangan penuh (>=95%), berkurang 5-10% tiap hari dgn notifikasi me time sendiri */
+      /* 1. P288 + P378: Jika Bar HB istri/pasangan penuh (>=95%), VCS dengan pemain (-20%) atau masturbasi sendiri */
       if ((kl.hb || 0) >= 95) {
-        var kurHb = 5 + Math.floor(Math.random() * 6); /* 5% - 10% */
-        kl.hb = Math.max(51, Math.round((kl.hb || 100) - kurHb));
-        kabar.push('🌙 ' + kl.nama + ' sedang me time sendiri di kamar untuk meredakan rindu (Bar HB −' + kurHb + '% → ' + kl.hb + '%).');
+        if ((kl.hubungan || 70) >= 50 && Math.random() < 0.65) {
+          kl.hb = Math.max(0, Math.round((kl.hb || 100) - 20));
+          if (S.diri) S.diri.hb = Math.max(0, Math.round((S.diri.hb || 0) - 10));
+          kl.hubungan = Math.min(100, (kl.hubungan || 70) + 1);
+          kabar.push('📹💕 ' + kl.nama + ' mengajakmu VCS untuk melepas rindu! (Bar HB ' + kl.nama + ' −20% → ' + kl.hb + '%).');
+        } else {
+          var kurHb = 8 + Math.floor(Math.random() * 8); /* 8% - 15% */
+          kl.hb = Math.max(51, Math.round((kl.hb || 100) - kurHb));
+          kabar.push('🌙 ' + kl.nama + ' masturbasi sendiri di kamar untuk meredakan rindu (Bar HB −' + kurHb + '% → ' + kl.hb + '%).');
+        }
       }
 
       /* 1b. P289 (Poin 11): Kontrak kerja istri (gaji bulanan tgl 1, selesai kontrak, & peluang istri mengusulkan pekerjaan baru sendiri!) */
@@ -6833,9 +6906,10 @@
       if (daftarTemanSerumah.length && (sedangLdr || (S.diri && S.diri.posisi !== 'kos'))) {
         for (var di = 0; di < daftarTemanSerumah.length; di++) {
           var tmS = daftarTemanSerumah[di];
-          var hbPas = kl.hb || 55, hbTm = tmS.obj.hb || 30;
-          if (hbPas >= 85 || hbTm >= 85) {
-            if (Math.random() < 0.80) {
+          var hbPas = kl.hb || 55, hbTm = tmS.obj.hb || 30, hubPas = kl.hubungan || 70;
+          var lamaHbS = nBaru - ((kl.ldr && kl.ldr.hariHbTerakhir) || kl.hariHbTerakhir || nBaru);
+          var peluangSlg = hubPas < 50 ? 0.18 : lamaHbS >= 10 ? 0.15 : 0.03;
+          if ((hbPas >= 85 || (hubPas < 50 && hbPas >= 75)) && Math.random() < peluangSlg) {
               /* P316: Berjalan DIAM-DIAM tanpa notif ketahuan! Murni kebutuhan biologis — tambah riwayat HB & turunkan bar HB */
               kl.hb = kl.peran === 'istri' ? 28 : 10;
               tmS.obj.hb = 10;
@@ -6859,14 +6933,10 @@
               }
               break;
             }
-          }
         }
       }
 
-      if (!kl.ldr || !kl.ldr.aktif) return;
-
-      /* 3. Menyusul tiba */
-      if (kl.ldr.menyusulSampai && nBaru >= kl.ldr.menyusulSampai) {
+      if (kl.ldr && kl.ldr.aktif && kl.ldr.menyusulSampai && nBaru >= kl.ldr.menyusulSampai) {
         var dariK = kl.ldr.kotaNama || 'kota asal';
         kl.ldr = null;
         kl.bahagia = Math.min(100, (kl.bahagia || 70) + 18);
@@ -6875,14 +6945,17 @@
         return;
       }
 
-      /* 4. P288 + P316: LDR lama tanpa HB -> pasangan bisa HB diam-diam karena kebutuhan biologis (TANPA notif ketahuan!) */
-      var hariHbAkhir = kl.ldr.hariHbTerakhir || kl.ldr.sejakHari || nBaru;
+      /* 4. P288 + P316 + P378: Jika hubungan < 50%, terlalu lama tidak HB (>= 10 hr), atau khilaf random -> bisa tergoda HB dgn org lain */
+      var hariHbAkhir = (kl.ldr && kl.ldr.hariHbTerakhir) || kl.hariHbTerakhir || (kl.ldr && kl.ldr.sejakHari) || nBaru;
       var lamaTanpaHb = nBaru - hariHbAkhir;
-      if (lamaTanpaHb >= 21 && (kl.hb || 0) >= 85 && Math.random() < 0.35) {
+      var hubP = kl.hubungan || 70;
+      var peluangLuar = hubP < 50 ? 0.18 : lamaTanpaHb >= 10 ? 0.15 : 0.03;
+      if ((kl.hb || 0) >= 85 && (sedangLdr || hubP < 50 || (S.diri && S.diri.posisi !== 'kos')) && Math.random() < peluangLuar) {
         var nmSlg = kl.gender === 'cewek' ? namaLawanL[Math.floor(Math.random() * namaLawanL.length)] : namaLawanP[Math.floor(Math.random() * namaLawanP.length)];
         kl.hb = kl.peran === 'istri' ? 28 : 10;
         kl.pernahHb = (kl.pernahHb || 0) + 1;
-        kl.ldr.hariHbTerakhir = nBaru;
+        kl.hariHbTerakhir = nBaru;
+        if (kl.ldr) kl.ldr.hariHbTerakhir = nBaru;
         if (g.KK_TEMAN && g.KK_TEMAN.catatRiwayatHbNpc) {
           g.KK_TEMAN.catatRiwayatHbNpc(kl, 'asing_' + nmSlg.toLowerCase().replace(/\s+/g, '_'), nmSlg, nBaru);
         } else {
@@ -6893,9 +6966,11 @@
           else kl.riwayatHb.daftar.unshift({ id: nmSlg, nama: nmSlg, jml: 1, terakhir: nBaru });
         }
         kl.selingkuhDiam = kl.selingkuhDiam || [];
-        kl.selingkuhDiam.unshift({ hari: nBaru, dengan: nmSlg, peran: 'Kenalan Luar', alasan: 'Kebutuhan biologis saat LDR ' + lamaTanpaHb + ' hari' });
+        kl.selingkuhDiam.unshift({ hari: nBaru, dengan: nmSlg, peran: 'Kenalan Luar', alasan: hubP < 50 ? 'Hubungan renggang (<50%)' : lamaTanpaHb >= 10 ? ('Lama tanpa HB (' + lamaTanpaHb + ' hr)') : 'Khilaf sesaat' });
         if (kl.selingkuhDiam.length > 20) kl.selingkuhDiam.length = 20;
       }
+
+      if (!kl.ldr || !kl.ldr.aktif) return;
 
       /* 5. Biaya kos bulanan (0 jika tinggal di rumah sendiri!) */
       if (tglB.d === 1 && !kl.ldr.rumahTetap && (kl.ldr.biayaKosBln || 0) > 0) {

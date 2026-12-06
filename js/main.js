@@ -8982,7 +8982,18 @@
       return;
     }
     if (T.ke === 'angkutan') { S.diri.posisi = 'kedai'; simpan(); perbaruiAksi(); perbaruiHUD(true); toast(T.ket, 3600); return; }
-    if (T.ke === 'peta' && window.KK_EKSPEDISI) window.KK_EKSPEDISI.cekTibaRumah(S, T);
+    if (T.ke === 'peta') {
+      if (T.tujuanTitik && T.tujuanTitik.kabId) {
+        if (T.kend === 'mobil') {
+          if (S.mobil) S.mobil.kotaLokasi = T.tujuanTitik.kabId;
+          if (S.armadaMobil && S.armadaMobil[S.mobilAktif || 0]) S.armadaMobil[S.mobilAktif || 0].kotaLokasi = T.tujuanTitik.kabId;
+        } else if (T.kend === 'motor') {
+          if (S.motor) S.motor.kotaLokasi = T.tujuanTitik.kabId;
+          if (S.armadaMotor && S.armadaMotor[S.motorAktif || 0]) S.armadaMotor[S.motorAktif || 0].kotaLokasi = T.tujuanTitik.kabId;
+        }
+      }
+      if (window.KK_EKSPEDISI) window.KK_EKSPEDISI.cekTibaRumah(S, T);
+    }
     if (T.pindahWilayah && T.tujuanTitik) {
       var tt = T.tujuanTitik;
       var rpDom = (HIDUP && HIDUP.pindahDomisili) ? HIDUP.pindahDomisili(S, tt.kabId, tt.kecId, { bawaMobil: T.bawaMobil, bawaMotor: T.bawaMotor }) : null;
@@ -9917,8 +9928,8 @@
     if (S.travel && S.travel.aktif) return toast('Selesaikan Travel dulu sebelum narik ' + (md === 'pikap' ? 'Pick Up.' : md === 'mobil' ? 'GoCar / GrabCar.' : 'ojol.'), 2200);
     /* P324: Cek kendaraan di KOTA TERKINI (mis. di Bali/Pontianak) — dilarang pakai kendaraan domisili & dilarang teleport balik ke domisili! */
     var stTglN = (window.KK_KAPAL && window.KK_KAPAL.statusTinggal) ? window.KK_KAPAL.statusTinggal(S) : null;
-    var kotaAktN = (stTglN && stTglN.kabId) ? stTglN.kabId : S.kota;
-    var nmKotaAktN = (stTglN && stTglN.kota) ? stTglN.kota : ((RUTE && RUTE.nama) ? RUTE.nama(kotaAktN) : 'kota ini');
+    var kotaAktN = kotaAktifSekarang();
+    var nmKotaAktN = (RUTE && RUTE.nama) ? RUTE.nama(kotaAktN) : ((stTglN && stTglN.kota) || 'kota ini');
     var nmKotaDomN = (RUTE && RUTE.nama) ? RUTE.nama(S.kota) : 'domisili';
     if (md === 'pikap') {
       var pkDiSini = (S.armadaMobil || (S.mobil ? [S.mobil] : [])).filter(function (x) { return x && x.bentuk === 'pikap' && (x.kotaLokasi || S.kota) === kotaAktN; });

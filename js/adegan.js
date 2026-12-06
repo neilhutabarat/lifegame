@@ -4900,28 +4900,30 @@
       _hbKurva(xKasur + 34, yKas - 1, xKasur + 50, yKas + 2, xPingAtas - 4, yPingAtas + 1, klBawah, 4.0, true);
     }
 
-    /* Peserta tambahan (threesome / foursome / grup) tampil dengan tubuh penuh proporsional di sisi pasangan utama */
+    /* P378: Peserta tambahan (threesome / foursome / grup) diposisikan menempel di bagian vital (mulut/wajah, pinggul/belakang, dada, & panggul bawah) */
     var exListR = Array.isArray(opsi.extraPartners) ? opsi.extraPartners : [];
     var exPos = [
-      { x: xKasur + 100, y: yKas + 4, dir: -1 },
-      { x: xKasur + 10, y: yKas + 5, dir: 1 },
-      { x: xKasur + 116, y: yKas + 6, dir: -1 },
-      { x: xKasur + 84, y: yKas + 8, dir: -1 }
+      { x: xKasur + 24, y: yKas - 4, dir: 1, rotK: 0.42, badanDx: -10, badanDy: -16, vitalX: xKasur + 36, vitalY: yKas - 10 },
+      { x: xKasur + 84, y: yKas + 1, dir: -1, rotK: -0.36, badanDx: 10, badanDy: -18, vitalX: xKasur + 70, vitalY: yKas - 4 },
+      { x: xKasur + 38, y: yKas - 11, dir: 1, rotK: 0.28, badanDx: -8, badanDy: -20, vitalX: xKasur + 50, vitalY: yKas - 12 },
+      { x: xKasur + 96, y: yKas + 4, dir: -1, rotK: -0.30, badanDx: 10, badanDy: -16, vitalX: xKasur + 80, vitalY: yKas + 1 }
     ];
     exListR.slice(0, 4).forEach(function (ep, ei) {
       var psE = exPos[ei], klE = (ep.tp && ep.tp.kulitHex) || '#f4cbb8';
-      var ayE = Math.sin(t / 230 + ei * 1.3) * 2.2;
+      var ayE = Math.sin(t / 155 + ei * 1.4) * 2.6;
       var eEx = _hbEks(t, 2.1 + ei);
+      var bxE = psE.x + psE.badanDx + ayE * psE.dir * 0.6;
+      var byE = psE.y + psE.badanDy + Math.abs(ayE) * 0.3;
       _hbTubuhDanKaki(klE, function () {
-        _hbKurva(psE.x, psE.y, psE.x + psE.dir * 12, psE.y + 4, psE.x + psE.dir * 18, psE.y + 3, HB_GARIS, 6.6);
-        _hbBulatPath(psE.x - 7, psE.y - 26 + ayE * 0.4, 14, 28, 7); cx.stroke();
+        _hbKapsul(bxE, byE + 18, psE.x + psE.dir * 10, psE.y + 5, HB_GARIS, 6.2);
+        _hbKapsul(bxE + psE.dir * 3, byE + 2, psE.vitalX, psE.vitalY, HB_GARIS, 9.2);
       }, function () {
-        _hbKurva(psE.x, psE.y, psE.x + psE.dir * 12, psE.y + 4, psE.x + psE.dir * 18, psE.y + 3, klE, 5.8);
-        _hbBulatPath(psE.x - 7, psE.y - 26 + ayE * 0.4, 14, 28, 7); cx.fill();
-        _hbKapsul(psE.x, psE.y - 25 + ayE * 0.4, psE.x, psE.y - 32 + ayE * 0.4, klE, 5.8);
+        _hbKapsul(bxE, byE + 18, psE.x + psE.dir * 10, psE.y + 5, klE, 5.4);
+        _hbKapsul(bxE + psE.dir * 3, byE + 2, psE.vitalX, psE.vitalY, klE, 8.2);
+        _hbKapsul(bxE, byE - 2, bxE + psE.dir * 3, byE - 8, klE, 5.2);
       });
-      gambarKepalaPotret(psE.x, psE.y - 35 + ayE * 0.4, 9.8, ep.g || 'cewek', ep.tp, Object.assign({ rot: psE.dir * 0.18, usia: ep.usia || 23 }, eEx));
-      _hbKurva(psE.x + psE.dir * 3, psE.y - 18, psE.x + psE.dir * 14, psE.y - 15, psE.x + psE.dir * 20, psE.y - 10, klE, 3.8, true);
+      gambarKepalaPotret(bxE + psE.dir * 4 + ayE * psE.dir * 0.4, byE - 12, 9.6, ep.g || 'cewek', ep.tp, Object.assign({ rot: psE.rotK, usia: ep.usia || 23 }, eEx));
+      _hbKurva(bxE + psE.dir * 2, byE + 1, (bxE + psE.vitalX) * 0.5, byE + 4, psE.vitalX, psE.vitalY - 3, klE, 3.8, true);
     });
 
     if (!opsi.tanpaSelimut && gaya !== 'duduk_peluk' && gaya !== 'berdiri_angkat' && gaya !== 'doggy') {
