@@ -960,7 +960,7 @@
       app.garasiTab || '', app.motorTab || '', app.kelasMotor || '', app.kelasMobil || '', app.bekasTab || '',
       app.makanTab || '', app.makanCara || '', app.tokoMenu || '', app.tokoTab || '', app.tokoKat || '',
       app.gameTab || '', app.gameKonsolFilter || '', app.gadgetTab || '', app.merekGadget || '',
-      app.apotekTab || '', app.kelTab || '', app.propTab || '', app.hunianKat || '', app.travelTab || '', app.trvFilter || '',
+      app.apotekTab || '', app.kelTab || '', app.propTab || '', app.hunianKat || '', app.travelTab || '', app.trvPulau || '', app.trvFilter || '',
       app.temanTab || '', app.temanDetailId || '', app.tmFilter || '', app.rpsTab || '', app.hadiahKat || '', app.meter || '',
       app.karierTab || '', app.kuliahJenjang || '', app.kuliahKat || '', app.kuliahMode || '', app.mallTab || '', app.hobiTab || '', app.rokokKat || '', app.tahunHp || '', app.sosmedTab || '', app.chatTab || '', app.chargerPort || '', app.duniaTab || '', app.petaCara || '', app.petaMode || '', app.realTab || '',
       app.hpSub || '', app.fashionSub || '', app.kesehatanSub || '', app.karierSub || '', app.bisnisSub || '', app.mallSub || '', app.chatSub || '', app.layananSub || '', app.gadgetSub || '', app.ofTab || '', app.secMerek || '', app.secUrut || '', app.secHal || 0, app.meetFilter || ''
@@ -7924,6 +7924,7 @@
       else hasilAksi(rrs);
     }
     else if (nama === 'travelTab') { app.travelTab = nilai; app.pesan = ''; }
+    else if (nama === 'trvPulau') { app.trvPulau = nilai; app.trvFilter = 'semua'; app.pesan = ''; }
     else if (nama === 'trvFilter') { app.trvFilter = nilai; app.pesan = ''; }
     else if (nama === 'spRekrut') {
       var rsr2 = TRAVEL.rekrutSupir(S, nilai, {
@@ -10525,56 +10526,106 @@
       '<p class="catatan">' + catatanLap + '</p>' +
       '<div style="margin-top:12px"><button type="button" class="aksi" data-aksi="kapalExpress:tutupLaporan">Selesai & Turun ke Dermaga</button></div>');
   }
-  /* P373: Filter wilayah travel mencakup seluruh Indonesia (darat & kapal feri/Ro-Ro antarpulau) */
-  var FILTER_WIL_INDONESIA = [
-    ['semua', '🌏 Semua Indonesia'],
+  /* P377: Filter wilayah travel 2-tingkat (Pulau -> Provinsi) agar padat, rapi & mudah dicari */
+  var PULAU_TRV_LIST = [
     ['Kalimantan', 'Kalimantan'],
     ['Jawa', 'Jawa'],
     ['Sumatra', 'Sumatra'],
     ['Bali', 'Bali'],
-    ['NTB_NTT', 'NTB & NTT'],
+    ['NTB_NTT', 'NTB/NTT'],
     ['Sulawesi', 'Sulawesi'],
     ['Maluku', 'Maluku'],
-    ['Papua', 'Papua']
+    ['Papua', 'Papua'],
+    ['semua', '🌏 Semua']
   ];
-  function daftarFilterWil(asalId) {
+  function pulauKeyTrv(k) {
+    if (!k) return 'Kalimantan';
+    if (k.pulau === 'NTB' || k.pulau === 'NTT' || /Nusa Tenggara/i.test(k.prov || '')) return 'NTB_NTT';
+    return k.pulau || 'Kalimantan';
+  }
+  function singkatProvTrv(p) {
+    return String(p || '')
+      .replace(/^Kalimantan Barat$/, 'Kalbar').replace(/^Kalimantan Tengah$/, 'Kalteng')
+      .replace(/^Kalimantan Selatan$/, 'Kalsel').replace(/^Kalimantan Timur$/, 'Kaltim').replace(/^Kalimantan Utara$/, 'Kaltara')
+      .replace(/^DKI Jakarta$/, 'Jakarta').replace(/^Jawa Barat$/, 'Jabar').replace(/^Jawa Tengah$/, 'Jateng')
+      .replace(/^DI Yogyakarta$/, 'DIY').replace(/^Jawa Timur$/, 'Jatim')
+      .replace(/^Sumatera Utara$/, 'Sumut').replace(/^Sumatera Barat$/, 'Sumbar').replace(/^Sumatera Selatan$/, 'Sumsel')
+      .replace(/^Kepulauan Riau$/, 'Kepri').replace(/^Kepulauan Bangka Belitung$/, 'Babel')
+      .replace(/^Sulawesi Selatan$/, 'Sulsel').replace(/^Sulawesi Barat$/, 'Sulbar').replace(/^Sulawesi Tenggara$/, 'Sultra')
+      .replace(/^Sulawesi Tengah$/, 'Sulteng').replace(/^Sulawesi Utara$/, 'Sulut')
+      .replace(/^Nusa Tenggara Barat$/, 'NTB').replace(/^Nusa Tenggara Timur$/, 'NTT')
+      .replace(/^Maluku Utara$/, 'Malut').replace(/^Papua Barat Daya$/, 'PBD').replace(/^Papua Barat$/, 'Papbar')
+      .replace(/^Papua Tengah$/, 'Papteng').replace(/^Papua Pegunungan$/, 'Papeg').replace(/^Papua Selatan$/, 'Papsel');
+  }
+  function daftarProvTrv(asalId, pulauAkt) {
+    var hitung = {}, urutan = [];
+    Object.keys(RUTE.kota).forEach(function (id) {
+      if (id === asalId) return;
+      var k = RUTE.kota[id];
+      if (!k) return;
+      if (pulauAkt !== 'semua' && pulauKeyTrv(k) !== pulauAkt) return;
+      var pv = k.prov || k.pulau || 'Lainnya';
+      if (!hitung[pv]) { hitung[pv] = 0; urutan.push(pv); }
+      hitung[pv]++;
+    });
     var kA = RUTE && RUTE.kota && RUTE.kota[asalId];
     var provA = kA && kA.prov;
-    if (provA) return [FILTER_WIL_INDONESIA[0], [provA, '📍 ' + provA.replace(/^DI |^DKI /, '')]].concat(FILTER_WIL_INDONESIA.slice(1));
-    return FILTER_WIL_INDONESIA;
+    urutan.sort(function (a, b) {
+      if (a === provA) return -1;
+      if (b === provA) return 1;
+      return 0;
+    });
+    var nmPl = pulauAkt === 'semua' ? 'Indonesia' : (pulauAkt === 'NTB_NTT' ? 'NTB/NTT' : pulauAkt);
+    var out = [['semua', 'Semua ' + nmPl]];
+    urutan.forEach(function (pv) { out.push([pv, singkatProvTrv(pv) + ' (' + hitung[pv] + ')']); });
+    return out;
   }
-  function cocokFilterWil(k, flt, asalId) {
+  function siapkanFilterTrv(asalId) {
+    var kA = RUTE && RUTE.kota && RUTE.kota[asalId];
+    var pDef = kA ? pulauKeyTrv(kA) : 'Kalimantan';
+    var pulauAkt = (app.trvPulau && PULAU_TRV_LIST.some(function (x) { return x[0] === app.trvPulau; })) ? app.trvPulau : pDef;
+    var provList = daftarProvTrv(asalId, pulauAkt);
+    var flt = (app.trvFilter && provList.some(function (x) { return x[0] === app.trvFilter; })) ? app.trvFilter : 'semua';
+    if (!app.trvFilter && pulauAkt === pDef && kA && kA.prov && provList.some(function (x) { return x[0] === kA.prov; })) flt = kA.prov;
+    app.trvPulau = pulauAkt;
+    app.trvFilter = flt;
+    return { pulauAkt: pulauAkt, provList: provList, flt: flt };
+  }
+  function cocokFilterWil(k, flt, pulauAkt) {
     if (!k) return false;
+    if (pulauAkt && pulauAkt !== 'semua' && pulauKeyTrv(k) !== pulauAkt) return false;
     if (!flt || flt === 'semua') return true;
-    if (flt === 'NTB_NTT') return k.pulau === 'NTB' || k.pulau === 'NTT' || /Nusa Tenggara/i.test(k.prov || '');
-    return k.prov === flt || k.pulau === flt;
+    return (k.prov || k.pulau) === flt;
   }
   function bukaTujuanTravel(pesan) {
     var T = TRAVEL.siapkan(S), W = window.KK_WILAYAH;
     if (!T.trip && !T._kelilingKota) T.di = kotaAktifSekarang();
-    var fwList = daftarFilterWil(T.di);
-    var flt = (app.trvFilter && fwList.some(function (f) { return f[0] === app.trvFilter; })) ? app.trvFilter : 'semua';
-    app.trvFilter = flt;
-    var ids = Object.keys(RUTE.kota).filter(function (id) { return id !== T.di && cocokFilterWil(RUTE.kota[id], flt, T.di); }).map(function (id) { return { id: id, rc: TRAVEL.rencana(S, id, null, null) }; }).filter(function (x) { return x.rc; });
+    var sf = siapkanFilterTrv(T.di);
+    var ids = Object.keys(RUTE.kota).filter(function (id) { return id !== T.di && cocokFilterWil(RUTE.kota[id], sf.flt, sf.pulauAkt); }).map(function (id) { return { id: id, rc: TRAVEL.rencana(S, id, null, null) }; }).filter(function (x) { return x.rc; });
     ids.sort(function (a, b) { return a.rc.km - b.rc.km; });
-    var chipF = '<div class="cat-strip">' + fwList.map(function (fw) {
-      return '<button type="button" class="' + (fw[0] === flt ? 'pilih' : '') + '" data-trv="filter:' + fw[0] + '">' + fw[1] + '</button>';
+    var chipPulau = '<div class="cat-strip" style="margin-bottom:4px">' + PULAU_TRV_LIST.map(function (pl) {
+      return '<button type="button" class="' + (pl[0] === sf.pulauAkt ? 'pilih' : '') + '" data-trv="pulau:' + pl[0] + '">' + pl[1] + '</button>';
     }).join('') + '</div>';
+    var chipProv = sf.provList.length > 2 ? ('<div class="cat-strip" style="margin-bottom:6px">' + sf.provList.map(function (fw) {
+      return '<button type="button" class="' + (fw[0] === sf.flt ? 'pilih' : '') + '" data-trv="filter:' + esc(fw[0]) + '">' + esc(fw[1]) + '</button>';
+    }).join('') + '</div>') : '';
     var kbDi = (W && W.kab) ? W.kab(T.di) : (W && W.kalbar && W.kalbar[T.di]);
     var lokalBtn = kbDi
-      ? '<div class="kartu-item" style="margin-bottom:8px"><div><span class="ki-tag milik">Dalam Kabupaten · ' + kbDi.kec.length + ' Kec</span><b>📍 Travel ke Kecamatan / Desa di ' + esc(RUTE.nama(T.di)) + '</b><small>Antar penumpang hingga kecamatan & desa pedalaman/pesisir</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-trv="pilihDesa:' + T.di + '">Pilih Kec/Desa</button></div></div>'
+      ? '<div class="kartu-item" style="margin-bottom:6px;padding:7px 9px"><div><span class="ki-tag milik">Dalam Kab · ' + kbDi.kec.length + ' Kec</span><b style="font-size:12.5px">📍 Kec/Desa di ' + esc(RUTE.nama(T.di)) + '</b></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-trv="pilihDesa:' + T.di + '">Pilih Kec/Desa</button></div></div>'
       : '';
-    bukaLembar('travelTujuan', kepala('Pilih Tujuan (' + ids.length + ' kota)', 'Dari ' + RUTE.nama(T.di) + ' · tarif ×' + T.mult.toLocaleString('id-ID')) + chipF + lokalBtn + (pesan ? '<p class="racik-pesan salah">' + esc(pesan) + '</p>' : '') +
-      '<div class="grid-2">' + ids.map(function (x) {
+    var satBbm = S.mobil && S.mobil.bbm === 'listrik' ? 'kWh' : 'L';
+    bukaLembar('travelTujuan', kepala('Pilih Tujuan (' + ids.length + ' kota)', 'Dari ' + RUTE.nama(T.di) + ' · tarif ×' + T.mult.toLocaleString('id-ID')) + chipPulau + chipProv + lokalBtn + (pesan ? '<p class="racik-pesan salah">' + esc(pesan) + '</p>' : '') +
+      '<div class="grid-2" style="gap:6px">' + ids.map(function (x) {
         var rc = x.rc, k = RUTE.kota[x.id];
-        var kdLbl = (RUTE.kondisiJalan && RUTE.kondisiJalan[rc.kondisi] && RUTE.kondisiJalan[rc.kondisi].nama) || 'Aspal Mulus';
-        var satBbm = S.mobil && S.mobil.bbm === 'listrik' ? 'kWh' : 'L';
+        var kdLbl = ((RUTE.kondisiJalan && RUTE.kondisiJalan[rc.kondisi] && RUTE.kondisiJalan[rc.kondisi].nama) || 'Aspal').split(' ')[0];
         var jmlAlt = RUTE.semuaJalur ? RUTE.semuaJalur(T.di, x.id, 3).length : 1;
         var adaDesaK = !!(W && (W.kab ? W.kab(x.id) : (W.kalbar && W.kalbar[x.id])));
-        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + rc.km.toLocaleString('id-ID') + ' km · ±' + jamTeks(rc.jam) + '</span>' + (jmlAlt >= 2 ? '<span class="ki-tag promo">' + jmlAlt + ' Jalur</span>' : (rc.laut ? '<span class="ki-tag">⛴️</span>' : '')) + '</div>' +
-          '<b>' + esc(k.nama) + '</b><small>' + esc(kdLbl) + ' · ±' + Math.round(rc.liter) + satBbm + (rc.tol ? ' · Tol ' + rupiahPendek(rc.tol) : '') + '</small>' +
-          '<div class="ki-harga">' + rupiah(rc.tarif) + '/kursi</div></div>' +
-          '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-trv="tujuan:' + x.id + '">Pilih</button>' + (adaDesaK ? '<button type="button" class="chip-tombol" data-trv="pilihDesa:' + x.id + '">📍 Kec/Desa</button>' : '') + '</div></div>';
+        var infoExtra = [singkatProvTrv(k.prov || k.pulau), kdLbl, '±' + Math.round(rc.liter) + satBbm];
+        if (rc.tol) infoExtra.push('Tol ' + rupiahPendek(rc.tol));
+        if (rc.laut) infoExtra.push('Feri ' + rupiahPendek(rc.laut));
+        return '<div class="kartu-item" style="padding:7px 9px;gap:4px"><div><div class="ki-top" style="gap:4px;margin-bottom:2px"><span class="ki-tag">' + rc.km.toLocaleString('id-ID') + ' km · ' + jamTeks(rc.jam) + '</span>' + (jmlAlt >= 2 ? '<span class="ki-tag promo">' + jmlAlt + ' Jalur</span>' : (rc.laut ? '<span class="ki-tag">⛴️</span>' : '')) + '</div>' +
+          '<b style="font-size:12.5px;line-height:1.2">' + esc(k.nama) + '</b><small style="font-size:10.5px;line-height:1.25">' + esc(infoExtra.join(' · ')) + '</small></div>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px"><b style="font-size:12px;color:#0f766e">' + rupiahPendek(rc.tarif) + '/org</b><div style="display:flex;gap:4px">' + (adaDesaK ? '<button type="button" class="chip-tombol" style="padding:3px 7px;font-size:11px" data-trv="pilihDesa:' + x.id + '">📍</button>' : '') + '<button type="button" class="chip-tombol pilih" style="padding:3px 9px;font-size:11px" data-trv="tujuan:' + x.id + '">Pilih</button></div></div></div>';
       }).join('') + '</div>');
   }
   function bukaPilihDesaTravel(kabId, kecId) {
@@ -10666,6 +10717,7 @@
     if (nama === 'mini') { travelMini = !travelMini; travelKunci = ''; return panelTravel(true); }
     if (nama === 'gigiRel') { var gn = Math.max(1, Math.min(5, S.travel.gigi + (+nilai))); r = TRAVEL.setGigi(S, gn); if (r !== true) toast(r, 2000); travelKunci = ''; return panelTravel(true); }
     if (nama === 'pilih') return bukaTujuanTravel();
+    if (nama === 'pulau') { app.trvPulau = nilai; app.trvFilter = 'semua'; return bukaTujuanTravel(); }
     if (nama === 'filter') { app.trvFilter = nilai; return bukaTujuanTravel(); }
     if (nama === 'pilihDesa') return bukaPilihDesaTravel(nilai);
     if (nama === 'pilihKec') { var pkT = String(nilai).split('|'); return bukaPilihDesaTravel(pkT[0], pkT[1]); }
@@ -10783,16 +10835,20 @@
       return html;
     }
     if (tab === 'rute') {
-      var fwListR = daftarFilterWil(asal);
-      var fltR = (flt && fwListR.some(function (f) { return f[0] === flt; })) ? flt : 'semua';
-      var daf = Object.keys(RUTE.kota).filter(function (id) { return id !== asal && cocokFilterWil(RUTE.kota[id], fltR, asal); }).map(function (id) { var j = RUTE.jalur(asal, id); return j ? { id: id, j: j } : null; }).filter(Boolean);
+      var sfR = siapkanFilterTrv(asal);
+      var daf = Object.keys(RUTE.kota).filter(function (id) { return id !== asal && cocokFilterWil(RUTE.kota[id], sfR.flt, sfR.pulauAkt); }).map(function (id) { var j = RUTE.jalur(asal, id); return j ? { id: id, j: j } : null; }).filter(Boolean);
       daf.sort(function (a, b) { return a.j.km - b.j.km; });
-      return html + catStrip('trvFilter', fwListR, fltR) + '<div class="grid-2">' + daf.map(function (x) {
-        var k = RUTE.kota[x.id], r0 = x.j.ruas[0], kd = RUTE.infoKondisi ? RUTE.infoKondisi(r0) : { nama: 'Mulus' };
-        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + x.j.km.toLocaleString('id-ID') + ' km</span><span class="ki-tag">' + (x.j.laut ? '⛴️ Feri' : esc(kd.nama.split(' ')[0])) + '</span></div>' +
-          '<b>' + esc(k.nama) + '</b><small>' + esc(k.prov || k.pulau) + (x.j.tol ? ' · Tol ' + rupiahPendek(x.j.tol) : '') + '</small>' +
-          '<div class="ki-harga">' + rupiahPendek(RUTE.tarifStandar(x.j, m)) + '/kursi</div></div></div>';
-      }).join('') + '</div>';
+      return html + catStrip('trvPulau', PULAU_TRV_LIST, sfR.pulauAkt) +
+        (sfR.provList.length > 2 ? catStrip('trvFilter', sfR.provList, sfR.flt) : '') +
+        '<div class="grid-2" style="gap:6px">' + daf.map(function (x) {
+          var k = RUTE.kota[x.id], r0 = x.j.ruas[0], kd = RUTE.infoKondisi ? RUTE.infoKondisi(r0) : { nama: 'Mulus' };
+          var infoR = [singkatProvTrv(k.prov || k.pulau), kd.nama.split(' ')[0]];
+          if (x.j.tol) infoR.push('Tol ' + rupiahPendek(x.j.tol));
+          if (x.j.laut) infoR.push('Feri ' + rupiahPendek(x.j.laut));
+          return '<div class="kartu-item" style="padding:7px 9px;gap:3px"><div class="ki-top" style="gap:4px;margin-bottom:2px"><span class="ki-tag">' + x.j.km.toLocaleString('id-ID') + ' km</span><span class="ki-tag">' + (x.j.laut ? '⛴️ Feri' : esc(kd.nama.split(' ')[0])) + '</span></div>' +
+            '<b style="font-size:12.5px;line-height:1.2">' + esc(k.nama) + '</b><small style="font-size:10.5px;line-height:1.25">' + esc(infoR.join(' · ')) + '</small>' +
+            '<div style="font-size:12px;font-weight:800;color:#0f766e;margin-top:2px">' + rupiahPendek(RUTE.tarifStandar(x.j, m)) + '/kursi</div></div>';
+        }).join('') + '</div>';
     }
     /* tab === 'sendiri' (super ringkas & fokus langsung jalan!) */
     var klsTrv = (m && RUTE.labelKelasLayanan) ? RUTE.labelKelasLayanan(m) : '';
