@@ -88,6 +88,26 @@
     return d;
   }
 
+  /* Migrasi sekali jalan: teman lama tanpa kabId dulu dianggap 'satu kota dengan pemain' di mana pun pemain berada
+     (datang segera / berkunjung tiap hari walau beda pulau). Kini diberi domisili rumah pemain. */
+  function migrasiKabTeman(d) {
+    if (!d || typeof d !== 'object' || d.migKabTeman) return d;
+    d.migKabTeman = 1;
+    var dom = (d.rumah && d.rumah.wilayah && d.rumah.wilayah.kabId) || d.kota;
+    if (!dom || !Array.isArray(d.teman)) return d;
+    d.teman.forEach(function (x) { if (x && typeof x === 'object' && !x.kabId) x.kabId = dom; });
+    return d;
+  }
+
+  /* Migrasi sekali jalan: buang pilihan jalur Travel yang tersimpan di save lama (bisa memuat rute darat
+     Kalimantan-Jawa dari bug id 'banjar'); jalur dihitung ulang dari graf rute yang sudah benar. */
+  function migrasiJalur(d) {
+    if (!d || typeof d !== 'object' || d.migJalur) return d;
+    d.migJalur = 1;
+    if (d.travel && typeof d.travel === 'object' && !d.travel.trip) d.travel.jalurPilihan = null;
+    return d;
+  }
+
   g.KK_SIMPAN = {
     MAKS_SLOT: MAKS_SLOT,
     baca: function () { try { var t = localStorage.getItem(KUNCI); return t ? JSON.parse(t) : null; } catch (e) { return null; } },
@@ -97,6 +117,8 @@
     tulisSlot: tulisSlot,
     hapusSlot: hapusSlot,
     daftarSlot: daftarSlot,
-    migrasiBanjar: migrasiBanjar
+    migrasiBanjar: migrasiBanjar,
+    migrasiKabTeman: migrasiKabTeman,
+    migrasiJalur: migrasiJalur
   };
 })(window);

@@ -1633,10 +1633,22 @@
       (S && S.diri && S.diri.kota) ||
       'pontianak';
   }
+  /* Rumah tetap pemain (domisili). Dipakai sebagai kota asal teman bila datanya tidak punya kabId. */
+  function domisiliPemain(S) {
+    return (S && S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId) || (S && S.kota) || 'pontianak';
+  }
+  /* Kota tempat teman/pasangan BERADA. Dulu: kabId kosong dianggap "sama dengan kota pemain" (jadi datang
+     dari pulau mana pun) dan teman serumah selalu dianggap di sini. Sekarang selalu memakai kota nyata. */
+  function kotaAsalTeman(S, x) {
+    if (!x) return domisiliPemain(S);
+    var kl = (S && Array.isArray(S.keluarga)) ? S.keluarga.filter(function (k) { return k && (k.temanId === x.id || (k.nama && x.nama && k.nama.toLowerCase() === x.nama.toLowerCase() && k.gender === x.gender)); })[0] : null;
+    if (kl && g.KK_DIRI && g.KK_DIRI.kotaKeluarga) return g.KK_DIRI.kotaKeluarga(S, kl);
+    return x.kabId || domisiliPemain(S);
+  }
   function infoJarakTeman(S, x) {
     var kotaPem = kotaPemainAktif(S);
-    var kotaNpc = (x && x.kabId) || kotaPem;
-    if (!x || x.livingTogether || kotaPem === kotaNpc) {
+    var kotaNpc = kotaAsalTeman(S, x);
+    if (!x || kotaPem === kotaNpc) {
       return { samaKota: true, kotaPem: kotaPem, kotaNpc: kotaNpc, opsi: [] };
     }
     var iPem = infoKotaWilayah(kotaPem), iNpc = infoKotaWilayah(kotaNpc);
@@ -1693,7 +1705,7 @@
     var sudahSerumah = !!x.livingTogether || (S.keluarga || []).some(function (kl) {
       return kl && (kl.temanId === x.id || (kl.nama && x.nama && kl.nama.toLowerCase() === x.nama.toLowerCase() && kl.gender === x.gender));
     });
-    if (sudahSerumah) {
+    if (sudahSerumah && infoJarakTeman(S, x).samaKota) {
       if (S.tamuRumah && S.tamuRumah.id === x.id) S.tamuRumah = null;
       return { ok: true, sudahSerumah: true, teks: '🏠 ' + x.nama + ' sudah tinggal serumah denganmu! Langsung tap karakternya di kamar untuk ngobrol, ciuman, atau HB.' };
     }
@@ -1758,7 +1770,7 @@
       return { ok: true, teks: '🏢 Kamu berhenti membiayai kos bulanan ' + x.nama + '.' };
     }
     if ((x.hubungan || 0) < 40 && x.peran !== 'pacar') return 'Hubungan minimal 40% atau berstatus Pacar untuk membiayai kosnya.';
-    var infoK = infoKotaWilayah(x.kabId || kotaPemainAktif(S));
+    var infoK = infoKotaWilayah(kotaAsalTeman(S, x));
     var biayaBln = Math.round((infoK.kosBln || 650000) / 25000) * 25000;
     var byr = g.KK_UANG && g.KK_UANG.bayarPilihan ? g.KK_UANG.bayarPilihan(S, biayaBln, 'Bayar Kos ' + x.nama, S._metodeBayar || 'bank') : false;
     if (byr !== true && !S._metodeBayar && g.KK_UANG && g.KK_UANG.bayarPilihan) byr = g.KK_UANG.bayarPilihan(S, biayaBln, 'Bayar Kos ' + x.nama, 'dompet');
@@ -2277,7 +2289,7 @@
     daftarMeet: daftarMeet, segarkanMeet: segarkanMeet, sapaMeet: sapaMeet, tambahDariMeet: tambahDariMeet,
     tambah: tambah, tembak: tembak, infoPdkt: infoPdkt, tambahPdkt: tambahPdkt, punyaPacar: punyaPacar, ubahPeran: ubahPeran, ubahNama: ubahNama, ubahTtl: ubahTtl, hapus: hapus, interaksi: interaksi, tambahMantan: tambahMantan,
     isiKarakterBawaan: isiKarakterBawaan, lepasPacarNpc: lepasPacarNpc, validasiPasanganNpc: validasiPasanganNpc, gantiHari: gantiHari,
-    undangKeRumah: undangKeRumah, pulangkanTamu: pulangkanTamu, ajakKetemu: ajakKetemu, cekKunjunganTeman: cekKunjunganTeman, kunjungiRumahTeman: kunjungiRumahTeman, ajukanTukarPasangan: ajukanTukarPasangan, infoJarakTeman: infoJarakTeman, bisaKetemuFisik: bisaKetemuFisik, toggleBiayaiKos: toggleBiayaiKos,
+    undangKeRumah: undangKeRumah, pulangkanTamu: pulangkanTamu, ajakKetemu: ajakKetemu, cekKunjunganTeman: cekKunjunganTeman, kunjungiRumahTeman: kunjungiRumahTeman, ajukanTukarPasangan: ajukanTukarPasangan, infoJarakTeman: infoJarakTeman, kotaAsalTeman: kotaAsalTeman, bisaKetemuFisik: bisaKetemuFisik, toggleBiayaiKos: toggleBiayaiKos,
     beriUcapanUltah: beriUcapanUltah, jengukTemanSakit: jengukTemanSakit, hadiriNikahTeman: hadiriNikahTeman,
     terapkanPascaHbTeman: terapkanPascaHbTeman, cekHadiahDariDekat: cekHadiahDariDekat, cekMintaJajan: cekMintaJajan, terimaHadiahMasuk: terimaHadiahMasuk, cekBantuanSahabat: cekBantuanSahabat,
     catatRiwayatHbNpc: catatRiwayatHbNpc, catatSesiHbPartner: catatSesiHbPartner, sinkronPartnerKeluarga: sinkronPartnerKeluarga,
