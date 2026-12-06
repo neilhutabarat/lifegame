@@ -1140,11 +1140,14 @@
         var sedangTrip = pakaiOjek && S.ojek.trip;
         var pakaiTravel = S.travel && S.travel.aktif;
         var sedangTransit = !!(S.transit);
-        /* konsumsi mA nyata berdasarkan efisiensi chipset (Apple irit, chip gaming kencang lebih boros meski mAh besar!) */
+        var apkNm = S._apkAktif || '';
+        var fakApk = 0;
+        if (apkNm === 'peta' || apkNm === 'driver') fakApk = 0.85;
+        else if (apkNm === 'sosmed' || apkNm === 'mall' || apkNm === 'otomotif' || apkNm === 'toko') fakApk = 0.72;
+        else if (apkNm) fakApk = 0.48;
         var maDasar = maAktifHp(hm);
-        /* P117: baterai hanya turun saat HP dipakai (trip/maps, online, relax tontonan); di rumah tanpa dipakai tidak turun, di luar tanpa dipakai hanya standby sangat kecil */
-        var transitKerjaSupir = !!(S.transit && S.transit.ekspedisi && S.transit.ekspedisi.kerja); /* P193: supir ekspedisi hafal rute, HP tidak dibuka */
-        var fakAkt = sedangTrip ? 1.55 : (transitKerjaSupir && !pakaiOjek && !pakaiTravel) ? 0.03 : (pakaiOjek || pakaiTravel || sedangTransit) ? 0.95 : S.hiburan ? 0.9 : (d.posisi === 'kos' ? 0 : 0.03);
+        /* P382: Konsumsi baterai HP realistis sesuai APK yg dibuka, navigasi GPS trip, browsing, & standby */
+        var fakAkt = sedangTrip ? 1.05 : Math.max(fakApk, pakaiOjek ? 0.55 : S.hiburan ? 0.68 : 0.015);
         var butuhMah = maDasar * fakAkt * j;
         var bhAkt = bhHpAktif(S, hm.id);
         var mahEfektif = Math.max(1200, mah * (bhAkt / 100));

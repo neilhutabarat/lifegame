@@ -760,10 +760,7 @@
       if (S.aktAnim && S.aktAnim.jenis === 'spbu') {
         if (!o.tungguSpbu) o.tungguSpbu = buatTawaran(S);
         o.berikut = waktu(S) + jeda(S);
-      } else {
-        o.tawaran = buatTawaran(S);
-        if (o.autoBid && o.tawaran && ambil(S) === true) return [];
-      }
+      } else o.tawaran = buatTawaran(S);
     }
     return [];
   }

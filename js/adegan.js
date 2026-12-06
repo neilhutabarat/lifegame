@@ -6338,14 +6338,14 @@
     if (raw.indexOf('brunei') >= 0 || raw.indexOf('bandar_seri') >= 0 || prov === 'brunei') {
       return { id: 'brunei', label: 'Brunei', padat: 1.2, maxPejalan: 6, metro: false };
     }
-    if (raw.indexOf('surabaya') >= 0 || raw.indexOf('sidoarjo') >= 0 || raw.indexOf('gresik') >= 0) {
-      return { id: 'surabaya', label: 'Surabaya', padat: 1.75, maxPejalan: 9, metro: true };
+    if (raw.indexOf('surabaya') >= 0 || raw.indexOf('sidoarjo') >= 0 || raw.indexOf('gresik') >= 0 || (prov === 'jatim' && tier !== 'desa')) {
+      return { id: 'surabaya', label: 'Surabaya / Jatim', padat: 1.75, maxPejalan: 9, metro: true };
     }
-    if (raw.indexOf('bandung') >= 0 || raw.indexOf('cimahi') >= 0 || raw.indexOf('bekasi') >= 0 || raw.indexOf('depok') >= 0 || raw.indexOf('bogor') >= 0) {
-      return { id: 'bandung', label: 'Bandung', padat: 1.6, maxPejalan: 8, metro: true };
+    if (raw.indexOf('bandung') >= 0 || raw.indexOf('cimahi') >= 0 || raw.indexOf('bekasi') >= 0 || raw.indexOf('depok') >= 0 || raw.indexOf('bogor') >= 0 || (prov === 'jabar' && tier !== 'desa')) {
+      return { id: 'bandung', label: 'Jawa Barat', padat: 1.6, maxPejalan: 8, metro: true };
     }
-    if (raw.indexOf('semarang') >= 0 || raw.indexOf('surakarta') >= 0 || raw.indexOf('solo') >= 0) {
-      return { id: 'semarang', label: 'Semarang', padat: 1.45, maxPejalan: 8, metro: false };
+    if (raw.indexOf('semarang') >= 0 || raw.indexOf('surakarta') >= 0 || raw.indexOf('solo') >= 0 || (prov === 'jateng' && tier !== 'desa')) {
+      return { id: 'semarang', label: 'Jawa Tengah', padat: 1.45, maxPejalan: 8, metro: false };
     }
     if (raw.indexOf('yogyakarta') >= 0 || raw.indexOf('jogja') >= 0 || raw.indexOf('sleman') >= 0 || raw.indexOf('bantul') >= 0 || prov === 'diy') {
       return { id: 'yogyakarta', label: 'Yogyakarta', padat: 1.45, maxPejalan: 8, metro: false };

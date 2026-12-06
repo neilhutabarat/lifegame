@@ -1091,7 +1091,7 @@
       ADEGAN.gambarKarakterPreview(cvFash, (S.profil && S.profil.gender) || 'cewek', tpPrevF, Date.now());
     }
   }
-  function tutupLembar() { _navRiwayat = []; lembar = null; lembarKunci = ''; $('lembar').hidden = true; if (layar === 'main' && S) perbaruiAksi(); }
+  function tutupLembar() { _navRiwayat = []; lembar = null; lembarKunci = ''; if (S) S._apkAktif = ''; $('lembar').hidden = true; if (layar === 'main' && S) perbaruiAksi(); }
   /* P77 + P78: Intersepsi Tombol Kembali / Swipe Back di HP agar mundur bertahap di dalam App-in-App tanpa keluar game! */
   function kembaliNavigasiInternal() {
     if (lembar === 'gameOver') return true;
@@ -1577,6 +1577,7 @@
     }
     var html;
     if (!S) return;
+    S._apkAktif = app.nama || 'beranda';
     if (FOKUS_GOJEK_GRAB_JAWA && APP_TERSEMBUNYI_V1[app.nama]) {
       app.nama = 'beranda';
       toast('Fokus game saat ini: Gojek & Grab (Motor/Mobil) di Pulau Jawa.', 2200);
@@ -10083,7 +10084,7 @@
     {
       ikon: '🚦',
       judul: 'Kecepatan Realistis & Keramaian Dinamis',
-      isi: 'Kendaraan melaju otomatis di kecepatan normal realistis dan melambat alami di jalan rusak, tanah, atau hujan. Tekan <b>Relax</b> atau saat mengantar penumpang & cutscene untuk percepatan waktu <b>3×</b>. Order juga mengikuti <b>Hari Rame / Normal / Hari Sepi</b> sesuai kota atau desa!'
+      isi: 'Kendaraan melaju otomatis di kecepatan normal realistis dan melambat alami di jalan rusak, tanah, atau hujan. Tekan <b>Browsing</b> atau saat mengantar penumpang & cutscene untuk percepatan waktu <b>3×</b>. Order juga mengikuti <b>Hari Rame / Normal / Hari Sepi</b> sesuai kota atau desa!'
     },
     {
       ikon: '📅',
@@ -10116,9 +10117,9 @@
   }
   function tombolHiburanRingkas() {
     if (S.hiburan) {
-      return '<button type="button" class="chip-tombol pilih aktif-on" data-ojek="hiburan:stop">✓ Relax ✕</button>';
+      return '<button type="button" class="chip-tombol pilih aktif-on" data-ojek="hiburan:stop">✓ Browsing ✕</button>';
     }
-    return '<button type="button" class="chip-tombol" data-ojek="hiburan:acak">😌 Relax</button>';
+    return '<button type="button" class="chip-tombol" data-ojek="hiburan:acak">🌐 Browsing</button>';
   }
   function bukaHiburan() {
     bukaLembar('hiburan', kepala('🎬 Hiburan Saat Menunggu', 'Percepat waktu tunggu order / penumpang tanpa menutupi layar') +
@@ -10222,7 +10223,7 @@
   function panelOjek(paksa) {
     var o = S.ojek, f = OJEK.fase(S), x, jnK = (o.mode === 'mobil' || o.mode === 'pikap') ? 'mobil' : 'motor';
     var krO = DUNIA.statusKeramaian ? DUNIA.statusKeramaian(S) : { kode: 'normal', label: 'Normal', ikon: '☀️' };
-    var k = (o.mode || 'motor') + '|' + (o.autoBid ? 1 : 0) + '|' + krO.kode + '|' + (S.hiburan || '-') + (S.motor ? S.motor.id : '') + (!o.online ? 'off' : o.trip ? 'trip' + o.trip.x.nama + o.trip.x.km + f.status : o.tawaran ? 'tw' + o.tawaran.nama + o.tawaran.km : 'sb' + o.hariIni.trip);
+    var k = (o.mode || 'motor') + '|' + krO.kode + '|' + (S.hiburan || '-') + (S.motor ? S.motor.id : '') + (!o.online ? 'off' : o.trip ? 'trip' + o.trip.x.nama + o.trip.x.km + f.status : o.tawaran ? 'tw' + o.tawaran.nama + o.tawaran.km : 'sb' + o.hariIni.trip);
     if (!paksa && k === panelKunci) { if (o.online && o.trip && f) ojekLive(f); return; }
     panelKunci = k;
     var el = $('ojek-panel'), html = '';
@@ -10247,14 +10248,13 @@
       var lokO = (OJEK.lokasiSekarang && OJEK.lokasiSekarang(S)) || null;
       var lokTeks = (lokO && lokO.desa) ? (lokO.desa + ', ' + lokO.kecNama) : ((OJEK.jarakRumah ? OJEK.jarakRumah(S).toLocaleString('id-ID') : 0) + ' km dari rumah');
       html = '<div class="ojek-kartu kecil"><b>Online ' + esc(nmOn) + ' · ' + o.hariIni.trip + ' order (' + rupiahPendek(o.hariIni.bersih) + ')</b><small>📍 ' + esc(lokTeks) + esc(ketRelax) + '</small>' +
-        '<div class="ojek-tombol"><button type="button" class="chip-tombol bahaya-kecil" data-ojek="berhenti">Offline</button><button type="button" class="chip-tombol' + (o.autoBid ? ' pilih' : '') + '" data-ojek="autoBid">' + (o.autoBid ? '⚡ Auto-Bid ON' : '⚡ Auto-Bid') + '</button><button type="button" class="chip-tombol" data-ojek="inapMenu">Istirahat</button>' + tombolHiburanRingkas() + '</div></div>';
+        '<div class="ojek-tombol"><button type="button" class="chip-tombol bahaya-kecil" data-ojek="berhenti">Offline</button><button type="button" class="chip-tombol" data-ojek="inapMenu">Istirahat</button>' + tombolHiburanRingkas() + '</div></div>';
     }
     el.innerHTML = html;
     if (o.trip && f) ojekLive(f);
   }
   function aksiOjek(nama) {
     if (nama === 'hiburanMenu') return aksiOjek('hiburan:youtube');
-    if (nama === 'autoBid') { S.ojek.autoBid = !S.ojek.autoBid; simpan(); panelOjek(true); toast(S.ojek.autoBid ? '⚡ Auto-Bid AKTIF — order masuk langsung diterima otomatis!' : 'Auto-Bid dimatikan.', 2000); return; }
     if (nama.indexOf('gigi:') === 0 || nama.indexOf('tarif:') === 0) return;
     if (nama === 'inapMenu') {
       bukaLembar('inapLuar', kepala('Istirahat & Penginapan', 'Pulihkan stamina di luar rumah') +
@@ -10267,7 +10267,7 @@
     if (nama.indexOf('tidurJalan:') === 0) return tidurJalan(+nama.split(':')[1]);
     if (nama.indexOf('hiburan:') === 0) {
       var keysH = Object.keys(DIRI.HIBURAN || { youtube: 1 });
-      if (S.hiburan) { S.hiburan = null; toast('Mode Relax dihentikan.', 1600); }
+      if (S.hiburan) { S.hiburan = null; toast('Browsing dihentikan.', 1600); }
       else {
         var pbOkH = !!(S.hp && S.hp.pbPasang && DIRI.pbRingkasan && DIRI.pbRingkasan(S).adaDaya);
         if (S.hp && (S.hp.baterai || 0) <= 0.5 && !pbOkH) { toast('Baterai HP habis! Cas HP di toko/pangkalan atau sambungkan Power Bank dulu.', 2200); return; }
@@ -11599,7 +11599,7 @@
       if (DIRI.totalBatangRokok && DIRI.totalBatangRokok(S) > 0) tombol.push(['merokok:1', '🚬 Rokok (' + DIRI.totalBatangRokok(S) + ')']);
       tombol.push(['wargaSekitar:1', '👥 Orang Sekitar'], ['app:hobi', '🎯 Hobi'], ['autoMakan:1', S.autoMakanMinum ? '✓ Auto Makan, Minum & Buang Air' : 'Auto Makan, Minum & Buang Air']);
       if (sedangTunggu) {
-        tombol.push(['hiburan:youtube', S.hiburan ? '✓ Relax aktif' : '😌 Relax']);
+        tombol.push(['hiburan:youtube', S.hiburan ? '✓ Browsing aktif' : '🌐 Browsing']);
       }
       $('kos-aksi').innerHTML = tombol.map(function (x) {
         var isAkt = x[1].indexOf('✓ ') === 0;
@@ -12359,6 +12359,7 @@
   /* ---------- P77 (Fase 2 - Poin 8): Pingsan -> Rumah Sakit -> Meninggal -> Suksesi Generasi Tanpa Akhir ---------- */
   function hentikanSemuaAktivitasDarurat() {
     if (!S) return;
+    S._apkAktif = app.nama || 'beranda';
     if (FOKUS_GOJEK_GRAB_JAWA && APP_TERSEMBUNYI_V1[app.nama]) {
       app.nama = 'beranda';
       toast('Fokus game saat ini: Gojek & Grab (Motor/Mobil) di Pulau Jawa.', 2200);
@@ -13763,6 +13764,7 @@
     };
     if ($('b-home')) $('b-home').onclick = function () {
       if (!S) return;
+    S._apkAktif = app.nama || 'beranda';
     if (FOKUS_GOJEK_GRAB_JAWA && APP_TERSEMBUNYI_V1[app.nama]) {
       app.nama = 'beranda';
       toast('Fokus game saat ini: Gojek & Grab (Motor/Mobil) di Pulau Jawa.', 2200);
@@ -13919,6 +13921,7 @@
     
     if ($('b-aksi-cepat')) $('b-aksi-cepat').onclick = function () {
       if (!S) return;
+    S._apkAktif = app.nama || 'beranda';
     if (FOKUS_GOJEK_GRAB_JAWA && APP_TERSEMBUNYI_V1[app.nama]) {
       app.nama = 'beranda';
       toast('Fokus game saat ini: Gojek & Grab (Motor/Mobil) di Pulau Jawa.', 2200);
@@ -13935,6 +13938,7 @@
     /* P143: shortcut Aksi di bar — membuka menu yang sama dengan tap karakter */
     if ($('b-karakter')) $('b-karakter').onclick = function () {
       if (!S) return;
+    S._apkAktif = app.nama || 'beranda';
     if (FOKUS_GOJEK_GRAB_JAWA && APP_TERSEMBUNYI_V1[app.nama]) {
       app.nama = 'beranda';
       toast('Fokus game saat ini: Gojek & Grab (Motor/Mobil) di Pulau Jawa.', 2200);
