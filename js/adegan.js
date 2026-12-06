@@ -7215,12 +7215,14 @@
       cx.restore();
     }
 
-    /* P155: shock masih bagus = badan mobil/motor tetap stabil di jalan berlubang; yang bergetar hanya ban & roda. Makin aus, makin terasa mantul */
+    /* P155 + P371: shock masih bagus & shock upgrade (Ohlins/RCB) = badan mobil/motor super stabil di jalan rusak/berlubang */
     var kdRedam = cfg.kdSusp || s.motor || s.mobil;
     var spRedam = kdRedam && (kdRedam.suspensi == null ? 100 : kdRedam.suspensi) > 0 ? 100 : 0;
-    var redam = 1 - 0.9 * spRedam / 100;
+    var hasShockUpg = !!(kdRedam && kdRedam.modif && kdRedam.modif.shock_ohlins);
+    var redam = (1 - 0.9 * spRedam / 100) * (hasShockUpg ? 0.25 : 1);
     var goyang = Math.sin(t / (bioCur.holes > 0.5 ? 52 : 88)) * bioCur.bounce * Math.min(1.4, kmh / 26 + 0.25) * redam;
-    return { goyang: goyang, swerveY: bioCur.swerveY || 0, wheel: hdWheel, dxRoad: dxRoad, gp: gp };
+    var swerveStab = (bioCur.swerveY || 0) * (hasShockUpg ? 0.28 : 1);
+    return { goyang: goyang, swerveY: swerveStab, wheel: hdWheel, dxRoad: dxRoad, gp: gp };
   }
   function gambarCipratanHD(dt) {
     for (var si = hdSplashes.length - 1; si >= 0; si--) {

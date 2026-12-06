@@ -795,7 +795,10 @@
   function catKendaraan(S, jenis, warnaId) {
     var knd = jenis === 'mobil' ? S.mobil : S.motor;
     if (!knd) return jenis === 'mobil' ? 'Belum punya mobil.' : 'Belum punya motor.';
-    var w = WARNA_CAT.filter(function (x) { return x.id === warnaId; })[0];
+    var isHex = /^#[0-9a-f]{6}$/i.test(String(warnaId || ''));
+    var w = isHex
+      ? { id: 'custom', nama: 'Cat Custom (' + String(warnaId).toUpperCase() + ')', hex: String(warnaId), harga: 1150000 }
+      : WARNA_CAT.filter(function (x) { return x.id === warnaId; })[0];
     if (!w) return 'Warna cat tidak ditemukan.';
     var h = jenis === 'mobil' ? w.harga * 3 : w.harga;
     if (h > 0) {

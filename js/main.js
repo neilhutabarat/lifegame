@@ -2720,7 +2720,7 @@
             return '<div class="kartu-item"><div><span class="ki-tag' + (sdhM ? ' milik' : '') + '">' + (sdhM ? 'Terpasang ✓' : 'Upgrade') + '</span><b>' + esc(pt.nama) + '</b><small>' + esc(pt.ket) + '</small><div class="ki-harga">' + rupiahPendek(pt.hargaMotor) + '</div></div><div class="ki-aksi">' + (sdhM ? '<small>Aktif</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="modifKnd:motor|' + pt.id + '">Pasang</button>') + '</div></div>';
           }).join('') + '</div><div class="chip-baris" style="margin-top:6px">' + EKO.WARNA_CAT.map(function (w) {
             return '<button type="button" class="chip-tombol' + (m.warnaCat === w.hex ? ' pilih' : '') + '" data-aksi="catKnd:motor|' + w.id + '">🎨 ' + esc(w.nama) + (w.harga ? ' ' + rupiahPendek(w.harga) : '') + '</button>';
-          }).join('') + '</div></details>' : '');
+          }).join('') + '</div><div style="display:flex;gap:6px;align-items:center;margin-top:6px"><input id="in-cat-motor" type="color" value="' + esc(m.warnaCat || '#d32f2f') + '" style="width:38px;height:30px;border:0;border-radius:8px;padding:0;cursor:pointer"><button type="button" class="chip-tombol pilih" data-aksi="catKndCustom:motor">🎨 Cat Custom (Rp1,15jt)</button></div></details>' : '');
       return html;
     }
     var c = S.mobil;
@@ -2760,13 +2760,20 @@
       (HIDUP ? '<details class="kartu-lipat"><summary>🛞 Ganti 4 Ban Brand Asli (GT Radial, Achilles, Dunlop, Bridgestone, Michelin)</summary><div class="grid-2">' + HIDUP.BAN_MOBIL.map(function (b) {
         return '<div class="kartu-item"><div><span class="ki-tag">' + esc(b.merek) + ' · ' + (b.awet / 1000) + 'rb km</span><b>' + esc(b.nama) + '</b><small>' + esc(b.ket) + '</small><div class="ki-harga">' + rupiah(b.harga) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="gantiBanMerek:mobil|' + b.id + '">Pasang</button></div></div>';
       }).join('') + '</div></details>' : '') +
-      '<details class="kartu-lipat"><summary>🔧 Upgrade & Modifikasi (' + esc(c.nama) + ')</summary><ul class="daftar belanja">' +
+      '<details class="kartu-lipat"><summary>🔧 Upgrade Mesin, Tangki & Efisiensi (' + esc(c.nama) + ')</summary><ul class="daftar belanja">' +
       ['mesin', 'tangki', 'efisiensi'].map(function (uj) {
         var uInfo = MOBIL.UPGRADE_INFO[uj], uLvl = (c.upg && c.upg[uj]) || 0, maksU = MOBIL.UPGRADE_MAKS || 5, biayaU = MOBIL.biayaUpgrade(c, uj);
         var statSkrg = uj === 'mesin' ? ((RUTE.vmaxKendaraan ? RUTE.vmaxKendaraan(S, 'mobil') : 170) + ' km/j') : uj === 'tangki' ? (c.tangki + (cEv ? ' kWh' : ' L')) : (c.kml + (cEv ? ' km/kWh' : ' km/L'));
         return '<li><span><b>' + esc(uInfo.nama) + ' (Lv ' + uLvl + '/' + maksU + ')</b><small>' + statSkrg + '</small>' + (uLvl < maksU ? '<small class="harga">' + rupiah(biayaU) + '</small>' : '<small class="harga">MAX ✓</small>') + '</span>' +
           '<span>' + (uLvl < maksU ? '<button type="button" class="chip-tombol pilih" data-aksi="upgradeMobil:' + uj + '">Lv ' + (uLvl + 1) + '</button>' : '<small><b>MAX</b></small>') + '</span></li>';
       }).join('') + '</ul></details>' +
+      (EKO ? '<details class="kartu-lipat"><summary>🔩 Modifikasi Shockbreaker, BILED & Custom Warna' + (c.warnaNama ? ' (' + esc(c.warnaNama) + ')' : '') + '</summary><div class="grid-2">' +
+        EKO.MODIF_PART.map(function (pt) {
+          var sdhC = c.modif && c.modif[pt.id];
+          return '<div class="kartu-item"><div><span class="ki-tag' + (sdhC ? ' milik' : '') + '">' + (sdhC ? 'Terpasang ✓' : 'Upgrade') + '</span><b>' + esc(pt.nama) + '</b><small>' + esc(pt.ket) + '</small><div class="ki-harga">' + rupiahPendek(pt.hargaMobil) + '</div></div><div class="ki-aksi">' + (sdhC ? '<small>Aktif</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="modifKnd:mobil|' + pt.id + '">Pasang</button>') + '</div></div>';
+        }).join('') + '</div><div class="chip-baris" style="margin-top:6px">' + EKO.WARNA_CAT.map(function (w) {
+          return '<button type="button" class="chip-tombol' + (c.warnaCat === w.hex ? ' pilih' : '') + '" data-aksi="catKnd:mobil|' + w.id + '">🎨 ' + esc(w.nama) + (w.harga ? ' ' + rupiahPendek(w.harga * 3) : '') + '</button>';
+        }).join('') + '</div><div style="display:flex;gap:6px;align-items:center;margin-top:6px"><input id="in-cat-mobil" type="color" value="' + esc(c.warnaCat || '#d32f2f') + '" style="width:38px;height:30px;border:0;border-radius:8px;padding:0;cursor:pointer"><button type="button" class="chip-tombol pilih" data-aksi="catKndCustom:mobil">🎨 Cat Custom Bebas (Rp3,45jt)</button></div></details>' : '') +
       (cDisewakan ? '' : MOBIL.pikap(S) ?
         '<h3 class="subjudul">🚚 Mode Pick Up Online (Narik & Mangkal · Termasuk Lintas Provinsi)</h3><div class="chip-baris" style="margin-bottom:8px">' +
         '<button type="button" class="chip-tombol pilih" data-aksi="onlinePikap:lalamove">🚚 Narik Lalamove Pick Up</button>' +
@@ -7253,6 +7260,7 @@
     else if (nama === 'kurasAir' && EKO) { var rka = EKO.kurasMesinAir(S, nilai); if (rka && rka.ok && rka.menit) lompatWaktu(rka.menit); hasilAksi(rka && rka.ok ? true : rka, rka && rka.ok ? rka.teks : ''); }
     else if (nama === 'modifKnd' && EKO) { var pmk = nilai.split('|'), rmk2 = EKO.modifKendaraan(S, pmk[0], pmk[1]); if (rmk2 && rmk2.ok && rmk2.menit) lompatWaktu(rmk2.menit); hasilAksi(rmk2 && rmk2.ok ? true : rmk2, rmk2 && rmk2.ok ? rmk2.teks : ''); }
     else if (nama === 'catKnd' && EKO) { var pck = nilai.split('|'), rck2 = EKO.catKendaraan(S, pck[0], pck[1]); if (rck2 && rck2.ok && rck2.menit) lompatWaktu(rck2.menit); hasilAksi(rck2 && rck2.ok ? true : rck2, rck2 && rck2.ok ? rck2.teks : ''); }
+    else if (nama === 'catKndCustom' && EKO) { var elHex = $(nilai === 'mobil' ? 'in-cat-mobil' : 'in-cat-motor'); var hexVal = elHex ? elHex.value : '#d32f2f'; var rcc = EKO.catKendaraan(S, nilai, hexVal); if (rcc && rcc.ok && rcc.menit) lompatWaktu(rcc.menit); hasilAksi(rcc && rcc.ok ? true : rcc, rcc && rcc.ok ? rcc.teks : ''); }
     else if (nama === 'petaCara') { app.petaCara = nilai; app.pesan = ''; }
     else if (nama === 'petaTeman') { app.petaTemanId = nilai; app.pesan = ''; }
     else if (nama === 'petaNeg') { app.petaNeg = nilai; var pN0 = (window.KK_WILAYAH && window.KK_WILAYAH.daftarProvinsiList) ? window.KK_WILAYAH.daftarProvinsiList(true).filter(function (x) { return (x.negara || 'id') === nilai; })[0] : null; app.petaProv = pN0 ? pN0.id : null; app.petaKab = null; app.petaKec = null; app.pesan = ''; }
