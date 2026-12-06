@@ -1370,6 +1370,7 @@
         }).join('') + '</div></div>' +
       '<div class="atur-baris"><div><b>⚡ Mode Performa Layar</b><span>Adaptif hemat baterai & suhu (60fps saat bergerak, 30fps saat diam)</span></div><div><button type="button" class="chip-tombol' + (S.fpsMode !== '60' ? ' pilih' : '') + '" data-fps="toggle">' + (S.fpsMode === '60' ? '60Hz Tetap' : 'Adaptif Hemat') + '</button></div></div>' +
       '<div class="atur-baris"><div><b>📖 Panduan Permainan</b><span>Lihat kembali tutorial dasar cara bermain</span></div><div><button type="button" class="chip-tombol" data-tut="0">Buka Tutorial</button></div></div>' +
+      '<div class="atur-baris"><div><b>🔄 Respawn ke Kab. Ketapang</b><span>Pulangkan karakter, Travel, & semua kendaraan ke Kab. Ketapang</span></div><div><button type="button" class="chip-tombol pilih" data-aksi="respawnKetapang:1">Respawn Ketapang</button></div></div>' +
       '<h3 class="subjudul">Suara & lagu tema</h3>' +
       '<div class="atur-baris"><div><b>Lagu tema orisinal</b><span>Pagi, siang, dan malam beda suasana</span></div><div><button type="button" class="chip-tombol' + (mOn ? ' pilih' : '') + '" data-suara="musik">' + (mOn ? 'Nyala' : 'Mati') + '</button></div></div>' +
       '<div class="atur-baris"><div><b>Efek suara</b><span>Mesin motor, notifikasi, dan tombol</span></div><div><button type="button" class="chip-tombol' + (eOn ? ' pilih' : '') + '" data-suara="efek">' + (eOn ? 'Nyala' : 'Mati') + '</button></div></div>' +
@@ -8229,6 +8230,23 @@
       }
     }
     else if (nama === 'lihatNeg') { app._infoNeg = nilai; var pL0 = (window.KK_WILAYAH && window.KK_WILAYAH.daftarProvinsiList) ? window.KK_WILAYAH.daftarProvinsiList(true).filter(function (x) { return (x.negara || 'id') === nilai; })[0] : null; return bukaInfoLokasi(null, pL0 ? pL0.id : null); }
+    else if (nama === 'respawnKetapang') {
+      var kDestR = 'ketapang';
+      var ttkR = (window.KK_WILAYAH && window.KK_WILAYAH.titikAwal) ? window.KK_WILAYAH.titikAwal(kDestR) : { kabId: kDestR, kabNama: 'Kab. Ketapang', kecId: 'delta_pawan', kecNama: 'Delta Pawan', desa: 'Kantor' };
+      S.transit = null; S.aktAnim = null; S.kerjaRun = null;
+      S.kota = kDestR;
+      S.diri.posisi = 'kos';
+      S.rumah = S.rumah || {}; S.rumah.wilayah = ttkR;
+      if (S.ojek) { S.ojek.online = false; S.ojek.lokasi = ttkR; S.ojek.pos = { x: 0, y: 0 }; }
+      if (S.travel) { S.travel.aktif = false; S.travel.di = kDestR; S.travel.status = 'tunggu'; S.travel.trip = null; S.travel.tujuan = null; S.travel.antri = []; delete S.travel._kelilingKota; }
+      if (S.mobil) S.mobil.kotaLokasi = kDestR;
+      (S.armadaMobil || []).forEach(function (m) { if (m) m.kotaLokasi = kDestR; });
+      if (S.motor) S.motor.kotaLokasi = kDestR;
+      (S.armadaMotor || []).forEach(function (m) { if (m) m.kotaLokasi = kDestR; });
+      tutupLembar(); simpan(); perbaruiAksi(); perbaruiHUD(true);
+      toast('🏠 Respawn berhasil! Kamu, Travel, & semua kendaraan kembali ke Kab. Ketapang.', 3400);
+      return;
+    }
     else if (nama === 'lihatProv') { return bukaInfoLokasi(null, nilai); }
     else if (nama === 'lihatKab') { return bukaInfoLokasi(nilai); }
     else if (nama === 'tmHapus') { TEMAN.hapus(S, nilai); app.temanDetailId = null; hasilAksi(true, 'Dihapus dari daftar teman.'); }
