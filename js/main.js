@@ -10240,9 +10240,7 @@
       var ketRelax = (S.hiburan && DIRI.HIBURAN[S.hiburan]) ? (' · ' + DIRI.HIBURAN[S.hiburan].nama) : '';
       var lokO = (OJEK.lokasiSekarang && OJEK.lokasiSekarang(S)) || null;
       var lokTeks = (lokO && lokO.desa) ? (lokO.desa + ', ' + lokO.kecNama) : ((OJEK.jarakRumah ? OJEK.jarakRumah(S).toLocaleString('id-ID') : 0) + ' km dari rumah');
-      var insO = OJEK.infoInsentif ? OJEK.infoInsentif(S) : null;
-      var insTeks = insO ? (insO.selesaiSemua ? ' · 🏆 Insentif Harian Selesai!' : (' · 🏆 ' + insO.trip + '/' + insO.nextTarget + ' (+' + rupiahPendek(insO.nextBonus) + ')')) : '';
-      html = '<div class="ojek-kartu kecil"><b>Online ' + esc(nmOn) + ' · ' + o.hariIni.trip + ' order (' + rupiahPendek(o.hariIni.bersih) + ')</b><small>📍 ' + esc(lokTeks) + esc(insTeks) + esc(ketRelax) + '</small>' +
+      html = '<div class="ojek-kartu kecil"><b>Online ' + esc(nmOn) + ' · ' + o.hariIni.trip + ' order (' + rupiahPendek(o.hariIni.bersih) + ')</b><small>📍 ' + esc(lokTeks) + esc(ketRelax) + '</small>' +
         '<div class="ojek-tombol"><button type="button" class="chip-tombol bahaya-kecil" data-ojek="berhenti">Offline</button><button type="button" class="chip-tombol' + (o.autoBid ? ' pilih' : '') + '" data-ojek="autoBid">' + (o.autoBid ? '⚡ Auto-Bid ON' : '⚡ Auto-Bid') + '</button><button type="button" class="chip-tombol" data-ojek="inapMenu">Istirahat</button>' + tombolHiburanRingkas() + '</div></div>';
     }
     el.innerHTML = html;

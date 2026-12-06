@@ -564,18 +564,6 @@
       }
     }
     o.hariIni.trip++; o.hariIni.bersih += dapat; o.total.trip++; o.total.bersih += dapat;
-    /* P380: Insentif Harian Gojek/Grab bertahap (5, 10, 15 trip) */
-    var INS_LIST = [{ trip: 5, bonus: 35000 }, { trip: 10, bonus: 85000 }, { trip: 15, bonus: 160000 }];
-    var klm = o.insentifKlaim || 0;
-    for (var ii = klm; ii < INS_LIST.length; ii++) {
-      if (o.hariIni.trip >= INS_LIST[ii].trip) {
-        o.insentifKlaim = ii + 1;
-        o.dompet += INS_LIST[ii].bonus;
-        o.hariIni.bersih += INS_LIST[ii].bonus;
-        o.total.bersih += INS_LIST[ii].bonus;
-        kabar.push('🏆 INSENTIF HARIAN TERCAPAI (' + INS_LIST[ii].trip + ' trip)! Bonus +' + rp(INS_LIST[ii].bonus) + ' masuk Saldo Driver.');
-      }
-    }
     if (isR4(o.mode)) {
       if (S.mobil) S.mobil.totalHasil = (S.mobil.totalHasil || 0) + dapat;
       S.hariIni.mobil = (S.hariIni.mobil || 0) + dapat;
@@ -829,17 +817,11 @@
     var o = S.ojek, kabar = [], on = o.online, tw = o.tawaran, tr = o.trip, ps = o.pos;
     O.platform.forEach(function (p) { var d = o.daftar[p.id]; if (d && d.status === 'proses' && nBaru >= d.aktifPada) { d.status = 'aktif'; kabar.push('Akun ' + p.app + ' sudah aktif. Bisa mulai narik.'); } });
     if (o.hariIni.trip) kabar.push('Kemarin narik ' + o.hariIni.trip + ' order, pendapatan bersih ' + rp(o.hariIni.bersih) + '.');
-    o.hariIni = { trip: 0, bersih: 0 }; o.insentifKlaim = 0; o.tolak = 0; o.jauhHariIni = 0; o.jatahJauh = Math.floor(Math.random() * 3); o.jauhCarHariIni = 0; o.jatahJauhCar = Math.floor(Math.random() * 2); o.jauhPikapHariIni = 0; o.online = false; o.tawaran = null; o.trip = null; o.pos = (S.diri && S.diri.posisi === 'kedai' && ps) ? ps : { x: 0, y: 0 };
+    o.hariIni = { trip: 0, bersih: 0 }; o.tolak = 0; o.jauhHariIni = 0; o.jatahJauh = Math.floor(Math.random() * 3); o.jauhCarHariIni = 0; o.jatahJauhCar = Math.floor(Math.random() * 2); o.jauhPikapHariIni = 0; o.online = false; o.tawaran = null; o.trip = null; o.pos = (S.diri && S.diri.posisi === 'kedai' && ps) ? ps : { x: 0, y: 0 };
     if (lanjut) { o.online = on; o.tawaran = tw; o.trip = tr; o.pos = ps; }
     return kabar;
   }
-  function infoInsentif(S) {
-    var o = S && S.ojek, t = (o && o.hariIni && o.hariIni.trip) || 0, klm = (o && o.insentifKlaim) || 0;
-    var INS = [{ trip: 5, bonus: 35000 }, { trip: 10, bonus: 85000 }, { trip: 15, bonus: 160000 }];
-    var next = INS[klm] || null;
-    return { trip: t, klaim: klm, nextTarget: next ? next.trip : 15, nextBonus: next ? next.bonus : 0, selesaiSemua: !next };
-  }
 
-  g.KK_OJEK = { __buat: buatTawaran, isR4: isR4, PIKAP_PLATFORMS: PIKAP_PLATFORMS, namaMode: namaMode, aktifPikap: aktifPikap, daftarPikap: daftarPikap, putusPikap: putusPikap, infoTarif: infoTarif, infoInsentif: infoInsentif, zonaOjol: zonaOjol, laju: laju, siapkan: siapkan, daftar: daftar, putus: putus, aktif: aktif, aktifCar: aktifCar, daftarCar: daftarCar, putusCar: putusCar, tarif: tarif, tarifStandar: tarifStandar, ubahTarif: ubahTarif, bisaOnline: bisaOnline, online: online, offline: offline, batalTrip: batalTrip, buatTawaran: buatTawaran, ambil: ambil, lewati: lewati,
+  g.KK_OJEK = { __buat: buatTawaran, isR4: isR4, PIKAP_PLATFORMS: PIKAP_PLATFORMS, namaMode: namaMode, aktifPikap: aktifPikap, daftarPikap: daftarPikap, putusPikap: putusPikap, infoTarif: infoTarif, zonaOjol: zonaOjol, laju: laju, siapkan: siapkan, daftar: daftar, putus: putus, aktif: aktif, aktifCar: aktifCar, daftarCar: daftarCar, putusCar: putusCar, tarif: tarif, tarifStandar: tarifStandar, ubahTarif: ubahTarif, bisaOnline: bisaOnline, online: online, offline: offline, batalTrip: batalTrip, buatTawaran: buatTawaran, ambil: ambil, lewati: lewati,
     kedaluwarsa: kedaluwarsa, lepasTungguSpbu: lepasTungguSpbu, jalan: jalan, fase: fase, kecepatan: kecepatan, lokasiLive: lokasiLive, tarikSaldo: tarikSaldo, gantiHari: gantiHari, platform: platform, lokasiRumah: lokasiRumah, lokasiSekarang: lokasiSekarang, jarakRumah: jarakRumah, resetPos: resetPos, statusMudik: statusMudik, CEPAT_TRIP: CEPAT_TRIP };
 })(window);
