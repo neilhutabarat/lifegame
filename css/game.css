@@ -1462,6 +1462,11 @@ html, body { overflow-x: hidden; max-width: 100%; }
   padding: 4px 7px !important;
   font-size: 10.5px !important;
 }
+@media (max-height: 500px) {
+  #app.mode-landscape .lembar-isi {
+    zoom: 0.84;
+  }
+}
 #app.mode-landscape .layar {
   padding: 18px 28px;
   gap: 10px;
