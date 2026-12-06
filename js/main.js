@@ -354,7 +354,7 @@
     if (!Array.isArray(d.tanki)) d.tanki = [];
     d.tidurAnim = false; /* anti-macet: animasi tidur hanya sementara, jangan terbawa ke save */
     UANG.migrasi(d); d.tutupSementara = false;
-    d.teman = d.teman || []; d.pesanan = []; d.namaToko = d.namaToko || 'The Driver'; if (d.usaha) d.usaha.berhentiSewa = true; /* kedai dihapus: semua simpanan jadi mode driver */
+    d.teman = d.teman || []; d.pesanan = []; d.namaToko = d.namaToko || 'The Driver'; if (FOKUS_GOJEK_GRAB_JAWA) { d.usaha = d.usaha || {}; d.usaha.berhentiSewa = true; } else if (d.usaha) d.usaha.berhentiSewa = true; /* kedai dihapus: semua simpanan jadi mode driver */
     if (Array.isArray(d.keluarga)) d.keluarga.forEach(function (kl) { if (kl && kl.ketahuan) kl.ketahuan = null; });
     d.namaPemain = d.namaPemain || 'Driver';
     d.profil = d.profil || { gender: 'cewek', tglLahir: '2000-05-15', agama: 'Islam', etnis: 'Jawa', tampilan: tampilanDefault('cewek') };
@@ -852,7 +852,7 @@
     if (tampilLaciAksi) isiKosAksi();
     $('ojek-panel').hidden = !ojek; if (ojek) { panelOjek(true); }
     if ($('transit-panel')) { $('transit-panel').hidden = !S.transit; if (S.transit) panelTransit(true); else { $('transit-panel').innerHTML = ''; transitKunci = ''; } }
-    if (ojek || trv || tr || (window.KK_DISTRIBUTOR && (window.KK_DISTRIBUTOR.bersamaTruk(S) && window.KK_DISTRIBUTOR.dinas(S) || window.KK_DISTRIBUTOR.fase(S)))) { b.hidden = true; }
+    if (ojek || trv || tr || FOKUS_GOJEK_GRAB_JAWA || (window.KK_DISTRIBUTOR && (window.KK_DISTRIBUTOR.bersamaTruk(S) && window.KK_DISTRIBUTOR.dinas(S) || window.KK_DISTRIBUTOR.fase(S)))) { b.hidden = true; }
     else if (diKos) {
       if (S.usaha.berhentiSewa) {
         b.hidden = true;
@@ -4220,7 +4220,7 @@
       (u.tier < 4 ? '<button type="button" class="chip-tombol pilih" data-aksi="sewaRuko:1">Sewa ruko 1 lantai</button>' : '') +
       (!u.ruko2Lantai ? '<button type="button" class="chip-tombol pilih" data-aksi="sewaRuko2Lantai:1">Sewa Ruko 2 Lantai (Lt.1 Kedai + Lt.2 Rental PS)</button>' : '<span class="chip event">Ruko 2 Lantai Aktif ✓</span>') +
       '<button type="button" class="chip-tombol" data-app="rentalps">Buka / Kelola Rental PS</button>' +
-      (!u.milikLahan ? '<button type="button" class="chip-tombol" data-aksi="stopSewa:' + (u.berhentiSewa ? '0' : '1') + '">' + (u.berhentiSewa ? 'Sewa lagi & buka kedai' : 'Tidak perpanjang sewa (fokus ojol)') + '</button>' : '') +
+      (!FOKUS_GOJEK_GRAB_JAWA && !u.milikLahan ? '<button type="button" class="chip-tombol" data-aksi="stopSewa:' + (u.berhentiSewa ? '0' : '1') + '">' + (u.berhentiSewa ? 'Sewa lagi & buka kedai' : 'Tidak perpanjang sewa (fokus ojol)') + '</button>' : '') +
       '</div><p class="catatan">' + esc(L.ket) + ' Ruko 2 Lantai memungkinkan Lantai 1 untuk Kedai Kopi & Cemilan dan Lantai 2 untuk Usaha Rental PlayStation!</p>';
     if (u.bangun) html += '<div class="isbat">Pembangunan ' + esc(USAHA.TEMPAT[u.bangun.tier].nama) + ' selesai ' + namaTanggal(u.bangun.selesai) + '. Kedai tetap jualan selama dibangun.</div>';
     else if (next) {
