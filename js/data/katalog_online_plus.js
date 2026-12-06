@@ -356,16 +356,16 @@
     ['ACMIC', false, 0.92], ['Robot', false, 0.72], ['Rexi', false, 0.75]
   ];
   var TIPE_CHG = [
-    ['microusb', 10, 55000, 'Adaptor 10W + Kabel Micro-USB'],
-    ['microusb', 18, 95000, 'Fast Charge 18W QC 3.0 (Micro-USB)'],
-    ['lightning', 20, 210000, 'PD 20W Fast Charge MFi (Lightning)'],
-    ['lightning', 30, 275000, 'GaN 30W Compact + Kabel Lightning'],
-    ['typec', 20, 135000, 'PD 20W Mini Fast Charger (Type-C)'],
-    ['typec', 33, 195000, 'Turbo 33W GaN + Kabel Type-C'],
-    ['typec', 45, 295000, 'Super Fast 45W PPS GaN (Type-C)'],
-    ['typec', 65, 395000, 'GaN Pro 65W 3-Port (HP & Laptop)'],
-    ['typec', 100, 625000, 'GaN Prime 100W 4-Port Desktop'],
-    ['typec', 140, 895000, 'GaN Ultra 140W PD 3.1 (MacBook & Flagship)']
+    ['microusb', 10, 55000, 'Adaptor 10W + Kabel Micro-USB', 2020],
+    ['microusb', 18, 95000, 'Fast Charge 18W QC 3.0 (Micro-USB)', 2020],
+    ['lightning', 20, 210000, 'PD 20W Fast Charge MFi (Lightning)', 2020],
+    ['lightning', 30, 275000, 'GaN 30W Compact + Kabel Lightning', 2021],
+    ['typec', 20, 135000, 'PD 20W Mini Fast Charger (Type-C)', 2020],
+    ['typec', 33, 195000, 'Turbo 33W GaN + Kabel Type-C', 2020],
+    ['typec', 45, 295000, 'Super Fast 45W PPS GaN (Type-C)', 2020],
+    ['typec', 65, 395000, 'GaN Pro 65W 3-Port (HP & Laptop)', 2020],
+    ['typec', 100, 625000, 'GaN Prime 100W 4-Port Desktop', 2022],
+    ['typec', 140, 895000, 'GaN Ultra 140W PD 3.1 (MacBook & Flagship)', 2023]
   ];
   MEREK_CHG.forEach(function (m) {
     TIPE_CHG.forEach(function (t, ti) {
@@ -374,7 +374,7 @@
       if (adaChg[id]) return;
       adaChg[id] = 1;
       N.daftarCharger.push({
-        id: id, merek: m[0], asli: m[1], port: t[0], watt: t[1],
+        id: id, merek: m[0], asli: m[1], port: t[0], watt: t[1], rilis: t[4] || 2020,
         harga: Math.round((t[2] * m[2]) / 1000) * 1000,
         nama: m[0] + ' ' + t[3],
         ket: (m[1] ? 'Original resmi' : 'GaN / 3rd-Party bersertifikat') + ' · Proteksi overheat & overvoltage'
@@ -396,16 +396,16 @@
     ['EcoFlow', 1.45, true], ['Bluetti', 1.4, true], ['Vention', 0.9, false]
   ];
   var KAP_PB = [
-    [5000, 20, 18, 165000, 'Mini Pocket 5.000 mAh'],
-    [10000, 22.5, 20, 245000, 'Slim PD 10.000 mAh'],
-    [10000, 30, 25, 345000, 'MagSafe Wireless 10.000 mAh'],
-    [20000, 22.5, 18, 365000, 'Daily Driver 20.000 mAh'],
-    [20000, 65, 45, 645000, 'Pro Laptop 20.000 mAh 65W'],
-    [25000, 100, 65, 895000, 'Prime 25.000 mAh 100W Display'],
-    [30000, 30, 25, 495000, 'Jumbo 30.000 mAh 30W'],
-    [40000, 65, 60, 895000, 'Touring 40.000 mAh 65W'],
-    [60000, 100, 65, 1450000, 'Camping 60.000 mAh + Lampu LED'],
-    [100000, 140, 100, 2450000, 'Power Station 100.000 mAh AC/DC']
+    [5000, 18, 18, 155000, 'Mini Pocket 5.000 mAh', 2020],
+    [10000, 20, 18, 235000, 'Slim PD 10.000 mAh', 2020],
+    [10000, 30, 25, 345000, 'MagSafe Wireless 10.000 mAh', 2021],
+    [20000, 22.5, 18, 355000, 'Daily Driver 20.000 mAh', 2020],
+    [20000, 65, 45, 645000, 'Pro Laptop 20.000 mAh 65W', 2022],
+    [25000, 100, 65, 895000, 'Prime 25.000 mAh 100W Display', 2023],
+    [30000, 30, 25, 485000, 'Jumbo 30.000 mAh 30W', 2020],
+    [40000, 65, 60, 895000, 'Touring 40.000 mAh 65W', 2022],
+    [60000, 100, 65, 1450000, 'Camping 60.000 mAh + Lampu LED', 2023],
+    [100000, 140, 100, 2450000, 'Power Station 100.000 mAh AC/DC', 2024]
   ];
   MEREK_PB.forEach(function (m) {
     KAP_PB.forEach(function (k, ki) {
@@ -415,7 +415,7 @@
       N.daftarPowerBank.push({
         id: id, merek: m[0],
         nama: m[0] + ' ' + k[4],
-        mah: k[0], wattOut: k[1], wattIn: k[2],
+        mah: k[0], wattOut: k[1], wattIn: k[2], rilis: k[5] || 2020,
         realCapacity: m[2],
         harga: Math.round((k[3] * m[1]) / 1000) * 1000,
         ket: (k[0].toLocaleString('id-ID')) + ' mAh · Fast ' + k[1] + 'W · Cocok driver & perjalanan jauh'

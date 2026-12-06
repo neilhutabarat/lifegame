@@ -616,6 +616,18 @@
 
     var diLok = (o.lokasi && o.lokasi.kecNama) ? (' di ' + o.lokasi.desa + ', ' + o.lokasi.kecNama) : '';
     kabar.unshift(x.layanan + ' selesai (' + x.km.toLocaleString('id-ID') + ' km)' + diLok + ' · ★' + bintangTrip + ' · +' + rp(dapat) + caraTeks + '.');
+    /* P383 (#4): Penumpang yang nyaman ngobrol & beri ★5 berpeluang bertukar WA -> masuk Kontak / Chat */
+    if (bintangTrip >= 5 && x.nama && x.sifatPnp !== 'rewel' && x.sifatPnp !== 'order_fiktif' && g.KK_TEMAN && g.KK_TEMAN.tambah) {
+      var sudahKenal = (S.teman || []).some(function (t) { return t && t.nama && String(t.nama).toLowerCase() === String(x.nama).toLowerCase(); });
+      var pelKenal = x.sifatPnp === 'dermawan' ? 0.25 : 0.14;
+      if (!sudahKenal && Math.random() < pelKenal) {
+        var gPnp = Math.random() < 0.55 ? ((S.profil && S.profil.gender === 'cowok') ? 'cewek' : 'cowok') : ((S.profil && S.profil.gender === 'cowok') ? 'cowok' : 'cewek');
+        var thnLahirP = (g.KK_KAL ? g.KK_KAL.tgl(S.hari).y : 2020) - (19 + Math.floor(Math.random() * 13));
+        var tglLP = thnLahirP + '-0' + (1 + Math.floor(Math.random() * 9)) + '-' + (10 + Math.floor(Math.random() * 18));
+        var rKenal = g.KK_TEMAN.tambah(S, x.nama, gPnp, 'kenalan', tglLP, null, { asal: 'Penumpang ' + x.layanan });
+        if (rKenal && rKenal.ok) kabar.push('💬 ' + x.nama + ' (penumpang ' + x.layanan + ') cocok ngobrol di jalan & bertukar nomor WA! Kini ada di menu Kontak / Chat.');
+      }
+    }
     /* P87 (Ide #5, #4, #9): Dinamika Penumpang (Dermawan/Order Fiktif), E-Toll Otomatis, & Razia Polisi STNK/Plat */
     if (x.sifatPnp === 'dermawan') {
       kabar.push('🌟 Penumpang Dermawan (' + x.nama + '): Sangat puas dengan pelayananmu dan memberikan tip besar ' + rp(x.tip || 15000) + '!');

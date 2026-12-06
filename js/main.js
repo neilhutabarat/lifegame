@@ -2813,7 +2813,8 @@
         '<h3 class="subjudul">Jasa Angkutan Pikap Instan</h3><div class="grid-2">' + (N.bisnisMobil.angkutan || []).map(function (ag) {
           return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + ag.km + ' km · ' + ag.jam + 'j</span></div><b>' + esc(ag.nama) + '</b><div class="ki-harga">' + rupiahPendek(ag.bayar) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="angkutan:' + ag.id + '">Ambil</button></div></div>';
         }).join('') + '</div>' + (!FOKUS_GOJEK_GRAB_JAWA && FITUR_TAMPIL('ekspedisi') ? htmlEkspedisi() : '') :
-        '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol pilih" data-aksi="onlineCar:gojek">🚗 GoCar</button><button type="button" class="chip-tombol pilih" data-aksi="onlineCar:grab">🚗 GrabCar</button>' + (!FOKUS_GOJEK_GRAB_JAWA ? '<button type="button" class="chip-tombol" data-app="travel">🚐 Travel</button>' : '') + '</div>');
+        '<div class="catatan" style="margin:6px 0 4px">🚗 Kelas: <b>' + esc((RUTE && RUTE.infoDampakMobil ? RUTE.infoDampakMobil(c).label : 'Reguler')) + '</b> (Tarif ×' + (RUTE && RUTE.infoDampakMobil ? RUTE.infoDampakMobil(c).pengali : 1) + ') · Shock ' + Math.round(c.suspensi == null ? 100 : c.suspensi) + '%' + (c.modif && (c.modif.shock || c.modif.shockbreaker || c.modif.suspensi) ? ' 🛞Upgrade' : '') + ' · ' + ((c.kotor || 0) >= 65 ? '⚠️ Kotor' : '✨ Bersih') + '</div>' +
+        '<div class="chip-baris" style="margin-top:4px"><button type="button" class="chip-tombol pilih" data-aksi="onlineCar:gojek">🚗 GoCar</button><button type="button" class="chip-tombol pilih" data-aksi="onlineCar:grab">🚗 GrabCar</button>' + (!FOKUS_GOJEK_GRAB_JAWA ? '<button type="button" class="chip-tombol" data-app="travel">🚐 Travel</button>' : '') + '</div>');
     if (!FOKUS_GOJEK_GRAB_JAWA && FITUR_TAMPIL('ekspedisi') && !MOBIL.pikap(S) && window.KK_EKSPEDISI && window.KK_EKSPEDISI.pikapList(S).length) html += '<h3 class="subjudul">Ekspedisi Antarkota Pikap</h3>' + htmlSupirEks();
     return html;
   }
@@ -4761,8 +4762,8 @@
         var rT = +(g.tahunRilis || g.tahun || 2020), rB = +(g.bulanRilis || 1);
         return rT < thnKini || (rT === thnKini && rB <= blnKini);
       }).length;
-      var cntChg = (N.daftarCharger || []).length;
-      var cntPb = (N.daftarPowerBank || []).length;
+      var cntChg = (N.daftarCharger || []).filter(function (c) { return !c.rilis || c.rilis <= thnKini; }).length;
+      var cntPb = (N.daftarPowerBank || []).filter(function (p) { return !p.rilis || p.rilis <= thnKini; }).length;
       var cntRmh = (N.barangRumah || []).length;
       var cntFsh = (HIDUP && HIDUP.PAKAIAN) ? HIDUP.PAKAIAN.length : 0;
       return kepalaApp('🛒 Toko Online', tk ? ('Promo ' + tk + ' (−' + Math.round(dsk * 100) + '%) · Pilih Kategori Toko') : 'Ribuan Produk Resmi di Dalam Marketplace') + pesanApp() +
@@ -5002,8 +5003,10 @@
       var pbListT = DIRI.pbDipakaiList ? DIRI.pbDipakaiList(S) : [];
       var pbMilikAll = (S.hp && S.hp.pbMilik) || {};
       var pbKeysAll = Object.keys(pbMilikAll);
-      var pgPb = potongKatalog(N.daftarPowerBank || [], 'halPb', 20);
-      return kepalaSub('🔋 Toko Power Bank', (N.daftarPowerBank || []).length + ' produk · ' + pbListT.length + '/5 aktif dipakai', 'aksi:tokoMenu:utama') + pesanApp() + pgPb.bar +
+      var thnPb = KAL.tgl(S.hari).y;
+      var listPbT = (N.daftarPowerBank || []).filter(function (p) { return !p.rilis || p.rilis <= thnPb; });
+      var pgPb = potongKatalog(listPbT, 'halPb', 20);
+      return kepalaSub('🔋 Toko Power Bank', listPbT.length + ' produk (Thn ' + thnPb + ') · ' + pbListT.length + '/5 aktif dipakai', 'aksi:tokoMenu:utama') + pesanApp() + pgPb.bar +
         (pgPb.items.length ? '<div class="grid-2">' + pgPb.items.map(function (pb) {
         var unitSama = pbKeysAll.filter(function (k) { return (DIRI.pbBaseId ? DIRI.pbBaseId(k) : k.replace(/#\d+$/, '')) === pb.id; });
         var jmlPunya = unitSama.length;
@@ -5021,7 +5024,8 @@
     if (menuT === 'charger') {
       if (DIRI.siapkanCharger) DIRI.siapkanCharger(S);
       var pFilt = app.chargerPort || 'semua';
-      var listCh = (N.daftarCharger || []).filter(function (c) { return pFilt === 'semua' || c.port === pFilt; });
+      var thnCh = KAL.tgl(S.hari).y;
+      var listCh = (N.daftarCharger || []).filter(function (c) { return (!c.rilis || c.rilis <= thnCh) && (pFilt === 'semua' || c.port === pFilt); });
       var pgCh = potongKatalog(listCh, 'halCharger', 20);
       var hmC = DIRI.hpAktif(S), pHpAkt = DIRI.portHp ? DIRI.portHp(hmC) : 'typec';
       return kepalaSub('🔌 Toko Charger & Kabel', listCh.length + ' produk · HP aktif: ' + DIRI.labelPort(pHpAkt) + ' (maks ' + hmC.watt + 'W)', 'aksi:tokoMenu:utama') +

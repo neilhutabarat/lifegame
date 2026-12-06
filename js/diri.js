@@ -705,12 +705,16 @@
     if (!S.hp) return 'HP belum siap.';
     if (S.ojek && S.ojek.trip) return 'Tidak bisa mengecas di toko/pangkalan saat sedang mengantar penumpang! Selesaikan order dulu atau pakai Power Bank.';
     if (S.hp.baterai >= 98) return 'Baterai HP sudah penuh (' + Math.round(S.hp.baterai) + '%).';
-    var hm = hpAktif(S), watt = (hm && hm.watt) || 18, mah = (hm && hm.mah) || 5000;
-    var menit = 30;
-    var naik = Math.min(100 - S.hp.baterai, Math.max(25, Math.round((watt / (mah / 1000)) * (menit / 60) * 22)));
+    var hm = hpAktif(S), mah = (hm && hm.mah) || 5000;
+    var casEfP = wattCasEfektif(S);
+    var wattP = (casEfP && casEfP.ok && casEfP.watt > 0) ? casEfP.watt : Math.min((hm && hm.watt) || 10, 10);
+    var menit = 30, bhP = bhHpAktif(S, hm && hm.id);
+    var whBatP = Math.max(5, (mah * (bhP / 100)) * 3.85 / 1000);
+    var kurvaP = S.hp.baterai >= 80 ? 0.58 : 0.85;
+    var naik = Math.min(100 - S.hp.baterai, ((wattP * kurvaP) / whBatP) * (menit / 60) * 100);
     S.hp.baterai = Math.min(100, S.hp.baterai + naik);
     S.hp.cas = false;
-    return { ok: true, menit: menit, teks: '🔌 Singgah 30 menit cas HP di toko/pangkalan (+' + Math.round(naik) + '% → ' + Math.round(S.hp.baterai) + '%).' };
+    return { ok: true, menit: menit, teks: '🔌 Singgah 30 menit cas HP di pangkalan (' + wattP + 'W masuk · +' + Math.round(naik) + '% → ' + Math.round(S.hp.baterai) + '%).' };
   }
   /* P115: singgah ngopi di warung sambil ngecas (Rp10rb/jam). 2+ charger = HP dan PB dicas terpisah; 1 charger = diakali berantai charger -> PB -> HP (HP duluan, sisanya masuk PB, ada rugi daya) */
   function casWarung(S, jam, opsi) {
@@ -1107,7 +1111,8 @@
           if (typeof stP.sisaMah !== 'number' || isNaN(stP.sisaMah)) stP.sisaMah = pm.mah;
           if (stP.sisaMah < pm.mah) {
             var sblmP = stP.sisaMah;
-            stP.sisaMah = Math.min(pm.mah, stP.sisaMah + (pm.wattIn || 18) * 200 * j * pbFaktorCas(S, pm));
+            var wattPbIn = (pm.wattIn || 18) * pbFaktorCas(S, pm);
+            stP.sisaMah = Math.min(pm.mah, stP.sisaMah + (wattPbIn * 0.85 * 1000 / 3.85) * j);
             if (sblmP < pm.mah && stP.sisaMah >= pm.mah) {
               kabar.push('🔋 Power Bank ' + pm.nama + ' penuh 100% (' + pm.mah.toLocaleString('id-ID') + ' mAh)!');
             } else {
@@ -1154,7 +1159,7 @@
         var pbList = pbDipakaiList(S), pbSum = pbRingkasan(S);
         if (pbList.length && pbSum.adaDaya) {
           /* suplai dari gabungan hingga 5 Power Bank aktif; UNEED Real Capacity = 100% efisiensi, merk standar = 80% */
-          var wattEf = Math.min(pbSum.wattOutMaks || 18, Math.max(10, watt));
+          var wattEf = Math.min(pbSum.wattOutMaks || 18, watt || 10);
           var maksKirim = ((wattEf * 0.82) / 3.85) * 1000 * j;
           var kurangHpMah = Math.max(0, (100 - S.hp.baterai) / 100 * mahEfektif);
           var sisaTargetKirim = Math.min(maksKirim, butuhMah + kurangHpMah);
