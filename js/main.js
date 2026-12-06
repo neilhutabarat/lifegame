@@ -3,6 +3,17 @@
   'use strict';
   var KAL = window.KK_KAL, N = window.KK_NYATA, SIMPAN = window.KK_SIMPAN, ADEGAN = window.KK_ADEGAN, JUAL = window.KK_JUAL, MN = window.KK_MENU, UANG = window.KK_UANG, DIRI = window.KK_DIRI, STOK = window.KK_STOK, MOTOR = window.KK_MOTOR, ANTAR = window.KK_ANTAR, STAF = window.KK_STAF, DUNIA = window.KK_DUNIA, USAHA = window.KK_USAHA, MOBIL = window.KK_MOBIL, OJEK = window.KK_OJEK, TRAVEL = window.KK_TRAVEL, RUTE = window.KK_RUTE, PROPERTI = window.KK_PROPERTI, SUARA = window.KK_SUARA, TEMAN = window.KK_TEMAN, HIDUP = window.KK_HIDUP, EKO = window.KK_EKO, REAL = window.KK_REAL, NPC = window.KK_NPC_POOL;
   var MENIT_PER_DETIK = 2;               /* 1 jam game = 30 detik nyata pada kecepatan 1x */
+  /* P379: Saklar mode fokus — tampilkan hanya Gojek & Grab (Motor/Mobil) + Life Sim khusus Pulau Jawa; fitur lain tetap tersimpan di kode */
+  var FOKUS_GOJEK_GRAB_JAWA = true;
+  var JAWA_PROV_SET = { jakarta: 1, banten: 1, jabar: 1, jateng: 1, diy: 1, jatim: 1 };
+  var APPS_FOKUS_V1 = {
+    driver: 1, peta: 1, otomotif: 1,
+    toko: 1, mall: 1, makan: 1, kesehatan: 1,
+    bank: 1, ewallet: 1, merchant: 1,
+    chat: 1, teman: 1, keluarga: 1,
+    sosmed: 1, gadget: 1, layanan: 1, kalender: 1
+  };
+  var APP_TERSEMBUNYI_V1 = { travel: 1, karier: 1, bisnis: 1, properti: 1, onlyfans: 1, kastravel: 1, qriskaryawan: 1, rentalps: 1, karyawan: 1, usaha: 1 };
   var TAHUN_DASAR = 2019;               /* P79 (Poin 9): tahun Masehi 2020 = tahun ke-1 agar semua rilis produk nyata bisa diikuti */
   var HARI_PERTAMA = KAL.dn(2020, 1, 6); /* Senin pertama Januari 2020 */
 
@@ -243,6 +254,18 @@
     } else { b.hidden = true; $('info-simpan').textContent = ''; }
   }
   function isiKota() {
+    if (FOKUS_GOJEK_GRAB_JAWA) {
+      var KOTA_JAWA = { jakarta: 1, serang: 1, bandung: 1, semarang: 1, yogyakarta: 1, surabaya: 1 };
+      var daftarJ = N.kota.filter(function (k) { return !!KOTA_JAWA[k.id]; });
+      if ($('kota-filter')) {
+        $('kota-filter').innerHTML = '<span class="chip-tombol pilih" style="cursor:default">🗺️ Pulau Jawa Lengkap (DKI Jakarta, Banten, Jabar, Jateng, DIY, Jatim)</span>';
+      }
+      $('kota-daftar').innerHTML = daftarJ.map(function (k) {
+        return '<button type="button" class="kota" data-kota="' + k.id + '"><b>' + esc(k.nama) + '</b>' +
+          '<span class="ciri">Ibu kota ' + esc(k.provinsi) + ' · Peta Pulau Jawa Detail</span><span class="umk">UMK Realistis ' + rupiah(k.umk) + '/bln · Sewa mulai ' + rupiahPendek(Math.round(k.kos * 0.65 / 25000) * 25000) + '</span></button>';
+      }).join('');
+      return;
+    }
     /* P269 + Sumatera Tahap 1-8: Kalimantan (5 prov), Jawa (6 prov), Aceh, Sumut, Sumbar, Riau, Kepri, Jambi, Sumsel & Babel */
     var KOTA_DETAIL = { bandaaceh: 1, medan: 1, padang: 1, pekanbaru: 1, tanjungpinang: 1, jambi: 1, palembang: 1, pangkalpinang: 1, pontianak: 1, palangkaraya: 1, samarinda: 1, banjarbaru: 1, tanjungselor: 1, jakarta: 1, serang: 1, bandung: 1, semarang: 1, yogyakarta: 1, surabaya: 1 };
     var semua = N.kota.filter(function (k) { return !!KOTA_DETAIL[k.id]; });
@@ -1520,6 +1543,7 @@
     }
     var allowOf = onlyfansTerbuka(S);
     var poolApps = allowOf ? APPS.slice() : APPS.filter(function (a) { return a.id !== 'onlyfans'; });
+    if (FOKUS_GOJEK_GRAB_JAWA) poolApps = poolApps.filter(function (a) { return !!APPS_FOKUS_V1[a.id]; });
     var urut = S.hp && S.hp.urutanApp;
     if (!urut || !urut.length) return poolApps;
     var map = {};
@@ -1553,6 +1577,10 @@
     }
     var html;
     if (!S) return;
+    if (FOKUS_GOJEK_GRAB_JAWA && APP_TERSEMBUNYI_V1[app.nama]) {
+      app.nama = 'beranda';
+      toast('Fokus game saat ini: Gojek & Grab (Motor/Mobil) di Pulau Jawa.', 2200);
+    }
     if (app.nama === 'beranda') {
       var noHp = (S.hp && S.hp.nomor) || '081256000088';
       html = kepala('Menu · ' + (S.namaPemain || 'Pemilik') + ' (' + noHp + ')', jam(S.menit) + ' · ' + namaTanggal(S.hari, true)) + pesanApp() + '<div class="hp-grid" id="hp-grid">' + susunApps().map(function (a) {
@@ -1642,7 +1670,7 @@
       html += '<button type="button" class="baris-tombol" data-app="kk"><span><b>💳 Kartu Kredit ' + esc(b.nama) + '</b><small>' + esc(infoKk) + '</small></span><span>›</span></button>' +
         '<button type="button" class="baris-tombol" data-app="paylater"><span><b>🧾 PayLater (SPayLater / GoPay Later)</b><small>' + esc(infoPl) + '</small></span><span>›</span></button>' +
         '<button type="button" class="baris-tombol" data-app="kur"><span><b>🏦 KUR Mikro</b><small>' + esc(kur) + '</small></span><span>›</span></button>' +
-        '<button type="button" class="baris-tombol" data-app="kastravel"><span><b>💼 Kas Travel</b><small>Saldo: ' + rupiah((S.travel && S.travel.kas) || 0) + ' (Isi & tarik manual)</small></span><span>›</span></button>' +
+        (!FOKUS_GOJEK_GRAB_JAWA ? '<button type="button" class="baris-tombol" data-app="kastravel"><span><b>💼 Kas Travel</b><small>Saldo: ' + rupiah((S.travel && S.travel.kas) || 0) + ' (Isi & tarik manual)</small></span><span>›</span></button>' : '') +
         '<ul class="daftar angka" style="margin-top:10px">' +
         baris('Biaya admin bulanan', b.admin ? rupiah(b.admin) : 'Gratis') +
         baris('Transfer antarbank', b.gratisTransfer ? 'Gratis ' + Math.max(0, b.gratisTransfer - S.bank.transferBulanIni) + '× lagi' : rupiah(N.biFast) + ' (BI-FAST)') +
@@ -2783,9 +2811,9 @@
         '<button type="button" class="chip-tombol pilih" data-aksi="onlinePikap:deliveree">📦 Narik Deliveree Kargo</button></div>' +
         '<h3 class="subjudul">Jasa Angkutan Pikap Instan</h3><div class="grid-2">' + (N.bisnisMobil.angkutan || []).map(function (ag) {
           return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + ag.km + ' km · ' + ag.jam + 'j</span></div><b>' + esc(ag.nama) + '</b><div class="ki-harga">' + rupiahPendek(ag.bayar) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="angkutan:' + ag.id + '">Ambil</button></div></div>';
-        }).join('') + '</div>' + (FITUR_TAMPIL('ekspedisi') ? htmlEkspedisi() : '') :
-        '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol pilih" data-aksi="onlineCar:gojek">🚗 GoCar</button><button type="button" class="chip-tombol pilih" data-aksi="onlineCar:grab">🚗 GrabCar</button><button type="button" class="chip-tombol" data-app="travel">🚐 Travel</button></div>');
-    if (FITUR_TAMPIL('ekspedisi') && !MOBIL.pikap(S) && window.KK_EKSPEDISI && window.KK_EKSPEDISI.pikapList(S).length) html += '<h3 class="subjudul">Ekspedisi Antarkota Pikap</h3>' + htmlSupirEks();
+        }).join('') + '</div>' + (!FOKUS_GOJEK_GRAB_JAWA && FITUR_TAMPIL('ekspedisi') ? htmlEkspedisi() : '') :
+        '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol pilih" data-aksi="onlineCar:gojek">🚗 GoCar</button><button type="button" class="chip-tombol pilih" data-aksi="onlineCar:grab">🚗 GrabCar</button>' + (!FOKUS_GOJEK_GRAB_JAWA ? '<button type="button" class="chip-tombol" data-app="travel">🚐 Travel</button>' : '') + '</div>');
+    if (!FOKUS_GOJEK_GRAB_JAWA && FITUR_TAMPIL('ekspedisi') && !MOBIL.pikap(S) && window.KK_EKSPEDISI && window.KK_EKSPEDISI.pikapList(S).length) html += '<h3 class="subjudul">Ekspedisi Antarkota Pikap</h3>' + htmlSupirEks();
     return html;
   }
   /* P186: supir ekspedisi dan pangkalan antarkota */
@@ -5730,8 +5758,10 @@
     var W = window.KK_WILAYAH;
     if (W && W.daftarProvinsiList) {
       var provAllP = W.daftarProvinsiList(true);
+      if (FOKUS_GOJEK_GRAB_JAWA) provAllP = provAllP.filter(function (x) { return !!JAWA_PROV_SET[x.id]; });
       var lokProvP = (lok && lok.kabId && W.provDariKab) ? W.provDariKab(lok.kabId) : '';
-      var pProv = (app.petaProv && W.provinsi && W.provinsi[app.petaProv]) ? app.petaProv : (lokProvP || provAllP[0].id);
+      if (FOKUS_GOJEK_GRAB_JAWA && lokProvP && !JAWA_PROV_SET[lokProvP]) lokProvP = 'jakarta';
+      var pProv = (app.petaProv && W.provinsi && W.provinsi[app.petaProv] && (!FOKUS_GOJEK_GRAB_JAWA || JAWA_PROV_SET[app.petaProv])) ? app.petaProv : (lokProvP || provAllP[0].id);
       var provInfoP = provAllP.filter(function (x) { return x.id === pProv; })[0] || provAllP[0];
       var negAktifP = (app.petaNeg && provAllP.some(function (x) { return (x.negara || 'id') === app.petaNeg; })) ? app.petaNeg : (provInfoP.negara || 'id');
       var provListP = provAllP.filter(function (x) { return (x.negara || 'id') === negAktifP; });
@@ -5745,10 +5775,10 @@
       var pKec = (app.petaKec && kbObjP.kec.some(function (x) { return x.id === app.petaKec; })) ? app.petaKec : kbObjP.kec[0].id;
       var kcObjP = kbObjP.kec.filter(function (x) { return x.id === pKec; })[0] || kbObjP.kec[0];
       html += '<h3 class="subjudul">🗺️ Jelajah ' + esc(pObjP.nama) + (terkunciLN ? ' 🔒' : '') + ' (' + pObjP.jmlKab + ' Wilayah · ' + pObjP.jmlKec + ' Kec/Daerah · ' + pObjP.jmlDesa.toLocaleString('id-ID') + ' Desa/Kg)</h3>' +
-        '<div class="seg-tab">' + negUrutP.map(function (nk) {
+        (FOKUS_GOJEK_GRAB_JAWA ? '' : '<div class="seg-tab">' + negUrutP.map(function (nk) {
           var adaAkses = provAllP.some(function (x) { return (x.negara || 'id') === nk && x.akses; });
           return '<button type="button" class="' + (nk === negAktifP ? 'pilih' : '') + '" data-aksi="petaNeg:' + nk + '">' + (NEGARA_LABEL[nk] || nk) + (adaAkses ? '' : ' 🔒') + '</button>';
-        }).join('') + '</div>' +
+        }).join('') + '</div>') +
         (terkunciLN ? '<p class="catatan" style="margin:0 0 8px">🔒 Wilayah luar negeri — peta sudah tersedia untuk dilihat, namun belum bisa dikunjungi sampai sistem izin/menetap luar negeri dibuka.</p>' : '') +
         '<div class="cat-strip">' + provListP.map(function (pr) {
           return '<button type="button" class="' + (pr.id === pProv ? 'pilih' : '') + '" data-aksi="petaProv:' + pr.id + '">' + esc(pr.nama.replace(/ \(Malaysia\)$/, '')) + ' (' + pr.jmlKab + ')</button>';
@@ -12319,6 +12349,10 @@
   /* ---------- P77 (Fase 2 - Poin 8): Pingsan -> Rumah Sakit -> Meninggal -> Suksesi Generasi Tanpa Akhir ---------- */
   function hentikanSemuaAktivitasDarurat() {
     if (!S) return;
+    if (FOKUS_GOJEK_GRAB_JAWA && APP_TERSEMBUNYI_V1[app.nama]) {
+      app.nama = 'beranda';
+      toast('Fokus game saat ini: Gojek & Grab (Motor/Mobil) di Pulau Jawa.', 2200);
+    }
     if (R) tutupRacik();
     if (S.ojek && S.ojek.online) { OJEK.offline(S, true); S.ojek.trip = null; S.ojek.tawaran = null; }
     if (S.travel && S.travel.aktif) { S.travel.aktif = false; S.travel.trip = null; S.travel.status = 'tunggu'; }
@@ -12509,8 +12543,9 @@
     if (W && W.daftarProvinsiList) {
       var NEG_LBL = { id: '🇮🇩 Indonesia', my: '🇲🇾 Malaysia', bn: '🇧🇳 Brunei', sg: '🇸🇬 Singapura' };
       var provAll = W.daftarProvinsiList(true);
+      if (FOKUS_GOJEK_GRAB_JAWA) provAll = provAll.filter(function (x) { return !!JAWA_PROV_SET[x.id]; });
       var provId = provLihat || (kabLihat && W.provDariKab ? W.provDariKab(kabLihat) : null) || (W.provDariKab ? W.provDariKab(kabId) : null) || app._infoProv || provAll[0].id;
-      if (!W.provinsi || !W.provinsi[provId]) provId = provAll[0].id;
+      if (!W.provinsi || !W.provinsi[provId] || (FOKUS_GOJEK_GRAB_JAWA && !JAWA_PROV_SET[provId])) provId = provAll[0].id;
       var provInf = provAll.filter(function (x) { return x.id === provId; })[0] || provAll[0];
       var negId = provInf.negara || 'id';
       app._infoNeg = negId;
@@ -12524,10 +12559,10 @@
       app._infoKab = kabId;
       var kbObj = pObj.data[kabId];
       html += '<h3 class="subjudul">🗺️ ' + esc(pObj.nama) + (terkunciLN ? ' 🔒' : '') + ' (' + pObj.jmlKab + ' Wilayah · ' + pObj.jmlKec + ' Kec/Daerah · ' + pObj.jmlDesa.toLocaleString('id-ID') + ' Desa/Kg)</h3>' +
-        '<div class="seg-tab">' + negUrut.map(function (nk) {
+        (FOKUS_GOJEK_GRAB_JAWA ? '' : '<div class="seg-tab">' + negUrut.map(function (nk) {
           var adaAkses = provAll.some(function (x) { return (x.negara || 'id') === nk && x.akses; });
           return '<button type="button" class="' + (nk === negId ? 'pilih' : '') + '" data-aksi="lihatNeg:' + nk + '">' + (NEG_LBL[nk] || nk) + (adaAkses ? '' : ' 🔒') + '</button>';
-        }).join('') + '</div>' +
+        }).join('') + '</div>') +
         (terkunciLN ? '<p class="catatan" style="margin:0 0 8px">🔒 Wilayah luar negeri — peta sudah tersedia untuk dilihat, namun belum bisa dikunjungi atau dijadikan tempat tinggal.</p>' : '') +
         '<div class="cat-strip">' + provList.map(function (pr) {
           return '<button type="button" class="' + (pr.id === provId ? 'pilih' : '') + '" data-aksi="lihatProv:' + pr.id + '">' + esc(pr.nama.replace(/ \(Malaysia\)$/, '')) + ' (' + pr.jmlKab + ')</button>';
@@ -13718,6 +13753,10 @@
     };
     if ($('b-home')) $('b-home').onclick = function () {
       if (!S) return;
+    if (FOKUS_GOJEK_GRAB_JAWA && APP_TERSEMBUNYI_V1[app.nama]) {
+      app.nama = 'beranda';
+      toast('Fokus game saat ini: Gojek & Grab (Motor/Mobil) di Pulau Jawa.', 2200);
+    }
       var rjSg = S.diri.posisi !== 'kos' && rumahJauhAny(); if (rjSg) return toast(rjSg, 3600);
       if (S.kerjaRun) return toast('Sedang bekerja di kantor sampai pukul ' + (S.kerjaRun.pulang || 17) + '.00.', 2000);
       if (S.travel && S.travel.aktif) return toast(S.travel.di === S.kota && S.travel.status === 'tunggu' ? 'Tekan Selesai di panel travel dulu.' : 'Kamu sedang travel di ' + RUTE.nama(S.travel.di) + '. Selesaikan dulu perjalanannya.', 2400);
@@ -13870,6 +13909,10 @@
     
     if ($('b-aksi-cepat')) $('b-aksi-cepat').onclick = function () {
       if (!S) return;
+    if (FOKUS_GOJEK_GRAB_JAWA && APP_TERSEMBUNYI_V1[app.nama]) {
+      app.nama = 'beranda';
+      toast('Fokus game saat ini: Gojek & Grab (Motor/Mobil) di Pulau Jawa.', 2200);
+    }
       if (sedangAnimasi() || (S.ojek && (S.ojek.tawaran || S.ojek.trip)) || (S.travel && S.travel.aktif && S.travel.status !== 'tunggu')) return;
       aksiCepatBuka = !aksiCepatBuka;
       if (!aksiCepatBuka) kosLainnya = false;
@@ -13882,6 +13925,10 @@
     /* P143: shortcut Aksi di bar — membuka menu yang sama dengan tap karakter */
     if ($('b-karakter')) $('b-karakter').onclick = function () {
       if (!S) return;
+    if (FOKUS_GOJEK_GRAB_JAWA && APP_TERSEMBUNYI_V1[app.nama]) {
+      app.nama = 'beranda';
+      toast('Fokus game saat ini: Gojek & Grab (Motor/Mobil) di Pulau Jawa.', 2200);
+    }
       if (sedangAnimasi() && !sedangMenyetir() && !sedangBongkarMuat()) return toast('Lagi sibuk, tunggu aktivitasnya selesai dulu.', 1600);
       aksiCepatBuka = false; app.pesan = '';
       bukaAksiKarakterRumah();
