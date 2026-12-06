@@ -10352,7 +10352,7 @@
   function panelTravel(paksa) {
     var T = S.travel, el = $('travel-panel');
     if (!T.aktif) { el.innerHTML = ''; travelKunci = ''; return; }
-    if (!T.trip && !T._kelilingKota && T.di && S.kota && T.di !== S.kota) T.di = S.kota;
+    if (!T.trip && !T._kelilingKota) { var kPt = kotaAktifSekarang(); if (kPt && T.di !== kPt) T.di = kPt; }
     var f = TRAVEL.fase(S), key = [travelMini ? 1 : 0, S.hiburan || '-', T.status, T.tujuan, (T.tujuanDetail && T.tujuanDetail.desa) || '', (T.jalurPilihan && T.jalurPilihan.km) || '', T.antri.length, T.gigi, T.mult, T.di, T.trip ? T.trip.idx : '', f.mode, TRAVEL.bolehKhusus(S) ? 1 : 0, T.jemput].join('|');
     if (!paksa && key === travelKunci) return trvLive(f);
     travelKunci = key; var html, tMini = '<button type="button" class="chip-tombol" data-trv="mini">' + (travelMini ? 'Panel ▴' : 'Ciutkan ▾') + '</button>';

@@ -28,15 +28,10 @@
     });
     if (!S.travel.pelamar || !S.travel.pelamar.length) S.travel.pelamar = buatPelamarSupir(S);
     /* jika tidak sedang aktif travel, selalu sinkronkan kota asal pool dengan kota tempat tinggal sekarang */
-    if (!S._p374SyncKota && S.kota && !S.travel.trip && !(S.kapalExpress && S.kapalExpress.aktif)) {
-      S._p374SyncKota = true;
-      delete S.travel._kelilingKota;
-      if (S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId !== S.kota && g.KK_WILAYAH) {
-        S.ojek.lokasi = (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId === S.kota) ? S.rumah.wilayah : g.KK_WILAYAH.titikAwal(S.kota);
-      }
-      S.travel.di = S.kota;
-    }
-    var kotaFisikT = (!S.travel.aktif && g.KK_DIRI && g.KK_DIRI.kabDi) ? (g.KK_DIRI.kabDi(S) || S.kota) : S.kota;
+    var fKpT = (S.kapalExpress && S.kapalExpress.aktif && g.KK_KAPAL && g.KK_KAPAL.lokasiSekarang) ? g.KK_KAPAL.lokasiSekarang(S) : null;
+    var kotaFisikT = (S.kapalExpress && S.kapalExpress.trip && fKpT && fKpT.kabId)
+      ? fKpT.kabId
+      : ((fKpT && fKpT.kabId && fKpT.kabId !== S.kota) ? fKpT.kabId : ((S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) || S.kota));
     if (!S.travel.aktif || (!S.travel.trip && !S.travel._kelilingKota)) S.travel.di = kotaFisikT;
     sinkronMobilSupir(S);
     return S.travel;
