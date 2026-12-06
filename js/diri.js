@@ -953,6 +953,12 @@
     }
     /* kesehatan pemain (dipengaruhi sakit, HIV tanpa ARV, begadang ekstrem, kelaparan, atau istirahat/makan cukup) */
     if (typeof d.kesehatan !== 'number') d.kesehatan = 100;
+    /* P197: pulihkan penanda terjaga yang basi (save lama / jalur tidur yang tidak mencatat): pakai waktu bangun dari riwayat tidur terakhir */
+    var nowAbs = S.hari * 1440 + S.menit;
+    if (d.riwayatTidur && d.riwayatTidur.length) {
+      var akhirTdr = d.riwayatTidur[d.riwayatTidur.length - 1].akhir;
+      if (typeof akhirTdr === 'number' && akhirTdr <= nowAbs && akhirTdr > (d.waktuBangunTerakhir || 0)) d.waktuBangunTerakhir = akhirTdr;
+    }
     var jamTerjagaSkrg = ((S.hari * 1440 + S.menit) - (d.waktuBangunTerakhir || (S.hari * 1440))) / 60;
     if (d.hiv && S.hari > (S.kesehatan && S.kesehatan.arvSampai || -1)) {
       d.kesehatan = Math.max(0, d.kesehatan - 2.2 * j);
