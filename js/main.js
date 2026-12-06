@@ -10507,50 +10507,28 @@
       '<p class="catatan">' + catatanLap + '</p>' +
       '<div style="margin-top:12px"><button type="button" class="aksi" data-aksi="kapalExpress:tutupLaporan">Selesai & Turun ke Dermaga</button></div>');
   }
-  /* P277: Filter wilayah travel dinamis mengikuti pulau aktif pemain (Pulau Jawa 6 provinsi & Pulau Kalimantan 5 provinsi!) */
-  var FILTER_WIL_KAL = [
-    ['semua', 'Semua Kalimantan'],
-    ['Kalimantan Barat', 'Kalbar'],
-    ['Kalimantan Tengah', 'Kalteng'],
-    ['Kalimantan Selatan', 'Kalsel'],
-    ['Kalimantan Timur', 'Kaltim'],
-    ['Kalimantan Utara', 'Kaltara']
-  ];
-  var FILTER_WIL_JAWA = [
-    ['semua', 'Semua Jawa–Bali'],
-    ['DKI Jakarta', 'Jakarta'],
-    ['Banten', 'Banten'],
-    ['Jawa Barat', 'Jabar'],
-    ['Jawa Tengah', 'Jateng'],
-    ['DI Yogyakarta', 'DIY'],
-    ['Jawa Timur', 'Jatim'],
-    ['Bali', 'Bali (Feri)'],
-    ['Sumatra', 'Sumatra (Feri)']
-  ];
-  var FILTER_WIL_BALI = [
-    ['semua', 'Semua Bali–Jawa'],
-    ['Bali', 'Provinsi Bali'],
-    ['Jawa Timur', 'Jatim (Feri)'],
-    ['Jawa Tengah', 'Jateng'],
-    ['DI Yogyakarta', 'DIY'],
-    ['Jawa Barat', 'Jabar'],
-    ['DKI Jakarta', 'Jakarta']
+  /* P373: Filter wilayah travel mencakup seluruh Indonesia (darat & kapal feri/Ro-Ro antarpulau) */
+  var FILTER_WIL_INDONESIA = [
+    ['semua', '🌏 Semua Indonesia'],
+    ['Kalimantan', 'Kalimantan'],
+    ['Jawa', 'Jawa'],
+    ['Sumatra', 'Sumatra'],
+    ['Bali', 'Bali'],
+    ['NTB_NTT', 'NTB & NTT'],
+    ['Sulawesi', 'Sulawesi'],
+    ['Maluku', 'Maluku'],
+    ['Papua', 'Papua']
   ];
   function daftarFilterWil(asalId) {
     var kA = RUTE && RUTE.kota && RUTE.kota[asalId];
-    if (kA && kA.pulau === 'Bali') return FILTER_WIL_BALI;
-    return (kA && kA.pulau === 'Jawa') ? FILTER_WIL_JAWA : FILTER_WIL_KAL;
+    var provA = kA && kA.prov;
+    if (provA) return [FILTER_WIL_INDONESIA[0], [provA, '📍 ' + provA.replace(/^DI |^DKI /, '')]].concat(FILTER_WIL_INDONESIA.slice(1));
+    return FILTER_WIL_INDONESIA;
   }
   function cocokFilterWil(k, flt, asalId) {
-    var kA = RUTE && RUTE.kota && RUTE.kota[asalId || (S && S.kota)];
-    var pulauA = (kA && kA.pulau) || 'Kalimantan';
     if (!k) return false;
-    if (pulauA === 'Jawa' || pulauA === 'Bali') {
-      if (k.pulau !== 'Jawa' && k.pulau !== 'Bali' && k.pulau !== 'Sumatra') return false;
-    } else if (k.pulau !== pulauA) {
-      return false;
-    }
     if (!flt || flt === 'semua') return true;
+    if (flt === 'NTB_NTT') return k.pulau === 'NTB' || k.pulau === 'NTT' || /Nusa Tenggara/i.test(k.prov || '');
     return k.prov === flt || k.pulau === flt;
   }
   function bukaTujuanTravel(pesan) {

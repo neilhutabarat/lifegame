@@ -270,10 +270,7 @@
     Object.keys(R.kota).forEach(function (id) {
       if (id === asal) return;
       var k = R.kota[id];
-      /* P241 (Poin 6): hanya jalur wilayah Kalimantan yang sudah dikembangkan */
-      var pulauAsalSp = (kAsal && kAsal.pulau) || 'Kalimantan';
-      var koridorJawaBali = (pulauAsalSp === 'Jawa' || pulauAsalSp === 'Bali') && (k.pulau === 'Jawa' || k.pulau === 'Bali' || k.pulau === 'Sumatra');
-      if (!k || (k.pulau !== pulauAsalSp && !koridorJawaBali)) return;
+      if (!k) return;
       var j = R.jalur(asal, id);
       if (!j) return;
       out.push({ id: id, nama: k.nama, prov: k.prov || k.pulau, pulau: k.pulau, samaPulau: !!(kAsal && k.pulau === kAsal.pulau), km: j.km, tarif: R.tarifStandar(j) });
