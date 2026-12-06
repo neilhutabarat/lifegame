@@ -1263,9 +1263,9 @@
         }
       }
     }
-    /* Auto Makan & Minum (P148 + P244): di bawah 40% otomatis makan & minum (pakai dompet atau bank jika dompet kurang) */
+    /* Auto Makan & Minum (P148 + P244): di bawah 70% otomatis makan & minum, buang air otomatis di 70% (pakai dompet atau bank jika dompet kurang) */
     if (S.autoMakanMinum && j > 0) {
-      if (d.minum < 40) {
+      if (d.minum < 70) {
         for (var miAuto = 0; miAuto < 2 && d.minum < 75; miAuto++) {
           var pMin = pilihAutoMakan(S, 'minum', 100 - d.minum);
           var rmAuto = pMin && eksekusiAutoMakan(S, pMin);
@@ -1273,11 +1273,12 @@
           else break;
         }
       }
-      if (d.kenyang < 40) {
+      if (d.kenyang < 70) {
         var pMak = pilihAutoMakan(S, 'kenyang', 100 - d.kenyang);
         var rkAuto = pMak && eksekusiAutoMakan(S, pMak);
         if (rkAuto && rkAuto.ok) kabar.push('Auto Makan: ' + rkAuto.teks);
       }
+      if ((d.buangAir || 0) >= 70) { var wcA = buangAir(S); if (wcA && wcA.ok) kabar.push('Auto Buang Air: ' + wcA.teks); }
     }
     return kabar;
   }

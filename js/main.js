@@ -916,7 +916,7 @@
     if (S.riwayat.length > 60) S.riwayat.shift();
     S.fase = 'pagi';
     var nLama = S.hari, kabar = UANG.gantiHari(S, S.hari, S.hari + 1);
-    S.hari += 1; S.hariKe += 1; S.menit = lanjutDiJalan ? Math.max(0, S.menit - 1440) : (bangun || 360); if (S.travel) S.travel.hariIni = { trip: 0, bersih: 0 }; S.hariIni = JUAL.hariBaru(); JUAL.kosongkan(); S.laporanDilihat = false;
+    S.hari += 1; S.hariKe += 1; S.menit = lanjutDiJalan ? Math.max(0, S.menit - 1440) : (bangun || 360); if (!lanjutDiJalan && S.diri) { S.diri.waktuBangunTerakhir = S.hari * 1440 + S.menit; } /* P197: semua jalur tidur/bangun pagi mereset penanda 'terjaga', agar kesehatan tidak terkuras terus */ if (S.travel) S.travel.hariIni = { trip: 0, bersih: 0 }; S.hariIni = JUAL.hariBaru(); JUAL.kosongkan(); S.laporanDilihat = false;
     if (SUARA) SUARA.suasana(suasanaMusik(S));
     kabar = kabar.concat(MOTOR.gantiHari(S, nLama, S.hari), DUNIA.gantiHari(S, nLama, S.hari).filter(function (k) { return k.indexOf('Prakiraan cuaca') === 0; }), DIRI.gantiHari(S, nLama, S.hari), TEMAN.gantiHari ? TEMAN.gantiHari(S, nLama, S.hari) : [], MOBIL.gantiHari(S, nLama, S.hari), OJEK.gantiHari(S, nLama, S.hari, !!lanjutDiJalan), TRAVEL.gantiHari ? TRAVEL.gantiHari(S, nLama, S.hari) : [], window.KK_EKSPEDISI ? window.KK_EKSPEDISI.gantiHari(S, nLama, S.hari) : [], window.KK_DISTRIBUTOR ? window.KK_DISTRIBUTOR.gantiHari(S, nLama, S.hari) : [], window.KK_KERJA_SUPIR ? window.KK_KERJA_SUPIR.gantiHari(S, nLama, S.hari) : [], window.KK_KERJA_BUS && window.KK_KERJA_BUS.gantiHari ? window.KK_KERJA_BUS.gantiHari(S, nLama, S.hari) : [], window.KK_ONLYFANS && window.KK_ONLYFANS.gantiHari ? window.KK_ONLYFANS.gantiHari(S, nLama, S.hari) : [], window.KK_PASIF_USD && window.KK_PASIF_USD.gantiHari ? window.KK_PASIF_USD.gantiHari(S, nLama, S.hari) : [], PROPERTI.gantiHari(S, nLama, S.hari), HIDUP ? HIDUP.gantiHari(S, nLama, S.hari) : [], EKO ? EKO.gantiHari(S, nLama, S.hari) : [], REAL ? REAL.gantiHari(S, nLama, S.hari) : []);
     if (window.KK_NPC_POOL && window.KK_NPC_POOL.cekGodaanCowokCewek) {
@@ -3956,7 +3956,7 @@
     return html + energiHtml +
       segTab('makanCara', [['warung', '🏪 Makan di Warung (Tunai)'], ['gofood', '🛵 Pesan GoFood (+Ongkir)']], caraM) +
       '<div class="cat-strip">' +
-      '<button type="button" class="' + (S.autoMakanMinum ? 'pilih' : '') + '" data-aksi="autoMakan:1">' + (S.autoMakanMinum ? '✓ Auto Makan & Minum' : 'Auto Makan & Minum') + '</button>' +
+      '<button type="button" class="' + (S.autoMakanMinum ? 'pilih' : '') + '" data-aksi="autoMakan:1">' + (S.autoMakanMinum ? '✓ Auto Makan, Minum & Buang Air' : 'Auto Makan, Minum & Buang Air') + '</button>' +
       (d.posisi === 'kos' && rtAktif ? '<button type="button" class="pilih" data-aksi="makanRumah:1">🏠 Makan Rumah (Gratis)</button>' : '') +
       '<button type="button" data-aksi="minumAir:1">' + (DIRI.punya(S, 'dispenser') && d.posisi === 'kos' ? '💧 Dispenser' : '💧 Air Mineral') + '</button>' +
       '<button type="button" data-app="pasarpokok">🛒 Dapur Rumah</button></div>' +
@@ -6898,7 +6898,7 @@
       var rLs = window.KK_KAPAL.lepasSimpanan(S, nilai);
       tutupLembar(); simpan(); perbaruiHUD(true); toast((rLs && rLs.teks) || rLs, 3000); return;
     }
-    else if (nama === 'autoMakan') { S.autoMakanMinum = !S.autoMakanMinum; hasilAksi(true, S.autoMakanMinum ? 'Auto Makan & Minum aktif! Otomatis mencari makanan/minuman paling hemat atau gratis saat lapar/haus.' : 'Auto Makan & Minum dimatikan.'); }
+    else if (nama === 'autoMakan') { S.autoMakanMinum = !S.autoMakanMinum; hasilAksi(true, S.autoMakanMinum ? 'Auto Makan, Minum & Buang Air aktif! Otomatis mencari makanan/minuman paling hemat atau gratis saat lapar/haus.' : 'Auto Makan, Minum & Buang Air dimatikan.'); }
     else if (nama === 'alat') hasilAksi(USAHA.beliAlat(S, nilai), USAHA.ALAT[nilai].nama + ' terpasang.');
     else if (nama === 'cabang') hasilAksi(USAHA.bukaCabang(S, nilai), 'Booth cabang dipasang, buka 2 hari lagi. Tempatkan karyawan di sana.');
     else if (nama === 'meter') { app.meter = nilai; app.pesan = ''; }
@@ -11557,7 +11557,7 @@
       }
       tombol.push(['app:makan', '🍽️ Makan'], ['lemari:1', '👗 Lemari'], ['bensinHud:1', '⛽ Isi BBM']);
       if (DIRI.totalBatangRokok && DIRI.totalBatangRokok(S) > 0) tombol.push(['merokok:1', '🚬 Rokok (' + DIRI.totalBatangRokok(S) + ')']);
-      tombol.push(['wargaSekitar:1', '👥 Orang Sekitar'], ['app:hobi', '🎯 Hobi'], ['autoMakan:1', S.autoMakanMinum ? '✓ Auto Makan & Minum' : 'Auto Makan & Minum']);
+      tombol.push(['wargaSekitar:1', '👥 Orang Sekitar'], ['app:hobi', '🎯 Hobi'], ['autoMakan:1', S.autoMakanMinum ? '✓ Auto Makan, Minum & Buang Air' : 'Auto Makan, Minum & Buang Air']);
       if (sedangTunggu) {
         tombol.push(['hiburan:youtube', S.hiburan ? '✓ Relax aktif' : '😌 Relax']);
       }
@@ -11581,7 +11581,7 @@
     }
     tombol.push(['tidurMalam:1', '😴 Tidur']);
     if (DIRI.totalBatangRokok && DIRI.totalBatangRokok(S) > 0) tombol.push(['merokok:1', '🚬 Rokok (' + DIRI.totalBatangRokok(S) + ')']);
-    tombol.push(['app:hobi', '🎯 Akhir Pekan'], ['autoMakan:1', S.autoMakanMinum ? '✓ Auto Makan & Minum' : 'Auto Makan & Minum']);
+    tombol.push(['app:hobi', '🎯 Akhir Pekan'], ['autoMakan:1', S.autoMakanMinum ? '✓ Auto Makan, Minum & Buang Air' : 'Auto Makan, Minum & Buang Air']);
     lain.push(['istirahat:olahraga', '🏃 Olahraga']);
     if ((S.diri.hb || 0) >= 15) lain.push(['meTime:1', 'Me time']);
     if (rtAktif) lain.push(['makanRumah:1', 'Makan Rumah']);
@@ -12038,7 +12038,7 @@
       var rLs = window.KK_KAPAL.lepasSimpanan(S, nilai);
       tutupLembar(); simpan(); perbaruiHUD(true); toast((rLs && rLs.teks) || rLs, 3000); return;
     }
-    else if (nama === 'autoMakan') { S.autoMakanMinum = !S.autoMakanMinum; toast(S.autoMakanMinum ? 'Auto Makan & Minum AKTIF (hemat biaya).' : 'Auto Makan & Minum mati.', 2000); simpan(); perbaruiAksi(); if (lembar === 'diri') { if (app._diriView === 'menu') bukaAksiKarakterRumah(); else bukaDiri(); } return; }
+    else if (nama === 'autoMakan') { S.autoMakanMinum = !S.autoMakanMinum; toast(S.autoMakanMinum ? 'Auto Makan, Minum & Buang Air AKTIF (hemat biaya).' : 'Auto Makan, Minum & Buang Air mati.', 2000); simpan(); perbaruiAksi(); if (lembar === 'diri') { if (app._diriView === 'menu') bukaAksiKarakterRumah(); else bukaDiri(); } return; }
     if (r && r.ok) {
       if (SUARA) SUARA.bunyi((nama === 'makan' && (nilai === 'air' || nilai === 'kopi' || nilai === 'kopisusu')) ? 'minum' : (nama === 'makan' || nama === 'makanRumah') ? 'makan' : nilai === 'olahraga' ? 'olahraga' : 'tap');
       if (nama === 'makan' || nama === 'makanRumah') {
@@ -12835,7 +12835,7 @@
       '<h3 class="subjudul">Aksi Cepat Makan & Minum</h3><div class="grid-2">' +
       '<div class="kartu-item"><div><span class="ki-tag milik">Warung & GoFood</span><b>🍽️ Pesan Makan</b><small>Pilih menu makanan & minuman lengkap</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-diri="app:makan">Buka Menu</button></div></div>' +
       '<div class="kartu-item"><div><span class="ki-tag">Hidrasi Cepat</span><b>💧 Minum Air</b><small>' + (!diKedai && DIRI.punya(S, 'dispenser') ? 'Gratis dari dispenser rumah' : 'Segarkan dahaga cepat') + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-diri="makan:air">Minum</button></div></div>' +
-      '<div class="kartu-item"><div><span class="ki-tag' + (S.autoMakanMinum ? ' milik' : '') + '">' + (S.autoMakanMinum ? 'Aktif ✓' : 'Otomatis') + '</span><b>🤖 Auto Makan & Minum</b><small>Makan/minum otomatis saat &lt;40%, pilih menu sampai penuh</small></div><div class="ki-aksi"><button type="button" class="chip-tombol' + (S.autoMakanMinum ? ' pilih' : '') + '" data-diri="autoMakan:1">' + (S.autoMakanMinum ? 'Matikan' : 'Aktifkan') + '</button></div></div>' +
+      '<div class="kartu-item"><div><span class="ki-tag' + (S.autoMakanMinum ? ' milik' : '') + '">' + (S.autoMakanMinum ? 'Aktif ✓' : 'Otomatis') + '</span><b>🤖 Auto Makan, Minum & Buang Air</b><small>Makan/minum otomatis saat &lt;40%, pilih menu sampai penuh</small></div><div class="ki-aksi"><button type="button" class="chip-tombol' + (S.autoMakanMinum ? ' pilih' : '') + '" data-diri="autoMakan:1">' + (S.autoMakanMinum ? 'Matikan' : 'Aktifkan') + '</button></div></div>' +
       (rtAktif && !diKedai
         ? '<div class="kartu-item"><div><span class="ki-tag milik">Gratis</span><b>🏠 Makan di Rumah</b><small>Stok dapur rumah tangga tersedia</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-diri="makanRumah:1">Makan</button></div></div>'
         : bisaMasak
@@ -13822,7 +13822,7 @@
       if (b.dataset.kedai === 'autoMakan') {
         S.autoMakanMinum = !S.autoMakanMinum;
         simpan(); perbaruiAksi(); perbaruiHUD(true);
-        toast(S.autoMakanMinum ? 'Auto Makan & Minum aktif (hemat biaya).' : 'Auto Makan & Minum dimatikan.');
+        toast(S.autoMakanMinum ? 'Auto Makan, Minum & Buang Air aktif (hemat biaya).' : 'Auto Makan, Minum & Buang Air dimatikan.');
       } else if (b.dataset.kedai === 'sementara') {
         S.tutupSementara = !S.tutupSementara;
         if (S.tutupSementara && R) tutupRacik();
