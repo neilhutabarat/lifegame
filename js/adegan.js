@@ -155,7 +155,7 @@
     var r = cv.getBoundingClientRect();
     var cw = cv.clientWidth || r.width;
     var ch = cv.clientHeight || r.height;
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    dpr = (cw > ch) ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
     cv.width = Math.max(1, Math.round(cw * dpr)); cv.height = Math.max(1, Math.round(ch * dpr));
     if (cv.width > cv.height && cv.height > 0) {
       H = 480;
