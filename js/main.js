@@ -14332,6 +14332,8 @@
     appEl.style.width = '';
     appEl.style.height = '';
     appEl.style.left = '';
+    var putarEl = $('putar-layar');
+    if (putarEl) putarEl.hidden = window.innerWidth >= window.innerHeight;
     if (cobaLock) {
       try {
         var docEl = document.documentElement;
@@ -14359,6 +14361,7 @@
     document.addEventListener('pointerdown', tahanLayar);
     document.addEventListener('visibilitychange', tahanLayar);
     window.addEventListener('resize', function () { terapkanOrientasi(false); });
+    if ($('b-paksa-landscape')) $('b-paksa-landscape').onclick = function () { terapkanOrientasi(true); };
     terapkanOrientasi(false);
     ADEGAN.init($('adegan'));
     pasangEvent();

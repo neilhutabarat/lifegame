@@ -1455,6 +1455,36 @@ html, body { overflow-x: hidden; max-width: 100%; }
     zoom: 0.78;
   }
 }
+.putar-layar {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(10, 17, 24, .96);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  padding: 24px;
+}
+.putar-layar b {
+  font-family: var(--font-judul);
+  font-size: 22px;
+  line-height: 1.2;
+}
+.putar-layar p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #cbd5e1;
+  max-width: 320px;
+}
+.putar-layar .aksi {
+  width: auto;
+  padding: 11px 20px;
+  font-size: 14px;
+}
 #app.mode-landscape .layar {
   padding: 18px 28px;
   gap: 10px;
