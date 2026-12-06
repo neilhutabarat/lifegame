@@ -451,7 +451,12 @@
     var pengaliMbl = dmpMbl ? dmpMbl.pengali : ((isCar && g.KK_RUTE && g.KK_RUTE.pengaliKelasMobil) ? g.KK_RUTE.pengaliKelasMobil(S.mobil) : 1);
     var kaliCar = isCar ? (((N.bisnisMobil && N.bisnisMobil.kaliTarifCar) || 2.3) * pengaliMbl) : 1;
     var pot = isCar ? ((N.bisnisMobil && N.bisnisMobil.potonganCar) || 0.2) : O.potongan;
-    var tuslah = (statusMudik(S.hari) ? 1.3 : 1) * (isHujanO ? 1.15 : 1); /* tuslah Lebaran +30%, lonjakan hujan +15% */
+    var jamMntO = (S.menit || 0) % 1440;
+    var jamSibukO = (jamMntO >= 390 && jamMntO <= 540) || (jamMntO >= 990 && jamMntO <= 1170);
+    var tuslah = (statusMudik(S.hari) ? 1.3 : 1) * (isHujanO ? 1.2 : 1) * (jamSibukO ? 1.2 : 1); /* tuslah Lebaran +30%, lonjakan hujan +20%, jam sibuk +20% */
+    var asalLabel = asalT ? (asalT.desa + (asalT.kecNama && asalT.kecNama !== asalT.desa ? ', ' + asalT.kecNama : '')) : '';
+    var surgePct = Math.round((tuslah - 1) * 100);
+    var surgeSebab = isHujanO ? 'Hujan' : jamSibukO ? 'Jam Sibuk' : statusMudik(S.hari) ? 'Mudik' : '';
     var efHpT = (g.KK_DIRI && g.KK_DIRI.efekHp) ? g.KK_DIRI.efekHp(S) : null;
     var gpsB = efHpT ? (efHpT.gpsBonus || 0) : 0;
     var prioritas = (S.ojek.rating || 4.85) >= 4.75 && Math.random() < (0.35 + gpsB * 0.45);
@@ -466,8 +471,8 @@
     var rSifat = Math.random();
     var sifatPnp = rSifat < 0.025 ? 'cancel_tengah' : (jenis === 'makanan' && rSifat < 0.045) ? 'order_fiktif' : rSifat < 0.18 ? 'dermawan' : rSifat < 0.30 ? 'rewel' : 'normal';
     if (sifatPnp === 'dermawan' && tipJauh < 15000) tipJauh = (15 + Math.floor(Math.random() * 36)) * 1000;
-    return { jenis: jenis, layanan: lay, mobil: isCar, km: km, jemput: jemput, dx: dx, dy: dy, tujuanTitik: tujuanTitik, tujuanLabel: tujuanLabel, medan: medan, jarakJauh: bisaJauh, tarif: t, bersih: Math.round(t * (1 - pot)),
-      tunai: false, nama: (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S) : N.namaOrang[Math.floor(Math.random() * N.namaOrang.length)],
+    return { jenis: jenis, layanan: lay, mobil: isCar, km: km, jemput: jemput, dx: dx, dy: dy, asalLabel: asalLabel, tujuanTitik: tujuanTitik, tujuanLabel: tujuanLabel, medan: medan, jarakJauh: bisaJauh, tarif: t, bersih: Math.round(t * (1 - pot)),
+      surge: surgePct, surgeSebab: surgeSebab, tunai: false, nama: (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S) : N.namaOrang[Math.floor(Math.random() * N.namaOrang.length)],
       tip: tipJauh, sifatPnp: sifatPnp };
   }
   function ambil(S) {
@@ -559,6 +564,18 @@
       }
     }
     o.hariIni.trip++; o.hariIni.bersih += dapat; o.total.trip++; o.total.bersih += dapat;
+    /* P380: Insentif Harian Gojek/Grab bertahap (5, 10, 15 trip) */
+    var INS_LIST = [{ trip: 5, bonus: 35000 }, { trip: 10, bonus: 85000 }, { trip: 15, bonus: 160000 }];
+    var klm = o.insentifKlaim || 0;
+    for (var ii = klm; ii < INS_LIST.length; ii++) {
+      if (o.hariIni.trip >= INS_LIST[ii].trip) {
+        o.insentifKlaim = ii + 1;
+        o.dompet += INS_LIST[ii].bonus;
+        o.hariIni.bersih += INS_LIST[ii].bonus;
+        o.total.bersih += INS_LIST[ii].bonus;
+        kabar.push('🏆 INSENTIF HARIAN TERCAPAI (' + INS_LIST[ii].trip + ' trip)! Bonus +' + rp(INS_LIST[ii].bonus) + ' masuk Saldo Driver.');
+      }
+    }
     if (isR4(o.mode)) {
       if (S.mobil) S.mobil.totalHasil = (S.mobil.totalHasil || 0) + dapat;
       S.hariIni.mobil = (S.hariIni.mobil || 0) + dapat;
@@ -744,7 +761,10 @@
       if (S.aktAnim && S.aktAnim.jenis === 'spbu') {
         if (!o.tungguSpbu) o.tungguSpbu = buatTawaran(S);
         o.berikut = waktu(S) + jeda(S);
-      } else o.tawaran = buatTawaran(S);
+      } else {
+        o.tawaran = buatTawaran(S);
+        if (o.autoBid && o.tawaran && ambil(S) === true) return [];
+      }
     }
     return [];
   }
@@ -809,11 +829,17 @@
     var o = S.ojek, kabar = [], on = o.online, tw = o.tawaran, tr = o.trip, ps = o.pos;
     O.platform.forEach(function (p) { var d = o.daftar[p.id]; if (d && d.status === 'proses' && nBaru >= d.aktifPada) { d.status = 'aktif'; kabar.push('Akun ' + p.app + ' sudah aktif. Bisa mulai narik.'); } });
     if (o.hariIni.trip) kabar.push('Kemarin narik ' + o.hariIni.trip + ' order, pendapatan bersih ' + rp(o.hariIni.bersih) + '.');
-    o.hariIni = { trip: 0, bersih: 0 }; o.tolak = 0; o.jauhHariIni = 0; o.jatahJauh = Math.floor(Math.random() * 3); o.jauhCarHariIni = 0; o.jatahJauhCar = Math.floor(Math.random() * 2); o.jauhPikapHariIni = 0; o.online = false; o.tawaran = null; o.trip = null; o.pos = (S.diri && S.diri.posisi === 'kedai' && ps) ? ps : { x: 0, y: 0 };
+    o.hariIni = { trip: 0, bersih: 0 }; o.insentifKlaim = 0; o.tolak = 0; o.jauhHariIni = 0; o.jatahJauh = Math.floor(Math.random() * 3); o.jauhCarHariIni = 0; o.jatahJauhCar = Math.floor(Math.random() * 2); o.jauhPikapHariIni = 0; o.online = false; o.tawaran = null; o.trip = null; o.pos = (S.diri && S.diri.posisi === 'kedai' && ps) ? ps : { x: 0, y: 0 };
     if (lanjut) { o.online = on; o.tawaran = tw; o.trip = tr; o.pos = ps; }
     return kabar;
   }
+  function infoInsentif(S) {
+    var o = S && S.ojek, t = (o && o.hariIni && o.hariIni.trip) || 0, klm = (o && o.insentifKlaim) || 0;
+    var INS = [{ trip: 5, bonus: 35000 }, { trip: 10, bonus: 85000 }, { trip: 15, bonus: 160000 }];
+    var next = INS[klm] || null;
+    return { trip: t, klaim: klm, nextTarget: next ? next.trip : 15, nextBonus: next ? next.bonus : 0, selesaiSemua: !next };
+  }
 
-  g.KK_OJEK = { __buat: buatTawaran, isR4: isR4, PIKAP_PLATFORMS: PIKAP_PLATFORMS, namaMode: namaMode, aktifPikap: aktifPikap, daftarPikap: daftarPikap, putusPikap: putusPikap, infoTarif: infoTarif, zonaOjol: zonaOjol, laju: laju, siapkan: siapkan, daftar: daftar, putus: putus, aktif: aktif, aktifCar: aktifCar, daftarCar: daftarCar, putusCar: putusCar, tarif: tarif, tarifStandar: tarifStandar, ubahTarif: ubahTarif, bisaOnline: bisaOnline, online: online, offline: offline, batalTrip: batalTrip, buatTawaran: buatTawaran, ambil: ambil, lewati: lewati,
+  g.KK_OJEK = { __buat: buatTawaran, isR4: isR4, PIKAP_PLATFORMS: PIKAP_PLATFORMS, namaMode: namaMode, aktifPikap: aktifPikap, daftarPikap: daftarPikap, putusPikap: putusPikap, infoTarif: infoTarif, infoInsentif: infoInsentif, zonaOjol: zonaOjol, laju: laju, siapkan: siapkan, daftar: daftar, putus: putus, aktif: aktif, aktifCar: aktifCar, daftarCar: daftarCar, putusCar: putusCar, tarif: tarif, tarifStandar: tarifStandar, ubahTarif: ubahTarif, bisaOnline: bisaOnline, online: online, offline: offline, batalTrip: batalTrip, buatTawaran: buatTawaran, ambil: ambil, lewati: lewati,
     kedaluwarsa: kedaluwarsa, lepasTungguSpbu: lepasTungguSpbu, jalan: jalan, fase: fase, kecepatan: kecepatan, lokasiLive: lokasiLive, tarikSaldo: tarikSaldo, gantiHari: gantiHari, platform: platform, lokasiRumah: lokasiRumah, lokasiSekarang: lokasiSekarang, jarakRumah: jarakRumah, resetPos: resetPos, statusMudik: statusMudik, CEPAT_TRIP: CEPAT_TRIP };
 })(window);
