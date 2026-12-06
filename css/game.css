@@ -365,7 +365,7 @@ button:focus-visible { outline: 3px solid var(--kunyit); outline-offset: 2px; }
 .subjudul .tanda-qris { margin-right: 6px; }
 /* layar HP: tidak bisa tergeser ke samping, teks panjang di popup/Kabar Pagi rapi dan tidak keluar layar */
 html, body { overflow-x: hidden; max-width: 100%; }
-.lembar-isi { overflow-x: hidden; touch-action: pan-y; overscroll-behavior-x: none; word-break: break-word; overflow-wrap: break-word; }
+.lembar-isi { overflow-x: hidden; touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; word-break: break-word; overflow-wrap: break-word; }
 .lembar-isi > * { max-width: 100%; }
 .daftar li { min-width: 0; max-width: 100%; overflow-wrap: break-word; word-break: break-word; }
 .daftar li > span:first-child { min-width: 0; flex: 1; overflow-wrap: break-word; word-break: break-word; white-space: normal; }
@@ -1296,14 +1296,50 @@ html, body { overflow-x: hidden; max-width: 100%; }
 #app.mode-landscape .lembar {
   align-items: center;
   justify-content: center;
-  padding: 12px;
+  padding: 10px;
 }
 #app.mode-landscape .lembar-isi {
   width: 100%;
-  max-width: 620px;
-  max-height: 90%;
-  border-radius: 22px;
+  max-width: min(880px, 94%);
+  max-height: 92%;
+  padding: 10px 16px 14px !important;
+  border-radius: 20px;
   box-shadow: 0 20px 50px -12px rgba(0, 0, 0, .52);
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+#app.mode-landscape .lembar-isi .hp-grid {
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)) !important;
+  gap: 8px 6px !important;
+}
+#app.mode-landscape .lembar-isi .hp-app i {
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 13px !important;
+}
+#app.mode-landscape .lembar-isi .grid-2 {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important;
+  gap: 6px !important;
+}
+#app.mode-landscape .lembar-isi .subapk-grid {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
+  gap: 6px !important;
+}
+#app.mode-landscape .lembar-isi .save-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+#app.mode-landscape .lembar-isi .daftar:not(.kabar):not(.syarat) {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 6px;
+}
+#app.mode-landscape .lembar-isi .kartu-item {
+  padding: 6px 8px !important;
+}
+#app.mode-landscape .lembar-isi .chip-tombol {
+  padding: 5px 8px !important;
+  font-size: 11px !important;
 }
 #app.mode-landscape .layar {
   padding: 18px 28px;
