@@ -124,12 +124,12 @@ body { background: #0f1d24; }
   max-width: 100% !important;
   width: 100% !important;
 }
-#app.mode-landscape #hud {
+#app.mode-landscape #hud:not([hidden]) {
   display: grid !important;
   grid-template-columns: auto auto minmax(0, 1fr) !important;
   align-items: center !important;
-  gap: 5px !important;
-  padding: 5px max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px)) !important;
+  gap: 6px !important;
+  padding: 6px max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px)) !important;
 }
 #app.mode-landscape #hud .kartu-hud {
   padding: 4px 8px !important;
@@ -156,7 +156,7 @@ body { background: #0f1d24; }
   width: auto !important;
   max-width: 100% !important;
 }
-#app.mode-landscape #hud .chips {
+#app.mode-landscape #hud .chips:not(:empty) {
   grid-column: 1 / -1 !important;
   display: flex !important;
   flex-wrap: nowrap !important;
@@ -164,13 +164,16 @@ body { background: #0f1d24; }
   gap: 4px !important;
   scrollbar-width: none;
 }
+#app.mode-landscape #hud .chips:empty {
+  display: none !important;
+}
 #app.mode-landscape #hud .chips .chip {
   flex: 0 0 auto !important;
   width: auto !important;
   height: 20px !important;
   font-size: 9.5px !important;
 }
-#app.mode-landscape #bawah {
+#app.mode-landscape #bawah:not([hidden]) {
   left: 0 !important;
   right: 0 !important;
   transform: none !important;

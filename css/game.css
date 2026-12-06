@@ -1306,27 +1306,106 @@ html, body { overflow-x: hidden; max-width: 100%; }
   box-shadow: 0 20px 50px -12px rgba(0, 0, 0, .52);
 }
 #app.mode-landscape .layar {
-  padding: 14px 20px;
-  gap: 8px;
+  padding: 18px 28px;
+  gap: 10px;
   justify-content: center;
 }
 #app.mode-landscape .layar > * {
   width: 100%;
-  max-width: 620px;
+  max-width: 780px;
   margin-left: auto;
   margin-right: auto;
 }
-#app.mode-landscape .logo-portal img {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
+#app.mode-landscape #layar-awal.portal-horizontal {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+  align-items: center;
+  align-content: center;
+  gap: 18px 28px;
+  padding: 20px max(28px, env(safe-area-inset-right, 28px)) 18px max(28px, env(safe-area-inset-left, 28px));
+  background: radial-gradient(circle at 20% 45%, rgba(20, 184, 166, .22), transparent 52%),
+              linear-gradient(125deg, rgba(9, 14, 20, .88) 0%, rgba(14, 22, 32, .84) 55%, rgba(9, 14, 20, .94) 100%);
+  backdrop-filter: blur(4px);
 }
-#app.mode-landscape .judul-game {
-  font-size: 32px;
+#app.mode-landscape #layar-awal .portal-kiri {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: none;
+  margin: 0;
+  padding: 18px 20px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .12);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .65);
 }
-#app.mode-landscape .judul-game small {
+#app.mode-landscape #layar-awal .logo-portal {
+  margin: 0;
+  flex-shrink: 0;
+}
+#app.mode-landscape #layar-awal .logo-portal img {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+}
+#app.mode-landscape #layar-awal .portal-teks {
+  min-width: 0;
+}
+#app.mode-landscape #layar-awal .portal-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(45, 212, 191, .16);
+  color: #5eead4;
+  border: 1px solid rgba(94, 234, 212, .28);
+  margin-bottom: 6px;
+}
+#app.mode-landscape #layar-awal .judul-game {
+  font-size: 36px;
+  line-height: 1;
+}
+#app.mode-landscape #layar-awal .judul-game small {
   font-size: 13px;
-  margin-top: 4px;
+  margin-top: 6px;
+  line-height: 1.38;
+}
+#app.mode-landscape #layar-awal .portal-kanan {
+  max-width: none;
+  margin: 0;
+  padding: 18px;
+  border-radius: 22px;
+  background: rgba(15, 23, 34, .78);
+  border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .7);
+}
+#app.mode-landscape #layar-awal .tombol-dua {
+  margin-top: 0;
+  gap: 9px;
+}
+#app.mode-landscape #layar-awal .tombol-dua .aksi {
+  padding: 11px 16px;
+  font-size: 15px;
+  border-radius: 13px;
+}
+#app.mode-landscape #layar-awal .tombol-dua .tombol-lain {
+  padding: 10px 14px;
+  font-size: 13.5px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .11);
+  border: 1px solid rgba(255, 255, 255, .14);
+}
+#app.mode-landscape #layar-awal #info-simpan {
+  margin-top: 8px;
+  text-align: center;
+  opacity: .8;
+}
+#app.mode-landscape #layar-awal .versi-game {
+  grid-column: 1 / -1;
+  margin: 0;
+  opacity: .55;
 }
 @media (min-width: 600px) {
   #app #toast {
