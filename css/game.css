@@ -1287,12 +1287,6 @@ html, body { overflow-x: hidden; max-width: 100%; }
   transform: rotate(90deg);
   transform-origin: top left;
 }
-#app.mode-landscape #bawah {
-  left: 50%;
-  right: auto;
-  transform: translateX(-50%);
-  width: min(100%, 740px);
-}
 #app.mode-landscape #toast {
   left: 50%;
   right: auto;
@@ -1302,28 +1296,39 @@ html, body { overflow-x: hidden; max-width: 100%; }
 #app.mode-landscape .lembar {
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 12px;
 }
 #app.mode-landscape .lembar-isi {
   width: 100%;
   max-width: 620px;
-  max-height: 88vh;
-  border-radius: 24px;
+  max-height: 90%;
+  border-radius: 22px;
   box-shadow: 0 20px 50px -12px rgba(0, 0, 0, .52);
+}
+#app.mode-landscape .layar {
+  padding: 14px 20px;
+  gap: 8px;
+  justify-content: center;
 }
 #app.mode-landscape .layar > * {
   width: 100%;
-  max-width: 640px;
+  max-width: 620px;
   margin-left: auto;
   margin-right: auto;
 }
+#app.mode-landscape .logo-portal img {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+}
+#app.mode-landscape .judul-game {
+  font-size: 32px;
+}
+#app.mode-landscape .judul-game small {
+  font-size: 13px;
+  margin-top: 4px;
+}
 @media (min-width: 600px) {
-  #app #bawah {
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    width: min(100%, 740px);
-  }
   #app #toast {
     left: 50%;
     right: auto;
@@ -1333,18 +1338,18 @@ html, body { overflow-x: hidden; max-width: 100%; }
   #app .lembar {
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 12px;
   }
   #app .lembar-isi {
     width: 100%;
     max-width: 620px;
-    max-height: 88vh;
-    border-radius: 24px;
+    max-height: 90%;
+    border-radius: 22px;
     box-shadow: 0 20px 50px -12px rgba(0, 0, 0, .52);
   }
   #app .layar > * {
     width: 100%;
-    max-width: 640px;
+    max-width: 620px;
     margin-left: auto;
     margin-right: auto;
   }

@@ -171,15 +171,17 @@ body { background: #0f1d24; }
   font-size: 9.5px !important;
 }
 #app.mode-landscape #bawah {
+  left: 0 !important;
+  right: 0 !important;
+  transform: none !important;
+  width: 100% !important;
   max-width: 100% !important;
   margin: 0 !important;
-  padding: 0 max(8px, env(safe-area-inset-right, 0px)) 6px max(8px, env(safe-area-inset-left, 0px)) !important;
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  align-items: flex-end !important;
-  justify-content: space-between !important;
-  gap: 6px !important;
+  padding: 0 max(10px, env(safe-area-inset-right, 0px)) max(7px, env(safe-area-inset-bottom, 7px)) max(10px, env(safe-area-inset-left, 0px)) !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: end !important;
+  gap: 5px 10px !important;
   pointer-events: none !important;
 }
 #app.mode-landscape #bawah > * {
@@ -187,41 +189,51 @@ body { background: #0f1d24; }
   margin: 0 !important;
   min-width: 0 !important;
 }
-#app.mode-landscape #bawah > #h-diri {
-  order: 1 !important;
-  flex: 0 1 170px !important;
-  padding: 5px 8px !important;
+#app.mode-landscape #bawah > #ibadah-btn,
+#app.mode-landscape #bawah > #kerja-btn,
+#app.mode-landscape #bawah > #cepat-btn {
+  grid-column: 1 / -1 !important;
+  justify-self: center !important;
 }
-#app.mode-landscape #bawah > #b-aksi {
-  order: 2 !important;
-  flex: 0 0 auto !important;
+#app.mode-landscape #bawah > #h-diri {
+  grid-column: 1 !important;
+  justify-self: start !important;
   width: auto !important;
-  padding: 8px 14px !important;
-  font-size: 13px !important;
-  white-space: nowrap !important;
+  max-width: min(380px, 52vw) !important;
+  padding: 5px 9px !important;
 }
 #app.mode-landscape #bawah > .ojek-panel,
 #app.mode-landscape #bawah > .kos-aksi {
-  order: 3 !important;
-  flex: 1 1 220px !important;
-  max-width: 280px !important;
+  grid-column: 2 !important;
+  justify-self: end !important;
+  width: min(360px, 46vw) !important;
+  max-width: 100% !important;
+}
+#app.mode-landscape #bawah > #b-aksi {
+  grid-column: 1 !important;
+  justify-self: start !important;
+  width: auto !important;
+  min-width: 168px !important;
+  max-width: min(300px, 42vw) !important;
+  padding: 9px 16px !important;
+  font-size: 13.5px !important;
+  white-space: nowrap !important;
 }
 #app.mode-landscape #bawah > .baris {
-  order: 4 !important;
-  flex: 0 0 auto !important;
+  grid-column: 2 !important;
+  justify-self: end !important;
   width: auto !important;
-  margin-left: auto !important;
 }
 #app.mode-landscape #bawah .dok.dok-utama {
   width: auto !important;
-  gap: 4px !important;
+  gap: 5px !important;
   padding: 4px !important;
 }
 #app.mode-landscape #bawah .dok-utama .nav-btn {
-  padding: 0 9px !important;
+  padding: 0 11px !important;
   min-height: 36px !important;
   height: 36px !important;
-  font-size: 11px !important;
+  font-size: 11.5px !important;
 }
 #app.mode-landscape .lembar-isi {
   max-width: 660px !important;
