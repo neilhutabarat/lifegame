@@ -13433,7 +13433,7 @@
   function putar(t) {
     /* Animasi mulus tanpa patah; hemat daya hanya saat tab tersembunyi atau mode 60Hz pada layar >90Hz */
     if (tPrev) {
-      var selangFrame = 15;
+      var selangFrame = 0;
       if (document.hidden) selangFrame = 250;
       else if (lembar) selangFrame = 30;
       else if (S && S.fpsMode === '60') selangFrame = 8;
