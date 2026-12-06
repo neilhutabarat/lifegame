@@ -1462,9 +1462,12 @@ html, body { overflow-x: hidden; max-width: 100%; }
   padding: 4px 7px !important;
   font-size: 10.5px !important;
 }
-@media (max-height: 500px) {
+#app.paksa-rotasi .lembar-isi {
+  zoom: 0.78;
+}
+@media (max-height: 520px) {
   #app.mode-landscape .lembar-isi {
-    zoom: 0.84;
+    zoom: 0.78;
   }
 }
 #app.mode-landscape .layar {
