@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.thedriver.lifegame'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.thedriver.lifegame'
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.10.0'
+}
+
+tasks.register('copyWebAssets', Copy) {
+    from('..') {
+        include 'index.html'
+        include 'manifest.webmanifest'
+        include 'css/**'
+        include 'js/**'
+        include 'img/**'
+    }
+    into 'src/main/assets/www'
+}
+
+tasks.register('copyAppIcon', Copy) {
+    from('../img/ikon-192.png')
+    into 'src/main/res/mipmap-xxxhdpi'
+    rename { 'ic_launcher.png' }
+}
+
+preBuild.dependsOn(copyWebAssets, copyAppIcon)
