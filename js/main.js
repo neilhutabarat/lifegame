@@ -1397,7 +1397,7 @@
       '<h3 class="subjudul">Tampilan & Panduan</h3>' +
       '<div class="atur-baris"><div><b>📐 Orientasi Layar</b><span>Pilih Vertikal, Miring (Landscape), atau Otomatis ikut HP</span></div><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">' +
         [['auto', 'Auto'], ['portrait', 'Vertikal'], ['landscape', 'Miring']].map(function (o) {
-          var aktO = (S.orientasi || 'auto') === o[0];
+          var aktO = (S.orientasi || 'landscape') === o[0];
           return '<button type="button" class="chip-tombol' + (aktO ? ' pilih' : '') + '" data-orientasi="' + o[0] + '">' + o[1] + '</button>';
         }).join('') + '</div></div>' +
       '<div class="atur-baris"><div><b>⚡ Mode Performa Layar</b><span>Adaptif hemat baterai & suhu (60fps saat bergerak, 30fps saat diam)</span></div><div><button type="button" class="chip-tombol' + (S.fpsMode !== '60' ? ' pilih' : '') + '" data-fps="toggle">' + (S.fpsMode === '60' ? '60Hz Tetap' : 'Adaptif Hemat') + '</button></div></div>' +
@@ -14308,7 +14308,13 @@
       if (layar !== 'main') return;
       if (Date.now() - waktuKetukKanvas < 320) return;
       if (aksiCepatBuka) { aksiCepatBuka = false; kosLainnya = false; perbaruiAksi(); return; }
-      var r = $('adegan').getBoundingClientRect(), kena = ADEGAN.ketuk(e.clientX - r.left, e.clientY - r.top);
+      var r = $('adegan').getBoundingClientRect(), appElK = $('app');
+      var kx = e.clientX - r.left, ky = e.clientY - r.top;
+      if (appElK && appElK.classList.contains('paksa-rotasi')) {
+        kx = e.clientY - r.top;
+        ky = r.right - e.clientX;
+      }
+      var kena = ADEGAN.ketuk(kx, ky);
       if ((kena === 'pemainRumah' && S.diri.posisi === 'kos') || (kena === 'pemainLuar' && S.diri.posisi !== 'kos')) { waktuKetukKanvas = Date.now(); e.preventDefault(); e.stopPropagation(); return bukaAksiKarakterRumah(); }
       if (kena && kena.indexOf('penghuniRumah:') === 0 && S.diri.posisi === 'kos') { waktuKetukKanvas = Date.now(); e.preventDefault(); e.stopPropagation(); return bukaAksiPasanganRumah(kena.slice(14)); }
       if (kena === 'pasanganRumah' && S.diri.posisi === 'kos') { waktuKetukKanvas = Date.now(); e.preventDefault(); e.stopPropagation(); return bukaAksiPasanganRumah(); }
@@ -14328,9 +14334,20 @@
   function terapkanOrientasi(cobaLock) {
     var appEl = $('app');
     if (!appEl) return;
-    var modeO = (S && S.orientasi) || 'auto';
+    var modeO = (S && S.orientasi) || 'landscape';
     var jadiLandscape = modeO === 'landscape' || (modeO === 'auto' && window.innerWidth > window.innerHeight);
+    var paksaRotasi = !!(jadiLandscape && window.innerHeight > window.innerWidth);
     appEl.classList.toggle('mode-landscape', !!jadiLandscape);
+    appEl.classList.toggle('paksa-rotasi', paksaRotasi);
+    if (paksaRotasi) {
+      appEl.style.width = window.innerHeight + 'px';
+      appEl.style.height = window.innerWidth + 'px';
+      appEl.style.left = window.innerWidth + 'px';
+    } else {
+      appEl.style.width = '';
+      appEl.style.height = '';
+      appEl.style.left = '';
+    }
     if (cobaLock) {
       try {
         var docEl = document.documentElement;

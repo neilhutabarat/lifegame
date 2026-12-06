@@ -153,14 +153,16 @@
   }
   function ukur() {
     var r = cv.getBoundingClientRect();
+    var cw = cv.clientWidth || r.width;
+    var ch = cv.clientHeight || r.height;
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
+    cv.width = Math.max(1, Math.round(cw * dpr)); cv.height = Math.max(1, Math.round(ch * dpr));
     if (cv.width > cv.height && cv.height > 0) {
-      H = 500;
+      H = 480;
       W = Math.max(560, Math.round(cv.width / (cv.height / H)));
     } else {
       W = 360;
-      H = r.height / r.width * W;
+      H = ch / Math.max(1, cw) * W;
     }
     siapkanRuko();
   }
@@ -7249,7 +7251,7 @@
   }
 
   function gambarJalanRaya(s, t, dt) {
-    var m = s.menit % 1440, f = s.ojek || {}, jalan = H - 345, hor = jalan - 32;
+    var m = s.menit % 1440, f = s.ojek || {}, jalan = W > H ? Math.round(H * 0.45) : (H - 345), hor = jalan - 32;
     var isCar = (f.mode === 'mobil' || f.mode === 'pikap') && !!s.mobil;
     var kmh = f.kmh != null ? f.kmh : 44;
     /* Indonesia lajur kiri: kita melaju ke kanan di lajur atas (jalan+34/42), lawan arah ke kiri di lajur bawah (jalan+82) */
@@ -8079,7 +8081,7 @@
 
   /* perjalanan pulang atau berangkat antar tempat (Peta, Pulang, Kantor, Pindah Domisili): GTA V HD + genangan & cipratan + kecepatan dinamis */
   function gambarPerjalanan(s, t, dt) {
-    var f = s.transit, m = s.menit % 1440, jalan = H - 345, hor = jalan - 32;
+    var f = s.transit, m = s.menit % 1440, jalan = W > H ? Math.round(H * 0.45) : (H - 345), hor = jalan - 32;
     if (f && f.kend === 'kapal') {
       var gpK = gelap(m), horK = Math.min(hor - 20, H * 0.44);
       gambarLangit(m, t, s);
@@ -9950,7 +9952,7 @@
     if (s.ojek && s.ojek.status !== 'standby' && ((s.ojek.mode === 'mobil' || s.ojek.mode === 'pikap') ? s.mobil : (s.motorId || true))) { setSkala(0); gambarJalanRaya(s, t, dt); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     if (s.posisi === 'kos') { setSkala(0); if (s.diMessKapal && s.diMessKapal.mode === 'kabin_kapal') gambarKamarMess(s, t); else gambarKos(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     kotakPemainRumah = null; kotakPasanganRumah = null;
-    var jalan = H - 345, trotoar = jalan - 56, dasarRuko = trotoar + 4, dasarKedai = jalan - 20, m = s.menit, yKaki = jalan - 9;
+    var jalan = W > H ? Math.round(H * 0.47) : (H - 345), trotoar = jalan - 56, dasarRuko = trotoar + 4, dasarKedai = jalan - 20, m = s.menit, yKaki = jalan - 9;
     /* angkat adegan saat panel racik menutupi kaki pembeli */
     var skala = skalaKanvas().f / (dpr || 1) || 1;
     var targetAngkat = Math.max(0, yKaki + 12 - (H - (s.ruangBawah || 0) / skala));

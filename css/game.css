@@ -1275,6 +1275,18 @@ html, body { overflow-x: hidden; max-width: 100%; }
 @media (hover: none) { .kartu-item, .ewallet-card { transition: none !important; } }
 
 /* 6. Tampilan Horizontal / Landscape (Layar penuh horizontal, kontrol & pop-up terpusat rapi) */
+#app.paksa-rotasi {
+  position: fixed;
+  top: 0;
+  left: 100vw;
+  width: 100vh;
+  width: 100dvh;
+  height: 100vw;
+  height: 100dvw;
+  max-width: none;
+  transform: rotate(90deg);
+  transform-origin: top left;
+}
 #app.mode-landscape #bawah {
   left: 50%;
   right: auto;
