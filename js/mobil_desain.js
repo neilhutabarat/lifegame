@@ -344,15 +344,16 @@
       head: [189, 50, 7, 6], tail: [4, 46, 4, 14], bumperF: [184, 60, 12, 8], mirror: [195, 20], handles: [[176, 44]],
       drvX: 181, drvY: 31, paxX: 128
     },
-    /* Alphard / Vellfire / Lexus LM: VIP luxury van dengan pilar B bersirip & krom */
+    /* Alphard / Vellfire / Lexus LM: VIP luxury MPV dgn pilar B sirip hiu, floating roof, grille krom besar & spoiler atap */
     luxvan: {
-      body: 'M 9,68 L 9,13 C 16,11 128,11 142,14 L 168,36 L 188,41 C 191,45 191,58 188,68 Z',
-      glass: 'M 15,38 L 15,17 L 138,17 L 162,38 Z',
-      pillars: [[116, 17, 4, 21], [72, 17, 3.2, 21]],
-      chromeTrim: 'M 15,39 L 112,39 L 120,21 L 124,21 L 116,40 L 162,40',
-      chromeGrille: [184, 43, 6, 21],
+      body: 'M 8,68 L 9,14 L 14,11 L 143,11 L 168,34 L 189,39 C 192,43 192,59 188,68 Z',
+      glass: 'M 14,38 L 14,16 L 141,16 L 164,37 Z',
+      pillars: [[115, 16, 5.5, 22], [72, 16, 4.2, 22], [14, 16, 5, 22]],
+      crease: 'M 22,49 L 170,46',
+      chromeTrim: 'M 14,38 L 114,38 L 120,17 L 125,17 L 119,39 L 164,39 M 56,65 L 145,65',
+      chromeGrille: [185, 39, 6.5, 25],
       wb: 44, wf: 158, wy: 68, wr: 14.5, rim: 'alloy10', chromeWin: true,
-      head: [174, 42, 14, 5.5], tail: [9, 35, 9, 8], mirror: [148, 36], handles: [[108, 43], [126, 43]],
+      head: [173, 39, 15, 6], tail: [9, 31, 11, 8.5], spoiler: [8, 11, 12, 3.2], mirror: [148, 35], handles: [[105, 42], [123, 42]],
       drvX: 136, drvY: 34, paxX: 78
     },
     /* P339: Archetype Supercar Eropa & Luxury Sultan 2018-2020 */
