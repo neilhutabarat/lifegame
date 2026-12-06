@@ -354,7 +354,7 @@
     if (!Array.isArray(d.tanki)) d.tanki = [];
     d.tidurAnim = false; /* anti-macet: animasi tidur hanya sementara, jangan terbawa ke save */
     UANG.migrasi(d); d.tutupSementara = false;
-    d.teman = d.teman || []; d.pesanan = []; d.namaToko = d.namaToko || 'The Driver'; if (FOKUS_GOJEK_GRAB_JAWA) { d.usaha = d.usaha || {}; d.usaha.berhentiSewa = true; } else if (d.usaha) d.usaha.berhentiSewa = true; /* kedai dihapus: semua simpanan jadi mode driver */
+    d.teman = d.teman || []; d.pesanan = []; d.namaToko = d.namaToko || 'The Driver'; if (!d.migHorizontal) { d.migHorizontal = 1; d.orientasi = 'landscape'; } if (FOKUS_GOJEK_GRAB_JAWA) { d.usaha = d.usaha || {}; d.usaha.berhentiSewa = true; } else if (d.usaha) d.usaha.berhentiSewa = true; /* kedai dihapus: semua simpanan jadi mode driver */
     if (Array.isArray(d.keluarga)) d.keluarga.forEach(function (kl) { if (kl && kl.ketahuan) kl.ketahuan = null; });
     d.namaPemain = d.namaPemain || 'Driver';
     d.profil = d.profil || { gender: 'cewek', tglLahir: '2000-05-15', agama: 'Islam', etnis: 'Jawa', tampilan: tampilanDefault('cewek') };
@@ -14391,7 +14391,12 @@
     requestAnimationFrame(putar);
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
       try {
-        navigator.serviceWorker.register('sw.js?v=107').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
+        var adaCtrlSw = !!navigator.serviceWorker.controller;
+        var swSudahReload = false;
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (adaCtrlSw && !swSudahReload) { swSudahReload = true; location.reload(); }
+        });
+        navigator.serviceWorker.register('sw.js?v=108').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
       } catch (e) {}
     }
   }
