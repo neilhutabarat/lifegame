@@ -899,11 +899,11 @@
     /* P372: Relokasi kendaraan utama yang dibawa ikut ke domisili baru & sinkronkan pool Travel */
     var op = opsi || {};
     if (op.bawaMobil !== false) {
-      if (S.mobil && S.mobil.punya) S.mobil.kotaLokasi = kabId;
+      if (S.mobil) S.mobil.kotaLokasi = kabId;
       if (S.armadaMobil && S.armadaMobil[S.mobilAktif || 0]) S.armadaMobil[S.mobilAktif || 0].kotaLokasi = kabId;
     }
     if (op.bawaMotor !== false) {
-      if (S.motor && S.motor.punya) S.motor.kotaLokasi = kabId;
+      if (S.motor) S.motor.kotaLokasi = kabId;
       if (S.armadaMotor && S.armadaMotor[S.motorAktif || 0]) S.armadaMotor[S.motorAktif || 0].kotaLokasi = kabId;
     }
     if (S.travel && !S.travel.trip) {

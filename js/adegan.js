@@ -8088,7 +8088,7 @@
       kotak(W - 120, y0K - 46, 58, 11, '#5b7a8a');
       kotak(W - 96, y0K - 74, 16, 20, '#d9553a');
       /* Kendaraan yang dibawa naik ke dek kapal feri */
-      var adaMobK = (f.bawaMobil !== false) && s.mobil && s.mobil.punya;
+      var adaMobK = (f.bawaMobil !== false) && !!s.mobil;
       var adaMotK = (f.bawaMotor !== false) && !!s.motorId;
       if (adaMobK) {
         var mobK = s.mobil || { bentuk: 'mpv', id: 'avanza' };

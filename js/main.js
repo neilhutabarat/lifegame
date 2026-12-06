@@ -8152,8 +8152,8 @@
         var pulauAsal = deteksiPulauP(tAsal ? tAsal.kabId : S.kota);
         var pulauBaru = deteksiPulauP(tBaru.kabId);
         var bedaPulauP = pulauAsal !== pulauBaru;
-        var punyaMobilP = !!(S.mobil && S.mobil.punya);
-        var punyaMotorP = !!(S.motor && S.motor.punya);
+        var punyaMobilP = !!(MOBIL && MOBIL.punya ? MOBIL.punya(S) : S.mobil);
+        var punyaMotorP = !!(MOTOR && MOTOR.punya ? MOTOR.punya(S) : S.motor);
         if (!pilKend && (punyaMobilP || punyaMotorP)) {
           var hPk = '<div class="kartu" style="margin-bottom:10px">'
             + '<div style="font-weight:800;font-size:13.5px;margin-bottom:4px">📍 Tujuan: Kec. ' + tBaru.kecNama + ', ' + tBaru.kabNama + '</div>'
