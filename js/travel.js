@@ -28,7 +28,7 @@
     });
     if (!S.travel.pelamar || !S.travel.pelamar.length) S.travel.pelamar = buatPelamarSupir(S);
     /* jika tidak sedang aktif travel, selalu sinkronkan kota asal pool dengan kota tempat tinggal sekarang */
-    if (!S.travel.aktif || (!S.travel.trip && !R.kota[S.travel.di])) S.travel.di = S.kota;
+    if (!S.travel.aktif || (!S.travel.trip && !S.travel._kelilingKota)) S.travel.di = S.kota;
     sinkronMobilSupir(S);
     return S.travel;
   }
@@ -641,7 +641,7 @@
   }
   function mulai(S) {
     var e = bisaMulai(S); if (e) return e;
-    var T = siapkan(S); T.aktif = true; T.di = S.kota; T.status = 'tunggu'; T.tujuan = null; T.antri = []; T.jemput = 0; T.trip = null;
+    var T = siapkan(S); T.aktif = true; T.di = S.kota; delete T._kelilingKota; T.status = 'tunggu'; T.tujuan = null; T.antri = []; T.jemput = 0; T.trip = null;
     return true;
   }
   function selesaiParkir(S, paksa) {
@@ -649,7 +649,7 @@
     if (T.status === 'jalan' || T.status === 'kapal') return 'Mobil sedang di jalan.';
     var punyaRumahDiSini = !!(S.properti && S.properti.daftarRumah && S.properti.daftarRumah.some(function (r) { return r.status === 'siap' && r.kota === T.di; }));
     if (!paksa && T.di !== S.kota && !punyaRumahDiSini) return 'Kamu masih di ' + R.nama(T.di) + '. Pulang dulu ke ' + R.nama(S.kota) + ' atau tekan Pulang ke Kota Asal.';
-    T.aktif = false; T.di = S.kota; T.antri = []; T.tujuan = null; T.tujuanDetail = null; T.jalurPilihan = null;
+    T.aktif = false; T.di = S.kota; delete T._kelilingKota; T.antri = []; T.tujuan = null; T.tujuanDetail = null; T.jalurPilihan = null;
     if (S.ojek && g.KK_OJEK && g.KK_OJEK.lokasiRumah) {
       if (paksa || !S.ojek.lokasi || S.ojek.lokasi.kabId !== S.kota) S.ojek.lokasi = g.KK_OJEK.lokasiRumah(S);
     }
@@ -925,7 +925,7 @@
     if (S.mobil) S.mobil.kotaLokasi = tujuan;
     if (S.armadaMobil && S.armadaMobil[S.mobilAktif || 0]) S.armadaMobil[S.mobilAktif || 0].kotaLokasi = tujuan;
     kabar.push('Tiba di ' + (tr.tujuanNama || R.nama(tujuan)) + (pnp ? '. Pendapatan ' + rp(total + tip) + ' (Tunai ' + rp(bayarTunai || 0) + ', QRIS ' + rp(bayarQris || 0) + ' cair besok).' : '.'));
-    T.di = tujuan; T.status = 'tunggu'; T.trip = null; T.antri = []; T.tujuan = null; T.tujuanDetail = null; T.jalurPilihan = null; T.jemput = 0; T.berikut = 0;
+    T.di = tujuan; T._kelilingKota = (tujuan !== S.kota); T.status = 'tunggu'; T.trip = null; T.antri = []; T.tujuan = null; T.tujuanDetail = null; T.jalurPilihan = null; T.jemput = 0; T.berikut = 0;
     return kabar;
   }
 

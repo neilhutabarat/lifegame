@@ -8130,7 +8130,7 @@
     else if (nama === 'hbDurasi') { app.hbDurasi = nilai; return bukaPilihLokasiHb(app.hbKondomTmp, app.hbTargetTmp); }
     else if (nama === 'hbPartner2') { var lsP = app.hbPartners || []; if (nilai === 'off') lsP = []; else if (lsP.indexOf(nilai) >= 0) lsP = lsP.filter(function (x) { return x !== nilai; }); else if (lsP.length < 6) lsP = lsP.concat([nilai]); else toast('Maksimal 7 partner sekaligus (kamu + 7 orang).', 2200); app.hbPartners = lsP; return bukaPilihLokasiHb(app.hbKondomTmp, app.hbTargetTmp); }
     else if (nama === 'setWilRumah') {
-      var pwr = nilai.split('|'), kbId = pwr[0], kcId = pwr[1];
+      var pwr = nilai.split('|'), kbId = pwr[0], kcId = pwr[1], pilKend = pwr[2] || '';
       if (sedangAnimasi()) { toast('Tunggu aktivitas perjalanan selesai dulu.', 2000); return; }
       if (S.ojek && S.ojek.online) { toast('Berhenti narik ojol dulu sebelum pindah kota/daerah.', 2400); return; }
       if (S.travel && S.travel.aktif) { toast('Selesaikan Travel dulu sebelum pindah domisili.', 2400); return; }
@@ -8154,19 +8154,32 @@
         var bedaPulauP = pulauAsal !== pulauBaru;
         var punyaMobilP = !!(S.mobil && S.mobil.punya);
         var punyaMotorP = !!(S.motor && S.motor.punya);
-        var mobilOk = MOBIL.siapPakai(S) && S.mobil && ((S.mobil.isi || 0) > 0.2);
-        var motorOk = MOTOR.siapPakai(S) && S.motor && (S.motor.bbm === 'listrik' ? (S.motor.baterai || 0) > 2 : (S.motor.isi || 0) > 0.1);
+        if (!pilKend && (punyaMobilP || punyaMotorP)) {
+          var hPk = '<div class="kartu" style="margin-bottom:10px">'
+            + '<div style="font-weight:800;font-size:13.5px;margin-bottom:4px">📍 Tujuan: Kec. ' + tBaru.kecNama + ', ' + tBaru.kabNama + '</div>'
+            + '<div class="sub">' + (bedaPulauP ? '⛴️ Pindah Antarpulau (' + pulauAsal + ' → ' + pulauBaru + ', ' + kmPindah + ' km) · Kendaraan dibawa naik Kapal Feri Ro-Ro.' : '🛣️ Pindah Darat (' + kmPindah + ' km) · Kendaraan utama yang dipilih akan ikut ke domisili baru.') + '</div>'
+            + '</div><div style="display:flex;flex-direction:column;gap:8px">';
+          if (punyaMobilP) hPk += '<button class="btn b-aks" data-aksi="setWilRumah:' + kbId + '|' + kcId + '|mobil">🚗 Bawa Mobil Utama (' + S.mobil.nama + ')</button>';
+          if (punyaMotorP) hPk += '<button class="btn b-aks" data-aksi="setWilRumah:' + kbId + '|' + kcId + '|motor">🏍️ Bawa Motor Utama (' + S.motor.nama + ')</button>';
+          if (punyaMobilP && punyaMotorP) hPk += '<button class="btn b-hijau" data-aksi="setWilRumah:' + kbId + '|' + kcId + '|semua">🚚 Bawa Mobil &amp; Motor Utama</button>';
+          hPk += '<button class="btn b-sek" data-aksi="setWilRumah:' + kbId + '|' + kcId + '|tanpa">' + (bedaPulauP ? '✈️ Tanpa Kendaraan (Naik Pesawat)' : '🚌 Tanpa Kendaraan (Angkutan Pindahan)') + '</button>';
+          hPk += '</div>';
+          bukaLembar('pindah_kend', '🚚 Pilih Kendaraan Pindahan', hPk);
+          return;
+        }
+        var bawaMobilP = punyaMobilP && (pilKend === 'mobil' || pilKend === 'semua');
+        var bawaMotorP = punyaMotorP && (pilKend === 'motor' || pilKend === 'semua');
+        var mobilOk = bawaMobilP && MOBIL.siapPakai(S) && S.mobil && ((S.mobil.isi || 0) > 0.2);
+        var motorOk = bawaMotorP && MOTOR.siapPakai(S) && S.motor && (S.motor.bbm === 'listrik' ? (S.motor.baterai || 0) > 2 : (S.motor.isi || 0) > 0.1);
         var bbmDipakaiP = 0, bbmTargetP = null;
-        var kendP = mobilOk ? 'mobil' : motorOk ? 'motor' : 'ojek';
-        var menitP = Math.max(15, Math.min(360, Math.round(kmPindah / (mobilOk ? 55 : 42) * 60)));
-        var ketP = kendP === 'mobil' ? ('mobil ' + S.mobil.nama + ' (bawa dus pindahan)') : kendP === 'motor' ? ('motor ' + S.motor.nama + ' (dus baju di jok belakang)') : 'angkutan pindahan';
+        var kendP = bawaMobilP ? 'mobil' : bawaMotorP ? 'motor' : 'ojek';
+        var menitP = Math.max(15, Math.min(360, Math.round(kmPindah / (kendP === 'mobil' ? 55 : 42) * 60)));
+        var ketP = kendP === 'mobil' ? ('mobil ' + S.mobil.nama + (bawaMotorP ? ' & motor ' + S.motor.nama : '') + ' (bawa dus pindahan)') : kendP === 'motor' ? ('motor ' + S.motor.nama + ' (dus baju di jok belakang)') : 'angkutan pindahan';
         if (bedaPulauP) {
-          /* P267/P270: Pindah pulau TIDAK mengendarai motor/mobil melintasi laut & TIDAK menguras BBM!
-             - Punya kendaraan pribadi -> Kapal Feri Ro-Ro
-             - Tidak punya kendaraan -> Pesawat Terbang */
-          var bawaKendP = !!(punyaMobilP || punyaMotorP);
+          /* P267/P270/P372: Pindah pulau pakai Kapal Feri jika membawa kendaraan pribadi, atau Pesawat jika tanpa kendaraan */
+          var bawaKendP = !!(bawaMobilP || bawaMotorP);
           var biayaAntarPulau = bawaKendP
-            ? (punyaMobilP ? (kmPindah > 700 ? 1350000 : 850000) : (kmPindah > 700 ? 350000 : 225000))
+            ? ((bawaMobilP ? (kmPindah > 700 ? 1350000 : 850000) : (kmPindah > 700 ? 350000 : 225000)) + (bawaMobilP && bawaMotorP ? 150000 : 0))
             : (kmPindah > 700 ? 1150000 : 750000);
           var labelModaP = bawaKendP ? 'Kapal Feri Ro-Ro' : 'Pesawat Terbang';
           var byrP = UANG.bayarPilihan(S, biayaAntarPulau, 'Pindah Pulau (' + labelModaP + ')', S._metodeBayar || 'bank');
@@ -8178,7 +8191,7 @@
           kendP = bawaKendP ? 'kapal' : 'pesawat';
           menitP = bawaKendP ? Math.max(480, Math.min(1440, Math.round(kmPindah * 1.1))) : Math.max(90, Math.min(210, Math.round(kmPindah * 0.14)));
           ketP = bawaKendP
-            ? ('Kapal Feri Ro-Ro (membawa ' + (punyaMobilP ? 'mobil ' + S.mobil.nama : 'motor ' + S.motor.nama) + ' & dus pindahan)')
+            ? ('Kapal Feri Ro-Ro (membawa ' + (bawaMobilP && bawaMotorP ? ('mobil ' + S.mobil.nama + ' & motor ' + S.motor.nama) : bawaMobilP ? ('mobil ' + S.mobil.nama) : ('motor ' + S.motor.nama)) + ' & dus pindahan)')
             : ('Pesawat Terbang ke ' + tBaru.kabNama + ' (tanpa kendaraan pribadi)');
         } else if (kendP === 'mobil' && S.mobil) {
           var kmlMb = Math.max(1, S.mobil.kml || 12), tgkMb = Math.max(1, S.mobil.tangki || 45);
@@ -8200,8 +8213,9 @@
         var durasiP = Math.max(4.5, Math.min(12, 3.5 + kmPindah * 0.08));
         tutupLembar();
         S.transit = {
-          ke: 'kos', pindahWilayah: true, bawaDus: !bedaPulauP || !!(mobilOk || motorOk),
+          ke: 'kos', pindahWilayah: true, bawaMobil: bawaMobilP, bawaMotor: bawaMotorP, bawaDus: !bedaPulauP || !!(bawaMobilP || bawaMotorP),
           asalTitik: tAsal, tujuanTitik: tBaru, tujuanNama: tBaru.kecNama + ', ' + tBaru.kabNama,
+          judulA: tAsal ? tAsal.kabNama : RUTE.nama(S.kota), judulB: tBaru.kabNama,
           medan: bedaPulauP ? { kode: 'mulus', nama: (kendP === 'kapal' ? 'Laut (Kapal Feri)' : 'Udara (Pesawat)'), aus: 0 } : ((window.KK_WILAYAH && window.KK_WILAYAH.medanJalan) ? window.KK_WILAYAH.medanJalan(tAsal, tBaru) : null),
           total: menitP, sisa: menitP, km: kmPindah,
           ket: ketP,
@@ -8952,10 +8966,11 @@
     if (T.ke === 'peta' && window.KK_EKSPEDISI) window.KK_EKSPEDISI.cekTibaRumah(S, T);
     if (T.pindahWilayah && T.tujuanTitik) {
       var tt = T.tujuanTitik;
-      var rpDom = (HIDUP && HIDUP.pindahDomisili) ? HIDUP.pindahDomisili(S, tt.kabId, tt.kecId) : null;
+      var rpDom = (HIDUP && HIDUP.pindahDomisili) ? HIDUP.pindahDomisili(S, tt.kabId, tt.kecId, { bawaMobil: T.bawaMobil, bawaMotor: T.bawaMotor }) : null;
       if (!rpDom || !rpDom.ok) {
         S.kota = tt.kabId; S.rumah.wilayah = tt;
         if (S.ojek) { S.ojek.lokasi = tt; S.ojek.pos = { x: 0, y: 0 }; }
+        if (S.travel && !S.travel.trip) { S.travel.di = tt.kabId; delete S.travel._kelilingKota; }
       }
       S.diri.posisi = 'kos';
       simpan(); perbaruiAksi(); perbaruiHUD(true);
@@ -9821,6 +9836,7 @@
     simpan();
     setTimeout(function () {
       animasi = false; pindahAnim = null; S.diri.posisi = 'kos'; lompatWaktu(r.menit);
+      if (S.travel && !S.travel.trip) { S.travel.di = S.kota; delete S.travel._kelilingKota; S.travel.tujuan = null; S.travel.tujuanDetail = null; S.travel.jalurPilihan = null; S.travel.antri = []; }
       simpan(); perbaruiAksi(); perbaruiHUD(true); toast(r.teks, 4200);
     }, 3800);
   }

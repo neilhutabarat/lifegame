@@ -8075,6 +8075,67 @@
   /* perjalanan pulang atau berangkat antar tempat (Peta, Pulang, Kantor, Pindah Domisili): GTA V HD + genangan & cipratan + kecepatan dinamis */
   function gambarPerjalanan(s, t, dt) {
     var f = s.transit, m = s.menit % 1440, jalan = H - 345, hor = jalan - 32;
+    if (f && f.kend === 'kapal') {
+      var gpK = gelap(m), horK = Math.min(hor - 20, H * 0.44);
+      gambarLangit(m, t, s);
+      var grK = cx.createLinearGradient(0, horK, 0, H); grK.addColorStop(0, '#38bdf8'); grK.addColorStop(0.35, '#0284c7'); grK.addColorStop(1, '#0c4a6e');
+      cx.fillStyle = grK; cx.fillRect(0, horK, W, H - horK);
+      var glK = Math.sin(t / 700) * 3.5, y0K = horK + 110 + glK;
+      /* Lambung kapal feri Ro-Ro & anjungan */
+      poli([26, y0K, W - 26, y0K, W - 52, y0K + 38, 52, y0K + 38], '#e8e4da');
+      poli([26, y0K, W - 26, y0K, W - 30, y0K - 10, 30, y0K - 10], '#d9553a');
+      kotak(W - 128, y0K - 56, 76, 46, '#f6f3ea');
+      kotak(W - 120, y0K - 46, 58, 11, '#5b7a8a');
+      kotak(W - 96, y0K - 74, 16, 20, '#d9553a');
+      /* Kendaraan yang dibawa naik ke dek kapal feri */
+      var adaMobK = (f.bawaMobil !== false) && s.mobil && s.mobil.punya;
+      var adaMotK = (f.bawaMotor !== false) && !!s.motorId;
+      if (adaMobK) {
+        var mobK = s.mobil || { bentuk: 'mpv', id: 'avanza' };
+        gambarMobil(adaMotK ? W * 0.34 : W * 0.43, y0K - 8, mobK.bentuk, mobK.id, false, 0, gpK, false, { warnaCat: mobK.warnaCat, kotor: mobK.kotor || 0, jenisKotor: mobK.jenisKotor || '', adaSupir: true, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain });
+      }
+      if (adaMotK) {
+        cx.save(); cx.translate(adaMobK ? W * 0.56 : W * 0.43, y0K - 10); cx.scale(0.68, 0.68);
+        gambarMotorKu(0, 0, s.motorId || 'beat', { naik: !adaMobK, jalan: false, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '', baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender }, t);
+        cx.restore();
+      }
+      cx.strokeStyle = 'rgba(255,255,255,0.55)'; cx.lineWidth = 2;
+      for (var wK = 0; wK < 10; wK++) {
+        var wxK = ((wK * 52 - t * 0.055) % (W + 60) + W + 60) % (W + 60) - 30;
+        var wyK = y0K + 44 + (wK % 4) * 14;
+        cx.beginPath(); cx.moveTo(wxK, wyK); cx.quadraticCurveTo(wxK + 9, wyK - 4, wxK + 18, wyK); cx.stroke();
+      }
+      selimutMalam(gpK, 0.36);
+      gambarHujanRealistis(s, t, 0.4, 0);
+      teksTengah('⛴️ Kapal Feri · ' + (f.judulA || 'Asal') + ' → ' + (f.judulB || 'Tujuan'), 178, 15.5);
+      return;
+    }
+    if (f && f.kend === 'pesawat') {
+      var gpP = gelap(m), pyP = H * 0.40 + Math.sin(t / 900) * 6, pxP = W * 0.50;
+      gambarLangit(m, t, s);
+      /* Awan bergerak di bawah pesawat */
+      for (var aP = 0; aP < 7; aP++) {
+        var axP = ((W + 120) - ((t * (0.045 + (aP % 3) * 0.015) + aP * 95) % (W + 180)));
+        var ayP = H * 0.52 + (aP % 3) * 42;
+        cx.fillStyle = gpP > 0.5 ? 'rgba(148,163,184,0.35)' : 'rgba(255,255,255,0.82)';
+        cx.beginPath(); cx.ellipse(axP, ayP, 48 + (aP % 2) * 18, 16, 0, 0, Math.PI * 2); cx.fill();
+      }
+      /* Jejak asap & siluet pesawat komersial */
+      cx.strokeStyle = 'rgba(255,255,255,0.45)'; cx.lineWidth = 3;
+      cx.beginPath(); cx.moveTo(pxP - 170, pyP + 3); cx.lineTo(pxP - 45, pyP + 3); cx.stroke();
+      cx.save(); cx.translate(pxP, pyP); cx.rotate(-0.04);
+      poli([-48, -4, 34, -4, 54, 4, 38, 10, -42, 10], '#f8fafc');
+      poli([-48, -4, -56, -24, -40, -24, -30, -4], '#ef4444');
+      poli([-12, 4, 14, 4, -4, 24, -20, 24], '#cbd5e1');
+      poli([-8, -4, 10, -4, -6, -18, -18, -18], '#e2e8f0');
+      cx.fillStyle = '#0284c7'; cx.fillRect(26, -1, 14, 5);
+      cx.fillStyle = '#38bdf8';
+      for (var jP = -24; jP <= 16; jP += 8) cx.fillRect(jP, 0, 4, 3);
+      cx.restore();
+      selimutMalam(gpP, 0.3);
+      teksTengah('✈️ Pesawat · ' + (f.judulA || 'Asal') + ' → ' + (f.judulB || 'Tujuan'), 178, 15.5);
+      return;
+    }
     var kaki = f.kend === 'kaki', isCar = f.kend === 'mobil';
     var kmh = f.kmh != null ? f.kmh : (kaki ? 4.5 : (isCar ? 48 : 38));
     var vehX = isCar ? W * 0.46 : (kaki ? W * 0.45 : W * 0.42);

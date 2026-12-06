@@ -884,7 +884,7 @@
     if (lok.kabNama && /^Kab\./i.test(lok.kabNama)) return 'kabupaten';
     return 'kota';
   }
-  function pindahDomisili(S, kabId, kecId) {
+  function pindahDomisili(S, kabId, kecId, opsi) {
     siapkan(S);
     if (S.surat.tilang && S.surat.tilang.length > 0) return 'Lunasi dulu tilang ETLE di menu 🪪 Surat & Polisi sebelum pindah domisili.';
     var W = g.KK_WILAYAH;
@@ -896,6 +896,24 @@
     S.rumah = S.rumah || {};
     S.rumah.wilayah = titik;
     if (S.ojek) { S.ojek.lokasi = titik; S.ojek.pos = { x: 0, y: 0 }; }
+    /* P372: Relokasi kendaraan utama yang dibawa ikut ke domisili baru & sinkronkan pool Travel */
+    var op = opsi || {};
+    if (op.bawaMobil !== false) {
+      if (S.mobil && S.mobil.punya) S.mobil.kotaLokasi = kabId;
+      if (S.armadaMobil && S.armadaMobil[S.mobilAktif || 0]) S.armadaMobil[S.mobilAktif || 0].kotaLokasi = kabId;
+    }
+    if (op.bawaMotor !== false) {
+      if (S.motor && S.motor.punya) S.motor.kotaLokasi = kabId;
+      if (S.armadaMotor && S.armadaMotor[S.motorAktif || 0]) S.armadaMotor[S.motorAktif || 0].kotaLokasi = kabId;
+    }
+    if (S.travel && !S.travel.trip) {
+      S.travel.di = kabId;
+      delete S.travel._kelilingKota;
+      S.travel.tujuan = null;
+      S.travel.tujuanDetail = null;
+      S.travel.jalurPilihan = null;
+      S.travel.antri = [];
+    }
     /* P270: Sinkronkan domisili partner Living Together & bersihkan tamu rumah lama agar tidak teleport */
     S.tamuRumah = null;
     (S.teman || []).forEach(function (t) {
