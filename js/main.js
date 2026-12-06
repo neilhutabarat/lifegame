@@ -1357,6 +1357,14 @@
       renderDaftarSlot('portal') +
       '<p class="catatan">Untuk menyimpan ke salah satu dari 5 slot, buka menu <b>Atur</b> di dalam permainan lalu tekan tombol <b>Save</b>.</p>');
   }
+  function bukaSavePopup() {
+    var slots = SIMPAN.daftarSlot ? SIMPAN.daftarSlot() : [];
+    var terisi = slots.filter(function (x) { return !!x.meta; }).length;
+    bukaLembar('savepopup',
+      kepala('💾 Simpan & Muat Game', terisi + ' / ' + (SIMPAN.MAKS_SLOT || 5) + ' slot terisi') +
+      '<div style="margin-bottom:8px"><button type="button" class="chip-tombol" data-aksi="kembaliAtur:1">‹ Kembali ke Pengaturan</button></div>' +
+      renderDaftarSlot('atur'));
+  }
   function bukaAtur() {
     var k = kotaIni();
     var mOn = !SUARA || SUARA.musikOn(), eOn = !SUARA || SUARA.efekOn();
@@ -1383,8 +1391,7 @@
       '<div class="form-lbl" style="margin-top:6px">Warna kulit<div class="swatch-baris">' + ((window.KK_KARAKTER_ED && window.KK_KARAKTER_ED.KULIT) || K.kulit || []).map(function (c) { return '<button type="button" class="swatch' + (tp.kulit === c.id ? ' pilih' : '') + '" style="background:' + (c.mid || c.hex) + '" title="' + esc(c.nama) + '" data-atur-tp="kulit:' + c.id + '"></button>'; }).join('') + '</div></div>' +
       '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="chip-tombol pilih" data-diri="editWajah:pemain">🎨 Buka Editor Wajah Lengkap</button>' +
       '<button type="button" class="chip-tombol pilih" data-simpan-nama>✅ Simpan Profil & Identitas</button></div></details>' +
-      '<h3 class="subjudul" style="margin-top:8px">💾 Simpan & Muat Game (5 Slot)</h3>' +
-      renderDaftarSlot('atur') +
+      '<div class="atur-baris" style="margin-top:8px"><div><b>💾 Simpan & Muat Game (5 Slot)</b><span>Kelola, simpan, & muat slot game lewat pop-up</span></div><div><button type="button" class="chip-tombol pilih" data-aksi="bukaSavePopup:1">Buka Slot Save</button></div></div>' +
       '<div class="grid-2" style="margin-top:6px"><button type="button" class="chip-tombol" style="padding:8px 10px;font-weight:800" data-ke-portal="1">🏠 Portal Utama</button>' +
       '<button type="button" class="chip-tombol pilih" style="padding:8px 10px;font-weight:800" data-aksi="bukaRedeem:1">🎁 Kode Redeem</button></div>' +
       '<h3 class="subjudul">Tampilan & Panduan</h3>' +
@@ -7794,6 +7801,8 @@
     else if (nama === 'putusOjol') hasilAksi(ANTAR.putus(S, nilai), 'Kerjasama mitra pesan-antar resmi diputus.');
     else if (nama === 'bankTab') { app.bankTab = nilai; app.pesan = ''; }
     else if (nama === 'bukaRedeem') { app.bankTab = 'redeem'; app.pesan = ''; return bukaHP('bank'); }
+    else if (nama === 'bukaSavePopup') { return bukaSavePopup(); }
+    else if (nama === 'kembaliAtur') { return bukaAtur(); }
     else if (nama === 'klaimRedeem') {
       var kdIn = (($('in-kode-redeem') && $('in-kode-redeem').value) || nilai || '').trim().toUpperCase();
       if (!kdIn || kdIn === '1') { hasilAksi('Masukkan kode terlebih dahulu.'); return bukaHP('bank'); }
@@ -14117,7 +14126,7 @@
         var idxS = +b.dataset.saveSlot;
         if (S && SIMPAN.tulisSlot && SIMPAN.tulisSlot(idxS, S)) {
           toast('💾 Game berhasil disimpan ke Slot ' + idxS + '!', 2600);
-          var gs0 = $('lembar-isi').scrollTop; bukaAtur(); $('lembar-isi').scrollTop = gs0;
+          var gs0 = $('lembar-isi').scrollTop; if (lembar === 'savepopup') bukaSavePopup(); else bukaAtur(); $('lembar-isi').scrollTop = gs0;
         } else {
           toast('Gagal menyimpan ke Slot ' + idxS + ' (penyimpanan browser penuh).', 2800);
         }
@@ -14141,7 +14150,7 @@
         if (SIMPAN.hapusSlot) SIMPAN.hapusSlot(idxH);
         toast('🗑️ Slot ' + idxH + ' dihapus.', 2200);
         var gh0 = $('lembar-isi').scrollTop;
-        if (lembar === 'loadsave') bukaLoadSave(); else bukaAtur();
+        if (lembar === 'loadsave') bukaLoadSave(); else if (lembar === 'savepopup') bukaSavePopup(); else bukaAtur();
         $('lembar-isi').scrollTop = gh0;
         return;
       }
