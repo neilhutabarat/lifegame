@@ -28,7 +28,8 @@
     });
     if (!S.travel.pelamar || !S.travel.pelamar.length) S.travel.pelamar = buatPelamarSupir(S);
     /* jika tidak sedang aktif travel, selalu sinkronkan kota asal pool dengan kota tempat tinggal sekarang */
-    if (!S.travel.aktif || (!S.travel.trip && !S.travel._kelilingKota)) S.travel.di = S.kota;
+    var kotaFisikT = (!S.travel.aktif && g.KK_DIRI && g.KK_DIRI.kabDi) ? (g.KK_DIRI.kabDi(S) || S.kota) : S.kota;
+    if (!S.travel.aktif || (!S.travel.trip && !S.travel._kelilingKota)) S.travel.di = kotaFisikT;
     sinkronMobilSupir(S);
     return S.travel;
   }
@@ -641,7 +642,8 @@
   }
   function mulai(S) {
     var e = bisaMulai(S); if (e) return e;
-    var T = siapkan(S); T.aktif = true; T.di = S.kota; delete T._kelilingKota; T.status = 'tunggu'; T.tujuan = null; T.antri = []; T.jemput = 0; T.trip = null;
+    var kotaFisikM = (g.KK_DIRI && g.KK_DIRI.kabDi) ? (g.KK_DIRI.kabDi(S) || S.kota) : S.kota;
+    var T = siapkan(S); T.aktif = true; T.di = kotaFisikM; delete T._kelilingKota; T.status = 'tunggu'; T.tujuan = null; T.antri = []; T.jemput = 0; T.trip = null;
     return true;
   }
   function selesaiParkir(S, paksa) {

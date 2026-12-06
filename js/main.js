@@ -10352,6 +10352,7 @@
   function panelTravel(paksa) {
     var T = S.travel, el = $('travel-panel');
     if (!T.aktif) { el.innerHTML = ''; travelKunci = ''; return; }
+    if (!T.trip && !T._kelilingKota && T.di && S.kota && T.di !== S.kota) T.di = S.kota;
     var f = TRAVEL.fase(S), key = [travelMini ? 1 : 0, S.hiburan || '-', T.status, T.tujuan, (T.tujuanDetail && T.tujuanDetail.desa) || '', (T.jalurPilihan && T.jalurPilihan.km) || '', T.antri.length, T.gigi, T.mult, T.di, T.trip ? T.trip.idx : '', f.mode, TRAVEL.bolehKhusus(S) ? 1 : 0, T.jemput].join('|');
     if (!paksa && key === travelKunci) return trvLive(f);
     travelKunci = key; var html, tMini = '<button type="button" class="chip-tombol" data-trv="mini">' + (travelMini ? 'Panel ▴' : 'Ciutkan ▾') + '</button>';
@@ -10710,6 +10711,9 @@
     travelKunci = ''; panelTravel(true); perbaruiHUD(true); simpan();
   }
   function layarTravel() {
+    if (S.diri && S.diri.posisi === 'kos' && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId && S.kota && S.ojek.lokasi.kabId !== S.kota && (!S.travel || (!S.travel.trip && !S.travel._kelilingKota)) && window.KK_WILAYAH) {
+      S.ojek.lokasi = (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabId === S.kota) ? S.rumah.wilayah : window.KK_WILAYAH.titikAwal(S.kota);
+    }
     var T = TRAVEL.siapkan(S), kTrvL = kotaAktifSekarang();
     var mblPenL = (S.armadaMobil || (S.mobil ? [S.mobil] : [])).filter(function (x) { return x && x.bentuk !== 'pikap' && (x.kotaLokasi || S.kota) === kTrvL; });
     var m = (S.mobil && S.mobil.bentuk !== 'pikap' && (S.mobil.kotaLokasi || S.kota) === kTrvL) ? S.mobil : (mblPenL[0] || S.mobil);
