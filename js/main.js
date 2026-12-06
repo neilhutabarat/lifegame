@@ -11141,9 +11141,9 @@
         kartuAksi('narik:1', '🛵', 'Narik Ojol', bisaMtr ? 'Gojek / Grab Motor' : 'Menu daftar driver', true) +
         (bisaCar
           ? kartuAksi('gocar:auto', '🚗', 'Narik GoCar', 'Driver mobil online', true) +
-            kartuAksi('travel:1', '🚐', 'Mulai Travel', 'Antarkota & rute', false)
+            (!FOKUS_GOJEK_GRAB_JAWA ? kartuAksi('travel:1', '🚐', 'Mulai Travel', 'Antarkota & rute', false) : '')
           : '') +
-        kartuAksi('app:karier', '💼', 'Karir & Kerja', 'Kantor & promosi', false) +
+        (!FOKUS_GOJEK_GRAB_JAWA ? kartuAksi('app:karier', '💼', 'Karir & Kerja', 'Kantor & promosi', false) : '') +
         kartuAksi('cuciKendaraanAksi:1', '🚿', 'Cuci Kendaraan', (S.motor || S.mobil) ? 'Cuci steam motor/mobil' : 'Belum punya kendaraan', false) +
         (!diKos ? kartuAksi('bensinHud:1', '⛽', 'Isi BBM / SPBU', 'Isi bahan bakar', false) : '') +
       '</div>' +
@@ -11193,7 +11193,7 @@
         kartuAksi('bukaUltahSendiri:1', '🎂', 'Acara Ultah', 'Dekorasi & pesta', false) +
         kartuAksi('bukaKeuanganCepat:1', '💳', 'E-Toll & Pinjol', 'E-Toll ' + rupiahPendek(DIRI.siapkanEtoll ? DIRI.siapkanEtoll(S).saldo : 0), false) +
         kartuAksi('app:ewallet', '📲', 'Saldo E-Wallet', 'Dompet ' + rupiahPendek(UANG.tersedia(S)), false) +
-        kartuAksi('app:properti', '🏡', 'Hunian & Perabot', 'Pindah & perabotan', false) +
+        (!FOKUS_GOJEK_GRAB_JAWA ? kartuAksi('app:properti', '🏡', 'Hunian & Perabot', 'Pindah & perabotan', false) : '') +
       '</div>');
   }
   function bukaKotakP3kModal() {
@@ -13959,11 +13959,6 @@
     /* P143: shortcut Aksi di bar — membuka menu yang sama dengan tap karakter */
     if ($('b-karakter')) $('b-karakter').onclick = function () {
       if (!S) return;
-    S._apkAktif = app.nama || 'beranda';
-    if (FOKUS_GOJEK_GRAB_JAWA && APP_TERSEMBUNYI_V1[app.nama]) {
-      app.nama = 'beranda';
-      toast('Fokus game saat ini: Gojek & Grab (Motor/Mobil) di Pulau Jawa.', 2200);
-    }
       if (sedangAnimasi() && !sedangMenyetir() && !sedangBongkarMuat()) return toast('Lagi sibuk, tunggu aktivitasnya selesai dulu.', 1600);
       aksiCepatBuka = false; app.pesan = '';
       bukaAksiKarakterRumah();

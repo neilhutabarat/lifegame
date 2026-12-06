@@ -7267,20 +7267,20 @@
     var lajuLawan1 = hdScroll * 2.4 + t * 0.085;
     var siklus1 = Math.floor(lajuLawan1 / (W + 260)) % 3;
     var sx = W + 110 - (lajuLawan1 % (W + 260));
-    cx.save(); cx.translate(sx, jalan + 92); cx.scale(1.60, 1.60);
+    cx.save(); cx.translate(sx, jalan + 94); cx.scale(2.00, 2.00);
     gambarMobil(0, 0, ['mpv', 'hatch', 'suv'][siklus1], ['avanza', 'agya', 'rush'][siklus1], true, t * 0.024, gp, false, { adaSupir: true, baju: '#334155' });
     cx.restore();
     var antar = f.status === 'antar';
     if (isCar) {
-      gambarBloomLampuRem(vehX - 58, vehY - 18 + goyang, gp);
-      cx.save(); cx.translate(vehX, vehY + 4 + goyang); cx.scale(1.70, 1.70);
+      gambarBloomLampuRem(vehX - 66, vehY - 20 + goyang, gp);
+      cx.save(); cx.translate(vehX, vehY + 6 + goyang); cx.scale(2.15, 2.15);
       var bawaKargoPk = !!(antar && f.mode === 'pikap');
       gambarMobil(0, 0, s.mobil.bentuk, s.mobil.id, false, st.wheel, gp, bawaKargoPk, { warnaCat: s.mobil.warnaCat, kotor: s.mobil.kotor || 0, jenisKotor: s.mobil.jenisKotor || '', adaSupir: true, adaPenumpang: antar && f.jenis === 'penumpang', terpal: !!(f.x && f.x.lintasProvinsi), baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain });
       cx.restore();
-      pencahayaanLuar(m, t, jalan, vehX + 64, vehY - 22 + goyang, !!s.biled);
+      pencahayaanLuar(m, t, jalan, vehX + 76, vehY - 24 + goyang, !!s.biled);
     } else {
-      gambarBloomLampuRem(vehX - 18, vehY - 14 + goyang, gp);
-      cx.save(); cx.translate(vehX, vehY + 2 + goyang); cx.scale(0.84, 0.84);
+      gambarBloomLampuRem(vehX - 16, vehY - 12 + goyang, gp);
+      cx.save(); cx.translate(vehX, vehY + 2 + goyang); cx.scale(0.72, 0.72);
       gambarMotorKu(0, 0, s.motorId, { naik: true, jalan: true, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '', baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, bonceng: antar && f.jenis === 'penumpang', muatan: antar && f.jenis !== 'penumpang' ? (f.jenis === 'makanan' ? 'makanan' : 'paket') : null }, t);
       cx.restore();
       pencahayaanLuar(m, t, jalan, vehX + 28, vehY - 26 + goyang, !!s.biled);
@@ -8159,14 +8159,14 @@
       var lajuLawan2 = hdScroll * 2.4 + t * 0.085;
       var siklus2 = Math.floor(lajuLawan2 / (W + 260)) % 3;
       var sx = W + 110 - (lajuLawan2 % (W + 260));
-      cx.save(); cx.translate(sx, jalan + 92); cx.scale(1.60, 1.60);
+      cx.save(); cx.translate(sx, jalan + 94); cx.scale(2.00, 2.00);
       gambarMobil(0, 0, ['mpv', 'hatch', 'suv'][siklus2], ['avanza', 'agya', 'rush'][siklus2], true, t * 0.024, gp, false, { adaSupir: true, baju: '#334155' });
       cx.restore();
     }
     if (isCar) {
       var mob = s.mobil || { bentuk: 'mpv', id: 'avanza' };
-      gambarBloomLampuRem(vehX - 52, vehY - 16 + goyang, gp);
-      cx.save(); cx.translate(vehX, vehY + 4 + goyang); cx.scale(1.70, 1.70);
+      gambarBloomLampuRem(vehX - 66, vehY - 20 + goyang, gp);
+      cx.save(); cx.translate(vehX, vehY + 6 + goyang); cx.scale(2.15, 2.15);
       gambarMobil(0, 0, mob.bentuk, mob.id, false, st.wheel, gp, !!f.bawaDus, { warnaCat: mob.warnaCat, kotor: mob.kotor || 0, jenisKotor: mob.jenisKotor || '', adaSupir: true, adaPenumpang: (f.kernetN || 0) > 0 || !!f.penumpangPasangan, kernet: f.kernetN || 0, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain });
       cx.restore();
       if (f.penumpangPasangan && f.penumpangPasangan.nama) {
@@ -8177,8 +8177,8 @@
     } else if (kaki) {
       gambarKarakterRumah(vehX, vehY, s.gender === 'cowok' ? 'cowok' : 'cewek', t, { skala: 0.62, jalan: true, baju: s.warnaBaju || '#2b6cb0', tampilan: s.tampilan, label: s.namaPemain || 'Kamu' });
     } else {
-      gambarBloomLampuRem(vehX - 18, vehY - 14 + goyang, gp);
-      cx.save(); cx.translate(vehX, vehY + 2 + goyang); cx.scale(0.84, 0.84);
+      gambarBloomLampuRem(vehX - 16, vehY - 12 + goyang, gp);
+      cx.save(); cx.translate(vehX, vehY + 2 + goyang); cx.scale(0.72, 0.72);
       gambarMotorKu(0, 0, f.kend === 'motor' ? s.motorId : 'beat', {
         naik: true, jalan: true,
         warnaCat: f.kend === 'motor' ? s.motorWarna : null,
@@ -10035,22 +10035,24 @@
     }
     if (s.mobil) {
       var carStandby = s.ojek && s.ojek.status === 'standby' && (s.ojek.mode === 'mobil' || s.ojek.mode === 'pikap');
-      gambarMobil(carStandby ? 260 : 80, jalan + (carStandby ? 44 : 38), s.mobil.bentuk, s.mobil.id, !carStandby, 0, gelap(m), false, { warnaCat: s.mobil.warnaCat, kotor: s.mobil.kotor || 0, jenisKotor: s.mobil.jenisKotor || '', adaSupir: !!carStandby, mangkal: !!carStandby, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain });
+      cx.save(); cx.translate(carStandby ? 252 : 92, jalan + (carStandby ? 18 : 16)); cx.scale(1.85, 1.85);
+      gambarMobil(0, 0, s.mobil.bentuk, s.mobil.id, !carStandby, 0, gelap(m), false, { warnaCat: s.mobil.warnaCat, kotor: s.mobil.kotor || 0, jenisKotor: s.mobil.jenisKotor || '', adaSupir: !!carStandby, mangkal: !!carStandby, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain });
+      cx.restore();
     }
     if (motorStandby) {
-      /* Motor mangkal menghadap kanan di lajur kiri arah kanan (jalan+24) — 100% seragam dengan Dealer, Garasi, & saat narik! */
-      cx.save(); cx.translate(206, jalan + 24); cx.scale(0.84, 0.84);
+      /* P386: Motor mangkal di tepi jalan (dekat trotoar jalan+8), bukan di tengah jalan */
+      cx.save(); cx.translate(206, jalan + 8); cx.scale(0.72, 0.72);
       gambarMotorKu(0, 0, s.motorId, { naik: true, hp: true, kiri: false, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '', baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender }, t);
       cx.restore();
-      kotakPemainLuar = { x: 172, y: jalan - 44, w: 72, h: 76 };
+      kotakPemainLuar = { x: 172, y: jalan - 56, w: 68, h: 72 };
     } else if (s.motorParkir && !carStandby) {
-      cx.save(); cx.translate(296, jalan + 28); cx.scale(0.82, 0.82);
+      cx.save(); cx.translate(296, jalan + 8); cx.scale(0.72, 0.72);
       gambarMotorKu(0, 0, s.motorParkir, { kiri: true, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '' }, t);
       cx.restore();
     }
     /* P177 (animasi mangkal): saat standby menunggu order, sopir duduk di bangku warkop sambil main HP & menyeruput kopi; cincin radar memancar dari kendaraan */
     if (carStandby || motorStandby) {
-      var nowMk = new Date().getTime(), mkX = carStandby ? 260 : 206, mkY = carStandby ? jalan + 44 : jalan + 24;
+      var nowMk = new Date().getTime(), mkX = carStandby ? 252 : 206, mkY = carStandby ? jalan + 18 : jalan + 8;
       for (var mr = 0; mr < 2; mr++) {
         var fase = ((nowMk / 2400) + mr * 0.5) % 1, rr = 18 + fase * 46;
         cx.save(); cx.globalAlpha = (1 - fase) * 0.45; cx.strokeStyle = '#22c55e'; cx.lineWidth = 2.5;
