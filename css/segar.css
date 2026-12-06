@@ -127,13 +127,16 @@ body { background: #0f1d24; }
 #app.mode-landscape #hud:not([hidden]) {
   display: grid !important;
   grid-template-columns: auto auto minmax(0, 1fr) !important;
-  align-items: center !important;
+  align-items: stretch !important;
   gap: 6px !important;
   padding: 6px max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px)) !important;
 }
 #app.mode-landscape #hud .kartu-hud {
-  padding: 4px 8px !important;
+  padding: 4px 10px !important;
   border-radius: 12px !important;
+  min-height: 44px !important;
+  display: flex !important;
+  align-items: center !important;
 }
 #app.mode-landscape #hud .kartu-hud.tanggal {
   grid-column: 1 !important;
@@ -141,25 +144,46 @@ body { background: #0f1d24; }
 #app.mode-landscape #hud .kartu-hud.jam {
   grid-column: 2 !important;
   min-width: 0 !important;
-  max-width: 170px !important;
+  max-width: 190px !important;
   text-align: left !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 1px !important;
 }
-#app.mode-landscape #hud .kartu-hud.jam .jam-atas,
-#app.mode-landscape #hud .kartu-hud.jam .hud-kec,
-#app.mode-landscape #hud .kartu-hud.jam .hud-pop {
+#app.mode-landscape #hud .kartu-hud.jam .jam-atas {
+  justify-content: flex-start !important;
+  gap: 5px !important;
+}
+#app.mode-landscape #hud .kartu-hud.jam .jam-atas b {
+  font-size: 15px !important;
+  line-height: 1.1 !important;
+}
+#app.mode-landscape #hud .kartu-hud.jam .hud-kec {
   justify-content: flex-start !important;
   text-align: left !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 170px !important;
+}
+#app.mode-landscape #hud .kartu-hud.jam .hud-pop {
+  display: none !important;
 }
 #app.mode-landscape #hud .kartu-hud.uang {
   grid-column: 3 !important;
   justify-self: end !important;
   width: auto !important;
   max-width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
 }
 #app.mode-landscape #hud .chips:not(:empty) {
   grid-column: 1 / -1 !important;
   display: flex !important;
   flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
   overflow-x: auto !important;
   gap: 4px !important;
   scrollbar-width: none;
@@ -180,11 +204,11 @@ body { background: #0f1d24; }
   width: 100% !important;
   max-width: 100% !important;
   margin: 0 !important;
-  padding: 0 max(10px, env(safe-area-inset-right, 0px)) max(7px, env(safe-area-inset-bottom, 7px)) max(10px, env(safe-area-inset-left, 0px)) !important;
+  padding: 0 max(10px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 8px)) max(10px, env(safe-area-inset-left, 0px)) !important;
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) auto !important;
   align-items: end !important;
-  gap: 5px 10px !important;
+  gap: 6px 10px !important;
   pointer-events: none !important;
 }
 #app.mode-landscape #bawah > * {
@@ -195,42 +219,57 @@ body { background: #0f1d24; }
 #app.mode-landscape #bawah > #ibadah-btn,
 #app.mode-landscape #bawah > #kerja-btn,
 #app.mode-landscape #bawah > #cepat-btn {
+  grid-row: 1 !important;
   grid-column: 1 / -1 !important;
   justify-self: center !important;
 }
 #app.mode-landscape #bawah > #h-diri {
+  grid-row: 2 !important;
   grid-column: 1 !important;
   justify-self: start !important;
+  align-self: end !important;
   width: auto !important;
-  max-width: min(380px, 52vw) !important;
+  max-width: min(390px, 52vw) !important;
   padding: 5px 9px !important;
 }
 #app.mode-landscape #bawah > .ojek-panel,
 #app.mode-landscape #bawah > .kos-aksi {
+  grid-row: 2 !important;
   grid-column: 2 !important;
   justify-self: end !important;
+  align-self: end !important;
   width: min(360px, 46vw) !important;
   max-width: 100% !important;
 }
 #app.mode-landscape #bawah > #b-aksi {
+  grid-row: 3 !important;
   grid-column: 1 !important;
   justify-self: start !important;
+  align-self: center !important;
   width: auto !important;
+  height: 44px !important;
   min-width: 168px !important;
   max-width: min(300px, 42vw) !important;
-  padding: 9px 16px !important;
+  padding: 0 18px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   font-size: 13.5px !important;
   white-space: nowrap !important;
 }
 #app.mode-landscape #bawah > .baris {
+  grid-row: 3 !important;
   grid-column: 2 !important;
   justify-self: end !important;
+  align-self: center !important;
   width: auto !important;
 }
 #app.mode-landscape #bawah .dok.dok-utama {
   width: auto !important;
+  height: 44px !important;
   gap: 5px !important;
   padding: 4px !important;
+  align-items: center !important;
 }
 #app.mode-landscape #bawah .dok-utama .nav-btn {
   padding: 0 11px !important;
