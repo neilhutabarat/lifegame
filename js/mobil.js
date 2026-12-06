@@ -16,7 +16,7 @@
     if (S.mobilAktif == null || S.mobilAktif < 0 || S.mobilAktif >= S.armadaMobil.length) S.mobilAktif = 0;
     S.mobil = S.armadaMobil[S.mobilAktif];
   }
-  var UPGRADE_MAKS = 8;
+  var UPGRADE_MAKS = 3;
   var UPGRADE_INFO = {
     mesin: { nama: 'Mesin & Performa', ket: '+12 km/j top speed & tarikan lebih halus tiap level', persenHarga: 0.025, naikHarga: 0.018, minHarga: 3500000 },
     tangki: { nama: 'Tangki BBM / Baterai EV', ket: '+15% kapasitas tangki/baterai tiap level', persenHarga: 0.018, naikHarga: 0.013, minHarga: 2500000 },

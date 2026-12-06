@@ -4026,6 +4026,12 @@
       '<button type="button" class="pilih" data-aksi="tarikDriver:ewallet">Tarik → QRIS</button>' +
       '<button type="button" data-aksi="tarikDriver:dompet">Tarik → Dompet</button>' +
       '<button type="button" data-aksi="tarikDriver:bank">Tarik → ' + esc(UANG.bankIni(S).nama) + '</button></div>';
+    if (S.motor) {
+      var dmpMtD = (RUTE && RUTE.infoDampakMotor) ? RUTE.infoDampakMotor(S.motor) : { label: 'Harian' };
+      var shMtD = Math.round(S.motor.suspensi == null ? 100 : S.motor.suspensi);
+      var ktMtD = Math.round(S.motor.kotor || 0);
+      html += '<div class="kartu-item" style="margin:6px 0;padding:7px 10px"><div><b>🏍️ ' + esc(S.motor.nama) + ' · Kelas ' + esc(dmpMtD.label) + '</b><small>Shock ' + shMtD + '%' + (S.motor.modif && (S.motor.modif.shock || S.motor.modif.shockbreaker || S.motor.modif.suspensi) ? ' 🛞Upgrade' : '') + ' · ' + (ktMtD >= 65 ? '⚠️ Kotor (' + ktMtD + '%)' : '✨ Bersih') + '</small></div></div>';
+    }
     if (S.mobil && MOBIL.pikap(S)) {
       var daftarPikapList = (OJEK.PIKAP_PLATFORMS || [
         { id: 'lalamove', tag: 'Lalamove', nama: 'Lalamove Pick Up', warna: '#f97316' },
@@ -11601,7 +11607,10 @@
       var sedangTunggu = (ojek && !S.ojek.trip && !S.ojek.tawaran) || (trv && S.travel.status === 'tunggu');
       if (!ojek && !trv) {
         if (bisaNarikKos) tombol.push(['narik:1', '🛵 Narik Ojol']);
-        if (bisaCarKos) tombol.push(['gocar:auto', '🚗 GoCar/GrabCar'], ['travel:1', '🚐 Travel']);
+        if (bisaCarKos) {
+          tombol.push(['gocar:auto', '🚗 GoCar/GrabCar']);
+          if (!FOKUS_GOJEK_GRAB_JAWA) tombol.push(['travel:1', '🚐 Travel']);
+        }
         tombol.push(['pulang:1', '🏠 Pulang']);
       }
       tombol.push(['app:makan', '🍽️ Makan'], ['lemari:1', '👗 Lemari'], ['bensinHud:1', '⛽ Isi BBM']);
@@ -11621,7 +11630,10 @@
     var pas = DIRI.pasanganAktif(S);
     if (bisaNarikKos) tombol.push(['narik:1', '🛵 Ojol']);
     tombol.push(['lemari:1', '👗 Lemari']);
-    if (bisaCarKos) tombol.push(['gocar:auto', '🚗 GoCar/GrabCar'], ['travel:1', '🚐 Travel']);
+    if (bisaCarKos) {
+      tombol.push(['gocar:auto', '🚗 GoCar/GrabCar']);
+      if (!FOKUS_GOJEK_GRAB_JAWA) tombol.push(['travel:1', '🚐 Travel']);
+    }
     tombol.push(['app:makan', '🍽️ Makan']);
     if (pas && pas.lokasi !== 'kedai') {
       var kdm = (S.kesehatan && S.kesehatan.kondom) || 0;

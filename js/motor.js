@@ -17,8 +17,8 @@
     if (S.motorAktif == null || S.motorAktif < 0 || S.motorAktif >= S.armadaMotor.length) S.motorAktif = 0;
     S.motor = S.armadaMotor[S.motorAktif];
   }
-  /* P211: upgrade & modifikasi spek motor, sama seperti mobil: mesin, tangki/baterai, efisiensi (Lv 0-8) */
-  var UPGRADE_MAKS = 8;
+  /* P211 + P385: upgrade & modifikasi spek motor maksimal 3 level */
+  var UPGRADE_MAKS = 3;
   var UPGRADE_INFO = {
     mesin: { nama: 'Mesin & Performa', ket: '+5 km/j top speed & tarikan lebih halus tiap level', persenHarga: 0.06, naikHarga: 0.04, minHarga: 900000 },
     tangki: { nama: 'Tangki BBM / Baterai EV', ket: '+15% kapasitas tangki/baterai tiap level', persenHarga: 0.035, naikHarga: 0.025, minHarga: 600000 },
