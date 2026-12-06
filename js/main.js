@@ -9031,6 +9031,12 @@
       return;
     }
     if (T.ke === 'angkutan') { S.diri.posisi = 'kedai'; simpan(); perbaruiAksi(); perbaruiHUD(true); toast(T.ket, 3600); return; }
+    if (T.ke === 'warkop') {
+      if (S.ojek) S.ojek.diWarkop = T.warkopData || { nama: T.tujuanNama || 'Warkop Terdekat', kafe: false };
+      simpan(); perbaruiAksi(); perbaruiHUD(true);
+      toast('☕ Tiba di ' + (T.tujuanNama || 'Warkop') + '! Duduk santai, pesan kopi & cas HP sambil menunggu order.', 3200);
+      return;
+    }
     if (T.ke === 'peta') {
       if (T.tujuanTitik && T.tujuanTitik.kabId) {
         if (T.kend === 'mobil') {
@@ -9101,6 +9107,12 @@
         if (S.motor) S.motor.kotaLokasi = kab;
         if (S.armadaMotor && S.armadaMotor[S.motorAktif || 0]) S.armadaMotor[S.motorAktif || 0].kotaLokasi = kab;
       }
+    }
+    if (T.ke === 'warkop') {
+      if (S.ojek) S.ojek.diWarkop = T.warkopData || { nama: T.tujuanNama || 'Warkop Terdekat', kafe: false };
+      simpan(); perbaruiAksi(); perbaruiHUD(true);
+      toast('☕ Tiba di ' + (T.tujuanNama || 'Warkop') + '! Duduk santai, pesan kopi & cas HP sambil menunggu order.', 3200);
+      return;
     }
     if (T.ke === 'peta') {
       if (T.petaAksi === 'pulang') {
@@ -10262,14 +10274,73 @@
       var ketRelax = (S.hiburan && DIRI.HIBURAN[S.hiburan]) ? (' · ' + DIRI.HIBURAN[S.hiburan].nama) : '';
       var lokO = (OJEK.lokasiSekarang && OJEK.lokasiSekarang(S)) || null;
       var lokTeks = (lokO && lokO.desa) ? (lokO.desa + ', ' + lokO.kecNama) : ((OJEK.jarakRumah ? OJEK.jarakRumah(S).toLocaleString('id-ID') : 0) + ' km dari rumah');
-      html = '<div class="ojek-kartu kecil"><b>Online ' + esc(nmOn) + ' · ' + o.hariIni.trip + ' order (' + rupiahPendek(o.hariIni.bersih) + ')</b><small>📍 ' + esc(lokTeks) + esc(ketRelax) + '</small>' +
-        '<div class="ojek-tombol"><button type="button" class="chip-tombol bahaya-kecil" data-ojek="berhenti">Offline</button><button type="button" class="chip-tombol" data-ojek="inapMenu">Istirahat</button>' + tombolHiburanRingkas() + '</div></div>';
+      var wkNow = o.diWarkop;
+      var ketWk = wkNow ? (' · ☕ ' + wkNow.nama) : '';
+      html = '<div class="ojek-kartu kecil"><b>Online ' + esc(nmOn) + ' · ' + o.hariIni.trip + ' order (' + rupiahPendek(o.hariIni.bersih) + ')</b><small>📍 ' + esc(lokTeks) + esc(ketWk) + esc(ketRelax) + '</small>' +
+        (wkNow
+          ? '<div class="ojek-tombol"><button type="button" class="chip-tombol" data-ojek="warkopMinum:kopi">☕ Kopi (Rp6rb)</button><button type="button" class="chip-tombol" data-ojek="warkopMinum:susu">🥛 Kopi Susu (Rp12rb)</button><button type="button" class="chip-tombol' + (S.hp && S.hp.cas ? ' pilih' : '') + '" data-ojek="warkopCas">' + (S.hp && S.hp.cas ? '🔌 Stop Cas' : '🔌 Cas HP') + '</button>' + tombolHiburanRingkas() + '<button type="button" class="chip-tombol bahaya-kecil" data-ojek="warkopKeluar">Keluar</button></div></div>'
+          : '<div class="ojek-tombol"><button type="button" class="chip-tombol bahaya-kecil" data-ojek="berhenti">Offline</button><button type="button" class="chip-tombol" data-ojek="warkopMenu">☕ Warkop</button><button type="button" class="chip-tombol" data-ojek="inapMenu">Istirahat</button>' + tombolHiburanRingkas() + '</div></div>');
     }
     el.innerHTML = html;
     if (o.trip && f) ojekLive(f);
   }
   function aksiOjek(nama) {
     if (nama === 'hiburanMenu') return aksiOjek('hiburan:youtube');
+    if (nama === 'warkopMenu') {
+      var listWk = [
+        { id: 'wk1', nama: 'Warkop Mang Ujang', kafe: false, km: +(0.4 + Math.random() * 0.9).toFixed(1), ket: 'Kopi tubruk, kopi susu & colokan listrik meja' },
+        { id: 'wk2', nama: 'Warung Kopi & Gorengan Mbak Yanti', kafe: false, km: +(0.8 + Math.random() * 1.1).toFixed(1), ket: 'Teduh di tepi jalan, parkir luas, ada stopkontak' },
+        { id: 'wk3', nama: 'Kafe Kopi Nusantara', kafe: true, km: +(1.2 + Math.random() * 1.6).toFixed(1), ket: 'AC sejuk, WiFi & banyak colokan fast-charging' }
+      ];
+      app._warkopPil = listWk;
+      bukaLembar('warkopPil', kepala('☕ Singgah ke Warkop / Kafe', 'Berangkat ke warung terdekat (mengurangi BBM sesuai jarak)') +
+        '<div class="grid-2">' + listWk.map(function (w) {
+          return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">📏 ' + w.km + ' km</span><span class="ki-tag milik">🔌 Colokan ✓</span></div><b>' + esc(w.nama) + '</b><small>' + esc(w.ket) + '</small></div>' +
+            '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-ojek="warkopPergi:' + w.id + '">Berangkat ›</button></div></div>';
+        }).join('') + '</div>');
+      return;
+    }
+    if (nama.indexOf('warkopPergi:') === 0) {
+      var wid = nama.split(':')[1], wkObj = (app._warkopPil || []).filter(function (x) { return x.id === wid; })[0];
+      if (!wkObj) return;
+      var isMblWk = S.ojek && (S.ojek.mode === 'mobil' || S.ojek.mode === 'pikap');
+      var kmWk = wkObj.km || 1.0, mntWk = Math.max(4, Math.round((kmWk / (isMblWk ? 36 : 30)) * 60));
+      var bbmWk = 0, bbmTgtWk = null;
+      if (isMblWk && S.mobil) {
+        bbmWk = Math.min(S.mobil.isi * 0.9, Math.max(0.005, (kmWk / Math.max(1, S.mobil.kml || 12)) / Math.max(1, S.mobil.tangki || 45)));
+        S.mobil.km = (S.mobil.km || 0) + kmWk; bbmTgtWk = 'mobil';
+      } else if (S.motor) {
+        if (S.motor.bbm === 'listrik') { bbmWk = Math.min(S.motor.baterai * 0.9, Math.max(1, kmWk)); bbmTgtWk = 'motorEv'; }
+        else { bbmWk = Math.min(S.motor.isi * 0.9, Math.max(0.03, kmWk / Math.max(1, S.motor.kml || 45))); bbmTgtWk = 'motor'; }
+        S.motor.km = (S.motor.km || 0) + kmWk;
+      }
+      tutupLembar();
+      S.transit = { ke: 'warkop', warkopData: wkObj, tujuanNama: wkObj.nama, total: mntWk, sisa: mntWk, km: kmWk, ket: 'Menuju ' + wkObj.nama, kabar: [], kend: isMblWk ? 'mobil' : 'motor', bbmTarget: bbmTgtWk, bbmSisa: bbmWk, mult: 3 };
+      if (SUARA) SUARA.bunyi('motor');
+      simpan(); perbaruiAksi(); perbaruiHUD(true);
+      toast('🛵 Menuju ' + wkObj.nama + ' (' + kmWk + ' km)...', 2400);
+      return;
+    }
+    if (nama.indexOf('warkopMinum:') === 0) {
+      var jm = nama.split(':')[1] === 'susu' ? { nm: 'Kopi Susu', hrg: 12000, stm: 14, mnm: 30, kyg: 8 } : { nm: 'Kopi Hitam', hrg: 6000, stm: 10, mnm: 22, kyg: 3 };
+      var byW = UANG.bayarPilihan(S, jm.hrg, 'Minum ' + jm.nm + ' di Warkop', S._metodeBayar || 'dompet');
+      if (byW !== true) { toast('Saldo dompet/bank tidak cukup (' + rupiah(jm.hrg) + ').', 2200); return; }
+      if (S.diri) { S.diri.stamina = Math.min(KK_STAMINA_MAKS(S), (S.diri.stamina || 50) + jm.stm); S.diri.minum = Math.min(100, (S.diri.minum || 50) + jm.mnm); S.diri.kenyang = Math.min(100, (S.diri.kenyang || 50) + jm.kyg); }
+      simpan(); perbaruiHUD(true);
+      toast('☕ Menyeruput ' + jm.nm + ' hangat (+' + jm.stm + '⚡, +' + jm.mnm + '% minum).', 2400);
+      return;
+    }
+    if (nama === 'warkopCas') {
+      if (S.hp) { S.hp.cas = !S.hp.cas; toast(S.hp.cas ? '🔌 HP dicas di colokan warkop!' : '🔌 Charger dicabut.', 2000); simpan(); panelOjek(true); perbaruiHUD(true); }
+      return;
+    }
+    if (nama === 'warkopKeluar') {
+      if (S.ojek) S.ojek.diWarkop = null;
+      if (S.hp) S.hp.cas = false;
+      simpan(); panelOjek(true); perbaruiHUD(true);
+      toast('Keluar dari warkop, kembali bersiap di tepi jalan.', 2000);
+      return;
+    }
     if (nama.indexOf('gigi:') === 0 || nama.indexOf('tarif:') === 0) return;
     if (nama === 'inapMenu') {
       bukaLembar('inapLuar', kepala('Istirahat & Penginapan', 'Pulihkan stamina di luar rumah') +

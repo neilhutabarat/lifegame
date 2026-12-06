@@ -7267,13 +7267,13 @@
     var lajuLawan1 = hdScroll * 2.4 + t * 0.085;
     var siklus1 = Math.floor(lajuLawan1 / (W + 260)) % 3;
     var sx = W + 110 - (lajuLawan1 % (W + 260));
-    cx.save(); cx.translate(sx, jalan + 94); cx.scale(2.00, 2.00);
+    cx.save(); cx.translate(sx, jalan + 96); cx.scale(2.15, 2.15);
     gambarMobil(0, 0, ['mpv', 'hatch', 'suv'][siklus1], ['avanza', 'agya', 'rush'][siklus1], true, t * 0.024, gp, false, { adaSupir: true, baju: '#334155' });
     cx.restore();
     var antar = f.status === 'antar';
     if (isCar) {
-      gambarBloomLampuRem(vehX - 66, vehY - 20 + goyang, gp);
-      cx.save(); cx.translate(vehX, vehY + 6 + goyang); cx.scale(2.15, 2.15);
+      gambarBloomLampuRem(vehX - 72, vehY - 22 + goyang, gp);
+      cx.save(); cx.translate(vehX, vehY + 8 + goyang); cx.scale(2.35, 2.35);
       var bawaKargoPk = !!(antar && f.mode === 'pikap');
       gambarMobil(0, 0, s.mobil.bentuk, s.mobil.id, false, st.wheel, gp, bawaKargoPk, { warnaCat: s.mobil.warnaCat, kotor: s.mobil.kotor || 0, jenisKotor: s.mobil.jenisKotor || '', adaSupir: true, adaPenumpang: antar && f.jenis === 'penumpang', terpal: !!(f.x && f.x.lintasProvinsi), baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain });
       cx.restore();
@@ -8159,14 +8159,14 @@
       var lajuLawan2 = hdScroll * 2.4 + t * 0.085;
       var siklus2 = Math.floor(lajuLawan2 / (W + 260)) % 3;
       var sx = W + 110 - (lajuLawan2 % (W + 260));
-      cx.save(); cx.translate(sx, jalan + 94); cx.scale(2.00, 2.00);
+      cx.save(); cx.translate(sx, jalan + 96); cx.scale(2.15, 2.15);
       gambarMobil(0, 0, ['mpv', 'hatch', 'suv'][siklus2], ['avanza', 'agya', 'rush'][siklus2], true, t * 0.024, gp, false, { adaSupir: true, baju: '#334155' });
       cx.restore();
     }
     if (isCar) {
       var mob = s.mobil || { bentuk: 'mpv', id: 'avanza' };
-      gambarBloomLampuRem(vehX - 66, vehY - 20 + goyang, gp);
-      cx.save(); cx.translate(vehX, vehY + 6 + goyang); cx.scale(2.15, 2.15);
+      gambarBloomLampuRem(vehX - 72, vehY - 22 + goyang, gp);
+      cx.save(); cx.translate(vehX, vehY + 8 + goyang); cx.scale(2.35, 2.35);
       gambarMobil(0, 0, mob.bentuk, mob.id, false, st.wheel, gp, !!f.bawaDus, { warnaCat: mob.warnaCat, kotor: mob.kotor || 0, jenisKotor: mob.jenisKotor || '', adaSupir: true, adaPenumpang: (f.kernetN || 0) > 0 || !!f.penumpangPasangan, kernet: f.kernetN || 0, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain });
       cx.restore();
       if (f.penumpangPasangan && f.penumpangPasangan.nama) {
@@ -9987,12 +9987,13 @@
       }
     }
     gambarTiang(dasarKedai, dasarRuko - 270);
-    var motorStandby = !!(s.ojek && s.ojek.status === 'standby' && s.ojek.mode !== 'mobil' && s.ojek.mode !== 'pikap' && s.motorId);
+    var diWarkop = !!(s.ojek && s.ojek.diWarkop);
+    var motorStandby = !!(s.ojek && s.ojek.status === 'standby' && s.ojek.mode !== 'mobil' && s.ojek.mode !== 'pikap' && s.motorId && !diWarkop);
     if (s.berhentiSewa) {
-      /* mode driver: saat standby motor, 1 karakter duduk di atas motornya sendiri (bukan 2 karakter dobel!) */
+      /* mode driver: saat standby motor, 1 karakter duduk di atas motornya sendiri; saat di warkop duduk santai di kursi warkop */
       kotakKedai = { x: 160, y: dasarKedai - 140, w: 192, h: 140, bx: 180, by: dasarKedai - 110, bw: 152, bh: 54 }; kotakBarista = null;
       kotakPemainLuar = null;
-      if (!motorStandby) {
+      if (!motorStandby && !diWarkop) {
         /* Proporsi manusia realistis 100% sama dengan NPC sekitar di trotoar */
         gambarKarakterRumah(196, dasarKedai - 2, s.gender || 'cewek', t, { skala: 0.62, driver: true, baju: s.warnaBaju || '#00aa13', tampilan: s.tampilan, usia: s.usiaPemain, label: s.namaPemain || 'Driver' });
         kotakPemainLuar = { x: 170, y: dasarKedai - 104, w: 56, h: 108 };
@@ -10035,8 +10036,8 @@
     }
     if (s.mobil) {
       var carStandby = s.ojek && s.ojek.status === 'standby' && (s.ojek.mode === 'mobil' || s.ojek.mode === 'pikap');
-      cx.save(); cx.translate(carStandby ? 252 : 92, jalan + (carStandby ? 18 : 16)); cx.scale(1.85, 1.85);
-      gambarMobil(0, 0, s.mobil.bentuk, s.mobil.id, !carStandby, 0, gelap(m), false, { warnaCat: s.mobil.warnaCat, kotor: s.mobil.kotor || 0, jenisKotor: s.mobil.jenisKotor || '', adaSupir: !!carStandby, mangkal: !!carStandby, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain });
+      cx.save(); cx.translate(carStandby ? 252 : 92, jalan + (carStandby ? 20 : 18)); cx.scale(2.25, 2.25);
+      gambarMobil(0, 0, s.mobil.bentuk, s.mobil.id, !carStandby, 0, gelap(m), false, { warnaCat: s.mobil.warnaCat, kotor: s.mobil.kotor || 0, jenisKotor: s.mobil.jenisKotor || '', adaSupir: !!(carStandby && !diWarkop), mangkal: !!carStandby, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain });
       cx.restore();
     }
     if (motorStandby) {
@@ -10045,14 +10046,42 @@
       gambarMotorKu(0, 0, s.motorId, { naik: true, hp: true, kiri: false, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '', baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender }, t);
       cx.restore();
       kotakPemainLuar = { x: 172, y: jalan - 56, w: 68, h: 72 };
+    } else if (diWarkop && s.motorId && !(s.ojek && (s.ojek.mode === 'mobil' || s.ojek.mode === 'pikap'))) {
+      /* P387: Di warkop/kafe, motor terparkir kosong di tepi jalan sementara driver duduk ngopi */
+      cx.save(); cx.translate(278, jalan + 8); cx.scale(0.72, 0.72);
+      gambarMotorKu(0, 0, s.motorId, { kiri: true, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '' }, t);
+      cx.restore();
     } else if (s.motorParkir && !carStandby) {
       cx.save(); cx.translate(296, jalan + 8); cx.scale(0.72, 0.72);
       gambarMotorKu(0, 0, s.motorParkir, { kiri: true, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '' }, t);
       cx.restore();
     }
-    /* P177 (animasi mangkal): saat standby menunggu order, sopir duduk di bangku warkop sambil main HP & menyeruput kopi; cincin radar memancar dari kendaraan */
-    if (carStandby || motorStandby) {
-      var nowMk = new Date().getTime(), mkX = carStandby ? 252 : 206, mkY = carStandby ? jalan + 18 : jalan + 8;
+    /* P177 + P387: Duduk di warkop/kafe dengan penjual, meja kopi, pengunjung kafe, & colokan cas HP */
+    if (diWarkop) {
+      var nowWk = new Date().getTime();
+      /* Lapak / gerobak warkop atau meja kafe + penjual */
+      kotak(72, yKaki - 56, 78, 56, '#7c4a2d'); kotak(68, yKaki - 62, 86, 8, '#b45309');
+      kotak(72, yKaki - 30, 78, 30, '#92400e');
+      gambarKarakterRumah(108, yKaki - 2, 'cowok', nowWk, { skala: 0.56, baju: '#d97706', label: 'Penjual' });
+      /* Pengunjung lain duduk ngopi di kafe/warkop */
+      gambarWarkopSopir(198, yKaki - 2, nowWk + 800, { gender: 'cewek', warnaBaju: '#ec4899', namaPemain: 'Tamu' });
+      /* Driver duduk santai di kursi warkop */
+      gambarWarkopSopir(152, yKaki - 2, nowWk, s);
+      if (s.casHp) {
+        cx.strokeStyle = '#38bdf8'; cx.lineWidth = 1.5;
+        cx.beginPath(); cx.moveTo(148, yKaki - 26); cx.quadraticCurveTo(132, yKaki - 14, 120, yKaki - 32); cx.stroke();
+      }
+      if (carStandby || (s.ojek && s.ojek.status === 'standby')) {
+        var mkXW = (s.ojek && (s.ojek.mode === 'mobil' || s.ojek.mode === 'pikap')) ? 252 : 278;
+        var mkYW = (s.ojek && (s.ojek.mode === 'mobil' || s.ojek.mode === 'pikap')) ? jalan + 20 : jalan + 8;
+        for (var mrW = 0; mrW < 2; mrW++) {
+          var fsW = ((nowWk / 2400) + mrW * 0.5) % 1, rrW = 18 + fsW * 46;
+          cx.save(); cx.globalAlpha = (1 - fsW) * 0.45; cx.strokeStyle = '#22c55e'; cx.lineWidth = 2.5;
+          cx.beginPath(); cx.ellipse(mkXW, mkYW + 6, rrW * 1.5, rrW * 0.55, 0, 0, Math.PI * 2); cx.stroke(); cx.restore();
+        }
+      }
+    } else if (carStandby || motorStandby) {
+      var nowMk = new Date().getTime(), mkX = carStandby ? 252 : 206, mkY = carStandby ? jalan + 20 : jalan + 8;
       for (var mr = 0; mr < 2; mr++) {
         var fase = ((nowMk / 2400) + mr * 0.5) % 1, rr = 18 + fase * 46;
         cx.save(); cx.globalAlpha = (1 - fase) * 0.45; cx.strokeStyle = '#22c55e'; cx.lineWidth = 2.5;

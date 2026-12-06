@@ -525,6 +525,7 @@
     var menitJemput = Math.round(mntJalan * x.jemput / km) + tunggu, total = mntJalan + tunggu;
     o.trip = { x: x, total: total, jemput: menitJemput, jalan: 0, kmTotal: Math.round(km * 10) / 10, kmSelesai: 0, asalTitik: asalTitik, kabar: r.kabar, bbmTarget: bbmTarget, bbmSisa: bbmDipakai, extraSpbu: extraSpbu };
     o.tawaran = null;
+    o.diWarkop = null;
     return true;
   }
   function lewati(S) { var o = S.ojek; o.tawaran = null; o.tolak++; o.berikut = waktu(S) + jeda(S); return true; }
@@ -814,7 +815,7 @@
         x: x
       };
     }
-    return { status: 'standby', mode: o.mode || 'motor', lokSekarang: lokasiSekarang(S) };
+    return { status: 'standby', mode: o.mode || 'motor', diWarkop: !!o.diWarkop, lokSekarang: lokasiSekarang(S) };
   }
   /* tarik saldo ojek: 'bank' (ke rekening), 'ewallet' (ke saldo e-wallet/QRIS), atau 'dompet' (tarik ATM ke dompet pribadi) */
   function tarikSaldo(S, tujuan, qrisId) {
