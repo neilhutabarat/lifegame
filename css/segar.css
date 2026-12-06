@@ -120,7 +120,7 @@ body { background: #0f1d24; }
 .ojek-kartu .chip-pnp.santai { background: #d9f6e8 !important; color: #0b6b4a !important; }
 
 /* ---------- P366: Mode Miring (Landscape) — Tengah Bersih untuk Kanvas & Mobil ---------- */
-#app.mode-landscape:not(.paksa-rotasi) {
+#app.mode-landscape {
   max-width: 100% !important;
   width: 100% !important;
 }

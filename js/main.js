@@ -1397,11 +1397,6 @@
       '<button type="button" class="chip-tombol pilih" style="padding:7px 10px;font-weight:800" data-aksi="bukaRedeem:1">🎁 Kode Redeem</button></div>' +
       '<h3 class="subjudul">Tampilan, Panduan & Suara</h3>' +
       '<div class="atur-grid">' +
-      '<div class="atur-baris"><div><b>📐 Orientasi Layar</b><span>Vertikal, Miring, atau Auto</span></div><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">' +
-        [['auto', 'Auto'], ['portrait', 'Vertikal'], ['landscape', 'Miring']].map(function (o) {
-          var aktO = (S.orientasi || 'landscape') === o[0];
-          return '<button type="button" class="chip-tombol' + (aktO ? ' pilih' : '') + '" data-orientasi="' + o[0] + '">' + o[1] + '</button>';
-        }).join('') + '</div></div>' +
       '<div class="atur-baris"><div><b>⚡ Mode Performa</b><span>Adaptif hemat baterai</span></div><div><button type="button" class="chip-tombol' + (S.fpsMode !== '60' ? ' pilih' : '') + '" data-fps="toggle">' + (S.fpsMode === '60' ? '60Hz Tetap' : 'Adaptif Hemat') + '</button></div></div>' +
       '<div class="atur-baris"><div><b>📖 Panduan</b><span>Tutorial dasar bermain</span></div><div><button type="button" class="chip-tombol" data-tut="0">Buka Tutorial</button></div></div>' +
       '<div class="atur-baris"><div><b>🔄 Respawn</b><span>Pulang ke Kab. Ketapang</span></div><div><button type="button" class="chip-tombol pilih" data-aksi="respawnKetapang:1">Respawn</button></div></div>' +
@@ -14310,13 +14305,8 @@
       if (layar !== 'main') return;
       if (Date.now() - waktuKetukKanvas < 320) return;
       if (aksiCepatBuka) { aksiCepatBuka = false; kosLainnya = false; perbaruiAksi(); return; }
-      var r = $('adegan').getBoundingClientRect(), appElK = $('app');
-      var kx = e.clientX - r.left, ky = e.clientY - r.top;
-      if (appElK && appElK.classList.contains('paksa-rotasi')) {
-        kx = e.clientY - r.top;
-        ky = r.right - e.clientX;
-      }
-      var kena = ADEGAN.ketuk(kx, ky);
+      var r = $('adegan').getBoundingClientRect();
+      var kena = ADEGAN.ketuk(e.clientX - r.left, e.clientY - r.top);
       if ((kena === 'pemainRumah' && S.diri.posisi === 'kos') || (kena === 'pemainLuar' && S.diri.posisi !== 'kos')) { waktuKetukKanvas = Date.now(); e.preventDefault(); e.stopPropagation(); return bukaAksiKarakterRumah(); }
       if (kena && kena.indexOf('penghuniRumah:') === 0 && S.diri.posisi === 'kos') { waktuKetukKanvas = Date.now(); e.preventDefault(); e.stopPropagation(); return bukaAksiPasanganRumah(kena.slice(14)); }
       if (kena === 'pasanganRumah' && S.diri.posisi === 'kos') { waktuKetukKanvas = Date.now(); e.preventDefault(); e.stopPropagation(); return bukaAksiPasanganRumah(); }
@@ -14336,20 +14326,12 @@
   function terapkanOrientasi(cobaLock) {
     var appEl = $('app');
     if (!appEl) return;
-    var modeO = (S && S.orientasi) || 'landscape';
-    var jadiLandscape = modeO === 'landscape' || (modeO === 'auto' && window.innerWidth > window.innerHeight);
-    var paksaRotasi = !!(jadiLandscape && window.innerHeight > window.innerWidth);
-    appEl.classList.toggle('mode-landscape', !!jadiLandscape);
-    appEl.classList.toggle('paksa-rotasi', paksaRotasi);
-    if (paksaRotasi) {
-      appEl.style.width = window.innerHeight + 'px';
-      appEl.style.height = window.innerWidth + 'px';
-      appEl.style.left = window.innerWidth + 'px';
-    } else {
-      appEl.style.width = '';
-      appEl.style.height = '';
-      appEl.style.left = '';
-    }
+    if (S) S.orientasi = 'landscape';
+    appEl.classList.add('mode-landscape');
+    appEl.classList.remove('paksa-rotasi');
+    appEl.style.width = '';
+    appEl.style.height = '';
+    appEl.style.left = '';
     if (cobaLock) {
       try {
         var docEl = document.documentElement;
@@ -14359,19 +14341,12 @@
             screen.orientation.lock(arah).catch(function () {});
           }
         };
-        if (modeO === 'landscape') {
-          if (!fsEl && (docEl.requestFullscreen || docEl.webkitRequestFullscreen)) {
-            var pFs = docEl.requestFullscreen ? docEl.requestFullscreen() : docEl.webkitRequestFullscreen();
-            if (pFs && pFs.then) pFs.then(function () { kunci('landscape'); }).catch(function () { kunci('landscape'); });
-            else kunci('landscape');
-          } else {
-            kunci('landscape');
-          }
-        } else if (modeO === 'portrait') {
-          kunci('portrait');
-          if (fsEl && document.exitFullscreen) document.exitFullscreen().catch(function () {});
-        } else if (screen.orientation && screen.orientation.unlock) {
-          screen.orientation.unlock();
+        if (!fsEl && (docEl.requestFullscreen || docEl.webkitRequestFullscreen)) {
+          var pFs = docEl.requestFullscreen ? docEl.requestFullscreen() : docEl.webkitRequestFullscreen();
+          if (pFs && pFs.then) pFs.then(function () { kunci('landscape'); }).catch(function () { kunci('landscape'); });
+          else kunci('landscape');
+        } else {
+          kunci('landscape');
         }
       } catch (e) {}
       try { window.dispatchEvent(new Event('resize')); } catch (e) {}
