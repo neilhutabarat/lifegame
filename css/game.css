@@ -1296,144 +1296,171 @@ html, body { overflow-x: hidden; max-width: 100%; }
 #app.mode-landscape .lembar {
   align-items: center;
   justify-content: center;
-  padding: 10px;
+  padding: 6px !important;
 }
 #app.mode-landscape .lembar-isi {
   width: 100%;
-  max-width: min(880px, 94%);
-  max-height: 92%;
-  padding: 10px 16px 14px !important;
-  border-radius: 20px;
+  max-width: min(960px, 96%);
+  max-height: 96%;
+  padding: 8px 14px 10px !important;
+  border-radius: 16px;
   box-shadow: 0 20px 50px -12px rgba(0, 0, 0, .52);
   touch-action: pan-x pan-y;
   -webkit-overflow-scrolling: touch;
 }
+#app.mode-landscape .lembar-isi .pegangan {
+  display: none !important;
+}
+#app.mode-landscape .lembar-isi .kepala-lembar {
+  margin-bottom: 4px !important;
+  padding-bottom: 3px !important;
+}
+#app.mode-landscape .lembar-isi .kepala-lembar h2 {
+  font-size: 14.5px !important;
+}
 #app.mode-landscape .lembar-isi .hp-grid {
-  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)) !important;
-  gap: 8px 6px !important;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)) !important;
+  gap: 6px 4px !important;
 }
 #app.mode-landscape .lembar-isi .hp-app i {
-  width: 42px !important;
-  height: 42px !important;
-  border-radius: 13px !important;
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 12px !important;
 }
 #app.mode-landscape .lembar-isi .grid-2 {
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important;
-  gap: 6px !important;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)) !important;
+  gap: 5px !important;
 }
 #app.mode-landscape .lembar-isi .subapk-grid {
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
-  gap: 6px !important;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)) !important;
+  gap: 5px !important;
 }
 #app.mode-landscape .lembar-isi .save-slot-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 5px;
 }
 #app.mode-landscape .lembar-isi .atur-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 5px;
 }
 #app.mode-landscape .lembar-isi .atur-grid .atur-baris {
   margin-bottom: 0 !important;
+  padding: 5px 8px !important;
 }
 #app.mode-landscape .lembar-isi .stat-grid-2 {
-  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)) !important;
-  gap: 5px !important;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)) !important;
+  gap: 4px !important;
+  margin: 3px 0 !important;
 }
 #app.mode-landscape .lembar-isi .saldo-besar {
   display: flex !important;
   justify-content: space-between !important;
   align-items: center !important;
-  gap: 10px !important;
-  padding: 7px 12px !important;
-  margin-bottom: 5px !important;
-  border-radius: 12px !important;
+  gap: 8px !important;
+  padding: 5px 10px !important;
+  margin-bottom: 4px !important;
+  border-radius: 11px !important;
 }
 #app.mode-landscape .lembar-isi .saldo-besar b {
-  font-size: 17px !important;
+  font-size: 15px !important;
 }
 #app.mode-landscape .lembar-isi .saldo-ringkas {
-  gap: 6px !important;
-  margin-bottom: 5px !important;
+  gap: 5px !important;
+  margin-bottom: 4px !important;
 }
 #app.mode-landscape .lembar-isi .saldo-ringkas .saldo-besar {
   display: grid !important;
-  padding: 6px 10px !important;
+  padding: 5px 8px !important;
 }
 #app.mode-landscape .lembar-isi .kartu-hero {
-  padding: 7px 12px !important;
-  margin-bottom: 5px !important;
+  padding: 5px 10px !important;
+  margin-bottom: 4px !important;
 }
 #app.mode-landscape .lembar-isi .kartu-hero b {
-  font-size: 15px !important;
+  font-size: 14px !important;
 }
 #app.mode-landscape .lembar-isi .baris-tombol {
   display: inline-flex !important;
-  width: calc(50% - 4px) !important;
-  margin: 4px 4px 0 0 !important;
-  padding: 7px 10px !important;
+  width: calc(33.33% - 4px) !important;
+  margin: 3px 4px 0 0 !important;
+  padding: 5px 8px !important;
   vertical-align: top;
-  font-size: 15px !important;
+  font-size: 14px !important;
 }
 #app.mode-landscape .lembar-isi .baris-tombol b {
-  font-size: 12.5px !important;
+  font-size: 11.5px !important;
 }
 #app.mode-landscape .lembar-isi .baris-tombol small {
-  font-size: 10.5px !important;
+  font-size: 9.8px !important;
 }
 #app.mode-landscape .lembar-isi .grid-nominal {
-  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)) !important;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)) !important;
   gap: 4px !important;
 }
 #app.mode-landscape .lembar-isi .ewallet-grid {
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important;
-  gap: 6px !important;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important;
+  gap: 5px !important;
 }
 #app.mode-landscape .lembar-isi .tg {
   aspect-ratio: auto !important;
-  height: 34px !important;
-  font-size: 12.5px !important;
-  border-radius: 8px !important;
+  height: 28px !important;
+  font-size: 11.5px !important;
+  border-radius: 7px !important;
 }
 #app.mode-landscape .lembar-isi .seg-tab {
-  margin: 3px 0 5px !important;
+  margin: 2px 0 4px !important;
   padding: 2px !important;
 }
 #app.mode-landscape .lembar-isi .seg-tab > button {
-  padding: 4px 6px !important;
-  font-size: 11px !important;
+  padding: 3px 6px !important;
+  font-size: 10.5px !important;
 }
 #app.mode-landscape .lembar-isi .cat-strip {
   touch-action: pan-x;
-  padding: 2px 0 4px !important;
-  margin-bottom: 4px !important;
+  padding: 2px 0 3px !important;
+  margin-bottom: 3px !important;
 }
 #app.mode-landscape .lembar-isi .kartu-lipat,
 #app.mode-landscape .lembar-isi .kartu-pesanan,
 #app.mode-landscape .lembar-isi .isbat {
-  padding: 6px 9px !important;
-  margin: 4px 0 !important;
+  padding: 5px 8px !important;
+  margin: 3px 0 !important;
 }
 #app.mode-landscape .lembar-isi .subjudul {
-  margin: 6px 0 3px !important;
-  font-size: 11.5px !important;
+  margin: 4px 0 2px !important;
+  font-size: 11px !important;
 }
 #app.mode-landscape .lembar-isi .catatan {
-  margin-top: 4px !important;
-  font-size: 11px !important;
+  margin-top: 3px !important;
+  font-size: 10.5px !important;
 }
 #app.mode-landscape .lembar-isi .daftar:not(.kabar):not(.syarat) {
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 4px;
 }
 #app.mode-landscape .lembar-isi .kartu-item {
-  padding: 6px 8px !important;
+  padding: 5px 7px !important;
+  gap: 2px !important;
+}
+#app.mode-landscape .lembar-isi .kartu-item b {
+  font-size: 11.5px !important;
+}
+#app.mode-landscape .lembar-isi .kartu-item small {
+  font-size: 9.8px !important;
+  line-height: 1.18 !important;
+}
+#app.mode-landscape .lembar-isi .kartu-item .ki-harga {
+  font-size: 11.5px !important;
+}
+#app.mode-landscape .lembar-isi .kartu-item .ki-aksi .chip-tombol {
+  padding: 3px 6px !important;
+  font-size: 10px !important;
 }
 #app.mode-landscape .lembar-isi .chip-tombol {
-  padding: 5px 8px !important;
-  font-size: 11px !important;
+  padding: 4px 7px !important;
+  font-size: 10.5px !important;
 }
 #app.mode-landscape .layar {
   padding: 18px 28px;
