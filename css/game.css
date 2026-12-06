@@ -1330,6 +1330,18 @@ html, body { overflow-x: hidden; max-width: 100%; }
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
+#app.mode-landscape .lembar-isi .atur-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+#app.mode-landscape .lembar-isi .atur-grid .atur-baris {
+  margin-bottom: 0 !important;
+}
+#app.mode-landscape .lembar-isi .stat-grid-2 {
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)) !important;
+  gap: 5px !important;
+}
 #app.mode-landscape .lembar-isi .daftar:not(.kabar):not(.syarat) {
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 6px;

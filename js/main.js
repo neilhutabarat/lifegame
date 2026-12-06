@@ -1391,22 +1391,24 @@
       '<div class="form-lbl" style="margin-top:6px">Warna kulit<div class="swatch-baris">' + ((window.KK_KARAKTER_ED && window.KK_KARAKTER_ED.KULIT) || K.kulit || []).map(function (c) { return '<button type="button" class="swatch' + (tp.kulit === c.id ? ' pilih' : '') + '" style="background:' + (c.mid || c.hex) + '" title="' + esc(c.nama) + '" data-atur-tp="kulit:' + c.id + '"></button>'; }).join('') + '</div></div>' +
       '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="chip-tombol pilih" data-diri="editWajah:pemain">🎨 Buka Editor Wajah Lengkap</button>' +
       '<button type="button" class="chip-tombol pilih" data-simpan-nama>✅ Simpan Profil & Identitas</button></div></details>' +
-      '<div class="atur-baris" style="margin-top:8px"><div><b>💾 Simpan & Muat Game (5 Slot)</b><span>Kelola, simpan, & muat slot game lewat pop-up</span></div><div><button type="button" class="chip-tombol pilih" data-aksi="bukaSavePopup:1">Buka Slot Save</button></div></div>' +
-      '<div class="grid-2" style="margin-top:6px"><button type="button" class="chip-tombol" style="padding:8px 10px;font-weight:800" data-ke-portal="1">🏠 Portal Utama</button>' +
-      '<button type="button" class="chip-tombol pilih" style="padding:8px 10px;font-weight:800" data-aksi="bukaRedeem:1">🎁 Kode Redeem</button></div>' +
-      '<h3 class="subjudul">Tampilan & Panduan</h3>' +
-      '<div class="atur-baris"><div><b>📐 Orientasi Layar</b><span>Pilih Vertikal, Miring (Landscape), atau Otomatis ikut HP</span></div><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">' +
+      '<div class="grid-2" style="margin-top:6px">' +
+      '<button type="button" class="chip-tombol pilih" style="padding:7px 10px;font-weight:800" data-aksi="bukaSavePopup:1">💾 Slot Save (5)</button>' +
+      '<button type="button" class="chip-tombol" style="padding:7px 10px;font-weight:800" data-ke-portal="1">🏠 Portal Utama</button>' +
+      '<button type="button" class="chip-tombol pilih" style="padding:7px 10px;font-weight:800" data-aksi="bukaRedeem:1">🎁 Kode Redeem</button></div>' +
+      '<h3 class="subjudul">Tampilan, Panduan & Suara</h3>' +
+      '<div class="atur-grid">' +
+      '<div class="atur-baris"><div><b>📐 Orientasi Layar</b><span>Vertikal, Miring, atau Auto</span></div><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">' +
         [['auto', 'Auto'], ['portrait', 'Vertikal'], ['landscape', 'Miring']].map(function (o) {
           var aktO = (S.orientasi || 'landscape') === o[0];
           return '<button type="button" class="chip-tombol' + (aktO ? ' pilih' : '') + '" data-orientasi="' + o[0] + '">' + o[1] + '</button>';
         }).join('') + '</div></div>' +
-      '<div class="atur-baris"><div><b>⚡ Mode Performa Layar</b><span>Adaptif hemat baterai & suhu (60fps saat bergerak, 30fps saat diam)</span></div><div><button type="button" class="chip-tombol' + (S.fpsMode !== '60' ? ' pilih' : '') + '" data-fps="toggle">' + (S.fpsMode === '60' ? '60Hz Tetap' : 'Adaptif Hemat') + '</button></div></div>' +
-      '<div class="atur-baris"><div><b>📖 Panduan Permainan</b><span>Lihat kembali tutorial dasar cara bermain</span></div><div><button type="button" class="chip-tombol" data-tut="0">Buka Tutorial</button></div></div>' +
-      '<div class="atur-baris"><div><b>🔄 Respawn ke Kab. Ketapang</b><span>Pulangkan karakter, Travel, & semua kendaraan ke Kab. Ketapang</span></div><div><button type="button" class="chip-tombol pilih" data-aksi="respawnKetapang:1">Respawn Ketapang</button></div></div>' +
-      '<h3 class="subjudul">Suara & lagu tema</h3>' +
-      '<div class="atur-baris"><div><b>Lagu tema orisinal</b><span>Pagi, siang, dan malam beda suasana</span></div><div><button type="button" class="chip-tombol' + (mOn ? ' pilih' : '') + '" data-suara="musik">' + (mOn ? 'Nyala' : 'Mati') + '</button></div></div>' +
-      '<div class="atur-baris"><div><b>Efek suara</b><span>Mesin motor, notifikasi, dan tombol</span></div><div><button type="button" class="chip-tombol' + (eOn ? ' pilih' : '') + '" data-suara="efek">' + (eOn ? 'Nyala' : 'Mati') + '</button></div></div>' +
-      '<button type="button" class="bahaya" data-ulang>' + (konfirmasiUlang ? 'Tekan sekali lagi untuk menghapus simpanan' : 'Mulai ulang dari awal') + '</button>');
+      '<div class="atur-baris"><div><b>⚡ Mode Performa</b><span>Adaptif hemat baterai</span></div><div><button type="button" class="chip-tombol' + (S.fpsMode !== '60' ? ' pilih' : '') + '" data-fps="toggle">' + (S.fpsMode === '60' ? '60Hz Tetap' : 'Adaptif Hemat') + '</button></div></div>' +
+      '<div class="atur-baris"><div><b>📖 Panduan</b><span>Tutorial dasar bermain</span></div><div><button type="button" class="chip-tombol" data-tut="0">Buka Tutorial</button></div></div>' +
+      '<div class="atur-baris"><div><b>🔄 Respawn</b><span>Pulang ke Kab. Ketapang</span></div><div><button type="button" class="chip-tombol pilih" data-aksi="respawnKetapang:1">Respawn</button></div></div>' +
+      '<div class="atur-baris"><div><b>🎵 Lagu Tema</b><span>Suasana pagi-malam</span></div><div><button type="button" class="chip-tombol' + (mOn ? ' pilih' : '') + '" data-suara="musik">' + (mOn ? 'Nyala' : 'Mati') + '</button></div></div>' +
+      '<div class="atur-baris"><div><b>🔊 Efek Suara</b><span>Mesin, notif & tombol</span></div><div><button type="button" class="chip-tombol' + (eOn ? ' pilih' : '') + '" data-suara="efek">' + (eOn ? 'Nyala' : 'Mati') + '</button></div></div>' +
+      '</div>' +
+      '<button type="button" class="bahaya" style="margin-top:6px" data-ulang>' + (konfirmasiUlang ? 'Tekan sekali lagi untuk menghapus simpanan' : 'Mulai ulang dari awal') + '</button>');
   }
   function langkahAtur(judul, kunci, nilai) {
     return '<div class="atur-baris"><div><b>' + esc(judul) + '</b></div><div class="langkah"><button type="button" data-jam="' + kunci + ':-1" aria-label="Kurangi">−</button><output>' + esc(nilai) + '</output><button type="button" data-jam="' + kunci + ':1" aria-label="Tambah">+</button></div></div>';
