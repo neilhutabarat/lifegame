@@ -9948,10 +9948,15 @@
       var u = x.u, dip = x.i === idxAkt;
       var sewa = isCar ? (MOBIL.disewakan && MOBIL.disewakan(S, x.i)) : (MOTOR.disewakan && MOTOR.disewakan(S, x.i));
       var bbmPct = isCar ? Math.round((u.isi || 0) * 100) : (u.bbm === 'listrik' ? Math.round((u.baterai || 0) * 100) : Math.round(((u.isi || 0) / Math.max(1, u.tangki || 4)) * 100));
+      var dmpU = isCar ? (RUTE && RUTE.infoDampakMobil ? RUTE.infoDampakMobil(u) : { label: 'Reguler', pengali: 1 }) : (RUTE && RUTE.infoDampakMotor ? RUTE.infoDampakMotor(u) : { label: 'Harian' });
+      var shockU = Math.round(u.suspensi == null ? 100 : u.suspensi);
+      var upgShU = !!(u.modif && (u.modif.shock || u.modif.shockbreaker || u.modif.suspensi));
+      var kotorU = Math.round(u.kotor || 0);
+      var statusU = sewa ? '⚠️ Sedang disewakan' : u.mogokAir ? '⚠️ Mogok banjir' : ((isCar ? ('Kelas ' + dmpU.label + ' (×' + dmpU.pengali + ') · ') : '') + 'Shock ' + shockU + '%' + (upgShU ? ' 🛞' : '') + ' · ' + (kotorU >= 65 ? '⚠️ Kotor' : '✨ Bersih'));
       return '<div class="kartu-item" style="' + (dip ? 'border-color:var(--kontainer);background:rgba(31,138,128,.08)' : '') + '"><div>' +
         '<div class="ki-top"><span class="ki-tag ' + (dip ? 'milik' : '') + '">' + (dip ? 'Dipakai ✓' : (isPikap ? 'Pikap #' : isCar ? 'Mobil #' : 'Motor #') + (x.i + 1)) + '</span>' +
         '<span class="ki-tag">' + (u.bbm === 'listrik' ? '⚡ ' : '⛽ ') + bbmPct + '%</span></div>' +
-        '<b>' + esc(u.nama) + '</b><small>' + (sewa ? '⚠️ Sedang disewakan' : (u.mogokAir ? '⚠️ Mogok banjir' : 'Siap jalan')) + '</small></div>' +
+        '<b>' + esc(u.nama) + '</b><small>' + esc(statusU) + '</small></div>' +
         '<div class="ki-aksi"><button type="button" class="chip-tombol' + (dip ? ' pilih' : '') + '" data-diri="pilihKendNarik:' + (isCar ? 'mobil' : 'motor') + '|' + x.i + '"' + (sewa ? ' disabled' : '') + '>' + (dip ? 'Terpilih ✓' : 'Pilih') + '</button></div></div>';
     }).join('');
     var htmlPlat = '';
