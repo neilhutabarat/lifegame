@@ -580,6 +580,17 @@
       if ((knd.servisKm || 0) > (isCarS ? 10000 : 4000)) skor -= 0.55;
       if (!isCarS && (knd.oliKm || 0) > 2500) skor -= 0.4;
       if ((knd.banKm || 0) > (isCarS ? 40000 : 15000)) skor -= 0.35;
+      if (knd.suspensi != null && knd.suspensi < 45) skor -= 0.45;
+      if (knd.modif && (knd.modif.shock || knd.modif.shockbreaker || knd.modif.suspensi)) {
+        skor += 0.25;
+        if (x.medan && (x.medan.kode === 'rusak' || x.medan.kode === 'tanah' || x.medan.kode === 'bergelombang')) {
+          var tipShock = isCarS ? 5000 : 2000;
+          o.dompet += tipShock; o.hariIni.bersih += tipShock; o.total.bersih += tipShock;
+          kabar.push('🛞 Shock upgrade menjaga kestabilan di jalan ' + (x.medan.nama || 'rusak') + ' (+Tip kenyamanan ' + rp(tipShock) + ')!');
+        }
+      }
+      if ((knd.kotor || 0) >= 65) skor -= 0.45;
+      else if ((knd.kotor || 0) <= 15) skor += 0.15;
     }
     if (S.diri && S.diri.stamina < 25) skor -= 0.35;
     if (S.ojek.cuciSampai && S.hari <= S.ojek.cuciSampai) skor += 0.2;

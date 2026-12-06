@@ -4038,11 +4038,17 @@
       }).join('') + '</div>';
     }
     if (S.mobil && !MOBIL.pikap(S)) {
+      var dmpC = (RUTE && RUTE.infoDampakMobil) ? RUTE.infoDampakMobil(S.mobil) : { label: 'Reguler', pengali: 1 };
+      var shockC = Math.round(S.mobil.suspensi == null ? 100 : S.mobil.suspensi);
+      var upgShockC = !!(S.mobil.modif && (S.mobil.modif.shock || S.mobil.modif.shockbreaker || S.mobil.modif.suspensi));
+      var kotorC = Math.round(S.mobil.kotor || 0);
       var daftarCarList = [
         { id: 'gojek', tag: 'GoCar', nama: 'Gojek Car', warna: '#00aa13' },
         { id: 'grab', tag: 'GrabCar', nama: 'Grab Car', warna: '#00b14f' }
       ];
-      html += '<h3 class="subjudul">🚗 Mitra Mobil Online (' + esc(S.mobil.nama) + ')</h3><div class="grid-2">' + daftarCarList.map(function (mc) {
+      html += '<h3 class="subjudul">🚗 Mitra Mobil Online (' + esc(S.mobil.nama) + ')</h3>' +
+        '<p class="catatan" style="margin:0 0 6px">Kelas: <b>' + esc(dmpC.label) + '</b> (Tarif ×' + dmpC.pengali + ') · Shock ' + shockC + '%' + (upgShockC ? ' 🛞Upgrade' : '') + ' · ' + (kotorC >= 65 ? '⚠️ Kotor (' + kotorC + '%)' : '✨ Bersih') + '</p>' +
+        '<div class="grid-2">' + daftarCarList.map(function (mc) {
         var aktCar = OJEK.aktifCar && OJEK.aktifCar(S, mc.id);
         return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag" style="background:' + mc.warna + ';color:#fff">' + mc.tag + '</span>' + (aktCar ? '<span class="ki-tag milik">Aktif</span>' : '') + '</div><b>' + mc.nama + '</b><small>Dalam kota & jarak jauh</small></div><div class="ki-aksi">' +
           (!aktCar ? '<button type="button" class="chip-tombol pilih" data-aksi="daftarCar:' + mc.id + '">Daftar Instan</button>' :
