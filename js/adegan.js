@@ -2434,8 +2434,8 @@
       c.beginPath();
       c.moveTo(-4.2, -92.5); c.lineTo(4.2, -92.5);
       c.quadraticCurveTo(13.5, -90.5, 14.8, -83.5);
-      c.lineTo(12.2, -52); c.lineTo(-12.2, -52);
-      c.lineTo(-14.8, -83.5);
+      c.bezierCurveTo(15.2, -76, 11.8, -66, 12.0, -60); c.bezierCurveTo(12.2, -57, 12.4, -54, 12.2, -52); c.lineTo(-12.2, -52);
+      c.bezierCurveTo(-12.4, -54, -12.2, -57, -12.0, -60); c.bezierCurveTo(-11.8, -66, -15.2, -76, -14.8, -83.5);
       c.quadraticCurveTo(-13.5, -90.5, -4.2, -92.5);
       c.closePath(); c.fill(); c.stroke();
       c.fillStyle = '#334155'; c.strokeStyle = INK; c.lineWidth = 1.1;
@@ -2523,7 +2523,7 @@
       c.beginPath();
       if (isBoy) {
         c.moveTo(-4.8, -92); c.lineTo(4.8, -92); c.quadraticCurveTo(14.0, -90.5, 15.2, -83.5);
-        c.lineTo(13.2, yBawahTop); c.quadraticCurveTo(0, yBawahTop + 1, -13.2, yBawahTop); c.lineTo(-15.2, -83.5); c.quadraticCurveTo(-14.0, -90.5, -4.8, -92);
+        c.bezierCurveTo(15.6, -76, 12.2, -66, 12.4, -60); c.bezierCurveTo(12.6, -57, 13.6, -55, 13.4, yBawahTop); c.quadraticCurveTo(0, yBawahTop + 1.2, -13.4, yBawahTop); c.bezierCurveTo(-13.6, -55, -12.6, -57, -12.4, -60); c.bezierCurveTo(-12.2, -66, -15.6, -76, -15.2, -83.5); c.quadraticCurveTo(-14.0, -90.5, -4.8, -92);
       } else {
         var widBawah = topWear === 'dress' ? 21.5 : topWear === 'tunik' ? 19.6 : 17.0;
         c.moveTo(-4.5, -92); c.lineTo(4.5, -92); c.quadraticCurveTo(12.2, -90.5, 14.2, -83.0);
@@ -6234,7 +6234,7 @@
     R.hy = P.seatY - 2.4; R.LT = 16; R.LA = 17.8; R.gx = P.gripX - (sport ? 0 : 2.5); R.gy = P.gripY;
     function hitung(l) { R.Sx = R.hx + Math.sin(l) * R.LT; R.Sy = R.hy - Math.cos(l) * R.LT; return Math.sqrt((R.gx - R.Sx) * (R.gx - R.Sx) + (R.gy - R.Sy) * (R.gy - R.Sy)); }
     var lean, jarak;
-    if (sport) { for (lean = 1.1; lean > 0.6; lean -= 0.04) { jarak = hitung(lean); if (jarak >= R.LA * 0.93) break; } }
+    if (sport) { for (lean = 0.9; lean > 0.55; lean -= 0.04) { jarak = hitung(lean); if (jarak >= R.LA * 0.97) break; } }
     else { var capL = gy === 'skutik' || gy === 'maxi' ? 0.14 : 0.2; for (lean = 0.05; lean < capL; lean += 0.03) { jarak = hitung(lean); if (jarak <= R.LA * 1.08) break; } }
     hitung(lean); R.lean = lean;
     R.fx = P.footX != null ? P.footX : R.hx + (sport ? 5 : 7); R.fy = P.footY != null ? P.footY : -11.5;
@@ -6259,7 +6259,7 @@
     var L = Math.sqrt((Sx - hx) * (Sx - hx) + (Sy - hy) * (Sy - hy));
     function gs(t, c, w) { var d = (t - c) / w; return Math.exp(-d * d); }
     function dpn(t) { return cewek ? 2.9 + 3.6 * gs(t, 0.66, 0.2) + 1.2 * gs(t, 0.02, 0.2) + 0.6 * t : 4.0 + 0.9 * gs(t, 0.72, 0.2); }
-    function blk(t) { return cewek ? 2.9 + 4.2 * gs(t, -0.02, 0.2) + 1.0 * gs(t, 0.82, 0.2) : 4.5 + 0.5 * gs(t, 0.8, 0.2); }
+    function blk(t) { return cewek ? 2.9 + (lean > 0.45 ? 2.4 : 4.2) * gs(t, -0.02, 0.2) + 1.0 * gs(t, 0.82, 0.2) : 4.5 + 0.5 * gs(t, 0.8, 0.2); }
     function pita(t0, t1, warna) {
       var n = 30, k, t, cxp, cyp, a = [], b = [];
       for (k = 0; k <= n; k++) {
