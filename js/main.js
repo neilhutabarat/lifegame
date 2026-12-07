@@ -658,24 +658,24 @@
     var stHud = Math.round((S.diri && S.diri.stamina) || 0), mkHud = Math.round((((S.diri && S.diri.kenyang) || 0) + ((S.diri && S.diri.minum) || 0)) / 2), hbHud = Math.round((S.diri && S.diri.hb) || 0), batHud = Math.round((S.hp && S.hp.baterai) || 0);
     var kunciHUD = S.hari + ':' + Math.floor(S.menit) + ':' + S.fase + ':' + bbmHud + ':' + bbmCar + ':' + (dinasTruk() ? 'T' + Math.round(S.distrib.truk.bbm) : '') + ':' + stHud + ':' + mkHud + ':' + hbHud + ':' + batHud + ':' + (lokHud ? (lokHud.desa + lokHud.kecNama) : '') + ':' + Math.round((jrHud || 0) * 10) + ':' + shHud.c + ':' + shHud.ket + ':' + popHud + ':' + warnaBajuHud + ':' + ((window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.uangOperasional) ? window.KK_DISTRIBUTOR.uangOperasional(S) : '');
     if (!paksa && kunciHUD === hudTerakhir) return; hudTerakhir = kunciHUD;
-    $('h-jam').textContent = jam(S.menit);
-    if ($('h-kec')) $('h-kec').textContent = '📍 ' + ((lokHud && lokHud.kecNama) ? (lokHud.desa && lokHud.desa !== lokHud.kecNama ? lokHud.desa + ', ' + lokHud.kecNama : lokHud.kecNama) : kotaIni().nama);
+    setTeks($('h-jam'), String(jam(S.menit)));
+    if ($('h-kec')) setTeks($('h-kec'), String('📍 ' + ((lokHud && lokHud.kecNama) ? (lokHud.desa && lokHud.desa !== lokHud.kecNama ? lokHud.desa + ', ' + lokHud.kecNama : lokHud.kecNama) : kotaIni().nama)));
     var snHud = (EKO && EKO.infoSinyal) ? EKO.infoSinyal(S) : { teks: '5G', hilang: false };
-    if ($('h-pop')) $('h-pop').textContent = '👥 ' + popHud + ' · ' + (snHud.hilang ? '📵' : '📶') + snHud.teks + ' · ' + shHud.ikon + shHud.c + '°C';
+    if ($('h-pop')) setTeks($('h-pop'), String('👥 ' + popHud + ' · ' + (snHud.hilang ? '📵' : '📶') + snHud.teks + ' · ' + shHud.ikon + shHud.c + '°C'));
     if ($('h-jarak')) {
       var jrN = Math.max(0, Number(jrHud) || 0);
       $('h-jarak').hidden = false;
-      $('h-jarak').textContent = '🏠 +' + (jrN >= 10 ? Math.round(jrN) : (jrN > 0 ? jrN.toFixed(1).replace('.', ',') : '0')) + 'km';
+      setTeks($('h-jarak'), String('🏠 +' + (jrN >= 10 ? Math.round(jrN) : (jrN > 0 ? jrN.toFixed(1).replace('.', ',') : '0')) + 'km'));
       $('h-jarak').classList.toggle('jauh', jrN >= 20);
     }
-    $('h-hari').textContent = namaTanggal(S.hari, true);
+    setTeks($('h-hari'), String(namaTanggal(S.hari, true)));
     var uPemain = KAL.usia(S.hari, S.profil && S.profil.tglLahir), gPemain = (S.profil && S.profil.gender) || 'cewek';
     var tpP = S.profil && S.profil.tampilan;
     var kFoto = gPemain + '|' + uPemain + '|' + (S.namaPemain || '') + '|' + warnaBajuHud + '|' + (tpP ? [tpP.kulit, tpP.rambut, tpP.warnaRambut, tpP.warnaHijab, tpP.warnaMata, tpP.bentukWajah, tpP.detailWajah, tpP.mata, tpP.alis, tpP.hidung, tpP.mulut, tpP.atasan, tpP.warnaBaju, tpP.ekstraCm || 0].join(',') : '');
     var hf = $('h-foto'); if (hf && hf.dataset.k !== kFoto) { hf.dataset.k = kFoto; hf.innerHTML = fotoWajah(srcPemain(), 36, null, S.namaPemain, gPemain, uPemain, null, tpP, warnaBajuHud).replace(/^<span[^>]*>|<\/span>$/g, ''); }
     var thn = KAL.tgl(S.hari).y;
     var genHud = (S.generasiKe && S.generasiKe > 1) ? (' · Gen ' + S.generasiKe) : '';
-    $('h-tahun').textContent = thn + ' · Hari ke-' + S.hariKe + ' · ' + uPemain + ' thn' + genHud;
+    setTeks($('h-tahun'), String(thn + ' · Hari ke-' + S.hariKe + ' · ' + uPemain + ' thn' + genHud));
     var ramadan = KAL.apakahRamadan(S.hari);
     var st = $('h-status');
     if (st) { st.textContent = ''; st.hidden = true; }
@@ -684,19 +684,19 @@
     var lblHp = (S.hp && S.hp.cas) ? '⚡HP' : pbOn ? '🔋PB' : '🔋HP';
     var makanMinum = Math.round(((d.kenyang || 0) + (d.minum || 0)) / 2);
     var mmKritis = d.kenyang < 20 || d.minum < 20;
-    $('h-diri').innerHTML = bar('Makan', makanMinum, false, null, mmKritis) + barStamina(d.stamina, 'stamina') + bar('HB', d.hb || 0, true, 'hb') + bar(lblHp, batHp, false, 'hp') + barBensin();
+    setHtml($('h-diri'), String(bar('Makan', makanMinum, false, null, mmKritis) + barStamina(d.stamina, 'stamina') + bar('HB', d.hb || 0, true, 'hb') + bar(lblHp, batHp, false, 'hp') + barBensin()));
     if ($('b-home')) $('b-home').classList.toggle('aktif-home', d.posisi === 'kos');
     var tanpaToko = !!(S.usaha && S.usaha.berhentiSewa);
     if ($('h-uang')) $('h-uang').classList.toggle('mode-driver', tanpaToko);
-    if ($('h-dompet')) $('h-dompet').textContent = rupiahPendek(UANG.dompet(S));
+    if ($('h-dompet')) setTeks($('h-dompet'), String(rupiahPendek(UANG.dompet(S))));
     var oprHud = (window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.uangOperasional) ? window.KK_DISTRIBUTOR.uangOperasional(S) : null;
-    if ($('h-ojol-nama')) $('h-ojol-nama').textContent = oprHud != null ? 'Operasional' : 'Ojol';
-    if ($('h-ojol')) $('h-ojol').textContent = rupiahPendek(oprHud != null ? oprHud : ((S.ojek && S.ojek.dompet) || 0));
-    $('h-merchant').textContent = rupiahPendek(UANG.merchantTotal(S));
-    $('h-bank').textContent = rupiahPendek(S.bank.saldo);
-    $('h-bank-nama').textContent = UANG.bankIni(S).nama;
-    $('h-merchant-nama').textContent = Object.keys(S.merchants).length > 1 ? 'QRIS' : qrisIni().nama;
-    $('h-antre').textContent = JUAL.antre().length;
+    if ($('h-ojol-nama')) setTeks($('h-ojol-nama'), String(oprHud != null ? 'Operasional' : 'Ojol'));
+    if ($('h-ojol')) setTeks($('h-ojol'), String(rupiahPendek(oprHud != null ? oprHud : ((S.ojek && S.ojek.dompet) || 0))));
+    setTeks($('h-merchant'), String(rupiahPendek(UANG.merchantTotal(S))));
+    setTeks($('h-bank'), String(rupiahPendek(S.bank.saldo)));
+    setTeks($('h-bank-nama'), String(UANG.bankIni(S).nama));
+    setTeks($('h-merchant-nama'), String(Object.keys(S.merchants).length > 1 ? 'QRIS' : qrisIni().nama));
+    setTeks($('h-antre'), String(JUAL.antre().length));
     if ($('h-antre').parentElement) $('h-antre').parentElement.hidden = tanpaToko;
     var kapalAktHud = !!(S.kapalExpress && S.kapalExpress.aktif);
     if (paksa || kapalAktHud || Math.floor(S.menit) % 30 === 0) {
@@ -836,7 +836,7 @@
         return '<span class="chip ' + x.jenis + '">' + esc(label) + '</span>';
       }).join('');
       var mChips = rawChips.match(/<span class="chip[\s\S]*?<\/span>/g) || [];
-      $('h-chip').innerHTML = mChips.slice(0, 4).join('');
+      setHtml($('h-chip'), String(mChips.slice(0, 4).join('')));
     }
   }
   function perbaruiAksi() {
@@ -10195,7 +10195,7 @@
     var kaki = T.kend === 'kaki';
     var kmh, ikonKondisi = '🛣️', namaKondisi = 'Aspal Perkotaan';
     if (kaki) {
-      kmh = Math.round((4.3 + 0.5 * Math.sin((S.menit || 0) * 1.4)) * 10) / 10;
+      kmh = Math.round((4.3 + 0.3 * Math.sin((S.menit || 0) * 0.05)) * 10) / 10; /* P430: tidak naik-turun cepat */
       ikonKondisi = '🚶'; namaKondisi = 'Jalan Kaki';
     } else if (OJEK && OJEK.kecepatan) {
       var prevMode = S.ojek ? S.ojek.mode : 'motor';
@@ -13491,6 +13491,10 @@
     var shift = KS.sedangShift(S);
     return { mode: 'gudang', kru: KS.kruHari(S, 3), unitId: unit.id, kotor: unit.kotor || 0, jenisKotor: unit.jenisKotor || '', nama: RUTE.nama(k.kota), anim: an, sub: an ? 'Memuat dus ke bak pikap...' : shift ? (k.hariIni.antar ? (KS.sisaPoin(S) <= 0 ? 'Kuota antar hari ini selesai. Tunggu jam pulang 17.00.' : 'Sudah antar ' + k.hariIni.antar + ' kali hari ini. Ambil muatan lagi.') : 'Jam kerja berjalan. Ambil muatan dari bos.') : 'Di luar jam kerja.', bawa: false, muat: shift };
   }
+  /* P430: tulis DOM hanya bila berubah (hemat kerja tata letak tiap frame → animasi lebih mulus di HP) */
+  function setHidden(el, v) { if (el && el.hidden !== v) el.hidden = v; }
+  function setTeks(el, v) { if (el && el.textContent !== v) el.textContent = v; }
+  function setHtml(el, v) { if (el && el._htmlLalu !== v) { el._htmlLalu = v; el.innerHTML = v; } }
   function cekIbadahDanHariRaya() {
     var btn = $('ibadah-btn'), btnK = $('kerja-btn');
     if (!S || !btn) return;
@@ -13499,10 +13503,10 @@
     if (btnC) {
       var bc = !sibuk && DSc && DSc.bolehCepat(S);
       if (S.distrib && S.distrib.cepat && DSc && (sibuk || !bc || DSc.cepatBerhenti(S))) { S.distrib.cepat = false; simpan(); }
-      btnC.hidden = !bc;
-      if (bc) { var ca = !!S.distrib.cepat; btnC.classList.toggle('aktif', ca); btnC.textContent = ca ? '⏩ Percepatan 3× aktif · ketuk untuk normal' : '⏩ Percepat waktu 3×'; }
+      setHidden(btnC, !bc);
+      if (bc) { var ca = !!S.distrib.cepat; btnC.classList.toggle('aktif', ca); setTeks(btnC, ca ? '⏩ Percepatan 3× aktif · ketuk untuk normal' : '⏩ Percepat waktu 3×'); }
     }
-    if (sibuk) { btn.hidden = true; if (btnK) btnK.hidden = true; return; }
+    if (sibuk) { setHidden(btn, true); setHidden(btnK, true); return; }
     var m = Math.floor(S.menit) % 1440, t = KAL.tgl(S.hari), ramadan = KAL.apakahRamadan(S.hari) > 0;
     /* tombol pop-up kecil Berangkat Kerja muncul pagi jam 06.45–10.00 Senin–Jumat bagi pemain yang punya pekerjaan tetap */
     if (btnK) {
@@ -13511,8 +13515,8 @@
         var kjP = HIDUP.KARIER_TETAP.filter(function (x) { return x.id === S.karier.id; })[0];
         if (kjP && t.dow >= 1 && t.dow <= 5 && S.karier.kerjaHariIni !== S.hari && m >= 405 && m < 600) teksPill = '🏢 Berangkat Kerja · ' + kjP.kantorNama + ' (08.00–17.00)';
       }
-      btnK.dataset.distrib = '';
-      btnK.dataset.kapalDinas = '';
+      if (btnK.dataset.distrib) btnK.dataset.distrib = '';
+      if (btnK.dataset.kapalDinas) btnK.dataset.kapalDinas = '';
       if (!teksPill && window.KK_KAPAL && window.KK_KAPAL.statusDinasHariIni) {
         var stKpBtn = window.KK_KAPAL.statusDinasHariIni(S);
         if (stKpBtn && stKpBtn.tampil && !(S.kapalExpress && S.kapalExpress.standby)) {
@@ -13535,7 +13539,7 @@
         else if (kb.hariIni.masuk === S.hari && KSb.sedangShift(S) && KSb.diGudang(S)) teksPill = KSb.sisaPoin(S) <= 0 ? null : '🚚 Pilih Muatan Antar (kuota ' + (KSb.KUOTA - KSb.sisaPoin(S)) + '/' + KSb.KUOTA + ')';
         else if (kb.hariIni.masuk !== S.hari && !KSb.cekMasuk(S)) teksPill = '🚚 Berangkat ke Gudang Ekspedisi (07.00–17.00)';
       }
-      if (teksPill) { btnK.textContent = teksPill; btnK.hidden = false; } else btnK.hidden = true;
+      if (teksPill) { setTeks(btnK, teksPill); setHidden(btnK, false); } else setHidden(btnK, true);
     }
     /* P316: Notif sholat & arah masjid selalu memakai LOKASI TERKINI (Jakarta/Surabaya/Makassar/Bali/Pontianak), bukan masjid domisili! */
     var lokKpSh = (S.kapalExpress && S.kapalExpress.aktif && window.KK_KAPAL && window.KK_KAPAL.lokasiSekarang) ? window.KK_KAPAL.lokasiSekarang(S) : null;
@@ -13627,10 +13631,10 @@
 
     ibadahAktif = aktifBaru;
     if (aktifBaru) {
-      btn.textContent = aktifBaru.label;
-      btn.hidden = false;
+      setTeks(btn, aktifBaru.label);
+      setHidden(btn, false);
     } else {
-      btn.hidden = true;
+      setHidden(btn, true);
     }
   }
 

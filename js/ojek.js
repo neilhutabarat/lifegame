@@ -786,7 +786,8 @@
     var isSuv = isCar && S && S.mobil && (S.mobil.bentuk === 'suv' || S.mobil.bentuk === 'pikap');
     var loNorm = isCar ? 54 : isMoge ? 68 : isNonMatic ? 56 : 46;
     var hiNorm = isCar ? 96 : isMoge ? 112 : isNonMatic ? 92 : 72;
-    var base = loNorm + (hiNorm - loNorm) * (0.52 + 0.24 * Math.sin(((S && S.menit) || 0) * 0.85));
+    var mnK = ((S && S.hari) || 0) * 1440 + ((S && S.menit) || 0);
+    var base = loNorm + (hiNorm - loNorm) * (0.52 + 0.16 * Math.sin(mnK * 0.045) + 0.08 * Math.sin(mnK * 0.017 + 1.3)); /* P430: variasi kecepatan pelan & halus (tidak naik-turun tiap beberapa detik) */
     var bonusOffroad = (isTrail || isSuv) ? 1.48 : (isNonMatic ? 1.28 : 1.0);
     var capLo = 14, capHi = hiNorm, fMd = 1.0, ket = md.nama;
     if (mdKode === 'tanah') {
@@ -849,11 +850,20 @@
     if (kabar) kabar.push('↩️ Balik ke pangkalan ' + o.pangkalan.wk.nama + ' (' + km.toLocaleString('id-ID') + ' km). Order tetap bisa masuk di jalan.');
   }
   function turunAktif(o) { return !!(o && o.turun && (Date.now() - o.turun.mulai) < TURUN_MS); }
+  /* P430: balik ke pangkalan — putar arah dulu (pelan), lalu melaju, dan melambat halus menjelang pangkalan */
+  var PUTAR_MS = 2600, REM_KM = 0.6;
+  function faktorBalik(b) {
+    var uP = b.mulaiMs ? Math.min(1, (Date.now() - b.mulaiMs) / PUTAR_MS) : 0;
+    var fPutar = uP < 1 ? Math.max(0.12, Math.abs(Math.cos(Math.PI * uP))) * (uP < 0.5 ? 1 : 1) : 1;
+    var sisa = Math.max(0, b.km - b.kmSelesai), fRem = Math.max(0.18, Math.min(1, sisa / REM_KM));
+    return Math.min(fPutar, fRem);
+  }
   function langkahBalik(S, dMenit) {
     var o = S.ojek, b = o.balik; if (!b) return [];
     if (turunAktif(o)) return []; /* P423: tunggu penumpang turun / pesanan diserahkan dulu */
     if (S.aktAnim && S.aktAnim.jenis === 'spbu') return [];
-    var v = kecepatan(S), step = Math.max(0, (v.kmh || 30) * dMenit / 60);
+    if (!b.mulaiMs) b.mulaiMs = Date.now();
+    var v = kecepatan(S), step = Math.max(0, (v.kmh || 30) * dMenit / 60) * faktorBalik(b);
     step = Math.min(step, b.km - b.kmSelesai);
     var isCar = isR4(o.mode);
     if (isCar && S.mobil) {
@@ -1001,10 +1011,11 @@
         status: 'balik', mode: o.mode || 'motor', jenis: null, x: null,
         kemajuan: Math.min(1, bl.kmSelesai / Math.max(0.1, bl.km)),
         sisaKm: Math.round(Math.max(0, bl.km - bl.kmSelesai) * 10) / 10, totalKm: bl.km,
-        kmh: vb.kmh, gigi: vb.gigi, medan: mdb,
+        kmh: Math.round(vb.kmh * faktorBalik(bl) * 10) / 10, gigi: vb.gigi, medan: mdb, sisaKmTepat: Math.max(0, bl.km - bl.kmSelesai), mulaiMs: bl.mulaiMs || 0, putarMs: PUTAR_MS,
         kondisi: mdb === 'tanah' ? 'tanah' : mdb === 'rusak' ? 'rusak' : (mdb === 'bergelombang' || mdb === 'perbukitan') ? 'bergelombang' : 'mulus',
-        ikonKondisi: vb.ikon, namaKondisi: vb.namaKondisi, lokSekarang: lokasiSekarang(S),
-        tujuanLabel: o.pangkalan ? o.pangkalan.wk.nama : 'Pangkalan'
+        ikonKondisi: vb.ikon, namaKondisi: vb.namaKondisi, lokSekarang: lokasiLive(S), /* P430: posisi bergerak menuju pangkalan */
+        tujuanLabel: o.pangkalan ? o.pangkalan.wk.nama : 'Pangkalan',
+        warkopTujuan: o.pangkalan ? o.pangkalan.wk : null
       };
     }
     return { status: 'standby', mode: o.mode || 'motor', diWarkop: !!o.diWarkop, warkop: o.diWarkop || null, parkirMulai: o.parkirMulai || 0, lokSekarang: lokasiSekarang(S) };

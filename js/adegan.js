@@ -7697,6 +7697,42 @@
     cx.fillStyle = tb; cx.beginPath(); cx.arc(x, y, 20, 0, Math.PI * 2); cx.fill();
   }
 
+  /* P430: struktur tempat mangkal (warkop/ruko/SPBU) + penjual + tamu, koordinat lokal; dipakai adegan pangkalan & saat tiba dari perjalanan */
+  function gambarStrukturTempat(tmpt, nowWk, gp) {
+    var gy = GAYA_TEMPAT[tmpt.jenis] || GAYA_TEMPAT.warkop;
+      var namaPapan = (tmpt.nama && tmpt.jenis === 'minimarket') ? tmpt.nama.toUpperCase() : tmpt.jenis === 'madura' ? 'WARUNG MADURA 24 JAM' : null;
+      if (tmpt.jenis === 'spbu') gambarSpbuTempat(nowWk, gp);
+      else if (gy.ruko) {
+        if (tmpt.jenis === 'minimarket' && /alfa/i.test(tmpt.nama || '')) gy = GAYA_TEMPAT.minimarket2;
+        gambarRukoTempat(tmpt.jenis, gy, nowWk, gp, namaPapan);
+      } else {
+      /* alas tanah padat + bayangan tenda */
+      cx.fillStyle = 'rgba(0,0,0,.16)'; cx.beginPath(); cx.ellipse(-140, 3, 92, 7, 0, 0, Math.PI * 2); cx.fill();
+      /* tiang & atap tenda terpal, papan nama di atas */
+      kotak(-222, -80, 3, 82, '#6b7280'); kotak(-62, -80, 3, 82, '#6b7280');
+      var wTnd = gy.tenda;
+      for (var ti = 0; ti < 8; ti++) poli([-232 + ti * 22, -80, -210 + ti * 22, -80, -207 + ti * 22, -92, -229 + ti * 22, -92], wTnd[ti % 2]);
+      for (var tj = 0; tj < 8; tj++) { cx.fillStyle = wTnd[tj % 2]; cx.beginPath(); cx.arc(-221 + tj * 22, -80, 11, 0, Math.PI); cx.fill(); }
+      kotakBulat(-196, -110, 112, 17, 3, gy.papan); kotak(-148, -93, 2, 3, '#374151'); kotak(-130, -93, 2, 3, '#374151');
+      cx.font = '900 9.5px "Baloo 2", "Nunito", system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = gy.teksPapan || '#fff';
+      cx.fillText(gy.label, -140, -101.2);
+      if (gp > 0.2) { /* lampu bohlam di bawah tenda saat gelap */
+        var glWk = cx.createRadialGradient(-140, -74, 2, -140, -60, 90);
+        glWk.addColorStop(0, 'rgba(253,230,138,' + Math.min(0.32, gp * 0.36).toFixed(3) + ')'); glWk.addColorStop(1, 'rgba(253,230,138,0)');
+        cx.fillStyle = glWk; cx.fillRect(-235, -80, 180, 84);
+        bulat(-140, -76, 2.5, '#fef3c7');
+      }
+      /* penjual berdiri di balik gerobak / etalase */
+      gambarKarakterRumah(-184, -6, gy.penjualG || 'cowok', nowWk, { skala: 0.8, baju: gy.baju, label: 'Penjual' });
+      kotak(-212, -30, 56, 30, gy.gerobak); kotak(-215, -35, 62, 6, gy.atasGerobak); kotak(-212, -16, 56, 16, gy.gerobakBawah);
+      gambarPropTempat(tmpt.jenis, nowWk);
+      cx.font = '800 6px "Baloo 2", "Nunito", system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#fef3c7';
+      cx.fillText(gy.kecil, -184, -22);
+      }
+      /* tamu lain & pemain duduk (pemain baru duduk setelah selesai parkir & berjalan) */
+      if (!gy.berdiri) gambarWarkopSopir(-140, 0, nowWk + 800, { gender: 'cewek', warnaBaju: '#ec4899', namaPemain: 'Tamu' });
+    return gy;
+  }
   /* ---------- P429: jemput / ambil / antar di adegan perjalanan yang sama (tanpa potong adegan) ---------- */
   var DATANG_HD = 3.6, A_DATANG = 0, A_PERGI = 130, titikHD = null, pintuHD = {};
   function hitungTitikHD(f, kmhAsli) {
@@ -7779,17 +7815,29 @@
     }
   }
   function gambarJalanRaya(s, t, dt) {
-    var m = s.menit % 1440, f = s.ojek || {}, jalan = W > H ? Math.round(H * 0.45) : (H - 345), hor = jalan - 32;
+    var m = s.menit % 1440, f = s.ojek || {}, jalan = W > H ? Math.round(H * 0.47) : (H - 345), hor = jalan - 32; /* P430: sejajar adegan pangkalan */
     var isCar = (f.mode === 'mobil' || f.mode === 'pikap') && !!s.mobil;
     var kmh = f.kmh != null ? f.kmh : 44;
     /* P429: Indonesia lajur kiri — motor & mobil kita melaju ke KANAN di lajur jauh, jadi tempat jemput/antar ada di deretan bangunan seberang.
        Jemput, ambil pesanan, turunkan penumpang terjadi di adegan perjalanan yang SAMA (tanpa ganti adegan): kendaraan melambat,
        bangunan tujuan bergulir masuk lalu berhenti tepat di depannya, lalu kita jalan lagi dan bangunan tertinggal keluar layar. */
-    var balik = false;
-    var vehX = isCar ? W * 0.44 : W * 0.5;
-    var vehY = isCar ? jalan + 42 : jalan + 36;
+    /* P430: balik ke pangkalan — putar arah sendiri (U-turn) dari lajur jauh ke lajur dekat, lalu melaju ke kiri */
+    var blk = f.status === 'balik';
+    var uPt = blk ? (f.mulaiMs ? Math.min(1, (Date.now() - f.mulaiMs) / (f.putarMs || 2600)) : 0) : 1;
+    var ePt = uPt * uPt * (3 - 2 * uPt);
+    var balik = blk && uPt >= 0.5;
+    var xJauh = isCar ? W * 0.44 : W * 0.5, xDekat = isCar ? W * 0.44 : W * 0.74;
+    var yJauh = isCar ? jalan + 42 : jalan + 36, yDekat = isCar ? jalan + 84 : jalan + 76;
+    var vehX = blk ? xJauh + (xDekat - xJauh) * ePt : xJauh;
+    var vehY = blk ? yJauh + (yDekat - yJauh) * ePt : yJauh;
+    var sxPt = blk ? Math.cos(Math.PI * uPt) : 1; if (Math.abs(sxPt) < 0.22) sxPt = sxPt < 0 ? -0.22 : 0.22;
     var tHD = hitungTitikHD(f, kmh);
     kmh = tHD.kmh;
+    var tibaPkl = blk && f.sisaKmTepat != null && f.sisaKmTepat < 3.6 && f.warkopTujuan;
+    if (!tHD.f && !tibaPkl) { /* kecepatan tampilan dihaluskan agar gerak tidak tersendat */
+      anim.kmhHalus = anim.kmhHalus == null ? kmh : anim.kmhHalus + (kmh - anim.kmhHalus) * Math.min(1, (dt || 16) / 900);
+      kmh = anim.kmhHalus;
+    } else anim.kmhHalus = kmh;
     var st = gambarJalanHD(s, t, dt || 16, {
       balik: balik,
       kdSusp: (s.ojek && (s.ojek.mode === 'mobil' || s.ojek.mode === 'pikap')) ? s.mobil : (s.motor || s.mobil),
@@ -7803,7 +7851,7 @@
     var rupaJr = rupaPenumpang((f.x && f.x.nama) || f.nama, (f.x && f.x.gender) || f.gender, (f.x && f.x.anak) || f.anak); /* P425 */
     if (balik) {
       /* lajur jauh: mobil lawan arah melaju ke kanan, digambar LEBIH DULU agar motor pemain (lajur dekat) tetap terlihat jelas */
-      var lajuL0 = hdScroll * 2.4 + t * 0.085;
+      var lajuL0 = hdScroll * 2.2 + t * 0.30;
       var siklusL0 = Math.floor(lajuL0 / (W + 260)) % 3;
       var sxL0 = -110 + (lajuL0 % (W + 260));
       cx.save(); cx.translate(sxL0, jalan + 54); cx.scale(2.15, 2.15);
@@ -7814,27 +7862,32 @@
     if (tHD.f) gambarTitikHD(s, t, tHD, jalan, hor, gp, vehX, isCar, goyang);
     if (tHD.berhenti) { /* kendaraan & orang sudah digambar oleh gambarTitikHD */ }
     else if (isCar) {
-      gambarBloomLampuRem(vehX - 72, vehY - 22 + goyang, gp);
-      cx.save(); cx.translate(vehX, vehY + 8 + goyang); cx.scale(2.35, 2.35);
+      gambarBloomLampuRem(sxPt < 0 ? vehX + 72 : vehX - 72, vehY - 22 + goyang, gp);
+      cx.save(); cx.translate(vehX, vehY + 8 + goyang); cx.scale(2.35 * Math.abs(sxPt), 2.35);
       var bawaKargoPk = !!(antar && f.mode === 'pikap');
-      gambarMobil(0, 0, s.mobil.bentuk, s.mobil.id, false, st.wheel, gp, bawaKargoPk, { warnaCat: s.mobil.warnaCat, kotor: s.mobil.kotor || 0, jenisKotor: s.mobil.jenisKotor || '', adaSupir: true, adaPenumpang: antar && f.jenis === 'penumpang', terpal: !!(f.x && f.x.lintasProvinsi), baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain });
+      gambarMobil(0, 0, s.mobil.bentuk, s.mobil.id, sxPt < 0, st.wheel, gp, bawaKargoPk, { warnaCat: s.mobil.warnaCat, kotor: s.mobil.kotor || 0, jenisKotor: s.mobil.jenisKotor || '', adaSupir: true, adaPenumpang: antar && f.jenis === 'penumpang', terpal: !!(f.x && f.x.lintasProvinsi), baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain });
       cx.restore();
-      pencahayaanLuar(m, t, jalan, vehX + 76, vehY - 24 + goyang, !!s.biled);
+      pencahayaanLuar(m, t, jalan, sxPt < 0 ? vehX - 76 : vehX + 76, vehY - 24 + goyang, !!s.biled, sxPt < 0 ? -1 : undefined);
     } else {
-      gambarBloomLampuRem(vehX - 41, vehY - 22 + goyang, gp);
-      cx.save(); cx.translate(vehX, vehY + goyang); cx.scale(1.45, 1.45);
+      gambarBloomLampuRem(sxPt < 0 ? vehX + 41 : vehX - 41, vehY - 22 + goyang, gp);
+      cx.save(); cx.translate(vehX, vehY + goyang); cx.scale(1.45 * sxPt, 1.45);
       gambarMotorKu(0, 0, s.motorId, { kiri: false, naik: true, jalan: kmh > 0.5, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '', baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, bonceng: antar && f.jenis === 'penumpang', bajuBonceng: rupaJr.baju, tampilanBonceng: rupaJr.tampilan, genderBonceng: rupaJr.gender, helmBonceng: rupaJr.helm, muatan: antar && f.jenis !== 'penumpang' ? (f.jenis === 'makanan' ? 'makanan' : 'paket') : null }, t);
       cx.restore();
-      pencahayaanLuar(m, t, jalan, vehX + 64, vehY - 44 + goyang, !!s.biled);
+      pencahayaanLuar(m, t, jalan, sxPt < 0 ? vehX - 64 : vehX + 64, vehY - 44 + goyang, !!s.biled, sxPt < 0 ? -1 : undefined);
     }
     /* Lajur depan (lawan arah ke kiri di jalan+96): digambar SETELAH lajur jauh & solid (tidak transparan, tidak nembus motor) */
     if (!balik) {
-      var lajuLawan1 = hdScroll * 2.4 + t * 0.085;
+      var lajuLawan1 = hdScroll * 2.2 + t * 0.30;
       var siklus1 = Math.floor(lajuLawan1 / (W + 260)) % 3;
       var sx = W + 110 - (lajuLawan1 % (W + 260));
       cx.save(); cx.translate(sx, jalan + 96); cx.scale(2.15, 2.15);
       gambarMobil(0, 0, ['mpv', 'hatch', 'suv'][siklus1], ['avanza', 'agya', 'rush'][siklus1], true, t * 0.024, gp, false, { adaSupir: true, baju: '#334155' });
       cx.restore();
+    }
+    if (tibaPkl) { /* P430: warkop pangkalan di rumput sisi dekat bergulir masuk sesuai sisa jarak; berhenti tepat saat tiba */
+      var wkT = f.warkopTujuan, tmT = { jenis: wkT.jenis || (wkT.kafe ? 'coffeeshop' : 'warkop'), nama: wkT.nama };
+      var xWkT = W * 0.74 - f.sisaKmTepat * 352;
+      if (xWkT > -60) { cx.save(); cx.translate(xWkT, jalan + 118); cx.scale(1.25, 1.25); gambarStrukturTempat(tmT, Date.now(), gp); cx.restore(); }
     }
     gambarCipratanHD(dt || 16);
     if (kmh > 58) {
@@ -8600,7 +8653,7 @@
     });
     var gp = st.gp, goyang = st.goyang + (st.swerveY || 0), mob = s.mobil || { bentuk: 'mpv', id: 'avanza' };
     /* P76 (Poin 3): Mobil lawan arah Travel di lajur bawah (jt+84) menghadap KIRI (kiri=true) & melaju ke KIRI (tidak lagi jalan mundur di lajur kita!) */
-    var lajuLawanTrv = hdScroll * 2.4 + t * 0.085;
+    var lajuLawanTrv = hdScroll * 2.2 + t * 0.30;
     var siklusTrv = Math.floor(lajuLawanTrv / (W + 280)) % 3;
     var sx = W + 110 - (lajuLawanTrv % (W + 280));
     gambarMobil(sx, jt + 84, ['mpv', 'hatch', 'suv'][siklusTrv], ['avanza', 'agya', 'rush'][siklusTrv], true, t * 0.024, gp, false, { adaSupir: true, baju: '#334155' });
@@ -8697,6 +8750,7 @@
     }
     var kaki = f.kend === 'kaki', isCar = f.kend === 'mobil';
     var kmh = f.kmh != null ? f.kmh : (kaki ? 4.5 : (isCar ? 48 : 38));
+    anim.kmhTr = anim.kmhTr == null ? kmh : anim.kmhTr + (kmh - anim.kmhTr) * Math.min(1, (dt || 16) / 900); kmh = anim.kmhTr; /* P430: gerak halus */
     var vehX = isCar ? W * 0.46 : (kaki ? W * 0.45 : W * 0.42);
     var vehY = isCar ? jalan + 42 : (kaki ? jalan + 4 : jalan + 32);
     var st = gambarJalanHD(s, t, dt || 16, {
@@ -8747,7 +8801,7 @@
     pencahayaanLuar(m, t, jalan, kaki ? null : (isCar ? vehX + 46 : vehX + 28), kaki ? null : (isCar ? vehY - 18 + goyang : vehY - 26 + goyang), !!s.biled);
     /* Lajur depan (lawan arah ke kiri di jalan+96): digambar SETELAH lajur jauh & solid */
     if (!kaki) {
-      var lajuLawan2 = hdScroll * 2.4 + t * 0.085;
+      var lajuLawan2 = hdScroll * 2.2 + t * 0.30;
       var siklus2 = Math.floor(lajuLawan2 / (W + 260)) % 3;
       var sx = W + 110 - (lajuLawan2 % (W + 260));
       cx.save(); cx.translate(sx, jalan + 96); cx.scale(2.15, 2.15);
@@ -10530,14 +10584,18 @@
     var camTr = 0;
     if (s.ojek && s.ojek.status === 'turun') { var dtkTr = Math.max(0, s.ojek.u || 0) * 5.2, tGoTr = s.ojek.jenis === 'penumpang' ? 2.0 : 3.3; camTr = dtkTr > tGoTr ? Math.pow(dtkTr - tGoTr, 2) * 150 : 0; }
     var gsr = camTr % W;
-    for (var ulgL = 0; ulgL < (camTr > 0 ? 2 : 1); ulgL++) {
+    var latarHD = !!((s.ojek && s.ojek.status === 'standby' && s.ojek.warkop) || s.tempatMakan); /* P430: tempat mangkal memakai latar yang SAMA dengan adegan perjalanan → tiba tanpa ganti adegan */
+    if (latarHD) {
+      gambarJalanHD(s, t, dt || 16, { balik: true, kdSusp: s.motor || s.mobil, hor: jalan - 32, jalanTop: jalan, kmh: 0, kondisi: 'mulus', medan: (s.ojek && s.ojek.lokSekarang && s.ojek.lokSekarang.medan) || 'kota', tier: tierW, isCar: false, vehX: -999, vehY: jalan + 76, frontTireX: -999, rearTireX: -999, tireY: jalan + 80 });
+    }
+    for (var ulgL = 0; ulgL < (latarHD ? 0 : camTr > 0 ? 2 : 1); ulgL++) {
       cx.save(); cx.translate(-gsr + ulgL * (W - 2), 0);
       gambarLatarWilayah(tierW, m, dasarRuko, s, t);
       if (s.ramadan) gambarStandTakjil(dasarRuko + 14, m, t);
       cx.restore();
     }
-    if (gp > 0) { cx.fillStyle = 'rgba(10,18,45,' + (gp * 0.38).toFixed(3) + ')'; cx.fillRect(0, 0, W, dasarRuko); }
-    for (var ulgJ = 0; ulgJ < (camTr > 0 ? 2 : 1); ulgJ++) {
+    if (gp > 0 && !latarHD) { cx.fillStyle = 'rgba(10,18,45,' + (gp * 0.38).toFixed(3) + ')'; cx.fillRect(0, 0, W, dasarRuko); }
+    for (var ulgJ = 0; ulgJ < (latarHD ? 0 : camTr > 0 ? 2 : 1); ulgJ++) {
       cx.save(); cx.translate(-gsr + ulgJ * (W - 2), 0);
       gambarJalan(trotoar, jalan, s, t);
       if (tierW === 'desa') kotak(0, trotoar, W, jalan - trotoar, '#7da356');
@@ -10681,9 +10739,10 @@
     } else if (diWarkop && s.motorId && !pakaiMblTp) {
       /* P387 + P421: motor masuk ke rumput, berhenti, standar samping diturunkan, pengendara turun; lalu terparkir kosong */
       var xMt = W * 0.74, naikMt = false, jlnMt = false, stdMt = 1;
-      if (pkU < 1.6) { var eMt = 1 - Math.pow(1 - pkU / 1.6, 2); xMt = W * 0.74 + (1 - eMt) * W * 0.42; naikMt = true; jlnMt = eMt < 0.96; stdMt = 0; }
+      var yMtP = jalan + 112; /* P430: tiba dari lajur dekat (posisi sama dengan akhir perjalanan balik), menepi turun ke rumput */
+      if (pkU < 1.6) { var eMt = 1 - Math.pow(1 - pkU / 1.6, 2); yMtP = jalan + 76 + 36 * eMt; xMt = W * 0.74 - eMt * 6; naikMt = true; jlnMt = eMt < 0.96; stdMt = 0; }
       else if (pkU < 2.4) { naikMt = true; stdMt = Math.min(1, (pkU - 1.6) / 0.5); }
-      cx.save(); cx.translate(xMt, jalan + 112); cx.scale(1.45, 1.45);
+      cx.save(); cx.translate(xMt, yMtP); cx.scale(1.45, 1.45);
       gambarMotorKu(0, 0, s.motorId, naikMt ? { kiri: true, naik: true, jalan: jlnMt, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '', baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender } : { kiri: true, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '' }, t);
       if (stdMt > 0) { /* standar samping: berputar dari terlipat ke menapak tanah */
         cx.save(); cx.translate(STANDAR_X, STANDAR_Y); cx.rotate((1 - stdMt) * -1.2 + 0.35);
@@ -10705,37 +10764,7 @@
       var kWk = 1.25, xWk = W * 0.74, yWk = jalan + 118; /* skala: orang duduk ±0,7× panjang motor */
       var gy = GAYA_TEMPAT[tmpt.jenis] || GAYA_TEMPAT.warkop;
       cx.save(); cx.translate(xWk, yWk); cx.scale(kWk, kWk);
-      var namaPapan = (tmpt.nama && tmpt.jenis === 'minimarket') ? tmpt.nama.toUpperCase() : tmpt.jenis === 'madura' ? 'WARUNG MADURA 24 JAM' : null;
-      if (tmpt.jenis === 'spbu') gambarSpbuTempat(nowWk, gp);
-      else if (gy.ruko) {
-        if (tmpt.jenis === 'minimarket' && /alfa/i.test(tmpt.nama || '')) gy = GAYA_TEMPAT.minimarket2;
-        gambarRukoTempat(tmpt.jenis, gy, nowWk, gp, namaPapan);
-      } else {
-      /* alas tanah padat + bayangan tenda */
-      cx.fillStyle = 'rgba(0,0,0,.16)'; cx.beginPath(); cx.ellipse(-140, 3, 92, 7, 0, 0, Math.PI * 2); cx.fill();
-      /* tiang & atap tenda terpal, papan nama di atas */
-      kotak(-222, -80, 3, 82, '#6b7280'); kotak(-62, -80, 3, 82, '#6b7280');
-      var wTnd = gy.tenda;
-      for (var ti = 0; ti < 8; ti++) poli([-232 + ti * 22, -80, -210 + ti * 22, -80, -207 + ti * 22, -92, -229 + ti * 22, -92], wTnd[ti % 2]);
-      for (var tj = 0; tj < 8; tj++) { cx.fillStyle = wTnd[tj % 2]; cx.beginPath(); cx.arc(-221 + tj * 22, -80, 11, 0, Math.PI); cx.fill(); }
-      kotakBulat(-196, -110, 112, 17, 3, gy.papan); kotak(-148, -93, 2, 3, '#374151'); kotak(-130, -93, 2, 3, '#374151');
-      cx.font = '900 9.5px "Baloo 2", "Nunito", system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = gy.teksPapan || '#fff';
-      cx.fillText(gy.label, -140, -101.2);
-      if (gp > 0.2) { /* lampu bohlam di bawah tenda saat gelap */
-        var glWk = cx.createRadialGradient(-140, -74, 2, -140, -60, 90);
-        glWk.addColorStop(0, 'rgba(253,230,138,' + Math.min(0.32, gp * 0.36).toFixed(3) + ')'); glWk.addColorStop(1, 'rgba(253,230,138,0)');
-        cx.fillStyle = glWk; cx.fillRect(-235, -80, 180, 84);
-        bulat(-140, -76, 2.5, '#fef3c7');
-      }
-      /* penjual berdiri di balik gerobak / etalase */
-      gambarKarakterRumah(-184, -6, gy.penjualG || 'cowok', nowWk, { skala: 0.8, baju: gy.baju, label: 'Penjual' });
-      kotak(-212, -30, 56, 30, gy.gerobak); kotak(-215, -35, 62, 6, gy.atasGerobak); kotak(-212, -16, 56, 16, gy.gerobakBawah);
-      gambarPropTempat(tmpt.jenis, nowWk);
-      cx.font = '800 6px "Baloo 2", "Nunito", system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#fef3c7';
-      cx.fillText(gy.kecil, -184, -22);
-      }
-      /* tamu lain & pemain duduk (pemain baru duduk setelah selesai parkir & berjalan) */
-      if (!gy.berdiri) gambarWarkopSopir(-140, 0, nowWk + 800, { gender: 'cewek', warnaBaju: '#ec4899', namaPemain: 'Tamu' });
+      gy = gambarStrukturTempat(tmpt, nowWk, gp);
       var xKursi = gy.berdiri ? xWk - 64 : xWk - 100 * kWk, dariX = pakaiMblTp ? 252 + 70 : W * 0.74 - 30, durJl = Math.max(1.1, Math.abs(dariX - xKursi) / 230), sdhDuduk = pkU >= 2.4 + durJl;
       if (sdhDuduk && gy.berdiri) { cx.restore(); cx.save(); gambarKarakterRumah(xKursi, yWk - 2, s.gender || 'cewek', t, { skala: 1.0, driver: true, baju: s.warnaBaju || '#00aa13', tampilan: pakaianLuar(s.tampilan), usia: s.usiaPemain, label: 'Kamu' }); }
       else if (sdhDuduk) {
