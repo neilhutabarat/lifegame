@@ -97,24 +97,25 @@
     cx.restore();
   }
   function _hbGambarTangan(cx, x1, y1, ang, kl, tebal, tepi) {
-    /* Telapak tangan & jemari alami (pergelangan ramping, telapak memanjang, ujung jari tumpul rapi — tidak bulat & tidak runcing) */
-    var L = Math.max(4.6, tebal * 1.35), W = Math.max(1.25, tebal * 0.36);
+    /* Telapak tangan & jemari alami menyatu mulus dengan lengan (tanpa garis pembatas pergelangan / sarung tangan) */
+    var L = Math.max(4.4, tebal * 1.25), W = Math.max(1.3, tebal * 0.38);
     cx.save();
     cx.translate(x1, y1);
     cx.rotate(ang);
     cx.beginPath();
-    cx.moveTo(-W * 0.5, -W * 0.72);
-    cx.lineTo(L * 0.52, -W * 0.92);
-    cx.quadraticCurveTo(L * 0.96, -W * 0.78, L, -W * 0.12);
+    cx.moveTo(-W * 0.4, -W * 0.72);
+    cx.lineTo(L * 0.52, -W * 0.90);
+    cx.quadraticCurveTo(L * 0.96, -W * 0.75, L, -W * 0.12);
     cx.quadraticCurveTo(L * 1.02, W * 0.35, L * 0.78, W * 0.62);
-    cx.quadraticCurveTo(L * 0.35, W * 0.85, -W * 0.5, W * 0.68);
+    cx.quadraticCurveTo(L * 0.35, W * 0.85, -W * 0.4, W * 0.68);
     cx.closePath();
-    if (tepi) { cx.strokeStyle = '#b58878'; cx.lineWidth = 0.85; cx.stroke(); }
+    if (tepi) { cx.strokeStyle = '#b58878'; cx.lineWidth = 1.3; cx.stroke(); }
     cx.fillStyle = kl; cx.fill();
+    cx.beginPath(); cx.arc(0, 0, W * 0.78, 0, Math.PI * 2); cx.fill();
     cx.restore();
   }
   function _hbGambarTelapakKaki(cx, pts, kl, tebal, tepi) {
-    /* Tumit & telapak kaki manusia (punggung kaki, lengkung telapak, ujung jari membulat — bukan buntung & bukan duri) */
+    /* Tumit & telapak kaki manusia menyatu mulus dengan pergelangan kaki (tanpa garis pembatas) */
     if (!pts || pts.length < 2) return;
     var p0 = pts[pts.length - 2], p1 = pts[pts.length - 1];
     var ang = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
@@ -129,8 +130,9 @@
     cx.quadraticCurveTo(L * 1.06, 0, L * 0.86, W * 0.52);
     cx.quadraticCurveTo(L * 0.35, W * 0.82, -W * 0.95, W * 0.72);
     cx.closePath();
-    if (tepi) { cx.strokeStyle = '#b58878'; cx.lineWidth = 0.9; cx.stroke(); }
+    if (tepi) { cx.strokeStyle = '#b58878'; cx.lineWidth = 1.4; cx.stroke(); }
     cx.fillStyle = kl; cx.fill();
+    cx.beginPath(); cx.arc(0, 0, W * 0.85, 0, Math.PI * 2); cx.fill();
     cx.restore();
   }
   function _hbKurva(cx, x0, y0, xm, ym, x1, y1, kl, tebal, tepi) {
@@ -381,7 +383,7 @@
       _hbKepala(cx, gambarKepalaPotret, xBahuAD, yBahuD + 1, xBahuAD - 1, yBahuD - 11, 10.4, pAtas, -0.18, eA, klAtas, 0.70, -1);
       _hbLendir(cx, xD + 14, yKas + 7, t, 0.15);
       _hbKurva(cx, xD - 1, yD - 24, xD + 6, yD - 20, xAD + 1, yPingD - 2, klBawah, 3.8, true);
-      _hbKurva(cx, xBahuAD - 1, yBahuD + 3, xD + 3, yD - 28, xD - 4, yD - 28, klAtas, 3.6, true);
+      _hbKurva(cx, xBahuAD - 1, yBahuD + 3, xD + 2, yD - 31, xD - 7, yD - 33, klAtas, 3.6, true);
     } else if (gaya === 'doggy') {
       /* DOGGY STYLE (Diagonal 3/4): tempo cepat konstan tanpa jeda, tubuh cewek ikut sedikit terayun berlawanan */
       var ritmeDoggy = Math.sin(_hbFase.doggy);
@@ -496,8 +498,8 @@
       });
       _hbKepala(cx, gambarKepalaPotret, xBahuCwk, yBahuCwk + 1, xBahuCwk - 2, yBahuCwk - 10, 10.4, pAtas, -0.28, eA, klAtas, 0.70, -1);
       _hbLendir(cx, cxA - 2, yKas + 6, t, 0.55);
-      _hbTulangKaki(cx, [[xBahuCwk - 3, yBahuCwk + 2], [xBahuCwk - 12, yKas - 13], [xKasur + 40, yKas - 6]], klAtasJauh, 3.3, HB_GARIS, true);
-      _hbTulangKaki(cx, [[xBahuCwk - 2, yBahuCwk + 3], [xBahuCwk - 8, yKas - 11], [xKasur + 44, yKas - 4]], klAtas, 3.5, HB_GARIS, true);
+      _hbTulangKaki(cx, [[xBahuCwk - 3, yBahuCwk + 2], [xBahuCwk - 12, yKas - 13], [xKasur + 40, yKas - 6]], klAtasJauh, 3.8, HB_GARIS, true);
+      _hbTulangKaki(cx, [[xBahuCwk - 2, yBahuCwk + 3], [xBahuCwk - 8, yKas - 11], [xKasur + 44, yKas - 4]], klAtas, 4.0, HB_GARIS, true);
       /* Tangan cowok lurus santai di atas kasur samping tubuhnya */
       _hbKurva(cx, xKasur + 31, yKas - 2, xKasur + 42, yKas + 4, xKasur + 56, yKas + 6, klBawah, 3.5, true);
     } else if (gaya === 'berlutut') {
@@ -513,31 +515,31 @@
       });
       _hbKepala(cx, gambarKepalaPotret, xKasur + 28, yKas - 2, xKasur + 20, yKas - 10, 10.6, pBawah, -0.25, eB, klBawah, 0.76, 1);
 
-      var xHipK = xKasur + 71 + ayunMajuK * 0.65, yHipK = yKas - 2;
-      var xBahuK = xKasur + 68, yBahuK = yKas - 33;
+      var xHipK = xKasur + 73 + ayunMajuK * 0.60, yHipK = yKas - 10;
+      var xBahuK = xKasur + 69, yBahuK = yKas - 37;
       _hbTubuhDanKaki(cx, klAtas, function () {
-        _hbTulangKaki(cx, [[xHipK - 1, yHipK + 2], [xKasur + 76, yKas + 4], [xKasur + 98, yKas + 4]], HB_GARIS, 6.8, HB_GARIS);
-        _hbTulangKaki(cx, [[xHipK + 2, yHipK + 4], [xKasur + 83, yKas + 8], [xKasur + 106, yKas + 9]], HB_GARIS, 7.2, HB_GARIS);
+        _hbTulangKaki(cx, [[xHipK - 1, yHipK + 1], [xKasur + 76, yKas + 2], [xKasur + 96, yKas + 2]], HB_GARIS, 6.8, HB_GARIS);
+        _hbTulangKaki(cx, [[xHipK + 2, yHipK + 2], [xKasur + 80, yKas + 6], [xKasur + 100, yKas + 6]], HB_GARIS, 7.2, HB_GARIS);
       }, function () {
-        _hbTulangKaki(cx, [[xHipK - 1, yHipK + 2], [xKasur + 76, yKas + 4], [xKasur + 98, yKas + 4]], klAtasJauh, 6.6);
-        _hbBadanSamping(cx, xHipK, yHipK, xBahuK, yBahuK, klAtas, pAtas.gender !== 'cowok', -1, 1.26, 1.6);
-        _hbTulangKaki(cx, [[xHipK + 2, yHipK + 4], [xKasur + 83, yKas + 8], [xKasur + 106, yKas + 9]], klAtas, 7.0);
+        _hbTulangKaki(cx, [[xHipK - 1, yHipK + 1], [xKasur + 76, yKas + 2], [xKasur + 96, yKas + 2]], klAtasJauh, 6.6);
+        _hbBadanSamping(cx, xHipK, yHipK, xBahuK, yBahuK, klAtas, pAtas.gender !== 'cowok', -1, 1.24, 1.4);
+        _hbTulangKaki(cx, [[xHipK + 2, yHipK + 2], [xKasur + 80, yKas + 6], [xKasur + 100, yKas + 6]], klAtas, 7.0);
       });
       _hbKepala(cx, gambarKepalaPotret, xBahuK, yBahuK + 1, xBahuK - 2, yBahuK - 11, 10.6, pAtas, -0.26, eA, klAtas, 0.70, -1);
-      _hbKapsulMasuk(cx, xHipK - 2, yHipK + 1.5, xPingCwkK + 2, yPingCwkK, klAtas, klBawah, 3.6);
+      _hbKapsulMasuk(cx, xHipK - 3, yHipK + 5, xPingCwkK + 2, yPingCwkK, klAtas, klBawah, 3.6);
       _hbTubuhDanKaki(cx, klBawah, function () {
         _hbTulangKaki(cx, [[xPingCwkK + 1, yPingCwkK + 5], [xKasur + 74, yKas + 6], [xKasur + 90, yKas + 12]], HB_GARIS, 7.2, HB_GARIS, true);
       }, function () {
         _hbTulangKaki(cx, [[xPingCwkK + 1, yPingCwkK + 5], [xKasur + 74, yKas + 6], [xKasur + 90, yKas + 12]], klBawah, 7.2, false, true);
       });
-      /* Tangan cewek rileks memanjang di kasur & kedua lengan cowok bertekuk siku proporsional memegang paha cewek */
-      _hbTulangKaki(cx, [[xBahuK - 1, yBahuK + 2], [xBahuK + 4, yBahuK + 14], [xKasur + 63, yKas - 20]], klAtasJauh, 3.3, HB_GARIS, true);
+      /* Tangan cewek rileks di kasur & kedua lengan cowok menjulur ke depan memegang paha cewek */
+      _hbKurva(cx, xBahuK - 1, yBahuK + 3, xKasur + 64, yKas - 26, xKasur + 62, yKas - 21, klAtasJauh, 3.3, true);
       _hbKurva(cx, xKasur + 30, yKas - 2, xKasur + 43, yKas + 4, xKasur + 56, yKas + 6, klBawah, 3.5, true);
-      _hbTulangKaki(cx, [[xBahuK - 2, yBahuK + 4], [xBahuK + 4, yBahuK + 16], [xKasur + 62, yKas - 15]], klAtas, 3.5, HB_GARIS, true);
+      _hbKurva(cx, xBahuK - 2, yBahuK + 4, xKasur + 63, yKas - 21, xKasur + 61, yKas - 15, klAtas, 3.5, true);
       _hbLendir(cx, xKasur + 68, yKas + 7, t, 0.62);
     } else {
-      /* ROMANTIS (Normal, Diagonal 3/4): cewek berbaring normal tampak samping (kepala tidak tertekuk), portal cewek terpisah bersih dari badan cowok */
-      var ayunMajuN = -ritme * 3.6 * ritmeAmp;
+      /* ROMANTIS (Normal, Diagonal 3/4): kapsul proporsional tidak kepanjangan, kedua kaki cowok tampak + belahan pantat alami */
+      var ayunMajuN = -ritme * 3.4 * ritmeAmp;
       var ayunCwkR = -ayunMajuN * 0.30;
       var xPingCwkR = xKasur + 58 + ayunCwkR;
       var yPingCwkR = yKas + 2;
@@ -551,20 +553,27 @@
 
       var xBahuAtas = xKasur + 30 + ayunMajuN * 0.14;
       var yBahuAtas = yKas - 10;
-      var xPingAtas = xKasur + 77 + ayunMajuN * 0.55;
+      var xPingAtas = xKasur + 69 + ayunMajuN * 0.50;
       var yPingAtas = yKas;
       _hbTubuhDanKaki(cx, klAtas, function () {
-        _hbTulangKaki(cx, [[xPingAtas + 1, yPingAtas + 1], [xKasur + 92 + ayunMajuN * 0.2, yKas + 3], [xKasur + 112, yKas + 8]], HB_GARIS, 7.6, HB_GARIS);
+        _hbTulangKaki(cx, [[xPingAtas - 1, yPingAtas - 2], [xKasur + 84 + ayunMajuN * 0.2, yKas - 3], [xKasur + 104, yKas + 2]], HB_GARIS, 6.8, HB_GARIS);
+        _hbTulangKaki(cx, [[xPingAtas - 1, yPingAtas], [xKasur + 86 + ayunMajuN * 0.2, yKas + 4], [xKasur + 106, yKas + 9]], HB_GARIS, 7.4, HB_GARIS);
       }, function () {
-        _hbTulangKaki(cx, [[xPingAtas + 1, yPingAtas + 1], [xKasur + 92 + ayunMajuN * 0.2, yKas + 3], [xKasur + 112, yKas + 8]], klAtas, 7.4);
-        _hbBadanSamping(cx, xPingAtas, yPingAtas, xBahuAtas, yBahuAtas, klAtas, pAtas.gender !== 'cowok', -1, 1.26, -1.2);
+        _hbTulangKaki(cx, [[xPingAtas - 1, yPingAtas - 2], [xKasur + 84 + ayunMajuN * 0.2, yKas - 3], [xKasur + 104, yKas + 2]], klAtasJauh, 6.8);
+        _hbBadanSamping(cx, xPingAtas, yPingAtas, xBahuAtas, yBahuAtas, klAtas, pAtas.gender !== 'cowok', -1, 1.24, -1.2);
+        _hbTulangKaki(cx, [[xPingAtas - 1, yPingAtas], [xKasur + 86 + ayunMajuN * 0.2, yKas + 4], [xKasur + 106, yKas + 9]], klAtas, 7.4, false, true);
       });
+      /* Belahan pantat cowok membulat alami (bukan ujung lancip) */
+      cx.save();
+      cx.strokeStyle = 'rgba(115,58,46,0.48)'; cx.lineWidth = 1.1; cx.lineCap = 'round';
+      cx.beginPath(); cx.arc(xPingAtas - 1.5, yPingAtas - 1.5, 3.2, -0.4, 1.3); cx.stroke();
+      cx.restore();
       _hbKepala(cx, gambarKepalaPotret, xBahuAtas, yBahuAtas, xBahuAtas - 5, yBahuAtas - 9, 10.6, pAtas, -0.28, eA, klAtas, 0.76, -1);
-      _hbKurva(cx, xBahuAtas - 1, yBahuAtas + 1, xKasur + 33, yKas - 6, xKasur + 24, yKas - 5, klAtasJauh, 3.3, true);
-      _hbTulangKaki(cx, [[xBahuAtas + 1, yBahuAtas + 2], [xKasur + 38, yKas + 4], [xKasur + 27, yKas + 5]], klAtas, 3.6, HB_GARIS, true);
-      /* Tangan cewek memeluk ke belakang punggung cowok (jauh dari wajah/hidung) */
-      _hbKurva(cx, xKasur + 30, yKas - 1, xKasur + 39, yKas + 1, xKasur + 48, yKas - 4, klBawah, 3.4, true);
-      _hbKapsulMasuk(cx, xPingAtas - 4, yPingAtas + 1, xPingCwkR + 2, yPingCwkR, klAtas, klBawah, 3.6);
+      _hbKurva(cx, xBahuAtas - 1, yBahuAtas + 1, xKasur + 28, yKas - 12, xKasur + 16, yKas - 13, klAtasJauh, 3.3, true);
+      _hbTulangKaki(cx, [[xBahuAtas + 1, yBahuAtas + 2], [xKasur + 38, yKas + 4], [xKasur + 31, yKas + 6]], klAtas, 3.6, HB_GARIS, true);
+      /* Tangan cewek memeluk ke belakang punggung cowok (jauh dari wajah) */
+      _hbKurva(cx, xKasur + 30, yKas - 1, xKasur + 42, yKas + 2, xKasur + 52, yKas - 3, klBawah, 3.4, true);
+      _hbKapsulMasuk(cx, xPingAtas - 2, yPingAtas + 1, xPingCwkR + 2, yPingCwkR, klAtas, klBawah, 3.6);
       cx.save();
       cx.strokeStyle = 'rgba(115,58,46,0.52)'; cx.lineWidth = 1.05; cx.lineCap = 'round';
       cx.beginPath(); cx.moveTo(xPingCwkR + 1.5, yPingCwkR - 2.8); cx.quadraticCurveTo(xPingCwkR + 3.6, yPingCwkR, xPingCwkR + 1.5, yPingCwkR + 2.8); cx.stroke();
