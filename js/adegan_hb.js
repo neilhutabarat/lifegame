@@ -202,60 +202,6 @@
       cx.moveTo(bxD - tx * 1.4 * K, byD - ty * 1.4 * K);
       cx.quadraticCurveTo(bxD + nx * 2.8 * K, byD + ny * 2.8 * K, bxD + tx * 1.6 * K + nx * 4.4 * K, byD + ty * 1.6 * K + ny * 4.4 * K);
       cx.stroke();
-    } else if (gaya === 'close_up') {
-      /* CLOSE-UP KAPSUL & PORTAL (Makro 3/4): fokus penuh pada pertemuan panggul, lipatan portal, kapsul keluar-masuk, & lendir menetes */
-      var ayunCU = -ritme * 4.2 * ritmeAmp;
-      var masukDalam = Math.max(0, Math.min(1, (-ayunCU + 4.2) / 8.4));
-      var xCwkC = xKasur + 50 + ayunCU * 0.25;
-      var yCwkC = yKas + 1;
-      var xPortal = xCwkC + 4, yPortal = yCwkC + 0.5;
-      var xPriaC = xKasur + 74 + ayunCU * 0.72;
-      var yPriaC = yKas - 1;
-
-      /* Paha jauh cewek terangkat membuka ruang atas */
-      _hbTubuhDanKaki(cx, klBawah, function () {
-        _hbTulangKaki(cx, [[xCwkC - 1, yCwkC - 3], [xKasur + 68, yKas - 19], [xKasur + 84, yKas - 13]], HB_GARIS, 8.2, HB_GARIS);
-      }, function () {
-        _hbTulangKaki(cx, [[xCwkC - 1, yCwkC - 3], [xKasur + 68, yKas - 19], [xKasur + 84, yKas - 13]], klBawahJauh, 8.2);
-        _hbBadanSamping(cx, xCwkC, yCwkC, xKasur + 22, yKas - 2, klBawah, cwkBawah, 1, 1.22);
-      });
-
-      /* Panggul, kaki jauh, & kaki dekat cowok mendorong maju-mundur */
-      _hbTubuhDanKaki(cx, klAtas, function () {
-        _hbTulangKaki(cx, [[xPriaC, yPriaC - 2], [xKasur + 88 + ayunCU * 0.2, yKas - 3], [xKasur + 106, yKas + 2]], HB_GARIS, 7.2, HB_GARIS);
-        _hbTulangKaki(cx, [[xPriaC + 1, yPriaC + 2], [xKasur + 90 + ayunCU * 0.2, yKas + 4], [xKasur + 108, yKas + 9]], HB_GARIS, 7.8, HB_GARIS);
-      }, function () {
-        _hbTulangKaki(cx, [[xPriaC, yPriaC - 2], [xKasur + 88 + ayunCU * 0.2, yKas - 3], [xKasur + 106, yKas + 2]], klAtasJauh, 7.2);
-        _hbBadanSamping(cx, xPriaC, yPriaC, xKasur + 42, yKas - 11, klAtas, pAtas.gender !== 'cowok', -1, 1.26, -1.2);
-        _hbTulangKaki(cx, [[xPriaC + 1, yPriaC + 2], [xKasur + 90 + ayunCU * 0.2, yKas + 4], [xKasur + 108, yKas + 9]], klAtas, 7.6, false, true);
-      });
-
-      /* Detail makro portal cewek: bukaan lembut yang sedikit meregang saat kapsul masuk dalam + lipatan kulit halus */
-      cx.save();
-      var bukaR = 2.6 + masukDalam * 0.9;
-      cx.fillStyle = 'rgba(175,88,82,0.48)';
-      cx.beginPath(); cx.ellipse(xPortal + 0.5, yPortal, 2.2, bukaR + 1.1, 0.05, 0, Math.PI * 2); cx.fill();
-      cx.fillStyle = 'rgba(105,42,40,0.62)';
-      cx.beginPath(); cx.ellipse(xPortal, yPortal, 1.6, bukaR, 0.05, 0, Math.PI * 2); cx.fill();
-      cx.restore();
-
-      /* Batang kapsul detail masuk portal + benang lendir elastis & kilau */
-      _hbKapsulMasuk(cx, xPriaC - 3, yPriaC + 1, xPortal, yPortal, klAtas, klBawah, 4.1);
-      cx.save();
-      cx.strokeStyle = 'rgba(240,248,255,0.62)'; cx.lineWidth = 0.85; cx.lineCap = 'round';
-      cx.beginPath();
-      cx.moveTo(xPortal + 0.4, yPortal + 2.2);
-      cx.quadraticCurveTo((xPortal + xPriaC - 3) * 0.5, yPortal + 4.4, xPriaC - 4, yPriaC + 2.8);
-      cx.stroke();
-      cx.restore();
-
-      /* Paha dekat cewek terbuka lebar ke bawah agar zona masuk tetap 100% terbuka */
-      _hbTubuhDanKaki(cx, klBawah, function () {
-        _hbTulangKaki(cx, [[xCwkC + 1, yCwkC + 7], [xKasur + 72, yKas + 10], [xKasur + 88, yKas + 14]], HB_GARIS, 8.2, HB_GARIS, true);
-      }, function () {
-        _hbTulangKaki(cx, [[xCwkC + 1, yCwkC + 7], [xKasur + 72, yKas + 10], [xKasur + 88, yKas + 14]], klBawah, 8.2, false, true);
-      });
-      _hbLendir(cx, xPortal + 5, yKas + 8, t, 0.22);
     } else {
       var pxM = hx + tx * 0.65 * L + nx * ((lengkung ? Math.sin(Math.PI * 0.65) * lengkung : 0) + 1.4 * K);
       var pyM = hy + ty * 0.65 * L + ny * ((lengkung ? Math.sin(Math.PI * 0.65) * lengkung : 0) + 1.4 * K);
