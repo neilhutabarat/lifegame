@@ -14675,6 +14675,9 @@
     ADEGAN.init($('adegan'));
     pasangEvent();
     if (data && data.S) lanjut(data.S); else tampil('awal');
+    /* P449: tampilkan setelah layar pertama benar-benar siap (gaya & gambar termuat) */
+    var bukaTirai = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { document.documentElement.classList.add('siap-tampil'); }); }); };
+    if (document.readyState === 'complete') bukaTirai(); else { window.addEventListener('load', bukaTirai); setTimeout(bukaTirai, 2500); }
     requestAnimationFrame(putar);
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
       try {

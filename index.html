@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <style>/* P440: aplikasi terpasang (APK/PWA) dibuka saat HP tegak → layar gelap polos sebentar sampai sistem memutar ke horizontal; tidak ada portal miring / tahapan */
 html.tunggu-putar, html.tunggu-putar body { background: #0f1d24 !important; }
-html.tunggu-putar body > * { visibility: hidden !important; }</style>
+html.tunggu-putar body > * { visibility: hidden !important; }
+/* P449: layar gelap polos sampai game siap (portal setengah jadi tidak pernah tampil) */
+html:not(.siap-tampil), html:not(.siap-tampil) body { background: #0f1d24 !important; }
+html:not(.siap-tampil) body > * { visibility: hidden !important; }</style>
 <script>(function () { try {
   var potret = innerHeight > innerWidth && innerWidth <= 900;
   var terpasang = (matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)) || /; wv\)/.test(navigator.userAgent);
@@ -16,6 +19,7 @@ html.tunggu-putar body > * { visibility: hidden !important; }</style>
     addEventListener('resize', function () { if (innerWidth > innerHeight) lepas(); });
     setTimeout(lepas, 1800); /* bila sistem tidak memutar layar, tampilan diputar otomatis lewat CSS */
   }
+  setTimeout(function () { document.documentElement.classList.add('siap-tampil'); }, 15000); /* cadangan bila skrip gagal */
 } catch (e) {} })();</script>
 <title>The Driver</title>
 <meta name="theme-color" content="#0f1d24">
@@ -300,6 +304,6 @@ html.tunggu-putar body > * { visibility: hidden !important; }</style>
 <script src="js/peta_maritim.js?v=6"></script>
 <script src="js/kerja_kapal.js?v=21"></script>
 <script src="js/tempat_makan.js?v=5"></script>
-<script src="js/main.js?v=331"></script>
+<script src="js/main.js?v=332"></script>
 </body>
 </html>
