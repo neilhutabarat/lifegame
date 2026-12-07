@@ -586,16 +586,14 @@
 
   function gambarJalan(trotoar, jalan, s, t) {
     var hujan = !!(s && s.hujan);
-    var grTr = cx.createLinearGradient(0, trotoar, 0, jalan);
-    grTr.addColorStop(0, hujan ? '#8b8a84' : '#c6bfb3');
-    grTr.addColorStop(1, hujan ? '#72726d' : '#aba498');
-    cx.fillStyle = grTr; cx.fillRect(0, trotoar, W, jalan - trotoar);
-    cx.fillStyle = 'rgba(0,0,0,.07)';
-    for (var x = 0; x < W; x += 24) cx.fillRect(x, trotoar, 1, jalan - trotoar);
-    /* bayangan tepi trotoar 3D (PS2 depth) */
+    cx.fillStyle = hujan ? '#81807a' : '#bab3a7'; cx.fillRect(0, trotoar, W, jalan - trotoar);
+    /* bayangan tepi trotoar 3D */
     kotak(0, trotoar, W, 3, 'rgba(0,0,0,.14)');
-    /* trotoar bercat hitam putih khas jalan kota */
-    for (var x2 = 0; x2 < W; x2 += 20) kotak(x2, jalan - 7, 10, 7, (x2 / 20) % 2 ? '#f3f1ea' : '#26292e');
+    /* trotoar bercat hitam putih khas jalan kota (1 stroke dashed) */
+    cx.fillStyle = '#26292e'; cx.fillRect(0, jalan - 7, W, 7);
+    cx.save(); cx.strokeStyle = '#f3f1ea'; cx.lineWidth = 7; cx.setLineDash([10, 10]);
+    cx.beginPath(); cx.moveTo(10, jalan - 3.5); cx.lineTo(W, jalan - 3.5); cx.stroke();
+    cx.setLineDash([]); cx.restore();
     /* aspal 2 lajur realistis (lebar 98px) + bahu rumput/tanah rapi di bawahnya */
     var roadH = 98;
     var grAsp = cx.createLinearGradient(0, jalan, 0, jalan + roadH);
@@ -1593,17 +1591,55 @@
     }
     return { kulitHex: '#fff7f2', kulitBayang: '#ead2c4', rambutHex: '#1b1824', rambutKilau: '#3e3533', rambut: isBoy ? 0 : 30, mata: 0, alis: 0, hidung: 0, mulut: 0, isAnak: !!isAnak };
   }
+  var _kepalaSpriteCache = {}, _kepalaSpriteKeys = [];
   function gambarKepalaMini(targetCtx, x, y, r, gender, tp, opts) {
     opts = opts || {};
     var gnd = gender === 'cowok' ? 'cowok' : 'cewek';
     var tpUse = tampilanPakai(tp, opts.nama || '', gnd, !!opts.isAnak);
     var uUse = opts.usia != null ? opts.usia : (tpUse && tpUse.usia != null ? tpUse.usia : 24);
+    var rot = opts.rot || 0;
+    if (typeof document !== 'undefined' && document.createElement && Math.abs(rot) < 0.001) {
+      var uBucket = uUse < 12 ? 'a' : uUse < 45 ? 'd' : 't';
+      var kSp = gnd + '|' + (tpUse.kulit || '') + '|' + (tpUse.rambut || '') + '|' + (tpUse.warnaRambut || '') + '|' + (tpUse.mata || '') + '|' + (tpUse.mulut || '') + '|' + (tpUse.hijab || '') + '|' + (opts.pakaiHelm ? 1 : 0) + '|' + (opts.tanpaLeher ? 1 : 0) + '|' + (opts.merem ? 1 : 0) + '|' + (opts.ekspresi || '') + '|' + uBucket;
+      var spC = _kepalaSpriteCache[kSp];
+      if (!spC) {
+        var cvK = document.createElement('canvas');
+        var rRef = 20;
+        cvK.width = 128; cvK.height = 128;
+        var gK = cvK.getContext('2d');
+        if (gK) {
+          gambarKarakterAnime(gK, 64, 64, gnd, 1000, {
+            headOnly: true,
+            skala: (rRef / 14.8) / 0.64,
+            tampilan: tpUse,
+            usia: uUse,
+            rot: 0,
+            merem: !!opts.merem,
+            pakaiHelm: !!opts.pakaiHelm,
+            tanpaLeher: !!opts.tanpaLeher,
+            baju: opts.baju,
+            ekspresi: opts.ekspresi || ''
+          });
+          if (_kepalaSpriteKeys.length >= 60) {
+            var oldK = _kepalaSpriteKeys.shift();
+            delete _kepalaSpriteCache[oldK];
+          }
+          _kepalaSpriteKeys.push(kSp);
+          spC = _kepalaSpriteCache[kSp] = cvK;
+        }
+      }
+      if (spC) {
+        var scK = r / 20;
+        targetCtx.drawImage(spC, x - 64 * scK, y - 64 * scK, 128 * scK, 128 * scK);
+        return;
+      }
+    }
     gambarKarakterAnime(targetCtx, x, y, gnd, opts.t || 1000, {
       headOnly: true,
       skala: (r / 14.8) / 0.64,
       tampilan: tpUse,
       usia: uUse,
-      rot: opts.rot || 0,
+      rot: rot,
       merem: !!opts.merem,
       pakaiHelm: !!opts.pakaiHelm,
       tanpaLeher: !!opts.tanpaLeher,
@@ -1829,20 +1865,40 @@
   }
 
   /* Karakter berdiri penuh dengan proporsi anatomis realistis (~165–170 cm = ~136–142 px pada skala 1.0) */
+  var _charSpriteCache = {}, _charSpriteKeys = [];
   function gambarKarakterRumah(x, y, gender, t, o) {
     o = o || {};
     if (_modeAkt && !o.diRumah && o.skala && !o._boost) { o = Object.assign({}, o, { skala: o.skala * 1.4, _boost: 1 }); }
     var sk = o.skala || 1, cewek = gender === 'cewek';
     var sedangJalan = !!o.jalan;
-    var ayunKaki = sedangJalan ? Math.sin(t / 140) * 6 : 0;
-    var bob = sedangJalan ? Math.abs(Math.sin(t / 140)) * 2.2 : Math.sin(t / 520 + x * 0.1) * 1.1;
-    var baju = o.baju || (cewek ? '#c85a7c' : '#1f7a72');
-    var celana = o.celana || (cewek ? '#2f3d4c' : '#263340');
-    var tp = tampilanPakai(o.tampilan, o.label, gender, sk < 0.72);
-    var kulit = tp.kulitHex || '#fdeee4';
-    var berhijab = cewek && tp.rambut === 'hijab';
-
-    /* P73: Karakter Anime 2D Artikulasi 120 FPS (Cewek sebahu + kuncir kanan atas & Cowok Ikemen + mix & match baju/celana) */
+    if (typeof document !== 'undefined' && document.createElement && !o.hb && !o.tidur && !o.duduk && !o.mandi && !o.nunduk && sk <= 1.2) {
+      var step = sedangJalan ? (((Math.floor(t / 130) % 4) + 4) % 4) : 0;
+      var arahK = (o.arah != null && o.arah < 0) ? -1 : 1;
+      var tpK = tampilanPakai(o.tampilan, o.label, gender, sk < 0.72);
+      var kC = (cewek ? 'c' : 'm') + '|' + Math.round(sk * 100) + '|' + step + '|' + arahK + '|' + (o.baju || '') + '|' + (o.celana || '') + '|' + (o.label || '') + '|' + (o.driver ? 1 : 0) + '|' + (tpK.kulit || '') + '|' + (tpK.rambut || '') + '|' + (tpK.warnaRambut || '') + '|' + (tpK.hijab || '') + '|' + (tpK.atasan || '') + '|' + (tpK.bawahan || '');
+      var spC = _charSpriteCache[kC];
+      if (!spC) {
+        var cwS = Math.ceil(120 * sk), chS = Math.ceil(190 * sk);
+        var oxS = Math.round(cwS * 0.5), oyS = chS - Math.round(18 * sk);
+        var cvC = document.createElement('canvas');
+        cvC.width = cwS; cvC.height = chS;
+        var gC = cvC.getContext('2d');
+        if (gC) {
+          var tFake = sedangJalan ? (step * 220) : 1000;
+          gambarKarakterAnime(gC, oxS, oyS, gender, tFake, o);
+          if (_charSpriteKeys.length >= 48) {
+            var oldCk = _charSpriteKeys.shift();
+            delete _charSpriteCache[oldCk];
+          }
+          _charSpriteKeys.push(kC);
+          spC = _charSpriteCache[kC] = { cv: cvC, ox: oxS, oy: oyS };
+        }
+      }
+      if (spC) {
+        cx.drawImage(spC.cv, Math.round(x - spC.ox), Math.round(y - spC.oy));
+        return;
+      }
+    }
     gambarKarakterAnime(cx, x, y, gender, t, o);
     return;
   }
@@ -6419,17 +6475,12 @@
         cx.fillRect(x - 4, dasar - h + 2, w + 8, 22);
       }
     }
-    /* kisi jendela kaca */
-    var stepX = 5, stepY = 7;
-    for (var wy = dasar - h + (gaya === 'led' ? 24 : 8); wy < dasar - 14; wy += stepY) {
-      for (var wx = x + 3; wx < x + w - 5; wx += stepX) {
-        var nyalaJ = malam ? (acak(wx * 1.3 + wy * 0.9 + x) > 0.42) : true;
-        if (!nyalaJ) continue;
-        cx.fillStyle = malam
-          ? (acak(wx + wy) > 0.65 ? 'rgba(254,240,138,0.78)' : 'rgba(186,230,253,0.58)')
-          : 'rgba(224,242,254,0.34)';
-        cx.fillRect(wx, wy, 2.5, 3.6);
-      }
+    /* kisi jendela kaca (strip per lantai — 10x lebih ringan dari ratusan kotak kecil) */
+    cx.fillStyle = malam ? 'rgba(254,240,138,0.68)' : 'rgba(224,242,254,0.34)';
+    var wyStart = dasar - h + (gaya === 'led' ? 24 : 8);
+    for (var wy = wyStart; wy < dasar - 14; wy += 9) {
+      if (malam && acak(wy * 0.7 + x) < 0.25) continue;
+      cx.fillRect(x + 3, wy, Math.max(2, w - 8), 3.2);
     }
   }
 
@@ -6770,7 +6821,26 @@
     cx.fillStyle = kb; cx.fillRect(0, hor - 60, W, 60);
     cx.restore();
   }
+  var _cacheRukoHD = {};
   function gambarRukoHD(x, y, idx, roadTop, gp, wet, kotaA) {
+    var malam = gp > 0.32;
+    var kH = (idx % 7) + '|' + (malam ? 1 : 0);
+    if (typeof document !== 'undefined' && document.createElement) {
+      if (!_cacheRukoHD[kH]) {
+        var cvH = document.createElement('canvas');
+        cvH.width = 96; cvH.height = 220;
+        var gH = cvH.getContext('2d');
+        if (gH) {
+          var cxL = cx;
+          try { cx = gH; gambarRukoHDIsi(10, 214, idx, 218, gp, 0, 1); _cacheRukoHD[kH] = cvH; }
+          finally { cx = cxL; }
+        }
+      }
+      if (_cacheRukoHD[kH]) { cx.drawImage(_cacheRukoHD[kH], x - 10, y - 214); return; }
+    }
+    gambarRukoHDIsi(x, y, idx, roadTop, gp, wet, kotaA);
+  }
+  function gambarRukoHDIsi(x, y, idx, roadTop, gp, wet, kotaA) {
     var malam = gp > 0.32, tipe = [0, 1, 0, 2, 0, 3, 0][idx % 7], neon = ['#ef4444', '#06b6d4', '#f59e0b', '#10b981', '#a855f7'][idx % 5];
     var rw, rh;
     if (tipe === 1) {
@@ -6780,10 +6850,10 @@
       if (malam) { gk.addColorStop(0, '#1e293b'); gk.addColorStop(1, '#0f172a'); }
       else { gk.addColorStop(0, '#bcd3e6'); gk.addColorStop(0.45, '#5f86a8'); gk.addColorStop(0.55, '#a9c4da'); gk.addColorStop(1, '#2f4a63'); }
       cx.fillStyle = gk; cx.fillRect(x, y - rh, rw, rh);
-      cx.fillStyle = 'rgba(15,23,42,0.45)';
-      for (var mx = x; mx <= x + rw; mx += 9) cx.fillRect(mx, y - rh, 0.9, rh);
-      for (var my = y - rh; my < y; my += 8) cx.fillRect(x, my, rw, 0.9);
-      if (malam) { cx.fillStyle = 'rgba(253,230,138,0.75)'; for (var wy2 = y - rh + 2; wy2 < y - 20; wy2 += 8) for (var wx2 = x + 1; wx2 < x + rw - 2; wx2 += 9) if (acak(idx * 7 + wx2 * 0.3 + wy2) > 0.55) cx.fillRect(wx2, wy2, 7.2, 5.4); }
+      cx.fillStyle = 'rgba(15,23,42,0.38)';
+      for (var mx = x; mx <= x + rw; mx += 18) cx.fillRect(mx, y - rh, 1, rh);
+      for (var my = y - rh; my < y; my += 14) cx.fillRect(x, my, rw, 1);
+      if (malam) { cx.fillStyle = 'rgba(253,230,138,0.68)'; for (var wy2 = y - rh + 4; wy2 < y - 20; wy2 += 14) if (acak(idx * 7 + wy2) > 0.35) cx.fillRect(x + 3, wy2, rw - 6, 4.5); }
       else { cx.fillStyle = 'rgba(255,255,255,0.22)'; cx.beginPath(); cx.moveTo(x + 6, y - rh); cx.lineTo(x + 22, y - rh); cx.lineTo(x + 2, y - rh + 70); cx.lineTo(x, y - rh + 70); cx.lineTo(x, y - rh + 20); cx.closePath(); cx.fill(); }
       kotak(x - 2, y - rh - 6, rw + 4, 6, '#334155'); kotak(x + rw / 2 - 8, y - rh - 14, 16, 8, '#475569');
       kotak(x - 1, y - 22, rw + 2, 22, malam ? '#fef3c7' : '#64748b');
@@ -6932,40 +7002,31 @@
     if (cfg.ikonAsal && cfg.u < 0.3) ikonKota(cfg.ikonAsal, 200 - cfg.u / 0.3 * 340, hor + 2, cfg.sk || 0.8, gp);
     if (cfg.ikonTujuan && cfg.u > 0.7) ikonKota(cfg.ikonTujuan, 160 + (1 - cfg.u) / 0.3 * 340, hor + 2, cfg.sk || 0.8, gp);
 
-    /* 4. Bahu Jalan + Permukaan Aspal / Tanah Gradien */
+    /* 4. Bahu Jalan + Permukaan Aspal / Tanah (Ringan tanpa alokasi gradien tiap frame) */
     cx.fillStyle = hdRgb(bioCur.shoulder); cx.fillRect(0, hor, W, jt - hor + 4);
     if (bioCur.kota > 0.35 && bioCur.mud < 0.35) {
       cx.save(); cx.globalAlpha = Math.min(1, bioCur.kota);
-      var pvG = cx.createLinearGradient(0, hor, 0, jt);
-      pvG.addColorStop(0, gp > 0.4 ? '#3b3f47' : '#b9b3a8'); pvG.addColorStop(1, gp > 0.4 ? '#2b2e34' : '#9c968b');
-      cx.fillStyle = pvG; cx.fillRect(0, hor + 2, W, jt - hor - 2);
-      cx.strokeStyle = 'rgba(0,0,0,0.16)'; cx.lineWidth = 0.7;
-      var pvO = (hdScroll * 1.75) % 28;
-      cx.beginPath();
-      for (var pvy = hor + 8; pvy < jt - 4; pvy += 9) { cx.moveTo(0, pvy); cx.lineTo(W, pvy); }
-      for (var pvx = -28; pvx < W + 28; pvx += 28) { cx.moveTo(pvx - pvO, hor + 2); cx.lineTo(pvx - pvO - 6, jt - 4); }
-      cx.stroke();
-      cx.fillStyle = 'rgba(0,0,0,0.25)'; cx.fillRect(0, hor + 2, W, 3);
+      cx.fillStyle = gp > 0.4 ? '#343840' : '#aca69b';
+      cx.fillRect(0, hor + 2, W, jt - hor - 2);
+      cx.fillStyle = 'rgba(0,0,0,0.22)'; cx.fillRect(0, hor + 2, W, 3);
       cx.restore();
     }
     if (bioCur.kota > 0.35 && bioCur.mud < 0.35) {
       var gk = (hdScroll * 2.2) % 24;
       cx.save(); cx.globalAlpha = Math.min(1, bioCur.kota * (1 - bioCur.mud));
-      for (var kb = -24; kb < W + 24; kb += 24) kotak(kb - gk, jt - 5, 12, 5, (Math.round((kb + 24) / 24)) % 2 ? '#f3f1ea' : '#26292e');
+      cx.fillStyle = '#26292e'; cx.fillRect(0, jt - 5, W, 5);
+      cx.strokeStyle = '#f3f1ea'; cx.lineWidth = 5; cx.setLineDash([12, 12]); cx.lineDashOffset = gk;
+      cx.beginPath(); cx.moveTo(0, jt - 2.5); cx.lineTo(W, jt - 2.5); cx.stroke();
+      cx.setLineDash([]);
       cx.restore();
     }
-    var rG = cx.createLinearGradient(0, jt, 0, jt + roadH);
-    rG.addColorStop(0, hdRgb(bioCur.road));
-    rG.addColorStop(1, hdRgb([bioCur.road[0] * 0.62, bioCur.road[1] * 0.62, bioCur.road[2] * 0.62]));
-    cx.fillStyle = rG; cx.fillRect(0, jt, W, roadH);
+    cx.fillStyle = hdRgb(bioCur.road); cx.fillRect(0, jt, W, roadH * 0.55);
+    cx.fillStyle = hdRgb([bioCur.road[0] * 0.78, bioCur.road[1] * 0.78, bioCur.road[2] * 0.78]); cx.fillRect(0, jt + roadH * 0.55, W, roadH * 0.45);
     /* Garis tepi jalan atas/bawah & bahu rumput bawah (100% seragam 2 lajur seperti pangkalan!) */
     kotak(0, jt + 2, W, 2, 'rgba(255,255,255,.22)');
     kotak(0, jt + roadH - 3, W, 2, 'rgba(255,255,255,.20)');
     kotak(0, jt + roadH, W, 5, lvlHujan > 0 ? '#262b30' : '#6e6a62');
-    var grBHD = cx.createLinearGradient(0, jt + roadH + 5, 0, H);
-    grBHD.addColorStop(0, lvlHujan > 0 ? '#2b3e28' : '#587c44');
-    grBHD.addColorStop(1, lvlHujan > 0 ? '#182416' : '#38542a');
-    cx.fillStyle = grBHD; cx.fillRect(0, jt + roadH + 5, W, H - (jt + roadH + 5) + 40);
+    cx.fillStyle = lvlHujan > 0 ? '#243521' : '#4a6b38'; cx.fillRect(0, jt + roadH + 5, W, H - (jt + roadH + 5) + 40);
 
     /* Kilau cakrawala basah di permukaan aspal */
     if (bioCur.wet > 0.12 && bioCur.mud < 0.7) {
@@ -7032,8 +7093,7 @@
       var gLp = (hdScroll * 1.6) % 150;
       for (var xLp = -150; xLp < W + 150; xLp += 150) {
         var pxL = xLp - gLp;
-        var tgL = cx.createLinearGradient(pxL, 0, pxL + 3, 0); tgL.addColorStop(0, '#64748b'); tgL.addColorStop(1, '#334155');
-        cx.fillStyle = tgL; cx.fillRect(pxL, jt - 50, 3, 50); kotak(pxL - 1.5, jt - 6, 6, 6, '#334155');
+        cx.fillStyle = '#475569'; cx.fillRect(pxL, jt - 50, 3, 50); kotak(pxL - 1.5, jt - 6, 6, 6, '#334155');
         cx.strokeStyle = '#475569'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(pxL + 1.5, jt - 50); cx.quadraticCurveTo(pxL + 2, jt - 56, pxL + 12, jt - 54); cx.stroke();
         kotakBulat(pxL + 7, jt - 55.5, 10, 3.4, 1.5, '#1f2937'); kotak(pxL + 8, jt - 52.4, 8, 1.2, gp > 0.22 ? '#fde68a' : '#cbd5e1');
         if (gp > 0.22) {

@@ -776,6 +776,35 @@
     }
   }
 
+  /* Cache sprite offscreen untuk motor agar tidak parsePath SVG & buat puluhan gradien tiap frame */
+  var _motorSpriteCache = {}, _motorSpriteKeys = [];
+  function ambilSpriteMotor(sp, id, w, putar, opt) {
+    var rotStep = opt.jalan ? (((Math.floor(putar * 2.2) % 6) + 6) % 6) : 0;
+    var lvKotor = Math.max(0, Math.min(10, Math.floor((opt.kotor || 0) / 10)));
+    var key = id + '|' + w + '|' + rotStep + '|' + lvKotor + '|' + (lvKotor ? (opt.jenisKotor || '') : '');
+    if (_motorSpriteCache[key]) return _motorSpriteCache[key];
+    if (typeof document === 'undefined' || !document.createElement) return null;
+    var cvS = document.createElement('canvas');
+    cvS.width = 240; cvS.height = 150;
+    var gS = cvS.getContext('2d');
+    if (!gS) return null;
+    var ang = rotStep * (Math.PI * 2 / 6);
+    gS.save();
+    gS.scale(1.4, 1.4);
+    gS.translate(10, 10);
+    var ops = rakitMotor(sp, w, ang);
+    lukisCanvas(gS, ops);
+    if (lvKotor > 0) lukisLumpurMotorCanvas(gS, sp, ops._mudClips, ang, { jalan: false, kotor: opt.kotor, jenisKotor: opt.jenisKotor });
+    gS.restore();
+    if (_motorSpriteKeys.length >= 30) {
+      var oldK = _motorSpriteKeys.shift();
+      delete _motorSpriteCache[oldK];
+    }
+    _motorSpriteKeys.push(key);
+    _motorSpriteCache[key] = cvS;
+    return cvS;
+  }
+
   /* Gambar motor di kanvas berpusat di (0, 0) = permukaan aspal tepat di bawah tengah motor */
   function gambarCanvas(cx, id, putar, warnaKustom, opt) {
     opt = opt || {};
@@ -800,9 +829,14 @@
 
     cx.fillStyle = 'rgba(2,6,23,0.45)';
     [sp.wb, sp.wf].forEach(function (wx) { cx.beginPath(); cx.ellipse(wx, sp.wy + sp.wr, sp.wr * 0.7, 1.8, 0, 0, Math.PI * 2); cx.fill(); });
-    var ops = rakitMotor(sp, w, putar);
-    lukisCanvas(cx, ops);
-    lukisLumpurMotorCanvas(cx, sp, ops._mudClips, putar, opt);
+    var spr = ambilSpriteMotor(sp, id, w, putar, opt);
+    if (spr) {
+      cx.drawImage(spr, -10, -10, 240 / 1.4, 150 / 1.4);
+    } else {
+      var ops = rakitMotor(sp, w, putar);
+      lukisCanvas(cx, ops);
+      lukisLumpurMotorCanvas(cx, sp, ops._mudClips, putar, opt);
+    }
 
     cx.restore();
     return sp.gaya || 'skutik';
