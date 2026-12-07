@@ -2,12 +2,25 @@
   "name": "The Driver",
   "short_name": "The Driver",
   "start_url": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "landscape",
   "background_color": "#0f1d24",
   "theme_color": "#0f1d24",
   "icons": [
-    { "src": "img/ikon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "img/ikon-512.png", "sizes": "512x512", "type": "image/png" }
-  ]
+    {
+      "src": "img/ikon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "img/ikon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "id": "./"
 }

@@ -7,7 +7,7 @@
   /* order per jam saat online (setelan) */
   var PERMINTAAN = [0.3, 0.3, 0.2, 0.2, 0.3, 0.8, 2.6, 3.2, 3, 1.6, 1.4, 2.2, 2.6, 2, 1.4, 1.6, 2.6, 3.2, 3, 2.4, 1.8, 1.4, 1, 0.6];
   var CEPAT_TRIP = 3; /* P82 (Fase A): waktu 3x saat menunggu sambil browsing */
-  var CEPAT_ANTAR = 1.25; /* P423: waktu 1,25x saat jemput & antar */
+  var CEPAT_ANTAR = 1.5; /* P425: waktu 1,5x saat jemput & antar */
 
   /* P419: mangkal otomatis di warkop/kafe terdekat; selesai antar → otomatis balik ke pangkalan (order tetap bisa masuk di jalan) */
   var WARKOP = [

@@ -14468,8 +14468,13 @@
     appEl.style.width = '';
     appEl.style.height = '';
     appEl.style.left = '';
-    var putarEl = $('putar-layar');
-    if (putarEl) putarEl.hidden = window.innerWidth >= window.innerHeight;
+    var putarEl = $('putar-layar'), potret = window.innerWidth < window.innerHeight;
+    /* P425: jangan langsung tampilkan ajakan putar HP — beri waktu kunci landscape otomatis bekerja dulu */
+    if (putarEl) {
+      if (!potret) putarEl.hidden = true;
+      else if (window._putarBoleh) putarEl.hidden = false;
+      else if (!window._putarTunda) window._putarTunda = setTimeout(function () { window._putarBoleh = true; terapkanOrientasi(false); }, 1200);
+    }
     if (cobaLock) {
       try {
         var docEl = document.documentElement;
@@ -14497,6 +14502,8 @@
     document.addEventListener('pointerdown', tahanLayar);
     document.addEventListener('visibilitychange', tahanLayar);
     window.addEventListener('resize', function () { terapkanOrientasi(false); });
+    /* P425: aplikasi terpasang (PWA/APK) boleh mengunci landscape tanpa sentuhan — langsung masuk portal horizontal */
+    try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); } catch (e) {}
     if ($('b-paksa-landscape')) $('b-paksa-landscape').onclick = function () { terapkanOrientasi(true); };
     terapkanOrientasi(false);
     /* P412: di browser, kunci layar ke horizontal pada sentuhan pertama (aturan browser: harus dari gestur pengguna) */

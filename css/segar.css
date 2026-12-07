@@ -424,3 +424,9 @@ body { background: #0f1d24; }
 .baris-kemasan .chip-tombol i { font-style: normal; font-size: 10px; opacity: .75; }
 .baris-kemasan .chip-tombol em { font-style: normal; font-size: 12px; font-weight: 800; }
 .ojek-tombol .chip-tombol { min-height: 36px; font-size: 13.5px; }
+
+/* P425: saat HP masih tegak (sebelum terkunci horizontal) jangan tampilkan portal versi tegak — layar gelap polos sampai horizontal */
+@media (orientation: portrait) and (max-width: 900px) {
+  #app > *:not(#putar-layar) { visibility: hidden !important; }
+  html, body, #app { background: #0f1d24 !important; }
+}
