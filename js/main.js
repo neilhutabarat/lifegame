@@ -802,6 +802,9 @@
         chipBayar += '<span class="chip libur bisa-tap" data-chipapp="apotek">🏥 ' + (S.butterfly.tahapIms === 2 ? 'IMS Kronis! Segera Berobat' : 'Gejala IMS · Berobat di Klinik') + '</span>';
       }
       var evVisHud = (KAL && KAL.eventVisual) ? KAL.eventVisual(S.hari, S.menit) : null;
+      /* P315: hiasan event di HUD (bukan di adegan) */
+      var kEvHud = (evVisHud && evVisHud.label) ? (({ 'Idulfitri': 'lebaran', 'Tahun Baru': 'tahunbaru', 'Natal': 'natal', 'Cap Go Meh': 'imlek', 'Imlek': 'imlek', 'Iduladha': 'iduladha', 'Tahun Baru Islam': 'muharram', 'Nyepi': 'nyepi', 'Waisak': 'waisak', 'HUT RI 17 Agustus': 'agustus', 'Ramadan': 'ramadan' })[evVisHud.label] || '') : (KAL.apakahRamadan(S.hari) ? 'ramadan' : '');
+      var hudElEv = $('hud'); if (hudElEv) { if (kEvHud) hudElEv.setAttribute('data-event', kEvHud); else hudElEv.removeAttribute('data-event'); }
       var chipDunia = chipBayar + (d.sakit ? '<span class="chip libur bisa-tap" data-chipapp="apotek">Sakit: ' + esc(d.sakit.nama) + ' (Apotek & RS)</span>' : '') +
         (d.hiv ? '<span class="chip libur">HIV+ · ' + ((S.kesehatan && S.kesehatan.arvSampai >= S.hari) ? 'ARV Aktif' : 'Beli ARV di Apotek!') + '</span>' : '') +
         (d.kesehatan != null && d.kesehatan < 60 ? '<span class="chip libur">Kesehatan ' + Math.round(d.kesehatan) + '%</span>' : '') +

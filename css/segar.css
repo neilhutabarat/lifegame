@@ -299,3 +299,24 @@ body { background: #0f1d24; }
   max-height: 96% !important;
   margin: 0 auto !important;
 }
+
+/* ===== P315: kemeriahan event hanya di HUD (tidak menutupi adegan) ===== */
+#hud[data-event] .kartu-hud { position: relative; overflow: visible !important; }
+#hud[data-event] .kartu-hud.tanggal::after,
+#hud[data-event] .kartu-hud.jam::after,
+#hud[data-event] .kartu-hud.uang::after { position: absolute; top: -5px; font-size: 14px; line-height: 1; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.28)); transform-origin: 50% 0; animation: hiasEvAyun 3.2s ease-in-out infinite; }
+#hud[data-event] .kartu-hud.tanggal::after { content: var(--hiasan-a); right: 10px; }
+#hud[data-event] .kartu-hud.jam::after { content: var(--hiasan-b); left: 12px; animation-delay: -1.1s; }
+#hud[data-event] .kartu-hud.uang::after { content: var(--hiasan-a); right: 12px; animation-delay: -2.1s; }
+@keyframes hiasEvAyun { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@media (prefers-reduced-motion: reduce) { #hud[data-event] .kartu-hud::after { animation: none !important; } }
+#hud[data-event="imlek"] { --hiasan-a: "\1F3EE"; --hiasan-b: "\1F9E7"; }
+#hud[data-event="natal"] { --hiasan-a: "\1F384"; --hiasan-b: "\1F381"; }
+#hud[data-event="tahunbaru"] { --hiasan-a: "\1F386"; --hiasan-b: "\1F389"; }
+#hud[data-event="lebaran"] { --hiasan-a: "\1F54C"; --hiasan-b: "\1F319"; }
+#hud[data-event="ramadan"] { --hiasan-a: "\1F319"; --hiasan-b: "\2B50"; }
+#hud[data-event="iduladha"] { --hiasan-a: "\1F54C"; --hiasan-b: "\1F411"; }
+#hud[data-event="muharram"] { --hiasan-a: "\1F319"; --hiasan-b: "\1F54C"; }
+#hud[data-event="nyepi"] { --hiasan-a: "\1FA94"; --hiasan-b: "\1F54A"; }
+#hud[data-event="waisak"] { --hiasan-a: "\1FAB7"; --hiasan-b: "\1F56F"; }
+#hud[data-event="agustus"] { --hiasan-a: "\1F1EE\1F1E9"; --hiasan-b: "\1F6A9"; }

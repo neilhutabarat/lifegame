@@ -5243,7 +5243,8 @@
       cx.fillStyle = lg; cx.fillRect(0, 0, W, H);
     }
   }
-  function pencahayaanLuar(m, t, yJalan, hx, hy, biled) {
+  function pencahayaanLuar(m, t, yJalan, hx, hy, biled, ar) {
+    ar = ar || 1;
     var jam = (m % 1440) / 60, gp = gelap(m);
     if (jam >= 4.5 && jam < 6.2) {
       var kD = 1 - Math.abs(jam - 5.3) / 1.0;
@@ -5265,7 +5266,7 @@
     if (gp > 0.35 && hx != null && hy != null) {
       cx.save();
       var jangkau = biled ? 235 : 190;
-      var bm = cx.createLinearGradient(hx, hy, hx + jangkau, hy + 28);
+      var bm = cx.createLinearGradient(hx, hy, hx + jangkau * ar, hy + 28);
       if (biled) {
         bm.addColorStop(0, 'rgba(225,245,255,' + (0.72 * gp).toFixed(3) + ')');
         bm.addColorStop(0.5, 'rgba(185,228,255,' + (0.34 * gp).toFixed(3) + ')');
@@ -5278,8 +5279,8 @@
       cx.fillStyle = bm;
       cx.beginPath();
       cx.moveTo(hx, hy - 5);
-      cx.lineTo(hx + jangkau, hy - 38);
-      cx.lineTo(hx + jangkau, hy + 52);
+      cx.lineTo(hx + jangkau * ar, hy - 38);
+      cx.lineTo(hx + jangkau * ar, hy + 52);
       cx.lineTo(hx, hy + 8);
       cx.closePath();
       cx.fill();
@@ -6735,7 +6736,8 @@
     });
   }
   /* ---------- P70: GTA V HD 2D Road + Continuous Biome Morphing + Reflective Puddles & Live Tire Splash Engine (120 FPS) ---------- */
-  var hdScroll = 0, hdWheel = 0;
+  var hdScroll = 0, hdWheel = 0, hdArah = 1; /* hdArah -1: kendaraan pemain melaju ke kiri (dunia bergulir ke kanan) */
+  function pmod(v, P) { return ((v % P) + P) % P; }
   var hdSplashes = [], hdRipples = [];
   var hdPuddles = [
     { x: 64, yOff: 36, rx: 32, ry: 7.2 },
@@ -6781,7 +6783,7 @@
       hdSplashes.push({
         x: x + (Math.random() - 0.5) * 7,
         y: y,
-        vx: -(0.75 + Math.random() * 2.0) * Math.max(0.5, kmh / 42),
+        vx: -hdArah * (0.75 + Math.random() * 2.0) * Math.max(0.5, kmh / 42),
         vy: -(1.25 + Math.random() * 2.5) * Math.max(0.55, kmh / 46),
         r: 1.4 + Math.random() * 2.2,
         life: 1,
@@ -6961,6 +6963,8 @@
     /* Scroll, wheel rotation & road dx synced 1:1 to live km/j! */
     var dxRoad = dt * kmh * 0.0056;
     hdScroll += dt * kmh * 0.0032;
+    hdArah = cfg.balik ? -1 : 1;
+    var HS = hdArah * hdScroll;
     hdWheel += dt * Math.max(0, kmh) * 0.00052;
 
     /* 2. Langit Dinamis + Volumetric Sunbeams (GTA V HD) */
@@ -6986,11 +6990,11 @@
       cx.save(); cx.globalAlpha = Math.min(1, Math.max(bioCur.bukit, bioCur.hutan * 0.72));
       cx.fillStyle = hdRgb(bioCur.hill1, 0.80);
       cx.beginPath(); cx.moveTo(0, hor);
-      for (var hx1 = 0; hx1 <= W + 20; hx1 += 20) cx.lineTo(hx1, hor - (34 + bioCur.bukit * 52) * (0.5 + 0.5 * Math.sin((hx1 + hdScroll * 0.09) / 48)));
+      for (var hx1 = 0; hx1 <= W + 20; hx1 += 20) cx.lineTo(hx1, hor - (34 + bioCur.bukit * 52) * (0.5 + 0.5 * Math.sin((hx1 + HS * 0.09) / 48)));
       cx.lineTo(W, hor); cx.closePath(); cx.fill();
       cx.fillStyle = hdRgb(bioCur.hill2, 0.94);
       cx.beginPath(); cx.moveTo(0, hor);
-      for (var hx2 = 0; hx2 <= W + 20; hx2 += 20) cx.lineTo(hx2, hor - (18 + bioCur.bukit * 28) * (0.5 + 0.5 * Math.sin((hx2 + hdScroll * 0.18) / 30 + 1.4)));
+      for (var hx2 = 0; hx2 <= W + 20; hx2 += 20) cx.lineTo(hx2, hor - (18 + bioCur.bukit * 28) * (0.5 + 0.5 * Math.sin((hx2 + HS * 0.18) / 30 + 1.4)));
       cx.lineTo(W, hor); cx.closePath(); cx.fill();
       cx.restore();
     }
@@ -7002,7 +7006,7 @@
       cx.fillStyle = sg; cx.fillRect(0, hor - 32, W, 34);
       cx.fillStyle = 'rgba(255,255,255,0.42)';
       for (var wv = 0; wv < 7; wv++) {
-        var wx = (((wv * 64 - hdScroll * 0.25) % (W + 64)) + W + 64) % (W + 64) - 24;
+        var wx = (((wv * 64 - HS * 0.25) % (W + 64)) + W + 64) % (W + 64) - 24;
         cx.fillRect(wx, hor - 24 + (wv % 3) * 7, 22, 1.8);
       }
       cx.restore();
@@ -7020,7 +7024,7 @@
       cx.restore();
     }
     if (bioCur.kota > 0.35 && bioCur.mud < 0.35) {
-      var gk = (hdScroll * 2.2) % 24;
+      var gk = pmod(HS * 2.2, 24);
       cx.save(); cx.globalAlpha = Math.min(1, bioCur.kota * (1 - bioCur.mud));
       cx.fillStyle = '#26292e'; cx.fillRect(0, jt - 5, W, 5);
       cx.strokeStyle = '#f3f1ea'; cx.lineWidth = 5; cx.setLineDash([12, 12]); cx.lineDashOffset = gk;
@@ -7049,29 +7053,29 @@
       var profHD = profilKotaVisual(s);
       if (profHD && profHD.id !== 'kota_umum' && profHD.id !== 'desa' && profHD.id !== 'kabupaten') {
         cx.save(); cx.globalAlpha = Math.min(1, bioCur.kota * 0.95);
-        gambarSkylineKotaKhas(profHD, m, hor + 2, t, hdScroll);
+        gambarSkylineKotaKhas(profHD, m, hor + 2, t, HS);
         cx.restore();
       } else {
         gambarSkylineJauh(hor + 2, gp, bioCur.kota);
       }
       cx.save(); cx.globalAlpha = bioCur.kota;
       for (var rk = 0; rk < 7; rk++) {
-        var rx = (((rk * 76 - hdScroll * 0.45) % (W + 90)) + W + 90) % (W + 90) - 62;
+        var rx = (((rk * 76 - HS * 0.45) % (W + 90)) + W + 90) % (W + 90) - 62;
         gambarRukoHD(rx, hor + 2, rk, jt, gp, bioCur.wet, bioCur.kota);
       }
-      if (s.ramadan) { cx.save(); cx.translate(-((hdScroll * 0.5) % (W + 44)), 0); gambarStandTakjil(hor + 10, m, t); cx.restore(); }
+      if (s.ramadan) { cx.save(); cx.translate(-pmod(HS * 0.5, W + 44), 0); gambarStandTakjil(hor + 10, m, t); cx.restore(); }
       cx.restore();
     }
     if (bioCur.kota > 0.5 && bioCur.laut < 0.3) {
       /* P179: pohon peneduh trotoar kota (angsana/ketapang), padat, bukan transparan */
       for (var tk = 0; tk < 4; tk++) {
-        var tkx = (((tk * 118 + 40 - hdScroll * 1.0) % (W + 120)) + W + 120) % (W + 120) - 50;
+        var tkx = (((tk * 118 + 40 - HS * 1.0) % (W + 120)) + W + 120) % (W + 120) - 50;
         pohonKota(tkx, jt - 6, 0.9 + (tk % 2) * 0.12, gp);
       }
     } else if (bioCur.hutan > 0.02 || bioCur.laut > 0.02) {
       cx.save(); cx.globalAlpha = Math.min(1, bioCur.hutan + bioCur.laut * 0.9);
       for (var tr = 0; tr < 9; tr++) {
-        var tx = (((tr * 52 - hdScroll * 0.62) % (W + 60)) + W + 60) % (W + 60) - 24;
+        var tx = (((tr * 52 - HS * 0.62) % (W + 60)) + W + 60) % (W + 60) - 24;
         if (bioCur.laut > 0.55) {
           pohonSawit(tx, hor + 4, 0.85 + (tr % 3) * 0.1);
         } else {
@@ -7085,7 +7089,7 @@
     if (bioCur.tol > 0.25) {
       cx.save(); cx.globalAlpha = bioCur.tol;
       kotak(0, jt - 2, W, 3.5, '#cbd5e1');
-      var gTol = (hdScroll * 1.9) % 120;
+      var gTol = pmod(HS * 1.9, 120);
       for (var xTol = -120; xTol < W + 120; xTol += 120) {
         var lxT = xTol - gTol;
         kotak(lxT, jt - 46, 3, 48, '#64748b'); kotak(lxT, jt - 46, 16, 3, '#64748b');
@@ -7098,7 +7102,7 @@
       }
       cx.restore();
     } else if (gp > 0.28 || bioCur.kota > 0.35) {
-      var gLp = (hdScroll * 1.6) % 150;
+      var gLp = pmod(HS * 1.6, 150);
       for (var xLp = -150; xLp < W + 150; xLp += 150) {
         var pxL = xLp - gLp;
         cx.fillStyle = '#475569'; cx.fillRect(pxL, jt - 50, 3, 50); kotak(pxL - 1.5, jt - 6, 6, 6, '#334155');
@@ -7116,7 +7120,7 @@
     /* 6. Tekstur Agregat Aspal Kasar & Retakan Halus (Pre-Baked Offscreen 120 FPS!) */
     var texUse = bioCur.mud > 0.55 ? (texTanahHD || texAspalHD) : texAspalHD;
     if (texUse) {
-      var gx0 = -((hdScroll * 1.75) % 160);
+      var gx0 = -pmod(HS * 1.75, 160);
       for (var gx = gx0 - 160; gx < W + 160; gx += 160) cx.drawImage(texUse, gx, jt, 160, Math.min(220, roadH));
     }
 
@@ -7125,7 +7129,7 @@
     if (bioCur.mud < 0.80) {
       cx.save(); cx.globalAlpha = Math.max(0, (1 - bioCur.mud * 1.25) * (1 - bioCur.holes * 0.52));
       cx.fillStyle = bioCur.tol > 0.4 ? '#fde047' : '#f1f5f9';
-      var mOff = (hdScroll * 1.75) % 66;
+      var mOff = pmod(HS * 1.75, 66);
       for (var mx = -66; mx < W + 66; mx += 66) cx.fillRect(mx - mOff, jt + 48, 32, 3);
       if (bioCur.tol > 0.4) {
         cx.fillStyle = 'rgba(255,255,255,0.75)';
@@ -7144,10 +7148,10 @@
       cx.fillStyle = lvlHujan > 0 ? '#2b160a' : '#4a2812';
       cx.fillRect(0, jt + 22, W, 10); cx.fillRect(0, jt + 54, W, 11);
       /* Batu koral / kerikil kasar & bekas gundukan tanah di tengah jalan tanah */
-      var gKer = (hdScroll * 1.75) % 92;
+      var gKer = pmod(HS * 1.75, 92);
       for (var kr = -92; kr < W + 92; kr += 46) {
         var kx = kr - gKer;
-        var kHash = Math.abs(Math.floor((hdScroll * 1.75 + kr) / 46));
+        var kHash = Math.abs(Math.floor((HS * 1.75 + kr) / 46));
         cx.fillStyle = kHash % 2 ? '#785136' : '#a67b5b';
         cx.beginPath(); cx.ellipse(kx + 18, jt + 38 + (kHash % 3) * 5, 5 + (kHash % 4), 2.4, 0, 0, Math.PI * 2); cx.fill();
         cx.fillStyle = '#5c4033';
@@ -7160,7 +7164,7 @@
     if (bioCur.holes > 0.16 && bioCur.mud < 0.82) {
       cx.save();
       var segStep = bioCur.holes > 0.65 ? 88 : 132;
-      var scrollPx = hdScroll * 1.75;
+      var scrollPx = HS * 1.75;
       var firstSeg = Math.floor(scrollPx / segStep) - 1;
       var countSeg = Math.ceil(W / segStep) + 3;
       for (var si = 0; si < countSeg; si++) {
@@ -7224,9 +7228,9 @@
     var tgtSwerve = 0;
     for (var pi = 0; pi < hdPuddles.length; pi++) {
       var p = hdPuddles[pi];
-      p.x -= dxRoad;
-      if (p.x < -p.rx - 24) {
-        p.x = W + 45 + Math.random() * 110;
+      p.x -= hdArah * dxRoad;
+      if (hdArah > 0 ? p.x < -p.rx - 24 : p.x > W + p.rx + 24) {
+        p.x = hdArah > 0 ? W + 45 + Math.random() * 110 : -45 - Math.random() * 110;
         p.rx = 22 + Math.random() * 18;
         p.ry = 5.4 + Math.random() * 2.4;
         p.yOff = 24 + Math.random() * 34;
@@ -7279,7 +7283,7 @@
     /* Riak air mengembang di genangan */
     for (var ri = hdRipples.length - 1; ri >= 0; ri--) {
       var rp = hdRipples[ri];
-      rp.x -= dxRoad * 0.85;
+      rp.x -= hdArah * dxRoad * 0.85;
       rp.r += dt * 0.026;
       rp.life -= dt * 0.0022;
       if (rp.life <= 0) { hdRipples.splice(ri, 1); continue; }
@@ -7348,9 +7352,12 @@
     var isCar = (f.mode === 'mobil' || f.mode === 'pikap') && !!s.mobil;
     var kmh = f.kmh != null ? f.kmh : 44;
     /* Indonesia lajur kiri: kita melaju ke kanan di lajur atas (jalan+34/42), lawan arah ke kiri di lajur bawah (jalan+82) */
-    var vehX = isCar ? W * 0.44 : W * 0.42;
-    var vehY = isCar ? jalan + 42 : jalan + 32;
+    /* P315: motor melaju ke KIRI di lajur dekat kamera (digambar terakhir, tidak tertutup mobil); mobil lawan arah lewat di lajur jauh */
+    var balik = !isCar;
+    var vehX = isCar ? W * 0.44 : W * 0.58;
+    var vehY = isCar ? jalan + 42 : jalan + 76;
     var st = gambarJalanHD(s, t, dt || 16, {
+      balik: balik,
       kdSusp: (s.ojek && (s.ojek.mode === 'mobil' || s.ojek.mode === 'pikap')) ? s.mobil : (s.motor || s.mobil),
       hor: hor, jalanTop: jalan, kmh: kmh,
       kondisi: f.kondisi || 'mulus', medan: f.medan || (f.lokSekarang && f.lokSekarang.medan) || 'kota',
@@ -7359,6 +7366,15 @@
     });
     var gp = st.gp, goyang = st.goyang + (st.swerveY || 0);
     var antar = f.status === 'antar';
+    if (balik) {
+      /* lajur jauh: mobil lawan arah melaju ke kanan, digambar LEBIH DULU agar motor pemain (lajur dekat) tetap terlihat jelas */
+      var lajuL0 = hdScroll * 2.4 + t * 0.085;
+      var siklusL0 = Math.floor(lajuL0 / (W + 260)) % 3;
+      var sxL0 = -110 + (lajuL0 % (W + 260));
+      cx.save(); cx.translate(sxL0, jalan + 54); cx.scale(2.15, 2.15);
+      gambarMobil(0, 0, ['mpv', 'hatch', 'suv'][siklusL0], ['avanza', 'agya', 'rush'][siklusL0], false, t * 0.024, gp, false, { adaSupir: true, baju: '#334155' });
+      cx.restore();
+    }
     /* Gambar lajur jauh (pemain melaju ke kanan di jalan+32..42) LEBIH DULU agar tertutup alami oleh mobil lawan arah di lajur depan (jalan+96) */
     if (isCar) {
       gambarBloomLampuRem(vehX - 72, vehY - 22 + goyang, gp);
@@ -7368,25 +7384,27 @@
       cx.restore();
       pencahayaanLuar(m, t, jalan, vehX + 76, vehY - 24 + goyang, !!s.biled);
     } else {
-      gambarBloomLampuRem(vehX - 34, vehY - 24 + goyang, gp);
+      gambarBloomLampuRem(vehX + 34, vehY - 24 + goyang, gp);
       cx.save(); cx.translate(vehX, vehY + 2 + goyang); cx.scale(1.5, 1.5);
-      gambarMotorKu(0, 0, s.motorId, { naik: true, jalan: true, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '', baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, bonceng: antar && f.jenis === 'penumpang', muatan: antar && f.jenis !== 'penumpang' ? (f.jenis === 'makanan' ? 'makanan' : 'paket') : null }, t);
+      gambarMotorKu(0, 0, s.motorId, { kiri: true, naik: true, jalan: true, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '', baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, bonceng: antar && f.jenis === 'penumpang', muatan: antar && f.jenis !== 'penumpang' ? (f.jenis === 'makanan' ? 'makanan' : 'paket') : null }, t);
       cx.restore();
-      pencahayaanLuar(m, t, jalan, vehX + 58, vehY - 53 + goyang, !!s.biled);
+      pencahayaanLuar(m, t, jalan, vehX - 58, vehY - 53 + goyang, !!s.biled, -1);
     }
     /* Lajur depan (lawan arah ke kiri di jalan+96): digambar SETELAH lajur jauh & solid (tidak transparan, tidak nembus motor) */
-    var lajuLawan1 = hdScroll * 2.4 + t * 0.085;
-    var siklus1 = Math.floor(lajuLawan1 / (W + 260)) % 3;
-    var sx = W + 110 - (lajuLawan1 % (W + 260));
-    cx.save(); cx.translate(sx, jalan + 96); cx.scale(2.15, 2.15);
-    gambarMobil(0, 0, ['mpv', 'hatch', 'suv'][siklus1], ['avanza', 'agya', 'rush'][siklus1], true, t * 0.024, gp, false, { adaSupir: true, baju: '#334155' });
-    cx.restore();
+    if (!balik) {
+      var lajuLawan1 = hdScroll * 2.4 + t * 0.085;
+      var siklus1 = Math.floor(lajuLawan1 / (W + 260)) % 3;
+      var sx = W + 110 - (lajuLawan1 % (W + 260));
+      cx.save(); cx.translate(sx, jalan + 96); cx.scale(2.15, 2.15);
+      gambarMobil(0, 0, ['mpv', 'hatch', 'suv'][siklus1], ['avanza', 'agya', 'rush'][siklus1], true, t * 0.024, gp, false, { adaSupir: true, baju: '#334155' });
+      cx.restore();
+    }
     gambarCipratanHD(dt || 16);
     if (kmh > 58) {
       cx.strokeStyle = 'rgba(255,255,255,' + Math.min(0.42, (kmh - 58) / 140).toFixed(2) + ')'; cx.lineWidth = 1.4;
       for (var sl = 0; sl < 6; sl++) {
         var ly = jalan + 12 + acak(sl + 31) * 58, lx = ((t * (0.45 + kmh / 100) + sl * 97) % (W + 90));
-        cx.beginPath(); cx.moveTo(W - lx, ly); cx.lineTo(W - lx + 24 + kmh / 4.5, ly); cx.stroke();
+        if (balik) { cx.beginPath(); cx.moveTo(lx, ly); cx.lineTo(lx - 24 - kmh / 4.5, ly); cx.stroke(); } else { cx.beginPath(); cx.moveTo(W - lx, ly); cx.lineTo(W - lx + 24 + kmh / 4.5, ly); cx.stroke(); }
       }
     }
     gambarHujanRealistis(s, t, jalan, 0);
@@ -10019,8 +10037,7 @@
       try {
         gambarAtmosferCuaca(s);
         if (s.posisi !== 'kos' && !s.latarAwal) {
-          if (s.ramadan) hiasRamadan(s, t);
-          if (s.lebaran || s.natal || s.tahunBaru || (s.evVis && s.evVis.label)) hiasHariRaya(s, t);
+          /* P315: kemeriahan event (Imlek, Ramadan, Natal, dll) pindah ke HUD; tidak lagi digambar di atas adegan karena menutupi gambar */
         }
       } catch (e3) {
         pulihKanvas();
@@ -10152,17 +10169,17 @@
     }
     if (motorStandby) {
       /* P386: Motor mangkal di tepi jalan (dekat trotoar jalan+8), bukan di tengah jalan */
-      cx.save(); cx.translate(206, jalan + 8); cx.scale(1.45, 1.45);
+      cx.save(); cx.translate(206, jalan + 8); cx.scale(1.75, 1.75);
       gambarMotorKu(0, 0, s.motorId, { naik: true, hp: true, kiri: false, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '', baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender }, t);
       cx.restore();
-      kotakPemainLuar = { x: 141, y: jalan - 125, w: 131, h: 141 };
+      kotakPemainLuar = { x: 127, y: jalan - 154, w: 158, h: 170 };
     } else if (diWarkop && s.motorId && !(s.ojek && (s.ojek.mode === 'mobil' || s.ojek.mode === 'pikap'))) {
       /* P387: Di warkop/kafe, motor terparkir kosong di tepi jalan sementara driver duduk ngopi */
-      cx.save(); cx.translate(278, jalan + 8); cx.scale(1.45, 1.45);
+      cx.save(); cx.translate(278, jalan + 8); cx.scale(1.75, 1.75);
       gambarMotorKu(0, 0, s.motorId, { kiri: true, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '' }, t);
       cx.restore();
     } else if (s.motorParkir && !carStandby) {
-      cx.save(); cx.translate(296, jalan + 8); cx.scale(1.45, 1.45);
+      cx.save(); cx.translate(296, jalan + 8); cx.scale(1.75, 1.75);
       gambarMotorKu(0, 0, s.motorParkir, { kiri: true, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '' }, t);
       cx.restore();
     }
