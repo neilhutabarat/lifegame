@@ -2322,7 +2322,9 @@
       c.fillStyle = skinL;
       c.beginPath();
       if (isBoy) {
-        c.moveTo(-4.6, 0); c.lineTo(4.6, 0); c.lineTo(3.5 + swing * 0.68, 45); c.lineTo(-3.5 + swing * 0.68, 45);
+        var sw = swing * 0.68;
+        c.moveTo(-5.2, -2); c.bezierCurveTo(-5.8, 10, -3.8 + sw * 0.35, 24, -3.7 + sw * 0.65, 33); c.bezierCurveTo(-4.0 + sw * 0.8, 38, -3.2 + sw, 42, -3.1 + sw, 45);
+        c.lineTo(3.1 + sw, 45); c.bezierCurveTo(3.2 + sw, 42, 4.0 + sw * 0.8, 38, 3.7 + sw * 0.65, 33); c.bezierCurveTo(3.8 + sw * 0.35, 24, 5.8, 10, 5.2, -2);
       } else {
         var sw = swing * 0.68, pf = tb.paha;
         c.moveTo(-5.4 * pf, -2);
@@ -2527,8 +2529,8 @@
       } else {
         var widBawah = topWear === 'dress' ? 21.5 : topWear === 'tunik' ? 19.6 : 17.0;
         c.moveTo(-4.5, -92); c.lineTo(4.5, -92); c.quadraticCurveTo(12.2, -90.5, 14.2, -83.0);
-        c.bezierCurveTo(16.6, -73, 16.4, -54, widBawah, yBawahTop); c.quadraticCurveTo(8, yBawahTop + 2.3, 0, yBawahTop + 1.0);
-        c.quadraticCurveTo(-8, yBawahTop + 2.3, -widBawah, yBawahTop); c.bezierCurveTo(-16.4, -54, -16.6, -73, -14.2, -83.0); c.quadraticCurveTo(-12.2, -90.5, -4.5, -92);
+        c.bezierCurveTo(16.2, -79, 14.2, -70, 12.2, -64); c.bezierCurveTo(11.8, -58, widBawah - 1.5, -48, widBawah, yBawahTop); c.quadraticCurveTo(8, yBawahTop + 2.3, 0, yBawahTop + 1.0);
+        c.quadraticCurveTo(-8, yBawahTop + 2.3, -widBawah, yBawahTop); c.bezierCurveTo(-widBawah + 1.5, -48, -11.8, -58, -12.2, -64); c.bezierCurveTo(-14.2, -70, -16.2, -79, -14.2, -83.0); c.quadraticCurveTo(-12.2, -90.5, -4.5, -92);
       }
       c.closePath(); c.fill(); c.stroke();
       if (topWear === 'hoodie') {
