@@ -10246,18 +10246,39 @@
     /* P177 + P387: Duduk di warkop/kafe dengan penjual, meja kopi, pengunjung kafe, & colokan cas HP */
     if (diWarkop) {
       var nowWk = new Date().getTime();
-      /* Lapak / gerobak warkop atau meja kafe + penjual */
-      kotak(72, yKaki - 56, 78, 56, '#7c4a2d'); kotak(68, yKaki - 62, 86, 8, '#b45309');
-      kotak(72, yKaki - 30, 78, 30, '#92400e');
-      gambarKarakterRumah(108, yKaki - 2, 'cowok', nowWk, { skala: 0.56, baju: '#d97706', label: 'Penjual' });
-      /* Pengunjung lain duduk ngopi di kafe/warkop */
-      gambarWarkopSopir(198, yKaki - 2, nowWk + 800, { gender: 'cewek', warnaBaju: '#ec4899', namaPemain: 'Tamu' });
-      /* Driver duduk santai di kursi warkop */
-      gambarWarkopSopir(152, yKaki - 2, nowWk, s);
-      if (s.casHp) {
-        cx.strokeStyle = '#38bdf8'; cx.lineWidth = 1.5;
-        cx.beginPath(); cx.moveTo(148, yKaki - 26); cx.quadraticCurveTo(132, yKaki - 14, 120, yKaki - 32); cx.stroke();
+      /* P420: warkop berdiri di RUMPUT sisi dekat kamera, persis di samping motor yang parkir (tidak di seberang jalan, tidak di badan jalan) */
+      var kWk = 1.25, xWk = W * 0.74, yWk = jalan + 118, kafeWk = !!(s.ojek.warkop && s.ojek.warkop.kafe); /* skala: orang duduk ±0,7× panjang motor */
+      cx.save(); cx.translate(xWk, yWk); cx.scale(kWk, kWk);
+      /* alas tanah padat + bayangan tenda */
+      cx.fillStyle = 'rgba(0,0,0,.16)'; cx.beginPath(); cx.ellipse(-140, 3, 92, 7, 0, 0, Math.PI * 2); cx.fill();
+      /* tiang & atap tenda terpal */
+      kotak(-222, -80, 3, 82, '#6b7280'); kotak(-62, -80, 3, 82, '#6b7280');
+      var wTnd = kafeWk ? ['#0f766e', '#f8fafc'] : ['#2563eb', '#f8fafc'];
+      for (var ti = 0; ti < 8; ti++) poli([-232 + ti * 22, -80, -210 + ti * 22, -80, -207 + ti * 22, -92, -229 + ti * 22, -92], wTnd[ti % 2]);
+      for (var tj = 0; tj < 8; tj++) { cx.fillStyle = wTnd[tj % 2]; cx.beginPath(); cx.arc(-221 + tj * 22, -80, 11, 0, Math.PI); cx.fill(); }
+      if (gp > 0.2) { /* lampu bohlam di bawah tenda saat gelap */
+        var glWk = cx.createRadialGradient(-140, -74, 2, -140, -60, 90);
+        glWk.addColorStop(0, 'rgba(253,230,138,' + Math.min(0.32, gp * 0.36).toFixed(3) + ')'); glWk.addColorStop(1, 'rgba(253,230,138,0)');
+        cx.fillStyle = glWk; cx.fillRect(-235, -80, 180, 84);
+        bulat(-140, -76, 2.5, '#fef3c7');
       }
+      /* penjual berdiri di balik gerobak */
+      gambarKarakterRumah(-184, -6, 'cowok', nowWk, { skala: 0.8, baju: '#d97706', label: 'Penjual' });
+      /* gerobak / meja saji */
+      kotak(-212, -30, 56, 30, '#7c4a2d'); kotak(-215, -35, 62, 6, '#b45309'); kotak(-212, -16, 56, 16, '#92400e');
+      kotak(-206, -44, 8, 9, '#f3f1ea'); kotak(-194, -42, 7, 7, '#e8c48a'); kotak(-162, -45, 10, 10, '#fbbf24');
+      cx.font = '800 6px "Baloo 2", "Nunito", system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#fef3c7';
+      cx.fillText(kafeWk ? 'KAFE' : 'KOPI', -184, -22);
+      /* tamu lain & driver duduk ngopi */
+      gambarWarkopSopir(-140, 0, nowWk + 800, { gender: 'cewek', warnaBaju: '#ec4899', namaPemain: 'Tamu' });
+      gambarWarkopSopir(-100, 0, nowWk, s);
+      if (s.casHp) { /* kabel cas dari HP ke colokan di tiang tenda */
+        kotak(-64, -34, 4, 5, '#f8fafc');
+        cx.strokeStyle = '#38bdf8'; cx.lineWidth = 0.9;
+        cx.beginPath(); cx.moveTo(-90, -28); cx.quadraticCurveTo(-78, -8, -62, -31); cx.stroke();
+      }
+      cx.restore();
+      kotakPemainLuar = { x: xWk + (-114) * kWk, y: yWk - 56 * kWk, w: 30 * kWk, h: 58 * kWk };
       if (carStandby || (s.ojek && s.ojek.status === 'standby')) {
         var mkXW = (s.ojek && (s.ojek.mode === 'mobil' || s.ojek.mode === 'pikap')) ? 252 : W * 0.74;
         var mkYW = jalan + 112;

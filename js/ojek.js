@@ -890,7 +890,7 @@
         tujuanLabel: o.pangkalan ? o.pangkalan.wk.nama : 'Pangkalan'
       };
     }
-    return { status: 'standby', mode: o.mode || 'motor', diWarkop: !!o.diWarkop, lokSekarang: lokasiSekarang(S) };
+    return { status: 'standby', mode: o.mode || 'motor', diWarkop: !!o.diWarkop, warkop: o.diWarkop || null, lokSekarang: lokasiSekarang(S) };
   }
   /* tarik saldo ojek: 'bank' (ke rekening), 'ewallet' (ke saldo e-wallet/QRIS), atau 'dompet' (tarik ATM ke dompet pribadi) */
   function tarikSaldo(S, tujuan, qrisId) {
