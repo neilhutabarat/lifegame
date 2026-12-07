@@ -4118,6 +4118,66 @@
     cx.restore();
   }
 
+  /* P468: pasangan berdiri berpelukan di tempat (ukuran sama dgn karakter rumah). leher=false → ciuman bibir; leher=true → cowok mencium leher, kepala cewek mendongak */
+  function gambarMesraBerdiri(xm, yKaki, t, cwo, cwk, leher) {
+    var sc = 0.62 * 1.4; /* setara karakter berdiri di rumah */
+    var gerak = Math.sin(t / (leher ? 380 : 460)), tekan = (gerak + 1) * 0.5;
+    var tpM = tampilanPakai(cwo.tp, '', 'cowok', false), tpF = tampilanPakai(cwk.tp, '', 'cewek', false);
+    var skinM = tpM.kulitHex || '#fff3ea', skinF = tpF.kulitHex || '#fff5ee';
+    var colM = tpM.atasan === 'none' ? skinM : tpM.atasan === 'driver' ? '#0f766e' : tpM.atasan === 'kemeja' ? '#f8fafc' : tpM.atasan === 'formal' ? '#1e293b' : '#3b82f6';
+    var colF = tpF.atasan === 'none' ? '#334155' : tpF.atasan === 'driver' ? '#0f766e' : tpF.atasan === 'kemeja' ? '#f8fafc' : tpF.atasan === 'formal' ? '#334155' : '#ec4899';
+    var botM = tpM.bawahan === 'jeans' ? '#315b8e' : '#2d3748', botF = tpF.bawahan === 'jeans' ? '#315b8e' : '#334155';
+    var garis = '#3b2826';
+    cx.save();
+    cx.translate(xm, yKaki); cx.scale(sc, sc);
+    /* bayangan */
+    cx.fillStyle = 'rgba(0,0,0,0.16)'; cx.beginPath(); cx.ellipse(0, 0, 46, 7, 0, 0, Math.PI * 2); cx.fill();
+    /* kaki */
+    _rrAnime(cx, 6, -72, 11, 72, 5, botF, garis); _rrAnime(cx, 18, -72, 11, 72, 5, botF, garis);
+    _rrAnime(cx, -30, -74, 12, 74, 5, botM, garis); _rrAnime(cx, -17, -74, 12, 74, 5, botM, garis);
+    bulat(12, -2, 6, '#f8fafc'); bulat(24, -2, 6, '#f8fafc'); bulat(-24, -2, 6.5, '#1f2937'); bulat(-11, -2, 6.5, '#1f2937');
+    /* tubuh cewek (kanan), condong ke belakang saat dicium leher */
+    var rotF = leher ? -0.16 - tekan * 0.05 : -0.06 - tekan * 0.02;
+    cx.save(); cx.translate(16, -72); cx.rotate(rotF);
+    _rrAnime(cx, -14, -62, 28, 64, 11, colF, garis);
+    if (tpF.atasan === 'none') _rrAnime(cx, -13, -50, 26, 30, 8, skinF, garis);
+    cx.restore();
+    /* tubuh cowok (kiri), condong maju */
+    var rotM = leher ? 0.14 + tekan * 0.04 : 0.08 + tekan * 0.02;
+    cx.save(); cx.translate(-22, -74); cx.rotate(rotM);
+    _rrAnime(cx, -15, -66, 30, 68, 12, colM, garis);
+    cx.restore();
+    /* kepala profil karakter asli saling berhadapan */
+    if (leher) {
+      /* cewek mendongak, cowok menunduk mencium sisi leher */
+      gambarKepalaProfilAnime(20 + tekan * 0.6, -168 - tekan * 0.8, 1.05, false, -1, -0.42 - tekan * 0.06, tpF, cwk.usia);
+      gambarKepalaProfilAnime(-2 + tekan * 1.4, -150 + tekan * 1.2, 1.08, true, 1, 0.42 + tekan * 0.05, tpM, cwo.usia);
+    } else {
+      gambarKepalaProfilAnime(14 - tekan * 0.4, -160, 1.05, false, -1, -0.12 - tekan * 0.03, tpF, cwk.usia);
+      gambarKepalaProfilAnime(-6 + tekan * 0.8, -164, 1.08, true, 1, 0.14 + tekan * 0.03, tpM, cwo.usia);
+    }
+    /* lengan cewek mengalung ke leher cowok */
+    cx.lineCap = 'round'; cx.lineJoin = 'round';
+    cx.strokeStyle = garis; cx.lineWidth = 9.5;
+    cx.beginPath(); cx.moveTo(12, -128); cx.quadraticCurveTo(-4, -136, -22, -138); cx.stroke();
+    cx.strokeStyle = tpF.atasan === 'none' ? skinF : colF; cx.lineWidth = 7.4;
+    cx.beginPath(); cx.moveTo(12, -128); cx.quadraticCurveTo(-4, -136, -22, -138); cx.stroke();
+    bulat(-23, -138, 4, skinF);
+    /* lengan cowok memeluk pinggang cewek */
+    cx.strokeStyle = garis; cx.lineWidth = 10.5;
+    cx.beginPath(); cx.moveTo(-18, -112); cx.quadraticCurveTo(6, -96 + tekan, 30, -100 + tekan); cx.stroke();
+    cx.strokeStyle = (tpM.atasan === 'none' || tpM.atasan === 'kaos') ? skinM : colM; cx.lineWidth = 8.2;
+    cx.beginPath(); cx.moveTo(-18, -112); cx.quadraticCurveTo(6, -96 + tekan, 30, -100 + tekan); cx.stroke();
+    bulat(31, -100 + tekan, 4.4, skinM);
+    /* hati kecil melayang */
+    for (var hm = 0; hm < 3; hm++) {
+      var ph = ((t / 1400) + hm / 3) % 1;
+      cx.globalAlpha = 1 - ph; cx.font = '12px system-ui'; cx.textAlign = 'center';
+      cx.fillText(leher ? '💋' : '❤️', 4 + Math.sin(hm * 2 + t / 500) * 10, -186 - ph * 40);
+    }
+    cx.globalAlpha = 1;
+    cx.restore();
+  }
   function gambarCiumanBibir(cy, t, cwo, cwk) {
     /* P76 (Poin 6): Ciuman mulut ketemu mulut 100%, sambil pelukan erat, posisi cewek miring & sedikit ditekan! */
     var gerak = Math.sin(t / 460);
@@ -4888,6 +4948,7 @@
     if (!A || s.posisi !== 'kos') return false;
     if (A.onlyfansCam || A.isPornhubCam || A.sgPh) return false;
     var v = A.varian || 'kamar';
+    if (A.mesra && (v === 'ciuman' || v === 'foreplay')) return true; /* P468: ciuman & cium leher langsung di tempat (karakter asli), tanpa pindah tayangan */
     return v === 'kamar' || v === 'foreplay' || v === 'sofa' || v === 'tv';
   }
   var HB_GARIS = 'rgba(120,72,62,0.28)';
@@ -5327,7 +5388,9 @@
       var exListHb = Array.isArray(Ahb.extraPartners) && Ahb.extraPartners.length
         ? Ahb.extraPartners
         : (Ahb.nama2 ? [{ nama: Ahb.nama2, g: Ahb.gC || gBhb, tp: Ahb.tpC, usia: Ahb.usiaC || 24 }].concat(Ahb.nama3 ? [{ nama: Ahb.nama3, g: Ahb.gD || gBhb, tp: Ahb.tpD, usia: Ahb.usiaD || 24 }] : []) : []);
-      if (varR === 'sofa') {
+      if (Ahb.mesra && (varR === 'ciuman' || varR === 'foreplay')) {
+        gambarMesraBerdiri(186 + _geserPrb * 0.3, yBerdiri, t, objCwo, objCwk, varR === 'foreplay');
+      } else if (varR === 'sofa') {
         gambarHbTubuhDiRanjang(230, lantai + 14, t, pBawahHb, pAtasHb, gayaR, { tanpaSelimut: true, extraPartners: exListHb });
       } else if (varR === 'tv') {
         gambarHbTubuhDiRanjang(126, lantai + 34, t, pBawahHb, pAtasHb, gayaR, { tanpaSelimut: true, extraPartners: exListHb });
@@ -5725,7 +5788,7 @@
     /* Layar landscape: perbesar skala ruangan, perabot, kasur, karakter & HB agar penuh dan proporsional */
     var adaLt2 = !!(s && (s.rumah === 'mewah' || s.rumah === 'komersial' || s.rumah === 'subsidi' || s.hunianId === 'kontrakan_2kt' || s.hunianId === 'kontrakan_keluarga'));
     var hbA = s && s.hbAnim;
-    var isHbRum = !!(hbA && (!hbA.varian || hbA.varian === 'kamar' || hbA.varian === 'foreplay' || hbA.varian === 'sofa' || hbA.varian === 'tv'));
+    var isHbRum = !!(hbA && !hbA.mesra && (!hbA.varian || hbA.varian === 'kamar' || hbA.varian === 'foreplay' || hbA.varian === 'sofa' || hbA.varian === 'tv'));
     var zm = 1, dx = 0, dy = 0;
     if (W > 560) {
       if (isHbRum) {

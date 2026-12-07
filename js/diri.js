@@ -5810,7 +5810,10 @@
     var isPas = !isTeman && adalahPasangan(target);
     var gPem = (S.profil && S.profil.gender) || 'cowok';
     if (target.gender === gPem) return 'Aksi mesra hanya bisa dilakukan dengan lawan jenis. Sesama jenis hanya untuk persahabatan.';
-    if (!isPas && usia < 17) return 'Aksi ini hanya untuk karakter usia 17 tahun ke atas.';
+    /* P468: aksi mesra hanya untuk dewasa (18+), termasuk pasangan & pemain sendiri */
+    if (isPas ? usia < 18 : !(usia >= 18)) return 'Aksi ini hanya untuk karakter usia 18 tahun ke atas.';
+    var usiaPem = (S.profil && S.profil.tglLahir) ? KAL.usia(S.hari, S.profil.tglLahir) : 99;
+    if (usiaPem < 18) return 'Aksi ini hanya untuk usia 18 tahun ke atas.';
     if (!isTeman && !isPas && target.peran === 'anak') return 'Aksi mesra tidak bisa dilakukan ke anak.';
     if (isTeman && g.KK_TEMAN && g.KK_TEMAN.bisaKetemuFisik) {
       var bkfT = g.KK_TEMAN.bisaKetemuFisik(S, target);
