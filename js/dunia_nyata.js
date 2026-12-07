@@ -205,6 +205,7 @@
     /* P477: lingkungan RT (kerja bakti, iuran) & perawatan elektronik */
     if (!R.lingkungan) R.lingkungan = { akrab: 60, absen: 0, kb: null, iuranTunggak: 0, iuranBln: -1, hadir: 0 };
     if (!R.elek) R.elek = { umur: {}, rusak: {}, acCuci: -1 };
+    if (!R.mudik) R.mudik = { thn: 0, habisKa: 0, habisBus: 0, tiket: null, gratis: null, kampung: null, kali: 0 };
     if (!R.acara) R.acara = { und: [], next: 0, seq: 0, hadir: 0 };
     /* P475: pandemi, hama & DBD */
     if (!R.pandemi) R.pandemi = { masker: 0, vaksin: [], isolSampai: -1, fase: '', bansos: {}, kebal: -1, pernahKena: 0 };
@@ -1642,6 +1643,161 @@
     return { ok: true, menit: 180, teks: it.ikon + ' ' + it.judul + ' selesai (' + rp(it.biaya) + '). Tetangga dan teman berdatangan, hubungan membaik.' };
   }
 
+
+  /* ---------- P481: Mudik Lebaran, tiket cepat habis, mudik gratis, pulang kampung, ziarah ---------- */
+  var MODA = {
+    kereta:  { nama: 'Kereta api', ikon: '🚆', dasar: 450000, menit: 480, stamina: 20, habis: true },
+    bus:     { nama: 'Bus antarkota', ikon: '🚌', dasar: 380000, menit: 720, stamina: 30, habis: true },
+    pesawat: { nama: 'Pesawat', ikon: '✈️', dasar: 1800000, menit: 240, stamina: 10, habis: false }
+  };
+  function lebHari(y) { return g.KK_KAL && g.KK_KAL.lebaranTahun ? g.KK_KAL.lebaranTahun(y) : null; }
+  function laranganMudik(S, n) {
+    n = n == null ? (S.hari || 0) : n;
+    if (n >= KAL.dn(2020, 4, 24) && n <= KAL.dn(2020, 6, 7)) return 'Larangan mudik pemerintah (Apr–Jun 2020): moda transportasi antarkota dibatasi, ada penyekatan di jalan.';
+    if (n >= KAL.dn(2021, 4, 22) && n <= KAL.dn(2021, 5, 24)) return n >= KAL.dn(2021, 5, 6) && n <= KAL.dn(2021, 5, 17) ? 'Larangan mudik pemerintah (6–17 Mei 2021): penyekatan di perbatasan, tiket tidak dijual.' : '';
+    return '';
+  }
+  function orangMudik(S) {
+    var c = 1;
+    (S.keluarga || []).forEach(function (k) { if (!k) return; if (k.peran === 'istri' || k.peran === 'suami' || k.peran === 'pasangan') c++; else if (k.peran === 'anak' && (usiaBlnAnak(S, k) == null || usiaBlnAnak(S, k) >= 24)) c++; });
+    return Math.min(6, c);
+  }
+  function hargaModa(S, id, mudik) {
+    var m = MODA[id], f = mudik ? (id === 'pesawat' ? 1.9 : id === 'bus' ? 1.3 : 1.15) : 1;
+    return Math.round((g.KK_HARGA ? g.KK_HARGA(S, m.dasar) : m.dasar) * f / 1000) * 1000;
+  }
+  function biayaSendiri(S, orang) {
+    var mobil = !!(S.mobil && S.mobil.nama), b = mobil ? 900000 : 350000;
+    return { mobil: mobil, ok: mobil || orang <= 2, biaya: Math.round((g.KK_HARGA ? g.KK_HARGA(S, b) : b) / 1000) * 1000 };
+  }
+  function infoMudik(S) {
+    var R = siapkan(S), M = R.mudik, n = S.hari || 0, y = KAL.tgl(n).y, L = lebHari(y);
+    if (L != null && n > L + 8) { var L2 = lebHari(y + 1); if (L2 != null) { L = L2; y = y + 1; } }
+    var orang = orangMudik(S), larang = laranganMudik(S);
+    var jendelaJual = L != null && n >= L - 30 && n <= L - 1;
+    var bisaBerangkat = L != null && n >= L - 7 && n <= L - 1;
+    var thnOk = M.thn === y;
+    var moda = Object.keys(MODA).map(function (id) {
+      var habis = id === 'kereta' ? (thnOk && n >= M.habisKa) : id === 'bus' ? (thnOk && n >= M.habisBus) : false;
+      return { id: id, nama: MODA[id].nama, ikon: MODA[id].ikon, harga: hargaModa(S, id, true), total: hargaModa(S, id, true) * orang, habis: habis };
+    });
+    var kp = M.kampung;
+    return { L: L, lagi: L == null ? null : L - n, orang: orang, larang: larang, jual: jendelaJual, bisaBerangkat: bisaBerangkat, moda: moda, tiket: M.tiket, gratis: M.gratis, daftarGratis: L != null && n >= L - 30 && n <= L - 12 && M.gratis == null, sendiri: biayaSendiri(S, orang), kampung: kp && kp.sampai >= n ? kp : null, kali: M.kali };
+  }
+  function pesanTiketMudik(S, id) {
+    var R = siapkan(S), M = R.mudik, I = infoMudik(S), m = I.moda.filter(function (x) { return x.id === id; })[0];
+    if (!m) return 'Moda tidak dikenal.';
+    if (I.larang) return I.larang;
+    if (!I.jual) return 'Tiket mudik Lebaran dijual sekitar 30 hari sebelum Idulfitri.';
+    if (M.tiket) return 'Kamu sudah punya tiket mudik. Berangkat pada H-7 sampai H-1.';
+    if (M.gratis === 'lolos') return 'Kamu sudah lolos mudik gratis, tidak perlu beli tiket.';
+    if (m.habis) return m.nama + ' sudah HABIS untuk mudik tahun ini. Coba moda lain atau kendaraan sendiri.';
+    var by = g.KK_UANG.bayarPilihan(S, m.total, 'Tiket mudik ' + m.nama + ' (' + I.orang + ' orang)', S._metodeBayar || 'bank');
+    if (by !== true) return by;
+    M.tiket = { moda: id, orang: I.orang, thn: KAL.tgl(S.hari || 0).y, L: I.L };
+    return { ok: true, menit: 15, teks: m.ikon + ' Tiket ' + m.nama + ' untuk ' + I.orang + ' orang berhasil dipesan (' + rp(m.total) + '). Berangkat H-7 sampai H-1 Lebaran.' };
+  }
+  function daftarMudikGratis(S) {
+    var R = siapkan(S), M = R.mudik, I = infoMudik(S);
+    if (I.larang) return I.larang;
+    if (!I.daftarGratis) return M.gratis != null ? 'Kamu sudah mendaftar mudik gratis tahun ini.' : 'Pendaftaran mudik gratis dibuka H-30 sampai H-12 Lebaran.';
+    M.gratis = 'daftar';
+    return { ok: true, menit: 20, teks: '📝 Terdaftar program mudik gratis. Hasil undian kuota diumumkan sekitar H-10.' };
+  }
+  function mulaiKampung(S, jenis, moda, sampai) {
+    var R = siapkan(S);
+    R.mudik.kampung = { sejak: S.hari || 0, sampai: sampai, jenis: jenis, moda: moda, ziarah: -1, silat: -1 };
+    R.mudik.kali++;
+  }
+  function berangkatMudik(S, modaId) {
+    var R = siapkan(S), M = R.mudik, I = infoMudik(S), n = S.hari || 0, orang = I.orang, mn, st, ket;
+    if (I.larang) return I.larang;
+    if (I.kampung) return 'Kamu sedang di kampung.';
+    if (isolasiCovid(S)) return 'Kamu sedang isolasi mandiri, tidak boleh bepergian.';
+    if (!I.bisaBerangkat) return I.L == null ? 'Belum ada jadwal Lebaran.' : 'Keberangkatan mudik hanya H-7 sampai H-1 Lebaran.';
+    if (modaId === 'gratis') {
+      if (M.gratis !== 'lolos') return 'Kamu belum lolos program mudik gratis.';
+      mn = 780; st = 30; ket = 'bus mudik gratis';
+      M.gratis = 'dipakai';
+    } else if (modaId === 'sendiri') {
+      var b = biayaSendiri(S, orang);
+      if (!b.ok) return 'Motor hanya muat 2 orang. Pakai mobil atau moda lain.';
+      var by = g.KK_UANG.bayarPilihan(S, b.biaya, 'BBM dan tol mudik (pergi pulang)', S._metodeBayar || 'dompet');
+      if (by !== true) return by;
+      mn = b.mobil ? 840 : 600; st = b.mobil ? 40 : 50; ket = b.mobil ? 'mobil sendiri (macet arus mudik)' : 'motor sendiri';
+    } else {
+      if (!M.tiket || M.tiket.moda !== modaId) return 'Kamu belum punya tiket ' + (MODA[modaId] ? MODA[modaId].nama : '') + '. Pesan dulu.';
+      mn = MODA[modaId].menit; st = MODA[modaId].stamina; ket = MODA[modaId].nama.toLowerCase();
+      M.tiket = null;
+    }
+    S.diri.stamina = Math.max(0, (S.diri.stamina || 0) - st);
+    mulaiKampung(S, 'mudik', modaId, I.L + 4);
+    return { ok: true, menit: mn, teks: '🏡 Mudik naik ' + ket + ' bersama ' + orang + ' orang. Tiba di kampung halaman setelah perjalanan melelahkan. Di kampung sampai H+4 Lebaran.' };
+  }
+  function pulangKampung(S) {
+    var R = siapkan(S), M = R.mudik, orang = orangMudik(S);
+    if (M.kampung && M.kampung.sampai >= (S.hari || 0)) return 'Kamu sedang di kampung.';
+    if (laranganMudik(S)) return laranganMudik(S);
+    if (isolasiCovid(S)) return 'Kamu sedang isolasi mandiri, tidak boleh bepergian.';
+    var I = infoMudik(S); if (I.bisaBerangkat) return 'Sedang musim mudik. Pakai menu Mudik Lebaran.';
+    var tot = hargaModa(S, 'bus', false) * orang;
+    var by = g.KK_UANG.bayarPilihan(S, tot, 'Bus pulang kampung (' + orang + ' orang, pergi pulang)', S._metodeBayar || 'dompet');
+    if (by !== true) return by;
+    S.diri.stamina = Math.max(0, (S.diri.stamina || 0) - 25);
+    mulaiKampung(S, 'pulang', 'bus', (S.hari || 0) + 2);
+    return { ok: true, menit: 720, teks: '🚌 Pulang kampung dua hari naik bus bersama ' + orang + ' orang (' + rp(tot) + ' pergi pulang).' };
+  }
+  function kegiatanKampung(S, jenis) {
+    var R = siapkan(S), kp = R.mudik.kampung, n = S.hari || 0, d = S.diri || {};
+    if (!kp || kp.sampai < n) return 'Kamu tidak sedang di kampung.';
+    if (jenis === 'silaturahmi') {
+      if (kp.silat === n) return 'Hari ini sudah silaturahmi.';
+      kp.silat = n; d.stres = Math.max(0, (d.stres || 0) - 25); d.kenyang = 100; d.minum = 100;
+      (S.teman || []).slice(0, 4).forEach(function (t) { t.hubungan = Math.min(100, (t.hubungan || 40) + 3); });
+      return { ok: true, menit: 180, teks: '👨‍👩‍👧 Silaturahmi keliling rumah keluarga. Banyak makanan kampung, stres turun.' };
+    }
+    if (jenis === 'ziarah') {
+      if (kp.ziarah === n) return 'Hari ini sudah ziarah.';
+      kp.ziarah = n; d.stres = Math.max(0, (d.stres || 0) - 12); d.rasaBersalah = 0;
+      return { ok: true, menit: 90, teks: '🪦 Ziarah ke makam keluarga. Hati terasa tenang dan lega.' };
+    }
+    if (jenis === 'angpao') {
+      var jml = g.KK_HARGA ? g.KK_HARGA(S, 500000) : 500000;
+      var by = g.KK_UANG.bayarPilihan(S, jml, 'Angpao dan THR keponakan di kampung', S._metodeBayar || 'dompet');
+      if (by !== true) return by;
+      d.stres = Math.max(0, (d.stres || 0) - 10);
+      (S.teman || []).slice(0, 3).forEach(function (t) { t.hubungan = Math.min(100, (t.hubungan || 40) + 4); });
+      return { ok: true, menit: 30, teks: '🧧 Membagi angpao ke keponakan dan sanak keluarga (' + rp(jml) + '). Semua senang.' };
+    }
+    if (jenis === 'pulang') {
+      R.mudik.kampung = null;
+      return { ok: true, menit: 480, teks: '🚆 Kembali ke kota lebih awal. Perjalanan pulang sudah termasuk tiket.' };
+    }
+    return 'Kegiatan tidak dikenal.';
+  }
+  function sedangDiKampung(S) { var k = siapkan(S).mudik.kampung; return !!(k && k.sampai >= (S.hari || 0)); }
+  function tickMudik(S, nBaru, kabar, tB) {
+    var R = siapkan(S), M = R.mudik, y = tB.y, L = lebHari(y);
+    if (M.kampung && M.kampung.sampai < nBaru) { M.kampung = null; kabar.push('🏙️ Liburan di kampung selesai. Kembali ke kota dan aktivitas biasa.'); }
+    if (L == null) return;
+    if (nBaru === L - 30 || (M.thn !== y && nBaru > L - 30 && nBaru < L)) {
+      if (M.thn !== y) {
+        M.thn = y; M.tiket = null; M.gratis = null;
+        M.habisKa = L - 8 - Math.floor(Math.random() * 18); M.habisBus = L - 2 - Math.floor(Math.random() * 7);
+        var lar = laranganMudik(S, L - 3);
+        kabar.push(lar ? '🚫 ' + lar : '🎫 Tiket mudik Lebaran mulai dijual. Tiket kereta dan bus biasanya cepat habis, pesan lebih awal. Menu: Hobi & Acara > Mudik.');
+      }
+    }
+    if (M.thn === y) {
+      if (nBaru === M.habisKa && nBaru >= L - 30) kabar.push('🚆 Tiket kereta mudik sudah habis terjual.');
+      if (nBaru === L - 10 && M.gratis === 'daftar') {
+        M.gratis = Math.random() < 0.35 ? 'lolos' : 'gagal';
+        kabar.push(M.gratis === 'lolos' ? '🎉 Lolos undian mudik gratis. Naik bus gratis pada H-7 sampai H-1.' : '😞 Belum lolos undian mudik gratis (kuota terbatas).');
+      }
+      if (nBaru >= L && M.tiket && !M.kampung) { kabar.push('⚠️ Tiket mudik hangus karena tidak dipakai.'); M.tiket = null; }
+    }
+  }
+
   /* ---------- 18. Aplikasi Dating Modern (Swipe Kanan/Kiri + First Date) ---------- */
   var BIO_DATING = [
     'Suka kopi susu & jalan sore naik motor 🛵',
@@ -1977,6 +2133,7 @@
     tickLingkungan(S, nBaru, kabar, tB);
     tickElek(S, nBaru, kabar);
     tickAcara(S, nBaru, kabar);
+    tickMudik(S, nBaru, kabar, tB);
 
     /* 4c. Pandemi, hama & DBD (P475) */
     tickPandemi(S, nBaru, kabar);
@@ -2083,7 +2240,7 @@
     LUAR_NEGERI_LIST: LUAR_NEGERI_LIST, buatPaspor: buatPaspor, tripLuarNegeri: tripLuarNegeri,
     infoEventBudaya: infoEventBudaya, faktorEventBudaya: faktorEventBudaya, lomba17Agustus: lomba17Agustus,
     DAYA_PLN: DAYA_PLN, infoDayaPln: infoDayaPln, tambahDayaPln: tambahDayaPln,
-    pasangTorenSumur: pasangTorenSumur, beliAirTangki: beliAirTangki, pasangSumurBor: pasangSumurBor, infoLingkungan: infoLingkungan, ikutKerjaBakti: ikutKerjaBakti, infoAcara: infoAcara, hadiriAcara: hadiriAcara, infoAcaraAnak: infoAcaraAnak, adakanAcaraAnak: adakanAcaraAnak, bayarPenggantiKb: bayarPenggantiKb, infoElek: infoElek, servisAc: servisAc, perbaikiElek: perbaikiElek, fasePandemi: fasePandemi, faktorPandemi: faktorPandemi, isolasiCovid: isolasiCovid, hargaMasker: hargaMasker, beliMasker: beliMasker, infoVaksin: infoVaksin, vaksinCovid: vaksinCovid, OBAT_HAMA: OBAT_HAMA, infoHama: infoHama, pakaiObatHama: pakaiObatHama, JADWAL_IMUN: JADWAL_IMUN, infoImun: infoImun, imunTelat: imunTelat, imunisasiAnak: imunisasiAnak, TOREN_LIST: TOREN_LIST, SUMUR_BOR: SUMUR_BOR, AIR_TANGKI: AIR_TANGKI, hargaAir: hargaAir, infoAir: infoAir, pakaiAir: pakaiAir, kosAir: kosAir,
+    pasangTorenSumur: pasangTorenSumur, beliAirTangki: beliAirTangki, pasangSumurBor: pasangSumurBor, infoLingkungan: infoLingkungan, ikutKerjaBakti: ikutKerjaBakti, infoAcara: infoAcara, infoMudik: infoMudik, pesanTiketMudik: pesanTiketMudik, daftarMudikGratis: daftarMudikGratis, berangkatMudik: berangkatMudik, pulangKampung: pulangKampung, kegiatanKampung: kegiatanKampung, sedangDiKampung: sedangDiKampung, hadiriAcara: hadiriAcara, infoAcaraAnak: infoAcaraAnak, adakanAcaraAnak: adakanAcaraAnak, bayarPenggantiKb: bayarPenggantiKb, infoElek: infoElek, servisAc: servisAc, perbaikiElek: perbaikiElek, fasePandemi: fasePandemi, faktorPandemi: faktorPandemi, isolasiCovid: isolasiCovid, hargaMasker: hargaMasker, beliMasker: beliMasker, infoVaksin: infoVaksin, vaksinCovid: vaksinCovid, OBAT_HAMA: OBAT_HAMA, infoHama: infoHama, pakaiObatHama: pakaiObatHama, JADWAL_IMUN: JADWAL_IMUN, infoImun: infoImun, imunTelat: imunTelat, imunisasiAnak: imunisasiAnak, TOREN_LIST: TOREN_LIST, SUMUR_BOR: SUMUR_BOR, AIR_TANGKI: AIR_TANGKI, hargaAir: hargaAir, infoAir: infoAir, pakaiAir: pakaiAir, kosAir: kosAir,
     daftarDating: daftarDating, infoDating: infoDating, langgananDatingPlus: langgananDatingPlus, swipeDating: swipeDating, karismaTotal: karismaTotal,
     MEWAH_LIST: MEWAH_LIST, beliMewah: beliMewah, pakaiMewah: pakaiMewah, jualMewah: jualMewah,
     infoBmi: infoBmi, catatMakan: catatMakan, olahragaJalanKaki: olahragaJalanKaki,

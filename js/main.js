@@ -1854,7 +1854,7 @@
     if (tabH === 'sosial') {
       var spot = HIDUP ? HIDUP.infoSpotGacor(S.menit) : 'Area pusat kota ramai order.';
       return html + '<div class="kartu-hero" style="background:linear-gradient(135deg,#00695c,#00897b)"><small>💬 Grup Komunitas Driver · Jam ' + jam(S.menit) + '</small><b style="font-size:14px">' + esc(spot) + '</b></div>' +
-        htmlAcaraWarga() + '<h3 class="subjudul">Acara Warga</h3><div class="grid-2">' +
+        htmlAcaraWarga() + htmlMudik() + '<h3 class="subjudul">Acara Warga</h3><div class="grid-2">' +
         '<div class="kartu-item"><div><span class="ki-tag">Komunitas</span><b>🤝 Arisan Driver</b><small>Iuran Rp100rb · peluang menang pot Rp800rb + info gacor</small><div class="ki-harga">Rp100.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="acaraSosial:arisan">Ikut</button></div></div>' +
         '<div class="kartu-item"><div><span class="ki-tag milik">Makan Gratis</span><b>💐 Kondangan</b><small>Amplop Rp100rb · kenyang 100%, stres turun & relasi naik</small><div class="ki-harga">Rp100.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="acaraSosial:kondangan">Hadir</button></div></div>' +
         '<div class="kartu-item"><div><span class="ki-tag">Iduladha</span><b>🐐 Kurban / Patungan</b><small>Ibadah tahunan · rasa bersalah 0%, stres reda drastis</small><div class="ki-harga">Rp2,8jt</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="acaraSosial:kurban">Daftar</button></div></div>' +
@@ -4339,6 +4339,29 @@
       }).join('') + '</div>';
     }
     return H;
+  }
+  /* P481: mudik Lebaran dan pulang kampung */
+  function htmlMudik() {
+    if (!REAL || !REAL.infoMudik) return '';
+    var I = REAL.infoMudik(S), H = '<h3 class="subjudul">🏡 Mudik & Kampung Halaman</h3>';
+    if (I.kampung) {
+      var kp = I.kampung;
+      return H + '<div class="kartu-item"><div><span class="ki-tag milik">Di kampung</span><b>🏡 Sedang di kampung halaman</b><small>Sampai hari ke-' + kp.sampai + ' · ' + (kp.jenis === 'mudik' ? 'mudik Lebaran' : 'pulang kampung') + '</small></div><div class="ki-aksi">' +
+        '<button type="button" class="chip-tombol pilih" data-aksi="kampung:silaturahmi">👨‍👩‍👧 Silaturahmi</button><button type="button" class="chip-tombol pilih" data-aksi="kampung:ziarah">🪦 Ziarah</button><button type="button" class="chip-tombol" data-aksi="kampung:angpao">🧧 Angpao ' + rupiahPendek(window.KK_HARGA ? window.KK_HARGA(S, 500000) : 500000) + '</button><button type="button" class="chip-tombol" data-aksi="kampung:pulang">🏙️ Balik ke kota</button></div></div>';
+    }
+    var info = I.larang ? '<span style="color:#b91c1c"><b>🚫 ' + esc(I.larang) + '</b></span>' : I.L == null ? 'Belum ada jadwal Lebaran.' : I.jual ? 'Lebaran ' + I.lagi + ' hari lagi · berangkat H-7 sampai H-1 · ' + I.orang + ' orang' : 'Lebaran ' + I.lagi + ' hari lagi. Tiket dijual mulai H-30.';
+    H += '<div class="kartu-item"><div><span class="ki-tag">Mudik Lebaran</span><b>🎫 Tiket & Keberangkatan</b><small>' + info + '</small>' + (I.tiket ? '<small><b>Tiket: ' + esc((I.moda.filter(function (x) { return x.id === I.tiket.moda; })[0] || {}).nama || '') + ' ✓</b></small>' : '') + (I.gratis ? '<small>Mudik gratis: <b>' + ({ daftar: 'menunggu undian', lolos: 'LOLOS ✓', gagal: 'tidak lolos', dipakai: 'sudah dipakai' }[I.gratis] || '') + '</b></small>' : '') + '</div><div class="ki-aksi">';
+    if (I.jual && !I.larang) {
+      I.moda.forEach(function (m) { H += '<button type="button" class="chip-tombol' + (m.habis ? '' : ' pilih') + '" data-aksi="pesanMudik:' + m.id + '"' + (m.habis ? ' disabled' : '') + '>' + m.ikon + ' ' + (m.habis ? 'HABIS' : rupiahPendek(m.total)) + '</button>'; });
+      if (I.daftarGratis) H += '<button type="button" class="chip-tombol" data-aksi="mudikGratis:1">🆓 Daftar mudik gratis</button>';
+    }
+    if (I.bisaBerangkat && !I.larang) {
+      if (I.tiket) H += '<button type="button" class="chip-tombol pilih" data-aksi="berangkatMudik:' + I.tiket.moda + '">🚀 Berangkat</button>';
+      if (I.gratis === 'lolos') H += '<button type="button" class="chip-tombol pilih" data-aksi="berangkatMudik:gratis">🆓 Naik bus gratis</button>';
+      H += '<button type="button" class="chip-tombol" data-aksi="berangkatMudik:sendiri"' + (I.sendiri.ok ? '' : ' disabled') + '>' + (I.sendiri.mobil ? '🚗' : '🏍️') + ' Sendiri ' + rupiahPendek(I.sendiri.biaya) + '</button>';
+    }
+    if (!I.bisaBerangkat && !I.larang) H += '<button type="button" class="chip-tombol pilih" data-aksi="pulangKampung:1">🚌 Pulang kampung 2 hari</button>';
+    return H + '</div></div>';
   }
   /* P477: lingkungan RT (iuran, kerja bakti) dan perawatan elektronik */
   function htmlLingkungan() {
@@ -6972,6 +6995,9 @@
       if (ohB) return { ket: ohB.nama, nominal: window.KK_HARGA ? window.KK_HARGA(S, ohB.harga) : ohB.harga };
     } else if (nama === 'hadiriAcara' && REAL) { var iA = REAL.infoAcara(S).und.filter(function (x) { return x.id === nilai; })[0]; if (iA) return { ket: iA.nama + ' ' + iA.tuan + ' (amplop)', nominal: iA.amplop };
     } else if (nama === 'acaraAnak' && REAL) { var pA = String(nilai).split('|'); var aA = REAL.infoAcaraAnak(S).filter(function (x) { return x.klId === pA[0] && x.jenis === pA[1]; })[0]; if (aA) return { ket: aA.judul, nominal: aA.biaya };
+    } else if (nama === 'pesanMudik' && REAL) { var mI = REAL.infoMudik(S).moda.filter(function (x) { return x.id === nilai; })[0]; if (mI && !mI.habis) return { ket: 'Tiket mudik ' + mI.nama, nominal: mI.total };
+    } else if (nama === 'pulangKampung' && REAL) { return { ket: 'Bus pulang kampung (pergi pulang)', nominal: window.KK_HARGA ? window.KK_HARGA(S, 380000) * REAL.infoMudik(S).orang : 380000 };
+    } else if (nama === 'berangkatMudik' && REAL && nilai === 'sendiri') { return { ket: 'BBM dan tol mudik (pergi pulang)', nominal: REAL.infoMudik(S).sendiri.biaya };
     } else if (nama === 'servisAc' && REAL) return { ket: 'Cuci AC (servis berkala)', nominal: window.KK_HARGA ? window.KK_HARGA(S, 80000) : 80000 };
     else if (nama === 'bayarKb' && REAL) return { ket: 'Uang pengganti kerja bakti RT', nominal: window.KK_HARGA ? window.KK_HARGA(S, 30000) : 30000 };
     else if (nama === 'servisElek' && REAL) {
@@ -7559,6 +7585,11 @@
     else if (nama === 'obatHama' && REAL) { var roh = REAL.pakaiObatHama(S, nilai); if (roh && roh.ok) { lompatWaktu(roh.menit || 5); hasilAksi(true, roh.teks); } else hasilAksi(roh); }
     else if (nama === 'hadiriAcara' && REAL) { var rha = REAL.hadiriAcara(S, nilai); if (rha && rha.ok) { lompatWaktu(rha.menit || 120); hasilAksi(true, rha.teks); } else hasilAksi(rha); }
     else if (nama === 'acaraAnak' && REAL) { var paa = String(nilai).split('|'); var raa = REAL.adakanAcaraAnak(S, paa[0], paa[1]); if (raa && raa.ok) { lompatWaktu(raa.menit || 180); hasilAksi(true, raa.teks); } else hasilAksi(raa); }
+    else if (nama === 'pesanMudik' && REAL) { var rpm = REAL.pesanTiketMudik(S, nilai); hasilAksi(rpm && rpm.ok ? true : rpm, rpm && rpm.ok ? rpm.teks : ''); }
+    else if (nama === 'mudikGratis' && REAL) { var rmg = REAL.daftarMudikGratis(S); hasilAksi(rmg && rmg.ok ? true : rmg, rmg && rmg.ok ? rmg.teks : ''); }
+    else if (nama === 'berangkatMudik' && REAL) { var rbm = REAL.berangkatMudik(S, nilai); if (rbm && rbm.ok) { lompatWaktu(rbm.menit || 600); hasilAksi(true, rbm.teks); } else hasilAksi(rbm); }
+    else if (nama === 'pulangKampung' && REAL) { var rpk = REAL.pulangKampung(S); if (rpk && rpk.ok) { lompatWaktu(rpk.menit || 720); hasilAksi(true, rpk.teks); } else hasilAksi(rpk); }
+    else if (nama === 'kampung' && REAL) { var rkg = REAL.kegiatanKampung(S, nilai); if (rkg && rkg.ok) { lompatWaktu(rkg.menit || 120); hasilAksi(true, rkg.teks); } else hasilAksi(rkg); }
     else if (nama === 'ikutKb' && REAL) { var rkb = REAL.ikutKerjaBakti(S); if (rkb && rkb.ok) { lompatWaktu(rkb.menit || 120); hasilAksi(true, rkb.teks); } else hasilAksi(rkb); }
     else if (nama === 'bayarKb' && REAL) { var rbk = REAL.bayarPenggantiKb(S); hasilAksi(rbk && rbk.ok ? true : rbk, rbk && rbk.ok ? rbk.teks : ''); }
     else if (nama === 'servisAc' && REAL) { var rsa = REAL.servisAc(S); if (rsa && rsa.ok) { lompatWaktu(rsa.menit || 60); hasilAksi(true, rsa.teks); } else hasilAksi(rsa); }
@@ -10136,6 +10167,7 @@
   }
   function mulaiNarik(pid, mode, sudahPilih) {
     if (S.transit || S.aktAnim || S.hbRun || S.kerjaRun) return toast('Sedang dalam perjalanan/aktivitas. Tunggu sampai tiba, baru mulai narik.', 2400); /* P422 */
+    if (REAL && REAL.sedangDiKampung && REAL.sedangDiKampung(S)) return toast('🏡 Kamu sedang di kampung halaman. Balik ke kota dulu lewat menu Mudik & Kampung.', 2600); /* P481 */
     if (REAL && REAL.isolasiCovid && REAL.isolasiCovid(S)) return toast('🦠 Kamu sedang isolasi mandiri COVID-19. Istirahat dulu, belum boleh narik.', 2600); /* P475 */
     var md = mode === 'mobil' ? 'mobil' : mode === 'pikap' ? 'pikap' : 'motor';
     if (S.travel && S.travel.aktif) return toast('Selesaikan Travel dulu sebelum narik ' + (md === 'pikap' ? 'Pick Up.' : md === 'mobil' ? 'GoCar / GrabCar.' : 'ojol.'), 2200);
