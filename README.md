@@ -292,3 +292,4 @@ P330. Motor sport: bungkuk dikurangi, bokong cewek tidak berlebihan; badan cowok
 P331. Bentuk tubuh dirapikan di fungsi karakter bersama (rumah, pangkalan, NPC): kaos cewek berpinggang, kaki cowok berlekuk paha-betis.
 P332. Adegan HB (romantis, cewek di atas, duduk berpelukan): badan memakai siluet samping bersama yang sama dengan pengendara di pangkalan (dada, pinggang, bokong).
 P333. HB: kedua orang memakai siluet badan samping bersama di pose romantis, cewek di atas, duduk berpelukan, cuddling.
+P334. HB: semua 8 pose (doggy, 69, berdiri angkat, peluk belakang ikut) memakai siluet badan samping bersama untuk kedua orang.
