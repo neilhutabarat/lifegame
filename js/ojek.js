@@ -630,6 +630,7 @@
 
   function selesai(S) {
     var o = S.ojek, tr = o.trip, x = tr.x, kabar = tr.kabar.slice(), dapat = x.bersih + (x.tip || 0);
+    if (g.KK_SUARA && g.KK_SUARA.bunyi) g.KK_SUARA.bunyi('koin'); /* P489: order selesai, uang masuk */
     if (tr.extraSpbu > 0) {
       var spC = tr.extraSpbu;
       if (S.bank && S.bank.saldo >= spC) { S.bank.saldo -= spC; if (g.KK_MOTOR && g.KK_MOTOR.catatBank) g.KK_MOTOR.catatBank(S, 'Isi BBM SPBU perjalanan jauh', -spC); }

@@ -996,7 +996,7 @@
     var lib = KAL.hariIni(S.hari).filter(function (x) { return x.jenis === 'libur' || x.jenis === 'cuti'; });
     toast(namaTanggal(S.hari, true) + (lib.length ? '. ' + (lib[0].jenis === 'libur' ? 'Libur ' : 'Cuti bersama ') + lib[0].nama + '.' : '.'), 2600);
     if (lanjutDiJalan) { if (kabar.length) toast(kabar.slice(0, 2).join(' '), 3600); }
-    else if (kabar.length) bukaLembar('kabar', kepala('Kabar pagi', namaTanggal(S.hari, true)) +
+    else if (kabar.length) { if (SUARA) SUARA.bunyi('notif'); } if (!lanjutDiJalan && kabar.length) bukaLembar('kabar', kepala('Kabar pagi', namaTanggal(S.hari, true)) +
       '<ul class="daftar kabar">' + kabar.map(function (k) { return '<li><span>' + esc(k) + '</span></li>'; }).join('') + '</ul>' +
       '<div style="margin-top:16px"><button type="button" class="aksi" data-tutup>Mulai hari</button></div>');
   }
@@ -1584,7 +1584,15 @@
     return hasil;
   }
   var hpDragReset = null;
+  /* P489: suara starter sesuai kendaraan yang benar-benar dipakai (motor / mobil / truk & bus) */
+  function bunyiStarter(kend, ke) {
+    if (!SUARA) return;
+    var k = String(kend || '');
+    if (!k) k = (ke === 'distrib' || ke === 'bus') ? 'truk' : (ke === 'ekspedisi' ? 'mobil' : ((S && S.ojek && (S.ojek.mode === 'mobil' || S.ojek.mode === 'pikap')) ? 'mobil' : 'motor'));
+    SUARA.bunyi(k === 'truk' || k === 'bus' || k === 'pikap' ? 'truk_start' : k === 'mobil' ? 'mobil_start' : k === 'kaki' ? 'tap' : 'motor');
+  }
   function bukaHP(nama) {
+    if (SUARA && lembar !== 'hp') SUARA.bunyi('buka_hp'); /* P489 */
     if (hpDragReset) hpDragReset();
     app.nama = nama || 'beranda';
     if (app.nama === 'kalender') return bukaKalender();
@@ -3133,7 +3141,7 @@
       var rc = rj.rencana;
       S.diri.posisi = 'kedai';
       S.transit = { ke: 'distrib', distrib: rc, tujuanNama: rc.nama, asalTitik: rc.asal, tujuanTitik: rc.tujT, medan: rc.medan, total: rc.menit, sisa: rc.menit, km: rc.km, ket: rj.teks, kabar: [], kend: 'mobil', bawaDus: false, bbmTarget: null, bbmSisa: 0, mult: rc.menit > 180 ? 5 : 4 };
-      if (SUARA) SUARA.bunyi('motor');
+      bunyiStarter(S.transit && S.transit.kend, S.transit && S.transit.ke);
       simpan(); perbaruiHUD(true); perbaruiAksi(); toast(rj.teks, 3400);
       return;
     }
@@ -3165,7 +3173,7 @@
     if ($('kerja-btn')) $('kerja-btn').hidden = true;
     S.diri.posisi = 'kedai';
     S.transit = { ke: 'distribPos', tujuanNama: DS.namaPosKu(S), asalTitik: asal, tujuanTitik: tuj, total: menit, sisa: menit, km: Math.round(km * 10) / 10, ket: ket, kabar: [], kend: kend, bbmTarget: bbmTarget, bbmSisa: bbmDipakai, mult: 3 };
-    if (SUARA) SUARA.bunyi('motor');
+    bunyiStarter(S.transit && S.transit.kend, S.transit && S.transit.ke);
     simpan(); perbaruiAksi(); perbaruiHUD(true);
     toast('🚛 Berangkat ke ' + DS.namaPosKu(S) + ' (' + Math.round(km * 10) / 10 + ' km · ' + ket + ')...', 2600);
   }
@@ -7783,7 +7791,7 @@
           tutupLembar(); if (R) tutupRacik();
           S.diri.posisi = 'kedai';
           S.transit = { ke: 'bus', bus: rcB, tujuanNama: rcB.tujuanNama, medan: rcB.medan, kondisi: rcB.medan, total: rcB.menit, sisa: rcB.menit, km: rcB.km, ket: rJb.teks, kabar: [], kend: 'mobil', bawaDus: false, bbmTarget: null, bbmSisa: 0, mult: rcB.menit > 240 ? 6 : 4 };
-          if (SUARA) SUARA.bunyi('motor');
+          bunyiStarter(S.transit && S.transit.kend, S.transit && S.transit.ke);
           simpan(); perbaruiHUD(true); perbaruiAksi(); toast(rJb.teks, 3400); return;
         }
       }
@@ -7905,7 +7913,7 @@
             medan: null, total: rcE.menit, sisa: rcE.menit, km: Math.round(rcE.km * 10) / 10, ket: ekr.teks, kabar: [], kend: 'mobil',
             bawaDus: rcE.bawa, bbmTarget: 'mobil', bbmSisa: rcE.bbmAwal, mult: rcE.menit > 360 ? 5 : 4
           };
-          if (SUARA) SUARA.bunyi('motor');
+          bunyiStarter(S.transit && S.transit.kend, S.transit && S.transit.ke);
           simpan(); perbaruiHUD(true); perbaruiAksi();
           toast(ekr.teks, 3400);
           return;
@@ -8639,7 +8647,7 @@
           ket: rji.teks, kabar: [],
           penumpangPasangan: pasJalanObj
         };
-        if (SUARA) SUARA.bunyi('motor');
+        bunyiStarter(S.transit && S.transit.kend, S.transit && S.transit.ke);
         simpan(); perbaruiAksi(); perbaruiHUD(true); toast(rji.teks, 3800); return;
       }
       hasilAksi(rji);
@@ -9383,7 +9391,7 @@
     if ($('kerja-btn')) $('kerja-btn').hidden = true;
     var asalG = (OJEK && OJEK.lokasiSekarang) ? OJEK.lokasiSekarang(S) : null, tujG = KS.gudang(S) || asalG, namaG = 'Gudang Ekspedisi ' + RUTE.nama(S.kota);
     S.transit = { ke: 'gudang', tujuanNama: namaG, asalTitik: asalG, tujuanTitik: tujG, total: menit, sisa: menit, km: km, ket: ket, kabar: [], kend: kend, bbmTarget: bbmTarget, bbmSisa: bbmDipakai, mult: 3 };
-    if (SUARA) SUARA.bunyi('motor');
+    bunyiStarter(S.transit && S.transit.kend, S.transit && S.transit.ke);
     simpan(); perbaruiAksi(); perbaruiHUD(true);
     toast('🚚 Berangkat ke ' + namaG + ' (' + km + ' km · ' + ket + ')...', 2600);
   }
@@ -9419,7 +9427,7 @@
       total: menit, sisa: menit, km: km, ket: ket, kabar: [], kend: kend,
       bbmTarget: bbmTarget, bbmSisa: bbmDipakai, mult: 3
     };
-    if (SUARA) SUARA.bunyi('motor');
+    bunyiStarter(S.transit && S.transit.kend, S.transit && S.transit.ke);
     simpan(); perbaruiAksi(); perbaruiHUD(true);
     toast('🏢 Berangkat ke ' + job.kantorNama + ' (' + km + ' km · ' + ket + ')...', 2600);
   }
@@ -13711,7 +13719,7 @@
       medan: null, total: rcK.menit, sisa: rcK.menit, km: Math.round(rcK.km * 10) / 10, ket: teks, kabar: [], kend: 'mobil',
       bawaDus: rcK.bawa, bbmTarget: null, bbmSisa: 0, mult: rcK.menit > 360 ? 5 : 4
     };
-    if (SUARA) SUARA.bunyi('motor');
+    bunyiStarter(S.transit && S.transit.kend, S.transit && S.transit.ke);
     simpan(); perbaruiHUD(true); perbaruiAksi();
     toast(teks, 3400);
   }
@@ -14593,8 +14601,9 @@
         SIMPAN.hapus(); S = null; konfirmasiUlang = false; JUAL.kosongkan(); tutupLembar(); tampil('awal'); return;
       }
       if (lembar === 'gameOver') return;
-      if (e.target === $('lembar')) { if (Date.now() - waktuBukaLembar < 420) return; tutupLembar(); return; }
-      if (e.target.closest('[data-tutup]')) { tutupLembar(); return; }
+      if (e.target === $('lembar')) { if (Date.now() - waktuBukaLembar < 420) return; if (SUARA) SUARA.bunyi('tutup_lembar'); tutupLembar(); return; }
+      if (e.target.closest('[data-tutup]')) { if (SUARA) SUARA.bunyi('tutup_lembar'); tutupLembar(); return; }
+      if (SUARA && e.target.closest('button')) SUARA.bunyi('tap'); /* P489: ketukan lembut tiap tombol */
       var b;
       if ((b = e.target.closest('[data-save-slot]'))) {
         var idxS = +b.dataset.saveSlot;
