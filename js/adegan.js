@@ -1894,13 +1894,15 @@
     if (typeof document !== 'undefined' && document.createElement && Math.abs(rot) < 0.001 && !ronaHb) {
       var uBucket = uUse < 12 ? 'a' : uUse < 45 ? 'd' : 't';
       var kSp = gnd + '|' + (tpUse.kulit || '') + '|' + (tpUse.rambut || '') + '|' + (tpUse.warnaRambut || '') + '|' + (tpUse.mata || '') + '|' + (tpUse.mulut || '') + '|' + (tpUse.hijab || '') + '|' + (opts.pakaiHelm ? 1 : 0) + '|' + (opts.tanpaLeher ? 1 : 0) + '|' + (opts.merem ? 1 : 0) + '|' + (opts.ekspresi || '') + '|' + uBucket;
+      var qK = Math.min(4, Math.max(1, Math.ceil(skalaPiksel(targetCtx) * (r / 20) * 2) / 2)); kSp += '|q' + qK;
       var spC = _kepalaSpriteCache[kSp];
       if (!spC) {
         var cvK = document.createElement('canvas');
         var rRef = 20;
-        cvK.width = 128; cvK.height = 128;
+        cvK.width = Math.ceil(128 * qK); cvK.height = Math.ceil(128 * qK);
         var gK = cvK.getContext('2d');
         if (gK) {
+          gK.scale(qK, qK);
           gambarKarakterAnime(gK, 64, 64, gnd, 1000, {
             headOnly: true,
             skala: (rRef / 14.8) / 0.64,
@@ -2171,14 +2173,16 @@
       var arahK = (o.arah != null && o.arah < 0) ? -1 : 1;
       var tpK = tampilanPakai(o.tampilan, o.label, gender, sk < 0.72);
       var kC = (cewek ? 'c' : 'm') + '|' + Math.round(sk * 100) + '|' + step + '|' + arahK + '|' + (o.baju || '') + '|' + (o.celana || '') + '|' + (o.label || '') + '|' + (o.driver ? 1 : 0) + '|' + (tpK.kulit || '') + '|' + (tpK.rambut || '') + '|' + (tpK.warnaRambut || '') + '|' + (tpK.hijab || '') + '|' + (tpK.atasan || '') + '|' + (tpK.bawahan || '');
+      var qC = skalaPiksel(cx); kC += '|q' + qC;
       var spC = _charSpriteCache[kC];
       if (!spC) {
         var cwS = Math.ceil(120 * sk), chS = Math.ceil(190 * sk);
         var oxS = Math.round(cwS * 0.5), oyS = chS - Math.round(18 * sk);
         var cvC = document.createElement('canvas');
-        cvC.width = cwS; cvC.height = chS;
+        cvC.width = Math.ceil(cwS * qC); cvC.height = Math.ceil(chS * qC);
         var gC = cvC.getContext('2d');
         if (gC) {
+          gC.scale(qC, qC);
           var tFake = sedangJalan ? (step * 220) : 1000;
           gambarKarakterAnime(gC, oxS, oyS, gender, tFake, o);
           if (_charSpriteKeys.length >= 48) {
@@ -2186,11 +2190,11 @@
             delete _charSpriteCache[oldCk];
           }
           _charSpriteKeys.push(kC);
-          spC = _charSpriteCache[kC] = { cv: cvC, ox: oxS, oy: oyS };
+          spC = _charSpriteCache[kC] = { cv: cvC, ox: oxS, oy: oyS, w: cwS, h: chS };
         }
       }
       if (spC) {
-        cx.drawImage(spC.cv, Math.round(x - spC.ox), Math.round(y - spC.oy));
+        cx.drawImage(spC.cv, x - spC.ox, y - spC.oy, spC.w || spC.cv.width, spC.h || spC.cv.height);
         return;
       }
     }
@@ -7297,22 +7301,27 @@
     cx.fillStyle = kb; cx.fillRect(0, hor - 60, W, 60);
     cx.restore();
   }
+  /* P446: skala piksel nyata dari transformasi kanvas (DPR × zoom adegan) — sprite cache digambar setajam layar, tidak pecah saat diperbesar */
+  function skalaPiksel(c) {
+    try { var T = c.getTransform(); var q = Math.hypot(T.a, T.b); return Math.min(4, Math.max(1, Math.ceil(q * 2) / 2)); } catch (e) { return 1; }
+  }
   var _cacheRukoHD = {};
   function gambarRukoHD(x, y, idx, roadTop, gp, wet, kotaA) {
     var malam = gp > 0.32;
-    var kH = (idx % 7) + '|' + (malam ? 1 : 0);
+    var qH = skalaPiksel(cx), kH = (idx % 7) + '|' + (malam ? 1 : 0) + '|' + qH;
     if (typeof document !== 'undefined' && document.createElement) {
       if (!_cacheRukoHD[kH]) {
         var cvH = document.createElement('canvas');
-        cvH.width = 96; cvH.height = 220;
+        cvH.width = Math.ceil(96 * qH); cvH.height = Math.ceil(220 * qH);
         var gH = cvH.getContext('2d');
         if (gH) {
+          gH.scale(qH, qH);
           var cxL = cx;
           try { cx = gH; gambarRukoHDIsi(10, 214, idx, 218, gp, 0, 1); _cacheRukoHD[kH] = cvH; }
           finally { cx = cxL; }
         }
       }
-      if (_cacheRukoHD[kH]) { cx.drawImage(_cacheRukoHD[kH], x - 10, y - 214); return; }
+      if (_cacheRukoHD[kH]) { cx.drawImage(_cacheRukoHD[kH], x - 10, y - 214, 96, 220); return; }
     }
     gambarRukoHDIsi(x, y, idx, roadTop, gp, wet, kotaA);
   }
@@ -9055,7 +9064,7 @@
   }
   /* P431: adegan aktivitas dirancang selebar 360 (tegak). Di layar horizontal adegan diperbesar (kamera zoom) supaya
      karakter tampil sebesar di rumah, latar penuh layar, judul & progres tetap di atas. */
-  var _aktZoom = null, ZOOM_AKT = 2.6, AKT_TANPA_ZOOM = { onlyfans: 1 };
+  var _aktZoom = null, ZOOM_AKT = 2.6, AKT_TANPA_ZOOM = { onlyfans: 1, mandi: 1, wc: 1 }; /* P446: mandi & WC sudah adegan dekat — tidak diperbesar lagi */
   function lepasZoomAkt() { if (_aktZoom) { var z = _aktZoom; _aktZoom = null; cx.fillRect = z.fr; W = z.W; H = z.H; cx.restore(); } }
   function gambarAktivitas(s, t) {
     _modeAkt = true;
@@ -9082,7 +9091,8 @@
     var A = s.aktAnim || { jenis: 'makan', u: 0, judul: 'Aktivitas', sub: '' };
     var u = Math.max(0, Math.min(1, A.u || 0)), m = (s.menit || 600) % 1440, gp = gelap(m);
     var tpP = s.tampilan || tampilanDariNama(s.namaPemain || 'Kamu', s.gender || 'cewek', false);
-    if (!{ mandi: 1, wc: 1, onlyfans: 1, masak: 1, cuci: 1, makan: 1, minum: 1 }[A.jenis]) tpP = pakaianLuar(tpP); /* P431: di luar rumah selalu berpakaian */
+    var diRumahA = s.posisi === 'kos';
+    if (!({ mandi: 1, wc: 1, onlyfans: 1, masak: 1, cuci: 1 }[A.jenis] || ((A.jenis === 'makan' || A.jenis === 'minum') && diRumahA))) tpP = pakaianLuar(tpP); /* P431/P446: di luar rumah (termasuk makan di warung) selalu berpakaian */
     var bajuP = s.warnaBaju || '#00aa13';
     var judul = A.judul || 'Aktivitas', sub = A.sub || '';
     var yTanah = Math.round(H * 0.66);
@@ -10220,7 +10230,7 @@
 
     /* Banner judul & progres bar di atas adegan */
     var adaZoom = !!_aktZoom; lepasZoomAkt();
-    var yJd = adaZoom ? 66 : 128, xBr = adaZoom ? W / 2 - 120 : 60;
+    var yJd = adaZoom ? 114 : 128, xBr = adaZoom ? W / 2 - 120 : 60; /* P446: di bawah baris chip HUD agar judul tidak tertutup */
     if (adaZoom) kotakBulat(W / 2 - 210, yJd - 15, 420, sub ? 64 : 44, 14, 'rgba(15,23,42,.42)'); /* latar judul agar tidak bertumpuk papan nama adegan */
     teksTengah(judul, yJd, 16.5);
     if (sub) teksTengah(sub, yJd + 21, 12.2);
