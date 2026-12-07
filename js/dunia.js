@@ -251,6 +251,7 @@
     f *= 1 + Math.min(0.3, d.langganan * 0.002);
     d.pesaing.forEach(function (p) { if (p.jarak < 1) f *= n <= p.promoSampai ? 0.85 : 0.94; });
     if (n <= d.parkirSampai) f *= 0.9;
+    if (g.KK_REAL && g.KK_REAL.faktorPandemi) f *= g.KK_REAL.faktorPandemi(S, 'usaha'); /* P475 */
     if (hujanSekarang(S)) f *= d.cuaca.banjir ? 0.2 : 0.5;
     return batas(f, 0.1, 4);
   }

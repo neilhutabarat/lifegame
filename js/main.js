@@ -4321,8 +4321,36 @@
     if (p.length !== 3) return null;
     return Math.max(0, Math.floor((S.hari - KAL.dn(+p[0], +p[1], +p[2])) / 30.4));
   }
+  /* P475: kartu pandemi (Kesehatan) */
+  function htmlPandemi() {
+    if (!REAL || !REAL.fasePandemi) return '';
+    var f = REAL.fasePandemi(S), P = (S.real && S.real.pandemi) || { masker: 0, vaksin: [] };
+    if (f.id === 'normal') return '';
+    var iv = REAL.infoVaksin(S), isol = REAL.isolasiCovid(S);
+    var warna = f.tutup ? '#b91c1c,#ef4444' : f.risiko >= 0.6 ? '#c2410c,#f97316' : f.risiko >= 0.3 ? '#a16207,#eab308' : '#047857,#10b981';
+    var h = '<div class="kartu-hero" style="background:linear-gradient(135deg,' + warna + ');margin-top:8px"><small>🦠 Pandemi COVID-19</small><b>' + esc(f.nama) + '</b>' +
+      '<small>Permintaan ojol ' + Math.round(f.ojek * 100) + '% · Usaha ' + Math.round(f.usaha * 100) + '%' + (f.masker ? ' · Masker wajib' : '') + (isol ? ' · 🔒 Isolasi sampai ' + namaTanggal(P.isolSampai) : '') + '</small>' +
+      '<small>😷 Stok masker ' + (P.masker || 0) + ' pcs · 💉 Vaksin ' + (P.vaksin || []).length + ' dosis</small></div>' +
+      '<div class="chip-baris" style="margin:6px 0">' +
+      '<button type="button" class="chip-tombol pilih" data-aksi="beliMasker:1">😷 Masker 50 pcs ' + rupiahPendek(REAL.hargaMasker(S)) + '</button>' +
+      (iv.bisa ? '<button type="button" class="chip-tombol pilih" data-aksi="vaksinCovid:1">💉 ' + esc(iv.nama) + ' (gratis)</button>' : '<span class="ki-tag">' + esc(iv.alasan) + '</span>') + '</div>';
+    return h;
+  }
+  /* P475: kartu hama & nyamuk (menu Rumah, Air & Daya) */
+  function htmlHamaRumah() {
+    if (!REAL || !REAL.infoHama) return '';
+    var k = REAL.infoHama(S);
+    var h = '<h3 class="subjudul">🦟 Nyamuk, Tikus & Rayap</h3>' +
+      '<div class="kartu-item"><div><span class="ki-tag' + (k.nyamuk > 60 ? ' promo' : ' milik') + '">' + (k.nyamuk > 60 ? '⚠️ Rawan DBD' : 'Aman') + '</span><b>Nyamuk ' + k.nyamuk + '% · Tikus ' + k.tikus + '%</b>' +
+      '<small>' + (k.obat ? 'Obat nyamuk aktif. ' : '') + (k.pest ? 'Fogging masih berlaku. ' : '') + (k.jebakan ? 'Perangkap tikus aktif. ' : '') + (k.rayap ? 'Anti rayap aktif.' : '') + (!k.obat && !k.pest && !k.jebakan && !k.rayap ? 'Belum ada perlindungan. Musim hujan dan banjir membuat nyamuk cepat berkembang.' : '') + '</small></div></div>' +
+      '<div class="grid-2">' + REAL.OBAT_HAMA.filter(function (o) { return !(k.kos && (o.id === 'tikus' || o.id === 'rayap')); }).map(function (o) {
+        return '<div class="kartu-item"><div><b>' + esc(o.nama) + '</b><small>' + esc(o.ket) + '</small><div class="ki-harga">' + rupiahPendek(window.KK_HARGA ? window.KK_HARGA(S, o.harga) : o.harga) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="obatHama:' + o.id + '">Pakai</button></div></div>';
+      }).join('') + '</div>';
+    return h;
+  }
   /* P471: kartu air: stok, toren berukuran, sumur bor, beli air tangki */
-  function htmlAirToren() {
+  function htmlAirToren() { return htmlAirTorenInti() + htmlHamaRumah(); }
+  function htmlAirTorenInti() {
     if (!REAL || !REAL.infoAir) return '';
     var a = REAL.infoAir(S), kos = REAL.kosAir(S);
     var pct = Math.round(a.isi / a.kap * 100);
@@ -6153,6 +6181,7 @@
     return kepalaApp('🏥 Kesehatan & Medis', 'Kesehatan ' + kesNilai + '% · BPJS ' + (bp.kelas > 0 ? 'Kls ' + bp.kelas : 'Umum')) + pesanApp() + notifSakit +
       '<div class="kartu-hero" style="background:linear-gradient(135deg,' + (kesNilai < 60 || S.diri.sakit ? '#b91c1c,#ef4444' : '#047857,#10b981') + ')"><small>Kesehatan ' + kesNilai + '% · Kondom ' + (ks.kondom || 0) + ' pcs · KB ' + (kbAktif ? sisaKb + ' hr' : 'Off') + '</small><b>' + (S.diri.sakit ? '⚠️ Sedang Sakit: ' + esc(S.diri.sakit.nama) : (kesNilai < 80 ? '⚠️ Kesehatan Menurun (' + kesNilai + '%) — Segera Berobat' : 'Kondisi Tubuh Fit & Sehat')) + '</b>' +
       (butuhDok ? '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol pilih" data-aksi="berobatDokter:1">🩺 Berobat ke Dokter (' + (bpjsAktK ? 'Rp35rb BPJS' : 'Rp120rb') + ')</button></div>' : '') + '</div>' +
+      htmlPandemi() +
       '<div class="subapk-grid">' +
       kartuSubApk({ aksi: 'kesehatanSub:apotek', warna: '#059669', ikon: '💊', nama: 'Apotek K-24', sub: 'Obat · Vitamin · KB · P3K', badge: S.diri.sakit ? '!' : '' }) +
       kartuSubApk({ aksi: 'kesehatanSub:rs', warna: '#dc2626', ikon: '🏥', nama: 'Rumah Sakit', sub: 'IGD · Rawat & BPJS', badge: bp.tunggakan > 0 ? '!' : '' }) +
@@ -6895,6 +6924,10 @@
     } else if (nama === 'imunAnak' && REAL) {
       var pimB = String(nilai).split('|'), klB = (S.keluarga || []).filter(function (x) { return x.id === pimB[0]; })[0], imB = klB ? REAL.infoImun(S, klB) : null;
       if (imB && imB.jatuh.length && pimB[1] === 'dokter') return { ket: 'Imunisasi ' + klB.nama + ': ' + imB.jatuh[0].nama, nominal: window.KK_HARGA ? window.KK_HARGA(S, imB.jatuh[0].harga) : imB.jatuh[0].harga };
+    } else if (nama === 'beliMasker' && REAL) return { ket: 'Masker medis 1 box (50 pcs)', nominal: REAL.hargaMasker(S) };
+    else if (nama === 'obatHama' && REAL) {
+      var ohB = REAL.OBAT_HAMA.filter(function (x) { return x.id === nilai; })[0];
+      if (ohB) return { ket: ohB.nama, nominal: window.KK_HARGA ? window.KK_HARGA(S, ohB.harga) : ohB.harga };
     } else if (nama === 'pasangSumur' && REAL) return { ket: 'Bor sumur + pompa jet', nominal: REAL.hargaAir(S, REAL.SUMUR_BOR.harga) };
     else if (nama === 'beliAirTangki' && REAL) {
       var atB = REAL.AIR_TANGKI.filter(function (x) { return x.l === +nilai; })[0];
@@ -7472,6 +7505,9 @@
     else if (nama === 'beliMasker' && REAL) { var rms5 = REAL.beliMaskerN95(S); hasilAksi(rms5 && rms5.ok ? true : rms5, rms5 && rms5.ok ? rms5.teks : ''); }
     else if (nama === 'pinjamTeman' && REAL) { var rptm = REAL.pinjamkanTeman(S, +nilai); hasilAksi(rptm && rptm.ok ? true : rptm, rptm && rptm.ok ? rptm.teks : ''); }
     else if (nama === 'imunAnak' && REAL) { var pim = String(nilai).split('|'), rim = REAL.imunisasiAnak(S, pim[0], pim[1]); if (rim && rim.ok) { lompatWaktu(rim.menit || 60); hasilAksi(true, rim.teks); } else hasilAksi(rim); }
+    else if (nama === 'beliMasker' && REAL) { var rbm = REAL.beliMasker(S); hasilAksi(rbm && rbm.ok ? true : rbm, rbm && rbm.ok ? rbm.teks : ''); }
+    else if (nama === 'vaksinCovid' && REAL) { var rvc = REAL.vaksinCovid(S); if (rvc && rvc.ok) { lompatWaktu(rvc.menit || 90); hasilAksi(true, rvc.teks); } else hasilAksi(rvc); }
+    else if (nama === 'obatHama' && REAL) { var roh = REAL.pakaiObatHama(S, nilai); if (roh && roh.ok) { lompatWaktu(roh.menit || 5); hasilAksi(true, roh.teks); } else hasilAksi(roh); }
     else if (nama === 'pinjamKeTeman' && REAL) { var pkt = String(nilai).split('|'), rpk = REAL.pinjamKeTeman(S, pkt[0], +pkt[1]); hasilAksi(rpk && rpk.ok ? true : rpk, rpk && rpk.ok ? rpk.teks : ''); }
     else if (nama === 'bayarUtangTeman' && REAL) { var rbu = REAL.bayarUtangKeTeman(S, +nilai); hasilAksi(rbu && rbu.ok ? true : rbu, rbu && rbu.ok ? rbu.teks : ''); }
     else if (nama === 'tolakTeman' && REAL) { var rttm = REAL.tolakPinjamanTeman(S, +nilai); hasilAksi(rttm && rttm.ok ? true : rttm, rttm && rttm.ok ? rttm.teks : ''); }
@@ -10044,6 +10080,7 @@
   }
   function mulaiNarik(pid, mode, sudahPilih) {
     if (S.transit || S.aktAnim || S.hbRun || S.kerjaRun) return toast('Sedang dalam perjalanan/aktivitas. Tunggu sampai tiba, baru mulai narik.', 2400); /* P422 */
+    if (REAL && REAL.isolasiCovid && REAL.isolasiCovid(S)) return toast('🦠 Kamu sedang isolasi mandiri COVID-19. Istirahat dulu, belum boleh narik.', 2600); /* P475 */
     var md = mode === 'mobil' ? 'mobil' : mode === 'pikap' ? 'pikap' : 'motor';
     if (S.travel && S.travel.aktif) return toast('Selesaikan Travel dulu sebelum narik ' + (md === 'pikap' ? 'Pick Up.' : md === 'mobil' ? 'GoCar / GrabCar.' : 'ojol.'), 2200);
     /* P324: Cek kendaraan di KOTA TERKINI (mis. di Bali/Pontianak) — dilarang pakai kendaraan domisili & dilarang teleport balik ke domisili! */

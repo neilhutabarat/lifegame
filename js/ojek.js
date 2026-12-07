@@ -390,6 +390,7 @@
     if ((kota(S).zona || 1) === 2) r *= 1.2;
     if (g.KK_WILAYAH && g.KK_WILAYAH.faktorPenduduk) r *= g.KK_WILAYAH.faktorPenduduk(S); /* populasi kota/kabupaten memengaruhi volume order */
     if (g.KK_EKO && g.KK_EKO.infoSinyal) r *= g.KK_EKO.infoSinyal(S).faktorOjol; /* kekuatan sinyal provider SIM di kota vs desa */
+    if (g.KK_REAL && g.KK_REAL.faktorPandemi) r *= g.KK_REAL.faktorPandemi(S, 'ojek'); /* P475: pandemi 2020–2022 */
     if (g.KK_REAL && g.KK_REAL.faktorEventBudaya) r *= g.KK_REAL.faktorEventBudaya(S); /* event budaya: Cap Go Meh Singkawang +250% dll */
     r *= g.KK_DIRI.faktorPromo(S, { tanpaPekan: true }); /* promo/keramaian harian; pola akhir pekan diatur di atas */
     var mudik = statusMudik(S.hari);

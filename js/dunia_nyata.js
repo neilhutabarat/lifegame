@@ -202,6 +202,9 @@
     if (R.prenup == null) R.prenup = false;
     if (!R.asuransi) R.asuransi = { aktif: false, premi: 450000, jatuhTempoBln: -1 };
     if (!R.paspor) R.paspor = { punya: false, hajiPorsi: null, umrahCount: 0, tripList: [] };
+    /* P475: pandemi, hama & DBD */
+    if (!R.pandemi) R.pandemi = { masker: 0, vaksin: [], isolSampai: -1, fase: '', bansos: {}, kebal: -1, pernahKena: 0 };
+    if (!R.hama) R.hama = { nyamuk: 25, tikus: 15, obatSampai: -1, pestSampai: -1, rayapSampai: -1, jebakan: -1 };
     if (!R.pln) R.pln = { daya: 1300, jeglekHari: -1 };
     if (!R.pdam) R.pdam = { mati: false, punyaToren: false, sampai: -1 };
     /* P471: toren berukuran + sumur bor + stok air. Pemilik toren 1000L lama dimigrasi. */
@@ -1219,6 +1222,164 @@
     return { ok: true, teks: '🚛 ' + t.nama + ' (' + rp(h) + ') mengisi ' + (R.pdam.torenL ? 'toren' : 'bak') + ' rumah. Isi sekarang ' + Math.round(R.pdam.isi) + ' / ' + kap + ' L.' };
   }
 
+  /* ---------- Pandemi COVID-19 (P475): garis waktu nyata Indonesia 2020–2022 ---------- */
+  /* ojek/usaha = pengali permintaan; risiko = peluang tertular relatif; masker = wajib di luar; tutup = PSBB/PPKM ketat */
+  var FASE_PANDEMI = [
+    { d: [2020, 1, 1], id: 'normal', nama: 'Belum ada kasus di Indonesia', risiko: 0, ojek: 1, usaha: 1, masker: false },
+    { d: [2020, 3, 2], id: 'awal', nama: 'Kasus pertama diumumkan, masker langka', risiko: 0.15, ojek: 0.85, usaha: 0.8, masker: false },
+    { d: [2020, 4, 10], id: 'psbb1', nama: 'PSBB ketat', risiko: 0.3, ojek: 0.45, usaha: 0.35, masker: true, tutup: true },
+    { d: [2020, 6, 5], id: 'transisi', nama: 'PSBB transisi, normal baru', risiko: 0.3, ojek: 0.8, usaha: 0.7, masker: true },
+    { d: [2020, 9, 14], id: 'psbb2', nama: 'PSBB ketat jilid 2', risiko: 0.5, ojek: 0.6, usaha: 0.5, masker: true, tutup: true },
+    { d: [2020, 10, 12], id: 'transisi2', nama: 'PSBB transisi', risiko: 0.4, ojek: 0.85, usaha: 0.8, masker: true },
+    { d: [2021, 1, 11], id: 'ppkm1', nama: 'PPKM Jawa-Bali, vaksinasi dimulai', risiko: 0.65, ojek: 0.7, usaha: 0.6, masker: true },
+    { d: [2021, 2, 9], id: 'mikro', nama: 'PPKM Mikro', risiko: 0.4, ojek: 0.88, usaha: 0.85, masker: true },
+    { d: [2021, 6, 15], id: 'delta', nama: 'Gelombang Delta melonjak', risiko: 0.9, ojek: 0.6, usaha: 0.5, masker: true },
+    { d: [2021, 7, 3], id: 'darurat', nama: 'PPKM Darurat / Level 4', risiko: 1, ojek: 0.4, usaha: 0.3, masker: true, tutup: true },
+    { d: [2021, 8, 24], id: 'level3', nama: 'PPKM Level 3', risiko: 0.5, ojek: 0.7, usaha: 0.65, masker: true },
+    { d: [2021, 10, 1], id: 'level2', nama: 'PPKM Level 2', risiko: 0.3, ojek: 0.9, usaha: 0.85, masker: true },
+    { d: [2021, 12, 25], id: 'omi0', nama: 'Omicron terdeteksi, Nataru dijaga ketat', risiko: 0.4, ojek: 0.9, usaha: 0.9, masker: true },
+    { d: [2022, 1, 20], id: 'omicron', nama: 'Gelombang Omicron', risiko: 0.8, ojek: 0.75, usaha: 0.7, masker: true },
+    { d: [2022, 3, 10], id: 'melandai', nama: 'Kasus melandai, aturan melonggar', risiko: 0.3, ojek: 0.95, usaha: 0.95, masker: true },
+    { d: [2022, 5, 17], id: 'longgar', nama: 'Masker di luar ruangan boleh dilepas', risiko: 0.15, ojek: 1, usaha: 1, masker: false },
+    { d: [2022, 12, 30], id: 'selesai', nama: 'PPKM dicabut', risiko: 0.05, ojek: 1, usaha: 1, masker: false }
+  ];
+  function fasePandemi(S, hari) {
+    var n = hari == null ? (S.hari || 0) : hari, f = FASE_PANDEMI[0];
+    for (var i = 0; i < FASE_PANDEMI.length; i++) { var d = FASE_PANDEMI[i].d; if (KAL.dn(d[0], d[1], d[2]) <= n) f = FASE_PANDEMI[i]; }
+    return f;
+  }
+  function faktorPandemi(S, jenis) { var f = fasePandemi(S); return jenis === 'ojek' ? f.ojek : jenis === 'usaha' ? f.usaha : 1; }
+  function isolasiCovid(S) { var R = siapkan(S); return R.pandemi.isolSampai >= (S.hari || 0); }
+  /* Harga masker medis 1 box (50 pcs): sebelum Maret 2020 Rp55rb; langka Mar–Jun 2020 sampai ×6 */
+  function hargaMasker(S) {
+    var n = S.hari || 0, f = 1;
+    if (n >= KAL.dn(2020, 3, 2) && n < KAL.dn(2020, 7, 1)) f = 6; else if (n >= KAL.dn(2020, 7, 1) && n < KAL.dn(2020, 9, 1)) f = 1.5;
+    return Math.round((g.KK_HARGA ? g.KK_HARGA(S, 55000) : 55000) * f / 1000) * 1000;
+  }
+  function beliMasker(S) {
+    var R = siapkan(S), h = hargaMasker(S);
+    var by = g.KK_UANG.bayarPilihan(S, h, 'Masker medis 1 box (50 pcs)', S._metodeBayar || 'dompet');
+    if (by !== true) return by;
+    R.pandemi.masker += 50;
+    return { ok: true, teks: '😷 Masker medis 1 box (' + rp(h) + '). Stok sekarang ' + R.pandemi.masker + ' pcs.' };
+  }
+  /* Vaksin: nakes Jan 2021, publik 18+ mulai 14 Juli 2021, dosis 2 setelah 28 hari, booster mulai 12 Jan 2022 (≥3 bulan setelah dosis 2) */
+  function infoVaksin(S) {
+    var R = siapkan(S), n = S.hari || 0, v = R.pandemi.vaksin, usia = S.usiaPemain != null ? S.usiaPemain : 25;
+    var mulai = KAL.dn(2021, 7, 14), r = { dosis: v.length, bisa: false, alasan: '', nama: '' };
+    if (v.length >= 3) { r.alasan = 'Vaksin lengkap termasuk booster'; return r; }
+    if (n < mulai) { r.alasan = 'Vaksin untuk masyarakat umum belum tersedia (mulai Juli 2021)'; return r; }
+    if (usia < 18) { r.alasan = 'Vaksin dewasa mulai usia 18 tahun'; return r; }
+    if (v.length === 0) { r.bisa = true; r.nama = 'Vaksin dosis 1'; return r; }
+    if (v.length === 1) { if (n - v[0] >= 28) { r.bisa = true; r.nama = 'Vaksin dosis 2'; } else r.alasan = 'Dosis 2 setelah ' + (28 - (n - v[0])) + ' hari lagi'; return r; }
+    if (n < KAL.dn(2022, 1, 12)) { r.alasan = 'Booster tersedia mulai 12 Januari 2022'; return r; }
+    if (n - v[1] >= 90) { r.bisa = true; r.nama = 'Vaksin booster'; } else r.alasan = 'Booster setelah ' + (90 - (n - v[1])) + ' hari lagi';
+    return r;
+  }
+  function vaksinCovid(S) {
+    var R = siapkan(S), iv = infoVaksin(S);
+    if (!iv.bisa) return iv.alasan || 'Belum bisa vaksin.';
+    if (isolasiCovid(S)) return 'Sedang isolasi. Vaksin ditunda sampai sembuh.';
+    R.pandemi.vaksin.push(S.hari || 0);
+    var demam = Math.random() < 0.3;
+    if (demam && S.diri) { S.diri.kesehatan = Math.max(0, (S.diri.kesehatan == null ? 100 : S.diri.kesehatan) - 5); S.diri.stamina = Math.max(0, (S.diri.stamina || 0) - 10); }
+    return { ok: true, menit: 90, teks: '💉 ' + iv.nama + ' di sentra vaksin (gratis, antre ±90 menit). Sertifikat tersimpan.' + (demam ? ' Badan agak demam dan pegal hari ini.' : '') };
+  }
+  function proteksiCovid(S) { var n = siapkan(S).pandemi.vaksin.length; return n >= 3 ? 0.2 : n === 2 ? 0.35 : n === 1 ? 0.6 : 1; }
+  function tickPandemi(S, nBaru, kabar) {
+    var R = siapkan(S), P = R.pandemi, f = fasePandemi(S, nBaru);
+    if (P.fase !== f.id) {
+      P.fase = f.id;
+      if (f.id !== 'normal') kabar.push('🦠 ' + f.nama + (f.tutup ? '. Mal, kafe makan di tempat dan banyak usaha dibatasi.' : '') + (f.masker && f.id !== 'psbb1' ? '' : ''));
+    }
+    if (f.risiko <= 0) return;
+    if (P.isolSampai >= nBaru) { if (P.isolSampai === nBaru) kabar.push('✅ Isolasi mandiri selesai, kamu dinyatakan sembuh.'); return; }
+    var pakaiMasker = false;
+    if (f.masker) {
+      if (P.masker > 0) { P.masker--; pakaiMasker = true; }
+      else if (Math.random() < 0.1) {
+        var den = g.KK_HARGA ? g.KK_HARGA(S, 100000) : 100000;
+        var bd = g.KK_UANG.bayarPilihan(S, den, 'Denda tidak memakai masker', 'dompet');
+        if (bd !== true) bd = g.KK_UANG.bayarPilihan(S, den, 'Denda tidak memakai masker', 'bank');
+        kabar.push(bd === true ? '👮 Razia protokol kesehatan: kamu tanpa masker, denda ' + rp(den) + '.' : '👮 Petugas menegur karena tanpa masker. Beli masker di menu Kesehatan.');
+      }
+    }
+    var peluang = 0.012 * f.risiko * proteksiCovid(S) * (pakaiMasker ? 0.55 : 1) * (f.tutup ? 0.7 : 1);
+    if (Math.random() < peluang) {
+      var berat = Math.random() < (R.pandemi.vaksin.length ? 0.01 : 0.08);
+      P.isolSampai = nBaru + (berat ? 14 : 10); P.pernahKena++;
+      if (S.diri) {
+        S.diri.sakit = { id: 'covid', nama: berat ? 'COVID-19 (gejala berat)' : 'COVID-19 (isolasi mandiri)', berat: berat, sampai: P.isolSampai };
+        S.diri.kesehatan = Math.max(5, (S.diri.kesehatan == null ? 100 : S.diri.kesehatan) - (berat ? 40 : 15));
+        S.diri.stamina = Math.max(0, (S.diri.stamina || 0) - 30);
+      }
+      kabar.push('🦠 Kamu positif COVID-19' + (berat ? ' dengan gejala berat' : '') + '. Isolasi mandiri sampai ' + (function () { var t = KAL.tgl(P.isolSampai); return t.d + '/' + t.m; })() + ': tidak bisa narik ojol.');
+    }
+    /* bantuan sosial sungguhan: sekali per periode bila saldo total kecil */
+    var tot = ((S.uang && S.uang.dompet) || 0) + ((S.bank && S.bank.saldo) || 0);
+    [['b20', [2020, 4, 20], 600000, 'Bansos tunai Kemensos'], ['b20b', [2020, 9, 7], 600000, 'Bantuan Subsidi Upah'], ['b21', [2021, 7, 12], 300000, 'Bantuan sosial PPKM Darurat']].forEach(function (bn) {
+      var dB = KAL.dn(bn[1][0], bn[1][1], bn[1][2]);
+      if (!P.bansos[bn[0]] && nBaru >= dB && nBaru <= dB + 20) {
+        P.bansos[bn[0]] = 1;
+        if (tot < 5000000) { S.bank.saldo += bn[2]; S.bank.mutasi.unshift({ n: nBaru, ket: bn[3], jml: bn[2] }); kabar.push('🎁 ' + bn[3] + ' ' + rp(bn[2]) + ' masuk ke rekeningmu.'); }
+      }
+    });
+  }
+
+  /* ---------- Hama rumah, nyamuk & DBD (P475) ---------- */
+  var OBAT_HAMA = [
+    { id: 'nyamuk', nama: 'Obat nyamuk elektrik (isi ulang)', harga: 18000, ket: 'Menekan nyamuk ±20 hari', hari: 20 },
+    { id: 'fogging', nama: 'Jasa fogging & abate', harga: 350000, ket: 'Nyamuk turun drastis, aman ±30 hari', hari: 30 },
+    { id: 'tikus', nama: 'Perangkap & racun tikus', harga: 30000, ket: 'Mengurangi tikus, berlaku ±30 hari', hari: 30 },
+    { id: 'rayap', nama: 'Jasa anti rayap (injeksi tanah)', harga: 2500000, ket: 'Perlindungan kusen dan lemari ±2 tahun', hari: 730 }
+  ];
+  function infoHama(S) { var R = siapkan(S), H = R.hama, n = S.hari || 0, k = (S.rumah && (S.rumah.jenis || 'kos') === 'kos'); return { nyamuk: Math.round(H.nyamuk), tikus: Math.round(H.tikus), obat: H.obatSampai >= n, pest: H.pestSampai >= n, jebakan: H.jebakan >= n, rayap: H.rayapSampai >= n, kos: k }; }
+  function pakaiObatHama(S, id) {
+    var R = siapkan(S), H = R.hama, o = OBAT_HAMA.filter(function (x) { return x.id === id; })[0], n = S.hari || 0;
+    if (!o) return 'Produk tidak dikenal.';
+    var k = infoHama(S);
+    if ((id === 'tikus' || id === 'rayap') && k.kos) return 'Kamar kos: hama bangunan jadi urusan pemilik kos.';
+    var h = g.KK_HARGA ? g.KK_HARGA(S, o.harga) : o.harga;
+    var by = g.KK_UANG.bayarPilihan(S, h, o.nama, S._metodeBayar || 'dompet');
+    if (by !== true) return by;
+    if (id === 'nyamuk') H.obatSampai = Math.max(H.obatSampai, n) + o.hari;
+    else if (id === 'fogging') { H.pestSampai = n + o.hari; H.nyamuk = Math.min(H.nyamuk, 12); }
+    else if (id === 'tikus') { H.jebakan = n + o.hari; H.tikus = Math.max(0, H.tikus - 40); }
+    else H.rayapSampai = n + o.hari;
+    return { ok: true, menit: id === 'fogging' || id === 'rayap' ? 60 : 5, teks: '🧴 ' + o.nama + ' (' + rp(h) + '). ' + o.ket + '.' };
+  }
+  function tickHama(S, nBaru, kabar, musimHujan) {
+    var R = siapkan(S), H = R.hama, kos = S.rumah && (S.rumah.jenis || 'kos') === 'kos';
+    var banjir = S.dunia && S.dunia.banjirCm > 0;
+    H.nyamuk += (musimHujan ? 1.3 : -1.0) + (banjir ? 3 : 0) - (H.obatSampai >= nBaru ? 1.6 : 0) - (H.pestSampai >= nBaru ? 3 : 0);
+    H.nyamuk = Math.max(8, Math.min(100, H.nyamuk));
+    H.tikus = Math.max(0, Math.min(100, H.tikus + (H.jebakan >= nBaru ? -0.6 : 0.35)));
+    var orang = [{ n: S.namaPemain || 'Kamu', p: true }].concat((S.keluarga || []).filter(function (k) { return !k.sakit; }).map(function (k) { return { n: k.nama, k: k }; }));
+    if (H.nyamuk > 60) {
+      orang.forEach(function (o) {
+        if (o.p ? S.diri.sakit : false) return;
+        if (Math.random() < (H.nyamuk - 60) / 40 * 0.003) {
+          var sk = { id: 'dbd', nama: 'Demam Berdarah (DBD)', berat: true, sampai: nBaru + 7 };
+          if (o.p) S.diri.sakit = sk; else o.k.sakit = sk;
+          var bp = S.kesehatan && S.kesehatan.bpjs, ditanggung = bp && bp.kelas > 0 && (bp.tunggakan || 0) <= 0;
+          var biaya = ditanggung ? 0 : (g.KK_HARGA ? g.KK_HARGA(S, 3500000) : 3500000);
+          if (biaya) { S.bank.saldo -= Math.min(S.bank.saldo, biaya); S.bank.mutasi.unshift({ n: nBaru, ket: 'Rawat inap DBD (' + o.n + ')', jml: -biaya }); }
+          kabar.push('🦟 ' + o.n + ' terkena DBD dan dirawat. ' + (biaya ? 'Biaya rawat ' + rp(biaya) + '.' : 'Biaya ditanggung BPJS.') + ' Rutin pakai obat nyamuk dan fogging bila musim hujan.');
+        }
+      });
+    }
+    if (!kos && H.tikus > 75 && Math.random() < 0.03) {
+      var bt = g.KK_HARGA ? g.KK_HARGA(S, 350000) : 350000; H.tikus = 45;
+      S.bank.saldo -= Math.min(S.bank.saldo, bt); S.bank.mutasi.unshift({ n: nBaru, ket: 'Perbaikan kabel digigit tikus', jml: -bt });
+      kabar.push('🐀 Tikus menggigit kabel listrik rumah. Perbaikan ' + rp(bt) + '. Pasang perangkap tikus.');
+    }
+    if (!kos && H.rayapSampai < nBaru && nBaru > 400 && Math.random() < 0.0015) {
+      var br = g.KK_HARGA ? g.KK_HARGA(S, 1500000) : 1500000;
+      S.bank.saldo -= Math.min(S.bank.saldo, br); S.bank.mutasi.unshift({ n: nBaru, ket: 'Perbaikan kusen dimakan rayap', jml: -br });
+      kabar.push('🐜 Rayap menyerang kusen dan lemari. Perbaikan ' + rp(br) + '. Jasa anti rayap melindungi ±2 tahun.');
+    }
+  }
+
   /* ---------- Imunisasi Anak (P473) ---------- */
   /* Jadwal ringkas program imunisasi dasar Indonesia. Posyandu/puskesmas gratis (antre, ±90 menit); dokter anak berbayar (harga 2020, naik per tahun, ±40 menit). */
   var JADWAL_IMUN = [
@@ -1606,6 +1767,10 @@
       if (P.isi <= 0) kabar.push('🚰 Air di rumah HABIS dan PDAM masih mati. Beli air tangki agar bisa mandi.');
     }
 
+    /* 4c. Pandemi, hama & DBD (P475) */
+    tickPandemi(S, nBaru, kabar);
+    tickHama(S, nBaru, kabar, tB.m >= 11 || tB.m <= 3);
+
     /* 4b. Pengingat imunisasi anak (P473) */
     tickImun(S, nBaru, kabar);
 
@@ -1707,7 +1872,7 @@
     LUAR_NEGERI_LIST: LUAR_NEGERI_LIST, buatPaspor: buatPaspor, tripLuarNegeri: tripLuarNegeri,
     infoEventBudaya: infoEventBudaya, faktorEventBudaya: faktorEventBudaya, lomba17Agustus: lomba17Agustus,
     DAYA_PLN: DAYA_PLN, infoDayaPln: infoDayaPln, tambahDayaPln: tambahDayaPln,
-    pasangTorenSumur: pasangTorenSumur, beliAirTangki: beliAirTangki, pasangSumurBor: pasangSumurBor, JADWAL_IMUN: JADWAL_IMUN, infoImun: infoImun, imunTelat: imunTelat, imunisasiAnak: imunisasiAnak, TOREN_LIST: TOREN_LIST, SUMUR_BOR: SUMUR_BOR, AIR_TANGKI: AIR_TANGKI, hargaAir: hargaAir, infoAir: infoAir, pakaiAir: pakaiAir, kosAir: kosAir,
+    pasangTorenSumur: pasangTorenSumur, beliAirTangki: beliAirTangki, pasangSumurBor: pasangSumurBor, fasePandemi: fasePandemi, faktorPandemi: faktorPandemi, isolasiCovid: isolasiCovid, hargaMasker: hargaMasker, beliMasker: beliMasker, infoVaksin: infoVaksin, vaksinCovid: vaksinCovid, OBAT_HAMA: OBAT_HAMA, infoHama: infoHama, pakaiObatHama: pakaiObatHama, JADWAL_IMUN: JADWAL_IMUN, infoImun: infoImun, imunTelat: imunTelat, imunisasiAnak: imunisasiAnak, TOREN_LIST: TOREN_LIST, SUMUR_BOR: SUMUR_BOR, AIR_TANGKI: AIR_TANGKI, hargaAir: hargaAir, infoAir: infoAir, pakaiAir: pakaiAir, kosAir: kosAir,
     daftarDating: daftarDating, infoDating: infoDating, langgananDatingPlus: langgananDatingPlus, swipeDating: swipeDating, karismaTotal: karismaTotal,
     MEWAH_LIST: MEWAH_LIST, beliMewah: beliMewah, pakaiMewah: pakaiMewah, jualMewah: jualMewah,
     infoBmi: infoBmi, catatMakan: catatMakan, olahragaJalanKaki: olahragaJalanKaki,
