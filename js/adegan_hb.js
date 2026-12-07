@@ -969,33 +969,25 @@
       var klCwoEG = geserHex(klCwoE, -14), klCwkEG = geserHex(klCwkE, -14);
       var rEmut = Math.sin(t / 132);
       var masukE = (1 + rEmut) * 0.5;
-      var xPingCwoE = xKasur + 56, yPingCwoE = yKas + 2;
-      var xBahuCwoE = xKasur + 28, yBahuCwoE = yKas - 4;
+      var xPingCwoE = xKasur + 53, yPingCwoE = yKas + 2;
+      var xBahuCwoE = xKasur + 27, yBahuCwoE = yKas - 4;
 
       _hbTubuhDanKaki(cx, klCwoE, function () {
-        _hbTulangKaki(cx, [[xPingCwoE + 1, yPingCwoE - 1], [xKasur + 78, yKas + 2], [xKasur + 98, yKas + 4]], HB_GARIS, 6.8, HB_GARIS);
-        _hbTulangKaki(cx, [[xPingCwoE + 2, yPingCwoE + 2], [xKasur + 80, yKas + 7], [xKasur + 100, yKas + 10]], HB_GARIS, 7.2, HB_GARIS);
+        _hbTulangKaki(cx, [[xPingCwoE + 1, yPingCwoE - 1], [xKasur + 76, yKas + 2], [xKasur + 96, yKas + 4]], HB_GARIS, 6.8, HB_GARIS);
+        _hbTulangKaki(cx, [[xPingCwoE + 2, yPingCwoE + 2], [xKasur + 78, yKas + 7], [xKasur + 98, yKas + 10]], HB_GARIS, 7.2, HB_GARIS);
       }, function () {
-        _hbTulangKaki(cx, [[xPingCwoE + 1, yPingCwoE - 1], [xKasur + 78, yKas + 2], [xKasur + 98, yKas + 4]], klCwoEG, 6.8);
+        _hbTulangKaki(cx, [[xPingCwoE + 1, yPingCwoE - 1], [xKasur + 76, yKas + 2], [xKasur + 96, yKas + 4]], klCwoEG, 6.8);
         _hbBadanSamping(cx, xPingCwoE, yPingCwoE, xBahuCwoE, yBahuCwoE, klCwoE, false, 1, 1.18);
-        _hbTulangKaki(cx, [[xPingCwoE + 2, yPingCwoE + 2], [xKasur + 80, yKas + 7], [xKasur + 100, yKas + 10]], klCwoE, 7.2);
+        _hbTulangKaki(cx, [[xPingCwoE + 2, yPingCwoE + 2], [xKasur + 78, yKas + 7], [xKasur + 98, yKas + 10]], klCwoE, 7.2);
       });
-      _hbKepala(cx, gambarKepalaPotret, xBahuCwoE, yBahuCwoE, xKasur + 20, yKas - 12, 10.6, pCwoE, -0.32, eB, klCwoE, 0.76, 1);
-      _hbKurva(cx, xBahuCwoE + 2, yBahuCwoE + 2, xKasur + 40, yKas + 4, xKasur + 50, yKas + 6, klCwoE, 3.4, true);
+      _hbKepala(cx, gambarKepalaPotret, xBahuCwoE, yBahuCwoE, xKasur + 19, yKas - 12, 10.6, pCwoE, -0.32, eB, klCwoE, 0.76, 1);
+      _hbKurva(cx, xBahuCwoE + 2, yBahuCwoE + 2, xKasur + 39, yKas + 4, xKasur + 49, yKas + 6, klCwoE, 3.4, true);
 
       /* Istri menunduk rendah di dekat pangkuan cowok mengemut kapsul (jarak kapsul ringkas & leher tegak alami) */
       var xHipCwkE = xKasur + 94, yHipCwkE = yKas - 2;
       var xBahuCwkE = xKasur + 72 - masukE * 1.5, yBahuCwkE = yKas - 10 + masukE * 1.2;
-      var xKepE = xKasur + 64 - masukE * 2.5, yKepE = yKas - 14 + masukE * 1.6;
-      var xMulutE = xKepE - 4.0, yMulutE = yKepE + 5.0;
-
-      /* Kapsul ringkas masuk ke mulut istri (tanpa portal, dengan bibir pink di mulut) */
-      _hbKapsulMasuk(cx, xPingCwoE - 1, yPingCwoE - 1, xMulutE, yMulutE, klCwoE, klCwkE, 4.0, true);
-      cx.save();
-      cx.fillStyle = 'rgba(244,114,168,0.88)';
-      cx.beginPath(); cx.ellipse(xMulutE, yMulutE, 1.5, 2.2, -0.2, 0, Math.PI * 2); cx.fill();
-      cx.restore();
-      _makroMasuk = masukE;
+      var xKepE = xKasur + 65 - masukE * 2.8, yKepE = yKas - 12 + masukE * 1.8;
+      var xMulutE = xKepE - 2.8, yMulutE = yKepE + 3.0;
 
       _hbTubuhDanKaki(cx, klCwkE, function () {
         _hbTulangKaki(cx, [[xHipCwkE, yHipCwkE], [xKasur + 100, yKas + 4], [xKasur + 112, yKas + 6]], HB_GARIS, 6.8, HB_GARIS);
@@ -1004,9 +996,18 @@
         _hbBadanSamping(cx, xHipCwkE, yHipCwkE, xBahuCwkE, yBahuCwkE, klCwkE, true, -1, 1.22);
       });
       _hbKepala(cx, gambarKepalaPotret, xBahuCwkE, yBahuCwkE, xKepE, yKepE, 10.2, pCwkE, -0.25, eA, klCwkE, 0.72, -1);
+
+      /* Gambar kapsul SETELAH kepala agar tampak jelas masuk ke mulut cewek + bibir pink mengatup di sekitar kapsul */
+      _hbKapsulMasuk(cx, xPingCwoE + 1, yPingCwoE - 1, xMulutE, yMulutE, klCwoE, klCwkE, 4.2, true);
+      cx.save();
+      cx.fillStyle = 'rgba(244,114,168,0.92)';
+      cx.beginPath(); cx.ellipse(xMulutE - 0.3, yMulutE, 1.8, 2.5, -0.25, 0, Math.PI * 2); cx.fill();
+      cx.restore();
+      _makroMasuk = masukE;
+
       /* Tangan istri menggenggam lembut pangkal kapsul */
-      _hbKurva(cx, xBahuCwkE - 1, yBahuCwkE + 3, xKasur + 64, yKas - 4, xPingCwoE + 1, yPingCwoE - 1, klCwkE, 3.4, true);
-      _hbLendir(cx, xPingCwoE + 6, yKas + 7, t, 0.38);
+      _hbKurva(cx, xBahuCwkE - 1, yBahuCwkE + 3, xKasur + 64, yKas - 3, xPingCwoE + 3, yPingCwoE - 1, klCwkE, 3.4, true);
+      _hbLendir(cx, xPingCwoE + 7, yKas + 7, t, 0.38);
     } else if (gaya === 'close_up') {
       /* CLOSE-UP KAPSUL & PORTAL: bingkai makro utama di tengah dengan tubuh cowok & cewek parsial, kapsul 3x lebih besar mentok di portal, & aliran lendir natural */
       var klCwkCU = pBawah.gender === 'cewek' ? klBawah : (pAtas.gender === 'cewek' ? klAtas : klBawah);
