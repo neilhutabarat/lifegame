@@ -8570,7 +8570,7 @@
       return mulaiNarik(pidPk, 'pikap');
     }
     else if (nama === 'hbGaya') {
-      app.hbGaya = nilai || 'romantis';
+      app.hbGaya = (nilai === 'romantis' || nilai === 'cewek_atas' || nilai === 'duduk_peluk' || nilai === 'doggy' || nilai === 'berdiri_angkat') ? nilai : 'romantis';
       return bukaPilihLokasiHb(!!app.hbKondomTmp, app.hbTargetTmp || '');
     }
     else if (nama === 'hbLokasi') {
@@ -9511,7 +9511,7 @@
       '<button type="button" class="' + (st.dur === 'long' ? 'pilih' : '') + '" data-aksi="istriPriaSet:dur|long">🔥 Long (2j)</button>' +
       '</div></div>';
     var htmlGayaIp = '<div style="margin:6px 0"><small style="font-weight:800;color:var(--tinta-pudar)">💞 Gaya Animasi:</small><div class="cat-strip">' +
-      [['romantis', '💕 Normal'], ['cewek_atas', '💃 Cewek di Atas'], ['duduk_peluk', '💑 Duduk'], ['doggy', '🔥 Doggy'], ['gaya_69', '🔄 69'], ['peluk_belakang', '🫂 Sentuhan Intim'], ['cuddling_tidur', '🌙 Manja di Dada'], ['berdiri_angkat', '💞 Angkat']].map(function (g) {
+      [['romantis', '💕 Normal'], ['cewek_atas', '💃 Cewek di Atas'], ['duduk_peluk', '💑 Duduk'], ['doggy', '🔥 Doggy'], ['berdiri_angkat', '💞 Angkat']].map(function (g) {
         return '<button type="button" class="' + (g[0] === st.gaya ? 'pilih' : '') + '" data-aksi="istriPriaSet:gaya|' + g[0] + '">' + g[1] + '</button>';
       }).join('') + '</div></div>';
     var stTinggalIp = (window.KK_KAPAL && window.KK_KAPAL.statusTinggal) ? window.KK_KAPAL.statusTinggal(S) : null;
@@ -9558,7 +9558,8 @@
     app.hbKondomTmp = !!pakaiKondom; app.hbTargetTmp = kode;
     app.hbPartners = (app.hbPartners || []).filter(function (x) { return x !== kode; });
     var dur = app.hbDurasi || 'long';
-    var gayaHb = app.hbGaya || 'romantis';
+    var gayaHb = (app.hbGaya === 'romantis' || app.hbGaya === 'cewek_atas' || app.hbGaya === 'duduk_peluk' || app.hbGaya === 'doggy' || app.hbGaya === 'berdiri_angkat') ? app.hbGaya : 'romantis';
+    app.hbGaya = gayaHb;
     var rekamPh = app.hbRekamPh || 'off';
     var calon2 = daftarCalonHb(kode).filter(function (c) { return c.kode !== kode && (c.hb >= 100 || c.hub >= 65 || c.peran === 'Istri' || c.peran === 'Suami' || c.peran === 'Living Together' || c.peran === 'Teman Serumah'); });
     var jmlDipilih = (app.hbPartners || []).length;
@@ -9598,7 +9599,7 @@
         return '<button type="button" class="' + (rk[0] === rekamPh ? 'pilih' : '') + '" data-aksi="hbRekamPh:' + rk[0] + '">' + rk[1] + '</button>';
       }).join('') + '</div></div>';
     var htmlGaya = '<div style="margin:6px 0"><small style="font-weight:800;color:var(--tinta-pudar)">💞 Pilih Gaya Animasi HB:</small><div class="cat-strip">' +
-      [['romantis', '💕 Normal (Cewek di Bawah)'], ['cewek_atas', '💃 Cewek di Atas'], ['duduk_peluk', '💑 Duduk Berpelukan'], ['doggy', '🔥 Doggy Style'], ['gaya_69', '🔄 Posisi 69'], ['peluk_belakang', '🫂 Sentuhan Intim'], ['cuddling_tidur', '🌙 Manja di Dada'], ['berdiri_angkat', '💞 Berdiri / Angkat']].map(function (g) {
+      [['romantis', '💕 Normal (Cewek di Bawah)'], ['cewek_atas', '💃 Cewek di Atas'], ['duduk_peluk', '💑 Duduk Berpelukan'], ['doggy', '🔥 Doggy Style'], ['berdiri_angkat', '💞 Berdiri / Angkat']].map(function (g) {
         return '<button type="button" class="' + (g[0] === gayaHb ? 'pilih' : '') + '" data-aksi="hbGaya:' + g[0] + '">' + g[1] + '</button>';
       }).join('') + '</div></div>';
     var stTinggalLok = (window.KK_KAPAL && window.KK_KAPAL.statusTinggal) ? window.KK_KAPAL.statusTinggal(S) : null;
