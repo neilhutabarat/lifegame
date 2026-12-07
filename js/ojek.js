@@ -510,7 +510,7 @@
     var tujuanTitik = tj ? tj.titik : null;
     var medan = (tj && tj.medan) || (g.KK_WILAYAH && g.KK_WILAYAH.medanJalan ? g.KK_WILAYAH.medanJalan(asalT, tujuanTitik) : null);
     var tujuanLabel = tujuanTitik ? (tujuanTitik.desa + (tujuanTitik.kecNama && tujuanTitik.kecNama !== tujuanTitik.desa ? ', ' + tujuanTitik.kecNama : '')) : '';
-    var jemput = Math.round((0.3 + Math.random() * 1.6) * 10) / 10;
+    var jemput = Math.round((0.5 + Math.random() * 2.5) * 10) / 10; /* P426: driver terdekat 0,5–3 km dari titik jemput */
     var arah = Math.random() * Math.PI * 2;
     var dx = Math.round(km * Math.cos(arah) * 100) / 100;
     var dy = Math.round(km * Math.sin(arah) * 100) / 100;
@@ -599,7 +599,8 @@
     var dmpCpt = (!isCar && g.KK_RUTE && g.KK_RUTE.infoDampakMotor) ? (g.KK_RUTE.infoDampakMotor(S.motor).cepatBonus || 0) : 0;
     var mntJalan = Math.max(3, Math.round((r.menit / fakMedan) * (1 - dmpCpt)));
     var menitJemput = Math.round(mntJalan * x.jemput / km) + tunggu, total = mntJalan + tunggu;
-    o.trip = { x: x, tunggu: tunggu, total: total, jemput: menitJemput, jalan: 0, kmTotal: Math.round(km * 10) / 10, kmSelesai: 0, asalTitik: asalTitik, kabar: r.kabar, bbmTarget: bbmTarget, bbmSisa: bbmDipakai, extraSpbu: extraSpbu };
+    var kmTot = Math.round(km * 10) / 10; /* P426: perjalanan dihitung dalam km (jemput lalu antar), maju sesuai kecepatan kendaraan */
+    o.trip = { satuan: 'km', menitEstimasi: total, x: x, tunggu: 0, total: kmTot, jemput: Math.round((x.jemput || 0) * 10) / 10, jalan: 0, kmTotal: Math.round(km * 10) / 10, kmSelesai: 0, asalTitik: asalTitik, kabar: r.kabar, bbmTarget: bbmTarget, bbmSisa: bbmDipakai, extraSpbu: extraSpbu };
     o.tawaran = null; o.turun = null;
     duduk(S, null);
     return true;
@@ -861,6 +862,28 @@
     }
     return [];
   }
+  /* P426: maju sesuai km — ke titik jemput dulu (berhenti tepat di sana), adegan jemput/ambil, lalu antar sampai tujuan */
+  function jalanKm(S, tr, dMenit) {
+    if (!tr.sudahAmbil && tr.jalan >= tr.jemput - 0.001) {
+      if (!tr.ambil) tr.ambil = { mulai: Date.now() };
+      if (Date.now() - tr.ambil.mulai < ambilMs(tr.x.jenis)) return [];
+      tr.sudahAmbil = true; tr.jalan = tr.jemput;
+    }
+    var v = kecepatan(S), step = Math.max(0, (v.kmh || 30) * dMenit / 60);
+    var batasKm = tr.sudahAmbil ? tr.total : tr.jemput;
+    step = Math.min(step, Math.max(0, batasKm - tr.jalan));
+    if (tr.bbmSisa > 0 && tr.bbmTarget && step > 0) {
+      var kur = Math.min(tr.bbmSisa, tr.bbmSisa * step / Math.max(0.01, tr.total - tr.jalan));
+      tr.bbmSisa = Math.max(0, tr.bbmSisa - kur);
+      if (tr.bbmTarget === 'mobil' && S.mobil) S.mobil.isi = Math.max(0, S.mobil.isi - kur);
+      else if (tr.bbmTarget === 'motorEv' && S.motor) S.motor.baterai = Math.max(0, S.motor.baterai - kur);
+      else if (tr.bbmTarget === 'motor' && S.motor) S.motor.isi = Math.max(0, S.motor.isi - kur);
+    }
+    if (v.isMatic && (v.medan === 'rusak' || v.medan === 'tanah') && S.diri) S.diri.stamina = Math.max(5, (S.diri.stamina || 60) - 0.04 * dMenit);
+    tr.jalan += step; tr.kmTotal = tr.total; tr.kmSelesai = tr.jalan;
+    if (tr.sudahAmbil && tr.jalan >= tr.total - 0.001) return selesai(S);
+    return [];
+  }
   function jalan(S, dMenit) {
     var o = S.ojek; if (!o.online) return [];
     if (o.diWarkop && S.diri && !S.diri.diTempat) duduk(S, o.diWarkop, true); /* P422: save lama di warkop → menu warung bisa dibuka */
@@ -873,6 +896,7 @@
     if (o.trip && S.aktAnim && S.aktAnim.jenis === 'spbu') return [];
     if (o.trip) {
       var tr = o.trip;
+      if (tr.satuan === 'km') return jalanKm(S, tr, dMenit); /* P426 */
       if (!tr.sudahAmbil && tr.jalan >= tr.jemput - (tr.tunggu || 0)) { /* P424: tiba di titik ambil — adegan jemput/ambil pesanan dulu */
         if (!tr.ambil) tr.ambil = { mulai: Date.now() };
         if (Date.now() - tr.ambil.mulai < ambilMs(tr.x.jenis)) return [];
@@ -924,13 +948,19 @@
       var prog = Math.min(1, tr.jalan / Math.max(0.5, tr.total));
       var totKm = tr.kmTotal != null ? tr.kmTotal : ((x.jemput || 0) + (x.km || 1));
       var sisaKm = Math.max(0, totKm * (1 - prog));
+      if (tr.satuan === 'km') { /* P426: sisa km per tahap (ke titik jemput / ke tujuan) */
+        var keJemput = !tr.sudahAmbil;
+        totKm = keJemput ? tr.jemput : Math.max(0.1, tr.total - tr.jemput);
+        sisaKm = keJemput ? Math.max(0, tr.jemput - tr.jalan) : Math.max(0, tr.total - tr.jalan);
+        prog = Math.min(1, 1 - sisaKm / Math.max(0.1, totKm));
+      }
       var v = kecepatan(S);
       var lok = lokasiLive(S);
       var md = v.medan;
       var kondisi = md === 'tanah' ? 'tanah' : md === 'rusak' ? 'rusak' : (md === 'bergelombang' || md === 'perbukitan') ? 'bergelombang' : 'mulus';
       var lagiAmbil = !!(tr.ambil && !tr.sudahAmbil);
       return {
-        status: lagiAmbil ? 'ambil' : (tr.jalan < tr.jemput ? 'jemput' : 'antar'),
+        status: lagiAmbil ? 'ambil' : (tr.satuan === 'km' ? (tr.sudahAmbil ? 'antar' : 'jemput') : (tr.jalan < tr.jemput ? 'jemput' : 'antar')),
         u: lagiAmbil ? (Date.now() - tr.ambil.mulai) / ambilMs(x.jenis) : 0,
         asalJenis: x.asalJenis || (x.jenis === 'penumpang' ? 'rumah' : x.jenis === 'makanan' ? 'resto' : 'toko'), asalNama: x.asalNama || '', asalResto: x.asalResto || null, asalIkon: x.asalIkon || '📍', seed: x.asalSeed || 7, gender: x.gender || null, nama: x.nama || '',
         namaTujuan: TUJUAN[x.tujuanJenis] || TUJUAN.rumah,

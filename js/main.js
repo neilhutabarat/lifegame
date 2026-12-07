@@ -8971,7 +8971,7 @@
       tujuanNama: ke === 'kos' ? DIRI.tempat(S) : (S.usaha && S.usaha.berhentiSewa ? 'Area Narik' : 'Kedai'),
       ket: ket, kabar: kabarJalan, kend: kend, bbmTarget: bbmTarget, bbmSisa: bbmDipakai,
       penumpangPasangan: (ke === 'kos' && S.sedangJalanPasangan) ? S.sedangJalanPasangan : null,
-      mult: 3
+      mult: (kend === 'motor' || kend === 'mobil' || kend === 'ojek') ? (OJEK.CEPAT_ANTAR || 1.5) : 3 /* P426 */
     };
     simpan(); perbaruiAksi(); perbaruiHUD(true);
     return;
@@ -10316,7 +10316,7 @@
     }
     S.diri.diTempat = null; if (S.hp) S.hp.cas = false;
     if (S.diri.posisi === 'kos') S.diri.posisi = 'kedai';
-    S.transit = { ke: o.ke, warkopData: o.ke === 'warkop' ? o.data : null, tempatData: o.ke === 'tempat' ? o.data : null, tujuanNama: o.nama, total: mnt, sisa: mnt, km: km, ket: 'Menuju ' + o.nama, kabar: [], kend: kend, bbmTarget: tgt, bbmSisa: bbm, mult: Math.max(0.3, Math.min(3, mnt / 8)) };
+    S.transit = { ke: o.ke, warkopData: o.ke === 'warkop' ? o.data : null, tempatData: o.ke === 'tempat' ? o.data : null, tujuanNama: o.nama, total: mnt, sisa: mnt, km: km, ket: 'Menuju ' + o.nama, kabar: [], kend: kend, bbmTarget: tgt, bbmSisa: bbm, mult: kend === 'kaki' ? 1 : (OJEK.CEPAT_ANTAR || 1.5) }; /* P426: kendaraan 1,5x */
     if (SUARA && kend !== 'kaki') SUARA.bunyi(kend === 'mobil' ? 'mobil_start' : 'motor');
     simpan(); perbaruiAksi(); perbaruiHUD(true);
     toast((kend === 'kaki' ? '🚶 ' : kend === 'mobil' ? '🚗 ' : '🛵 ') + 'Menuju ' + o.nama + ' (' + km + ' km)...', 2400);
@@ -10540,7 +10540,7 @@
         asalTitik: asalPb, tujuanTitik: tujuanPb, medan: mdPb,
         total: mntPb, sisa: mntPb, km: kmPb, ket: rpb.teks, kabar: [], kend: kendPb,
         bbmTarget: rpb.bbmTarget || null, bbmSisa: rpb.bbmSisa || 0,
-        mult: 3
+        mult: (kendPb === 'motor' || kendPb === 'mobil') ? (OJEK.CEPAT_ANTAR || 1.5) : 3 /* P426 */
       };
       if (SUARA && kendPb !== 'kaki') SUARA.bunyi('motor');
       simpan(); perbaruiHUD(true); perbaruiAksi();
@@ -13574,7 +13574,7 @@
       var trvTunggu = trv && S.travel.status === 'tunggu';
       var trvKapal = trv && S.travel.status === 'kapal';
       var multTr = S.transit ? (S.transit.mult || 3) : S.kerjaRun ? (S.kerjaRun.mult || 8) : S.aktAnim ? (S.aktAnim.mult || 3) : S.hbRun ? (S.hbRun.mult || 3) : (S.kapalExpress && S.kapalExpress.trip) ? ((S.kapalExpress.trip.fase && S.kapalExpress.trip.fase !== 'berlayar') ? 0.05 : 1) : faseKerja() ? faseKerja().mult : (S.distrib && S.distrib.cepat && window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.bolehCepat(S) && !window.KK_DISTRIBUTOR.cepatBerhenti(S) ? 3 : 1);
-      dMenit = dt / 1000 * MENIT_PER_DETIK * S.kec * (narik && S.ojek.trip ? (OJEK.CEPAT_ANTAR || 1.25) : (narik && S.hiburan && !S.ojek.tawaran) ? OJEK.CEPAT_TRIP : 1) * (trv ? (S.hiburan && trvTunggu ? OJEK.CEPAT_TRIP : TRAVEL.cepatWaktu(S)) : 1) * multTr * ((narik && S.ojek.balik && !S.ojek.trip) ? (S.ojek.balik.lambat || 1) : 1);
+      dMenit = dt / 1000 * MENIT_PER_DETIK * S.kec * (narik && S.ojek.trip ? (OJEK.CEPAT_ANTAR || 1.25) : (narik && S.hiburan && !S.ojek.tawaran) ? OJEK.CEPAT_TRIP : 1) * (trv ? (S.hiburan && trvTunggu ? OJEK.CEPAT_TRIP : TRAVEL.cepatWaktu(S)) : 1) * multTr * ((narik && S.ojek.balik && !S.ojek.trip) ? (OJEK.CEPAT_ANTAR || 1.5) : 1); /* P426: balik ke pangkalan juga 1,5x */
       if (!isFinite(dMenit) || isNaN(dMenit)) dMenit = 0;
       if (S.transit) dMenit = Math.min(dMenit, Math.max(0, S.transit.sisa || 0));
       else if (S.kerjaRun) dMenit = Math.min(dMenit, Math.max(0, S.kerjaRun.sisa || 0));

@@ -1445,6 +1445,7 @@
   }
   /* P424: adegan berhenti di seberang (lajur kiri arah kanan, menepi di sisi kiri jalan = sisi bangunan):
      status 'ambil' = jemput penumpang / ambil pesanan; status 'turun' = penumpang turun / pesanan diserahkan */
+  function kmTeks(k) { return 'sisa ' + (Math.round((k || 0) * 10) / 10).toLocaleString('id-ID') + ' km'; }
   /* P425: rupa penumpang tetap sama di semua tahap (jemput, dibonceng, turun) — dari nama & jenis kelamin */
   var _rupaPnp = {};
   function rupaPenumpang(nama, gender) {
@@ -7693,8 +7694,8 @@
     }
     gambarHujanRealistis(s, t, jalan, 0);
     if (f.status === 'balik') teksTengah('↩️ Balik ke ' + (f.tujuanLabel || 'pangkalan'), 178, 15.5); /* P422 */
-    else if (f.status === 'jemput') teksTengah((f.jenis === 'penumpang' ? '📍 Menjemput ' + ((f.nama || 'penumpang').split(' ')[0]) + ' di ' : (f.asalIkon || '🛍️') + ' Menuju ') + (f.asalNama || 'titik jemput'), 178, 15.5); /* P424 */
-    else if (f.status === 'antar') teksTengah('🏁 Antar ke ' + (f.namaTujuan || 'tujuan') + (f.tujuanLabel ? ' · ' + f.tujuanLabel : ''), 178, 15.5);
+    else if (f.status === 'jemput') teksTengah((f.jenis === 'penumpang' ? '📍 Menjemput ' + ((f.nama || 'penumpang').split(' ')[0]) + ' di ' : (f.asalIkon || '🛍️') + ' Menuju ') + (f.asalNama || 'titik jemput') + ' · ' + kmTeks(f.sisaKm), 178, 15.5); /* P424 + P426 */
+    else if (f.status === 'antar') teksTengah('🏁 Antar ke ' + (f.namaTujuan || 'tujuan') + ' · ' + kmTeks(f.sisaKm), 178, 15.5);
   }
   /* adegan pindahan: pikap membawa kasur, kardus, dan barang */
   function gambarPindahan(s, t) {
