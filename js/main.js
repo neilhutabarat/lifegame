@@ -9977,6 +9977,7 @@
       '<div style="margin-top:12px"><button type="button" class="aksi" data-diri="gasBerangkatNarik:1">' + (untukTravel ? '🚐 Mulai Travel dengan Mobil Ini' : ('🚀 Mulai Narik ' + (isPikap ? (pidPilih === 'deliveree' ? 'Deliveree Kargo' : 'Lalamove Pick Up') : isCar ? (pidPilih === 'grab' ? 'GrabCar' : 'GoCar') : (OJEK.platform(pidPilih) ? OJEK.platform(pidPilih).nama : 'Ojol')))) + '</button></div>');
   }
   function mulaiNarik(pid, mode, sudahPilih) {
+    if (S.transit || S.aktAnim || S.hbRun || S.kerjaRun) return toast('Sedang dalam perjalanan/aktivitas. Tunggu sampai tiba, baru mulai narik.', 2400); /* P422 */
     var md = mode === 'mobil' ? 'mobil' : mode === 'pikap' ? 'pikap' : 'motor';
     if (S.travel && S.travel.aktif) return toast('Selesaikan Travel dulu sebelum narik ' + (md === 'pikap' ? 'Pick Up.' : md === 'mobil' ? 'GoCar / GrabCar.' : 'ojol.'), 2200);
     /* P324: Cek kendaraan di KOTA TERKINI (mis. di Bali/Pontianak) — dilarang pakai kendaraan domisili & dilarang teleport balik ke domisili! */
@@ -10345,7 +10346,8 @@
       '<p class="catatan">🛵 Mau makan tanpa keluar? Pesan GoFood dari Menu → Makan.</p>');
   }
   function bukaMenuTempat(tab) {
-    var t = S.diri.diTempat; if (!t || !TEMPAT) return;
+    if (!S.diri.diTempat && S.ojek && S.ojek.diWarkop && OJEK.duduk) OJEK.duduk(S, S.ojek.diWarkop, true); /* P422 */
+    var t = S.diri.diTempat; if (!t || !TEMPAT) return toast('Kamu belum berada di tempat makan.', 1800);
     var j = TEMPAT.jenis(t.id), dr = TEMPAT.daftarRokok(S), tb = tab === 'rokok' && dr ? 'rokok' : 'menu';
     var head = kepala((j ? j.ikon + ' ' : '') + t.nama, (j ? TEMPAT.jamTeks(j) : '') + ' · Dompet ' + rupiahPendek(UANG.dompet(S)) + ' · Kenyang ' + Math.round(S.diri.kenyang) + '% · Minum ' + Math.round(S.diri.minum) + '%');
     var tabs = dr ? '<div class="cat-strip"><button type="button" class="' + (tb === 'menu' ? 'pilih' : '') + '" data-ojek="tempatMenu:menu">🍽️ Menu</button><button type="button" class="' + (tb === 'rokok' ? 'pilih' : '') + '" data-ojek="tempatMenu:rokok">🚬 Rokok</button></div>' : '';
@@ -10358,7 +10360,7 @@
       };
       return bukaLembar('tempatMenu', head + tabs + '<div class="grid-rokok">' + dr.legal.map(kartuR).join('') + '</div>' +
         (dr.ilegal.length ? '<h3 class="subjudul">⚠️ Tanpa cukai (warung pinggiran)</h3><div class="grid-rokok">' + dr.ilegal.map(kartuR).join('') + '</div>' : '') +
-        '<p class="catatan">Slop = 10 bungkus · Bal = 10 slop · Dus = 5 bal. Makin besar kemasan, makin murah per batang.</p>');
+        '<p class="catatan">Slop = 10 bungkus. Isi 12: bal = 20 slop, dus = 4 bal (800 bks). Isi 16: bal = 10 slop, dus = 6 bal (600 bks). Isi 20: bal = 10 slop, dus = 5 bal. Makin besar kemasan, makin murah per batang.</p>');
     }
     var mn = TEMPAT.menu(S, j);
     bukaLembar('tempatMenu', head + tabs + '<div class="grid-tempat">' + mn.map(function (x) {
@@ -13568,7 +13570,7 @@
       var trvTunggu = trv && S.travel.status === 'tunggu';
       var trvKapal = trv && S.travel.status === 'kapal';
       var multTr = S.transit ? (S.transit.mult || 3) : S.kerjaRun ? (S.kerjaRun.mult || 8) : S.aktAnim ? (S.aktAnim.mult || 3) : S.hbRun ? (S.hbRun.mult || 3) : (S.kapalExpress && S.kapalExpress.trip) ? ((S.kapalExpress.trip.fase && S.kapalExpress.trip.fase !== 'berlayar') ? 0.05 : 1) : faseKerja() ? faseKerja().mult : (S.distrib && S.distrib.cepat && window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.bolehCepat(S) && !window.KK_DISTRIBUTOR.cepatBerhenti(S) ? 3 : 1);
-      dMenit = dt / 1000 * MENIT_PER_DETIK * S.kec * (narik && (S.ojek.trip || (S.hiburan && !S.ojek.tawaran)) ? OJEK.CEPAT_TRIP : 1) * (trv ? (S.hiburan && trvTunggu ? OJEK.CEPAT_TRIP : TRAVEL.cepatWaktu(S)) : 1) * multTr;
+      dMenit = dt / 1000 * MENIT_PER_DETIK * S.kec * (narik && (S.ojek.trip || (S.hiburan && !S.ojek.tawaran)) ? OJEK.CEPAT_TRIP : 1) * (trv ? (S.hiburan && trvTunggu ? OJEK.CEPAT_TRIP : TRAVEL.cepatWaktu(S)) : 1) * multTr * ((narik && S.ojek.balik && !S.ojek.trip) ? (S.ojek.balik.lambat || 1) : 1);
       if (!isFinite(dMenit) || isNaN(dMenit)) dMenit = 0;
       if (S.transit) dMenit = Math.min(dMenit, Math.max(0, S.transit.sisa || 0));
       else if (S.kerjaRun) dMenit = Math.min(dMenit, Math.max(0, S.kerjaRun.sisa || 0));

@@ -15,10 +15,10 @@
     { id: 'wk3', nama: 'Kafe Kopi Nusantara', kafe: true }
   ];
   function pakaiPangkalan(o) { return !!o && o.mode !== 'pikap'; }
-  function duduk(S, wk) { /* P421: warkop pangkalan = tempat makan yang sedang dikunjungi (menu warkop / coffee shop) */
+  function duduk(S, wk, tanpaAnim) { /* P421: warkop pangkalan = tempat makan yang sedang dikunjungi (menu warkop / coffee shop) */
     var o = S.ojek; o.diWarkop = wk || null;
     if (!S.diri) return;
-    if (wk) { S.diri.diTempat = { id: wk.kafe ? 'coffeeshop' : 'warkop', nama: wk.nama, colokan: true, pangkalan: true }; o.parkirMulai = Date.now(); }
+    if (wk) { S.diri.diTempat = { id: wk.kafe ? 'coffeeshop' : 'warkop', nama: wk.nama, colokan: true, pangkalan: true }; if (!tanpaAnim) o.parkirMulai = Date.now(); }
     else if (S.diri.diTempat && S.diri.diTempat.pangkalan) S.diri.diTempat = null;
   }
   function salinTitik(t) { if (!t) return null; var c = {}; for (var k in t) if (Object.prototype.hasOwnProperty.call(t, k)) c[k] = t[k]; return c; }
@@ -779,7 +779,9 @@
     else if (o.trip == null && o.pos) km = Math.hypot(o.pos.x || 0, o.pos.y || 0);
     km = Math.round(km * 10) / 10;
     if (km < 0.3) { o.lokasi = salinTitik(ke); duduk(S, o.pangkalan.wk); return; }
-    o.balik = { km: km, kmSelesai: 0, dari: salinTitik(dari) };
+    /* P422: perjalanan balik ditampilkan cukup lama agar animasinya terlihat (±6–18 detik pada kecepatan 1×) */
+    var mntB = km / 50 * 60, dtkB = Math.max(6, Math.min(18, km * 1.2));
+    o.balik = { km: km, kmSelesai: 0, dari: salinTitik(dari), lambat: Math.max(0.15, Math.min(1, mntB / (dtkB * 2))) };
     if (kabar) kabar.push('↩️ Balik ke pangkalan ' + o.pangkalan.wk.nama + ' (' + km.toLocaleString('id-ID') + ' km). Order tetap bisa masuk di jalan.');
   }
   function langkahBalik(S, dMenit) {
@@ -807,6 +809,8 @@
   }
   function jalan(S, dMenit) {
     var o = S.ojek; if (!o.online) return [];
+    if (o.diWarkop && S.diri && !S.diri.diTempat) duduk(S, o.diWarkop, true); /* P422: save lama di warkop → menu warung bisa dibuka */
+    if (pakaiPangkalan(o) && o.pangkalan && !o.diWarkop && !o.trip && !o.balik && !o.tawaran && !S.transit) mulaiBalik(S, null); /* P422: online tapi belum di pangkalan → balik ke pangkalan */
     if (pakaiPangkalan(o) && !o.pangkalan && !o.trip && !o.balik) { /* P419: save lama yang sudah online → langsung mangkal di warkop */
       var wk0 = WARKOP[Math.floor(Math.random() * WARKOP.length)];
       o.pangkalan = { titik: salinTitik(lokasiSekarang(S)), wk: wk0 }; duduk(S, wk0);

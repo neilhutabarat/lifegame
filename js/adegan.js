@@ -7502,6 +7502,7 @@
       }
     }
     gambarHujanRealistis(s, t, jalan, 0);
+    if (f.status === 'balik') teksTengah('↩️ Balik ke ' + (f.tujuanLabel || 'pangkalan'), 178, 15.5); /* P422 */
   }
   /* adegan pindahan: pikap membawa kasur, kardus, dan barang */
   function gambarPindahan(s, t) {

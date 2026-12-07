@@ -116,8 +116,16 @@
     { id: 'bks', nama: 'Bungkus', bks: 1, diskon: 1 },
     { id: 'slop', nama: 'Slop', bks: 10, diskon: 0.95, ket: '10 bks' },
     { id: 'bal', nama: 'Bal', bks: 100, diskon: 0.92, ket: '10 slop' },
-    { id: 'dus', nama: 'Dus', bks: 500, diskon: 0.89, ket: '5 bal' }
+    { id: 'dus', nama: 'Dus', bks: 600, diskon: 0.89, ket: '6 bal' }
   ];
+  /* P422: isi bal & dus mengikuti isi batang (sesuai distribusi Gudang Garam):
+     isi 12 → 1 bal = 20 slop (200 bks), 1 dus = 4 bal (800 bks); isi 16 → 1 bal = 10 slop, 1 dus = 6 bal (600 bks);
+     isi 20 (rokok putih) → 1 bal = 10 slop, 1 dus = 5 bal (500 bks) */
+  function isiKemasan(isi) {
+    if (isi <= 12) return { balSlop: 20, dusBal: 4 };
+    if (isi >= 20) return { balSlop: 10, dusBal: 5 };
+    return { balSlop: 10, dusBal: 6 };
+  }
 
   function tahun(S) { return (g.KK_KAL && g.KK_KAL.tgl) ? g.KK_KAL.tgl(S.hari).y : 2020; }
   function rp(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
@@ -242,8 +250,10 @@
     function isi(item, il) {
       var hr = hargaRokok(S, item, il);
       return { item: item, ilegal: il, ecer: hr.ecer, bks: hr.bks, kemasan: KEMASAN.filter(function (k) { return kms.indexOf(k.id) >= 0; }).map(function (k) {
-        var hk = k.id === 'ecer' ? hr.ecer : k.bks === 1 ? hr.bks : bulat(hr.bks * k.bks * k.diskon, 1000);
-        return { id: k.id, nama: k.nama, ket: k.ket || '', harga: hk, batang: k.id === 'ecer' ? 1 : k.bks * (item.isi || 16) };
+        var ik = isiKemasan(item.isi || 16), nBks = k.id === 'bal' ? ik.balSlop * 10 : k.id === 'dus' ? ik.balSlop * 10 * ik.dusBal : k.bks;
+        var ket = k.id === 'bal' ? ik.balSlop + ' slop' : k.id === 'dus' ? ik.dusBal + ' bal' : (k.ket || '');
+        var hk = k.id === 'ecer' ? hr.ecer : nBks === 1 ? hr.bks : bulat(hr.bks * nBks * k.diskon, 1000);
+        return { id: k.id, nama: k.nama, ket: ket, harga: hk, bks: nBks, batang: k.id === 'ecer' ? 1 : nBks * (item.isi || 16) };
       }) };
     }
     return { legal: dr.legal.map(function (x) { return isi(x, false); }), ilegal: j.rokok === 'warung' ? dr.ilegal.map(function (x) { return isi(x, true); }) : [] };
