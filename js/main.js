@@ -10172,7 +10172,7 @@
     var kmhStr = String(Math.round(fo.kmh || 0));
     if (kh && kmhStr !== _ojkCache.kmh) { _ojkCache.kmh = kmhStr; kh.textContent = kmhStr; }
     var pnpNm = (fo.x && fo.x.nama) ? String(fo.x.nama).split(' ')[0] : 'Penumpang';
-    var faseLbl = fo.status === 'jemput' ? ('🟡 Jemput ' + pnpNm) : ('🟢 Antar ' + pnpNm);
+    var faseLbl = fo.status === 'ambil' ? (fo.jenis === 'penumpang' ? ('🟠 ' + pnpNm + ' naik di ' + (fo.asalNama || 'titik jemput')) : ('🟠 Ambil pesanan di ' + (fo.asalNama || 'toko'))) : fo.status === 'jemput' ? ((fo.jenis === 'penumpang' ? '🟡 Jemput ' + pnpNm + ' di ' : '🟡 Menuju ') + (fo.asalNama || 'titik jemput')) : ('🟢 Antar ' + pnpNm + ' ke ' + (fo.namaTujuan || 'tujuan'));
     var sisaStr = (fo.sisaKm != null ? fo.sisaKm : 0).toFixed(1).replace('.', ',') + ' km';
     var bbmT = bbmRingkas(fo.mode === 'mobil' || fo.mode === 'pikap');
     var infoStr = (fo.ikonKondisi || '🛣️') + ' ' + (fo.namaKondisi || 'Aspal') + ' · ' + faseLbl + (fo.x && fo.x.pikap && fo.x.kg ? ' (' + fo.x.kg + 'kg)' : '') + ' · Sisa ' + sisaStr + (bbmT ? ' · ' + bbmT : '');
@@ -10272,7 +10272,7 @@
       var ordTag = x.lintasProvinsi ? ' [LINTAS PROVINSI 🔥]' : (x.mobil && x.km >= 45 ? ' [ANTARKOTA 🔥]' : x.jarakJauh ? ' [JAUH 🔥]' : '');
       var muatanTag = x.pikap && x.barang ? ('📦 ' + esc(x.barang) + ' (' + x.kg + ' kg) · ') : '';
       var surgeTag = (x.surge && x.surge > 0) ? (' · ⚡ +' + x.surge + '% ' + esc(x.surgeSebab || 'Ramai')) : '';
-      var ruteTag = (x.asalLabel ? ('📍 ' + esc(x.asalLabel) + ' → ') : '📍 ') + (x.tujuanJenis && OJEK.TUJUAN ? OJEK.TUJUAN[x.tujuanJenis] + ' ' : '') + (x.tujuanLabel ? esc(x.tujuanLabel) + ' · ' : '');
+      var ruteTag = '📍 ' + (x.jenis === 'penumpang' ? 'Jemput di ' : 'Ambil di ') + (x.asalIkon ? x.asalIkon + ' ' : '') + esc(x.asalNama || '') + (x.asalLabel ? ' (' + esc(x.asalLabel) + ')' : '') + ' → Antar ke ' + (x.tujuanJenis && OJEK.TUJUAN ? OJEK.TUJUAN[x.tujuanJenis] + ' ' : '') + (x.tujuanLabel ? '(' + esc(x.tujuanLabel) + ') · ' : '· ');
       html = '<div class="ojek-kartu tawaran"><b>Order ' + esc(x.layanan) + ordTag + ' · ' + rupiah(x.tarif) + '</b><small>' + muatanTag + '👤 ' + esc(x.nama || 'Penumpang') + ' · ' + ruteTag + 'Jemput ' + x.jemput.toLocaleString('id-ID') + ' km + Antar ' + x.km.toLocaleString('id-ID') + ' km' + mdTag + surgeTag + ' · Bersih <b>' + rupiah(x.bersih) + '</b></small>' +
         '<div class="meteran"><i id="ojek-sisa"></i></div><div class="ojek-tombol"><button type="button" class="chip-tombol" data-ojek="lewati">Lewati</button><button type="button" class="chip-tombol" data-ojek="berhenti">Offline</button><button type="button" class="aksi" data-ojek="ambil">Ambil Order</button></div></div>';
     } else {

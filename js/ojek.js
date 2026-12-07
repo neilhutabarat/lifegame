@@ -22,13 +22,46 @@
     makanan: [['rumah', 40], ['kos', 22], ['apartemen', 15], ['kantor', 15], ['hotel', 8]],
     barang: [['rumah', 40], ['warung', 20], ['kantor', 18], ['kos', 12], ['apartemen', 10]]
   };
-  function pilihTujuan(jenis) {
-    var b = BOBOT_TUJUAN[jenis] || BOBOT_TUJUAN.penumpang, tot = 0, i;
+  /* P424: bangunan yang wajar dituju menurut jam (sekolah pagi–sore, kantor jam kerja, mall 10–22, toko 8–21) */
+  function bukaJam(jb, S) {
+    var h = S ? ((Math.floor(S.menit) % 1440) / 60) : 12;
+    if (jb === 'sekolah') return h >= 6 && h < 17;
+    if (jb === 'kantor') return h >= 7 && h < 19;
+    if (jb === 'mall') return h >= 10 && h < 22;
+    if (jb === 'toko') return h >= 8 && h < 21;
+    return true;
+  }
+  function pilihTujuan(jenis, S) {
+    var b = (BOBOT_TUJUAN[jenis] || BOBOT_TUJUAN.penumpang).filter(function (w) { return bukaJam(w[0], S); }), tot = 0, i;
+    if (!b.length) return 'rumah';
     for (i = 0; i < b.length; i++) tot += b[i][1];
     var r = Math.random() * tot;
     for (i = 0; i < b.length; i++) { r -= b[i][1]; if (r <= 0) return b[i][0]; }
     return 'rumah';
   }
+  /* P424: titik ambil — GoFood dari restoran, paket dari toko/pengirim, penumpang dijemput dari bangunan asal */
+  var RESTO = [
+    { id: 'bakso', ikon: '🍜', nama: ['Bakso Pak Kumis', 'Bakso Solo Samrat', 'Mie Ayam Bakso Pak Gino', 'Bakso Malang Cak Man'] },
+    { id: 'padang', ikon: '🍛', nama: ['RM Padang Sederhana', 'RM Padang Simpang Raya', 'RM Minang Saiyo', 'RM Padang Pagi Sore'] },
+    { id: 'nasgor', ikon: '🍳', nama: ['Nasi Goreng Kambing Kebon Sirih', 'Nasgor Gila Mas Bro', 'Nasi Goreng Pak Ndut'] },
+    { id: 'geprek', ikon: '🍗', nama: ['Ayam Geprek Bensu', 'Geprek Sa\'i', 'Ayam Geprek Mbak Rara'] },
+    { id: 'sate', ikon: '🍢', nama: ['Sate Ayam Madura Cak Ali', 'Sate Padang Ajo Ramon', 'Sate Kambing Pak Haji'] },
+    { id: 'soto', ikon: '🥣', nama: ['Soto Betawi H. Ma\'ruf', 'Soto Ayam Lamongan Cak Har', 'Soto Kudus Bu Ning'] },
+    { id: 'warteg', ikon: '🍚', nama: ['Warteg Bahari', 'Warteg Kharisma', 'Warteg Sinar Tegal'] },
+    { id: 'coffeeshop', ikon: '🧋', nama: ['Kopi Kenangan', 'Janji Jiwa', 'Kopi Soe', 'Fore Coffee'] }
+  ];
+  var TOKO = ['Toko Elektronik Jaya', 'Toko Baju Mode', 'Toko Sepatu Prima', 'Apotek Sehat', 'Toko Kue Bu Ani', 'Toko Sembako Berkah', 'Toko HP Mandiri'];
+  var ASAL_PNP = ['rumah', 'rumah', 'kos', 'apartemen', 'kantor', 'mall', 'hotel', 'sekolah', 'rumahsakit', 'warung'];
+  function acakDari(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function buatAsal(jenis, tujuanJenis, S) {
+    if (jenis === 'makanan') {
+      var T = g.KK_TEMPAT, bukaR = RESTO.filter(function (r) { var jj = T && T.jenis(r.id); return !jj || !S || T.buka(S, jj); });
+      var r = acakDari(bukaR.length ? bukaR : RESTO.filter(function (x) { return x.id === 'warteg'; })); return { asalJenis: 'resto', asalResto: r.id, asalNama: acakDari(r.nama), asalIkon: r.ikon }; }
+    if (jenis === 'barang' || jenis === 'angkutan') { var tk = Math.random() < 0.65 && bukaJam('toko', S); return { asalJenis: tk ? 'toko' : 'rumah', asalNama: tk ? acakDari(TOKO) : 'Rumah pengirim', asalIkon: tk ? '🏬' : '🏠' }; }
+    var asP = ASAL_PNP.filter(function (a) { return bukaJam(a, S); }), aj = acakDari(asP.length ? asP : ['rumah']); if (aj === tujuanJenis) aj = aj === 'rumah' ? 'kos' : 'rumah';
+    return { asalJenis: aj, asalNama: (TUJUAN[aj] || '').replace(/^\S+\s/, ''), asalIkon: (TUJUAN[aj] || '🏠').split(' ')[0] };
+  }
+  function ambilMs(jenis) { return jenis === 'penumpang' ? 5200 : 6800; }
   var TURUN_MS = 5200; /* durasi adegan tiba: berhenti, turun / serah pesanan */
   function pakaiPangkalan(o) { return !!o && o.mode !== 'pikap'; }
   function duduk(S, wk, tanpaAnim) { /* P421: warkop pangkalan = tempat makan yang sedang dikunjungi (menu warkop / coffee shop) */
@@ -436,6 +469,7 @@
     var lay = (pId === 'deliveree' ? 'Deliveree Kargo' : 'Lalamove Pick Up') + (lintasProv ? ' [Lintas Provinsi]' : km >= 45 ? ' [Antarkota]' : '');
     var tip = Math.random() < (lintasProv ? 0.65 : 0.35) ? (Math.round((lintasProv ? (35 + Math.random() * 90) : (10 + Math.random() * 35))) * 1000) : 0;
     return {
+      asalJenis: 'toko', asalNama: 'Gudang pengirim', asalIkon: '🏬', asalSeed: Math.floor(Math.random() * 1e6), tujuanJenis: Math.random() < 0.5 ? 'rumah' : 'warung', tujuanSeed: Math.floor(Math.random() * 1e6),
       jenis: 'angkutan', pikap: true, mobil: true, layanan: lay, barang: brg.nama, kg: kg,
       lintasProvinsi: lintasProv, dariProv: asalProv, keProv: keProv, tol: tol, kapalMobil: kapalMob,
       km: km, jemput: jemput, dx: dx, dy: dy, tujuanTitik: tujuanTitik, tujuanLabel: tujuanLabel,
@@ -506,8 +540,8 @@
     var rSifat = Math.random();
     var sifatPnp = rSifat < 0.025 ? 'cancel_tengah' : (jenis === 'makanan' && rSifat < 0.045) ? 'order_fiktif' : rSifat < 0.18 ? 'dermawan' : rSifat < 0.30 ? 'rewel' : 'normal';
     if (sifatPnp === 'dermawan' && tipJauh < 15000) tipJauh = (15 + Math.floor(Math.random() * 36)) * 1000;
-    var tjJ = pilihTujuan(jenis), gPnp = Math.random() < 0.5 ? 'cewek' : 'cowok';
-    return { tujuanJenis: tjJ, tujuanSeed: Math.floor(Math.random() * 1e6), jenis: jenis, layanan: lay, mobil: isCar, km: km, jemput: jemput, dx: dx, dy: dy, asalLabel: asalLabel, tujuanTitik: tujuanTitik, tujuanLabel: tujuanLabel, medan: medan, jarakJauh: bisaJauh, tarif: t, bersih: Math.round(t * (1 - pot)),
+    var tjJ = pilihTujuan(jenis, S), gPnp = Math.random() < 0.5 ? 'cewek' : 'cowok', asalO = buatAsal(jenis, tjJ, S);
+    return { asalJenis: asalO.asalJenis, asalResto: asalO.asalResto || null, asalNama: asalO.asalNama, asalIkon: asalO.asalIkon, asalSeed: Math.floor(Math.random() * 1e6), tujuanJenis: tjJ, tujuanSeed: Math.floor(Math.random() * 1e6), jenis: jenis, layanan: lay, mobil: isCar, km: km, jemput: jemput, dx: dx, dy: dy, asalLabel: asalLabel, tujuanTitik: tujuanTitik, tujuanLabel: tujuanLabel, medan: medan, jarakJauh: bisaJauh, tarif: t, bersih: Math.round(t * (1 - pot)),
       surge: surgePct, surgeSebab: surgeSebab, tunai: false, gender: gPnp, nama: (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { gender: gPnp }) : N.namaOrang[Math.floor(Math.random() * N.namaOrang.length)],
       tip: tipJauh, sifatPnp: sifatPnp };
   }
@@ -565,7 +599,7 @@
     var dmpCpt = (!isCar && g.KK_RUTE && g.KK_RUTE.infoDampakMotor) ? (g.KK_RUTE.infoDampakMotor(S.motor).cepatBonus || 0) : 0;
     var mntJalan = Math.max(3, Math.round((r.menit / fakMedan) * (1 - dmpCpt)));
     var menitJemput = Math.round(mntJalan * x.jemput / km) + tunggu, total = mntJalan + tunggu;
-    o.trip = { x: x, total: total, jemput: menitJemput, jalan: 0, kmTotal: Math.round(km * 10) / 10, kmSelesai: 0, asalTitik: asalTitik, kabar: r.kabar, bbmTarget: bbmTarget, bbmSisa: bbmDipakai, extraSpbu: extraSpbu };
+    o.trip = { x: x, tunggu: tunggu, total: total, jemput: menitJemput, jalan: 0, kmTotal: Math.round(km * 10) / 10, kmSelesai: 0, asalTitik: asalTitik, kabar: r.kabar, bbmTarget: bbmTarget, bbmSisa: bbmDipakai, extraSpbu: extraSpbu };
     o.tawaran = null; o.turun = null;
     duduk(S, null);
     return true;
@@ -839,6 +873,11 @@
     if (o.trip && S.aktAnim && S.aktAnim.jenis === 'spbu') return [];
     if (o.trip) {
       var tr = o.trip;
+      if (!tr.sudahAmbil && tr.jalan >= tr.jemput - (tr.tunggu || 0)) { /* P424: tiba di titik ambil — adegan jemput/ambil pesanan dulu */
+        if (!tr.ambil) tr.ambil = { mulai: Date.now() };
+        if (Date.now() - tr.ambil.mulai < ambilMs(tr.x.jenis)) return [];
+        tr.sudahAmbil = true; tr.jalan = Math.max(tr.jalan, tr.jemput);
+      }
       if (tr.bbmSisa > 0 && tr.bbmTarget && tr.total > 0) {
         var sisaMnt = Math.max(0.1, tr.total - tr.jalan);
         var kur = Math.min(tr.bbmSisa, (tr.bbmSisa / sisaMnt) * dMenit);
@@ -889,14 +928,18 @@
       var lok = lokasiLive(S);
       var md = v.medan;
       var kondisi = md === 'tanah' ? 'tanah' : md === 'rusak' ? 'rusak' : (md === 'bergelombang' || md === 'perbukitan') ? 'bergelombang' : 'mulus';
+      var lagiAmbil = !!(tr.ambil && !tr.sudahAmbil);
       return {
-        status: tr.jalan < tr.jemput ? 'jemput' : 'antar',
+        status: lagiAmbil ? 'ambil' : (tr.jalan < tr.jemput ? 'jemput' : 'antar'),
+        u: lagiAmbil ? (Date.now() - tr.ambil.mulai) / ambilMs(x.jenis) : 0,
+        asalJenis: x.asalJenis || (x.jenis === 'penumpang' ? 'rumah' : x.jenis === 'makanan' ? 'resto' : 'toko'), asalNama: x.asalNama || '', asalResto: x.asalResto || null, asalIkon: x.asalIkon || '📍', seed: x.asalSeed || 7, gender: x.gender || null, nama: x.nama || '',
+        namaTujuan: TUJUAN[x.tujuanJenis] || TUJUAN.rumah,
         mode: o.mode || 'motor',
         jenis: x.jenis,
         kemajuan: prog,
         sisaKm: Math.round(sisaKm * 10) / 10,
         totalKm: Math.round(totKm * 10) / 10,
-        kmh: v.kmh,
+        kmh: lagiAmbil ? 0 : v.kmh,
         gigi: v.gigi,
         medan: md,
         kondisi: kondisi,
