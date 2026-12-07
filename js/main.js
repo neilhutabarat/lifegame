@@ -1854,7 +1854,7 @@
     if (tabH === 'sosial') {
       var spot = HIDUP ? HIDUP.infoSpotGacor(S.menit) : 'Area pusat kota ramai order.';
       return html + '<div class="kartu-hero" style="background:linear-gradient(135deg,#00695c,#00897b)"><small>💬 Grup Komunitas Driver · Jam ' + jam(S.menit) + '</small><b style="font-size:14px">' + esc(spot) + '</b></div>' +
-        '<div class="grid-2">' +
+        htmlAcaraWarga() + '<h3 class="subjudul">Acara Warga</h3><div class="grid-2">' +
         '<div class="kartu-item"><div><span class="ki-tag">Komunitas</span><b>🤝 Arisan Driver</b><small>Iuran Rp100rb · peluang menang pot Rp800rb + info gacor</small><div class="ki-harga">Rp100.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="acaraSosial:arisan">Ikut</button></div></div>' +
         '<div class="kartu-item"><div><span class="ki-tag milik">Makan Gratis</span><b>💐 Kondangan</b><small>Amplop Rp100rb · kenyang 100%, stres turun & relasi naik</small><div class="ki-harga">Rp100.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="acaraSosial:kondangan">Hadir</button></div></div>' +
         '<div class="kartu-item"><div><span class="ki-tag">Iduladha</span><b>🐐 Kurban / Patungan</b><small>Ibadah tahunan · rasa bersalah 0%, stres reda drastis</small><div class="ki-harga">Rp2,8jt</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="acaraSosial:kurban">Daftar</button></div></div>' +
@@ -4322,6 +4322,23 @@
     var p = String(kl.tglLahir).split('-');
     if (p.length !== 3) return null;
     return Math.max(0, Math.floor((S.hari - KAL.dn(+p[0], +p[1], +p[2])) / 30.4));
+  }
+  /* P479: undangan acara warga + acara anak sendiri */
+  function htmlAcaraWarga() {
+    if (!REAL || !REAL.infoAcara) return '';
+    var I = REAL.infoAcara(S), A = REAL.infoAcaraAnak(S), H = '';
+    if (I.und.length) {
+      H += '<h3 class="subjudul">💌 Undangan Acara</h3><div class="grid-2">' + I.und.map(function (u) {
+        return '<div class="kartu-item"><div><span class="ki-tag' + (u.hariIni ? ' milik' : '') + '">' + (u.hariIni ? 'Hari ini' : u.lagi + ' hari lagi') + '</span><b>' + u.ikon + ' ' + esc(u.nama) + '</b><small>Dari ' + esc(u.tuan) + ' · 08.00–21.00</small><div class="ki-harga">Amplop ' + rupiahPendek(u.amplop) + '</div></div><div class="ki-aksi">' +
+          '<button type="button" class="chip-tombol' + (u.hariIni ? ' pilih' : '') + '" data-aksi="hadiriAcara:' + u.id + '">' + (u.hariIni ? 'Hadir' : 'Belum waktunya') + '</button></div></div>';
+      }).join('') + '</div>';
+    }
+    if (A.length) {
+      H += '<h3 class="subjudul">👶 Acara Anak</h3><div class="grid-2">' + A.map(function (a) {
+        return '<div class="kartu-item"><div><span class="ki-tag">' + a.ikon + ' Acara keluarga</span><b>' + esc(a.judul) + '</b><small>' + esc(a.ket) + '</small><div class="ki-harga">' + rupiahPendek(a.biaya) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="acaraAnak:' + a.klId + '|' + a.jenis + '">Adakan</button></div></div>';
+      }).join('') + '</div>';
+    }
+    return H;
   }
   /* P477: lingkungan RT (iuran, kerja bakti) dan perawatan elektronik */
   function htmlLingkungan() {
@@ -6953,6 +6970,8 @@
     else if (nama === 'obatHama' && REAL) {
       var ohB = REAL.OBAT_HAMA.filter(function (x) { return x.id === nilai; })[0];
       if (ohB) return { ket: ohB.nama, nominal: window.KK_HARGA ? window.KK_HARGA(S, ohB.harga) : ohB.harga };
+    } else if (nama === 'hadiriAcara' && REAL) { var iA = REAL.infoAcara(S).und.filter(function (x) { return x.id === nilai; })[0]; if (iA) return { ket: iA.nama + ' ' + iA.tuan + ' (amplop)', nominal: iA.amplop };
+    } else if (nama === 'acaraAnak' && REAL) { var pA = String(nilai).split('|'); var aA = REAL.infoAcaraAnak(S).filter(function (x) { return x.klId === pA[0] && x.jenis === pA[1]; })[0]; if (aA) return { ket: aA.judul, nominal: aA.biaya };
     } else if (nama === 'servisAc' && REAL) return { ket: 'Cuci AC (servis berkala)', nominal: window.KK_HARGA ? window.KK_HARGA(S, 80000) : 80000 };
     else if (nama === 'bayarKb' && REAL) return { ket: 'Uang pengganti kerja bakti RT', nominal: window.KK_HARGA ? window.KK_HARGA(S, 30000) : 30000 };
     else if (nama === 'servisElek' && REAL) {
@@ -7538,6 +7557,8 @@
     else if (nama === 'beliMasker' && REAL) { var rbm = REAL.beliMasker(S); hasilAksi(rbm && rbm.ok ? true : rbm, rbm && rbm.ok ? rbm.teks : ''); }
     else if (nama === 'vaksinCovid' && REAL) { var rvc = REAL.vaksinCovid(S); if (rvc && rvc.ok) { lompatWaktu(rvc.menit || 90); hasilAksi(true, rvc.teks); } else hasilAksi(rvc); }
     else if (nama === 'obatHama' && REAL) { var roh = REAL.pakaiObatHama(S, nilai); if (roh && roh.ok) { lompatWaktu(roh.menit || 5); hasilAksi(true, roh.teks); } else hasilAksi(roh); }
+    else if (nama === 'hadiriAcara' && REAL) { var rha = REAL.hadiriAcara(S, nilai); if (rha && rha.ok) { lompatWaktu(rha.menit || 120); hasilAksi(true, rha.teks); } else hasilAksi(rha); }
+    else if (nama === 'acaraAnak' && REAL) { var paa = String(nilai).split('|'); var raa = REAL.adakanAcaraAnak(S, paa[0], paa[1]); if (raa && raa.ok) { lompatWaktu(raa.menit || 180); hasilAksi(true, raa.teks); } else hasilAksi(raa); }
     else if (nama === 'ikutKb' && REAL) { var rkb = REAL.ikutKerjaBakti(S); if (rkb && rkb.ok) { lompatWaktu(rkb.menit || 120); hasilAksi(true, rkb.teks); } else hasilAksi(rkb); }
     else if (nama === 'bayarKb' && REAL) { var rbk = REAL.bayarPenggantiKb(S); hasilAksi(rbk && rbk.ok ? true : rbk, rbk && rbk.ok ? rbk.teks : ''); }
     else if (nama === 'servisAc' && REAL) { var rsa = REAL.servisAc(S); if (rsa && rsa.ok) { lompatWaktu(rsa.menit || 60); hasilAksi(true, rsa.teks); } else hasilAksi(rsa); }
