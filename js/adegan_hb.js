@@ -140,6 +140,37 @@
     cx.beginPath(); cx.ellipse(x + 5.8, yKasur + 0.7, 1.6, 0.65, 0.1, 0, Math.PI * 2); cx.fill();
     cx.restore();
   }
+  function _hbKasurDiagonal(cx, xKasur, yKas) {
+    /* Kasur perspektif 3/4 diagonal agar sudut kasur, bantal & sprei menyatu dengan sudut tubuh diagonal */
+    var x0 = xKasur - 2, y0 = yKas - 10;
+    var x1 = xKasur + 126, y1 = yKas - 10;
+    var x2 = xKasur + 142, y2 = yKas + 16;
+    var x3 = xKasur + 10, y3 = yKas + 16;
+    cx.save();
+    /* Bayangan lantai bawah kasur diagonal */
+    cx.fillStyle = 'rgba(15,23,42,0.18)';
+    cx.beginPath(); cx.moveTo(x3 + 2, y3 + 14); cx.lineTo(x2 + 4, y2 + 14); cx.lineTo(x2 + 4, y2 + 20); cx.lineTo(x3 + 2, y3 + 20); cx.closePath(); cx.fill();
+    /* Sandaran kepala miring 3/4 */
+    cx.fillStyle = '#5c4028';
+    cx.beginPath(); cx.moveTo(x0 - 4, y0 - 24); cx.lineTo(x3 - 2, y3 - 22); cx.lineTo(x3 - 2, y3 + 14); cx.lineTo(x0 - 4, y0 + 12); cx.closePath(); cx.fill();
+    /* Rangka kayu depan miring */
+    cx.fillStyle = '#6b4c35';
+    cx.beginPath(); cx.moveTo(x3, y3 + 5); cx.lineTo(x2, y2 + 5); cx.lineTo(x2, y2 + 16); cx.lineTo(x3, y3 + 16); cx.closePath(); cx.fill();
+    /* Sisi depan kasur 2.5D */
+    cx.fillStyle = '#e2e8f0';
+    cx.beginPath(); cx.moveTo(x3, y3 - 5); cx.lineTo(x2, y2 - 5); cx.lineTo(x2, y2 + 6); cx.lineTo(x3, y3 + 6); cx.closePath(); cx.fill();
+    /* Permukaan atas kasur & sprei diagonal */
+    cx.fillStyle = '#f8fafc';
+    cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.lineTo(x2, y2 - 5); cx.lineTo(x3, y3 - 5); cx.closePath(); cx.fill();
+    cx.fillStyle = 'rgba(244,114,182,0.20)';
+    cx.beginPath(); cx.moveTo(x0 + 30, y0); cx.lineTo(x1, y1); cx.lineTo(x2, y2 - 5); cx.lineTo(x3 + 30, y3 - 5); cx.closePath(); cx.fill();
+    /* Bantal miring diagonal di sudut kiri */
+    cx.fillStyle = '#ffffff'; cx.strokeStyle = 'rgba(148,163,184,0.45)'; cx.lineWidth = 1;
+    cx.beginPath();
+    cx.moveTo(x0 + 6, y0 + 2); cx.lineTo(x0 + 28, y0 + 2); cx.lineTo(x3 + 26, y3 - 8); cx.lineTo(x3 + 4, y3 - 8);
+    cx.closePath(); cx.fill(); cx.stroke();
+    cx.restore();
+  }
 
   function gambarHbTubuhDiRanjang(cx, xKasur, yBantal, t, pBawah, pAtas, gaya, opsi) {
     var ctx = g.KK_ADEGAN_HB_CTX;
@@ -149,7 +180,6 @@
     var faseDinamis = (t / 210) + 4.4 * Math.sin(t / 1380) + 1.8 * Math.sin(t / 620);
     var ritme = Math.sin(faseDinamis);
     var ritmeAmp = 0.72 + 0.38 * Math.sin(t / 1050);
-    var napas = Math.sin(t / 440) * 1.0;
     var klBawah = (pBawah.tp && pBawah.tp.kulitHex) || '#f6d5c3';
     var klAtas = (pAtas.tp && pAtas.tp.kulitHex) || '#f1c7b2';
     var klBawahJauh = geserHex(klBawah, -14);
@@ -159,7 +189,12 @@
     var eB = _hbEks(t, 0.2), eA = _hbEks(t, 1.4);
     cx.save();
 
+    if (!opsi.tanpaSelimut && gaya !== 'berdiri_angkat') {
+      _hbKasurDiagonal(cx, xKasur, yKas);
+    }
+
     if (gaya === 'duduk_peluk') {
+      /* DUDUK BERPELUKAN (Diagonal 3/4 di atas kasur diagonal) */
       var gerakP = ritme * 2.4;
       var xD = xKasur + 42, yD = yKas + 3;
       _hbTubuhDanKaki(cx, klBawah, function () {
@@ -167,7 +202,7 @@
         _hbTulangKaki(cx, [[xD + 2, yD], [xD + 24, yD + 1], [xD + 44, yD + 8]], HB_GARIS, 8.2, HB_GARIS);
       }, function () {
         _hbTulangKaki(cx, [[xD + 1, yD - 3], [xD + 18, yD - 9], [xD + 36, yD - 1]], klBawahJauh, 7.4);
-        _hbBadanSamping(cx, xD, yD - 2, xD, yD - 34, klBawah, pBawah.gender !== 'cowok', 1, 1.44);
+        _hbBadanSamping(cx, xD, yD - 2, xD, yD - 34, klBawah, pBawah.gender !== 'cowok', 1, 1.42);
         _hbKapsul(cx, xD, yD - 33, xD, yD - 41, klBawah, 3.8);
         _hbTulangKaki(cx, [[xD + 2, yD], [xD + 24, yD + 1], [xD + 44, yD + 8]], klBawah, 8.0);
       });
@@ -178,7 +213,7 @@
         _hbTulangKaki(cx, [[xAD - 2, yPingD], [xD + 4, yD - 8], [xD - 5, yD - 2]], HB_GARIS, 7.2, HB_GARIS);
       }, function () {
         _hbTulangKaki(cx, [[xAD - 2, yPingD], [xD + 4, yD - 8], [xD - 5, yD - 2]], klAtasJauh, 7.0);
-        _hbBadanSamping(cx, xAD, yPingD, xAD - 2, yBahuD, klAtas, pAtas.gender !== 'cowok', -1, 1.48);
+        _hbBadanSamping(cx, xAD, yPingD, xAD - 2, yBahuD, klAtas, pAtas.gender !== 'cowok', -1, 1.46);
         _hbKapsul(cx, xAD - 2, yBahuD + 1, xAD - 1, yBahuD - 7, klAtas, 3.6);
       });
       _hbKapsul(cx, xD + 5, yD - 4, xAD - 1, yPingD + 1.5, klBawah, 3.6, true);
@@ -192,55 +227,54 @@
         _hbTulangKaki(cx, [[xAD + 3, yPingD + 2], [xAD + 12, yD + 3], [xAD + 22, yD + 8]], klAtas, 7.6, false, true);
       });
       gambarKepalaPotret(xAD, yBahuD - 12, 10.4, pAtas.gender, pAtas.tp, Object.assign({ rot: -0.20, usia: pAtas.usia }, eA));
-      _hbLendir(cx, xD + 12, yKas + 6, t, 0.15);
+      _hbLendir(cx, xD + 14, yKas + 8, t, 0.15);
       _hbKurva(cx, xD + 3, yD - 24, xD + 11, yD - 18, xAD + 3, yPingD - 3, klBawah, 4.0, true);
       _hbKurva(cx, xAD - 4, yBahuD + 3, xD + 7, yD - 28, xD - 5, yD - 24, klAtas, 3.8, true);
     } else if (gaya === 'doggy') {
+      /* DOGGY STYLE (Diagonal 3/4 rapi tanpa tempelan oval aneh; pangkal paha membentuk bokong alami di kedua sisi) */
       var dorongD = ritme * 4.0 * ritmeAmp;
-      var xCwk = xKasur + 56, yPingCwk = yKas - 14;
-      var xBahuCwkD = xKasur + 88, yBahuCwkD = yKas - 15;
-      _hbTulangKaki(cx, [[xCwk + 30, yBahuCwkD], [xCwk + 26, yKas - 4], [xCwk + 40, yKas - 3]], klBawahJauh, 3.4, HB_GARIS, true);
+      var xCwk = xKasur + 58, yPingCwk = yKas - 14;
+      var xBahuCwkD = xKasur + 92, yBahuCwkD = yKas - 16;
+      _hbTulangKaki(cx, [[xBahuCwkD - 3, yBahuCwkD - 1], [xBahuCwkD - 8, yKas - 3], [xBahuCwkD + 6, yKas - 2]], klBawahJauh, 3.4, HB_GARIS, true);
       _hbTubuhDanKaki(cx, klBawah, function () {
-        _hbTulangKaki(cx, [[xCwk - 4, yPingCwk - 4], [xCwk - 7, yKas - 2], [xCwk - 22, yKas]], HB_GARIS, 7.0, HB_GARIS);
+        _hbTulangKaki(cx, [[xCwk - 3, yPingCwk - 3], [xCwk - 5, yKas - 3], [xCwk - 20, yKas - 1]], HB_GARIS, 8.2, HB_GARIS);
       }, function () {
-        _hbTulangKaki(cx, [[xCwk - 4, yPingCwk - 4], [xCwk - 7, yKas - 2], [xCwk - 22, yKas]], klBawahJauh, 7.0);
-        cx.fillStyle = klBawahJauh; cx.strokeStyle = '#b58878'; cx.lineWidth = 1.0;
-        cx.beginPath(); cx.ellipse(xCwk - 4, yPingCwk - 5, 6.2, 5.0, -0.22, 0, Math.PI * 2); cx.fill(); cx.stroke();
-        _hbBadanSamping(cx, xCwk + 1, yPingCwk - 1, xBahuCwkD, yBahuCwkD, klBawah, pBawah.gender !== 'cowok', 1, 1.32, 2.0);
+        _hbTulangKaki(cx, [[xCwk - 3, yPingCwk - 3], [xCwk - 5, yKas - 3], [xCwk - 20, yKas - 1]], klBawahJauh, 8.2);
+        _hbBadanSamping(cx, xCwk, yPingCwk - 1, xBahuCwkD, yBahuCwkD, klBawah, pBawah.gender !== 'cowok', 1, 1.32, 2.0);
         _hbKapsul(cx, xBahuCwkD - 1, yBahuCwkD - 1, xBahuCwkD + 5, yBahuCwkD - 6, klBawah, 3.4);
       });
-      _hbTulangKaki(cx, [[xBahuCwkD + 3, yBahuCwkD + 2], [xBahuCwkD + 1, yKas + 2], [xBahuCwkD + 16, yKas + 3]], klBawah, 3.8, HB_GARIS, true);
+      _hbTulangKaki(cx, [[xBahuCwkD + 2, yBahuCwkD + 2], [xBahuCwkD - 2, yKas + 4], [xBahuCwkD + 12, yKas + 5]], klBawah, 3.8, HB_GARIS, true);
       gambarKepalaPotret(xBahuCwkD + 8, yBahuCwkD - 9, 10.4, pBawah.gender, pBawah.tp, Object.assign({ rot: 0.20, usia: pBawah.usia }, eB));
 
-      var xHipCwo = xCwk - 13 + dorongD * 0.7, yHipCwo = yPingCwk + 1;
-      var xBahuCwo = xCwk - 3 + dorongD * 0.22, yBahuCwo = yPingCwk - 26;
-      var xMasukD = xCwk - 0.5, yMasukD = yPingCwk - 1.5;
+      var xHipCwo = xCwk - 12 + dorongD * 0.7, yHipCwo = yPingCwk + 1;
+      var xBahuCwo = xCwk - 2 + dorongD * 0.22, yBahuCwo = yPingCwk - 26;
+      var xMasukD = xCwk - 1, yMasukD = yPingCwk - 1;
       _hbTubuhDanKaki(cx, klAtas, function () {
-        _hbTulangKaki(cx, [[xHipCwo - 2, yHipCwo], [xCwk - 18, yKas - 1], [xCwk - 36, yKas + 1]], HB_GARIS, 7.0, HB_GARIS);
-        _hbTulangKaki(cx, [[xHipCwo + 1, yHipCwo + 3], [xCwk - 10, yKas + 7], [xCwk - 30, yKas + 9]], HB_GARIS, 7.6, HB_GARIS);
+        _hbTulangKaki(cx, [[xHipCwo - 2, yHipCwo], [xCwk - 19, yKas - 2], [xCwk - 36, yKas]], HB_GARIS, 7.0, HB_GARIS);
+        _hbTulangKaki(cx, [[xHipCwo + 1, yHipCwo + 3], [xCwk - 11, yKas + 6], [xCwk - 30, yKas + 8]], HB_GARIS, 7.6, HB_GARIS);
         _hbKapsul(cx, xHipCwo + 3, yHipCwo - 0.5, xMasukD, yMasukD, HB_GARIS, 4.3);
       }, function () {
-        _hbTulangKaki(cx, [[xHipCwo - 2, yHipCwo], [xCwk - 18, yKas - 1], [xCwk - 36, yKas + 1]], klAtasJauh, 7.0);
+        _hbTulangKaki(cx, [[xHipCwo - 2, yHipCwo], [xCwk - 19, yKas - 2], [xCwk - 36, yKas]], klAtasJauh, 7.0);
         _hbKapsul(cx, xHipCwo + 3, yHipCwo - 0.5, xMasukD, yMasukD, klAtas, 3.7);
         _hbBadanSamping(cx, xHipCwo, yHipCwo + 1, xBahuCwo, yBahuCwo, klAtas, pAtas.gender !== 'cowok', 1, 1.32);
         _hbKapsul(cx, xBahuCwo, yBahuCwo + 1, xBahuCwo + 2, yBahuCwo - 7, klAtas, 3.6);
-        _hbTulangKaki(cx, [[xHipCwo + 1, yHipCwo + 3], [xCwk - 10, yKas + 7], [xCwk - 30, yKas + 9]], klAtas, 7.6);
+        _hbTulangKaki(cx, [[xHipCwo + 1, yHipCwo + 3], [xCwk - 11, yKas + 6], [xCwk - 30, yKas + 8]], klAtas, 7.6);
       });
+      /* Paha dekat cewek dengan pangkal membulat alami membentuk bokong kanan tanpa oval terpisah */
       _hbTubuhDanKaki(cx, klBawah, function () {
-        _hbTulangKaki(cx, [[xCwk + 5, yPingCwk + 3], [xCwk + 9, yKas + 7], [xCwk - 9, yKas + 9]], HB_GARIS, 7.8, HB_GARIS, true);
+        _hbTulangKaki(cx, [[xCwk + 3, yPingCwk + 1], [xCwk + 6, yKas + 6], [xCwk - 11, yKas + 8]], HB_GARIS, 8.8, HB_GARIS, true);
       }, function () {
-        _hbTulangKaki(cx, [[xCwk + 5, yPingCwk + 3], [xCwk + 9, yKas + 7], [xCwk - 9, yKas + 9]], klBawah, 7.8, false, true);
-        cx.fillStyle = klBawah;
-        cx.beginPath(); cx.ellipse(xCwk + 5, yPingCwk + 2, 6.4, 4.8, 0.16, 0, Math.PI * 2); cx.fill();
+        _hbTulangKaki(cx, [[xCwk + 3, yPingCwk + 1], [xCwk + 6, yKas + 6], [xCwk - 11, yKas + 8]], klBawah, 8.8, false, true);
       });
       cx.save();
       cx.strokeStyle = 'rgba(115,58,46,0.58)'; cx.lineWidth = 1.4; cx.lineCap = 'round';
-      cx.beginPath(); cx.arc(xMasukD + 0.6, yMasukD, 2.6, Math.PI * 0.62, Math.PI * 1.38); cx.stroke();
+      cx.beginPath(); cx.arc(xMasukD + 0.6, yMasukD, 2.5, Math.PI * 0.62, Math.PI * 1.38); cx.stroke();
       cx.restore();
       _hbLendir(cx, xCwk - 2, yKas + 6, t, 0);
       gambarKepalaPotret(xBahuCwo + 3, yBahuCwo - 11, 10.6, pAtas.gender, pAtas.tp, Object.assign({ rot: 0.22, usia: pAtas.usia }, eA));
-      _hbKurva(cx, xBahuCwo + 2, yBahuCwo + 5, xCwk - 3, yPingCwk - 9, xCwk + 6, yPingCwk + 1, klAtas, 3.9, true);
+      _hbKurva(cx, xBahuCwo + 2, yBahuCwo + 5, xCwk - 3, yPingCwk - 9, xCwk + 5, yPingCwk, klAtas, 3.9, true);
     } else if (gaya === 'berdiri_angkat') {
+      /* BERDIRI / ANGKAT MESRA (Diagonal 3/4) */
       var gyAng = ritme * 3.4 * ritmeAmp;
       var xB = xKasur + 54, yB = yKas + 5;
       _hbTubuhDanKaki(cx, klBawah, function () {
@@ -259,7 +293,7 @@
         _hbKurva(cx, xC - 1, yPingC - 1, xB - 2, yB - 17, xB - 10, yB - 12, HB_GARIS, 6.4);
       }, function () {
         _hbKurva(cx, xC - 1, yPingC - 1, xB - 2, yB - 17, xB - 10, yB - 12, klAtasJauh, 5.8);
-        _hbBadanSamping(cx, xC + 1, yPingC + 1, xC, yBahuC, klAtas, pAtas.gender !== 'cowok', -1, 1.24);
+        _hbBadanSamping(cx, xC + 1, yPingC + 1, xC, yBahuC, klAtas, pAtas.gender !== 'cowok', -1, 1.28);
         _hbKapsul(cx, xC, yBahuC + 1, xC, yBahuC - 7, klAtas, 3.4);
       });
       _hbKapsul(cx, xB + 4, yB - 13, xC - 2, yPingC + 1, klBawah, 3.5, true);
@@ -277,11 +311,12 @@
       _hbKurva(cx, xB + 4, yB - 28, xC + 2, yPingC - 2, xC + 6, yPingC + 1, klBawah, 4.0, true);
       _hbKurva(cx, xC - 2, yBahuC + 3, xB + 6, yB - 39, xB - 2, yB - 37, klAtas, 3.8, true);
     } else if (gaya === 'cewek_atas') {
+      /* CEWEK DI ATAS (Diagonal 3/4 di atas kasur diagonal): paha jauh & dekat terbuka alami, kapsul tampak masuk */
       var gerakPinggul = ritme * 4.2 * ritmeAmp;
       var cxA = xKasur + 66;
-      var yPinggulCwk = yKas - 8 + gerakPinggul * 0.85;
+      var yPinggulCwk = yKas - 6 + gerakPinggul * 0.85;
       var xBahuCwk = cxA - 12;
-      var yBahuCwk = yKas - 34 + gerakPinggul * 0.20;
+      var yBahuCwk = yKas - 33 + gerakPinggul * 0.20;
       _hbTubuhDanKaki(cx, klAtas, function () {
         _hbTulangKaki(cx, [[cxA - 4, yPinggulCwk], [cxA - 16, yKas - 4], [cxA + 2, yKas - 2]], HB_GARIS, 7.6, HB_GARIS);
       }, function () {
@@ -297,55 +332,56 @@
       gambarKepalaPotret(xKasur + 22, yBantal - 10, 10.6, pBawah.gender, pBawah.tp, Object.assign({ rot: -0.18, usia: pBawah.usia }, eB));
 
       _hbTubuhDanKaki(cx, klAtas, function () {
-        _hbBadanSamping(cx, cxA + 1, yPinggulCwk, xBahuCwk, yBahuCwk, klAtas, pAtas.gender !== 'cowok', -1, 1.52, -1.0);
+        _hbBadanSamping(cx, cxA + 1, yPinggulCwk, xBahuCwk, yBahuCwk, klAtas, pAtas.gender !== 'cowok', -1, 1.50, -1.0);
       }, function () {
-        _hbBadanSamping(cx, cxA + 1, yPinggulCwk, xBahuCwk, yBahuCwk, klAtas, pAtas.gender !== 'cowok', -1, 1.52, -1.0);
+        _hbBadanSamping(cx, cxA + 1, yPinggulCwk, xBahuCwk, yBahuCwk, klAtas, pAtas.gender !== 'cowok', -1, 1.50, -1.0);
         _hbKapsul(cx, xBahuCwk, yBahuCwk + 1, xBahuCwk - 3, yBahuCwk - 6, klAtas, 3.6);
       });
-      _hbKapsul(cx, cxA - 1, yKas + 2, cxA, yPinggulCwk + 2, klBawah, 3.6, true);
+      _hbKapsul(cx, cxA - 2, yKas + 2, cxA - 1, yPinggulCwk + 2, klBawah, 3.6, true);
       cx.save();
       cx.strokeStyle = 'rgba(115,58,46,0.58)'; cx.lineWidth = 1.3; cx.lineCap = 'round';
-      cx.beginPath(); cx.arc(cxA, yPinggulCwk + 1.4, 2.5, Math.PI * 0.12, Math.PI * 0.88); cx.stroke();
+      cx.beginPath(); cx.arc(cxA - 1, yPinggulCwk + 1.4, 2.5, Math.PI * 0.12, Math.PI * 0.88); cx.stroke();
       cx.restore();
       _hbTubuhDanKaki(cx, klAtas, function () {
-        _hbTulangKaki(cx, [[cxA + 4, yPinggulCwk + 2], [cxA + 3, yKas + 7], [cxA + 20, yKas + 10]], HB_GARIS, 8.4, HB_GARIS, true);
+        _hbTulangKaki(cx, [[cxA + 3, yPinggulCwk + 1], [cxA + 5, yKas + 6], [cxA + 22, yKas + 8]], HB_GARIS, 8.4, HB_GARIS, true);
       }, function () {
-        _hbTulangKaki(cx, [[cxA + 4, yPinggulCwk + 2], [cxA + 3, yKas + 7], [cxA + 20, yKas + 10]], klAtas, 8.4, false, true);
+        _hbTulangKaki(cx, [[cxA + 3, yPinggulCwk + 1], [cxA + 5, yKas + 6], [cxA + 22, yKas + 8]], klAtas, 8.4, false, true);
       });
       gambarKepalaPotret(xBahuCwk - 4, yBahuCwk - 10, 10.4, pAtas.gender, pAtas.tp, Object.assign({ rot: -0.22, usia: pAtas.usia }, eA));
-      _hbLendir(cx, cxA - 2, yKas + 6, t, 0.55);
+      _hbLendir(cx, cxA - 2, yKas + 7, t, 0.55);
       _hbTulangKaki(cx, [[xBahuCwk - 2, yBahuCwk + 3], [xBahuCwk - 8, yKas - 11], [xKasur + 42, yKas - 4]], klAtas, 3.6, HB_GARIS, true);
       _hbKurva(cx, xKasur + 32, yKas - 4, xKasur + 48, yKas + 1, cxA + 2, yPinggulCwk - 1, klBawah, 4.0, true);
     } else {
+      /* ROMANTIS (Normal, Diagonal 3/4): kaki depan cewek melindungi pinggul cowok (tanpa kapsul) */
       var ayunP = ritme * 3.8 * ritmeAmp;
       _hbTubuhDanKaki(cx, klBawah, function () {
-        _hbTulangKaki(cx, [[xKasur + 65, yKas], [xKasur + 81, yKas - 24], [xKasur + 99, yKas + 3]], HB_GARIS, 8.4, HB_GARIS);
+        _hbTulangKaki(cx, [[xKasur + 66, yKas], [xKasur + 82, yKas - 24], [xKasur + 100, yKas + 1]], HB_GARIS, 8.4, HB_GARIS);
       }, function () {
-        _hbTulangKaki(cx, [[xKasur + 65, yKas], [xKasur + 81, yKas - 24], [xKasur + 99, yKas + 3]], klBawahJauh, 8.4);
-        _hbBadanSamping(cx, xKasur + 67, yKas + 1, xKasur + 29, yKas + 1, klBawah, cwkBawah, 1, 1.30);
-        _hbKapsul(cx, xKasur + 28, yKas + 1, xKasur + 24, yBantal - 3, klBawah, 3.4);
+        _hbTulangKaki(cx, [[xKasur + 66, yKas], [xKasur + 82, yKas - 24], [xKasur + 100, yKas + 1]], klBawahJauh, 8.4);
+        _hbBadanSamping(cx, xKasur + 68, yKas + 3, xKasur + 28, yKas - 2, klBawah, cwkBawah, 1, 1.30);
+        _hbKapsul(cx, xKasur + 27, yKas - 2, xKasur + 22, yBantal - 7, klBawah, 3.4);
       });
-      gambarKepalaPotret(xKasur + 23, yBantal - 6, 10.6, pBawah.gender, pBawah.tp, Object.assign({ rot: -0.22, usia: pBawah.usia }, eB));
+      gambarKepalaPotret(xKasur + 21, yBantal - 10, 10.6, pBawah.gender, pBawah.tp, Object.assign({ rot: -0.22, usia: pBawah.usia }, eB));
 
-      var yBahuAtas = yKas - 10 + ayunP * 0.12;
+      var yBahuAtas = yKas - 12 + ayunP * 0.12;
       var xPingAtas = xKasur + 68 + ayunP * 0.6;
-      var yPingAtas = yKas - 9 + ayunP * 0.7;
+      var yPingAtas = yKas - 8 + ayunP * 0.7;
       _hbTubuhDanKaki(cx, klAtas, function () {
-        _hbTulangKaki(cx, [[xPingAtas + 1, yPingAtas + 1], [xKasur + 92, yKas + 2], [xKasur + 114, yKas + 6]], HB_GARIS, 8.2, HB_GARIS);
+        _hbTulangKaki(cx, [[xPingAtas + 1, yPingAtas + 1], [xKasur + 94, yKas + 3], [xKasur + 116, yKas + 8]], HB_GARIS, 8.2, HB_GARIS);
       }, function () {
-        _hbTulangKaki(cx, [[xPingAtas + 1, yPingAtas + 1], [xKasur + 92, yKas + 2], [xKasur + 114, yKas + 6]], klAtas, 8.0);
+        _hbTulangKaki(cx, [[xPingAtas + 1, yPingAtas + 1], [xKasur + 94, yKas + 3], [xKasur + 116, yKas + 8]], klAtas, 8.0);
         _hbBadanSamping(cx, xPingAtas + 2, yPingAtas, xKasur + 32, yBahuAtas + 2, klAtas, pAtas.gender !== 'cowok', -1, 1.24, 1.0);
         _hbKapsul(cx, xKasur + 32, yBahuAtas + 1, xKasur + 29, yBahuAtas - 4, klAtas, 3.6);
       });
       gambarKepalaPotret(xKasur + 29, yBahuAtas - 7, 10.6, pAtas.gender, pAtas.tp, Object.assign({ rot: -0.24, usia: pAtas.usia }, eA));
-      _hbTulangKaki(cx, [[xKasur + 34, yBahuAtas + 2], [xKasur + 39, yKas + 3], [xKasur + 27, yKas + 4]], klAtas, 3.8, HB_GARIS, true);
-      _hbKurva(cx, xKasur + 33, yKas - 1, xKasur + 46, yKas + 2, xPingAtas - 4, yPingAtas + 1, klBawah, 3.8, true);
+      _hbTulangKaki(cx, [[xKasur + 34, yBahuAtas + 2], [xKasur + 39, yKas + 4], [xKasur + 27, yKas + 5]], klAtas, 3.8, HB_GARIS, true);
+      _hbKurva(cx, xKasur + 33, yKas - 3, xKasur + 46, yKas + 1, xPingAtas - 4, yPingAtas + 1, klBawah, 3.8, true);
       _hbTubuhDanKaki(cx, klBawah, function () {
-        _hbTulangKaki(cx, [[xKasur + 65, yKas + 1], [xKasur + 76 + ayunP * 0.2, yKas - 19], [xKasur + 96, yKas + 4]], HB_GARIS, 9.0, HB_GARIS, true);
+        _hbTulangKaki(cx, [[xKasur + 66, yKas + 3], [xKasur + 76 + ayunP * 0.2, yKas - 18], [xKasur + 96, yKas + 6]], HB_GARIS, 9.0, HB_GARIS, true);
       }, function () {
-        _hbTulangKaki(cx, [[xKasur + 65, yKas + 1], [xKasur + 76 + ayunP * 0.2, yKas - 19], [xKasur + 96, yKas + 4]], klBawah, 9.0, false, true);
+        _hbTulangKaki(cx, [[xKasur + 66, yKas + 3], [xKasur + 76 + ayunP * 0.2, yKas - 18], [xKasur + 96, yKas + 6]], klBawah, 9.0, false, true);
       });
-      _hbLendir(cx, xKasur + 72, yKas + 5, t, 0.72);
+      _hbLendir(cx, xKasur + 72, yKas + 7, t, 0.72);
     }
 
     var exListR = Array.isArray(opsi.extraPartners) ? opsi.extraPartners : [];
@@ -377,9 +413,9 @@
       cx.fillStyle = 'rgba(226,232,240,0.95)';
       cx.beginPath();
       cx.moveTo(xKasur + 98, yKas - 1);
-      cx.quadraticCurveTo(xKasur + 110, yKas - 3, xKasur + 120, yKas + 1);
-      cx.lineTo(xKasur + 120, yKas + 12);
-      cx.lineTo(xKasur + 96, yKas + 12);
+      cx.quadraticCurveTo(xKasur + 112, yKas - 3, xKasur + 124, yKas + 2);
+      cx.lineTo(xKasur + 124, yKas + 14);
+      cx.lineTo(xKasur + 96, yKas + 14);
       cx.closePath(); cx.fill();
     }
 
