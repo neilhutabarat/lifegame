@@ -14369,6 +14369,13 @@
     window.addEventListener('resize', function () { terapkanOrientasi(false); });
     if ($('b-paksa-landscape')) $('b-paksa-landscape').onclick = function () { terapkanOrientasi(true); };
     terapkanOrientasi(false);
+    /* P412: di browser, kunci layar ke horizontal pada sentuhan pertama (aturan browser: harus dari gestur pengguna) */
+    var kunciPertama = function () {
+      document.removeEventListener('pointerdown', kunciPertama, true);
+      if (window.innerHeight > window.innerWidth) terapkanOrientasi(true);
+      else { try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); } catch (e) {} }
+    };
+    document.addEventListener('pointerdown', kunciPertama, true);
     ADEGAN.init($('adegan'));
     pasangEvent();
     if (data && data.S) lanjut(data.S); else tampil('awal');
