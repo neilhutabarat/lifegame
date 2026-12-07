@@ -13679,11 +13679,19 @@
       var dSkrg = JUAL.depan();
       var butuhSyncTombol = S.fase === 'buka' && S.diri.posisi === 'kedai' && !S.ojek.online && $('b-aksi').disabled !== (!dSkrg || !!S.tutupSementara);
       if (dSkrg !== depanLama || butuhSyncTombol) perbaruiAksi();
-      cekIbadahDanHariRaya();
-      perbaruiHUD();
+      if (!window._tUiSlow || (t - window._tUiSlow) >= 200) {
+        window._tUiSlow = t;
+        cekIbadahDanHariRaya();
+        perbaruiHUD();
+      }
     }
     } catch (errUI) { if (window.console && console.error && (S._errUI = (S._errUI || 0) + 1) <= 3) console.error('putar UI error:', errUI && errUI.stack ? errUI.stack : errUI); }
-    var ruang = 0; try { ruang = layar !== 'main' ? 0 : R ? ($('racik').offsetHeight + 56) : $('bawah').offsetHeight; } catch (eRg) {}
+    var ruang = window._ruangCache || 0;
+    if (layar !== 'main') { ruang = 0; window._ruangCache = 0; }
+    else if (!window._tRuangCache || (t - window._tRuangCache) >= 450 || !!R !== !!window._ruangR) {
+      window._tRuangCache = t; window._ruangR = !!R;
+      try { ruang = R ? ($('racik').offsetHeight + 56) : $('bawah').offsetHeight; window._ruangCache = ruang; } catch (eRg) {}
+    }
     var stafHadir = main ? S.staf.filter(function (k) { return STAF.hadir(S, k) && STAF.punyaTugas(k, 'barista'); }) : [];
     var anakDiKedai = main && S.keluarga ? S.keluarga.filter(function (kl) { return kl.lokasi === 'kedai'; }).map(function (kl) { return kl.gender || 'cewek'; }) : [];
     var kotaFisikSekarang = (DIRI && DIRI.kabDi) ? DIRI.kabDi(S) : (S && S.kota);

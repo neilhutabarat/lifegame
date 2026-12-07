@@ -85,6 +85,7 @@
 
   function siapkanRuko() {
     ruko = [];
+    if (typeof cacheRukoKey !== 'undefined') cacheRukoKey = '';
     var warna = ['#c9b394', '#9fb8a6', '#d4a27a', '#a9b3c8', '#c7a3a0', '#b7c09a'];
     var papan = ['#d9443a', '#2f6fb0', '#f2a516', '#2f8f5b', '#7a4fa0'];
     var x = -20, i = 0;
@@ -473,8 +474,32 @@
     cx.strokeStyle = 'rgba(0,0,0,0.2)'; cx.lineWidth = 0.5; for (var a = 0; a < 3; a++) { cx.beginPath(); cx.moveTo(x + 9, y + 2 + a * 2.2); cx.lineTo(x + 12, y + 2 + a * 2.2); cx.stroke(); }
     cx.strokeStyle = 'rgba(15,23,42,0.35)'; cx.lineWidth = 0.6; cx.beginPath(); cx.moveTo(x + 1, y + 9); cx.lineTo(x + 1, y + 20); cx.stroke();
   }
+  var cacheRukoCv = null, cacheRukoKey = '';
   function gambarRuko(m, dasar) {
     var gp = gelap(m);
+    var keyR = Math.round(W) + '|' + Math.round(dasar) + '|' + Math.round(gp * 12) + '|' + ruko.length;
+    if (typeof document !== 'undefined' && document.createElement) {
+      if (!cacheRukoCv) cacheRukoCv = document.createElement('canvas');
+      var hR = Math.max(1, Math.ceil(dasar + 6));
+      var wR = Math.max(1, Math.ceil(W + 4));
+      if (cacheRukoKey !== keyR || cacheRukoCv.width !== wR || cacheRukoCv.height !== hR) {
+        cacheRukoCv.width = wR; cacheRukoCv.height = hR;
+        var rCtx = cacheRukoCv.getContext('2d');
+        if (rCtx) {
+          var cxAsli = cx;
+          try {
+            cx = rCtx;
+            cx.clearRect(0, 0, wR, hR);
+            gambarRukoIsi(gp, dasar);
+            cacheRukoKey = keyR;
+          } finally { cx = cxAsli; }
+        }
+      }
+      if (cacheRukoKey === keyR) { cx.drawImage(cacheRukoCv, 0, 0); return; }
+    }
+    gambarRukoIsi(gp, dasar);
+  }
+  function gambarRukoIsi(gp, dasar) {
     ruko.forEach(function (r, idx) {
       var y0 = dasar - r.h, sd = r.seed;
       /* dinding plester bergradien + pilaster + noda rembesan */
@@ -6883,11 +6908,11 @@
       cx.save(); cx.globalAlpha = Math.min(1, Math.max(bioCur.bukit, bioCur.hutan * 0.72));
       cx.fillStyle = hdRgb(bioCur.hill1, 0.80);
       cx.beginPath(); cx.moveTo(0, hor);
-      for (var hx1 = 0; hx1 <= W; hx1 += 8) cx.lineTo(hx1, hor - (34 + bioCur.bukit * 52) * (0.5 + 0.5 * Math.sin((hx1 + hdScroll * 0.09) / 48)));
+      for (var hx1 = 0; hx1 <= W + 20; hx1 += 20) cx.lineTo(hx1, hor - (34 + bioCur.bukit * 52) * (0.5 + 0.5 * Math.sin((hx1 + hdScroll * 0.09) / 48)));
       cx.lineTo(W, hor); cx.closePath(); cx.fill();
       cx.fillStyle = hdRgb(bioCur.hill2, 0.94);
       cx.beginPath(); cx.moveTo(0, hor);
-      for (var hx2 = 0; hx2 <= W; hx2 += 8) cx.lineTo(hx2, hor - (18 + bioCur.bukit * 28) * (0.5 + 0.5 * Math.sin((hx2 + hdScroll * 0.18) / 30 + 1.4)));
+      for (var hx2 = 0; hx2 <= W + 20; hx2 += 20) cx.lineTo(hx2, hor - (18 + bioCur.bukit * 28) * (0.5 + 0.5 * Math.sin((hx2 + hdScroll * 0.18) / 30 + 1.4)));
       cx.lineTo(W, hor); cx.closePath(); cx.fill();
       cx.restore();
     }
@@ -6915,10 +6940,10 @@
       pvG.addColorStop(0, gp > 0.4 ? '#3b3f47' : '#b9b3a8'); pvG.addColorStop(1, gp > 0.4 ? '#2b2e34' : '#9c968b');
       cx.fillStyle = pvG; cx.fillRect(0, hor + 2, W, jt - hor - 2);
       cx.strokeStyle = 'rgba(0,0,0,0.16)'; cx.lineWidth = 0.7;
-      var pvO = (hdScroll * 1.75) % 18;
+      var pvO = (hdScroll * 1.75) % 28;
       cx.beginPath();
-      for (var pvy = hor + 8; pvy < jt - 4; pvy += 7) { cx.moveTo(0, pvy); cx.lineTo(W, pvy); }
-      for (var pvx = -18; pvx < W + 18; pvx += 18) { cx.moveTo(pvx - pvO, hor + 2); cx.lineTo(pvx - pvO - 6, jt - 4); }
+      for (var pvy = hor + 8; pvy < jt - 4; pvy += 9) { cx.moveTo(0, pvy); cx.lineTo(W, pvy); }
+      for (var pvx = -28; pvx < W + 28; pvx += 28) { cx.moveTo(pvx - pvO, hor + 2); cx.lineTo(pvx - pvO - 6, jt - 4); }
       cx.stroke();
       cx.fillStyle = 'rgba(0,0,0,0.25)'; cx.fillRect(0, hor + 2, W, 3);
       cx.restore();
