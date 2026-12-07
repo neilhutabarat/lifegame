@@ -287,3 +287,4 @@ P325. Pose pengendara disempurnakan: motor matik duduk tegak di ujung depan jok 
 P326. Pengendara memegang stang dengan tangan dan HP dipasang di holder stang (tidak lagi memegang HP di atas tangki); penumpang digambar anatomis: duduk di belakang, dada bersandar ke punggung pengendara, tangan memeluk pinggang, kaki di pijakan; badan cewek punya lekuk dada, pinggang, dan bokong, badan cowok datar.
 P327. Pengendara: HP hanya di stand holder (tangan di stang), wajah profil menghadap depan, badan cewek dengan dada & bokong jelas, jaket/celana otomatis saat berkendara.
 P328. Lengan pengendara lurus ke stang, wajah asli karakter (bukan wajah profil lain), dada & bokong cewek membulat.
+P329. Lengan pengendara lurus penuh (tanpa siku), wajah asli karakter utuh tanpa dipepatkan.

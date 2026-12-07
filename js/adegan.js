@@ -6243,7 +6243,7 @@
   function kepalaHelm(helm, gender, tp, baju) {
     var hR = 12.6;
     /* wajah ASLI karakter (avatar), sedikit dipepatkan & digeser ke depan agar tampak menghadap laju */
-    cx.save(); cx.translate(2.2, 0); cx.scale(0.84, 1);
+    cx.save();
     gambarKepalaPotret(1, -9, 9.0, gender || 'cewek', tp || {}, { tanpaLeher: true, pakaiHelm: true, usia: tp && tp.usia });
     cx.restore();
     cx.fillStyle = helm; cx.strokeStyle = '#1e293b'; cx.lineWidth = 1.15;
@@ -6302,9 +6302,9 @@
     }
     var bx0 = Sx - Math.cos(lean) * 0.6, by0 = Sy + Math.sin(lean) * 0.6 + 0.8;
     var dA = Math.sqrt((R.gx - bx0) * (R.gx - bx0) + (R.gy - by0) * (R.gy - by0)), lA = Math.max(8.6, dA * 0.5 * 1.015);
-    var sk = ikSendi(bx0, by0, R.gx, R.gy, lA, lA, R.sport ? -1 : 1);
+    var sk = { x: (bx0 + R.gx) / 2, y: (by0 + R.gy) / 2, ex: R.gx, ey: R.gy };
     cx.strokeStyle = colTop; cx.lineWidth = 3.8;
-    cx.beginPath(); cx.moveTo(bx0, by0); cx.lineTo(sk.x, sk.y); cx.stroke();
+    cx.beginPath(); cx.moveTo(bx0, by0); cx.lineTo(sk.ex, sk.ey); cx.stroke();
     cx.strokeStyle = lenganPanjang ? colTop : skinM; cx.lineWidth = 3.3;
     cx.beginPath(); cx.moveTo(sk.x, sk.y); cx.lineTo(sk.ex, sk.ey); cx.stroke();
     cx.fillStyle = skinM; cx.beginPath(); cx.arc(sk.ex, sk.ey, 2.1, 0, Math.PI * 2); cx.fill();
