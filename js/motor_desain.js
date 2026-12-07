@@ -872,6 +872,24 @@
     var hx = mn + (mx - mn) * (sp.gaya === 'sport' ? 0.58 : 0.68);
     return -76 * 0.56 + 0.56 * hx;
   }
+  /* P324: data pose pengendara (kerangka motor): jok, stang, pijakan, gaya */
+  function poseMotor(id) {
+    var sp = ambilSpek(id), X = function (x) { return -76 * 0.56 + 0.56 * x; }, Y = function (y) { return -79 * 0.56 + 0.56 * y; };
+    var n = String(sp.seat || '').match(/-?\d+\.?\d*/g) || [], xs = [], ys = [];
+    for (var i = 0; i + 1 < n.length; i += 2) { xs.push(parseFloat(n[i])); ys.push(parseFloat(n[i + 1])); }
+    if (!xs.length) { xs = [25, 66]; ys = [40, 40]; }
+    var mnX = Math.min.apply(null, xs), mxX = Math.max.apply(null, xs), mnY = Math.min.apply(null, ys);
+    var f = sp.fork, gaya = sp.gaya || 'skutik';
+    var gx = f && f.length >= 4 ? X(f[2]) : 15, gy = f && f.length >= 4 ? Y(f[3]) : -30;
+    var dk = sp.deck;
+    return {
+      gaya: gaya,
+      seatMinX: X(mnX), seatMaxX: X(mxX), seatY: Y((ys[0] + mnY) / 2),
+      gripX: gx + 1, gripY: gy - (gaya === 'sport' ? 2 : gaya === 'klasik' || gaya === 'trail' ? 5 : 7),
+      footX: dk ? X(dk[0] + dk[2] * 0.6) : null, footY: dk ? Y(dk[1]) - 1.2 : null,
+      wy: Y(sp.wy || 64), wr: 0.56 * (sp.wr || 15)
+    };
+  }
   /* P323: posisi pegangan stang (kerangka motor) = ujung atas fork, agar tangan pengendara sampai ke stang */
   function stangXY(id) {
     var f = ambilSpek(id).fork;
@@ -879,6 +897,7 @@
     return [15, -30];
   }
   g.KK_MOTOR_DESAIN = {
+    poseMotor: poseMotor,
     stangXY: stangXY,
     seatX: seatX,
     SPEK: SPEK,

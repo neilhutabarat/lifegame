@@ -1037,6 +1037,7 @@
       var gyL = g.KK_MOTOR_DESAIN.gambarCanvas(cx, idMtrL, mt.roda || 0, null, { jalan: true });
       setStang(idMtrL);
       orangMotor(xDudukMotor(idMtrL), mt.jaket || '#1f9a3f', mt.helm || '#1e293b', true, false, gyL === 'sport', null, 'cowok', gyL);
+      _poseId = null;
       cx.restore();
       return;
     }
@@ -6063,6 +6064,7 @@
       if (o.bonceng) orangMotor(xDudukMotor(bid) - 12, o.bajuBonceng || '#5f7f9a', o.helmBonceng || '#f6f6f2', false, false, false, o.tampilanBonceng || null, o.genderBonceng || null, 'bonceng');
       if (o.naik) { setStang(bid); }
       if (o.naik) orangMotor(xDudukMotor(bid), o.baju || '#1f9a3f', o.helm || '#1f9a3f', true, o.hp, gayaM === 'sport' && !o.hp, o.tampilan, o.gender, gayaM);
+      _poseId = null;
       cx.restore();
       return;
     }
@@ -6206,12 +6208,82 @@
     cx.restore();
   }
   /* P316: pengendara digambar ~0,7x agar proporsional dengan badan motor (sebelumnya pengendara jauh lebih besar dari motornya) */
-  var _grip = null;
-  function setStang(id) { var f = g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN.stangXY; _grip = f ? f(id) : null; }
+  var _grip = null, _poseId = null;
+  function setStang(id) { var f = g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN.stangXY; _grip = f ? f(id) : null; _poseId = id; }
   function xDudukMotor(id) { var f = g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN.seatX; return f ? f(id) : -4; }
   function orangMotor(x) {
+    if (arguments[3] && _poseId && g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN.poseMotor) { orangMotorAsli.apply(null, arguments); return; }
     cx.save(); cx.translate(x, -24); cx.scale(0.7, 0.7); cx.translate(-x, 24);
     orangMotorAsli.apply(null, arguments);
+    cx.restore();
+  }
+  /* P324: pose pengendara anatomis (IK sederhana): paha menjepit tangki/jok, punggung condong sesuai jenis motor, lengan bengkok sampai ke stang */
+  function ikSendi(ax, ay, bx, by, l1, l2, sisi) {
+    var dx = bx - ax, dy = by - ay, d = Math.sqrt(dx * dx + dy * dy) || 0.001, tot = l1 + l2;
+    if (d > tot) { var k = Math.min(d / tot, 1.15); l1 *= k; l2 *= k; tot *= k; }
+    var ujung = Math.min(d, tot), ux = dx / d, uy = dy / d;
+    var a = (l1 * l1 - l2 * l2 + ujung * ujung) / (2 * ujung), h2 = l1 * l1 - a * a, h = h2 > 0 ? Math.sqrt(h2) : 0;
+    return { x: ax + ux * a - sisi * uy * h, y: ay + uy * a + sisi * ux * h, ex: ax + ux * ujung, ey: ay + uy * ujung };
+  }
+  function pengendaraAnatomi(P, colTop, colBot, skinM, helm, gender, tp, hp, lenganPanjang) {
+    var gy = P.gaya, hipF = gy === 'sport' ? 1 : gy === 'trail' ? 0.6 : gy === 'klasik' ? 0.66 : 0.82;
+    var hx = gy === 'sport' ? P.seatMaxX - 3.2 : P.seatMinX + (P.seatMaxX - P.seatMinX) * hipF;
+    var hy = P.seatY - 2.4, LT = 16, lean = gy === 'sport' ? 0.95 : gy === 'maxi' ? 0.34 : gy === 'trail' ? 0.2 : gy === 'klasik' ? 0.22 : 0.3;
+    var gxx = P.gripX, gyy = P.gripY, Sx, Sy;
+    for (var it = 0; it < 14; it++) {
+      Sx = hx + Math.sin(lean) * LT; Sy = hy - Math.cos(lean) * LT;
+      if (Math.sqrt((gxx - Sx) * (gxx - Sx) + (gyy - Sy) * (gyy - Sy)) <= 17.4 || lean > 1.25) break;
+      lean += 0.05;
+    }
+    Sx = hx + Math.sin(lean) * LT; Sy = hy - Math.cos(lean) * LT;
+    var fx = P.footX != null ? P.footX : hx + (gy === 'sport' ? 5 : 7), fy = P.footY != null ? P.footY : -11.5;
+    cx.save(); cx.lineCap = 'round'; cx.lineJoin = 'round';
+    /* kaki sisi jauh (lebih gelap) */
+    var kJ = ikSendi(hx - 1, hy, fx - 1.8, fy, 13.5, 13.5, -1);
+    cx.strokeStyle = 'rgba(15,23,42,.55)'; cx.lineWidth = 4.6;
+    cx.beginPath(); cx.moveTo(hx - 1, hy); cx.lineTo(kJ.x - 1, kJ.y); cx.lineTo(kJ.ex - 1.8, kJ.ey); cx.stroke();
+    /* punggung & dada */
+    cx.strokeStyle = colTop; cx.lineWidth = 9.6;
+    cx.beginPath(); cx.moveTo(hx, hy); cx.lineTo(Sx, Sy); cx.stroke();
+    /* kaki sisi dekat: paha menjepit tangki/jok, betis ke pijakan */
+    var kD = ikSendi(hx, hy, fx, fy, 13.5, 13.5, -1);
+    cx.strokeStyle = colBot; cx.lineWidth = 5.6;
+    cx.beginPath(); cx.moveTo(hx, hy); cx.lineTo(kD.x, kD.y); cx.lineTo(kD.ex, kD.ey); cx.stroke();
+    cx.strokeStyle = '#191b1e'; cx.lineWidth = 3.6;
+    cx.beginPath(); cx.moveTo(kD.ex - 0.8, kD.ey + 0.6); cx.lineTo(kD.ex + 3.4, kD.ey + 0.8); cx.stroke();
+    /* ponco hujan */
+    if (_jasHujanAktif) {
+      cx.fillStyle = 'rgba(16,185,129,.72)'; cx.beginPath();
+      cx.moveTo(Sx - 5, Sy + 1); cx.lineTo(Sx + 5, Sy - 1); cx.lineTo(hx + 8, hy + 4); cx.lineTo(hx - 8, hy + 2); cx.closePath(); cx.fill();
+    }
+    /* kepala + helm (menghadap depan, sedikit mendongak) */
+    cx.save(); cx.translate(Sx + Math.sin(lean) * 1.5, Sy - Math.cos(lean) * 1.5); cx.rotate(lean * 0.22); cx.scale(0.7, 0.7);
+    var hR = 12.6;
+    gambarKepalaPotret(1, -9, 9.0, gender || 'cewek', tp || {}, { tanpaLeher: true, pakaiHelm: true, usia: tp && tp.usia });
+    cx.fillStyle = helm; cx.strokeStyle = '#1e293b'; cx.lineWidth = 1.15;
+    cx.beginPath(); cx.arc(0, -13.5, hR, Math.PI * 0.92, Math.PI * 1.92);
+    cx.quadraticCurveTo(hR * 0.35, -17.5, -hR * 0.25, -15.5);
+    cx.quadraticCurveTo(-hR * 0.95, -11.5, -hR * 0.92, -5.0);
+    cx.closePath(); cx.fill(); cx.stroke();
+    cx.fillStyle = 'rgba(148,197,235,0.48)'; cx.fillRect(3.5, -16.5, 8.5, 3.0);
+    cx.restore();
+    /* lengan ke stang: bahu -> siku -> tangan di grip */
+    var bx0 = Sx - Math.cos(lean) * 0.6, by0 = Sy + Math.sin(lean) * 0.6 + 0.8;
+    var sk = ikSendi(bx0, by0, gxx, gyy, 9.2, 8.6, 1);
+    cx.strokeStyle = colTop; cx.lineWidth = 3.8;
+    cx.beginPath(); cx.moveTo(bx0, by0); cx.lineTo(sk.x, sk.y); cx.stroke();
+    cx.strokeStyle = lenganPanjang ? colTop : skinM; cx.lineWidth = 3.3;
+    cx.beginPath(); cx.moveTo(sk.x, sk.y); cx.lineTo(sk.ex, sk.ey); cx.stroke();
+    cx.fillStyle = skinM; cx.beginPath(); cx.arc(sk.ex, sk.ey, 2, 0, Math.PI * 2); cx.fill();
+    if (hp) {
+      var px = Sx + 7.5, py = Sy + 8, sk2 = ikSendi(bx0, by0, px, py, 9.2, 8.6, 1);
+      cx.strokeStyle = colTop; cx.lineWidth = 3.8;
+      cx.beginPath(); cx.moveTo(bx0, by0); cx.lineTo(sk2.x, sk2.y); cx.stroke();
+      cx.strokeStyle = lenganPanjang ? colTop : skinM; cx.lineWidth = 3.3;
+      cx.beginPath(); cx.moveTo(sk2.x, sk2.y); cx.lineTo(sk2.ex, sk2.ey); cx.stroke();
+      kotakBulat(sk2.ex - 1.2, sk2.ey - 5, 3.6, 6.4, 0.8, '#222'); kotak(sk2.ex - 0.6, sk2.ey - 4.3, 2.4, 4.6, '#7fd3e8');
+      cx.fillStyle = skinM; cx.beginPath(); cx.arc(sk2.ex, sk2.ey + 0.6, 1.8, 0, Math.PI * 2); cx.fill();
+    }
     cx.restore();
   }
   function orangMotorAsli(x, baju, helm, sopir, hp, nunduk, tp, gender, gaya) {
@@ -6234,6 +6306,10 @@
       : botW === 'none' ? skinM
       : botW === 'jeans' ? '#315b8e'
       : botW === 'pendek' ? (isBoyM ? '#475569' : '#4f7396') : '#3c4352';
+    if (sopir && _poseId && g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN.poseMotor) {
+      pengendaraAnatomi(g.KK_MOTOR_DESAIN.poseMotor(_poseId), colTop, colBot, skinM, helm, gender, tp, hp, topW !== 'kaos' && topW !== 'none');
+      return;
+    }
     /* Posisi kaki & warna celana mengikuti pilihan Lemari / Dasar */
     cx.strokeStyle = colBot; cx.lineWidth = 5.5; cx.lineCap = 'round'; cx.lineJoin = 'round';
     cx.beginPath();
