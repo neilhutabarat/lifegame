@@ -5397,7 +5397,10 @@
     var dx = W > 560 ? Math.round((W - 400) * 0.5) : 0;
     _geserRumahX = dx;
     cx.save(); cx.translate(dx, 0);
-    try { gambarInteriorHunianAsli(s, t); } finally { cx.restore(); }
+    /* lapisan penuh layar (gelap malam, mati lampu, tidur) ikut menutup strip kiri yang tergeser */
+    var fr = cx.fillRect;
+    if (dx) cx.fillRect = function (x, y, w, h) { if (x <= 0 && x + w >= W - 1) return fr.call(cx, x - dx, y, w + dx, h); return fr.call(cx, x, y, w, h); };
+    try { gambarInteriorHunianAsli(s, t); } finally { cx.fillRect = fr; cx.restore(); }
   }
   function gambarInteriorHunianAsli(s, t) {
     var m = s.menit % 1440;
