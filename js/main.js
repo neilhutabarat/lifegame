@@ -11220,6 +11220,7 @@
           : '') +
         (!FOKUS_GOJEK_GRAB_JAWA ? kartuAksi('app:karier', '💼', 'Karir & Kerja', 'Kantor & promosi', false) : '') +
         kartuAksi('cuciKendaraanAksi:1', '🚿', 'Cuci Kendaraan', (S.motor || S.mobil) ? 'Cuci steam motor/mobil' : 'Belum punya kendaraan', false) +
+        ((S.motor || S.mobil) ? kartuAksi('cuciSendiri:' + (S.motor ? 'motor' : 'mobil'), '🧽', S.motor ? 'Cuci Motor Sendiri' : 'Cuci Mobil Sendiri', 'Gratis · kotor ' + Math.ceil((S.motor ? S.motor.kotor : S.mobil.kotor) || 0) + '/10', ((S.motor ? S.motor.kotor : S.mobil.kotor) || 0) >= 3) : '') +
         (!diKos ? kartuAksi('bensinHud:1', '⛽', 'Isi BBM / SPBU', 'Isi bahan bakar', false) : '') +
       '</div>' +
       '<h3 class="subjudul" style="margin:6px 0 2px">🛁 Kebersihan & Kamar Mandi</h3>' +
@@ -11868,6 +11869,17 @@
       return toast(rrc || 'Gagal melakukan perawatan.', 2600);
     }
     if (nama === 'bukaStokRumah') return bukaStokKebutuhanRumahModal();
+    if (nama === 'cuciSendiri') {
+      var jnsCs = nilai === 'mobil' ? 'mobil' : 'motor';
+      var errCs = cekKendDiKotaIni(jnsCs);
+      if (errCs) return toast(errCs, 2400);
+      var rCs = HIDUP.cuciSendiri(S, jnsCs);
+      if (rCs && rCs.ok) {
+        if (SUARA) SUARA.bunyi('tap');
+        return mulaiAktAnim({ jenis: 'cucimotor', mobil: jnsCs === 'mobil', judul: jnsCs === 'mobil' ? '🧽 Cuci Mobil Sendiri' : '🧽 Cuci Motor Sendiri', sub: rCs.teks, menit: rCs.menit || 30, pesanAkhir: rCs.teks });
+      }
+      return toast(rCs || 'Gagal mencuci kendaraan.', 2400);
+    }
     if (nama === 'cuciKendaraanAksi') {
       var adaMtr = !!S.motor, adaMbl = !!S.mobil;
       if (!adaMtr && !adaMbl) return toast('Kamu belum memiliki motor atau mobil.', 2200);

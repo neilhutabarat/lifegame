@@ -271,3 +271,4 @@ P307. Riwayat HB tukar pasangan tercatat di 4 pihak; tukar pasangan juga untuk p
 P308. Gaji Pontianak–Tanjung Priok disesuaikan: kapal & nahkoda sama, Rp2.200.000 per trip (±Rp22 jt/bulan, ±10 trip).
 P309. Jadwal pelayaran bebas tiap rute (hari Senin–Minggu & jam 00.00–23.59); rute Pontianak–Tanjung Priok kini PP (tidak kembali ke Pontianak tiap pagi); trip dihitung di hari berangkat.
 P312. Pemain yang terjebak di mess Jakarta dipulangkan ke rumah di Ketapang (rute kembali Ketapang–Pontianak, bisa pilih rute Priok lagi dari menu Nahkoda).
+P313. Perbaikan layar macet pada simpanan mode driver (data usaha tidak lengkap membuat adegan error tiap frame); tambah Cuci Motor/Mobil Sendiri (gratis, kartu di menu Aksi, ada animasi); motor & karakter saat mangkal dan narik diperbesar (skala 1.7).

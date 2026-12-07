@@ -36,6 +36,8 @@
   function rp(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
   function siapkan(S, lokasi) {
     if (!S.usaha) S.usaha = { lokasi: lokasi || 'jalan', tier: 1, alat: {}, kwh: 0, padam: false, bangun: null, cabang: [], tunggakanSewa: 0, sewaTahunTempo: null };
+    /* P313: simpanan mode driver bisa punya S.usaha parsial ({berhentiSewa}) -> lengkapi, kalau tidak adegan macet (USAHA.punya/listrikNyala error tiap frame) */
+    var U0 = S.usaha; if (!U0.alat) U0.alat = {}; if (!U0.tier) U0.tier = 1; if (U0.lokasi == null) U0.lokasi = lokasi || 'jalan'; if (U0.kwh == null) U0.kwh = 0; if (U0.padam == null) U0.padam = false; if (U0.bangun === undefined) U0.bangun = null; if (!U0.cabang) U0.cabang = []; if (U0.tunggakanSewa == null) U0.tunggakanSewa = 0; if (U0.sewaTahunTempo === undefined) U0.sewaTahunTempo = null;
     S.menuSendiri = (S.menuSendiri || []).filter(function (c) {
       return c && c.resep && c.resep.every(function (r) {
         var b = M.BAHAN[r[0]];
@@ -59,7 +61,7 @@
     S.menuAktif[id] = !!aktif;
     return true;
   }
-  function tempat(S) { return TEMPAT[S.usaha.tier]; }
+  function tempat(S) { return TEMPAT[(S.usaha && S.usaha.tier) || 1] || TEMPAT[1]; }
   function faktorSewa(S, lokasi) { return (SEWA_KOTA[S.kota] || 1) * LOKASI[lokasi || S.usaha.lokasi].sewa; }
   function sewaBulan(S, tier) {
     var u = S.usaha;
@@ -135,7 +137,7 @@
     if (S.usaha.kwh < 25) S.usaha.kwh = 25;
     return true;
   }
-  function punya(S, id) { return !!S.usaha.alat[id]; }
+  function punya(S, id) { return !!(S && S.usaha && S.usaha.alat && S.usaha.alat[id]); }
   function listrikNyala(S) { return tempat(S).listrik === 'numpang' || (!S.usaha.padam && S.usaha.kwh > 0); }
   function bisaEspresso(S) { return punya(S, 'espresso1') && listrikNyala(S); }
   function bahanTersedia(S, id) { var b = M.BAHAN[id]; if (b.butuhAlat) return bisaEspresso(S); return true; }

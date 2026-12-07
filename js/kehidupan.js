@@ -357,6 +357,23 @@
     S.hariIni.bengkel = (S.hariIni.bengkel || 0) + biaya;
     return { ok: true, menit: 20, teks: '🔧 Ban ' + knd.nama + ' selesai ditambal (' + rp(biaya) + ', 20 mnt). Siap jalan lagi!' };
   }
+  /* P313: cuci motor/mobil sendiri (gratis, capek & lebih lama dari cuci steam; tanpa bonus rating besar) */
+  function cuciSendiri(S, jenis) {
+    siapkan(S);
+    var isCar = jenis === 'mobil';
+    var knd = isCar ? S.mobil : S.motor;
+    if (!knd) return isCar ? 'Belum punya mobil.' : 'Belum punya motor.';
+    if (S.ojek && S.ojek.trip) return 'Selesaikan order dulu sebelum mencuci kendaraan.';
+    if (S.diri && (S.diri.stamina || 0) < 15) return 'Stamina terlalu rendah untuk mencuci kendaraan. Istirahat dulu.';
+    var kotorSebelum = knd.kotor || 0;
+    if (kotorSebelum <= 0) return (knd.nama || (isCar ? 'Mobil' : 'Motor')) + ' masih bersih, belum perlu dicuci.';
+    if (S.diri) S.diri.stamina = Math.max(0, (S.diri.stamina || 0) - (isCar ? 10 : 6));
+    if (S.ojek) S.ojek.cuciSampai = Math.max(S.ojek.cuciSampai || 0, S.hari + 1);
+    knd.kotor = 0;
+    knd.jenisKotor = '';
+    return { ok: true, menit: isCar ? 50 : 30, teks: '🧽 ' + (knd.nama || (isCar ? 'Mobil' : 'Motor')) + ' selesai dicuci sendiri, gratis! Kotoran ' + Math.ceil(kotorSebelum) + '/10 bersih. Stamina berkurang ' + (isCar ? 10 : 6) + '%.' };
+  }
+
   function cuciSteam(S, jenis) {
     siapkan(S);
     var isTruk = jenis === 'truk';
@@ -1179,7 +1196,7 @@
     KERJA_SAMPINGAN: KERJA_SAMPINGAN, BISNIS_LIST: BISNIS_LIST,
     siapkan: siapkan, ubahStres: ubahStres, levelDidik: levelDidik, namaDidik: namaDidik, namaJurusan: namaJurusan, gajiEfektif: gajiEfektif,
     perpanjangSim: perpanjangSim, bayarTilang: bayarTilang, cekRaziaJalan: cekRaziaJalan,
-    gantiBanMerek: gantiBanMerek, tambalBan: tambalBan, cuciSteam: cuciSteam,
+    gantiBanMerek: gantiBanMerek, tambalBan: tambalBan, cuciSteam: cuciSteam, cuciSendiri: cuciSendiri,
     beliPakaian: beliPakaian, pakaiBaju: pakaiBaju, karismaFashion: karismaFashion, warnaBajuAktif: warnaBajuAktif, beliAksDriver: beliAksDriver,
     hargaInvest: hargaInvest, beliInvest: beliInvest, jualInvest: jualInvest, nilaiPortofolio: nilaiPortofolio,
     kuliahUpgrade: kuliahUpgrade, kuliahJurusan: kuliahJurusan, daftarKedinasan: daftarKedinasan, lanjutTahapDokter: lanjutTahapDokter, berhentiStudi: berhentiStudi,
