@@ -1395,11 +1395,9 @@
       '<button type="button" class="chip-tombol pilih" style="padding:7px 10px;font-weight:800" data-aksi="bukaSavePopup:1">💾 Slot Save (5)</button>' +
       '<button type="button" class="chip-tombol" style="padding:7px 10px;font-weight:800" data-ke-portal="1">🏠 Portal Utama</button>' +
       '<button type="button" class="chip-tombol pilih" style="padding:7px 10px;font-weight:800" data-aksi="bukaRedeem:1">🎁 Kode Redeem</button></div>' +
-      '<h3 class="subjudul">Tampilan, Panduan & Suara</h3>' +
+      '<h3 class="subjudul">Tampilan & Suara</h3>' +
       '<div class="atur-grid">' +
       '<div class="atur-baris"><div><b>⚡ Mode Performa</b><span>Adaptif hemat baterai</span></div><div><button type="button" class="chip-tombol' + (S.fpsMode !== '60' ? ' pilih' : '') + '" data-fps="toggle">' + (S.fpsMode === '60' ? '60Hz Tetap' : 'Adaptif Hemat') + '</button></div></div>' +
-      '<div class="atur-baris"><div><b>📖 Panduan</b><span>Tutorial dasar bermain</span></div><div><button type="button" class="chip-tombol" data-tut="0">Buka Tutorial</button></div></div>' +
-      '<div class="atur-baris"><div><b>🔄 Respawn</b><span>Pulang ke Kab. Ketapang</span></div><div><button type="button" class="chip-tombol pilih" data-aksi="respawnKetapang:1">Respawn</button></div></div>' +
       '<div class="atur-baris"><div><b>🎵 Lagu Tema</b><span>Suasana pagi-malam</span></div><div><button type="button" class="chip-tombol' + (mOn ? ' pilih' : '') + '" data-suara="musik">' + (mOn ? 'Nyala' : 'Mati') + '</button></div></div>' +
       '<div class="atur-baris"><div><b>🔊 Efek Suara</b><span>Mesin, notif & tombol</span></div><div><button type="button" class="chip-tombol' + (eOn ? ' pilih' : '') + '" data-suara="efek">' + (eOn ? 'Nyala' : 'Mati') + '</button></div></div>' +
       '</div>' +
@@ -13436,7 +13434,6 @@
       var selangFrame = 0;
       if (document.hidden) selangFrame = 250;
       else if (lembar) selangFrame = 30;
-      else if (S && S.fpsMode === '60') selangFrame = 8;
       if (selangFrame > 0 && (t - tPrev) < selangFrame) { requestAnimationFrame(putar); return; }
     }
     var dt = tPrev ? Math.min(250, Math.max(0, t - tPrev)) : 16; tPrev = t;
