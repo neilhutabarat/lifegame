@@ -83,11 +83,11 @@
     var mxK = (x0 + x1) * 0.5, myK = (y0 + y1) * 0.5;
     cx.save();
     if (!tanpaPortal) {
-      /* Celah portal pipih pink lembut & menyatu alami */
-      cx.fillStyle = 'rgba(244,114,162,0.45)';
-      cx.beginPath(); cx.ellipse(x1, y1, 1.9, tebal * 0.78, ang, 0, Math.PI * 2); cx.fill();
-      cx.fillStyle = 'rgba(219,88,136,0.68)';
-      cx.beginPath(); cx.ellipse(x1 + ux * 0.15, y1 + uy * 0.15, 1.35, tebal * 0.62, ang, 0, Math.PI * 2); cx.fill();
+      /* Portal mendam halus ke dalam tubuh cewek (bersih tanpa oretan) */
+      cx.fillStyle = 'rgba(162,72,96,0.42)';
+      cx.beginPath(); cx.ellipse(x1 + ux * 0.4, y1 + uy * 0.4, 1.8, tebal * 0.68, ang, 0, Math.PI * 2); cx.fill();
+      cx.fillStyle = 'rgba(110,42,68,0.58)';
+      cx.beginPath(); cx.ellipse(x1 + ux * 0.6, y1 + uy * 0.6, 1.1, tebal * 0.54, ang, 0, Math.PI * 2); cx.fill();
     }
     /* Batang kapsul tanpa ujung bulat di sisi masuk (lineCap='butt') sehingga tampak masuk ke dalam */
     cx.lineCap = 'butt';
@@ -151,29 +151,18 @@
     cx.beginPath(); cx.ellipse(x0 + ux * L * 0.42 + nx * (tebal * 0.28), y0 + uy * L * 0.42 + ny * (tebal * 0.28), 1.6, 0.7, ang, 0, Math.PI * 2); cx.fill();
     cx.beginPath(); cx.ellipse(x1 - ux * 0.8 - nx * (tebal * 0.32), y1 - uy * 0.8 - ny * (tebal * 0.32), 1.4, 0.65, ang, 0, Math.PI * 2); cx.fill();
     if (!tanpaPortal) {
-      /* Bagian dalam portal pink tertarik menyelimuti & menjepit batang kapsul di adegan live */
-      var lenJepit = Math.min(L * 0.48, tebal * 1.45);
-      if (lenJepit > 1.2) {
-        var xJepit = x1 - ux * lenJepit, yJepit = y1 - uy * lenJepit;
-        cx.fillStyle = 'rgba(244,114,168,0.68)';
-        cx.beginPath();
-        cx.moveTo(x1 + nx * (tebal * 0.56), y1 + ny * (tebal * 0.56));
-        cx.lineTo(xJepit + nx * (tebal * 0.46), yJepit + ny * (tebal * 0.46));
-        cx.lineTo(xJepit - nx * (tebal * 0.46), yJepit - ny * (tebal * 0.46));
-        cx.lineTo(x1 - nx * (tebal * 0.56), y1 - ny * (tebal * 0.56));
-        cx.closePath(); cx.fill();
-        cx.fillStyle = 'rgba(249,168,212,0.88)';
-        cx.beginPath(); cx.ellipse(xJepit, yJepit, Math.max(0.8, tebal * 0.20), tebal * 0.50, ang, 0, Math.PI * 2); cx.fill();
+      /* Tampakkan sedikit kulit pink saat ditarik keluar; saat mendorong masuk, masuk kembali ke tubuh cewek */
+      var keluarL = Math.max(0, L - tebal * 1.35);
+      if (keluarL > 0.6) {
+        var lenTipis = Math.min(1.6, keluarL * 0.28);
+        cx.fillStyle = 'rgba(244,114,168,0.62)';
+        cx.beginPath(); cx.ellipse(x1 - ux * (lenTipis * 0.5), y1 - uy * (lenTipis * 0.5), lenTipis, tebal * 0.52, ang, 0, Math.PI * 2); cx.fill();
       }
-      /* Lipatan bibir portal pipih pink lembut menutup ujung agar masuk mulus */
+      /* Kulit tubuh cewek menutup halus sisi masuk sehingga portal tampak mendam ke dalam */
       cx.fillStyle = klTujuan || kl;
       cx.beginPath();
-      cx.ellipse(x1 + ux * 1.5, y1 + uy * 1.5, 1.75, tebal * 0.72, ang, -Math.PI * 0.58, Math.PI * 0.58);
+      cx.ellipse(x1 + ux * 1.4, y1 + uy * 1.4, 1.65, tebal * 0.68, ang, -Math.PI * 0.56, Math.PI * 0.56);
       cx.fill();
-      cx.strokeStyle = 'rgba(219,88,136,0.58)'; cx.lineWidth = 1.15;
-      cx.beginPath();
-      cx.ellipse(x1 + ux * 0.15, y1 + uy * 0.15, 1.45, tebal * 0.62, ang, Math.PI * 0.52, Math.PI * 1.48);
-      cx.stroke();
     }
     cx.restore();
   }
@@ -264,50 +253,25 @@
     cx.quadraticCurveTo(xPriaL + 15 * sc, yPriaL - 13 * sc, xPriaL + 24 * sc, yPriaL - 18 * sc);
     cx.stroke();
 
-    /* 3. Portal cewek tertanam kokoh di dalam daging panggul (tidak pernah mengambang/terlihat mau lepas) */
-    cx.fillStyle = 'rgba(244,114,162,0.44)';
+    /* 3. Portal mendam halus ke dalam tubuh cewek (tanpa oretan menonjol) */
+    cx.fillStyle = 'rgba(155,70,88,0.34)';
     cx.beginPath();
-    cx.ellipse(xPortalL - 0.5 * sc, yPortalL, 3.2 * sc, bukaR + 3.2 * sc, 0, 0, Math.PI * 2);
+    cx.ellipse(xPortalL - 0.6 * sc, yPortalL, 2.4 * sc, bukaR + 1.8 * sc, 0, 0, Math.PI * 2);
     cx.fill();
-
-    /* Bibir dalam pink lembut menyatu rapat */
-    cx.fillStyle = 'rgba(244,114,168,0.84)';
-    cx.beginPath();
-    cx.ellipse(xPortalL - 0.2 * sc, yPortalL, 2.4 * sc, bukaR + 1.4 * sc, 0, 0, Math.PI * 2);
-    cx.fill();
-
-    /* Rongga dalam pink tua lembut */
-    cx.fillStyle = 'rgba(190,68,118,0.88)';
-    cx.beginPath(); cx.ellipse(xPortalL, yPortalL, 1.8 * sc, bukaR * 0.94, 0, 0, Math.PI * 2); cx.fill();
+    cx.fillStyle = 'rgba(180,68,112,0.74)';
+    cx.beginPath(); cx.ellipse(xPortalL - 0.2 * sc, yPortalL, 1.6 * sc, bukaR * 0.94, 0, 0, Math.PI * 2); cx.fill();
 
     /* 4. Kapsul sangat besar & padat masuk sampai mentok */
     _hbKapsulMasuk(cx, xPriaL, yPriaL, xPortalL, yPortalL, klPria, klCewek, tebalK);
 
-    /* Saat ditarik keluar, kulit pink dalam ikut tertarik menyelimuti hingga setengah batang kapsul */
-    var lenK = Math.max(0, xPriaL - xPortalL);
+    /* Tampakkan sedikit kulit pink saat ditarik keluar; saat mendorong masuk, kembali masuk ke tubuh cewek */
     var pTarik = Math.max(0, 1 - masukDalam);
-    if (pTarik > 0.08 && lenK > 1.2 * sc) {
-      var xSelimut = xPortalL + lenK * (0.16 + 0.38 * pTarik);
-      var yMidS = (yPortalL + yPriaL) * 0.5;
-      cx.fillStyle = 'rgba(244,114,168,0.64)';
+    if (pTarik > 0.35) {
+      var tarikTipis = (pTarik - 0.35) * 2.2 * sc;
+      cx.fillStyle = 'rgba(244,114,168,0.68)';
       cx.beginPath();
-      cx.moveTo(xPortalL - 0.8 * sc, yPortalL - bukaR * 0.96);
-      cx.quadraticCurveTo((xPortalL + xSelimut) * 0.55, yMidS - bukaR * 0.92, xSelimut, yMidS - bukaR * 0.72);
-      cx.quadraticCurveTo(xSelimut + 1.6 * sc, yMidS, xSelimut, yMidS + bukaR * 0.72);
-      cx.quadraticCurveTo((xPortalL + xSelimut) * 0.55, yMidS + bukaR * 0.92, xPortalL - 0.8 * sc, yPortalL + bukaR * 0.96);
-      cx.closePath(); cx.fill();
-      /* Lipatan tepi pink lembut atas-bawah memeluk rapat kapsul */
-      cx.fillStyle = 'rgba(249,168,212,0.88)';
-      cx.beginPath();
-      cx.moveTo(xPortalL - 0.6 * sc, yPortalL - bukaR * 1.02);
-      cx.quadraticCurveTo((xPortalL + xSelimut) * 0.55, yMidS - bukaR * 0.98, xSelimut + 0.6 * sc, yMidS - bukaR * 0.78);
-      cx.quadraticCurveTo(xSelimut - 0.5 * sc, yMidS - bukaR * 0.64, xPortalL - 0.6 * sc, yPortalL - bukaR * 0.74);
-      cx.closePath(); cx.fill();
-      cx.beginPath();
-      cx.moveTo(xPortalL - 0.6 * sc, yPortalL + bukaR * 1.02);
-      cx.quadraticCurveTo((xPortalL + xSelimut) * 0.55, yMidS + bukaR * 0.98, xSelimut + 0.6 * sc, yMidS + bukaR * 0.78);
-      cx.quadraticCurveTo(xSelimut - 0.5 * sc, yMidS + bukaR * 0.64, xPortalL - 0.6 * sc, yPortalL + bukaR * 0.74);
-      cx.closePath(); cx.fill();
+      cx.ellipse(xPortalL + tarikTipis * 0.45, yPortalL, 1.2 * sc + tarikTipis * 0.5, bukaR * 0.96, 0, 0, Math.PI * 2);
+      cx.fill();
     }
 
     /* Benang lendir elastis menempel di bibir portal & batang kapsul */
