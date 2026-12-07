@@ -862,9 +862,15 @@
   function turunAktif(o) { return !!(o && o.turun && (Date.now() - o.turun.mulai) < TURUN_MS); }
   /* P430: balik ke pangkalan — putar arah dulu (pelan), lalu melaju, dan melambat halus menjelang pangkalan */
   var PUTAR_MS = 6000, REM_KM = 0.6; /* P431: menepi, tunggu lajur lawan kosong, putar, lalu menambah kecepatan */
-  function faktorBalik(b) {
+  function faktorBalik(b, o) {
     var uP = b.mulaiMs ? Math.min(1, (Date.now() - b.mulaiMs) / PUTAR_MS) : 0;
     var fPutar = uP < 1 ? Math.max(0.05, uP * uP) : 1;
+    /* P487: ikuti animasi di layar — jarak hampir tidak berkurang sampai putar balik selesai, lalu bertambah cepat bertahap.
+       Bila adegan jalan tidak sedang tampil (tanda tidak pernah dibuat), pakai waktu tetap seperti sebelumnya (maks 15 dtk). */
+    var pb = g.__putarBalik, kunci = ((o && o.pangkalan && o.pangkalan.wk) ? o.pangkalan.wk.nama : 'Pangkalan') + '|' + b.km;
+    if (pb && pb.key === kunci && b.mulaiMs && Date.now() - b.mulaiMs < 15000) {
+      fPutar = pb.selesai ? Math.max(0.05, Math.min(1, Math.pow((Date.now() - pb.selesai) / 2200, 2))) : 0.01;
+    }
     var sisa = Math.max(0, b.km - b.kmSelesai), fRem = Math.max(0.18, Math.min(1, sisa / REM_KM));
     return Math.min(fPutar, fRem);
   }
@@ -873,7 +879,7 @@
     if (turunAktif(o)) return []; /* P423: tunggu penumpang turun / pesanan diserahkan dulu */
     if (S.aktAnim && S.aktAnim.jenis === 'spbu') return [];
     if (!b.mulaiMs) b.mulaiMs = Date.now();
-    var v = kecepatan(S), step = Math.max(0, (v.kmh || 30) * dMenit / 60) * faktorBalik(b);
+    var v = kecepatan(S), step = Math.max(0, (v.kmh || 30) * dMenit / 60) * faktorBalik(b, o);
     step = Math.min(step, b.km - b.kmSelesai);
     var isCar = isR4(o.mode);
     if (isCar && S.mobil) {
@@ -1036,7 +1042,7 @@
         status: 'balik', mode: o.mode || 'motor', jenis: null, x: null,
         kemajuan: Math.min(1, bl.kmSelesai / Math.max(0.1, bl.km)),
         sisaKm: Math.round(Math.max(0, bl.km - bl.kmSelesai) * 10) / 10, totalKm: bl.km,
-        kmh: Math.round(vb.kmh * faktorBalik(bl) * 10) / 10, gigi: vb.gigi, medan: mdb, sisaKmTepat: Math.max(0, bl.km - bl.kmSelesai), mulaiMs: bl.mulaiMs || 0, putarMs: PUTAR_MS,
+        kmh: Math.round(vb.kmh * faktorBalik(bl, o) * 10) / 10, gigi: vb.gigi, medan: mdb, sisaKmTepat: Math.max(0, bl.km - bl.kmSelesai), mulaiMs: bl.mulaiMs || 0, putarMs: PUTAR_MS,
         kondisi: mdb === 'tanah' ? 'tanah' : mdb === 'rusak' ? 'rusak' : (mdb === 'bergelombang' || mdb === 'perbukitan') ? 'bergelombang' : 'mulus',
         ikonKondisi: vb.ikon, namaKondisi: vb.namaKondisi, lokSekarang: lokasiLive(S), /* P430: posisi bergerak menuju pangkalan */
         tujuanLabel: o.pangkalan ? o.pangkalan.wk.nama : 'Pangkalan',
