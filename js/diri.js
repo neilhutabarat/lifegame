@@ -5221,7 +5221,7 @@
       if (kl.sakit && nBaru >= kl.sakit.sampai) {
         kabar.push(kl.nama + ' sudah sembuh dari ' + kl.sakit.nama + '.');
         kl.sakit = null;
-      } else if (!kl.sakit && Math.random() < (S.dunia && S.dunia.cuaca ? 0.035 : 0.012)) {
+      } else if (!kl.sakit && Math.random() < (S.dunia && S.dunia.cuaca ? 0.035 : 0.012) * (kl.peran === 'anak' && g.KK_REAL && g.KK_REAL.imunTelat && g.KK_REAL.imunTelat(S, kl) ? 2.2 : 1)) {
         var pkK = (N.penyakit || [])[Math.floor(Math.random() * 3)] || { id: 'flu', nama: 'Flu & batuk', berat: false };
         kl.sakit = { id: pkK.id, nama: pkK.nama, berat: false, sampai: nBaru + 3 };
         kl.lokasi = 'rumah';

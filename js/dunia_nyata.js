@@ -1219,6 +1219,62 @@
     return { ok: true, teks: '🚛 ' + t.nama + ' (' + rp(h) + ') mengisi ' + (R.pdam.torenL ? 'toren' : 'bak') + ' rumah. Isi sekarang ' + Math.round(R.pdam.isi) + ' / ' + kap + ' L.' };
   }
 
+  /* ---------- Imunisasi Anak (P473) ---------- */
+  /* Jadwal ringkas program imunisasi dasar Indonesia. Posyandu/puskesmas gratis (antre, ±90 menit); dokter anak berbayar (harga 2020, naik per tahun, ±40 menit). */
+  var JADWAL_IMUN = [
+    { id: 'hb0', bln: 0, nama: 'HB-0 (Hepatitis B)', harga: 150000 },
+    { id: 'bcg', bln: 1, nama: 'BCG + Polio 1', harga: 200000 },
+    { id: 'dpt1', bln: 2, nama: 'DPT-HB-Hib 1 + Polio 2', harga: 350000 },
+    { id: 'dpt2', bln: 3, nama: 'DPT-HB-Hib 2 + Polio 3', harga: 350000 },
+    { id: 'dpt3', bln: 4, nama: 'DPT-HB-Hib 3 + Polio 4 + IPV', harga: 450000 },
+    { id: 'mr1', bln: 9, nama: 'Campak / MR', harga: 250000 },
+    { id: 'dptb', bln: 18, nama: 'Booster DPT-HB-Hib + MR', harga: 450000 }
+  ];
+  function usiaBlnAnak(S, kl) {
+    if (!kl || !kl.tglLahir) return null;
+    var p = String(kl.tglLahir).split('-');
+    if (p.length !== 3) return null;
+    return Math.max(0, Math.floor(((S.hari || 0) - KAL.dn(+p[0], +p[1], +p[2])) / 30.4));
+  }
+  function infoImun(S, kl) {
+    var bln = usiaBlnAnak(S, kl); if (bln == null) return null;
+    var dapat = kl.imun || [];
+    var jatuh = JADWAL_IMUN.filter(function (j) { return bln >= j.bln && dapat.indexOf(j.id) < 0; });
+    var next = JADWAL_IMUN.filter(function (j) { return dapat.indexOf(j.id) < 0; })[0] || null;
+    return { bln: bln, sudah: dapat.length, total: JADWAL_IMUN.length, jatuh: jatuh, next: next, lengkap: dapat.length >= JADWAL_IMUN.length };
+  }
+  function imunTelat(S, kl) { var i = infoImun(S, kl); return !!(i && i.bln <= 60 && i.jatuh.length >= 2); }
+  function imunisasiAnak(S, klId, tempat) {
+    var R = siapkan(S), kl = (S.keluarga || []).filter(function (x) { return x.id === klId; })[0];
+    if (!kl) return 'Anak tidak ditemukan.';
+    var i = infoImun(S, kl);
+    if (!i || !i.jatuh.length) return 'Belum ada imunisasi yang jatuh tempo untuk ' + kl.nama + '.';
+    if (kl.sakit) return kl.nama + ' sedang sakit. Imunisasi ditunda sampai sembuh.';
+    var j = i.jatuh[0], bayar = 0, menit = 90;
+    if (tempat === 'dokter') {
+      bayar = g.KK_HARGA ? g.KK_HARGA(S, j.harga) : j.harga; menit = 40;
+      var by = g.KK_UANG.bayarPilihan(S, bayar, 'Imunisasi ' + kl.nama + ': ' + j.nama, S._metodeBayar || 'bank');
+      if (by !== true) return by;
+    }
+    kl.imun = (kl.imun || []).concat([j.id]);
+    kl.bahagia = Math.max(0, Math.min(100, (kl.bahagia || 80) - 3));
+    /* demam ringan pasca imunisasi (KIPI) kadang terjadi */
+    var demam = Math.random() < 0.3;
+    if (demam) kl.sakit = { id: 'demam_imun', nama: 'Demam ringan pasca imunisasi', berat: false, sampai: (S.hari || 0) + 2 };
+    return { ok: true, menit: menit, teks: '💉 ' + kl.nama + ' mendapat ' + j.nama + (tempat === 'dokter' ? ' di dokter anak (' + rp(bayar) + ').' : ' di posyandu (gratis, antre ±90 menit), sekalian ditimbang dan dapat vitamin.') + (demam ? ' Demam ringan 2 hari, beri kompres.' : '') + ' Lengkap ' + kl.imun.length + '/' + JADWAL_IMUN.length + '.' };
+  }
+  function tickImun(S, nBaru, kabar) {
+    (S.keluarga || []).forEach(function (kl) {
+      if (!kl || kl.peran !== 'anak') return;
+      var i = infoImun(S, kl); if (!i || !i.jatuh.length) return;
+      var j = i.jatuh[0], sejak = (kl.imunIngat == null ? -99 : kl.imunIngat);
+      if (nBaru - sejak >= (i.jatuh.length >= 2 ? 10 : 20)) {
+        kl.imunIngat = nBaru;
+        kabar.push('💉 Jadwal imunisasi ' + kl.nama + ': ' + j.nama + (i.jatuh.length >= 2 ? ' (sudah ' + i.jatuh.length + ' dosis tertunda, rawan sakit)' : '') + '. Bawa ke posyandu (gratis) atau dokter anak di menu Keluarga.');
+      }
+    });
+  }
+
   /* ---------- 18. Aplikasi Dating Modern (Swipe Kanan/Kiri + First Date) ---------- */
   var BIO_DATING = [
     'Suka kopi susu & jalan sore naik motor 🛵',
@@ -1550,6 +1606,9 @@
       if (P.isi <= 0) kabar.push('🚰 Air di rumah HABIS dan PDAM masih mati. Beli air tangki agar bisa mandi.');
     }
 
+    /* 4b. Pengingat imunisasi anak (P473) */
+    tickImun(S, nBaru, kabar);
+
     /* 5. Utang teman: permintaan baru + jatuh tempo (P471) */
     tickUtangTeman(S, R, nBaru, kabar);
     buatPermintaanUtang(S, R, nBaru, kabar);
@@ -1648,7 +1707,7 @@
     LUAR_NEGERI_LIST: LUAR_NEGERI_LIST, buatPaspor: buatPaspor, tripLuarNegeri: tripLuarNegeri,
     infoEventBudaya: infoEventBudaya, faktorEventBudaya: faktorEventBudaya, lomba17Agustus: lomba17Agustus,
     DAYA_PLN: DAYA_PLN, infoDayaPln: infoDayaPln, tambahDayaPln: tambahDayaPln,
-    pasangTorenSumur: pasangTorenSumur, beliAirTangki: beliAirTangki, pasangSumurBor: pasangSumurBor, TOREN_LIST: TOREN_LIST, SUMUR_BOR: SUMUR_BOR, AIR_TANGKI: AIR_TANGKI, hargaAir: hargaAir, infoAir: infoAir, pakaiAir: pakaiAir, kosAir: kosAir,
+    pasangTorenSumur: pasangTorenSumur, beliAirTangki: beliAirTangki, pasangSumurBor: pasangSumurBor, JADWAL_IMUN: JADWAL_IMUN, infoImun: infoImun, imunTelat: imunTelat, imunisasiAnak: imunisasiAnak, TOREN_LIST: TOREN_LIST, SUMUR_BOR: SUMUR_BOR, AIR_TANGKI: AIR_TANGKI, hargaAir: hargaAir, infoAir: infoAir, pakaiAir: pakaiAir, kosAir: kosAir,
     daftarDating: daftarDating, infoDating: infoDating, langgananDatingPlus: langgananDatingPlus, swipeDating: swipeDating, karismaTotal: karismaTotal,
     MEWAH_LIST: MEWAH_LIST, beliMewah: beliMewah, pakaiMewah: pakaiMewah, jualMewah: jualMewah,
     infoBmi: infoBmi, catatMakan: catatMakan, olahragaJalanKaki: olahragaJalanKaki,
