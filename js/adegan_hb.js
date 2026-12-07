@@ -269,18 +269,30 @@
     /* 4. Kapsul sangat besar & padat masuk sampai mentok */
     _hbKapsulMasuk(cx, xPriaL, yPriaL, xPortalL, yPortalL, klPria, klCewek, tebalK);
 
-    /* Saat ditarik keluar, lipatan mukosa pink menyatu dari tepi portal ikut tertarik sedikit menyelimuti pangkal kapsul */
-    if (tarikKeluar > 0.25 * sc) {
-      cx.fillStyle = 'rgba(249,168,212,0.84)';
+    /* Saat ditarik keluar, kulit pink dalam ikut tertarik menyelimuti hingga setengah batang kapsul */
+    var lenK = Math.max(0, xPriaL - xPortalL);
+    var pTarik = Math.max(0, 1 - masukDalam);
+    if (pTarik > 0.08 && lenK > 1.2 * sc) {
+      var xSelimut = xPortalL + lenK * (0.16 + 0.38 * pTarik);
+      var yMidS = (yPortalL + yPriaL) * 0.5;
+      cx.fillStyle = 'rgba(244,114,168,0.64)';
       cx.beginPath();
-      cx.moveTo(xPortalL - 0.5 * sc, yPortalL - bukaR * 0.96);
-      cx.quadraticCurveTo(xPortalL + tarikKeluar * 0.95, yPortalL - bukaR * 0.85, xPortalL + tarikKeluar * 0.55, yPortalL - bukaR * 0.58);
-      cx.lineTo(xPortalL - 0.5 * sc, yPortalL - bukaR * 0.62);
+      cx.moveTo(xPortalL - 0.8 * sc, yPortalL - bukaR * 0.96);
+      cx.quadraticCurveTo((xPortalL + xSelimut) * 0.55, yMidS - bukaR * 0.92, xSelimut, yMidS - bukaR * 0.72);
+      cx.quadraticCurveTo(xSelimut + 1.6 * sc, yMidS, xSelimut, yMidS + bukaR * 0.72);
+      cx.quadraticCurveTo((xPortalL + xSelimut) * 0.55, yMidS + bukaR * 0.92, xPortalL - 0.8 * sc, yPortalL + bukaR * 0.96);
+      cx.closePath(); cx.fill();
+      /* Lipatan tepi pink lembut atas-bawah memeluk rapat kapsul */
+      cx.fillStyle = 'rgba(249,168,212,0.88)';
+      cx.beginPath();
+      cx.moveTo(xPortalL - 0.6 * sc, yPortalL - bukaR * 1.02);
+      cx.quadraticCurveTo((xPortalL + xSelimut) * 0.55, yMidS - bukaR * 0.98, xSelimut + 0.6 * sc, yMidS - bukaR * 0.78);
+      cx.quadraticCurveTo(xSelimut - 0.5 * sc, yMidS - bukaR * 0.64, xPortalL - 0.6 * sc, yPortalL - bukaR * 0.74);
       cx.closePath(); cx.fill();
       cx.beginPath();
-      cx.moveTo(xPortalL - 0.5 * sc, yPortalL + bukaR * 0.96);
-      cx.quadraticCurveTo(xPortalL + tarikKeluar * 0.95, yPortalL + bukaR * 0.85, xPortalL + tarikKeluar * 0.55, yPortalL + bukaR * 0.58);
-      cx.lineTo(xPortalL - 0.5 * sc, yPortalL + bukaR * 0.62);
+      cx.moveTo(xPortalL - 0.6 * sc, yPortalL + bukaR * 1.02);
+      cx.quadraticCurveTo((xPortalL + xSelimut) * 0.55, yMidS + bukaR * 0.98, xSelimut + 0.6 * sc, yMidS + bukaR * 0.78);
+      cx.quadraticCurveTo(xSelimut - 0.5 * sc, yMidS + bukaR * 0.64, xPortalL - 0.6 * sc, yPortalL + bukaR * 0.74);
       cx.closePath(); cx.fill();
     }
 
