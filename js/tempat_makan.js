@@ -13,12 +13,12 @@
         { id: 'kopi', nama: 'Kopi hitam', h: 4000, ky: 0, mn: 20, st: 12, minum: true },
         { id: 'kopisusu', nama: 'Kopi susu', h: 6000, ky: 3, mn: 22, st: 14, minum: true },
         { id: 'tehpanas', nama: 'Teh manis panas', h: 3000, ky: 2, mn: 25, st: 4, minum: true },
-        { id: 'esteh', nama: 'Es teh manis', h: 4000, ky: 3, mn: 35, st: 3, minum: true },
+        { id: 'esteh', nama: 'Es teh manis', h: 4000, ky: 3, mn: 100, st: 3, minum: true },
         { id: 'gorengan', nama: 'Gorengan 5 biji', h: 5000, ky: 18, mn: 0, st: 0, lemak: true },
         { id: 'mierebus', nama: 'Indomie rebus + telur', h: 10000, ky: 45, mn: 15, st: 2, lemak: true },
         { id: 'miegoreng', nama: 'Indomie goreng + telur', h: 10000, ky: 48, mn: 0, st: 2, lemak: true },
         { id: 'rotibakar', nama: 'Roti bakar coklat keju', h: 12000, ky: 30, mn: 0, st: 0 },
-        { id: 'air', nama: 'Air mineral 600 ml', h: 4000, ky: 0, mn: 35, st: 0, minum: true }
+        { id: 'air', nama: 'Air mineral 600 ml', h: 4000, ky: 0, mn: 100, st: 0, minum: true }
       ] },
     { id: 'coffeeshop', nama: 'Coffee Shop', ikon: '🧋', jam: [10, 22], km: [0.6, 2.8], colokan: true, ket: 'AC, WiFi & kopi kekinian',
       menu: [
@@ -27,7 +27,7 @@
         { id: 'latte', nama: 'Caffe latte', h: 28000, ky: 5, mn: 28, st: 22, minum: true },
         { id: 'matcha', nama: 'Matcha latte', h: 30000, ky: 8, mn: 30, st: 8, minum: true },
         { id: 'croissant', nama: 'Croissant butter', h: 25000, ky: 25, mn: 0, st: 0 },
-        { id: 'air', nama: 'Air mineral', h: 8000, ky: 0, mn: 35, st: 0, minum: true }
+        { id: 'air', nama: 'Air mineral', h: 8000, ky: 0, mn: 100, st: 0, minum: true }
       ] },
     { id: 'nasgor', nama: 'Nasi Goreng', ikon: '🍳', jam: [17, 1], km: [0.4, 2.2], ket: 'Nasi goreng, mie & mie tiau (sore–malam)',
       menu: [
@@ -38,7 +38,7 @@
         { id: 'mietiau', nama: 'Mie tiau goreng', h: 17000, ky: 75, mn: 5, st: 3, lemak: true },
         { id: 'kwetiaurebus', nama: 'Kwetiau rebus', h: 17000, ky: 68, mn: 18, st: 3, lemak: true },
         { id: 'capcay', nama: 'Capcay kuah', h: 18000, ky: 55, mn: 15, st: 2, sehat: true },
-        { id: 'esteh', nama: 'Es teh manis', h: 4000, ky: 3, mn: 35, st: 3, minum: true }
+        { id: 'esteh', nama: 'Es teh manis', h: 4000, ky: 3, mn: 100, st: 3, minum: true }
       ] },
     { id: 'bakso', nama: 'Bakso & Mie Ayam', ikon: '🍜', jam: [10, 21], km: [0.4, 2.4], ket: 'Bakso urat & mie ayam',
       menu: [
@@ -47,7 +47,7 @@
         { id: 'mieayam', nama: 'Mie ayam', h: 12000, ky: 58, mn: 8, st: 2, lemak: true },
         { id: 'mieayambakso', nama: 'Mie ayam bakso', h: 17000, ky: 72, mn: 12, st: 2, lemak: true },
         { id: 'esjeruk', nama: 'Es jeruk', h: 5000, ky: 3, mn: 38, st: 3, minum: true },
-        { id: 'esteh', nama: 'Es teh manis', h: 4000, ky: 3, mn: 35, st: 3, minum: true }
+        { id: 'esteh', nama: 'Es teh manis', h: 4000, ky: 3, mn: 100, st: 3, minum: true }
       ] },
     { id: 'padang', nama: 'Rumah Makan Padang', ikon: '🍛', jam: [7, 22], km: [0.8, 3.2], sahur: true, ket: 'Enak, porsi kenyang, harga paling mahal',
       menu: [
@@ -57,7 +57,7 @@
         { id: 'kikil', nama: 'Nasi gulai kikil', h: 22000, ky: 78, mn: 8, st: 3, lemak: true },
         { id: 'ayambakar', nama: 'Nasi ayam bakar', h: 25000, ky: 82, mn: 5, st: 4 },
         { id: 'tehtelur', nama: 'Teh telur', h: 12000, ky: 10, mn: 20, st: 12, minum: true },
-        { id: 'esteh', nama: 'Es teh manis', h: 6000, ky: 3, mn: 35, st: 3, minum: true }
+        { id: 'esteh', nama: 'Es teh manis', h: 6000, ky: 3, mn: 100, st: 3, minum: true }
       ] },
     { id: 'warteg', nama: 'Warteg', ikon: '🍚', jam: null, km: [0.3, 1.8], rokok: 'warung', sahur: true, ket: 'Paling hemat, buka 24 jam',
       menu: [
@@ -66,7 +66,7 @@
         { id: 'nasitongkol', nama: 'Nasi ikan tongkol + sayur', h: 14000, ky: 70, mn: 8, st: 3, sehat: true },
         { id: 'nasiayam', nama: 'Nasi ayam goreng + sayur', h: 16000, ky: 75, mn: 8, st: 3, lemak: true },
         { id: 'tehpanas', nama: 'Teh manis panas', h: 3000, ky: 2, mn: 25, st: 4, minum: true },
-        { id: 'esteh', nama: 'Es teh manis', h: 4000, ky: 3, mn: 35, st: 3, minum: true }
+        { id: 'esteh', nama: 'Es teh manis', h: 4000, ky: 3, mn: 100, st: 3, minum: true }
       ] },
     { id: 'soto', nama: 'Warung Soto', ikon: '🥣', jam: [6, 15], km: [0.5, 2.4], ket: 'Sarapan hangat (pagi–siang)',
       menu: [
@@ -74,14 +74,14 @@
         { id: 'sotodaging', nama: 'Soto daging + nasi', h: 22000, ky: 76, mn: 22, st: 3 },
         { id: 'sotobetawi', nama: 'Soto betawi + nasi', h: 25000, ky: 80, mn: 20, st: 3, lemak: true },
         { id: 'kerupuk', nama: 'Kerupuk', h: 2000, ky: 5, mn: 0, st: 0 },
-        { id: 'esteh', nama: 'Es teh manis', h: 4000, ky: 3, mn: 35, st: 3, minum: true }
+        { id: 'esteh', nama: 'Es teh manis', h: 4000, ky: 3, mn: 100, st: 3, minum: true }
       ] },
     { id: 'sate', nama: 'Warung Sate', ikon: '🍢', jam: [16, 23], km: [0.6, 2.8], ket: 'Sate ayam & kambing (sore–malam)',
       menu: [
         { id: 'sateayam', nama: 'Sate ayam 10 tusuk + lontong', h: 22000, ky: 76, mn: 5, st: 3, lemak: true },
         { id: 'satepadang', nama: 'Sate padang + ketupat', h: 20000, ky: 72, mn: 8, st: 3, lemak: true },
         { id: 'satekambing', nama: 'Sate kambing 10 tusuk + nasi', h: 35000, ky: 80, mn: 5, st: 4, lemak: true },
-        { id: 'esteh', nama: 'Es teh manis', h: 4000, ky: 3, mn: 35, st: 3, minum: true }
+        { id: 'esteh', nama: 'Es teh manis', h: 4000, ky: 3, mn: 100, st: 3, minum: true }
       ] },
     { id: 'geprek', nama: 'Ayam Geprek', ikon: '🍗', jam: [10, 22], km: [0.5, 2.6], ket: 'Ayam geprek sambal pedas',
       menu: [
@@ -89,13 +89,13 @@
         { id: 'geprekkeju', nama: 'Geprek keju + nasi', h: 20000, ky: 78, mn: 5, st: 3, lemak: true },
         { id: 'geprekmozza', nama: 'Geprek mozzarella + nasi', h: 25000, ky: 80, mn: 5, st: 3, lemak: true },
         { id: 'esjeruk', nama: 'Es jeruk', h: 5000, ky: 3, mn: 38, st: 3, minum: true },
-        { id: 'esteh', nama: 'Es teh manis', h: 4000, ky: 3, mn: 35, st: 3, minum: true }
+        { id: 'esteh', nama: 'Es teh manis', h: 4000, ky: 3, mn: 100, st: 3, minum: true }
       ] },
     { id: 'khas', nama: 'Kuliner Khas', ikon: '🍲', jam: [9, 21], km: [1.0, 3.8], ket: 'Masakan khas daerah setempat', menu: null },
     { id: 'minimarket', nama: 'Minimarket', ikon: '🏪', jam: null, km: [0.2, 1.2], colokan: true, rokok: 'minimarket', ket: 'Minuman dingin, roti & rokok (24 jam)',
       menu: [
-        { id: 'air', nama: 'Air mineral 600 ml', h: 3500, ky: 0, mn: 35, st: 0, minum: true },
-        { id: 'tehbotol', nama: 'Teh botol dingin', h: 5000, ky: 4, mn: 32, st: 4, minum: true },
+        { id: 'air', nama: 'Air mineral 600 ml', h: 3500, ky: 0, mn: 100, st: 0, minum: true },
+        { id: 'tehbotol', nama: 'Teh botol dingin', h: 5000, ky: 4, mn: 100, st: 4, minum: true },
         { id: 'kopibotol', nama: 'Kopi susu botol dingin', h: 8000, ky: 5, mn: 28, st: 22, minum: true },
         { id: 'energi', nama: 'Minuman berenergi', h: 7000, ky: 0, mn: 25, st: 30, minum: true },
         { id: 'susukotak', nama: 'Susu kotak 250 ml', h: 6000, ky: 8, mn: 20, st: 3, minum: true, sehat: true },

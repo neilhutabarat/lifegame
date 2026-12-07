@@ -942,18 +942,30 @@
     var stresNow = (S.stres != null ? S.stres : (S.hidup && S.hidup.stres) || 0);
     var burnoutNow = !!(S.eko && S.eko.burnout);
     var cederaIntim = (d.cederaIntimSampai != null && S.hari <= d.cederaIntimSampai);
-    var kortisolTinggi = d.stamina < 35 || d.kenyang < 30 || d.minum < 30 || !!d.sakit || stresNow >= 65 || burnoutNow || cederaIntim;
-    if (kortisolTinggi) {
-      /* Kortisol & kelelahan/sakit menekan hormon libido secara alami */
+    /* P428: Bar HB selalu naik pelan seiring waktu; sakit/cedera menekan. Lelah, lapar, haus, stres hanya memperlambat.
+       Pemicu tambahan: melirik lawan jenis di jalan/trotoar, duduk dekat lawan jenis di warung, membonceng penumpang lawan jenis. */
+    var menekan = !!d.sakit || cederaIntim;
+    var lambat = d.stamina < 35 || d.kenyang < 30 || d.minum < 30 || stresNow >= 65 || burnoutNow;
+    if (menekan) {
       d.hb = batas((d.hb || 0) - 0.55 * j);
     } else {
-      /* Ritme sirkadian: puncak alami hormon pagi (05-08) & rileks malam (20-23) saat bugar; siang sibuk sangat halus */
       var puncakPagi = jamLokal >= 5 && jamLokal <= 8;
       var rileksMalam = (jamLokal >= 20 || jamLokal < 1) && d.posisi === 'kos' && !kerja;
-      var dasarBio = puncakPagi ? 1.15 : rileksMalam ? 1.35 : (kerja ? 0.18 : 0.42);
-      var faktorBugar = d.stamina >= 70 && d.kesehatan >= 75 ? 1.15 : 0.75;
+      var dasarBio = puncakPagi ? 1.8 : rileksMalam ? 2.2 : (kerja ? 0.7 : 1.0);
+      var faktorBugar = d.stamina >= 70 && d.kesehatan >= 75 ? 1.15 : 0.85;
       var variasiAlami = 0.75 + (((S.hari * 17 + jamLokal * 13) % 11) * 0.05);
-      d.hb = batas((d.hb || 0) + dasarBio * faktorBugar * variasiAlami * j);
+      var naikHb = dasarBio * faktorBugar * variasiAlami;
+      var gPem = (S.profil && S.profil.gender) || 'cowok', lawanJ = gPem === 'cowok' ? 'cewek' : 'cowok';
+      if (d.posisi !== 'kos' || S.transit) {
+        var wsL = (S._wargaSekitar && S._wargaSekitar.list) || [], nLirik = 0;
+        for (var wi = 0; wi < Math.min(5, wsL.length); wi++) if (wsL[wi] && wsL[wi].gender === lawanJ) nLirik++;
+        naikHb += Math.min(1.5, nLirik * 0.35); /* melirik lawan jenis yang lewat */
+      }
+      var oj = S.ojek;
+      if (lawanJ === 'cewek' && ((oj && oj.diWarkop) || (d.diTempat && d.posisi !== 'kos'))) naikHb += 0.8; /* duduk dekat tamu cewek di warung */
+      var trH = oj && oj.trip, xH = trH && trH.x;
+      if (xH && xH.jenis === 'penumpang' && xH.gender === lawanJ && !xH.anak && trH.sudahAmbil !== false && (trH.satuan !== 'km' || trH.sudahAmbil)) naikHb += 2.5; /* membonceng lawan jenis */
+      d.hb = batas((d.hb || 0) + naikHb * (lambat ? 0.35 : 1) * j);
     }
     /* kesehatan pemain (dipengaruhi sakit, HIV tanpa ARV, begadang ekstrem, kelaparan, atau istirahat/makan cukup) */
     if (typeof d.kesehatan !== 'number') d.kesehatan = 100;
@@ -1404,7 +1416,7 @@
         return 'Uang tunai di dompet pribadi tidak cukup (' + rp(g.KK_HARGA ? g.KK_HARGA(S, 4000) : 4000) + ').';
       }
       var bnsMinum = (d.posisi === 'kos' ? (punya(S, 'kulkas2') ? 16 : punya(S, 'kulkas') ? 10 : 0) : 0);
-      d.minum = batas(d.minum + 40 + bnsMinum);
+      d.minum = batas(d.minum + 100 + bnsMinum); /* P428: minum sampai hilang dahaga */
       d.asamLambung = Math.max(0, (d.asamLambung || 15) - 4);
       if (d.posisi === 'kos' && (punya(S, 'blender') || punya(S, 'slowjuicer'))) d.kesehatan = batas((d.kesehatan == null ? 100 : d.kesehatan) + (punya(S, 'slowjuicer') ? 3 : 2));
       return { ok: true, menit: 2, jenisAnim: 'minum', warnaMinum: '#e0f2fe', labelMinum: 'Air Putih Bening', teks: pakaiGalon ? ('💧 Minum air galon segar di rumah (Sisa galon: ' + kbA.galon + ' gelas).') : '💧 Minum air mineral Rp4.000 (dari dompet).' };
