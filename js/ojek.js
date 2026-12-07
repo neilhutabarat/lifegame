@@ -603,6 +603,7 @@
       else if (o.pangkalan && o.pangkalan.titik && o.balik.kmSelesai >= o.balik.km / 2) o.lokasi = salinTitik(o.pangkalan.titik);
       o.balik = null;
     }
+    var dariWk = (o.diWarkop && !o.balik) ? o.diWarkop : null;
     var asalTitik = lokasiSekarang(S);
     var tunggu = x.jenis === 'angkutan' ? 12 : x.jenis === 'makanan' ? 8 + Math.floor(Math.random() * 10) : x.jenis === 'barang' ? 4 : 2;
     var fakMedan = (x.medan && x.medan.kec) ? Math.max(0.45, x.medan.kec) : 1;
@@ -612,7 +613,14 @@
     var kmTot = Math.round(km * 10) / 10; /* P426: perjalanan dihitung dalam km (jemput lalu antar), maju sesuai kecepatan kendaraan */
     o.trip = { satuan: 'km', menitEstimasi: total, x: x, tunggu: 0, total: kmTot, jemput: Math.round((x.jemput || 0) * 10) / 10, jalan: 0, kmTotal: Math.round(km * 10) / 10, kmSelesai: 0, asalTitik: asalTitik, kabar: r.kabar, bbmTarget: bbmTarget, bbmSisa: bbmDipakai, extraSpbu: extraSpbu };
     o.tawaran = null; o.turun = null;
+    if (dariWk && !isCar) o.trip.berangkat = { mulai: Date.now(), wk: dariWk, kunci: 'b' + Date.now() }; /* P431: adegan naik motor & angkat standar dulu dari pangkalan */
     duduk(S, null);
+    return true;
+  }
+  /* P431: berangkat dari pangkalan — selesai saat adegan memberi tanda (motor sudah masuk lajur), batas aman 16 detik */
+  function berangkatAktif(o) {
+    var b = o && o.trip && o.trip.berangkat; if (!b) return false;
+    if ((g.KK_SINYAL_BERANGKAT === b.kunci) || Date.now() - b.mulai > 16000) { o.trip.berangkat = null; return false; }
     return true;
   }
   function lewati(S) { var o = S.ojek; o.tawaran = null; o.tolak++; o.berikut = waktu(S) + jeda(S); return true; }
@@ -851,10 +859,10 @@
   }
   function turunAktif(o) { return !!(o && o.turun && (Date.now() - o.turun.mulai) < TURUN_MS); }
   /* P430: balik ke pangkalan — putar arah dulu (pelan), lalu melaju, dan melambat halus menjelang pangkalan */
-  var PUTAR_MS = 2600, REM_KM = 0.6;
+  var PUTAR_MS = 6000, REM_KM = 0.6; /* P431: menepi, tunggu lajur lawan kosong, putar, lalu menambah kecepatan */
   function faktorBalik(b) {
     var uP = b.mulaiMs ? Math.min(1, (Date.now() - b.mulaiMs) / PUTAR_MS) : 0;
-    var fPutar = uP < 1 ? Math.max(0.12, Math.abs(Math.cos(Math.PI * uP))) * (uP < 0.5 ? 1 : 1) : 1;
+    var fPutar = uP < 1 ? Math.max(0.05, uP * uP) : 1;
     var sisa = Math.max(0, b.km - b.kmSelesai), fRem = Math.max(0.18, Math.min(1, sisa / REM_KM));
     return Math.min(fPutar, fRem);
   }
@@ -915,6 +923,7 @@
     }
     /* P115: saat isi BBM, antaran berhenti dulu (waktu, jarak, dan BBM trip tidak berjalan) */
     if (o.trip && S.aktAnim && S.aktAnim.jenis === 'spbu') return [];
+    if (berangkatAktif(o)) return [];
     if (o.trip) {
       var tr = o.trip;
       if (tr.satuan === 'km') return jalanKm(S, tr, dMenit); /* P426 */
@@ -964,6 +973,10 @@
   }
   function fase(S) {
     var o = S.ojek; if (!o || !o.online) return null;
+    if (o.trip && berangkatAktif(o)) { /* P431: masih di pangkalan — jalan ke motor, naik, angkat standar, keluar ke jalan */
+      var bk = o.trip.berangkat;
+      return { status: 'berangkat', mode: o.mode || 'motor', warkop: bk.wk, diWarkop: true, kunci: bk.kunci, dtk: (Date.now() - bk.mulai) / 1000, jenis: o.trip.x.jenis, nama: o.trip.x.nama, asalNama: o.trip.x.asalNama || '', lokSekarang: lokasiSekarang(S), parkirMulai: 0 };
+    }
     if (o.trip) {
       var tr = o.trip, x = tr.x;
       var prog = Math.min(1, tr.jalan / Math.max(0.5, tr.total));

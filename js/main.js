@@ -13642,9 +13642,9 @@
   function putar(t) {
     /* Animasi mulus tanpa patah; hemat daya hanya saat tab tersembunyi atau mode 60Hz pada layar >90Hz */
     if (tPrev) {
-      var selangFrame = 0;
+      var selangFrame = 12; /* P431: maks ±60 fps — layar 90/120 Hz tidak lagi menggambar 2× lebih banyak (HP tidak panas, gerak tetap mulus) */
       if (document.hidden) selangFrame = 250;
-      else if (lembar) selangFrame = 30;
+      else if (lembar) selangFrame = 66; /* menu terbuka & waktu dijeda: adegan di belakang cukup ±15 fps */
       if (selangFrame > 0 && (t - tPrev) < selangFrame) { requestAnimationFrame(putar); return; }
     }
     var dt = tPrev ? Math.min(250, Math.max(0, t - tPrev)) : 16; tPrev = t;

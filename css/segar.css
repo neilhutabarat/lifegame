@@ -444,6 +444,13 @@ body { background: #0f1d24; }
 /* P429: saat menu/popup terbuka, notifikasi pindah ke bawah agar tidak menutupi judul & isi menu */
 #app:has(#lembar:not([hidden])) #toast { top: auto !important; bottom: 10px !important; z-index: 120; }
 
+/* P431: hemat baterai di HP — efek blur kaca di atas adegan yang terus bergerak sangat berat untuk GPU HP.
+   Diganti latar padat yang hampir sama (tampilan tetap rapi), HP tidak cepat panas. */
+@media (pointer: coarse) {
+  #app * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  #app .kartu-hud { background: rgba(251, 250, 246, .92) !important; }
+}
+
 /* P429: HP tegak (browser/PWA yang tidak bisa dikunci horizontal) — game otomatis diputar 90° tanpa ajakan "putar HP".
    Pegang HP menyamping, tampilan langsung horizontal. Aturan tata letak horizontal ringkas ikut berlaku. */
 @media (orientation: portrait) and (max-width: 900px) {
