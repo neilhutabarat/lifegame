@@ -62,8 +62,9 @@
     var asP = ASAL_PNP.filter(function (a) { return bukaJam(a, S, 'asal') && (a !== 'sekolah' || Math.random() < 0.5); }), aj = acakDari(asP.length ? asP : ['rumah']); if (aj === tujuanJenis) aj = aj === 'rumah' ? 'kos' : 'rumah';
     return { asalJenis: aj, asalNama: (TUJUAN[aj] || '').replace(/^\S+\s/, ''), asalIkon: (TUJUAN[aj] || '🏠').split(' ')[0] };
   }
-  function ambilMs(jenis) { return jenis === 'penumpang' ? 5200 : 6800; }
-  var TURUN_MS = 5200; /* durasi adegan tiba: berhenti, turun / serah pesanan */
+  var DATANG_MS = 3600; /* P429: melambat & menepi di adegan perjalanan yang sama sebelum berhenti */
+  function ambilMs(jenis) { return (jenis === 'penumpang' ? 5200 : 6800) + DATANG_MS; }
+  var TURUN_MS = 5200 + DATANG_MS; /* durasi adegan tiba: berhenti, turun / serah pesanan */
   function pakaiPangkalan(o) { return !!o && o.mode !== 'pikap'; }
   function duduk(S, wk, tanpaAnim) { /* P421: warkop pangkalan = tempat makan yang sedang dikunjungi (menu warkop / coffee shop) */
     var o = S.ojek; o.diWarkop = wk || null;

@@ -3,7 +3,7 @@
   'use strict';
   var KAL = window.KK_KAL, N = window.KK_NYATA, SIMPAN = window.KK_SIMPAN, ADEGAN = window.KK_ADEGAN, JUAL = window.KK_JUAL, MN = window.KK_MENU, UANG = window.KK_UANG, DIRI = window.KK_DIRI, STOK = window.KK_STOK, MOTOR = window.KK_MOTOR, ANTAR = window.KK_ANTAR, STAF = window.KK_STAF, DUNIA = window.KK_DUNIA, USAHA = window.KK_USAHA, MOBIL = window.KK_MOBIL, OJEK = window.KK_OJEK, TRAVEL = window.KK_TRAVEL, RUTE = window.KK_RUTE, PROPERTI = window.KK_PROPERTI, SUARA = window.KK_SUARA, TEMAN = window.KK_TEMAN, HIDUP = window.KK_HIDUP, EKO = window.KK_EKO, REAL = window.KK_REAL, NPC = window.KK_NPC_POOL;
   var TEMPAT = window.KK_TEMPAT || null;
-  var MENIT_PER_DETIK = 1.5;             /* P427: 1 jam game = 40 detik nyata pada kecepatan 1x (sebelumnya 30 detik) */
+  var MENIT_PER_DETIK = 1.2;             /* P429: patokan tetap 1 jam game = 50 detik nyata di SEMUA kegiatan (perjalanan, kerja, aktivitas, menunggu) */
   /* P379: Saklar mode fokus — tampilkan hanya Gojek & Grab (Motor/Mobil) + Life Sim khusus Pulau Jawa; fitur lain tetap tersimpan di kode */
   var FOKUS_GOJEK_GRAB_JAWA = true;
   var JAWA_PROV_SET = { jakarta: 1, banten: 1, jabar: 1, jateng: 1, diy: 1, jatim: 1 };
@@ -1778,7 +1778,7 @@
     return html + '<p class="catatan">PayLater bisa dipilih pada Konfirmasi Pembayaran (tenor 1, 3, 6, atau 12 bulan) di Toko HP, Toko Online, Mall, hingga Toko Game.</p>';
   }
   function potongKatalog(list, keyHal, perHal) {
-    var q = String(app.tokoCari || '').trim().toLowerCase();
+    var q = ''; app.tokoCari = '';
     var filtered = q ? list.filter(function (x) {
       return (String(x.nama || '') + ' ' + String(x.merek || '') + ' ' + String(x.ket || '') + ' ' + String(x.kat || '')).toLowerCase().indexOf(q) >= 0;
     }) : list;
@@ -1787,10 +1787,7 @@
     var hal = Math.max(0, Math.min(maxH, +(app[keyHal] || 0)));
     app[keyHal] = hal;
     var slice = filtered.slice(hal * p, (hal + 1) * p);
-    var bar = '<div style="display:flex;gap:6px;align-items:center;margin:0 0 6px">' +
-      '<input id="in-toko-cari" class="input-teks" type="search" placeholder="🔍 Cari nama atau merk produk..." value="' + esc(app.tokoCari || '') + '" style="flex:1;margin:0;padding:7px 10px;font-size:12.5px">' +
-      (app.tokoCari ? '<button type="button" class="chip-tombol" data-aksi="tokoCariReset:1">✕</button>' : '') +
-      '</div>';
+    var bar = ''; /* P429: kolom pencarian dihapus */
     if (filtered.length > p) {
       bar += '<div class="pager-bar"><span>Menampilkan ' + (hal * p + 1) + '–' + Math.min(filtered.length, (hal + 1) * p) + ' dari ' + filtered.length + ' produk (Hal ' + (hal + 1) + '/' + (maxH + 1) + ')</span>' +
         '<div style="display:flex;gap:4px">' +
@@ -4569,9 +4566,7 @@
         : '<div style="margin-bottom:6px"><small>Sewa pengawal pribadi untuk menghalau penguntit/stalker secara otomatis:</small><div class="chip-baris" style="margin-top:5px;gap:6px"><button type="button" class="chip-tombol pilih" data-aksi="aturBodyguard:reguler">🕶️ Reguler (Rp300rb/hr)</button><button type="button" class="chip-tombol" style="background:#1e293b;color:#fff" data-aksi="aturBodyguard:vip">🛡️ VIP 24 Jam (Rp750rb/hr)</button></div></div>') +
       '<div style="padding-top:6px;border-top:1px dashed rgba(0,0,0,.1)">🗣️ Tingkat Gosip / Kecurigaan Pasangan: <b>' + skorGsp + '%</b> · 🚫 Penguntit Diblokir: <b>' + jmlBlok + '</b></div>' +
       '</div></details>';
-    var html = kepalaApp('Kontak', daftar.length + ' kontak (' + jmlCwk + ' cewek · ' + jmlCwk2 + ' cowok)') + pesanApp() + godaHtml +
-      '<div class="subapk-banner"><div><b>🤝 Tambah Kontak Lewat APK Meet</b><small>Kenalan baru ditambahkan ke Kontak lewat aplikasi Meet di menu Chat.</small></div>' +
-      '<button type="button" class="chip-tombol pilih" data-aksi="bukaChatSub:meet">Buka Meet ›</button></div>';
+    var html = kepalaApp('Kontak', daftar.length + ' kontak (' + jmlCwk + ' cewek · ' + jmlCwk2 + ' cowok)') + pesanApp() + godaHtml; /* P429: banner Meet diganti tombol kecil di baris aksi */
     var KP_T = window.KK_KAPAL;
     var smpList = (KP_T && KP_T.daftarSimpanan) ? KP_T.daftarSimpanan(S) : (S.kapalExpress && S.kapalExpress.simpanan ? [S.kapalExpress.simpanan] : []);
     var tabTemanList = [
@@ -4657,23 +4652,17 @@
         '<small>Mulai berkenalan dengan warga kota di sekitar melalui <b>APK Meet</b> (di dalam Chat & Meet) atau Dating, lalu tambahkan mereka ke kontakmu.</small>' +
         '<div style="margin-top:10px"><button type="button" class="aksi kecil" data-aksi="bukaChatSub:meet">🤝 Cari Teman di APK Meet</button></div></div>';
     }
-    var cariQ = String(app.tmCari || '').trim().toLowerCase();
     var tampilDaftar = daftar.filter(function (x) {
       if (flt === 'keluarga' && !x.isKeluarga) return false;
       if (flt === 'cewek' && x.gender !== 'cewek') return false;
       if (flt === 'cowok' && x.gender !== 'cowok') return false;
       if (flt === 'pacaran' && !x.pacarId && x.peran !== 'pacar' && !x.isPasangan) return false;
       if (flt === 'jomblo' && (x.pacarId || x.peran === 'pacar' || x.isPasangan || x.menikah)) return false;
-      if (cariQ) {
-        var hay = (x.nama + ' ' + (x.kerja || '') + ' ' + (x.pacarNama || '') + ' ' + String(x.tglLahir || '')).toLowerCase();
-        if (hay.indexOf(cariQ) < 0) return false;
-      }
       return true;
     });
-    html += '<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="in-tm-cari" class="input-teks" type="text" maxlength="24" style="margin:0;flex:1;padding:8px 10px" placeholder="Cari nama, profesi, tahun..." value="' + esc(app.tmCari || '') + '"><button type="button" class="chip-tombol pilih" data-aksi="tmCari:1">🔍</button>' + (cariQ ? '<button type="button" class="chip-tombol" data-aksi="tmCari:reset">✕</button>' : '') + '</div>' +
-      catStrip('tmFilter', tabTemanList, flt) +
-      '<div class="chip-baris" style="margin-bottom:6px">' + (app.tmKelola ? '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="tmHapusBanyak:1"' + ((app.tmPilih || []).length ? '' : ' disabled') + '>🗑️ Hapus terpilih (' + (app.tmPilih || []).length + ')</button><button type="button" class="chip-tombol" data-aksi="tmKelola:1">Batal</button>' : '<button type="button" class="chip-tombol" data-aksi="tmKelola:1">☑️ Pilih kontak untuk dihapus</button>') + '</div>' +
-      '<div class="grid-2">' + tampilDaftar.map(function (x) {
+    html += catStrip('tmFilter', tabTemanList, flt) +
+      '<div class="chip-baris baris-aksi-kontak">' + '<button type="button" class="chip-tombol pilih" data-aksi="bukaChatSub:meet">🤝 Kenalan di Meet</button>' + (app.tmKelola ? '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="tmHapusBanyak:1"' + ((app.tmPilih || []).length ? '' : ' disabled') + '>🗑️ Hapus terpilih (' + (app.tmPilih || []).length + ')</button><button type="button" class="chip-tombol" data-aksi="tmKelola:1">Batal</button>' : '<button type="button" class="chip-tombol" data-aksi="tmKelola:1">🗑️ Hapus kontak</button>') + '</div>' +
+      '<div class="grid-kontak">' + tampilDaftar.map(function (x) {
         var usia = KAL.usia(S.hari, x.tglLahir), hub = Math.round(x.hubungan || 0);
         var stTag = x.isKeluarga ? x.kerja : (x.peran === 'pacar' ? '❤️ Pacarmu' : (x.menikah || x.menikahDenganId) ? '💍 Menikah' : x.pacarId ? (x.livingTogetherNpc ? '🏠 Serumah' : '💑 Pacaran') : TEMAN.PERAN[x.peran]); /* P307: status kartu sama dengan detail */
         var clsTag = (x.peran === 'pacar' || x.isPasangan) ? 'promo' : (hub >= 70 || x.isKeluarga) ? 'milik' : '';
@@ -4681,11 +4670,11 @@
         var aksiCard = (app.tmKelola && !x.isKeluarga) ? 'tmPilih:' + x.id : 'bukaTeman:' + x.id;
         return '<button type="button" class="kartu-item kartu-teman" data-aksi="' + aksiCard + '"' + (dipilihTm ? ' style="outline:3px solid #dc2626"' : '') + '>' +
           (app.tmKelola && !x.isKeluarga ? '<small style="font-weight:800;color:' + (dipilihTm ? '#dc2626' : '#64748b') + '">' + (dipilihTm ? '☑ Dipilih' : '☐ Pilih') + '</small>' : '') +
-          '<div class="kt-head">' + fotoWajah(x.gender === 'cowok' ? 'char-pemain' : 'char-istri', 42, 'rgba(31,138,128,.4)', x.nama, x.gender, usia, x.peran, x.tampilan) +
+          '<div class="kt-head">' + fotoWajah(x.gender === 'cowok' ? 'char-pemain' : 'char-istri', 34, 'rgba(31,138,128,.4)', x.nama, x.gender, usia, x.peran, x.tampilan) +
           '<div class="kt-info"><b>' + esc(x.nama) + '</b><small>' + usia + ' thn · ' + esc(x.kerja || (x.gender === 'cowok' ? 'Cowok' : 'Cewek')) + '</small></div></div>' +
           '<div><div class="ki-top" style="margin-top:2px"><span class="ki-tag ' + clsTag + '">' + esc(stTag) + '</span><span style="font-size:10.5px;font-weight:800;color:var(--kontainer-tua)">' + hub + '%</span></div>' +
           '<div class="meteran" style="height:5px;margin-top:4px"><i style="width:' + Math.max(0, Math.min(100, hub)) + '%"></i></div></div></button>';
-      }).join('') + '</div><p class="catatan">💡 Ketuk kartu karakter untuk melihat profil lengkap, interaksi, hadiah, atau mengedit nama & TTL.</p>';
+      }).join('') + '</div>';
     return html;
   }
 
@@ -5074,8 +5063,7 @@
     }
     if (tab === 'kaset') {
       html += catStrip('gameKonsolFilter', [['semua', 'Semua (300)'], ['ps1', 'PS1 (50)'], ['ps2', 'PS2 (50)'], ['ps3', 'PS3 (50)'], ['ps4', 'PS4 (50)'], ['ps5', 'PS5 (50)'], ['pc', '💻 PC (50)']], filterK);
-      var cariG = String(app.gameCari || '').trim().toLowerCase();
-      html += '<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="in-game-cari" class="input-teks" type="text" maxlength="28" style="margin:0;flex:1;padding:7px 10px" placeholder="Cari judul / genre game..." value="' + esc(app.gameCari || '') + '"><button type="button" class="chip-tombol pilih" data-aksi="gameCari:1">🔍</button>' + (cariG ? '<button type="button" class="chip-tombol" data-aksi="gameCari:reset">✕</button>' : '') + '</div>';
+      var cariG = ''; app.gameCari = ''; /* P429: kolom pencarian dihapus */
       var daftarG = (N.gameKonsol || []).filter(function (g) {
         if (filterK !== 'semua' && g.konsol !== filterK) return false;
         var milikG = !!(S.game && S.game.kaset && S.game.kaset[g.id]);
@@ -12957,7 +12945,7 @@
         '<div class="saldo-besar" style="background:linear-gradient(135deg,#047857,#10b981)"><small>⚡ SPKLU & Daya Baterai · ' + pctEvM + '%</small><b>' + Math.round(m.baterai || 0) + ' / ' + (m.jarakPenuh || 60) + ' km</b>' + persenBar(pctEvM) + '</div>' +
         '<p class="catatan">Motor listrik dicas otomatis tiap malam di tempat tinggal, hemat tanpa bensin dan bebas ngelitik.</p>');
     }
-    if (!(S.diri && S.diri.diTempat && S.diri.diTempat.id === 'spbu') && S.diri.posisi !== 'kos' && !(mobil && m.bbm === 'listrik')) return bukaPilihBbm(pesan, salah); /* P427: harus ke SPBU / warung Madura dulu */
+    if (!(S.diri && S.diri.diTempat && S.diri.diTempat.id === 'spbu') && !(mobil && m.bbm === 'listrik')) return bukaPilihBbm(pesan, salah); /* P427: harus ke SPBU / warung Madura dulu */
     var tangki = m.tangki || 40, isiL = mobil ? (Math.max(0, Math.min(1, Number(m.isi) || 0)) * tangki) : (Number(m.isi) || 0), kosong = Math.max(0, Math.round((tangki - isiL) * 10) / 10);
     var pctTangki = Math.max(0, Math.min(100, Math.round(isiL / tangki * 100)));
     var estKm = Math.round(isiL * (m.kml || (mobil ? 14 : 45)));
@@ -12995,7 +12983,6 @@
           return '<button type="button" class="chip-tombol" style="justify-content:space-between;padding:8px 10px" data-hud="isiRp:' + jenis + '-' + rp + '"><b>' + rupiahPendek(rp) + '</b><small style="opacity:.8">~' + ltEst.toFixed(1).replace('.', ',') + ' ' + sat + '</small></button>';
         }).join('') + '</div>' +
         '<div class="chip-baris" style="margin-top:6px;align-items:center"><input id="in-liter" class="input-teks" type="text" inputmode="decimal" value="' + esc(app._literKetik || '') + '" oninput="window.__literKetik=this.value" placeholder="' + (ev ? 'Atau ketik jumlah kWh...' : 'Atau ketik jumlah liter...') + '" style="margin:0;flex:1"><button type="button" class="chip-tombol pilih" data-hud="isiLiter:' + jenis + '">' + (ev ? 'Cas' : 'Isi') + '</button></div>') +
-      (!ev ? tankiHtml(S, mobil) : '') +
       '<p class="catatan" style="margin-top:6px">' + (ev ? ('Tarif listrik SPKLU ' + rupiah(h) + ' per kWh. Mobil listrik tanpa bensin dan bebas ngelitik.') : (N.bbm.nama[jenis] + ' ' + rupiah(h) + '/L. Tanda ✓ = anjuran pabrik; RON di bawah anjuran membuat mesin ngelitik.')) + '</p>');
   }
   /* P100: tanki BBM di rumah (lihat js/tanki.js) */
@@ -13670,7 +13657,8 @@
       var trvTunggu = trv && S.travel.status === 'tunggu';
       var trvKapal = trv && S.travel.status === 'kapal';
       var multTr = S.transit ? (S.transit.mult || 3) : S.kerjaRun ? (S.kerjaRun.mult || 8) : S.aktAnim ? (S.aktAnim.mult || 3) : S.hbRun ? (S.hbRun.mult || 3) : (S.kapalExpress && S.kapalExpress.trip) ? ((S.kapalExpress.trip.fase && S.kapalExpress.trip.fase !== 'berlayar') ? 0.05 : 1) : faseKerja() ? faseKerja().mult : (S.distrib && S.distrib.cepat && window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.bolehCepat(S) && !window.KK_DISTRIBUTOR.cepatBerhenti(S) ? 3 : 1);
-      dMenit = dt / 1000 * MENIT_PER_DETIK * S.kec * (narik && S.ojek.trip ? (OJEK.CEPAT_ANTAR || 1.25) : (narik && S.hiburan && !S.ojek.tawaran) ? OJEK.CEPAT_TRIP : 1) * (trv ? (S.hiburan && trvTunggu ? OJEK.CEPAT_TRIP : TRAVEL.cepatWaktu(S)) : 1) * multTr * ((narik && S.ojek.balik && !S.ojek.trip) ? (OJEK.CEPAT_ANTAR || 1.5) : 1); /* P426: balik ke pangkalan juga 1,5x */
+      var multTetap = (S.kapalExpress && S.kapalExpress.trip && S.kapalExpress.trip.fase && S.kapalExpress.trip.fase !== 'berlayar') ? 0.05 : 1; /* P429: tidak ada lagi percepatan waktu otomatis; hanya jeda boarding kapal */
+      dMenit = dt / 1000 * MENIT_PER_DETIK * S.kec * multTetap; void multTr; void trvTunggu;
       if (!isFinite(dMenit) || isNaN(dMenit)) dMenit = 0;
       if (S.transit) dMenit = Math.min(dMenit, Math.max(0, S.transit.sisa || 0));
       else if (S.kerjaRun) dMenit = Math.min(dMenit, Math.max(0, S.kerjaRun.sisa || 0));
@@ -14537,8 +14525,8 @@
       if (layar !== 'main') return;
       if (Date.now() - waktuKetukKanvas < 320) return;
       if (aksiCepatBuka) { aksiCepatBuka = false; kosLainnya = false; perbaruiAksi(); return; }
-      var r = $('adegan').getBoundingClientRect();
-      var kena = ADEGAN.ketuk(e.clientX - r.left, e.clientY - r.top);
+      var r = $('adegan').getBoundingClientRect(), diputar = window.innerHeight > window.innerWidth && window.innerWidth <= 900; /* P429: layar diputar otomatis saat HP tegak */
+      var kena = diputar ? ADEGAN.ketuk(e.clientY - r.top, r.right - e.clientX) : ADEGAN.ketuk(e.clientX - r.left, e.clientY - r.top);
       if ((kena === 'pemainRumah' && S.diri.posisi === 'kos') || (kena === 'pemainLuar' && S.diri.posisi !== 'kos')) { waktuKetukKanvas = Date.now(); e.preventDefault(); e.stopPropagation(); return bukaAksiKarakterRumah(); }
       if (kena && kena.indexOf('penghuniRumah:') === 0 && S.diri.posisi === 'kos') { waktuKetukKanvas = Date.now(); e.preventDefault(); e.stopPropagation(); return bukaAksiPasanganRumah(kena.slice(14)); }
       if (kena === 'pasanganRumah' && S.diri.posisi === 'kos') { waktuKetukKanvas = Date.now(); e.preventDefault(); e.stopPropagation(); return bukaAksiPasanganRumah(); }
@@ -14568,8 +14556,7 @@
     /* P425: jangan langsung tampilkan ajakan putar HP — beri waktu kunci landscape otomatis bekerja dulu */
     if (putarEl) {
       if (!potret) putarEl.hidden = true;
-      else if (window._putarBoleh) putarEl.hidden = false;
-      else if (!window._putarTunda) window._putarTunda = setTimeout(function () { window._putarBoleh = true; terapkanOrientasi(false); }, 1200);
+      else putarEl.hidden = true; /* P429: tidak ada lagi ajakan putar HP — tampilan diputar otomatis lewat CSS */
     }
     if (cobaLock) {
       try {

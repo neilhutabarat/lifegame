@@ -425,8 +425,79 @@ body { background: #0f1d24; }
 .baris-kemasan .chip-tombol em { font-style: normal; font-size: 12px; font-weight: 800; }
 .ojek-tombol .chip-tombol { min-height: 36px; font-size: 13.5px; }
 
-/* P425: saat HP masih tegak (sebelum terkunci horizontal) jangan tampilkan portal versi tegak — layar gelap polos sampai horizontal */
+/* P429: UI ramping & rapi — kontak & menu lain lebih padat tanpa kehilangan info */
+.grid-kontak { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 6px; }
+.grid-kontak .kartu-teman { padding: 6px 8px !important; gap: 4px !important; margin: 0 !important; border-radius: 12px !important; }
+.grid-kontak .kartu-teman .kt-head { gap: 7px; }
+.grid-kontak .kartu-teman .kt-info b { font-size: 12.5px; line-height: 1.15; }
+.grid-kontak .kartu-teman .kt-info small { font-size: 10.5px; line-height: 1.2; }
+.grid-kontak .kartu-teman .ki-tag { font-size: 10px; padding: 1px 6px; }
+.baris-aksi-kontak { margin: 2px 0 6px !important; gap: 6px !important; }
+.baris-aksi-kontak .chip-tombol { padding: 5px 10px !important; font-size: 12px !important; }
+#app.mode-landscape .lembar-isi .kartu-lipat { margin: 0 0 6px !important; padding: 5px 9px !important; }
+#app.mode-landscape .lembar-isi .subapk-banner { padding: 7px 11px; border-radius: 13px; gap: 9px; }
+#app.mode-landscape .lembar-isi .subapk-banner .sb-ikon { width: 34px; height: 34px; border-radius: 10px; font-size: 18px; }
+#app.mode-landscape .lembar-isi .subapk-banner .sb-teks b { font-size: 13.5px; }
+#app.mode-landscape .lembar-isi .catatan { font-size: 11px; margin: 4px 0; line-height: 1.35; }
+#app.mode-landscape .lembar-isi .kepala-lembar h2, #app.mode-landscape .lembar-isi .kepala-lembar b { line-height: 1.15; }
+
+/* P429: saat menu/popup terbuka, notifikasi pindah ke bawah agar tidak menutupi judul & isi menu */
+#app:has(#lembar:not([hidden])) #toast { top: auto !important; bottom: 10px !important; z-index: 120; }
+
+/* P429: HP tegak (browser/PWA yang tidak bisa dikunci horizontal) — game otomatis diputar 90° tanpa ajakan "putar HP".
+   Pegang HP menyamping, tampilan langsung horizontal. Aturan tata letak horizontal ringkas ikut berlaku. */
 @media (orientation: portrait) and (max-width: 900px) {
-  #app > *:not(#putar-layar) { visibility: hidden !important; }
-  html, body, #app { background: #0f1d24 !important; }
+  html, body { background: #0f1d24 !important; overflow: hidden !important; }
+  #app, #app.mode-landscape { position: fixed !important; top: 0 !important; left: 100vw !important; width: 100vh !important; width: 100dvh !important; height: 100vw !important; max-width: none !important; margin: 0 !important; transform-origin: 0 0; transform: rotate(90deg); }
+  #putar-layar { display: none !important; }
+
+  #app.mode-landscape .lembar-isi {
+    zoom: 0.78;
+  }
+
+
+  #app #toast {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(calc(100% - 24px), 540px);
+  }
+  #app .lembar {
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+  #app .lembar-isi {
+    width: 100%;
+    max-width: 620px;
+    max-height: 90%;
+    border-radius: 22px;
+    box-shadow: 0 20px 50px -12px rgba(0, 0, 0, .52);
+  }
+  #app .layar > * {
+    width: 100%;
+    max-width: 620px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+
+  #app.mode-landscape .lembar-isi .karakter-preview { padding: 5px 10px !important; border-radius: 14px !important; margin-bottom: 4px !important; }
+  #app.mode-landscape .lembar-isi .karakter-preview .foto-wajah { width: 38px !important; height: 38px !important; }
+  #app.mode-landscape .lembar-isi .subjudul { margin: 5px 0 3px !important; }
+  #app.mode-landscape .lembar-isi .kartu-item.kartu-aksi-ramping { padding: 3px 8px !important; }
+  #app.mode-landscape .lembar-isi .peta-canvas { height: 110px !important; }
+  #app.mode-landscape .lembar-isi button > div[style*="aspect-ratio:1/1"] { aspect-ratio: 16 / 9 !important; }
+  #app.mode-landscape .lembar-isi button > div[style*="aspect-ratio:1/1"] svg { width: 100%; height: 100%; }
+  #app.mode-landscape .lembar-isi .kartu-item .chip-tombol { padding: 4px 6px !important; }
+  #app.mode-landscape .lembar-isi .daftar li { padding: 5px 8px !important; }
+  #app.mode-landscape .lembar-isi { padding: 6px 14px 6px !important; }
+  #app.mode-landscape .lembar-isi .grid-2 { gap: 3px !important; margin-top: 1px !important; }
+  #app.mode-landscape .lembar-isi .kepala-lembar { margin-bottom: 2px !important; }
+  #app.mode-landscape .lembar-isi .cat-strip { margin-bottom: 3px !important; padding-bottom: 2px !important; }
+  #app.mode-landscape .lembar-isi .subapk-grid { grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)) !important; }
+  #app.mode-landscape .lembar-isi .subapk-btn { display: grid !important; grid-template-columns: 36px 1fr; grid-template-rows: auto auto; column-gap: 8px; row-gap: 0; align-items: center; text-align: left; padding: 5px 8px !important; border-radius: 12px !important; }
+  #app.mode-landscape .lembar-isi .subapk-btn .subapk-ikon { grid-row: 1 / span 2; width: 34px !important; height: 34px !important; border-radius: 10px !important; font-size: 17px !important; }
+  #app.mode-landscape .lembar-isi .subapk-btn b, #app.mode-landscape .lembar-isi .subapk-btn small { grid-column: 2; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 }

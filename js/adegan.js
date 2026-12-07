@@ -7697,15 +7697,99 @@
     cx.fillStyle = tb; cx.beginPath(); cx.arc(x, y, 20, 0, Math.PI * 2); cx.fill();
   }
 
+  /* ---------- P429: jemput / ambil / antar di adegan perjalanan yang sama (tanpa potong adegan) ---------- */
+  var DATANG_HD = 3.6, A_DATANG = 0, A_PERGI = 130, titikHD = null, pintuHD = {};
+  function hitungTitikHD(f, kmhAsli) {
+    var stop = f.status === 'ambil' || f.status === 'turun', pnp = f.jenis === 'penumpang';
+    var r = { kmh: kmhAsli, f: null, dtk: 99, off: 0, berhenti: false, judul: '' };
+    var jarakMasuk = W * 0.6; A_DATANG = 2 * jarakMasuk / (DATANG_HD * DATANG_HD);
+    if (stop) {
+      var ambil = f.status === 'ambil', dur = ambil ? (pnp ? 5.2 : 6.8) : 5.2;
+      var dtk = Math.max(0, f.u || 0) * (dur + DATANG_HD) - DATANG_HD + 1.4; /* tiba tepat di dtk 1,4 (sama dengan linimasa adegan lama) */
+      var tLepas = ambil ? (pnp ? 4.2 : 6.5) : (pnp ? 2.0 : 3.3);
+      var key = f.status + '|' + (f.nama || '') + '|' + (f.seed || 0) + '|' + (f.tujuan || f.asalJenis || '');
+      if (!titikHD || titikHD.key !== key) titikHD = { key: key, f: {}, lepasMs: null };
+      for (var k in f) titikHD.f[k] = f[k];
+      titikHD.f.status = f.status;
+      if (dtk < 1.4) { var tau = 1.4 - dtk; r.off = 0.5 * A_DATANG * tau * tau; r.kmh = A_DATANG * tau / 5.6; }
+      else if (dtk < tLepas) { r.off = 0; r.kmh = 0; }
+      else { var t2 = dtk - tLepas; r.off = -0.5 * A_PERGI * t2 * t2; r.kmh = Math.min(kmhAsli || 40, A_PERGI * t2 / 5.6); titikHD.lepasMs = Date.now() - t2 * 1000; }
+      r.f = titikHD.f; r.dtk = dtk; r.berhenti = true;
+      var nmP = (f.nama || 'Penumpang').split(' ')[0];
+      r.judul = ambil ? (pnp ? '📍 Jemput ' + nmP + ' di ' + (f.asalNama || 'titik jemput') : (f.asalIkon || '🛍️') + ' Ambil pesanan di ' + (f.asalNama || 'toko')) : '🏁 Tiba di ' + (f.namaTujuan || 'tujuan');
+      return r;
+    }
+    if (titikHD && titikHD.lepasMs) { /* sudah jalan lagi: bangunan tertinggal di belakang sampai keluar layar */
+      var t3 = (Date.now() - titikHD.lepasMs) / 1000, off3 = -0.5 * A_PERGI * t3 * t3;
+      if (off3 < -(W + 420) || t3 > 12) { titikHD = null; return r; }
+      r.off = off3; r.kmh = Math.min(kmhAsli, A_PERGI * t3 / 5.6); r.f = titikHD.f; r.dtk = 99;
+      return r;
+    }
+    titikHD = null;
+    return r;
+  }
+  function pintuTujuanHD(jns, seed, lbl) {
+    var kk = jns + '|' + seed + '|' + (lbl || '');
+    if (pintuHD[kk] == null) { cx.save(); cx.globalAlpha = 0; var inf = gambarTujuan(jns, seed, 0, lbl) || { pintu: 0 }; cx.restore(); pintuHD[kk] = inf.pintu || 0; }
+    return pintuHD[kk];
+  }
+  function gambarTitikHD(s, t, tHD, jalan, hor, gp, vehX, isCar, goyang) {
+    var f = tHD.f, ambil = f.status === 'ambil', dtk = tHD.dtk, off = tHD.off, k = 0.85;
+    var penumpang = f.jenis === 'penumpang';
+    var jnsB = ambil ? (f.asalJenis || 'rumah') : (f.tujuan || 'rumah'), seedB = ambil ? (f.seed || 7) : (f.seed || 1);
+    var lblB = ambil ? (f.asalJenis === 'resto' || f.asalJenis === 'toko' ? f.asalNama : '') : '';
+    var xStop = vehX, xPintu = xStop - (isCar ? 70 : 40) + off, xS = xStop + off; /* titik turun/naik ikut dunia */
+    var xB = xPintu - pintuTujuanHD(jnsB, seedB, lblB) * k, yB = hor + 4, yTrot = jalan - 3;
+    if (xB > -260 && xB < W + 260) { cx.save(); cx.translate(xB, yB); cx.scale(k, k); gambarTujuan(jnsB, seedB, gp, lblB); cx.restore(); }
+    if (!tHD.berhenti) return; /* sesudah berangkat lagi: kendaraan digambar oleh adegan perjalanan biasa */
+    var naikPnp = penumpang && (ambil ? dtk >= 3.8 : dtk < 1.7);
+    var bawaMuatan = !penumpang && (ambil ? dtk >= 6.0 : dtk < 2.4);
+    var drvTurun = !penumpang && ambil && dtk >= 1.6 && dtk < 6.0;
+    var rp0 = rupaPenumpang(f.nama, f.gender, f.anak), gnd = rp0.gender, tpP = rp0.tampilan, bjP = rp0.baju;
+    var opsiOrg = function (jl, arah, label) { return { skala: rp0.anak ? 0.6 : 0.85, usia: rp0.anak ? 9 : undefined, jalan: jl, arah: arah, baju: bjP, tampilan: tpP, label: label }; };
+    var nmPend = (f.nama || 'Penumpang').split(' ')[0];
+    var kantong = function (x, y) { if (f.jenis === 'makanan') { kotakBulat(x - 5, y - 7, 10, 9, 2, '#16a34a'); kotak(x - 2, y - 10, 4, 3, '#14532d'); } else { kotak(x - 6, y - 7, 12, 9, '#c8a06a'); kotak(x - 6, y - 3, 12, 1.5, '#92400e'); } };
+    if (penumpang) {
+      if (ambil && dtk < 1.4 && off < W * 0.5) gambarKarakterRumah(xPintu + 18, yTrot, gnd, t, opsiOrg(false, -1, nmPend)); /* menunggu di depan pintu */
+      if (ambil && dtk >= 1.4 && dtk < 3.8) { var uA = Math.min(1, (dtk - 1.4) / 2.2); gambarKarakterRumah(xPintu + (xS - xPintu) * uA, yTrot, gnd, t, opsiOrg(uA < 1, 1, nmPend)); }
+      if (!ambil && dtk >= 1.7 && dtk < 4.6) { var uT = Math.min(1, (dtk - 1.7) / 2.6); gambarKarakterRumah(xS + (xPintu - xS) * uT, yTrot, gnd, t, opsiOrg(uT < 1, -1, nmPend)); }
+    } else if (ambil) {
+      var tpD = pakaianLuar(s.tampilan), opD = function (jl, arah) { return { skala: 0.85, jalan: jl, arah: arah, driver: true, baju: s.warnaBaju || '#00aa13', tampilan: tpD, usia: s.usiaPemain, label: 'Kamu' }; };
+      if (dtk >= 1.6 && dtk < 3.0) { var u1 = (dtk - 1.6) / 1.4; gambarKarakterRumah(xS + (xPintu - xS) * u1, yTrot, s.gender || 'cewek', t, opD(true, -1)); }
+      else if (dtk >= 3.0 && dtk < 4.6) { teksTengah('⏳ Menunggu pesanan disiapkan…', yB - 140 * k, 12); }
+      else if (dtk >= 4.6 && dtk < 6.0) { var u2 = (dtk - 4.6) / 1.4, xD = xPintu + (xS - xPintu) * u2; gambarKarakterRumah(xD, yTrot, s.gender || 'cewek', t, opD(true, 1)); kantong(xD + 9, yTrot - 58); }
+    } else {
+      if (dtk >= 1.2 && dtk < 2.6) { var uD = (dtk - 1.2) / 1.4; gambarKarakterRumah(xPintu + (xS - xPintu) * uD, yTrot, gnd, t, opsiOrg(true, 1, nmPend)); }
+      else if (dtk >= 2.6 && dtk < 3.2) { gambarKarakterRumah(xS - 18, yTrot, gnd, t, opsiOrg(false, 1, nmPend)); kantong(xS - 6 - (dtk - 2.6) / 0.6 * 10, yTrot - 58); }
+      else if (dtk >= 3.2 && dtk < 4.8) { var uK = (dtk - 3.2) / 1.6, xK = xS + (xPintu - xS) * uK; gambarKarakterRumah(xK, yTrot, gnd, t, opsiOrg(uK < 1, -1, nmPend)); kantong(xK - 9, yTrot - 58); }
+    }
+    var gerak = tHD.kmh > 0.3;
+    var hlm = 0; /* ambil barang: motor naik ke halaman toko */
+    if (ambil && !penumpang && !isCar) { var mU = Math.max(0, Math.min(1, (dtk - 0.9) / 0.6)), kU = Math.max(0, Math.min(1, (dtk - 6.0) / 0.5)); hlm = mU * (1 - kU); hlm = hlm * hlm * (3 - 2 * hlm); if (hlm > 0 && hlm < 1) gerak = true; }
+    if (isCar) {
+      gambarBloomLampuRem(vehX - 72, jalan + 20 + goyang, gp);
+      cx.save(); cx.translate(vehX, jalan + 50 + goyang); cx.scale(2.35, 2.35);
+      gambarMobil(0, 0, s.mobil.bentuk, s.mobil.id, false, gerak ? t * 0.02 : 0, gp, f.mode === 'pikap' && bawaMuatan, { warnaCat: s.mobil.warnaCat, kotor: s.mobil.kotor || 0, jenisKotor: s.mobil.jenisKotor || '', adaSupir: !drvTurun, adaPenumpang: naikPnp, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain });
+      cx.restore();
+    } else {
+      var yM = jalan + 36 - hlm * 38, skM = 1.45 - hlm * 0.1;
+      cx.save(); cx.translate(vehX, yM + goyang); cx.scale(skM, skM);
+      gambarMotorKu(0, 0, s.motorId, drvTurun ? { kiri: false, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '' } : { kiri: false, naik: true, jalan: gerak, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '', baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, bonceng: naikPnp, bajuBonceng: bjP, tampilanBonceng: tpP, genderBonceng: gnd, helmBonceng: rp0.helm, muatan: bawaMuatan ? (f.jenis === 'makanan' ? 'makanan' : 'paket') : null }, t);
+      cx.restore();
+    }
+  }
   function gambarJalanRaya(s, t, dt) {
     var m = s.menit % 1440, f = s.ojek || {}, jalan = W > H ? Math.round(H * 0.45) : (H - 345), hor = jalan - 32;
     var isCar = (f.mode === 'mobil' || f.mode === 'pikap') && !!s.mobil;
     var kmh = f.kmh != null ? f.kmh : 44;
-    /* Indonesia lajur kiri: kita melaju ke kanan di lajur atas (jalan+34/42), lawan arah ke kiri di lajur bawah (jalan+82) */
-    /* P315: motor melaju ke KIRI di lajur dekat kamera (digambar terakhir, tidak tertutup mobil); mobil lawan arah lewat di lajur jauh */
-    var balik = !isCar;
-    var vehX = isCar ? W * 0.44 : W * 0.58;
-    var vehY = isCar ? jalan + 42 : jalan + 76;
+    /* P429: Indonesia lajur kiri — motor & mobil kita melaju ke KANAN di lajur jauh, jadi tempat jemput/antar ada di deretan bangunan seberang.
+       Jemput, ambil pesanan, turunkan penumpang terjadi di adegan perjalanan yang SAMA (tanpa ganti adegan): kendaraan melambat,
+       bangunan tujuan bergulir masuk lalu berhenti tepat di depannya, lalu kita jalan lagi dan bangunan tertinggal keluar layar. */
+    var balik = false;
+    var vehX = isCar ? W * 0.44 : W * 0.5;
+    var vehY = isCar ? jalan + 42 : jalan + 36;
+    var tHD = hitungTitikHD(f, kmh);
+    kmh = tHD.kmh;
     var st = gambarJalanHD(s, t, dt || 16, {
       balik: balik,
       kdSusp: (s.ojek && (s.ojek.mode === 'mobil' || s.ojek.mode === 'pikap')) ? s.mobil : (s.motor || s.mobil),
@@ -7727,7 +7811,9 @@
       cx.restore();
     }
     /* Gambar lajur jauh (pemain melaju ke kanan di jalan+32..42) LEBIH DULU agar tertutup alami oleh mobil lawan arah di lajur depan (jalan+96) */
-    if (isCar) {
+    if (tHD.f) gambarTitikHD(s, t, tHD, jalan, hor, gp, vehX, isCar, goyang);
+    if (tHD.berhenti) { /* kendaraan & orang sudah digambar oleh gambarTitikHD */ }
+    else if (isCar) {
       gambarBloomLampuRem(vehX - 72, vehY - 22 + goyang, gp);
       cx.save(); cx.translate(vehX, vehY + 8 + goyang); cx.scale(2.35, 2.35);
       var bawaKargoPk = !!(antar && f.mode === 'pikap');
@@ -7735,11 +7821,11 @@
       cx.restore();
       pencahayaanLuar(m, t, jalan, vehX + 76, vehY - 24 + goyang, !!s.biled);
     } else {
-      gambarBloomLampuRem(vehX + 41, vehY - 22 + goyang, gp);
-      cx.save(); cx.translate(vehX, vehY + 2 + goyang); cx.scale(1.6, 1.6);
-      gambarMotorKu(0, 0, s.motorId, { kiri: true, naik: true, jalan: true, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '', baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, bonceng: antar && f.jenis === 'penumpang', bajuBonceng: rupaJr.baju, tampilanBonceng: rupaJr.tampilan, genderBonceng: rupaJr.gender, helmBonceng: rupaJr.helm, muatan: antar && f.jenis !== 'penumpang' ? (f.jenis === 'makanan' ? 'makanan' : 'paket') : null }, t);
+      gambarBloomLampuRem(vehX - 41, vehY - 22 + goyang, gp);
+      cx.save(); cx.translate(vehX, vehY + goyang); cx.scale(1.45, 1.45);
+      gambarMotorKu(0, 0, s.motorId, { kiri: false, naik: true, jalan: kmh > 0.5, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '', baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, bonceng: antar && f.jenis === 'penumpang', bajuBonceng: rupaJr.baju, tampilanBonceng: rupaJr.tampilan, genderBonceng: rupaJr.gender, helmBonceng: rupaJr.helm, muatan: antar && f.jenis !== 'penumpang' ? (f.jenis === 'makanan' ? 'makanan' : 'paket') : null }, t);
       cx.restore();
-      pencahayaanLuar(m, t, jalan, vehX - 70, vehY - 48 + goyang, !!s.biled, -1);
+      pencahayaanLuar(m, t, jalan, vehX + 64, vehY - 44 + goyang, !!s.biled);
     }
     /* Lajur depan (lawan arah ke kiri di jalan+96): digambar SETELAH lajur jauh & solid (tidak transparan, tidak nembus motor) */
     if (!balik) {
@@ -7759,7 +7845,8 @@
       }
     }
     gambarHujanRealistis(s, t, jalan, 0);
-    if (f.status === 'balik') teksTengah('↩️ Balik ke ' + (f.tujuanLabel || 'pangkalan'), 178, 15.5); /* P422 */
+    if (tHD.judul) teksTengah(tHD.judul, 178, 15.5);
+    else if (f.status === 'balik') teksTengah('↩️ Balik ke ' + (f.tujuanLabel || 'pangkalan'), 178, 15.5); /* P422 */
     else if (f.status === 'jemput') teksTengah((f.jenis === 'penumpang' ? '📍 Menjemput ' + ((f.nama || 'penumpang').split(' ')[0]) + ' di ' : (f.asalIkon || '🛍️') + ' Menuju ') + (f.asalNama || 'titik jemput') + ' · ' + kmTeks(f.sisaKm), 178, 15.5); /* P424 + P426 */
     else if (f.status === 'antar') teksTengah('🏁 Antar ke ' + (f.namaTujuan || 'tujuan') + ' · ' + kmTeks(f.sisaKm), 178, 15.5);
   }
@@ -7850,7 +7937,7 @@
   }
   /* geometri adegan travel: mobil selalu terlihat tepat di atas panel bawah; kota tumbuh ke atas */
   function geomTravel(s) {
-    var skala = cv.getBoundingClientRect().width / W || 1, bawah = Math.min(H * 0.84, H - (s.ruangBawah || 0) / skala);
+    var skala = (cv.clientWidth || cv.getBoundingClientRect().width) / W || 1, bawah = Math.min(H * 0.84, H - (s.ruangBawah || 0) / skala);
     var jalanTop = bawah - 64, hor = jalanTop - 14;
     return { bawah: bawah, jalanTop: jalanTop, hor: hor, carY: bawah - 6, sk: Math.max(0.42, Math.min(1.5, (hor - 170) / 150)) };
   }
@@ -10428,7 +10515,7 @@
       if (s.travel.mode === 'jalan') gambarJalanTravel(s, t, dt); else if (s.travel.mode === 'kapal') gambarKapalTravel(s, t); else gambarPoolTravel(s, t);
       kotakKedai = null; kotakBarista = null; kotakDepan = null; return;
     }
-    if (s.ojek && s.ojek.status !== 'standby' && s.ojek.status !== 'turun' && s.ojek.status !== 'ambil' && ((s.ojek.mode === 'mobil' || s.ojek.mode === 'pikap') ? s.mobil : (s.motorId || true))) { setSkala(0); gambarJalanRaya(s, t, dt); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
+    if (s.ojek && s.ojek.status !== 'standby' && ((s.ojek.mode === 'mobil' || s.ojek.mode === 'pikap') ? s.mobil : (s.motorId || true))) { setSkala(0); gambarJalanRaya(s, t, dt); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     if (s.posisi === 'kos') { setSkala(0); if (s.diMessKapal && s.diMessKapal.mode === 'kabin_kapal') gambarKamarMess(s, t); else gambarKos(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     kotakPemainRumah = null; kotakPasanganRumah = null;
     var jalan = W > H ? Math.round(H * 0.47) : (H - 345), trotoar = jalan - 56, dasarRuko = trotoar + 4, dasarKedai = jalan - 20, m = s.menit, yKaki = jalan - 9;
@@ -10458,10 +10545,11 @@
     }
     if (s.ojek && (s.ojek.status === 'turun' || s.ojek.status === 'ambil')) { /* P424: berhenti di depan bangunan seberang jalan (sisi kiri arah kanan) */
       if (gp > 0) { cx.fillStyle = 'rgba(10,18,45,' + (gp * 0.32).toFixed(3) + ')'; cx.fillRect(0, trotoar, W, H - trotoar); }
-      anim.motor.filter(function (mt) { return mt.jalur === 1; }).forEach(function (mt) { gambarMotor(mt, jalan, m, t); }); /* lajur jauh dikosongkan: kendaraan kita sedang menepi di sana */
       cx.save(); cx.translate(-camTr, 0);
       gambarAdeganBerhenti(s, t, jalan, trotoar, gp, camTr);
       cx.restore();
+      /* P429: lalu lintas lajur dekat (lawan arah) digambar SETELAH kendaraan kita di lajur jauh, jadi tidak saling tumpuk terbalik */
+      anim.motor.filter(function (mt) { return mt.jalur === 1; }).forEach(function (mt) { gambarMotor(mt, jalan, m, t); });
       pencahayaanLuar(m, t, jalan, null, null);
       gambarHujanRealistis(s, t, jalan, anim.angkat);
       kotakKedai = null; kotakBarista = null; kotakDepan = null; kotakPemainLuar = null; kotakNpcSekitar = [];
