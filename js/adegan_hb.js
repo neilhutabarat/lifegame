@@ -53,7 +53,29 @@
     cx.strokeStyle = kl; cx.lineWidth = tebal;
     cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.stroke();
   }
-  function _hbKapsulMasuk(cx, x0, y0, x1, y1, kl, klTujuan, tebal) {
+  function _hbAliranLendir(cx, xAsal, yAsal, yDasar, t, sc) {
+    /* Aliran lendir alami mengalir mulus dari portal ke dasar tanpa titik-titik loncat */
+    var h = Math.max(4, yDasar - yAsal);
+    var w = (1.6 + 0.35 * Math.sin(t / 460)) * sc;
+    var gFlow = cx.createLinearGradient(xAsal, yAsal, xAsal, yDasar);
+    gFlow.addColorStop(0, 'rgba(248,252,255,0.78)');
+    gFlow.addColorStop(0.65, 'rgba(240,248,255,0.58)');
+    gFlow.addColorStop(1, 'rgba(240,248,255,0.42)');
+    cx.save();
+    cx.fillStyle = gFlow;
+    cx.beginPath();
+    cx.moveTo(xAsal - w * 1.15, yAsal);
+    cx.bezierCurveTo(xAsal - w * 0.45, yAsal + h * 0.35, xAsal - w * 0.55, yAsal + h * 0.72, xAsal - w * 1.6, yDasar);
+    cx.lineTo(xAsal + w * 1.6, yDasar);
+    cx.bezierCurveTo(xAsal + w * 0.55, yAsal + h * 0.72, xAsal + w * 0.45, yAsal + h * 0.35, xAsal + w * 1.15, yAsal);
+    cx.closePath();
+    cx.fill();
+    /* Kilau lembut di tengah aliran */
+    var kilauY = yAsal + h * (0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t / 520)));
+    cx.fillStyle = 'rgba(255,255,255,0.72)';
+    cx.beginPath(); cx.ellipse(xAsal - w * 0.15, kilauY, Math.max(0.45, w * 0.28), Math.max(1.2, h * 0.14), 0, 0, Math.PI * 2); cx.fill();
+    cx.restore();
+  }
     /* Batang kapsul masuk ke dalam celah portal tubuh secara detil + visual kondom/urat + kilau lendir */
     var dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1;
     var ux = dx / L, uy = dy / L, nx = -uy, ny = ux, ang = Math.atan2(uy, ux);
@@ -136,8 +158,6 @@
     cx.fillStyle = 'rgba(255,255,255,0.78)';
     cx.beginPath(); cx.ellipse(x0 + ux * L * 0.42 + nx * (tebal * 0.28), y0 + uy * L * 0.42 + ny * (tebal * 0.28), 1.6, 0.7, ang, 0, Math.PI * 2); cx.fill();
     cx.beginPath(); cx.ellipse(x1 - ux * 0.8 - nx * (tebal * 0.32), y1 - uy * 0.8 - ny * (tebal * 0.32), 1.4, 0.65, ang, 0, Math.PI * 2); cx.fill();
-    cx.fillStyle = 'rgba(240,248,255,' + (0.78 * (1 - tetesP * 0.7)).toFixed(2) + ')';
-    cx.beginPath(); cx.ellipse(mxK, myK + tebal * 0.42 + tetesP * 7.5, 0.95, 1.35, 0, 0, Math.PI * 2); cx.fill();
     /* Lipatan bibir portal pipih realistis atas-bawah & kilau lembab menutup ujung agar masuk mulus */
     cx.fillStyle = klTujuan || kl;
     cx.beginPath();
@@ -151,19 +171,18 @@
     cx.beginPath(); cx.ellipse(x1 - ux * 0.4 + nx * (tebal * 0.46), y1 - uy * 0.4 + ny * (tebal * 0.46), 0.9, 0.45, ang, 0, Math.PI * 2); cx.fill();
     cx.restore();
   }
-  function _hbGambarMakro(cx, fx, fy, fw, fh, angleRad, t, klCewek, klPria, mode, geserHex) {
-    /* Bingkai makro serbaguna: menyesuaikan orientasi gaya HB, tubuh cewek & cowok parsial, kapsul besar padat di portal, & lendir terus mengalir */
+  function _hbGambarMakro(cx, fx, fy, fw, fh, angleRad, masukNorm, t, klCewek, klPria, mode, geserHex) {
+    /* Bingkai makro serbaguna: sinkron penuh dgn gerakan & orientasi adegan, kapsul 3x lebih besar masuk mentok, & aliran lendir natural */
     var sc = fw / 114;
     var cxM = fx + fw * 0.5, cyM = fy + fh * 0.5;
-    var rCepat = Math.sin(t / 128);
-    var masukDalam = (1 + rCepat) * 0.5;
-    var swayY = Math.sin(t / 256) * 1.0;
+    var masukDalam = Math.max(0, Math.min(1, masukNorm != null ? masukNorm : (0.5 + 0.5 * Math.sin(t / 128))));
+    var swayY = (masukDalam - 0.5) * 1.4;
     var klCG = geserHex(klCewek, -16);
     var klPG = geserHex(klPria, -15);
-    var tebalK = 10.4 * sc;
-    var xPortalL = -11 * sc - masukDalam * 2.0 * sc, yPortalL = 0;
-    var xPriaL = xPortalL + (18.5 - masukDalam * 13.8) * sc, yPriaL = swayY * sc;
-    var bukaR = tebalK * 0.56 + masukDalam * 0.9 * sc;
+    var tebalK = 18.0 * sc;
+    var xPortalL = -10 * sc - masukDalam * 1.8 * sc, yPortalL = 0;
+    var xPriaL = xPortalL + (12.5 - masukDalam * 9.8) * sc, yPriaL = swayY * sc;
+    var bukaR = tebalK * 0.55 + masukDalam * 0.8 * sc;
     var fr = Math.max(6, 9 * sc);
 
     cx.save();
@@ -275,36 +294,26 @@
     cx.stroke();
     cx.restore();
 
-    /* 5. Lendir terus-menerus menetes ke bawah (mengikuti gravitasi layar) + genangan basah di dasar bingkai */
+    /* 5. Aliran lendir natural keluar dari portal mengalir ke dasar bingkai */
     var cosA = Math.cos(angleRad || 0), sinA = Math.sin(angleRad || 0);
     var pScrX = cxM + xPortalL * cosA - yPortalL * sinA;
     var pScrY = cyM + xPortalL * sinA + yPortalL * cosA;
-    var kT;
-    for (kT = 0; kT < 3; kT++) {
-      var pT = ((t / 620) + kT * 0.333) % 1;
-      var dropX = pScrX + (kT - 1) * 2.2 * sc + 1.5 * sc;
-      var dropY = pScrY + 3.5 * sc + pT * (fh * 0.48);
-      cx.fillStyle = 'rgba(240,248,255,' + (0.88 - pT * 0.30).toFixed(2) + ')';
-      cx.beginPath();
-      cx.ellipse(dropX, dropY, (1.0 - pT * 0.2) * sc, (1.5 + pT * 0.45) * sc, 0, 0, Math.PI * 2);
-      cx.fill();
-    }
+    _hbAliranLendir(cx, pScrX + 1.5 * sc, pScrY + 4.0 * sc, fy + fh - 3.2 * sc, t, sc);
     cx.fillStyle = 'rgba(240,248,255,0.58)';
-    cx.beginPath(); cx.ellipse(pScrX + 2.5 * sc, fy + fh - 3.5 * sc, 8.5 * sc, 2.0 * sc, 0, 0, Math.PI * 2); cx.fill();
-    cx.fillStyle = 'rgba(255,255,255,0.78)';
-    cx.beginPath(); cx.ellipse(pScrX + 1.2 * sc, fy + fh - 3.8 * sc, 4.2 * sc, 0.95 * sc, -0.04, 0, Math.PI * 2); cx.fill();
+    cx.beginPath(); cx.ellipse(pScrX + 2.0 * sc, fy + fh - 3.2 * sc, 9.0 * sc, 2.1 * sc, 0, 0, Math.PI * 2); cx.fill();
+    cx.fillStyle = 'rgba(255,255,255,0.76)';
+    cx.beginPath(); cx.ellipse(pScrX + 1.2 * sc, fy + fh - 3.5 * sc, 4.4 * sc, 0.95 * sc, -0.04, 0, Math.PI * 2); cx.fill();
     cx.restore();
   }
-  function _hbGambarMakroOralPortal(cx, fx, fy, fw, fh, t, klCewek, klPria, geserHex) {
-    /* Bingkai makro hisap & jilat portal: lipatan portal realistis + bibir & lidah pria menjilat intens + lendir menetes terus */
+  function _hbGambarMakroOralPortal(cx, fx, fy, fw, fh, masukNorm, t, klCewek, klPria, geserHex) {
+    /* Bingkai makro hisap & jilat portal sinkron dengan adegan + aliran lendir natural */
     var sc = fw / 114;
     var cxM = fx + fw * 0.5, cyM = fy + fh * 0.5;
-    var rJ = Math.sin(t / 115);
-    var majuJ = (1 + rJ) * 0.5;
+    var majuJ = Math.max(0, Math.min(1, masukNorm != null ? masukNorm : (0.5 + 0.5 * Math.sin(t / 118))));
     var lidahY = Math.sin(t / 92) * 3.8 * sc;
     var klCG = geserHex(klCewek, -16), klPG = geserHex(klPria, -15);
     var xP = cxM - 12 * sc, yP = cyM;
-    var xMlt = cxM + (13 - majuJ * 7.5) * sc, yMlt = cyM + Math.sin(t / 190) * 1.4 * sc;
+    var xMlt = cxM + (13 - majuJ * 7.5) * sc, yMlt = cyM + (majuJ - 0.5) * 2.0 * sc;
     var fr = Math.max(6, 9 * sc);
 
     cx.save();
@@ -378,27 +387,21 @@
     cx.beginPath(); cx.ellipse(xMlt + 0.5 * sc, yMlt - 4.8 * sc, 2.8 * sc, 2.2 * sc, -0.2, 0, Math.PI * 2); cx.fill();
     cx.beginPath(); cx.ellipse(xMlt + 0.6 * sc, yMlt + 4.8 * sc, 2.8 * sc, 2.2 * sc, 0.2, 0, Math.PI * 2); cx.fill();
 
-    /* Tetesan lendir terus mengalir */
-    var kJ;
-    for (kJ = 0; kJ < 3; kJ++) {
-      var pJ = ((t / 580) + kJ * 0.333) % 1;
-      cx.fillStyle = 'rgba(240,248,255,' + (0.88 - pJ * 0.3).toFixed(2) + ')';
-      cx.beginPath(); cx.ellipse(xP + (kJ - 0.5) * 2.2 * sc, yP + 4 * sc + pJ * (fh * 0.45), 0.9 * sc, 1.5 * sc, 0, 0, Math.PI * 2); cx.fill();
-    }
+    /* Aliran lendir natural dari portal ke dasar bingkai */
+    _hbAliranLendir(cx, xP + 1.5 * sc, yP + 4.5 * sc, fy + fh - 3.2 * sc, t, sc);
     cx.fillStyle = 'rgba(240,248,255,0.62)';
-    cx.beginPath(); cx.ellipse(xP + 2 * sc, fy + fh - 3.4 * sc, 8.2 * sc, 2.0 * sc, 0, 0, Math.PI * 2); cx.fill();
+    cx.beginPath(); cx.ellipse(xP + 2 * sc, fy + fh - 3.2 * sc, 8.6 * sc, 2.0 * sc, 0, 0, Math.PI * 2); cx.fill();
     cx.restore();
   }
-  function _hbGambarMakroEmut(cx, fx, fy, fw, fh, t, klCewek, klPria, geserHex) {
-    /* Bingkai makro istri mengemut kapsul dengan mulutnya: kapsul tebal (kondom/urat) masuk ke bibir & lidah istri */
+  function _hbGambarMakroEmut(cx, fx, fy, fw, fh, masukNorm, t, klCewek, klPria, geserHex) {
+    /* Bingkai makro istri mengemut kapsul besar (sinkron dengan adegan) + aliran saliva natural */
     var sc = fw / 114;
     var cxM = fx + fw * 0.5, cyM = fy + fh * 0.5;
-    var rE = Math.sin(t / 132);
-    var masukE = (1 + rE) * 0.5;
-    var xPangkal = cxM - 24 * sc, yPangkal = cyM + 4 * sc;
-    var xMulut = cxM + (12 - masukE * 13.5) * sc, yMulut = cyM - 2 * sc + masukE * 1.8 * sc;
+    var masukE = Math.max(0, Math.min(1, masukNorm != null ? masukNorm : (0.5 + 0.5 * Math.sin(t / 132))));
+    var xPangkal = cxM - 18 * sc, yPangkal = cyM + 3 * sc;
+    var xMulut = cxM + (6 - masukE * 10.5) * sc, yMulut = cyM - 1 * sc + masukE * 1.6 * sc;
     var klCG = geserHex(klCewek, -16), klPG = geserHex(klPria, -15);
-    var tebalK = 9.8 * sc;
+    var tebalK = 16.5 * sc;
     var fr = Math.max(6, 9 * sc);
 
     cx.save();
@@ -450,15 +453,10 @@
     cx.fillStyle = 'rgba(255,240,245,0.62)';
     cx.beginPath(); cx.ellipse(xMulut + 0.2 * sc, yMulut - tebalK * 0.50, 1.5 * sc, 0.7 * sc, -0.15, 0, Math.PI * 2); cx.fill();
 
-    /* Lendir & saliva menetes terus dari sudut bibir & batang kapsul */
-    var kE;
-    for (kE = 0; kE < 3; kE++) {
-      var pE = ((t / 600) + kE * 0.333) % 1;
-      cx.fillStyle = 'rgba(240,248,255,' + (0.86 - pE * 0.3).toFixed(2) + ')';
-      cx.beginPath(); cx.ellipse((xPangkal + xMulut) * 0.5 + (kE - 1) * 2.5 * sc, yMulut + 4.5 * sc + pE * (fh * 0.44), 0.9 * sc, 1.45 * sc, 0, 0, Math.PI * 2); cx.fill();
-    }
+    /* Aliran lendir & saliva natural dari sudut bibir ke dasar bingkai */
+    _hbAliranLendir(cx, xMulut - 2 * sc, yMulut + tebalK * 0.46, fy + fh - 3.2 * sc, t, sc);
     cx.fillStyle = 'rgba(240,248,255,0.60)';
-    cx.beginPath(); cx.ellipse(cxM, fy + fh - 3.4 * sc, 8.8 * sc, 2.0 * sc, 0, 0, Math.PI * 2); cx.fill();
+    cx.beginPath(); cx.ellipse(xMulut - 1.5 * sc, fy + fh - 3.2 * sc, 9.0 * sc, 2.0 * sc, 0, 0, Math.PI * 2); cx.fill();
     cx.restore();
   }
   function _hbGambarTangan(cx, x1, y1, ang, kl, tebal, tepi) {
@@ -610,20 +608,14 @@
     cx.restore();
   }
   function _hbLendir(cx, x, yKasur, t, faseOff) {
-    var f = 0.86 + 0.14 * Math.sin((t / 520) + (faseOff || 0));
-    var drip = ((t / 1550) + (faseOff || 0)) % 1;
-    var drip2 = ((t / 1850) + (faseOff || 0) + 0.45) % 1;
+    var f = 0.90 + 0.10 * Math.sin((t / 520) + (faseOff || 0));
     cx.save();
+    _hbAliranLendir(cx, x - 0.5, yKasur - 7.5, yKasur, t + (faseOff || 0) * 400, 0.72);
     cx.fillStyle = 'rgba(240,248,255,0.52)';
     cx.beginPath(); cx.ellipse(x, yKasur, 7.6 * f, 2.2 * f, 0, 0, Math.PI * 2); cx.fill();
     cx.fillStyle = 'rgba(255,255,255,0.72)';
     cx.beginPath(); cx.ellipse(x - 1.4, yKasur - 0.3, 3.8 * f, 1.0 * f, -0.05, 0, Math.PI * 2); cx.fill();
     cx.beginPath(); cx.ellipse(x + 5.8, yKasur + 0.7, 1.6, 0.65, 0.1, 0, Math.PI * 2); cx.fill();
-    /* Tetesan lendir jatuh perlahan ke genangan kasur */
-    cx.fillStyle = 'rgba(240,248,255,' + (0.76 * (1 - drip * 0.65)).toFixed(2) + ')';
-    cx.beginPath(); cx.ellipse(x - 0.8, yKasur - 7.5 + drip * 7.5, 0.85, 1.25, 0, 0, Math.PI * 2); cx.fill();
-    cx.fillStyle = 'rgba(255,255,255,' + (0.68 * (1 - drip2 * 0.65)).toFixed(2) + ')';
-    cx.beginPath(); cx.ellipse(x + 2.4, yKasur - 5.5 + drip2 * 6.0, 0.75, 1.05, 0, 0, Math.PI * 2); cx.fill();
     cx.restore();
   }
   function _hbKasurDiagonal(cx, xKasur, yKas) {
@@ -688,6 +680,7 @@
     var yKas = yBantal + 12;
     var cwkBawah = pBawah.gender === 'cewek';
     var eB = _hbEks(t, 0.2), eA = _hbEks(t, 1.4);
+    var _makroAng = 0.08, _makroMasuk = (1 + ritme) * 0.5;
     cx.save();
     /* Kamera close-up agar detail wajah, anatomi, kapsul, & lendir tampak lebih jelas */
     var zPivotX = xKasur + 68, zPivotY = yKas - 10;
@@ -738,7 +731,9 @@
       });
 
       /* Kapsul tampak jelas keluar-masuk di celah sudut pangkuan */
-      _hbKapsulMasuk(cx, xPingCwoD + 4, yD - 3, xAD - 2, yPingD + 1.5, klBawah, klAtas, 3.5);
+      _hbKapsulMasuk(cx, xPingCwoD + 4, yD - 3, xAD - 2, yPingD + 1.5, klBawah, klAtas, 7.6);
+      _makroAng = Math.atan2((yD - 3) - (yPingD + 1.5), (xPingCwoD + 4) - (xAD - 2));
+      _makroMasuk = (1 - ritmeD) * 0.5;
 
       /* Lapisan terdekat: kaki dekat & kepala cewek di depan layer wajah cowok */
       _hbTubuhDanKaki(cx, klAtas, function () {
@@ -779,7 +774,9 @@
         _hbTulangKaki(cx, [[xHipCwo + 1, yHipCwo + 3], [xKasur + 48, yKas + 6], [xKasur + 28, yKas + 8]], HB_GARIS, 7.2, HB_GARIS);
       }, function () {
         _hbTulangKaki(cx, [[xHipCwo - 2, yHipCwo], [xKasur + 38, yKas - 2], [xKasur + 20, yKas - 1]], klAtasJauh, 6.4);
-        _hbKapsulMasuk(cx, xHipCwo + 3, yHipCwo - 0.5, xMasukD, yMasukD, klAtas, klBawah, 3.7);
+        _hbKapsulMasuk(cx, xHipCwo + 3, yHipCwo - 0.5, xMasukD, yMasukD, klAtas, klBawah, 7.8);
+        _makroAng = Math.atan2((yHipCwo - 0.5) - yMasukD, (xHipCwo + 3) - xMasukD);
+        _makroMasuk = (1 + ritmeDoggy) * 0.5;
         _hbBadanSamping(cx, xHipCwo, yHipCwo + 1, xBahuCwo, yBahuCwo, klAtas, pAtas.gender !== 'cowok', 1, 1.32);
         _hbTulangKaki(cx, [[xHipCwo + 1, yHipCwo + 3], [xKasur + 48, yKas + 6], [xKasur + 28, yKas + 8]], klAtas, 7.2);
       });
@@ -812,7 +809,9 @@
         _hbKurva(cx, xC - 1, yPingC - 1, xB - 2, yB - 17, xB - 10, yB - 12, klAtasJauh, 5.8);
         _hbBadanSamping(cx, xC + 1, yPingC + 1, xC, yBahuC, klAtas, pAtas.gender !== 'cowok', -1, 1.28);
       });
-      _hbKapsulMasuk(cx, xB + 4, yB - 13, xC - 2, yPingC + 1, klBawah, klAtas, 3.5);
+      _hbKapsulMasuk(cx, xB + 4, yB - 13, xC - 2, yPingC + 1, klBawah, klAtas, 7.6);
+      _makroAng = Math.atan2((yB - 13) - (yPingC + 1), (xB + 4) - (xC - 2));
+      _makroMasuk = (1 + ritme) * 0.5;
       _hbTubuhDanKaki(cx, klAtas, function () {
         _hbKurva(cx, xC + 3, yPingC + 2, xB + 8, yB - 4, xB - 2, yB - 1, HB_GARIS, 7.0);
       }, function () {
@@ -852,7 +851,9 @@
       }, function () {
         _hbBadanSamping(cx, xPingCwkA + 1, yPinggulCwk, xBahuCwk, yBahuCwk, klAtas, pAtas.gender !== 'cowok', -1, 1.44, -1.0);
       });
-      _hbKapsulMasuk(cx, cxA, yPingCwoA - 1, xPingCwkA, yPinggulCwk + 1.5, klBawah, klAtas, 3.7);
+      _hbKapsulMasuk(cx, cxA, yPingCwoA - 1, xPingCwkA, yPinggulCwk + 1.5, klBawah, klAtas, 8.0);
+      _makroAng = Math.atan2((yPingCwoA - 1) - (yPinggulCwk + 1.5), cxA - xPingCwkA);
+      _makroMasuk = (1 + Math.sin(_hbFase.cewekAtas)) * 0.5;
       cx.save();
       cx.strokeStyle = 'rgba(115,58,46,0.48)'; cx.lineWidth = 1.05; cx.lineCap = 'round';
       cx.beginPath(); cx.moveTo(xPingCwkA - 3.2, yPinggulCwk + 1.2); cx.quadraticCurveTo(xPingCwkA, yPinggulCwk + 3.4, xPingCwkA + 3.2, yPinggulCwk + 1.2); cx.stroke();
@@ -892,7 +893,9 @@
         _hbTulangKaki(cx, [[xHipK + 2, yHipK + 2], [xKasur + 78, yKas + 6], [xKasur + 98, yKas + 6]], klAtas, 7.0, false, false, 0.65);
       });
       _hbKepala(cx, gambarKepalaPotret, xBahuK, yBahuK + 1, xBahuK - 2, yBahuK - 11, 10.6, pAtas, -0.26, eA, klAtas, 0.70, -1);
-      _hbKapsulMasuk(cx, xHipK - 2, yHipK + 3, xPingCwkK + 2, yPingCwkK, klAtas, klBawah, 3.6);
+      _hbKapsulMasuk(cx, xHipK - 2, yHipK + 3, xPingCwkK + 2, yPingCwkK, klAtas, klBawah, 7.8);
+      _makroAng = Math.atan2((yHipK + 3) - yPingCwkK, (xHipK - 2) - (xPingCwkK + 2));
+      _makroMasuk = (1 + ritme) * 0.5;
       _hbTubuhDanKaki(cx, klBawah, function () {
         _hbTulangKaki(cx, [[xPingCwkK + 1, yPingCwkK + 5], [xKasur + 74, yKas + 6], [xKasur + 90, yKas + 12]], HB_GARIS, 7.2, HB_GARIS, true);
       }, function () {
@@ -959,6 +962,7 @@
       });
       _hbKurva(cx, xKasur + 29, yKas - 1, xKasur + 38, yKas + 5, xKasur + 46, yKas + 7, klCwkJ, 3.4, true);
       _hbLendir(cx, xPortJ + 3, yKas + 7, t, 0.25);
+      _makroMasuk = (1 - Math.sin(t / 118)) * 0.5;
     } else if (gaya === 'emut_kapsul') {
       /* ISTRI MENGEMUT KAPSUL DENGAN MULUTNYA: cowok bersandar santai, istri berlutut mengemut kapsul naik-turun */
       var pCwoE = pBawah.gender === 'cowok' ? pBawah : pAtas;
@@ -988,7 +992,8 @@
       var xMulutE = xKasur + 65 - masukE * 4.2, yMulutE = yKas - 7 + masukE * 2.4;
 
       /* Kapsul tebal masuk ke mulut istri (tampak kondom/urat sesuai status) */
-      _hbKapsulMasuk(cx, xPingCwoE + 1, yPingCwoE - 2, xMulutE, yMulutE, klCwoE, klCwkE, 4.4);
+      _hbKapsulMasuk(cx, xPingCwoE + 1, yPingCwoE - 2, xMulutE, yMulutE, klCwoE, klCwkE, 8.6);
+      _makroMasuk = masukE;
 
       _hbTubuhDanKaki(cx, klCwkE, function () {
         _hbTulangKaki(cx, [[xHipCwkE, yHipCwkE], [xKasur + 96, yKas + 4], [xKasur + 108, yKas + 6]], HB_GARIS, 6.8, HB_GARIS);
@@ -1001,10 +1006,10 @@
       _hbKurva(cx, xBahuCwkE - 1, yBahuCwkE + 4, xKasur + 65, yKas - 12, xPingCwoE + 4, yPingCwoE - 2, klCwkE, 3.4, true);
       _hbLendir(cx, xPingCwoE + 8, yKas + 7, t, 0.38);
     } else if (gaya === 'close_up') {
-      /* CLOSE-UP KAPSUL & PORTAL: bingkai makro utama di tengah dengan tubuh cowok & cewek parsial, kapsul besar padat di portal, & lendir mengalir terus */
+      /* CLOSE-UP KAPSUL & PORTAL: bingkai makro utama di tengah dengan tubuh cowok & cewek parsial, kapsul 3x lebih besar mentok di portal, & aliran lendir natural */
       var klCwkCU = pBawah.gender === 'cewek' ? klBawah : (pAtas.gender === 'cewek' ? klAtas : klBawah);
       var klCwoCU = pBawah.gender === 'cowok' ? klBawah : (pAtas.gender === 'cowok' ? klAtas : klAtas);
-      _hbGambarMakro(cx, xKasur + 13, yKas - 40, 114, 60, 0.06, t, klCwkCU, klCwoCU, 'normal', geserHex);
+      _hbGambarMakro(cx, xKasur + 13, yKas - 40, 114, 60, 0.06, (1 + ritme) * 0.5, t, klCwkCU, klCwoCU, 'normal', geserHex);
     } else {
       /* ROMANTIS (Normal, Diagonal 3/4): kapsul proporsional tidak kepanjangan, kedua kaki cowok tampak + belahan pantat alami */
       var ayunMajuN = -ritme * 3.4 * ritmeAmp;
@@ -1040,7 +1045,9 @@
       _hbTulangKaki(cx, [[xBahuAtas + 1, yBahuAtas + 2], [xKasur + 38, yKas + 4], [xKasur + 31, yKas + 6]], klAtas, 3.6, HB_GARIS, true);
       /* Tangan cewek merebah santai di atas kasur (tidak menutupi wajah maupun portal) */
       _hbKurva(cx, xKasur + 29, yKas - 1, xKasur + 36, yKas + 5, xKasur + 43, yKas + 7, klBawah, 3.4, true);
-      _hbKapsulMasuk(cx, xPingAtas - 2, yPingAtas + 1, xPingCwkR + 2, yPingCwkR, klAtas, klBawah, 3.6);
+      _hbKapsulMasuk(cx, xPingAtas - 2, yPingAtas + 1, xPingCwkR + 2, yPingCwkR, klAtas, klBawah, 7.8);
+      _makroAng = Math.atan2((yPingAtas + 1) - yPingCwkR, (xPingAtas - 2) - (xPingCwkR + 2));
+      _makroMasuk = (1 + ritme) * 0.5;
       cx.save();
       cx.strokeStyle = 'rgba(115,58,46,0.52)'; cx.lineWidth = 1.05; cx.lineCap = 'round';
       cx.beginPath(); cx.moveTo(xPingCwkR + 1.5, yPingCwkR - 2.8); cx.quadraticCurveTo(xPingCwkR + 3.6, yPingCwkR, xPingCwkR + 1.5, yPingCwkR + 2.8); cx.stroke();
@@ -1092,18 +1099,12 @@
       var klCwkIn = pBawah.gender === 'cewek' ? klBawah : (pAtas.gender === 'cewek' ? klAtas : klBawah);
       var klCwoIn = pBawah.gender === 'cowok' ? klBawah : (pAtas.gender === 'cowok' ? klAtas : klAtas);
       if (gaya === 'jilat_portal') {
-        _hbGambarMakroOralPortal(cx, xKasur + 116, yKas - 52, 68, 42, t, klCwkIn, klCwoIn, geserHex);
+        _hbGambarMakroOralPortal(cx, xKasur + 116, yKas - 52, 68, 42, _makroMasuk, t, klCwkIn, klCwoIn, geserHex);
       } else if (gaya === 'emut_kapsul') {
-        _hbGambarMakroEmut(cx, xKasur + 116, yKas - 52, 68, 42, t, klCwkIn, klCwoIn, geserHex);
+        _hbGambarMakroEmut(cx, xKasur + 116, yKas - 52, 68, 42, _makroMasuk, t, klCwkIn, klCwoIn, geserHex);
       } else {
-        var angIn = gaya === 'cewek_atas' ? (Math.PI * 0.5)
-          : gaya === 'doggy' ? 0.04
-          : gaya === 'duduk_peluk' ? -0.26
-          : gaya === 'berlutut' ? 0.24
-          : gaya === 'berdiri_angkat' ? (Math.PI - 0.22)
-          : 0.08;
         var modeIn = gaya === 'doggy' ? 'doggy' : 'normal';
-        _hbGambarMakro(cx, xKasur + 116, yKas - 52, 68, 42, angIn, t, klCwkIn, klCwoIn, modeIn, geserHex);
+        _hbGambarMakro(cx, xKasur + 116, yKas - 52, 68, 42, _makroAng, _makroMasuk, t, klCwkIn, klCwoIn, modeIn, geserHex);
       }
     }
 
