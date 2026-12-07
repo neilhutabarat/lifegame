@@ -14593,7 +14593,57 @@
   function tahanLayar() {
     try { if (navigator.wakeLock && !kunciLayar && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(function (k) { kunciLayar = k; k.addEventListener('release', function () { kunciLayar = null; }); }).catch(function () {}); } catch (e) {}
   }
+  /* P434: saat HP tegak game diputar 90° lewat CSS; gulir sentuh bawaan browser tidak jalan di elemen yang diputar.
+     Gulir diterjemahkan manual: geser jari (arah layar) → gulir isi (arah tampilan), lengkap dengan luncuran (momentum). */
+  function pasangGulirDiputar() {
+    var appEl = $('app'); if (!appEl || appEl._gulirDiputar) return; appEl._gulirDiputar = true;
+    var g = null, luncur = 0;
+    function diputar() { return window.innerHeight > window.innerWidth && window.innerWidth <= 900; }
+    function bisaGulir(el, sumbu) {
+      for (var e = el; e && e !== appEl; e = e.parentElement) {
+        var cs = getComputedStyle(e);
+        if (sumbu === 'y' && /(auto|scroll)/.test(cs.overflowY) && e.scrollHeight > e.clientHeight + 1) return e;
+        if (sumbu === 'x' && /(auto|scroll)/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 1) return e;
+      }
+      return null;
+    }
+    appEl.addEventListener('touchstart', function (e) {
+      if (!diputar() || e.touches.length !== 1) { g = null; return; }
+      cancelAnimationFrame(luncur);
+      var t0 = e.touches[0];
+      g = { x: t0.clientX, y: t0.clientY, sx: t0.clientX, sy: t0.clientY, el: e.target, sumbu: null, box: null, vx: 0, vy: 0, tt: performance.now() };
+    }, { passive: true });
+    appEl.addEventListener('touchmove', function (e) {
+      if (!g || !diputar()) return;
+      var t1 = e.touches[0], dxL = t1.clientY - g.y, dyL = -(t1.clientX - g.x); /* delta dalam arah tampilan */
+      if (!g.sumbu) {
+        var tx = Math.abs(t1.clientY - g.sy), ty = Math.abs(t1.clientX - g.sx);
+        if (tx < 6 && ty < 6) return;
+        g.sumbu = ty >= tx ? 'y' : 'x';
+        g.box = bisaGulir(g.el, g.sumbu) || bisaGulir(g.el, g.sumbu === 'y' ? 'x' : 'y');
+        if (g.box && !(/(auto|scroll)/.test(getComputedStyle(g.box)[g.sumbu === 'y' ? 'overflowY' : 'overflowX']))) g.sumbu = g.sumbu === 'y' ? 'x' : 'y';
+      }
+      if (!g.box) return;
+      e.preventDefault();
+      var now = performance.now(), dtg = Math.max(1, now - g.tt);
+      if (g.sumbu === 'y') { g.box.scrollTop -= dyL; g.vy = -dyL / dtg; } else { g.box.scrollLeft -= dxL; g.vx = -dxL / dtg; }
+      g.x = t1.clientX; g.y = t1.clientY; g.tt = now;
+    }, { passive: false });
+    appEl.addEventListener('touchend', function () {
+      if (!g || !g.box) { g = null; return; }
+      var box = g.box, sumbu = g.sumbu, v = sumbu === 'y' ? g.vy : g.vx, tl = performance.now();
+      g = null;
+      (function jalan() { /* luncuran halus setelah jari dilepas */
+        var n = performance.now(), d = n - tl; tl = n;
+        if (Math.abs(v) < 0.02) return;
+        if (sumbu === 'y') box.scrollTop += v * d; else box.scrollLeft += v * d;
+        v *= Math.pow(0.995, d);
+        luncur = requestAnimationFrame(jalan);
+      })();
+    }, { passive: true });
+  }
   function mulai(data) {
+    pasangGulirDiputar();
     document.addEventListener('pointerdown', tahanLayar);
     document.addEventListener('visibilitychange', tahanLayar);
     window.addEventListener('resize', function () { terapkanOrientasi(false); });
