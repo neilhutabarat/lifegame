@@ -4695,8 +4695,9 @@
   function _hbBadanSamping(hx, hy, sx, sy, kl, cewek, fs, skala) {
     var dx = sx - hx, dy = sy - hy, L = Math.sqrt(dx * dx + dy * dy) || 1, tx = dx / L, ty = dy / L, nx = -ty * fs, ny = tx * fs, K = skala || 1;
     function gs(t, c, w) { var d = (t - c) / w; return Math.exp(-d * d); }
-    function dpn(t) { return K * (cewek ? 3.2 + 3.8 * gs(t, 0.66, 0.2) + 1.2 * gs(t, 0.02, 0.2) + 0.6 * t : 4.4 + 0.9 * gs(t, 0.72, 0.2)); }
-    function blk(t) { return K * (cewek ? 3.2 + 3.6 * gs(t, 0.02, 0.2) + 1.0 * gs(t, 0.82, 0.2) : 4.8 + 0.5 * gs(t, 0.8, 0.2)); }
+    function ec(t) { return t < 0 ? Math.sqrt(Math.max(0, 1 - Math.pow(t / 0.12, 2))) : 1; }
+    function dpn(t) { return K * ec(t) * (cewek ? 3.2 + 3.8 * gs(t, 0.66, 0.2) + 1.2 * gs(t, 0.02, 0.2) + 0.6 * t : 4.4 + 0.9 * gs(t, 0.72, 0.2)); }
+    function blk(t) { return K * ec(t) * (cewek ? 3.2 + 3.0 * gs(t, 0.04, 0.24) + 1.0 * gs(t, 0.82, 0.2) : 4.8 + 0.5 * gs(t, 0.8, 0.2)); }
     var n = 24, k, t, a = [], b = [];
     for (k = 0; k <= n; k++) {
       t = -0.12 + 1.12 * k / n;
@@ -4707,8 +4708,9 @@
     for (k = 1; k <= n; k++) cx.lineTo(a[k][0], a[k][1]);
     for (k = n; k >= 0; k--) cx.lineTo(b[k][0], b[k][1]);
     cx.closePath();
-    if (_hbLintasan === 1) { cx.strokeStyle = '#b58878'; cx.lineWidth = 2.1; cx.lineJoin = 'round'; cx.stroke(); return; }
-    cx.fillStyle = kl; cx.fill();
+    var rb = (cewek ? 4.6 : 5.6) * K;
+    if (_hbLintasan === 1) { cx.strokeStyle = '#b58878'; cx.lineWidth = 2.1; cx.lineJoin = 'round'; cx.stroke(); cx.beginPath(); cx.arc(sx, sy, rb, 0, Math.PI * 2); cx.stroke(); return; }
+    cx.fillStyle = kl; cx.fill(); cx.beginPath(); cx.arc(sx, sy, rb, 0, Math.PI * 2); cx.fill();
   }
   function _hbEks(t, fase) {
     var s1 = Math.sin(t / 680 + (fase || 0));
@@ -6173,8 +6175,9 @@
     var tx = Math.sin(lean), ty = -Math.cos(lean), nx = Math.cos(lean), ny = Math.sin(lean);
     var L = Math.sqrt((Sx - hx) * (Sx - hx) + (Sy - hy) * (Sy - hy));
     function gs(t, c, w) { var d = (t - c) / w; return Math.exp(-d * d); }
-    function dpn(t) { return cewek ? 2.9 + 3.6 * gs(t, 0.66, 0.2) + 1.2 * gs(t, 0.02, 0.2) + 0.6 * t : 4.0 + 0.9 * gs(t, 0.72, 0.2); }
-    function blk(t) { return cewek ? 2.9 + (lean > 0.45 ? 2.4 : 4.2) * gs(t, -0.02, 0.2) + 1.0 * gs(t, 0.82, 0.2) : 4.5 + 0.5 * gs(t, 0.8, 0.2); }
+    function ec(t) { return t < 0 ? Math.sqrt(Math.max(0, 1 - Math.pow(t / 0.2, 2))) : 1; }
+    function dpn(t) { return ec(t) * (cewek ? 2.9 + 3.6 * gs(t, 0.66, 0.2) + 1.2 * gs(t, 0.02, 0.2) + 0.6 * t : 4.0 + 0.9 * gs(t, 0.72, 0.2)); }
+    function blk(t) { return ec(t) * (cewek ? 2.9 + (lean > 0.45 ? 2.0 : 3.4) * gs(t, 0.02, 0.26) + 1.0 * gs(t, 0.82, 0.2) : 4.5 + 0.5 * gs(t, 0.8, 0.2)); }
     function pita(t0, t1, warna) {
       var n = 30, k, t, cxp, cyp, a = [], b = [];
       for (k = 0; k <= n; k++) {
