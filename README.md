@@ -293,3 +293,4 @@ P331. Bentuk tubuh dirapikan di fungsi karakter bersama (rumah, pangkalan, NPC):
 P332. Adegan HB (romantis, cewek di atas, duduk berpelukan): badan memakai siluet samping bersama yang sama dengan pengendara di pangkalan (dada, pinggang, bokong).
 P333. HB: kedua orang memakai siluet badan samping bersama di pose romantis, cewek di atas, duduk berpelukan, cuddling.
 P334. HB: semua 8 pose (doggy, 69, berdiri angkat, peluk belakang ikut) memakai siluet badan samping bersama untuk kedua orang.
+P335. HB: badan, kaki, dan lengan menyatu tanpa garis pembatas; kaki mengecil paha-lutut-betis-pergelangan, lengan mengecil ke tangan.

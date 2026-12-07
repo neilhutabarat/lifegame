@@ -4639,6 +4639,27 @@
     cx.lineTo(x, y + rr); cx.quadraticCurveTo(x, y, x + rr, y);
     cx.closePath();
   }
+  /* anggota badan manusia: dicap lingkaran berukuran mengecil (paha besar -> lutut -> betis -> pergelangan), tanpa garis pembatas di dalam */
+  function _hbCap(pts, wf, kl, tepiW) {
+    /* pts = titik jalur [[x,y],...]; wf(t)=lebar pada t 0..1 */
+    var tot = 0, seg = [], k;
+    for (k = 1; k < pts.length; k++) { var l = Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); seg.push(l); tot += l; }
+    var step = 0.8, n = Math.max(2, Math.ceil(tot / step)), q, run, si, f, x, y, t;
+    cx.fillStyle = (kl === HB_GARIS || (typeof kl === 'string' && kl.indexOf('rgba(120,72,62') === 0)) ? '#c9a597' : kl;
+    for (q = 0; q <= n; q++) {
+      t = q / n; run = t * tot; si = 0;
+      while (si < seg.length - 1 && run > seg[si]) { run -= seg[si]; si++; }
+      f = seg[si] ? Math.min(1, run / seg[si]) : 0;
+      x = pts[si][0] + (pts[si + 1][0] - pts[si][0]) * f; y = pts[si][1] + (pts[si + 1][1] - pts[si][1]) * f;
+      cx.beginPath(); cx.arc(x, y, Math.max(0.6, wf(t) / 2 + (tepiW || 0)), 0, Math.PI * 2); cx.fill();
+    }
+  }
+  function _hbSampelKurva(x0, y0, xm, ym, x1, y1) {
+    var a = [], q; for (q = 0; q <= 16; q++) { var t = q / 16, u = 1 - t; a.push([u * u * x0 + 2 * u * t * xm + t * t * x1, u * u * y0 + 2 * u * t * ym + t * t * y1]); }
+    return a;
+  }
+  function _hbLebarKaki(tb) { return function (t) { return tb * (1.28 - 0.56 * t + 0.16 * Math.exp(-Math.pow((t - 0.68) / 0.14, 2))); }; }
+  function _hbLebarLengan(tb) { return function (t) { return tb * (1.12 - 0.38 * t); }; }
   function _hbKapsul(x0, y0, x1, y1, kl, tebal, tepi) {
     cx.lineCap = 'round'; cx.lineJoin = 'round';
     if (tepi) {
@@ -4649,34 +4670,26 @@
     cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x1, y1); cx.stroke();
   }
   function _hbKurva(x0, y0, xm, ym, x1, y1, kl, tebal, tepi) {
-    cx.lineCap = 'round'; cx.lineJoin = 'round';
-    if (tepi) {
-      cx.strokeStyle = HB_GARIS; cx.lineWidth = tebal + 0.9;
-      cx.beginPath(); cx.moveTo(x0, y0); cx.quadraticCurveTo(xm, ym, x1, y1); cx.stroke();
-    }
-    cx.strokeStyle = kl; cx.lineWidth = tebal;
-    cx.beginPath(); cx.moveTo(x0, y0); cx.quadraticCurveTo(xm, ym, x1, y1); cx.stroke();
+    var pts = _hbSampelKurva(x0, y0, xm, ym, x1, y1), kaki = tebal >= 5.5, wf = kaki ? _hbLebarKaki(tebal) : _hbLebarLengan(tebal);
+    if (kl === HB_GARIS) { _hbCap(pts, wf, HB_GARIS, 0.5); return; }
+    if (tepi) _hbCap(pts, wf, HB_GARIS, 0.5);
+    _hbCap(pts, wf, kl, 0);
+    if (!kaki) { cx.fillStyle = kl; if (tepi) { cx.beginPath(); cx.arc(x1, y1, tebal * 0.62 + 0.45, 0, Math.PI * 2); cx.fillStyle = '#c9a597'; cx.fill(); } cx.beginPath(); cx.arc(x1, y1, tebal * 0.62, 0, Math.PI * 2); cx.fillStyle = kl; cx.fill(); }
   }
   function _hbTulangKaki(pts, kl, tebal, tepiColor) {
-    cx.lineCap = 'round'; cx.lineJoin = 'round';
-    if (tepiColor) {
-      cx.strokeStyle = tepiColor; cx.lineWidth = tebal + 0.9;
-      cx.beginPath(); cx.moveTo(pts[0][0], pts[0][1]);
-      for (var i = 1; i < pts.length; i++) cx.lineTo(pts[i][0], pts[i][1]);
-      cx.stroke();
-    }
-    cx.strokeStyle = kl; cx.lineWidth = tebal;
-    cx.beginPath(); cx.moveTo(pts[0][0], pts[0][1]);
-    for (var j = 1; j < pts.length; j++) cx.lineTo(pts[j][0], pts[j][1]);
-    cx.stroke();
+    var wf = _hbLebarKaki(tebal);
+    if (tepiColor) { _hbCap(pts, wf, tepiColor, 0.5); }
+    if (kl !== HB_GARIS) _hbCap(pts, wf, kl, 0);
   }
   /* Gambar siluet tubuh + kaki dengan garis tepi lembut tanpa garis hitam tebal */
+  var _hbLintasan = 0;
   function _hbTubuhDanKaki(kl, gambarTepianFn, gambarIsiFn) {
     cx.lineCap = 'round'; cx.lineJoin = 'round';
     cx.strokeStyle = HB_GARIS; cx.lineWidth = 0.9;
     gambarTepianFn();
-    cx.fillStyle = kl;
-    gambarIsiFn();
+    /* lintasan 1: hanya garis tepi (anggota & badan) -> lintasan 2: isi semua dengan satu warna kulit = tanpa garis pembatas di dalam */
+    _hbLintasan = 1; cx.save(); gambarIsiFn(); cx.restore();
+    _hbLintasan = 2; cx.fillStyle = kl; gambarIsiFn(); _hbLintasan = 0;
   }
   /* badan samping bersama (sama dengan bentuk pengendara di pangkalan): dada di depan, pinggang ramping, bokong di belakang; cowok tegap datar. fs = sisi depan (+1/-1 terhadap normal kiri sumbu pinggul->bahu) */
   function _hbBadanSamping(hx, hy, sx, sy, kl, cewek, fs, skala) {
@@ -4693,8 +4706,9 @@
     cx.beginPath(); cx.moveTo(a[0][0], a[0][1]);
     for (k = 1; k <= n; k++) cx.lineTo(a[k][0], a[k][1]);
     for (k = n; k >= 0; k--) cx.lineTo(b[k][0], b[k][1]);
-    cx.closePath(); cx.fillStyle = kl; cx.fill();
-    cx.strokeStyle = HB_GARIS; cx.lineWidth = 0.9; cx.stroke();
+    cx.closePath();
+    if (_hbLintasan === 1) { cx.strokeStyle = '#c9a597'; cx.lineWidth = 1.7; cx.lineJoin = 'round'; cx.stroke(); return; }
+    cx.fillStyle = kl; cx.fill();
   }
   function _hbEks(t, fase) {
     var s1 = Math.sin(t / 680 + (fase || 0));
