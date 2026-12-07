@@ -294,3 +294,4 @@ P332. Adegan HB (romantis, cewek di atas, duduk berpelukan): badan memakai silue
 P333. HB: kedua orang memakai siluet badan samping bersama di pose romantis, cewek di atas, duduk berpelukan, cuddling.
 P334. HB: semua 8 pose (doggy, 69, berdiri angkat, peluk belakang ikut) memakai siluet badan samping bersama untuk kedua orang.
 P335. HB: badan, kaki, dan lengan menyatu tanpa garis pembatas; kaki mengecil paha-lutut-betis-pergelangan, lengan mengecil ke tangan.
+P336. HB berbaring: garis tepi tegas antar dua tubuh (tidak lagi menyatu seperti lumer), selimut tidak tembus pandang.

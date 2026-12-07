@@ -4644,8 +4644,8 @@
     /* pts = titik jalur [[x,y],...]; wf(t)=lebar pada t 0..1 */
     var tot = 0, seg = [], k;
     for (k = 1; k < pts.length; k++) { var l = Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); seg.push(l); tot += l; }
-    var step = 0.8, n = Math.max(2, Math.ceil(tot / step)), q, run, si, f, x, y, t;
-    cx.fillStyle = (kl === HB_GARIS || (typeof kl === 'string' && kl.indexOf('rgba(120,72,62') === 0)) ? '#c9a597' : kl;
+    var step = 0.7, n = Math.max(2, Math.ceil(tot / step)), q, run, si, f, x, y, t;
+    cx.fillStyle = (kl === HB_GARIS || (typeof kl === 'string' && kl.indexOf('rgba(120,72,62') === 0)) ? '#b58878' : kl;
     for (q = 0; q <= n; q++) {
       t = q / n; run = t * tot; si = 0;
       while (si < seg.length - 1 && run > seg[si]) { run -= seg[si]; si++; }
@@ -4671,14 +4671,14 @@
   }
   function _hbKurva(x0, y0, xm, ym, x1, y1, kl, tebal, tepi) {
     var pts = _hbSampelKurva(x0, y0, xm, ym, x1, y1), kaki = tebal >= 5.5, wf = kaki ? _hbLebarKaki(tebal) : _hbLebarLengan(tebal);
-    if (kl === HB_GARIS) { _hbCap(pts, wf, HB_GARIS, 0.5); return; }
-    if (tepi) _hbCap(pts, wf, HB_GARIS, 0.5);
+    if (kl === HB_GARIS) { _hbCap(pts, wf, HB_GARIS, 0.8); return; }
+    if (tepi) _hbCap(pts, wf, HB_GARIS, 0.8);
     _hbCap(pts, wf, kl, 0);
-    if (!kaki) { cx.fillStyle = kl; if (tepi) { cx.beginPath(); cx.arc(x1, y1, tebal * 0.62 + 0.45, 0, Math.PI * 2); cx.fillStyle = '#c9a597'; cx.fill(); } cx.beginPath(); cx.arc(x1, y1, tebal * 0.62, 0, Math.PI * 2); cx.fillStyle = kl; cx.fill(); }
+    if (!kaki) { cx.fillStyle = kl; if (tepi) { cx.beginPath(); cx.arc(x1, y1, tebal * 0.62 + 0.45, 0, Math.PI * 2); cx.fillStyle = '#b58878'; cx.fill(); } cx.beginPath(); cx.arc(x1, y1, tebal * 0.62, 0, Math.PI * 2); cx.fillStyle = kl; cx.fill(); }
   }
   function _hbTulangKaki(pts, kl, tebal, tepiColor) {
     var wf = _hbLebarKaki(tebal);
-    if (tepiColor) { _hbCap(pts, wf, tepiColor, 0.5); }
+    if (tepiColor) { _hbCap(pts, wf, tepiColor, 0.8); }
     if (kl !== HB_GARIS) _hbCap(pts, wf, kl, 0);
   }
   /* Gambar siluet tubuh + kaki dengan garis tepi lembut tanpa garis hitam tebal */
@@ -4707,7 +4707,7 @@
     for (k = 1; k <= n; k++) cx.lineTo(a[k][0], a[k][1]);
     for (k = n; k >= 0; k--) cx.lineTo(b[k][0], b[k][1]);
     cx.closePath();
-    if (_hbLintasan === 1) { cx.strokeStyle = '#c9a597'; cx.lineWidth = 1.7; cx.lineJoin = 'round'; cx.stroke(); return; }
+    if (_hbLintasan === 1) { cx.strokeStyle = '#b58878'; cx.lineWidth = 2.1; cx.lineJoin = 'round'; cx.stroke(); return; }
     cx.fillStyle = kl; cx.fill();
   }
   function _hbEks(t, fase) {
@@ -4955,7 +4955,7 @@
     });
 
     if (!opsi.tanpaSelimut && gaya !== 'duduk_peluk' && gaya !== 'berdiri_angkat' && gaya !== 'doggy') {
-      cx.fillStyle = 'rgba(241,245,249,0.72)';
+      cx.fillStyle = 'rgba(226,232,240,0.95)';
       cx.beginPath();
       cx.moveTo(xKasur + 98, yKas - 1);
       cx.quadraticCurveTo(xKasur + 110, yKas - 3, xKasur + 120, yKas + 1);
