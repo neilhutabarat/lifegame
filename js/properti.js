@@ -136,6 +136,18 @@
     r.tagihanAir = 0; S.hariIni.pribadi = (S.hariIni.pribadi || 0) + tg;
     return { ok: true, teks: 'Tagihan air ledeng (PDAM) ' + rp(tg) + ' lunas.' };
   }
+  function totalPbb(r) { return (r && r.pbb && !r.pbb.bayar ? r.pbb.jml + (r.pbb.denda || 0) : 0) + ((r && r.pbbTunggak) || 0); }
+  function bayarPbb(S, idx) {
+    var list = daftarRumah(S), r = idx != null ? list[idx] : S.properti.rumah;
+    if (!r) return 'Belum punya rumah.';
+    var tg = totalPbb(r);
+    if (tg <= 0) return 'PBB rumah ini sudah lunas.';
+    if (S.bank.saldo >= tg) { S.bank.saldo -= tg; M().catatBank(S, 'PBB ' + (r.lokasiTeks || namaKota(r.kota)), -tg); }
+    else if ((S.uang.dompet || 0) >= tg) { S.uang.dompet -= tg; }
+    else return 'Saldo tidak cukup untuk bayar PBB (' + rp(tg) + ').';
+    if (r.pbb) { r.pbb.bayar = true; r.pbb.denda = 0; } r.pbbTunggak = 0; S.hariIni.pribadi = (S.hariIni.pribadi || 0) + tg;
+    return { ok: true, teks: '🧾 PBB ' + rp(tg) + ' lunas. Bukti bayar tersimpan.' };
+  }
   function instalPerabot(S, ruangIdx, itemId, rumahIdx) {
     var list = daftarRumah(S);
     var r = rumahIdx != null ? list[rumahIdx] : S.properti.rumah;
@@ -357,6 +369,21 @@
           kabar.push('Kontrak tahunan ' + nmLok + ' diperpanjang! ' + rp(r.sewa.tarif) + ' masuk rekening.');
         }
       }
+      /* P477: PBB tahunan (terbit 1 Agustus, jatuh tempo 31 Agustus, denda 2%/bulan maksimal 24 bulan) */
+      if (r.status === 'siap' && r.harga) {
+        var yP = tB.y, tglTerbit = KAL.dn(yP, 8, 1), tglTempo = KAL.dn(yP, 8, 31);
+        if (nBaru >= tglTerbit && (!r.pbb || r.pbb.tahun < yP)) {
+          if (r.pbb && !r.pbb.bayar) { /* tunggakan tahun lalu ikut terbawa */ r.pbbTunggak = (r.pbbTunggak || 0) + r.pbb.jml + (r.pbb.denda || 0); }
+          var jmlP = Math.max(g.KK_HARGA ? g.KK_HARGA(S, 120000) : 120000, Math.round(nilaiRumah(S, r) * 0.0009 / 1000) * 1000);
+          r.pbb = { tahun: yP, jml: jmlP, tempo: tglTempo, denda: 0, bayar: false };
+          kabar.push('🧾 PBB ' + nmLok + ' tahun ' + yP + ' terbit: ' + rp(jmlP) + ', jatuh tempo 31 Agustus. Bayar di menu Properti.');
+        }
+        if (r.pbb && !r.pbb.bayar && nBaru > r.pbb.tempo && tB.d === 1) {
+          var bln = Math.min(24, Math.floor((nBaru - r.pbb.tempo) / 30) + 1);
+          r.pbb.denda = Math.round(r.pbb.jml * 0.02 * bln / 1000) * 1000;
+          kabar.push('⚠️ PBB ' + nmLok + ' menunggak. Denda sekarang ' + rp(r.pbb.denda) + '.');
+        }
+      }
       /* tagihan air ledeng (PDAM) bulanan untuk rumah yang dihuni (tidak disewakan) */
       if (tB.d === 1 && r.status === 'siap' && !r.sewa) {
         var air = hitungTagihanAir(S, r.tipe);
@@ -402,7 +429,7 @@
     return kabar;
   }
 
-  g.KK_PROPERTI = { siapkan: siapkan, daftarRumah: daftarRumah, daftarKota: daftarKota, namaKota: namaKota, dataKota: dataKota, WILAYAH: WILAYAH, harga: harga, hitung: hitung, syarat: syarat, ajukan: ajukan, pindah: pindah, penghasilan: penghasilan, nilaiRumah: nilaiRumah,
+  g.KK_PROPERTI = { bayarPbb: bayarPbb, totalPbb: totalPbb, siapkan: siapkan, daftarRumah: daftarRumah, daftarKota: daftarKota, namaKota: namaKota, dataKota: dataKota, WILAYAH: WILAYAH, harga: harga, hitung: hitung, syarat: syarat, ajukan: ajukan, pindah: pindah, penghasilan: penghasilan, nilaiRumah: nilaiRumah,
     sisaPokok: sisaPokok, jualRumah: jualRumah, hargaTanah: hargaTanah, beliTanah: beliTanah, nilaiTanah: nilaiTanah, jualTanah: jualTanah, bphtb: bphtb, gantiHari: gantiHari,
     PERABOT_RUANG: PERABOT_RUANG, hitungTagihanAir: hitungTagihanAir, bayarAir: bayarAir, bayarCicilanKpr: bayarCicilanKpr, instalPerabot: instalPerabot, tarifSewa: tarifSewa, sewakanRumah: sewakanRumah, hentiSewaRumah: hentiSewaRumah };
 })(window);

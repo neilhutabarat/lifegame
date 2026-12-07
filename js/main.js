@@ -765,6 +765,7 @@
         else if (!sudahBlnMt && hMtr <= 3) chipBayar += '<span class="chip event bisa-tap" data-chipapp="motor">🏍️ Cicilan ' + esc(mt.nama.split(' ')[0]) + ' ' + (hMtr === 0 ? 'Hari ini' : 'H-' + hMtr) + ' · ' + rupiahPendek(kmtr.angsuran) + '</span>';
       });
       (PROPERTI.daftarRumah ? PROPERTI.daftarRumah(S) : []).forEach(function (rm) {
+        if (PROPERTI.totalPbb && PROPERTI.totalPbb(rm) > 0) chipBayar += '<span class="chip libur bisa-tap" data-chipapp="properti">🧾 PBB ' + rupiahPendek(PROPERTI.totalPbb(rm)) + '</span>';
         if (rm.tagihanAir > 0) chipBayar += '<span class="chip libur bisa-tap" data-chipapp="properti">💧 PDAM ' + rupiahPendek(rm.tagihanAir) + '</span>';
         if (rm.kpr) {
           var hKpr = selisihTgl(rm.kpr.tempo), sudahBlnK = (rm.kpr.terbayarSampai || 0) >= blnTagihH(rm.kpr.tempo);
@@ -4121,6 +4122,7 @@
           '<div class="chip-baris">' +
           (k ? '<button type="button" class="chip-tombol pilih" data-aksi="bayarKpr:' + idx + '">💳 ' + (k.tunggakan > 0 ? 'Tunggakan' : 'Bayar KPR') + '</button>' : '') +
           (r.tagihanAir > 0 ? '<button type="button" class="chip-tombol pilih" data-aksi="bayarAir:' + idx + '">💧 PDAM</button>' : '') +
+          (PROPERTI.totalPbb && PROPERTI.totalPbb(r) > 0 ? '<button type="button" class="chip-tombol pilih" data-aksi="bayarPbb:' + idx + '">🧾 PBB ' + rupiahPendek(PROPERTI.totalPbb(r)) + '</button>' : '') +
           (r.status === 'siap' && !r.dihuni && !r.sewa ? '<button type="button" class="chip-tombol pilih" data-aksi="pindahRumah:' + idx + '">Pindah</button><button type="button" class="chip-tombol" data-aksi="sewaRumah:' + idx + '|bulan">Sewa ' + rupiahPendek(tfBln) + '</button><button type="button" class="chip-tombol" data-aksi="sewaRumah:' + idx + '|tahun">' + rupiahPendek(tfThn) + '/th</button>' : '') +
           (r.sewa ? '<button type="button" class="chip-tombol" data-aksi="hentiSewaRumah:' + idx + '">Stop Sewa</button>' : '') +
           '<button type="button" class="chip-tombol' + (idx === pilihIdx ? ' pilih' : '') + '" data-aksi="pilihRumahProp:' + idx + '">🛋️ Perabot</button>' +
@@ -4321,6 +4323,29 @@
     if (p.length !== 3) return null;
     return Math.max(0, Math.floor((S.hari - KAL.dn(+p[0], +p[1], +p[2])) / 30.4));
   }
+  /* P477: lingkungan RT (iuran, kerja bakti) dan perawatan elektronik */
+  function htmlLingkungan() {
+    if (!REAL || !REAL.infoLingkungan) return '';
+    var L = REAL.infoLingkungan(S);
+    if (!L.aktif) return '';
+    return '<h3 class="subjudul">🏘️ Lingkungan RT</h3>' +
+      '<div class="kartu-item"><div><span class="ki-tag' + (L.akrab >= 50 ? ' milik' : ' promo') + '">Hubungan tetangga ' + L.akrab + '%</span><b>Iuran RT ' + rupiahPendek(L.iuran) + '/bln (tgl 5)</b>' +
+      '<small>Ikut kerja bakti ' + L.hadir + ' kali · absen beruntun ' + L.absen + (L.tunggak ? ' · Tunggakan iuran ' + rupiahPendek(L.tunggak) : '') + '</small></div>' +
+      '<div class="ki-aksi">' + (L.kb ? '<button type="button" class="chip-tombol pilih" data-aksi="ikutKb:1">🧹 Ikut Kerja Bakti</button><button type="button" class="chip-tombol" data-aksi="bayarKb:1">🙏 Uang pengganti ' + rupiahPendek(window.KK_HARGA ? window.KK_HARGA(S, 30000) : 30000) + '</button>' : '<small>Kerja bakti: Minggu pekan ke-2 tiap bulan</small>') + '</div></div>';
+  }
+  function htmlElektronik() {
+    if (!REAL || !REAL.infoElek) return '';
+    var E = REAL.infoElek(S);
+    if (!E.daftar.length) return '';
+    var h = '<h3 class="subjudul">🔧 Perawatan Elektronik</h3><div class="grid-2">';
+    E.daftar.forEach(function (x) {
+      var isAc = x.id === 'ac';
+      h += '<div class="kartu-item"><div><span class="ki-tag' + (x.rusak ? ' promo' : ' milik') + '">' + (x.rusak ? '⚠️ Rusak' : 'Normal') + '</span><b>' + esc(x.nama) + '</b>' +
+        '<small>' + (x.rusak ? 'Servis ' + rupiahPendek(x.rusak.biaya) : isAc ? (E.acKotor ? 'Belum dicuci ' + Math.round(E.hariCuci / 30) + ' bulan, sebaiknya dicuci' : 'Dicuci ' + Math.round(E.hariCuci / 30) + ' bulan lalu') : 'Berfungsi baik') + '</small></div><div class="ki-aksi">' +
+        (x.rusak ? '<button type="button" class="chip-tombol pilih" data-aksi="servisElek:' + x.id + '">🔧 Servis</button>' : isAc ? '<button type="button" class="chip-tombol pilih" data-aksi="servisAc:1">❄️ Cuci ' + rupiahPendek(window.KK_HARGA ? window.KK_HARGA(S, 80000) : 80000) + '</button>' : '<small>Aman ✓</small>') + '</div></div>';
+    });
+    return h + '</div>';
+  }
   /* P475: kartu pandemi (Kesehatan) */
   function htmlPandemi() {
     if (!REAL || !REAL.fasePandemi) return '';
@@ -4349,7 +4374,7 @@
     return h;
   }
   /* P471: kartu air: stok, toren berukuran, sumur bor, beli air tangki */
-  function htmlAirToren() { return htmlAirTorenInti() + htmlHamaRumah(); }
+  function htmlAirToren() { return htmlAirTorenInti() + htmlHamaRumah() + htmlLingkungan() + htmlElektronik(); }
   function htmlAirTorenInti() {
     if (!REAL || !REAL.infoAir) return '';
     var a = REAL.infoAir(S), kos = REAL.kosAir(S);
@@ -6928,6 +6953,11 @@
     else if (nama === 'obatHama' && REAL) {
       var ohB = REAL.OBAT_HAMA.filter(function (x) { return x.id === nilai; })[0];
       if (ohB) return { ket: ohB.nama, nominal: window.KK_HARGA ? window.KK_HARGA(S, ohB.harga) : ohB.harga };
+    } else if (nama === 'servisAc' && REAL) return { ket: 'Cuci AC (servis berkala)', nominal: window.KK_HARGA ? window.KK_HARGA(S, 80000) : 80000 };
+    else if (nama === 'bayarKb' && REAL) return { ket: 'Uang pengganti kerja bakti RT', nominal: window.KK_HARGA ? window.KK_HARGA(S, 30000) : 30000 };
+    else if (nama === 'servisElek' && REAL) {
+      var seB = S.real && S.real.elek && S.real.elek.rusak[nilai];
+      if (seB) return { ket: 'Servis ' + seB.nama, nominal: seB.biaya };
     } else if (nama === 'pasangSumur' && REAL) return { ket: 'Bor sumur + pompa jet', nominal: REAL.hargaAir(S, REAL.SUMUR_BOR.harga) };
     else if (nama === 'beliAirTangki' && REAL) {
       var atB = REAL.AIR_TANGKI.filter(function (x) { return x.l === +nilai; })[0];
@@ -7508,6 +7538,10 @@
     else if (nama === 'beliMasker' && REAL) { var rbm = REAL.beliMasker(S); hasilAksi(rbm && rbm.ok ? true : rbm, rbm && rbm.ok ? rbm.teks : ''); }
     else if (nama === 'vaksinCovid' && REAL) { var rvc = REAL.vaksinCovid(S); if (rvc && rvc.ok) { lompatWaktu(rvc.menit || 90); hasilAksi(true, rvc.teks); } else hasilAksi(rvc); }
     else if (nama === 'obatHama' && REAL) { var roh = REAL.pakaiObatHama(S, nilai); if (roh && roh.ok) { lompatWaktu(roh.menit || 5); hasilAksi(true, roh.teks); } else hasilAksi(roh); }
+    else if (nama === 'ikutKb' && REAL) { var rkb = REAL.ikutKerjaBakti(S); if (rkb && rkb.ok) { lompatWaktu(rkb.menit || 120); hasilAksi(true, rkb.teks); } else hasilAksi(rkb); }
+    else if (nama === 'bayarKb' && REAL) { var rbk = REAL.bayarPenggantiKb(S); hasilAksi(rbk && rbk.ok ? true : rbk, rbk && rbk.ok ? rbk.teks : ''); }
+    else if (nama === 'servisAc' && REAL) { var rsa = REAL.servisAc(S); if (rsa && rsa.ok) { lompatWaktu(rsa.menit || 60); hasilAksi(true, rsa.teks); } else hasilAksi(rsa); }
+    else if (nama === 'servisElek' && REAL) { var rse = REAL.perbaikiElek(S, nilai); if (rse && rse.ok) { lompatWaktu(rse.menit || 90); hasilAksi(true, rse.teks); } else hasilAksi(rse); }
     else if (nama === 'pinjamKeTeman' && REAL) { var pkt = String(nilai).split('|'), rpk = REAL.pinjamKeTeman(S, pkt[0], +pkt[1]); hasilAksi(rpk && rpk.ok ? true : rpk, rpk && rpk.ok ? rpk.teks : ''); }
     else if (nama === 'bayarUtangTeman' && REAL) { var rbu = REAL.bayarUtangKeTeman(S, +nilai); hasilAksi(rbu && rbu.ok ? true : rbu, rbu && rbu.ok ? rbu.teks : ''); }
     else if (nama === 'tolakTeman' && REAL) { var rttm = REAL.tolakPinjamanTeman(S, +nilai); hasilAksi(rttm && rttm.ok ? true : rttm, rttm && rttm.ok ? rttm.teks : ''); }
@@ -7826,6 +7860,7 @@
     else if (nama === 'wilProp') { app.wilProp = nilai; if ($('in-wil-nama')) app.wilNama = $('in-wil-nama').value; app.pesan = ''; }
     else if (nama === 'pilihRumahProp') { app.rumahPropIdx = +nilai; app.ruangProp = 0; app.yakinJualRumah = -1; app.pesan = ''; }
     else if (nama === 'pilihRuang') { app.ruangProp = +nilai; app.pesan = ''; }
+    else if (nama === 'bayarPbb') { var rpb = PROPERTI.bayarPbb(S, +nilai); hasilAksi(rpb && rpb.ok ? true : rpb, rpb && rpb.teks); }
     else if (nama === 'bayarAir') { var rba2 = PROPERTI.bayarAir(S, +nilai); hasilAksi(rba2 && rba2.ok ? true : rba2, rba2 && rba2.teks); }
     else if (nama === 'sewaRumah') { var psr = nilai.split('|'), rsr = PROPERTI.sewakanRumah(S, +psr[0], psr[1]); hasilAksi(rsr && rsr.ok ? true : rsr, rsr && rsr.teks); }
     else if (nama === 'hentiSewaRumah') { var rhs = PROPERTI.hentiSewaRumah(S, +nilai); hasilAksi(rhs && rhs.ok ? true : rhs, rhs && rhs.teks); }

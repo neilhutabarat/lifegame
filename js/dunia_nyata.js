@@ -202,6 +202,9 @@
     if (R.prenup == null) R.prenup = false;
     if (!R.asuransi) R.asuransi = { aktif: false, premi: 450000, jatuhTempoBln: -1 };
     if (!R.paspor) R.paspor = { punya: false, hajiPorsi: null, umrahCount: 0, tripList: [] };
+    /* P477: lingkungan RT (kerja bakti, iuran) & perawatan elektronik */
+    if (!R.lingkungan) R.lingkungan = { akrab: 60, absen: 0, kb: null, iuranTunggak: 0, iuranBln: -1, hadir: 0 };
+    if (!R.elek) R.elek = { umur: {}, rusak: {}, acCuci: -1 };
     /* P475: pandemi, hama & DBD */
     if (!R.pandemi) R.pandemi = { masker: 0, vaksin: [], isolSampai: -1, fase: '', bansos: {}, kebal: -1, pernahKena: 0 };
     if (!R.hama) R.hama = { nyamuk: 25, tikus: 15, obatSampai: -1, pestSampai: -1, rayapSampai: -1, jebakan: -1 };
@@ -1222,6 +1225,112 @@
     return { ok: true, teks: '🚛 ' + t.nama + ' (' + rp(h) + ') mengisi ' + (R.pdam.torenL ? 'toren' : 'bak') + ' rumah. Isi sekarang ' + Math.round(R.pdam.isi) + ' / ' + kap + ' L.' };
   }
 
+  /* ---------- Lingkungan RT: iuran bulanan & kerja bakti (P477) ---------- */
+  function bukanKos(S) { return !!(S && S.rumah && (S.rumah.jenis || 'kos') !== 'kos'); }
+  function iuranRt(S) { return g.KK_HARGA ? g.KK_HARGA(S, 50000) : 50000; }
+  function infoLingkungan(S) { var R = siapkan(S), L = R.lingkungan; return { akrab: Math.round(L.akrab), absen: L.absen, kb: L.kb && !L.kb.selesai ? L.kb : null, iuran: iuranRt(S), tunggak: L.iuranTunggak || 0, hadir: L.hadir || 0, aktif: bukanKos(S) }; }
+  function ubahAkrab(L, n) { L.akrab = Math.max(0, Math.min(100, L.akrab + n)); }
+  function ikutKerjaBakti(S) {
+    var R = siapkan(S), L = R.lingkungan;
+    if (!bukanKos(S)) return 'Kerja bakti hanya untuk warga kontrakan atau rumah sendiri.';
+    if (!L.kb || L.kb.selesai || L.kb.hari !== (S.hari || 0)) return 'Tidak ada kerja bakti hari ini.';
+    if ((S.menit || 0) % 1440 >= 11 * 60) return 'Kerja bakti sudah selesai (dimulai pukul 07.00).';
+    if (isolasiCovid(S)) return 'Kamu sedang isolasi mandiri, tidak boleh ikut kerja bakti.';
+    L.kb.selesai = true; L.absen = 0; L.hadir = (L.hadir || 0) + 1; ubahAkrab(L, 6);
+    if (S.diri) { S.diri.stamina = Math.max(0, (S.diri.stamina || 0) - 15); S.diri.kenyang = Math.min(100, (S.diri.kenyang || 0) + 8); }
+    return { ok: true, menit: 120, teks: '🧹 Kerja bakti membersihkan selokan dan jalan gang bersama warga. Dapat teh dan gorengan. Hubungan tetangga naik.' };
+  }
+  function bayarPenggantiKb(S) {
+    var R = siapkan(S), L = R.lingkungan;
+    if (!bukanKos(S)) return 'Kerja bakti hanya untuk warga kontrakan atau rumah sendiri.';
+    if (!L.kb || L.kb.selesai) return 'Tidak ada kerja bakti yang perlu diganti.';
+    var h = g.KK_HARGA ? g.KK_HARGA(S, 30000) : 30000;
+    var by = g.KK_UANG.bayarPilihan(S, h, 'Uang pengganti kerja bakti RT', S._metodeBayar || 'dompet');
+    if (by !== true) return by;
+    L.kb.selesai = true; L.absen = Math.max(0, L.absen - 1);
+    return { ok: true, teks: '🙏 Uang pengganti kerja bakti ' + rp(h) + ' dititipkan ke Pak RT. Tidak dianggap absen.' };
+  }
+  function tickLingkungan(S, nBaru, kabar, tB) {
+    var R = siapkan(S), L = R.lingkungan;
+    if (!bukanKos(S)) return;
+    /* kerja bakti kemarin yang diabaikan */
+    if (L.kb && !L.kb.selesai && nBaru > L.kb.hari) {
+      L.absen++; ubahAkrab(L, -4);
+      kabar.push('🧹 Kamu tidak ikut kerja bakti kemarin. Warga mulai membicarakan.' + (L.absen >= 3 ? ' Pak RT menegur karena sudah ' + L.absen + ' kali absen.' : ''));
+      if (L.absen >= 3) ubahAkrab(L, -4);
+      L.kb = null;
+    }
+    /* kerja bakti: Minggu minggu kedua tiap bulan; saat pandemi ketat ditiadakan */
+    var ketat = fasePandemi(S, nBaru).tutup;
+    if (tB.dow === 0 && tB.d >= 8 && tB.d <= 14 && !ketat) {
+      L.kb = { hari: nBaru, selesai: false };
+      kabar.push('📣 Kerja bakti RT hari ini pukul 07.00 (bersih-bersih selokan). Ikut, atau titip uang pengganti di menu Layanan Warga > Renov & Daya.');
+    }
+    /* iuran RT bulanan (keamanan, sampah, kas) tiap tanggal 5 */
+    if (tB.d === 5 && L.iuranBln !== tB.y * 12 + tB.m) {
+      L.iuranBln = tB.y * 12 + tB.m;
+      var iu = iuranRt(S) + (L.iuranTunggak || 0);
+      if (S.bank.saldo >= iu) { S.bank.saldo -= iu; S.bank.mutasi.unshift({ n: nBaru, ket: 'Iuran RT (keamanan & sampah)', jml: -iu }); L.iuranTunggak = 0; kabar.push('🏘️ Iuran RT bulan ini ' + rp(iu) + ' dibayar dari rekening.'); }
+      else if ((S.uang.dompet || 0) >= iu) { S.uang.dompet -= iu; L.iuranTunggak = 0; kabar.push('🏘️ Iuran RT bulan ini ' + rp(iu) + ' dibayar dari dompet.'); }
+      else { L.iuranTunggak = iu; ubahAkrab(L, -3); kabar.push('⚠️ Iuran RT ' + rp(iu) + ' belum terbayar (saldo kurang). Petugas RT menagih.'); }
+    }
+  }
+
+  /* ---------- Perawatan elektronik: AC cuci berkala, kerusakan acak, servis (P477) ---------- */
+  var ELEKTRONIK = [
+    { id: 'ac', nama: 'AC', rusakHari: 0.00028, biaya: [350000, 1500000] },
+    { id: 'kulkas', nama: 'Kulkas', rusakHari: 0.00015, biaya: [400000, 1200000] },
+    { id: 'kulkas2', nama: 'Kulkas 2 Pintu', rusakHari: 0.00015, biaya: [500000, 1500000] },
+    { id: 'mesincuci', nama: 'Mesin Cuci', rusakHari: 0.0003, biaya: [250000, 700000] },
+    { id: 'tv', nama: 'TV', rusakHari: 0.0002, biaya: [500000, 1500000] },
+    { id: 'tv55', nama: 'TV 55 inci', rusakHari: 0.0002, biaya: [800000, 2000000] },
+    { id: 'dispenser', nama: 'Dispenser', rusakHari: 0.0004, biaya: [120000, 400000] }
+  ];
+  function infoElek(S) {
+    var R = siapkan(S), E = R.elek, n = S.hari || 0, brg = (S.rumah && S.rumah.barang) || {};
+    var hariCuci = E.acCuci < 0 ? 0 : n - E.acCuci;
+    return {
+      ac: !!brg.ac, hariCuci: hariCuci, acKotor: !!brg.ac && E.acCuci >= 0 && hariCuci > 180,
+      daftar: ELEKTRONIK.filter(function (e) { return !!brg[e.id]; }).map(function (e) { return { id: e.id, nama: e.nama, rusak: E.rusak[e.id] || null }; })
+    };
+  }
+  function servisAc(S) {
+    var R = siapkan(S), brg = (S.rumah && S.rumah.barang) || {};
+    if (!brg.ac) return 'Kamu belum punya AC.';
+    var h = g.KK_HARGA ? g.KK_HARGA(S, 80000) : 80000;
+    var by = g.KK_UANG.bayarPilihan(S, h, 'Cuci AC (servis berkala)', S._metodeBayar || 'dompet');
+    if (by !== true) return by;
+    R.elek.acCuci = S.hari || 0;
+    return { ok: true, menit: 60, teks: '❄️ AC dicuci teknisi (' + rp(h) + '). Dingin lagi dan lebih hemat listrik. Ulangi tiap 6 bulan.' };
+  }
+  function perbaikiElek(S, id) {
+    var R = siapkan(S), r = R.elek.rusak[id];
+    if (!r) return 'Perabot ini tidak rusak.';
+    var by = g.KK_UANG.bayarPilihan(S, r.biaya, 'Servis ' + r.nama, S._metodeBayar || 'bank');
+    if (by !== true) return by;
+    delete R.elek.rusak[id];
+    if (id === 'ac') R.elek.acCuci = S.hari || 0;
+    return { ok: true, menit: 90, teks: '🔧 ' + r.nama + ' diperbaiki teknisi (' + rp(r.biaya) + '). Berfungsi normal lagi.' };
+  }
+  function tickElek(S, nBaru, kabar) {
+    if (!S.rumah || !S.rumah.barang) return;
+    var R = siapkan(S), E = R.elek, brg = S.rumah.barang;
+    ELEKTRONIK.forEach(function (e) {
+      if (!brg[e.id]) { delete E.umur[e.id]; delete E.rusak[e.id]; return; }
+      if (E.umur[e.id] == null) E.umur[e.id] = nBaru;
+      if (e.id === 'ac' && E.acCuci < 0) E.acCuci = nBaru;
+      if (E.rusak[e.id]) return;
+      var umurHr = nBaru - E.umur[e.id], f = 1 + Math.min(2, umurHr / 1500);
+      if (e.id === 'ac' && nBaru - E.acCuci > 180) f *= 2.5;
+      if (Math.random() < e.rusakHari * f) {
+        var b = e.biaya[0] + Math.random() * (e.biaya[1] - e.biaya[0]), biaya = Math.round((g.KK_HARGA ? g.KK_HARGA(S, b) : b) / 5000) * 5000;
+        E.rusak[e.id] = { nama: e.nama, biaya: biaya, sejak: nBaru };
+        kabar.push('🔧 ' + e.nama + ' di rumahmu rusak. Servis sekitar ' + rp(biaya) + ' di menu Layanan Warga > Renov & Daya.');
+      }
+    });
+    if (E.acCuci >= 0 && brg.ac && nBaru - E.acCuci === 181) kabar.push('❄️ AC sudah 6 bulan belum dicuci. Dingin berkurang dan lebih sering rusak. Cuci AC di menu Renov & Daya.');
+  }
+
   /* ---------- Pandemi COVID-19 (P475): garis waktu nyata Indonesia 2020–2022 ---------- */
   /* ojek/usaha = pengali permintaan; risiko = peluang tertular relatif; masker = wajib di luar; tutup = PSBB/PPKM ketat */
   var FASE_PANDEMI = [
@@ -1767,6 +1876,10 @@
       if (P.isi <= 0) kabar.push('🚰 Air di rumah HABIS dan PDAM masih mati. Beli air tangki agar bisa mandi.');
     }
 
+    /* 4d. Lingkungan RT & perawatan elektronik (P477) */
+    tickLingkungan(S, nBaru, kabar, tB);
+    tickElek(S, nBaru, kabar);
+
     /* 4c. Pandemi, hama & DBD (P475) */
     tickPandemi(S, nBaru, kabar);
     tickHama(S, nBaru, kabar, tB.m >= 11 || tB.m <= 3);
@@ -1872,7 +1985,7 @@
     LUAR_NEGERI_LIST: LUAR_NEGERI_LIST, buatPaspor: buatPaspor, tripLuarNegeri: tripLuarNegeri,
     infoEventBudaya: infoEventBudaya, faktorEventBudaya: faktorEventBudaya, lomba17Agustus: lomba17Agustus,
     DAYA_PLN: DAYA_PLN, infoDayaPln: infoDayaPln, tambahDayaPln: tambahDayaPln,
-    pasangTorenSumur: pasangTorenSumur, beliAirTangki: beliAirTangki, pasangSumurBor: pasangSumurBor, fasePandemi: fasePandemi, faktorPandemi: faktorPandemi, isolasiCovid: isolasiCovid, hargaMasker: hargaMasker, beliMasker: beliMasker, infoVaksin: infoVaksin, vaksinCovid: vaksinCovid, OBAT_HAMA: OBAT_HAMA, infoHama: infoHama, pakaiObatHama: pakaiObatHama, JADWAL_IMUN: JADWAL_IMUN, infoImun: infoImun, imunTelat: imunTelat, imunisasiAnak: imunisasiAnak, TOREN_LIST: TOREN_LIST, SUMUR_BOR: SUMUR_BOR, AIR_TANGKI: AIR_TANGKI, hargaAir: hargaAir, infoAir: infoAir, pakaiAir: pakaiAir, kosAir: kosAir,
+    pasangTorenSumur: pasangTorenSumur, beliAirTangki: beliAirTangki, pasangSumurBor: pasangSumurBor, infoLingkungan: infoLingkungan, ikutKerjaBakti: ikutKerjaBakti, bayarPenggantiKb: bayarPenggantiKb, infoElek: infoElek, servisAc: servisAc, perbaikiElek: perbaikiElek, fasePandemi: fasePandemi, faktorPandemi: faktorPandemi, isolasiCovid: isolasiCovid, hargaMasker: hargaMasker, beliMasker: beliMasker, infoVaksin: infoVaksin, vaksinCovid: vaksinCovid, OBAT_HAMA: OBAT_HAMA, infoHama: infoHama, pakaiObatHama: pakaiObatHama, JADWAL_IMUN: JADWAL_IMUN, infoImun: infoImun, imunTelat: imunTelat, imunisasiAnak: imunisasiAnak, TOREN_LIST: TOREN_LIST, SUMUR_BOR: SUMUR_BOR, AIR_TANGKI: AIR_TANGKI, hargaAir: hargaAir, infoAir: infoAir, pakaiAir: pakaiAir, kosAir: kosAir,
     daftarDating: daftarDating, infoDating: infoDating, langgananDatingPlus: langgananDatingPlus, swipeDating: swipeDating, karismaTotal: karismaTotal,
     MEWAH_LIST: MEWAH_LIST, beliMewah: beliMewah, pakaiMewah: pakaiMewah, jualMewah: jualMewah,
     infoBmi: infoBmi, catatMakan: catatMakan, olahragaJalanKaki: olahragaJalanKaki,

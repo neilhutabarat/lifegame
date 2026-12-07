@@ -824,7 +824,11 @@
     S.hp.kuotaUtangGb = 0;
     return 'Kuota internet & pulsa habis! Isi kuota/pulsa di aplikasi Gadget & Kuota atau pasang WiFi.';
   }
-  function punya(S, id) { if (id === 'tv') return !!(S.rumah.barang.tv || S.rumah.barang.tv55); return !!S.rumah.barang[id]; }
+  function punya(S, id) {
+    var rk = S.real && S.real.elek && S.real.elek.rusak; /* P477: perabot elektronik rusak = tidak berfungsi sampai diperbaiki */
+    if (id === 'tv') return !!((S.rumah.barang.tv && !(rk && rk.tv)) || (S.rumah.barang.tv55 && !(rk && rk.tv55)));
+    return !!S.rumah.barang[id] && !(rk && rk[id]);
+  }
   function hunianInfo(id) {
     var daf = (N && N.hunianSewa) || [];
     return daf.filter(function (h) { return h.id === id; })[0] || daf.filter(function (h) { return h.id === 'kos_ac'; })[0] || daf[0] || { id: 'kos_ac', kat: 'kos', nama: 'Kos AC Kamar Mandi Dalam', faktorSewa: 1, jarak: 3, acBawaan: true, springbedBawaan: false, muatRumah: false, bonusTidur: 1, kwhAwal: 12 };
