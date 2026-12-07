@@ -4788,19 +4788,24 @@
 
       var xHipCwo = xCwk - 8.5 + dorongD * 0.65, yHipCwo = yPingCwk;
       var xBahuCwo = xCwk - 1 + dorongD * 0.20, yBahuCwo = yPingCwk - 28;
+      var xMasukD = xCwk - 2.6, yMasukD = yPingCwk + 0.5;
       _hbTubuhDanKaki(klAtas, function () {
         _hbTulangKaki([[xHipCwo, yHipCwo + 2], [xCwk - 13, yKas + 3], [xCwk - 34, yKas + 5]], HB_GARIS, 7.4, HB_GARIS);
-        _hbKapsul(xHipCwo + 2, yHipCwo, xCwk + 1, yPingCwk, HB_GARIS, 4.4);
+        _hbKapsul(xHipCwo + 2, yHipCwo + 0.5, xMasukD, yMasukD, HB_GARIS, 4.2);
       }, function () {
         _hbTulangKaki([[xHipCwo, yHipCwo + 2], [xCwk - 13, yKas + 3], [xCwk - 34, yKas + 5]], klAtas, 7.4);
-        /* Penghubung organik meruncing mulus masuk ke tengah pantat */
-        _hbKapsul(xHipCwo + 2, yHipCwo, xCwk - 2, yPingCwk, klAtas, 3.8);
-        _hbKapsul(xCwk - 2, yPingCwk, xCwk + 1, yPingCwk, klAtas, 2.8);
+        /* Kapsul masuk tepat ke lipatan pertemuan pantat (tidak menembus ke luar kulit) */
+        _hbKapsul(xHipCwo + 2, yHipCwo + 0.5, xMasukD, yMasukD, klAtas, 3.6);
         _hbBadanSamping(xHipCwo, yHipCwo + 1, xBahuCwo, yBahuCwo, klAtas, pAtas.gender !== 'cowok', 1, 1.32);
         _hbKapsul(xBahuCwo, yBahuCwo + 1, xBahuCwo + 2, yBahuCwo - 7, klAtas, 3.6);
       });
-      /* Efek kilau & tetesan lendir mengalir alami di titik pertemuan */
-      _hbLendir(xCwk - 2 + dorongD * 0.25, yPingCwk + 2, t, 0);
+      /* Lipatan titik masuk di pantat cewek sehingga jelas ujung pertemuan panggul */
+      cx.save();
+      cx.strokeStyle = 'rgba(115,58,46,0.58)'; cx.lineWidth = 1.4; cx.lineCap = 'round';
+      cx.beginPath(); cx.arc(xMasukD + 1.0, yMasukD, 2.7, Math.PI * 0.65, Math.PI * 1.35); cx.stroke();
+      cx.restore();
+      /* Efek kilau & tetesan lendir mengalir alami tepat dari lipatan pertemuan */
+      _hbLendir(xMasukD - 0.2, yMasukD + 1.8, t, 0);
       gambarKepalaPotret(xBahuCwo + 3, yBahuCwo - 11, 10.6, pAtas.gender, pAtas.tp, Object.assign({ rot: 0.22, usia: pAtas.usia }, eA));
       _hbKurva(xBahuCwo + 2, yBahuCwo + 5, xCwk - 3, yPingCwk - 9, xCwk + 5, yPingCwk - 1, klAtas, 3.9, true);
     } else if (gaya === 'berdiri_angkat') {
