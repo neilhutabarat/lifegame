@@ -5083,7 +5083,7 @@
     var jamM = (s.menit || 0) % 1440;
     var lewatJam22 = jamM >= 1320 || jamM < 300;
     /* Berdiri tenang & natural di lantai kamar + simpan hitbox untuk SETIAP penghuni */
-    var xPemain = (!lewatJam22 && (pas || tamu)) ? 222 : 186;
+    var xPemain = ((!lewatJam22 && pas) || tamu) ? 222 : 186;
     kotakPemainRumah = { x: xPemain - 34, y: yBerdiri - 152, w: 68, h: 160 };
     kotakPasanganRumah = null;
     kotakTamuRumah = null;
@@ -5091,6 +5091,14 @@
     gambarKarakterRumah(xPemain, yBerdiri, s.gender || 'cewek', t, {
       diRumah: true, namaAsli: s.namaPemain || 'Kamu', baju: bajuPemain, tampilan: tpP, usia: s.usiaPemain, hamil: !!s.hamilPemain, label: s.namaPemain || 'Kamu'
     });
+    if (tamu) {
+      var xTamu = pas ? 292 : 132;
+      var tpTamu = tamu.tampilan || tampilanDariNama(tamu.nama, tamu.gender, false);
+      kotakTamuRumah = { x: xTamu - 34, y: yBerdiri + 4 - 152, w: 68, h: 160 };
+      gambarKarakterRumah(xTamu, yBerdiri + 4, tamu.gender || 'cewek', t + 650, {
+        diRumah: true, namaAsli: tamu.nama, baju: (tpTamu && tpTamu.baju) || (tamu.gender === 'cowok' ? '#235789' : '#ec4899'), tampilan: tpTamu, usia: tamu.usia, label: tamu.nama + ' (Tamu)'
+      });
+    }
     hbList.forEach(function (khb) { gambarPasanganHbDiRuangan(khb, t, xKasur, yBantal, lantai, b); });
     if (lewatJam22) {
       /* P340: Lewat jam 22.00 — Istri/pasangan tidur di Kamar Utama; Adik & penghuni lain tidur di kamar masing-masing jika rumah punya kamar tambahan */
@@ -5135,14 +5143,6 @@
       else kotakPasanganRumah = { x: 136 - 34, y: yBerdiri + 4 - 152, w: 68, h: 160 };
       gambarKarakterRumah(136, yBerdiri + 4, pas.gender, t + 400, {
         diRumah: true, namaAsli: pas.nama, baju: (tpPas && tpPas.baju) || (pas.gender === 'cewek' ? '#d46a7e' : '#2d5a88'), tampilan: tpPas, usia: pas.usia, hamil: !!pas.hamil, label: pas.nama + (pas.livingTogether ? ' (Serumah)' : '')
-      });
-    }
-    if (tamu) {
-      var xTamu = pas ? 292 : 132;
-      var tpTamu = tamu.tampilan || tampilanDariNama(tamu.nama, tamu.gender, false);
-      kotakTamuRumah = { x: xTamu - 34, y: yBerdiri + 4 - 152, w: 68, h: 160 };
-      gambarKarakterRumah(xTamu, yBerdiri + 4, tamu.gender || 'cewek', t + 650, {
-        diRumah: true, namaAsli: tamu.nama, baju: (tpTamu && tpTamu.baju) || (tamu.gender === 'cowok' ? '#235789' : '#ec4899'), tampilan: tpTamu, usia: tamu.usia, label: tamu.nama + ' (Tamu)'
       });
     }
     var posAn = [[284, 8], [82, 8], [312, 14], [54, 14]];

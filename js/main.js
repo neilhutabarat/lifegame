@@ -13728,7 +13728,10 @@
     }
     if (main && S.tamuRumah) {
       var tamuDuplikat = kelDiRumah.some(function (k) { return (k.temanId && k.temanId === S.tamuRumah.id) || (k.nama && S.tamuRumah.nama && k.nama.toLowerCase() === S.tamuRumah.nama.toLowerCase()); });
-      if (tamuDuplikat || S.tamuRumah.hari !== S.hari || (S.menit % 1440) >= S.tamuRumah.sampaiJam) S.tamuRumah = null;
+      var tamuLewat = S.tamuRumah.sampaiTotal
+        ? ((S.hari || 1) * 1440 + (S.menit % 1440)) >= S.tamuRumah.sampaiTotal
+        : (S.tamuRumah.hari !== S.hari || (S.menit % 1440) >= S.tamuRumah.sampaiJam);
+      if (tamuDuplikat || tamuLewat) S.tamuRumah = null;
       else kelDiRumah.push({ id: S.tamuRumah.id, nama: S.tamuRumah.nama, peran: S.tamuRumah.peran || 'teman', gender: S.tamuRumah.gender || 'cewek', pasangan: false, adalahTamu: true, hamil: false, usia: S.tamuRumah.usia || 24, tampilan: S.tamuRumah.tampilan || null });
     }
     var hb = (main && S.diri) ? (S.diri.hb || 0) : 0;

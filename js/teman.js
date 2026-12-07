@@ -1752,7 +1752,7 @@
     S.tamuRumah = {
       id: x.id, npcId: x.npcId || null, nama: x.nama, gender: x.gender, peran: x.peran,
       usia: usiaTeman(S, x),
-      hari: S.hari, sampaiJam: (S.menit % 1440) + 180, tampilan: x.tampilan || null
+      hari: S.hari, sampaiJam: (S.menit % 1440) + 180, sampaiTotal: (S.hari || 1) * 1440 + (S.menit % 1440) + 180, tampilan: x.tampilan || null
     };
     x.hubungan = Math.min(100, (x.hubungan || 0) + 4);
     return { ok: true, teks: hbPenuh && (x.hubungan || 0) < 30
