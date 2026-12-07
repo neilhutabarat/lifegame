@@ -379,3 +379,20 @@ body { background: #0f1d24; }
 #app.mode-landscape #bawah .ojek-panel .ojek-kartu.tawaran > .ojek-tombol { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
 #app.mode-landscape #bawah .ojek-panel .ojek-kartu:not(.tawaran):has(> .meteran) { flex-wrap: wrap !important; }
 #app.mode-landscape #bawah .ojek-panel .ojek-kartu > .meteran { flex: 1 0 100% !important; display: block !important; height: 7px !important; }
+
+/* P322: bar atas & bawah transparan seperti kaca (tanpa blur supaya animasi tetap ringan) */
+.kartu-hud, #h-diri, .dok-diri, .ojek-kartu, .ojek-kartu.kecil, .ojek-kartu.tawaran, .trip-hud, #app #bawah .dok.dok-utama, #bawah .travel-panel, #bawah .transit-panel, #bawah .kos-aksi {
+  background-color: rgba(255, 255, 255, .46) !important;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, .06)) !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(255, 255, 255, .7) !important;
+  box-shadow: 0 4px 14px -8px rgba(15, 23, 42, .45), inset 0 1px 0 rgba(255, 255, 255, .55) !important;
+}
+.ojek-kartu, .ojek-kartu.kecil, .ojek-kartu.tawaran, .trip-hud { border-left: 4px solid var(--sg-mint) !important; }
+#bawah .nav-btn { background: rgba(255, 255, 255, .62); border-color: rgba(255, 255, 255, .8); }
+#bawah .nav-btn.nav-hp { background: linear-gradient(135deg, #2dd4bf, #0d9488); }
+#bawah .nav-btn.aktif-home { background: linear-gradient(135deg, #8b7cf6, #6d5ce6); }
+#bawah .nav-btn.aktif-aksi { background: linear-gradient(135deg, #fdba45, #fb923c); }
+.kartu-hud, #h-diri, .ojek-kartu, .trip-hud { text-shadow: 0 0 3px rgba(255, 255, 255, .85); }
+#hud[data-event] .kartu-hud { background-color: rgba(255, 255, 255, .5) !important; }
+.chips .chip { background-color: rgba(255, 255, 255, .62); }

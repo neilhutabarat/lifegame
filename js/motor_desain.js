@@ -863,7 +863,17 @@
     return sp.gaya || 'skutik';
   }
 
+  /* P322: posisi duduk pengendara (x pada kerangka motor) = bagian belakang jok, bukan di atas tangki */
+  function seatX(id) {
+    var sp = ambilSpek(id), n = String(sp.seat || '').match(/-?\d+\.?\d*/g);
+    if (!n || n.length < 4) return -18;
+    var mn = 1e9, mx = -1e9;
+    for (var i = 0; i < n.length; i += 2) { var v = parseFloat(n[i]); if (v < mn) mn = v; if (v > mx) mx = v; }
+    var hx = mn + (mx - mn) * (sp.gaya === 'sport' ? 0.50 : 0.58);
+    return -76 * 0.56 + 0.56 * hx;
+  }
   g.KK_MOTOR_DESAIN = {
+    seatX: seatX,
     SPEK: SPEK,
     htmlPreview: htmlPreview,
     gambarCanvas: gambarCanvas

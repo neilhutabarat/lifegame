@@ -825,8 +825,14 @@
     anim.tMotor -= dt * Math.max(0.5, kec);
     if (anim.tMotor <= 0 && anim.motor.length < (profL && profL.metro ? 11 : 7)) {
       anim.tMotor = (1100 + Math.random() * 2200) / Math.max(0.2, ramai);
+      spawnMotor: {
       var kanan = Math.random() < 0.5;
+      var xMasuk = kanan ? -110 : W + 110, terhalang = anim.motor.some(function (o) { return o.jalur === (kanan ? 0 : 1) && Math.abs(o.x - xMasuk) < 300; });
+      if (terhalang) { anim.tMotor = 350; break spawnMotor; }
       var jadiMobil = Math.random() < (profL && profL.metro ? 0.52 : 0.38);
+      /* P322: kendaraan arah berlawanan tidak boleh berlimpasan di layar jika salah satunya mobil (hindari tumpang tindih) */
+      var jBaru = kanan ? 0 : 1;
+      if (anim.motor.some(function (o) { return o.jalur !== jBaru && (jadiMobil || o.jenis === 'mobil'); })) { anim.tMotor = 300; break spawnMotor; }
       if (jadiMobil) {
         var bentukList = ['mpv', 'hatch', 'suv', 'pikap', 'sedan'];
         var bentuk = bentukList[Math.floor(Math.random() * bentukList.length)];
@@ -841,9 +847,23 @@
           v: 175 + Math.random() * 115, warna: warna, jaket: ['#2e4057', '#1f6f50', '#333', '#6b4a36', '#3d5a80', '#b91c1c', '#d97706', '#7c3aed', '#0e7490', '#be185d', '#4d7c0f', '#64748b'][Math.floor(Math.random() * 12)],
           helm: ['#f2a516', '#f4f4f0', '#1f8a80', '#1d1f23', '#d9443a'][Math.floor(Math.random() * 5)] });
       }
+      }
     }
     var lajuFaktor = Math.min(Math.max(kec, 0.5), 2.2);
     anim.motor.forEach(function (mt) { mt.x += mt.arah * mt.v * dt / 1000 * lajuFaktor; mt.roda = (mt.roda || 0) + mt.v * dt / 1000 * 0.5; });
+    /* P322: kendaraan satu lajur tidak saling menembus: yang di belakang mengikuti kecepatan yang di depan dengan jarak aman */
+    anim.motor.forEach(function (mt) {
+      var hw = mt.jenis === 'mobil' ? 105 : 55, ld = null, jd = 1e9;
+      anim.motor.forEach(function (o) {
+        if (o === mt || o.jalur !== mt.jalur || o.arah !== mt.arah) return;
+        var dj = mt.arah * (o.x - mt.x);
+        if (dj > 0 && dj < jd) { jd = dj; ld = o; }
+      });
+      if (ld) {
+        var gap = hw + (ld.jenis === 'mobil' ? 105 : 55) + 24;
+        if (jd < gap) { mt.x = ld.x - mt.arah * gap; mt.v = Math.min(mt.v, ld.v); }
+      }
+    });
     anim.motor = anim.motor.filter(function (mt) { return mt.x > -130 && mt.x < W + 130; });
     /* Animasi pejalan kaki lalu-lalang di trotoar/pinggir jalan (ramai siang, sepi tengah malam) */
     var jamP = ((m || 480) % 1440) / 60;
@@ -1015,7 +1035,7 @@
       }
       cx.save(); cx.translate(mt.x, y + 12); cx.scale(d * 1.45, 1.45);
       var gyL = g.KK_MOTOR_DESAIN.gambarCanvas(cx, idMtrL, mt.roda || 0, null, { jalan: true });
-      orangMotor(gyL === 'sport' ? 0 : -4, mt.jaket || '#1f9a3f', mt.helm || '#1e293b', true, false, gyL === 'sport', null, 'cowok', gyL);
+      orangMotor(xDudukMotor(idMtrL), mt.jaket || '#1f9a3f', mt.helm || '#1e293b', true, false, gyL === 'sport', null, 'cowok', gyL);
       cx.restore();
       return;
     }
@@ -6039,8 +6059,8 @@
         cx.strokeStyle = '#1f2937'; cx.lineWidth = 1.6;
         cx.beginPath(); cx.moveTo(-25, -24); cx.lineTo(-24, -67); cx.moveTo(-16, -24); cx.lineTo(-19, -58); cx.stroke();
       }
-      if (o.bonceng) orangMotor(-16, o.bajuBonceng || '#5f7f9a', o.helmBonceng || '#f6f6f2', false, false, false, o.tampilanBonceng || null, o.genderBonceng || null, 'bonceng');
-      if (o.naik) orangMotor(gayaM === 'sport' ? 0 : -4, o.baju || '#1f9a3f', o.helm || '#1f9a3f', true, o.hp, gayaM === 'sport' && !o.hp, o.tampilan, o.gender, gayaM);
+      if (o.bonceng) orangMotor(xDudukMotor(bid) - 12, o.bajuBonceng || '#5f7f9a', o.helmBonceng || '#f6f6f2', false, false, false, o.tampilanBonceng || null, o.genderBonceng || null, 'bonceng');
+      if (o.naik) orangMotor(xDudukMotor(bid), o.baju || '#1f9a3f', o.helm || '#1f9a3f', true, o.hp, gayaM === 'sport' && !o.hp, o.tampilan, o.gender, gayaM);
       cx.restore();
       return;
     }
@@ -6184,6 +6204,7 @@
     cx.restore();
   }
   /* P316: pengendara digambar ~0,7x agar proporsional dengan badan motor (sebelumnya pengendara jauh lebih besar dari motornya) */
+  function xDudukMotor(id) { var f = g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN.seatX; return f ? f(id) : -4; }
   function orangMotor(x) {
     cx.save(); cx.translate(x, -24); cx.scale(0.7, 0.7); cx.translate(-x, 24);
     orangMotorAsli.apply(null, arguments);
@@ -10168,7 +10189,7 @@
       }
     }
     /* P320: lalu lintas digambar SEBELUM kendaraan pemain (kendaraan pemain di bahu jalan sisi dekat, jadi menutupi lalu lintas, bukan tembus pandang) */
-    anim.motor.forEach(function (mt) { gambarMotor(mt, jalan, m, t); });
+    anim.motor.slice().sort(function (a, b) { return a.jalur - b.jalur; }).forEach(function (mt) { gambarMotor(mt, jalan, m, t); });
     if (s.mobil) {
       var carStandby = s.ojek && s.ojek.status === 'standby' && (s.ojek.mode === 'mobil' || s.ojek.mode === 'pikap');
       cx.save(); cx.translate(252, jalan + 112); cx.scale(2.0, 2.0);
