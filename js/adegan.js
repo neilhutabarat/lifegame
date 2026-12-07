@@ -10167,9 +10167,11 @@
         if (si % 2) { cx.save(); cx.translate(sx, sy); cx.rotate(1.3); kotak(-4, -5, 8, 10, '#dfeef3'); cx.restore(); } else bulat(sx, sy, 3, '#f3f1ea');
       }
     }
+    /* P320: lalu lintas digambar SEBELUM kendaraan pemain (kendaraan pemain di bahu jalan sisi dekat, jadi menutupi lalu lintas, bukan tembus pandang) */
+    anim.motor.forEach(function (mt) { gambarMotor(mt, jalan, m, t); });
     if (s.mobil) {
       var carStandby = s.ojek && s.ojek.status === 'standby' && (s.ojek.mode === 'mobil' || s.ojek.mode === 'pikap');
-      cx.save(); cx.translate(carStandby ? 252 : 92, jalan + (carStandby ? 20 : 18)); cx.scale(2.25, 2.25);
+      cx.save(); cx.translate(252, jalan + 112); cx.scale(2.0, 2.0);
       gambarMobil(0, 0, s.mobil.bentuk, s.mobil.id, !carStandby, 0, gelap(m), false, { warnaCat: s.mobil.warnaCat, kotor: s.mobil.kotor || 0, jenisKotor: s.mobil.jenisKotor || '', adaSupir: !!(carStandby && !diWarkop), mangkal: !!carStandby, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain });
       cx.restore();
     }
@@ -10206,7 +10208,7 @@
       }
       if (carStandby || (s.ojek && s.ojek.status === 'standby')) {
         var mkXW = (s.ojek && (s.ojek.mode === 'mobil' || s.ojek.mode === 'pikap')) ? 252 : W * 0.74;
-        var mkYW = (s.ojek && (s.ojek.mode === 'mobil' || s.ojek.mode === 'pikap')) ? jalan + 20 : jalan + 112;
+        var mkYW = jalan + 112;
         for (var mrW = 0; mrW < 2; mrW++) {
           var fsW = ((nowWk / 2400) + mrW * 0.5) % 1, rrW = 18 + fsW * 46;
           cx.save(); cx.globalAlpha = (1 - fsW) * 0.45; cx.strokeStyle = '#22c55e'; cx.lineWidth = 2.5;
@@ -10214,15 +10216,13 @@
         }
       }
     } else if (carStandby || motorStandby) {
-      var nowMk = new Date().getTime(), mkX = carStandby ? 252 : W * 0.74, mkY = carStandby ? jalan + 20 : jalan + 112;
+      var nowMk = new Date().getTime(), mkX = carStandby ? 252 : W * 0.74, mkY = jalan + 112;
       for (var mr = 0; mr < 2; mr++) {
         var fase = ((nowMk / 2400) + mr * 0.5) % 1, rr = 18 + fase * 46;
         cx.save(); cx.globalAlpha = (1 - fase) * 0.45; cx.strokeStyle = '#22c55e'; cx.lineWidth = 2.5;
         cx.beginPath(); cx.ellipse(mkX, mkY + 6, rr * 1.5, rr * 0.55, 0, 0, Math.PI * 2); cx.stroke(); cx.restore();
       }
-      if (carStandby) gambarWarkopSopir(140, yKaki - 2, nowMk, s);
     }
-    anim.motor.forEach(function (mt) { gambarMotor(mt, jalan, m, t); });
     pencahayaanLuar(m, t, jalan, null, null);
     gambarHujanRealistis(s, t, jalan, anim.angkat);
     kotakBarista = anim.rolling > 0.35 ? { x: kotakKedai.bx + kotakKedai.bw / 2 - 20, y: kotakKedai.by, w: 40, h: kotakKedai.bh } : null;
