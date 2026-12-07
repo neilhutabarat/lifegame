@@ -1203,9 +1203,11 @@
       if (opt.adaSupir && sp.drvX) {
         if (opt.tampilan && g.KK_ADEGAN && g.KK_ADEGAN.gambarKepalaMini) {
           var dyD = sp.drvY || 35;
+          /* P316: pengemudi digambar 1,75x agar tidak tampak lebih kecil daripada pengendara motor */
+          var kDr = 1.75, bDr = dyD + 8;
           cx.fillStyle = opt.baju || '#1f9a3f';
-          cx.beginPath(); cx.moveTo(sp.drvX - 7, dyD + 8); cx.quadraticCurveTo(sp.drvX, dyD - 2, sp.drvX + 7, dyD + 8); cx.closePath(); cx.fill();
-          g.KK_ADEGAN.gambarKepalaMini(cx, sp.drvX, dyD - 6.8, 5.4, opt.gender || 'cewek', opt.tampilan, { usia: opt.usia, tanpaLeher: true, baju: opt.baju });
+          cx.beginPath(); cx.moveTo(sp.drvX - 7 * kDr, bDr); cx.quadraticCurveTo(sp.drvX, bDr - 10 * kDr, sp.drvX + 7 * kDr, bDr); cx.closePath(); cx.fill();
+          g.KK_ADEGAN.gambarKepalaMini(cx, sp.drvX, bDr - 14.8 * kDr, 5.4 * kDr, opt.gender || 'cewek', opt.tampilan, { usia: opt.usia, tanpaLeher: true, baju: opt.baju });
         } else {
           gambarSiluetKabin(cx, sp.drvX, sp.drvY || 35, opt.baju || '#1f9a3f', !!opt.mangkal);
         }
