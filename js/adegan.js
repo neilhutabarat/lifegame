@@ -6242,24 +6242,26 @@
   }
   function kepalaHelm(helm, gender, tp, baju) {
     var hR = 12.6;
-    /* wajah PROFIL menghadap ke depan arah laju (bukan menghadap kamera) */
-    gambarKepalaProfil(1, -9, 11.5, gender || 'cewek', tp || {}, 1, { baju: baju });
+    /* wajah ASLI karakter (avatar), sedikit dipepatkan & digeser ke depan agar tampak menghadap laju */
+    cx.save(); cx.translate(2.2, 0); cx.scale(0.84, 1);
+    gambarKepalaPotret(1, -9, 9.0, gender || 'cewek', tp || {}, { tanpaLeher: true, pakaiHelm: true, usia: tp && tp.usia });
+    cx.restore();
     cx.fillStyle = helm; cx.strokeStyle = '#1e293b'; cx.lineWidth = 1.15;
-    cx.beginPath(); cx.arc(-1.5, -13.5, hR, Math.PI * 0.8, Math.PI * 1.9);
-    cx.quadraticCurveTo(hR * 0.5, -17.5, -hR * 0.2, -15.5);
-    cx.quadraticCurveTo(-hR * 1.0, -11.5, -hR * 0.98, -4.0);
+    cx.beginPath(); cx.arc(0, -13.5, hR, Math.PI * 0.92, Math.PI * 1.92);
+    cx.quadraticCurveTo(hR * 0.35, -17.5, -hR * 0.25, -15.5);
+    cx.quadraticCurveTo(-hR * 0.95, -11.5, -hR * 0.92, -5.0);
     cx.closePath(); cx.fill(); cx.stroke();
-    cx.fillStyle = 'rgba(148,197,235,0.55)'; cx.fillRect(6.5, -17.2, 7.5, 2.6);
+    cx.fillStyle = 'rgba(148,197,235,0.48)'; cx.fillRect(3.5, -16.5, 8.5, 3.0);
   }
   /* badan dengan siluet jelas: cewek = dada menonjol di depan, pinggang ramping, bokong menonjol di belakang; cowok = datar/tegap */
   function badanManusia(hx, hy, Sx, Sy, lean, colTop, colBot, skinM, cewek) {
     var tx = Math.sin(lean), ty = -Math.cos(lean), nx = Math.cos(lean), ny = Math.sin(lean);
     var L = Math.sqrt((Sx - hx) * (Sx - hx) + (Sy - hy) * (Sy - hy));
     function gs(t, c, w) { var d = (t - c) / w; return Math.exp(-d * d); }
-    function dpn(t) { return cewek ? 2.7 + 4.4 * gs(t, 0.68, 0.12) + 1.6 * gs(t, 0.02, 0.14) + 0.8 * t : 4.0 + 0.9 * gs(t, 0.72, 0.2); }
-    function blk(t) { return cewek ? 2.8 + 4.8 * gs(t, -0.04, 0.15) + 1.3 * gs(t, 0.82, 0.16) : 4.5 + 0.5 * gs(t, 0.8, 0.2); }
+    function dpn(t) { return cewek ? 2.9 + 3.6 * gs(t, 0.66, 0.2) + 1.2 * gs(t, 0.02, 0.2) + 0.6 * t : 4.0 + 0.9 * gs(t, 0.72, 0.2); }
+    function blk(t) { return cewek ? 2.9 + 4.2 * gs(t, -0.02, 0.2) + 1.0 * gs(t, 0.82, 0.2) : 4.5 + 0.5 * gs(t, 0.8, 0.2); }
     function pita(t0, t1, warna) {
-      var n = 12, k, t, cxp, cyp, a = [], b = [];
+      var n = 30, k, t, cxp, cyp, a = [], b = [];
       for (k = 0; k <= n; k++) {
         t = t0 + (t1 - t0) * k / n; cxp = hx + tx * t * L; cyp = hy + ty * t * L;
         a.push([cxp - nx * blk(t), cyp - ny * blk(t)]); b.push([cxp + nx * dpn(t), cyp + ny * dpn(t)]);
@@ -6299,7 +6301,8 @@
       kotakBulat(R.gx - 1.6, R.gy - 11.5, 4.2, 8.4, 1, '#0f172a'); kotak(R.gx - 0.8, R.gy - 10.6, 2.6, 6.4, '#7fd3e8');
     }
     var bx0 = Sx - Math.cos(lean) * 0.6, by0 = Sy + Math.sin(lean) * 0.6 + 0.8;
-    var sk = ikSendi(bx0, by0, R.gx, R.gy, 9.2, 8.6, R.sport ? -1 : 1);
+    var dA = Math.sqrt((R.gx - bx0) * (R.gx - bx0) + (R.gy - by0) * (R.gy - by0)), lA = Math.max(8.6, dA * 0.5 * 1.015);
+    var sk = ikSendi(bx0, by0, R.gx, R.gy, lA, lA, R.sport ? -1 : 1);
     cx.strokeStyle = colTop; cx.lineWidth = 3.8;
     cx.beginPath(); cx.moveTo(bx0, by0); cx.lineTo(sk.x, sk.y); cx.stroke();
     cx.strokeStyle = lenganPanjang ? colTop : skinM; cx.lineWidth = 3.3;
