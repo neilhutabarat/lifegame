@@ -349,7 +349,7 @@ body { background: #0f1d24; }
 #hud[data-event] .kartu-hud.tanggal { padding-right: 34px !important; }
 #hud[data-event] .kartu-hud.jam { padding-right: 32px !important; }
 #hud[data-event] .kartu-hud.uang { padding-right: 34px !important; }
-#hud[data-event] .kartu-hud.tanggal::after, #hud[data-event] .kartu-hud.jam::after, #hud[data-event] .kartu-hud.uang::after { right: 6px !important; left: auto !important; top: 3px !important; font-size: 22px !important; }
+#hud[data-event] .kartu-hud.tanggal::after, #hud[data-event] .kartu-hud.jam::after, #hud[data-event] .kartu-hud.uang::after { right: 6px !important; left: auto !important; top: -11px !important; font-size: 18px !important; } /* P437: hiasan event bertengger di tepi atas kartu, tidak menutupi angka */
 #hud[data-event] .kartu-hud.tanggal::before { display: none !important; }
 /* P316b: tombol Sholat/Kerja/Cepat di baris sendiri, tidak menimpa panel */
 #app.mode-landscape #bawah > .ojek-panel:not([hidden]),

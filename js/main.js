@@ -9016,7 +9016,7 @@
       return;
     }
     if (T.ke === 'angkutan') { S.diri.posisi = 'kedai'; simpan(); perbaruiAksi(); perbaruiHUD(true); toast(T.ket, 3600); return; }
-    if (T.ke === 'warkop' || T.ke === 'tempat') return tibaDiTempat(T); /* P421 */
+    if (T.ke === 'warkop' || T.ke === 'tempat' || T.ke === 'cucian') return tibaDiTempat(T); /* P421 */
     if (T.ke === 'peta') {
       if (T.tujuanTitik && T.tujuanTitik.kabId) {
         if (T.kend === 'mobil') {
@@ -9088,7 +9088,7 @@
         if (S.armadaMotor && S.armadaMotor[S.motorAktif || 0]) S.armadaMotor[S.motorAktif || 0].kotaLokasi = kab;
       }
     }
-    if (T.ke === 'warkop' || T.ke === 'tempat') return tibaDiTempat(T); /* P421 */
+    if (T.ke === 'warkop' || T.ke === 'tempat' || T.ke === 'cucian') return tibaDiTempat(T); /* P421 */
     if (T.ke === 'peta') {
       if (T.petaAksi === 'pulang') {
         S.diri.posisi = 'kos';
@@ -10320,6 +10320,9 @@
     toast((kend === 'kaki' ? '🚶 ' : kend === 'mobil' ? '🚗 ' : '🛵 ') + 'Menuju ' + o.nama + ' (' + km + ' km)...', 2400);
   }
   function tibaDiTempat(T) {
+    if (T.ke === 'cucian') { /* P437: tiba di tempat cucian steam → langsung dicuci */
+      S.cuciDiTempat = true; aksiDiri('cuciKendaraanAksi', T.cucianJenis || 'motor'); S.cuciDiTempat = false; return;
+    }
     if (T.ke === 'warkop') {
       if (S.ojek && S.ojek.online && S.ojek.pangkalan && T.warkopData) S.ojek.pangkalan = { titik: JSON.parse(JSON.stringify(OJEK.lokasiSekarang(S))), wk: T.warkopData }; /* P427: pindah pangkalan */
       if (S.ojek && OJEK.duduk) OJEK.duduk(S, T.warkopData || { nama: T.tujuanNama || 'Warkop', kafe: false });
@@ -12025,6 +12028,13 @@
       }
       var errKnd = cekKendDiKotaIni(jnsCuci);
       if (errKnd) return toast(errKnd, 2400);
+      if (!S.cuciDiTempat) { /* P437: cuci steam harus pergi dulu ke tempat cucian (tidak langsung jadi di rumah/jalan) */
+        var kmCuci = Math.round((0.6 + Math.random() * 2.4) * 10) / 10;
+        berangkatKeTempat({ ke: 'cucian', nama: 'Cucian Steam ' + (jnsCuci === 'mobil' ? 'Mobil' : 'Motor'), km: kmCuci });
+        if (S.transit && S.transit.ke === 'cucian') { S.transit.cucianJenis = jnsCuci; tutupLembar(); }
+        return;
+      }
+      S.cuciDiTempat = false;
       var rCuci = HIDUP.cuciSteam(S, jnsCuci);
       if (rCuci && rCuci.ok) {
         if (SUARA) SUARA.bunyi('tap');
@@ -13151,7 +13161,7 @@
     if (dinasTruk()) { var DSb = window.KK_DISTRIBUTOR; return bar('Solar', Math.max(0, Math.min(100, S.distrib.truk.bbm / DSb.TANGKI * 100)), false, 'solar'); }
     var pakaiMobil = kendaraanHud() === 'mobil' && !!S.mobil;
     var m = pakaiMobil ? S.mobil : S.motor;
-    if (S.diri && S.diri.posisi === 'kos' && !S.transit && !(S.ojek && S.ojek.online)) return '<span class="bar-mati"><span class="bar-lbl"><span>BBM</span><em>Di rumah</em></span><i class="meteran"><i style="width:0%"></i></i></span>';
+    /* P437: di rumah tetap tampilkan isi BBM sebenarnya (sebelumnya label 'Di rumah' + bar kosong terlihat seperti tangki habis) */
     if (!m) return '<span data-hud="bensin" class="bisa-tap"><span class="bar-lbl"><span>BBM</span><em>—</em></span><i class="meteran"><i style="width:0%"></i></i></span>';
     var evMobil = pakaiMobil && m.bbm === 'listrik';
     var listrikMtr = !pakaiMobil && m.bbm === 'listrik' && m.jarakPenuh;
@@ -13572,7 +13582,7 @@
       S._hrNotif = S.hari + ':natal';
       if (SUARA) SUARA.bunyi('meriah');
       toast('🎄 Selamat Malam Natal & Hari Natal! Lampu hias Natal menerangi seluruh jalan.', 3200);
-    } else if (KAL.apakahMalamTahunBaru && KAL.apakahMalamTahunBaru(S.hari, m) && S._hrNotif !== (S.hari + ':tb')) {
+    } else if (KAL.tgl && (function () { var tT = KAL.tgl(S.hari); return (tT.m === 12 && tT.d === 31 && m >= 1260) || (tT.m === 1 && tT.d === 1 && m < 120); })() && S._hrNotif !== (S.hari + ':tb')) { /* P437: ucapan "Malam Tahun Baru" hanya saat malamnya (31 Des 21.00 – 1 Jan 02.00), bukan sepanjang minggu pertama Januari */
       S._hrNotif = S.hari + ':tb';
       if (SUARA) SUARA.bunyi('meriah');
       toast('🎆 Selamat Malam Tahun Baru! Langit dipenuhi kembang api meriah!', 3200);
@@ -13693,7 +13703,11 @@
         if (kabarOjek.length) { kabarStok = kabarStok.concat(kabarOjek); perbaruiHUD(true); simpan(); }
         var isCarNarik = S.ojek.mode === 'mobil' || S.ojek.mode === 'pikap';
         var bbmCukup = isCarNarik ? MOBIL.cukup(S, 3) : MOTOR.cukup(S, 3);
-        if (!S.ojek.trip && !S.ojek.tawaran && (S.diri.stamina < 8 || !bbmCukup)) {
+        var bbmTipis = isCarNarik ? !MOBIL.cukup(S, 10) : !MOTOR.cukup(S, 10); /* P437: peringatan dini sebelum benar-benar habis */
+        if (bbmTipis && bbmCukup && !S.ojek.peringatBbm) { S.ojek.peringatBbm = true; kabarStok.push('⛽ Bensin tinggal sedikit (cukup ±10 km). Isi BBM dulu sebelum ambil order jauh.'); }
+        else if (!bbmTipis && S.ojek.peringatBbm) S.ojek.peringatBbm = false;
+        /* P437: jangan paksa offline saat penumpang sedang turun / sedang balik ke pangkalan — tunggu sampai selesai */
+        if (!S.ojek.trip && !S.ojek.tawaran && !S.ojek.turun && !S.ojek.balik && (S.diri.stamina < 8 || !bbmCukup)) {
           OJEK.offline(S);
           var msgHabis = isCarNarik && S.mobil && S.mobil.bbm === 'listrik' ? 'Baterai mobil listrik hampir habis, kamu berhenti narik.' : (isCarNarik ? 'Bensin mobil hampir habis, kamu berhenti narik.' : 'Bensin hampir habis, kamu berhenti narik.');
           kabarStok.push(S.diri.stamina < 8 ? 'Badan sudah capek, kamu berhenti narik. Minum kopi atau tidur dulu.' : msgHabis);
