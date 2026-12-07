@@ -853,7 +853,8 @@
     var tampilLaciAksi = aksiCepatBuka && !sedangJalanOrder;
     $('kos-aksi').hidden = !tampilLaciAksi;
     if (tampilLaciAksi) isiKosAksi();
-    $('ojek-panel').hidden = !ojek; if (ojek) { panelOjek(true); }
+    var ojekTampil = ojek && !S.transit; /* P415: saat perjalanan (mis. ke warkop) panel ojol disembunyikan agar tidak tembus di balik panel perjalanan */
+    $('ojek-panel').hidden = !ojekTampil; if (ojekTampil) { panelOjek(true); }
     if ($('transit-panel')) { $('transit-panel').hidden = !S.transit; if (S.transit) panelTransit(true); else { $('transit-panel').innerHTML = ''; transitKunci = ''; } }
     if (ojek || trv || tr || FOKUS_GOJEK_GRAB_JAWA || (window.KK_DISTRIBUTOR && (window.KK_DISTRIBUTOR.bersamaTruk(S) && window.KK_DISTRIBUTOR.dinas(S) || window.KK_DISTRIBUTOR.fase(S)))) { b.hidden = true; }
     else if (diKos) {
@@ -10323,7 +10324,7 @@
         S.motor.km = (S.motor.km || 0) + kmWk;
       }
       tutupLembar();
-      S.transit = { ke: 'warkop', warkopData: wkObj, tujuanNama: wkObj.nama, total: mntWk, sisa: mntWk, km: kmWk, ket: 'Menuju ' + wkObj.nama, kabar: [], kend: isMblWk ? 'mobil' : 'motor', bbmTarget: bbmTgtWk, bbmSisa: bbmWk, mult: 3 };
+      S.transit = { ke: 'warkop', warkopData: wkObj, tujuanNama: wkObj.nama, total: mntWk, sisa: mntWk, km: kmWk, ket: 'Menuju ' + wkObj.nama, kabar: [], kend: isMblWk ? 'mobil' : 'motor', bbmTarget: bbmTgtWk, bbmSisa: bbmWk, mult: Math.max(0.3, Math.min(3, mntWk / 8)) }; /* P415: animasi jalan ±4 detik nyata */
       if (SUARA) SUARA.bunyi('motor');
       simpan(); perbaruiAksi(); perbaruiHUD(true);
       toast('🛵 Menuju ' + wkObj.nama + ' (' + kmWk + ' km)...', 2400);
@@ -14204,6 +14205,7 @@
         return bukaTutorial(+b.dataset.tut);
       }
       if ((b = e.target.closest('[data-trv]'))) { var tv = b.dataset.trv.split(':'); return aksiTravel(tv[0], tv.slice(1).join(':')); }
+      if ((b = e.target.closest('[data-ojek]'))) return aksiOjek(b.dataset.ojek); /* P415: tombol Berangkat di popup Warkop/Kafe */
       if ((b = e.target.closest('[data-hud]'))) { var hu = b.dataset.hud.split(':'); return aksiHud(hu[0], hu.slice(1).join(':')); }
       if ((b = e.target.closest('[data-besok]'))) return besok();
       if ((b = e.target.closest('[data-pulang]'))) { var rjB = rumahJauhAny(); if (rjB) return toast(rjB, 3600); tutupLembar(); return pindah('kos', true); }
