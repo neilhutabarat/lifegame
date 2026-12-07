@@ -581,12 +581,13 @@
       _hbKurva(cx, xBahuK - 2, yBahuK + 4, xKasur + 71, yKas - 14, xKasur + 74, yKas + 4, klAtas, 3.5, true);
       _hbLendir(cx, xKasur + 68, yKas + 7, t, 0.62);
     } else if (gaya === 'close_up') {
-      /* CLOSE-UP KAPSUL & PORTAL: bidikan makro bersih fokus di tengah portal yg dimasuki kapsul + lendir lengkap (tanpa potongan tubuh/kepala aneh) */
-      var ayunCU = -ritme * 5.4 * ritmeAmp;
-      var masukDalam = Math.max(0, Math.min(1, (-ayunCU + 5.4) / 10.8));
+      /* CLOSE-UP KAPSUL & PORTAL: kapsul ringkas masuk sampai mentok, tubuh cowok mengayun laju, lendir terus mengalir tanpa habis */
+      var rCepat = Math.sin(t / 128);
+      var masukDalam = (1 + rCepat) * 0.5;
       var cxM = xKasur + 70, cyM = yKas - 10;
-      var xPortal = cxM - 12 + ayunCU * 0.22, yPortal = cyM;
-      var xPriaC = cxM + 22 + ayunCU * 0.72;
+      var xPortal = cxM - 10 - masukDalam * 2.2, yPortal = cyM;
+      var xPriaC = xPortal + 17.5 - masukDalam * 12.8;
+      var yPriaC = yPortal + Math.sin(t / 256) * 0.9;
       var klBawahGelap = geserHex(klBawah, -16);
       var klAtasGelap = geserHex(klAtas, -14);
 
@@ -629,14 +630,14 @@
       cx.lineTo(fx - 4, fy + fh + 4);
       cx.closePath(); cx.fill(); cx.stroke();
 
-      /* Pangkal panggul cowok di kanan */
+      /* Pangkal panggul cowok di kanan mengayun laju maju-mundur sampai mentok */
       cx.fillStyle = klAtasGelap;
       cx.beginPath();
-      cx.ellipse(xPriaC + 10, yPortal + 2, 16, 20, 0.1, 0, Math.PI * 2);
+      cx.ellipse(xPriaC + 13, yPriaC + 2, 18, 22, 0.08, 0, Math.PI * 2);
       cx.fill();
       cx.fillStyle = klAtas;
       cx.beginPath();
-      cx.ellipse(xPriaC + 7, yPortal, 14, 17, 0.05, 0, Math.PI * 2);
+      cx.ellipse(xPriaC + 9, yPriaC, 15, 19, 0.04, 0, Math.PI * 2);
       cx.fill();
 
       /* Detail portal cewek di tengah bidikan: lipatan luar alami, tudung atas, bibir dalam lembab & rongga meregang */
@@ -666,22 +667,33 @@
       cx.fillStyle = 'rgba(255,240,245,0.58)';
       cx.beginPath(); cx.ellipse(xPortal + 2.2, yPortal - bukaR * 0.45, 0.65, 1.5, 0.15, 0, Math.PI * 2); cx.fill();
 
-      /* Kapsul besar & sangat detil masuk ke tengah portal + lendir melimpah */
-      _hbKapsulMasuk(cx, xPriaC, yPortal, xPortal, yPortal, klAtas, klBawah, 7.6);
+      /* Kapsul ringkas & detil masuk sampai mentok ke tengah portal */
+      _hbKapsulMasuk(cx, xPriaC, yPriaC, xPortal, yPortal, klAtas, klBawah, 7.2);
 
-      /* Benang lendir elastis & tetesan di bibir portal serta bawah batang kapsul */
-      cx.strokeStyle = 'rgba(240,248,255,0.68)'; cx.lineWidth = 1.0; cx.lineCap = 'round';
+      /* Lendir melimpah & menetes terus-menerus tanpa habis (3 fase tetes berkesinambungan) */
+      cx.strokeStyle = 'rgba(240,248,255,0.74)'; cx.lineWidth = 1.1; cx.lineCap = 'round';
       cx.beginPath();
-      cx.moveTo(xPortal + 1.0, yPortal - 3.6);
-      cx.quadraticCurveTo((xPortal + xPriaC) * 0.5, yPortal - 5.2, xPriaC - 4, yPortal - 3.6);
+      cx.moveTo(xPortal + 1.0, yPortal - 3.4);
+      cx.quadraticCurveTo((xPortal + xPriaC) * 0.5, yPortal - 4.8, xPriaC - 1.5, yPriaC - 3.2);
       cx.stroke();
       cx.beginPath();
-      cx.moveTo(xPortal + 1.0, yPortal + 3.8);
-      cx.quadraticCurveTo((xPortal + xPriaC) * 0.5, yPortal + 6.6, xPriaC - 3, yPortal + 4.0);
+      cx.moveTo(xPortal + 1.0, yPortal + 3.6);
+      cx.quadraticCurveTo((xPortal + xPriaC) * 0.5, yPortal + 6.0, xPriaC - 1.5, yPriaC + 3.6);
       cx.stroke();
-      cx.fillStyle = 'rgba(255,255,255,0.82)';
-      cx.beginPath(); cx.ellipse(xPortal + 3.5, yPortal + 4.6, 1.8, 0.9, 0.1, 0, Math.PI * 2); cx.fill();
-      _hbLendir(cx, cxM + 2, cyM + 20, t, 0.22);
+      cx.fillStyle = 'rgba(255,255,255,0.85)';
+      cx.beginPath(); cx.ellipse(xPortal + 2.6, yPortal + 4.4, 2.0, 1.0, 0.08, 0, Math.PI * 2); cx.fill();
+      var kT;
+      for (kT = 0; kT < 3; kT++) {
+        var pT = ((t / 620) + kT * 0.333) % 1;
+        var dropX = xPortal + 2.0 + (kT - 1) * 2.2;
+        var dropY = yPortal + 4.2 + pT * 17.5;
+        cx.fillStyle = 'rgba(240,248,255,' + (0.88 - pT * 0.32).toFixed(2) + ')';
+        cx.beginPath();
+        cx.ellipse(dropX, dropY, 1.05 - pT * 0.2, 1.55 + pT * 0.5, 0, 0, Math.PI * 2);
+        cx.fill();
+      }
+      _hbLendir(cx, xPortal + 3.5, cyM + 21, t, 0.15);
+      _hbLendir(cx, xPortal + 9.0, cyM + 22, t, 0.58);
       cx.restore();
     } else {
       /* ROMANTIS (Normal, Diagonal 3/4): kapsul proporsional tidak kepanjangan, kedua kaki cowok tampak + belahan pantat alami */
