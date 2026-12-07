@@ -272,3 +272,4 @@ P308. Gaji Pontianak–Tanjung Priok disesuaikan: kapal & nahkoda sama, Rp2.200.
 P309. Jadwal pelayaran bebas tiap rute (hari Senin–Minggu & jam 00.00–23.59); rute Pontianak–Tanjung Priok kini PP (tidak kembali ke Pontianak tiap pagi); trip dihitung di hari berangkat.
 P312. Pemain yang terjebak di mess Jakarta dipulangkan ke rumah di Ketapang (rute kembali Ketapang–Pontianak, bisa pilih rute Priok lagi dari menu Nahkoda).
 P313. Perbaikan layar macet pada simpanan mode driver (data usaha tidak lengkap membuat adegan error tiap frame); tambah Cuci Motor/Mobil Sendiri (gratis, kartu di menu Aksi, ada animasi); motor & karakter saat mangkal dan narik diperbesar (skala 1.7).
+P314. Skala dunia disamakan sesuai ukuran asli: orang, motor pemain, motor & mobil lalu lintas, dan mobil pemain proporsional (mobil terbesar, motor sekitar 0,4x mobil, orang setinggi panjang motor); adegan mangkal dan narik lebih besar dan jelas.
