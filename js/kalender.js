@@ -158,11 +158,13 @@
   }
 
   /* ---------- event dan suasana harian ---------- */
+  var _lebCache = {};
   function lebaranTahun(y) {
+    if (_lebCache[y] !== undefined) return _lebCache[y];
     var peta = liburTahun(y), hasil = [];
     for (var n in peta) if (peta[n].some(function (x) { return x.nama === 'Idulfitri' && x.jenis === 'libur'; })) hasil.push(+n);
     hasil.sort(function (a, b) { return a - b; });
-    return hasil.length ? hasil[0] : null;
+    return (_lebCache[y] = hasil.length ? hasil[0] : null);
   }
   function ramadanTahun(y) {
     var l = lebaranTahun(y); if (l == null) return null;
@@ -264,13 +266,17 @@
     return (t.m === 1 && t.d >= 1 && t.d <= 7) || (t.m === 12 && t.d === 31 && m >= 1260);
   }
   /* P84 + P249: Deteksi seluruh event keagamaan & kebudayaan Indonesia untuk dekorasi visual kota & backsound */
+  var _cariCache = {};
   function cariLiburNama(y, pola) {
+    var kC = y + '|' + pola.source + '|' + pola.flags;
+    if (_cariCache[kC]) return _cariCache[kC].slice();
     var peta = liburTahun(y), ks = Object.keys(peta), out = [];
     for (var i = 0; i < ks.length; i++) {
       if (peta[ks[i]].some(function (x) { return x.jenis === 'libur' && pola.test(x.nama); })) out.push(+ks[i]);
     }
     out.sort(function (a, b) { return a - b; });
-    return out;
+    _cariCache[kC] = out;
+    return out.slice();
   }
   function eventVisual(n, menit) {
     var t = tgl(n), y = t.y;

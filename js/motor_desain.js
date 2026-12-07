@@ -778,13 +778,32 @@
 
   /* Cache sprite offscreen untuk motor agar tidak parsePath SVG & buat puluhan gradien tiap frame */
   var _motorSpriteCache = {}, _motorSpriteKeys = [];
+  /* P410: sprite langkah putaran lain dibangun bertahap di luar frame (tidak patah-patah); sementara pakai sprite tetangga yang sudah ada */
+  var _motorSpriteTunda = {};
   function ambilSpriteMotor(sp, id, w, putar, opt) {
-    var rotStep = opt.jalan ? (((Math.floor(putar * 2.2) % 6) + 6) % 6) : 0;
+    var rs = opt.jalan ? (((Math.floor(putar * 2.2) % 6) + 6) % 6) : 0;
+    var r = ambilSpriteMotorLangkah(sp, id, w, putar, opt, rs, true);
+    if (r) return r;
+    for (var d = 1; d < 6; d++) {
+      var r2 = ambilSpriteMotorLangkah(sp, id, w, putar, opt, (rs + 6 - d) % 6, true);
+      if (r2) {
+        var kT = id + '|' + w + '|' + rs + '|' + (opt.kotor || 0);
+        if (!_motorSpriteTunda[kT]) {
+          _motorSpriteTunda[kT] = 1;
+          setTimeout(function () { try { ambilSpriteMotorLangkah(sp, id, w, putar, opt, rs, false); } catch (e) {} delete _motorSpriteTunda[kT]; }, 0);
+        }
+        return r2;
+      }
+    }
+    return ambilSpriteMotorLangkah(sp, id, w, putar, opt, rs, false);
+  }
+  function ambilSpriteMotorLangkah(sp, id, w, putar, opt, rotStep, hanyaCache) {
     var lvKotor = Math.max(0, Math.min(10, Math.floor((opt.kotor || 0) / 10)));
-    var qS = Math.min(2, Math.max(1, (window.KK_ADEGAN && window.KK_ADEGAN.skalaPiksel ? window.KK_ADEGAN.skalaPiksel() : 1)));
+    var qS = Math.min(1.5, Math.max(1, (window.KK_ADEGAN && window.KK_ADEGAN.skalaPiksel ? window.KK_ADEGAN.skalaPiksel() : 1)));
     qS = Math.round(qS * 2) / 2;
     var key = id + '|' + w + '|' + rotStep + '|' + lvKotor + '|' + (lvKotor ? (opt.jenisKotor || '') : '') + '|' + qS;
     if (_motorSpriteCache[key]) return _motorSpriteCache[key];
+    if (hanyaCache) return null;
     if (typeof document === 'undefined' || !document.createElement) return null;
     var cvS = document.createElement('canvas');
     cvS.width = Math.round(240 * qS); cvS.height = Math.round(150 * qS);

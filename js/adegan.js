@@ -137,7 +137,7 @@
 
   function init(canvas) {
     cv = canvas;
-    try { cx = cv.getContext('2d', { alpha: false, desynchronized: true }) || cv.getContext('2d'); }
+    try { cx = cv.getContext('2d', { alpha: false }) || cv.getContext('2d'); }
     catch (eCtx) { cx = cv.getContext('2d'); }
     ukur(); siapkanRuko(); siapkanTeksturHD(); window.addEventListener('resize', ukur);
   }
