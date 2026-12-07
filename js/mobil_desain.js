@@ -934,12 +934,15 @@
 
   function gambarSiluetKabin(cx, x, y, baju, pegangHp) {
     /* Siluet realistis pengemudi / penumpang terlihat lembut di balik kaca mobil */
+    /* P318: diperbesar 1,75x agar sebanding dengan orang di luar mobil */
+    cx.save(); cx.translate(x, y + 7); cx.scale(1.5, 1.5); cx.translate(-x, -(y + 1));
     cx.fillStyle = baju || '#1f9a3f';
     cx.beginPath(); cx.arc(x, y + 3, 6.5, Math.PI, 0); cx.fill();
     cx.fillStyle = '#e5b887';
     cx.beginPath(); cx.arc(x, y - 5.5, 4.3, 0, Math.PI * 2); cx.fill();
     cx.fillStyle = '#18181b';
     cx.beginPath(); cx.arc(x - 0.5, y - 6.8, 4.2, Math.PI * 0.9, Math.PI * 2.05); cx.fill();
+    cx.restore();
     if (pegangHp) {
       /* Cahaya layar HP kecil saat mangkal nunggu order */
       cx.fillStyle = '#38bdf8';
