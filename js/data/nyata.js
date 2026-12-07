@@ -1531,7 +1531,7 @@
       belakang: ['Santoso', 'Wibowo', 'Saputra', 'Pratama', 'Nugroho', 'Setiawan', 'Kurniawan', 'Hidayat', 'Wijaya', 'Kusuma', 'Prasetyo', 'Susanto', 'Raharjo', 'Utomo', 'Purnomo', 'Suryadi', 'Mulyono', 'Hartono', 'Gunawan', 'Budiman', 'Cahyono', 'Darmawan', 'Firmansyah', 'Hakim', 'Irawan', 'Jatmiko', 'Kurnia', 'Laksana', 'Mahendra', 'Nugraha', 'Pamungkas', 'Permana', 'Putranto', 'Ramadhan', 'Sadewa', 'Setyawan', 'Subagyo', 'Sudarsono', 'Sugiyanto', 'Suherman', 'Sujatmiko', 'Sukarno', 'Sulistyo', 'Sumarno', 'Supriyadi', 'Suryanto', 'Susilo', 'Sutrisno', 'Suwandi', 'Suyanto', 'Triyono', 'Wahyudi', 'Waskito', 'Widodo', 'Winarno', 'Yulianto', 'Anggraini', 'Puspitasari', 'Wulandari', 'Rahmawati', 'Handayani', 'Lestari', 'Permatasari', 'Safitri', 'Ningsih', 'Cahyaningrum', 'Kusumawati', 'Mulyani', 'Oktaviani', 'Pratiwi', 'Purwanti', 'Ratnasari', 'Setyowati', 'Sulistyowati', 'Susanti', 'Utami', 'Wahyuni', 'Widyaningsih', 'Yuliani', 'Zulaikha']
     },
     sumatra: {
-      cowok: ['Ucok', 'Tigor', 'Poltak', 'Binsar', 'Hotman', 'Parlindungan', 'Saut', 'Maruli', 'Mangara', 'Raja', 'Bonggas', 'Tumpak', 'Jhon', 'Ronal', 'Rizal', 'Fadli', 'Ilham', 'Zaki', 'Refki', 'Nando', 'Tengku', 'Teuku', 'Cut', 'Rivaldi', 'Hafiz', 'Syahrul', 'Zulfikar', 'Mardiansyah', 'Randi', 'Yogi', 'Dedi', 'Edo', 'Feri', 'Guntur', 'Hendri', 'Iwan', 'Jefri', 'Kiki', 'Luki', 'Miko', 'Niko', 'Oki', 'Pandi', 'Riki', 'Sandi', 'Tomi', 'Viki', 'Wandi', 'Yudi', 'Zul'],
+      cowok: ['Ucok', 'Tigor', 'Poltak', 'Binsar', 'Hotman', 'Parlindungan', 'Saut', 'Maruli', 'Mangara', 'Raja', 'Bonggas', 'Tumpak', 'Jhon', 'Ronal', 'Rizal', 'Fadli', 'Ilham', 'Zaki', 'Refki', 'Nando', 'Tengku', 'Teuku', 'Rivaldi', 'Hafiz', 'Syahrul', 'Zulfikar', 'Mardiansyah', 'Randi', 'Yogi', 'Dedi', 'Edo', 'Feri', 'Guntur', 'Hendri', 'Iwan', 'Jefri', 'Kiki', 'Luki', 'Miko', 'Niko', 'Oki', 'Pandi', 'Riki', 'Sandi', 'Tomi', 'Viki', 'Wandi', 'Yudi', 'Zul'],
       cewek: ['Butet', 'Tiur', 'Sondang', 'Risma', 'Lamria', 'Rotua', 'Bintang', 'Mawar', 'Bunga', 'Melati', 'Rina', 'Lia', 'Nita', 'Sari', 'Yuni', 'Wati', 'Cut', 'Pocut', 'Tengku', 'Fitri', 'Rahmi', 'Nadia', 'Aulia', 'Dina', 'Eka', 'Fani', 'Gina', 'Hana', 'Ira', 'Jihan', 'Kiki', 'Laila', 'Mona', 'Nana', 'Olin', 'Putri', 'Qori', 'Rani', 'Sinta', 'Tia', 'Ulfa', 'Vivi', 'Winda', 'Yola', 'Zara', 'Desi', 'Elsa', 'Fera', 'Gita', 'Hesti'],
       belakang: ['Siregar', 'Nasution', 'Harahap', 'Lubis', 'Hasibuan', 'Hutabarat', 'Simanjuntak', 'Sitompul', 'Panjaitan', 'Siahaan', 'Manurung', 'Silitonga', 'Tampubolon', 'Nainggolan', 'Sinaga', 'Sitorus', 'Pardede', 'Hutapea', 'Marpaung', 'Napitupulu', 'Ginting', 'Sembiring', 'Tarigan', 'Karo-Karo', 'Perangin-angin', 'Saragih', 'Purba', 'Damanik', 'Chaniago', 'Piliang', 'Koto', 'Sikumbang', 'Tanjung', 'Jambak', 'Guci', 'Can', 'Pramana', 'Syahputra', 'Pratama', 'Saputra', 'Hidayat', 'Maulana', 'Ramadhan', 'Akbar', 'Fauzi', 'Hakim', 'Ibrahim', 'Kamil', 'Malik', 'Nazar', 'Pasha', 'Qadri', 'Rahman', 'Salim', 'Taufik', 'Usman', 'Wahid', 'Yusuf', 'Zaini', 'Aulia', 'Fadillah', 'Hasanah', 'Khairani', 'Lestari', 'Maharani', 'Nabila', 'Oktavia', 'Putri', 'Rahmadani', 'Salsabila', 'Tanjung', 'Utari', 'Wahyuni', 'Yuliani', 'Zahra', 'Batubara', 'Daulay', 'Matondang', 'Rangkuti', 'Pulungan']
     },
@@ -1551,7 +1551,7 @@
       belakang: ['Mattalatta', 'Pattiroi', 'Pangerang', 'Mappanyukki', 'Kalla', 'Tanjung', 'Syahrul', 'Yasin', 'Limpo', 'Latuconsina', 'Mangindaan', 'Sondakh', 'Runtuwene', 'Worang', 'Kandouw', 'Lumentut', 'Tangkere', 'Rorong', 'Mamuaya', 'Kawilarang', 'Lasut', 'Pangemanan', 'Polii', 'Rattu', 'Sangkoy', 'Tumbelaka', 'Wowor', 'Baso', 'Baco', 'Sikki', 'Tiro', 'Gowa', 'Bone', 'Wajo', 'Soppeng', 'Luwu', 'Toraja', 'Pratama', 'Saputra', 'Hidayat', 'Ramadhan', 'Maulana', 'Akbar', 'Hakim', 'Rahman', 'Salim', 'Nugroho', 'Santoso', 'Setiawan', 'Wijaya', 'Kusuma', 'Putra', 'Putri', 'Sari', 'Lestari', 'Wulandari', 'Rahmawati', 'Safitri', 'Ningsih', 'Handayani']
     },
     timur: {
-      cowok: ['I Putu', 'I Made', 'I Nyoman', 'I Ketut', 'I Gede', 'I Wayan', 'Anak Agung', 'Ida Bagus', 'Lalu', 'Baiq', 'Yohanes', 'Petrus', 'Frans', 'Marius', 'Yosef', 'Lukas', 'Markus', 'Mateus', 'Karel', 'Melkior', 'Obed', 'Yance', 'Beni', 'Darius', 'Edison', 'Ferry', 'Gerson', 'Hengki', 'Isak', 'Jhon', 'Kornelis', 'Lazarus', 'Marten', 'Niko', 'Oskar', 'Paskalis', 'Riki', 'Sam', 'Titus', 'Urbanus', 'Viktor', 'Willem', 'Yulius', 'Zakeus', 'Budi', 'Andi', 'Rizky', 'Fajar', 'Hendra', 'Surya'],
+      cowok: ['I Putu', 'I Made', 'I Nyoman', 'I Ketut', 'I Gede', 'I Wayan', 'Anak Agung', 'Ida Bagus', 'Lalu', 'Yohanes', 'Petrus', 'Frans', 'Marius', 'Yosef', 'Lukas', 'Markus', 'Mateus', 'Karel', 'Melkior', 'Obed', 'Yance', 'Beni', 'Darius', 'Edison', 'Ferry', 'Gerson', 'Hengki', 'Isak', 'Jhon', 'Kornelis', 'Lazarus', 'Marten', 'Niko', 'Oskar', 'Paskalis', 'Riki', 'Sam', 'Titus', 'Urbanus', 'Viktor', 'Willem', 'Yulius', 'Zakeus', 'Budi', 'Andi', 'Rizky', 'Fajar', 'Hendra', 'Surya'],
       cewek: ['Ni Putu', 'Ni Made', 'Ni Nyoman', 'Ni Ketut', 'Ni Luh', 'Ni Wayan', 'Desak', 'Gusti Ayu', 'Baiq', 'Maria', 'Yohana', 'Marta', 'Magdalena', 'Elisabet', 'Theresia', 'Veronika', 'Kristina', 'Agnes', 'Lusia', 'Rina', 'Dewi', 'Sari', 'Putri', 'Intan', 'Maya', 'Wulan', 'Ayu', 'Citra', 'Nadia', 'Fitri', 'Lestari', 'Indah', 'Ratna', 'Siska', 'Tari', 'Vina', 'Yanti', 'Yuliana', 'Anastasia', 'Brigita', 'Dina', 'Eka', 'Fani', 'Gita', 'Hana', 'Irene', 'Jessica', 'Klara', 'Lina', 'Mona'],
       belakang: ['Mahendra', 'Wijaya', 'Kusuma', 'Pratama', 'Saputra', 'Darmawan', 'Surya', 'Putra', 'Putri', 'Sari', 'Lestari', 'Ayu', 'Dewi', 'Candra', 'Budiarta', 'Gunawan', 'Hartawan', 'Indrawan', 'Jaya', 'Kartika', 'Laksmana', 'Merta', 'Nugraha', 'Pramana', 'Raharja', 'Santika', 'Suardana', 'Sudarsana', 'Sujana', 'Sukarta', 'Sutama', 'Suweta', 'Wardana', 'Wibawa', 'Yasa', 'Pattimura', 'Latuconsina', 'Pattinama', 'Tuhuteru', 'Soumokil', 'Wattimena', 'Leimena', 'Rumaropen', 'Wenda', 'Kogoya', 'Tabuni', 'Yikwa', 'Pigai', 'Wanggai', 'Mandowen', 'Numberi', 'Suebu', 'Kambu', 'Faidiban', 'Aibekob', 'Rumkorem', 'Sroyer', 'Yoku', 'Bonay', 'Rumbewas']
     }
@@ -1592,7 +1592,7 @@
       var dpn = dList[Math.floor(Math.random() * dList.length)];
       var blk = bank.belakang[Math.floor(Math.random() * bank.belakang.length)];
       if (dpn === blk) blk = bank.belakang[(Math.floor(Math.random() * bank.belakang.length) + 7) % bank.belakang.length];
-      var kandidat = dpn + ' ' + blk;
+      var kandidat = rapikanNama(dpn + ' ' + blk, gender);
       if (RIWAYAT_NAMA.indexOf(kandidat) < 0 && hindari.indexOf(kandidat) < 0) { hasil = kandidat; break; }
       hasil = kandidat;
     }
@@ -1610,8 +1610,42 @@
     return tot;
   }
 
+  /* P447: nama selalu sesuai jenis kelamin — nama depan khusus cewek tidak dipakai cowok (dan sebaliknya),
+     dan cowok tidak memakai nama belakang khas perempuan (mis. "Arif Zulaikha", "Budi Putri"). */
+  var BELAKANG_CEWEK = {};
+  ('Azzahra Salsabila Humaira Ramadhani Puspita Anggraini Permata Cahyani Maharani Oktaviani Fitriani Wulandari Safitri Ningsih Handayani Putri Sari Wati Lestari Pratiwi Puspitasari Rahmawati Permatasari Cahyaningrum Kusumawati Mulyani Purwanti Ratnasari Setyowati Sulistyowati Susanti Utami Wahyuni Widyaningsih Yuliani Zulaikha Hasanah Khairani Nabila Oktavia Rahmadani Utari Zahra Syifa Khairunnisa Binti Ayu Dewi Kartika Larasati Amelia Melani Kamilah Maulida Kirani Nurlita Febrianti Rosita Yulianti Damayanti Novita Widya Pramesti Sartika Kusumaningrum Anjani Puspa Melati Ratna Indah Cantika Aulia').split(' ').forEach(function (n) { BELAKANG_CEWEK[n] = 1; });
+  var BELAKANG_COWOK_AMAN = ['Pratama', 'Saputra', 'Wijaya', 'Nugroho', 'Setiawan', 'Kurniawan', 'Santoso', 'Gunawan', 'Mahendra', 'Hidayat', 'Ramadhan', 'Permana', 'Hakim', 'Wibowo', 'Firmansyah', 'Prasetyo', 'Nugraha', 'Utomo', 'Darmawan', 'Purnama'];
+  var _depanCowok = null, _depanCewek = null;
+  function petaDepan() {
+    if (_depanCowok) return;
+    var L = {}, P = {};
+    Object.keys(BANK_NAMA).forEach(function (k) { BANK_NAMA[k].cowok.forEach(function (n) { L[n] = 1; }); BANK_NAMA[k].cewek.forEach(function (n) { P[n] = 1; }); });
+    var N = g.KK_NYATA || {};
+    (N.namaCowok || []).forEach(function (n) { L[n] = 1; }); (N.namaCewek || []).forEach(function (n) { P[n] = 1; });
+    _depanCowok = {}; _depanCewek = {};
+    Object.keys(L).forEach(function (n) { if (!P[n]) _depanCowok[n] = 1; });
+    Object.keys(P).forEach(function (n) { if (!L[n]) _depanCewek[n] = 1; });
+  }
+  function hashStr(t) { var h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rapikanNama(nama, gender) {
+    if (!nama || typeof nama !== 'string' || (gender !== 'cowok' && gender !== 'cewek')) return nama;
+    petaDepan();
+    var parts = nama.trim().split(/\s+/); if (!parts.length) return nama;
+    var h = hashStr(nama + '|' + gender);
+    var depan2 = parts.length > 2 ? parts[0] + ' ' + parts[1] : '';
+    var salahDepan = gender === 'cowok' ? (_depanCewek[parts[0]] || _depanCewek[depan2]) : (_depanCowok[parts[0]] || _depanCowok[depan2]);
+    if (salahDepan) {
+      var pool = Object.keys(gender === 'cowok' ? _depanCowok : _depanCewek).filter(function (n) { return n.indexOf(' ') < 0; });
+      var ganti = pool[h % pool.length];
+      if (depan2 && (gender === 'cowok' ? _depanCewek[depan2] : _depanCowok[depan2])) parts.splice(0, 2, ganti); else parts[0] = ganti;
+    }
+    if (gender === 'cowok' && parts.length > 1 && BELAKANG_CEWEK[parts[parts.length - 1]]) parts[parts.length - 1] = BELAKANG_COWOK_AMAN[(h >>> 5) % BELAKANG_COWOK_AMAN.length];
+    return parts.join(' ');
+  }
+
   g.KK_NAMA = {
     acak: buatNamaAcak,
+    rapikan: rapikanNama,
     profilWilayah: pilihProfilWilayah,
     totalKombinasi: totalKombinasi,
     resetRiwayat: function () { RIWAYAT_NAMA.length = 0; }

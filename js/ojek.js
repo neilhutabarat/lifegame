@@ -477,13 +477,14 @@
     var pId = S.ojek && S.ojek.platform === 'deliveree' ? 'deliveree' : 'lalamove';
     var lay = (pId === 'deliveree' ? 'Deliveree Kargo' : 'Lalamove Pick Up') + (lintasProv ? ' [Lintas Provinsi]' : km >= 45 ? ' [Antarkota]' : '');
     var tip = Math.random() < (lintasProv ? 0.65 : 0.35) ? (Math.round((lintasProv ? (35 + Math.random() * 90) : (10 + Math.random() * 35))) * 1000) : 0;
+    var gPk = Math.random() < 0.5 ? 'cowok' : 'cewek'; /* P447: nama pengirim sesuai jenis kelaminnya */
     return {
       asalJenis: 'toko', asalNama: 'Gudang pengirim', asalIkon: '🏬', asalSeed: Math.floor(Math.random() * 1e6), tujuanJenis: Math.random() < 0.5 ? 'rumah' : 'warung', tujuanSeed: Math.floor(Math.random() * 1e6),
       jenis: 'angkutan', pikap: true, mobil: true, layanan: lay, barang: brg.nama, kg: kg,
       lintasProvinsi: lintasProv, dariProv: asalProv, keProv: keProv, tol: tol, kapalMobil: kapalMob,
       km: km, jemput: jemput, dx: dx, dy: dy, tujuanTitik: tujuanTitik, tujuanLabel: tujuanLabel,
       medan: medan, jarakJauh: km >= 45 || lintasProv, tarif: t, bersih: Math.round(t * (1 - pot)),
-      tunai: false, nama: (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S) : N.namaOrang[Math.floor(Math.random() * N.namaOrang.length)],
+      tunai: false, gender: gPk, nama: (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { gender: gPk }) : (gPk === 'cewek' ? (N.namaCewek || N.namaOrang) : (N.namaCowok || N.namaOrang))[0],
       tip: tip, sifatPnp: Math.random() < 0.18 ? 'dermawan' : 'normal'
     };
   }

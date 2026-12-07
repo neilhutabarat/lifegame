@@ -621,13 +621,14 @@
     var T = S && S.travel;
     var r = Math.random(), tipe = r < 0.25 ? 'cepat' : r < 0.5 ? 'santai' : 'biasa';
     var hindari = ((T && T.antri) || []).map(function (x) { return x.nama; });
-    var nm = (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { kotaId: (T && T.di) || S.kota, hindari: hindari }) : N.namaOrang[Math.floor(Math.random() * N.namaOrang.length)];
+    var gTr = Math.random() < 0.5 ? 'cowok' : 'cewek'; /* P447: nama penumpang sesuai jenis kelaminnya */
+    var nm = (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { kotaId: (T && T.di) || S.kota, hindari: hindari, gender: gTr }) : N.namaOrang[Math.floor(Math.random() * N.namaOrang.length)];
     var turun = '';
     if (T && T.tujuan && g.KK_WILAYAH && (g.KK_WILAYAH.kab ? g.KK_WILAYAH.kab(T.tujuan) : (g.KK_WILAYAH.kalbar && g.KK_WILAYAH.kalbar[T.tujuan]))) {
       var td = (T.tujuanDetail && T.tujuanDetail.kecId) ? g.KK_WILAYAH.desaAcak(T.tujuan, T.tujuanDetail.kecId) : g.KK_WILAYAH.desaAcak(T.tujuan);
       if (td) turun = td.desa + ', Kec. ' + td.kecNama;
     }
-    return { nama: nm, tipe: tipe, naik: waktu(S), turun: turun };
+    return { nama: nm, gender: gTr, tipe: tipe, naik: waktu(S), turun: turun };
   }
   function bisaMulai(S) {
     var kSup = g.KK_KERJA_SUPIR && g.KK_KERJA_SUPIR.terkunci(S); if (kSup) return kSup;

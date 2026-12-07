@@ -6780,7 +6780,7 @@
       var pickT = calonT[Math.floor(Math.random() * calonT.length)];
       pc = { id: pickT.id, nama: pickT.nama, gender: 'cowok', usia: KAL.usia(S.hari, pickT.tglLahir), tampilan: pickT.tampilan || null, sejakHari: S.hari, hbBersama: 0 };
     } else {
-      var nmB = (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, 'cowok') : ('Rizky ' + (10 + Math.floor(Math.random() * 89)));
+      var nmB = (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { gender: 'cowok' }) : ('Rizky ' + (10 + Math.floor(Math.random() * 89)));
       var tpB = (g.KK_KARAKTER_ED && g.KK_KARAKTER_ED.acak) ? g.KK_KARAKTER_ED.acak('cowok') : null;
       pc = { id: 'pcr_' + kl.id + '_' + S.hari, nama: nmB, gender: 'cowok', usia: 21 + Math.floor(Math.random() * 6), tampilan: tpB, sejakHari: S.hari, hbBersama: 0 };
     }

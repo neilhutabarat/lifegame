@@ -7908,8 +7908,68 @@
       cx.fillText(gy.kecil, -184, -22);
       }
       /* tamu lain & pemain duduk (pemain baru duduk setelah selesai parkir & berjalan) */
-      if (!gy.berdiri) gambarWarkopSopir(-140, 0, nowWk + 800, { gender: 'cewek', warnaBaju: '#ec4899', namaPemain: 'Tamu' });
+      /* P447: pengunjung = NPC baru atau teman kita (teman diberi tanda) */
+      var tmu = pilihTamuTempat(tmpt, gy.berdiri ? 2 : 1);
+      if (!gy.berdiri && tmu[0]) gambarWarkopSopir(-140, 0, nowWk + 800, { gender: tmu[0].gender, warnaBaju: tmu[0].baju, namaPemain: tmu[0].nama, tampilan: tmu[0].tp, usiaPemain: tmu[0].usia });
+      if (!gy.berdiri && tmu[0]) labelTamu(-140, -66, tmu[0]);
+      if (gy.berdiri) {
+        var xsT = tmpt.jenis === 'spbu' ? [-40] : [-234, -176];
+        var awT = gy.berdiri ? 0 : 1;
+        for (var kT = awT; kT < tmu.length && (kT - awT) < xsT.length; kT++) {
+          var tq = tmu[kT], xT = xsT[kT - awT];
+          gambarKarakterRumah(xT, -2, tq.gender, nowWk + kT * 900, { skala: 0.8, baju: tq.baju, tampilan: tq.tp });
+          labelTamu(xT, -78, tq);
+        }
+      }
     return gy;
+  }
+  var _sAdgTamu = null;
+  var WARNA_BAJU_TAMU = ['#ec4899', '#0ea5e9', '#f59e0b', '#8b5cf6', '#10b981', '#ef4444', '#64748b', '#f97316'];
+  function _hashTamu(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  var _cacheTamu = { kunci: '', hasil: [] };
+  function pilihTamuTempat(tmpt, n) {
+    var s = _sAdgTamu || {};
+    var jamB = Math.floor(((s.hariKini || 0) * 1440 + (s.menit || 0)) / 90); /* ganti pengunjung tiap 1,5 jam game */
+    var tmList = s.temanList || [];
+    var kunci = (tmpt.jenis || '') + '|' + (tmpt.nama || '') + '|' + jamB + '|' + n + '|' + tmList.length;
+    if (_cacheTamu.kunci === kunci) return _cacheTamu.hasil;
+    var h = _hashTamu(kunci), out = [], pakai = {};
+    var NP = g.KK_NPC_POOL, KN = g.KK_NAMA;
+    for (var i = 0; i < n; i++) {
+      var hi = _hashTamu(kunci + '#' + i);
+      var tm = null;
+      if (tmList.length && (hi % 100) < 35) { /* ±35% peluang teman kita mampir */
+        for (var c = 0; c < tmList.length; c++) {
+          var cand = tmList[(hi + c) % tmList.length];
+          if (cand && cand.nama && !pakai[cand.nama] && (cand.gender === 'cowok' || cand.gender === 'cewek')) { tm = cand; break; }
+        }
+      }
+      var o;
+      if (tm) {
+        o = { nama: (KN && KN.rapikan) ? KN.rapikan(tm.nama, tm.gender) : tm.nama, gender: tm.gender, tp: tampilanPakai(tm.tampilan, tm.nama, tm.gender, false), usia: tm.usia || 25, teman: true };
+      } else {
+        var gd = (hi >> 7) % 2 ? 'cowok' : 'cewek';
+        var npc = NP && NP.get ? NP.get(gd, (hi >> 9) % (NP.JUMLAH_PER_GENDER || 1500)) : null;
+        if (npc && pakai[npc.nama]) npc = NP.get(gd, ((hi >> 9) + 37) % (NP.JUMLAH_PER_GENDER || 1500));
+        o = npc ? { nama: npc.nama, gender: npc.gender, tp: tampilanPakai(npc.tampilan, npc.nama, npc.gender, false), usia: npc.usia || 25, teman: false }
+                : { nama: 'Warga', gender: gd, tp: tampilanDariNama('Warga' + hi, gd, false), usia: 25, teman: false };
+      }
+      o.baju = WARNA_BAJU_TAMU[(hi >> 3) % WARNA_BAJU_TAMU.length];
+      pakai[o.nama] = true;
+      out.push(o);
+    }
+    _cacheTamu = { kunci: kunci, hasil: out };
+    return out;
+  }
+  function labelTamu(x, y, o) {
+    var nm = o.nama.split(' ')[0];
+    var teks = o.teman ? '💚 Teman · ' + nm : nm;
+    cx.save();
+    cx.font = '800 6.5px "Nunito", system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    var w = cx.measureText(teks).width + 8;
+    kotakBulat(x - w / 2, y - 5, w, 10, 5, o.teman ? 'rgba(22,163,74,.92)' : 'rgba(15,23,42,.62)');
+    cx.fillStyle = '#fff'; cx.fillText(teks, x, y + 0.3);
+    cx.restore();
   }
   /* ---------- P429: jemput / ambil / antar di adegan perjalanan yang sama (tanpa potong adegan) ---------- */
   var putarHD = null; /* P431: status U-turn balik ke pangkalan */
@@ -10761,6 +10821,7 @@
   var _errGambar = 0;
   function gambar(s, t) {
     if (!cx) return;
+    _sAdgTamu = s;
     pulihKanvas();
     _geserRumahX = 0; _rumZm = 1; _rumX = 0; _rumY = 0;
     try {

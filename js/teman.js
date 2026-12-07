@@ -6,6 +6,7 @@
   var NAMA_L = ['Dimas', 'Rizky', 'Fajar', 'Bayu', 'Andre', 'Hendra', 'Yoga', 'Reza', 'Arif', 'Bagas', 'Galih', 'Ilham', 'Kevin', 'Naufal', 'Raka', 'Taufik', 'Bima', 'Daffa', 'Farhan', 'Aldi', 'Gilang', 'Rian', 'Wahyu', 'Satria'];
   var NAMA_P = ['Sinta', 'Dewi', 'Maya', 'Rina', 'Putri', 'Nadia', 'Lestari', 'Wulan', 'Ayu', 'Citra', 'Intan', 'Dina', 'Fitri', 'Tiara', 'Nabila', 'Vina', 'Rani', 'Gita', 'Salsa', 'Bella', 'Yulia', 'Dinda', 'Aulia', 'Kirana', 'Syifa', 'Zahra'];
   var MARGA_POOL = ['Kusuma', 'Pratama', 'Wulandari', 'Ramadhan', 'Anggraini', 'Nugroho', 'Puspitasari', 'Setiawan', 'Maharani', 'Wijaya', 'Saputra', 'Permata', 'Mahendra', 'Handayani', 'Kurniawan', 'Azzahra', 'Santoso', 'Safitri', 'Gunawan', 'Larasati', 'Hakim', ' Amelia', 'Rahmawati', 'Alfarizi'];
+  function rapiNama(nm, gender) { return (g.KK_NAMA && g.KK_NAMA.rapikan) ? g.KK_NAMA.rapikan(nm, gender) : nm; } /* P447: nama sesuai jenis kelamin */
   var KERJA_CEWEK = ['Perawat RS', 'Pegawai Bank', 'Barista Kafe', 'Mahasiswi S1', 'Desainer Grafis', 'Guru SD', 'Apoteker', 'Content Creator', 'Admin Kantor', 'Teller Bank', 'Make Up Artist', 'Owner Olshop', 'Customer Service', 'Staf HRD', 'Fotografer', 'Bidan Klinik', 'Akuntan', 'Dokter Muda'];
   var KERJA_COWOK = ['Mekanik Bengkel', 'Karyawan Swasta', 'Programmer', 'Barista Kafe', 'Fotografer', 'Mahasiswa Teknik', 'Sales Otomotif', 'Kurir Ekspedisi', 'Editor Video', 'Pengusaha Kuliner', 'Teknisi Jaringan', 'Arsitek Muda', 'Staf Logistik', 'Pegawai BUMN', 'Guru Olahraga', 'Desainer UI/UX'];
   var BIO_MEET = [
@@ -403,6 +404,15 @@
       S._hapusTemanBawaanP78 = true;
     }
     S.seedTeman50 = true;
+    if (!S._namaRapiP447 && g.KK_NAMA && g.KK_NAMA.rapikan) { /* P447: rapikan nama kontak lama yang tidak sesuai jenis kelaminnya (mis. cowok bernama "... Zulaikha") */
+      var petaGanti = {};
+      S.teman.forEach(function (t) { if (t && t.nama && (t.gender === 'cowok' || t.gender === 'cewek')) { var baru = g.KK_NAMA.rapikan(t.nama, t.gender); if (baru !== t.nama) petaGanti[t.nama] = baru; } });
+      if (Object.keys(petaGanti).length) {
+        var jalanGanti = function (o, d) { if (!o || typeof o !== 'object' || d > 8) return; Object.keys(o).forEach(function (k) { var v = o[k]; if (typeof v === 'string' && petaGanti[v]) o[k] = petaGanti[v]; else if (v && typeof v === 'object') jalanGanti(v, d + 1); }); };
+        jalanGanti(S, 0);
+      }
+      S._namaRapiP447 = true;
+    }
     var namaPakai = {}, wajahPakai = {};
     var pool = g.KK_NPC_POOL || null;
     S.teman.forEach(function (t, ti) {
@@ -523,6 +533,7 @@
         var nmGen = g.KK_NAMA.acak(S, { gender: gender });
         if (nmGen) nm = nmGen;
       }
+      nm = rapiNama(nm, gender);
       var kLow = nm.toLowerCase();
       if (!dipakaiMap[kLow]) {
         dipakaiMap[kLow] = true;
@@ -1031,7 +1042,7 @@
       }
     }
     var nmDep = targetG === 'cowok' ? acak(NAMA_L) : acak(NAMA_P);
-    var nmFull = nmDep + ' ' + String(acak(MARGA_POOL)).replace(/^\s+/, '');
+    var nmFull = rapiNama(nmDep + ' ' + String(acak(MARGA_POOL)).replace(/^\s+/, ''), targetG);
     return { ref: null, id: 'ext_' + hashStr(nmFull), nama: nmFull, gender: targetG };
   }
 
@@ -1505,7 +1516,7 @@
   function buatNamaOrangBaru(genderPasangan) {
     var depan = (genderPasangan === 'cewek') ? acak(NAMA_L) : acak(NAMA_P);
     var marga = acak(MARGA_POOL).trim();
-    return depan + ' ' + marga;
+    return rapiNama(depan + ' ' + marga, genderPasangan === 'cewek' ? 'cowok' : 'cewek');
   }
 
   /* dipanggil tiap menit permainan; bertindak sekali per jam. Mengembalikan daftar kabar dan dapat mengisi S.popupSelingkuh */
