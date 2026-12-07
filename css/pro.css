@@ -1,76 +1,139 @@
-/* Tema arang */
-/* P486: sapu sisa warna terang bawaan */
-#app#app #app .kartu-hud, #app#app #app .lembar-isi, #app#app #app .lembar-isi .chip-tombol, #app#app #app .lembar-isi .kartu-item, #app#app #app .lembar-isi .kartu-item.kartu-aksi-ramping, #app#app #app .lembar-isi .panah, #app#app #app .lembar-isi .tombol-lain, #app#app #app .lembar-isi .tutup-x, #app#app #app .ojek-panel .chip-tombol, #app#app #app .ojek-panel .chip-tombol.bahaya, #app#app #app .ojek-panel [data-ojek="berhenti"], #app#app #b-atur, #app#app #b-home, #app#app #b-karakter, #app#app #bawah .nav-btn, #app#app #h-diri, #app#app #hud[data-event] .chips .chip:first-child, #app#app #hud[data-event] .kartu-hud, #app#app #toast, #app#app .atur-baris, #app#app .cat-strip > button, #app#app .chip, #app#app .chip-tombol, #app#app .chip-tombol.bahaya-kecil, #app#app .chip.cuaca-chip, #app#app .chips .chip, #app#app .daftar li, #app#app .dating-kartu, #app#app .diri, #app#app .dok-diri, #app#app .dok.dok-utama, #app#app .ewallet-topup-box, #app#app .feed-item, #app#app .hunian-kartu, #app#app .input-teks, #app#app .isbat.peringatan, #app#app .karakter-preview, #app#app .karakter-preview.sticky-prev, #app#app .kartu, #app#app .kartu-form, #app#app .kartu-hud, #app#app .kartu-hud.jam, #app#app .kartu-hud.tanggal, #app#app .kartu-hud.uang, #app#app .kartu-item, #app#app .kartu-item .ki-tag.milik, #app#app .kartu-item.emp-kartu, #app#app .kartu-lipat, #app#app .kec-wrap > button, #app#app .kos-aksi .chip-tombol, #app#app .kota, #app#app .lembar-isi, #app#app .meet-kartu, #app#app .michat-kartu, #app#app .nav-btn, #app#app .ojek-bare .gigi-slider, #app#app .ojek-kartu, #app#app .ojek-kartu .chip-pnp, #app#app .ojek-kartu .chip-pnp.cepat, #app#app .ojek-kartu .chip-pnp.santai, #app#app .ojek-kartu .chip-tombol, #app#app .ojek-kartu .chip-tombol.bahaya-kecil, #app#app .ojek-kartu.kecil, #app#app .ojek-kartu.tawaran, #app#app .pager-bar, #app#app .po-and-cari, #app#app .po-btn, #app#app .po-cari-g, #app#app .po-chip, #app#app .po-nav, #app#app .po-toko, #app#app .po-toko.android, #app#app .racik, #app#app .save-slot-kartu, #app#app .seg-tab, #app#app .stat-box, #app#app .subapk-btn, #app#app .subapk-card, #app#app .timeline-item, #app#app .trip-hud { background: #26262b !important; background-image: none !important; border-color: rgba(255,255,255,.07) !important; }
-#app#app #app .lembar-isi .chip-tombol, #app#app #app .lembar-isi .kartu-item b, #app#app #app .lembar-isi .panah, #app#app #app .lembar-isi .tombol-lain, #app#app #app .lembar-isi .tutup-x, #app#app #app .ojek-panel .chip-tombol, #app#app #app .ojek-panel [data-ojek="berhenti"], #app#app #bawah .nav-btn, #app#app #h-diri, #app#app #hud[data-event] .chips .chip:first-child, #app#app #hud[data-event] .kartu-hud, #app#app #hud[data-event] .kartu-hud b, #app#app #toast, #app#app .atur-baris b, #app#app .bar-lbl, #app#app .bar-lbl em, #app#app .bar-rawat, #app#app .cat-strip > button, #app#app .chip-pnp.kosong, #app#app .chip-tombol, #app#app .chip.event, #app#app .daftar.belanja em.turun, #app#app .daftar.syarat li.belum, #app#app .daftar.syarat li.ok, #app#app .dating-kartu b, #app#app .diri, #app#app .dok-diri, #app#app .dua-bar, #app#app .form-lbl, #app#app .grid-kal .nh, #app#app .hud-kec, #app#app .hunian-kartu, #app#app .hunian-kartu .hk-harga, #app#app .input-teks, #app#app .isbat, #app#app .isbat.peringatan, #app#app .jam b, #app#app .karakter-preview b, #app#app .kartu, #app#app .kartu-form, #app#app .kartu-hud, #app#app .kartu-hud b, #app#app .kartu-hud strong, #app#app .kartu-hud.jam b, #app#app .kartu-hud.tanggal b, #app#app .kartu-hud.uang b, #app#app .kartu-item, #app#app .kartu-item .ki-harga, #app#app .kartu-item .ki-harga s, #app#app .kartu-item b, #app#app .kartu-lipat > summary, #app#app .kartu-pesanan, #app#app .kec-wrap > button, #app#app .kepala-lembar h2, #app#app .kos-aksi .chip-tombol, #app#app .kota, #app#app .kota .ciri, #app#app .kota .umk, #app#app .kripto-turun, #app#app .lembar-isi .subjudul, #app#app .meet-info b, #app#app .michat-info b, #app#app .nav-btn, #app#app .ojek-bare .gigi-slider, #app#app .ojek-bare .gigi-slider .chip-tombol, #app#app .ojek-kartu, #app#app .ojek-kartu .chip-pnp.cepat, #app#app .ojek-kartu .chip-pnp.kosong, #app#app .ojek-kartu .chip-pnp.santai, #app#app .ojek-kartu .chip-tombol, #app#app .ojek-kartu b, #app#app .ojek-kartu.kecil, #app#app .ojek-kartu.kecil b, #app#app .ojek-kartu.tawaran, #app#app .pager-bar, #app#app .pesanan-pill:not(.ada-baru), #app#app .po-and-cari, #app#app .po-btn.hapus, #app#app .po-cari-g, #app#app .po-ruang, #app#app .po-toko, #app#app .po-toko.android .po-tab button.on, #app#app .po-warn, #app#app .racik-pesan, #app#app .resep-item, #app#app .resep-item.ok, #app#app .save-slot-kartu .ssk-info b, #app#app .seg-tab > button, #app#app .stat-box b, #app#app .status-buka, #app#app .subapk-btn b, #app#app .subjudul, #app#app .tanggal b, #app#app .tombol-lain, #app#app .trip-hud, #app#app .trip-hud b, #app#app .trip-hud-lok, #app#app .trip-spd, #app#app .trip-unit, #app#app .tut-kartu h4, #app#app .uang, #app#app .uang b, body { color: #fafafa !important; -webkit-text-fill-color: currentColor; }
-#app#app #app .lembar-isi .kartu-item small, #app#app #hud[data-event] .kartu-hud small, #app#app #hud[data-event] .kartu-hud span, #app#app .atur-baris span, #app#app .bahan small, #app#app .bar-rawat small, #app#app .baris-tombol small, #app#app .catatan, #app#app .chip, #app#app .chip.cuaca-chip, #app#app .daftar li small, #app#app .daftar li span:nth-child(2), #app#app .daftar li.cuti span:first-child, #app#app .daftar.angka li span:last-child, #app#app .daftar.angka li.masuk span:last-child, #app#app .daftar.belanja small, #app#app .daftar.belanja small.harga, #app#app .daftar.kabar li span, #app#app .dating-kartu small, #app#app .diri > span, #app#app .diri > span .bar-lbl > span, #app#app .diri > span .bar-lbl em, #app#app .feed-item .feed-hdr, #app#app .hp-app, #app#app .hud-pop, #app#app .hunian-kartu .hk-ket, #app#app .jam span, #app#app .karakter-preview small, #app#app .kartu-hud small, #app#app .kartu-item small, #app#app .kartu-pesanan small, #app#app .kartu-pesanan small.status, #app#app .kepala-lembar p, #app#app .keterangan, #app#app .meet-info .meet-bio, #app#app .meet-info .meet-meta, #app#app .menu-kartu small, #app#app .michat-info small, #app#app .ojek-bare .gigi-slider span, #app#app .ojek-kartu .chip-pnp, #app#app .ojek-kartu small, #app#app .ojek-kartu.kecil small, #app#app .po-chip, #app#app .pudar, #app#app .racik-info > span, #app#app .racik-pesan.siap, #app#app .save-slot-kartu .ssk-info span, #app#app .stat-box small, #app#app .subapk-btn small, #app#app .subapk-grup, #app#app .tanggal span, #app#app .tombol-lain.gelap, #app#app .trip-hud-sub, #app#app .tut-kartu p, #app#app .uang small, #app#app .uang span:nth-child(4) b { color: #a1a1aa !important; }
-#app#app .meteran, #app#app .trip-hud .meteran, #app#app .ojek-kartu .meteran { background: #323238 !important; }
-#app#app .lembar-isi button:not([class]) { background: #323238 !important; color: #fafafa !important; border: 0 !important; }
-#app#app .tg.pilih, #app#app .tg.ini.pilih { background: #22c55e !important; color: #04140a !important; }
+/* Tema oneui */
 
-:root { --tinta: #fafafa; --tinta-pudar: #a1a1aa; --panel: #18181b; --tk: #fafafa; --one-aksen: #22c55e; color-scheme: dark; }
+:root { --tinta: #111827; --tinta-pudar: #5b6676; --panel: rgba(244,246,250,.86); --tk: #111827; --one-aksen: #3e91ff; color-scheme: light; }
 /* HUD */
 #app#app .kartu-hud, #app#app .kartu-hud.tanggal, #app#app .kartu-hud.jam, #app#app .kartu-hud.uang, #app#app .dok-diri, #app#app #h-diri, #app#app .dok.dok-utama, #app#app .dok-utama, #app#app #bawah .dok, #app#app .chips .chip {
-  background: rgba(24,24,27,.92) !important; -webkit-backdrop-filter: blur(0px) saturate(160%); backdrop-filter: blur(0px) saturate(160%);
-  border: 1px solid rgba(255,255,255,.06) !important; border-radius: 14px !important; box-shadow: 0 10px 26px -14px rgba(0,0,0,.9) !important; color: #fafafa !important; }
-#app#app .kartu-hud b, #app#app .kartu-hud strong, #app#app .tanggal b, #app#app #h-diri b, #app#app .kartu-hud.uang b { color: #fafafa !important; }
-#app#app .kartu-hud small, #app#app .tanggal span, #app#app .jam span, #app#app .hud-pop, #app#app .hud-kec { color: #a1a1aa !important; }
-#app#app .jam b { color: #22c55e !important; }
-#app#app .diri > span, #app#app .diri > span .bar-lbl > span { color: #fafafa !important; }
-#app#app .diri > span .bar-lbl em { color: #22c55e !important; }
-#app#app .diri .meteran { background: #323238 !important; border: 0 !important; }
-#app#app .diri .meteran i { background: linear-gradient(90deg, #16a34a, #22c55e) !important; }
-#app#app #bawah .nav-btn, #app#app #b-home, #app#app #b-karakter, #app#app #b-atur { background: rgba(24,24,27,.92) !important; color: #fafafa !important; border: 1px solid rgba(255,255,255,.06) !important; box-shadow: 0 10px 26px -14px rgba(0,0,0,.9) !important; border-radius: 999px !important; -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px); }
-#app#app #bawah .nav-btn.nav-hp, #app#app #bawah .nav-btn.aktif-home, #app#app #bawah .nav-btn.aktif-aksi { background: linear-gradient(135deg, #22c55e, #16a34a) !important; color: #04140a !important; border-color: transparent !important; }
-#app#app #toast { background: #1f1f23 !important; color: #fafafa !important; border: 1px solid rgba(255,255,255,.06) !important; border-radius: 999px !important; -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px); }
+  background: rgba(255,255,255,.80) !important; -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(15,23,42,.07) !important; border-radius: 22px !important; box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 8px 22px -12px rgba(15,23,42,.28) !important; color: #111827 !important; }
+#app#app .kartu-hud b, #app#app .kartu-hud strong, #app#app .tanggal b, #app#app #h-diri b, #app#app .kartu-hud.uang b { color: #111827 !important; }
+#app#app .kartu-hud small, #app#app .tanggal span, #app#app .jam span, #app#app .hud-pop, #app#app .hud-kec { color: #5b6676 !important; }
+#app#app .jam b { color: #3e91ff !important; }
+#app#app .diri > span, #app#app .diri > span .bar-lbl > span { color: #111827 !important; }
+#app#app .diri > span .bar-lbl em { color: #3e91ff !important; }
+#app#app .diri .meteran { background: #eef1f6 !important; border: 0 !important; }
+#app#app .diri .meteran i { background: linear-gradient(90deg, #1f6fe5, #3e91ff) !important; }
+#app#app #bawah .nav-btn, #app#app #b-home, #app#app #b-karakter, #app#app #b-atur { background: rgba(255,255,255,.80) !important; color: #111827 !important; border: 1px solid rgba(15,23,42,.07) !important; box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 8px 22px -12px rgba(15,23,42,.28) !important; border-radius: 999px !important; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+#app#app #bawah .nav-btn.nav-hp, #app#app #bawah .nav-btn.aktif-home, #app#app #bawah .nav-btn.aktif-aksi { background: linear-gradient(135deg, #3e91ff, #1f6fe5) !important; color: #ffffff !important; border-color: transparent !important; }
+#app#app #toast { background: rgba(32,33,36,.92) !important; color: #111827 !important; border: 1px solid rgba(15,23,42,.07) !important; border-radius: 999px !important; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
 /* Popup */
-#app#app .lembar { background: rgba(0,0,0,.55) !important; }
+#app#app .lembar { background: rgba(15,23,42,.16) !important; }
 @media (orientation: landscape) {
   #app#app .lembar { align-items: center !important; justify-content: center !important; }
   #app#app .lembar-isi { width: min(1120px, calc(100vw - 24px)) !important; max-width: none !important; max-height: calc(100vh - 20px) !important; }
 }
-#app#app .lembar-isi, #app#app .kartu-form, #app#app .racik { background: #18181b !important; color: #fafafa !important; -webkit-backdrop-filter: blur(0px) saturate(170%) !important; backdrop-filter: blur(0px) saturate(170%) !important;
-  border: 1px solid rgba(255,255,255,.06) !important; border-radius: 18px !important; box-shadow: 0 30px 70px -30px rgba(0,0,0,.55) !important; padding: 12px 16px 14px !important; }
-#app#app .kepala-lembar h2, #app#app .lembar-isi h2 { color: #fafafa !important; -webkit-text-fill-color: #fafafa !important; background: none !important; font-size: 19px !important; font-weight: 800 !important; letter-spacing: -.3px; }
-#app#app .kepala-lembar p, #app#app .kepala-lembar small, #app#app .lembar-isi small, #app#app .catatan, #app#app .lembar-isi .catatan, #app#app .racik-pesan { color: #a1a1aa !important; }
-#app#app .lembar-isi h3, #app#app .lembar-isi h4, #app#app .lembar-isi b { color: #fafafa; }
-#app#app .lembar-isi .tutup-x, #app#app .lembar-isi .panah, #app#app .kepala-lembar button { border-radius: 50% !important; background: #323238 !important; color: #fafafa !important; border: 0 !important; }
-#app#app .subjudul, #app#app .lembar-isi .subjudul { color: #a1a1aa !important; font-size: 13px !important; font-weight: 800 !important; text-transform: none !important; margin: 10px 4px 6px !important; }
+#app#app .lembar-isi, #app#app .kartu-form, #app#app .racik { background: rgba(244,246,250,.86) !important; color: #111827 !important; -webkit-backdrop-filter: blur(24px) saturate(170%) !important; backdrop-filter: blur(24px) saturate(170%) !important;
+  border: 1px solid rgba(15,23,42,.07) !important; border-radius: 32px !important; box-shadow: 0 30px 70px -30px rgba(0,0,0,.55) !important; padding: 12px 16px 14px !important; }
+#app#app .kepala-lembar h2, #app#app .lembar-isi h2 { color: #111827 !important; -webkit-text-fill-color: #111827 !important; background: none !important; font-size: 19px !important; font-weight: 800 !important; letter-spacing: -.3px; }
+#app#app .kepala-lembar p, #app#app .kepala-lembar small, #app#app .lembar-isi small, #app#app .catatan, #app#app .lembar-isi .catatan, #app#app .racik-pesan { color: #5b6676 !important; }
+#app#app .lembar-isi h3, #app#app .lembar-isi h4 { color: #111827; }
+#app#app .lembar-isi .tutup-x, #app#app .lembar-isi .panah, #app#app .kepala-lembar button { border-radius: 50% !important; background: #eef1f6 !important; color: #111827 !important; border: 0 !important; }
+#app#app .subjudul, #app#app .lembar-isi .subjudul { color: #3e91ff !important; font-size: 13px !important; font-weight: 800 !important; text-transform: none !important; margin: 10px 4px 6px !important; }
 #app#app .subjudul::before { display: none !important; }
 /* Kartu */
 #app#app .kartu-item, #app#app .kartu, #app#app .stat-box, #app#app .feed-item, #app#app .kartu-lipat, #app#app .kartu-pesanan, #app#app .daftar li, #app#app .atur-baris, #app#app .langkah, #app#app .bayar-baris, #app#app .ewallet-card, #app#app .subapk-grup, #app#app .kartu-subapk, #app#app .kota, #app#app .hunian-kartu {
-  background: #26262b !important; color: #fafafa !important; border: 1px solid rgba(255,255,255,.06) !important; border-radius: 14px !important; box-shadow: 0 10px 26px -14px rgba(0,0,0,.9) !important; }
+  background: #ffffff !important; color: #111827 !important; border: 1px solid rgba(15,23,42,.07) !important; border-radius: 22px !important; box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 8px 22px -12px rgba(15,23,42,.28) !important; }
 #app#app .kartu-item { padding: 8px 11px !important; }
-#app#app .kartu-item b, #app#app .kartu b, #app#app .stat-box b, #app#app .feed-item b { color: #fafafa !important; font-size: 13px !important; }
-#app#app .kartu-item small, #app#app .kartu small, #app#app .stat-box small, #app#app .feed-item small { color: #a1a1aa !important; font-size: 11px !important; }
-#app#app .ki-harga, #app#app .harga { color: #facc15 !important; font-weight: 800 !important; }
-#app#app .ki-tag, #app#app .lembar-isi .ki-tag, #app#app .ki-tag.milik, #app#app .ki-tag.promo { background: rgba(34,197,94,.15) !important; color: #86efac !important; border: 0 !important; border-radius: 999px !important; }
+#app#app .kartu-item b, #app#app .kartu b, #app#app .stat-box b, #app#app .feed-item b { color: #111827 !important; font-size: 13px !important; }
+#app#app .kartu-item small, #app#app .kartu small, #app#app .stat-box small, #app#app .feed-item small { color: #5b6676 !important; font-size: 11px !important; }
+#app#app .ki-harga, #app#app .harga { color: #c2410c !important; font-weight: 800 !important; }
+#app#app .ki-tag, #app#app .lembar-isi .ki-tag, #app#app .ki-tag.milik, #app#app .ki-tag.promo { background: rgba(62,145,255,.12) !important; color: #1f6fe5 !important; border: 0 !important; border-radius: 999px !important; }
 @media (orientation: landscape) and (min-width: 900px) { #app#app .lembar-isi .grid-2 { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)) !important; gap: 6px !important; } }
 /* Tombol */
-#app#app .chip-tombol, #app#app .lembar-isi .chip-tombol, #app#app .opsi-chip, #app#app .tombol-lain { background: #323238 !important; color: #fafafa !important; border: 0 !important; border-radius: 999px !important; box-shadow: none !important; font-weight: 800 !important; }
-#app#app .chip-tombol.pilih, #app#app .lembar-isi .chip-tombol.pilih, #app#app .opsi-chip.pilih, #app#app .aksi, #app#app .lembar-isi button.aksi { background: linear-gradient(135deg, #22c55e, #16a34a) !important; color: #04140a !important; border: 0 !important; border-radius: 999px !important; box-shadow: none !important; }
+#app#app .chip-tombol:not([style*="background"]), #app#app .lembar-isi .chip-tombol:not([style*="background"]), #app#app .opsi-chip:not([style*="background"]), #app#app .tombol-lain:not([style*="background"]) { background: #eef1f6 !important; color: #111827 !important; border: 0 !important; border-radius: 999px !important; box-shadow: none !important; font-weight: 800 !important; }
+#app#app .chip-tombol.pilih:not([style*="background"]), #app#app .lembar-isi .chip-tombol.pilih:not([style*="background"]), #app#app .chip-tombol.aktif-on:not([style*="background"]), #app#app .opsi-chip.pilih, #app#app .aksi:not([style*="background"]), #app#app .lembar-isi button.aksi:not([style*="background"]), #app#app .cat-strip > button.pilih, #app#app .seg-tab > button.pilih, #app#app .po-chip.on, #app#app .lembar-isi button.pilih:not([class*="swatch"]):not([style*="background"]), #app#app .lembar-isi button.on:not([style*="background"]) { background: linear-gradient(135deg, #3e91ff, #1f6fe5) !important; color: #ffffff !important; border: 0 !important; border-radius: 999px !important; box-shadow: none !important; }
 #app#app .chip-tombol:active, #app#app .aksi:active { transform: scale(.96); }
 /* Tab, saldo, input */
-#app#app .seg-tab, #app#app .cat-strip { background: #323238 !important; border: 0 !important; border-radius: 999px !important; }
-#app#app .seg-tab button { color: #a1a1aa !important; background: transparent !important; border-radius: 999px !important; box-shadow: none !important; }
-#app#app .seg-tab button.aktif, #app#app .seg-tab button.pilih, #app#app .seg-tab [aria-pressed="true"] { background: #26262b !important; color: #22c55e !important; }
-#app#app .saldo-besar { background: linear-gradient(135deg, #22c55e, #16a34a) !important; color: #04140a !important; border-radius: 14px !important; }
-#app#app .saldo-besar b, #app#app .saldo-besar small { color: #04140a !important; }
-#app#app .input-teks, #app#app .lembar-isi input, #app#app .lembar-isi select, #app#app .lembar-isi textarea { background: #323238 !important; color: #fafafa !important; border: 1px solid rgba(255,255,255,.06) !important; border-radius: 14px !important; }
-#app#app .hp-app b, #app#app .hp-app span { color: #fafafa !important; }
+#app#app .seg-tab, #app#app .cat-strip { background: #eef1f6 !important; border: 0 !important; border-radius: 999px !important; }
+#app#app .seg-tab button { color: #5b6676 !important; background: transparent !important; border-radius: 999px !important; box-shadow: none !important; }
+#app#app .seg-tab button.aktif, #app#app .seg-tab button.pilih, #app#app .seg-tab [aria-pressed="true"] { background: #ffffff !important; color: #3e91ff !important; }
+#app#app .saldo-besar { background: linear-gradient(135deg, #3e91ff, #1f6fe5) !important; color: #ffffff !important; border-radius: 22px !important; }
+#app#app .saldo-besar b, #app#app .saldo-besar small { color: #ffffff !important; }
+#app#app .input-teks, #app#app .lembar-isi input, #app#app .lembar-isi select, #app#app .lembar-isi textarea { background: #eef1f6 !important; color: #111827 !important; border: 1px solid rgba(15,23,42,.07) !important; border-radius: 14px !important; }
+#app#app .hp-app b, #app#app .hp-app span { color: #111827 !important; }
 #app#app .hp-app i { border-radius: 30% !important; }
 /* Portal */
-#app#app #layar-awal .portal-kiri, #app#app #layar-awal .portal-kanan { background: #18181b !important; border: 1px solid rgba(255,255,255,.06) !important; border-radius: 18px !important; -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px); box-shadow: 0 10px 26px -14px rgba(0,0,0,.9) !important; }
-#app#app #layar-awal .judul-game, #app#app #layar-awal .judul-game small, #app#app #layar-awal .portal-teks { background: none !important; color: #fafafa !important; -webkit-text-fill-color: #fafafa !important; }
-#app#app #layar-awal .judul-game small, #app#app #layar-awal .versi-game { color: #a1a1aa !important; -webkit-text-fill-color: #a1a1aa !important; }
-#app#app #layar-awal .portal-badge { background: rgba(34,197,94,.15) !important; color: #86efac !important; border: 0 !important; }
-#app#app #layar-awal .tombol-lain { background: #323238 !important; color: #fafafa !important; }
+#app#app #layar-awal .portal-kiri, #app#app #layar-awal .portal-kanan { background: rgba(244,246,250,.86) !important; border: 1px solid rgba(15,23,42,.07) !important; border-radius: 32px !important; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 8px 22px -12px rgba(15,23,42,.28) !important; }
+#app#app #layar-awal .judul-game, #app#app #layar-awal .judul-game small, #app#app #layar-awal .portal-teks { background: none !important; color: #111827 !important; -webkit-text-fill-color: #111827 !important; }
+#app#app #layar-awal .judul-game small, #app#app #layar-awal .versi-game { color: #5b6676 !important; -webkit-text-fill-color: #5b6676 !important; }
+#app#app #layar-awal .portal-badge { background: rgba(62,145,255,.12) !important; color: #1f6fe5 !important; border: 0 !important; }
+#app#app #layar-awal .tombol-lain { background: #eef1f6 !important; color: #111827 !important; }
+/* ================= P489: One UI Terang — penyempurnaan ================= */
+/* Teks gelap tegas di atas kaca putih */
+#app#app .kartu-hud b, #app#app .kartu-hud strong, #app#app .tanggal b { color: #111827 !important; text-shadow: none !important; }
+#app#app .kartu-hud small, #app#app .tanggal span, #app#app .jam span, #app#app .hud-pop, #app#app .hud-kec { color: #5b6676 !important; font-weight: 800 !important; }
+#app#app .jam b { color: #1f6fe5 !important; }
+/* Judul besar ala One UI */
+#app#app .kepala-lembar h2, #app#app .lembar-isi h2 { font-size: 20px !important; letter-spacing: -.4px !important; }
+#app#app .lembar-isi > .kepala-lembar:first-child, #app#app .lembar-isi > .pegangan + .kepala-lembar { position: sticky; top: -12px; z-index: 20; margin: 0 0 8px !important; padding: 8px 6px !important;
+  background: linear-gradient(180deg, rgba(244,246,250,.96), rgba(244,246,250,.82)) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-radius: 22px; }
+#app#app .lembar-isi .tutup-x, #app#app .lembar-isi .panah, #app#app .kepala-lembar button { width: 36px !important; height: 36px !important; background: #e8ecf3 !important; color: #111827 !important; box-shadow: none !important; }
+/* Judul bagian: label kecil berwarna seperti grup pengaturan One UI */
+#app#app .subjudul, #app#app .lembar-isi .subjudul { font-size: 12.5px !important; font-weight: 800 !important; color: #1f6fe5 !important; margin: 12px 8px 6px !important; letter-spacing: .1px !important; }
+/* Kartu putih bersih, sudut besar, tekan = mengecil sedikit */
+#app#app .kartu-item, #app#app .kartu, #app#app .stat-box, #app#app .feed-item, #app#app .kartu-lipat, #app#app .ewallet-card, #app#app .kartu-subapk, #app#app .hunian-kartu, #app#app .subapk-btn, #app#app .meet-kartu, #app#app .michat-kartu, #app#app .dating-kartu, #app#app .save-slot-kartu, #app#app .timeline-item, #app#app .pager-bar {
+  background: #ffffff !important; border: 1px solid rgba(15,23,42,.06) !important; border-radius: 22px !important; box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 6px 18px -12px rgba(15,23,42,.30) !important; }
+#app#app .kartu-item { padding: 9px 12px !important; transition: transform .14s ease, box-shadow .14s ease !important; }
+#app#app .kartu-item::before { display: none !important; }
+#app#app .kartu-item:active { transform: scale(.985); }
+#app#app .kartu-item small, #app#app .kartu small, #app#app .stat-box small, #app#app .feed-item small { color: #5b6676 !important; }
+#app#app .ki-harga, #app#app .harga { color: #c2410c !important; }
+#app#app .ki-tag.milik { background: rgba(22,163,74,.12) !important; color: #15803d !important; }
+#app#app .ki-tag.promo { background: rgba(219,39,119,.12) !important; color: #be185d !important; }
+/* Tombol pil biru One UI; tombol biasa abu lembut */
+#app#app .chip-tombol:not([style*="background"]), #app#app .lembar-isi .chip-tombol:not([style*="background"]) { background: #eef1f6 !important; color: #111827 !important; min-height: 32px; padding: 6px 14px !important; font-size: 12.5px !important; }
+#app#app .chip-tombol.bahaya-kecil:not([style*="background"]) { background: #fee4e2 !important; color: #b42318 !important; }
+#app#app .lembar-isi .chip-tombol[style*="background:#"]:not([style*="background:#fff"]):not([style*="background:#fef08a"]):not([style*="color"]) { color: #fff !important; }
+/* Semua status terpilih berwarna biru jelas */
+#app#app .chip-tombol.pilih:not([style*="background"]), #app#app .lembar-isi .chip-tombol.pilih:not([style*="background"]), #app#app .chip-tombol.aktif-on:not([style*="background"]), #app#app .opsi-chip.pilih, #app#app .cat-strip > button.pilih, #app#app .seg-tab > button.pilih, #app#app .seg-tab > button.aktif, #app#app .po-chip.on, #app#app .po-tab button.on, #app#app .lembar-isi button.on:not([style*="background"]), #app#app .tg.pilih, #app#app .grid-kal .tg.pilih {
+  background: linear-gradient(135deg, #3e91ff, #1f6fe5) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 4px 12px -6px rgba(31,111,229,.8) !important; }
+#app#app .kartu-item.aktif-on, #app#app .hunian-kartu.pilih, #app#app .kartu-item.pilih, #app#app .save-slot-kartu.pilih { box-shadow: inset 0 0 0 2px #3e91ff, 0 6px 18px -12px rgba(31,111,229,.5) !important; background: #f2f7ff !important; }
+#app#app .swatch.pilih { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #3e91ff !important; }
+/* Tab segmen: pil putih di dalam rel abu */
+#app#app .seg-tab, #app#app .cat-strip { background: #e8ecf3 !important; padding: 3px !important; }
+#app#app .seg-tab > button:not(.pilih), #app#app .cat-strip > button:not(.pilih) { background: transparent !important; color: #374151 !important; }
+/* HUD & bar kondisi */
+#app#app .kartu-hud, #app#app .dok-diri, #app#app #h-diri, #app#app .dok.dok-utama, #app#app #bawah .dok, #app#app .chips .chip { -webkit-backdrop-filter: blur(20px) saturate(180%) !important; backdrop-filter: blur(20px) saturate(180%) !important; }
+#app#app .diri > span, #app#app .diri > span .bar-lbl > span { color: #111827 !important; font-weight: 800 !important; }
+#app#app .diri > span .bar-lbl em { color: #1f6fe5 !important; }
+#app#app .diri .meteran { background: #e3e8f0 !important; }
+#app#app .diri > span:nth-child(1) .meteran i { background: linear-gradient(90deg, #f59e0b, #fbbf24) !important; }
+#app#app .diri > span:nth-child(2) .meteran i { background: linear-gradient(90deg, #10b981, #34d399) !important; }
+#app#app .diri > span:nth-child(3) .meteran i { background: linear-gradient(90deg, #ec4899, #f472b6) !important; }
+#app#app .diri > span:nth-child(4) .meteran i { background: linear-gradient(90deg, #3e91ff, #7cb5ff) !important; }
+#app#app .diri > span:nth-child(5) .meteran i { background: linear-gradient(90deg, #f97316, #fb923c) !important; }
+#app#app .diri .meteran.kritis i { background: linear-gradient(90deg, #dc2626, #f87171) !important; }
+#app#app #bawah .nav-btn:not(.nav-hp):not(.aktif-home):not(.aktif-aksi) { color: #111827 !important; }
+#app#app #toast { background: rgba(32,33,36,.92) !important; color: #fff !important; border: 0 !important; }
+/* Saldo & hero tetap berwarna, teks putih */
+#app#app .saldo-besar, #app#app .saldo-besar b, #app#app .saldo-besar small { color: #fff !important; }
+/* Ikon APK squircle One UI dengan label gelap */
+#app#app .hp-app b, #app#app .hp-app span { color: #111827 !important; text-shadow: none !important; }
+#app#app .hp-app i { border-radius: 32% !important; box-shadow: 0 6px 14px -8px rgba(15,23,42,.6) !important; }
+/* Portal & layar karakter */
+#app#app #layar-awal .portal-kiri, #app#app #layar-awal .portal-kanan { background: rgba(255,255,255,.84) !important; -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); }
+#app#app #layar-awal .judul-game { color: #111827 !important; -webkit-text-fill-color: #111827 !important; font-size: 40px !important; letter-spacing: -1px !important; }
+#app#app #layar-karakter .judul-game { color: #fff !important; -webkit-text-fill-color: #fff !important; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+#app#app #layar-karakter .judul-game small { color: #e5e7eb !important; -webkit-text-fill-color: #e5e7eb !important; }
+/* Panel narik & perjalanan */
+#app#app #ojek-panel, #app#app #travel-panel, #app#app #transit-panel, #app#app .trip-hud, #app#app .ojek-kartu, #app#app #popup-teman { background: rgba(255,255,255,.88) !important; color: #111827 !important; border: 1px solid rgba(15,23,42,.07) !important; border-radius: 22px !important; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
 
-#app#app .lembar-isi [style*="color:#be185d"], #app#app .lembar-isi [style*="color:#db2777"], #app#app .lembar-isi [style*="color:#9d174d"], #app#app .lembar-isi [style*="color:#831843"], #app#app .lembar-isi [style*="color:#be123c"], #app#app .lembar-isi [style*="color:#881337"], #app#app .lembar-isi [style*="color:#e11d48"] { color: #f9a8d4 !important; }
-#app#app .lembar-isi [style*="color:#0f766e"], #app#app .lembar-isi [style*="color:#155e57"], #app#app .lembar-isi [style*="color:#15803d"], #app#app .lembar-isi [style*="color:#16a34a"] { color: #5eead4 !important; }
-#app#app .lembar-isi [style*="color:#0369a1"], #app#app .lembar-isi [style*="color:#0284c7"], #app#app .lembar-isi [style*="color:#1e3a8a"], #app#app .lembar-isi [style*="color:#0c4a6e"] { color: #7dd3fc !important; }
-#app#app .lembar-isi [style*="color:#7c3aed"] { color: #c4b5fd !important; }
-#app#app .lembar-isi [style*="color:#b91c1c"], #app#app .lembar-isi [style*="color:#dc2626"], #app#app .lembar-isi [style*="color:#7f1d1d"] { color: #fca5a5 !important; }
-#app#app .lembar-isi [style*="color:#ea580c"], #app#app .lembar-isi [style*="color:#b45309"], #app#app .lembar-isi [style*="color:#78350f"] { color: #fcd34d !important; }
-#app#app .lembar-isi [style*="color:#475569"], #app#app .lembar-isi [style*="color:#334155"], #app#app .lembar-isi [style*="color:#111"], #app#app .lembar-isi [style*="color:#0f172a"], #app#app .lembar-isi [style*="color:var(--tinta"] { color: #a1a1aa !important; }
-#app#app .lembar-isi [style*="background:#fff"], #app#app .lembar-isi [style*="background: #fff"], #app#app .lembar-isi [style*="background:#f8fafc"], #app#app .lembar-isi [style*="background:#e8cfa9"], #app#app .lembar-isi [style*="background:rgba(255,255,255,.85)"], #app#app .lembar-isi [style*="background:rgba(255,255,255,.78)"], #app#app .lembar-isi [style*="background:rgba(255,255,255,.7)"] { background: #323238 !important; color: #fafafa !important; }
-#app#app .lembar-isi .subapk-banner small, #app#app .lembar-isi .kartu-hero small, #app#app .lembar-isi .saldo-besar small, #app#app .lembar-isi .subapk-banner b, #app#app .lembar-isi .kartu-hero b { color: rgba(255,255,255,.92) !important; }
+/* ================= P489: Menu HB — kapsul pilihan jadi kartu rapi (gaya saja, kode HB tidak diubah) ================= */
+#app#app .lembar-isi[data-lembar*="Hb"] .cat-strip, #app#app .lembar-isi[data-lembar*="hb"] .cat-strip {
+  display: grid !important; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)) !important; gap: 6px !important; overflow: visible !important;
+  background: transparent !important; padding: 0 !important; margin-top: 5px !important; white-space: normal !important; }
+#app#app .lembar-isi[data-lembar*="Hb"] .cat-strip > button, #app#app .lembar-isi[data-lembar*="hb"] .cat-strip > button {
+  display: flex !important; align-items: center; justify-content: flex-start; text-align: left !important; white-space: normal !important; line-height: 1.25 !important;
+  min-height: 42px; padding: 8px 12px !important; border-radius: 16px !important; font-size: 12.5px !important; font-weight: 800 !important;
+  background: #ffffff !important; color: #111827 !important; border: 1px solid rgba(15,23,42,.08) !important; box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 4px 12px -8px rgba(15,23,42,.3) !important; }
+#app#app .lembar-isi[data-lembar*="Hb"] .cat-strip > button.pilih, #app#app .lembar-isi[data-lembar*="hb"] .cat-strip > button.pilih {
+  background: #eaf3ff !important; color: #1f6fe5 !important; border: 1.5px solid #3e91ff !important; box-shadow: 0 4px 14px -8px rgba(31,111,229,.7) !important; position: relative; padding-right: 30px !important; }
+#app#app .lembar-isi[data-lembar*="Hb"] .cat-strip > button.pilih::after, #app#app .lembar-isi[data-lembar*="hb"] .cat-strip > button.pilih::after {
+  content: "✓"; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; border-radius: 50%; background: #3e91ff; color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+#app#app .lembar-isi[data-lembar*="Hb"] .chip-baris, #app#app .lembar-isi[data-lembar*="hb"] .chip-baris { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; gap: 6px !important; }
+#app#app .lembar-isi[data-lembar*="Hb"] .chip-baris > .chip-tombol, #app#app .lembar-isi[data-lembar*="hb"] .chip-baris > .chip-tombol { border-radius: 16px !important; min-height: 40px; white-space: normal !important; text-align: left; justify-content: flex-start; }
+#app#app .lembar-isi[data-lembar*="Hb"] > div > small:first-child, #app#app .lembar-isi[data-lembar*="hb"] > div > small:first-child { display: block; margin: 8px 6px 0; font-size: 12.5px !important; color: #1f6fe5 !important; }
+#app#app .lembar-isi[data-lembar*="Hb"] .seg-tab, #app#app .lembar-isi[data-lembar*="hb"] .seg-tab { margin: 6px 0 !important; }
+
+/* Banner & hero berwarna: teks putih */
+#app#app .lembar-isi .subapk-banner small, #app#app .lembar-isi .kartu-hero small, #app#app .lembar-isi .subapk-banner b, #app#app .lembar-isi .kartu-hero b { color: rgba(255,255,255,.95) !important; }
+#app#app .lembar-isi .chip-tombol[style*="background"] { border-radius: 999px !important; border: 0 !important; font-weight: 800 !important; }

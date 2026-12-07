@@ -1070,6 +1070,7 @@
     var tetap = !$('lembar').hidden && lembar === nama && kunciBaru === lembarKunci;
     var gulirLama = tetap ? el.scrollTop : 0;
     lembar = nama; lembarKunci = kunciBaru;
+    el.setAttribute('data-lembar', String(nama || '')); /* P489: penanda jenis lembar untuk gaya tampilan */
     el.innerHTML = '<div class="pegangan"></div>' + html;
     $('lembar').hidden = false;
     el.scrollTop = gulirLama;

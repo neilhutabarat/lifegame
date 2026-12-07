@@ -530,8 +530,8 @@ body { background: #0f1d24; }
 #app .lembar-isi .kartu-item.kartu-aksi-ramping small { font-size: 11px !important; }
 
 /* Chip/tab/tombol kecil */
-#app .lembar-isi .chip-tombol, #app .ojek-panel .chip-tombol { border-radius: 999px !important; border: 1px solid rgba(15, 118, 110, .18) !important; background: #f1f7f6 !important; color: #134e4a !important; font-weight: 700 !important; box-shadow: 0 1px 0 rgba(15, 23, 42, .04) !important; transition: transform .12s ease, background .15s ease, box-shadow .15s ease; }
-#app .lembar-isi .chip-tombol.pilih, #app .ojek-panel .chip-tombol.pilih, #app .lembar-isi .cat-strip button.pilih { background: linear-gradient(135deg, var(--teal-1) 0%, var(--teal-2) 100%) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 3px 10px rgba(13, 148, 136, .28) !important; }
+#app .lembar-isi .chip-tombol:not([style*="background"]), #app .ojek-panel .chip-tombol:not([style*="background"]) { border-radius: 999px !important; border: 1px solid rgba(15, 118, 110, .18) !important; background: #f1f7f6 !important; color: #134e4a !important; font-weight: 700 !important; box-shadow: 0 1px 0 rgba(15, 23, 42, .04) !important; transition: transform .12s ease, background .15s ease, box-shadow .15s ease; }
+#app .lembar-isi .chip-tombol.pilih:not([style*="background"]), #app .ojek-panel .chip-tombol.pilih:not([style*="background"]), #app .lembar-isi .cat-strip button.pilih { background: linear-gradient(135deg, var(--teal-1) 0%, var(--teal-2) 100%) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 3px 10px rgba(13, 148, 136, .28) !important; }
 #app .lembar-isi .chip-tombol:active, #app .ojek-panel .chip-tombol:active { transform: scale(.95); }
 #app .lembar-isi .cat-strip button { border-radius: 999px !important; }
 /* tombol aksi di dalam kartu (mis. Pesan, Berangkat): lebih ramping, tidak mendominasi kartu */
