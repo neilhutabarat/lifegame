@@ -396,3 +396,31 @@ body { background: #0f1d24; }
 .kartu-hud, #h-diri, .ojek-kartu, .trip-hud { text-shadow: 0 0 3px rgba(255, 255, 255, .85); }
 #hud[data-event] .kartu-hud { background-color: rgba(255, 255, 255, .5) !important; }
 .chips .chip { background-color: rgba(255, 255, 255, .62); }
+
+/* P421: menu rapi — grid seragam, tombol lebih besar & mudah ditemukan (tanpa kolom pencarian) */
+#app.mode-landscape .lembar-isi .grid-2.grid-aksi-ramping { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; margin-top: 4px !important; }
+#app.mode-landscape .lembar-isi .grid-2.grid-aksi-ramping { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+#app.mode-landscape .lembar-isi .kartu-item.kartu-aksi-ramping { min-height: 56px; padding: 9px 12px !important; border-radius: 14px; display: flex; align-items: center; }
+#app.mode-landscape .lembar-isi .kartu-item.kartu-aksi-ramping b { font-size: 14.5px; line-height: 1.25; }
+#app.mode-landscape .lembar-isi .kartu-item.kartu-aksi-ramping small { font-size: 12px; margin-top: 2px; text-overflow: ellipsis; }
+#app.mode-landscape .lembar-isi .subjudul { font-size: 14.5px !important; }
+#app.mode-landscape .lembar-isi .chip-tombol, #app.mode-landscape .lembar-isi .kartu-item .chip-tombol { min-height: 38px; padding: 8px 14px !important; font-size: 14px; border-radius: 12px; }
+#app.mode-landscape .lembar-isi .cat-strip button, .lembar-isi .seg-tab button { min-height: 36px; font-size: 13.5px; }
+.grid-tempat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+#app.mode-landscape .grid-tempat { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-tempat .kartu-item { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 14px; }
+.grid-tempat .kartu-item b { font-size: 15px; }
+.grid-tempat .kartu-item small { font-size: 12px; }
+.grid-tempat .ki-aksi { display: flex; gap: 6px; flex-wrap: wrap; }
+.grid-tempat .ki-aksi .chip-tombol { flex: 1 1 0; }
+.kartu-tempat.tutup { opacity: .55; }
+.grid-rokok { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 6px; }
+#app.mode-landscape .grid-rokok { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kartu-rokok { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 14px; }
+.kartu-rokok b { font-size: 14.5px; }
+.baris-kemasan { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+#app.mode-landscape .lembar-isi .baris-kemasan .chip-tombol { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 5px 4px !important; min-height: 46px; line-height: 1.15; }
+.baris-kemasan .chip-tombol span { font-size: 12.5px; font-weight: 800; }
+.baris-kemasan .chip-tombol i { font-style: normal; font-size: 10px; opacity: .75; }
+.baris-kemasan .chip-tombol em { font-style: normal; font-size: 12px; font-weight: 800; }
+.ojek-tombol .chip-tombol { min-height: 36px; font-size: 13.5px; }

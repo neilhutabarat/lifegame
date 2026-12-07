@@ -1097,7 +1097,7 @@
       var hm = hpAktif(S), mah = (hm && hm.mah) || 5000, watt = (hm && hm.watt) || 10;
       var sedangGerak = !!(S.transit || (S.ojek && S.ojek.trip) || (S.travel && S.travel.aktif && S.travel.status !== 'tunggu'));
       var diRumahListrik = d.posisi === 'kos' && !S.rumah.padam;
-      var listrikTersedia = !sedangGerak && (diRumahListrik || !!(S.ojek && S.ojek.diWarkop) || (d.posisi === 'kedai' && !(S.usaha && S.usaha.berhentiSewa) && (!g.KK_USAHA || g.KK_USAHA.listrikNyala(S)))); /* P415: colokan warkop/kafe */
+      var listrikTersedia = !sedangGerak && (diRumahListrik || !!(S.ojek && S.ojek.diWarkop) || !!(d.diTempat && d.diTempat.colokan) || (d.posisi === 'kedai' && !(S.usaha && S.usaha.berhentiSewa) && (!g.KK_USAHA || g.KK_USAHA.listrikNyala(S)))); /* P415: colokan warkop/kafe */
       if (sedangGerak && S.hp.cas) S.hp.cas = false;
       if (S.hp.pbAutoPasang) autoPasangPb(S, listrikTersedia, kabar);
       var bisaCas = S.hp.cas && listrikTersedia;
