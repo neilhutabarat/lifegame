@@ -1164,7 +1164,7 @@
         else if (apkNm) fakApk = 0.48;
         var maDasar = maAktifHp(hm);
         /* P382: Konsumsi baterai HP realistis sesuai APK yg dibuka, navigasi GPS trip, browsing, & standby */
-        var fakAkt = sedangTrip ? 1.05 : Math.max(fakApk, pakaiOjek ? 0.55 : S.hiburan ? 0.68 : 0.015);
+        var fakAkt = sedangTrip ? 1.05 : Math.max(fakApk, pakaiOjek ? 0.55 : 0.015); /* P433: arus APK hiburan dihitung terpisah di hiburanJalan (tidak dobel) */
         var butuhMah = maDasar * fakAkt * j;
         var bhAkt = bhHpAktif(S, hm.id);
         var mahEfektif = Math.max(1200, mah * (bhAkt / 100));
@@ -4048,19 +4048,23 @@
     return { ok: true, menit: 20, teks: 'Me time sebentar. Bar HB turun ' + kurang + '%.' };
   }
   /* hiburan HP saat menunggu (Relax): beragam aktivitas acak yang memakan kuota & baterai */
+  /* P433: pemakaian nyata per APK (data seluler & arus baterai rata-rata HP 4G, layar menyala):
+     YouTube 480p ±0,56 GB/jam · ±560 mA | game online (MLBB/FF) ±45 MB/jam · ±1.050 mA (layar + GPU berat)
+     Netflix (seluler standar) ±0,7 GB/jam · ±540 mA | musik streaming 160 kbps ±72 MB/jam · ±170 mA (layar mati)
+     sosmed video pendek (TikTok/IG Reels) ±0,8 GB/jam · ±650 mA. gbMenit = GB per menit game, mA = arus rata-rata. */
   var HIBURAN = {
-    youtube: { nama: 'Lagi nonton YouTube', gbMenit: 0.012, bat: 0.12 },
-    gaming: { nama: 'Lagi main game online', gbMenit: 0.007, bat: 0.14 },
-    netflix: { nama: 'Lagi nonton Netflix', gbMenit: 0.018, bat: 0.13 },
-    musik: { nama: 'Lagi dengar musik', gbMenit: 0.004, bat: 0.07 },
-    sosmed: { nama: 'Lagi buka sosmed', gbMenit: 0.009, bat: 0.11 }
+    youtube: { nama: 'Lagi nonton YouTube', gbMenit: 0.56 / 60, mA: 560 },
+    gaming: { nama: 'Lagi main game online', gbMenit: 0.045 / 60, mA: 1050 },
+    netflix: { nama: 'Lagi nonton Netflix', gbMenit: 0.70 / 60, mA: 540 },
+    musik: { nama: 'Lagi dengar musik', gbMenit: 0.072 / 60, mA: 170 },
+    sosmed: { nama: 'Lagi buka sosmed', gbMenit: 0.80 / 60, mA: 650 }
   };
   function hiburanJalan(S, dMenit) {
     var h = S.hiburan && HIBURAN[S.hiburan]; if (!h || !S.hp) return null;
     var r = pakaiKuota(S, h.gbMenit * dMenit);
     if (r !== true) { S.hiburan = null; return r; }
     var mahHp = (hpAktif(S) && hpAktif(S).mah) || 5000;
-    var butuhMah = h.bat * 50 * dMenit;
+    var butuhMah = (h.mA || 500) * dMenit / 60; /* mAh = arus (mA) × jam */
     var pbList = pbDipakaiList(S);
     for (var pi = 0; pi < pbList.length && butuhMah > 0.001; pi++) {
       var pm = pbModel(pbList[pi]), st = S.hp.pbMilik && S.hp.pbMilik[pbList[pi]];

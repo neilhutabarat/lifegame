@@ -10100,7 +10100,7 @@
     {
       ikon: '🚦',
       judul: 'Kecepatan Realistis & Keramaian Dinamis',
-      isi: 'Kendaraan melaju otomatis di kecepatan normal realistis dan melambat alami di jalan rusak, tanah, atau hujan. Tekan <b>Browsing</b> atau saat mengantar penumpang & cutscene untuk percepatan waktu <b>3×</b>. Order juga mengikuti <b>Hari Rame / Normal / Hari Sepi</b> sesuai kota atau desa!'
+      isi: 'Kendaraan melaju otomatis di kecepatan normal realistis dan melambat alami di jalan rusak, tanah, atau hujan. Saat bermotor & narik waktu berjalan normal (1×). Tekan <b>Browsing</b> sambil menunggu order: waktu <b>2×</b>, kuota & baterai terpakai sesuai aplikasi yang dibuka. Order juga mengikuti <b>Hari Rame / Normal / Hari Sepi</b> sesuai kota atau desa!'
     },
     {
       ikon: '📅',
@@ -11476,8 +11476,8 @@
       (bisaIntim
         ? '<h3 class="subjudul" style="margin-top:4px">❤️ Momen Mesra & HB</h3>' +
           '<div class="grid-2">' +
-            kartuPas('ciuman:' + esc(pas.id), '💋', 'Ciuman', 'Tingkatkan kemesraan (3×)', false) +
-            kartuPas('foreplay:' + esc(pas.id), '🔥', 'Foreplay', 'Bangun suasana hangat (3×)', false) +
+            kartuPas('ciuman:' + esc(pas.id), '💋', 'Ciuman', 'Tingkatkan kemesraan (2×)', false) +
+            kartuPas('foreplay:' + esc(pas.id), '🔥', 'Foreplay', 'Bangun suasana hangat (2×)', false) +
             kartuPas('hbTarget:0|' + esc(hbKodeR), '❤️', 'HB (Tanpa Pengaman)', 'Terhitung penuh & bisa ajak sampai 7 partner', true) +
             kartuPas('hbTarget:1|' + esc(hbKodeR), '💞', 'HB (Pakai Pengaman)', 'Aman 99% & bisa ajak sampai 7 partner', true) +
             (isPasSah ? kartuPas('tuduhPas:' + esc(pas.id), '🕵️', 'Tuduh Selingkuh', 'Tanya langsung — dia bisa jujur atau tetap berbohong', false) : '') +
@@ -11513,8 +11513,8 @@
       '<h3 class="subjudul" style="margin-top:4px">💬 Interaksi Bersama Tamu</h3>' +
       '<div class="grid-2">' +
         kartuT('tamuNgobrol:' + esc(tm.id), '💬', 'Ngobrol Santai', 'Akrabkan suasana & naikkan hubungan', true) +
-        (lawanJ && uT >= 17 ? kartuT('tamuCiuman:' + esc(tm.id), '💋', 'Ciuman', 'Bangun kemesraan berdua (3×)', false) : '') +
-        (lawanJ && uT >= 17 ? kartuT('tamuForeplay:' + esc(tm.id), '🔥', 'Foreplay', 'Hangatkan suasana (3×)', false) : '') +
+        (lawanJ && uT >= 17 ? kartuT('tamuCiuman:' + esc(tm.id), '💋', 'Ciuman', 'Bangun kemesraan berdua (2×)', false) : '') +
+        (lawanJ && uT >= 17 ? kartuT('tamuForeplay:' + esc(tm.id), '🔥', 'Foreplay', 'Hangatkan suasana (2×)', false) : '') +
         (lawanJ && uT >= 17 ? kartuT('hbTarget:1|teman:' + esc(tm.id), '🛡️', 'HB (Pakai Pengaman)', 'Aman bersama ' + tm.nama.split(' ')[0], true) : '') +
         (lawanJ && uT >= 17 ? kartuT('hbTarget:0|teman:' + esc(tm.id), '❤️', 'HB (Tanpa Pengaman)', 'Bersama ' + tm.nama.split(' ')[0], false) : '') +
         kartuT('tamuPulang:1', '👋', 'Pamit / Pulangkan', 'Akhiri kunjungan tamu', false) +
@@ -12189,7 +12189,7 @@
       if (rmd && rmd.ok) {
         if (SUARA) SUARA.bunyi('mandi');
         var lblM = rmd.tipe === 'bathtub' ? '🛁 Berendam di Bathtub' : rmd.tipe === 'shower' ? '🚿 Mandi Pakai Shower' : '🪣 Mandi Bak & Centong';
-        return mulaiAktAnim({ jenis: 'mandi', subTipe: rmd.tipe, judul: lblM, sub: 'Membersihkan diri di kamar mandi (3×)', menit: rmd.menit || 15, pesanAkhir: rmd.teks });
+        return mulaiAktAnim({ jenis: 'mandi', subTipe: rmd.tipe, judul: lblM, sub: 'Membersihkan diri di kamar mandi (2×)', menit: rmd.menit || 15, pesanAkhir: rmd.teks });
       }
       return toast(rmd || 'Tidak bisa mandi sekarang.', 2400);
     }
@@ -12198,7 +12198,7 @@
       if (rwc && rwc.ok) {
         if (SUARA) SUARA.bunyi('wc');
         var lblW = rwc.tipe === 'duduk' ? '🚽 Buang Air (WC Duduk)' : '🚽 Buang Air (WC Jongkok)';
-        return mulaiAktAnim({ jenis: 'wc', subTipe: rwc.tipe, judul: lblW, sub: 'Sebentar di toilet (3×)', menit: rwc.menit || 6, pesanAkhir: rwc.teks });
+        return mulaiAktAnim({ jenis: 'wc', subTipe: rwc.tipe, judul: lblW, sub: 'Sebentar di toilet (2×)', menit: rwc.menit || 6, pesanAkhir: rwc.teks });
       }
       return toast(rwc || 'Tidak bisa ke WC sekarang.', 2400);
     }
@@ -13662,7 +13662,15 @@
       var trvKapal = trv && S.travel.status === 'kapal';
       var multTr = S.transit ? (S.transit.mult || 3) : S.kerjaRun ? (S.kerjaRun.mult || 8) : S.aktAnim ? (S.aktAnim.mult || 3) : S.hbRun ? (S.hbRun.mult || 3) : (S.kapalExpress && S.kapalExpress.trip) ? ((S.kapalExpress.trip.fase && S.kapalExpress.trip.fase !== 'berlayar') ? 0.05 : 1) : faseKerja() ? faseKerja().mult : (S.distrib && S.distrib.cepat && window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.bolehCepat(S) && !window.KK_DISTRIBUTOR.cepatBerhenti(S) ? 3 : 1);
       var multTetap = (S.kapalExpress && S.kapalExpress.trip && S.kapalExpress.trip.fase && S.kapalExpress.trip.fase !== 'berlayar') ? 0.05 : 1; /* P429: tidak ada lagi percepatan waktu otomatis; hanya jeda boarding kapal */
-      dMenit = dt / 1000 * MENIT_PER_DETIK * S.kec * multTetap; void multTr; void trvTunggu;
+      /* P433: 1× = 1 jam game per 50 detik. Bermotor, aktivitas ojek (termasuk isi BBM) & travel tetap 1×.
+         Animasi aktivitas (mandi, makan, HB 45 menit / 2 jam, kerja, dll) dan saat buka browser HP berjalan 2×. */
+      var AKT_1X = { motor: 1, ojek: 1, gojek_pelabuhan: 1, antar_pelabuhan: 1, spbu: 1, keluarga_jalan: 1, pesawat: 1 };
+      var sedangBermotor = !!(S.transit || (narik && (S.ojek.trip || S.ojek.balik)) || trv);
+      var mult2x = 1;
+      if (S.hbRun || S.kerjaRun) mult2x = 2;
+      else if (S.aktAnim) mult2x = AKT_1X[S.aktAnim.jenis] ? 1 : 2;
+      else if (S.hiburan && !sedangBermotor) mult2x = 2;
+      dMenit = dt / 1000 * MENIT_PER_DETIK * S.kec * multTetap * mult2x; void multTr; void trvTunggu;
       if (!isFinite(dMenit) || isNaN(dMenit)) dMenit = 0;
       if (S.transit) dMenit = Math.min(dMenit, Math.max(0, S.transit.sisa || 0));
       else if (S.kerjaRun) dMenit = Math.min(dMenit, Math.max(0, S.kerjaRun.sisa || 0));
