@@ -1035,6 +1035,7 @@
       }
       cx.save(); cx.translate(mt.x, y + 12); cx.scale(d * 1.45, 1.45);
       var gyL = g.KK_MOTOR_DESAIN.gambarCanvas(cx, idMtrL, mt.roda || 0, null, { jalan: true });
+      setStang(idMtrL);
       orangMotor(xDudukMotor(idMtrL), mt.jaket || '#1f9a3f', mt.helm || '#1e293b', true, false, gyL === 'sport', null, 'cowok', gyL);
       cx.restore();
       return;
@@ -6060,6 +6061,7 @@
         cx.beginPath(); cx.moveTo(-25, -24); cx.lineTo(-24, -67); cx.moveTo(-16, -24); cx.lineTo(-19, -58); cx.stroke();
       }
       if (o.bonceng) orangMotor(xDudukMotor(bid) - 12, o.bajuBonceng || '#5f7f9a', o.helmBonceng || '#f6f6f2', false, false, false, o.tampilanBonceng || null, o.genderBonceng || null, 'bonceng');
+      if (o.naik) { setStang(bid); }
       if (o.naik) orangMotor(xDudukMotor(bid), o.baju || '#1f9a3f', o.helm || '#1f9a3f', true, o.hp, gayaM === 'sport' && !o.hp, o.tampilan, o.gender, gayaM);
       cx.restore();
       return;
@@ -6204,6 +6206,8 @@
     cx.restore();
   }
   /* P316: pengendara digambar ~0,7x agar proporsional dengan badan motor (sebelumnya pengendara jauh lebih besar dari motornya) */
+  var _grip = null;
+  function setStang(id) { var f = g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN.stangXY; _grip = f ? f(id) : null; }
   function xDudukMotor(id) { var f = g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN.seatX; return f ? f(id) : -4; }
   function orangMotor(x) {
     cx.save(); cx.translate(x, -24); cx.scale(0.7, 0.7); cx.translate(-x, 24);
@@ -6283,11 +6287,22 @@
     cx.fillRect(3.5, -16.5, 8.5, 3.0);
     cx.restore();
     /* lengan memegang setang / pegang HP sesuai warna pakaian */
-    if (sopir && !hp) {
-      cx.strokeStyle = topW === 'kaos' ? skinM : colTop; cx.lineWidth = 4.2; cx.lineCap = 'round';
-      cx.beginPath(); cx.moveTo(x + 4, yb + 9); cx.lineTo(x + 17, nunduk ? -30 : -32); cx.stroke();
+    if (sopir) {
+      /* P323: tangan selalu sampai ke stang (target = ujung fork model motor), juga saat satu tangan memegang HP */
+      var gx = x + 17, gy = nunduk ? -30 : -32;
+      if (_grip) { gx = x + (_grip[0] - x) / 0.7; gy = -24 + (_grip[1] + 24) / 0.7; }
+      var wLengan = topW === 'kaos' ? skinM : colTop;
+      cx.strokeStyle = wLengan; cx.lineWidth = 4.2; cx.lineCap = 'round'; cx.lineJoin = 'round';
+      var sx0 = x + 4, sy0 = yb + 9;
+      cx.beginPath(); cx.moveTo(sx0, sy0); cx.lineTo((sx0 + gx) / 2 - 1, (sy0 + gy) / 2 + 5); cx.lineTo(gx, gy); cx.stroke();
+      cx.fillStyle = skinM; cx.beginPath(); cx.arc(gx, gy, 2.6, 0, Math.PI * 2); cx.fill();
     }
-    if (hp) { kotak(x + 7, yb + 5, 5, 9, '#222'); kotak(x + 8, yb + 6, 3, 6, '#7fd3e8'); }
+    if (hp) {
+      kotak(x + 7, yb + 5, 5, 9, '#222'); kotak(x + 8, yb + 6, 3, 6, '#7fd3e8');
+      cx.strokeStyle = topW === 'kaos' ? skinM : colTop; cx.lineWidth = 4.2; cx.lineCap = 'round'; cx.lineJoin = 'round';
+      cx.beginPath(); cx.moveTo(x + 2, yb + 10); cx.lineTo(x + 4, yb + 19); cx.lineTo(x + 9, yb + 13); cx.stroke();
+      cx.fillStyle = skinM; cx.beginPath(); cx.arc(x + 9, yb + 13, 2.4, 0, Math.PI * 2); cx.fill();
+    }
   }
   var WARNA_MOBIL = {
     granmax: '#e8e4da', carry: '#e8e4da', hilux: '#d6d8da', l300: '#2d5a8e', traga: '#e8e4da', triton: '#3a4048',
@@ -10117,6 +10132,7 @@
     if (tierW === 'desa') kotak(0, trotoar, W, jalan - trotoar, '#7da356');
     /* P385: Hanya tampilkan NPC wargaSekitar seragam (skala 0.62) agar tidak ada orang besar-kecil & semua warga di latar bisa di-tap profilnya */
     kotakNpcSekitar = [];
+    var pemainBerdiriDekat = null;
     if (s.wargaSekitar && s.wargaSekitar.length) {
       var spdList = [0.022, 0.018, 0.025, 0.020, 0.024];
       var offList = [40, 250, 440, 140, 340];
@@ -10148,9 +10164,16 @@
       kotakKedai = { x: 160, y: dasarKedai - 140, w: 192, h: 140, bx: 180, by: dasarKedai - 110, bw: 152, bh: 54 }; kotakBarista = null;
       kotakPemainLuar = null;
       if (!motorStandby && !diWarkop) {
-        /* Proporsi manusia realistis 100% sama dengan NPC sekitar di trotoar */
-        gambarKarakterRumah(196, dasarKedai - 2, s.gender || 'cewek', t, { skala: 0.85, driver: true, baju: s.warnaBaju || '#00aa13', tampilan: s.tampilan, usia: s.usiaPemain, label: s.namaPemain || 'Driver' });
-        kotakPemainLuar = { x: 158, y: dasarKedai - 143, w: 78, h: 150 };
+        if (s.motorId || s.mobil || s.motorParkir) {
+          /* P323: saat offline pemain berdiri di bahu jalan sisi dekat, di samping kendaraannya (tidak pindah ke seberang jalan) */
+          var modeMbl = !!(s.mobil && s.ojek && (s.ojek.mode === 'mobil' || s.ojek.mode === 'pikap' || !s.motorId));
+          pemainBerdiriDekat = { x: modeMbl ? 252 + 215 : W * 0.74 + 74, y: jalan + 112 };
+          kotakPemainLuar = { x: pemainBerdiriDekat.x - 49, y: jalan + 112 - 184, w: 100, h: 192 };
+        } else {
+          /* Proporsi manusia realistis 100% sama dengan NPC sekitar di trotoar */
+          gambarKarakterRumah(196, dasarKedai - 2, s.gender || 'cewek', t, { skala: 0.85, driver: true, baju: s.warnaBaju || '#00aa13', tampilan: s.tampilan, usia: s.usiaPemain, label: s.namaPemain || 'Driver' });
+          kotakPemainLuar = { x: 158, y: dasarKedai - 143, w: 78, h: 150 };
+        }
       }
     } else {
       gambarPisang(132, dasarKedai, t);
@@ -10208,9 +10231,12 @@
       gambarMotorKu(0, 0, s.motorId, { kiri: true, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '' }, t);
       cx.restore();
     } else if (s.motorParkir && !carStandby) {
-      cx.save(); cx.translate(W * 0.82, jalan + 112); cx.scale(1.45, 1.45);
+      cx.save(); cx.translate(pemainBerdiriDekat ? W * 0.74 : W * 0.82, jalan + 112); cx.scale(1.45, 1.45);
       gambarMotorKu(0, 0, s.motorParkir, { kiri: true, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '' }, t);
       cx.restore();
+    }
+    if (pemainBerdiriDekat) {
+      gambarKarakterRumah(pemainBerdiriDekat.x, pemainBerdiriDekat.y, s.gender || 'cewek', t, { skala: 1.1, driver: true, baju: s.warnaBaju || '#00aa13', tampilan: s.tampilan, usia: s.usiaPemain, label: s.namaPemain || 'Driver' });
     }
     /* P177 + P387: Duduk di warkop/kafe dengan penjual, meja kopi, pengunjung kafe, & colokan cas HP */
     if (diWarkop) {

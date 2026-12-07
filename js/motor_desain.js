@@ -869,10 +869,17 @@
     if (!n || n.length < 4) return -18;
     var mn = 1e9, mx = -1e9;
     for (var i = 0; i < n.length; i += 2) { var v = parseFloat(n[i]); if (v < mn) mn = v; if (v > mx) mx = v; }
-    var hx = mn + (mx - mn) * (sp.gaya === 'sport' ? 0.50 : 0.58);
+    var hx = mn + (mx - mn) * (sp.gaya === 'sport' ? 0.58 : 0.68);
     return -76 * 0.56 + 0.56 * hx;
   }
+  /* P323: posisi pegangan stang (kerangka motor) = ujung atas fork, agar tangan pengendara sampai ke stang */
+  function stangXY(id) {
+    var f = ambilSpek(id).fork;
+    if (f && f.length >= 4) return [-76 * 0.56 + 0.56 * f[2] + 1, -79 * 0.56 + 0.56 * f[3] - 2];
+    return [15, -30];
+  }
   g.KK_MOTOR_DESAIN = {
+    stangXY: stangXY,
     seatX: seatX,
     SPEK: SPEK,
     htmlPreview: htmlPreview,
