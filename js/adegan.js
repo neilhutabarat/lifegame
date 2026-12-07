@@ -6240,39 +6240,40 @@
     R.fx = P.footX != null ? P.footX : R.hx + (sport ? 5 : 7); R.fy = P.footY != null ? P.footY : -11.5;
     return R;
   }
-  function kepalaHelm(helm, gender, tp) {
+  function kepalaHelm(helm, gender, tp, baju) {
     var hR = 12.6;
-    gambarKepalaPotret(1, -9, 9.0, gender || 'cewek', tp || {}, { tanpaLeher: true, pakaiHelm: true, usia: tp && tp.usia });
+    /* wajah PROFIL menghadap ke depan arah laju (bukan menghadap kamera) */
+    gambarKepalaProfil(1, -9, 11.5, gender || 'cewek', tp || {}, 1, { baju: baju });
     cx.fillStyle = helm; cx.strokeStyle = '#1e293b'; cx.lineWidth = 1.15;
-    cx.beginPath(); cx.arc(0, -13.5, hR, Math.PI * 0.92, Math.PI * 1.92);
-    cx.quadraticCurveTo(hR * 0.35, -17.5, -hR * 0.25, -15.5);
-    cx.quadraticCurveTo(-hR * 0.95, -11.5, -hR * 0.92, -5.0);
+    cx.beginPath(); cx.arc(-1.5, -13.5, hR, Math.PI * 0.8, Math.PI * 1.9);
+    cx.quadraticCurveTo(hR * 0.5, -17.5, -hR * 0.2, -15.5);
+    cx.quadraticCurveTo(-hR * 1.0, -11.5, -hR * 0.98, -4.0);
     cx.closePath(); cx.fill(); cx.stroke();
-    cx.fillStyle = 'rgba(148,197,235,0.48)'; cx.fillRect(3.5, -16.5, 8.5, 3.0);
+    cx.fillStyle = 'rgba(148,197,235,0.55)'; cx.fillRect(6.5, -17.2, 7.5, 2.6);
   }
-  /* badan: punggung-dada melengkung; cewek: lekuk dada + pinggang ramping + bokong */
+  /* badan dengan siluet jelas: cewek = dada menonjol di depan, pinggang ramping, bokong menonjol di belakang; cowok = datar/tegap */
   function badanManusia(hx, hy, Sx, Sy, lean, colTop, colBot, skinM, cewek) {
-    var nx = Math.cos(lean), ny = Math.sin(lean), tx = Math.sin(lean), ty = -Math.cos(lean);
-    var wB = cewek ? 3.9 : 4.8, wF = cewek ? 3.4 : 4.4, wS = cewek ? 3.5 : 3.9;
-    cx.fillStyle = colTop; cx.strokeStyle = colTop; cx.lineWidth = 2.2;
-    cx.beginPath();
-    cx.moveTo(hx - nx * wB, hy - ny * wB);
-    cx.quadraticCurveTo((hx + Sx) / 2 - nx * (cewek ? 3.6 : 5.4), (hy + Sy) / 2 - ny * (cewek ? 3.6 : 5.4), Sx - nx * wS, Sy - ny * wS);
-    cx.lineTo(Sx + nx * wS, Sy + ny * wS);
-    cx.quadraticCurveTo((hx + Sx) / 2 + nx * (cewek ? 3.4 : 5.0), (hy + Sy) / 2 + ny * (cewek ? 3.4 : 5.0), hx + nx * wF, hy + ny * wF);
-    cx.closePath(); cx.fill(); cx.stroke();
-    cx.beginPath(); cx.arc(Sx, Sy + 0.6, cewek ? 3.7 : 4.3, 0, Math.PI * 2); cx.fill();
-    if (cewek) {
-      /* dada: tonjolan di depan, sepertiga dari bahu ke pinggul */
-      var bx = Sx - tx * 5.2 + nx * 3.9, by = Sy - ty * 5.2 + ny * 3.9;
-      cx.beginPath(); cx.ellipse(bx, by, 3.5, 3.2, lean, 0, Math.PI * 2); cx.fill();
+    var tx = Math.sin(lean), ty = -Math.cos(lean), nx = Math.cos(lean), ny = Math.sin(lean);
+    var L = Math.sqrt((Sx - hx) * (Sx - hx) + (Sy - hy) * (Sy - hy));
+    function gs(t, c, w) { var d = (t - c) / w; return Math.exp(-d * d); }
+    function dpn(t) { return cewek ? 2.7 + 4.4 * gs(t, 0.68, 0.12) + 1.6 * gs(t, 0.02, 0.14) + 0.8 * t : 4.0 + 0.9 * gs(t, 0.72, 0.2); }
+    function blk(t) { return cewek ? 2.8 + 4.8 * gs(t, -0.04, 0.15) + 1.3 * gs(t, 0.82, 0.16) : 4.5 + 0.5 * gs(t, 0.8, 0.2); }
+    function pita(t0, t1, warna) {
+      var n = 12, k, t, cxp, cyp, a = [], b = [];
+      for (k = 0; k <= n; k++) {
+        t = t0 + (t1 - t0) * k / n; cxp = hx + tx * t * L; cyp = hy + ty * t * L;
+        a.push([cxp - nx * blk(t), cyp - ny * blk(t)]); b.push([cxp + nx * dpn(t), cyp + ny * dpn(t)]);
+      }
+      cx.beginPath(); cx.moveTo(a[0][0], a[0][1]);
+      for (k = 1; k <= n; k++) cx.lineTo(a[k][0], a[k][1]);
+      for (k = n; k >= 0; k--) cx.lineTo(b[k][0], b[k][1]);
+      cx.closePath(); cx.fillStyle = warna; cx.fill();
+      cx.strokeStyle = 'rgba(70,35,25,.38)'; cx.lineWidth = 0.7; cx.stroke();
     }
-    cx.strokeStyle = skinM; cx.lineWidth = 3.2; cx.beginPath(); cx.moveTo(Sx, Sy); cx.lineTo(Sx + tx * 2.4, Sy + ty * 2.4); cx.stroke();
-    /* bokong/pinggul bercelana */
-    cx.fillStyle = colBot; cx.beginPath();
-    if (cewek) cx.ellipse(hx - nx * 1.6 - 0.2, hy - ny * 1.6 + 1.2, 6.2, 5.2, lean * 0.4, 0, Math.PI * 2);
-    else cx.ellipse(hx - 0.4, hy + 0.9, 5.3, 4.6, lean * 0.4, 0, Math.PI * 2);
-    cx.fill();
+    pita(-0.2, 1, colTop);
+    cx.fillStyle = colTop; cx.beginPath(); cx.arc(Sx, Sy + 0.4, cewek ? 3.5 : 4.2, 0, Math.PI * 2); cx.fill();
+    cx.strokeStyle = skinM; cx.lineWidth = 3.2; cx.beginPath(); cx.moveTo(Sx, Sy); cx.lineTo(Sx + tx * 2.6, Sy + ty * 2.6); cx.stroke();
+    pita(-0.2, cewek ? 0.16 : 0.1, colBot);
   }
   function pengendaraAnatomi(P, colTop, colBot, skinM, helm, gender, tp, hp, lenganPanjang) {
     var R = posisiRider(P), hx = R.hx, hy = R.hy, Sx = R.Sx, Sy = R.Sy, lean = R.lean, fx = R.fx, fy = R.fy, cewek = gender !== 'cowok';
@@ -6291,11 +6292,11 @@
       cx.moveTo(Sx - 5, Sy + 1); cx.lineTo(Sx + 5, Sy - 1); cx.lineTo(hx + 8, hy + 4); cx.lineTo(hx - 8, hy + 2); cx.closePath(); cx.fill();
     }
     cx.save(); cx.translate(Sx + Math.sin(lean) * 1.5, Sy - Math.cos(lean) * 1.5); cx.rotate(lean * 0.22); cx.scale(0.7, 0.7);
-    kepalaHelm(helm, gender, tp); cx.restore();
+    kepalaHelm(helm, gender, tp, colTop); cx.restore();
     /* HP dipasang di holder stang (pengendara tetap memegang stang dengan kedua tangan) */
     if (hp) {
       cx.strokeStyle = '#334155'; cx.lineWidth = 1.2; cx.beginPath(); cx.moveTo(R.gx, R.gy); cx.lineTo(R.gx + 0.4, R.gy - 3.2); cx.stroke();
-      kotakBulat(R.gx - 1.2, R.gy - 10, 3.4, 7, 0.9, '#1e293b'); kotak(R.gx - 0.6, R.gy - 9.2, 2.2, 5.4, '#7fd3e8');
+      kotakBulat(R.gx - 1.6, R.gy - 11.5, 4.2, 8.4, 1, '#0f172a'); kotak(R.gx - 0.8, R.gy - 10.6, 2.6, 6.4, '#7fd3e8');
     }
     var bx0 = Sx - Math.cos(lean) * 0.6, by0 = Sy + Math.sin(lean) * 0.6 + 0.8;
     var sk = ikSendi(bx0, by0, R.gx, R.gy, 9.2, 8.6, R.sport ? -1 : 1);
@@ -6326,7 +6327,7 @@
     cx.strokeStyle = '#191b1e'; cx.lineWidth = 3.4;
     cx.beginPath(); cx.moveTo(kD.ex - 0.8, kD.ey + 0.6); cx.lineTo(kD.ex + 3.2, kD.ey + 0.8); cx.stroke();
     cx.save(); cx.translate(Sx + Math.sin(lean) * 1.5, Sy - Math.cos(lean) * 1.5); cx.rotate(lean * 0.2); cx.scale(0.66, 0.66);
-    kepalaHelm(helm, gender, tp); cx.restore();
+    kepalaHelm(helm, gender, tp, colTop); cx.restore();
     cx.restore();
     /* lengan memeluk pinggang pengendara: digambar SETELAH pengendara supaya terlihat di depan perutnya */
     _armPnp = function () {
@@ -6351,13 +6352,13 @@
     var botW = sopir ? ((tp.bawahan && tp.bawahan !== 'undefined') ? tp.bawahan : 'panjang') : 'panjang';
     /* Warna 100% identik dengan gambarKarakterAnime di rumah & Lemari! */
     var colTop = !sopir ? (baju || '#5f7f9a')
-      : topW === 'none' ? skinM
+      : topW === 'none' ? (isBoyM ? '#334155' : '#be185d')
       : topW === 'driver' ? '#0f766e'
       : topW === 'kaos' ? (isBoyM ? '#3b82f6' : '#fbcfe8')
       : topW === 'kemeja' ? '#f8fafc'
       : topW === 'formal' ? (isBoyM ? '#1e293b' : '#334155') : (baju || '#1f9a3f');
     var colBot = !sopir ? '#2d3a46'
-      : botW === 'none' ? skinM
+      : botW === 'none' ? '#3c4352'
       : botW === 'jeans' ? '#315b8e'
       : botW === 'pendek' ? (isBoyM ? '#475569' : '#4f7396') : '#3c4352';
     if (!sopir && gaya === 'bonceng' && _poseId && g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN.poseMotor) {
@@ -6365,7 +6366,7 @@
       return;
     }
     if (sopir && _poseId && g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN.poseMotor) {
-      pengendaraAnatomi(g.KK_MOTOR_DESAIN.poseMotor(_poseId), colTop, colBot, skinM, helm, gender, tp, hp, topW !== 'kaos' && topW !== 'none');
+      pengendaraAnatomi(g.KK_MOTOR_DESAIN.poseMotor(_poseId), colTop, colBot, skinM, helm, gender, tp, hp, topW !== 'kaos');
       return;
     }
     /* Posisi kaki & warna celana mengikuti pilihan Lemari / Dasar */
