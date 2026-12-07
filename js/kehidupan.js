@@ -367,11 +367,16 @@
     if (S.diri && (S.diri.stamina || 0) < 15) return 'Stamina terlalu rendah untuk mencuci kendaraan. Istirahat dulu.';
     var kotorSebelum = knd.kotor || 0;
     if (kotorSebelum <= 0) return (knd.nama || (isCar ? 'Mobil' : 'Motor')) + ' masih bersih, belum perlu dicuci.';
+    /* P452: cuci sendiri tetap berbayar (sabun, shampo kendaraan, semir ban) */
+    var biayaSabun = isCar ? 10000 : 5000;
+    var bySb = UANG.bayarPilihan(S, biayaSabun, 'Sabun & shampo cuci ' + (isCar ? 'mobil' : 'motor'), S._metodeBayar || 'dompet');
+    if (bySb !== true) return bySb;
+    S.hariIni.bengkel = (S.hariIni.bengkel || 0) + biayaSabun;
     if (S.diri) S.diri.stamina = Math.max(0, (S.diri.stamina || 0) - (isCar ? 10 : 6));
     if (S.ojek) S.ojek.cuciSampai = Math.max(S.ojek.cuciSampai || 0, S.hari + 1);
     knd.kotor = 0;
     knd.jenisKotor = '';
-    return { ok: true, menit: isCar ? 50 : 30, teks: '🧽 ' + (knd.nama || (isCar ? 'Mobil' : 'Motor')) + ' selesai dicuci sendiri, gratis! Kotoran ' + Math.ceil(kotorSebelum) + '/10 bersih. Stamina berkurang ' + (isCar ? 10 : 6) + '%.' };
+    return { ok: true, menit: isCar ? 50 : 30, teks: '🧽 ' + (knd.nama || (isCar ? 'Mobil' : 'Motor')) + ' selesai dicuci sendiri (sabun & shampo ' + rp(biayaSabun) + '). Kotoran ' + Math.ceil(kotorSebelum) + '/10 bersih. Stamina berkurang ' + (isCar ? 10 : 6) + '%.' };
   }
 
   function cuciSteam(S, jenis) {

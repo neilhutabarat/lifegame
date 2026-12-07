@@ -58,6 +58,24 @@
     clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; }, lama || 2200);
   }
 
+  /* P452: kapsul HUD menempati ruang kosong di tengah atas (antara kartu jam & kartu uang), muat 4 kapsul (2×2) */
+  function aturKapsulHud(paksa) {
+    var ch = $('h-chip'), app = $('app');
+    if (!ch) return;
+    var kunciK = innerWidth + 'x' + innerHeight + '|' + ch.children.length + '|' + (app && app.className) + '|' + (($('h-jam-kartu') || {}).offsetWidth || 0);
+    if (!paksa && aturKapsulHud._k === kunciK) return;
+    aturKapsulHud._k = kunciK;
+    var jam = $('h-jam-kartu'), uang = $('h-uang');
+    if (!app || !app.classList.contains('mode-landscape') || !jam || !uang || !ch.children.length) { ch.classList.remove('kapsul-atas'); ch.style.left = ch.style.width = ''; return; }
+    var rH = (ch.offsetParent || ch.parentNode).getBoundingClientRect(), rJ = jam.getBoundingClientRect(), rU = uang.getBoundingClientRect();
+    var kiri = rJ.right - rH.left + 8, lebar = rU.left - rJ.right - 16;
+    if (lebar < 120) { ch.classList.remove('kapsul-atas'); ch.style.left = ch.style.width = ''; return; }
+    ch.classList.add('kapsul-atas');
+    ch.style.left = Math.round(kiri) + 'px'; ch.style.width = Math.round(lebar) + 'px';
+    ch.style.top = Math.round(rJ.top - rH.top) + 'px'; ch.style.height = Math.round(rJ.height) + 'px';
+  }
+  window.addEventListener('resize', function () { setTimeout(function () { aturKapsulHud(true); }, 60); });
+
   /* ---------- layar ---------- */
   function tampil(nama) {
     layar = nama;
@@ -806,7 +824,9 @@
       /* P315: hiasan event di HUD (bukan di adegan) */
       var kEvHud = (evVisHud && evVisHud.label) ? (({ 'Idulfitri': 'lebaran', 'Tahun Baru': 'tahunbaru', 'Natal': 'natal', 'Cap Go Meh': 'imlek', 'Imlek': 'imlek', 'Iduladha': 'iduladha', 'Tahun Baru Islam': 'muharram', 'Nyepi': 'nyepi', 'Waisak': 'waisak', 'HUT RI 17 Agustus': 'agustus', 'Ramadan': 'ramadan' })[evVisHud.label] || '') : (KAL.apakahRamadan(S.hari) ? 'ramadan' : '');
       var hudElEv = $('hud'); if (hudElEv) { if (kEvHud) hudElEv.setAttribute('data-event', kEvHud); else hudElEv.removeAttribute('data-event'); }
-      var chipDunia = chipBayar + (d.sakit ? '<span class="chip libur bisa-tap" data-chipapp="apotek">Sakit: ' + esc(d.sakit.nama) + ' (Apotek & RS)</span>' : '') +
+      var dekHud = (S.dekorasiAcara && S.hari <= S.dekorasiAcara.sampaiHari) ? S.dekorasiAcara : null;
+      var chipAcara = dekHud ? '<span class="chip event">' + (dekHud.jenis === 'nikah' ? '💍 Pengantin Baru' : ((dekHud.tier || 1) >= 3 ? '👑 Royal Ultah' : '🎂 Ulang Tahun')) + '</span>' : '';
+      var chipDunia = chipAcara + chipBayar + (d.sakit ? '<span class="chip libur bisa-tap" data-chipapp="apotek">Sakit: ' + esc(d.sakit.nama) + ' (Apotek & RS)</span>' : '') +
         (d.hiv ? '<span class="chip libur">HIV+ · ' + ((S.kesehatan && S.kesehatan.arvSampai >= S.hari) ? 'ARV Aktif' : 'Beli ARV di Apotek!') + '</span>' : '') +
         (d.kesehatan != null && d.kesehatan < 60 ? '<span class="chip libur">Kesehatan ' + Math.round(d.kesehatan) + '%</span>' : '') +
         ((d.kebersihan != null && d.kebersihan < 25) ? '<span class="chip libur">🧼 Badan bau · Mandi</span>' : '') +
@@ -837,6 +857,7 @@
       }).join('');
       var mChips = rawChips.match(/<span class="chip[\s\S]*?<\/span>/g) || [];
       setHtml($('h-chip'), String(mChips.slice(0, 4).join('')));
+      aturKapsulHud();
     }
   }
   function perbaruiAksi() {
@@ -1591,7 +1612,7 @@
     }
     if (app.nama === 'beranda') {
       var noHp = (S.hp && S.hp.nomor) || '081256000088';
-      html = kepala('Menu · ' + (S.namaPemain || 'Pemilik') + ' (' + noHp + ')', jam(S.menit) + ' · ' + namaTanggal(S.hari, true)) + pesanApp() + '<div class="hp-grid" id="hp-grid">' + susunApps().map(function (a) {
+      html = kepala('Menu · ' + (S.namaPemain || 'Pemilik') + ' (' + noHp + ')', jam(S.menit) + ' · ' + namaTanggal(S.hari, true)) + pesanApp() + (function () { var nApk = susunApps().length; return '<div class="hp-grid hp-grid-4baris" id="hp-grid" style="--kolom-apk:' + Math.max(1, Math.ceil(nApk / 4)) + '">'; })() + susunApps().map(function (a) {
         var bd = a.badge ? a.badge() : '';
         return '<button type="button" class="hp-app" data-app="' + a.id + '"><i style="background:' + a.warna() + '">' + a.ikon() + (bd ? '<span class="hp-badge">' + esc(bd) + '</span>' : '') + '</i>' + esc(a.nama()) + '</button>';
       }).join('') + '</div><p class="catatan">💡 Tahan & seret ikon untuk mengatur posisi APK. Ketuk APK untuk membuka menu di dalamnya.</p>';
@@ -7424,7 +7445,7 @@
     else if (nama === 'karierTab') { app.karierTab = nilai; app.pesan = ''; }
     else if (nama === 'gantiBanMerek') { var pbm4 = nilai.split('|'), rbm4 = HIDUP.gantiBanMerek(S, pbm4[0], pbm4[1]); hasilAksi(rbm4 && rbm4.ok ? true : rbm4, rbm4 && rbm4.ok ? rbm4.teks : ''); }
     else if (nama === 'tambalBan') { var rtb4 = HIDUP.tambalBan(S, nilai); if (rtb4 && rtb4.ok) { mulaiAktAnim({ jenis: 'bengkel', mobil: nilai === 'mobil', judul: '🔧 Tambal Ban Kendaraan', sub: rtb4.teks, menit: rtb4.menit || 20, pesanAkhir: rtb4.teks }); return; } else hasilAksi(rtb4); }
-    else if (nama === 'cuciSteam') { var eCs = cekKendDiKotaIni(nilai === 'mobil' ? 'mobil' : 'motor'); if (eCs) { hasilAksi(eCs); return; } var rcs4 = HIDUP.cuciSteam(S, nilai); if (rcs4 && rcs4.ok) { mulaiAktAnim({ jenis: 'bengkel', mobil: nilai === 'mobil', judul: '🚿 Cuci Steam Kendaraan', sub: rcs4.teks, menit: rcs4.menit || 25, pesanAkhir: rcs4.teks }); return; } else hasilAksi(rcs4); }
+    else if (nama === 'cuciSteam') { /* P452: cuci steam selalu pergi ke tempat pencucian, bayar di sana */ aksiDiri('cuciKendaraanAksi', nilai === 'mobil' ? 'mobil' : 'motor'); return; }
     else if (nama === 'beliPakaian') { var rbp4 = HIDUP.beliPakaian(S, nilai); hasilAksi(rbp4 && rbp4.ok ? true : rbp4, rbp4 && rbp4.ok ? rbp4.teks : ''); }
     else if (nama === 'pakaiBaju') { var rpb4 = HIDUP.pakaiBaju(S, nilai); hasilAksi(rpb4 && rpb4.ok ? true : rpb4, rpb4 && rpb4.ok ? rpb4.teks : ''); }
     else if (nama === 'beliAksDrv') { var rba4 = HIDUP.beliAksDriver(S, nilai); hasilAksi(rba4 && rba4.ok ? true : rba4, rba4 && rba4.ok ? rba4.teks : ''); }
@@ -11338,8 +11359,8 @@
             (!FOKUS_GOJEK_GRAB_JAWA ? kartuAksi('travel:1', '🚐', 'Mulai Travel', 'Antarkota & rute', false) : '')
           : '') +
         (!FOKUS_GOJEK_GRAB_JAWA ? kartuAksi('app:karier', '💼', 'Karir & Kerja', 'Kantor & promosi', false) : '') +
-        kartuAksi('cuciKendaraanAksi:1', '🚿', 'Cuci Kendaraan', (S.motor || S.mobil) ? 'Cuci steam motor/mobil' : 'Belum punya kendaraan', false) +
-        ((S.motor || S.mobil) ? kartuAksi('cuciSendiri:' + (S.motor ? 'motor' : 'mobil'), '🧽', S.motor ? 'Cuci Motor Sendiri' : 'Cuci Mobil Sendiri', 'Gratis · kotor ' + Math.ceil((S.motor ? S.motor.kotor : S.mobil.kotor) || 0) + '/10', ((S.motor ? S.motor.kotor : S.mobil.kotor) || 0) >= 3) : '') +
+        kartuAksi('cuciKendaraanAksi:1', '🚿', 'Cuci Steam', (S.motor || S.mobil) ? 'Motor Rp15rb · Mobil Rp45rb' : 'Belum punya kendaraan', false) +
+        ((S.motor || S.mobil) ? kartuAksi('cuciSendiri:' + (S.motor ? 'motor' : 'mobil'), '🧽', S.motor ? 'Cuci Motor Sendiri' : 'Cuci Mobil Sendiri', (S.motor ? 'Sabun Rp5rb' : 'Sabun Rp10rb') + ' · kotor ' + Math.ceil((S.motor ? S.motor.kotor : S.mobil.kotor) || 0) + '/10', ((S.motor ? S.motor.kotor : S.mobil.kotor) || 0) >= 3) : '') +
         (!diKos ? kartuAksi('bensinHud:1', '⛽', 'Isi BBM / SPBU', 'Isi bahan bakar', false) : '') +
       '</div>' +
       '<h3 class="subjudul" style="margin:6px 0 2px">🛁 Kebersihan & Kamar Mandi</h3>' +
@@ -12038,7 +12059,7 @@
       var rCuci = HIDUP.cuciSteam(S, jnsCuci);
       if (rCuci && rCuci.ok) {
         if (SUARA) SUARA.bunyi('tap');
-        return mulaiAktAnim({ jenis: 'bengkel', mobil: jnsCuci === 'mobil', judul: '🚿 Cuci Steam Kendaraan', sub: rCuci.teks, menit: rCuci.menit || 25, pesanAkhir: rCuci.teks });
+        return mulaiAktAnim({ jenis: 'cucisteam', mobil: jnsCuci === 'mobil', judul: '🚿 Cuci Steam Kendaraan', sub: rCuci.teks, menit: rCuci.menit || 25, pesanAkhir: rCuci.teks });
       }
       return toast(rCuci || 'Gagal mencuci kendaraan.', 2400);
     }

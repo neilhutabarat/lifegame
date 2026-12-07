@@ -561,3 +561,29 @@ body { background: #0f1d24; }
 #app .lembar-isi .kartu-item.kartu-aksi-ramping > div { text-align: left !important; width: 100%; }
 /* notifikasi saat menu terbuka: ringkas di pojok kiri bawah, tidak menutupi isi kartu */
 #app:has(#lembar:not([hidden])) #toast { left: 12px !important; right: auto !important; transform: none !important; max-width: 46% !important; font-size: 11.5px !important; padding: 6px 12px !important; opacity: .96; }
+
+/* P452: kapsul (event/status) di ruang kosong tengah atas, maksimal 4 kapsul 2×2 */
+#app.mode-landscape #hud .chips.kapsul-atas:not(:empty) {
+  position: absolute !important; margin: 0 !important; grid-column: auto !important;
+  display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-auto-rows: 1fr;
+  align-content: center !important; justify-content: center !important; gap: 4px !important; overflow: hidden !important; z-index: 3;
+  pointer-events: none;
+}
+#app.mode-landscape #hud .chips.kapsul-atas .chip { pointer-events: auto; min-width: 0 !important; max-width: 100% !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; justify-content: center; }
+#app.mode-landscape #hud .chips.kapsul-atas .chip:only-child { grid-column: 1 / -1; justify-self: center; }
+
+/* P452: menu APK 4 baris ke bawah */
+#app .lembar-isi .hp-grid.hp-grid-4baris { grid-template-columns: repeat(var(--kolom-apk, 5), minmax(0, 1fr)) !important; gap: 8px 6px !important; }
+#app.mode-landscape .lembar-isi .hp-grid.hp-grid-4baris .hp-app { font-size: 11.5px; gap: 4px; }
+
+/* P452: tombol di dalam APK lebih padat dalam satu pop up, info tetap terbaca */
+#app.mode-landscape .lembar-isi .grid-tempat { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; }
+#app.mode-landscape .lembar-isi .grid-tempat > .kartu-item { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2px 6px; padding: 6px 8px !important; border-radius: 12px !important; }
+#app.mode-landscape .lembar-isi .grid-tempat > .kartu-item b { font-size: 12px; line-height: 1.15; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app.mode-landscape .lembar-isi .grid-tempat > .kartu-item .ki-harga { font-size: 12px; margin: 0; }
+#app.mode-landscape .lembar-isi .grid-tempat > .kartu-item small { grid-column: 1 / -1; font-size: 9.5px; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#app.mode-landscape .lembar-isi .grid-tempat > .kartu-item .ki-top { margin: 0 0 1px; }
+#app.mode-landscape .lembar-isi .grid-tempat > .kartu-item .ki-tag { font-size: 9px; padding: 1px 6px; }
+#app.mode-landscape .lembar-isi .grid-tempat > .kartu-item .ki-aksi { grid-row: 1; grid-column: 2; margin: 0 !important; align-self: end; }
+#app.mode-landscape .lembar-isi .grid-tempat > .kartu-item .ki-aksi .chip-tombol { width: auto !important; padding: 5px 10px !important; font-size: 11px !important; min-height: 0 !important; }
+#app.mode-landscape .lembar-isi .subapk-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important; gap: 5px !important; }
