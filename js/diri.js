@@ -2241,7 +2241,7 @@
     if (!S.hp) return 'HP belum siap.';
     if (!S.hp.cas) {
       if (S.diri.posisi === 'kos' && S.rumah.padam) return 'Listrik ' + tempat(S) + ' sedang padam. Isi token PLN dulu.';
-      if (S.diri.posisi !== 'kos' && (S.usaha && S.usaha.berhentiSewa)) return 'Kamu sedang di jalan! Pulang ke rumah/kos untuk colok charger listrik, atau sambungkan Power Bank.';
+      if (S.diri.posisi !== 'kos' && (S.usaha && S.usaha.berhentiSewa) && !(S.diri.diTempat && S.diri.diTempat.colokan)) return 'Kamu sedang di jalan! Pulang ke rumah/kos untuk colok charger listrik, atau sambungkan Power Bank.';
       if (S.diri.posisi === 'kedai' && g.KK_USAHA && !g.KK_USAHA.listrikNyala(S)) return 'Listrik sedang padam.';
       if (S.hp.baterai >= 100) return 'Baterai HP sudah penuh 100%.';
       var efC = wattCasEfektif(S);

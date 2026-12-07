@@ -181,6 +181,7 @@
       if (!hs.length) hs = mn.filter(function (x) { return (x.ky || 0) >= 20 || x.minum; }).map(function (x) { return x.harga; });
       var nm = j.nama;
       if (j.id === 'khas' && g.KK_REAL && g.KK_REAL.kulinerDaerah) nm = 'Kuliner Khas ' + g.KK_REAL.kulinerDaerah(S).label.split(' ')[0];
+      if (j.id === 'minimarket') nm = hash(key + '|mm') < 0.5 ? 'Indomaret' : 'Alfamart'; /* P423 */
       return { id: j.id, nama: nm, ikon: j.ikon, ket: j.ket, km: km, buka: buka(S, j), jam: jamTeks(j), murah: hs.length ? Math.min.apply(null, hs) : 0, mahal: hs.length ? Math.max.apply(null, hs) : 0, colokan: !!j.colokan, rokok: j.rokok || null };
     });
   }

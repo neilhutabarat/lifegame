@@ -6,7 +6,8 @@
   var N = g.KK_NYATA, KAL = g.KK_KAL, O = N.ojol;
   /* order per jam saat online (setelan) */
   var PERMINTAAN = [0.3, 0.3, 0.2, 0.2, 0.3, 0.8, 2.6, 3.2, 3, 1.6, 1.4, 2.2, 2.6, 2, 1.4, 1.6, 2.6, 3.2, 3, 2.4, 1.8, 1.4, 1, 0.6];
-  var CEPAT_TRIP = 3; /* P82 (Fase A): waktu 3x saat narik / mengantar penumpang */
+  var CEPAT_TRIP = 3; /* P82 (Fase A): waktu 3x saat menunggu sambil browsing */
+  var CEPAT_ANTAR = 1.25; /* P423: waktu 1,25x saat jemput & antar */
 
   /* P419: mangkal otomatis di warkop/kafe terdekat; selesai antar → otomatis balik ke pangkalan (order tetap bisa masuk di jalan) */
   var WARKOP = [
@@ -14,6 +15,21 @@
     { id: 'wk2', nama: 'Warung Kopi & Gorengan Mbak Yanti', kafe: false },
     { id: 'wk3', nama: 'Kafe Kopi Nusantara', kafe: true }
   ];
+  /* P423: jenis bangunan tujuan (gambar berbeda di adegan tiba) */
+  var TUJUAN = { rumah: '🏠 Rumah', kos: '🏘️ Kos', apartemen: '🏢 Apartemen', hotel: '🏨 Hotel', warung: '🏪 Warung', mall: '🛍️ Mall', kantor: '🏬 Kantor', sekolah: '🏫 Sekolah', rumahsakit: '🏥 Rumah Sakit' };
+  var BOBOT_TUJUAN = {
+    penumpang: [['rumah', 28], ['kos', 12], ['apartemen', 10], ['kantor', 12], ['mall', 10], ['hotel', 6], ['sekolah', 6], ['rumahsakit', 6], ['warung', 10]],
+    makanan: [['rumah', 40], ['kos', 22], ['apartemen', 15], ['kantor', 15], ['hotel', 8]],
+    barang: [['rumah', 40], ['warung', 20], ['kantor', 18], ['kos', 12], ['apartemen', 10]]
+  };
+  function pilihTujuan(jenis) {
+    var b = BOBOT_TUJUAN[jenis] || BOBOT_TUJUAN.penumpang, tot = 0, i;
+    for (i = 0; i < b.length; i++) tot += b[i][1];
+    var r = Math.random() * tot;
+    for (i = 0; i < b.length; i++) { r -= b[i][1]; if (r <= 0) return b[i][0]; }
+    return 'rumah';
+  }
+  var TURUN_MS = 5200; /* durasi adegan tiba: berhenti, turun / serah pesanan */
   function pakaiPangkalan(o) { return !!o && o.mode !== 'pikap'; }
   function duduk(S, wk, tanpaAnim) { /* P421: warkop pangkalan = tempat makan yang sedang dikunjungi (menu warkop / coffee shop) */
     var o = S.ojek; o.diWarkop = wk || null;
@@ -490,8 +506,9 @@
     var rSifat = Math.random();
     var sifatPnp = rSifat < 0.025 ? 'cancel_tengah' : (jenis === 'makanan' && rSifat < 0.045) ? 'order_fiktif' : rSifat < 0.18 ? 'dermawan' : rSifat < 0.30 ? 'rewel' : 'normal';
     if (sifatPnp === 'dermawan' && tipJauh < 15000) tipJauh = (15 + Math.floor(Math.random() * 36)) * 1000;
-    return { jenis: jenis, layanan: lay, mobil: isCar, km: km, jemput: jemput, dx: dx, dy: dy, asalLabel: asalLabel, tujuanTitik: tujuanTitik, tujuanLabel: tujuanLabel, medan: medan, jarakJauh: bisaJauh, tarif: t, bersih: Math.round(t * (1 - pot)),
-      surge: surgePct, surgeSebab: surgeSebab, tunai: false, nama: (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S) : N.namaOrang[Math.floor(Math.random() * N.namaOrang.length)],
+    var tjJ = pilihTujuan(jenis), gPnp = Math.random() < 0.5 ? 'cewek' : 'cowok';
+    return { tujuanJenis: tjJ, tujuanSeed: Math.floor(Math.random() * 1e6), jenis: jenis, layanan: lay, mobil: isCar, km: km, jemput: jemput, dx: dx, dy: dy, asalLabel: asalLabel, tujuanTitik: tujuanTitik, tujuanLabel: tujuanLabel, medan: medan, jarakJauh: bisaJauh, tarif: t, bersih: Math.round(t * (1 - pot)),
+      surge: surgePct, surgeSebab: surgeSebab, tunai: false, gender: gPnp, nama: (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { gender: gPnp }) : N.namaOrang[Math.floor(Math.random() * N.namaOrang.length)],
       tip: tipJauh, sifatPnp: sifatPnp };
   }
   function ambil(S) {
@@ -549,7 +566,7 @@
     var mntJalan = Math.max(3, Math.round((r.menit / fakMedan) * (1 - dmpCpt)));
     var menitJemput = Math.round(mntJalan * x.jemput / km) + tunggu, total = mntJalan + tunggu;
     o.trip = { x: x, total: total, jemput: menitJemput, jalan: 0, kmTotal: Math.round(km * 10) / 10, kmSelesai: 0, asalTitik: asalTitik, kabar: r.kabar, bbmTarget: bbmTarget, bbmSisa: bbmDipakai, extraSpbu: extraSpbu };
-    o.tawaran = null;
+    o.tawaran = null; o.turun = null;
     duduk(S, null);
     return true;
   }
@@ -681,6 +698,7 @@
       if (kbAus) kabar.push(kbAus);
     }
     o.trip = null; o.berikut = waktu(S) + jeda(S);
+    o.turun = { mulai: Date.now(), jenis: x.jenis || 'penumpang', tujuan: x.tujuanJenis || 'rumah', seed: x.tujuanSeed || 1, nama: x.nama || '', gender: x.gender || null, label: x.tujuanLabel || '' };
     mulaiBalik(S, kabar);
     if (o.offlineSetelahTrip || (S.hp && (S.hp.baterai || 0) <= 0 && !(S.hp.pbPasang && g.KK_DIRI && g.KK_DIRI.pbRingkasan && g.KK_DIRI.pbRingkasan(S).adaDaya))) {
       o.online = false; o.offlineSetelahTrip = false;
@@ -784,8 +802,10 @@
     o.balik = { km: km, kmSelesai: 0, dari: salinTitik(dari), lambat: Math.max(0.15, Math.min(1, mntB / (dtkB * 2))) };
     if (kabar) kabar.push('↩️ Balik ke pangkalan ' + o.pangkalan.wk.nama + ' (' + km.toLocaleString('id-ID') + ' km). Order tetap bisa masuk di jalan.');
   }
+  function turunAktif(o) { return !!(o && o.turun && (Date.now() - o.turun.mulai) < TURUN_MS); }
   function langkahBalik(S, dMenit) {
     var o = S.ojek, b = o.balik; if (!b) return [];
+    if (turunAktif(o)) return []; /* P423: tunggu penumpang turun / pesanan diserahkan dulu */
     if (S.aktAnim && S.aktAnim.jenis === 'spbu') return [];
     var v = kecepatan(S), step = Math.max(0, (v.kmh || 30) * dMenit / 60);
     step = Math.min(step, b.km - b.kmSelesai);
@@ -887,6 +907,10 @@
         x: x
       };
     }
+    if (turunAktif(o)) {
+      var tr0 = o.turun;
+      return { status: 'turun', mode: o.mode || 'motor', jenis: tr0.jenis, tujuan: tr0.tujuan, seed: tr0.seed, nama: tr0.nama, gender: tr0.gender, tujuanLabel: tr0.label, namaTujuan: TUJUAN[tr0.tujuan] || TUJUAN.rumah, u: (Date.now() - tr0.mulai) / TURUN_MS, kmh: 0, kondisi: 'mulus', lokSekarang: lokasiSekarang(S) };
+    }
     if (o.balik) {
       var bl = o.balik, vb = kecepatan(S), mdb = vb.medan;
       return {
@@ -928,5 +952,5 @@
   }
 
   g.KK_OJEK = { __buat: buatTawaran, isR4: isR4, PIKAP_PLATFORMS: PIKAP_PLATFORMS, namaMode: namaMode, aktifPikap: aktifPikap, daftarPikap: daftarPikap, putusPikap: putusPikap, infoTarif: infoTarif, zonaOjol: zonaOjol, laju: laju, siapkan: siapkan, daftar: daftar, putus: putus, aktif: aktif, aktifCar: aktifCar, daftarCar: daftarCar, putusCar: putusCar, tarif: tarif, tarifStandar: tarifStandar, ubahTarif: ubahTarif, bisaOnline: bisaOnline, online: online, offline: offline, batalTrip: batalTrip, buatTawaran: buatTawaran, ambil: ambil, lewati: lewati,
-    kedaluwarsa: kedaluwarsa, lepasTungguSpbu: lepasTungguSpbu, jalan: jalan, fase: fase, kecepatan: kecepatan, lokasiLive: lokasiLive, tarikSaldo: tarikSaldo, gantiHari: gantiHari, platform: platform, lokasiRumah: lokasiRumah, lokasiSekarang: lokasiSekarang, jarakRumah: jarakRumah, resetPos: resetPos, statusMudik: statusMudik, CEPAT_TRIP: CEPAT_TRIP, WARKOP: WARKOP, duduk: duduk };
+    kedaluwarsa: kedaluwarsa, lepasTungguSpbu: lepasTungguSpbu, jalan: jalan, fase: fase, kecepatan: kecepatan, lokasiLive: lokasiLive, tarikSaldo: tarikSaldo, gantiHari: gantiHari, platform: platform, lokasiRumah: lokasiRumah, lokasiSekarang: lokasiSekarang, jarakRumah: jarakRumah, resetPos: resetPos, statusMudik: statusMudik, CEPAT_TRIP: CEPAT_TRIP, CEPAT_ANTAR: CEPAT_ANTAR, TUJUAN: TUJUAN, WARKOP: WARKOP, duduk: duduk };
 })(window);
