@@ -4545,6 +4545,8 @@
     if (!S || !S.diri) return 'Data karakter belum siap.';
     var km = infoKamarMandi(S);
     var mObj = ALAT_MANDI.filter(function (x) { return x.id === km.mandi; })[0] || ALAT_MANDI[0];
+    var literMandi = mObj.id === 'bathtub' ? 150 : mObj.id === 'shower' ? 45 : 25;
+    if (g.KK_REAL && g.KK_REAL.pakaiAir && !g.KK_REAL.pakaiAir(S, literMandi)) return '🚰 Air PDAM mati dan stok air habis! Beli air tangki di Layanan > Rumah, Air & Daya PLN.';
     var kb = siapkanKebutuhanRumah(S);
     var adaSabun = (kb.sabun || 0) > 0;
     if (adaSabun) kb.sabun--;
@@ -4561,6 +4563,7 @@
     if (!S || !S.diri) return 'Data karakter belum siap.';
     var km = infoKamarMandi(S);
     var wObj = ALAT_WC.filter(function (x) { return x.id === km.wc; })[0] || ALAT_WC[0];
+    if (g.KK_REAL && g.KK_REAL.pakaiAir && !g.KK_REAL.pakaiAir(S, 8)) return '🚰 Air habis, tidak bisa menyiram. Beli air tangki dulu.';
     S.diri.buangAir = 0;
     S.diri.stamina = batasS(S, (S.diri.stamina || 0) + wObj.stamina);
     return { ok: true, tipe: wObj.id, nama: wObj.nama, menit: 8, teks: '🚽 Selesai buang air di ' + wObj.nama + '! Perut lega & siap lanjut aktivitas.' };

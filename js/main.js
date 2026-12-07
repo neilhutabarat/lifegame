@@ -4301,11 +4301,29 @@
           return '<div class="kartu-item"><div><span class="ki-tag' + (akt ? ' milik' : '') + '">' + (akt ? 'Aktif ✓' : dPl.va + ' VA') + '</span><b>' + esc(dPl.nama) + '</b><small>' + esc(dPl.ket) + '</small>' + (!lbh ? '<div class="ki-harga">' + rupiahPendek(dPl.biayaNaik) + '</div>' : '') + '</div>' +
             '<div class="ki-aksi">' + (lbh ? '<small>' + (akt ? 'Dipakai' : 'Sudah lewat') + '</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="tambahDayaPln:' + dPl.va + '">Tambah Daya</button>') + '</div></div>';
         }).join('') + '</div>' +
-        '<h3 class="subjudul">🚰 Air Bersih PDAM & Sumur Bor</h3>' +
-        '<div class="kartu-item"><div><span class="ki-tag' + (pdm.punyaToren ? ' milik' : pdm.mati ? ' promo' : '') + '">' + (pdm.punyaToren ? 'Toren + Sumur Bor ✓' : pdm.mati ? '⚠️ PDAM MATI!' : 'PDAM Lancar') + '</span><b>' + (pdm.punyaToren ? 'Cadangan Air Mandiri 1000L Aktif' : 'Antisipasi PDAM Mati Kemarau') + '</b><small>Pasang Toren 1000L + Pompa Sumur Bor (Rp6,5jt) agar rumah bebas krisis air seumur hidup.</small></div>' +
-        '<div class="ki-aksi">' + (pdm.mati ? '<button type="button" class="chip-tombol pilih" data-aksi="beliAirTangki:1">🚛 Tangki Rp120rb</button>' : '') + (!pdm.punyaToren ? '<button type="button" class="chip-tombol pilih" data-aksi="pasangToren:1">💧 Pasang Toren (Rp6,5jt)</button>' : '<small>Aman ✓</small>') + '</div></div>';
+        htmlAirToren();
     }
     return html;
+  }
+  /* P471: kartu air: stok, toren berukuran, sumur bor, beli air tangki */
+  function htmlAirToren() {
+    if (!REAL || !REAL.infoAir) return '';
+    var a = REAL.infoAir(S), kos = REAL.kosAir(S);
+    var pct = Math.round(a.isi / a.kap * 100);
+    var h = '<h3 class="subjudul">🚰 Air Bersih: PDAM, Toren & Sumur Bor</h3>' +
+      '<div class="kartu-item"><div><span class="ki-tag' + (a.mati ? ' promo' : ' milik') + '">' + (a.mati ? '⚠️ PDAM MATI' : 'PDAM Lancar') + '</span>' +
+      '<b>' + (a.torenL ? 'Toren ' + a.torenL.toLocaleString('id-ID') + ' L' : 'Bak air biasa 150 L') + (a.sumur ? ' + Sumur Bor' : '') + '</b>' +
+      '<small>Isi ' + Math.round(a.isi) + ' / ' + a.kap + ' L (' + pct + '%) · Pakai ±' + a.pakaiHari + ' L/hari' + (a.sumur ? ' · Air tak pernah habis' : ' · Cukup ±' + a.hariSisa + ' hari tanpa PDAM') + '</small></div>' +
+      '<div class="ki-aksi">' + (a.isi < a.kap && !kos ? REAL.AIR_TANGKI.map(function (t) { return '<button type="button" class="chip-tombol pilih" data-aksi="beliAirTangki:' + t.l + '">🚛 ' + (t.l / 1000) + 'rb L · ' + rupiahPendek(REAL.hargaAir(S, t.harga)) + '</button>'; }).join('') : '<small>' + (kos ? 'Air dari pemilik kos' : 'Penuh ✓') + '</small>') + '</div></div>';
+    if (kos) return h + '<p class="catatan">Toren dan sumur bor bisa dipasang di kontrakan atau rumah sendiri.</p>';
+    h += '<div class="grid-2">' + REAL.TOREN_LIST.map(function (t) {
+      var sdh = a.torenL === t.l, kecil = a.torenL > t.l;
+      return '<div class="kartu-item"><div><span class="ki-tag' + (sdh ? ' milik' : '') + '">' + (sdh ? 'Terpasang ✓' : 'Toren') + '</span><b>' + t.nama + '</b><small>' + t.ket + '</small>' + (!sdh && !kecil ? '<div class="ki-harga">' + rupiahPendek(REAL.hargaAir(S, t.harga)) + '</div>' : '') + '</div>' +
+        '<div class="ki-aksi">' + (sdh ? '<small>Dipakai</small>' : kecil ? '<small>Lebih kecil</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="pasangToren:' + t.l + '">' + (a.torenL ? 'Upgrade' : 'Pasang') + '</button>') + '</div></div>';
+    }).join('') + '</div>';
+    h += '<div class="kartu-item"><div><span class="ki-tag' + (a.sumur ? ' milik' : '') + '">' + (a.sumur ? 'Terpasang ✓' : 'Sumur') + '</span><b>' + REAL.SUMUR_BOR.nama + '</b><small>' + REAL.SUMUR_BOR.ket + '</small>' + (!a.sumur ? '<div class="ki-harga">' + rupiahPendek(REAL.hargaAir(S, REAL.SUMUR_BOR.harga)) + '</div>' : '') + '</div>' +
+      '<div class="ki-aksi">' + (a.sumur ? '<small>Aktif ✓</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="pasangSumur:1">Bor Sumur</button>') + '</div></div>';
+    return h;
   }
   function bayarPribadi(jml, ket) {
     if (UANG.bayarDompet && UANG.bayarDompet(S, jml)) { S.hariIni.pribadi = (S.hariIni.pribadi || 0) + jml; return true; }
@@ -5534,9 +5552,7 @@
           return '<div class="kartu-item"><div><span class="ki-tag' + (akt ? ' milik' : '') + '">' + (akt ? 'Aktif ✓' : dPl.va + ' VA') + '</span><b>' + esc(dPl.nama) + '</b><small>' + esc(dPl.ket) + '</small>' + (!lbh ? '<div class="ki-harga">' + rupiahPendek(dPl.biayaNaik) + '</div>' : '') + '</div>' +
             '<div class="ki-aksi">' + (lbh ? '<small>' + (akt ? 'Dipakai' : 'Lewat') + '</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="tambahDayaPln:' + dPl.va + '">Tambah Daya</button>') + '</div></div>';
         }).join('') + '</div>' +
-        '<h3 class="subjudul">🚰 Toren Air & Sumur Bor Mandiri</h3>' +
-        '<div class="kartu-item"><div><span class="ki-tag' + (pdm.punyaToren ? ' milik' : pdm.mati ? ' promo' : '') + '">' + (pdm.punyaToren ? 'Toren + Sumur Bor ✓' : pdm.mati ? '⚠️ PDAM MATI!' : 'PDAM Lancar') + '</span><b>' + (pdm.punyaToren ? 'Cadangan Air Mandiri 1000L Aktif' : 'Antisipasi PDAM Mati Kemarau') + '</b><small>Pasang Toren 1000L + Pompa Sumur Bor (Rp6,5jt) agar rumah bebas krisis air seumur hidup.</small></div>' +
-        '<div class="ki-aksi">' + (pdm.mati ? '<button type="button" class="chip-tombol pilih" data-aksi="beliAirTangki:1">🚛 Tangki Rp120rb</button>' : '') + (!pdm.punyaToren ? '<button type="button" class="chip-tombol pilih" data-aksi="pasangToren:1">💧 Pasang Toren (Rp6,5jt)</button>' : '<small>Aman ✓</small>') + '</div></div>';
+        htmlAirToren();
     }
     if (sub === 'ln') {
       var ev = REAL.infoEventBudaya(S);
@@ -5613,14 +5629,23 @@
         '<b>RM1 = ' + rupiah(e.kursMyr || 3860) + ' · Dompet: RM' + (Math.round((e.tabunganMyr || 0) * 100) / 100).toLocaleString('id-ID') + '</b><b>B$1 = ' + rupiah(e.kursSgd) + ' · Dompet: B$' + (Math.round((e.tabunganBnd || 0) * 100) / 100).toLocaleString('id-ID') + '</b></div>' +
         '<div class="chip-baris" style="margin-bottom:10px"><button type="button" class="chip-tombol pilih" data-aksi="valasLn:MYR|beli|100">🇲🇾 Beli RM100</button><button type="button" class="chip-tombol pilih" data-aksi="valasLn:MYR|beli|500">🇲🇾 Beli RM500</button><button type="button" class="chip-tombol" data-aksi="valasLn:MYR|jual|100">Jual RM100</button>' +
         '<button type="button" class="chip-tombol pilih" data-aksi="valasLn:BND|beli|100">🇧🇳 Beli B$100</button><button type="button" class="chip-tombol pilih" data-aksi="valasLn:BND|beli|500">🇧🇳 Beli B$500</button><button type="button" class="chip-tombol" data-aksi="valasLn:BND|jual|100">Jual B$100</button></div>' +
-        '<h3 class="subjudul">💬 Permintaan Pinjaman Teman (' + R.utangTeman.length + ')</h3>' +
+        '<h3 class="subjudul">💬 Utang-Piutang Teman (' + R.utangTeman.length + ')</h3>' +
         (R.utangTeman.length ? R.utangTeman.map(function (u, i) {
-          return '<div class="kartu-item" style="margin-bottom:8px"><div><div class="ki-top"><span class="ki-tag' + (u.status === 'minta' ? ' promo' : ' milik') + '">' + (u.status === 'minta' ? '💬 Minta Pinjam' : '⏳ Dipinjam') + '</span></div>' +
-            '<b>' + esc(u.nama) + ' · ' + rupiah(u.nominal) + '</b><small>' + (u.status === 'minta' ? 'Chat WA: "Bro lagi kepepet nih, pinjam dulu ya!"' : 'Jatuh tempo hari ke-' + (u.tempo - HARI_PERTAMA + 1)) + '</small></div>' +
-            '<div class="ki-aksi">' + (u.status === 'minta'
+          var kel = u.arah === 'keluar', mnt = u.status === 'minta', sisa = u.tempo - S.hari;
+          var tag = kel ? '🙏 Utangmu' : mnt ? '💬 Minta Pinjam' : u.status === 'molor' ? '⏳ Minta Mundur' : '⏳ Dipinjam';
+          var ket = mnt ? 'Chat WA: "Bro, ' + esc(u.alasan || 'lagi kepepet') + '. Pinjam dulu ya!"' : 'Jatuh tempo ' + namaTanggal(u.tempo) + (sisa < 0 ? ' · telat ' + (-sisa) + ' hari' : sisa === 0 ? ' · hari ini' : ' · ' + sisa + ' hari lagi');
+          return '<div class="kartu-item" style="margin-bottom:8px"><div><div class="ki-top"><span class="ki-tag' + (mnt ? ' promo' : ' milik') + '">' + tag + '</span></div>' +
+            '<b>' + esc(u.nama) + ' · ' + rupiah(u.nominal) + '</b><small>' + ket + '</small></div>' +
+            '<div class="ki-aksi">' + (mnt
               ? '<button type="button" class="chip-tombol pilih" data-aksi="pinjamTeman:' + i + '">💸 Pinjamkan</button><button type="button" class="chip-tombol bahaya-kecil" data-aksi="tolakTeman:' + i + '">Tolak</button>'
+              : kel ? '<button type="button" class="chip-tombol pilih" data-aksi="bayarUtangTeman:' + i + '">Bayar Sekarang</button>'
               : '<button type="button" class="chip-tombol pilih" data-aksi="tagihTeman:' + i + '">📲 Tagih WA</button><button type="button" class="chip-tombol" data-aksi="ikhlasTeman:' + i + '">🙏 Ikhlaskan</button>') + '</div></div>';
-        }).join('') : '<p class="catatan">Belum ada teman yang WA pinjam uang saat ini.</p>') +
+        }).join('') : '<p class="catatan">Belum ada catatan utang dengan teman.</p>') +
+        (function () {
+          var akrab = (S.teman || []).filter(function (x) { return (x.hubungan || 0) >= 70; }).slice(0, 2);
+          if (!akrab.length || R.utangTeman.some(function (u) { return u.arah === 'keluar'; })) return '';
+          return '<div class="chip-baris">' + akrab.map(function (x) { return '<button type="button" class="chip-tombol" data-aksi="pinjamKeTeman:' + x.id + '|1000000">🙏 Pinjam ke ' + esc(String(x.nama).split(' ')[0]) + ' (' + rupiahPendek(window.KK_HARGA ? window.KK_HARGA(S, 1000000) : 1000000) + ')</button>'; }).join('') + '</div>';
+        })() +
         '<h3 class="subjudul">🤝 Rekomendasi Ordal & Pajak SPT</h3>' +
         (ord.aktif ? '<p class="catatan">✅ Rekomendasi Ordal aktif dari <b>' + esc(ord.nama) + '</b> (+10% gaji kantoran!).</p>' : (ord.daftar.length ? '<div class="chip-baris">' + ord.daftar.slice(0, 3).map(function (t) {
           return '<button type="button" class="chip-tombol pilih" data-aksi="mintaOrdal:' + t.id + '">Minta Rekomendasi ' + esc(t.nama.split(' ')[0]) + '</button>';
@@ -6847,7 +6872,14 @@
     } else if (nama === 'tambahDayaPln' && REAL) {
       var dpB = REAL.DAYA_PLN.filter(function (x) { return x.va === +nilai; })[0];
       if (dpB && dpB.biayaNaik > 0) return { ket: 'Tambah Daya PLN ' + dpB.nama, nominal: dpB.biayaNaik };
-    } else if (nama === 'pasangToren') return { ket: 'Pasang Toren Air 1000L + Pompa Sumur Bor', nominal: 6500000 };
+    } else if (nama === 'pasangToren' && REAL) {
+      var tnB = REAL.TOREN_LIST.filter(function (x) { return x.l === +nilai; })[0];
+      if (tnB) return { ket: 'Pasang ' + tnB.nama, nominal: REAL.hargaAir(S, tnB.harga) };
+    } else if (nama === 'pasangSumur' && REAL) return { ket: 'Bor sumur + pompa jet', nominal: REAL.hargaAir(S, REAL.SUMUR_BOR.harga) };
+    else if (nama === 'beliAirTangki' && REAL) {
+      var atB = REAL.AIR_TANGKI.filter(function (x) { return x.l === +nilai; })[0];
+      if (atB) return { ket: 'Beli ' + atB.nama, nominal: REAL.hargaAir(S, atB.harga) };
+    }
     else if (nama === 'buatPrenup') return { ket: 'Notaris: Akta Perjanjian Pisah Harta (Prenup)', nominal: 4500000 };
     else if (nama === 'buatPaspor') return { ket: 'Imigrasi: E-Paspor RI (10 Tahun)', nominal: 650000 };
     else if (nama === 'sgMasuk' && window.KK_SG) return { ket: 'Tiket pesawat ke Singapura (Changi)', nominal: window.KK_SG.TIKET_SG };
@@ -7376,8 +7408,9 @@
       } else hasilAksi(rrd5);
     }
     else if (nama === 'tambahDayaPln' && REAL) { var rtd5 = REAL.tambahDayaPln(S, +nilai); hasilAksi(rtd5 && rtd5.ok ? true : rtd5, rtd5 && rtd5.ok ? rtd5.teks : ''); }
-    else if (nama === 'pasangToren' && REAL) { var rpt5 = REAL.pasangTorenSumur(S); hasilAksi(rpt5 && rpt5.ok ? true : rpt5, rpt5 && rpt5.ok ? rpt5.teks : ''); }
-    else if (nama === 'beliAirTangki' && REAL) { var rat5 = REAL.beliAirTangki(S); hasilAksi(rat5 && rat5.ok ? true : rat5, rat5 && rat5.ok ? rat5.teks : ''); }
+    else if (nama === 'pasangToren' && REAL) { var rpt5 = REAL.pasangTorenSumur(S, +nilai); hasilAksi(rpt5 && rpt5.ok ? true : rpt5, rpt5 && rpt5.ok ? rpt5.teks : ''); }
+    else if (nama === 'pasangSumur' && REAL) { var rsm5 = REAL.pasangSumurBor(S); hasilAksi(rsm5 && rsm5.ok ? true : rsm5, rsm5 && rsm5.ok ? rsm5.teks : ''); }
+    else if (nama === 'beliAirTangki' && REAL) { var rat5 = REAL.beliAirTangki(S, +nilai); hasilAksi(rat5 && rat5.ok ? true : rat5, rat5 && rat5.ok ? rat5.teks : ''); }
     else if (nama === 'liveStream' && REAL) { var rlv5 = REAL.liveStreaming(S, nilai); if (rlv5 && rlv5.ok) { lompatWaktu(rlv5.menit || 75); hasilAksi(true, rlv5.teks); } else hasilAksi(rlv5); }
     else if (nama === 'swipeDating' && REAL) { var psd5 = nilai.split('|'), rsd5 = REAL.swipeDating(S, psd5[0], psd5[1] === '1'); hasilAksi(rsd5 && rsd5.ok ? true : rsd5, rsd5 && rsd5.ok ? rsd5.teks : ''); }
     else if (nama === 'langgananDating' && REAL) { var rld5 = REAL.langgananDatingPlus ? REAL.langgananDatingPlus(S) : 'Gagal.'; hasilAksi(rld5 && rld5.ok ? true : rld5, rld5 && rld5.ok ? rld5.teks : ''); }
@@ -7418,6 +7451,8 @@
     else if (nama === 'toggleAsuransi' && REAL) { var ras5 = REAL.toggleAsuransiSwasta(S); hasilAksi(ras5 && ras5.ok ? true : ras5, ras5 && ras5.ok ? ras5.teks : ''); }
     else if (nama === 'beliMasker' && REAL) { var rms5 = REAL.beliMaskerN95(S); hasilAksi(rms5 && rms5.ok ? true : rms5, rms5 && rms5.ok ? rms5.teks : ''); }
     else if (nama === 'pinjamTeman' && REAL) { var rptm = REAL.pinjamkanTeman(S, +nilai); hasilAksi(rptm && rptm.ok ? true : rptm, rptm && rptm.ok ? rptm.teks : ''); }
+    else if (nama === 'pinjamKeTeman' && REAL) { var pkt = String(nilai).split('|'), rpk = REAL.pinjamKeTeman(S, pkt[0], +pkt[1]); hasilAksi(rpk && rpk.ok ? true : rpk, rpk && rpk.ok ? rpk.teks : ''); }
+    else if (nama === 'bayarUtangTeman' && REAL) { var rbu = REAL.bayarUtangKeTeman(S, +nilai); hasilAksi(rbu && rbu.ok ? true : rbu, rbu && rbu.ok ? rbu.teks : ''); }
     else if (nama === 'tolakTeman' && REAL) { var rttm = REAL.tolakPinjamanTeman(S, +nilai); hasilAksi(rttm && rttm.ok ? true : rttm, rttm && rttm.ok ? rttm.teks : ''); }
     else if (nama === 'tagihTeman' && REAL) { var rtgm = REAL.tagihUtangTeman(S, +nilai); hasilAksi(rtgm && rtgm.ok ? true : rtgm, rtgm && rtgm.ok ? rtgm.teks : ''); }
     else if (nama === 'ikhlasTeman' && REAL) { var rikm = REAL.ikhlaskanUtang(S, +nilai); hasilAksi(rikm && rikm.ok ? true : rikm, rikm && rikm.ok ? rikm.teks : ''); }

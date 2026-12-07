@@ -204,6 +204,9 @@
     if (!R.paspor) R.paspor = { punya: false, hajiPorsi: null, umrahCount: 0, tripList: [] };
     if (!R.pln) R.pln = { daya: 1300, jeglekHari: -1 };
     if (!R.pdam) R.pdam = { mati: false, punyaToren: false, sampai: -1 };
+    /* P471: toren berukuran + sumur bor + stok air. Pemilik toren 1000L lama dimigrasi. */
+    if (R.pdam.torenL == null) { R.pdam.torenL = R.pdam.punyaToren ? 1000 : 0; R.pdam.sumur = !!R.pdam.punyaToren; R.pdam.isi = R.pdam.torenL || 150; }
+    if (R.pdam.isi == null) R.pdam.isi = R.pdam.torenL || 150;
     if (!R.dating) R.dating = { hariAcak: -1, kandidat: [], matchList: [] };
     if (!R.mewah) R.mewah = { milik: {}, pakaiJam: null, pakaiParfum: null };
     if (!R.bmi) R.bmi = { beratKg: (S.profil && S.profil.gender === 'cewek') ? 54 : 65, tinggiCm: (S.profil && S.profil.gender === 'cewek') ? 160 : 170, kaloriHari: 0 };
@@ -779,42 +782,136 @@
     return { ok: true, teks: '😷 Beli 5 pcs Masker N95 (' + rp(h) + '). Total stok: ' + R.bencana.maskerN95 + ' pcs (melindungi dari Kabut Asap Karhutla).' };
   }
 
-  /* ---------- 6. Utang Teman ---------- */
+  /* ---------- 6. Utang Teman (P471: dirombak) ---------- */
+  /* Nominal dasar = harga 2020, ikut naik per tahun (KK_HARGA). Watak peminjam tersembunyi: amanah / ngeles / kabur. */
+  var ALASAN_UTANG = [
+    { t: 'motornya mogok dan butuh servis', n: 300000 }, { t: 'kontrakannya nunggak bulan ini', n: 800000 },
+    { t: 'anaknya sakit dan perlu ke dokter', n: 500000 }, { t: 'mau nambah modal dagang', n: 1500000 },
+    { t: 'cicilan motornya hampir jatuh tempo', n: 700000 }, { t: 'harus datang ke hajatan keluarga di kampung', n: 400000 },
+    { t: 'listrik dan air rumahnya mau diputus', n: 350000 }, { t: 'gajinya telat cair', n: 600000 }
+  ];
+  function temanById(S, id) { return (S.teman || []).filter(function (x) { return x.id === id; })[0]; }
+  function nilaiUtang(S, n) { return g.KK_HARGA ? g.KK_HARGA(S, n) : n; }
+  function buatPermintaanUtang(S, R, nBaru, kabar) {
+    if (!S.teman || !S.teman.length) return;
+    var aktif = R.utangTeman.filter(function (u) { return u.arah !== 'keluar'; });
+    if (aktif.length >= 2 || nBaru - (R.utangCd == null ? -99 : R.utangCd) < 12 || Math.random() >= 0.12) return;
+    var pool = S.teman.filter(function (x) { return (x.hubungan || 0) >= 35 && !x.utangMacet && !R.utangTeman.some(function (u) { return u.temanId === x.id; }); });
+    if (!pool.length) return;
+    var tm = pool[Math.floor(Math.random() * pool.length)], al = ALASAN_UTANG[Math.floor(Math.random() * ALASAN_UTANG.length)];
+    var nom = Math.round(nilaiUtang(S, al.n) / 50000) * 50000;
+    var rr = Math.random(), hub = tm.hubungan || 50;
+    var watak = rr < (hub >= 70 ? 0.72 : 0.55) ? 'amanah' : rr < 0.9 ? 'ngeles' : 'kabur';
+    R.utangCd = nBaru;
+    R.utangTeman.push({ temanId: tm.id, nama: tm.nama, nominal: nom, alasan: al.t, status: 'minta', hari: nBaru, tempo: -1, tempoHari: 7 + Math.floor(Math.random() * 15), watak: watak, arah: 'masuk', tagihHari: -99 });
+    kabar.push('💬 WA dari ' + tm.nama + ': "Bro, ' + al.t + '. Boleh pinjam dulu ' + rp(nom) + '?" (Cek WhatsApp).');
+  }
+  function lunasUtang(S, R, idx, teks) {
+    var u = R.utangTeman[idx];
+    S.bank.saldo += u.nominal;
+    S.bank.mutasi.unshift({ n: S.hari, ket: 'Pelunasan utang dari ' + u.nama, jml: u.nominal });
+    var tm = temanById(S, u.temanId);
+    if (tm) tm.hubungan = Math.min(100, (tm.hubungan || 50) + (u.molor ? 3 : 8));
+    R.utangTeman.splice(idx, 1);
+    return teks;
+  }
   function pinjamkanTeman(S, idx) {
     var R = siapkan(S), u = R.utangTeman[+idx];
     if (!u || u.status !== 'minta') return 'Permintaan pinjaman tidak ditemukan.';
     var by = g.KK_UANG.bayarPilihan(S, u.nominal, 'Pinjamkan teman: ' + u.nama, S._metodeBayar || 'bank');
     if (by !== true) return by;
     u.status = 'dipinjam';
-    u.tempo = (S.hari || 0) + 10;
-    var tm = (S.teman || []).filter(function (x) { return x.id === u.temanId; })[0];
-    if (tm) tm.hubungan = Math.min(100, (tm.hubungan || 50) + 12);
-    return { ok: true, teks: '💸 Kamu meminjamkan ' + rp(u.nominal) + ' ke ' + u.nama + '. Janji bayar 10 hari lagi!' };
+    u.tempo = (S.hari || 0) + (u.tempoHari || 10);
+    var tm = temanById(S, u.temanId);
+    if (tm) tm.hubungan = Math.min(100, (tm.hubungan || 50) + 3);
+    return { ok: true, teks: '💸 Kamu meminjamkan ' + rp(u.nominal) + ' ke ' + u.nama + '. Janji bayar ' + (u.tempoHari || 10) + ' hari lagi.' };
   }
   function tolakPinjamanTeman(S, idx) {
     var R = siapkan(S), u = R.utangTeman[+idx];
     if (!u || u.status !== 'minta') return 'Permintaan tidak ditemukan.';
     R.utangTeman.splice(+idx, 1);
+    var tm = temanById(S, u.temanId);
+    if (tm && (tm.hubungan || 0) >= 70) tm.hubungan = Math.max(0, tm.hubungan - 2);
     return { ok: true, teks: 'Permintaan pinjaman ' + u.nama + ' ditolak dengan sopan.' };
   }
   function tagihUtangTeman(S, idx) {
     var R = siapkan(S), u = R.utangTeman[+idx];
-    if (!u || u.status !== 'dipinjam') return 'Catatan utang tidak ditemukan.';
-    if (Math.random() < (S.hari >= u.tempo ? 0.62 : 0.25)) {
-      S.bank.saldo += u.nominal;
-      S.bank.mutasi.unshift({ n: S.hari, ket: 'Pelunasan utang dari ' + u.nama, jml: u.nominal });
-      R.utangTeman.splice(+idx, 1);
-      return { ok: true, teks: '✅ Alhamdulillah! ' + u.nama + ' melunasi utangnya ' + rp(u.nominal) + ' ke rekeningmu!' };
+    if (!u || (u.status !== 'dipinjam' && u.status !== 'molor')) return 'Catatan utang tidak ditemukan.';
+    var hari = S.hari || 0, tm = temanById(S, u.temanId);
+    if (hari - (u.tagihHari == null ? -99 : u.tagihHari) < 3) return 'Baru kamu tagih. Tunggu 3 hari agar tidak terkesan menekan.';
+    u.tagihHari = hari;
+    if (hari < u.tempo) {
+      if (tm) tm.hubungan = Math.max(0, (tm.hubungan || 50) - 3);
+      return { ok: true, teks: '😬 ' + u.nama + ' kesal: "Kan belum jatuh tempo, bro." Hubungan sedikit renggang.' };
     }
-    return { ok: true, teks: '😅 ' + u.nama + ' cuma baca WA (centang biru): "Sabar ya bro, minggu depan gajian langsung ku transfer!"' };
+    var peluang = u.watak === 'amanah' ? 1 : u.watak === 'ngeles' ? 0.45 : 0.1;
+    if (Math.random() < peluang) return { ok: true, teks: lunasUtang(S, R, +idx, '✅ ' + u.nama + ' langsung transfer ' + rp(u.nominal) + ' ke rekeningmu.') };
+    return { ok: true, teks: u.watak === 'kabur' ? '📵 Pesanmu hanya dibaca (centang biru), tidak dibalas.' : '😅 ' + u.nama + ': "Sabar ya bro, minggu depan pasti ku transfer."' };
   }
   function ikhlaskanUtang(S, idx) {
     var R = siapkan(S), u = R.utangTeman[+idx];
     if (!u) return 'Data tidak ditemukan.';
     R.utangTeman.splice(+idx, 1);
-    S.diri.rasaBersalah = Math.max(0, (S.diri.rasaBersalah || 0) - 10);
-    return { ok: true, teks: '🙏 Kamu mengikhlaskan utang ' + u.nama + ' (' + rp(u.nominal) + '). Hati terasa lega!' };
+    if (u.arah !== 'keluar' && S.diri) S.diri.rasaBersalah = Math.max(0, (S.diri.rasaBersalah || 0) - 10);
+    return { ok: true, teks: '🙏 Kamu mengikhlaskan utang ' + u.nama + ' (' + rp(u.nominal) + '). Hati terasa lega.' };
   }
+  /* Kita yang pinjam ke teman akrab (hubungan >= 70), maksimal 1 pinjaman berjalan */
+  function pinjamKeTeman(S, temanId, nominal) {
+    var R = siapkan(S), tm = temanById(S, temanId);
+    if (!tm) return 'Teman tidak ditemukan.';
+    if ((tm.hubungan || 0) < 70) return 'Kamu belum cukup akrab dengan ' + tm.nama + ' untuk pinjam uang.';
+    if (R.utangTeman.some(function (u) { return u.arah === 'keluar'; })) return 'Utangmu ke teman masih berjalan. Lunasi dulu.';
+    var nom = Math.round(nilaiUtang(S, +nominal) / 50000) * 50000;
+    if (Math.random() > Math.min(0.95, 0.35 + (tm.hubungan || 0) / 150)) { tm.hubungan = Math.max(0, tm.hubungan - 2); return { ok: true, teks: tm.nama + ' lagi pas-pasan: "Maaf bro, belum bisa bantu sekarang."' }; }
+    S.bank.saldo += nom;
+    S.bank.mutasi.unshift({ n: S.hari, ket: 'Pinjaman dari ' + tm.nama, jml: nom });
+    R.utangTeman.push({ temanId: tm.id, nama: tm.nama, nominal: nom, alasan: '', status: 'dipinjam', hari: S.hari || 0, tempo: (S.hari || 0) + 14, arah: 'keluar', tagihHari: -99 });
+    return { ok: true, teks: '🤝 ' + tm.nama + ' meminjamkan ' + rp(nom) + '. Kembalikan dalam 14 hari.' };
+  }
+  function bayarUtangKeTeman(S, idx) {
+    var R = siapkan(S), u = R.utangTeman[+idx];
+    if (!u || u.arah !== 'keluar') return 'Catatan utang tidak ditemukan.';
+    var by = g.KK_UANG.bayarPilihan(S, u.nominal, 'Bayar utang ke ' + u.nama, S._metodeBayar || 'bank');
+    if (by !== true) return by;
+    var tm = temanById(S, u.temanId);
+    if (tm) tm.hubungan = Math.min(100, (tm.hubungan || 50) + 4);
+    R.utangTeman.splice(+idx, 1);
+    return { ok: true, teks: '✅ Utang ke ' + u.nama + ' (' + rp(u.nominal) + ') lunas.' };
+  }
+  /* Tick harian: jatuh tempo, ngeles, kabur, dan penagihan teman ke kita */
+  function tickUtangTeman(S, R, nBaru, kabar) {
+    for (var i = R.utangTeman.length - 1; i >= 0; i--) {
+      var u = R.utangTeman[i], tm = temanById(S, u.temanId);
+      if (u.arah === 'keluar') {
+        if (nBaru === u.tempo - 2) kabar.push('⏰ Utangmu ke ' + u.nama + ' (' + rp(u.nominal) + ') jatuh tempo 2 hari lagi.');
+        if (nBaru >= u.tempo) {
+          if (S.bank.saldo >= u.nominal) {
+            S.bank.saldo -= u.nominal; S.bank.mutasi.unshift({ n: nBaru, ket: 'Bayar utang ke ' + u.nama, jml: -u.nominal });
+            if (tm) tm.hubungan = Math.max(0, (tm.hubungan || 50) - 2);
+            kabar.push('💸 Utang ke ' + u.nama + ' ' + rp(u.nominal) + ' otomatis dilunasi dari rekening (telat, jadi sedikit sungkan).');
+            R.utangTeman.splice(i, 1);
+          } else if (nBaru === u.tempo || (nBaru - u.tempo) % 7 === 0) {
+            if (tm) tm.hubungan = Math.max(0, (tm.hubungan || 50) - 4);
+            kabar.push('📲 ' + u.nama + ' menagih utang ' + rp(u.nominal) + ', saldo rekeningmu belum cukup.');
+          }
+        }
+        continue;
+      }
+      if (u.status === 'minta') { if (nBaru - u.hari > 5) R.utangTeman.splice(i, 1); continue; }
+      if (nBaru < u.tempo) continue;
+      if (u.watak === 'amanah') {
+        kabar.push(lunasUtang(S, R, i, '✅ ' + u.nama + ' mentransfer pelunasan ' + rp(u.nominal) + ' tepat waktu.'));
+      } else if (u.watak === 'ngeles') {
+        if (!u.molor) { u.molor = true; u.status = 'molor'; u.tempo = nBaru + 5 + Math.floor(Math.random() * 6); kabar.push('💬 ' + u.nama + ': "Bro, maaf, minta mundur dikit ya. Tanggal ' + namaTanggalRingkas(u.tempo) + ' pasti ku bayar."'); }
+        else kabar.push(lunasUtang(S, R, i, '✅ ' + u.nama + ' akhirnya melunasi ' + rp(u.nominal) + ' (telat).'));
+      } else if (nBaru >= u.tempo + 10) {
+        if (tm) { tm.hubungan = Math.max(0, (tm.hubungan || 50) - 25); tm.utangMacet = true; }
+        kabar.push('📵 ' + u.nama + ' tidak bisa dihubungi lagi. Utang ' + rp(u.nominal) + ' dianggap hilang.');
+        R.utangTeman.splice(i, 1);
+      }
+    }
+  }
+  function namaTanggalRingkas(n) { var t = KAL.tgl(n); return t.d + '/' + t.m; }
 
   /* ---------- 7. JHT BPJS Ketenagakerjaan ---------- */
   function klaimJht(S) {
@@ -1057,23 +1154,69 @@
     return { ok: true, teks: '⚡ Tambah daya PLN ke ' + target.nama + ' selesai (' + rp(target.biayaNaik) + ')! Bebas MCB jeglek.' };
   }
 
-  /* ---------- 17. PDAM Mati & Toren Air + Pompa Sumur Bor ---------- */
-  function pasangTorenSumur(S) {
-    var R = siapkan(S);
-    if (R.pdam.punyaToren) return 'Toren Air + Pompa Sumur Bor sudah terpasang di rumahmu!';
-    var h = 6500000;
-    var by = g.KK_UANG.bayarPilihan(S, h, 'Pasang Toren Air 1000L + Pompa Sumur Bor', S._metodeBayar || 'bank');
-    if (by !== true) return by;
-    R.pdam.punyaToren = true;
-    R.pdam.mati = false;
-    return { ok: true, teks: '💧 Toren Air + Sumur Bor terpasang (' + rp(h) + ')! Rumahmu kebal gangguan PDAM mati seumur hidup.' };
+  /* ---------- 17. PDAM Mati, Toren Air, Sumur Bor & Pemakaian Air (P471) ---------- */
+  /* Harga dasar = perkiraan harga pasar 2020 (toren plastik/PE + dudukan + pipa + pompa dorong); ikut naik per tahun lewat KK_HARGA */
+  var TOREN_LIST = [
+    { l: 300, nama: 'Toren 300 L', harga: 520000, ket: 'Tong kecil di atap. Cukup ±1 hari untuk 3 orang.' },
+    { l: 550, nama: 'Toren 550 L', harga: 1050000, ket: 'Ukuran rumah tipe 36. Cukup ±2 hari untuk 3 orang.' },
+    { l: 1100, nama: 'Toren 1.100 L', harga: 2100000, ket: 'Standar rumah keluarga. Cukup ±3–4 hari.' },
+    { l: 2100, nama: 'Toren 2.100 L', harga: 4200000, ket: 'Rumah besar atau kos. Cukup ±1 minggu.' },
+    { l: 5000, nama: 'Toren 5.000 L', harga: 11500000, ket: 'Tangki besar, butuh menara beton. Cukup ±2 minggu.' },
+    { l: 10000, nama: 'Toren 10.000 L', harga: 25000000, ket: 'Tangki terbesar, untuk usaha atau rumah mewah. Cukup ±1 bulan.' }
+  ];
+  var SUMUR_BOR = { nama: 'Sumur Bor + Pompa Jet', harga: 7500000, ket: 'Bor ±40 m + pompa listrik. Air tidak pernah habis walau PDAM mati.' };
+  var AIR_TANGKI = [
+    { l: 1000, nama: 'Air tangki 1.000 L', harga: 60000 },
+    { l: 5000, nama: 'Air tangki 5.000 L', harga: 200000 }
+  ];
+  function hargaAir(S, h) { return g.KK_HARGA ? g.KK_HARGA(S, h) : h; }
+  function jmlPenghuni(S) { return Math.max(1, Math.min(8, 1 + ((S && S.keluarga) ? S.keluarga.length : 0))); }
+  function pakaiAirHari(S) { return jmlPenghuni(S) * 100; }
+  function infoAir(S) {
+    var R = siapkan(S), P = R.pdam, kap = P.torenL || 150, pakai = pakaiAirHari(S);
+    return { kap: kap, isi: Math.min(kap, P.isi), sumur: !!P.sumur, mati: !!P.mati, torenL: P.torenL || 0, pakaiHari: pakai, hariSisa: Math.floor(Math.min(kap, P.isi) / pakai * 10) / 10 };
   }
-  function beliAirTangki(S) {
-    var R = siapkan(S);
-    var by = g.KK_UANG.bayarPilihan(S, g.KK_HARGA(S, 120000), 'Beli Air Bersih Mobil Tangki Darurat', S._metodeBayar || 'dompet');
+  function kosAir(S) { return !!(S && S.rumah && (S.rumah.jenis || 'kos') === 'kos'); }
+  /* Dipakai mandi/WC: kembalikan true bila air ada. Kos: air disediakan pemilik kos. */
+  function pakaiAir(S, liter) {
+    var R = siapkan(S), P = R.pdam;
+    if (kosAir(S) || !P.mati || P.sumur) return true;
+    if (P.isi >= liter) { P.isi -= liter; return true; }
+    return false;
+  }
+  function pasangTorenSumur(S, liter) {
+    var R = siapkan(S), t = TOREN_LIST.filter(function (x) { return x.l === +liter; })[0];
+    if (!t) return 'Ukuran toren tidak dikenal.';
+    if (kosAir(S)) return 'Rumah kos: air disediakan pemilik kos. Pasang toren di kontrakan atau rumah sendiri.';
+    if ((R.pdam.torenL || 0) >= t.l) return 'Torenmu sudah ' + R.pdam.torenL + ' L (sama atau lebih besar).';
+    var h = hargaAir(S, t.harga), lama = R.pdam.torenL || 0;
+    /* upgrade: toren lama dijual ±30% dari harga barunya */
+    var ret = 0;
+    if (lama) { var tl = TOREN_LIST.filter(function (x) { return x.l === lama; })[0]; ret = tl ? Math.round(hargaAir(S, tl.harga) * 0.3 / 1000) * 1000 : 0; }
+    var by = g.KK_UANG.bayarPilihan(S, h - ret, 'Pasang ' + t.nama + (ret ? ' (tukar tambah)' : ''), S._metodeBayar || 'bank');
     if (by !== true) return by;
-    R.pdam.mati = false;
-    return { ok: true, teks: '🚛 Mobil tangki air mengisi bak rumah (Rp120.000). Air lancar lagi!' };
+    R.pdam.torenL = t.l; R.pdam.punyaToren = true; R.pdam.isi = t.l; R.pdam.mati = false;
+    return { ok: true, teks: '💧 ' + t.nama + ' terpasang (' + rp(h - ret) + (ret ? ', tukar tambah toren lama ' + rp(ret) : '') + '). Terisi penuh.' };
+  }
+  function pasangSumurBor(S) {
+    var R = siapkan(S);
+    if (kosAir(S)) return 'Rumah kos: tidak bisa bor sumur. Pindah ke kontrakan atau rumah sendiri.';
+    if (R.pdam.sumur) return 'Sumur bor sudah terpasang.';
+    var h = hargaAir(S, SUMUR_BOR.harga);
+    var by = g.KK_UANG.bayarPilihan(S, h, 'Bor sumur + pompa jet', S._metodeBayar || 'bank');
+    if (by !== true) return by;
+    R.pdam.sumur = true; R.pdam.mati = false;
+    return { ok: true, teks: '⛏️ Sumur bor selesai (' + rp(h) + '). Air tetap ada walau PDAM mati.' };
+  }
+  function beliAirTangki(S, liter) {
+    var R = siapkan(S), t = AIR_TANGKI.filter(function (x) { return x.l === +liter; })[0] || AIR_TANGKI[0];
+    var kap = R.pdam.torenL || 150;
+    if (R.pdam.isi >= kap) return 'Toren/bak sudah penuh.';
+    var h = hargaAir(S, t.harga);
+    var by = g.KK_UANG.bayarPilihan(S, h, 'Beli ' + t.nama, S._metodeBayar || 'dompet');
+    if (by !== true) return by;
+    R.pdam.isi = Math.min(kap, R.pdam.isi + t.l);
+    return { ok: true, teks: '🚛 ' + t.nama + ' (' + rp(h) + ') mengisi ' + (R.pdam.torenL ? 'toren' : 'bak') + ' rumah. Isi sekarang ' + Math.round(R.pdam.isi) + ' / ' + kap + ' L.' };
   }
 
   /* ---------- 18. Aplikasi Dating Modern (Swipe Kanan/Kiri + First Date) ---------- */
@@ -1389,22 +1532,27 @@
       kabar.push('🌋 BMKG: Gempa bumi ringan M4,8 terasa sebentar, tidak berpotensi tsunami.');
     }
 
-    /* 4. PDAM mati sesekali di musim kemarau */
-    if (R.pdam.mati && nBaru > R.pdam.sampai) R.pdam.mati = false;
-    else if (!R.pdam.punyaToren && !R.pdam.mati && kemarau && Math.random() < 0.08) {
-      R.pdam.mati = true; R.pdam.sampai = nBaru + 1;
-      kabar.push('🚰 Air PDAM mati hari ini! Pesan air tangki atau pasang Toren + Sumur Bor di menu Listrik & Air.');
+    /* 4. PDAM mati (lebih sering di kemarau) + stok air toren (P471) */
+    var P = R.pdam, kapAir = P.torenL || 150, pakaiAir1 = pakaiAirHari(S);
+    if (P.mati && nBaru > P.sampai) {
+      P.mati = false;
+      kabar.push('🚰 Air PDAM mengalir lagi.' + (kosAir(S) ? '' : ' Toren terisi kembali.'));
+    } else if (!P.mati && Math.random() < (kemarau ? 0.08 : 0.015)) {
+      P.mati = true; P.sampai = nBaru + (kemarau ? 1 + Math.floor(Math.random() * 3) : Math.floor(Math.random() * 2));
+      if (!kosAir(S)) {
+        var sisaHr = P.sumur ? null : Math.floor(Math.min(kapAir, P.isi) / pakaiAir1 * 10) / 10;
+        kabar.push('🚰 Air PDAM mati!' + (P.sumur ? ' Sumur bormu masih mengalir.' : ' Stok air cukup ±' + sisaHr + ' hari. Beli air tangki di menu Listrik & Air.'));
+      } else kabar.push('🚰 Air PDAM mati. Pemilik kos menyalakan pompa cadangan.');
+    }
+    if (P.sumur || !P.mati) P.isi = kapAir;
+    else if (!kosAir(S)) {
+      P.isi = Math.max(0, P.isi - pakaiAir1);
+      if (P.isi <= 0) kabar.push('🚰 Air di rumah HABIS dan PDAM masih mati. Beli air tangki agar bisa mandi.');
     }
 
-    /* 5. Utang Teman sesekali WA pinjam uang */
-    if (S.teman && S.teman.length && R.utangTeman.length < 3 && Math.random() < 0.08) {
-      var tm = S.teman[Math.floor(Math.random() * S.teman.length)];
-      if (tm && !R.utangTeman.some(function (u) { return u.temanId === tm.id; })) {
-        var nom = [200000, 350000, 500000, 1000000, 1500000][Math.floor(Math.random() * 5)];
-        R.utangTeman.push({ temanId: tm.id, nama: tm.nama, nominal: nom, status: 'minta', hari: nBaru, tempo: -1 });
-        kabar.push('💬 WA dari ' + tm.nama + ': "Bro, lagi kepepet nih, boleh pinjam dulu ' + rp(nom) + '?" (Cek APK Dunia Nyata).');
-      }
-    }
+    /* 5. Utang teman: permintaan baru + jatuh tempo (P471) */
+    tickUtangTeman(S, R, nBaru, kabar);
+    buatPermintaanUtang(S, R, nBaru, kabar);
 
     /* 6. Kavling proyek matang → nilai melonjak 200-400% */
     R.kavling.milik.forEach(function (kv) {
@@ -1492,7 +1640,7 @@
     catatAusPerjalanan: catatAusPerjalanan, levelKotor: levelKotor, labelKotor: labelKotor, rawatDetailKnd: rawatDetailKnd, gantiOliPilihan: gantiOliPilihan,
     kulinerDaerah: kulinerDaerah, beliKulinerDaerah: beliKulinerDaerah,
     beliMaskerN95: beliMaskerN95,
-    pinjamkanTeman: pinjamkanTeman, tolakPinjamanTeman: tolakPinjamanTeman, tagihUtangTeman: tagihUtangTeman, ikhlaskanUtang: ikhlaskanUtang,
+    pinjamkanTeman: pinjamkanTeman, tolakPinjamanTeman: tolakPinjamanTeman, tagihUtangTeman: tagihUtangTeman, ikhlaskanUtang: ikhlaskanUtang, pinjamKeTeman: pinjamKeTeman, bayarUtangKeTeman: bayarUtangKeTeman,
     klaimJht: klaimJht, kerjakanSkripsi: kerjakanSkripsi, liveStreaming: liveStreaming,
     FRANCHISE_LIST: FRANCHISE_LIST, beliFranchise: beliFranchise, tarikKasFranchise: tarikKasFranchise,
     buatPrenup: buatPrenup, toggleAsuransiSwasta: toggleAsuransiSwasta,
@@ -1500,7 +1648,7 @@
     LUAR_NEGERI_LIST: LUAR_NEGERI_LIST, buatPaspor: buatPaspor, tripLuarNegeri: tripLuarNegeri,
     infoEventBudaya: infoEventBudaya, faktorEventBudaya: faktorEventBudaya, lomba17Agustus: lomba17Agustus,
     DAYA_PLN: DAYA_PLN, infoDayaPln: infoDayaPln, tambahDayaPln: tambahDayaPln,
-    pasangTorenSumur: pasangTorenSumur, beliAirTangki: beliAirTangki,
+    pasangTorenSumur: pasangTorenSumur, beliAirTangki: beliAirTangki, pasangSumurBor: pasangSumurBor, TOREN_LIST: TOREN_LIST, SUMUR_BOR: SUMUR_BOR, AIR_TANGKI: AIR_TANGKI, hargaAir: hargaAir, infoAir: infoAir, pakaiAir: pakaiAir, kosAir: kosAir,
     daftarDating: daftarDating, infoDating: infoDating, langgananDatingPlus: langgananDatingPlus, swipeDating: swipeDating, karismaTotal: karismaTotal,
     MEWAH_LIST: MEWAH_LIST, beliMewah: beliMewah, pakaiMewah: pakaiMewah, jualMewah: jualMewah,
     infoBmi: infoBmi, catatMakan: catatMakan, olahragaJalanKaki: olahragaJalanKaki,
