@@ -508,3 +508,56 @@ body { background: #0f1d24; }
   #app.mode-landscape .lembar-isi .subapk-btn b, #app.mode-landscape .lembar-isi .subapk-btn small { grid-column: 2; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 }
+
+/* ===================== P444: Penyegaran UI — tombol & panel lebih rapi, segar, enak dipandang =====================
+   Hanya tampilan (CSS). Warna utama teal konsisten, sudut membulat, bayangan lembut, umpan balik tekan. */
+#app { --teal-1: #14b8a6; --teal-2: #0d9488; --teal-3: #0f766e; --tepi: #e2ecea; --kartu: #ffffff; --latar-lembar: #f6faf9; }
+
+/* Lembar/menu */
+#app .lembar-isi { background: linear-gradient(180deg, #fbfdfd 0%, var(--latar-lembar) 100%) !important; box-shadow: 0 -6px 28px rgba(15, 29, 36, .28), 0 0 0 1px rgba(13, 148, 136, .08) !important; }
+#app .lembar-isi .tutup-x, #app .lembar-isi .panah { border-radius: 50% !important; background: #eef5f4 !important; border: 1px solid var(--tepi) !important; color: #134e4a !important; transition: transform .12s ease, background .15s ease; }
+#app .lembar-isi .tutup-x:active, #app .lembar-isi .panah:active { transform: scale(.92); background: #dff3ef !important; }
+
+/* Kartu isi */
+#app .lembar-isi .kartu-item { background: var(--kartu) !important; border: 1px solid var(--tepi) !important; border-radius: 14px !important; box-shadow: 0 2px 8px rgba(15, 23, 42, .05) !important; transition: transform .12s ease, box-shadow .15s ease, border-color .15s ease; }
+#app .lembar-isi button.kartu-item:active { transform: scale(.98); border-color: rgba(13, 148, 136, .45) !important; box-shadow: 0 1px 3px rgba(15, 23, 42, .08) !important; }
+#app .lembar-isi .kartu-item b { color: #0f2a2e; }
+#app .lembar-isi .kartu-item small { color: #5b6f74; }
+
+/* Kartu aksi (menu Aksi/Karakter): rata kiri, teks lebih terbaca, aksen tipis teal di kiri */
+#app .lembar-isi .kartu-item.kartu-aksi-ramping { text-align: left !important; justify-content: flex-start !important; border-left: 3px solid rgba(20, 184, 166, .55) !important; background: linear-gradient(90deg, #f3fbf9 0%, #ffffff 38%) !important; }
+#app .lembar-isi .kartu-item.kartu-aksi-ramping b { font-size: 13px !important; }
+#app .lembar-isi .kartu-item.kartu-aksi-ramping small { font-size: 11px !important; }
+
+/* Chip/tab/tombol kecil */
+#app .lembar-isi .chip-tombol, #app .ojek-panel .chip-tombol { border-radius: 999px !important; border: 1px solid rgba(15, 118, 110, .18) !important; background: #f1f7f6 !important; color: #134e4a !important; font-weight: 700 !important; box-shadow: 0 1px 0 rgba(15, 23, 42, .04) !important; transition: transform .12s ease, background .15s ease, box-shadow .15s ease; }
+#app .lembar-isi .chip-tombol.pilih, #app .ojek-panel .chip-tombol.pilih, #app .lembar-isi .cat-strip button.pilih { background: linear-gradient(135deg, var(--teal-1) 0%, var(--teal-2) 100%) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 3px 10px rgba(13, 148, 136, .28) !important; }
+#app .lembar-isi .chip-tombol:active, #app .ojek-panel .chip-tombol:active { transform: scale(.95); }
+#app .lembar-isi .cat-strip button { border-radius: 999px !important; }
+/* tombol aksi di dalam kartu (mis. Pesan, Berangkat): lebih ramping, tidak mendominasi kartu */
+#app .lembar-isi .kartu-item .chip-tombol.pilih { min-height: 0 !important; padding: 6px 12px !important; font-size: 12.5px !important; letter-spacing: .1px; }
+
+/* Tombol utama & sekunder di lembar */
+#app .lembar-isi .tombol-utama, #app .lembar-isi button.aksi { border-radius: 14px !important; background: linear-gradient(135deg, var(--teal-1) 0%, var(--teal-2) 100%) !important; color: #fff !important; box-shadow: 0 4px 12px rgba(13, 148, 136, .3) !important; border: none !important; transition: transform .12s ease; }
+#app .lembar-isi .tombol-lain { border-radius: 14px !important; background: #eef5f4 !important; color: #134e4a !important; border: 1px solid var(--tepi) !important; }
+#app .lembar-isi .tombol-utama:active, #app .lembar-isi button.aksi:active, #app .lembar-isi .tombol-lain:active { transform: scale(.97); }
+
+/* Bilah navigasi bawah */
+#app #bawah .nav-btn { transition: transform .12s ease, box-shadow .15s ease, background .15s ease; }
+#app #bawah .nav-btn:active { transform: scale(.95); }
+#app #bawah .nav-btn.nav-hp { background: linear-gradient(135deg, var(--teal-1) 0%, var(--teal-2) 100%) !important; box-shadow: 0 4px 14px rgba(13, 148, 136, .35) !important; }
+
+/* Panel ojek: tombol Offline merah lembut, tombol utama Ambil Order teal */
+#app .ojek-panel .chip-tombol.bahaya, #app .ojek-panel [data-ojek="berhenti"] { background: #fff1f1 !important; color: #b42318 !important; border-color: rgba(180, 35, 24, .2) !important; }
+#app .ojek-panel .aksi, #app .ojek-panel .tombol-utama { background: linear-gradient(135deg, var(--teal-1) 0%, var(--teal-2) 100%) !important; box-shadow: 0 4px 14px rgba(13, 148, 136, .35) !important; }
+
+/* Ukuran teks menu di HP horizontal sedikit diperbesar agar tidak terlalu kecil */
+@media (max-height: 520px) {
+  #app.mode-landscape .lembar-isi { zoom: 0.86 !important; }
+}
+@media (orientation: portrait) and (max-width: 900px) {
+  #app.mode-landscape .lembar-isi { zoom: 0.86 !important; }
+}
+#app .lembar-isi .kartu-item.kartu-aksi-ramping > div { text-align: left !important; width: 100%; }
+/* notifikasi saat menu terbuka: ringkas di pojok kiri bawah, tidak menutupi isi kartu */
+#app:has(#lembar:not([hidden])) #toast { left: 12px !important; right: auto !important; transform: none !important; max-width: 46% !important; font-size: 11.5px !important; padding: 6px 12px !important; opacity: .96; }
