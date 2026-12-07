@@ -1495,6 +1495,8 @@
     aktivitasAkhirPekan: [
       { id: 'warkop', nama: 'Nongkrong di Warkop / Cafe', ikon: '☕', biaya: 25000, menit: 90, stamina: 16, sehat: 2, hb: -10, bersalah: -10, hubTeman: 10, ket: 'Ngopi santai & ngobrol bareng teman/warga, tingkatkan relasi & mood' },
       { id: 'mancing', nama: 'Mancing di Sungai / Kolam', ikon: '🎣', biaya: 35000, menit: 120, stamina: 12, sehat: 5, hb: -18, bersalah: -15, hasilUang: [45000, 140000], ket: 'Santai 2 jam — dapat ikan segar bisa dijual langsung jadi uang tunai!' },
+      { id: 'gowes', nama: 'Gowes Sepeda Santai (Car Free Day)', ikon: '🚴', biaya: 20000, menit: 120, stamina: 14, sehat: 9, hb: -14, bersalah: -10, hubTeman: 8, ket: 'Bersepeda santai keliling kota bareng komunitas, badan segar dan pikiran ringan' },
+      { id: 'kebun', nama: 'Berkebun & Bersih-bersih Pekarangan', ikon: '🌱', biaya: 15000, menit: 100, stamina: 10, sehat: 6, hb: -10, bersalah: -12, ket: 'Menanam cabai dan sayur di pekarangan, tenang dan hemat dapur' },
       { id: 'futsal', nama: 'Futsal / Badminton Bareng', ikon: '⚽', biaya: 45000, menit: 90, stamina: -12, sehat: 14, hb: -32, bersalah: -18, hubTeman: 14, ket: 'Olahraga seru bareng teman, bakar stres, HB turun drastis & badan bugar' },
       { id: 'bioskop', nama: 'Nonton Bioskop XXI & Mall', ikon: '🎬', biaya: 95000, menit: 150, stamina: 20, sehat: 4, hb: -12, bersalah: -14, hubPasangan: 18, hubTeman: 12, ket: 'Refresh pikiran nonton film baru (bisa bikin pasangan & teman makin sayang)' },
       { id: 'wisata', nama: 'Wisata Akhir Pekan & Foto Konten', ikon: '🏖️', biaya: 120000, menit: 180, stamina: 18, sehat: 10, hb: -20, bersalah: -20, sosmed: 180, hubPasangan: 20, ket: 'Jalan-jalan ke ikon kota/pantai + upload konten sosmed (+followers!)' },

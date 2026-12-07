@@ -1854,7 +1854,7 @@
     if (tabH === 'sosial') {
       var spot = HIDUP ? HIDUP.infoSpotGacor(S.menit) : 'Area pusat kota ramai order.';
       return html + '<div class="kartu-hero" style="background:linear-gradient(135deg,#00695c,#00897b)"><small>💬 Grup Komunitas Driver · Jam ' + jam(S.menit) + '</small><b style="font-size:14px">' + esc(spot) + '</b></div>' +
-        htmlAcaraWarga() + htmlMudik() + '<h3 class="subjudul">Acara Warga</h3><div class="grid-2">' +
+        htmlKonflik() + htmlEventKota() + htmlAcaraWarga() + htmlHewanVet() + htmlMudik() + '<h3 class="subjudul">Acara Warga</h3><div class="grid-2">' +
         '<div class="kartu-item"><div><span class="ki-tag">Komunitas</span><b>🤝 Arisan Driver</b><small>Iuran Rp100rb · peluang menang pot Rp800rb + info gacor</small><div class="ki-harga">Rp100.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="acaraSosial:arisan">Ikut</button></div></div>' +
         '<div class="kartu-item"><div><span class="ki-tag milik">Makan Gratis</span><b>💐 Kondangan</b><small>Amplop Rp100rb · kenyang 100%, stres turun & relasi naik</small><div class="ki-harga">Rp100.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="acaraSosial:kondangan">Hadir</button></div></div>' +
         '<div class="kartu-item"><div><span class="ki-tag">Iduladha</span><b>🐐 Kurban / Patungan</b><small>Ibadah tahunan · rasa bersalah 0%, stres reda drastis</small><div class="ki-harga">Rp2,8jt</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="acaraSosial:kurban">Daftar</button></div></div>' +
@@ -4362,6 +4362,30 @@
     }
     if (!I.bisaBerangkat && !I.larang) H += '<button type="button" class="chip-tombol pilih" data-aksi="pulangKampung:1">🚌 Pulang kampung 2 hari</button>';
     return H + '</div></div>';
+  }
+  /* P483: konflik pasangan, event kota, kesehatan hewan */
+  function htmlKonflik() {
+    if (!REAL || !REAL.infoKonflik) return '';
+    var K = REAL.infoKonflik(S); if (!K.length) return '';
+    return '<h3 class="subjudul">💔 Masalah dengan Pasangan</h3>' + K.map(function (k) {
+      return '<div class="kartu-item"><div><span class="ki-tag promo">' + ({ cemburu: 'Cemburu', bertengkar: 'Bertengkar', ngambek: 'Ngambek' }[k.jenis]) + '</span><b>' + esc(k.nama) + ' sedang kesal</b><small>Karena ' + esc(k.alasan) + ' · bahagia ' + k.bahagia + '%</small></div><div class="ki-aksi">' +
+        '<button type="button" class="chip-tombol pilih" data-aksi="baikan:' + k.id + '|ngobrol">🗣️ Ngobrol</button><button type="button" class="chip-tombol" data-aksi="baikan:' + k.id + '|hadiah">🎁 Hadiah ' + rupiahPendek(k.hadiah) + '</button><button type="button" class="chip-tombol" data-aksi="baikan:' + k.id + '|makan">🍽️ Makan malam ' + rupiahPendek(k.makan) + '</button></div></div>';
+    }).join('');
+  }
+  function htmlEventKota() {
+    if (!REAL || !REAL.infoEventKota) return '';
+    var E = REAL.infoEventKota(S); if (!E.length) return '';
+    return '<h3 class="subjudul">🎟️ Acara di Kotamu</h3><div class="grid-2">' + E.map(function (e) {
+      return '<div class="kartu-item"><div><span class="ki-tag' + (e.hariIni ? ' milik' : '') + '">' + (e.hariIni ? 'Hari ini' : e.lagi + ' hari lagi') + '</span><b>' + e.ikon + ' ' + esc(e.nama) + '</b><small>Order ojek melonjak pada jam acara</small><div class="ki-harga">Tiket ' + rupiahPendek(e.tiket) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol' + (e.bisa ? ' pilih' : '') + '" data-aksi="nontonEvent:' + e.id + '">' + (e.dibeli ? 'Sudah nonton' : e.bisa ? 'Nonton' : 'Belum waktunya') + '</button></div></div>';
+    }).join('') + '</div>';
+  }
+  function htmlHewanVet() {
+    if (!REAL || !REAL.infoHewanVet) return '';
+    var V = REAL.infoHewanVet(S); if (!V.length) return '';
+    return '<h3 class="subjudul">🐾 Kesehatan Hewan</h3>' + V.map(function (h) {
+      return '<div class="kartu-item"><div><span class="ki-tag' + (h.sakit ? ' promo' : '') + '">' + (h.sakit ? 'Sakit' : 'Vaksin telat') + '</span><b>' + h.ikon + ' ' + esc(h.nama) + '</b></div><div class="ki-aksi">' +
+        (h.sakit ? '<button type="button" class="chip-tombol pilih" data-aksi="rawatHewan:' + h.idx + '|obat">🩺 Dokter hewan ' + rupiahPendek(h.biayaObat) + '</button>' : '') + (h.vaksinTelat ? '<button type="button" class="chip-tombol" data-aksi="rawatHewan:' + h.idx + '|vaksin">💉 Vaksin ' + rupiahPendek(h.biayaVaksin) + '</button>' : '') + '</div></div>';
+    }).join('');
   }
   /* P477: lingkungan RT (iuran, kerja bakti) dan perawatan elektronik */
   function htmlLingkungan() {
@@ -6998,6 +7022,8 @@
     } else if (nama === 'pesanMudik' && REAL) { var mI = REAL.infoMudik(S).moda.filter(function (x) { return x.id === nilai; })[0]; if (mI && !mI.habis) return { ket: 'Tiket mudik ' + mI.nama, nominal: mI.total };
     } else if (nama === 'pulangKampung' && REAL) { return { ket: 'Bus pulang kampung (pergi pulang)', nominal: window.KK_HARGA ? window.KK_HARGA(S, 380000) * REAL.infoMudik(S).orang : 380000 };
     } else if (nama === 'berangkatMudik' && REAL && nilai === 'sendiri') { return { ket: 'BBM dan tol mudik (pergi pulang)', nominal: REAL.infoMudik(S).sendiri.biaya };
+    } else if (nama === 'nontonEvent' && REAL) { var eI = REAL.infoEventKota(S).filter(function (x) { return x.id === nilai; })[0]; if (eI && eI.bisa) return { ket: 'Tiket ' + eI.nama, nominal: eI.tiket };
+    } else if (nama === 'rawatHewan' && REAL) { var vI = nilai.split('|'); var vH = REAL.infoHewanVet(S).filter(function (x) { return x.idx === +vI[0]; })[0]; if (vH) return { ket: vI[1] === 'obat' ? 'Dokter hewan ' + vH.nama : 'Vaksin hewan ' + vH.nama, nominal: vI[1] === 'obat' ? vH.biayaObat : vH.biayaVaksin };
     } else if (nama === 'servisAc' && REAL) return { ket: 'Cuci AC (servis berkala)', nominal: window.KK_HARGA ? window.KK_HARGA(S, 80000) : 80000 };
     else if (nama === 'bayarKb' && REAL) return { ket: 'Uang pengganti kerja bakti RT', nominal: window.KK_HARGA ? window.KK_HARGA(S, 30000) : 30000 };
     else if (nama === 'servisElek' && REAL) {
@@ -7590,6 +7616,9 @@
     else if (nama === 'berangkatMudik' && REAL) { var rbm = REAL.berangkatMudik(S, nilai); if (rbm && rbm.ok) { lompatWaktu(rbm.menit || 600); hasilAksi(true, rbm.teks); } else hasilAksi(rbm); }
     else if (nama === 'pulangKampung' && REAL) { var rpk = REAL.pulangKampung(S); if (rpk && rpk.ok) { lompatWaktu(rpk.menit || 720); hasilAksi(true, rpk.teks); } else hasilAksi(rpk); }
     else if (nama === 'kampung' && REAL) { var rkg = REAL.kegiatanKampung(S, nilai); if (rkg && rkg.ok) { lompatWaktu(rkg.menit || 120); hasilAksi(true, rkg.teks); } else hasilAksi(rkg); }
+    else if (nama === 'baikan' && REAL) { var pbk = String(nilai).split('|'); var rbk2 = REAL.baikan(S, pbk[0], pbk[1]); if (rbk2 && rbk2.ok) { lompatWaktu(rbk2.menit || 60); hasilAksi(true, rbk2.teks); } else hasilAksi(rbk2); }
+    else if (nama === 'nontonEvent' && REAL) { var rne = REAL.nontonEvent(S, nilai); if (rne && rne.ok) { lompatWaktu(rne.menit || 180); hasilAksi(true, rne.teks); } else hasilAksi(rne); }
+    else if (nama === 'rawatHewan' && REAL) { var prh = String(nilai).split('|'); var rrh = REAL.rawatHewan(S, +prh[0], prh[1]); if (rrh && rrh.ok) { lompatWaktu(rrh.menit || 60); hasilAksi(true, rrh.teks); } else hasilAksi(rrh); }
     else if (nama === 'ikutKb' && REAL) { var rkb = REAL.ikutKerjaBakti(S); if (rkb && rkb.ok) { lompatWaktu(rkb.menit || 120); hasilAksi(true, rkb.teks); } else hasilAksi(rkb); }
     else if (nama === 'bayarKb' && REAL) { var rbk = REAL.bayarPenggantiKb(S); hasilAksi(rbk && rbk.ok ? true : rbk, rbk && rbk.ok ? rbk.teks : ''); }
     else if (nama === 'servisAc' && REAL) { var rsa = REAL.servisAc(S); if (rsa && rsa.ok) { lompatWaktu(rsa.menit || 60); hasilAksi(true, rsa.teks); } else hasilAksi(rsa); }

@@ -206,6 +206,8 @@
     if (!R.lingkungan) R.lingkungan = { akrab: 60, absen: 0, kb: null, iuranTunggak: 0, iuranBln: -1, hadir: 0 };
     if (!R.elek) R.elek = { umur: {}, rusak: {}, acCuci: -1 };
     if (!R.mudik) R.mudik = { thn: 0, habisKa: 0, habisBus: 0, tiket: null, gratis: null, kampung: null, kali: 0 };
+    if (!R.eventKota) R.eventKota = { list: [], next: 0, seq: 0 };
+    if (!R.konflik) R.konflik = { next: 0 };
     if (!R.acara) R.acara = { und: [], next: 0, seq: 0, hadir: 0 };
     /* P475: pandemi, hama & DBD */
     if (!R.pandemi) R.pandemi = { masker: 0, vaksin: [], isolSampai: -1, fase: '', bansos: {}, kebal: -1, pernahKena: 0 };
@@ -1126,7 +1128,7 @@
   }
   function faktorEventBudaya(S) {
     var ev = infoEventBudaya(S);
-    return ev ? ev.bonusOjol : 1.0;
+    return (ev ? ev.bonusOjol : 1.0) * faktorEventKota(S);
   }
   function lomba17Agustus(S) {
     var R = siapkan(S), t = KAL.tgl(S.hari || 0);
@@ -1798,6 +1800,134 @@
     }
   }
 
+
+  /* ---------- P483: Event kota (konser, bola, festival), kesehatan hewan, konflik hubungan ---------- */
+  var JENIS_EVENT = {
+    konser:  { ikon: '🎤', nama: 'Konser musik', tiket: 350000, surge: 1.7, jam: [17, 24] },
+    bola:    { ikon: '⚽', nama: 'Laga sepak bola Liga 1', tiket: 100000, surge: 1.5, jam: [16, 23] },
+    festival:{ ikon: '🎪', nama: 'Festival kuliner dan bazar', tiket: 30000, surge: 1.3, jam: [10, 22] }
+  };
+  function eventKotaBoleh(S, n) { return n >= KAL.dn(2022, 3, 1); }
+  function jamSekarang(S) { return ((S.menit || 0) % 1440) / 60; }
+  function infoEventKota(S) {
+    var R = siapkan(S), n = S.hari || 0;
+    return R.eventKota.list.filter(function (e) { return e.kota === S.kota && e.hari >= n; }).map(function (e) {
+      var j = JENIS_EVENT[e.jenis]; var jam = jamSekarang(S);
+      return { id: e.id, jenis: e.jenis, ikon: j.ikon, nama: e.nama, hari: e.hari, lagi: e.hari - n, hariIni: e.hari === n, tiket: g.KK_HARGA ? g.KK_HARGA(S, j.tiket) : j.tiket, dibeli: !!e.hadir, bisa: e.hari === n && jam >= j.jam[0] - 1 && jam < j.jam[1] - 1 && !e.hadir };
+    });
+  }
+  function faktorEventKota(S) {
+    var R = siapkan(S), n = S.hari || 0, jam = jamSekarang(S), f = 1;
+    R.eventKota.list.forEach(function (e) { var j = JENIS_EVENT[e.jenis]; if (e.kota === S.kota && e.hari === n && jam >= j.jam[0] && jam < j.jam[1]) f = Math.max(f, j.surge); });
+    return f;
+  }
+  function nontonEvent(S, id) {
+    var R = siapkan(S), e = R.eventKota.list.filter(function (x) { return x.id === id; })[0];
+    if (!e) return 'Acara tidak ditemukan.';
+    var I = infoEventKota(S).filter(function (x) { return x.id === id; })[0];
+    if (!I) return 'Acara ini bukan di kotamu.';
+    if (e.hadir) return 'Kamu sudah menonton acara ini.';
+    if (!I.hariIni) return 'Acara belum dimulai (' + I.lagi + ' hari lagi).';
+    if (!I.bisa) return 'Acara belum mulai atau sudah selesai.';
+    var by = g.KK_UANG.bayarPilihan(S, I.tiket, 'Tiket ' + e.nama, S._metodeBayar || 'dompet');
+    if (by !== true) return by;
+    e.hadir = true;
+    var d = S.diri || {};
+    d.stres = Math.max(0, (d.stres || 0) - 25); d.stamina = Math.max(0, (d.stamina || 0) - 12);
+    (S.keluarga || []).forEach(function (k) { if (k && (k.peran === 'istri' || k.peran === 'suami' || k.peran === 'pasangan') && k.bahagia != null) k.bahagia = Math.min(100, k.bahagia + 6); });
+    if (S.dunia && S.dunia.sosmed) S.dunia.sosmed.ig = (S.dunia.sosmed.ig || 0) + 25;
+    return { ok: true, menit: 180, teks: I.ikon + ' Menikmati ' + e.nama + ' (tiket ' + rp(I.tiket) + '). Stres turun jauh.' };
+  }
+  function tickEventKota(S, nBaru, kabar) {
+    var R = siapkan(S), E = R.eventKota;
+    E.list = E.list.filter(function (e) { return e.hari >= nBaru - 1; });
+    var hariIni = E.list.filter(function (e) { return e.kota === S.kota && e.hari === nBaru; })[0];
+    if (hariIni) kabar.push(JENIS_EVENT[hariIni.jenis].ikon + ' HARI INI: ' + hariIni.nama + ' di kotamu. Jalanan ramai, order ojek melonjak pada jam acara.');
+    if (!eventKotaBoleh(S, nBaru) || nBaru < E.next) return;
+    E.next = nBaru + 10 + Math.floor(Math.random() * 15);
+    var ks = Object.keys(JENIS_EVENT), jenis = ks[Math.floor(Math.random() * ks.length)], j = JENIS_EVENT[jenis];
+    var nm = jenis === 'konser' ? 'Konser musik nasional' : jenis === 'bola' ? 'Laga Liga 1 di stadion kota' : 'Festival kuliner dan bazar kota';
+    E.seq++;
+    var hari = nBaru + 4 + Math.floor(Math.random() * 8);
+    E.list.push({ id: 'ev' + E.seq, jenis: jenis, nama: nm, hari: hari, kota: S.kota, hadir: false });
+    kabar.push(j.ikon + ' Akan ada ' + nm + ' di kotamu ' + (hari - nBaru) + ' hari lagi. Siap-siap lonjakan order atau beli tiket.');
+  }
+  /* kesehatan hewan peliharaan (data hewan di S.eko.hewan) */
+  function infoHewanVet(S) {
+    var e = S.eko, n = S.hari || 0; if (!e || !Array.isArray(e.hewan)) return [];
+    var H = function (b) { return g.KK_HARGA ? g.KK_HARGA(S, b) : b; };
+    return e.hewan.map(function (h, i) { return { idx: i, nama: h.nama, ikon: h.ikon, sakit: !!h.sakit, vaksinTelat: h.vaksin != null && h.vaksin < n, biayaVaksin: H(150000), biayaObat: H(300000) }; }).filter(function (x) { return x.sakit || x.vaksinTelat; });
+  }
+  function rawatHewan(S, idx, jenis) {
+    var e = S.eko, h = e && e.hewan && e.hewan[idx]; if (!h) return 'Hewan tidak ditemukan.';
+    var H = function (b) { return g.KK_HARGA ? g.KK_HARGA(S, b) : b; };
+    var biaya = jenis === 'obat' ? H(300000) : H(150000);
+    if (jenis === 'obat' && !h.sakit) return h.nama + ' sedang sehat.';
+    if (jenis === 'vaksin' && !(h.vaksin < (S.hari || 0))) return 'Vaksin ' + h.nama + ' masih berlaku.';
+    var by = g.KK_UANG.bayarPilihan(S, biaya, (jenis === 'obat' ? 'Berobat ke dokter hewan: ' : 'Vaksin hewan: ') + h.nama, S._metodeBayar || 'dompet');
+    if (by !== true) return by;
+    if (jenis === 'obat') h.sakit = null; else h.vaksin = (S.hari || 0) + 180;
+    return { ok: true, menit: 60, teks: h.ikon + ' ' + h.nama + (jenis === 'obat' ? ' diperiksa dokter hewan dan mulai pulih (' : ' divaksin (') + rp(biaya) + ').' };
+  }
+  function tickHewan(S, nBaru, kabar) {
+    var e = S.eko; if (!e || !Array.isArray(e.hewan)) return;
+    e.hewan.forEach(function (h) {
+      if (h.sakit) {
+        if (nBaru - h.sakit >= 4 && S.diri) { S.diri.stres = Math.min(100, (S.diri.stres || 0) + 3); }
+        return;
+      }
+      var telat = h.vaksin != null && h.vaksin < nBaru;
+      if (telat && !h.ingatVaksin) { h.ingatVaksin = true; kabar.push('💉 Jadwal vaksin ' + h.nama + ' sudah lewat. Bawa ke dokter hewan agar tidak gampang sakit.'); }
+      if (!telat) h.ingatVaksin = false;
+      if (Math.random() < (telat ? 0.012 : 0.0015)) { h.sakit = nBaru; kabar.push('🐾 ' + h.nama + ' tampak lemas dan tidak mau makan. Bawa ke dokter hewan.'); }
+    });
+  }
+  /* konflik dengan pasangan */
+  var ALASAN_KONFLIK = {
+    cemburu: ['melihat kamu terlalu akrab dengan orang lain', 'curiga dengan chat di ponselmu'],
+    bertengkar: ['soal uang belanja bulanan', 'soal waktu bersama yang kurang', 'soal urusan rumah yang tidak dibagi'],
+    ngambek: ['kamu lupa janji kemarin', 'kamu terlalu sibuk narik terus']
+  };
+  function pasanganKl(S) { return (S.keluarga || []).filter(function (k) { return k && (k.peran === 'istri' || k.peran === 'suami' || k.peran === 'pasangan'); }); }
+  function infoKonflik(S) {
+    var H = function (b) { return g.KK_HARGA ? g.KK_HARGA(S, b) : b; };
+    return pasanganKl(S).filter(function (k) { return k.konflik; }).map(function (k) { return { id: k.id, nama: k.nama, jenis: k.konflik.jenis, alasan: k.konflik.alasan, sejak: k.konflik.sejak, bahagia: Math.round(k.bahagia == null ? 80 : k.bahagia), hadiah: H(200000), makan: H(350000) }; });
+  }
+  function baikan(S, id, cara) {
+    var k = pasanganKl(S).filter(function (x) { return x.id === id; })[0];
+    if (!k || !k.konflik) return 'Tidak ada masalah yang perlu didamaikan.';
+    var H = function (b) { return g.KK_HARGA ? g.KK_HARGA(S, b) : b; }, biaya = 0, peluang, menit, label;
+    if (cara === 'hadiah') { biaya = H(200000); peluang = 0.85; menit = 45; label = 'memberi hadiah kecil'; }
+    else if (cara === 'makan') { biaya = H(350000); peluang = 0.92; menit = 120; label = 'mengajak makan malam berdua'; }
+    else { peluang = 0.6; menit = 60; label = 'bicara dari hati ke hati'; }
+    if (k.konflik.jenis === 'cemburu' && cara === 'ngobrol') peluang = 0.7;
+    if (biaya) { var by = g.KK_UANG.bayarPilihan(S, biaya, 'Baikan dengan ' + k.nama + ' (' + label + ')', S._metodeBayar || 'dompet'); if (by !== true) return by; }
+    if (Math.random() < peluang) {
+      k.konflik = null; k.bahagia = Math.min(100, (k.bahagia == null ? 80 : k.bahagia) + 12);
+      if (S.diri) S.diri.stres = Math.max(0, (S.diri.stres || 0) - 10);
+      return { ok: true, menit: menit, teks: '💞 Berhasil ' + label + '. ' + k.nama + ' luluh dan kalian baikan.' };
+    }
+    k.bahagia = Math.max(0, (k.bahagia == null ? 80 : k.bahagia) - 4);
+    return { ok: true, menit: menit, teks: '😔 Sudah ' + label + ', tapi ' + k.nama + ' masih kesal. Beri waktu atau coba cara lain.' };
+  }
+  function tickKonflik(S, nBaru, kabar) {
+    var P = pasanganKl(S), banyak = P.length >= 2, stres = (S.diri && S.diri.stres) || 0;
+    P.forEach(function (k) {
+      if (k.bahagia == null) k.bahagia = 80;
+      if (k.konflik) {
+        k.bahagia = Math.max(0, k.bahagia - 1);
+        if (nBaru - k.konflik.sejak >= 6) { k.konflik = null; k.bahagia = Math.max(0, k.bahagia - 8); kabar.push('🥶 Hubungan dengan ' + k.nama + ' mendingin karena masalah tidak diselesaikan.'); }
+        return;
+      }
+      var p = 0.01 * (stres > 70 ? 2 : 1) * (banyak ? 2 : 1) * (k.bahagia < 50 ? 1.8 : 1);
+      if (Math.random() >= p) return;
+      var jenis = banyak && Math.random() < 0.6 ? 'cemburu' : (Math.random() < 0.55 ? 'bertengkar' : 'ngambek');
+      var al = ALASAN_KONFLIK[jenis], alasan = al[Math.floor(Math.random() * al.length)];
+      k.konflik = { jenis: jenis, alasan: alasan, sejak: nBaru }; k.bahagia = Math.max(0, k.bahagia - 8);
+      kabar.push((jenis === 'cemburu' ? '😤 ' : jenis === 'bertengkar' ? '💢 ' : '😒 ') + k.nama + ' ' + (jenis === 'cemburu' ? 'cemburu' : jenis === 'bertengkar' ? 'bertengkar denganmu' : 'ngambek') + ' karena ' + alasan + '. Baikan di Hobi & Acara > Driver & Acara Warga.');
+    });
+  }
+
   /* ---------- 18. Aplikasi Dating Modern (Swipe Kanan/Kiri + First Date) ---------- */
   var BIO_DATING = [
     'Suka kopi susu & jalan sore naik motor 🛵',
@@ -2134,6 +2264,9 @@
     tickElek(S, nBaru, kabar);
     tickAcara(S, nBaru, kabar);
     tickMudik(S, nBaru, kabar, tB);
+    tickEventKota(S, nBaru, kabar);
+    tickHewan(S, nBaru, kabar);
+    tickKonflik(S, nBaru, kabar);
 
     /* 4c. Pandemi, hama & DBD (P475) */
     tickPandemi(S, nBaru, kabar);
@@ -2240,7 +2373,7 @@
     LUAR_NEGERI_LIST: LUAR_NEGERI_LIST, buatPaspor: buatPaspor, tripLuarNegeri: tripLuarNegeri,
     infoEventBudaya: infoEventBudaya, faktorEventBudaya: faktorEventBudaya, lomba17Agustus: lomba17Agustus,
     DAYA_PLN: DAYA_PLN, infoDayaPln: infoDayaPln, tambahDayaPln: tambahDayaPln,
-    pasangTorenSumur: pasangTorenSumur, beliAirTangki: beliAirTangki, pasangSumurBor: pasangSumurBor, infoLingkungan: infoLingkungan, ikutKerjaBakti: ikutKerjaBakti, infoAcara: infoAcara, infoMudik: infoMudik, pesanTiketMudik: pesanTiketMudik, daftarMudikGratis: daftarMudikGratis, berangkatMudik: berangkatMudik, pulangKampung: pulangKampung, kegiatanKampung: kegiatanKampung, sedangDiKampung: sedangDiKampung, hadiriAcara: hadiriAcara, infoAcaraAnak: infoAcaraAnak, adakanAcaraAnak: adakanAcaraAnak, bayarPenggantiKb: bayarPenggantiKb, infoElek: infoElek, servisAc: servisAc, perbaikiElek: perbaikiElek, fasePandemi: fasePandemi, faktorPandemi: faktorPandemi, isolasiCovid: isolasiCovid, hargaMasker: hargaMasker, beliMasker: beliMasker, infoVaksin: infoVaksin, vaksinCovid: vaksinCovid, OBAT_HAMA: OBAT_HAMA, infoHama: infoHama, pakaiObatHama: pakaiObatHama, JADWAL_IMUN: JADWAL_IMUN, infoImun: infoImun, imunTelat: imunTelat, imunisasiAnak: imunisasiAnak, TOREN_LIST: TOREN_LIST, SUMUR_BOR: SUMUR_BOR, AIR_TANGKI: AIR_TANGKI, hargaAir: hargaAir, infoAir: infoAir, pakaiAir: pakaiAir, kosAir: kosAir,
+    pasangTorenSumur: pasangTorenSumur, beliAirTangki: beliAirTangki, pasangSumurBor: pasangSumurBor, infoLingkungan: infoLingkungan, ikutKerjaBakti: ikutKerjaBakti, infoAcara: infoAcara, infoMudik: infoMudik, infoEventKota: infoEventKota, nontonEvent: nontonEvent, infoHewanVet: infoHewanVet, rawatHewan: rawatHewan, infoKonflik: infoKonflik, baikan: baikan, pesanTiketMudik: pesanTiketMudik, daftarMudikGratis: daftarMudikGratis, berangkatMudik: berangkatMudik, pulangKampung: pulangKampung, kegiatanKampung: kegiatanKampung, sedangDiKampung: sedangDiKampung, hadiriAcara: hadiriAcara, infoAcaraAnak: infoAcaraAnak, adakanAcaraAnak: adakanAcaraAnak, bayarPenggantiKb: bayarPenggantiKb, infoElek: infoElek, servisAc: servisAc, perbaikiElek: perbaikiElek, fasePandemi: fasePandemi, faktorPandemi: faktorPandemi, isolasiCovid: isolasiCovid, hargaMasker: hargaMasker, beliMasker: beliMasker, infoVaksin: infoVaksin, vaksinCovid: vaksinCovid, OBAT_HAMA: OBAT_HAMA, infoHama: infoHama, pakaiObatHama: pakaiObatHama, JADWAL_IMUN: JADWAL_IMUN, infoImun: infoImun, imunTelat: imunTelat, imunisasiAnak: imunisasiAnak, TOREN_LIST: TOREN_LIST, SUMUR_BOR: SUMUR_BOR, AIR_TANGKI: AIR_TANGKI, hargaAir: hargaAir, infoAir: infoAir, pakaiAir: pakaiAir, kosAir: kosAir,
     daftarDating: daftarDating, infoDating: infoDating, langgananDatingPlus: langgananDatingPlus, swipeDating: swipeDating, karismaTotal: karismaTotal,
     MEWAH_LIST: MEWAH_LIST, beliMewah: beliMewah, pakaiMewah: pakaiMewah, jualMewah: jualMewah,
     infoBmi: infoBmi, catatMakan: catatMakan, olahragaJalanKaki: olahragaJalanKaki,
