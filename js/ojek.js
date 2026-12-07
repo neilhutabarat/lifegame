@@ -954,12 +954,22 @@
       return [];
     }
     var kabarBalik = o.balik ? langkahBalik(S, dMenit) : [];
+    if (!o.tawaran && waktu(S) >= o.berikut && !o.trip) {
+      /* P454: bensin/baterai habis (<3 km) → tidak ada order masuk; game mengarahkan isi BBM lalu offline otomatis */
+      var kendT = isR4(o.mode) ? g.KK_MOBIL : g.KK_MOTOR;
+      if (kendT && kendT.cukup && !kendT.cukup(S, 3)) { o.berikut = waktu(S) + jeda(S); return kabarBalik; }
+    }
     if (!o.tawaran && waktu(S) >= o.berikut) {
       /* P113: saat isi BBM tidak bisa menerima order; penumpang yang masuk diminta menunggu sampai pengisian selesai */
       if (S.aktAnim && S.aktAnim.jenis === 'spbu') {
         if (!o.tungguSpbu) o.tungguSpbu = buatTawaran(S);
         o.berikut = waktu(S) + jeda(S);
-      } else o.tawaran = buatTawaran(S);
+      } else {
+        o.tawaran = buatTawaran(S);
+        /* P454: motor dengan sisa bensin tak cukup untuk jarak order → order tidak dimunculkan (tidak bisa diambil) */
+        var xT = o.tawaran;
+        if (xT && !isR4(o.mode) && g.KK_MOTOR && g.KK_MOTOR.cukup && !g.KK_MOTOR.cukup(S, (xT.jemput || 0) + (xT.km || 0))) { o.tawaran = null; o.berikut = waktu(S) + jeda(S); }
+      }
     }
     return kabarBalik;
   }

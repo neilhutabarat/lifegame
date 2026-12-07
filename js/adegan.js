@@ -1568,6 +1568,11 @@
     madura: { ruko: true, berdiri: true, dinding: '#fef9c3', atasRuko: '#166534', papan: '#166534', garis: ['#facc15', '#16a34a'], label: 'WARUNG MADURA 24 JAM', kecil: 'MADURA', gerobak: '#e5e7eb', atasGerobak: '#16a34a', baju: '#f8fafc', penjualG: 'cowok', teksPapan: '#fde047' },
     minimarket2: { ruko: true, dinding: '#f8fafc', atasRuko: '#94a3b8', papan: '#dc2626', garis: ['#1d4ed8', '#facc15'], label: 'MINIMARKET', kecil: '24 JAM', baju: '#1d4ed8', penjualG: 'cewek', teksPapan: '#ffffff' }
   };
+  function pakaianPesta(tp, atasan) { /* P454: akad/resepsi/pengantin memakai busana pesta, bukan jaket ojol */
+    if (!tp) return tp; var c = {}; for (var k in tp) c[k] = tp[k];
+    c.atasan = atasan || 'kemeja'; c.bawahan = 'kain';
+    return c;
+  }
   function pakaianLuar(tp) { /* P421: di luar rumah karakter tidak pernah tampil hanya pakaian dalam */
     if (!tp) return tp; var c = {}; for (var k in tp) c[k] = tp[k];
     if (!c.atasan || c.atasan === 'none') c.atasan = 'driver';
@@ -9125,13 +9130,14 @@
   }
   /* P431: adegan aktivitas dirancang selebar 360 (tegak). Di layar horizontal adegan diperbesar (kamera zoom) supaya
      karakter tampil sebesar di rumah, latar penuh layar, judul & progres tetap di atas. */
+  var ZOOM_AKT_JENIS = { bengkel: 1.9, kondangan_pergi: 1.9, kunjung_teman: 2.0, karier: 2.0, rs: 2.0 }; /* P454: adegan dengan papan/hiasan tinggi tidak terpotong HUD */
   var _aktZoom = null, ZOOM_AKT = 2.6, AKT_TANPA_ZOOM = { onlyfans: 1, mandi: 1, wc: 1 }; /* P446: mandi & WC sudah adegan dekat — tidak diperbesar lagi */
   function lepasZoomAkt() { if (_aktZoom) { var z = _aktZoom; _aktZoom = null; cx.fillRect = z.fr; W = z.W; H = z.H; cx.restore(); } }
   function gambarAktivitas(s, t) {
     _modeAkt = true;
     var jnsZ = s.aktAnim && s.aktAnim.jenis;
     if (W > H && W > 560 && !AKT_TANPA_ZOOM[jnsZ]) {
-      var Wr = W, Hr = H, fr = cx.fillRect, zm = ZOOM_AKT, Wd = 360, dxA = (Wr - Wd * zm) / 2;
+      var Wr = W, Hr = H, fr = cx.fillRect, zm = ZOOM_AKT_JENIS[jnsZ] || ZOOM_AKT, Wd = 360, dxA = (Wr - Wd * zm) / 2;
       var minX = -dxA / zm, lebar = Wr / zm;
       var dyA = Hr * ({ ibadah: 0.6, motor: 0.6, antar_pelabuhan: 0.6, ojek: 0.64, gojek_pelabuhan: 0.64, taman: 0.62 }[jnsZ] || 0.74) - zm * (Hr / zm) * 0.66; /* tanah adegan diletakkan di ±74% tinggi layar */
       cx.fillStyle = '#dfe6ee'; fr.call(cx, 0, 0, Wr, Hr); /* bersihkan sisa frame sebelumnya */
@@ -9471,8 +9477,8 @@
       gambarKarakterRumah(68, yTanah + 12, 'cowok', t + 400, { skala: 0.54, baju: '#334155', label: 'Saksi 1' });
       gambarKarakterRumah(292, yTanah + 12, 'cowok', t + 800, { skala: 0.54, baju: '#334155', label: 'Saksi 2' });
       /* Pengantin Pria & Wanita duduk bersebelahan di meja Akad dengan pakaian pengantin putih bersih */
-      gambarKarakterRumah(xCwoN, yTanah + 28, 'cowok', t, { skala: 0.64, baju: '#ffffff', tampilan: s.gender === 'cowok' ? tpP : tpPasN, label: s.gender === 'cowok' ? (s.namaPemain || 'Kamu') : (A.pasanganNama || 'Suami') });
-      gambarKarakterRumah(xCwkN, yTanah + 28, 'cewek', t + 200, { skala: 0.64, baju: '#ffffff', tampilan: s.gender === 'cewek' ? tpP : tpPasN, label: s.gender === 'cewek' ? (s.namaPemain || 'Kamu') : (A.pasanganNama || 'Istri') });
+      gambarKarakterRumah(xCwoN, yTanah + 28, 'cowok', t, { skala: 0.64, baju: '#ffffff', tampilan: pakaianPesta(s.gender === 'cowok' ? tpP : tpPasN, 'kemeja'), label: s.gender === 'cowok' ? (s.namaPemain || 'Kamu') : (A.pasanganNama || 'Suami') });
+      gambarKarakterRumah(xCwkN, yTanah + 28, 'cewek', t + 200, { skala: 0.64, baju: '#ffffff', tampilan: pakaianPesta(s.gender === 'cewek' ? tpP : tpPasN, 'kemeja'), label: s.gender === 'cewek' ? (s.namaPemain || 'Kamu') : (A.pasanganNama || 'Istri') });
       /* Meja Akad Nikah + Kotak Mahar Emas & Buku Nikah */
       kotakBulat(104, yTanah + 12, 152, 16, 4, '#78350f');
       kotakBulat(168, yTanah - 2, 24, 14, 3, '#eab308'); /* kotak mahar */
@@ -9518,8 +9524,8 @@
       /* Kursi Pelaminan & Kedua Mempelai Bersanding Bahagia */
       kotakBulat(112, yTanah - 48, 136, 42, 10, '#ca8a04');
       var bajuNikahP = tierR >= 4 ? '#facc15' : tierR === 3 ? '#7c2d12' : '#ffffff';
-      gambarKarakterRumah(156, yTanah + 2, s.gender || 'cewek', t, { skala: 0.64, baju: bajuNikahP, tampilan: tpP, label: s.namaPemain || 'Kamu' });
-      gambarKarakterRumah(204, yTanah + 2, A.pasanganGender || (s.gender === 'cowok' ? 'cewek' : 'cowok'), t + 250, { skala: 0.64, baju: bajuNikahP, tampilan: tpPasR, label: A.pasanganNama || 'Pasangan' });
+      gambarKarakterRumah(156, yTanah + 2, s.gender || 'cewek', t, { skala: 0.64, baju: bajuNikahP, tampilan: pakaianPesta(tpP, 'formal'), label: s.namaPemain || 'Kamu' });
+      gambarKarakterRumah(204, yTanah + 2, A.pasanganGender || (s.gender === 'cowok' ? 'cewek' : 'cowok'), t + 250, { skala: 0.64, baju: bajuNikahP, tampilan: pakaianPesta(tpPasR, 'formal'), label: A.pasanganNama || 'Pasangan' });
       /* Tamu undangan memberi selamat di bawah panggung pelaminan */
       gambarKarakterRumah(72, yTanah + 46, 'cowok', t + 500, { skala: 0.52, baju: '#1e3a8a', label: 'Tamu' });
       gambarKarakterRumah(288, yTanah + 46, 'cewek', t + 800, { skala: 0.52, baju: '#be185d', label: 'Tamu' });
@@ -9539,15 +9545,15 @@
         cx.fillText('🏡 RUMAH ORANG TUA / MERTUA', W / 2, yTanah - 129);
         gambarKarakterRumah(86, yTanah + 22, 'cowok', t, { skala: 0.60, baju: '#7c2d12', label: 'Ayah Mertua' });
         gambarKarakterRumah(134, yTanah + 22, 'cewek', t + 300, { skala: 0.60, baju: '#047857', label: 'Ibu Mertua' });
-        gambarKarakterRumah(212, yTanah + 26, s.gender || 'cewek', t + 500, { skala: 0.62, baju: bajuP, tampilan: tpP, label: s.namaPemain || 'Kamu' });
-        gambarKarakterRumah(262, yTanah + 26, gPasPg, t + 700, { skala: 0.62, baju: '#2563eb', tampilan: tpPasPg, label: A.pasanganNama || 'Pasangan' });
+        gambarKarakterRumah(212, yTanah + 26, s.gender || 'cewek', t + 500, { skala: 0.62, baju: '#f8fafc', tampilan: pakaianPesta(tpP, 'kemeja'), label: s.namaPemain || 'Kamu' });
+        gambarKarakterRumah(262, yTanah + 26, gPasPg, t + 700, { skala: 0.62, baju: '#2563eb', tampilan: pakaianPesta(tpPasPg, 'kemeja'), label: A.pasanganNama || 'Pasangan' });
       } else if (subP === 'dinner') {
         /* Candle-Light Dinner Romantis Berdua */
         kotak(0, 0, W, yTanah, '#1e1b4b');
         kotak(0, yTanah, W, H - yTanah, '#31102f');
         for (var stD = 0; stD < 18; stD++) bulat((stD * 47) % W, 40 + (stD * 23) % 160, 1.5, '#fef08a');
-        gambarKarakterRumah(132, yTanah + 20, s.gender || 'cewek', t, { skala: 0.66, baju: bajuP, tampilan: tpP, label: s.namaPemain || 'Kamu' });
-        gambarKarakterRumah(228, yTanah + 20, gPasPg, t + 250, { skala: 0.66, baju: '#be123c', tampilan: tpPasPg, label: A.pasanganNama || 'Pasangan' });
+        gambarKarakterRumah(132, yTanah + 20, s.gender || 'cewek', t, { skala: 0.66, baju: '#f8fafc', tampilan: pakaianPesta(tpP, 'kemeja'), label: s.namaPemain || 'Kamu' });
+        gambarKarakterRumah(228, yTanah + 20, gPasPg, t + 250, { skala: 0.66, baju: '#be123c', tampilan: pakaianPesta(tpPasPg, 'kemeja'), label: A.pasanganNama || 'Pasangan' });
         kotakBulat(108, yTanah + 6, 144, 14, 4, '#fff1f2');
         kotak(178, yTanah - 14, 4, 20, '#f8fafc');
         bulat(180, yTanah - 18, 4 + Math.sin(t / 140), '#facc15');
@@ -9561,8 +9567,8 @@
         bulat(W / 2, yTanah - 84, 28, '#fef08a');
         kotak(0, yTanah - 24, W, 28, isVilla ? '#047857' : '#0284c7');
         kotak(0, yTanah, W, H - yTanah, isBali ? '#38bdf8' : isVilla ? '#78350f' : '#fde68a');
-        gambarKarakterRumah(156, yTanah + 28, s.gender || 'cewek', t, { skala: 0.66, baju: bajuP, tampilan: tpP, label: s.namaPemain || 'Kamu' });
-        gambarKarakterRumah(204, yTanah + 28, gPasPg, t + 200, { skala: 0.66, baju: '#ec4899', tampilan: tpPasPg, label: A.pasanganNama || 'Pasangan' });
+        gambarKarakterRumah(156, yTanah + 28, s.gender || 'cewek', t, { skala: 0.66, baju: '#f8fafc', tampilan: pakaianPesta(tpP, 'kemeja'), label: s.namaPemain || 'Kamu' });
+        gambarKarakterRumah(204, yTanah + 28, gPasPg, t + 200, { skala: 0.66, baju: '#ec4899', tampilan: pakaianPesta(tpPasPg, 'kemeja'), label: A.pasanganNama || 'Pasangan' });
         for (var ht = 0; ht < 6; ht++) {
           cx.font = '800 16px sans-serif'; cx.fillStyle = '#fb7185';
           cx.fillText('♥', 110 + ht * 28, yTanah - 45 - ((t / 25 + ht * 15) % 50));
@@ -9574,8 +9580,8 @@
         cx.fillStyle = grMp; cx.fillRect(0, 0, W, H);
         kotakBulat(54, yTanah - 42, 252, 96, 14, '#fff1f2');
         kotakBulat(64, yTanah - 32, 232, 78, 10, '#fecdd3');
-        gambarKarakterRumah(158, yTanah + 14, s.gender || 'cewek', t, { skala: 0.66, baju: bajuP, tampilan: tpP, label: s.namaPemain || 'Kamu' });
-        gambarKarakterRumah(202, yTanah + 14, gPasPg, t + 200, { skala: 0.66, baju: '#e11d48', tampilan: tpPasPg, label: A.pasanganNama || 'Pasangan' });
+        gambarKarakterRumah(158, yTanah + 14, s.gender || 'cewek', t, { skala: 0.66, baju: '#f8fafc', tampilan: pakaianPesta(tpP, 'kemeja'), label: s.namaPemain || 'Kamu' });
+        gambarKarakterRumah(202, yTanah + 14, gPasPg, t + 200, { skala: 0.66, baju: '#e11d48', tampilan: pakaianPesta(tpPasPg, 'kemeja'), label: A.pasanganNama || 'Pasangan' });
         for (var ht2 = 0; ht2 < 8; ht2++) {
           cx.font = '800 18px sans-serif'; cx.fillStyle = '#fda4af';
           cx.fillText(ht2 % 2 ? '♥' : '🌹', 76 + ht2 * 30, yTanah - 50 - ((t / 22 + ht2 * 14) % 65));
@@ -9635,8 +9641,8 @@
         cx.strokeStyle = 'rgba(250,204,21,.45)'; cx.lineWidth = 2;
         for (var sh = yTanah + 28; sh < H; sh += 36) { cx.beginPath(); cx.moveTo(0, sh); cx.lineTo(W, sh); cx.stroke(); }
         var gerakI = Math.sin(t / 700), ySujud = gerakI > 0.35 ? 16 : 0;
-        gambarKarakterRumah(104, yTanah + 34 + ySujud * 0.7, 'cowok', t, { skala: 0.56, baju: '#f8fafc', celana: '#1e293b', label: 'Jamaah' });
-        gambarKarakterRumah(256, yTanah + 34 + ySujud * 0.7, 'cowok', t + 300, { skala: 0.56, baju: '#e2e8f0', celana: '#334155', label: 'Jamaah' });
+        gambarKarakterRumah(104, yTanah + 34 + ySujud * 0.7, s.gender === 'cewek' ? 'cewek' : 'cowok', t, { /* P454: shaf terpisah — jamaah sejenis kelamin dengan pemain */ skala: 0.56, baju: '#f8fafc', celana: '#1e293b', label: 'Jamaah' });
+        gambarKarakterRumah(256, yTanah + 34 + ySujud * 0.7, s.gender === 'cewek' ? 'cewek' : 'cowok', t + 300, { skala: 0.56, baju: '#e2e8f0', celana: '#334155', label: 'Jamaah' });
         gambarKarakterRumah(W / 2, yTanah + 56 + ySujud, s.gender || 'cewek', t, { skala: 0.64, baju: '#ffffff', tampilan: tpP, label: s.namaPemain || 'Kamu' });
       }
       var grI = cx.createRadialGradient(W / 2, 120, 10, W / 2, 260, 220);
@@ -9644,9 +9650,11 @@
       cx.fillStyle = grI; cx.fillRect(0, 0, W, H);
     } else if (A.jenis === 'bengkel') {
       /* Bengkel Resmi / Perawatan Kendaraan + Mekanik bekerja */
-      kotak(0, 0, W, yTanah, '#e2e8f0'); kotak(0, 0, W, 62, '#1e3a8a');
-      cx.font = '800 13px "Baloo 2", sans-serif'; cx.fillStyle = '#fff'; cx.textAlign = 'center';
-      cx.fillText('🔧 BENGKEL & SERVIS KENDARAAN', W / 2, 42);
+      kotak(0, 0, W, yTanah, '#e2e8f0');
+      /* P454: papan nama bengkel di dinding (tidak tertutup HUD/rak) */
+      kotakBulat(150, yTanah - 112, 160, 26, 6, '#1e3a8a');
+      cx.font = '800 10px "Baloo 2", sans-serif'; cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillText('🔧 BENGKEL & SERVIS', 230, yTanah - 99);
       kotak(0, yTanah, W, H - yTanah, '#64748b');
       /* Rak perkakas & oli */
       kotakBulat(24, yTanah - 140, 86, 110, 4, '#334155');

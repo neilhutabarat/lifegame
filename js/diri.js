@@ -1063,7 +1063,14 @@
     var turunStamina = TURUN.stamina * (kerja ? 1.5 : 1) * (efekRokok ? 0.65 : 1) + (kerja && (d.hb || 0) >= 95 ? 2.2 : 0) + (d.kenyang < 5 ? 8 : 0) + (d.minum < 5 ? 10 : 0) + (d.sakit ? (d.sakit.berat ? 5 : 2.5) : 0) + (d.kesehatan < 50 ? 2 : 0);
     if (d.posisi === 'kos' && !kerja) {
       var efR = efekRumah(S);
-      turunStamina = -(6 + Math.min(22, efR.bonusIstirahat));
+      /* P454: santai di rumah hanya memulihkan stamina bila belum terlalu lama melek; tanpa tidur >16 jam stamina tetap turun (wajib tidur) */
+      var nowAbs = S.hari * 1440 + Math.floor(S.menit || 0);
+      var rwT = d.riwayatTidur || [], akhirT = rwT.length ? rwT[rwT.length - 1].akhir : null;
+      if (akhirT == null) { if (d._melekSejak == null) d._melekSejak = nowAbs; akhirT = d._melekSejak; }
+      var jamMelek = Math.max(0, (nowAbs - akhirT) / 60);
+      if (jamMelek < 16) turunStamina = -(6 + Math.min(22, efR.bonusIstirahat));
+      else if (jamMelek < 24) turunStamina = TURUN.stamina * 0.5;
+      else turunStamina = TURUN.stamina * 1.2;
     }
     d.stamina = batasS(S, d.stamina - turunStamina * j);
     /* peluang sakit akibat aktivitas berlebihan, telat makan, atau cuaca hujan */

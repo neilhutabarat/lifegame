@@ -1319,7 +1319,15 @@
     S._stalkerCekHari = S.hari || 0;
     if (!paksa && Math.random() > 0.30) return null;
 
-    var sk = SKENARIO_PENGUNTIT[Math.floor(Math.random() * SKENARIO_PENGUNTIT.length)];
+    /* P454: jenis penguntit sesuai sumber popularitas (tanpa TikTok/OnlyFans/IG tidak ada fans fanatik dari aplikasi itu) */
+    var calonSk = SKENARIO_PENGUNTIT.filter(function (x) {
+      if (/TikTok/.test(x.gaya)) return fTikTok >= 150;
+      if (/OnlyFans/.test(x.gaya)) return fOf >= 5;
+      if (/Sosmed/.test(x.gaya)) return fIg >= 200 || fTikTok >= 150;
+      return true;
+    });
+    if (!calonSk.length) calonSk = SKENARIO_PENGUNTIT.filter(function (x) { return /Parkiran|Kafe/.test(x.gaya); });
+    var sk = calonSk[Math.floor(Math.random() * calonSk.length)];
     var nm = NAMA_COWOK_GODA[Math.floor(Math.random() * NAMA_COWOK_GODA.length)];
     if (S.bodyguard && S.bodyguard.aktif) {
       if (S.eko) S.eko.reputasi = Math.min(100, (S.eko.reputasi || 65) + 1);
