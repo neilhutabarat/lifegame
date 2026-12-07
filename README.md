@@ -290,3 +290,4 @@ P328. Lengan pengendara lurus ke stang, wajah asli karakter (bukan wajah profil 
 P329. Lengan pengendara lurus penuh (tanpa siku), wajah asli karakter utuh tanpa dipepatkan.
 P330. Motor sport: bungkuk dikurangi, bokong cewek tidak berlebihan; badan cowok semua karakter dibuat lebih manusiawi (bahu-pinggang-pinggul).
 P331. Bentuk tubuh dirapikan di fungsi karakter bersama (rumah, pangkalan, NPC): kaos cewek berpinggang, kaki cowok berlekuk paha-betis.
+P332. Adegan HB (romantis, cewek di atas, duduk berpelukan): badan memakai siluet samping bersama yang sama dengan pengendara di pangkalan (dada, pinggang, bokong).

@@ -4678,6 +4678,24 @@
     cx.fillStyle = kl;
     gambarIsiFn();
   }
+  /* badan samping bersama (sama dengan bentuk pengendara di pangkalan): dada di depan, pinggang ramping, bokong di belakang; cowok tegap datar. fs = sisi depan (+1/-1 terhadap normal kiri sumbu pinggul->bahu) */
+  function _hbBadanSamping(hx, hy, sx, sy, kl, cewek, fs, skala) {
+    var dx = sx - hx, dy = sy - hy, L = Math.sqrt(dx * dx + dy * dy) || 1, tx = dx / L, ty = dy / L, nx = -ty * fs, ny = tx * fs, K = skala || 1;
+    function gs(t, c, w) { var d = (t - c) / w; return Math.exp(-d * d); }
+    function dpn(t) { return K * (cewek ? 3.2 + 3.8 * gs(t, 0.66, 0.2) + 1.2 * gs(t, 0.02, 0.2) + 0.6 * t : 4.4 + 0.9 * gs(t, 0.72, 0.2)); }
+    function blk(t) { return K * (cewek ? 3.2 + 3.6 * gs(t, 0.02, 0.2) + 1.0 * gs(t, 0.82, 0.2) : 4.8 + 0.5 * gs(t, 0.8, 0.2)); }
+    var n = 24, k, t, a = [], b = [];
+    for (k = 0; k <= n; k++) {
+      t = -0.12 + 1.12 * k / n;
+      a.push([hx + tx * t * L - nx * blk(t), hy + ty * t * L - ny * blk(t)]);
+      b.push([hx + tx * t * L + nx * dpn(t), hy + ty * t * L + ny * dpn(t)]);
+    }
+    cx.beginPath(); cx.moveTo(a[0][0], a[0][1]);
+    for (k = 1; k <= n; k++) cx.lineTo(a[k][0], a[k][1]);
+    for (k = n; k >= 0; k--) cx.lineTo(b[k][0], b[k][1]);
+    cx.closePath(); cx.fillStyle = kl; cx.fill();
+    cx.strokeStyle = HB_GARIS; cx.lineWidth = 0.9; cx.stroke();
+  }
   function _hbEks(t, fase) {
     var s1 = Math.sin(t / 680 + (fase || 0));
     return {
@@ -4717,24 +4735,9 @@
       var xAD = xD + 18, yBahuD = yD - 30 + gerakP * 0.15, yPingD = yD - 5 + gerakP;
       _hbTubuhDanKaki(klAtas, function () {
         _hbKurva(xAD, yPingD, xAD - 11, yD - 3, xAD + 9, yD + 4, HB_GARIS, 7.2);
-        cx.beginPath();
-        cx.moveTo(xAD - 6, yBahuD);
-        cx.quadraticCurveTo(xAD - 13, yBahuD + 7, xAD - 7, yBahuD + 13); /* tonjolan dada */
-        cx.quadraticCurveTo(xAD - 6, yPingD - 2, xAD - 8, yPingD + 3);
-        cx.lineTo(xAD + 10, yPingD + 3);
-        cx.quadraticCurveTo(xAD + 13, yPingD - 4, xAD + 7, (yBahuD + yPingD) * 0.5); /* lekuk pantat */
-        cx.lineTo(xAD + 7, yBahuD);
-        cx.closePath(); cx.stroke();
       }, function () {
         _hbKurva(xAD, yPingD, xAD - 11, yD - 3, xAD + 9, yD + 4, klAtas, 6.4);
-        cx.beginPath();
-        cx.moveTo(xAD - 6, yBahuD);
-        cx.quadraticCurveTo(xAD - 13, yBahuD + 7, xAD - 7, yBahuD + 13);
-        cx.quadraticCurveTo(xAD - 6, yPingD - 2, xAD - 8, yPingD + 3);
-        cx.lineTo(xAD + 10, yPingD + 3);
-        cx.quadraticCurveTo(xAD + 13, yPingD - 4, xAD + 7, (yBahuD + yPingD) * 0.5);
-        cx.lineTo(xAD + 7, yBahuD);
-        cx.closePath(); cx.fill();
+        _hbBadanSamping(xAD + 1, yPingD, xAD, yBahuD, klAtas, pAtas.gender !== 'cowok', -1, 1.15);
         _hbKapsul(xAD, yBahuD + 1, xAD, yBahuD - 7, klAtas, 6.4);
       });
       gambarKepalaPotret(xAD, yBahuD - 11, 10.8, pAtas.gender, pAtas.tp, Object.assign({ rot: -0.18, usia: pAtas.usia }, eA));
@@ -4930,25 +4933,10 @@
       _hbTubuhDanKaki(klAtas, function () {
         _hbKurva(cxA - 2, yPinggulCwk, cxA - 17, yKas - 5, cxA - 13, yKas + 4, HB_GARIS, 7.2);
         _hbKapsul(cxA - 13, yKas + 4, cxA + 9, yKas + 6, HB_GARIS, 6.6);
-        cx.beginPath();
-        cx.moveTo(cxA - 6, yBahuCwk);
-        cx.quadraticCurveTo(cxA - 14, yBahuCwk + 7, cxA - 7, yBahuCwk + 13); /* tonjolan dada */
-        cx.lineTo(cxA - 8, yPinggulCwk + 3);
-        cx.lineTo(cxA + 10, yPinggulCwk + 3);
-        cx.quadraticCurveTo(cxA + 14, yPinggulCwk - 4, cxA + 7, (yBahuCwk + yPinggulCwk) * 0.5); /* pantat bulat */
-        cx.lineTo(cxA + 7, yBahuCwk);
-        cx.closePath(); cx.stroke();
       }, function () {
         _hbKurva(cxA - 2, yPinggulCwk, cxA - 17, yKas - 5, cxA - 13, yKas + 4, klAtas, 6.4);
         _hbKapsul(cxA - 13, yKas + 4, cxA + 9, yKas + 6, klAtas, 5.8);
-        cx.beginPath();
-        cx.moveTo(cxA - 6, yBahuCwk);
-        cx.quadraticCurveTo(cxA - 14, yBahuCwk + 7, cxA - 7, yBahuCwk + 13);
-        cx.lineTo(cxA - 8, yPinggulCwk + 3);
-        cx.lineTo(cxA + 10, yPinggulCwk + 3);
-        cx.quadraticCurveTo(cxA + 14, yPinggulCwk - 4, cxA + 7, (yBahuCwk + yPinggulCwk) * 0.5);
-        cx.lineTo(cxA + 7, yBahuCwk);
-        cx.closePath(); cx.fill();
+        _hbBadanSamping(cxA + 1, yPinggulCwk, cxA, yBahuCwk, klAtas, pAtas.gender !== 'cowok', -1, 1.15);
         _hbKapsul(cxA, yBahuCwk + 1, xKasur + 66, yBahuCwk - 7, klAtas, 6.4);
       });
       gambarKepalaPotret(cxA, yBahuCwk - 11, 10.8, pAtas.gender, pAtas.tp, Object.assign({ rot: 0.14, usia: pAtas.usia }, eA));
@@ -4960,31 +4948,10 @@
       _hbTubuhDanKaki(klBawah, function () {
         _hbKurva(xKasur + 78, yKas - 2, xKasur + 94, yKas - 13, xKasur + 112, yKas + 2, HB_GARIS, 6.8);
         _hbKurva(xKasur + 80, yKas + 3, xKasur + 96, yKas + 8, xKasur + 115, yKas + 7, HB_GARIS, 6.8);
-        cx.beginPath();
-        cx.moveTo(xKasur + 22, yKas + 8);
-        if (cwkBawah) {
-          cx.quadraticCurveTo(xKasur + 36, yKas - 13, xKasur + 48, yKas - 5); /* tonjolan dada */
-          cx.quadraticCurveTo(xKasur + 56, yKas - 2, xKasur + 68, yKas - 11); /* lekuk pantat/pinggul */
-          cx.quadraticCurveTo(xKasur + 78, yKas - 10, xKasur + 84, yKas + 1);
-        } else {
-          cx.quadraticCurveTo(xKasur + 50, yKas - 9, xKasur + 84, yKas - 2);
-        }
-        cx.lineTo(xKasur + 84, yKas + 8); cx.lineTo(xKasur + 22, yKas + 8);
-        cx.closePath(); cx.stroke();
       }, function () {
         _hbKurva(xKasur + 78, yKas - 2, xKasur + 94, yKas - 13, xKasur + 112, yKas + 2, klBawah, 6.0);
         _hbKurva(xKasur + 80, yKas + 3, xKasur + 96, yKas + 8, xKasur + 115, yKas + 7, klBawah, 6.0);
-        cx.beginPath();
-        cx.moveTo(xKasur + 22, yKas + 8);
-        if (cwkBawah) {
-          cx.quadraticCurveTo(xKasur + 36, yKas - 13, xKasur + 48, yKas - 5);
-          cx.quadraticCurveTo(xKasur + 56, yKas - 2, xKasur + 68, yKas - 11);
-          cx.quadraticCurveTo(xKasur + 78, yKas - 10, xKasur + 84, yKas + 1);
-        } else {
-          cx.quadraticCurveTo(xKasur + 50, yKas - 9, xKasur + 84, yKas - 2);
-        }
-        cx.lineTo(xKasur + 84, yKas + 8); cx.lineTo(xKasur + 22, yKas + 8);
-        cx.closePath(); cx.fill();
+        _hbBadanSamping(xKasur + 80, yKas + 1, xKasur + 26, yKas + 1, klBawah, cwkBawah, 1, 1.05);
         _hbKapsul(xKasur + 25, yKas + 1, xKasur + 23, yBantal - 3, klBawah, 6.6);
       });
       gambarKepalaPotret(xKasur + 23, yBantal - 5, 11.0, pBawah.gender, pBawah.tp, Object.assign({ rot: -0.20, usia: pBawah.usia }, eB));
