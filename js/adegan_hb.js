@@ -76,6 +76,7 @@
     cx.beginPath(); cx.ellipse(xAsal - w * 0.15, kilauY, Math.max(0.45, w * 0.28), Math.max(1.2, h * 0.14), 0, 0, Math.PI * 2); cx.fill();
     cx.restore();
   }
+  function _hbKapsulMasuk(cx, x0, y0, x1, y1, kl, klTujuan, tebal) {
     /* Batang kapsul masuk ke dalam celah portal tubuh secara detil + visual kondom/urat + kilau lendir */
     var dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1;
     var ux = dx / L, uy = dy / L, nx = -uy, ny = ux, ang = Math.atan2(uy, ux);
