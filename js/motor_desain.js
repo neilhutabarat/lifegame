@@ -781,16 +781,18 @@
   function ambilSpriteMotor(sp, id, w, putar, opt) {
     var rotStep = opt.jalan ? (((Math.floor(putar * 2.2) % 6) + 6) % 6) : 0;
     var lvKotor = Math.max(0, Math.min(10, Math.floor((opt.kotor || 0) / 10)));
-    var key = id + '|' + w + '|' + rotStep + '|' + lvKotor + '|' + (lvKotor ? (opt.jenisKotor || '') : '');
+    var qS = Math.min(2, Math.max(1, (window.KK_ADEGAN && window.KK_ADEGAN.skalaPiksel ? window.KK_ADEGAN.skalaPiksel() : 1)));
+    qS = Math.round(qS * 2) / 2;
+    var key = id + '|' + w + '|' + rotStep + '|' + lvKotor + '|' + (lvKotor ? (opt.jenisKotor || '') : '') + '|' + qS;
     if (_motorSpriteCache[key]) return _motorSpriteCache[key];
     if (typeof document === 'undefined' || !document.createElement) return null;
     var cvS = document.createElement('canvas');
-    cvS.width = 240; cvS.height = 150;
+    cvS.width = Math.round(240 * qS); cvS.height = Math.round(150 * qS);
     var gS = cvS.getContext('2d');
     if (!gS) return null;
     var ang = rotStep * (Math.PI * 2 / 6);
     gS.save();
-    gS.scale(1.4, 1.4);
+    gS.scale(1.4 * qS, 1.4 * qS);
     gS.translate(10, 10);
     var ops = rakitMotor(sp, w, ang);
     lukisCanvas(gS, ops);

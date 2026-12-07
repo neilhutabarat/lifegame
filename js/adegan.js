@@ -156,7 +156,12 @@
     var r = cv.getBoundingClientRect();
     var cw = cv.clientWidth || r.width;
     var ch = cv.clientHeight || r.height;
-    dpr = (cw > ch) ? 0.85 : Math.min(window.devicePixelRatio || 1, 1.25);
+    /* P410: resolusi tajam — ikut dpr layar (maks 2) namun dibatasi total piksel agar tetap ringan */
+    var dprPerangkat = window.devicePixelRatio || 1;
+    dpr = Math.min(dprPerangkat, 2);
+    var batasPx = 1300000, luas = Math.max(1, cw * ch);
+    if (luas * dpr * dpr > batasPx) dpr = Math.max(1, Math.sqrt(batasPx / luas));
+    dpr = Math.min(dpr, Math.max(1, dprPerangkat));
     cv.width = Math.max(1, Math.round(cw * dpr)); cv.height = Math.max(1, Math.round(ch * dpr));
     if (cv.width > cv.height && cv.height > 0) {
       H = 480;
@@ -477,11 +482,12 @@
   var cacheRukoCv = null, cacheRukoKey = '';
   function gambarRuko(m, dasar) {
     var gp = gelap(m);
-    var keyR = Math.round(W) + '|' + Math.round(dasar) + '|' + Math.round(gp * 12) + '|' + ruko.length;
+    var rsR = Math.min(2.5, Math.max(1, skalaKanvas().f));
+    var keyR = Math.round(W) + '|' + Math.round(dasar) + '|' + Math.round(gp * 12) + '|' + ruko.length + '|' + rsR.toFixed(2);
     if (typeof document !== 'undefined' && document.createElement) {
       if (!cacheRukoCv) cacheRukoCv = document.createElement('canvas');
-      var hR = Math.max(1, Math.ceil(dasar + 6));
-      var wR = Math.max(1, Math.ceil(W + 4));
+      var hR = Math.max(1, Math.ceil((dasar + 6) * rsR));
+      var wR = Math.max(1, Math.ceil((W + 4) * rsR));
       if (cacheRukoKey !== keyR || cacheRukoCv.width !== wR || cacheRukoCv.height !== hR) {
         cacheRukoCv.width = wR; cacheRukoCv.height = hR;
         var rCtx = cacheRukoCv.getContext('2d');
@@ -490,12 +496,14 @@
           try {
             cx = rCtx;
             cx.clearRect(0, 0, wR, hR);
+            cx.setTransform(rsR, 0, 0, rsR, 0, 0);
             gambarRukoIsi(gp, dasar);
+            cx.setTransform(1, 0, 0, 1, 0, 0);
             cacheRukoKey = keyR;
           } finally { cx = cxAsli; }
         }
       }
-      if (cacheRukoKey === keyR) { cx.drawImage(cacheRukoCv, 0, 0); return; }
+      if (cacheRukoKey === keyR) { cx.drawImage(cacheRukoCv, 0, 0, wR / rsR, hR / rsR); return; }
     }
     gambarRukoIsi(gp, dasar);
   }
@@ -10207,5 +10215,5 @@
   }
 
   function racikSaja() { anim.pantulBarista = 1; }
-  g.KK_ADEGAN = { init: init, gambar: gambar, ketuk: ketuk, ukur: ukur, gelap: gelap, racikSaja: racikSaja, pilihChar: pilihKunciChar, svgMobil: svgMobil, svgMotor: svgMotor, gambarKarakterPreview: gambarKarakterPreview, renderPotretDataUrl: renderPotretDataUrl, clearPotretCache: clearPotretCache, tampilanDariNama: tampilanDariNama, gambarKepalaMini: gambarKepalaMini };
+  g.KK_ADEGAN = { init: init, gambar: gambar, ketuk: ketuk, ukur: ukur, gelap: gelap, racikSaja: racikSaja, pilihChar: pilihKunciChar, svgMobil: svgMobil, svgMotor: svgMotor, gambarKarakterPreview: gambarKarakterPreview, renderPotretDataUrl: renderPotretDataUrl, clearPotretCache: clearPotretCache, tampilanDariNama: tampilanDariNama, gambarKepalaMini: gambarKepalaMini, skalaPiksel: function () { return cv ? skalaKanvas().f : 1; } };
 })(window);
