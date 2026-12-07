@@ -339,3 +339,29 @@ body { background: #0f1d24; }
 #hud[data-event="agustus"] { --hiasan-c: #dc2626; --hiasan-d: rgba(220,38,38,.2); }
 #hud[data-event] .kartu-hud.jam::after { left: auto !important; right: 8px; }
 #hud[data-event] .kartu-hud.tanggal::before { left: auto !important; right: 40px; }
+/* P316b: panel ojek ramping tanpa tumpang tindih; kartu HUD event terbaca di malam hari */
+#app.mode-landscape #bawah .ojek-panel .ojek-kartu > b { flex: 0 0 auto !important; display: block; margin: 0 !important; }
+#app.mode-landscape #bawah .ojek-panel .ojek-kartu > small { flex: 1 1 0 !important; min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; margin: 0 !important; display: block; }
+#app.mode-landscape #bawah .ojek-panel .ojek-kartu > small * { display: inline !important; position: static !important; }
+#app.mode-landscape #bawah .ojek-panel .ojek-tombol { flex: 0 0 auto !important; display: flex !important; flex-wrap: nowrap !important; gap: 4px !important; margin: 0 !important; }
+#app.mode-landscape #bawah .ojek-panel .ojek-tombol .chip-tombol { flex: 0 0 auto !important; padding: 3px 9px !important; min-height: 26px !important; font-size: 11px !important; }
+#hud[data-event] .kartu-hud { background-color: rgba(255, 255, 255, .95) !important; color: #1d2b33 !important; }
+#hud[data-event] .kartu-hud * { color: inherit; }
+#hud[data-event] .kartu-hud b, #hud[data-event] .kartu-hud span, #hud[data-event] .kartu-hud small { color: #1d2b33 !important; }
+#hud[data-event] .kartu-hud.tanggal { padding-right: 34px !important; }
+#hud[data-event] .kartu-hud.jam { padding-right: 32px !important; }
+#hud[data-event] .kartu-hud.uang { padding-right: 34px !important; }
+#hud[data-event] .kartu-hud.tanggal::after, #hud[data-event] .kartu-hud.jam::after, #hud[data-event] .kartu-hud.uang::after { right: 6px !important; left: auto !important; top: 3px !important; font-size: 22px !important; }
+#hud[data-event] .kartu-hud.tanggal::before { display: none !important; }
+/* P316b: tombol Sholat/Kerja/Cepat di baris sendiri, tidak menimpa panel */
+#app.mode-landscape #bawah > .ojek-panel:not([hidden]),
+#app.mode-landscape #bawah > .travel-panel:not([hidden]),
+#app.mode-landscape #bawah > .transit-panel:not([hidden]),
+#app.mode-landscape #bawah > .kos-aksi:not([hidden]) { grid-row: 2 !important; }
+#app.mode-landscape #bawah > #b-aksi:not([hidden]),
+#app.mode-landscape #bawah > #h-diri:not([hidden]),
+#app.mode-landscape #bawah > .baris { grid-row: 3 !important; }
+#app.mode-landscape #hud[data-event] .kartu-hud.uang { gap: 7px !important; padding: 4px 28px 4px 8px !important; }
+#app.mode-landscape #hud[data-event] .kartu-hud.uang b { font-size: 12.5px !important; }
+#app.mode-landscape #hud[data-event] .kartu-hud.tanggal { padding-right: 34px !important; }
+#app.mode-landscape #hud[data-event] .kartu-hud.jam { padding-right: 32px !important; }
