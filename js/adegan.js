@@ -6226,16 +6226,19 @@
     return { x: ax + ux * a - sisi * uy * h, y: ay + uy * a + sisi * ux * h, ex: ax + ux * ujung, ey: ay + uy * ujung };
   }
   function pengendaraAnatomi(P, colTop, colBot, skinM, helm, gender, tp, hp, lenganPanjang) {
-    var gy = P.gaya, hipF = gy === 'sport' ? 1 : gy === 'trail' ? 0.6 : gy === 'klasik' ? 0.66 : 0.82;
-    var hx = gy === 'sport' ? P.seatMaxX - 3.2 : P.seatMinX + (P.seatMaxX - P.seatMinX) * hipF;
-    var hy = P.seatY - 2.4, LT = 16, lean = gy === 'sport' ? 0.95 : gy === 'maxi' ? 0.34 : gy === 'trail' ? 0.2 : gy === 'klasik' ? 0.22 : 0.3;
-    var gxx = P.gripX, gyy = P.gripY, Sx, Sy;
-    for (var it = 0; it < 14; it++) {
-      Sx = hx + Math.sin(lean) * LT; Sy = hy - Math.cos(lean) * LT;
-      if (Math.sqrt((gxx - Sx) * (gxx - Sx) + (gyy - Sy) * (gyy - Sy)) <= 17.4 || lean > 1.25) break;
-      lean += 0.05;
+    var gy = P.gaya, sport = gy === 'sport';
+    var hx = sport ? P.seatMaxX - 3.2 : (gy === 'skutik' || gy === 'maxi') ? P.seatMaxX - 2.4 : P.seatMinX + (P.seatMaxX - P.seatMinX) * (gy === 'trail' ? 0.6 : 0.7);
+    var hy = P.seatY - 2.4, LT = 16, LA = 17.8, gxx = P.gripX - (sport ? 0 : 2.5), gyy = P.gripY, Sx, Sy, lean, jarak;
+    function hitungS(l) { Sx = hx + Math.sin(l) * LT; Sy = hy - Math.cos(l) * LT; return Math.sqrt((gxx - Sx) * (gxx - Sx) + (gyy - Sy) * (gyy - Sy)); }
+    if (sport) {
+      /* membungkuk: lengan hampir lurus ke stang rendah (tidak bertumpu siku) */
+      for (lean = 1.1; lean > 0.6; lean -= 0.04) { jarak = hitungS(lean); if (jarak >= LA * 0.93) break; }
+    } else {
+      /* matik/klasik/trail: punggung tegak, hanya condong seperlunya agar tangan sampai */
+      var capL = gy === 'skutik' || gy === 'maxi' ? 0.14 : 0.2;
+      for (lean = 0.05; lean < capL; lean += 0.03) { jarak = hitungS(lean); if (jarak <= LA * 1.08) break; }
     }
-    Sx = hx + Math.sin(lean) * LT; Sy = hy - Math.cos(lean) * LT;
+    hitungS(lean);
     var fx = P.footX != null ? P.footX : hx + (gy === 'sport' ? 5 : 7), fy = P.footY != null ? P.footY : -11.5;
     cx.save(); cx.lineCap = 'round'; cx.lineJoin = 'round';
     /* kaki sisi jauh (lebih gelap) */
@@ -6243,8 +6246,17 @@
     cx.strokeStyle = 'rgba(15,23,42,.55)'; cx.lineWidth = 4.6;
     cx.beginPath(); cx.moveTo(hx - 1, hy); cx.lineTo(kJ.x - 1, kJ.y); cx.lineTo(kJ.ex - 1.8, kJ.ey); cx.stroke();
     /* punggung & dada */
-    cx.strokeStyle = colTop; cx.lineWidth = 9.6;
-    cx.beginPath(); cx.moveTo(hx, hy); cx.lineTo(Sx, Sy); cx.stroke();
+    var nxx = Math.cos(lean), nyy = Math.sin(lean);
+    cx.fillStyle = colTop; cx.strokeStyle = colTop; cx.lineWidth = 2.2;
+    cx.beginPath();
+    cx.moveTo(hx - nxx * 4.8, hy - nyy * 4.8);
+    cx.quadraticCurveTo((hx + Sx) / 2 - nxx * 5.4, (hy + Sy) / 2 - nyy * 5.4, Sx - nxx * 3.9, Sy - nyy * 3.9);
+    cx.lineTo(Sx + nxx * 3.9, Sy + nyy * 3.9);
+    cx.quadraticCurveTo((hx + Sx) / 2 + nxx * 5.0, (hy + Sy) / 2 + nyy * 5.0, hx + nxx * 4.4, hy + nyy * 4.4);
+    cx.closePath(); cx.fill(); cx.stroke();
+    cx.beginPath(); cx.arc(Sx, Sy + 0.6, 4.3, 0, Math.PI * 2); cx.fill();
+    cx.strokeStyle = skinM; cx.lineWidth = 3.2; cx.beginPath(); cx.moveTo(Sx, Sy); cx.lineTo(Sx + Math.sin(lean) * 2.4, Sy - Math.cos(lean) * 2.4); cx.stroke();
+    cx.fillStyle = colBot; cx.beginPath(); cx.ellipse(hx - 0.4, hy + 0.9, 5.3, 4.6, lean * 0.4, 0, Math.PI * 2); cx.fill();
     /* kaki sisi dekat: paha menjepit tangki/jok, betis ke pijakan */
     var kD = ikSendi(hx, hy, fx, fy, 13.5, 13.5, -1);
     cx.strokeStyle = colBot; cx.lineWidth = 5.6;
@@ -6269,7 +6281,7 @@
     cx.restore();
     /* lengan ke stang: bahu -> siku -> tangan di grip */
     var bx0 = Sx - Math.cos(lean) * 0.6, by0 = Sy + Math.sin(lean) * 0.6 + 0.8;
-    var sk = ikSendi(bx0, by0, gxx, gyy, 9.2, 8.6, 1);
+    var sk = ikSendi(bx0, by0, gxx, gyy, 9.2, 8.6, sport ? -1 : 1);
     cx.strokeStyle = colTop; cx.lineWidth = 3.8;
     cx.beginPath(); cx.moveTo(bx0, by0); cx.lineTo(sk.x, sk.y); cx.stroke();
     cx.strokeStyle = lenganPanjang ? colTop : skinM; cx.lineWidth = 3.3;
