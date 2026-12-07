@@ -297,3 +297,4 @@ P335. HB: badan, kaki, dan lengan menyatu tanpa garis pembatas; kaki mengecil pa
 P336. HB berbaring: garis tepi tegas antar dua tubuh (tidak lagi menyatu seperti lumer), selimut tidak tembus pandang.
 P337. Bokong cewek membulat (ujung badan bulat, bukan lancip) di HB dan pengendara; bahu bulat menyambung kepala-badan di HB.
 P338. Rumah layar lebar: isi ruangan di tengah (tidak menumpuk di pojok kiri), karakter rumah diperbesar 1.3x, area tap ikut membesar dan bergeser.
+P339. HB: romantis (kaki cewek naik, cowok di ujung pinggang), cewek di atas (pantat utuh, jongkok di perut cowok), duduk berpelukan (badan menempel); ujung bokong lebih bulat.
