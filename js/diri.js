@@ -824,6 +824,11 @@
     S.hp.kuotaUtangGb = 0;
     return 'Kuota internet & pulsa habis! Isi kuota/pulsa di aplikasi Gadget & Kuota atau pasang WiFi.';
   }
+  /* P485: kepemilikan murni (rusak tetap milik) untuk beli/jual/lepas barang */
+  function milik(S, id) {
+    if (id === 'tv') return !!(S.rumah.barang.tv || S.rumah.barang.tv55);
+    return !!S.rumah.barang[id];
+  }
   function punya(S, id) {
     var rk = S.real && S.real.elek && S.real.elek.rusak; /* P477: perabot elektronik rusak = tidak berfungsi sampai diperbaiki */
     if (id === 'tv') return !!((S.rumah.barang.tv && !(rk && rk.tv)) || (S.rumah.barang.tv55 && !(rk && rk.tv55)));
@@ -1723,7 +1728,7 @@
   function beliBarang(S, id, caraBayar, toko) {
     var b = barang(id); if (!b) return 'Barang tidak dikenal.';
     if (id === 'ps5' || id === 'ps5disc') return beliKonsol(S, id, caraBayar);
-    if (punya(S, id) && !b.banyak) return 'Sudah punya ' + b.nama + '.';
+    if (milik(S, id) && !b.banyak) return 'Sudah punya ' + b.nama + '.';
     if (b.rumah && !muatBarangRumah(S)) return b.nama + ' tidak muat di kamar kos ini. Pindah ke kontrakan, apartemen besar, atau beli rumah sendiri.';
     if (b.butuh && !punya(S, b.butuh)) return b.nama + ' butuh ' + barang(b.butuh).nama + ' dulu.';
     var namaToko = toko === 'shopee' ? 'Shopee' : 'Tokopedia';
@@ -1742,7 +1747,7 @@
   }
   function nilaiJualBarang(S, id) {
     if (id === 'ps5' || id === 'ps5disc') return nilaiJualKonsol(S, id);
-    var b = barang(id); if (!b || !punya(S, id)) return 0;
+    var b = barang(id); if (!b || !milik(S, id)) return 0;
     var info = (S.rumah.infoBarang && S.rumah.infoBarang[id]) || { dibeli: S.hari, pakai: 0, hargaBeli: b.harga };
     var J = N.jualBarang || { awal: 0.75, awalBekas: 0.85, perTahun: 0.12, perPakai: 0.0015, min: 0.2 };
     var tahun = Math.max(0, S.hari - (info.dibeli == null ? S.hari : info.dibeli)) / 365;
@@ -1752,7 +1757,7 @@
   }
   function jualBarang(S, id) {
     if (id === 'ps5' || id === 'ps5disc') return jualKonsol(S, id);
-    var b = barang(id); if (!b || !punya(S, id)) return 'Belum punya barang ini.';
+    var b = barang(id); if (!b || !milik(S, id)) return 'Belum punya barang ini.';
     if ((id === 'tv' || id === 'tv55') && !(id === 'tv' ? S.rumah.barang.tv55 : S.rumah.barang.tv) && adaKonsol(S)) {
       return 'Masih ada konsol PlayStation yang memakai TV ini. Jual konsolnya dulu atau punya TV pengganti.';
     }
@@ -1772,7 +1777,7 @@
   /* P85 (Fase D): Sistem Install / Uninstall Furniture agar perabot bisa dicopot & dipasang kembali saat pindah hunian */
   function uninstalBarang(S, id) {
     var b = barang(id);
-    if (!b || !punya(S, id)) return 'Barang tidak terpasang di tempat tinggalmu.';
+    if (!b || !milik(S, id)) return 'Barang tidak terpasang di tempat tinggalmu.';
     if ((id === 'tv' || id === 'tv55') && !(id === 'tv' ? S.rumah.barang.tv55 : S.rumah.barang.tv) && adaKonsol(S)) {
       return 'Masih ada konsol PlayStation yang memakai TV ini.';
     }
@@ -7119,5 +7124,5 @@
     infoLokasiRental: infoLokasiRental, bukaRentalPs: bukaRentalPs, toggleTutupRentalPs: toggleTutupRentalPs, tutupUsahaRentalPs: tutupUsahaRentalPs, tarikKasRentalPs: tarikKasRentalPs, aturJamRentalPs: aturJamRentalPs, beliTvRentalPs: beliTvRentalPs, tambahUnitRentalPs: tambahUnitRentalPs, jualUnitRentalPs: jualUnitRentalPs,
     aturTarifRentalPs: aturTarifRentalPs, beliKasetRentalPs: beliKasetRentalPs, aturPenjagaRentalPs: aturPenjagaRentalPs, aturGajiPenjagaRentalPs: aturGajiPenjagaRentalPs, aturShiftPenjagaRentalPs: aturShiftPenjagaRentalPs, upgradeTempatRentalPs: upgradeTempatRentalPs, pindahLokasiRentalPs: pindahLokasiRentalPs,
     stokMinumRentalPs: stokMinumRentalPs, beliTokenRentalPs: beliTokenRentalPs, jalanRentalPs: jalanRentalPs,
-    beliTokenKos: beliTokenKos, punya: punya, tempat: tempat, adaAc: adaAc, adaSpringbed: adaSpringbed, muatBarangRumah: muatBarangRumah, hunianInfo: hunianInfo, hargaSewaHunian: hargaSewaHunian, setHunianAwal: setHunianAwal, pindahHunianSewa: pindahHunianSewa, barang: barang, kameraHp: kameraHp, gantiHari: gantiHari, ramah: ramah, lambat: lambat, kota: kota, kotaDi: kotaDi, kabDi: kabDi, faktorTerpencil: faktorTerpencil };
+    beliTokenKos: beliTokenKos, punya: punya, milik: milik, tempat: tempat, adaAc: adaAc, adaSpringbed: adaSpringbed, muatBarangRumah: muatBarangRumah, hunianInfo: hunianInfo, hargaSewaHunian: hargaSewaHunian, setHunianAwal: setHunianAwal, pindahHunianSewa: pindahHunianSewa, barang: barang, kameraHp: kameraHp, gantiHari: gantiHari, ramah: ramah, lambat: lambat, kota: kota, kotaDi: kotaDi, kabDi: kabDi, faktorTerpencil: faktorTerpencil };
 })(window);

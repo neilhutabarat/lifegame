@@ -4346,7 +4346,7 @@
     var I = REAL.infoMudik(S), H = '<h3 class="subjudul">🏡 Mudik & Kampung Halaman</h3>';
     if (I.kampung) {
       var kp = I.kampung;
-      return H + '<div class="kartu-item"><div><span class="ki-tag milik">Di kampung</span><b>🏡 Sedang di kampung halaman</b><small>Sampai hari ke-' + kp.sampai + ' · ' + (kp.jenis === 'mudik' ? 'mudik Lebaran' : 'pulang kampung') + '</small></div><div class="ki-aksi">' +
+      return H + '<div class="kartu-item"><div><span class="ki-tag milik">Di kampung</span><b>🏡 Sedang di kampung halaman</b><small>Sampai ' + namaTanggal(kp.sampai) + ' · ' + (kp.jenis === 'mudik' ? 'mudik Lebaran' : 'pulang kampung') + '</small></div><div class="ki-aksi">' +
         '<button type="button" class="chip-tombol pilih" data-aksi="kampung:silaturahmi">👨‍👩‍👧 Silaturahmi</button><button type="button" class="chip-tombol pilih" data-aksi="kampung:ziarah">🪦 Ziarah</button><button type="button" class="chip-tombol" data-aksi="kampung:angpao">🧧 Angpao ' + rupiahPendek(window.KK_HARGA ? window.KK_HARGA(S, 500000) : 500000) + '</button><button type="button" class="chip-tombol" data-aksi="kampung:pulang">🏙️ Balik ke kota</button></div></div>';
     }
     var info = I.larang ? '<span style="color:#b91c1c"><b>🚫 ' + esc(I.larang) + '</b></span>' : I.L == null ? 'Belum ada jadwal Lebaran.' : I.jual ? 'Lebaran ' + I.lagi + ' hari lagi · berangkat H-7 sampai H-1 · ' + I.orang + ' orang' : 'Lebaran ' + I.lagi + ' hari lagi. Tiket dijual mulai H-30.';
@@ -6947,7 +6947,7 @@
     else if (nama === 'bekas') { var ub1 = S.pasarBekas && S.pasarBekas.unit[+nilai]; if (ub1) return { ket: 'Beli Motor Bekas ' + ub1.id, nominal: ub1.harga }; }
     else if (nama === 'tunaiMobil') { var mc1 = (N.mobil || []).filter(function (x) { return x.id === nilai; })[0]; if (mc1) return { ket: 'Beli Mobil ' + mc1.nama, nominal: mc1.harga }; }
     else if (nama === 'bekasMobil') { var ubc = S.pasarMobilBekas && S.pasarMobilBekas.unit[+nilai]; if (ubc) return { ket: 'Beli Mobil Bekas', nominal: ubc.harga }; }
-    else if (nama === 'barang') { var pb2 = nilai.split('-'), b2 = DIRI.barang(pb2[0]); if (b2 && (!DIRI.punya(S, pb2[0]) || b2.banyak)) return { ket: 'Beli ' + b2.nama, nominal: DIRI.hargaToko(S, b2, pb2[1] || 'tokopedia') }; }
+    else if (nama === 'barang') { var pb2 = nilai.split('-'), b2 = DIRI.barang(pb2[0]); if (b2 && (!(DIRI.milik ? DIRI.milik(S, pb2[0]) : DIRI.punya(S, pb2[0])) || b2.banyak)) return { ket: 'Beli ' + b2.nama, nominal: DIRI.hargaToko(S, b2, pb2[1] || 'tokopedia') }; }
     else if (nama === 'beliGadget') { var pg2 = nilai.split('-'), gm2 = DIRI.gadgetModel(pg2[0]); if (gm2 && !(S.gadget && S.gadget[pg2[0]])) { var dG = DIRI.diskonToko(S, 'tokopedia'); return { ket: 'Beli ' + gm2.nama, nominal: dG ? Math.round(gm2.harga * (1 - dG) / 5000) * 5000 : gm2.harga }; } }
     else if (nama === 'beliCharger') { var pc2 = nilai.split('-'), cm2 = DIRI.chargerModel && DIRI.chargerModel(pc2[0]); if (cm2 && !(S.hp && S.hp.chargerMilik && S.hp.chargerMilik[pc2[0]])) return { ket: 'Beli Charger ' + cm2.nama, nominal: cm2.harga }; }
     else if (nama === 'beliHpSecond') { var ps2 = nilai.split('-'), listS2 = DIRI.acakPasarHpSecond ? DIRI.acakPasarHpSecond(S) : [], us2 = listS2.filter(function (x) { return x.uid === ps2[0]; })[0] || listS2[+ps2[0]]; if (us2) return { ket: 'HP Second: ' + us2.nama + ' (BH ' + us2.bh + '%)', nominal: us2.harga }; }

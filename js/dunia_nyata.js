@@ -861,6 +861,7 @@
   function ikhlaskanUtang(S, idx) {
     var R = siapkan(S), u = R.utangTeman[+idx];
     if (!u) return 'Data tidak ditemukan.';
+    if (u.arah === 'keluar') return 'Utangmu sendiri tidak bisa diikhlaskan. Bayar ke ' + u.nama + '.';
     R.utangTeman.splice(+idx, 1);
     if (u.arah !== 'keluar' && S.diri) S.diri.rasaBersalah = Math.max(0, (S.diri.rasaBersalah || 0) - 10);
     return { ok: true, teks: '🙏 Kamu mengikhlaskan utang ' + u.nama + ' (' + rp(u.nominal) + '). Hati terasa lega.' };
@@ -1191,8 +1192,8 @@
   function pakaiAir(S, liter) {
     var R = siapkan(S), P = R.pdam;
     if (kosAir(S) || !P.mati || P.sumur) return true;
-    if (P.isi >= liter) { P.isi -= liter; return true; }
-    return false;
+    /* P485: pemakaian harian sudah dipotong di pergantian hari; di sini cukup cek stok agar tidak terpotong dua kali */
+    return P.isi >= Math.min(liter, 20);
   }
   function pasangTorenSumur(S, liter) {
     var R = siapkan(S), t = TOREN_LIST.filter(function (x) { return x.l === +liter; })[0];
@@ -1240,6 +1241,7 @@
     if (!L.kb || L.kb.selesai || L.kb.hari !== (S.hari || 0)) return 'Tidak ada kerja bakti hari ini.';
     if ((S.menit || 0) % 1440 >= 11 * 60) return 'Kerja bakti sudah selesai (dimulai pukul 07.00).';
     if (isolasiCovid(S)) return 'Kamu sedang isolasi mandiri, tidak boleh ikut kerja bakti.';
+    if (sedangDiKampung(S)) return 'Kamu sedang di kampung halaman.';
     L.kb.selesai = true; L.absen = 0; L.hadir = (L.hadir || 0) + 1; ubahAkrab(L, 6);
     if (S.diri) { S.diri.stamina = Math.max(0, (S.diri.stamina || 0) - 15); S.diri.kenyang = Math.min(100, (S.diri.kenyang || 0) + 8); }
     return { ok: true, menit: 120, teks: '🧹 Kerja bakti membersihkan selokan dan jalan gang bersama warga. Dapat teh dan gorengan. Hubungan tetangga naik.' };
@@ -1258,6 +1260,7 @@
     var R = siapkan(S), L = R.lingkungan;
     if (!bukanKos(S)) return;
     /* kerja bakti kemarin yang diabaikan */
+    if (L.kb && !L.kb.selesai && nBaru > L.kb.hari && (L.kb.izin || isolasiCovid(S) || sedangDiKampung(S))) L.kb = null; /* P485: berhalangan sah, tidak dihitung absen */
     if (L.kb && !L.kb.selesai && nBaru > L.kb.hari) {
       L.absen++; ubahAkrab(L, -4);
       kabar.push('🧹 Kamu tidak ikut kerja bakti kemarin. Warga mulai membicarakan.' + (L.absen >= 3 ? ' Pak RT menegur karena sudah ' + L.absen + ' kali absen.' : ''));
@@ -1266,7 +1269,7 @@
     }
     /* kerja bakti: Minggu minggu kedua tiap bulan; saat pandemi ketat ditiadakan */
     var ketat = fasePandemi(S, nBaru).tutup;
-    if (tB.dow === 0 && tB.d >= 8 && tB.d <= 14 && !ketat) {
+    if (tB.dow === 0 && tB.d >= 8 && tB.d <= 14 && !ketat && !sedangDiKampung(S)) {
       L.kb = { hari: nBaru, selesai: false };
       kabar.push('📣 Kerja bakti RT hari ini pukul 07.00 (bersih-bersih selokan). Ikut, atau titip uang pengganti di menu Layanan Warga > Renov & Daya.');
     }
@@ -1406,7 +1409,8 @@
       if (f.id !== 'normal') kabar.push('🦠 ' + f.nama + (f.tutup ? '. Mal, kafe makan di tempat dan banyak usaha dibatasi.' : '') + (f.masker && f.id !== 'psbb1' ? '' : ''));
     }
     if (f.risiko <= 0) return;
-    if (P.isolSampai >= nBaru) { if (P.isolSampai === nBaru) kabar.push('✅ Isolasi mandiri selesai, kamu dinyatakan sembuh.'); return; }
+    if (P.isolSampai === nBaru - 1) kabar.push('✅ Isolasi mandiri selesai, kamu dinyatakan sembuh dan boleh beraktivitas lagi.');
+    if (P.isolSampai >= nBaru) return;
     var pakaiMasker = false;
     if (f.masker) {
       if (P.masker > 0) { P.masker--; pakaiMasker = true; }
@@ -1572,6 +1576,7 @@
     /* undangan yang terlewat */
     A.und = A.und.filter(function (u) {
       if (u.selesai) return false;
+      if (u.hari < nBaru && (u.batal || isolasiCovid(S) || sedangDiKampung(S) || fasePandemi(S, u.hari).tutup)) return false; /* P485: berhalangan sah */
       if (u.hari < nBaru) {
         var t = (S.teman || []).filter(function (x) { return x.nama === u.tuan; })[0];
         if (t) t.hubungan = Math.max(0, (t.hubungan || 40) - 3);
@@ -1598,6 +1603,7 @@
     var j = JENIS_ACARA[u.jenis];
     if (u.hari !== (S.hari || 0)) return 'Acara ini belum waktunya (hari ' + (u.hari - (S.hari || 0)) + ' lagi).';
     if (isolasiCovid(S)) return 'Kamu sedang isolasi mandiri, tidak boleh bepergian.';
+    if (sedangDiKampung(S)) return 'Kamu sedang di kampung halaman.';
     if (fasePandemi(S).tutup) return 'Pembatasan pandemi: acara kumpul warga ditiadakan.';
     var mn = (S.menit || 0) % 1440;
     if (mn < 8 * 60 || mn >= 21 * 60) return 'Acara berlangsung pukul 08.00 sampai 21.00.';
@@ -1696,7 +1702,7 @@
     if (m.habis) return m.nama + ' sudah HABIS untuk mudik tahun ini. Coba moda lain atau kendaraan sendiri.';
     var by = g.KK_UANG.bayarPilihan(S, m.total, 'Tiket mudik ' + m.nama + ' (' + I.orang + ' orang)', S._metodeBayar || 'bank');
     if (by !== true) return by;
-    M.tiket = { moda: id, orang: I.orang, thn: KAL.tgl(S.hari || 0).y, L: I.L };
+    M.tiket = { moda: id, bayar: m.total, orang: I.orang, thn: KAL.tgl(S.hari || 0).y, L: I.L };
     return { ok: true, menit: 15, teks: m.ikon + ' Tiket ' + m.nama + ' untuk ' + I.orang + ' orang berhasil dipesan (' + rp(m.total) + '). Berangkat H-7 sampai H-1 Lebaran.' };
   }
   function daftarMudikGratis(S) {
@@ -1791,7 +1797,12 @@
       }
     }
     if (M.thn === y) {
-      if (nBaru === M.habisKa && nBaru >= L - 30) kabar.push('🚆 Tiket kereta mudik sudah habis terjual.');
+      if (nBaru === M.habisKa && nBaru >= L - 30 && !laranganMudik(S, nBaru) && !laranganMudik(S, L - 3)) kabar.push('🚆 Tiket kereta mudik sudah habis terjual.');
+      if (M.tiket && laranganMudik(S, nBaru) && nBaru >= L - 7) {
+        var rf = M.tiket.bayar || hargaModa(S, M.tiket.moda, true) * (M.tiket.orang || 1);
+        S.bank.saldo += rf; S.bank.mutasi.unshift({ n: nBaru, ket: 'Pengembalian dana tiket mudik (larangan mudik)', jml: rf });
+        kabar.push('💸 Larangan mudik berlaku: tiket mudikmu dibatalkan dan dana ' + rp(rf) + ' dikembalikan ke rekening.'); M.tiket = null;
+      }
       if (nBaru === L - 10 && M.gratis === 'daftar') {
         M.gratis = Math.random() < 0.35 ? 'lolos' : 'gagal';
         kabar.push(M.gratis === 'lolos' ? '🎉 Lolos undian mudik gratis. Naik bus gratis pada H-7 sampai H-1.' : '😞 Belum lolos undian mudik gratis (kuota terbatas).');
@@ -1827,6 +1838,8 @@
     var I = infoEventKota(S).filter(function (x) { return x.id === id; })[0];
     if (!I) return 'Acara ini bukan di kotamu.';
     if (e.hadir) return 'Kamu sudah menonton acara ini.';
+    if (sedangDiKampung(S)) return 'Kamu sedang di kampung halaman.';
+    if (isolasiCovid(S)) return 'Kamu sedang isolasi mandiri.';
     if (!I.hariIni) return 'Acara belum dimulai (' + I.lagi + ' hari lagi).';
     if (!I.bisa) return 'Acara belum mulai atau sudah selesai.';
     var by = g.KK_UANG.bayarPilihan(S, I.tiket, 'Tiket ' + e.nama, S._metodeBayar || 'dompet');
@@ -1871,9 +1884,12 @@
   }
   function tickHewan(S, nBaru, kabar) {
     var e = S.eko; if (!e || !Array.isArray(e.hewan)) return;
+    e.hewan = e.hewan.filter(function (h) { return !h.mati; });
     e.hewan.forEach(function (h) {
       if (h.sakit) {
         if (nBaru - h.sakit >= 4 && S.diri) { S.diri.stres = Math.min(100, (S.diri.stres || 0) + 3); }
+        if (nBaru - h.sakit === 7) kabar.push('🐾 ' + h.nama + ' makin lemah. Segera bawa ke dokter hewan.');
+        if (nBaru - h.sakit >= 14) { h.mati = true; kabar.push('🕊️ ' + h.nama + ' mati karena sakit yang tidak diobati.'); if (S.diri) S.diri.stres = Math.min(100, (S.diri.stres || 0) + 15); }
         return;
       }
       var telat = h.vaksin != null && h.vaksin < nBaru;
