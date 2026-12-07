@@ -10260,6 +10260,7 @@
     var o = S.ojek, f = OJEK.fase(S), x, jnK = (o.mode === 'mobil' || o.mode === 'pikap') ? 'mobil' : 'motor';
     var krO = DUNIA.statusKeramaian ? DUNIA.statusKeramaian(S) : { kode: 'normal', label: 'Normal', ikon: '☀️' };
     var k = (o.mode || 'motor') + '|' + krO.kode + '|' + (S.hiburan || '-') + (S.motor ? S.motor.id : '') + (!o.online ? 'off' : o.trip ? 'trip' + o.trip.x.nama + o.trip.x.km + f.status : o.tawaran ? 'tw' + o.tawaran.nama + o.tawaran.km : 'sb' + o.hariIni.trip);
+    if (o.online && !o.trip && !o.tawaran) k += o.balik && f ? ('|bl' + Math.ceil(f.sisaKm * 2) + '|' + Math.round((f.kmh || 0) / 5)) : (o.diWarkop ? '|wk' + o.diWarkop.id + (S.hp && S.hp.cas ? 'c' : '') : ''); /* P419 */
     if (!paksa && k === panelKunci) { if (o.online && o.trip && f) ojekLive(f); return; }
     panelKunci = k;
     var el = $('ojek-panel'), html = '';
@@ -10285,10 +10286,15 @@
       var lokTeks = (lokO && lokO.desa) ? (lokO.desa + ', ' + lokO.kecNama) : ((OJEK.jarakRumah ? OJEK.jarakRumah(S).toLocaleString('id-ID') : 0) + ' km dari rumah');
       var wkNow = o.diWarkop;
       var ketWk = wkNow ? (' · ☕ ' + wkNow.nama) : '';
+      if (o.balik && f && f.status === 'balik') { /* P419: balik ke pangkalan warkop, order tetap bisa masuk */
+        var lkBl = f.lokSekarang, lokBl = (lkBl && lkBl.desa) ? (lkBl.desa + ', ' + lkBl.kecNama) : lokTeks;
+        html = '<div class="ojek-kartu kecil"><b>↩️ Balik ke ' + esc(f.tujuanLabel) + ' · sisa ' + f.sisaKm.toLocaleString('id-ID') + ' km</b><small>📍 ' + esc(lokBl) + ' · ' + (f.kmh || 0) + ' km/j · Online ' + esc(nmOn) + ' · ' + o.hariIni.trip + ' order (' + rupiahPendek(o.hariIni.bersih) + ')</small>' +
+          '<div class="ojek-tombol"><button type="button" class="chip-tombol bahaya-kecil" data-ojek="berhenti">Offline</button></div></div>';
+      } else
       html = '<div class="ojek-kartu kecil"><b>Online ' + esc(nmOn) + ' · ' + o.hariIni.trip + ' order (' + rupiahPendek(o.hariIni.bersih) + ')</b><small>📍 ' + esc(lokTeks) + esc(ketWk) + esc(ketRelax) + '</small>' +
         (wkNow
-          ? '<div class="ojek-tombol"><button type="button" class="chip-tombol" data-ojek="warkopMinum:kopi">☕ Kopi (Rp6rb)</button><button type="button" class="chip-tombol" data-ojek="warkopMinum:susu">🥛 Kopi Susu (Rp12rb)</button><button type="button" class="chip-tombol' + (S.hp && S.hp.cas ? ' pilih' : '') + '" data-ojek="warkopCas">' + (S.hp && S.hp.cas ? '🔌 Stop Cas' : '🔌 Cas HP') + '</button>' + tombolHiburanRingkas() + '<button type="button" class="chip-tombol bahaya-kecil" data-ojek="warkopKeluar">Keluar</button></div></div>'
-          : '<div class="ojek-tombol"><button type="button" class="chip-tombol bahaya-kecil" data-ojek="berhenti">Offline</button><button type="button" class="chip-tombol" data-ojek="warkopMenu">☕ Warkop</button><button type="button" class="chip-tombol" data-ojek="inapMenu">Istirahat</button>' + tombolHiburanRingkas() + '</div></div>');
+          ? '<div class="ojek-tombol"><button type="button" class="chip-tombol" data-ojek="warkopMinum:kopi">☕ Kopi (Rp6rb)</button><button type="button" class="chip-tombol" data-ojek="warkopMinum:susu">🥛 Kopi Susu (Rp12rb)</button><button type="button" class="chip-tombol' + (S.hp && S.hp.cas ? ' pilih' : '') + '" data-ojek="warkopCas">' + (S.hp && S.hp.cas ? '🔌 Stop Cas' : '🔌 Cas HP') + '</button>' + tombolHiburanRingkas() + '<button type="button" class="chip-tombol bahaya-kecil" data-ojek="berhenti">Offline</button></div></div>'
+          : '<div class="ojek-tombol"><button type="button" class="chip-tombol bahaya-kecil" data-ojek="berhenti">Offline</button>' + (o.mode === 'pikap' ? '<button type="button" class="chip-tombol" data-ojek="warkopMenu">☕ Warkop</button>' : '') + '<button type="button" class="chip-tombol" data-ojek="inapMenu">Istirahat</button>' + tombolHiburanRingkas() + '</div></div>');
     }
     el.innerHTML = html;
     if (o.trip && f) ojekLive(f);

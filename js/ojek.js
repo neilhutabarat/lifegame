@@ -8,6 +8,14 @@
   var PERMINTAAN = [0.3, 0.3, 0.2, 0.2, 0.3, 0.8, 2.6, 3.2, 3, 1.6, 1.4, 2.2, 2.6, 2, 1.4, 1.6, 2.6, 3.2, 3, 2.4, 1.8, 1.4, 1, 0.6];
   var CEPAT_TRIP = 3; /* P82 (Fase A): waktu 3x saat narik / mengantar penumpang */
 
+  /* P419: mangkal otomatis di warkop/kafe terdekat; selesai antar → otomatis balik ke pangkalan (order tetap bisa masuk di jalan) */
+  var WARKOP = [
+    { id: 'wk1', nama: 'Warkop Mang Ujang', kafe: false },
+    { id: 'wk2', nama: 'Warung Kopi & Gorengan Mbak Yanti', kafe: false },
+    { id: 'wk3', nama: 'Kafe Kopi Nusantara', kafe: true }
+  ];
+  function pakaiPangkalan(o) { return !!o && o.mode !== 'pikap'; }
+  function salinTitik(t) { if (!t) return null; var c = {}; for (var k in t) if (Object.prototype.hasOwnProperty.call(t, k)) c[k] = t[k]; return c; }
   function rp(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
   function kota(S) {
     if (g.KK_DIRI && g.KK_DIRI.kota) return g.KK_DIRI.kota(S);
@@ -285,13 +293,19 @@
     if (S.distrib) S.distrib.dipos = false;
     var o = S.ojek; o.online = true; o.mode = md; o.modeTerakhir = md; o.platform = pid; o.tawaran = null; o.trip = null;
     o.berikut = waktu(S) + jeda(S);
+    o.balik = null; o.pangkalan = null; o.diWarkop = null;
+    if (pakaiPangkalan(o)) {
+      var wk = WARKOP[Math.floor(Math.random() * WARKOP.length)];
+      o.pangkalan = { titik: salinTitik(lokasiSekarang(S)), wk: wk };
+      o.diWarkop = wk;
+    }
     return true;
   }
   function offline(S, paksa) {
     var o = S.ojek;
     if (o.trip && !paksa) return 'Selesaikan order dulu atau tekan Batalkan order.';
     if (o.trip) { o.trip = null; o.tolak++; }
-    o.online = false; o.tawaran = null; o.tungguSpbu = null; return true;
+    o.online = false; o.tawaran = null; o.tungguSpbu = null; o.balik = null; o.pangkalan = null; o.diWarkop = null; if (S.hp) S.hp.cas = false; return true;
   }
   function batalTrip(S) {
     var o = S.ojek;
@@ -517,6 +531,12 @@
       else if (bbmTarget === 'motor' && S.motor) { bbmDipakai = Math.max(0, bbmSebelum - S.motor.isi); S.motor.isi = bbmSebelum; }
     }
     if (S.hp && S.hp.cas) S.hp.cas = false; /* berhenti cas stopkontak toko saat berangkat antar penumpang */
+    if (o.balik) { /* P419: order masuk saat balik ke pangkalan — sudah lewat setengah jalan berarti posisi dekat pangkalan */
+      var lkB = lokasiLive(S);
+      if (lkB && lkB.kecNama) o.lokasi = salinTitik(lkB);
+      else if (o.pangkalan && o.pangkalan.titik && o.balik.kmSelesai >= o.balik.km / 2) o.lokasi = salinTitik(o.pangkalan.titik);
+      o.balik = null;
+    }
     var asalTitik = lokasiSekarang(S);
     var tunggu = x.jenis === 'angkutan' ? 12 : x.jenis === 'makanan' ? 8 + Math.floor(Math.random() * 10) : x.jenis === 'barang' ? 4 : 2;
     var fakMedan = (x.medan && x.medan.kec) ? Math.max(0.45, x.medan.kec) : 1;
@@ -656,6 +676,7 @@
       if (kbAus) kabar.push(kbAus);
     }
     o.trip = null; o.berikut = waktu(S) + jeda(S);
+    mulaiBalik(S, kabar);
     if (o.offlineSetelahTrip || (S.hp && (S.hp.baterai || 0) <= 0 && !(S.hp.pbPasang && g.KK_DIRI && g.KK_DIRI.pbRingkasan && g.KK_DIRI.pbRingkasan(S).adaDaya))) {
       o.online = false; o.offlineSetelahTrip = false;
       kabar.push('🔋 Penumpang sampai tujuan! Karena baterai HP 0% / kuota habis, akun driver otomatis offline.');
@@ -672,6 +693,9 @@
   }
   function lokasiLive(S) {
     var o = S && S.ojek;
+    if (o && !o.trip && o.balik && o.pangkalan && o.pangkalan.titik && o.balik.dari && g.KK_WILAYAH && g.KK_WILAYAH.titikAntara) { /* P419: posisi saat balik ke pangkalan */
+      return g.KK_WILAYAH.titikAntara(o.balik.dari, o.pangkalan.titik, Math.min(1, o.balik.kmSelesai / Math.max(0.1, o.balik.km)));
+    }
     if (!o || !o.trip) return lokasiSekarang(S);
     var tr = o.trip, x = tr.x;
     var uAntar = tr.total > tr.jemput ? Math.max(0, Math.min(1, (tr.jalan - tr.jemput) / Math.max(0.5, tr.total - tr.jemput))) : 0;
@@ -742,8 +766,46 @@
   }
 
   /* dipanggil tiap langkah waktu saat online. Hasil: kabar (teks) */
+  function mulaiBalik(S, kabar) {
+    var o = S.ojek; o.balik = null;
+    if (!o.online || !pakaiPangkalan(o) || !o.pangkalan || !o.pangkalan.titik) return;
+    var W = g.KK_WILAYAH, dari = lokasiSekarang(S), ke = o.pangkalan.titik, km = 0;
+    if (W && W.jarakKm && dari && ke && dari.lat != null && ke.lat != null) km = W.jarakKm(dari, ke) * 1.25; /* garis lurus → jarak jalan */
+    else if (o.trip == null && o.pos) km = Math.hypot(o.pos.x || 0, o.pos.y || 0);
+    km = Math.round(km * 10) / 10;
+    if (km < 0.3) { o.lokasi = salinTitik(ke); o.diWarkop = o.pangkalan.wk; return; }
+    o.balik = { km: km, kmSelesai: 0, dari: salinTitik(dari) };
+    if (kabar) kabar.push('↩️ Balik ke pangkalan ' + o.pangkalan.wk.nama + ' (' + km.toLocaleString('id-ID') + ' km). Order tetap bisa masuk di jalan.');
+  }
+  function langkahBalik(S, dMenit) {
+    var o = S.ojek, b = o.balik; if (!b) return [];
+    if (S.aktAnim && S.aktAnim.jenis === 'spbu') return [];
+    var v = kecepatan(S), step = Math.max(0, (v.kmh || 30) * dMenit / 60);
+    step = Math.min(step, b.km - b.kmSelesai);
+    var isCar = isR4(o.mode);
+    if (isCar && S.mobil) {
+      if (S.mobil.bbm === 'listrik' && typeof S.mobil.baterai === 'number') S.mobil.baterai = Math.max(0, S.mobil.baterai - step * 0.5);
+      else S.mobil.isi = Math.max(0, S.mobil.isi - (step / Math.max(1, S.mobil.kml || 12)) / Math.max(1, S.mobil.tangki || 45));
+      S.mobil.km = (S.mobil.km || 0) + step;
+    } else if (S.motor) {
+      if (S.motor.bbm === 'listrik') S.motor.baterai = Math.max(0, S.motor.baterai - step);
+      else S.motor.isi = Math.max(0, S.motor.isi - step / Math.max(1, S.motor.kml || 45));
+      S.motor.km = (S.motor.km || 0) + step;
+    }
+    b.kmSelesai += step;
+    if (b.kmSelesai >= b.km - 0.001) {
+      o.balik = null;
+      if (o.pangkalan) { o.lokasi = salinTitik(o.pangkalan.titik); o.diWarkop = o.pangkalan.wk; }
+      return ['☕ Sampai lagi di pangkalan ' + (o.pangkalan ? o.pangkalan.wk.nama : 'warkop') + '. Mangkal sambil menunggu order.'];
+    }
+    return [];
+  }
   function jalan(S, dMenit) {
     var o = S.ojek; if (!o.online) return [];
+    if (pakaiPangkalan(o) && !o.pangkalan && !o.trip && !o.balik) { /* P419: save lama yang sudah online → langsung mangkal di warkop */
+      var wk0 = WARKOP[Math.floor(Math.random() * WARKOP.length)];
+      o.pangkalan = { titik: salinTitik(lokasiSekarang(S)), wk: wk0 }; o.diWarkop = wk0;
+    }
     /* P115: saat isi BBM, antaran berhenti dulu (waktu, jarak, dan BBM trip tidak berjalan) */
     if (o.trip && S.aktAnim && S.aktAnim.jenis === 'spbu') return [];
     if (o.trip) {
@@ -768,6 +830,7 @@
       if (tr.jalan >= tr.total) return selesai(S);
       return [];
     }
+    var kabarBalik = o.balik ? langkahBalik(S, dMenit) : [];
     if (!o.tawaran && waktu(S) >= o.berikut) {
       /* P113: saat isi BBM tidak bisa menerima order; penumpang yang masuk diminta menunggu sampai pengisian selesai */
       if (S.aktAnim && S.aktAnim.jenis === 'spbu') {
@@ -775,7 +838,7 @@
         o.berikut = waktu(S) + jeda(S);
       } else o.tawaran = buatTawaran(S);
     }
-    return [];
+    return kabarBalik;
   }
   /* dipanggil setelah pengisian BBM selesai: penumpang yang diminta menunggu memutuskan menunggu atau batal */
   function lepasTungguSpbu(S) {
@@ -815,6 +878,18 @@
         x: x
       };
     }
+    if (o.balik) {
+      var bl = o.balik, vb = kecepatan(S), mdb = vb.medan;
+      return {
+        status: 'balik', mode: o.mode || 'motor', jenis: null, x: null,
+        kemajuan: Math.min(1, bl.kmSelesai / Math.max(0.1, bl.km)),
+        sisaKm: Math.round(Math.max(0, bl.km - bl.kmSelesai) * 10) / 10, totalKm: bl.km,
+        kmh: vb.kmh, gigi: vb.gigi, medan: mdb,
+        kondisi: mdb === 'tanah' ? 'tanah' : mdb === 'rusak' ? 'rusak' : (mdb === 'bergelombang' || mdb === 'perbukitan') ? 'bergelombang' : 'mulus',
+        ikonKondisi: vb.ikon, namaKondisi: vb.namaKondisi, lokSekarang: lokasiSekarang(S),
+        tujuanLabel: o.pangkalan ? o.pangkalan.wk.nama : 'Pangkalan'
+      };
+    }
     return { status: 'standby', mode: o.mode || 'motor', diWarkop: !!o.diWarkop, lokSekarang: lokasiSekarang(S) };
   }
   /* tarik saldo ojek: 'bank' (ke rekening), 'ewallet' (ke saldo e-wallet/QRIS), atau 'dompet' (tarik ATM ke dompet pribadi) */
@@ -844,5 +919,5 @@
   }
 
   g.KK_OJEK = { __buat: buatTawaran, isR4: isR4, PIKAP_PLATFORMS: PIKAP_PLATFORMS, namaMode: namaMode, aktifPikap: aktifPikap, daftarPikap: daftarPikap, putusPikap: putusPikap, infoTarif: infoTarif, zonaOjol: zonaOjol, laju: laju, siapkan: siapkan, daftar: daftar, putus: putus, aktif: aktif, aktifCar: aktifCar, daftarCar: daftarCar, putusCar: putusCar, tarif: tarif, tarifStandar: tarifStandar, ubahTarif: ubahTarif, bisaOnline: bisaOnline, online: online, offline: offline, batalTrip: batalTrip, buatTawaran: buatTawaran, ambil: ambil, lewati: lewati,
-    kedaluwarsa: kedaluwarsa, lepasTungguSpbu: lepasTungguSpbu, jalan: jalan, fase: fase, kecepatan: kecepatan, lokasiLive: lokasiLive, tarikSaldo: tarikSaldo, gantiHari: gantiHari, platform: platform, lokasiRumah: lokasiRumah, lokasiSekarang: lokasiSekarang, jarakRumah: jarakRumah, resetPos: resetPos, statusMudik: statusMudik, CEPAT_TRIP: CEPAT_TRIP };
+    kedaluwarsa: kedaluwarsa, lepasTungguSpbu: lepasTungguSpbu, jalan: jalan, fase: fase, kecepatan: kecepatan, lokasiLive: lokasiLive, tarikSaldo: tarikSaldo, gantiHari: gantiHari, platform: platform, lokasiRumah: lokasiRumah, lokasiSekarang: lokasiSekarang, jarakRumah: jarakRumah, resetPos: resetPos, statusMudik: statusMudik, CEPAT_TRIP: CEPAT_TRIP, WARKOP: WARKOP };
 })(window);
