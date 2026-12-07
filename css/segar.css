@@ -364,9 +364,18 @@ body { background: #0f1d24; }
 #app.mode-landscape #hud[data-event] .kartu-hud.tanggal { padding-right: 34px !important; }
 #app.mode-landscape #hud[data-event] .kartu-hud.jam { padding-right: 32px !important; }
 
-/* P319: bar kondisi badan seukuran tombol Rumah/Menu (tinggi 44px, huruf 12px) */
-#app.mode-landscape #bawah > #h-diri:not([hidden]) { height: 46px !important; padding: 5px 14px !important; border-radius: 16px !important; transform: none !important; display: inline-grid !important; grid-template-columns: repeat(5, minmax(72px, auto)) !important; gap: 12px !important; }
-#app.mode-landscape #bawah #h-diri > span { font-size: 12px !important; gap: 4px !important; }
-#app.mode-landscape #bawah #h-diri > span .bar-lbl { height: 16px !important; line-height: 16px !important; gap: 6px !important; }
-#app.mode-landscape #bawah #h-diri > span .bar-lbl > span, #app.mode-landscape #bawah #h-diri > span .bar-lbl em { font-size: 12px !important; line-height: 16px !important; }
-#app.mode-landscape #bawah #h-diri .meteran { height: 8px !important; }
+/* P321: bar kondisi badan 5 kolom sama lebar, tinggi sama dengan dok tombol (44px), rata dengan panel di atasnya */
+#app.mode-landscape #bawah > #h-diri:not([hidden]) { height: 44px !important; width: 100% !important; max-width: 470px !important; justify-self: start !important; padding: 5px 14px !important; border-radius: 22px !important; transform: none !important; display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 10px !important; align-items: center !important; }
+#app.mode-landscape #bawah > #b-aksi:not([hidden]) ~ #h-diri:not([hidden]) { margin-left: 250px !important; width: calc(100% - 250px) !important; }
+#app.mode-landscape #bawah #h-diri > span { font-size: 11px !important; gap: 4px !important; min-width: 0 !important; padding: 0 !important; }
+#app.mode-landscape #bawah #h-diri > span .bar-lbl { height: 15px !important; line-height: 15px !important; gap: 4px !important; justify-content: space-between !important; }
+#app.mode-landscape #bawah #h-diri > span .bar-lbl > span, #app.mode-landscape #bawah #h-diri > span .bar-lbl em { font-size: 11px !important; line-height: 15px !important; }
+#app.mode-landscape #bawah #h-diri .meteran { height: 7px !important; width: 100% !important; }
+/* P321: bar hitung mundur order tetap tampil */
+#app.mode-landscape #bawah .ojek-panel .ojek-kartu.tawaran { display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; column-gap: 12px !important; row-gap: 3px !important; align-items: center !important; }
+#app.mode-landscape #bawah .ojek-panel .ojek-kartu.tawaran > b { grid-column: 1; grid-row: 1; }
+#app.mode-landscape #bawah .ojek-panel .ojek-kartu.tawaran > small { grid-column: 1; grid-row: 2; }
+#app.mode-landscape #bawah .ojek-panel .ojek-kartu.tawaran > .meteran { grid-column: 1; grid-row: 3; display: block !important; width: 100% !important; height: 8px !important; }
+#app.mode-landscape #bawah .ojek-panel .ojek-kartu.tawaran > .ojek-tombol { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+#app.mode-landscape #bawah .ojek-panel .ojek-kartu:not(.tawaran):has(> .meteran) { flex-wrap: wrap !important; }
+#app.mode-landscape #bawah .ojek-panel .ojek-kartu > .meteran { flex: 1 0 100% !important; display: block !important; height: 7px !important; }

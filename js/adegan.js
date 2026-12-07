@@ -10108,7 +10108,7 @@
         var arahN = maju ? 1 : -1;
         var ny = jalan - 3 + (ni % 2) * 3;
         gambarKarakterRumah(nx, ny, npcW.gender || 'cewek', t + ni * 420, {
-          skala: 1.1,
+          skala: 0.85,
           jalan: true,
           arah: arahN,
           baju: (npcW.tampilan && npcW.tampilan.baju) || (npcW.gender === 'cowok' ? '#235789' : '#ec4899'),
@@ -10116,7 +10116,7 @@
           usia: npcW.usia,
           label: (npcW.nama || 'Warga').split(' ')[0]
         });
-        kotakNpcSekitar.push({ idx: ni, id: npcW.id, x: nx - 49, y: ny - 184, w: 100, h: 192 });
+        kotakNpcSekitar.push({ idx: ni, id: npcW.id, x: nx - 38, y: ny - 143, w: 78, h: 150 });
       }
     }
     gambarTiang(dasarKedai, dasarRuko - 270);
@@ -10128,8 +10128,8 @@
       kotakPemainLuar = null;
       if (!motorStandby && !diWarkop) {
         /* Proporsi manusia realistis 100% sama dengan NPC sekitar di trotoar */
-        gambarKarakterRumah(196, dasarKedai - 2, s.gender || 'cewek', t, { skala: 1.1, driver: true, baju: s.warnaBaju || '#00aa13', tampilan: s.tampilan, usia: s.usiaPemain, label: s.namaPemain || 'Driver' });
-        kotakPemainLuar = { x: 146, y: dasarKedai - 184, w: 100, h: 192 };
+        gambarKarakterRumah(196, dasarKedai - 2, s.gender || 'cewek', t, { skala: 0.85, driver: true, baju: s.warnaBaju || '#00aa13', tampilan: s.tampilan, usia: s.usiaPemain, label: s.namaPemain || 'Driver' });
+        kotakPemainLuar = { x: 158, y: dasarKedai - 143, w: 78, h: 150 };
       }
     } else {
       gambarPisang(132, dasarKedai, t);
