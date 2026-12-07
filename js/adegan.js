@@ -5044,153 +5044,173 @@
     cx.save();
 
     if (gaya === 'duduk_peluk') {
-      /* DUDUK BERPELUKAN: pantat cewek tertahan rapi di atas paha cowok (tidak keluar jalur), tubuh menempel rapat */
+      /* DUDUK BERPELUKAN (Sudut 3/4 Diagonal): kedua kaki terbuka diagonal, kapsul tampak masuk ke panggul */
       var gerakP = ritme * 2.4;
-      var xD = xKasur + 45, yD = yKas + 6;
+      var xD = xKasur + 42, yD = yKas + 3;
       _hbTubuhDanKaki(klBawah, function () {
-        _hbTulangKaki([[xD + 1, yD - 2], [xD + 22, yD - 5], [xD + 42, yD + 4]], HB_GARIS, 8.2, HB_GARIS);
+        _hbTulangKaki([[xD + 1, yD - 3], [xD + 18, yD - 9], [xD + 36, yD - 1]], HB_GARIS, 7.6, HB_GARIS);
+        _hbTulangKaki([[xD + 2, yD], [xD + 24, yD + 1], [xD + 44, yD + 8]], HB_GARIS, 8.2, HB_GARIS);
       }, function () {
-        _hbTulangKaki([[xD + 1, yD - 2], [xD + 22, yD - 5], [xD + 42, yD + 4]], klBawah, 8.0);
-        _hbBadanSamping(xD, yD - 2, xD, yD - 34, klBawah, pBawah.gender !== 'cowok', 1, 1.46);
+        _hbTulangKaki([[xD + 1, yD - 3], [xD + 18, yD - 9], [xD + 36, yD - 1]], klBawahJauh, 7.4);
+        _hbBadanSamping(xD, yD - 2, xD, yD - 34, klBawah, pBawah.gender !== 'cowok', 1, 1.44);
         _hbKapsul(xD, yD - 33, xD, yD - 41, klBawah, 3.8);
+        _hbTulangKaki([[xD + 2, yD], [xD + 24, yD + 1], [xD + 44, yD + 8]], klBawah, 8.0);
       });
       gambarKepalaPotret(xD - 1, yD - 46, 10.6, pBawah.gender, pBawah.tp, Object.assign({ rot: 0.16, usia: pBawah.usia }, eB));
 
-      var xAD = xD + 12.5, yBahuD = yD - 34 + gerakP * 0.2, yPingD = yD - 12 + gerakP;
+      var xAD = xD + 15, yBahuD = yD - 33 + gerakP * 0.2, yPingD = yD - 7 + gerakP;
       _hbTubuhDanKaki(klAtas, function () {
-        _hbTulangKaki([[xAD - 1, yPingD + 1], [xAD - 11, yD - 2], [xAD - 2, yD + 4]], HB_GARIS, 7.2, HB_GARIS);
-        _hbTulangKaki([[xAD + 2, yPingD + 2], [xAD + 10, yD - 1], [xAD + 22, yD + 4]], HB_GARIS, 7.8, HB_GARIS);
+        _hbTulangKaki([[xAD - 2, yPingD], [xD + 4, yD - 8], [xD - 5, yD - 2]], HB_GARIS, 7.2, HB_GARIS);
       }, function () {
-        /* Kaki jauh ke depan, kaki dekat membuka ke kanan agar pertemuan panggul terlihat */
-        _hbTulangKaki([[xAD - 1, yPingD + 1], [xAD - 11, yD - 2], [xAD - 2, yD + 4]], klAtasJauh, 7.0);
-        _hbBadanSamping(xAD, yPingD, xAD - 1, yBahuD, klAtas, pAtas.gender !== 'cowok', -1, 1.50);
-        _hbKapsul(xAD - 1, yBahuD + 1, xAD, yBahuD - 7, klAtas, 3.6);
-        _hbTulangKaki([[xAD + 2, yPingD + 2], [xAD + 10, yD - 1], [xAD + 22, yD + 4]], klAtas, 7.6);
+        _hbTulangKaki([[xAD - 2, yPingD], [xD + 4, yD - 8], [xD - 5, yD - 2]], klAtasJauh, 7.0);
+        _hbBadanSamping(xAD, yPingD, xAD - 2, yBahuD, klAtas, pAtas.gender !== 'cowok', -1, 1.48);
+        _hbKapsul(xAD - 2, yBahuD + 1, xAD - 1, yBahuD - 7, klAtas, 3.6);
       });
-      /* Kapsul tampak jelas masuk dari pangkuan cowok ke panggul cewek */
-      _hbKapsul(xD + 5, yD - 4.5, xAD - 2, yPingD + 1.5, klBawah, 3.5, true);
+      /* Kapsul tampak jelas masuk di celah diagonal paha sebelum kaki dekat */
+      _hbKapsul(xD + 5, yD - 4, xAD - 1, yPingD + 1.5, klBawah, 3.6, true);
       cx.save();
       cx.strokeStyle = 'rgba(115,58,46,0.58)'; cx.lineWidth = 1.3; cx.lineCap = 'round';
-      cx.beginPath(); cx.arc(xAD - 2, yPingD + 0.8, 2.4, Math.PI * 0.12, Math.PI * 0.88); cx.stroke();
+      cx.beginPath(); cx.arc(xAD - 1, yPingD + 1.0, 2.4, Math.PI * 0.12, Math.PI * 0.88); cx.stroke();
       cx.restore();
-      gambarKepalaPotret(xAD + 1, yBahuD - 12, 10.4, pAtas.gender, pAtas.tp, Object.assign({ rot: -0.20, usia: pAtas.usia }, eA));
-      _hbLendir(xD + 10, yKas + 6, t, 0.15);
-      _hbKurva(xD + 3, yD - 24, xD + 10, yD - 18, xAD + 4, yPingD - 3, klBawah, 4.0, true);
-      _hbKurva(xAD - 3, yBahuD + 3, xD + 6, yD - 28, xD - 5, yD - 24, klAtas, 3.8, true);
-    } else if (gaya === 'doggy') {
-      /* DOGGY STYLE 3/4 BELAKANG-SAMPING: kedua belahan bokong cewek terlihat jelas, kapsul masuk tepat di belahan tengah */
-      var dorongD = ritme * 4.0 * ritmeAmp;
-      var xCwk = xKasur + 57, yPingCwk = yKas - 20, yBahuCwkD = yKas - 10;
-      _hbTulangKaki([[xCwk + 40, yBahuCwkD], [xCwk + 35, yKas + 2], [xCwk + 49, yKas + 3]], klBawahJauh, 3.5, HB_GARIS, true);
-      /* Sisi jauh: kaki jauh & belahan bokong atas/kiri sedikit menghadap kamera */
-      _hbTubuhDanKaki(klBawah, function () {
-        _hbTulangKaki([[xCwk - 2, yPingCwk - 2], [xCwk + 2, yKas + 1], [xCwk - 13, yKas + 3]], HB_GARIS, 7.0, HB_GARIS);
+      _hbTubuhDanKaki(klAtas, function () {
+        _hbTulangKaki([[xAD + 3, yPingD + 2], [xAD + 12, yD + 3], [xAD + 22, yD + 8]], HB_GARIS, 7.8, HB_GARIS, true);
       }, function () {
-        _hbTulangKaki([[xCwk - 2, yPingCwk - 2], [xCwk + 2, yKas + 1], [xCwk - 13, yKas + 3]], klBawahJauh, 7.0);
-        cx.fillStyle = klBawahJauh; cx.strokeStyle = '#b58878'; cx.lineWidth = 1.0;
-        cx.beginPath(); cx.ellipse(xCwk - 2.5, yPingCwk - 4.2, 6.0, 4.8, -0.18, 0, Math.PI * 2); cx.fill(); cx.stroke();
-        _hbBadanSamping(xCwk + 1, yPingCwk + 1, xCwk + 39, yBahuCwkD, klBawah, pBawah.gender !== 'cowok', 1, 1.30, 1.8);
-        _hbKapsul(xCwk + 38, yBahuCwkD - 1, xCwk + 44, yBahuCwkD - 6, klBawah, 3.4);
+        _hbTulangKaki([[xAD + 3, yPingD + 2], [xAD + 12, yD + 3], [xAD + 22, yD + 8]], klAtas, 7.6, false, true);
       });
-      _hbTulangKaki([[xCwk + 36, yBahuCwkD + 1], [xCwk + 30, yKas + 3], [xCwk + 45, yKas + 4]], klBawah, 3.9, HB_GARIS, true);
-      gambarKepalaPotret(xCwk + 46, yBahuCwkD - 9, 10.4, pBawah.gender, pBawah.tp, Object.assign({ rot: 0.20, usia: pBawah.usia }, eB));
+      gambarKepalaPotret(xAD, yBahuD - 12, 10.4, pAtas.gender, pAtas.tp, Object.assign({ rot: -0.20, usia: pAtas.usia }, eA));
+      _hbLendir(xD + 12, yKas + 6, t, 0.15);
+      _hbKurva(xD + 3, yD - 24, xD + 11, yD - 18, xAD + 3, yPingD - 3, klBawah, 4.0, true);
+      _hbKurva(xAD - 4, yBahuD + 3, xD + 7, yD - 28, xD - 5, yD - 24, klAtas, 3.8, true);
+    } else if (gaya === 'doggy') {
+      /* DOGGY STYLE (Sudut 3/4 Diagonal): tubuh miring diagonal ke kanan-atas kasur, kedua belahan bokong terbuka ke kamera & kapsul jelas masuk */
+      var dorongD = ritme * 4.0 * ritmeAmp;
+      var xCwk = xKasur + 56, yPingCwk = yKas - 14;
+      var xBahuCwkD = xKasur + 88, yBahuCwkD = yKas - 15;
+      _hbTulangKaki([[xCwk + 30, yBahuCwkD], [xCwk + 26, yKas - 4], [xCwk + 40, yKas - 3]], klBawahJauh, 3.4, HB_GARIS, true);
+      /* Bokong & kaki jauh (lebih tinggi & ke kiri-atas sesuai perspektif diagonal) */
+      _hbTubuhDanKaki(klBawah, function () {
+        _hbTulangKaki([[xCwk - 4, yPingCwk - 4], [xCwk - 7, yKas - 2], [xCwk - 22, yKas]], HB_GARIS, 7.0, HB_GARIS);
+      }, function () {
+        _hbTulangKaki([[xCwk - 4, yPingCwk - 4], [xCwk - 7, yKas - 2], [xCwk - 22, yKas]], klBawahJauh, 7.0);
+        cx.fillStyle = klBawahJauh; cx.strokeStyle = '#b58878'; cx.lineWidth = 1.0;
+        cx.beginPath(); cx.ellipse(xCwk - 4, yPingCwk - 5, 6.2, 5.0, -0.22, 0, Math.PI * 2); cx.fill(); cx.stroke();
+        _hbBadanSamping(xCwk + 1, yPingCwk - 1, xBahuCwkD, yBahuCwkD, klBawah, pBawah.gender !== 'cowok', 1, 1.32, 2.0);
+        _hbKapsul(xBahuCwkD - 1, yBahuCwkD - 1, xBahuCwkD + 5, yBahuCwkD - 6, klBawah, 3.4);
+      });
+      _hbTulangKaki([[xBahuCwkD + 3, yBahuCwkD + 2], [xBahuCwkD + 1, yKas + 2], [xBahuCwkD + 16, yKas + 3]], klBawah, 3.8, HB_GARIS, true);
+      gambarKepalaPotret(xBahuCwkD + 8, yBahuCwkD - 9, 10.4, pBawah.gender, pBawah.tp, Object.assign({ rot: 0.20, usia: pBawah.usia }, eB));
 
-      var xHipCwo = xCwk - 11 + dorongD * 0.65, yHipCwo = yPingCwk - 1.5;
-      var xBahuCwo = xCwk - 2 + dorongD * 0.20, yBahuCwo = yPingCwk - 28;
+      /* Cowok berlutut diagonal di belakang-kiri, kapsul masuk lurus ke celah di antara kedua bokong */
+      var xHipCwo = xCwk - 13 + dorongD * 0.7, yHipCwo = yPingCwk + 1;
+      var xBahuCwo = xCwk - 3 + dorongD * 0.22, yBahuCwo = yPingCwk - 26;
       var xMasukD = xCwk - 0.5, yMasukD = yPingCwk - 1.5;
       _hbTubuhDanKaki(klAtas, function () {
-        _hbTulangKaki([[xHipCwo, yHipCwo + 3], [xCwk - 14, yKas + 3], [xCwk - 34, yKas + 5]], HB_GARIS, 7.4, HB_GARIS);
-        _hbKapsul(xHipCwo + 2, yHipCwo, xMasukD, yMasukD, HB_GARIS, 4.2);
+        _hbTulangKaki([[xHipCwo - 2, yHipCwo], [xCwk - 18, yKas - 1], [xCwk - 36, yKas + 1]], HB_GARIS, 7.0, HB_GARIS);
+        _hbTulangKaki([[xHipCwo + 1, yHipCwo + 3], [xCwk - 10, yKas + 7], [xCwk - 30, yKas + 9]], HB_GARIS, 7.6, HB_GARIS);
+        _hbKapsul(xHipCwo + 3, yHipCwo - 0.5, xMasukD, yMasukD, HB_GARIS, 4.3);
       }, function () {
-        _hbTulangKaki([[xHipCwo, yHipCwo + 3], [xCwk - 14, yKas + 3], [xCwk - 34, yKas + 5]], klAtas, 7.4);
-        _hbKapsul(xHipCwo + 2, yHipCwo, xMasukD, yMasukD, klAtas, 3.6);
+        _hbTulangKaki([[xHipCwo - 2, yHipCwo], [xCwk - 18, yKas - 1], [xCwk - 36, yKas + 1]], klAtasJauh, 7.0);
+        _hbKapsul(xHipCwo + 3, yHipCwo - 0.5, xMasukD, yMasukD, klAtas, 3.7);
         _hbBadanSamping(xHipCwo, yHipCwo + 1, xBahuCwo, yBahuCwo, klAtas, pAtas.gender !== 'cowok', 1, 1.32);
         _hbKapsul(xBahuCwo, yBahuCwo + 1, xBahuCwo + 2, yBahuCwo - 7, klAtas, 3.6);
+        _hbTulangKaki([[xHipCwo + 1, yHipCwo + 3], [xCwk - 10, yKas + 7], [xCwk - 30, yKas + 9]], klAtas, 7.6);
       });
-      /* Sisi dekat: belahan bokong bawah/kanan & paha dekat di depan celah masuk (celah & kapsul tetap terbuka jelas) */
+      /* Bokong & paha dekat (lebih rendah & ke kanan-depan) sehingga celah & kapsul masuk terbuka lebar */
       _hbTubuhDanKaki(klBawah, function () {
-        _hbTulangKaki([[xCwk + 3.5, yPingCwk + 2], [xCwk + 4, yKas + 3], [xCwk - 16, yKas + 5]], HB_GARIS, 7.8, HB_GARIS, true);
+        _hbTulangKaki([[xCwk + 5, yPingCwk + 3], [xCwk + 9, yKas + 7], [xCwk - 9, yKas + 9]], HB_GARIS, 7.8, HB_GARIS, true);
       }, function () {
-        _hbTulangKaki([[xCwk + 3.5, yPingCwk + 2], [xCwk + 4, yKas + 3], [xCwk - 16, yKas + 5]], klBawah, 7.8, false, true);
+        _hbTulangKaki([[xCwk + 5, yPingCwk + 3], [xCwk + 9, yKas + 7], [xCwk - 9, yKas + 9]], klBawah, 7.8, false, true);
         cx.fillStyle = klBawah;
-        cx.beginPath(); cx.ellipse(xCwk + 3.2, yPingCwk + 1.8, 6.2, 4.6, 0.14, 0, Math.PI * 2); cx.fill();
+        cx.beginPath(); cx.ellipse(xCwk + 5, yPingCwk + 2, 6.4, 4.8, 0.16, 0, Math.PI * 2); cx.fill();
       });
       cx.save();
       cx.strokeStyle = 'rgba(115,58,46,0.58)'; cx.lineWidth = 1.4; cx.lineCap = 'round';
       cx.beginPath(); cx.arc(xMasukD + 0.6, yMasukD, 2.6, Math.PI * 0.62, Math.PI * 1.38); cx.stroke();
       cx.restore();
-      _hbLendir(xCwk - 3, yKas + 5, t, 0);
+      _hbLendir(xCwk - 2, yKas + 6, t, 0);
       gambarKepalaPotret(xBahuCwo + 3, yBahuCwo - 11, 10.6, pAtas.gender, pAtas.tp, Object.assign({ rot: 0.22, usia: pAtas.usia }, eA));
-      _hbKurva(xBahuCwo + 1, yBahuCwo + 6, xCwk - 3, yPingCwk - 8, xCwk + 5, yPingCwk, klAtas, 3.9, true);
+      _hbKurva(xBahuCwo + 2, yBahuCwo + 5, xCwk - 3, yPingCwk - 9, xCwk + 6, yPingCwk + 1, klAtas, 3.9, true);
     } else if (gaya === 'berdiri_angkat') {
-      /* BERDIRI / ANGKAT MESRA */
+      /* BERDIRI / ANGKAT MESRA (Sudut 3/4 Diagonal): kaki membuka diagonal agar kapsul masuk tampak jelas */
       var gyAng = ritme * 3.4 * ritmeAmp;
-      var xB = xKasur + 56, yB = yKas + 6;
+      var xB = xKasur + 54, yB = yKas + 5;
       _hbTubuhDanKaki(klBawah, function () {
-        _hbKapsul(xB - 4, yB - 7, xB - 5, yB + 6, HB_GARIS, 7.8);
-        _hbKapsul(xB + 5, yB - 7, xB + 6, yB + 6, HB_GARIS, 7.8);
+        _hbKapsul(xB - 5, yB - 8, xB - 7, yB + 2, HB_GARIS, 7.4);
+        _hbKapsul(xB + 5, yB - 6, xB + 5, yB + 8, HB_GARIS, 7.8);
       }, function () {
-        _hbKapsul(xB - 4, yB - 7, xB - 5, yB + 6, klBawah, 7.0);
-        _hbKapsul(xB + 5, yB - 7, xB + 6, yB + 6, klBawah, 7.0);
-        _hbBadanSamping(xB, yB - 6, xB, yB - 39, klBawah, pBawah.gender !== 'cowok', 1, 1.34);
+        _hbKapsul(xB - 5, yB - 8, xB - 7, yB + 2, klBawahJauh, 6.8);
+        _hbBadanSamping(xB, yB - 6, xB, yB - 39, klBawah, pBawah.gender !== 'cowok', 1, 1.32);
         _hbKapsul(xB, yB - 38, xB, yB - 46, klBawah, 3.7);
+        _hbKapsul(xB + 5, yB - 6, xB + 5, yB + 8, klBawah, 7.0);
       });
       gambarKepalaPotret(xB, yB - 50, 10.6, pBawah.gender, pBawah.tp, Object.assign({ rot: 0.14, usia: pBawah.usia }, eB));
 
-      var xC = xB + 18, yPingC = yB - 17 + gyAng, yBahuC = yB - 40 + gyAng * 0.2;
+      var xC = xB + 17, yPingC = yB - 14 + gyAng, yBahuC = yB - 38 + gyAng * 0.2;
       _hbTubuhDanKaki(klAtas, function () {
-        _hbKurva(xC - 1, yPingC, xB - 1, yB - 14, xB - 9, yB - 9, HB_GARIS, 6.4);
-        _hbKurva(xC + 2, yPingC + 2, xB + 5, yB - 5, xB - 4, yB - 3, HB_GARIS, 6.8);
+        _hbKurva(xC - 1, yPingC - 1, xB - 2, yB - 17, xB - 10, yB - 12, HB_GARIS, 6.4);
       }, function () {
-        _hbKurva(xC - 1, yPingC, xB - 1, yB - 14, xB - 9, yB - 9, klAtasJauh, 5.8);
-        _hbBadanSamping(xC + 1, yPingC + 2, xC, yBahuC, klAtas, pAtas.gender !== 'cowok', -1, 1.24);
-        _hbKapsul(xC, yBahuC + 1, xC, yBahuC - 7, klAtas, 3.3);
-        _hbKurva(xC + 2, yPingC + 2, xB + 5, yB - 5, xB - 4, yB - 3, klAtas, 6.2);
+        _hbKurva(xC - 1, yPingC - 1, xB - 2, yB - 17, xB - 10, yB - 12, klAtasJauh, 5.8);
+        _hbBadanSamping(xC + 1, yPingC + 1, xC, yBahuC, klAtas, pAtas.gender !== 'cowok', -1, 1.24);
+        _hbKapsul(xC, yBahuC + 1, xC, yBahuC - 7, klAtas, 3.4);
       });
-      _hbKapsul(xB + 5, yB - 13, xC - 1.5, yPingC + 1.5, klBawah, 3.5, true);
+      _hbKapsul(xB + 4, yB - 13, xC - 2, yPingC + 1, klBawah, 3.5, true);
       cx.save();
       cx.strokeStyle = 'rgba(115,58,46,0.58)'; cx.lineWidth = 1.3; cx.lineCap = 'round';
-      cx.beginPath(); cx.arc(xC - 1.5, yPingC + 1.5, 2.4, Math.PI * 1.15, Math.PI * 1.85); cx.stroke();
+      cx.beginPath(); cx.arc(xC - 2, yPingC + 1, 2.4, Math.PI * 1.15, Math.PI * 1.85); cx.stroke();
       cx.restore();
+      _hbTubuhDanKaki(klAtas, function () {
+        _hbKurva(xC + 3, yPingC + 2, xB + 8, yB - 4, xB - 2, yB - 1, HB_GARIS, 7.0);
+      }, function () {
+        _hbKurva(xC + 3, yPingC + 2, xB + 8, yB - 4, xB - 2, yB - 1, klAtas, 6.4);
+      });
       gambarKepalaPotret(xC, yBahuC - 11, 10.3, pAtas.gender, pAtas.tp, Object.assign({ rot: -0.18, usia: pAtas.usia }, eA));
       _hbLendir(xB + 6, yKas + 6, t, 0.35);
       _hbKurva(xB + 4, yB - 28, xC + 2, yPingC - 2, xC + 6, yPingC + 1, klBawah, 4.0, true);
       _hbKurva(xC - 2, yBahuC + 3, xB + 6, yB - 39, xB - 2, yB - 37, klAtas, 3.8, true);
     } else if (gaya === 'cewek_atas') {
-      /* CEWEK DI ATAS: sudut 3/4 paha terbuka sehingga kapsul dari selangkangan cowok tampak jelas masuk ke panggul cewek */
+      /* CEWEK DI ATAS (Sudut 3/4 Diagonal): tubuh cowok miring diagonal & lutut cewek mengangkang kedua sisi sehingga kapsul masuk tampak jelas */
       var gerakPinggul = ritme * 4.2 * ritmeAmp;
-      _hbTubuhDanKaki(klBawah, function () {
-        _hbTulangKaki([[xKasur + 82, yKas + 1], [xKasur + 98, yKas + 1], [xKasur + 118, yKas + 5]], HB_GARIS, 7.6, HB_GARIS);
-      }, function () {
-        _hbTulangKaki([[xKasur + 82, yKas + 1], [xKasur + 98, yKas + 1], [xKasur + 118, yKas + 5]], klBawah, 7.4);
-        _hbBadanSamping(xKasur + 83, yKas + 2, xKasur + 28, yKas + 1, klBawah, pBawah.gender !== 'cowok', 1, 1.24);
-        _hbKapsul(xKasur + 27, yKas + 1, xKasur + 24, yBantal - 3, klBawah, 3.6);
-      });
-      gambarKepalaPotret(xKasur + 23, yBantal - 6, 10.6, pBawah.gender, pBawah.tp, Object.assign({ rot: -0.18, usia: pBawah.usia }, eB));
-
       var cxA = xKasur + 66;
-      var yPinggulCwk = yKas - 11 + gerakPinggul * 0.85;
+      var yPinggulCwk = yKas - 8 + gerakPinggul * 0.85;
       var xBahuCwk = cxA - 12;
-      var yBahuCwk = yKas - 36 + gerakPinggul * 0.20;
+      var yBahuCwk = yKas - 34 + gerakPinggul * 0.20;
+      /* Paha & lutut jauh cewek di sisi belakang/atas tubuh cowok */
       _hbTubuhDanKaki(klAtas, function () {
-        _hbTulangKaki([[cxA - 2, yPinggulCwk + 1], [cxA - 14, yKas + 1], [cxA + 4, yKas + 3]], HB_GARIS, 7.8, HB_GARIS);
-        _hbTulangKaki([[cxA + 4, yPinggulCwk + 2], [cxA + 1, yKas + 3], [cxA + 18, yKas + 5]], HB_GARIS, 8.4, HB_GARIS);
+        _hbTulangKaki([[cxA - 4, yPinggulCwk], [cxA - 16, yKas - 4], [cxA + 2, yKas - 2]], HB_GARIS, 7.6, HB_GARIS);
       }, function () {
-        /* Paha jauh ke depan-kiri, paha dekat ke belakang-kanan agar celah pertemuan terbuka ke kamera */
-        _hbTulangKaki([[cxA - 2, yPinggulCwk + 1], [cxA - 14, yKas + 1], [cxA + 4, yKas + 3]], klAtasJauh, 7.8);
+        _hbTulangKaki([[cxA - 4, yPinggulCwk], [cxA - 16, yKas - 4], [cxA + 2, yKas - 2]], klAtasJauh, 7.6);
+      });
+      _hbTubuhDanKaki(klBawah, function () {
+        _hbTulangKaki([[xKasur + 74, yKas + 5], [xKasur + 96, yKas + 6], [xKasur + 116, yKas + 10]], HB_GARIS, 7.8, HB_GARIS);
+      }, function () {
+        _hbTulangKaki([[xKasur + 74, yKas + 5], [xKasur + 96, yKas + 6], [xKasur + 116, yKas + 10]], klBawah, 7.6);
+        _hbBadanSamping(xKasur + 74, yKas + 5, xKasur + 28, yKas - 3, klBawah, pBawah.gender !== 'cowok', 1, 1.24);
+        _hbKapsul(xKasur + 27, yKas - 3, xKasur + 23, yBantal - 8, klBawah, 3.6);
+      });
+      gambarKepalaPotret(xKasur + 22, yBantal - 10, 10.6, pBawah.gender, pBawah.tp, Object.assign({ rot: -0.18, usia: pBawah.usia }, eB));
+
+      _hbTubuhDanKaki(klAtas, function () {
+        _hbBadanSamping(cxA + 1, yPinggulCwk, xBahuCwk, yBahuCwk, klAtas, pAtas.gender !== 'cowok', -1, 1.52, -1.0);
+      }, function () {
         _hbBadanSamping(cxA + 1, yPinggulCwk, xBahuCwk, yBahuCwk, klAtas, pAtas.gender !== 'cowok', -1, 1.52, -1.0);
         _hbKapsul(xBahuCwk, yBahuCwk + 1, xBahuCwk - 3, yBahuCwk - 6, klAtas, 3.6);
-        _hbTulangKaki([[cxA + 4, yPinggulCwk + 2], [cxA + 1, yKas + 3], [cxA + 18, yKas + 5]], klAtas, 8.4);
       });
-      _hbKapsul(cxA - 1, yKas - 1, cxA, yPinggulCwk + 2, klBawah, 3.6, true);
+      /* Kapsul tampak jelas naik dari selangkangan cowok ke panggul cewek di celah diagonal paha */
+      _hbKapsul(cxA - 1, yKas + 2, cxA, yPinggulCwk + 2, klBawah, 3.6, true);
       cx.save();
       cx.strokeStyle = 'rgba(115,58,46,0.58)'; cx.lineWidth = 1.3; cx.lineCap = 'round';
       cx.beginPath(); cx.arc(cxA, yPinggulCwk + 1.4, 2.5, Math.PI * 0.12, Math.PI * 0.88); cx.stroke();
       cx.restore();
+      /* Paha & lutut dekat cewek di sisi depan/bawah tepi kasur */
+      _hbTubuhDanKaki(klAtas, function () {
+        _hbTulangKaki([[cxA + 4, yPinggulCwk + 2], [cxA + 3, yKas + 7], [cxA + 20, yKas + 10]], HB_GARIS, 8.4, HB_GARIS, true);
+      }, function () {
+        _hbTulangKaki([[cxA + 4, yPinggulCwk + 2], [cxA + 3, yKas + 7], [cxA + 20, yKas + 10]], klAtas, 8.4, false, true);
+      });
       gambarKepalaPotret(xBahuCwk - 4, yBahuCwk - 10, 10.4, pAtas.gender, pAtas.tp, Object.assign({ rot: -0.22, usia: pAtas.usia }, eA));
-      _hbLendir(cxA - 2, yKas + 5, t, 0.55);
-      _hbTulangKaki([[xBahuCwk - 2, yBahuCwk + 3], [xBahuCwk - 9, yKas - 11], [xKasur + 42, yKas - 2]], klAtas, 3.6, HB_GARIS, true);
-      _hbKurva(xKasur + 32, yKas - 2, xKasur + 48, yKas + 2, cxA + 2, yPinggulCwk - 1, klBawah, 4.0, true);
+      _hbLendir(cxA - 2, yKas + 6, t, 0.55);
+      _hbTulangKaki([[xBahuCwk - 2, yBahuCwk + 3], [xBahuCwk - 8, yKas - 11], [xKasur + 42, yKas - 4]], klAtas, 3.6, HB_GARIS, true);
+      _hbKurva(xKasur + 32, yKas - 4, xKasur + 48, yKas + 1, cxA + 2, yPinggulCwk - 1, klBawah, 4.0, true);
     } else {
       /* ROMANTIS (Normal): paha & kaki cewek berisi membentuk kurva, siku cowok di kasur */
       var ayunP = ritme * 3.8 * ritmeAmp;
