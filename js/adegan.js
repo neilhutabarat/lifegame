@@ -1899,6 +1899,7 @@
   function gambarKarakterRumah(x, y, gender, t, o) {
     o = o || {};
     if (_modeAkt && !o.diRumah && o.skala && !o._boost) { o = Object.assign({}, o, { skala: o.skala * 1.4, _boost: 1 }); }
+    if (o.diRumah && !o._rb && !o.hb && !o.tidur) { o = Object.assign({}, o, { skala: (o.skala || 1) * 1.3, _rb: 1 }); }
     var sk = o.skala || 1, cewek = gender === 'cewek';
     var sedangJalan = !!o.jalan;
     if (typeof document !== 'undefined' && document.createElement && !o.hb && !o.tidur && !o.duduk && !o.mandi && !o.nunduk && sk <= 1.2) {
@@ -5079,7 +5080,7 @@
     var lewatJam22 = jamM >= 1320 || jamM < 300;
     /* Berdiri tenang & natural di lantai kamar + simpan hitbox untuk SETIAP penghuni */
     var xPemain = (!lewatJam22 && (pas || tamu)) ? 222 : 186;
-    kotakPemainRumah = { x: xPemain - 26, y: yBerdiri - 118, w: 52, h: 124 };
+    kotakPemainRumah = { x: xPemain - 34, y: yBerdiri - 152, w: 68, h: 160 };
     kotakPasanganRumah = null;
     kotakTamuRumah = null;
     kotakPenghuniRumah = [];
@@ -5126,8 +5127,8 @@
     }
     if (pas) {
       var tpPas = pas.tampilan || tampilanDariNama(pas.nama, pas.gender, false);
-      if (pas.id) kotakPenghuniRumah.push({ id: pas.id, x: 136 - 26, y: yBerdiri + 4 - 118, w: 52, h: 124 });
-      else kotakPasanganRumah = { x: 136 - 26, y: yBerdiri + 4 - 118, w: 52, h: 124 };
+      if (pas.id) kotakPenghuniRumah.push({ id: pas.id, x: 136 - 34, y: yBerdiri + 4 - 152, w: 68, h: 160 });
+      else kotakPasanganRumah = { x: 136 - 34, y: yBerdiri + 4 - 152, w: 68, h: 160 };
       gambarKarakterRumah(136, yBerdiri + 4, pas.gender, t + 400, {
         diRumah: true, namaAsli: pas.nama, baju: (tpPas && tpPas.baju) || (pas.gender === 'cewek' ? '#d46a7e' : '#2d5a88'), tampilan: tpPas, usia: pas.usia, hamil: !!pas.hamil, label: pas.nama + (pas.livingTogether ? ' (Serumah)' : '')
       });
@@ -5135,7 +5136,7 @@
     if (tamu) {
       var xTamu = pas ? 292 : 132;
       var tpTamu = tamu.tampilan || tampilanDariNama(tamu.nama, tamu.gender, false);
-      kotakTamuRumah = { x: xTamu - 26, y: yBerdiri + 4 - 118, w: 52, h: 124 };
+      kotakTamuRumah = { x: xTamu - 34, y: yBerdiri + 4 - 152, w: 68, h: 160 };
       gambarKarakterRumah(xTamu, yBerdiri + 4, tamu.gender || 'cewek', t + 650, {
         diRumah: true, namaAsli: tamu.nama, baju: (tpTamu && tpTamu.baju) || (tamu.gender === 'cowok' ? '#235789' : '#ec4899'), tampilan: tpTamu, usia: tamu.usia, label: tamu.nama + ' (Tamu)'
       });
@@ -5390,7 +5391,15 @@
     }
     cx.restore();
   }
+  var _geserRumahX = 0;
   function gambarInteriorHunian(s, t) {
+    /* layar lebar: tengah-kan isi rumah (dulu menumpuk di pojok kiri & kanan kosong) */
+    var dx = W > 560 ? Math.round((W - 400) * 0.5) : 0;
+    _geserRumahX = dx;
+    cx.save(); cx.translate(dx, 0);
+    try { gambarInteriorHunianAsli(s, t); } finally { cx.restore(); }
+  }
+  function gambarInteriorHunianAsli(s, t) {
     var m = s.menit % 1440;
     var isRumahDinas = !!(s.diMessKapal && s.diMessKapal.mode === 'rumah_dinas');
     var temaDinas = isRumahDinas ? (s.diMessKapal.temaKota || '') : '';
@@ -5405,7 +5414,7 @@
     var yBerdiri = lantai + 56;
 
     /* 1. Dinding & aksen arsitektur tiap tipe rumah/kos/kontrakan/apartemen */
-    kotak(0, 0, W, lantai, T.dinding);
+    kotak(-_geserRumahX, 0, W + _geserRumahX, lantai, T.dinding);
     if (T.panelKayu) {
       kotak(0, 0, 68, lantai, '#c9a87c');
       cx.fillStyle = 'rgba(85,55,28,.22)';
@@ -5414,40 +5423,40 @@
       cx.strokeStyle = 'rgba(184,155,103,.38)'; cx.lineWidth = 1.5;
       cx.strokeRect(14, lantai - 186, 94, 156);
       cx.strokeRect(252, lantai - 186, 94, 156);
-      kotak(0, lantai - 198, W, 4, 'rgba(184,155,103,.45)');
+      kotak(-_geserRumahX, lantai - 198, W + _geserRumahX, 4, 'rgba(184,155,103,.45)');
     } else if (T.listDinding) {
-      kotak(0, lantai - 68, W, 68, 'rgba(0,0,0,.035)');
-      kotak(0, lantai - 70, W, 3, T.plint);
+      kotak(-_geserRumahX, lantai - 68, W + _geserRumahX, 68, 'rgba(0,0,0,.035)');
+      kotak(-_geserRumahX, lantai - 70, W + _geserRumahX, 3, T.plint);
     } else {
       cx.fillStyle = 'rgba(0,0,0,.025)';
-      for (var wx = 0; wx < W; wx += 36) cx.fillRect(wx, 0, 1.5, lantai);
+      for (var wx = -_geserRumahX; wx < W; wx += 36) cx.fillRect(wx, 0, 1.5, lantai);
     }
     /* P71: Ambient Occlusion dinding + lantai bertekstur & kilau cahaya jendela HD agar rumah tidak datar seperti kertas */
     var aoAtas = cx.createLinearGradient(0, 0, 0, 56);
     aoAtas.addColorStop(0, 'rgba(15,23,42,0.22)'); aoAtas.addColorStop(1, 'rgba(15,23,42,0)');
-    cx.fillStyle = aoAtas; cx.fillRect(0, 0, W, 56);
+    cx.fillStyle = aoAtas; cx.fillRect(-_geserRumahX, 0, W + _geserRumahX, 56);
     var aoBawah = cx.createLinearGradient(0, lantai - 28, 0, lantai);
     aoBawah.addColorStop(0, 'rgba(15,23,42,0)'); aoBawah.addColorStop(1, 'rgba(15,23,42,0.16)');
-    cx.fillStyle = aoBawah; cx.fillRect(0, lantai - 28, W, 28);
-    kotak(0, lantai - 7, W, 7, T.plint);
+    cx.fillStyle = aoBawah; cx.fillRect(-_geserRumahX, lantai - 28, W + _geserRumahX, 28);
+    kotak(-_geserRumahX, lantai - 7, W + _geserRumahX, 7, T.plint);
 
     /* 2. Lantai sesuai material (keramik, granit, parket kayu, vinyl, marmer) + gradien kedalaman 3D */
     var grLnt = cx.createLinearGradient(0, lantai, 0, H);
     grLnt.addColorStop(0, T.lantai); grLnt.addColorStop(1, geserHex(T.lantai, -28));
-    cx.fillStyle = grLnt; cx.fillRect(0, lantai, W, H - lantai);
+    cx.fillStyle = grLnt; cx.fillRect(-_geserRumahX, lantai, W + _geserRumahX, H - lantai);
     if (T.ubin === 'parket') {
       cx.strokeStyle = 'rgba(75,45,20,.18)'; cx.lineWidth = 1;
-      for (var py = lantai + 12; py < H; py += 14) { cx.beginPath(); cx.moveTo(0, py); cx.lineTo(W, py); cx.stroke(); }
-      for (var pxx = 0; pxx < W; pxx += 44) { cx.beginPath(); cx.moveTo(pxx, lantai); cx.lineTo(pxx - 18, H); cx.stroke(); }
+      for (var py = lantai + 12; py < H; py += 14) { cx.beginPath(); cx.moveTo(-_geserRumahX, py); cx.lineTo(W, py); cx.stroke(); }
+      for (var pxx = -_geserRumahX; pxx < W; pxx += 44) { cx.beginPath(); cx.moveTo(pxx, lantai); cx.lineTo(pxx - 18, H); cx.stroke(); }
     } else if (T.ubin === 'marmer' || T.ubin === 'granit') {
       cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.lineWidth = 1;
-      for (var gy = lantai + 28; gy < H; gy += 32) { cx.beginPath(); cx.moveTo(0, gy); cx.lineTo(W, gy); cx.stroke(); }
+      for (var gy = lantai + 28; gy < H; gy += 32) { cx.beginPath(); cx.moveTo(-_geserRumahX, gy); cx.lineTo(W, gy); cx.stroke(); }
       for (var gx2 = 20; gx2 < W + 40; gx2 += 64) { cx.beginPath(); cx.moveTo(gx2, lantai); cx.lineTo(gx2 - 26, H); cx.stroke(); }
     } else {
       var stepU = T.ubin === 'kotakBesar' ? 34 : 24;
       cx.strokeStyle = 'rgba(0,0,0,.075)'; cx.lineWidth = 1;
-      for (var uy = lantai + stepU; uy < H; uy += stepU) { cx.beginPath(); cx.moveTo(0, uy); cx.lineTo(W, uy); cx.stroke(); }
-      for (var ux = 0; ux < W + 30; ux += stepU * 1.6) { cx.beginPath(); cx.moveTo(ux, lantai); cx.lineTo(ux - 24, H); cx.stroke(); }
+      for (var uy = lantai + stepU; uy < H; uy += stepU) { cx.beginPath(); cx.moveTo(-_geserRumahX, uy); cx.lineTo(W, uy); cx.stroke(); }
+      for (var ux = -_geserRumahX; ux < W + 30; ux += stepU * 1.6) { cx.beginPath(); cx.moveTo(ux, lantai); cx.lineTo(ux - 24, H); cx.stroke(); }
     }
     /* Kilau pantulan cahaya jendela & volumetric light shaft pada lantai rumah */
     var gpR = gelap(m);
@@ -5461,7 +5470,7 @@
       /* Halo hangat lampu plafon malam hari */
       var grLpR = cx.createRadialGradient(180, 42, 4, 180, 42, 165);
       grLpR.addColorStop(0, 'rgba(255,232,165,0.28)'); grLpR.addColorStop(1, 'rgba(255,232,165,0)');
-      cx.fillStyle = grLpR; cx.fillRect(0, 0, W, lantai + 90);
+      cx.fillStyle = grLpR; cx.fillRect(-_geserRumahX, 0, W + _geserRumahX, lantai + 90);
     }
 
     /* 3. Jendela & Pemandangan Luar (85 cm s/d 205 cm di dinding) */
@@ -5492,7 +5501,7 @@
       /* P324: Desain Villa Bali 100% autentik (kaso kayu jati plafon, pilar batu paras, dinding bata terakota, ukiran Bali, Candi Bentar, kelapa & pot kamboja) */
       cx.save();
       /* Balok & kaso kayu jati tropis di plafon atas */
-      kotak(0, 0, W, 14, '#5c2d0e');
+      kotak(-_geserRumahX, 0, W + _geserRumahX, 14, '#5c2d0e');
       for (var rkB = 18; rkB < W; rkB += 44) { kotak(rkB, 0, 8, 22, '#78350f'); }
       /* Pilar batu paras Bali di tepi kiri & kanan ruangan */
       kotak(0, 14, 18, lantai - 14, '#d6b892');
@@ -5528,7 +5537,7 @@
     } else if (temaKotaH === 'pontianak' && s.diMessKapal && s.diMessKapal.mode === 'rumah_dinas') {
       /* Aksen Rumah Dinas Pontianak: panel kayu ulin hangat, ornamen corak insang Melayu & nuansa tepian Sungai Kapuas */
       cx.save();
-      kotak(0, lantai - 68, W, 61, 'rgba(120,53,15,0.12)');
+      kotak(-_geserRumahX, lantai - 68, W + _geserRumahX, 61, 'rgba(120,53,15,0.12)');
       cx.strokeStyle = 'rgba(202,138,4,0.42)'; cx.lineWidth = 1.6;
       for (var ixP = 8; ixP < W - 8; ixP += 18) {
         cx.beginPath(); cx.moveTo(ixP, lantai - 66); cx.lineTo(ixP + 9, lantai - 72); cx.lineTo(ixP + 18, lantai - 66); cx.stroke();
@@ -10120,6 +10129,7 @@
   function gambar(s, t) {
     if (!cx) return;
     pulihKanvas();
+    _geserRumahX = 0;
     try {
       gambarInti(s, t);
     } catch (e1) {
@@ -10335,7 +10345,7 @@
   /* ketukan: koordinat layar (px CSS relatif kanvas) */
   function ketuk(px, py) {
     var sk = skalaKanvas(), fCss = sk.f / (dpr || 1), oxCss = sk.ox / (dpr || 1);
-    var x = (px - oxCss) / fCss, y = py / fCss + anim.angkat;
+    var x = (px - oxCss) / fCss - _geserRumahX, y = py / fCss + anim.angkat;
     function di(k) { return k && x >= k.x && x <= k.x + k.w && y >= k.y && y <= k.y + k.h; }
     if (di(kotakPemainRumah)) return 'pemainRumah';
     for (var pi = 0; pi < kotakPenghuniRumah.length; pi++) {
