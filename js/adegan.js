@@ -1615,6 +1615,7 @@
     cx.save(); cx.globalAlpha = 0.4; cx.strokeStyle = '#fff'; cx.lineWidth = 0.8; var ph = (nowMs / 900) % 1; cx.beginPath(); cx.moveTo(x, y - 3 - ph * 6); cx.lineTo(x + 1, y - 6 - ph * 6); cx.stroke(); cx.restore();
   }
   function gambarWarkopSopir(x, yKaki, nowMs, s) {
+    if (_sembunyiPemain && s && (!s.namaPemain || s.namaPemain === _namaPemainAktif || s.namaPemain === 'Kamu')) { if (!_posPemain) _posPemain = { tf: cx.getTransform(), x: x, y: yKaki, sk: 0.5 }; return; }
     var up = Math.sin(nowMs / 700) * 0.8;
     var gSop = (s && s.gender) || 'cowok';
     var bjSop = (s && s.warnaBaju) || '#16a34a';
@@ -2169,6 +2170,7 @@
   var _charSpriteCache = {}, _charSpriteKeys = [];
   function gambarKarakterRumah(x, y, gender, t, o) {
     o = o || {};
+    if (_sembunyiPemain && o.label && (o.label === _namaPemainAktif || o.label === 'Kamu')) { if (!_posPemain) _posPemain = { tf: cx.getTransform(), x: x, y: y, sk: 0.81 * (o.skala || 1) * (o.diRumah ? 1.12 : 0.64 * (_modeAkt ? 1.4 : 1)) }; return; }
     if (_modeAkt && !o.diRumah && o.skala && !o._boost) { o = Object.assign({}, o, { skala: o.skala * 1.4, _boost: 1 }); }
     if (o.diRumah && !o._rb && !o.hb && !o.tidur) { o = Object.assign({}, o, { skala: (o.skala || 1) * 1.40, _rb: 1 }); }
     var sk = o.skala || 1, cewek = gender === 'cewek';
@@ -2207,7 +2209,7 @@
     return;
   }
 
-  var _jasHujanAktif = false, _namaPemainAktif = '';
+  var _jasHujanAktif = false, _namaPemainAktif = '', _sembunyiPemain = false, _posPemain = null;
   /* P114: tekstur rambut realistis: helaian halus, volume (gelap di tepi) dan kilau. Dipakai setelah path rambut di-fill (path aktif jadi area klip). */
   function _helaiAcak(i, k) { var v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); }
   function _teksturRambut(c, wr, jenis, p) {
@@ -4119,8 +4121,8 @@
   }
 
   /* P468: pasangan berdiri berpelukan di tempat (ukuran sama dgn karakter rumah). leher=false → ciuman bibir; leher=true → cowok mencium leher, kepala cewek mendongak */
-  function gambarMesraBerdiri(xm, yKaki, t, cwo, cwk, leher) {
-    var sc = 0.62 * 1.4; /* setara karakter berdiri di rumah */
+  function gambarMesraBerdiri(xm, yKaki, t, cwo, cwk, leher, skala) {
+    var sc = skala || 0.62 * 1.4; /* setara karakter berdiri di rumah */
     var gerak = Math.sin(t / (leher ? 380 : 460)), tekan = (gerak + 1) * 0.5;
     var tpM = tampilanPakai(cwo.tp, '', 'cowok', false), tpF = tampilanPakai(cwk.tp, '', 'cewek', false);
     var skinM = tpM.kulitHex || '#fff3ea', skinF = tpF.kulitHex || '#fff5ee';
@@ -10985,6 +10987,30 @@
     anim.kedip -= dt; if (anim.kedip < -3400 - Math.random() * 1500) anim.kedip = 140;
     aturMotor(dt, s.menit, s.jalan ? s.kecepatan : 0.4, s);
 
+    /* P469: ciuman & cium leher di LUAR rumah juga langsung di tempat: adegan lokasi tetap tampil, pemain disembunyikan, pasangan berpelukan di depan */
+    if (s.hbAnim && s.hbAnim.mesra && (s.hbAnim.varian === 'ciuman' || s.hbAnim.varian === 'foreplay') && s.posisi !== 'kos' && !_sembunyiPemain) {
+      var sLok = {}; for (var kL in s) sLok[kL] = s[kL]; sLok.hbAnim = null;
+      /* sedang mesra = sudah turun dari motor (animasi parkir dianggap selesai) */
+      if (s.ojek && s.ojek.parkirMulai) { var oL = {}; for (var kO in s.ojek) oL[kO] = s.ojek[kO]; oL.parkirMulai = 1; sLok.ojek = oL; }
+      if (s.tempatMakan && s.tempatMakan.parkirMulai) { var tmL = {}; for (var kT in s.tempatMakan) tmL[kT] = s.tempatMakan[kT]; tmL.parkirMulai = 1; sLok.tempatMakan = tmL; }
+      _sembunyiPemain = true; _posPemain = null;
+      try { gambarInti(sLok, t); } finally { _sembunyiPemain = false; }
+      setSkala(0);
+      var posM = _posPemain; _posPemain = null;
+      var AmL = s.hbAnim, gPl = s.gender || 'cewek', gPs = AmL.gB || (gPl === 'cowok' ? 'cewek' : 'cowok');
+      var tpPl = s.tampilan || tampilanDariNama(s.namaPemain || '', gPl, false), tpPs = AmL.tpB || tampilanDariNama(AmL.nama || 'Pasangan', gPs, false);
+      var oPl = { tp: tpPl, usia: s.usiaPemain || 24 }, oPs = { tp: tpPs, usia: AmL.usiaB || 24 };
+      var cwoL = gPl === 'cowok' ? oPl : oPs, cwkL = gPl === 'cowok' ? oPs : oPl;
+      if (posM) { /* berdiri tepat di tempat pemain tadi berada (ruang & skala adegan yang sama) */
+        cx.save(); cx.setTransform(posM.tf);
+        gambarMesraBerdiri(posM.x, posM.y, t, cwoL, cwkL, AmL.varian === 'foreplay', Math.max(0.3, Math.min(1.3, posM.sk)));
+        cx.restore();
+      } else {
+        var yLk = W > H ? Math.round(H * 0.47) + 112 : H - 240;
+        gambarMesraBerdiri(Math.round(W * 0.6), yLk, t, cwoL, cwkL, AmL.varian === 'foreplay', 0.57);
+      }
+      return;
+    }
     if (s.hbAnim && !isHbDiRanjangRumah(s)) { setSkala(0); cx.fillStyle = '#2a1a26'; cx.fillRect(0, 0, W, H); gambarAdeganHb(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     if (s.latarAwal) { setSkala(0); gambarLatarAwal(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     if (s.pindah) { setSkala(0); gambarPindahan(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
