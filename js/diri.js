@@ -7111,6 +7111,306 @@
     };
   }
 
+  /* ==========================================================================
+     JAM TERBANG HB PORNSTAR (JAM, MENIT, DETIK — HANYA SAAT PENETRASI AKTIF)
+     - Foreplay, intro/outro & jeda pindah variasi HB TIDAK dihitung!
+     - 5 Gelar Resmi:
+       0–100 jam = Amatir
+       101–1.000 jam = Bintang Naik Daun
+       1.001–10.000 jam = Bintang Profesional
+       10.001–100.000 jam = Superstar Global
+       >100.000 (100.001+) jam = Master Pornstar
+     ========================================================================== */
+  function gelarJamTerbang(detik) {
+    var dTot = Math.max(0, Math.floor(Number(detik) || 0));
+    var jamExact = dTot / 3600;
+    var jamFloor = Math.floor(jamExact);
+    var menit = Math.floor((dTot % 3600) / 60);
+    var dtk = dTot % 60;
+    var tier;
+    if (dTot <= 100 * 3600) tier = { level: 1, gelar: 'Amatir', ikon: '🌱', warna: '#64748b', rentang: '0 – 100 jam' };
+    else if (dTot <= 1000 * 3600) tier = { level: 2, gelar: 'Bintang Naik Daun', ikon: '✨', warna: '#0284c7', rentang: '101 – 1.000 jam' };
+    else if (dTot <= 10000 * 3600) tier = { level: 3, gelar: 'Bintang Profesional', ikon: '🔥', warna: '#9333ea', rentang: '1.001 – 10.000 jam' };
+    else if (dTot <= 100000 * 3600) tier = { level: 4, gelar: 'Superstar Global', ikon: '⭐', warna: '#ea580c', rentang: '10.001 – 100.000 jam' };
+    else tier = { level: 5, gelar: 'Master Pornstar', ikon: '👑', warna: '#be123c', rentang: '100.001+ jam' };
+    return {
+      level: tier.level,
+      gelar: tier.gelar,
+      ikon: tier.ikon,
+      warna: tier.warna,
+      rentang: tier.rentang,
+      jam: jamFloor,
+      menit: menit,
+      detik: dtk,
+      totalDetik: dTot
+    };
+  }
+
+  function formatJamTerbang(detik, pendek) {
+    var dTot = Math.max(0, Math.floor(Number(detik) || 0));
+    var jam = Math.floor(dTot / 3600);
+    var menit = Math.floor((dTot % 3600) / 60);
+    var dtk = dTot % 60;
+    if (pendek) return jam.toLocaleString('id-ID') + 'j ' + menit + 'm ' + dtk + 'd';
+    return jam.toLocaleString('id-ID') + ' jam ' + menit + ' menit ' + dtk + ' detik';
+  }
+
+  function formatHmsDetik(detik) {
+    var dTot = Math.max(0, Math.floor(Number(detik) || 0));
+    var jam = Math.floor(dTot / 3600);
+    var menit = Math.floor((dTot % 3600) / 60);
+    var dtk = dTot % 60;
+    return (jam < 10 ? '0' : '') + jam + ':' + (menit < 10 ? '0' : '') + menit + ':' + (dtk < 10 ? '0' : '') + dtk;
+  }
+
+  function _seedRand01(seedStr, salt) {
+    if (!seedStr) return Math.random();
+    var s = String(seedStr) + '#' + (salt || 0);
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return ((h >>> 0) % 100000) / 100000;
+  }
+
+  /* Hitung penetrasi aktif: kurangi foreplay/intro/outro & jeda saat pindah variasi gaya HB */
+  function hitungPenetrasiSesi(totalMenit, jmlVariasi, adaForeplay, seedStr) {
+    var totD = Math.max(60, Math.round((Number(totalMenit) || 120) * 60));
+    var varN = Math.max(1, Math.round(Number(jmlVariasi) || 2));
+    var r1 = _seedRand01(seedStr, 1), r2 = _seedRand01(seedStr, 2), r3 = _seedRand01(seedStr, 3);
+    var skala = Math.min(1.4, Math.max(0.18, totD / 7200));
+    var fpFrac = (adaForeplay === false) ? (0.04 + r1 * 0.03) : (0.18 + r1 * 0.11);
+    var foreplayDetik = Math.min(Math.round(totD * 0.40), Math.round(totD * fpFrac + (13 + Math.floor(r2 * 41))));
+    var jmlJeda = varN > 1 ? (varN - 1) : (totD >= 3600 ? 1 : 0);
+    var jedaPerSwitch = (165 + r3 * 145) * skala;
+    var jedaDetik = Math.min(Math.round(totD * 0.34), Math.round(jmlJeda * jedaPerSwitch + jmlJeda * (9 + Math.floor(r1 * 23))));
+    if (foreplayDetik + jedaDetik > Math.round(totD * 0.72)) {
+      var rasio = (totD * 0.68) / Math.max(1, foreplayDetik + jedaDetik);
+      foreplayDetik = Math.round(foreplayDetik * rasio);
+      jedaDetik = Math.round(jedaDetik * rasio);
+    }
+    var penetrasiDetik = Math.max(60, totD - foreplayDetik - jedaDetik);
+    foreplayDetik = Math.max(0, totD - penetrasiDetik - jedaDetik);
+    return {
+      totalDetik: totD,
+      penetrasiDetik: penetrasiDetik,
+      foreplayDetik: foreplayDetik,
+      jedaDetik: jedaDetik,
+      jumlahJeda: jmlJeda,
+      penetrasiHms: formatHmsDetik(penetrasiDetik),
+      penetrasiTeks: formatJamTerbang(penetrasiDetik, true),
+      foreplayTeks: formatJamTerbang(foreplayDetik, true),
+      jedaTeks: formatJamTerbang(jedaDetik, true)
+    };
+  }
+
+  function siapkanJamTerbangPornstar(kl, S) {
+    if (!kl) return { totalDetik: 0, info: gelarJamTerbang(0), teks: '0 jam 0 menit 0 detik', singkat: '0j 0m 0d', rincian: { videoCount: 0, totalVideoDetik: 0, foreplayDetik: 0, jedaDetik: 0, penetrasiDetik: 0 } };
+    kl.pornstarDetikHB = Math.max(0, Math.floor(Number(kl.pornstarDetikHB) || 0));
+    kl.pornstarJamRincian = kl.pornstarJamRincian || { videoCount: 0, totalVideoDetik: 0, foreplayDetik: 0, jedaDetik: 0, penetrasiDetik: 0 };
+    var rc = kl.pornstarJamRincian;
+    var vids = kl.videoRilis || [];
+    for (var i = 0; i < vids.length; i++) {
+      var v = vids[i];
+      if (!v) continue;
+      if (v.penetrasiDetik == null || v.totalDetik == null) {
+        var pen = hitungPenetrasiSesi((v.durasiJam || 2) * 60, v.sesi || 2, true, v.id || (kl.id + '_v_' + i));
+        v.totalDetik = pen.totalDetik;
+        v.penetrasiDetik = pen.penetrasiDetik;
+        v.foreplayDetik = pen.foreplayDetik;
+        v.jedaDetik = pen.jedaDetik;
+        v.jumlahJeda = pen.jumlahJeda;
+        v.penetrasiHms = pen.penetrasiHms;
+        v.penetrasiTeks = pen.penetrasiTeks;
+      }
+      if (!v._hbSynced) {
+        v._hbSynced = true;
+        kl.pornstarDetikHB += Math.max(0, Math.floor(v.penetrasiDetik || 0));
+        rc.videoCount = (rc.videoCount || 0) + 1;
+        rc.totalVideoDetik = (rc.totalVideoDetik || 0) + (v.totalDetik || 7200);
+        rc.foreplayDetik = (rc.foreplayDetik || 0) + (v.foreplayDetik || 0);
+        rc.jedaDetik = (rc.jedaDetik || 0) + (v.jedaDetik || 0);
+        rc.penetrasiDetik = (rc.penetrasiDetik || 0) + (v.penetrasiDetik || 0);
+      }
+    }
+    /* Backfill jam terbang dari riwayat syuting lampau di riwayatHb yang belum masuk videoRilis */
+    if (!kl._hbBackfillPastDone && isIstriPornstar(kl) && kl.riwayatHb && Array.isArray(kl.riwayatHb.daftar)) {
+      kl._hbBackfillPastDone = true;
+      var totSesiVideo = 0;
+      vids.forEach(function (vx) { if (vx) totSesiVideo += (vx.sesi || 2); });
+      var nonPemR = kl.riwayatHb.daftar.filter(function (r) {
+        return r && r.nama && r.id !== 'pemain' && (!S || r.nama !== S.namaPemain);
+      });
+      var totNonPemKali = 0;
+      nonPemR.forEach(function (r) { totNonPemKali += Math.max(1, r.jml || 1); });
+      var selisihSesi = Math.max(0, totNonPemKali - totSesiVideo);
+      if (selisihSesi > 0) {
+        var estShootLama = Math.max(1, Math.round(selisihSesi / 3));
+        for (var kS = 0; kS < estShootLama; kS++) {
+          var sBagi = (kS === estShootLama - 1) ? Math.max(1, selisihSesi - kS * 3) : 3;
+          var penPast = hitungPenetrasiSesi(120, Math.min(5, Math.max(2, sBagi)), true, (kl.id || 'kl') + '_past_' + kS);
+          kl.pornstarDetikHB += penPast.penetrasiDetik;
+          rc.videoCount = (rc.videoCount || 0) + 1;
+          rc.totalVideoDetik = (rc.totalVideoDetik || 0) + penPast.totalDetik;
+          rc.foreplayDetik = (rc.foreplayDetik || 0) + penPast.foreplayDetik;
+          rc.jedaDetik = (rc.jedaDetik || 0) + penPast.jedaDetik;
+          rc.penetrasiDetik = (rc.penetrasiDetik || 0) + penPast.penetrasiDetik;
+        }
+      }
+    }
+    return {
+      totalDetik: kl.pornstarDetikHB,
+      info: gelarJamTerbang(kl.pornstarDetikHB),
+      teks: formatJamTerbang(kl.pornstarDetikHB, false),
+      singkat: formatJamTerbang(kl.pornstarDetikHB, true),
+      rincian: rc
+    };
+  }
+
+  function parseDurasiMenitStr(durStr, defMenit) {
+    if (typeof durStr === 'number' && durStr > 0) return durStr;
+    var m = String(durStr || '').match(/^(\d+):(\d+)$/);
+    if (m) return Math.max(1, parseInt(m[1], 10) + (parseInt(m[2], 10) / 60));
+    return defMenit || 45;
+  }
+
+  function siapkanJamTerbangPemain(S) {
+    if (!S) return { aktif: false, totalDetik: 0, info: gelarJamTerbang(0), teks: '0 jam 0 menit 0 detik', singkat: '0j 0m 0d', rincian: { videoCount: 0, totalVideoDetik: 0, foreplayDetik: 0, jedaDetik: 0, penetrasiDetik: 0 } };
+    S.pornstarDetikHB = Math.max(0, Math.floor(Number(S.pornstarDetikHB) || 0));
+    S.pornstarJamRincian = S.pornstarJamRincian || { videoCount: 0, totalVideoDetik: 0, foreplayDetik: 0, jedaDetik: 0, penetrasiDetik: 0 };
+    var rp = S.pornstarJamRincian;
+    var of = S.onlyfans;
+    if (of) {
+      (of.video || []).forEach(function (v, idx) {
+        if (!v) return;
+        if (v.penetrasiDetik == null) {
+          var menV = parseDurasiMenitStr(v.durasi, 45);
+          var penV = hitungPenetrasiSesi(menV, Math.max(2, (v.jmlPartner || 0) + 2), true, v.id || ('of_' + idx));
+          v.totalDetik = penV.totalDetik;
+          v.penetrasiDetik = penV.penetrasiDetik;
+          v.foreplayDetik = penV.foreplayDetik;
+          v.jedaDetik = penV.jedaDetik;
+          v.jumlahJeda = penV.jumlahJeda;
+          v.penetrasiHms = penV.penetrasiHms;
+          v.penetrasiTeks = penV.penetrasiTeks;
+        }
+        if (!v._hbSynced) {
+          v._hbSynced = true;
+          S.pornstarDetikHB += Math.max(0, Math.floor(v.penetrasiDetik || 0));
+          rp.videoCount = (rp.videoCount || 0) + 1;
+          rp.totalVideoDetik = (rp.totalVideoDetik || 0) + (v.totalDetik || 2700);
+          rp.foreplayDetik = (rp.foreplayDetik || 0) + (v.foreplayDetik || 0);
+          rp.jedaDetik = (rp.jedaDetik || 0) + (v.jedaDetik || 0);
+          rp.penetrasiDetik = (rp.penetrasiDetik || 0) + (v.penetrasiDetik || 0);
+        }
+      });
+      (of.riwayatPhSg || []).forEach(function (rw, idx) {
+        if (!rw) return;
+        if (rw.penetrasiDetik == null) {
+          var penSg = hitungPenetrasiSesi(360, 4, true, 'phsg_' + (rw.hari || idx) + '_' + (rw.phNama || idx));
+          rw.totalDetik = penSg.totalDetik;
+          rw.penetrasiDetik = penSg.penetrasiDetik;
+          rw.foreplayDetik = penSg.foreplayDetik;
+          rw.jedaDetik = penSg.jedaDetik;
+          rw.jumlahJeda = penSg.jumlahJeda;
+          rw.penetrasiHms = penSg.penetrasiHms;
+          rw.penetrasiTeks = penSg.penetrasiTeks;
+        }
+        if (!rw._hbSynced) {
+          rw._hbSynced = true;
+          S.pornstarDetikHB += Math.max(0, Math.floor(rw.penetrasiDetik || 0));
+          rp.videoCount = (rp.videoCount || 0) + 1;
+          rp.totalVideoDetik = (rp.totalVideoDetik || 0) + (rw.totalDetik || 21600);
+          rp.foreplayDetik = (rp.foreplayDetik || 0) + (rw.foreplayDetik || 0);
+          rp.jedaDetik = (rp.jedaDetik || 0) + (rw.jedaDetik || 0);
+          rp.penetrasiDetik = (rp.penetrasiDetik || 0) + (rw.penetrasiDetik || 0);
+        }
+      });
+    }
+    var ph = S.pornhub;
+    if (ph) {
+      [].concat(ph.arsip || [], ph.upload || []).forEach(function (pv, idx) {
+        if (!pv) return;
+        if (pv.penetrasiDetik == null) {
+          var penPv = hitungPenetrasiSesi(90, 3, true, pv.id || ('phv_' + idx));
+          pv.totalDetik = penPv.totalDetik;
+          pv.penetrasiDetik = penPv.penetrasiDetik;
+          pv.foreplayDetik = penPv.foreplayDetik;
+          pv.jedaDetik = penPv.jedaDetik;
+          pv.jumlahJeda = penPv.jumlahJeda;
+          pv.penetrasiHms = penPv.penetrasiHms;
+          pv.penetrasiTeks = penPv.penetrasiTeks;
+        }
+        if (!pv._hbSynced) {
+          pv._hbSynced = true;
+          S.pornstarDetikHB += Math.max(0, Math.floor(pv.penetrasiDetik || 0));
+          rp.videoCount = (rp.videoCount || 0) + 1;
+          rp.totalVideoDetik = (rp.totalVideoDetik || 0) + (pv.totalDetik || 5400);
+          rp.foreplayDetik = (rp.foreplayDetik || 0) + (pv.foreplayDetik || 0);
+          rp.jedaDetik = (rp.jedaDetik || 0) + (pv.jedaDetik || 0);
+          rp.penetrasiDetik = (rp.penetrasiDetik || 0) + (pv.penetrasiDetik || 0);
+        }
+      });
+    }
+    var aktif = !!((of && (of.aktif || (of.video && of.video.length) || (of.riwayatPhSg && of.riwayatPhSg.length))) ||
+      (ph && ((ph.arsip && ph.arsip.length) || (ph.upload && ph.upload.length))) || S.pornstarDetikHB > 0);
+    return {
+      aktif: aktif,
+      totalDetik: S.pornstarDetikHB,
+      info: gelarJamTerbang(S.pornstarDetikHB),
+      teks: formatJamTerbang(S.pornstarDetikHB, false),
+      singkat: formatJamTerbang(S.pornstarDetikHB, true),
+      rincian: rp
+    };
+  }
+
+  function catatLivePenetrasiPemain(S, ukurObj, itemRef) {
+    if (!S || !ukurObj) return 0;
+    var jt = siapkanJamTerbangPemain(S);
+    var pBaru = Math.max(0, Math.floor(Number(ukurObj.penetrasiDetik) || 0));
+    var fBaru = Math.max(0, Math.floor(Number(ukurObj.foreplayDetik) || 0));
+    var jBaru = Math.max(0, Math.floor(Number(ukurObj.jedaDetik) || 0));
+    var tBaru = Math.max(pBaru + fBaru + jBaru, Math.floor(Number(ukurObj.totalDetik) || (pBaru + fBaru + jBaru)));
+    var rp = S.pornstarJamRincian;
+    if (itemRef) {
+      var prevP = Math.max(0, Math.floor(itemRef.penetrasiDetik || 0));
+      var prevF = Math.max(0, Math.floor(itemRef.foreplayDetik || 0));
+      var prevJ = Math.max(0, Math.floor(itemRef.jedaDetik || 0));
+      var prevT = Math.max(0, Math.floor(itemRef.totalDetik || 0));
+      if (itemRef._hbSynced) {
+        S.pornstarDetikHB = Math.max(0, S.pornstarDetikHB - prevP + pBaru);
+        rp.penetrasiDetik = Math.max(0, (rp.penetrasiDetik || 0) - prevP + pBaru);
+        rp.foreplayDetik = Math.max(0, (rp.foreplayDetik || 0) - prevF + fBaru);
+        rp.jedaDetik = Math.max(0, (rp.jedaDetik || 0) - prevJ + jBaru);
+        rp.totalVideoDetik = Math.max(0, (rp.totalVideoDetik || 0) - prevT + tBaru);
+      } else {
+        itemRef._hbSynced = true;
+        S.pornstarDetikHB += pBaru;
+        rp.videoCount = (rp.videoCount || 0) + 1;
+        rp.penetrasiDetik = (rp.penetrasiDetik || 0) + pBaru;
+        rp.foreplayDetik = (rp.foreplayDetik || 0) + fBaru;
+        rp.jedaDetik = (rp.jedaDetik || 0) + jBaru;
+        rp.totalVideoDetik = (rp.totalVideoDetik || 0) + tBaru;
+      }
+      itemRef.penetrasiDetik = pBaru;
+      itemRef.foreplayDetik = fBaru;
+      itemRef.jedaDetik = jBaru;
+      itemRef.totalDetik = tBaru;
+      itemRef.jumlahJeda = ukurObj.jumlahJeda || 0;
+      itemRef.penetrasiHms = formatHmsDetik(pBaru);
+      itemRef.penetrasiTeks = formatJamTerbang(pBaru, true);
+    } else if (jt.aktif) {
+      S.pornstarDetikHB += pBaru;
+      rp.videoCount = (rp.videoCount || 0) + 1;
+      rp.penetrasiDetik = (rp.penetrasiDetik || 0) + pBaru;
+      rp.foreplayDetik = (rp.foreplayDetik || 0) + fBaru;
+      rp.jedaDetik = (rp.jedaDetik || 0) + jBaru;
+      rp.totalVideoDetik = (rp.totalVideoDetik || 0) + tBaru;
+    }
+    return S.pornstarDetikHB;
+  }
+
   function siapkanRankingPornstar(kl, S) {
     if (!kl) return { rank: 7800, subs: 1200, views: 0, tier: 'Pendatang Baru' };
     var cantik = skorKecantikanIstri(S, kl);
@@ -7147,18 +7447,25 @@
       var nonPem = kl.riwayatHb.daftar.filter(function (r) { return r && r.nama && r.id !== 'pemain' && (!S || r.nama !== S.namaPemain); }).slice(0, 6);
       nonPem.forEach(function (r, idx) {
         var vw = Math.round((8500 + (cantikV * 240) + Math.random() * 14000) * (r.jml || 1));
+        var nSesiLama = Math.max(2, Math.min(5, r.jml || 2));
+        var idLama = 'phvid_' + (r.terakhir || (S && S.hari) || 1) + '_' + idx;
+        var penLama = hitungPenetrasiSesi(120, nSesiLama, true, idLama);
         kl.videoRilis.push({
-          id: 'phvid_' + (r.terakhir || (S && S.hari) || 1) + '_' + idx,
-          judul: buatJudulVideoPornhub(kl, phDef.nama, phDef.negaraNama || 'Indonesia', [r.nama], Math.max(2, Math.min(5, r.jml || 2))),
+          id: idLama,
+          judul: buatJudulVideoPornhub(kl, phDef.nama, phDef.negaraNama || 'Indonesia', [r.nama], nSesiLama),
           hari: r.terakhir || ((S && S.hari) || 1),
           phId: phDef.id, phNama: phDef.nama, negaraId: phDef.negaraId || 'id',
           negaraNama: phDef.negaraNama || 'Indonesia', bendera: phDef.bendera || '🇮🇩',
-          cast: [r.nama], sesi: Math.max(2, Math.min(5, r.jml || 2)), durasiJam: 2, durasiTeks: '02:00:00',
+          cast: [r.nama], sesi: nSesiLama, durasiJam: 2, durasiTeks: '02:00:00',
+          totalDetik: penLama.totalDetik, penetrasiDetik: penLama.penetrasiDetik,
+          foreplayDetik: penLama.foreplayDetik, jedaDetik: penLama.jedaDetik,
+          jumlahJeda: penLama.jumlahJeda, penetrasiHms: penLama.penetrasiHms, penetrasiTeks: penLama.penetrasiTeks,
           honor: 1200000, views: vw, thumbSeed: (idx * 37 + 11) % 6
         });
         kl.pornstarViewsTotal += vw;
       });
     }
+    siapkanJamTerbangPornstar(kl, S);
     return kl.videoRilis;
   }
 
@@ -7194,14 +7501,30 @@
     var naikRank = Math.max(18, Math.round((32 + Math.random() * 68) * (cantikSk / 75) * multLuar));
     kl.pornstarRank = Math.max(1, (kl.pornstarRank || 7800) - naikRank);
     kl.videoRilis = kl.videoRilis || [];
-    kl.videoRilis.unshift({
-      id: 'phvid_' + hariKe + '_' + Math.floor(Math.random() * 9999),
+    var idBaru = 'phvid_' + hariKe + '_' + Math.floor(Math.random() * 9999);
+    var penBaru = hitungPenetrasiSesi(120, totSesi, true);
+    var recVid = {
+      id: idBaru,
       judul: buatJudulVideoPornhub(kl, tw.phNama, tw.negaraNama || 'Indonesia', castNames, totSesi),
       hari: hariKe, phId: tw.phId, phNama: tw.phNama, negaraId: tw.negaraId || 'id',
       negaraNama: tw.negaraNama || 'Indonesia', bendera: tw.bendera || '🇮🇩',
       cast: castNames, sesi: totSesi, durasiJam: 2, durasiTeks: '02:00:00', honor: tw.honor || 0,
+      totalDetik: penBaru.totalDetik, penetrasiDetik: penBaru.penetrasiDetik,
+      foreplayDetik: penBaru.foreplayDetik, jedaDetik: penBaru.jedaDetik,
+      jumlahJeda: penBaru.jumlahJeda, penetrasiHms: penBaru.penetrasiHms, penetrasiTeks: penBaru.penetrasiTeks,
+      _hbSynced: true,
       views: viewsVid, thumbSeed: Math.floor(Math.random() * 6)
-    });
+    };
+    kl.videoRilis.unshift(recVid);
+    siapkanJamTerbangPornstar(kl, S);
+    kl.pornstarDetikHB += penBaru.penetrasiDetik;
+    if (kl.pornstarJamRincian) {
+      kl.pornstarJamRincian.videoCount = (kl.pornstarJamRincian.videoCount || 0) + 1;
+      kl.pornstarJamRincian.totalVideoDetik = (kl.pornstarJamRincian.totalVideoDetik || 0) + penBaru.totalDetik;
+      kl.pornstarJamRincian.foreplayDetik = (kl.pornstarJamRincian.foreplayDetik || 0) + penBaru.foreplayDetik;
+      kl.pornstarJamRincian.jedaDetik = (kl.pornstarJamRincian.jedaDetik || 0) + penBaru.jedaDetik;
+      kl.pornstarJamRincian.penetrasiDetik = (kl.pornstarJamRincian.penetrasiDetik || 0) + penBaru.penetrasiDetik;
+    }
     if (kl.videoRilis.length > 30) kl.videoRilis.length = 30;
     if (tw.honor > 0) tambahUangIstri(kl, tw.honor, 'Honor ' + tw.phNama + ' (' + totSesi + ' sesi)', S);
     S.citraPornstar = Math.min(100, Math.max(20, (S.citraPornstar || 18) + (tw.phId !== 'ph_id' ? 4 : 3)));
@@ -7659,7 +7982,7 @@
     carikanPacarAdik: carikanPacarAdik, cekHbKeluargaSaatPulang: cekHbKeluargaSaatPulang,
     ajukanCerai: ajukanCerai, perbaikiHubunganCerai: perbaikiHubunganCerai, sewaPengacaraCerai: sewaPengacaraCerai, rujukPasangan: rujukPasangan, selesaikanCeraiResmi: selesaikanCeraiResmi, cekCeraiHarian: cekCeraiHarian, kotaKeluarga: kotaKeluarga, opsiTiketAntarKota: opsiTiketAntarKota, bisaKetemuKeluarga: bisaKetemuKeluarga, aturLdrPasangan: aturLdrPasangan, cekLdrHarian: cekLdrHarian, tuduhPasanganSelingkuh: tuduhPasanganSelingkuh,
     infoKehamilan: infoKehamilan, ALASAN_IZIN_PEMAIN: ALASAN_IZIN_PEMAIN, cekIzinSesiAktif: cekIzinSesiAktif, pakaiIzinSesi: pakaiIzinSesi, bukaPertanyaanIzinHb: bukaPertanyaanIzinHb, putuskanIzinHb: putuskanIzinHb, mintaIzinHbGrup: mintaIzinHbGrup, KARIR_USUL_ISTRI: KARIR_USUL_ISTRI, ajukanUsulKerjaIstri: ajukanUsulKerjaIstri, responUsulKerjaIstri: responUsulKerjaIstri, putusKontrakKerjaIstri: putusKontrakKerjaIstri, responGodaanSerumah: responGodaanSerumah, TUJUAN_JALAN_ISTRI: TUJUAN_JALAN_ISTRI, jalanBarengIstri: jalanBarengIstri,
-    PH_DUNIA_ISTRI: PH_DUNIA_ISTRI, isIstriPornstar: isIstriPornstar, siapkanKeuanganIstri: siapkanKeuanganIstri, suamiPornstarCitra: suamiPornstarCitra, siapkanRankingPornstar: siapkanRankingPornstar, siapkanKatalogVideoIstri: siapkanKatalogVideoIstri, responPamitSyutingIstri: responPamitSyutingIstri, lanjutKarirPornstarPascaLahir: lanjutKarirPornstarPascaLahir, tawarkanPhLuarIstri: tawarkanPhLuarIstri, responTawaranPhIstri: responTawaranPhIstri, kunjungiIstriPhLuar: kunjungiIstriPhLuar, pulangDariPhLuar: pulangDariPhLuar,
+    PH_DUNIA_ISTRI: PH_DUNIA_ISTRI, isIstriPornstar: isIstriPornstar, siapkanKeuanganIstri: siapkanKeuanganIstri, suamiPornstarCitra: suamiPornstarCitra, siapkanRankingPornstar: siapkanRankingPornstar, siapkanKatalogVideoIstri: siapkanKatalogVideoIstri, gelarJamTerbang: gelarJamTerbang, formatJamTerbang: formatJamTerbang, formatHmsDetik: formatHmsDetik, hitungPenetrasiSesi: hitungPenetrasiSesi, siapkanJamTerbangPornstar: siapkanJamTerbangPornstar, siapkanJamTerbangPemain: siapkanJamTerbangPemain, catatLivePenetrasiPemain: catatLivePenetrasiPemain, responPamitSyutingIstri: responPamitSyutingIstri, lanjutKarirPornstarPascaLahir: lanjutKarirPornstarPascaLahir, tawarkanPhLuarIstri: tawarkanPhLuarIstri, responTawaranPhIstri: responTawaranPhIstri, kunjungiIstriPhLuar: kunjungiIstriPhLuar, pulangDariPhLuar: pulangDariPhLuar,
     kunjungiAnakTerpisah: kunjungiAnakTerpisah, bayarNafkahAnak: bayarNafkahAnak, jalankanHukumanPenjara: jalankanHukumanPenjara,
     bayarNafkah: bayarNafkah, sisaHariNafkah: sisaHariNafkah, bayarCicilanHadiah: bayarCicilanHadiah, bayarKebutuhanKeluarga: bayarKebutuhanKeluarga, JALAN_KELUARGA: JALAN_KELUARGA, jalanKeluarga: jalanKeluarga, KATALOG_HADIAH: KATALOG_HADIAH, belikanHadiah: belikanHadiah, pinjamPasangan: pinjamPasangan, bayarUtangPasangan: bayarUtangPasangan, mintaBantuanPasangan: mintaBantuanPasangan, aturAktivitasKeluarga: aturAktivitasKeluarga, PENGINAPAN_LUAR: PENGINAPAN_LUAR, menginapLuar: menginapLuar,
     tambahKeluarga: tambahKeluarga, ubahTtlKeluarga: ubahTtlKeluarga, aturJajan: aturJajan, ENERGI: ENERGI, minumEnergi: minumEnergi, meTime: meTime, HIBURAN: HIBURAN, hiburanJalan: hiburanJalan, PAKET_NIKAH: PAKET_NIKAH, ajukanMaharNikah: ajukanMaharNikah, nikahiTeman: nikahiTeman, DAFTAR_AKSI_PENGANTIN: DAFTAR_AKSI_PENGANTIN, aksiPekanPengantin: aksiPekanPengantin, PAKET_DEKOR_ULTAH: PAKET_DEKOR_ULTAH, rayakanUltahSendiri: rayakanUltahSendiri, KATALOG_KEBUTUHAN_RUMAH: KATALOG_KEBUTUHAN_RUMAH, siapkanKebutuhanRumah: siapkanKebutuhanRumah, beliKebutuhanRumah: beliKebutuhanRumah, cuciBajuSendiri: cuciBajuSendiri, laundryKiloan: laundryKiloan, punyaJasHujan: punyaJasHujan, beliJasHujan: beliJasHujan, siapkanEtoll: siapkanEtoll, topupEtoll: topupEtoll, pakaiEtoll: pakaiEtoll, siapkanKasbonPinjol: siapkanKasbonPinjol, siapkanRentalPs: siapkanRentalPs, ambilKasbonWarung: ambilKasbonWarung, bayarKasbonWarung: bayarKasbonWarung, ambilPinjol: ambilPinjol, bayarPinjol: bayarPinjol, pastikanDosisSakit: pastikanDosisSakit, faktorPromo: faktorPromo, ubahNamaKeluarga: ubahNamaKeluarga, ubahStatusKeluarga: ubahStatusKeluarga, ceraiPasangan: ceraiPasangan,
