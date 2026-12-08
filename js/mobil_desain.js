@@ -306,14 +306,14 @@
       head: [172, 48, 14, 4.6], tail: [13, 46, 10, 4.4], spoiler: [14, 41, 16, 3], mirror: [134, 40], handles: [[100, 46]],
       drvX: 108, drvY: 38, paxX: 0
     },
-    /* Porsche 911 Carrera S: flyline ikonik rendah melandai tanpa putus dari atap ke buritan + lampu bulat miring */
+    /* Porsche 911 Carrera S: flyline ikonik melandai mulus dari atap kubah ke buritan + lampu depan oval menonjol */
     porsche911: {
-      body: 'M 10,68 C 8,60 12,49 22,44 C 36,39 48,34 64,28 C 78,24 96,24 114,28 C 129,31 142,39 156,43 C 171,43 185,48 190,54 C 192,59 190,64 186,68 Z',
-      glass: 'M 52,41 C 66,31 86,28 111,30 C 124,32 136,38 147,42 Z',
-      pillars: [[100, 30, 2.4, 12]],
+      body: 'M 10,68 C 8,60 12,49 21,45 C 36,39 50,33 66,26 C 80,22 98,22 115,26 C 129,30 142,39 156,43 C 168,41 182,45 190,52 C 193,57 191,64 186,68 Z',
+      glass: 'M 52,41 C 66,30 86,26 111,28 C 124,30 136,37 146,42 Z',
+      pillars: [[100, 28, 2.4, 14]], chromeWin: true,
       wb: 46, wf: 156, wy: 68, wr: 14.8, rim: 'sport', caliper: '#eab308',
-      head: [170, 45, 12, 6], tail: [11, 46, 13, 3.4], spoiler: [14, 43, 18, 2.6], mirror: [136, 40], handles: [[104, 47]],
-      drvX: 110, drvY: 39, paxX: 0
+      head: [168, 43, 12, 6.2], tail: [11, 46, 13, 3.2], spoiler: [14, 43, 17, 2.4], mirror: [135, 39], handles: [[104, 47]],
+      drvX: 110, drvY: 38, paxX: 0
     },
     /* Toyota HiAce Premio: van travel panjang 4 jendela + atap tinggi */
     hiace: {
@@ -356,22 +356,22 @@
       head: [173, 39, 15, 6], tail: [10, 31, 10, 8.5], spoiler: [11, 12, 12, 3.2], mirror: [148, 35], handles: [[105, 42], [123, 42]],
       drvX: 136, drvY: 34, paxX: 78
     },
-    /* P339: Archetype Supercar Eropa & Luxury Sultan — profil wedge rendah eksotis asli */
+    /* P339: Archetype Supercar Eropa — Lamborghini (wedge tajam satu sudut) & Ferrari (fender melengkung eksotis) */
     lambo_mid: {
-      body: 'M 8,67 C 7,60 11,49 20,46 L 48,43 L 82,29 C 96,26 114,28 134,37 C 154,44 176,47 190,53 C 194,56 193,63 188,67 Z',
-      glass: 'M 68,42 L 86,31 C 98,28 113,30 128,37 L 148,43 Z',
-      pillars: [[110, 31, 2.4, 12]], crease: 'M 38,54 L 88,46 L 146,47',
+      body: 'M 8,67 C 7,60 11,48 20,45 L 48,41 L 84,26 C 98,23 116,25 136,35 L 160,44 L 191,53 C 195,56 194,63 188,67 Z',
+      glass: 'M 70,41 L 88,28 C 100,26 115,28 130,36 L 150,43 Z',
+      pillars: [[112, 28, 2.4, 15]], crease: 'M 38,53 L 86,44 L 148,46',
       wb: 46, wf: 158, wy: 68, wr: 15.0, rim: 'sport', caliper: '#facc15',
-      head: [173, 49, 15, 3.4], tail: [10, 47, 12, 3.4], spoiler: [9, 37, 19, 3.2], mirror: [138, 41], handles: [[98, 48]],
-      drvX: 110, drvY: 41, paxX: 0
+      head: [173, 49, 16, 3.2], tail: [10, 46, 12, 3.2], spoiler: [9, 36, 19, 3.0], mirror: [139, 40], handles: [[98, 48]],
+      drvX: 112, drvY: 40, paxX: 0
     },
     ferrari_mid: {
-      body: 'M 10,67 C 8,60 12,48 22,45 L 50,41 C 66,30 86,27 110,30 C 128,32 144,40 160,44 C 175,45 188,49 192,55 C 193,60 190,65 186,67 Z',
-      glass: 'M 62,41 C 74,32 90,30 108,31 C 122,33 135,39 147,43 Z',
-      pillars: [[104, 31, 2.2, 12]], crease: 'M 52,54 C 78,46 108,45 136,48',
+      body: 'M 10,67 C 8,59 12,48 22,44 L 50,40 C 66,28 86,25 110,28 C 128,31 144,39 158,43 C 170,41 184,45 192,53 C 194,59 191,65 186,67 Z',
+      glass: 'M 62,40 C 74,30 90,28 108,29 C 122,31 135,38 146,42 Z',
+      pillars: [[104, 29, 2.2, 13]], crease: 'M 50,54 C 76,45 108,44 136,47',
       wb: 46, wf: 157, wy: 68, wr: 15.0, rim: 'sport', caliper: '#ef4444',
-      head: [172, 46, 15, 4.4], tail: [11, 46, 10, 4.4], spoiler: [13, 43, 15, 2.4], mirror: [136, 41], handles: [[100, 48]],
-      drvX: 110, drvY: 40, paxX: 0
+      head: [172, 45, 15, 4.2], tail: [11, 45, 10, 4.4], spoiler: [13, 42, 15, 2.2], mirror: [136, 40], handles: [[100, 47]],
+      drvX: 110, drvY: 39, paxX: 0
     },
     gt_euro: {
       body: 'M 10,67 C 9,58 11,47 18,43 L 40,38 L 62,23 C 76,20 104,20 118,26 L 142,38 C 160,39 180,42 188,48 C 191,54 190,62 186,67 Z',
@@ -603,16 +603,22 @@
     var OP = g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN._ops; if (!OP || sp.premium || !POLES) return null;
     var P = OP.P, C = OP.C, L = OP.L, D = OP.D, lg = OP.lg, o = [];
     var b = bboxD(sp.body), gk = bboxD(sp.glass), belt = gk.y1, wy = sp.wy, krom = !!sp.chromeWin;
-    /* kilap cat studio 3D: sapuan langit atap, garis pantulan cakrawala kontras tinggi di pintu, bayangan bawah dalam */
+    /* kilap cat studio otomotif halus (tanpa garis belang plastik): highlight atap, refleksi bahu lembut, bayangan rocker bawah, bevel lekuk fender */
     o.push({ k: 'g', clip: sp.body, ops: [
-      P(D(['M', 0, b.y0 - 2, 'L', 200, b.y0 - 2, 'L', 200, b.y0 + 3.6, 'L', 0, b.y0 + 3.6, 'Z']), 'rgba(255,255,255,0.34)'),
-      P(D(['M', 0, belt + 4, 'L', 200, belt + 2.5, 'L', 200, belt + 6.5, 'L', 0, belt + 8, 'Z']), 'rgba(255,255,255,0.28)'),
-      P(D(['M', 0, belt + 8, 'L', 200, belt + 6.5, 'L', 200, belt + 11.5, 'L', 0, belt + 13, 'Z']), 'rgba(2,6,23,0.20)'),
-      P(D(['M', 0, belt + 13, 'L', 200, belt + 11.5, 'L', 200, belt + 15.5, 'L', 0, belt + 17, 'Z']), 'rgba(255,255,255,0.14)'),
-      P(D(['M', 0, wy - 4, 'L', 200, wy - 4, 'L', 200, 90, 'L', 0, 90, 'Z']), lg(0, wy - 4, 0, wy + 5, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0.40)']])),
-      P(D(['M', gk.x0 + gk.w * 0.58, 0, 'L', gk.x0 + gk.w * 0.72, 0, 'L', gk.x0 + gk.w * 0.44, 90, 'L', gk.x0 + gk.w * 0.30, 90, 'Z']), 'rgba(255,255,255,0.09)')
+      P(D(['M', 0, b.y0 - 2, 'L', 200, b.y0 - 2, 'L', 200, b.y0 + 3.2, 'L', 0, b.y0 + 3.2, 'Z']), lg(0, b.y0, 0, b.y0 + 3.5, [[0, 'rgba(255,255,255,0.38)'], [1, 'rgba(255,255,255,0)']])),
+      P(D(['M', 0, belt + 1, 'L', 200, belt, 'L', 200, belt + 9, 'L', 0, belt + 10, 'Z']), lg(0, belt, 0, belt + 10, [[0, 'rgba(255,255,255,0.22)'], [0.45, 'rgba(255,255,255,0.04)'], [1, 'rgba(0,0,0,0)']])),
+      P(D(['M', 0, wy - 7, 'L', 200, wy - 7, 'L', 200, 90, 'L', 0, 90, 'Z']), lg(0, wy - 7, 0, wy + 4, [[0, 'rgba(0,0,0,0)'], [0.55, 'rgba(2,6,23,0.16)'], [1, 'rgba(2,6,23,0.44)']])),
+      P(D(['M', gk.x0 + gk.w * 0.56, 0, 'L', gk.x0 + gk.w * 0.68, 0, 'L', gk.x0 + gk.w * 0.44, 90, 'L', gk.x0 + gk.w * 0.32, 90, 'Z']), 'rgba(255,255,255,0.07)')
     ] });
-    o.push(P(sp.body, 'none', 'rgba(255,255,255,0.24)', 0.55));
+    /* bevel lekuk spakbor logam (di-clip ke bodi agar rapi pada supercar & truk) */
+    var fOps = [];
+    [sp.wb, sp.wf].forEach(function (wx) {
+      var rF = sp.wr + 5.2;
+      fOps.push(P(D(['M', wx - rF, sp.wy - 2, 'C', wx - rF, sp.wy - rF, wx + rF, sp.wy - rF, wx + rF, sp.wy - 2]), 'none', 'rgba(255,255,255,0.34)', 0.9));
+      fOps.push(P(D(['M', wx - (rF - 1), sp.wy - 1, 'C', wx - (rF - 1), sp.wy - (rF - 1), wx + (rF - 1), sp.wy - (rF - 1), wx + (rF - 1), sp.wy - 1]), 'none', 'rgba(15,23,42,0.28)', 0.7));
+    });
+    o.push({ k: 'g', clip: sp.body, ops: fOps });
+    o.push(P(sp.body, 'none', 'rgba(255,255,255,0.18)', 0.45));
     /* siluet sandaran kepala kursi (interior kabin) halus di balik kaca film */
     if (!sp.boxTruk && gk.w > 28) {
       o.push({ k: 'g', clip: sp.glass, ops: [
@@ -1300,302 +1306,6 @@
   SPEK.hino_wgs = { a: 'hino_box', w: '#f8fafc', headStyle: 'tegak', tailStyle: 'vert', boxLabel: 'SAYAP MAS · WINGS', boxStrip: '#2563eb' };
   SPEK.hino_lc = SPEK.hino_gg;
 
-  /* ---------- P507: RENDERER 3/4 HD OTOMOTIF (TAHAP 1: 18 ARCHETYPE MOBIL POPULER & SUPERCAR) ---------- */
-  var V34_CFG = {
-    brio:          { x0: 20, xf: 146, x1: 184, wb: 46, wf: 128, wy: 68, wr: 13.5, rY: 22, belt: 42, hY: 46, yB: 68, cTop: 50, aTop: 112, cX: 140, tg: 12, grille: 'brio', hatch: true, rearGlass: true },
-    agya_ayla:     { x0: 20, xf: 147, x1: 185, wb: 46, wf: 129, wy: 68, wr: 13.5, rY: 22, belt: 41, hY: 46, yB: 68, cTop: 50, aTop: 112, cX: 141, tg: 11, grille: 'agya', hatch: true, floatC: true },
-    airev:         { x0: 36, xf: 142, x1: 176, wb: 56, wf: 126, wy: 70, wr: 11.8, rY: 18, belt: 40, hY: 43, yB: 69, cTop: 52, aTop: 120, cX: 138, tg: 8, grille: 'airev', ev: true, micro: true },
-    binguoev:      { x0: 18, xf: 146, x1: 184, wb: 45, wf: 128, wy: 68, wr: 13.8, rY: 21, belt: 40, hY: 46, yB: 68, cTop: 54, aTop: 112, cX: 139, tg: 14, grille: 'binguoev', ev: true, retro: true, roof: '#faf7f0' },
-    avanza_mpv:    { x0: 14, xf: 149, x1: 187, wb: 44, wf: 132, wy: 68, wr: 13.8, rY: 19, belt: 40, hY: 45, yB: 68, cTop: 42, aTop: 116, cX: 143, tg: 12, grille: 'avanza' },
-    ertiga:        { x0: 14, xf: 149, x1: 187, wb: 44, wf: 132, wy: 68, wr: 13.8, rY: 19, belt: 39, hY: 45, yB: 68, cTop: 42, aTop: 116, cX: 143, tg: 12, grille: 'ertiga', floatC: true },
-    xpander:       { x0: 11, xf: 150, x1: 189, wb: 43, wf: 132, wy: 68, wr: 14.5, rY: 17, belt: 37, hY: 40, yB: 67, cTop: 40, aTop: 116, cX: 144, tg: 12, grille: 'xpander', clad: true },
-    stargazer:     { x0: 13, xf: 150, x1: 188, wb: 44, wf: 132, wy: 68, wr: 14.0, rY: 17, belt: 39, hY: 44, yB: 68, cTop: 48, aTop: 114, cX: 148, tg: 16, grille: 'stargazer', oneCurve: true },
-    innova_reborn: { x0: 10, xf: 151, x1: 190, wb: 42, wf: 133, wy: 68, wr: 14.6, rY: 16, belt: 36, hY: 42, yB: 67, cTop: 40, aTop: 118, cX: 146, tg: 12, grille: 'innova', kickUp: true },
-    innova_zenix:  { x0: 10, xf: 151, x1: 190, wb: 43, wf: 133, wy: 67, wr: 15.0, rY: 15, belt: 35, hY: 39, yB: 67, cTop: 40, aTop: 118, cX: 146, tg: 11, grille: 'zenix', clad: true },
-    fortuner:      { x0: 10, xf: 151, x1: 191, wb: 42, wf: 134, wy: 66, wr: 15.8, rY: 14, belt: 34, hY: 38, yB: 65, cTop: 38, aTop: 118, cX: 146, tg: 12, grille: 'fortuner', clad: true, kickUp: true, rail: true },
-    pajerosport:   { x0: 10, xf: 151, x1: 191, wb: 42, wf: 134, wy: 66, wr: 15.8, rY: 14, belt: 34, hY: 38, yB: 65, cTop: 38, aTop: 118, cX: 146, tg: 11, grille: 'pajerosport', clad: true, rail: true },
-    luxvan:        { x0: 11, xf: 152, x1: 191, wb: 42, wf: 134, wy: 68, wr: 14.4, rY: 12, belt: 38, hY: 40, yB: 67, cTop: 30, aTop: 126, cX: 149, tg: 6, grille: 'alphard', sharkB: true },
-    lambo_mid:     { x0: 10, xf: 150, x1: 191, wb: 44, wf: 133, wy: 68, wr: 14.8, rY: 28, belt: 44, hY: 49, yB: 67, cTop: 72, aTop: 114, cX: 144, tg: 24, grille: 'lambo', supercar: true },
-    ferrari_mid:   { x0: 11, xf: 150, x1: 191, wb: 44, wf: 133, wy: 68, wr: 14.8, rY: 28, belt: 43, hY: 47, yB: 67, cTop: 70, aTop: 112, cX: 143, tg: 24, grille: 'ferrari', supercar: true },
-    porsche911:    { x0: 12, xf: 149, x1: 189, wb: 44, wf: 132, wy: 68, wr: 14.6, rY: 26, belt: 41, hY: 46, yB: 68, cTop: 64, aTop: 110, cX: 140, tg: 26, grille: 'porsche', supercar: true, retro: true },
-    rolls_sedan:   { x0: 10, xf: 151, x1: 191, wb: 41, wf: 133, wy: 68, wr: 14.6, rY: 18, belt: 38, hY: 41, yB: 67, cTop: 52, aTop: 116, cX: 144, tg: 20, grille: 'rolls', sedan: true },
-    g63:           { x0: 18, xf: 148, x1: 188, wb: 46, wf: 131, wy: 66, wr: 16.0, rY: 13, belt: 36, hY: 39, yB: 65, cTop: 32, aTop: 118, cX: 138, tg: 4, grille: 'g63', boxy: true, clad: true }
-  };
-
-  function siapkanV34(sp) {
-    var c = V34_CFG[sp.a];
-    if (!c) return;
-    sp.v34 = c;
-    sp.wb = c.wb; sp.wf = c.wf; sp.wy = c.wy; sp.wr = c.wr;
-    var x0 = c.x0, xf = c.xf, x1 = c.x1, rY = c.rY, belt = c.belt, hY = c.hY, yB = c.yB;
-    var cTop = c.cTop, aTop = c.aTop, cX = c.cX;
-    var farRf = aTop + 26, farNose = x1 - 4;
-    var bodyPts = [
-      'M', x0 + 4, yB,
-      'C', x0, yB, x0 - 1, yB - 4, x0 - 1, belt + 3
-    ];
-    if (c.sedan) {
-      /* Sedan 3-box: bagasi belakang tegas lalu kaca belakang naik ke atap */
-      bodyPts = bodyPts.concat([
-        'L', x0 + 2, belt - 1, 'L', cTop - 16, belt - 2,
-        'C', cTop - 10, belt - 4, cTop - 5, rY + 2, cTop, rY
-      ]);
-    } else if (c.supercar) {
-      /* Supercar / Porsche 911: buritan rendah melandai mulus ke atap (tanpa atap kotak wagon!) */
-      bodyPts = bodyPts.concat([
-        'L', x0 + 2, belt, 'C', x0 + 18, belt - 3, cTop - 14, rY + 4, cTop, rY
-      ]);
-    } else if (c.oneCurve) {
-      /* One-curve MPV futuristik (Stargazer / Staria): satu busur aerodinamis mulus dari belakang ke hidung */
-      bodyPts = bodyPts.concat([
-        'L', x0 + c.tg * 0.4, rY + 6,
-        'C', x0 + c.tg, rY + 1, cTop - 4, rY, cTop, rY,
-        'L', aTop, rY,
-        'C', aTop + 16, rY, farRf + 6, rY + 4, farRf + 16, belt - 2,
-        'C', farRf + 24, belt + 1, farNose - 2, hY - 1, x1, hY + 2
-      ]);
-    } else {
-      bodyPts = bodyPts.concat([
-        'L', x0 + c.tg * 0.4, rY + 5,
-        'C', x0 + c.tg, rY + 1, cTop - 6, rY, cTop, rY
-      ]);
-    }
-    if (!c.oneCurve) {
-      bodyPts = bodyPts.concat([
-        'L', aTop, rY,
-        'C', aTop + 14, rY, farRf - 6, rY + 1, farRf, rY + 3,
-        'L', farRf + 14, belt - 1,
-        'C', farRf + 20, belt, farNose - 2, hY - 1, x1, hY + 2
-      ]);
-    }
-    bodyPts = bodyPts.concat([
-      'C', x1 + 2, hY + 6, x1 + 1, yB - 7, x1 - 4, yB - 2,
-      'L', xf + 4, yB,
-      'L', c.wf + c.wr + 3, yB, 'C', c.wf + c.wr + 3, c.wy - c.wr * 0.6, c.wf + c.wr * 0.6, c.wy - c.wr - 2, c.wf, c.wy - c.wr - 2,
-      'C', c.wf - c.wr * 0.6, c.wy - c.wr - 2, c.wf - c.wr - 3, c.wy - c.wr * 0.6, c.wf - c.wr - 3, yB,
-      'L', c.wb + c.wr + 3, yB, 'C', c.wb + c.wr + 3, c.wy - c.wr * 0.6, c.wb + c.wr * 0.6, c.wy - c.wr - 2, c.wb, c.wy - c.wr - 2,
-      'C', c.wb - c.wr * 0.6, c.wy - c.wr - 2, c.wb - c.wr - 3, c.wy - c.wr * 0.6, c.wb - c.wr - 3, yB,
-      'Z'
-    ]);
-    sp.body = dP(bodyPts);
-    var gRearX = c.sedan ? cTop - 13 : c.supercar ? x0 + 36 : x0 + 11;
-    var gRearTopX = c.sedan ? cTop + 2 : c.supercar ? cTop + 3 : x0 + c.tg + 7;
-    sp.glass = dP([
-      'M', gRearX, belt - 1,
-      'L', gRearTopX, rY + 3.5,
-      'L', aTop - 2, rY + 3.5,
-      'L', cX - 18, belt - 1,
-      'Z'
-    ]);
-    sp.wsGlass = dP([
-      'M', cX - 14, belt - 1,
-      'L', aTop + 2, rY + 3.5,
-      'L', farRf - 2, rY + 4.5,
-      'L', farRf + 13, belt - 1.5,
-      'Z'
-    ]);
-    sp.head = [xf + 2, hY + 1, 12, 4.5];
-    sp.tail = [x0 - 1, belt + 1, 6, 7];
-    sp.drvX = Math.round((cX - 16 + aTop) * 0.5) - 6;
-    sp.drvY = Math.round((rY + belt) * 0.5) + 4;
-    sp.paxX = sp.drvX - 32;
-    if (c.roof && !sp.roof) sp.roof = c.roof;
-  }
-
-  function rakitMobil34(sp, w, isCanvas) {
-    var OP = g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN._ops;
-    if (!OP || !sp.v34) return null;
-    var P = OP.P, C = OP.C, L = OP.L, D = OP.D, lg = OP.lg, rg = OP.rg;
-    var c = sp.v34, o = [];
-    var x0 = c.x0, xf = c.xf, x1 = c.x1, rY = c.rY, belt = c.belt, hY = c.hY, yB = c.yB;
-    var cTop = c.cTop, aTop = c.aTop, cX = c.cX, farRf = aTop + 26;
-    var wHi = geserHex(w, 64), wMid = geserHex(w, 16), wShade = geserHex(w, -28), wLo = geserHex(w, -62);
-    var gr = c.grille;
-
-    /* 1. Roda jauh depan mengintip di bawah bumper depan (perspektif 3/4 akurat) */
-    var fwX = x1 - 14, fwY = c.wy - 5, fwR = c.wr * 0.72;
-    o.push(C(fwX, fwY, fwR, '#090b0f', '#020617', 0.6));
-    o.push(C(fwX, fwY, fwR * 0.56, '#1e293b'));
-
-    /* 2. Bodi utama dengan shading cat metalik 3D + panel depan agak lebih terang (3/4 cahaya) */
-    if (sp.spare) o.push({ k: 'r', x: x0 - 9, y: belt - 5, w: 10, h: 24, f: '#111827', s: '#334155', sw: 0.7 });
-    o.push(P(sp.body, lg(0, rY, 0, yB, [[0, wHi], [0.28, wMid], [0.54, wShade], [0.74, wMid], [1, wLo]]), 'rgba(15,23,42,0.82)', 0.9));
-
-    /* Atap kontras jika two-tone + garis highlight atap 3/4 */
-    if (sp.roof) {
-      o.push({ k: 'g', clip: sp.body, ops: [{ k: 'r', x: 0, y: 0, w: 200, h: rY + 7, f: sp.roof }] });
-    }
-    o.push({ k: 'g', clip: sp.body, ops: [
-      /* Bidang muka depan (3/4 kanan) lebih terang agar terpisah jelas dari bodi samping */
-      P(D(['M', xf - 2, belt - 1, 'L', x1 + 4, hY - 2, 'L', x1 + 4, yB + 2, 'L', xf - 4, yB + 2, 'Z']), lg(xf, 0, x1, 0, [[0, 'rgba(0,0,0,0.12)'], [0.35, 'rgba(255,255,255,0.14)'], [1, 'rgba(255,255,255,0.04)']])),
-      /* Kap mesin 3/4 */
-      P(D(['M', cX - 10, belt - 1, 'L', farRf + 15, belt - 2, 'L', x1 + 1, hY + 1, 'L', xf + 1, hY + 1, 'Z']), lg(0, belt - 2, 0, hY + 2, [[0, 'rgba(255,255,255,0.28)'], [1, 'rgba(0,0,0,0.08)']])),
-      /* Pantulan cakrawala pintu samping */
-      P(D(['M', 0, belt + 3, 'L', xf + 2, belt + 2, 'L', xf + 2, belt + 7, 'L', 0, belt + 8, 'Z']), 'rgba(255,255,255,0.24)'),
-      P(D(['M', 0, belt + 8, 'L', xf + 2, belt + 7, 'L', xf + 2, belt + 12, 'L', 0, belt + 13, 'Z']), 'rgba(2,6,23,0.18)'),
-      P(D(['M', 0, yB - 5, 'L', 200, yB - 5, 'L', 200, yB + 2, 'L', 0, yB + 2, 'Z']), 'rgba(0,0,0,0.34)'),
-      /* Garis lipatan kap mesin */
-      L(cX - 2, belt, xf + 10, hY + 0.5, 'rgba(255,255,255,0.38)', 0.7),
-      L(farRf + 4, belt - 1, x1 - 10, hY + 0.5, 'rgba(255,255,255,0.30)', 0.65)
-    ] });
-
-    /* Garis lekuk sudut bumper depan pemisah sisi & muka 3/4 */
-    o.push(P(D(['M', cX - 12, belt, 'C', xf - 2, belt + 2, xf + 1, hY + 2, xf - 1, yB - 1]), 'none', 'rgba(15,23,42,0.28)', 0.8));
-
-    /* 3. Kaca Samping + Kaca Depan 3/4 (terpisah, dengan A-pillar, dasbor, & pilar miring) */
-    var winGrad = lg(0, rY, 16, belt, [[0, '#475569'], [0.4, '#0f172a'], [1, '#1e293b']]);
-    var winBorder = sp.chromeWin ? '#cbd5e1' : '#0f172a';
-    o.push(P(sp.glass, winGrad, winBorder, sp.chromeWin ? 1.2 : 0.8));
-    o.push(P(sp.wsGlass, lg(aTop, rY, farRf + 12, belt, [[0, '#64748b'], [0.5, '#0f172a'], [1, '#1e293b']]), '#0f172a', 0.8));
-    /* Dasbor & setir di balik kaca depan */
-    o.push({ k: 'g', clip: sp.wsGlass, ops: [
-      P(D(['M', cX - 10, belt, 'L', cX + 2, belt - 5, 'L', farRf + 10, belt - 4, 'L', farRf + 12, belt, 'Z']), 'rgba(15,23,42,0.7)'),
-      L(cX - 6, belt - 4, cX - 3, belt - 1, '#334155', 1.3),
-      P(D(['M', aTop + 14, rY, 'L', aTop + 24, rY, 'L', aTop + 12, belt + 2, 'L', aTop + 2, belt + 2, 'Z']), 'rgba(255,255,255,0.16)')
-    ] });
-    /* Pilar B & C miring + fitur kaca khas model */
-    var midX = (x0 + c.tg + 8 + cX - 18) * 0.5;
-    o.push(P(D(['M', midX - 2, belt, 'L', midX + 1, rY + 3.5, 'L', midX + 5, rY + 3.5, 'L', midX + 2, belt, 'Z']), '#0f172a'));
-    var pCx = x0 + c.tg + 22;
-    if (!c.supercar && !c.sedan && pCx < midX - 10) {
-      o.push(P(D(['M', pCx - 2, belt, 'L', pCx + 2, rY + 3.5, 'L', pCx + 5.5, rY + 3.5, 'L', pCx + 1.5, belt, 'Z']), '#0f172a'));
-    }
-    if (c.floatC) o.push(P(D(['M', x0 + 9, belt, 'L', x0 + c.tg + 6, rY + 3.5, 'L', x0 + c.tg + 11, rY + 3.5, 'L', x0 + 15, belt, 'Z']), '#0f172a'));
-    if (c.rearGlass) o.push(P(D(['M', x0 + 2, belt + 1, 'L', x0 + c.tg + 4, rY + 3.5, 'L', x0 + c.tg + 8, rY + 3.5, 'L', x0 + 8, belt + 1, 'Z']), '#0f172a'));
-    if (c.kickUp) o.push(P(D(['M', x0 + 10, belt - 0.5, 'C', x0 + 24, belt - 0.5, x0 + 30, belt - 5, x0 + 42, belt - 5]), 'none', '#e2e8f0', 1.4));
-    if (c.sharkB) {
-      o.push(P(D(['M', midX - 4, belt + 1, 'L', midX + 5, rY + 3, 'L', midX + 12, rY + 3, 'L', midX + 3, belt + 1, 'Z']), '#e2e8f0', '#334155', 0.4));
-    }
-    /* A-pillar pemisah kaca samping & kaca depan */
-    o.push(P(D(['M', cX - 18, belt, 'L', aTop - 2, rY + 3.5, 'L', aTop + 2.5, rY + 3.5, 'L', cX - 13.5, belt, 'Z']), '#0f172a'));
-
-    /* 4. Pintu samping, gagang, spion, & side cladding / skirt */
-    o.push(L(midX, belt + 1, midX - 1, yB - 4, 'rgba(15,23,42,0.38)', 0.7));
-    o.push(L(cX - 20, belt + 1, cX - 24, yB - 4, 'rgba(15,23,42,0.35)', 0.7));
-    o.push(L(x0 + 22, belt + 3.5, xf - 6, belt + 2.5, 'rgba(255,255,255,0.45)', 0.9));
-    [midX + 6, x0 + 32].forEach(function (hx, hi) {
-      if (hi === 1 && (c.supercar || c.micro)) return;
-      o.push(P(D(['M', hx, belt + 4, 'L', hx + 6, belt + 4, 'L', hx + 6, belt + 5.8, 'L', hx, belt + 5.8, 'Z']), sp.chromeWin ? '#e2e8f0' : '#1e293b', 'rgba(0,0,0,0.4)', 0.3));
-    });
-    /* Spion 3/4 */
-    o.push(P(D(['M', cX - 14, belt + 1, 'C', cX - 13, belt - 2.5, cX - 4, belt - 2.5, cX - 4, belt + 1, 'C', cX - 4, belt + 3, cX - 12, belt + 3, cX - 14, belt + 1, 'Z']), w, '#0f172a', 0.5));
-    o.push(L(cX - 12, belt + 1.5, cX - 5, belt + 1.5, '#f59e0b', 0.6));
-    if (c.rail) o.push(P(D(['M', x0 + 22, rY - 2, 'L', aTop - 6, rY - 2, 'L', aTop - 8, rY, 'L', x0 + 20, rY, 'Z']), '#94a3b8', '#1e293b', 0.4));
-
-    /* 5. WAJAH DEPAN 3/4 SPESIFIK MEREK (xf .. x1, hY .. yB) — INI YANG BIKIN LANGSUNG MIRIP ASLINYA! */
-    var gx0 = xf + 11, gx1 = x1 - 7, gMid = (gx0 + gx1) * 0.5;
-    /* Lampu depan kiri & kanan (near + far) default modern Bi-LED, di-override untuk bulat/piksel/split */
-    function gambarLampuDepan34(style) {
-      if (style === 'round') {
-        o.push(C(xf + 6, hY + 4, 3.6, '#0f172a', '#cbd5e1', 0.6));
-        o.push(C(xf + 6, hY + 4, 2.5, rg(xf + 5.5, hY + 3.5, 2.5, [[0, '#ffffff'], [0.6, '#e0f2fe'], [1, '#64748b']])));
-        o.push(C(x1 - 3.5, hY + 4.5, 2.8, '#0f172a', '#cbd5e1', 0.5));
-        o.push(C(x1 - 3.5, hY + 4.5, 1.9, '#f0f9ff'));
-      } else if (style === 'split') {
-        /* Xpander / Pajero / Stargazer: DRL sipit di atas + headlamp kotak di bumper */
-        o.push(P(D(['M', xf + 1, hY + 1, 'L', xf + 11, hY + 2, 'L', xf + 10, hY + 4, 'L', xf + 1, hY + 3, 'Z']), '#f0f9ff', '#0f172a', 0.4));
-        o.push(P(D(['M', x1 - 8, hY + 2.5, 'L', x1, hY + 2, 'L', x1, hY + 4, 'L', x1 - 8, hY + 4.2, 'Z']), '#f0f9ff', '#0f172a', 0.4));
-        o.push(P(D(['M', xf + 3, hY + 8, 'L', xf + 9.5, hY + 8.5, 'L', xf + 9, hY + 14, 'L', xf + 2.5, hY + 13.5, 'Z']), '#0f172a', '#64748b', 0.45));
-        o.push(C(xf + 6, hY + 11.2, 1.5, '#e0f2fe'));
-        o.push(P(D(['M', x1 - 6.5, hY + 8.5, 'L', x1 - 1, hY + 8.2, 'L', x1 - 1.5, hY + 13.5, 'L', x1 - 6.5, hY + 13.8, 'Z']), '#0f172a', '#64748b', 0.4));
-        o.push(C(x1 - 3.8, hY + 11, 1.2, '#e0f2fe'));
-      } else {
-        o.push(P(D(['M', xf, hY + 2, 'L', xf + 12, hY + 3, 'L', xf + 10, hY + 7, 'L', xf + 1, hY + 6, 'Z']), '#0f172a', '#334155', 0.45));
-        o.push(L(xf + 1, hY + 3, xf + 11, hY + 3.8, '#f0f9ff', 1.1));
-        o.push(C(xf + 8, hY + 5, 1.3, '#bae6fd'));
-        o.push(P(D(['M', x1 - 8, hY + 3.2, 'L', x1 + 0.5, hY + 2.6, 'L', x1, hY + 6.5, 'L', x1 - 7.5, hY + 6.8, 'Z']), '#0f172a', '#334155', 0.4));
-        o.push(L(x1 - 7, hY + 3.8, x1, hY + 3.4, '#f0f9ff', 1.0));
-      }
-    }
-
-    if (gr === 'alphard') {
-      /* ALPHARD / VELLFIRE: Gril raksasa krom waterfall dari atas ke bawah */
-      o.push(P(D(['M', gx0 - 2, hY + 2, 'L', gx1 + 2, hY + 2.5, 'L', gx1 + 1, yB - 2.5, 'L', gx0 - 1, yB - 2.5, 'Z']), '#18181b', '#e2e8f0', 0.7));
-      for (var ag = 0; ag < 5; ag++) o.push(L(gx0 - 1, hY + 5 + ag * 4.2, gx1 + 1, hY + 5.2 + ag * 4.2, '#e2e8f0', 1.1));
-      gambarLampuDepan34('led');
-    } else if (gr === 'xpander' || gr === 'pajerosport') {
-      /* MITSUBISHI DYNAMIC SHIELD: X krom besar mengapit gril hitam + lampu bertingkat */
-      o.push(P(D(['M', gx0, hY + 2, 'L', gx1, hY + 2.5, 'L', gx1 - 1, yB - 5, 'L', gx0 + 1, yB - 5, 'Z']), '#0f172a', '#334155', 0.4));
-      o.push(L(gx0 + 1, hY + 5, gx1 - 1, hY + 5.2, '#cbd5e1', 0.9));
-      o.push(L(gx0 + 1, hY + 8, gx1 - 1, hY + 8.2, '#94a3b8', 0.7));
-      o.push(P(D(['M', gx0 - 2, hY + 2, 'L', gx0 + 3, hY + 10, 'L', gx0 - 1, yB - 4]), 'none', '#f8fafc', 1.8));
-      o.push(P(D(['M', gx1 + 2, hY + 2.5, 'L', gx1 - 3, hY + 10, 'L', gx1 + 1, yB - 4]), 'none', '#f8fafc', 1.8));
-      o.push(P(D(['M', gx0 - 1, yB - 3.2, 'L', gx1 + 1, yB - 3.2, 'L', gx1, yB, 'L', gx0, yB, 'Z']), '#cbd5e1'));
-      gambarLampuDepan34('split');
-    } else if (gr === 'fortuner' || gr === 'zenix' || gr === 'innova' || gr === 'avanza') {
-      /* TOYOTA GRILLE: Trapezoid besar + bilah horizontal + skid plate */
-      o.push(P(D(['M', gx0, hY + 2.5, 'L', gx1, hY + 3, 'L', gx1 + 2, yB - 4.5, 'L', gx0 - 2, yB - 4.5, 'Z']), '#0b0d10', gr === 'innova' || gr === 'fortuner' ? '#e2e8f0' : '#475569', 0.65));
-      for (var tg = 0; tg < 3; tg++) o.push(L(gx0, hY + 5.5 + tg * 3.5, gx1, hY + 5.8 + tg * 3.5, gr === 'innova' ? '#e2e8f0' : '#334155', 0.85));
-      o.push(C(gMid, hY + 4.5, 1.3, '#e2e8f0'));
-      if (gr === 'fortuner' || gr === 'zenix') o.push(P(D(['M', gx0 - 2, yB - 3, 'L', gx1 + 2, yB - 3, 'L', gx1 + 1, yB, 'L', gx0 - 1, yB, 'Z']), '#cbd5e1'));
-      gambarLampuDepan34('led');
-    } else if (gr === 'brio' || gr === 'agya') {
-      /* HONDA SOLID WING / TOYOTA GR */
-      o.push(L(xf + 6, hY + 3.5, x1 - 3, hY + 4, gr === 'brio' ? '#e2e8f0' : '#0f172a', 1.7));
-      o.push(P(D(['M', gx0 - 2, hY + 6, 'L', gx1 + 2, hY + 6, 'L', gx1 + 3, yB - 2.5, 'L', gx0 - 3, yB - 2.5, 'Z']), '#0b0d10', '#334155', 0.45));
-      o.push(C(gMid, hY + 3.8, 1.2, '#ffffff'));
-      gambarLampuDepan34('led');
-    } else if (gr === 'stargazer') {
-      /* HYUNDAI HORIZON DRL BAR + LAMP BUMPER */
-      o.push(L(xf + 1, hY + 1.5, x1, hY + 2, '#f0f9ff', 2.0));
-      o.push(P(D(['M', gx0, hY + 6, 'L', gx1, hY + 6, 'L', gx1 + 1, yB - 3, 'L', gx0 - 1, yB - 3, 'Z']), '#0f172a', '#475569', 0.4));
-      gambarLampuDepan34('split');
-    } else if (gr === 'binguoev' || gr === 'airev') {
-      if (gr === 'airev') o.push(L(xf + 1, hY + 1.5, x1, hY + 2, '#e0f2fe', 2.0));
-      o.push(P(D(['M', gx0 + 1, yB - 6, 'L', gx1 - 1, yB - 6, 'L', gx1 - 2, yB - 2, 'L', gx0 + 2, yB - 2, 'Z']), '#0f172a'));
-      gambarLampuDepan34('round');
-    } else if (gr === 'rolls') {
-      /* ROLLS-ROYCE PANTHEON WATERFALL + SPIRIT OF ECSTASY */
-      o.push(P(D(['M', gx0 + 1, hY + 1, 'L', gx1 - 1, hY + 1.5, 'L', gx1 - 1, yB - 3, 'L', gx0 + 1, yB - 3, 'Z']), '#cbd5e1', '#334155', 0.6));
-      for (var rg2 = 0; rg2 < 5; rg2++) o.push(L(gx0 + 2.5 + rg2 * 2.4, hY + 2, gx0 + 2.5 + rg2 * 2.4, yB - 4, '#475569', 0.55));
-      o.push(L(gMid, hY + 1, gMid - 1, hY - 3, '#e2e8f0', 0.8));
-      gambarLampuDepan34('led');
-    } else if (gr === 'g63') {
-      /* MERCEDES G 63: 3 bilah krom + sein di atas fender + lampu bulat */
-      o.push(P(D(['M', gx0, hY + 2, 'L', gx1, hY + 2.4, 'L', gx1, yB - 10, 'L', gx0, yB - 10, 'Z']), '#0f172a', '#94a3b8', 0.5));
-      for (var mg = 0; mg < 3; mg++) o.push(L(gx0 + 1, hY + 4.5 + mg * 3, gx1 - 1, hY + 4.8 + mg * 3, '#e2e8f0', 0.75));
-      o.push(C(gMid, hY + 7.5, 2.2, 'none', '#e2e8f0', 0.65));
-      o.push(P(D(['M', xf + 3, hY - 2, 'L', xf + 7, hY - 2, 'L', xf + 7, hY, 'L', xf + 3, hY, 'Z']), '#f59e0b'));
-      gambarLampuDepan34('round');
-    } else if (gr === 'lambo' || gr === 'ferrari' || gr === 'porsche') {
-      /* SUPERCAR: intake splitter rendah agresif + sayap/shield */
-      o.push(P(D(['M', xf + 3, yB - 6, 'L', x1 - 2, yB - 5.5, 'L', x1 - 3, yB - 1, 'L', xf + 2, yB - 1, 'Z']), '#090b0f', '#334155', 0.45));
-      if (gr === 'lambo') {
-        o.push(P(D(['M', xf - 28, belt + 4, 'L', xf - 14, belt + 2, 'L', xf - 17, belt + 11, 'L', xf - 30, belt + 12, 'Z']), '#0b0d10', 'rgba(255,255,255,0.2)', 0.4));
-        o.push(L(xf - 27, belt + 7.5, xf - 16, belt + 6, geserHex(w, 25), 0.9));
-      }
-      if (gr === 'ferrari') o.push(C(xf - 10, belt + 5, 1.8, '#facc15', '#713f12', 0.4));
-      gambarLampuDepan34(gr === 'porsche' ? 'round' : 'led');
-    } else {
-      o.push(P(D(['M', gx0, hY + 3, 'L', gx1, hY + 3, 'L', gx1, yB - 4, 'L', gx0, yB - 4, 'Z']), '#0f172a', '#475569', 0.5));
-      gambarLampuDepan34('led');
-    }
-
-    /* Lampu belakang */
-    if (gr === 'pajerosport') o.push(P(D(['M', x0 - 0.5, belt + 1, 'L', x0 + 4.5, belt + 1, 'L', x0 + 4.5, yB - 6, 'L', x0 - 0.5, yB - 6, 'Z']), '#ef4444', '#7f1d1d', 0.45));
-    else o.push(P(D(['M', x0 - 0.5, belt + 1, 'L', x0 + 7, belt + 1.5, 'L', x0 + 6, belt + 6, 'L', x0 - 0.5, belt + 5.5, 'Z']), '#ef4444', '#7f1d1d', 0.45));
-
-    /* Rongga spakbor hitam + overfender SUV */
-    [c.wb, c.wf].forEach(function (wx) {
-      o.push({ k: 'g', clip: sp.body, ops: [C(wx, c.wy, c.wr + 3.2, '#090b0f')] });
-      if (c.clad) o.push(P(D(['M', wx - c.wr - 4, c.wy, 'C', wx - c.wr - 4, c.wy - c.wr - 4, wx + c.wr + 4, c.wy - c.wr - 4, wx + c.wr + 4, c.wy]), 'none', '#18181b', 3.2));
-    });
-    if (c.clad) o.push(L(c.wb + c.wr + 2, yB - 1.5, c.wf - c.wr - 2, yB - 1.5, '#18181b', 3));
-
-    /* Untuk SVG preview (tidak berputar), gambar roda langsung di sini */
-    if (!isCanvas) {
-      [c.wb, c.wf].forEach(function (wx) {
-        var r = c.wr, y = c.wy;
-        o.push(C(wx, y, r, rg(wx - r * 0.16, y - r * 0.25, r, [[0, '#3a3f47'], [0.7, '#16191e'], [1, '#07080a']])));
-        o.push(C(wx, y, r * 0.7, '#94a3b8', '#1e293b', 0.5));
-        o.push(C(wx, y, r * 0.62, '#1f2937'));
-        for (var j = 0; j < 5; j++) { var ang = j * Math.PI * 0.4 - Math.PI / 2; o.push(L(wx, y, wx + Math.cos(ang) * r * 0.6, y + Math.sin(ang) * r * 0.6, '#e2e8f0', 1.6)); }
-        o.push(C(wx, y, r * 0.2, '#cbd5e1', '#1f2937', 0.5));
-      });
-    }
-    return o;
-  }
-
   /* P502: haluskan sudut tajam (pertemuan dua garis lurus) pada bentuk asli — siluet tetap, hanya sudut lebih halus & modern */
   function haluskanPath(d, rad) {
     var tok = String(d).match(/[MLCZ]|-?\d*\.?\d+/g); if (!tok) return d;
@@ -1645,7 +1355,6 @@
     Object.keys(base).forEach(function (k) { out[k] = base[k]; });
     Object.keys(s).forEach(function (k) { if (s[k] !== undefined) out[k] = s[k]; });
     out.bid = bid;
-    if (V34_CFG[out.a]) { siapkanV34(out); return out; }
     if (POLES && !out.premium && out.body) {
       var kH = out.a + '|' + bid;
       if (!_halus[kH]) _halus[kH] = { b: haluskanPath(out.body, out.boxTruk ? 2 : 4), g: out.glass ? haluskanPath(out.glass, 2.2) : out.glass };
@@ -1813,13 +1522,13 @@
   function htmlPreview(id, bentuk, warnaKustom) {
     var sp = ambilSpek(id, bentuk);
     var w = warnaKustom || sp.w || '#cbd5e1';
-    var wHi = geserHex(w, 60), wMid = geserHex(w, 16), wShade = geserHex(w, -34), wLo = geserHex(w, -64);
+    var wHi = geserHex(w, 52), wMid = geserHex(w, 12), wShade = geserHex(w, -18), wLo = geserHex(w, -54);
     var uid = 'mb_' + sp.bid + '_' + String(w).replace('#', '');
     var h = '<svg viewBox="0 0 200 90" width="100%" height="64" style="display:block;margin:2px auto 4px">';
     h += '<defs>' +
       '<linearGradient id="' + uid + '_b" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0%" stop-color="' + wHi + '"/><stop offset="28%" stop-color="' + wMid + '"/>' +
-        '<stop offset="52%" stop-color="' + wShade + '"/><stop offset="70%" stop-color="' + wMid + '"/><stop offset="100%" stop-color="' + wLo + '"/>' +
+        '<stop offset="0%" stop-color="' + wHi + '"/><stop offset="30%" stop-color="' + wMid + '"/>' +
+        '<stop offset="56%" stop-color="' + w + '"/><stop offset="78%" stop-color="' + wShade + '"/><stop offset="100%" stop-color="' + wLo + '"/>' +
       '</linearGradient>' +
       '<linearGradient id="' + uid + '_g" x1="0" y1="0" x2="0.35" y2="1">' +
         '<stop offset="0%" stop-color="#475569"/><stop offset="35%" stop-color="#0f172a"/><stop offset="75%" stop-color="#020617"/><stop offset="100%" stop-color="#1e293b"/>' +
@@ -1827,15 +1536,9 @@
       '<linearGradient id="' + uid + '_sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.38"/></linearGradient>' +
       '<linearGradient id="' + uid + '_hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="60%" stop-color="#fff" stop-opacity="0.42"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
       '<radialGradient id="' + uid + '_ao" cx="0.5" cy="0.5" r="0.5"><stop offset="0%" stop-color="#0f172a" stop-opacity="0.42"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0"/></radialGradient></defs>';
+    var gp = garisPintu(sp);
     h += '<ellipse cx="100" cy="' + (sp.wy + sp.wr - 1) + '" rx="90" ry="6.5" fill="url(#' + uid + '_ao)"/>';
     h += '<ellipse cx="' + sp.wb + '" cy="' + (sp.wy + sp.wr) + '" rx="' + (sp.wr * 1.05).toFixed(1) + '" ry="2.2" fill="rgba(2,6,23,0.55)"/><ellipse cx="' + sp.wf + '" cy="' + (sp.wy + sp.wr) + '" rx="' + (sp.wr * 1.05).toFixed(1) + '" ry="2.2" fill="rgba(2,6,23,0.55)"/>';
-    if (sp.v34) {
-      var o34 = rakitMobil34(sp, w, false);
-      if (o34) h += g.KK_MOTOR_DESAIN._ops.lukisSvg(o34, uid + 'v');
-      h += '</svg>';
-      return h;
-    }
-    var gp = garisPintu(sp);
     if (sp.spare) {
       h += '<rect x="' + sp.spare[0] + '" y="' + sp.spare[1] + '" width="' + sp.spare[2] + '" height="' + sp.spare[3] + '" rx="4" fill="#111827" stroke="#334155" stroke-width="0.8"/>';
       h += '<rect x="' + (sp.spare[0] + 2) + '" y="' + (sp.spare[1] + 4) + '" width="' + (sp.spare[2] - 4) + '" height="' + (sp.spare[3] - 8) + '" rx="2" fill="' + wShade + '"/>';
@@ -1868,7 +1571,8 @@
       '<rect x="0" y="' + (gp.kaca.y0) + '" width="200" height="2" fill="rgba(186,230,253,0.25)"/></g>';
     if (sp.floatD) h += '<path d="' + sp.floatD + '" fill="#0f172a" opacity="0.88"/>';
     if (sp.pillars) sp.pillars.forEach(function (pl) {
-      h += '<rect x="' + pl[0] + '" y="' + pl[1] + '" width="' + pl[2] + '" height="' + pl[3] + '" fill="#0f172a"/>';
+      var sl = (sp.a === 'bus_coach' || sp.a === 'g63' || sp.a === 'jimny' || sp.a === 'hino_box') ? 0 : 1.8;
+      h += '<path d="M ' + pl[0] + ',' + (pl[1] + pl[3]) + ' L ' + (pl[0] + sl) + ',' + pl[1] + ' L ' + (pl[0] + pl[2] + sl) + ',' + pl[1] + ' L ' + (pl[0] + pl[2]) + ',' + (pl[1] + pl[3]) + ' Z" fill="#0f172a"/>';
     });
     if (sp.bedLine) h += '<line x1="' + sp.bedLine[0] + '" y1="' + sp.bedLine[1] + '" x2="' + sp.bedLine[2] + '" y2="' + sp.bedLine[3] + '" stroke="rgba(15,23,42,0.35)" stroke-width="1.2"/>';
     if (sp.bedWall) h += '<rect x="' + sp.bedWall[0] + '" y="' + sp.bedWall[1] + '" width="' + sp.bedWall[2] + '" height="' + sp.bedWall[3] + '" fill="' + wLo + '"/>';
@@ -2175,47 +1879,12 @@
       cx.beginPath(); cx.arc(6 - pf * 22, 65 - pf * 5, 3 + pf * 4.5, 0, Math.PI * 2); cx.fill();
     }
 
-    if (sp.v34) {
-      cx.fillStyle = 'rgba(2,6,23,0.5)';
-      [sp.wb, sp.wf].forEach(function (wx) { cx.beginPath(); cx.ellipse(wx, sp.wy + sp.wr, sp.wr * 1.05, 2.2, 0, 0, Math.PI * 2); cx.fill(); });
-      var o34c = rakitMobil34(sp, w, true);
-      if (o34c) g.KK_MOTOR_DESAIN._ops.lukisCanvas(cx, o34c);
-      if (opt.adaSupir || opt.adaPenumpang) {
-        cx.save(); parsePathKeCanvas(cx, sp.glass); cx.clip();
-        if (opt.adaSupir && sp.drvX) {
-          if (opt.tampilan && g.KK_ADEGAN && g.KK_ADEGAN.gambarKepalaMini) {
-            var dyD3 = sp.drvY || 35, kDr3 = 1.75, bDr3 = dyD3 + 8;
-            cx.fillStyle = opt.baju || '#1f9a3f';
-            cx.beginPath(); cx.moveTo(sp.drvX - 7 * kDr3, bDr3); cx.quadraticCurveTo(sp.drvX, bDr3 - 10 * kDr3, sp.drvX + 7 * kDr3, bDr3); cx.closePath(); cx.fill();
-            g.KK_ADEGAN.gambarKepalaMini(cx, sp.drvX, bDr3 - 14.8 * kDr3, 5.4 * kDr3, opt.gender || 'cewek', opt.tampilan, { usia: opt.usia, tanpaLeher: true, baju: opt.baju });
-          } else {
-            gambarSiluetKabin(cx, sp.drvX, sp.drvY || 35, opt.baju || '#1f9a3f', !!opt.mangkal);
-          }
-        }
-        if (opt.adaPenumpang && sp.paxX) gambarSiluetKabin(cx, sp.paxX, sp.drvY || 35, '#64748b', false);
-        cx.fillStyle = 'rgba(15,23,42,0.22)'; cx.fillRect(0, 0, 200, 50);
-        cx.restore();
-      }
-      gambarRodaCanvas(cx, sp.wb, sp.wy, sp.wr, pt, sp.rim, sp.caliper);
-      gambarRodaCanvas(cx, sp.wf, sp.wy, sp.wr, pt, sp.rim, sp.caliper);
-      lukisLumpurMobilCanvas(cx, sp, pt, gerak, opt);
-      if (lampuNyala) {
-        var lx3 = sp.head ? (sp.head[0] + sp.head[2]) : 186, ly3 = sp.head ? (sp.head[1] + sp.head[3] * 0.5) : 48;
-        var grL3 = cx.createRadialGradient(lx3, ly3, 0, lx3 + 20, ly3, 86);
-        grL3.addColorStop(0, 'rgba(224,242,254,0.68)'); grL3.addColorStop(1, 'rgba(224,242,254,0)');
-        cx.fillStyle = grL3;
-        cx.beginPath(); cx.moveTo(lx3, ly3 - 8); cx.lineTo(lx3 + 92, ly3 - 32); cx.lineTo(lx3 + 92, ly3 + 32); cx.lineTo(lx3, ly3 + 10); cx.closePath(); cx.fill();
-      }
-      cx.restore();
-      return true;
-    }
-
     var bg = cx.createLinearGradient(0, 12, 0, 70);
-    bg.addColorStop(0, geserHex(w, 60));
-    bg.addColorStop(0.28, geserHex(w, 16));
-    bg.addColorStop(0.52, geserHex(w, -34));
-    bg.addColorStop(0.70, geserHex(w, 14));
-    bg.addColorStop(1, geserHex(w, -64));
+    bg.addColorStop(0, geserHex(w, 52));
+    bg.addColorStop(0.30, geserHex(w, 12));
+    bg.addColorStop(0.56, w);
+    bg.addColorStop(0.78, geserHex(w, -18));
+    bg.addColorStop(1, geserHex(w, -54));
 
     var gl = cx.createLinearGradient(0, 12, 14, 44);
     gl.addColorStop(0, '#475569'); gl.addColorStop(0.35, '#0f172a'); gl.addColorStop(0.75, '#020617'); gl.addColorStop(1, '#1e293b');
@@ -2295,7 +1964,13 @@
     cx.restore();
 
     if (sp.floatD) { parsePathKeCanvas(cx, sp.floatD); cx.fillStyle = '#0f172a'; cx.fill(); }
-    if (sp.pillars) { cx.fillStyle = '#0f172a'; sp.pillars.forEach(function (pl) { cx.fillRect(pl[0], pl[1], pl[2], pl[3]); }); }
+    if (sp.pillars) {
+      var slC = (sp.a === 'bus_coach' || sp.a === 'g63' || sp.a === 'jimny' || sp.a === 'hino_box') ? 0 : 1.8;
+      cx.fillStyle = '#0f172a';
+      sp.pillars.forEach(function (pl) {
+        cx.beginPath(); cx.moveTo(pl[0], pl[1] + pl[3]); cx.lineTo(pl[0] + slC, pl[1]); cx.lineTo(pl[0] + pl[2] + slC, pl[1]); cx.lineTo(pl[0] + pl[2], pl[1] + pl[3]); cx.closePath(); cx.fill();
+      });
+    }
     if (sp.bedLine) {
       if (opt.muatanPikap) {
         /* P339: Muatan barang & kargo di bak pikap saat mengantar order Mode Pick Up */

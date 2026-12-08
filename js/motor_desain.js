@@ -952,6 +952,10 @@
     if (MOTOR_BARU && fam !== 'step' && fam !== 'maxi' && sp.a !== 'sport' && sp.a !== 'superbike') return rakitLaki(sp, w, rot); /* P500: sport & superbike kembali ke desain fairing lama */
     if (fam === 'step' || fam === 'maxi') {
       var mx = fam === 'maxi';
+      var isPcx = String(sp.bid || '').indexOf('pcx') === 0 || sp.bid === 'forza250';
+      var isAerox = sp.a === 'aerox';
+      var isAdv = sp.a === 'adv';
+      var isVario = sp.a === 'vario';
       /* shock belakang berpegas ulir */
       o.push(L(B + 3, Y - 4, B + 12, Y - 21, '#3f3f46', 3.2));
       o.push(L(B + 4, Y - 6, B + 11, Y - 19, sp.tabungShock ? '#eab308' : '#b91c1c', 1.6));
@@ -985,11 +989,15 @@
       o.push(L(F - 0.6, Y - 3, F - 6.4, Y - 27, lg(F - 8, 0, F + 2, 0, KROM.map(function (c, i) { return [i / 2, c]; })), 2.2));
       o.push(L(F - 2.4, Y - 13, F - 4.6, Y - 12.2, '#0f172a', 1.8));
       o.push(P(D(['M', F - 6, Y - 26, 'C', F - 2, Y - 18, F + 1, Y - 10, F + 3, Y - 6]), 'none', '#111827', 0.75));
-      /* bodi belakang (body cover) */
+      /* bodi belakang (body cover) spesifik keluarga asli: Vespa/Retro, PCX/Forza elegan, Aerox tajam menukik, ADV tinggi, NMAX/XMAX berotot, Vario tegas, Beat ramping */
       var tB = sp.tail ? sp.tail[0] + 2 : B - 19;
       var rear = bulat ? D(['M', tB - 2, Y - 18, 'C', tB - 4, Y - 27, B + 2, Y - 29, B + 28, Y - 21, 'C', B + 32, Y - 18, B + 33, Y - 12, B + 34, Y - 7, 'L', B + 18, Y - 7, 'C', B + (tanpaCvt ? 10 : 12), Y - (tanpaCvt ? 2 : 11), B - 4, Y - (tanpaCvt ? 2 : 13), B - 13, Y - (tanpaCvt ? 6 : 15), 'Z'])
+        : isPcx ? D(['M', tB - 4, Y - 22, 'C', B - 2, Y - 26, B + 22, Y - 23, B + 36, Y - 17, 'L', B + 45, Y - 10, 'L', B + 26, Y - 9, 'C', B + 12, Y - 12, B, Y - 14, B - 12, Y - 16, 'L', tB - 2, Y - 18, 'Z'])
+        : isAerox ? D(['M', tB - 4, Y - 29, 'C', B - 4, Y - 33, B + 18, Y - 26, B + 32, Y - 19, 'L', B + 40, Y - 12, 'L', B + 26, Y - 12, 'C', B + 14, Y - 16, B + 2, Y - 20, B - 10, Y - 22, 'L', tB - 2, Y - 24, 'Z'])
+        : isAdv ? D(['M', tB - 3, Y - 28, 'C', B - 3, Y - 31, B + 20, Y - 26, B + 34, Y - 20, 'L', B + 42, Y - 13, 'L', B + 27, Y - 13, 'C', B + 14, Y - 16, B + 2, Y - 19, B - 9, Y - 21, 'L', tB - 1, Y - 23, 'Z'])
         : mx ? D(['M', tB - 3, Y - 25, 'C', B - 4, Y - 31, B + 22, Y - 25, B + 34, Y - 19, 'L', B + 42, Y - 12, 'L', B + 26, Y - 11, 'C', B + 14, Y - 14, B + 2, Y - 17, B - 10, Y - 18, 'L', tB - 1, Y - 20, 'Z'])
-        : D(['M', tB - 3, Y - 23, 'C', B - 5, Y - 28, B + 20, Y - 24, B + 30, Y - 20, 'L', B + 34, Y - 7, 'L', B + 22, Y - 9, 'C', B + 12, Y - 12, B + 2, Y - 14, B - 8, Y - 15, 'L', tB - 1, Y - 18, 'Z']);
+        : isVario ? D(['M', tB - 4, Y - 26, 'C', B - 4, Y - 30, B + 20, Y - 25, B + 32, Y - 20, 'L', B + 35, Y - 8, 'L', B + 22, Y - 10, 'C', B + 12, Y - 13, B + 2, Y - 16, B - 9, Y - 18, 'L', tB - 2, Y - 21, 'Z'])
+        : D(['M', tB - 2, Y - 22, 'C', B - 4, Y - 26, B + 18, Y - 23, B + 29, Y - 19, 'L', B + 33, Y - 7, 'L', B + 22, Y - 9, 'C', B + 12, Y - 12, B + 2, Y - 14, B - 8, Y - 15, 'L', tB, Y - 17, 'Z']);
       tutupOps(sp, rear, w, o); clips.push(rear);
       /* lekuk samping bodi */
       o.push(P(D(['M', tB + 4, Y - 20, 'C', B + 4, Y - 22, B + 20, Y - 19, B + 30, Y - 13]), 'none', 'rgba(255,255,255,0.35)', 0.8));
@@ -1008,10 +1016,14 @@
       }
       /* sayap dalam (leg shield, plastik gelap) */
       o.push(P(D(['M', F - 15, Y - 8, 'L', F - 13, Y - 35, 'L', F - 18, Y - 34, 'C', F - 21, Y - 26, F - 21, Y - 16, F - 19, Y - 8, 'Z']), '#262a31', '#111', 0.6));
-      /* sayap depan (apron) */
+      /* sayap depan (apron) spesifik tiap keluarga */
       var apr = bulat ? D(['M', F - 17, Y - 3, 'L', F - 15, Y - 8, 'L', F - 13, Y - 33, 'C', F - 10, Y - 41, F + 1, Y - 41, F + 4, Y - 33, 'C', F + 7, Y - 26, F + 6, Y - 20, F + 3, Y - 17, 'C', F - 3, Y - 17, F - 8, Y - 14, F - 11, Y - 9, 'L', F - 14, Y - 3, 'Z'])
+        : isPcx ? D(['M', F - 20, Y - 2, 'L', F - 18, Y - 8, 'L', F - 15, Y - 31, 'C', F - 10, Y - 37, F - 1, Y - 38, F + 5, Y - 33, 'C', F + 11, Y - 28, F + 14, Y - 22, F + 11, Y - 17, 'C', F + 3, Y - 17, F - 5, Y - 15, F - 10, Y - 8, 'L', F - 16, Y - 2, 'Z'])
+        : isAdv ? D(['M', F - 19, Y - 3, 'L', F - 17, Y - 9, 'L', F - 15, Y - 35, 'C', F - 11, Y - 41, F - 2, Y - 42, F + 4, Y - 36, 'C', F + 10, Y - 31, F + 13, Y - 25, F + 11, Y - 20, 'C', F + 3, Y - 21, F - 5, Y - 17, F - 10, Y - 10, 'L', F - 15, Y - 3, 'Z'])
+        : isAerox ? D(['M', F - 18, Y - 3, 'L', F - 16, Y - 9, 'L', F - 14, Y - 35, 'C', F - 10, Y - 40, F - 2, Y - 40, F + 3, Y - 35, 'C', F + 9, Y - 29, F + 12, Y - 23, F + 9, Y - 18, 'C', F + 2, Y - 19, F - 5, Y - 16, F - 9, Y - 9, 'L', F - 14, Y - 3, 'Z'])
         : mx ? D(['M', F - 19, Y - 2, 'L', F - 17, Y - 8, 'L', F - 15, Y - 32, 'C', F - 12, Y - 39, F - 4, Y - 41, F + 2, Y - 37, 'C', F + 8, Y - 31, F + 12, Y - 24, F + 10, Y - 18, 'C', F + 3, Y - 19, F - 5, Y - 16, F - 9, Y - 9, 'L', F - 15, Y - 2, 'Z'])
-        : D(['M', F - 17, Y - 3, 'L', F - 15, Y - 8, 'L', F - 13, Y - 34, 'C', F - 11, Y - 40, F - 3, Y - 41, F + 1, Y - 36, 'C', F + 5, Y - 30, F + 7, Y - 23, F + 4, Y - 18, 'C', F - 2, Y - 18, F - 8, Y - 15, F - 11, Y - 9, 'L', F - 14, Y - 3, 'Z']);
+        : isVario ? D(['M', F - 17, Y - 3, 'L', F - 15, Y - 8, 'L', F - 13, Y - 35, 'C', F - 10, Y - 41, F - 1, Y - 40, F + 4, Y - 34, 'C', F + 9, Y - 28, F + 10, Y - 21, F + 6, Y - 17, 'C', F, Y - 18, F - 7, Y - 15, F - 11, Y - 9, 'L', F - 14, Y - 3, 'Z'])
+        : D(['M', F - 16, Y - 3, 'L', F - 14, Y - 8, 'L', F - 12, Y - 33, 'C', F - 10, Y - 39, F - 3, Y - 39, F, Y - 35, 'C', F + 4, Y - 29, F + 6, Y - 23, F + 3, Y - 18, 'C', F - 2, Y - 18, F - 8, Y - 15, F - 11, Y - 9, 'L', F - 14, Y - 3, 'Z']);
       tutupOps(sp, apr, w, o); clips.push(apr);
       o.push(P(D(['M', F - 12, Y - 31, 'C', F - 9, Y - 37, F - 2, Y - 37, F + 1, Y - 32]), 'none', 'rgba(255,255,255,0.4)', 0.9));
       /* spakbor depan */
