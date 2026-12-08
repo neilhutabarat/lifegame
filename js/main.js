@@ -68,13 +68,22 @@
     var jam = $('h-jam-kartu'), uang = $('h-uang');
     if (!app || !app.classList.contains('mode-landscape') || !jam || !uang || !ch.children.length) { ch.classList.remove('kapsul-atas'); ch.style.left = ch.style.width = ''; return; }
     var rH = (ch.offsetParent || ch.parentNode).getBoundingClientRect(), rJ = jam.getBoundingClientRect(), rU = uang.getBoundingClientRect();
-    var kiri = rJ.right - rH.left + 8, lebar = rU.left - rJ.right - 16;
+    var kananJ = rJ.right;
+    Array.prototype.forEach.call(jam.querySelectorAll('*'), function (n) { if (n.offsetWidth) kananJ = Math.max(kananJ, n.getBoundingClientRect().right); });
+    var kiri = kananJ - rH.left + 10, lebar = rU.left - kananJ - 20;
     if (lebar < 120) { ch.classList.remove('kapsul-atas'); ch.style.left = ch.style.width = ''; return; }
     ch.classList.add('kapsul-atas');
     ch.style.left = Math.round(kiri) + 'px'; ch.style.width = Math.round(lebar) + 'px';
     ch.style.top = Math.round(rJ.top - rH.top) + 'px'; ch.style.height = Math.round(rJ.height) + 'px';
   }
   window.addEventListener('resize', function () { setTimeout(function () { aturKapsulHud(true); }, 60); });
+  /* P494: kapsul selalu mengikuti lebar kartu jam & uang (tidak menimpa teks lokasi saat kartu melebar) */
+  (function () {
+    if (!window.ResizeObserver) return;
+    var t = 0, ro = new ResizeObserver(function () { clearTimeout(t); t = setTimeout(function () { aturKapsulHud(true); }, 30); });
+    ['h-jam-kartu', 'h-uang'].forEach(function (id) { var e = $(id); if (e) ro.observe(e); });
+    var hk = $('h-kec'); if (hk && window.MutationObserver) new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { aturKapsulHud(true); }, 30); }).observe(hk, { childList: true, characterData: true, subtree: true });
+  })();
 
   /* ---------- layar ---------- */
   function tampil(nama) {
