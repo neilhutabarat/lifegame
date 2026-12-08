@@ -9334,6 +9334,7 @@
     var judulTr = f.pindahWilayah ? ('🚚 Pindah ke ' + (f.tujuanNama || 'Wilayah Baru'))
       : f.ke === 'kantor' ? ('🏢 Berangkat ke ' + (f.kantorNama || 'Kantor'))
       : f.ke === 'ekspedisi' ? ('🚚 Ekspedisi ke ' + (f.tujuanNama || 'kota tujuan'))
+      : f.ke === 'antarmotor' ? ('🏍️ Antarkota ke ' + (f.tujuanNama || 'kota tujuan'))
       : f.ke === 'gudang' ? ('🚚 ' + (f.tujuanNama || 'Berangkat ke gudang'))
       : f.ke === 'distrib' ? ('🚛 ' + (f.tujuanNama || 'Dinas distrik'))
       : f.ke === 'bus' ? ('🚌 ' + (f.tujuanNama || 'Trayek Bus'))
