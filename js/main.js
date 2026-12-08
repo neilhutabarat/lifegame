@@ -1049,6 +1049,78 @@
       temanDetailId: app.temanDetailId || ''
     };
   }
+  /* ===== P491: Pemilih ringkas — setiap deret pilihan (>= 4 tombol) jadi satu kartu; ketuk untuk membuka popup pilihan.
+     Berlaku umum untuk semua menu (lembar). Tidak mengubah isi/aksi menu: popup hanya menekan tombol aslinya. ===== */
+  var _ppBuka = null; /* { lembar, kunci } pilihan ganda yang perlu dibuka ulang setelah lembar diperbarui */
+  function kunciJudulPilihan(t) { return String(t || '').replace(/\(.*$/, '').replace(/\s+/g, ' ').trim().slice(0, 40); }
+  function tutupPopupPilihan() { var o = document.querySelector('.popup-pilihan'); if (o && o.parentNode) o.parentNode.removeChild(o); }
+  function bukaPopupPilihan(strip, judul) {
+    tutupPopupPilihan();
+    var btns = Array.prototype.filter.call(strip.children, function (b) { return b.tagName === 'BUTTON'; });
+    var ganda = btns.filter(function (b) { return b.classList.contains('pilih'); }).length > 1 || /terpilih|pilih beberapa|maks/i.test(judul);
+    var ov = document.createElement('div'); ov.className = 'popup-pilihan';
+    var pn = document.createElement('div'); pn.className = 'pp-panel';
+    var hd = document.createElement('div'); hd.className = 'pp-kepala';
+    var jd = document.createElement('b'); jd.textContent = judul.replace(/:\s*$/, '');
+    var tx = document.createElement('button'); tx.type = 'button'; tx.className = 'pp-tutup'; tx.textContent = '✕'; tx.setAttribute('aria-label', 'Tutup');
+    hd.appendChild(jd); hd.appendChild(tx); pn.appendChild(hd);
+    if (ganda) { var cat = document.createElement('small'); cat.className = 'pp-catatan'; cat.textContent = 'Bisa pilih lebih dari satu. Ketuk lagi untuk membatalkan.'; pn.appendChild(cat); }
+    var gr = document.createElement('div'); gr.className = 'pp-grid';
+    btns.forEach(function (b) {
+      var o = document.createElement('button'); o.type = 'button';
+      o.className = 'pp-opsi' + (b.classList.contains('pilih') ? ' pilih' : '');
+      o.textContent = b.textContent.trim(); if (b.disabled) o.disabled = true;
+      if (b.title) o.title = b.title;
+      o.onclick = function (ev) {
+        ev.stopPropagation();
+        _ppBuka = ganda ? { lembar: lembar, kunci: kunciJudulPilihan(judul) } : null;
+        tutupPopupPilihan();
+        b.click();
+      };
+      gr.appendChild(o);
+    });
+    pn.appendChild(gr);
+    if (ganda) { var sl = document.createElement('button'); sl.type = 'button'; sl.className = 'aksi pp-selesai'; sl.textContent = 'Selesai'; sl.onclick = function () { _ppBuka = null; tutupPopupPilihan(); }; pn.appendChild(sl); }
+    ov.appendChild(pn);
+    ov.onclick = function (ev) { if (ev.target === ov || ev.target === tx) { _ppBuka = null; tutupPopupPilihan(); } };
+    ($('app') || document.body).appendChild(ov);
+    if (SUARA) SUARA.bunyi('buka_hp');
+  }
+  function ringkasPilihan(el) {
+    if (!el) return;
+    var buka = _ppBuka; _ppBuka = null; var dibukaUlang = false;
+    Array.prototype.forEach.call(el.querySelectorAll('.cat-strip'), function (st) {
+      if (st.getAttribute('data-ringkas')) return;
+      var btns = Array.prototype.filter.call(st.children, function (b) { return b.tagName === 'BUTTON'; });
+      var lbl = st.previousElementSibling && st.previousElementSibling.tagName === 'SMALL' ? st.previousElementSibling : null;
+      if (btns.length < 3 && !(lbl && /terpilih/i.test(lbl.textContent))) return;
+      st.setAttribute('data-ringkas', '1');
+      var judul = lbl ? lbl.textContent.trim() : '';
+      if (!judul) { var sj = st.closest('div') && st.closest('div').previousElementSibling; judul = (sj && /subjudul/.test(sj.className) && sj.textContent.trim()) || 'Pilih kategori'; }
+      var dipilih = btns.filter(function (b) { return b.classList.contains('pilih'); });
+      var nilai = dipilih.length ? dipilih.map(function (b) { return b.textContent.trim(); }).join(' · ') : 'Belum dipilih';
+      var kartu = document.createElement('button'); kartu.type = 'button'; kartu.className = 'pilih-ringkas';
+      var a = document.createElement('span'); a.className = 'pr-judul'; a.textContent = judul.replace(/:\s*$/, '');
+      var b2 = document.createElement('span'); b2.className = 'pr-nilai'; b2.textContent = nilai;
+      var c = document.createElement('i'); c.className = 'pr-panah'; c.textContent = '›';
+      var tk = document.createElement('span'); tk.className = 'pr-teks'; tk.appendChild(a); tk.appendChild(b2);
+      kartu.appendChild(tk); kartu.appendChild(c);
+      kartu.onclick = function (ev) { ev.stopPropagation(); bukaPopupPilihan(st, judul); };
+      st.classList.add('cs-tersembunyi'); if (lbl) lbl.classList.add('cs-tersembunyi');
+      st.parentNode.insertBefore(kartu, st);
+      var w = st.parentNode;
+      if (w && w !== el && w.children.length <= 3 && w.querySelectorAll('button').length === btns.length + 1) w.classList.add('wadah-ringkas');
+      if (buka && !dibukaUlang && buka.lembar === lembar && kunciJudulPilihan(judul) === buka.kunci) { dibukaUlang = true; bukaPopupPilihan(st, judul); }
+    });
+  }
+  (function pasangPengamatPilihan() {
+    var el = document.getElementById('lembar-isi'); if (!el || !window.MutationObserver) return;
+    var jadwal = false;
+    new MutationObserver(function () {
+      if (jadwal) return; jadwal = true;
+      setTimeout(function () { jadwal = false; if (!_ppBuka) tutupPopupPilihan(); ringkasPilihan(el); }, 0);
+    }).observe(el, { childList: true });
+  })();
   function bukaLembar(nama, html) {
     if (lembar && lembar !== 'gameOver') {
       var snapLama = catatNavSekarang();
@@ -1119,7 +1191,7 @@
       ADEGAN.gambarKarakterPreview(cvFash, (S.profil && S.profil.gender) || 'cewek', tpPrevF, Date.now());
     }
   }
-  function tutupLembar() { _navRiwayat = []; lembar = null; lembarKunci = ''; if (S) S._apkAktif = ''; $('lembar').hidden = true; if (layar === 'main' && S) perbaruiAksi(); }
+  function tutupLembar() { _ppBuka = null; tutupPopupPilihan(); _navRiwayat = []; lembar = null; lembarKunci = ''; if (S) S._apkAktif = ''; $('lembar').hidden = true; if (layar === 'main' && S) perbaruiAksi(); }
   /* P77 + P78: Intersepsi Tombol Kembali / Swipe Back di HP agar mundur bertahap di dalam App-in-App tanpa keluar game! */
   function kembaliNavigasiInternal() {
     if (lembar === 'gameOver') return true;

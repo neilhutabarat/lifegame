@@ -137,3 +137,32 @@
 /* Banner & hero berwarna: teks putih */
 #app#app .lembar-isi .subapk-banner small, #app#app .lembar-isi .kartu-hero small, #app#app .lembar-isi .subapk-banner b, #app#app .lembar-isi .kartu-hero b { color: rgba(255,255,255,.95) !important; }
 #app#app .lembar-isi .chip-tombol[style*="background"] { border-radius: 999px !important; border: 0 !important; font-weight: 800 !important; }
+
+/* ================= P491: Kartu pemilih ringkas + popup pilihan (semua menu) ================= */
+#app#app .lembar-isi > .kepala-lembar:first-child, #app#app .lembar-isi > .pegangan + .kepala-lembar { background: #f4f6fa !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 6px 12px -10px rgba(15,23,42,.35) !important; }
+#app#app .lembar-isi .wadah-ringkas { display: inline-block !important; vertical-align: top; width: calc(33.333% - 6px); margin: 3px !important; }
+@media (max-width: 760px) { #app#app .lembar-isi .wadah-ringkas { width: calc(50% - 6px); } }
+#app#app .pilih-ringkas { display: flex !important; align-items: center; gap: 8px; width: 100%; min-height: 50px; padding: 8px 12px !important; margin: 4px 0; text-align: left; cursor: pointer;
+  background: #ffffff !important; border: 1px solid rgba(15,23,42,.08) !important; border-radius: 18px !important; box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 6px 16px -12px rgba(15,23,42,.35) !important; color: #111827 !important; font: inherit; transition: transform .12s ease; }
+#app#app .pilih-ringkas:active { transform: scale(.98); }
+#app#app .pilih-ringkas .pr-teks { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+#app#app .pilih-ringkas .pr-judul { font-size: 11px; font-weight: 800; color: #5b6676; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app#app .pilih-ringkas .pr-nilai { font-size: 13px; font-weight: 800; color: #1f6fe5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app#app .pilih-ringkas .pr-panah { font-style: normal; font-size: 22px; font-weight: 800; color: #64748b; line-height: 1; }
+#app#app .popup-pilihan { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; background: rgba(15,23,42,.38); animation: pp-muncul .16s ease both; }
+@keyframes pp-muncul { from { opacity: 0; } to { opacity: 1; } }
+#app#app .popup-pilihan .pp-panel { width: min(920px, 94vw); max-height: 90vh; overflow: auto; background: #f4f6fa; border-radius: 28px; padding: 12px 14px 14px; box-shadow: 0 30px 70px -20px rgba(15,23,42,.6); animation: pp-naik .2s cubic-bezier(.2,.9,.25,1) both; }
+@keyframes pp-naik { from { transform: translateY(16px) scale(.98); } to { transform: none; } }
+#app#app .popup-pilihan .pp-kepala { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 4px 8px; }
+#app#app .popup-pilihan .pp-kepala b { font-size: 17px; font-weight: 800; color: #111827; letter-spacing: -.2px; }
+#app#app .popup-pilihan .pp-tutup { width: 34px; height: 34px; border-radius: 50%; border: 0; background: #e3e8f0; color: #111827; font-size: 15px; font-weight: 800; cursor: pointer; flex: none; }
+#app#app .popup-pilihan .pp-catatan { display: block; margin: -4px 4px 8px; color: #5b6676; font-size: 11.5px; font-weight: 700; }
+#app#app .popup-pilihan .pp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+#app#app .popup-pilihan .pp-opsi { position: relative; min-height: 50px; padding: 9px 34px 9px 12px; text-align: left; font: inherit; font-size: 13px; font-weight: 800; line-height: 1.25; color: #111827; cursor: pointer;
+  background: #fff; border: 1px solid rgba(15,23,42,.08); border-radius: 16px; box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 4px 12px -8px rgba(15,23,42,.3); }
+#app#app .popup-pilihan .pp-opsi:active { transform: scale(.98); }
+#app#app .popup-pilihan .pp-opsi.pilih { background: #eaf3ff; color: #1f6fe5; border: 1.5px solid #3e91ff; }
+#app#app .popup-pilihan .pp-opsi.pilih::after { content: "✓"; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; border-radius: 50%; background: #3e91ff; color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+#app#app .popup-pilihan .pp-opsi:disabled { opacity: .45; }
+#app#app .popup-pilihan .pp-selesai { display: block; width: 100%; margin-top: 10px; }
+#app#app .lembar-isi[data-lembar] .cat-strip.cs-tersembunyi, #app#app .lembar-isi[data-lembar] small.cs-tersembunyi, #app#app .lembar-isi .cs-tersembunyi { display: none !important; }
