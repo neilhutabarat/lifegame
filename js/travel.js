@@ -691,16 +691,31 @@
   function jemput(S) {
     var T = siapkan(S);
     if (T.status !== 'tunggu' || !T.tujuan) return 'Pilih tujuan dulu.';
-    if (T.antri.length >= kursi(S)) return 'Kursi sudah penuh.';
-    if (T.jemput >= JEMPUT_MAKS) return 'Sudah menjemput ' + JEMPUT_MAKS + ' penumpang. Setelah itu langsung berangkat.';
+    var maksKursi = kursi(S), sisa = Math.max(0, maksKursi - T.antri.length);
+    if (sisa <= 0) return 'Kursi sudah penuh.';
     var m = S.mobil;
+    var kmPerPnp = 3, kmTotal = sisa * kmPerPnp;
     /* P244: beli BBM otomatis saat Travel dimatikan — isi manual di SPBU/SPKLU */
-    if (!g.KK_MOBIL.cukup(S, 4)) {
-      return m && m.bbm === 'listrik' ? 'Baterai mobil listrik tidak cukup untuk menjemput. Cas dulu di SPKLU.' : 'BBM mobil tidak cukup untuk menjemput. Isi BBM dulu di SPBU.';
+    if (!g.KK_MOBIL.cukup(S, kmTotal)) {
+      var bisaPnp = 0;
+      for (var k = sisa - 1; k >= 1; k--) { if (g.KK_MOBIL.cukup(S, k * kmPerPnp)) { bisaPnp = k; break; } }
+      if (!bisaPnp) {
+        return m && m.bbm === 'listrik' ? 'Baterai mobil listrik tidak cukup untuk menjemput. Cas dulu di SPKLU.' : 'BBM mobil tidak cukup untuk menjemput. Isi BBM dulu di SPBU.';
+      }
+      sisa = bisaPnp; kmTotal = sisa * kmPerPnp;
     }
-    m.isi = Math.max(0, m.isi - 4 / Math.max(1, m.kml || 12) / Math.max(1, m.tangki || 40)); m.km += 4; T.jemput++;
-    T.antri.push(penumpangBaru(S));
-    return { ok: true, menit: 25, teks: 'Menjemput ' + T.antri[T.antri.length - 1].nama + ' di rumahnya. Kursi terisi ' + T.antri.length + '/' + kursi(S) + '.' };
+    m.isi = Math.max(0, m.isi - kmTotal / Math.max(1, m.kml || 12) / Math.max(1, m.tangki || 40));
+    m.km += kmTotal;
+    if (g.KK_TANKI && g.KK_TANKI.ausServisBbm) g.KK_TANKI.ausServisBbm(m, kmTotal);
+    T.jemput = (T.jemput || 0) + sisa;
+    var namaJmp = [];
+    for (var i = 0; i < sisa; i++) {
+      var pb = penumpangBaru(S);
+      T.antri.push(pb);
+      namaJmp.push(pb.nama.split(' ')[0]);
+    }
+    var mnt = Math.min(60, Math.max(15, sisa * 12));
+    return { ok: true, menit: mnt, teks: 'Menjemput ' + sisa + ' penumpang (' + namaJmp.slice(0, 3).join(', ') + (namaJmp.length > 3 ? ' dkk' : '') + '). Kursi terisi ' + T.antri.length + '/' + maksKursi + '.' };
   }
 
   /* ---------- berangkat ---------- */

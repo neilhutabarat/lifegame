@@ -11070,7 +11070,7 @@
           (rc ? esc(rc.nama) + ' · ' + rc.km.toLocaleString('id-ID') + ' km · ±' + jamTeks(rc.jam) + (rc.viaTeks ? ' (' + esc(rc.viaTeks) + ')' : '') + (rc.laut ? ' · ⛴️ ' + rupiahPendek(rc.laut) : '') + (rc.tol ? ' · tol ' + rupiahPendek(rc.tol) : '') + ' · ' + rupiahPendek(rc.tarif) + '/kursi' : 'Pilih kota / kecamatan / desa tujuan terlebih dahulu.') + '</small>' +
           '<div class="pnp-baris">' + chips + '</div>' +
           '<div class="ojek-tombol"><button type="button" class="chip-tombol pilih" data-trv="pilih">Tujuan</button>' + (jAltAda ? '<button type="button" class="chip-tombol" data-trv="gantiJalur">🛣️ Jalur</button>' : '') + tombolHiburanRingkas() +
-          (rc && T.antri.length < f.kursi && T.jemput < TRAVEL.JEMPUT_MAKS ? '<button type="button" class="chip-tombol" data-trv="jemput">Jemput</button>' : '') +
+          (rc && T.antri.length < f.kursi ? '<button type="button" class="chip-tombol" data-trv="jemput">Jemput</button>' : '') +
           '<button type="button" class="chip-tombol" data-trv="henti">🏨 Istirahat</button></div>' +
           '<div class="ojek-tombol trv-bawah"><button type="button" class="aksi" data-trv="berangkat"' + (rc ? '' : ' disabled') + '>' + (T.antri.length ? 'Berangkat (' + T.antri.length + ')' : 'Berangkat') + '</button>' +
           (T.di === S.kota ? '<button type="button" class="chip-tombol" data-trv="selesai">Selesai</button>' : '<button type="button" class="chip-tombol" data-trv="selesaiPaksa">Pulang</button>') + tMini + '</div></div>';
@@ -14107,10 +14107,11 @@
       /* P433: 1× = 1 jam game per 50 detik. Bermotor, aktivitas ojek (termasuk isi BBM) & travel tetap 1×.
          Animasi aktivitas (mandi, makan, HB 45 menit / 2 jam, kerja, dll) dan saat buka browser HP berjalan 2×. */
       var AKT_1X = { motor: 1, ojek: 1, gojek_pelabuhan: 1, antar_pelabuhan: 1, spbu: 1, keluarga_jalan: 1, pesawat: 1 };
-      var sedangBermotor = !!(S.transit || (narik && (S.ojek.trip || S.ojek.balik)) || trv);
+      var sedangBermotor = !!(S.transit || (narik && (S.ojek.trip || S.ojek.balik)) || (trv && S.travel.status !== 'tunggu'));
       var mult2x = 1;
       if (S.hbRun || S.kerjaRun) mult2x = 2;
       else if (S.aktAnim) mult2x = AKT_1X[S.aktAnim.jenis] ? 1 : 2;
+      else if (trv && S.travel.status !== 'tunggu') mult2x = 2;
       else if (S.hiburan && !sedangBermotor) mult2x = 2;
       if (mult2x === 1 && narik && (S.ojek.trip || S.ojek.balik)) mult2x = CEPAT_NARIK; /* P496: saat mengantar order (ojol), waktu berjalan 1,5× */
       dMenit = dt / 1000 * MENIT_PER_DETIK * S.kec * multTetap * mult2x; void multTr; void trvTunggu;
