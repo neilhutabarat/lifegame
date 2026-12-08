@@ -286,3 +286,23 @@
 #app#app .lembar-isi .daftar:not(.kabar):not(.syarat) { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)) !important; }
 #app#app .lembar-isi .daftar li > span:nth-child(2) b, #app#app .lembar-isi .daftar li > span:nth-child(2) { overflow-wrap: normal !important; word-break: keep-all !important; }
 #app#app .lembar-isi .ki-tag[style*="color:#fff"] { filter: brightness(.82) saturate(1.15); text-shadow: 0 1px 1px rgba(0,0,0,.45); font-weight: 800 !important; }
+
+/* P512: tombol teks di kepala lembar (mis. "‹ Kembali") tidak ikut dibulatkan 36px — teks tidak lagi pecah vertikal */
+#app#app .kepala-lembar button.chip-tombol { width: auto !important; height: auto !important; min-height: 36px; padding: 0 14px !important; border-radius: 999px !important; white-space: nowrap !important; font-size: 12.5px !important; flex: 0 0 auto; }
+
+/* P512: panel Travel di layar horizontal — rapi 3 kolom (info | penumpang & tombol | berangkat), tidak tumpang tindih */
+@media (orientation: landscape) {
+  #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil {
+    display: grid !important; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.7fr) minmax(0, 1fr) !important;
+    grid-auto-rows: auto; gap: 3px 12px !important; align-items: center !important; justify-content: stretch !important; padding: 7px 12px !important;
+  }
+  #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil > b { grid-column: 1; grid-row: 1; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil > small { grid-column: 1; grid-row: 2; margin: 0 !important; white-space: normal; font-size: 10.5px; line-height: 1.25; max-height: 3.8em; overflow: hidden; }
+  #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil .pnp-baris { grid-column: 2; grid-row: 1; flex-wrap: nowrap; overflow: hidden; margin: 0; gap: 4px; }
+  #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil .chip-pnp { font-size: 11px; padding: 2px 7px; flex: 0 0 auto; white-space: nowrap; }
+  #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil .ojek-tombol:not(.trv-bawah) { grid-column: 2; grid-row: 2; margin: 0 !important; display: flex !important; gap: 4px; }
+  #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil .ojek-tombol:not(.trv-bawah) .chip-tombol { flex: 1 1 0; min-width: 0; padding: 6px 4px; }
+  #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil .ojek-tombol.trv-bawah { grid-column: 3; grid-row: 1 / span 2; margin: 0 !important; display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 4px; }
+  #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil .ojek-tombol.trv-bawah .aksi { grid-column: 1 / -1; padding: 8px 6px; font-size: 13px; }
+  #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil .ojek-tombol.trv-bawah .chip-tombol { padding: 6px 4px; }
+}

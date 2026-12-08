@@ -886,7 +886,7 @@
     var tampilLaciAksi = aksiCepatBuka && !sedangJalanOrder;
     $('kos-aksi').hidden = !tampilLaciAksi;
     if (tampilLaciAksi) isiKosAksi();
-    var ojekTampil = (ojek || !!(S.diri && S.diri.diTempat && S.diri.posisi !== 'kos')) && !S.transit; /* P415: saat perjalanan (mis. ke warkop) panel ojol disembunyikan agar tidak tembus di balik panel perjalanan */
+    var ojekTampil = (ojek || !!(S.diri && S.diri.diTempat && S.diri.posisi !== 'kos')) && !S.transit && !trv; /* P512: saat mode travel aktif panel ojol disembunyikan (jangan tumpang tindih) */ /* P415: saat perjalanan (mis. ke warkop) panel ojol disembunyikan agar tidak tembus di balik panel perjalanan */
     $('ojek-panel').hidden = !ojekTampil; if (ojekTampil) { panelOjek(true); }
     if ($('transit-panel')) { $('transit-panel').hidden = !S.transit; if (S.transit) panelTransit(true); else { $('transit-panel').innerHTML = ''; transitKunci = ''; } }
     if (ojek || trv || tr || FOKUS_GOJEK_GRAB_JAWA || (window.KK_DISTRIBUTOR && (window.KK_DISTRIBUTOR.bersamaTruk(S) && window.KK_DISTRIBUTOR.dinas(S) || window.KK_DISTRIBUTOR.fase(S)))) { b.hidden = true; }
