@@ -6682,7 +6682,11 @@
     };
     ps.kerja = { id: u.id, nama: u.nama, gaji: u.gajiBln, mulai: S.hari || 0, kontrak: true };
     ps.bahagia = Math.min(100, (ps.bahagia || 80) + 14);
-    if (u.jenis === 'pornstar') ps.hbSkill = Math.min(100, (ps.hbSkill || 55) + 20);
+    if (u.jenis === 'pornstar') {
+      ps.hbSkill = Math.min(100, (ps.hbSkill || 55) + 20);
+      var debutPs = catatSyutingPornstarIstri(S, ps, S.hari || 0);
+      return { ok: true, teks: '📝 Izin diberikan! ' + ps.nama + ' resmi menandatangani kontrak ' + u.nama + ' (Gaji ' + rp(u.gajiBln) + '/bln · Denda putus ' + rp(u.dendaPutus) + ').' + (debutPs ? (' Debut syuting bersama ' + debutPs + ' tercatat di Riwayat HB!') : '') };
+    }
     return { ok: true, teks: '📝 Izin diberikan! ' + ps.nama + ' resmi menandatangani kontrak ' + u.nama + ' (Gaji ' + rp(u.gajiBln) + '/bln selama ' + Math.round((u.durasiHari || 180) / 30) + ' bulan · Denda putus kontrak ' + rp(u.dendaPutus) + ').' };
   }
 
@@ -6877,6 +6881,41 @@
     return { ok: true, anggota: pilihK, lokasi: lok, teks: '👀 Kamu pulang dan melihat ' + pilihK.nama + ' sedang HB bersama ' + pNpc.nama + ' di ' + lblLok + '!' };
   }
 
+  function catatSyutingPornstarIstri(S, kl, hariKe) {
+    if (!kl) return '';
+    var poolPs = (g.KK_ONLYFANS && Array.isArray(g.KK_ONLYFANS.DAFTAR_PORNSTAR))
+      ? g.KK_ONLYFANS.DAFTAR_PORNSTAR.filter(function (p) { return p && p.gender !== kl.gender; })
+      : [];
+    if (!poolPs.length) {
+      poolPs = (kl.gender === 'cowok'
+        ? ['Eva Elfie', 'Mia Malkova', 'Lana Rhoades', 'Siskaeee', 'Aoi Sora']
+        : ['Johnny Sins', 'Jordi El Nino', 'Manuel Ferrara', 'Mick Blue', 'Keiran Lee']
+      ).map(function (nm) { return { id: 'ps_' + nm.toLowerCase().replace(/\s+/g, '_'), nama: nm }; });
+    }
+    var jmlLawanPs = Math.random() < 0.3 && poolPs.length >= 2 ? 2 : 1;
+    var castPs = [], pakaiPs = {};
+    for (var ip = 0; ip < jmlLawanPs; ip++) {
+      var candPs = poolPs[Math.floor(Math.random() * poolPs.length)];
+      if (candPs && !pakaiPs[candPs.id]) { pakaiPs[candPs.id] = true; castPs.push(candPs); }
+    }
+    if (!castPs.length) return '';
+    castPs.forEach(function (cp) {
+      kl.pernahHb = (kl.pernahHb || 0) + 1;
+      if (g.KK_TEMAN && g.KK_TEMAN.catatRiwayatHbNpc) {
+        g.KK_TEMAN.catatRiwayatHbNpc(kl, cp.id, cp.nama, hariKe, 'Syuting Studio Pornstar');
+      } else {
+        kl.riwayatHb = kl.riwayatHb || { total: 0, daftar: [] };
+        kl.riwayatHb.total = (kl.riwayatHb.total || 0) + 1;
+        var exPs = kl.riwayatHb.daftar.filter(function (r) { return r.id === cp.id || r.nama === cp.nama; })[0];
+        if (exPs) { exPs.jml = (exPs.jml || 1) + 1; exPs.terakhir = hariKe; if (!exPs.ket) exPs.ket = 'Syuting Studio Pornstar'; }
+        else kl.riwayatHb.daftar.unshift({ id: cp.id, nama: cp.nama, jml: 1, terakhir: hariKe, ket: 'Syuting Studio Pornstar' });
+      }
+    });
+    kl.hb = Math.max(15, (kl.hb || 50) - 22);
+    kl.hbSkill = Math.min(100, (kl.hbSkill || 60) + 1);
+    return castPs.map(function (c) { return c.nama; }).join(' & ');
+  }
+
   function cekLdrHarian(S, nBaru) {
     var kabar = [];
     if (!S || !S.keluarga) return kabar;
@@ -6919,42 +6958,14 @@
         }
       }
 
-      /* 1b. P289 (Poin 11): Kontrak kerja istri (gaji bulanan tgl 1, syuting pornstar tercatat di riwayatHb, selesai kontrak, & peluang usul pekerjaan) */
+      /* 1b. P289 (Poin 11): Kontrak kerja istri (gaji bulanan tgl 1, syuting pornstar tercatat di riwayatHb tiap hari kerja, selesai kontrak) */
+      var kerjaPornstar = (kl.kontrakKerja && kl.kontrakKerja.jenis === 'pornstar') ||
+        (kl.kerja && /pornstar/i.test(String(kl.kerja.id || '') + ' ' + String(kl.kerja.nama || '')));
+      if (kerjaPornstar) {
+        var namaCastPs = catatSyutingPornstarIstri(S, kl, nBaru);
+        if (namaCastPs) kabar.push('🎬 ' + kl.nama + ' syuting studio dewasa bersama ' + namaCastPs + ' (tercatat di Riwayat HB profilnya).');
+      }
       if (kl.kontrakKerja) {
-        if (kl.kontrakKerja.jenis === 'pornstar' && Math.random() < 0.45) {
-          var poolPs = (g.KK_ONLYFANS && Array.isArray(g.KK_ONLYFANS.DAFTAR_PORNSTAR))
-            ? g.KK_ONLYFANS.DAFTAR_PORNSTAR.filter(function (p) { return p && p.gender !== kl.gender; })
-            : [];
-          if (!poolPs.length) {
-            poolPs = (kl.gender === 'cowok'
-              ? ['Eva Elfie', 'Mia Malkova', 'Lana Rhoades', 'Siskaeee', 'Aoi Sora']
-              : ['Johnny Sins', 'Jordi El Nino', 'Manuel Ferrara', 'Mick Blue', 'Keiran Lee']
-            ).map(function (nm) { return { id: 'ps_' + nm.toLowerCase().replace(/\s+/g, '_'), nama: nm }; });
-          }
-          var jmlLawanPs = Math.random() < 0.25 && poolPs.length >= 2 ? 2 : 1;
-          var castPs = [], pakaiPs = {};
-          for (var ip = 0; ip < jmlLawanPs; ip++) {
-            var candPs = poolPs[Math.floor(Math.random() * poolPs.length)];
-            if (candPs && !pakaiPs[candPs.id]) { pakaiPs[candPs.id] = true; castPs.push(candPs); }
-          }
-          if (castPs.length) {
-            castPs.forEach(function (cp) {
-              kl.pernahHb = (kl.pernahHb || 0) + 1;
-              if (g.KK_TEMAN && g.KK_TEMAN.catatRiwayatHbNpc) {
-                g.KK_TEMAN.catatRiwayatHbNpc(kl, cp.id, cp.nama, nBaru, 'Syuting Studio Pornstar');
-              } else {
-                kl.riwayatHb = kl.riwayatHb || { total: 0, daftar: [] };
-                kl.riwayatHb.total = (kl.riwayatHb.total || 0) + 1;
-                var exPs = kl.riwayatHb.daftar.filter(function (r) { return r.id === cp.id || r.nama === cp.nama; })[0];
-                if (exPs) { exPs.jml = (exPs.jml || 1) + 1; exPs.terakhir = nBaru; if (!exPs.ket) exPs.ket = 'Syuting Studio Pornstar'; }
-                else kl.riwayatHb.daftar.unshift({ id: cp.id, nama: cp.nama, jml: 1, terakhir: nBaru, ket: 'Syuting Studio Pornstar' });
-              }
-            });
-            kl.hb = Math.max(15, (kl.hb || 50) - 22);
-            kl.hbSkill = Math.min(100, (kl.hbSkill || 60) + 1);
-            kabar.push('🎬 ' + kl.nama + ' syuting studio dewasa bersama ' + castPs.map(function (c) { return c.nama; }).join(' & ') + ' (tercatat di Riwayat HB profilnya).');
-          }
-        }
         if (tglB.d === 1) {
           var gjK = kl.kontrakKerja.gajiBln || 15000000;
           if (S.bank) S.bank.saldo = (S.bank.saldo || 0) + gjK;
