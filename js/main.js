@@ -10792,6 +10792,12 @@
         '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-ojek="tempatPesan:' + x.id + ':0">' + (x.minum ? '🥤 Minum' : '🍽️ Makan') + '</button><button type="button" class="chip-tombol" data-ojek="tempatPesan:' + x.id + ':1">🛍️ Bungkus</button></div></div>';
     }).join('') + '</div>');
   }
+  function renderPenginapanLuarHTML() {
+    return '<div class="chip-baris" style="margin-bottom:8px"><button type="button" class="chip-tombol pilih" data-diri="tidurJalan:2">😴 Tidur Pinggir Jalan 2 Jam (Gratis · +28⚡)</button></div>' +
+      '<div class="grid-2">' + (DIRI.PENGINAPAN_LUAR || []).map(function (p) {
+        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + p.jam + ' jam</span></div><b>' + esc(p.nama) + '</b><small>' + esc(p.ket) + '</small><div class="ki-harga">' + rupiah(p.harga) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="inapLuar:' + p.id + '">Menginap</button></div></div>';
+      }).join('') + '</div>';
+  }
   function aksiOjek(nama) {
     if (nama === 'hiburanMenu') return aksiOjek('hiburan:youtube');
     if (nama === 'warkopMenu') {
@@ -10882,11 +10888,7 @@
     }
     if (nama.indexOf('gigi:') === 0 || nama.indexOf('tarif:') === 0) return;
     if (nama === 'inapMenu') {
-      bukaLembar('inapLuar', kepala('Istirahat & Penginapan', 'Pulihkan stamina di luar rumah') +
-        '<div class="chip-baris" style="margin-bottom:8px"><button type="button" class="chip-tombol pilih" data-diri="tidurJalan:2">😴 Tidur Pinggir Jalan 2 Jam (Gratis · +28⚡)</button></div>' +
-        '<div class="grid-2">' + (DIRI.PENGINAPAN_LUAR || []).map(function (p) {
-          return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + p.jam + ' jam</span></div><b>' + esc(p.nama) + '</b><small>' + esc(p.ket) + '</small><div class="ki-harga">' + rupiah(p.harga) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="inapLuar:' + p.id + '">Menginap</button></div></div>';
-        }).join('') + '</div>');
+      bukaLembar('inapLuar', kepala('Istirahat & Penginapan', 'Pulihkan stamina di luar rumah') + renderPenginapanLuarHTML());
       return;
     }
     if (nama.indexOf('tidurJalan:') === 0) return tidurJalan(+nama.split(':')[1]);
@@ -11057,7 +11059,7 @@
       var rc = T.tujuan ? TRAVEL.rencana(S, T.tujuan) : null, chips = '';
       var jAltAda = (T.tujuan && T.di !== T.tujuan && RUTE.semuaJalur) ? (RUTE.semuaJalur(T.di, T.tujuan, 3).length >= 2) : false;
       if (travelMini) {
-        html = '<div class="ojek-kartu travel kecil trv-mini"><b>Pool ' + esc(RUTE.nama(T.di)) + ' · ' + T.antri.length + '/' + f.kursi + ' pnp' + (rc ? ' → ' + esc(rc.nama) : '') + '</b><div class="ojek-tombol">' + tombolHiburanRingkas() + '<button type="button" class="aksi" data-trv="berangkat"' + (rc ? '' : ' disabled') + '>Berangkat</button>' + tMini + '</div></div>';
+        html = '<div class="ojek-kartu travel kecil trv-mini"><b>Pool ' + esc(RUTE.nama(T.di)) + ' · ' + T.antri.length + '/' + f.kursi + ' pnp' + (rc ? ' → ' + esc(rc.nama) : '') + '</b><div class="ojek-tombol">' + tombolHiburanRingkas() + '<button type="button" class="chip-tombol" data-trv="henti">🏨 Istirahat</button><button type="button" class="aksi" data-trv="berangkat"' + (rc ? '' : ' disabled') + '>Berangkat</button>' + tMini + '</div></div>';
       } else {
         T.antri.forEach(function (p) { chips += '<span class="chip-pnp ' + p.tipe + '">' + ikonTipe(p.tipe) + ' ' + esc(p.nama.split(' ')[0]) + '</span>'; });
         for (var i = T.antri.length; i < f.kursi; i++) chips += '<span class="chip-pnp kosong">○</span>';
@@ -11066,7 +11068,7 @@
           '<div class="pnp-baris">' + chips + '</div>' +
           '<div class="ojek-tombol"><button type="button" class="chip-tombol pilih" data-trv="pilih">Tujuan</button>' + (jAltAda ? '<button type="button" class="chip-tombol" data-trv="gantiJalur">🛣️ Jalur</button>' : '') + tombolHiburanRingkas() +
           (rc && T.antri.length < f.kursi && T.jemput < TRAVEL.JEMPUT_MAKS ? '<button type="button" class="chip-tombol" data-trv="jemput">Jemput</button>' : '') +
-          '<button type="button" class="chip-tombol" data-trv="henti">Istirahat</button></div>' +
+          '<button type="button" class="chip-tombol" data-trv="henti">🏨 Istirahat</button></div>' +
           '<div class="ojek-tombol trv-bawah"><button type="button" class="aksi" data-trv="berangkat"' + (rc ? '' : ' disabled') + '>' + (T.antri.length ? 'Berangkat (' + T.antri.length + ')' : 'Berangkat') + '</button>' +
           (T.di === S.kota ? '<button type="button" class="chip-tombol" data-trv="selesai">Selesai</button>' : '<button type="button" class="chip-tombol" data-trv="selesaiPaksa">Pulang</button>') + tMini + '</div></div>';
       }
@@ -11369,15 +11371,17 @@
   }
   function bukaHentiTravel(pesan) {
     var T = S.travel, m = S.mobil, I = RUTE.istirahat, di = S.diri, jalan = T.status === 'jalan' || T.status === 'kapal', evT = !!(m && m.bbm === 'listrik');
-    bukaLembar('travelHenti', kepala(jalan ? 'Rest Area & BBM' : 'Istirahat Pool', 'Pukul ' + jam(S.menit)) + (pesan ? '<p class="racik-pesan salah">' + esc(pesan) + '</p>' : '') +
+    bukaLembar('travelHenti', kepala(jalan ? 'Rest Area & BBM' : 'Istirahat & Hotel Travel', 'Pukul ' + jam(S.menit)) + (pesan ? '<p class="racik-pesan salah">' + esc(pesan) + '</p>' : '') +
       '<div class="stat-grid-2"><div class="stat-box"><small>Makan · Minum</small><b>' + Math.round(di.kenyang) + '% · ' + Math.round(di.minum) + '%</b></div>' +
       '<div class="stat-box"><small>Stamina · ' + (evT ? 'EV' : 'BBM') + '</small><b>' + Math.round(di.stamina) + '% · ' + Math.round((m ? m.isi : 0) * 100) + '%</b></div></div>' +
       '<div class="kartu-item" style="margin-bottom:8px"><div><span class="ki-tag">Kas Travel</span><b>' + (evT ? '⚡ Cas SPKLU Mobil Listrik' : '⛽ Isi BBM ' + (m ? esc(N.bbm.nama[m.bbm] || m.bbm) : '')) + '</b></div>' +
       '<div class="ki-aksi"><button type="button" class="chip-tombol" data-trv="bbm:10">+10 ' + (evT ? 'kWh' : 'L') + '</button><button type="button" class="chip-tombol pilih" data-trv="bbm:penuh">Isi Penuh</button></div></div>' +
-      '<div class="grid-2">' + Object.keys(I).map(function (k) {
+      '<div class="grid-2">' + Object.keys(I).filter(function (k) { return k !== 'penginapan'; }).map(function (k) {
         var x = I[k], ket = (x.biaya ? rupiah(x.biaya) : 'Gratis') + ' · ' + (x.menit >= 60 ? (x.menit / 60) + ' jam' : x.menit + 'm');
         return '<div class="kartu-item"><div><span class="ki-tag">' + ket + '</span><b>' + esc(x.nama) + '</b></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-trv="isti:' + k + '">Pilih</button></div></div>';
-      }).join('') + '</div>');
+      }).join('') + '</div>' +
+      '<h3 class="subjudul" style="margin:10px 0 4px">🏨 Hotel & Penginapan (6–8 Jam)</h3>' +
+      renderPenginapanLuarHTML());
   }
   function bukaLaporanTravel() {
     var T = S.travel, L = T.laporan; if (!L) return; T.laporan = null; simpan();
@@ -11775,7 +11779,8 @@
         (((S.diri && S.diri.bekal) || []).length ? kartuAksi('bekal:1', '🛍️', 'Bekal (' + S.diri.bekal.length + ')', 'Makan yang dibungkus', true) : '') +
         kartuAksi('rokokStok:1', '🚬', 'Rokok', 'Stok ' + (DIRI.totalBatangRokok ? DIRI.totalBatangRokok(S) : 0) + ' btg', false) +
         (diKos ? kartuAksi('tidurMalam:1', '🛏️', 'Tidur Malam', bolehTdr ? 'Pulihkan stamina' : 'Mulai pukul 21.00', bolehTdr)
-               : kartuAksi('pulang:1', '🏠', 'Pulang', 'Ke ' + DIRI.tempat(S), false)) +
+               : kartuAksi('inapMenu:1', '🏨', 'Hotel & Penginapan', 'Istirahat 6–8 jam di luar kota', (d.stamina || 0) < 50 || (d.kesehatan != null && d.kesehatan < 65)) +
+                 kartuAksi('pulang:1', '🏠', 'Pulang', 'Ke ' + DIRI.tempat(S), false)) +
       '</div>' +
       '<h3 class="subjudul" style="margin:6px 0 2px">👗 Penampilan & Santai</h3>' +
       '<div class="grid-2 grid-aksi-ramping">' +
@@ -12639,6 +12644,7 @@
     else if (nama === 'hbTarget') { var pht2 = nilai.split('|'); return mulaiHb(pht2[0] === '1', pht2[1]); }
     else if (nama === 'istirahat') r = DIRI.istirahat(S, nilai);
     else if (nama === 'tidurMalam') return tidurMalam();
+    else if (nama === 'inapMenu') return aksiOjek('inapMenu');
     else if (nama === 'bangun') { S.diri.bangun = Math.max(240, Math.min(720, S.diri.bangun + +nilai)); perbaruiAksi(); return; }
     else if (nama === 'pulang') { var rjA = rumahJauhAny(); if (rjA) return toast(rjA, 3600); tutupLembar(); return pindah('kos', true); }
     else if (nama === 'narik') return mulaiNarik();
