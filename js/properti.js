@@ -39,41 +39,100 @@
     var k = N.kota.filter(function (x) { return x.id === id; })[0];
     return k ? k.nama : id;
   }
+  function faktorHargaRumahTahun(S) {
+    var thn = (S && S.hari != null && KAL.tgl) ? KAL.tgl(S.hari).y : 2026;
+    if (thn <= 2020) return 0.78;
+    if (thn === 2021) return 0.81;
+    if (thn === 2022) return 0.85;
+    if (thn === 2023) return 0.89;
+    if (thn === 2024) return 0.93;
+    if (thn === 2025) return 0.965;
+    if (thn === 2026) return 1.0;
+    return Math.pow(1.052, Math.min(25, thn - 2026));
+  }
+  function hargaSubsidiTahun(S, kotaId) {
+    var thn = (S && S.hari != null && KAL.tgl) ? KAL.tgl(S.hari).y : 2026;
+    var rk = g.KK_RUTE && g.KK_RUTE.kota && g.KK_RUTE.kota[kotaId];
+    var pl = String((KOTA_EXTRA[kotaId] && KOTA_EXTRA[kotaId].pulau) || (rk && rk.pulau) || '');
+    var isJabo = kotaId === 'jakarta' || kotaId === 'bogor' || kotaId === 'depok' || kotaId === 'tangerang' || kotaId === 'bekasi';
+    var isKal = /Kalimantan/i.test(pl);
+    var isPap = /Papua/i.test(pl);
+    var base26 = isPap ? 240e6 : isJabo ? 185e6 : isKal ? 182e6 : 166e6;
+    /* Kepmen PUPR FLPP resmi 2020-2026 */
+    if (thn <= 2022) base26 = isPap ? 219e6 : isJabo ? 168e6 : isKal ? 1645e5 : 1505e5;
+    else if (thn === 2023) base26 = isPap ? 234e6 : isJabo ? 181e6 : isKal ? 177e6 : 162e6;
+    else if (thn > 2026) base26 = Math.round(base26 * Math.pow(1.045, Math.min(25, thn - 2026)) / 500000) * 500000;
+    return base26;
+  }
+  function infoHargaTahun(S) {
+    var thn = (S && S.hari != null && KAL.tgl) ? KAL.tgl(S.hari).y : 2026;
+    return { tahun: thn, faktor: faktorHargaRumahTahun(S) };
+  }
   function dataKota(S, kotaId) {
     var id = kotaId || S.kota;
-    if (P.kota[id]) return P.kota[id];
+    var fp = faktorHargaRumahTahun(S);
+    if (P.kota[id]) {
+      var ref = P.kota[id];
+      var c0 = ref._d_komersial || ref.komersial || 550e6;
+      var k0 = ref._d_klaster || ref.klaster || Math.round(c0 * 1.78 / 1e7) * 1e7;
+      var m0 = ref._d_mewah || ref.mewah || 3000e6;
+      var t0 = ref._d_tanahM2 || ref.tanahM2 || 1200000;
+      return {
+        subsidi: hargaSubsidiTahun(S, id),
+        komersial: Math.round(c0 * fp / 5e6) * 5e6,
+        klaster: Math.round(k0 * fp / 10e6) * 10e6,
+        mewah: Math.round(m0 * fp / 25e6) * 25e6,
+        tanahM2: Math.round(t0 * fp / 50000) * 50000,
+        jarak: ref.jarak || { subsidi: 13, komersial: 6, klaster: 5, mewah: 4 }
+      };
+    }
     var rk = g.KK_RUTE && g.KK_RUTE.kota && g.KK_RUTE.kota[id];
     var sk = KOTA_EXTRA[id] ? KOTA_EXTRA[id].skala : (rk ? (rk.tema === 'metropolis' ? 1.45 : rk.tema === 'kotaBesar' ? 1.15 : 0.95) : 1.0);
-    var fP = g.KK_SEJARAH && g.KK_SEJARAH.fh ? g.KK_SEJARAH.fh(S) : 1; /* P196: harga rumah dan tanah mengikuti tahun game */
     return {
-      subsidi: Math.round((id === 'jakarta' ? 185e6 : 166e6) * fP / 1e6) * 1e6,
-      komersial: Math.round(450e6 * sk * fP / 10e6) * 10e6,
-      mewah: Math.round(2400e6 * sk * fP / 50e6) * 50e6,
-      tanahM2: Math.round(1000000 * sk * fP / 100000) * 100000,
-      jarak: { subsidi: 13, komersial: 6, mewah: 4 }
+      subsidi: hargaSubsidiTahun(S, id),
+      komersial: Math.round(450e6 * sk * fp / 5e6) * 5e6,
+      klaster: Math.round(820e6 * sk * fp / 10e6) * 10e6,
+      mewah: Math.round(2400e6 * sk * fp / 25e6) * 25e6,
+      tanahM2: Math.round(1000000 * sk * fp / 50000) * 50000,
+      jarak: { subsidi: 13, komersial: 6, klaster: 5, mewah: 4 }
     };
   }
   function buatRuangan(tipe) {
     var namaList = tipe === 'mewah'
-      ? ['Ruang Keluarga', 'Kamar Utama', 'Kamar 2', 'Kamar 3', 'Kamar Ipar', 'Dapur', 'Garasi']
-      : tipe === 'komersial'
-        ? ['Ruang Tamu', 'Kamar Utama', 'Kamar 2', 'Kamar Ipar', 'Dapur']
-        : ['Ruang Tamu', 'Kamar Utama', 'Kamar 2', 'Dapur'];
+      ? ['Ruang Keluarga', 'Kamar Utama', 'Kamar Anak 1', 'Kamar Anak 2', 'Kamar Ipar', 'Dapur & Dining', 'Kamar Mandi Utama', 'Ruang Kerja', 'Garasi']
+      : tipe === 'klaster'
+        ? ['Ruang Keluarga', 'Kamar Utama', 'Kamar Anak', 'Kamar Ipar', 'Dapur & Dining', 'Kamar Mandi', 'Carport']
+        : tipe === 'komersial'
+          ? ['Ruang Tamu', 'Kamar Utama', 'Kamar 2', 'Kamar Ipar', 'Dapur', 'Kamar Mandi']
+          : ['Ruang Tamu', 'Kamar Utama', 'Kamar 2', 'Dapur', 'Kamar Mandi'];
     return namaList.map(function (nm) { return { nama: nm, isi: [] }; });
   }
   var PERABOT_RUANG = [
-    { id: 'kasur_single', nama: 'Kasur Busa Single 90×200', harga: 950000, kat: 'Kasur', sync: null },
-    { id: 'kasur_queen', nama: 'Springbed Queen 160×200', harga: 3500000, kat: 'Kasur', sync: 'springbed' },
-    { id: 'kasur_king', nama: 'Springbed King 180×200', harga: 5500000, kat: 'Kasur', sync: 'springbed' },
-    { id: 'kasur_superking', nama: 'King Koil Super King 200×200', harga: 12000000, kat: 'Kasur', sync: 'springbed' },
-    { id: 'ac_half', nama: 'AC 1/2 PK Low Watt + Instalasi', harga: 3700000, kat: 'Elektronik', sync: 'ac' },
-    { id: 'ac_1pk', nama: 'AC 1 PK Inverter + Instalasi', harga: 5200000, kat: 'Elektronik', sync: 'ac' },
-    { id: 'tv_43', nama: 'Smart TV 43" 4K + Pasang', harga: 4200000, kat: 'Elektronik', sync: 'tv' },
-    { id: 'lemari_3p', nama: 'Lemari Pakaian 3 Pintu', harga: 1850000, kat: 'Perabot', sync: 'lemari3pintu' },
-    { id: 'sofa_l', nama: 'Sofa L-Shape Ruang Tamu', harga: 3200000, kat: 'Perabot', sync: 'sofa' },
-    { id: 'kulkas_2p', nama: 'Kulkas 2 Pintu + Instalasi', harga: 4500000, kat: 'Dapur', sync: 'kulkas2' },
-    { id: 'kompor_set', nama: 'Kompor Tanam + Kitchen Set', harga: 4800000, kat: 'Dapur', sync: 'kompor' },
-    { id: 'mesincuci_fl', nama: 'Mesin Cuci Front Loading', harga: 3800000, kat: 'Elektronik', sync: 'mesincuci' }
+    { id: 'kasur_single', nama: 'Kasur Busa Single 90×200', harga: 950000, kat: 'Kasur', sync: null, ket: 'Kasur tambahan nyaman untuk kamar anak/tamu' },
+    { id: 'kasur_queen', nama: 'Springbed Queen 160×200', harga: 3500000, kat: 'Kasur', sync: 'springbed', ket: 'Tidur nyenyak (+16% pemulihan stamina tidur)' },
+    { id: 'kasur_king', nama: 'Springbed King 180×200', harga: 5500000, kat: 'Kasur', sync: 'springbed', ket: 'Kenyamanan hotel bintang 5 (+16% pemulihan tidur)' },
+    { id: 'kasur_superking', nama: 'King Koil Super King 200×200', harga: 12000000, kat: 'Kasur', sync: 'springbed', ket: 'Kasur sultan anti pegal (+16% tidur & pasangan senang)' },
+    { id: 'ac_half', nama: 'AC 1/2 PK Low Watt + Instalasi', harga: 3700000, kat: 'Elektronik', sync: 'ac', ket: 'Ruangan sejuk (+18% kualitas tidur & kenyamanan)' },
+    { id: 'ac_1pk', nama: 'AC 1 PK Inverter + Instalasi', harga: 5200000, kat: 'Elektronik', sync: 'ac', ket: 'Dingin cepat & hemat listrik (+18% tidur)' },
+    { id: 'tv_43', nama: 'Smart TV 43" 4K + Pasang', harga: 4200000, kat: 'Hiburan', sync: 'tv', ket: 'Nonton & main PS di rumah (+3 istirahat)' },
+    { id: 'tv_55', nama: 'Smart TV 55" Crystal 4K', harga: 7000000, kat: 'Hiburan', sync: 'tv55', ket: 'Layar besar ruang keluarga (+6 istirahat, +4 karisma)' },
+    { id: 'tv_65', nama: 'Smart TV OLED 65" Cinema', harga: 16500000, kat: 'Hiburan', sync: 'tv65', ket: 'Bioskop pribadi rumah (+9 istirahat, +7 karisma)' },
+    { id: 'lemari_3p', nama: 'Lemari Pakaian 3 Pintu', harga: 1850000, kat: 'Perabot', sync: 'lemari3pintu', ket: 'Lemari rapi (+4 karisma)' },
+    { id: 'wardrobe_kaca', nama: 'Walk-in Wardrobe Kaca LED', harga: 4600000, kat: 'Perabot', sync: 'wardrobe_kaca', ket: 'Koleksi pakaian tertata mewah (+7 karisma, +4 pasangan)' },
+    { id: 'sofa_l', nama: 'Sofa L-Shape Ruang Tamu', harga: 3200000, kat: 'Perabot', sync: 'sofa', ket: 'Santai & HB di ruang tamu (+5 istirahat)' },
+    { id: 'aquarium_arwana', nama: 'Akuarium Besar + Kabinet Kayu', harga: 3850000, kat: 'Perabot', sync: 'aquarium_arwana', ket: 'Terapi stres harian (-6 stres/hr, +4 karisma)' },
+    { id: 'mejamakan_set', nama: 'Meja Makan Kayu 4 Kursi', harga: 2200000, kat: 'Perabot', sync: 'mejamakan', ket: 'Makan bersama keluarga (+10% kenyang masak)' },
+    { id: 'mejamakan_6', nama: 'Set Meja Makan Marmer 6 Kursi', harga: 5800000, kat: 'Perabot', sync: 'mejamakan_6', ket: 'Dining mewah keluarga (+14% kenyang, +4 pasangan)' },
+    { id: 'kulkas_2p', nama: 'Kulkas 2 Pintu Twin Cooling', harga: 4500000, kat: 'Dapur', sync: 'kulkas2', ket: 'Simpan stok bahan makanan & minuman dingin (+16% minum)' },
+    { id: 'kulkas_side', nama: 'Kulkas Side-by-Side 500L', harga: 9800000, kat: 'Dapur', sync: 'kulkas_side', ket: 'Kulkas besar (+12% kenyang, +3 bahagia pasangan, +2 sehat)' },
+    { id: 'kompor_set', nama: 'Kompor Tanam + Kitchen Set', harga: 4800000, kat: 'Dapur', sync: 'kompor', ket: 'Masak lengkap di dapur (+15% kenyang)' },
+    { id: 'filter_ro', nama: 'Filter Air Minum RO Undersink', harga: 2450000, kat: 'Dapur', sync: 'filter_ro', ket: 'Air minum murni langsung keran (+3 sehat/hr)' },
+    { id: 'mesincuci_fl', nama: 'Mesin Cuci Front Loading', harga: 3800000, kat: 'Elektronik', sync: 'mesincuci', ket: 'Cuci baju cepat (+2 karisma, +2 pasangan)' },
+    { id: 'dryer_baju', nama: 'Mesin Pengering Pakaian Heat-Pump', harga: 6400000, kat: 'Elektronik', sync: 'dryer_baju', ket: 'Baju kering rapi tanpa bau (+3 karisma, +3 pasangan)' },
+    { id: 'bathtub_spa', nama: 'Bathtub Jacuzzi + Rain Shower', harga: 8900000, kat: 'Kamar Mandi', sync: 'bathtub_spa', ket: 'Relaksasi mandi spa (+5 istirahat, -7 stres/hr)' },
+    { id: 'homegym_bench', nama: 'Home Gym Rack & Bench', harga: 6200000, kat: 'Olahraga', sync: 'homegym_bench', ket: 'Fitness rutin di rumah (+5 sehat/hr, +4 karisma)' },
+    { id: 'mejakerja_pro', nama: 'Meja Kerja & Rak Buku Solid', harga: 1950000, kat: 'Kerja', sync: 'mejakerja', ket: 'Fokus kerja & pembukuan (+12% hasil kerja)' },
+    { id: 'panel_surya', nama: 'Solar Panel Atap 3300VA Hybrid', harga: 24500000, kat: 'Elektronik', sync: 'panel_surya', ket: 'Hemat listrik 45% + anti padam total!' }
   ];
   if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(PERABOT_RUANG, ['harga'], 'harga'); /* P196: harga ikut tahun game */
   function sinkronRumahUtama(S) {
@@ -270,8 +329,16 @@
         });
       }
       sinkronRumahUtama(S);
+      var mapSync = {};
+      PERABOT_RUANG.forEach(function (it) { if (it.sync) mapSync[it.id] = it.sync; });
+      (r.ruangan || []).forEach(function (rg) {
+        (rg.isi || []).forEach(function (isiIt) {
+          var sk = isiIt && mapSync[isiIt.id];
+          if (sk) barang[sk] = true;
+        });
+      });
       var jrkWil = (WILAYAH[r.wilayah] && WILAYAH[r.wilayah].jarakTambah) || 0;
-      S.rumah = { jenis: 'rumah', tipe: r.tipe, sewa: 0, kwh: 0, barang: barang, infoBarang: infoBarang, wifi: false, tempo: S.rumah.tempo, padam: true, jarak: dataKota(S, r.kota).jarak[r.tipe] + jrkWil, wilayah: titikBaruR };
+      S.rumah = { jenis: 'rumah', tipe: r.tipe, sewa: 0, kwh: 0, barang: barang, infoBarang: infoBarang, wifi: false, tempo: S.rumah.tempo, padam: true, jarak: (dataKota(S, r.kota).jarak[r.tipe] || 6) + jrkWil, wilayah: titikBaruR };
     } else {
       sinkronRumahUtama(S);
       S.rumah = { jenis: 'kos', sewa: kos.kos, kwh: 10, barang: barang, infoBarang: infoBarang, wifi: false, tempo: Math.min(28, KAL.tgl(S.hari).d), padam: false, jarak: N.jarakKos, wilayah: oldWil };
@@ -429,7 +496,7 @@
     return kabar;
   }
 
-  g.KK_PROPERTI = { bayarPbb: bayarPbb, totalPbb: totalPbb, siapkan: siapkan, daftarRumah: daftarRumah, daftarKota: daftarKota, namaKota: namaKota, dataKota: dataKota, WILAYAH: WILAYAH, harga: harga, hitung: hitung, syarat: syarat, ajukan: ajukan, pindah: pindah, penghasilan: penghasilan, nilaiRumah: nilaiRumah,
+  g.KK_PROPERTI = { bayarPbb: bayarPbb, totalPbb: totalPbb, siapkan: siapkan, daftarRumah: daftarRumah, daftarKota: daftarKota, namaKota: namaKota, dataKota: dataKota, faktorHargaRumahTahun: faktorHargaRumahTahun, infoHargaTahun: infoHargaTahun, WILAYAH: WILAYAH, harga: harga, hitung: hitung, syarat: syarat, ajukan: ajukan, pindah: pindah, penghasilan: penghasilan, nilaiRumah: nilaiRumah,
     sisaPokok: sisaPokok, jualRumah: jualRumah, hargaTanah: hargaTanah, beliTanah: beliTanah, nilaiTanah: nilaiTanah, jualTanah: jualTanah, bphtb: bphtb, gantiHari: gantiHari,
     PERABOT_RUANG: PERABOT_RUANG, hitungTagihanAir: hitungTagihanAir, bayarAir: bayarAir, bayarCicilanKpr: bayarCicilanKpr, instalPerabot: instalPerabot, tarifSewa: tarifSewa, sewakanRumah: sewakanRumah, hentiSewaRumah: hentiSewaRumah };
 })(window);

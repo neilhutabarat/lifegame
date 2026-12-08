@@ -6144,7 +6144,14 @@
     }
 
     /* ZONA DAPUR & PENYIMPANAN BELAKANG (Kulkas 1/2 Pintu, Dispenser Galon, Meja Dapur 2.5D, Kompor + LPG 3kg, Rice Cooker, Airfryer, Microwave, Mesin Kopi, Blender/Juicer, Panci Set) */
-    if (b.kulkas2) {
+    if (b.kulkas_side) {
+      kotak(230, lantai - 128, 56, 140, 'rgba(15,23,42,0.18)');
+      kotakBulat(232, lantai - 130, 52, 140, 4, '#334155');
+      kotak(258, lantai - 126, 2, 132, '#1e293b');
+      kotakBulat(237, lantai - 86, 14, 24, 2, '#0f172a');
+      kotak(240, lantai - 82, 8, 2, '#38bdf8');
+      kotak(252, lantai - 72, 2.5, 22, '#94a3b8'); kotak(263, lantai - 72, 2.5, 22, '#94a3b8');
+    } else if (b.kulkas2) {
       kotak(234, lantai - 124, 50, 136, 'rgba(15,23,42,0.16)');
       kotakBulat(236, lantai - 126, 46, 136, 4, '#cfd6dd');
       kotak(259, lantai - 122, 1.8, 128, '#94a3b8');
@@ -6207,12 +6214,12 @@
     }
 
     /* ZONA HIBURAN TENGAH (Rak TV 2.5D, Smart TV 32"/55", Soundbar, Konsol PS1-PS5, Proyektor, Karpet) */
-    if (b.tv || b.tv55 || b.soundbar || b.ps1 || b.ps2 || b.ps3 || b.ps4 || b.ps5 || b.ps5disc || b.proyektor) {
-      var tw = b.tv55 ? 84 : 62, th = b.tv55 ? 48 : 36, tx = 190 - tw / 2;
+    if (b.tv || b.tv55 || b.tv65 || b.soundbar || b.ps1 || b.ps2 || b.ps3 || b.ps4 || b.ps5 || b.ps5disc || b.proyektor) {
+      var tw = b.tv65 ? 96 : b.tv55 ? 84 : 62, th = b.tv65 ? 54 : b.tv55 ? 48 : 36, tx = 190 - tw / 2;
       /* Credenza Rak TV 2.5D */
       kotakBulat(146, lantai - 36, 88, 44, 4, '#7c5838');
       kotak(150, lantai - 31, 38, 16, '#5c4028'); kotak(192, lantai - 31, 38, 16, '#5c4028');
-      if (b.tv || b.tv55) {
+      if (b.tv || b.tv55 || b.tv65) {
         kotak(186, lantai - 42, 8, 6, '#1e293b');
         kotakBulat(tx, lantai - 42 - th, tw, th, 3, '#111827');
         var nyalaTv = !s.tidur && (m >= 1080 || m < 120);
@@ -6332,7 +6339,12 @@
     kotak(sfX + 10, sfB - 6, 5, 6, '#3b2f2a'); kotak(sfX + sfW - 15, sfB - 6, 5, 6, '#3b2f2a');
     kotakBulat(sfX + 20, sfB - 66, 22, 20, 5, '#f59e0b');                  /* bantal kursi */
     kotakBulat(sfX + sfW - 42, sfB - 66, 22, 20, 5, '#f59e0b');
-    if (b.mejamakan) {
+    if (b.mejamakan_6) {
+      /* Meja makan marmer 6 kursi 2.5D */
+      poli([242, lantai + 60, 336, lantai + 60, 348, lantai + 86, 234, lantai + 86], '#f1f5f9');
+      cx.strokeStyle = '#cbd5e1'; cx.lineWidth = 1.4; cx.strokeRect(246, lantai + 64, 88, 18);
+      kotak(242, lantai + 86, 6, 24, '#475569'); kotak(334, lantai + 86, 6, 24, '#475569');
+    } else if (b.mejamakan) {
       /* Meja makan 4 kursi 2.5D di kanan bawah */
       poli([252, lantai + 64, 326, lantai + 64, 336, lantai + 84, 244, lantai + 84], '#8b5a2b');
       kotak(250, lantai + 84, 5, 22, '#5c3a1d'); kotak(326, lantai + 84, 5, 22, '#5c3a1d');
@@ -6342,6 +6354,11 @@
       kotakBulat(318, lantai + 46, 34, 42, 4, '#f1f5f9');
       bulat(335, lantai + 69, 11, '#334155');
       bulat(335, lantai + 69, 8, '#7dd3fc');
+    }
+    if (b.dryer_baju) {
+      kotakBulat(318, lantai + 4, 34, 38, 4, '#e2e8f0');
+      bulat(335, lantai + 23, 10, '#1e293b');
+      bulat(335, lantai + 23, 6, '#38bdf8');
     }
     if (b.setrika) {
       kotakBulat(292, lantai + 58, 22, 5, 2, '#cbd5e1');
@@ -6378,6 +6395,34 @@
       var rxVac = 135 + Math.sin(t / 1800) * 32;
       bulat(rxVac, lantai + 88, 9, '#1e293b');
       bulat(rxVac, lantai + 88, 2.5, '#38bdf8');
+    }
+    if (b.aquarium_arwana) {
+      /* Akuarium besar berkilau biru dengan ikan hias berenang di kiri belakang */
+      kotakBulat(14, lantai - 34, 54, 42, 3, '#5c3a1d');
+      kotakBulat(16, lantai - 72, 50, 38, 3, '#0284c7');
+      kotak(18, lantai - 69, 46, 32, 'rgba(56,189,248,0.85)');
+      var f1x = 41 + Math.sin(t / 700) * 14, f2x = 41 + Math.cos(t / 900) * 12;
+      kotakBulat(f1x - 4, lantai - 56, 8, 4, 2, '#f97316');
+      kotakBulat(f2x - 3, lantai - 46, 6, 3, 2, '#ef4444');
+    }
+    if (b.wardrobe_kaca) {
+      /* Walk-in wardrobe lemari kaca LED di sisi kiri */
+      kotakBulat(6, lantai - 118, 40, 120, 3, '#475569');
+      kotak(10, lantai - 112, 14, 108, 'rgba(253,230,138,0.28)');
+      kotak(28, lantai - 112, 14, 108, 'rgba(253,230,138,0.28)');
+      kotak(12, lantai - 108, 10, 2, '#fef08a'); kotak(30, lantai - 108, 10, 2, '#fef08a');
+    }
+    if (b.homegym_bench) {
+      kotak(8, lantai + 4, 3, 62, '#1e293b'); kotak(42, lantai + 4, 3, 62, '#1e293b');
+      kotak(4, lantai + 14, 46, 3, '#64748b');
+      bulat(4, lantai + 15.5, 6, '#0f172a'); bulat(50, lantai + 15.5, 6, '#0f172a');
+      kotakBulat(12, lantai + 54, 28, 8, 2, '#dc2626');
+    }
+    if (b.panel_surya) {
+      /* Unit inverter panel surya LED hijau di dinding */
+      kotakBulat(284, lantai - 94, 18, 26, 3, '#f8fafc');
+      kotak(288, lantai - 88, 10, 8, '#0f172a');
+      bulat(293, lantai - 74, 2.2, '#22c55e');
     }
     if (b.kucing) {
       /* Kucing peliharaan lucu duduk & mengibas ekor di atas karpet */

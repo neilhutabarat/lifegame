@@ -826,12 +826,12 @@
   }
   /* P485: kepemilikan murni (rusak tetap milik) untuk beli/jual/lepas barang */
   function milik(S, id) {
-    if (id === 'tv') return !!(S.rumah.barang.tv || S.rumah.barang.tv55);
+    if (id === 'tv') return !!(S.rumah.barang.tv || S.rumah.barang.tv55 || S.rumah.barang.tv65);
     return !!S.rumah.barang[id];
   }
   function punya(S, id) {
     var rk = S.real && S.real.elek && S.real.elek.rusak; /* P477: perabot elektronik rusak = tidak berfungsi sampai diperbaiki */
-    if (id === 'tv') return !!((S.rumah.barang.tv && !(rk && rk.tv)) || (S.rumah.barang.tv55 && !(rk && rk.tv55)));
+    if (id === 'tv') return !!((S.rumah.barang.tv && !(rk && rk.tv)) || (S.rumah.barang.tv55 && !(rk && rk.tv55)) || (S.rumah.barang.tv65 && !(rk && rk.tv65)));
     return !!S.rumah.barang[id] && !(rk && rk[id]);
   }
   function hunianInfo(id) {
@@ -1330,13 +1330,15 @@
   /* pemakaian listrik kos (kW): kulkas 24 jam, AC saat di kos, TV/PS saat dipakai; Genset/EcoFlow menjaga listrik darurat tidak padam */
   function listrikKos(S, menit, tidur, alat) {
     var r = S.rumah;
-    if (r.kwh <= 0) { r.padam = !punya(S, 'gensetmini'); return; }
-    var kw = (punya(S, 'kulkas') ? 0.05 : 0) + (punya(S, 'kulkas2') ? 0.07 : 0);
+    var cadangan = punya(S, 'gensetmini') || punya(S, 'panel_surya');
+    if (r.kwh <= 0) { r.padam = !cadangan; return; }
+    var kw = (punya(S, 'kulkas') ? 0.05 : 0) + (punya(S, 'kulkas2') ? 0.07 : 0) + (punya(S, 'kulkas_side') ? 0.08 : 0);
     if (S.diri.posisi === 'kos') kw += adaAc(S) ? (tidur ? 0.35 : 0.2) : 0.05; /* AC 1/2 PK; tanpa AC hanya lampu, perkiraan */
     if (alat) kw += alat;
     var hemPln = (g.KK_EKO && g.KK_EKO.faktorHematPln) ? g.KK_EKO.faktorHematPln(S) : 1.0;
+    if (punya(S, 'panel_surya')) hemPln *= 0.55; /* Solar panel hemat listrik 45% */
     r.kwh = Math.max(0, r.kwh - kw * hemPln * menit / 60);
-    if (r.kwh === 0) r.padam = !punya(S, 'gensetmini');
+    if (r.kwh === 0) r.padam = !cadangan;
   }
   function beliTokenKos(S, nominal) {
     var t = g.KK_USAHA.token(S, nominal);
@@ -2224,6 +2226,16 @@
     if (p('ringlight')) out.bonusKonten += 0.15;
     if (p('osmoaction')) out.bonusKonten += 0.35;
     if (p('micwireless')) out.bonusKonten += 0.12;
+    if (p('kulkas_side')) { out.bonusKenyang += 12; out.bonusPasangan += 3; out.bonusSehatHarian += 2; }
+    if (p('filter_ro')) { out.bonusSehatHarian += 3; out.bonusSehatMakan += 2; }
+    if (p('tv65')) { out.bonusIstirahat += 9; out.bonusKarisma += 7; out.bonusPasangan += 3; }
+    if (p('bathtub_spa')) { out.bonusIstirahat += 5; out.kurangStresHarian += 7; out.bonusPasangan += 4; }
+    if (p('wardrobe_kaca')) { out.bonusKarisma += 7; out.bonusPasangan += 4; }
+    if (p('aquarium_arwana')) { out.kurangStresHarian += 6; out.bonusKarisma += 4; }
+    if (p('homegym_bench')) { out.bonusSehatHarian += 5; out.bonusKarisma += 4; }
+    if (p('dryer_baju')) { out.bonusPasangan += 3; out.bonusKarisma += 3; }
+    if (p('panel_surya')) out.cadanganListrik = true;
+    if (p('mejamakan_6')) { out.bonusKenyang += 14; out.bonusPasangan += 4; out.bonusKarisma += 3; }
     return out;
   }
   /* P79 (Fase 4 - Poin 13): Agregasi dampak nyata Tablet/iPad, Laptop & Komputer PC milik pemain */
@@ -3457,23 +3469,42 @@
     var k = siapkanKecantikan(S);
     return Math.round(((k.cantik || 60) + (k.mulus || 60) + (k.manis || 60) + (k.seksi || 55)) / 4);
   }
+  function skorPenampilan(S) {
+    if (!S) return 60;
+    var k = siapkanKecantikan(S);
+    var base = Math.round(((k.cantik || 62) + (k.mulus || 62) + (k.manis || 62) + (k.seksi || 58)) / 4);
+    var efR = efekRumah(S);
+    var bonusKar = Math.min(12, Math.round((efR.bonusKarisma || 0) * 0.45));
+    var rapih = (S.diri && S.diri.kebersihan != null && S.diri.kebersihan < 40) ? -12 : 0;
+    return Math.max(25, Math.min(100, base + bonusKar + rapih));
+  }
+  function skorKecantikanIstri(S, kl) {
+    if (!kl) return 65;
+    if (typeof kl.kecantikan === 'number' && kl.kecantikan > 0) return Math.max(30, Math.min(100, Math.round(kl.kecantikan)));
+    var nm = String(kl.nama || 'a');
+    var h = 0; for (var i = 0; i < nm.length; i++) h = (h * 31 + nm.charCodeAt(i)) >>> 0;
+    var base = 66 + (h % 25); /* Istri default menarik (66-90), tetap bisa dirawat/naik */
+    kl.kecantikan = base;
+    return base;
+  }
   function rawatKecantikan(S, itemId, opsiStyle) {
     var isCewek = !!(S && S.profil && S.profil.gender === 'cewek');
     var reqId = itemId === 'salon_potong' ? 'potong_rambut' : itemId === 'salon_cat' ? 'cat_rambut' : itemId;
     var it = KATALOG_KECANTIKAN.filter(function (x) { return x.id === reqId; })[0];
     if (!it) return 'Layanan / produk kecantikan tidak ditemukan.';
-    if (!isCewek && !it.unisex && !it.ubahRambut && !it.ubahWarnaRambut) return 'Menu perawatan kecantikan ini khusus karakter perempuan.';
+    if (!isCewek && !it.unisex && !it.ubahRambut && !it.ubahWarnaRambut && it.kat !== 'klinik' && it.kat !== 'skincare') return 'Menu perawatan khusus ini membutuhkan klinik/skincare unisex atau barber.';
     var hargaPakai = (!isCewek && it.ubahRambut) ? 45000 : (!isCewek && it.ubahWarnaRambut ? 220000 : it.harga);
     var by = g.KK_UANG.bayarPilihan(S, hargaPakai, 'Salon/Barbershop: ' + it.nama, S._metodeBayar || 'dompet');
     if (by !== true && !S._metodeBayar) by = g.KK_UANG.bayarPilihan(S, hargaPakai, 'Salon/Barbershop: ' + it.nama, 'bank');
     if (by !== true) return by;
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + hargaPakai;
     var k = siapkanKecantikan(S);
-    if (isCewek) {
-      k.cantik = Math.min(100, (k.cantik || 60) + (it.cantik || 0));
-      k.mulus = Math.min(100, (k.mulus || 60) + (it.mulus || 0));
-      k.manis = Math.min(100, (k.manis || 60) + (it.manis || 0));
-      k.seksi = Math.min(100, (k.seksi || 55) + (it.seksi || 0));
+    if (isCewek || it.unisex || it.kat === 'klinik' || it.kat === 'skincare' || it.kat === 'barber' || it.ubahRambut || it.ubahWarnaRambut) {
+      var multC = isCewek ? 1 : 0.75;
+      k.cantik = Math.min(100, (k.cantik || 62) + Math.round((it.cantik || 4) * multC));
+      k.mulus = Math.min(100, (k.mulus || 62) + Math.round((it.mulus || 4) * multC));
+      k.manis = Math.min(100, (k.manis || 62) + Math.round((it.manis || 3) * multC));
+      k.seksi = Math.min(100, (k.seksi || 58) + Math.round((it.seksi || 2) * multC));
       k.terakhirHari = S.hari || 0;
       if (it.id === 'sunscreen50') k.sunscreenHari = S.hari || 0;
     }
@@ -6780,8 +6811,12 @@
     if (!basePil) return 'Pilihan karir tidak ditemukan.';
     var pil = Object.assign({}, basePil, { hariUsul: S.hari || 0 });
     if (pil.jenis === 'pornstar') {
+      var cantikPs = skorKecantikanIstri(S, ps);
+      if (cantikPs < 58 && Math.random() < 0.78) {
+        return '💄 Audisi PH Ditolak! Persaingan menjadi pornstar sangat ketat & kecantikan wajah jadi nilai jual utama (Skor pesona ' + ps.nama + ': ' + cantikPs + '/100, minimal 58). Tunggu dia merawat diri & skincare dulu.';
+      }
       pil.gajiBln = 10000000 + Math.floor(Math.random() * 6) * 1000000; /* 10-15 jt/bln untuk kontrak baru */
-      pil.ket = 'Kontrak resmi 6 bulan · Gaji baru ' + rp(pil.gajiBln) + '/bln (persaingan aktris) · Denda putus Rp25jt';
+      pil.ket = 'Kontrak resmi 6 bulan · Gaji baru ' + rp(pil.gajiBln) + '/bln (persaingan aktris ketat, pesona ' + cantikPs + '/100) · Denda putus Rp25jt';
     }
     ps.usulKerja = pil;
     return { ok: true, teks: '💼 ' + ps.nama + ' menyampaikan keinginannya untuk mengambil pekerjaan: ' + pil.nama + ' (' + pil.ket + '). Putuskan izinnya di menu Keluarga!' };
@@ -6808,10 +6843,12 @@
       ps.hbSkill = Math.min(100, (ps.hbSkill || 55) + 20);
       ps.cutiHamil = false;
       ps.phAktif = ps.phAktif || { id: 'ph_id', nama: 'Studio Nusantara Dewasa', negaraId: 'id', negaraNama: 'Indonesia', bendera: '🇮🇩' };
+      siapkanRankingPornstar(ps, S);
+      siapkanKatalogVideoIstri(ps, S);
       var nowM0 = (S.hari || 0) * 1440 + Math.floor(S.menit || 0);
       ps._syutingBerikutMenit = nowM0 + 90;
       S.citraPornstar = Math.min(100, Math.max(20, (S.citraPornstar || 0) + 18));
-      return { ok: true, teks: '📝 Izin diberikan! ' + ps.nama + ' resmi kontrak ' + u.nama + ' (Gaji ' + rp(u.gajiBln) + '/bln). Tiap mau syuting, dia akan pamit minta izinmu dulu!' };
+      return { ok: true, teks: '📝 Izin diberikan! ' + ps.nama + ' resmi kontrak ' + u.nama + ' (Gaji ' + rp(u.gajiBln) + '/bln · Rank Dunia #' + (ps.pornstarRank || 7500).toLocaleString('id-ID') + '). Tiap mau syuting, dia akan pamit minta izinmu dulu!' };
     }
     return { ok: true, teks: '📝 Izin diberikan! ' + ps.nama + ' resmi menandatangani kontrak ' + u.nama + ' (Gaji ' + rp(u.gajiBln) + '/bln selama ' + Math.round((u.durasiHari || 180) / 30) + ' bulan · Denda putus kontrak ' + rp(u.dendaPutus) + ').' };
   }
@@ -7074,6 +7111,57 @@
     };
   }
 
+  function siapkanRankingPornstar(kl, S) {
+    if (!kl) return { rank: 7800, subs: 1200, views: 0, tier: 'Pendatang Baru' };
+    var cantik = skorKecantikanIstri(S, kl);
+    if (!kl.pornstarRank || kl.pornstarRank < 1) {
+      /* Pendatang baru dimulai di ranking ribuan dunia (sekitar #5.800 - #9.400) */
+      var awal = 6200 + Math.floor(Math.random() * 3100) - Math.max(0, (cantik - 70) * 28);
+      kl.pornstarRank = Math.max(2400, Math.min(9850, Math.round(awal)));
+    }
+    if (kl.pornstarSubs == null) kl.pornstarSubs = 1400 + Math.floor(Math.random() * 2200);
+    if (kl.pornstarViewsTotal == null) kl.pornstarViewsTotal = 0;
+    var tr = kl.pornstarRank <= 50 ? 'Top 50 Global Legend' : kl.pornstarRank <= 300 ? 'Bintang Papan Atas Dunia' : kl.pornstarRank <= 1000 ? 'Top 1.000 Dunia' : kl.pornstarRank <= 3500 ? 'Naik Daun Internasional' : 'Pendatang Baru Dunia';
+    return { rank: kl.pornstarRank, subs: kl.pornstarSubs, views: kl.pornstarViewsTotal, cantik: cantik, tier: tr };
+  }
+
+  function buatJudulVideoPornhub(kl, phNama, negaraNama, castArr, sesi) {
+    var nama1 = kl.nama || 'Bintang';
+    var pat = castArr && castArr.length ? (castArr.length === 1 ? castArr[0] : (castArr[0] + ' & ' + (castArr.length - 1) + ' Lainnya')) : 'Studio Partner';
+    var poolJudul = [
+      nama1 + ' Hot Session di ' + phNama + ' ft. ' + pat + ' (Full 2 Jam)',
+      '[' + negaraNama + ' Exclusive] ' + nama1 + ' & ' + pat + ' (' + sesi + ' Sesi Nonstop)',
+      'Behind The Scene ' + nama1 + ' · ' + phNama + ' Uncut ' + sesi + ' Babak',
+      nama1 + ' Steamy ' + (castArr.length >= 3 ? ('Group (' + castArr.length + ' Orang)') : 'Collab') + ' w/ ' + pat
+    ];
+    return poolJudul[Math.floor(Math.random() * poolJudul.length)];
+  }
+
+  function siapkanKatalogVideoIstri(kl, S) {
+    if (!kl) return [];
+    siapkanRankingPornstar(kl, S);
+    kl.videoRilis = kl.videoRilis || [];
+    if (!kl.videoRilis.length && kl.riwayatHb && Array.isArray(kl.riwayatHb.daftar) && isIstriPornstar(kl)) {
+      var phDef = kl.phAktif || PH_DUNIA_ISTRI[0];
+      var cantikV = skorKecantikanIstri(S, kl);
+      var nonPem = kl.riwayatHb.daftar.filter(function (r) { return r && r.nama && r.id !== 'pemain' && (!S || r.nama !== S.namaPemain); }).slice(0, 6);
+      nonPem.forEach(function (r, idx) {
+        var vw = Math.round((8500 + (cantikV * 240) + Math.random() * 14000) * (r.jml || 1));
+        kl.videoRilis.push({
+          id: 'phvid_' + (r.terakhir || (S && S.hari) || 1) + '_' + idx,
+          judul: buatJudulVideoPornhub(kl, phDef.nama, phDef.negaraNama || 'Indonesia', [r.nama], Math.max(2, Math.min(5, r.jml || 2))),
+          hari: r.terakhir || ((S && S.hari) || 1),
+          phId: phDef.id, phNama: phDef.nama, negaraId: phDef.negaraId || 'id',
+          negaraNama: phDef.negaraNama || 'Indonesia', bendera: phDef.bendera || '🇮🇩',
+          cast: [r.nama], sesi: Math.max(2, Math.min(5, r.jml || 2)), durasiJam: 2, durasiTeks: '02:00:00',
+          honor: 1200000, views: vw, thumbSeed: (idx * 37 + 11) % 6
+        });
+        kl.pornstarViewsTotal += vw;
+      });
+    }
+    return kl.videoRilis;
+  }
+
   function catatSyutingPornstarIstri(S, kl, hariKe, twOverride) {
     if (!kl) return '';
     var tw = twOverride || buatTawaranSyutingIstri(S, kl, (S.hari || 0) * 1440 + Math.floor(S.menit || 0));
@@ -7096,15 +7184,28 @@
     }
     kl.hb = Math.max(15, (kl.hb || 50) - 24);
     kl.hbSkill = Math.min(100, (kl.hbSkill || 60) + 1);
+    var rkInfo = siapkanRankingPornstar(kl, S);
+    var cantikSk = rkInfo.cantik || 72;
+    var castNames = castPs.map(function (c) { return c.nama; });
+    var multLuar = tw.phId !== 'ph_id' ? 1.65 : 1.0;
+    var viewsVid = Math.round((12000 + Math.random() * 26000) * (0.65 + cantikSk / 100) * (1 + (castPs.length - 1) * 0.18) * multLuar);
+    kl.pornstarViewsTotal = (kl.pornstarViewsTotal || 0) + viewsVid;
+    kl.pornstarSubs = (kl.pornstarSubs || 1200) + Math.round(120 + (viewsVid / 140) * (cantikSk / 80));
+    var naikRank = Math.max(18, Math.round((32 + Math.random() * 68) * (cantikSk / 75) * multLuar));
+    kl.pornstarRank = Math.max(1, (kl.pornstarRank || 7800) - naikRank);
     kl.videoRilis = kl.videoRilis || [];
     kl.videoRilis.unshift({
-      hari: hariKe, phNama: tw.phNama, negaraNama: tw.negaraNama || 'Indonesia', bendera: tw.bendera || '🇮🇩',
-      cast: castPs.map(function (c) { return c.nama; }), sesi: totSesi, durasiJam: 2, honor: tw.honor || 0
+      id: 'phvid_' + hariKe + '_' + Math.floor(Math.random() * 9999),
+      judul: buatJudulVideoPornhub(kl, tw.phNama, tw.negaraNama || 'Indonesia', castNames, totSesi),
+      hari: hariKe, phId: tw.phId, phNama: tw.phNama, negaraId: tw.negaraId || 'id',
+      negaraNama: tw.negaraNama || 'Indonesia', bendera: tw.bendera || '🇮🇩',
+      cast: castNames, sesi: totSesi, durasiJam: 2, durasiTeks: '02:00:00', honor: tw.honor || 0,
+      views: viewsVid, thumbSeed: Math.floor(Math.random() * 6)
     });
-    if (kl.videoRilis.length > 20) kl.videoRilis.length = 20;
+    if (kl.videoRilis.length > 30) kl.videoRilis.length = 30;
     if (tw.honor > 0) tambahUangIstri(kl, tw.honor, 'Honor ' + tw.phNama + ' (' + totSesi + ' sesi)', S);
     S.citraPornstar = Math.min(100, Math.max(20, (S.citraPornstar || 18) + (tw.phId !== 'ph_id' ? 4 : 3)));
-    return castPs.map(function (c) { return c.nama; }).join(', ');
+    return castNames.join(', ');
   }
 
   function langkahSyutingPornstarIstri(S, dMenit) {
@@ -7283,24 +7384,55 @@
       if (!kl || !adalahPasangan(kl)) return;
       var sedangLdr = !!(kl.ldr && kl.ldr.aktif) || (kabDi(S) !== kotaSkrg) || !!kl.phLuar;
 
-      /* Kehidupan & keuangan mandiri istri: memakai dompet & tabungannya sendiri */
+      /* Kehidupan & keuangan mandiri istri: bebas membelanjakan uangnya sesuka hati + kadang beli kebutuhan rumah */
       siapkanKeuanganIstri(kl, S);
-      if (Math.random() < 0.72) {
+      var keuI = kl.keuangan || { dompet: 0, tabungan: 0 };
+      if ((keuI.dompet + keuI.tabungan) >= 120000 && Math.random() < 0.85) {
         var aktivitasBelanja = [
-          { ket: 'Skincare & perawatan diri', min: 180000, max: 650000, bah: 3 },
-          { ket: 'Belanja fashion & parfum', min: 250000, max: 900000, bah: 4 },
-          { ket: 'Ngopi & hangout bersama sahabat', min: 85000, max: 280000, bah: 3 },
-          { ket: 'Fitness & pilates studio', min: 150000, max: 350000, bah: 2 },
-          { ket: 'Beri hadiah & traktir suami', min: 200000, max: 600000, bah: 5, kadoSuami: true }
+          { ket: 'Skincare & perawatan wajah klinik', min: 220000, max: 750000, bah: 4, cantikNaik: 1 },
+          { ket: 'Belanja fashion, tas & parfum', min: 280000, max: 1100000, bah: 4 },
+          { ket: 'Ngopi & hangout bersama sahabat', min: 95000, max: 320000, bah: 3 },
+          { ket: 'Fitness & pilates studio', min: 150000, max: 380000, bah: 3 },
+          { ket: 'Belanja sembako, daging & isi kulkas rumah', min: 165000, max: 480000, bah: 4, rumahSembako: true },
+          { ket: 'Beli galon, LPG, sabun & kebutuhan rumah tangga', min: 110000, max: 260000, bah: 3, rumahStok: true },
+          { ket: 'Beri hadiah & traktir suami', min: 200000, max: 650000, bah: 5, kadoSuami: true }
         ];
         var ab = aktivitasBelanja[Math.floor(Math.random() * aktivitasBelanja.length)];
         var nomAb = Math.round((ab.min + Math.random() * (ab.max - ab.min)) / 10000) * 10000;
         if (pakaiUangIstri(kl, nomAb, ab.ket, S)) {
           kl.bahagia = Math.min(100, (kl.bahagia || 75) + ab.bah);
-          if (ab.kadoSuami && S.uang) {
+          if (ab.cantikNaik) {
+            kl.kecantikan = Math.min(100, skorKecantikanIstri(S, kl) + ab.cantikNaik);
+          }
+          if (ab.rumahStok) {
+            var kbI = siapkanKebutuhanRumah(S);
+            kbI.galon = (kbI.galon || 0) + 19;
+            kbI.lpg = (kbI.lpg || 0) + 6;
+            kbI.sabun = (kbI.sabun || 0) + 12;
+            kbI.deterjen = (kbI.deterjen || 0) + 8;
+            kabar.push('🛒 ' + kl.nama + ' membelikan stok galon, gas LPG, sabun & deterjen untuk rumah (' + rp(nomAb) + ')!');
+          } else if (ab.rumahSembako) {
+            if (S.diri) { S.diri.kenyang = batas((S.diri.kenyang || 60) + 18); S.diri.imun = Math.min(100, (S.diri.imun == null ? 75 : S.diri.imun) + 4); }
+            if (S.rumahTangga) S.rumahTangga.aktifSampai = Math.max(S.rumahTangga.aktifSampai || 0, nBaru + 2);
+            kabar.push('🍲 ' + kl.nama + ' belanja bahan makanan & lauk segar untuk mengisi kulkas rumah (' + rp(nomAb) + ').');
+          } else if (ab.kadoSuami && S.uang) {
             var untukSuami = Math.round(nomAb * 0.65);
             S.uang.dompet = (S.uang.dompet || 0) + untukSuami;
-            kabar.push('💝 ' + kl.nama + ' memakai penghasilannya untuk mentraktir & memberi jajan padamu (+' + rp(untukSuami) + ').');
+            kabar.push('💝 ' + kl.nama + ' memakai uangnya untuk mentraktir & memberi jajan padamu (+' + rp(untukSuami) + ').');
+          }
+        }
+      }
+      /* Sesekali istri inisiatif beli perabotan/kebutuhan kecil rumah yang belum dimiliki jika dananya lega */
+      if (!sedangLdr && (keuI.dompet + keuI.tabungan) >= 4500000 && Math.random() < 0.14 && S.rumah && S.rumah.barang) {
+        var kandidatPrb = ['karpet', 'dispenser', 'ricecooker', 'blender', 'rak_sepatu', 'gorden_blackout', 'airpurifier', 'mejarias'].filter(function (pid) { return !S.rumah.barang[pid]; });
+        if (kandidatPrb.length) {
+          var pidBeli = kandidatPrb[Math.floor(Math.random() * kandidatPrb.length)];
+          var bObj = barang(pidBeli);
+          if (bObj && pakaiUangIstri(kl, bObj.harga, 'Beli kebutuhan rumah: ' + bObj.nama, S)) {
+            S.rumah.barang[pidBeli] = true;
+            S.rumah.infoBarang = S.rumah.infoBarang || {};
+            S.rumah.infoBarang[pidBeli] = { dibeli: nBaru, pakai: 0, hargaBeli: bObj.harga };
+            kabar.push('🛋️ ' + kl.nama + ' berinisiatif membelikan "' + bObj.nama + '" (' + rp(bObj.harga) + ') pakai uangnya sendiri untuk mengisi rumah!');
           }
         }
       }
@@ -7515,7 +7647,7 @@
     beliBarang: beliBarang, infoUmurBarang: infoUmurBarang, nilaiJualBarang: nilaiJualBarang, jualBarang: jualBarang, uninstalBarang: uninstalBarang, instalBarangGudang: instalBarangGudang,
     siapkanButterfly: siapkanButterfly, siapkanRiwayatHb: siapkanRiwayatHb, catatRiwayatHb: catatRiwayatHb, obatiIms: obatiIms,
     cekPengkhianatanTeman: cekPengkhianatanTeman, aborsiKehamilan: aborsiKehamilan,
-    KATALOG_KECANTIKAN: KATALOG_KECANTIKAN, siapkanKecantikan: siapkanKecantikan, skorKecantikan: skorKecantikan, rawatKecantikan: rawatKecantikan,
+    KATALOG_KECANTIKAN: KATALOG_KECANTIKAN, siapkanKecantikan: siapkanKecantikan, skorKecantikan: skorKecantikan, skorPenampilan: skorPenampilan, skorKecantikanIstri: skorKecantikanIstri, rawatKecantikan: rawatKecantikan,
     infoWifiAktif: infoWifiAktif, efekWifi: efekWifi, pasangWifiProvider: pasangWifiProvider,
     konsolModel: konsolModel, gameModel: gameModel, punyaKonsol: punyaKonsol, adaKonsol: adaKonsol, bisaMainGame: bisaMainGame,
     beliKonsol: beliKonsol, nilaiJualKonsol: nilaiJualKonsol, jualKonsol: jualKonsol, beliGame: beliGame, nilaiJualGame: nilaiJualGame, jualGame: jualGame,
@@ -7527,7 +7659,7 @@
     carikanPacarAdik: carikanPacarAdik, cekHbKeluargaSaatPulang: cekHbKeluargaSaatPulang,
     ajukanCerai: ajukanCerai, perbaikiHubunganCerai: perbaikiHubunganCerai, sewaPengacaraCerai: sewaPengacaraCerai, rujukPasangan: rujukPasangan, selesaikanCeraiResmi: selesaikanCeraiResmi, cekCeraiHarian: cekCeraiHarian, kotaKeluarga: kotaKeluarga, opsiTiketAntarKota: opsiTiketAntarKota, bisaKetemuKeluarga: bisaKetemuKeluarga, aturLdrPasangan: aturLdrPasangan, cekLdrHarian: cekLdrHarian, tuduhPasanganSelingkuh: tuduhPasanganSelingkuh,
     infoKehamilan: infoKehamilan, ALASAN_IZIN_PEMAIN: ALASAN_IZIN_PEMAIN, cekIzinSesiAktif: cekIzinSesiAktif, pakaiIzinSesi: pakaiIzinSesi, bukaPertanyaanIzinHb: bukaPertanyaanIzinHb, putuskanIzinHb: putuskanIzinHb, mintaIzinHbGrup: mintaIzinHbGrup, KARIR_USUL_ISTRI: KARIR_USUL_ISTRI, ajukanUsulKerjaIstri: ajukanUsulKerjaIstri, responUsulKerjaIstri: responUsulKerjaIstri, putusKontrakKerjaIstri: putusKontrakKerjaIstri, responGodaanSerumah: responGodaanSerumah, TUJUAN_JALAN_ISTRI: TUJUAN_JALAN_ISTRI, jalanBarengIstri: jalanBarengIstri,
-    PH_DUNIA_ISTRI: PH_DUNIA_ISTRI, isIstriPornstar: isIstriPornstar, siapkanKeuanganIstri: siapkanKeuanganIstri, suamiPornstarCitra: suamiPornstarCitra, responPamitSyutingIstri: responPamitSyutingIstri, lanjutKarirPornstarPascaLahir: lanjutKarirPornstarPascaLahir, tawarkanPhLuarIstri: tawarkanPhLuarIstri, responTawaranPhIstri: responTawaranPhIstri, kunjungiIstriPhLuar: kunjungiIstriPhLuar, pulangDariPhLuar: pulangDariPhLuar,
+    PH_DUNIA_ISTRI: PH_DUNIA_ISTRI, isIstriPornstar: isIstriPornstar, siapkanKeuanganIstri: siapkanKeuanganIstri, suamiPornstarCitra: suamiPornstarCitra, siapkanRankingPornstar: siapkanRankingPornstar, siapkanKatalogVideoIstri: siapkanKatalogVideoIstri, responPamitSyutingIstri: responPamitSyutingIstri, lanjutKarirPornstarPascaLahir: lanjutKarirPornstarPascaLahir, tawarkanPhLuarIstri: tawarkanPhLuarIstri, responTawaranPhIstri: responTawaranPhIstri, kunjungiIstriPhLuar: kunjungiIstriPhLuar, pulangDariPhLuar: pulangDariPhLuar,
     kunjungiAnakTerpisah: kunjungiAnakTerpisah, bayarNafkahAnak: bayarNafkahAnak, jalankanHukumanPenjara: jalankanHukumanPenjara,
     bayarNafkah: bayarNafkah, sisaHariNafkah: sisaHariNafkah, bayarCicilanHadiah: bayarCicilanHadiah, bayarKebutuhanKeluarga: bayarKebutuhanKeluarga, JALAN_KELUARGA: JALAN_KELUARGA, jalanKeluarga: jalanKeluarga, KATALOG_HADIAH: KATALOG_HADIAH, belikanHadiah: belikanHadiah, pinjamPasangan: pinjamPasangan, bayarUtangPasangan: bayarUtangPasangan, mintaBantuanPasangan: mintaBantuanPasangan, aturAktivitasKeluarga: aturAktivitasKeluarga, PENGINAPAN_LUAR: PENGINAPAN_LUAR, menginapLuar: menginapLuar,
     tambahKeluarga: tambahKeluarga, ubahTtlKeluarga: ubahTtlKeluarga, aturJajan: aturJajan, ENERGI: ENERGI, minumEnergi: minumEnergi, meTime: meTime, HIBURAN: HIBURAN, hiburanJalan: hiburanJalan, PAKET_NIKAH: PAKET_NIKAH, ajukanMaharNikah: ajukanMaharNikah, nikahiTeman: nikahiTeman, DAFTAR_AKSI_PENGANTIN: DAFTAR_AKSI_PENGANTIN, aksiPekanPengantin: aksiPekanPengantin, PAKET_DEKOR_ULTAH: PAKET_DEKOR_ULTAH, rayakanUltahSendiri: rayakanUltahSendiri, KATALOG_KEBUTUHAN_RUMAH: KATALOG_KEBUTUHAN_RUMAH, siapkanKebutuhanRumah: siapkanKebutuhanRumah, beliKebutuhanRumah: beliKebutuhanRumah, cuciBajuSendiri: cuciBajuSendiri, laundryKiloan: laundryKiloan, punyaJasHujan: punyaJasHujan, beliJasHujan: beliJasHujan, siapkanEtoll: siapkanEtoll, topupEtoll: topupEtoll, pakaiEtoll: pakaiEtoll, siapkanKasbonPinjol: siapkanKasbonPinjol, siapkanRentalPs: siapkanRentalPs, ambilKasbonWarung: ambilKasbonWarung, bayarKasbonWarung: bayarKasbonWarung, ambilPinjol: ambilPinjol, bayarPinjol: bayarPinjol, pastikanDosisSakit: pastikanDosisSakit, faktorPromo: faktorPromo, ubahNamaKeluarga: ubahNamaKeluarga, ubahStatusKeluarga: ubahStatusKeluarga, ceraiPasangan: ceraiPasangan,

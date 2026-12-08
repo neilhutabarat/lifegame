@@ -347,7 +347,17 @@
       { id: 'nakas_kayu', toko: 'tokopedia', kat: 'perabot', nama: 'Meja Nakas Laci Samping Kasur', merek: 'Dekoruma', harga: 540000, watt: 0, ket: 'Tempat taruh HP, charger & minum di samping ranjang', dampak: 'Kamar rapi · Istirahat +3% · Bisa dicopot & dipasang ulang' },
       { id: 'kursi_santai', toko: 'tokopedia', kat: 'perabot', nama: 'Kursi Santai Lounge Kayu + Bantal', merek: 'Informa', harga: 1350000, watt: 0, ket: 'Duduk santai baca buku atau main HP makin rileks', dampak: 'Istirahat di kamar +6% & stres -4/hari · Bisa diuninstal' },
       { id: 'kitchen_mini', toko: 'tokopedia', kat: 'dapur', nama: 'Kitchen Set Mini Portable 2 Rak', merek: 'Modena / Lokal', harga: 2650000, watt: 0, rumah: true, ket: 'Area dapur rapi di kontrakan, apartemen, & rumah', dampak: 'Masak sendiri lebih nyaman (+5% bahagia keluarga) · Masuk gudang saat pindah' },
-      { id: 'lemari_dapur', toko: 'shopee', kat: 'dapur', nama: 'Kabinet Penyimpanan Dapur Minimalis', merek: 'Olympic', harga: 1180000, watt: 0, ket: 'Simpan stok bahan makanan & peralatan masak rapi', dampak: 'Dapur tertata rapi · Hemat belanja harian · Bisa dicopot saat pindah' }
+      { id: 'lemari_dapur', toko: 'shopee', kat: 'dapur', nama: 'Kabinet Penyimpanan Dapur Minimalis', merek: 'Olympic', harga: 1180000, watt: 0, ket: 'Simpan stok bahan makanan & peralatan masak rapi', dampak: 'Dapur tertata rapi · Hemat belanja harian · Bisa dicopot saat pindah' },
+      { id: 'kulkas_side', toko: 'tokopedia', kat: 'dapur', nama: 'Kulkas Side-by-Side 500L Digital Inverter', merek: 'LG / Samsung', harga: 9800000, watt: 0.08, rumah: true, ket: 'Kapasitas bahan segar besar (+12% kenyang masak, +3 bahagia pasangan, +2 sehat)' },
+      { id: 'filter_ro', toko: 'tokopedia', kat: 'dapur', nama: 'Filter Air Minum RO 5-Tahap Undersink', merek: 'Pureit / Coway', harga: 2450000, watt: 0.01, rumah: true, ket: 'Air minum murni di keran dapur (+3 sehat/hari, +2 sehat makan)' },
+      { id: 'tv65', toko: 'tokopedia', kat: 'hiburan', nama: 'Smart TV OLED 65 inci 4K Cinema', merek: 'LG / Sony', harga: 16500000, watt: 0.10, rumah: true, ket: 'Layar bioskop di ruang keluarga (+9 istirahat, +7 karisma, dukung PS5)' },
+      { id: 'bathtub_spa', toko: 'tokopedia', kat: 'elektronik', nama: 'Bathtub Jacuzzi Mini & Rain Shower Spa', merek: 'TOTO / American Standard', harga: 8900000, watt: 0.05, rumah: true, ket: 'Mandi berendam mewah di rumah (+5 istirahat, -7 stres/hari, +4 bahagia pasangan)' },
+      { id: 'wardrobe_kaca', toko: 'shopee', kat: 'perabot', nama: 'Walk-in Wardrobe Lemari Kaca Warm LED', merek: 'Informa / Dekoruma', harga: 4600000, watt: 0.02, rumah: true, ket: 'Tampilan & koleksi outfit makin berkelas (+7 karisma, +4 bahagia pasangan)' },
+      { id: 'aquarium_arwana', toko: 'shopee', kat: 'perabot', nama: 'Akuarium Besar Ikan Hias + Kabinet Kayu', merek: 'Nisso / Lokal', harga: 3850000, watt: 0.03, rumah: true, ket: 'Suasana ruang tamu super tenang (-6 stres/hari, +4 karisma)' },
+      { id: 'homegym_bench', toko: 'tokopedia', kat: 'hiburan', nama: 'Home Gym Power Rack & Bench Multi-Fungsi', merek: 'Kettler / Kettfit', harga: 6200000, watt: 0, rumah: true, ket: 'Latihan beban di rumah (+5 sehat/hari, +4 karisma & stamina prima)' },
+      { id: 'dryer_baju', toko: 'tokopedia', kat: 'elektronik', nama: 'Mesin Pengering Pakaian Heat-Pump 8 kg', merek: 'Electrolux / LG', harga: 6400000, watt: 0.06, rumah: true, ket: 'Pakaian langsung kering bebas bau (+3 karisma, +3 bahagia pasangan)' },
+      { id: 'panel_surya', toko: 'tokopedia', kat: 'elektronik', nama: 'Solar Panel Atap 3300VA + Hybrid Inverter', merek: 'SUN Energy', harga: 24500000, watt: 0, rumah: true, ket: 'Listrik tenaga surya: hemat token PLN 45% + anti mati lampu total!' },
+      { id: 'mejamakan_6', toko: 'tokopedia', kat: 'perabot', nama: 'Set Meja Makan Marmer 6 Kursi Keluarga', merek: 'Informa Luxe', harga: 5800000, watt: 0, rumah: true, ket: 'Makan bersama keluarga terasa mewah (+14% kenyang, +4 bahagia pasangan, +3 karisma)' }
     ],
 
     /* pulsa seluler, paket kuota internet (GB), dan langganan WiFi kos/rumah */
@@ -1314,15 +1324,16 @@
       bphtb: 0.05, npoptkp: 60e6, npoptkpJakarta: 80e6, pphJual: 0.025, kenaikanTanah: 0.06,
       dbr: 0.4, syaratHari: 365, akadHari: 14, sitaSetelahBulan: 2, jasaPindahan: 350000,
       kota: {
-        medan: { subsidi: 166e6, komersial: 550e6, mewah: 3000e6, tanahM2: 1200000, jarak: { subsidi: 14, komersial: 7, mewah: 5 } },
-        pekanbaru: { subsidi: 166e6, komersial: 450e6, mewah: 2500e6, tanahM2: 900000, jarak: { subsidi: 13, komersial: 6, mewah: 4 } },
-        jambi: { subsidi: 166e6, komersial: 400e6, mewah: 2200e6, tanahM2: 700000, jarak: { subsidi: 12, komersial: 6, mewah: 4 } },
-        jakarta: { subsidi: 185e6, komersial: 1200e6, mewah: 8000e6, tanahM2: 10000000, jarak: { subsidi: 35, komersial: 12, mewah: 6 } }
+        medan: { subsidi: 166e6, komersial: 550e6, klaster: 980e6, mewah: 3000e6, tanahM2: 1200000, jarak: { subsidi: 14, komersial: 7, klaster: 6, mewah: 5 } },
+        pekanbaru: { subsidi: 166e6, komersial: 450e6, klaster: 820e6, mewah: 2500e6, tanahM2: 900000, jarak: { subsidi: 13, komersial: 6, klaster: 5, mewah: 4 } },
+        jambi: { subsidi: 166e6, komersial: 400e6, klaster: 750e6, mewah: 2200e6, tanahM2: 700000, jarak: { subsidi: 12, komersial: 6, klaster: 5, mewah: 4 } },
+        jakarta: { subsidi: 185e6, komersial: 1200e6, klaster: 2450e6, mewah: 8000e6, tanahM2: 10000000, jarak: { subsidi: 35, komersial: 12, klaster: 10, mewah: 6 } }
       },
       tipe: {
-        subsidi: { nama: 'Rumah subsidi tipe 36', luas: '36/72 m²', ket: 'Pinggir kota. Hanya untuk rumah pertama' },
-        komersial: { nama: 'Rumah tipe 45', luas: '45/120 m²', ket: 'Perumahan dalam kota' },
-        mewah: { nama: 'Rumah mewah tipe 200', luas: '200/350 m²', ket: 'Kawasan elite, level sultan' }
+        subsidi: { nama: 'Rumah subsidi tipe 36', luas: '36/72 m²', ket: 'Pinggir kota. Harga resmi FLPP pemerintah sesuai tahun berlaku' },
+        komersial: { nama: 'Rumah komersial tipe 45', luas: '45/120 m²', ket: 'Perumahan keluarga 1 lantai di dalam kota' },
+        klaster: { nama: 'Rumah klaster 2 lantai tipe 70', luas: '70/120 m²', ket: 'Klaster modern 2 lantai, carport & ruang keluarga lega' },
+        mewah: { nama: 'Rumah mewah tipe 200', luas: '200/350 m²', ket: 'Kawasan elite 2 lantai + taman & garasi ganda, level sultan' }
       },
       kavling: [100, 150, 300]
     },

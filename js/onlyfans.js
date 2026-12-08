@@ -422,10 +422,20 @@
     return true;
   }
 
+  function nilaiPesonaPemain(S) {
+    if (g.KK_DIRI && g.KK_DIRI.skorPenampilan) return g.KK_DIRI.skorPenampilan(S);
+    if (g.KK_DIRI && g.KK_DIRI.skorKecantikan) {
+      var s = g.KK_DIRI.skorKecantikan(S);
+      return s > 0 ? s : 62;
+    }
+    return 62;
+  }
+
   /* P261 (Poin 4): Buka akun baru selalu mulai dari 0 subscriber! */
   function daftarAkun(S, username) {
     var of = siapkan(S);
     if (of.aktif) return 'Akun kreator OnlyFans kamu sudah aktif (@' + of.username + ').';
+    var skorP = nilaiPesonaPemain(S);
     var nm = String(username || S.namaPemain || 'creator').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 18) || 'creator_id';
     of.akunKe = (of.akunKe || 0) + 1;
     if (of.akunKe > 1 && nm === of.username) nm = (nm.slice(0, 14) + '_' + of.akunKe);
@@ -435,9 +445,12 @@
     of.iklanAktif = null;
     of.live = null;
     of.hariBayarSubTerakhir = S.hari || 0;
+    var noteCantik = skorP < 58
+      ? (' ⚠️ Persaingan sangat ketat & kecantikan wajah jadi nilai jual utama (Skor Pesonamu: ' + skorP + '/100 — perlu perawatan di Salon/Klinik agar video mudah ramai & lolos casting PH!).')
+      : (' 🌟 Skor Pesonamu ' + skorP + '/100 siap bersaing di dunia kreator.');
     return {
       ok: true,
-      teks: '💙 Akun Kreator OnlyFans @' + nm + ' resmi dibuka dengan 0 Subscriber! Pasang Iklan di Situs Porn agar profilmu tampil dan mulai mendapat penonton & pelanggan.'
+      teks: '💙 Akun Kreator OnlyFans @' + nm + ' resmi dibuka dengan 0 Subscriber!' + noteCantik
     };
   }
 
@@ -885,25 +898,27 @@
        - Jika 0 sub & belum bayar iklan situs porn & tanpa pornstar: penonton sangat sepi (10–24 views, +0–1 sub).
        - KECUALI Collab sama Artis Ternama: langsung meledak puluhan ribu views & ratusan subscriber! */
     var views = 0, subBaru = 0, pemasukanUsd = 0, viralLuar = false;
+    var skorP = nilaiPesonaPemain(S);
+    var faktorPesona = skorP < 50 ? 0.42 : skorP < 58 ? 0.68 : skorP < 70 ? 0.95 : (1.0 + (skorP - 70) * 0.022);
     var viralIndo = Math.random() < (adaTernama ? 0.008 : 0.0035); /* 0,35% standar, sedikit naik jika bintang besar */
 
     if (adaTernama) {
       var peluangViralStar = Math.min(0.72, 0.42 * priv.multViral + chosen.length * 0.03);
       viralLuar = Math.random() < peluangViralStar;
-      views = Math.round((9500 + randInt(4000, 18000) + subSkrg * 18) * sumDayaTarik * priv.multSub);
+      views = Math.round((9500 + randInt(4000, 18000) + subSkrg * 18) * sumDayaTarik * priv.multSub * faktorPesona);
       if (viralLuar) views = Math.round(views * (2.4 + Math.random() * 2.5));
-      subBaru = Math.round((85 + randInt(40, 160)) * Math.min(2.6, sumDayaTarik * 0.55) * priv.multSub);
+      subBaru = Math.round((85 + randInt(40, 160)) * Math.min(2.6, sumDayaTarik * 0.55) * priv.multSub * Math.max(0.5, faktorPesona));
       if (viralLuar) subBaru += randInt(110, 290);
       pemasukanUsd = Math.round((subBaru * of.hargaSubUsd + views * 0.018) * 100) / 100;
     } else if (subSkrg < 35 && !adaPro) {
       /* Fase Akun Baru Merintis: 10–50 views, penghasilan belasan hingga puluhan dollar ($11–$46)! */
       if (!iklan && subSkrg === 0) {
-        views = randInt(10, 25);
-        subBaru = Math.random() < 0.35 ? 1 : 0;
+        views = Math.max(6, Math.round(randInt(10, 25) * Math.min(1.4, faktorPesona)));
+        subBaru = Math.random() < (0.35 * Math.min(1.3, faktorPesona)) ? 1 : 0;
         pemasukanUsd = Math.round((10.5 + Math.random() * 8.5 + subBaru * of.hargaSubUsd * 0.5) * 100) / 100; /* $10.50 - $24 */
       } else {
-        views = Math.min(50, randInt(15, 36) + Math.min(14, Math.floor(subSkrg * 0.4)) + (iklan ? randInt(4, 12) : 0));
-        subBaru = iklan ? randInt(2, Math.min(5, iklan.bonusSub[1])) : randInt(1, 2);
+        views = Math.max(8, Math.min(60, Math.round((randInt(15, 36) + Math.min(14, Math.floor(subSkrg * 0.4)) + (iklan ? randInt(4, 12) : 0)) * faktorPesona)));
+        subBaru = iklan ? Math.max(1, Math.round(randInt(2, Math.min(5, iklan.bonusSub[1])) * Math.min(1.3, faktorPesona))) : randInt(1, 2);
         var ppvTip = 11 + Math.random() * 16;
         pemasukanUsd = Math.min(48, Math.max(12, Math.round((subBaru * Math.min(12, of.hargaSubUsd) + ppvTip) * 100) / 100)); /* $12 - $48 */
       }
@@ -912,10 +927,10 @@
       var pelViral = Math.min(0.50, Math.max(0.25, 0.32 * priv.multViral * (iklan ? 1.15 : 0.85)));
       viralLuar = subSkrg >= 60 && Math.random() < pelViral;
       var extraAdViews = iklan ? randInt(iklan.bonusViews[0], iklan.bonusViews[1]) : 0;
-      views = Math.round((65 + subSkrg * randInt(6, 12) + extraAdViews) * tema.kualitas * Math.min(2.4, sumDayaTarik) * priv.multSub);
+      views = Math.round((65 + subSkrg * randInt(6, 12) + extraAdViews) * tema.kualitas * Math.min(2.4, sumDayaTarik) * priv.multSub * faktorPesona);
       if (viralLuar) views = Math.round(views * (2.8 + Math.random() * 3.2) + randInt(3500, 14000));
       var extraAdSub = iklan ? randInt(iklan.bonusSub[0], iklan.bonusSub[1]) : randInt(2, 9);
-      subBaru = Math.max(1, Math.round((extraAdSub + (viralLuar ? randInt(45, 130) : Math.floor(subSkrg * 0.06))) * priv.multSub));
+      subBaru = Math.max(1, Math.round((extraAdSub + (viralLuar ? randInt(45, 130) : Math.floor(subSkrg * 0.06))) * priv.multSub * Math.max(0.5, faktorPesona)));
       pemasukanUsd = Math.round((subBaru * of.hargaSubUsd + views * 0.012) * 100) / 100;
     }
 
@@ -985,6 +1000,10 @@
     }
     if (!semuaPasanganSetuju(S)) {
       return '💬 Diskusikan & minta izin pasanganmu dulu sampai 100% setuju sebelum mengambil kontrak PH Singapore!';
+    }
+    var skorPh = nilaiPesonaPemain(S);
+    if (skorPh < 58) {
+      return '💄 Audisi PH Ditolak! Persaingan menjadi bintang film dewasa sangat ketat dan kecantikan/penampilan wajah jadi nilai jual utama (Skor Pesonamu: ' + skorPh + '/100, minimal 58/100). Rawat wajah di Klinik Kecantikan / Salon dulu!';
     }
     var ph = cariPhSg(phId);
     var priv = cariPrivasi(privasiId || of.privasi || 'full_face');
