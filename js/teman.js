@@ -38,7 +38,7 @@
   function usiaTeman(S, x) {
     try { return g.KK_KAL.usia(S.hari || 0, x.tglLahir || '1998-01-01'); } catch (e) { return 24; }
   }
-  function catatRiwayatHbNpc(npc, partnerId, partnerNama, hari) {
+  function catatRiwayatHbNpc(npc, partnerId, partnerNama, hari, ket) {
     if (!npc) return;
     if (!npc.riwayatHb) npc.riwayatHb = { total: 0, daftar: [] };
     npc.riwayatHb.total = (npc.riwayatHb.total || 0) + 1;
@@ -49,8 +49,11 @@
       item.jml = (item.jml || 0) + 1;
       item.terakhir = hari || 0;
       if (partnerNama) item.nama = partnerNama;
+      if (ket && !item.ket) item.ket = ket;
     } else {
-      daf.push({ id: pid, nama: partnerNama || 'Seseorang', jml: 1, terakhir: hari || 0 });
+      var entri = { id: pid, nama: partnerNama || 'Seseorang', jml: 1, terakhir: hari || 0 };
+      if (ket) entri.ket = ket;
+      daf.push(entri);
     }
   }
   /* P295: perselingkuhan pasangan sah tercatat di riwayat HB kedua pihak (nama masing-masing) */
