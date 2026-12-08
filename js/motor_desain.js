@@ -113,6 +113,13 @@
       fork: [120, 61, 103, 22], shock: [48, 56, 56, 40], exhaust: [16, 40, 60, 48], engine: [66, 45, 24, 16],
       wb: 33, wf: 120, wy: 62, wr: 17.5, rim: 'spoke', head: [108, 24, 6, 6], tail: [11, 33, 4.5, 4], mirror: [101, 14], gaya: 'trail'
     },
+    /* P499: motor petualang besar (bukan skuter): rangka trail, velg palang, kaca tinggi */
+    petualang: {
+      body: 'M 12,34 L 54,38 L 76,34 L 104,32 L 108,45 L 82,51 L 46,45 Z',
+      seat: 'M 22,35 C 40,33 60,34 74,37 L 74,41 L 22,40 Z',
+      fork: [121, 62, 104, 24], shock: [48, 56, 56, 40], exhaust: [16, 40, 60, 48], engine: [64, 44, 28, 18],
+      wb: 33, wf: 121, wy: 62, wr: 17.5, rim: 'alloy', head: [108, 24, 6, 6], tail: [11, 33, 4.5, 4], mirror: [101, 14], gaya: 'trail'
+    },
     klasik: {
       body: 'M 64,34 C 72,27 94,27 102,34 L 100,45 L 66,45 Z',
       seat: 'M 24,38 L 68,38 L 68,45 L 24,45 Z',
@@ -265,7 +272,7 @@
   var MOTOR_P221 = {
     beatstreet:   { a: 'skutik', w: '#18181b', livery: '#f97316', headStyle: 'sipit', tailStyle: 'strip', aksen: '#f8fafc' },
     vario150:     { a: 'vario',  w: '#1d4ed8', livery: '#f8fafc', headStyle: 'sipit', tailStyle: 'strip', aksen: '#1f2937' },
-    cb150verza:   { a: 'ayago',  w: '#18181b', livery: '#f97316', headStyle: 'tajam', tailStyle: 'pill' },
+    cb150verza:   { a: 'naked',  w: '#18181b', livery: '#f97316', headStyle: 'tajam', tailStyle: 'pill' },
     sonic150:     { a: 'ayago',  w: '#dc2626', livery: '#f8fafc', headStyle: 'tajam', tailStyle: 'pill' },
     supragtr:     { a: 'ayago',  w: '#111827', livery: '#ef4444', headStyle: 'tajam', tailStyle: 'pill' },
     mt15:         { a: 'naked',  w: '#0e7490', livery: '#1e293b', rimCol: '#06b6d4', headStyle: 'tajam', tailStyle: 'strip' },
@@ -298,7 +305,7 @@
     w175cafe:     { a: 'klasik', w: '#facc15', livery: '#18181b', headStyle: 'bulat', tailStyle: 'pill' },
     xsr155:       { a: 'klasik', w: '#cbd5e1', livery: '#18181b', usdGold: true, headStyle: 'bulat', tailStyle: 'pill' },
     gsx250_katana:{ a: 'sport',  w: '#18181b', livery: '#dc2626', headStyle: 'tajam', tailStyle: 'strip' },
-    versysx250:   { a: 'adv',    w: '#16a34a', livery: '#18181b', headStyle: 'tajam', tailStyle: 'pill' },
+    versysx250:   { a: 'petualang',    w: '#16a34a', livery: '#18181b', headStyle: 'tajam', tailStyle: 'pill' },
     crf250rally:  { a: 'trail',  w: '#dc2626', livery: '#f8fafc', usdGold: true, headStyle: 'bulat', tailStyle: 'pill' },
     bmw_g310r:    { a: 'naked',  w: '#f8fafc', livery: '#1d4ed8', usdGold: true, headStyle: 'tajam', tailStyle: 'strip' },
     rebel500:     { a: 'cruiser',w: '#18181b', livery: '#334155', headStyle: 'bulat', tailStyle: 'pill' },
@@ -310,9 +317,9 @@
     tmaxdx:       { a: 'maxi',   w: '#1e293b', livery: '#d4a843', rimCol: '#c9a654', headStyle: 'tajam', tailStyle: 'T' },
     scrambler800: { a: 'klasik', w: '#facc15', livery: '#18181b', usdGold: true, headStyle: 'bulat', tailStyle: 'pill' },
     monster821:   { a: 'naked',  w: '#dc2626', livery: '#18181b', trellis: '#dc2626', headStyle: 'bulat', tailStyle: 'strip' },
-    africatwin20: { a: 'trail',  w: '#dc2626', livery: '#1d4ed8', usdGold: true, rimCol: '#d4a843', headStyle: 'tajam', tailStyle: 'strip' },
-    r1250gs:      { a: 'adv',    w: '#cbd5e1', livery: '#1d4ed8', usdGold: true, rimCol: '#d4a843', headStyle: 'tajam', tailStyle: 'strip' },
-    goldwing19:   { a: 'maxi',   w: '#7f1d1d', livery: '#d4a843', rimCol: '#cbd5e1', headStyle: 'tajam', tailStyle: 'strip' }
+    africatwin20: { a: 'petualang',  w: '#dc2626', livery: '#1d4ed8', usdGold: true, rimCol: '#d4a843', headStyle: 'tajam', tailStyle: 'strip' },
+    r1250gs:      { a: 'petualang',    w: '#cbd5e1', livery: '#1d4ed8', usdGold: true, rimCol: '#d4a843', headStyle: 'tajam', tailStyle: 'strip' },
+    goldwing19:   { a: 'cruiser',   w: '#7f1d1d', livery: '#d4a843', rimCol: '#cbd5e1', headStyle: 'tajam', tailStyle: 'strip' }
   };
   Object.keys(MOTOR_P221).forEach(function (k) { SPEK[k] = MOTOR_P221[k]; });
 
@@ -643,6 +650,263 @@
     return o;
   }
 
+  /* ---------- P499: PERAKIT MOTOR BEBEK / SPORT / NAKED / TRAIL / KLASIK / CRUISER / PETUALANG ----------
+     Bentuk orisinal berbasis kelas: rangka, blok mesin bersirip atau radiator, tangki berlekuk, fairing, buritan lancip,
+     knalpot sesuai gaya, rantai & gir, lengan ayun, LED, spion, sein, plat nomor. Jangkar jok & setang tetap (pose pengendara). */
+  function rakitLaki(sp, w, rot) {
+    var B = sp.wb, F = sp.wf, Y = sp.wy, R = sp.wr, o = [], clips = [], a = sp.a;
+    var faired = a === 'sport' || a === 'superbike', bebek = a === 'bebek', ayago = a === 'ayago', trail = a === 'trail', klasik = a === 'klasik', cruiser = a === 'cruiser', naked = a === 'naked', pet = a === 'petualang';
+    var cair = faired || naked || pet || (trail && sp.bid !== 'dtracker');
+    var nS = angkaPath(sp.seat), xs = [], ys = [];
+    for (var i = 0; i + 1 < nS.length; i += 2) { xs.push(nS[i]); ys.push(nS[i + 1]); }
+    var sx0 = Math.min.apply(null, xs), sx1 = Math.max.apply(null, xs), syT = Math.min.apply(null, ys), syB = Math.max.apply(null, ys), sL = sx1 - sx0;
+    var fk = sp.fork || [F, Y, F - 12, Y - 34], fx = fk[2], fy = fk[3];
+    var tx = sp.tail ? sp.tail[0] - 1 : sx0 - 6, tY = sp.tail ? sp.tail[1] : syT + 2;
+    var E = sp.engine || (faired ? [B + 32, Y - 22, 28, 18] : [B + 31, Y - 20, 27, 17]);
+    var ex = E[0], ey = E[1], ew = E[2], eh = E[3];
+    var PV = [ex - 1, ey + eh * 0.62];
+    var rimCol = sp.rimCol || (klasik || cruiser || trail ? '#d4d4d8' : '#a1a1aa');
+    var wire = sp.rim === 'spoke' || klasik || (trail && sp.rim !== 'alloy');
+    var HIT = '#16181d', abuMesin = lg(ex, ey, ex + ew * 0.4, ey + eh, [[0, '#e5e7eb'], [0.5, '#9ca3af'], [1, '#3f3f46']]);
+    var mesinGelap = faired || naked || pet ? lg(ex, ey, ex, ey + eh, [[0, '#4b5058'], [1, '#121418']]) : abuMesin;
+    var krom = lg(0, -3, 0, 3, KROM.map(function (c, k) { return [k / 2, c]; }));
+    var gelapW = geserHex(w, -70);
+
+    /* --- shock belakang --- */
+    var kembar = klasik || cruiser || bebek || ayago;
+    if (kembar) {
+      var s0 = [B + 2, Y - 4], s1 = [sx0 + sL * 0.38, syB - 1];
+      o.push(L(s0[0], s0[1], s1[0], s1[1], '#2a2d33', 3.2));
+      for (var c = 0; c < 7; c++) { var u = 0.15 + c * 0.1, px = s0[0] + (s1[0] - s0[0]) * u, py = s0[1] + (s1[1] - s0[1]) * u; o.push(L(px - 1.8, py + 0.8, px + 1.8, py - 0.8, klasik || cruiser ? '#e5e7eb' : '#dc2626', 1)); }
+    } else {
+      o.push(L(PV[0] - 2, PV[1] - 5, sx0 + sL * 0.62, syB + 1, '#2a2d33', 3.4));
+      o.push(L(PV[0] - 3, PV[1] - 6.5, sx0 + sL * 0.62 + 1, syB + 0.4, sp.tabungShock || faired ? '#eab308' : '#dc2626', 1.4));
+    }
+    /* --- knalpot --- */
+    var hx0 = ex + ew * 0.78, hy0 = ey + eh * 0.25;
+    if (trail || pet) {
+      o.push(P(D(['M', hx0, hy0, 'C', hx0 + 2, ey + eh + 3, ex - 2, ey + eh + 2, ex - 6, ey + eh - 4, 'L', sx0 + sL * 0.5, syB + 4]), 'none', '#6b7280', 2.2));
+      var mf = D(['M', sx0 + sL * 0.55, syB + 1.5, 'L', sx0 - 2, syB - 1.5, 'L', sx0 - 3, syB + 3.5, 'L', sx0 + sL * 0.52, syB + 6.5, 'Z']);
+      o.push(P(mf, lg(0, syB - 2, 0, syB + 7, [[0, '#e5e7eb'], [0.5, '#9ca3af'], [1, '#3f3f46']]), '#27272a', 0.6));
+      o.push(P(D(['M', sx0 + sL * 0.3, syB, 'L', sx0 + sL * 0.52, syB + 1.6, 'L', sx0 + sL * 0.5, syB + 5, 'L', sx0 + sL * 0.3, syB + 4, 'Z']), '#1f2227'));
+    } else if (klasik || cruiser || bebek || ayago) {
+      var mY = Y - (cruiser ? 9 : 6);
+      o.push(P(D(['M', hx0, hy0, 'C', hx0 + 3, ey + eh + 2, ex + ew * 0.3, mY + 1, ex - 4, mY]), 'none', klasik || cruiser ? krom : '#52525b', 2.4));
+      var mf2 = D(['M', ex - 2, mY - 2.2, 'L', B - (cruiser ? 2 : 6), mY - 4.6, 'C', B - 10, mY - 4.8, B - 10, mY - 0.4, B - (cruiser ? 2 : 6), mY + 0.2, 'L', ex - 2, mY + 2.2, 'Z']);
+      o.push(P(mf2, klasik || cruiser ? lg(0, mY - 5, 0, mY + 2, [[0, '#ffffff'], [0.4, '#cbd5e1'], [1, '#475569']]) : lg(0, mY - 5, 0, mY + 2, [[0, '#4b5563'], [1, '#111827']]), '#27272a', 0.5));
+      o.push(C(B - 8.5, mY - 2.2, 1.4, '#0b0b0b'));
+    } else {
+      o.push(P(D(['M', hx0, hy0, 'C', hx0 + 3, ey + eh + 3, ex + ew * 0.5, Y - 4, ex + 2, Y - 6]), 'none', '#71717a', 2.4));
+      var my2 = faired ? Y - 13 : Y - 12;
+      var mf3 = D(['M', ex + 4, Y - 7, 'L', ex - 10, my2 - 3, 'L', ex - 16, my2 - 6.5, 'L', ex - 18, my2 - 1.5, 'L', ex - 10, my2 + 2.5, 'L', ex + 3, Y - 3, 'Z']);
+      o.push(P(mf3, lg(0, my2 - 6, 0, Y - 3, [[0, '#4b5058'], [0.5, '#1f2227'], [1, '#0b0c0e']]), '#0b0c0e', 0.5));
+      o.push(P(D(['M', ex - 17.5, my2 - 5.6, 'L', ex - 15, my2 - 4.6, 'L', ex - 16, my2 - 1.6, 'L', ex - 17.6, my2 - 2.2, 'Z']), '#d4d4d8'));
+    }
+    /* --- roda --- */
+    o = o.concat(rodaOps(B, Y, R, rot, rimCol, wire, bebek || ayago || klasik ? 'drum' : 'disc', null, trail || pet));
+    o = o.concat(rodaOps(F, Y, R, rot, rimCol, wire, 'disc', sp.caliper || (sp.usdGold ? '#d4a843' : '#b91c1c'), trail || pet));
+    /* --- gir, rantai, lengan ayun --- */
+    o.push(C(B, Y, R * 0.42, 'none', '#71717a', 1.5));
+    o.push(L(PV[0] + 4, PV[1] - 2.5, B, Y - R * 0.42, '#3f3f46', 0.9));
+    o.push(L(PV[0] + 4, PV[1] + 2.5, B, Y + R * 0.42, '#3f3f46', 0.9));
+    var swA = D(['M', PV[0] + 1, PV[1] - 3, 'L', B + 1, Y - 2.6, 'L', B + 1, Y + 2.4, 'L', PV[0] + 1, PV[1] + 3.2, 'Z']);
+    o.push(P(swA, lg(0, PV[1] - 3, 0, PV[1] + 3, faired || naked ? [[0, '#d4d4d8'], [1, '#52525b']] : [[0, '#52525b'], [1, '#111317']]), '#111317', 0.5));
+    o.push(C(PV[0] + 1, PV[1], 1.6, '#27272a', '#71717a', 0.4));
+    if (bebek || ayago) o.push(P(D(['M', PV[0] + 6, PV[1] - 4.5, 'L', B + 6, Y - 6, 'L', B + 6, Y - 1.5, 'L', PV[0] + 6, PV[1] + 0.5, 'Z']), '#1f2227', '#0b0c0e', 0.4));
+    /* --- rangka --- */
+    var rgk = sp.trellis || (trail ? '#d4d4d8' : klasik || cruiser ? '#111317' : '#2a2d33');
+    if (!bebek) {
+      o.push(L(PV[0], PV[1] - 5, fx - 4, fy + 6, rgk, 2.4));
+      o.push(L(ex + ew * 0.9, ey + 1, fx - 3, fy + 9, rgk, 2));
+      o.push(L(PV[0], PV[1] - 5, sx0 + 4, syB - 1, rgk, 1.6));
+    } else {
+      o.push(P(D(['M', PV[0], PV[1] - 4, 'C', ex + 10, ey - 4, fx - 10, fy + 14, fx - 3, fy + 7]), 'none', '#2a2d33', 3));
+    }
+    /* --- mesin: blok engkol + silinder (sirip / berpendingin cairan) --- */
+    var bl = D(['M', ex, ey + eh * 0.42, 'C', ex, ey + eh * 0.12, ex + ew * 0.18, ey + eh * 0.02, ex + ew * 0.4, ey + eh * 0.05, 'L', ex + ew * 0.86, ey + eh * 0.22, 'C', ex + ew * 1.02, ey + eh * 0.38, ex + ew, ey + eh * 0.8, ex + ew * 0.8, ey + eh, 'L', ex + ew * 0.2, ey + eh, 'C', ex + ew * 0.04, ey + eh, ex, ey + eh * 0.75, ex, ey + eh * 0.42, 'Z']);
+    o.push(P(bl, mesinGelap, '#18181b', 0.6)); clips.push(bl);
+    o.push(C(ex + ew * 0.28, ey + eh * 0.6, eh * 0.26, lg(ex, ey + eh * 0.3, ex + ew * 0.4, ey + eh, [[0, '#f4f4f5'], [1, '#71717a']]), '#3f3f46', 0.5));
+    o.push(C(ex + ew * 0.28, ey + eh * 0.6, eh * 0.1, '#3f3f46'));
+    if (bebek || ayago) {
+      var cy0 = ey + eh * 0.15;
+      var cyl = D(['M', ex + ew * 0.5, cy0, 'L', ex + ew * 1.25, cy0 + 1, 'L', ex + ew * 1.25, cy0 + eh * 0.55, 'L', ex + ew * 0.55, cy0 + eh * 0.6, 'Z']);
+      o.push(P(cyl, abuMesin, '#27272a', 0.5));
+      for (var fn = 0; fn < 4; fn++) o.push(L(ex + ew * (0.7 + fn * 0.14), cy0 + 1, ex + ew * (0.7 + fn * 0.14), cy0 + eh * 0.56, '#52525b', 0.6));
+    } else if (cruiser) {
+      [[0.2, -0.5], [0.62, 0.45]].forEach(function (cc) {
+        var bx = ex + ew * cc[0], ang = cc[1];
+        var cyl2 = D(['M', bx, ey + 2, 'L', bx + 9, ey + 2, 'L', bx + 9 + ang * 10, ey - 12, 'L', bx + ang * 10, ey - 12, 'Z']);
+        o.push(P(cyl2, abuMesin, '#27272a', 0.5));
+        for (var fz = 0; fz < 5; fz++) o.push(L(bx + ang * (2 + fz * 2) - 1, ey - 1 - fz * 2.2, bx + 10 + ang * (2 + fz * 2), ey - 1 - fz * 2.2, '#52525b', 0.6));
+      });
+    } else {
+      var tilt = faired || naked ? 5 : 3;
+      var cyl3 = D(['M', ex + ew * 0.44, ey + 2, 'L', ex + ew * 0.88, ey + eh * 0.24, 'L', ex + ew * 0.88 + tilt, ey - eh * 0.32, 'L', ex + ew * 0.44 + tilt, ey - eh * 0.42, 'Z']);
+      o.push(P(cyl3, cair ? lg(0, ey - eh * 0.4, 0, ey + 2, [[0, '#6b7280'], [1, '#1f2227']]) : abuMesin, '#27272a', 0.5));
+      if (!cair) for (var fq = 0; fq < 5; fq++) { var yy = ey + 1 - fq * eh * 0.09; o.push(L(ex + ew * 0.42 + fq * tilt * 0.18, yy, ex + ew * 0.92 + fq * tilt * 0.18, yy + 1.2, '#d4d4d8', 0.7)); }
+      else {
+        var rx = ex + ew * 0.95 + tilt;
+        var rad = D(['M', rx, ey - eh * 0.6, 'L', rx + 4, ey - eh * 0.55, 'L', rx + 2.5, ey + eh * 0.5, 'L', rx - 1.5, ey + eh * 0.45, 'Z']);
+        o.push(P(rad, '#111317', '#3f434a', 0.5));
+        for (var rk = 0; rk < 5; rk++) o.push(L(rx + 0.2 - rk * 0.25, ey - eh * 0.5 + rk * eh * 0.22, rx + 3.2 - rk * 0.25, ey - eh * 0.46 + rk * eh * 0.22, '#3f434a', 0.4));
+      }
+    }
+    /* tuas gigi + footstep pengendara & boncenger */
+    o.push(L(ex + ew * 0.45, ey + eh * 0.85, ex + ew * 0.75, ey + eh * 0.95, '#3f3f46', 1));
+    o.push(P(D(['M', ex + ew * 0.18, ey + eh * 0.72, 'L', ex + ew * 0.44, ey + eh * 0.78, 'L', ex + ew * 0.42, ey + eh * 0.92, 'L', ex + ew * 0.16, ey + eh * 0.86, 'Z']), '#1f2227', '#0b0c0e', 0.3));
+    o.push(L(sx0 + sL * 0.45, syB + 6, sx0 + sL * 0.6, syB + 6.5, '#2a2d33', 1.6));
+
+    /* --- buritan (tail) & spakbor belakang --- */
+    var tail;
+    if (klasik || cruiser) {
+      var fd = D(['M', B + R * 0.55, Y - R * 1.05, 'C', B + R * 0.1, Y - R * 1.35, B - R * 0.9, Y - R * 1.2, B - R * 1.15, Y - R * 0.4, 'L', B - R * 0.9, Y - R * 0.35, 'C', B - R * 0.7, Y - R * 0.95, B, Y - R * 1.12, B + R * 0.45, Y - R * 0.88, 'Z']);
+      tutupOps(sp, fd, w, o); clips.push(fd);
+      o.push(L(B - R * 0.2, Y - R * 1.12, B - R * 0.5, Y - R * 0.5, '#d4d4d8', 1.2));
+      tail = D(['M', sx0 - 2, syB - 1, 'L', sx0 + sL * 0.6, syB, 'L', sx0 + sL * 0.55, syB + 5, 'L', sx0 + 2, syB + 4, 'Z']);
+      o.push(P(tail, '#1f2227', '#0b0c0e', 0.4));
+      o.push(P(D(['M', sx0 + sL * 0.15, syB + 1, 'L', sx0 + sL * 0.42, syB + 1.6, 'L', sx0 + sL * 0.4, syB + 7, 'L', sx0 + sL * 0.14, syB + 6.5, 'Z']), cat(w), '#2a1d1b', 0.6));
+    } else {
+      o.push(P(D(['M', B - R * 0.85, Y - R * 0.55, 'C', B - R * 0.55, Y - R * 1.15, B + R * 0.35, Y - R * 1.2, B + R * 0.75, Y - R * 0.95, 'L', B + R * 0.55, Y - R * 0.8, 'C', B + R * 0.2, Y - R * 1.02, B - R * 0.45, Y - R * 0.98, B - R * 0.65, Y - R * 0.45, 'Z']), '#14161a'));
+      tail = trail || pet
+        ? D(['M', tx - 1, tY + 1, 'L', sx1 - 4, syB - 2, 'L', sx1 - 2, syB + 5, 'C', sx0 + sL * 0.6, syB + 6, sx0 + 6, syB + 4, tx + 2, tY + 5, 'Z'])
+        : D(['M', tx - 2, tY - 0.5, 'C', sx0 + 4, syT + 1, sx0 + sL * 0.5, syB - 2, sx1 + 1, syB - 0.5, 'L', sx1 + 2, syB + 4, 'C', sx0 + sL * 0.6, syB + 5, sx0 + 8, syB + 4, tx + 2, tY + 4.5, 'Z']);
+      tutupOps(sp, tail, w, o); clips.push(tail);
+      o.push({ k: 'g', clip: tail, ops: [P(D(['M', tx - 4, tY + 3.2, 'C', sx0 + 6, syB + 1.6, sx0 + sL * 0.6, syB + 2.2, sx1 + 4, syB + 2.4, 'L', sx1 + 4, syB + 9, 'L', tx - 4, syB + 9, 'Z']), gelapW)] });
+      if (sp.livery) o.push(P(D(['M', tx + 2, tY + 1.4, 'C', sx0 + 8, syB - 1.6, sx0 + sL * 0.5, syB - 0.4, sx1 - 2, syB + 0.6]), 'none', sp.livery, 1.4, 0.95));
+      if (trail || pet) o.push(P(D(['M', sx0 + sL * 0.2, syB + 1, 'L', sx0 + sL * 0.48, syB + 1.6, 'L', sx0 + sL * 0.44, syB + 9, 'L', sx0 + sL * 0.24, syB + 8, 'Z']), '#f8fafc', '#94a3b8', 0.4));
+    }
+    /* --- jok berjahit --- */
+    var sCol = sp.seatCol || '#1c1c1e';
+    var jok = faired
+      ? D(['M', sx0 - 1, syT + 0.5, 'C', sx0 + 4, syT - 1, sx0 + sL * 0.32, syT + 0.4, sx0 + sL * 0.38, syT + 2.2, 'L', sx0 + sL * 0.46, syT + 3.4, 'C', sx0 + sL * 0.7, syT + 4.6, sx1 - 4, syT + 5.6, sx1 + 1, syT + 6.2, 'L', sx1, syB + 0.4, 'C', sx0 + sL * 0.5, syB - 1, sx0 + 6, syT + 5, sx0 - 1, syT + 3.4, 'Z'])
+      : cruiser
+        ? D(['M', sx0, syT + 3, 'C', sx0 + 2, syT - 1, sx0 + sL * 0.4, syT - 0.5, sx0 + sL * 0.55, syT + 2, 'C', sx0 + sL * 0.7, syT + 3.5, sx1 - 2, syT + 1, sx1 + 1, syT + 4, 'L', sx1, syB, 'L', sx0 + 2, syB - 0.6, 'Z'])
+        : D(['M', sx0 - 2, syT + 2.2, 'C', sx0, syT - 0.4, sx0 + sL * 0.35, syT - 0.2, sx0 + sL * 0.5, syT + 0.8, 'C', sx0 + sL * 0.7, syT + 1.8, sx1 - 4, syT + 2, sx1 + 1, syT + 3.6, 'L', sx1, syB - 0.6, 'C', sx0 + sL * 0.5, syB - 2, sx0 + 4, syB - 2.6, sx0 - 2, syB - 3.2, 'Z']);
+    o.push(P(jok, lg(0, syT - 1, 0, syB, [[0, geserHex(sCol, 55)], [0.35, geserHex(sCol, 18)], [0.7, sCol], [1, geserHex(sCol, -30)]]), '#070708', 0.7));
+    o.push({ k: 'g', clip: jok, ops: [P(D(['M', sx0 - 1, syT + 1.4, 'C', sx0 + 2, syT, sx0 + sL * 0.35, syT + 0.6, sx0 + sL * 0.5, syT + 1.8, 'C', sx0 + sL * 0.7, syT + 2.8, sx1 - 4, syT + 3, sx1 + 1, syT + 4.6]), 'none', 'rgba(255,255,255,0.28)', 0.6)] });
+    if (klasik) o.push(P(D(['M', sx0 + 2, syB - 1.2, 'C', sx0 + sL * 0.4, syB - 0.6, sx1 - 6, syB - 0.6, sx1 - 1, syB - 1.4]), 'none', 'rgba(255,255,255,0.35)', 0.4));
+
+    /* --- bebek & ayago: sayap depan + bodi tengah; lainnya: tangki berlekuk --- */
+    if (bebek || ayago) {
+      var bd2 = bebek
+        ? D(['M', sx1 - 2, syB - 1, 'C', sx1 + 6, syB + 2, ex + ew * 0.5, ey - 3, ex + ew, ey - 4, 'C', fx - 16, ey - 6, fx - 10, fy + 10, fx - 4, fy + 2,
+            'C', fx + 4, fy, F + 1, Y - 31, F + 3, Y - 26, 'C', F + 3, Y - 21, F - 1, Y - 18, F - 6, Y - 16, 'C', F - 12, Y - 14, ex + ew + 6, Y - 9, ex + ew - 2, Y - 8,
+            'C', ex + ew * 0.5, ey + 2, sx1 + 8, syB + 7, sx1 - 2, syB + 5, 'Z'])
+        : D(['M', sx1 - 3, syB - 1, 'C', sx1 + 4, syT - 1, fx - 16, fy + 1, fx - 4, fy + 1, 'C', fx + 4, fy, F + 1, Y - 31, F + 3, Y - 26,
+            'C', F + 3, Y - 21, F - 1, Y - 18, F - 6, Y - 16, 'C', F - 12, Y - 14, ex + ew + 6, Y - 10, ex + ew - 2, Y - 9,
+            'C', ex + ew * 0.5, ey + 1, sx1 + 8, syB + 7, sx1 - 2, syB + 5, 'Z']);
+      tutupOps(sp, bd2, w, o); clips.push(bd2);
+      o.push({ k: 'g', clip: bd2, ops: [
+        P(D(['M', sx1 - 4, syB + 3, 'C', ex + ew * 0.5, ey + 0.5, ex + ew + 4, Y - 12, F - 6, Y - 17, 'C', F, Y - 19, F + 4, Y - 21, F + 8, Y - 22, 'L', F + 8, Y, 'L', sx1 - 4, Y, 'Z']), gelapW),
+        P(D(['M', F - 16, fy + 8, 'L', F - 12, fy + 6, 'L', F - 14, Y - 16, 'L', F - 18, Y - 15, 'Z']), 'rgba(0,0,0,0.28)')
+      ] });
+      o.push(P(D(['M', fx - 2, fy + 4.5, 'C', fx + 5, fy + 3, F, Y - 30, F + 2, Y - 26.5]), 'none', 'rgba(255,255,255,0.5)', 0.8));
+      if (sp.livery) o.push(P(D(['M', sx1 + 1, syB + 1.5, 'C', ex + ew * 0.4, ey - 1.5, ex + ew + 2, ey - 3, fx - 12, fy + 12, 'L', fx - 10, fy + 14, 'C', ex + ew + 2, ey - 1, ex + ew * 0.4, ey + 0.5, sx1 + 1, syB + 3.5, 'Z']), sp.livery, 'none', 0, 0.95));
+      if (ayago) o.push(C(sx1 + (fx - sx1) * 0.4, syT + 1, 1.3, '#27272a', '#a1a1aa', 0.4));
+    } else {
+      var tTop = Math.min(syT - (faired ? 2 : 3), fy + (klasik || cruiser ? 2 : 4));
+      var tank = D(['M', sx1 - 4, syT + 3, 'C', sx1 - 1, tTop + 2, sx1 + 6, tTop, sx1 + (fx - sx1) * 0.45, tTop - 0.4, 'C', fx - 10, tTop, fx - 4, fy + 2, fx - 3, fy + 6, 'L', fx - 8, fy + 13, 'C', sx1 + (fx - sx1) * 0.6, fy + 15, sx1 + 6, syB + 3, sx1 - 2, syB + 1, 'Z']);
+      if (klasik || cruiser) tank = D(['M', sx1 - 3, syT + 3, 'C', sx1, tTop + 1, sx1 + 8, tTop - 1, sx1 + (fx - sx1) * 0.5, tTop - 1, 'C', fx - 6, tTop, fx - 3, fy + 4, fx - 5, fy + 9, 'C', fx - 12, fy + 13, sx1 + 8, syB + 2, sx1 - 2, syB, 'Z']);
+      tutupOps(sp, tank, w, o); clips.push(tank);
+      o.push(P(D(['M', sx1 + 2, tTop + 2.4, 'C', sx1 + 10, tTop + 0.8, fx - 12, tTop + 1, fx - 6, fy + 4]), 'none', 'rgba(255,255,255,0.6)', 0.8));
+      if (klasik || cruiser) {
+        o.push(P(D(['M', sx1 + (fx - sx1) * 0.32, tTop + 5, 'C', sx1 + (fx - sx1) * 0.45, tTop + 3.4, sx1 + (fx - sx1) * 0.62, tTop + 3.6, sx1 + (fx - sx1) * 0.7, tTop + 5.4, 'C', sx1 + (fx - sx1) * 0.6, tTop + 8.4, sx1 + (fx - sx1) * 0.42, tTop + 8.4, sx1 + (fx - sx1) * 0.32, tTop + 5, 'Z']), lg(0, tTop + 3, 0, tTop + 9, [[0, '#ffffff'], [1, '#94a3b8']]), '#475569', 0.4));
+      } else {
+        o.push({ k: 'g', clip: tank, ops: [P(D(['M', sx1 - 4, fy + 9, 'C', sx1 + 14, fy + 6, fx - 16, fy + 7, fx, fy + 6, 'L', fx, fy + 20, 'L', sx1 - 4, fy + 20, 'Z']), gelapW)] });
+        if (sp.livery) o.push(P(D(['M', sx1 + 3, tTop + 5, 'C', sx1 + 12, tTop + 3.5, fx - 14, tTop + 4, fx - 7, fy + 6.5]), 'none', sp.livery, 1.8, 0.95));
+        o.push(C(fx - 13, tTop + 1.2, 1.4, '#27272a', '#a1a1aa', 0.4));
+      }
+      /* sayap radiator (naked/trail/petualang) */
+      if (naked || trail || pet) {
+        var shr = D(['M', fx - 6, fy + 6, 'L', fx - 1, fy + 10, 'L', ex + ew + 6, ey + 4, 'L', ex + ew - 2, ey - 2, 'L', fx - 12, fy + 12, 'Z']);
+        tutupOps(sp, shr, w, o); clips.push(shr);
+        o.push(P(D(['M', fx - 7, fy + 9.5, 'L', ex + ew + 2, ey + 1.6]), 'none', sp.livery || 'rgba(0,0,0,0.45)', 1.2));
+      }
+    }
+    /* --- fairing penuh (sport / superbike) --- */
+    if (faired) {
+      var nzx = F + (a === 'superbike' ? 11 : 8), nzy = Y - 27;
+      var fr = D(['M', fx - 1, fy + 1.5, 'C', fx + 6, fy + 0.5, nzx - 4, nzy - 3, nzx, nzy, 'C', nzx - 0.5, nzy + 6, F - 1, Y - 16, F - 5, Y - 12.5,
+        'C', F - 12, Y - 9, ex + ew * 0.95, Y - 6, ex + ew * 0.55, Y - 5.5, 'L', ex + ew * 0.3, ey + eh * 0.45, 'C', ex + ew * 0.5, ey + 1, fx - 14, fy + 15, fx - 8, fy + 12, 'Z']);
+      tutupOps(sp, fr, w, o); clips.push(fr);
+      o.push({ k: 'g', clip: fr, ops: [
+        P(D(['M', ex + ew * 0.2, Y - 10.5, 'C', ex + ew, Y - 12.5, F - 8, Y - 16, nzx + 4, nzy + 6, 'L', nzx + 4, Y, 'L', ex, Y, 'Z']), gelapW),
+        P(D(['M', ex + ew * 0.3, ey + eh * 0.45, 'C', ex + ew * 0.55, ey + 2, fx - 16, fy + 16, fx - 9, fy + 12.5, 'L', fx - 7, fy + 14.5, 'C', fx - 15, fy + 18, ex + ew * 0.62, ey + 4, ex + ew * 0.42, ey + eh * 0.6, 'Z']), 'rgba(0,0,0,0.35)')
+      ] });
+      for (var sl = 0; sl < 3; sl++) o.push(L(ex + ew * (0.82 + sl * 0.12), ey + eh * 0.05 + sl * 0.4, ex + ew * (1.02 + sl * 0.12), ey - eh * 0.18 + sl * 0.4, '#0b0c0e', 0.9));
+      o.push(P(D(['M', fx + 1, fy + 3.5, 'C', fx + 8, fy + 2.5, nzx - 6, nzy - 1, nzx - 1, nzy + 0.4]), 'none', 'rgba(255,255,255,0.55)', 0.8));
+      if (sp.livery) o.push(P(D(['M', ex + ew * 0.45, Y - 10, 'C', ex + ew * 1.2, Y - 13.5, F - 8, Y - 18.5, nzx - 2, nzy + 3]), 'none', sp.livery, 1.8, 0.95));
+      if (sp.livery2) o.push(P(D(['M', ex + ew * 0.5, Y - 8, 'C', ex + ew * 1.2, Y - 11.5, F - 8, Y - 16.5, nzx - 3, nzy + 5.5]), 'none', sp.livery2, 1.2, 0.95));
+      if (sp.winglet) o.push(P(D(['M', F - 6, Y - 22, 'L', F + 4, Y - 24, 'L', F + 3, Y - 21.5, 'L', F - 6, Y - 20, 'Z']), '#0b0c0e'));
+      o.push(P(D(['M', fx, fy + 0.5, 'C', fx + 2, fy - 6, fx + 6, fy - 9, fx + 10, fy - 10, 'L', nzx - 4, nzy - 3, 'C', fx + 8, fy - 2, fx + 4, fy + 1, fx, fy + 0.5, 'Z']), lg(0, fy - 10, 0, fy + 1, [[0, 'rgba(203,213,225,0.6)'], [1, 'rgba(15,23,42,0.85)']]), '#475569', 0.5));
+      o.push(P(D(['M', nzx - 7, nzy + 1.6, 'L', nzx - 0.5, nzy + 0.6, 'L', nzx - 1, nzy + 2.4, 'L', nzx - 7.5, nzy + 3.2, 'Z']), '#e0f2fe', '#0f172a', 0.4));
+      o.push(L(nzx - 9, nzy + 4.6, nzx - 2, nzy + 3.4, '#f0f9ff', 0.7));
+    }
+    /* --- garpu depan --- */
+    o.push(L(F, Y, fx, fy, '#1a1c21', 4.6));
+    var ku = sp.usdGold ? 0.55 : 0.42, kx = F + (fx - F) * ku, ky = Y + (fy - Y) * ku;
+    if (sp.usdGold) o.push(L(F + (fx - F) * 0.08, Y + (fy - Y) * 0.08, kx, ky, lg(fx - 3, 0, fx + 3, 0, [[0, '#fef3c7'], [0.5, '#e8b84a'], [1, '#a16207']]), 3.2));
+    else o.push(L(kx, ky, fx + 0.4, fy + 1, lg(fx - 3, 0, fx + 3, 0, [[0, KROM[2]], [0.45, KROM[0]], [1, KROM[2]]]), 2.3));
+    /* --- spakbor depan --- */
+    if (trail || pet) {
+      var fbH = D(['M', fx + 1, fy + 12, 'C', fx + 8, fy + 9, F + 10, Y - 31, F + 18, Y - 28, 'L', F + 16, Y - 26, 'C', F + 8, Y - 28, fx + 8, fy + 14, fx + 2, fy + 16, 'Z']);
+      tutupOps(sp, fbH, pet ? geserHex(w, -40) : '#f8fafc', o); clips.push(fbH);
+    } else {
+      var spD = D(['M', F - R * 0.85, Y - R * 0.62, 'C', F - R * 0.5, Y - R * 1.18, F + R * 0.6, Y - R * 1.2, F + R * 1.02, Y - R * 0.7, 'L', F + R * 0.84, Y - R * 0.6, 'C', F + R * 0.42, Y - R * 1.0, F - R * 0.4, Y - R * 1.0, F - R * 0.66, Y - R * 0.52, 'Z']);
+      tutupOps(sp, spD, klasik || cruiser ? w : w, o); clips.push(spD);
+    }
+    /* --- lampu depan & kokpit --- */
+    if (klasik || cruiser || (sp.roundHead && !faired)) {
+      var rh = sp.roundHead || [fx + 6, fy + 5, 5.5];
+      o.push(L(fx - 2, fy + 4, rh[0] - 2, rh[1], '#27272a', 1.4));
+      o.push(C(rh[0], rh[1], rh[2] + 1.6, lg(0, rh[1] - 6, 0, rh[1] + 6, [[0, '#ffffff'], [0.5, '#cbd5e1'], [1, '#475569']]), '#334155', 0.5));
+      o.push(C(rh[0] + 0.6, rh[1], rh[2], rg(rh[0] + 1.6, rh[1] - 1, rh[2], [[0, '#ffffff'], [0.55, '#fef9c3'], [1, '#d6b44a']])));
+      o.push(C(rh[0] - 3.5, rh[1] + 6.5, 1.3, '#f59e0b', '#7c2d12', 0.3));
+    } else if (bebek || ayago) {
+      var hc2 = D(['M', fx - 11, fy - 1, 'C', fx - 9, fy - 7, fx - 1, fy - 9, fx + 6, fy - 7, 'L', fx + 8.5, fy - 2.5, 'C', fx + 7, fy + 1.5, fx - 5, fy + 2.5, fx - 11, fy + 1.5, 'Z']);
+      tutupOps(sp, hc2, w, o); clips.push(hc2);
+      o.push(P(D(['M', fx + 1.5, fy - 6.4, 'L', fx + 7.6, fy - 4.4, 'L', fx + 7.8, fy - 2.2, 'L', fx + 1.2, fy - 3.2, 'Z']), lg(0, fy - 6, 0, fy - 2, [[0, '#ffffff'], [1, '#bae6fd']]), '#0f172a', 0.4));
+      o.push(P(D(['M', fx - 8, fy - 4.6, 'L', fx - 2.5, fy - 7, 'L', fx - 1.6, fy - 5, 'L', fx - 7, fy - 2.6, 'Z']), '#0b1220', '#475569', 0.4));
+      o.push(P(D(['M', F - 1, Y - 24, 'L', F + 2.6, Y - 23.2, 'L', F + 2.2, Y - 21.4, 'L', F - 1.4, Y - 22, 'Z']), '#f59e0b', '#7c2d12', 0.3));
+    } else if (naked) {
+      var hx = fx + 4, hy = fy + 4;
+      o.push(P(D(['M', hx - 4, hy - 5, 'L', hx + 6, hy - 2, 'L', hx + 7, hy + 4, 'L', hx + 1, hy + 7, 'L', hx - 4, hy + 4, 'Z']), lg(0, hy - 5, 0, hy + 7, [[0, '#2a2d33'], [1, '#0b0c0e']]), '#0b0c0e', 0.5));
+      o.push(P(D(['M', hx + 1, hy - 1.6, 'L', hx + 6.2, hy, 'L', hx + 6, hy + 2.8, 'L', hx + 1.4, hy + 3.4, 'Z']), lg(0, hy - 2, 0, hy + 3.4, [[0, '#ffffff'], [1, '#bae6fd']]), '#0f172a', 0.4));
+      o.push(L(hx - 2.6, hy + 4.4, hx + 3.6, hy + 5.6, '#e0f2fe', 0.7));
+      if (naked) o.push(P(D(['M', hx - 4, hy - 5, 'L', hx - 1, hy - 11, 'L', hx + 2, hy - 10, 'L', hx + 3, hy - 3, 'Z']), 'rgba(30,41,59,0.75)', '#475569', 0.4));
+      o.push(P(D(['M', hx - 6, hy + 2, 'L', hx - 3.4, hy + 2.4, 'L', hx - 3.6, hy + 4, 'L', hx - 6.2, hy + 3.6, 'Z']), '#f59e0b', '#7c2d12', 0.3));
+    } else if (trail || pet) {
+      var mx0 = fx + 3, my0 = fy + 1;
+      o.push(P(D(['M', mx0 - 3, my0 - 8, 'L', mx0 + 5, my0 - 4, 'L', mx0 + 6, my0 + 7, 'L', mx0 - 1, my0 + 10, 'L', mx0 - 4, my0 + 3, 'Z']), cat(pet ? w : '#f8fafc'), '#2a1d1b', 0.6));
+      o.push(P(D(['M', mx0 + 1, my0 - 1, 'L', mx0 + 5, my0 + 0.6, 'L', mx0 + 5, my0 + 4, 'L', mx0 + 1.4, my0 + 5, 'Z']), lg(0, my0, 0, my0 + 5, [[0, '#ffffff'], [1, '#bae6fd']]), '#0f172a', 0.4));
+      if (pet) o.push(P(D(['M', mx0 - 3, my0 - 8, 'C', mx0 - 4, my0 - 14, mx0 - 7, my0 - 20, mx0 - 10, my0 - 23, 'L', mx0 - 12, my0 - 22, 'C', mx0 - 9, my0 - 16, mx0 - 7, my0 - 10, mx0 - 6, my0 - 5, 'Z']), lg(0, my0 - 23, 0, my0 - 5, [[0, 'rgba(203,213,225,0.55)'], [1, 'rgba(15,23,42,0.85)']]), '#475569', 0.5));
+    }
+    /* setang + spion + panel instrumen */
+    var gripY = faired ? fy + 1 : trail || pet ? fy - 6 : cruiser ? fy - 5 : fy - 3;
+    o.push(L(fx, fy, fx - 9, gripY - 1, '#111317', 2.2));
+    o.push(L(fx - 7, gripY - 0.6, fx - 11, gripY - 1.4, '#3a3d44', 2.8));
+    if (!faired) o.push(P(D(['M', fx - 4, fy - 2, 'L', fx + 2, fy - 3.4, 'L', fx + 2.6, fy - 0.6, 'L', fx - 3.4, fy + 0.6, 'Z']), '#0b1220', '#475569', 0.4));
+    if (trail || pet) o.push(P(D(['M', fx - 13, gripY - 2, 'C', fx - 15, gripY - 5, fx - 13, gripY - 7, fx - 10, gripY - 6.6, 'L', fx - 9.5, gripY - 2.6, 'Z']), '#1f2227', '#0b0c0e', 0.4));
+    var mxr = fx - 6, myr = gripY - 9;
+    o.push(L(fx - 5, gripY - 1, mxr, myr + 2, '#16181c', 0.9));
+    if (klasik || cruiser) { o.push(C(mxr, myr, 2.8, lg(0, myr - 3, 0, myr + 3, [[0, '#ffffff'], [1, '#64748b']]), '#334155', 0.5)); }
+    else {
+      o.push(P(D(['M', mxr - 4.5, myr - 1, 'C', mxr - 4, myr - 4, mxr + 2.5, myr - 4.5, mxr + 3, myr - 1.6, 'C', mxr + 3.2, myr + 0.8, mxr - 1, myr + 2.4, mxr - 3.6, myr + 1.6, 'Z']), '#15171b', '#3f434a', 0.4));
+      o.push(P(D(['M', mxr - 3.4, myr - 0.6, 'C', mxr - 3, myr - 2.8, mxr + 1.6, myr - 3.2, mxr + 2, myr - 1.6]), 'none', 'rgba(148,163,184,0.8)', 0.6));
+    }
+    /* --- lampu belakang LED + hugger + plat nomor --- */
+    o.push(P(D(['M', tx - 2, tY + 0.4, 'L', tx + 5, tY - 0.4, 'L', tx + 5.4, tY + 2, 'L', tx - 1.4, tY + 3.2, 'Z']), lg(0, tY - 1, 0, tY + 3.4, [[0, '#fca5a5'], [0.45, '#ef4444'], [1, '#7f1d1d']]), '#450a0a', 0.4));
+    o.push(L(tx - 0.6, tY + 1.5, tx + 4.6, tY + 0.7, '#fee2e2', 0.6));
+    var hgX = klasik || cruiser ? B - R * 1.1 : tx + 4, hgY = klasik || cruiser ? Y - R * 0.5 : tY + 4;
+    if (!(klasik || cruiser)) o.push(P(D(['M', hgX + 2, hgY, 'L', hgX - 4, hgY + 2, 'L', hgX - 8, hgY + 10, 'L', hgX - 5.5, hgY + 11, 'L', hgX - 2, hgY + 4.5, 'L', hgX + 4, hgY + 3, 'Z']), '#15171b', '#0b0c0e', 0.4));
+    var plX = klasik || cruiser ? hgX - 3 : hgX - 12, plY = klasik || cruiser ? hgY - 1 : hgY + 5.5;
+    o.push(P(D(['M', plX, plY, 'L', plX + 7, plY + 1.1, 'L', plX + 6, plY + 7, 'L', plX - 1, plY + 5.9, 'Z']), '#0b0c0e', '#e5e7eb', 0.6));
+    o.push(L(plX + 1, plY + 3.1, plX + 5.5, plY + 3.8, 'rgba(229,231,235,0.7)', 0.6));
+    o.push(P(D(['M', hgX - 1, hgY + 0.6, 'L', hgX - 4.5, hgY + 0.4, 'L', hgX - 4.8, hgY + 2, 'L', hgX - 1.4, hgY + 2.2, 'Z']), '#f59e0b', '#7c2d12', 0.3));
+    o._mudClips = clips;
+    return o;
+  }
+
   function rakitMotor(sp, w, rot) {
     var B = sp.wb, F = sp.wf, Y = sp.wy, R = sp.wr, o = [], clips = [], fam = KELUARGA[sp.a] || 'sport';
     var ev = !!sp.ev, rimCol = sp.rimCol || '#a1a1aa', gelapBodi = geserHex(w, -70);
@@ -650,6 +914,7 @@
     var tanpaCvt = sp.a === 'vespa' || sp.a === 'vespa946';
 
     if ((fam === 'step' || fam === 'maxi') && !bulat) return rakitMatik(sp, w, rot);
+    if (fam !== 'step' && fam !== 'maxi') return rakitLaki(sp, w, rot);
     if (fam === 'step' || fam === 'maxi') {
       var mx = fam === 'maxi';
       /* shock belakang (di balik bodi) */
@@ -710,8 +975,9 @@
       o.push(L(F - 15, Y - 43, F - 23, Y - 45, '#18181b', 2.4));
       o.push(L(F - 18, Y - 43.5, F - 23, Y - 45, '#3f3f46', 1.2));
       o.push(P(sp.headCap ? sp.headCap : D(['M', F - 18, Y - 41, 'C', F - 16, Y - 47, F - 4, Y - 48, F - 1, Y - 43, 'L', F - 2, Y - 37, 'L', F - 16, Y - 37, 'Z']), cat(w), '#2a1d1b', 0.9));
-      o.push(L(F - 4, Y - 46, F - 1, Y - 52, '#27272a', 0.9));
-      o.push(P(D(['M', F - 4, Y - 52, 'C', F - 3, Y - 55, F + 4, Y - 55, F + 4, Y - 52, 'C', F + 3, Y - 50, F - 3, Y - 50, F - 4, Y - 52, 'Z']), '#111827', '#475569', 0.5));
+      o.push(L(F - 14, Y - 45, F - 17, Y - 53, '#9ca3af', 0.9));
+      o.push(C(F - 17.5, Y - 54.5, 3, lg(0, Y - 58, 0, Y - 51, [[0, '#ffffff'], [1, '#64748b']]), '#334155', 0.5));
+      o.push(C(F - 17.5, Y - 54.5, 1.9, 'rgba(148,163,184,0.6)'));
       /* jok berjahit */
       var seat = sp.seat;
       if (seat) {
@@ -722,6 +988,19 @@
       if (sp.tail && !sp.tailStyle) o.push({ k: 'r', x: sp.tail[0], y: sp.tail[1], w: sp.tail[2], h: sp.tail[3], f: '#ef4444' });
       /* visor */
       if (sp.visor) o.push(P(sp.visor, lg(0, 8, 0, 30, [[0, 'rgba(148,163,184,0.85)'], [1, 'rgba(15,23,42,0.78)']]), '#64748b', 0.7));
+      /* P499: detail retro — rak krom, lampu belakang kapsul, hugger + plat, sein, kisi sayap depan, karet dek, list krom */
+      if (bulat) {
+        var tq = sp.tail || [B - 17, Y - 20, 5, 6], txq = tq[0], tyq = tq[1];
+        o.push(P(D(['M', B + 6, Y - 29.5, 'L', txq + 1, tyq - 3.5, 'L', txq - 1, tyq - 1.5]), 'none', '#d4d4d8', 1.4));
+        o.push(L(B + 2, Y - 30, B + 2, Y - 27, '#d4d4d8', 1));
+        o.push(P(D(['M', txq + 3, tyq + 4, 'L', txq - 3, tyq + 5.5, 'L', txq - 7, tyq + 13, 'L', txq - 4.5, tyq + 14, 'L', txq - 1, tyq + 8, 'L', txq + 5, tyq + 7, 'Z']), '#15171b'));
+        o.push(P(D(['M', txq - 11, tyq + 9, 'L', txq - 4, tyq + 10, 'L', txq - 5, tyq + 16, 'L', txq - 12, tyq + 15, 'Z']), '#0b0c0e', '#e5e7eb', 0.6));
+        o.push(C(txq + 1, tyq + 5, 1.2, '#f59e0b', '#7c2d12', 0.3));
+        for (var kk = 0; kk < 3; kk++) o.push(L(F - 5 + kk * 2.2, Y - 26 + kk * 0.4, F - 3.6 + kk * 2.2, Y - 21 + kk * 0.4, 'rgba(0,0,0,0.45)', 0.8));
+        o.push(C(F + 3, Y - 26, 1.3, '#f59e0b', '#7c2d12', 0.3));
+        for (var mm = 0; mm < 5; mm++) { var dx = B + 36 + mm * ((F - B - 52) / 5); o.push(L(dx, Y - 8.6, dx + 3, Y - 8.6, '#52525b', 0.6)); }
+        if (!sp.chromeLis) o.push(P(D(['M', tB + 3, Y - 13, 'C', B + 6, Y - 14, B + 20, Y - 12, B + 30, Y - 9]), 'none', '#e2e8f0', 1));
+      }
       /* aksen panel depan */
       if (sp.aksen) sp.aksenPath = D(['M', F - 10, Y - 33, 'L', F - 7, Y - 35, 'L', F - 1, Y - 22, 'L', F - 5, Y - 19, 'Z']);
     } else if (fam === 'bebek') {

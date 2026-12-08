@@ -424,99 +424,282 @@
   };
 
   /* ---------- 2. SPESIFIKASI PER MODEL (SEMUA 58 MOBIL DI N.mobil) ---------- */
-  /* ---------- P498: MPV & VAN PREMIUM — siluet halus orisinal (bukan tiruan pabrikan) + detail bodi bersama ---------- */
-  function mpvGen(a, p) {
-    var wb = a.wb, wf = a.wf, yb = a.wy, x0 = wb - p.oR, x1 = wf + p.oF, rY = p.roofY, bY = p.beltY, cX = p.cowlX, aT = p.aTop, hY = p.hoodY, tg = p.tg;
-    var f = function (v) { return Math.round(v * 10) / 10; };
-    var d = function (arr) { return arr.map(function (v) { return typeof v === 'number' ? f(v) : v; }).join(' ').replace(/ ([\d.-]+) ([\d.-]+)/g, ' $1,$2'); };
-    a.body = d(['M', x0 + 3, yb, 'C', x0, yb - 2, x0 - 1, yb - 8, x0 - 0.5, yb - 12,
-      'C', x0 - 0.5, bY + 6, x0, bY, x0 + 1.5, bY - 4,
-      'C', x0 + tg * 0.5, rY + 10, x0 + tg - 1, rY + 3, x0 + tg + 3, rY + 1,
-      'C', x0 + tg + 20, rY - 1.2, aT - 20, rY - 1.2, aT, rY + 1,
-      'C', aT + 5, rY + 3, cX - 6, bY - 6, cX, bY - 1,
-      'C', cX + 10, bY + 0.5, x1 - 16, hY - 1, x1 - 5, hY,
-      'C', x1 - 1, hY + 1, x1 + 1, hY + 5, x1 + 1, hY + 10,
-      'C', x1 + 1.5, yb - 10, x1 + 1, yb - 4, x1 - 3, yb, 'Z']);
-    var gr0 = x0 + tg * 0.6 + 4, gr1 = x0 + tg + 7;
-    a.glass = d(['M', gr0, bY, 'C', gr0, bY - 6, gr1 - 4, rY + 6, gr1, rY + 3.8,
-      'C', gr1 + 20, rY + 2.6, aT - 18, rY + 2.6, aT - 3, rY + 3.8, 'L', cX - 5.5, bY, 'Z']);
-    a.floatD = d(['M', gr0, bY, 'C', gr0, bY - 6, gr1 - 4, rY + 6, gr1, rY + 3.8, 'L', gr1 + 8, rY + 3.4, 'L', gr0 + 9, bY, 'Z']);
-    a.pillars = (p.pil || []).map(function (x) { return [x, rY + 2.6, x === p.pil[0] ? 3.4 : 3, bY - rY - 2.6]; });
-    a.crease = d(['M', x0 + 3, bY + 7, 'C', wb + 20, bY + 6, wf - 20, bY + 5, x1 - 8, hY + 3]);
-    a.head = [x1 - 16, hY + 2.2, 14, 5]; a.tail = [x0 - 0.5, bY - 2, 7, 10];
-    a.mirror = [cX - 3, bY - 1.5]; a.drvY = bY - 3; a.drvX = cX - 28; a.paxX = cX - 70;
-    a.handles = [[cX - 40, bY + 4.5], [cX - 80 + (p.geser || 0), bY + 4.5]];
-    a.premium = { x0: x0, x1: x1, rY: rY, bY: bY, cX: cX, aT: aT, hY: hY, tg: tg, yb: yb, rail: !!p.rail, mewah: !!p.mewah, gr0: gr0 };
+  /* ---------- P499: BODI MOBIL GENERASI BARU — dibangun dari parameter kelas (orisinal, bukan tiruan model pabrikan) ----------
+     Proporsi realistis: roda besar, overhang pendek, lekuk spakbor (wheel arch) asli, rumah kaca meruncing, garis bahu, kap & kaca depan miring.
+     Dipakai kartu dealer (SVG) dan kanvas jalan; supir, lampu, muatan pikap, lumpur tetap memakai field yang sama. */
+  function f1(v) { return Math.round(v * 10) / 10; }
+  function dP(arr) {
+    var out = [], i = 0;
+    while (i < arr.length) {
+      var c = arr[i++];
+      if (c === 'Z') { out.push('Z'); continue; }
+      var n = c === 'C' ? 6 : 2, pts = [];
+      for (var j = 0; j < n; j += 2) { pts.push(f1(arr[i + j]) + ',' + f1(arr[i + j + 1])); }
+      i += n; out.push(c + ' ' + pts.join(' '));
+    }
+    return out.join(' ');
+  }
+  /* lengkung spakbor dari kanan ke kiri di atas roda */
+  function lengkung(wx, wy, ra, yB) {
+    return ['L', wx + ra, yB, 'C', wx + ra, wy - ra * 0.55, wx + ra * 0.55, wy - ra, wx, wy - ra, 'C', wx - ra * 0.55, wy - ra, wx - ra, wy - ra * 0.55, wx - ra, yB];
+  }
+  var KELAS = {
+    hatch: { x0: 14, x1: 187, wb: 44, wf: 154, wr: 15.5, yB: 73.5, roofY: 15, beltY: 41, hoodY: 47, cowlX: 133, aTop: 111, cTop: 34, tipe: 'hatch', tg: 12, pil: [80] },
+    mpv: { x0: 9, x1: 191, wb: 42, wf: 156, wr: 15, yB: 73.5, roofY: 12, beltY: 39, hoodY: 45, cowlX: 145, aTop: 124, cTop: 22, tipe: 'box', tg: 5, pil: [102, 62], quarter: true },
+    van: { x0: 7, x1: 192, wb: 40, wf: 158, wr: 15, yB: 73, roofY: 7, beltY: 38, hoodY: 41, cowlX: 160, aTop: 148, cTop: 13, tipe: 'box', tg: 2, pil: [120, 80], quarter: true },
+    suv: { x0: 10, x1: 190, wb: 43, wf: 155, wr: 17, yB: 70.5, roofY: 11, beltY: 37, hoodY: 41, cowlX: 140, aTop: 120, cTop: 24, tipe: 'box', tg: 6, pil: [98], quarter: true, suv: true },
+    sedan: { x0: 6, x1: 194, wb: 42, wf: 158, wr: 15.5, yB: 75, roofY: 20, beltY: 44, hoodY: 50, cowlX: 136, aTop: 112, cTop: 62, tipe: 'sedan', deckY: 45, deckX: 30, pil: [92] },
+    sport: { x0: 8, x1: 193, wb: 42, wf: 156, wr: 16, yB: 76, roofY: 30, beltY: 48, hoodY: 56, cowlX: 120, aTop: 98, cTop: 62, tipe: 'fast', deckY: 52, deckX: 24, pil: [] },
+    pikap: { x0: 8, x1: 190, wb: 40, wf: 156, wr: 15, yB: 72, roofY: 15, beltY: 40, hoodY: 44, cowlX: 158, aTop: 143, xc: 118, tipe: 'pikap', bedY: 44, pil: [] }
+  };
+  var BENTUK_BARU = {
+    agya_ayla: ['hatch', { roofY: 13, x1: 184, aTop: 113, tg: 10 }],
+    brio: ['hatch', { roofY: 16, tg: 15, hoodY: 48 }],
+    airev: ['hatch', { x0: 32, x1: 170, wb: 58, wf: 142, wr: 14, roofY: 10, beltY: 40, hoodY: 44, cowlX: 146, aTop: 136, cTop: 34, tg: 3, pil: [], dua: true, ev: true }],
+    binguoev: ['hatch', { x0: 22, x1: 180, wb: 50, wf: 150, roofY: 14, tg: 9, aTop: 116, cowlX: 136, ev: true, bulat: true }],
+    cloudev: ['hatch', { x0: 12, x1: 188, roofY: 11, tg: 6, aTop: 122, cowlX: 144, hoodY: 44, ev: true, pil: [90] }],
+    mini_hatch: ['hatch', { x0: 22, x1: 180, wb: 50, wf: 152, roofY: 17, tg: 5, aTop: 112, cowlX: 132, hoodY: 46, atapKontras: true }],
+    calya_sigra: ['mpv', { x0: 12, x1: 188, wr: 14.5, roofY: 13, beltY: 40, hoodY: 46 }],
+    avanza_mpv: ['mpv', {}],
+    ertiga: ['mpv', { roofY: 13.5, tg: 9, aTop: 122, hoodY: 46 }],
+    xpander: ['mpv', { wr: 16, yB: 72, roofY: 11, beltY: 38, hoodY: 42, rail: true, clad: true }],
+    stargazer: ['mpv', { roofY: 14, tg: 11, aTop: 120, cowlX: 143, hoodY: 46, drl: true }],
+    innova_reborn: ['mpv', { roofY: 11, x1: 192, hoodY: 44 }],
+    innova_zenix: ['mpv', { wr: 16, yB: 72, roofY: 11, beltY: 37.5, hoodY: 42, tg: 7, rail: true, clad: true }],
+    luxvan: ['van', { roofY: 6, beltY: 39, cowlX: 158, aTop: 145, mewah: true, grilleBesar: true }],
+    hiace: ['van', { x0: 5, x1: 194, wb: 36, wf: 160, roofY: 8, beltY: 39, cowlX: 172, aTop: 165, hoodY: 42, pil: [134, 98, 62] }],
+    staria: ['van', { roofY: 9, beltY: 41, cowlX: 162, aTop: 140, hoodY: 44, tg: 3, drl: true, pil: [118] }],
+    compact_suv: ['suv', { x0: 12, x1: 188, wr: 16.5, roofY: 13, beltY: 38, hoodY: 43, rail: true, clad: true }],
+    coupe_suv: ['suv', { x0: 12, x1: 188, wr: 16.5, roofY: 15, beltY: 39, hoodY: 44, tg: 24, cTop: 36, clad: true, drl: true }],
+    ioniq5: ['suv', { x0: 14, x1: 186, wb: 40, wf: 158, wr: 17, roofY: 14, beltY: 40, hoodY: 45, tg: 10, cowlX: 136, aTop: 112, ev: true, clad: true }],
+    lsuv: ['suv', { rail: true, clad: true }],
+    fortuner: ['suv', { roofY: 9, beltY: 36, hoodY: 39, rail: true, clad: true, grilleBesar: true }],
+    pajerosport: ['suv', { roofY: 10, beltY: 37, hoodY: 40, tg: 8, rail: true, clad: true, drl: true }],
+    flagship_suv: ['suv', { x0: 6, x1: 194, wb: 40, wf: 160, wr: 17.5, roofY: 8, beltY: 36, hoodY: 38, rail: true, mewah: true, grilleBesar: true }],
+    urus_suv: ['suv', { wr: 18, yB: 72, roofY: 17, beltY: 41, hoodY: 47, tg: 26, cTop: 40, aTop: 112, cowlX: 132, sport: true }],
+    rolls_suv: ['suv', { x0: 5, x1: 195, wb: 40, wf: 162, wr: 18, roofY: 8, beltY: 37, hoodY: 38, tg: 2, mewah: true, grilleBesar: true }],
+    g63: ['suv', { x0: 14, x1: 186, wb: 44, wf: 152, wr: 17, roofY: 7, beltY: 37, hoodY: 38, cowlX: 136, aTop: 130, tg: 0, kotak: true, flare: true }],
+    jimny: ['suv', { x0: 28, x1: 174, wb: 50, wf: 146, wr: 16, roofY: 10, beltY: 38, hoodY: 40, cowlX: 132, aTop: 126, tg: 0, kotak: true, flare: true, pil: [] }],
+    hilux_dc: ['pikap', { x0: 6, x1: 192, wb: 36, wf: 158, wr: 17, yB: 69, roofY: 11, beltY: 37, hoodY: 40, cowlX: 152, aTop: 136, xc: 92, bedY: 41, dc: true, clad: true, pil: [118] }],
+    granmax: ['pikap', { cowlX: 170, aTop: 160, hoodY: 41, xc: 120, roofY: 14, semi: true }],
+    carry: ['pikap', { cowlX: 168, aTop: 160, hoodY: 41, xc: 118, roofY: 13, semi: true }],
+    l300: ['pikap', { cowlX: 172, aTop: 164, hoodY: 40, xc: 120, roofY: 13, semi: true }],
+    traga: ['pikap', { cowlX: 170, aTop: 162, hoodY: 40, xc: 124, roofY: 11, semi: true, wr: 15.5 }],
+    hilux_rangga: ['pikap', { xc: 116, wr: 16, yB: 70, roofY: 13, beltY: 38, hoodY: 42, cowlX: 154, aTop: 140 }],
+    triton_sc: ['pikap', { xc: 116, wr: 16.5, yB: 70, roofY: 12, beltY: 38, hoodY: 41, cowlX: 154, aTop: 139 }],
+    sedan_sport: ['sedan', { roofY: 21, cTop: 60, aTop: 110, drl: true }],
+    sedan_exec: ['sedan', { roofY: 18, cTop: 58, deckY: 43, aTop: 114, cowlX: 138, mewah: true, grilleBesar: true }],
+    rolls_sedan: ['sedan', { x0: 3, x1: 197, wb: 36, wf: 162, wr: 17, yB: 73, roofY: 14, beltY: 42, hoodY: 45, deckY: 42, cTop: 50, cowlX: 142, aTop: 120, mewah: true, grilleBesar: true, pil: [96] }],
+    taycan_ev: ['sedan', { wr: 16.5, yB: 76, roofY: 24, beltY: 47, hoodY: 55, cTop: 68, deckX: 22, deckY: 49, aTop: 104, cowlX: 128, ev: true, sport: true }],
+    gr86: ['sport', { roofY: 28, cTop: 64, aTop: 100, cowlX: 122, hoodY: 55 }],
+    porsche911: ['sport', { x0: 16, x1: 186, wb: 44, wf: 152, roofY: 26, cTop: 56, aTop: 104, cowlX: 126, hoodY: 57, deckY: 50, deckX: 26, bulat: true }],
+    gt_euro: ['sport', { x0: 6, x1: 194, wb: 40, wf: 158, roofY: 28, cTop: 58, aTop: 96, cowlX: 116, hoodY: 54, mewah: true }],
+    ferrari_mid: ['sport', { roofY: 34, beltY: 50, hoodY: 60, cowlX: 132, aTop: 108, cTop: 72, deckY: 52, deckX: 18, mid: true }],
+    bus_coach: ['van', { x0: 3, x1: 197, wb: 42, wf: 158, wr: 14, yB: 72, roofY: 5, beltY: 41, hoodY: 52, cowlX: 192, aTop: 188, cTop: 10, tg: 1, pil: [166, 134, 102, 70, 38], bus: true }],
+    lambo_mid: ['sport', { roofY: 36, beltY: 52, hoodY: 61, cowlX: 136, aTop: 104, cTop: 76, deckY: 50, deckX: 16, mid: true, tajam: true }]
+  };
+  function carGen(id, a) {
+    var e = BENTUK_BARU[id]; if (!e) return;
+    var p = {}, b = KELAS[e[0]], k;
+    for (k in b) p[k] = b[k];
+    for (k in e[1]) p[k] = e[1][k];
+    var x0 = p.x0, x1 = p.x1, wb = p.wb, wf = p.wf, wr = p.wr, wy = 82 - wr, yB = p.yB, rY = p.roofY, bY = p.beltY, hY = p.hoodY, cX = p.cowlX, aT = p.aTop, ra = wr + 3, tp = p.tipe;
+    var bYr = bY - (tp === 'sport' || tp === 'sedan' ? 1.5 : 1);
+    var bd = ['M', x0 + 4, yB, 'C', x0 + 1, yB, x0 - 0.5, yB - 2.5, x0 - 0.5, yB - 6];
+    var gRb, gRt, cTop = p.cTop;
+    if (tp === 'pikap') {
+      var xc = p.xc, bdY = p.bedY;
+      bd = bd.concat(['L', x0, bdY + 1.5, 'C', x0, bdY, x0 + 1, bdY - 0.5, x0 + 2.5, bdY - 0.5, 'L', xc - 1, bdY - 0.5, 'L', xc, rY + 4,
+        'C', xc, rY + 1, xc + 2, rY, xc + 5, rY, 'C', xc + (aT - xc) * 0.5, rY - 1, aT - 6, rY - 0.6, aT, rY + 1]);
+      gRb = [xc + 4, bY]; gRt = [xc + 4.5, rY + 3.4];
+      a.bedLine = [x0 + 3, bdY + 5, xc - 3, bdY + 5];
+    } else if (tp === 'sedan' || tp === 'fast') {
+      var dY = p.deckY, dX = x0 + p.deckX;
+      bd = bd.concat(['L', x0 - 0.3, dY + 5, 'C', x0, dY + 1, x0 + 2, dY, x0 + 6, dY - 0.3]);
+      if (tp === 'sedan') bd = bd.concat(['L', dX, dY - 1.6, 'C', dX + 8, dY - 3.5, cTop - 10, rY + 4, cTop, rY]);
+      else bd = bd.concat(['C', dX, dY - 1.5, cTop - 22, rY + 9, cTop, rY]);
+      bd = bd.concat(['C', cTop + (aT - cTop) * 0.35, rY - 2.2, aT - (aT - cTop) * 0.25, rY - 2, aT, rY + 0.6]);
+      gRb = [tp === 'sedan' ? dX + 12 : dX + 18, bYr]; gRt = [cTop + 4, rY + 3.4];
+    } else {
+      var tg = p.tg;
+      bd = bd.concat(['L', x0 - 0.3, bYr + 4, 'C', x0, bYr - 2, x0 + tg * 0.5, rY + 9, x0 + tg, rY + 2.5,
+        'C', x0 + tg + 1, rY + 0.5, x0 + tg + 3, rY - 0.3, x0 + tg + 6, rY - 0.4,
+        'C', x0 + tg + (aT - x0 - tg) * 0.4, rY - 1.6, aT - 16, rY - 1.4, aT, rY + 0.8]);
+      if (p.quarter) { gRb = [x0 + 3 + tg * 0.55, bYr]; gRt = [x0 + tg + 5, rY + 3.6]; }
+      else { gRb = [x0 + tg + 10 + (cTop - 34) * 0.3, bYr]; gRt = [x0 + tg + 10, rY + 3.6]; }
+    }
+    /* kaca depan, kap, hidung, bumper, lalu bawah bodi dengan lengkung spakbor */
+    var kot = !!p.kotak;
+    if (p.bus) bd = bd.concat(['C', aT + 2, rY + 1, x1 + 0.5, rY + 6, x1 + 0.6, rY + 12, 'L', x1 + 1, hY - 2, 'C', x1 + 1, hY - 0.6, x1 + 0.6, hY, x1 - 0.5, hY,
+      'C', x1, hY + 0.4, x1 + 0.8, hY + 3, x1 + 1, hY + 7,
+      'L', x1 + 1.2, yB - 6, 'C', x1 + 1.2, yB - 2, x1, yB, x1 - 4, yB]);
+    else bd = bd.concat(['C', aT + (cX - aT) * 0.35, rY + (kot ? 3 : 2.4), cX - (kot ? 2 : 4), bY - (kot ? 3 : 5), cX, bY - 0.8,
+      'C', cX + 12, bY + 0.6, x1 - 18, hY - 1.4, x1 - 6, hY,
+      'C', x1 - 1.6, hY + 0.4, x1 + 0.8, hY + 3, x1 + 1, hY + 7,
+      'L', x1 + 1.2, yB - 6, 'C', x1 + 1.2, yB - 2, x1, yB, x1 - 4, yB]);
+    bd = bd.concat(lengkung(wf, wy, ra, yB), lengkung(wb, wy, ra, yB), ['L', x0 + 4, yB, 'Z']);
+    a.body = dP(bd);
+    /* rumah kaca (DLO) */
+    var gi = 3.4;
+    a.glass = dP(['M', gRb[0], gRb[1], 'C', gRb[0] + 0.6, gRb[1] - 5, gRt[0] - 3, gRt[1] + 4, gRt[0], gRt[1],
+      'C', gRt[0] + (aT - gRt[0]) * 0.4, rY + gi - 1.4, aT - 14, rY + gi - 1.2, aT - 3.2, rY + gi,
+      'L', cX - 5.5, bY, 'Z']);
+    a.floatD = (tp === 'box' && p.quarter) ? dP(['M', gRb[0], gRb[1], 'C', gRb[0] + 0.6, gRb[1] - 5, gRt[0] - 3, gRt[1] + 4, gRt[0], gRt[1], 'L', gRt[0] + 7, gRt[1] - 0.3, 'L', gRb[0] + 8, gRb[1], 'Z']) : undefined;
+    a.pillars = (p.pil || []).map(function (x, i) { return [x, rY + gi - 1.5, i === 0 ? 3.6 : 3.2, bY - rY - gi + 1.8]; });
+    if (tp === 'pikap' && p.dc) a.pillars = [[(p.xc + cX) / 2 - 6, rY + gi - 1.5, 3.4, bY - rY - gi + 1.8]];
+    a.crease = dP(['M', x0 + 2, bYr + 6.5, 'C', wb + 24, bYr + 5.6, wf - 24, bY + 4.6, x1 - 8, hY + 2.6]);
+    a.wb = wb; a.wf = wf; a.wy = wy; a.wr = wr;
+    a.head = [x1 - 16, hY + 1.6, 14, 5]; a.tail = [x0 - 0.5, (tp === 'pikap' ? p.bedY : bYr) - 1.5, 7, 9];
+    a.mirror = p.bus ? [x1 - 2, rY + 16] : [cX - 3, bY - 1.5]; a.drvY = bY - 3; a.drvX = Math.min(cX - 24, aT + 4); a.paxX = tp === 'pikap' ? (p.dc ? a.drvX - 34 : a.drvX - 14) : a.drvX - 42;
+    a.handles = tp === 'pikap' ? [[cX - 30, bY + 4.5]].concat(p.dc ? [[cX - 62, bY + 4.5]] : []) : (p.dua ? [[cX - 32, bY + 4.5]] : [[cX - 34, bY + 4.5], [cX - 74, bY + 4.5]]);
+    a.premium = { tipe: tp, x0: x0, x1: x1, rY: rY, bY: bY, bYr: bYr, cX: cX, aT: aT, hY: hY, yB: yB, ra: ra, rail: !!p.rail, mewah: !!p.mewah, clad: !!p.clad, flare: !!p.flare,
+      ev: !!p.ev, sport: !!(p.sport || tp === 'sport'), mid: !!p.mid, drl: !!p.drl, grille: !!p.grilleBesar, semi: !!p.semi, dc: !!p.dc, xc: p.xc, bedY: p.bedY, deckY: p.deckY, atapKontras: !!p.atapKontras, gRb: gRb, tajam: !!p.tajam, bulat: !!p.bulat, kotak: kot, suv: !!b.suv };
     a.headStyle = 'premium'; a.tailStyle = 'premium';
-    if (a.spoiler) a.spoiler = [x0 + tg + 1, rY - 1.6, 14, 3];
-    if (a.chromeGrille) a.chromeGrille = [x1 - 5, hY + 2, 5.5, 20];
-    if (typeof a.chromeTrim === 'string') a.chromeTrim = d(['M', gr0 + 2, bY + 0.6, 'L', cX - 6, bY + 0.6]);
-    delete a.drlBar; delete a.cPillarAccent;
+    ['drlBar', 'cPillarAccent', 'sideMolding', 'chromeGrille', 'clad', 'cladding', 'flare', 'step', 'exhaust', 'bumperF', 'teralis', 'bedWall', 'roofRail', 'rollbar', 'spoiler', 'chromeTrim'].forEach(function (f) { delete a[f]; });
+    if (tp !== 'pikap') delete a.bedLine;
+    if (a.spare) a.spare = [x0 - 6, bYr - 4, 7, 24];
     return a;
   }
-  [['calya_sigra', { oR: 32, oF: 30, roofY: 18, beltY: 38, cowlX: 146, aTop: 127, hoodY: 43, tg: 3, pil: [97, 57] }],
-   ['avanza_mpv', { oR: 34, oF: 31, roofY: 16, beltY: 38, cowlX: 150, aTop: 131, hoodY: 43, tg: 3, pil: [100, 58] }],
-   ['ertiga', { oR: 34, oF: 32, roofY: 17, beltY: 38, cowlX: 150, aTop: 128, hoodY: 44, tg: 6, pil: [99, 59] }],
-   ['xpander', { oR: 34, oF: 31, roofY: 15, beltY: 37, cowlX: 151, aTop: 132, hoodY: 41, tg: 4, pil: [99, 58], rail: true }],
-   ['innova_reborn', { oR: 35, oF: 31, roofY: 14, beltY: 37, cowlX: 150, aTop: 130, hoodY: 42, tg: 3, pil: [98, 58] }],
-   ['innova_zenix', { oR: 35, oF: 31, roofY: 14, beltY: 36, cowlX: 152, aTop: 131, hoodY: 41, tg: 5, pil: [100, 58], rail: true }],
-   ['stargazer', { oR: 34, oF: 32, roofY: 17, beltY: 38, cowlX: 149, aTop: 127, hoodY: 44, tg: 7, pil: [100, 60] }],
-   ['luxvan', { oR: 34, oF: 32, roofY: 10, beltY: 37, cowlX: 160, aTop: 148, hoodY: 38, tg: 1, pil: [116, 74], mewah: true, geser: 6 }],
-   ['hiace', { oR: 36, oF: 26, roofY: 11, beltY: 38, cowlX: 172, aTop: 164, hoodY: 40, tg: 0, pil: [128, 92, 56], geser: 10 }],
-   ['staria', { oR: 35, oF: 31, roofY: 13, beltY: 40, cowlX: 163, aTop: 146, hoodY: 42, tg: 2, pil: [119, 75], geser: 8 }]
-  ].forEach(function (e) { if (ARCH[e[0]]) mpvGen(ARCH[e[0]], e[1]); });
+  Object.keys(BENTUK_BARU).forEach(function (id) { if (ARCH[id]) carGen(id, ARCH[id]); });
+  /* truk kabin datar (cab-over) + boks barang */
+  (function (a) {
+    if (!a) return;
+    var wb = 46, wf = 172, wr = 12.5, wy = 82 - wr, yB = 71.5, ra = wr + 2.6, xc = 150, x1 = 194;
+    a.body = dP(['M', 3, 3, 'L', xc - 3, 3, 'L', xc - 3, 60, 'L', xc + 1, 60, 'L', xc + 1, 16, 'C', xc + 1, 12, xc + 4, 10, xc + 8, 10, 'L', x1 - 12, 10,
+      'C', x1 - 6, 10, x1 - 4, 12, x1 - 3, 16, 'L', x1, 35, 'C', x1 + 1, 39, x1 + 1, 43, x1 + 1, 47, 'L', x1 + 1, yB - 4, 'C', x1 + 1, yB - 1, x1 - 1, yB, x1 - 4, yB]
+      .concat(lengkung(wf, wy, ra, yB), ['L', xc + 1, yB, 'L', xc + 1, 63, 'L', 3, 63, 'Z']));
+    a.glass = dP(['M', xc + 6, 34, 'L', xc + 6.5, 16, 'C', xc + 7, 14.5, xc + 9, 14, xc + 11, 14, 'L', x1 - 11, 14, 'C', x1 - 8, 14, x1 - 6.5, 15, x1 - 6, 17, 'L', x1 - 3, 34, 'Z']);
+    a.pillars = [[xc + 24, 14, 2.6, 20]]; a.floatD = undefined;
+    a.crease = dP(['M', xc + 3, 40, 'L', x1 - 1, 40]);
+    a.wb = wb; a.wf = wf; a.wy = wy; a.wr = wr;
+    a.head = [x1 - 9, 52, 9, 5]; a.tail = [2, 50, 3, 8]; a.mirror = [x1 + 2, 22]; a.handles = [[xc + 10, 39]];
+    a.drvX = x1 - 18; a.drvY = 30; a.paxX = xc + 13;
+    a.premium = { tipe: 'truk', x0: 3, x1: x1, rY: 10, bY: 34, bYr: 34, cX: x1 - 3, aT: x1 - 6, hY: 50, yB: yB, ra: ra, gRb: [xc + 6, 34], grille: true, xc: xc };
+    a.headStyle = 'premium'; a.tailStyle = 'premium';
+    ['bumperF', 'bedWall', 'drlBar'].forEach(function (f) { delete a[f]; });
+  })(ARCH.hino_box);
 
+  function detailTruk(sp, w, o, OP) {
+    var P = OP.P, C = OP.C, L = OP.L, D = OP.D, lg = OP.lg, q = sp.premium, x1 = q.x1, yb = q.yB, xc = q.xc;
+    o.push({ k: 'g', clip: sp.body, ops: [P(D(['M', xc, 9, 'L', 200, 9, 'L', 200, 13, 'L', xc, 13, 'Z']), 'rgba(255,255,255,0.3)')] });
+    o.push(P(D(['M', x1 - 1, 44, 'L', x1 + 1.4, 44.4, 'L', x1 + 1.4, 58, 'L', x1 - 1, 58, 'Z']), lg(x1 - 1, 0, x1 + 1.4, 0, [[0, '#94a3b8'], [0.5, '#f8fafc'], [1, '#64748b']]), '#334155', 0.4));
+    for (var k = 0; k < 5; k++) o.push(L(x1 - 1, 45.5 + k * 2.6, x1 + 1.4, 45.7 + k * 2.6, '#475569', 0.5));
+    o.push(P(D(['M', x1 - 10, 51.5, 'L', x1 + 1.2, 51.8, 'L', x1 + 1.2, 56.4, 'L', x1 - 10, 56.2, 'Z']), lg(0, 51, 0, 57, [[0, '#1e293b'], [1, '#020617']]), '#0b0d10', 0.5));
+    o.push(L(x1 - 8.6, 52.6, x1 + 0.4, 52.8, '#e0f2fe', 1));
+    o.push(P(D(['M', x1 - 6, yb - 6, 'L', x1 + 2, yb - 6, 'L', x1 + 2, yb, 'L', x1 - 6, yb, 'Z']), '#1f2937'));
+    o.push(P(D(['M', xc + 6, yb - 5, 'L', xc + 16, yb - 5, 'L', xc + 16, yb - 2.5, 'L', xc + 6, yb - 2.5, 'Z']), '#9ca3af', '#374151', 0.4));
+    o.push(L(x1 - 2, 18, x1 + 4, 16, '#111827', 1.2)); o.push(L(x1 - 1, 30, x1 + 4, 28, '#111827', 1));
+    o.push(P(D(['M', x1 + 2.5, 15, 'L', x1 + 6, 15, 'L', x1 + 6, 30, 'L', x1 + 2.5, 30, 'Z']), '#111827', '#475569', 0.5));
+    o.push(L(xc + 9, 39.5, xc + 16, 39.5, '#cbd5e1', 1.2));
+    o.push(L(xc + 1.2, 18, xc + 1.2, 60, 'rgba(15,23,42,0.4)', 0.8));
+    o.push(P(D(['M', 1.5, 49, 'L', 5, 49, 'L', 5, 58, 'L', 1.5, 58, 'Z']), '#dc2626', '#450a0a', 0.5));
+    return o;
+  }
+  /* lapisan di belakang bodi: rongga spakbor gelap */
+  function detailBawahMobil(sp) {
+    var OP = g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN._ops; if (!OP || !sp.premium) return null;
+    var q = sp.premium, o = [];
+    [sp.wb, sp.wf].forEach(function (wx) {
+      o.push({ k: 'g', clip: OP.D(['M', wx - q.ra - 1, 0, 'L', wx + q.ra + 1, 0, 'L', wx + q.ra + 1, q.yB + 0.5, 'L', wx - q.ra - 1, q.yB + 0.5, 'Z']), ops: [OP.C(wx, sp.wy, q.ra - 0.2, OP.rg(wx, sp.wy - 4, q.ra, [[0, '#2a2f37'], [1, '#07080a']]))] });
+    });
+    return o;
+  }
   /* detail premium (dipakai kartu dealer SVG & kanvas jalan, bentuk sama persis) */
   function detailMobil(sp, w) {
     var OP = g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN._ops; if (!OP || !sp.premium) return null;
     var P = OP.P, C = OP.C, L = OP.L, D = OP.D, lg = OP.lg, rg = OP.rg, q = sp.premium, o = [];
-    var wb = sp.wb, wf = sp.wf, r = sp.wr, yb = q.yb, x0 = q.x0, x1 = q.x1, bY = q.bY, rY = q.rY, cX = q.cX, hY = q.hY;
-    /* pantulan cakrawala di pintu bawah */
+    var wb = sp.wb, wf = sp.wf, wy = sp.wy, r = sp.wr, yb = q.yB, x0 = q.x0, x1 = q.x1, bY = q.bY, rY = q.rY, cX = q.cX, hY = q.hY, ra = q.ra, tp = q.tipe;
+    var krom = q.mewah || sp.chromeWin;
+    /* pantulan cakrawala & bayangan bahu */
     o.push({ k: 'g', clip: sp.body, ops: [
-      P(D(['M', 0, yb - 24, 'L', 200, yb - 26, 'L', 200, yb - 21, 'L', 0, yb - 19, 'Z']), 'rgba(255,255,255,0.13)'),
-      P(D(['M', 0, bY + 8.5, 'L', 200, bY + 7, 'L', 200, bY + 10, 'L', 0, bY + 11.5, 'Z']), 'rgba(0,0,0,0.10)')
-    ] });
+      P(D(['M', 0, yb - 17, 'L', 200, yb - 19, 'L', 200, yb - 14, 'L', 0, yb - 12, 'Z']), 'rgba(255,255,255,0.14)'),
+      P(D(['M', 0, bY + 8, 'L', 200, bY + 6.5, 'L', 200, bY + 10, 'L', 0, bY + 11.5, 'Z']), 'rgba(0,0,0,0.12)'),
+      P(D(['M', 0, rY - 4, 'L', 200, rY - 4, 'L', 200, rY + 2.2, 'L', 0, rY + 2.2, 'Z']), 'rgba(255,255,255,0.22)')
+    ].concat(q.atapKontras ? [P(D(['M', 0, rY - 4, 'L', 200, rY - 4, 'L', 200, rY + 3, 'L', 0, rY + 3, 'Z']), '#f8fafc')] : []) });
     /* garis pintu bawah (lekuk kedua) */
-    o.push(P(D(['M', wb + r + 4, yb - 13, 'C', wb + 40, yb - 14, wf - 40, yb - 15.5, wf - r - 4, yb - 16]), 'none', 'rgba(255,255,255,0.35)', 0.8));
-    o.push(P(D(['M', wb + r + 4, yb - 12, 'C', wb + 40, yb - 13, wf - 40, yb - 14.5, wf - r - 4, yb - 15]), 'none', 'rgba(15,23,42,0.28)', 0.8));
-    /* side skirt */
-    o.push(P(D(['M', wb + r + 3, yb - 6.5, 'L', wf - r - 3, yb - 7.2, 'L', wf - r - 4, yb - 1.2, 'L', wb + r + 4, yb - 1, 'Z']), lg(0, yb - 7, 0, yb, [[0, '#2b2f36'], [1, '#0b0d10']]), '#0b0d10', 0.4));
-    o.push(L(wb + r + 4, yb - 6.2, wf - r - 4, yb - 6.9, q.mewah ? '#e5e7eb' : 'rgba(255,255,255,0.25)', q.mewah ? 0.9 : 0.5));
-    /* list jendela krom/hitam */
-    o.push(L(q.gr0 + 2, bY + 0.7, cX - 6, bY + 0.7, sp.chromeWin || q.mewah ? '#e5e7eb' : '#111827', 1.1));
-    /* antena sirip hiu + rel atap */
-    var fx = x0 + q.tg + 16;
-    o.push(P(D(['M', fx, rY - 0.6, 'C', fx + 1, rY - 4.5, fx + 4, rY - 5, fx + 7, rY - 0.8, 'Z']), '#111827', '#0b0d10', 0.3));
-    if (q.rail || sp._rail) {
-      o.push(P(D(['M', x0 + q.tg + 10, rY - 1.4, 'L', q.aT - 14, rY - 1.4, 'L', q.aT - 16, rY - 3.4, 'L', x0 + q.tg + 12, rY - 3.4, 'Z']), lg(0, rY - 3.4, 0, rY - 1.4, [[0, '#d1d5db'], [1, '#4b5563']]), '#1f2937', 0.3));
+    if (tp === 'truk') return detailTruk(sp, w, o, OP);
+    o.push(P(D(['M', wb + ra + 2, yb - 9.5, 'C', wb + 40, yb - 10.5, wf - 40, yb - 11.5, wf - ra - 2, yb - 12]), 'none', 'rgba(255,255,255,0.38)', 0.8));
+    o.push(P(D(['M', wb + ra + 2, yb - 8.6, 'C', wb + 40, yb - 9.6, wf - 40, yb - 10.6, wf - ra - 2, yb - 11.1]), 'none', 'rgba(15,23,42,0.3)', 0.8));
+    /* side skirt / cladding */
+    o.push(P(D(['M', wb + ra - 0.5, yb - 4.5, 'L', wf - ra + 0.5, yb - 4.8, 'L', wf - ra + 0.5, yb + 0.2, 'L', wb + ra - 0.5, yb + 0.2, 'Z']), lg(0, yb - 5, 0, yb, [[0, '#2b2f36'], [1, '#0b0d10']]), '#0b0d10', 0.3));
+    o.push(L(wb + ra, yb - 4.2, wf - ra, yb - 4.5, krom ? '#e5e7eb' : 'rgba(255,255,255,0.28)', krom ? 0.9 : 0.5));
+    if (q.clad || q.flare) {
+      [wb, wf].forEach(function (wx) {
+        var t = q.flare ? 3.4 : 2.4, R2 = ra + t * 0.5;
+        o.push(P(D(['M', wx + R2, yb + 0.2, 'C', wx + R2, wy - R2 * 0.55, wx + R2 * 0.55, wy - R2, wx, wy - R2, 'C', wx - R2 * 0.55, wy - R2, wx - R2, wy - R2 * 0.55, wx - R2, yb + 0.2]), 'none', '#1a1d22', t));
+      });
+      o.push(P(D(['M', x0 + 1, yb - 4, 'L', wb - ra, yb - 4, 'L', wb - ra, yb, 'L', x0 + 3, yb, 'Z']), '#1a1d22'));
+      o.push(P(D(['M', wf + ra, yb - 4, 'L', x1, yb - 4, 'L', x1 - 2, yb, 'L', wf + ra, yb, 'Z']), '#1a1d22'));
     }
+    /* list jendela krom/hitam */
+    o.push(L(q.gRb[0] + 1, (q.gRb[1] + bY) / 2 + 0.7, cX - 6, bY + 0.7, krom ? '#e5e7eb' : '#111827', 1.1));
+    /* atap: antena sirip hiu + rel atap */
+    if (tp !== 'pikap' && !q.mid) {
+      var fx = (tp === 'sedan' || tp === 'fast') ? sp.premium.gRb[0] + 30 : x0 + 22;
+      o.push(P(D(['M', fx, rY - 0.4, 'C', fx + 1, rY - 4.2, fx + 4, rY - 4.6, fx + 7, rY - 0.6, 'Z']), '#111827', '#0b0d10', 0.3));
+    }
+    if (q.rail) o.push(P(D(['M', x0 + 14, rY - 1.4, 'L', q.aT - 14, rY - 1.4, 'L', q.aT - 16, rY - 3.6, 'L', x0 + 16, rY - 3.6, 'Z']), lg(0, rY - 3.6, 0, rY - 1.4, [[0, '#d1d5db'], [1, '#4b5563']]), '#1f2937', 0.3));
     /* gagang pintu rata bodi */
     (sp.handles || []).forEach(function (hd) {
-      o.push(P(D(['M', hd[0], hd[1] + 1, 'C', hd[0], hd[1] - 0.2, hd[0] + 7, hd[1] - 0.4, hd[0] + 7, hd[1] + 0.8, 'C', hd[0] + 7, hd[1] + 2, hd[0], hd[1] + 2.2, hd[0], hd[1] + 1, 'Z']), q.mewah || sp.chromeWin ? lg(0, hd[1], 0, hd[1] + 2, [[0, '#f8fafc'], [1, '#94a3b8']]) : geserHex(w, -40), 'rgba(15,23,42,0.6)', 0.3));
+      o.push(P(D(['M', hd[0], hd[1] + 1, 'C', hd[0], hd[1] - 0.2, hd[0] + 7, hd[1] - 0.4, hd[0] + 7, hd[1] + 0.8, 'C', hd[0] + 7, hd[1] + 2, hd[0], hd[1] + 2.2, hd[0], hd[1] + 1, 'Z']), krom ? lg(0, hd[1], 0, hd[1] + 2, [[0, '#f8fafc'], [1, '#94a3b8']]) : geserHex(w, -40), 'rgba(15,23,42,0.6)', 0.3));
     });
-    /* tutup tangki */
-    o.push(P(D(['M', wb + 7, bY + 4.5, 'L', wb + 13, bY + 4.5, 'L', wb + 13, bY + 9.5, 'L', wb + 7, bY + 9.5, 'Z']), 'none', 'rgba(15,23,42,0.16)', 0.4));
     /* spion bodi warna + sein LED */
     var mx = sp.mirror[0], my = sp.mirror[1];
     o.push(P(D(['M', mx - 2, my + 3.5, 'L', mx + 1, my + 1, 'L', mx + 3, my + 3.8, 'Z']), '#111827'));
     o.push(P(D(['M', mx - 4.5, my - 1, 'C', mx - 4, my - 4, mx + 5, my - 4.2, mx + 6, my - 1.2, 'C', mx + 6, my + 1.6, mx - 3, my + 2, mx - 4.5, my - 1, 'Z']), lg(0, my - 4, 0, my + 2, [[0, geserHex(w, 40)], [1, geserHex(w, -40)]]), '#1f2937', 0.5));
     o.push(L(mx - 3, my + 0.8, mx + 4.5, my + 0.4, '#f59e0b', 0.8));
-    /* lampu depan LED tajam + DRL + proyektor */
-    var hx = x1 - 17, hy = hY + 2;
-    o.push(P(D(['M', hx, hy + 1.5, 'C', hx + 5, hy - 0.6, x1 - 4, hy - 0.4, x1 + 0.6, hy + 1.2, 'L', x1 + 0.6, hy + 4.4, 'C', x1 - 6, hy + 5.4, hx + 4, hy + 5.6, hx, hy + 1.5, 'Z']), lg(0, hy, 0, hy + 5.5, [[0, '#1e293b'], [1, '#020617']]), '#0b0d10', 0.5));
-    o.push(L(hx + 1.5, hy + 1.6, x1, hy + 0.9, '#e0f2fe', 1));
-    o.push(C(x1 - 5, hy + 3.2, 1.4, rg(x1 - 5.3, hy + 2.8, 1.4, [[0, '#ffffff'], [1, '#93c5fd']])));
-    o.push(C(x1 - 9, hy + 3.4, 1.2, rg(x1 - 9.3, hy + 3, 1.2, [[0, '#ffffff'], [1, '#93c5fd']])));
-    /* gril bawah bermata jaring + lampu kabut */
-    var gy = yb - 13;
-    o.push(P(D(['M', x1 - 14, gy, 'L', x1 + 0.5, gy - 0.6, 'L', x1, gy + 6, 'L', x1 - 12, gy + 6.4, 'Z']), '#0b0d10', '#3f444c', 0.4));
-    for (var m = 0; m < 4; m++) o.push(L(x1 - 12 + m * 3.2, gy + 0.6, x1 - 10.5 + m * 3.2, gy + 5.6, '#2f343b', 0.5));
-    o.push(C(x1 - 15.5, gy + 3, 1.3, '#f8fafc', '#334155', 0.4));
+    /* pikap: bak & dinding kabin */
+    if (tp === 'pikap') {
+      var xc = q.xc, bdY = q.bedY;
+      o.push(P(D(['M', x0 + 1.5, bdY - 0.3, 'L', xc - 1.5, bdY - 0.3, 'L', xc - 1.5, bdY + 2.6, 'L', x0 + 1.5, bdY + 2.6, 'Z']), lg(0, bdY, 0, bdY + 3, [[0, geserHex(w, 30)], [1, geserHex(w, -40)]]), 'rgba(15,23,42,0.5)', 0.4));
+      o.push(L(x0 + 3, bdY + 4, x0 + 3, yb - 3, 'rgba(15,23,42,0.35)', 0.7));
+      o.push(P(D(['M', x0 + 5, bdY + 9, 'L', x0 + 11, bdY + 9, 'L', x0 + 11, bdY + 11, 'L', x0 + 5, bdY + 11, 'Z']), '#1f2937'));
+      o.push(L(xc + 0.5, rY + 5, xc + 0.5, bY + 8, 'rgba(15,23,42,0.35)', 0.8));
+      if (q.semi) o.push(L(xc + 4, bY + 2, xc + 4, yb - 6, 'rgba(15,23,42,0.3)', 0.7));
+    }
+    /* lampu depan */
+    var hx = x1 - 17, hy = hY + 1.6;
+    if (q.bulat) {
+      o.push(C(x1 - 5, hy + 2.2, 3.6, '#0f172a', '#334155', 0.5));
+      o.push(C(x1 - 5, hy + 2.2, 2.6, rg(x1 - 5.6, hy + 1.6, 3, [[0, '#ffffff'], [0.6, '#e0f2fe'], [1, '#7dd3fc']])));
+      o.push(P(D(['M', x1 - 9.6, hy + 2.2, 'C', x1 - 9.6, hy - 2.4, x1 - 0.4, hy - 2.4, x1 - 0.4, hy + 2.2]), 'none', '#f0f9ff', 0.7));
+    } else if (q.kotak) {
+      o.push(P(D(['M', x1 - 7, hy - 1.5, 'L', x1 + 0.8, hy - 1.5, 'L', x1 + 0.8, hy + 5.5, 'L', x1 - 7, hy + 5.5, 'Z']), '#0f172a', '#475569', 0.5));
+      o.push(C(x1 - 3, hy + 2, 2.4, rg(x1 - 3.4, hy + 1.6, 2.4, [[0, '#ffffff'], [1, '#93c5fd']])));
+    } else {
+      var th = q.tajam || q.sport ? 3.6 : 5;
+      o.push(P(D(['M', hx, hy + 1.5, 'C', hx + 5, hy - 0.6, x1 - 4, hy - 0.4, x1 + 0.6, hy + 1.2, 'L', x1 + 0.6, hy + th - 0.6, 'C', x1 - 6, hy + th + 0.4, hx + 4, hy + th + 0.6, hx, hy + 1.5, 'Z']), lg(0, hy, 0, hy + th, [[0, '#1e293b'], [1, '#020617']]), '#0b0d10', 0.5));
+      o.push(L(hx + 1.5, hy + 1.6, x1, hy + 0.9, '#e0f2fe', 1));
+      o.push(C(x1 - 5, hy + th * 0.62, 1.3, rg(x1 - 5.3, hy + th * 0.55, 1.3, [[0, '#ffffff'], [1, '#93c5fd']])));
+      if (!q.tajam) o.push(C(x1 - 9, hy + th * 0.66, 1.1, rg(x1 - 9.3, hy + th * 0.6, 1.1, [[0, '#ffffff'], [1, '#93c5fd']])));
+    }
+    if (q.drl) o.push(P(D(['M', x1 - 12, hY + 0.4, 'L', x1, hY + 0.8, 'L', x1 + 0.4, hY + 2, 'L', x1 - 12, hY + 1.6, 'Z']), '#e0f2fe'));
+    /* gril: muka depan (bila besar) + intake bawah berjaring + lampu kabut */
+    if (q.grille) {
+      o.push(P(D(['M', x1 - 2, hY + 7, 'L', x1 + 1.1, hY + 7.4, 'L', x1 + 1.2, yb - 11, 'L', x1 - 2, yb - 11.5, 'Z']), lg(x1 - 2, 0, x1 + 1, 0, [[0, '#94a3b8'], [0.5, '#f8fafc'], [1, '#64748b']]), '#334155', 0.4));
+      for (var gk = 0; gk < 4; gk++) o.push(L(x1 - 2, hY + 9 + gk * ((yb - 21 - hY) / 4), x1 + 1, hY + 9.2 + gk * ((yb - 21 - hY) / 4), '#475569', 0.5));
+    }
+    var gy = yb - 11;
+    if (!q.ev) {
+      o.push(P(D(['M', x1 - 14, gy, 'L', x1 + 0.6, gy - 0.6, 'L', x1 + 0.2, gy + 6, 'L', x1 - 12, gy + 6.4, 'Z']), '#0b0d10', '#3f444c', 0.4));
+      for (var m = 0; m < 4; m++) o.push(L(x1 - 12 + m * 3.2, gy + 0.6, x1 - 10.5 + m * 3.2, gy + 5.6, '#2f343b', 0.5));
+    } else {
+      o.push(L(x1 - 13, gy + 3, x1, gy + 2.6, '#38bdf8', 0.9));
+    }
+    if (!q.sport) o.push(C(x1 - 15.5, gy + 3, 1.3, '#f8fafc', '#334155', 0.4));
+    if (q.suv || q.flare) o.push(P(D(['M', x1 - 10, yb - 1.5, 'L', x1 - 1, yb - 2, 'L', x1 - 2, yb + 0.6, 'L', x1 - 10, yb + 0.6, 'Z']), '#cbd5e1', '#475569', 0.3));
+    /* mobil sport: kisi samping, spoiler, knalpot ganda */
+    if (q.sport) {
+      var vx = q.mid ? wb + ra + 8 : wf - ra - 14;
+      o.push(P(D(['M', vx, bY + 7, 'L', vx + 12, bY + 5, 'L', vx + 11, bY + 11, 'L', vx + 1, bY + 12, 'Z']), '#0b0d10', 'rgba(255,255,255,0.25)', 0.4));
+      var dk = q.deckY || q.bYr; o.push(P(D(['M', x0 + 3, dk - 1.6, 'L', x0 + 17, dk - 3, 'L', x0 + 18, dk - 1.2, 'L', x0 + 4, dk + 0.2, 'Z']), '#0b0d10'));
+      o.push(C(x0 + 5, yb - 3, 1.6, '#d4d4d8', '#27272a', 0.6)); o.push(C(x0 + 10, yb - 3, 1.6, '#d4d4d8', '#27272a', 0.6));
+    } else if (!q.ev && tp !== 'pikap') o.push(P(D(['M', x0 + 3, yb - 2.6, 'L', x0 + 9, yb - 2.8, 'L', x0 + 9, yb - 0.8, 'L', x0 + 3, yb - 0.6, 'Z']), '#d4d4d8', '#27272a', 0.4));
     /* lampu belakang LED bersayap */
-    var tx = x0 + 1.4;
-    o.push(P(D(['M', tx, bY - 2.5, 'L', tx + 7.5, bY - 0.6, 'L', tx + 6.5, bY + 3, 'L', tx + 2, bY + 9.5, 'L', tx - 0.4, bY + 9, 'Z']), lg(tx, 0, tx + 7, 0, [[0, '#7f1d1d'], [0.5, '#ef4444'], [1, '#fca5a5']]), '#450a0a', 0.5));
-    o.push(L(tx + 1, bY + 0.2, tx + 6.2, bY + 1.2, '#fee2e2', 0.6));
-    o.push(L(x0 + 1, yb - 10, x0 + 6, yb - 10.4, '#dc2626', 1.1));
+    var tx = x0 + 1.4, ty = sp.tail[1] + 1;
+    o.push(P(D(['M', tx, ty - 1, 'L', tx + 7.5, ty + 0.9, 'L', tx + 6.5, ty + 4, 'L', tx + 2, ty + 9, 'L', tx - 0.4, ty + 8.5, 'Z']), lg(tx, 0, tx + 7, 0, [[0, '#7f1d1d'], [0.5, '#ef4444'], [1, '#fca5a5']]), '#450a0a', 0.5));
+    o.push(L(tx + 1, ty + 1.6, tx + 6.2, ty + 2.5, '#fee2e2', 0.6));
+    o.push(L(x0 + 1, yb - 7.5, x0 + 6, yb - 7.8, '#dc2626', 1.1));
     return o;
   }
   var SPEK = {
@@ -919,6 +1102,7 @@
     if (sp.roofRail) h += '<rect x="' + sp.roofRail[0] + '" y="' + sp.roofRail[1] + '" width="' + sp.roofRail[2] + '" height="3" rx="1.5" fill="#334155"/>';
     if (sp.spoiler) h += '<rect x="' + sp.spoiler[0] + '" y="' + sp.spoiler[1] + '" width="' + sp.spoiler[2] + '" height="' + sp.spoiler[3] + '" rx="1.2" fill="#0f172a"/>';
     if (sp.sideTank) h += '<rect x="' + sp.sideTank[0] + '" y="' + sp.sideTank[1] + '" width="' + sp.sideTank[2] + '" height="' + sp.sideTank[3] + '" rx="2" fill="#1e293b"/>';
+    var dbS = detailBawahMobil(sp); if (dbS) h += g.KK_MOTOR_DESAIN._ops.lukisSvg(dbS, uid + 'w');
     h += '<path d="' + sp.body + '" fill="url(#' + uid + '_b)" stroke="#3b2826" stroke-width="1.3" stroke-linejoin="round"/>';
     if (sp.roof) {
       h += '<clipPath id="' + uid + '_c"><path d="' + sp.body + '"/></clipPath>';
@@ -959,8 +1143,8 @@
     if (sp.step) h += '<rect x="' + sp.step[0] + '" y="' + sp.step[1] + '" width="' + sp.step[2] + '" height="' + sp.step[3] + '" rx="1.2" fill="#18181b"/>';
     if (sp.exhaust) h += '<rect x="' + sp.exhaust[0] + '" y="' + sp.exhaust[1] + '" width="' + sp.exhaust[2] + '" height="' + sp.exhaust[3] + '" rx="1.2" fill="#e2e8f0" stroke="#475569" stroke-width="0.6"/>';
     if (sp.bumperF) h += '<rect x="' + sp.bumperF[0] + '" y="' + sp.bumperF[1] + '" width="' + sp.bumperF[2] + '" height="' + sp.bumperF[3] + '" rx="2" fill="#1e293b"/>';
-    if (sp.mirror) h += '<ellipse cx="' + sp.mirror[0] + '" cy="' + sp.mirror[1] + '" rx="4.2" ry="2.6" fill="' + wLo + '" stroke="#0f172a" stroke-width="0.7"/>';
-    if (sp.handles) sp.handles.forEach(function (hd) {
+    if (sp.mirror && !sp.premium) h += '<ellipse cx="' + sp.mirror[0] + '" cy="' + sp.mirror[1] + '" rx="4.2" ry="2.6" fill="' + wLo + '" stroke="#0f172a" stroke-width="0.7"/>';
+    if (sp.handles && !sp.premium) sp.handles.forEach(function (hd) {
       h += '<rect x="' + hd[0] + '" y="' + hd[1] + '" width="6.5" height="2" rx="1" fill="' + (sp.chromeWin ? '#e2e8f0' : '#1e293b') + '"/>';
     });
     if (sp.drlBar) h += '<rect x="' + sp.drlBar[0] + '" y="' + sp.drlBar[1] + '" width="' + sp.drlBar[2] + '" height="' + sp.drlBar[3] + '" rx="1.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.6"/>';
@@ -1265,6 +1449,7 @@
     /* P179: bayangan kontak ban di aspal */
     cx.fillStyle = 'rgba(2,6,23,0.5)';
     [sp.wb, sp.wf].forEach(function (wx) { cx.beginPath(); cx.ellipse(wx, sp.wy + sp.wr, sp.wr * 1.05, 2.2, 0, 0, Math.PI * 2); cx.fill(); });
+    var dbC = detailBawahMobil(sp); if (dbC) g.KK_MOTOR_DESAIN._ops.lukisCanvas(cx, dbC);
     parsePathKeCanvas(cx, sp.body);
     cx.fillStyle = bg; cx.fill();
     cx.save(); cx.clip();
@@ -1358,8 +1543,8 @@
     if (sp.step) { cx.fillStyle = '#18181b'; cx.fillRect(sp.step[0], sp.step[1], sp.step[2], sp.step[3]); }
     if (sp.exhaust) { cx.fillStyle = '#e2e8f0'; cx.fillRect(sp.exhaust[0], sp.exhaust[1], sp.exhaust[2], sp.exhaust[3]); }
     if (sp.bumperF) { cx.fillStyle = '#1e293b'; cx.fillRect(sp.bumperF[0], sp.bumperF[1], sp.bumperF[2], sp.bumperF[3]); }
-    if (sp.mirror) { cx.fillStyle = geserHex(w, -48); cx.beginPath(); cx.ellipse(sp.mirror[0], sp.mirror[1], 4.2, 2.6, 0, 0, Math.PI * 2); cx.fill(); }
-    if (sp.handles) { cx.fillStyle = sp.chromeWin ? '#e2e8f0' : '#1e293b'; sp.handles.forEach(function (hd) { cx.fillRect(hd[0], hd[1], 6.5, 2); }); }
+    if (sp.mirror && !sp.premium) { cx.fillStyle = geserHex(w, -48); cx.beginPath(); cx.ellipse(sp.mirror[0], sp.mirror[1], 4.2, 2.6, 0, 0, Math.PI * 2); cx.fill(); }
+    if (sp.handles && !sp.premium) { cx.fillStyle = sp.chromeWin ? '#e2e8f0' : '#1e293b'; sp.handles.forEach(function (hd) { cx.fillRect(hd[0], hd[1], 6.5, 2); }); }
 
     if (sp.drlBar) { cx.fillStyle = '#e0f2fe'; cx.fillRect(sp.drlBar[0], sp.drlBar[1], sp.drlBar[2], sp.drlBar[3]); }
     if (sp.head && !(sp.headStyle)) { cx.fillStyle = '#e0f2fe'; cx.fillRect(sp.head[0], sp.head[1], sp.head[2], sp.head[3]); }
