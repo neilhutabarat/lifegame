@@ -386,14 +386,21 @@
   var KROM = ['#f8fafc', '#cbd5e1', '#64748b'];
   function cat(w) { return lg(0, 18, 0, 66, [[0, geserHex(w, 58)], [0.28, geserHex(w, 22)], [0.55, w], [0.8, geserHex(w, -30)], [1, geserHex(w, -62)]]); }
 
-  function rodaOps(x, y, r, rot, rimCol, wire, rem, jenisRem) {
+  function rodaOps(x, y, r, rot, rimCol, wire, rem, jenisRem, kasar) {
     var o = [], col = rimCol || '#9ca3af';
     o.push(C(x, y, r + 0.9, '#120c0a'));
     o.push(C(x, y, r, rg(x - r * 0.2, y - r * 0.3, r, [[0, '#3b4048'], [0.72, '#17191e'], [1, '#060708']])));
+    /* P498: tapak ban (alur di tepi ban, kotak tebal untuk ban dual-purpose) */
+    for (var tp = 0; tp < 22; tp++) {
+      var at = rot + tp * Math.PI * 2 / 22, ca = Math.cos(at), sa = Math.sin(at);
+      if (kasar) o.push(L(x + ca * r * 0.86, y + sa * r * 0.86, x + ca * (r + 0.7), y + sa * (r + 0.7), '#0a0b0d', 1.8));
+      else o.push(L(x + ca * r * 0.9, y + sa * r * 0.9, x + ca * r * 0.99, y + sa * r * 0.99, 'rgba(255,255,255,0.07)', 0.6));
+    }
     o.push(C(x, y, r * 0.88, 'none', 'rgba(255,255,255,0.08)', r * 0.07));
     o.push(P(D(['M', x - r * 0.8, y - r * 0.38, 'C', x - r * 0.6, y - r * 0.8, x - r * 0.1, y - r * 0.95, x + r * 0.25, y - r * 0.86]), 'none', 'rgba(255,255,255,0.18)', 0.8));
     o.push(C(x, y, r * 0.72, 'none', lg(x - r, y - r, x + r, y + r, [[0, geserHex(col, 50)], [0.5, col], [1, geserHex(col, -50)]]), r * 0.09));
     o.push(C(x, y, r * 0.66, '#1c2027'));
+    o.push(C(x, y, r * 0.75, 'none', 'rgba(255,255,255,0.55)', 0.35));
     if (rem === 'disc') {
       o.push(C(x, y, r * 0.47, lg(x - r * 0.4, y - r * 0.4, x + r * 0.4, y + r * 0.4, [[0, '#d1d5db'], [1, '#6b7280']]), '#4b5563', 0.5));
       for (var h = 0; h < 8; h++) { var ah = rot * 0.5 + h * Math.PI / 4; o.push(C(x + Math.cos(ah) * r * 0.36, y + Math.sin(ah) * r * 0.36, Math.max(0.45, r * 0.045), '#374151')); }
@@ -456,12 +463,193 @@
     ] });
   }
 
+  /* ---------- P498: PERAKIT MATIK PREMIUM (skutik, maxi, adventure, listrik) ----------
+     Bentuk orisinal (bukan tiruan model pabrikan): bodi berlapis dua warna, garis karakter tajam, jok bertingkat berjahit,
+     lampu LED di sayap depan, dasbor digital, spion bersudut, hugger + plat nomor, shock berpegas, CVT berusuk, dek berkaret. */
+  function angkaPath(d) { return (String(d || '').match(/-?\d+\.?\d*/g) || []).map(parseFloat); }
+  function rakitMatik(sp, w, rot) {
+    var B = sp.wb, F = sp.wf, Y = sp.wy, R = sp.wr, o = [], clips = [];
+    var fam = KELUARGA[sp.a] || 'step', mx = fam === 'maxi', adv = sp.a === 'adv', ev = !!sp.ev;
+    var rimCol = sp.rimCol || '#a1a1aa', INK = '#1c1512', HITAM = '#1b1e24';
+    var hs = sp.headStyle || (mx ? 'tajam' : 'sipit');
+    var nS = angkaPath(sp.seat), xs = [], ys = [];
+    for (var i = 0; i + 1 < nS.length; i += 2) { xs.push(nS[i]); ys.push(nS[i + 1]); }
+    if (!xs.length) { xs = [25, 66]; ys = [36, 47]; }
+    var sx0 = Math.min.apply(null, xs), sx1 = Math.max.apply(null, xs), syT = Math.min.apply(null, ys), syB = Math.max.apply(null, ys), sL = sx1 - sx0;
+    var fk = sp.fork || [F, Y, F - 11, Y - 34], fx = fk[2], fy = fk[3];
+    var tx = sp.tail ? sp.tail[0] - 2 : sx0 - 8, tY = sp.tail ? sp.tail[1] : syT + 5;
+    var xd = sp.deck ? sp.deck[0] : sx1, yd = sp.deck ? sp.deck[1] : Y - 7;
+    var bawah = mx ? '#23262d' : geserHex(w, -78);
+    var bawahG = lg(0, Y - 20, 0, Y - 4, [[0, geserHex(bawah, 25)], [1, geserHex(bawah, -25)]]);
+    var krom = lg(0, -4, 0, 4, KROM.map(function (c, k) { return [k / 2, c]; }));
+
+    /* --- lapis belakang: shock berpegas, spakbor dalam --- */
+    var sh = sp.shock || [B - 1, Y - 2, B + 6, Y - 19];
+    var s0x = B + 3, s0y = Y - 4, s1x = B + (mx ? 10 : 12), s1y = Math.min(Y - 19, sh[3] + 2);
+    o.push(L(s0x, s0y, s1x, s1y, '#2a2d33', 3.4));
+    var nCoil = 7, warnaPer = sp.tabungShock ? '#eab308' : '#dc2626';
+    for (var c = 0; c < nCoil; c++) {
+      var u0 = 0.18 + c * 0.1, u1 = u0 + 0.05, px0 = s0x + (s1x - s0x) * u0, py0 = s0y + (s1y - s0y) * u0, px1 = s0x + (s1x - s0x) * u1, py1 = s0y + (s1y - s0y) * u1;
+      o.push(L(px0 - 2, py0 + 0.6, px1 + 2, py1 - 0.6, warnaPer, 1.1));
+    }
+    if (sp.tabungShock) o.push(P(D(['M', s1x - 1, s1y + 2, 'L', s1x + 4, s1y + 1, 'L', s1x + 5, s1y + 5, 'L', s1x, s1y + 6, 'Z']), lg(0, s1y, 0, s1y + 6, [[0, '#fde68a'], [1, '#a16207']]), '#3f3f46', 0.4));
+    var spakB = D(['M', B - R * 0.9, Y - R * 0.5, 'C', B - R * 0.65, Y - R * 1.15, B + R * 0.35, Y - R * 1.22, B + R * 0.8, Y - R * 0.92, 'L', B + R * 0.62, Y - R * 0.74, 'C', B + R * 0.2, Y - R * 1.02, B - R * 0.5, Y - R * 0.98, B - R * 0.72, Y - R * 0.42, 'Z']);
+    o.push(P(spakB, '#14161a')); clips.push(spakB);
+
+    /* --- roda --- */
+    o = o.concat(rodaOps(B, Y, R, rot, rimCol, false, ev ? 'hub' : (mx ? 'disc' : 'drum'), null, adv));
+    o = o.concat(rodaOps(F, Y, R, rot, rimCol, false, 'disc', sp.caliper, adv));
+
+    /* --- penggerak: CVT berusuk + boks filter udara, atau motor listrik di tromol --- */
+    if (!ev) {
+      var cE = B + (mx ? 38 : 33);
+      var fil = D(['M', B + 6, Y - 12, 'L', B + 8, Y - 18, 'L', cE - 8, Y - 18, 'L', cE - 5, Y - 12, 'Z']);
+      o.push(P(fil, lg(0, Y - 18, 0, Y - 12, [[0, '#3a3e46'], [1, '#15171b']]), '#0b0c0e', 0.5));
+      var cvP = D(['M', B - 6, Y - 1, 'C', B - 6, Y - 8, B - 1, Y - 12, B + 8, Y - 12, 'L', cE - 4, Y - 11.5, 'C', cE + 2, Y - 11, cE + 3, Y - 4, cE - 1, Y - 1.5, 'L', B + 10, Y + 4.5, 'C', B + 1, Y + 5, B - 6, Y + 3, B - 6, Y - 1, 'Z']);
+      o.push(P(cvP, lg(0, Y - 12, 0, Y + 5, [[0, '#e4e4e7'], [0.42, '#a1a1aa'], [0.5, '#3f3f46'], [1, '#18181b']]), '#27272a', 0.6)); clips.push(cvP);
+      o.push({ k: 'g', clip: cvP, ops: [P(D(['M', B - 6, Y - 4.2, 'L', cE + 4, Y - 6.5, 'L', cE + 4, Y + 6, 'L', B - 6, Y + 6, 'Z']), 'rgba(15,17,21,0.55)')] });
+      for (var rb = 0; rb < 5; rb++) o.push(L(B + 11 + rb * 4.2, Y - 10.5, B + 8.5 + rb * 4.2, Y - 3.5, 'rgba(39,39,42,0.6)', 0.8));
+      o.push(P(D(['M', B + 6, Y - 5.5, 'L', B + 15, Y - 6.2, 'L', B + 15, Y - 3.6, 'L', B + 6, Y - 2.9, 'Z']), '#3f3f46', '#a1a1aa', 0.4));
+      o.push(C(B, Y - 0.5, 3.8, lg(B - 3, Y - 4, B + 3, Y + 3, [[0, '#fafafa'], [1, '#52525b']]), '#3f3f46', 0.5));
+      o.push(C(B, Y - 0.5, 1.4, '#27272a'));
+      o.push(L(cE - 4, Y - 4, cE + 1, Y + 1, '#18181b', 1.6));
+    } else {
+      o.push(P(D(['M', B, Y - 3, 'L', B + 26, Y - 8, 'L', B + 27, Y - 3, 'L', B + 1, Y + 2.5, 'Z']), lg(0, Y - 8, 0, Y + 3, [[0, '#4b5563'], [1, '#111827']]), '#0b0c0e', 0.5));
+      o.push(C(B, Y, R * 0.42, 'none', '#38bdf8', 0.9));
+    }
+
+    /* --- garpu depan: tabung hitam bawah, pipa krom atas, kaliper --- */
+    o.push(L(F, Y, fx, fy, '#1d2026', 4.4));
+    var ku = 0.42, kx = F + (fx - F) * ku, ky = Y + (fy - Y) * ku;
+    o.push(L(kx, ky, fx + 0.4, fy + 1, lg(fx - 3, 0, fx + 3, 0, [[0, KROM[2]], [0.45, KROM[0]], [1, KROM[2]]]), 2.3));
+    o.push(L(F + (fx - F) * 0.1, Y + (fy - Y) * 0.1, kx, ky, '#2c3038', 3.6));
+    o.push(L(F + (fx - F) * 0.12 - 1, Y + (fy - Y) * 0.12, kx - 1, ky, 'rgba(255,255,255,0.18)', 0.7));
+
+    /* --- bodi belakang dua warna dengan garis karakter --- */
+    var rear = mx
+      ? D(['M', tx, tY, 'C', tx + 12, tY - 1, sx0 + sL * 0.4, syB - 4, sx1, syB - 2, 'L', sx1 + 3, syB + 2, 'C', sx1 + 2, Y - 11, B + 28, Y - 9, B + 8, Y - 10, 'C', B - 8, Y - 11, tx + 6, tY + 10, tx - 1, tY + 4, 'Z'])
+      : D(['M', tx, tY, 'C', tx + 10, tY + 0.5, sx0 + sL * 0.4, syB - 4, sx1, syB - 2.5, 'L', sx1 + 4, yd - 5, 'C', sx1 + 5, yd - 2, sx1 + 3, yd, xd, yd + 0.5, 'C', B + 24, Y - 7.5, B + 8, Y - 9.5, B - 6, Y - 11, 'C', tx + 6, Y - 12, tx + 2, tY + 8, tx - 1, tY + 3.5, 'Z']);
+    tutupOps(sp, rear, w, o); clips.push(rear);
+    var crease = D(['M', tx + 1, tY + 4, 'C', B - 6, Y - 17.5, B + 12, Y - 15, sx1 + 4, Y - 11, 'L', sx1 + 8, Y + 6, 'L', tx - 6, Y + 6, 'Z']);
+    o.push({ k: 'g', clip: rear, ops: [P(crease, bawahG), P(D(['M', tx + 1, tY + 4, 'C', B - 6, Y - 17.5, B + 12, Y - 15, sx1 + 4, Y - 11]), 'none', 'rgba(255,255,255,0.55)', 0.7)] });
+    o.push(P(D(['M', tx + 4, tY + 1.2, 'C', B - 4, syB - 2, B + 16, syB - 1, sx1 - 2, syB + 1]), 'none', 'rgba(255,255,255,0.45)', 0.7));
+    if (sp.livery) o.push(P(D(['M', tx + 5, tY + 2.4, 'C', B - 4, Y - 21, B + 14, Y - 18.5, sx1 + 2, Y - 13.5, 'L', sx1 + 1, Y - 12, 'C', B + 12, Y - 16, B - 5, Y - 18.6, tx + 5, tY + 3.8, 'Z']), sp.livery, 'none', 0, 0.95));
+    if (sp.livery2) o.push(P(D(['M', B + 4, Y - 19.2, 'C', B + 14, Y - 18.6, B + 22, Y - 17, sx1 - 2, Y - 14.5]), 'none', sp.livery2, 1.1, 0.95));
+    /* kisi ventilasi bersudut di depan bodi */
+    var vx = mx ? sx1 - 6 : sx1 - 4, vy = mx ? Y - 17 : Y - 15;
+    o.push(P(D(['M', vx, vy, 'L', vx + 7, vy - 1.5, 'L', vx + 6, vy + 2.5, 'L', vx - 1, vy + 3.2, 'Z']), '#0f1115', '#3a3d44', 0.4));
+    for (var vk = 0; vk < 3; vk++) o.push(L(vx + 1 + vk * 2, vy + 2.6, vx + 2 + vk * 2, vy - 0.6, '#4b5058', 0.5));
+    /* pijakan boncenger lipat */
+    o.push(P(D(['M', B + 17, Y - 12.5, 'L', B + 23, Y - 13.2, 'L', B + 23, Y - 11.6, 'L', B + 17, Y - 11, 'Z']), '#1f2227', '#0b0c0e', 0.3));
+
+    /* --- hugger + plat nomor + sein belakang --- */
+    var hug = D(['M', tx + 6, tY + 6, 'L', tx - 1, tY + 7.5, 'L', tx - 6, tY + 16, 'L', tx - 3.5, tY + 17, 'L', tx + 1.5, tY + 10, 'L', tx + 8, tY + 9, 'Z']);
+    o.push(P(hug, '#15171b', '#0b0c0e', 0.4));
+    o.push(P(D(['M', tx - 10, tY + 11.5, 'L', tx - 3, tY + 12.6, 'L', tx - 4, tY + 18.6, 'L', tx - 11, tY + 17.4, 'Z']), '#0b0c0e', '#e5e7eb', 0.6));
+    o.push(L(tx - 9, tY + 14.6, tx - 4.5, tY + 15.3, 'rgba(229,231,235,0.7)', 0.6));
+    o.push(P(D(['M', tx + 1, tY + 6.6, 'L', tx - 2.5, tY + 6.4, 'L', tx - 2.8, tY + 8, 'L', tx + 0.6, tY + 8.2, 'Z']), '#f59e0b', '#7c2d12', 0.3));
+
+    /* --- pegangan belakang (grab rail) --- */
+    o.push(P(D(['M', sx0 + sL * 0.22, syB - 2.2, 'C', sx0 + 2, syB - 3.4, tx + 4, tY - 1.6, tx + 0.5, tY + 0.4]), 'none', '#1f2227', 2));
+    o.push(P(D(['M', sx0 + sL * 0.22, syB - 2.8, 'C', sx0 + 2, syB - 4, tx + 4, tY - 2.2, tx + 0.5, tY - 0.2]), 'none', 'rgba(255,255,255,0.22)', 0.5));
+
+    /* --- lampu belakang LED --- */
+    o.push(P(D(['M', tx - 2, tY + 0.4, 'L', tx + 6, tY - 0.8, 'L', tx + 6.4, tY + 1.8, 'L', tx - 1.4, tY + 3.4, 'Z']), lg(0, tY - 1, 0, tY + 3.4, [[0, '#fca5a5'], [0.45, '#ef4444'], [1, '#7f1d1d']]), '#450a0a', 0.4));
+    o.push(L(tx - 0.6, tY + 1.6, tx + 5.6, tY + 0.5, '#fee2e2', 0.6));
+    if (sp.tailStyle === 'T') o.push(P(D(['M', tx - 1.6, tY + 2.4, 'L', tx + 0.6, tY + 2.1, 'L', tx + 0.2, tY + 6.5, 'L', tx - 1.8, tY + 6.4, 'Z']), '#dc2626', '#450a0a', 0.3));
+
+    /* --- terowongan (maxi) / dek kaki berkaret (skutik) --- */
+    if (mx) {
+      var tun = D(['M', sx1 + 1, syB - 2.5, 'C', sx1 + 6, Y - 19, sx1 + 10, Y - 21, sx1 + 18, Y - 21, 'C', F - 30, Y - 21.5, F - 23, Y - 26, F - 18, Y - 31, 'L', F - 16, Y - 9, 'L', sx1 + 3, Y - 9, 'Z']);
+      tutupOps(sp, tun, w, o); clips.push(tun);
+      o.push({ k: 'g', clip: tun, ops: [P(D(['M', sx1, Y - 15, 'C', sx1 + 14, Y - 17.5, F - 28, Y - 18, F - 14, Y - 21, 'L', F - 10, Y, 'L', sx1, Y, 'Z']), bawahG)] });
+      o.push(P(D(['M', sx1 + 4, Y - 19.5, 'C', sx1 + 14, Y - 21.6, F - 30, Y - 22, F - 20, Y - 29]), 'none', 'rgba(255,255,255,0.45)', 0.7));
+      var lantai = D(['M', sx1 + 2, Y - 9.5, 'L', F - 16, Y - 9.5, 'L', F - 13.5, Y - 3, 'L', sx1 + 4, Y - 2.5, 'Z']);
+      o.push(P(lantai, lg(0, Y - 10, 0, Y - 2, [[0, '#2f333a'], [1, '#101215']]), '#0b0c0e', 0.6)); clips.push(lantai);
+      o.push(L(sx1 + 3, Y - 9.6, F - 16, Y - 9.6, 'rgba(255,255,255,0.25)', 0.6));
+    } else {
+      var dek = D(['M', xd, yd - 1, 'L', F - 16, Y - 9, 'L', F - 14, Y - 3, 'L', xd + 2, Y - 2, 'Z']);
+      o.push(P(dek, lg(0, Y - 9, 0, Y - 2, [[0, geserHex(bawah, 15)], [1, geserHex(bawah, -40)]]), '#0b0c0e', 0.7)); clips.push(dek);
+      o.push(P(D(['M', xd + 1, yd - 1.2, 'L', F - 16.5, Y - 9.2, 'L', F - 16.2, Y - 8, 'L', xd + 1.2, yd + 0.2, 'Z']), '#2a2d33'));
+      for (var mt = 0; mt < 6; mt++) { var mxx = xd + 4 + mt * ((F - 20 - xd) / 6); o.push(L(mxx, yd - 0.9, mxx + 2.5, yd - 0.9, '#55595f', 0.5)); }
+    }
+
+    /* --- sayap dalam (leg shield) bertekstur --- */
+    var inn = D(['M', F - 23, Y - 8, 'C', F - 24, Y - 20, F - 22, Y - 29, F - 16, Y - 34, 'L', F - 13.5, Y - 30, 'L', F - 16.5, Y - 7, 'Z']);
+    o.push(P(inn, lg(F - 24, 0, F - 14, 0, [[0, '#1a1d22'], [1, '#30343b']]), '#0b0c0e', 0.5));
+    o.push(C(F - 19.5, Y - 23, 1.3, '#0b0c0e', '#6b7280', 0.4));
+    o.push(L(F - 21.5, Y - 15, F - 17.5, Y - 15.6, 'rgba(255,255,255,0.12)', 0.6));
+
+    /* --- sayap depan (apron) berhidung tajam --- */
+    var nz = mx ? 8 : 5;
+    var apr = D(['M', F - 17, Y - 7, 'L', F - 14, Y - 30, 'C', F - 13, Y - 35, fx - 4, fy + 1, fx, fy - 1, 'C', fx + 5, fy - 1.5, F + nz - 2, Y - 32, F + nz, Y - 26, 'C', F + nz + 1, Y - 22, F + nz - 2, Y - 19, F + 1, Y - 18, 'C', F - 4, Y - 17, F - 9, Y - 13, F - 11, Y - 7, 'Z']);
+    tutupOps(sp, apr, w, o); clips.push(apr);
+    o.push({ k: 'g', clip: apr, ops: [P(D(['M', F - 20, Y - 15, 'C', F - 8, Y - 17, F + 2, Y - 20, F + nz + 4, Y - 21, 'L', F + nz + 4, Y, 'L', F - 20, Y, 'Z']), bawahG)] });
+    o.push(P(D(['M', F - 12.5, Y - 31, 'C', F - 11, Y - 35, fx - 2, fy, fx + 1, fy - 0.5]), 'none', 'rgba(255,255,255,0.5)', 0.8));
+    if (sp.aksen || sp.livery) o.push(P(D(['M', F - 12, Y - 28, 'L', F - 9.5, Y - 29.5, 'L', F - 2, Y - 18.5, 'L', F - 4.8, Y - 17.8, 'Z']), sp.aksen || sp.livery, 'none', 0, 0.95));
+    /* garnis tengah gelap + lampu LED di hidung */
+    o.push(P(D(['M', F - 3, Y - 25.5, 'L', F + nz - 1, Y - 24, 'L', F + nz - 2.5, Y - 19.4, 'L', F - 4, Y - 19.6, 'Z']), '#121419', '#30343b', 0.4));
+    if (hs === 'bulat') {
+      o.push(C(F + nz - 3.2, Y - 27.4, 3.4, KROM[1], '#475569', 0.5));
+      o.push(C(F + nz - 3.2, Y - 27.4, 2.6, rg(F + nz - 2.5, Y - 28.2, 3, [[0, '#ffffff'], [0.55, '#fef9c3'], [1, '#eab308']])));
+    } else if (hs === 'tajam') {
+      o.push(P(D(['M', F - 4, Y - 29.2, 'L', F + nz - 0.5, Y - 27.4, 'L', F + nz, Y - 25.6, 'L', F - 3, Y - 26.6, 'Z']), lg(0, Y - 29, 0, Y - 25.6, [[0, '#ffffff'], [1, '#bae6fd']]), '#0f172a', 0.5));
+      o.push(P(D(['M', F - 1, Y - 24.8, 'L', F + nz - 1.5, Y - 23.6, 'L', F + nz - 2, Y - 22.4, 'L', F - 0.6, Y - 23.2, 'Z']), '#e0f2fe', '#0f172a', 0.4));
+    } else {
+      o.push(P(D(['M', F - 3, Y - 28.6, 'L', F + nz - 0.5, Y - 27.2, 'L', F + nz - 0.2, Y - 25.8, 'L', F - 2.4, Y - 26.6, 'Z']), lg(0, Y - 28.6, 0, Y - 25.8, [[0, '#ffffff'], [1, '#bae6fd']]), '#0f172a', 0.5));
+    }
+    o.push(L(F - 7, Y - 23, F + nz - 3, Y - 21.2, ev ? '#7dd3fc' : '#f0f9ff', 0.9));
+    o.push(P(D(['M', F - 9.5, Y - 21.6, 'L', F - 6.5, Y - 21.2, 'L', F - 7, Y - 19.6, 'L', F - 10, Y - 20, 'Z']), '#f59e0b', '#7c2d12', 0.3));
+
+    /* --- spakbor depan ramping --- */
+    var spakD = D(['M', F - R * 0.85, Y - R * 0.62, 'C', F - R * 0.5, Y - R * 1.18, F + R * 0.6, Y - R * 1.2, F + R * 1.02, Y - R * 0.7, 'L', F + R * 0.84, Y - R * 0.6, 'C', F + R * 0.42, Y - R * 1.0, F - R * 0.4, Y - R * 1.0, F - R * 0.66, Y - R * 0.52, 'Z']);
+    tutupOps(sp, spakD, w, o); clips.push(spakD);
+    o.push({ k: 'g', clip: spakD, ops: [P(D(['M', F + R * 0.25, Y - R * 1.3, 'L', F + R * 1.2, Y - R * 1.3, 'L', F + R * 1.2, Y, 'L', F + R * 0.45, Y, 'Z']), bawah)] });
+
+    /* --- batok setang: dasbor digital, setang, tuas rem, spion bersudut --- */
+    var hc = D(['M', fx - 12, fy - 1, 'C', fx - 10, fy - 7, fx - 2, fy - 9.5, fx + 5, fy - 7.5, 'L', fx + 7.5, fy - 3, 'C', fx + 6, fy + 1, fx - 5, fy + 2.5, fx - 12, fy + 1.5, 'Z']);
+    o.push(L(fx - 9, fy - 4, fx - 17, fy - 6.2, '#111317', 2.6));
+    o.push(L(fx - 15, fy - 5.6, fx - 18, fy - 6.4, '#3a3d44', 2.8));
+    o.push(L(fx - 10, fy - 6.4, fx - 17, fy - 8.6, '#6b7280', 0.6));
+    tutupOps(sp, hc, w, o); clips.push(hc);
+    o.push({ k: 'g', clip: hc, ops: [P(D(['M', fx - 14, fy - 0.5, 'L', fx + 9, fy - 2.5, 'L', fx + 9, fy + 4, 'L', fx - 14, fy + 4, 'Z']), HITAM)] });
+    o.push(P(D(['M', fx - 9, fy - 5, 'L', fx - 2.5, fy - 7.6, 'L', fx - 1.4, fy - 5.2, 'L', fx - 7.8, fy - 2.8, 'Z']), lg(0, fy - 8, 0, fy - 3, [[0, '#1e293b'], [1, '#020617']]), '#475569', 0.4));
+    o.push(L(fx - 7.6, fy - 4.4, fx - 3, fy - 6.2, ev ? '#38bdf8' : '#22d3ee', 0.6));
+    if (mx || adv) {
+      var tinggi = adv ? 26 : 19;
+      o.push(P(D(['M', fx + 6, fy - 5, 'C', fx + 5, fy - 12, fx + 1, fy - tinggi + 3, fx - 3, fy - tinggi, 'L', fx - 6, fy - tinggi + 1, 'C', fx - 4, fy - 14, fx - 1, fy - 9, fx - 1, fy - 6, 'Z']), lg(0, fy - tinggi, 0, fy - 4, [[0, 'rgba(203,213,225,0.55)'], [1, 'rgba(15,23,42,0.85)']]), '#475569', 0.6));
+      o.push(L(fx - 4.4, fy - tinggi + 2, fx + 2, fy - 8, 'rgba(255,255,255,0.35)', 0.6));
+    }
+    if (adv) o.push(P(D(['M', fx - 18, fy - 5, 'C', fx - 21, fy - 8, fx - 21, fy - 11, fx - 18, fy - 11.5, 'L', fx - 16, fy - 9, 'L', fx - 15.5, fy - 6.5, 'Z']), '#1f2227', '#0b0c0e', 0.4));
+    var mxr = fx - (mx ? 8 : 6), myr = fy - (mx ? 16 : 15);
+    o.push(L(fx - 6, fy - 7.5, mxr, myr + 1.5, '#16181c', 0.9));
+    o.push(P(D(['M', mxr - 4.5, myr - 1, 'C', mxr - 4, myr - 4, mxr + 2.5, myr - 4.5, mxr + 3, myr - 1.6, 'C', mxr + 3.2, myr + 0.8, mxr - 1, myr + 2.4, mxr - 3.6, myr + 1.6, 'Z']), '#15171b', '#3f434a', 0.4));
+    o.push(P(D(['M', mxr - 3.4, myr - 0.6, 'C', mxr - 3, myr - 2.8, mxr + 1.6, myr - 3.2, mxr + 2, myr - 1.6]), 'none', 'rgba(148,163,184,0.8)', 0.6));
+    if (!(mx || adv)) o.push(P(D(['M', fx + 5.2, fy - 6.8, 'L', fx + 8, fy - 5.4, 'L', fx + 7.6, fy - 3.8, 'L', fx + 5, fy - 4.6, 'Z']), '#f59e0b', '#7c2d12', 0.3));
+
+    /* --- jok bertingkat berjahit (posisi tetap sama dengan rangka pose pengendara) --- */
+    var sCol = sp.seatCol || '#1c1c1e';
+    var seat = mx
+      ? D(['M', sx0 - 2, syT + 4.5, 'C', sx0, syT, sx0 + sL * 0.3, syT - 1, sx0 + sL * 0.4, syT + 1, 'L', sx0 + sL * 0.46, syT + 4.2, 'C', sx0 + sL * 0.6, syT + 4.4, sx1 - 8, syT + 4, sx1 - 4, syT + 2, 'C', sx1 - 1, syT + 1.5, sx1 + 2, syT + 5, sx1 + 2, syT + 9, 'L', sx1, syB - 1.5, 'C', sx0 + sL * 0.5, syB - 2.5, sx0 + 4, syB - 3.5, sx0 - 2, syB - 4.5, 'Z'])
+      : D(['M', sx0 - 3, syT + 4.5, 'C', sx0 - 1, syT + 0.5, sx0 + sL * 0.3, syT - 0.5, sx0 + sL * 0.42, syT + 1.5, 'C', sx0 + sL * 0.55, syT + 3.2, sx1 - 9, syT + 3.4, sx1 - 4, syT + 3.6, 'C', sx1, syT + 4, sx1 + 2.5, syT + 6.5, sx1 + 2, syT + 9.5, 'L', sx1, syB - 2, 'C', sx0 + sL * 0.5, syB - 3, sx0 + 4, syB - 4, sx0 - 3, syB - 4.6, 'Z']);
+    o.push(P(seat, lg(0, syT - 1, 0, syB, [[0, geserHex(sCol, 55)], [0.35, geserHex(sCol, 18)], [0.7, sCol], [1, geserHex(sCol, -30)]]), '#070708', 0.7));
+    o.push({ k: 'g', clip: seat, ops: [
+      P(D(['M', sx0 - 2, syT + 3.4, 'C', sx0, syT + 0.4, sx0 + sL * 0.3, syT, sx0 + sL * 0.42, syT + 2.4, 'C', sx0 + sL * 0.55, syT + 4.2, sx1 - 9, syT + 4.4, sx1 - 2, syT + 4.8]), 'none', 'rgba(255,255,255,0.28)', 0.6),
+      P(D(['M', sx0 + sL * 0.43, syT + 1.6, 'L', sx0 + sL * 0.47, syB - 2.6]), 'none', 'rgba(0,0,0,0.55)', 0.7),
+      P(D(['M', sx0, syB - 5.4, 'C', sx0 + sL * 0.4, syB - 4.6, sx1 - 6, syB - 3.6, sx1 + 1, syB - 2.8]), 'none', sp.jahit || 'rgba(239,68,68,0.55)', 0.4)
+    ] });
+
+    o._mudClips = clips;
+    return o;
+  }
+
   function rakitMotor(sp, w, rot) {
     var B = sp.wb, F = sp.wf, Y = sp.wy, R = sp.wr, o = [], clips = [], fam = KELUARGA[sp.a] || 'sport';
     var ev = !!sp.ev, rimCol = sp.rimCol || '#a1a1aa', gelapBodi = geserHex(w, -70);
     var bulat = sp.a === 'retro' || sp.a === 'vespa' || sp.a === 'vespa946';
     var tanpaCvt = sp.a === 'vespa' || sp.a === 'vespa946';
 
+    if ((fam === 'step' || fam === 'maxi') && !bulat) return rakitMatik(sp, w, rot);
     if (fam === 'step' || fam === 'maxi') {
       var mx = fam === 'maxi';
       /* shock belakang (di balik bodi) */
@@ -897,6 +1085,7 @@
     return [15, -30];
   }
   g.KK_MOTOR_DESAIN = {
+    _ops: { lukisCanvas: lukisCanvas, lukisSvg: lukisSvg, D: D, lg: lg, rg: rg, P: P, C: C, L: L },
     poseMotor: poseMotor,
     stangXY: stangXY,
     seatX: seatX,
