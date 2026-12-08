@@ -310,7 +310,7 @@
     porsche911: {
       body: 'M 10,68 C 8,60 12,49 21,45 C 36,39 50,33 66,26 C 80,22 98,22 115,26 C 129,30 142,39 156,43 C 168,41 182,45 190,52 C 193,57 191,64 186,68 Z',
       glass: 'M 52,41 C 66,30 86,26 111,28 C 124,30 136,37 146,42 Z',
-      pillars: [[100, 28, 2.4, 14]], chromeWin: true,
+      pillars: [[100, 28, 2.4, 14]], chromeWin: true, noFin: true,
       wb: 46, wf: 156, wy: 68, wr: 14.8, rim: 'sport', caliper: '#eab308',
       head: [168, 43, 12, 6.2], tail: [11, 46, 13, 3.2], spoiler: [14, 43, 17, 2.4], mirror: [135, 39], handles: [[104, 47]],
       drvX: 110, drvY: 38, paxX: 0
@@ -346,29 +346,27 @@
     },
     /* Alphard / Vellfire / Lexus LM: VIP luxury MPV dgn buritan melengkung halus, pilar B sirip hiu, floating roof & grille krom */
     luxvan: {
-      body: 'M 12,67 C 8,62 8,50 10,36 L 13,18 Q 16,12 24,12 L 143,12 L 168,34 L 189,39 C 192,43 192,58 187,67 Z',
-      glass: 'M 16,38 L 17,19 Q 18,16 23,16 L 141,16 L 164,37 Z',
-      pillars: [[115, 16, 5.5, 22], [72, 16, 4.2, 22], [17, 16, 4.5, 22]],
+      body: 'M 12,67 C 8,62 8,50 10,36 L 13,18 C 15,13 18,12 24,12 L 143,12 L 168,34 L 189,39 C 192,43 192,58 187,67 Z',
+      glass: 'M 16,38 L 17,19 C 18,16 20,16 23,16 L 141,16 L 164,37 Z',
+      pillars: [[115, 16, 4.6, 22], [72, 16, 3.8, 22], [17, 16, 4.0, 22]],
       crease: 'M 22,49 L 170,46',
-      chromeTrim: 'M 16,38 L 114,38 L 120,17 L 125,17 L 119,39 L 164,39 M 56,65 L 145,65',
-      chromeGrille: [185, 39, 6.5, 25],
       wb: 44, wf: 158, wy: 68, wr: 14.5, rim: 'alloy10', chromeWin: true,
-      head: [173, 39, 15, 6], tail: [10, 31, 10, 8.5], spoiler: [11, 12, 12, 3.2], mirror: [148, 35], handles: [[105, 42], [123, 42]],
+      head: [173, 39, 15, 5.6], tail: [10, 31, 10, 8.5], spoiler: [11, 12, 12, 3.2], mirror: [148, 35], handles: [[105, 42], [123, 42]],
       drvX: 136, drvY: 34, paxX: 78
     },
     /* P339: Archetype Supercar Eropa — Lamborghini (wedge tajam satu sudut) & Ferrari (fender melengkung eksotis) */
     lambo_mid: {
       body: 'M 8,67 C 7,60 11,48 20,45 L 48,41 L 84,26 C 98,23 116,25 136,35 L 160,44 L 191,53 C 195,56 194,63 188,67 Z',
       glass: 'M 70,41 L 88,28 C 100,26 115,28 130,36 L 150,43 Z',
-      pillars: [[112, 28, 2.4, 15]], crease: 'M 38,53 L 86,44 L 148,46',
+      pillars: [[112, 28, 2.4, 15]], crease: 'M 38,53 L 86,44 L 148,46', noFin: true,
       wb: 46, wf: 158, wy: 68, wr: 15.0, rim: 'sport', caliper: '#facc15',
-      head: [173, 49, 16, 3.2], tail: [10, 46, 12, 3.2], spoiler: [9, 36, 19, 3.0], mirror: [139, 40], handles: [[98, 48]],
+      head: [173, 49, 16, 3.6], tail: [10, 46, 12, 3.4], mirror: [139, 40], handles: [[98, 48]],
       drvX: 112, drvY: 40, paxX: 0
     },
     ferrari_mid: {
       body: 'M 10,67 C 8,59 12,48 22,44 L 50,40 C 66,28 86,25 110,28 C 128,31 144,39 158,43 C 170,41 184,45 192,53 C 194,59 191,65 186,67 Z',
       glass: 'M 62,40 C 74,30 90,28 108,29 C 122,31 135,38 146,42 Z',
-      pillars: [[104, 29, 2.2, 13]], crease: 'M 50,54 C 76,45 108,44 136,47',
+      pillars: [[104, 29, 2.2, 13]], crease: 'M 50,54 C 76,45 108,44 136,47', noFin: true,
       wb: 46, wf: 157, wy: 68, wr: 15.0, rim: 'sport', caliper: '#ef4444',
       head: [172, 45, 15, 4.2], tail: [11, 45, 10, 4.4], spoiler: [13, 42, 15, 2.2], mirror: [136, 40], handles: [[100, 47]],
       drvX: 110, drvY: 39, paxX: 0
@@ -376,7 +374,7 @@
     gt_euro: {
       body: 'M 10,67 C 9,58 11,47 18,43 L 40,38 L 62,23 C 76,20 104,20 118,26 L 142,38 C 160,39 180,42 188,48 C 191,54 190,62 186,67 Z',
       glass: 'M 48,39 L 66,25 C 79,23 102,23 114,28 L 136,39 Z',
-      pillars: [[94, 24, 2.6, 15]], crease: 'M 32,47 L 168,45',
+      pillars: [[94, 24, 2.6, 15]], crease: 'M 32,47 L 168,45', noFin: true,
       wb: 45, wf: 158, wy: 68, wr: 14.5, rim: 'alloy10', caliper: '#ef4444', chromeWin: true,
       head: [173, 45, 13, 5], tail: [11, 44, 11, 4.5], spoiler: [13, 40, 14, 2.5], mirror: [130, 37], handles: [[98, 45]],
       drvX: 106, drvY: 36, paxX: 0
@@ -392,17 +390,17 @@
     rolls_sedan: {
       body: 'M 8,67 C 7,57 8,45 13,40 L 34,37 L 48,18 C 66,15 116,15 132,19 L 152,36 L 188,39 C 192,42 192,56 189,67 Z',
       glass: 'M 40,37 L 52,21 C 68,18 114,18 128,21 L 146,37 Z',
-      pillars: [[96, 19, 3.8, 18], [58, 20, 3, 17]], chromeWin: true, chromeGrille: [185, 42, 6, 21],
-      wb: 43, wf: 160, wy: 68, wr: 14.8, rim: 'retro',
-      head: [174, 42, 11, 5.5], tail: [9, 43, 8, 7], mirror: [138, 35], handles: [[90, 42], [102, 42]],
+      pillars: [[96, 19, 3.8, 18], [58, 20, 3, 17]], chromeWin: true, noFin: true,
+      wb: 43, wf: 160, wy: 68, wr: 14.8, rim: 'alloy10',
+      head: [174, 42, 11, 5.2], tail: [9, 43, 8, 7], mirror: [138, 35], handles: [[87, 42], [100, 42]],
       drvX: 118, drvY: 34, paxX: 74
     },
     rolls_suv: {
       body: 'M 10,64 L 10,36 L 20,13 C 34,11 128,11 142,15 L 158,34 L 189,37 C 193,40 193,54 190,64 Z',
       glass: 'M 22,35 L 27,17 L 136,17 L 152,35 Z',
-      pillars: [[102, 17, 4, 18], [58, 17, 3.6, 18]], chromeWin: true, chromeGrille: [186, 40, 6, 20],
+      pillars: [[102, 17, 4, 18], [58, 17, 3.6, 18]], chromeWin: true,
       wb: 44, wf: 160, wy: 66, wr: 16.5, rim: 'alloy10', clad: true,
-      head: [175, 39, 11, 6], tail: [10, 38, 6, 10], step: [62, 64, 78, 3.4], mirror: [144, 32], handles: [[90, 40], [102, 40]],
+      head: [175, 39, 11, 5.6], tail: [10, 38, 6, 10], step: [62, 64, 78, 3.4], mirror: [144, 32], handles: [[89, 40], [102, 40]],
       drvX: 122, drvY: 32, paxX: 76
     },
     taycan_ev: {
@@ -669,7 +667,7 @@
       }
     }
     /* gril intake bawah & lampu kabut depan untuk mobil non-sultan (sultan memakai detail presisi sendiri) */
-    if (!sp.boxTruk && sp.head && !sp.sultanId) {
+    if (!sp.boxTruk && sp.head) {
       var gyB = wy - 10;
       if (!sp.ev) {
         o.push(P(D(['M', b.x1 - 12, gyB, 'L', b.x1 - 0.5, gyB - 0.4, 'L', b.x1 - 1, gyB + 5.2, 'L', b.x1 - 10.5, gyB + 5.5, 'Z']), '#0b0d10', '#334155', 0.4));
@@ -712,12 +710,8 @@
     if (sp.handles && sp.handles.length) { var hk = sp.handles[sp.handles.length - 1]; o.push(C(hk[0] + 8.5, hk[1] + 1, 0.55, '#94a3b8')); }
     if (!sp.ev && !sp.boxTruk) { o.push(P(D(['M', b.x0 + 4, b.y1 - 2.6, 'L', b.x0 + 10, b.y1 - 2.8, 'L', b.x0 + 10, b.y1 - 0.6, 'L', b.x0 + 4, b.y1 - 0.4, 'Z']), lg(0, b.y1 - 3, 0, b.y1, [[0, '#f4f4f5'], [1, '#52525b']]), '#27272a', 0.4)); }
     o.push(L(b.x0 + 1.2, b.y1 - 8, b.x0 + 1.2, b.y1 - 5, '#dc2626', 1.1));
-    if (!sp.sultanId && sp.head && !sp.boxTruk) { var hf = sp.head; o.push(C(hf[0] + hf[2] - 3, Math.min(sp.wy - 4, hf[1] + hf[3] + 9), 1.3, '#f8fafc', '#334155', 0.4)); }
-    if (sp.sultanId && SULTAN_PRO[sp.sultanId] && SULTAN_PRO[sp.sultanId].detail) {
-      SULTAN_PRO[sp.sultanId].detail(o, w, OP, b, gk, belt, sp);
-    } else {
-      detailMerek(sp, w, OP, b, gk, belt, o);
-    }
+    if (sp.head && !sp.boxTruk) { var hf = sp.head; o.push(C(hf[0] + hf[2] - 3, Math.min(sp.wy - 4, hf[1] + hf[3] + 9), 1.3, '#f8fafc', '#334155', 0.4)); }
+    detailMerek(sp, w, OP, b, gk, belt, o);
     return o;
   }
   /* P504: DETAIL MEREK ASLI — identitas visual spesifik tiap merek & model (gril, DRL, air intake, trim pilar, aksesori bodi) identik di Canvas & SVG */
@@ -742,21 +736,32 @@
       o.push(P(D(['M', x1 - 18, y1 - 2.2, 'L', x1 + 1.5, y1 - 1.5, 'L', x1 + 0.5, y1 + 0.5, 'L', x1 - 18, y1 + 0.3, 'Z']), '#111827'));
       o.push(P(D(['M', x0 + 1, y1 - 4.5, 'L', x0 + 14, y1 - 4.5, 'L', x0 + 14, y1, 'L', x0 + 1, y1, 'Z']), '#0b0d10'));
       if (id === 'aventadorsvj') {
-        o.push(L(x0 + 6, y0 + 12, x0 + 6, y0 + 20, '#0f172a', 1.8));
-        o.push(L(x0 + 14, y0 + 12, x0 + 14, y0 + 20, '#0f172a', 1.6));
-        o.push(P(D(['M', x0 + 1, y0 + 10, 'L', x0 + 20, y0 + 11.5, 'L', x0 + 19, y0 + 14, 'L', x0 + 0.5, y0 + 12.6, 'Z']), '#111827', '#334155', 0.4));
+        /* Louver mesin V12 + sayap swan-neck SVJ + aksen splitter */
+        o.push(P(D(['M', x0 + 18, belt + 1, 'L', x0 + 54, y0 + 10, 'L', x0 + 50, belt + 1, 'Z']), '#0f172a'));
+        for (var lv = 0; lv < 3; lv++) o.push(L(x0 + 25 + lv * 8, belt - 1 - lv * 1.5, x0 + 31 + lv * 8, belt - 3.5 - lv * 1.5, '#475569', 0.65));
+        o.push(L(x0 + 7, y0 + 13, x0 + 5, y0 + 21, '#0f172a', 1.6));
+        o.push(L(x0 + 15, y0 + 13, x0 + 13, y0 + 20, '#0f172a', 1.5));
+        o.push(P(D(['M', x0 + 1, y0 + 10.5, 'L', x0 + 21, y0 + 12, 'L', x0 + 20, y0 + 14.4, 'L', x0 + 0.5, y0 + 13, 'Z']), '#111827', '#475569', 0.4));
+      }
+      if (id === 'urus19') {
+        o.push(P(D(['M', sp.wf - 20, belt + 4, 'L', sp.wf - 14, belt + 3.5, 'L', sp.wf - 15.5, belt + 11, 'L', sp.wf - 21, belt + 11, 'Z']), '#0f172a', '#475569', 0.4));
       }
       return;
     }
     /* 2. FERRARI (F8 / 488 Pista / Portofino): Scuderia shield kuning, side intake aerodinamis tipis, twin round tail, striping Pista */
     if (id === 'ferrarif8' || id === 'ferrari488pista' || id === 'portofino19') {
-      o.push(P(D(['M', sp.wb + 20, belt + 3.5, 'C', sp.wb + 25, belt + 2.5, sp.wb + 32, belt + 3.5, sp.wb + 35, belt + 7, 'L', sp.wb + 32, belt + 10.5, 'C', sp.wb + 27, belt + 9, sp.wb + 22, belt + 9.5, sp.wb + 19, belt + 10.5, 'Z']), '#18181b', 'rgba(255,255,255,0.22)', 0.4));
+      if (id === 'portofino19') {
+        o.push(P(D(['M', sp.wf - 24, belt + 6, 'L', sp.wf - 14, belt + 4.5, 'L', sp.wf - 15.5, belt + 11.5, 'L', sp.wf - 25, belt + 12.5, 'Z']), '#111827', 'rgba(255,255,255,0.2)', 0.4));
+      } else {
+        o.push(P(D(['M', sp.wb + 20, belt + 3.5, 'C', sp.wb + 25, belt + 2.5, sp.wb + 32, belt + 3.5, sp.wb + 35, belt + 7, 'L', sp.wb + 32, belt + 10.5, 'C', sp.wb + 27, belt + 9, sp.wb + 22, belt + 9.5, sp.wb + 19, belt + 10.5, 'Z']), '#18181b', 'rgba(255,255,255,0.22)', 0.4));
+        if (id === 'ferrari488pista') o.push(L(sp.wb + 20, belt + 7, sp.wb + 33, belt + 7, '#cbd5e1', 0.65));
+      }
       o.push(P(D(['M', sp.wf - 18, belt + 4.5, 'L', sp.wf - 14.2, belt + 4.5, 'L', sp.wf - 16.1, belt + 8.4, 'Z']), '#facc15', '#713f12', 0.4));
       o.push(C(x0 + 4, belt + 5.5, 2.2, '#7f1d1d', '#ef4444', 0.9));
       o.push(C(x0 + 8.6, belt + 5.5, 1.9, '#7f1d1d', '#ef4444', 0.8));
       if (id === 'ferrari488pista') {
-        o.push(L(x1 - 32, belt + 2.5, x1 - 5, belt + 6, '#f8fafc', 1.6));
-        o.push(L(x1 - 32, belt + 4.0, x1 - 5, belt + 7.5, '#1d4ed8', 0.9));
+        o.push(L(x1 - 30, belt + 2.5, x1 - 5, belt + 6.2, '#f8fafc', 1.4));
+        o.push(L(x1 - 30, belt + 3.8, x1 - 5, belt + 7.5, '#1d4ed8', 0.8));
       }
       return;
     }
@@ -786,23 +791,40 @@
         o.push(P(D(['M', t[0], t[1] + 1, 'L', t[0] + t[2] + 3, t[1] + 1, 'L', t[0] + t[2] + 3, t[1] + 3.2, 'L', t[0], t[1] + 3.2, 'Z']), '#ef4444', '#7f1d1d', 0.35));
         o.push(L(t[0] + 0.5, t[1] + 2.1, t[0] + t[2] + 2.4, t[1] + 2.1, '#fee2e2', 0.7));
       }
-      if (id === 'cayman718') o.push(P(D(['M', sp.wb + 20, belt + 5, 'L', sp.wb + 31, belt + 4, 'L', sp.wb + 30, belt + 12, 'L', sp.wb + 19, belt + 12, 'Z']), '#0f172a'));
+      if (id === 'cayman718') o.push(P(D(['M', sp.wb + 20, belt + 5, 'L', sp.wb + 31, belt + 4, 'L', sp.wb + 30, belt + 12, 'L', sp.wb + 19, belt + 12, 'Z']), '#0f172a', '#475569', 0.35));
+      if (id === 'macans19') o.push(P(D(['M', sp.wb + 18, y1 - 8, 'L', sp.wf - 18, y1 - 8.5, 'L', sp.wf - 18, y1 - 3.5, 'L', sp.wb + 18, y1 - 3.5, 'Z']), '#18181b', '#3f3f46', 0.35));
       if (id === 'taycan20' || id === 'panamera19') o.push(L(sp.wf - 18, belt + 4, sp.wf - 20, belt + 13, '#0f172a', 1.6));
+      if (id === 'taycan20' && h) o.push(L(h[0] + h[2] - 2, h[1] + h[3], h[0] + h[2] - 3.5, y1 - 5, '#0f172a', 1.5));
+      return;
+    }
+    /* 4b. ASTON MARTIN VANTAGE & BENTLEY CONTINENTAL GT: ciri khas strake perak Aston & gril matrix + lis krom Bentley */
+    if (id === 'astonvantage') {
+      o.push(P(D(['M', sp.wf - 44, belt + 7.5, 'L', sp.wf - 16, belt + 5.5, 'L', sp.wf - 16, belt + 8.5, 'L', sp.wf - 44, belt + 9.5, 'Z']), '#0f172a'));
+      o.push(L(sp.wf - 44, belt + 8.3, sp.wf - 16, belt + 6.8, '#e2e8f0', 0.9));
+      return;
+    }
+    if (id === 'bentleymul') {
+      o.push(P(D(['M', x1 - 5.5, belt + 4, 'L', x1 + 0.6, belt + 4.5, 'L', x1 + 0.4, y1 - 4.5, 'L', x1 - 5.5, y1 - 4.5, 'Z']), lg(x1 - 5, 0, x1 + 1, 0, [[0, '#94a3b8'], [0.5, '#f8fafc'], [1, '#64748b']]), '#334155', 0.45));
+      o.push(P(D(['M', sp.wf - 22, belt + 7, 'L', sp.wf - 16, belt + 7, 'L', sp.wf - 17, belt + 12.5, 'L', sp.wf - 23, belt + 12.5, 'Z']), '#e2e8f0', '#475569', 0.35));
+      o.push(L(sp.wb + 16, y1 - 3.5, sp.wf - 16, y1 - 3.5, '#f1f5f9', 1.1));
       return;
     }
     /* 5. ROLLS-ROYCE (Phantom / Cullinan) & RANGE ROVER: Pantheon waterfall grille + Spirit of Ecstasy + coach doors */
     if (id === 'phantom19' || id === 'cullinan19') {
-      o.push(P(D(['M', x1 - 5.5, belt + 1, 'L', x1 + 0.8, belt + 1, 'L', x1 + 0.8, y1 - 5, 'L', x1 - 5.5, y1 - 5, 'Z']), lg(x1 - 5, 0, x1 + 1, 0, [[0, '#94a3b8'], [0.5, '#ffffff'], [1, '#64748b']]), '#334155', 0.45));
-      for (var rg = 0; rg < 4; rg++) o.push(L(x1 - 4.5 + rg * 1.4, belt + 2, x1 - 4.5 + rg * 1.4, y1 - 6, '#475569', 0.45));
+      o.push(P(D(['M', x1 - 5.5, belt + 1.5, 'L', x1 + 0.8, belt + 1.8, 'L', x1 + 0.8, y1 - 4.5, 'L', x1 - 5.5, y1 - 4.5, 'Z']), lg(x1 - 5, 0, x1 + 1, 0, [[0, '#94a3b8'], [0.5, '#ffffff'], [1, '#64748b']]), '#334155', 0.45));
+      for (var rg = 0; rg < 4; rg++) o.push(L(x1 - 4.5 + rg * 1.4, belt + 2.6, x1 - 4.5 + rg * 1.4, y1 - 5.5, '#475569', 0.45));
       /* Spirit of Ecstasy figurine di ujung kap */
-      o.push(P(D(['M', x1 - 3.5, belt + 0.8, 'L', x1 - 2.2, belt - 3.6, 'L', x1 - 5.2, belt - 2.2, 'L', x1 - 2.6, belt + 0.8, 'Z']), '#e2e8f0', '#475569', 0.25));
-      /* Garis coachline emas/perak sepanjang bodi */
+      o.push(P(D(['M', x1 - 3.5, belt + 1.2, 'L', x1 - 2.2, belt - 3.4, 'L', x1 - 5.0, belt - 2.0, 'L', x1 - 2.6, belt + 1.2, 'Z']), '#e2e8f0', '#475569', 0.25));
+      /* Garis coachline emas tipis & lis sill krom bawah */
       o.push(L(x0 + 10, belt + 3.2, x1 - 12, belt + 3.2, '#e2c87d', 0.65));
+      o.push(L(sp.wb + 16, y1 - 3.2, sp.wf - 16, y1 - 3.2, '#e2e8f0', 1.0));
       return;
     }
     if (id === 'rangerover19') {
-      o.push(P(D(['M', sp.wf - 20, belt + 3, 'L', sp.wf - 15, belt + 3, 'L', sp.wf - 16, belt + 15, 'L', sp.wf - 21, belt + 15, 'Z']), '#0f172a', '#cbd5e1', 0.45));
+      o.push(P(D(['M', sp.wf - 21, belt + 3.5, 'L', sp.wf - 15, belt + 3.5, 'L', sp.wf - 16, belt + 15.5, 'L', sp.wf - 22, belt + 15.5, 'Z']), '#e2e8f0', '#475569', 0.4));
+      for (var rr = 0; rr < 3; rr++) o.push(L(sp.wf - 19.8 + rr * 1.7, belt + 5, sp.wf - 20.3 + rr * 1.7, belt + 14, '#1e293b', 0.65));
       o.push(L(x0 + 8, belt + 2.2, x1 - 8, belt + 2.2, 'rgba(255,255,255,0.45)', 0.8));
+      o.push(L(sp.wb + 16, y1 - 3.4, sp.wf - 16, y1 - 3.4, '#e2e8f0', 1.0));
       return;
     }
     /* 6. MERCEDES-AMG G 63: sein di atas fender, engsel pintu luar, rub-strip samping, knalpot samping AMG ganda */
@@ -849,11 +871,21 @@
       }
       return;
     }
-    /* 10. ALPHARD / VELLFIRE / LEXUS LM: gril krom besar berlapis + pilar B sirip hiu + list krom bawah */
+    /* 10. ALPHARD / VELLFIRE / LEXUS LM: gril krom besar berlapis + pilar B sirip hiu krom halus + list krom bawah */
     if (a === 'luxvan' || id === 'alphard' || id === 'vellfire' || id === 'lexuslm') {
-      o.push(P(D(['M', x1 - 6.5, belt + 2, 'L', x1 + 0.8, belt + 2.5, 'L', x1 + 0.6, y1 - 4, 'L', x1 - 6.5, y1 - 4, 'Z']), lg(x1 - 6, 0, x1 + 1, 0, [[0, '#64748b'], [0.5, '#f8fafc'], [1, '#475569']]), '#1e293b', 0.5));
-      for (var ag = 0; ag < 6; ag++) o.push(L(x1 - 6, belt + 4 + ag * 3.4, x1 + 0.5, belt + 4.2 + ag * 3.4, id === 'lexuslm' ? '#334155' : '#94a3b8', 0.65));
-      if (id === 'vellfire' && h) o.push(L(h[0] + 1, h[1] + h[3] * 0.55, h[0] + h[2], h[1] + h[3] * 0.55, '#0f172a', 1.1));
+      /* Gril depan bertingkat khas masing-masing (waterfall Alphard / dark-chrome Vellfire / Spindle Lexus LM) */
+      o.push(P(D(['M', x1 - 6.5, belt + 2, 'L', x1 + 0.8, belt + 2.5, 'L', x1 + 0.6, y1 - 3.5, 'L', x1 - 6.5, y1 - 3.5, 'Z']),
+        id === 'vellfire' ? '#18181b' : lg(x1 - 6, 0, x1 + 1, 0, [[0, '#64748b'], [0.5, '#f8fafc'], [1, '#475569']]), '#334155', 0.45));
+      for (var ag = 0; ag < 6; ag++) o.push(L(x1 - 5.8, belt + 4 + ag * 3.4, x1 + 0.4, belt + 4.2 + ag * 3.4, id === 'vellfire' ? '#cbd5e1' : id === 'lexuslm' ? '#334155' : '#64748b', 0.65));
+      /* Ciri khas pilar B & trim kaca krom perak (selaras Fortuner!) */
+      if (id === 'lexuslm') {
+        o.push(P(D(['M', gk.x0 + 2, belt, 'L', 108, belt, 'C', 115, belt, 119, 24, 125, 17, 'L', 140, 17]), 'none', '#f8fafc', 1.3));
+        if (t) o.push(L(t[0], t[1] + 3.5, t[0] + t[2] + 3, t[1] + 3.5, '#ef4444', 1.4));
+      } else {
+        o.push(P(D(['M', 111, belt + 0.5, 'L', 117, 16.5, 'L', 123, 16.5, 'L', 117, belt + 0.5, 'Z']), id === 'vellfire' ? '#18181b' : w, '#cbd5e1', 0.75));
+        o.push(P(D(['M', gk.x0 + 2, belt, 'L', 111, belt, 'L', 117, 16.5, 'L', 140, 16.5]), 'none', '#e2e8f0', 1.1));
+      }
+      if (id === 'vellfire' && h) o.push(L(h[0] + 1, h[1] + h[3] * 0.52, h[0] + h[2] + 0.5, h[1] + h[3] * 0.52, '#0f172a', 1.2));
       o.push(L(sp.wb + 16, y1 - 3.6, sp.wf - 16, y1 - 3.6, '#f1f5f9', 1.1));
       return;
     }
@@ -1293,13 +1325,13 @@
     audir8_19:    { a: 'ferrari_mid',  w: '#3b82f6', rim: 'sport', caliper: '#ef4444', headStyle: 'sipit', tailStyle: 'strip' },
     urus19:       { a: 'urus_suv',     w: '#facc15', roof: '#18181b', rim: 'sport', caliper: '#facc15', headStyle: 'sipit', tailStyle: 'strip' },
     bentleymul:   { a: 'gt_euro',      w: '#1e3a5f', chromeWin: true, rim: 'alloy10', headStyle: 'bulat', tailStyle: 'strip' },
-    portofino19:  { a: 'ferrari_mid',  w: '#dc2626', rim: 'sport', caliper: '#facc15', headStyle: 'sipit', tailStyle: 'bulat' },
+    portofino19:  { a: 'gt_euro',      w: '#dc2626', rim: 'sport', caliper: '#facc15', headStyle: 'sipit', tailStyle: 'bulat' },
     huracanevo:   { a: 'lambo_mid',    w: '#f97316', rim: 'sport', caliper: '#f97316', headStyle: 'sipit', tailStyle: 'strip' },
     mclaren720s:  { a: 'ferrari_mid',  w: '#ea580c', roof: '#18181b', rim: 'sport', caliper: '#f97316', headStyle: 'sipit', tailStyle: 'strip' },
     ferrarif8:    { a: 'ferrari_mid',  w: '#dc2626', rim: 'sport', caliper: '#facc15', headStyle: 'sipit', tailStyle: 'strip' },
-    ferrari488pista:{ a: 'ferrari_mid',w: '#b91c1c', roof: '#f8fafc', rim: 'sport', caliper: '#facc15', headStyle: 'sipit', tailStyle: 'strip' },
+    ferrari488pista:{ a: 'ferrari_mid',w: '#b91c1c', rim: 'sport', caliper: '#facc15', headStyle: 'sipit', tailStyle: 'strip' },
     cullinan19:   { a: 'rolls_suv',    w: '#18181b', chromeWin: true, rim: 'alloy10', caliper: '#ef4444', headStyle: 'tegak', tailStyle: 'vert' },
-    aventadorsvj: { a: 'lambo_mid',    w: '#16a34a', roof: '#18181b', rim: 'sport', caliper: '#22c55e', headStyle: 'sipit', tailStyle: 'strip' },
+    aventadorsvj: { a: 'lambo_mid',    w: '#16a34a', rim: 'sport', caliper: '#22c55e', headStyle: 'sipit', tailStyle: 'strip' },
     phantom19:    { a: 'rolls_sedan',  w: '#1e293b', roof: '#cbd5e1', chromeWin: true, headStyle: 'tegak', tailStyle: 'vert' }
   };
   Object.keys(MOBIL_P221).forEach(function (k) { SPEK[k] = MOBIL_P221[k]; });
@@ -1346,1160 +1378,7 @@
     }
     return out.join(' ');
   }
-  /* ---------- P512: ENGINE STUDIO VECTOR 400×180 — 26 MOBIL SULTAN (100% IDENTIK SVG DEALER & CANVAS JALAN) ---------- */
-  function n1s(v) { return Math.round(v * 10) / 10; }
-  function scalePath05(d) {
-    return String(d).replace(/-?\d*\.?\d+/g, function (v) { return (parseFloat(v) * 0.5).toFixed(1); });
-  }
-  function arch400(wx, wy, ra, yB) {
-    return ' L ' + n1s(wx + ra) + ',' + n1s(yB) +
-      ' C ' + n1s(wx + ra) + ',' + n1s(wy - ra * 0.58) + ' ' + n1s(wx + ra * 0.58) + ',' + n1s(wy - ra) + ' ' + n1s(wx) + ',' + n1s(wy - ra) +
-      ' C ' + n1s(wx - ra * 0.58) + ',' + n1s(wy - ra) + ' ' + n1s(wx - ra) + ',' + n1s(wy - ra * 0.58) + ' ' + n1s(wx - ra) + ',' + n1s(yB);
-  }
-  function well400(wx, wy, ra, yB) {
-    var r = ra - 0.5;
-    return 'M ' + n1s(wx - r) + ',' + n1s(yB) +
-      ' C ' + n1s(wx - r) + ',' + n1s(wy - r * 0.58) + ' ' + n1s(wx - r * 0.58) + ',' + n1s(wy - r) + ' ' + n1s(wx) + ',' + n1s(wy - r) +
-      ' C ' + n1s(wx + r * 0.58) + ',' + n1s(wy - r) + ' ' + n1s(wx + r) + ',' + n1s(wy - r * 0.58) + ' ' + n1s(wx + r) + ',' + n1s(yB) + ' Z';
-  }
-  function archLip400(wx, wy, ra, yB) {
-    var r = ra + 2.1;
-    return 'M ' + n1s(wx - r) + ',' + n1s(Math.min(yB - 2, wy + 2)) +
-      ' C ' + n1s(wx - r) + ',' + n1s(wy - r * 0.62) + ' ' + n1s(wx - r * 0.62) + ',' + n1s(wy - r) + ' ' + n1s(wx) + ',' + n1s(wy - r) +
-      ' C ' + n1s(wx + r * 0.62) + ',' + n1s(wy - r) + ' ' + n1s(wx + r) + ',' + n1s(wy - r * 0.62) + ' ' + n1s(wx + r) + ',' + n1s(Math.min(yB - 2, wy + 2));
-  }
-  var ST = {
-    p: function (d, f, s, sw, a) { return { k: 'p', d: d, f: f || 'none', s: s || '', sw: sw || 0, a: a }; },
-    c: function (x, y, r, f, s, sw, a) { return { k: 'c', x: x, y: y, r: r, f: f || 'none', s: s || '', sw: sw || 0, a: a }; },
-    e: function (x, y, rx, ry, rot, f, s, sw, a) { return { k: 'e', x: x, y: y, rx: rx, ry: ry, rot: rot || 0, f: f || 'none', s: s || '', sw: sw || 0, a: a }; },
-    r: function (x, y, w, h, rx, f, s, sw, a) { return { k: 'r', x: x, y: y, w: w, h: h, rx: rx || 0, f: f || 'none', s: s || '', sw: sw || 0, a: a }; },
-    l: function (x1, y1, x2, y2, s, sw, a) { return { k: 'l', x1: x1, y1: y1, x2: x2, y2: y2, s: s || '#000', sw: sw || 1, a: a }; },
-    t: function (x, y, tx, sz, f, fam) { return { k: 't', x: x, y: y, tx: tx, sz: sz, f: f || '#fff', fam: fam || 'serif' }; },
-    g: function (clip, ops) { return { k: 'g', clip: clip, ops: ops }; },
-    lg: function (x1, y1, x2, y2, st) { return { g: 'l', x1: x1, y1: y1, x2: x2, y2: y2, st: st }; },
-    rg: function (x, y, r, st) { return { g: 'r', x: x, y: y, r: r, st: st }; }
-  };
-  function stParsePath(cx, d) {
-    var tok = String(d).match(/[MLCQZmlcqz]|-?\d*\.?\d+/g);
-    if (!tok) return;
-    var i = 0, cmd = 'M';
-    cx.beginPath();
-    while (i < tok.length) {
-      if (/^[MLCQZmlcqz]$/.test(tok[i])) { cmd = tok[i++]; if (cmd === 'Z' || cmd === 'z') cx.closePath(); continue; }
-      if (cmd === 'M') { cx.moveTo(+tok[i++], +tok[i++]); cmd = 'L'; }
-      else if (cmd === 'L') { cx.lineTo(+tok[i++], +tok[i++]); }
-      else if (cmd === 'C') { cx.bezierCurveTo(+tok[i++], +tok[i++], +tok[i++], +tok[i++], +tok[i++], +tok[i++]); }
-      else if (cmd === 'Q') { cx.quadraticCurveTo(+tok[i++], +tok[i++], +tok[i++], +tok[i++]); }
-      else i++;
-    }
-  }
-  function stFillC(cx, f) {
-    if (!f || typeof f === 'string') return f;
-    var gr = f.g === 'l' ? cx.createLinearGradient(f.x1, f.y1, f.x2, f.y2) : cx.createRadialGradient(f.x, f.y, 0, f.x, f.y, Math.max(0.5, f.r));
-    for (var i = 0; i < f.st.length; i++) gr.addColorStop(f.st[i][0], f.st[i][1]);
-    return gr;
-  }
-  function stCanvas(cx, ops) {
-    for (var i = 0; i < ops.length; i++) {
-      var s = ops[i];
-      if (!s) continue;
-      if (s.k === 'g') { cx.save(); stParsePath(cx, s.clip); cx.clip(); stCanvas(cx, s.ops); cx.restore(); continue; }
-      if (s.a !== undefined && s.a !== 1) cx.globalAlpha = s.a;
-      if (s.k === 'p') {
-        stParsePath(cx, s.d);
-        if (s.f && s.f !== 'none') { cx.fillStyle = stFillC(cx, s.f); cx.fill(); }
-        if (s.sw) { cx.strokeStyle = stFillC(cx, s.s); cx.lineWidth = s.sw; cx.lineJoin = 'round'; cx.lineCap = 'round'; cx.stroke(); }
-      } else if (s.k === 'c') {
-        cx.beginPath(); cx.arc(s.x, s.y, Math.max(0.1, s.r), 0, Math.PI * 2);
-        if (s.f && s.f !== 'none') { cx.fillStyle = stFillC(cx, s.f); cx.fill(); }
-        if (s.sw) { cx.strokeStyle = stFillC(cx, s.s); cx.lineWidth = s.sw; cx.stroke(); }
-      } else if (s.k === 'e') {
-        cx.beginPath(); cx.ellipse(s.x, s.y, Math.max(0.1, s.rx), Math.max(0.1, s.ry), s.rot || 0, 0, Math.PI * 2);
-        if (s.f && s.f !== 'none') { cx.fillStyle = stFillC(cx, s.f); cx.fill(); }
-        if (s.sw) { cx.strokeStyle = stFillC(cx, s.s); cx.lineWidth = s.sw; cx.stroke(); }
-      } else if (s.k === 'r') {
-        var rx = Math.min(s.rx || 0, s.w * 0.5, s.h * 0.5);
-        cx.beginPath();
-        cx.moveTo(s.x + rx, s.y); cx.lineTo(s.x + s.w - rx, s.y);
-        if (rx) cx.quadraticCurveTo(s.x + s.w, s.y, s.x + s.w, s.y + rx);
-        cx.lineTo(s.x + s.w, s.y + s.h - rx);
-        if (rx) cx.quadraticCurveTo(s.x + s.w, s.y + s.h, s.x + s.w - rx, s.y + s.h);
-        cx.lineTo(s.x + rx, s.y + s.h);
-        if (rx) cx.quadraticCurveTo(s.x, s.y + s.h, s.x, s.y + s.h - rx);
-        cx.lineTo(s.x, s.y + rx);
-        if (rx) cx.quadraticCurveTo(s.x, s.y, s.x + rx, s.y);
-        cx.closePath();
-        if (s.f && s.f !== 'none') { cx.fillStyle = stFillC(cx, s.f); cx.fill(); }
-        if (s.sw) { cx.strokeStyle = stFillC(cx, s.s); cx.lineWidth = s.sw; cx.stroke(); }
-      } else if (s.k === 'l') {
-        cx.strokeStyle = stFillC(cx, s.s); cx.lineWidth = s.sw; cx.lineCap = 'round';
-        cx.beginPath(); cx.moveTo(s.x1, s.y1); cx.lineTo(s.x2, s.y2); cx.stroke();
-      } else if (s.k === 't') {
-        cx.fillStyle = s.f; cx.font = '700 ' + s.sz + 'px ' + s.fam;
-        cx.textAlign = 'center'; cx.textBaseline = 'middle';
-        cx.fillText(s.tx, s.x, s.y);
-        cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
-      }
-      if (s.a !== undefined && s.a !== 1) cx.globalAlpha = 1;
-    }
-  }
-  function stSvgStop(off, col) {
-    var m = /^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([\d.]+)\s*\)$/i.exec(String(col));
-    if (m) return '<stop offset="' + off + '" stop-color="rgb(' + m[1] + ',' + m[2] + ',' + m[3] + ')" stop-opacity="' + m[4] + '"/>';
-    return '<stop offset="' + off + '" stop-color="' + col + '"/>';
-  }
-  function stSvg(ops, uid) {
-    var defs = '', n = 0;
-    function war(f) {
-      if (!f || typeof f === 'string') return f || 'none';
-      var id = uid + 'g' + (n++);
-      var st = '';
-      for (var j = 0; j < f.st.length; j++) st += stSvgStop(f.st[j][0], f.st[j][1]);
-      if (f.g === 'l') defs += '<linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="' + n1s(f.x1) + '" y1="' + n1s(f.y1) + '" x2="' + n1s(f.x2) + '" y2="' + n1s(f.y2) + '">' + st + '</linearGradient>';
-      else defs += '<radialGradient id="' + id + '" gradientUnits="userSpaceOnUse" cx="' + n1s(f.x) + '" cy="' + n1s(f.y) + '" r="' + n1s(Math.max(0.5, f.r)) + '">' + st + '</radialGradient>';
-      return 'url(#' + id + ')';
-    }
-    function satu(s) {
-      if (!s) return '';
-      var a = (s.a !== undefined && s.a !== 1) ? ' opacity="' + s.a + '"' : '';
-      if (s.k === 'g') {
-        var cid = uid + 'c' + (n++);
-        defs += '<clipPath id="' + cid + '"><path d="' + s.clip + '"/></clipPath>';
-        return '<g clip-path="url(#' + cid + ')">' + s.ops.map(satu).join('') + '</g>';
-      }
-      if (s.k === 'p') return '<path d="' + s.d + '" fill="' + war(s.f) + '"' + (s.sw ? ' stroke="' + war(s.s) + '" stroke-width="' + n1s(s.sw) + '" stroke-linejoin="round" stroke-linecap="round"' : '') + a + '/>';
-      if (s.k === 'c') return '<circle cx="' + n1s(s.x) + '" cy="' + n1s(s.y) + '" r="' + n1s(Math.max(0.1, s.r)) + '" fill="' + war(s.f) + '"' + (s.sw ? ' stroke="' + war(s.s) + '" stroke-width="' + n1s(s.sw) + '"' : '') + a + '/>';
-      if (s.k === 'e') {
-        var tr = s.rot ? ' transform="rotate(' + n1s(s.rot * 57.2958) + ' ' + n1s(s.x) + ' ' + n1s(s.y) + ')"' : '';
-        return '<ellipse cx="' + n1s(s.x) + '" cy="' + n1s(s.y) + '" rx="' + n1s(s.rx) + '" ry="' + n1s(s.ry) + '"' + tr + ' fill="' + war(s.f) + '"' + (s.sw ? ' stroke="' + war(s.s) + '" stroke-width="' + n1s(s.sw) + '"' : '') + a + '/>';
-      }
-      if (s.k === 'r') return '<rect x="' + n1s(s.x) + '" y="' + n1s(s.y) + '" width="' + n1s(s.w) + '" height="' + n1s(s.h) + '"' + (s.rx ? ' rx="' + n1s(s.rx) + '"' : '') + ' fill="' + war(s.f) + '"' + (s.sw ? ' stroke="' + war(s.s) + '" stroke-width="' + n1s(s.sw) + '"' : '') + a + '/>';
-      if (s.k === 'l') return '<line x1="' + n1s(s.x1) + '" y1="' + n1s(s.y1) + '" x2="' + n1s(s.x2) + '" y2="' + n1s(s.y2) + '" stroke="' + war(s.s) + '" stroke-width="' + n1s(s.sw) + '" stroke-linecap="round"' + a + '/>';
-      if (s.k === 't') return '<text x="' + n1s(s.x) + '" y="' + n1s(s.y + s.sz * 0.34) + '" font-size="' + n1s(s.sz) + '" font-weight="700" font-family="' + s.fam + '" fill="' + s.f + '" text-anchor="middle">' + s.tx + '</text>';
-      return '';
-    }
-    var body = ops.map(satu).join('');
-    return '<defs>' + defs + '</defs>' + body;
-  }
-
-  /* Komponen studio otomotif reusable: spion 3D, gagang pintu, celah panel (shut-line), interior kabin, velg OEM 3D */
-  function stMirror(o, x, y, w, gaya) {
-    if (gaya === 'suv') {
-      o.push(ST.p('M ' + n1s(x - 3) + ',' + n1s(y + 9) + ' L ' + n1s(x + 2) + ',' + n1s(y + 9) + ' L ' + n1s(x + 3) + ',' + n1s(y + 4) + ' L ' + n1s(x - 1) + ',' + n1s(y + 4) + ' Z', '#0f172a'));
-      o.push(ST.p('M ' + n1s(x - 3) + ',' + n1s(y + 2) + ' C ' + n1s(x - 1) + ',' + n1s(y - 4) + ' ' + n1s(x + 11) + ',' + n1s(y - 4) + ' ' + n1s(x + 13) + ',' + n1s(y + 1) + ' C ' + n1s(x + 13) + ',' + n1s(y + 6) + ' ' + n1s(x + 3) + ',' + n1s(y + 7) + ' ' + n1s(x - 3) + ',' + n1s(y + 5) + ' Z', ST.lg(0, y - 4, 0, y + 7, [[0, geserHex(w, 45)], [0.55, w], [1, '#111827']]), 'rgba(9,13,22,0.75)', 0.9));
-      o.push(ST.l(x + 2, y + 3.2, x + 11, y + 2.8, '#f59e0b', 1.1));
-    } else if (gaya === 'lux') {
-      o.push(ST.p('M ' + n1s(x - 2) + ',' + n1s(y + 7) + ' L ' + n1s(x + 4) + ',' + n1s(y + 7) + ' L ' + n1s(x + 3) + ',' + n1s(y + 3) + ' L ' + n1s(x - 1) + ',' + n1s(y + 3) + ' Z', '#0f172a'));
-      o.push(ST.e(x + 6, y + 1, 8.2, 4.4, -0.08, ST.lg(0, y - 4, 0, y + 6, [[0, '#f8fafc'], [0.45, geserHex(w, 25)], [1, '#1e293b']]), 'rgba(15,23,42,0.75)', 0.85));
-      o.push(ST.l(x + 2, y + 1.8, x + 12, y + 1.2, '#fde68a', 0.8));
-    } else {
-      o.push(ST.p('M ' + n1s(x) + ',' + n1s(y + 8) + ' L ' + n1s(x + 5) + ',' + n1s(y + 2) + ' L ' + n1s(x + 8) + ',' + n1s(y + 3) + ' L ' + n1s(x + 3) + ',' + n1s(y + 8) + ' Z', '#0f172a'));
-      o.push(ST.p('M ' + n1s(x - 2) + ',' + n1s(y + 1) + ' C ' + n1s(x + 2) + ',' + n1s(y - 4) + ' ' + n1s(x + 12) + ',' + n1s(y - 3) + ' ' + n1s(x + 14) + ',' + n1s(y + 1) + ' C ' + n1s(x + 11) + ',' + n1s(y + 4.5) + ' ' + n1s(x + 3) + ',' + n1s(y + 4.5) + ' ' + n1s(x - 2) + ',' + n1s(y + 2.5) + ' Z', ST.lg(0, y - 4, 0, y + 5, [[0, geserHex(w, 55)], [0.55, w], [1, '#111827']]), 'rgba(9,13,22,0.78)', 0.85));
-    }
-  }
-  function stHandle(o, x, y, gaya, col) {
-    if (gaya === 'rr') {
-      o.push(ST.r(x - 17, y, 14, 3.6, 1.4, '#e2e8f0', '#334155', 0.6));
-      o.push(ST.r(x + 4, y, 14, 3.6, 1.4, '#e2e8f0', '#334155', 0.6));
-      o.push(ST.l(x - 15, y + 1.2, x - 5, y + 1.2, '#ffffff', 0.7));
-      o.push(ST.l(x + 6, y + 1.2, x + 16, y + 1.2, '#ffffff', 0.7));
-    } else if (gaya === 'flush') {
-      o.push(ST.r(x, y, 13, 2.8, 1.2, 'rgba(9,13,22,0.65)'));
-      o.push(ST.r(x + 1, y + 0.5, 11, 1.6, 0.8, col || '#cbd5e1'));
-    } else {
-      o.push(ST.r(x - 1, y + 0.8, 15, 3.6, 1.5, 'rgba(2,6,23,0.42)'));
-      o.push(ST.r(x, y, 13.5, 3.0, 1.3, col || '#e2e8f0', 'rgba(15,23,42,0.5)', 0.55));
-      o.push(ST.l(x + 2, y + 0.9, x + 11.5, y + 0.9, 'rgba(255,255,255,0.65)', 0.65));
-    }
-  }
-  function stSeam(o, x1, y1, x2, y2) {
-    o.push(ST.l(x1, y1, x2, y2, 'rgba(2,6,23,0.48)', 1.05));
-    o.push(ST.l(x1 + 1.1, y1, x2 + 1.1, y2, 'rgba(255,255,255,0.20)', 0.75));
-  }
-  function stSeamP(o, d) {
-    o.push(ST.p(d, 'none', 'rgba(2,6,23,0.48)', 1.05));
-  }
-  function stInterior(o, gBox, gaya, acc) {
-    var x0 = gBox[0], y0 = gBox[1], x1 = gBox[2], y1 = gBox[3];
-    if (gaya === 'bucket') {
-      var sx = x0 + (x1 - x0) * 0.34;
-      o.push(ST.p('M ' + n1s(sx - 6) + ',' + n1s(y1 + 2) + ' L ' + n1s(sx) + ',' + n1s(y0 + 10) + ' C ' + n1s(sx + 2) + ',' + n1s(y0 + 6) + ' ' + n1s(sx + 10) + ',' + n1s(y0 + 6) + ' ' + n1s(sx + 12) + ',' + n1s(y0 + 11) + ' L ' + n1s(sx + 11) + ',' + n1s(y1 + 2) + ' Z', 'rgba(30,41,59,0.88)', acc || 'rgba(148,163,184,0.45)', 0.9));
-      o.push(ST.p('M ' + n1s(x1 - 56) + ',' + n1s(y1 + 2) + ' L ' + n1s(x1 - 44) + ',' + n1s(y1 - 12) + ' L ' + n1s(x1 - 14) + ',' + n1s(y1 - 8) + ' L ' + n1s(x1 - 4) + ',' + n1s(y1 + 2) + ' Z', 'rgba(15,23,42,0.9)'));
-      o.push(ST.l(x1 - 50, y1 - 11, x1 - 44, y1 - 1, '#475569', 2.2));
-    } else if (gaya === 'exec') {
-      var rx = x0 + (x1 - x0) * 0.30, fx = x0 + (x1 - x0) * 0.64;
-      [rx, fx].forEach(function (hx) {
-        o.push(ST.r(hx, y0 + 13, 13, 12, 4, 'rgba(30,41,59,0.78)', 'rgba(148,163,184,0.28)', 0.7));
-        o.push(ST.p('M ' + n1s(hx - 4) + ',' + n1s(y1 + 2) + ' L ' + n1s(hx - 1) + ',' + n1s(y0 + 24) + ' L ' + n1s(hx + 16) + ',' + n1s(y0 + 25) + ' L ' + n1s(hx + 19) + ',' + n1s(y1 + 2) + ' Z', 'rgba(15,23,42,0.84)'));
-      });
-      o.push(ST.p('M ' + n1s(x1 - 42) + ',' + n1s(y1 + 2) + ' L ' + n1s(x1 - 30) + ',' + n1s(y1 - 13) + ' L ' + n1s(x1 - 8) + ',' + n1s(y1 - 10) + ' L ' + n1s(x1) + ',' + n1s(y1 + 2) + ' Z', 'rgba(15,23,42,0.92)'));
-      o.push(ST.l(x1 - 34, y1 - 12, x1 - 29, y1 - 1, '#475569', 2.2));
-    } else if (gaya === 'mpv') {
-      var xs = [x0 + (x1 - x0) * 0.22, x0 + (x1 - x0) * 0.50, x0 + (x1 - x0) * 0.76];
-      xs.forEach(function (hx) {
-        o.push(ST.r(hx, y0 + 16, 13, 13, 4, 'rgba(30,41,59,0.76)', 'rgba(203,213,225,0.25)', 0.7));
-        o.push(ST.p('M ' + n1s(hx - 3) + ',' + n1s(y1 + 2) + ' L ' + n1s(hx) + ',' + n1s(y0 + 29) + ' L ' + n1s(hx + 15) + ',' + n1s(y0 + 29) + ' L ' + n1s(hx + 18) + ',' + n1s(y1 + 2) + ' Z', 'rgba(15,23,42,0.84)'));
-      });
-      o.push(ST.p('M ' + n1s(x1 - 32) + ',' + n1s(y1 + 2) + ' L ' + n1s(x1 - 24) + ',' + n1s(y1 - 14) + ' L ' + n1s(x1 - 4) + ',' + n1s(y1 - 11) + ' L ' + n1s(x1 + 2) + ',' + n1s(y1 + 2) + ' Z', 'rgba(15,23,42,0.92)'));
-    }
-  }
-  function rodaStudioOps(x, y, r, pt, style, cal) {
-    var o = [];
-    var rimR = r * (style === 'offroad_lux' ? 0.68 : style === 'rr_dish' ? 0.73 : 0.78);
-    /* 1. Ban karet profil tipis + kilau dinding samping realistis */
-    o.push(ST.c(x, y, r, ST.rg(x - r * 0.18, y - r * 0.22, r, [[0, '#2e343e'], [0.55, '#191d24'], [0.88, '#0c0e12'], [1, '#040507']])));
-    o.push(ST.c(x, y, r * 0.89, 'none', 'rgba(255,255,255,0.08)', r * 0.08));
-    o.push(ST.p('M ' + n1s(x - r * 0.86) + ',' + n1s(y - r * 0.34) + ' C ' + n1s(x - r * 0.72) + ',' + n1s(y - r * 0.84) + ' ' + n1s(x - r * 0.14) + ',' + n1s(y - r * 0.96) + ' ' + n1s(x + r * 0.34) + ',' + n1s(y - r * 0.87), 'none', 'rgba(255,255,255,0.20)', 1.2));
-    /* 2. Inner barrel + cakram rem berlubang + kaliper Brembo/Keramik */
-    o.push(ST.c(x, y, rimR, ST.rg(x, y, rimR, [[0, '#050609'], [0.8, '#0d1118'], [1, '#1e293b']])));
-    if (style !== 'rr_dish') {
-      o.push(ST.c(x, y, rimR * 0.77, ST.lg(x - rimR * 0.75, y - rimR * 0.75, x + rimR * 0.75, y + rimR * 0.75, [[0, '#d1d5db'], [0.35, '#6b7280'], [0.65, '#9ca3af'], [1, '#4b5563']])));
-      o.push(ST.c(x, y, rimR * 0.64, 'none', 'rgba(15,23,42,0.34)', 0.7));
-      o.push(ST.c(x, y, rimR * 0.50, 'none', 'rgba(15,23,42,0.28)', 0.6));
-      for (var dh = 0; dh < 10; dh++) {
-        var ha = pt * 0.5 + dh * Math.PI * 0.2;
-        o.push(ST.c(x + Math.cos(ha) * rimR * 0.62, y + Math.sin(ha) * rimR * 0.62, 0.85, '#1f2937'));
-      }
-      o.push(ST.c(x, y, rimR * 0.36, '#27272a'));
-      if (cal) {
-        var r1 = rimR * 0.76, r2 = rimR * 0.45;
-        o.push(ST.p('M ' + n1s(x + r1 * 0.60) + ',' + n1s(y - r1 * 0.80) + ' C ' + n1s(x + r1 * 0.98) + ',' + n1s(y - r1 * 0.45) + ' ' + n1s(x + r1 * 1.02) + ',' + n1s(y + r1 * 0.05) + ' ' + n1s(x + r1 * 0.96) + ',' + n1s(y + r1 * 0.28) + ' L ' + n1s(x + r2 * 0.96) + ',' + n1s(y + r2 * 0.28) + ' C ' + n1s(x + r2 * 1.0) + ',' + n1s(y) + ' ' + n1s(x + r2 * 0.92) + ',' + n1s(y - r2 * 0.4) + ' ' + n1s(x + r2 * 0.60) + ',' + n1s(y - r2 * 0.80) + ' Z', ST.lg(x, y - r1, x + r1, y + r1 * 0.3, [[0, geserHex(cal, 45)], [0.5, cal], [1, geserHex(cal, -45)]]), 'rgba(0,0,0,0.5)', 0.65));
-        o.push(ST.c(x + rimR * 0.56, y - rimR * 0.22, 1.05, 'rgba(255,255,255,0.68)'));
-      }
-    }
-    /* 3. Bibir velg 3D metalik */
-    var lipG = (style === 'lambo_y' || style === 'black_mesh')
-      ? ST.lg(x - rimR, y - rimR, x + rimR, y + rimR, [[0, '#a1a1aa'], [0.4, '#27272a'], [0.7, '#71717a'], [1, '#18181b']])
-      : ST.lg(x - rimR, y - rimR, x + rimR, y + rimR, [[0, '#ffffff'], [0.45, '#94a3b8'], [0.75, '#e2e8f0'], [1, '#475569']]);
-    o.push(ST.c(x, y, rimR, 'none', lipG, r * 0.095));
-    /* 4. Palang velg 3D OEM asli (berputar sesuai pt) */
-    var spkLight = ST.lg(x - rimR * 0.6, y - rimR * 0.8, x + rimR * 0.6, y + rimR * 0.8, [[0, '#f8fafc'], [0.48, '#cbd5e1'], [1, '#64748b']]);
-    var spkDark = ST.lg(x - rimR * 0.6, y - rimR * 0.8, x + rimR * 0.6, y + rimR * 0.8, [[0, '#71717a'], [0.45, '#27272a'], [1, '#090b0f']]);
-    if (style === 'lambo_y') {
-      for (var k = 0; k < 5; k++) {
-        var aY = pt + k * Math.PI * 2 / 5 - Math.PI / 2;
-        [-0.24, 0.24].forEach(function (off) {
-          var a2 = aY + off;
-          o.push(ST.p('M ' + n1s(x + Math.cos(aY - 0.14) * rimR * 0.18) + ',' + n1s(y + Math.sin(aY - 0.14) * rimR * 0.18) +
-            ' L ' + n1s(x + Math.cos(aY - 0.06) * rimR * 0.45) + ',' + n1s(y + Math.sin(aY - 0.06) * rimR * 0.45) +
-            ' L ' + n1s(x + Math.cos(a2 - 0.06) * rimR * 0.95) + ',' + n1s(y + Math.sin(a2 - 0.06) * rimR * 0.95) +
-            ' L ' + n1s(x + Math.cos(a2 + 0.06) * rimR * 0.95) + ',' + n1s(y + Math.sin(a2 + 0.06) * rimR * 0.95) +
-            ' L ' + n1s(x + Math.cos(aY + 0.06) * rimR * 0.45) + ',' + n1s(y + Math.sin(aY + 0.06) * rimR * 0.45) +
-            ' L ' + n1s(x + Math.cos(aY + 0.14) * rimR * 0.18) + ',' + n1s(y + Math.sin(aY + 0.14) * rimR * 0.18) + ' Z', spkDark, 'rgba(255,255,255,0.28)', 0.5));
-        });
-      }
-      o.push(ST.c(x, y, rimR * 0.24, '#18181b'));
-      o.push(ST.c(x, y, rimR * 0.17, 'none', '#ef4444', 1.3));
-      o.push(ST.c(x, y, rimR * 0.08, '#facc15'));
-    } else if (style === 'ferrari_star') {
-      for (var kf = 0; kf < 5; kf++) {
-        var aF = pt + kf * Math.PI * 2 / 5 - Math.PI / 2;
-        o.push(ST.p('M ' + n1s(x + Math.cos(aF - 0.24) * rimR * 0.22) + ',' + n1s(y + Math.sin(aF - 0.24) * rimR * 0.22) +
-          ' L ' + n1s(x + Math.cos(aF - 0.09) * rimR * 0.95) + ',' + n1s(y + Math.sin(aF - 0.09) * rimR * 0.95) +
-          ' L ' + n1s(x + Math.cos(aF + 0.09) * rimR * 0.95) + ',' + n1s(y + Math.sin(aF + 0.09) * rimR * 0.95) +
-          ' L ' + n1s(x + Math.cos(aF + 0.24) * rimR * 0.22) + ',' + n1s(y + Math.sin(aF + 0.24) * rimR * 0.22) + ' Z', spkLight, 'rgba(15,23,42,0.55)', 0.6));
-        o.push(ST.l(x + Math.cos(aF) * rimR * 0.28, y + Math.sin(aF) * rimR * 0.28, x + Math.cos(aF) * rimR * 0.90, y + Math.sin(aF) * rimR * 0.90, '#ffffff', 0.8));
-      }
-      o.push(ST.c(x, y, rimR * 0.22, '#e2e8f0', '#475569', 0.6));
-      o.push(ST.c(x, y, rimR * 0.13, '#facc15', '#713f12', 0.5));
-    } else if (style === 'rr_dish') {
-      o.push(ST.c(x, y, rimR * 0.94, ST.rg(x - 4, y - 4, rimR, [[0, '#ffffff'], [0.5, '#cbd5e1'], [0.85, '#64748b'], [1, '#334155']])));
-      for (var kr = 0; kr < 7; kr++) {
-        var aR = pt + kr * Math.PI * 2 / 7;
-        o.push(ST.e(x + Math.cos(aR) * rimR * 0.64, y + Math.sin(aR) * rimR * 0.64, rimR * 0.17, rimR * 0.085, aR, '#0f172a', 'rgba(255,255,255,0.55)', 0.6));
-      }
-      /* Self-righting RR center cap (selalu tegak!) */
-      o.push(ST.c(x, y, rimR * 0.29, '#0f172a', '#f8fafc', 1.0));
-      o.push(ST.t(x, y, 'RR', rimR * 0.28, '#f8fafc', 'Georgia, serif'));
-    } else if (style === 'mission_e') {
-      for (var km = 0; km < 5; km++) {
-        var aM = pt + km * Math.PI * 2 / 5 - Math.PI / 2;
-        o.push(ST.p('M ' + n1s(x + Math.cos(aM - 0.18) * rimR * 0.22) + ',' + n1s(y + Math.sin(aM - 0.18) * rimR * 0.22) +
-          ' L ' + n1s(x + Math.cos(aM - 0.22) * rimR * 0.95) + ',' + n1s(y + Math.sin(aM - 0.22) * rimR * 0.95) +
-          ' L ' + n1s(x + Math.cos(aM + 0.15) * rimR * 0.95) + ',' + n1s(y + Math.sin(aM + 0.15) * rimR * 0.95) +
-          ' L ' + n1s(x + Math.cos(aM + 0.18) * rimR * 0.22) + ',' + n1s(y + Math.sin(aM + 0.18) * rimR * 0.22) + ' Z', '#f8fafc', '#0f172a', 0.9));
-        o.push(ST.p('M ' + n1s(x + Math.cos(aM - 0.05) * rimR * 0.34) + ',' + n1s(y + Math.sin(aM - 0.05) * rimR * 0.34) +
-          ' L ' + n1s(x + Math.cos(aM - 0.10) * rimR * 0.84) + ',' + n1s(y + Math.sin(aM - 0.10) * rimR * 0.84) +
-          ' L ' + n1s(x + Math.cos(aM + 0.04) * rimR * 0.84) + ',' + n1s(y + Math.sin(aM + 0.04) * rimR * 0.84) + ' Z', '#111827'));
-      }
-      o.push(ST.c(x, y, rimR * 0.21, '#111827', '#cbd5e1', 0.7));
-      o.push(ST.c(x, y, rimR * 0.08, '#facc15'));
-    } else if (style === 'black_mesh') {
-      for (var kb = 0; kb < 7; kb++) {
-        var aB = pt + kb * Math.PI * 2 / 7;
-        [-0.14, 0.14].forEach(function (of) {
-          o.push(ST.l(x + Math.cos(aB) * rimR * 0.2, y + Math.sin(aB) * rimR * 0.2, x + Math.cos(aB + of) * rimR * 0.95, y + Math.sin(aB + of) * rimR * 0.95, '#3f3f46', 1.8));
-          o.push(ST.l(x + Math.cos(aB) * rimR * 0.24, y + Math.sin(aB) * rimR * 0.24, x + Math.cos(aB + of) * rimR * 0.92, y + Math.sin(aB + of) * rimR * 0.92, 'rgba(255,255,255,0.22)', 0.55));
-        });
-      }
-      o.push(ST.c(x, y, rimR * 0.22, '#18181b', '#71717a', 0.8));
-      o.push(ST.c(x, y, rimR * 0.08, '#e2e8f0'));
-    } else if (style === 'vip_chrome') {
-      for (var kv = 0; kv < 12; kv++) {
-        var aV = pt + kv * Math.PI * 2 / 12;
-        o.push(ST.p('M ' + n1s(x + Math.cos(aV - 0.09) * rimR * 0.22) + ',' + n1s(y + Math.sin(aV - 0.09) * rimR * 0.22) +
-          ' L ' + n1s(x + Math.cos(aV - 0.05) * rimR * 0.95) + ',' + n1s(y + Math.sin(aV - 0.05) * rimR * 0.95) +
-          ' L ' + n1s(x + Math.cos(aV + 0.05) * rimR * 0.95) + ',' + n1s(y + Math.sin(aV + 0.05) * rimR * 0.95) +
-          ' L ' + n1s(x + Math.cos(aV + 0.09) * rimR * 0.22) + ',' + n1s(y + Math.sin(aV + 0.09) * rimR * 0.22) + ' Z', (kv % 2 === 0) ? spkLight : '#334155'));
-      }
-      o.push(ST.c(x, y, rimR * 0.25, '#e2e8f0', '#475569', 0.6));
-      o.push(ST.c(x, y, rimR * 0.09, '#0f172a'));
-    } else if (style === 'offroad_lux') {
-      for (var ko = 0; ko < 6; ko++) {
-        var aO = pt + ko * Math.PI * 2 / 6;
-        o.push(ST.p('M ' + n1s(x + Math.cos(aO - 0.22) * rimR * 0.24) + ',' + n1s(y + Math.sin(aO - 0.22) * rimR * 0.24) +
-          ' L ' + n1s(x + Math.cos(aO - 0.14) * rimR * 0.94) + ',' + n1s(y + Math.sin(aO - 0.14) * rimR * 0.94) +
-          ' L ' + n1s(x + Math.cos(aO + 0.14) * rimR * 0.94) + ',' + n1s(y + Math.sin(aO + 0.14) * rimR * 0.94) +
-          ' L ' + n1s(x + Math.cos(aO + 0.22) * rimR * 0.24) + ',' + n1s(y + Math.sin(aO + 0.22) * rimR * 0.24) + ' Z', spkDark, '#94a3b8', 0.65));
-      }
-      o.push(ST.c(x, y, rimR * 0.27, '#334155', '#cbd5e1', 0.8));
-      for (var lb = 0; lb < 6; lb++) { var ab = pt + lb * Math.PI / 3; o.push(ST.c(x + Math.cos(ab) * rimR * 0.17, y + Math.sin(ab) * rimR * 0.17, 1.0, '#cbd5e1')); }
-    } else {
-      /* multi_forged: 10-spoke twin-Y sculpted silver forged */
-      for (var ku = 0; ku < 10; ku++) {
-        var aU = pt + ku * Math.PI * 2 / 10;
-        o.push(ST.p('M ' + n1s(x + Math.cos(aU - 0.11) * rimR * 0.20) + ',' + n1s(y + Math.sin(aU - 0.11) * rimR * 0.20) +
-          ' L ' + n1s(x + Math.cos(aU - 0.05) * rimR * 0.95) + ',' + n1s(y + Math.sin(aU - 0.05) * rimR * 0.95) +
-          ' L ' + n1s(x + Math.cos(aU + 0.05) * rimR * 0.95) + ',' + n1s(y + Math.sin(aU + 0.05) * rimR * 0.95) +
-          ' L ' + n1s(x + Math.cos(aU + 0.11) * rimR * 0.20) + ',' + n1s(y + Math.sin(aU + 0.11) * rimR * 0.20) + ' Z', spkLight, 'rgba(15,23,42,0.4)', 0.45));
-      }
-      o.push(ST.c(x, y, rimR * 0.23, '#e2e8f0', '#475569', 0.6));
-      for (var lu = 0; lu < 5; lu++) { var au = pt + lu * Math.PI * 0.4; o.push(ST.c(x + Math.cos(au) * rimR * 0.15, y + Math.sin(au) * rimR * 0.15, 0.95, '#334155')); }
-      o.push(ST.c(x, y, rimR * 0.08, '#111827'));
-    }
-    return o;
-  }
-
-  /* ---------- 26 MODEL MOBIL SULTAN STUDIO 400×180 ---------- */
-  var SULTAN_STUDIO = {
-    /* 1. Lamborghini Aventador SVJ — 4.37:1 low wedge sejati, sayap swan-neck SVJ, louver V12, intake heksagonal */
-    aventadorsvj: {
-      wb: 88, wf: 308, wy: 136.5, wr: 27.5, ra: 30.8, yB: 156, y0: 76, shY: 112, rimS: 'lambo_y', caliper: '#22c55e', interior: 'bucket',
-      gBox: [142, 80, 286, 108], head: [340, 126, 36, 10], drvX: 218, drvY: 100, paxX: 0,
-      body: 'M 18,153 C 14,144 16,118 22,110 C 28,107 40,105 56,102 L 100,95 L 160,77 C 180,74 212,75 236,83 C 258,90 278,99 294,102 C 308,99 328,101 348,110 L 382,130 C 390,135 391,146 387,154 L 382,156' + arch400(308, 136.5, 30.8, 156) + arch400(88, 136.5, 30.8, 156) + ' L 18,153 Z',
-      glass: 'M 138,104 L 168,81 C 186,78.5 214,79.5 234,86.5 C 254,93.5 270,101 286,106 L 222,106 L 154,105 Z',
-      pillars: [[222, 83, 5, 24, 5]],
-      back: function (o, w) {
-        o.push(ST.p('M 28,109 L 23,86 L 29,86 L 34,108 Z', '#111827'));
-        o.push(ST.p('M 44,105 L 41,86 L 46,86 L 49,104 Z', '#111827'));
-        o.push(ST.p('M 10,82 L 54,85 C 57,85 57,89 55,90 L 12,88 C 9,88 8,84 10,82 Z', ST.lg(0, 81, 0, 91, [[0, '#374151'], [1, '#090b0f']])));
-        o.push(ST.l(12, 83.5, 53, 86.2, w, 1.3));
-        o.push(ST.p('M 8,80 L 25,82 L 23,95 L 10,92 Z', '#0f172a', '#475569', 0.8));
-      },
-      detail: function (o, w) {
-        /* Carbon side skirt, chin splitter & rear diffuser */
-        o.push(ST.p('M 120,148 L 275,149 L 275,157 L 120,156.5 Z', '#0f172a'));
-        o.push(ST.l(120, 148.6, 275, 149.6, 'rgba(255,255,255,0.20)', 0.8));
-        o.push(ST.p('M 340,150 L 392,151 L 389,157 L 340,157 Z', '#0b0d10'));
-        o.push(ST.p('M 364,141 L 390,144 L 388,151 L 362,150 Z', '#090b0f'));
-        o.push(ST.p('M 14,140 L 54,147 L 54,156 L 18,155 Z', '#090b0f'));
-        for (var f = 0; f < 3; f++) o.push(ST.l(20 + f * 10, 145 + f * 1.5, 18 + f * 10, 155, '#334155', 1.0));
-        /* V12 rear engine louver deck */
-        o.push(ST.p('M 48,105 L 134,88 L 126,100 L 40,110 Z', '#0b0f17'));
-        for (var lv = 0; lv < 4; lv++) o.push(ST.p('M ' + (58 + lv * 18) + ',' + (104 - lv * 3.5) + ' L ' + (73 + lv * 18) + ',' + (99 - lv * 3.5) + ' L ' + (71 + lv * 18) + ',' + (102.5 - lv * 3.5) + ' L ' + (56 + lv * 18) + ',' + (107.5 - lv * 3.5) + ' Z', '#334155'));
-        /* Massive sculpted hexagonal V12 side air intake + splitter blade */
-        o.push(ST.p('M 126,113 L 172,107 L 166,144 L 124,146 Z', ST.lg(126, 108, 172, 144, [[0, '#020408'], [0.6, '#111827'], [1, '#05070a']]), 'rgba(255,255,255,0.25)', 0.9));
-        o.push(ST.p('M 127,128 L 169,124 L 168,128.5 L 126,132 Z', geserHex(w, 18)));
-        o.push(ST.p('M 122,100 L 148,95 L 144,102 L 120,105 Z', '#090b0f'));
-        /* Origami character crease + door shut-lines + SVJ badge */
-        o.push(ST.p('M 172,107 L 268,113 L 348,123', 'none', 'rgba(255,255,255,0.52)', 1.2));
-        o.push(ST.p('M 172,108.4 L 268,114.4 L 348,124.4', 'none', 'rgba(0,0,0,0.40)', 1.0));
-        stSeam(o, 267, 107, 263, 148);
-        o.push(ST.t(110, 106, 'SVJ', 6.5, '#f8fafc', 'system-ui, sans-serif'));
-        /* Multi-element Y-LED Headlight & Y-LED Taillight */
-        o.push(ST.p('M 338,122 L 378,133 L 374,140 L 336,129 Z', '#0b101b', '#475569', 0.8));
-        o.push(ST.l(342, 125.5, 370, 134, '#f8fafc', 2.0));
-        o.push(ST.l(368, 133.5, 376, 132, '#38bdf8', 1.4));
-        o.push(ST.l(368, 133.5, 374, 137.5, '#38bdf8', 1.4));
-        o.push(ST.p('M 18,113 L 46,112 L 44,119 L 17,120 Z', '#450a0a', '#991b1b', 0.7));
-        o.push(ST.l(20, 116, 43, 115.2, '#f87171', 2.0));
-        o.push(ST.l(22, 116, 40, 115.5, '#fecaca', 0.9));
-        stMirror(o, 266, 98, w, 'sport');
-      }
-    },
-    /* 2. Lamborghini Huracan EVO — kompak wedge V10 tanpa sayap tinggi, ducktail terintegrasi, intake segitiga */
-    huracanevo: {
-      wb: 94, wf: 306, wy: 136.5, wr: 27.5, ra: 30.8, yB: 156, y0: 76, shY: 112, rimS: 'lambo_y', caliper: '#f97316', interior: 'bucket',
-      gBox: [146, 80, 286, 108], head: [338, 124, 36, 10], drvX: 220, drvY: 100, paxX: 0,
-      body: 'M 24,153 C 20,144 22,120 30,111 L 52,107 L 98,96 L 164,77 C 184,74 216,76 240,84 C 260,91 278,99 294,102 C 308,99.5 326,102 346,111 L 378,129 C 385,134 386,145 382,154 L 377,156' + arch400(306, 136.5, 30.8, 156) + arch400(94, 136.5, 30.8, 156) + ' L 24,153 Z',
-      glass: 'M 144,104 L 172,81 C 190,78.5 216,80 236,87 C 254,94 270,101 284,106 L 222,106 L 158,105 Z',
-      pillars: [[224, 83, 5, 24, 5]],
-      detail: function (o, w) {
-        /* Integrated EVO ducktail lip + black diffuser */
-        o.push(ST.p('M 26,107 L 58,104 L 56,109 L 26,112 Z', '#111827'));
-        o.push(ST.p('M 126,149 L 273,149 L 273,157 L 126,156.5 Z', '#0f172a'));
-        o.push(ST.p('M 338,150 L 385,151 L 382,157 L 338,157 Z', '#0b0d10'));
-        o.push(ST.p('M 20,141 L 60,147 L 60,156 L 24,155 Z', '#090b0f'));
-        /* Triangular Huracan side intake + body splitter */
-        o.push(ST.p('M 134,114 L 168,110 L 161,142 L 132,143 Z', ST.lg(134, 110, 168, 142, [[0, '#020408'], [1, '#111827']]), 'rgba(255,255,255,0.25)', 0.9));
-        o.push(ST.p('M 135,127 L 166,124 L 165,128 L 134,131 Z', geserHex(w, 22)));
-        o.push(ST.p('M 168,110 L 266,115 L 340,124', 'none', 'rgba(255,255,255,0.48)', 1.1));
-        stSeam(o, 264, 108, 260, 148);
-        /* Double-Y Huracan LED Headlight & Taillight */
-        o.push(ST.p('M 338,121 L 374,132 L 370,139 L 336,128 Z', '#0b101b', '#475569', 0.8));
-        o.push(ST.l(341, 124.5, 368, 133, '#f8fafc', 1.9));
-        o.push(ST.l(365, 132.5, 372, 131, '#bae6fd', 1.3));
-        o.push(ST.p('M 26,114 L 50,113 L 49,120 L 25,120 Z', '#450a0a'));
-        o.push(ST.l(28, 116.5, 48, 116, '#ef4444', 2.0));
-        stMirror(o, 265, 98, w, 'sport');
-      }
-    },
-    /* 3. Ferrari F8 Tributo — fender melengkung sensual Italia, S-duct nose, perisai kuning Scuderia, twin round tail, velg 5-bintang */
-    ferrarif8: {
-      wb: 90, wf: 306, wy: 136.5, wr: 27.5, ra: 30.8, yB: 156, y0: 76, shY: 112, rimS: 'ferrari_star', caliper: '#facc15', interior: 'bucket',
-      gBox: [130, 81, 286, 108], head: [336, 116, 38, 12], drvX: 214, drvY: 100, paxX: 0,
-      body: 'M 20,153 C 16,142 19,118 30,109 C 44,105 68,101 92,98 C 122,82 158,76 208,79 C 242,82 272,96 294,102 C 310,99 332,102 354,112 C 370,119 382,126 386,134 C 389,142 387,151 380,156' + arch400(306, 136.5, 30.8, 156) + arch400(90, 136.5, 30.8, 156) + ' L 20,153 Z',
-      glass: 'M 128,103 C 148,84 176,81 212,83 C 238,85 264,96 286,106 L 222,106 Z',
-      pillars: [[224, 84, 5, 23, 5]],
-      detail: function (o, w) {
-        /* Lexan louvered engine bay window */
-        o.push(ST.p('M 42,108 L 124,93 L 118,102 L 36,112 Z', '#0f172a'));
-        for (var lx = 0; lx < 3; lx++) o.push(ST.l(54 + lx * 20, 105 - lx * 3, 68 + lx * 20, 101 - lx * 3, '#475569', 1.1));
-        /* Sculpted Ferrari curved rear-hip side intake + door flow line */
-        o.push(ST.p('M 130,110 C 146,106 162,110 172,120 L 164,142 C 150,138 138,140 128,142 Z', ST.lg(130, 108, 172, 142, [[0, '#020408'], [1, '#111827']]), 'rgba(255,255,255,0.22)', 0.9));
-        o.push(ST.p('M 170,120 C 206,115 240,123 272,137', 'none', 'rgba(255,255,255,0.42)', 1.2));
-        o.push(ST.p('M 124,149 L 273,149 L 273,157 L 124,156.5 Z', '#0f172a'));
-        o.push(ST.p('M 16,142 L 54,147 L 54,156 L 20,155 Z', '#090b0f'));
-        o.push(ST.r(18, 147, 11, 5, 2, '#cbd5e1', '#334155', 0.7));
-        stSeam(o, 265, 106, 262, 148);
-        /* Iconic Yellow Scuderia Ferrari Fender Shield */
-        o.push(ST.p('M 268,116 L 277,116 L 272.5,126 Z', '#facc15', '#713f12', 0.8));
-        o.push(ST.c(272.5, 119.5, 1.3, '#0f172a'));
-        /* Swept Ferrari L-LED Headlight & Twin Round Taillights */
-        o.push(ST.p('M 336,113 C 350,113 366,119 377,129 L 370,133 C 358,125 346,121 334,121 Z', '#111827', '#475569', 0.7));
-        o.push(ST.l(339, 116, 373, 128.5, '#f0f9ff', 2.0));
-        o.push(ST.c(28, 116, 5.0, '#7f1d1d', '#ef4444', 2.0));
-        o.push(ST.c(28, 116, 2.2, '#fecaca'));
-        o.push(ST.c(40, 116, 4.2, '#7f1d1d', '#ef4444', 1.8));
-        stMirror(o, 264, 97, w, 'sport');
-      }
-    },
-    /* 4. Ferrari 488 Pista — striping balap Maranello putih-biru, intake terbelah, aero karbon trek agresif */
-    ferrari488pista: {
-      wb: 90, wf: 306, wy: 136.5, wr: 27.5, ra: 30.8, yB: 156, y0: 76, shY: 112, rimS: 'black_mesh', caliper: '#facc15', interior: 'bucket',
-      gBox: [130, 81, 286, 108], head: [338, 116, 38, 12], drvX: 214, drvY: 100, paxX: 0,
-      body: 'M 18,153 C 14,142 18,116 30,107 C 46,104 70,101 92,98 C 122,82 158,76 208,79 C 242,82 272,96 294,102 C 310,99 332,102 354,112 C 372,119 384,127 388,135 C 391,143 388,152 380,156' + arch400(306, 136.5, 30.8, 156) + arch400(90, 136.5, 30.8, 156) + ' L 18,153 Z',
-      glass: 'M 128,103 C 148,84 176,81 212,83 C 238,85 264,96 286,106 L 222,106 Z',
-      pillars: [[224, 84, 5, 23, 5]],
-      detail: function (o, w) {
-        /* Racing Maranello white-navy livery edge along hood + rocker pinstripe */
-        o.push(ST.p('M 294,102 C 322,103 348,110 374,122 L 372,125 C 346,113 320,106 293,105 Z', '#f8fafc'));
-        o.push(ST.p('M 294,105 C 320,106 346,113 372,125 L 371,127 C 345,115 319,108 293,107 Z', '#1e3a8a'));
-        o.push(ST.l(124, 149.2, 274, 149.2, '#f8fafc', 1.3));
-        /* Split Pista intercooler intake + track carbon aero skirts & front splitter */
-        o.push(ST.p('M 128,110 L 172,109 L 164,142 L 126,142 Z', '#090b0f', '#475569', 0.9));
-        o.push(ST.l(129, 125, 168, 124, '#e2e8f0', 1.8));
-        o.push(ST.p('M 124,148 L 274,148 L 274,157 L 124,157 Z', '#0f172a'));
-        o.push(ST.p('M 338,148 L 390,150 L 386,157 L 338,157 Z', '#0b0d10'));
-        o.push(ST.p('M 16,142 L 54,147 L 54,156 L 18,155 Z', '#090b0f'));
-        o.push(ST.r(18, 147, 11, 5, 2, '#cbd5e1', '#334155', 0.7));
-        stSeam(o, 265, 106, 262, 148);
-        o.push(ST.p('M 268,116 L 277,116 L 272.5,126 Z', '#facc15', '#713f12', 0.8));
-        o.push(ST.p('M 338,114 L 378,128 L 372,133 L 336,121 Z', '#111827', '#475569', 0.7));
-        o.push(ST.l(340, 116.5, 374, 128.5, '#f0f9ff', 2.0));
-        o.push(ST.c(28, 116, 5.0, '#7f1d1d', '#ef4444', 2.0));
-        o.push(ST.c(28, 116, 2.2, '#fecaca'));
-        stMirror(o, 264, 97, '#111827', 'sport');
-      }
-    },
-    /* 5. Ferrari Portofino — GT front-engine! Kap depan panjang, kabin mundur, insang belakang roda depan */
-    portofino19: {
-      wb: 92, wf: 310, wy: 136, wr: 28, ra: 31.2, yB: 155, y0: 74, shY: 112, rimS: 'ferrari_star', caliper: '#facc15', interior: 'bucket',
-      gBox: [96, 80, 254, 106], head: [342, 116, 34, 10], drvX: 192, drvY: 98, paxX: 0,
-      body: 'M 28,152 C 22,140 26,118 44,108 L 90,102 C 110,82 146,75 198,77 C 224,79 246,93 264,103 C 296,99 334,102 366,115 C 380,121 386,136 380,155' + arch400(310, 136, 31.2, 155) + arch400(92, 136, 31.2, 155) + ' L 28,152 Z',
-      glass: 'M 96,102 C 116,84 148,80 194,81 C 216,83 236,94 254,103 Z',
-      pillars: [[180, 82, 4.5, 21, 5]],
-      detail: function (o, w) {
-        /* Signature front-fender boomerang gill vent + Scuderia shield */
-        o.push(ST.p('M 248,118 L 278,114 L 274,128 L 246,130 Z', '#090b0f', 'rgba(255,255,255,0.22)', 0.7));
-        o.push(ST.p('M 140,128 C 184,122 224,119 260,117', 'none', 'rgba(255,255,255,0.38)', 1.1));
-        o.push(ST.p('M 268,108 L 277,108 L 272.5,117 Z', '#facc15', '#713f12', 0.8));
-        stSeam(o, 150, 104, 148, 147);
-        stSeam(o, 250, 104, 246, 147);
-        stHandle(o, 168, 111, 'flush', geserHex(w, 24));
-        /* Front wide Ferrari GT mouth grille */
-        o.push(ST.p('M 346,137 L 384,138 L 380,152 L 344,152 Z', '#090b0f', '#475569', 0.8));
-        o.push(ST.l(347, 144, 382, 144.5, '#64748b', 0.9));
-        o.push(ST.p('M 344,115 L 376,125 L 371,130 L 342,122 Z', '#111827'));
-        o.push(ST.l(346, 117.5, 373, 126, '#f0f9ff', 1.9));
-        o.push(ST.c(36, 115, 4.8, '#7f1d1d', '#ef4444', 1.9));
-        o.push(ST.c(36, 115, 2.0, '#fecaca'));
-        stMirror(o, 232, 95, w, 'sport');
-      }
-    },
-    /* 6. McLaren 720S — kanopi kaca tetes air hitam, eye-socket headlamp, saluran udara pintu dihedral */
-    mclaren720s: {
-      wb: 90, wf: 308, wy: 136.5, wr: 27.5, ra: 30.8, yB: 156, y0: 74, shY: 112, rimS: 'multi_forged', caliper: '#f97316', interior: 'bucket',
-      gBox: [112, 78, 294, 108], roof: '#0f172a', roofY: 86, head: [344, 116, 36, 12], drvX: 218, drvY: 98, paxX: 0,
-      body: 'M 20,153 C 16,142 22,118 42,108 L 90,100 C 122,78 166,73 218,77 C 254,82 282,97 302,102 C 322,99 354,108 380,128 C 388,136 385,150 378,156' + arch400(308, 136.5, 30.8, 156) + arch400(90, 136.5, 30.8, 156) + ' L 20,153 Z',
-      glass: 'M 112,102 C 136,80 176,76 218,80 C 248,84 274,97 294,107 Z',
-      pillars: [[224, 82, 4.5, 25, 5]],
-      detail: function (o, w) {
-        /* Signature McLaren 720S Eye-Socket dark headlight cavity */
-        o.push(ST.p('M 342,114 L 378,125 L 372,138 L 340,126 Z', '#07090d', '#334155', 0.9));
-        o.push(ST.l(346, 121, 372, 129, '#f0f9ff', 2.2));
-        /* Sculpted Dihedral Door Double-Skin Aero Channel */
-        o.push(ST.p('M 134,108 C 176,105 230,111 268,127 L 254,135 C 216,121 174,121 128,129 Z', ST.lg(128, 105, 268, 135, [[0, '#020408'], [0.6, '#111827'], [1, '#090b0f']]), 'rgba(255,255,255,0.24)', 0.9));
-        o.push(ST.p('M 24,104 L 62,103 L 60,108 L 24,109 Z', '#111827'));
-        o.push(ST.p('M 20,144 L 54,148 L 54,156 L 22,155 Z', '#090b0f'));
-        o.push(ST.p('M 124,149 L 274,149 L 274,157 L 124,157 Z', '#0f172a'));
-        o.push(ST.l(22, 113, 46, 112.5, '#ef4444', 2.4));
-        stSeam(o, 266, 108, 262, 148);
-        stMirror(o, 268, 97, '#0f172a', 'sport');
-      }
-    },
-    /* 7. Audi R8 V10 Performance — atap melengkung cab-forward + SIDEBLADE KARBON VERTIKAL ikonik */
-    audir8_19: {
-      wb: 94, wf: 306, wy: 136.5, wr: 27.5, ra: 30.8, yB: 156, y0: 74, shY: 112, rimS: 'multi_forged', caliper: '#ef4444', interior: 'bucket',
-      gBox: [128, 78, 294, 106], head: [340, 118, 36, 10], drvX: 218, drvY: 98, paxX: 0,
-      body: 'M 24,153 C 20,142 26,118 44,108 L 92,100 C 124,76 176,72 228,78 C 260,83 284,97 306,102 C 328,101 356,110 376,126 C 384,134 384,148 376,156' + arch400(306, 136.5, 30.8, 156) + arch400(94, 136.5, 30.8, 156) + ' L 24,153 Z',
-      glass: 'M 128,101 C 152,80 188,76 224,80 C 250,84 274,96 294,106 Z',
-      pillars: [[226, 81, 5, 25, 5]],
-      back: function (o) {
-        o.push(ST.l(36, 106, 33, 94, '#111827', 2.8));
-        o.push(ST.p('M 22,92 L 54,94 L 52,99 L 22,97 Z', '#111827', '#475569', 0.7));
-      },
-      detail: function (o, w) {
-        /* ICONIC AUDI R8 CARBON VERTICAL SIDEBLADE */
-        o.push(ST.p('M 120,94 L 145,86 L 152,154 L 126,154 Z', ST.lg(120, 86, 152, 154, [[0, '#27272a'], [0.45, '#111827'], [1, '#090b0f']]), '#64748b', 1.0));
-        o.push(ST.l(129, 96, 136, 150, 'rgba(255,255,255,0.18)', 1.2));
-        /* Crisp Quattro shoulder crease + door seam */
-        o.push(ST.l(152, 112, 340, 116, 'rgba(255,255,255,0.45)', 1.1));
-        stSeam(o, 266, 106, 262, 150);
-        stHandle(o, 166, 113, 'flush', geserHex(w, 20));
-        /* Front honeycomb intake + Laser LED Headlight */
-        o.push(ST.p('M 346,136 L 382,137 L 378,152 L 344,152 Z', '#090b0f', '#334155', 0.7));
-        o.push(ST.p('M 340,118 L 374,124 L 370,130 L 338,125 Z', '#0f172a', '#475569', 0.7));
-        o.push(ST.l(342, 121, 370, 126, '#f0f9ff', 2.0));
-        o.push(ST.l(365, 125.5, 372, 124, '#38bdf8', 1.3));
-        o.push(ST.p('M 26,113 L 50,113 L 48,119 L 26,119 Z', '#991b1b'));
-        o.push(ST.l(28, 116, 47, 116, '#f87171', 2.0));
-        stMirror(o, 264, 96, '#18181b', 'sport');
-      }
-    },
-    /* 8. BMW i8 Roadster Hybrid — bodi berlapis hitam-putih + pilar C mengambang + rocker BIRU ELEKTRIK */
-    bmwi8_19: {
-      wb: 92, wf: 308, wy: 136.5, wr: 27.5, ra: 30.8, yB: 156, y0: 76, shY: 112, rimS: 'mission_e', caliper: '#0ea5e9', ev: true, interior: 'bucket',
-      gBox: [124, 80, 294, 108], roof: '#0f172a', roofY: 86, head: [342, 120, 34, 9], drvX: 218, drvY: 98, paxX: 0,
-      body: 'M 22,153 C 18,140 24,118 44,108 L 92,100 C 128,78 172,74 224,79 C 256,84 284,97 306,102 C 330,101 360,112 378,128 C 386,136 384,150 376,156' + arch400(308, 136.5, 30.8, 156) + arch400(92, 136.5, 30.8, 156) + ' L 22,153 Z',
-      glass: 'M 124,102 C 148,82 184,79 220,82 C 248,86 274,97 294,107 Z',
-      pillars: [[224, 82, 5, 25, 5]],
-      detail: function (o, w) {
-        /* Signature BMW i8 Black-Belt floating C-pillar + Electric Blue rocker */
-        o.push(ST.p('M 72,104 L 132,88 L 140,110 L 80,118 Z', '#0f172a', '#334155', 0.9));
-        o.push(ST.p('M 126,144 C 176,134 236,132 276,147 L 276,156 L 124,156 Z', ST.lg(124, 0, 276, 0, [[0, '#0284c7'], [0.5, '#38bdf8'], [1, '#0284c7']])));
-        o.push(ST.p('M 126,148 L 275,149 L 275,156.5 L 126,156.5 Z', '#0f172a'));
-        o.push(ST.p('M 346,132 L 382,134 L 378,146 L 346,144 Z', '#0b0d10', '#0ea5e9', 1.2));
-        stSeam(o, 266, 108, 262, 148);
-        o.push(ST.p('M 342,120 L 376,126 L 372,131 L 340,126 Z', '#0f172a'));
-        o.push(ST.l(344, 123, 372, 127.5, '#e0f2fe', 2.0));
-        o.push(ST.p('M 24,112 L 46,112 L 44,119 L 24,119 Z', '#991b1b'));
-        o.push(ST.l(26, 115.5, 44, 115.5, '#ef4444', 2.0));
-        stMirror(o, 266, 97, '#0f172a', 'sport');
-      }
-    },
-    /* 9. Porsche 911 Carrera S (992) — flyline kubah ikonik tak terputus, lampu frog-eye 4-dot, lightbar 992 penuh */
-    porsche911: {
-      wb: 94, wf: 304, wy: 136, wr: 28, ra: 31.2, yB: 155, y0: 68, shY: 110, rimS: 'multi_forged', caliper: '#eab308', chromeWin: true, interior: 'bucket',
-      gBox: [104, 75, 288, 105], head: [336, 108, 26, 12], drvX: 210, drvY: 96, paxX: 0,
-      body: 'M 24,152 C 18,138 22,118 38,108 C 68,98 96,86 128,74 C 156,67 192,67 228,74 C 256,81 280,96 306,104 C 330,101 358,108 376,123 C 385,133 382,148 374,155' + arch400(304, 136, 31.2, 155) + arch400(94, 136, 31.2, 155) + ' L 24,152 Z',
-      glass: 'M 104,102 C 132,80 172,74 220,78 C 244,81 268,94 288,104 Z',
-      pillars: [[182, 77, 4.5, 26, 5]],
-      detail: function (o, w) {
-        /* Signature 911 Oval Frog-Eye Headlamp with 4-point LED Matrix */
-        o.push(ST.p('M 336,110 C 342,104 354,105 360,112 C 360,118 348,120 340,116 Z', '#0f172a', '#64748b', 0.9));
-        o.push(ST.p('M 339,111 C 344,107 353,108 357,113 C 357,116.5 348,117.5 342,115 Z', '#dbeafe'));
-        o.push(ST.c(345, 111.5, 1.3, '#ffffff')); o.push(ST.c(351, 112.2, 1.3, '#ffffff'));
-        o.push(ST.c(346, 114.8, 1.1, '#ffffff')); o.push(ST.c(352, 115.2, 1.1, '#ffffff'));
-        /* Signature 992 full-width crisp red LED lightbar */
-        o.push(ST.r(24, 114, 32, 5.5, 2, '#7f1d1d'));
-        o.push(ST.l(25, 116.8, 54, 116.8, '#ef4444', 2.4));
-        o.push(ST.l(26, 116.8, 52, 116.8, '#fee2e2', 1.0));
-        /* Front active intake slats & rear sports diffuser */
-        o.push(ST.p('M 346,135 L 380,135 L 376,150 L 344,150 Z', '#090b0f'));
-        o.push(ST.l(347, 140, 378, 140, '#334155', 1.1)); o.push(ST.l(346, 145, 377, 145, '#334155', 1.1));
-        o.push(ST.p('M 22,143 L 56,146 L 56,155 L 24,154 Z', '#111827'));
-        o.push(ST.e(30, 150, 4.5, 3.0, 0, '#e2e8f0', '#334155', 0.8));
-        /* Door shut-lines, flush 992 pop-out handle & sport mirror */
-        stSeam(o, 158, 103, 154, 149);
-        stSeam(o, 260, 105, 256, 149);
-        stHandle(o, 198, 111, 'flush', geserHex(w, 20));
-        stMirror(o, 260, 96, w, 'sport');
-      }
-    },
-    /* 10. Porsche 718 Cayman GTS — lebih ringkas dari 911 + INTAKE MID-ENGINE HITAM khas di belakang pintu */
-    cayman718: {
-      wb: 98, wf: 300, wy: 136, wr: 28, ra: 31.2, yB: 155, y0: 72, shY: 112, rimS: 'black_mesh', caliper: '#ef4444', interior: 'bucket',
-      gBox: [110, 78, 280, 105], head: [330, 110, 26, 11], drvX: 206, drvY: 96, paxX: 0,
-      body: 'M 34,152 C 28,138 32,118 48,108 L 92,96 C 120,80 156,72 212,76 C 244,81 270,96 296,104 C 320,101 350,108 368,123 C 376,133 373,148 364,155' + arch400(300, 136, 31.2, 155) + arch400(98, 136, 31.2, 155) + ' L 34,152 Z',
-      glass: 'M 110,102 C 134,82 170,77 212,80 C 236,83 258,95 278,104 Z',
-      pillars: [[180, 79, 4.5, 24, 5]],
-      detail: function (o, w) {
-        /* Signature 718 Cayman Mid-Engine Side Air Intake behind door */
-        o.push(ST.p('M 134,112 L 164,110 L 160,136 L 132,136 Z', '#090b0f', '#475569', 0.9));
-        o.push(ST.l(136, 123, 161, 122, '#475569', 1.6));
-        stSeam(o, 165, 103, 162, 148);
-        stSeam(o, 256, 105, 252, 148);
-        stHandle(o, 196, 112, 'flush', geserHex(w, 20));
-        o.push(ST.p('M 330,111 C 336,106 348,107 354,113 C 353,118 342,119 334,116 Z', '#0f172a', '#64748b', 0.8));
-        o.push(ST.l(334, 112.5, 350, 114.5, '#f0f9ff', 2.0));
-        o.push(ST.r(34, 114, 26, 5.5, 2, '#7f1d1d'));
-        o.push(ST.l(36, 116.8, 58, 116.8, '#ef4444', 2.2));
-        o.push(ST.p('M 338,136 L 370,137 L 366,150 L 336,150 Z', '#090b0f'));
-        o.push(ST.p('M 32,144 L 62,147 L 62,155 L 34,154 Z', '#111827'));
-        stMirror(o, 254, 96, w, 'sport');
-      }
-    },
-    /* 11. Mercedes-AMG GT R Pro — KAP MESIN SANGAT PANJANG (cab-way-back!), Panamericana grille, insang karbon, sayap GT3 */
-    amggtr: {
-      wb: 88, wf: 314, wy: 136, wr: 28, ra: 31.2, yB: 155, y0: 76, shY: 112, rimS: 'black_mesh', caliper: '#facc15', interior: 'bucket',
-      gBox: [88, 80, 230, 105], head: [346, 110, 32, 9], drvX: 174, drvY: 96, paxX: 0,
-      body: 'M 28,152 C 22,138 26,118 46,108 L 76,101 C 96,81 128,75 180,77 C 202,79 220,93 236,102 L 368,108 C 382,114 386,134 378,155' + arch400(314, 136, 31.2, 155) + arch400(88, 136, 31.2, 155) + ' L 28,152 Z',
-      glass: 'M 88,102 C 108,84 136,80 176,81 C 196,83 212,94 228,103 Z',
-      pillars: [[154, 82, 4.5, 21, 5]],
-      back: function (o) {
-        o.push(ST.l(38, 106, 40, 88, '#0f172a', 3.0));
-        o.push(ST.p('M 20,84 L 60,87 L 58,92.5 L 20,90 Z', '#111827', '#475569', 0.8));
-      },
-      detail: function (o, w) {
-        /* Signature AMG Front Fender Carbon Gill Vent with chrome fins */
-        o.push(ST.p('M 248,113 L 274,113 L 270,130 L 244,130 Z', '#090b0f', '#475569', 0.7));
-        o.push(ST.l(246, 118.5, 272, 118.5, '#cbd5e1', 1.6));
-        o.push(ST.l(245, 124, 271, 124, '#cbd5e1', 1.6));
-        /* Vertical Chrome Panamericana Grille at Nose */
-        o.push(ST.p('M 370,120 L 385,122 L 383,146 L 368,146 Z', '#0b0d10', '#cbd5e1', 0.9));
-        for (var pg = 0; pg < 4; pg++) o.push(ST.l(372.5 + pg * 3.2, 123, 372.5 + pg * 3.2, 143, '#e2e8f0', 1.1));
-        /* Carbon Aero Splitter & Side Skirt */
-        o.push(ST.p('M 344,148 L 386,149 L 383,156 L 344,156 Z', '#0f172a'));
-        o.push(ST.p('M 122,148 L 280,148 L 280,156 L 122,156 Z', '#0f172a'));
-        stSeam(o, 136, 103, 134, 148);
-        stSeam(o, 238, 104, 234, 148);
-        stHandle(o, 152, 112, 'flush', geserHex(w, 25));
-        /* Multi-element AMG LED Headlamp & Sleek Taillamp */
-        o.push(ST.p('M 346,111 L 376,114 L 374,120 L 346,118 Z', '#0f172a', '#475569', 0.7));
-        o.push(ST.l(348, 114, 374, 116, '#f0f9ff', 2.0));
-        o.push(ST.p('M 28,112 L 52,112 L 50,117.5 L 28,117.5 Z', '#7f1d1d'));
-        o.push(ST.l(30, 114.8, 50, 114.8, '#ef4444', 2.0));
-        stMirror(o, 212, 95, '#111827', 'sport');
-      }
-    },
-    /* 12. Aston Martin Vantage — kap clamshell panjang, side strake perak khas Aston, buritan ducktail naik */
-    astonvantage: {
-      wb: 92, wf: 310, wy: 136, wr: 28, ra: 31.2, yB: 155, y0: 74, shY: 112, rimS: 'multi_forged', caliper: '#facc15', interior: 'bucket',
-      gBox: [96, 80, 260, 105], head: [346, 116, 30, 8], drvX: 196, drvY: 96, paxX: 0,
-      body: 'M 28,152 C 22,138 28,116 46,105 L 84,99 C 112,79 152,74 208,78 C 232,82 252,96 270,104 L 370,114 C 382,122 384,140 376,155' + arch400(310, 136, 31.2, 155) + arch400(92, 136, 31.2, 155) + ' L 28,152 Z',
-      glass: 'M 96,102 C 120,83 156,79 204,81 C 224,83 244,95 260,104 Z',
-      pillars: [[176, 81, 4.5, 22, 5]],
-      detail: function (o, w) {
-        /* Signature Aston Martin Horizontal Silver Side Strake */
-        o.push(ST.p('M 206,120 L 276,115 L 276,123 L 206,125 Z', '#090b0f'));
-        o.push(ST.l(206, 122, 276, 117.5, '#e2e8f0', 2.0));
-        /* Wide Aston DB-style Low Grille */
-        o.push(ST.p('M 352,132 L 382,133 L 378,150 L 350,150 Z', '#090b0f', '#475569', 0.8));
-        o.push(ST.l(352, 138, 381, 139, '#475569', 1.0)); o.push(ST.l(351, 144, 380, 145, '#475569', 1.0));
-        stSeam(o, 148, 104, 145, 148);
-        stSeam(o, 252, 106, 248, 148);
-        stHandle(o, 168, 111, 'flush', '#e2e8f0');
-        o.push(ST.p('M 346,115 L 375,119 L 371,124 L 344,121 Z', '#0f172a'));
-        o.push(ST.l(348, 117.5, 372, 121, '#f0f9ff', 1.9));
-        o.push(ST.l(28, 110, 50, 108.5, '#ef4444', 2.6));
-        stMirror(o, 238, 96, w, 'sport');
-      }
-    },
-    /* 13. BMW M4 Competition Coupe — 2-pintu 3-box sejati, atap karbon hitam, Hofmeister kink, insang M & strip tricolor */
-    bmwm4_19: {
-      wb: 92, wf: 310, wy: 136, wr: 28, ra: 31.2, yB: 155, y0: 62, shY: 108, rimS: 'black_mesh', caliper: '#38bdf8', interior: 'exec',
-      gBox: [88, 68, 280, 99], roof: '#111827', roofY: 69, head: [346, 110, 28, 9], drvX: 212, drvY: 92, paxX: 0,
-      body: 'M 24,152 C 20,138 22,114 34,102 L 76,97 L 112,65 C 144,59 216,59 244,69 L 292,99 L 370,108 C 380,114 382,136 374,155' + arch400(310, 136, 31.2, 155) + arch400(92, 136, 31.2, 155) + ' L 24,152 Z',
-      glass: 'M 88,99 L 120,70 C 148,65 212,65 236,72 L 280,99 Z',
-      pillars: [[188, 67, 5.5, 32, 4]],
-      detail: function (o, w) {
-        /* Carbon M4 lip spoiler + M fender breather gill */
-        o.push(ST.p('M 24,97 L 52,98 L 50,103 L 24,102 Z', '#111827'));
-        o.push(ST.p('M 258,116 L 268,116 L 264,134 L 254,134 Z', '#0f172a', '#475569', 0.7));
-        /* Iconic BMW Kidney Grille + M Tricolor Stripes */
-        o.push(ST.p('M 366,116 L 381,117 L 379,136 L 366,135 Z', '#0b0d10', '#e2e8f0', 1.1));
-        o.push(ST.l(370, 119, 370, 133, '#38bdf8', 1.7));
-        o.push(ST.l(373, 119, 373, 133, '#1d4ed8', 1.7));
-        o.push(ST.l(376, 119, 376, 133, '#ef4444', 1.7));
-        /* Character crease + door seams + handle + M wing mirror */
-        o.push(ST.l(46, 108, 342, 112, 'rgba(255,255,255,0.42)', 1.1));
-        stSeam(o, 162, 100, 160, 149);
-        stSeam(o, 256, 101, 254, 149);
-        stHandle(o, 178, 109, 'bar', geserHex(w, 25));
-        o.push(ST.p('M 346,110 L 373,112 L 371,118 L 346,117 Z', '#0f172a', '#475569', 0.7));
-        o.push(ST.l(348, 113, 371, 114.5, '#f0f9ff', 2.0));
-        o.push(ST.p('M 24,106 L 46,107 L 44,115 L 24,114 Z', '#991b1b'));
-        o.push(ST.l(26, 110.5, 44, 111, '#ef4444', 2.2));
-        stMirror(o, 258, 92, '#111827', 'sport');
-      }
-    },
-    /* 14. Bentley Continental GT W12 — 2-pintu GT Inggris panjang berwibawa, lampu bulat kristal, gril matrix tegak */
-    bentleymul: {
-      wb: 94, wf: 308, wy: 136, wr: 28, ra: 31.2, yB: 155, y0: 66, shY: 108, rimS: 'multi_forged', chromeWin: true, interior: 'bucket',
-      gBox: [96, 70, 262, 100], head: [346, 109, 24, 12], drvX: 200, drvY: 92, paxX: 0,
-      body: 'M 24,152 C 20,138 24,114 40,104 L 82,99 C 110,72 152,65 212,67 C 236,71 256,86 274,99 L 368,105 C 378,111 381,134 374,155' + arch400(308, 136, 31.2, 155) + arch400(94, 136, 31.2, 155) + ' L 24,152 Z',
-      glass: 'M 98,99 C 122,76 158,71 210,73 C 228,75 246,87 262,99 Z',
-      pillars: [[180, 73, 4.5, 26, 4]],
-      detail: function (o, w) {
-        /* Upright Bentley Chrome Matrix Grille */
-        o.push(ST.p('M 366,111 L 380,112 L 378,147 L 366,147 Z', ST.lg(366, 0, 380, 0, [[0, '#94a3b8'], [0.5, '#f8fafc'], [1, '#64748b']]), '#334155', 1.0));
-        for (var bg = 0; bg < 5; bg++) o.push(ST.l(368, 116 + bg * 6.4, 378, 116.5 + bg * 6.4, '#475569', 0.8));
-        /* Twin Crystal-Cut Round Bentley Headlamps */
-        o.push(ST.c(356, 116, 6.4, '#0f172a', '#cbd5e1', 1.1));
-        o.push(ST.c(356, 116, 4.2, '#e0f2fe'));
-        o.push(ST.c(356, 116, 1.7, '#ffffff'));
-        /* Signature Bentley Power-Line + Rear Haunch + Chrome Lower Sill + B-Wing Vent */
-        o.push(ST.p('M 66,111 C 108,103 152,108 258,113', 'none', 'rgba(255,255,255,0.52)', 1.6));
-        o.push(ST.l(128, 148, 274, 148, '#f1f5f9', 2.4));
-        o.push(ST.r(250, 119, 13, 12, 2, '#e2e8f0', '#475569', 0.8));
-        o.push(ST.l(252, 125, 261, 125, '#334155', 1.1));
-        stSeam(o, 154, 100, 152, 147);
-        stSeam(o, 246, 101, 242, 147);
-        stHandle(o, 174, 109, 'bar', '#e2e8f0');
-        o.push(ST.e(36, 115, 9.5, 4.4, 0, '#991b1b', '#e2e8f0', 1.0));
-        o.push(ST.e(36, 115, 7.0, 2.1, 0, '#ef4444'));
-        stMirror(o, 244, 91, w, 'lux');
-      }
-    },
-    /* 15. Porsche Taycan Turbo S (EV) — fastback 4-pintu super rendah, air-curtain vertikal, velg Mission-E 5-bilah */
-    taycan20: {
-      wb: 90, wf: 312, wy: 136, wr: 28, ra: 31.2, yB: 155, y0: 66, shY: 110, rimS: 'mission_e', caliper: '#facc15', ev: true, interior: 'exec',
-      gBox: [88, 72, 298, 102], head: [344, 110, 28, 9], drvX: 222, drvY: 94, paxX: 148,
-      body: 'M 22,152 C 18,138 24,116 40,106 L 80,94 C 112,70 168,65 232,69 C 264,74 292,93 318,103 C 344,104 370,113 382,128 C 386,139 381,150 372,155' + arch400(312, 136, 31.2, 155) + arch400(90, 136, 31.2, 155) + ' L 22,152 Z',
-      glass: 'M 88,101 C 116,78 168,72 228,75 C 252,78 276,92 298,102 Z',
-      pillars: [[192, 74, 5.5, 27, 4], [134, 78, 4.5, 23, 4]],
-      detail: function (o, w) {
-        /* Signature Taycan Slim Vertical Teardrop Air-Curtain under Flat 4-Point Headlight */
-        o.push(ST.p('M 358,118 L 368,119 L 364,142 L 356,140 Z', '#090b0f'));
-        o.push(ST.p('M 346,110 L 372,113 L 370,119 L 346,118 Z', '#0f172a', '#475569', 0.7));
-        o.push(ST.l(349, 114.5, 369, 116, '#e0f2fe', 2.2));
-        o.push(ST.p('M 346,147 L 381,148 L 377,155 L 346,155 Z', '#0f172a'));
-        /* Front fender EV charge-port crease + vertical aero exit */
-        o.push(ST.l(268, 118, 264, 138, '#0f172a', 2.6));
-        o.push(ST.p('M 124,148 L 278,148 L 278,156 L 124,156 Z', '#0f172a'));
-        /* Full-width Taycan red LED rear blade */
-        o.push(ST.l(24, 114, 52, 114, '#ef4444', 3.2));
-        o.push(ST.l(26, 114, 50, 114, '#fee2e2', 1.2));
-        stSeam(o, 128, 102, 126, 147);
-        stSeam(o, 194, 102, 192, 148);
-        stSeam(o, 260, 104, 258, 148);
-        stHandle(o, 152, 110, 'flush', geserHex(w, 24));
-        stHandle(o, 214, 110, 'flush', geserHex(w, 24));
-        stMirror(o, 264, 94, w, 'sport');
-      }
-    },
-    /* 16. Porsche Panamera 4 E-Hybrid — 4-pintu executive lebih panjang + kaliper hijau Acid Green E-Hybrid */
-    panamera19: {
-      wb: 86, wf: 316, wy: 136, wr: 28, ra: 31.2, yB: 155, y0: 62, shY: 108, rimS: 'multi_forged', caliper: '#84cc16', chromeWin: true, interior: 'exec',
-      gBox: [80, 68, 300, 100], head: [346, 110, 28, 10], drvX: 222, drvY: 92, paxX: 144,
-      body: 'M 18,152 C 16,136 20,112 34,102 L 72,93 C 104,66 164,61 232,65 C 264,71 292,91 318,101 L 374,111 C 384,119 384,138 376,155' + arch400(316, 136, 31.2, 155) + arch400(86, 136, 31.2, 155) + ' L 18,152 Z',
-      glass: 'M 80,99 C 108,74 164,68 228,70 C 254,74 278,89 300,99 Z',
-      pillars: [[192, 70, 5.5, 29, 4], [130, 75, 4.5, 24, 4]],
-      detail: function (o, w) {
-        o.push(ST.p('M 262,114 L 274,114 L 270,136 L 258,136 Z', '#0f172a', '#475569', 0.7));
-        o.push(ST.p('M 346,111 L 372,114 L 370,121 L 346,119 Z', '#0f172a', '#64748b', 0.8));
-        o.push(ST.l(348, 114.5, 370, 116.5, '#e0f2fe', 2.0));
-        o.push(ST.l(20, 112, 50, 112, '#ef4444', 3.4));
-        o.push(ST.l(22, 112, 48, 112, '#fee2e2', 1.1));
-        o.push(ST.p('M 352,134 L 382,134 L 378,149 L 350,149 Z', '#0b0d10'));
-        o.push(ST.l(122, 148, 282, 148, '#e2e8f0', 1.8));
-        stSeam(o, 126, 100, 124, 147);
-        stSeam(o, 194, 100, 192, 148);
-        stSeam(o, 258, 102, 256, 148);
-        stHandle(o, 150, 108, 'bar', geserHex(w, 22));
-        stHandle(o, 214, 108, 'bar', geserHex(w, 22));
-        stMirror(o, 264, 92, w, 'lux');
-      }
-    },
-    /* 17. Lamborghini Urus — Super-SUV coupe tajam agresif (proporsi 2.9:1 asli), atap hitam, lengkung spakbor hitam, Y-DRL */
-    urus19: {
-      wb: 100, wf: 302, wy: 134, wr: 30, ra: 33.4, yB: 149, y0: 46, shY: 98, rimS: 'lambo_y', caliper: '#facc15', interior: 'exec',
-      gBox: [74, 56, 294, 90], roof: '#111827', roofY: 54, head: [338, 100, 32, 9], drvX: 230, drvY: 82, paxX: 158,
-      body: 'M 32,147 C 26,130 30,104 46,88 L 96,50 C 128,45 224,45 258,56 L 306,86 L 368,97 C 378,105 379,130 370,149' + arch400(302, 134, 33.4, 149) + arch400(100, 134, 33.4, 149) + ' L 32,147 Z',
-      glass: 'M 74,89 L 106,57 C 138,53 222,53 250,62 L 294,89 Z',
-      pillars: [[194, 55, 6, 34, 4], [132, 56, 5.5, 33, 4]],
-      detail: function (o, w) {
-        /* Smooth Black Overfender Arch Trim + Gloss Black Rocker */
-        [100, 302].forEach(function (wx) {
-          o.push(ST.p(archLip400(wx, 134, 34.4, 149), 'none', '#111827', 3.8));
-        });
-        o.push(ST.r(135, 144, 132, 6.5, 2, '#111827'));
-        /* Urus front fender vent + hexagonal front intake + Y-LED headlamp */
-        o.push(ST.p('M 250,103 L 265,101 L 262,119 L 248,119 Z', '#0b0d10', '#475569', 0.8));
-        o.push(ST.p('M 338,119 L 375,119 L 371,144 L 338,144 Z', '#0b0d10', '#334155', 0.8));
-        o.push(ST.p('M 338,100 L 370,104 L 368,111 L 338,108 Z', '#0f172a', '#475569', 0.7));
-        o.push(ST.l(341, 104, 366, 107, '#f0f9ff', 2.0));
-        o.push(ST.p('M 32,96 L 56,96 L 54,104 L 32,104 Z', '#991b1b'));
-        o.push(ST.l(34, 100, 53, 100, '#ef4444', 2.2));
-        /* Origami waist crease + door seams + handles + mirror */
-        o.push(ST.l(60, 99, 336, 104, 'rgba(255,255,255,0.45)', 1.2));
-        stSeam(o, 138, 90, 136, 143);
-        stSeam(o, 198, 90, 196, 143);
-        stSeam(o, 258, 91, 256, 143);
-        stHandle(o, 158, 101, 'bar', geserHex(w, 24));
-        stHandle(o, 214, 101, 'bar', geserHex(w, 24));
-        stMirror(o, 260, 81, '#111827', 'suv');
-      }
-    },
-    /* 18. Porsche Macan S — compact sport-SUV proporsional (2.85:1) + SIDEBLADE HITAM pintu bawah khas Macan */
-    macans19: {
-      wb: 104, wf: 296, wy: 134.5, wr: 29.5, ra: 32.8, yB: 149, y0: 44, shY: 96, rimS: 'multi_forged', caliper: '#ef4444', chromeWin: true, interior: 'exec',
-      gBox: [78, 52, 286, 89], head: [328, 99, 26, 11], drvX: 224, drvY: 80, paxX: 156,
-      body: 'M 42,147 C 36,128 42,102 58,87 L 98,50 C 126,43 224,43 254,54 L 296,87 C 324,91 350,99 360,115 C 366,128 362,142 356,149' + arch400(296, 134.5, 32.8, 149) + arch400(104, 134.5, 32.8, 149) + ' L 42,147 Z',
-      glass: 'M 78,89 C 98,62 126,52 224,52 C 244,54 266,68 286,89 Z',
-      pillars: [[192, 52, 6, 37, 4], [130, 55, 5.5, 34, 4]],
-      detail: function (o, w) {
-        /* Signature Porsche Macan Textured Black Lower Sideblade */
-        o.push(ST.p('M 140,130 L 260,128 L 260,143 L 140,143 Z', '#18181b', '#3f3f46', 0.9));
-        o.push(ST.l(142, 132, 258, 130, 'rgba(255,255,255,0.18)', 0.9));
-        /* Frog-eye Macan LED Headlamp + Full-width Red Lightbar */
-        o.push(ST.p('M 328,100 C 336,97 348,100 352,106 C 350,111 338,112 328,108 Z', '#0f172a', '#64748b', 0.8));
-        o.push(ST.l(332, 104, 348, 106, '#e0f2fe', 2.0));
-        o.push(ST.l(42, 98, 66, 98, '#ef4444', 3.2));
-        o.push(ST.l(44, 98, 64, 98, '#fee2e2', 1.1));
-        o.push(ST.p('M 332,126 L 361,126 L 357,143 L 330,143 Z', '#0b0d10'));
-        stSeam(o, 140, 90, 138, 143);
-        stSeam(o, 196, 90, 194, 143);
-        stSeam(o, 254, 91, 252, 143);
-        stHandle(o, 158, 100, 'bar', geserHex(w, 22));
-        stHandle(o, 212, 100, 'bar', geserHex(w, 22));
-        stMirror(o, 256, 80, w, 'suv');
-      }
-    },
-    /* 19. Mercedes-AMG G 63 — 100% kotak legendaris proporsi 2.47:1 asli! Ban serep, sein atas fender, lampu bulat, knalpot samping AMG */
-    mercg63: {
-      wb: 114, wf: 294, wy: 133.5, wr: 30.5, ra: 34.0, yB: 146, y0: 28, shY: 92, rimS: 'black_mesh', caliper: '#ef4444', interior: 'exec',
-      gBox: [76, 36, 270, 79], head: [332, 88, 18, 18], drvX: 226, drvY: 66, paxX: 158,
-      body: 'M 64,146 L 64,30 C 68,26 250,26 260,32 L 278,79 L 348,83 C 355,87 355,126 350,146' + arch400(294, 133.5, 34.0, 146) + arch400(114, 133.5, 34.0, 146) + ' L 64,146 Z',
-      glass: 'M 76,79 L 76,36 L 252,36 L 268,79 Z',
-      pillars: [[192, 36, 8.5, 43, 0], [128, 36, 8, 43, 0]],
-      back: function (o) {
-        /* Signature G-Wagon Rear-Mounted Hard Spare Tire Cover */
-        o.push(ST.p('M 36,68 L 63,68 L 63,134 L 36,134 C 31,134 31,68 36,68 Z', ST.lg(32, 0, 63, 0, [[0, '#334155'], [0.4, '#0f172a'], [1, '#1e293b']]), '#64748b', 1.1));
-        o.push(ST.r(39, 76, 17, 50, 3, '#27272a', '#52525b', 0.8));
-      },
-      detail: function (o, w) {
-        /* ICONIC Top-of-Fender Amber Turn Signal Pod */
-        o.push(ST.r(322, 76, 14, 7, 2, '#f59e0b', '#7c2d12', 0.9));
-        o.push(ST.l(324, 78.5, 334, 78.5, '#fef08a', 1.2));
-        /* Iconic Round LED Halo Ring G-Class Headlamp */
-        o.push(ST.c(344, 97, 9.0, '#0f172a', '#64748b', 1.0));
-        o.push(ST.c(344, 97, 6.5, 'none', '#f0f9ff', 2.2));
-        o.push(ST.c(344, 97, 3.0, '#e0f2fe'));
-        /* Iconic Horizontal Black Protective Rub-Strip + Exposed Door Hinges */
-        o.push(ST.r(65, 93, 286, 6.5, 1.5, '#090b0f', '#52525b', 0.8));
-        o.push(ST.l(66, 94.8, 350, 94.8, 'rgba(255,255,255,0.22)', 0.9));
-        [130, 194, 256].forEach(function (hx) {
-          stSeam(o, hx, 81, hx, 142);
-          if (hx < 250) {
-            o.push(ST.r(hx - 2, 102, 6, 4.2, 1, '#3f3f46', '#71717a', 0.6));
-            o.push(ST.r(hx - 2, 126, 6, 4.2, 1, '#3f3f46', '#71717a', 0.6));
-          }
-        });
-        /* Running board + Twin Chrome Side-Exit AMG Exhaust Pipes! */
-        o.push(ST.r(150, 144, 108, 6.5, 2, '#1f2937', '#64748b', 0.7));
-        o.push(ST.c(164, 153, 3.8, '#e2e8f0', '#334155', 1.0));
-        o.push(ST.c(164, 153, 1.8, '#0f172a'));
-        o.push(ST.c(176, 153, 3.8, '#e2e8f0', '#334155', 1.0));
-        o.push(ST.c(176, 153, 1.8, '#0f172a'));
-        /* Rear taillight + handles + upright boxy mirror */
-        o.push(ST.r(64, 112, 11, 13, 2, '#991b1b', '#fca5a5', 0.8));
-        o.push(ST.r(66, 115, 7, 7, 1, '#ef4444'));
-        stHandle(o, 148, 94, 'bar', '#52525b');
-        stHandle(o, 210, 94, 'bar', '#52525b');
-        stMirror(o, 256, 69, w, 'suv');
-      }
-    },
-    /* 20. Rolls-Royce Cullinan Black Badge — SUV V12 berwibawa proporsi 2.75:1, kap panjang, Pantheon grille, Spirit of Ecstasy */
-    cullinan19: {
-      wb: 98, wf: 304, wy: 134, wr: 30, ra: 33.4, yB: 148, y0: 32, shY: 94, rimS: 'rr_dish', caliper: '#ef4444', chromeWin: true, interior: 'exec',
-      gBox: [58, 42, 286, 84], head: [338, 92, 24, 10], drvX: 230, drvY: 72, paxX: 150,
-      body: 'M 32,146 L 34,88 L 52,36 C 82,32 238,32 266,40 L 296,82 L 368,88 C 376,94 376,128 370,148' + arch400(304, 134, 33.4, 148) + arch400(98, 134, 33.4, 148) + ' L 32,146 Z',
-      glass: 'M 58,84 L 68,42 L 256,42 L 286,84 Z',
-      pillars: [[194, 42, 8.5, 42, 0], [122, 42, 7.5, 42, 0]],
-      detail: function (o, w) {
-        /* Towering Pantheon Vertical Chrome Grille + Spirit of Ecstasy */
-        o.push(ST.p('M 362,90 L 376,91 L 375,139 L 362,139 Z', ST.lg(362, 0, 376, 0, [[0, '#94a3b8'], [0.45, '#ffffff'], [1, '#64748b']]), '#334155', 1.0));
-        for (var rg = 0; rg < 5; rg++) o.push(ST.l(364.5 + rg * 2.4, 93, 364.5 + rg * 2.4, 136, '#475569', 0.9));
-        o.push(ST.p('M 367,88 L 371,77 L 364,81 L 369,88 Z', '#f8fafc', '#94a3b8', 0.5));
-        /* Rectangular Laser Headlight */
-        o.push(ST.r(338, 93, 22, 10, 1.5, '#0f172a', '#cbd5e1', 1.1));
-        o.push(ST.r(342, 96, 14, 4.5, 1, '#e0f2fe'));
-        o.push(ST.c(352, 98.2, 2.0, '#ffffff'));
-        /* Gold Coachline + Side-by-Side Suicide Coach Door Handles + Chrome Sill */
-        o.push(ST.l(46, 95, 354, 95, '#e2c87d', 1.5));
-        stSeam(o, 134, 86, 132, 142);
-        stSeam(o, 196, 86, 196, 142);
-        stSeam(o, 260, 86, 258, 142);
-        stHandle(o, 196, 100, 'rr');
-        o.push(ST.l(136, 142, 266, 142, '#e2e8f0', 2.4));
-        /* Jewel Taillight + Lux Mirror */
-        o.push(ST.r(33, 91, 13, 19, 2, '#991b1b', '#e2e8f0', 1.1));
-        o.push(ST.r(36, 94.5, 7, 12, 1, '#ef4444'));
-        stMirror(o, 260, 74, w, 'lux');
-      }
-    },
-    /* 21. Rolls-Royce Phantom VIII Extended — limusin terpanjang, 2-warna silver-navy, Pantheon grille + Spirit of Ecstasy */
-    phantom19: {
-      wb: 84, wf: 318, wy: 135.5, wr: 28.5, ra: 31.8, yB: 154, y0: 50, shY: 104, rimS: 'rr_dish', chromeWin: true, interior: 'exec',
-      gBox: [96, 56, 294, 92], head: [348, 100, 24, 10], drvX: 236, drvY: 82, paxX: 146,
-      body: 'M 14,151 C 11,138 13,108 18,96 L 72,93 L 100,54 C 132,49 236,49 270,56 L 308,92 L 382,95 C 389,99 389,134 383,154' + arch400(318, 135.5, 31.8, 154) + arch400(84, 135.5, 31.8, 154) + ' L 14,151 Z',
-      glass: 'M 94,92 L 114,59 C 144,54 232,54 262,60 L 294,91 Z',
-      pillars: [[194, 56, 8, 36, 0]],
-      roofPoly: 'M 0,48 L 392,48 L 392,98 L 304,96 L 266,57 L 102,55 L 74,94 L 0,94 Z',
-      roof: '#cbd5e1',
-      detail: function (o, w) {
-        /* Two-tone silver upper hood cap strip */
-        o.push(ST.p('M 294,92 L 382,95 L 382,100 L 294,97 Z', '#cbd5e1'));
-        /* Towering Pantheon Vertical Chrome Grille + Spirit of Ecstasy */
-        o.push(ST.p('M 376,95 L 390,96 L 389,145 L 376,145 Z', ST.lg(376, 0, 390, 0, [[0, '#94a3b8'], [0.45, '#ffffff'], [1, '#64748b']]), '#334155', 1.0));
-        for (var rg = 0; rg < 5; rg++) o.push(ST.l(378.5 + rg * 2.4, 98, 378.5 + rg * 2.4, 142, '#475569', 0.9));
-        o.push(ST.p('M 381,95 L 385,84 L 378,88 L 383,95 Z', '#f8fafc', '#94a3b8', 0.5));
-        /* Rectangular Laser Headlight */
-        o.push(ST.r(348, 100, 24, 10, 1.5, '#0f172a', '#e2e8f0', 1.2));
-        o.push(ST.r(351, 103, 17, 4.5, 1, '#e0f2fe'));
-        o.push(ST.c(363, 105.2, 2.0, '#ffffff'));
-        /* Gold Coachline + Door Seams + Suicide Coach Handles + Full Chrome Sill */
-        o.push(ST.l(26, 101.5, 368, 101.5, '#e2c87d', 1.5));
-        stSeam(o, 120, 94, 118, 147);
-        stSeam(o, 198, 94, 198, 148);
-        stSeam(o, 272, 94, 270, 148);
-        stHandle(o, 198, 107, 'rr');
-        o.push(ST.l(120, 148, 282, 148, '#f1f5f9', 2.8));
-        /* Sleek Jewel Phantom VIII Taillight + Two-Tone Mirror */
-        o.push(ST.r(15, 100, 13, 18, 2, '#991b1b', '#e2e8f0', 1.2));
-        o.push(ST.r(18, 103.5, 7, 11, 1, '#ef4444'));
-        stMirror(o, 266, 86, '#cbd5e1', 'lux');
-      }
-    },
-    /* 22. Range Rover Autobiography LWB — SUV Inggris monolitik (proporsi 2.65:1), atap hitam mengambang, 3 insang perak */
-    rangerover19: {
-      wb: 98, wf: 304, wy: 134, wr: 30, ra: 33.4, yB: 149, y0: 34, shY: 94, rimS: 'vip_chrome', interior: 'exec',
-      gBox: [50, 42, 290, 84], roof: '#0f172a', roofY: 46, head: [338, 92, 28, 10], drvX: 230, drvY: 72, paxX: 152,
-      body: 'M 32,147 C 28,128 30,98 38,82 L 56,38 C 84,34 242,34 270,42 L 300,82 L 366,88 C 374,94 374,128 366,149' + arch400(304, 134, 33.4, 149) + arch400(98, 134, 33.4, 149) + ' L 32,147 Z',
-      glass: 'M 50,84 L 64,42 L 260,42 L 290,84 Z',
-      pillars: [[196, 42, 8, 42, 0], [118, 42, 7.5, 42, 0]],
-      detail: function (o, w) {
-        /* Signature Range Rover Autobiography Vertical Chrome Door Gill Blade */
-        o.push(ST.r(250, 93, 15, 34, 2, ST.lg(250, 0, 265, 0, [[0, '#cbd5e1'], [0.5, '#ffffff'], [1, '#94a3b8']]), '#475569', 0.8));
-        for (var rg = 0; rg < 3; rg++) o.push(ST.l(253.5 + rg * 4.0, 97, 253.5 + rg * 4.0, 123, '#1e293b', 1.4));
-        /* Clamshell continuous hood-to-tail beltline + chrome lower sill */
-        o.push(ST.l(46, 90, 364, 90, 'rgba(255,255,255,0.48)', 1.5));
-        o.push(ST.l(136, 143, 266, 143, '#e2e8f0', 2.4));
-        /* Sleek Pixel LED Wraparound Headlight & Vertical Flush Taillight */
-        o.push(ST.p('M 338,93 L 366,95 L 364,103 L 338,102 Z', '#0f172a', '#475569', 0.7));
-        o.push(ST.l(340, 97.5, 364, 99, '#f0f9ff', 2.2));
-        o.push(ST.r(32, 86, 11, 22, 2, '#0f172a'));
-        o.push(ST.r(34, 89, 6, 16, 1, '#dc2626'));
-        stSeam(o, 134, 86, 132, 142);
-        stSeam(o, 198, 86, 196, 142);
-        stSeam(o, 248, 86, 246, 142);
-        stHandle(o, 154, 96, 'flush', '#e2e8f0');
-        stHandle(o, 212, 96, 'flush', '#e2e8f0');
-        stMirror(o, 260, 74, '#0f172a', 'suv');
-      }
-    },
-    /* 23. Toyota Land Cruiser 300 GR Sport — SUV 4x4 kekar proporsi 2.55:1, kap datar berotot, gril 4-bilah raksasa */
-    landcruiser: {
-      wb: 102, wf: 300, wy: 133.5, wr: 30.5, ra: 34.0, yB: 147, y0: 30, shY: 92, rimS: 'offroad_lux', chromeWin: true, interior: 'exec',
-      gBox: [54, 40, 286, 80], head: [334, 88, 28, 10], drvX: 228, drvY: 68, paxX: 156,
-      body: 'M 36,146 C 34,126 36,94 44,78 L 60,34 C 88,30 236,30 264,38 L 298,78 L 362,84 C 370,90 370,126 364,147' + arch400(300, 133.5, 34.0, 147) + arch400(102, 133.5, 34.0, 147) + ' L 36,146 Z',
-      glass: 'M 54,80 L 68,40 L 254,40 L 286,80 Z',
-      pillars: [[196, 40, 7.5, 40, 0], [122, 40, 7.5, 40, 0]],
-      back: function (o) {
-        o.push(ST.r(74, 26, 174, 5, 2, '#334155', '#64748b', 0.7));
-      },
-      detail: function (o, w) {
-        /* Bold 4-Bar Horizontal Land Cruiser 300 Grille */
-        o.push(ST.p('M 352,90 L 369,91 L 368,130 L 352,130 Z', '#18181b', '#cbd5e1', 0.9));
-        for (var lc = 0; lc < 4; lc++) o.push(ST.l(354, 95 + lc * 7.8, 368, 95.5 + lc * 7.8, '#e2e8f0', 2.0));
-        /* High-set Triple-LED Headlight + Side Step + Front Skid Plate */
-        o.push(ST.p('M 334,89 L 360,91 L 358,98 L 334,97 Z', '#0f172a', '#64748b', 0.7));
-        o.push(ST.l(336, 93, 358, 94.5, '#f0f9ff', 2.2));
-        o.push(ST.r(140, 145, 122, 6.2, 2, '#18181b', '#475569', 0.6));
-        o.push(ST.p('M 342,139 L 366,139 L 362,148 L 342,148 Z', '#cbd5e1'));
-        o.push(ST.r(36, 82, 14, 17, 2, '#991b1b'));
-        o.push(ST.r(38, 85, 10, 6, 1, '#ef4444'));
-        stSeam(o, 138, 82, 136, 143);
-        stSeam(o, 198, 82, 196, 143);
-        stSeam(o, 254, 82, 252, 143);
-        stHandle(o, 156, 93, 'bar', '#e2e8f0');
-        stHandle(o, 212, 93, 'bar', '#e2e8f0');
-        stMirror(o, 256, 70, w, 'suv');
-      }
-    },
-    /* 24. Toyota Alphard Executive Lounge — MPV VIP tinggi megah (proporsi 2.55:1 asli!), pilar B sirip hiu + krom Z-beltline + gril waterfall */
-    alphard: {
-      wb: 100, wf: 298, wy: 136, wr: 28, ra: 31.2, yB: 153, y0: 26, shY: 98, rimS: 'vip_chrome', chromeWin: true, interior: 'mpv',
-      gBox: [48, 34, 312, 82], head: [326, 89, 32, 11], drvX: 256, drvY: 68, paxX: 158,
-      body: 'M 38,151 C 32,140 32,108 36,78 L 42,34 C 46,27 64,26 84,26 L 270,26 L 320,80 L 358,89 C 366,96 366,134 360,153' + arch400(298, 136, 31.2, 153) + arch400(100, 136, 31.2, 153) + ' L 38,151 Z',
-      glass: 'M 48,82 L 52,33 L 266,33 L 312,80 Z',
-      pillars: [[146, 33, 8.5, 49, 0]],
-      back: function (o, w) {
-        o.push(ST.p('M 38,28 L 62,26 L 60,33 L 40,33 Z', geserHex(w, 12), 'rgba(15,23,42,0.5)', 0.7));
-      },
-      detail: function (o, w) {
-        /* ICONIC ALPHARD FORWARD-SLANTED B-PILLAR SHARK-FIN + CHROME Z-BELTLINE MOLDING! */
-        o.push(ST.p('M 212,83 L 228,31 L 241,31 L 225,83 Z', ST.lg(0, 31, 0, 83, [[0, geserHex(w, 28)], [0.5, w], [1, geserHex(w, -18)]]), '#94a3b8', 1.2));
-        o.push(ST.p('M 50,82 L 212,82 L 228,33 L 266,33', 'none', '#f8fafc', 2.4));
-        o.push(ST.p('M 225,82 L 312,81', 'none', '#e2e8f0', 2.0));
-        /* Massive Gleaming Vertical Chrome Waterfall Grille */
-        o.push(ST.p('M 350,91 L 367,92 L 366,148 L 350,148 Z', ST.lg(350, 0, 367, 0, [[0, '#64748b'], [0.45, '#ffffff'], [1, '#475569']]), '#334155', 0.9));
-        for (var i = 0; i < 8; i++) o.push(ST.l(351, 96 + i * 6.5, 366, 96.5 + i * 6.5, '#64748b', 1.1));
-        /* Sleek Triple-Projector Alphard LED Headlight */
-        o.push(ST.p('M 326,89 L 354,91 L 352,101 L 326,99 Z', '#0f172a', '#cbd5e1', 0.8));
-        for (var pr = 0; pr < 3; pr++) o.push(ST.r(330 + pr * 7.8, 92, 5.2, 4.5, 1, '#e0f2fe'));
-        o.push(ST.l(327, 99, 352, 100.5, '#f8fafc', 1.5));
-        /* Executive Sliding Door Track + Door Seams + Chrome Handles + Chrome Aero Skirt */
-        o.push(ST.l(58, 89, 152, 89, 'rgba(15,23,42,0.42)', 1.5));
-        stSeam(o, 150, 83, 148, 147);
-        stSeam(o, 218, 83, 218, 148);
-        stSeam(o, 282, 83, 280, 147);
-        stHandle(o, 198, 94, 'bar', '#e2e8f0');
-        stHandle(o, 234, 94, 'bar', '#e2e8f0');
-        o.push(ST.l(134, 148, 264, 148, '#e2e8f0', 2.8));
-        /* Chunky Wraparound Red Alphard Taillight + Executive Mirror */
-        o.push(ST.p('M 36,75 L 58,77 L 56,94 L 35,92 Z', '#991b1b', '#cbd5e1', 0.8));
-        o.push(ST.l(38, 81, 55, 82.5, '#fee2e2', 2.0));
-        o.push(ST.l(38, 87, 54, 88.5, '#f87171', 2.0));
-        stMirror(o, 274, 72, w, 'lux');
-      }
-    },
-    /* 25. Toyota Vellfire Hybrid VIP — sporty dark-chrome twin (2.55:1), LAMPU 2-TINGKAT TERBELAH, pilar Z gelap */
-    vellfire: {
-      wb: 100, wf: 298, wy: 136, wr: 28, ra: 31.2, yB: 153, y0: 26, shY: 98, rimS: 'black_mesh', chromeWin: true, interior: 'mpv',
-      gBox: [48, 34, 312, 82], head: [326, 88, 32, 13], drvX: 256, drvY: 68, paxX: 158,
-      body: 'M 38,151 C 32,140 32,108 36,78 L 42,34 C 46,27 64,26 84,26 L 270,26 L 320,80 L 358,89 C 366,96 366,134 360,153' + arch400(298, 136, 31.2, 153) + arch400(100, 136, 31.2, 153) + ' L 38,151 Z',
-      glass: 'M 48,82 L 52,33 L 266,33 L 312,80 Z',
-      pillars: [[146, 33, 8.5, 49, 0]],
-      back: function (o, w) {
-        o.push(ST.p('M 38,28 L 62,26 L 60,33 L 40,33 Z', geserHex(w, 15), 'rgba(148,163,184,0.45)', 0.7));
-      },
-      detail: function (o, w) {
-        /* Smoked Dark Shark-Fin Pillar + Dark-Chrome Z-Trim */
-        o.push(ST.p('M 214,83 L 230,31 L 241,31 L 225,83 Z', '#18181b', '#94a3b8', 1.2));
-        o.push(ST.p('M 50,82 L 214,82 L 230,33 L 266,33', 'none', '#cbd5e1', 2.0));
-        /* Horizontal Wide Dark-Chrome Vellfire Aero Grille Bars */
-        o.push(ST.p('M 350,101 L 367,102 L 366,148 L 350,148 Z', '#111827', '#64748b', 0.9));
-        for (var i = 0; i < 6; i++) o.push(ST.l(351, 105 + i * 7.2, 366, 105.5 + i * 7.2, '#cbd5e1', 1.8));
-        /* ICONIC VELLFIRE SPLIT TWO-TIER HEADLIGHTS (Upper & Lower Beams!) */
-        o.push(ST.p('M 326,88 L 356,90 L 354,103 L 326,101 Z', '#0f172a', '#64748b', 0.8));
-        o.push(ST.l(326, 95, 356, 96, geserHex(w, 10), 2.8));
-        o.push(ST.l(329, 91.5, 353, 93, '#f0f9ff', 2.0));
-        o.push(ST.l(330, 99, 352, 100, '#bae6fd', 1.8));
-        /* Sliding door track, seams, chrome handles & sporty aero chrome skirt */
-        o.push(ST.l(58, 89, 152, 89, 'rgba(255,255,255,0.22)', 1.2));
-        stSeam(o, 150, 83, 148, 147);
-        stSeam(o, 218, 83, 218, 148);
-        stSeam(o, 282, 83, 280, 147);
-        stHandle(o, 198, 94, 'bar', '#cbd5e1');
-        stHandle(o, 234, 94, 'bar', '#cbd5e1');
-        o.push(ST.l(134, 148, 264, 148, '#cbd5e1', 3.0));
-        o.push(ST.p('M 36,75 L 58,77 L 56,94 L 35,92 Z', '#7f1d1d', '#94a3b8', 0.8));
-        o.push(ST.l(38, 81, 55, 82.5, '#f87171', 2.0));
-        o.push(ST.l(38, 88, 54, 89.5, '#e2e8f0', 1.6));
-        stMirror(o, 274, 72, w, 'lux');
-      }
-    },
-    /* 26. Lexus LM 350h Executive VIP — proporsi 2.55:1, pilar hitam mengambang + gelombang krom Arrowhead + Spindle nose */
-    lexuslm: {
-      wb: 100, wf: 298, wy: 136, wr: 28, ra: 31.2, yB: 153, y0: 26, shY: 98, rimS: 'vip_chrome', chromeWin: true, interior: 'mpv',
-      gBox: [46, 33, 314, 82], head: [328, 89, 34, 9], drvX: 256, drvY: 68, paxX: 156,
-      body: 'M 36,151 C 32,140 32,108 36,78 L 42,34 C 46,27 64,26 84,26 L 272,26 L 322,80 L 360,89 C 367,96 367,134 360,153' + arch400(298, 136, 31.2, 153) + arch400(100, 136, 31.2, 153) + ' L 36,151 Z',
-      glass: 'M 46,82 L 50,31 L 270,31 L 314,80 Z',
-      pillars: [[218, 31, 8, 51, 0], [142, 31, 7.5, 51, 0]],
-      back: function (o, w) {
-        o.push(ST.p('M 38,28 L 62,26 L 60,33 L 40,33 Z', geserHex(w, 12), 'rgba(15,23,42,0.5)', 0.7));
-      },
-      detail: function (o, w) {
-        /* ICONIC LEXUS LM CHROME ARROWHEAD BOOMERANG TRIM */
-        o.push(ST.p('M 46,82 L 198,82 C 216,82 228,52 244,32 L 270,32', 'none', '#f8fafc', 3.0));
-        o.push(ST.p('M 226,82 L 314,81', 'none', '#cbd5e1', 1.8));
-        /* Massive Seamless Lexus Spindle Nose Grille */
-        o.push(ST.p('M 348,97 L 367,98 L 366,150 L 346,150 Z', ST.lg(346, 0, 367, 0, [[0, '#334155'], [0.5, '#cbd5e1'], [1, '#475569']]), '#e2e8f0', 1.0));
-        for (var i = 0; i < 7; i++) o.push(ST.l(349, 102 + i * 6.8, 366, 102.5 + i * 6.8, '#64748b', 1.1));
-        /* Razor-Sharp Lexus Checkmark DRL Headlight & Full-Width Rear Blade */
-        o.push(ST.p('M 328,89 L 358,91 L 356,98 L 328,97 Z', '#0f172a', '#cbd5e1', 0.7));
-        o.push(ST.p('M 330,93 L 355,94.5 L 348,96.5', 'none', '#f0f9ff', 2.0));
-        o.push(ST.l(36, 83, 62, 83, '#ef4444', 3.8));
-        o.push(ST.l(38, 83, 60, 83, '#fee2e2', 1.4));
-        stSeam(o, 150, 83, 148, 147);
-        stSeam(o, 218, 83, 218, 148);
-        stSeam(o, 282, 83, 280, 147);
-        stHandle(o, 198, 94, 'bar', '#e2e8f0');
-        stHandle(o, 234, 94, 'bar', '#e2e8f0');
-        o.push(ST.l(134, 148, 264, 148, '#e2e8f0', 2.4));
-        stMirror(o, 276, 72, w, 'lux');
-      }
-    }
-  };
-
-  function rakitSultanStudio(sp, w, pt, isCanvas) {
-    var cfg = SULTAN_STUDIO[sp.sultanId];
-    if (!cfg) return null;
-    var o = [];
-    var wb = cfg.wb, wf = cfg.wf, wy = cfg.wy, wr = cfg.wr, ra = cfg.ra, yB = cfg.yB, yG = wy + wr;
-    /* 1. Multi-layer studio ground shadow (hanya penuh di SVG; Canvas punya bayangan jalan sendiri + kontak ban) */
-    if (!isCanvas) {
-      o.push(ST.e(200, yG + 2, 186, 10, 0, ST.rg(200, yG + 2, 186, [[0, 'rgba(2,6,23,0.78)'], [0.65, 'rgba(2,6,23,0.38)'], [1, 'rgba(2,6,23,0)']])));
-      o.push(ST.e(200, yG, 158, 4.5, 0, 'rgba(2,6,23,0.72)'));
-    }
-    o.push(ST.e(wb, yG, wr * 1.12, 3.4, 0, 'rgba(2,6,23,0.88)'));
-    o.push(ST.e(wf, yG, wr * 1.12, 3.4, 0, 'rgba(2,6,23,0.88)'));
-    /* 2. Elemen belakang bodi (sayap GT / ban serep G63 / roof rail / spoiler) */
-    if (cfg.back) cfg.back(o, w, ST);
-    /* 3. Rongga spakbor gelap tepat di dalam arch cutout (ZERO bleed keluar fender!) */
-    o.push(ST.p(well400(wb, wy, ra, yB), '#050608'));
-    o.push(ST.p(well400(wf, wy, ra, yB), '#050608'));
-    /* 4. Bodi utama dengan cat clearcoat metalik multi-plane 3D */
-    o.push(ST.p(cfg.body, ST.lg(0, cfg.y0, 0, yB, [[0, geserHex(w, 68)], [0.26, geserHex(w, 22)], [0.52, w], [0.78, geserHex(w, -24)], [1, geserHex(w, -60)]])));
-    var clipBody = [];
-    if (cfg.roof) {
-      if (cfg.roofPoly) clipBody.push(ST.p(cfg.roofPoly, cfg.roof));
-      else clipBody.push(ST.r(0, 0, 400, cfg.roofY || 62, 0, cfg.roof));
-    }
-    /* Kilap langit atap & kap + band refleksi cakrawala bahu halus + bayangan tumblehome bawah */
-    clipBody.push(ST.r(0, cfg.y0, 400, 42, 0, ST.lg(0, cfg.y0, 0, cfg.y0 + 42, [[0, 'rgba(255,255,255,0.42)'], [0.45, 'rgba(255,255,255,0.08)'], [1, 'rgba(255,255,255,0)']])));
-    clipBody.push(ST.r(0, cfg.shY - 12, 400, 26, 0, ST.lg(0, cfg.shY - 12, 0, cfg.shY + 14, [[0, 'rgba(255,255,255,0)'], [0.45, 'rgba(255,255,255,0.22)'], [0.75, 'rgba(255,255,255,0.05)'], [1, 'rgba(0,0,0,0.12)']])));
-    clipBody.push(ST.r(0, yB - 28, 400, 30, 0, ST.lg(0, yB - 28, 0, yB + 2, [[0, 'rgba(0,0,0,0)'], [0.55, 'rgba(0,0,0,0.20)'], [0.78, 'rgba(255,255,255,0.08)'], [1, 'rgba(0,0,0,0.46)']])));
-    /* Volume fender 3D & bevel highlight lengkung spakbor strictly inside body */
-    [wb, wf].forEach(function (wx) {
-      clipBody.push(ST.c(wx, wy - 14, 42, ST.rg(wx, wy - 28, 40, [[0, 'rgba(255,255,255,0.24)'], [1, 'rgba(255,255,255,0)']])));
-      clipBody.push(ST.p(archLip400(wx, wy, ra, yB), 'none', 'rgba(255,255,255,0.40)', 1.5));
-    });
-    o.push(ST.g(cfg.body, clipBody));
-    o.push(ST.p(cfg.body, 'none', 'rgba(9,13,22,0.78)', 1.15));
-    /* 5. Kaca kabin (DLO) + interior kursi & dasbor + refleksi studio + pilar miring */
-    var gb = cfg.gBox;
-    o.push(ST.p(cfg.glass, ST.lg(gb[0] + 20, gb[1], gb[0] + 70, gb[3], [[0, '#52647d'], [0.35, '#111827'], [0.78, '#030712'], [1, '#1e293b']])));
-    var gOps = [];
-    stInterior(gOps, gb, cfg.interior || 'exec', cfg.caliper || 'rgba(148,163,184,0.4)');
-    /* Pantulan kaca diagonal lembut */
-    var gxM = (gb[0] + gb[2]) * 0.52;
-    gOps.push(ST.p('M ' + n1s(gxM - 8) + ',' + (gb[1] - 4) + ' L ' + n1s(gxM + 16) + ',' + (gb[1] - 4) + ' L ' + n1s(gxM - 16) + ',' + (gb[3] + 6) + ' L ' + n1s(gxM - 40) + ',' + (gb[3] + 6) + ' Z', 'rgba(255,255,255,0.18)'));
-    gOps.push(ST.p('M ' + n1s(gxM + 24) + ',' + (gb[1] - 4) + ' L ' + n1s(gxM + 32) + ',' + (gb[1] - 4) + ' L ' + n1s(gxM) + ',' + (gb[3] + 6) + ' L ' + n1s(gxM - 8) + ',' + (gb[3] + 6) + ' Z', 'rgba(255,255,255,0.11)'));
-    gOps.push(ST.r(gb[0], gb[1], gb[2] - gb[0], 3.5, 0, 'rgba(186,230,253,0.22)'));
-    if (cfg.pillars) {
-      cfg.pillars.forEach(function (pl) {
-        var sl = pl[4] || 0;
-        gOps.push(ST.p('M ' + pl[0] + ',' + (pl[1] + pl[3]) + ' L ' + (pl[0] + sl) + ',' + pl[1] + ' L ' + (pl[0] + pl[2] + sl) + ',' + pl[1] + ' L ' + (pl[0] + pl[2]) + ',' + (pl[1] + pl[3]) + ' Z', '#090b0f'));
-      });
-    }
-    o.push(ST.g(cfg.glass, gOps));
-    o.push(ST.p(cfg.glass, 'none', cfg.chromeWin ? '#cbd5e1' : '#090b0f', cfg.chromeWin ? 2.1 : 1.5));
-    /* 6. Detail eksterior otentik khas tiap merek */
-    if (cfg.detail) cfg.detail(o, w, ST);
-    /* 7. Roda profil tipis & velg 3D OEM asli (untuk SVG preview; di Canvas digambar terpisah setelah supir) */
-    if (!isCanvas) {
-      o = o.concat(rodaStudioOps(wb, wy, wr, 0, cfg.rimS, cfg.caliper));
-      o = o.concat(rodaStudioOps(wf, wy, wr, 0, cfg.rimS, cfg.caliper));
-    }
-    return o;
-  }
-
   var _halus = {};
-  var _sultanPathCache = {};
   function ambilSpek(id, bentuk) {
     var bid = String(id || '').replace(/-bekas$/, '');
     var s = SPEK[bid];
@@ -2511,28 +1390,6 @@
     var out = {};
     Object.keys(base).forEach(function (k) { out[k] = base[k]; });
     Object.keys(s).forEach(function (k) { if (s[k] !== undefined) out[k] = s[k]; });
-    if (SULTAN_STUDIO[bid]) {
-      var spPro = SULTAN_STUDIO[bid];
-      if (!_sultanPathCache[bid]) {
-        _sultanPathCache[bid] = { b: scalePath05(spPro.body), g: scalePath05(spPro.glass) };
-      }
-      out.body = _sultanPathCache[bid].b;
-      out.glass = _sultanPathCache[bid].g;
-      out.wb = spPro.wb * 0.5;
-      out.wf = spPro.wf * 0.5;
-      out.wy = spPro.wy * 0.5;
-      out.wr = spPro.wr * 0.5;
-      out.head = [spPro.head[0] * 0.5, spPro.head[1] * 0.5, spPro.head[2] * 0.5, spPro.head[3] * 0.5];
-      out.drvX = spPro.drvX * 0.5;
-      out.drvY = spPro.drvY * 0.5;
-      out.paxX = (spPro.paxX || 0) * 0.5;
-      out.ev = !!spPro.ev;
-      out.roof = spPro.roof || null;
-      out.sultanId = bid;
-      out.sultanV2 = true;
-      out.bid = bid;
-      return out;
-    }
     out.bid = bid;
     if (POLES && !out.premium && out.body) {
       var kH = out.a + '|' + bid;
@@ -2698,46 +1555,8 @@
     return h;
   }
 
-  /* ---------- P513: SPRITE 3D FOTOREALISTIS WEBP TRANSPARAN (DEALER, GARASI & CANVAS JALAN 100% IDENTIK) ---------- */
-  var SPRITE_MOBIL = {
-    aventadorsvj: { src: 'img/mobil/aventadorsvj.webp?v=1', dx: 6, dy: 34.1, dw: 188, dh: 48.7, wb: 42.7, wf: 155.5, wy: 68.9, wr: 13.9, head: [176, 58, 15, 6] },
-    phantom19:    { src: 'img/mobil/phantom19.webp?v=1',    dx: 3, dy: 26.3, dw: 194, dh: 56.5, wb: 44.1, wf: 169.8, wy: 68.4, wr: 14.4, head: [181, 52, 15, 6] },
-    alphard:      { src: 'img/mobil/alphard.webp?v=1',      dx: 10, dy: 10.8, dw: 180, dh: 72.0, wb: 47.8, wf: 155.8, wy: 69.0, wr: 13.8, head: [173, 46, 15, 7] }
-  };
-  var _sprImgCache = {};
-  function ambilSpriteMobilImg(id) {
-    var m = SPRITE_MOBIL[id];
-    if (!m || typeof Image === 'undefined') return null;
-    if (!_sprImgCache[id]) {
-      var im = new Image();
-      im.src = m.src;
-      _sprImgCache[id] = im;
-    }
-    return _sprImgCache[id];
-  }
-  function gambarPutarRodaSprite(cx, x, y, r, pt) {
-    cx.save();
-    cx.beginPath(); cx.arc(x, y, r * 0.72, 0, Math.PI * 2); cx.clip();
-    for (var i = 0; i < 6; i++) {
-      var a = pt + i * Math.PI / 3;
-      cx.strokeStyle = (i % 2 === 0) ? 'rgba(255,255,255,0.22)' : 'rgba(15,23,42,0.26)';
-      cx.lineWidth = r * 0.22;
-      cx.beginPath();
-      cx.moveTo(x + Math.cos(a) * r * 0.14, y + Math.sin(a) * r * 0.14);
-      cx.lineTo(x + Math.cos(a) * r * 0.70, y + Math.sin(a) * r * 0.70);
-      cx.stroke();
-    }
-    cx.restore();
-  }
-
   function htmlPreview(id, bentuk, warnaKustom) {
     var sp = ambilSpek(id, bentuk);
-    var sprM = SPRITE_MOBIL[sp.bid];
-    if (sprM) {
-      return '<div style="height:68px;display:flex;align-items:center;justify-content:center;margin:2px auto 4px;padding:0 4px">' +
-        '<img src="' + sprM.src + '" alt="' + sp.bid + '" style="max-height:64px;max-width:100%;width:auto;object-fit:contain;display:block;filter:drop-shadow(0 5px 5px rgba(0,0,0,0.62))"/>' +
-        '</div>';
-    }
     var w = warnaKustom || sp.w || '#cbd5e1';
     var wHi = geserHex(w, 52), wMid = geserHex(w, 12), wShade = geserHex(w, -18), wLo = geserHex(w, -54);
     var uid = 'mb_' + sp.bid + '_' + String(w).replace('#', '');
@@ -2754,44 +1573,6 @@
       '<linearGradient id="' + uid + '_hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="60%" stop-color="#fff" stop-opacity="0.42"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
       '<radialGradient id="' + uid + '_ao" cx="0.5" cy="0.5" r="0.5"><stop offset="0%" stop-color="#0f172a" stop-opacity="0.52"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0"/></radialGradient></defs>';
     h += '<ellipse cx="100" cy="' + (sp.wy + sp.wr) + '" rx="93" ry="5.5" fill="url(#' + uid + '_ao)"/>';
-    var sprM = SPRITE_MOBIL[sp.bid];
-    if (sprM) {
-      var imSpr = ambilSpriteMobilImg(sp.bid);
-      if (imSpr && imSpr.complete && imSpr.naturalWidth > 0) {
-        cx.fillStyle = 'rgba(2,6,23,0.68)';
-        cx.beginPath(); cx.ellipse(sprM.wb, 82.6, sprM.wr * 1.15, 2.6, 0, 0, Math.PI * 2); cx.fill();
-        cx.beginPath(); cx.ellipse(sprM.wf, 82.6, sprM.wr * 1.15, 2.6, 0, 0, Math.PI * 2); cx.fill();
-        cx.imageSmoothingEnabled = true;
-        try { cx.imageSmoothingQuality = 'high'; } catch (e) {}
-        cx.drawImage(imSpr, sprM.dx, sprM.dy, sprM.dw, sprM.dh);
-        if (gerak) {
-          gambarPutarRodaSprite(cx, sprM.wb, sprM.wy, sprM.wr, pt || 0);
-          gambarPutarRodaSprite(cx, sprM.wf, sprM.wy, sprM.wr, pt || 0);
-        }
-        if (opt.mangkal && Math.floor((new Date().getTime()) / 550) % 2 === 0) {
-          cx.fillStyle = 'rgba(250,204,21,0.88)';
-          cx.beginPath(); cx.arc(sprM.head[0] + sprM.head[2] - 2, sprM.head[1] + 2, 2.6, 0, Math.PI * 2); cx.fill();
-          cx.beginPath(); cx.arc(sprM.dx + 4, sprM.head[1] + 1, 2.4, 0, Math.PI * 2); cx.fill();
-        }
-        lukisLumpurMobilCanvas(cx, sp, pt, gerak, opt);
-        if (lampuNyala) {
-          var lxm = sprM.head[0] + sprM.head[2], lym = sprM.head[1] + sprM.head[3] * 0.5;
-          var grLm = cx.createRadialGradient(lxm, lym, 0, lxm + 20, lym, 88);
-          grLm.addColorStop(0, 'rgba(224,242,254,0.72)'); grLm.addColorStop(1, 'rgba(224,242,254,0)');
-          cx.fillStyle = grLm;
-          cx.beginPath(); cx.moveTo(lxm, lym - 8); cx.lineTo(lxm + 94, lym - 32); cx.lineTo(lxm + 94, lym + 32); cx.lineTo(lxm, lym + 10); cx.closePath(); cx.fill();
-        }
-        cx.restore();
-        return true;
-      }
-    }
-
-    if (sp.sultanV2) {
-      var hS = '<svg viewBox="0 0 400 180" width="100%" height="68" style="display:block;margin:2px auto 4px">';
-      var oS = rakitSultanStudio(sp, w, 0, false);
-      if (oS) hS += stSvg(oS, uid + 's');
-      return hS + '</svg>';
-    }
     var gp = garisPintu(sp);
     h += '<ellipse cx="' + sp.wb + '" cy="' + (sp.wy + sp.wr) + '" rx="' + (sp.wr * 1.05).toFixed(1) + '" ry="2.2" fill="rgba(2,6,23,0.55)"/><ellipse cx="' + sp.wf + '" cy="' + (sp.wy + sp.wr) + '" rx="' + (sp.wr * 1.05).toFixed(1) + '" ry="2.2" fill="rgba(2,6,23,0.55)"/>';
     if (sp.spare) {
@@ -3134,80 +1915,6 @@
       cx.beginPath(); cx.arc(6 - pf * 22, 74 - pf * 5, 3 + pf * 4.5, 0, Math.PI * 2); cx.fill();
     }
 
-    var sprM = SPRITE_MOBIL[sp.bid];
-    if (sprM) {
-      var imSpr = ambilSpriteMobilImg(sp.bid);
-      if (imSpr && imSpr.complete && imSpr.naturalWidth > 0) {
-        cx.fillStyle = 'rgba(2,6,23,0.68)';
-        cx.beginPath(); cx.ellipse(sprM.wb, 82.6, sprM.wr * 1.15, 2.6, 0, 0, Math.PI * 2); cx.fill();
-        cx.beginPath(); cx.ellipse(sprM.wf, 82.6, sprM.wr * 1.15, 2.6, 0, 0, Math.PI * 2); cx.fill();
-        cx.imageSmoothingEnabled = true;
-        try { cx.imageSmoothingQuality = 'high'; } catch (e) {}
-        cx.drawImage(imSpr, sprM.dx, sprM.dy, sprM.dw, sprM.dh);
-        if (gerak) {
-          gambarPutarRodaSprite(cx, sprM.wb, sprM.wy, sprM.wr, pt || 0);
-          gambarPutarRodaSprite(cx, sprM.wf, sprM.wy, sprM.wr, pt || 0);
-        }
-        if (opt.mangkal && Math.floor((new Date().getTime()) / 550) % 2 === 0) {
-          cx.fillStyle = 'rgba(250,204,21,0.88)';
-          cx.beginPath(); cx.arc(sprM.head[0] + sprM.head[2] - 2, sprM.head[1] + 2, 2.6, 0, Math.PI * 2); cx.fill();
-          cx.beginPath(); cx.arc(sprM.dx + 4, sprM.head[1] + 1, 2.4, 0, Math.PI * 2); cx.fill();
-        }
-        lukisLumpurMobilCanvas(cx, sp, pt, gerak, opt);
-        if (lampuNyala) {
-          var lxm = sprM.head[0] + sprM.head[2], lym = sprM.head[1] + sprM.head[3] * 0.5;
-          var grLm = cx.createRadialGradient(lxm, lym, 0, lxm + 20, lym, 88);
-          grLm.addColorStop(0, 'rgba(224,242,254,0.72)'); grLm.addColorStop(1, 'rgba(224,242,254,0)');
-          cx.fillStyle = grLm;
-          cx.beginPath(); cx.moveTo(lxm, lym - 8); cx.lineTo(lxm + 94, lym - 32); cx.lineTo(lxm + 94, lym + 32); cx.lineTo(lxm, lym + 10); cx.closePath(); cx.fill();
-        }
-        cx.restore();
-        return true;
-      }
-    }
-
-    if (sp.sultanV2) {
-      var cfgS = SULTAN_STUDIO[sp.sultanId];
-      if (cfgS) {
-        cx.save();
-        cx.scale(0.5, 0.5);
-        var oSc = rakitSultanStudio(sp, w, pt || 0, true);
-        if (oSc) stCanvas(cx, oSc);
-        cx.restore();
-        if (opt.adaSupir || opt.adaPenumpang) {
-          cx.save(); parsePathKeCanvas(cx, sp.glass); cx.clip();
-          if (opt.adaSupir && sp.drvX) {
-            if (opt.tampilan && g.KK_ADEGAN && g.KK_ADEGAN.gambarKepalaMini) {
-              var dyDs = sp.drvY || 44, kDrs = 1.65, bDrs = dyDs + 7;
-              cx.fillStyle = opt.baju || '#1f9a3f';
-              cx.beginPath(); cx.moveTo(sp.drvX - 7 * kDrs, bDrs); cx.quadraticCurveTo(sp.drvX, bDrs - 10 * kDrs, sp.drvX + 7 * kDrs, bDrs); cx.closePath(); cx.fill();
-              g.KK_ADEGAN.gambarKepalaMini(cx, sp.drvX, bDrs - 14.5 * kDrs, 5.2 * kDrs, opt.gender || 'cewek', opt.tampilan, { usia: opt.usia, tanpaLeher: true, baju: opt.baju });
-            } else {
-              gambarSiluetKabin(cx, sp.drvX, sp.drvY || 44, opt.baju || '#1f9a3f', !!opt.mangkal);
-            }
-          }
-          if (opt.adaPenumpang && sp.paxX) gambarSiluetKabin(cx, sp.paxX, sp.drvY || 44, '#64748b', false);
-          cx.fillStyle = 'rgba(15,23,42,0.22)'; cx.fillRect(0, 0, 200, 62);
-          cx.restore();
-        }
-        cx.save();
-        cx.scale(0.5, 0.5);
-        stCanvas(cx, rodaStudioOps(cfgS.wb, cfgS.wy, cfgS.wr, pt || 0, cfgS.rimS, cfgS.caliper));
-        stCanvas(cx, rodaStudioOps(cfgS.wf, cfgS.wy, cfgS.wr, pt || 0, cfgS.rimS, cfgS.caliper));
-        cx.restore();
-        lukisLumpurMobilCanvas(cx, sp, pt, gerak, opt);
-        if (lampuNyala) {
-          var lxs = sp.head ? (sp.head[0] + sp.head[2]) : 188, lys = sp.head ? (sp.head[1] + sp.head[3] * 0.5) : 56;
-          var grLs = cx.createRadialGradient(lxs, lys, 0, lxs + 20, lys, 86);
-          grLs.addColorStop(0, 'rgba(224,242,254,0.68)'); grLs.addColorStop(1, 'rgba(224,242,254,0)');
-          cx.fillStyle = grLs;
-          cx.beginPath(); cx.moveTo(lxs, lys - 8); cx.lineTo(lxs + 92, lys - 32); cx.lineTo(lxs + 92, lys + 32); cx.lineTo(lxs, lys + 10); cx.closePath(); cx.fill();
-        }
-        cx.restore();
-        return true;
-      }
-    }
-
     var bg = cx.createLinearGradient(0, 12, 0, 70);
     bg.addColorStop(0, geserHex(w, 52));
     bg.addColorStop(0.30, geserHex(w, 12));
@@ -3377,11 +2084,9 @@
   /* P493: posisi lampu depan dalam koordinat lokal mobil (sebelum skala adegan) agar sorot lampu jatuh tepat di lampu, bukan di ban */
   function titikLampu(id, bentuk) {
     var sp = ambilSpek(id, bentuk);
-    var sprM = SPRITE_MOBIL[sp.bid];
-    var h = (sprM && sprM.head) ? sprM.head : sp.head;
     var skala = sp.a === 'hino_box' ? 0.9 : sp.a === 'airev' ? 0.63 : (sp.a === 'brio' || sp.a === 'agya_ayla' || sp.a === 'binguoev') ? 0.64 :
       (sp.a === 'flagship_suv' || sp.a === 'fortuner' || sp.a === 'pajerosport' || sp.a === 'g63' || sp.a === 'luxvan' || sp.a === 'hiace' || sp.a === 'staria') ? 0.72 : 0.67;
-    var lx = h ? (h[0] + h[2]) : 186, ly = h ? (h[1] + h[3] * 0.5) : 48;
+    var lx = sp.head ? (sp.head[0] + sp.head[2]) : 186, ly = sp.head ? (sp.head[1] + sp.head[3] * 0.5) : 48;
     return { x: (lx - 100) * skala, y: (ly - 82) * skala };
   }
   g.KK_MOBIL_DESAIN = {
