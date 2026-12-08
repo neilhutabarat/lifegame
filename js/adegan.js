@@ -5911,8 +5911,11 @@
     var b = isRumahDinas ? { ac: true, tv: true } : (s.barang || {});
     var kunciTema = isRumahDinas
       ? (temaDinas === 'bali' ? 'villa_dinas_bali' : 'rumah_dinas_pontianak')
+      : s.kunjunganIstriLn ? 'apartemen_studio'
       : (s.rumah ? ('rumah_' + s.rumah) : (s.hunianId || 'kos_ac'));
+    var bAsli = s.kunjunganIstriLn ? { ac: true, tv: true, springbed: true } : b;
     var T = TEMA_HUNIAN[kunciTema] || TEMA_HUNIAN.kos_ac;
+    b = bAsli;
     /* P74.9: Interior 2D konsisten 100% menyatu dengan karakter Anime 2D (tanpa wallpaper foto P72) */
     /* garis pertemuan dinding & lantai: menyisakan ruang bersih di atas dock bawah */
     var lantai = Math.max(308, Math.min(372, Math.round(H * 0.56)));
@@ -6473,6 +6476,17 @@
     /* 8. Gambar penghuni rumah berdiri tegak proporsional di depan perabot */
     gambarPenghuniRumah(s, t, xKasur, yBantal, yBerdiri, lantai, b, kamarTidurSlots);
     pencahayaanRuangan(m, s.tidur, t);
+    if (s.kunjunganIstriLn) {
+      var kjLn = s.kunjunganIstriLn;
+      var lblLn = (kjLn.bendera || '✈️') + ' Kamar ' + (kjLn.pasNama || 'Istri') + ' · ' + (kjLn.kota || '') + ', ' + (kjLn.negaraNama || '');
+      cx.save();
+      cx.font = '800 10.5px "Baloo 2", sans-serif';
+      var twLn = Math.min(W - 24, Math.max(180, cx.measureText(lblLn).width + 24));
+      kotakBulat((W - twLn) / 2, 12, twLn, 22, 11, 'rgba(15,23,42,0.74)');
+      cx.fillStyle = '#fde68a'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillText(lblLn, W / 2, 23);
+      cx.restore();
+    }
   }
   function gambarRumah(s, t) { gambarInteriorHunian(s, t); }
   function gambarKos(s, t) { gambarInteriorHunian(s, t); }

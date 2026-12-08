@@ -1004,7 +1004,9 @@
        - Ipar/sepupu lawan jenis yg tinggal serumah bisa punya kehendak sendiri menggoda pemain! */
     if (S.keluarga && S.keluarga.length) {
       var gPemJ = (S.profil && S.profil.gender) || 'cowok';
-      var istRumah = S.keluarga.filter(function (x) { return adalahPasangan(x) && !(x.ldr && x.ldr.aktif) && x.lokasi !== 'kedai' && !x.sakit; })[0] || null;
+      var istRumah = S.keluarga.filter(function (x) { return adalahPasangan(x) && !(x.ldr && x.ldr.aktif) && !x.phLuar && !(x.sedangSyutingSampai && (S.hari * 1440 + Math.floor(S.menit)) < x.sedangSyutingSampai) && x.lokasi !== 'kedai' && !x.sakit; })[0] || null;
+      var kbrPs = langkahSyutingPornstarIstri(S, dMenit);
+      if (kbrPs && kbrPs.length) kabar = kabar.concat(kbrPs);
       S.keluarga.forEach(function (kl) {
         var isSdrHidup = ['adik', 'kakak', 'sepupu', 'adik_ipar', 'kakak_ipar'].indexOf(kl.peran) >= 0 && KAL.usia(S.hari, kl.tglLahir) >= 18;
         if (!adalahPasangan(kl) && !adalahSerumah(kl) && !isSdrHidup) return;
@@ -1016,8 +1018,9 @@
         if (kl.peran === 'istri' || (kl.peran === 'pasangan' && kl.gender === 'cewek')) kl.hb = Math.max(kl.hb, 51);
         /* 1) Ajakan HB ke PEMAIN hanya boleh dari pasangan / serumah LAWAN JENIS yg tidak LDR & pemain benar-benar di rumah domisili (bukan beda kota / bukan di mess)! */
         var sedangMessJ = !!(g.KK_KAPAL && ((g.KK_KAPAL.sedangDiMess && g.KK_KAPAL.sedangDiMess(S)) || (g.KK_KAPAL.sedangBertugas && g.KK_KAPAL.sedangBertugas(S)))); /* P303: bertugas di kapal juga tidak ketemu muka */
-        var diKotaRumahJ = !sedangMessJ && (kabDi(S) === kotaKeluarga(S, kl));
-        if (diKotaRumahJ && kl.gender !== gPemJ && (adalahPasangan(kl) || adalahSerumah(kl)) && !(kl.ldr && kl.ldr.aktif) && d.posisi === 'kos' && (S.menit % 1440) >= 1200 && kl.lokasi !== 'kedai' && !kl.sakit && !(kl.keluar && (S.hari * 24 + Math.floor(S.menit / 60)) < kl.keluar.sampai) && !d.sakit && kl.hb >= 65 && S.ajakanHbHari !== S.hari) {
+        var sedangKunjungiLnJ = !!(S.kunjunganIstriLn && S.kunjunganIstriLn.pasId === kl.id);
+        var diKotaRumahJ = !sedangMessJ && (sedangKunjungiLnJ || kabDi(S) === kotaKeluarga(S, kl));
+        if (diKotaRumahJ && kl.gender !== gPemJ && (adalahPasangan(kl) || adalahSerumah(kl)) && !(kl.ldr && kl.ldr.aktif) && (!kl.phLuar || sedangKunjungiLnJ) && d.posisi === 'kos' && (S.menit % 1440) >= 1200 && kl.lokasi !== 'kedai' && !kl.sakit && !(kl.keluar && (S.hari * 24 + Math.floor(S.menit / 60)) < kl.keluar.sampai) && !(kl.sedangSyutingSampai && (S.hari * 1440 + Math.floor(S.menit)) < kl.sedangSyutingSampai) && !d.sakit && kl.hb >= 65 && S.ajakanHbHari !== S.hari) {
           S.ajakanHbHari = S.hari;
           S.ajakanHbPasanganId = kl.id;
         }
@@ -5222,7 +5225,7 @@
           id: 'kl' + (++noKeluarga) + '-' + nBaru, nama: nmBayi, gender: gBayi, tglLahir: tglIso(nBaru), peran: 'anak',
           lokasi: 'rumah', bahagia: 100, sakit: null, hamil: null, kuliah: null, lulus: [], gelar: '', kerja: null, sekolah: null, jajanHari: -1
         });
-        kabar.unshift('SELAMAT! Bayi ' + (gBayi === 'cewek' ? 'perempuan' : 'laki-laki') + ' bernama ' + nmBayi + ' telah lahir dengan selamat! Lihat di aplikasi Keluarga.');
+        kabar.unshift('SELAMAT! Bayi ' + (gBayi === 'cewek' ? 'perempuan' : 'laki-laki') + ' bernama ' + nmBayi + ' telah lahir dengan selamat! Lihat di aplikasi Keluarga.' + (pemilik.cutiHamil ? (' (' + namaIbu + ' kini bisa diizinkan kembali berkarir di menu Keluarga/Istri).') : ''));
       }
     }
     cekKehamilan(S.diri, S.namaPemain || 'Kamu');
@@ -6318,6 +6321,16 @@
   }
   function bisaKetemuKeluarga(S, kl, diHotel) {
     if (!S || !kl) return { ok: false, alasan: 'Karakter tidak ditemukan.' };
+    var nowMen = (S.hari || 0) * 1440 + Math.floor(S.menit || 0);
+    if (kl.sedangSyutingSampai && nowMen < kl.sedangSyutingSampai) {
+      var jSlsSyt = ('0' + Math.floor((kl.sedangSyutingSampai % 1440) / 60)).slice(-2) + '.' + ('0' + (kl.sedangSyutingSampai % 60)).slice(-2);
+      return { ok: false, alasan: '🎬 ' + kl.nama + ' sedang berangkat syuting di studio hingga pukul ' + jSlsSyt + '.' };
+    }
+    var sedangKunjungiLn = !!(S.kunjunganIstriLn && S.kunjunganIstriLn.pasId === kl.id);
+    if (kl.phLuar && !sedangKunjungiLn) {
+      return { ok: false, alasan: (kl.phLuar.bendera || '✈️') + ' ' + kl.nama + ' sedang kontrak PH ' + kl.phLuar.phNama + ' di ' + kl.phLuar.negaraNama + '. Kunjungi ke negaranya lewat menu Keluarga / Istri!' };
+    }
+    if (sedangKunjungiLn) return { ok: true };
     var kotaPem = kabDi(S) || S.kota || 'pontianak';
     var kotaKl = kotaKeluarga(S, kl);
     if (kl.ldr && kl.ldr.aktif && kl.ldr.menyusulSampai && (S.hari || 0) < kl.ldr.menyusulSampai) {
@@ -6578,6 +6591,21 @@
     var bonusSikap = sikapJawab === 'jujur_prioritas' ? 12 : sikapJawab === 'rayu_kencan' ? 10 : sikapJawab === 'janji_nafkah' ? 14 : 4;
     if (/bosen|asal|iseng|ikut_tren/i.test(alasanTeks)) bonusSikap -= 16;
 
+    /* P290 + Pornstar: Istri yg berprofesi pornstar selalu mengizinkan suaminya HB dengan siapa pun asal izin */
+    if (isIstriPornstar(ps)) {
+      var ketPsIz = 'karena profesiku terbuka di dunia studio dewasa, asal kamu jujur izin begini aku izinkan penuh untuk sesi ini!';
+      var teksPsIz = '💞 ' + ps.nama + ' Mengizinkan: "' + ketPsIz + '"';
+      ps.izinSesi = {
+        id: 'iz_' + hariIni + '_' + Math.floor(Math.random() * 9999),
+        aktif: true, jenis: jenis, targetNama: targetNama || '',
+        alasanPemain: alasanTeks, alasanIstri: teksPsIz, hari: hariIni
+      };
+      ps.hariDiizinkanTerakhir = hariIni;
+      ps.riwayatIzin.unshift({ hari: hariIni, jenis: jenis, target: targetNama || '', alasanPemain: alasanTeks, setuju: true, catatan: ketPsIz });
+      if (ps.riwayatIzin.length > 15) ps.riwayatIzin.pop();
+      return { ok: true, setuju: true, izin: ps.izinSesi, teks: teksPsIz };
+    }
+
     /* Hitung probabilitas murni kehendak istri (TIDAK pernah 100% pasti ya & TIDAK pernah 100% pasti tidak kecuali syarat keras!) */
     var peluang = 0.42;
     peluang += ((bah - 65) * 0.005) + ((per - 65) * 0.005) + ((skillPs - 50) * 0.003);
@@ -6650,8 +6678,96 @@
     return r;
   }
 
+  var PH_DUNIA_ISTRI = [
+    { id: 'ph_id', nama: 'Studio Nusantara Dewasa', negaraId: 'id', negaraNama: 'Indonesia', kota: 'Jakarta', bendera: '🇮🇩', luar: false, tiketPP: 0, biayaHari: 0, honorMin: 1100000, honorMax: 2200000, gajiBlnMin: 10000000, gajiBlnMax: 15000000, negaraFilter: 'Indonesia' },
+    { id: 'ph_sg', nama: 'Orchard Velvet PH', negaraId: 'sg', negaraNama: 'Singapura', kota: 'Orchard Road', bendera: '🇸🇬', luar: true, tiketPP: 3200000, biayaHari: 1400000, honorMin: 1900000, honorMax: 3600000, gajiBlnMin: 11500000, gajiBlnMax: 15000000, negaraFilter: 'Singapura' },
+    { id: 'ph_th', nama: 'Bangkok Siam Studio', negaraId: 'th', negaraNama: 'Thailand', kota: 'Bangkok', bendera: '🇹🇭', luar: true, tiketPP: 3800000, biayaHari: 950000, honorMin: 1700000, honorMax: 3200000, gajiBlnMin: 11000000, gajiBlnMax: 14500000, negaraFilter: 'Thailand' },
+    { id: 'ph_kr', nama: 'Seoul Hanbit Studio', negaraId: 'kr', negaraNama: 'Korea Selatan', kota: 'Seoul (Gangnam)', bendera: '🇰🇷', luar: true, tiketPP: 9500000, biayaHari: 1650000, honorMin: 2600000, honorMax: 4800000, gajiBlnMin: 12000000, gajiBlnMax: 15000000, negaraFilter: 'Korea' },
+    { id: 'ph_jp', nama: 'Tokyo Sakura AV Studio', negaraId: 'jp', negaraNama: 'Jepang', kota: 'Tokyo (Shibuya)', bendera: '🇯🇵', luar: true, tiketPP: 11500000, biayaHari: 1850000, honorMin: 3000000, honorMax: 5600000, gajiBlnMin: 12500000, gajiBlnMax: 15000000, negaraFilter: 'Jepang' },
+    { id: 'ph_gb', nama: 'London Crown Studio', negaraId: 'gb', negaraNama: 'Inggris', kota: 'London (Soho)', bendera: '🇬🇧', luar: true, tiketPP: 18500000, biayaHari: 2400000, honorMin: 3500000, honorMax: 6500000, gajiBlnMin: 13000000, gajiBlnMax: 15000000, negaraFilter: 'Inggris' },
+    { id: 'ph_us', nama: 'LA Vivid Studio', negaraId: 'us', negaraNama: 'Amerika Serikat', kota: 'Los Angeles', bendera: '🇺🇸', luar: true, tiketPP: 22000000, biayaHari: 2600000, honorMin: 4000000, honorMax: 7500000, gajiBlnMin: 13500000, gajiBlnMax: 15000000, negaraFilter: 'Amerika' }
+  ];
+  var AKTOR_PH_LUAR = {
+    id: ['Raka Pratama', 'Dimas Anggara', 'Bima Putra', 'Arif Wijaya', 'Reza Mahendra', 'Bayu Kusuma'],
+    sg: ['Brandon Tan', 'Jason Lim', 'Ryan Koh', 'Marcus Ng', 'Kenrick Yeo'],
+    th: ['Somchai Chai', 'Narin Kanya', 'Preecha Watt', 'Kittisak Chaiyaphum', 'Tawan Srisai'],
+    kr: ['Min-ho Lee', 'Joon-ki Park', 'Seo-jun Kang', 'Hyun-woo Choi', 'Tae-yang Kim'],
+    jp: ['Kenji Takahashi', 'Haruto Sato', 'Daiki Tanaka', 'Ryo Nakamura', 'Kaito Yamamoto', 'Takumi Suzuki'],
+    gb: ['Oliver Bennett', 'Harry Fletcher', 'Liam Sterling', 'Arthur Shaw', 'Jack Turner'],
+    us: ['Johnny Sins', 'Manuel Ferrara', 'Keiran Lee', 'Mick Blue', 'Jordi El Nino', 'Lucas Frost', 'Tyler Nixon']
+  };
+  var AKTRIS_PH_LUAR = {
+    id: ['Siskaeee', 'Vina Garut', 'Nadia Putri', 'Bella Kirana', 'Citra Dewi'],
+    sg: ['Evelyn Tan', 'Chloe Lim', 'Mei Ling', 'Sienna Koh'],
+    th: ['Ploy Nattaya', 'May Suthida', 'Kanya Pim', 'Mint Natthida'],
+    kr: ['Ji-yeon Park', 'Soo-jin Han', 'Yuna Choi', 'Min-seo Kang'],
+    jp: ['Yua Mikami', 'Eimi Fukada', 'Aoi Sora', 'Saika Kawakita', 'Minami Aizawa'],
+    gb: ['Sophie Anderson', 'Rebecca More', 'Ella Hughes', 'Amberleigh West'],
+    us: ['Eva Elfie', 'Mia Malkova', 'Lana Rhoades', 'Abella Danger', 'Angela White']
+  };
+
+  function isIstriPornstar(kl) {
+    if (!kl) return false;
+    return !!((kl.kontrakKerja && kl.kontrakKerja.jenis === 'pornstar') ||
+      (kl.kerja && /pornstar/i.test(String(kl.kerja.id || '') + ' ' + String(kl.kerja.nama || ''))));
+  }
+
+  function cariPhDunia(phId) {
+    return PH_DUNIA_ISTRI.filter(function (x) { return x.id === phId; })[0] || PH_DUNIA_ISTRI[0];
+  }
+
+  function siapkanKeuanganIstri(kl, S) {
+    if (!kl) return { dompet: 0, tabungan: 0, totalPendapatan: 0, totalBelanja: 0, log: [] };
+    if (!kl.keuangan) {
+      var gajiRef = (kl.kontrakKerja && kl.kontrakKerja.gajiBln) || (kl.kerja && kl.kerja.gaji) || 0;
+      var dompInit = gajiRef > 0 ? Math.round(gajiRef * 0.15) : 350000;
+      var tabInit = gajiRef > 0 ? Math.round(gajiRef * 0.45) : 500000;
+      kl.keuangan = {
+        dompet: dompInit, tabungan: tabInit,
+        totalPendapatan: dompInit + tabInit, totalBelanja: 0,
+        log: gajiRef > 0 ? [{ hari: (S && S.hari) || 0, ket: 'Saldo awal karier', jml: dompInit + tabInit, masuk: true }] : []
+      };
+    }
+    if (!Array.isArray(kl.keuangan.log)) kl.keuangan.log = [];
+    return kl.keuangan;
+  }
+
+  function tambahUangIstri(kl, jml, ket, S) {
+    if (!kl || !(jml > 0)) return;
+    var ku = siapkanKeuanganIstri(kl, S);
+    var keDomp = Math.round(jml * 0.30);
+    var keTab = jml - keDomp;
+    ku.dompet += keDomp;
+    ku.tabungan += keTab;
+    ku.totalPendapatan = (ku.totalPendapatan || 0) + jml;
+    ku.log.unshift({ hari: (S && S.hari) || 0, ket: ket || 'Pendapatan', jml: jml, masuk: true });
+    if (ku.log.length > 15) ku.log.length = 15;
+  }
+
+  function pakaiUangIstri(kl, jml, ket, S) {
+    var ku = siapkanKeuanganIstri(kl, S);
+    if (ku.dompet < jml && ku.tabungan > 0) {
+      var tarik = Math.min(ku.tabungan, Math.max(jml - ku.dompet, 500000));
+      ku.tabungan -= tarik;
+      ku.dompet += tarik;
+    }
+    if (ku.dompet < jml) return false;
+    ku.dompet -= jml;
+    ku.totalBelanja = (ku.totalBelanja || 0) + jml;
+    ku.log.unshift({ hari: (S && S.hari) || 0, ket: ket || 'Belanja pribadi', jml: -jml, masuk: false });
+    if (ku.log.length > 15) ku.log.length = 15;
+    return true;
+  }
+
+  function suamiPornstarCitra(S) {
+    if (!S) return 0;
+    var adaPs = (S.keluarga || []).some(function (k) { return adalahPasangan(k) && isIstriPornstar(k); });
+    var base = adaPs ? 18 : 0;
+    return Math.min(100, Math.max(base, Math.round(S.citraPornstar || 0)));
+  }
+
   var KARIR_USUL_ISTRI = [
-    { id: 'pornstar_kontrak', nama: 'Artis Kontrak Studio Dewasa (Pornstar)', jenis: 'pornstar', gajiBln: 26000000, durasiHari: 180, dendaPutus: 45000000, ket: 'Kontrak resmi 6 bulan · Gaji Rp26jt/bln · Denda putus kontrak Rp45jt!' },
+    { id: 'pornstar_kontrak', nama: 'Artis Kontrak Studio Dewasa (Pornstar)', jenis: 'pornstar', gajiBln: 12000000, durasiHari: 180, dendaPutus: 25000000, ket: 'Kontrak resmi 6 bulan · Gaji baru Rp10–15jt/bln (persaingan aktris ketat) · Denda putus Rp25jt' },
     { id: 'model_kontrak', nama: 'Model Brand Eksklusif (Kontrak)', jenis: 'model', gajiBln: 14500000, durasiHari: 180, dendaPutus: 20000000, ket: 'Kontrak 6 bulan · Gaji Rp14,5jt/bln · Denda putus kontrak Rp20jt.' },
     { id: 'desainer_kontrak', nama: 'Senior Desainer Agency (Kontrak)', jenis: 'kantor', gajiBln: 11500000, durasiHari: 180, dendaPutus: 15000000, ket: 'Kontrak 6 bulan · Gaji Rp11,5jt/bln · Denda putus kontrak Rp15jt.' }
   ];
@@ -6660,9 +6776,14 @@
     var ps = (S.keluarga || []).filter(function (k) { return k.id === pasId && adalahPasangan(k); })[0];
     if (!ps) return 'Pasangan tidak ditemukan.';
     if (ps.kontrakKerja && (S.hari || 0) < ps.kontrakKerja.selesaiHari) return ps.nama + ' masih terikat kontrak ' + ps.kontrakKerja.nama + '.';
-    var pil = idKarir ? KARIR_USUL_ISTRI.filter(function (x) { return x.id === idKarir; })[0] : KARIR_USUL_ISTRI[Math.floor(Math.random() * KARIR_USUL_ISTRI.length)];
-    if (!pil) return 'Pilihan karir tidak ditemukan.';
-    ps.usulKerja = Object.assign({}, pil, { hariUsul: S.hari || 0 });
+    var basePil = idKarir ? KARIR_USUL_ISTRI.filter(function (x) { return x.id === idKarir; })[0] : KARIR_USUL_ISTRI[Math.floor(Math.random() * KARIR_USUL_ISTRI.length)];
+    if (!basePil) return 'Pilihan karir tidak ditemukan.';
+    var pil = Object.assign({}, basePil, { hariUsul: S.hari || 0 });
+    if (pil.jenis === 'pornstar') {
+      pil.gajiBln = 10000000 + Math.floor(Math.random() * 6) * 1000000; /* 10-15 jt/bln untuk kontrak baru */
+      pil.ket = 'Kontrak resmi 6 bulan · Gaji baru ' + rp(pil.gajiBln) + '/bln (persaingan aktris) · Denda putus Rp25jt';
+    }
+    ps.usulKerja = pil;
     return { ok: true, teks: '💼 ' + ps.nama + ' menyampaikan keinginannya untuk mengambil pekerjaan: ' + pil.nama + ' (' + pil.ket + '). Putuskan izinnya di menu Keluarga!' };
   }
 
@@ -6682,10 +6803,15 @@
     };
     ps.kerja = { id: u.id, nama: u.nama, gaji: u.gajiBln, mulai: S.hari || 0, kontrak: true };
     ps.bahagia = Math.min(100, (ps.bahagia || 80) + 14);
+    siapkanKeuanganIstri(ps, S);
     if (u.jenis === 'pornstar') {
       ps.hbSkill = Math.min(100, (ps.hbSkill || 55) + 20);
-      var debutPs = catatSyutingPornstarIstri(S, ps, S.hari || 0);
-      return { ok: true, teks: '📝 Izin diberikan! ' + ps.nama + ' resmi menandatangani kontrak ' + u.nama + ' (Gaji ' + rp(u.gajiBln) + '/bln · Denda putus ' + rp(u.dendaPutus) + ').' + (debutPs ? (' Debut syuting bersama ' + debutPs + ' tercatat di Riwayat HB!') : '') };
+      ps.cutiHamil = false;
+      ps.phAktif = ps.phAktif || { id: 'ph_id', nama: 'Studio Nusantara Dewasa', negaraId: 'id', negaraNama: 'Indonesia', bendera: '🇮🇩' };
+      var nowM0 = (S.hari || 0) * 1440 + Math.floor(S.menit || 0);
+      ps._syutingBerikutMenit = nowM0 + 90;
+      S.citraPornstar = Math.min(100, Math.max(20, (S.citraPornstar || 0) + 18));
+      return { ok: true, teks: '📝 Izin diberikan! ' + ps.nama + ' resmi kontrak ' + u.nama + ' (Gaji ' + rp(u.gajiBln) + '/bln). Tiap mau syuting, dia akan pamit minta izinmu dulu!' };
     }
     return { ok: true, teks: '📝 Izin diberikan! ' + ps.nama + ' resmi menandatangani kontrak ' + u.nama + ' (Gaji ' + rp(u.gajiBln) + '/bln selama ' + Math.round((u.durasiHari || 180) / 30) + ' bulan · Denda putus kontrak ' + rp(u.dendaPutus) + ').' };
   }
@@ -6881,39 +7007,247 @@
     return { ok: true, anggota: pilihK, lokasi: lok, teks: '👀 Kamu pulang dan melihat ' + pilihK.nama + ' sedang HB bersama ' + pNpc.nama + ' di ' + lblLok + '!' };
   }
 
-  function catatSyutingPornstarIstri(S, kl, hariKe) {
+  function pilihPoolAktorPh(kl, phObj) {
+    var negId = (phObj && phObj.negaraId) || 'id';
+    var negFilt = (phObj && phObj.negaraFilter) || '';
+    var listBank = kl.gender === 'cowok' ? (AKTRIS_PH_LUAR[negId] || AKTRIS_PH_LUAR.us) : (AKTOR_PH_LUAR[negId] || AKTOR_PH_LUAR.us);
+    var pool = listBank.map(function (nm) { return { id: 'ph_' + negId + '_' + nm.toLowerCase().replace(/[^a-z0-9]+/g, '_'), nama: nm }; });
+    if (g.KK_ONLYFANS && Array.isArray(g.KK_ONLYFANS.DAFTAR_PORNSTAR)) {
+      g.KK_ONLYFANS.DAFTAR_PORNSTAR.forEach(function (p) {
+        if (!p || p.gender === kl.gender) return;
+        if (negFilt && String(p.negara || '').indexOf(negFilt) < 0 && pool.length >= 4) return;
+        if (!pool.some(function (x) { return x.nama === p.nama; })) pool.push({ id: p.id, nama: p.nama });
+      });
+    }
+    return pool;
+  }
+
+  function buatTawaranSyutingIstri(S, kl, nowMen) {
+    var ph = kl.phLuar ? cariPhDunia(kl.phLuar.phId) : (kl.phAktif ? cariPhDunia(kl.phAktif.id) : PH_DUNIA_ISTRI[0]);
+    kl.phAktif = { id: ph.id, nama: ph.nama, negaraId: ph.negaraId, negaraNama: ph.negaraNama, bendera: ph.bendera };
+    kl.aktorPh = kl.aktorPh || {};
+    var regPh = kl.aktorPh[ph.id] || (kl.aktorPh[ph.id] = []);
+    /* Jika belum punya daftar aktor di PH saat ini, tapi di riwayatHb sudah ada aktor NON-pemain dan masih di PH lokal awal, sinkronkan sebagian ke regPh */
+    if (!regPh.length && ph.id === 'ph_id' && kl.riwayatHb && Array.isArray(kl.riwayatHb.daftar)) {
+      var nmPem = S.namaPemain || '';
+      kl.riwayatHb.daftar.forEach(function (r) {
+        if (r && r.nama && r.id !== 'pemain' && r.nama !== nmPem && regPh.length < 6) {
+          regPh.push({ id: r.id || r.nama, nama: r.nama });
+        }
+      });
+    }
+    var poolBaru = pilihPoolAktorPh(kl, ph);
+    var rW = Math.random();
+    var jmlOrg = rW < 0.62 ? 1 : rW < 0.80 ? 2 : rW < 0.90 ? 3 : rW < 0.96 ? (4 + Math.floor(Math.random() * 2)) : (6 + Math.floor(Math.random() * 2));
+    var sesi = 2 + Math.floor(Math.random() * 4); /* 2-5 sesi, durasi video 2 jam */
+    var cast = [], pakaiId = {};
+    for (var i = 0; i < jmlOrg; i++) {
+      var pilihReg = regPh.length > 0 && Math.random() < 0.72;
+      var cand = null;
+      if (pilihReg) {
+        var candsReg = regPh.filter(function (a) { return a && !pakaiId[a.id]; });
+        if (candsReg.length) cand = candsReg[Math.floor(Math.random() * candsReg.length)];
+      }
+      if (!cand) {
+        var candsBaru = poolBaru.filter(function (a) { return a && !pakaiId[a.id]; });
+        if (!candsBaru.length) candsBaru = poolBaru;
+        cand = candsBaru[Math.floor(Math.random() * candsBaru.length)];
+        if (cand && !regPh.some(function (r) { return r.id === cand.id || r.nama === cand.nama; }) && regPh.length < 10) {
+          regPh.push({ id: cand.id, nama: cand.nama });
+        }
+      }
+      if (cand) {
+        pakaiId[cand.id] = true;
+        var sdhPernah = !!(kl.riwayatHb && Array.isArray(kl.riwayatHb.daftar) && kl.riwayatHb.daftar.some(function (r) { return r && (r.id === cand.id || r.nama === cand.nama); }));
+        cast.push({ id: cand.id, nama: cand.nama, sudahPernah: sdhPernah });
+      }
+    }
+    var ih = infoKehamilan(S, kl);
+    var usiaMgg = ih ? ih.minggu : 0;
+    var honorBase = ph.honorMin + Math.floor(Math.random() * Math.max(1, ph.honorMax - ph.honorMin));
+    var honor = Math.round((honorBase * (1 + (sesi - 2) * 0.12 + (cast.length - 1) * 0.10)) / 50000) * 50000;
+    return {
+      id: 'syt_' + nowMen + '_' + Math.floor(Math.random() * 999),
+      phId: ph.id, phNama: ph.nama, negaraId: ph.negaraId, negaraNama: ph.negaraNama, bendera: ph.bendera,
+      cast: cast, jmlOrg: cast.length, sesi: sesi, durasiMenit: 120,
+      honor: honor, usiaMinggu: usiaMgg, risikoHamil7Bln: usiaMgg >= 28, jamBuat: nowMen
+    };
+  }
+
+  function catatSyutingPornstarIstri(S, kl, hariKe, twOverride) {
     if (!kl) return '';
-    var poolPs = (g.KK_ONLYFANS && Array.isArray(g.KK_ONLYFANS.DAFTAR_PORNSTAR))
-      ? g.KK_ONLYFANS.DAFTAR_PORNSTAR.filter(function (p) { return p && p.gender !== kl.gender; })
-      : [];
-    if (!poolPs.length) {
-      poolPs = (kl.gender === 'cowok'
-        ? ['Eva Elfie', 'Mia Malkova', 'Lana Rhoades', 'Siskaeee', 'Aoi Sora']
-        : ['Johnny Sins', 'Jordi El Nino', 'Manuel Ferrara', 'Mick Blue', 'Keiran Lee']
-      ).map(function (nm) { return { id: 'ps_' + nm.toLowerCase().replace(/\s+/g, '_'), nama: nm }; });
-    }
-    var jmlLawanPs = Math.random() < 0.3 && poolPs.length >= 2 ? 2 : 1;
-    var castPs = [], pakaiPs = {};
-    for (var ip = 0; ip < jmlLawanPs; ip++) {
-      var candPs = poolPs[Math.floor(Math.random() * poolPs.length)];
-      if (candPs && !pakaiPs[candPs.id]) { pakaiPs[candPs.id] = true; castPs.push(candPs); }
-    }
+    var tw = twOverride || buatTawaranSyutingIstri(S, kl, (S.hari || 0) * 1440 + Math.floor(S.menit || 0));
+    var castPs = tw.cast || [];
     if (!castPs.length) return '';
-    castPs.forEach(function (cp) {
+    var totSesi = Math.max(tw.sesi || 2, castPs.length);
+    var ketPh = 'Syuting ' + tw.phNama + (tw.negaraNama ? ' (' + tw.negaraNama + ')' : '');
+    for (var sIdx = 0; sIdx < totSesi; sIdx++) {
+      var cp = castPs[sIdx % castPs.length];
       kl.pernahHb = (kl.pernahHb || 0) + 1;
       if (g.KK_TEMAN && g.KK_TEMAN.catatRiwayatHbNpc) {
-        g.KK_TEMAN.catatRiwayatHbNpc(kl, cp.id, cp.nama, hariKe, 'Syuting Studio Pornstar');
+        g.KK_TEMAN.catatRiwayatHbNpc(kl, cp.id, cp.nama, hariKe, ketPh);
       } else {
         kl.riwayatHb = kl.riwayatHb || { total: 0, daftar: [] };
         kl.riwayatHb.total = (kl.riwayatHb.total || 0) + 1;
         var exPs = kl.riwayatHb.daftar.filter(function (r) { return r.id === cp.id || r.nama === cp.nama; })[0];
-        if (exPs) { exPs.jml = (exPs.jml || 1) + 1; exPs.terakhir = hariKe; if (!exPs.ket) exPs.ket = 'Syuting Studio Pornstar'; }
-        else kl.riwayatHb.daftar.unshift({ id: cp.id, nama: cp.nama, jml: 1, terakhir: hariKe, ket: 'Syuting Studio Pornstar' });
+        if (exPs) { exPs.jml = (exPs.jml || 1) + 1; exPs.terakhir = hariKe; if (!exPs.ket) exPs.ket = ketPh; }
+        else kl.riwayatHb.daftar.unshift({ id: cp.id, nama: cp.nama, jml: 1, terakhir: hariKe, ket: ketPh });
+      }
+    }
+    kl.hb = Math.max(15, (kl.hb || 50) - 24);
+    kl.hbSkill = Math.min(100, (kl.hbSkill || 60) + 1);
+    kl.videoRilis = kl.videoRilis || [];
+    kl.videoRilis.unshift({
+      hari: hariKe, phNama: tw.phNama, negaraNama: tw.negaraNama || 'Indonesia', bendera: tw.bendera || '🇮🇩',
+      cast: castPs.map(function (c) { return c.nama; }), sesi: totSesi, durasiJam: 2, honor: tw.honor || 0
+    });
+    if (kl.videoRilis.length > 20) kl.videoRilis.length = 20;
+    if (tw.honor > 0) tambahUangIstri(kl, tw.honor, 'Honor ' + tw.phNama + ' (' + totSesi + ' sesi)', S);
+    S.citraPornstar = Math.min(100, Math.max(20, (S.citraPornstar || 18) + (tw.phId !== 'ph_id' ? 4 : 3)));
+    return castPs.map(function (c) { return c.nama; }).join(', ');
+  }
+
+  function langkahSyutingPornstarIstri(S, dMenit) {
+    var out = [];
+    if (!S || !Array.isArray(S.keluarga)) return out;
+    var nowMen = (S.hari || 0) * 1440 + Math.floor(S.menit || 0);
+    S.keluarga.forEach(function (kl) {
+      if (!kl || !adalahPasangan(kl) || !isIstriPornstar(kl)) return;
+      siapkanKeuanganIstri(kl, S);
+      if (kl.cutiHamil) return;
+      if (kl.sedangSyutingSampai && nowMen < kl.sedangSyutingSampai) return;
+      if (kl.pamitSyuting) {
+        if ((nowMen - (kl.pamitSyuting.jamBuat || 0)) >= 360) {
+          kl.pamitSyuting = null;
+          kl._syutingBerikutMenit = nowMen + 240 + Math.floor(Math.random() * 480);
+        }
+        return;
+      }
+      if (!kl._syutingBerikutMenit || kl._syutingBerikutMenit > nowMen + 2880) {
+        kl._syutingBerikutMenit = nowMen + 180 + Math.floor(Math.random() * 540);
+        return;
+      }
+      if (nowMen >= kl._syutingBerikutMenit) {
+        kl.pamitSyuting = buatTawaranSyutingIstri(S, kl, nowMen);
+        var pS = kl.pamitSyuting;
+        out.push('📱 ' + kl.nama + ' pamit mau syuting 2 jam (' + pS.sesi + ' sesi) di ' + pS.phNama + ' bersama ' + pS.cast.map(function (c) { return c.nama; }).join(', ') + ' — tunggu izinmu!');
       }
     });
-    kl.hb = Math.max(15, (kl.hb || 50) - 22);
-    kl.hbSkill = Math.min(100, (kl.hbSkill || 60) + 1);
-    return castPs.map(function (c) { return c.nama; }).join(' & ');
+    return out;
+  }
+
+  function responPamitSyutingIstri(S, pasId, aksi) {
+    var ps = (S.keluarga || []).filter(function (k) { return k.id === pasId && adalahPasangan(k); })[0];
+    if (!ps || !ps.pamitSyuting) return 'Tidak ada permintaan izin syuting saat ini.';
+    var p = ps.pamitSyuting;
+    ps.pamitSyuting = null;
+    var nowMen = (S.hari || 0) * 1440 + Math.floor(S.menit || 0);
+    if (aksi === 'cuti') {
+      ps.cutiHamil = true;
+      return { ok: true, teks: '🛑 Kamu meminta ' + ps.nama + ' mengambil cuti hamil & istirahat di rumah sampai melahirkan demi keselamatan bayi.' };
+    }
+    if (aksi === 'larang') {
+      ps._syutingBerikutMenit = nowMen + 360 + Math.floor(Math.random() * 600);
+      ps.bahagia = Math.max(25, (ps.bahagia || 75) - 2);
+      return { ok: true, teks: '🚫 Kamu melarang ' + ps.nama + ' berangkat syuting kali ini. Dia membatalkan jadwalnya.' };
+    }
+    var namaCast = catatSyutingPornstarIstri(S, ps, S.hari || 0, p);
+    ps.sedangSyutingSampai = nowMen + (p.durasiMenit || 120);
+    ps._syutingBerikutMenit = nowMen + 120 + (300 + Math.floor(Math.random() * 720)); /* 5-17 jam berikutnya, jam berapapun */
+    var pesanHamil = '';
+    if (p.risikoHamil7Bln && ps.hamil) {
+      if (Math.random() < 0.28) {
+        ps.hamil = null;
+        ps.bahagia = Math.max(15, (ps.bahagia || 70) - 28);
+        pesanHamil = ' 💔 PERINGATAN: Karena memaksakan syuting saat hamil 7 bulan+, ' + ps.nama + ' mengalami keguguran!';
+      } else {
+        pesanHamil = ' ⚠️ Kondisi kehamilan 7+ bulan cukup melemahkan setelah syuting, pertimbangkan cuti hamil.';
+      }
+    }
+    return {
+      ok: true,
+      teks: '🎬 ' + ps.nama + ' berangkat syuting 2 jam (' + p.sesi + ' sesi) bersama ' + namaCast + ' di ' + p.phNama + ' (Tayang di ' + p.negaraNama + ' · +' + rp(p.honor) + ' ke dompetnya).' + pesanHamil
+    };
+  }
+
+  function lanjutKarirPornstarPascaLahir(S, pasId) {
+    var ps = (S.keluarga || []).filter(function (k) { return k.id === pasId && adalahPasangan(k); })[0];
+    if (!ps) return 'Pasangan tidak ditemukan.';
+    ps.cutiHamil = false;
+    var nowMen = (S.hari || 0) * 1440 + Math.floor(S.menit || 0);
+    ps._syutingBerikutMenit = nowMen + 120;
+    return { ok: true, teks: '🎬 ' + ps.nama + ' kembali aktif berkarir di dunia studio dewasa!' };
+  }
+
+  function tawarkanPhLuarIstri(S, pasId, phIdOpt) {
+    var ps = (S.keluarga || []).filter(function (k) { return k.id === pasId && adalahPasangan(k); })[0];
+    if (!ps || !isIstriPornstar(ps)) return 'Pasangan belum berkarier di studio dewasa.';
+    var luarList = PH_DUNIA_ISTRI.filter(function (x) { return x.luar && (!ps.phLuar || x.id !== ps.phLuar.phId); });
+    var ph = phIdOpt ? cariPhDunia(phIdOpt) : luarList[Math.floor(Math.random() * luarList.length)];
+    if (!ph) return 'PH tujuan tidak ditemukan.';
+    var durBln = 1 + Math.floor(Math.random() * 3); /* 1-3 bulan */
+    var gajiAda = (ps.kontrakKerja && ps.kontrakKerja.gajiBln) || (ps.kerja && ps.kerja.gaji) || 0;
+    var gajiBaru = ph.gajiBlnMin + Math.floor(Math.random() * Math.max(1, ((ph.gajiBlnMax - ph.gajiBlnMin) / 500000 + 1))) * 500000;
+    var gajiFinal = gajiAda > 0 ? Math.max(gajiAda, gajiBaru) : gajiBaru; /* Hormati gaji kontrak lama bila sudah tinggi */
+    ps.tawaranPh = {
+      phId: ph.id, phNama: ph.nama, negaraId: ph.negaraId, negaraNama: ph.negaraNama,
+      kota: ph.kota, bendera: ph.bendera, durasiBln: durBln, durasiHari: durBln * 30,
+      gajiBln: gajiFinal, tiketPP: ph.tiketPP, biayaHari: ph.biayaHari
+    };
+    return { ok: true, tawaran: ps.tawaranPh, teks: ph.bendera + ' ' + ph.nama + ' (' + ph.negaraNama + ') menawari ' + ps.nama + ' kontrak ' + durBln + ' bulan (Gaji ' + rp(gajiFinal) + '/bln, video tayang di ' + ph.negaraNama + '). Putuskan izinmu di menu Keluarga!' };
+  }
+
+  function responTawaranPhIstri(S, pasId, terima) {
+    var ps = (S.keluarga || []).filter(function (k) { return k.id === pasId && adalahPasangan(k); })[0];
+    if (!ps || !ps.tawaranPh) return 'Tidak ada tawaran PH luar negeri saat ini.';
+    var tw = ps.tawaranPh;
+    ps.tawaranPh = null;
+    if (!terima) {
+      return { ok: true, teks: '🙅 Kamu menolak tawaran kontrak ' + tw.phNama + ' (' + tw.negaraNama + '). ' + ps.nama + ' tetap di studio saat ini.' };
+    }
+    var nSkrg = S.hari || 0;
+    ps.phLuar = {
+      phId: tw.phId, phNama: tw.phNama, negaraId: tw.negaraId, negaraNama: tw.negaraNama,
+      kota: tw.kota, bendera: tw.bendera, mulaiHari: nSkrg, sampaiHari: nSkrg + tw.durasiHari,
+      tiketPP: tw.tiketPP, biayaHari: tw.biayaHari, gajiBln: tw.gajiBln
+    };
+    ps.phAktif = { id: tw.phId, nama: tw.phNama, negaraId: tw.negaraId, negaraNama: tw.negaraNama, bendera: tw.bendera };
+    if (ps.kontrakKerja) {
+      ps.kontrakKerja.gajiBln = tw.gajiBln;
+      ps.kontrakKerja.selesaiHari = Math.max(ps.kontrakKerja.selesaiHari || 0, nSkrg + tw.durasiHari);
+    }
+    if (ps.kerja) ps.kerja.gaji = tw.gajiBln;
+    var nowMen = nSkrg * 1440 + Math.floor(S.menit || 0);
+    ps._syutingBerikutMenit = nowMen + 180;
+    return { ok: true, teks: tw.bendera + ' Izin diberikan! ' + ps.nama + ' berangkat kontrak ' + tw.durasiBln + ' bln ke ' + tw.phNama + ' (' + tw.negaraNama + '). Filmnya tayang di ' + tw.negaraNama + ' & kamu bisa mengunjunginya kapan saja!' };
+  }
+
+  function kunjungiIstriPhLuar(S, pasId, hariNginap) {
+    var ps = (S.keluarga || []).filter(function (k) { return k.id === pasId && adalahPasangan(k); })[0];
+    if (!ps || !ps.phLuar) return 'Pasangan sedang tidak dikontrak PH luar negeri.';
+    var ph = cariPhDunia(ps.phLuar.phId);
+    var hNg = Math.max(1, Math.min(14, Math.round(+hariNginap || 3)));
+    var biaya = (ph.tiketPP || 10000000) + hNg * (ph.biayaHari || 1500000);
+    if (!g.KK_UANG || g.KK_UANG.bayarPilihan(S, biaya, 'Terbang kunjungi ' + ps.nama + ' di ' + ps.phLuar.negaraNama + ' (' + hNg + ' hr)', S._metodeBayar || 'bank') !== true) {
+      return 'Saldo tidak cukup untuk tiket pesawat + akomodasi ' + hNg + ' hari (' + rp(biaya) + ').';
+    }
+    if (S.ojek) S.ojek.online = false;
+    if (S.travel) S.travel.aktif = false;
+    if (S.diri) S.diri.posisi = 'kos';
+    S.kunjunganIstriLn = {
+      pasId: ps.id, pasNama: ps.nama, phId: ps.phLuar.phId, phNama: ps.phLuar.phNama,
+      negaraId: ps.phLuar.negaraId, negaraNama: ps.phLuar.negaraNama, kota: ps.phLuar.kota,
+      bendera: ps.phLuar.bendera, hariNginap: hNg, mulaiHari: S.hari || 0, sampaiHari: (S.hari || 0) + hNg
+    };
+    return { ok: true, biaya: biaya, menit: 180, teks: ps.phLuar.bendera + ' Tiba di kamar apartemen ' + ps.nama + ' di ' + ps.phLuar.kota + ', ' + ps.phLuar.negaraNama + ' selama ' + hNg + ' hari (' + rp(biaya) + ')!' };
+  }
+
+  function pulangDariPhLuar(S) {
+    if (!S || !S.kunjunganIstriLn) return 'Kamu tidak sedang berkunjung ke luar negeri.';
+    var negN = S.kunjunganIstriLn.negaraNama || 'luar negeri';
+    S.kunjunganIstriLn = null;
+    if (S.diri) S.diri.posisi = 'kos';
+    return { ok: true, menit: 180, teks: '✈️ Kembali terbang pulang dari ' + negN + ' ke rumah di Indonesia.' };
   }
 
   function cekLdrHarian(S, nBaru) {
@@ -6940,9 +7274,36 @@
     var namaLawanL = ['Rama', 'Dika', 'Arif', 'Bayu', 'Reza', 'Fajar', 'Dimas'];
     var namaLawanP = ['Nadia', 'Sinta', 'Dina', 'Ayu', 'Bella', 'Putri', 'Citra'];
 
+    if (S.kunjunganIstriLn && nBaru >= S.kunjunganIstriLn.sampaiHari) {
+      kabar.push('✈️ Masa kunjunganmu menemui ' + S.kunjunganIstriLn.pasNama + ' di ' + S.kunjunganIstriLn.negaraNama + ' selesai. Kamu kembali ke Indonesia.');
+      S.kunjunganIstriLn = null;
+    }
+
     S.keluarga.forEach(function (kl) {
       if (!kl || !adalahPasangan(kl)) return;
-      var sedangLdr = !!(kl.ldr && kl.ldr.aktif) || (kabDi(S) !== kotaSkrg);
+      var sedangLdr = !!(kl.ldr && kl.ldr.aktif) || (kabDi(S) !== kotaSkrg) || !!kl.phLuar;
+
+      /* Kehidupan & keuangan mandiri istri: memakai dompet & tabungannya sendiri */
+      siapkanKeuanganIstri(kl, S);
+      if (Math.random() < 0.72) {
+        var aktivitasBelanja = [
+          { ket: 'Skincare & perawatan diri', min: 180000, max: 650000, bah: 3 },
+          { ket: 'Belanja fashion & parfum', min: 250000, max: 900000, bah: 4 },
+          { ket: 'Ngopi & hangout bersama sahabat', min: 85000, max: 280000, bah: 3 },
+          { ket: 'Fitness & pilates studio', min: 150000, max: 350000, bah: 2 },
+          { ket: 'Beri hadiah & traktir suami', min: 200000, max: 600000, bah: 5, kadoSuami: true }
+        ];
+        var ab = aktivitasBelanja[Math.floor(Math.random() * aktivitasBelanja.length)];
+        var nomAb = Math.round((ab.min + Math.random() * (ab.max - ab.min)) / 10000) * 10000;
+        if (pakaiUangIstri(kl, nomAb, ab.ket, S)) {
+          kl.bahagia = Math.min(100, (kl.bahagia || 75) + ab.bah);
+          if (ab.kadoSuami && S.uang) {
+            var untukSuami = Math.round(nomAb * 0.65);
+            S.uang.dompet = (S.uang.dompet || 0) + untukSuami;
+            kabar.push('💝 ' + kl.nama + ' memakai penghasilannya untuk mentraktir & memberi jajan padamu (+' + rp(untukSuami) + ').');
+          }
+        }
+      }
 
       /* 1. P288 + P378: Jika Bar HB istri/pasangan penuh (>=95%), VCS dengan pemain (-20%) atau masturbasi sendiri */
       if ((kl.hb || 0) >= 95) {
@@ -6958,28 +7319,40 @@
         }
       }
 
-      /* 1b. P289 (Poin 11): Kontrak kerja istri (gaji bulanan tgl 1, syuting pornstar tercatat di riwayatHb tiap hari kerja, selesai kontrak) */
-      var kerjaPornstar = (kl.kontrakKerja && kl.kontrakKerja.jenis === 'pornstar') ||
-        (kl.kerja && /pornstar/i.test(String(kl.kerja.id || '') + ' ' + String(kl.kerja.nama || '')));
-      if (kerjaPornstar) {
-        var namaCastPs = catatSyutingPornstarIstri(S, kl, nBaru);
-        if (namaCastPs) kabar.push('🎬 ' + kl.nama + ' syuting studio dewasa bersama ' + namaCastPs + ' (tercatat di Riwayat HB profilnya).');
+      /* 1b. Kontrak kerja istri, kontrak PH luar negeri, dan gaji bulanan masuk ke tabungan/dompet istri (juga bantu rumah tangga) */
+      if (kl.phLuar && nBaru >= kl.phLuar.sampaiHari) {
+        var nmNegPlg = kl.phLuar.negaraNama;
+        kl.phLuar = null;
+        kl.phAktif = { id: 'ph_id', nama: 'Studio Nusantara Dewasa', negaraId: 'id', negaraNama: 'Indonesia', bendera: '🇮🇩' };
+        if (S.kunjunganIstriLn && S.kunjunganIstriLn.pasId === kl.id) S.kunjunganIstriLn = null;
+        kabar.push('🏠 Kontrak luar negeri ' + kl.nama + ' di ' + nmNegPlg + ' selesai! Dia sudah terbang pulang ke rumah.');
+      }
+      if (isIstriPornstar(kl) && !kl.phLuar && !kl.tawaranPh && !kl.cutiHamil && Math.random() < 0.22) {
+        var rTw = tawarkanPhLuarIstri(S, kl.id);
+        if (rTw && rTw.ok && rTw.teks) kabar.push(rTw.teks);
       }
       if (kl.kontrakKerja) {
         if (tglB.d === 1) {
-          var gjK = kl.kontrakKerja.gajiBln || 15000000;
-          if (S.bank) S.bank.saldo = (S.bank.saldo || 0) + gjK;
-          kabar.push('💼 Gaji kontrak ' + kl.nama + ' (' + kl.kontrakKerja.nama + ') masuk rekening: +' + rp(gjK) + '!');
+          var gjK = kl.kontrakKerja.gajiBln || 12000000;
+          tambahUangIstri(kl, gjK, 'Gaji bulanan ' + kl.kontrakKerja.nama, S);
+          var setorKlg = Math.round(gjK * 0.25);
+          if (S.bank) S.bank.saldo = (S.bank.saldo || 0) + setorKlg;
+          kabar.push('💼 Gaji kontrak ' + kl.nama + ' cair (' + rp(gjK) + ' → dompet & tabungan pribadinya, ' + rp(setorKlg) + ' disisihkan ke kas keluarga).');
         }
         if (nBaru >= kl.kontrakKerja.selesaiHari) {
           var nmSls = kl.kontrakKerja.nama;
-          kl.kontrakKerja = null; kl.kerja = null;
+          kl.kontrakKerja = null; kl.kerja = null; kl.phLuar = null;
           kabar.push('✅ Kontrak kerja ' + kl.nama + ' sebagai ' + nmSls + ' telah berakhir resmi tanpa penalti.');
         }
       } else if (!kl.usulKerja && Math.random() < 0.04) {
         var usPil = KARIR_USUL_ISTRI[Math.floor(Math.random() * KARIR_USUL_ISTRI.length)];
-        kl.usulKerja = Object.assign({}, usPil, { hariUsul: nBaru });
-        kabar.push('💼 ' + kl.nama + ' ingin melamar pekerjaan: ' + usPil.nama + ' (' + rp(usPil.gajiBln) + '/bln, kontrak 6 bln). Cek & putuskan izinnya di menu Keluarga!');
+        var usObj = Object.assign({}, usPil, { hariUsul: nBaru });
+        if (usObj.jenis === 'pornstar') {
+          usObj.gajiBln = 10000000 + Math.floor(Math.random() * 6) * 1000000;
+          usObj.ket = 'Kontrak 6 bln · Gaji baru ' + rp(usObj.gajiBln) + '/bln · Denda putus Rp25jt';
+        }
+        kl.usulKerja = usObj;
+        kabar.push('💼 ' + kl.nama + ' ingin melamar pekerjaan: ' + usObj.nama + ' (' + rp(usObj.gajiBln) + '/bln). Cek & putuskan izinnya di menu Keluarga!');
       }
 
       /* 2. P288: Cek adik/kakak/sepupu/pendamping yang tinggal serumah dengan pasangan -> 80% HB jika bar HB salah satu memuncak! */
@@ -7154,6 +7527,7 @@
     carikanPacarAdik: carikanPacarAdik, cekHbKeluargaSaatPulang: cekHbKeluargaSaatPulang,
     ajukanCerai: ajukanCerai, perbaikiHubunganCerai: perbaikiHubunganCerai, sewaPengacaraCerai: sewaPengacaraCerai, rujukPasangan: rujukPasangan, selesaikanCeraiResmi: selesaikanCeraiResmi, cekCeraiHarian: cekCeraiHarian, kotaKeluarga: kotaKeluarga, opsiTiketAntarKota: opsiTiketAntarKota, bisaKetemuKeluarga: bisaKetemuKeluarga, aturLdrPasangan: aturLdrPasangan, cekLdrHarian: cekLdrHarian, tuduhPasanganSelingkuh: tuduhPasanganSelingkuh,
     infoKehamilan: infoKehamilan, ALASAN_IZIN_PEMAIN: ALASAN_IZIN_PEMAIN, cekIzinSesiAktif: cekIzinSesiAktif, pakaiIzinSesi: pakaiIzinSesi, bukaPertanyaanIzinHb: bukaPertanyaanIzinHb, putuskanIzinHb: putuskanIzinHb, mintaIzinHbGrup: mintaIzinHbGrup, KARIR_USUL_ISTRI: KARIR_USUL_ISTRI, ajukanUsulKerjaIstri: ajukanUsulKerjaIstri, responUsulKerjaIstri: responUsulKerjaIstri, putusKontrakKerjaIstri: putusKontrakKerjaIstri, responGodaanSerumah: responGodaanSerumah, TUJUAN_JALAN_ISTRI: TUJUAN_JALAN_ISTRI, jalanBarengIstri: jalanBarengIstri,
+    PH_DUNIA_ISTRI: PH_DUNIA_ISTRI, isIstriPornstar: isIstriPornstar, siapkanKeuanganIstri: siapkanKeuanganIstri, suamiPornstarCitra: suamiPornstarCitra, responPamitSyutingIstri: responPamitSyutingIstri, lanjutKarirPornstarPascaLahir: lanjutKarirPornstarPascaLahir, tawarkanPhLuarIstri: tawarkanPhLuarIstri, responTawaranPhIstri: responTawaranPhIstri, kunjungiIstriPhLuar: kunjungiIstriPhLuar, pulangDariPhLuar: pulangDariPhLuar,
     kunjungiAnakTerpisah: kunjungiAnakTerpisah, bayarNafkahAnak: bayarNafkahAnak, jalankanHukumanPenjara: jalankanHukumanPenjara,
     bayarNafkah: bayarNafkah, sisaHariNafkah: sisaHariNafkah, bayarCicilanHadiah: bayarCicilanHadiah, bayarKebutuhanKeluarga: bayarKebutuhanKeluarga, JALAN_KELUARGA: JALAN_KELUARGA, jalanKeluarga: jalanKeluarga, KATALOG_HADIAH: KATALOG_HADIAH, belikanHadiah: belikanHadiah, pinjamPasangan: pinjamPasangan, bayarUtangPasangan: bayarUtangPasangan, mintaBantuanPasangan: mintaBantuanPasangan, aturAktivitasKeluarga: aturAktivitasKeluarga, PENGINAPAN_LUAR: PENGINAPAN_LUAR, menginapLuar: menginapLuar,
     tambahKeluarga: tambahKeluarga, ubahTtlKeluarga: ubahTtlKeluarga, aturJajan: aturJajan, ENERGI: ENERGI, minumEnergi: minumEnergi, meTime: meTime, HIBURAN: HIBURAN, hiburanJalan: hiburanJalan, PAKET_NIKAH: PAKET_NIKAH, ajukanMaharNikah: ajukanMaharNikah, nikahiTeman: nikahiTeman, DAFTAR_AKSI_PENGANTIN: DAFTAR_AKSI_PENGANTIN, aksiPekanPengantin: aksiPekanPengantin, PAKET_DEKOR_ULTAH: PAKET_DEKOR_ULTAH, rayakanUltahSendiri: rayakanUltahSendiri, KATALOG_KEBUTUHAN_RUMAH: KATALOG_KEBUTUHAN_RUMAH, siapkanKebutuhanRumah: siapkanKebutuhanRumah, beliKebutuhanRumah: beliKebutuhanRumah, cuciBajuSendiri: cuciBajuSendiri, laundryKiloan: laundryKiloan, punyaJasHujan: punyaJasHujan, beliJasHujan: beliJasHujan, siapkanEtoll: siapkanEtoll, topupEtoll: topupEtoll, pakaiEtoll: pakaiEtoll, siapkanKasbonPinjol: siapkanKasbonPinjol, siapkanRentalPs: siapkanRentalPs, ambilKasbonWarung: ambilKasbonWarung, bayarKasbonWarung: bayarKasbonWarung, ambilPinjol: ambilPinjol, bayarPinjol: bayarPinjol, pastikanDosisSakit: pastikanDosisSakit, faktorPromo: faktorPromo, ubahNamaKeluarga: ubahNamaKeluarga, ubahStatusKeluarga: ubahStatusKeluarga, ceraiPasangan: ceraiPasangan,

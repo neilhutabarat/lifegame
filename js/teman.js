@@ -654,8 +654,11 @@
       k.ditambahkan = true;
       return k.nama + ' sudah ada di Daftar Temanmu.';
     }
-    var hubAwal = k.sapaan ? 52 : 42;
-    var prAwal = k.sapaan ? 46 : 34;
+    var citraM = (g.KK_DIRI && g.KK_DIRI.suamiPornstarCitra) ? g.KK_DIRI.suamiPornstarCitra(S) : 0;
+    var gPemM = (S.profil && S.profil.gender) || 'cowok';
+    var bonusCitra = (citraM > 0 && k.gender !== gPemM) ? Math.round(citraM * 0.28) : 0;
+    var hubAwal = Math.min(92, (k.sapaan ? 52 : 42) + bonusCitra);
+    var prAwal = Math.min(90, (k.sapaan ? 46 : 34) + bonusCitra);
     var x = {
       id: 'tm' + Date.now().toString(36) + Math.floor(Math.random() * 9999),
       meetUid: k.uid,
@@ -778,6 +781,11 @@
         return { terkunci: true, naik: 0 };
       }
       var n = minN + Math.floor(Math.random() * (maksN - minN + 1));
+      var citraI = (!sejenis && g.KK_DIRI && g.KK_DIRI.suamiPornstarCitra) ? g.KK_DIRI.suamiPornstarCitra(S) : 0;
+      if (citraI > 0) {
+        n += Math.max(1, Math.round(citraI / 25));
+        x.hb = Math.min(100, (x.hb || 25) + Math.round(citraI / 12));
+      }
       x.hubungan = Math.min(100, (x.hubungan || 0) + n);
       if (sejenis) {
         /* P247 (Poin 3): Tidak ada perasaan cinta ke sesama jenis */
@@ -1473,7 +1481,14 @@
 
   /* ---------- pasangan keluar rumah dan selingkuh ---------- */
   function hubunganKl(kl) { return kl.bahagia == null ? 80 : kl.bahagia; }
-  function sedangKeluar(kl, S) { return !!(kl && kl.keluar && nomorJam(S) < kl.keluar.sampai); }
+  function sedangKeluar(kl, S) {
+    if (!kl) return false;
+    var nowMen = (S && S.hari != null) ? (S.hari * 1440 + Math.floor(S.menit || 0)) : 0;
+    if (kl.sedangSyutingSampai && nowMen < kl.sedangSyutingSampai) return true;
+    var sedangDikunjungi = !!(S && S.kunjunganIstriLn && S.kunjunganIstriLn.pasId === kl.id);
+    if (kl.phLuar && !sedangDikunjungi) return true;
+    return !!(kl.keluar && nomorJam(S) < kl.keluar.sampai);
+  }
   function tolakHb(S, id) {
     var kl = (S.keluarga || []).filter(function (x) { return x.id === id; })[0]; if (!kl) return;
     kl.tolak = (kl.tolak || 0) + 1; kl.bahagia = Math.max(0, hubunganKl(kl) - 6);
@@ -1592,6 +1607,9 @@
   }
   function KAL_dow(S) { try { return g.KK_KAL.tgl(S.hari).dow; } catch (e) { return 0; } }
   function alasanTeks(kl) {
+    if (!kl) return '';
+    if (kl.sedangSyutingSampai) return 'sedang syuting studio (2 jam)';
+    if (kl.phLuar) return 'sedang kontrak di ' + kl.phLuar.phNama + ' (' + kl.phLuar.negaraNama + ')';
     if (!kl.keluar) return '';
     var a = kl.keluar.alasan;
     return a === 'kerja' ? 'sedang bekerja' : a === 'nongkrong' ? 'sedang nongkrong dengan temannya' : a === 'jalan' ? 'sedang jalan-jalan' : 'belum pulang';
@@ -2287,7 +2305,8 @@
     };
   }
 
-  /* HB dengan teman/pacar/mantan: lawan jenis & usia >= 18; atau sesama jenis jika diundang khusus untuk istri (untukIstri=true)! */
+  /* HB dengan teman/pacar/mantan: lawan jenis & usia >= 18; atau sesama jenis jika diundang khusus untuk istri (untukIstri=true)!
+     Citra suami dari istri pornstar menurunkan batas hubungan secara alami & menarik banyak lawan jenis ingin HB! */
   function syaratHb(S, id, untukIstri) {
     var x = cari(S, id); if (!x) return 'Tidak ditemukan.';
     var bkf = bisaKetemuFisik(S, x);
@@ -2295,7 +2314,9 @@
     var gPem = (S.profil && S.profil.gender) || 'cowok';
     if (!untukIstri && x.gender === gPem) return 'HB hanya bisa dilakukan dengan lawan jenis.';
     if (usiaTeman(S, x) < 18) return x.nama + ' masih di bawah 18 tahun.';
-    if ((x.hb || 0) < 100 && x.hubungan <= MIN_HB) return 'Hubungan dengan ' + x.nama + ' baru ' + Math.round(x.hubungan) + '%. Butuh di atas ' + MIN_HB + '% (atau Bar HB 100%).';
+    var citra = (g.KK_DIRI && g.KK_DIRI.suamiPornstarCitra) ? g.KK_DIRI.suamiPornstarCitra(S) : 0;
+    var batasHub = citra > 0 ? Math.max(20, MIN_HB - Math.round(citra * 0.45)) : MIN_HB;
+    if ((x.hb || 0) < 100 && x.hubungan <= batasHub) return 'Hubungan dengan ' + x.nama + ' baru ' + Math.round(x.hubungan) + '%. Butuh di atas ' + batasHub + '% (atau Bar HB 100%).';
     return x;
   }
 

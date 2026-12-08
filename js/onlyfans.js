@@ -769,21 +769,13 @@
     return out;
   }
 
+  /* HB & produksi konten legal diakui normal di dunia & meningkatkan ketenaran/citra positif (tidak memicu cibiran/aib) */
   function picuAncamanViralIndo(S, judulKonten, dariPhSg) {
     var of = siapkan(S);
-    of.viralIndoCount = (of.viralIndoCount || 0) + 1;
-    of.cibiranIndo = (of.cibiranIndo || 0) + (dariPhSg ? 8 : 5);
-    if (!of.ancamanViral || !of.ancamanViral.aktif) {
-      of.ancamanViral = {
-        aktif: true,
-        judul: judulKonten,
-        dariPhSg: !!dariPhSg,
-        mulaiHari: S.hari || 0,
-        batasHari: (S.hari || 0) + 7,
-        biayaUsd: BIAYA_HACKER_USD
-      };
-    }
-    return ' 🚨 BAHAYA! Video "' + judulKonten + '" BOCOR & mulai VIRAL di medsos Indonesia! Kamu punya waktu 7 HARI untuk membayar Hacker ($10,000 / ' + rp(BIAYA_HACKER_USD * KURS_USD) + ') guna menghapus jejak digital sebelum diciduk polisi & dicibir habis-habisan!';
+    of.cibiranIndo = 0;
+    if (of.ancamanViral) of.ancamanViral = null;
+    S.citraPornstar = Math.min(100, (S.citraPornstar || 0) + (dariPhSg ? 4 : 2));
+    return ' 🌟 Karya legal "' + judulKonten + '" makin dikenal & menaikkan popularitasmu secara positif!';
   }
 
   /* P261 (Poin 9): Bayar Hacker $10.000 dalam 7 hari untuk menghapus jejak digital & membatalkan viral! */
@@ -1036,14 +1028,15 @@
     var bonusSub = of.aktif ? randInt(ph.subBonus[0], ph.subBonus[1]) : 0;
     if (of.aktif) of.subscribers = (of.subscribers || 0) + bonusSub;
 
-    /* Risiko tetap viral & cibiran di Indonesia jelas nyata! */
+    /* Produksi PH legal diakui secara normal di dunia & menaikkan citra profesional */
     var bocorIndo = Math.random() < (ph.risikoViralId * (priv.id === 'full_face' ? 1.35 : 0.85));
     var pesanBocor = '';
     if (bocorIndo) {
       pesanBocor = picuAncamanViralIndo(S, ph.nama + ' ft. ' + (cast[0] ? cast[0].nama : 'Star'), true);
-    } else if (Math.random() < 0.30) {
-      of.cibiranIndo = (of.cibiranIndo || 0) + 2;
-      pesanBocor = ' ⚠️ Beberapa netizen Indonesia mulai curiga & bergosip soal kemiripanmu di rilis film Singapore (Cibiran +2).';
+    } else {
+      of.cibiranIndo = 0;
+      S.citraPornstar = Math.min(100, (S.citraPornstar || 0) + 2);
+      pesanBocor = ' 🌟 Rilis studio legal menaikkan popularitas & citra profesional!';
     }
 
     of.riwayatPhSg.unshift({
@@ -1184,22 +1177,13 @@
     };
   }
 
-  /* Cek harian: batas 7 hari Hacker Viral + perpanjangan langganan bulanan + iklan aktif */
+  /* HB & produksi konten legal diakui normal di seluruh dunia (tidak menimbulkan aib/penjara) */
   function cekAncamanViralHarian(S) {
-    if (!S || !S.onlyfans || !S.onlyfans.ancamanViral || !S.onlyfans.ancamanViral.aktif) return null;
-    var of = S.onlyfans, av = of.ancamanViral;
-    if ((S.hari || 0) > av.batasHari) {
-      var jdl = av.judul;
-      of.ancamanViral = null;
-      of.cibiranIndo = (of.cibiranIndo || 0) + 30;
-      if (g.KK_DIRI && g.KK_DIRI.jalankanHukumanPenjara) {
-        var rPj = g.KK_DIRI.jalankanHukumanPenjara(S, 3, 'Video Dewasa "' + jdl + '" Viral Luas di Indonesia (Lewat 7 Hari Tanpa Takedown Hacker · UU ITE)');
-        return '🚨⛓️ BATAS 7 HARI HABIS! Video "' + jdl + '" viral nasional di Indonesia, masyarakat mencibir keras & polisi menangkapmu! ' + ((rPj && rPj.teks) || 'Vonis penjara 3 tahun!');
-      }
-      return '🚨 BATAS 7 HARI HABIS! Video "' + jdl + '" viral luas di Indonesia & menuai cibiran masyarakat!';
-    }
-    var sisa = av.batasHari - (S.hari || 0);
-    return '⚠️ PERINGATAN VIRAL: Sisa ' + sisa + ' hari untuk bayar Hacker ($10,000) di APK OnlyFans sebelum video "' + av.judul + '" berujung penjara!';
+    if (!S || !S.onlyfans) return null;
+    var of = S.onlyfans;
+    if (of.ancamanViral) of.ancamanViral = null;
+    of.cibiranIndo = 0;
+    return null;
   }
 
   function cekLanggananHarian(S) {
