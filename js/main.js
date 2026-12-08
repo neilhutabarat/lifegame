@@ -9333,6 +9333,7 @@
       penumpangPasangan: (ke === 'kos' && S.sedangJalanPasangan) ? S.sedangJalanPasangan : null,
       mult: (kend === 'motor' || kend === 'mobil' || kend === 'ojek') ? (OJEK.CEPAT_ANTAR || 1.5) : 3 /* P426 */
     };
+    if (ke === 'kos' && S.motor && !motorBisa && !pakaiMobil && (kend === 'ojek' || kend === 'kaki')) toast('⛽ Bensin motor tidak cukup untuk pulang (' + Math.round(km) + ' km). Pulang ' + ket + '. Motor tetap di sini, isi BBM dulu di SPBU.', 4200);
     simpan(); perbaruiAksi(); perbaruiHUD(true);
     return;
   }

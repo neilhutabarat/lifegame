@@ -9305,13 +9305,19 @@
         warnaCat: f.kend === 'motor' ? s.motorWarna : null,
         kotor: f.kend === 'motor' ? (s.motorKotor || 0) : 0,
         jenisKotor: f.kend === 'motor' ? (s.motorJenisKotor || '') : '',
-        baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, bawaDus: !!f.bawaDus,
+        /* P497: naik ojek (bensin habis) = tukang ojek di depan, pemain duduk membonceng; bukan pemain menyetir motor kampung dengan penumpang acak */
+        baju: f.kend === 'ojek' ? '#15803d' : s.warnaBaju, helm: f.kend === 'ojek' ? '#15803d' : undefined, tampilan: f.kend === 'ojek' ? null : s.tampilan, gender: f.kend === 'ojek' ? 'cowok' : s.gender, bawaDus: !!f.bawaDus,
         bonceng: ((f.kend === 'ojek' || f.kend === 'teman') || !!f.penumpangPasangan) && !f.bawaDus,
-        bajuBonceng: f.penumpangPasangan ? '#ec4899' : '#5f7f9a',
-        tampilanBonceng: f.penumpangPasangan ? (f.penumpangPasangan.tampilan || null) : null,
-        genderBonceng: f.penumpangPasangan ? (f.penumpangPasangan.gender || 'cewek') : null
+        bajuBonceng: f.penumpangPasangan ? '#ec4899' : (f.kend === 'ojek' ? (s.warnaBaju || '#2b6cb0') : '#5f7f9a'),
+        tampilanBonceng: f.penumpangPasangan ? (f.penumpangPasangan.tampilan || null) : (f.kend === 'ojek' ? (s.tampilan || null) : null),
+        genderBonceng: f.penumpangPasangan ? (f.penumpangPasangan.gender || 'cewek') : (f.kend === 'ojek' ? (s.gender || null) : null)
       }, t);
       cx.restore();
+      if (f.kend === 'ojek' && !f.penumpangPasangan) {
+        kotakBulat(vehX - 44, vehY - 88 + goyang, 88, 17, 6, 'rgba(21,128,61,0.88)');
+        cx.font = '800 8.5px system-ui, sans-serif'; cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+        cx.fillText('🛵 Naik ojek', vehX, vehY - 79.5 + goyang);
+      }
       if (f.penumpangPasangan && f.penumpangPasangan.nama) {
         kotakBulat(vehX - 62, vehY - 88 + goyang, 124, 17, 6, 'rgba(190,24,93,0.88)');
         cx.font = '800 8.5px system-ui, sans-serif'; cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
