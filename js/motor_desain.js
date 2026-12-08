@@ -914,7 +914,7 @@
     var tanpaCvt = sp.a === 'vespa' || sp.a === 'vespa946';
 
     if ((fam === 'step' || fam === 'maxi') && !bulat) return rakitMatik(sp, w, rot);
-    if (fam !== 'step' && fam !== 'maxi') return rakitLaki(sp, w, rot);
+    if (fam !== 'step' && fam !== 'maxi' && sp.a !== 'sport' && sp.a !== 'superbike') return rakitLaki(sp, w, rot); /* P500: sport & superbike kembali ke desain fairing lama */
     if (fam === 'step' || fam === 'maxi') {
       var mx = fam === 'maxi';
       /* shock belakang (di balik bodi) */
