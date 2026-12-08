@@ -1174,7 +1174,181 @@
       o.push({ k: 'g', clip: sp.seat, ops: jh });
     }
     if (sp.mirror && fam !== 'step' && fam !== 'maxi') o.push(L(sp.mirror[0] - 4, sp.mirror[1] - 0.8, sp.mirror[0] + 1, sp.mirror[1] - 1.6, 'rgba(148,163,184,0.85)', 0.6));
+    detailMerekMotor(sp, w, fam, bulat, o);
     return o;
+  }
+  /* P504: DETAIL MEREK ASLI MOTOR — identitas khas setiap merek & model (winglet, insang fairing, dasi Vespa, paruh GS, keranjang sepeda listrik, motif MAX/X, HRC/KRT/M-Sport) */
+  function detailMerekMotor(sp, w, fam, bulat, o) {
+    var id = String(sp.bid || ''), B = sp.wb, F = sp.wf, Y = sp.wy, R = sp.wr;
+    /* 1. DUCATI (Panigale V4 / Monster 821 / Scrambler 800) */
+    if (id === 'panigalev4') {
+      o.push(P(D(['M', 114, 38, 'L', 129, 36, 'L', 127, 40.5, 'L', 114, 41.5, 'Z']), '#0f172a', '#64748b', 0.45));
+      o.push(P(D(['M', 116, 42.5, 'L', 128, 41, 'L', 126, 44, 'L', 116, 44.8, 'Z']), '#0f172a', '#64748b', 0.4));
+      /* Insang hiu fairing Panigale + underbelly exhaust + single-sided swingarm hub */
+      o.push(L(98, 44, 108, 42, '#090b0f', 2.0));
+      o.push(L(96, 48, 106, 46, '#090b0f', 1.8));
+      o.push(P(D(['M', 68, 59, 'L', 86, 59, 'L', 84, 63, 'L', 66, 62.5, 'Z']), '#94a3b8', '#334155', 0.4));
+      o.push(C(B, Y, 3.2, '#d4d4d8', '#334155', 0.5));
+      return;
+    }
+    if (id === 'monster821') {
+      o.push(P('M 64,45 L 86,36 L 98,48 L 72,51 Z', 'none', '#dc2626', 2.4));
+      o.push(L(28, 52, 56, 58, '#cbd5e1', 2.4));
+      o.push(L(26, 55.5, 54, 60.5, '#94a3b8', 2.4));
+      return;
+    }
+    if (id === 'scrambler800') {
+      o.push(P(D(['M', 74, 32, 'C', 82, 30, 92, 31, 96, 36, 'L', 94, 42, 'C', 86, 42, 78, 41, 74, 38, 'Z']), '#e2e8f0', '#64748b', 0.45));
+      if (sp.roundHead) {
+        var sr = sp.roundHead;
+        o.push(L(sr[0] - 3, sr[1] - 3, sr[0] + 3, sr[1] + 3, '#18181b', 0.9));
+        o.push(L(sr[0] - 3, sr[1] + 3, sr[0] + 3, sr[1] - 3, '#18181b', 0.9));
+      }
+      return;
+    }
+    /* 2. KAWASAKI (H2 / ZX-10R / ZX-6R / ZX-4RR / ZX-25R / Ninja 250 / W175 / Z900RS) */
+    if (id === 'h2') {
+      o.push(P('M 60,44 L 84,36 L 98,48 L 70,51 Z', 'none', '#22c55e', 2.5));
+      o.push(P(D(['M', 110, 27, 'L', 124, 24, 'L', 123, 27, 'L', 111, 29.5, 'Z']), '#0f172a', '#22c55e', 0.45));
+      o.push(P(D(['M', 115, 39, 'L', 127, 38, 'L', 125, 42, 'L', 114, 42, 'Z']), '#18181b', '#22c55e', 0.5));
+      return;
+    }
+    if (id.indexOf('zx') === 0 || id.indexOf('ninja') === 0) {
+      /* KRT grafis hijau-putih-hitam + Ram-Air duct + kisi fairing samping */
+      o.push(P(D(['M', 76, 40, 'L', 110, 36, 'L', 106, 42, 'L', 74, 45, 'Z']), '#f8fafc', 'none', 0, 0.88));
+      o.push(P(D(['M', 74, 46, 'L', 104, 43, 'L', 101, 47, 'L', 72, 49.5, 'Z']), '#111827', 'none', 0, 0.88));
+      o.push(P(D(['M', 123, 35.5, 'L', 131, 37, 'L', 129, 40, 'L', 122, 38.5, 'Z']), '#0b0c0e', '#94a3b8', 0.35));
+      o.push(L(98, 49, 108, 47, '#0f172a', 1.6));
+      return;
+    }
+    if (id === 'w175' || id === 'w175cafe' || id === 'z900rs') {
+      o.push(P(D(['M', 74, 34, 'C', 80, 32, 88, 33, 92, 38, 'L', 89, 42, 'C', 83, 42, 76, 40, 74, 38, 'Z']), '#18181b', '#52525b', 0.35));
+      if (id === 'w175cafe') o.push(P(D(['M', 105, 22, 'C', 111, 21, 117, 25, 117, 32, 'L', 111, 32, 'C', 111, 27, 108, 25, 104, 25, 'Z']), w, '#18181b', 0.55));
+      if (id === 'z900rs') o.push(L(68, 35, 99, 34, '#f59e0b', 2.0));
+      return;
+    }
+    /* 3. BMW MOTORRAD (S1000RR / R1250GS / G310R) */
+    if (id === 's1000rr') {
+      o.push(L(76, 40, 112, 36, '#38bdf8', 2.2));
+      o.push(L(75, 42.6, 111, 38.6, '#1d4ed8', 2.0));
+      o.push(L(74, 45.2, 110, 41.2, '#dc2626', 2.0));
+      o.push(L(96, 47, 106, 44, '#0f172a', 1.6));
+      o.push(L(94, 50, 104, 47, '#0f172a', 1.6));
+      o.push(C(90, 38, 2.2, '#f8fafc', '#1d4ed8', 0.8));
+      return;
+    }
+    if (id === 'r1250gs') {
+      /* Paruh depan GS ikonik, mesin Boxer menonjol, crash bar, boks pannier aluminium */
+      o.push(P(D(['M', 108, 33, 'L', 132, 35, 'L', 129, 38, 'L', 106, 37, 'Z']), w, '#1e293b', 0.55));
+      o.push(P(D(['M', 74, 50, 'L', 90, 50, 'L', 90, 58, 'L', 74, 58, 'Z']), '#cbd5e1', '#334155', 0.55));
+      o.push(P('M 70,48 L 93,48 L 93,60 L 70,60 Z', 'none', '#e2e8f0', 1.1));
+      o.push(P(D(['M', 14, 34, 'L', 34, 34, 'L', 34, 50, 'L', 14, 50, 'Z']), lg(14, 34, 34, 50, [[0, '#f1f5f9'], [1, '#94a3b8']]), '#334155', 0.6));
+      o.push(P(D(['M', 102, 23, 'L', 110, 9, 'L', 114, 11, 'L', 106, 25, 'Z']), 'rgba(203,213,225,0.65)', '#475569', 0.5));
+      return;
+    }
+    /* 4. HONDA SPORT, TOURING, ADVENTURE, CRUISER & KLASIK */
+    if (id === 'cbr1000' || id === 'cbr250sp' || id === 'cbr250' || id === 'cbr150' || id === 'cbr650r' || id === 'cbr500r') {
+      o.push(P(D(['M', 74, 41, 'L', 112, 37, 'L', 108, 42, 'L', 72, 45, 'Z']), '#f8fafc', 'none', 0, 0.85));
+      if (id === 'cbr1000' || id === 'cbr250sp') o.push(P(D(['M', 72, 46, 'L', 106, 43, 'L', 103, 47, 'L', 70, 50, 'Z']), '#1d4ed8', 'none', 0, 0.9));
+      if (id === 'cbr250' || id === 'cbr250sp') o.push(L(20, 49, 54, 56, '#cbd5e1', 2.4));
+      return;
+    }
+    if (id === 'africatwin20' || id === 'versysx250') {
+      o.push(P(D(['M', 102, 24, 'L', 110, 9, 'L', 114, 11, 'L', 106, 26, 'Z']), 'rgba(203,213,225,0.62)', '#475569', 0.5));
+      o.push(P(D(['M', 66, 61, 'L', 94, 61, 'L', 98, 55, 'L', 92, 57, 'L', 68, 57, 'Z']), '#cbd5e1', '#475569', 0.45));
+      o.push(P(D(['M', 98, 17, 'L', 106, 17, 'L', 107, 21, 'L', 99, 21, 'Z']), '#f8fafc', '#334155', 0.4));
+      return;
+    }
+    if (id === 'goldwing19') {
+      /* Full touring fairing, tall windscreen, saddlebag + rear passenger top-box backrest */
+      o.push(P(D(['M', 98, 28, 'L', 108, 10, 'L', 114, 13, 'L', 105, 31, 'Z']), 'rgba(203,213,225,0.65)', '#64748b', 0.5));
+      o.push(P(D(['M', 16, 40, 'L', 44, 42, 'L', 42, 56, 'L', 16, 54, 'Z']), cat(w), '#1e293b', 0.6));
+      o.push(P(D(['M', 14, 28, 'L', 34, 28, 'L', 36, 41, 'L', 14, 41, 'Z']), cat(w), '#1e293b', 0.6));
+      o.push(L(18, 46, 42, 47, '#e2c87d', 1.1));
+      return;
+    }
+    if (id === 'harleysport') {
+      /* V-Twin bersirip krom + pushrod + knalpot slash-cut kembar + garis tangki oranye */
+      o.push(L(68, 47, 74, 58, '#e2e8f0', 1.3));
+      o.push(L(84, 47, 78, 58, '#e2e8f0', 1.3));
+      o.push(L(22, 51, 78, 54, '#e2e8f0', 2.8));
+      o.push(L(26, 55.5, 82, 58, '#cbd5e1', 2.8));
+      o.push(L(64, 38, 96, 37, '#f97316', 2.2));
+      return;
+    }
+    if (id === 'rebel500') {
+      o.push(P('M 56,48 L 86,38 L 96,50 L 66,54 Z', 'none', '#18181b', 2.2));
+      return;
+    }
+    if (id === 'supercub125') {
+      o.push(P(D(['M', F - 16, Y - 35, 'L', F - 6, Y - 36, 'L', F - 10, Y - 14, 'L', F - 18, Y - 15, 'Z']), '#f8fafc', '#94a3b8', 0.5));
+      return;
+    }
+    if (id === 'monkey125') {
+      o.push(L(34, 45, 76, 46, '#e2e8f0', 3.4));
+      for (var mk = 0; mk < 4; mk++) o.push(C(44 + mk * 6, 45.5, 0.7, '#334155'));
+      return;
+    }
+    /* 5. YAMAHA (R1M / R15 / R25 / MT / XSR155 / NMAX / XMAX / TMAX / AEROX / RX-KING) */
+    if (id === 'r1m' || id === 'r15m' || id === 'r15' || id === 'r25') {
+      o.push(P(D(['M', 72, 31, 'C', 82, 28, 94, 29, 102, 34, 'L', 98, 41, 'L', 70, 41, 'Z']), id === 'r1m' || id === 'r15m' ? '#e2e8f0' : '#1d4ed8', '#334155', 0.4));
+      o.push(P(D(['M', 122, 36, 'L', 130, 38, 'L', 128, 41, 'L', 121, 39, 'Z']), '#0b0c0e', '#38bdf8', 0.45));
+      return;
+    }
+    if (id === 'xsr155') {
+      o.push(P(D(['M', 54, 42, 'L', 66, 42, 'L', 64, 48, 'L', 52, 48, 'Z']), '#cbd5e1', '#475569', 0.4));
+      for (var xs = 0; xs < 3; xs++) o.push(C(56 + xs * 3.2, 45, 0.9, '#1e293b'));
+      return;
+    }
+    if (id === 'rxking' || id === 'rxking135') {
+      o.push(P(D(['M', 66, 31, 'L', 100, 31, 'L', 99, 41, 'L', 67, 41, 'Z']), cat(w), '#18181b', 0.6));
+      o.push(L(70, 36, 96, 36, id === 'rxking135' ? '#18181b' : '#ef4444', 2.0));
+      o.push(L(16, 58, 72, 62, '#e2e8f0', 3.4));
+      return;
+    }
+    if (id.indexOf('nmax') === 0 || id === 'xmax250' || id === 'tmaxdx') {
+      /* Motif boomerang MAX khas Yamaha */
+      o.push(P(D(['M', B + 36, Y - 4, 'C', B + 44, Y - 18, B + 54, Y - 22, B + 64, Y - 14, 'C', B + 56, Y - 15, B + 48, Y - 12, B + 42, Y - 4, 'Z']), '#cbd5e1', '#475569', 0.45));
+      return;
+    }
+    if (id === 'aerox' || id === 'aeroxalpha') {
+      /* Motif huruf X khas Aerox */
+      o.push(L(B + 32, Y - 20, B + 56, Y - 6, sp.livery || '#38bdf8', 2.2));
+      o.push(L(B + 34, Y - 7, B + 54, Y - 21, '#e2e8f0', 1.6));
+      return;
+    }
+    if (id.indexOf('pcx') === 0 || id === 'forza250') {
+      o.push(L(B + 26, Y - 14, F - 8, Y - 22, '#e2e8f0', 1.4));
+      if (id === 'forza250') o.push(P(D(['M', F - 12, Y - 36, 'L', F - 2, Y - 54, 'L', F + 3, Y - 52, 'L', F - 6, Y - 34, 'Z']), 'rgba(203,213,225,0.68)', '#64748b', 0.5));
+      return;
+    }
+    /* 6. TRAIL & MOTOCROSS (CRF / KLX / WR155 / D-Tracker): handguard + nomor start + rally screen CRF250 */
+    if (sp.a === 'trail') {
+      o.push(P(D(['M', 95, 16, 'L', 104, 16, 'L', 105, 20, 'L', 96, 20, 'Z']), '#f8fafc', '#334155', 0.4));
+      o.push(P(D(['M', 48, 36, 'L', 64, 37, 'L', 62, 44, 'L', 46, 43, 'Z']), '#f8fafc', '#475569', 0.4));
+      if (id === 'crf250rally') o.push(P(D(['M', 102, 23, 'L', 110, 9, 'L', 114, 11, 'L', 106, 25, 'Z']), 'rgba(203,213,225,0.7)', '#475569', 0.5));
+      return;
+    }
+    /* 7. VESPA (LX / Primavera / Sprint / GTS / 946): dasi krom depan + pegas trailing link merah/perak */
+    if (sp.a === 'vespa' || sp.a === 'vespa946') {
+      o.push(P(D(['M', F + 1, Y - 33, 'L', F + 5, Y - 33, 'L', F + 4.5, Y - 20, 'L', F + 1.5, Y - 20, 'Z']), '#e2e8f0', '#64748b', 0.4));
+      o.push(L(F - 2, Y - 3, F - 5, Y - 13, '#ef4444', 1.8));
+      return;
+    }
+    /* 8. SEPEDA LISTRIK (DF7 / Selis / Groza): keranjang depan + pedal kayuh */
+    if (id.indexOf('sepedalistrik_') === 0) {
+      o.push(P(D(['M', F - 4, Y - 36, 'L', F + 10, Y - 36, 'L', F + 8, Y - 25, 'L', F - 3, Y - 25, 'Z']), 'rgba(30,41,59,0.55)', '#94a3b8', 0.7));
+      o.push(L(F - 1, Y - 31, F + 8.5, Y - 31, '#cbd5e1', 0.5));
+      o.push(C(B + 32, Y - 3, 2.2, '#334155', '#cbd5e1', 0.5));
+      o.push(L(B + 32, Y - 3, B + 36, Y + 4, '#94a3b8', 1.1));
+      o.push(L(B + 34, Y + 4, B + 39, Y + 4, '#18181b', 1.8));
+      return;
+    }
+    /* 9. MOTOR LISTRIK MODERN (Alva / Polytron / Gesits / EM1 / Icon / Volta / United): garis neon EV */
+    if (sp.ev) {
+      o.push(L(B + 16, Y - 15, F - 18, Y - 18, '#38bdf8', 1.2));
+      o.push(C(B, Y, R * 0.36, 'none', '#22c55e', 0.7));
+    }
   }
 
   /* ---- pelukis daftar bentuk ---- */

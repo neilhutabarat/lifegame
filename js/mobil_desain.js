@@ -88,40 +88,40 @@
       head: [180, 42, 10, 5.5], tail: [9, 44, 4.5, 10], step: [68, 64, 72, 3.2], mirror: [145, 34], handles: [[90, 41], [122, 41]],
       drvX: 126, drvY: 33, paxX: 92
     },
-    /* Honda Brio: hatchback kompak sporty, buritan tegak, spoiler atap */
+    /* Honda Brio: hatchback kompak sporty, kaca bagasi melandai tajam, beltline menanjak, spoiler atap */
     brio: {
-      body: 'M 28,68 C 24,60 23,46 27,39 L 36,20 C 44,17 108,16 122,20 L 146,38 L 172,44 C 178,46 179,57 177,68 Z',
-      glass: 'M 36,39 L 43,23 C 56,21 106,21 118,24 L 140,39 Z',
-      pillars: [[90, 22, 3.2, 17], [56, 22, 2.8, 17]], crease: 'M 32,48 L 160,44',
-      wb: 50, wf: 149, wy: 68, wr: 13.5, rim: 'alloy5',
-      head: [164, 46, 12, 5], tail: [24, 43, 7, 7], spoiler: [27, 19, 14, 3.8], mirror: [132, 37], handles: [[72, 42], [110, 42]],
+      body: 'M 25,68 C 22,60 22,47 26,39 L 37,20 C 46,16 106,15 123,20 L 148,38 C 160,40 171,43 176,48 C 179,53 179,61 176,68 Z',
+      glass: 'M 33,39 L 42,22 C 56,19 105,19 119,23 L 142,38 Z',
+      pillars: [[90, 20, 3.2, 18], [56, 21, 2.8, 18]], crease: 'M 28,49 C 72,46 122,43 166,44',
+      wb: 50, wf: 149, wy: 68, wr: 13.8, rim: 'alloy5',
+      head: [164, 45, 13, 4.8], tail: [23, 42, 7.5, 6.5], spoiler: [27, 18, 14, 3.5], mirror: [133, 37], handles: [[72, 42], [110, 42]],
       drvX: 112, drvY: 36, paxX: 74
     },
-    /* Agya GR / Ayla: hatchback tajam modern dengan kaca belakang menanjak */
+    /* Agya GR / Ayla: hatchback tajam modern dengan hidung agresif & kaca belakang menanjak */
     agya_ayla: {
-      body: 'M 25,68 C 22,59 22,47 27,40 L 42,20 C 52,17 112,17 124,21 L 148,38 L 174,43 C 179,46 180,57 177,68 Z',
-      glass: 'M 38,39 L 48,23 C 62,21 110,21 120,24 L 141,39 Z',
-      pillars: [[92, 22, 3.2, 17], [60, 22, 2.6, 17]], crease: 'M 34,46 L 166,46',
-      wb: 50, wf: 150, wy: 68, wr: 13.5, rim: 'sport',
-      head: [166, 46, 12, 4.5], tail: [23, 44, 7.5, 6], spoiler: [30, 20, 15, 3.5], mirror: [134, 37], handles: [[75, 43], [112, 43]],
+      body: 'M 23,68 C 20,59 21,46 26,39 L 40,20 C 52,16 112,16 126,20 L 150,38 C 162,40 173,43 177,48 C 180,53 180,61 177,68 Z',
+      glass: 'M 35,38 L 46,22 C 62,19 110,19 122,23 L 143,38 Z',
+      pillars: [[92, 20, 3.2, 18], [60, 21, 2.8, 17]], floatD: 'M 28,39 L 36,22 L 44,22 L 36,38 Z', crease: 'M 32,47 C 78,46 126,45 168,45',
+      wb: 50, wf: 150, wy: 68, wr: 13.8, rim: 'sport',
+      head: [165, 45, 13, 4.4], tail: [22, 42, 7.5, 6.2], spoiler: [29, 19, 15, 3.5], mirror: [135, 37], handles: [[75, 43], [112, 43]],
       drvX: 114, drvY: 36, paxX: 76
     },
-    /* Wuling Air EV: mikro EV 2-pintu super mungil mengotak + bar LED */
+    /* Wuling Air EV: mikro EV 2-pintu super mungil mengotak + jendela belakang split vertikal + bar LED */
     airev: {
-      body: 'M 48,69 C 45,62 45,35 48,21 C 52,15 124,15 133,20 L 150,40 L 156,46 C 159,53 158,62 155,69 Z',
-      glass: 'M 54,40 L 56,22 C 68,20 120,20 129,23 L 145,40 Z',
-      pillars: [[98, 21, 3.6, 19]], ev: true,
-      wb: 66, wf: 137, wy: 70, wr: 11.5, rim: 'aero',
-      drlBar: [140, 43, 17, 3.2], tail: [45, 44, 5, 7], mirror: [136, 38], handles: [[94, 46]],
+      body: 'M 46,69 C 43,61 44,34 47,20 C 52,14 123,14 134,19 L 151,39 C 156,43 158,48 158,55 C 158,62 157,66 154,69 Z',
+      glass: 'M 52,39 L 55,21 C 68,18 119,18 130,22 L 146,39 Z',
+      pillars: [[96, 19, 3.8, 20], [72, 20, 4.8, 19]], ev: true,
+      wb: 66, wf: 137, wy: 70, wr: 11.8, rim: 'aero',
+      drlBar: [138, 41, 19, 2.8], tail: [44, 44, 5, 7], mirror: [136, 38], handles: [[92, 46]],
       drvX: 116, drvY: 37, paxX: 78
     },
-    /* Wuling BinguoEV: retro membulat imut + atap putih + dop retro */
+    /* Wuling BinguoEV: retro membulat imut + atap melengkung kontras + dop retro */
     binguoev: {
-      body: 'M 22,68 C 17,58 19,42 29,34 C 37,22 50,17 98,17 C 118,17 132,25 144,38 C 156,40 171,44 176,51 C 180,57 179,64 175,68 Z',
-      glass: 'M 36,38 C 43,25 54,21 96,21 C 112,21 124,26 136,38 Z',
-      pillars: [[86, 21, 3, 17], [56, 22, 2.6, 16]], ev: true,
-      wb: 49, wf: 147, wy: 68, wr: 13.5, rim: 'retro', chromeWin: true,
-      head: [164, 46, 10, 6.5], tail: [20, 45, 7, 7], mirror: [128, 36], handles: [[72, 43], [108, 43]],
+      body: 'M 21,68 C 16,58 18,41 28,33 C 37,20 52,15 98,15 C 118,15 133,24 146,37 C 158,39 172,44 177,51 C 181,57 180,64 176,68 Z',
+      glass: 'M 34,37 C 42,23 54,19 96,19 C 113,19 126,25 138,37 Z',
+      pillars: [[86, 19, 3, 18], [56, 20, 2.6, 17]], ev: true,
+      wb: 49, wf: 147, wy: 68, wr: 13.8, rim: 'retro', chromeWin: true,
+      head: [164, 46, 11, 6.2], tail: [19, 45, 7, 6.8], mirror: [129, 36], handles: [[72, 43], [108, 43]],
       drvX: 110, drvY: 36, paxX: 72
     },
     /* Wuling Cloud EV: membulat lembut ala awan + handle rata */
@@ -163,39 +163,39 @@
     },
     /* Mitsubishi Xpander: hidung Dynamic Shield tegak tajam + garis bahu naik + overfender */
     xpander: {
-      body: 'M 12,67 C 10,55 11,42 16,35 L 26,17 C 38,15 118,15 132,19 L 156,37 L 185,40 L 190,48 L 187,67 Z',
-      glass: 'M 24,37 L 32,21 L 128,21 L 149,37 Z',
-      pillars: [[98, 21, 3.2, 17], [58, 21, 3, 17]], floatD: 'M 16,37 L 25,21 L 32,21 L 25,37 Z',
-      crease: 'M 20,47 L 178,41',
-      wb: 46, wf: 157, wy: 68, wr: 14.5, rim: 'turbine', clad: true,
-      head: [175, 42, 12, 4.5], tail: [12, 36, 8, 9], mirror: [141, 35], handles: [[78, 42], [119, 42]],
+      body: 'M 11,67 C 9,55 10,41 16,34 L 26,16 C 39,14 118,14 133,18 L 157,36 L 185,39 C 189,41 191,47 190,54 L 187,67 Z',
+      glass: 'M 23,36 L 31,20 L 128,20 L 150,36 Z',
+      pillars: [[98, 20, 3.2, 17], [58, 20, 3, 17]], floatD: 'M 15,36 L 24,20 L 31,20 L 24,36 Z',
+      crease: 'M 19,47 C 66,44 128,41 180,40',
+      wb: 46, wf: 157, wy: 68, wr: 14.8, rim: 'turbine', clad: true,
+      head: [176, 41, 13, 4.0], tail: [11, 35, 8.5, 9.5], mirror: [141, 35], handles: [[78, 42], [119, 42]],
       drvX: 120, drvY: 35, paxX: 78
     },
-    /* Hyundai Stargazer: kapsul one-curve + bar lampu DRL horizontal penuh */
+    /* Hyundai Stargazer: kapsul one-curve aerodinamis + bar lampu DRL Horizon penuh */
     stargazer: {
-      body: 'M 13,68 C 10,57 11,42 18,35 L 32,19 C 50,15 114,15 137,22 C 155,28 171,38 186,47 C 190,52 190,62 186,68 Z',
-      glass: 'M 27,38 L 37,22 C 58,19 116,19 135,25 L 158,38 Z',
-      pillars: [[100, 21, 3.2, 17], [60, 22, 3, 16]],
-      wb: 46, wf: 156, wy: 68, wr: 14, rim: 'aero',
-      drlBar: [170, 44, 16, 3], tail: [13, 38, 7, 11], mirror: [146, 36], handles: [[78, 43], [120, 43]],
+      body: 'M 12,68 C 9,57 11,42 18,34 C 24,26 30,20 38,17 C 58,13 114,13 139,21 C 158,27 174,37 187,46 C 191,51 191,61 187,68 Z',
+      glass: 'M 26,38 L 38,21 C 60,17 116,18 136,24 L 160,38 Z',
+      pillars: [[100, 19, 3.2, 19], [60, 20, 3, 18]],
+      wb: 46, wf: 156, wy: 68, wr: 14.2, rim: 'aero',
+      drlBar: [170, 42, 18, 2.8], tail: [12, 37, 7.5, 11], mirror: [146, 36], handles: [[78, 43], [120, 43]],
       drvX: 122, drvY: 35, paxX: 78
     },
-    /* Innova Reborn: MPV legenda lebar + jendela belakang segitiga tajam khas Reborn */
+    /* Innova Reborn: MPV legenda lebar + jendela belakang segitiga naik tajam khas Reborn */
     innova_reborn: {
-      body: 'M 10,67 C 9,56 10,42 15,35 L 26,16 C 39,14 120,14 134,19 L 158,37 L 187,42 C 192,45 192,56 189,67 Z',
-      glass: 'M 22,35 L 32,19 L 130,19 L 151,37 L 42,37 Z',
-      pillars: [[98, 19, 3.2, 18], [58, 19, 3, 18]],
-      wb: 45, wf: 158, wy: 68, wr: 14.5, rim: 'alloy5',
-      head: [174, 44, 13, 5], tail: [11, 38, 8, 7], spoiler: [16, 16, 13, 3.2], mirror: [142, 35], handles: [[76, 42], [118, 42]],
+      body: 'M 9,67 C 8,56 9,41 15,34 L 26,15 C 40,13 120,13 135,18 L 159,36 L 187,40 C 192,43 193,56 189,67 Z',
+      glass: 'M 21,34 L 31,18 L 130,18 L 152,36 L 52,36 L 40,34 Z',
+      pillars: [[98, 18, 3.4, 18], [58, 18, 3.2, 18]], crease: 'M 20,45 C 76,43 134,42 180,42',
+      wb: 45, wf: 158, wy: 68, wr: 14.8, rim: 'alloy5',
+      head: [174, 42, 14, 5], tail: [10, 37, 8.5, 7], spoiler: [15, 15, 14, 3.2], mirror: [142, 35], handles: [[76, 42], [118, 42]],
       drvX: 120, drvY: 34, paxX: 78
     },
-    /* Innova Zenix: MPV-Crossover + overfender hitam + pilar D patah */
+    /* Innova Zenix: MPV-Crossover berotot + kap mesin datar tinggi + overfender hitam */
     innova_zenix: {
-      body: 'M 10,67 C 9,55 10,41 15,34 L 26,15 C 40,13 122,13 136,18 L 160,36 L 187,40 C 192,43 192,56 189,67 Z',
-      glass: 'M 24,36 L 33,19 L 132,19 L 153,36 Z',
-      pillars: [[100, 19, 3.4, 17], [58, 19, 3.2, 17]],
-      wb: 46, wf: 158, wy: 67, wr: 15, rim: 'alloy10', clad: true, chromeWin: true,
-      head: [175, 42, 12, 5], tail: [11, 37, 8, 7], spoiler: [16, 15, 14, 3.5], mirror: [144, 34], handles: [[78, 41], [120, 41]],
+      body: 'M 9,67 C 8,55 9,41 15,34 L 26,15 C 40,12 122,12 137,17 L 160,35 L 187,38 C 192,41 193,55 189,67 Z',
+      glass: 'M 23,35 L 32,18 L 132,18 L 154,35 Z',
+      pillars: [[100, 18, 3.4, 17], [58, 18, 3.2, 17]], crease: 'M 18,44 C 74,42 132,40 182,40',
+      wb: 46, wf: 158, wy: 67, wr: 15.2, rim: 'alloy10', clad: true, chromeWin: true,
+      head: [175, 40, 13, 4.8], tail: [10, 36, 8.5, 7], spoiler: [15, 15, 14, 3.5], mirror: [144, 34], handles: [[78, 41], [120, 41]],
       drvX: 122, drvY: 34, paxX: 80
     },
     /* LSUV 7-Seater (Terios / Rush / XL7 / BR-V): tinggi gagah + roof rail + cladding */
@@ -234,22 +234,22 @@
       head: [175, 44, 10, 5], tail: [15, 43, 8, 5], spoiler: [22, 18, 13, 3.2], mirror: [142, 36], handles: [[76, 44], [116, 44]],
       drvX: 120, drvY: 35, paxX: 78
     },
-    /* Toyota Fortuner: SUV bongsor + garis kaca belakang menanjak tajam ikonik */
+    /* Toyota Fortuner: SUV bongsor + garis kaca belakang menanjak gelombang ikonik + floating D-pillar */
     fortuner: {
-      body: 'M 10,64 C 9,53 10,39 14,32 L 25,14 C 39,12 122,12 136,16 L 156,34 L 188,38 C 193,41 193,54 190,64 Z',
-      glass: 'M 22,32 L 31,18 L 131,18 L 150,35 L 48,35 Z',
-      pillars: [[100, 18, 3.6, 17], [58, 18, 3.4, 17]],
-      wb: 45, wf: 159, wy: 66, wr: 16, rim: 'sport', clad: true, roofRail: [31, 11, 94], chromeWin: true,
-      head: [176, 40, 13, 5], tail: [10, 35, 9, 5.5], step: [64, 64, 76, 3.2], spoiler: [15, 14, 13, 3.2], mirror: [142, 33], handles: [[76, 40], [118, 40]],
+      body: 'M 9,64 C 8,53 9,39 14,32 L 25,14 C 40,11 122,11 137,16 L 157,33 L 188,37 C 193,40 194,54 190,64 Z',
+      glass: 'M 20,31 L 30,17 L 131,17 L 151,34 L 54,34 C 42,34 32,30 20,31 Z',
+      pillars: [[100, 17, 3.6, 17], [58, 17, 3.4, 17]], floatD: 'M 15,32 L 24,17 L 30,17 L 22,31 Z',
+      wb: 45, wf: 159, wy: 66, wr: 16.2, rim: 'sport', clad: true, roofRail: [31, 11, 94], chromeWin: true,
+      head: [176, 39, 14, 4.8], tail: [10, 34, 9.5, 5.2], step: [64, 64, 76, 3.2], spoiler: [14, 14, 13, 3.2], mirror: [142, 33], handles: [[76, 40], [118, 40]],
       drvX: 122, drvY: 32, paxX: 80
     },
-    /* Mitsubishi Pajero Sport: bodi berotot + lampu belakang vertikal menjuntai khas Pajero */
+    /* Mitsubishi Pajero Sport: bodi berotot Dynamic Shield + lampu belakang vertikal menjuntai khas Pajero */
     pajerosport: {
-      body: 'M 10,64 C 9,53 10,39 15,32 L 26,14 C 40,12 122,12 135,16 L 156,34 L 188,38 C 193,41 193,54 190,64 Z',
-      glass: 'M 24,33 L 32,18 L 130,18 L 149,35 L 52,35 Z',
-      pillars: [[99, 18, 3.4, 17], [58, 18, 3.2, 17]], crease: 'M 20,44 L 178,41',
-      wb: 45, wf: 159, wy: 66, wr: 16, rim: 'alloy10', clad: true, roofRail: [32, 11, 92], chromeWin: true,
-      head: [176, 40, 13, 5], tail: [10, 34, 5.5, 18], step: [64, 64, 76, 3.2], spoiler: [16, 14, 13, 3.2], mirror: [141, 33], handles: [[76, 40], [118, 40]],
+      body: 'M 9,64 C 8,53 9,39 15,32 L 26,14 C 41,11 122,11 136,16 L 157,33 L 188,37 C 193,40 194,54 190,64 Z',
+      glass: 'M 22,32 L 32,17 L 130,17 L 150,34 L 54,34 Z',
+      pillars: [[99, 17, 3.4, 17], [58, 17, 3.2, 17]], crease: 'M 18,44 C 76,42 134,40 182,40',
+      wb: 45, wf: 159, wy: 66, wr: 16.2, rim: 'alloy10', clad: true, roofRail: [32, 11, 92], chromeWin: true,
+      head: [176, 39, 14, 4.6], tail: [10, 33, 5.5, 19], step: [64, 64, 76, 3.2], spoiler: [15, 14, 13, 3.2], mirror: [141, 33], handles: [[76, 40], [118, 40]],
       drvX: 120, drvY: 32, paxX: 78
     },
     /* Flagship Big SUV (CR-V / Palisade / Land Cruiser 300): panjang tegak & kaca baris ke-3 besar */
@@ -306,13 +306,13 @@
       head: [172, 46, 14, 5], tail: [13, 45, 10, 4.5], spoiler: [14, 39, 16, 3.2], mirror: [134, 38], handles: [[100, 45]],
       drvX: 108, drvY: 36, paxX: 0
     },
-    /* Porsche 911 Carrera S: flyline melandai mulus + lampu oval + kaliper kuning */
+    /* Porsche 911 Carrera S: flyline ikonik melandai tanpa putus dari atap ke buritan + lampu oval miring + kaliper kuning */
     porsche911: {
-      body: 'M 11,68 C 9,60 11,49 18,45 L 44,34 C 60,24 86,21 114,24 C 130,27 144,36 156,41 C 170,41 184,45 189,52 C 191,57 190,64 186,68 Z',
-      glass: 'M 54,40 C 66,30 88,26 112,28 C 125,29 137,35 148,41 Z',
-      pillars: [[102, 27, 2.4, 14]],
-      wb: 46, wf: 156, wy: 68, wr: 14.5, rim: 'sport', caliper: '#eab308',
-      head: [170, 44, 13, 6], tail: [12, 46, 12, 4], spoiler: [14, 42, 18, 3], mirror: [136, 39], handles: [[104, 46]],
+      body: 'M 10,68 C 8,60 11,48 20,43 C 34,37 46,32 62,24 C 78,19 98,19 116,23 C 131,27 144,36 157,41 C 171,40 185,45 190,52 C 192,58 190,64 186,68 Z',
+      glass: 'M 50,39 C 64,28 86,24 113,26 C 126,28 138,35 149,40 Z',
+      pillars: [[102, 26, 2.4, 14]],
+      wb: 46, wf: 156, wy: 68, wr: 14.8, rim: 'sport', caliper: '#eab308',
+      head: [170, 43, 13, 6.2], tail: [11, 45, 13, 3.6], spoiler: [14, 41, 18, 2.8], mirror: [136, 38], handles: [[104, 46]],
       drvX: 112, drvY: 37, paxX: 0
     },
     /* Toyota HiAce Premio: van travel panjang 4 jendela + atap tinggi */
@@ -358,19 +358,19 @@
     },
     /* P339: Archetype Supercar Eropa & Luxury Sultan 2018-2020 */
     lambo_mid: {
-      body: 'M 10,67 C 8,60 11,48 18,45 L 40,39 L 76,26 C 92,22 114,23 132,33 L 160,41 C 175,43 188,48 192,55 C 193,60 190,65 186,67 Z',
-      glass: 'M 64,39 L 82,28 C 96,25 112,26 126,33 L 146,41 Z',
-      pillars: [[110, 27, 2.5, 13]], crease: 'M 42,52 L 138,44',
-      wb: 46, wf: 158, wy: 68, wr: 14.8, rim: 'sport', caliper: '#facc15',
-      head: [173, 47, 15, 3.8], tail: [11, 47, 11, 3.5], spoiler: [10, 35, 18, 3.5], mirror: [138, 38], handles: [[98, 46]],
+      body: 'M 8,67 C 7,60 10,48 18,44 L 42,38 L 78,24 C 94,20 114,22 134,32 C 154,39 175,43 189,50 C 194,54 193,62 188,67 Z',
+      glass: 'M 64,38 L 83,26 C 96,23 113,25 128,32 L 148,40 Z',
+      pillars: [[110, 26, 2.6, 14]], crease: 'M 38,53 L 86,44 L 144,44',
+      wb: 46, wf: 158, wy: 68, wr: 15.0, rim: 'sport', caliper: '#facc15',
+      head: [173, 46, 16, 3.6], tail: [10, 46, 12, 3.4], spoiler: [9, 34, 19, 3.4], mirror: [138, 38], handles: [[98, 46]],
       drvX: 112, drvY: 38, paxX: 0
     },
     ferrari_mid: {
-      body: 'M 11,67 C 9,59 12,48 20,44 L 46,38 C 62,25 84,22 110,25 C 128,28 144,37 158,41 C 173,42 187,47 191,54 C 192,59 189,65 185,67 Z',
-      glass: 'M 60,39 C 72,28 90,25 108,27 C 122,29 135,35 146,40 Z',
-      pillars: [[104, 27, 2.2, 13]], crease: 'M 54,53 C 80,45 108,44 134,47',
-      wb: 46, wf: 157, wy: 68, wr: 14.8, rim: 'sport', caliper: '#ef4444',
-      head: [172, 44, 14, 5], tail: [12, 45, 9, 4.5], spoiler: [14, 41, 14, 2.5], mirror: [136, 38], handles: [[100, 46]],
+      body: 'M 10,67 C 8,59 12,47 21,43 L 48,37 C 64,24 85,20 112,24 C 130,27 146,36 160,40 C 175,41 188,46 192,53 C 193,59 190,65 186,67 Z',
+      glass: 'M 59,38 C 72,27 90,24 109,26 C 123,28 136,34 148,40 Z',
+      pillars: [[104, 26, 2.2, 14]], crease: 'M 52,53 C 78,44 108,43 136,46',
+      wb: 46, wf: 157, wy: 68, wr: 15.0, rim: 'sport', caliper: '#ef4444',
+      head: [172, 43, 15, 4.8], tail: [11, 44, 10, 4.6], spoiler: [13, 40, 15, 2.6], mirror: [136, 38], handles: [[100, 46]],
       drvX: 112, drvY: 37, paxX: 0
     },
     gt_euro: {
@@ -681,7 +681,267 @@
     if (!sp.ev && !sp.boxTruk) { o.push(P(D(['M', b.x0 + 4, b.y1 - 2.6, 'L', b.x0 + 10, b.y1 - 2.8, 'L', b.x0 + 10, b.y1 - 0.6, 'L', b.x0 + 4, b.y1 - 0.4, 'Z']), lg(0, b.y1 - 3, 0, b.y1, [[0, '#f4f4f5'], [1, '#52525b']]), '#27272a', 0.4)); }
     o.push(L(b.x0 + 1.2, b.y1 - 8, b.x0 + 1.2, b.y1 - 5, '#dc2626', 1.1));
     if (sp.head && !sp.boxTruk) { var hf = sp.head; o.push(C(hf[0] + hf[2] - 3, Math.min(sp.wy - 4, hf[1] + hf[3] + 9), 1.3, '#f8fafc', '#334155', 0.4)); }
+    detailMerek(sp, w, OP, b, gk, belt, o);
     return o;
+  }
+  /* P504: DETAIL MEREK ASLI — identitas visual spesifik tiap merek & model (gril, DRL, air intake, trim pilar, aksesori bodi) identik di Canvas & SVG */
+  function detailMerek(sp, w, OP, b, gk, belt, o) {
+    var P = OP.P, C = OP.C, L = OP.L, D = OP.D, lg = OP.lg;
+    var id = String(sp.bid || ''), a = sp.a || '', wy = sp.wy, x0 = b.x0, x1 = b.x1, y0 = b.y0, y1 = b.y1;
+    var h = sp.head, t = sp.tail;
+    /* 1. LAMBORGHINI (Huracan EVO / Aventador SVJ / Urus): intake heksagonal, DRL & stop lamp huruf Y, splitter karbon, sayap SVJ */
+    if (a === 'lambo_mid' || a === 'urus_suv' || id === 'huracanevo' || id === 'aventadorsvj' || id === 'urus19') {
+      o.push(P(D(['M', sp.wb + 18, belt + 4, 'L', sp.wb + 35, belt + 1, 'L', sp.wb + 39, belt + 11, 'L', sp.wb + 20, belt + 13, 'Z']), '#090b0f', 'rgba(255,255,255,0.28)', 0.45));
+      o.push(L(sp.wb + 22, belt + 7, sp.wb + 35, belt + 5.5, geserHex(w, 25), 0.9));
+      if (h) {
+        o.push(L(h[0] + 2, h[1] + 2, h[0] + 9, h[1] + 2, '#f8fafc', 1.1));
+        o.push(L(h[0] + 9, h[1] + 2, h[0] + 13, h[1] + 0.4, '#38bdf8', 0.9));
+        o.push(L(h[0] + 9, h[1] + 2, h[0] + 13, h[1] + 3.6, '#38bdf8', 0.9));
+      }
+      if (t) {
+        o.push(L(t[0] + 1, t[1] + 1.8, t[0] + 7, t[1] + 1.8, '#fca5a5', 1.0));
+        o.push(L(t[0] + 7, t[1] + 1.8, t[0] + 10.5, t[1] + 0.4, '#ef4444', 0.85));
+        o.push(L(t[0] + 7, t[1] + 1.8, t[0] + 10.5, t[1] + 3.2, '#ef4444', 0.85));
+      }
+      o.push(P(D(['M', x1 - 16, y1 - 2.2, 'L', x1 + 1.5, y1 - 1.5, 'L', x1 + 0.5, y1 + 0.5, 'L', x1 - 16, y1 + 0.3, 'Z']), '#111827'));
+      o.push(P(D(['M', x0 + 1, y1 - 4.5, 'L', x0 + 14, y1 - 4.5, 'L', x0 + 14, y1, 'L', x0 + 1, y1, 'Z']), '#0b0d10'));
+      if (id === 'aventadorsvj') {
+        o.push(L(x0 + 6, y0 + 12, x0 + 6, y0 + 20, '#0f172a', 1.8));
+        o.push(L(x0 + 14, y0 + 12, x0 + 14, y0 + 20, '#0f172a', 1.6));
+        o.push(P(D(['M', x0 + 1, y0 + 10, 'L', x0 + 20, y0 + 11.5, 'L', x0 + 19, y0 + 14, 'L', x0 + 0.5, y0 + 12.6, 'Z']), '#111827', '#334155', 0.4));
+      }
+      return;
+    }
+    /* 2. FERRARI (F8 / 488 Pista / Portofino): Scuderia shield kuning, side intake melengkung, twin round tail, striping Pista */
+    if (id === 'ferrarif8' || id === 'ferrari488pista' || id === 'portofino19') {
+      o.push(P(D(['M', sp.wb + 20, belt + 4, 'C', sp.wb + 26, belt + 2, sp.wb + 35, belt + 3, sp.wb + 40, belt + 7, 'L', sp.wb + 37, belt + 13, 'C', sp.wb + 30, belt + 11, sp.wb + 24, belt + 12, sp.wb + 20, belt + 13, 'Z']), '#090b0f', 'rgba(255,255,255,0.22)', 0.4));
+      o.push(P(D(['M', sp.wf - 18, belt + 5.5, 'L', sp.wf - 14.2, belt + 5.5, 'L', sp.wf - 16.1, belt + 9.4, 'Z']), '#facc15', '#713f12', 0.4));
+      o.push(C(x0 + 4, belt + 7, 2.2, '#7f1d1d', '#ef4444', 0.9));
+      o.push(C(x0 + 8.6, belt + 7, 1.9, '#7f1d1d', '#ef4444', 0.8));
+      if (id === 'ferrari488pista') {
+        o.push(L(x1 - 32, belt + 2.5, x1 - 5, belt + 6, '#f8fafc', 1.6));
+        o.push(L(x1 - 32, belt + 4.0, x1 - 5, belt + 7.5, '#1d4ed8', 0.9));
+      }
+      return;
+    }
+    /* 3. MCLAREN 720S / AUDI R8 / BMW i8: sideblade & dihedral air channel */
+    if (id === 'mclaren720s') {
+      o.push(P(D(['M', sp.wb + 24, belt + 3, 'C', sp.wb + 38, belt + 1, sp.wf - 26, belt + 4, sp.wf - 18, belt + 12, 'L', sp.wf - 24, belt + 15, 'C', sp.wb + 40, belt + 11, sp.wb + 30, belt + 11, sp.wb + 22, belt + 12, 'Z']), '#0b0d10'));
+      if (h) o.push(P(D(['M', h[0] - 2, h[1] - 1, 'L', h[0] + h[2] + 1, h[1] + 1, 'L', h[0] + h[2] - 2, h[1] + h[3] + 3, 'L', h[0] - 3, h[1] + h[3] + 1, 'Z']), '#090b0f'));
+      return;
+    }
+    if (id === 'audir8_19') {
+      o.push(P(D(['M', sp.wb + 16, y0 + 13, 'L', sp.wb + 27, y0 + 12, 'L', sp.wb + 31, y1 - 4, 'L', sp.wb + 19, y1 - 4, 'Z']), '#18181b', '#52525b', 0.5));
+      return;
+    }
+    if (id === 'bmwi8_19') {
+      o.push(P(D(['M', sp.wb + 18, y1 - 4, 'C', sp.wb + 44, y1 - 10, sp.wf - 34, y1 - 12, sp.wf - 14, y1 - 3, 'L', sp.wf - 16, y1, 'L', sp.wb + 16, y1, 'Z']), '#0ea5e9'));
+      o.push(P(D(['M', sp.wb + 10, y0 + 13, 'L', sp.wb + 28, y0 + 9, 'L', sp.wb + 32, belt + 2, 'L', sp.wb + 14, belt + 3, 'Z']), '#0f172a'));
+      return;
+    }
+    /* 4. PORSCHE (911 / 718 Cayman / Taycan / Panamera / Macan): 4-point LED DRL + full-width rear light bar */
+    if (a === 'porsche911' || a === 'taycan_ev' || id === 'cayman718' || id === 'panamera19' || id === 'macans19') {
+      if (h) {
+        var px = h[0] + h[2] - 4.5, py = h[1] + h[3] * 0.48;
+        o.push(C(px - 1.5, py - 1.2, 0.65, '#ffffff')); o.push(C(px + 1.5, py - 1.2, 0.65, '#ffffff'));
+        o.push(C(px - 1.5, py + 1.2, 0.65, '#ffffff')); o.push(C(px + 1.5, py + 1.2, 0.65, '#ffffff'));
+      }
+      if (t) {
+        o.push(P(D(['M', t[0], t[1] + 1, 'L', t[0] + t[2] + 3, t[1] + 1, 'L', t[0] + t[2] + 3, t[1] + 3.2, 'L', t[0], t[1] + 3.2, 'Z']), '#ef4444', '#7f1d1d', 0.35));
+        o.push(L(t[0] + 0.5, t[1] + 2.1, t[0] + t[2] + 2.4, t[1] + 2.1, '#fee2e2', 0.7));
+      }
+      if (id === 'cayman718') o.push(P(D(['M', sp.wb + 20, belt + 5, 'L', sp.wb + 31, belt + 4, 'L', sp.wb + 30, belt + 12, 'L', sp.wb + 19, belt + 12, 'Z']), '#0f172a'));
+      if (id === 'taycan20' || id === 'panamera19') o.push(L(sp.wf - 18, belt + 4, sp.wf - 20, belt + 13, '#0f172a', 1.6));
+      return;
+    }
+    /* 5. ROLLS-ROYCE (Phantom / Cullinan) & RANGE ROVER: Pantheon waterfall grille + Spirit of Ecstasy + coach doors */
+    if (id === 'phantom19' || id === 'cullinan19') {
+      o.push(P(D(['M', x1 - 5.5, belt + 1, 'L', x1 + 0.8, belt + 1, 'L', x1 + 0.8, y1 - 5, 'L', x1 - 5.5, y1 - 5, 'Z']), lg(x1 - 5, 0, x1 + 1, 0, [[0, '#94a3b8'], [0.5, '#ffffff'], [1, '#64748b']]), '#334155', 0.45));
+      for (var rg = 0; rg < 4; rg++) o.push(L(x1 - 4.5 + rg * 1.4, belt + 2, x1 - 4.5 + rg * 1.4, y1 - 6, '#475569', 0.45));
+      /* Spirit of Ecstasy figurine di ujung kap */
+      o.push(P(D(['M', x1 - 3.5, belt + 0.8, 'L', x1 - 2.2, belt - 3.6, 'L', x1 - 5.2, belt - 2.2, 'L', x1 - 2.6, belt + 0.8, 'Z']), '#e2e8f0', '#475569', 0.25));
+      /* Garis coachline emas/perak sepanjang bodi */
+      o.push(L(x0 + 10, belt + 3.2, x1 - 12, belt + 3.2, '#e2c87d', 0.65));
+      return;
+    }
+    if (id === 'rangerover19') {
+      o.push(P(D(['M', sp.wf - 20, belt + 3, 'L', sp.wf - 15, belt + 3, 'L', sp.wf - 16, belt + 15, 'L', sp.wf - 21, belt + 15, 'Z']), '#0f172a', '#cbd5e1', 0.45));
+      o.push(L(x0 + 8, belt + 2.2, x1 - 8, belt + 2.2, 'rgba(255,255,255,0.45)', 0.8));
+      return;
+    }
+    /* 6. MERCEDES-AMG G 63: sein di atas fender, engsel pintu luar, rub-strip samping, knalpot samping AMG ganda */
+    if (a === 'g63' || id === 'mercg63') {
+      o.push(P(D(['M', x1 - 14, belt - 1.8, 'L', x1 - 9, belt - 1.8, 'L', x1 - 9, belt + 0.5, 'L', x1 - 14, belt + 0.5, 'Z']), '#f59e0b', '#7c2d12', 0.35));
+      o.push(P(D(['M', x0 + 2, belt + 4.5, 'L', x1 - 2, belt + 4.5, 'L', x1 - 2, belt + 7.2, 'L', x0 + 2, belt + 7.2, 'Z']), '#0b0d10', '#52525b', 0.3));
+      [96, 56].forEach(function (hx) {
+        o.push(P(D(['M', hx - 1, belt + 8, 'L', hx + 2.4, belt + 8, 'L', hx + 2.4, belt + 9.6, 'L', hx - 1, belt + 9.6, 'Z']), '#18181b'));
+        o.push(P(D(['M', hx - 1, belt + 17, 'L', hx + 2.4, belt + 17, 'L', hx + 2.4, belt + 18.6, 'L', hx - 1, belt + 18.6, 'Z']), '#18181b'));
+      });
+      o.push(C(76, y1 + 1.2, 1.5, '#e2e8f0', '#334155', 0.4));
+      o.push(C(81.5, y1 + 1.2, 1.5, '#e2e8f0', '#334155', 0.4));
+      return;
+    }
+    /* 7. SUZUKI JIMNY 5-DOOR: 5-slot grille, sein bulat kecil di samping lampu, celah kap clamshell */
+    if (a === 'jimny' || id === 'jimny') {
+      o.push(P(D(['M', x1 - 6.5, belt + 3, 'L', x1 + 0.5, belt + 3, 'L', x1 + 0.5, belt + 12, 'L', x1 - 6.5, belt + 12, 'Z']), '#18181b'));
+      for (var js = 0; js < 3; js++) o.push(L(x1 - 5.2 + js * 2, belt + 4.2, x1 - 5.2 + js * 2, belt + 10.8, '#52525b', 0.8));
+      o.push(C(x1 - 9, belt + 6, 1.2, '#f59e0b', '#7c2d12', 0.3));
+      o.push(L(x1 - 36, belt + 3, x1 - 32, belt + 3, '#18181b', 0.9));
+      o.push(L(x1 - 36, belt + 5, x1 - 32, belt + 5, '#18181b', 0.9));
+      return;
+    }
+    /* 8. BMW (330i / 530i / M4 / X1 / Z4): Hofmeister kink, kidney grille krom, side air breather, M-stripes */
+    if (id.indexOf('bmw') === 0) {
+      o.push(P(D(['M', gk.x0 + 1, belt - 5, 'C', gk.x0 + 5, belt - 4, gk.x0 + 6, belt - 1, gk.x0 + 2, belt, 'L', gk.x0, belt, 'Z']), '#e2e8f0'));
+      o.push(P(D(['M', x1 - 4.5, belt + 5, 'L', x1 + 0.6, belt + 5.2, 'L', x1 + 0.4, belt + 12, 'L', x1 - 4.5, belt + 11.6, 'Z']), '#0b0d10', '#e2e8f0', 0.65));
+      o.push(P(D(['M', sp.wf - 18, belt + 9, 'L', sp.wf - 14.5, belt + 9, 'L', sp.wf - 16, belt + 16, 'L', sp.wf - 19, belt + 16, 'Z']), '#0f172a'));
+      if (id === 'bmwm4_19') {
+        o.push(L(x1 - 3.2, belt + 6, x1 - 3.2, belt + 11, '#38bdf8', 0.8));
+        o.push(L(x1 - 2.2, belt + 6, x1 - 2.2, belt + 11, '#1d4ed8', 0.8));
+        o.push(L(x1 - 1.2, belt + 6, x1 - 1.2, belt + 11, '#ef4444', 0.8));
+      }
+      return;
+    }
+    /* 9. MERCEDES-BENZ (C300 / E300 / S450 / AMG GT R): Panamericana grille, chrome lower strip */
+    if (id.indexOf('merc') === 0 || id === 'amggtr') {
+      o.push(P(D(['M', x1 - 5, belt + 5, 'L', x1 + 0.6, belt + 5.5, 'L', x1 + 0.4, belt + 13, 'L', x1 - 5, belt + 12.6, 'Z']), '#0f172a', '#cbd5e1', 0.55));
+      for (var ms = 0; ms < 3; ms++) o.push(L(x1 - 3.8 + ms * 1.4, belt + 6, x1 - 3.8 + ms * 1.4, belt + 12, '#e2e8f0', 0.5));
+      o.push(L(sp.wb + 16, y1 - 4, sp.wf - 16, y1 - 4.2, '#e2e8f0', 0.9));
+      if (id === 'amggtr') {
+        o.push(L(sp.wf - 22, belt + 6, sp.wf - 14, belt + 6, '#111827', 1.4));
+        o.push(L(sp.wf - 22, belt + 8.5, sp.wf - 15, belt + 8.5, '#111827', 1.4));
+      }
+      return;
+    }
+    /* 10. ALPHARD / VELLFIRE / LEXUS LM: gril krom besar berlapis + pilar B sirip hiu + list krom bawah */
+    if (a === 'luxvan' || id === 'alphard' || id === 'vellfire' || id === 'lexuslm') {
+      o.push(P(D(['M', x1 - 6.5, belt + 2, 'L', x1 + 0.8, belt + 2.5, 'L', x1 + 0.6, y1 - 4, 'L', x1 - 6.5, y1 - 4, 'Z']), lg(x1 - 6, 0, x1 + 1, 0, [[0, '#64748b'], [0.5, '#f8fafc'], [1, '#475569']]), '#1e293b', 0.5));
+      for (var ag = 0; ag < 6; ag++) o.push(L(x1 - 6, belt + 4 + ag * 3.4, x1 + 0.5, belt + 4.2 + ag * 3.4, id === 'lexuslm' ? '#334155' : '#94a3b8', 0.65));
+      if (id === 'vellfire' && h) o.push(L(h[0] + 1, h[1] + h[3] * 0.55, h[0] + h[2], h[1] + h[3] * 0.55, '#0f172a', 1.1));
+      o.push(L(sp.wb + 16, y1 - 3.6, sp.wf - 16, y1 - 3.6, '#f1f5f9', 1.1));
+      return;
+    }
+    /* 11. MITSUBISHI (Xpander / Xpander Cross / Pajero Sport / Triton): Dynamic Shield krom X + lampu split T */
+    if (a === 'xpander' || a === 'pajerosport' || a === 'triton_sc' || id === 'xpandercross' || id === 'eclipsecross') {
+      o.push(P(D(['M', x1 - 7.5, belt + 4, 'C', x1 - 3, belt + 9, x1 - 3, y1 - 11, x1 - 7, y1 - 5]), 'none', '#f8fafc', 1.5));
+      o.push(P(D(['M', x1 - 5, belt + 11, 'L', x1 + 0.4, belt + 11, 'L', x1 + 0.2, belt + 16.5, 'L', x1 - 5, belt + 16.5, 'Z']), '#1e293b', '#94a3b8', 0.45));
+      o.push(C(x1 - 2.4, belt + 13.8, 1.4, '#e0f2fe'));
+      if (id === 'xpandercross' || a === 'pajerosport' || a === 'triton_sc') {
+        o.push(P(D(['M', x1 - 11, y1 - 2.2, 'L', x1 - 1, y1 - 2.4, 'L', x1 - 2, y1 + 0.4, 'L', x1 - 11, y1 + 0.4, 'Z']), '#cbd5e1', '#475569', 0.35));
+      }
+      return;
+    }
+    /* 12. HYUNDAI (Stargazer / Staria / IONIQ 5 / Creta / Palisade / Kona EV): Horizon DRL / Parametric Pixel */
+    if (a === 'stargazer' || a === 'staria' || id === 'konaev20') {
+      o.push(P(D(['M', x1 - 18, belt + 2.5, 'L', x1 + 0.4, belt + 5.2, 'L', x1 + 0.2, belt + 7.2, 'L', x1 - 18, belt + 4.5, 'Z']), '#f0f9ff', '#38bdf8', 0.45));
+      o.push(P(D(['M', x1 - 6.5, belt + 12, 'L', x1 + 0.2, belt + 12.4, 'L', x1, belt + 17.5, 'L', x1 - 6.5, belt + 17, 'Z']), '#0f172a', '#64748b', 0.4));
+      o.push(C(x1 - 3.2, belt + 14.8, 1.3, '#e0f2fe'));
+      return;
+    }
+    if (a === 'ioniq5' || id === 'ioniq5') {
+      o.push(L(sp.wb + 8, y1 - 7, sp.wf - 18, belt + 1.5, 'rgba(255,255,255,0.65)', 1.2));
+      o.push(L(sp.wb + 8, y1 - 5.8, sp.wf - 18, belt + 2.7, 'rgba(15,23,42,0.42)', 1.0));
+      o.push(P(D(['M', sp.wb + 14, y1 - 4.5, 'L', sp.wf - 14, y1 - 4.5, 'L', sp.wf - 14, y1, 'L', sp.wb + 14, y1, 'Z']), '#cbd5e1', '#475569', 0.4));
+      return;
+    }
+    if (id === 'creta' || id === 'palisade') {
+      o.push(P(D(['M', x1 - 5.5, belt + 5, 'L', x1 + 0.6, belt + 5.5, 'L', x1 + 0.4, y1 - 7, 'L', x1 - 5.5, y1 - 7.5, 'Z']), '#18181b', '#94a3b8', 0.45));
+      for (var ck = 0; ck < 3; ck++) o.push(C(x1 - 2.6, belt + 7.5 + ck * 3.2, 0.85, '#e0f2fe'));
+      return;
+    }
+    /* 13. HONDA (Brio / Jazz / City HB / Civic RS / HR-V / CR-V / BR-V / WR-V): Solid Wing + aksen merah RS */
+    if (id === 'brio' || id === 'brirs' || id === 'jazzrs' || id === 'cityhb' || id === 'civicrs' || id === 'hrv' || id === 'hrvhev26' || id === 'crv' || id === 'brv' || id === 'wrv' || id === 'mobilio19') {
+      var isRs = id === 'brirs' || id === 'jazzrs' || id === 'cityhb' || id === 'civicrs' || id === 'hrvhev26';
+      if (h) o.push(L(h[0] + 2, h[1] - 0.5, x1 + 0.4, h[1] + 0.4, isRs ? '#111827' : '#e2e8f0', 1.4));
+      if (isRs) {
+        o.push(L(x1 - 12, y1 - 1.2, x1 + 0.2, y1 - 1.2, '#ef4444', 1.2));
+        o.push(L(sp.wb + 16, y1 - 1.6, sp.wf - 16, y1 - 1.6, '#dc2626', 0.9));
+      }
+      if (id === 'hrv' || id === 'hrvhev26') o.push(P(D(['M', gk.x0 + 18, belt - 8, 'L', gk.x0 + 21, belt - 8, 'L', gk.x0 + 20, belt - 3, 'L', gk.x0 + 17, belt - 3, 'Z']), '#0f172a', '#475569', 0.35));
+      return;
+    }
+    /* 14. TOYOTA (Fortuner / Innova / Zenix / Veloz / Land Cruiser / GR86 / HiAce): gril khas, wave chrome, vent GR86 */
+    if (a === 'fortuner' || id.indexOf('fortuner') === 0) {
+      o.push(P(D(['M', gk.x0 + 2, belt - 3.5, 'C', gk.x0 + 14, belt - 3.5, gk.x0 + 24, belt + 0.8, gk.x0 + 36, belt + 0.8, 'L', gk.x1 - 3, belt + 0.8]), 'none', '#f8fafc', 1.3));
+      o.push(P(D(['M', x1 - 11, y1 - 2.2, 'L', x1 - 1, y1 - 2.4, 'L', x1 - 2, y1 + 0.4, 'L', x1 - 11, y1 + 0.4, 'Z']), '#cbd5e1', '#475569', 0.35));
+      if (id === 'fortunergr') o.push(L(x1 - 10, y1 - 3, x1 - 1, y1 - 3, '#ef4444', 1.0));
+      return;
+    }
+    if (a === 'gr86' || id === 'gr86') {
+      o.push(P(D(['M', sp.wf - 19, belt + 6, 'L', sp.wf - 14.5, belt + 5.5, 'L', sp.wf - 16.5, belt + 14, 'L', sp.wf - 20.5, belt + 14, 'Z']), '#0f172a', '#334155', 0.4));
+      return;
+    }
+    if (id === 'landcruiser') {
+      o.push(P(D(['M', x1 - 6, belt + 4, 'L', x1 + 0.6, belt + 4.4, 'L', x1 + 0.4, y1 - 7, 'L', x1 - 6, y1 - 7, 'Z']), '#18181b', '#cbd5e1', 0.5));
+      for (var lc = 0; lc < 4; lc++) o.push(L(x1 - 5.5, belt + 6 + lc * 3.8, x1 + 0.3, belt + 6.2 + lc * 3.8, '#e2e8f0', 0.9));
+      return;
+    }
+    if (id === 'veloz') {
+      if (t) o.push(L(t[0] - 0.5, t[1] + 2.5, t[0] + t[2] + 4, t[1] + 2.5, '#ef4444', 1.6));
+      return;
+    }
+    /* 15. SUZUKI (Ignis C-pillar gills / XL7 skid plate) & WULING (Air EV / BinguoEV) & BYD (Atto 3 ripple / Seal) */
+    if (id === 'ignis') {
+      for (var ig = 0; ig < 3; ig++) o.push(L(gk.x0 - 4 + ig * 3.2, belt - 9, gk.x0 - 7 + ig * 3.2, belt - 2, '#1e293b', 1.3));
+      return;
+    }
+    if (id === 'xl7') {
+      o.push(P(D(['M', x1 - 11, y1 - 2.4, 'L', x1 - 1, y1 - 2.6, 'L', x1 - 2, y1 + 0.4, 'L', x1 - 11, y1 + 0.4, 'Z']), '#cbd5e1', '#475569', 0.35));
+      return;
+    }
+    if (a === 'airev' || id === 'airev' || id === 'airevlr') {
+      o.push(L(136, 42.4, 157, 42.4, '#f0f9ff', 2.0));
+      o.push(P(D(['M', 150, 50, 'L', 157, 50, 'L', 156.5, 56, 'L', 150, 56, 'Z']), '#0f172a', '#64748b', 0.45));
+      o.push(C(153.5, 53, 1.5, '#e0f2fe'));
+      return;
+    }
+    if (id === 'atto3') {
+      for (var at = 0; at < 4; at++) o.push(L(gk.x0 - 1, belt - 11 + at * 2.5, gk.x0 + 5, belt - 11.8 + at * 2.5, '#f8fafc', 0.8));
+      return;
+    }
+    /* 16. BUS SHD (DAMRI / BORNEO / PARIWISATA): AC atap, kaca depan double-deck + LED rute, 3 pintu bagasi bawah, livery */
+    if (a === 'bus_coach') {
+      /* Unit AC atap */
+      o.push(P(D(['M', 54, 1.5, 'L', 132, 1.5, 'C', 136, 1.5, 138, 3, 139, 5, 'L', 49, 5, 'C', 50, 3, 52, 1.5, 54, 1.5, 'Z']), '#e2e8f0', '#475569', 0.5));
+      /* Sekat kaca depan double-glass SHD + papan LED rute */
+      o.push(L(172, 22, 194, 22, '#0f172a', 2.2));
+      o.push(P(D(['M', 175, 14, 'L', 190, 14, 'L', 190, 18.5, 'L', 175, 18.5, 'Z']), '#18181b'));
+      o.push(L(177, 16.2, 188, 16.2, '#f59e0b', 1.2));
+      /* 3 pintu bagasi bawah + handel krom */
+      [60, 88, 116].forEach(function (bx) {
+        o.push(P(D(['M', bx, 49, 'L', bx + 25, 49, 'L', bx + 25, 65, 'L', bx, 65, 'Z']), 'rgba(15,23,42,0.12)', 'rgba(15,23,42,0.45)', 0.5));
+        o.push(L(bx + 10, 52, bx + 15, 52, '#e2e8f0', 0.9));
+      });
+      /* Livery striping bus */
+      o.push(P(D(['M', 8, 44, 'L', 162, 41, 'L', 164, 45, 'L', 8, 48, 'Z']), '#f8fafc', 'none', 0, 0.85));
+      o.push(P(D(['M', 8, 48, 'L', 156, 45.5, 'L', 157, 47.5, 'L', 8, 50, 'Z']), sp.caliper || '#facc15', 'none', 0, 0.9));
+      return;
+    }
+    /* 17. TRUK HINO BOX: wind deflector atap, spion tangkai ganda, batang kunci pintu boks, strip reflektor safety */
+    if (sp.boxTruk) {
+      o.push(P(D(['M', 150, 10, 'L', 150, 3, 'C', 162, 3.5, 174, 5.5, 180, 10, 'Z']), geserHex(w, 18), '#334155', 0.5));
+      o.push(L(188, 15, 195, 14, '#111827', 1.1));
+      o.push(L(189, 28, 195, 27, '#111827', 1.0));
+      o.push(P(D(['M', 193.5, 13, 'L', 197, 13, 'L', 197, 28.5, 'L', 193.5, 28.5, 'Z']), '#0f172a', '#64748b', 0.45));
+      /* Strip reflektor kuning-merah tepi boks + underrun bar */
+      for (var sr = 0; sr < 12; sr++) o.push(L(6 + sr * 11.5, 58.2, 13 + sr * 11.5, 58.2, sr % 2 ? '#facc15' : '#ef4444', 1.3));
+      o.push(P(D(['M', 64, 65, 'L', 140, 65, 'L', 140, 67.5, 'L', 64, 67.5, 'Z']), '#cbd5e1', '#334155', 0.4));
+      return;
+    }
+    /* 18. PIKAP NIAGA (Gran Max / Carry / L300 / Traga / Hilux Rangga): engsel pintu bak, kait tali terpal, kepet lumpur */
+    if (sp.bedLine) {
+      var bx0 = sp.bedLine[0], bx1 = sp.bedLine[2], by = sp.bedLine[1];
+      [bx0 + 8, (bx0 + bx1) * 0.5, bx1 - 8].forEach(function (hx) {
+        o.push(P(D(['M', hx - 1.5, by + 2, 'L', hx + 1.5, by + 2, 'L', hx + 1.5, by + 6, 'L', hx - 1.5, by + 6, 'Z']), '#334155'));
+        o.push(C(hx, by - 2.2, 0.9, '#64748b'));
+      });
+      o.push(P(D(['M', sp.wb - sp.wr - 4, sp.wy + 3, 'L', sp.wb - sp.wr - 1.5, sp.wy + 3, 'L', sp.wb - sp.wr - 2, sp.wy + 12, 'L', sp.wb - sp.wr - 4.5, sp.wy + 12, 'Z']), '#18181b'));
+      if (a === 'l300') {
+        o.push(L(112, 12, 112, 44, '#e2e8f0', 1.8));
+        o.push(L(110, 16, 117, 16, '#e2e8f0', 1.2));
+        o.push(L(110, 24, 117, 24, '#e2e8f0', 1.2));
+      }
+    }
   }
   function detailBan(sp) {
     var OP = g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN._ops; if (!OP || !POLES) return null;
