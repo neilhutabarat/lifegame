@@ -8,13 +8,13 @@
   var FOKUS_GOJEK_GRAB_JAWA = true;
   var JAWA_PROV_SET = { jakarta: 1, banten: 1, jabar: 1, jateng: 1, diy: 1, jatim: 1 };
   var APPS_FOKUS_V1 = {
-    driver: 1, peta: 1, otomotif: 1,
+    driver: 1, travel: 1, peta: 1, otomotif: 1,
     toko: 1, mall: 1, makan: 1, kesehatan: 1,
     bank: 1, ewallet: 1, merchant: 1,
     chat: 1, teman: 1, keluarga: 1,
     sosmed: 1, gadget: 1, layanan: 1, kalender: 1
   };
-  var APP_TERSEMBUNYI_V1 = { travel: 1, karier: 1, bisnis: 1, properti: 1, onlyfans: 1, kastravel: 1, qriskaryawan: 1, rentalps: 1, karyawan: 1, usaha: 1 };
+  var APP_TERSEMBUNYI_V1 = { karier: 1, bisnis: 1, properti: 1, onlyfans: 1, rentalps: 1, karyawan: 1, usaha: 1 };
   var CEPAT_NARIK = 1.5;                /* P496: kecepatan waktu saat narik (mengantar order) */
   var TAHUN_DASAR = 2019;               /* P79 (Poin 9): tahun Masehi 2020 = tahun ke-1 agar semua rilis produk nyata bisa diikuti */
   var HARI_PERTAMA = KAL.dn(2020, 1, 6); /* Senin pertama Januari 2020 */
@@ -1793,7 +1793,7 @@
       html += '<button type="button" class="baris-tombol" data-app="kk"><span><b>💳 Kartu Kredit ' + esc(b.nama) + '</b><small>' + esc(infoKk) + '</small></span><span>›</span></button>' +
         '<button type="button" class="baris-tombol" data-app="paylater"><span><b>🧾 PayLater (SPayLater / GoPay Later)</b><small>' + esc(infoPl) + '</small></span><span>›</span></button>' +
         '<button type="button" class="baris-tombol" data-app="kur"><span><b>🏦 KUR Mikro</b><small>' + esc(kur) + '</small></span><span>›</span></button>' +
-        (!FOKUS_GOJEK_GRAB_JAWA ? '<button type="button" class="baris-tombol" data-app="kastravel"><span><b>💼 Kas Travel</b><small>Saldo: ' + rupiah((S.travel && S.travel.kas) || 0) + ' (Isi & tarik manual)</small></span><span>›</span></button>' : '') +
+        '<button type="button" class="baris-tombol" data-app="kastravel"><span><b>💼 Kas Travel</b><small>Saldo: ' + rupiah((S.travel && S.travel.kas) || 0) + ' (Isi & tarik manual)</small></span><span>›</span></button>' +
         '<ul class="daftar angka" style="margin-top:10px">' +
         baris('Biaya admin bulanan', b.admin ? rupiah(b.admin) : 'Gratis') +
         baris('Transfer antarbank', b.gratisTransfer ? 'Gratis ' + Math.max(0, b.gratisTransfer - S.bank.transferBulanIni) + '× lagi' : rupiah(N.biFast) + ' (BI-FAST)') +
@@ -2933,7 +2933,7 @@
           return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + ag.km + ' km · ' + ag.jam + 'j</span></div><b>' + esc(ag.nama) + '</b><div class="ki-harga">' + rupiahPendek(ag.bayar) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="angkutan:' + ag.id + '">Ambil</button></div></div>';
         }).join('') + '</div>' + (!FOKUS_GOJEK_GRAB_JAWA && FITUR_TAMPIL('ekspedisi') ? htmlEkspedisi() : '') :
         '<div class="catatan" style="margin:6px 0 4px">🚗 Kelas: <b>' + esc((RUTE && RUTE.infoDampakMobil ? RUTE.infoDampakMobil(c).label : 'Reguler')) + '</b> (Tarif ×' + (RUTE && RUTE.infoDampakMobil ? RUTE.infoDampakMobil(c).pengali : 1) + ') · Shock ' + Math.round(c.suspensi == null ? 100 : c.suspensi) + '%' + (c.modif && (c.modif.shock || c.modif.shockbreaker || c.modif.suspensi) ? ' 🛞Upgrade' : '') + ' · ' + ((c.kotor || 0) >= 65 ? '⚠️ Kotor' : '✨ Bersih') + '</div>' +
-        '<div class="chip-baris" style="margin-top:4px"><button type="button" class="chip-tombol pilih" data-aksi="onlineCar:gojek">🚗 GoCar</button><button type="button" class="chip-tombol pilih" data-aksi="onlineCar:grab">🚗 GrabCar</button>' + (!FOKUS_GOJEK_GRAB_JAWA ? '<button type="button" class="chip-tombol" data-app="travel">🚐 Travel</button>' : '') + '</div>');
+        '<div class="chip-baris" style="margin-top:4px"><button type="button" class="chip-tombol pilih" data-aksi="onlineCar:gojek">🚗 GoCar</button><button type="button" class="chip-tombol pilih" data-aksi="onlineCar:grab">🚗 GrabCar</button><button type="button" class="chip-tombol" data-app="travel">🚐 Travel</button></div>');
     if (!FOKUS_GOJEK_GRAB_JAWA && FITUR_TAMPIL('ekspedisi') && !MOBIL.pikap(S) && window.KK_EKSPEDISI && window.KK_EKSPEDISI.pikapList(S).length) html += '<h3 class="subjudul">Ekspedisi Antarkota Pikap</h3>' + htmlSupirEks();
     return html;
   }
@@ -11723,7 +11723,7 @@
         kartuAksi('narik:1', '🛵', 'Narik Ojol', bisaMtr ? 'Gojek / Grab Motor' : 'Menu daftar driver', true) +
         (bisaCar
           ? kartuAksi('gocar:auto', '🚗', 'Narik GoCar', 'Driver mobil online', true) +
-            (!FOKUS_GOJEK_GRAB_JAWA ? kartuAksi('travel:1', '🚐', 'Mulai Travel', 'Antarkota & rute', false) : '')
+            kartuAksi('travel:1', '🚐', 'Mulai Travel', 'Antarkota & rute', false)
           : '') +
         (!FOKUS_GOJEK_GRAB_JAWA ? kartuAksi('app:karier', '💼', 'Karir & Kerja', 'Kantor & promosi', false) : '') +
         kartuAksi('cuciKendaraanAksi:1', '🚿', 'Cuci Steam', (S.motor || S.mobil) ? 'Motor Rp15rb · Mobil Rp45rb' : 'Belum punya kendaraan', false) +
@@ -12194,7 +12194,7 @@
         if (bisaNarikKos) tombol.push(['narik:1', '🛵 Narik Ojol']);
         if (bisaCarKos) {
           tombol.push(['gocar:auto', '🚗 GoCar/GrabCar']);
-          if (!FOKUS_GOJEK_GRAB_JAWA) tombol.push(['travel:1', '🚐 Travel']);
+          tombol.push(['travel:1', '🚐 Travel']);
         }
         tombol.push(['pulang:1', '🏠 Pulang']);
       }
@@ -12217,7 +12217,7 @@
     tombol.push(['lemari:1', '👗 Lemari']);
     if (bisaCarKos) {
       tombol.push(['gocar:auto', '🚗 GoCar/GrabCar']);
-      if (!FOKUS_GOJEK_GRAB_JAWA) tombol.push(['travel:1', '🚐 Travel']);
+      tombol.push(['travel:1', '🚐 Travel']);
     }
     tombol.push(['app:makan', '🍽️ Makan']);
     if (pas && pas.lokasi !== 'kedai') {
