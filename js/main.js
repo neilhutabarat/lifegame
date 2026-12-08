@@ -15,6 +15,7 @@
     sosmed: 1, gadget: 1, layanan: 1, kalender: 1
   };
   var APP_TERSEMBUNYI_V1 = { travel: 1, karier: 1, bisnis: 1, properti: 1, onlyfans: 1, kastravel: 1, qriskaryawan: 1, rentalps: 1, karyawan: 1, usaha: 1 };
+  var CEPAT_NARIK = 1.5;                /* P496: kecepatan waktu saat narik (mengantar order) */
   var TAHUN_DASAR = 2019;               /* P79 (Poin 9): tahun Masehi 2020 = tahun ke-1 agar semua rilis produk nyata bisa diikuti */
   var HARI_PERTAMA = KAL.dn(2020, 1, 6); /* Senin pertama Januari 2020 */
 
@@ -14066,6 +14067,7 @@
       if (S.hbRun || S.kerjaRun) mult2x = 2;
       else if (S.aktAnim) mult2x = AKT_1X[S.aktAnim.jenis] ? 1 : 2;
       else if (S.hiburan && !sedangBermotor) mult2x = 2;
+      if (mult2x === 1 && narik && (S.ojek.trip || S.ojek.balik)) mult2x = CEPAT_NARIK; /* P496: saat mengantar order (ojol), waktu berjalan 1,5× */
       dMenit = dt / 1000 * MENIT_PER_DETIK * S.kec * multTetap * mult2x; void multTr; void trvTunggu;
       if (!isFinite(dMenit) || isNaN(dMenit)) dMenit = 0;
       if (S.transit) dMenit = Math.min(dMenit, Math.max(0, S.transit.sisa || 0));
