@@ -446,7 +446,21 @@
       var cx0 = x + w * 0.62, cy0 = y - h * 0.05;
       o.push(P(D(['M', cx0, cy0 + h * 0.15, 'L', cx0 + w * 0.32, cy0 - h * 0.45, 'L', cx0 + w * 0.48, cy0 - h * 0.3, 'L', cx0 + w * 0.26, cy0 + h * 0.4, 'Z']), lg(cx0, cy0 - h * 0.5, cx0 + w * 0.5, cy0 + h * 0.4, [[0, '#a1a1aa'], [1, '#3f3f46']]), '#27272a', 0.6));
       for (var f = 0; f < 5; f++) { var t = 0.18 + f * 0.16; o.push(L(cx0 + w * 0.32 * t + w * 0.04, cy0 + h * 0.15 - h * 0.6 * t, cx0 + w * 0.32 * t + w * 0.2, cy0 + h * 0.15 - h * 0.6 * t + h * 0.18, '#e4e4e7', 0.55)); }
+      /* P502: tutup kepala silinder + cop busi */
+      var kx = cx0 + w * 0.36, ky = cy0 - h * 0.42;
+      o.push(P(D(['M', kx - 2, ky + 1, 'L', kx + 5, ky - 1.5, 'L', kx + 6.5, ky + 1.5, 'L', kx - 0.5, ky + 4, 'Z']), lg(0, ky - 2, 0, ky + 4, [[0, '#f4f4f5'], [1, '#71717a']]), '#3f3f46', 0.4));
+      o.push(L(kx + 4, ky + 2.5, kx + 8, ky + 5.5, '#111317', 1.4));
+      o.push(C(kx + 8.4, ky + 5.8, 0.9, '#b91c1c'));
     }
+    /* P502: baut tutup magnet & kopling, tutup oli, tutup gir depan, tuas persneling */
+    var ccx = x + w * 0.3, ccy = y + h * 0.58, rr = h * 0.27;
+    for (var bt = 0; bt < 6; bt++) { var ab = bt * Math.PI / 3; o.push(C(ccx + Math.cos(ab) * rr * 0.78, ccy + Math.sin(ab) * rr * 0.78, 0.45, '#3f3f46')); }
+    o.push(C(x + w * 0.66, y + h * 0.62, h * 0.2, lg(0, y + h * 0.4, 0, y + h * 0.85, [[0, '#e5e7eb'], [1, '#71717a']]), '#52525b', 0.4));
+    o.push(C(x + w * 0.66, y + h * 0.62, h * 0.07, '#a1a1aa'));
+    o.push(C(x + w * 0.5, y + h * 0.2, 0.9, '#facc15', '#713f12', 0.3));
+    o.push(P(D(['M', x - 1, y + h * 0.45, 'L', x + w * 0.12, y + h * 0.42, 'L', x + w * 0.14, y + h * 0.72, 'L', x - 1, y + h * 0.75, 'Z']), '#27272a', '#0b0c0e', 0.3));
+    o.push(L(x + w * 0.2, y + h * 0.95, x + w * 0.42, y + h * 1.08, '#3f3f46', 0.9));
+    o.push(L(x + w * 0.38, y + h * 1.06, x + w * 0.46, y + h * 1.06, '#18181b', 1.6));
     return o;
   }
 
@@ -458,10 +472,19 @@
     o.push(L(x2, y2, x1 + 4, y1, '#1f2937', 6));
     o.push(L(x2 - 3, y2 - 0.6, x1 + 10, y1 - 0.4, lg(x1, y1 - 3, x1, y1 + 3, KROM.map(function (c, i) { return [i / 2, c]; })), 3.4));
     o.push(C(x1 + 2, y1, 2.6, '#0b0b0b', '#a1a1aa', 0.8));
+    /* P502: pelindung panas berlubang, cincin las, ujung krom berlapis */
+    var hx1 = x2 + (x1 - x2) * 0.25, hy1 = y2 + (y1 - y2) * 0.25, hx2 = x2 + (x1 - x2) * 0.72, hy2 = y2 + (y1 - y2) * 0.72;
+    o.push(P(D(['M', hx1, hy1 - 2.6, 'L', hx2, hy2 - 2.8, 'L', hx2 + 0.6, hy2 - 0.6, 'L', hx1 + 0.6, hy1 - 0.4, 'Z']), lg(0, Math.min(hy1, hy2) - 3, 0, Math.max(hy1, hy2), [[0, '#3f434a'], [1, '#111317']]), '#0b0c0e', 0.4));
+    for (var lb = 0; lb < 5; lb++) { var u = 0.15 + lb * 0.17; o.push(C(hx1 + (hx2 - hx1) * u, hy1 + (hy2 - hy1) * u - 1.5, 0.45, '#6b7280')); }
+    o.push(C(x2 - 1, y2 - 0.3, 1.6, 'none', '#a1a1aa', 0.6));
+    o.push(C(x1 + 2, y1, 1.6, '#1f2937', '#e5e7eb', 0.6));
+    o.push(C(x1 + 1.6, y1 - 0.4, 0.6, 'rgba(255,255,255,0.7)'));
     return o;
   }
 
+  var _panelCat = [];
   function tutupOps(sp, d, w, o) {
+    _panelCat.push(d);
     /* bodi cat + kilap atas + bayangan bawah (di-clip ke bentuk bodi) */
     o.push(P(d, cat(w), '#2a1d1b', 1.1));
     o.push({ k: 'g', clip: d, ops: [
@@ -907,14 +930,16 @@
     return o;
   }
 
+  var MOTOR_BARU = false;
   function rakitMotor(sp, w, rot) {
+    _panelCat = [];
     var B = sp.wb, F = sp.wf, Y = sp.wy, R = sp.wr, o = [], clips = [], fam = KELUARGA[sp.a] || 'sport';
     var ev = !!sp.ev, rimCol = sp.rimCol || '#a1a1aa', gelapBodi = geserHex(w, -70);
     var bulat = sp.a === 'retro' || sp.a === 'vespa' || sp.a === 'vespa946';
     var tanpaCvt = sp.a === 'vespa' || sp.a === 'vespa946';
 
-    if ((fam === 'step' || fam === 'maxi') && !bulat) return rakitMatik(sp, w, rot);
-    if (fam !== 'step' && fam !== 'maxi' && sp.a !== 'sport' && sp.a !== 'superbike') return rakitLaki(sp, w, rot); /* P500: sport & superbike kembali ke desain fairing lama */
+    if (MOTOR_BARU && (fam === 'step' || fam === 'maxi') && !bulat) return rakitMatik(sp, w, rot); /* P502: bentuk asli dipertahankan */
+    if (MOTOR_BARU && fam !== 'step' && fam !== 'maxi' && sp.a !== 'sport' && sp.a !== 'superbike') return rakitLaki(sp, w, rot); /* P500: sport & superbike kembali ke desain fairing lama */
     if (fam === 'step' || fam === 'maxi') {
       var mx = fam === 'maxi';
       /* shock belakang (di balik bodi) */
@@ -936,6 +961,11 @@
       }
       /* knalpot tidak tampak dari sisi kiri skutik, kecuali maxi sporty */
       if (mx && !ev) o = o.concat(knalpotOps({ exhaust: [B - 12, Y - 13, B + 10, Y - 6] }));
+      if (!ev && !tanpaCvt) {
+        for (var bc = 0; bc < 4; bc++) o.push(C(B + 6 + bc * 7, Y - 9.6 + bc * 0.3, 0.5, '#3f3f46'));
+        o.push(P(D(['M', B + 8, Y - 13, 'L', B + 24, Y - 13.5, 'L', B + 23, Y - 10.5, 'L', B + 9, Y - 10, 'Z']), '#1f2227', '#0b0c0e', 0.3));
+        o.push(L(B + 26, Y - 3, B + 30, Y + 2, '#27272a', 1.1));
+      }
       /* garpu depan */
       o.push(L(F, Y, F - 7, Y - 30, '#27272a', 4));
       o.push(L(F - 0.6, Y - 3, F - 6.4, Y - 27, lg(F - 8, 0, F + 2, 0, KROM.map(function (c, i) { return [i / 2, c]; })), 2.2));
@@ -975,9 +1005,14 @@
       o.push(L(F - 15, Y - 43, F - 23, Y - 45, '#18181b', 2.4));
       o.push(L(F - 18, Y - 43.5, F - 23, Y - 45, '#3f3f46', 1.2));
       o.push(P(sp.headCap ? sp.headCap : D(['M', F - 18, Y - 41, 'C', F - 16, Y - 47, F - 4, Y - 48, F - 1, Y - 43, 'L', F - 2, Y - 37, 'L', F - 16, Y - 37, 'Z']), cat(w), '#2a1d1b', 0.9));
-      o.push(L(F - 14, Y - 45, F - 17, Y - 53, '#9ca3af', 0.9));
-      o.push(C(F - 17.5, Y - 54.5, 3, lg(0, Y - 58, 0, Y - 51, [[0, '#ffffff'], [1, '#64748b']]), '#334155', 0.5));
-      o.push(C(F - 17.5, Y - 54.5, 1.9, 'rgba(148,163,184,0.6)'));
+      if (bulat) {
+        o.push(L(F - 14, Y - 45, F - 17, Y - 53, '#9ca3af', 0.9));
+        o.push(C(F - 17.5, Y - 54.5, 3, lg(0, Y - 58, 0, Y - 51, [[0, '#ffffff'], [1, '#64748b']]), '#334155', 0.5));
+        o.push(C(F - 17.5, Y - 54.5, 1.9, 'rgba(148,163,184,0.6)'));
+      } else {
+        o.push(L(F - 4, Y - 46, F - 1, Y - 52, '#27272a', 0.9));
+        o.push(P(D(['M', F - 4, Y - 52, 'C', F - 3, Y - 55, F + 4, Y - 55, F + 4, Y - 52, 'C', F + 3, Y - 50, F - 3, Y - 50, F - 4, Y - 52, 'Z']), '#111827', '#475569', 0.5));
+      }
       /* jok berjahit */
       var seat = sp.seat;
       if (seat) {
@@ -1081,7 +1116,43 @@
       else if (s.k === 'c') o.push(C(s.x, s.y, s.r, s.f, s.s, s.w));
       else if (s.k === 'r') o.push({ k: 'r', x: s.x, y: s.y, w: s.w, h: s.h, f: s.f, s: s.s, sw: s.sw });
     });
+    if (!MOTOR_BARU) o = o.concat(polesMotor(sp, w, fam, bulat));
     o._mudClips = clips;
+    return o;
+  }
+  /* P502: poles kualitas motor tanpa mengubah bentuk: lensa LED, lampu belakang LED, jok berjahit, plat nomor + hugger, kilau spion */
+  function polesMotor(sp, w, fam, bulat) {
+    var o = [], h = sp.head, t = sp.tail;
+    if (h && !sp.roundHead && sp.headStyle !== 'bulat') {
+      o.push(L(h[0] + 0.6, h[1] + h[3] * 0.35, h[0] + h[2] + 0.6, h[1] + h[3] * 0.1, '#ffffff', 0.8));
+      o.push(C(h[0] + h[2] * 0.7, h[1] + h[3] * 0.6, Math.max(0.8, h[3] * 0.22), rg(h[0] + h[2] * 0.7, h[1] + h[3] * 0.5, 1.4, [[0, '#ffffff'], [1, '#93c5fd']])));
+    }
+    if (sp.roundHead) { var rh = sp.roundHead; o.push(C(rh[0], rh[1], rh[2] + 1.2, 'none', 'rgba(255,255,255,0.7)', 0.5)); o.push(C(rh[0] - rh[2] * 0.35, rh[1] - rh[2] * 0.35, rh[2] * 0.25, 'rgba(255,255,255,0.9)')); }
+    if (t) {
+      o.push(L(t[0] - 1.5, t[1] + 1.2, t[0] + t[2], t[1] + 1, '#fee2e2', 0.7));
+      if (!bulat) {
+        var tx = t[0], ty = t[1];
+        o.push(P(D(['M', tx + 4, ty + 4, 'L', tx - 1, ty + 5.5, 'L', tx - 5, ty + 13, 'L', tx - 2.6, ty + 14, 'L', tx + 1, ty + 8, 'L', tx + 6, ty + 7, 'Z']), '#15171b'));
+        o.push(P(D(['M', tx - 9, ty + 9.5, 'L', tx - 2.5, ty + 10.5, 'L', tx - 3.4, ty + 16, 'L', tx - 10, ty + 15, 'Z']), '#0b0c0e', '#e5e7eb', 0.6));
+        o.push(L(tx - 8, ty + 12.6, tx - 4, ty + 13.2, 'rgba(229,231,235,0.7)', 0.5));
+        o.push(C(tx + 2, ty + 5.4, 1.1, '#f59e0b', '#7c2d12', 0.3));
+      }
+    }
+    /* les (garis pinggir) di setiap panel bercat */
+    var warnaLes = sp.livery || (sp.livery2) || 'rgba(255,255,255,0.55)';
+    _panelCat.forEach(function (d) { o.push({ k: 'g', clip: d, ops: [P(d, 'none', warnaLes, 1.3, 0.85), P(d, 'none', 'rgba(255,255,255,0.35)', 0.4)] }); });
+    /* jok: list pinggir, jahitan putus-putus, sambungan jok boncenger, tekstur */
+    if (sp.seat) {
+      var ns = angkaPath(sp.seat), sxs = [], sys = [];
+      for (var q = 0; q + 1 < ns.length; q += 2) { sxs.push(ns[q]); sys.push(ns[q + 1]); }
+      var a0 = Math.min.apply(null, sxs), a1 = Math.max.apply(null, sxs), yt = Math.min.apply(null, sys), yb2 = Math.max.apply(null, sys);
+      var jh = [P(sp.seat, 'none', 'rgba(255,255,255,0.22)', 0.9)];
+      for (var dj = 0; dj < 16; dj++) { var xx = a0 + 2 + dj * (a1 - a0 - 4) / 16; jh.push(L(xx, yt + 2.4 + (yb2 - yt) * 0.12, xx + (a1 - a0) / 40, yt + 2.4 + (yb2 - yt) * 0.12, 'rgba(255,255,255,0.45)', 0.35)); }
+      jh.push(L(a0 + (a1 - a0) * 0.45, yt, a0 + (a1 - a0) * 0.47, yb2, 'rgba(0,0,0,0.45)', 0.6));
+      for (var tk = 0; tk < 5; tk++) jh.push(L(a0 + (a1 - a0) * (0.55 + tk * 0.08), yt + 1.5, a0 + (a1 - a0) * (0.55 + tk * 0.08) - 1, yb2 - 1, 'rgba(255,255,255,0.06)', 0.8));
+      o.push({ k: 'g', clip: sp.seat, ops: jh });
+    }
+    if (sp.mirror && fam !== 'step' && fam !== 'maxi') o.push(L(sp.mirror[0] - 4, sp.mirror[1] - 0.8, sp.mirror[0] + 1, sp.mirror[1] - 1.6, 'rgba(148,163,184,0.85)', 0.6));
     return o;
   }
 

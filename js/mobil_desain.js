@@ -597,6 +597,84 @@
     o.push(P(D(['M', 1.5, 49, 'L', 5, 49, 'L', 5, 58, 'L', 1.5, 58, 'Z']), '#dc2626', '#450a0a', 0.5));
     return o;
   }
+  /* P502: POLES KUALITAS — bentuk bodi asli tidak diubah; hanya menambah kilap cat, pantulan, list kaca, spion, gagang krom, kilau lampu */
+  var POLES = true;
+  function detailPoles(sp, w) {
+    var OP = g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN._ops; if (!OP || sp.premium || !POLES) return null;
+    var P = OP.P, C = OP.C, L = OP.L, D = OP.D, lg = OP.lg, o = [];
+    var b = bboxD(sp.body), gk = bboxD(sp.glass), belt = gk.y1, wy = sp.wy, krom = !!sp.chromeWin;
+    /* kilap cat: sapuan atap, pantulan cakrawala di pintu, bayangan bawah lebih dalam, garis tepi atas terang */
+    o.push({ k: 'g', clip: sp.body, ops: [
+      P(D(['M', 0, b.y0 - 2, 'L', 200, b.y0 - 2, 'L', 200, b.y0 + 3.2, 'L', 0, b.y0 + 3.2, 'Z']), 'rgba(255,255,255,0.20)'),
+      P(D(['M', 0, belt + 9, 'L', 200, belt + 7.5, 'L', 200, belt + 11.5, 'L', 0, belt + 13, 'Z']), 'rgba(255,255,255,0.16)'),
+      P(D(['M', 0, belt + 13, 'L', 200, belt + 11.5, 'L', 200, belt + 13.5, 'L', 0, belt + 15, 'Z']), 'rgba(15,23,42,0.10)'),
+      P(D(['M', 0, wy - 5, 'L', 200, wy - 5, 'L', 200, 90, 'L', 0, 90, 'Z']), lg(0, wy - 5, 0, wy + 4, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0.28)']])),
+      P(D(['M', gk.x0 + gk.w * 0.62, 0, 'L', gk.x0 + gk.w * 0.7, 0, 'L', gk.x0 + gk.w * 0.46, 90, 'L', gk.x0 + gk.w * 0.38, 90, 'Z']), 'rgba(255,255,255,0.06)')
+    ] });
+    o.push(P(sp.body, 'none', 'rgba(255,255,255,0.18)', 0.5));
+    /* list kaca bawah (krom untuk mobil mewah, hitam glossy lainnya) */
+    o.push(L(gk.x0 + 2, belt + 0.8, gk.x1 - 3, belt + 0.8, krom ? '#e5e7eb' : 'rgba(15,23,42,0.85)', krom ? 1 : 0.9));
+    o.push(L(gk.x0 + 2, belt + 1.6, gk.x1 - 3, belt + 1.6, 'rgba(255,255,255,0.22)', 0.4));
+    /* spion bodi warna + sein */
+    if (sp.mirror) {
+      var mx = sp.mirror[0], my = sp.mirror[1];
+      o.push(P(D(['M', mx - 2, my + 3.4, 'L', mx + 0.5, my + 1, 'L', mx + 2.6, my + 3.6, 'Z']), '#111827'));
+      o.push(P(D(['M', mx - 4.6, my - 0.6, 'C', mx - 4.2, my - 3.8, mx + 4.6, my - 4, mx + 5.4, my - 0.8, 'C', mx + 5.4, my + 1.8, mx - 3, my + 2.2, mx - 4.6, my - 0.6, 'Z']), lg(0, my - 4, 0, my + 2, [[0, geserHex(w, 45)], [0.6, w], [1, geserHex(w, -45)]]), '#1f2937', 0.5));
+      o.push(L(mx - 3, my + 1, mx + 4.4, my + 0.6, '#f59e0b', 0.8));
+    }
+    /* gagang pintu krom */
+    (sp.handles || []).forEach(function (hd) {
+      o.push(P(D(['M', hd[0], hd[1] + 1, 'C', hd[0], hd[1] - 0.2, hd[0] + 6.5, hd[1] - 0.4, hd[0] + 6.5, hd[1] + 0.8, 'C', hd[0] + 6.5, hd[1] + 2, hd[0], hd[1] + 2.2, hd[0], hd[1] + 1, 'Z']), lg(0, hd[1], 0, hd[1] + 2, [[0, '#f8fafc'], [1, '#94a3b8']]), 'rgba(15,23,42,0.6)', 0.3));
+    });
+    /* kilau lensa lampu depan & belakang */
+    if (sp.head && sp.headStyle !== 'bulat' && !sp.roundHead) {
+      var h = sp.head, hx0 = h[0], hy0 = h[1], hw = h[2], hh = Math.max(3.6, h[3]);
+      o.push(P(D(['M', hx0, hy0 + hh * 0.35, 'C', hx0 + hw * 0.3, hy0 - 0.4, hx0 + hw * 0.75, hy0 - 0.6, hx0 + hw + 1, hy0 + 0.2, 'L', hx0 + hw + 1, hy0 + hh * 0.8, 'C', hx0 + hw * 0.6, hy0 + hh + 0.6, hx0 + hw * 0.25, hy0 + hh + 0.4, hx0, hy0 + hh * 0.35, 'Z']), lg(0, hy0, 0, hy0 + hh, [[0, '#334155'], [1, '#020617']]), '#0b0d10', 0.5));
+      o.push(L(hx0 + 1, hy0 + hh * 0.3, hx0 + hw + 0.4, hy0 + 0.6, '#e0f2fe', 1));
+      o.push(C(hx0 + hw - 2.4, hy0 + hh * 0.6, 1.25, OP.rg(hx0 + hw - 2.7, hy0 + hh * 0.5, 1.3, [[0, '#ffffff'], [1, '#93c5fd']])));
+      if (hw > 9) o.push(C(hx0 + hw - 6, hy0 + hh * 0.64, 1.1, OP.rg(hx0 + hw - 6.3, hy0 + hh * 0.55, 1.1, [[0, '#ffffff'], [1, '#93c5fd']])));
+    } else if (sp.head) {
+      var hb = sp.head; o.push(C(hb[0] + hb[2] - 2.6, hb[1] + hb[3] * 0.5, 1.1, 'rgba(255,255,255,0.9)'));
+    }
+    if (sp.tail) {
+      var t = sp.tail;
+      o.push(P(D(['M', t[0], t[1], 'L', t[0] + t[2], t[1], 'L', t[0] + t[2], t[1] + t[3], 'L', t[0], t[1] + t[3], 'Z']), lg(t[0], 0, t[0] + t[2], 0, [[0, '#7f1d1d'], [0.5, '#ef4444'], [1, '#fca5a5']]), '#450a0a', 0.4));
+      o.push(L(t[0] + 0.6, t[1] + t[3] * 0.35, t[0] + t[2] - 0.3, t[1] + t[3] * 0.35, '#fee2e2', 0.7));
+    }
+    if (!sp.bedLine && !sp.boxTruk) {
+      var y0 = sp.wy - 2.5, xa = sp.wb + sp.wr + 5, xb = sp.wf - sp.wr - 5;
+      if (xb - xa > 20) {
+        o.push({ k: 'g', clip: sp.body, ops: [
+          P(D(['M', xa, y0, 'L', xb, y0, 'L', xb, y0 + 6, 'L', xa, y0 + 6, 'Z']), lg(0, y0, 0, y0 + 6, [[0, 'rgba(15,23,42,0.55)'], [1, 'rgba(2,6,23,0.85)']])),
+          L(xa, y0 + 0.4, xb, y0 + 0.4, 'rgba(255,255,255,0.3)', 0.5),
+          L(xa + 4, sp.wy - 11, xb - 4, sp.wy - 12, 'rgba(255,255,255,0.3)', 0.6),
+          L(xa + 4, sp.wy - 10.2, xb - 4, sp.wy - 11.2, 'rgba(15,23,42,0.22)', 0.6)
+        ] });
+      }
+    }
+    /* P502: detail tambahan — tutup tangki, lampu samping, wiper, lubang kunci, ujung knalpot, reflektor, sil karet kaca */
+    o.push(P(sp.glass, 'none', 'rgba(2,6,23,0.9)', 0.6));
+    o.push(P(D(['M', sp.wb + sp.wr - 2, belt + 4.5, 'L', sp.wb + sp.wr + 4, belt + 4.5, 'L', sp.wb + sp.wr + 4, belt + 9.5, 'L', sp.wb + sp.wr - 2, belt + 9.5, 'Z']), 'none', 'rgba(15,23,42,0.2)', 0.4));
+    o.push(P(D(['M', sp.wf + sp.wr + 2.5, sp.wy - 13, 'L', sp.wf + sp.wr + 6, sp.wy - 13.4, 'L', sp.wf + sp.wr + 6, sp.wy - 11.6, 'L', sp.wf + sp.wr + 2.5, sp.wy - 11.3, 'Z']), '#f59e0b', '#7c2d12', 0.3));
+    if (sp.handles && sp.handles.length) { var hk = sp.handles[sp.handles.length - 1]; o.push(C(hk[0] + 8.5, hk[1] + 1, 0.55, '#94a3b8')); }
+    if (!sp.ev && !sp.boxTruk) { o.push(P(D(['M', b.x0 + 4, b.y1 - 2.6, 'L', b.x0 + 10, b.y1 - 2.8, 'L', b.x0 + 10, b.y1 - 0.6, 'L', b.x0 + 4, b.y1 - 0.4, 'Z']), lg(0, b.y1 - 3, 0, b.y1, [[0, '#f4f4f5'], [1, '#52525b']]), '#27272a', 0.4)); }
+    o.push(L(b.x0 + 1.2, b.y1 - 8, b.x0 + 1.2, b.y1 - 5, '#dc2626', 1.1));
+    if (sp.head && !sp.boxTruk) { var hf = sp.head; o.push(C(hf[0] + hf[2] - 3, Math.min(sp.wy - 4, hf[1] + hf[3] + 9), 1.3, '#f8fafc', '#334155', 0.4)); }
+    return o;
+  }
+  function detailBan(sp) {
+    var OP = g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN._ops; if (!OP || !POLES) return null;
+    var o = [];
+    [sp.wb, sp.wf].forEach(function (wx) {
+      var r = sp.wr, y = sp.wy;
+      o.push(OP.C(wx, y, r * 0.9, 'none', 'rgba(255,255,255,0.08)', r * 0.12));
+      o.push(OP.P(OP.D(['M', wx - r * 0.86, y - r * 0.3, 'C', wx - r * 0.7, y - r * 0.82, wx - r * 0.1, y - r * 0.98, wx + r * 0.35, y - r * 0.9]), 'none', 'rgba(255,255,255,0.22)', 0.7));
+      o.push(OP.C(wx, y, r * 0.71, 'none', 'rgba(255,255,255,0.45)', 0.4));
+      for (var lu = 0; lu < 5; lu++) { var al = lu * Math.PI * 0.4 - Math.PI / 2; o.push(OP.C(wx + Math.cos(al) * r * 0.13, y + Math.sin(al) * r * 0.13, Math.max(0.35, r * 0.03), '#d4d4d8', '#3f3f46', 0.2)); }
+      [0.2, 1.3, 2.4, 3.6, 4.8].forEach(function (aa) { o.push(OP.P(OP.D(['M', wx + Math.cos(aa) * r * 0.86, y + Math.sin(aa) * r * 0.86, 'C', wx + Math.cos(aa + 0.15) * r * 0.86, y + Math.sin(aa + 0.15) * r * 0.86, wx + Math.cos(aa + 0.3) * r * 0.86, y + Math.sin(aa + 0.3) * r * 0.86, wx + Math.cos(aa + 0.45) * r * 0.86, y + Math.sin(aa + 0.45) * r * 0.86]), 'none', 'rgba(255,255,255,0.18)', 0.5)); });
+    });
+    return o;
+  }
   /* lapisan di belakang bodi: rongga spakbor gelap */
   function detailBawahMobil(sp) {
     var OP = g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN._ops; if (!OP || !sp.premium) return null;
@@ -907,6 +985,43 @@
   SPEK.hino_wgs = { a: 'hino_box', w: '#f8fafc', headStyle: 'tegak', tailStyle: 'vert', boxLabel: 'SAYAP MAS · WINGS', boxStrip: '#2563eb' };
   SPEK.hino_lc = SPEK.hino_gg;
 
+  /* P502: haluskan sudut tajam (pertemuan dua garis lurus) pada bentuk asli — siluet tetap, hanya sudut lebih halus & modern */
+  function haluskanPath(d, rad) {
+    var tok = String(d).match(/[MLCZ]|-?\d*\.?\d+/g); if (!tok) return d;
+    var seg = [], i = 0, cmd = 'M', cur = null, start = null;
+    while (i < tok.length) {
+      var t = tok[i];
+      if (/^[MLCZ]$/.test(t)) { cmd = t; i++; if (t === 'Z') seg.push({ c: 'Z' }); continue; }
+      if (cmd === 'M') { cur = [+tok[i], +tok[i + 1]]; start = cur; seg.push({ c: 'M', p: cur }); i += 2; cmd = 'L'; }
+      else if (cmd === 'L') { cur = [+tok[i], +tok[i + 1]]; seg.push({ c: 'L', p: cur }); i += 2; }
+      else if (cmd === 'C') { var c1 = [+tok[i], +tok[i + 1]], c2 = [+tok[i + 2], +tok[i + 3]]; cur = [+tok[i + 4], +tok[i + 5]]; seg.push({ c: 'C', c1: c1, c2: c2, p: cur }); i += 6; }
+      else i++;
+    }
+    var out = [], prev = null;
+    function f(v) { return Math.round(v * 10) / 10; }
+    for (var k = 0; k < seg.length; k++) {
+      var s = seg[k], nx = seg[k + 1];
+      if (s.c === 'M') { out.push('M ' + f(s.p[0]) + ',' + f(s.p[1])); prev = s.p; continue; }
+      if (s.c === 'Z') { out.push('Z'); continue; }
+      if (s.c === 'C') { out.push('C ' + f(s.c1[0]) + ',' + f(s.c1[1]) + ' ' + f(s.c2[0]) + ',' + f(s.c2[1]) + ' ' + f(s.p[0]) + ',' + f(s.p[1])); prev = s.p; continue; }
+      if (s.c === 'L' && nx && nx.c === 'L') {
+        var a = prev, b = s.p, c = nx.p;
+        var l1 = Math.hypot(b[0] - a[0], b[1] - a[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]);
+        var u1 = [(b[0] - a[0]) / (l1 || 1), (b[1] - a[1]) / (l1 || 1)], u2 = [(c[0] - b[0]) / (l2 || 1), (c[1] - b[1]) / (l2 || 1)];
+        var dot = u1[0] * u2[0] + u1[1] * u2[1];
+        if (dot < 0.97 && l1 > 2 && l2 > 2) {
+          var r = Math.min(rad, l1 * 0.45, l2 * 0.45);
+          var p1 = [b[0] - u1[0] * r, b[1] - u1[1] * r], p2 = [b[0] + u2[0] * r, b[1] + u2[1] * r];
+          out.push('L ' + f(p1[0]) + ',' + f(p1[1]));
+          out.push('C ' + f(p1[0] + u1[0] * r * 0.55) + ',' + f(p1[1] + u1[1] * r * 0.55) + ' ' + f(p2[0] - u2[0] * r * 0.55) + ',' + f(p2[1] - u2[1] * r * 0.55) + ' ' + f(p2[0]) + ',' + f(p2[1]));
+          prev = b; continue;
+        }
+      }
+      out.push('L ' + f(s.p[0]) + ',' + f(s.p[1])); prev = s.p;
+    }
+    return out.join(' ');
+  }
+  var _halus = {};
   function ambilSpek(id, bentuk) {
     var bid = String(id || '').replace(/-bekas$/, '');
     var s = SPEK[bid];
@@ -919,6 +1034,11 @@
     Object.keys(base).forEach(function (k) { out[k] = base[k]; });
     Object.keys(s).forEach(function (k) { if (s[k] !== undefined) out[k] = s[k]; });
     out.bid = bid;
+    if (POLES && !out.premium && out.body) {
+      var kH = out.a + '|' + bid;
+      if (!_halus[kH]) _halus[kH] = { b: haluskanPath(out.body, out.boxTruk ? 2 : 4), g: out.glass ? haluskanPath(out.glass, 2.2) : out.glass };
+      out.body = _halus[kH].b; out.glass = _halus[kH].g;
+    }
     if (out.premium) { out.headStyle = 'premium'; out.tailStyle = 'premium'; if (out.roofRail) { out._rail = true; delete out.roofRail; } delete out.drlBar; delete out.cPillarAccent; }
     return out;
   }
@@ -1145,21 +1265,22 @@
     if (sp.step) h += '<rect x="' + sp.step[0] + '" y="' + sp.step[1] + '" width="' + sp.step[2] + '" height="' + sp.step[3] + '" rx="1.2" fill="#18181b"/>';
     if (sp.exhaust) h += '<rect x="' + sp.exhaust[0] + '" y="' + sp.exhaust[1] + '" width="' + sp.exhaust[2] + '" height="' + sp.exhaust[3] + '" rx="1.2" fill="#e2e8f0" stroke="#475569" stroke-width="0.6"/>';
     if (sp.bumperF) h += '<rect x="' + sp.bumperF[0] + '" y="' + sp.bumperF[1] + '" width="' + sp.bumperF[2] + '" height="' + sp.bumperF[3] + '" rx="2" fill="#1e293b"/>';
-    if (sp.mirror && !sp.premium) h += '<ellipse cx="' + sp.mirror[0] + '" cy="' + sp.mirror[1] + '" rx="4.2" ry="2.6" fill="' + wLo + '" stroke="#0f172a" stroke-width="0.7"/>';
-    if (sp.handles && !sp.premium) sp.handles.forEach(function (hd) {
+    if (sp.mirror && !sp.premium && !POLES) h += '<ellipse cx="' + sp.mirror[0] + '" cy="' + sp.mirror[1] + '" rx="4.2" ry="2.6" fill="' + wLo + '" stroke="#0f172a" stroke-width="0.7"/>';
+    if (sp.handles && !sp.premium && !POLES) sp.handles.forEach(function (hd) {
       h += '<rect x="' + hd[0] + '" y="' + hd[1] + '" width="6.5" height="2" rx="1" fill="' + (sp.chromeWin ? '#e2e8f0' : '#1e293b') + '"/>';
     });
     if (sp.drlBar) h += '<rect x="' + sp.drlBar[0] + '" y="' + sp.drlBar[1] + '" width="' + sp.drlBar[2] + '" height="' + sp.drlBar[3] + '" rx="1.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.6"/>';
     if (sp.head && !sp.headStyle) h += '<rect x="' + sp.head[0] + '" y="' + sp.head[1] + '" width="' + sp.head[2] + '" height="' + sp.head[3] + '" rx="2" fill="#e0f2fe" stroke="#64748b" stroke-width="0.6"/>';
     if (sp.tail && !sp.tailStyle) h += '<rect x="' + sp.tail[0] + '" y="' + sp.tail[1] + '" width="' + sp.tail[2] + '" height="' + sp.tail[3] + '" rx="1.6" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.6"/>';
     h += lukisCiriSvg(ciriLampu(sp));
-    var dtS = detailMobil(sp, w); if (dtS) h += g.KK_MOTOR_DESAIN._ops.lukisSvg(dtS, uid + 'p');
+    var dtS = detailMobil(sp, w) || detailPoles(sp, w); if (dtS) h += g.KK_MOTOR_DESAIN._ops.lukisSvg(dtS, uid + 'p');
     if (sp.cladding) h += '<clipPath id="' + uid + '_k"><path d="' + sp.body + '"/></clipPath><rect x="0" y="' + (sp.wy - 8) + '" width="200" height="16" fill="rgba(39,39,42,0.92)" clip-path="url(#' + uid + '_k)"/>';
     h += '<clipPath id="' + uid + '_a"><path d="' + sp.body + '"/></clipPath><g clip-path="url(#' + uid + '_a)">' +
       '<circle cx="' + sp.wb + '" cy="' + sp.wy + '" r="' + (sp.wr + 3.4) + '" fill="#241714"/><circle cx="' + sp.wf + '" cy="' + sp.wy + '" r="' + (sp.wr + 3.4) + '" fill="#241714"/></g>';
     if (sp.flare) h += '<path d="M ' + (sp.wb - sp.wr - 5) + ',' + sp.wy + ' A ' + (sp.wr + 5) + ',' + (sp.wr + 5) + ' 0 0 1 ' + (sp.wb + sp.wr + 5) + ',' + sp.wy + '" fill="none" stroke="#27272a" stroke-width="3" stroke-linecap="round"/><path d="M ' + (sp.wf - sp.wr - 5) + ',' + sp.wy + ' A ' + (sp.wr + 5) + ',' + (sp.wr + 5) + ' 0 0 1 ' + (sp.wf + sp.wr + 5) + ',' + sp.wy + '" fill="none" stroke="#27272a" stroke-width="3" stroke-linecap="round"/>';
     h += svgRoda(sp.wb, sp.wy, sp.wr, sp.rim, sp.caliper);
     h += svgRoda(sp.wf, sp.wy, sp.wr, sp.rim, sp.caliper);
+    var dbr = detailBan(sp); if (dbr) h += g.KK_MOTOR_DESAIN._ops.lukisSvg(dbr, uid + 'r');
     h += '</svg>';
     return h;
   }
@@ -1545,14 +1666,14 @@
     if (sp.step) { cx.fillStyle = '#18181b'; cx.fillRect(sp.step[0], sp.step[1], sp.step[2], sp.step[3]); }
     if (sp.exhaust) { cx.fillStyle = '#e2e8f0'; cx.fillRect(sp.exhaust[0], sp.exhaust[1], sp.exhaust[2], sp.exhaust[3]); }
     if (sp.bumperF) { cx.fillStyle = '#1e293b'; cx.fillRect(sp.bumperF[0], sp.bumperF[1], sp.bumperF[2], sp.bumperF[3]); }
-    if (sp.mirror && !sp.premium) { cx.fillStyle = geserHex(w, -48); cx.beginPath(); cx.ellipse(sp.mirror[0], sp.mirror[1], 4.2, 2.6, 0, 0, Math.PI * 2); cx.fill(); }
-    if (sp.handles && !sp.premium) { cx.fillStyle = sp.chromeWin ? '#e2e8f0' : '#1e293b'; sp.handles.forEach(function (hd) { cx.fillRect(hd[0], hd[1], 6.5, 2); }); }
+    if (sp.mirror && !sp.premium && !POLES) { cx.fillStyle = geserHex(w, -48); cx.beginPath(); cx.ellipse(sp.mirror[0], sp.mirror[1], 4.2, 2.6, 0, 0, Math.PI * 2); cx.fill(); }
+    if (sp.handles && !sp.premium && !POLES) { cx.fillStyle = sp.chromeWin ? '#e2e8f0' : '#1e293b'; sp.handles.forEach(function (hd) { cx.fillRect(hd[0], hd[1], 6.5, 2); }); }
 
     if (sp.drlBar) { cx.fillStyle = '#e0f2fe'; cx.fillRect(sp.drlBar[0], sp.drlBar[1], sp.drlBar[2], sp.drlBar[3]); }
     if (sp.head && !(sp.headStyle)) { cx.fillStyle = '#e0f2fe'; cx.fillRect(sp.head[0], sp.head[1], sp.head[2], sp.head[3]); }
     if (sp.tail && !sp.tailStyle) { cx.fillStyle = opt.mangkal ? '#ef4444' : '#dc2626'; cx.fillRect(sp.tail[0], sp.tail[1], sp.tail[2], sp.tail[3]); }
     lukisCiriCanvas(cx, ciriLampu(sp));
-    var dtC = detailMobil(sp, w); if (dtC) g.KK_MOTOR_DESAIN._ops.lukisCanvas(cx, dtC);
+    var dtC = detailMobil(sp, w) || detailPoles(sp, w); if (dtC) g.KK_MOTOR_DESAIN._ops.lukisCanvas(cx, dtC);
 
     /* Lampu hazard kuning berkedip pelan saat mangkal menunggu penumpang */
     if (opt.mangkal && Math.floor((new Date().getTime()) / 550) % 2 === 0) {
@@ -1572,6 +1693,7 @@
     if (sp.flare) { cx.strokeStyle = '#27272a'; cx.lineWidth = 3; cx.lineCap = 'round'; [sp.wb, sp.wf].forEach(function (wx) { cx.beginPath(); cx.arc(wx, sp.wy, sp.wr + 5, Math.PI * 1.04, Math.PI * 1.96); cx.stroke(); }); }
     gambarRodaCanvas(cx, sp.wb, sp.wy, sp.wr, pt, sp.rim, sp.caliper);
     gambarRodaCanvas(cx, sp.wf, sp.wy, sp.wr, pt, sp.rim, sp.caliper);
+    var dbrC = detailBan(sp); if (dbrC) g.KK_MOTOR_DESAIN._ops.lukisCanvas(cx, dbrC);
 
     /* P255 (Poin 3): Lumpur, cipratan hujan & debu 100% presisi mengikuti kontur bodi, spakbor, bak truk, kaca & roda berputar! */
     lukisLumpurMobilCanvas(cx, sp, pt, gerak, opt);
