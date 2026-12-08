@@ -422,6 +422,7 @@
     if (!cukup(S, km)) return { ok: false, alasan: m && m.bbm === 'listrik' ? 'Daya baterai mobil listrik tidak cukup. Cas dulu di SPKLU.' : 'Bensin mobil tidak cukup. Isi dulu di aplikasi Kendaraan.' };
     var menit = Math.round(km / kmhGigi(S, km) * 60) + 5 * (stop || 1), kabar = [];
     m.isi = Math.max(0, m.isi - km / Math.max(1, m.kml || 12) * gigi(S).boros / Math.max(1, m.tangki || 40)); m.km += km;
+    if (g.KK_TANKI && g.KK_TANKI.ausServisBbm) g.KK_TANKI.ausServisBbm(m, km);
     if (Math.random() < 0.0008 + (m.ngelitik ? 0.008 : 0) + (telatServis(S) + telatBan(S) * 0.4) / 2500 * 0.01) {
       var bengkel = 300000 + Math.floor(Math.random() * 4) * 100000; menit += 90;
       var dibayarB = (g.KK_TRAVEL && g.KK_TRAVEL.bayarKasTravel) ? g.KK_TRAVEL.bayarKasTravel(S, bengkel, 'Derek dan bengkel ' + m.nama, S.hari, true) : bayarRawat(S, bengkel, 'Derek dan bengkel ' + m.nama);

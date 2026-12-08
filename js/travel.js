@@ -774,7 +774,7 @@
     if (!m) { T.status = 'tunggu'; T.trip = null; return ['Mobil tidak ada, perjalanan dibatalkan.']; }
     var r = tr.ruas[tr.idx], kdR = R.infoKondisi ? R.infoKondisi(r) : { boros: 1, risikoBan: 1 }, v = kecepatan(S), gi = gigiObj(v.gigi, S), km = Math.min(v.kmh * dMenit / 60, r.km - tr.kmRuas);
     var kmlL = Math.max(1, m.kml || 12), tangkiL = Math.max(1, m.tangki || 40);
-    var liter = km / kmlL * gi.boros * (kdR.boros || 1) * (m.ngelitik ? 1.08 : 1);
+    var liter = km / kmlL * gi.boros * (kdR.boros || 1);
     var evM = m.bbm === 'listrik';
     /* P244: beli BBM otomatis saat Travel dimatikan sepenuhnya — pemain isi manual di Rest Area / SPBU */
     if (m.isi * tangkiL < liter + 0.2) {
@@ -782,7 +782,9 @@
       m.isi = Math.min(1, m.isi + 8 / tangkiL); tambahKejadian(T, (evM ? 'Baterai habis di jalan. Derek ' : 'Bensin habis di jalan. Derek ') + rp(bayarDerek) + '.', bayarDerek, 90, 0.7);
       kabar.push((evM ? 'Baterai mobil listrik habis di jalan. Derek dan cas darurat ' : 'Bensin habis di jalan. Derek dan beli bensin darurat ') + rp(bayarDerek) + ', telat sekitar 1,5 jam.'); return kabar;
     }
-    m.isi = Math.max(0, m.isi - liter / tangkiL); tr.bensinTerpakai = (tr.bensinTerpakai || 0) + liter; m.km += km; tr.kmRuas += km; tr.kmSelesai += km; tr.menitGerak += dMenit; tr.gigiMenit[v.gigi] += dMenit;
+    m.isi = Math.max(0, m.isi - liter / tangkiL); tr.bensinTerpakai = (tr.bensinTerpakai || 0) + liter; m.km += km;
+    if (g.KK_TANKI && g.KK_TANKI.ausServisBbm) g.KK_TANKI.ausServisBbm(m, km);
+    tr.kmRuas += km; tr.kmSelesai += km; tr.menitGerak += dMenit; tr.gigiMenit[v.gigi] += dMenit;
     var jamFrac = dMenit / 60, r2 = Math.random();
     var ngebutBatas = v.gigi === 5 && v.kmh > 135;
     if (ngebutBatas && r2 < 0.008 * jamFrac) {

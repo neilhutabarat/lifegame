@@ -59,14 +59,47 @@
     var antre = lk ? 60 + Math.floor(Math.random() * 61) : 1 + Math.floor(Math.random() * 4); /* langka: antrean mengular 1-2 km, 1-2 jam */
     return 1 + antre + Math.ceil((liter || 0) / 12); /* 12 L/mnt = 1 L tiap 5 detik */
   }
-  function faktorJenis(jenis) { return FAKTOR[jenis] || 1; }
+  function faktorKonsumsi(vehBbm, jenis) {
+    if (!jenis || SOLAR.indexOf(vehBbm) >= 0 || vehBbm === 'listrik') return 1;
+    var anj = RON_T[vehBbm] ? vehBbm : 'pertalite';
+    if (anj === 'pertalite') {
+      if (jenis === 'pertamax') return 1 / 0.90; /* hemat 10% konsumsi BBM */
+      if (jenis === 'turbo') return 1 / 0.80;    /* hemat 20% konsumsi BBM */
+      return 1;
+    }
+    if (anj === 'pertamax') {
+      if (jenis === 'turbo') return 1 / 0.85;    /* hemat 15% konsumsi BBM */
+      return 1; /* pertamax normal; pertalite normal tapi servis 35% lebih cepat */
+    }
+    return 1; /* wajib turbo: konsumsi normal; di bawahnya servis 35% lebih cepat */
+  }
+  function infoEfekBbm(vehBbm, jenis) {
+    if (!jenis || vehBbm === 'listrik' || SOLAR.indexOf(vehBbm) >= 0) return '';
+    var anj = RON_T[vehBbm] ? vehBbm : 'pertalite';
+    if (RON_T[jenis] && RON_T[jenis] < RON_T[anj]) return '⚠️ Servis 35% lebih cepat';
+    if (anj === 'pertalite') {
+      if (jenis === 'pertamax') return 'Hemat BBM 10%';
+      if (jenis === 'turbo') return 'Hemat BBM 20%';
+    } else if (anj === 'pertamax' && jenis === 'turbo') {
+      return 'Hemat BBM 15%';
+    }
+    return 'Konsumsi normal';
+  }
+  function ausServisBbm(m, km) {
+    if (!m || !m.ngelitik || !(km > 0)) return;
+    m.kmServis = (m.kmServis || 0) - km * 0.35;
+  }
 
-  /* kmlDasar disimpan sekali; konsumsi (kml) mengikuti jenis BBM yang terakhir diisi */
+  /* kmlDasar disimpan sekali; konsumsi (kml) mengikuti jenis BBM terhadap anjuran kendaraan */
   function catatKml(m, jenis) {
     if (!m || !m.kml) return;
     if (!m.kmlDasar) m.kmlDasar = m.kml;
-    m.kml = Math.round(m.kmlDasar * faktorJenis(jenis) * 10) / 10;
+    var f = faktorKonsumsi(m.bbm || 'pertalite', jenis);
+    m.kml = Math.round(m.kmlDasar * f * 100) / 100;
     m.bbmJenisAktif = jenis;
+    if (SOLAR.indexOf(m.bbm) < 0 && m.bbm !== 'listrik' && RON_T[jenis] && RON_T[m.bbm]) {
+      m.ngelitik = RON_T[jenis] < RON_T[m.bbm];
+    }
   }
 
 
@@ -181,6 +214,7 @@
     KAP: KAP, harga: harga, batas: batas, daftar: daftar, cari: cari,
     warungHarga: warungHarga, hargaJualWarung: hargaJualWarung, minPengecer: minPengecer,
     kuotaSpbu: kuotaSpbu, antreMenit: antreMenit, catatKml: catatKml, langka: langka, stokJenis: stokJenis,
+    faktorKonsumsi: faktorKonsumsi, infoEfekBbm: infoEfekBbm, ausServisBbm: ausServisBbm,
     kompatibel: kompatibel, JENIS_TANKI: JENIS_TANKI, SOLAR: SOLAR,
     beli: beli, upgrade: upgrade, isiAgen: isiAgen, isiKendaraan: isiKendaraan,
     jualWarung: jualWarung, jualPengecer: jualPengecer, belWarung: belWarung

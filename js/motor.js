@@ -390,6 +390,7 @@
       if (biayaOli2t > 0 && bayarTunaiMotor(S, biayaOli2t, 'Oli samping 2-tak ' + m.nama)) S.hariIni.bensin = (S.hariIni.bensin || 0) + biayaOli2t;
     }
     m.km += km;
+    if (g.KK_TANKI && g.KK_TANKI.ausServisBbm) g.KK_TANKI.ausServisBbm(m, km);
     if (Math.random() < peluangMogok(S) * Math.min(4, km / 20)) {
       var bengkel = 50000 + Math.floor(Math.random() * 3) * 50000;
       menit += 60; S.hariIni.bengkel = (S.hariIni.bengkel || 0) + bengkel; bayarTunaiMotor(S, bengkel, 'Bengkel motor mogok ' + m.nama);
