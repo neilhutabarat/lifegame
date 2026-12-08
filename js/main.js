@@ -11029,7 +11029,7 @@
       var rc = T.tujuan ? TRAVEL.rencana(S, T.tujuan) : null, chips = '';
       var jAltAda = (T.tujuan && T.di !== T.tujuan && RUTE.semuaJalur) ? (RUTE.semuaJalur(T.di, T.tujuan, 3).length >= 2) : false;
       if (travelMini) {
-        html = '<div class="ojek-kartu travel kecil"><b>Pool ' + esc(RUTE.nama(T.di)) + ' · ' + T.antri.length + '/' + f.kursi + ' pnp' + (rc ? ' → ' + esc(rc.nama) : '') + '</b><div class="ojek-tombol">' + tombolHiburanRingkas() + '<button type="button" class="aksi" data-trv="berangkat"' + (rc ? '' : ' disabled') + '>Berangkat</button>' + tMini + '</div></div>';
+        html = '<div class="ojek-kartu travel kecil trv-mini"><b>Pool ' + esc(RUTE.nama(T.di)) + ' · ' + T.antri.length + '/' + f.kursi + ' pnp' + (rc ? ' → ' + esc(rc.nama) : '') + '</b><div class="ojek-tombol">' + tombolHiburanRingkas() + '<button type="button" class="aksi" data-trv="berangkat"' + (rc ? '' : ' disabled') + '>Berangkat</button>' + tMini + '</div></div>';
       } else {
         T.antri.forEach(function (p) { chips += '<span class="chip-pnp ' + p.tipe + '">' + ikonTipe(p.tipe) + ' ' + esc(p.nama.split(' ')[0]) + '</span>'; });
         for (var i = T.antri.length; i < f.kursi; i++) chips += '<span class="chip-pnp kosong">○</span>';
@@ -11275,7 +11275,7 @@
         if (rc.laut) infoExtra.push('Feri ' + rupiahPendek(rc.laut));
         return '<div class="kartu-item" style="padding:7px 9px;gap:4px"><div><div class="ki-top" style="gap:4px;margin-bottom:2px"><span class="ki-tag">' + rc.km.toLocaleString('id-ID') + ' km · ' + jamTeks(rc.jam) + '</span>' + (jmlAlt >= 2 ? '<span class="ki-tag promo">' + jmlAlt + ' Jalur</span>' : (rc.laut ? '<span class="ki-tag">⛴️</span>' : '')) + '</div>' +
           '<b style="font-size:12.5px;line-height:1.2">' + esc(k.nama) + '</b><small style="font-size:10.5px;line-height:1.25">' + esc(infoExtra.join(' · ')) + '</small></div>' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px"><b style="font-size:12px;color:#0f766e">' + rupiahPendek(rc.tarif) + '/org</b><div style="display:flex;gap:4px">' + (adaDesaK ? '<button type="button" class="chip-tombol" style="padding:3px 7px;font-size:11px" data-trv="pilihDesa:' + x.id + '">📍</button>' : '') + '<button type="button" class="chip-tombol pilih" style="padding:3px 9px;font-size:11px" data-trv="tujuan:' + x.id + '">Pilih</button></div></div></div>';
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px;flex-wrap:wrap"><b style="font-size:12px;color:#0f766e;white-space:nowrap">' + rupiahPendek(rc.tarif) + '/org</b><div style="display:flex;gap:4px;flex:0 0 auto">' + (adaDesaK ? '<button type="button" class="chip-tombol" style="padding:3px 7px;font-size:11px" data-trv="pilihDesa:' + x.id + '">📍</button>' : '') + '<button type="button" class="chip-tombol pilih" style="padding:3px 9px;font-size:11px" data-trv="tujuan:' + x.id + '">Pilih</button></div></div></div>';
       }).join('') + '</div>');
   }
   function bukaPilihDesaTravel(kabId, kecId) {

@@ -306,3 +306,21 @@
   #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil .ojek-tombol.trv-bawah .aksi { grid-column: 1 / -1; padding: 8px 6px; font-size: 13px; }
   #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil .ojek-tombol.trv-bawah .chip-tombol { padding: 6px 4px; }
 }
+
+/* P513: tombol di dalam jendela Travel tidak pernah pecah vertikal; mode panel ringkas rapi */
+#app#app .lembar-isi .chip-tombol[data-trv], #app#app .lembar-isi .chip-tombol.pilih, #app#app .lembar-isi .aksi[data-trv] { white-space: nowrap !important; flex: 0 0 auto; writing-mode: horizontal-tb; min-width: 0; }
+@media (orientation: landscape) {
+  #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil.trv-mini { grid-template-columns: minmax(0, 1fr) auto !important; align-items: center !important; }
+  #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil.trv-mini > b { grid-column: 1; grid-row: 1; }
+  #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil.trv-mini .ojek-tombol { grid-column: 2 !important; grid-row: 1 !important; display: flex !important; gap: 5px; width: auto; }
+  #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil.trv-mini .ojek-tombol .chip-tombol, #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil.trv-mini .ojek-tombol .aksi { flex: 0 0 auto; width: auto; padding: 7px 14px; font-size: 12.5px; white-space: nowrap; }
+}
+
+/* P513: HUD perjalanan Travel — kartu selebar panel, tanpa bingkai ganda; tag rute tidak terpotong */
+@media (orientation: landscape) {
+  #app.mode-landscape #bawah #travel-panel:has(> .ojek-bare) { background: transparent !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; padding: 0 !important; }
+  #app.mode-landscape #bawah #travel-panel > .ojek-bare { display: block !important; width: 100% !important; padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+  #app.mode-landscape #bawah #travel-panel .trip-hud { width: 100% !important; max-width: none !important; box-sizing: border-box; }
+  #app.mode-landscape .lembar-isi .ki-top { flex-wrap: wrap !important; justify-content: flex-start !important; gap: 4px 6px !important; }
+  #app.mode-landscape .lembar-isi .ki-top .ki-tag { max-width: none !important; overflow: visible !important; text-overflow: clip !important; white-space: nowrap !important; }
+}
