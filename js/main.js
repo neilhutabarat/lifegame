@@ -1460,12 +1460,39 @@
       return '<div class="atur-baris"><div>' + info + '</div><div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">' + btns + '</div></div>';
     }).join('');
   }
+  function renderTransferSaveUI() {
+    return '<div style="margin-top:10px;padding:10px 12px;border:1px solid rgba(15,29,36,.12);border-radius:12px;background:rgba(15,29,36,.03)">' +
+      '<div style="font-weight:800;font-size:13px;margin-bottom:3px">📲 Pindah Save HP ↔ PC (Backup & Restore)</div>' +
+      '<p class="catatan" style="margin:0 0 8px">Ekspor save dari HP (file <b>.json</b> atau <b>Kode Save</b>), kirim ke PC, lalu Impor di sini.</p>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px">' +
+      '<button type="button" class="chip-tombol pilih" data-ekspor-file="1">⬇️ Download .json</button>' +
+      '<button type="button" class="chip-tombol" data-ekspor-kode="1">📋 Salin Kode Save</button>' +
+      '<label class="chip-tombol" style="cursor:pointer;display:inline-flex;align-items:center">📂 Pilih File .json<input type="file" id="in-impor-file" accept=".json,application/json,text/plain" style="display:none"></label>' +
+      '</div>' +
+      '<div style="margin-top:8px;display:flex;gap:6px;align-items:center">' +
+      '<input type="text" id="in-impor-kode" class="input-teks" placeholder="Tempel Kode Save (KK1:...) atau JSON di sini" style="flex:1;min-width:0;font-size:12px">' +
+      '<button type="button" class="chip-tombol pilih" data-impor-kode="1">📥 Muat</button>' +
+      '</div></div>';
+  }
+  function prosesImporSave(teks) {
+    var res = SIMPAN.imporPaket ? SIMPAN.imporPaket(teks) : null;
+    if (!res || !res.ok) { toast((res && res.pesan) || 'Gagal mengimpor save.', 3000); return; }
+    if (res.data) {
+      tutupLembar();
+      lanjut(res.data);
+      toast('📥 Save berhasil dimuat' + (res.jmlSlot ? ' (+' + res.jmlSlot + ' slot)' : '') + '!', 3000);
+    } else {
+      if (lembar === 'loadsave') bukaLoadSave(); else if (lembar === 'savepopup') bukaSavePopup();
+      toast('📥 ' + res.jmlSlot + ' slot save berhasil diimpor!', 3000);
+    }
+  }
   function bukaLoadSave() {
     var slots = SIMPAN.daftarSlot ? SIMPAN.daftarSlot() : [];
     var terisi = slots.filter(function (x) { return !!x.meta; }).length;
     bukaLembar('loadsave',
       kepala('Load Save Game', terisi + ' / ' + (SIMPAN.MAKS_SLOT || 5) + ' slot terisi') +
       renderDaftarSlot('portal') +
+      renderTransferSaveUI() +
       '<p class="catatan">Untuk menyimpan ke salah satu dari 5 slot, buka menu <b>Atur</b> di dalam permainan lalu tekan tombol <b>Save</b>.</p>');
   }
   function bukaSavePopup() {
@@ -1474,7 +1501,8 @@
     bukaLembar('savepopup',
       kepala('💾 Simpan & Muat Game', terisi + ' / ' + (SIMPAN.MAKS_SLOT || 5) + ' slot terisi') +
       '<div style="margin-bottom:8px"><button type="button" class="chip-tombol" data-aksi="kembaliAtur:1">‹ Kembali ke Pengaturan</button></div>' +
-      renderDaftarSlot('atur'));
+      renderDaftarSlot('atur') +
+      renderTransferSaveUI());
   }
   function bukaAtur() {
     var k = kotaIni();
@@ -14790,6 +14818,44 @@
         $('lembar-isi').scrollTop = gh0;
         return;
       }
+      if (e.target.closest('[data-ekspor-file]')) {
+        if (S) simpan();
+        var jsEk = SIMPAN.eksporPaket ? SIMPAN.eksporPaket(S) : null;
+        if (!jsEk) { toast('Belum ada data save untuk diekspor.', 2500); return; }
+        var dtE = new Date();
+        var nmE = 'the-driver-save-' + dtE.getFullYear() + String(dtE.getMonth() + 1).padStart(2, '0') + String(dtE.getDate()).padStart(2, '0') + '-' + String(dtE.getHours()).padStart(2, '0') + String(dtE.getMinutes()).padStart(2, '0') + '.json';
+        var blb = new Blob([jsEk], { type: 'application/json' });
+        var urlE = URL.createObjectURL(blb);
+        var aE = document.createElement('a'); aE.href = urlE; aE.download = nmE;
+        document.body.appendChild(aE); aE.click(); document.body.removeChild(aE);
+        setTimeout(function () { URL.revokeObjectURL(urlE); }, 1500);
+        toast('⬇️ File save ' + nmE + ' diunduh!', 3000);
+        return;
+      }
+      if (e.target.closest('[data-ekspor-kode]')) {
+        if (S) simpan();
+        var kdEk = SIMPAN.eksporKode ? SIMPAN.eksporKode(S) : null;
+        if (!kdEk) { toast('Belum ada data save untuk disalin.', 2500); return; }
+        var inpKd = $('in-impor-kode');
+        if (inpKd) { inpKd.value = kdEk; inpKd.select(); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(kdEk).then(function () {
+            toast('📋 Kode Save disalin! Kirim ke PC lalu tempel & klik Muat.', 3200);
+          }).catch(function () {
+            try { document.execCommand('copy'); toast('📋 Kode Save disalin! Kirim ke PC lalu tempel & klik Muat.', 3200); }
+            catch (er) { toast('Kode Save muncul di kotak — salin manual lalu kirim ke PC.', 3400); }
+          });
+        } else {
+          try { document.execCommand('copy'); toast('📋 Kode Save disalin! Kirim ke PC lalu tempel & klik Muat.', 3200); }
+          catch (er) { toast('Kode Save muncul di kotak — salin manual lalu kirim ke PC.', 3400); }
+        }
+        return;
+      }
+      if (e.target.closest('[data-impor-kode]')) {
+        var inpIm = $('in-impor-kode');
+        prosesImporSave(inpIm ? inpIm.value : '');
+        return;
+      }
       if (e.target.closest('[data-ke-portal]')) {
         if (S) simpan();
         tutupLembar();
@@ -14909,7 +14975,18 @@
       }
     };
     $('lembar').onchange = function (e) {
-      var el = e.target; if (!el || !el.id || !S) return;
+      var el = e.target; if (!el || !el.id) return;
+      if (el.id === 'in-impor-file') {
+        var f = el.files && el.files[0];
+        if (!f) return;
+        var fr = new FileReader();
+        fr.onload = function (ev) { prosesImporSave(String((ev && ev.target && ev.target.result) || '')); };
+        fr.onerror = function () { toast('Gagal membaca file save.', 2800); };
+        fr.readAsText(f);
+        el.value = '';
+        return;
+      }
+      if (!S) return;
       if (el.id.indexOf('in-sp-rute-') === 0) {
         var spId = el.id.slice(11);
         var rs = TRAVEL.aturSupir(S, spId, { ruteId: el.value });

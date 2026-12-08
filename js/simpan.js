@@ -108,6 +108,73 @@
     return d;
   }
 
+  function jalankanMigrasi(d) {
+    migrasiBanjar(d);
+    migrasiKabTeman(d);
+    migrasiJalur(d);
+    return d;
+  }
+  function eksporPaket(overrideAktif) {
+    try {
+      var aktif = overrideAktif || null;
+      if (!aktif) { var t = localStorage.getItem(KUNCI); if (t) aktif = JSON.parse(t); }
+      var slot = {}, adaSlot = 0;
+      for (var i = 1; i <= MAKS_SLOT; i++) {
+        var sl = bacaSlot(i);
+        if (sl && sl.data) { slot[i] = sl; adaSlot++; }
+      }
+      if (!aktif && !adaSlot) return null;
+      return JSON.stringify({ jenis: 'the-driver-save', v: 1, waktu: Date.now(), aktif: aktif, slot: slot });
+    } catch (e) { return null; }
+  }
+  function eksporKode(overrideAktif) {
+    var js = eksporPaket(overrideAktif);
+    if (!js) return null;
+    try { return 'KK1:' + btoa(unescape(encodeURIComponent(js))); } catch (e) { return null; }
+  }
+  function imporPaket(teks) {
+    if (!teks || typeof teks !== 'string') return { ok: false, pesan: 'Data save kosong.' };
+    var raw = teks.trim();
+    if (!raw) return { ok: false, pesan: 'Data save kosong.' };
+    try {
+      if (raw.indexOf('KK1:') === 0) raw = decodeURIComponent(escape(atob(raw.slice(4).trim())));
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== 'object') return { ok: false, pesan: 'Format save tidak valid.' };
+      var aktifData = null, jmlSlot = 0;
+      if (o.jenis === 'the-driver-save') {
+        if (o.slot && typeof o.slot === 'object') {
+          var terbaruWaktu = -1, terbaruData = null;
+          for (var i = 1; i <= MAKS_SLOT; i++) {
+            var sl = o.slot[i];
+            if (sl && sl.data && typeof sl.data === 'object') {
+              jalankanMigrasi(sl.data);
+              var paketSlot = { meta: sl.meta || buatMeta(sl.data), data: sl.data };
+              localStorage.setItem(kunciSlot(i), JSON.stringify(paketSlot));
+              jmlSlot++;
+              var w = (paketSlot.meta && paketSlot.meta.waktu) || 0;
+              if (w >= terbaruWaktu) { terbaruWaktu = w; terbaruData = sl.data; }
+            }
+          }
+          if (!o.aktif && terbaruData) o.aktif = terbaruData;
+        }
+        if (o.aktif && typeof o.aktif === 'object') {
+          aktifData = jalankanMigrasi(o.aktif);
+          localStorage.setItem(KUNCI, JSON.stringify(aktifData));
+        }
+        if (!aktifData && jmlSlot === 0) return { ok: false, pesan: 'File backup tidak berisi data game.' };
+        return { ok: true, data: aktifData, jmlSlot: jmlSlot };
+      }
+      if (typeof o.hari === 'number' && (o.namaPemain || o.uang || o.bank)) {
+        aktifData = jalankanMigrasi(o);
+        localStorage.setItem(KUNCI, JSON.stringify(aktifData));
+        return { ok: true, data: aktifData, jmlSlot: 0 };
+      }
+      return { ok: false, pesan: 'Bukan file atau kode save The Driver.' };
+    } catch (e) {
+      return { ok: false, pesan: 'Kode atau file save rusak / tidak valid.' };
+    }
+  }
+
   g.KK_SIMPAN = {
     MAKS_SLOT: MAKS_SLOT,
     baca: function () { try { var t = localStorage.getItem(KUNCI); return t ? JSON.parse(t) : null; } catch (e) { return null; } },
@@ -119,6 +186,9 @@
     daftarSlot: daftarSlot,
     migrasiBanjar: migrasiBanjar,
     migrasiKabTeman: migrasiKabTeman,
-    migrasiJalur: migrasiJalur
+    migrasiJalur: migrasiJalur,
+    eksporPaket: eksporPaket,
+    eksporKode: eksporKode,
+    imporPaket: imporPaket
   };
 })(window);
