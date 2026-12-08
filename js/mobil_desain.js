@@ -640,8 +640,8 @@
     (sp.handles || []).forEach(function (hd) {
       o.push(P(D(['M', hd[0], hd[1] + 1, 'C', hd[0], hd[1] - 0.2, hd[0] + 6.5, hd[1] - 0.4, hd[0] + 6.5, hd[1] + 0.8, 'C', hd[0] + 6.5, hd[1] + 2, hd[0], hd[1] + 2.2, hd[0], hd[1] + 1, 'Z']), lg(0, hd[1], 0, hd[1] + 2, [[0, '#f8fafc'], [1, '#94a3b8']]), 'rgba(15,23,42,0.6)', 0.3));
     });
-    /* antena sirip hiu atap + siluet dasbor & setir di balik kaca depan + bilah wiper */
-    if (!sp.bedLine && !sp.boxTruk) {
+    /* antena sirip hiu atap (hanya mobil standar, bukan supercar/Rolls-Royce/pikap/truk) */
+    if (!sp.bedLine && !sp.boxTruk && !sp.noFin) {
       var afx = b.x0 + 22;
       o.push(P(D(['M', afx, b.y0 - 0.2, 'C', afx + 1, b.y0 - 3.8, afx + 4, b.y0 - 4.2, afx + 6.8, b.y0 - 0.4, 'Z']), '#111827', '#0b0d10', 0.3));
     }
@@ -668,8 +668,8 @@
         if (hw > 9) o.push(C(hx0 + hw - 6, hy0 + hh * 0.64, 1.2, OP.rg(hx0 + hw - 6.3, hy0 + hh * 0.55, 1.2, [[0, '#ffffff'], [1, '#93c5fd']]), '#475569', 0.25));
       }
     }
-    /* gril intake bawah & lampu kabut depan realistis untuk semua mobil */
-    if (!sp.boxTruk && sp.head) {
+    /* gril intake bawah & lampu kabut depan untuk mobil non-sultan (sultan memakai detail presisi sendiri) */
+    if (!sp.boxTruk && sp.head && !sp.sultanId) {
       var gyB = wy - 10;
       if (!sp.ev) {
         o.push(P(D(['M', b.x1 - 12, gyB, 'L', b.x1 - 0.5, gyB - 0.4, 'L', b.x1 - 1, gyB + 5.2, 'L', b.x1 - 10.5, gyB + 5.5, 'Z']), '#0b0d10', '#334155', 0.4));
@@ -712,8 +712,12 @@
     if (sp.handles && sp.handles.length) { var hk = sp.handles[sp.handles.length - 1]; o.push(C(hk[0] + 8.5, hk[1] + 1, 0.55, '#94a3b8')); }
     if (!sp.ev && !sp.boxTruk) { o.push(P(D(['M', b.x0 + 4, b.y1 - 2.6, 'L', b.x0 + 10, b.y1 - 2.8, 'L', b.x0 + 10, b.y1 - 0.6, 'L', b.x0 + 4, b.y1 - 0.4, 'Z']), lg(0, b.y1 - 3, 0, b.y1, [[0, '#f4f4f5'], [1, '#52525b']]), '#27272a', 0.4)); }
     o.push(L(b.x0 + 1.2, b.y1 - 8, b.x0 + 1.2, b.y1 - 5, '#dc2626', 1.1));
-    if (sp.head && !sp.boxTruk) { var hf = sp.head; o.push(C(hf[0] + hf[2] - 3, Math.min(sp.wy - 4, hf[1] + hf[3] + 9), 1.3, '#f8fafc', '#334155', 0.4)); }
-    detailMerek(sp, w, OP, b, gk, belt, o);
+    if (!sp.sultanId && sp.head && !sp.boxTruk) { var hf = sp.head; o.push(C(hf[0] + hf[2] - 3, Math.min(sp.wy - 4, hf[1] + hf[3] + 9), 1.3, '#f8fafc', '#334155', 0.4)); }
+    if (sp.sultanId && SULTAN_PRO[sp.sultanId] && SULTAN_PRO[sp.sultanId].detail) {
+      SULTAN_PRO[sp.sultanId].detail(o, w, OP, b, gk, belt, sp);
+    } else {
+      detailMerek(sp, w, OP, b, gk, belt, o);
+    }
     return o;
   }
   /* P504: DETAIL MEREK ASLI — identitas visual spesifik tiap merek & model (gril, DRL, air intake, trim pilar, aksesori bodi) identik di Canvas & SVG */
@@ -1342,6 +1346,476 @@
     }
     return out.join(' ');
   }
+  /* ---------- P509: BLUEPRINT KHUSUS 26 MOBIL SULTAN & SUPERCAR (100% UNIK PER MODEL, PROPORSI ASLI) ---------- */
+  var SULTAN_PRO = {
+    /* 1. Lamborghini Aventador SVJ: wedge V12 super-rendah, kaca menyatu hidung, intake raksasa, sayap karbon SVJ swan-neck */
+    aventadorsvj: {
+      body: 'M 7,67 C 6,60 9,50 16,45 L 44,41 L 84,27 C 98,25 114,26 132,36 L 158,45 L 193,56 C 196,59 195,64 190,67 Z',
+      glass: 'M 70,41 L 88,29 C 100,27 114,29 128,36 L 151,44 Z',
+      pillars: [[112, 29, 2.2, 15]], crease: 'M 30,52 L 86,43 L 154,48',
+      wb: 45, wf: 158, wy: 68, wr: 15.2, rim: 'sport', caliper: '#22c55e', noFin: true,
+      head: [173, 50, 17, 3.2], tail: [9, 46, 13, 3.2], mirror: [140, 41], handles: [[96, 48]], drvX: 112, drvY: 40, paxX: 0,
+      detail: function (o, w, OP, b, gk, belt) {
+        var P = OP.P, L = OP.L, D = OP.D;
+        /* Sayap karbon SVJ tinggi + endplate */
+        o.push(L(12, 34, 15, 45, '#0f172a', 1.8));
+        o.push(L(20, 34, 22, 43, '#0f172a', 1.6));
+        o.push(P(D(['M', 5, 31.5, 'L', 27, 33, 'L', 26, 36.2, 'L', 4, 35, 'Z']), '#111827', '#475569', 0.45));
+        o.push(L(5, 32.2, 26, 33.6, '#22c55e', 0.7));
+        /* Intake samping heksagonal raksasa V12 (jarak rapi dari lengkung ban belakang) + splitter + diffuser karbon */
+        o.push(P(D(['M', 65, 45, 'L', 86, 42, 'L', 82, 58, 'L', 64, 59, 'Z']), '#090b0f', 'rgba(255,255,255,0.22)', 0.45));
+        o.push(L(67, 51, 83, 49, geserHex(w, 25), 1.0));
+        o.push(P(D(['M', 46, 36, 'L', 64, 34, 'L', 62, 39, 'L', 44, 41, 'Z']), '#111827'));
+        o.push(P(D(['M', 168, 64.5, 'L', 194, 64.5, 'L', 192, 67.5, 'L', 168, 67.5, 'Z']), '#0f172a'));
+        o.push(P(D(['M', 6, 61, 'L', 25, 62, 'L', 25, 67.5, 'L', 7, 67.5, 'Z']), '#0b0d10'));
+        /* DRL & stoplamp huruf Y + badge SVJ */
+        o.push(L(175, 51.6, 185, 51.6, '#f8fafc', 1.0));
+        o.push(L(185, 51.6, 189, 50.2, '#38bdf8', 0.85));
+        o.push(L(185, 51.6, 189, 53.0, '#38bdf8', 0.85));
+        o.push(L(11, 47.6, 19, 47.6, '#fca5a5', 1.0));
+        o.push(L(40, 56, 52, 55, '#111827', 1.6));
+      }
+    },
+    /* 2. Lamborghini Huracan EVO: wedge V10 kompak tanpa sayap tinggi, ducktail terintegrasi, intake tajam */
+    huracanevo: {
+      body: 'M 11,67 C 10,60 13,49 22,45 L 49,41 L 85,27 C 99,25 116,27 134,36 L 158,45 L 190,54 C 193,57 192,64 187,67 Z',
+      glass: 'M 71,41 L 89,29 C 101,27 115,29 129,36 L 149,43 Z',
+      pillars: [[113, 29, 2.2, 14]], crease: 'M 38,53 L 86,44 L 150,47',
+      wb: 47, wf: 156, wy: 68, wr: 14.8, rim: 'sport', caliper: '#f97316', noFin: true,
+      head: [171, 49, 16, 3.2], tail: [13, 46, 12, 3.2], mirror: [139, 41], handles: [[98, 48]], drvX: 112, drvY: 40, paxX: 0,
+      detail: function (o, w, OP) {
+        var P = OP.P, L = OP.L, D = OP.D;
+        /* Ducktail kecil terintegrasi (bukan sayap tinggi SVJ) */
+        o.push(P(D(['M', 14, 42, 'L', 29, 42.5, 'L', 28, 44.8, 'L', 13, 44.4, 'Z']), '#111827'));
+        /* Intake samping heksagonal + intake atas pilar C */
+        o.push(P(D(['M', 68, 46, 'L', 84, 44, 'L', 81, 56, 'L', 66, 57, 'Z']), '#090b0f', 'rgba(255,255,255,0.22)', 0.45));
+        o.push(L(69, 51, 82, 49.5, geserHex(w, 25), 0.9));
+        o.push(P(D(['M', 170, 64.5, 'L', 191, 64.5, 'L', 189, 67.2, 'L', 170, 67.2, 'Z']), '#0f172a'));
+        o.push(P(D(['M', 11, 62, 'L', 26, 62.5, 'L', 26, 67.2, 'L', 12, 67.2, 'Z']), '#0b0d10'));
+        o.push(L(173, 50.6, 182, 50.6, '#f8fafc', 1.0));
+        o.push(L(182, 50.6, 186, 49.2, '#38bdf8', 0.85));
+        o.push(L(182, 50.6, 186, 52.0, '#38bdf8', 0.85));
+      }
+    },
+    /* 3. Ferrari F8 Tributo: lekuk fender depan membulat eksotis, flying buttress, intake S-duct samping, twin round tail */
+    ferrarif8: {
+      body: 'M 11,67 C 9,59 12,48 22,44 L 48,40 C 64,28 84,25 108,27 C 126,30 142,39 156,43 C 169,41 183,45 191,53 C 193,59 190,65 186,67 Z',
+      glass: 'M 63,40 C 75,30 90,28 107,29 C 121,31 134,37 146,42 Z',
+      pillars: [[103, 29, 2.0, 13]], crease: 'M 52,55 C 76,45 108,44 136,47',
+      wb: 46, wf: 156, wy: 68, wr: 15.0, rim: 'sport', caliper: '#facc15', noFin: true,
+      head: [171, 45, 16, 4.0], tail: [12, 46, 9, 4.4], mirror: [136, 40], handles: [[100, 47]], drvX: 110, drvY: 39, paxX: 0,
+      detail: function (o, w, OP) {
+        var P = OP.P, C = OP.C, L = OP.L, D = OP.D;
+        /* Intake samping melengkung khas Ferrari mid-engine */
+        o.push(P(D(['M', 66, 46, 'C', 73, 44, 80, 45, 84, 49, 'L', 80, 56, 'C', 74, 54, 68, 55, 65, 56, 'Z']), '#0b0d10', 'rgba(255,255,255,0.22)', 0.4));
+        /* Perisai Scuderia kuning di fender depan */
+        o.push(P(D(['M', 135, 47.5, 'L', 139.2, 47.5, 'L', 137.1, 51.8, 'Z']), '#facc15', '#713f12', 0.4));
+        /* Twin round tail lights khas Ferrari + diffuser karbon */
+        o.push(C(14.5, 48, 2.3, '#7f1d1d', '#ef4444', 0.95));
+        o.push(C(19.5, 48, 2.0, '#7f1d1d', '#ef4444', 0.85));
+        o.push(P(D(['M', 10, 62, 'L', 25, 62.5, 'L', 25, 67.2, 'L', 11, 67.2, 'Z']), '#0f172a'));
+        o.push(P(D(['M', 173, 64.2, 'L', 191, 64.2, 'L', 189, 67.2, 'L', 173, 67.2, 'Z']), '#0f172a'));
+      }
+    },
+    /* 4. Ferrari 488 Pista: livery balap Maranello putih-biru, S-duct hidung agresif, splitter & intake karbon besar */
+    ferrari488pista: {
+      body: 'M 10,67 C 8,59 11,48 21,43 L 48,40 C 64,28 84,25 108,27 C 126,30 142,39 156,43 C 169,41 184,45 192,54 C 194,60 191,65 186,67 Z',
+      glass: 'M 63,40 C 75,30 90,28 107,29 C 121,31 134,37 146,42 Z',
+      pillars: [[103, 29, 2.0, 13]], crease: 'M 52,55 C 76,45 108,44 136,47',
+      wb: 46, wf: 156, wy: 68, wr: 15.0, rim: 'sport', caliper: '#facc15', noFin: true,
+      head: [172, 45, 16, 4.0], tail: [11, 46, 9, 4.4], mirror: [136, 40], handles: [[100, 47]], drvX: 110, drvY: 39, paxX: 0,
+      detail: function (o, w, OP) {
+        var P = OP.P, C = OP.C, L = OP.L, D = OP.D;
+        /* Striping balap Maranello putih-biru memanjang dari kap ke buritan */
+        o.push(L(152, 43.2, 186, 49.5, '#f8fafc', 1.8));
+        o.push(L(152, 44.6, 186, 51.0, '#1e3a8a', 0.9));
+        o.push(L(64, 27.5, 108, 27.5, '#f8fafc', 1.4));
+        /* Intake samping karbon terbelah dua (Pista) + side skirt karbon */
+        o.push(P(D(['M', 65, 45, 'L', 85, 44, 'L', 81, 57, 'L', 64, 57, 'Z']), '#090b0f', '#475569', 0.45));
+        o.push(L(65, 51, 83, 50.5, '#e2e8f0', 0.8));
+        o.push(P(D(['M', 135, 47.5, 'L', 139.2, 47.5, 'L', 137.1, 51.8, 'Z']), '#facc15', '#713f12', 0.4));
+        o.push(C(14, 48, 2.3, '#7f1d1d', '#ef4444', 0.95));
+        o.push(P(D(['M', 66, 65, 'L', 138, 65, 'L', 138, 67.5, 'L', 66, 67.5, 'Z']), '#0f172a'));
+        o.push(P(D(['M', 170, 64, 'L', 193, 64, 'L', 191, 67.5, 'L', 170, 67.5, 'Z']), '#0f172a'));
+      }
+    },
+    /* 5. Ferrari Portofino: GT front-engine! Kap mesin SANGAT PANJANG, kabin mundur ke belakang, vent di fender depan */
+    portofino19: {
+      body: 'M 14,67 C 11,59 14,49 23,44 L 46,40 C 56,30 74,26 102,27 C 114,28 124,35 134,40 C 154,39 178,43 190,51 C 193,56 191,64 187,67 Z',
+      glass: 'M 48,40 C 58,31 74,29 98,30 C 109,31 119,36 128,40 Z',
+      pillars: [[90, 30, 2.0, 10]], crease: 'M 34,49 C 78,46 116,45 144,44',
+      wb: 46, wf: 158, wy: 68, wr: 14.6, rim: 'alloy10', caliper: '#facc15', noFin: true,
+      head: [172, 46, 15, 4.4], tail: [15, 45, 9, 4.4], mirror: [120, 39], handles: [[88, 46]], drvX: 98, drvY: 38, paxX: 0,
+      detail: function (o, w, OP) {
+        var P = OP.P, C = OP.C, L = OP.L, D = OP.D;
+        /* Vent udara samping di belakang roda depan (bukan mid-engine) */
+        o.push(P(D(['M', 124, 48, 'L', 138, 46, 'L', 136, 52, 'L', 123, 53, 'Z']), '#0f172a', 'rgba(255,255,255,0.2)', 0.4));
+        o.push(P(D(['M', 135, 43, 'L', 139, 43, 'L', 137, 47, 'Z']), '#facc15', '#713f12', 0.4));
+        o.push(C(17.5, 47, 2.3, '#7f1d1d', '#ef4444', 0.95));
+        o.push(L(52, 28.5, 102, 28.5, 'rgba(15,23,42,0.55)', 0.7));
+      }
+    },
+    /* 6. McLaren 720S: kanopi kaca tetes air hitam melengkung, rongga lampu "eye-socket" hitam, saluran udara pintu dihedral */
+    mclaren720s: {
+      body: 'M 10,67 C 8,59 12,48 23,44 L 48,40 C 64,26 86,24 112,26 C 129,29 144,38 158,42 C 172,42 186,47 192,55 C 193,60 190,65 186,67 Z',
+      glass: 'M 56,41 C 68,28 88,26 111,28 C 126,30 139,37 150,42 Z',
+      pillars: [[106, 28, 2.0, 14]], roof: '#0f172a', roofH: 31,
+      wb: 46, wf: 157, wy: 68, wr: 15.0, rim: 'sport', caliper: '#f97316', noFin: true,
+      head: [173, 47, 15, 4.6], tail: [11, 46, 12, 3.0], mirror: [139, 40], handles: [[98, 47]], drvX: 112, drvY: 39, paxX: 0,
+      detail: function (o, w, OP) {
+        var P = OP.P, L = OP.L, D = OP.D;
+        /* Rongga lampu eye-socket hitam khas 720S */
+        o.push(P(D(['M', 172, 46, 'L', 190, 50, 'L', 187, 56, 'L', 171, 52, 'Z']), '#090b0f', '#334155', 0.45));
+        o.push(L(174, 49.5, 187, 52.2, '#f0f9ff', 1.2));
+        /* Saluran udara pintu dihedral melengkung dari bawah spion ke roda belakang */
+        o.push(P(D(['M', 66, 44, 'C', 86, 42, 114, 44, 134, 52, 'L', 128, 56, 'C', 108, 51, 86, 51, 64, 54, 'Z']), '#0b0d10', 'rgba(255,255,255,0.2)', 0.4));
+        /* Airbrake belakang aktif tipis + diffuser */
+        o.push(P(D(['M', 12, 42, 'L', 30, 41.5, 'L', 29, 43.8, 'L', 12, 44, 'Z']), '#111827'));
+        o.push(P(D(['M', 10, 62, 'L', 26, 62.5, 'L', 26, 67.2, 'L', 11, 67.2, 'Z']), '#0b0d10'));
+      }
+    },
+    /* 7. Audi R8 V10 Performance: siluet cab-forward membulat + SIDEBLADE KARBON VERTIKAL ikonik di belakang pintu! */
+    audir8_19: {
+      body: 'M 12,67 C 10,59 13,48 22,44 L 46,39 C 62,25 88,23 114,26 C 130,29 144,38 158,43 L 188,50 C 193,54 192,62 187,67 Z',
+      glass: 'M 64,39 C 76,28 94,26 112,28 C 125,30 137,37 148,41 Z',
+      pillars: [[108, 28, 2.2, 13]], crease: 'M 74,47 L 154,48',
+      wb: 47, wf: 156, wy: 68, wr: 14.8, rim: 'sport', caliper: '#ef4444', noFin: true,
+      head: [171, 47, 16, 4.0], tail: [13, 46, 12, 3.8], spoiler: [14, 38, 16, 2.6], mirror: [136, 40], handles: [[100, 47]], drvX: 112, drvY: 39, paxX: 0,
+      detail: function (o, w, OP) {
+        var P = OP.P, L = OP.L, D = OP.D;
+        /* SIDEBLADE KARBON VERTIKAL KHAS AUDI R8 (pembelah bodi paling ikonik!) */
+        o.push(P(D(['M', 58, 36, 'L', 70, 32, 'L', 74, 65, 'L', 61, 65, 'Z']), '#18181b', '#64748b', 0.55));
+        o.push(L(62, 37, 66, 63, 'rgba(255,255,255,0.16)', 0.7));
+        /* Splitter & diffuser + intake depan */
+        o.push(P(D(['M', 173, 56, 'L', 190, 56, 'L', 188, 63, 'L', 172, 63, 'Z']), '#0b0d10'));
+        o.push(L(174, 48.5, 186, 49.5, '#f0f9ff', 1.1));
+      }
+    },
+    /* 8. BMW i8 Roadster Hybrid: bodi berlapis hitam-putih futuristik + pilar C mengambang + rocker BIRU ELEKTRIK */
+    bmwi8_19: {
+      body: 'M 11,67 C 9,59 13,48 22,44 L 46,40 C 64,27 86,25 112,28 C 128,31 144,39 159,44 L 189,52 C 193,56 192,63 187,67 Z',
+      glass: 'M 62,40 C 74,30 92,28 110,30 C 124,32 137,38 148,42 Z',
+      pillars: [[106, 30, 2.2, 12]], roof: '#0f172a', roofH: 31, ev: true,
+      wb: 46, wf: 157, wy: 68, wr: 14.8, rim: 'aero', caliper: '#0ea5e9', noFin: true,
+      head: [172, 48, 15, 3.8], tail: [12, 45, 11, 4.0], mirror: [137, 40], handles: [[98, 47]], drvX: 110, drvY: 39, paxX: 0,
+      detail: function (o, w, OP) {
+        var P = OP.P, L = OP.L, D = OP.D;
+        /* Kanal aero pilar C hitam mengambang khas BMW i8 */
+        o.push(P(D(['M', 38, 41, 'L', 66, 34, 'L', 70, 44, 'L', 42, 48, 'Z']), '#0f172a', '#334155', 0.45));
+        /* Pita biru elektrik (BMW i-Blue) memanjang di side skirt & gril */
+        o.push(P(D(['M', 62, 62, 'C', 88, 56, 118, 55, 140, 63, 'L', 138, 66.5, 'L', 60, 66.5, 'Z']), '#0ea5e9'));
+        o.push(L(176, 56, 189, 57, '#0ea5e9', 1.4));
+        o.push(P(D(['M', 173, 54, 'L', 190, 55, 'L', 189, 60, 'L', 173, 59, 'Z']), '#0b0d10', '#0ea5e9', 0.55));
+      }
+    },
+    /* 9. Porsche 911 Carrera S: flyline kubah mulus tak terputus ke buritan, lampu bulat frog-eye, jendela tetes krom */
+    porsche911: {
+      body: 'M 10,68 C 8,60 12,49 21,45 C 36,39 50,33 66,26 C 80,22 98,22 115,26 C 129,30 142,39 156,43 C 168,41 182,45 190,52 C 193,57 191,64 186,68 Z',
+      glass: 'M 52,41 C 66,30 86,26 111,28 C 124,30 136,37 146,42 Z',
+      pillars: [[100, 28, 2.4, 14]], chromeWin: true, noFin: true,
+      wb: 46, wf: 156, wy: 68, wr: 14.8, rim: 'sport', caliper: '#eab308', headStyle: 'bulat',
+      head: [168, 43, 12, 6.2], tail: [11, 46, 13, 3.0], spoiler: [14, 43, 17, 2.2], mirror: [135, 39], handles: [[104, 47]], drvX: 110, drvY: 38, paxX: 0,
+      detail: function (o, w, OP) {
+        var P = OP.P, C = OP.C, L = OP.L, D = OP.D;
+        /* 4-point LED DRL khas Porsche di dalam lampu oval */
+        o.push(C(175, 45.2, 0.7, '#ffffff')); o.push(C(178, 45.2, 0.7, '#ffffff'));
+        o.push(C(175, 47.4, 0.7, '#ffffff')); o.push(C(178, 47.4, 0.7, '#ffffff'));
+        /* Full-width lightbar belakang merah + intake bumper bawah */
+        o.push(P(D(['M', 11, 46.5, 'L', 25, 46.5, 'L', 25, 48.8, 'L', 11, 48.8, 'Z']), '#ef4444', '#7f1d1d', 0.35));
+        o.push(L(12, 47.6, 24, 47.6, '#fee2e2', 0.8));
+        o.push(P(D(['M', 174, 57, 'L', 190, 57, 'L', 188, 63, 'L', 173, 63, 'Z']), '#0b0d10'));
+        o.push(L(175, 60, 189, 60, '#475569', 0.6));
+      }
+    },
+    /* 10. Porsche 718 Cayman GTS: lebih ringkas & tajam dari 911 + INTAKE UDARA MID-ENGINE HITAM di samping pintu! */
+    cayman718: {
+      body: 'M 15,68 C 13,60 16,49 25,44 L 46,38 C 60,29 78,24 106,26 C 122,29 136,38 150,43 C 164,42 178,46 186,52 C 189,57 187,64 183,68 Z',
+      glass: 'M 54,41 C 66,31 84,28 106,29 C 118,31 130,37 141,42 Z',
+      pillars: [[96, 29, 2.2, 13]], noFin: true,
+      wb: 49, wf: 152, wy: 68, wr: 14.6, rim: 'sport', caliper: '#ef4444', headStyle: 'bulat',
+      head: [165, 44, 12, 5.8], tail: [16, 46, 12, 3.2], mirror: [131, 40], handles: [[100, 47]], drvX: 106, drvY: 38, paxX: 0,
+      detail: function (o, w, OP) {
+        var P = OP.P, C = OP.C, L = OP.L, D = OP.D;
+        /* Intake samping mid-engine khas 718 Cayman (pembeda utama dari 911!) */
+        o.push(P(D(['M', 64, 46, 'L', 78, 45, 'L', 76, 56, 'L', 63, 56, 'Z']), '#0b0d10', '#475569', 0.45));
+        o.push(L(65, 50.5, 77, 50, '#334155', 0.8));
+        o.push(C(171, 46.2, 0.7, '#ffffff')); o.push(C(174, 46.2, 0.7, '#ffffff'));
+        o.push(L(17, 47.4, 28, 47.4, '#ef4444', 1.4));
+      }
+    },
+    /* 11. Mercedes-AMG GT R Pro: KAP MESIN SUPER PANJANG (cab-way-back!), hidung Panamericana, insang karbon, sayap GT3 tinggi! */
+    amggtr: {
+      body: 'M 13,68 C 11,59 14,48 24,43 L 40,39 C 50,29 66,26 92,27 C 103,28 112,35 120,40 L 186,44 C 192,47 194,56 190,68 Z',
+      glass: 'M 44,40 C 54,31 68,29 90,30 C 100,31 108,36 116,40 Z',
+      pillars: [[82, 30, 2.2, 10]], crease: 'M 32,48 L 166,46', noFin: true,
+      wb: 46, wf: 160, wy: 68, wr: 14.8, rim: 'sport', caliper: '#facc15',
+      head: [173, 45, 15, 4.4], tail: [14, 45, 12, 3.2], mirror: [110, 39], handles: [[78, 46]], drvX: 88, drvY: 38, paxX: 0,
+      detail: function (o, w, OP) {
+        var P = OP.P, L = OP.L, D = OP.D;
+        /* Sayap karbon GT3 tinggi di belakang */
+        o.push(L(18, 34, 20, 43, '#0f172a', 1.6));
+        o.push(P(D(['M', 11, 32, 'L', 30, 33, 'L', 29, 35.6, 'L', 11, 34.8, 'Z']), '#111827', '#475569', 0.4));
+        /* Insang karbon ganda AMG GT R di fender depan + gril Panamericana vertikal */
+        o.push(P(D(['M', 124, 46, 'L', 136, 46, 'L', 134, 53, 'L', 122, 53, 'Z']), '#0b0d10'));
+        o.push(L(123, 48.5, 135, 48.5, '#cbd5e1', 0.8));
+        o.push(L(123, 51, 134, 51, '#cbd5e1', 0.8));
+        o.push(P(D(['M', 186, 49, 'L', 193, 50, 'L', 192, 62, 'L', 185, 62, 'Z']), '#0b0d10', '#cbd5e1', 0.45));
+        for (var pg = 0; pg < 3; pg++) o.push(L(187 + pg * 1.8, 50.5, 187 + pg * 1.8, 60.5, '#e2e8f0', 0.55));
+        o.push(P(D(['M', 173, 64.5, 'L', 194, 64.5, 'L', 192, 67.5, 'L', 173, 67.5, 'Z']), '#111827'));
+      }
+    },
+    /* 12. Aston Martin Vantage: kap clamshell panjang, side strake horizontal khas Aston, buritan ducktail naik elegan */
+    astonvantage: {
+      body: 'M 14,68 C 12,59 15,48 24,42 L 42,38 C 56,28 76,25 104,27 C 116,29 126,36 135,41 L 186,47 C 192,51 192,61 188,68 Z',
+      glass: 'M 48,40 C 60,30 78,28 102,29 C 112,30 122,36 130,41 Z',
+      pillars: [[94, 29, 2.0, 11]], noFin: true,
+      wb: 46, wf: 158, wy: 68, wr: 14.8, rim: 'alloy10', caliper: '#facc15',
+      head: [173, 47, 15, 3.8], tail: [14, 44, 11, 3.0], mirror: [124, 39], handles: [[90, 46]], drvX: 98, drvY: 38, paxX: 0,
+      detail: function (o, w, OP) {
+        var P = OP.P, L = OP.L, D = OP.D;
+        /* Side strake horizontal panjang khas Aston Martin dari belakang roda depan */
+        o.push(P(D(['M', 102, 50, 'L', 138, 47, 'L', 138, 51, 'L', 102, 52.5, 'Z']), '#0f172a'));
+        o.push(L(102, 50.8, 138, 48.2, '#e2e8f0', 0.9));
+        /* Mulut gril Aston rendah lebar + ducktail */
+        o.push(P(D(['M', 176, 56, 'L', 192, 56, 'L', 190, 64, 'L', 175, 64, 'Z']), '#0b0d10', '#475569', 0.4));
+        o.push(L(14, 44.5, 25, 44, '#ef4444', 1.3));
+      }
+    },
+    /* 13. BMW M4 Competition Coupe: coupe 2-pintu 3-box sejati, atap karbon hitam, Hofmeister kink, insang M & strip M tricolor */
+    bmwm4_19: {
+      body: 'M 12,68 C 10,59 12,48 18,43 L 38,40 L 56,23 C 72,20 108,20 122,25 L 146,40 L 186,45 C 191,48 191,59 187,68 Z',
+      glass: 'M 44,40 L 60,26 C 74,23 106,23 118,27 L 140,40 Z',
+      pillars: [[94, 24, 2.6, 16]], roof: '#111827', roofH: 25, crease: 'M 22,47 L 166,46',
+      wb: 46, wf: 158, wy: 68, wr: 14.6, rim: 'sport', caliper: '#38bdf8',
+      head: [173, 46, 14, 4.4], tail: [12, 44, 11, 4.4], spoiler: [13, 39, 14, 2.8], mirror: [132, 38], handles: [[96, 45]], drvX: 108, drvY: 37, paxX: 0,
+      detail: function (o, w, OP, b, gk, belt) {
+        var P = OP.P, L = OP.L, D = OP.D;
+        /* Hofmeister kink khas BMW + M side breather + strip M-tricolor */
+        o.push(P(D(['M', 45, 35, 'C', 49, 36, 50, 39, 46, 40, 'L', 43, 40, 'Z']), '#18181b'));
+        o.push(P(D(['M', 129, 49, 'L', 134, 49, 'L', 132, 57, 'L', 127, 57, 'Z']), '#0f172a'));
+        /* Kidney grille + M tricolor stripes */
+        o.push(P(D(['M', 184, 49, 'L', 191, 49.5, 'L', 190, 58, 'L', 184, 57.5, 'Z']), '#0b0d10', '#e2e8f0', 0.6));
+        o.push(L(186, 50.5, 186, 56.5, '#38bdf8', 0.85));
+        o.push(L(187.4, 50.5, 187.4, 56.5, '#1d4ed8', 0.85));
+        o.push(L(188.8, 50.5, 188.8, 56.5, '#ef4444', 0.85));
+      }
+    },
+    /* 14. Bentley Continental GT W12: GT Inggris gagah memanjang, lampu bulat kristal, bahu belakang berotot, lis krom penuh */
+    bentleymul: {
+      body: 'M 9,68 C 7,58 9,47 16,42 L 38,39 C 52,25 74,22 110,23 C 122,25 132,33 144,39 L 187,43 C 192,46 193,57 189,68 Z',
+      glass: 'M 46,39 C 58,27 78,25 108,26 C 118,27 128,33 137,39 Z',
+      pillars: [[96, 26, 2.4, 13]], chromeWin: true, noFin: true,
+      wb: 45, wf: 159, wy: 68, wr: 14.8, rim: 'alloy10', headStyle: 'bulat',
+      head: [176, 44, 11, 6.2], tail: [10, 45, 11, 4.4], mirror: [130, 38], handles: [[94, 44]], drvX: 106, drvY: 36, paxX: 0,
+      detail: function (o, w, OP) {
+        var P = OP.P, L = OP.L, D = OP.D;
+        /* Garis power-line khas Bentley + haunch otot belakang + lis krom penuh + gril matrix tegak */
+        o.push(P(D(['M', 184, 46, 'L', 192, 46.5, 'L', 191, 62, 'L', 184, 62, 'Z']), '#cbd5e1', '#475569', 0.55));
+        o.push(P(D(['M', 32, 45, 'C', 52, 41, 74, 44, 132, 46]), 'none', 'rgba(255,255,255,0.55)', 1.1));
+        o.push(L(62, 64, 140, 64, '#f1f5f9', 1.2));
+        o.push(P(D(['M', 128, 49, 'L', 135, 49, 'L', 134, 54, 'L', 127, 54, 'Z']), '#e2e8f0', '#475569', 0.4));
+      }
+    },
+    /* 15. Porsche Taycan Turbo S (EV): fastback 4-pintu super ramping, air-curtain vertikal di bawah lampu, velg Mission-E */
+    taycan20: {
+      body: 'M 10,68 C 8,59 11,48 19,43 L 40,37 C 56,24 84,21 116,23 C 132,26 146,36 160,41 C 173,42 186,46 191,53 C 193,59 190,65 186,68 Z',
+      glass: 'M 44,40 C 58,28 84,25 114,26 C 126,28 138,35 149,40 Z',
+      pillars: [[96, 26, 2.6, 14]], ev: true, noFin: true,
+      wb: 45, wf: 158, wy: 68, wr: 14.8, rim: 'aero', caliper: '#facc15', headStyle: 'piksel',
+      head: [173, 45, 13, 4.2], tail: [11, 45, 13, 3.0], mirror: [137, 38], handles: [[76, 45], [114, 45]], drvX: 114, drvY: 37, paxX: 76,
+      detail: function (o, w, OP) {
+        var P = OP.P, L = OP.L, D = OP.D;
+        /* Air curtain vertikal khas Taycan tepat di bawah lampu depan + side vent */
+        o.push(P(D(['M', 179, 49, 'L', 186, 49.5, 'L', 184, 62, 'L', 178, 61, 'Z']), '#0b0d10'));
+        o.push(L(136, 48, 134, 58, '#0f172a', 1.8));
+        o.push(L(11, 46.5, 25, 46.5, '#ef4444', 1.5));
+        o.push(L(12, 46.5, 24, 46.5, '#fee2e2', 0.6));
+      }
+    },
+    /* 16. Porsche Panamera 4 E-Hybrid: sedan sport 4-pintu lebih panjang & tinggi dari Taycan + kaliper hijau E-Hybrid */
+    panamera19: {
+      body: 'M 8,68 C 7,58 9,47 16,42 L 36,36 C 52,22 82,19 116,21 C 132,24 146,35 160,40 L 188,45 C 193,49 193,59 189,68 Z',
+      glass: 'M 40,39 C 54,26 82,23 114,24 C 127,26 139,34 150,39 Z',
+      pillars: [[96, 24, 2.8, 15]], chromeWin: true, noFin: true,
+      wb: 44, wf: 159, wy: 68, wr: 14.8, rim: 'sport', caliper: '#84cc16', headStyle: 'bulat',
+      head: [173, 45, 13, 5.2], tail: [9, 44, 13, 3.4], mirror: [138, 37], handles: [[74, 44], [114, 44]], drvX: 114, drvY: 36, paxX: 74,
+      detail: function (o, w, OP) {
+        var P = OP.P, L = OP.L, D = OP.D;
+        o.push(P(D(['M', 132, 47, 'L', 137, 47, 'L', 135, 57, 'L', 130, 57, 'Z']), '#0f172a'));
+        o.push(L(10, 45.6, 24, 45.6, '#ef4444', 1.6));
+        o.push(P(D(['M', 176, 56, 'L', 191, 56, 'L', 189, 63, 'L', 175, 63, 'Z']), '#0b0d10'));
+      }
+    },
+    /* 17. Lamborghini Urus: Super-SUV coupe tajam, lengkung roda heksagonal hitam, garis bahu naik agresif, Y-DRL */
+    urus19: {
+      body: 'M 11,65 C 9,55 12,43 20,36 L 42,19 C 58,16 116,16 134,21 L 158,36 L 188,42 C 193,46 193,56 189,65 Z',
+      glass: 'M 32,37 L 47,22 C 64,20 115,20 130,24 L 151,37 Z',
+      pillars: [[97, 21, 3.2, 16], [62, 21, 2.8, 16]], crease: 'M 22,49 L 178,41', roof: '#111827', roofH: 20,
+      wb: 46, wf: 158, wy: 66, wr: 16.0, rim: 'sport', caliper: '#facc15', clad: true, noFin: true,
+      head: [173, 43, 15, 4.0], tail: [12, 39, 12, 4.2], spoiler: [24, 19, 15, 3.0], mirror: [142, 35], handles: [[78, 42], [118, 42]], drvX: 120, drvY: 34, paxX: 80,
+      detail: function (o, w, OP) {
+        var P = OP.P, L = OP.L, D = OP.D;
+        /* Vent heksagonal fender depan + intake bumper besar khas Urus + Y-DRL */
+        o.push(P(D(['M', 129, 44, 'L', 136, 43, 'L', 135, 51, 'L', 128, 51, 'Z']), '#0b0d10', '#475569', 0.4));
+        o.push(P(D(['M', 173, 52, 'L', 191, 52, 'L', 189, 62, 'L', 173, 62, 'Z']), '#0b0d10'));
+        o.push(L(175, 44.8, 184, 44.8, '#f8fafc', 1.1));
+        o.push(L(184, 44.8, 188, 43.4, '#38bdf8', 0.85));
+        o.push(L(184, 44.8, 188, 46.2, '#38bdf8', 0.85));
+      }
+    },
+    /* 18. Porsche Macan S: compact sport-SUV membulat + SIDEBLADE HITAM PINTU BAWAH khas Macan! */
+    macans19: {
+      body: 'M 17,66 C 14,56 17,44 25,37 L 44,20 C 58,17 114,17 130,22 L 152,37 C 166,39 179,43 184,50 C 187,56 185,62 182,66 Z',
+      glass: 'M 34,38 C 44,25 58,21 114,21 C 124,22 136,28 146,38 Z',
+      pillars: [[96, 21, 3.0, 17], [62, 22, 2.6, 16]], chromeWin: true,
+      wb: 48, wf: 153, wy: 67, wr: 15.4, rim: 'sport', caliper: '#ef4444', headStyle: 'bulat',
+      head: [167, 43, 12, 5.4], tail: [17, 40, 11, 3.6], spoiler: [29, 20, 14, 3.0], mirror: [137, 36], handles: [[76, 43], [114, 43]], drvX: 116, drvY: 35, paxX: 78,
+      detail: function (o, w, OP) {
+        var P = OP.P, L = OP.L, D = OP.D;
+        /* SIDEBLADE HITAM PINTU BAWAH KHAS PORSCHE MACAN */
+        o.push(P(D(['M', 66, 57, 'L', 135, 56, 'L', 135, 62.5, 'L', 66, 62.5, 'Z']), '#18181b', '#334155', 0.4));
+        o.push(L(17, 41.8, 29, 41.8, '#ef4444', 1.4));
+        o.push(P(D(['M', 171, 55, 'L', 185, 55, 'L', 183, 62, 'L', 170, 62, 'Z']), '#0b0d10'));
+      }
+    },
+    /* 19. Mercedes-AMG G 63: 100% kotak legendaris, sein atas fender, engsel luar, rub-strip, ban serep, knalpot samping AMG! */
+    mercg63: {
+      body: 'M 20,64 L 20,12 C 22,10 132,10 136,13 L 146,35 L 184,37 C 188,39 188,54 186,64 Z',
+      glass: 'M 27,35 L 27,16 L 132,16 L 141,35 Z',
+      pillars: [[96, 16, 4.2, 19], [56, 16, 4, 19]], spare: [6, 28, 13, 29], crease: 'M 20,40 L 185,40',
+      wb: 49, wf: 157, wy: 66, wr: 16.5, rim: 'sport', caliper: '#ef4444', clad: true, headStyle: 'bulat', noFin: true,
+      head: [177, 40, 8, 8], tail: [19, 53, 5, 6], step: [66, 63, 74, 3.8], exhaust: [72, 66, 16, 3], mirror: [138, 32], handles: [[74, 42], [116, 42]], drvX: 116, drvY: 32, paxX: 76,
+      detail: function (o, w, OP) {
+        var P = OP.P, C = OP.C, D = OP.D;
+        /* Sein oranye ikonik bertengger di ATAS fender depan */
+        o.push(P(D(['M', 171, 34, 'L', 177, 34, 'L', 177, 36.8, 'L', 171, 36.8, 'Z']), '#f59e0b', '#7c2d12', 0.4));
+        /* Rub-strip hitam penuh + engsel pintu luar + knalpot samping ganda krom AMG */
+        o.push(P(D(['M', 21, 41, 'L', 185, 41, 'L', 185, 44, 'L', 21, 44, 'Z']), '#0b0d10', '#52525b', 0.35));
+        [96, 56].forEach(function (hx) {
+          o.push(P(D(['M', hx - 1, 45, 'L', hx + 2.5, 45, 'L', hx + 2.5, 46.8, 'L', hx - 1, 46.8, 'Z']), '#27272a'));
+          o.push(P(D(['M', hx - 1, 54, 'L', hx + 2.5, 54, 'L', hx + 2.5, 55.8, 'L', hx - 1, 55.8, 'Z']), '#27272a'));
+        });
+        o.push(C(76, 67.4, 1.6, '#e2e8f0', '#334155', 0.45));
+        o.push(C(82, 67.4, 1.6, '#e2e8f0', '#334155', 0.45));
+      }
+    },
+    /* 20. Rolls-Royce Cullinan Black Badge: SUV raksasa tegak, gril Pantheon krom, Spirit of Ecstasy, gagang coach-door tengah */
+    cullinan19: {
+      body: 'M 9,64 L 10,36 L 20,12 C 34,10 128,10 142,14 L 158,34 L 190,37 C 194,40 194,54 191,64 Z',
+      glass: 'M 23,35 L 28,16 L 136,16 L 152,35 Z',
+      pillars: [[101, 16, 4.2, 19], [58, 16, 3.8, 19]], chromeWin: true, noFin: true,
+      wb: 44, wf: 160, wy: 66, wr: 16.5, rim: 'alloy10', caliper: '#ef4444', clad: true,
+      head: [175, 39, 11, 5.8], tail: [10, 38, 6, 10], step: [62, 64, 78, 3.4], mirror: [144, 32], handles: [[89, 40], [102, 40]], drvX: 122, drvY: 32, paxX: 76,
+      detail: function (o, w, OP) {
+        var P = OP.P, L = OP.L, D = OP.D, lg = OP.lg;
+        /* Gril Pantheon tegak krom + Spirit of Ecstasy + coachline merah-emas */
+        o.push(P(D(['M', 186, 38, 'L', 193.5, 38.5, 'L', 193, 60, 'L', 186, 60, 'Z']), lg(186, 0, 194, 0, [[0, '#94a3b8'], [0.5, '#ffffff'], [1, '#64748b']]), '#334155', 0.5));
+        for (var rg = 0; rg < 4; rg++) o.push(L(187.2 + rg * 1.6, 39.5, 187.2 + rg * 1.6, 58.5, '#475569', 0.5));
+        o.push(P(D(['M', 189, 37, 'L', 190.5, 32.2, 'L', 187.2, 33.8, 'L', 189.8, 37, 'Z']), '#e2e8f0', '#475569', 0.25));
+        o.push(L(18, 41.5, 180, 41.5, '#e2c87d', 0.75));
+      }
+    },
+    /* 21. Rolls-Royce Phantom VIII Extended: limusin terpanjang, dua warna silver-navy, pilar C super tebal, gril Pantheon + Spirit of Ecstasy */
+    phantom19: {
+      body: 'M 6,67 C 5,57 6,45 12,40 L 35,37 L 50,18 C 68,15 118,15 134,19 L 154,36 L 191,39 C 195,42 195,56 192,67 Z',
+      glass: 'M 46,37 L 57,21 C 72,18 116,18 130,21 L 148,37 Z',
+      pillars: [[97, 19, 3.8, 18]], roof: '#cbd5e1', roofH: 22, chromeWin: true, noFin: true,
+      wb: 41, wf: 162, wy: 68, wr: 14.8, rim: 'retro',
+      head: [176, 42, 11, 5.4], tail: [7, 43, 8, 7], mirror: [140, 35], handles: [[89, 42], [102, 42]], drvX: 118, drvY: 34, paxX: 72,
+      detail: function (o, w, OP) {
+        var P = OP.P, L = OP.L, D = OP.D, lg = OP.lg;
+        /* Kap mesin silver dua-warna khas Phantom + gril Pantheon + Spirit of Ecstasy + coachline emas */
+        o.push(P(D(['M', 148, 36, 'L', 191, 39, 'L', 191, 41.5, 'L', 148, 38.5, 'Z']), '#cbd5e1'));
+        o.push(P(D(['M', 188, 40, 'L', 195, 40.5, 'L', 194.5, 62, 'L', 188, 62, 'Z']), lg(188, 0, 195, 0, [[0, '#94a3b8'], [0.5, '#ffffff'], [1, '#64748b']]), '#334155', 0.5));
+        for (var rg = 0; rg < 4; rg++) o.push(L(189.2 + rg * 1.5, 41.5, 189.2 + rg * 1.5, 60.5, '#475569', 0.5));
+        o.push(P(D(['M', 191, 39, 'L', 192.5, 34.2, 'L', 189.2, 35.8, 'L', 191.8, 39, 'Z']), '#e2e8f0', '#475569', 0.25));
+        o.push(L(14, 43.2, 184, 43.2, '#e2c87d', 0.75));
+      }
+    },
+    /* 22. Range Rover Autobiography LWB: atap hitam mengambang, kap clamshell, 3 insang perak vertikal khas Autobiography! */
+    rangerover19: {
+      body: 'M 10,65 C 9,53 10,39 14,32 L 22,13 C 36,11 128,11 142,15 L 158,34 L 189,37 C 193,40 193,54 190,65 Z',
+      glass: 'M 18,35 L 25,16 L 136,16 L 152,35 Z',
+      pillars: [[102, 16, 4.0, 19], [56, 16, 3.8, 19]], roof: '#0f172a', roofH: 18, chromeWin: false,
+      wb: 44, wf: 160, wy: 66, wr: 16.0, rim: 'alloy10',
+      head: [176, 39, 13, 5.2], tail: [10, 35, 6, 11], mirror: [143, 33], handles: [[76, 40], [118, 40]], drvX: 120, drvY: 32, paxX: 76,
+      detail: function (o, w, OP) {
+        var P = OP.P, L = OP.L, D = OP.D;
+        /* Insang vertikal perak Autobiography di belakang roda depan + garis clamshell hood penuh */
+        o.push(P(D(['M', 132, 39, 'L', 140, 39, 'L', 139, 55, 'L', 131, 55, 'Z']), '#e2e8f0', '#475569', 0.45));
+        for (var rg = 0; rg < 3; rg++) o.push(L(133.5 + rg * 2.1, 41, 133 + rg * 2.1, 53, '#1e293b', 0.8));
+        o.push(L(18, 37.5, 188, 37.5, 'rgba(255,255,255,0.45)', 0.9));
+        o.push(L(62, 62, 140, 62, '#e2e8f0', 1.2));
+      }
+    },
+    /* 23. Toyota Land Cruiser 300: SUV bongsor kekar, kap datar berotot, gril 4-bilah krom raksasa, spakbor kotak */
+    landcruiser: {
+      body: 'M 9,64 C 8,52 9,38 13,31 L 21,12 C 35,10 124,10 138,14 L 157,33 L 190,36 C 194,39 194,54 191,64 Z',
+      glass: 'M 19,34 L 26,16 L 133,16 L 151,34 Z',
+      pillars: [[102, 16, 3.8, 18], [56, 16, 3.8, 18]], chromeWin: true,
+      wb: 44, wf: 160, wy: 66, wr: 16.4, rim: 'alloy10', clad: true, roofRail: [28, 10, 98],
+      head: [176, 38, 13, 5.2], tail: [9, 34, 7.5, 8.5], step: [62, 64, 78, 3.4], spoiler: [12, 12, 12, 3.2], mirror: [143, 32], handles: [[76, 40], [118, 40]], drvX: 122, drvY: 32, paxX: 78,
+      detail: function (o, w, OP) {
+        var P = OP.P, L = OP.L, D = OP.D;
+        /* Gril 4-bilah krom LC300 + lekuk kaca baris ke-3 naik */
+        o.push(P(D(['M', 185, 39, 'L', 193, 39.5, 'L', 192.5, 56, 'L', 185, 56, 'Z']), '#18181b', '#cbd5e1', 0.5));
+        for (var lc = 0; lc < 4; lc++) o.push(L(186, 41.5 + lc * 3.6, 192.5, 41.7 + lc * 3.6, '#e2e8f0', 1.0));
+        o.push(P(D(['M', 180, 61, 'L', 192, 61, 'L', 190, 64.5, 'L', 180, 64.5, 'Z']), '#cbd5e1'));
+      }
+    },
+    /* 24. Toyota Alphard: MPV VIP Sultan, pilar B sirip hiu krom diagonal raksasa + gril waterfall krom penuh */
+    alphard: {
+      body: 'M 11,67 C 8,61 8,49 10,36 L 13,17 C 16,12 24,11 32,11 L 143,11 L 168,34 L 189,39 C 193,43 193,58 188,67 Z',
+      glass: 'M 16,38 L 18,16 L 141,16 L 164,37 Z',
+      pillars: [[72, 16, 4.0, 22], [17, 16, 4.2, 22]], chromeWin: true,
+      wb: 44, wf: 158, wy: 68, wr: 14.6, rim: 'alloy10',
+      head: [173, 39, 15, 5.6], tail: [10, 32, 10, 8], spoiler: [11, 11, 12, 3.2], mirror: [148, 35], handles: [[104, 42], [123, 42]], drvX: 136, drvY: 34, paxX: 78,
+      detail: function (o, w, OP) {
+        var P = OP.P, L = OP.L, D = OP.D, lg = OP.lg;
+        /* Pilar B sirip hiu krom raksasa khas Alphard */
+        o.push(P(D(['M', 110, 38, 'L', 117, 15.5, 'L', 125, 15.5, 'L', 118, 38, 'Z']), w, '#e2e8f0', 1.1));
+        /* Gril krom raksasa vertikal */
+        o.push(P(D(['M', 184, 40, 'L', 192.5, 40.5, 'L', 192, 64, 'L', 184, 64, 'Z']), lg(184, 0, 193, 0, [[0, '#64748b'], [0.5, '#f8fafc'], [1, '#475569']]), '#1e293b', 0.5));
+        for (var ag = 0; ag < 6; ag++) o.push(L(184.5, 43 + ag * 3.5, 192, 43.2 + ag * 3.5, '#94a3b8', 0.7));
+        o.push(L(58, 64.5, 144, 64.5, '#f8fafc', 1.3));
+      }
+    },
+    /* 25. Toyota Vellfire Hybrid VIP: kembaran sporty Alphard — lampu depan 2-tingkat terbelah, gril dark-chrome, aero skirt */
+    vellfire: {
+      body: 'M 11,67 C 8,61 8,49 10,36 L 13,17 C 16,12 24,11 32,11 L 143,11 L 168,34 L 189,39 C 193,43 193,58 188,67 Z',
+      glass: 'M 16,38 L 18,16 L 141,16 L 164,37 Z',
+      pillars: [[72, 16, 4.0, 22], [17, 16, 4.2, 22]], chromeWin: true,
+      wb: 44, wf: 158, wy: 68, wr: 14.8, rim: 'turbine',
+      head: [173, 39, 15, 6.2], tail: [10, 32, 10, 8], spoiler: [11, 11, 13, 3.4], mirror: [148, 35], handles: [[104, 42], [123, 42]], drvX: 136, drvY: 34, paxX: 78,
+      detail: function (o, w, OP) {
+        var P = OP.P, L = OP.L, D = OP.D;
+        /* Pilar Z krom gelap sporty + lampu depan 2-tingkat terbelah khas Vellfire */
+        o.push(P(D(['M', 112, 38, 'L', 119, 15.5, 'L', 124, 15.5, 'L', 117, 38, 'Z']), '#18181b', '#94a3b8', 0.9));
+        o.push(L(173, 42.2, 189, 42.2, '#0f172a', 1.4));
+        o.push(P(D(['M', 184, 44, 'L', 192.5, 44.5, 'L', 192, 64, 'L', 184, 64, 'Z']), '#18181b', '#64748b', 0.5));
+        for (var vg = 0; vg < 5; vg++) o.push(L(184.5, 46.5 + vg * 3.5, 192, 46.7 + vg * 3.5, '#cbd5e1', 0.9));
+        o.push(L(56, 65, 146, 65, '#cbd5e1', 1.4));
+      }
+    },
+    /* 26. Lexus LM 350h Executive VIP: MPV First-Class — pilar hitam mengambang + panah krom Arrowhead Lexus + spindle nose */
+    lexuslm: {
+      body: 'M 10,67 C 8,61 8,49 10,36 L 13,17 C 16,12 24,11 34,11 L 144,11 L 169,34 L 190,39 C 194,43 193,58 188,67 Z',
+      glass: 'M 15,38 L 17,15 L 143,15 L 165,37 Z',
+      pillars: [[112, 15, 3.8, 23], [70, 15, 3.6, 23], [16, 15, 4.0, 23]], chromeWin: true,
+      wb: 44, wf: 158, wy: 68, wr: 14.8, rim: 'alloy10',
+      head: [173, 39, 16, 4.4], tail: [10, 35, 13, 4.0], spoiler: [11, 11, 13, 3.2], mirror: [148, 35], handles: [[104, 42], [123, 42]], drvX: 136, drvY: 34, paxX: 76,
+      detail: function (o, w, OP) {
+        var P = OP.P, L = OP.L, D = OP.D;
+        /* Gelombang krom Arrowhead Lexus di garis jendela + hidung Spindle frameless + lightbar penuh */
+        o.push(P(D(['M', 16, 38, 'L', 102, 38, 'C', 112, 38, 118, 24, 126, 16, 'L', 142, 16]), 'none', '#f8fafc', 1.5));
+        o.push(P(D(['M', 184, 42, 'L', 193, 43, 'L', 192, 65, 'L', 183, 65, 'Z']), '#334155', '#cbd5e1', 0.55));
+        for (var lg2 = 0; lg2 < 6; lg2++) o.push(L(184.5, 45 + lg2 * 3.3, 192, 45.2 + lg2 * 3.3, '#94a3b8', 0.65));
+        o.push(L(10, 37, 25, 37, '#ef4444', 1.8));
+        o.push(L(56, 64.5, 146, 64.5, '#e2e8f0', 1.1));
+      }
+    }
+  };
+
   var _halus = {};
   function ambilSpek(id, bentuk) {
     var bid = String(id || '').replace(/-bekas$/, '');
@@ -1354,6 +1828,11 @@
     var out = {};
     Object.keys(base).forEach(function (k) { out[k] = base[k]; });
     Object.keys(s).forEach(function (k) { if (s[k] !== undefined) out[k] = s[k]; });
+    if (SULTAN_PRO[bid]) {
+      var spPro = SULTAN_PRO[bid];
+      Object.keys(spPro).forEach(function (k) { if (k !== 'detail' && spPro[k] !== undefined) out[k] = spPro[k]; });
+      out.sultanId = bid;
+    }
     out.bid = bid;
     if (POLES && !out.premium && out.body) {
       var kH = out.a + '|' + bid;
@@ -1551,7 +2030,7 @@
     h += '<path d="' + sp.body + '" fill="url(#' + uid + '_b)" stroke="rgba(15,23,42,0.78)" stroke-width="0.95" stroke-linejoin="round"/>';
     if (sp.roof) {
       h += '<clipPath id="' + uid + '_c"><path d="' + sp.body + '"/></clipPath>';
-      h += '<rect x="0" y="0" width="200" height="23" fill="' + sp.roof + '" clip-path="url(#' + uid + '_c)"/>';
+      h += '<rect x="0" y="0" width="200" height="' + (sp.roofH || 23) + '" fill="' + sp.roof + '" clip-path="url(#' + uid + '_c)"/>';
     }
     if (sp.cPillarAccent) h += '<path d="M 28,37 L 36,20 L 42,20 L 34,37 Z" fill="' + sp.cPillarAccent + '" opacity="0.9"/>';
     /* P179: bayangan bawah bodi, kilau bahu (shoulder line), sapuan kilap diagonal */
@@ -1925,7 +2404,7 @@
 
     if (sp.roof) {
       cx.save(); parsePathKeCanvas(cx, sp.body); cx.clip();
-      cx.fillStyle = sp.roof; cx.fillRect(0, 0, 200, 23); cx.restore();
+      cx.fillStyle = sp.roof; cx.fillRect(0, 0, 200, sp.roofH || 23); cx.restore();
     }
     if (sp.cPillarAccent) {
       cx.fillStyle = sp.cPillarAccent;
