@@ -1305,8 +1305,17 @@
     return true;
   }
 
+  /* P493: posisi lampu depan dalam koordinat lokal mobil (sebelum skala adegan) agar sorot lampu jatuh tepat di lampu, bukan di ban */
+  function titikLampu(id, bentuk) {
+    var sp = ambilSpek(id, bentuk);
+    var skala = sp.a === 'hino_box' ? 0.9 : sp.a === 'airev' ? 0.63 : (sp.a === 'brio' || sp.a === 'agya_ayla' || sp.a === 'binguoev') ? 0.64 :
+      (sp.a === 'flagship_suv' || sp.a === 'fortuner' || sp.a === 'pajerosport' || sp.a === 'g63' || sp.a === 'luxvan' || sp.a === 'hiace' || sp.a === 'staria') ? 0.72 : 0.67;
+    var lx = sp.head ? (sp.head[0] + sp.head[2]) : 186, ly = sp.head ? (sp.head[1] + sp.head[3] * 0.5) : 48;
+    return { x: (lx - 100) * skala, y: (ly - 82) * skala };
+  }
   g.KK_MOBIL_DESAIN = {
     SPEK: SPEK,
+    titikLampu: titikLampu,
     htmlPreview: htmlPreview,
     gambarCanvas: gambarCanvas
   };

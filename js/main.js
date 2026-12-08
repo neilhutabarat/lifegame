@@ -6153,7 +6153,7 @@
     var bat = Math.round((S.hp && S.hp.baterai) || 95), wfInfo = N.paketData.wifiRumah;
     var pbInfoG = DIRI.pbAktifInfo ? DIRI.pbAktifInfo(S) : null;
     var efAktif = DIRI.efekHp ? DIRI.efekHp(S, hm) : { gpsBonus: 0, kontenBonus: 0, prestiseBonus: 0, hematPersen: 0, tierLabel: 'Entry' };
-    var bhHp = DIRI.bhHpAktif ? DIRI.bhHpAktif(S, hm.id) : 100;
+    var bhHp = Math.round(DIRI.bhHpAktif ? DIRI.bhHpAktif(S, hm.id) : 100); /* P493: tanpa desimal panjang */
     var jamAwet = DIRI.estimasiJamHp ? DIRI.estimasiJamHp(S, hm) : 10;
     var pHp = DIRI.portHp ? DIRI.portHp(hm) : 'typec';
     var casEf = DIRI.wattCasEfektif ? DIRI.wattCasEfektif(S) : { ok: true, watt: hm.watt, chWatt: hm.watt, hpWatt: hm.watt };
@@ -10640,7 +10640,7 @@
       if (S.ojek && OJEK.duduk) OJEK.duduk(S, T.warkopData || { nama: T.tujuanNama || 'Warkop', kafe: false });
       else if (S.ojek) S.ojek.diWarkop = T.warkopData;
       simpan(); perbaruiAksi(); perbaruiHUD(true);
-      toast('☕ Tiba di ' + (T.tujuanNama || 'Warkop') + '. Parkir motor, lalu duduk menunggu order.', 3000);
+      toast('☕ Tiba di ' + (T.tujuanNama || 'Warkop') + '. Parkir ' + ((S.ojek && (S.ojek.mode === 'mobil' || S.ojek.mode === 'pikap')) ? 'mobil' : 'motor') + ', lalu duduk menunggu order.', 3000);
       return;
     }
     var d = T.tempatData || { id: 'warkop', nama: T.tujuanNama };
@@ -13289,7 +13289,7 @@
       '</div>' +
       infoLangka + (jenisList.length > 1 ? '<h3 class="subjudul" style="margin-top:8px">🛢️ Pilih Jenis BBM</h3><div style="display:grid;grid-template-columns:repeat(' + jenisList.length + ',1fr);gap:6px;margin-bottom:10px">' + jenisList.map(function (j) {
         var hJ = MOTOR.hargaBbm(S, j), aktifJ = j === jenis, rec = j === anjuran, stJ = window.KK_TANKI.stokJenis(S, j);
-        return '<button type="button" class="kartu-item" data-hud="bbm:' + j + '"' + (stJ === 'habis' ? ' disabled' : '') + ' style="text-align:left;cursor:' + (stJ === 'habis' ? 'not-allowed;opacity:.55;' : 'pointer;') + 'padding:8px 9px;border-width:2px;border-color:' + (aktifJ ? (warnaBbm[j] || '#dc2626') : 'rgba(0,0,0,.08)') + ';background:' + (aktifJ ? 'rgba(37,99,235,.07)' : 'rgba(255,255,255,.72)') + '">' +
+        return '<button type="button" class="kartu-item' + (aktifJ ? ' pilih' : '') + '" data-hud="bbm:' + j + '"' + (stJ === 'habis' ? ' disabled' : '') + ' style="text-align:left;cursor:' + (stJ === 'habis' ? 'not-allowed;opacity:.55;' : 'pointer;') + 'padding:8px 9px;border-width:2px;border-color:' + (aktifJ ? (warnaBbm[j] || '#dc2626') : 'rgba(0,0,0,.08)') + ';background:' + (aktifJ ? 'rgba(37,99,235,.07)' : 'rgba(255,255,255,.72)') + '">' +
           '<div style="display:flex;justify-content:space-between;align-items:center"><span style="width:9px;height:9px;border-radius:99px;background:' + (warnaBbm[j] || '#16a34a') + ';display:inline-block"></span>' + (rec ? '<span class="ki-tag milik" style="font-size:9px;padding:1px 5px">Anjuran ✓</span>' : '') + '</div>' +
           '<b style="font-size:12.5px;margin-top:3px">' + esc(N.bbm.nama[j]) + '</b>' +
           (stJ !== 'normal' ? '<small style="font-size:10px;font-weight:800;color:' + (stJ === 'habis' ? '#b91c1c' : '#b45309') + '">' + (stJ === 'habis' ? '⛔ Belum ada stok' : '⏳ Antre (langka)') + '</small>' : '') +

@@ -864,14 +864,7 @@
   /* P430: balik ke pangkalan — putar arah dulu (pelan), lalu melaju, dan melambat halus menjelang pangkalan */
   var PUTAR_MS = 6000, REM_KM = 0.6; /* P431: menepi, tunggu lajur lawan kosong, putar, lalu menambah kecepatan */
   function faktorBalik(b, o) {
-    var uP = b.mulaiMs ? Math.min(1, (Date.now() - b.mulaiMs) / PUTAR_MS) : 0;
-    var fPutar = uP < 1 ? Math.max(0.05, uP * uP) : 1;
-    /* P487: ikuti animasi di layar — jarak hampir tidak berkurang sampai putar balik selesai, lalu bertambah cepat bertahap.
-       Bila adegan jalan tidak sedang tampil (tanda tidak pernah dibuat), pakai waktu tetap seperti sebelumnya (maks 15 dtk). */
-    var pb = g.__putarBalik, kunci = ((o && o.pangkalan && o.pangkalan.wk) ? o.pangkalan.wk.nama : 'Pangkalan') + '|' + b.km;
-    if (pb && pb.key === kunci && b.mulaiMs && Date.now() - b.mulaiMs < 15000) {
-      fPutar = pb.selesai ? Math.max(0.05, Math.min(1, Math.pow((Date.now() - pb.selesai) / 2200, 2))) : 0.01;
-    }
+    var fPutar = 1; /* P493: animasi putar balik dihapus — jarak balik langsung berjalan normal */
     var sisa = Math.max(0, b.km - b.kmSelesai), fRem = Math.max(0.18, Math.min(1, sisa / REM_KM));
     return Math.min(fPutar, fRem);
   }
