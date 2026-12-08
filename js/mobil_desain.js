@@ -1555,7 +1555,7 @@
     return h;
   }
 
-  /* ---------- P516: SPRITE 3D FOTOREALISTIS WEBP TRANSPARAN (DEALER, GARASI & CANVAS JALAN 100% IDENTIK) ---------- */
+  /* ---------- P516 & P520: SPRITE 3D FOTOREALISTIS WEBP TRANSPARAN (DEALER, GARASI & CANVAS JALAN 100% IDENTIK) ---------- */
   var SPRITE_MOBIL = {
     aventadorsvj:    { src: 'img/mobil/aventadorsvj.webp?v=2',    dx: 6,  dy: 34.1, dw: 188, dh: 48.7, wb: 42.7, wf: 155.5, wy: 68.9, wr: 13.9, head: [176, 58, 15, 6] },
     huracanevo:      { src: 'img/mobil/huracanevo.webp?v=2',      dx: 8,  dy: 31.6, dw: 184, dh: 51.2, wb: 45.0, wf: 151.0, wy: 68.8, wr: 14.0, head: [172, 57, 15, 6] },
@@ -1564,7 +1564,18 @@
     audir8_19:       { src: 'img/mobil/audir8_19.webp?v=2',       dx: 9,  dy: 28.9, dw: 182, dh: 53.9, wb: 44.0, wf: 154.0, wy: 68.8, wr: 14.0, head: [172, 56, 15, 6] },
     phantom19:       { src: 'img/mobil/phantom19.webp?v=2',       dx: 3,  dy: 26.3, dw: 194, dh: 56.5, wb: 44.1, wf: 169.8, wy: 68.4, wr: 14.4, head: [181, 52, 15, 6] },
     alphard:         { src: 'img/mobil/alphard.webp?v=2',         dx: 10, dy: 10.8, dw: 180, dh: 72.0, wb: 47.8, wf: 155.8, wy: 69.0, wr: 13.8, head: [173, 46, 15, 7] },
-    landcruiser:     { src: 'img/mobil/landcruiser.webp?v=2',     dx: 9,  dy: 7.3,  dw: 182, dh: 75.5, wb: 50.0, wf: 155.0, wy: 67.8, wr: 15.0, head: [173, 42, 15, 7] }
+    landcruiser:     { src: 'img/mobil/landcruiser.webp?v=2',     dx: 9,  dy: 7.3,  dw: 182, dh: 75.5, wb: 50.0, wf: 155.0, wy: 67.8, wr: 15.0, head: [173, 42, 15, 7] },
+    /* Mobil Keluarga 3D Photorealistic Sprites */
+    jazzrs:          { src: 'img/mobil/jazzrs.webp?v=1',          dx: 12, dy: 14.4, dw: 176, dh: 68.4, wb: 41.5, wf: 151.9, wy: 69.5, wr: 13.3, head: [167, 53, 15, 7] },
+    brio:            { src: 'img/mobil/brio.webp?v=1',            dx: 13, dy: 10.5, dw: 174, dh: 72.3, wb: 47.3, wf: 148.3, wy: 68.7, wr: 14.1, head: [166, 51, 15, 7] },
+    agya:            { src: 'img/mobil/agya.webp?v=1',            dx: 13, dy: 14.9, dw: 174, dh: 67.9, wb: 41.0, wf: 153.6, wy: 69.6, wr: 13.2, head: [166, 53, 15, 7] },
+    agyagr:          { src: 'img/mobil/agya.webp?v=1',            dx: 13, dy: 14.9, dw: 174, dh: 67.9, wb: 41.0, wf: 153.6, wy: 69.6, wr: 13.2, head: [166, 53, 15, 7] },
+    ayla:            { src: 'img/mobil/ayla.webp?v=1',            dx: 13, dy: 12.5, dw: 174, dh: 70.3, wb: 40.8, wf: 155.1, wy: 69.1, wr: 13.7, head: [166, 52, 15, 7] },
+    calya:           { src: 'img/mobil/calya.webp?v=1',           dx: 10, dy: 10.5, dw: 180, dh: 72.3, wb: 47.9, wf: 161.3, wy: 68.7, wr: 14.1, head: [169, 51, 15, 7] },
+    sigra:           { src: 'img/mobil/sigra.webp?v=1',           dx: 10, dy: 12.1, dw: 180, dh: 70.7, wb: 47.7, wf: 161.2, wy: 69.0, wr: 13.8, head: [169, 52, 15, 7] },
+    avanza:          { src: 'img/mobil/avanza.webp?v=1',          dx: 9,  dy: 10.0, dw: 182, dh: 72.8, wb: 44.5, wf: 159.3, wy: 68.6, wr: 14.2, head: [170, 51, 15, 7] },
+    ertiga:          { src: 'img/mobil/ertiga.webp?v=1',          dx: 9,  dy: 12.7, dw: 182, dh: 70.1, wb: 44.6, wf: 159.0, wy: 69.1, wr: 13.7, head: [170, 52, 15, 7] },
+    innova:          { src: 'img/mobil/innova.webp?v=1',          dx: 7,  dy: 7.8,  dw: 186, dh: 75.0, wb: 44.9, wf: 157.2, wy: 68.2, wr: 14.6, head: [172, 50, 15, 7] }
   };
   var _sprImgCache = {};
   function ambilSpriteMobilImg(id) {

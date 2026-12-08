@@ -144,8 +144,8 @@
     if (!m) return 0;
     if (m.bentuk === 'pikap') return 0;
     var ref = model(m.id);
+    if (ref && ref.kursi > 0) return Math.max(m.kursi || 0, ref.kursi);
     if (m.kursi > 0) return m.kursi;
-    if (ref && ref.kursi > 0) return ref.kursi;
     return (N.bisnisMobil && N.bisnisMobil.kapasitas[m.bentuk]) || 0;
   }
   function daftarCar(S) {
