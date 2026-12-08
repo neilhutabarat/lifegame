@@ -560,7 +560,9 @@
     if (a.spare) a.spare = [x0 - 6, bYr - 4, 7, 24];
     return a;
   }
-  Object.keys(BENTUK_BARU).forEach(function (id) { if (ARCH[id]) carGen(id, ARCH[id]); });
+  /* P501: bentuk mobil dikembalikan ke desain sebelum P498 (generator tidak dipakai) */
+  var PAKAI_BENTUK_BARU = false;
+  if (PAKAI_BENTUK_BARU) Object.keys(BENTUK_BARU).forEach(function (id) { if (ARCH[id]) carGen(id, ARCH[id]); });
   /* truk kabin datar (cab-over) + boks barang */
   (function (a) {
     if (!a) return;
@@ -577,7 +579,7 @@
     a.premium = { tipe: 'truk', x0: 3, x1: x1, rY: 10, bY: 34, bYr: 34, cX: x1 - 3, aT: x1 - 6, hY: 50, yB: yB, ra: ra, gRb: [xc + 6, 34], grille: true, xc: xc };
     a.headStyle = 'premium'; a.tailStyle = 'premium';
     ['bumperF', 'bedWall', 'drlBar'].forEach(function (f) { delete a[f]; });
-  })(ARCH.hino_box);
+  })(PAKAI_BENTUK_BARU ? ARCH.hino_box : null);
 
   function detailTruk(sp, w, o, OP) {
     var P = OP.P, C = OP.C, L = OP.L, D = OP.D, lg = OP.lg, q = sp.premium, x1 = q.x1, yb = q.yB, xc = q.xc;
