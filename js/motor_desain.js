@@ -409,9 +409,14 @@
     o.push(C(x, y, r * 0.66, '#1c2027'));
     o.push(C(x, y, r * 0.75, 'none', 'rgba(255,255,255,0.55)', 0.35));
     if (rem === 'disc') {
-      o.push(C(x, y, r * 0.47, lg(x - r * 0.4, y - r * 0.4, x + r * 0.4, y + r * 0.4, [[0, '#d1d5db'], [1, '#6b7280']]), '#4b5563', 0.5));
-      for (var h = 0; h < 8; h++) { var ah = rot * 0.5 + h * Math.PI / 4; o.push(C(x + Math.cos(ah) * r * 0.36, y + Math.sin(ah) * r * 0.36, Math.max(0.45, r * 0.045), '#374151')); }
-      o.push(C(x, y, r * 0.24, '#52525b'));
+      o.push(C(x, y, r * 0.48, lg(x - r * 0.4, y - r * 0.4, x + r * 0.4, y + r * 0.4, [[0, '#e5e7eb'], [1, '#6b7280']]), '#4b5563', 0.5));
+      for (var h = 0; h < 10; h++) {
+        var ah = rot * 0.5 + h * Math.PI / 5;
+        o.push(C(x + Math.cos(ah) * r * 0.39, y + Math.sin(ah) * r * 0.39, Math.max(0.42, r * 0.04), '#374151'));
+        o.push(C(x + Math.cos(ah + 0.31) * r * 0.32, y + Math.sin(ah + 0.31) * r * 0.32, Math.max(0.36, r * 0.032), '#374151'));
+      }
+      o.push(C(x, y, r * 0.27, lg(x - r * 0.2, y - r * 0.2, x + r * 0.2, y + r * 0.2, [[0, '#78716c'], [1, '#27272a']]), '#52525b', 0.4));
+      for (var rb = 0; rb < 5; rb++) { var ab = rot * 0.5 + rb * Math.PI * 0.4; o.push(C(x + Math.cos(ab) * r * 0.22, y + Math.sin(ab) * r * 0.22, Math.max(0.35, r * 0.03), '#d4d4d8')); }
     } else if (rem === 'drum' || rem === 'hub') {
       o.push(C(x, y, r * (rem === 'hub' ? 0.5 : 0.34), lg(x - r * 0.3, y - r * 0.3, x + r * 0.3, y + r * 0.3, [[0, '#9ca3af'], [1, '#374151']]), '#27272a', 0.5));
       if (rem === 'hub') o.push(C(x, y, r * 0.38, 'none', '#22c55e', 0.6));
@@ -432,7 +437,12 @@
       }
     }
     o.push(C(x, y, r * 0.15, lg(x - 2, y - 2, x + 2, y + 2, [[0, KROM[0]], [1, KROM[2]]]), '#1f2937', 0.4));
-    if (rem === 'disc') o.push(P(D(['M', x + r * 0.2, y - r * 0.58, 'C', x + r * 0.44, y - r * 0.6, x + r * 0.58, y - r * 0.44, x + r * 0.6, y - r * 0.2, 'L', x + r * 0.42, y - r * 0.18, 'C', x + r * 0.4, y - r * 0.32, x + r * 0.32, y - r * 0.4, x + r * 0.18, y - r * 0.42, 'Z']), jenisRem || '#b91c1c', '#3f0d0d', 0.4));
+    o.push(C(x + Math.cos(rot + 2.4) * r * 0.64, y + Math.sin(rot + 2.4) * r * 0.64, Math.max(0.42, r * 0.036), '#cbd5e1'));
+    if (rem === 'disc') {
+      o.push(P(D(['M', x + r * 0.2, y - r * 0.58, 'C', x + r * 0.44, y - r * 0.6, x + r * 0.58, y - r * 0.44, x + r * 0.6, y - r * 0.2, 'L', x + r * 0.42, y - r * 0.18, 'C', x + r * 0.4, y - r * 0.32, x + r * 0.32, y - r * 0.4, x + r * 0.18, y - r * 0.42, 'Z']), jenisRem || '#b91c1c', '#3f0d0d', 0.4));
+      o.push(C(x + r * 0.42, y - r * 0.46, Math.max(0.55, r * 0.048), '#e5e7eb', '#27272a', 0.25));
+      o.push(C(x + r * 0.50, y - r * 0.30, Math.max(0.55, r * 0.048), '#e5e7eb', '#27272a', 0.25));
+    }
     return o;
   }
 
@@ -942,9 +952,10 @@
     if (MOTOR_BARU && fam !== 'step' && fam !== 'maxi' && sp.a !== 'sport' && sp.a !== 'superbike') return rakitLaki(sp, w, rot); /* P500: sport & superbike kembali ke desain fairing lama */
     if (fam === 'step' || fam === 'maxi') {
       var mx = fam === 'maxi';
-      /* shock belakang (di balik bodi) */
+      /* shock belakang berpegas ulir */
       o.push(L(B + 3, Y - 4, B + 12, Y - 21, '#3f3f46', 3.2));
       o.push(L(B + 4, Y - 6, B + 11, Y - 19, sp.tabungShock ? '#eab308' : '#b91c1c', 1.6));
+      for (var sc0 = 0; sc0 < 5; sc0++) { var u0 = 0.2 + sc0 * 0.14; o.push(L(B + 3 + 9 * u0 - 1.5, Y - 4 - 17 * u0 - 0.6, B + 3 + 9 * u0 + 1.5, Y - 4 - 17 * u0 + 0.6, '#d4d4d8', 0.75)); }
       /* spakbor belakang */
       var spakB = D(['M', B - R * 0.85, Y - R * 0.55, 'C', B - R * 0.6, Y - R * 1.15, B + R * 0.35, Y - R * 1.2, B + R * 0.75, Y - R * 0.9, 'L', B + R * 0.6, Y - R * 0.75, 'C', B + R * 0.2, Y - R * 1.02, B - R * 0.5, Y - R * 0.98, B - R * 0.7, Y - R * 0.45, 'Z']);
       o.push(P(spakB, '#18181b')); clips.push(spakB);
@@ -965,10 +976,15 @@
         for (var bc = 0; bc < 4; bc++) o.push(C(B + 6 + bc * 7, Y - 9.6 + bc * 0.3, 0.5, '#3f3f46'));
         o.push(P(D(['M', B + 8, Y - 13, 'L', B + 24, Y - 13.5, 'L', B + 23, Y - 10.5, 'L', B + 9, Y - 10, 'Z']), '#1f2227', '#0b0c0e', 0.3));
         o.push(L(B + 26, Y - 3, B + 30, Y + 2, '#27272a', 1.1));
+        /* tuas kickstarter */
+        o.push(L(B + 14, Y - 4, B + 8, Y - 1, '#a1a1aa', 1.1));
+        o.push(L(B + 6.5, Y - 1, B + 9, Y - 1, '#18181b', 1.8));
       }
-      /* garpu depan */
+      /* garpu depan + segel debu + selang rem */
       o.push(L(F, Y, F - 7, Y - 30, '#27272a', 4));
       o.push(L(F - 0.6, Y - 3, F - 6.4, Y - 27, lg(F - 8, 0, F + 2, 0, KROM.map(function (c, i) { return [i / 2, c]; })), 2.2));
+      o.push(L(F - 2.4, Y - 13, F - 4.6, Y - 12.2, '#0f172a', 1.8));
+      o.push(P(D(['M', F - 6, Y - 26, 'C', F - 2, Y - 18, F + 1, Y - 10, F + 3, Y - 6]), 'none', '#111827', 0.75));
       /* bodi belakang (body cover) */
       var tB = sp.tail ? sp.tail[0] + 2 : B - 19;
       var rear = bulat ? D(['M', tB - 2, Y - 18, 'C', tB - 4, Y - 27, B + 2, Y - 29, B + 28, Y - 21, 'C', B + 32, Y - 18, B + 33, Y - 12, B + 34, Y - 7, 'L', B + 18, Y - 7, 'C', B + (tanpaCvt ? 10 : 12), Y - (tanpaCvt ? 2 : 11), B - 4, Y - (tanpaCvt ? 2 : 13), B - 13, Y - (tanpaCvt ? 6 : 15), 'Z'])
@@ -1077,8 +1093,9 @@
       o = o.concat(knalpotOps(sp, [E2[0] + E2[2] * 0.85, E2[1] + E2[3]]));
       o = o.concat(rodaOps(B, Y, R, rot, rimCol, wire, 'disc', sp.caliper));
       o = o.concat(rodaOps(F, Y, R, rot, rimCol, wire, 'disc', sp.caliper || (sp.usdGold ? '#d4a843' : '#b91c1c')));
-      /* gir belakang + rantai */
+      /* gir belakang berbaut + rantai + penyetel rantai */
       o.push(C(B, Y, R * 0.4, 'none', '#71717a', 1.4));
+      for (var gb = 0; gb < 5; gb++) { var ag = rot + gb * Math.PI * 0.4; o.push(C(B + Math.cos(ag) * R * 0.30, Y + Math.sin(ag) * R * 0.30, 0.5, '#cbd5e1')); }
       o.push(L(piv[0] + 3, piv[1] - 3, B, Y - R * 0.4, '#3f3f46', 0.9));
       o.push(L(piv[0] + 3, piv[1] + 3, B, Y + R * 0.4, '#3f3f46', 0.9));
       /* lengan ayun */
@@ -1088,10 +1105,12 @@
       o.push(L(piv[0], piv[1] - 4, F - 14, Y - 40, fr, 2.2));
       o.push(L(piv[0] + 2, piv[1], F - 16, Y - 34, fr, 1.6));
       o = o.concat(mesinOps(E2, sp.a !== 'superbike' && sp.a !== 'sport'));
-      /* garpu teleskopik / USD */
+      /* garpu teleskopik / USD + segel debu + selang rem */
       var fk = sp.fork || [F, Y, F - 12, Y - 34];
       o.push(L(fk[0], fk[1], fk[2], fk[3], '#18181b', 4.4));
       o.push(L(fk[0] - 0.8, fk[1] - 2, fk[2] + 0.6, fk[3] + 2, sp.usdGold ? lg(fk[2] - 2, 0, fk[2] + 3, 0, [[0, '#fde68a'], [0.5, '#d4a843'], [1, '#92400e']]) : lg(fk[2] - 2, 0, fk[2] + 3, 0, KROM.map(function (c, i) { return [i / 2, c]; })), 2.4));
+      o.push(L((fk[0] + fk[2]) * 0.5 - 1.5, (fk[1] + fk[3]) * 0.5 - 0.5, (fk[0] + fk[2]) * 0.5 + 1.5, (fk[1] + fk[3]) * 0.5 + 0.5, '#0f172a', 1.8));
+      o.push(P(D(['M', fk[2] + 1, fk[3] + 6, 'C', fk[0] - 2, fk[1] - 18, fk[0] + 2, fk[1] - 10, fk[0] + 4, fk[1] - 5]), 'none', '#111827', 0.75));
       tutupOps(sp, sp.body, w, o); if (sp.body) clips.push(sp.body);
       if (sp.trellis) o.push(P('M 60,44 L 84,38 L 96,49 L 70,51 Z', 'none', sp.trellis, 2));
       if (sp.livery) o.push(L(42, 44, 108, 41, sp.livery, 2.4));
@@ -1124,12 +1143,14 @@
   function polesMotor(sp, w, fam, bulat) {
     var o = [], h = sp.head, t = sp.tail;
     if (h && !sp.roundHead && sp.headStyle !== 'bulat') {
-      o.push(L(h[0] + 0.6, h[1] + h[3] * 0.35, h[0] + h[2] + 0.6, h[1] + h[3] * 0.1, '#ffffff', 0.8));
-      o.push(C(h[0] + h[2] * 0.7, h[1] + h[3] * 0.6, Math.max(0.8, h[3] * 0.22), rg(h[0] + h[2] * 0.7, h[1] + h[3] * 0.5, 1.4, [[0, '#ffffff'], [1, '#93c5fd']])));
+      o.push(L(h[0] + 0.6, h[1] + h[3] * 0.35, h[0] + h[2] + 0.6, h[1] + h[3] * 0.1, '#ffffff', 0.9));
+      o.push(C(h[0] + h[2] * 0.7, h[1] + h[3] * 0.6, Math.max(0.85, h[3] * 0.24), rg(h[0] + h[2] * 0.7, h[1] + h[3] * 0.5, 1.4, [[0, '#ffffff'], [0.6, '#bae6fd'], [1, '#38bdf8']])));
+      o.push(C(h[0] + 1.2, h[1] + h[3] * 0.65, 0.85, '#f59e0b', '#7c2d12', 0.25));
     }
     if (sp.roundHead) { var rh = sp.roundHead; o.push(C(rh[0], rh[1], rh[2] + 1.2, 'none', 'rgba(255,255,255,0.7)', 0.5)); o.push(C(rh[0] - rh[2] * 0.35, rh[1] - rh[2] * 0.35, rh[2] * 0.25, 'rgba(255,255,255,0.9)')); }
     if (t) {
-      o.push(L(t[0] - 1.5, t[1] + 1.2, t[0] + t[2], t[1] + 1, '#fee2e2', 0.7));
+      o.push(L(t[0] - 1.5, t[1] + 1.2, t[0] + t[2], t[1] + 1, '#fee2e2', 0.75));
+      o.push(L(t[0] - 0.8, t[1] + 2.4, t[0] + t[2] * 0.7, t[1] + 2.3, '#f8fafc', 0.5));
       if (!bulat) {
         var tx = t[0], ty = t[1];
         o.push(P(D(['M', tx + 4, ty + 4, 'L', tx - 1, ty + 5.5, 'L', tx - 5, ty + 13, 'L', tx - 2.6, ty + 14, 'L', tx + 1, ty + 8, 'L', tx + 6, ty + 7, 'Z']), '#15171b'));
