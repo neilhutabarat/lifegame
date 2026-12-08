@@ -603,15 +603,23 @@
     var OP = g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN._ops; if (!OP || sp.premium || !POLES) return null;
     var P = OP.P, C = OP.C, L = OP.L, D = OP.D, lg = OP.lg, o = [];
     var b = bboxD(sp.body), gk = bboxD(sp.glass), belt = gk.y1, wy = sp.wy, krom = !!sp.chromeWin;
-    /* kilap cat: sapuan atap, pantulan cakrawala di pintu, bayangan bawah lebih dalam, garis tepi atas terang */
+    /* kilap cat studio 3D: sapuan langit atap, garis pantulan cakrawala kontras tinggi di pintu, bayangan bawah dalam */
     o.push({ k: 'g', clip: sp.body, ops: [
-      P(D(['M', 0, b.y0 - 2, 'L', 200, b.y0 - 2, 'L', 200, b.y0 + 3.2, 'L', 0, b.y0 + 3.2, 'Z']), 'rgba(255,255,255,0.20)'),
-      P(D(['M', 0, belt + 9, 'L', 200, belt + 7.5, 'L', 200, belt + 11.5, 'L', 0, belt + 13, 'Z']), 'rgba(255,255,255,0.16)'),
-      P(D(['M', 0, belt + 13, 'L', 200, belt + 11.5, 'L', 200, belt + 13.5, 'L', 0, belt + 15, 'Z']), 'rgba(15,23,42,0.10)'),
-      P(D(['M', 0, wy - 5, 'L', 200, wy - 5, 'L', 200, 90, 'L', 0, 90, 'Z']), lg(0, wy - 5, 0, wy + 4, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0.28)']])),
-      P(D(['M', gk.x0 + gk.w * 0.62, 0, 'L', gk.x0 + gk.w * 0.7, 0, 'L', gk.x0 + gk.w * 0.46, 90, 'L', gk.x0 + gk.w * 0.38, 90, 'Z']), 'rgba(255,255,255,0.06)')
+      P(D(['M', 0, b.y0 - 2, 'L', 200, b.y0 - 2, 'L', 200, b.y0 + 3.6, 'L', 0, b.y0 + 3.6, 'Z']), 'rgba(255,255,255,0.34)'),
+      P(D(['M', 0, belt + 4, 'L', 200, belt + 2.5, 'L', 200, belt + 6.5, 'L', 0, belt + 8, 'Z']), 'rgba(255,255,255,0.28)'),
+      P(D(['M', 0, belt + 8, 'L', 200, belt + 6.5, 'L', 200, belt + 11.5, 'L', 0, belt + 13, 'Z']), 'rgba(2,6,23,0.20)'),
+      P(D(['M', 0, belt + 13, 'L', 200, belt + 11.5, 'L', 200, belt + 15.5, 'L', 0, belt + 17, 'Z']), 'rgba(255,255,255,0.14)'),
+      P(D(['M', 0, wy - 4, 'L', 200, wy - 4, 'L', 200, 90, 'L', 0, 90, 'Z']), lg(0, wy - 4, 0, wy + 5, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0.40)']])),
+      P(D(['M', gk.x0 + gk.w * 0.58, 0, 'L', gk.x0 + gk.w * 0.72, 0, 'L', gk.x0 + gk.w * 0.44, 90, 'L', gk.x0 + gk.w * 0.30, 90, 'Z']), 'rgba(255,255,255,0.09)')
     ] });
-    o.push(P(sp.body, 'none', 'rgba(255,255,255,0.18)', 0.5));
+    o.push(P(sp.body, 'none', 'rgba(255,255,255,0.24)', 0.55));
+    /* siluet sandaran kepala kursi (interior kabin) halus di balik kaca film */
+    if (!sp.boxTruk && gk.w > 28) {
+      o.push({ k: 'g', clip: sp.glass, ops: [
+        P(D(['M', gk.x1 - 26, belt + 2, 'L', gk.x1 - 23, belt - 11, 'C', gk.x1 - 22, belt - 13, gk.x1 - 17, belt - 13, gk.x1 - 16, belt - 10, 'L', gk.x1 - 18, belt + 2, 'Z']), 'rgba(15,23,42,0.58)'),
+        gk.w > 54 ? P(D(['M', gk.x0 + 22, belt + 2, 'L', gk.x0 + 25, belt - 10, 'C', gk.x0 + 26, belt - 12, gk.x0 + 31, belt - 12, gk.x0 + 32, belt - 9, 'L', gk.x0 + 30, belt + 2, 'Z']), 'rgba(15,23,42,0.52)') : L(0, 0, 0, 0, 'none', 0)
+      ] });
+    }
     /* list kaca bawah (krom untuk mobil mewah, hitam glossy lainnya) */
     o.push(L(gk.x0 + 2, belt + 0.8, gk.x1 - 3, belt + 0.8, krom ? '#e5e7eb' : 'rgba(15,23,42,0.85)', krom ? 1 : 0.9));
     o.push(L(gk.x0 + 2, belt + 1.6, gk.x1 - 3, belt + 1.6, 'rgba(255,255,255,0.22)', 0.4));
@@ -634,16 +642,25 @@
     o.push(P(D(['M', gk.x1 - 15, belt - 0.6, 'C', gk.x1 - 12, belt - 4.2, gk.x1 - 7, belt - 4.4, gk.x1 - 4, belt - 0.8, 'Z']), 'rgba(15,23,42,0.55)'));
     o.push(L(gk.x1 - 12.5, belt - 3.6, gk.x1 - 10, belt - 0.8, 'rgba(30,41,59,0.75)', 1.2));
     o.push(L(gk.x1 - 11, belt - 1.1, gk.x1 - 2.5, belt - 2.4, '#0f172a', 0.9));
-    /* kilau lensa lampu depan bi-LED & sein sudut + lampu belakang 3D */
-    if (sp.head && sp.headStyle !== 'bulat' && !sp.roundHead) {
+    /* kilau lensa lampu depan bi-LED / bulat halo / piksel & lampu belakang 3D (bersih tanpa garis kartun cokelat) */
+    if (sp.head) {
       var h = sp.head, hx0 = h[0], hy0 = h[1], hw = h[2], hh = Math.max(3.6, h[3]);
-      o.push(P(D(['M', hx0, hy0 + hh * 0.35, 'C', hx0 + hw * 0.3, hy0 - 0.4, hx0 + hw * 0.75, hy0 - 0.6, hx0 + hw + 1, hy0 + 0.2, 'L', hx0 + hw + 1, hy0 + hh * 0.8, 'C', hx0 + hw * 0.6, hy0 + hh + 0.6, hx0 + hw * 0.25, hy0 + hh + 0.4, hx0, hy0 + hh * 0.35, 'Z']), lg(0, hy0, 0, hy0 + hh, [[0, '#334155'], [1, '#020617']]), '#0b0d10', 0.5));
-      o.push(L(hx0 + 1, hy0 + hh * 0.3, hx0 + hw + 0.4, hy0 + 0.6, '#e0f2fe', 1.1));
-      o.push(C(hx0 + 1.8, hy0 + hh * 0.56, 0.9, '#f59e0b', '#7c2d12', 0.2));
-      o.push(C(hx0 + hw - 2.4, hy0 + hh * 0.6, 1.35, OP.rg(hx0 + hw - 2.7, hy0 + hh * 0.5, 1.4, [[0, '#ffffff'], [0.6, '#bae6fd'], [1, '#38bdf8']]), '#475569', 0.3));
-      if (hw > 9) o.push(C(hx0 + hw - 6, hy0 + hh * 0.64, 1.15, OP.rg(hx0 + hw - 6.3, hy0 + hh * 0.55, 1.15, [[0, '#ffffff'], [1, '#93c5fd']]), '#475569', 0.25));
-    } else if (sp.head) {
-      var hb = sp.head; o.push(C(hb[0] + hb[2] - 2.6, hb[1] + hb[3] * 0.5, 1.1, 'rgba(255,255,255,0.9)'));
+      if (sp.headStyle === 'bulat' || sp.roundHead) {
+        var rB = Math.max(3.0, Math.min(4.8, Math.max(hw, hh) * 0.48));
+        var cxB = hx0 + hw - rB + 0.8, cyB = hy0 + hh * 0.5;
+        o.push(C(cxB, cyB, rB + 0.7, '#0f172a', '#475569', 0.5));
+        o.push(C(cxB, cyB, rB, OP.rg(cxB - 0.8, cyB - 0.8, rB, [[0, '#ffffff'], [0.55, '#e0f2fe'], [1, '#64748b']])));
+        o.push(C(cxB, cyB, rB * 0.82, 'none', '#f0f9ff', 0.75));
+      } else if (sp.headStyle === 'piksel') {
+        o.push(P(D(['M', hx0, hy0, 'L', hx0 + hw + 1, hy0, 'L', hx0 + hw + 1, hy0 + hh, 'L', hx0, hy0 + hh, 'Z']), '#0b0d10', '#475569', 0.4));
+        for (var pk = 0; pk < 4; pk++) o.push(P(D(['M', hx0 + 0.8 + pk * (hw / 4), hy0 + 0.9, 'L', hx0 + (pk + 0.78) * (hw / 4), hy0 + 0.9, 'L', hx0 + (pk + 0.78) * (hw / 4), hy0 + hh - 0.9, 'L', hx0 + 0.8 + pk * (hw / 4), hy0 + hh - 0.9, 'Z']), '#e0f2fe', '#38bdf8', 0.3));
+      } else {
+        o.push(P(D(['M', hx0, hy0 + hh * 0.35, 'C', hx0 + hw * 0.3, hy0 - 0.5, hx0 + hw * 0.75, hy0 - 0.7, hx0 + hw + 1.2, hy0 + 0.1, 'L', hx0 + hw + 1.2, hy0 + hh * 0.85, 'C', hx0 + hw * 0.6, hy0 + hh + 0.6, hx0 + hw * 0.25, hy0 + hh + 0.4, hx0, hy0 + hh * 0.35, 'Z']), lg(0, hy0, 0, hy0 + hh, [[0, '#334155'], [1, '#020617']]), '#0f172a', 0.45));
+        o.push(L(hx0 + 1, hy0 + hh * 0.28, hx0 + hw + 0.6, hy0 + 0.5, '#f0f9ff', 1.25));
+        o.push(C(hx0 + 1.8, hy0 + hh * 0.56, 0.95, '#f59e0b', '#7c2d12', 0.2));
+        o.push(C(hx0 + hw - 2.4, hy0 + hh * 0.6, 1.4, OP.rg(hx0 + hw - 2.7, hy0 + hh * 0.5, 1.45, [[0, '#ffffff'], [0.6, '#bae6fd'], [1, '#38bdf8']]), '#475569', 0.3));
+        if (hw > 9) o.push(C(hx0 + hw - 6, hy0 + hh * 0.64, 1.2, OP.rg(hx0 + hw - 6.3, hy0 + hh * 0.55, 1.2, [[0, '#ffffff'], [1, '#93c5fd']]), '#475569', 0.25));
+      }
     }
     /* gril intake bawah & lampu kabut depan realistis untuk semua mobil */
     if (!sp.boxTruk && sp.head) {
@@ -657,10 +674,19 @@
       o.push(C(b.x1 - 13.5, gyB + 2.6, 1.4, '#f8fafc', '#1e293b', 0.5));
     }
     if (sp.tail) {
-      var t = sp.tail;
-      o.push(P(D(['M', t[0], t[1], 'L', t[0] + t[2], t[1], 'L', t[0] + t[2], t[1] + t[3], 'L', t[0], t[1] + t[3], 'Z']), lg(t[0], 0, t[0] + t[2], 0, [[0, '#7f1d1d'], [0.5, '#ef4444'], [1, '#fca5a5']]), '#450a0a', 0.4));
-      o.push(L(t[0] + 0.6, t[1] + t[3] * 0.30, t[0] + t[2] - 0.3, t[1] + t[3] * 0.30, '#fee2e2', 0.8));
-      o.push(L(t[0] + 0.8, t[1] + t[3] * 0.66, t[0] + t[2] - 0.5, t[1] + t[3] * 0.66, '#f8fafc', 0.55));
+      var t = sp.tail, tx0 = t[0], ty0 = t[1], tw0 = t[2], th0 = t[3];
+      if (sp.tailStyle === 'boomerang') {
+        o.push(P(D(['M', tx0 - 0.5, ty0 - 3, 'L', tx0 + 3.2, ty0 - 3, 'L', tx0 + 3.2, ty0 + th0 - 2.2, 'L', tx0 + tw0 + 1.5, ty0 + th0 - 2.2, 'L', tx0 + tw0 + 1.5, ty0 + th0 + 0.8, 'L', tx0 - 0.5, ty0 + th0 + 0.8, 'Z']), lg(tx0, 0, tx0 + tw0, 0, [[0, '#7f1d1d'], [0.5, '#ef4444'], [1, '#fca5a5']]), '#450a0a', 0.4));
+        o.push(L(tx0 + 1.2, ty0 - 2, tx0 + 1.2, ty0 + th0 - 1, '#fee2e2', 0.75));
+      } else if (sp.tailStyle === 'vert') {
+        o.push(P(D(['M', tx0 - 0.5, ty0 - 2.5, 'L', tx0 + Math.max(3.8, tw0 * 0.65), ty0 - 2.5, 'L', tx0 + Math.max(3.8, tw0 * 0.65), ty0 + th0 + 3.5, 'L', tx0 - 0.5, ty0 + th0 + 3.5, 'Z']), lg(tx0, 0, tx0 + tw0, 0, [[0, '#7f1d1d'], [0.5, '#ef4444'], [1, '#fca5a5']]), '#450a0a', 0.4));
+        o.push(L(tx0 + 1.2, ty0 - 1, tx0 + 1.2, ty0 + th0 + 1, '#fee2e2', 0.75));
+        o.push(L(tx0 + 0.6, ty0 + th0 + 1.4, tx0 + Math.max(3.2, tw0 * 0.55), ty0 + th0 + 1.4, '#f8fafc', 0.7));
+      } else {
+        o.push(P(D(['M', tx0, ty0, 'L', tx0 + tw0 + 1.5, ty0, 'L', tx0 + tw0 + 1.5, ty0 + th0, 'L', tx0, ty0 + th0, 'Z']), lg(tx0, 0, tx0 + tw0, 0, [[0, '#7f1d1d'], [0.5, '#ef4444'], [1, '#fca5a5']]), '#450a0a', 0.4));
+        o.push(L(tx0 + 0.6, ty0 + th0 * 0.30, tx0 + tw0 + 1.0, ty0 + th0 * 0.30, '#fee2e2', 0.85));
+        o.push(L(tx0 + 0.8, ty0 + th0 * 0.68, tx0 + tw0 + 0.6, ty0 + th0 * 0.68, '#f8fafc', 0.6));
+      }
     }
     if (!sp.bedLine && !sp.boxTruk) {
       var y0 = sp.wy - 2.5, xa = sp.wb + sp.wr + 5, xb = sp.wf - sp.wr - 5;
@@ -1482,16 +1508,16 @@
   function htmlPreview(id, bentuk, warnaKustom) {
     var sp = ambilSpek(id, bentuk);
     var w = warnaKustom || sp.w || '#cbd5e1';
-    var wHi = geserHex(w, 48), wMid = geserHex(w, 8), wShade = geserHex(w, -26), wLo = geserHex(w, -58);
+    var wHi = geserHex(w, 60), wMid = geserHex(w, 16), wShade = geserHex(w, -34), wLo = geserHex(w, -64);
     var uid = 'mb_' + sp.bid + '_' + String(w).replace('#', '');
     var h = '<svg viewBox="0 0 200 90" width="100%" height="64" style="display:block;margin:2px auto 4px">';
     h += '<defs>' +
       '<linearGradient id="' + uid + '_b" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0%" stop-color="' + wHi + '"/><stop offset="32%" stop-color="' + wMid + '"/>' +
-        '<stop offset="56%" stop-color="' + wShade + '"/><stop offset="72%" stop-color="' + wMid + '"/><stop offset="100%" stop-color="' + wLo + '"/>' +
+        '<stop offset="0%" stop-color="' + wHi + '"/><stop offset="28%" stop-color="' + wMid + '"/>' +
+        '<stop offset="52%" stop-color="' + wShade + '"/><stop offset="70%" stop-color="' + wMid + '"/><stop offset="100%" stop-color="' + wLo + '"/>' +
       '</linearGradient>' +
       '<linearGradient id="' + uid + '_g" x1="0" y1="0" x2="0.35" y2="1">' +
-        '<stop offset="0%" stop-color="#5b6b82"/><stop offset="38%" stop-color="#1e293b"/><stop offset="78%" stop-color="#0b1220"/><stop offset="100%" stop-color="#334155"/>' +
+        '<stop offset="0%" stop-color="#475569"/><stop offset="35%" stop-color="#0f172a"/><stop offset="75%" stop-color="#020617"/><stop offset="100%" stop-color="#1e293b"/>' +
       '</linearGradient>' +
       '<linearGradient id="' + uid + '_sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.38"/></linearGradient>' +
       '<linearGradient id="' + uid + '_hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="60%" stop-color="#fff" stop-opacity="0.42"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
@@ -1508,7 +1534,7 @@
     if (sp.spoiler) h += '<rect x="' + sp.spoiler[0] + '" y="' + sp.spoiler[1] + '" width="' + sp.spoiler[2] + '" height="' + sp.spoiler[3] + '" rx="1.2" fill="#0f172a"/>';
     if (sp.sideTank) h += '<rect x="' + sp.sideTank[0] + '" y="' + sp.sideTank[1] + '" width="' + sp.sideTank[2] + '" height="' + sp.sideTank[3] + '" rx="2" fill="#1e293b"/>';
     var dbS = detailBawahMobil(sp); if (dbS) h += g.KK_MOTOR_DESAIN._ops.lukisSvg(dbS, uid + 'w');
-    h += '<path d="' + sp.body + '" fill="url(#' + uid + '_b)" stroke="#3b2826" stroke-width="1.3" stroke-linejoin="round"/>';
+    h += '<path d="' + sp.body + '" fill="url(#' + uid + '_b)" stroke="rgba(15,23,42,0.78)" stroke-width="0.95" stroke-linejoin="round"/>';
     if (sp.roof) {
       h += '<clipPath id="' + uid + '_c"><path d="' + sp.body + '"/></clipPath>';
       h += '<rect x="0" y="0" width="200" height="23" fill="' + sp.roof + '" clip-path="url(#' + uid + '_c)"/>';
@@ -1552,14 +1578,11 @@
     if (sp.handles && !sp.premium && !POLES) sp.handles.forEach(function (hd) {
       h += '<rect x="' + hd[0] + '" y="' + hd[1] + '" width="6.5" height="2" rx="1" fill="' + (sp.chromeWin ? '#e2e8f0' : '#1e293b') + '"/>';
     });
+    if (sp.cladding) h += '<clipPath id="' + uid + '_k"><path d="' + sp.body + '"/></clipPath><rect x="0" y="' + (sp.wy - 3) + '" width="200" height="8" fill="rgba(24,24,27,0.92)" clip-path="url(#' + uid + '_k)"/>';
     if (sp.drlBar) h += '<rect x="' + sp.drlBar[0] + '" y="' + sp.drlBar[1] + '" width="' + sp.drlBar[2] + '" height="' + sp.drlBar[3] + '" rx="1.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.6"/>';
-    if (sp.head && !sp.headStyle) h += '<rect x="' + sp.head[0] + '" y="' + sp.head[1] + '" width="' + sp.head[2] + '" height="' + sp.head[3] + '" rx="2" fill="#e0f2fe" stroke="#64748b" stroke-width="0.6"/>';
-    if (sp.tail && !sp.tailStyle) h += '<rect x="' + sp.tail[0] + '" y="' + sp.tail[1] + '" width="' + sp.tail[2] + '" height="' + sp.tail[3] + '" rx="1.6" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.6"/>';
-    h += lukisCiriSvg(ciriLampu(sp));
     var dtS = detailMobil(sp, w) || detailPoles(sp, w); if (dtS) h += g.KK_MOTOR_DESAIN._ops.lukisSvg(dtS, uid + 'p');
-    if (sp.cladding) h += '<clipPath id="' + uid + '_k"><path d="' + sp.body + '"/></clipPath><rect x="0" y="' + (sp.wy - 8) + '" width="200" height="16" fill="rgba(39,39,42,0.92)" clip-path="url(#' + uid + '_k)"/>';
     h += '<clipPath id="' + uid + '_a"><path d="' + sp.body + '"/></clipPath><g clip-path="url(#' + uid + '_a)">' +
-      '<circle cx="' + sp.wb + '" cy="' + sp.wy + '" r="' + (sp.wr + 3.4) + '" fill="#241714"/><circle cx="' + sp.wf + '" cy="' + sp.wy + '" r="' + (sp.wr + 3.4) + '" fill="#241714"/></g>';
+      '<circle cx="' + sp.wb + '" cy="' + sp.wy + '" r="' + (sp.wr + 3.4) + '" fill="#090b0f"/><circle cx="' + sp.wf + '" cy="' + sp.wy + '" r="' + (sp.wr + 3.4) + '" fill="#090b0f"/></g>';
     if (sp.flare) h += '<path d="M ' + (sp.wb - sp.wr - 5) + ',' + sp.wy + ' A ' + (sp.wr + 5) + ',' + (sp.wr + 5) + ' 0 0 1 ' + (sp.wb + sp.wr + 5) + ',' + sp.wy + '" fill="none" stroke="#27272a" stroke-width="3" stroke-linecap="round"/><path d="M ' + (sp.wf - sp.wr - 5) + ',' + sp.wy + ' A ' + (sp.wr + 5) + ',' + (sp.wr + 5) + ' 0 0 1 ' + (sp.wf + sp.wr + 5) + ',' + sp.wy + '" fill="none" stroke="#27272a" stroke-width="3" stroke-linecap="round"/>';
     h += svgRoda(sp.wb, sp.wy, sp.wr, sp.rim, sp.caliper);
     h += svgRoda(sp.wf, sp.wy, sp.wr, sp.rim, sp.caliper);
@@ -1842,14 +1865,14 @@
     }
 
     var bg = cx.createLinearGradient(0, 12, 0, 70);
-    bg.addColorStop(0, geserHex(w, 48));
-    bg.addColorStop(0.32, geserHex(w, 10));
-    bg.addColorStop(0.56, geserHex(w, -26));
-    bg.addColorStop(0.72, geserHex(w, 12));
-    bg.addColorStop(1, geserHex(w, -58));
+    bg.addColorStop(0, geserHex(w, 60));
+    bg.addColorStop(0.28, geserHex(w, 16));
+    bg.addColorStop(0.52, geserHex(w, -34));
+    bg.addColorStop(0.70, geserHex(w, 14));
+    bg.addColorStop(1, geserHex(w, -64));
 
     var gl = cx.createLinearGradient(0, 12, 14, 44);
-    gl.addColorStop(0, '#5b6b82'); gl.addColorStop(0.38, '#1e293b'); gl.addColorStop(0.78, '#0b1220'); gl.addColorStop(1, '#334155');
+    gl.addColorStop(0, '#475569'); gl.addColorStop(0.35, '#0f172a'); gl.addColorStop(0.75, '#020617'); gl.addColorStop(1, '#1e293b');
 
     if (sp.spare) {
       cx.fillStyle = '#111827'; cx.fillRect(sp.spare[0], sp.spare[1], sp.spare[2], sp.spare[3]);
@@ -1879,7 +1902,7 @@
     cx.fillStyle = 'rgba(255,255,255,0.35)'; cx.fillRect(0, gpk.atap, 200, 1.6);
     cx.restore();
     parsePathKeCanvas(cx, sp.body);
-    cx.strokeStyle = '#3b2826'; cx.lineWidth = 1.3; cx.lineJoin = 'round'; cx.stroke();
+    cx.strokeStyle = 'rgba(15,23,42,0.78)'; cx.lineWidth = 0.95; cx.lineJoin = 'round'; cx.stroke();
     gpk.garis.forEach(function (gl) {
       cx.strokeStyle = 'rgba(15,23,42,0.42)'; cx.lineWidth = 0.7; cx.beginPath(); cx.moveTo(gl[0], gl[1]); cx.lineTo(gl[0] + 0.6, gl[2]); cx.stroke();
       cx.strokeStyle = 'rgba(255,255,255,0.22)'; cx.lineWidth = 0.5; cx.beginPath(); cx.moveTo(gl[0] + 0.8, gl[1]); cx.lineTo(gl[0] + 1.4, gl[2]); cx.stroke();
@@ -1917,7 +1940,7 @@
       cx.fillStyle = 'rgba(15,23,42,0.22)'; cx.fillRect(0, 0, 200, 50);
       cx.restore();
     }
-    parsePathKeCanvas(cx, sp.glass); cx.strokeStyle = sp.chromeWin ? '#cbd5e1' : '#3b2826'; cx.lineWidth = sp.chromeWin ? 1.5 : 1.05; cx.lineJoin = 'round'; cx.stroke();
+    parsePathKeCanvas(cx, sp.glass); cx.strokeStyle = sp.chromeWin ? '#cbd5e1' : '#0f172a'; cx.lineWidth = sp.chromeWin ? 1.5 : 1.0; cx.lineJoin = 'round'; cx.stroke();
     cx.save(); parsePathKeCanvas(cx, sp.glass); cx.clip();
     var kx = gpk.kaca.x0, kw = gpk.kaca.w;
     cx.fillStyle = 'rgba(255,255,255,0.20)'; cx.beginPath(); cx.moveTo(kx + kw * 0.42, 0); cx.lineTo(kx + kw * 0.52, 0); cx.lineTo(kx + kw * 0.4, 60); cx.lineTo(kx + kw * 0.3, 60); cx.closePath(); cx.fill();
@@ -1961,10 +1984,8 @@
     if (sp.mirror && !sp.premium && !POLES) { cx.fillStyle = geserHex(w, -48); cx.beginPath(); cx.ellipse(sp.mirror[0], sp.mirror[1], 4.2, 2.6, 0, 0, Math.PI * 2); cx.fill(); }
     if (sp.handles && !sp.premium && !POLES) { cx.fillStyle = sp.chromeWin ? '#e2e8f0' : '#1e293b'; sp.handles.forEach(function (hd) { cx.fillRect(hd[0], hd[1], 6.5, 2); }); }
 
+    if (sp.cladding) { cx.save(); parsePathKeCanvas(cx, sp.body); cx.clip(); cx.fillStyle = 'rgba(24,24,27,0.92)'; cx.fillRect(0, sp.wy - 3, 200, 8); cx.restore(); }
     if (sp.drlBar) { cx.fillStyle = '#e0f2fe'; cx.fillRect(sp.drlBar[0], sp.drlBar[1], sp.drlBar[2], sp.drlBar[3]); }
-    if (sp.head && !(sp.headStyle)) { cx.fillStyle = '#e0f2fe'; cx.fillRect(sp.head[0], sp.head[1], sp.head[2], sp.head[3]); }
-    if (sp.tail && !sp.tailStyle) { cx.fillStyle = opt.mangkal ? '#ef4444' : '#dc2626'; cx.fillRect(sp.tail[0], sp.tail[1], sp.tail[2], sp.tail[3]); }
-    lukisCiriCanvas(cx, ciriLampu(sp));
     var dtC = detailMobil(sp, w) || detailPoles(sp, w); if (dtC) g.KK_MOTOR_DESAIN._ops.lukisCanvas(cx, dtC);
 
     /* Lampu hazard kuning berkedip pelan saat mangkal menunggu penumpang */
@@ -1974,12 +1995,11 @@
       if (sp.tail) cx.fillRect(sp.tail[0], sp.tail[1] + 2, 3.5, 4);
     }
 
-    if (sp.cladding) { cx.save(); parsePathKeCanvas(cx, sp.body); cx.clip(); cx.fillStyle = 'rgba(39,39,42,0.92)'; cx.fillRect(0, sp.wy - 8, 200, 16); cx.restore(); }
-    /* P136: lengkung bodi (wheel arch) di sekeliling roda agar tampak seperti mobil asli */
+    /* P136: lengkung bodi (wheel arch) jet-black + lip kilau di sekeliling roda agar tampak seperti mobil asli */
     cx.save(); parsePathKeCanvas(cx, sp.body); cx.clip();
     [sp.wb, sp.wf].forEach(function (wx) {
-      cx.fillStyle = '#241714'; cx.beginPath(); cx.arc(wx, sp.wy, sp.wr + 3.4, 0, Math.PI * 2); cx.fill();
-      cx.strokeStyle = '#3b2826'; cx.lineWidth = 1; cx.beginPath(); cx.arc(wx, sp.wy, sp.wr + 3.4, Math.PI, Math.PI * 2); cx.stroke();
+      cx.fillStyle = '#090b0f'; cx.beginPath(); cx.arc(wx, sp.wy, sp.wr + 3.4, 0, Math.PI * 2); cx.fill();
+      cx.strokeStyle = 'rgba(255,255,255,0.28)'; cx.lineWidth = 0.85; cx.beginPath(); cx.arc(wx, sp.wy, sp.wr + 3.8, Math.PI * 1.08, Math.PI * 1.92); cx.stroke();
     });
     cx.restore();
     if (sp.flare) { cx.strokeStyle = '#27272a'; cx.lineWidth = 3; cx.lineCap = 'round'; [sp.wb, sp.wf].forEach(function (wx) { cx.beginPath(); cx.arc(wx, sp.wy, sp.wr + 5, Math.PI * 1.04, Math.PI * 1.96); cx.stroke(); }); }

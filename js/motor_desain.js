@@ -336,18 +336,18 @@
 
   /* ---------- P137: ciri khas per model motor (bentuk lampu depan/belakang, aksen panel) ---------- */
   function ciriMotor(sp) {
-    var o = [], INK = '#3b2826', hs = sp.headStyle, ts = sp.tailStyle, h = sp.head, tl = sp.tail;
+    var o = [], INK = '#0f172a', hs = sp.headStyle, ts = sp.tailStyle, h = sp.head, tl = sp.tail;
     if (h && hs) {
       var hx = h[0], hy = h[1], hw = h[2], hh = h[3];
-      if (hs === 'sipit') o.push({ k: 'p', d: 'M ' + (hx - 1) + ',' + (hy + hh * 0.7) + ' L ' + (hx + hw + 1) + ',' + (hy - 0.5) + ' L ' + (hx + hw + 2) + ',' + (hy + hh * 0.45) + ' L ' + hx + ',' + (hy + hh + 0.5) + ' Z', f: '#e0f2fe', s: INK, w: 0.8 });
-      else if (hs === 'tajam') o.push({ k: 'p', d: 'M ' + (hx - 1) + ',' + (hy + hh) + ' L ' + (hx + hw * 0.5) + ',' + (hy - 1) + ' L ' + (hx + hw + 2) + ',' + (hy + hh * 0.35) + ' L ' + (hx + hw) + ',' + (hy + hh + 1) + ' Z', f: '#e0f2fe', s: INK, w: 0.8 });
-      else if (hs === 'bulat') o.push({ k: 'c', x: hx + hw / 2 + 1, y: hy + hh / 2, r: Math.max(hw, hh) / 2 + 1.5, f: '#fff7d6', s: INK, w: 0.9 });
+      if (hs === 'sipit') o.push({ k: 'p', d: 'M ' + (hx - 1) + ',' + (hy + hh * 0.7) + ' L ' + (hx + hw + 1) + ',' + (hy - 0.5) + ' L ' + (hx + hw + 2) + ',' + (hy + hh * 0.45) + ' L ' + hx + ',' + (hy + hh + 0.5) + ' Z', f: '#e0f2fe', s: INK, w: 0.55 });
+      else if (hs === 'tajam') o.push({ k: 'p', d: 'M ' + (hx - 1) + ',' + (hy + hh) + ' L ' + (hx + hw * 0.5) + ',' + (hy - 1) + ' L ' + (hx + hw + 2) + ',' + (hy + hh * 0.35) + ' L ' + (hx + hw) + ',' + (hy + hh + 1) + ' Z', f: '#e0f2fe', s: INK, w: 0.55 });
+      else if (hs === 'bulat') o.push({ k: 'c', x: hx + hw / 2 + 1, y: hy + hh / 2, r: Math.max(hw, hh) / 2 + 1.5, f: '#fff7d6', s: INK, w: 0.65 });
     }
     if (tl && ts) {
       var tx = tl[0], ty = tl[1], tw = tl[2], th = tl[3];
-      if (ts === 'strip') o.push({ k: 'r', x: tx - 3, y: ty + 1, w: tw + 3, h: 2.4, f: '#ef4444', s: INK, sw: 0.5 });
-      else if (ts === 'T') { o.push({ k: 'r', x: tx - 3, y: ty, w: tw + 3, h: 2.2, f: '#ef4444', s: INK, sw: 0.5 }); o.push({ k: 'r', x: tx - 1, y: ty, w: 2.4, h: th + 2, f: '#ef4444', s: INK, sw: 0.5 }); }
-      else if (ts === 'pill') o.push({ k: 'p', d: 'M ' + (tx - 2) + ',' + (ty + 3) + ' L ' + (tx + tw) + ',' + ty + ' L ' + (tx + tw) + ',' + (ty + th) + ' L ' + (tx - 2) + ',' + (ty + th - 1) + ' Z', f: '#ef4444', s: INK, w: 0.6 });
+      if (ts === 'strip') o.push({ k: 'r', x: tx - 3, y: ty + 1, w: tw + 3, h: 2.4, f: '#ef4444', s: INK, sw: 0.45 });
+      else if (ts === 'T') { o.push({ k: 'r', x: tx - 3, y: ty, w: tw + 3, h: 2.2, f: '#ef4444', s: INK, sw: 0.45 }); o.push({ k: 'r', x: tx - 1, y: ty, w: 2.4, h: th + 2, f: '#ef4444', s: INK, sw: 0.45 }); }
+      else if (ts === 'pill') o.push({ k: 'p', d: 'M ' + (tx - 2) + ',' + (ty + 3) + ' L ' + (tx + tw) + ',' + ty + ' L ' + (tx + tw) + ',' + (ty + th) + ' L ' + (tx - 2) + ',' + (ty + th - 1) + ' Z', f: '#ef4444', s: INK, w: 0.5 });
     }
     if (sp.aksen) o.push({ k: 'p', d: sp.aksenPath || 'M 99,34 L 105,31 L 113,58 L 101,58 Z', f: sp.aksen, s: 'none', w: 0, a: 0.92 });
     return o;
@@ -391,11 +391,11 @@
     return out.join(' ');
   }
   var KROM = ['#f8fafc', '#cbd5e1', '#64748b'];
-  function cat(w) { return lg(0, 18, 0, 66, [[0, geserHex(w, 58)], [0.28, geserHex(w, 22)], [0.55, w], [0.8, geserHex(w, -30)], [1, geserHex(w, -62)]]); }
+  function cat(w) { return lg(0, 16, 0, 66, [[0, geserHex(w, 74)], [0.22, geserHex(w, 30)], [0.46, w], [0.58, geserHex(w, -22)], [0.76, geserHex(w, -46)], [1, geserHex(w, -72)]]); }
 
   function rodaOps(x, y, r, rot, rimCol, wire, rem, jenisRem, kasar) {
     var o = [], col = rimCol || '#9ca3af';
-    o.push(C(x, y, r + 0.9, '#120c0a'));
+    o.push(C(x, y, r + 0.85, '#090b0f'));
     o.push(C(x, y, r, rg(x - r * 0.2, y - r * 0.3, r, [[0, '#3b4048'], [0.72, '#17191e'], [1, '#060708']])));
     /* P498: tapak ban (alur di tepi ban, kotak tebal untuk ban dual-purpose) */
     for (var tp = 0; tp < 22; tp++) {
@@ -495,11 +495,11 @@
   var _panelCat = [];
   function tutupOps(sp, d, w, o) {
     _panelCat.push(d);
-    /* bodi cat + kilap atas + bayangan bawah (di-clip ke bentuk bodi) */
-    o.push(P(d, cat(w), '#2a1d1b', 1.1));
+    /* bodi cat metalik studio + kilap cakrawala kontras + tepi halus (tanpa garis kartun cokelat) */
+    o.push(P(d, cat(w), '#0f172a', 0.78));
     o.push({ k: 'g', clip: d, ops: [
-      { k: 'r', x: 0, y: 0, w: 150, h: 86, f: lg(0, 14, 0, 70, [[0, 'rgba(255,255,255,0.32)'], [0.3, 'rgba(255,255,255,0)'], [0.75, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0.32)']]) },
-      P(D(['M', 40, 0, 'L', 52, 0, 'L', 30, 86, 'L', 18, 86, 'Z']), 'rgba(255,255,255,0.08)')
+      { k: 'r', x: 0, y: 0, w: 150, h: 86, f: lg(0, 14, 0, 70, [[0, 'rgba(255,255,255,0.42)'], [0.24, 'rgba(255,255,255,0.06)'], [0.48, 'rgba(255,255,255,0.18)'], [0.56, 'rgba(2,6,23,0.14)'], [0.76, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0.36)']]) },
+      P(D(['M', 42, 0, 'L', 56, 0, 'L', 34, 86, 'L', 20, 86, 'Z']), 'rgba(255,255,255,0.11)')
     ] });
   }
 
@@ -910,7 +910,7 @@
       o.push(P(D(['M', hx - 6, hy + 2, 'L', hx - 3.4, hy + 2.4, 'L', hx - 3.6, hy + 4, 'L', hx - 6.2, hy + 3.6, 'Z']), '#f59e0b', '#7c2d12', 0.3));
     } else if (trail || pet) {
       var mx0 = fx + 3, my0 = fy + 1;
-      o.push(P(D(['M', mx0 - 3, my0 - 8, 'L', mx0 + 5, my0 - 4, 'L', mx0 + 6, my0 + 7, 'L', mx0 - 1, my0 + 10, 'L', mx0 - 4, my0 + 3, 'Z']), cat(pet ? w : '#f8fafc'), '#2a1d1b', 0.6));
+      o.push(P(D(['M', mx0 - 3, my0 - 8, 'L', mx0 + 5, my0 - 4, 'L', mx0 + 6, my0 + 7, 'L', mx0 - 1, my0 + 10, 'L', mx0 - 4, my0 + 3, 'Z']), cat(pet ? w : '#f8fafc'), '#0f172a', 0.6));
       o.push(P(D(['M', mx0 + 1, my0 - 1, 'L', mx0 + 5, my0 + 0.6, 'L', mx0 + 5, my0 + 4, 'L', mx0 + 1.4, my0 + 5, 'Z']), lg(0, my0, 0, my0 + 5, [[0, '#ffffff'], [1, '#bae6fd']]), '#0f172a', 0.4));
       if (pet) o.push(P(D(['M', mx0 - 3, my0 - 8, 'C', mx0 - 4, my0 - 14, mx0 - 7, my0 - 20, mx0 - 10, my0 - 23, 'L', mx0 - 12, my0 - 22, 'C', mx0 - 9, my0 - 16, mx0 - 7, my0 - 10, mx0 - 6, my0 - 5, 'Z']), lg(0, my0 - 23, 0, my0 - 5, [[0, 'rgba(203,213,225,0.55)'], [1, 'rgba(15,23,42,0.85)']]), '#475569', 0.5));
     }
@@ -999,11 +999,11 @@
       /* dek kaki / terowongan */
       if (mx) {
         var dekMx = D(['M', B + 34, Y - 20, 'C', B + 44, Y - 21, B + 52, Y - 16, B + 56, Y - 8, 'L', F - 17, Y - 8, 'L', F - 15, Y - 2, 'L', B + 38, Y - 2, 'L', B + 36, Y - 11, 'Z']);
-        o.push(P(dekMx, cat(w), '#2a1d1b', 1)); clips.push(dekMx);
+        o.push(P(dekMx, cat(w), '#0f172a', 0.75)); clips.push(dekMx);
         o.push(L(B + 52, Y - 8.5, F - 17, Y - 8.5, '#18181b', 1.6));
       } else {
         var dekSt = D(['M', B + 31, Y - 9, 'L', F - 16, Y - 9, 'L', F - 14, Y - 3, 'L', B + 33, Y - 2, 'Z']);
-        o.push(P(dekSt, lg(0, Y - 9, 0, Y - 2, [[0, geserHex(w, -10)], [1, geserHex(w, -60)]]), '#2a1d1b', 0.9)); clips.push(dekSt);
+        o.push(P(dekSt, lg(0, Y - 9, 0, Y - 2, [[0, geserHex(w, -10)], [1, geserHex(w, -60)]]), '#0f172a', 0.7)); clips.push(dekSt);
         o.push(L(B + 32, Y - 9.3, F - 16, Y - 9.3, '#18181b', 1.5));
       }
       /* sayap dalam (leg shield, plastik gelap) */
@@ -1016,11 +1016,11 @@
       o.push(P(D(['M', F - 12, Y - 31, 'C', F - 9, Y - 37, F - 2, Y - 37, F + 1, Y - 32]), 'none', 'rgba(255,255,255,0.4)', 0.9));
       /* spakbor depan */
       var spakD = D(['M', F - R * 0.78, Y - R * 0.7, 'C', F - R * 0.5, Y - R * 1.22, F + R * 0.55, Y - R * 1.22, F + R * 0.92, Y - R * 0.62, 'L', F + R * 0.74, Y - R * 0.56, 'C', F + R * 0.4, Y - R * 1.02, F - R * 0.4, Y - R * 1.02, F - R * 0.62, Y - R * 0.62, 'Z']);
-      o.push(P(spakD, cat(w), '#2a1d1b', 0.8)); clips.push(spakD);
+      o.push(P(spakD, cat(w), '#0f172a', 0.7)); clips.push(spakD);
       /* batok setang + setang + spion */
       o.push(L(F - 15, Y - 43, F - 23, Y - 45, '#18181b', 2.4));
       o.push(L(F - 18, Y - 43.5, F - 23, Y - 45, '#3f3f46', 1.2));
-      o.push(P(sp.headCap ? sp.headCap : D(['M', F - 18, Y - 41, 'C', F - 16, Y - 47, F - 4, Y - 48, F - 1, Y - 43, 'L', F - 2, Y - 37, 'L', F - 16, Y - 37, 'Z']), cat(w), '#2a1d1b', 0.9));
+      o.push(P(sp.headCap ? sp.headCap : D(['M', F - 18, Y - 41, 'C', F - 16, Y - 47, F - 4, Y - 48, F - 1, Y - 43, 'L', F - 2, Y - 37, 'L', F - 16, Y - 37, 'Z']), cat(w), '#0f172a', 0.75));
       if (bulat) {
         o.push(L(F - 14, Y - 45, F - 17, Y - 53, '#9ca3af', 0.9));
         o.push(C(F - 17.5, Y - 54.5, 3, lg(0, Y - 58, 0, Y - 51, [[0, '#ffffff'], [1, '#64748b']]), '#334155', 0.5));
@@ -1077,9 +1077,9 @@
       o.push(P(D(['M', tBb + 4, Y - 20, 'C', B + 4, Y - 22, B + 20, Y - 20, B + 29, Y - 16]), 'none', 'rgba(255,255,255,0.35)', 0.8));
       if (sp.livery) o.push(P(D(['M', B + 30, Y - 20, 'C', B + 42, Y - 22, B + 54, Y - 27, F - 15, Y - 36]), 'none', sp.livery, 1.8, 0.92));
       var spakBb = D(['M', F - R * 0.78, Y - R * 0.7, 'C', F - R * 0.5, Y - R * 1.22, F + R * 0.55, Y - R * 1.22, F + R * 0.92, Y - R * 0.62, 'L', F + R * 0.74, Y - R * 0.56, 'C', F + R * 0.4, Y - R * 1.02, F - R * 0.4, Y - R * 1.02, F - R * 0.62, Y - R * 0.62, 'Z']);
-      o.push(P(spakBb, cat(w), '#2a1d1b', 0.8)); clips.push(spakBb);
+      o.push(P(spakBb, cat(w), '#0f172a', 0.7)); clips.push(spakBb);
       o.push(L(F - 13, Y - 41, F - 21, Y - 43, '#18181b', 2.3));
-      if (sp.headCap) o.push(P(sp.headCap, cat(w), '#2a1d1b', 0.9));
+      if (sp.headCap) o.push(P(sp.headCap, cat(w), '#0f172a', 0.75));
       if (sp.seat) o.push(P(sp.seat, lg(0, Y - 30, 0, Y - 18, [[0, '#4b4b50'], [0.5, sp.seatCol || '#1c1c1e'], [1, '#0b0b0c']]), '#0b0b0c', 0.7));
       if (sp.tail && !sp.tailStyle) o.push({ k: 'r', x: sp.tail[0], y: sp.tail[1], w: sp.tail[2], h: sp.tail[3], f: '#ef4444' });
       if (sp.mirror) { o.push(L(sp.mirror[0] + 4, sp.mirror[1] + 9, sp.mirror[0], sp.mirror[1], '#27272a', 1)); o.push(P(D(['M', sp.mirror[0] - 6, sp.mirror[1], 'C', sp.mirror[0] - 5, sp.mirror[1] - 3, sp.mirror[0] + 2, sp.mirror[1] - 3, sp.mirror[0] + 2, sp.mirror[1], 'C', sp.mirror[0] + 1, sp.mirror[1] + 2, sp.mirror[0] - 5, sp.mirror[1] + 2, sp.mirror[0] - 6, sp.mirror[1], 'Z']), '#111827', '#475569', 0.5)); }
@@ -1115,10 +1115,10 @@
       if (sp.trellis) o.push(P('M 60,44 L 84,38 L 96,49 L 70,51 Z', 'none', sp.trellis, 2));
       if (sp.livery) o.push(L(42, 44, 108, 41, sp.livery, 2.4));
       if (sp.livery2) o.push(L(48, 47.5, 104, 45, sp.livery2, 2));
-      if (sp.headCap) o.push(P(sp.headCap, cat(w), '#2a1d1b', 0.9));
+      if (sp.headCap) o.push(P(sp.headCap, cat(w), '#0f172a', 0.75));
       if (sp.seat) o.push(P(sp.seat, lg(0, Y - 34, 0, Y - 18, [[0, '#4b4b50'], [0.5, sp.seatCol || '#1c1c1e'], [1, '#0b0b0c']]), '#0b0b0c', 0.7));
       if (sp.visor) o.push(P(sp.visor, lg(0, 18, 0, 38, [[0, 'rgba(148,163,184,0.85)'], [1, 'rgba(15,23,42,0.8)']]), '#64748b', 0.7));
-      if (sp.fender) { o.push(P(sp.fender, cat(w), '#2a1d1b', 0.8)); clips.push(sp.fender); }
+      if (sp.fender) { o.push(P(sp.fender, cat(w), '#0f172a', 0.7)); clips.push(sp.fender); }
       if (sp.winglet) o.push({ k: 'r', x: sp.winglet[0], y: sp.winglet[1], w: sp.winglet[2], h: sp.winglet[3], f: '#0f172a' });
       o.push(L(F - 14, Y - 40, F - 22, Y - 41, '#18181b', 2.2));
       if (sp.mirror) { o.push(L(sp.mirror[0] + 4, sp.mirror[1] + 9, sp.mirror[0], sp.mirror[1], '#27272a', 1)); o.push(P(D(['M', sp.mirror[0] - 6, sp.mirror[1], 'C', sp.mirror[0] - 5, sp.mirror[1] - 3, sp.mirror[0] + 2, sp.mirror[1] - 3, sp.mirror[0] + 2, sp.mirror[1], 'C', sp.mirror[0] + 1, sp.mirror[1] + 2, sp.mirror[0] - 5, sp.mirror[1] + 2, sp.mirror[0] - 6, sp.mirror[1], 'Z']), '#111827', '#475569', 0.5)); }
@@ -1159,9 +1159,8 @@
         o.push(C(tx + 2, ty + 5.4, 1.1, '#f59e0b', '#7c2d12', 0.3));
       }
     }
-    /* les (garis pinggir) di setiap panel bercat */
-    var warnaLes = sp.livery || (sp.livery2) || 'rgba(255,255,255,0.55)';
-    _panelCat.forEach(function (d) { o.push({ k: 'g', clip: d, ops: [P(d, 'none', warnaLes, 1.3, 0.85), P(d, 'none', 'rgba(255,255,255,0.35)', 0.4)] }); });
+    /* kilap tepi clearcoat halus di panel bercat (tanpa outline stiker warna yang menutupi decal asli merek) */
+    _panelCat.forEach(function (d) { o.push({ k: 'g', clip: d, ops: [P(d, 'none', 'rgba(255,255,255,0.34)', 0.55)] }); });
     /* jok: list pinggir, jahitan putus-putus, sambungan jok boncenger, tekstur */
     if (sp.seat) {
       var ns = angkaPath(sp.seat), sxs = [], sys = [];
