@@ -1587,7 +1587,24 @@
     /* Mobil Mewah & Sedan 3D Photorealistic Sprites */
     fortuner:        { src: 'img/mobil/fortuner.webp?v=1',        dx: 10, dy: 9.3,  dw: 180, dh: 73.5, wb: 47.5, wf: 154.6, wy: 67.2, wr: 15.6, head: [176, 48, 15, 7] },
     fortuner24:      { src: 'img/mobil/fortuner.webp?v=1',        dx: 10, dy: 9.3,  dw: 180, dh: 73.5, wb: 47.5, wf: 154.6, wy: 67.2, wr: 15.6, head: [176, 48, 15, 7] },
-    civicrs:         { src: 'img/mobil/civicrs.webp?v=1',         dx: 8,  dy: 22.8, dw: 184, dh: 60.0, wb: 44.4, wf: 157.2, wy: 68.0, wr: 14.8, head: [178, 54, 15, 7] }
+    civicrs:         { src: 'img/mobil/civicrs.webp?v=1',         dx: 8,  dy: 22.8, dw: 184, dh: 60.0, wb: 44.4, wf: 157.2, wy: 68.0, wr: 14.8, head: [178, 54, 15, 7] },
+    /* Batch Tambahan: Pikap, Keluarga, EV & Sport 3D Photorealistic Sprites */
+    stargazer:       { src: 'img/mobil/stargazer.webp?v=1',       dx: 10, dy: 12.3, dw: 180, dh: 70.5, wb: 44.3, wf: 158.5, wy: 69.0, wr: 13.8, head: [176, 49, 15, 7] },
+    hrv:             { src: 'img/mobil/hrv.webp?v=1',             dx: 10, dy: 16.4, dw: 180, dh: 66.4, wb: 44.4, wf: 154.1, wy: 67.4, wr: 15.4, head: [176, 51, 15, 7] },
+    raize:           { src: 'img/mobil/raize.webp?v=1',           dx: 10, dy: 10.5, dw: 180, dh: 72.3, wb: 42.3, wf: 154.6, wy: 67.4, wr: 15.4, head: [176, 48, 15, 7] },
+    rocky:           { src: 'img/mobil/rocky.webp?v=1',           dx: 10, dy: 9.6,  dw: 180, dh: 73.2, wb: 41.0, wf: 155.8, wy: 66.9, wr: 15.9, head: [176, 48, 15, 7] },
+    hiace:           { src: 'img/mobil/hiace.webp?v=1',           dx: 10, dy: 11.9, dw: 180, dh: 70.9, wb: 42.8, wf: 162.9, wy: 68.0, wr: 14.8, head: [176, 49, 15, 7] },
+    creta:           { src: 'img/mobil/creta.webp?v=1',           dx: 10, dy: 12.3, dw: 180, dh: 70.5, wb: 43.3, wf: 156.2, wy: 68.6, wr: 14.2, head: [176, 49, 15, 7] },
+    airev:           { src: 'img/mobil/airev.webp?v=1',           dx: 34, dy: 10.0, dw: 132, dh: 72.8, wb: 52.4, wf: 144.8, wy: 70.5, wr: 12.3, head: [154, 48, 15, 7] },
+    binguoev:        { src: 'img/mobil/binguoev.webp?v=1',        dx: 10, dy: 9.8,  dw: 180, dh: 73.0, wb: 41.2, wf: 156.0, wy: 68.4, wr: 14.4, head: [176, 48, 15, 7] },
+    bydm6:           { src: 'img/mobil/bydm6.webp?v=1',           dx: 10, dy: 17.4, dw: 180, dh: 65.4, wb: 44.9, wf: 154.9, wy: 68.4, wr: 14.4, head: [176, 51, 15, 7] },
+    atto3:           { src: 'img/mobil/atto3.webp?v=1',           dx: 10, dy: 14.0, dw: 180, dh: 68.8, wb: 42.5, wf: 155.8, wy: 68.0, wr: 14.8, head: [176, 50, 15, 7] },
+    konaev20:        { src: 'img/mobil/konaev20.webp?v=1',        dx: 10, dy: 15.6, dw: 180, dh: 67.2, wb: 43.8, wf: 156.3, wy: 68.6, wr: 14.2, head: [176, 51, 15, 7] },
+    granmax:         { src: 'img/mobil/granmax.webp?v=1',         dx: 13, dy: 1.8,  dw: 174, dh: 81.0, wb: 50.2, wf: 159.5, wy: 68.2, wr: 14.6, head: [173, 44, 15, 7] },
+    carry:           { src: 'img/mobil/carry.webp?v=1',           dx: 13, dy: 1.2,  dw: 174, dh: 81.6, wb: 48.0, wf: 147.8, wy: 68.2, wr: 14.6, head: [173, 44, 15, 7] },
+    l300:            { src: 'img/mobil/l300.webp?v=1',            dx: 13, dy: 2.1,  dw: 174, dh: 80.7, wb: 55.5, wf: 149.4, wy: 68.2, wr: 14.6, head: [173, 44, 15, 7] },
+    traga:           { src: 'img/mobil/traga.webp?v=1',           dx: 13, dy: 8.4,  dw: 174, dh: 74.4, wb: 59.1, wf: 151.3, wy: 68.3, wr: 14.5, head: [173, 47, 15, 7] },
+    gr86:            { src: 'img/mobil/gr86.webp?v=1',            dx: 8,  dy: 22.9, dw: 184, dh: 59.9, wb: 43.9, wf: 156.1, wy: 67.6, wr: 15.2, head: [178, 54, 15, 7] }
   };
   var _sprImgCache = {};
   function ambilSpriteMobilImg(id) {
