@@ -7228,9 +7228,9 @@
     if (pkB && (bawaDus || (opt && (opt.muatBox > 0 || opt.kernet > 0)))) {
       var nBx = bawaDus ? 5 : ((opt && opt.muatBox) || 0);
       var terpB = (opt && opt.terpal != null) ? !!opt.terpal : (bawaDus ? true : !!(opt && opt.terpal));
-      gambarMuatanBak(pkB, nBx, terpB, opt && opt.muatJenis);
+      if (nBx > 0) gambarMuatanBak(pkB, nBx, terpB, opt && opt.muatJenis);
       var kn = (opt && opt.kernet) || 0, yDuduk = nBx > 0 && terpB ? pkB.y - 38 : pkB.y;
-      for (var kk = 1; kk < kn; kk++) gambarKernetBak(pkB.x1 - 8 - (kk - 1) * 20, yDuduk, BAJU_KERNET[kk % 3], ['#1f2937', '#7c2d12', '#334155'][kk % 3], kk);
+      for (var kk = 0; kk < Math.min(4, kn); kk++) gambarKernetBak(pkB.x1 - 8 - kk * 15, yDuduk, BAJU_KERNET[kk % 3], ['#1f2937', '#7c2d12', '#334155', '#0f766e'][kk % 4], kk);
     } else if (bawaDus && !pkB) {
       /* Rack atap mobil berisi dus kardus & koper baju saat pindah kota/daerah */
       kotak(-34, -47, 56, 3, '#334155');
@@ -8655,7 +8655,7 @@
     if (tHD.f) gambarTitikHD(s, t, tHD, jalan, hor, gp, vehX, isCar, goyang);
     if (tHD.berhenti) { /* kendaraan & orang sudah digambar oleh gambarTitikHD */ }
     else if (isCar) {
-      var opsMbl = { warnaCat: s.mobil.warnaCat, kotor: s.mobil.kotor || 0, jenisKotor: s.mobil.jenisKotor || '', adaSupir: true, adaPenumpang: antar && f.jenis === 'penumpang', terpal: !!(f.x && f.x.lintasProvinsi), baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain };
+      var opsMbl = { warnaCat: s.mobil.warnaCat, kotor: s.mobil.kotor || 0, jenisKotor: s.mobil.jenisKotor || '', adaSupir: true, adaPenumpang: antar && f.jenis === 'penumpang', kernet: (f.mode === 'pikap' && f.kernetN) ? f.kernetN : 0, terpal: !!(f.x && f.x.lintasProvinsi), baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain };
       if (thPt != null) { /* P487: putar balik mobil — samping, muka menghadap kamera, lalu samping lain */
         cx.fillStyle = 'rgba(0,0,0,.18)'; cx.beginPath(); cx.ellipse(vehX, vehY + 8 + 7 * skMbl + goyang, 70 * skMbl * (Math.abs(Math.cos(thPt)) * 0.75 + 0.35), 5, 0, 0, Math.PI * 2); cx.fill();
         cx.save(); cx.translate(vehX, vehY + 8 + goyang); cx.scale(skMbl, skMbl);
@@ -11050,26 +11050,35 @@
       teksTengah(G.sub || '', yGTr + 20, 12);
       return;
     }
+    function gambarBawaMuat(kx, ky, bob, naik) {
+      if (mJ === 'galon') {
+        kotakBulat(kx - 8, ky - 36 - bob - naik, 16, 17, 4, '#38bdf8');
+        kotak(kx - 4, ky - 39 - bob - naik, 8, 3, '#1d4ed8');
+      } else if (mJ === 'drum') {
+        kotakBulat(kx - 9, ky - 35 - bob - naik, 18, 16, 3, '#dc2626');
+      } else {
+        kotak(kx - 10, ky - 35 - bob - naik, 20, 15, mJ === 'semen' ? '#94a3b8' : mJ === 'kayu' ? '#9a5b25' : '#c2873c');
+        kotak(kx - 10, ky - 29 - bob - naik, 20, 3, mJ === 'semen' ? '#dc2626' : 'rgba(255,255,255,.45)');
+      }
+    }
+    kru = (kru || []).filter(function (nm) { return nm && String(nm).indexOf('(Muat') !== 0 && String(nm).indexOf('(Bongkar') !== 0; });
     kru.forEach(function (nm, i) {
       var ph = ((t / 1700) + i / Math.max(1, kru.length)) % 1, bawa = ph < 0.5, fr = bawa ? ph * 2 : (ph - 0.5) * 2, menujuBak = !A || A.jenis === 'muat';
       var kxn = !A ? (kx0 + 6 + i * 16) : ((bawa === menujuBak) ? kx0 + (kx1 - kx0) * fr : kx1 - (kx1 - kx0) * fr);
       var ky = yC + 6 + i * 15, bob = Math.abs(Math.sin(t / 140)) * 2;
       gambarKarakterRumah(kxn, ky, 'cowok', t, { skala: 0.56, jalan: !!A, baju: BAJU_KERNET[i % 3], label: String(nm).split(' ')[0] });
-      if (A && bawa) {
-        var naik = fr > 0.78 ? (fr - 0.78) / 0.22 * 14 : 0;
-        if (mJ === 'galon') {
-          kotakBulat(kxn - 8, ky - 35 - bob - naik, 16, 17, 4, '#38bdf8');
-          kotak(kxn - 4, ky - 38 - bob - naik, 8, 3, '#1d4ed8');
-        } else if (mJ === 'drum') {
-          kotakBulat(kxn - 9, ky - 34 - bob - naik, 18, 16, 3, '#dc2626');
-        } else {
-          kotak(kxn - 10, ky - 34 - bob - naik, 20, 15, mJ === 'semen' ? '#94a3b8' : mJ === 'kayu' ? '#9a5b25' : '#c2873c');
-          kotak(kxn - 10, ky - 28 - bob - naik, 20, 3, mJ === 'semen' ? '#dc2626' : 'rgba(255,255,255,.45)');
-        }
-      }
+      if (A && bawa) gambarBawaMuat(kxn, ky, bob, fr > 0.78 ? (fr - 0.78) / 0.22 * 14 : 0);
     });
     gambarKarakterRumah(30, yC + 56, 'cowok', t, { skala: 0.58, jalan: false, baju: '#0f766e', label: 'Pak Bos' });
-    gambarKarakterRumah(W * 0.46, yC + 66, gdr, t, { skala: 0.62, jalan: false, baju: bj, tampilan: tpG, label: s.namaPemain || 'Kamu' });
+    if (!kru.length && A) {
+      var phS = (t / 1700) % 1, bawaS = phS < 0.5, frS = bawaS ? phS * 2 : (phS - 0.5) * 2, menujuBakS = A.jenis === 'muat';
+      var pxS = (bawaS === menujuBakS) ? kx0 + (kx1 - kx0) * frS : kx1 - (kx1 - kx0) * frS;
+      var pyS = yC + 18, bobS = Math.abs(Math.sin(t / 140)) * 2;
+      gambarKarakterRumah(pxS, pyS, gdr, t, { skala: 0.60, jalan: true, baju: bj, tampilan: tpG, label: s.namaPemain || 'Kamu' });
+      if (bawaS) gambarBawaMuat(pxS, pyS, bobS, frS > 0.78 ? (frS - 0.78) / 0.22 * 14 : 0);
+    } else {
+      gambarKarakterRumah(W * 0.46, yC + 66, gdr, t, { skala: 0.62, jalan: false, baju: bj, tampilan: tpG, label: s.namaPemain || 'Kamu' });
+    }
     if (gp > 0) { cx.fillStyle = 'rgba(10,18,45,' + (gp * 0.38).toFixed(3) + ')'; cx.fillRect(0, 0, W, H); }
     var yGPk = yJudulLayar(yC - 86, !!(G.sub));
     teksTengah(G.mode === 'gudang' ? '🚚 Gudang Ekspedisi ' + String(G.nama).replace(/^Kab\. |^Kota /, '') : '📍 Titik bongkar ' + String(G.nama).replace(/^Kab\. |^Kota /, ''), yGPk, 15);
@@ -11658,7 +11667,7 @@
     /* P431: berangkat dari pangkalan setelah terima order — jalan ke motor, naik, angkat standar, tunggu jalan kosong (sein),
        keluar ke lajur dekat lalu putar balik ke lajur kiri arah kanan; setelah itu adegan perjalanan melanjutkan tanpa potongan */
     var bkt = (s.ojek && s.ojek.status === 'berangkat' && diWarkop) ? hitungBerangkat(s, jalan) : null;
-    var pakaiMblTp = !!(s.mobil && ((s.ojek && (s.ojek.mode === 'mobil' || s.ojek.mode === 'pikap')) || (!s.ojek && !s.motorId)));
+    var pakaiMblTp = !!(s.mobil && ((s.ojek && (s.ojek.mode === 'mobil' || s.ojek.mode === 'pikap')) || (s.tempatMakan && s.tempatMakan.kend === 'mobil') || (!s.ojek && !s.motorId)));
     var motorStandby = !!(s.ojek && s.ojek.status === 'standby' && s.ojek.mode !== 'mobil' && s.ojek.mode !== 'pikap' && s.motorId && !diWarkop);
     if (s.berhentiSewa) {
       /* mode driver: saat standby motor, 1 karakter duduk di atas motornya sendiri; saat di warkop duduk santai di kursi warkop */

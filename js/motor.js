@@ -331,7 +331,8 @@
       return 'Uang di dompet & rekening tidak cukup untuk bensin ' + rp(biaya) + '.';
     }
     m.isi = Math.min(m.tangki, m.isi + liter); S.hariIni.bensin = (S.hariIni.bensin || 0) + biaya;
-    m.ngelitik = RON[jenis] < RON[m.bbm];
+    if (g.KK_TANKI && g.KK_TANKI.catatKml) g.KK_TANKI.catatKml(m, jenis);
+    else m.ngelitik = RON[jenis] < RON[m.bbm];
     return { ok: true, liter: liter, biaya: biaya, jenis: jenis, ngelitik: m.ngelitik, mataLokal: inf.mata, nominalLokal: nomLokal, asing: !!inf.asing, labelJenis: inf.labelJenis, spbu: inf.spbu };
   }
   function bayarLaci(S, jml) {

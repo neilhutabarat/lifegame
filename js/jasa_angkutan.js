@@ -40,13 +40,14 @@
   };
 
   function spekPikap(unit) {
-    if (!unit) return { tonKg: 1000, galonMax: 42, kml: 11, bbm: 'pertalite', tangki: 43, bak: 'Bak Standar' };
+    if (!unit) return { tonKg: 1000, galonMax: 42, kml: 11, bbm: 'pertalite', bbmAktif: 'pertalite', tangki: 43, bak: 'Bak Standar' };
     var bid = String(unit.id || '').replace(/-bekas$/, '');
     var sp = KAPASITAS_PIKAP[bid];
     var tonKg = sp ? sp.tonKg : Math.max(850, Math.round((unit.muat || 400) * 2.35));
     var galonMax = sp ? sp.galonMax : Math.max(36, Math.round(tonKg / 22));
     var kml = Math.max(7, +(unit.kml || (sp && sp.kml) || 11));
-    return { tonKg: tonKg, galonMax: galonMax, kml: kml, bbm: unit.bbm || 'pertalite', tangki: +(unit.tangki || 45), bak: (sp && sp.bak) || 'Bak Pikap' };
+    var bbm = unit.bbm || 'pertalite';
+    return { tonKg: tonKg, galonMax: galonMax, kml: kml, bbm: bbm, bbmAktif: unit.bbmJenisAktif || bbm, tangki: +(unit.tangki || 45), bak: (sp && sp.bak) || 'Bak Pikap' };
   }
 
   /* 2. Jenis Muatan Nyata + Kebutuhan Terpal Biru */
@@ -142,7 +143,7 @@
         papan: null,
         balikan: null,
         notif: null,
-        kernetDipilih: ['kr1'],
+        kernetDipilih: [],
         kernetGaji: {},
         kernetDibayarHari: -1,
         kernetSudahDibayarIds: [],
@@ -154,7 +155,7 @@
     }
     var st = S.angkutanMitra;
     if (!st.kernetGaji) st.kernetGaji = {};
-    if (!st.kernetDipilih) st.kernetDipilih = ['kr1'];
+    if (!Array.isArray(st.kernetDipilih)) st.kernetDipilih = [];
     if (!st.hariIni || st.hariIni.hari !== S.hari) st.hariIni = { hari: S.hari, trip: 0, ritKota: 0, bersih: 0 };
     return st;
   }
@@ -237,7 +238,8 @@
   function hitungRincianOrder(S, order, unitOpt) {
     var m = unitOpt || S.mobil, sp = spekPikap(m), st = state(S);
     var posNow = lokasiPikapSekarang(S);
-    var hBbm = (g.KK_MOTOR && g.KK_MOTOR.hargaBbm) ? g.KK_MOTOR.hargaBbm(S, sp.bbm) : (sp.bbm === 'solar' ? 6800 : 10000);
+    var bbmPakai = sp.bbmAktif || sp.bbm;
+    var hBbm = (g.KK_MOTOR && g.KK_MOTOR.hargaBbm) ? g.KK_MOTOR.hargaBbm(S, bbmPakai) : (bbmPakai === 'solar' ? 6800 : 10000);
     var jJemput = posNow === order.asal ? null : R.jalur(posNow, order.asal);
     var kmJemput = jJemput ? jJemput.km : 0;
     var jMuat = order.dalamKota ? { km: order.km, tol: 0, kapalMobil: 0, ruas: [{ km: order.km, kondisi: 'mulus' }], simpul: [order.asal, order.tujuan], dalamKota: true } : R.jalur(order.asal, order.tujuan);
@@ -618,7 +620,7 @@
     st.fase = {
       jenis: 'muat', total: menMuat, sisa: menMuat, mult: Math.max(1.8, menMuat / 6),
       muatJenis: o.jenis, usaha: o.usaha, barang: o.qty + ' ' + o.satuan + ' ' + o.jenisNama,
-      kruNama: kr.kruNama.length ? kr.kruNama : ['(Muat sendiri)']
+      kruNama: kr.kruNama.slice()
     };
     return { ok: true, fase: st.fase, teks: '📦 Mulai memuat ' + o.qty + ' ' + o.satuan + ' ' + o.jenisNama + ' di ' + o.usaha + ' (' + (kr.n ? kr.n + ' kernet' : 'sendiri') + ', ~' + menMuat + ' mnt).' };
   }
@@ -658,7 +660,8 @@
     }
 
     var tangkiL = Math.max(1, sp.tangki), punyaL = Math.max(0, Math.min(1, Number(m.isi) || 0)) * tangkiL;
-    var hBbm = (g.KK_MOTOR && g.KK_MOTOR.hargaBbm) ? g.KK_MOTOR.hargaBbm(S, sp.bbm) : 10000;
+    var bbmPakaiB = sp.bbmAktif || sp.bbm;
+    var hBbm = (g.KK_MOTOR && g.KK_MOTOR.hargaBbm) ? g.KK_MOTOR.hargaBbm(S, bbmPakaiB) : 10000;
     var bbmAwal = Math.min(punyaL, rc.liter) / tangkiL, kurangL = rc.liter - punyaL;
     var ev = [], tambahMnt = 0, kmTot = Math.max(1, rc.kmTotal);
     if (kurangL > 0) {
@@ -754,7 +757,7 @@
       jenis: 'bongkar', total: menBongkar, sisa: menBongkar, mult: Math.max(1.8, menBongkar / 5),
       muatJenis: o.jenis, terpal: st.aktif.terpal, usaha: o.tujuanNama,
       barang: o.qty + ' ' + o.satuan + ' ' + o.jenisNama,
-      kruNama: st.aktif.kruNama.length ? st.aktif.kruNama : ['(Bongkar sendiri)']
+      kruNama: (st.aktif.kruNama || []).slice()
     };
     return { ok: true, teks: '📦 Tiba di ' + o.tujuanNama + '. Mulai bongkar muatan (~' + menBongkar + ' mnt)...' };
   }
@@ -812,7 +815,8 @@
     if (modalTersedia(S) < rc.tol + rc.kapal + rc.makan + rc.inap) return 'Dana tidak cukup untuk tol/kapal pulang.';
     bayar(S, rc.tol + rc.kapal + rc.makan + rc.inap, 'Biaya pulang kosong pikap');
     var tangkiL = Math.max(1, (S.mobil && S.mobil.tangki) || 45), punyaL = Math.max(0, Math.min(1, Number(S.mobil.isi) || 0)) * tangkiL;
-    var hBbm = (g.KK_MOTOR && g.KK_MOTOR.hargaBbm) ? g.KK_MOTOR.hargaBbm(S, (S.mobil && S.mobil.bbm) || 'pertalite') : 10000;
+    var bbmPakaiP = (S.mobil && (S.mobil.bbmJenisAktif || S.mobil.bbm)) || 'pertalite';
+    var hBbm = (g.KK_MOTOR && g.KK_MOTOR.hargaBbm) ? g.KK_MOTOR.hargaBbm(S, bbmPakaiP) : 10000;
     var ev = [], tambahM = 0;
     if (rc.liter > punyaL) { ev.push({ u: 0.4, jenis: 'spbu', liter: tangkiL, sisaPakai: (rc.liter - punyaL) / tangkiL, harga: hBbm, menit: 12 }); tambahM = 12; }
     st.aktif = { order: o, rincian: rc, kernetIds: [], kruNama: [], terpal: false, sumber: 'pulang', pulangKosong: true, biayaJalanTotal: rc.biayaLangsung };
@@ -897,11 +901,15 @@
     var sp = isPikap ? spekPikap(m) : null;
     var tab = (appState && appState.angkutanTab) || 'order';
     var kr = totalUpahKernetHariIni(S);
+    var diWarkopSkr = !!(S.diri && S.diri.diTempat && (S.diri.diTempat.id === 'warkop' || S.diri.diTempat.id === 'coffeeshop'));
+    var nmWkSkr = diWarkopSkr ? S.diri.diTempat.nama : '';
+    var nmBbmAkt = sp ? ((N && N.bbm && N.bbm.nama && N.bbm.nama[sp.bbmAktif]) || sp.bbmAktif.toUpperCase()) : '';
+    var efekBbmAkt = (sp && g.KK_TANKI && g.KK_TANKI.infoEfekBbm) ? g.KK_TANKI.infoEfekBbm(sp.bbm, sp.bbmAktif) : '';
 
     var hdr = '<div class="saldo-ringkas" style="margin-bottom:8px">' +
-      '<div class="saldo-besar"><small>Halo <b>' + esc(panggil) + '</b> · ' + (isPikap ? esc(m.nama) + ' (' + sp.galonMax + ' galon / ' + sp.tonKg + ' kg · ' + sp.kml + ' km/L)' : 'Belum aktifkan Mobil Pikap') + '</small>' +
+      '<div class="saldo-besar"><small>Halo <b>' + esc(panggil) + '</b> · ' + (isPikap ? esc(m.nama) + ' (' + sp.galonMax + ' galon / ' + sp.tonKg + ' kg · ' + sp.kml + ' km/L' + (efekBbmAkt ? ' · ' + esc(nmBbmAkt) + ' ' + esc(efekBbmAkt) : '') + ')' : 'Belum aktifkan Mobil Pikap') + '</small>' +
       '<b>Rep ' + (st.reputasi || 10) + ' · ' + st.total.trip + ' Trip · ' + (st.terpalBiru ? '🟦 Terpal Biru Siap' : '⚠️ Belum punya Terpal Biru') + '</b></div>' +
-      '<div class="saldo-kecil"><div><small>Lokasi Pikap</small><b>' + esc(namaKota(pos)) + '</b></div><div><small>Kernet Aktif</small><b>' + kr.n + ' org (' + rpPendek(kr.totalHarian) + '/hr)</b></div></div></div>';
+      '<div class="saldo-kecil"><div><small>Posisi Mangkal</small><b>' + (diWarkopSkr ? '☕ ' + esc(nmWkSkr) : esc(namaKota(pos))) + '</b></div><div><small>Kernet Diajak</small><b>' + (kr.n ? (kr.n + ' org (' + rpPendek(kr.totalHarian) + '/hr)') : 'Belum ada (Sendiri)') + '</b></div></div></div>';
 
     if (!isPikap) {
       return hdr + '<div class="isbat peringatan"><b>🚚 Khusus Mobil Pikap</b>Mode kemitraan jasa angkutan (galon, material, dus, drum, mesin, pasir, kayu) membutuhkan mobil pikap (Gran Max, Carry, L300, Traga, Hilux, Triton, dll). Pilih pikap di Garasi atau beli di Dealer/Agen Bekas.</div>' +
@@ -919,6 +927,11 @@
     }
 
     if (tab === 'order') {
+      body += '<div class="kartu-item" style="margin-bottom:8px;align-items:center;justify-content:space-between;gap:8px">' +
+        '<div><small style="display:block">' + (diWarkopSkr ? ('☕ Sedang mangkal menunggu muatan di <b>' + esc(nmWkSkr) + '</b>') : '☕ Belum mangkal di pangkalan warkop') + ' · 👷 Kru: <b>' + (kr.n ? esc(kr.kruNama.join(', ')) : 'Belum ajak kernet (kerja sendiri)') + '</b></small></div>' +
+        '<div class="chip-baris" style="flex-shrink:0">' +
+        (!diWarkopSkr ? '<button type="button" class="chip-tombol pilih" data-aksi="mitraPikap:keWarkop">☕ Mangkal Warkop</button>' : '') +
+        '<button type="button" class="chip-tombol" data-aksi="mitraPikap:tab|kernet">' + (kr.n ? '👷 Atur Kernet' : '➕ Ajak Kernet') + '</button></div></div>';
       /* Notif dadakan calling nickname */
       var nt = cekNotifOrder(S);
       if (nt && !nt.ditolak) {
@@ -961,7 +974,7 @@
       body += '<div class="kartu-item"><div><b>🟦 Terpal Biru Tebal + Tambang Pengikat</b><small>Wajib melindungi dus, semen, elektronik & mesin saat hujan di jalan. Sekali beli awet selamanya (atau sewa Rp15rb/trip di gudang).</small><div class="ki-harga">' + (st.terpalBiru ? 'Sudah Dimiliki ✓' : rp(HARGA_TERPAL_BIRU)) + '</div></div><div class="ki-aksi">' +
         (st.terpalBiru ? '<span class="ki-tag milik">SIAP</span>' : '<button type="button" class="chip-tombol pilih" data-aksi="mitraPikap:beliTerpal">Beli Terpal</button>') + '</div></div>';
       body += '<div class="kartu-item" style="flex-direction:column;align-items:stretch;gap:6px"><b>📛 Nama Panggilan di Chat Klien</b><small>Pengusaha akan memanggil namamu dengan singkatan/panggilan akrab saat menawarkan order masuk (saat ini: <b>' + esc(panggil) + '</b>).</small><div style="display:flex;gap:6px"><input id="in-panggilan-pikap" type="text" maxlength="12" value="' + esc(panggil) + '" style="flex:1;padding:6px 10px;border-radius:8px;border:1px solid var(--garis)"><button type="button" class="chip-tombol pilih" data-aksi="mitraPikap:setPanggilan">Simpan</button></div></div>';
-      body += '<div class="kartu-item"><div><b>📊 Spesifikasi Bak ' + esc(m.nama) + '</b><small>' + esc(sp.bak) + ' · Muat maks ' + sp.tonKg + ' kg / ' + sp.galonMax + ' galon 19L · Konsumsi dasar ' + sp.kml + ' km/L (' + esc(sp.bbm.toUpperCase()) + ').</small><small>Total Galon Terkirim: <b>' + st.total.galon.toLocaleString('id-ID') + '</b> · Total Muatan: <b>' + (st.total.tonKg / 1000).toFixed(1) + ' ton</b> · Pendapatan Bersih: <b>' + rp(st.total.bersih) + '</b></small></div></div>';
+      body += '<div class="kartu-item"><div><b>📊 Spesifikasi Bak ' + esc(m.nama) + '</b><small>' + esc(sp.bak) + ' · Muat maks ' + sp.tonKg + ' kg / ' + sp.galonMax + ' galon 19L · Konsumsi ' + sp.kml + ' km/L (Anjuran ' + esc(sp.bbm.toUpperCase()) + ', isi ' + esc(nmBbmAkt) + (efekBbmAkt ? ' · ' + esc(efekBbmAkt) : '') + ').</small><small>Total Galon Terkirim: <b>' + st.total.galon.toLocaleString('id-ID') + '</b> · Total Muatan: <b>' + (st.total.tonKg / 1000).toFixed(1) + ' ton</b> · Pendapatan Bersih: <b>' + rp(st.total.bersih) + '</b></small></div></div>';
     }
     return hdr + tabs + body;
   }

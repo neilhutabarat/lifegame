@@ -65,7 +65,7 @@
   var DATANG_MS = 3600; /* P429: melambat & menepi di adegan perjalanan yang sama sebelum berhenti */
   function ambilMs(jenis) { return (jenis === 'penumpang' ? 5200 : 6800) + DATANG_MS; }
   var TURUN_MS = 5200 + DATANG_MS; /* durasi adegan tiba: berhenti, turun / serah pesanan */
-  function pakaiPangkalan(o) { return !!o && o.mode !== 'pikap'; }
+  function pakaiPangkalan(o) { return !!o; }
   function duduk(S, wk, tanpaAnim) { /* P421: warkop pangkalan = tempat makan yang sedang dikunjungi (menu warkop / coffee shop) */
     var o = S.ojek; o.diWarkop = wk || null;
     if (!S.diri) return;
@@ -568,7 +568,7 @@
         var punyaL = (S.mobil.isi || 0) * (S.mobil.tangki || 43);
         var butuhL = km / Math.max(1, S.mobil.kml || 11);
         var kurangL = Math.max(0, butuhL - punyaL + 2);
-        var hBbmE = (g.KK_MOTOR && g.KK_MOTOR.hargaBbm) ? g.KK_MOTOR.hargaBbm(S, S.mobil.bbm || 'pertalite') : 10000;
+        var hBbmE = (g.KK_MOTOR && g.KK_MOTOR.hargaBbm) ? g.KK_MOTOR.hargaBbm(S, S.mobil.bbmJenisAktif || S.mobil.bbm || 'pertalite') : 10000;
         extraSpbu = Math.round((kurangL * hBbmE) / 1000) * 1000;
         var danaTersedia = ((S.bank && S.bank.saldo) || 0) + ((S.uang && S.uang.dompet) || 0);
         if (danaTersedia < extraSpbu) return 'Bensin / saldo tidak cukup untuk isi ulang di SPBU selama perjalanan jauh ini (butuh ~' + rp(extraSpbu) + ').';
@@ -1013,6 +1013,7 @@
         asalJenis: x.asalJenis || (x.jenis === 'penumpang' ? 'rumah' : x.jenis === 'makanan' ? 'resto' : 'toko'), asalNama: x.asalNama || '', asalResto: x.asalResto || null, asalIkon: x.asalIkon || '📍', seed: x.asalSeed || 7, gender: x.gender || null, anak: !!x.anak, nama: x.nama || '',
         namaTujuan: TUJUAN[x.tujuanJenis] || TUJUAN.rumah,
         mode: o.mode || 'motor',
+        kernetN: (o.mode === 'pikap' && S.angkutanMitra && Array.isArray(S.angkutanMitra.kernetDipilih)) ? S.angkutanMitra.kernetDipilih.length : 0,
         jenis: x.jenis,
         kemajuan: prog,
         sisaKm: Math.round(sisaKm * 10) / 10,

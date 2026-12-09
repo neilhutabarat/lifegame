@@ -4057,6 +4057,7 @@
     var nt = AN.cekNotifOrder(S); if (!nt || nt.ditolak) return toast('Tidak ada pesan order masuk.');
     nt._sudahPopup = true;
     var rc = AN.hitungRincianOrder(S, nt) || { kmTotal: nt.km, jam: 1, bbm: 0, tol: 0, kapal: 0, kernetBiaya: 0, biayaTotal: 0, liter: 0 };
+    var krNtf = AN.totalUpahKernetHariIni(S);
     var estBersih = nt.upah - rc.biayaTotal;
     bukaLembar('mitraPikapNotif', kepala('💬 Tawaran Angkutan Masuk', esc(nt.boss) + ' · ' + esc(nt.usaha)) +
       '<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:11px 12px;margin-bottom:8px;font-size:13px">' +
@@ -4064,12 +4065,14 @@
       '<small style="display:block;line-height:1.5">' +
       nt.ikon + ' Muatan: <b>' + nt.qty + ' ' + esc(nt.satuan) + ' ' + esc(nt.jenisNama) + ' (' + nt.kg + ' kg)</b><br>' +
       '📍 Rute: <b>' + esc(nt.asalNama) + ' → ' + esc(nt.tujuanNama) + '</b> (' + rc.kmTotal + ' km · ~' + rc.jam + ' jam)<br>' +
-      '⛽ Est. Biaya Jalan: <b>' + rupiah(rc.biayaTotal) + '</b> (BBM ' + rc.liter + ' L' + (rc.tol + rc.kapal ? ' + Tol/Kapal' : '') + (rc.kernetBiaya ? ' + Kernet' : '') + ')<br>' +
+      '👷 Kernet Diajak: <b>' + (krNtf.n ? (krNtf.n + ' org (' + esc(krNtf.kruNama.join(', ')) + ')') : 'Belum ada (kerja sendiri)') + '</b><br>' +
+      '⛽ Est. Biaya Jalan: <b>' + rupiah(rc.biayaTotal) + '</b> (BBM ' + rc.liter + ' L' + (rc.tol + rc.kapal ? ' + Tol/Kapal' : '') + (rc.kernetBiaya ? ' + Kernet ' + rupiahPendek(rc.kernetBiaya) : '') + ')<br>' +
       '💵 Tawaran Klien: <b>' + rupiah(nt.upah) + '</b> · Perkiraan bersih: <b style="color:' + (estBersih > 0 ? '#16a34a' : '#dc2626') + '">' + rupiah(estBersih) + '</b><br>' +
       (nt.butuhTerpal ? '🟦 Barang rentan air — <b>Wajib pasang Terpal Biru</b>.' : (nt.jenis === 'galon' ? '💧 Air galon — bak terbuka / terpal opsional.' : '🪵 Bak terbuka tanpa terpal.')) +
       '</small></div>' +
       '<div class="daftar-tombol">' +
       '<button type="button" class="tombol tombol-utama" data-aksi="mitraPikap:ambil|' + esc(nt.id) + '|notif">🚚 Ambil &amp; Berangkat Muat</button>' +
+      '<button type="button" class="tombol tombol-sekunder" data-aksi="mitraPikap:aturKernet">👷 ' + (krNtf.n ? 'Ganti / Tambah Kernet' : 'Ajak Kernet Kerja Dulu') + '</button>' +
       '<button type="button" class="tombol tombol-sekunder" data-aksi="mitraPikap:bukaNego|' + esc(nt.id) + '|notif">💬 Tawar Upah Lebih Tinggi</button>' +
       '<button type="button" class="tombol tombol-sekunder" data-aksi="mitraPikap:tolak|' + esc(nt.id) + '|notif">🚫 Tolak / Terlalu Murah</button>' +
       '</div>');
@@ -4199,12 +4202,14 @@
   /* pompa bensin: pilih jenis, lalu isi per liter atau penuh */
   function pompaBensin(aksi, anjuran, kosong) {
     var jenisList = anjuran === 'solar' ? ['solar', 'dexlite', 'dex'] : ['pertalite', 'pertamax', 'turbo'], jenis = app.bbmPilih && jenisList.indexOf(app.bbmPilih) >= 0 ? app.bbmPilih : anjuran, h = MOTOR.hargaBbm(S, jenis);
+    var efekP = (window.KK_TANKI && window.KK_TANKI.infoEfekBbm) ? window.KK_TANKI.infoEfekBbm(anjuran, jenis) : '';
     return '<h3 class="subjudul">Isi bensin</h3>' + (jenisList.length > 1 ? '<div class="chip-baris">' + jenisList.map(function (j) {
-        return '<button type="button" class="chip-tombol' + (j === jenis ? ' pilih' : '') + '" data-aksi="bbmPilih:' + j + '">' + N.bbm.nama[j] + (j === anjuran ? ' ✓' : '') + '</button>'; }).join('') + '</div>' : '') +
+        var efB = (window.KK_TANKI && window.KK_TANKI.infoEfekBbm) ? window.KK_TANKI.infoEfekBbm(anjuran, j) : '';
+        return '<button type="button" class="chip-tombol' + (j === jenis ? ' pilih' : '') + '" data-aksi="bbmPilih:' + j + '">' + N.bbm.nama[j] + (j === anjuran ? ' ✓' : '') + (efB && efB !== 'Konsumsi normal' ? ' (' + efB + ')' : '') + '</button>'; }).join('') + '</div>' : '') +
       '<div class="chip-baris">' + [1, 2, 5, 'penuh'].filter(function (l) { return l === 'penuh' || l <= kosong + 0.01; }).map(function (l) {
         var lt = l === 'penuh' ? kosong : l;
         return '<button type="button" class="chip-tombol" data-aksi="' + aksi + ':' + jenis + '-' + l + '">' + (l === 'penuh' ? 'Penuh ' + lt.toFixed(1).replace('.', ',') + ' L' : l + ' L') + ' · ' + rupiah(Math.round(lt * h / 100) * 100) + '</button>'; }).join('') + '</div>' +
-      '<p class="catatan" style="margin-top:4px">' + N.bbm.nama[jenis] + ' ' + rupiah(h) + ' per liter. Tanda ✓ = anjuran pabrik' + (anjuran === 'solar' ? '' : '; bensin di bawah anjuran membuat mesin ngelitik') + '.</p>';
+      '<p class="catatan" style="margin-top:4px">' + N.bbm.nama[jenis] + ' ' + rupiah(h) + ' per liter' + (efekP ? ' (' + efekP + ')' : '') + '. Tanda ✓ = anjuran pabrik; BBM di atas anjuran lebih hemat 10%–20%, di bawah anjuran membuat mesin ngelitik.</p>';
   }
   function layarKreditMobil() {
     var x = MOBIL.model(app.kreditMobil), dp = app.kreditMobilDp || 0.2, tenor = app.kreditMobilTenor || 60, k = MOBIL.hitungKredit(x.harga, dp, tenor);
@@ -8400,6 +8405,8 @@
       var AN = window.KK_ANGKUTAN; if (!AN) return;
       var mpP = nilai.split('|'), mpCmd = mpP[0], mpA = mpP[1], mpB = mpP[2], mpC = mpP[3];
       if (mpCmd === 'tab') { app.angkutanTab = mpA || 'order'; bukaHP('angkutan'); return; }
+      if (mpCmd === 'aturKernet') { app.angkutanTab = 'kernet'; bukaHP('angkutan'); return; }
+      if (mpCmd === 'keWarkop') { tutupLembar(); app._warkopPikap = true; return aksiOjek('warkopMenu'); }
       if (mpCmd === 'refresh') { AN.papanOrder(S, true); app.pesan = 'Daftar order usaha diperbarui!'; app.salah = false; return bukaHP('angkutan'); }
       if (mpCmd === 'ambilKontrak') { var rk = AN.ambilKontrak(S, mpA); hasilAksi(rk && rk.ok ? true : rk, rk && rk.teks); return; }
       if (mpCmd === 'putusKontrak') { var pk = AN.putusKontrak(S); hasilAksi(pk && pk.ok ? true : pk, pk && pk.teks); return; }
@@ -11242,7 +11249,7 @@
     var rOn = OJEK.online(S, pid || S.ojek.platform || (md === 'pikap' ? 'lalamove' : 'gojek'), md);
     if (rOn !== true) { toast(rOn || 'Gagal mulai narik.', 2400); return; }
     tawaranUmur = 0; panelKunci = '';
-    if (tpSblm && S.ojek.pangkalan && md !== 'pikap') {
+    if (tpSblm && S.ojek.pangkalan) {
       var wkSkr = { id: tpSblm.id, jenis: tpSblm.id, nama: tpSblm.nama, kafe: tpSblm.id === 'coffeeshop' };
       S.ojek.pangkalan = { titik: JSON.parse(JSON.stringify(OJEK.lokasiSekarang(S))), wk: wkSkr };
       if (OJEK.duduk) OJEK.duduk(S, wkSkr, true);
@@ -11506,6 +11513,7 @@
         el.innerHTML = '<div class="ojek-kartu kecil"><b>' + (jP ? jP.ikon + ' ' : '') + esc(dtP.nama) + (bkP ? '' : ' · tutup') + '</b><small>🍽️ Kenyang ' + Math.round(S.diri.kenyang) + '% · 💧 Minum ' + Math.round(S.diri.minum) + '% · Dompet ' + rupiahPendek(UANG.dompet(S)) + '</small>' +
           '<div class="ojek-tombol">' + (BUKAN_PANGKALAN[dtP.id] ? '<button type="button" class="chip-tombol pilih" data-ojek="isiBbmDiSini">⛽ Isi BBM</button>' : '<button type="button" class="chip-tombol pilih" data-ojek="tempatMenu:menu">🍽️ Menu</button>') +
           (jP && jP.rokok ? '<button type="button" class="chip-tombol" data-ojek="tempatMenu:rokok">🚬 Rokok</button>' : '') +
+          (!BUKAN_PANGKALAN[dtP.id] && S.mobil && MOBIL.pikap(S) ? '<button type="button" class="chip-tombol" data-app="angkutan">🚚 Bursa Pikap</button>' : '') +
           (!BUKAN_PANGKALAN[dtP.id] && S.ojek && S.ojek.platform ? '<button type="button" class="chip-tombol" style="background:#16a34a;color:#fff" data-ojek="onlineLagi">🟢 Online</button>' : '') +
           (dtP.colokan ? '<button type="button" class="chip-tombol' + (S.hp && S.hp.cas ? ' pilih' : '') + '" data-ojek="warkopCas">' + (S.hp && S.hp.cas ? '🔌 Stop Cas' : '🔌 Cas HP') + '</button>' : '') +
           '<button type="button" class="chip-tombol bahaya-kecil" data-ojek="tempatKeluar">Pergi</button></div></div>';
@@ -11553,7 +11561,7 @@
   /* P421: perjalanan ke warkop / tempat makan dengan animasi berkendara, lalu parkir & jalan ke kursi */
   function berangkatKeTempat(o) {
     if (S.transit || S.hbRun || S.kerjaRun || S.aktAnim) return toast('Sedang dalam perjalanan/aktivitas, tunggu selesai.', 1800);
-    var ojk = S.ojek && S.ojek.online, isMbl = (o.data && (o.data.id === 'spbu' || o.data.id === 'madura') && app.bensinTarget) ? (app.bensinTarget === 'mobil') : (ojk ? (S.ojek.mode === 'mobil' || S.ojek.mode === 'pikap') : (!S.motor && !!S.mobil));
+    var ojk = S.ojek && S.ojek.online, isMbl = (o.data && (o.data.id === 'spbu' || o.data.id === 'madura') && app.bensinTarget) ? (app.bensinTarget === 'mobil') : (o.data && o.data._pikap) ? true : (ojk ? (S.ojek.mode === 'mobil' || S.ojek.mode === 'pikap') : (!S.motor && !!S.mobil));
     var kend = isMbl && S.mobil ? 'mobil' : S.motor ? 'motor' : 'kaki';
     var km = Math.max(0.2, +o.km || 1), mnt = Math.max(3, Math.round((km / (kend === 'kaki' ? 4.5 : kend === 'mobil' ? 30 : 28)) * 60));
     if (kend === 'kaki' && km > 2.5) return toast('Terlalu jauh untuk jalan kaki (' + km + ' km). Pesan GoFood saja dari menu Makan.', 3000);
@@ -11584,6 +11592,7 @@
       if (S.ojek && S.ojek.online && S.ojek.pangkalan && T.warkopData) S.ojek.pangkalan = { titik: JSON.parse(JSON.stringify(OJEK.lokasiSekarang(S))), wk: T.warkopData }; /* P427: pindah pangkalan */
       if (S.ojek && OJEK.duduk) OJEK.duduk(S, T.warkopData || { nama: T.tujuanNama || 'Warkop', kafe: false });
       else if (S.ojek) S.ojek.diWarkop = T.warkopData;
+      if (S.diri && S.diri.diTempat && T.kend) S.diri.diTempat.kend = T.kend;
       simpan(); perbaruiAksi(); perbaruiHUD(true);
       toast('☕ Tiba di ' + (T.tujuanNama || 'Warkop') + '. Parkir ' + ((S.ojek && (S.ojek.mode === 'mobil' || S.ojek.mode === 'pikap')) ? 'mobil' : 'motor') + ', lalu duduk menunggu order.', 3000);
       return;
@@ -11719,6 +11728,8 @@
     if (nama.indexOf('warkopPergi:') === 0) {
       var wid = nama.split(':')[1], wkObj = (app._warkopPil || []).filter(function (x) { return x.id === wid; })[0];
       if (!wkObj) return;
+      var pkMode = !!app._warkopPikap; app._warkopPikap = false;
+      if (pkMode) wkObj = Object.assign({}, wkObj, { _pikap: true });
       tutupLembar();
       return berangkatKeTempat({ ke: 'warkop', data: wkObj, nama: wkObj.nama, km: wkObj.km || 1.0 });
     }
@@ -14672,7 +14683,7 @@
           return '<button type="button" class="chip-tombol" style="justify-content:space-between;padding:8px 10px" data-hud="isiRp:' + jenis + '-' + nomB + '"><b>' + esc(lblNom) + '</b><small style="opacity:.8">~' + ltEst.toFixed(1).replace('.', ',') + ' ' + sat + '</small></button>';
         }).join('') + '</div>' +
         '<div class="chip-baris" style="margin-top:6px;align-items:center"><input id="in-liter" class="input-teks" type="text" inputmode="decimal" value="' + esc(app._literKetik || '') + '" oninput="window.__literKetik=this.value" placeholder="' + (ev ? 'Atau ketik jumlah kWh...' : 'Atau ketik jumlah liter...') + '" style="margin:0;flex:1"><button type="button" class="chip-tombol pilih" data-hud="isiLiter:' + jenis + '">' + (ev ? 'Cas' : 'Isi') + '</button></div>') +
-      '<p class="catatan" style="margin-top:6px">' + (ev ? ('Tarif listrik ' + esc(spbuInf.ev) + ' ' + esc(hargaSatuanTeks) + '. Mobil listrik tanpa bensin dan bebas ngelitik.') : (esc(haNow.labelJenis) + ' ' + esc(hargaSatuanTeks) + '. Tanda ✓ = anjuran pabrik; RON di bawah anjuran membuat mesin ngelitik.')) + '</p>');
+      '<p class="catatan" style="margin-top:6px">' + (ev ? ('Tarif listrik ' + esc(spbuInf.ev) + ' ' + esc(hargaSatuanTeks) + '. Mobil listrik tanpa bensin dan bebas ngelitik.') : (esc(haNow.labelJenis) + ' ' + esc(hargaSatuanTeks) + '. Tanda ✓ = anjuran pabrik; RON/Cetane di atas anjuran menghemat BBM (10%–20%), di bawah anjuran membuat mesin ngelitik.')) + '</p>');
   }
   /* P100: tanki BBM di rumah (lihat js/tanki.js) */
   function tankiHtml(S, mobil) {
@@ -15378,16 +15389,21 @@
          Animasi aktivitas (mandi, makan, HB 45 menit / 2 jam, kerja, dll) dan saat buka browser HP berjalan 2×. */
       var AKT_1X = { motor: 1, ojek: 1, gojek_pelabuhan: 1, antar_pelabuhan: 1, spbu: 1, keluarga_jalan: 1, pesawat: 1 };
       var sedangBermotor = !!(S.transit || (narik && (S.ojek.trip || S.ojek.balik)) || (trv && S.travel.status !== 'tunggu' && !trvKapal));
+      var trnAngkutan = !!(S.transit && S.transit.ke === 'angkutan_mitra');
+      var angFase = !!(S.angkutanMitra && S.angkutanMitra.fase);
+      var pikapJalan = trnAngkutan || angFase || !!(narik && S.ojek.mode === 'pikap' && (S.ojek.trip || S.ojek.balik));
       var mult2x = 1;
       if (S.hbRun || S.kerjaRun) mult2x = (S.hbRun && S.hbRun.studioSaksi && S.hbRun.studioFast) ? 6 : 2;
       else if (S.aktAnim) mult2x = AKT_1X[S.aktAnim.jenis] ? 1 : 2;
       else if (trv && S.travel.status !== 'tunggu') mult2x = (trvKapal && S.hiburan) ? 4 : 2;
+      else if (pikapJalan) mult2x = 2;
       else if (S.hiburan && !sedangBermotor) mult2x = 2;
       if (mult2x === 1 && narik && (S.ojek.trip || S.ojek.balik)) mult2x = CEPAT_NARIK; /* P496: saat mengantar order (ojol), waktu berjalan 1,5× */
       dMenit = dt / 1000 * MENIT_PER_DETIK * S.kec * multTetap * mult2x; void multTr; void trvTunggu;
       if (!isFinite(dMenit) || isNaN(dMenit)) dMenit = 0;
       if (S.transit) dMenit = Math.min(dMenit, Math.max(0, S.transit.sisa || 0));
       else if (S.kerjaRun) dMenit = Math.min(dMenit, Math.max(0, S.kerjaRun.sisa || 0));
+      else if (S.angkutanMitra && S.angkutanMitra.fase) dMenit = Math.min(dMenit, Math.max(0, S.angkutanMitra.fase.sisa || 0));
       else if (S.aktAnim) dMenit = Math.min(dMenit, Math.max(0, S.aktAnim.sisa || 0));
       else if (S.hbRun) dMenit = Math.min(dMenit, Math.max(0, S.hbRun.sisa || 0));
       S.menit += dMenit;

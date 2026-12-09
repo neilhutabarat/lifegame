@@ -281,7 +281,7 @@
   function infoAdegan(S) {
     var t = S && S.diri && S.diri.diTempat; if (!t) return null;
     var now = S.hari * 1440 + S.menit;
-    return { jenis: t.id, nama: t.nama, parkirMulai: t.parkirMulai || 0, piring: (t.piring && t.piring.sampai > now) ? t.piring : null };
+    return { jenis: t.id, nama: t.nama, kend: t.kend || null, parkirMulai: t.parkirMulai || 0, piring: (t.piring && t.piring.sampai > now) ? t.piring : null };
   }
 
   g.KK_TEMPAT = { JENIS: JENIS, KEMASAN: KEMASAN, jenis: jenis, daftar: daftar, info: info, menu: menu, buka: buka, jamTeks: jamTeks, pesan: pesan, makanBekal: makanBekal,

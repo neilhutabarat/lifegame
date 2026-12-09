@@ -33,7 +33,8 @@
     var baseTangki = (ref && ref.tangki) || c.baseTangki || c.tangki || 45;
     c.baseKml = baseKml;
     c.baseTangki = baseTangki;
-    c.kml = Math.round(baseKml * (1 + (c.upg.efisiensi || 0) * 0.12) * 10) / 10;
+    var bbmF = (g.KK_TANKI && g.KK_TANKI.faktorKonsumsi && c.bbmJenisAktif) ? g.KK_TANKI.faktorKonsumsi(c.bbm || 'pertalite', c.bbmJenisAktif) : 1;
+    c.kml = Math.round(baseKml * (1 + (c.upg.efisiensi || 0) * 0.12) * bbmF * 100) / 100;
     c.tangki = Math.round(baseTangki * (1 + (c.upg.tangki || 0) * 0.15) * 10) / 10;
     if (ref && ref.kursi) c.kursi = ref.kursi;
     if (typeof c.isi !== 'number' || isNaN(c.isi)) c.isi = 0.5;
@@ -379,7 +380,8 @@
     }
     m.isi = Math.min(1, m.isi + liter / Math.max(1, m.tangki || 40));
     S.hariIni.bensin = (S.hariIni.bensin || 0) + biaya;
-    m.ngelitik = !listrik && ['solar', 'dexlite', 'dex'].indexOf(jenis) < 0 && RON[jenis] < RON[m.bbm];
+    if (g.KK_TANKI && g.KK_TANKI.catatKml) g.KK_TANKI.catatKml(m, jenis);
+    else m.ngelitik = !listrik && ['solar', 'dexlite', 'dex'].indexOf(jenis) < 0 && RON[jenis] < RON[m.bbm];
     return { ok: true, liter: liter, biaya: biaya, jenis: jenis, mataLokal: inf.mata, nominalLokal: nomLokal, asing: !!inf.asing, labelJenis: inf.labelJenis, spbu: inf.spbu };
   }
   function servis(S) {
