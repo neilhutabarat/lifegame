@@ -3287,7 +3287,9 @@
     }
     if (cmd === 'tidur') {
       var hotel = arg === 'hotel', er = DS.cekTidur(S, hotel); if (er) return hasil(er);
-      var ck = DIRI.bolehTidurSekarang ? DIRI.bolehTidurSekarang(S) : { ok: true }; if (!ck.ok) return hasil(ck.alasan);
+      if (!hotel) {
+        var ck = DIRI.bolehTidurSekarang ? DIRI.bolehTidurSekarang(S) : { ok: true }; if (!ck.ok) return hasil(ck.alasan);
+      }
       if (hotel) DS.bayarHotel(S);
       tutupLembar(); tidurMalam();
       if (hotel && S.diri) { S.diri.stamina = Math.min(KK_STAMINA_MAKS(S), (S.diri.stamina || 0) + 10); simpan(); perbaruiHUD(true); }
@@ -13916,7 +13918,8 @@
   }
   function tidurJalan(jam) {
     var o = S.ojek; if (o.trip || o.tawaran) return toast('Selesaikan atau lewati order dulu.', 1800);
-    var cekT = DIRI.bolehTidurSekarang ? DIRI.bolehTidurSekarang(S) : { ok: true };
+    var diLuarRumah = !!((S.travel && S.travel.aktif) || (S.diri && S.diri.posisi !== 'kos'));
+    var cekT = (!diLuarRumah && DIRI.bolehTidurSekarang) ? DIRI.bolehTidurSekarang(S) : { ok: true, lewatHari: false };
     if (!cekT.ok) return toast(cekT.alasan, 3400);
     gelapSebentar(); S.hiburan = null;
     var jamSkrg = Math.floor(S.menit) % 1440;

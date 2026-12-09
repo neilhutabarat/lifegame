@@ -960,21 +960,21 @@
     } else {
       var puncakPagi = jamLokal >= 5 && jamLokal <= 8;
       var rileksMalam = (jamLokal >= 20 || jamLokal < 1) && d.posisi === 'kos' && !kerja;
-      var dasarBio = puncakPagi ? 1.8 : rileksMalam ? 2.2 : (kerja ? 0.7 : 1.0);
-      var faktorBugar = d.stamina >= 70 && d.kesehatan >= 75 ? 1.15 : 0.85;
-      var variasiAlami = 0.75 + (((S.hari * 17 + jamLokal * 13) % 11) * 0.05);
+      var dasarBio = puncakPagi ? 5.6 : rileksMalam ? 6.4 : (kerja ? 3.5 : 4.4);
+      var faktorBugar = d.stamina >= 60 && d.kesehatan >= 70 ? 1.15 : 0.9;
+      var variasiAlami = 0.85 + (((S.hari * 17 + jamLokal * 13) % 11) * 0.04);
       var naikHb = dasarBio * faktorBugar * variasiAlami;
       var gPem = (S.profil && S.profil.gender) || 'cowok', lawanJ = gPem === 'cowok' ? 'cewek' : 'cowok';
       if (d.posisi !== 'kos' || S.transit) {
         var wsL = (S._wargaSekitar && S._wargaSekitar.list) || [], nLirik = 0;
         for (var wi = 0; wi < Math.min(5, wsL.length); wi++) if (wsL[wi] && wsL[wi].gender === lawanJ) nLirik++;
-        naikHb += Math.min(1.5, nLirik * 0.35); /* melirik lawan jenis yang lewat */
+        naikHb += Math.min(1.8, nLirik * 0.45); /* bonus melirik lawan jenis yang lewat */
       }
       var oj = S.ojek;
-      if (lawanJ === 'cewek' && ((oj && oj.diWarkop) || (d.diTempat && d.posisi !== 'kos'))) naikHb += 0.8; /* duduk dekat tamu cewek di warung */
+      if (lawanJ === 'cewek' && ((oj && oj.diWarkop) || (d.diTempat && d.posisi !== 'kos'))) naikHb += 1.2; /* bonus duduk dekat tamu cewek di warung */
       var trH = oj && oj.trip, xH = trH && trH.x;
-      if (xH && xH.jenis === 'penumpang' && xH.gender === lawanJ && !xH.anak && trH.sudahAmbil !== false && (trH.satuan !== 'km' || trH.sudahAmbil)) naikHb += 2.5; /* membonceng lawan jenis */
-      d.hb = batas((d.hb || 0) + naikHb * (lambat ? 0.35 : 1) * j);
+      if (xH && xH.jenis === 'penumpang' && xH.gender === lawanJ && !xH.anak && trH.sudahAmbil !== false && (trH.satuan !== 'km' || trH.sudahAmbil)) naikHb += 3.0; /* bonus membonceng lawan jenis */
+      d.hb = batas((d.hb || 0) + naikHb * (lambat ? 0.65 : 1) * j);
     }
     /* kesehatan pemain (dipengaruhi sakit, HIV tanpa ARV, begadang ekstrem, kelaparan, atau istirahat/makan cukup) */
     if (typeof d.kesehatan !== 'number') d.kesehatan = 100;
@@ -1014,7 +1014,7 @@
         var refSahK = kl.terakhirHbPemainHari != null ? kl.terakhirHbPemainHari : (kl.terakhirHbHari != null ? kl.terakhirHbHari : (S.hari || 0));
         var hariTanpaSahK = adalahPasangan(kl) ? Math.max(0, (S.hari || 0) - refSahK) : 0;
         var ekstraLamaK = hariTanpaSahK >= 7 ? Math.min(2.0, (hariTanpaSahK - 5) * 0.12) : 0;
-        kl.hb = batas((kl.hb == null ? 30 : kl.hb) + ((sdhHbK ? 4.5 : 1.4) + ekstraLamaK) * j);
+        kl.hb = batas((kl.hb == null ? 30 : kl.hb) + ((sdhHbK ? 6.8 : 3.2) + ekstraLamaK) * j);
         if (kl.peran === 'istri' || (kl.peran === 'pasangan' && kl.gender === 'cewek')) kl.hb = Math.max(kl.hb, 51);
         /* 1) Ajakan HB ke PEMAIN hanya boleh dari pasangan / serumah LAWAN JENIS yg tidak LDR & pemain benar-benar di rumah domisili (bukan beda kota / bukan di mess)! */
         var sedangMessJ = !!(g.KK_KAPAL && ((g.KK_KAPAL.sedangDiMess && g.KK_KAPAL.sedangDiMess(S)) || (g.KK_KAPAL.sedangBertugas && g.KK_KAPAL.sedangBertugas(S)))); /* P303: bertugas di kapal juga tidak ketemu muka */
@@ -1709,6 +1709,9 @@
     d.riwayatTidur = (d.riwayatTidur || []).concat([{ akhir: S.hari * 1440 + Math.floor(S.menit) + lama, jam: jam }]).slice(-4);
     d.bangun = bangunEf;
     d.kenyang = batas(d.kenyang - jam * 1); d.minum = batas(d.minum - jam * 1.5);
+    if (!d.sakit && !(d.cederaIntimSampai != null && S.hari <= d.cederaIntimSampai)) {
+      d.hb = batas((d.hb || 0) + Math.round(jam * 3.8));
+    }
     return { jam: jam, lama: lama, ac: ac, mutu: mutu, gelisah: gelisah, tidakFit: tidakFit, batasStaminaFit: batasStaminaFit, bangunEf: bangunEf, gantiHariTidur: gantiHariTidur };
   }
 
@@ -5734,20 +5737,22 @@
   function menginapLuar(S, id) {
     var x = PENGINAPAN_LUAR.filter(function (p) { return p.id === id; })[0];
     if (!x) return 'Pilihan penginapan tidak ditemukan.';
-    var cekT = bolehTidurSekarang(S);
-    if (!cekT.ok) return cekT.alasan;
     if ((S.uang.dompet || 0) >= x.harga) { S.uang.dompet -= x.harga; }
-    else if (S.bank.saldo >= x.harga) { S.bank.saldo -= x.harga; S.bank.mutasi.unshift({ n: S.hari, ket: 'Menginap di ' + x.nama, jml: -x.harga }); }
+    else if (S.bank && S.bank.saldo >= x.harga) { S.bank.saldo -= x.harga; S.bank.mutasi.unshift({ n: S.hari, ket: 'Menginap di ' + x.nama, jml: -x.harga }); }
     else return 'Uang tidak cukup untuk ' + x.nama + ' (' + rp(x.harga) + ').';
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + x.harga;
-    var stAwal = Math.max(0, Math.min(KK_STAMINA_MAKS(S), S.diri.stamina || 0));
+    var maxStIn = g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100;
+    var stAwal = Math.max(0, Math.min(maxStIn, S.diri.stamina || 0));
     var jamNatural = Math.max(5, Math.min(9, Math.round((5 + ((100 - stAwal) / 100) * 4) * 10) / 10));
-    S.diri.stamina = Math.min(KK_STAMINA_MAKS(S), Math.max(S.diri.stamina, x.stamina));
+    S.diri.stamina = Math.min(maxStIn, Math.max(S.diri.stamina || 0, x.stamina));
     S.diri.kesehatan = Math.min(100, (S.diri.kesehatan == null ? 100 : S.diri.kesehatan) + x.sehat);
+    if (!S.diri.sakit && !(S.diri.cederaIntimSampai != null && S.hari <= S.diri.cederaIntimSampai)) {
+      S.diri.hb = batas((S.diri.hb || 0) + Math.round(jamNatural * 3.8));
+    }
     if (x.bersalah) S.diri.rasaBersalah = Math.max(0, (S.diri.rasaBersalah || 0) - x.bersalah);
     if (x.kebal) S.diri.kebalSampai = Math.max(S.diri.kebalSampai || -1, S.hari + x.kebal);
     if (x.harga >= 350000) { S.diri.kenyang = Math.min(100, S.diri.kenyang + 35); S.diri.minum = Math.min(100, S.diri.minum + 35); }
-    return { ok: true, menit: Math.round(jamNatural * 60), jam: jamNatural, lewatHari: cekT.lewatHari, teks: 'Menginap di ' + x.nama + ' (' + rp(x.harga) + ', tidur ' + String(jamNatural).replace('.', ',') + ' jam). Stamina ' + Math.round(S.diri.stamina) + '%, kesehatan ' + Math.round(S.diri.kesehatan) + '%!' };
+    return { ok: true, menit: Math.round(jamNatural * 60), jam: jamNatural, lewatHari: false, teks: 'Menginap di ' + x.nama + ' (' + rp(x.harga) + ', tidur ' + String(jamNatural).replace('.', ',') + ' jam). Stamina ' + Math.round(S.diri.stamina) + '%, kesehatan ' + Math.round(S.diri.kesehatan) + '%!' };
   }
   var PAKET_BO_HOTEL = [
     { id: 'short', nama: 'Short Time (45 Menit)', pendek: 'Short Time', menit: 45, durLabel: '45 menit', faktor: 1, staminaGain: 12, sehatGain: 0, penuhMalam: false, ket: 'Sesi singkat 45 menit (langsung penetrasi & puas)' },

@@ -1169,8 +1169,8 @@
       if (u >= 17) {
         /* P253 (Poin 2): NPC cewek/cowok yang SUDAH pernah HB -> Bar HB terisi 300% lebih cepat (4× kecepatan!) dibanding yang belum pernah HB */
         var sudahPernahHb = (x.pernahHb || 0) > 0 || (x.riwayatHb && (x.riwayatHb.total || 0) > 0) || !!x.pernahMenikah || x.statusNikah === 'cerai' || !!x.menikah;
-        var dasarHb = x.pacarId ? (3 + Math.floor(Math.random() * 3)) : (3 + Math.floor(Math.random() * 4));
-        var tambahHb = sudahPernahHb ? (dasarHb * 4) : dasarHb;
+        var dasarHb = x.pacarId ? (10 + Math.floor(Math.random() * 6)) : (9 + Math.floor(Math.random() * 7));
+        var tambahHb = sudahPernahHb ? Math.round(dasarHb * 2.5) : dasarHb;
         if (x.sakitSampai) tambahHb = Math.floor(tambahHb * 0.3);
         x.hb = batas((x.hb == null ? 30 : x.hb) + tambahHb);
         /* P288: Pacar yg 3-7 hari tidak HB (bar HB tinggi) akan HB dengan orang lain! */
