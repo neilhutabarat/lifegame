@@ -9671,6 +9671,7 @@
       : f.ke === 'distrib' ? ('🚛 ' + (f.tujuanNama || 'Dinas distrik'))
       : f.ke === 'bus' ? ('🚌 ' + (f.tujuanNama || 'Trayek Bus'))
       : f.ke === 'distribPos' ? ('🏢 Berangkat ke ' + (f.tujuanNama || 'POS'))
+      : f.ke === 'angkutan_jemput' ? ('🚚 Menjemput Muatan ke ' + (f.tujuanNama || 'Gudang'))
       : f.ke === 'angkutan' || f.ke === 'angkutan_mitra' ? ('🚚 ' + (f.tujuanNama || 'Jasa angkutan'))
       : f.ke === 'warkop' ? ((isCar ? '🚗 ' : '🏍️ ') + 'Menuju ' + (f.tujuanNama || 'Warkop')) /* P415 */
       : f.ke === 'kunjungTeman' ? ('🏡 Menuju ' + (f.tujuanNama || 'Rumah Teman'))

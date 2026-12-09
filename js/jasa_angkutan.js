@@ -226,7 +226,13 @@
   /* 6. Perhitungan Biaya Jalan Realistis (BBM terpengaruh muatan, Tol, Kapal, Jemput, Kernet) */
   function lokasiPikapSekarang(S) {
     var st = state(S);
-    return st.posisiKota || (S.mobil && S.mobil.kotaLokasi) || S.kota || 'pontianak';
+    var dom = (S.mobil && S.mobil.kotaLokasi) || S.kota || 'pontianak';
+    if (st.posisiKota && !st.aktif && !st.fase && !(S.transit && (S.transit.ke === 'angkutan_mitra' || S.transit.ke === 'angkutan_jemput'))) {
+      var p1 = R && R.kota && R.kota[st.posisiKota] && R.kota[st.posisiKota].pulau;
+      var p2 = R && R.kota && R.kota[dom] && R.kota[dom].pulau;
+      if (p1 && p2 && p1 !== p2) st.posisiKota = dom;
+    }
+    return st.posisiKota || dom;
   }
 
   function cariRuteCepat(asal, tujuan) {
@@ -342,10 +348,12 @@
   /* 8. Generator Papan Muatan, Muatan Balikan, Kontrak Senin–Jumat & Notif Dadakan */
   function kotaTetanggaAtauJauh(asal, minKm, maxKm) {
     if (!R || !R.kota) return asal;
+    var pulauAsal = R.kota[asal] && R.kota[asal].pulau;
     var ids = Object.keys(R.kota), kand = [];
-    for (var i = 0; i < 60; i++) {
+    for (var i = 0; i < 90; i++) {
       var t = ids[Math.floor(Math.random() * ids.length)];
       if (t === asal) continue;
+      if (pulauAsal && R.kota[t] && R.kota[t].pulau !== pulauAsal) continue; /* Wajib 1 pulau, tidak lintas pulau */
       var j = R.jalur(asal, t);
       if (j && j.km >= minKm && j.km <= maxKm) kand.push({ id: t, km: j.km });
     }
@@ -355,7 +363,7 @@
 
   function papanOrder(S, paksaBaru) {
     var st = state(S), asal = lokasiPikapSekarang(S);
-    if (!paksaBaru && st.papan && st.papan.hari === S.hari && st.papan.kota === asal && st.papan.daftar.length) {
+    if (!paksaBaru && st.papan && st.papan.v === 2 && st.papan.hari === S.hari && st.papan.kota === asal && st.papan.daftar.length) {
       return st.papan;
     }
     var daftar = [];
@@ -382,7 +390,7 @@
       }
     });
     daftar.sort(function (a, b) { return a.km - b.km; });
-    st.papan = { hari: S.hari, kota: asal, daftar: daftar };
+    st.papan = { v: 2, hari: S.hari, kota: asal, daftar: daftar };
     return st.papan;
   }
 
@@ -476,17 +484,14 @@
     st._lastNotifHari = S.hari; st._lastNotifJam = Math.floor(m / 180);
 
     var pos = lokasiPikapSekarang(S);
+    if (st.notif && st.notif.v !== 2) st.notif = null;
     var jenisPool = ['galon', 'dus', 'semen', 'drum', 'mesin', 'elektronik', 'kayu', 'pasir'];
     var jn = jenisPool[acak(0, jenisPool.length - 1)];
     var asal = pos, tuj;
-    if (Math.random() < 0.38) {
+    if (Math.random() < 0.42) {
       tuj = asal; /* Order dalam kota / galon */
-    } else if (Math.random() < 0.15) {
-      /* Kadang order dari kota tetangga dekat ke kota lain */
-      asal = kotaTetanggaAtauJauh(pos, 25, 140);
-      tuj = kotaTetanggaAtauJauh(asal, 60, 380);
     } else {
-      tuj = kotaTetanggaAtauJauh(asal, 50, 520);
+      tuj = kotaTetanggaAtauJauh(asal, 35, 360); /* 1 pulau, jarak pulang wajar */
     }
     var uN = ambilUsahaByIdx(acak(0, 119));
     var ord = buatOrderObj(S, { jenis: jn, asal: asal, tujuan: tuj, usaha: { id: uN.id, nama: uN.nama, jenis: jn, boss: uN.boss } });
@@ -495,6 +500,7 @@
     var muatTxt = ord.qty + ' ' + ord.satuan + ' ' + ord.jenisNama + ' (~' + ord.kg + ' kg)';
     ord.pesan = '"' + panggil + ', mau bawa barangku gak? ' + muatTxt + (ord.dalamKota ? ' di area ' + ord.asalNama : ' dari ' + ord.asalNama + ' bawain ke ' + ord.tujuanNama) + ', upahnya ' + rpPendek(ord.upah) + '."';
     ord.hari = S.hari;
+    ord.v = 2;
     ord._muncul = true;
     st.notif = ord;
     return st.notif;
@@ -629,40 +635,38 @@
     var menMuat = durasiMuatBongkar(S, o.kg, true);
     var posMulai = lokasiPikapSekarang(S);
     st.aktif = { order: o, rincian: rc, kernetIds: st.kernetDipilih.slice(), kruNama: kr.kruNama, terpal: false, sumber: f.sumber, menMuat: menMuat };
-    if (o.asal !== posMulai && rc.kmJemput > 0 && rc.jJemput) {
-      var WkJ = g.KK_WILAYAH, mJ = S.mobil, spJ = spekPikap(mJ);
-      var tangkiLJ = Math.max(1, spJ.tangki), punyaLJ = Math.max(0, Math.min(1, Number(mJ && mJ.isi) || 0)) * tangkiLJ;
-      var literJemput = rc.kmJemput / Math.max(1, spJ.kml);
-      var mntJemput = Math.max(10, Math.round((rc.kmJemput / 68) * 60));
-      var ruasUJ = [], kmAJ = 0, kmTotJ = Math.max(1, rc.kmJemput);
+    var antarkotaJemput = (o.asal !== posMulai && rc.kmJemput > 0 && rc.jJemput);
+    var kmJemputAkt = antarkotaJemput ? rc.kmJemput : acak(3, 7);
+    var WkJ = g.KK_WILAYAH, mJ = S.mobil, spJ = spekPikap(mJ);
+    var tangkiLJ = Math.max(1, spJ.tangki), punyaLJ = Math.max(0, Math.min(1, Number(mJ && mJ.isi) || 0)) * tangkiLJ;
+    var literJemput = kmJemputAkt / Math.max(1, spJ.kml);
+    var mntJemput = Math.max(5, Math.round((kmJemputAkt / (antarkotaJemput ? 68 : 42)) * 60));
+    var ruasUJ = [], kmAJ = 0, kmTotJ = Math.max(1, kmJemputAkt);
+    if (antarkotaJemput) {
       (rc.jJemput.ruas || []).forEach(function (r) {
         var kJ = r.laut ? 'laut' : (r.kondisi || (r.tol > 0 ? 'tol' : 'mulus'));
         ruasUJ.push({ u0: kmAJ / kmTotJ, u1: (kmAJ + (r.km || 1)) / kmTotJ, k: kJ, km: r.km || 1 });
         kmAJ += (r.km || 1);
       });
-      return {
-        ok: true,
-        transit: {
-          ke: 'angkutan_jemput',
-          tujuanNama: o.asalNama + ' (Ambil Muatan)',
-          asalTitik: WkJ && WkJ.titikAwal ? WkJ.titikAwal(posMulai) : null,
-          tujuanTitik: WkJ && WkJ.titikAwal ? WkJ.titikAwal(o.asal) : null,
-          medan: null, total: mntJemput, sisa: mntJemput, km: rc.kmJemput, kmSelesai: 0,
-          kend: 'mobil', bawaDus: false, terpal: false,
-          kernetN: kr.kruNama.length,
-          bbmTarget: 'mobil', bbmSisa: Math.min(punyaLJ, literJemput) / tangkiLJ,
-          mult: 3, kabar: [],
-          angkutan: { jemput: true, ruasU: ruasUJ, peristiwa: [] }
-        },
-        teks: '🚚 Berangkat menjemput muatan ke ' + o.usaha + ' di ' + o.asalNama + ' (' + rc.kmJemput + ' km)...'
-      };
+    } else {
+      ruasUJ.push({ u0: 0, u1: 1, k: 'mulus', km: kmJemputAkt });
     }
-    st.fase = {
-      jenis: 'muat', total: menMuat, sisa: menMuat, mult: Math.max(1.8, menMuat / 6),
-      muatJenis: o.jenis, usaha: o.usaha, barang: o.qty + ' ' + o.satuan + ' ' + o.jenisNama,
-      kruNama: kr.kruNama.slice()
+    return {
+      ok: true,
+      transit: {
+        ke: 'angkutan_jemput',
+        tujuanNama: o.usaha + ' (' + o.asalNama + ')',
+        asalTitik: WkJ && WkJ.titikAwal ? WkJ.titikAwal(posMulai) : null,
+        tujuanTitik: WkJ && WkJ.titikAwal ? WkJ.titikAwal(o.asal) : null,
+        medan: null, total: mntJemput, sisa: mntJemput, km: kmJemputAkt, kmSelesai: 0,
+        kend: 'mobil', bawaDus: false, terpal: false,
+        kernetN: kr.kruNama.length,
+        bbmTarget: 'mobil', bbmSisa: Math.min(punyaLJ, literJemput) / tangkiLJ,
+        mult: 3, kabar: [],
+        angkutan: { jemput: true, ruasU: ruasUJ, peristiwa: [] }
+      },
+      teks: '🚚 Berangkat menuju ' + o.usaha + ' (' + o.asalNama + ', ' + kmJemputAkt + ' km) untuk memuat barang...'
     };
-    return { ok: true, fase: st.fase, teks: '📦 Mulai memuat ' + o.qty + ' ' + o.satuan + ' ' + o.jenisNama + ' di ' + o.usaha + ' (' + (kr.n ? kr.n + ' kernet' : 'sendiri') + ', ~' + menMuat + ' mnt).' };
   }
 
   function mulaiMuatSetelahJemput(S) {
