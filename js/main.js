@@ -8712,6 +8712,15 @@
       var pht = nilai.split('|');
       return mulaiHb(pht[0] === '1', pht[1]);
     }
+    else if (nama === 'bukaHb') {
+      var pbHb = String(nilai || '').split(':');
+      var tgtHb = (pbHb[0] === 'pas' && pbHb[1]) ? pbHb[1] : nilai;
+      var kdmSt = (S.diri && S.diri.kesehatan && S.diri.kesehatan.kondom) || 0;
+      return bukaLembar('hbTargetPilih', kepala('🔥 Ajak HB', 'Pilih dengan atau tanpa pengaman') +
+        '<div class="chip-baris" style="margin-top:8px">' +
+        '<button type="button" class="chip-tombol pilih" data-aksi="hbTarget:1|' + esc(tgtHb) + '">🛡️ HB Pakai Kondom (' + kdmSt + ')</button>' +
+        '<button type="button" class="chip-tombol" data-aksi="hbTarget:0|' + esc(tgtHb) + '">❤️ HB Tanpa Kondom</button></div>');
+    }
     else if (nama === 'simpanNamaKel') { var rnm = DIRI.ubahNamaKeluarga(S, nilai, $('in-nama-' + nilai) ? $('in-nama-' + nilai).value : ''); hasilAksi(rnm && rnm.ok ? true : rnm, rnm && rnm.ok ? rnm.teks : ''); }
     else if (nama === 'suruhPulang') { var rsp = TEMAN.kirimPulang(S, nilai); hasilAksi(rsp && rsp.ok ? true : rsp, rsp && rsp.ok ? rsp.teks : ''); }
     else if (nama === 'konfrontasi') { var kf = nilai.split('|'), rkf = TEMAN.konfrontasi(S, kf[0], kf[1], DIRI.ceraiPasangan); hasilAksi(rkf && rkf.ok ? true : rkf, rkf && rkf.ok ? rkf.teks : ''); }
