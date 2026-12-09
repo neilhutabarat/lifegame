@@ -3249,7 +3249,15 @@
     var mW = isBoy ? 2.65 : 2.35;
 
     c.lineCap = 'round';
-    if (eksM === 'mesra') {
+    if (eksM === 'nikmat') {
+      /* Ekspresi sangat menikmati (cewek): mulut sedikit terbuka oval lembut + bibir bawah bervolume & rona hangat */
+      c.fillStyle = '#d96b82'; c.strokeStyle = '#9c4e5c'; c.lineWidth = 0.85;
+      c.beginPath(); c.ellipse(0, mY + 0.6, mW * 0.66, 1.85, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#fda4af';
+      c.beginPath(); c.ellipse(0, mY + 1.15, mW * 0.42, 0.78, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.52)';
+      c.beginPath(); c.ellipse(-0.45, mY - 0.1, 0.58, 0.28, 0, 0, Math.PI * 2); c.fill();
+    } else if (eksM === 'mesra') {
       /* Ekspresi rileks hangat dengan bibir sedikit terbuka lembut */
       c.fillStyle = '#f28b9c'; c.strokeStyle = '#9c4e5c'; c.lineWidth = 0.85;
       c.beginPath(); c.ellipse(0, mY + 0.45, mW * 0.62, 1.35, 0, 0, Math.PI * 2); c.fill(); c.stroke();
@@ -4987,10 +4995,12 @@
   }
   function isHbDiRanjangRumah(s) {
     var A = s && s.hbAnim;
-    if (!A || s.posisi !== 'kos') return false;
+    if (!A) return false;
+    var v = A.varian || 'kamar';
+    if (v === 'hotel' || A.hotelId) return true;
+    if (s.posisi !== 'kos') return false;
     if (A.studioSaksi) return true;
     if (A.onlyfansCam || A.isPornhubCam || A.sgPh) return false;
-    var v = A.varian || 'kamar';
     if (A.mesra && (v === 'ciuman' || v === 'foreplay')) return true; /* P468: ciuman & cium leher langsung di tempat (karakter asli), tanpa pindah tayangan */
     return v === 'kamar' || v === 'foreplay' || v === 'sofa' || v === 'tv';
   }
@@ -5874,7 +5884,12 @@
     rumah_komersial: { dinding: '#efe7d8', plint: '#9c7d58', lantai: '#e3dcd0', ubin: 'granit', listDinding: true, lukisan: true, jendela: 'taman', kasur: 'springbed', lampu: 'gantung', gorden: '#8a624a', sprei: '#b85c52' },
     rumah_mewah: { dinding: '#f6f1ea', plint: '#b89b67', lantai: '#ece6dc', ubin: 'marmer', panelMewah: true, lukisan: true, jendela: 'panorama', kasur: 'king', lampu: 'chandelier', gorden: '#7a5a8a', sprei: '#8e3b56' },
     villa_dinas_bali: { dinding: '#f3e1c8', plint: '#7c2d12', lantai: '#b87644', ubin: 'parket', panelKayu: true, jendela: 'taman', kasur: 'kayu', lampu: 'gantung', gorden: '#b45309', sprei: '#9a3412', ac: true },
-    rumah_dinas_pontianak: { dinding: '#e8edf0', plint: '#0c4a6e', lantai: '#cbd5e1', ubin: 'granit', listDinding: true, jendela: 'kacaLebar', kasur: 'springbed', lampu: 'plafon', gorden: '#0369a1', sprei: '#0f766e', ac: true }
+    rumah_dinas_pontianak: { dinding: '#e8edf0', plint: '#0c4a6e', lantai: '#cbd5e1', ubin: 'granit', listDinding: true, jendela: 'kacaLebar', kasur: 'springbed', lampu: 'plafon', gorden: '#0369a1', sprei: '#0f766e', ac: true },
+    hotel_melati: { dinding: '#efe0be', plint: '#8c6239', lantai: '#c4ab89', ubin: 'kotak', jendela: 'nako', kasur: 'busa', lampu: 'bohlam', gorden: '#b45309', sprei: '#3b5998', ac: false, hotelNama: 'Penginapan Melati', hotelTier: 1 },
+    hotel_wisma: { dinding: '#d9ece3', plint: '#3f6b58', lantai: '#e2e8e4', ubin: 'kotakBesar', listDinding: true, jendela: 'pohon', kasur: 'kayu', lampu: 'plafon', gorden: '#2c5e4f', sprei: '#8b2635', ac: true, hotelNama: 'Wisma / Losmen AC', hotelTier: 2 },
+    hotel_hotel3: { dinding: '#e7ecf2', plint: '#475569', lantai: '#cbb396', ubin: 'parket', panelKayu: true, lukisan: true, jendela: 'gedung', kasur: 'springbed', lampu: 'gantung', gorden: '#1e3a8a', sprei: '#f8fafc', ac: true, tvHotel: true, hotelNama: 'Hotel Bintang 3', hotelTier: 3 },
+    hotel_hotel4: { dinding: '#efe7da', plint: '#6b4c35', lantai: '#c7a780', ubin: 'parket', panelMewah: true, lukisan: true, jendela: 'skyline', kasur: 'springbed', lampu: 'gantung', gorden: '#065f46', sprei: '#f8fafc', ac: true, tvHotel: true, sofaHotel: true, hotelNama: 'Hotel Bintang 4', hotelTier: 4 },
+    hotel_hotel5: { dinding: '#2e243d', plint: '#d4af37', lantai: '#ede6d8', ubin: 'marmer', panelMewah: true, lukisan: true, jendela: 'panorama', kasur: 'king', lampu: 'chandelier', gorden: '#7e1d4e', sprei: '#ffffff', ac: true, tvHotel: true, sofaHotel: true, hotelNama: 'Suite Bintang 5 Mewah', hotelTier: 5 }
   };
   function gambarPemandanganJendela(jenis, x, y, w, h, m) {
     var l = langit(m), gp = gelap(m);
@@ -5930,7 +5945,7 @@
     /* Layar landscape: perbesar skala ruangan, perabot, kasur, karakter & HB agar penuh dan proporsional */
     var adaLt2 = !!(s && (s.rumah === 'mewah' || s.rumah === 'komersial' || s.rumah === 'subsidi' || s.hunianId === 'kontrakan_2kt' || s.hunianId === 'kontrakan_keluarga'));
     var hbA = s && s.hbAnim;
-    var isHbRum = !!(hbA && !hbA.mesra && (!hbA.varian || hbA.varian === 'kamar' || hbA.varian === 'foreplay' || hbA.varian === 'sofa' || hbA.varian === 'tv'));
+    var isHbRum = !!(hbA && !hbA.mesra && (!hbA.varian || hbA.varian === 'kamar' || hbA.varian === 'foreplay' || hbA.varian === 'sofa' || hbA.varian === 'tv' || hbA.varian === 'hotel' || hbA.hotelId));
     var zm = 1, dx = 0, dy = 0;
     if (W > 560) {
       if (isHbRum && hbA.studioSaksi) {
@@ -5978,15 +5993,19 @@
   function gambarInteriorHunianAsli(s, t) {
     var m = s.menit % 1440;
     var isRumahDinas = !!(s.diMessKapal && s.diMessKapal.mode === 'rumah_dinas');
+    var isHotelHb = !!(s.hbAnim && (s.hbAnim.hotelId || s.hbAnim.varian === 'hotel'));
     var temaDinas = isRumahDinas ? (s.diMessKapal.temaKota || '') : '';
-    var b = isRumahDinas ? { ac: true, tv: true } : (s.barang || {});
-    var kunciTema = isRumahDinas
+    var b = isHotelHb ? {} : isRumahDinas ? { ac: true, tv: true } : (s.barang || {});
+    var kunciTema = isHotelHb
+      ? ('hotel_' + (s.hbAnim.hotelId || 'hotel3'))
+      : isRumahDinas
       ? (temaDinas === 'bali' ? 'villa_dinas_bali' : 'rumah_dinas_pontianak')
       : s.kunjunganIstriLn ? 'apartemen_studio'
       : (s.rumah ? ('rumah_' + s.rumah) : (s.hunianId || 'kos_ac'));
-    var bAsli = s.kunjunganIstriLn ? { ac: true, tv: true, springbed: true } : b;
+    var bAsli = isHotelHb ? null : (s.kunjunganIstriLn ? { ac: true, tv: true, springbed: true } : b);
     var T = TEMA_HUNIAN[kunciTema] || TEMA_HUNIAN.kos_ac;
-    b = bAsli;
+    if (isHotelHb) b = { ac: !!T.ac, tv: !!T.tvHotel, sofa: !!T.sofaHotel, springbed: T.hotelTier >= 3 };
+    else b = bAsli;
     /* P74.9: Interior 2D konsisten 100% menyatu dengan karakter Anime 2D (tanpa wallpaper foto P72) */
     /* garis pertemuan dinding & lantai: menyisakan ruang bersih di atas dock bawah */
     var lantai = Math.max(308, Math.min(372, Math.round(H * 0.56)));
@@ -6586,6 +6605,54 @@
       kotakBulat(10, fl2Bot + 12, 114, 17, 6, 'rgba(15,23,42,0.62)');
       cx.font = '800 8.5px "Baloo 2", sans-serif'; cx.fillStyle = '#fef3c7'; cx.textAlign = 'left'; cx.textBaseline = 'middle';
       cx.fillText('🛏️ Lt.1 · Kamar Utama', 16, fl2Bot + 20.5);
+      cx.restore();
+    }
+
+    /* Dekorasi Khusus Kelas Penginapan / Hotel BO agar setiap kelas hotel berbeda total */
+    if (isHotelHb) {
+      var hTierAdegan = T.hotelTier || 3;
+      cx.save();
+      if (hTierAdegan === 1) {
+        /* Melati: kipas dinding plastik biru, kalender dinding retro & termos air di meja kecil */
+        bulat(240, lantai - 128, 12, '#cbd5e1'); bulat(240, lantai - 128, 9, '#64748b');
+        kotak(42, lantai - 115, 22, 26, '#f8fafc'); kotak(42, lantai - 115, 22, 7, '#dc2626');
+        kotakBulat(126, lantai - 28, 22, 28, 2, '#92400e');
+        kotakBulat(131, lantai - 46, 10, 18, 2, '#e11d48');
+      } else if (hTierAdegan === 2) {
+        /* Wisma/Losmen AC: cermin rias bingkai jati, panel foto alam & handuk terlipat */
+        kotakBulat(26, lantai - 142, 34, 48, 3, '#78350f');
+        kotak(30, lantai - 138, 26, 40, '#e0f2fe');
+        kotakBulat(xKasur + 28, lantai - 94, 46, 28, 2, '#065f46');
+      } else if (hTierAdegan === 3) {
+        /* Hotel Bintang 3: headboard empuk gelap, 2 sconce dinding hangat & table runner navy */
+        kotakBulat(xKasur + 2, lantai - 86, 130, 32, 4, '#334155');
+        bulat(xKasur + 12, lantai - 102, 5, 'rgba(253,230,138,0.85)');
+        bulat(xKasur + 122, lantai - 102, 5, 'rgba(253,230,138,0.85)');
+        kotak(xKasur + 96, lantai + 2, 36, 12, '#1e3a8a');
+      } else if (hTierAdegan === 4) {
+        /* Hotel Bintang 4: fluted wood accent, LED strip ambient amber & mini lounge */
+        for (var fx = xKasur - 6; fx < xKasur + 136; fx += 7) kotak(fx, lantai - 130, 3.5, 96, 'rgba(120,76,42,0.34)');
+        kotakBulat(xKasur + 2, lantai - 94, 134, 4, 2, 'rgba(251,191,36,0.75)');
+        kotak(xKasur + 94, lantai + 2, 42, 14, '#065f46');
+        bulat(52, lantai - 118, 16, '#b45309'); bulat(52, lantai - 118, 13, '#fef3c7');
+      } else {
+        /* Hotel Bintang 5 Suite: lampu ungu-emas glamor, chandelier, bed runner burgundy & buket mawar champagne */
+        var gLux = cx.createRadialGradient(xKasur + 68, lantai - 70, 8, xKasur + 68, lantai - 10, 150);
+        gLux.addColorStop(0, 'rgba(216,180,254,0.22)'); gLux.addColorStop(1, 'rgba(216,180,254,0)');
+        cx.fillStyle = gLux; cx.fillRect(rX0, rY0, rW, lantai + 90 - rY0);
+        kotakBulat(xKasur - 2, lantai - 98, 138, 44, 6, '#4c1d95');
+        cx.strokeStyle = '#d4af37'; cx.lineWidth = 1.6; cx.strokeRect(xKasur + 2, lantai - 94, 130, 36);
+        kotak(xKasur + 94, lantai + 2, 44, 15, '#881337');
+        kotakBulat(206, lantai - 28, 22, 28, 3, '#1e293b');
+        bulat(213, lantai - 34, 4.5, '#e11d48'); bulat(219, lantai - 36, 4.5, '#fb7185');
+        kotak(222, lantai - 38, 3, 9, '#fef08a');
+      }
+      var lblHtl = '🏨 ' + (s.hbAnim.hotelNama || T.hotelNama || 'Hotel') + (s.hbAnim.boKotaNama ? ' · ' + s.hbAnim.boKotaNama : '');
+      cx.font = '800 8px "Baloo 2", sans-serif';
+      var wPlH = Math.min(240, Math.max(110, cx.measureText(lblHtl).width + 18));
+      kotakBulat(xKasur + 68 - wPlH / 2, 48, wPlH, 16, 6, hTierAdegan >= 5 ? 'rgba(76,29,149,0.88)' : 'rgba(15,23,42,0.72)');
+      cx.fillStyle = hTierAdegan >= 5 ? '#fde047' : '#f8fafc'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillText(lblHtl, xKasur + 68, 56);
       cx.restore();
     }
 
@@ -9313,22 +9380,42 @@
     cx.fillText(isSungai ? 'SUNGAI' : (offPantai.toFixed(1) + 'km'), rxR, ryR + radR + 8);
     cx.restore();
   }
-  /* pool: mobil menunggu penumpang di kota */
+  /* pool: mobil menunggu penumpang di depan warkop pangkalan ojek (duduk ngopi, cas HP, makan/minum) */
   function gambarPoolTravel(s, t) {
     var f = s.travel, m = s.menit % 1440, gp = gelap(m), G = geomTravel(s), hor = G.hor;
     gambarLangit(m, t, s); latarTema(f.tema, hor, 0, gp, m); ikonKota(f.kota, W * 0.68, hor + 2, G.sk, gp);
-    kotak(0, hor, W, G.jalanTop - hor + 6, '#b8b2a4');
-    var grPl = cx.createLinearGradient(0, G.jalanTop + 6, 0, H);
+    var jalanTop = G.jalanTop;
+    kotak(0, hor, W, Math.max(10, jalanTop - hor - 8), '#4d7c41'); /* rumput tepi warkop */
+    kotak(0, jalanTop - 8, W, 14, '#8d877a'); /* bahu jalan depan warkop */
+    var grPl = cx.createLinearGradient(0, jalanTop + 6, 0, H);
     grPl.addColorStop(0, '#444952'); grPl.addColorStop(1, '#262b32');
-    cx.fillStyle = grPl; cx.fillRect(0, G.jalanTop + 6, W, H - G.jalanTop);
-    if (texAspalHD) { for (var gxP = 0; gxP < W; gxP += 160) cx.drawImage(texAspalHD, gxP, G.jalanTop + 6, 160, Math.min(200, H - G.jalanTop)); }
-    cx.fillStyle = '#e9e4d4'; for (var x1 = 8; x1 < W; x1 += 60) cx.fillRect(x1, G.jalanTop + 40, 30, 3);
+    cx.fillStyle = grPl; cx.fillRect(0, jalanTop + 6, W, H - jalanTop);
+    if (texAspalHD) { for (var gxP = 0; gxP < W; gxP += 160) cx.drawImage(texAspalHD, gxP, jalanTop + 6, 160, Math.min(200, H - jalanTop)); }
+    cx.fillStyle = '#e9e4d4'; for (var x1 = 8; x1 < W; x1 += 60) cx.fillRect(x1, jalanTop + 44, 30, 3);
     selimutMalam(gp, 0.34);
-    kotak(18, G.jalanTop - 30, 4, 34, '#59656d'); kotakBulat(6, G.jalanTop - 52, 112, 24, 6, '#6a4fd8'); cx.font = '800 13px "Baloo 2", "Nunito", system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#fff'; cx.fillText('POOL TRAVEL', 62, G.jalanTop - 40);
+
+    /* Warkop pangkalan di bahu jalan kanan-tengah, pemain duduk santai ngopi / cas HP */
+    var nowWkT = Date.now(), kWkT = Math.min(1.22, Math.max(0.88, W / 640));
+    var xWkT = Math.min(W - 12, Math.max(255, W * 0.80)), yWkT = jalanTop + 14;
+    cx.save(); cx.translate(xWkT, yWkT); cx.scale(kWkT, kWkT);
+    gambarStrukturTempat({ jenis: 'warkop', nama: 'Warkop Pangkalan' }, nowWkT, gp);
+    gambarWarkopSopir(-100, 0, nowWkT, s);
+    if (s.casHp) {
+      kotak(-64, -34, 4, 5, '#f8fafc');
+      cx.strokeStyle = '#38bdf8'; cx.lineWidth = 0.9;
+      cx.beginPath(); cx.moveTo(-90, -28); cx.quadraticCurveTo(-78, -8, -62, -31); cx.stroke();
+    }
+    cx.restore();
+
+    kotak(14, jalanTop - 28, 3, 30, '#59656d'); kotakBulat(6, jalanTop - 48, 128, 22, 6, '#1e3a8a');
+    cx.font = '800 10.5px "Baloo 2", "Nunito", system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#fef3c7';
+    cx.fillText('☕ WARKOP · TRAVEL', 70, jalanTop - 37);
+
     var mob = s.mobil || { bentuk: 'mpv', id: 'avanza' };
-    gambarMobil(W * 0.3, G.carY, mob.bentuk, mob.id, false, 0, gp, false, { warnaCat: mob.warnaCat, kotor: mob.kotor || 0, jenisKotor: mob.jenisKotor || '', adaSupir: true, mangkal: true, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain });
+    var carX = Math.max(82, Math.min(W * 0.30, xWkT - 235));
+    gambarMobil(carX, G.carY, mob.bentuk, mob.id, false, 0, gp, false, { warnaCat: mob.warnaCat, kotor: mob.kotor || 0, jenisKotor: mob.jenisKotor || '', adaSupir: false, mangkal: true, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain });
     var warna = ['#d9553a', '#3b6fa0', '#4a9a5a', '#8a5aa0', '#e0b23a', '#2b8a8a'];
-    for (var i = 0; i < f.penumpang; i++) orangAntre(W * 0.54 + i * 14, G.carY - 4 + (i % 2) * 3, 1.05, warna[i % warna.length], i % 2 ? '#7a4a2e' : null);
+    for (var i = 0; i < f.penumpang; i++) orangAntre(carX + 68 + i * 14, G.carY - 4 + (i % 2) * 3, 1.05, warna[i % warna.length], i % 2 ? '#7a4a2e' : null);
     teksTengah(RUTE_NAMA(f.kota) + (f.tujuan ? ' → ' + RUTE_NAMA(f.tujuan) : ''), 182, 17);
     hujanTravel(s, t);
   }
@@ -11367,6 +11454,7 @@
       return;
     }
     if (s.hbAnim && !isHbDiRanjangRumah(s)) { setSkala(0); cx.fillStyle = '#2a1a26'; cx.fillRect(0, 0, W, H); gambarAdeganHb(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
+    if (s.hbAnim && isHbDiRanjangRumah(s)) { setSkala(0); gambarKos(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     if (s.latarAwal) { setSkala(0); gambarLatarAwal(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     if (s.pindah) { setSkala(0); gambarPindahan(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }
     if (s.kerjaAnim) { setSkala(0); gambarKantor(s, t); kotakKedai = null; kotakBarista = null; kotakDepan = null; return; }

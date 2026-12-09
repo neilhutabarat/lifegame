@@ -1128,7 +1128,8 @@
       var hm = hpAktif(S), mah = (hm && hm.mah) || 5000, watt = (hm && hm.watt) || 10;
       var sedangGerak = !!(S.transit || (S.ojek && S.ojek.trip) || (S.travel && S.travel.aktif && S.travel.status !== 'tunggu'));
       var diRumahListrik = d.posisi === 'kos' && !S.rumah.padam;
-      var listrikTersedia = !sedangGerak && (diRumahListrik || !!(S.ojek && S.ojek.diWarkop) || !!(d.diTempat && d.diTempat.colokan) || (d.posisi === 'kedai' && !(S.usaha && S.usaha.berhentiSewa) && (!g.KK_USAHA || g.KK_USAHA.listrikNyala(S)))); /* P415: colokan warkop/kafe */
+      var sedangWarkopTravel = !!(S.travel && S.travel.aktif && S.travel.status === 'tunggu');
+      var listrikTersedia = !sedangGerak && (diRumahListrik || !!(S.ojek && S.ojek.diWarkop) || sedangWarkopTravel || !!(d.diTempat && d.diTempat.colokan) || (d.posisi === 'kedai' && !(S.usaha && S.usaha.berhentiSewa) && (!g.KK_USAHA || g.KK_USAHA.listrikNyala(S)))); /* P415 + Travel Standby: colokan warkop/kafe */
       if (sedangGerak && S.hp.cas) S.hp.cas = false;
       if (S.hp.pbAutoPasang) autoPasangPb(S, listrikTersedia, kabar);
       var bisaCas = S.hp.cas && listrikTersedia;
@@ -1921,6 +1922,8 @@
     if (ada) {
       ada.jumlah = (ada.jumlah || 1) + 1;
       ada.terakhirHari = S.hari || 0;
+      if (opsi.ket) ada.ket = opsi.ket;
+      if (opsi.durasiDetik) ada.durasiDetik = (ada.durasiDetik || 0) + Math.round(opsi.durasiDetik);
       if (partner && partner.tampilan) ada.tampilan = partner.tampilan;
       if (opsi.sikapPasca) ada.sikapPasca = opsi.sikapPasca;
     } else {
@@ -1933,6 +1936,8 @@
         jumlah: 1,
         terakhirHari: S.hari || 0,
         sumber: opsi.sumber || 'hubungan',
+        ket: opsi.ket || '',
+        durasiDetik: opsi.durasiDetik ? Math.round(opsi.durasiDetik) : 0,
         sikapPasca: opsi.sikapPasca || 'perhatian'
       });
     }
@@ -2287,7 +2292,9 @@
     if (!S.hp) return 'HP belum siap.';
     if (!S.hp.cas) {
       if (S.diri.posisi === 'kos' && S.rumah.padam) return 'Listrik ' + tempat(S) + ' sedang padam. Isi token PLN dulu.';
-      if (S.diri.posisi !== 'kos' && (S.usaha && S.usaha.berhentiSewa) && !(S.diri.diTempat && S.diri.diTempat.colokan)) return 'Kamu sedang di jalan! Pulang ke rumah/kos untuk colok charger listrik, atau sambungkan Power Bank.';
+      var adaColokTravel = !!(S.travel && S.travel.aktif && S.travel.status === 'tunggu');
+      var adaColokWarkop = !!(S.ojek && S.ojek.diWarkop) || !!(S.diri.diTempat && S.diri.diTempat.colokan);
+      if (S.diri.posisi !== 'kos' && (S.usaha && S.usaha.berhentiSewa) && !adaColokWarkop && !adaColokTravel) return 'Kamu sedang di jalan! Pulang ke rumah/kos atau singgah di warkop untuk colok charger listrik.';
       if (S.diri.posisi === 'kedai' && g.KK_USAHA && !g.KK_USAHA.listrikNyala(S)) return 'Listrik sedang padam.';
       if (S.hp.baterai >= 100) return 'Baterai HP sudah penuh 100%.';
       var efC = wattCasEfektif(S);
@@ -5647,7 +5654,7 @@
     var pasList = daftarPasangan(S), pas = pasList[0] || pasanganAktif(S);
     if (!pas) return 'Belum punya pasangan.';
     var jml = Math.round(+(nominal != null ? nominal : 500000) || 0);
-    if (jml < 50000) return 'Nominal nafkah minimal Rp50.000.';
+    if (jml < 1000) return 'Nominal nafkah minimal Rp1.000.';
     if (S.bank.saldo >= jml) {
       S.bank.saldo -= jml;
       S.bank.mutasi.unshift({ n: S.hari, ket: 'Nafkah untuk ' + pas.nama, jml: -jml });
@@ -7994,6 +8001,57 @@
             var untukSuami = Math.round(nomAb * 0.65);
             S.uang.dompet = (S.uang.dompet || 0) + untukSuami;
             kabar.push('💝 ' + kl.nama + ' memakai uangnya untuk mentraktir & memberi jajan padamu (+' + rp(untukSuami) + ').');
+          }
+        }
+      }
+      /* Gaya hidup & belanja mandiri istri pakai uangnya sendiri (ganti HP flagship, beli barang branded, tanpa minta ke suami) */
+      var danaIstriTot = (keuI.dompet || 0) + (keuI.tabungan || 0);
+      if (!Array.isArray(kl.koleksiBranded)) kl.koleksiBranded = [];
+      var katalogHpIstri = [
+        { tahun: 2020, nama: 'iPhone 12 Pro Max', harga: 20500000 },
+        { tahun: 2021, nama: 'Samsung Galaxy S21 Ultra', harga: 18999000 },
+        { tahun: 2022, nama: 'iPhone 14 Pro Max', harga: 22999000 },
+        { tahun: 2023, nama: 'Samsung Galaxy S23 Ultra', harga: 19999000 },
+        { tahun: 2023, nama: 'iPhone 15 Pro Max', harga: 24500000 },
+        { tahun: 2024, nama: 'iPhone 16 Pro Max', harga: 25500000 },
+        { tahun: 2025, nama: 'Samsung Galaxy S25 Ultra', harga: 23500000 },
+        { tahun: 2025, nama: 'HUAWEI Mate XT Tri-Fold', harga: 52999000 }
+      ].filter(function (hp) { return hp.tahun <= tglB.y; });
+      if (katalogHpIstri.length && Math.random() < 0.14) {
+        var targetHp = katalogHpIstri[katalogHpIstri.length - 1];
+        if (katalogHpIstri.length >= 2 && Math.random() < 0.45) targetHp = katalogHpIstri[katalogHpIstri.length - 2];
+        var sdhPunyaHpSama = kl.hpPribadi && kl.hpPribadi.nama === targetHp.nama;
+        var tahunHpLama = (kl.hpPribadi && kl.hpPribadi.tahun) || 0;
+        if (!sdhPunyaHpSama && tahunHpLama < targetHp.tahun && danaIstriTot >= targetHp.harga * 1.35) {
+          if (pakaiUangIstri(kl, targetHp.harga, 'Beli HP flagship: ' + targetHp.nama, S)) {
+            kl.hpPribadi = { nama: targetHp.nama, harga: targetHp.harga, tahun: targetHp.tahun, hari: nBaru };
+            kl.bahagia = Math.min(100, (kl.bahagia || 80) + 6);
+            kabar.push('📱 ' + kl.nama + ' mengganti HP-nya menjadi ' + targetHp.nama + ' (' + rp(targetHp.harga) + ') pakai uangnya sendiri!');
+            danaIstriTot -= targetHp.harga;
+          }
+        }
+      }
+      var katalogBrandedIstri = [
+        { nama: 'Set Skincare & Parfum Chanel / Dior', harga: 6500000, bah: 4, ctk: 1 },
+        { nama: 'Sepatu Christian Louboutin So Kate', harga: 15500000, bah: 5, ctk: 1 },
+        { nama: 'Tas Louis Vuitton Neverfull MM', harga: 31500000, bah: 6, ctk: 1 },
+        { nama: 'Jam Tangan Cartier Tank Must', harga: 56000000, bah: 7, ctk: 1 },
+        { nama: 'Tas Dior Lady Dior Medium', harga: 68000000, bah: 7, ctk: 2 },
+        { nama: 'Tas Chanel Classic Flap', harga: 86000000, bah: 8, ctk: 2 },
+        { nama: 'Tas Hermès Birkin 25', harga: 148000000, bah: 10, ctk: 3 }
+      ];
+      if (Math.random() < 0.12) {
+        var belumBranded = katalogBrandedIstri.filter(function (br) {
+          return danaIstriTot >= br.harga * 1.45 && !kl.koleksiBranded.some(function (x) { return x && x.nama === br.nama; });
+        });
+        if (belumBranded.length) {
+          var brPil = belumBranded[Math.floor(Math.random() * belumBranded.length)];
+          if (pakaiUangIstri(kl, brPil.harga, 'Beli barang branded: ' + brPil.nama, S)) {
+            kl.koleksiBranded.unshift({ nama: brPil.nama, harga: brPil.harga, hari: nBaru });
+            if (kl.koleksiBranded.length > 15) kl.koleksiBranded.length = 15;
+            kl.bahagia = Math.min(100, (kl.bahagia || 80) + brPil.bah);
+            kl.kecantikan = Math.min(100, skorKecantikanIstri(S, kl) + (brPil.ctk || 1));
+            kabar.push('👜 ' + kl.nama + ' membeli ' + brPil.nama + ' (' + rp(brPil.harga) + ') dari penghasilan & tabungannya sendiri!');
           }
         }
       }
