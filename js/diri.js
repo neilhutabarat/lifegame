@@ -6739,8 +6739,9 @@
 
   function isIstriPornstar(kl) {
     if (!kl) return false;
-    return !!((kl.kontrakKerja && kl.kontrakKerja.jenis === 'pornstar') ||
-      (kl.kerja && /pornstar/i.test(String(kl.kerja.id || '') + ' ' + String(kl.kerja.nama || ''))));
+    return !!((kl.kontrakKerja && (kl.kontrakKerja.jenis === 'pornstar' || /pornstar/i.test(String(kl.kontrakKerja.id || '') + ' ' + String(kl.kontrakKerja.nama || '')))) ||
+      (kl.kerja && /pornstar/i.test(String(kl.kerja.id || '') + ' ' + String(kl.kerja.nama || ''))) ||
+      kl.phLuar);
   }
 
   function cariPhDunia(phId) {
@@ -7059,6 +7060,40 @@
     return pool;
   }
 
+  function formatMenitDurasi(menit) {
+    var mTot = Math.max(1, Math.round(Number(menit) || 0));
+    var j = Math.floor(mTot / 60), m = mTot % 60;
+    if (j > 0 && m > 0) return j + ' jam ' + m + ' menit';
+    if (j > 0) return j + ' jam';
+    return m + ' menit';
+  }
+
+  /* Logika produksi studio nyata:
+     - Total waktu kerja syuting di studio: 2 - 12 jam (120 - 720 menit), meliputi setup, make-up, lighting, retake, jeda CUT, & istirahat kru
+     - Video hasil edit rilis: 30 menit - 4 jam (30 - 240 menit), selalu lebih pendek minimal 1 jam kerja dibanding total waktu syuting! */
+  function hitungJadwalSyutingRealistis(sesi, jmlOrg, seedStr) {
+    var sN = Math.max(1, Math.min(7, Math.round(Number(sesi) || 2)));
+    var oN = Math.max(1, Math.min(7, Math.round(Number(jmlOrg) || 1)));
+    var r1 = seedStr ? _seedRand01(seedStr, 11) : Math.random();
+    var r2 = seedStr ? _seedRand01(seedStr, 17) : Math.random();
+    var videoMenit = Math.max(30, Math.min(240, Math.round(28 + sN * 24 + (oN - 1) * 9 + (r1 - 0.35) * 42)));
+    var ekstraKerjaMenit = 60 + Math.round((sN - 1) * 32 + r2 * 95);
+    var syutingMenit = Math.max(videoMenit + 60, Math.min(720, Math.max(120, Math.round(videoMenit * 1.45 + ekstraKerjaMenit))));
+    /* Jika video dekat 240 menit dan syuting menyentuh cap 720, tetap pastikan syuting >= videoMenit + 60 */
+    if (syutingMenit - videoMenit < 60) {
+      videoMenit = Math.max(30, syutingMenit - 60);
+    }
+    return {
+      sesi: sN,
+      jmlOrg: oN,
+      videoMenit: videoMenit,
+      videoDurasiLabel: formatMenitDurasi(videoMenit),
+      videoDurasiHms: formatHmsDetik(videoMenit * 60),
+      syutingMenit: syutingMenit,
+      durasiSyutingTeks: formatMenitDurasi(syutingMenit)
+    };
+  }
+
   function buatTawaranSyutingIstri(S, kl, nowMen) {
     var ph = kl.phLuar ? cariPhDunia(kl.phLuar.phId) : (kl.phAktif ? cariPhDunia(kl.phAktif.id) : PH_DUNIA_ISTRI[0]);
     kl.phAktif = { id: ph.id, nama: ph.nama, negaraId: ph.negaraId, negaraNama: ph.negaraNama, bendera: ph.bendera };
@@ -7076,7 +7111,7 @@
     var poolBaru = pilihPoolAktorPh(kl, ph);
     var rW = Math.random();
     var jmlOrg = rW < 0.62 ? 1 : rW < 0.80 ? 2 : rW < 0.90 ? 3 : rW < 0.96 ? (4 + Math.floor(Math.random() * 2)) : (6 + Math.floor(Math.random() * 2));
-    var sesi = 2 + Math.floor(Math.random() * 4); /* 2-5 sesi, durasi video 2 jam */
+    var sesi = 2 + Math.floor(Math.random() * 5); /* 2-6 sesi/take di studio */
     var cast = [], pakaiId = {};
     for (var i = 0; i < jmlOrg; i++) {
       var pilihReg = regPh.length > 0 && Math.random() < 0.72;
@@ -7101,12 +7136,18 @@
     }
     var ih = infoKehamilan(S, kl);
     var usiaMgg = ih ? ih.minggu : 0;
+    var jadwal = hitungJadwalSyutingRealistis(sesi, cast.length);
     var honorBase = ph.honorMin + Math.floor(Math.random() * Math.max(1, ph.honorMax - ph.honorMin));
     var honor = Math.round((honorBase * (1 + (sesi - 2) * 0.12 + (cast.length - 1) * 0.10)) / 50000) * 50000;
     return {
       id: 'syt_' + nowMen + '_' + Math.floor(Math.random() * 999),
-      phId: ph.id, phNama: ph.nama, negaraId: ph.negaraId, negaraNama: ph.negaraNama, bendera: ph.bendera,
-      cast: cast, jmlOrg: cast.length, sesi: sesi, durasiMenit: 120,
+      phId: ph.id, phNama: ph.nama, kota: ph.kota || 'Jakarta', negaraId: ph.negaraId, negaraNama: ph.negaraNama, bendera: ph.bendera,
+      cast: cast, jmlOrg: cast.length, sesi: sesi,
+      durasiMenit: jadwal.syutingMenit,
+      durasiSyutingTeks: jadwal.durasiSyutingTeks,
+      videoMenit: jadwal.videoMenit,
+      videoDurasiLabel: jadwal.videoDurasiLabel,
+      videoDurasiHms: jadwal.videoDurasiHms,
       honor: honor, usiaMinggu: usiaMgg, risikoHamil7Bln: usiaMgg >= 28, jamBuat: nowMen
     };
   }
@@ -7425,13 +7466,14 @@
     return { rank: kl.pornstarRank, subs: kl.pornstarSubs, views: kl.pornstarViewsTotal, cantik: cantik, tier: tr };
   }
 
-  function buatJudulVideoPornhub(kl, phNama, negaraNama, castArr, sesi) {
+  function buatJudulVideoPornhub(kl, phNama, negaraNama, castArr, sesi, labelDurasi) {
     var nama1 = kl.nama || 'Bintang';
     var pat = castArr && castArr.length ? (castArr.length === 1 ? castArr[0] : (castArr[0] + ' & ' + (castArr.length - 1) + ' Lainnya')) : 'Studio Partner';
+    var durTag = labelDurasi || 'Full Cut';
     var poolJudul = [
-      nama1 + ' Hot Session di ' + phNama + ' ft. ' + pat + ' (Full 2 Jam)',
+      nama1 + ' Hot Session di ' + phNama + ' ft. ' + pat + ' (' + durTag + ')',
       '[' + negaraNama + ' Exclusive] ' + nama1 + ' & ' + pat + ' (' + sesi + ' Sesi Nonstop)',
-      'Behind The Scene ' + nama1 + ' · ' + phNama + ' Uncut ' + sesi + ' Babak',
+      'Behind The Scene ' + nama1 + ' · ' + phNama + ' Uncut ' + sesi + ' Babak (' + durTag + ')',
       nama1 + ' Steamy ' + (castArr.length >= 3 ? ('Group (' + castArr.length + ' Orang)') : 'Collab') + ' w/ ' + pat
     ];
     return poolJudul[Math.floor(Math.random() * poolJudul.length)];
@@ -7449,14 +7491,20 @@
         var vw = Math.round((8500 + (cantikV * 240) + Math.random() * 14000) * (r.jml || 1));
         var nSesiLama = Math.max(2, Math.min(5, r.jml || 2));
         var idLama = 'phvid_' + (r.terakhir || (S && S.hari) || 1) + '_' + idx;
-        var penLama = hitungPenetrasiSesi(120, nSesiLama, true, idLama);
+        var jdwLama = hitungJadwalSyutingRealistis(nSesiLama, 1, idLama);
+        var penLama = hitungPenetrasiSesi(jdwLama.videoMenit, nSesiLama, true, idLama);
         kl.videoRilis.push({
           id: idLama,
-          judul: buatJudulVideoPornhub(kl, phDef.nama, phDef.negaraNama || 'Indonesia', [r.nama], nSesiLama),
+          judul: buatJudulVideoPornhub(kl, phDef.nama, phDef.negaraNama || 'Indonesia', [r.nama], nSesiLama, jdwLama.videoDurasiLabel),
           hari: r.terakhir || ((S && S.hari) || 1),
           phId: phDef.id, phNama: phDef.nama, negaraId: phDef.negaraId || 'id',
           negaraNama: phDef.negaraNama || 'Indonesia', bendera: phDef.bendera || '🇮🇩',
-          cast: [r.nama], sesi: nSesiLama, durasiJam: 2, durasiTeks: '02:00:00',
+          cast: [r.nama], sesi: nSesiLama,
+          durasiJam: Math.round((jdwLama.videoMenit / 60) * 100) / 100,
+          durasiMenit: jdwLama.videoMenit,
+          durasiTeks: jdwLama.videoDurasiHms,
+          durasiSyutingMenit: jdwLama.syutingMenit,
+          durasiSyutingTeks: jdwLama.durasiSyutingTeks,
           totalDetik: penLama.totalDetik, penetrasiDetik: penLama.penetrasiDetik,
           foreplayDetik: penLama.foreplayDetik, jedaDetik: penLama.jedaDetik,
           jumlahJeda: penLama.jumlahJeda, penetrasiHms: penLama.penetrasiHms, penetrasiTeks: penLama.penetrasiTeks,
@@ -7469,7 +7517,7 @@
     return kl.videoRilis;
   }
 
-  function catatSyutingPornstarIstri(S, kl, hariKe, twOverride) {
+  function catatSyutingPornstarIstri(S, kl, hariKe, twOverride, opsi) {
     if (!kl) return '';
     var tw = twOverride || buatTawaranSyutingIstri(S, kl, (S.hari || 0) * 1440 + Math.floor(S.menit || 0));
     var castPs = tw.cast || [];
@@ -7502,16 +7550,31 @@
     kl.pornstarRank = Math.max(1, (kl.pornstarRank || 7800) - naikRank);
     kl.videoRilis = kl.videoRilis || [];
     var idBaru = 'phvid_' + hariKe + '_' + Math.floor(Math.random() * 9999);
-    var penBaru = hitungPenetrasiSesi(120, totSesi, true);
+    var jdwFallback = hitungJadwalSyutingRealistis(totSesi, castPs.length, idBaru);
+    var vidMen = tw.videoMenit || jdwFallback.videoMenit;
+    var sytMen = tw.durasiMenit || jdwFallback.syutingMenit;
+    var penBaru = hitungPenetrasiSesi(vidMen, totSesi, true, idBaru);
+    if (opsi && opsi.livePenetrasiDetik > 0) {
+      penBaru.penetrasiDetik = Math.min(penBaru.totalDetik, Math.max(60, Math.round(opsi.livePenetrasiDetik)));
+      penBaru.penetrasiHms = formatHmsDetik(penBaru.penetrasiDetik);
+      penBaru.penetrasiTeks = formatJamTerbang(penBaru.penetrasiDetik, true);
+    }
     var recVid = {
       id: idBaru,
-      judul: buatJudulVideoPornhub(kl, tw.phNama, tw.negaraNama || 'Indonesia', castNames, totSesi),
+      judul: buatJudulVideoPornhub(kl, tw.phNama, tw.negaraNama || 'Indonesia', castNames, totSesi, formatMenitDurasi(vidMen)),
       hari: hariKe, phId: tw.phId, phNama: tw.phNama, negaraId: tw.negaraId || 'id',
       negaraNama: tw.negaraNama || 'Indonesia', bendera: tw.bendera || '🇮🇩',
-      cast: castNames, sesi: totSesi, durasiJam: 2, durasiTeks: '02:00:00', honor: tw.honor || 0,
+      cast: castNames, sesi: totSesi,
+      durasiJam: Math.round((vidMen / 60) * 100) / 100,
+      durasiMenit: vidMen,
+      durasiTeks: formatHmsDetik(vidMen * 60),
+      durasiSyutingMenit: sytMen,
+      durasiSyutingTeks: formatMenitDurasi(sytMen),
+      honor: tw.honor || 0,
       totalDetik: penBaru.totalDetik, penetrasiDetik: penBaru.penetrasiDetik,
       foreplayDetik: penBaru.foreplayDetik, jedaDetik: penBaru.jedaDetik,
-      jumlahJeda: penBaru.jumlahJeda, penetrasiHms: penBaru.penetrasiHms, penetrasiTeks: penBaru.penetrasiTeks,
+      jumlahJeda: opsi && opsi.jumlahJeda != null ? opsi.jumlahJeda : penBaru.jumlahJeda,
+      penetrasiHms: penBaru.penetrasiHms, penetrasiTeks: penBaru.penetrasiTeks,
       _hbSynced: true,
       views: viewsVid, thumbSeed: Math.floor(Math.random() * 6)
     };
@@ -7540,6 +7603,7 @@
       siapkanKeuanganIstri(kl, S);
       if (kl.cutiHamil) return;
       if (kl.sedangSyutingSampai && nowMen < kl.sedangSyutingSampai) return;
+      if (kl.sedangSyuting && nowMen >= kl.sedangSyuting.sampaiMenit) kl.sedangSyuting = null;
       if (kl.pamitSyuting) {
         if ((nowMen - (kl.pamitSyuting.jamBuat || 0)) >= 360) {
           kl.pamitSyuting = null;
@@ -7554,13 +7618,13 @@
       if (nowMen >= kl._syutingBerikutMenit) {
         kl.pamitSyuting = buatTawaranSyutingIstri(S, kl, nowMen);
         var pS = kl.pamitSyuting;
-        out.push('📱 ' + kl.nama + ' pamit mau syuting 2 jam (' + pS.sesi + ' sesi) di ' + pS.phNama + ' bersama ' + pS.cast.map(function (c) { return c.nama; }).join(', ') + ' — tunggu izinmu!');
+        out.push('📱 ' + kl.nama + ' pamit syuting studio ' + (pS.durasiSyutingTeks || '2 jam') + ' (' + pS.sesi + ' sesi · video ~' + (pS.videoDurasiLabel || '1 jam') + ') di ' + pS.phNama + ' bersama ' + pS.cast.map(function (c) { return c.nama; }).join(', ') + ' — tunggu izinmu!');
       }
     });
     return out;
   }
 
-  function responPamitSyutingIstri(S, pasId, aksi) {
+  function responPamitSyutingIstri(S, pasId, aksi, opsi) {
     var ps = (S.keluarga || []).filter(function (k) { return k.id === pasId && adalahPasangan(k); })[0];
     if (!ps || !ps.pamitSyuting) return 'Tidak ada permintaan izin syuting saat ini.';
     var p = ps.pamitSyuting;
@@ -7575,9 +7639,20 @@
       ps.bahagia = Math.max(25, (ps.bahagia || 75) - 2);
       return { ok: true, teks: '🚫 Kamu melarang ' + ps.nama + ' berangkat syuting kali ini. Dia membatalkan jadwalnya.' };
     }
-    var namaCast = catatSyutingPornstarIstri(S, ps, S.hari || 0, p);
-    ps.sedangSyutingSampai = nowMen + (p.durasiMenit || 120);
-    ps._syutingBerikutMenit = nowMen + 120 + (300 + Math.floor(Math.random() * 720)); /* 5-17 jam berikutnya, jam berapapun */
+    var durSyt = Math.max(120, p.durasiMenit || 120);
+    var namaCast = (opsi && opsi.deferCatat)
+      ? (p.cast || []).map(function (c) { return c.nama; }).join(', ')
+      : catatSyutingPornstarIstri(S, ps, S.hari || 0, p);
+    ps.sedangSyutingSampai = nowMen + durSyt;
+    ps.sedangSyuting = {
+      id: p.id, phId: p.phId, phNama: p.phNama, negaraId: p.negaraId, negaraNama: p.negaraNama, bendera: p.bendera, kota: p.kota || '',
+      cast: p.cast || [], jmlOrg: p.jmlOrg || 1, sesi: p.sesi || 2,
+      durasiMenit: durSyt, durasiSyutingTeks: p.durasiSyutingTeks || formatMenitDurasi(durSyt),
+      videoMenit: p.videoMenit || 60, videoDurasiLabel: p.videoDurasiLabel || formatMenitDurasi(p.videoMenit || 60),
+      honor: p.honor || 0, mulaiMenit: nowMen, sampaiMenit: nowMen + durSyt,
+      sudahCatat: !(opsi && opsi.deferCatat)
+    };
+    ps._syutingBerikutMenit = nowMen + durSyt + (300 + Math.floor(Math.random() * 720)); /* jeda setelah syuting selesai */
     var pesanHamil = '';
     if (p.risikoHamil7Bln && ps.hamil) {
       if (Math.random() < 0.28) {
@@ -7590,8 +7665,37 @@
     }
     return {
       ok: true,
-      teks: '🎬 ' + ps.nama + ' berangkat syuting 2 jam (' + p.sesi + ' sesi) bersama ' + namaCast + ' di ' + p.phNama + ' (Tayang di ' + p.negaraNama + ' · +' + rp(p.honor) + ' ke dompetnya).' + pesanHamil
+      jadwal: ps.sedangSyuting,
+      teks: '🎬 ' + ps.nama + ' syuting ' + (p.durasiSyutingTeks || formatMenitDurasi(durSyt)) + ' (' + p.sesi + ' sesi · video ~' + (p.videoDurasiLabel || formatMenitDurasi(p.videoMenit || 60)) + ') bersama ' + namaCast + ' di ' + p.phNama + ' (Tayang di ' + p.negaraNama + ' · +' + rp(p.honor) + ').' + pesanHamil
     };
+  }
+
+  /* Siapkan jadwal nonton langsung di studio saat suami mengunjungi istri atau mengantar ke set PH */
+  function mulaiSaksikanSyutingStudio(S, pasId) {
+    var ps = (S.keluarga || []).filter(function (k) { return k && k.id === pasId && adalahPasangan(k); })[0] || pasanganAktif(S);
+    if (!ps || !isIstriPornstar(ps)) return 'Pasangan belum berkarir di studio film dewasa.';
+    var nowMen = (S.hari || 0) * 1440 + Math.floor(S.menit || 0);
+    if (ps.pamitSyuting) {
+      var resP = responPamitSyutingIstri(S, ps.id, 'izinkan', { deferCatat: true });
+      if (!resP || !resP.ok) return resP || 'Gagal masuk studio.';
+      return { ok: true, pasangan: ps, jadwal: resP.jadwal, sudahCatat: false };
+    }
+    if (ps.sedangSyuting && nowMen < (ps.sedangSyuting.sampaiMenit || 0)) {
+      var sisaM = Math.max(30, ps.sedangSyuting.sampaiMenit - nowMen);
+      return { ok: true, pasangan: ps, jadwal: Object.assign({}, ps.sedangSyuting, { sisaMenit: sisaM }), sudahCatat: !!ps.sedangSyuting.sudahCatat };
+    }
+    var twBaru = buatTawaranSyutingIstri(S, ps, nowMen);
+    ps.sedangSyutingSampai = nowMen + twBaru.durasiMenit;
+    ps.sedangSyuting = {
+      id: twBaru.id, phId: twBaru.phId, phNama: twBaru.phNama, negaraId: twBaru.negaraId, negaraNama: twBaru.negaraNama, bendera: twBaru.bendera, kota: twBaru.kota || '',
+      cast: twBaru.cast || [], jmlOrg: twBaru.jmlOrg || 1, sesi: twBaru.sesi || 2,
+      durasiMenit: twBaru.durasiMenit, durasiSyutingTeks: twBaru.durasiSyutingTeks,
+      videoMenit: twBaru.videoMenit, videoDurasiLabel: twBaru.videoDurasiLabel,
+      honor: twBaru.honor || 0, mulaiMenit: nowMen, sampaiMenit: nowMen + twBaru.durasiMenit,
+      sudahCatat: false
+    };
+    ps._syutingBerikutMenit = nowMen + twBaru.durasiMenit + 360;
+    return { ok: true, pasangan: ps, jadwal: ps.sedangSyuting, sudahCatat: false };
   }
 
   function lanjutKarirPornstarPascaLahir(S, pasId) {
@@ -7982,7 +8086,7 @@
     carikanPacarAdik: carikanPacarAdik, cekHbKeluargaSaatPulang: cekHbKeluargaSaatPulang,
     ajukanCerai: ajukanCerai, perbaikiHubunganCerai: perbaikiHubunganCerai, sewaPengacaraCerai: sewaPengacaraCerai, rujukPasangan: rujukPasangan, selesaikanCeraiResmi: selesaikanCeraiResmi, cekCeraiHarian: cekCeraiHarian, kotaKeluarga: kotaKeluarga, opsiTiketAntarKota: opsiTiketAntarKota, bisaKetemuKeluarga: bisaKetemuKeluarga, aturLdrPasangan: aturLdrPasangan, cekLdrHarian: cekLdrHarian, tuduhPasanganSelingkuh: tuduhPasanganSelingkuh,
     infoKehamilan: infoKehamilan, ALASAN_IZIN_PEMAIN: ALASAN_IZIN_PEMAIN, cekIzinSesiAktif: cekIzinSesiAktif, pakaiIzinSesi: pakaiIzinSesi, bukaPertanyaanIzinHb: bukaPertanyaanIzinHb, putuskanIzinHb: putuskanIzinHb, mintaIzinHbGrup: mintaIzinHbGrup, KARIR_USUL_ISTRI: KARIR_USUL_ISTRI, ajukanUsulKerjaIstri: ajukanUsulKerjaIstri, responUsulKerjaIstri: responUsulKerjaIstri, putusKontrakKerjaIstri: putusKontrakKerjaIstri, responGodaanSerumah: responGodaanSerumah, TUJUAN_JALAN_ISTRI: TUJUAN_JALAN_ISTRI, jalanBarengIstri: jalanBarengIstri,
-    PH_DUNIA_ISTRI: PH_DUNIA_ISTRI, isIstriPornstar: isIstriPornstar, siapkanKeuanganIstri: siapkanKeuanganIstri, suamiPornstarCitra: suamiPornstarCitra, siapkanRankingPornstar: siapkanRankingPornstar, siapkanKatalogVideoIstri: siapkanKatalogVideoIstri, gelarJamTerbang: gelarJamTerbang, formatJamTerbang: formatJamTerbang, formatHmsDetik: formatHmsDetik, hitungPenetrasiSesi: hitungPenetrasiSesi, siapkanJamTerbangPornstar: siapkanJamTerbangPornstar, siapkanJamTerbangPemain: siapkanJamTerbangPemain, catatLivePenetrasiPemain: catatLivePenetrasiPemain, responPamitSyutingIstri: responPamitSyutingIstri, lanjutKarirPornstarPascaLahir: lanjutKarirPornstarPascaLahir, tawarkanPhLuarIstri: tawarkanPhLuarIstri, responTawaranPhIstri: responTawaranPhIstri, kunjungiIstriPhLuar: kunjungiIstriPhLuar, pulangDariPhLuar: pulangDariPhLuar,
+    PH_DUNIA_ISTRI: PH_DUNIA_ISTRI, isIstriPornstar: isIstriPornstar, siapkanKeuanganIstri: siapkanKeuanganIstri, suamiPornstarCitra: suamiPornstarCitra, siapkanRankingPornstar: siapkanRankingPornstar, siapkanKatalogVideoIstri: siapkanKatalogVideoIstri, formatMenitDurasi: formatMenitDurasi, hitungJadwalSyutingRealistis: hitungJadwalSyutingRealistis, catatSyutingPornstarIstri: catatSyutingPornstarIstri, mulaiSaksikanSyutingStudio: mulaiSaksikanSyutingStudio, gelarJamTerbang: gelarJamTerbang, formatJamTerbang: formatJamTerbang, formatHmsDetik: formatHmsDetik, hitungPenetrasiSesi: hitungPenetrasiSesi, siapkanJamTerbangPornstar: siapkanJamTerbangPornstar, siapkanJamTerbangPemain: siapkanJamTerbangPemain, catatLivePenetrasiPemain: catatLivePenetrasiPemain, responPamitSyutingIstri: responPamitSyutingIstri, lanjutKarirPornstarPascaLahir: lanjutKarirPornstarPascaLahir, tawarkanPhLuarIstri: tawarkanPhLuarIstri, responTawaranPhIstri: responTawaranPhIstri, kunjungiIstriPhLuar: kunjungiIstriPhLuar, pulangDariPhLuar: pulangDariPhLuar,
     kunjungiAnakTerpisah: kunjungiAnakTerpisah, bayarNafkahAnak: bayarNafkahAnak, jalankanHukumanPenjara: jalankanHukumanPenjara,
     bayarNafkah: bayarNafkah, sisaHariNafkah: sisaHariNafkah, bayarCicilanHadiah: bayarCicilanHadiah, bayarKebutuhanKeluarga: bayarKebutuhanKeluarga, JALAN_KELUARGA: JALAN_KELUARGA, jalanKeluarga: jalanKeluarga, KATALOG_HADIAH: KATALOG_HADIAH, belikanHadiah: belikanHadiah, pinjamPasangan: pinjamPasangan, bayarUtangPasangan: bayarUtangPasangan, mintaBantuanPasangan: mintaBantuanPasangan, aturAktivitasKeluarga: aturAktivitasKeluarga, PENGINAPAN_LUAR: PENGINAPAN_LUAR, menginapLuar: menginapLuar,
     tambahKeluarga: tambahKeluarga, ubahTtlKeluarga: ubahTtlKeluarga, aturJajan: aturJajan, ENERGI: ENERGI, minumEnergi: minumEnergi, meTime: meTime, HIBURAN: HIBURAN, hiburanJalan: hiburanJalan, PAKET_NIKAH: PAKET_NIKAH, ajukanMaharNikah: ajukanMaharNikah, nikahiTeman: nikahiTeman, DAFTAR_AKSI_PENGANTIN: DAFTAR_AKSI_PENGANTIN, aksiPekanPengantin: aksiPekanPengantin, PAKET_DEKOR_ULTAH: PAKET_DEKOR_ULTAH, rayakanUltahSendiri: rayakanUltahSendiri, KATALOG_KEBUTUHAN_RUMAH: KATALOG_KEBUTUHAN_RUMAH, siapkanKebutuhanRumah: siapkanKebutuhanRumah, beliKebutuhanRumah: beliKebutuhanRumah, cuciBajuSendiri: cuciBajuSendiri, laundryKiloan: laundryKiloan, punyaJasHujan: punyaJasHujan, beliJasHujan: beliJasHujan, siapkanEtoll: siapkanEtoll, topupEtoll: topupEtoll, pakaiEtoll: pakaiEtoll, siapkanKasbonPinjol: siapkanKasbonPinjol, siapkanRentalPs: siapkanRentalPs, ambilKasbonWarung: ambilKasbonWarung, bayarKasbonWarung: bayarKasbonWarung, ambilPinjol: ambilPinjol, bayarPinjol: bayarPinjol, pastikanDosisSakit: pastikanDosisSakit, faktorPromo: faktorPromo, ubahNamaKeluarga: ubahNamaKeluarga, ubahStatusKeluarga: ubahStatusKeluarga, ceraiPasangan: ceraiPasangan,
