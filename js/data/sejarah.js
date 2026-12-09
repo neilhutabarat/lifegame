@@ -43,6 +43,170 @@
     if (n >= dn(2026, 6, 10)) return Math.round(N[wil][jenis] * (px / N.jawa.pertamax) / 50) * 50;
     return Math.round(px * (RASIO[jenis] || 1) * rg / 50) * 50;
   }
+  /* Harga BBM nyata di luar negeri per tahun/tanggal (dalam mata uang lokal negara masing-masing per liter/kWh).
+     Sumber referensi historis (2020–2026): GlobalPetrolPrices, BSM Brunei, MoF/KPDN Malaysia (RON95 subsidi vs float), EPPO Thailand, PPAC India, BPC Bangladesh, Max Energy Myanmar, NIOPDC Iran, Saudi Aramco. */
+  var BBM_NEGARA = {
+    sg: {
+      mata: 'SGD', spbu: 'SPC / Shell Singapore', ev: 'SP Group Fast EV', adaEcer: false,
+      label: { pertalite: '92 Octane', pertamax: '95 Octane', turbo: 'V-Power 98', solar: 'Euro 6 Diesel', dexlite: 'Synergy Diesel', dex: 'Shell V-Power Diesel', listrik: 'SP Fast DC' },
+      ket: { pertalite: 'RON 92 · Standard', pertamax: 'RON 95 · Populer', turbo: 'RON 98 · Performa', solar: 'Diesel · Pajak Tinggi SG', dexlite: 'Euro 6 Diesel', dex: 'V-Power Diesel', listrik: 'SP Group Charger' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 2.15], [dn(2020, 4, 1), 1.88], [dn(2021, 1, 1), 2.18], [dn(2022, 3, 1), 2.86], [dn(2023, 1, 1), 2.75], [dn(2024, 1, 1), 2.82], [dn(2025, 1, 1), 2.80], [dn(2026, 1, 1), 2.85]],
+        pertamax: [[dn(2020, 1, 1), 2.25], [dn(2020, 4, 1), 1.98], [dn(2021, 1, 1), 2.28], [dn(2022, 3, 1), 2.98], [dn(2023, 1, 1), 2.86], [dn(2024, 1, 1), 2.92], [dn(2025, 1, 1), 2.88], [dn(2026, 1, 1), 2.95]],
+        turbo: [[dn(2020, 1, 1), 2.68], [dn(2020, 4, 1), 2.42], [dn(2021, 1, 1), 2.75], [dn(2022, 3, 1), 3.48], [dn(2023, 1, 1), 3.35], [dn(2024, 1, 1), 3.42], [dn(2025, 1, 1), 3.38], [dn(2026, 1, 1), 3.45]],
+        solar: [[dn(2020, 1, 1), 1.78], [dn(2020, 4, 1), 1.56], [dn(2021, 1, 1), 1.88], [dn(2022, 3, 1), 2.88], [dn(2023, 1, 1), 2.62], [dn(2024, 1, 1), 2.58], [dn(2025, 1, 1), 2.55], [dn(2026, 1, 1), 2.60]]
+      }, listrik: 0.58
+    },
+    my: {
+      mata: 'MYR', spbu: 'PETRONAS Mesra / Shell Malaysia', ev: 'Gentari DC Fast Charger', adaEcer: false,
+      label: { pertalite: 'PETRONAS Primax 95', pertamax: 'Primax 97', turbo: 'Shell V-Power Racing', solar: 'Dynamic Diesel B10', dexlite: 'Euro 5 Diesel B7', dex: 'V-Power Diesel', listrik: 'Gentari Fast kWh' },
+      ket: { pertalite: 'RON 95 · Subsidi Pemerintah MY', pertamax: 'RON 97 · Non-Subsidi (Float)', turbo: 'RON 100 · Racing', solar: 'Diesel Subsidi → Float Jun 2024', dexlite: 'Euro 5 Diesel', dex: 'V-Power Diesel', listrik: 'Gentari / JomCharge' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 2.08], [dn(2020, 4, 1), 1.25], [dn(2020, 6, 1), 1.65], [dn(2021, 2, 1), 2.05], [dn(2026, 1, 1), 2.05]],
+        pertamax: [[dn(2020, 1, 1), 2.58], [dn(2020, 4, 1), 1.55], [dn(2021, 1, 1), 2.38], [dn(2022, 6, 1), 4.70], [dn(2023, 1, 1), 3.35], [dn(2024, 1, 1), 3.47], [dn(2025, 1, 1), 3.28], [dn(2026, 1, 1), 3.32]],
+        turbo: [[dn(2020, 1, 1), 3.25], [dn(2020, 4, 1), 2.25], [dn(2021, 1, 1), 3.15], [dn(2022, 6, 1), 5.30], [dn(2023, 1, 1), 4.10], [dn(2024, 1, 1), 4.25], [dn(2025, 1, 1), 4.15], [dn(2026, 1, 1), 4.20]],
+        solar: [[dn(2020, 1, 1), 2.18], [dn(2020, 4, 1), 1.40], [dn(2021, 2, 1), 2.15], [dn(2024, 6, 10), 3.35], [dn(2025, 1, 1), 3.18], [dn(2026, 1, 1), 3.15]]
+      }, listrik: 1.40
+    },
+    bn: {
+      mata: 'BND', spbu: 'Brunei Shell (BSM)', ev: 'BSM EV Charger', adaEcer: false,
+      label: { pertalite: 'Regular RON 85', pertamax: 'Super RON 92', turbo: 'V-Power RON 97', solar: 'BSM Diesel', dexlite: 'BSM Euro Diesel', dex: 'BSM Clean Diesel', listrik: 'BSM EV kWh' },
+      ket: { pertalite: 'RON 85 · Subsidi Kerajaan', pertamax: 'RON 92 · B$0,52 Tetap', turbo: 'RON 97 · B$0,53 Tetap', solar: 'Diesel · B$0,31 Tetap', dexlite: 'Clean Diesel', dex: 'Premium Diesel', listrik: 'Tarif US$ Subsidi' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 0.36]], pertamax: [[dn(2020, 1, 1), 0.52]], turbo: [[dn(2020, 1, 1), 0.53]], solar: [[dn(2020, 1, 1), 0.31]]
+      }, listrik: 0.12
+    },
+    tl: {
+      mata: 'USD', spbu: 'ETO / Pertamina International Timor-Leste', ev: 'EV Charger Dili', adaEcer: false,
+      label: { pertalite: 'Pertalite RON 90 (TL)', pertamax: 'Pertamax RON 92 (TL)', turbo: 'RON 98 Import', solar: 'Diesel B20', dexlite: 'Euro 4 Diesel', dex: 'High-Cetane Diesel', listrik: 'Charge USD' },
+      ket: { pertalite: 'RON 90 · Dili Pump', pertamax: 'RON 92 · Impor', turbo: 'RON 98 · Premium', solar: 'Diesel Niaga', dexlite: 'Diesel Bersih', dex: 'Diesel Premium', listrik: 'Tarif kWh' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 0.92], [dn(2022, 6, 1), 1.38], [dn(2024, 1, 1), 1.18], [dn(2026, 1, 1), 1.15]],
+        pertamax: [[dn(2020, 1, 1), 1.05], [dn(2022, 6, 1), 1.52], [dn(2024, 1, 1), 1.32], [dn(2026, 1, 1), 1.28]],
+        turbo: [[dn(2020, 1, 1), 1.22], [dn(2022, 6, 1), 1.72], [dn(2024, 1, 1), 1.52], [dn(2026, 1, 1), 1.48]],
+        solar: [[dn(2020, 1, 1), 0.88], [dn(2022, 6, 1), 1.35], [dn(2024, 1, 1), 1.14], [dn(2026, 1, 1), 1.12]]
+      }, listrik: 0.24
+    },
+    th: {
+      mata: 'THB', spbu: 'PTT Station / Bangchak', ev: 'PTT EV Station PluZ', adaEcer: true, ecerNama: 'Pom Botol Pinggir Jalan',
+      label: { pertalite: 'Gasohol 91', pertamax: 'Gasohol 95', turbo: 'Super Power 97', solar: 'PTT Diesel B7', dexlite: 'Hi Premium Diesel S', dex: 'Super Power Diesel', listrik: 'EV PluZ DC' },
+      ket: { pertalite: 'RON 91 · Ethanol 10%', pertamax: 'RON 95 · Populer Thailand', turbo: 'RON 97/98 · Oktan Tinggi', solar: 'Diesel B7 · Bersubsidi THB', dexlite: 'Euro 5 Diesel', dex: 'Premium B7 Diesel', listrik: 'PTT PluZ DC' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 26.2], [dn(2020, 4, 1), 18.8], [dn(2021, 1, 1), 24.5], [dn(2022, 6, 1), 43.2], [dn(2023, 6, 1), 36.8], [dn(2024, 6, 1), 37.9], [dn(2025, 1, 1), 35.6], [dn(2026, 1, 1), 34.8]],
+        pertamax: [[dn(2020, 1, 1), 26.8], [dn(2020, 4, 1), 19.3], [dn(2021, 1, 1), 25.1], [dn(2022, 6, 1), 44.1], [dn(2023, 6, 1), 37.4], [dn(2024, 6, 1), 38.6], [dn(2025, 1, 1), 36.4], [dn(2026, 1, 1), 35.8]],
+        turbo: [[dn(2020, 1, 1), 33.8], [dn(2020, 4, 1), 26.5], [dn(2021, 1, 1), 32.5], [dn(2022, 6, 1), 51.4], [dn(2023, 6, 1), 45.2], [dn(2024, 6, 1), 46.5], [dn(2025, 1, 1), 44.8], [dn(2026, 1, 1), 44.2]],
+        solar: [[dn(2020, 1, 1), 26.0], [dn(2020, 4, 1), 18.5], [dn(2021, 1, 1), 25.4], [dn(2022, 6, 1), 34.9], [dn(2023, 6, 1), 31.9], [dn(2024, 6, 1), 32.9], [dn(2025, 1, 1), 32.9], [dn(2026, 1, 1), 32.9]]
+      }, listrik: 7.5
+    },
+    mm: {
+      mata: 'MMK', spbu: 'Max Energy / Denko Fuel', ev: 'Myanmar EV Hub', adaEcer: true, ecerNama: 'Kios Bensin Tepi Jalan',
+      label: { pertalite: '92 Octane', pertamax: '95 Octane', turbo: '97 Supreme', solar: 'Standard Diesel', dexlite: 'Premium Diesel', dex: 'Euro 5 Diesel', listrik: 'Charger kWh' },
+      ket: { pertalite: 'RON 92 · Pasokan Terbatas', pertamax: 'RON 95 · Impor Myanmar', turbo: 'RON 97 · Premium', solar: 'Diesel Reguler', dexlite: 'Diesel Bersih', dex: 'Diesel Premium', listrik: 'Tarif EV' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 730], [dn(2020, 4, 1), 480], [dn(2021, 6, 1), 1180], [dn(2022, 6, 1), 2350], [dn(2023, 6, 1), 2180], [dn(2024, 6, 1), 2820], [dn(2025, 1, 1), 3050], [dn(2026, 1, 1), 2980]],
+        pertamax: [[dn(2020, 1, 1), 840], [dn(2020, 4, 1), 560], [dn(2021, 6, 1), 1290], [dn(2022, 6, 1), 2480], [dn(2023, 6, 1), 2320], [dn(2024, 6, 1), 2980], [dn(2025, 1, 1), 3220], [dn(2026, 1, 1), 3150]],
+        turbo: [[dn(2020, 1, 1), 980], [dn(2021, 6, 1), 1480], [dn(2022, 6, 1), 2750], [dn(2024, 6, 1), 3350], [dn(2026, 1, 1), 3550]],
+        solar: [[dn(2020, 1, 1), 720], [dn(2020, 4, 1), 490], [dn(2021, 6, 1), 1150], [dn(2022, 6, 1), 2450], [dn(2023, 6, 1), 2280], [dn(2024, 6, 1), 2750], [dn(2025, 1, 1), 2890], [dn(2026, 1, 1), 2850]]
+      }, listrik: 320
+    },
+    bd: {
+      mata: 'BDT', spbu: 'Padma Oil / Meghna Petroleum', ev: 'Dhaka EV Charger', adaEcer: true, ecerNama: 'Kios BBM Lokal',
+      label: { pertalite: 'Petrol (RON 89)', pertamax: 'Octane (RON 95)', turbo: 'Super Octane 98', solar: 'Padma Diesel', dexlite: 'Clean Diesel', dex: 'Euro Diesel', listrik: 'EV Fast DC' },
+      ket: { pertalite: 'RON 89 · Harga BPC', pertamax: 'RON 95 · Harga BPC', turbo: 'RON 98 · Impor', solar: 'Diesel · Subsidi Terbatas', dexlite: 'Diesel Bersih', dex: 'Euro Diesel', listrik: 'Tarif kWh' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 86], [dn(2022, 8, 6), 130], [dn(2023, 1, 1), 125], [dn(2024, 3, 1), 127], [dn(2025, 1, 1), 122], [dn(2026, 1, 1), 124]],
+        pertamax: [[dn(2020, 1, 1), 89], [dn(2022, 8, 6), 135], [dn(2023, 1, 1), 130], [dn(2024, 3, 1), 131], [dn(2025, 1, 1), 126], [dn(2026, 1, 1), 128]],
+        turbo: [[dn(2020, 1, 1), 104], [dn(2022, 8, 6), 152], [dn(2024, 3, 1), 148], [dn(2026, 1, 1), 146]],
+        solar: [[dn(2020, 1, 1), 65], [dn(2021, 11, 4), 80], [dn(2022, 8, 6), 114], [dn(2023, 1, 1), 109], [dn(2024, 3, 1), 107], [dn(2026, 1, 1), 106]]
+      }, listrik: 16
+    },
+    'in': {
+      mata: 'INR', spbu: 'IndianOil / Bharat Petroleum', ev: 'Tata Power EZ Charge', adaEcer: false,
+      label: { pertalite: 'IndianOil Petrol', pertamax: 'XP95 (95 Octane)', turbo: 'XP100 (100 Octane)', solar: 'IndianOil Diesel', dexlite: 'XtraMile Diesel', dex: 'Euro 6 BS-VI Diesel', listrik: 'Tata EZ Charge' },
+      ket: { pertalite: 'E20 / RON 91 · Pajak Negara', pertamax: 'RON 95 · High Octane', turbo: 'RON 100 · Supercar', solar: 'BS-VI Diesel', dexlite: 'XtraMile Aditif', dex: 'Premium Diesel', listrik: 'Tata Power DC' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 75], [dn(2021, 6, 1), 98], [dn(2022, 5, 22), 103], [dn(2024, 3, 15), 96], [dn(2025, 1, 1), 95], [dn(2026, 1, 1), 95]],
+        pertamax: [[dn(2020, 1, 1), 82], [dn(2021, 6, 1), 105], [dn(2022, 5, 22), 110], [dn(2024, 3, 15), 103], [dn(2025, 1, 1), 102], [dn(2026, 1, 1), 102]],
+        turbo: [[dn(2020, 1, 1), 130], [dn(2022, 5, 22), 160], [dn(2024, 3, 15), 158], [dn(2026, 1, 1), 158]],
+        solar: [[dn(2020, 1, 1), 68], [dn(2021, 6, 1), 89], [dn(2022, 5, 22), 92], [dn(2024, 3, 15), 88], [dn(2025, 1, 1), 88], [dn(2026, 1, 1), 88]]
+      }, listrik: 18
+    },
+    pk: {
+      mata: 'PKR', spbu: 'PSO (Pakistan State Oil) / Attock', ev: 'PSO EV Hub', adaEcer: false,
+      label: { pertalite: 'PSO Petrol', pertamax: 'Hi-Octane 97', turbo: 'RON 98 Import', solar: 'High Speed Diesel', dexlite: 'Euro 5 Diesel', dex: 'Premium Diesel', listrik: 'Charger kWh' },
+      ket: { pertalite: 'Mogas · PSO', pertamax: 'HOBC 97', turbo: 'Premium Import', solar: 'HSD Euro 5', dexlite: 'Clean HSD', dex: 'Euro 5 Diesel', listrik: 'Tarif kWh' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 116], [dn(2022, 6, 1), 233], [dn(2023, 9, 1), 331], [dn(2024, 6, 1), 268], [dn(2025, 1, 1), 255], [dn(2026, 1, 1), 258]],
+        pertamax: [[dn(2020, 1, 1), 132], [dn(2022, 6, 1), 265], [dn(2023, 9, 1), 358], [dn(2024, 6, 1), 295], [dn(2025, 1, 1), 282], [dn(2026, 1, 1), 285]],
+        turbo: [[dn(2020, 1, 1), 150], [dn(2023, 9, 1), 385], [dn(2025, 1, 1), 315], [dn(2026, 1, 1), 320]],
+        solar: [[dn(2020, 1, 1), 127], [dn(2022, 6, 1), 263], [dn(2023, 9, 1), 329], [dn(2024, 6, 1), 270], [dn(2025, 1, 1), 262], [dn(2026, 1, 1), 265]]
+      }, listrik: 48
+    },
+    ir: {
+      mata: 'IRR', spbu: 'NIOPDC (National Iranian Oil)', ev: 'Tehran EV Charger', adaEcer: false,
+      label: { pertalite: 'Benzin Mamooli (Subsidi)', pertamax: 'Benzin Azad (Non-Kuota)', turbo: 'Benzin Super (RON 95)', solar: 'Gazoyl (Diesel)', dexlite: 'Clean Gazoyl', dex: 'Euro 5 Gazoyl', listrik: 'Charger kWh' },
+      ket: { pertalite: 'Super Murah Negara Minyak (1.500 IRR!)', pertamax: 'Kuota Bebas (3.000 IRR — termurah di dunia)', turbo: 'RON 95 Super', solar: 'Diesel Subsidi Iran (600 IRR)', dexlite: 'Clean Diesel', dex: 'Premium Diesel', listrik: 'Listrik Murah Iran' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 1500]], pertamax: [[dn(2020, 1, 1), 3000]], turbo: [[dn(2020, 1, 1), 3500]], solar: [[dn(2020, 1, 1), 600]]
+      }, listrik: 1200
+    },
+    sa: {
+      mata: 'SAR', spbu: 'Saudi Aramco / SASCO / Aldrees', ev: 'EVIQ Saudi Fast', adaEcer: false,
+      label: { pertalite: 'Aramco 91 (Hijau)', pertamax: 'Aramco 95 (Merah)', turbo: 'Aramco 98', solar: 'Aramco Diesel', dexlite: 'Clean Diesel', dex: 'Euro 5 Diesel', listrik: 'EVIQ Charger' },
+      ket: { pertalite: 'Octane 91 · Harga Stabil Aramco', pertamax: 'Octane 95 · Harga Resmi SASCO', turbo: 'Octane 98 · Performa', solar: 'Diesel Subsidi · SAR 0,63–1,15', dexlite: 'Clean Diesel', dex: 'Euro 5 Diesel', listrik: 'EVIQ High-Power' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 1.55], [dn(2021, 6, 1), 2.18], [dn(2026, 1, 1), 2.18]],
+        pertamax: [[dn(2020, 1, 1), 2.05], [dn(2021, 6, 1), 2.33], [dn(2026, 1, 1), 2.33]],
+        turbo: [[dn(2020, 1, 1), 2.45], [dn(2021, 6, 1), 2.88], [dn(2026, 1, 1), 2.88]],
+        solar: [[dn(2020, 1, 1), 0.52], [dn(2023, 1, 1), 0.75], [dn(2024, 1, 1), 1.15], [dn(2025, 1, 1), 1.66], [dn(2026, 1, 1), 1.66]]
+      }, listrik: 0.48
+    }
+  };
+  var KURS_PATOK_BBM = { SGD: 12460, MYR: 3860, BND: 12460, USD: 16200, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, SAR: 4320 };
+  function spbuNegara(neg) {
+    if (!neg || neg === 'id') {
+      return {
+        neg: 'id', mata: 'IDR', spbu: 'SPBU Pertamina', ev: 'SPKLU PLN Fast Charging', adaEcer: true, ecerNama: 'Warung Madura',
+        label: { pertalite: 'Pertalite', pertamax: 'Pertamax', turbo: 'Pertamax Turbo', solar: 'Bio Solar', dexlite: 'Dexlite', dex: 'Pertamina Dex', listrik: 'SPKLU Fast DC' },
+        ket: { pertalite: 'RON 90 · Subsidi', pertamax: 'RON 92 · Bersih', turbo: 'RON 98 · Performa', solar: 'CN 48 · Subsidi', dexlite: 'CN 51 · Premium', dex: 'CN 53 · Performa', listrik: 'SPKLU Fast DC' }
+      };
+    }
+    var d = BBM_NEGARA[neg] || {
+      mata: 'USD', spbu: 'Local Petrol Station', ev: 'Fast EV Station', adaEcer: false,
+      label: { pertalite: 'Regular 91', pertamax: 'Premium 95', turbo: 'Super 98', solar: 'Diesel', dexlite: 'Clean Diesel', dex: 'Euro Diesel', listrik: 'Fast EV kWh' },
+      ket: { pertalite: 'RON 91', pertamax: 'RON 95', turbo: 'RON 98', solar: 'Diesel', dexlite: 'Clean Diesel', dex: 'Euro Diesel', listrik: 'Fast DC' },
+      series: { pertalite: [[0, 1.15]], pertamax: [[0, 1.32]], turbo: [[0, 1.50]], solar: [[0, 1.10]] }, listrik: 0.35
+    };
+    return { neg: neg, mata: d.mata, spbu: d.spbu, ev: d.ev, adaEcer: !!d.adaEcer, ecerNama: d.ecerNama || 'Kios Bensin Lokal', label: d.label, ket: d.ket };
+  }
+  function bbmNegara(n, jenis, neg, wil, kursOpt) {
+    if (!neg || neg === 'id') {
+      var hrId = bbm(n, jenis, wil || 'jawa');
+      return { mata: 'IDR', simbol: 'Rp', hargaLokal: hrId, hargaRp: hrId };
+    }
+    var d = BBM_NEGARA[neg];
+    var inf = spbuNegara(neg);
+    var hargaLokal = 1.25;
+    if (jenis === 'listrik') {
+      hargaLokal = (d && d.listrik) || 0.35;
+    } else if (d && d.series) {
+      var key = jenis;
+      if (jenis === 'dexlite' || jenis === 'dex') key = 'solar';
+      var tbl = d.series[key] || d.series.pertamax || d.series.pertalite;
+      hargaLokal = cari(tbl, n != null ? n : dn(2024, 1, 1));
+      if (jenis === 'dexlite') hargaLokal *= 1.12;
+      if (jenis === 'dex') hargaLokal *= 1.22;
+      if (neg === 'my' || neg === 'bn' || neg === 'sg' || neg === 'tl' || neg === 'sa') hargaLokal = Math.round(hargaLokal * 100) / 100;
+      else if (neg === 'th') hargaLokal = Math.round(hargaLokal * 10) / 10;
+      else hargaLokal = Math.round(hargaLokal);
+    } else {
+      var ras = { pertalite: 1.0, pertamax: 1.15, turbo: 1.32, solar: 0.96, dexlite: 1.08, dex: 1.18 };
+      hargaLokal = Math.round((1.15 * (ras[jenis] || 1)) * 100) / 100;
+    }
+    var kurs = kursOpt || KURS_PATOK_BBM[inf.mata] || 16200;
+    var hargaRp = Math.max(50, Math.round(hargaLokal * kurs));
+    return { mata: inf.mata, hargaLokal: hargaLokal, hargaRp: hargaRp, spbu: inf.spbu, ev: inf.ev };
+  }
   function inflasiTahun(thn) { return INFLASI[thn] != null ? INFLASI[thn] / 100 : null; }
   function umpTahun(thn) { return UMP[thn] != null ? UMP[thn] / 100 : null; }
 
@@ -150,5 +314,5 @@
   function adaPasar(id) { return !!PASAR[id]; }
   function mulaiPasar(id) { return PASAR[id] ? PASAR[id][0][0] : null; }
 
-  g.KK_SEJARAH = { pasar: pasar, adaPasar: adaPasar, mulaiPasar: mulaiPasar, daftar: daftar, fh: fh, fu: fu, faktorUpah: faktorUpah, faktorRokok: faktorRokok, terapkan: terapkan, bbm: bbm, inflasiTahun: inflasiTahun, umpTahun: umpTahun, ihk: ihk, faktorHarga: faktorHarga, AKHIR_NYATA: AKHIR_NYATA };
+  g.KK_SEJARAH = { pasar: pasar, adaPasar: adaPasar, mulaiPasar: mulaiPasar, daftar: daftar, fh: fh, fu: fu, faktorUpah: faktorUpah, faktorRokok: faktorRokok, terapkan: terapkan, bbm: bbm, bbmNegara: bbmNegara, spbuNegara: spbuNegara, inflasiTahun: inflasiTahun, umpTahun: umpTahun, ihk: ihk, faktorHarga: faktorHarga, AKHIR_NYATA: AKHIR_NYATA };
 })(typeof window !== 'undefined' ? window : globalThis);

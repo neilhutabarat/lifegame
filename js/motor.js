@@ -86,7 +86,46 @@
     return true;
   }
   function jumlah(S) { return S.armadaMotor ? S.armadaMotor.length : (S.motor ? 1 : 0); }
+  function infoSpbuNegara(S) {
+    var LN = g.KK_LN;
+    var neg = (LN && LN.negaraAktif) ? LN.negaraAktif(S) : 'id';
+    var SJ = g.KK_SEJARAH;
+    var sp = (SJ && SJ.spbuNegara) ? SJ.spbuNegara(neg) : {
+      neg: neg, mata: 'IDR', spbu: 'SPBU Pertamina', ev: 'SPKLU PLN Fast Charging', adaEcer: true, ecerNama: 'Warung Madura',
+      label: N.bbm && N.bbm.nama ? N.bbm.nama : { pertalite: 'Pertalite', pertamax: 'Pertamax', turbo: 'Pertamax Turbo', solar: 'Bio Solar', dexlite: 'Dexlite', dex: 'Pertamina Dex', listrik: 'SPKLU Fast DC' },
+      ket: { pertalite: 'RON 90 · Subsidi', pertamax: 'RON 92 · Bersih', turbo: 'RON 98 · Performa', solar: 'CN 48 · Subsidi', dexlite: 'CN 51 · Premium', dex: 'CN 53 · Performa', listrik: 'SPKLU Fast DC' }
+    };
+    var infoM = (LN && LN.infoMataUang) ? LN.infoMataUang(S, neg) : { neg: 'id', mata: 'IDR', simbol: 'Rp', kurs: 1, des: 0, asing: false };
+    sp.simbol = infoM.simbol || 'Rp';
+    sp.asing = !!infoM.asing;
+    sp.kurs = infoM.kurs || 1;
+    sp.des = infoM.des || 0;
+    sp.namaNegara = infoM.namaNegara || 'Indonesia';
+    sp.infoMata = infoM;
+    return sp;
+  }
+  function hargaBbmAsing(S, jenis) {
+    var sp = infoSpbuNegara(S);
+    if (!sp.asing || !(g.KK_SEJARAH && g.KK_SEJARAH.bbmNegara)) {
+      var hrId = hargaBbm(S, jenis);
+      return { mata: 'IDR', simbol: 'Rp', asing: false, hargaLokal: hrId, hargaRp: hrId, labelJenis: (sp.label && sp.label[jenis]) || jenis, spbu: sp.spbu, ev: sp.ev };
+    }
+    var r = g.KK_SEJARAH.bbmNegara(S.hari, jenis, sp.neg, wilayah(S), sp.kurs);
+    return {
+      mata: sp.mata, simbol: sp.simbol, asing: true, des: sp.des, infoMata: sp.infoMata,
+      hargaLokal: r.hargaLokal, hargaRp: r.hargaRp,
+      labelJenis: (sp.label && sp.label[jenis]) || jenis,
+      spbu: sp.spbu, ev: sp.ev
+    };
+  }
   function hargaBbm(S, jenis) {
+    var LN = g.KK_LN;
+    var neg = (LN && LN.negaraAktif) ? LN.negaraAktif(S) : 'id';
+    if (neg && neg !== 'id' && g.KK_SEJARAH && g.KK_SEJARAH.bbmNegara) {
+      var im = LN.infoMataUang ? LN.infoMataUang(S, neg) : null;
+      var ra = g.KK_SEJARAH.bbmNegara(S && S.hari, jenis, neg, wilayah(S), im ? im.kurs : null);
+      if (ra && ra.hargaRp > 0) return ra.hargaRp;
+    }
     if (jenis === 'listrik') return R.tarifListrik;
     var hs = g.KK_SEJARAH ? g.KK_SEJARAH.bbm(S.hari, jenis, wilayah(S)) : null;
     if (hs) return hs; /* harga nyata sesuai tanggal game (P180) */
@@ -260,16 +299,20 @@
   /* isi bensin per liter atau penuh; jenis bisa dipilih. Bensin di bawah anjuran pabrik (mis. Pertalite di motor
      yang dianjurkan Pertamax) membuat mesin ngelitik: sedikit lebih sering mogok sampai diisi bensin yang sesuai */
   var RON = { pertalite: 90, pertamax: 92, turbo: 98 };
-  function bayarTunaiMotor(S, biaya, ket) {
+  function bayarTunaiMotor(S, biaya, ket, opsi) {
+    var LN = g.KK_LN;
+    if (LN && LN.negaraAktif && LN.negaraAktif(S) !== 'id') {
+      return g.KK_UANG.bayarPilihan(S, biaya, ket || 'Biaya kendaraan motor', S._metodeBayar || 'dompet', opsi) === true;
+    }
     if (S._metodeBayar) {
-      return g.KK_UANG.bayarPilihan(S, biaya, ket || 'Biaya kendaraan motor', S._metodeBayar) === true;
+      return g.KK_UANG.bayarPilihan(S, biaya, ket || 'Biaya kendaraan motor', S._metodeBayar, opsi) === true;
     }
     if (S.usaha && S.usaha.berhentiSewa) {
-      if (g.KK_UANG.bayarDompet && g.KK_UANG.bayarDompet(S, biaya)) return true;
+      if (g.KK_UANG.bayarDompet && g.KK_UANG.bayarDompet(S, biaya, ket, opsi)) return true;
       return false;
     }
     if (g.KK_UANG.laci(S) >= biaya) { bayarLaci(S, biaya); return true; }
-    if (g.KK_UANG.bayarDompet && g.KK_UANG.bayarDompet(S, biaya)) return true;
+    if (g.KK_UANG.bayarDompet && g.KK_UANG.bayarDompet(S, biaya, ket, opsi)) return true;
     return false;
   }
   function isiBensin(S, jenis, liter, pratinjau) {
@@ -278,12 +321,18 @@
     jenis = RON[jenis] ? jenis : m.bbm;
     var kosong = Math.round((m.tangki - m.isi) * 100) / 100; if (kosong < 0.2) return 'Tangki sudah penuh.';
     liter = liter === 'penuh' || !liter ? kosong : Math.min(+liter, kosong);
-    var biaya = Math.round(liter * hargaBbm(S, jenis) / 100) * 100;
-    if (pratinjau) return { ok: true, pratinjau: true, biaya: biaya, liter: liter, jenis: jenis };
-    if (!bayarTunaiMotor(S, biaya, 'Bensin motor ' + N.bbm.nama[jenis] + ' ' + liter.toLocaleString('id-ID') + ' L')) return 'Uang di dompet & rekening tidak cukup untuk bensin ' + rp(biaya) + '.';
+    var inf = hargaBbmAsing(S, jenis);
+    var biaya = inf.asing ? Math.round(liter * inf.hargaRp) : Math.round(liter * inf.hargaRp / 100) * 100;
+    var nomLokal = inf.asing ? (inf.des >= 2 ? Math.round(liter * inf.hargaLokal * 100) / 100 : Math.max(1, Math.round(liter * inf.hargaLokal))) : biaya;
+    if (pratinjau) return { ok: true, pratinjau: true, biaya: biaya, liter: liter, jenis: jenis, mataLokal: inf.mata, nominalLokal: nomLokal, asing: !!inf.asing, labelJenis: inf.labelJenis };
+    var opsiB = inf.asing ? { mataLokal: inf.mata, nominalLokal: nomLokal } : null;
+    if (!bayarTunaiMotor(S, biaya, 'Bensin motor ' + (inf.labelJenis || N.bbm.nama[jenis]) + ' ' + liter.toLocaleString('id-ID') + ' L', opsiB)) {
+      if (inf.asing && g.KK_LN) return 'Saldo dompet ' + inf.mata + ' tidak cukup untuk beli bensin di ' + inf.spbu + ' (' + g.KK_LN.formatNominalLokal(nomLokal, inf.infoMata) + '). Tukar Rupiah di Layanan Warga → Valas.';
+      return 'Uang di dompet & rekening tidak cukup untuk bensin ' + rp(biaya) + '.';
+    }
     m.isi = Math.min(m.tangki, m.isi + liter); S.hariIni.bensin = (S.hariIni.bensin || 0) + biaya;
     m.ngelitik = RON[jenis] < RON[m.bbm];
-    return { ok: true, liter: liter, biaya: biaya, jenis: jenis, ngelitik: m.ngelitik };
+    return { ok: true, liter: liter, biaya: biaya, jenis: jenis, ngelitik: m.ngelitik, mataLokal: inf.mata, nominalLokal: nomLokal, asing: !!inf.asing, labelJenis: inf.labelJenis, spbu: inf.spbu };
   }
   function bayarLaci(S, jml) {
     var dariBesar = Math.min(S.uang.besar, Math.floor(jml / 50000) * 50000), sisa = jml - dariBesar;
@@ -475,7 +524,7 @@
     return kabar;
   }
 
-  g.KK_MOTOR = { motorAwal: motorAwal, siapkan: siapkan, pilihAktif: pilihAktif, jumlah: jumlah, hargaBbm: hargaBbm, punya: punya, disewakan: disewakan, siapPakai: siapPakai, beliTunai: beliTunai, beliKredit: beliKredit, hitungKredit: hitungKredit,
+  g.KK_MOTOR = { motorAwal: motorAwal, siapkan: siapkan, pilihAktif: pilihAktif, jumlah: jumlah, hargaBbm: hargaBbm, infoSpbuNegara: infoSpbuNegara, hargaBbmAsing: hargaBbmAsing, punya: punya, disewakan: disewakan, siapPakai: siapPakai, beliTunai: beliTunai, beliKredit: beliKredit, hitungKredit: hitungKredit,
     beliBekas: beliBekas, isiBensin: isiBensin, rawat: rawat, beliAks: beliAks, bayarPajak: bayarPajak, tagihanPajak: tagihanPajak,
     muatan: muatan, telatOli: telatOli, telatServis: telatServis, telatBan: telatBan, hargaBan: hargaBan, gantiBan: gantiBan, peluangMogok: peluangMogok, cukup: cukup, jalan: jalan, kecepatan: kecepatan, gigi: gigi, kmhGigi: kmhGigi,
     upgrade: upgrade, biayaUpgrade: biayaUpgrade, UPGRADE_MAKS: UPGRADE_MAKS, UPGRADE_INFO: UPGRADE_INFO, normMotor: normMotor, gantiHari: gantiHari, bayarLaci: bayarLaci, RON: RON, nilaiJual: nilaiJual, jual: jual, bayarCicilan: bayarCicilan, lunasi: lunasi, catatBank: catatBank };

@@ -228,7 +228,20 @@
   }
   function laci(S) { return S.uang.kecil + S.uang.besar; }
   function dompet(S) { return (S.uang && S.uang.dompet) || 0; }
-  function bayarDompet(S, jml) {
+  function infoAsingAktif(S, opsi) {
+    if (opsi && opsi.rp) return null;
+    if (g.KK_LN && g.KK_LN.infoMataUang) {
+      var im = g.KK_LN.infoMataUang(S);
+      if (im && im.asing) return im;
+    }
+    return null;
+  }
+  function bayarDompet(S, jml, ket, opsi) {
+    var im = infoAsingAktif(S, opsi);
+    if (im && g.KK_EKO && g.KK_EKO.bayarLn) {
+      var nomL = (opsi && opsi.mataLokal === im.mata && opsi.nominalLokal > 0) ? opsi.nominalLokal : g.KK_LN.dariRupiah(S, jml, im);
+      return g.KK_EKO.bayarLn(S, im.mata, nomL, ket) === true;
+    }
     if (!S.uang || (S.uang.dompet || 0) < jml) return false;
     S.uang.dompet -= jml;
     return true;
@@ -255,11 +268,20 @@
     catat(S, ket || 'Pemasukan rekening', jml);
     return true;
   }
-  /* Pembayaran sesuai pilihan konfirmasi pemain: 'dompet' (Cash) | 'ewallet' (Dompet Digital/QRIS) | 'bank' (Transfer Bank) | 'kk' (Kartu Kredit) | 'paylater' (PayLater 1/3/6/12 bln). */
-  function bayarPilihan(S, jml, ket, metode) {
+  /* Pembayaran sesuai pilihan konfirmasi pemain: 'dompet' (Cash) | 'ewallet' (Dompet Digital/QRIS) | 'bank' (Transfer Bank) | 'kk' (Kartu Kredit) | 'paylater' (PayLater 1/3/6/12 bln).
+     Saat karakter berada di luar negeri (!opsi.rp), seluruh pengeluaran lokal WAJIB dibayar memakai mata uang negara tersebut via Dompet Valas. */
+  function bayarPilihan(S, jml, ket, metode, opsi) {
+    opsi = opsi || {};
     var m = metode || (S && S._metodeBayar) || 'bank';
     jml = Math.max(0, Math.round(+jml || 0));
     if (jml <= 0) return true;
+    var im = infoAsingAktif(S, opsi);
+    if (im && g.KK_EKO && g.KK_EKO.bayarLn) {
+      var nomAsing = (opsi.mataLokal === im.mata && opsi.nominalLokal > 0) ? opsi.nominalLokal : g.KK_LN.dariRupiah(S, jml, im);
+      var hasilLn = g.KK_EKO.bayarLn(S, im.mata, nomAsing, ket || 'Transaksi Luar Negeri');
+      if (hasilLn === true) return true;
+      return 'Di ' + im.namaNegara + ' wajib membayar dengan ' + im.nama + ' (' + im.mata + ')! Butuh ' + g.KK_LN.formatNominalLokal(nomAsing, im) + ' (≈ ' + rp(jml) + '), saldo dompet ' + im.mata + ' hanya ' + g.KK_LN.formatNominalLokal(im.saldo, im) + '. Tukar Rupiah ke ' + im.mata + ' di HP → Layanan Warga → Valas.';
+    }
     if (m === 'kk') return pakaiKk(S, jml, ket || 'Transaksi');
     if (String(m).indexOf('paylater') === 0) {
       var tn = +(String(m).split(':')[1] || 3);

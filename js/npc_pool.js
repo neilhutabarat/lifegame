@@ -278,7 +278,8 @@
     var jamSlot = (S.hari || 0) * 24 + Math.floor(((S.menit || 480) % 1440) / 60);
     var lokNowN = (g.KK_OJEK && g.KK_OJEK.lokasiSekarang) ? g.KK_OJEK.lokasiSekarang(S) : null;
     var lokKey = (lokNowN && lokNowN.desa) || (S.ojek && S.ojek.lokasi && S.ojek.lokasi.desa) || S.kota || 'kota';
-    var kunci = jamSlot + '|' + lokKey;
+    var negAkt = (g.KK_LN && g.KK_LN.negaraAktif) ? g.KK_LN.negaraAktif(S) : 'id';
+    var kunci = jamSlot + '|' + lokKey + '|' + negAkt;
     if (!paksa && S._wargaSekitar && S._wargaSekitar.kunci === kunci && S._wargaSekitar.list && S._wargaSekitar.list.length) {
       return S._wargaSekitar.list;
     }
@@ -287,11 +288,17 @@
     var seed = (S.hari || 0) * 29 + Math.floor(((S.menit || 480) % 1440) / 60) * 13 + lokKey.length * 7;
     var hindari = {};
     (S.teman || []).forEach(function (t) { if (t.npcId) hindari[t.npcId] = true; });
+    var namaPakai = [];
     /* 3 lawan jenis + 1 sesama jenis di tempat umum agar terasa hidup & realistis */
     var list = ambilSampel(lawan, 3, seed, hindari).concat(ambilSampel(gPem, 1, seed + 41, hindari)).map(function (c, i) {
+      var nmW = c.nama;
+      if (negAkt && negAkt !== 'id' && g.KK_NAMA && g.KK_NAMA.acak) {
+        nmW = g.KK_NAMA.acak(S, { gender: c.gender, negara: negAkt, kotaId: lokNowN && lokNowN.kabId, hindari: namaPakai });
+        namaPakai.push(nmW);
+      }
       return {
         id: c.id,
-        nama: c.nama,
+        nama: nmW,
         gender: c.gender,
         usia: c.usia,
         kerja: c.kerja,
@@ -299,7 +306,7 @@
         sifat: c.sifat,
         tampilan: c.tampilan,
         sudahNgobrol: false,
-        sudahTeman: (S.teman || []).some(function (t) { return t.npcId === c.id || t.nama === c.nama; }),
+        sudahTeman: (S.teman || []).some(function (t) { return t.npcId === c.id || t.nama === nmW; }),
         xSlot: i
       };
     });
@@ -437,7 +444,7 @@
       }
       return { ok: true, teks: 'Kamu menolak ajakan ' + ev.nama + ' dengan sopan lalu melanjutkan aktivitas.' };
     }
-    var npc = byId(ev.npcId) || ev;
+    var npc = Object.assign({}, byId(ev.npcId) || ev, { nama: ev.nama || (byId(ev.npcId) && byId(ev.npcId).nama) });
     if (ev.sifat === 'penipu') {
       var rugi = ev.rugiPenipu || 150000;
       var domp = (S.uang && S.uang.dompet) || 0;

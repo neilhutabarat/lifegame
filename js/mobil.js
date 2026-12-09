@@ -330,6 +330,11 @@
 
   /* bensin / cas listrik SPKLU, servis, ban, dan pajak dibayar melalui Kas Travel (auto top-up dari bank < 50 jt) */
   function danaRawat(S) {
+    var LN = g.KK_LN;
+    if (LN && LN.infoMataUang) {
+      var im = LN.infoMataUang(S);
+      if (im && im.asing) return Math.floor((im.saldo || 0) * (im.kurs || 1));
+    }
     if (S._metodeBayar === 'dompet') return (S.uang && S.uang.dompet) || 0;
     if (S._metodeBayar === 'ewallet' || S._metodeBayar === 'qris') return g.KK_UANG.tersedia ? g.KK_UANG.tersedia(S) : 0;
     if (S._metodeBayar === 'kk') return g.KK_UANG.sisaLimitKk ? g.KK_UANG.sisaLimitKk(S) : 0;
@@ -338,9 +343,13 @@
     if (g.KK_TRAVEL && g.KK_TRAVEL.danaKas) return g.KK_TRAVEL.danaKas(S);
     return Math.max(0, (S.bank && S.bank.saldo) || 0);
   }
-  function bayarRawat(S, jml, ket) {
+  function bayarRawat(S, jml, ket, opsi) {
+    var LN = g.KK_LN;
+    if (LN && LN.negaraAktif && LN.negaraAktif(S) !== 'id') {
+      return g.KK_UANG.bayarPilihan(S, jml, ket, S._metodeBayar || 'dompet', opsi) === true ? jml : 0;
+    }
     if (S._metodeBayar) {
-      return g.KK_UANG.bayarPilihan(S, jml, ket, S._metodeBayar) === true ? jml : 0;
+      return g.KK_UANG.bayarPilihan(S, jml, ket, S._metodeBayar, opsi) === true ? jml : 0;
     }
     if (g.KK_TRAVEL && g.KK_TRAVEL.bayarKasTravel) return g.KK_TRAVEL.bayarKasTravel(S, jml, ket, S.hari, false);
     var p = Math.min(Math.max(0, S.bank.saldo), jml);
@@ -356,14 +365,22 @@
     var kosong = Math.round((m.tangki - m.isi * m.tangki) * 10) / 10;
     if (kosong < 1) return listrik ? 'Baterai mobil sudah penuh.' : 'Tangki sudah penuh.';
     liter = liter === 'penuh' || !liter ? kosong : Math.min(+liter, kosong);
-    var biaya = Math.round(liter * M().hargaBbm(S, jenis) / 100) * 100;
-    if (pratinjau) return { ok: true, pratinjau: true, biaya: biaya, liter: liter, jenis: jenis };
-    if (danaRawat(S) < biaya) return 'Saldo Kas Travel & rekening tidak cukup untuk ' + (listrik ? 'cas listrik ' : 'bensin ') + rp(biaya) + '.';
-    bayarRawat(S, biaya, (listrik ? ('Cas SPKLU ' + liter.toLocaleString('id-ID') + ' kWh') : ('Isi ' + N.bbm.nama[jenis] + ' ' + liter.toLocaleString('id-ID') + ' L')) + ' · ' + m.nama);
+    var inf = M().hargaBbmAsing ? M().hargaBbmAsing(S, jenis) : { asing: false, mata: 'IDR', hargaLokal: M().hargaBbm(S, jenis), hargaRp: M().hargaBbm(S, jenis), labelJenis: N.bbm.nama[jenis] || jenis, spbu: 'SPBU Pertamina', ev: 'SPKLU PLN' };
+    var biaya = inf.asing ? Math.round(liter * inf.hargaRp) : Math.round(liter * inf.hargaRp / 100) * 100;
+    var nomLokal = inf.asing ? (inf.des >= 2 ? Math.round(liter * inf.hargaLokal * 100) / 100 : Math.max(1, Math.round(liter * inf.hargaLokal))) : biaya;
+    if (pratinjau) return { ok: true, pratinjau: true, biaya: biaya, liter: liter, jenis: jenis, mataLokal: inf.mata, nominalLokal: nomLokal, asing: !!inf.asing, labelJenis: inf.labelJenis };
+    var opsiB = inf.asing ? { mataLokal: inf.mata, nominalLokal: nomLokal } : null;
+    if (inf.asing) {
+      var dib = bayarRawat(S, biaya, (listrik ? ('Cas EV ' + liter.toLocaleString('id-ID') + ' kWh') : ('Isi ' + (inf.labelJenis || N.bbm.nama[jenis]) + ' ' + liter.toLocaleString('id-ID') + ' L')) + ' · ' + m.nama, opsiB);
+      if (!dib) return 'Saldo dompet ' + inf.mata + ' tidak cukup untuk ' + (listrik ? 'cas ' : 'isi BBM ') + 'di ' + (listrik ? inf.ev : inf.spbu) + ' (' + g.KK_LN.formatNominalLokal(nomLokal, inf.infoMata) + '). Tukar Rupiah di Layanan Warga → Valas.';
+    } else {
+      if (danaRawat(S) < biaya) return 'Saldo Kas Travel & rekening tidak cukup untuk ' + (listrik ? 'cas listrik ' : 'bensin ') + rp(biaya) + '.';
+      bayarRawat(S, biaya, (listrik ? ('Cas SPKLU ' + liter.toLocaleString('id-ID') + ' kWh') : ('Isi ' + N.bbm.nama[jenis] + ' ' + liter.toLocaleString('id-ID') + ' L')) + ' · ' + m.nama);
+    }
     m.isi = Math.min(1, m.isi + liter / Math.max(1, m.tangki || 40));
     S.hariIni.bensin = (S.hariIni.bensin || 0) + biaya;
     m.ngelitik = !listrik && ['solar', 'dexlite', 'dex'].indexOf(jenis) < 0 && RON[jenis] < RON[m.bbm];
-    return { ok: true, liter: liter, biaya: biaya, jenis: jenis };
+    return { ok: true, liter: liter, biaya: biaya, jenis: jenis, mataLokal: inf.mata, nominalLokal: nomLokal, asing: !!inf.asing, labelJenis: inf.labelJenis, spbu: inf.spbu };
   }
   function servis(S) {
     var m = S.mobil; if (!m) return 'Belum punya mobil.';

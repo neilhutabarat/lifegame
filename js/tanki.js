@@ -103,8 +103,8 @@
   }
 
 
-  function bayar(S, jml, ket) {
-    return g.KK_UANG.bayarPilihan(S, jml, ket, S._metodeBayar || 'dompet') === true;
+  function bayar(S, jml, ket, opsi) {
+    return g.KK_UANG.bayarPilihan(S, jml, ket, S._metodeBayar || 'dompet', opsi) === true;
   }
 
   function beli(S, kap) {

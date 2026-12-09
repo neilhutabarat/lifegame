@@ -1567,6 +1567,66 @@
       cowok: ['I Putu', 'I Made', 'I Nyoman', 'I Ketut', 'I Gede', 'I Wayan', 'Anak Agung', 'Ida Bagus', 'Lalu', 'Yohanes', 'Petrus', 'Frans', 'Marius', 'Yosef', 'Lukas', 'Markus', 'Mateus', 'Karel', 'Melkior', 'Obed', 'Yance', 'Beni', 'Darius', 'Edison', 'Ferry', 'Gerson', 'Hengki', 'Isak', 'Jhon', 'Kornelis', 'Lazarus', 'Marten', 'Niko', 'Oskar', 'Paskalis', 'Riki', 'Sam', 'Titus', 'Urbanus', 'Viktor', 'Willem', 'Yulius', 'Zakeus', 'Budi', 'Andi', 'Rizky', 'Fajar', 'Hendra', 'Surya'],
       cewek: ['Ni Putu', 'Ni Made', 'Ni Nyoman', 'Ni Ketut', 'Ni Luh', 'Ni Wayan', 'Desak', 'Gusti Ayu', 'Baiq', 'Maria', 'Yohana', 'Marta', 'Magdalena', 'Elisabet', 'Theresia', 'Veronika', 'Kristina', 'Agnes', 'Lusia', 'Rina', 'Dewi', 'Sari', 'Putri', 'Intan', 'Maya', 'Wulan', 'Ayu', 'Citra', 'Nadia', 'Fitri', 'Lestari', 'Indah', 'Ratna', 'Siska', 'Tari', 'Vina', 'Yanti', 'Yuliana', 'Anastasia', 'Brigita', 'Dina', 'Eka', 'Fani', 'Gita', 'Hana', 'Irene', 'Jessica', 'Klara', 'Lina', 'Mona'],
       belakang: ['Mahendra', 'Wijaya', 'Kusuma', 'Pratama', 'Saputra', 'Darmawan', 'Surya', 'Putra', 'Putri', 'Sari', 'Lestari', 'Ayu', 'Dewi', 'Candra', 'Budiarta', 'Gunawan', 'Hartawan', 'Indrawan', 'Jaya', 'Kartika', 'Laksmana', 'Merta', 'Nugraha', 'Pramana', 'Raharja', 'Santika', 'Suardana', 'Sudarsana', 'Sujana', 'Sukarta', 'Sutama', 'Suweta', 'Wardana', 'Wibawa', 'Yasa', 'Pattimura', 'Latuconsina', 'Pattinama', 'Tuhuteru', 'Soumokil', 'Wattimena', 'Leimena', 'Rumaropen', 'Wenda', 'Kogoya', 'Tabuni', 'Yikwa', 'Pigai', 'Wanggai', 'Mandowen', 'Numberi', 'Suebu', 'Kambu', 'Faidiban', 'Aibekob', 'Rumkorem', 'Sroyer', 'Yoku', 'Bonay', 'Rumbewas']
+    },
+    sg: {
+      cowok: ['Brandon', 'Ethan', 'Ryan', 'Marcus', 'Daniel', 'Justin', 'Bryan', 'Caleb', 'Amirul', 'Danish', 'Harith', 'Syafiq', 'Zulhilmi', 'Vikram', 'Arvind', 'Rohan', 'Benjamin', 'Nicholas', 'Joshua', 'Kenneth', 'Jerald', 'Darren', 'Shawn', 'Terence'],
+      cewek: ['Evelyn', 'Chloe', 'Rachel', 'Ashley', 'Clarissa', 'Jolene', 'Siti', 'Nurul', 'Aishah', 'Farah', 'Nabilah', 'Kavitha', 'Priya', 'Divya', 'Michelle', 'Nicole', 'Charmaine', 'Valerie', 'Hannah', 'Sabrina', 'Bernice', 'Audrey', 'Felicia', 'Kimberly'],
+      belakang: ['Tan', 'Lim', 'Koh', 'Ng', 'Teo', 'Ong', 'Goh', 'Chua', 'Chan', 'Lee', 'Wong', 'Yeo', 'Chew', 'Sim', 'Ho', 'Loh', 'Kwek', 'Pang', 'Nair', 'Menon', 'Pillai', 'Hakim', 'Rashid', 'Iskandar', 'Firdaus', 'Salleh']
+    },
+    my: {
+      cowok: ['Aiman', 'Hariz', 'Haziq', 'Syafiq', 'Danish', 'Farhan', 'Zulfikar', 'Hakim', 'Luqman', 'Faiz', 'Irfan', 'Firdaus', 'Azlan', 'Khairul', 'Razak', 'Wei', 'Jun', 'Zhi', 'Arjun', 'Dinesh', 'Karthik', 'Nabil', 'Taufik', 'Haikal'],
+      cewek: ['Nurul', 'Aina', 'Balqis', 'Farah', 'Zulaikha', 'Aisyah', 'Siti', 'Nabilah', 'Sofea', 'Hana', 'Amira', 'Izzah', 'Syuhada', 'Puteri', 'Mei', 'Xin', 'Jia', 'Priya', 'Anjali', 'Deepa', 'Kavitha', 'Maisarah', 'Liyana', 'Fatin'],
+      belakang: ['Zulkifli', 'Abdullah', 'Ismail', 'Hassan', 'Rahman', 'Razali', 'Aziz', 'Rosli', 'Mansor', 'Bakar', 'Hamid', 'Tan', 'Lim', 'Wong', 'Chong', 'Subramaniam', 'Krishnan', 'Ramasamy', 'Nor', 'Nordin', 'Salleh', 'Kamal']
+    },
+    bn: {
+      cowok: ['Awangku', 'Pengiran', 'Hafiz', 'Syazwan', 'Akmal', 'Haziq', 'Fakhri', 'Azim', 'Zulfaqar', 'Nazirul', 'Aiman', 'Danish', 'Izzuddin', 'Faizal', 'Hakimi', 'Rasyid', 'Salman', 'Hamizan'],
+      cewek: ['Dayangku', 'Nur', 'Amalina', 'Siti', 'Nabilah', 'Hanisah', 'Farhana', 'Afiqah', 'Syazwani', 'Zafirah', 'Azira', 'Atikah', 'Raihanah', 'Wardina', 'Alia', 'Nadia', 'Izzati', 'Balqis'],
+      belakang: ['Hamid', 'Yunus', 'Matassim', 'Japar', 'Hashim', 'Moksin', 'Bakar', 'Salleh', 'Osman', 'Ibrahim', 'Metussin', 'Damit', 'Serudin', 'Husin', 'Latif', 'Chuchu', 'Tajuddin']
+    },
+    tl: {
+      cowok: ['Joao', 'Mateus', 'Jose', 'Carlos', 'Domingos', 'Antonio', 'Francisco', 'Manuel', 'Pedro', 'Abel', 'Agostinho', 'Albino', 'Paulo', 'Luis', 'Fernando', 'Rui', 'Helder', 'Nuno'],
+      cewek: ['Maria', 'Domingas', 'Ana', 'Beatriz', 'Helena', 'Rosa', 'Filomena', 'Teresa', 'Lucia', 'Isabel', 'Catarina', 'Paulina', 'Madalena', 'Jacinta', 'Sofia', 'Carla', 'Marta', 'Joana'],
+      belakang: ['Guterres', 'Ximenes', 'Gusmao', 'Pereira', 'Soares', 'Belo', 'Araujo', 'da Silva', 'dos Santos', 'Alves', 'Mendonca', 'Freitas', 'Amaral', 'Martins', 'Costa', 'Carvalho', 'Tilman', 'Pires']
+    },
+    th: {
+      cowok: ['Somchai', 'Nattapong', 'Thanawat', 'Kittisak', 'Arthit', 'Preecha', 'Anurak', 'Chaiwat', 'Kriangkrai', 'Noppadol', 'Pisit', 'Somsak', 'Tawan', 'Wichai', 'Yutthaphong', 'Panuwat', 'Sarawut', 'Supachai', 'Woraphat', 'Jakkrapong', 'Adisorn', 'Boonmee', 'Chatchai', 'Decha'],
+      cewek: ['Ploy', 'Pimchanok', 'Kanyawee', 'Mintra', 'Nattaya', 'Suthida', 'Siriporn', 'Chompoo', 'Kanokwan', 'Lalita', 'Mali', 'Orathai', 'Patcharin', 'Rattana', 'Sasitorn', 'Supaporn', 'Thida', 'Wanida', 'Waraporn', 'Yanin', 'Nicha', 'Fern', 'Baifern', 'Pattarawadee'],
+      belakang: ['Chaiyaphum', 'Srisai', 'Wongsawat', 'Sukhon', 'Wattana', 'Phanit', 'Charoen', 'Rattanakosin', 'Suwan', 'Sae-Lim', 'Promma', 'Sombat', 'Chanthaburi', 'Kittikorn', 'Petchaburi', 'Thongchai', 'Siriwat', 'Vongsa', 'Boonliang', 'Chaisiri']
+    },
+    mm: {
+      cowok: ['Kyaw', 'Aung', 'Min', 'Htet', 'Thura', 'Zayar', 'Phyo', 'Kaung', 'Ye', 'Hlaing', 'Ko', 'Myo', 'Naing', 'Soe', 'Thet', 'Tun', 'Wai', 'Zaw', 'Sithu', 'Yan', 'Nyi', 'Lin'],
+      cewek: ['Htet', 'Su', 'Aye', 'May', 'Ei', 'Khin', 'Nang', 'Nwe', 'Phyu', 'Shwe', 'Thin', 'Wint', 'Yoon', 'Zin', 'Chaw', 'Hnin', 'Kay', 'Lwin', 'Moe', 'Thandar', 'Hayman', 'Myat'],
+      belakang: ['Zin Htet', 'Thu Ya', 'Khant Zaw', 'Min Tun', 'Ko Oo', 'Wai Yan', 'Myat Noe', 'Chan Myae', 'Thu Tun', 'Sanda Kyaw', 'Yadanar Win', 'Paing Soe', 'Naing Lin', 'Aung Kyaw', 'Hlaing Oo', 'Thura Zaw', 'Khin Maung', 'Lwin Oo']
+    },
+    bd: {
+      cowok: ['Tanvir', 'Farhan', 'Nafis', 'Arif', 'Rakib', 'Mehedi', 'Tariq', 'Imran', 'Sajib', 'Mahmud', 'Shafiq', 'Fahim', 'Ashik', 'Kamrul', 'Naim', 'Rubel', 'Sohag', 'Tasnimul', 'Zayed', 'Adnan'],
+      cewek: ['Nusrat', 'Tasnim', 'Mehjabin', 'Samira', 'Farzana', 'Sadia', 'Sumaiya', 'Tanjina', 'Nabila', 'Sabina', 'Raisa', 'Anika', 'Lamia', 'Maliha', 'Nadia', 'Jannat', 'Sharmin', 'Tania', 'Mim', 'Fariha'],
+      belakang: ['Rahman', 'Chowdhury', 'Uddin', 'Islam', 'Hossain', 'Ahmed', 'Karim', 'Mahmud', 'Sarker', 'Talukder', 'Bhuiyan', 'Miah', 'Siddiqui', 'Hasan', 'Khatun', 'Begum', 'Akter', 'Sultana', 'Ali', 'Khan']
+    },
+    'in': {
+      cowok: ['Aarav', 'Rohan', 'Vikram', 'Arjun', 'Siddharth', 'Kabir', 'Aditya', 'Karan', 'Rahul', 'Rajesh', 'Sanjay', 'Varun', 'Nikhil', 'Pranav', 'Manish', 'Deepak', 'Suresh', 'Dev', 'Harsh', 'Vihaan', 'Vivaan', 'Ankit'],
+      cewek: ['Priya', 'Ananya', 'Neha', 'Kavya', 'Pooja', 'Shreya', 'Aisha', 'Divya', 'Isha', 'Meera', 'Nandini', 'Riya', 'Sanya', 'Tanvi', 'Vidya', 'Kiran', 'Aditi', 'Nisha', 'Sneha', 'Swati', 'Zoya', 'Diya'],
+      belakang: ['Sharma', 'Patel', 'Singh', 'Nair', 'Verma', 'Iyer', 'Kapoor', 'Reddy', 'Malhotra', 'Gupta', 'Joshi', 'Kulkarni', 'Chatterjee', 'Banerjee', 'Das', 'Mehta', 'Rao', 'Pillai', 'Desai', 'Agarwal', 'Bose', 'Khanna']
+    },
+    pk: {
+      cowok: ['Bilal', 'Hamza', 'Usman', 'Tariq', 'Faisal', 'Zain', 'Saad', 'Salman', 'Imran', 'Hassan', 'Kamran', 'Shahid'],
+      cewek: ['Ayesha', 'Fatima', 'Zainab', 'Hira', 'Sana', 'Mahira', 'Amina', 'Iqra', 'Noor', 'Maryam', 'Sadia', 'Kiran'],
+      belakang: ['Khan', 'Malik', 'Qureshi', 'Raza', 'Sheikh', 'Siddiqui', 'Abbasi', 'Butt', 'Jutt', 'Awan', 'Chaudhry', 'Mirza']
+    },
+    ir: {
+      cowok: ['Ali', 'Reza', 'Mohammad', 'Amir', 'Hossein', 'Dariush', 'Kian', 'Mehdi', 'Saeed', 'Navid', 'Peyman', 'Ramin'],
+      cewek: ['Fatemeh', 'Maryam', 'Sara', 'Narges', 'Shirin', 'Leila', 'Parisa', 'Roya', 'Taraneh', 'Mina', 'Niloufar', 'Yasaman'],
+      belakang: ['Mohammadi', 'Hosseini', 'Rezaei', 'Ahmadi', 'Mousavi', 'Karimi', 'Rahimi', 'Farahani', 'Shirazi', 'Tehrani', 'Ghorbani', 'Mansouri']
+    },
+    iq: {
+      cowok: ['Mustafa', 'Haider', 'Omar', 'Zaid', 'Karrar', 'Yousif', 'Abbas', 'Saif', 'Tariq', 'Samer', 'Waleed', 'Noor'],
+      cewek: ['Zainab', 'Noor', 'Huda', 'Mariam', 'Rana', 'Dalia', 'Shahad', 'Aya', 'Fatima', 'Ban', 'Lina', 'Safa'],
+      belakang: ['Al-Baghdadi', 'Al-Iraqi', 'Al-Rubaye', 'Al-Dulaimi', 'Al-Mansoor', 'Al-Jubouri', 'Al-Tamimi', 'Haddad', 'Kareem', 'Jassim']
+    },
+    sa: {
+      cowok: ['Fahad', 'Salman', 'Khalid', 'Abdullah', 'Sultan', 'Faisal', 'Turki', 'Bandar', 'Nasser', 'Majed', 'Saud', 'Tariq'],
+      cewek: ['Noura', 'Lama', 'Reem', 'Sara', 'Maha', 'Aljohara', 'Hessa', 'Abeer', 'Amal', 'Dalal', 'Latifa', 'Shahad'],
+      belakang: ['Al-Saud', 'Al-Qahtani', 'Al-Dosari', 'Al-Ghamdi', 'Al-Otaibi', 'Al-Harbi', 'Al-Zahrani', 'Al-Mutairi', 'Al-Shammari', 'Al-Anazi']
     }
   };
 
@@ -1577,8 +1637,11 @@
   var KALTENG_DAYAK_DOM = { palangkaraya: 1, katingan: 1, gunungmas: 1, pulangpisau: 1, kapuas: 1, baritoselatan: 1, baritotimur: 1, baritoutara: 1, murungraya: 1, lamandau: 1 };
   var KALTENG_PESISIR_DOM = { kotawaringinbarat: 1, kotawaringintimur: 1, sukamara: 1, seruyan: 1 };
 
-  function pilihProfilWilayah(kotaId) {
+  function pilihProfilWilayah(kotaId, negaraOpt) {
     var k = String(kotaId || 'pontianak').toLowerCase(), r = Math.random();
+    if (negaraOpt && negaraOpt !== 'id' && BANK_NAMA[negaraOpt]) return negaraOpt;
+    var mNeg = /^(sg|my|bn|tl|th|mm|bd|in|pk|ir|iq|sa)_/.exec(k);
+    if (mNeg && BANK_NAMA[mNeg[1]]) return mNeg[1];
     if (k === 'singkawang') return r < 0.40 ? 'kalbar_tionghoa' : r < 0.76 ? 'kalbar_melayu' : 'kalbar_dayak';
     if (KALBAR_DAYAK_DOM[k]) return r < 0.56 ? 'kalbar_dayak' : r < 0.88 ? 'kalbar_melayu' : 'kalbar_tionghoa';
     if (KALBAR_MELAYU_DOM[k]) return r < 0.58 ? 'kalbar_melayu' : r < 0.80 ? 'kalbar_dayak' : (r < 0.94 ? 'kalbar_tionghoa' : 'jawa');
@@ -1594,12 +1657,15 @@
 
   function buatNamaAcak(S, opts) {
     opts = opts || {};
-    var kotaId = opts.kotaId || (S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) || (S && S.travel && S.travel.aktif && S.travel.di) || (S && S.kota) || 'pontianak';
+    var LN = g.KK_LN;
+    var negAkt = opts.negara || (LN && LN.negaraAktif && S ? LN.negaraAktif(S) : null);
+    var kotaId = opts.kotaId || (S && S.travel && S.travel.aktif && S.travel.di) || (S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) || (S && S.kota) || 'pontianak';
+    if (!opts.negara && !opts.kotaId && negAkt && negAkt !== 'id') opts.negara = negAkt;
     var hindari = opts.hindari || [];
     var gender = opts.gender || (Math.random() < 0.5 ? 'cowok' : 'cewek');
     var hasil = '';
     for (var coba = 0; coba < 28; coba++) {
-      var pk = pilihProfilWilayah(kotaId);
+      var pk = pilihProfilWilayah(kotaId, opts.negara);
       var bank = BANK_NAMA[pk] || BANK_NAMA.kalbar_melayu;
       var dList = gender === 'cewek' ? bank.cewek : bank.cowok;
       var dpn = dList[Math.floor(Math.random() * dList.length)];

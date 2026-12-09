@@ -699,7 +699,7 @@
     jmlUsd = Math.max(10, Math.round(+jmlUsd || 100));
     if (aksi === 'beli') {
       var biaya = Math.round(jmlUsd * kurs);
-      var by = UANG.bayarPilihan(S, biaya, 'Beli Valas $' + jmlUsd + ' USD (kurs ' + rp(kurs) + ')', S._metodeBayar || 'bank');
+      var by = UANG.bayarPilihan(S, biaya, 'Beli Valas $' + jmlUsd + ' USD (kurs ' + rp(kurs) + ')', S._metodeBayar || 'bank', { rp: true });
       if (by !== true) return by;
       e.tabunganUsd = (e.tabunganUsd || 0) + jmlUsd;
       return { ok: true, teks: '💵 Beli $' + jmlUsd + ' USD (' + rp(biaya) + ') berhasil! Total Tabungan USD: $' + e.tabunganUsd.toLocaleString('id-ID') + '.' };
@@ -720,7 +720,7 @@
     jmlSgd = Math.max(10, Math.round(+jmlSgd || 100));
     if (aksi === 'beli') {
       var biaya = Math.round(jmlSgd * kurs * (1 + SPREAD_SGD));
-      var by = UANG.bayarPilihan(S, biaya, 'Tukar ke S$' + jmlSgd + ' (kurs bank ' + rp(Math.round(kurs * (1 + SPREAD_SGD))) + ')', 'bank');
+      var by = UANG.bayarPilihan(S, biaya, 'Tukar ke S$' + jmlSgd + ' (kurs bank ' + rp(Math.round(kurs * (1 + SPREAD_SGD))) + ')', 'bank', { rp: true });
       if (by !== true) return by;
       e.tabunganSgd = (e.tabunganSgd || 0) + jmlSgd;
       return { ok: true, teks: '🇸🇬 Tukar ' + rp(biaya) + ' jadi S$' + jmlSgd + ' berhasil! Dompet SGD: S$' + e.tabunganSgd.toLocaleString('id-ID') + '.' };
@@ -744,6 +744,7 @@
 
   /* ---------- 16c. Dompet MYR & BND (Malaysia / Brunei) — BND dipatok 1:1 dengan SGD, selisih beli/jual 1% ---------- */
   var MATA_LN = {
+    SGD: { kunci: 'tabunganSgd', simbol: 'S$', nama: 'Dolar Singapura', kurs: 'kursSgd' },
     MYR: { kunci: 'tabunganMyr', simbol: 'RM', nama: 'Ringgit', kurs: 'kursMyr' },
     BND: { kunci: 'tabunganBnd', simbol: 'B$', nama: 'Dolar Brunei', kurs: 'kursSgd' },
     THB: { kunci: 'tabunganThb', simbol: '฿', nama: 'Baht Thailand', kurs: 'kursThb' },
@@ -752,15 +753,17 @@
     INR: { kunci: 'tabunganInr', simbol: '₹', nama: 'Rupee India', kurs: 'kursInr' },
     USD: { kunci: 'tabunganUsd', simbol: '$', nama: 'Dolar AS', kurs: 'kursUsd' }
   };
-  var KURS_LN_DEF = { MYR: 3860, THB: 470, MMK: 7.7, BDT: 135, INR: 192, USD: 14500 };
-  function kursLn(S, mata) { var e = siapkan(S); return e[MATA_LN[mata].kurs] || KURS_LN_DEF[mata] || 12460; }
+  var KURS_LN_DEF = { SGD: 12460, MYR: 3860, THB: 470, MMK: 7.7, BDT: 135, INR: 192, USD: 16200 };
+  function kursLn(S, mata) { var e = siapkan(S); return (MATA_LN[mata] && e[MATA_LN[mata].kurs]) || KURS_LN_DEF[mata] || 12460; }
   function transaksiLn(S, mata, aksi, jml) {
+    if (mata === 'SGD') return transaksiSgd(S, aksi, jml);
+    if (mata === 'USD') return transaksiUsd(S, aksi, jml);
     var m = MATA_LN[mata]; if (!m) return 'Mata uang tidak dikenal.';
     var e = siapkan(S), kurs = kursLn(S, mata);
     jml = Math.max(10, Math.round(+jml || 100));
     if (aksi === 'beli') {
       var biaya = Math.round(jml * kurs * (1 + SPREAD_SGD));
-      var by = UANG.bayarPilihan(S, biaya, 'Tukar ke ' + m.simbol + jml + ' (kurs bank ' + rp(Math.round(kurs * (1 + SPREAD_SGD))) + ')', 'bank');
+      var by = UANG.bayarPilihan(S, biaya, 'Tukar ke ' + m.simbol + jml + ' (kurs bank ' + rp(Math.round(kurs * (1 + SPREAD_SGD))) + ')', 'bank', { rp: true });
       if (by !== true) return by;
       e[m.kunci] = (e[m.kunci] || 0) + jml;
       return { ok: true, teks: 'Tukar ' + rp(biaya) + ' jadi ' + m.simbol + jml + ' berhasil! Dompet ' + mata + ': ' + m.simbol + e[m.kunci].toLocaleString('id-ID') + '.' };
@@ -774,12 +777,18 @@
     return { ok: true, teks: 'Jual ' + m.simbol + jual + ' jadi ' + rp(cair) + '. Dompet ' + mata + ': ' + m.simbol + e[m.kunci].toLocaleString('id-ID') + '.' };
   }
   function bayarLn(S, mata, jml, ket) {
+    if (mata === 'SGD') return bayarSgd(S, jml, ket);
     var m = MATA_LN[mata], e = siapkan(S); jml = Math.round((+jml || 0) * 100) / 100;
+    if (!m) return 'Mata uang tidak dikenal.';
     if ((e[m.kunci] || 0) < jml) return 'Saldo dompet ' + mata + ' tidak cukup (butuh ' + m.simbol + jml.toLocaleString('id-ID') + ', ada ' + m.simbol + (Math.round((e[m.kunci] || 0) * 100) / 100).toLocaleString('id-ID') + '). Tukar rupiah dulu di Layanan Warga → Valas.';
     e[m.kunci] = Math.round(((e[m.kunci] || 0) - jml) * 100) / 100;
     return true;
   }
-  function terimaLn(S, mata, jml) { var m = MATA_LN[mata], e = siapkan(S); e[m.kunci] = Math.round(((e[m.kunci] || 0) + (+jml || 0)) * 100) / 100; return e[m.kunci]; }
+  function terimaLn(S, mata, jml) {
+    if (mata === 'SGD') return terimaSgd(S, jml);
+    var m = MATA_LN[mata], e = siapkan(S); if (!m) return 0;
+    e[m.kunci] = Math.round(((e[m.kunci] || 0) + (+jml || 0)) * 100) / 100; return e[m.kunci];
+  }
 
   /* ---------- 17. Modifikasi Kendaraan (Part & Cat Warna Bodi) ---------- */
   function modifKendaraan(S, jenis, partId) {

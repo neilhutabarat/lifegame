@@ -450,8 +450,27 @@
   function bolehKhusus(S) { return !!S.mobil && vvipAktif(S); }
 
   /* ---------- uang (semua operasional Travel lewat Kas Travel, auto top-up dari bank < 5 juta) ---------- */
-  function dana(S) { return danaKas(S) + Math.max(0, (S.uang && S.uang.dompet) || 0); }
-  function bayar(S, jml, ket) { return bayarKasTravel(S, jml, ket, S.hari, true); }
+  function dana(S) {
+    var LN = g.KK_LN;
+    if (LN && LN.infoMataUang) {
+      var im = LN.infoMataUang(S);
+      if (im && im.asing) return Math.floor((im.saldo || 0) * (im.kurs || 1));
+    }
+    return danaKas(S) + Math.max(0, (S.uang && S.uang.dompet) || 0);
+  }
+  function bayar(S, jml, ket) {
+    var LN = g.KK_LN;
+    if (LN && LN.infoMataUang) {
+      var im = LN.infoMataUang(S);
+      if (im && im.asing && g.KK_UANG && g.KK_UANG.bayarPilihan) {
+        return g.KK_UANG.bayarPilihan(S, jml, ket, 'dompet') === true ? Math.round(jml) : 0;
+      }
+    }
+    return bayarKasTravel(S, jml, ket, S.hari, true);
+  }
+  function fmtUang(S, rpJml) {
+    return (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, rpJml) : rp(rpJml);
+  }
 
   /* ---------- perhitungan kecepatan per ruas (P82: otomatis realistis sesuai kondisi jalan & cuaca tanpa gigi 1–5) ---------- */
   function hashTeksJalan(teks) {
@@ -719,6 +738,11 @@
     var punyaRumahDiSini = !!(S.properti && S.properti.daftarRumah && S.properti.daftarRumah.some(function (r) { return r.status === 'siap' && r.kota === T.di; }));
     if (!paksa && T.di !== S.kota && !punyaRumahDiSini) return 'Kamu masih di ' + R.nama(T.di) + '. Pulang dulu ke ' + R.nama(S.kota) + ' atau tekan Pulang ke Kota Asal.';
     T.aktif = false; T.di = S.kota; delete T._kelilingKota; T.antri = []; T.tujuan = null; T.tujuanDetail = null; T.jalurPilihan = null;
+    if (paksa && g.KK_LN && g.KK_LN.negaraKab && g.KK_LN.negaraKab(S.kota) === 'id') {
+      if (S.ln) { S.ln.neg = 'id'; S.ln.batas = -1; }
+      if (g.KK_LN.setAksesLn) g.KK_LN.setAksesLn('id');
+      if (S.sg) { S.sg.diSG = false; g.KK_SG_AKSES = false; }
+    }
     if (S.ojek && g.KK_OJEK && g.KK_OJEK.lokasiRumah) {
       if (paksa || !S.ojek.lokasi || S.ojek.lokasi.kabId !== S.kota) S.ojek.lokasi = g.KK_OJEK.lokasiRumah(S);
     }
@@ -790,8 +814,29 @@
     if (!T.tujuan) return 'Pilih tujuan dulu.';
     var e = bisaMulai(S); if (e) return e;
     var rc = rencana(S, T.tujuan); if (!rc) return 'Rute tidak ditemukan.';
+    /* Cek paspor & larangan imigrasi jika rute melewati negara asing */
+    if (g.KK_LN && rc.jalur && Array.isArray(rc.jalur.simpul)) {
+      var lnS = g.KK_LN.siapkan(S);
+      var negTujuanList = [];
+      rc.jalur.simpul.forEach(function (sid) {
+        var nk = g.KK_LN.negaraKab(sid);
+        if (nk && nk !== 'id' && negTujuanList.indexOf(nk) < 0) negTujuanList.push(nk);
+      });
+      if (negTujuanList.length) {
+        if (g.KK_LN.punyaPaspor && !g.KK_LN.punyaPaspor(S)) {
+          return '🛂 Rute travel ini melintasi batas negara! Wajib punya E-Paspor RI dulu di HP → Layanan Warga → Imigrasi & Paspor.';
+        }
+        for (var ni = 0; ni < negTujuanList.length; ni++) {
+          var negCek = negTujuanList[ni];
+          if (lnS && lnS.ban && (S.hari || 0) < (lnS.ban[negCek] || -1)) {
+            var nmBan = (g.KK_LN.NEGARA[negCek] && g.KK_LN.NEGARA[negCek].nama) || negCek;
+            return '🚫 Kamu masih dilarang masuk ' + nmBan + ' sampai hari ke-' + lnS.ban[negCek] + '.';
+          }
+        }
+      }
+    }
     var wajib = rc.tol + rc.laut;
-    if (dana(S) < wajib) return 'Uang untuk tol dan kapal kurang. Butuh sekitar ' + rp(wajib) + '.';
+    if (dana(S) < wajib) return 'Dana untuk tol dan penyeberangan kurang. Butuh sekitar ' + fmtUang(S, wajib) + '.';
     if (S.diri.stamina < 12) return 'Kamu terlalu capek dan ngantuk untuk menyetir jauh. Istirahat dulu.';
     var m = S.mobil, kabarAuto = [];
     /* P244: tidak ada auto isi BBM/cas otomatis sebelum berangkat Travel */
@@ -804,20 +849,52 @@
     var kabar = kabarAuto.concat(masukRuas(S));
     return { ok: true, kabar: kabar, teks: pnp ? 'Berangkat ke ' + rc.nama + ' bersama ' + pnp + ' penumpang.' : 'Berangkat ke ' + rc.nama + ' tanpa penumpang.' };
   }
+  function sinkronBatasNegara(S, simpulId, kabar) {
+    var LN = g.KK_LN; if (!LN || !simpulId) return;
+    var negBaru = LN.negaraKab(simpulId), lnS = LN.siapkan(S);
+    var negLama = (S.sg && S.sg.diSG) ? 'sg' : (lnS && lnS.neg) || 'id';
+    if (!negBaru || negBaru === negLama) return;
+    if (negBaru === 'sg') {
+      if (lnS) { lnS.neg = 'id'; lnS.batas = -1; }
+      if (LN.setAksesLn) LN.setAksesLn('id');
+      if (S.sg) { S.sg.diSG = true; S.sg.masuk = S.hari || 0; S.sg.batas = (S.hari || 0) + 30; g.KK_SG_AKSES = true; }
+      if (kabar) kabar.push('🇸🇬 Melewati imigrasi Woodlands/Tuas masuk Singapura (mata uang SGD S$).');
+      return;
+    }
+    if (S.sg && S.sg.diSG) { S.sg.diSG = false; g.KK_SG_AKSES = false; }
+    if (negBaru === 'id') {
+      if (lnS) { lnS.neg = 'id'; lnS.batas = -1; }
+      if (LN.setAksesLn) LN.setAksesLn('id');
+      if (kabar) kabar.push('🇮🇩 Melewati pos perbatasan kembali ke Indonesia (Rupiah).');
+    } else if (lnS && LN.NEGARA[negBaru]) {
+      var nCfg = LN.NEGARA[negBaru];
+      lnS.neg = negBaru; lnS.masuk = S.hari || 0; lnS.batas = (S.hari || 0) + (nCfg.hari || 30);
+      if (LN.setAksesLn) LN.setAksesLn(negBaru);
+      if (kabar) kabar.push(nCfg.bendera + ' Memasuki ' + nCfg.nama + ' (izin ' + nCfg.hari + ' hari · mata uang wajib ' + nCfg.mata + ' ' + nCfg.simbol + ').');
+    }
+  }
   function masukRuas(S) {
     var T = S.travel, tr = T.trip, r = tr.ruas[tr.idx], kabar = [], pnp = T.antri.length;
     tr.kmRuas = 0;
+    sinkronBatasNegara(S, tr.simpul[tr.idx], kabar);
     if (r.laut) {
       var b = r.kapalMobil + r.kapalOrang * pnp, p = bayar(S, b, 'Kapal ' + R.nama(tr.simpul[tr.idx]) + ' ke ' + R.nama(tr.simpul[tr.idx + 1]));
       tr.kapal += p; tr.sisaKapal = (r.jam + 1) * 60; T.status = 'kapal';
-      kabar.push('Naik kapal penyeberangan ' + R.nama(tr.simpul[tr.idx]) + ' – ' + R.nama(tr.simpul[tr.idx + 1]) + '. Tiket mobil dan ' + pnp + ' penumpang ' + rp(p) + '.');
+      kabar.push('Naik kapal penyeberangan ' + R.nama(tr.simpul[tr.idx]) + ' – ' + R.nama(tr.simpul[tr.idx + 1]) + '. Tiket mobil dan ' + pnp + ' penumpang ' + fmtUang(S, b) + '.');
     } else {
       T.status = 'jalan';
       if (r.tol > 0) {
         var ketTolT = 'Tol ' + R.nama(tr.simpul[tr.idx]) + ' – ' + R.nama(tr.simpul[tr.idx + 1]);
-        var rEt = (g.KK_DIRI && g.KK_DIRI.pakaiEtoll) ? g.KK_DIRI.pakaiEtoll(S, r.tol, ketTolT) : { ok: false };
-        if (rEt && rEt.ok) { tr.tol += r.tol; kabar.push('Gerbang tol: −' + rp(r.tol) + ' otomatis dari E-Toll (Sisa ' + rp(rEt.sisa) + ').'); }
-        else { var pt = bayar(S, r.tol, ketTolT); tr.tol += pt; kabar.push('Masuk tol, saldo E-Toll kurang, bayar ' + rp(pt) + ' dari kas.'); }
+        var diLuarTol = !!(g.KK_LN && g.KK_LN.negaraAktif && g.KK_LN.negaraAktif(S) !== 'id');
+        if (diLuarTol) {
+          var pTolLn = bayar(S, r.tol, ketTolT);
+          tr.tol += pTolLn;
+          kabar.push('Gerbang tol luar negeri: ' + fmtUang(S, r.tol) + ' dibayar pakai dompet mata uang negara setempat.');
+        } else {
+          var rEt = (g.KK_DIRI && g.KK_DIRI.pakaiEtoll) ? g.KK_DIRI.pakaiEtoll(S, r.tol, ketTolT) : { ok: false };
+          if (rEt && rEt.ok) { tr.tol += r.tol; kabar.push('Gerbang tol: −' + rp(r.tol) + ' otomatis dari E-Toll (Sisa ' + rp(rEt.sisa) + ').'); }
+          else { var pt = bayar(S, r.tol, ketTolT); tr.tol += pt; kabar.push('Masuk tol, saldo E-Toll kurang, bayar ' + rp(pt) + ' dari kas.'); }
+        }
       }
     }
     return kabar;
@@ -981,16 +1058,24 @@
       n = Math.max(1, Math.min(5, n)); sumNilai += n; total += bayarKursi; rinci.push({ nama: p.nama, tipe: p.tipe, nilai: Math.round(n * 10) / 10, bayar: bayarKursi, ket: ket, turun: p.turun || '' });
     });
     var tujuan = tr.ke, dari = tr.dari, bensin = tr.bensinTerpakai > 0 ? tr.bensinTerpakai : Math.max(0, tr.bensin0 - S.mobil.isi * S.mobil.tangki);
+    sinkronBatasNegara(S, tujuan, kabar);
     var biayaPerjalanan = tr.tol + tr.kapal;
+    var imAsal = (g.KK_LN && g.KK_LN.infoMataUang) ? g.KK_LN.infoMataUang(S, g.KK_LN.negaraKab(tujuan)) : null;
     if (pnp) {
       var bersihBayar = total + tip, bayarTunai = 0, bayarQris = 0;
-      rinci.forEach(function (p) {
-        if (Math.random() < 0.5 || !(g.KK_UANG && g.KK_UANG.terimaQris)) bayarTunai += p.bayar;
-        else bayarQris += p.bayar;
-      });
-      bayarTunai += tip;
-      if (bayarTunai > 0) S.uang.dompet = (S.uang.dompet || 0) + bayarTunai;
-      if (bayarQris > 0 && g.KK_UANG && g.KK_UANG.terimaQris) g.KK_UANG.terimaQris(S, bayarQris);
+      if (imAsal && imAsal.asing && g.KK_EKO && g.KK_EKO.terimaLn) {
+        var nomMasukLn = g.KK_LN.dariRupiah(S, bersihBayar, imAsal);
+        g.KK_EKO.terimaLn(S, imAsal.mata, nomMasukLn);
+        bayarTunai = bersihBayar;
+      } else {
+        rinci.forEach(function (p) {
+          if (Math.random() < 0.5 || !(g.KK_UANG && g.KK_UANG.terimaQris)) bayarTunai += p.bayar;
+          else bayarQris += p.bayar;
+        });
+        bayarTunai += tip;
+        if (bayarTunai > 0) S.uang.dompet = (S.uang.dompet || 0) + bayarTunai;
+        if (bayarQris > 0 && g.KK_UANG && g.KK_UANG.terimaQris) g.KK_UANG.terimaQris(S, bayarQris);
+      }
       var avg = sumNilai / pnp; T.rating = Math.round((T.rating * (1 - 0.12 * Math.min(1, pnp / 3)) + avg * 0.12 * Math.min(1, pnp / 3)) * 100) / 100;
       T.hariIni.trip++; T.hariIni.bersih += bersihBayar - biayaPerjalanan; T.total.trip++; T.total.bersih += bersihBayar - biayaPerjalanan;
       S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + Math.max(0, bersihBayar - biayaPerjalanan);
@@ -999,6 +1084,7 @@
     T.total.km += tr.km;
     S.hariIni.travel = (S.hariIni.travel || 0) + (pnp ? total + tip - biayaPerjalanan : -biayaPerjalanan);
     T.laporan = { dari: dari, dariNama: tr.dariNama || '', ke: tujuan, tujuanNama: tr.tujuanNama || R.nama(tujuan), km: tr.km, menit: Math.round(menitTotal), penumpang: rinci, pendapatan: total, tip: tip, tunai: bayarTunai || 0, qris: bayarQris || 0, tol: tr.tol, kapal: tr.kapal, bensinLiter: Math.round(bensin * 10) / 10, ev: !!(S.mobil && S.mobil.bbm === 'listrik'),
+      mataTujuan: imAsal && imAsal.asing ? imAsal.mata : 'IDR',
       kejadian: tr.kejadian.slice(), rating: T.rating, hari: S.hari };
     /* Sinkronkan lokasi karakter ke desa/kecamatan/kota tujuan Travel (Kalbar, Kalteng, maupun seluruh Indonesia) */
     if (S.ojek && g.KK_WILAYAH) {
@@ -1012,7 +1098,7 @@
     }
     if (S.mobil) S.mobil.kotaLokasi = tujuan;
     if (S.armadaMobil && S.armadaMobil[S.mobilAktif || 0]) S.armadaMobil[S.mobilAktif || 0].kotaLokasi = tujuan;
-    kabar.push('Tiba di ' + (tr.tujuanNama || R.nama(tujuan)) + (pnp ? '. Pendapatan ' + rp(total + tip) + ' (Tunai ' + rp(bayarTunai || 0) + ', QRIS ' + rp(bayarQris || 0) + ' cair besok).' : '.'));
+    kabar.push('Tiba di ' + (tr.tujuanNama || R.nama(tujuan)) + (pnp ? '. Pendapatan ' + (imAsal && imAsal.asing ? g.KK_LN.formatDariRp(S, total + tip, { neg: imAsal.neg }) + ' (masuk Dompet ' + imAsal.mata + ')' : (rp(total + tip) + ' (Tunai ' + rp(bayarTunai || 0) + ', QRIS ' + rp(bayarQris || 0) + ' cair besok)')) + '.' : '.'));
     T.di = tujuan; T._kelilingKota = (tujuan !== S.kota); T.status = 'tunggu'; T.trip = null; T.antri = []; T.tujuan = null; T.tujuanDetail = null; T.jalurPilihan = null; T.jemput = 0; T.berikut = 0;
     return kabar;
   }

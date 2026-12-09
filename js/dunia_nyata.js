@@ -1091,7 +1091,7 @@
     if (by !== true) return by;
     R.paspor.punya = true;
     catatSejarah(S, '🛂', 'Resmi memiliki E-Paspor Republik Indonesia (berlaku 10 tahun).');
-    return { ok: true, menit: 90, teks: '🛂 E-Paspor RI selesai dibuat (Rp650.000)! Sekarang bisa Road Trip ke Kuching Malaysia, wisata LN, & Umrah.' };
+    return { ok: true, menit: 90, teks: '🛂 E-Paspor RI selesai dibuat (Rp650.000)! Sekarang bisa Road Trip ke Kuching Malaysia, wisata luar negeri, & Umrah.' };
   }
   function tripLuarNegeri(S, id) {
     var R = siapkan(S);

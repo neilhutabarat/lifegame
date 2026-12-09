@@ -1732,13 +1732,19 @@
     });
     var seedBase = hashStr(kId) + Math.floor(((S && S.hari) || 0) / 2) * 13;
     var nmPool = gLaw === 'cewek' ? NAMA_P : NAMA_L;
+    var negKota = (g.KK_LN && g.KK_LN.negaraKab) ? g.KK_LN.negaraKab(kId) : 'id';
     var tries = 0;
-    while (out.length < 6 && tries < 28) {
-      var idx = (seedBase + tries * 7) % nmPool.length;
-      var mIdx = (seedBase + tries * 11) % MARGA_POOL.length;
-      var nmCal = rapiNama(nmPool[idx] + ' ' + MARGA_POOL[mIdx].trim(), gLaw);
+    while (out.length < 6 && tries < 36) {
+      var nmCal = '';
+      if (negKota && negKota !== 'id' && g.KK_NAMA && g.KK_NAMA.acak) {
+        nmCal = g.KK_NAMA.acak(S, { kotaId: kId, negara: negKota, gender: gLaw, hindari: Object.keys(seenNama) });
+      } else {
+        var idx = (seedBase + tries * 7) % nmPool.length;
+        var mIdx = (seedBase + tries * 11) % MARGA_POOL.length;
+        nmCal = rapiNama(nmPool[idx] + ' ' + MARGA_POOL[mIdx].trim(), gLaw);
+      }
       tries++;
-      if (seenNama[nmCal.toLowerCase()]) continue;
+      if (!nmCal || seenNama[nmCal.toLowerCase()]) continue;
       seenNama[nmCal.toLowerCase()] = 1;
       var hs = hashStr(kId + '_' + nmCal);
       var usiaCal = 19 + (hs % 9);

@@ -35,7 +35,7 @@
     { id: 'tujoh', nama: 'Sungai Tujoh (Miri) ↔ Kuala Belait', luar: ['my_miri', 'my_mri_sibuti'], luar2: ['bn_belait', 'bn_bl_kbelait'], neg: 'my', neg2: 'bn', biayaRp: 0 },
     { id: 'pandaruan', nama: 'Pandaruan (Limbang) ↔ Bangar (Temburong)', luar: ['my_limbang', 'my_lmb_limbang'], luar2: ['bn_temburong', 'bn_tb_bangar'], neg: 'my', neg2: 'bn', biayaRp: 0 },
     { id: 'bkh_sadao', nama: 'ICQS Bukit Kayu Hitam ↔ Sadao/Danok (Thailand)', luar: ['my_kedah', 'my_kdh_kubangpasu'], luar2: ['th_songkhla', 'th_skl_sadao'], neg: 'my', neg2: 'th', biayaRp: 0 },
-    { id: 'padangbesar', nama: 'ICQS Padang Besar (Perlis) ↔ Padang Besar (TH)', luar: ['my_perlis', 'my_pls_padangbesar'], luar2: ['th_songkhla', 'th_skl_sadao'], neg: 'my', neg2: 'th', biayaRp: 0 },
+    { id: 'padangbesar', nama: 'ICQS Padang Besar (Perlis) ↔ Padang Besar (Thailand)', luar: ['my_perlis', 'my_pls_padangbesar'], luar2: ['th_songkhla', 'th_skl_sadao'], neg: 'my', neg2: 'th', biayaRp: 0 },
     { id: 'wangkelian', nama: 'Wang Kelian (Perlis) ↔ Wang Prachan (Satun)', luar: ['my_perlis', 'my_pls_padangbesar'], luar2: ['th_satun', 'th_stn_khuandon'], neg: 'my', neg2: 'th', biayaRp: 0 },
     { id: 'betong', nama: 'ICQS Bukit Berapit (Perak) ↔ Betong (Yala)', luar: ['my_perak', 'my_prk_kkangsar'], luar2: ['th_yala', 'th_yla_betong'], neg: 'my', neg2: 'th', biayaRp: 0 },
     { id: 'rantaupanjang', nama: 'ICQS Rantau Panjang ↔ Su-ngai Kolok (Narathiwat)', luar: ['my_kelantan', 'my_kln_pasirmas'], luar2: ['th_narathiwat', 'th_nrw_kolok'], neg: 'my', neg2: 'th', biayaRp: 0 },
@@ -66,7 +66,90 @@
   function punyaPaspor(S) { var R = g.KK_REAL && g.KK_REAL.siapkan(S); return !!(R && R.paspor && R.paspor.punya); }
   function lokSekarang(S) { return (g.KK_OJEK && g.KK_OJEK.lokasiSekarang) ? g.KK_OJEK.lokasiSekarang(S) : null; }
   function diLN(S) { var l = S && S.ln; return !!(l && l.neg && l.neg !== 'id'); }
-  function mataAktif(S) { var l = S && S.ln; return (l && NEGARA[l.neg]) ? NEGARA[l.neg].mata : null; }
+  function mataAktif(S) { var i = infoMataUang(S); return i && i.mata !== 'IDR' ? i.mata : null; }
+  function negaraAktif(S) {
+    if (!S) return 'id';
+    if (S.travel && S.travel.aktif) {
+      var kTr = (S.travel.trip && S.travel.trip.ruas && S.travel.trip.simpul && S.travel.trip.simpul[S.travel.trip.idx]) || S.travel.di;
+      var nTr = negaraKab(kTr);
+      if (nTr && nTr !== 'id') return nTr;
+      return 'id';
+    }
+    if (S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) {
+      var nOj = negaraKab(S.ojek.lokasi.kabId);
+      if (nOj && nOj !== 'id') return nOj;
+    }
+    if (S.sg && S.sg.diSG) return 'sg';
+    if (S.ln && S.ln.neg && S.ln.neg !== 'id') return S.ln.neg;
+    if (S.kunjunganIstriLn && S.kunjunganIstriLn.negaraId && S.kunjunganIstriLn.negaraId !== 'id') return S.kunjunganIstriLn.negaraId;
+    return 'id';
+  }
+  var NAMA_NEGARA_ID = {
+    id: 'Indonesia', sg: 'Singapura', my: 'Malaysia', bn: 'Brunei Darussalam', tl: 'Timor-Leste',
+    th: 'Thailand', mm: 'Myanmar', bd: 'Bangladesh', 'in': 'India',
+    ph: 'Filipina', tw: 'Taiwan', kr: 'Korea Selatan', jp: 'Jepang', au: 'Australia',
+    ae: 'Uni Emirat Arab', tr: 'Turki', ru: 'Rusia', hu: 'Hungaria', cz: 'Ceko',
+    it: 'Italia', de: 'Jerman', es: 'Spanyol', nl: 'Belanda', za: 'Afrika Selatan',
+    fr: 'Prancis', gb: 'Inggris', ca: 'Kanada', us: 'Amerika Serikat', br: 'Brasil', co: 'Kolombia',
+    pk: 'Pakistan', ir: 'Iran', iq: 'Irak', sa: 'Arab Saudi'
+  };
+  var KURS_DEF = { IDR: 1, SGD: 12460, MYR: 3860, BND: 12460, THB: 470, MMK: 7.7, BDT: 135, INR: 192, USD: 16200 };
+  var MATA_NEGARA_KHUSUS = {
+    id: { mata: 'IDR', simbol: 'Rp', nama: 'Rupiah', des: 0 },
+    sg: { mata: 'SGD', simbol: 'S$', nama: 'Dolar Singapura', des: 2 },
+    my: { mata: 'MYR', simbol: 'RM', nama: 'Ringgit Malaysia', des: 2 },
+    bn: { mata: 'BND', simbol: 'B$', nama: 'Dolar Brunei', des: 2 },
+    tl: { mata: 'USD', simbol: '$', nama: 'Dolar AS', des: 2 },
+    th: { mata: 'THB', simbol: '฿', nama: 'Baht Thailand', des: 0 },
+    mm: { mata: 'MMK', simbol: 'K', nama: 'Kyat Myanmar', des: 0 },
+    bd: { mata: 'BDT', simbol: '৳', nama: 'Taka Bangladesh', des: 0 },
+    'in': { mata: 'INR', simbol: '₹', nama: 'Rupee India', des: 0 }
+  };
+  function kursMata(S, mata) {
+    if (!mata || mata === 'IDR') return 1;
+    if (mata === 'SGD') return (S && S.eko && S.eko.kursSgd) || KURS_DEF.SGD;
+    if (g.KK_EKO && g.KK_EKO.kursLn && S) {
+      var M_EKO = { MYR: 1, BND: 1, THB: 1, MMK: 1, BDT: 1, INR: 1, USD: 1 };
+      if (M_EKO[mata]) return g.KK_EKO.kursLn(S, mata);
+    }
+    return KURS_DEF[mata] || KURS_DEF.USD;
+  }
+  function infoMataUang(S, negOpt) {
+    var neg = negOpt || negaraAktif(S) || 'id';
+    if (neg === 'id') return { neg: 'id', mata: 'IDR', simbol: 'Rp', nama: 'Rupiah', namaNegara: 'Indonesia', kurs: 1, des: 0, asing: false };
+    var meta = MATA_NEGARA_KHUSUS[neg] || { mata: 'USD', simbol: '$', nama: 'Dolar AS (Internasional)', des: 2 };
+    var k = kursMata(S, meta.mata);
+    var e = (S && S.eko) || {};
+    var kunciMap = { SGD: 'tabunganSgd', MYR: 'tabunganMyr', BND: 'tabunganBnd', THB: 'tabunganThb', MMK: 'tabunganMmk', BDT: 'tabunganBdt', INR: 'tabunganInr', USD: 'tabunganUsd' };
+    var kunci = kunciMap[meta.mata] || 'tabunganUsd';
+    return {
+      neg: neg, mata: meta.mata, simbol: meta.simbol, nama: meta.nama,
+      namaNegara: (NEGARA[neg] && NEGARA[neg].nama) || NAMA_NEGARA_ID[neg] || 'Luar Negeri',
+      kurs: k, des: meta.des || 0, asing: true, kunci: kunci, saldo: +(e[kunci] || 0)
+    };
+  }
+  function dariRupiah(S, rpJml, info) {
+    info = info || infoMataUang(S);
+    if (!info || !info.asing) return Math.round(+rpJml || 0);
+    var v = (+rpJml || 0) / Math.max(0.1, info.kurs || 1);
+    return info.des >= 2 ? Math.round(v * 100) / 100 : Math.max(1, Math.round(v));
+  }
+  function formatNominalLokal(nomLokal, info) {
+    if (!info || !info.asing) return 'Rp' + Math.round(+nomLokal || 0).toLocaleString('id-ID');
+    var v = +nomLokal || 0;
+    var bulat = info.des >= 2 ? Math.round(v * 100) / 100 : Math.round(v);
+    var str = info.des >= 2 && (Math.abs(bulat - Math.round(bulat)) > 0.001 || Math.abs(bulat) < 100)
+      ? bulat.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      : Math.round(bulat).toLocaleString('id-ID');
+    return info.simbol + str;
+  }
+  function formatDariRp(S, rpJml, opsi) {
+    opsi = opsi || {};
+    if (opsi.rp) return 'Rp' + Math.round(+rpJml || 0).toLocaleString('id-ID');
+    var info = infoMataUang(S, opsi.neg);
+    if (!info || !info.asing) return 'Rp' + Math.round(+rpJml || 0).toLocaleString('id-ID');
+    return formatNominalLokal(dariRupiah(S, rpJml, info), info);
+  }
   function rumahDiLN(S) { var w = S.rumah && S.rumah.wilayah; return !!(w && w.kabId && /^(my|bn|tl|th|mm|bd|in)_/.test(String(w.kabId))); }
   function pindahKe(S, kab, kec) {
     if (g.KK_WILAYAH && S.ojek) { S.ojek.lokasi = g.KK_WILAYAH.titikAwal(kab, kec); if (S.diri) S.diri.posisi = 'kedai'; }
@@ -180,7 +263,9 @@
   }
 
   g.KK_LN = {
-    NEGARA: NEGARA, POS: POS, BAN_HARI: BAN_HARI, siapkan: siapkan, negaraKab: negaraKab, diLN: diLN, mataAktif: mataAktif,
+    NEGARA: NEGARA, NAMA_NEGARA_ID: NAMA_NEGARA_ID, POS: POS, BAN_HARI: BAN_HARI, siapkan: siapkan, setAksesLn: setAksesLn,
+    negaraKab: negaraKab, negaraAktif: negaraAktif, diLN: diLN, mataAktif: mataAktif, punyaPaspor: punyaPaspor,
+    infoMataUang: infoMataUang, kursMata: kursMata, dariRupiah: dariRupiah, formatNominalLokal: formatNominalLokal, formatDariRp: formatDariRp,
     daftarPos: daftarPos, posUntukKab: posUntukKab, lintas: lintas, bayarBus: bayarBus, gantiHari: gantiHari, deportasi: deportasi,
     larangOjol: larangOjol, rumahJauh: rumahJauh
   };

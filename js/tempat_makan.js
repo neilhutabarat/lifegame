@@ -129,7 +129,11 @@
 
   function tahun(S) { return (g.KK_KAL && g.KK_KAL.tgl) ? g.KK_KAL.tgl(S.hari).y : 2020; }
   function rp(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
-  function kotaRef(S) { var id = S && S.kota; return (N.kota || []).filter(function (k) { return k.id === id; })[0] || null; }
+  function kotaRef(S) {
+    var id = (S && S.travel && S.travel.aktif && S.travel.di) ? S.travel.di : (S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) || (S && S.kota);
+    return (N.kota || []).filter(function (k) { return k.id === id; })[0] || null;
+  }
+  function rpS(S, n) { return (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, n) : rp(n); }
   function harga(S, base) {
     var k = kotaRef(S), f = (k && k.makan) ? 1 + (k.makan / 15000 - 1) * 0.6 : 1;
     return Math.max(500, Math.round(base * f * inflasi(S) / 500) * 500);
@@ -212,12 +216,12 @@
       S.diri.bekal = (S.diri.bekal || []).filter(function (b) { return b.basi > S.hari * 1440 + S.menit; });
       if (S.diri.bekal.length >= 6) S.diri.bekal.shift();
       S.diri.bekal.push({ nama: x.nama, ky: x.ky, mn: x.mn, st: x.st || 0, lemak: !!x.lemak, sehat: !!x.sehat, minum: !!x.minum, basi: S.hari * 1440 + S.menit + (x.minum ? 1440 : 720) });
-      return { ok: true, teks: '🛍️ ' + x.nama + ' dibungkus (' + rp(x.harga) + '). Makan kapan saja dari menu Aksi → Bekal.' };
+      return { ok: true, teks: '🛍️ ' + x.nama + ' dibungkus (' + rpS(S, x.harga) + '). Makan kapan saja dari menu Aksi → Bekal.' };
     }
     terapkan(S, x);
     var lama = x.minum ? 6 : 15;
     t.piring = { nama: x.nama, minum: !!x.minum, sampai: S.hari * 1440 + S.menit + lama };
-    return { ok: true, teks: (x.minum ? '🥤 Menikmati ' : '🍽️ Menyantap ') + x.nama + ' (' + rp(x.harga) + ') · kenyang ' + Math.round(S.diri.kenyang) + '% · minum ' + Math.round(S.diri.minum) + '%.' };
+    return { ok: true, teks: (x.minum ? '🥤 Menikmati ' : '🍽️ Menyantap ') + x.nama + ' (' + rpS(S, x.harga) + ') · kenyang ' + Math.round(S.diri.kenyang) + '% · minum ' + Math.round(S.diri.minum) + '%.' };
   }
   function makanBekal(S, idx) {
     var b = S.diri.bekal || [], now = S.hari * 1440 + S.menit;
@@ -270,7 +274,7 @@
     S.rokok.stok[id] = (S.rokok.stok[id] || 0) + k.batang;
     if (!S.rokok.tetapId) S.rokok.tetapId = id;
     var tot = Object.keys(S.rokok.stok).reduce(function (a, b) { return a + Math.max(0, S.rokok.stok[b] || 0); }, 0);
-    return { ok: true, teks: '🚬 Beli ' + r.item.nama + ' 1 ' + k.nama.toLowerCase() + ' (' + rp(k.harga) + ', +' + k.batang + ' btg). Stok: ' + tot + ' btg.' };
+    return { ok: true, teks: '🚬 Beli ' + r.item.nama + ' 1 ' + k.nama.toLowerCase() + ' (' + rpS(S, k.harga) + ', +' + k.batang + ' btg). Stok: ' + tot + ' btg.' };
   }
 
   /* data untuk adegan */
