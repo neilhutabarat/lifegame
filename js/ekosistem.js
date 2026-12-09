@@ -747,9 +747,13 @@
     MYR: { kunci: 'tabunganMyr', simbol: 'RM', nama: 'Ringgit', kurs: 'kursMyr' },
     BND: { kunci: 'tabunganBnd', simbol: 'B$', nama: 'Dolar Brunei', kurs: 'kursSgd' },
     THB: { kunci: 'tabunganThb', simbol: '฿', nama: 'Baht Thailand', kurs: 'kursThb' },
+    MMK: { kunci: 'tabunganMmk', simbol: 'K', nama: 'Kyat Myanmar', kurs: 'kursMmk' },
+    BDT: { kunci: 'tabunganBdt', simbol: '৳', nama: 'Taka Bangladesh', kurs: 'kursBdt' },
+    INR: { kunci: 'tabunganInr', simbol: '₹', nama: 'Rupee India', kurs: 'kursInr' },
     USD: { kunci: 'tabunganUsd', simbol: '$', nama: 'Dolar AS', kurs: 'kursUsd' }
   };
-  function kursLn(S, mata) { var e = siapkan(S); return e[MATA_LN[mata].kurs] || (mata === 'MYR' ? 3860 : mata === 'THB' ? 470 : mata === 'USD' ? 14500 : 12460); }
+  var KURS_LN_DEF = { MYR: 3860, THB: 470, MMK: 7.7, BDT: 135, INR: 192, USD: 14500 };
+  function kursLn(S, mata) { var e = siapkan(S); return e[MATA_LN[mata].kurs] || KURS_LN_DEF[mata] || 12460; }
   function transaksiLn(S, mata, aksi, jml) {
     var m = MATA_LN[mata]; if (!m) return 'Mata uang tidak dikenal.';
     var e = siapkan(S), kurs = kursLn(S, mata);
@@ -888,11 +892,17 @@
     /* 1b. Kurs SGD harian: USD/SGD bergerak 1,27–1,36, rupiah per SGD mengikuti kurs USD */
     e.usdSgd = Math.round(Math.max(1.27, Math.min(1.36, (e.usdSgd || 1.3) + (Math.random() - 0.5) * 0.012)) * 1000) / 1000;
     e.kursSgd = Math.round((e.kursUsd / e.usdSgd) / 10) * 10;
-    /* 1c. Kurs MYR (±4,0–4,5/USD) & THB (±33,5–36,5/USD); BND dipatok 1:1 dengan SGD */
+    /* 1c. Kurs MYR, THB, MMK, BDT & INR; BND dipatok 1:1 dengan SGD */
     e.usdMyr = Math.round(Math.max(4.0, Math.min(4.5, (e.usdMyr || 4.2) + (Math.random() - 0.5) * 0.02)) * 1000) / 1000;
     e.kursMyr = Math.round((e.kursUsd / e.usdMyr) / 10) * 10;
     e.usdThb = Math.round(Math.max(33.5, Math.min(36.5, (e.usdThb || 34.5) + (Math.random() - 0.5) * 0.15)) * 100) / 100;
     e.kursThb = Math.round((e.kursUsd / e.usdThb) / 5) * 5;
+    e.usdMmk = Math.round(Math.max(2050, Math.min(2200, (e.usdMmk || 2100) + (Math.random() - 0.5) * 15)));
+    e.kursMmk = Math.round((e.kursUsd / e.usdMmk) * 10) / 10;
+    e.usdBdt = Math.round(Math.max(115, Math.min(125, (e.usdBdt || 119) + (Math.random() - 0.5) * 0.6)) * 10) / 10;
+    e.kursBdt = Math.round((e.kursUsd / e.usdBdt) / 5) * 5;
+    e.usdInr = Math.round(Math.max(82, Math.min(87, (e.usdInr || 84.5) + (Math.random() - 0.5) * 0.25)) * 100) / 100;
+    e.kursInr = Math.round((e.kursUsd / e.usdInr) / 5) * 5;
     /* 2. Macet / Demo acak kota (~6%/hari di kota) */
     e.macetHari = Math.random() < 0.06 ? nBaru : -1;
     /* Gym: perpanjangan otomatis bulanan via autodebit bank, kecuali dibatalkan atau saldo debit tidak mencukupi */
