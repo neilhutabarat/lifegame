@@ -454,22 +454,82 @@
   function bayar(S, jml, ket) { return bayarKasTravel(S, jml, ket, S.hari, true); }
 
   /* ---------- perhitungan kecepatan per ruas (P82: otomatis realistis sesuai kondisi jalan & cuaca tanpa gigi 1–5) ---------- */
-  function kecepatanRuas(S, r, levelGigi, pakaiVariasi, kenaHujan) {
+  function hashTeksJalan(teks) {
+    var h = 17, s = String(teks || 'jalan');
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973;
+    return h;
+  }
+  function infoTikunganRuas(r, kmPos, kId) {
+    if (!r || kmPos == null) return { tikungan: false, tajam: 0, faktor: 1, alasan: '' };
+    var pjg = Math.max(1, r.km || 10);
+    var pos = Math.max(0, Math.min(pjg, kmPos));
+    var kunci = r.jalan || ((r.a || '') + '-' + (r.b || '')) || kId || 'tol';
+    var h = hashTeksJalan(kunci);
+    var ramp = pjg >= 4 && (pos < 0.9 || (pjg - pos) < 0.9);
+    var ph = pos * 0.68 + (h % 37) * 0.37;
+    var kurva = Math.sin(ph) * 0.58 + Math.sin(pos * 1.42 + (h % 23) * 0.61) * 0.42;
+    if (kId === 'tol') {
+      if (ramp) return { tikungan: true, tajam: 0.45, faktor: 0.62, alasan: 'Akses ramp/gerbang tol — kurangi kecepatan' };
+      if (kurva > 0.46) {
+        var tTol = Math.min(1, (kurva - 0.46) / 0.54);
+        return {
+          tikungan: true,
+          tajam: tTol,
+          faktor: 0.72 - tTol * 0.20,
+          alasan: tTol > 0.55 ? 'Tikungan tajam tol — kurangi kecepatan' : 'Jalan tol berkelok — kurangi kecepatan'
+        };
+      }
+      return { tikungan: false, tajam: 0, faktor: 1, alasan: '' };
+    }
+    if (kId === 'mulus' || kId === 'bergelombang') {
+      var berkelokKhas = r.kondisi === 'bergelombang' || (r.jalan && /bukit|gunung|kelok|puncak|cikidang/i.test(r.jalan));
+      var ambang = berkelokKhas ? 0.32 : 0.48;
+      if (kurva > ambang) {
+        var tJ = Math.min(1, (kurva - ambang) / (1 - ambang));
+        return {
+          tikungan: true,
+          tajam: tJ,
+          faktor: 0.78 - tJ * 0.22,
+          alasan: tJ > 0.55 ? 'Tikungan tajam — kurangi kecepatan' : 'Jalan berkelok — kurangi kecepatan'
+        };
+      }
+    }
+    return { tikungan: false, tajam: 0, faktor: 1, alasan: '' };
+  }
+  function kecepatanRuas(S, r, levelGigi, pakaiVariasi, kenaHujan, kmRuasPos) {
     var n = 4, ket = '', m = S.mobil;
     var isHujan = kenaHujan != null ? !!kenaHujan : hujan(S);
     var vmax = R.vmaxKendaraan ? R.vmaxKendaraan(S, 'mobil') : (R.vmax[m ? m.bentuk : 'mpv'] || 170);
     var kdJ = R.infoKondisi ? R.infoKondisi(r) : { faktorV: 0.92, vMaxJalan: 100, nama: 'Aspal Mulus' };
     var kId = (r && r.kondisi) || (r && r.tol > 0 ? 'tol' : 'mulus');
     var isSuvT = !!(m && (m.bentuk === 'suv' || m.bentuk === 'pikap'));
-    var wave = pakaiVariasi ? (0.5 + 0.42 * Math.sin(S.menit / 3.5)) : 0.5;
+    var wave = pakaiVariasi ? (0.5 + 0.5 * Math.sin(S.menit / 3.5)) : 0.5;
+    var kmPos = kmRuasPos != null ? kmRuasPos : (pakaiVariasi && S.travel && S.travel.trip ? S.travel.trip.kmRuas : null);
+    var tk = pakaiVariasi ? infoTikunganRuas(r, kmPos, kId) : { tikungan: false, tajam: 0, faktor: 1, alasan: '' };
     var v, maxJ;
     if (kId === 'tol') {
-      v = 105 + 22 * wave;
-      maxJ = (kdJ.vMaxJalan || 160) * (isHujan ? 0.86 : 1);
+      var vTolLurus = vmax * 0.80;
+      if (!pakaiVariasi) {
+        /* Estimasi rata-rata gabungan jalur lurus (~78% @80% vmax) & tikungan/ramp tol */
+        v = vTolLurus * (isHujan ? 0.84 : 1) * 0.87;
+        maxJ = Math.max(kdJ.vMaxJalan || 285, Math.ceil(vTolLurus)) * (isHujan ? 0.84 : 1);
+      } else if (tk.tikungan) {
+        var batasBelok = (128 - tk.tajam * 38) * (isHujan ? 0.86 : 1);
+        v = Math.min(vTolLurus * tk.faktor, batasBelok) * (isHujan ? 0.86 : 1);
+        maxJ = batasBelok;
+        n = tk.tajam > 0.55 ? 3 : 4;
+        ket = tk.alasan;
+      } else {
+        v = vTolLurus * (isHujan ? 0.84 : (0.97 + 0.03 * wave));
+        maxJ = Math.max(kdJ.vMaxJalan || 285, Math.ceil(vTolLurus)) * (isHujan ? 0.84 : 1);
+        n = 5;
+        ket = isHujan ? 'Tol lurus (hujan — jaga jarak)' : 'Tol lurus (hingga 80% vmax)';
+      }
     } else if (kId === 'bergelombang') {
       v = (50 + 10 * wave) * (isHujan ? 0.88 : 1);
       maxJ = isHujan ? 54 : 60;
       n = 3;
+      if (tk.tikungan) { v *= tk.faktor; maxJ = Math.min(maxJ, Math.round(v + 4)); n = 2; }
     } else if (kId === 'rusak') {
       v = (35 + 10 * wave) * (isHujan ? 0.86 : 1);
       maxJ = isHujan ? 38 : 45;
@@ -486,16 +546,22 @@
       if (isSuvT) { v *= 1.18; maxJ = Math.round(maxJ * 1.2); }
       n = 1;
     } else {
-      /* Jalan aspal mulus: rata-rata 80–100 km/jam */
+      /* Jalan aspal mulus: rata-rata 80–100 km/jam, kurangi kecepatan saat berkelok */
       v = (82 + 16 * wave) * (isHujan ? 0.88 : 1);
       maxJ = (kdJ.vMaxJalan || 100) * (isHujan ? 0.88 : 1);
+      if (tk.tikungan) {
+        v *= tk.faktor;
+        maxJ = Math.min(maxJ, Math.round((88 - tk.tajam * 24) * (isHujan ? 0.88 : 1)));
+        n = 3;
+        ket = tk.alasan;
+      }
     }
     var batasJalan = Math.min(vmax, maxJ);
     if (v > batasJalan) v = batasJalan;
     if (kId === 'tanah' || kId === 'rusak' || kId === 'bergelombang') {
-      ket = kdJ.nama + (kId === 'tanah' && isHujan ? ' (lumpur licin!)' : kId === 'rusak' && isHujan ? ' (lubang berair!)' : '');
+      ket = kdJ.nama + (tk.tikungan ? ' (' + tk.alasan.toLowerCase() + ')' : (kId === 'tanah' && isHujan ? ' (lumpur licin!)' : kId === 'rusak' && isHujan ? ' (lubang berair!)' : ''));
     }
-    return { kmh: Math.max(8, Math.round(v * 10) / 10), gigi: n, ket: ket, batasJalan: batasJalan, vmax: vmax };
+    return { kmh: Math.max(8, Math.round(v * 10) / 10), gigi: n, ket: ket, batasJalan: batasJalan, vmax: vmax, tikungan: !!tk.tikungan };
   }
 
   /* ---------- rencana perjalanan (mendukung jalur alternatif pilihan pemain & tujuan spesifik kecamatan/desa seluruh provinsi terpetakan) ---------- */
@@ -769,11 +835,12 @@
   }
   function kecepatan(S) {
     var T = siapkan(S), rJalan = T.trip ? T.trip.ruas[T.trip.idx] : null;
-    var res = kecepatanRuas(S, rJalan, T.gigi || 3, true);
+    var kmPos = T.trip ? T.trip.kmRuas : null;
+    var res = kecepatanRuas(S, rJalan, T.gigi || 3, true, null, kmPos);
     var v = res.kmh, ket = res.ket;
     var mc = macet(S);
-    if (mc < 1) { v *= mc; if (!ket) ket = mc < 0.5 ? 'Macet parah masuk kota.' : 'Jalan padat masuk kota.'; }
-    return { kmh: Math.max(6, v), gigi: res.gigi, ket: ket, batasJalan: res.batasJalan };
+    if (mc < 1) { v *= mc; if (!ket || res.tikungan) ket = (mc < 0.5 ? 'Macet parah masuk kota' : 'Jalan padat masuk kota') + (res.tikungan ? ' · tikungan' : '.'); }
+    return { kmh: Math.max(6, Math.round(v * 10) / 10), gigi: res.gigi, ket: ket, batasJalan: res.batasJalan, vmax: res.vmax, tikungan: !!res.tikungan };
   }
   function setGigi(S) {
     var T = siapkan(S);
@@ -801,7 +868,8 @@
     if (g.KK_TANKI && g.KK_TANKI.ausServisBbm) g.KK_TANKI.ausServisBbm(m, km);
     tr.kmRuas += km; tr.kmSelesai += km; tr.menitGerak += dMenit; tr.gigiMenit[v.gigi] += dMenit;
     var jamFrac = dMenit / 60, r2 = Math.random();
-    var ngebutBatas = v.gigi === 5 && v.kmh > 135;
+    var isTolRuas = !!(r && (r.kondisi === 'tol' || (r.tol || 0) > 0));
+    var ngebutBatas = isTolRuas ? (v.gigi === 5 && v.kmh > Math.max(155, Math.round((v.vmax || 170) * 0.81))) : (v.gigi === 5 && v.kmh > 135);
     if (ngebutBatas && r2 < 0.008 * jamFrac) {
       var denda = bayar(S, 500000, 'Tilang kecepatan'); tambahKejadian(T, 'Kena tilang karena ngebut. Denda ' + rp(denda) + '.', denda, 15, 0.4);
       kabar.push('Kena tilang ngebut, denda ' + rp(denda) + '.');

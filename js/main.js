@@ -6754,9 +6754,13 @@
             : '';
           var prKl = Math.round(kl.perasaan == null ? (isPas ? 75 : isIpar ? 50 : 75) : kl.perasaan);
           var gelarDisp = (isPas && kl.gelar) ? ' (' + kl.gelar + ')' : '';
+          var kKerjaNama = kl.kerja && typeof kl.kerja === 'object' ? kl.kerja.nama : kl.kerja;
+          var kKerjaGaji = kl.kerja && typeof kl.kerja === 'object' ? (kl.kerja.gaji || 0) : 0;
+          var kKuliahNama = kl.kuliah && typeof kl.kuliah === 'object' ? (kl.kuliah.nama || '') : (kl.kuliah || '');
+          var kSekolahNama = kl.sekolah && typeof kl.sekolah === 'object' ? (kl.sekolah.nama || '') : (kl.sekolah || '');
           var subRingkas = isPas
-            ? ((kl.kerja ? 'Kerja: ' + kl.kerja.nama + ' (' + rupiahPendek(kl.kerja.gaji) + ')' : 'Di rumah') + (kl.kuliah ? ' · Kuliah ' + kl.kuliah.nama : ''))
-            : (isIpar ? ('Ipar · ' + (kl.aktivitas === 'kerja' ? 'Bekerja' : 'Di rumah')) : (kl.sekolah ? 'Sekolah: ' + kl.sekolah.nama : (kl.kuliah ? 'Kuliah: ' + kl.kuliah.nama : usia + ' thn')));
+            ? ((kKerjaNama ? 'Kerja: ' + kKerjaNama + (kKerjaGaji ? ' (' + rupiahPendek(kKerjaGaji) + ')' : '') : 'Di rumah') + (kKuliahNama ? ' · Kuliah ' + kKuliahNama : ''))
+            : (isIpar ? ('Ipar · ' + (kl.aktivitas === 'kerja' ? 'Bekerja' : 'Di rumah')) : (kSekolahNama ? 'Sekolah: ' + kSekolahNama : (kKuliahNama ? 'Kuliah: ' + kKuliahNama : usia + ' thn')));
           var isiLipat = '<div style="display:flex;gap:5px;align-items:center;margin-bottom:5px"><input id="in-nama-' + esc(kl.id) + '" class="input-teks" type="text" maxlength="24" style="margin:0;flex:1;padding:6px 8px" value="' + esc(kl.nama) + '"><button type="button" class="chip-tombol pilih" data-aksi="simpanNamaKel:' + kl.id + '">Nama</button></div>' +
             '<div style="display:flex;gap:5px;align-items:center;margin-bottom:6px"><input id="in-ttl-' + esc(kl.id) + '" class="input-teks" type="date" style="margin:0;flex:1;padding:6px 8px" value="' + esc(kl.tglLahir) + '"><button type="button" class="chip-tombol pilih" data-aksi="simpanTtlKel:' + kl.id + '">TTL</button></div>';
           if (isPas || isIpar || isSerumah || (kl.peran === 'adik' && kl.gender === 'cewek' && usia >= 18)) {
@@ -6847,18 +6851,6 @@
           }
           var ilegalBadge = kl.nikahIlegal ? ' <span class="ki-tag" style="background:#dc2626;color:#fff">⚠️ Ilegal (Istri ke-5+)</span>' : (kl.nikahSementara ? ' <span class="ki-tag">📝 Nikah s/d Lahir</span>' : '');
           var ldrBanner = '';
-          if (isPas || isIpar || isSerumah || (kl.peran === 'adik' && kl.gender === 'cewek' && usia >= 18)) {
-            var rwKl = kl.riwayatHb || { total: kl.pernahHb || 0, daftar: [] };
-            var dafKl = rwKl.daftar || [];
-            var totKl = Math.max(rwKl.total || 0, kl.pernahHb || 0);
-            isiLipat += '<details class="kartu-lipat" style="margin:5px 0"><summary>❤️ Riwayat HB ' + esc(kl.nama) + ': ' + totKl + '× (' + dafKl.length + ' partner)</summary>' +
-              (dafKl.length
-                ? '<div style="margin-top:4px">' + dafKl.map(function (r) {
-                    return '<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed rgba(0,0,0,.08)"><span><b>' + esc(r.nama || 'Seseorang') + '</b>' + (r.ket ? '<small style="display:block;color:#7c3aed">' + esc(r.ket) + '</small>' : '') + '</span><small style="color:#be185d;font-weight:800">' + (r.jml || 1) + '×' + (r.terakhir ? ' · ' + namaTanggal(r.terakhir) : '') + '</small></div>';
-                  }).join('') + '</div>'
-                : '<small style="display:block;margin-top:4px;color:var(--tinta-pudar)">' + (totKl > 0 ? ('Total ' + totKl + '× HB tercatat.') : 'Belum pernah HB dengan siapa pun.') + '</small>') +
-              '</details>';
-          }
           if (isPas) {
             if (kl.ldr && kl.ldr.aktif) {
               var sisaSusul = kl.ldr.menyusulSampai ? Math.max(0, kl.ldr.menyusulSampai - (S.hari || 0)) : 0;
@@ -6909,7 +6901,7 @@
             htmlImunAnak(kl) +
             '<button type="button" class="chip-tombol pilih" data-aksi="bukaHadiah:keluarga|' + kl.id + '">🎁 Hadiah</button>' +
             '<button type="button" class="chip-tombol" data-aksi="bayarKeb:' + kl.id + '|' + sumberB + '">💸 Kebutuhan 500rb</button>' +
-            (isPas && TEMAN.sedangKeluar(kl, S) && kl.keluar.alasan !== 'kerja' ? '<button type="button" class="chip-tombol pilih" data-aksi="suruhPulang:' + kl.id + '">Suruh pulang</button>' : '') +
+            (isPas && kl.keluar && TEMAN.sedangKeluar(kl, S) && kl.keluar.alasan !== 'kerja' ? '<button type="button" class="chip-tombol pilih" data-aksi="suruhPulang:' + kl.id + '">Suruh pulang</button>' : '') +
             (kl.sakit ? '<button type="button" class="chip-tombol pilih" data-app="apotek">Obati</button>' : '') +
             '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="hapusKel:' + kl.id + '">Hapus</button></div>' +
             '<details class="kartu-lipat"><summary>⚙️ Edit Profil, Pendidikan, Kerja & Lainnya</summary>' + isiLipat + '</details></li>';

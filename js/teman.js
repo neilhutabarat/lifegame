@@ -1501,6 +1501,10 @@
     var kl = (S.keluarga || []).filter(function (x) { return x.id === id; })[0];
     if (!kl) return 'Tidak ditemukan.';
     if (!sedangKeluar(kl, S)) return kl.nama + ' sudah di rumah.';
+    var mKini = (S.hari || 1) * 1440 + Math.floor(S.menit || 0);
+    if (kl.sedangSyutingSampai && mKini < kl.sedangSyutingSampai) return kl.nama + ' sedang syuting di studio.';
+    if (kl.phLuar && (kl.phLuar.sampaiHari || 0) >= (S.hari || 1)) return kl.nama + ' sedang dikontrak syuting di luar negeri (' + (kl.phLuar.negara || 'Luar Negeri') + ').';
+    if (!kl.keluar) return kl.nama + ' sedang berada di luar rumah.';
     var bahagia = hubunganKl(kl);
     var mau = kl.keluar.alasan === 'kerja' ? false : (bahagia >= 55 ? true : Math.random() < bahagia / 100);
     if (kl.keluar.alasan === 'kerja') return kl.nama + ' sedang bekerja, pulang nanti sore.';
