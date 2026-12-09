@@ -12,68 +12,87 @@
 
   var SE = 'Myanmar Tenggara & Yangon';
   var MM_TENGGARA = {
-    mm_kayin: bangun(SE, 'Kayin State (Myawaddy–Hpa-an)', [
-      ['mm_kyn_myawaddy', 'Myawaddy (Pos Mae Sot AH1)', 16.6878, 98.5085, 'perbukitan', 'Myawaddy Ward 1|Ward 4 (Friendship Bridge)|Thingannyinaung|Kawkareik|Dawna Range|Kyondoe'],
-      ['mm_kyn_hpaan', 'Hpa-an & Hlaingbwe', 16.8895, 97.6348, 'mulus', 'Hpa-an Central|Zwegabin|Kyauktan|Hlaingbwe|Paingkyon|Myingyan Kone'],
-      ['mm_kyn_kyainseikgyi', 'Kyainseikgyi & Myawaddy Selatan', 16.0640, 98.1180, 'perbukitan', 'Kyainseikgyi|Phayar Thone Zu (Three Pagodas Pass)|Kyaikdon']
+    mm_kayin: bangun(SE, 'Kayin State (Myawaddy–Hpa-an–Kawkareik)', [
+      ['mm_kyn_myawaddy', 'Myawaddy (Pos Mae Sot AH1)', 16.6878, 98.5085, 'perbukitan', 'Myawaddy Ward 1|Ward 4 (Friendship Bridge)|Thingannyinaung|Shwe Kokko|Mekane|Lay Kay Kaw'],
+      ['mm_kyn_kawkareik', 'Kawkareik & Myawaddy Dawna Highway', 16.5556, 98.2400, 'perbukitan', 'Kawkareik|Dawna Mountain Pass|Kyondoe|Tada-U|Hlaing Wa|Kyaikdon'],
+      ['mm_kyn_hpaan', 'Hpa-an & Hlaingbwe', 16.8895, 97.6348, 'mulus', 'Hpa-an Central|Zwegabin|Saddan Cave|Kyauktan|Hlaingbwe|Paingkyon|Shwegun'],
+      ['mm_kyn_hpapun', 'Hpapun & Thandaunggyi', 18.0650, 97.4450, 'gunung', 'Hpapun (Papun)|Kamamaung|Thandaunggyi|Leiktho|Bawgali'],
+      ['mm_kyn_kyainseikgyi', 'Kyainseikgyi & Payathonzu', 16.0640, 98.1180, 'perbukitan', 'Kyainseikgyi|Phayar Thone Zu (Three Pagodas Pass)|Anankwin|Kyaikdon']
     ]),
-    mm_mon: bangun(SE, 'Mon State (Mawlamyine & Thaton)', [
-      ['mm_mon_thaton', 'Thaton & Kyaikto (Golden Rock)', 16.9271, 97.3714, 'mulus', 'Thaton|Bilin|Kyaikto|Kyaiktiyo (Kinpun Camp)|Paung|Mottama'],
-      ['mm_mon_mawlamyine', 'Mawlamyine & Ye', 16.4905, 97.6283, 'kota', 'Mawlamyine|Mudon|Thanbyuzayat|Kyaikkhami|Ye|Lamine']
+    mm_mon: bangun(SE, 'Mon State (Mawlamyine–Thaton–Ye)', [
+      ['mm_mon_thaton', 'Thaton, Kyaikto & Bilin', 16.9271, 97.3714, 'mulus', 'Thaton|Bilin|Kyaikto|Kyaiktiyo (Kinpun Camp)|Paung|Mottama|Zingyeik'],
+      ['mm_mon_mawlamyine', 'Mawlamyine, Mudon & Thanbyuzayat', 16.4905, 97.6283, 'kota', 'Mawlamyine|Setse Beach|Kyaikmaraw|Mudon|Thanbyuzayat|Kyaikkhami|Chaungzon (Bilu)'],
+      ['mm_mon_ye', 'Ye & Lamine', 15.2467, 97.8556, 'pesisir', 'Ye Township|Lamine|Khawzar|Abaw|Kabya Wa Beach']
     ]),
-    mm_tanintharyi: bangun(SE, 'Tanintharyi Region (Dawei & Kawthaung)', [
-      ['mm_tni_dawei', 'Dawei, Myeik & Kawthaung', 14.0823, 98.1915, 'pesisir', 'Dawei|Launglon|Thayetchaung|Myeik|Bokpyin|Kawthaung (Ranong Border)']
+    mm_tanintharyi: bangun(SE, 'Tanintharyi Region (Dawei–Myeik–Kawthaung)', [
+      ['mm_tni_dawei', 'Dawei, Maungmagan & Yebyu', 14.0823, 98.1915, 'pesisir', 'Dawei|Maungmagan Beach|Launglon|Thayetchaung|Yebyu|Nabule'],
+      ['mm_tni_myeik', 'Myeik (Mergui) & Kepulauan Andaman', 12.4395, 98.6003, 'pesisir', 'Myeik|Kyunsu|Palaw|Tanintharyi|Macleod Island'],
+      ['mm_tni_kawthaung', 'Kawthaung & Bokpyin (Gerbang Ranong Thailand)', 9.9824, 98.5503, 'pesisir', 'Kawthaung (Victoria Point)|Bokpyin|Karathuri|Khamaukgyi|Chan Phan']
     ]),
-    mm_bago: bangun(SE, 'Bago Region', [
-      ['mm_bgo_bago', 'Bago & Waw', 17.3352, 96.4814, 'kota', 'Bago City|Shwemawdaw|Payagyi|Waw|Nyaunglebin|Kawa|Thanatpin'],
-      ['mm_bgo_pyay', 'Pyay & Taungoo', 18.8246, 95.2222, 'mulus', 'Pyay|Shwedaung|Padaung|Taungoo|Oktwin|Pyu']
+    mm_bago: bangun(SE, 'Bago Region (Bago–Taungoo–Pyay)', [
+      ['mm_bgo_bago', 'Bago, Thanatpin & Waw', 17.3352, 96.4814, 'kota', 'Bago City|Shwemawdaw|Payagyi|Waw|Kawa|Thanatpin|Intagaw'],
+      ['mm_bgo_taungoo', 'Taungoo, Nyaunglebin & Pyu', 18.9429, 96.4341, 'mulus', 'Taungoo|Oktwin|Pyu|Nyaunglebin|Kyauktaga|Penwegon'],
+      ['mm_bgo_pyay', 'Pyay, Thayawady & Nattalin', 18.8246, 95.2222, 'mulus', 'Pyay (Sri Ksetra)|Shwedaung|Padaung|Thayawady|Letpadan|Gyobingauk|Paungde']
     ]),
-    mm_yangon: bangun(SE, 'Yangon Region', [
-      ['mm_ygn_pusat', 'Yangon Kota (Kyauktada & Bahan)', 16.7745, 96.1588, 'kota', 'Sule Pagoda|Kyauktada|Pabedan|Bahan (Shwedagon)|Dagon|Tamwe|Mingala Taungnyunt'],
-      ['mm_ygn_utara', 'Mingaladon, Hlegu & Thanlyin', 16.9110, 96.1420, 'kota', 'Mingaladon (Airport)|Insein|Hlaingthaya|Hlegu (Expressway Gate)|Thanlyin|Thilawa']
+    mm_yangon: bangun(SE, 'Yangon Region (4 Distrik Kota & Pelabuhan)', [
+      ['mm_ygn_pusat', 'Yangon Kota (Kyauktada–Bahan–Sanchaung)', 16.7745, 96.1588, 'kota', 'Sule Pagoda|Kyauktada|Pabedan|Bahan (Shwedagon)|Dagon|Lanmadaw|Latha|Sanchaung'],
+      ['mm_ygn_timur', 'Thingangyun, Tamwe, Yankin & South Dagon', 16.8250, 96.2000, 'kota', 'Tamwe|Yankin|Thingangyun|Thaketa|South Okkalapa|North Dagon|East Dagon'],
+      ['mm_ygn_utara', 'Mingaladon, Insein, Hlaingthaya & Hlegu', 16.9110, 96.1420, 'kota', 'Mingaladon (Airport)|Insein|Mayangone|Hlaingthaya|Shwepyitha|Hlegu (Expressway Gate)|Taikkyi'],
+      ['mm_ygn_selatan', 'Thanlyin, Thilawa & Dala', 16.7620, 96.2490, 'pelabuhan', 'Thanlyin|Thilawa Port SEZ|Kyauktan|Dala|Twante|Khayan']
     ]),
-    mm_ayeyarwady: bangun(SE, 'Ayeyarwady Region (Pathein)', [
-      ['mm_ayy_pathein', 'Pathein, Hinthada & Ngapudaw', 16.7792, 94.7321, 'pesisir', 'Pathein|Chaungtha|Ngwesaung|Hinthada|Maubin|Nyaungdon|Bogale']
+    mm_ayeyarwady: bangun(SE, 'Ayeyarwady Region (Pathein–Pyapon–Hinthada)', [
+      ['mm_ayy_pathein', 'Pathein, Ngwesaung & Chaungtha', 16.7792, 94.7321, 'pesisir', 'Pathein|Chaungtha Beach|Ngwesaung Beach|Kangyidaunt|Thabaung|Ngapudaw'],
+      ['mm_ayy_delta', 'Hinthada, Maubin, Myaungmya & Pyapon', 17.6494, 95.4570, 'mulus', 'Hinthada|Kyangin|Maubin|Nyaungdon|Myaungmya|Wakema|Bogale|Pyapon']
     ])
   };
 
   var CT = 'Myanmar Tengah (Naypyidaw–Mandalay)';
   var MM_TENGAH = {
-    mm_naypyitaw: bangun(CT, 'Naypyidaw Union Territory', [
-      ['mm_npt_pusat', 'Zabuthiri & Dekkhinathiri', 19.7633, 96.0785, 'kota', 'Zabuthiri|Ottarathiri|Dekkhinathiri|Pyinmana|Lewe|Tatkon']
+    mm_naypyitaw: bangun(CT, 'Naypyidaw Union Territory (8 Township Lengkap)', [
+      ['mm_npt_pusat', 'Zabuthiri, Dekkhinathiri & Ottarathiri', 19.7633, 96.0785, 'kota', 'Zabuthiri|Ottarathiri|Dekkhinathiri|Pobbathiri|Zeyarthiri|Upattasanti Pagoda'],
+      ['mm_npt_luar', 'Pyinmana, Lewe & Tatkon', 19.7380, 96.2080, 'mulus', 'Pyinmana|Lewe|Tatkon|Naypyidaw Airport']
     ]),
-    mm_magway: bangun(CT, 'Magway Region (Bagan Selatan)', [
-      ['mm_mgw_magway', 'Magway, Minbu & Pakokku', 20.1496, 94.9325, 'mulus', 'Magway|Minbu|Yenangyaung|Chauk|Pakokku|Gangaw']
+    mm_magway: bangun(CT, 'Magway Region (5 Distrik: Magway–Minbu–Pakokku–Thayet–Gangaw)', [
+      ['mm_mgw_magway', 'Magway, Yenangyaung & Chauk', 20.1496, 94.9325, 'mulus', 'Magway|Myothit|Yenangyaung|Chauk|Natmauk|Taungdwingyi'],
+      ['mm_mgw_minbu', 'Minbu, Thayet & Aunglan', 20.1780, 94.8750, 'mulus', 'Minbu|Pwintbyu|Salin|Ngape|Thayet|Aunglan|Sinbaungwe'],
+      ['mm_mgw_pakokku', 'Pakokku, Yesagyo & Gangaw (Yaw)', 21.3349, 95.0844, 'mulus', 'Pakokku|Yesagyo|Myaing|Pauk|Gangaw|Tilin|Saw']
     ]),
-    mm_mandalay: bangun(CT, 'Mandalay Region', [
-      ['mm_mdy_kota', 'Mandalay City & Amarapura', 21.9588, 96.0891, 'kota', 'Chanayethazan|Aungmyaythazan (Mandalay Palace)|Mahaaungmyay|Amarapura|Sagaing Bridge'],
-      ['mm_mdy_meiktila', 'Meiktila, Bagan & Pyin Oo Lwin', 20.8778, 95.8584, 'mulus', 'Meiktila|Nyaung-U (Bagan)|Kyaukpadaung (Popa)|Pyin Oo Lwin|Kyaukse']
+    mm_mandalay: bangun(CT, 'Mandalay Region (Mandalay–Bagan–Pyin Oo Lwin–Meiktila)', [
+      ['mm_mdy_kota', 'Mandalay City, Amarapura & Patheingyi', 21.9588, 96.0891, 'kota', 'Chanayethazan|Aungmyaythazan (Mandalay Palace)|Mahaaungmyay|Chanmyathazi|Pyi Gyi Tagon|Amarapura (U Bein Bridge)|Patheingyi'],
+      ['mm_mdy_utara', 'Pyin Oo Lwin, Kyaukse & Mogok', 22.0350, 96.4568, 'perbukitan', 'Pyin Oo Lwin|Madaya|Singu|Mogok (Ruby Land)|Kyaukse|Myittha|Tada-U'],
+      ['mm_mdy_meiktila', 'Meiktila, Myingyan & Nyaung-U (Bagan)', 20.8778, 95.8584, 'mulus', 'Meiktila|Thazi|Pyawbwe|Yamethin|Myingyan|Nyaung-U (Old Bagan)|Kyaukpadaung (Mt. Popa)']
     ]),
-    mm_shan: bangun(CT, 'Shan State (Taunggyi–Tachileik)', [
-      ['mm_shn_taunggyi', 'Taunggyi, Kalaw & Inle', 20.7892, 97.0378, 'gunung', 'Taunggyi|Nyaungshwe (Danau Inle)|Kalaw|Aungban|Loilem'],
-      ['mm_shn_lashio', 'Lashio & Muse (Gerbang Tiongkok)', 22.9359, 97.7498, 'perbukitan', 'Lashio|Hsipaw|Kyaukme|Kutkai|Muse (Ruili Gate)'],
-      ['mm_shn_tachileik', 'Kengtung & Tachileik (Pos Mae Sai TH)', 20.4481, 99.8808, 'perbukitan', 'Tachileik|Wankaung|Makaho Kham|Mong Hpayak|Kengtung']
+    mm_shan: bangun(CT, 'Shan State (Selatan, Utara & Timur · Taunggyi–Lashio–Tachileik)', [
+      ['mm_shn_taunggyi', 'Taunggyi, Kalaw & Danau Inle', 20.7892, 97.0378, 'gunung', 'Taunggyi|Nyaungshwe (Danau Inle)|Kalaw|Aungban|Pindaya|Ywangan|Pinlaung'],
+      ['mm_shn_loilem', 'Loilem, Panglong & Namsang', 20.9250, 97.5650, 'gunung', 'Loilem|Panglong|Lai-Hka|Namsang|Kunhing|Langkho|Mong Nai'],
+      ['mm_shn_lashio', 'Lashio, Hsipaw, Kyaukme & Muse', 22.9359, 97.7498, 'perbukitan', 'Lashio|Hsipaw|Kyaukme|Nawnghkio|Kutkai|Muse (Ruili Gate)|Namhkam|Laukkai'],
+      ['mm_shn_kengtung', 'Kengtung, Mongla & Mong Hsat', 21.2930, 99.6080, 'gunung', 'Kengtung|Mong Yang|Mong La|Mong Hpayak|Mong Hsat|Mong Ton'],
+      ['mm_shn_tachileik', 'Tachileik (Pos Mae Sai TH & Segitiga Emas)', 20.4481, 99.8808, 'perbukitan', 'Tachileik|Wankaung|Makaho Kham|San Sai|Tarlay|Xieng Kok Crossing']
     ]),
-    mm_kayah: bangun(CT, 'Kayah State (Loikaw)', [
-      ['mm_kyh_loikaw', 'Loikaw & Demoso', 19.6742, 97.2094, 'perbukitan', 'Loikaw|Demoso|Bawlakhe|Pruso']
+    mm_kayah: bangun(CT, 'Kayah State (Loikaw–Bawlakhe)', [
+      ['mm_kyh_loikaw', 'Loikaw, Demoso & Hpruso', 19.6742, 97.2094, 'perbukitan', 'Loikaw|Demoso|Hpruso|Shadaw|Bawlakhe|Hpasawng|Mese']
     ])
   };
 
   var NW = 'Myanmar Barat & Utara (Gerbang India & Bangladesh)';
   var MM_BARAT_UTARA = {
-    mm_sagaing: bangun(NW, 'Sagaing Region (Tamu — Gerbang India)', [
-      ['mm_sgg_monywa', 'Sagaing & Monywa', 22.1086, 95.1358, 'mulus', 'Sagaing|Monywa|Chaung-U|Shwebo|Ye-U'],
-      ['mm_sgg_kalay', 'Kale (Kalaymyo) & Tamu (Pos Moreh India)', 24.2167, 94.3100, 'perbukitan', 'Kalaymyo|Gangaw Road|Tamu (Myanmar–India Friendship Gate)|Namphalong|Nanphalon|Khampat']
+    mm_sagaing: bangun(NW, 'Sagaing Region (Sagaing–Monywa–Shwebo–Kalay–Tamu)', [
+      ['mm_sgg_monywa', 'Sagaing, Monywa & Yinmabin', 22.1086, 95.1358, 'mulus', 'Sagaing|Myinmu|Monywa|Chaung-U|Budalin|Yinmabin|Salingyi|Pale'],
+      ['mm_sgg_shwebo', 'Shwebo, Katha & Homalin', 22.5692, 95.6981, 'mulus', 'Shwebo|Khin-U|Ye-U|Kanbalu|Kawlin|Katha|Indaw|Homalin|Hkamti'],
+      ['mm_sgg_kalay', 'Kale (Kalaymyo), Mawlaik & Tamu (Pos Moreh India)', 24.2167, 94.3100, 'perbukitan', 'Kalaymyo|Kalewa|Mawlaik|Mingin|Khampat|Tamu (Myanmar–India Friendship Gate)|Namphalong']
     ]),
-    mm_chin: bangun(NW, 'Chin State (Hakha & Rikhawdar)', [
-      ['mm_chn_hakha', 'Hakha, Falam & Tedim', 22.6445, 93.6108, 'gunung', 'Hakha|Falam|Rikhawdar (Zokhawthar India Gate)|Tedim|Mindat']
+    mm_chin: bangun(NW, 'Chin State (Hakha–Falam–Tedim–Mindat)', [
+      ['mm_chn_hakha', 'Hakha, Falam & Rikhawdar', 22.6445, 93.6108, 'gunung', 'Hakha|Thantlang|Falam|Rikhawdar (Zokhawthar India Gate)|Tedim|Tonzang'],
+      ['mm_chn_mindat', 'Mindat, Matupi & Paletwa', 21.3700, 93.9800, 'gunung', 'Mindat|Kanpetlet (Mt. Victoria)|Matupi|Paletwa|Sami']
     ]),
-    mm_rakhine: bangun(NW, 'Rakhine State (Sittwe & Maungdaw)', [
-      ['mm_rkh_sittwe', 'Sittwe, Kyaukphyu & Ngapali', 20.1462, 92.8984, 'pesisir', 'Sittwe|Mrauk U|Kyaukphyu|Thandwe (Ngapali Beach)|Gwa'],
-      ['mm_rkh_maungdaw', 'Maungdaw & Buthidaung (Pos Teknaf BD)', 20.8180, 92.3660, 'pesisir', 'Maungdaw (Sungai Naf)|Kanyindan|Buthidaung|Taungpyoletwea']
+    mm_rakhine: bangun(NW, 'Rakhine State (Sittwe–Mrauk U–Thandwe–Maungdaw)', [
+      ['mm_rkh_sittwe', 'Sittwe, Mrauk U & Ponnagyun', 20.1462, 92.8984, 'pesisir', 'Sittwe|Ponnagyun|Pauktaw|Mrauk U|Kyauktaw|Minbya'],
+      ['mm_rkh_selatan', 'Kyaukphyu, Taungup & Thandwe (Ngapali)', 18.4628, 94.3672, 'pesisir', 'Kyaukphyu|Ramree|Manaung|Ann|Taungup|Thandwe (Ngapali Beach)|Gwa'],
+      ['mm_rkh_maungdaw', 'Maungdaw & Buthidaung (Pos Teknaf BD)', 20.8180, 92.3660, 'pesisir', 'Maungdaw (Sungai Naf)|Kanyindan|Aleythankyaw|Buthidaung|Rathedaung|Taungpyoletwea']
     ]),
-    mm_kachin: bangun(NW, 'Kachin State (Myitkyina)', [
-      ['mm_kcn_myitkyina', 'Myitkyina & Bhamo', 25.3833, 97.4000, 'gunung', 'Myitkyina|Waingmaw|Bhamo|Putao|Mohnyin|Hpakant']
+    mm_kachin: bangun(NW, 'Kachin State (Myitkyina–Bhamo–Putao–Hpakant)', [
+      ['mm_kcn_myitkyina', 'Myitkyina, Waingmaw & Putao', 25.3833, 97.4000, 'gunung', 'Myitkyina|Myitsone|Waingmaw|Chipwi|Sumprabum|Putao|Machanbaw'],
+      ['mm_kcn_bhamo', 'Bhamo, Mohnyin & Hpakant', 24.2526, 97.2336, 'perbukitan', 'Bhamo|Shwegu|Mansi|Mohnyin|Indawgyi Lake|Mogaung|Hpakant|Tanaing']
     ])
   };
 

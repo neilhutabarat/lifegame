@@ -76,13 +76,18 @@
     { id: 'chiangkong_huayxai', nama: 'Chiang Khong ↔ Huay Xai (Bokeo Laos)', luar: ['th_chiangrai', 'th_cei_maesai'], luar2: ['la_bokeo', 'la_bok_huayxai'], neg: 'th', neg2: 'la', biayaRp: 0 },
     { id: 'shan_luangnamtha', nama: 'Tachileik (Shan Myanmar) ↔ Luang Namtha (Laos)', luar: ['mm_shan', 'mm_shn_tachileik'], luar2: ['la_luangnamtha', 'la_lnt_kota'], neg: 'mm', neg2: 'la', biayaRp: 0 },
     { id: 'veunkham_stungtreng', nama: 'Veun Kham (Laos Selatan) ↔ Trapeang Kriel (Kamboja)', luar: ['la_champasak', 'la_cps_siphandon'], luar2: ['kh_stungtreng', 'kh_stg_kota'], neg: 'la', neg2: 'kh', biayaRp: 0 },
-    { id: 'aranyaprathet_poipet', nama: 'Aranyaprathet (Thailand) ↔ Poipet (Kamboja AH1)', luar: ['th_korat', 'th_krt_mueang'], luar2: ['kh_banteaymeanchey', 'kh_bmc_poipet'], neg: 'th', neg2: 'kh', biayaRp: 0 },
+    { id: 'mukdahan_savannakhet', nama: 'Jembatan Persahabatan II Mukdahan ↔ Savannakhet (Laos AH16)', luar: ['th_mukdahan', 'th_mdh_mueang'], luar2: ['la_savannakhet', 'la_svk_kota'], neg: 'th', neg2: 'la', biayaRp: 0 },
+    { id: 'nakhonphanom_thakhek', nama: 'Jembatan Persahabatan III Nakhon Phanom ↔ Thakhek (Laos)', luar: ['th_nakhonphanom', 'th_npm_mueang'], luar2: ['la_khammouane', 'la_khm_kota'], neg: 'th', neg2: 'la', biayaRp: 0 },
+    { id: 'chongmek_pakse', nama: 'Chong Mek (Ubon Ratchathani) ↔ Vang Tao / Pakse (Laos)', luar: ['th_ubon', 'th_ubn_mueang'], luar2: ['la_champasak', 'la_cps_kota'], neg: 'th', neg2: 'la', biayaRp: 0 },
+    { id: 'aranyaprathet_poipet', nama: 'Aranyaprathet (Sa Kaeo Thailand) ↔ Poipet (Kamboja AH1)', luar: ['th_sakaeo', 'th_skw_mueang'], luar2: ['kh_banteaymeanchey', 'kh_bmc_poipet'], neg: 'th', neg2: 'kh', biayaRp: 0 },
+    { id: 'trat_kohkong', nama: 'Hat Lek (Trat Thailand) ↔ Cham Yeam (Koh Kong Kamboja)', luar: ['th_trat', 'th_trt_mueang'], luar2: ['kh_kohkong', 'kh_kkz_kota'], neg: 'th', neg2: 'kh', biayaRp: 0 },
     { id: 'bavet_mocbai', nama: 'Bavet (Kamboja) ↔ Moc Bai (Ho Chi Minh Vietnam AH1)', luar: ['kh_svayrieng', 'kh_svr_bavet'], luar2: ['vn_hcmc', 'vn_sgn_tayninh'], neg: 'kh', neg2: 'vn', biayaRp: 0 },
     { id: 'prekchak_hatien', nama: 'Prek Chak (Kampot Kamboja) ↔ Ha Tien (Vietnam)', luar: ['kh_kampot', 'kh_kmp_kota'], luar2: ['vn_kiengiang', 'vn_pqc_kota'], neg: 'kh', neg2: 'vn', biayaRp: 0 },
     { id: 'dansavanh_laobao', nama: 'Dansavanh (Savannakhet Laos) ↔ Lao Bao (Vietnam AH16)', luar: ['la_savannakhet', 'la_svk_kota'], luar2: ['vn_quangbinh', 'vn_qbh_kota'], neg: 'la', neg2: 'vn', biayaRp: 0 },
     { id: 'cautreo_laksao', nama: 'Lak Sao (Bolikhamxay Laos) ↔ Cau Treo (Vinh Vietnam)', luar: ['la_bolikhamxay', 'la_blx_kota'], luar2: ['vn_nghean', 'vn_nga_vinh'], neg: 'la', neg2: 'vn', biayaRp: 0 },
     { id: 'taytrang_dienbien', nama: 'Luang Prabang (Laos) ↔ Tay Trang (Dien Bien Phu Vietnam)', luar: ['la_luangprabang', 'la_lpb_kota'], luar2: ['vn_dienbien', 'vn_dbp_kota'], neg: 'la', neg2: 'vn', biayaRp: 0 },
-    { id: 'bitung_davao', nama: 'Pelabuhan Bitung (Sulut) ↔ Davao Sasa Wharf (RoRo Filipina)', indo: ['bitung', 'btg_madidir'], luar: ['ph_davao', 'ph_dvo_kota'], neg: 'ph', biayaRp: 1250000 }
+    { id: 'bitung_davao', nama: 'Pelabuhan Bitung (Sulut) ↔ Davao Sasa Wharf (RoRo Filipina)', indo: ['bitung', 'btg_madidir'], luar: ['ph_davao', 'ph_dvo_kota'], neg: 'ph', biayaRp: 1250000 },
+    { id: 'sandakan_zamboanga', nama: 'Pelabuhan Sandakan (Sabah) ↔ Zamboanga (Feri Laut Sulu Filipina)', luar: ['my_sandakan', 'my_sdk_sandakan'], luar2: ['ph_zamboanga', 'ph_zmb_kota'], neg: 'my', neg2: 'ph', biayaRp: 850000 }
   ];
 
   function siapkan(S) {
