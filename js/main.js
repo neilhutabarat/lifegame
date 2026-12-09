@@ -5897,11 +5897,12 @@
   function rumahJauhAny() { return (window.KK_SG && window.KK_SG.rumahJauh(S)) || (window.KK_LN && window.KK_LN.rumahJauh(S)) || (window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.kunciPulang(S)) || null; }
   function htmlLn() {
     var LN = window.KK_LN; if (!LN) return '';
-    var ln = LN.siapkan(S), h = '<h3 class="subjudul">🛂 Lintas Batas Darat · Sarawak, Sabah & Brunei</h3>';
+    var ln = LN.siapkan(S), h = '<h3 class="subjudul">🛂 Lintas Batas Darat & Feri · Malaysia, Brunei, Thailand & Timor-Leste</h3>';
     if (LN.diLN(S)) {
       var N = LN.NEGARA[ln.neg], sisa = ln.batas - (S.hari || 0), e = EKO.siapkan(S);
-      h += '<div class="kartu-hero" style="background:linear-gradient(135deg,#1e3a8a,#2563eb)"><small>' + N.bendera + ' ' + N.nama + ' · bebas visa ' + N.hari + ' hari</small><b>Sisa ' + sisa + ' hari (sampai hari ke-' + ln.batas + ')</b><small>Dompet ' + N.mata + ': ' + N.simbol + (Math.round((e[ln.neg === 'my' ? 'tabunganMyr' : 'tabunganBnd'] || 0) * 100) / 100).toLocaleString('id-ID') + '</small></div>';
-    } else h += '<p class="catatan">Wajib E-Paspor RI. Bebas visa WNI: Malaysia 30 hari · Brunei 14 hari. Lewat batas = overstay → dideportasi & dilarang masuk ' + LN.BAN_HARI + ' hari. Kendaraan pribadi tidak boleh dibawa; di sana pakai Jalan Kaki atau Bus (tarif mata uang setempat).</p>';
+      var kDom = { my: 'tabunganMyr', bn: 'tabunganBnd', th: 'tabunganThb', tl: 'tabunganUsd' }[ln.neg] || 'tabunganMyr';
+      h += '<div class="kartu-hero" style="background:linear-gradient(135deg,#1e3a8a,#2563eb)"><small>' + N.bendera + ' ' + N.nama + ' · bebas visa ' + N.hari + ' hari</small><b>Sisa ' + sisa + ' hari (sampai hari ke-' + ln.batas + ')</b><small>Dompet ' + N.mata + ': ' + N.simbol + (Math.round((e[kDom] || 0) * 100) / 100).toLocaleString('id-ID') + '</small></div>';
+    } else h += '<p class="catatan">Wajib E-Paspor RI. Bebas visa WNI: Malaysia 30 hari · Brunei 14 hari · Thailand 30 hari. Lewat batas = overstay → dideportasi & dilarang masuk ' + LN.BAN_HARI + ' hari. Di sana pakai Jalan Kaki, Travel, atau Bus (tarif mata uang setempat).</p>';
     h += '<div class="grid-2">' + LN.daftarPos(S).map(function (o) {
       var aksi = o.arah === 'masuk' ? 'Masuk ' + LN.NEGARA[o.ke].nama : o.arah === 'pulang' ? 'Pulang ke Indonesia' : 'Lintas ke ' + LN.NEGARA[o.ke].nama;
       var ban = (o.ke !== 'id' && (S.hari || 0) < ln.ban[o.ke]) ? ' · 🚫 dilarang sampai hari ke-' + ln.ban[o.ke] : '';
@@ -6068,10 +6069,13 @@
         '<div class="chip-baris" style="margin-bottom:10px"><button type="button" class="chip-tombol pilih" data-aksi="valasSgd:beli|100">🇸🇬 Beli S$100</button>' +
         '<button type="button" class="chip-tombol pilih" data-aksi="valasSgd:beli|500">🇸🇬 Beli S$500</button><button type="button" class="chip-tombol pilih" data-aksi="valasSgd:beli|2000">🇸🇬 Beli S$2.000</button>' +
         '<button type="button" class="chip-tombol" data-aksi="valasSgd:jual|100">Jual S$100</button><button type="button" class="chip-tombol" data-aksi="valasSgd:jual|500">Jual S$500</button></div>' +
-        '<div class="kartu-hero" style="background:linear-gradient(135deg,#1e3a8a,#2563eb);margin-top:10px"><small>🇲🇾 Ringgit Malaysia · 🇧🇳 Dolar Brunei (dipatok 1:1 dengan SGD) · selisih 1%</small>' +
-        '<b>RM1 = ' + rupiah(e.kursMyr || 3860) + ' · Dompet: RM' + (Math.round((e.tabunganMyr || 0) * 100) / 100).toLocaleString('id-ID') + '</b><b>B$1 = ' + rupiah(e.kursSgd) + ' · Dompet: B$' + (Math.round((e.tabunganBnd || 0) * 100) / 100).toLocaleString('id-ID') + '</b></div>' +
+        '<div class="kartu-hero" style="background:linear-gradient(135deg,#1e3a8a,#2563eb);margin-top:10px"><small>🇲🇾 Ringgit Malaysia · 🇧🇳 Dolar Brunei · 🇹🇭 Baht Thailand · selisih 1%</small>' +
+        '<b>RM1 = ' + rupiah(e.kursMyr || 3860) + ' · Dompet: RM' + (Math.round((e.tabunganMyr || 0) * 100) / 100).toLocaleString('id-ID') + '</b>' +
+        '<b>B$1 = ' + rupiah(e.kursSgd) + ' · Dompet: B$' + (Math.round((e.tabunganBnd || 0) * 100) / 100).toLocaleString('id-ID') + '</b>' +
+        '<b>฿1 = ' + rupiah(e.kursThb || 470) + ' · Dompet: ฿' + (Math.round((e.tabunganThb || 0) * 100) / 100).toLocaleString('id-ID') + '</b></div>' +
         '<div class="chip-baris" style="margin-bottom:10px"><button type="button" class="chip-tombol pilih" data-aksi="valasLn:MYR|beli|100">🇲🇾 Beli RM100</button><button type="button" class="chip-tombol pilih" data-aksi="valasLn:MYR|beli|500">🇲🇾 Beli RM500</button><button type="button" class="chip-tombol" data-aksi="valasLn:MYR|jual|100">Jual RM100</button>' +
-        '<button type="button" class="chip-tombol pilih" data-aksi="valasLn:BND|beli|100">🇧🇳 Beli B$100</button><button type="button" class="chip-tombol pilih" data-aksi="valasLn:BND|beli|500">🇧🇳 Beli B$500</button><button type="button" class="chip-tombol" data-aksi="valasLn:BND|jual|100">Jual B$100</button></div>' +
+        '<button type="button" class="chip-tombol pilih" data-aksi="valasLn:BND|beli|100">🇧🇳 Beli B$100</button><button type="button" class="chip-tombol pilih" data-aksi="valasLn:BND|beli|500">🇧🇳 Beli B$500</button><button type="button" class="chip-tombol" data-aksi="valasLn:BND|jual|100">Jual B$100</button>' +
+        '<button type="button" class="chip-tombol pilih" data-aksi="valasLn:THB|beli|1000">🇹🇭 Beli ฿1.000</button><button type="button" class="chip-tombol pilih" data-aksi="valasLn:THB|beli|5000">🇹🇭 Beli ฿5.000</button><button type="button" class="chip-tombol" data-aksi="valasLn:THB|jual|1000">Jual ฿1.000</button></div>' +
         '<h3 class="subjudul">💬 Utang-Piutang Teman (' + R.utangTeman.length + ')</h3>' +
         (R.utangTeman.length ? R.utangTeman.map(function (u, i) {
           var kel = u.arah === 'keluar', mnt = u.status === 'minta', sisa = u.tempo - S.hari;
@@ -11877,6 +11881,7 @@
     ['Sulawesi', 'Sulawesi'],
     ['Maluku', 'Maluku'],
     ['Papua', 'Papua'],
+    ['Luar Negeri', '🌍 Luar Negeri'],
     ['semua', '🌏 Semua']
   ];
   function pulauKeyTrv(k) {
@@ -11896,7 +11901,10 @@
       .replace(/^Sulawesi Tengah$/, 'Sulteng').replace(/^Sulawesi Utara$/, 'Sulut')
       .replace(/^Nusa Tenggara Barat$/, 'NTB').replace(/^Nusa Tenggara Timur$/, 'NTT')
       .replace(/^Maluku Utara$/, 'Malut').replace(/^Papua Barat Daya$/, 'PBD').replace(/^Papua Barat$/, 'Papbar')
-      .replace(/^Papua Tengah$/, 'Papteng').replace(/^Papua Pegunungan$/, 'Papeg').replace(/^Papua Selatan$/, 'Papsel');
+      .replace(/^Papua Tengah$/, 'Papteng').replace(/^Papua Pegunungan$/, 'Papeg').replace(/^Papua Selatan$/, 'Papsel')
+      .replace(/^Thailand Selatan$/, 'TH Selatan').replace(/^Thailand Tengah$/, 'TH Tengah')
+      .replace(/^Thailand Barat$/, 'TH Barat').replace(/^Thailand Utara$/, 'TH Utara')
+      .replace(/^Thailand Timur & Isan$/, 'TH Timur/Isan');
   }
   function daftarProvTrv(asalId, pulauAkt) {
     var hitung = {}, urutan = [];
@@ -11916,7 +11924,7 @@
       if (b === provA) return 1;
       return 0;
     });
-    var nmPl = pulauAkt === 'semua' ? 'Indonesia' : (pulauAkt === 'NTB_NTT' ? 'NTB/NTT' : pulauAkt);
+    var nmPl = pulauAkt === 'semua' ? 'Semua Rute' : (pulauAkt === 'NTB_NTT' ? 'NTB/NTT' : pulauAkt);
     var out = [['semua', 'Semua ' + nmPl]];
     urutan.forEach(function (pv) { out.push([pv, singkatProvTrv(pv) + ' (' + hitung[pv] + ')']); });
     return out;
