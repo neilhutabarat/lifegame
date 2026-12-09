@@ -1628,7 +1628,20 @@
     ioniq5:          { src: 'img/mobil/ioniq5.webp?v=1',          dx: 10, dy: 16.6, dw: 180, dh: 66.2, wb: 39.6, wf: 158.6, wy: 67.4, wr: 15.4, head: [176, 51, 15, 7] },
     sealion7:        { src: 'img/mobil/sealion7.webp?v=1',        dx: 8,  dy: 17.5, dw: 184, dh: 65.3, wb: 45.4, wf: 159.3, wy: 67.4, wr: 15.4, head: [178, 51, 15, 7] },
     camry:           { src: 'img/mobil/camry.webp?v=1',           dx: 8,  dy: 25.2, dw: 184, dh: 57.6, wb: 47.7, wf: 157.1, wy: 67.8, wr: 15.0, head: [178, 55, 15, 7] },
-    staria:          { src: 'img/mobil/staria.webp?v=1',          dx: 10, dy: 12.3, dw: 180, dh: 70.5, wb: 44.4, wf: 159.9, wy: 67.4, wr: 15.4, head: [176, 49, 15, 7] }
+    staria:          { src: 'img/mobil/staria.webp?v=1',          dx: 10, dy: 12.3, dw: 180, dh: 70.5, wb: 44.4, wf: 159.9, wy: 67.4, wr: 15.4, head: [176, 49, 15, 7] },
+    palisade:        { src: 'img/mobil/palisade.webp?v=1',        dx: 10, dy: 17.3, dw: 180, dh: 65.5, wb: 50.0, wf: 152.0, wy: 67.6, wr: 15.2, head: [176, 51, 15, 7] },
+    model3:          { src: 'img/mobil/model3.webp?v=1',          dx: 8,  dy: 23.2, dw: 184, dh: 59.6, wb: 43.2, wf: 160.9, wy: 66.6, wr: 16.2, head: [178, 54, 15, 7] },
+    bmw330i:         { src: 'img/mobil/bmw330i.webp?v=1',         dx: 8,  dy: 24.2, dw: 184, dh: 58.6, wb: 46.0, wf: 157.0, wy: 66.6, wr: 16.2, head: [178, 55, 15, 7] },
+    vellfire:        { src: 'img/mobil/vellfire.webp?v=1',        dx: 10, dy: 13.5, dw: 180, dh: 69.3, wb: 47.1, wf: 156.7, wy: 66.6, wr: 16.2, head: [176, 50, 15, 7] },
+    lexuslm:         { src: 'img/mobil/lexuslm.webp?v=1',         dx: 10, dy: 14.1, dw: 180, dh: 68.7, wb: 47.4, wf: 156.1, wy: 66.6, wr: 16.2, head: [176, 50, 15, 7] },
+    porsche911:      { src: 'img/mobil/porsche911.webp?v=1',      dx: 7,  dy: 27.9, dw: 186, dh: 54.9, wb: 47.4, wf: 153.8, wy: 66.6, wr: 16.2, head: [179, 56, 15, 7] },
+    mercg63:         { src: 'img/mobil/mercg63.webp?v=1',         dx: 13, dy: 9.7,  dw: 174, dh: 73.1, wb: 49.4, wf: 156.6, wy: 67.6, wr: 15.2, head: [173, 48, 15, 7] },
+    bus_damri:       { src: 'img/mobil/bus_damri.webp?v=1',       dx: 8,  dy: 25.1, dw: 184, dh: 57.7, wb: 57.7, wf: 148.0, wy: 66.6, wr: 16.2, head: [178, 55, 15, 7] },
+    bus_borneo:      { src: 'img/mobil/bus_borneo.webp?v=1',      dx: 8,  dy: 21.7, dw: 184, dh: 61.1, wb: 58.3, wf: 147.0, wy: 66.6, wr: 16.2, head: [178, 53, 15, 7] },
+    bus_pariwisata:  { src: 'img/mobil/bus_pariwisata.webp?v=1',  dx: 7,  dy: 25.8, dw: 186, dh: 57.0, wb: 56.4, wf: 147.9, wy: 66.6, wr: 16.2, head: [179, 55, 15, 7] },
+    t120ss:          { src: 'img/mobil/t120ss.webp?v=1',          dx: 13, dy: 3.3,  dw: 174, dh: 79.5, wb: 54.6, wf: 146.7, wy: 66.6, wr: 16.2, head: [173, 45, 15, 7] },
+    dfsksupercab:    { src: 'img/mobil/dfsksupercab.webp?v=1',    dx: 13, dy: 5.3,  dw: 174, dh: 77.5, wb: 52.2, wf: 163.1, wy: 66.6, wr: 16.2, head: [173, 46, 15, 7] },
+    tatasuperace:    { src: 'img/mobil/tatasuperace.webp?v=1',    dx: 13, dy: 5.8,  dw: 174, dh: 77.0, wb: 54.1, wf: 143.9, wy: 68.1, wr: 14.7, head: [173, 46, 15, 7] }
   };
   var _sprImgCache = {};
   function ambilSpriteMobilImg(id) {
