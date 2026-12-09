@@ -2,7 +2,7 @@
    Bar HB semua karakter, pacaran antar teman (khusus lawan jenis / non-LGBT), pasangan keluar rumah, dan perselingkuhan. */
 (function (g) {
   'use strict';
-  var PERAN = { teman: 'Teman', sahabat: 'Sahabat', pacar: 'Pacar', mantan: 'Mantan' };
+  var PERAN = { teman: 'Teman', sahabat: 'Sahabat', pacar: 'Pacar', mantan: 'Mantan', bo: 'Kontak BO' };
   var NAMA_L = ['Dimas', 'Rizky', 'Fajar', 'Bayu', 'Andre', 'Hendra', 'Yoga', 'Reza', 'Arif', 'Bagas', 'Galih', 'Ilham', 'Kevin', 'Naufal', 'Raka', 'Taufik', 'Bima', 'Daffa', 'Farhan', 'Aldi', 'Gilang', 'Rian', 'Wahyu', 'Satria'];
   var NAMA_P = ['Sinta', 'Dewi', 'Maya', 'Rina', 'Putri', 'Nadia', 'Lestari', 'Wulan', 'Ayu', 'Citra', 'Intan', 'Dina', 'Fitri', 'Tiara', 'Nabila', 'Vina', 'Rani', 'Gita', 'Salsa', 'Bella', 'Yulia', 'Dinda', 'Aulia', 'Kirana', 'Syifa', 'Zahra'];
   var MARGA_POOL = ['Kusuma', 'Pratama', 'Wulandari', 'Ramadhan', 'Anggraini', 'Nugroho', 'Puspitasari', 'Setiawan', 'Maharani', 'Wijaya', 'Saputra', 'Permata', 'Mahendra', 'Handayani', 'Kurniawan', 'Azzahra', 'Santoso', 'Safitri', 'Gunawan', 'Larasati', 'Hakim', ' Amelia', 'Rahmawati', 'Alfarizi'];
@@ -1688,6 +1688,137 @@
     var krj = String(x.kerja || '').toLowerCase();
     return !!(x.adalahPornstar && (krj.indexOf(neg) >= 0 || (negAlt && krj.indexOf(negAlt) >= 0) || (x.kabId && x.kabId === kj.negaraId)));
   }
+  function adalahKontakKotaKhusus(x) {
+    return !!(x && (x.isBO || x.peran === 'bo' || x.boKota));
+  }
+  function daftarBoKota(S, kotaIdOpt, hotelTier) {
+    var kId = kotaIdOpt || kotaPemainAktif(S) || 'pontianak';
+    var kInf = infoKotaWilayah(kId);
+    var kNama = (kInf && kInf.nama) || kId;
+    var gPem = (S && S.profil && S.profil.gender) || 'cowok';
+    var gLaw = gPem === 'cowok' ? 'cewek' : 'cowok';
+    var tier = Math.max(1, Math.min(5, Number(hotelTier) || 3));
+    var out = [], seenNama = {};
+    function buatTampilanKota(seedStr, gdr) {
+      var h = hashStr(seedStr);
+      var klt = KULIT_OPSI[h % KULIT_OPSI.length];
+      var rmb = gdr === 'cewek' ? RAMBUT_CWK[(h >> 3) % (RAMBUT_CWK.length - 1)] : RAMBUT_LKI[(h >> 3) % RAMBUT_LKI.length];
+      var wrm = WARNA_RAMBUT_OPSI[(h >> 5) % WARNA_RAMBUT_OPSI.length];
+      var mt = MATA_OPSI[(h >> 7) % MATA_OPSI.length];
+      var ml = MULUT_OPSI[(h >> 9) % MULUT_OPSI.length];
+      return { kulit: klt, rambut: rmb, warnaRambut: wrm, mata: mt, mulut: ml };
+    }
+    siap(S).forEach(function (t) {
+      if (!t || !adalahKontakKotaKhusus(t)) return;
+      var kT = t.boKota || t.kabId || domisiliPemain(S);
+      if (kT !== kId) return;
+      var kNm = String(t.nama || '').toLowerCase();
+      if (kNm) seenNama[kNm] = 1;
+      out.push({
+        id: t.id, npcId: t.npcId || t.id, nama: t.nama, gender: t.gender || gLaw,
+        usia: usiaTeman(S, t), kabId: kId, boKota: kId, boKotaNama: kNama,
+        tarifShort: t.tarifShort || (300000 + tier * 100000),
+        pesona: Math.min(98, 72 + tier * 4),
+        hbSkill: Math.max(60, t.hbSkill || 70),
+        pernahHb: t.pernahHb || 1,
+        sudahDiKontak: true,
+        ket: 'Kontak BO · ' + kNama + ' · Pernah HB (' + (t.pernahHb || 1) + '×)',
+        tampilan: t.tampilan || buatTampilanKota(kId + '_' + t.nama, t.gender || gLaw)
+      });
+    });
+    var seedBase = hashStr(kId) + Math.floor(((S && S.hari) || 0) / 2) * 13;
+    var nmPool = gLaw === 'cewek' ? NAMA_P : NAMA_L;
+    var tries = 0;
+    while (out.length < 6 && tries < 28) {
+      var idx = (seedBase + tries * 7) % nmPool.length;
+      var mIdx = (seedBase + tries * 11) % MARGA_POOL.length;
+      var nmCal = rapiNama(nmPool[idx] + ' ' + MARGA_POOL[mIdx].trim(), gLaw);
+      tries++;
+      if (seenNama[nmCal.toLowerCase()]) continue;
+      seenNama[nmCal.toLowerCase()] = 1;
+      var hs = hashStr(kId + '_' + nmCal);
+      var usiaCal = 19 + (hs % 9);
+      var baseT = 300000 + ((hs % 5) * 50000) + ((tier - 1) * 75000);
+      baseT = Math.round(baseT / 50000) * 50000;
+      out.push({
+        id: 'bo_' + kId + '_' + hs,
+        npcId: null,
+        nama: nmCal,
+        gender: gLaw,
+        usia: usiaCal,
+        kabId: kId,
+        boKota: kId,
+        boKotaNama: kNama,
+        tarifShort: baseT,
+        pesona: 70 + (hs % 24),
+        hbSkill: 58 + (hs % 32),
+        pernahHb: 0,
+        sudahDiKontak: false,
+        ket: 'BO Lokal ' + kNama + ' · ' + usiaCal + ' thn · Pesona ' + (70 + (hs % 24)) + '/100',
+        tampilan: buatTampilanKota(kId + '_' + nmCal, gLaw)
+      });
+    }
+    return out;
+  }
+  function simpanKontakBo(S, profil, kotaId, kotaNama, tarifShort) {
+    if (!S || !profil || !profil.nama) return null;
+    S.teman = S.teman || [];
+    var kId = kotaId || kotaPemainAktif(S) || 'pontianak';
+    var kInf = infoKotaWilayah(kId);
+    var kNm = kotaNama || (kInf && kInf.nama) || kId;
+    var pNmL = String(profil.nama || '').toLowerCase();
+    var ex = S.teman.filter(function (t) {
+      if (!t) return false;
+      if (profil.id && t.id === profil.id) return true;
+      if (profil.npcId && (t.npcId === profil.npcId || t.id === profil.npcId)) return true;
+      return String(t.nama || '').toLowerCase() === pNmL && ((t.boKota || t.kabId || kId) === kId || t.isBO);
+    })[0];
+    var thnSkrg = (g.KK_KAL && g.KK_KAL.tgl) ? g.KK_KAL.tgl(S.hari || 0).y : 2020;
+    var usia = profil.usia || 23;
+    var gLaw = profil.gender || (((S.profil && S.profil.gender) === 'cowok') ? 'cewek' : 'cowok');
+    if (!ex) {
+      ex = {
+        id: (profil.id && String(profil.id).indexOf('mc_') !== 0) ? profil.id : ('bo_' + kId + '_' + hashStr(profil.nama + kId)),
+        npcId: profil.npcId || null,
+        nama: profil.nama,
+        gender: gLaw,
+        tglLahir: (thnSkrg - usia) + '-06-15',
+        peran: 'bo',
+        isBO: true,
+        kerja: 'Kenalan BO · ' + kNm,
+        kabId: kId,
+        boKota: kId,
+        boKotaNama: kNm,
+        tarifShort: tarifShort || profil.tarifShort || 400000,
+        hubungan: Math.max(52, profil.hubungan || 58),
+        perasaan: Math.max(45, profil.perasaan || 50),
+        hb: 0,
+        hbSkill: Math.max(60, profil.hbSkill || 68),
+        pernahHb: 1,
+        terakhirHbHari: S.hari || 0,
+        tampilan: profil.tampilan ? JSON.parse(JSON.stringify(profil.tampilan)) : null,
+        dariMeet: false,
+        _wajahEditUser: true
+      };
+      S.teman.unshift(ex);
+    } else {
+      ex.isBO = true;
+      if (ex.peran !== 'pacar') ex.peran = 'bo';
+      ex.kabId = kId;
+      ex.boKota = kId;
+      ex.boKotaNama = kNm;
+      ex.kerja = 'Kenalan BO · ' + kNm;
+      ex.tarifShort = tarifShort || ex.tarifShort || profil.tarifShort || 400000;
+      ex.hubungan = Math.min(100, Math.max(52, (ex.hubungan || 50) + 6));
+      ex.perasaan = Math.min(100, Math.max(45, (ex.perasaan || 45) + 5));
+      ex.hb = 0;
+      ex.hbSkill = Math.min(100, Math.max(60, (ex.hbSkill || 65) + 2));
+      ex.pernahHb = (ex.pernahHb || 0) + 1;
+      ex.terakhirHbHari = S.hari || 0;
+      if (!ex.tampilan && profil.tampilan) ex.tampilan = JSON.parse(JSON.stringify(profil.tampilan));
+    }
+    return ex;
+  }
   function infoJarakTeman(S, x) {
     var kj = sedangDiLuarNegeri(S);
     if (kj && x) {
@@ -1708,6 +1839,12 @@
       return { samaKota: true, kotaPem: kotaPem, kotaNpc: kotaNpc, opsi: [] };
     }
     var iPem = infoKotaWilayah(kotaPem), iNpc = infoKotaWilayah(kotaNpc);
+    if (adalahKontakKotaKhusus(x)) {
+      return {
+        samaKota: false, khususKotaBo: true, bedaPulau: iPem.pulau !== iNpc.pulau, bedaProv: true, km: jarakKm(iNpc, iPem),
+        kotaPem: kotaPem, namaPem: iPem.nama, kotaNpc: kotaNpc, namaNpc: x.boKotaNama || iNpc.nama, opsi: []
+      };
+    }
     var bedaPulau = iPem.pulau !== iNpc.pulau;
     var bedaProv = !!(iPem.prov && iNpc.prov && iPem.prov !== iNpc.prov);
     var km = jarakKm(iNpc, iPem);
@@ -1780,6 +1917,9 @@
       return x.nama + ' menolak undanganmu ("Maaf, kita belum terlalu dekat..."). Butuh hubungan minimal 30% (atau Bar HB 100%).';
     }
     var jrk = infoJarakTeman(S, x);
+    if (!jrk.samaKota && jrk.khususKotaBo) {
+      return '📍 ' + x.nama + ' (Kontak BO) khusus berdomisili di ' + jrk.namaNpc + ' dan tidak bisa diundang ke luar kota. Temui dia saat kamu berada di ' + jrk.namaNpc + '!';
+    }
     if (!jrk.samaKota) {
       var pilModa = (opsi && opsi.moda) || (jrk.opsi[0] && jrk.opsi[0].moda);
       var modObj = jrk.opsi.filter(function (o) { return o.moda === pilModa; })[0] || jrk.opsi[0];
@@ -2135,6 +2275,9 @@
       return '✈️ Kamu sedang berada di ' + (kjAk.kota ? kjAk.kota + ', ' : '') + kjAk.negaraNama + '. Teman di Indonesia tidak bisa ikut ketemu langsung di luar negeri!';
     }
     var jrk = infoJarakTeman(S, x);
+    if (!jrk.samaKota && jrk.khususKotaBo) {
+      return '📍 ' + x.nama + ' (Kontak BO) hanya bisa dijumpai saat kamu berada di ' + jrk.namaNpc + '!';
+    }
     if (!jrk.samaKota) {
       return '📍 ' + x.nama + ' berada di ' + jrk.namaNpc + ', sedangkan kamu di ' + jrk.namaPem + '. Undang dulu via Travel/Pesawat/Kapal!';
     }
@@ -2166,6 +2309,9 @@
     if (S && S.tamuRumah && S.tamuRumah.id === x.id && S.tamuRumah.hari === S.hari && S.diri && S.diri.posisi === 'kos') return { ok: true };
     if (x.ketemuLangsung && x.ketemuLangsung.hari === S.hari && x.ketemuLangsung.kota === kotaPem) return { ok: true };
     var jrk = infoJarakTeman(S, x);
+    if (!jrk.samaKota && jrk.khususKotaBo) {
+      return { ok: false, khususKotaBo: true, alasan: '📍 ' + x.nama + ' (Kontak BO ' + jrk.namaNpc + ') hanya bisa dijumpai saat kamu berkunjung ke ' + jrk.namaNpc + '!' };
+    }
     if (jrk.samaKota) {
       return { ok: false, samaKota: true, alasan: '📍 Kamu dan ' + x.nama + ' belum bertemu langsung di depan muka. Klik 🤝 Ketemu Langsung atau 🏠 Undang ke Rumah dulu (tidak bisa teleport ciuman/foreplay/HB jarak jauh)!' };
     }
@@ -2211,6 +2357,9 @@
       return '✈️ Kamu sedang berada di ' + (kjKm.kota ? kjKm.kota + ', ' : '') + kjKm.negaraNama + ' menemani ' + (kjKm.pasNama || 'istri') + '. Pulang ke Indonesia dulu sebelum mengunjungi rumah teman di Indonesia!';
     }
     var jrk = infoJarakTeman(S, x);
+    if (!jrk.samaKota && jrk.khususKotaBo) {
+      return '📍 ' + x.nama + ' (Kontak BO ' + jrk.namaNpc + ') hanya dapat ditemui langsung saat kamu sedang di ' + jrk.namaNpc + '.';
+    }
     var semuaPasSahK = (g.KK_DIRI && g.KK_DIRI.daftarPasangan) ? g.KK_DIRI.daftarPasangan(S) : [];
     var ps = null;
     if (ajakIstri) {
@@ -2358,7 +2507,7 @@
     if (usiaTeman(S, x) < 18) return x.nama + ' masih di bawah 18 tahun.';
     var citra = (g.KK_DIRI && g.KK_DIRI.suamiPornstarCitra) ? g.KK_DIRI.suamiPornstarCitra(S) : 0;
     var batasHub = citra > 0 ? Math.max(20, MIN_HB - Math.round(citra * 0.45)) : MIN_HB;
-    if ((x.hb || 0) < 100 && x.hubungan <= batasHub) return 'Hubungan dengan ' + x.nama + ' baru ' + Math.round(x.hubungan) + '%. Butuh di atas ' + batasHub + '% (atau Bar HB 100%).';
+    if (!x.isBO && (x.hb || 0) < 100 && x.hubungan <= batasHub) return 'Hubungan dengan ' + x.nama + ' baru ' + Math.round(x.hubungan) + '%. Butuh di atas ' + batasHub + '% (atau Bar HB 100%).';
     return x;
   }
 
@@ -2366,7 +2515,7 @@
     daftarMeet: daftarMeet, segarkanMeet: segarkanMeet, sapaMeet: sapaMeet, tambahDariMeet: tambahDariMeet,
     tambah: tambah, tembak: tembak, infoPdkt: infoPdkt, tambahPdkt: tambahPdkt, punyaPacar: punyaPacar, ubahPeran: ubahPeran, ubahNama: ubahNama, ubahTtl: ubahTtl, hapus: hapus, interaksi: interaksi, tambahMantan: tambahMantan,
     isiKarakterBawaan: isiKarakterBawaan, lepasPacarNpc: lepasPacarNpc, validasiPasanganNpc: validasiPasanganNpc, gantiHari: gantiHari,
-    undangKeRumah: undangKeRumah, pulangkanTamu: pulangkanTamu, ajakKetemu: ajakKetemu, cekKunjunganTeman: cekKunjunganTeman, kunjungiRumahTeman: kunjungiRumahTeman, ajukanTukarPasangan: ajukanTukarPasangan, infoJarakTeman: infoJarakTeman, kotaAsalTeman: kotaAsalTeman, bisaKetemuFisik: bisaKetemuFisik, sedangDiLuarNegeri: sedangDiLuarNegeri, temanDiNegaraLuar: temanDiNegaraLuar, toggleBiayaiKos: toggleBiayaiKos,
+    undangKeRumah: undangKeRumah, pulangkanTamu: pulangkanTamu, ajakKetemu: ajakKetemu, cekKunjunganTeman: cekKunjunganTeman, kunjungiRumahTeman: kunjungiRumahTeman, ajukanTukarPasangan: ajukanTukarPasangan, infoJarakTeman: infoJarakTeman, kotaAsalTeman: kotaAsalTeman, bisaKetemuFisik: bisaKetemuFisik, sedangDiLuarNegeri: sedangDiLuarNegeri, temanDiNegaraLuar: temanDiNegaraLuar, adalahKontakKotaKhusus: adalahKontakKotaKhusus, daftarBoKota: daftarBoKota, simpanKontakBo: simpanKontakBo, toggleBiayaiKos: toggleBiayaiKos,
     beriUcapanUltah: beriUcapanUltah, jengukTemanSakit: jengukTemanSakit, hadiriNikahTeman: hadiriNikahTeman,
     terapkanPascaHbTeman: terapkanPascaHbTeman, cekHadiahDariDekat: cekHadiahDariDekat, cekMintaJajan: cekMintaJajan, terimaHadiahMasuk: terimaHadiahMasuk, cekBantuanSahabat: cekBantuanSahabat,
     catatRiwayatHbNpc: catatRiwayatHbNpc, catatSesiHbPartner: catatSesiHbPartner, sinkronPartnerKeluarga: sinkronPartnerKeluarga,

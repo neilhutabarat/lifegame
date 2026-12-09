@@ -4700,6 +4700,9 @@
       if (OF_TM && OF_TM.cariPornstar && OF_TM.cariPornstar(x.npcId || x.id)) return true;
       return /pornstar|artis internasional|bintang dewasa/i.test(String(x.kerja || ''));
     }
+    function isBoKontak(x) {
+      return !!(x && !x.isKeluarga && (x.isBO || x.peran === 'bo' || x.boKota));
+    }
     function jtKontak(x) {
       if (!isPornstarKontak(x)) return null;
       if (x.kelObj && x.isIstriPornstar && DIRI && DIRI.siapkanJamTerbangPornstar) return DIRI.siapkanJamTerbangPornstar(x.kelObj, S);
@@ -4714,6 +4717,7 @@
     var jmlCwk2 = daftar.filter(function (x) { return x.gender === 'cowok'; }).length;
     var jmlPac = daftar.filter(function (x) { return !!x.pacarId || x.peran === 'pacar' || x.isPasangan; }).length;
     var daftarPsKontak = daftar.filter(isPornstarKontak);
+    var daftarBoKontak = daftar.filter(isBoKontak);
     var psKatalogSisa = (OF_TM && OF_TM.DAFTAR_PORNSTAR) ? OF_TM.DAFTAR_PORNSTAR.filter(function (ps) {
       return !daftarPsKontak.some(function (x) { return x.id === ps.id || x.npcId === ps.id || String(x.nama || '').toLowerCase() === String(ps.nama || '').toLowerCase(); });
     }) : [];
@@ -4794,6 +4798,8 @@
             var htmlJrk = '';
             if (perj) {
               htmlJrk = '<div class="isbat" style="margin:6px 0"><b>⏳ ' + esc(x.nama) + ' Sedang dalam Perjalanan Menemuimu</b><br><small>Dari <b>' + esc(perj.dariNama) + '</b> naik ' + esc(perj.modaLabel) + ' (' + (perj.penanggung === 'pemain' ? 'kamu yang bayari ' : 'pakai uang sendiri ') + rupiahPendek(perj.biaya) + ') · Tiba dalam <b>' + Math.max(1, perj.tibaHari - S.hari) + ' hari lagi</b>.</small></div>';
+            } else if (!jrkT.samaKota && jrkT.khususKotaBo) {
+              htmlJrk = '<div class="isbat peringatan" style="margin:6px 0"><b>💋 Kontak BO Khusus Kota ' + esc(jrkT.namaNpc) + '</b><br><small>' + esc(x.nama) + ' hanya berada di <b>' + esc(jrkT.namaNpc) + '</b> (kamu sekarang di ' + esc(jrkT.namaPem) + '). Dia tidak bisa dipanggil keluar kota — temui &amp; booking hanya saat berada di <b>' + esc(jrkT.namaNpc) + '</b>.</small></div>';
             } else if (!jrkT.samaKota && !sedangBertamu) {
               htmlJrk = '<div class="kartu-item" style="margin:6px 0;padding:10px"><b>📍 Domisili Berbeda: ' + esc(jrkT.namaNpc) + ' → ' + esc(jrkT.namaPem) + ' (~' + jrkT.km + ' km)</b>' +
                 '<small style="display:block;margin:3px 0 6px">' + (jrkT.bedaPulau ? '🌊 Beda pulau — perlu persiapan & perjalanan pesawat (1 hr) atau kapal laut (3 hr jika ada jadwal minggu ini).' : '🛣️ Beda kota/provinsi — perlu persiapan & perjalanan 1–2 hari (darat/pesawat).') + '</small>' +
@@ -4969,6 +4975,7 @@
     var smpList = (KP_T && KP_T.daftarSimpanan) ? KP_T.daftarSimpanan(S) : (S.kapalExpress && S.kapalExpress.simpanan ? [S.kapalExpress.simpanan] : []);
     var tabTemanList = [
       ['semua', 'Semua (' + daftar.length + ')'],
+      ['bo', '💋 Kontak BO (' + daftarBoKontak.length + ')'],
       ['pornstar', '🌟 Pornstar (' + daftarPsKontak.length + (psKatalogSisa.length ? '+' + psKatalogSisa.length : '') + ')'],
       ['keluarga', '👪 Keluarga (' + kelKontak.length + ')'],
       ['cewek', 'Cewek (' + jmlCwk + ')'],
@@ -5047,15 +5054,18 @@
     }
     function renderKartuKontak(x) {
       var usia = KAL.usia(S.hari, x.tglLahir), hub = Math.round(x.hubungan || 0);
-      var stTag = x.isKeluarga ? x.kerja : (x.peran === 'pacar' ? '❤️ Pacarmu' : (x.menikah || x.menikahDenganId) ? '💍 Menikah' : x.pacarId ? (x.livingTogetherNpc ? '🏠 Serumah' : '💑 Pacaran') : TEMAN.PERAN[x.peran]); /* P307: status kartu sama dengan detail */
-      var clsTag = (x.peran === 'pacar' || x.isPasangan) ? 'promo' : (hub >= 70 || x.isKeluarga) ? 'milik' : '';
+      var isBoX = isBoKontak(x);
+      var jrkBoX = (isBoX && TEMAN.infoJarakTeman) ? TEMAN.infoJarakTeman(S, x) : null;
+      var stTag = x.isKeluarga ? x.kerja : (x.peran === 'pacar' ? '❤️ Pacarmu' : isBoX ? ('💋 BO · ' + (x.boKotaNama || (jrkBoX && jrkBoX.namaNpc) || 'Kota')) : (x.menikah || x.menikahDenganId) ? '💍 Menikah' : x.pacarId ? (x.livingTogetherNpc ? '🏠 Serumah' : '💑 Pacaran') : (TEMAN.PERAN[x.peran] || 'Teman')); /* P307: status kartu sama dengan detail */
+      var clsTag = (x.peran === 'pacar' || x.isPasangan) ? 'promo' : isBoX ? (jrkBoX && jrkBoX.samaKota ? 'milik' : '') : (hub >= 70 || x.isKeluarga) ? 'milik' : '';
       var dipilihTm = !x.isKeluarga && app.tmKelola && (app.tmPilih || []).indexOf(x.id) >= 0;
       var aksiCard = (app.tmKelola && !x.isKeluarga) ? 'tmPilih:' + x.id : 'bukaTeman:' + x.id;
       var jtK = jtKontak(x);
       return '<button type="button" class="kartu-item kartu-teman" data-aksi="' + aksiCard + '"' + (dipilihTm ? ' style="outline:3px solid #dc2626"' : '') + '>' +
         (app.tmKelola && !x.isKeluarga ? '<small style="font-weight:800;color:' + (dipilihTm ? '#dc2626' : '#64748b') + '">' + (dipilihTm ? '☑ Dipilih' : '☐ Pilih') + '</small>' : '') +
-        '<div class="kt-head">' + fotoWajah(x.gender === 'cowok' ? 'char-pemain' : 'char-istri', 34, 'rgba(31,138,128,.4)', x.nama, x.gender, usia, x.peran, x.tampilan) +
+        '<div class="kt-head">' + fotoWajah(x.gender === 'cowok' ? 'char-pemain' : 'char-istri', 34, isBoX ? 'rgba(219,39,119,.45)' : 'rgba(31,138,128,.4)', x.nama, x.gender, usia, x.peran, x.tampilan) +
         '<div class="kt-info"><b>' + esc(x.nama) + '</b><small>' + usia + ' thn · ' + esc(x.kerja || (x.gender === 'cowok' ? 'Cowok' : 'Cewek')) + '</small></div></div>' +
+        (isBoX ? '<div style="font-size:10px;font-weight:800;color:' + (jrkBoX && jrkBoX.samaKota ? '#15803d' : '#be123c') + ';margin-top:2px">' + (jrkBoX && jrkBoX.samaKota ? '✅ Bisa ditemui di kota ini' : ('🔒 Hanya di ' + esc(x.boKotaNama || (jrkBoX && jrkBoX.namaNpc) || 'kotanya'))) + (x.tarifShort ? (' · ' + rupiahPendek(x.tarifShort) + '/ST') : '') + '</div>' : '') +
         (jtK ? '<div style="font-size:10px;font-weight:800;color:#fde68a;margin-top:2px">' + jtK.info.ikon + ' ' + esc(jtK.info.gelar) + ' · ⏱️ ' + esc(jtK.teks) + '</div>' : '') +
         '<div><div class="ki-top" style="margin-top:2px"><span class="ki-tag ' + clsTag + '">' + esc(stTag) + '</span><span style="font-size:10.5px;font-weight:800;color:var(--kontainer-tua)">' + hub + '%</span></div>' +
         '<div class="meteran" style="height:5px;margin-top:4px"><i style="width:' + Math.max(0, Math.min(100, hub)) + '%"></i></div></div></button>';
@@ -5067,6 +5077,17 @@
         '<div class="kt-info"><b>' + esc(ps.nama) + '</b><small>' + esc(ps.negara) + ' · ' + ps.usia + ' thn</small></div></div>' +
         '<div style="font-size:10px;font-weight:800;color:#fde68a;margin-top:2px">' + jtK.info.ikon + ' ' + esc(jtK.info.gelar) + ' · ⏱️ ' + esc(jtK.teks) + '</div>' +
         (showAddTag ? '<div class="ki-top" style="margin-top:2px"><span class="ki-tag promo">+ Buka &amp; Simpan</span><span style="font-size:10px;font-weight:800">HB Skill 100</span></div>' : '') + '</button>';
+    }
+    if (flt === 'bo') {
+      return html + catStrip('tmFilter', tabTemanList, flt) +
+        '<div class="kartu-hero" style="background:linear-gradient(135deg,#831843,#db2777);margin-bottom:8px">' +
+          '<small>💋 Kenalan BO &amp; Kencan Per Kota (' + daftarBoKontak.length + ' kontak)</small>' +
+          '<b>Kontak BO Khusus Tiap Kota</b>' +
+          '<small>Setiap cewek yang kamu booking / HB di kota tertentu otomatis masuk ke sini dan hanya bisa ditemui langsung saat kamu berada di kotanya.</small>' +
+        '</div>' +
+        (daftarBoKontak.length
+          ? '<div class="grid-kontak">' + daftarBoKontak.map(renderKartuKontak).join('') + '</div>'
+          : '<div class="kartu-item" style="text-align:center;padding:16px"><b>Belum Ada Kontak BO</b><small>Saat Travel / menginap di Hotel atau booking di kota tertentu, cewek yang kamu HB otomatis tersimpan ke Kontak BO kota tersebut.</small></div>');
     }
     if (flt === 'pornstar') {
       var perHalTmPs = 24, totHalTmPs = Math.max(1, Math.ceil(psKatalogSisa.length / perHalTmPs));
@@ -9203,6 +9224,51 @@
       }
       else { toast(rin || 'Gagal menginap.', 2600); return; }
     }
+    else if (nama === 'bukaHotelBo') {
+      return bukaHotelBo(nilai || 'hotel3');
+    }
+    else if (nama === 'hotelBoPaket') {
+      app._hotelBoPaket = nilai || 'short';
+      return bukaHotelBo(app._hotelBoId || 'hotel3');
+    }
+    else if (nama === 'hotelBoKondom') {
+      app._hotelBoKondom = nilai === '1' || !app._hotelBoKondom;
+      return bukaHotelBo(app._hotelBoId || 'hotel3');
+    }
+    else if (nama === 'hotelBoDiamToggle') {
+      app._hotelBoDiam = !app._hotelBoDiam;
+      return bukaHotelBo(app._hotelBoId || 'hotel3');
+    }
+    else if (nama === 'bookingHotelBo') {
+      if (sedangAnimasi()) { toast('Selesaikan aktivitas saat ini dulu.', 2000); return; }
+      var cewekPil = (app._hotelBoList || []).filter(function (c) { return c && c.id === nilai; })[0];
+      if (!cewekPil) { toast('Pilihan cewek tidak ditemukan.', 2000); return; }
+      var hId = app._hotelBoId || 'hotel3', pIdBo = app._hotelBoPaket || 'short', kdmBo = !!app._hotelBoKondom, diamBo = !!app._hotelBoDiam;
+      var resBo = DIRI.bookingHotelBo ? DIRI.bookingHotelBo(S, hId, cewekPil, pIdBo, kdmBo, diamBo) : 'Fitur hotel BO belum siap.';
+      if (!resBo || !resBo.ok) { toast(String(resBo || 'Gagal booking.'), 3400); return bukaHotelBo(hId); }
+      tutupLembar(); if (R) tutupRacik();
+      if (SUARA) SUARA.bunyi('hb');
+      var totBoMen = Math.max(45, Math.min(480, resBo.menit || 45));
+      S.hbRun = {
+        total: totBoMen, sisa: totBoMen,
+        isLong: pIdBo !== 'short', malam: false, bangun: 0,
+        teks: resBo.teks, varian: 'hotel', gaya: 'romantis',
+        nama: cewekPil.nama, nama2: '',
+        gB: cewekPil.gender || 'cewek', gC: cewekPil.gender || 'cewek',
+        mult: totBoMen >= 300 ? 6 : 3,
+        partnerId: (resBo.cewek && resBo.cewek.id) || cewekPil.id,
+        partnerUsia: cewekPil.usia || 23,
+        partnerTp: cewekPil.tampilan || null,
+        temanId: (resBo.cewek && resBo.cewek.id) || null,
+        boKotaId: resBo.kotaId, boKotaNama: resBo.kotaNama, boTarifShort: cewekPil.tarifShort || 400000,
+        penuhMalamHotel: !!resBo.penuhMalam,
+        sumber: 'hotel_bo', pakaiKondom: !!kdmBo,
+        penetrasiDetik: 0, foreplayDetik: 0, jedaDetik: 0, jumlahJeda: 0, jmlVariasi: pIdBo === 'short' ? 1 : (pIdBo === 'long' ? 3 : 4)
+      };
+      if (!S.kec || S.kec <= 0) S.kec = 1;
+      simpan(); perbaruiAksi(); perbaruiHUD(true);
+      return;
+    }
     else if (nama === 'kirimPesanKel') {
       var pkpk = nilai.split('|'), rkpk = DIRI.kirimPesanKeluarga(S, pkpk[0], pkpk[1]);
       hasilAksi(rkpk && rkpk.ok ? true : rkpk, rkpk && rkpk.ok ? rkpk.teks : '');
@@ -10162,6 +10228,7 @@
     });
     (S.teman || []).forEach(function (tm) {
       if (kjLnHb && !(TEMAN && TEMAN.temanDiNegaraLuar && TEMAN.temanDiNegaraLuar(S, tm))) return;
+      if (TEMAN && TEMAN.adalahKontakKotaKhusus && TEMAN.adalahKontakKotaKhusus(tm) && TEMAN.kotaAsalTeman && TEMAN.kotaAsalTeman(S, tm) !== kotaAktifSekarang()) return;
       if (KAL.usia(S.hari, tm.tglLahir) < 18) return;
       if (tm.gender === pg && !bolehCowokU) return;
       if (seenNama[String(tm.nama || '').toLowerCase()]) return;
@@ -10629,9 +10696,10 @@
       toast(H.teks, 4800);
       return;
     }
-    if (!H.metime && !H.mesra && (H.onlyfansCam || H.sgPh || H.isPornhubCam) && DIRI && DIRI.catatLivePenetrasiPemain) {
+    if (!H.metime && !H.mesra && !H.soloOf && !H.istriDanPriaSaja && DIRI && DIRI.catatLivePenetrasiPemain) {
       var refItem = H.videoRef || H.rwSgRef || H.phRecRef || null;
-      var pLive = H.soloOf ? 0 : Math.max(0, Math.round(H.penetrasiDetik || 0));
+      var pLive = Math.max(0, Math.round(H.penetrasiDetik || 0));
+      if (pLive <= 0) pLive = Math.max(60, Math.round((H.total || 45) * 60 * 0.8));
       var fLive = Math.max(0, Math.round(H.foreplayDetik || 0));
       var jLive = Math.max(0, Math.round(H.jedaDetik || 0));
       var tLive = Math.max(pLive + fLive + jLive, Math.round((H.total || 45) * 60));
@@ -10650,6 +10718,15 @@
           }
         });
       }
+    }
+    if (!H.metime && !H.mesra && !H.soloOf && !H.istriDanPriaSaja && TEMAN && TEMAN.simpanKontakBo && (H.sumber === 'hotel_bo' || H.sumber === 'michat' || H.sumber === 'psk')) {
+      var kBoFin = H.boKotaId || kotaAktifSekarang();
+      var kNmFin = H.boKotaNama || ((RUTE && RUTE.nama) ? RUTE.nama(kBoFin) : kBoFin);
+      TEMAN.simpanKontakBo(S, { id: H.partnerId, nama: H.nama, gender: H.gB, usia: H.partnerUsia || 23, tampilan: H.partnerTp || null }, kBoFin, kNmFin, H.boTarifShort || 400000);
+    }
+    if (H.penuhMalamHotel && S.diri) {
+      S.diri.hariTidurTerakhir = S.hari;
+      S.diri.waktuBangunTerakhir = (S.hari || 0) * 1440 + Math.floor(S.menit || 0);
     }
     if (H.rewardUang > 0) {
       S.uang = S.uang || { kecil: 0, besar: 0, dompet: 0 };
@@ -11319,10 +11396,64 @@
         '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-ojek="tempatPesan:' + x.id + ':0">' + (x.minum ? '🥤 Minum' : '🍽️ Makan') + '</button><button type="button" class="chip-tombol" data-ojek="tempatPesan:' + x.id + ':1">🛍️ Bungkus</button></div></div>';
     }).join('') + '</div>');
   }
+  function bukaHotelBo(hotelId) {
+    var hotels = DIRI.PENGINAPAN_LUAR || [];
+    var hObj = hotels.filter(function (p) { return p.id === hotelId; })[0] || hotels[2] || hotels[0];
+    var hTier = Math.max(1, hotels.indexOf(hObj) + 1);
+    app._hotelBoId = hObj.id;
+    var paketId = app._hotelBoPaket || 'short';
+    var pakets = DIRI.PAKET_BO_HOTEL || [
+      { id: 'short', nama: 'Short Time (45 Menit)', pendek: 'Short Time 45m', menit: 45, faktor: 1 },
+      { id: 'long', nama: 'Long Time (2 Jam)', pendek: 'Long Time 2j', menit: 120, faktor: 2.2 },
+      { id: 'extra_long', nama: 'Extra Long Time (3 Jam)', pendek: 'Extra Long 3j', menit: 180, faktor: 3.1 },
+      { id: 'full_inap', nama: 'Full Selama Menginap (7–8 Jam)', pendek: 'Full 7–8j', menit: 450, faktor: 4.8 }
+    ];
+    var pktAkt = pakets.filter(function (pk) { return pk.id === paketId; })[0] || pakets[0];
+    var kAktId = kotaAktifSekarang();
+    var kAktNama = (RUTE && RUTE.nama) ? RUTE.nama(kAktId) : kAktId;
+    var listBo = TEMAN && TEMAN.daftarBoKota ? TEMAN.daftarBoKota(S, kAktId, hTier) : [];
+    app._hotelBoList = listBo;
+    var kdmStok = (S.kesehatan && S.kesehatan.kondom) || 0;
+    var pakaiKdm = !!app._hotelBoKondom && kdmStok > 0;
+    var pasBo = DIRI && DIRI.pasanganAktif ? DIRI.pasanganAktif(S) : null;
+    var butuhIzinBo = !!(pasBo && (!pasBo.ldr || !pasBo.ldr.aktif) && !(S.kunjunganIstriLn && S.kunjunganIstriLn.pasId !== pasBo.id));
+    var sudahIzBo = !butuhIzinBo || !!(DIRI.cekIzinSesiAktif && DIRI.cekIzinSesiAktif(S, pasBo, 'orang_lain', 'BO Hotel'));
+    var izinHtmlBo = '';
+    if (butuhIzinBo && !sudahIzBo) {
+      izinHtmlBo = '<div class="isbat peringatan" style="margin:6px 0"><b>💬 Perlu Izin ' + esc(pasBo.nama) + ' atau Mode Diam-Diam</b>' +
+        '<div class="chip-baris" style="margin-top:5px">' +
+        '<button type="button" class="chip-tombol pilih" data-aksi="izinHbGrup:' + pasBo.id + '|orang_lain|Kencan Hotel|1">💬 Izin ke ' + esc(pasBo.nama) + ' (1× Klik)</button>' +
+        '<button type="button" class="chip-tombol' + (app._hotelBoDiam ? ' aktif-on' : '') + '" data-aksi="hotelBoDiamToggle:1">' + (app._hotelBoDiam ? '✓ Mode Diam-Diam Hotel' : '🤫 Diam-Diam di Hotel') + '</button>' +
+        '</div></div>';
+    }
+    bukaLembar('hotelBo', kepala('🔥 ' + esc(hObj.nama) + ' · Kencan BO', '📍 Khusus di ' + esc(kAktNama) + ' · Kamar ' + rupiah(hObj.harga)) +
+      izinHtmlBo +
+      '<div style="margin:6px 0"><small style="font-weight:800;color:var(--tinta-pudar)">⏱️ Pilih Durasi &amp; Tarif Layanan:</small>' +
+      '<div class="cat-strip" style="margin-top:4px">' + pakets.map(function (pk) {
+        return '<button type="button" class="' + (pk.id === pktAkt.id ? 'pilih' : '') + '" data-aksi="hotelBoPaket:' + pk.id + '">' + esc(pk.nama) + '</button>';
+      }).join('') + '</div></div>' +
+      '<div class="chip-baris" style="margin:6px 0">' +
+        '<button type="button" class="chip-tombol' + (!pakaiKdm ? ' aktif-on' : '') + '" data-aksi="hotelBoKondom:0">' + (!pakaiKdm ? '✓ ' : '') + 'Tanpa Kondom</button>' +
+        (kdmStok > 0 ? '<button type="button" class="chip-tombol' + (pakaiKdm ? ' aktif-on' : '') + '" data-aksi="hotelBoKondom:1">' + (pakaiKdm ? '✓ ' : '') + 'Pakai Kondom (' + kdmStok + ')</button>' : '<small style="align-self:center;color:var(--tinta-pudar)">Stok kondom 0</small>') +
+      '</div>' +
+      '<small style="display:block;margin:4px 0 8px;color:var(--tinta-pudar)">💋 Paket: <b>' + esc(pktAkt.nama) + '</b> — Cewek yang kamu pilih hanya tersedia di <b>' + esc(kAktNama) + '</b> &amp; otomatis masuk ke <b>Kontak BO</b>.</small>' +
+      '<div class="grid-2">' + listBo.map(function (c) {
+        var trfCw = Math.round(((c.tarifShort || 400000) * pktAkt.faktor) / 10000) * 10000;
+        var totRp = (hObj.harga || 0) + trfCw;
+        return '<div class="kartu-item"><div style="display:flex;align-items:center;gap:8px">' +
+          fotoWajah('char-istri', 40, 'rgba(219,39,119,.45)', c.nama, c.gender, c.usia, 'teman', c.tampilan) +
+          '<div style="min-width:0;flex:1"><div class="ki-top"><span class="ki-tag ' + (c.sudahDiKontak ? 'milik' : 'promo') + '">' + (c.sudahDiKontak ? '💋 Kontak BO' : '📍 ' + esc(kAktNama)) + '</span><span class="ki-tag">✨ ' + c.pesona + '</span></div>' +
+          '<b>' + esc(c.nama) + ' (' + c.usia + ' thn)</b><small>' + esc(c.ket) + '</small>' +
+          '<div class="ki-harga">Total ' + rupiah(totRp) + '<small style="display:block;font-weight:600;color:var(--tinta-pudar)">Cewek ' + rupiahPendek(trfCw) + ' + Kamar ' + rupiahPendek(hObj.harga || 0) + '</small></div></div></div>' +
+          '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="bookingHotelBo:' + esc(c.id) + '">🔥 Booking &amp; HB</button></div></div>';
+      }).join('') + '</div>');
+  }
   function renderPenginapanLuarHTML() {
+    var kInfP = kotaAktifSekarang();
+    var kNmP = (RUTE && RUTE.nama) ? RUTE.nama(kInfP) : kInfP;
     return '<div class="chip-baris" style="margin-bottom:8px"><button type="button" class="chip-tombol pilih" data-diri="tidurJalan:2">😴 Tidur Pinggir Jalan 2 Jam (Gratis · +28⚡)</button></div>' +
       '<div class="grid-2">' + (DIRI.PENGINAPAN_LUAR || []).map(function (p) {
-        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + p.jam + ' jam</span></div><b>' + esc(p.nama) + '</b><small>' + esc(p.ket) + '</small><div class="ki-harga">' + rupiah(p.harga) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="inapLuar:' + p.id + '">Menginap</button></div></div>';
+        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + p.jam + ' jam</span><span class="ki-tag promo">💋 BO ' + esc(kNmP) + '</span></div><b>' + esc(p.nama) + '</b><small>' + esc(p.ket) + '</small><div class="ki-harga">' + rupiah(p.harga) + '</div></div><div class="ki-aksi" style="display:flex;flex-direction:column;gap:4px"><button type="button" class="chip-tombol pilih" data-aksi="inapLuar:' + p.id + '">😴 Menginap</button><button type="button" class="chip-tombol" style="background:#be185d;color:#fff;border-color:#9d174d" data-aksi="bukaHotelBo:' + p.id + '">🔥 + HB BO</button></div></div>';
       }).join('') + '</div>';
   }
   function aksiOjek(nama) {
@@ -12724,6 +12855,7 @@
     app._diriView = 'riwHb|' + tabR;
     var rw = (DIRI && DIRI.siapkanRiwayatHb) ? DIRI.siapkanRiwayatHb(S) : { total: 0, daftar: [], michatTotal: 0, michatDaftar: [] };
     var list = tabR === 'michat' ? (rw.michatDaftar || []) : (rw.daftar || []);
+    var jtRwH = (DIRI && DIRI.siapkanJamTerbangPemain) ? DIRI.siapkanJamTerbangPemain(S) : null;
     bukaLembar('diri',
       kepala('📜 Riwayat HB & Jasa MiChat', 'HB: ' + (rw.total || 0) + '× · Jual Jasa MiChat: ' + (rw.michatTotal || 0) + '×') +
       '<div class="opsi-chip" style="margin-bottom:10px">' +
@@ -12732,7 +12864,9 @@
       '</div>' +
       '<div class="kartu-hero" style="background:' + (tabR === 'michat' ? 'linear-gradient(135deg,#047857,#10b981)' : 'linear-gradient(135deg,#be185d,#e11d48)') + ';margin-bottom:10px">' +
         '<small>Ketuk nama karakter untuk membuka profilnya</small>' +
-        '<b>' + (tabR === 'michat' ? ('💚 Total Jual Jasa: ' + (rw.michatTotal || 0) + ' kali (' + list.length + ' Klien)') : ('❤️ Total HB: ' + (rw.total || 0) + ' kali (' + list.length + ' Partner)')) + '</b></div>' +
+        '<b>' + (tabR === 'michat' ? ('💚 Total Jual Jasa: ' + (rw.michatTotal || 0) + ' kali (' + list.length + ' Klien)') : ('❤️ Total HB: ' + (rw.total || 0) + ' kali (' + list.length + ' Partner)')) + '</b>' +
+        (jtRwH ? '<small style="display:block;margin-top:3px;color:#fef08a;font-weight:800">' + jtRwH.info.ikon + ' ' + esc(jtRwH.info.gelar) + ' · ⏱️ Jam Terbang HB Kamu: ' + esc(jtRwH.teks) + '</small>' : '') +
+      '</div>' +
       (list.length
         ? list.map(function (p) {
             var badge = tabR === 'michat'
@@ -15013,9 +15147,9 @@
         Hhb.sisa -= dMenit;
         if (!Hhb._jtInit) {
           Hhb._jtInit = true;
-          var hasFpHb = !!(Hhb.isLong || Hhb.onlyfansCam || Hhb.sgPh);
-          Hhb.foreplayBatas = hasFpHb ? Math.max(4, Math.min(28, (Hhb.total || 45) * 0.22)) : 0;
-          Hhb._jedaQueue = hasFpHb ? [0.46, 0.74] : [];
+          var hasFpHb = !!(Hhb.onlyfansCam || Hhb.sgPh);
+          Hhb.foreplayBatas = hasFpHb ? Math.max(2, Math.min(7, (Hhb.total || 45) * 0.06)) : 0;
+          Hhb._jedaQueue = (Hhb.isLong && !Hhb.soloOf) ? [0.46, 0.74] : [];
           if ((Hhb.jmlVariasi || 2) >= 4) Hhb._jedaQueue.push(0.88);
         }
         var totM = Math.max(1, Hhb.total || 45);

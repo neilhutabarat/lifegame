@@ -5749,6 +5749,75 @@
     if (x.harga >= 350000) { S.diri.kenyang = Math.min(100, S.diri.kenyang + 35); S.diri.minum = Math.min(100, S.diri.minum + 35); }
     return { ok: true, menit: Math.round(jamNatural * 60), jam: jamNatural, lewatHari: cekT.lewatHari, teks: 'Menginap di ' + x.nama + ' (' + rp(x.harga) + ', tidur ' + String(jamNatural).replace('.', ',') + ' jam). Stamina ' + Math.round(S.diri.stamina) + '%, kesehatan ' + Math.round(S.diri.kesehatan) + '%!' };
   }
+  var PAKET_BO_HOTEL = [
+    { id: 'short', nama: 'Short Time (45 Menit)', pendek: 'Short Time', menit: 45, durLabel: '45 menit', faktor: 1, staminaGain: 12, sehatGain: 0, penuhMalam: false, ket: 'Sesi singkat 45 menit (langsung penetrasi & puas)' },
+    { id: 'long', nama: 'Long Time (2 Jam)', pendek: 'Long Time', menit: 120, durLabel: '2 jam', faktor: 2.2, staminaGain: 25, sehatGain: 2, penuhMalam: false, ket: 'Kencan hangat 2 jam dengan foreplay & ganti gaya' },
+    { id: 'extra_long', nama: 'Extra Long Time (3 Jam)', pendek: 'Extra Long Time', menit: 180, durLabel: '3 jam', faktor: 3.1, staminaGain: 35, sehatGain: 4, penuhMalam: false, ket: 'Ekstra puas 3 jam dengan beberapa ronde variasi' },
+    { id: 'full_inap', nama: 'Full Selama Menginap (7–8 Jam)', pendek: 'Full Menginap', menit: 450, durLabel: '7 jam 30 menit', faktor: 4.8, staminaGain: 100, sehatGain: 12, penuhMalam: true, ket: 'Ditemani penuh selama menginap semalaman (7–8 jam) sampai pagi' }
+  ];
+  function bookingHotelBo(S, hotelId, cewekObj, paketId, pakaiKondom, modeDiam) {
+    if (!S || !S.diri) return 'Data karakter tidak ditemukan.';
+    if (g.KK_KAPAL && g.KK_KAPAL.sedangBertugas && g.KK_KAPAL.sedangBertugas(S)) return '⚓ Kamu sedang bertugas di kapal — tidak bisa check-in hotel sekarang.';
+    if (S.diri.cederaIntimSampai != null && S.hari <= S.diri.cederaIntimSampai) return '⚠️ Kondisi tubuh masih dalam pemulihan medis pasca aborsi.';
+    var hotel = PENGINAPAN_LUAR.filter(function (p) { return p.id === hotelId; })[0] || PENGINAPAN_LUAR[2] || PENGINAPAN_LUAR[0];
+    var paket = PAKET_BO_HOTEL.filter(function (pk) { return pk.id === paketId; })[0] || PAKET_BO_HOTEL[0];
+    if (!cewekObj || !cewekObj.nama) return 'Pilih cewek/partner BO terlebih dahulu.';
+    if (pakaiKondom) {
+      var stokK = (S.kesehatan && S.kesehatan.kondom) || 0;
+      if (stokK <= 0) return 'Stok kondom habis! Beli kondom di Apotek dulu atau pilih Tanpa Kondom.';
+    }
+    var pasSah = (!modeDiam) ? pasanganAktif(S) : null;
+    if (pasSah && (!pasSah.ldr || !pasSah.ldr.aktif) && !(S.kunjunganIstriLn && S.kunjunganIstriLn.pasId !== pasSah.id)) {
+      var izSesi = cekIzinSesiAktif(S, pasSah, 'orang_lain', cewekObj.nama);
+      if (!izSesi) {
+        return '💬 Minta izin 1× dulu ke ' + pasSah.nama + ' (atau aktifkan Mode Diam-Diam di Hotel) sebelum check-in BO bersama ' + cewekObj.nama + '!';
+      }
+      pakaiIzinSesi(pasSah);
+    }
+    var baseTarif = Math.max(250000, Math.round(Number(cewekObj.tarifShort) || 400000));
+    var tarifCewek = Math.round((baseTarif * paket.faktor) / 10000) * 10000;
+    var hargaKamar = hotel ? (hotel.harga || 0) : 0;
+    var totalBiaya = hargaKamar + tarifCewek;
+    var ketBayar = hotel.nama + ' + ' + paket.pendek + ' (' + cewekObj.nama + ')';
+    var byrOk = g.KK_UANG && g.KK_UANG.bayarPilihan
+      ? (g.KK_UANG.bayarPilihan(S, totalBiaya, ketBayar, S._metodeBayar || 'dompet') === true ||
+         g.KK_UANG.bayarPilihan(S, totalBiaya, ketBayar, 'bank') === true ||
+         g.KK_UANG.bayarPilihan(S, totalBiaya, ketBayar, 'ewallet') === true)
+      : false;
+    if (!byrOk) return 'Dana tidak cukup untuk ' + hotel.nama + ' + ' + paket.pendek + ' bersama ' + cewekObj.nama + ' (' + rp(totalBiaya) + ').';
+    S.hariIni = S.hariIni || {};
+    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + totalBiaya;
+    if (pakaiKondom && S.kesehatan) S.kesehatan.kondom = Math.max(0, (S.kesehatan.kondom || 0) - 1);
+    var kotaId = cewekObj.boKota || cewekObj.kabId || kabDi(S) || S.kota || 'pontianak';
+    var kotaNama = cewekObj.boKotaNama || ((g.KK_RUTE && g.KK_RUTE.nama) ? g.KK_RUTE.nama(kotaId) : kotaId);
+    var boTeman = (g.KK_TEMAN && g.KK_TEMAN.simpanKontakBo)
+      ? g.KK_TEMAN.simpanKontakBo(S, cewekObj, kotaId, kotaNama, baseTarif)
+      : cewekObj;
+    var maxStBo = g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100;
+    if (paket.penuhMalam) {
+      S.diri.stamina = Math.min(maxStBo, Math.max(S.diri.stamina || 0, hotel.stamina || 100));
+      S.diri.kesehatan = Math.min(100, (S.diri.kesehatan == null ? 100 : S.diri.kesehatan) + (hotel.sehat || 10));
+      if (hotel.kebal) S.diri.kebalSampai = Math.max(S.diri.kebalSampai || -1, (S.hari || 0) + hotel.kebal);
+      if (hargaKamar >= 350000) { S.diri.kenyang = Math.min(100, (S.diri.kenyang || 60) + 30); S.diri.minum = Math.min(100, (S.diri.minum || 60) + 30); }
+    } else {
+      S.diri.stamina = Math.min(maxStBo, Math.max(30, (S.diri.stamina || 60) + Math.round((paket.staminaGain || 10) * 0.4)));
+    }
+    return {
+      ok: true,
+      menit: paket.menit,
+      paket: paket,
+      hotel: hotel,
+      cewek: boTeman || cewekObj,
+      tarifCewek: tarifCewek,
+      hargaKamar: hargaKamar,
+      totalBiaya: totalBiaya,
+      kotaId: kotaId,
+      kotaNama: kotaNama,
+      penuhMalam: !!paket.penuhMalam,
+      pakaiKondom: !!pakaiKondom,
+      teks: '🏨🔥 Check-in ' + hotel.nama + ' (' + kotaNama + ') bersama ' + cewekObj.nama + ' · Paket ' + paket.nama + ' (' + rp(totalBiaya) + ') selesai! Masuk ke Kontak BO khusus ' + kotaNama + '.'
+    };
+  }
   /* ---------- BPJS Kesehatan (Kelas 1, 2, 3 asli) & Masuk Rumah Sakit ---------- */
   var BPJS_KELAS = {
     0: { kelas: 0, nama: 'Umum (Tanpa BPJS)', iuran: 0, diskon: 0, ket: 'Bayar 100% tarif rumah sakit umum' },
@@ -7445,21 +7514,43 @@
         }
       });
     }
+    /* Backfill jam terbang HB dari riwayatHb pemain yang sudah lewat (agar profilku tidak tampil 0 jam!) */
+    if (!S._hbBackfillPastDone && S.riwayatHb) {
+      S._hbBackfillPastDone = true;
+      var sumDaftar = 0;
+      (S.riwayatHb.daftar || []).forEach(function (rd) { if (rd) sumDaftar += Math.max(1, rd.jumlah || 1); });
+      var totRwHb = Math.max(S.riwayatHb.total || 0, sumDaftar);
+      var sudahTerhitung = (rp.videoCount || 0) + (rp.liveHbCount || 0);
+      var sisaPast = Math.max(0, totRwHb - sudahTerhitung);
+      for (var ip = 0; ip < sisaPast; ip++) {
+        var penPastP = hitungPenetrasiSesi(55, 2, true, (S.namaPemain || 'pem') + '_rw_' + ip);
+        S.pornstarDetikHB += penPastP.penetrasiDetik;
+        rp.penetrasiDetik = (rp.penetrasiDetik || 0) + penPastP.penetrasiDetik;
+        rp.foreplayDetik = (rp.foreplayDetik || 0) + penPastP.foreplayDetik;
+        rp.jedaDetik = (rp.jedaDetik || 0) + penPastP.jedaDetik;
+        rp.totalVideoDetik = (rp.totalVideoDetik || 0) + penPastP.totalDetik;
+        rp.liveHbCount = (rp.liveHbCount || 0) + 1;
+      }
+    }
+    var liveSec = (S.hbRun && !S.hbRun.metime && !S.hbRun.mesra && !S.hbRun.soloOf && !S.hbRun.istriDanPriaSaja)
+      ? Math.max(0, Math.floor(Number(S.hbRun.penetrasiDetik) || 0))
+      : 0;
+    var totDetikTampil = S.pornstarDetikHB + liveSec;
     var aktif = !!((of && (of.aktif || (of.video && of.video.length) || (of.riwayatPhSg && of.riwayatPhSg.length))) ||
-      (ph && ((ph.arsip && ph.arsip.length) || (ph.upload && ph.upload.length))) || S.pornstarDetikHB > 0);
+      (ph && ((ph.arsip && ph.arsip.length) || (ph.upload && ph.upload.length))) || totDetikTampil > 0);
     return {
       aktif: aktif,
-      totalDetik: S.pornstarDetikHB,
-      info: gelarJamTerbang(S.pornstarDetikHB),
-      teks: formatJamTerbang(S.pornstarDetikHB, false),
-      singkat: formatJamTerbang(S.pornstarDetikHB, true),
+      totalDetik: totDetikTampil,
+      info: gelarJamTerbang(totDetikTampil),
+      teks: formatJamTerbang(totDetikTampil, false),
+      singkat: formatJamTerbang(totDetikTampil, true),
       rincian: rp
     };
   }
 
   function catatLivePenetrasiPemain(S, ukurObj, itemRef) {
     if (!S || !ukurObj) return 0;
-    var jt = siapkanJamTerbangPemain(S);
+    siapkanJamTerbangPemain(S);
     var pBaru = Math.max(0, Math.floor(Number(ukurObj.penetrasiDetik) || 0));
     var fBaru = Math.max(0, Math.floor(Number(ukurObj.foreplayDetik) || 0));
     var jBaru = Math.max(0, Math.floor(Number(ukurObj.jedaDetik) || 0));
@@ -7492,9 +7583,9 @@
       itemRef.jumlahJeda = ukurObj.jumlahJeda || 0;
       itemRef.penetrasiHms = formatHmsDetik(pBaru);
       itemRef.penetrasiTeks = formatJamTerbang(pBaru, true);
-    } else if (jt.aktif) {
+    } else if (pBaru > 0) {
       S.pornstarDetikHB += pBaru;
-      rp.videoCount = (rp.videoCount || 0) + 1;
+      rp.liveHbCount = (rp.liveHbCount || 0) + 1;
       rp.penetrasiDetik = (rp.penetrasiDetik || 0) + pBaru;
       rp.foreplayDetik = (rp.foreplayDetik || 0) + fBaru;
       rp.jedaDetik = (rp.jedaDetik || 0) + jBaru;
@@ -8140,7 +8231,7 @@
     infoKehamilan: infoKehamilan, ALASAN_IZIN_PEMAIN: ALASAN_IZIN_PEMAIN, cekIzinSesiAktif: cekIzinSesiAktif, pakaiIzinSesi: pakaiIzinSesi, bukaPertanyaanIzinHb: bukaPertanyaanIzinHb, putuskanIzinHb: putuskanIzinHb, mintaIzinHbGrup: mintaIzinHbGrup, KARIR_USUL_ISTRI: KARIR_USUL_ISTRI, ajukanUsulKerjaIstri: ajukanUsulKerjaIstri, responUsulKerjaIstri: responUsulKerjaIstri, putusKontrakKerjaIstri: putusKontrakKerjaIstri, responGodaanSerumah: responGodaanSerumah, TUJUAN_JALAN_ISTRI: TUJUAN_JALAN_ISTRI, jalanBarengIstri: jalanBarengIstri,
     PH_DUNIA_ISTRI: PH_DUNIA_ISTRI, isIstriPornstar: isIstriPornstar, siapkanKeuanganIstri: siapkanKeuanganIstri, suamiPornstarCitra: suamiPornstarCitra, siapkanRankingPornstar: siapkanRankingPornstar, siapkanKatalogVideoIstri: siapkanKatalogVideoIstri, formatMenitDurasi: formatMenitDurasi, hitungJadwalSyutingRealistis: hitungJadwalSyutingRealistis, catatSyutingPornstarIstri: catatSyutingPornstarIstri, mulaiSaksikanSyutingStudio: mulaiSaksikanSyutingStudio, gelarJamTerbang: gelarJamTerbang, formatJamTerbang: formatJamTerbang, formatHmsDetik: formatHmsDetik, hitungPenetrasiSesi: hitungPenetrasiSesi, siapkanJamTerbangPornstar: siapkanJamTerbangPornstar, siapkanJamTerbangPemain: siapkanJamTerbangPemain, catatLivePenetrasiPemain: catatLivePenetrasiPemain, responPamitSyutingIstri: responPamitSyutingIstri, lanjutKarirPornstarPascaLahir: lanjutKarirPornstarPascaLahir, tawarkanPhLuarIstri: tawarkanPhLuarIstri, responTawaranPhIstri: responTawaranPhIstri, kunjungiIstriPhLuar: kunjungiIstriPhLuar, pulangDariPhLuar: pulangDariPhLuar,
     kunjungiAnakTerpisah: kunjungiAnakTerpisah, bayarNafkahAnak: bayarNafkahAnak, jalankanHukumanPenjara: jalankanHukumanPenjara,
-    bayarNafkah: bayarNafkah, sisaHariNafkah: sisaHariNafkah, bayarCicilanHadiah: bayarCicilanHadiah, bayarKebutuhanKeluarga: bayarKebutuhanKeluarga, JALAN_KELUARGA: JALAN_KELUARGA, jalanKeluarga: jalanKeluarga, KATALOG_HADIAH: KATALOG_HADIAH, belikanHadiah: belikanHadiah, pinjamPasangan: pinjamPasangan, bayarUtangPasangan: bayarUtangPasangan, mintaBantuanPasangan: mintaBantuanPasangan, aturAktivitasKeluarga: aturAktivitasKeluarga, PENGINAPAN_LUAR: PENGINAPAN_LUAR, menginapLuar: menginapLuar,
+    bayarNafkah: bayarNafkah, sisaHariNafkah: sisaHariNafkah, bayarCicilanHadiah: bayarCicilanHadiah, bayarKebutuhanKeluarga: bayarKebutuhanKeluarga, JALAN_KELUARGA: JALAN_KELUARGA, jalanKeluarga: jalanKeluarga, KATALOG_HADIAH: KATALOG_HADIAH, belikanHadiah: belikanHadiah, pinjamPasangan: pinjamPasangan, bayarUtangPasangan: bayarUtangPasangan, mintaBantuanPasangan: mintaBantuanPasangan, aturAktivitasKeluarga: aturAktivitasKeluarga, PENGINAPAN_LUAR: PENGINAPAN_LUAR, menginapLuar: menginapLuar, PAKET_BO_HOTEL: PAKET_BO_HOTEL, bookingHotelBo: bookingHotelBo,
     tambahKeluarga: tambahKeluarga, ubahTtlKeluarga: ubahTtlKeluarga, aturJajan: aturJajan, ENERGI: ENERGI, minumEnergi: minumEnergi, meTime: meTime, HIBURAN: HIBURAN, hiburanJalan: hiburanJalan, PAKET_NIKAH: PAKET_NIKAH, ajukanMaharNikah: ajukanMaharNikah, nikahiTeman: nikahiTeman, DAFTAR_AKSI_PENGANTIN: DAFTAR_AKSI_PENGANTIN, aksiPekanPengantin: aksiPekanPengantin, PAKET_DEKOR_ULTAH: PAKET_DEKOR_ULTAH, rayakanUltahSendiri: rayakanUltahSendiri, KATALOG_KEBUTUHAN_RUMAH: KATALOG_KEBUTUHAN_RUMAH, siapkanKebutuhanRumah: siapkanKebutuhanRumah, beliKebutuhanRumah: beliKebutuhanRumah, cuciBajuSendiri: cuciBajuSendiri, laundryKiloan: laundryKiloan, punyaJasHujan: punyaJasHujan, beliJasHujan: beliJasHujan, siapkanEtoll: siapkanEtoll, topupEtoll: topupEtoll, pakaiEtoll: pakaiEtoll, siapkanKasbonPinjol: siapkanKasbonPinjol, siapkanRentalPs: siapkanRentalPs, ambilKasbonWarung: ambilKasbonWarung, bayarKasbonWarung: bayarKasbonWarung, ambilPinjol: ambilPinjol, bayarPinjol: bayarPinjol, pastikanDosisSakit: pastikanDosisSakit, faktorPromo: faktorPromo, ubahNamaKeluarga: ubahNamaKeluarga, ubahStatusKeluarga: ubahStatusKeluarga, ceraiPasangan: ceraiPasangan,
     ALAT_MANDI: ALAT_MANDI, ALAT_WC: ALAT_WC, infoKamarMandi: infoKamarMandi, instalKamarMandi: instalKamarMandi, mandi: mandi, buangAir: buangAir, pbBaseId: pbBaseId,
     kirimPesanKeluarga: kirimPesanKeluarga, belanjaPasarPokok: belanjaPasarPokok,
