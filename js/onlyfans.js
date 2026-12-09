@@ -39,40 +39,187 @@
     { id: 'ads_global', nama: 'Global Porn Network Mega Ads', hari: 30, biayaUsd: 480, bonusViews: [1200, 3800], bonusSub: [75, 190], ikon: '🚀', ket: 'Kampanye iklan penuh 30 hari di seluruh jaringan situs dewasa dunia!' }
   ];
 
-  /* P261 (Poin 11): Kontrak Production House (PH) Pornstar di Singapore */
+  /* P261 + P490: Kontrak Production House (PH) Pornstar Seluruh Dunia (Asia, Eropa, Timur Tengah, Amerika, Oseania, Afrika) */
   var PH_SINGAPORE = [
     {
       id: 'ph_orchard',
-      nama: 'Lion City Velvet PH · Orchard SG',
+      nama: 'Lion City Velvet PH · Singapura',
+      negara: 'Singapura',
       ikon: '🇸🇬',
       bayaranUsd: 950,
       jmlLawan: 1,
       stamina: 22,
       risikoViralId: 0.08,
       subBonus: [18, 45],
-      ket: 'Syuting 1 hari di studio butik Orchard Road bersama 1 pornstar Asia. Tiket & hotel ditanggung PH.'
+      ket: 'Syuting 1 hari di studio butik Orchard Road, Singapura bersama 1 pornstar Asia. Tiket & hotel ditanggung PH.'
     },
     {
       id: 'ph_marina',
-      nama: 'Marina Adult Cinema Studio · SG',
-      ikon: '🎬',
+      nama: 'Marina Adult Cinema Studio · Singapura',
+      negara: 'Singapura',
+      ikon: '🇸🇬',
       bayaranUsd: 2600,
       jmlLawan: 3,
       stamina: 28,
       risikoViralId: 0.12,
       subBonus: [55, 130],
-      ket: 'Produksi film dewasa sinematik 4K di Marina Bay bersama 3 pornstar internasional sekaligus!'
+      ket: 'Produksi film dewasa sinematik 4K di Marina Bay, Singapura bersama 3 pornstar internasional sekaligus!'
     },
     {
       id: 'ph_sentosa',
-      nama: 'AsiaPrime All-Star PH · Sentosa SG',
-      ikon: '💎',
+      nama: 'AsiaPrime All-Star PH · Singapura',
+      negara: 'Singapura',
+      ikon: '🇸🇬',
       bayaranUsd: 6400,
       jmlLawan: 7,
       stamina: 35,
       risikoViralId: 0.17,
       subBonus: [140, 340],
-      ket: 'Mega produksi eksklusif villa Sentosa bersama 7 pornstar ternama dunia! Bayaran tertinggi, namun risiko bocor ke netizen Indonesia sangat nyata.'
+      ket: 'Mega produksi eksklusif villa Sentosa, Singapura bersama 7 pornstar ternama dunia!'
+    },
+    {
+      id: 'ph_bangkok',
+      nama: 'Bangkok Siam Studio · Thailand',
+      negara: 'Thailand',
+      ikon: '🇹🇭',
+      bayaranUsd: 1150,
+      jmlLawan: 2,
+      stamina: 24,
+      risikoViralId: 0.08,
+      subBonus: [24, 58],
+      ket: 'Kontrak syuting resor privat Bangkok, Thailand bersama 2 pornstar Asia Tenggara.'
+    },
+    {
+      id: 'ph_seoul',
+      nama: 'Seoul Hanbit Adult PH · Korea Selatan',
+      negara: 'Korea Selatan',
+      ikon: '🇰🇷',
+      bayaranUsd: 2200,
+      jmlLawan: 2,
+      stamina: 25,
+      risikoViralId: 0.09,
+      subBonus: [48, 115],
+      ket: 'Syuting apartemen mewah Gangnam, Seoul bersama 2 bintang Korea Selatan.'
+    },
+    {
+      id: 'ph_tokyo',
+      nama: 'Tokyo Sakura AV Studio · Jepang',
+      negara: 'Jepang',
+      ikon: '🇯🇵',
+      bayaranUsd: 3400,
+      jmlLawan: 4,
+      stamina: 29,
+      risikoViralId: 0.11,
+      subBonus: [75, 180],
+      ket: 'Produksi AV resmi skala besar di Shibuya, Tokyo bersama 4 bintang top Jepang!'
+    },
+    {
+      id: 'ph_dubai',
+      nama: 'Dubai Oasis Penthouse PH · UEA',
+      negara: 'Uni Emirat Arab',
+      ikon: '🇦🇪',
+      bayaranUsd: 4200,
+      jmlLawan: 3,
+      stamina: 28,
+      risikoViralId: 0.09,
+      subBonus: [90, 210],
+      ket: 'Produksi privat VIP penthouse Dubai Marina bersama 3 bintang internasional!'
+    },
+    {
+      id: 'ph_prague',
+      nama: 'Prague Gold Cinema · Ceko',
+      negara: 'Ceko',
+      ikon: '🇨🇿',
+      bayaranUsd: 3100,
+      jmlLawan: 4,
+      stamina: 29,
+      risikoViralId: 0.08,
+      subBonus: [70, 175],
+      ket: 'Studio legendaris Eropa Timur di Praha dengan cast 4 pornstar Eropa sekaligus!'
+    },
+    {
+      id: 'ph_amsterdam',
+      nama: 'Amsterdam Redlight PH · Belanda',
+      negara: 'Belanda',
+      ikon: '🇳🇱',
+      bayaranUsd: 3300,
+      jmlLawan: 3,
+      stamina: 27,
+      risikoViralId: 0.08,
+      subBonus: [72, 170],
+      ket: 'Produksi studio legal penuh gaya di kanal Amsterdam bersama 3 pornstar Eropa.'
+    },
+    {
+      id: 'ph_paris',
+      nama: 'Paris Lumiere Cinema · Prancis',
+      negara: 'Prancis',
+      ikon: '🇫🇷',
+      bayaranUsd: 3800,
+      jmlLawan: 3,
+      stamina: 28,
+      risikoViralId: 0.09,
+      subBonus: [85, 195],
+      ket: 'Film erotis sinematik Paris dengan tata cahaya artistik bersama 3 pornstar Eropa.'
+    },
+    {
+      id: 'ph_london',
+      nama: 'London Crown Soho PH · Inggris',
+      negara: 'Inggris',
+      ikon: '🇬🇧',
+      bayaranUsd: 4100,
+      jmlLawan: 4,
+      stamina: 30,
+      risikoViralId: 0.10,
+      subBonus: [95, 220],
+      ket: 'Kontrak eksklusif studio London Soho bersama 4 pornstar Inggris & Eropa.'
+    },
+    {
+      id: 'ph_sydney',
+      nama: 'Sydney Harbour Studio · Australia',
+      negara: 'Australia',
+      ikon: '🇦🇺',
+      bayaranUsd: 3600,
+      jmlLawan: 3,
+      stamina: 27,
+      risikoViralId: 0.09,
+      subBonus: [80, 190],
+      ket: 'Syuting yacht & vila tepi pantai Sydney bersama 3 pornstar Oseania.'
+    },
+    {
+      id: 'ph_la',
+      nama: 'LA Vivid Hollywood PH · Amerika Serikat',
+      negara: 'Amerika Serikat',
+      ikon: '🇺🇸',
+      bayaranUsd: 7800,
+      jmlLawan: 7,
+      stamina: 36,
+      risikoViralId: 0.16,
+      subBonus: [180, 420],
+      ket: 'Blockbuster terbesar industri dewasa Hollywood di Los Angeles bersama 7 megabintang dunia!'
+    },
+    {
+      id: 'ph_rio',
+      nama: 'Rio Carnaval Studio · Brasil',
+      negara: 'Brasil',
+      ikon: '🇧🇷',
+      bayaranUsd: 4400,
+      jmlLawan: 5,
+      stamina: 31,
+      risikoViralId: 0.10,
+      subBonus: [105, 250],
+      ket: 'Syuting pesta mansion tropis Rio de Janeiro bersama 5 bintang Amerika Latin!'
+    },
+    {
+      id: 'ph_capetown',
+      nama: 'Cape Town Sunset PH · Afrika Selatan',
+      negara: 'Afrika Selatan',
+      ikon: '🇿🇦',
+      bayaranUsd: 3200,
+      jmlLawan: 3,
+      stamina: 27,
+      risikoViralId: 0.07,
+      subBonus: [70, 165],
+      ket: 'Produksi vila tebing samudra di Cape Town bersama 3 bintang internasional.'
     }
   ];
 
@@ -1095,34 +1242,37 @@
   /* P261 (Poin 11): Kontrak Kerja Production House (PH) Pornstar di Singapore */
   function kerjaPhSingapore(S, phId, privasiId) {
     var of = siapkan(S);
-    if (S.diri && S.diri.sakit) return 'Kamu sedang sakit! Obati dulu sebelum terbang syuting ke Singapore.';
+    var ph = cariPhSg(phId);
+    var negPh = ph.negara || 'Luar Negeri';
+    if (S.diri && S.diri.sakit) return 'Kamu sedang sakit! Obati dulu sebelum terbang syuting ke ' + negPh + '.';
     if (S.penjara && S.penjara.aktif) return 'Tidak bisa terbang ke luar negeri saat sedang menjalani masa tahanan.';
-    if (S.ojek && S.ojek.online) return 'Berhenti narik ojol dulu sebelum terbang ke Singapore.';
-    if (S.travel && S.travel.aktif) return 'Selesaikan perjalanan Travel dulu sebelum terbang ke Singapore.';
+    if (S.ojek && S.ojek.online) return 'Berhenti narik ojol dulu sebelum terbang ke ' + negPh + '.';
+    if (S.travel && S.travel.aktif) return 'Selesaikan perjalanan Travel dulu sebelum terbang ke ' + negPh + '.';
     var R = g.KK_REAL && g.KK_REAL.siapkan ? g.KK_REAL.siapkan(S) : null;
     if (!R || !R.paspor || !R.paspor.punya) {
-      return '🛂 Wajib memiliki E-Paspor RI aktif untuk terbang & bekerja di Production House Singapore! Klik tombol "Buat E-Paspor RI" terlebih dahulu.';
+      return '🛂 Wajib memiliki E-Paspor RI aktif untuk terbang & bekerja di Production House luar negeri! Klik tombol "Urus E-Paspor RI" terlebih dahulu.';
     }
     if (!semuaPasanganSetuju(S)) {
-      return '💬 Diskusikan & minta izin pasanganmu dulu sampai 100% setuju sebelum mengambil kontrak PH Singapore!';
+      return '💬 Diskusikan & minta izin pasanganmu dulu sampai 100% setuju sebelum mengambil kontrak PH ' + negPh + '!';
     }
     var skorPh = nilaiPesonaPemain(S);
     if (skorPh < 58) {
       return '💄 Audisi PH Ditolak! Persaingan menjadi bintang film dewasa sangat ketat dan kecantikan/penampilan wajah jadi nilai jual utama (Skor Pesonamu: ' + skorPh + '/100, minimal 58/100). Rawat wajah di Klinik Kecantikan / Salon dulu!';
     }
-    var ph = cariPhSg(phId);
     var priv = cariPrivasi(privasiId || of.privasi || 'full_face');
     if (S.diri && (S.diri.stamina || 0) < ph.stamina) {
-      return 'Stamina kurang untuk terbang & syuting di PH Singapore (butuh minimal ' + ph.stamina + '%).';
+      return 'Stamina kurang untuk terbang & syuting di PH ' + negPh + ' (butuh minimal ' + ph.stamina + '%).';
     }
     if (S.diri) S.diri.stamina = Math.max(0, (S.diri.stamina || 60) - ph.stamina);
 
     var gPem = (S.profil && S.profil.gender) || 'cowok';
     var poolLawan = DAFTAR_PORNSTAR.filter(function (p) { return p.gender !== gPem && (ph.jmlLawan >= 3 ? p.tier !== 'rising' : true); });
+    var negL = String(negPh || '').toLowerCase();
+    var poolNeg = poolLawan.filter(function (p) { return String(p.negara || '').toLowerCase().indexOf(negL.slice(0, 5)) >= 0; });
     var cast = [];
-    var copyPool = poolLawan.slice();
+    var copyPool = poolNeg.concat(poolLawan.filter(function (p) { return poolNeg.indexOf(p) < 0; }));
     for (var i = 0; i < ph.jmlLawan && copyPool.length; i++) {
-      var pickIdx = Math.floor(Math.random() * copyPool.length);
+      var pickIdx = i < poolNeg.length ? 0 : Math.floor(Math.random() * copyPool.length);
       var ps = copyPool.splice(pickIdx, 1)[0];
       var rel = relasiPs(S, ps.id);
       rel.jmlCollab = (rel.jmlCollab || 0) + 1;
@@ -1143,7 +1293,7 @@
     var bayaranUsd = Math.round(ph.bayaranUsd * (priv.id === 'full_face' ? 1.25 : 1.0));
     var bayaranRp = Math.round(bayaranUsd * KURS_USD);
     if (g.KK_UANG && g.KK_UANG.tambahBank) {
-      g.KK_UANG.tambahBank(S, bayaranRp, 'Honor Kontrak PH Singapore: ' + ph.nama + ' (' + usd(bayaranUsd) + ')');
+      g.KK_UANG.tambahBank(S, bayaranRp, 'Honor Kontrak PH ' + negPh + ': ' + ph.nama + ' (' + usd(bayaranUsd) + ')');
     } else if (S.bank) {
       S.bank.saldo = (S.bank.saldo || 0) + bayaranRp;
     }

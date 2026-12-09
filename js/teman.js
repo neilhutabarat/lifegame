@@ -1677,7 +1677,31 @@
     if (kl && g.KK_DIRI && g.KK_DIRI.kotaKeluarga) return g.KK_DIRI.kotaKeluarga(S, kl);
     return x.kabId || domisiliPemain(S);
   }
+  function sedangDiLuarNegeri(S) {
+    return (S && S.kunjunganIstriLn && S.kunjunganIstriLn.negaraNama) ? S.kunjunganIstriLn : null;
+  }
+  function temanDiNegaraLuar(S, x) {
+    var kj = sedangDiLuarNegeri(S);
+    if (!kj || !x) return false;
+    var neg = String(kj.negaraNama || '').toLowerCase();
+    var negAlt = neg === 'singapura' ? 'singapore' : neg === 'amerika serikat' ? 'america' : neg === 'inggris' ? 'uk' : neg === 'jepang' ? 'japan' : neg;
+    var krj = String(x.kerja || '').toLowerCase();
+    return !!(x.adalahPornstar && (krj.indexOf(neg) >= 0 || (negAlt && krj.indexOf(negAlt) >= 0) || (x.kabId && x.kabId === kj.negaraId)));
+  }
   function infoJarakTeman(S, x) {
+    var kj = sedangDiLuarNegeri(S);
+    if (kj && x) {
+      var lokLn = (kj.kota ? kj.kota + ', ' : '') + kj.negaraNama;
+      if (temanDiNegaraLuar(S, x)) {
+        return { samaKota: true, luarNegeri: true, kotaPem: kj.negaraId || 'ln', namaPem: lokLn, kotaNpc: kj.negaraId || 'ln', namaNpc: lokLn, opsi: [] };
+      }
+      var kotaNpcLn = kotaAsalTeman(S, x);
+      return {
+        samaKota: false, luarNegeriBlok: true, bedaPulau: true, bedaProv: true, km: 2800,
+        kotaPem: kj.negaraId || 'ln', namaPem: lokLn,
+        kotaNpc: kotaNpcLn, namaNpc: infoKotaWilayah(kotaNpcLn).nama, opsi: []
+      };
+    }
     var kotaPem = kotaPemainAktif(S);
     var kotaNpc = kotaAsalTeman(S, x);
     if (!x || kotaPem === kotaNpc) {
@@ -1733,6 +1757,10 @@
     var x = cari(S, id); if (!x) return 'Kontak tidak ditemukan.';
     /* P294: Di kamar mess pribadi tetap bisa mengundang teman atau siapapun! */
     if (S.diri && S.diri.posisi !== 'kos') return 'Pulang dulu ke rumah/kos/mess sebelum mengundang tamu.';
+    var kjUnd = sedangDiLuarNegeri(S);
+    if (kjUnd && !temanDiNegaraLuar(S, x)) {
+      return '✈️ Kamu sedang di ' + (kjUnd.kota ? kjUnd.kota + ', ' : '') + kjUnd.negaraNama + ' mengunjungi ' + (kjUnd.pasNama || 'istri') + '. Teman dari Indonesia tidak bisa diundang berkunjung ke luar negeri!';
+    }
     /* P256 (Poin 3): Jika sudah tinggal serumah (Living Together / pasangan), JANGAN buat tamu duplikat! */
     var sudahSerumah = !!x.livingTogether || (S.keluarga || []).some(function (kl) {
       return kl && (kl.temanId === x.id || (kl.nama && x.nama && kl.nama.toLowerCase() === x.nama.toLowerCase() && kl.gender === x.gender));
@@ -2102,6 +2130,10 @@
   function ajakKetemu(S, id) {
     var x = cari(S, id);
     if (!x) return 'Kontak tidak ditemukan.';
+    var kjAk = sedangDiLuarNegeri(S);
+    if (kjAk && !temanDiNegaraLuar(S, x)) {
+      return '✈️ Kamu sedang berada di ' + (kjAk.kota ? kjAk.kota + ', ' : '') + kjAk.negaraNama + '. Teman di Indonesia tidak bisa ikut ketemu langsung di luar negeri!';
+    }
     var jrk = infoJarakTeman(S, x);
     if (!jrk.samaKota) {
       return '📍 ' + x.nama + ' berada di ' + jrk.namaNpc + ', sedangkan kamu di ' + jrk.namaPem + '. Undang dulu via Travel/Pesawat/Kapal!';
@@ -2114,6 +2146,11 @@
   /* P268 + P288: Cek apakah teman/pacar BENAR-BENAR sedang di depan muka (serumah / bertamu / sudah ketemu langsung hari ini di kota yg sama) — NO TELEPORT! */
   function bisaKetemuFisik(S, x) {
     if (!x) return { ok: false, alasan: 'Kontak tidak ditemukan.' };
+    var kjBk = sedangDiLuarNegeri(S);
+    if (kjBk && !temanDiNegaraLuar(S, x)) {
+      var iJrkBk = infoKotaWilayah(kotaAsalTeman(S, x));
+      return { ok: false, luarNegeriBlok: true, alasan: '✈️ Kamu sedang berada di ' + (kjBk.kota ? kjBk.kota + ', ' : '') + kjBk.negaraNama + ' mengunjungi ' + (kjBk.pasNama || 'istri') + '. ' + x.nama + ' berada di ' + iJrkBk.nama + ' (Indonesia), jadi tidak bisa ikut berkunjung ke luar negeri!' };
+    }
     var kotaPem = (g.KK_DIRI && g.KK_DIRI.kabDi) ? g.KK_DIRI.kabDi(S) : (S.kota || 'pontianak');
     /* P331: Jika dia adalah simpanan yang sedang berada di ruangan/kabin bersama pemain, dia benar-benar ada di depan muka! */
     if (g.KK_KAPAL && g.KK_KAPAL.simpananAktifDiRuangan) {
@@ -2142,6 +2179,7 @@
   /* P289 (Poin 5 & 6): Teman berkunjung sendiri ke rumah, Berkunjung ke Rumah Teman Bareng Istri & Ajukan Tukar Pasangan! */
   function cekKunjunganTeman(S) {
     if (!S || S.tamuRumah || !S.diri || S.diri.posisi !== 'kos') return null;
+    if (sedangDiLuarNegeri(S)) return null;
     if (g.KK_KAPAL && g.KK_KAPAL.sedangDiMess && g.KK_KAPAL.sedangDiMess(S)) return null;
     if (S._kunjungHari === S.hari) return null;
     var jamS = Math.floor(((S.menit || 480) % 1440) / 60);
@@ -2168,6 +2206,10 @@
   function kunjungiRumahTeman(S, id, ajakIstri, opsi) {
     var x = cari(S, id);
     if (!x) return 'Kontak tidak ditemukan.';
+    var kjKm = sedangDiLuarNegeri(S);
+    if (kjKm && !temanDiNegaraLuar(S, x)) {
+      return '✈️ Kamu sedang berada di ' + (kjKm.kota ? kjKm.kota + ', ' : '') + kjKm.negaraNama + ' menemani ' + (kjKm.pasNama || 'istri') + '. Pulang ke Indonesia dulu sebelum mengunjungi rumah teman di Indonesia!';
+    }
     var jrk = infoJarakTeman(S, x);
     var semuaPasSahK = (g.KK_DIRI && g.KK_DIRI.daftarPasangan) ? g.KK_DIRI.daftarPasangan(S) : [];
     var ps = null;
@@ -2324,7 +2366,7 @@
     daftarMeet: daftarMeet, segarkanMeet: segarkanMeet, sapaMeet: sapaMeet, tambahDariMeet: tambahDariMeet,
     tambah: tambah, tembak: tembak, infoPdkt: infoPdkt, tambahPdkt: tambahPdkt, punyaPacar: punyaPacar, ubahPeran: ubahPeran, ubahNama: ubahNama, ubahTtl: ubahTtl, hapus: hapus, interaksi: interaksi, tambahMantan: tambahMantan,
     isiKarakterBawaan: isiKarakterBawaan, lepasPacarNpc: lepasPacarNpc, validasiPasanganNpc: validasiPasanganNpc, gantiHari: gantiHari,
-    undangKeRumah: undangKeRumah, pulangkanTamu: pulangkanTamu, ajakKetemu: ajakKetemu, cekKunjunganTeman: cekKunjunganTeman, kunjungiRumahTeman: kunjungiRumahTeman, ajukanTukarPasangan: ajukanTukarPasangan, infoJarakTeman: infoJarakTeman, kotaAsalTeman: kotaAsalTeman, bisaKetemuFisik: bisaKetemuFisik, toggleBiayaiKos: toggleBiayaiKos,
+    undangKeRumah: undangKeRumah, pulangkanTamu: pulangkanTamu, ajakKetemu: ajakKetemu, cekKunjunganTeman: cekKunjunganTeman, kunjungiRumahTeman: kunjungiRumahTeman, ajukanTukarPasangan: ajukanTukarPasangan, infoJarakTeman: infoJarakTeman, kotaAsalTeman: kotaAsalTeman, bisaKetemuFisik: bisaKetemuFisik, sedangDiLuarNegeri: sedangDiLuarNegeri, temanDiNegaraLuar: temanDiNegaraLuar, toggleBiayaiKos: toggleBiayaiKos,
     beriUcapanUltah: beriUcapanUltah, jengukTemanSakit: jengukTemanSakit, hadiriNikahTeman: hadiriNikahTeman,
     terapkanPascaHbTeman: terapkanPascaHbTeman, cekHadiahDariDekat: cekHadiahDariDekat, cekMintaJajan: cekMintaJajan, terimaHadiahMasuk: terimaHadiahMasuk, cekBantuanSahabat: cekBantuanSahabat,
     catatRiwayatHbNpc: catatRiwayatHbNpc, catatSesiHbPartner: catatSesiHbPartner, sinkronPartnerKeluarga: sinkronPartnerKeluarga,

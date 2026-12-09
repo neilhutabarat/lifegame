@@ -3692,7 +3692,7 @@
       ['buat', '🎬 Rekam'],
       ['iklan', '📢 Iklan'],
       ['pornstar', '🌟 100 Artis'],
-      ['ph_sg', '🇸🇬 PH SG'],
+      ['ph_sg', '🌍 PH Dunia'],
       ['live', of.live && of.live.aktif ? '🔴 LIVE' : '🔴 Live'],
       ['koleksi', '🎞️ Video (' + of.video.length + ')'],
       ['pornhub', '🟠 Pornhub'],
@@ -3701,7 +3701,7 @@
     var strip = '<div class="cat-strip">' + tabs.map(function (tb) {
       return '<button type="button" class="' + (tab === tb[0] ? 'pilih' : '') + '" data-aksi="onlyfans:tab|' + tb[0] + '">' + tb[1] + '</button>';
     }).join('') + '</div>';
-    var kepalaOf = kepalaApp('💙 OnlyFans & Pornhub', of.aktif ? ('@' + of.username + ' · ' + of.subscribers.toLocaleString('id-ID') + ' Sub') : 'APK Mandiri Kreator, Pornhub & PH Singapore');
+    var kepalaOf = kepalaApp('💙 OnlyFans & Pornhub', of.aktif ? ('@' + of.username + ' · ' + of.subscribers.toLocaleString('id-ID') + ' Sub') : 'APK Mandiri Kreator, Pornhub & PH Dunia');
 
     if (tab === 'pornhub' && window.KK_PH) {
       var ph = window.KK_PH.siapkan(S);
@@ -3730,10 +3730,10 @@
         '<small>• Akun baru selalu dimulai dari <b>0 Subscriber</b> (1 video awal 10–50 views / belasan–puluhan dollar, kecuali collab Artis Ternama!).<br>' +
         '• Butuh <b>Bayar Iklan di Situs Porn</b> agar akun tampil &amp; mendapat pelanggan awal.<br>' +
         '• Potongan penarikan saldo <b>35%</b> · Bisa hapus video, tutup akun &amp; buka ulang kapan saja.<br>' +
-        '• Tersedia <b>100 Pornstar Dunia &amp; Indonesia</b> (HB Skill 100, bisa jatuh cinta!) &amp; kontrak <b>PH Singapore</b>.</small>' +
+        '• Tersedia <b>100 Pornstar Dunia &amp; Indonesia</b> (HB Skill 100, bisa jatuh cinta!) &amp; kontrak <b>PH Porn Seluruh Dunia</b>.</small>' +
         '<div class="chip-baris" style="margin-top:10px">' +
         '<button type="button" class="chip-tombol pilih" style="background:#fff;color:#0284c7" data-aksi="onlyfans:daftar">✨ Buka Akun OnlyFans (0 Subscriber)</button>' +
-        '<button type="button" class="chip-tombol" style="background:rgba(255,255,255,.2);color:#fff" data-aksi="onlyfans:tab|ph_sg">🇸🇬 Kontrak PH Singapore</button>' +
+        '<button type="button" class="chip-tombol" style="background:rgba(255,255,255,.2);color:#fff" data-aksi="onlyfans:tab|ph_sg">🌍 Kontrak PH Dunia</button>' +
         '</div></div>';
     }
 
@@ -3884,9 +3884,9 @@
       var rSg = window.KK_REAL && window.KK_REAL.siapkan ? window.KK_REAL.siapkan(S) : null;
       var punyaPaspor = !!(rSg && rSg.paspor && rSg.paspor.punya);
       var privSg = app.ofPriv || of.privasi || 'full_face';
-      body = '<div class="kartu-hero" style="background:linear-gradient(135deg,#881337,#0f172a)"><small>Kontrak Studio Dewasa Luar Negeri</small><b>🇸🇬 Production House (PH) Pornstar Singapore</b>' +
-        '<small>Terbang ke Singapura &amp; bintangi film studio profesional bersama 1 hingga 7 Pornstar Internasional! Honor ribuan USD langsung cair ke Bank.<br>⚠️ <b>Peringatan Nyata:</b> Meski syuting di Singapore, risiko video bocor/viral &amp; cibiran masyarakat di Indonesia tetap nyata (siapkan dana darurat Hacker $10k!).</small>' +
-        (!punyaPaspor ? '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol pilih" style="background:#fef08a;color:#881337" data-aksi="onlyfans:buatPasporSg">🛂 Urus E-Paspor RI Dulu (Rp650.000)</button></div>' : '<small style="display:block;margin-top:6px;color:#86efac">✅ E-Paspor RI Aktif — Siap terbang syuting ke Singapore!</small>') +
+      body = '<div class="kartu-hero" style="background:linear-gradient(135deg,#881337,#0f172a)"><small>Kontrak Studio Dewasa Seluruh Dunia</small><b>🌍 Production House (PH) Pornstar Dunia</b>' +
+        '<small>Terima tawaran &amp; terbang ke studio PH di Asia, Eropa, Timur Tengah, Amerika, Australia hingga Afrika bersama 1–7 Pornstar Internasional! Honor USD langsung cair ke Bank.<br>⚠️ <b>Peringatan Nyata:</b> Meski syuting legal di luar negeri, risiko video bocor/viral &amp; cibiran di Indonesia tetap nyata.</small>' +
+        (!punyaPaspor ? '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol pilih" style="background:#fef08a;color:#881337" data-aksi="onlyfans:buatPasporSg">🛂 Urus E-Paspor RI Dulu (Rp650.000)</button></div>' : '<small style="display:block;margin-top:6px;color:#86efac">✅ E-Paspor RI Aktif — Siap terbang syuting ke studio PH mana saja di dunia!</small>') +
         '</div>' +
         '<div class="grid-2">' + OF.PH_SINGAPORE.map(function (ph) {
           return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + ph.ikon + ' ' + ph.jmlLawan + ' Pornstar</span><span class="ki-tag">Risiko ID ' + Math.round(ph.risikoViralId * 100) + '%</span></div>' +
@@ -3894,7 +3894,7 @@
             '<div class="ki-harga">Honor +$' + ph.bayaranUsd.toLocaleString('id-ID') + ' (' + rupiahPendek(ph.bayaranUsd * OF.KURS_USD) + ')</div></div>' +
             '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="onlyfans:kerjaPhSg|' + ph.id + '|' + privSg + '"' + (!punyaPaspor ? ' disabled' : '') + '>🎬 Ambil Kontrak</button></div></div>';
         }).join('') + '</div>' +
-        (of.riwayatPhSg && of.riwayatPhSg.length ? '<h3 class="subjudul">📋 Riwayat Syuting PH Singapore</h3>' + of.riwayatPhSg.slice(0, 5).map(function (rw) {
+        (of.riwayatPhSg && of.riwayatPhSg.length ? '<h3 class="subjudul">📋 Riwayat Syuting PH Dunia</h3>' + of.riwayatPhSg.slice(0, 5).map(function (rw) {
           return '<div class="kartu-item"><div><b>' + esc(rw.phNama) + '</b><small>Cast: ' + esc(rw.castNama) + ' · Honor $' + rw.bayaranUsd + (rw.penetrasiTeks ? (' · 🔥 Penetrasi ' + esc(rw.penetrasiTeks)) : '') + (rw.bocorIndo ? ' · 🚨 Bocor di ID' : ' · Aman') + '</small></div></div>';
         }).join('') : '');
     } else if (tab === 'live') {
@@ -4819,10 +4819,10 @@
               '<button type="button" class="chip-tombol pilih" data-aksi="bukaHadiah:keluarga|' + esc(x.kelId) + '">🎁 Hadiah</button>' +
               '</div>'
             : ((x.livingTogether
-            ? '<button type="button" class="chip-tombol aktif-on" data-aksi="tmHentiSerumah:' + x.id + '">🏠 Living Together ✓ (Akhiri)</button>' +
-              (S.kapalExpress && S.kapalExpress.aktif && !x.menikah && !x.menikahDenganId ? '<button type="button" class="chip-tombol' + (x.ikutKapal ? ' aktif-on' : '') + '" data-aksi="toggleIkutKapal:' + x.id + '">' + (x.ikutKapal ? '⚓ Di Kapal ✓ (Turunkan)' : '⚓ Ajak Ikut ke Kapal') + '</button>' : '')
+            ? (!(TEMAN.sedangDiLuarNegeri && TEMAN.sedangDiLuarNegeri(S)) ? '<button type="button" class="chip-tombol aktif-on" data-aksi="tmHentiSerumah:' + x.id + '">🏠 Living Together ✓ (Akhiri)</button>' +
+              (S.kapalExpress && S.kapalExpress.aktif && !x.menikah && !x.menikahDenganId ? '<button type="button" class="chip-tombol' + (x.ikutKapal ? ' aktif-on' : '') + '" data-aksi="toggleIkutKapal:' + x.id + '">' + (x.ikutKapal ? '⚓ Di Kapal ✓ (Turunkan)' : '⚓ Ajak Ikut ke Kapal') + '</button>' : '') : '')
             : (sedangBertamu ? '<button type="button" class="chip-tombol" data-aksi="tmPulangkan:1">👋 Antar Pulang</button>' : (!x.perjalananTemu && (!TEMAN.infoJarakTeman || TEMAN.infoJarakTeman(S, x).samaKota) ? '<button type="button" class="chip-tombol pilih" data-aksi="tmUndang:' + x.id + '">🏠 Undang ke Rumah</button>' : '')) +
-              (!x.menikah && !x.menikahDenganId ? '<button type="button" class="chip-tombol pilih" data-aksi="tmSerumah:' + x.id + '">🏠 Ajak Living Together</button>' : '') +
+              (!x.menikah && !x.menikahDenganId && !(TEMAN.sedangDiLuarNegeri && TEMAN.sedangDiLuarNegeri(S)) ? '<button type="button" class="chip-tombol pilih" data-aksi="tmSerumah:' + x.id + '">🏠 Ajak Living Together</button>' : '') +
               (!x.menikah && !x.menikahDenganId ? '<button type="button" class="chip-tombol' + (x.biayaiKos && x.biayaiKos.aktif ? ' aktif-on' : '') + '" data-aksi="tmBiayaiKos:' + x.id + '">' + (x.biayaiKos && x.biayaiKos.aktif ? '🏢 Biayai Kos ✓ (Stop)' : '🏢 Biayai Kosnya') + '</button>' : '')) +
           (x.gender !== gPem
             ? (x.simpanan || ((window.KK_KAPAL && window.KK_KAPAL.daftarSimpanan ? window.KK_KAPAL.daftarSimpanan(S) : []).some(function (sp) { return sp && sp.id === x.id; }))
@@ -4832,6 +4832,7 @@
           '<button type="button" class="chip-tombol pilih" data-aksi="tmInteraksi:' + x.id + '|hubungi">💬 Hubungi</button>' +
           (function () {
             var jrkKnj = TEMAN.infoJarakTeman ? TEMAN.infoJarakTeman(S, x) : { samaKota: true, opsi: [] };
+            if (jrkKnj.luarNegeriBlok) return '';
             if (jrkKnj.samaKota) {
               return '<button type="button" class="chip-tombol" data-aksi="tmKunjung:' + x.id + '|1">🏡 Kunjungi (Ajak Istri)</button><button type="button" class="chip-tombol" data-aksi="tmKunjung:' + x.id + '|0">🏡 Kunjungi Sendiri</button>';
             }
@@ -4841,10 +4842,11 @@
                 '<button type="button" class="chip-tombol" data-aksi="tmKunjung:' + x.id + '|1|' + esc(modTersedia.moda) + '">🏡 Kunjungi + Istri (' + rupiahPendek((modTersedia.biaya || 0) * 2) + ')</button>'
               : '';
           })() +
-          ((x.menikah || x.menikahDenganId || x.pasanganNama || (x.pacarId && x.pacarNama && x.peran !== 'pacar')) ? '<button type="button" class="chip-tombol pilih" style="background:#be185d;color:#fff" data-aksi="tmTukarPas:' + x.id + '">🔥 Ajukan Tukar Pasangan</button>' : '') +
+          ((!(TEMAN.sedangDiLuarNegeri && TEMAN.sedangDiLuarNegeri(S)) || (TEMAN.temanDiNegaraLuar && TEMAN.temanDiNegaraLuar(S, x))) && (x.menikah || x.menikahDenganId || x.pasanganNama || (x.pacarId && x.pacarNama && x.peran !== 'pacar')) ? '<button type="button" class="chip-tombol pilih" style="background:#be185d;color:#fff" data-aksi="tmTukarPas:' + x.id + '">🔥 Ajukan Tukar Pasangan</button>' : '') +
           (function () {
             var pasCwk = (!lawanJenis && x.gender === 'cowok' && DIRI && DIRI.pasanganAktif) ? DIRI.pasanganAktif(S) : null;
-            return (pasCwk && pasCwk.gender === 'cewek' && !(pasCwk.ldr && pasCwk.ldr.aktif) && usiaD >= 18)
+            var bolehTemanLn = !TEMAN.sedangDiLuarNegeri || !TEMAN.sedangDiLuarNegeri(S) || (TEMAN.temanDiNegaraLuar && TEMAN.temanDiNegaraLuar(S, x));
+            return (pasCwk && pasCwk.gender === 'cewek' && !(pasCwk.ldr && pasCwk.ldr.aktif) && !(pasCwk.phLuar && !TEMAN.sedangDiLuarNegeri(S)) && bolehTemanLn && usiaD >= 18)
               ? '<button type="button" class="chip-tombol pilih" style="background:#9d174d;color:#fff" data-aksi="bukaIstriPriaHb:' + pasCwk.id + '|' + x.id + '">🔥 Ajak HB dgn Istriku</button>'
               : '';
           })() +
@@ -8141,7 +8143,7 @@
             sgPh: true,
             rwSgRef: rPh.rwRef || null,
             jmlVariasi: Math.max(3, (rPh.cast ? rPh.cast.length : 1) + 2),
-            judulOf: '🇸🇬 ' + (rPh.ph ? rPh.ph.nama.split(' ·')[0] : 'PH Singapore') + ' (' + (rPh.cast ? rPh.cast.length : 1) + ' Star)',
+            judulOf: ((rPh.ph && rPh.ph.ikon) || '🌍') + ' ' + (rPh.ph ? rPh.ph.nama.split(' ·')[0] : 'PH Dunia') + ' (' + (rPh.cast ? rPh.cast.length : 1) + ' Star)',
             menit: 360,
             pesanAkhir: rPh.teks
           });
@@ -10142,10 +10144,12 @@
 
   function daftarCalonHb(targetKode) {
     var pg = (S.profil && S.profil.gender) || 'cowok', out = [], seenNama = {};
+    var kjLnHb = (S.kunjunganIstriLn && S.kunjunganIstriLn.negaraNama) ? S.kunjunganIstriLn : null;
     var pasUtamaC = targetKode ? (S.keluarga || []).filter(function (k) { return k.id === targetKode && DIRI.adalahPasangan(k); })[0] : null;
     var izCowokAkt = !!(pasUtamaC && DIRI.cekIzinSesiAktif && DIRI.cekIzinSesiAktif(S, pasUtamaC, 'cowok'));
     var bolehCowokU = !!(pasUtamaC && pasUtamaC.gender === 'cewek' && (izCowokAkt || true)); /* Pria tampil dengan tanda perlu izin cowok! */
     (S.keluarga || []).forEach(function (kl) {
+      if (kjLnHb && kl.id !== kjLnHb.pasId) return;
       var isPas = DIRI.adalahPasangan(kl), isIp = DIRI.adalahIpar(kl), isSr = DIRI.adalahSerumah && DIRI.adalahSerumah(kl);
       if (!isPas && !isIp && !isSr && !(bolehCowokU && kl.gender === 'cowok')) return;
       if (kl.ldr && kl.ldr.aktif) return;
@@ -10157,6 +10161,7 @@
       out.push({ kode: kodeOut, nama: kl.nama, gender: kl.gender, peran: DIRI.labelPeran(S, kl), hb: Math.round(kl.hb || 0), hub: Math.round(kl.bahagia || 80), usia: KAL.usia(S.hari, kl.tglLahir), tp: kl.tampilan });
     });
     (S.teman || []).forEach(function (tm) {
+      if (kjLnHb && !(TEMAN && TEMAN.temanDiNegaraLuar && TEMAN.temanDiNegaraLuar(S, tm))) return;
       if (KAL.usia(S.hari, tm.tglLahir) < 18) return;
       if (tm.gender === pg && !bolehCowokU) return;
       if (seenNama[String(tm.nama || '').toLowerCase()]) return;
@@ -12500,7 +12505,7 @@
           (isPs && !kl.cutiHamil && (sedangKunjungIni || !kl.phLuar) ? '<button type="button" class="chip-tombol pilih" style="background:#be185d;color:#fff;border-color:#9d174d" data-aksi="ikutStudioIstri:' + kl.id + '">🎬 Ikut ke Studio Syuting</button>' : '') +
           (kl.phLuar && !sedangKunjungIni ? '<button type="button" class="chip-tombol" data-aksi="pilihKunjunganPh:' + kl.id + '">✈️ Kunjungi ke ' + esc(kl.phLuar.negaraNama) + '</button>' : '') +
           (sedangKunjungIni ? '<button type="button" class="chip-tombol" data-aksi="pulangDariPhLuar:1">🛫 Pulang ke Indonesia</button>' : '') +
-          (isPs && !kl.phLuar && !kl.cutiHamil ? '<button type="button" class="chip-tombol" data-aksi="tawarPhLuarIstri:' + kl.id + '">🌏 Cek Tawaran PH LN</button>' : '') +
+          (isPs && !kl.cutiHamil ? '<button type="button" class="chip-tombol" data-aksi="tawarPhLuarIstri:' + kl.id + '">🌍 Cek Tawaran PH Dunia</button>' : '') +
           (kl.cutiHamil && !kl.hamil ? '<button type="button" class="chip-tombol" data-aksi="lanjutKarirPornstar:' + kl.id + '">🎬 Aktifkan Lagi Karier Pornstar</button>' : '') +
           (kl.kontrakKerja ? '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="putusKontrakIstri:' + kl.id + '">⚖️ Putus Kontrak</button>' : '') +
         '</div>' +
@@ -15255,14 +15260,16 @@
       if (kl.sedangHb && nowTotAdg >= (kl.sedangHb.sampaiTotal || 0)) kl.sedangHb = null;
       return { id: kl.id, temanId: kl.temanId || null, nama: kl.nama, peran: kl.peran, gender: kl.gender || 'cewek', pasangan: DIRI.adalahPasangan(kl), livingTogether: !!(kl.livingTogether || kl.peran === 'serumah' || kl.peran === 'teman_rumah'), hamil: !!(kl.hamil && kl.hamil.terdeteksi), hamilBln: (kl.hamil && kl.hamil.terdeteksi) ? Math.max(0, (S.hari - (kl.hamil.mulai || S.hari)) / 30) : 0, usiaBln: usiaBulanKl(kl), usia: KAL.usia(S.hari, kl.tglLahir), tampilan: kl.tampilan || null, sedangHb: kl.sedangHb || null };
     }) : [];
-    if (main && window.KK_KAPAL && window.KK_KAPAL.simpananAktifDiRuanganList) {
+    var diLuarNegeriRumah = !!(main && S.kunjunganIstriLn && S.diri && S.diri.posisi === 'kos');
+    if (diLuarNegeriRumah) S.tamuRumah = null;
+    if (main && !diLuarNegeriRumah && window.KK_KAPAL && window.KK_KAPAL.simpananAktifDiRuanganList) {
       window.KK_KAPAL.simpananAktifDiRuanganList(S).forEach(function (smpRuang) {
         if (smpRuang && !kelDiRumah.some(function (k) { return k.temanId === smpRuang.id || k.id === ('simpanan:' + smpRuang.id); })) {
           kelDiRumah.push({ id: 'simpanan:' + smpRuang.id, nama: smpRuang.nama, peran: 'simpanan', gender: smpRuang.gender || 'cewek', pasangan: false, adalahSimpanan: true, hamil: false, usia: KAL.usia(S.hari, smpRuang.tglLahir), tampilan: smpRuang.tampilan || null, baju: smpRuang.gender === 'cewek' ? '#ec4899' : '#0284c7' });
         }
       });
     }
-    if (main && S.tamuRumah) {
+    if (main && !diLuarNegeriRumah && S.tamuRumah) {
       var tamuDuplikat = kelDiRumah.some(function (k) { return (k.temanId && k.temanId === S.tamuRumah.id) || (k.nama && S.tamuRumah.nama && k.nama.toLowerCase() === S.tamuRumah.nama.toLowerCase()); });
       var tamuLewat = S.tamuRumah.sampaiTotal
         ? ((S.hari || 1) * 1440 + (S.menit % 1440)) >= S.tamuRumah.sampaiTotal

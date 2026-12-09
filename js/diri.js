@@ -6713,28 +6713,79 @@
     { id: 'ph_id', nama: 'Studio Nusantara Dewasa', negaraId: 'id', negaraNama: 'Indonesia', kota: 'Jakarta', bendera: '🇮🇩', luar: false, tiketPP: 0, biayaHari: 0, honorMin: 1100000, honorMax: 2200000, gajiBlnMin: 10000000, gajiBlnMax: 15000000, negaraFilter: 'Indonesia' },
     { id: 'ph_sg', nama: 'Orchard Velvet PH', negaraId: 'sg', negaraNama: 'Singapura', kota: 'Orchard Road', bendera: '🇸🇬', luar: true, tiketPP: 3200000, biayaHari: 1400000, honorMin: 1900000, honorMax: 3600000, gajiBlnMin: 11500000, gajiBlnMax: 15000000, negaraFilter: 'Singapura' },
     { id: 'ph_th', nama: 'Bangkok Siam Studio', negaraId: 'th', negaraNama: 'Thailand', kota: 'Bangkok', bendera: '🇹🇭', luar: true, tiketPP: 3800000, biayaHari: 950000, honorMin: 1700000, honorMax: 3200000, gajiBlnMin: 11000000, gajiBlnMax: 14500000, negaraFilter: 'Thailand' },
+    { id: 'ph_ph', nama: 'Manila Pearl Adult PH', negaraId: 'ph', negaraNama: 'Filipina', kota: 'Manila (Makati)', bendera: '🇵🇭', luar: true, tiketPP: 4600000, biayaHari: 1000000, honorMin: 1750000, honorMax: 3300000, gajiBlnMin: 11000000, gajiBlnMax: 14500000, negaraFilter: 'Filipina' },
+    { id: 'ph_tw', nama: 'Taipei Neon Studio', negaraId: 'tw', negaraNama: 'Taiwan', kota: 'Taipei', bendera: '🇹🇼', luar: true, tiketPP: 7400000, biayaHari: 1400000, honorMin: 2300000, honorMax: 4200000, gajiBlnMin: 11500000, gajiBlnMax: 15000000, negaraFilter: 'Taiwan' },
     { id: 'ph_kr', nama: 'Seoul Hanbit Studio', negaraId: 'kr', negaraNama: 'Korea Selatan', kota: 'Seoul (Gangnam)', bendera: '🇰🇷', luar: true, tiketPP: 9500000, biayaHari: 1650000, honorMin: 2600000, honorMax: 4800000, gajiBlnMin: 12000000, gajiBlnMax: 15000000, negaraFilter: 'Korea' },
     { id: 'ph_jp', nama: 'Tokyo Sakura AV Studio', negaraId: 'jp', negaraNama: 'Jepang', kota: 'Tokyo (Shibuya)', bendera: '🇯🇵', luar: true, tiketPP: 11500000, biayaHari: 1850000, honorMin: 3000000, honorMax: 5600000, gajiBlnMin: 12500000, gajiBlnMax: 15000000, negaraFilter: 'Jepang' },
+    { id: 'ph_ae', nama: 'Dubai Oasis Studio', negaraId: 'ae', negaraNama: 'Uni Emirat Arab', kota: 'Dubai Marina', bendera: '🇦🇪', luar: true, tiketPP: 13800000, biayaHari: 2300000, honorMin: 3400000, honorMax: 6400000, gajiBlnMin: 13000000, gajiBlnMax: 15000000, negaraFilter: 'Dubai' },
+    { id: 'ph_tr', nama: 'Istanbul Bosphorus PH', negaraId: 'tr', negaraNama: 'Turki', kota: 'Istanbul', bendera: '🇹🇷', luar: true, tiketPP: 14500000, biayaHari: 1600000, honorMin: 2800000, honorMax: 5200000, gajiBlnMin: 12000000, gajiBlnMax: 15000000, negaraFilter: 'Turki' },
+    { id: 'ph_ru', nama: 'Moscow Velvet PH', negaraId: 'ru', negaraNama: 'Rusia', kota: 'Moskow', bendera: '🇷🇺', luar: true, tiketPP: 16200000, biayaHari: 1750000, honorMin: 3100000, honorMax: 5800000, gajiBlnMin: 12500000, gajiBlnMax: 15000000, negaraFilter: 'Rusia' },
+    { id: 'ph_cz', nama: 'Prague Gold Cinema', negaraId: 'cz', negaraNama: 'Ceko', kota: 'Praha', bendera: '🇨🇿', luar: true, tiketPP: 16900000, biayaHari: 1700000, honorMin: 3300000, honorMax: 6100000, gajiBlnMin: 12500000, gajiBlnMax: 15000000, negaraFilter: 'Ceko' },
+    { id: 'ph_hu', nama: 'Budapest Danube Studio', negaraId: 'hu', negaraNama: 'Hungaria', kota: 'Budapest', bendera: '🇭🇺', luar: true, tiketPP: 17100000, biayaHari: 1650000, honorMin: 3250000, honorMax: 6000000, gajiBlnMin: 12500000, gajiBlnMax: 15000000, negaraFilter: 'Hungaria' },
+    { id: 'ph_de', nama: 'Berlin Noir Production', negaraId: 'de', negaraNama: 'Jerman', kota: 'Berlin', bendera: '🇩🇪', luar: true, tiketPP: 17800000, biayaHari: 2100000, honorMin: 3400000, honorMax: 6300000, gajiBlnMin: 13000000, gajiBlnMax: 15000000, negaraFilter: 'Jerman' },
+    { id: 'ph_nl', nama: 'Amsterdam Redlight PH', negaraId: 'nl', negaraNama: 'Belanda', kota: 'Amsterdam', bendera: '🇳🇱', luar: true, tiketPP: 18000000, biayaHari: 2250000, honorMin: 3450000, honorMax: 6400000, gajiBlnMin: 13000000, gajiBlnMax: 15000000, negaraFilter: 'Belanda' },
+    { id: 'ph_fr', nama: 'Paris Lumiere Cinema', negaraId: 'fr', negaraNama: 'Prancis', kota: 'Paris', bendera: '🇫🇷', luar: true, tiketPP: 18400000, biayaHari: 2450000, honorMin: 3600000, honorMax: 6700000, gajiBlnMin: 13000000, gajiBlnMax: 15000000, negaraFilter: 'Prancis' },
+    { id: 'ph_es', nama: 'Barcelona Sol Studio', negaraId: 'es', negaraNama: 'Spanyol', kota: 'Barcelona', bendera: '🇪🇸', luar: true, tiketPP: 18600000, biayaHari: 2100000, honorMin: 3500000, honorMax: 6500000, gajiBlnMin: 13000000, gajiBlnMax: 15000000, negaraFilter: 'Spanyol' },
+    { id: 'ph_it', nama: 'Milan Moda Adult PH', negaraId: 'it', negaraNama: 'Italia', kota: 'Milan', bendera: '🇮🇹', luar: true, tiketPP: 18200000, biayaHari: 2200000, honorMin: 3400000, honorMax: 6400000, gajiBlnMin: 13000000, gajiBlnMax: 15000000, negaraFilter: 'Italia' },
     { id: 'ph_gb', nama: 'London Crown Studio', negaraId: 'gb', negaraNama: 'Inggris', kota: 'London (Soho)', bendera: '🇬🇧', luar: true, tiketPP: 18500000, biayaHari: 2400000, honorMin: 3500000, honorMax: 6500000, gajiBlnMin: 13000000, gajiBlnMax: 15000000, negaraFilter: 'Inggris' },
-    { id: 'ph_us', nama: 'LA Vivid Studio', negaraId: 'us', negaraNama: 'Amerika Serikat', kota: 'Los Angeles', bendera: '🇺🇸', luar: true, tiketPP: 22000000, biayaHari: 2600000, honorMin: 4000000, honorMax: 7500000, gajiBlnMin: 13500000, gajiBlnMax: 15000000, negaraFilter: 'Amerika' }
+    { id: 'ph_au', nama: 'Sydney Harbour Studio', negaraId: 'au', negaraNama: 'Australia', kota: 'Sydney', bendera: '🇦🇺', luar: true, tiketPP: 12400000, biayaHari: 2150000, honorMin: 3300000, honorMax: 6100000, gajiBlnMin: 12500000, gajiBlnMax: 15000000, negaraFilter: 'Australia' },
+    { id: 'ph_ca', nama: 'Toronto Maple Adult PH', negaraId: 'ca', negaraNama: 'Kanada', kota: 'Toronto', bendera: '🇨🇦', luar: true, tiketPP: 21200000, biayaHari: 2400000, honorMin: 3800000, honorMax: 7000000, gajiBlnMin: 13500000, gajiBlnMax: 15000000, negaraFilter: 'Kanada' },
+    { id: 'ph_us', nama: 'LA Vivid Studio', negaraId: 'us', negaraNama: 'Amerika Serikat', kota: 'Los Angeles', bendera: '🇺🇸', luar: true, tiketPP: 22000000, biayaHari: 2600000, honorMin: 4000000, honorMax: 7500000, gajiBlnMin: 13500000, gajiBlnMax: 15000000, negaraFilter: 'Amerika' },
+    { id: 'ph_br', nama: 'Rio Carnaval Studio', negaraId: 'br', negaraNama: 'Brasil', kota: 'Rio de Janeiro', bendera: '🇧🇷', luar: true, tiketPP: 23500000, biayaHari: 1850000, honorMin: 3500000, honorMax: 6600000, gajiBlnMin: 13000000, gajiBlnMax: 15000000, negaraFilter: 'Brasil' },
+    { id: 'ph_co', nama: 'Medellin Latina PH', negaraId: 'co', negaraNama: 'Kolombia', kota: 'Medellin', bendera: '🇨🇴', luar: true, tiketPP: 24200000, biayaHari: 1650000, honorMin: 3350000, honorMax: 6200000, gajiBlnMin: 12500000, gajiBlnMax: 15000000, negaraFilter: 'Kolombia' },
+    { id: 'ph_za', nama: 'Cape Town Sunset PH', negaraId: 'za', negaraNama: 'Afrika Selatan', kota: 'Cape Town', bendera: '🇿🇦', luar: true, tiketPP: 19200000, biayaHari: 1750000, honorMin: 3100000, honorMax: 5800000, gajiBlnMin: 12500000, gajiBlnMax: 15000000, negaraFilter: 'Afrika' }
   ];
   var AKTOR_PH_LUAR = {
     id: ['Raka Pratama', 'Dimas Anggara', 'Bima Putra', 'Arif Wijaya', 'Reza Mahendra', 'Bayu Kusuma'],
     sg: ['Brandon Tan', 'Jason Lim', 'Ryan Koh', 'Marcus Ng', 'Kenrick Yeo'],
     th: ['Somchai Chai', 'Narin Kanya', 'Preecha Watt', 'Kittisak Chaiyaphum', 'Tawan Srisai'],
+    ph: ['Marco Reyes', 'Carlo Mendoza', 'Rafael Santos', 'Luis Bautista'],
+    tw: ['Kevin Chen', 'Dylan Lin', 'Ethan Wu', 'Victor Hsu'],
     kr: ['Min-ho Lee', 'Joon-ki Park', 'Seo-jun Kang', 'Hyun-woo Choi', 'Tae-yang Kim'],
     jp: ['Kenji Takahashi', 'Haruto Sato', 'Daiki Tanaka', 'Ryo Nakamura', 'Kaito Yamamoto', 'Takumi Suzuki'],
+    ae: ['Tariq Al-Mansoor', 'Zayd Karim', 'Rami Haddad', 'Fares Nabil'],
+    tr: ['Emre Kaya', 'Kerem Demir', 'Arda Yilmaz', 'Caner Aydin'],
+    ru: ['Alexei Volkov', 'Dmitri Ivanov', 'Sergei Petrov', 'Nikolai Sokolov'],
+    cz: ['Lukas Novak', 'Tomas Svoboda', 'Jakub Dvorak', 'Martin Prochazka'],
+    hu: ['Gabor Kovacs', 'Bence Nagy', 'Zoltan Szabo', 'Adam Toth'],
+    de: ['Max Weber', 'Lukas Becker', 'Felix Hoffman', 'Julian Richter'],
+    nl: ['Bram De Vries', 'Daan Bakker', 'Sander Jansen', 'Thijs Visser'],
+    fr: ['Pierre Moreau', 'Julien Laurent', 'Antoine Dubois', 'Lucas Lefevre'],
+    es: ['Mateo Garcia', 'Diego Navarro', 'Carlos Ruiz', 'Pablo Torres'],
+    it: ['Marco Rossi', 'Lorenzo Conti', 'Matteo Ricci', 'Luca Romano'],
     gb: ['Oliver Bennett', 'Harry Fletcher', 'Liam Sterling', 'Arthur Shaw', 'Jack Turner'],
-    us: ['Johnny Sins', 'Manuel Ferrara', 'Keiran Lee', 'Mick Blue', 'Jordi El Nino', 'Lucas Frost', 'Tyler Nixon']
+    au: ['Lachlan Reid', 'Cooper Evans', 'Mitchell Hunt', 'Blake Taylor'],
+    ca: ['Noah Tremblay', 'Owen Gagnon', 'Connor Roy', 'Hunter Scott'],
+    us: ['Johnny Sins', 'Manuel Ferrara', 'Keiran Lee', 'Mick Blue', 'Jordi El Nino', 'Lucas Frost', 'Tyler Nixon'],
+    br: ['Rafael Silva', 'Thiago Santos', 'Bruno Costa', 'Gabriel Almeida'],
+    co: ['Mateo Morales', 'Santiago Castro', 'Andres Vargas', 'Juan Rojas'],
+    za: ['Liam Van Dijk', 'Thabo Mokoena', 'Kieran Botha', 'Dylan Nkosi']
   };
   var AKTRIS_PH_LUAR = {
     id: ['Siskaeee', 'Vina Garut', 'Nadia Putri', 'Bella Kirana', 'Citra Dewi'],
     sg: ['Evelyn Tan', 'Chloe Lim', 'Mei Ling', 'Sienna Koh'],
     th: ['Ploy Nattaya', 'May Suthida', 'Kanya Pim', 'Mint Natthida'],
+    ph: ['Alona Flores', 'Bea Dela Cruz', 'Katrina Ramos', 'Camille Navarro'],
+    tw: ['Vivian Chang', 'Ariel Lin', 'Claire Huang', 'Ruby Tsai'],
     kr: ['Ji-yeon Park', 'Soo-jin Han', 'Yuna Choi', 'Min-seo Kang'],
     jp: ['Yua Mikami', 'Eimi Fukada', 'Aoi Sora', 'Saika Kawakita', 'Minami Aizawa'],
+    ae: ['Layla Al-Zahra', 'Nadia Mansour', 'Yasmin Farid', 'Soraya Aziz'],
+    tr: ['Elif Yilmaz', 'Selin Demir', 'Defne Kaya', 'Melis Sahin'],
+    ru: ['Anastasia Orlova', 'Katerina Smirnova', 'Olga Morozova', 'Daria Ivanova'],
+    cz: ['Tereza Novakova', 'Karolina Horakova', 'Klara Kralova', 'Veronika Svobodova'],
+    hu: ['Reka Varga', 'Petra Molnar', 'Nora Kiss', 'Dora Farkas'],
+    de: ['Lena Meyer', 'Hannah Schultz', 'Mia Wagner', 'Sophie Fischer'],
+    nl: ['Lotte Bakker', 'Eva Jansen', 'Emma De Groot', 'Julia Smit'],
+    fr: ['Amelie Laurent', 'Chloé Moreau', 'Camille Girard', 'Manon Roux'],
+    es: ['Lucia Fernandez', 'Valentina Lopez', 'Sofia Martinez', 'Carmen Sanchez'],
+    it: ['Giulia Bianchi', 'Valentina Nappi', 'Elena Rossi', 'Chiara Esposito'],
     gb: ['Sophie Anderson', 'Rebecca More', 'Ella Hughes', 'Amberleigh West'],
-    us: ['Eva Elfie', 'Mia Malkova', 'Lana Rhoades', 'Abella Danger', 'Angela White']
+    au: ['Chloe Fraser', 'Savannah Bond', 'Ruby White', 'Mackenzie Mitchell'],
+    ca: ['Shyla Jennings', 'Natalie Brooks', 'Aubrey Sinclair', 'Claire Tremblay'],
+    us: ['Eva Elfie', 'Mia Malkova', 'Lana Rhoades', 'Abella Danger', 'Angela White'],
+    br: ['Camila Oliveira', 'Juliana Lima', 'Bruna Souza', 'Larissa Ferreira'],
+    co: ['Esperanza Gomez', 'Valentina Torres', 'Sofia Morales', 'Catalina Cruz'],
+    za: ['Zanele Dlamini', 'Tayla Botha', 'Nadia Naidoo', 'Megan Pretorius']
   };
 
   function isIstriPornstar(kl) {
@@ -7761,6 +7812,7 @@
     }
     if (S.ojek) S.ojek.online = false;
     if (S.travel) S.travel.aktif = false;
+    S.tamuRumah = null;
     if (S.diri) S.diri.posisi = 'kos';
     S.kunjunganIstriLn = {
       pasId: ps.id, pasNama: ps.nama, phId: ps.phLuar.phId, phNama: ps.phLuar.phNama,
@@ -7886,7 +7938,7 @@
         if (S.kunjunganIstriLn && S.kunjunganIstriLn.pasId === kl.id) S.kunjunganIstriLn = null;
         kabar.push('🏠 Kontrak luar negeri ' + kl.nama + ' di ' + nmNegPlg + ' selesai! Dia sudah terbang pulang ke rumah.');
       }
-      if (isIstriPornstar(kl) && !kl.phLuar && !kl.tawaranPh && !kl.cutiHamil && Math.random() < 0.22) {
+      if (isIstriPornstar(kl) && !kl.tawaranPh && !kl.cutiHamil && Math.random() < (kl.phLuar ? 0.14 : 0.28)) {
         var rTw = tawarkanPhLuarIstri(S, kl.id);
         if (rTw && rTw.ok && rTw.teks) kabar.push(rTw.teks);
       }

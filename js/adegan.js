@@ -4916,14 +4916,7 @@
       /* Lampu Tally Merah Kedip di Kamera (or kuning saat CUT/PREP/BREAK/WRAP) */
       var recBlink = studioAktifSyuting ? (Math.floor(t / 420) % 2 === 0) : true;
       if (recBlink) bulat(camX - 16, camY - 9 + gerakKam * 0.25, 3.2, studioAktifSyuting ? '#ef4444' : '#facc15');
-      /* Label Nama Perekam di bawah kamera / operator */
-      var lblKam = adaSosokKam ? ('🎥 Perekam: ' + (A.kameramenNama || 'Kameramen')) : '📷 Tripod / Stand Sendiri';
-      var wLblK = Math.min(168, Math.max(104, lblKam.length * 6.2 + 16));
-      kotakBulat(W - wLblK - 12, camY + 102, wLblK, 20, 7, 'rgba(15,23,42,0.88)');
-      cx.strokeStyle = '#f97316'; cx.lineWidth = 1.2; cx.strokeRect(W - wLblK - 11, camY + 103, wLblK - 2, 18);
-      cx.fillStyle = '#fff'; cx.font = '800 10px system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-      cx.fillText(lblKam, W - wLblK / 2 - 12, camY + 112);
-      /* Produser / Sutradara, Clapperboard & Suami Penonton saat Saksi Syuting Studio */
+      /* Produser / Sutradara, Clapperboard & Suami Penonton saat Saksi Syuting Studio (visual bersih tanpa teks menutupi karakter) */
       if (studioSaksi) {
         var prodX = 36, prodY = cy + 36 + Math.sin(t / 440) * 1.1;
         var tpProd = A.studioProduserTp || tampilanDariNama(A.studioProduser || 'Sutradara', 'cowok', false);
@@ -4933,31 +4926,15 @@
         /* Megafon / script di tangan Produser */
         cx.fillStyle = '#f97316';
         cx.beginPath(); cx.moveTo(prodX + 14, prodY + 16); cx.lineTo(prodX + 34, prodY + 8); cx.lineTo(prodX + 34, prodY + 26); cx.closePath(); cx.fill();
-        kotakBulat(8, prodY + 96, 114, 19, 6, 'rgba(15,23,42,0.9)');
-        cx.fillStyle = '#fde68a'; cx.font = '800 9.5px system-ui, sans-serif'; cx.textAlign = 'center';
-        cx.fillText('🎬 Produser: ' + String(A.studioProduser || 'Director').slice(0, 12), 65, prodY + 106);
 
-        /* Clapperboard / Slate saat Prep, Action awal, Cut, atau Wrap */
-        var slX = 24, slY = 200;
-        kotakBulat(slX, slY + 8, 56, 36, 4, '#111827');
+        /* Clapperboard / Slate visual bersih tanpa label menutupi karakter */
+        var slX = 24, slY = 204;
+        kotakBulat(slX, slY + 8, 42, 26, 4, '#111827');
         var angSlate = studioFase === 'cut' || studioFase === 'prep' ? -0.28 : 0.02;
         cx.save(); cx.translate(slX, slY + 8); cx.rotate(angSlate);
-        kotak(0, -8, 56, 8, '#f8fafc');
-        for (var st = 0; st < 4; st++) kotak(st * 14, -8, 7, 8, '#0f172a');
+        kotak(0, -6, 42, 6, '#f8fafc');
+        for (var st = 0; st < 3; st++) kotak(st * 14, -6, 7, 6, '#0f172a');
         cx.restore();
-        cx.fillStyle = studioFase === 'cut' ? '#facc15' : studioFase === 'syuting' ? '#4ade80' : '#f472b6';
-        cx.font = '900 8.5px system-ui, sans-serif'; cx.textAlign = 'center';
-        cx.fillText('TAKE ' + (A.studioTake || 1) + '/' + (A.studioSesi || 2), slX + 28, slY + 22);
-        cx.fillStyle = '#fff'; cx.font = '800 8px system-ui, sans-serif';
-        cx.fillText(studioFase === 'syuting' ? 'ACTION!' : studioFase === 'cut' ? 'CUT!' : studioFase === 'break' ? 'BREAK' : studioFase === 'wrap' ? 'WRAP!' : 'PREP', slX + 28, slY + 35);
-
-        /* Balon Instruksi Produser */
-        var quoteTxt = A.studioQuote || (studioFase === 'syuting' ? '🎬 ACTION! Tahan posisi & fokus kamera!' : studioFase === 'cut' ? '📢 CUT! Istirahat & ganti posisi berikutnya!' : studioFase === 'break' ? '☕ Istirahat kru & touch-up make-up!' : studioFase === 'wrap' ? '🎞️ IT\'S A WRAP! Kerja bagus semua!' : '💄 Siapkan set, lighting & briefing!');
-        var wQ = Math.min(228, Math.max(120, quoteTxt.length * 5.2 + 18));
-        kotakBulat(16, prodY - 38, wQ, 22, 8, studioFase === 'cut' ? 'rgba(234,179,8,0.94)' : studioFase === 'wrap' ? 'rgba(16,185,129,0.94)' : 'rgba(15,23,42,0.9)');
-        cx.fillStyle = studioFase === 'cut' ? '#0f172a' : '#fff';
-        cx.font = '800 9.5px system-ui, sans-serif'; cx.textAlign = 'left';
-        cx.fillText(quoteTxt.slice(0, 42), 23, prodY - 27);
 
         /* Suami (Pemain) Menonton Proses Syuting di Sudut Monitor VIP */
         var swX = 96, swY = cy + 68 + Math.sin(t / 520) * 0.9;
@@ -4965,12 +4942,9 @@
         _rrAnime(cx, swX - 12, swY + 10, 26, 44, 8, '#0f766e', '#042f2e');
         _rrAnime(cx, swX - 10, swY + 48, 22, 34, 5, '#1e293b', '#0f172a');
         gambarKepalaProfilAnime(swX + 2, swY - 5, 0.92, (s.gender || 'cowok') === 'cowok', 1, 0.04, tpSw, s.usiaPemain || 25);
-        kotakBulat(swX - 36, swY + 84, 86, 17, 6, 'rgba(15,118,110,0.92)');
-        cx.fillStyle = '#fff'; cx.font = '800 9px system-ui, sans-serif'; cx.textAlign = 'center';
-        cx.fillText('👀 ' + String(A.studioSuamiNama || s.namaPemain || 'Suami').slice(0, 12), swX + 7, swY + 93);
       }
       /* Bingkai Viewfinder Kamera Studio di Layar + Reticle Fokus Tengah */
-      cx.strokeStyle = 'rgba(255,255,255,0.55)'; cx.lineWidth = 2;
+      cx.strokeStyle = 'rgba(255,255,255,0.45)'; cx.lineWidth = 1.8;
       var vx0 = 18, vy0 = 166, vx1 = W - 18, vy1 = cy + 124, cl = 16;
       cx.beginPath();
       cx.moveTo(vx0, vy0 + cl); cx.lineTo(vx0, vy0); cx.lineTo(vx0 + cl, vy0);
@@ -4978,48 +4952,38 @@
       cx.moveTo(vx0, vy1 - cl); cx.lineTo(vx0, vy1); cx.lineTo(vx0 + cl, vy1);
       cx.moveTo(vx1 - cl, vy1); cx.lineTo(vx1, vy1); cx.lineTo(vx1, vy1 - cl);
       cx.stroke();
-      cx.strokeStyle = 'rgba(250,204,21,0.55)'; cx.lineWidth = 1.4;
+      cx.strokeStyle = 'rgba(250,204,21,0.45)'; cx.lineWidth = 1.2;
       cx.strokeRect(138 + Math.sin(t / 500) * 2, cy - 28, 36, 26);
-      /* Badge REC 4K 60FPS (or PAUSED/CUT saat jeda studio) & Timecode + VU Meter Audio */
-      kotakBulat(26, 174, 108, 20, 6, 'rgba(15,23,42,0.78)');
-      if (recBlink) bulat(37, 184, 4.5, studioAktifSyuting ? '#ef4444' : '#facc15');
-      cx.fillStyle = '#fff'; cx.font = '800 10px system-ui, sans-serif'; cx.textAlign = 'left'; cx.textBaseline = 'middle';
-      cx.fillText(studioAktifSyuting ? 'REC 4K 60FPS' : (studioFase === 'cut' ? 'PAUSED · CUT!' : studioFase === 'prep' ? 'PREP SET...' : studioFase === 'break' ? 'CREW BREAK' : 'WRAP! SELESAI'), 46, 184);
-      for (var vu = 0; vu < 5; vu++) {
-        var vuh = 4 + Math.round(Math.abs(Math.sin(t / 130 + vu * 1.1)) * 9);
-        kotak(126 + vu * 4.5, 191 - vuh, 3, vuh, vu > 3 ? '#f97316' : '#22c55e');
-      }
+      /* Badge REC ringkas di sudut atas saja agar wajah & tubuh karakter bersih */
+      kotakBulat(20, 170, 56, 17, 6, 'rgba(15,23,42,0.72)');
+      if (recBlink) bulat(29, 178.5, 3.8, studioAktifSyuting ? '#ef4444' : '#facc15');
+      cx.fillStyle = '#fff'; cx.font = '800 9px system-ui, sans-serif'; cx.textAlign = 'left'; cx.textBaseline = 'middle';
+      cx.fillText(studioAktifSyuting ? 'REC' : (studioFase === 'cut' ? 'CUT' : studioFase === 'prep' ? 'PREP' : studioFase === 'break' ? 'BRK' : 'WRAP'), 36, 178.5);
       var secRec = Math.floor((u * 1240) % 60), minRec = Math.floor((u * 1240) / 60);
-      kotakBulat(W - 106, 174, 80, 20, 6, 'rgba(15,23,42,0.78)');
+      kotakBulat(W - 88, 170, 68, 17, 6, 'rgba(15,23,42,0.72)');
       cx.fillStyle = '#fff'; cx.textAlign = 'center';
-      cx.fillText('00:' + ('0' + minRec).slice(-2) + ':' + ('0' + secRec).slice(-2), W - 66, 184);
+      cx.fillText('00:' + ('0' + minRec).slice(-2) + ':' + ('0' + secRec).slice(-2), W - 54, 178.5);
       cx.restore();
     }
     var dim = Math.min(isOfCam ? 0.22 : 0.45, u * (isOfCam ? 0.3 : 0.7)); cx.fillStyle = 'rgba(20,6,20,' + dim.toFixed(2) + ')'; cx.fillRect(0, 0, W, H);
-    /* judul, jam, progres */
+    /* judul, jam, progres (naik ke atas frame saat syuting/cam agar tidak menumpuk di karakter) */
     var jm = s.menit % 1440, jj = ('0' + Math.floor(jm / 60)).slice(-2) + '.' + ('0' + Math.floor(jm % 60)).slice(-2);
-    cx.textBaseline = 'middle'; cx.lineWidth = 5; cx.strokeStyle = 'rgba(30,12,28,.75)'; cx.fillStyle = '#fff';
-    cx.font = '800 ' + (isOfCam ? '15.5px' : '20px') + ' "Baloo 2", "Nunito", system-ui, sans-serif';
-    var totalPtn = 1 + ((A.extraPartners && A.extraPartners.length) || 0);
-    var namaRanjang = A.istriDanPriaSaja
-      ? ((A.castANama || 'Istri') + ' & ' + (A.nama || 'Pria'))
-      : (A.nama ? (A.nama + (A.nama2 ? ' & ' + A.nama2 : '') + (A.nama3 ? ' & ' + A.nama3 : '')) : '');
-    var jd = studioSaksi
-      ? ('🎬 Syuting ' + (A.castANama || 'Istri') + ' (' + (A.studioNegara || 'Studio') + ') · Take ' + (A.studioTake || 1) + '/' + (A.studioSesi || 2))
-      : isOfCam
-        ? (A.judulOf || ((A.isPornhubCam ? '🟠 Rekam Pornhub' : A.sgPh ? '🇸🇬 Syuting PH Singapore' : '🎥 Rekaman Studio OnlyFans') + (namaRanjang ? (' · ' + namaRanjang + (!A.istriDanPriaSaja && totalPtn > 1 ? (' +' + (totalPtn - 1)) : '')) : ' · Solo')))
-        : (A.istriDanPriaSaja
-            ? ('🔥 ' + namaRanjang + ' Berdua')
-            : ((v === 'ciuman' ? 'Ciuman hangat' : isForeplayIntro ? 'Foreplay romantis' : A.nama3 ? 'Waktu hangat ber-4' : A.nama2 ? 'Waktu hangat bertiga' : (HB_JUDUL[v] || 'Waktu berdua')) + (namaRanjang ? ' · ' + namaRanjang : '')));
-    cx.textAlign = 'center';
-    cx.strokeText(jd, W / 2, 212); cx.fillText(jd, W / 2, 212);
-    var subRec = studioSaksi
-      ? ((A.studioSub || ('🎥 Produser: ' + (A.studioProduser || 'Director') + ' · Video ~' + (A.studioVideoLabel || '1 jam'))) + ' · Pukul ' + jj)
-      : isOfCam
-        ? ((A.kameramenNama ? ('🎥 Perekam: ' + A.kameramenNama) : '🎥 Studio Kamera Aktif') + ' · Pukul ' + jj)
-        : ('Pukul ' + jj);
-    cx.font = '800 13.5px "Nunito", system-ui, sans-serif'; cx.strokeText(subRec, W / 2, 238); cx.fillText(subRec, W / 2, 238);
-    kotakBulat(70, 256, 220, 8, 4, 'rgba(255,255,255,.3)'); kotakBulat(70, 256, Math.max(8, 220 * u), 8, 4, A.isPornhubCam ? '#f97316' : (isOfCam ? '#00aff0' : '#ff5c8a'));
+    if (!isOfCam && !studioSaksi) {
+      cx.textBaseline = 'middle'; cx.lineWidth = 5; cx.strokeStyle = 'rgba(30,12,28,.75)'; cx.fillStyle = '#fff';
+      cx.font = '800 20px "Baloo 2", "Nunito", system-ui, sans-serif';
+      var namaRanjang = A.istriDanPriaSaja
+        ? ((A.castANama || 'Istri') + ' & ' + (A.nama || 'Pria'))
+        : (A.nama ? (A.nama + (A.nama2 ? ' & ' + A.nama2 : '') + (A.nama3 ? ' & ' + A.nama3 : '')) : '');
+      var jd = A.istriDanPriaSaja
+        ? ('🔥 ' + namaRanjang + ' Berdua')
+        : ((v === 'ciuman' ? 'Ciuman hangat' : isForeplayIntro ? 'Foreplay romantis' : A.nama3 ? 'Waktu hangat ber-4' : A.nama2 ? 'Waktu hangat bertiga' : (HB_JUDUL[v] || 'Waktu berdua')) + (namaRanjang ? ' · ' + namaRanjang : ''));
+      cx.textAlign = 'center';
+      cx.strokeText(jd, W / 2, 212); cx.fillText(jd, W / 2, 212);
+      cx.font = '800 13.5px "Nunito", system-ui, sans-serif'; cx.strokeText('Pukul ' + jj, W / 2, 238); cx.fillText('Pukul ' + jj, W / 2, 238);
+      kotakBulat(70, 256, 220, 8, 4, 'rgba(255,255,255,.3)'); kotakBulat(70, 256, Math.max(8, 220 * u), 8, 4, '#ff5c8a');
+    } else {
+      kotakBulat(70, 148, 220, 6, 3, 'rgba(255,255,255,.28)'); kotakBulat(70, 148, Math.max(8, 220 * u), 6, 3, A.isPornhubCam ? '#f97316' : '#ec4899');
+    }
   }
   function isHbDiRanjangRumah(s) {
     var A = s && s.hbAnim;
@@ -5531,34 +5495,25 @@
         cx.beginPath(); cx.moveTo(camRx - 20, camRy); cx.lineTo(xKasur + 24, yBantal - 24); cx.lineTo(xKasur + 24, yBantal + 34); cx.closePath(); cx.stroke();
         cx.restore();
 
-        /* Produser / Sutradara di sisi ranjang + balon instruksi (ACTION / CUT / PREP / BREAK / WRAP) */
+        /* Produser / Sutradara di sisi ranjang (bersih tanpa badge teks menutupi karakter; info fase tampil di dock pojok) */
         var tpPrR = Ahb.studioProduserTp || tampilanDariNama(Ahb.studioProduser || 'Produser', 'cowok', false);
         gambarKarakterRumah(196, yBerdiri + 4, 'cowok', t * 0.6, {
-          diRumah: true, skala: 0.92, namaAsli: Ahb.studioProduser || 'Produser', tampilan: tpPrR, usia: 38, baju: '#1e293b', label: '🎬 Produser'
+          diRumah: true, skala: 0.92, namaAsli: Ahb.studioProduser || 'Produser', tampilan: tpPrR, usia: 38, baju: '#1e293b', label: ''
         });
-        /* Clapperboard kecil di sebelah Produser */
-        kotakBulat(174, yBerdiri - 74, 24, 15, 2.5, '#0f172a');
-        kotak(174, yBerdiri - 77, 24, 4, syutAkt ? '#4ade80' : '#facc15');
-        cx.fillStyle = '#fff'; cx.font = '800 6.5px system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-        cx.fillText('T' + (Ahb.studioTake || 1) + '/' + (Ahb.studioSesi || 2), 186, yBerdiri - 66);
-
-        var qStudioR = Ahb.studioQuote || (syutAkt ? '🎬 ACTION!' : studioFaseR === 'cut' ? '📢 CUT!' : studioFaseR === 'break' ? '☕ BREAK' : studioFaseR === 'wrap' ? '🎞️ WRAP!' : '💄 PREP SET');
-        var qW = Math.min(182, Math.max(96, qStudioR.length * 4.4 + 14));
-        kotakBulat(Math.max(12, 196 - qW / 2), yBerdiri - 118, qW, 18, 7, studioFaseR === 'cut' ? 'rgba(250,204,21,0.95)' : syutAkt ? 'rgba(220,38,38,0.92)' : 'rgba(15,23,42,0.9)');
-        cx.fillStyle = studioFaseR === 'cut' ? '#0f172a' : '#fff';
-        cx.font = '800 8px "Nunito", system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-        cx.fillText(qStudioR.slice(0, 38), Math.max(12, 196 - qW / 2) + qW / 2, yBerdiri - 109);
+        /* Clapperboard visual kecil di dekat Produser tanpa tulisan menutupi */
+        kotakBulat(174, yBerdiri - 74, 22, 13, 2.5, '#0f172a');
+        kotak(174, yBerdiri - 77, 22, 3.5, syutAkt ? '#4ade80' : '#facc15');
 
         /* Kameramen mengoperasikan kamera */
         var tpKmR = Ahb.kameramenTp || tampilanDariNama(Ahb.kameramenNama || 'Kameramen', 'cowok', false);
         gambarKarakterRumah(248, yBerdiri + 8, 'cowok', t * 0.7, {
-          diRumah: true, skala: 0.92, namaAsli: Ahb.kameramenNama || 'Kameramen', tampilan: tpKmR, usia: Ahb.kameramenUsia || 27, baju: '#334155', label: '🎥 Kameramen'
+          diRumah: true, skala: 0.92, namaAsli: Ahb.kameramenNama || 'Kameramen', tampilan: tpKmR, usia: Ahb.kameramenUsia || 27, baju: '#334155', label: ''
         });
 
         /* Suami (Pemain) menonton di area monitor kamar */
         var tpSwR = Ahb.studioSuamiTp || s.tampilan || tampilanDariNama(s.namaPemain || 'Suami', s.gender || 'cowok', false);
         gambarKarakterRumah(296, yBerdiri + 10, s.gender || 'cowok', t * 0.5, {
-          diRumah: true, skala: 0.94, namaAsli: Ahb.studioSuamiNama || s.namaPemain || 'Suami', tampilan: tpSwR, usia: s.usiaPemain || 25, baju: s.warnaBaju || '#0f766e', label: '👀 ' + String(Ahb.studioSuamiNama || s.namaPemain || 'Suami').split(' ')[0]
+          diRumah: true, skala: 0.94, namaAsli: Ahb.studioSuamiNama || s.namaPemain || 'Suami', tampilan: tpSwR, usia: s.usiaPemain || 25, baju: s.warnaBaju || '#0f766e', label: ''
         });
       }
       /* Jangan hilangkan penghuni lain di sekitar (keluarga/adik yg berdiri atau adik yg sedang HB)! */
@@ -5574,7 +5529,7 @@
         var tpKlL = kl.tampilan || tampilanDariNama(kl.nama, kl.gender, kl.usia < 12);
         var axL = posLainHb[idxL][0], ayL = yBerdiri + posLainHb[idxL][1];
         gambarKarakterRumah(axL, ayL, kl.gender, t + 500 * (idxL + 1), {
-          diRumah: true, skala: skL, namaAsli: kl.nama, tampilan: tpKlL, usia: kl.usia, baju: (tpKlL && tpKlL.baju) || (kl.gender === 'cewek' ? '#e88a3e' : '#3d8f52'), label: kl.nama
+          diRumah: true, skala: skL, namaAsli: kl.nama, tampilan: tpKlL, usia: kl.usia, baju: (tpKlL && tpKlL.baju) || (kl.gender === 'cewek' ? '#e88a3e' : '#3d8f52'), label: (studioOn || Ahb.onlyfansCam || (Ahb.rekamMode && Ahb.rekamMode !== 'off')) ? '' : kl.nama
         });
       });
       return;
@@ -6652,26 +6607,17 @@
       cx.beginPath(); cx.arc(rlX + 1.4, lantai - 49, 10.5, 0, Math.PI * 2); cx.stroke();
       cx.strokeStyle = 'rgba(244,114,182,0.5)'; cx.lineWidth = 2;
       cx.beginPath(); cx.arc(rlX + 1.4, lantai - 49, 13.5, 0, Math.PI * 2); cx.stroke();
-      /* Boom Mic di atas ranjang */
+      /* Boom Mic di atas ranjang (tanpa papan teks dinding agar karakter bersih) */
       cx.strokeStyle = '#1e293b'; cx.lineWidth = 2.2;
       cx.beginPath(); cx.moveTo(286, lantai - 122); cx.lineTo(xKasur + 112, yBantal - 48); cx.stroke();
       kotakBulat(xKasur + 96, yBantal - 52, 18, 7, 3.5, '#334155');
-      /* Papan Neon & Badge REC Studio di dinding */
-      var txtSt = '🎬 ' + String(stAn.studioPhNama || 'STUDIO PH').slice(0, 18).toUpperCase() + ' · TAKE ' + (stAn.studioTake || 1) + '/' + (stAn.studioSesi || 2);
-      var wSign = Math.min(220, Math.max(130, txtSt.length * 5.2 + 24));
-      kotakBulat(rX0 + rW / 2 - wSign / 2, lantai - 196, wSign, 18, 6, 'rgba(15,23,42,0.86)');
-      cx.strokeStyle = stAn.studioFase === 'syuting' ? '#ef4444' : '#facc15'; cx.lineWidth = 1.2;
-      cx.strokeRect(rX0 + rW / 2 - wSign / 2 + 1, lantai - 195, wSign - 2, 16);
-      cx.font = '800 8px system-ui, sans-serif'; cx.fillStyle = stAn.studioFase === 'syuting' ? '#fda4af' : '#fde68a';
-      cx.textAlign = 'center'; cx.textBaseline = 'middle';
-      cx.fillText(txtSt, rX0 + rW / 2, lantai - 187);
       cx.restore();
     }
 
     /* 8. Gambar penghuni rumah berdiri tegak proporsional di depan perabot */
     gambarPenghuniRumah(s, t, xKasur, yBantal, yBerdiri, lantai, b, kamarTidurSlots);
     pencahayaanRuangan(m, s.tidur, t);
-    if (s.kunjunganIstriLn) {
+    if (s.kunjunganIstriLn && !s.hbAnim) {
       var kjLn = s.kunjunganIstriLn;
       var lblLn = (kjLn.bendera || '✈️') + ' Kamar ' + (kjLn.pasNama || 'Istri') + ' · ' + (kjLn.kota || '') + ', ' + (kjLn.negaraNama || '');
       cx.save();
