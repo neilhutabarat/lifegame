@@ -1575,7 +1575,19 @@
     sigra:           { src: 'img/mobil/sigra.webp?v=1',           dx: 10, dy: 12.1, dw: 180, dh: 70.7, wb: 47.7, wf: 161.2, wy: 69.0, wr: 13.8, head: [169, 52, 15, 7] },
     avanza:          { src: 'img/mobil/avanza.webp?v=1',          dx: 9,  dy: 10.0, dw: 182, dh: 72.8, wb: 44.5, wf: 159.3, wy: 68.6, wr: 14.2, head: [170, 51, 15, 7] },
     ertiga:          { src: 'img/mobil/ertiga.webp?v=1',          dx: 9,  dy: 12.7, dw: 182, dh: 70.1, wb: 44.6, wf: 159.0, wy: 69.1, wr: 13.7, head: [170, 52, 15, 7] },
-    innova:          { src: 'img/mobil/innova.webp?v=1',          dx: 7,  dy: 7.8,  dw: 186, dh: 75.0, wb: 44.9, wf: 157.2, wy: 68.2, wr: 14.6, head: [172, 50, 15, 7] }
+    innova:          { src: 'img/mobil/innova.webp?v=1',          dx: 7,  dy: 7.8,  dw: 186, dh: 75.0, wb: 44.9, wf: 157.2, wy: 68.2, wr: 14.6, head: [172, 50, 15, 7] },
+    xenia:           { src: 'img/mobil/xenia.webp?v=1',           dx: 10, dy: 12.7, dw: 180, dh: 70.1, wb: 44.4, wf: 159.9, wy: 69.0, wr: 13.8, head: [176, 49, 15, 7] },
+    xpander:         { src: 'img/mobil/xpander.webp?v=1',         dx: 10, dy: 13.5, dw: 180, dh: 69.3, wb: 44.8, wf: 155.6, wy: 68.1, wr: 14.7, head: [176, 50, 15, 7] },
+    veloz:           { src: 'img/mobil/veloz.webp?v=1',           dx: 10, dy: 13.5, dw: 180, dh: 69.3, wb: 44.9, wf: 158.1, wy: 68.0, wr: 14.8, head: [176, 50, 15, 7] },
+    zenix:           { src: 'img/mobil/zenix.webp?v=1',           dx: 10, dy: 15.3, dw: 180, dh: 67.5, wb: 45.1, wf: 155.1, wy: 68.0, wr: 14.8, head: [176, 50, 15, 7] },
+    rush:            { src: 'img/mobil/rush.webp?v=1',            dx: 10, dy: 11.2, dw: 180, dh: 71.6, wb: 49.2, wf: 160.0, wy: 67.8, wr: 15.0, head: [176, 48, 15, 7] },
+    terios:          { src: 'img/mobil/terios.webp?v=1',          dx: 10, dy: 11.6, dw: 180, dh: 71.2, wb: 47.6, wf: 161.5, wy: 68.0, wr: 14.8, head: [176, 49, 15, 7] },
+    brv:             { src: 'img/mobil/brv.webp?v=1',             dx: 10, dy: 14.6, dw: 180, dh: 68.2, wb: 45.3, wf: 157.4, wy: 67.6, wr: 15.2, head: [176, 50, 15, 7] },
+    xl7:             { src: 'img/mobil/xl7.webp?v=1',             dx: 10, dy: 13.1, dw: 180, dh: 69.7, wb: 45.4, wf: 157.0, wy: 67.8, wr: 15.0, head: [176, 49, 15, 7] },
+    /* Mobil Mewah & Sedan 3D Photorealistic Sprites */
+    fortuner:        { src: 'img/mobil/fortuner.webp?v=1',        dx: 10, dy: 9.3,  dw: 180, dh: 73.5, wb: 47.5, wf: 154.6, wy: 67.2, wr: 15.6, head: [176, 48, 15, 7] },
+    fortuner24:      { src: 'img/mobil/fortuner.webp?v=1',        dx: 10, dy: 9.3,  dw: 180, dh: 73.5, wb: 47.5, wf: 154.6, wy: 67.2, wr: 15.6, head: [176, 48, 15, 7] },
+    civicrs:         { src: 'img/mobil/civicrs.webp?v=1',         dx: 8,  dy: 22.8, dw: 184, dh: 60.0, wb: 44.4, wf: 157.2, wy: 68.0, wr: 14.8, head: [178, 54, 15, 7] }
   };
   var _sprImgCache = {};
   function ambilSpriteMobilImg(id) {
