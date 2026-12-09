@@ -1604,7 +1604,18 @@
     carry:           { src: 'img/mobil/carry.webp?v=1',           dx: 13, dy: 1.2,  dw: 174, dh: 81.6, wb: 48.0, wf: 147.8, wy: 68.2, wr: 14.6, head: [173, 44, 15, 7] },
     l300:            { src: 'img/mobil/l300.webp?v=1',            dx: 13, dy: 2.1,  dw: 174, dh: 80.7, wb: 55.5, wf: 149.4, wy: 68.2, wr: 14.6, head: [173, 44, 15, 7] },
     traga:           { src: 'img/mobil/traga.webp?v=1',           dx: 13, dy: 8.4,  dw: 174, dh: 74.4, wb: 59.1, wf: 151.3, wy: 68.3, wr: 14.5, head: [173, 47, 15, 7] },
-    gr86:            { src: 'img/mobil/gr86.webp?v=1',            dx: 8,  dy: 22.9, dw: 184, dh: 59.9, wb: 43.9, wf: 156.1, wy: 67.6, wr: 15.2, head: [178, 54, 15, 7] }
+    gr86:            { src: 'img/mobil/gr86.webp?v=1',            dx: 8,  dy: 22.9, dw: 184, dh: 59.9, wb: 43.9, wf: 156.1, wy: 67.6, wr: 15.2, head: [178, 54, 15, 7] },
+    /* Batch Sprite Otomatis #1: Hatchback, Crossover, EV & Hybrid 3D Photorealistic Sprites */
+    cloudev:         { src: 'img/mobil/cloudev.webp?v=1',         dx: 10, dy: 12.7, dw: 180, dh: 70.1, wb: 43.6, wf: 158.6, wy: 67.8, wr: 15.0, head: [176, 49, 15, 7] },
+    cityhb:          { src: 'img/mobil/cityhb.webp?v=1',          dx: 10, dy: 17.8, dw: 180, dh: 65.0, wb: 40.5, wf: 154.1, wy: 68.2, wr: 14.6, head: [176, 52, 15, 7] },
+    yariscross:      { src: 'img/mobil/yariscross.webp?v=1',      dx: 10, dy: 12.4, dw: 180, dh: 70.4, wb: 41.2, wf: 155.9, wy: 68.0, wr: 14.8, head: [176, 49, 15, 7] },
+    omoda5:          { src: 'img/mobil/omoda5.webp?v=1',          dx: 10, dy: 15.0, dw: 180, dh: 67.8, wb: 43.6, wf: 156.1, wy: 68.0, wr: 14.8, head: [176, 50, 15, 7] },
+    omoda_e5:        { src: 'img/mobil/omoda_e5.webp?v=1',        dx: 10, dy: 15.8, dw: 180, dh: 67.0, wb: 43.1, wf: 155.4, wy: 68.1, wr: 14.7, head: [176, 51, 15, 7] },
+    wrv:             { src: 'img/mobil/wrv.webp?v=1',             dx: 10, dy: 9.7,  dw: 180, dh: 73.1, wb: 41.3, wf: 155.3, wy: 67.6, wr: 15.2, head: [176, 48, 15, 7] },
+    mazda3:          { src: 'img/mobil/mazda3.webp?v=1',          dx: 8,  dy: 20.3, dw: 184, dh: 62.5, wb: 38.7, wf: 158.2, wy: 68.4, wr: 14.4, head: [178, 53, 15, 7] },
+    zenix27:         { src: 'img/mobil/zenix27.webp?v=1',         dx: 10, dy: 14.5, dw: 180, dh: 68.3, wb: 45.4, wf: 156.6, wy: 67.8, wr: 15.0, head: [176, 50, 15, 7] },
+    avanzahev27:     { src: 'img/mobil/avanzahev27.webp?v=1',     dx: 10, dy: 13.9, dw: 180, dh: 68.9, wb: 44.8, wf: 157.6, wy: 67.8, wr: 15.0, head: [176, 50, 15, 7] },
+    hrvhev26:        { src: 'img/mobil/hrvhev26.webp?v=1',        dx: 10, dy: 16.4, dw: 180, dh: 66.4, wb: 43.2, wf: 155.6, wy: 67.4, wr: 15.4, head: [176, 51, 15, 7] }
   };
   var _sprImgCache = {};
   function ambilSpriteMobilImg(id) {
