@@ -5024,6 +5024,7 @@
   function isHbDiRanjangRumah(s) {
     var A = s && s.hbAnim;
     if (!A || s.posisi !== 'kos') return false;
+    if (A.studioSaksi) return true;
     if (A.onlyfansCam || A.isPornhubCam || A.sgPh) return false;
     var v = A.varian || 'kamar';
     if (A.mesra && (v === 'ciuman' || v === 'foreplay')) return true; /* P468: ciuman & cium leher langsung di tempat (karakter asli), tanpa pindah tayangan */
@@ -5485,6 +5486,9 @@
     if (s.hbAnim) {
       var Ahb = s.hbAnim, gayaR = Ahb.gaya || 'romantis', varR = Ahb.varian || 'kamar';
       if (gayaR === 'gaya_69' || gayaR === 'peluk_belakang' || gayaR === 'cuddling_tidur') gayaR = 'romantis';
+      var studioOn = !!Ahb.studioSaksi;
+      var studioFaseR = Ahb.studioFase || 'syuting';
+      var tHbRum = (studioOn && studioFaseR !== 'syuting') ? 0 : t;
       var gAhb = Ahb.castAGender || s.gender || 'cewek';
       var gBhb = Ahb.gB || (gAhb === 'cowok' ? 'cewek' : 'cowok');
       var tpAhb = Ahb.castATp || s.tampilan || tampilanDariNama(Ahb.castANama || s.namaPemain || '', gAhb, false);
@@ -5499,17 +5503,68 @@
         ? Ahb.extraPartners
         : (Ahb.nama2 ? [{ nama: Ahb.nama2, g: Ahb.gC || gBhb, tp: Ahb.tpC, usia: Ahb.usiaC || 24 }].concat(Ahb.nama3 ? [{ nama: Ahb.nama3, g: Ahb.gD || gBhb, tp: Ahb.tpD, usia: Ahb.usiaD || 24 }] : []) : []);
       if (Ahb.mesra && (varR === 'ciuman' || varR === 'foreplay')) {
-        gambarMesraBerdiri(186 + _geserPrb * 0.3, yBerdiri, t, objCwo, objCwk, varR === 'foreplay');
+        gambarMesraBerdiri(186 + _geserPrb * 0.3, yBerdiri, tHbRum, objCwo, objCwk, varR === 'foreplay');
       } else if (varR === 'sofa') {
-        gambarHbTubuhDiRanjang(230, lantai + 14, t, pBawahHb, pAtasHb, gayaR, { tanpaSelimut: true, extraPartners: exListHb });
+        gambarHbTubuhDiRanjang(230, lantai + 14, tHbRum, pBawahHb, pAtasHb, gayaR, { tanpaSelimut: true, extraPartners: exListHb });
       } else if (varR === 'tv') {
-        gambarHbTubuhDiRanjang(126, lantai + 34, t, pBawahHb, pAtasHb, gayaR, { tanpaSelimut: true, extraPartners: exListHb });
+        gambarHbTubuhDiRanjang(126, lantai + 34, tHbRum, pBawahHb, pAtasHb, gayaR, { tanpaSelimut: true, extraPartners: exListHb });
       } else {
-        gambarHbTubuhDiRanjang(xKasur, yBantal, t, pBawahHb, pAtasHb, gayaR, { extraPartners: exListHb });
+        gambarHbTubuhDiRanjang(xKasur, yBantal, tHbRum, pBawahHb, pAtasHb, gayaR, { extraPartners: exListHb });
+      }
+      /* Kru studio (Produser, Kameramen + Tripod Kamera, Suami Menonton) tepat di kamar yg sama! */
+      if (studioOn) {
+        var syutAkt = studioFaseR === 'syuting';
+        /* Tripod & Kamera 4K mengarah ke ranjang */
+        var camRx = 224, camRy = yBerdiri - 38;
+        cx.save();
+        cx.strokeStyle = '#1e293b'; cx.lineWidth = 2.6;
+        cx.beginPath();
+        cx.moveTo(camRx, camRy + 6); cx.lineTo(camRx - 11, yBerdiri + 4);
+        cx.moveTo(camRx, camRy + 6); cx.lineTo(camRx + 1, yBerdiri + 6);
+        cx.moveTo(camRx, camRy + 6); cx.lineTo(camRx + 11, yBerdiri + 4);
+        cx.stroke();
+        kotakBulat(camRx - 11, camRy - 7, 19, 13, 3, '#0f172a');
+        kotakBulat(camRx - 19, camRy - 4, 9, 8, 2, '#334155');
+        bulat(camRx - 19, camRy, 3.2, '#0ea5e9');
+        if (!syutAkt || Math.floor(t / 400) % 2 === 0) bulat(camRx - 8, camRy - 4, 2.1, syutAkt ? '#ef4444' : '#facc15');
+        cx.strokeStyle = syutAkt ? 'rgba(56,189,248,0.18)' : 'rgba(250,204,21,0.12)'; cx.lineWidth = 1.1;
+        cx.beginPath(); cx.moveTo(camRx - 20, camRy); cx.lineTo(xKasur + 24, yBantal - 24); cx.lineTo(xKasur + 24, yBantal + 34); cx.closePath(); cx.stroke();
+        cx.restore();
+
+        /* Produser / Sutradara di sisi ranjang + balon instruksi (ACTION / CUT / PREP / BREAK / WRAP) */
+        var tpPrR = Ahb.studioProduserTp || tampilanDariNama(Ahb.studioProduser || 'Produser', 'cowok', false);
+        gambarKarakterRumah(196, yBerdiri + 4, 'cowok', t * 0.6, {
+          diRumah: true, skala: 0.92, namaAsli: Ahb.studioProduser || 'Produser', tampilan: tpPrR, usia: 38, baju: '#1e293b', label: '🎬 Produser'
+        });
+        /* Clapperboard kecil di sebelah Produser */
+        kotakBulat(174, yBerdiri - 74, 24, 15, 2.5, '#0f172a');
+        kotak(174, yBerdiri - 77, 24, 4, syutAkt ? '#4ade80' : '#facc15');
+        cx.fillStyle = '#fff'; cx.font = '800 6.5px system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+        cx.fillText('T' + (Ahb.studioTake || 1) + '/' + (Ahb.studioSesi || 2), 186, yBerdiri - 66);
+
+        var qStudioR = Ahb.studioQuote || (syutAkt ? '🎬 ACTION!' : studioFaseR === 'cut' ? '📢 CUT!' : studioFaseR === 'break' ? '☕ BREAK' : studioFaseR === 'wrap' ? '🎞️ WRAP!' : '💄 PREP SET');
+        var qW = Math.min(182, Math.max(96, qStudioR.length * 4.4 + 14));
+        kotakBulat(Math.max(12, 196 - qW / 2), yBerdiri - 118, qW, 18, 7, studioFaseR === 'cut' ? 'rgba(250,204,21,0.95)' : syutAkt ? 'rgba(220,38,38,0.92)' : 'rgba(15,23,42,0.9)');
+        cx.fillStyle = studioFaseR === 'cut' ? '#0f172a' : '#fff';
+        cx.font = '800 8px "Nunito", system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+        cx.fillText(qStudioR.slice(0, 38), Math.max(12, 196 - qW / 2) + qW / 2, yBerdiri - 109);
+
+        /* Kameramen mengoperasikan kamera */
+        var tpKmR = Ahb.kameramenTp || tampilanDariNama(Ahb.kameramenNama || 'Kameramen', 'cowok', false);
+        gambarKarakterRumah(248, yBerdiri + 8, 'cowok', t * 0.7, {
+          diRumah: true, skala: 0.92, namaAsli: Ahb.kameramenNama || 'Kameramen', tampilan: tpKmR, usia: Ahb.kameramenUsia || 27, baju: '#334155', label: '🎥 Kameramen'
+        });
+
+        /* Suami (Pemain) menonton di area monitor kamar */
+        var tpSwR = Ahb.studioSuamiTp || s.tampilan || tampilanDariNama(s.namaPemain || 'Suami', s.gender || 'cowok', false);
+        gambarKarakterRumah(296, yBerdiri + 10, s.gender || 'cowok', t * 0.5, {
+          diRumah: true, skala: 0.94, namaAsli: Ahb.studioSuamiNama || s.namaPemain || 'Suami', tampilan: tpSwR, usia: s.usiaPemain || 25, baju: s.warnaBaju || '#0f766e', label: '👀 ' + String(Ahb.studioSuamiNama || s.namaPemain || 'Suami').split(' ')[0]
+        });
       }
       /* Jangan hilangkan penghuni lain di sekitar (keluarga/adik yg berdiri atau adik yg sedang HB)! */
       var namaIkutHb = {};
       if (Ahb.nama) namaIkutHb[String(Ahb.nama).toLowerCase()] = 1;
+      if (Ahb.castANama) namaIkutHb[String(Ahb.castANama).toLowerCase()] = 1;
       exListHb.forEach(function (ep) { if (ep && ep.nama) namaIkutHb[String(ep.nama).toLowerCase()] = 1; });
       hbList.forEach(function (khb) { gambarPasanganHbDiRuangan(khb, t, xKasur, yBantal, lantai, b); });
       var posLainHb = [[284, 8], [82, 8], [312, 14], [54, 14]];
@@ -5923,7 +5978,14 @@
     var isHbRum = !!(hbA && !hbA.mesra && (!hbA.varian || hbA.varian === 'kamar' || hbA.varian === 'foreplay' || hbA.varian === 'sofa' || hbA.varian === 'tv'));
     var zm = 1, dx = 0, dy = 0;
     if (W > 560) {
-      if (isHbRum) {
+      if (isHbRum && hbA.studioSaksi) {
+        /* Sudut pandang studio: tarik kamera lebih lebar sedikit agar ranjang HB + produser, kameramen, ring light & suami penonton muat seutuhnya di kamar! */
+        zm = Math.min(1.66, Math.max(1.36, W / 500));
+        var xFocSt = 158 + ((hbA.studioTake || 1) % 2 === 1 ? -6 : 8);
+        var yFocSt = 300;
+        dx = Math.round(W * 0.5 - xFocSt * zm);
+        dy = Math.round(H * 0.54 - yFocSt * zm);
+      } else if (isHbRum) {
         var vHb = hbA.varian || 'kamar';
         zm = Math.min(2.65, Math.max(2.15, W / 360));
         var xFoc = vHb === 'sofa' ? 290 : vHb === 'tv' ? 186 : 74;
@@ -6569,6 +6631,40 @@
       kotakBulat(10, fl2Bot + 12, 114, 17, 6, 'rgba(15,23,42,0.62)');
       cx.font = '800 8.5px "Baloo 2", sans-serif'; cx.fillStyle = '#fef3c7'; cx.textAlign = 'left'; cx.textBaseline = 'middle';
       cx.fillText('🛏️ Lt.1 · Kamar Utama', 16, fl2Bot + 20.5);
+      cx.restore();
+    }
+
+    /* Dekorasi Studio Syuting langsung di dalam kamar HB saat suami ikut menyaksikan istri syuting */
+    if (s.hbAnim && s.hbAnim.studioSaksi) {
+      var stAn = s.hbAnim;
+      cx.save();
+      /* Sorot lampu studio hangat & neon ke arah ranjang */
+      var gSpotL = cx.createRadialGradient(xKasur + 45, lantai - 60, 6, xKasur + 50, lantai + 20, 145);
+      gSpotL.addColorStop(0, 'rgba(244,114,182,0.18)'); gSpotL.addColorStop(1, 'rgba(244,114,182,0)');
+      cx.fillStyle = gSpotL; cx.fillRect(rX0, rY0, rW, lantai + 95 - rY0);
+      var gSpotR = cx.createRadialGradient(224, lantai - 45, 5, 200, lantai + 15, 130);
+      gSpotR.addColorStop(0, 'rgba(56,189,248,0.15)'); gSpotR.addColorStop(1, 'rgba(56,189,248,0)');
+      cx.fillStyle = gSpotR; cx.fillRect(rX0, rY0, rW, lantai + 95 - rY0);
+      /* Stand Ring Light Studio di sebelah kepala ranjang */
+      var rlX = Math.max(12, xKasur + 2);
+      kotak(rlX, lantai - 38, 2.8, 86, '#334155');
+      cx.strokeStyle = 'rgba(255,255,255,0.95)'; cx.lineWidth = 3.2;
+      cx.beginPath(); cx.arc(rlX + 1.4, lantai - 49, 10.5, 0, Math.PI * 2); cx.stroke();
+      cx.strokeStyle = 'rgba(244,114,182,0.5)'; cx.lineWidth = 2;
+      cx.beginPath(); cx.arc(rlX + 1.4, lantai - 49, 13.5, 0, Math.PI * 2); cx.stroke();
+      /* Boom Mic di atas ranjang */
+      cx.strokeStyle = '#1e293b'; cx.lineWidth = 2.2;
+      cx.beginPath(); cx.moveTo(286, lantai - 122); cx.lineTo(xKasur + 112, yBantal - 48); cx.stroke();
+      kotakBulat(xKasur + 96, yBantal - 52, 18, 7, 3.5, '#334155');
+      /* Papan Neon & Badge REC Studio di dinding */
+      var txtSt = '🎬 ' + String(stAn.studioPhNama || 'STUDIO PH').slice(0, 18).toUpperCase() + ' · TAKE ' + (stAn.studioTake || 1) + '/' + (stAn.studioSesi || 2);
+      var wSign = Math.min(220, Math.max(130, txtSt.length * 5.2 + 24));
+      kotakBulat(rX0 + rW / 2 - wSign / 2, lantai - 196, wSign, 18, 6, 'rgba(15,23,42,0.86)');
+      cx.strokeStyle = stAn.studioFase === 'syuting' ? '#ef4444' : '#facc15'; cx.lineWidth = 1.2;
+      cx.strokeRect(rX0 + rW / 2 - wSign / 2 + 1, lantai - 195, wSign - 2, 16);
+      cx.font = '800 8px system-ui, sans-serif'; cx.fillStyle = stAn.studioFase === 'syuting' ? '#fda4af' : '#fde68a';
+      cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillText(txtSt, rX0 + rW / 2, lantai - 187);
       cx.restore();
     }
 
