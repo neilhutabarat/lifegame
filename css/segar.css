@@ -652,3 +652,21 @@ html, body { background: #0f1d24 !important; }
 /* P454: kolom Stamina sedikit lebih lebar supaya label "Stamina" tidak terpotong saat nilai >100% */
 #app.mode-landscape #bawah > #h-diri:not([hidden]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, .9fr) minmax(0, 1fr) minmax(0, 1fr) !important; gap: 8px !important; }
 #app.mode-landscape #bawah #h-diri > span .bar-lbl > span { overflow: visible !important; text-overflow: clip !important; white-space: nowrap; }
+
+/* Dock mini kontrol variasi & stopwatch HB: mengambang tipis di pojok kanan atas agar tidak pernah menutup visual kasur/karakter */
+.hb-live-dock { position: absolute; top: 52px; right: 10px; z-index: 26; max-width: min(290px, calc(100% - 20px)); background: rgba(15, 23, 42, .54); color: #f8fafc; border: 1px solid rgba(255, 255, 255, .26); border-radius: 14px; padding: 4px 8px; box-shadow: 0 4px 12px rgba(15, 23, 42, .25); font-size: 11px; pointer-events: auto; }
+.hb-live-dock .hb-dock-bar { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.hb-live-dock .hb-dock-btn { background: rgba(255, 255, 255, .18); color: #fff; border: 1px solid rgba(255, 255, 255, .3); border-radius: 999px; padding: 2px 8px; font-size: 10.5px; font-weight: 800; cursor: pointer; }
+.hb-live-dock .hb-dock-btn.aktif { background: #ec4899; border-color: #fbcfe8; }
+.hb-live-dock .hb-dock-laci { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; padding-top: 5px; border-top: 1px dashed rgba(255, 255, 255, .22); }
+.hb-live-dock .hb-dock-laci button { padding: 3px 7px; font-size: 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .14); color: #fff; font-weight: 700; cursor: pointer; }
+.hb-live-dock .hb-dock-laci button.pilih { background: #db2777; border-color: #fbcfe8; }
+.hb-live-dock .hb-dock-maju { height: 3px; border-radius: 99px; background: rgba(255, 255, 255, .18); overflow: hidden; margin-top: 3px; }
+.hb-live-dock .hb-dock-maju i { display: block; height: 100%; background: linear-gradient(90deg, #f472b6, #fbbf24); transition: width .2s linear; }
+
+/* Kolom kontak khusus Pornstar terpisah di Kontak */
+.kolom-kontak-split { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 4px; }
+#app.mode-landscape .kolom-kontak-split { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+.kolom-pornstar-kontak { background: linear-gradient(160deg, rgba(24, 24, 27, .93), rgba(88, 28, 135, .86)); color: #f8fafc; border: 1.5px solid rgba(251, 146, 60, .48); border-radius: 14px; padding: 9px 10px; }
+.kolom-pornstar-kontak .kartu-teman { background: rgba(255, 255, 255, .10) !important; color: #f8fafc !important; border-color: rgba(255, 255, 255, .18) !important; }
+.kolom-pornstar-kontak .kartu-teman .kt-info small, .kolom-pornstar-kontak .kartu-teman span { color: #e2e8f0 !important; }

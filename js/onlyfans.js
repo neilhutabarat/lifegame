@@ -334,11 +334,25 @@
     return list;
   })();
 
+  function cariPornstarByNama(nama) {
+    var q = String(nama || '').toLowerCase();
+    if (!q) return null;
+    for (var i = 0; i < DAFTAR_PORNSTAR.length; i++) {
+      if (String(DAFTAR_PORNSTAR[i].nama || '').toLowerCase() === q) return DAFTAR_PORNSTAR[i];
+    }
+    return null;
+  }
+
   function jamTerbangNpc(S, psOrId) {
-    var ps = typeof psOrId === 'string' ? cariPornstar(psOrId) : psOrId;
-    if (!ps) return { totalDetik: 0, info: infoGelarJt(0), teks: '0 jam 0 menit 0 detik', singkat: '0j 0m 0d' };
-    var extra = (S && S.onlyfans && S.onlyfans.npcDetikHb && S.onlyfans.npcDetikHb[ps.id]) || 0;
-    var tot = Math.max(0, Math.floor((ps.detikHb || 0) + extra));
+    var master = typeof psOrId === 'string'
+      ? (cariPornstar(psOrId) || cariPornstarByNama(psOrId))
+      : (psOrId ? (cariPornstar(psOrId.npcId || psOrId.id) || cariPornstarByNama(psOrId.nama) || psOrId) : null);
+    var src = (psOrId && typeof psOrId === 'object') ? psOrId : master;
+    if (!master && !src) return { totalDetik: 0, info: infoGelarJt(0), teks: '0 jam 0 menit 0 detik', singkat: '0j 0m 0d' };
+    var baseMaster = (master && master.detikHb) || 0;
+    var refId = (master && master.id) || (src && (src.npcId || src.id)) || '';
+    var extra = (S && S.onlyfans && S.onlyfans.npcDetikHb && S.onlyfans.npcDetikHb[refId]) || 0;
+    var tot = Math.max(0, Math.floor(Math.max(baseMaster + extra, (src && src.detikHb) || 0, (src && src.pornstarDetikHB) || 0)));
     return {
       totalDetik: tot,
       info: infoGelarJt(tot),
@@ -1519,6 +1533,7 @@
     cariPrivasi: cariPrivasi,
     cariTema: cariTema,
     cariPornstar: cariPornstar,
+    sinkronPornstarKeTeman: sinkronPornstarKeTeman,
     jamTerbangNpc: jamTerbangNpc,
     cariPaketIklan: cariPaketIklan,
     cariPhSg: cariPhSg

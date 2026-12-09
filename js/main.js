@@ -905,8 +905,11 @@
     $('ojek-panel').hidden = !ojekTampil; if (ojekTampil) { panelOjek(true); }
     if ($('transit-panel')) {
       if (S.transit) { $('transit-panel').hidden = false; panelTransit(true); }
-      else if (S.hbRun && !S.hbRun.metime && !S.hbRun.mesra) { $('transit-panel').hidden = false; panelHbRun(true); }
       else { $('transit-panel').hidden = true; $('transit-panel').innerHTML = ''; transitKunci = ''; }
+    }
+    if ($('hb-live-dock')) {
+      if (S.hbRun && !S.hbRun.metime && !S.hbRun.mesra && !S.transit) panelHbRun(true);
+      else { $('hb-live-dock').hidden = true; $('hb-live-dock').innerHTML = ''; _hbDockKey = ''; _hbDockBuka = false; }
     }
     if (ojek || trv || tr || FOKUS_GOJEK_GRAB_JAWA || (window.KK_DISTRIBUTOR && (window.KK_DISTRIBUTOR.bersamaTruk(S) && window.KK_DISTRIBUTOR.dinas(S) || window.KK_DISTRIBUTOR.fase(S)))) { b.hidden = true; }
     else if (diKos) {
@@ -1543,7 +1546,7 @@
       '<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">' + fotoWajah(srcPemain(), 60, null, S.namaPemain, pr.gender, usia, null, tp, (tp && tp.warnaBaju) || (HIDUP ? HIDUP.warnaBajuAktif(S) : null)) +
       '<div style="flex:1;min-width:0"><b>' + esc(S.namaPemain || 'Driver') + '</b><div style="font-size:12px;color:var(--tinta-pudar);font-weight:700">' + (pr.gender === 'cowok' ? 'Cowok' : 'Cewek') + ' · ' + usia + ' thn · ' + esc(pr.agama || 'Islam') + ' · ' + esc(pr.etnis || 'Jawa') + '</div>' +
       (citraPsProf > 0 ? '<div style="font-size:11px;color:#7e22ce;font-weight:800;margin-top:2px">🌟 Suami Aktris Bintang (' + citraPsProf + '/100) · Banyak yang ingin HB denganmu</div>' : '') +
-      (jtProf && jtProf.aktif ? '<div style="font-size:11px;color:' + esc(jtProf.info.warna) + ';font-weight:800;margin-top:2px">' + jtProf.info.ikon + ' ' + esc(jtProf.info.gelar) + ' · ⏱️ Jam Terbang HB: ' + esc(jtProf.teks) + '</div>' : '') +
+      (jtProf ? '<div style="font-size:11px;color:' + esc(jtProf.info.warna) + ';font-weight:800;margin-top:2px">' + jtProf.info.ikon + ' ' + esc(jtProf.info.gelar) + ' · ⏱️ Jam Terbang HB Kamu: ' + esc(jtProf.teks) + '</div>' : '') +
       '<div style="font-size:12px;color:#be185d;font-weight:800;margin-top:3px">❤️ Total HB: ' + totHbProf + ' kali' + (jmlPartnerHb ? (' · ' + jmlPartnerHb + ' partner') : '') + ' <button type="button" class="chip-tombol" style="padding:2px 8px;font-size:11px;margin-left:4px" data-diri="riwayatHb:1">📜 Riwayat HB</button>' +
       ' <button type="button" class="chip-tombol" style="padding:2px 8px;font-size:11px;margin-left:4px" data-diri="salon:1">' + (pr.gender === 'cewek' ? '💅 Pesona ' : '✨ Pesona ') + skorCantikP + '/100</button></div></div></div>' +
       '<details class="kartu-lipat"><summary>👤 Ubah Data & Tampilan Wajah Karakter</summary>' +
@@ -3847,7 +3850,9 @@
       var totHalPs = Math.max(1, Math.ceil(listPs.length / perHalPs));
       var halPs = Math.max(0, Math.min(totHalPs - 1, app.ofPsHal || 0));
       var tampilPs = listPs.slice(halPs * perHalPs, (halPs + 1) * perHalPs);
+      var jtListOf = (DIRI && DIRI.siapkanJamTerbangPemain) ? DIRI.siapkanJamTerbangPemain(S) : null;
       body = '<h3 class="subjudul">🌟 100 Pornstar Dunia &amp; Indonesia (HB Skill 100/100)</h3>' +
+        (jtListOf ? '<div class="kartu-item" style="margin-bottom:8px;background:rgba(15,23,42,.92);color:#f8fafc;border-color:#fb923c"><div><b>⏱️ Jam Terbang HB Kamu: ' + esc(jtListOf.teks) + '</b><small style="color:#fde68a">' + jtListOf.info.ikon + ' Gelar: ' + esc(jtListOf.info.gelar) + ' · Hanya penetrasi aktif (foreplay &amp; jeda tidak dihitung)</small></div></div>' : '') +
         '<p class="catatan">Collab dengan <b>Artis Ternama</b> langsung meledakkan views &amp; subscriber! Artis lawan jenis juga bisa punya <b>perasaan suka &amp; cinta</b> padamu hingga jadi pacar (collab gratis!).</p>' +
         '<div class="cat-strip" style="margin-bottom:8px">' + negTabs.map(function (nt) {
           return '<button type="button" class="' + (fltNeg === nt[0] ? 'pilih' : '') + '" data-aksi="onlyfans:fltPs|' + nt[0] + '">' + nt[1] + '</button>';
@@ -4664,7 +4669,11 @@
       return {
         id: 'kel_' + k.id,
         kelId: k.id,
+        kelObj: k,
         isKeluarga: true,
+        isIstriPornstar: !!(DIRI && DIRI.isIstriPornstar && DIRI.isIstriPornstar(k)),
+        adalahPornstar: !!(DIRI && DIRI.isIstriPornstar && DIRI.isIstriPornstar(k)),
+        pornstarDetikHB: k.pornstarDetikHB || 0,
         isPasangan: !!(DIRI && (DIRI.adalahPasangan(k) || DIRI.adalahSerumah(k))),
         nama: k.nama,
         gender: k.gender || 'cewek',
@@ -4684,10 +4693,30 @@
       };
     });
     var daftar = kelKontak.concat(daftarTeman);
+    var OF_TM = window.KK_ONLYFANS;
+    function isPornstarKontak(x) {
+      if (!x) return false;
+      if (x.adalahPornstar || x.isIstriPornstar) return true;
+      if (OF_TM && OF_TM.cariPornstar && OF_TM.cariPornstar(x.npcId || x.id)) return true;
+      return /pornstar|artis internasional|bintang dewasa/i.test(String(x.kerja || ''));
+    }
+    function jtKontak(x) {
+      if (!isPornstarKontak(x)) return null;
+      if (x.kelObj && x.isIstriPornstar && DIRI && DIRI.siapkanJamTerbangPornstar) return DIRI.siapkanJamTerbangPornstar(x.kelObj, S);
+      if (OF_TM && OF_TM.jamTerbangNpc) return OF_TM.jamTerbangNpc(S, x);
+      var gl = (DIRI && DIRI.gelarJamTerbang) ? DIRI.gelarJamTerbang(x.pornstarDetikHB || 0) : { ikon: '🌟', gelar: 'Amatir', warna: '#64748b' };
+      var ft = (DIRI && DIRI.formatJamTerbang) ? DIRI.formatJamTerbang(x.pornstarDetikHB || 0, false) : '0 jam 0 menit 0 detik';
+      return { totalDetik: x.pornstarDetikHB || 0, info: gl, teks: ft, singkat: ft };
+    }
+    var jtPemTm = (DIRI && DIRI.siapkanJamTerbangPemain) ? DIRI.siapkanJamTerbangPemain(S) : null;
     var kdm = (S.kesehatan && S.kesehatan.kondom) || 0, gPem = (S.profil && S.profil.gender) || 'cowok';
     var jmlCwk = daftar.filter(function (x) { return x.gender === 'cewek'; }).length;
     var jmlCwk2 = daftar.filter(function (x) { return x.gender === 'cowok'; }).length;
     var jmlPac = daftar.filter(function (x) { return !!x.pacarId || x.peran === 'pacar' || x.isPasangan; }).length;
+    var daftarPsKontak = daftar.filter(isPornstarKontak);
+    var psKatalogSisa = (OF_TM && OF_TM.DAFTAR_PORNSTAR) ? OF_TM.DAFTAR_PORNSTAR.filter(function (ps) {
+      return !daftarPsKontak.some(function (x) { return x.id === ps.id || x.npcId === ps.id || String(x.nama || '').toLowerCase() === String(ps.nama || '').toLowerCase(); });
+    }) : [];
 
     /* Tampilan detail karakter teman saat kartu grid di-tap */
     if (app.temanDetailId) {
@@ -4703,6 +4732,7 @@
         var statusPacar = x.isKeluarga ? x.kerja : (TEMAN.statusNikahLabel ? TEMAN.statusNikahLabel(S, x) : (x.peran === 'pacar' ? '❤️ Pacarmu' : 'Lajang'));
         var hbSkX = x.hbSkill || 15;
         var hbSkLbl = TEMAN.labelHbSkill ? TEMAN.labelHbSkill(hbSkX) : '';
+        var jtDet = jtKontak(x);
         var sdhHbX = (x.pernahHb || 0) > 0 || (x.riwayatHb && (x.riwayatHb.total || 0) > 0) || !!x.pernahMenikah || x.statusNikah === 'cerai';
         var rwNpc = x.riwayatHb || { total: x.pernahHb || 0, daftar: [] };
         var rwNpcDaftar = rwNpc.daftar || [];
@@ -4730,6 +4760,7 @@
           '<div style="min-width:0;flex:1"><b>' + esc(x.nama) + (x.livingTogether ? ' · 🏠 Serumah' : sedangBertamu ? ' · 🏠 Di Rumah' : '') + (isUltahTm ? ' · 🎂 Ultah!' : '') + (isSakitTm ? ' · 🤒 Sakit' : '') + (x.hamil ? ' · 🤰 Hamil' : '') + '</b>' +
           '<small>' + (x.kerja ? esc(x.kerja) + ' · ' : '') + (x.gajiBln ? ('💰 ' + rupiahPendek(x.gajiBln) + '/bln · Saldo ' + rupiahPendek(x.uang || 0) + ' · ') : '') + '<b>' + esc(statusPacar) + '</b></small>' +
           '<small>Hubungan: <b>' + Math.round(x.hubungan) + '%</b> · 🔥 HB Skills: <b>' + hbSkX + '/100</b> (' + esc(hbSkLbl) + ')' + (sdhHbX ? ' · ⚡ HB 4×' : '') + (x.foreplayHari === S.hari ? ' · Foreplay siap' : '') + hbPenuhInfo + '</small>' +
+          (jtDet ? '<div style="margin-top:4px;padding:4px 7px;border-radius:8px;background:#18181b;color:#f8fafc;font-size:11px;font-weight:700">' + jtDet.info.ikon + ' <b>' + esc(jtDet.info.gelar) + '</b> · ⏱️ Jam Terbang HB: <b style="color:#fde68a">' + esc(jtDet.teks) + '</b>' + (jtPemTm ? '<br><span style="color:#93c5fd">⏱️ Jam Terbang Kamu: ' + esc(jtPemTm.teks) + ' (' + esc(jtPemTm.info.gelar) + ')</span>' : '') + '</div>' : '') +
           (x.hadiah && x.hadiah.length ? '<small>🎁 Hadiah: ' + esc(x.hadiah.join(', ')) + '</small>' : '') + '</div></div>' +
           (lawanJenis ? barPerasaanHtml(prTm) : '') + barHbHtml(hbTm) + '</div>' + rwNpcHtml +
           (isUltahTm ? '<div class="isbat" style="margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:6px"><div><b>🎂 Hari Ini Ulang Tahun ' + esc(x.nama) + '!</b><br><small>Beri ucapan atau kirim kado spesial untuk mempererat hubungan.</small></div><div style="display:flex;gap:4px"><button type="button" class="chip-tombol" data-aksi="tmUltah:' + x.id + '|0">💬 Ucapkan</button><button type="button" class="chip-tombol pilih" data-aksi="tmUltah:' + x.id + '|1">🎁 Kado Rp150rb</button></div></div>' : '') +
@@ -4925,11 +4956,18 @@
         : '<div style="margin-bottom:6px"><small>Sewa pengawal pribadi untuk menghalau penguntit/stalker secara otomatis:</small><div class="chip-baris" style="margin-top:5px;gap:6px"><button type="button" class="chip-tombol pilih" data-aksi="aturBodyguard:reguler">🕶️ Reguler (Rp300rb/hr)</button><button type="button" class="chip-tombol" style="background:#1e293b;color:#fff" data-aksi="aturBodyguard:vip">🛡️ VIP 24 Jam (Rp750rb/hr)</button></div></div>') +
       '<div style="padding-top:6px;border-top:1px dashed rgba(0,0,0,.1)">🗣️ Tingkat Gosip / Kecurigaan Pasangan: <b>' + skorGsp + '%</b> · 🚫 Penguntit Diblokir: <b>' + jmlBlok + '</b></div>' +
       '</div></details>';
-    var html = kepalaApp('Kontak', daftar.length + ' kontak (' + jmlCwk + ' cewek · ' + jmlCwk2 + ' cowok)') + pesanApp() + godaHtml; /* P429: banner Meet diganti tombol kecil di baris aksi */
+    var jtBannerTm = jtPemTm
+      ? '<div class="kartu-item" style="margin-bottom:7px;padding:7px 10px;background:linear-gradient(135deg,#0f172a,#3b0764);color:#f8fafc;border-color:#c084fc"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;width:100%">' +
+        '<div><span style="font-size:10.5px;color:#e9d5ff;font-weight:800">' + jtPemTm.info.ikon + ' ' + esc(jtPemTm.info.gelar) + '</span><b style="display:block;font-size:12.5px">⏱️ Jam Terbang HB Kamu: ' + esc(jtPemTm.teks) + '</b></div>' +
+        '<small style="color:#cbd5e1">Hanya penetrasi aktif (foreplay &amp; jeda variasi tidak dihitung)</small>' +
+        '</div></div>'
+      : '';
+    var html = kepalaApp('Kontak', daftar.length + ' kontak (' + daftarPsKontak.length + ' pornstar · ' + jmlCwk + ' cewek · ' + jmlCwk2 + ' cowok)') + pesanApp() + jtBannerTm + godaHtml; /* P429: banner Meet diganti tombol kecil di baris aksi */
     var KP_T = window.KK_KAPAL;
     var smpList = (KP_T && KP_T.daftarSimpanan) ? KP_T.daftarSimpanan(S) : (S.kapalExpress && S.kapalExpress.simpanan ? [S.kapalExpress.simpanan] : []);
     var tabTemanList = [
       ['semua', 'Semua (' + daftar.length + ')'],
+      ['pornstar', '🌟 Pornstar (' + daftarPsKontak.length + (psKatalogSisa.length ? '+' + psKatalogSisa.length : '') + ')'],
       ['keluarga', '👪 Keluarga (' + kelKontak.length + ')'],
       ['cewek', 'Cewek (' + jmlCwk + ')'],
       ['cowok', 'Cowok (' + jmlCwk2 + ')'],
@@ -5005,11 +5043,73 @@
       }
       return html;
     }
+    function renderKartuKontak(x) {
+      var usia = KAL.usia(S.hari, x.tglLahir), hub = Math.round(x.hubungan || 0);
+      var stTag = x.isKeluarga ? x.kerja : (x.peran === 'pacar' ? '❤️ Pacarmu' : (x.menikah || x.menikahDenganId) ? '💍 Menikah' : x.pacarId ? (x.livingTogetherNpc ? '🏠 Serumah' : '💑 Pacaran') : TEMAN.PERAN[x.peran]); /* P307: status kartu sama dengan detail */
+      var clsTag = (x.peran === 'pacar' || x.isPasangan) ? 'promo' : (hub >= 70 || x.isKeluarga) ? 'milik' : '';
+      var dipilihTm = !x.isKeluarga && app.tmKelola && (app.tmPilih || []).indexOf(x.id) >= 0;
+      var aksiCard = (app.tmKelola && !x.isKeluarga) ? 'tmPilih:' + x.id : 'bukaTeman:' + x.id;
+      var jtK = jtKontak(x);
+      return '<button type="button" class="kartu-item kartu-teman" data-aksi="' + aksiCard + '"' + (dipilihTm ? ' style="outline:3px solid #dc2626"' : '') + '>' +
+        (app.tmKelola && !x.isKeluarga ? '<small style="font-weight:800;color:' + (dipilihTm ? '#dc2626' : '#64748b') + '">' + (dipilihTm ? '☑ Dipilih' : '☐ Pilih') + '</small>' : '') +
+        '<div class="kt-head">' + fotoWajah(x.gender === 'cowok' ? 'char-pemain' : 'char-istri', 34, 'rgba(31,138,128,.4)', x.nama, x.gender, usia, x.peran, x.tampilan) +
+        '<div class="kt-info"><b>' + esc(x.nama) + '</b><small>' + usia + ' thn · ' + esc(x.kerja || (x.gender === 'cowok' ? 'Cowok' : 'Cewek')) + '</small></div></div>' +
+        (jtK ? '<div style="font-size:10px;font-weight:800;color:#fde68a;margin-top:2px">' + jtK.info.ikon + ' ' + esc(jtK.info.gelar) + ' · ⏱️ ' + esc(jtK.teks) + '</div>' : '') +
+        '<div><div class="ki-top" style="margin-top:2px"><span class="ki-tag ' + clsTag + '">' + esc(stTag) + '</span><span style="font-size:10.5px;font-weight:800;color:var(--kontainer-tua)">' + hub + '%</span></div>' +
+        '<div class="meteran" style="height:5px;margin-top:4px"><i style="width:' + Math.max(0, Math.min(100, hub)) + '%"></i></div></div></button>';
+    }
+    function renderPreviewPsCard(ps, showAddTag) {
+      var jtK = OF_TM.jamTerbangNpc(S, ps);
+      return '<button type="button" class="kartu-item kartu-teman" data-aksi="tmBukaPornstar:' + esc(ps.id) + '">' +
+        '<div class="kt-head">' + fotoWajah('ps-' + ps.id, 34, 'rgba(251,146,60,.45)', ps.nama, ps.gender, ps.usia, 'teman', ps.tampilan) +
+        '<div class="kt-info"><b>' + esc(ps.nama) + '</b><small>' + esc(ps.negara) + ' · ' + ps.usia + ' thn</small></div></div>' +
+        '<div style="font-size:10px;font-weight:800;color:#fde68a;margin-top:2px">' + jtK.info.ikon + ' ' + esc(jtK.info.gelar) + ' · ⏱️ ' + esc(jtK.teks) + '</div>' +
+        (showAddTag ? '<div class="ki-top" style="margin-top:2px"><span class="ki-tag promo">+ Buka &amp; Simpan</span><span style="font-size:10px;font-weight:800">HB Skill 100</span></div>' : '') + '</button>';
+    }
+    if (flt === 'pornstar') {
+      var perHalTmPs = 24, totHalTmPs = Math.max(1, Math.ceil(psKatalogSisa.length / perHalTmPs));
+      var halTmPs = Math.max(0, Math.min(totHalTmPs - 1, app.tmPsHal || 0));
+      var tampilKatalogPs = psKatalogSisa.slice(halTmPs * perHalTmPs, (halTmPs + 1) * perHalTmPs);
+      return html + catStrip('tmFilter', tabTemanList, flt) +
+        '<div class="kolom-pornstar-kontak">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">' +
+            '<div><b style="font-size:13.5px;color:#ff9000">🌟 Kolom Kontak Pornstar (' + daftarPsKontak.length + ' di Kontak)</b>' +
+            '<small style="display:block;color:#e2e8f0">Setiap NPC/teman berprofesi pornstar punya kolom tersendiri lengkap dengan durasi jam terbang HB-nya.</small></div>' +
+            (psKatalogSisa.length ? '<button type="button" class="chip-tombol pilih" style="background:#ff9000;color:#000;border-color:#ff9000;font-weight:900" data-aksi="tmSyncAllPornstar:1">📥 Simpan Semua (' + psKatalogSisa.length + ')</button>' : '') +
+          '</div>' +
+          (daftarPsKontak.length
+            ? '<div class="grid-kontak">' + daftarPsKontak.map(renderKartuKontak).join('') + '</div>'
+            : '<p class="catatan" style="color:#e2e8f0">Belum ada artis pornstar yang masuk kontak pribadimu. Ketuk artis di bawah atau tombol <b>Simpan Semua</b> untuk memasukkan ke kolom kontakmu.</p>') +
+          (psKatalogSisa.length
+            ? '<div style="margin-top:10px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.2)">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px"><b style="font-size:12px;color:#fde68a">🌍 Direktori Artis Pornstar (' + psKatalogSisa.length + ' tersedia)</b>' +
+              (totHalTmPs > 1 ? '<div style="display:flex;gap:4px;align-items:center"><button type="button" class="chip-tombol" style="padding:2px 8px;font-size:10.5px" data-aksi="tmPsHal:' + Math.max(0, halTmPs - 1) + '"' + (halTmPs <= 0 ? ' disabled' : '') + '>◀</button><small style="color:#fff">' + (halTmPs + 1) + '/' + totHalTmPs + '</small><button type="button" class="chip-tombol" style="padding:2px 8px;font-size:10.5px" data-aksi="tmPsHal:' + Math.min(totHalTmPs - 1, halTmPs + 1) + '"' + (halTmPs >= totHalTmPs - 1 ? ' disabled' : '') + '>▶</button></div>' : '') +
+              '</div><div class="grid-kontak">' + tampilKatalogPs.map(function (ps) { return renderPreviewPsCard(ps, true); }).join('') + '</div></div>'
+            : '') +
+        '</div>';
+    }
+    var renderKolomPornstarBlock = function () {
+      if (!OF_TM) return '';
+      var previewKat = psKatalogSisa.slice(0, 4);
+      return '<div class="kolom-pornstar-kontak">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px">' +
+          '<b style="font-size:13px;color:#ff9000">🌟 Kolom Kontak Pornstar (' + daftarPsKontak.length + ')</b>' +
+          '<button type="button" class="chip-tombol" style="padding:3px 8px;font-size:10.5px;background:rgba(255,255,255,.16);color:#fff" data-aksi="tmFilter:pornstar">Lihat Semua (' + (daftarPsKontak.length + psKatalogSisa.length) + ') ›</button>' +
+        '</div>' +
+        (daftarPsKontak.length
+          ? '<div class="grid-kontak">' + daftarPsKontak.map(renderKartuKontak).join('') + '</div>'
+          : '<small style="display:block;color:#e2e8f0;margin-bottom:6px">Belum ada artis di kontak — tap artis di bawah untuk buka kontak &amp; lihat jam terbang HB:</small>' +
+            '<div class="grid-kontak">' + previewKat.map(function (ps) { return renderPreviewPsCard(ps, false); }).join('') + '</div>') +
+      '</div>';
+    };
     if (!daftar.length) {
       return html + catStrip('tmFilter', tabTemanList, flt) +
-        '<div class="kartu-item" style="text-align:center;padding:16px"><b>👥 Daftar Kontak Masih Kosong</b>' +
-        '<small>Mulai berkenalan dengan warga kota di sekitar melalui <b>APK Meet</b> (di dalam Chat & Meet) atau Dating, lalu tambahkan mereka ke kontakmu.</small>' +
-        '<div style="margin-top:10px"><button type="button" class="aksi kecil" data-aksi="bukaChatSub:meet">🤝 Cari Teman di APK Meet</button></div></div>';
+        '<div class="kolom-kontak-split">' +
+          '<div class="kartu-item" style="text-align:center;padding:16px"><b>👥 Daftar Kontak Biasa Kosong</b>' +
+          '<small>Mulai berkenalan dengan warga kota di sekitar melalui <b>APK Meet</b> (di dalam Chat & Meet) atau Dating, lalu tambahkan mereka ke kontakmu.</small>' +
+          '<div style="margin-top:10px"><button type="button" class="aksi kecil" data-aksi="bukaChatSub:meet">🤝 Cari Teman di APK Meet</button></div></div>' +
+          renderKolomPornstarBlock() +
+        '</div>';
     }
     var tampilDaftar = daftar.filter(function (x) {
       if (flt === 'keluarga' && !x.isKeluarga) return false;
@@ -5020,20 +5120,18 @@
       return true;
     });
     html += catStrip('tmFilter', tabTemanList, flt) +
-      '<div class="chip-baris baris-aksi-kontak">' + '<button type="button" class="chip-tombol pilih" data-aksi="bukaChatSub:meet">🤝 Kenalan di Meet</button>' + (app.tmKelola ? '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="tmHapusBanyak:1"' + ((app.tmPilih || []).length ? '' : ' disabled') + '>🗑️ Hapus terpilih (' + (app.tmPilih || []).length + ')</button><button type="button" class="chip-tombol" data-aksi="tmKelola:1">Batal</button>' : '<button type="button" class="chip-tombol" data-aksi="tmKelola:1">🗑️ Hapus kontak</button>') + '</div>' +
-      '<div class="grid-kontak">' + tampilDaftar.map(function (x) {
-        var usia = KAL.usia(S.hari, x.tglLahir), hub = Math.round(x.hubungan || 0);
-        var stTag = x.isKeluarga ? x.kerja : (x.peran === 'pacar' ? '❤️ Pacarmu' : (x.menikah || x.menikahDenganId) ? '💍 Menikah' : x.pacarId ? (x.livingTogetherNpc ? '🏠 Serumah' : '💑 Pacaran') : TEMAN.PERAN[x.peran]); /* P307: status kartu sama dengan detail */
-        var clsTag = (x.peran === 'pacar' || x.isPasangan) ? 'promo' : (hub >= 70 || x.isKeluarga) ? 'milik' : '';
-        var dipilihTm = !x.isKeluarga && app.tmKelola && (app.tmPilih || []).indexOf(x.id) >= 0;
-        var aksiCard = (app.tmKelola && !x.isKeluarga) ? 'tmPilih:' + x.id : 'bukaTeman:' + x.id;
-        return '<button type="button" class="kartu-item kartu-teman" data-aksi="' + aksiCard + '"' + (dipilihTm ? ' style="outline:3px solid #dc2626"' : '') + '>' +
-          (app.tmKelola && !x.isKeluarga ? '<small style="font-weight:800;color:' + (dipilihTm ? '#dc2626' : '#64748b') + '">' + (dipilihTm ? '☑ Dipilih' : '☐ Pilih') + '</small>' : '') +
-          '<div class="kt-head">' + fotoWajah(x.gender === 'cowok' ? 'char-pemain' : 'char-istri', 34, 'rgba(31,138,128,.4)', x.nama, x.gender, usia, x.peran, x.tampilan) +
-          '<div class="kt-info"><b>' + esc(x.nama) + '</b><small>' + usia + ' thn · ' + esc(x.kerja || (x.gender === 'cowok' ? 'Cowok' : 'Cewek')) + '</small></div></div>' +
-          '<div><div class="ki-top" style="margin-top:2px"><span class="ki-tag ' + clsTag + '">' + esc(stTag) + '</span><span style="font-size:10.5px;font-weight:800;color:var(--kontainer-tua)">' + hub + '%</span></div>' +
-          '<div class="meteran" style="height:5px;margin-top:4px"><i style="width:' + Math.max(0, Math.min(100, hub)) + '%"></i></div></div></button>';
-      }).join('') + '</div>';
+      '<div class="chip-baris baris-aksi-kontak">' + '<button type="button" class="chip-tombol pilih" data-aksi="bukaChatSub:meet">🤝 Kenalan di Meet</button>' + (app.tmKelola ? '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="tmHapusBanyak:1"' + ((app.tmPilih || []).length ? '' : ' disabled') + '>🗑️ Hapus terpilih (' + (app.tmPilih || []).length + ')</button><button type="button" class="chip-tombol" data-aksi="tmKelola:1">Batal</button>' : '<button type="button" class="chip-tombol" data-aksi="tmKelola:1">🗑️ Hapus kontak</button>') + '</div>';
+    if (flt === 'semua') {
+      var daftarReguler = tampilDaftar.filter(function (x) { return !isPornstarKontak(x); });
+      return html + '<div class="kolom-kontak-split">' +
+        '<div><h3 class="subjudul" style="margin:0 0 6px">👥 Kontak Teman &amp; Keluarga (' + daftarReguler.length + ')</h3>' +
+        (daftarReguler.length
+          ? '<div class="grid-kontak">' + daftarReguler.map(renderKartuKontak).join('') + '</div>'
+          : '<div class="kartu-item"><small>Belum ada teman non-pornstar. Kenalan lewat APK Meet.</small></div>') + '</div>' +
+        renderKolomPornstarBlock() +
+      '</div>';
+    }
+    html += '<div class="grid-kontak">' + tampilDaftar.map(renderKartuKontak).join('') + '</div>';
     return html;
   }
 
@@ -8417,6 +8515,22 @@
     else if (nama === 'bukaKontakKel') { app.pesan = ''; return bukaHP('keluarga'); }
     else if (nama === 'tutupTeman') { app.temanDetailId = null; app.pesan = ''; }
     else if (nama === 'tmFilter') { app.tmFilter = nilai; app.pesan = ''; }
+    else if (nama === 'tmPsHal') { app.tmPsHal = Math.max(0, +nilai || 0); app.pesan = ''; }
+    else if (nama === 'tmBukaPornstar' && window.KK_ONLYFANS) {
+      var psBuka = window.KK_ONLYFANS.cariPornstar ? window.KK_ONLYFANS.cariPornstar(nilai) : null;
+      if (psBuka) {
+        var relBuka = window.KK_ONLYFANS.relasiPs(S, psBuka.id);
+        var tmBuka = window.KK_ONLYFANS.sinkronPornstarKeTeman(S, psBuka, relBuka, true);
+        if (tmBuka) { app.temanDetailId = tmBuka.id; app.pesan = ''; simpan(); }
+      }
+    }
+    else if (nama === 'tmSyncAllPornstar' && window.KK_ONLYFANS) {
+      (window.KK_ONLYFANS.DAFTAR_PORNSTAR || []).forEach(function (psS) {
+        window.KK_ONLYFANS.sinkronPornstarKeTeman(S, psS, window.KK_ONLYFANS.relasiPs(S, psS.id), true);
+      });
+      app.tmFilter = 'pornstar'; app.temanDetailId = null;
+      hasilAksi(true, '🌟 Seluruh artis pornstar berhasil dimasukkan ke Kolom Kontak Pornstar!');
+    }
     else if (nama === 'kapalTab') { app.kapalTab = nilai; app.pesan = ''; }
     else if (nama === 'bukaSimpananTab') { app.tmFilter = 'simpanan'; app.temanDetailId = null; app.pesan = ''; return bukaHP('teman'); }
     else if (nama === 'bayarSimpanan' && window.KK_KAPAL && window.KK_KAPAL.bayarBiayaSimpanan) {
@@ -8844,17 +8958,17 @@
     }
     else if (nama === 'tawarPhLuarIstri' && DIRI && DIRI.tawarkanPhLuarIstri) {
       var rtph = DIRI.tawarkanPhLuarIstri(S, nilai);
-      if (rtph && rtph.ok) { simpan(true); bukaModalTawaranPhLuar(nilai); }
+      if (rtph && rtph.ok) { simpan(true); return bukaModalTawaranPhLuar(nilai); }
       else { toast((rtph && rtph.teks) || String(rtph || 'Belum ada tawaran PH luar negeri.'), 3000); }
     }
     else if (nama === 'bukaPamitSyutingModal') {
-      bukaModalPamitSyuting(nilai);
+      return bukaModalPamitSyuting(nilai);
     }
     else if (nama === 'bukaTawaranPhModal') {
-      bukaModalTawaranPhLuar(nilai);
+      return bukaModalTawaranPhLuar(nilai);
     }
     else if (nama === 'pilihKunjunganPh') {
-      bukaModalKunjungiIstri(nilai);
+      return bukaModalKunjungiIstri(nilai);
     }
     else if (nama === 'terbangKeIstriPh' && DIRI && DIRI.kunjungiIstriPhLuar) {
       var spT = String(nilai || '').split('|');
@@ -8866,8 +8980,10 @@
         simpan(true);
         perbaruiHUD(true);
         setTimeout(function () { bukaAksiPasanganRumah(spT[0]); }, 120);
+        return;
       } else {
         toast(String((rtk && rtk.teks) || rtk || 'Gagal terbang.'), 3000);
+        return;
       }
     }
     else if (nama === 'pulangDariPhLuar' && DIRI && DIRI.pulangDariPhLuar) {
@@ -8876,6 +8992,7 @@
       toast(String((rpl && rpl.teks) || rpl || 'Pulang ke Indonesia.'), 3200);
       simpan(true);
       perbaruiHUD(true);
+      return;
     }
     else if (nama === 'responPamitSyuting' && DIRI && DIRI.responPamitSyutingIstri) {
       var spP = String(nilai || '').split('|');
@@ -8884,6 +9001,7 @@
       toast(String((rps && rps.teks) || rps || 'Selesai.'), 4200);
       simpan(true);
       perbaruiHUD(true);
+      return;
     }
     else if (nama === 'responTawaranPh' && DIRI && DIRI.responTawaranPhIstri) {
       var spPh = String(nilai || '').split('|');
@@ -8892,9 +9010,10 @@
       toast(String((rph && rph.teks) || rph || 'Selesai.'), 4000);
       simpan(true);
       perbaruiHUD(true);
+      return;
     }
     else if (nama === 'bukaPornhubIstri') {
-      bukaProfilPornhubIstri(nilai);
+      return bukaProfilPornhubIstri(nilai);
     }
     else if (nama === 'jalanIstri' && DIRI && DIRI.jalanBarengIstri) {
       var jip = String(nilai || '').split('|'), rji = DIRI.jalanBarengIstri(S, jip[0], jip[1]);
@@ -10776,6 +10895,7 @@
     var infoStr = info.ikonKondisi + ' ' + info.namaKondisi + ' · Sisa ' + info.sisaKm.toFixed(1).replace('.', ',') + ' km' + (bbmT ? ' · ' + bbmT : '');
     if (ki && infoStr !== _trnCache.info) { _trnCache.info = infoStr; ki.textContent = infoStr; }
   }
+  var _hbDockBuka = false, _hbDockKey = '';
   function ubahGayaHbLive(gayaBaru) {
     var H = S && S.hbRun;
     if (!H) return;
@@ -10785,6 +10905,7 @@
     /* Saat pindah variasi gaya HB, hitung mundur jeda sehingga jam terbang berhenti sementara sampai penetrasi lanjut */
     H.jedaSisaMenit = Math.max(H.jedaSisaMenit || 0, Math.min(4.2, Math.max(2.1, (H.sisa || 0) * 0.14)));
     H.jumlahJeda = (H.jumlahJeda || 0) + 1;
+    _hbDockBuka = false;
     panelHbRun(true);
   }
   function panelHbRunLive() {
@@ -10792,20 +10913,25 @@
     var wk = $('hb-live-waktu'), fs = $('hb-live-fase'), br = $('hb-live-maju');
     var pD = Math.max(0, Math.round(H.penetrasiDetik || 0));
     var tStr = (DIRI && DIRI.formatJamTerbang) ? DIRI.formatJamTerbang(pD, true) : (Math.floor(pD / 3600) + 'j ' + Math.floor((pD % 3600) / 60) + 'm ' + (pD % 60) + 'd');
-    var fStr = H.faseTeks || '🔥 Penetrasi Aktif';
+    var fLong = H.faseTeks || '🔥 Penetrasi Aktif';
+    var fStr = H.soloOf ? 'Solo' : (H.jedaSisaMenit > 0 ? '⏸️ Jeda' : (fLong.indexOf('Foreplay') >= 0 ? '💋 Foreplay' : (fLong.indexOf('Non-Penetrasi') >= 0 ? '👄 Non-Pen' : '🔥 Aktif')));
     var pct = Math.max(0, Math.min(100, Math.round((1 - (H.sisa || 0) / Math.max(1, H.total || 45)) * 100))) + '%';
     if (wk && wk.textContent !== tStr) wk.textContent = tStr;
-    if (fs && fs.textContent !== fStr) fs.textContent = fStr;
+    if (fs && fs.textContent !== fStr) { fs.textContent = fStr; fs.title = fLong; }
     if (br && br.style.width !== pct) br.style.width = pct;
   }
   function panelHbRun(paksa) {
-    var el = $('transit-panel'); if (!el) return;
+    var el = $('hb-live-dock'); if (!el) return;
     var H = S && S.hbRun;
-    if (!H || H.metime || H.mesra || (S && S.transit)) return;
+    if (!H || H.metime || H.mesra || (S && S.transit)) {
+      if (_hbDockKey) { el.innerHTML = ''; _hbDockKey = ''; }
+      el.hidden = true;
+      return;
+    }
     el.hidden = false;
-    var k = 'hb|' + (H.gaya || 'romantis') + '|' + (H.soloOf ? 'solo' : 'duo');
-    if (!paksa && k === transitKunci) return panelHbRunLive();
-    transitKunci = k;
+    var k = 'hb|' + (H.gaya || 'romantis') + '|' + (H.soloOf ? 'solo' : 'duo') + '|' + (_hbDockBuka ? '1' : '0');
+    if (!paksa && k === _hbDockKey) return panelHbRunLive();
+    _hbDockKey = k;
     var gayaPilihan = [
       ['romantis', '💕 Normal'],
       ['cewek_atas', '💃 Atas'],
@@ -10816,16 +10942,16 @@
       ['jilat_portal', '👅 Oral'],
       ['emut_kapsul', '💋 Mulut']
     ];
-    el.innerHTML = '<div class="trip-hud" style="padding:7px 10px">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;margin-bottom:4px">' +
-        '<span>⏱️ Penetrasi Aktif: <b id="hb-live-waktu" style="color:#be185d">0j 0m 0d</b></span>' +
-        '<span id="hb-live-fase" style="font-weight:800;color:#7c3aed">🔥 Penetrasi Aktif</span>' +
+    el.innerHTML = '<div class="hb-dock-bar">' +
+      '<span>⏱️ <b id="hb-live-waktu" style="color:#fbcfe8">0j 0m 0d</b></span>' +
+      '<span id="hb-live-fase" style="font-weight:800;color:#fde68a">🔥 Aktif</span>' +
+      (!H.soloOf ? '<button type="button" class="hb-dock-btn' + (_hbDockBuka ? ' aktif' : '') + '" data-hb-toggle="1">⚙️ Variasi ' + (_hbDockBuka ? '▴' : '▾') + '</button>' : '') +
       '</div>' +
-      (!H.soloOf ? '<div style="display:flex;gap:4px;overflow-x:auto;padding-bottom:3px">' + gayaPilihan.map(function (gp) {
+      '<div class="hb-dock-maju"><i id="hb-live-maju"></i></div>' +
+      ((!H.soloOf && _hbDockBuka) ? '<div class="hb-dock-laci">' + gayaPilihan.map(function (gp) {
         var aktG = (H.gaya || 'romantis') === gp[0];
-        return '<button type="button" class="chip-tombol' + (aktG ? ' pilih' : '') + '" style="padding:2px 7px;font-size:10px;white-space:nowrap" data-hb-gaya="' + gp[0] + '">' + gp[1] + '</button>';
-      }).join('') + '</div>' : '') +
-      '<div class="meteran"><i id="hb-live-maju"></i></div></div>';
+        return '<button type="button" class="' + (aktG ? 'pilih' : '') + '" data-hb-gaya="' + gp[0] + '">' + gp[1] + '</button>';
+      }).join('') + '</div>' : '');
     panelHbRunLive();
   }
   function panelTransit(paksa) {
@@ -11939,6 +12065,7 @@
         '<div style="font-size:11px;color:var(--tinta-pudar);font-weight:700;margin-top:1px">🍽️ ' + kyPct + '% · 💧 ' + mnPct + '% · 🧼 ' + brPct + '% · 🚽 ' + wcPct + '%</div>' +
         '<div style="font-size:11px;color:var(--tinta-pudar);font-weight:700;margin-top:1px">⚡ ' + Math.round(d.stamina || 0) + '% · ❤️ ' + Math.round(d.kesehatan == null ? 100 : d.kesehatan) + '% · 💞 HB ' + Math.round(d.hb || 0) + '%</div>' +
         '<div style="font-size:10.5px;color:#0f766e;font-weight:800;margin-top:1px">✨ Kepuasan: ' + Math.round(d.kepuasan == null ? 65 : d.kepuasan) + '% · 🔥 HB Skills: ' + Math.round(d.hbSkill || 15) + '/100</div>' +
+        (function () { var jtKar = (DIRI && DIRI.siapkanJamTerbangPemain) ? DIRI.siapkanJamTerbangPemain(S) : null; return jtKar ? ('<div style="font-size:10.5px;color:' + esc(jtKar.info.warna) + ';font-weight:800;margin-top:1px">' + jtKar.info.ikon + ' ' + esc(jtKar.info.gelar) + ' · ⏱️ Jam Terbang HB: ' + esc(jtKar.teks) + '</div>') : ''; })() +
         '<div class="meteran" style="height:4px;margin-top:3px"><i style="width:' + Math.max(0, Math.min(100, Math.round(d.kepuasan == null ? 65 : d.kepuasan))) + '%;background:linear-gradient(90deg,#ec4899,#f59e0b)"></i></div></div>' +
       '</div>' +
       '<h3 class="subjudul" style="margin:4px 0 2px">🛵 Kerja & Kendaraan</h3>' +
@@ -15152,9 +15279,11 @@
         mulaiAktAnim({ jenis: 'ibadah', judul: ikIbd + ib.nama, sub: ib.tempat || 'Tempat Ibadah Terdekat', menit: rib.menit || 15, durDetik: 3.4, pesanAkhir: rib.teks });
       }
     };
-    if ($('transit-panel')) $('transit-panel').onclick = function (e) {
+    if ($('hb-live-dock')) $('hb-live-dock').onclick = function (e) {
+      var bTog = e.target.closest('[data-hb-toggle]');
+      if (bTog && S && S.hbRun) { _hbDockBuka = !_hbDockBuka; return panelHbRun(true); }
       var bH = e.target.closest('[data-hb-gaya]');
-      if (bH && S && S.hbRun) { ubahGayaHbLive(bH.dataset.hbGaya); }
+      if (bH && S && S.hbRun) { ubahGayaHbLive(bH.dataset.hbGaya); toast('Gaya HB diganti — timer penetrasi jeda sebentar.', 1700); }
     };
     if ($('popup-teman')) $('popup-teman').onclick = function () { this.hidden = true; this.classList.remove('muncul'); bukaHP('keluarga'); };
     $('kos-aksi').onclick = function (e) { var b = e.target.closest('[data-diri]'); if (b) { var dd = b.dataset.diri.split(':'); aksiDiri(dd[0], dd.slice(1).join(':')); } };
