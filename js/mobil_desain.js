@@ -1615,7 +1615,20 @@
     mazda3:          { src: 'img/mobil/mazda3.webp?v=1',          dx: 8,  dy: 20.3, dw: 184, dh: 62.5, wb: 38.7, wf: 158.2, wy: 68.4, wr: 14.4, head: [178, 53, 15, 7] },
     zenix27:         { src: 'img/mobil/zenix27.webp?v=1',         dx: 10, dy: 14.5, dw: 180, dh: 68.3, wb: 45.4, wf: 156.6, wy: 67.8, wr: 15.0, head: [176, 50, 15, 7] },
     avanzahev27:     { src: 'img/mobil/avanzahev27.webp?v=1',     dx: 10, dy: 13.9, dw: 180, dh: 68.9, wb: 44.8, wf: 157.6, wy: 67.8, wr: 15.0, head: [176, 50, 15, 7] },
-    hrvhev26:        { src: 'img/mobil/hrvhev26.webp?v=1',        dx: 10, dy: 16.4, dw: 180, dh: 66.4, wb: 43.2, wf: 155.6, wy: 67.4, wr: 15.4, head: [176, 51, 15, 7] }
+    hrvhev26:        { src: 'img/mobil/hrvhev26.webp?v=1',        dx: 10, dy: 16.4, dw: 180, dh: 66.4, wb: 43.2, wf: 155.6, wy: 67.4, wr: 15.4, head: [176, 51, 15, 7] },
+    /* Batch Sprite Otomatis #2: Pikap 4x4, SUV Ladder-Frame, EV & Sedan Eksekutif */
+    triton:          { src: 'img/mobil/triton.webp?v=1',          dx: 8,  dy: 17.8, dw: 184, dh: 65.0, wb: 54.1, wf: 162.3, wy: 67.8, wr: 15.0, head: [178, 52, 15, 7] },
+    hilux:           { src: 'img/mobil/hilux.webp?v=1',           dx: 10, dy: 15.4, dw: 180, dh: 67.4, wb: 55.0, wf: 160.4, wy: 68.4, wr: 14.4, head: [176, 50, 15, 7] },
+    hiluxdc:         { src: 'img/mobil/hiluxdc.webp?v=1',         dx: 8,  dy: 18.2, dw: 184, dh: 64.6, wb: 49.5, wf: 159.5, wy: 67.8, wr: 15.0, head: [178, 52, 15, 7] },
+    jimny:           { src: 'img/mobil/jimny.webp?v=1',           dx: 18, dy: 4.1,  dw: 164, dh: 78.7, wb: 50.6, wf: 154.0, wy: 67.5, wr: 15.3, head: [170, 44, 15, 7] },
+    fortuner28:      { src: 'img/mobil/fortuner28.webp?v=1',      dx: 10, dy: 13.9, dw: 180, dh: 68.9, wb: 48.6, wf: 153.4, wy: 67.8, wr: 15.0, head: [176, 50, 15, 7] },
+    pajerosport:     { src: 'img/mobil/pajerosport.webp?v=1',     dx: 10, dy: 13.6, dw: 180, dh: 69.2, wb: 50.4, wf: 156.9, wy: 67.4, wr: 15.4, head: [176, 50, 15, 7] },
+    bydseal:         { src: 'img/mobil/bydseal.webp?v=1',         dx: 8,  dy: 25.6, dw: 184, dh: 57.2, wb: 45.1, wf: 159.8, wy: 67.6, wr: 15.2, head: [178, 55, 15, 7] },
+    crv:             { src: 'img/mobil/crv.webp?v=1',             dx: 10, dy: 16.4, dw: 180, dh: 66.4, wb: 47.0, wf: 153.7, wy: 67.8, wr: 15.0, head: [176, 51, 15, 7] },
+    ioniq5:          { src: 'img/mobil/ioniq5.webp?v=1',          dx: 10, dy: 16.6, dw: 180, dh: 66.2, wb: 39.6, wf: 158.6, wy: 67.4, wr: 15.4, head: [176, 51, 15, 7] },
+    sealion7:        { src: 'img/mobil/sealion7.webp?v=1',        dx: 8,  dy: 17.5, dw: 184, dh: 65.3, wb: 45.4, wf: 159.3, wy: 67.4, wr: 15.4, head: [178, 51, 15, 7] },
+    camry:           { src: 'img/mobil/camry.webp?v=1',           dx: 8,  dy: 25.2, dw: 184, dh: 57.6, wb: 47.7, wf: 157.1, wy: 67.8, wr: 15.0, head: [178, 55, 15, 7] },
+    staria:          { src: 'img/mobil/staria.webp?v=1',          dx: 10, dy: 12.3, dw: 180, dh: 70.5, wb: 44.4, wf: 159.9, wy: 67.4, wr: 15.4, head: [176, 49, 15, 7] }
   };
   var _sprImgCache = {};
   function ambilSpriteMobilImg(id) {
