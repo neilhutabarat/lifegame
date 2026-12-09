@@ -1637,6 +1637,26 @@
       cowok: ['Fahad', 'Salman', 'Khalid', 'Abdullah', 'Sultan', 'Faisal', 'Turki', 'Bandar', 'Nasser', 'Majed', 'Saud', 'Tariq'],
       cewek: ['Noura', 'Lama', 'Reem', 'Sara', 'Maha', 'Aljohara', 'Hessa', 'Abeer', 'Amal', 'Dalal', 'Latifa', 'Shahad'],
       belakang: ['Al-Saud', 'Al-Qahtani', 'Al-Dosari', 'Al-Ghamdi', 'Al-Otaibi', 'Al-Harbi', 'Al-Zahrani', 'Al-Mutairi', 'Al-Shammari', 'Al-Anazi']
+    },
+    la: {
+      cowok: ['Somchai', 'Khamla', 'Bounmy', 'Sengphet', 'Anousone', 'Phouthone', 'Souksavanh', 'Vixay', 'Khamphanh', 'Thongdy', 'Somsak', 'Oudom'],
+      cewek: ['Chanthaly', 'Khamla', 'Noy', 'Boua', 'Malaythong', 'Soudaphone', 'Keo', 'Vilayphone', 'Phetsamone', 'Latsamy', 'Dao', 'Thip'],
+      belakang: ['Vongsa', 'Phomvihane', 'Keomany', 'Sisoulith', 'Chanthavong', 'Bounma', 'Khamphoui', 'Inthavong', 'Rattanavong', 'Sayavong']
+    },
+    kh: {
+      cowok: ['Sokha', 'Dara', 'Vannak', 'Rithy', 'Borey', 'Kosal', 'Visal', 'Sovann', 'Piseth', 'Narith', 'Chann', 'Pheap'],
+      cewek: ['Sophea', 'Bopha', 'Malis', 'Sreymom', 'Chanthou', 'Kanya', 'Leakhena', 'Sovannary', 'Kunthea', 'Rachana', 'Sreyneang', 'Nary'],
+      belakang: ['Sok', 'Chan', 'Chea', 'Heng', 'Lim', 'Mao', 'Nhem', 'Ouk', 'Phan', 'Ros', 'Sam', 'Touch']
+    },
+    vn: {
+      cowok: ['Minh', 'Anh', 'Hung', 'Tuan', 'Duc', 'Hoang', 'Long', 'Quang', 'Nam', 'Hai', 'Khoa', 'Dat', 'Khang', 'Phong', 'Trung'],
+      cewek: ['Linh', 'Trang', 'Huong', 'Thao', 'Phuong', 'Ngoc', 'Vy', 'Ha', 'Mai', 'Lan', 'Nhi', 'Quynh', 'Han', 'Uyen', 'Chi'],
+      belakang: ['Nguyen', 'Tran', 'Le', 'Pham', 'Hoang', 'Huynh', 'Phan', 'Vu', 'Vo', 'Dang', 'Bui', 'Do', 'Ho', 'Ngo', 'Duong']
+    },
+    ph: {
+      cowok: ['Jose', 'Juan', 'Mark', 'Carlo', 'Angelo', 'Miguel', 'Rafael', 'Gabriel', 'Christian', 'Joshua', 'Paolo', 'Marco', 'Andres', 'Lorenzo'],
+      cewek: ['Maria', 'Angel', 'Nicole', 'Camille', 'Bea', 'Andrea', 'Jasmine', 'Sofia', 'Bianca', 'Patricia', 'Clarisse', 'Mikaela', 'Tricia', 'Katrina'],
+      belakang: ['Santos', 'Reyes', 'Cruz', 'Bautista', 'Ocampo', 'Garcia', 'Mendoza', 'Torres', 'Tomas', 'Andales', 'Gonzales', 'Ramos', 'Aquino', 'Navarro']
     }
   };
 
@@ -1650,7 +1670,7 @@
   function pilihProfilWilayah(kotaId, negaraOpt) {
     var k = String(kotaId || 'pontianak').toLowerCase(), r = Math.random();
     if (negaraOpt && negaraOpt !== 'id' && BANK_NAMA[negaraOpt]) return negaraOpt;
-    var mNeg = /^(sg|my|bn|tl|th|mm|bd|in|pk|ir|iq|kw|jo|sa)_/.exec(k);
+    var mNeg = /^(sg|my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa)_/.exec(k);
     if (mNeg && BANK_NAMA[mNeg[1]]) return mNeg[1];
     if (k === 'singkawang') return r < 0.40 ? 'kalbar_tionghoa' : r < 0.76 ? 'kalbar_melayu' : 'kalbar_dayak';
     if (KALBAR_DAYAK_DOM[k]) return r < 0.56 ? 'kalbar_dayak' : r < 0.88 ? 'kalbar_melayu' : 'kalbar_tionghoa';

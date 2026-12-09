@@ -757,9 +757,13 @@
     KWD: { kunci: 'tabunganKwd', simbol: 'د.ك', nama: 'Dinar Kuwait', kurs: 'kursKwd', minTukar: 1 },
     JOD: { kunci: 'tabunganJod', simbol: 'د.أ', nama: 'Dinar Yordania', kurs: 'kursJod', minTukar: 1 },
     SAR: { kunci: 'tabunganSar', simbol: '﷼', nama: 'Riyal Arab Saudi', kurs: 'kursSar' },
+    LAK: { kunci: 'tabunganLak', simbol: '₭', nama: 'Kip Laos', kurs: 'kursLak', minTukar: 10000 },
+    KHR: { kunci: 'tabunganKhr', simbol: '៛', nama: 'Riel Kamboja', kurs: 'kursKhr', minTukar: 2000 },
+    VND: { kunci: 'tabunganVnd', simbol: '₫', nama: 'Dong Vietnam', kurs: 'kursVnd', minTukar: 10000 },
+    PHP: { kunci: 'tabunganPhp', simbol: '₱', nama: 'Peso Filipina', kurs: 'kursPhp' },
     USD: { kunci: 'tabunganUsd', simbol: '$', nama: 'Dolar AS', kurs: 'kursUsd' }
   };
-  var KURS_LN_DEF = { SGD: 12460, MYR: 3860, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, USD: 16200 };
+  var KURS_LN_DEF = { SGD: 12460, MYR: 3860, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278, USD: 16200 };
   function kursLn(S, mata) { var e = siapkan(S); return (MATA_LN[mata] && e[MATA_LN[mata].kurs]) || KURS_LN_DEF[mata] || 12460; }
   function transaksiLn(S, mata, aksi, jml) {
     if (mata === 'SGD') return transaksiSgd(S, aksi, jml);
@@ -931,6 +935,15 @@
     e.kursJod = Math.round((e.kursUsd / e.usdJod) / 10) * 10;
     e.usdSar = 3.75; /* Riyal Saudi dipatok tetap 3,75 SAR per 1 USD */
     e.kursSar = Math.round((e.kursUsd / e.usdSar) / 10) * 10;
+    /* 1e. Kurs Southeast Asia (LAK, KHR, VND, PHP) */
+    e.usdLak = Math.round(Math.max(20800, Math.min(22600, (e.usdLak || 21600) + (Math.random() - 0.5) * 180)));
+    e.kursLak = Math.round((e.kursUsd / e.usdLak) * 1000) / 1000;
+    e.usdKhr = Math.round(Math.max(4000, Math.min(4150, (e.usdKhr || 4050) + (Math.random() - 0.5) * 15)));
+    e.kursKhr = Math.round((e.kursUsd / e.usdKhr) * 100) / 100;
+    e.usdVnd = Math.round(Math.max(24600, Math.min(26200, (e.usdVnd || 25400) + (Math.random() - 0.5) * 140)));
+    e.kursVnd = Math.round((e.kursUsd / e.usdVnd) * 1000) / 1000;
+    e.usdPhp = Math.round(Math.max(55.5, Math.min(60.5, (e.usdPhp || 58.2) + (Math.random() - 0.5) * 0.25)) * 10) / 10;
+    e.kursPhp = Math.round((e.kursUsd / e.usdPhp) / 2) * 2;
     /* 2. Macet / Demo acak kota (~6%/hari di kota) */
     e.macetHari = Math.random() < 0.06 ? nBaru : -1;
     /* Gym: perpanjangan otomatis bulanan via autodebit bank, kecuali dibatalkan atau saldo debit tidak mencukupi */

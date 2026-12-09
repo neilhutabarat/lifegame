@@ -190,9 +190,53 @@
         turbo: [[dn(2020, 1, 1), 2.45], [dn(2021, 6, 1), 2.88], [dn(2026, 1, 1), 2.88]],
         solar: [[dn(2020, 1, 1), 0.52], [dn(2023, 1, 1), 0.75], [dn(2024, 1, 1), 1.15], [dn(2025, 1, 1), 1.66], [dn(2026, 1, 1), 1.66]]
       }, listrik: 0.48
+    },
+    la: {
+      mata: 'LAK', spbu: 'Lao State Fuel (LSFC) / PTT Laos', ev: 'Vientiane EV Charger', adaEcer: true, ecerNama: 'Kios Botol BBM Mekong',
+      label: { pertalite: 'Regular 91', pertamax: 'Super 95', turbo: 'Premium 97', solar: 'Lao Diesel', dexlite: 'Clean Diesel', dex: 'Euro 5 Diesel', listrik: 'Charger kWh' },
+      ket: { pertalite: 'RON 91 · Lao Kip', pertamax: 'RON 95 · Oktan Tinggi', turbo: 'RON 97 · Impor', solar: 'Diesel Niaga Laos', dexlite: 'Clean Diesel', dex: 'Euro 5 Diesel', listrik: 'Tarif kWh' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 9400], [dn(2022, 7, 1), 23200], [dn(2024, 1, 1), 22800], [dn(2026, 1, 1), 22500]],
+        pertamax: [[dn(2020, 1, 1), 10800], [dn(2022, 7, 1), 28900], [dn(2024, 1, 1), 28200], [dn(2026, 1, 1), 27800]],
+        turbo: [[dn(2020, 1, 1), 12400], [dn(2022, 7, 1), 32500], [dn(2026, 1, 1), 31200]],
+        solar: [[dn(2020, 1, 1), 8100], [dn(2022, 7, 1), 20500], [dn(2024, 1, 1), 19600], [dn(2026, 1, 1), 19200]]
+      }, listrik: 2800
+    },
+    kh: {
+      mata: 'KHR', spbu: 'Tela / Sokimex / PTT Cambodia', ev: 'Phnom Penh EV Fast', adaEcer: true, ecerNama: 'Kios Botol Pinggir Jalan',
+      label: { pertalite: 'Regular 92', pertamax: 'Super 95', turbo: 'Supreme 97', solar: 'Tela Diesel', dexlite: 'Clean Diesel', dex: 'Euro 5 Diesel', listrik: 'EV Fast kWh' },
+      ket: { pertalite: 'RON 92 · Pasar Kamboja', pertamax: 'RON 95 · Premium', turbo: 'RON 97 · Performa', solar: 'Diesel Kamboja', dexlite: 'Clean Diesel', dex: 'Euro 5 Diesel', listrik: 'Tarif EDC kWh' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 3150], [dn(2022, 6, 1), 5700], [dn(2024, 1, 1), 4350], [dn(2026, 1, 1), 4250]],
+        pertamax: [[dn(2020, 1, 1), 3650], [dn(2022, 6, 1), 6350], [dn(2024, 1, 1), 5050], [dn(2026, 1, 1), 4950]],
+        turbo: [[dn(2020, 1, 1), 4150], [dn(2022, 6, 1), 7100], [dn(2026, 1, 1), 5650]],
+        solar: [[dn(2020, 1, 1), 2750], [dn(2022, 6, 1), 5450], [dn(2024, 1, 1), 4150], [dn(2026, 1, 1), 4050]]
+      }, listrik: 980
+    },
+    vn: {
+      mata: 'VND', spbu: 'Petrolimex / PVOIL Vietnam', ev: 'VinFast Charging Station', adaEcer: false,
+      label: { pertalite: 'E5 RON 92-II', pertamax: 'RON 95-III', turbo: 'RON 95-V Euro 5', solar: 'Diesel DO 0.05S', dexlite: 'Diesel DO 0.001S-V', dex: 'Euro 5 Diesel', listrik: 'VinFast DC kWh' },
+      ket: { pertalite: 'Bioetanol E5 · Harga Petrolimex', pertamax: 'RON 95-III · Populer Vietnam', turbo: 'RON 95-V · Euro 5', solar: 'Diesel Standar Vietnam', dexlite: 'Diesel Bersih 0.001S', dex: 'Euro 5 Diesel', listrik: 'VinFast V-Green' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 19200], [dn(2020, 4, 28), 11900], [dn(2022, 6, 21), 31300], [dn(2024, 1, 1), 21900], [dn(2026, 1, 1), 21200]],
+        pertamax: [[dn(2020, 1, 1), 20100], [dn(2020, 4, 28), 12560], [dn(2022, 6, 21), 32870], [dn(2024, 1, 1), 22950], [dn(2026, 1, 1), 22400]],
+        turbo: [[dn(2020, 1, 1), 21200], [dn(2022, 6, 21), 33900], [dn(2024, 1, 1), 23800], [dn(2026, 1, 1), 23300]],
+        solar: [[dn(2020, 1, 1), 16200], [dn(2022, 6, 21), 30010], [dn(2024, 1, 1), 20450], [dn(2026, 1, 1), 19900]]
+      }, listrik: 3858
+    },
+    ph: {
+      mata: 'PHP', spbu: 'Petron / Shell / Caltex Philippines', ev: 'ACMobility EV Fast', adaEcer: true, ecerNama: 'Sari-Sari Fuel Bottle',
+      label: { pertalite: 'Xtra Advance (RON 91)', pertamax: 'XCS (RON 95)', turbo: 'Petron Blaze 100', solar: 'Diesel Max', dexlite: 'Turbo Diesel', dex: 'V-Power Diesel', listrik: 'ACMobility DC kWh' },
+      ket: { pertalite: 'RON 91 · Unleaded', pertamax: 'RON 95 · XCS / V-Power', turbo: 'RON 100 · Racing', solar: 'Diesel Standar', dexlite: 'Turbo Diesel', dex: 'Premium Diesel', listrik: 'Tarif EV Manila/Cebu' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 49], [dn(2020, 4, 1), 36], [dn(2022, 6, 1), 84], [dn(2024, 1, 1), 59], [dn(2026, 1, 1), 58]],
+        pertamax: [[dn(2020, 1, 1), 53], [dn(2020, 4, 1), 40], [dn(2022, 6, 1), 89], [dn(2024, 1, 1), 63], [dn(2026, 1, 1), 62]],
+        turbo: [[dn(2020, 1, 1), 58], [dn(2022, 6, 1), 95], [dn(2024, 1, 1), 69], [dn(2026, 1, 1), 68]],
+        solar: [[dn(2020, 1, 1), 41], [dn(2020, 4, 1), 29], [dn(2022, 6, 1), 86], [dn(2024, 1, 1), 55], [dn(2026, 1, 1), 54]]
+      }, listrik: 24
     }
   };
-  var KURS_PATOK_BBM = { SGD: 12460, MYR: 3860, BND: 12460, USD: 16200, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320 };
+  var KURS_PATOK_BBM = { SGD: 12460, MYR: 3860, BND: 12460, USD: 16200, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278 };
   function spbuNegara(neg) {
     if (!neg || neg === 'id') {
       return {

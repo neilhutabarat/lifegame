@@ -5916,7 +5916,7 @@
     if (LN.diLN(S)) {
       var N = LN.NEGARA[ln.neg], sisa = ln.batas - (S.hari || 0), infoU = LN.infoMataUang ? LN.infoMataUang(S, ln.neg) : { mata: N.mata, simbol: N.simbol, saldo: 0 };
       h += '<div class="kartu-hero" style="background:linear-gradient(135deg,#1e3a8a,#2563eb)"><small>' + N.bendera + ' ' + N.nama + ' · izin ' + N.hari + ' hari</small><b>Sisa ' + sisa + ' hari (sampai hari ke-' + ln.batas + ')</b><small>Dompet ' + infoU.mata + ': ' + infoU.simbol + (Math.round((infoU.saldo || 0) * 100) / 100).toLocaleString('id-ID') + '</small></div>';
-    } else h += '<p class="catatan">Wajib E-Paspor RI. Bebas visa / VOA WNI: Malaysia 30 hr · Brunei 14 hr · Thailand 30 hr · Myanmar 28 hr · Bangladesh 30 hr · India 30 hr · Pakistan 30 hr · Iran 30 hr · Irak 30 hr · Kuwait 30 hr · Yordania 30 hr · Arab Saudi 90 hr. Lewat batas = overstay → dideportasi & dilarang masuk ' + LN.BAN_HARI + ' hari.</p>';
+    } else h += '<p class="catatan">Wajib E-Paspor RI. Bebas visa / VOA WNI: Malaysia 30 hr · Brunei 14 hr · Thailand 30 hr · Myanmar 28 hr · Laos 30 hr · Kamboja 30 hr · Vietnam 30 hr · Filipina 30 hr · Bangladesh 30 hr · India 30 hr · Pakistan 30 hr · Iran 30 hr · Irak 30 hr · Kuwait 30 hr · Yordania 30 hr · Arab Saudi 90 hr. Lewat batas = overstay → dideportasi & dilarang masuk ' + LN.BAN_HARI + ' hari.</p>';
     h += '<div class="grid-2">' + LN.daftarPos(S).map(function (o) {
       var aksi = o.arah === 'masuk' ? 'Masuk ' + LN.NEGARA[o.ke].nama : o.arah === 'pulang' ? 'Pulang ke Indonesia' : 'Lintas ke ' + LN.NEGARA[o.ke].nama;
       var ban = (o.ke !== 'id' && (S.hari || 0) < ln.ban[o.ke]) ? ' · 🚫 dilarang sampai hari ke-' + ln.ban[o.ke] : '';
@@ -6103,6 +6103,13 @@
         '<button type="button" class="chip-tombol pilih" data-aksi="valasLn:KWD|beli|10">🇰🇼 Beli KWD 10</button><button type="button" class="chip-tombol" data-aksi="valasLn:KWD|jual|10">Jual KWD 10</button>' +
         '<button type="button" class="chip-tombol pilih" data-aksi="valasLn:JOD|beli|20">🇯🇴 Beli JOD 20</button><button type="button" class="chip-tombol" data-aksi="valasLn:JOD|jual|20">Jual JOD 20</button>' +
         '<button type="button" class="chip-tombol pilih" data-aksi="valasLn:SAR|beli|200">🇸🇦 Beli SAR 200</button><button type="button" class="chip-tombol" data-aksi="valasLn:SAR|jual|200">Jual SAR 200</button></div>' +
+        '<div class="kartu-hero" style="background:linear-gradient(135deg,#7c2d12,#c2410c);margin-top:6px"><small>🇱🇦 LAK · 🇰🇭 KHR · 🇻🇳 VND · 🇵🇭 PHP (Southeast Asia) · selisih 1%</small>' +
+        '<b>LAK 1.000 = ' + rupiah(Math.round((e.kursLak || 0.75) * 1000)) + ' (₭' + Math.round(e.tabunganLak || 0).toLocaleString('id-ID') + ') · KHR 1.000 = ' + rupiah(Math.round((e.kursKhr || 4.0) * 1000)) + ' (៛' + Math.round(e.tabunganKhr || 0).toLocaleString('id-ID') + ')</b>' +
+        '<b>VND 1.000 = ' + rupiah(Math.round((e.kursVnd || 0.64) * 1000)) + ' (₫' + Math.round(e.tabunganVnd || 0).toLocaleString('id-ID') + ') · ₱1 = ' + rupiah(e.kursPhp || 278) + ' (₱' + Math.round(e.tabunganPhp || 0).toLocaleString('id-ID') + ')</b></div>' +
+        '<div class="chip-baris" style="margin-bottom:10px"><button type="button" class="chip-tombol pilih" data-aksi="valasLn:LAK|beli|500000">🇱🇦 Beli ₭500rb</button><button type="button" class="chip-tombol" data-aksi="valasLn:LAK|jual|500000">Jual 500rb</button>' +
+        '<button type="button" class="chip-tombol pilih" data-aksi="valasLn:KHR|beli|100000">🇰🇭 Beli ៛100rb</button><button type="button" class="chip-tombol" data-aksi="valasLn:KHR|jual|100000">Jual 100rb</button>' +
+        '<button type="button" class="chip-tombol pilih" data-aksi="valasLn:VND|beli|500000">🇻🇳 Beli ₫500rb</button><button type="button" class="chip-tombol" data-aksi="valasLn:VND|jual|500000">Jual 500rb</button>' +
+        '<button type="button" class="chip-tombol pilih" data-aksi="valasLn:PHP|beli|2000">🇵🇭 Beli ₱2.000</button><button type="button" class="chip-tombol" data-aksi="valasLn:PHP|jual|2000">Jual ₱2.000</button></div>' +
         '<h3 class="subjudul">💬 Utang-Piutang Teman (' + R.utangTeman.length + ')</h3>' +
         (R.utangTeman.length ? R.utangTeman.map(function (u, i) {
           var kel = u.arah === 'keluar', mnt = u.status === 'minta', sisa = u.tempo - S.hari;
@@ -6261,7 +6268,9 @@
     }).join('') + '</div>';
     var NEGARA_LABEL = {
       id: '🇮🇩 Indonesia', my: '🇲🇾 Malaysia', bn: '🇧🇳 Brunei', sg: '🇸🇬 Singapura',
-      tl: '🇹🇱 Timor-Leste', th: '🇹🇭 Thailand', mm: '🇲🇲 Myanmar', bd: '🇧🇩 Bangladesh', 'in': '🇮🇳 India',
+      tl: '🇹🇱 Timor-Leste', th: '🇹🇭 Thailand', mm: '🇲🇲 Myanmar', la: '🇱🇦 Laos',
+      kh: '🇰🇭 Kamboja', vn: '🇻🇳 Vietnam', ph: '🇵🇭 Filipina',
+      bd: '🇧🇩 Bangladesh', 'in': '🇮🇳 India',
       pk: '🇵🇰 Pakistan', ir: '🇮🇷 Iran', iq: '🇮🇶 Irak', kw: '🇰🇼 Kuwait', jo: '🇯🇴 Yordania', sa: '🇸🇦 Arab Saudi'
     };
     var W = window.KK_WILAYAH;
@@ -6275,7 +6284,7 @@
       var negAktifP = (app.petaNeg && provAllP.some(function (x) { return (x.negara || 'id') === app.petaNeg; })) ? app.petaNeg : (provInfoP.negara || 'id');
       var provListP = provAllP.filter(function (x) { return (x.negara || 'id') === negAktifP; });
       if (!provListP.some(function (x) { return x.id === pProv; })) { pProv = provListP[0].id; provInfoP = provListP[0]; }
-      var negUrutP = ['id', 'my', 'bn', 'sg', 'tl', 'th', 'mm', 'bd', 'in', 'pk', 'ir', 'iq', 'kw', 'jo', 'sa'].filter(function (nk) { return provAllP.some(function (x) { return (x.negara || 'id') === nk; }); });
+      var negUrutP = ['id', 'my', 'bn', 'sg', 'tl', 'th', 'mm', 'la', 'kh', 'vn', 'ph', 'bd', 'in', 'pk', 'ir', 'iq', 'kw', 'jo', 'sa'].filter(function (nk) { return provAllP.some(function (x) { return (x.negara || 'id') === nk; }); });
       var pObjP = W.provinsi[pProv];
       var terkunciLN = !!provInfoP.luarNegeri && !provInfoP.akses;
       var kabListP = W.daftarKab(pProv);
@@ -14269,7 +14278,9 @@
     if (W && W.daftarProvinsiList) {
       var NEG_LBL = {
         id: '🇮🇩 Indonesia', my: '🇲🇾 Malaysia', bn: '🇧🇳 Brunei', sg: '🇸🇬 Singapura',
-        tl: '🇹🇱 Timor-Leste', th: '🇹🇭 Thailand', mm: '🇲🇲 Myanmar', bd: '🇧🇩 Bangladesh', 'in': '🇮🇳 India',
+        tl: '🇹🇱 Timor-Leste', th: '🇹🇭 Thailand', mm: '🇲🇲 Myanmar', la: '🇱🇦 Laos',
+        kh: '🇰🇭 Kamboja', vn: '🇻🇳 Vietnam', ph: '🇵🇭 Filipina',
+        bd: '🇧🇩 Bangladesh', 'in': '🇮🇳 India',
         pk: '🇵🇰 Pakistan', ir: '🇮🇷 Iran', iq: '🇮🇶 Irak', kw: '🇰🇼 Kuwait', jo: '🇯🇴 Yordania', sa: '🇸🇦 Arab Saudi'
       };
       var provAll = W.daftarProvinsiList(true);
@@ -14280,7 +14291,7 @@
       var negId = provInf.negara || 'id';
       app._infoNeg = negId;
       var provList = provAll.filter(function (x) { return (x.negara || 'id') === negId; });
-      var negUrut = ['id', 'my', 'bn', 'sg', 'tl', 'th', 'mm', 'bd', 'in', 'pk', 'ir', 'iq', 'kw', 'jo', 'sa'].filter(function (nk) { return provAll.some(function (x) { return (x.negara || 'id') === nk; }); });
+      var negUrut = ['id', 'my', 'bn', 'sg', 'tl', 'th', 'mm', 'la', 'kh', 'vn', 'ph', 'bd', 'in', 'pk', 'ir', 'iq', 'kw', 'jo', 'sa'].filter(function (nk) { return provAll.some(function (x) { return (x.negara || 'id') === nk; }); });
       var pObj = W.provinsi[provId];
       var terkunciLN = !!provInf.luarNegeri && !provInf.akses;
       var listKab = W.daftarKab(provId);
@@ -14460,7 +14471,7 @@
     var h = haNow.hargaRp || 10000, hLok = haNow.hargaLokal;
     var ketRon = spbuInf.ket || { pertalite: 'RON 90 · Subsidi', pertamax: 'RON 92 · Bersih', turbo: 'RON 98 · Performa', solar: 'CN 48 · Subsidi', dexlite: 'CN 51 · Premium', dex: 'CN 53 · Performa', listrik: 'SPKLU Fast DC' };
     var warnaBbm = { pertalite: '#16a34a', pertamax: '#2563eb', turbo: '#dc2626', solar: '#ca8a04', dexlite: '#7c3aed', dex: '#0f172a', listrik: '#059669' };
-    var presetAsingMap = { SGD: [10, 20, 40, 80], MYR: [10, 20, 50, 100], BND: [5, 10, 20, 40], USD: [5, 10, 20, 40], THB: [100, 300, 500, 1000], INR: [200, 500, 1000, 2000], BDT: [200, 500, 1000, 2000], MMK: [5000, 15000, 30000, 60000], PKR: [500, 1500, 3000, 6000], IRR: [10000, 25000, 50000, 100000], IQD: [1000, 3000, 5000, 10000], KWD: [1, 2, 5, 10], JOD: [2, 5, 10, 20], SAR: [10, 25, 50, 100] };
+    var presetAsingMap = { SGD: [10, 20, 40, 80], MYR: [10, 20, 50, 100], BND: [5, 10, 20, 40], USD: [5, 10, 20, 40], THB: [100, 300, 500, 1000], LAK: [100000, 300000, 600000, 1200000], KHR: [20000, 50000, 100000, 200000], VND: [100000, 300000, 500000, 1000000], PHP: [300, 600, 1500, 3000], INR: [200, 500, 1000, 2000], BDT: [200, 500, 1000, 2000], MMK: [5000, 15000, 30000, 60000], PKR: [500, 1500, 3000, 6000], IRR: [10000, 25000, 50000, 100000], IQD: [1000, 3000, 5000, 10000], KWD: [1, 2, 5, 10], JOD: [2, 5, 10, 20], SAR: [10, 25, 50, 100] };
     var nomPresets = spbuInf.asing
       ? (presetAsingMap[spbuInf.mata] || [10, 25, 50, 100])
       : (ev ? [25000, 50000, 100000] : (mobil ? [50000, 100000, 200000, 300000] : [10000, 15000, 20000, 30000]));
