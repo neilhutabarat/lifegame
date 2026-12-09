@@ -12,7 +12,7 @@
 
   var NE = 'India Timur Laut (Gerbang Myanmar)';
   var IN_TIMUR_LAUT = {
-    in_manipur: bangun(NE, 'Manipur (Moreh — Pos Tamu MM)', [
+    in_manipur: bangun(NE, 'Manipur (Moreh — Pos Tamu Myanmar)', [
       ['in_mn_moreh', 'Tengnoupal (Moreh ICP) & Imphal', 24.2528, 94.3005, 'perbukitan', 'Moreh Border ICP (Pos Tamu Myanmar)|Tengnoupal|Pallel|Thoubal|Imphal Kangla|Loktak Lake']
     ]),
     in_nagaland: bangun(NE, 'Nagaland (Kohima–Dimapur)', [

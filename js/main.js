@@ -5897,12 +5897,11 @@
   function rumahJauhAny() { return (window.KK_SG && window.KK_SG.rumahJauh(S)) || (window.KK_LN && window.KK_LN.rumahJauh(S)) || (window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.kunciPulang(S)) || null; }
   function htmlLn() {
     var LN = window.KK_LN; if (!LN) return '';
-    var ln = LN.siapkan(S), h = '<h3 class="subjudul">🛂 Lintas Batas Darat & Feri · ASEAN, Myanmar, Bangladesh & India</h3>';
+    var ln = LN.siapkan(S), h = '<h3 class="subjudul">🛂 Lintas Batas Darat & Feri · ASEAN, Asia Selatan, Timur Tengah & Arab Saudi</h3>';
     if (LN.diLN(S)) {
-      var N = LN.NEGARA[ln.neg], sisa = ln.batas - (S.hari || 0), e = EKO.siapkan(S);
-      var kDom = { my: 'tabunganMyr', bn: 'tabunganBnd', th: 'tabunganThb', mm: 'tabunganMmk', bd: 'tabunganBdt', 'in': 'tabunganInr', tl: 'tabunganUsd' }[ln.neg] || 'tabunganMyr';
-      h += '<div class="kartu-hero" style="background:linear-gradient(135deg,#1e3a8a,#2563eb)"><small>' + N.bendera + ' ' + N.nama + ' · izin ' + N.hari + ' hari</small><b>Sisa ' + sisa + ' hari (sampai hari ke-' + ln.batas + ')</b><small>Dompet ' + N.mata + ': ' + N.simbol + (Math.round((e[kDom] || 0) * 100) / 100).toLocaleString('id-ID') + '</small></div>';
-    } else h += '<p class="catatan">Wajib E-Paspor RI. Bebas visa WNI: Malaysia 30 hr · Brunei 14 hr · Thailand 30 hr · Myanmar 28 hr · Bangladesh 30 hr · India 30 hr. Lewat batas = overstay → dideportasi & dilarang masuk ' + LN.BAN_HARI + ' hari.</p>';
+      var N = LN.NEGARA[ln.neg], sisa = ln.batas - (S.hari || 0), infoU = LN.infoMataUang ? LN.infoMataUang(S, ln.neg) : { mata: N.mata, simbol: N.simbol, saldo: 0 };
+      h += '<div class="kartu-hero" style="background:linear-gradient(135deg,#1e3a8a,#2563eb)"><small>' + N.bendera + ' ' + N.nama + ' · izin ' + N.hari + ' hari</small><b>Sisa ' + sisa + ' hari (sampai hari ke-' + ln.batas + ')</b><small>Dompet ' + infoU.mata + ': ' + infoU.simbol + (Math.round((infoU.saldo || 0) * 100) / 100).toLocaleString('id-ID') + '</small></div>';
+    } else h += '<p class="catatan">Wajib E-Paspor RI. Bebas visa / VOA WNI: Malaysia 30 hr · Brunei 14 hr · Thailand 30 hr · Myanmar 28 hr · Bangladesh 30 hr · India 30 hr · Pakistan 30 hr · Iran 30 hr · Irak 30 hr · Kuwait 30 hr · Yordania 30 hr · Arab Saudi 90 hr. Lewat batas = overstay → dideportasi & dilarang masuk ' + LN.BAN_HARI + ' hari.</p>';
     h += '<div class="grid-2">' + LN.daftarPos(S).map(function (o) {
       var aksi = o.arah === 'masuk' ? 'Masuk ' + LN.NEGARA[o.ke].nama : o.arah === 'pulang' ? 'Pulang ke Indonesia' : 'Lintas ke ' + LN.NEGARA[o.ke].nama;
       var ban = (o.ke !== 'id' && (S.hari || 0) < ln.ban[o.ke]) ? ' · 🚫 dilarang sampai hari ke-' + ln.ban[o.ke] : '';
@@ -6079,6 +6078,16 @@
         '<button type="button" class="chip-tombol pilih" data-aksi="valasLn:MMK|beli|25000">🇲🇲 Beli K25rb</button><button type="button" class="chip-tombol" data-aksi="valasLn:MMK|jual|25000">Jual K25rb</button>' +
         '<button type="button" class="chip-tombol pilih" data-aksi="valasLn:BDT|beli|2000">🇧🇩 Beli ৳2.000</button><button type="button" class="chip-tombol" data-aksi="valasLn:BDT|jual|2000">Jual ৳2.000</button>' +
         '<button type="button" class="chip-tombol pilih" data-aksi="valasLn:INR|beli|2000">🇮🇳 Beli ₹2.000</button><button type="button" class="chip-tombol" data-aksi="valasLn:INR|jual|2000">Jual ₹2.000</button></div>' +
+        '<div class="kartu-hero" style="background:linear-gradient(135deg,#065f46,#047857);margin-top:6px"><small>🇵🇰 PKR · 🇮🇷 IRR · 🇮🇶 IQD · 🇰🇼 KWD · 🇯🇴 JOD · 🇸🇦 SAR (Jalur Arab Saudi) · selisih 1%</small>' +
+        '<b>₨1 = ' + rupiah(e.kursPkr || 58) + ' (₨' + Math.round(e.tabunganPkr || 0).toLocaleString('id-ID') + ') · IRR 1.000 = ' + rupiah(Math.round((e.kursIrr || 0.25) * 1000)) + ' (' + Math.round(e.tabunganIrr || 0).toLocaleString('id-ID') + ')</b>' +
+        '<b>ع.د 100 = ' + rupiah(Math.round((e.kursIqd || 12.4) * 100)) + ' (' + Math.round(e.tabunganIqd || 0).toLocaleString('id-ID') + ') · KWD 1 = ' + rupiah(e.kursKwd || 52600) + ' (' + (Math.round((e.tabunganKwd || 0) * 100) / 100).toLocaleString('id-ID') + ')</b>' +
+        '<b>JOD 1 = ' + rupiah(e.kursJod || 22850) + ' (' + (Math.round((e.tabunganJod || 0) * 100) / 100).toLocaleString('id-ID') + ') · ﷼ SAR 1 = ' + rupiah(e.kursSar || 4320) + ' (' + (Math.round((e.tabunganSar || 0) * 100) / 100).toLocaleString('id-ID') + ')</b></div>' +
+        '<div class="chip-baris" style="margin-bottom:10px"><button type="button" class="chip-tombol pilih" data-aksi="valasLn:PKR|beli|3000">🇵🇰 Beli ₨3.000</button><button type="button" class="chip-tombol" data-aksi="valasLn:PKR|jual|3000">Jual ₨3.000</button>' +
+        '<button type="button" class="chip-tombol pilih" data-aksi="valasLn:IRR|beli|250000">🇮🇷 Beli IRR 250rb</button><button type="button" class="chip-tombol" data-aksi="valasLn:IRR|jual|250000">Jual 250rb</button>' +
+        '<button type="button" class="chip-tombol pilih" data-aksi="valasLn:IQD|beli|10000">🇮🇶 Beli IQD 10rb</button><button type="button" class="chip-tombol" data-aksi="valasLn:IQD|jual|10000">Jual 10rb</button>' +
+        '<button type="button" class="chip-tombol pilih" data-aksi="valasLn:KWD|beli|10">🇰🇼 Beli KWD 10</button><button type="button" class="chip-tombol" data-aksi="valasLn:KWD|jual|10">Jual KWD 10</button>' +
+        '<button type="button" class="chip-tombol pilih" data-aksi="valasLn:JOD|beli|20">🇯🇴 Beli JOD 20</button><button type="button" class="chip-tombol" data-aksi="valasLn:JOD|jual|20">Jual JOD 20</button>' +
+        '<button type="button" class="chip-tombol pilih" data-aksi="valasLn:SAR|beli|200">🇸🇦 Beli SAR 200</button><button type="button" class="chip-tombol" data-aksi="valasLn:SAR|jual|200">Jual SAR 200</button></div>' +
         '<h3 class="subjudul">💬 Utang-Piutang Teman (' + R.utangTeman.length + ')</h3>' +
         (R.utangTeman.length ? R.utangTeman.map(function (u, i) {
           var kel = u.arah === 'keluar', mnt = u.status === 'minta', sisa = u.tempo - S.hari;
@@ -6235,7 +6244,11 @@
         '<b>' + esc(tj.nama) + '</b><small>' + (cara === 'jalan' ? 'Jalan kaki · bakar kalori' : cara === 'teman' ? 'Dijemput gratis' : 'Pakai BBM sendiri') + '</small></div>' +
         '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="pergiBebas:' + esc(tj.id) + '">Pergi ›</button></div></div>';
     }).join('') + '</div>';
-    var NEGARA_LABEL = { id: '🇮🇩 Indonesia', my: '🇲🇾 Malaysia', bn: '🇧🇳 Brunei', sg: '🇸🇬 Singapura' };
+    var NEGARA_LABEL = {
+      id: '🇮🇩 Indonesia', my: '🇲🇾 Malaysia', bn: '🇧🇳 Brunei', sg: '🇸🇬 Singapura',
+      tl: '🇹🇱 Timor-Leste', th: '🇹🇭 Thailand', mm: '🇲🇲 Myanmar', bd: '🇧🇩 Bangladesh', 'in': '🇮🇳 India',
+      pk: '🇵🇰 Pakistan', ir: '🇮🇷 Iran', iq: '🇮🇶 Irak', kw: '🇰🇼 Kuwait', jo: '🇯🇴 Yordania', sa: '🇸🇦 Arab Saudi'
+    };
     var W = window.KK_WILAYAH;
     if (W && W.daftarProvinsiList) {
       var provAllP = W.daftarProvinsiList(true);
@@ -6247,7 +6260,7 @@
       var negAktifP = (app.petaNeg && provAllP.some(function (x) { return (x.negara || 'id') === app.petaNeg; })) ? app.petaNeg : (provInfoP.negara || 'id');
       var provListP = provAllP.filter(function (x) { return (x.negara || 'id') === negAktifP; });
       if (!provListP.some(function (x) { return x.id === pProv; })) { pProv = provListP[0].id; provInfoP = provListP[0]; }
-      var negUrutP = ['id', 'my', 'bn', 'sg'].filter(function (nk) { return provAllP.some(function (x) { return (x.negara || 'id') === nk; }); });
+      var negUrutP = ['id', 'my', 'bn', 'sg', 'tl', 'th', 'mm', 'bd', 'in', 'pk', 'ir', 'iq', 'kw', 'jo', 'sa'].filter(function (nk) { return provAllP.some(function (x) { return (x.negara || 'id') === nk; }); });
       var pObjP = W.provinsi[pProv];
       var terkunciLN = !!provInfoP.luarNegeri && !provInfoP.akses;
       var kabListP = W.daftarKab(pProv);
@@ -14237,7 +14250,11 @@
       '<div class="stat-box"><small>Desa / Kelurahan</small><b>' + esc(lok ? lok.desa : '-') + '</b></div>' +
       '<div class="stat-box"><small>Rumah / Basecamp</small><b>' + esc(rm ? (rm.kecNama + ' (' + rm.kabNama + ')') : kotaIni().nama) + '</b></div></div>';
     if (W && W.daftarProvinsiList) {
-      var NEG_LBL = { id: '🇮🇩 Indonesia', my: '🇲🇾 Malaysia', bn: '🇧🇳 Brunei', sg: '🇸🇬 Singapura' };
+      var NEG_LBL = {
+        id: '🇮🇩 Indonesia', my: '🇲🇾 Malaysia', bn: '🇧🇳 Brunei', sg: '🇸🇬 Singapura',
+        tl: '🇹🇱 Timor-Leste', th: '🇹🇭 Thailand', mm: '🇲🇲 Myanmar', bd: '🇧🇩 Bangladesh', 'in': '🇮🇳 India',
+        pk: '🇵🇰 Pakistan', ir: '🇮🇷 Iran', iq: '🇮🇶 Irak', kw: '🇰🇼 Kuwait', jo: '🇯🇴 Yordania', sa: '🇸🇦 Arab Saudi'
+      };
       var provAll = W.daftarProvinsiList(true);
       if (FOKUS_GOJEK_GRAB_JAWA) provAll = provAll.filter(function (x) { return !!JAWA_PROV_SET[x.id]; });
       var provId = provLihat || (kabLihat && W.provDariKab ? W.provDariKab(kabLihat) : null) || (W.provDariKab ? W.provDariKab(kabId) : null) || app._infoProv || provAll[0].id;
@@ -14246,7 +14263,7 @@
       var negId = provInf.negara || 'id';
       app._infoNeg = negId;
       var provList = provAll.filter(function (x) { return (x.negara || 'id') === negId; });
-      var negUrut = ['id', 'my', 'bn', 'sg'].filter(function (nk) { return provAll.some(function (x) { return (x.negara || 'id') === nk; }); });
+      var negUrut = ['id', 'my', 'bn', 'sg', 'tl', 'th', 'mm', 'bd', 'in', 'pk', 'ir', 'iq', 'kw', 'jo', 'sa'].filter(function (nk) { return provAll.some(function (x) { return (x.negara || 'id') === nk; }); });
       var pObj = W.provinsi[provId];
       var terkunciLN = !!provInf.luarNegeri && !provInf.akses;
       var listKab = W.daftarKab(provId);
@@ -14426,7 +14443,7 @@
     var h = haNow.hargaRp || 10000, hLok = haNow.hargaLokal;
     var ketRon = spbuInf.ket || { pertalite: 'RON 90 · Subsidi', pertamax: 'RON 92 · Bersih', turbo: 'RON 98 · Performa', solar: 'CN 48 · Subsidi', dexlite: 'CN 51 · Premium', dex: 'CN 53 · Performa', listrik: 'SPKLU Fast DC' };
     var warnaBbm = { pertalite: '#16a34a', pertamax: '#2563eb', turbo: '#dc2626', solar: '#ca8a04', dexlite: '#7c3aed', dex: '#0f172a', listrik: '#059669' };
-    var presetAsingMap = { SGD: [10, 20, 40, 80], MYR: [10, 20, 50, 100], BND: [5, 10, 20, 40], USD: [5, 10, 20, 40], THB: [100, 300, 500, 1000], INR: [200, 500, 1000, 2000], BDT: [200, 500, 1000, 2000], MMK: [5000, 15000, 30000, 60000], PKR: [500, 1500, 3000, 6000], IRR: [10000, 25000, 50000, 100000], SAR: [10, 25, 50, 100] };
+    var presetAsingMap = { SGD: [10, 20, 40, 80], MYR: [10, 20, 50, 100], BND: [5, 10, 20, 40], USD: [5, 10, 20, 40], THB: [100, 300, 500, 1000], INR: [200, 500, 1000, 2000], BDT: [200, 500, 1000, 2000], MMK: [5000, 15000, 30000, 60000], PKR: [500, 1500, 3000, 6000], IRR: [10000, 25000, 50000, 100000], IQD: [1000, 3000, 5000, 10000], KWD: [1, 2, 5, 10], JOD: [2, 5, 10, 20], SAR: [10, 25, 50, 100] };
     var nomPresets = spbuInf.asing
       ? (presetAsingMap[spbuInf.mata] || [10, 25, 50, 100])
       : (ev ? [25000, 50000, 100000] : (mobil ? [50000, 100000, 200000, 300000] : [10000, 15000, 20000, 30000]));

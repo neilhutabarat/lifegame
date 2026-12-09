@@ -150,6 +150,36 @@
         pertalite: [[dn(2020, 1, 1), 1500]], pertamax: [[dn(2020, 1, 1), 3000]], turbo: [[dn(2020, 1, 1), 3500]], solar: [[dn(2020, 1, 1), 600]]
       }, listrik: 1200
     },
+    iq: {
+      mata: 'IQD', spbu: 'SOMO / State Oil Marketing Iraq', ev: 'Baghdad EV Charger', adaEcer: true, ecerNama: 'Kios BBM Lokal Irak',
+      label: { pertalite: 'Normal Benzine (85)', pertamax: 'Muhassan (Super 95)', turbo: 'Super Plus 98', solar: 'Gasoil / Diesel', dexlite: 'Clean Gasoil', dex: 'Euro Diesel', listrik: 'Charger kWh' },
+      ket: { pertalite: 'Subsidi Negara · 450 IQD', pertamax: 'Oktan Tinggi · 650–850 IQD', turbo: 'RON 98 Import · 1.050 IQD', solar: 'Diesel Subsidi · 400 IQD', dexlite: 'Clean Diesel', dex: 'Euro Diesel', listrik: 'Tarif kWh' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 450], [dn(2026, 1, 1), 450]],
+        pertamax: [[dn(2020, 1, 1), 650], [dn(2024, 5, 1), 850], [dn(2026, 1, 1), 850]],
+        turbo: [[dn(2020, 1, 1), 950], [dn(2024, 5, 1), 1150], [dn(2026, 1, 1), 1150]],
+        solar: [[dn(2020, 1, 1), 400], [dn(2026, 1, 1), 400]]
+      }, listrik: 180
+    },
+    kw: {
+      mata: 'KWD', spbu: 'KNPC / Oula / Alfa Fuel Kuwait', ev: 'Kuwait EV Fast', adaEcer: false,
+      label: { pertalite: 'Special 91', pertamax: 'Super 95', turbo: 'Ultra 98', solar: 'KNPC Diesel', dexlite: 'Clean Diesel', dex: 'Euro 5 Diesel', listrik: 'Charger kWh' },
+      ket: { pertalite: 'RON 91 · Subsidi 0,085 KWD', pertamax: 'RON 95 · Subsidi 0,105 KWD', turbo: 'RON 98 · 0,165 KWD', solar: 'Diesel Subsidi 0,115 KWD', dexlite: 'Clean Diesel', dex: 'Euro 5 Diesel', listrik: 'Tarif kWh Kuwait' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 0.085]], pertamax: [[dn(2020, 1, 1), 0.105]], turbo: [[dn(2020, 1, 1), 0.165]], solar: [[dn(2020, 1, 1), 0.115]]
+      }, listrik: 0.015
+    },
+    jo: {
+      mata: 'JOD', spbu: 'TotalEnergies Jordan / Manaseer / JoPetrol', ev: 'Amman EV Hub', adaEcer: false,
+      label: { pertalite: 'Octane 90', pertamax: 'Octane 95', turbo: 'Octane 98', solar: 'Solar Diesel', dexlite: 'Clean Diesel', dex: 'Euro 5 Diesel', listrik: 'EV Fast DC' },
+      ket: { pertalite: 'RON 90 · Tanpa Subsidi', pertamax: 'RON 95 · Non-Subsidi Tinggi', turbo: 'RON 98 · Premium', solar: 'Diesel Non-Subsidi JOD', dexlite: 'Clean Diesel', dex: 'Euro 5 Diesel', listrik: 'Tarif kWh Yordania' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 0.75], [dn(2022, 7, 1), 0.99], [dn(2024, 1, 1), 0.92], [dn(2026, 1, 1), 0.90]],
+        pertamax: [[dn(2020, 1, 1), 0.98], [dn(2022, 7, 1), 1.24], [dn(2024, 1, 1), 1.15], [dn(2026, 1, 1), 1.14]],
+        turbo: [[dn(2020, 1, 1), 1.12], [dn(2022, 7, 1), 1.38], [dn(2024, 1, 1), 1.29], [dn(2026, 1, 1), 1.28]],
+        solar: [[dn(2020, 1, 1), 0.56], [dn(2022, 7, 1), 0.86], [dn(2024, 1, 1), 0.74], [dn(2026, 1, 1), 0.72]]
+      }, listrik: 0.16
+    },
     sa: {
       mata: 'SAR', spbu: 'Saudi Aramco / SASCO / Aldrees', ev: 'EVIQ Saudi Fast', adaEcer: false,
       label: { pertalite: 'Aramco 91 (Hijau)', pertamax: 'Aramco 95 (Merah)', turbo: 'Aramco 98', solar: 'Aramco Diesel', dexlite: 'Clean Diesel', dex: 'Euro 5 Diesel', listrik: 'EVIQ Charger' },
@@ -162,7 +192,7 @@
       }, listrik: 0.48
     }
   };
-  var KURS_PATOK_BBM = { SGD: 12460, MYR: 3860, BND: 12460, USD: 16200, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, SAR: 4320 };
+  var KURS_PATOK_BBM = { SGD: 12460, MYR: 3860, BND: 12460, USD: 16200, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320 };
   function spbuNegara(neg) {
     if (!neg || neg === 'id') {
       return {
@@ -196,7 +226,8 @@
       hargaLokal = cari(tbl, n != null ? n : dn(2024, 1, 1));
       if (jenis === 'dexlite') hargaLokal *= 1.12;
       if (jenis === 'dex') hargaLokal *= 1.22;
-      if (neg === 'my' || neg === 'bn' || neg === 'sg' || neg === 'tl' || neg === 'sa') hargaLokal = Math.round(hargaLokal * 100) / 100;
+      if (neg === 'kw') hargaLokal = Math.round(hargaLokal * 1000) / 1000;
+      else if (neg === 'my' || neg === 'bn' || neg === 'sg' || neg === 'tl' || neg === 'jo' || neg === 'sa') hargaLokal = Math.round(hargaLokal * 100) / 100;
       else if (neg === 'th') hargaLokal = Math.round(hargaLokal * 10) / 10;
       else hargaLokal = Math.round(hargaLokal);
     } else {

@@ -751,16 +751,22 @@
     MMK: { kunci: 'tabunganMmk', simbol: 'K', nama: 'Kyat Myanmar', kurs: 'kursMmk' },
     BDT: { kunci: 'tabunganBdt', simbol: '৳', nama: 'Taka Bangladesh', kurs: 'kursBdt' },
     INR: { kunci: 'tabunganInr', simbol: '₹', nama: 'Rupee India', kurs: 'kursInr' },
+    PKR: { kunci: 'tabunganPkr', simbol: '₨', nama: 'Rupee Pakistan', kurs: 'kursPkr' },
+    IRR: { kunci: 'tabunganIrr', simbol: '﷼', nama: 'Rial Iran', kurs: 'kursIrr' },
+    IQD: { kunci: 'tabunganIqd', simbol: 'ع.د', nama: 'Dinar Irak', kurs: 'kursIqd' },
+    KWD: { kunci: 'tabunganKwd', simbol: 'د.ك', nama: 'Dinar Kuwait', kurs: 'kursKwd', minTukar: 1 },
+    JOD: { kunci: 'tabunganJod', simbol: 'د.أ', nama: 'Dinar Yordania', kurs: 'kursJod', minTukar: 1 },
+    SAR: { kunci: 'tabunganSar', simbol: '﷼', nama: 'Riyal Arab Saudi', kurs: 'kursSar' },
     USD: { kunci: 'tabunganUsd', simbol: '$', nama: 'Dolar AS', kurs: 'kursUsd' }
   };
-  var KURS_LN_DEF = { SGD: 12460, MYR: 3860, THB: 470, MMK: 7.7, BDT: 135, INR: 192, USD: 16200 };
+  var KURS_LN_DEF = { SGD: 12460, MYR: 3860, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, USD: 16200 };
   function kursLn(S, mata) { var e = siapkan(S); return (MATA_LN[mata] && e[MATA_LN[mata].kurs]) || KURS_LN_DEF[mata] || 12460; }
   function transaksiLn(S, mata, aksi, jml) {
     if (mata === 'SGD') return transaksiSgd(S, aksi, jml);
     if (mata === 'USD') return transaksiUsd(S, aksi, jml);
     var m = MATA_LN[mata]; if (!m) return 'Mata uang tidak dikenal.';
     var e = siapkan(S), kurs = kursLn(S, mata);
-    jml = Math.max(10, Math.round(+jml || 100));
+    jml = Math.max(m.minTukar || 10, Math.round(+jml || 100));
     if (aksi === 'beli') {
       var biaya = Math.round(jml * kurs * (1 + SPREAD_SGD));
       var by = UANG.bayarPilihan(S, biaya, 'Tukar ke ' + m.simbol + jml + ' (kurs bank ' + rp(Math.round(kurs * (1 + SPREAD_SGD))) + ')', 'bank', { rp: true });
@@ -912,6 +918,19 @@
     e.kursBdt = Math.round((e.kursUsd / e.usdBdt) / 5) * 5;
     e.usdInr = Math.round(Math.max(82, Math.min(87, (e.usdInr || 84.5) + (Math.random() - 0.5) * 0.25)) * 100) / 100;
     e.kursInr = Math.round((e.kursUsd / e.usdInr) / 5) * 5;
+    /* 1d. Kurs PKR, IRR, IQD, KWD, JOD & SAR (Tahap 3 Timur Tengah -> Arab Saudi) */
+    e.usdPkr = Math.round(Math.max(272, Math.min(288, (e.usdPkr || 278.5) + (Math.random() - 0.5) * 0.8)) * 10) / 10;
+    e.kursPkr = Math.round((e.kursUsd / e.usdPkr) * 10) / 10;
+    e.usdIrr = Math.round(Math.max(61000, Math.min(69000, (e.usdIrr || 64800) + (Math.random() - 0.5) * 600)));
+    e.kursIrr = Math.round((e.kursUsd / e.usdIrr) * 1000) / 1000;
+    e.usdIqd = Math.round(Math.max(1290, Math.min(1340, (e.usdIqd || 1310) + (Math.random() - 0.5) * 6)));
+    e.kursIqd = Math.round((e.kursUsd / e.usdIqd) * 100) / 100;
+    e.usdKwd = Math.round(Math.max(0.302, Math.min(0.314, (e.usdKwd || 0.308) + (Math.random() - 0.5) * 0.002)) * 1000) / 1000;
+    e.kursKwd = Math.round((e.kursUsd / e.usdKwd) / 50) * 50;
+    e.usdJod = 0.709;
+    e.kursJod = Math.round((e.kursUsd / e.usdJod) / 10) * 10;
+    e.usdSar = 3.75; /* Riyal Saudi dipatok tetap 3,75 SAR per 1 USD */
+    e.kursSar = Math.round((e.kursUsd / e.usdSar) / 10) * 10;
     /* 2. Macet / Demo acak kota (~6%/hari di kota) */
     e.macetHari = Math.random() < 0.06 ? nBaru : -1;
     /* Gym: perpanjangan otomatis bulanan via autodebit bank, kecuali dibatalkan atau saldo debit tidak mencukupi */

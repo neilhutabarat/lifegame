@@ -13,9 +13,15 @@
     th: { id: 'th', nama: 'Thailand', bendera: '🇹🇭', hari: 30, mata: 'THB', simbol: '฿', tarifKm: 3.0, tarifMin: 20 },
     mm: { id: 'mm', nama: 'Myanmar', bendera: '🇲🇲', hari: 28, mata: 'MMK', simbol: 'K', tarifKm: 80, tarifMin: 500, voaUsd: 50 },
     bd: { id: 'bd', nama: 'Bangladesh', bendera: '🇧🇩', hari: 30, mata: 'BDT', simbol: '৳', tarifKm: 5, tarifMin: 30, voaUsd: 51 },
-    in: { id: 'in', nama: 'India', bendera: '🇮🇳', hari: 30, mata: 'INR', simbol: '₹', tarifKm: 4, tarifMin: 25, voaUsd: 25 }
+    'in': { id: 'in', nama: 'India', bendera: '🇮🇳', hari: 30, mata: 'INR', simbol: '₹', tarifKm: 4, tarifMin: 25, voaUsd: 25 },
+    pk: { id: 'pk', nama: 'Pakistan', bendera: '🇵🇰', hari: 30, mata: 'PKR', simbol: '₨', tarifKm: 12, tarifMin: 80, voaUsd: 35 },
+    ir: { id: 'ir', nama: 'Iran', bendera: '🇮🇷', hari: 30, mata: 'IRR', simbol: '﷼', tarifKm: 2500, tarifMin: 15000, voaUsd: 40 },
+    iq: { id: 'iq', nama: 'Irak', bendera: '🇮🇶', hari: 30, mata: 'IQD', simbol: 'ع.د', tarifKm: 60, tarifMin: 500, voaUsd: 77 },
+    kw: { id: 'kw', nama: 'Kuwait', bendera: '🇰🇼', hari: 30, mata: 'KWD', simbol: 'د.ك', tarifKm: 0.015, tarifMin: 0.25, voaUsd: 10 },
+    jo: { id: 'jo', nama: 'Yordania', bendera: '🇯🇴', hari: 30, mata: 'JOD', simbol: 'د.أ', tarifKm: 0.04, tarifMin: 0.5, voaUsd: 56 },
+    sa: { id: 'sa', nama: 'Arab Saudi', bendera: '🇸🇦', hari: 90, mata: 'SAR', simbol: '﷼', tarifKm: 0.25, tarifMin: 2.0, voaUsd: 80 }
   };
-  var KODE_LN = ['my', 'bn', 'tl', 'th', 'mm', 'bd', 'in'];
+  var KODE_LN = ['my', 'bn', 'tl', 'th', 'mm', 'bd', 'in', 'pk', 'ir', 'iq', 'kw', 'jo', 'sa'];
   function setAksesLn(aktif) {
     var a = {};
     KODE_LN.forEach(function (k) { a[k] = aktif === k; });
@@ -46,6 +52,19 @@
     { id: 'benapole_petrapole', nama: 'Benapole (Bangladesh) ↔ Petrapole ICP (Kolkata AH1)', luar: ['bd_khulna', 'bd_khl_benapole'], luar2: ['in_westbengal', 'in_wb_kolkata'], neg: 'bd', neg2: 'in', biayaRp: 0 },
     { id: 'tamabil_dawki', nama: 'Tamabil (Sylhet) ↔ Dawki ICP (Meghalaya)', luar: ['bd_sylhet', 'bd_syl_kota'], luar2: ['in_meghalaya', 'in_ml_shillong'], neg: 'bd', neg2: 'in', biayaRp: 0 },
     { id: 'banglabandha_siliguri', nama: 'Banglabandha (Rangpur) ↔ Phulbari (Siliguri)', luar: ['bd_rangpur', 'bd_rng_kota'], luar2: ['in_westbengal', 'in_wb_siliguri'], neg: 'bd', neg2: 'in', biayaRp: 0 },
+    { id: 'attari_wagah', nama: 'Attari ICP (Amritsar) ↔ Wagah Border (Lahore AH1)', luar: ['in_punjab', 'in_pb_amritsar'], luar2: ['pk_lahore', 'pk_lhr_wagah'], neg: 'in', neg2: 'pk', biayaRp: 0 },
+    { id: 'taftan_mirjaveh', nama: 'Taftan (Pakistan) ↔ Mirjaveh Border (Zahedan Iran AH2)', luar: ['pk_dalbandin', 'pk_dlb_taftan'], luar2: ['ir_zahedan', 'ir_zah_mirjaveh'], neg: 'pk', neg2: 'ir', biayaRp: 0 },
+    { id: 'rimdan_chabahar', nama: 'Gabd–Rimdan (Gwadar) ↔ Chabahar Border (Iran)', luar: ['pk_gwadar', 'pk_gwd_turbat'], luar2: ['ir_chabahar', 'ir_chb_pelabuhan'], neg: 'pk', neg2: 'ir', biayaRp: 0 },
+    { id: 'shalamcheh', nama: 'Pos Shalamcheh (Ahvaz/Khorramshahr) ↔ Basra (Irak)', luar: ['ir_ahvaz', 'ir_awz_shalamcheh'], luar2: ['iq_basra', 'iq_bsr_kota'], neg: 'ir', neg2: 'iq', biayaRp: 0 },
+    { id: 'mehran_zurbatiyah', nama: 'Pos Mehran (Ilam) ↔ Zurbatiyah / Wasit (Irak)', luar: ['ir_kermanshah', 'ir_ksh_ilam'], luar2: ['iq_maysan', 'iq_mys_amarah'], neg: 'ir', neg2: 'iq', biayaRp: 0 },
+    { id: 'khosravi', nama: 'Pos Khosravi (Kermanshah) ↔ Al-Muntheriya / Baghdad', luar: ['ir_kermanshah', 'ir_ksh_kota'], luar2: ['iq_baghdad', 'iq_bgw_diyala'], neg: 'ir', neg2: 'iq', biayaRp: 0 },
+    { id: 'arar_nukhaib', nama: 'Jadidat Arar (Al-Anbar Irak) ↔ Arar (Arab Saudi)', luar: ['iq_anbar', 'iq_anb_arar'], luar2: ['sa_hudud', 'sa_hd_arar'], neg: 'iq', neg2: 'sa', biayaRp: 0 },
+    { id: 'safwan_abdali', nama: 'Safwan (Basra Irak) ↔ Al-Abdali Border (Kuwait)', luar: ['iq_basra', 'iq_bsr_safwan'], luar2: ['kw_kuwait', 'kw_kwi_kota'], neg: 'iq', neg2: 'kw', biayaRp: 0 },
+    { id: 'nuwaiseeb_khafji', nama: 'Al-Nuwaiseeb (Kuwait) ↔ Al-Khafji (Arab Saudi)', luar: ['kw_kuwait', 'kw_kwi_selatan'], luar2: ['sa_sharqiyah', 'sa_shq_jubail'], neg: 'kw', neg2: 'sa', biayaRp: 0 },
+    { id: 'salmi_raqi', nama: 'Al-Salmi (Kuwait) ↔ Al-Raqi / Hafr Al-Batin (Arab Saudi)', luar: ['kw_kuwait', 'kw_kwi_selatan'], luar2: ['sa_sharqiyah', 'sa_shq_hafr'], neg: 'kw', neg2: 'sa', biayaRp: 0 },
+    { id: 'trebil_karamah', nama: 'Trebil (Al-Anbar Irak) ↔ Al-Karamah (Yordania)', luar: ['iq_anbar', 'iq_anb_trebil'], luar2: ['jo_amman', 'jo_amm_kota'], neg: 'iq', neg2: 'jo', biayaRp: 0 },
+    { id: 'omari_haditha', nama: 'Al-Omari (Yordania) ↔ Al-Haditha / Al-Jawf (Arab Saudi)', luar: ['jo_amman', 'jo_amm_kota'], luar2: ['sa_jawf', 'sa_jf_qurayyat'], neg: 'jo', neg2: 'sa', biayaRp: 0 },
+    { id: 'mudawwara_halat', nama: 'Al-Mudawwara (Yordania) ↔ Halat Ammar / Tabuk (Arab Saudi)', luar: ['jo_amman', 'jo_amm_selatan'], luar2: ['sa_tabuk', 'sa_tb_kota'], neg: 'jo', neg2: 'sa', biayaRp: 0 },
     { id: 'motaain', nama: 'PLBN Motaain (Belu) ↔ Batugade', indo: ['belu', 'blu_tasifetotimur'], luar: ['tl_bobonaro', 'tl_bb_balibo'], neg: 'tl', biayaRp: 0 },
     { id: 'motamasin', nama: 'PLBN Motamasin (Malaka) ↔ Salele', indo: ['malaka', 'mlk_kobalimatimur'], luar: ['tl_covalima', 'tl_cv_tilomar'], neg: 'tl', biayaRp: 0 },
     { id: 'wini', nama: 'PLBN Wini (TTU) ↔ Sakato (Oecusse)', indo: ['timortengahutara', 'ttu_insanautara'], luar: ['tl_oecusse', 'tl_oc_pantemacassar'], neg: 'tl', biayaRp: 0 }
@@ -60,7 +79,7 @@
     return S.ln;
   }
   function negaraKab(kabId) {
-    var m = String(kabId || '').match(/^(my|bn|tl|th|mm|bd|in|sg)_/);
+    var m = String(kabId || '').match(/^(my|bn|tl|th|mm|bd|in|pk|ir|iq|kw|jo|sa|sg)_/);
     return m ? m[1] : 'id';
   }
   function punyaPaspor(S) { var R = g.KK_REAL && g.KK_REAL.siapkan(S); return !!(R && R.paspor && R.paspor.punya); }
@@ -91,9 +110,9 @@
     ae: 'Uni Emirat Arab', tr: 'Turki', ru: 'Rusia', hu: 'Hungaria', cz: 'Ceko',
     it: 'Italia', de: 'Jerman', es: 'Spanyol', nl: 'Belanda', za: 'Afrika Selatan',
     fr: 'Prancis', gb: 'Inggris', ca: 'Kanada', us: 'Amerika Serikat', br: 'Brasil', co: 'Kolombia',
-    pk: 'Pakistan', ir: 'Iran', iq: 'Irak', sa: 'Arab Saudi'
+    pk: 'Pakistan', ir: 'Iran', iq: 'Irak', kw: 'Kuwait', jo: 'Yordania', sa: 'Arab Saudi'
   };
-  var KURS_DEF = { IDR: 1, SGD: 12460, MYR: 3860, BND: 12460, THB: 470, MMK: 7.7, BDT: 135, INR: 192, USD: 16200 };
+  var KURS_DEF = { IDR: 1, SGD: 12460, MYR: 3860, BND: 12460, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, USD: 16200 };
   var MATA_NEGARA_KHUSUS = {
     id: { mata: 'IDR', simbol: 'Rp', nama: 'Rupiah', des: 0 },
     sg: { mata: 'SGD', simbol: 'S$', nama: 'Dolar Singapura', des: 2 },
@@ -103,13 +122,19 @@
     th: { mata: 'THB', simbol: '฿', nama: 'Baht Thailand', des: 0 },
     mm: { mata: 'MMK', simbol: 'K', nama: 'Kyat Myanmar', des: 0 },
     bd: { mata: 'BDT', simbol: '৳', nama: 'Taka Bangladesh', des: 0 },
-    'in': { mata: 'INR', simbol: '₹', nama: 'Rupee India', des: 0 }
+    'in': { mata: 'INR', simbol: '₹', nama: 'Rupee India', des: 0 },
+    pk: { mata: 'PKR', simbol: '₨', nama: 'Rupee Pakistan', des: 0 },
+    ir: { mata: 'IRR', simbol: '﷼', nama: 'Rial Iran', des: 0 },
+    iq: { mata: 'IQD', simbol: 'ع.د', nama: 'Dinar Irak', des: 0 },
+    kw: { mata: 'KWD', simbol: 'د.ك', nama: 'Dinar Kuwait', des: 2 },
+    jo: { mata: 'JOD', simbol: 'د.أ', nama: 'Dinar Yordania', des: 2 },
+    sa: { mata: 'SAR', simbol: '﷼', nama: 'Riyal Arab Saudi', des: 2 }
   };
   function kursMata(S, mata) {
     if (!mata || mata === 'IDR') return 1;
     if (mata === 'SGD') return (S && S.eko && S.eko.kursSgd) || KURS_DEF.SGD;
     if (g.KK_EKO && g.KK_EKO.kursLn && S) {
-      var M_EKO = { MYR: 1, BND: 1, THB: 1, MMK: 1, BDT: 1, INR: 1, USD: 1 };
+      var M_EKO = { MYR: 1, BND: 1, THB: 1, MMK: 1, BDT: 1, INR: 1, PKR: 1, IRR: 1, IQD: 1, KWD: 1, JOD: 1, SAR: 1, USD: 1 };
       if (M_EKO[mata]) return g.KK_EKO.kursLn(S, mata);
     }
     return KURS_DEF[mata] || KURS_DEF.USD;
@@ -120,7 +145,7 @@
     var meta = MATA_NEGARA_KHUSUS[neg] || { mata: 'USD', simbol: '$', nama: 'Dolar AS (Internasional)', des: 2 };
     var k = kursMata(S, meta.mata);
     var e = (S && S.eko) || {};
-    var kunciMap = { SGD: 'tabunganSgd', MYR: 'tabunganMyr', BND: 'tabunganBnd', THB: 'tabunganThb', MMK: 'tabunganMmk', BDT: 'tabunganBdt', INR: 'tabunganInr', USD: 'tabunganUsd' };
+    var kunciMap = { SGD: 'tabunganSgd', MYR: 'tabunganMyr', BND: 'tabunganBnd', THB: 'tabunganThb', MMK: 'tabunganMmk', BDT: 'tabunganBdt', INR: 'tabunganInr', PKR: 'tabunganPkr', IRR: 'tabunganIrr', IQD: 'tabunganIqd', KWD: 'tabunganKwd', JOD: 'tabunganJod', SAR: 'tabunganSar', USD: 'tabunganUsd' };
     var kunci = kunciMap[meta.mata] || 'tabunganUsd';
     return {
       neg: neg, mata: meta.mata, simbol: meta.simbol, nama: meta.nama,
@@ -150,7 +175,7 @@
     if (!info || !info.asing) return 'Rp' + Math.round(+rpJml || 0).toLocaleString('id-ID');
     return formatNominalLokal(dariRupiah(S, rpJml, info), info);
   }
-  function rumahDiLN(S) { var w = S.rumah && S.rumah.wilayah; return !!(w && w.kabId && /^(my|bn|tl|th|mm|bd|in)_/.test(String(w.kabId))); }
+  function rumahDiLN(S) { var w = S.rumah && S.rumah.wilayah; return !!(w && w.kabId && /^(my|bn|tl|th|mm|bd|in|pk|ir|iq|kw|jo|sa)_/.test(String(w.kabId))); }
   function pindahKe(S, kab, kec) {
     if (g.KK_WILAYAH && S.ojek) { S.ojek.lokasi = g.KK_WILAYAH.titikAwal(kab, kec); if (S.diri) S.diri.posisi = 'kedai'; }
   }

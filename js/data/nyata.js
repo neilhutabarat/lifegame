@@ -1623,6 +1623,16 @@
       cewek: ['Zainab', 'Noor', 'Huda', 'Mariam', 'Rana', 'Dalia', 'Shahad', 'Aya', 'Fatima', 'Ban', 'Lina', 'Safa'],
       belakang: ['Al-Baghdadi', 'Al-Iraqi', 'Al-Rubaye', 'Al-Dulaimi', 'Al-Mansoor', 'Al-Jubouri', 'Al-Tamimi', 'Haddad', 'Kareem', 'Jassim']
     },
+    kw: {
+      cowok: ['Bader', 'Ahmad', 'Jassim', 'Mishari', 'Fahad', 'Yousef', 'Nasser', 'Hamad', 'Abdulaziz', 'Khaled', 'Talal', 'Rashed'],
+      cewek: ['Dalal', 'Hessa', 'Shaikha', 'Lulwa', 'Maha', 'Noura', 'Rawan', 'Abeer', 'Bibi', 'Latifa', 'Fajer', 'Dana'],
+      belakang: ['Al-Sabah', 'Al-Kandari', 'Al-Mutairi', 'Al-Ajmi', 'Al-Rashidi', 'Al-Azmi', 'Al-Ghanim', 'Al-Shatti', 'Al-Salem', 'Al-Khaled']
+    },
+    jo: {
+      cowok: ['Zaid', 'Omar', 'Rami', 'Firas', 'Hamza', 'Laith', 'Kareem', 'Tarek', 'Wael', 'Samer', 'Yazan', 'Khaled'],
+      cewek: ['Rania', 'Dina', 'Salma', 'Yara', 'Farah', 'Nour', 'Hala', 'Layan', 'Rama', 'Zeina', 'Mira', 'Dana'],
+      belakang: ['Al-Majali', 'Al-Tarawneh', 'Al-Momani', 'Haddad', 'Khoury', 'Al-Zoubi', 'Al-Rawashdeh', 'Al-Khasawneh', 'Al-Nsour', 'Al-Rifai']
+    },
     sa: {
       cowok: ['Fahad', 'Salman', 'Khalid', 'Abdullah', 'Sultan', 'Faisal', 'Turki', 'Bandar', 'Nasser', 'Majed', 'Saud', 'Tariq'],
       cewek: ['Noura', 'Lama', 'Reem', 'Sara', 'Maha', 'Aljohara', 'Hessa', 'Abeer', 'Amal', 'Dalal', 'Latifa', 'Shahad'],
@@ -1640,7 +1650,7 @@
   function pilihProfilWilayah(kotaId, negaraOpt) {
     var k = String(kotaId || 'pontianak').toLowerCase(), r = Math.random();
     if (negaraOpt && negaraOpt !== 'id' && BANK_NAMA[negaraOpt]) return negaraOpt;
-    var mNeg = /^(sg|my|bn|tl|th|mm|bd|in|pk|ir|iq|sa)_/.exec(k);
+    var mNeg = /^(sg|my|bn|tl|th|mm|bd|in|pk|ir|iq|kw|jo|sa)_/.exec(k);
     if (mNeg && BANK_NAMA[mNeg[1]]) return mNeg[1];
     if (k === 'singkawang') return r < 0.40 ? 'kalbar_tionghoa' : r < 0.76 ? 'kalbar_melayu' : 'kalbar_dayak';
     if (KALBAR_DAYAK_DOM[k]) return r < 0.56 ? 'kalbar_dayak' : r < 0.88 ? 'kalbar_melayu' : 'kalbar_tionghoa';
