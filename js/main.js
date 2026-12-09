@@ -736,8 +736,12 @@
     }
     if ($('h-dompet')) setTeks($('h-dompet'), String(infoUangHud.asing ? fmtHudUangLokal(infoUangHud.saldo || 0, infoUangHud) : rupiahPendek(UANG.dompet(S))));
     var oprHud = (window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.uangOperasional) ? window.KK_DISTRIBUTOR.uangOperasional(S) : null;
+    var tampilOjolHud = oprHud != null || !!(S.ojek && S.ojek.online && (S.ojek.mode === 'motor' || S.ojek.mode === 'mobil'));
     if ($('h-ojol-nama')) setTeks($('h-ojol-nama'), String(oprHud != null ? 'Operasional' : 'Ojol'));
-    if ($('h-ojol')) setTeks($('h-ojol'), String(fmtHudRpAtauAsing(oprHud != null ? oprHud : ((S.ojek && S.ojek.dompet) || 0))));
+    if ($('h-ojol')) {
+      setTeks($('h-ojol'), String(fmtHudRpAtauAsing(oprHud != null ? oprHud : ((S.ojek && S.ojek.dompet) || 0))));
+      if ($('h-ojol').parentElement) $('h-ojol').parentElement.hidden = !tampilOjolHud;
+    }
     setTeks($('h-merchant'), String(fmtHudRpAtauAsing(UANG.merchantTotal(S))));
     setTeks($('h-bank'), String(fmtHudRpAtauAsing(S.bank.saldo)));
     setTeks($('h-bank-nama'), String(UANG.bankIni(S).nama));
@@ -8441,6 +8445,7 @@
         var mo = AN.mulaiOrder(S, mpA, mpB);
         if (!mo || !mo.ok) return toast(typeof mo === 'string' ? mo : 'Gagal memulai order.', 2600);
         tutupLembar(); if (R) tutupRacik(); S.diri.posisi = 'kedai';
+        if (mo.transit) { S.transit = mo.transit; bunyiStarter(S.transit.kend, S.transit.ke); }
         simpan(); perbaruiHUD(true); perbaruiAksi(); toast(mo.teks, 3200); return;
       }
       if (mpCmd === 'terpalJalan' || mpCmd === 'beliDanTerpalJalan') {
@@ -9955,6 +9960,12 @@
       return;
     }
     if (T.ke === 'angkutan') { S.diri.posisi = 'kedai'; simpan(); perbaruiAksi(); perbaruiHUD(true); toast(T.ket, 3600); return; }
+    if (T.ke === 'angkutan_jemput' && window.KK_ANGKUTAN && window.KK_ANGKUTAN.mulaiMuatSetelahJemput) {
+      var mmj = window.KK_ANGKUTAN.mulaiMuatSetelahJemput(S);
+      S.diri.posisi = 'kedai';
+      if (T.tujuanTitik && S.ojek) { S.ojek.lokasi = T.tujuanTitik; S.ojek.pos = { x: 0, y: 0 }; S.ojek.mode = 'mobil'; }
+      simpan(); perbaruiAksi(); perbaruiHUD(true); toast((mmj && mmj.teks) || 'Tiba di tempat muat!', 3200); return;
+    }
     if (T.ke === 'angkutan_mitra' && window.KK_ANGKUTAN) {
       window.KK_ANGKUTAN.langkah(S, T, 1);
       if (T.angkutan && T.angkutan.pulangKosong) {
@@ -11371,7 +11382,9 @@
   var transitKunci = '', _trnCache = { lok: '', info: '', kmh: '', w: '' };
   function transitLiveInfo(T) {
     if (!T) return null;
-    var u = Math.max(0, Math.min(1, 1 - (T.sisa || 0) / Math.max(0.1, T.total || 1)));
+    var u = (T.km > 0 && T.kmSelesai != null)
+      ? Math.max(0, Math.min(1, T.kmSelesai / T.km))
+      : Math.max(0, Math.min(1, 1 - (T.sisa || 0) / Math.max(0.1, T.total || 1)));
     var sisaKm = Math.max(0, (T.km || 0) * (1 - u));
     var lokNow = (T.asalTitik && T.tujuanTitik && window.KK_WILAYAH && window.KK_WILAYAH.titikAntara)
       ? window.KK_WILAYAH.titikAntara(T.asalTitik, T.tujuanTitik, u)
@@ -15380,9 +15393,8 @@
   function putar(t) {
     /* Animasi mulus tanpa patah; hemat daya hanya saat tab tersembunyi atau mode 60Hz pada layar >90Hz */
     if (tPrev) {
-      var selangFrame = 12; /* P431: maks ±60 fps — layar 90/120 Hz tidak lagi menggambar 2× lebih banyak (HP tidak panas, gerak tetap mulus) */
-      if (document.hidden) selangFrame = 250;
-      else if (lembar) selangFrame = 66; /* menu terbuka & waktu dijeda: adegan di belakang cukup ±15 fps */
+      var mainIdle = !(layar === 'main' && S && (S.transit || (S.ojek && (S.ojek.trip || S.ojek.balik)) || (S.travel && S.travel.status === 'jalan') || S.hbRun || S.kerjaRun || S.aktAnim || (S.angkutanMitra && S.angkutanMitra.fase) || (S.kapalExpress && S.kapalExpress.trip)));
+      var selangFrame = document.hidden ? 250 : lembar ? 66 : mainIdle ? 90 : 33; /* Hemat baterai & suhu HP: 30fps saat jalan, 11fps saat diam */
       if (selangFrame > 0 && (t - tPrev) < selangFrame) { requestAnimationFrame(putar); return; }
     }
     var dt = tPrev ? Math.min(250, Math.max(0, t - tPrev)) : 16; tPrev = t;
@@ -15405,16 +15417,16 @@
          Animasi aktivitas (mandi, makan, HB 45 menit / 2 jam, kerja, dll) dan saat buka browser HP berjalan 2×. */
       var AKT_1X = { motor: 1, ojek: 1, gojek_pelabuhan: 1, antar_pelabuhan: 1, spbu: 1, keluarga_jalan: 1, pesawat: 1 };
       var sedangBermotor = !!(S.transit || (narik && (S.ojek.trip || S.ojek.balik)) || (trv && S.travel.status !== 'tunggu' && !trvKapal));
-      var trnAngkutan = !!(S.transit && S.transit.ke === 'angkutan_mitra');
+      var kapalLayari = !!(S.kapalExpress && S.kapalExpress.trip && (!S.kapalExpress.trip.fase || S.kapalExpress.trip.fase === 'berlayar'));
+      var narikJalan = !!(narik && (S.ojek.trip || S.ojek.balik));
       var angFase = !!(S.angkutanMitra && S.angkutanMitra.fase);
-      var pikapJalan = trnAngkutan || angFase || !!(narik && S.ojek.mode === 'pikap' && (S.ojek.trip || S.ojek.balik));
+      var sedangBermotor = !!(S.transit || narikJalan || (trv && S.travel.status !== 'tunggu' && !trvKapal));
       var mult2x = 1;
       if (S.hbRun || S.kerjaRun) mult2x = (S.hbRun && S.hbRun.studioSaksi && S.hbRun.studioFast) ? 6 : 2;
       else if (S.aktAnim) mult2x = AKT_1X[S.aktAnim.jenis] ? 1 : 2;
-      else if (trv && S.travel.status !== 'tunggu') mult2x = (trvKapal && S.hiburan) ? 4 : 2;
-      else if (pikapJalan) mult2x = 2;
+      else if (trv && S.travel.status !== 'tunggu') mult2x = (trvKapal && S.hiburan) ? 4 : 3;
+      else if (S.transit || narikJalan || angFase || kapalLayari) mult2x = 3;
       else if (S.hiburan && !sedangBermotor) mult2x = 2;
-      if (mult2x === 1 && narik && (S.ojek.trip || S.ojek.balik)) mult2x = CEPAT_NARIK; /* P496: saat mengantar order (ojol), waktu berjalan 1,5× */
       dMenit = dt / 1000 * MENIT_PER_DETIK * S.kec * multTetap * mult2x; void multTr; void trvTunggu;
       if (!isFinite(dMenit) || isNaN(dMenit)) dMenit = 0;
       if (S.transit) dMenit = Math.min(dMenit, Math.max(0, S.transit.sisa || 0));
@@ -15523,7 +15535,18 @@
           else if (S.transit.bbmTarget === 'motorEv' && S.motor) S.motor.baterai = Math.max(0, S.motor.baterai - kurBbm);
           else if (S.transit.bbmTarget === 'motor' && S.motor) S.motor.isi = Math.max(0, S.motor.isi - kurBbm);
         }
-        S.transit.sisa -= dMenit;
+        if (S.transit.km > 0 && S.transit.kend !== 'pesawat' && S.transit.kend !== 'kaki') {
+          var trInfoK = transitLiveInfo(S.transit);
+          var spdNow = (trInfoK && trInfoK.kmh > 0) ? trInfoK.kmh : (S.transit.kend === 'mobil' ? 60 : 45);
+          if (S.transit.kmSelesai == null) {
+            var uOld = 1 - Math.max(0, S.transit.sisa || 0) / Math.max(0.1, S.transit.total || 1);
+            S.transit.kmSelesai = S.transit.km * uOld;
+          }
+          S.transit.kmSelesai = Math.min(S.transit.km, S.transit.kmSelesai + spdNow * (dMenit / 60));
+          S.transit.sisa = Math.max(0, (S.transit.km - S.transit.kmSelesai) / Math.max(10, spdNow) * 60);
+        } else {
+          S.transit.sisa -= dMenit;
+        }
         if (S.transit.ke === 'antarmotor' && window.KK_ANTARMOTOR) {
           var uAm = 1 - Math.max(0, S.transit.sisa) / Math.max(0.1, S.transit.total), kbAm = window.KK_ANTARMOTOR.langkah(S, S.transit, uAm);
           if (kbAm.length) { toast(kbAm.join(' '), 3600); perbaruiHUD(true); }

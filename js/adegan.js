@@ -158,8 +158,8 @@
     var ch = cv.clientHeight || r.height;
     /* P410: resolusi tajam — ikut dpr layar (maks 2) namun dibatasi total piksel agar tetap ringan */
     var dprPerangkat = window.devicePixelRatio || 1;
-    dpr = Math.min(dprPerangkat, 2);
-    var batasPx = 1300000, luas = Math.max(1, cw * ch);
+    dpr = Math.min(dprPerangkat, 1.35);
+    var batasPx = 780000, luas = Math.max(1, cw * ch);
     if (luas * dpr * dpr > batasPx) dpr = Math.max(1, Math.sqrt(batasPx / luas));
     dpr = Math.min(dpr, Math.max(1, dprPerangkat));
     cv.width = Math.max(1, Math.round(cw * dpr)); cv.height = Math.max(1, Math.round(ch * dpr));
@@ -7225,12 +7225,10 @@
     gambarMobilRealistis(bentuk, w, pt, lampu, bid, opt);
     var isPikDc = profilMobilDari(bid, bentuk) === 'pikapdc';
     var pkB = (bentuk === 'pikap' || bentuk === 'pikapdc') ? (isPikDc ? { x0: -57, x1: -2, y: -26 } : { x0: -57, x1: 8, y: -24 }) : null;
-    if (pkB && (bawaDus || (opt && (opt.muatBox > 0 || opt.kernet > 0)))) {
+    if (pkB && (bawaDus || (opt && opt.muatBox > 0))) {
       var nBx = bawaDus ? 5 : ((opt && opt.muatBox) || 0);
       var terpB = (opt && opt.terpal != null) ? !!opt.terpal : (bawaDus ? true : !!(opt && opt.terpal));
       if (nBx > 0) gambarMuatanBak(pkB, nBx, terpB, opt && opt.muatJenis);
-      var kn = (opt && opt.kernet) || 0, yDuduk = nBx > 0 && terpB ? pkB.y - 38 : pkB.y;
-      for (var kk = 0; kk < Math.min(4, kn); kk++) gambarKernetBak(pkB.x1 - 8 - kk * 15, yDuduk, BAJU_KERNET[kk % 3], ['#1f2937', '#7c2d12', '#334155', '#0f766e'][kk % 4], kk);
     } else if (bawaDus && !pkB) {
       /* Rack atap mobil berisi dus kardus & koper baju saat pindah kota/daerah */
       kotak(-34, -47, 56, 3, '#334155');
@@ -10978,7 +10976,8 @@
     var A = G.anim, NT = 5, selesaiT = A ? Math.min(NT, Math.floor(A.u * NT)) : 0;
     var nStack = A ? (A.jenis === 'muat' ? NT - selesaiT : A.jenis === 'closing' || A.jenis === 'isi' || A.jenis === 'cuci' || G.bus ? 0 : selesaiT) : (G.bus ? 0 : G.mode === 'gudang' || G.mode === 'pos' ? 3 : G.mode === 'inap' || G.mode === 'spbu' || G.mode === 'cuci' ? 0 : G.mode === 'sa' ? 1 : NT);
     var yC = tanah + 128, xC = W * 0.70, ybs = yC + 8;
-    var slot = [[6, ybs - 26, 40, 26, '#a16207'], [48, ybs - 22, 32, 22, '#b45309'], [10, ybs - 50, 34, 24, '#b45309'], [48, ybs - 44, 28, 22, '#c2873c'], [26, ybs - 72, 30, 22, '#a16207']];
+    var xSt0 = Math.max(24, xC - 210);
+    var slot = [[xSt0, ybs - 26, 40, 26, '#a16207'], [xSt0 + 42, ybs - 22, 32, 22, '#b45309'], [xSt0 + 4, ybs - 50, 34, 24, '#b45309'], [xSt0 + 42, ybs - 44, 28, 22, '#c2873c'], [xSt0 + 20, ybs - 72, 30, 22, '#a16207']];
     var mJ = G.muatJenis || '';
     for (var sl = 0; sl < nStack && sl < slot.length; sl++) {
       var bx = slot[sl];
@@ -11019,7 +11018,7 @@
       cx.restore();
     }
     /* kernet (2–3 orang) yang mengangkut dus; supir (pemain) hanya mengawasi */
-    var kru = G.kru || [], kx0 = 66, kx1 = xC - 98, tg = G.mode === 'gudang' ? 'gudang' : 'tujuan';
+    var kru = G.kru || [], kx0 = Math.max(24, xC - 170), kx1 = xC - 86, tg = G.mode === 'gudang' ? 'gudang' : 'tujuan';
     var tpG = s.tampilan || tampilanDariNama(s.namaPemain || 'Kamu', s.gender || 'cewek', false), gdr = s.gender === 'cowok' ? 'cowok' : 'cewek';
     if (TR) {
       /* P201: truk distributor. Di POS kru gudang yang memuat; di sub agent hanya supir (pemain) yang menurunkan dus; sales dan helper mengurus nota */

@@ -7048,6 +7048,7 @@
     var kt = ps.kontrakKerja;
     if ((S.hari || 0) >= kt.selesaiHari) {
       ps.kontrakKerja = null; ps.kerja = null;
+      ps.phLuar = null; ps.pamitSyuting = null; ps.sedangSyuting = null; ps.sedangSyutingSampai = null; ps._syutingBerikutMenit = null; ps.tawaranPhLuar = null; ps.cutiHamil = false;
       return { ok: true, teks: '✅ Masa kontrak ' + kt.nama + ' milik ' + ps.nama + ' sudah selesai dengan baik tanpa denda!' };
     }
     var denda = kt.dendaPutus || 45000000;
@@ -7057,6 +7058,7 @@
     S.bank.saldo -= denda;
     if (Array.isArray(S.bank.mutasi)) S.bank.mutasi.unshift({ n: S.hari || 0, ket: 'Denda Putus Kontrak ' + kt.nama, jml: -denda });
     ps.kontrakKerja = null; ps.kerja = null;
+    ps.phLuar = null; ps.pamitSyuting = null; ps.sedangSyuting = null; ps.sedangSyutingSampai = null; ps._syutingBerikutMenit = null; ps.tawaranPhLuar = null; ps.cutiHamil = false;
     return { ok: true, teks: '💸 Denda penalti putus kontrak sebesar ' + rp(denda) + ' telah dibayarkan! ' + ps.nama + ' resmi berhenti dari ' + kt.nama + ' dan kembali ke rumah.' };
   }
 

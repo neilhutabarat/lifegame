@@ -257,13 +257,13 @@
     (jJemput ? jJemput.ruas : []).concat(jMuat.ruas).forEach(function (r) {
       if (r.laut) { jam += (r.jam || 2) + 1.5; return; }
       var k = r.kondisi || (r.tol > 0 ? 'tol' : 'mulus');
-      var spd = k === 'tol' ? 84 : k === 'mulus' ? 56 : k === 'bergelombang' ? 40 : k === 'rusak' ? 26 : 18;
-      if (overload > 0.05) spd *= 0.86;
+      var spd = k === 'tol' ? 105 : k === 'mulus' ? 76 : k === 'bergelombang' ? 48 : k === 'rusak' ? 30 : 22;
+      if (overload > 0.05) spd *= 0.88;
       jam += r.km / spd;
     });
-    if (order.dalamKota) jam = Math.max(0.28, order.km / 34);
+    if (order.dalamKota) jam = Math.max(0.18, order.km / 45);
     var malam = !order.dalamKota && jam > 11 ? Math.ceil(jam / 10) - 1 : 0;
-    var menit = Math.max(18, Math.round((jam + Math.floor(jam / 3) * 0.3 + malam * 7) * 60));
+    var menit = Math.max(10, Math.round((jam + malam * 7) * 60));
     var kotaObj = (N && N.kota || []).filter(function (x) { return x.id === S.kota; })[0];
     var makan = order.dalamKota ? 0 : Math.round(Math.max(1, Math.ceil(menit / 720)) * ((kotaObj && kotaObj.makan) || 15000) * 1.4);
     var inap = malam ? Math.round(malam * 110000 * fh(S)) : 0;
@@ -479,14 +479,14 @@
     var jenisPool = ['galon', 'dus', 'semen', 'drum', 'mesin', 'elektronik', 'kayu', 'pasir'];
     var jn = jenisPool[acak(0, jenisPool.length - 1)];
     var asal = pos, tuj;
-    if (Math.random() < 0.35) {
+    if (Math.random() < 0.38) {
       tuj = asal; /* Order dalam kota / galon */
-    } else if (Math.random() < 0.30) {
-      /* Kadang order dari kota tetangga/luar ke kota lain (mis. Surabaya -> Bandung) sesuai cerita user! */
-      asal = Math.random() < 0.5 ? pos : kotaTetanggaAtauJauh(pos, 50, 420);
-      tuj = kotaTetanggaAtauJauh(asal, 120, 680);
+    } else if (Math.random() < 0.15) {
+      /* Kadang order dari kota tetangga dekat ke kota lain */
+      asal = kotaTetanggaAtauJauh(pos, 25, 140);
+      tuj = kotaTetanggaAtauJauh(asal, 60, 380);
     } else {
-      tuj = kotaTetanggaAtauJauh(asal, 60, 750);
+      tuj = kotaTetanggaAtauJauh(asal, 50, 520);
     }
     var uN = ambilUsahaByIdx(acak(0, 119));
     var ord = buatOrderObj(S, { jenis: jn, asal: asal, tujuan: tuj, usaha: { id: uN.id, nama: uN.nama, jenis: jn, boss: uN.boss } });
@@ -627,13 +627,57 @@
     hapusOrderSumber(S, oid, sumber);
     var kr = totalUpahKernetHariIni(S);
     var menMuat = durasiMuatBongkar(S, o.kg, true);
-    st.aktif = { order: o, rincian: rc, kernetIds: st.kernetDipilih.slice(), kruNama: kr.kruNama, terpal: false, sumber: f.sumber };
+    var posMulai = lokasiPikapSekarang(S);
+    st.aktif = { order: o, rincian: rc, kernetIds: st.kernetDipilih.slice(), kruNama: kr.kruNama, terpal: false, sumber: f.sumber, menMuat: menMuat };
+    if (o.asal !== posMulai && rc.kmJemput > 0 && rc.jJemput) {
+      var WkJ = g.KK_WILAYAH, mJ = S.mobil, spJ = spekPikap(mJ);
+      var tangkiLJ = Math.max(1, spJ.tangki), punyaLJ = Math.max(0, Math.min(1, Number(mJ && mJ.isi) || 0)) * tangkiLJ;
+      var literJemput = rc.kmJemput / Math.max(1, spJ.kml);
+      var mntJemput = Math.max(10, Math.round((rc.kmJemput / 68) * 60));
+      var ruasUJ = [], kmAJ = 0, kmTotJ = Math.max(1, rc.kmJemput);
+      (rc.jJemput.ruas || []).forEach(function (r) {
+        var kJ = r.laut ? 'laut' : (r.kondisi || (r.tol > 0 ? 'tol' : 'mulus'));
+        ruasUJ.push({ u0: kmAJ / kmTotJ, u1: (kmAJ + (r.km || 1)) / kmTotJ, k: kJ, km: r.km || 1 });
+        kmAJ += (r.km || 1);
+      });
+      return {
+        ok: true,
+        transit: {
+          ke: 'angkutan_jemput',
+          tujuanNama: o.asalNama + ' (Ambil Muatan)',
+          asalTitik: WkJ && WkJ.titikAwal ? WkJ.titikAwal(posMulai) : null,
+          tujuanTitik: WkJ && WkJ.titikAwal ? WkJ.titikAwal(o.asal) : null,
+          medan: null, total: mntJemput, sisa: mntJemput, km: rc.kmJemput, kmSelesai: 0,
+          kend: 'mobil', bawaDus: false, terpal: false,
+          kernetN: kr.kruNama.length,
+          bbmTarget: 'mobil', bbmSisa: Math.min(punyaLJ, literJemput) / tangkiLJ,
+          mult: 3, kabar: [],
+          angkutan: { jemput: true, ruasU: ruasUJ, peristiwa: [] }
+        },
+        teks: '🚚 Berangkat menjemput muatan ke ' + o.usaha + ' di ' + o.asalNama + ' (' + rc.kmJemput + ' km)...'
+      };
+    }
     st.fase = {
       jenis: 'muat', total: menMuat, sisa: menMuat, mult: Math.max(1.8, menMuat / 6),
       muatJenis: o.jenis, usaha: o.usaha, barang: o.qty + ' ' + o.satuan + ' ' + o.jenisNama,
       kruNama: kr.kruNama.slice()
     };
     return { ok: true, fase: st.fase, teks: '📦 Mulai memuat ' + o.qty + ' ' + o.satuan + ' ' + o.jenisNama + ' di ' + o.usaha + ' (' + (kr.n ? kr.n + ' kernet' : 'sendiri') + ', ~' + menMuat + ' mnt).' };
+  }
+
+  function mulaiMuatSetelahJemput(S) {
+    var st = state(S);
+    if (!st.aktif) return null;
+    var a = st.aktif, o = a.order, menMuat = a.menMuat || durasiMuatBongkar(S, o.kg, true);
+    st.posisiKota = o.asal;
+    if (S.mobil) S.mobil.kotaLokasi = o.asal;
+    if (S.armadaMobil && S.armadaMobil[S.mobilAktif || 0]) S.armadaMobil[S.mobilAktif || 0].kotaLokasi = o.asal;
+    st.fase = {
+      jenis: 'muat', total: menMuat, sisa: menMuat, mult: Math.max(1.8, menMuat / 6),
+      muatJenis: o.jenis, usaha: o.usaha, barang: o.qty + ' ' + o.satuan + ' ' + o.jenisNama,
+      kruNama: (a.kruNama || []).slice()
+    };
+    return { ok: true, fase: st.fase, teks: '📦 Tiba di ' + o.usaha + ' (' + o.asalNama + '). Mulai memuat ' + o.qty + ' ' + o.satuan + ' ' + o.jenisNama + '...' };
   }
 
   function selesaikanMuat(S) {
@@ -779,8 +823,7 @@
     if (!st.aktif) return '';
     var a = st.aktif, o = a.order, rusak = a.rusakAkhir || 0;
     var terima = bulat(o.upah * (1 - rusak), 5000);
-    if (S.bank) { S.bank.saldo = (S.bank.saldo || 0) + terima; if (!S.bank.mutasi) S.bank.mutasi = []; }
-    if (g.KK_MOTOR && g.KK_MOTOR.catatBank) g.KK_MOTOR.catatBank(S, 'Jasa Angkutan Pikap: ' + o.usaha, terima);
+    if (S.uang) S.uang.dompet = (S.uang.dompet || 0) + terima;
     if (S.mobil) S.mobil.totalHasil = (S.mobil.totalHasil || 0) + terima;
     S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + terima;
     if (S.hariIni) S.hariIni.mobil = (S.hariIni.mobil || 0) + terima;
@@ -814,7 +857,7 @@
 
     var potTxt = rusak > 0.05 ? (' (Terpotong ' + Math.round(rusak * 100) + '% karena barang basah/rusak!)') : '';
     var balikHint = o.tujuan !== S.kota ? ' Pikap di ' + namaKota(o.tujuan) + ' — cek Muatan Balikan agar pulang tidak kosong!' : '';
-    return '✅ Bongkar ' + o.qty + ' ' + o.satuan + ' ' + o.jenisNama + ' selesai! Upah +' + rp(terima) + ' masuk rekening' + potTxt + '.' + balikHint;
+    return '✅ Bongkar ' + o.qty + ' ' + o.satuan + ' ' + o.jenisNama + ' selesai! Upah +' + rp(terima) + ' masuk ke dompet' + potTxt + '.' + balikHint;
   }
 
   function pulangKosong(S) {
@@ -997,7 +1040,7 @@
     papanOrder: papanOrder, orderBalikan: orderBalikan, kontrakList: kontrakList, ambilKontrak: ambilKontrak, putusKontrak: putusKontrak, siapkanTugasKontrak: siapkanTugasKontrak,
     cekNotifOrder: cekNotifOrder, cariOrderSumber: cariOrderSumber, tawarOrder: tawarOrder, tolakOrder: tolakOrder,
     beliTerpalBiru: beliTerpalBiru, hitungRincianOrder: hitungRincianOrder,
-    mulaiOrder: mulaiOrder, selesaikanMuat: selesaikanMuat, berangkatJalan: berangkatJalan,
+    mulaiOrder: mulaiOrder, mulaiMuatSetelahJemput: mulaiMuatSetelahJemput, selesaikanMuat: selesaikanMuat, berangkatJalan: berangkatJalan,
     langkah: langkah, mulaiBongkarTiba: mulaiBongkarTiba, selesaikanBongkar: selesaikanBongkar,
     pulangKosong: pulangKosong, selesaiPulangKosong: selesaiPulangKosong,
     gantiHari: gantiHari, gudangAdegan: gudangAdegan, renderHtml: renderHtml,

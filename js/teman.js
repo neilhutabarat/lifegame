@@ -1562,10 +1562,7 @@
       var ldrAktif = !!(p.ldr && p.ldr.aktif);
       var jedaMin = (jmlBaru >= 2 ? 14 : jmlBaru === 1 ? 20 : 30) + (hashStr((p.id || p.nama) + '_' + (S.hari || 0)) % (jmlBaru >= 2 ? 14 : jmlBaru === 1 ? 18 : 24));
       var jamSejak = jamNo - (p.terakhirSelingkuhJam == null ? -999 : p.terakhirSelingkuhJam);
-      var bolehCoba = (tolak >= 3 || bahagia < 35)
-        || (lamaTanpaHb >= 7 && hbBar >= 68)
-        || (jmlBaru >= 1 && lamaTanpaHb >= 4 && hbBar >= 62)
-        || (ldrAktif && lamaTanpaHb >= 5 && hbBar >= 65);
+      var bolehCoba = (lamaTanpaHb >= 30) || (hbBar >= 85 && lamaTanpaHb >= 7);
       if (bolehCoba && jamSejak >= jedaMin && h >= 9 && h <= 23) {
         var peluang = 0.035 * Math.max(0, tolak - 2) + (bahagia < 40 ? (40 - bahagia) * 0.0025 : 0);
         if (lamaTanpaHb >= 7) peluang += Math.min(0.14, (lamaTanpaHb - 5) * 0.005);
