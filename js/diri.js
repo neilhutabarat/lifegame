@@ -7044,12 +7044,18 @@
 
   function putusKontrakKerjaIstri(S, pasId) {
     var ps = (S.keluarga || []).filter(function (k) { return k.id === pasId && adalahPasangan(k); })[0];
-    if (!ps || !ps.kontrakKerja) return 'Tidak ada kontrak kerja aktif.';
-    var kt = ps.kontrakKerja;
-    if ((S.hari || 0) >= kt.selesaiHari) {
+    if (!ps || (!ps.kontrakKerja && !ps.phLuar && !ps.phAktif)) return 'Tidak ada kontrak kerja aktif.';
+    var kt = ps.kontrakKerja || { nama: 'Kontrak Studio', selesaiHari: 0, dendaPutus: 0 };
+    var bersihkanKontrak = function () {
       ps.kontrakKerja = null; ps.kerja = null;
-      ps.phLuar = null; ps.pamitSyuting = null; ps.sedangSyuting = null; ps.sedangSyutingSampai = null; ps._syutingBerikutMenit = null; ps.tawaranPhLuar = null; ps.cutiHamil = false;
-      return { ok: true, teks: '✅ Masa kontrak ' + kt.nama + ' milik ' + ps.nama + ' sudah selesai dengan baik tanpa denda!' };
+      ps.phLuar = null; ps.phAktif = null; ps.tawaranPh = null; ps.tawaranPhLuar = null;
+      ps.pamitSyuting = null; ps.sedangSyuting = null; ps.sedangSyutingSampai = null; ps._syutingBerikutMenit = null;
+      ps.cutiHamil = false; ps.ldr = null; ps.lokasi = 'kos';
+      if (S.kunjunganIstriLn && S.kunjunganIstriLn.pasId === ps.id) S.kunjunganIstriLn = null;
+    };
+    if ((S.hari || 0) >= (kt.selesaiHari || 0)) {
+      bersihkanKontrak();
+      return { ok: true, teks: '✅ Masa kontrak ' + kt.nama + ' milik ' + ps.nama + ' sudah selesai dengan baik dan dia kembali pulang ke rumah!' };
     }
     var denda = kt.dendaPutus || 45000000;
     if (!S.bank || (S.bank.saldo || 0) < denda) {
@@ -7057,9 +7063,8 @@
     }
     S.bank.saldo -= denda;
     if (Array.isArray(S.bank.mutasi)) S.bank.mutasi.unshift({ n: S.hari || 0, ket: 'Denda Putus Kontrak ' + kt.nama, jml: -denda });
-    ps.kontrakKerja = null; ps.kerja = null;
-    ps.phLuar = null; ps.pamitSyuting = null; ps.sedangSyuting = null; ps.sedangSyutingSampai = null; ps._syutingBerikutMenit = null; ps.tawaranPhLuar = null; ps.cutiHamil = false;
-    return { ok: true, teks: '💸 Denda penalti putus kontrak sebesar ' + rp(denda) + ' telah dibayarkan! ' + ps.nama + ' resmi berhenti dari ' + kt.nama + ' dan kembali ke rumah.' };
+    bersihkanKontrak();
+    return { ok: true, teks: '💸 Denda penalti putus kontrak sebesar ' + rp(denda) + ' telah dibayarkan! ' + ps.nama + ' resmi berhenti dari ' + kt.nama + ' dan kembali pulang ke rumah.' };
   }
 
   function responGodaanSerumah(S, pilihan) {
@@ -7811,7 +7816,13 @@
     if (!S || !Array.isArray(S.keluarga)) return out;
     var nowMen = (S.hari || 0) * 1440 + Math.floor(S.menit || 0);
     S.keluarga.forEach(function (kl) {
-      if (!kl || !adalahPasangan(kl) || !isIstriPornstar(kl)) return;
+      if (!kl || !adalahPasangan(kl)) return;
+      if (kl.phLuar && !kl.kontrakKerja && !kl.kerja) {
+        kl.phLuar = null; kl.phAktif = null; kl.tawaranPh = null; kl.tawaranPhLuar = null;
+        kl.pamitSyuting = null; kl.sedangSyuting = null; kl.sedangSyutingSampai = null; kl._syutingBerikutMenit = null;
+        if (S.kunjunganIstriLn && S.kunjunganIstriLn.pasId === kl.id) S.kunjunganIstriLn = null;
+      }
+      if (!isIstriPornstar(kl)) return;
       siapkanKeuanganIstri(kl, S);
       if (kl.cutiHamil) return;
       if (kl.sedangSyutingSampai && nowMen < kl.sedangSyutingSampai) return;
@@ -8293,7 +8304,8 @@
         }
         if (nBaru >= kl.kontrakKerja.selesaiHari) {
           var nmSls = kl.kontrakKerja.nama;
-          kl.kontrakKerja = null; kl.kerja = null; kl.phLuar = null;
+          kl.kontrakKerja = null; kl.kerja = null; kl.phLuar = null; kl.phAktif = null; kl.tawaranPh = null; kl.pamitSyuting = null; kl.sedangSyuting = null; kl.sedangSyutingSampai = null;
+          if (S.kunjunganIstriLn && S.kunjunganIstriLn.pasId === kl.id) S.kunjunganIstriLn = null;
           kabar.push('✅ Kontrak kerja ' + kl.nama + ' sebagai ' + nmSls + ' telah berakhir resmi tanpa penalti.');
         }
       } else if (!kl.usulKerja && Math.random() < 0.04) {

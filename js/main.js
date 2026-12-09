@@ -8410,7 +8410,13 @@
       var mpP = nilai.split('|'), mpCmd = mpP[0], mpA = mpP[1], mpB = mpP[2], mpC = mpP[3];
       if (mpCmd === 'tab') { app.angkutanTab = mpA || 'order'; bukaHP('angkutan'); return; }
       if (mpCmd === 'aturKernet') { app.angkutanTab = 'kernet'; bukaHP('angkutan'); return; }
-      if (mpCmd === 'keWarkop') { tutupLembar(); app._warkopPikap = true; return aksiOjek('warkopMenu'); }
+      if (mpCmd === 'keWarkop') {
+        tutupLembar();
+        var wkListP = (OJEK && OJEK.WARKOP && OJEK.WARKOP.length) ? OJEK.WARKOP : [{ id: 'wk_p1', nama: 'Warkop Pangkalan Mang Ujang', kafe: false }];
+        var wkP = wkListP[Math.floor(Math.random() * wkListP.length)];
+        var kmWkP = Math.round((0.5 + Math.random() * 1.1) * 10) / 10;
+        return berangkatKeTempat({ ke: 'warkop', data: { id: wkP.id, jenis: wkP.kafe ? 'coffeeshop' : 'warkop', nama: wkP.nama, kafe: !!wkP.kafe, _pikap: true }, nama: wkP.nama, km: kmWkP });
+      }
       if (mpCmd === 'refresh') { AN.papanOrder(S, true); app.pesan = 'Daftar order usaha diperbarui!'; app.salah = false; return bukaHP('angkutan'); }
       if (mpCmd === 'ambilKontrak') { var rk = AN.ambilKontrak(S, mpA); hasilAksi(rk && rk.ok ? true : rk, rk && rk.teks); return; }
       if (mpCmd === 'putusKontrak') { var pk = AN.putusKontrak(S); hasilAksi(pk && pk.ok ? true : pk, pk && pk.teks); return; }

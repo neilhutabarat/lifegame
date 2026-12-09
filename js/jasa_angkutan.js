@@ -226,13 +226,7 @@
   /* 6. Perhitungan Biaya Jalan Realistis (BBM terpengaruh muatan, Tol, Kapal, Jemput, Kernet) */
   function lokasiPikapSekarang(S) {
     var st = state(S);
-    var dom = (S.mobil && S.mobil.kotaLokasi) || S.kota || 'pontianak';
-    if (st.posisiKota && !st.aktif && !st.fase && !(S.transit && (S.transit.ke === 'angkutan_mitra' || S.transit.ke === 'angkutan_jemput'))) {
-      var p1 = R && R.kota && R.kota[st.posisiKota] && R.kota[st.posisiKota].pulau;
-      var p2 = R && R.kota && R.kota[dom] && R.kota[dom].pulau;
-      if (p1 && p2 && p1 !== p2) st.posisiKota = dom;
-    }
-    return st.posisiKota || dom;
+    return st.posisiKota || (S.mobil && S.mobil.kotaLokasi) || S.kota || 'pontianak';
   }
 
   function cariRuteCepat(asal, tujuan) {
@@ -348,12 +342,10 @@
   /* 8. Generator Papan Muatan, Muatan Balikan, Kontrak Senin–Jumat & Notif Dadakan */
   function kotaTetanggaAtauJauh(asal, minKm, maxKm) {
     if (!R || !R.kota) return asal;
-    var pulauAsal = R.kota[asal] && R.kota[asal].pulau;
     var ids = Object.keys(R.kota), kand = [];
-    for (var i = 0; i < 90; i++) {
+    for (var i = 0; i < 60; i++) {
       var t = ids[Math.floor(Math.random() * ids.length)];
       if (t === asal) continue;
-      if (pulauAsal && R.kota[t] && R.kota[t].pulau !== pulauAsal) continue; /* Wajib 1 pulau, tidak lintas pulau */
       var j = R.jalur(asal, t);
       if (j && j.km >= minKm && j.km <= maxKm) kand.push({ id: t, km: j.km });
     }
@@ -484,21 +476,25 @@
     st._lastNotifHari = S.hari; st._lastNotifJam = Math.floor(m / 180);
 
     var pos = lokasiPikapSekarang(S);
-    if (st.notif && st.notif.v !== 2) st.notif = null;
     var jenisPool = ['galon', 'dus', 'semen', 'drum', 'mesin', 'elektronik', 'kayu', 'pasir'];
     var jn = jenisPool[acak(0, jenisPool.length - 1)];
     var asal = pos, tuj;
-    if (Math.random() < 0.42) {
+    if (Math.random() < 0.35) {
       tuj = asal; /* Order dalam kota / galon */
+    } else if (Math.random() < 0.28) {
+      asal = Math.random() < 0.5 ? pos : kotaTetanggaAtauJauh(pos, 50, 420);
+      tuj = kotaTetanggaAtauJauh(asal, 100, 680);
     } else {
-      tuj = kotaTetanggaAtauJauh(asal, 35, 360); /* 1 pulau, jarak pulang wajar */
+      tuj = kotaTetanggaAtauJauh(asal, 50, 750);
     }
     var uN = ambilUsahaByIdx(acak(0, 119));
     var ord = buatOrderObj(S, { jenis: jn, asal: asal, tujuan: tuj, usaha: { id: uN.id, nama: uN.nama, jenis: jn, boss: uN.boss } });
     if (!ord) return null;
     var panggil = namaSingkatPemain(S);
     var muatTxt = ord.qty + ' ' + ord.satuan + ' ' + ord.jenisNama + ' (~' + ord.kg + ' kg)';
-    ord.pesan = '"' + panggil + ', mau bawa barangku gak? ' + muatTxt + (ord.dalamKota ? ' di area ' + ord.asalNama : ' dari ' + ord.asalNama + ' bawain ke ' + ord.tujuanNama) + ', upahnya ' + rpPendek(ord.upah) + '."';
+    var jJmpN = ord.asal !== pos ? R.jalur(pos, ord.asal) : null;
+    var jmpInfo = (jJmpN && jJmpN.km > 0) ? (' (jemput ' + Math.round(jJmpN.km) + ' km + antar ' + ord.km + ' km)') : '';
+    ord.pesan = '"' + panggil + ', mau bawa barangku gak? ' + muatTxt + (ord.dalamKota ? ' di area ' + ord.asalNama : ' dari ' + ord.asalNama + ' bawain ke ' + ord.tujuanNama) + jmpInfo + ', upahnya ' + rpPendek(ord.upah) + '."';
     ord.hari = S.hari;
     ord.v = 2;
     ord._muncul = true;
