@@ -687,7 +687,8 @@
     var kunLnHud = (S.kunjunganIstriLn && S.diri && S.diri.posisi === 'kos') ? S.kunjunganIstriLn : null;
     var pamitHud = (S.keluarga || []).filter(function (k) { return k && k.pamitSyuting; })[0];
     var tawPhHud = (S.keluarga || []).filter(function (k) { return k && k.tawaranPh; })[0];
-    var kunciHUD = S.hari + ':' + Math.floor(S.menit) + ':' + S.fase + ':' + bbmHud + ':' + bbmCar + ':' + (dinasTruk() ? 'T' + Math.round(S.distrib.truk.bbm) : '') + ':' + stHud + ':' + mkHud + ':' + hbHud + ':' + batHud + ':' + (lokHud ? (lokHud.desa + lokHud.kecNama) : '') + ':' + Math.round((jrHud || 0) * 10) + ':' + shHud.c + ':' + shHud.ket + ':' + popHud + ':' + warnaBajuHud + ':' + (kunLnHud ? (kunLnHud.negaraId + ':' + kunLnHud.sampaiHari) : '') + ':' + (pamitHud ? pamitHud.pamitSyuting.id : '') + ':' + (tawPhHud ? tawPhHud.tawaranPh.phId : '') + ':' + ((window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.uangOperasional) ? window.KK_DISTRIBUTOR.uangOperasional(S) : '');
+    var infoUangHud = (window.KK_LN && window.KK_LN.infoMataUang) ? window.KK_LN.infoMataUang(S) : { asing: false, neg: 'id', mata: 'IDR', simbol: 'Rp', saldo: 0, des: 0 };
+    var kunciHUD = S.hari + ':' + Math.floor(S.menit) + ':' + S.fase + ':' + bbmHud + ':' + bbmCar + ':' + (dinasTruk() ? 'T' + Math.round(S.distrib.truk.bbm) : '') + ':' + stHud + ':' + mkHud + ':' + hbHud + ':' + batHud + ':' + (lokHud ? (lokHud.desa + lokHud.kecNama) : '') + ':' + Math.round((jrHud || 0) * 10) + ':' + shHud.c + ':' + shHud.ket + ':' + popHud + ':' + warnaBajuHud + ':' + (kunLnHud ? (kunLnHud.negaraId + ':' + kunLnHud.sampaiHari) : '') + ':' + (pamitHud ? pamitHud.pamitSyuting.id : '') + ':' + (tawPhHud ? tawPhHud.tawaranPh.phId : '') + ':' + ((window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.uangOperasional) ? window.KK_DISTRIBUTOR.uangOperasional(S) : '') + ':' + infoUangHud.neg + ':' + Math.round((infoUangHud.saldo || 0) * 100) + ':' + Math.round((S.bank && S.bank.saldo) || 0) + ':' + Math.round(UANG.dompet(S) || 0);
     if (!paksa && kunciHUD === hudTerakhir) return; hudTerakhir = kunciHUD;
     setTeks($('h-jam'), String(jam(S.menit)));
     if ($('h-kec')) setTeks($('h-kec'), kunLnHud ? ('✈️ ' + (kunLnHud.bendera || '🌍') + ' ' + kunLnHud.kota + ', ' + kunLnHud.negaraNama) : String('📍 ' + ((lokHud && lokHud.kecNama) ? (lokHud.desa && lokHud.desa !== lokHud.kecNama ? lokHud.desa + ', ' + lokHud.kecNama : lokHud.kecNama) : kotaIni().nama)));
@@ -719,12 +720,26 @@
     if ($('b-home')) $('b-home').classList.toggle('aktif-home', d.posisi === 'kos');
     var tanpaToko = !!(S.usaha && S.usaha.berhentiSewa);
     if ($('h-uang')) $('h-uang').classList.toggle('mode-driver', tanpaToko);
-    if ($('h-dompet')) setTeks($('h-dompet'), String(rupiahPendek(UANG.dompet(S))));
+    function fmtHudUangLokal(nomLok, inf) {
+      if (!inf || !inf.asing) return rupiahPendek(nomLok);
+      var a = Math.abs(nomLok || 0), sg = nomLok < 0 ? '-' : '';
+      if (a >= 1e9) return sg + inf.simbol + (a / 1e9).toFixed(1).replace(/\.0$/, '').replace('.', ',') + 'M';
+      if (a >= 1e6) return sg + inf.simbol + (a / 1e6).toFixed(1).replace(/\.0$/, '').replace('.', ',') + 'jt';
+      if (a >= 10000) return sg + inf.simbol + (a / 1e3).toFixed(1).replace(/\.0$/, '').replace('.', ',') + 'rb';
+      if (inf.des >= 2 && a < 100) return sg + inf.simbol + a.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return sg + inf.simbol + Math.round(a).toLocaleString('id-ID');
+    }
+    function fmtHudRpAtauAsing(rpVal) {
+      if (!infoUangHud || !infoUangHud.asing || !window.KK_LN || !window.KK_LN.dariRupiah) return rupiahPendek(rpVal);
+      var lok = window.KK_LN.dariRupiah(S, rpVal, infoUangHud);
+      return fmtHudUangLokal(lok, infoUangHud);
+    }
+    if ($('h-dompet')) setTeks($('h-dompet'), String(infoUangHud.asing ? fmtHudUangLokal(infoUangHud.saldo || 0, infoUangHud) : rupiahPendek(UANG.dompet(S))));
     var oprHud = (window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.uangOperasional) ? window.KK_DISTRIBUTOR.uangOperasional(S) : null;
     if ($('h-ojol-nama')) setTeks($('h-ojol-nama'), String(oprHud != null ? 'Operasional' : 'Ojol'));
-    if ($('h-ojol')) setTeks($('h-ojol'), String(rupiahPendek(oprHud != null ? oprHud : ((S.ojek && S.ojek.dompet) || 0))));
-    setTeks($('h-merchant'), String(rupiahPendek(UANG.merchantTotal(S))));
-    setTeks($('h-bank'), String(rupiahPendek(S.bank.saldo)));
+    if ($('h-ojol')) setTeks($('h-ojol'), String(fmtHudRpAtauAsing(oprHud != null ? oprHud : ((S.ojek && S.ojek.dompet) || 0))));
+    setTeks($('h-merchant'), String(fmtHudRpAtauAsing(UANG.merchantTotal(S))));
+    setTeks($('h-bank'), String(fmtHudRpAtauAsing(S.bank.saldo)));
     setTeks($('h-bank-nama'), String(UANG.bankIni(S).nama));
     setTeks($('h-merchant-nama'), String(Object.keys(S.merchants).length > 1 ? 'QRIS' : qrisIni().nama));
     setTeks($('h-antre'), String(JUAL.antre().length));
@@ -6700,6 +6715,7 @@
           var prPs = Math.round(ps.perasaan == null ? 75 : ps.perasaan);
           var izG = ps.izinHbGrup || {};
           var bkkPs = DIRI.bisaKetemuKeluarga ? DIRI.bisaKetemuKeluarga(S, ps, false) : { ok: true };
+          if (DIRI.siapkanKeuanganIstri) DIRI.siapkanKeuanganIstri(ps, S);
           var jtPsCard = (DIRI.isIstriPornstar && DIRI.isIstriPornstar(ps) && DIRI.siapkanJamTerbangPornstar) ? (DIRI.siapkanKatalogVideoIstri && DIRI.siapkanKatalogVideoIstri(ps, S), DIRI.siapkanJamTerbangPornstar(ps, S)) : null;
           html += '<div class="kartu-pesanan" style="margin-bottom:8px;padding:10px 12px;border-radius:12px;background:rgba(194,24,91,.09)">' +
             '<b>❤️ ' + esc(ps.nama) + ' (' + DIRI.labelPeran(S, ps) + (daftarPas.length > 1 ? ' #' + (idxP + 1) : '') + ')' + esc(ketHamil) + (ps.foreplayHari === S.hari ? ' · 🔥 Foreplay' : '') + '</b>' +
@@ -6741,6 +6757,7 @@
             '<details class="kartu-lipat"><summary>💸 Pinjam & Minta Bantuan Dana</summary><div class="chip-baris">' +
             '<button type="button" class="chip-tombol" data-aksi="pinjamPas:' + ps.id + '|500000">Pinjam 500rb</button>' +
             '<button type="button" class="chip-tombol" data-aksi="pinjamPas:' + ps.id + '|2000000">Pinjam 2jt</button>' +
+            '<button type="button" class="chip-tombol pilih" data-aksi="pinjamPas:' + ps.id + '|semua">Pinjam Semua (' + rupiahPendek((ps.tabungan || 0) + (ps.dompet || 0)) + ')</button>' +
             (S.utangPasangan > 0 ? '<button type="button" class="chip-tombol pilih" data-aksi="bayarUtangPas:1">Lunasi Utang</button>' : '') +
             '<button type="button" class="chip-tombol" data-aksi="mintaBantu:1000000">Bantu 1jt</button>' +
             '<button type="button" class="chip-tombol" data-aksi="mintaBantu:semua">Bantu Semua</button></div></details></div>';
@@ -9165,7 +9182,7 @@
       var rtk2 = TRAVEL.tarikKasTravel(S, nilai === 'semua' ? 'semua' : +nilai);
       hasilAksi(rtk2 && rtk2.ok ? true : rtk2, rtk2 && rtk2.teks);
     }
-    else if (nama === 'pinjamPas') { var ppj = nilai.split('|'), rpj = DIRI.pinjamPasangan(S, ppj[0], +ppj[1]); hasilAksi(rpj && rpj.ok ? true : rpj, rpj && rpj.teks); }
+    else if (nama === 'pinjamPas') { var ppj = nilai.split('|'), rpj = DIRI.pinjamPasangan(S, ppj[0], ppj[1] === 'semua' ? 'semua' : +ppj[1]); hasilAksi(rpj && rpj.ok ? true : rpj, rpj && rpj.teks); }
     else if (nama === 'bayarUtangPas') { var rbu = DIRI.bayarUtangPasangan(S); hasilAksi(rbu && rbu.ok ? true : rbu, rbu && rbu.teks); }
     else if (nama === 'mintaBantu') { var rmb = DIRI.mintaBantuanPasangan(S, nilai === 'semua' ? 'semua' : +nilai); hasilAksi(rmb && rmb.ok ? true : rmb, rmb && rmb.teks); }
     else if (nama === 'kapalExpress' && window.KK_KAPAL) {

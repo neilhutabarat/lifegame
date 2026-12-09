@@ -795,8 +795,10 @@
     var isNonMatic = !isCar && (isTrail || /^(satriafu|cb150r|w175|gsxr150|cbr150|r15|r15m|mt25|cbr250|cbr250sp|ninja250|r25|zx25r|zx25rr|zx4rr|zx6r|zx10r|harleysport|r1m|cbr1000|rxking|r6)$/.test(mId));
     var isMoge = !isCar && /^(zx4rr|zx6r|zx10r|harleysport|r1m|cbr1000|r6)$/.test(mId);
     var isSuv = isCar && S && S.mobil && (S.mobil.bentuk === 'suv' || S.mobil.bentuk === 'pikap');
-    var loNorm = isCar ? 54 : isMoge ? 68 : isNonMatic ? 56 : 46;
-    var hiNorm = isCar ? 96 : isMoge ? 112 : isNonMatic ? 92 : 72;
+    var vmaxKend = (g.KK_RUTE && g.KK_RUTE.vmaxKendaraan) ? g.KK_RUTE.vmaxKendaraan(S, isCar ? 'mobil' : 'motor') : (isCar ? 170 : 100);
+    var mulusCap = Math.round(vmaxKend * (isCar ? 0.88 : 0.93));
+    var loNorm = isCar ? Math.max(54, Math.round(mulusCap * 0.58)) : isMoge ? Math.max(68, Math.round(mulusCap * 0.56)) : isNonMatic ? Math.max(56, Math.round(mulusCap * 0.62)) : Math.max(46, Math.round(mulusCap * 0.62));
+    var hiNorm = mulusCap;
     var mnK = ((S && S.hari) || 0) * 1440 + ((S && S.menit) || 0);
     var base = loNorm + (hiNorm - loNorm) * (0.52 + 0.16 * Math.sin(mnK * 0.045) + 0.08 * Math.sin(mnK * 0.017 + 1.3)); /* P430: variasi kecepatan pelan & halus (tidak naik-turun tiap beberapa detik) */
     var bonusOffroad = (isTrail || isSuv) ? 1.48 : (isNonMatic ? 1.28 : 1.0);
@@ -819,8 +821,8 @@
       capLo = 38; capHi = Math.round((isHujan ? 60 : 76) * (isNonMatic ? 1.1 : 1));
       ket = 'Aspal Bergelombang';
     } else if (mdKode === 'pesisir') {
-      fMd = isHujan ? 0.80 : 0.94;
-      capLo = 44; capHi = Math.round(hiNorm * (isHujan ? 0.78 : 0.96));
+      fMd = isHujan ? 0.80 : 0.96;
+      capLo = 44; capHi = Math.round(hiNorm * (isHujan ? 0.82 : 1.0));
       ket = 'Jalan Pesisir Mulus';
     } else {
       /* kota / mulus */
@@ -828,7 +830,7 @@
       var sibuk = mdKode === 'kota' && ((jamH >= 6.5 && jamH < 9.0) || (jamH >= 16.5 && jamH < 19.0));
       fMd = (sibuk ? 0.52 : 0.96) * (isHujan ? 0.84 : 1.0);
       capLo = sibuk ? 20 : 42;
-      capHi = sibuk ? 38 : Math.round(hiNorm * (isHujan ? 0.82 : 1.0));
+      capHi = sibuk ? 38 : Math.round(hiNorm * (isHujan ? 0.84 : 1.0));
       ket = sibuk ? 'Lalu Lintas Padat Kota' : (isHujan ? 'Aspal Basah Hujan' : md.nama);
     }
     var v = base * fMd * (mdKode === 'tanah' || mdKode === 'rusak' ? bonusOffroad : 1);

@@ -5497,9 +5497,11 @@
   }
   function potongDanaPasangan(ps, jml) {
     if (!ps || jml <= 0) return;
+    siapkanKeuanganIstri(ps);
     var drDom = Math.min(ps.dompet || 0, jml);
     ps.dompet = (ps.dompet || 0) - drDom;
     ps.tabungan = Math.max(0, (ps.tabungan || 0) - (jml - drDom));
+    if (ps.keuangan) { ps.keuangan.dompet = ps.dompet; ps.keuangan.tabungan = ps.tabungan; }
   }
   function sisaHariNafkah(S) {
     var t = KAL.tgl(S.hari), b = t.m, y = t.y;
@@ -5665,8 +5667,17 @@
     } else if ((S.uang.dompet || 0) >= jml) {
       S.uang.dompet -= jml;
     } else return 'Uang tidak cukup untuk nafkah (' + rp(jml) + ').';
+    siapkanKeuanganIstri(pas, S);
     pas.dompet = (pas.dompet || 0) + Math.round(jml * 0.35);
     pas.tabungan = (pas.tabungan || 0) + (jml - Math.round(jml * 0.35));
+    if (pas.keuangan) {
+      pas.keuangan.dompet = pas.dompet;
+      pas.keuangan.tabungan = pas.tabungan;
+      pas.keuangan.totalMasuk = (pas.keuangan.totalMasuk || 0) + jml;
+      pas.keuangan.totalPendapatan = (pas.keuangan.totalPendapatan || 0) + jml;
+      pas.keuangan.log.unshift({ hari: S.hari || 0, ket: 'Nafkah bulanan dari suami', jumlah: jml, jml: jml, tipe: 'masuk', masuk: true });
+      if (pas.keuangan.log.length > 15) pas.keuangan.log.length = 15;
+    }
     var bonusHrm = jml >= 5000000 ? 24 : jml >= 2000000 ? 18 : jml >= 500000 ? 14 : 10;
     var bonusPrs = jml >= 2000000 ? 8 : 5;
     (pasList.length ? pasList : [pas]).forEach(function (ps) {
@@ -5685,8 +5696,11 @@
   function pinjamPasangan(S, id, jml) {
     var ps = (S.keluarga || []).filter(function (x) { return x.id === id; })[0] || pasanganAktif(S);
     if (!ps) return 'Pasangan tidak ditemukan.';
-    jml = Math.round(+jml || 0); if (jml <= 0) return 'Masukkan nominal pinjaman.';
+    siapkanKeuanganIstri(ps, S);
     var danaPs = (ps.tabungan || 0) + (ps.dompet || 0);
+    if (danaPs <= 0) return 'Tabungan & dompet ' + ps.nama + ' sedang kosong (Rp0).';
+    jml = (jml === 'semua') ? danaPs : Math.round(+jml || 0);
+    if (jml <= 0) return 'Masukkan nominal pinjaman.';
     if (danaPs < jml) return 'Tabungan & dompet ' + ps.nama + ' hanya ' + rp(danaPs) + '.';
     var hrm = ps.bahagia == null ? 80 : ps.bahagia;
     var peluang = hrm > 90 ? 0.96 : hrm >= 70 ? 0.72 : 0.3;
@@ -5694,25 +5708,38 @@
     var drTab = Math.min(ps.tabungan || 0, jml);
     ps.tabungan = (ps.tabungan || 0) - drTab;
     ps.dompet = Math.max(0, (ps.dompet || 0) - (jml - drTab));
+    if (ps.keuangan) {
+      ps.keuangan.dompet = ps.dompet;
+      ps.keuangan.tabungan = ps.tabungan;
+      ps.keuangan.log.unshift({ hari: S.hari || 0, ket: 'Dipinjam suami', jumlah: jml, jml: -jml, tipe: 'keluar', masuk: false });
+      if (ps.keuangan.log.length > 15) ps.keuangan.log.length = 15;
+    }
     S.bank.saldo += jml;
     S.bank.mutasi.unshift({ n: S.hari, ket: 'Pinjam uang dari ' + ps.nama, jml: jml });
     S.utangPasangan = (S.utangPasangan || 0) + jml;
-    return { ok: true, teks: ps.nama + ' meminjamkan ' + rp(jml) + ' ke rekeningmu. Total utang ke pasangan: ' + rp(S.utangPasangan) + '.' };
+    return { ok: true, teks: ps.nama + ' meminjamkan ' + rp(jml) + ' (dari total tabungan & dompet gabungan) ke rekeningmu. Total utang ke pasangan: ' + rp(S.utangPasangan) + '.' };
   }
   function bayarUtangPasangan(S, jml) {
     var ps = pasanganAktif(S); if (!ps) return 'Pasangan tidak ditemukan.';
+    siapkanKeuanganIstri(ps, S);
     var ut = S.utangPasangan || 0; if (ut <= 0) return 'Tidak ada utang ke pasangan.';
     jml = Math.min(ut, Math.round(+jml || ut));
     if (S.bank.saldo >= jml) { S.bank.saldo -= jml; S.bank.mutasi.unshift({ n: S.hari, ket: 'Bayar utang ke ' + ps.nama, jml: -jml }); }
     else if ((S.uang.dompet || 0) >= jml) { S.uang.dompet -= jml; }
     else return 'Uang tidak cukup untuk bayar utang (' + rp(jml) + ').';
     ps.tabungan = (ps.tabungan || 0) + jml;
+    if (ps.keuangan) {
+      ps.keuangan.tabungan = ps.tabungan;
+      ps.keuangan.log.unshift({ hari: S.hari || 0, ket: 'Pelunasan utang dari suami', jumlah: jml, jml: jml, tipe: 'masuk', masuk: true });
+      if (ps.keuangan.log.length > 15) ps.keuangan.log.length = 15;
+    }
     S.utangPasangan = Math.max(0, ut - jml);
     ps.bahagia = Math.min(100, (ps.bahagia || 80) + 5);
     return { ok: true, teks: 'Utang ke ' + ps.nama + ' dibayar ' + rp(jml) + '. Sisa utang: ' + rp(S.utangPasangan) + '.' };
   }
   function mintaBantuanPasangan(S, jml) {
     var ps = pasanganAktif(S); if (!ps) return 'Belum punya pasangan.';
+    siapkanKeuanganIstri(ps, S);
     var danaPs = (ps.tabungan || 0) + (ps.dompet || 0);
     if (danaPs < 100000) return 'Tabungan & dompet ' + ps.nama + ' belum cukup (' + rp(danaPs) + ').';
     jml = jml === 'semua' ? danaPs : Math.min(danaPs, Math.round(+jml || 0));
@@ -5725,6 +5752,7 @@
     var drTab = Math.min(ps.tabungan || 0, jml);
     ps.tabungan = (ps.tabungan || 0) - drTab;
     ps.dompet = Math.max(0, (ps.dompet || 0) - (jml - drTab));
+    if (ps.keuangan) { ps.keuangan.dompet = ps.dompet; ps.keuangan.tabungan = ps.tabungan; }
     S.bank.saldo += jml;
     S.bank.mutasi.unshift({ n: S.hari, ket: 'Bantuan belanja dari ' + ps.nama, jml: jml });
     return { ok: true, teks: '❤️ ' + ps.nama + ' setuju membantu! ' + rp(jml) + ' ditransfer ke rekeningmu untuk kebutuhan belanjamu.' };
@@ -6885,17 +6913,32 @@
   }
 
   function siapkanKeuanganIstri(kl, S) {
-    if (!kl) return { dompet: 0, tabungan: 0, totalPendapatan: 0, totalBelanja: 0, log: [] };
+    if (!kl) return { dompet: 0, tabungan: 0, totalPendapatan: 0, totalMasuk: 0, totalBelanja: 0, totalKeluar: 0, log: [] };
+    if (typeof kl.dompet !== 'number') kl.dompet = 0;
+    if (typeof kl.tabungan !== 'number') kl.tabungan = 0;
     if (!kl.keuangan) {
       var gajiRef = (kl.kontrakKerja && kl.kontrakKerja.gajiBln) || (kl.kerja && kl.kerja.gaji) || 0;
-      var dompInit = gajiRef > 0 ? Math.round(gajiRef * 0.15) : 350000;
-      var tabInit = gajiRef > 0 ? Math.round(gajiRef * 0.45) : 500000;
+      if (kl.dompet === 0 && kl.tabungan === 0) {
+        kl.dompet = gajiRef > 0 ? Math.round(gajiRef * 0.15) : 350000;
+        kl.tabungan = gajiRef > 0 ? Math.round(gajiRef * 0.45) : 500000;
+      }
+      var initTot = kl.dompet + kl.tabungan;
       kl.keuangan = {
-        dompet: dompInit, tabungan: tabInit,
-        totalPendapatan: dompInit + tabInit, totalBelanja: 0,
-        log: gajiRef > 0 ? [{ hari: (S && S.hari) || 0, ket: 'Saldo awal karier', jml: dompInit + tabInit, masuk: true }] : []
+        _disatukan: true,
+        dompet: kl.dompet, tabungan: kl.tabungan,
+        totalPendapatan: initTot, totalMasuk: initTot, totalBelanja: 0, totalKeluar: 0,
+        log: initTot > 0 ? [{ hari: (S && S.hari) || 0, ket: 'Saldo awal gabungan', jumlah: initTot, jml: initTot, tipe: 'masuk', masuk: true }] : []
       };
+    } else if (!kl.keuangan._disatukan) {
+      /* Migrasikan save lama: satukan saldo penghasilan (kl.keuangan) dengan dompet & tabungan nafkah (kl) */
+      kl.dompet += Math.max(0, kl.keuangan.dompet || 0);
+      kl.tabungan += Math.max(0, kl.keuangan.tabungan || 0);
+      kl.keuangan._disatukan = true;
     }
+    kl.keuangan.dompet = kl.dompet;
+    kl.keuangan.tabungan = kl.tabungan;
+    if (kl.keuangan.totalMasuk == null) kl.keuangan.totalMasuk = kl.keuangan.totalPendapatan || (kl.dompet + kl.tabungan);
+    if (kl.keuangan.totalKeluar == null) kl.keuangan.totalKeluar = kl.keuangan.totalBelanja || 0;
     if (!Array.isArray(kl.keuangan.log)) kl.keuangan.log = [];
     return kl.keuangan;
   }
@@ -6905,24 +6948,33 @@
     var ku = siapkanKeuanganIstri(kl, S);
     var keDomp = Math.round(jml * 0.30);
     var keTab = jml - keDomp;
-    ku.dompet += keDomp;
-    ku.tabungan += keTab;
+    kl.dompet = (kl.dompet || 0) + keDomp;
+    kl.tabungan = (kl.tabungan || 0) + keTab;
+    ku.dompet = kl.dompet;
+    ku.tabungan = kl.tabungan;
     ku.totalPendapatan = (ku.totalPendapatan || 0) + jml;
-    ku.log.unshift({ hari: (S && S.hari) || 0, ket: ket || 'Pendapatan', jml: jml, masuk: true });
+    ku.totalMasuk = (ku.totalMasuk || 0) + jml;
+    ku.log.unshift({ hari: (S && S.hari) || 0, ket: ket || 'Pendapatan', jumlah: jml, jml: jml, tipe: 'masuk', masuk: true });
     if (ku.log.length > 15) ku.log.length = 15;
   }
 
   function pakaiUangIstri(kl, jml, ket, S) {
     var ku = siapkanKeuanganIstri(kl, S);
-    if (ku.dompet < jml && ku.tabungan > 0) {
-      var tarik = Math.min(ku.tabungan, Math.max(jml - ku.dompet, 500000));
-      ku.tabungan -= tarik;
-      ku.dompet += tarik;
+    if ((kl.dompet || 0) < jml && (kl.tabungan || 0) > 0) {
+      var tarik = Math.min(kl.tabungan, Math.max(jml - (kl.dompet || 0), 500000));
+      kl.tabungan -= tarik;
+      kl.dompet = (kl.dompet || 0) + tarik;
     }
-    if (ku.dompet < jml) return false;
-    ku.dompet -= jml;
+    if ((kl.dompet || 0) < jml) {
+      ku.dompet = kl.dompet; ku.tabungan = kl.tabungan;
+      return false;
+    }
+    kl.dompet -= jml;
+    ku.dompet = kl.dompet;
+    ku.tabungan = kl.tabungan;
     ku.totalBelanja = (ku.totalBelanja || 0) + jml;
-    ku.log.unshift({ hari: (S && S.hari) || 0, ket: ket || 'Belanja pribadi', jml: -jml, masuk: false });
+    ku.totalKeluar = (ku.totalKeluar || 0) + jml;
+    ku.log.unshift({ hari: (S && S.hari) || 0, ket: ket || 'Belanja pribadi', jumlah: jml, jml: -jml, tipe: 'keluar', masuk: false });
     if (ku.log.length > 15) ku.log.length = 15;
     return true;
   }

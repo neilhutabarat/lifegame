@@ -13,7 +13,16 @@
   function namaKota(id) { return (R && R.kota[id] && R.kota[id].nama) || id; }
 
   var KM_MIN = 45, KM_MAKS = 420, JAM_SETIR_HARI = 9, STAMINA_MIN = 30;
-  var KECEPATAN = { tol: 45, mulus: 45, bergelombang: 36, rusak: 24, tanah: 18 }; /* motor lewat jalan arteri, bukan tol */
+  var KECEPATAN = { tol: 65, mulus: 65, bergelombang: 44, rusak: 28, tanah: 20 }; /* fallback bila R.vmaxKendaraan belum tersedia */
+  function kecepatanRuasMotor(S, r) {
+    var k = kondRuas(r);
+    var vmaxMot = (R && R.vmaxKendaraan) ? R.vmaxKendaraan(S, 'motor') : 100;
+    if (k === 'tol' || k === 'mulus') return Math.max(35, Math.round(vmaxMot * 0.93));
+    if (k === 'bergelombang') return Math.min(Math.round(vmaxMot * 0.72), 68);
+    if (k === 'rusak') return Math.min(Math.round(vmaxMot * 0.45), 38);
+    if (k === 'tanah') return Math.min(Math.round(vmaxMot * 0.34), 28);
+    return KECEPATAN[k] || Math.round(vmaxMot * 0.85);
+  }
   var TARIF_KM = { penumpang: 3000, barang: 2500 };
   var P_BALIK = 0.5, UNTUNG_MIN = 1.25;
 
@@ -56,7 +65,7 @@
   function hitung(S, asal, tujuan, penumpang) {
     var m = S.motor, j = R.jalur(asal, tujuan); if (!j || j.laut || !m) return null;
     var jam = 0;
-    j.ruas.forEach(function (r) { jam += r.km / (KECEPATAN[kondRuas(r)] || 40); });
+    j.ruas.forEach(function (r) { jam += r.km / Math.max(15, kecepatanRuasMotor(S, r)); });
     var istirahat = Math.floor(jam / 2.5) * 0.33, total = jam + istirahat;
     var malam = total > JAM_SETIR_HARI ? Math.ceil(total / JAM_SETIR_HARI) - 1 : 0;
     var menit = Math.round((total + malam * 8) * 60), hari = Math.max(1, Math.ceil(menit / 1440));
