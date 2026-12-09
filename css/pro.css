@@ -305,6 +305,29 @@
   #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil .ojek-tombol.trv-bawah { grid-column: 3; grid-row: 1 / span 2; margin: 0 !important; display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 4px; }
   #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil .ojek-tombol.trv-bawah .aksi { grid-column: 1 / -1; padding: 8px 6px; font-size: 13px; }
   #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil .ojek-tombol.trv-bawah .chip-tombol { padding: 6px 4px; }
+  /* Bar penyeberangan kapal feri simetris penuh 100% tanpa tumpang tindih grid Warkop 3 kolom */
+  #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil.trv-kapal:not(.trv-mini) {
+    display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 5px !important; padding: 8px 12px !important;
+  }
+  #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil.trv-kapal .trv-kapal-top {
+    display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important; width: 100%;
+  }
+  #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil.trv-kapal .trv-kapal-teks {
+    flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px;
+  }
+  #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil.trv-kapal .trv-kapal-teks > b,
+  #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil.trv-kapal .trv-kapal-teks > small {
+    margin: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;
+  }
+  #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil.trv-kapal .ojek-tombol {
+    flex: 0 0 auto !important; display: flex !important; gap: 5px !important; width: auto !important;
+  }
+  #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil.trv-kapal .ojek-tombol .chip-tombol {
+    flex: 0 0 auto !important; width: auto !important; padding: 5px 10px !important; white-space: nowrap;
+  }
+  #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil.trv-kapal > .meteran {
+    width: 100% !important; height: 7px !important; margin: 0 !important; display: block !important; grid-column: 1 / -1 !important;
+  }
 }
 
 /* P513: tombol di dalam jendela Travel tidak pernah pecah vertikal; mode panel ringkas rapi */

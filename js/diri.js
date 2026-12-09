@@ -6792,29 +6792,29 @@
 
   var PH_DUNIA_ISTRI = [
     { id: 'ph_id', nama: 'Studio Nusantara Dewasa', negaraId: 'id', negaraNama: 'Indonesia', kota: 'Jakarta', bendera: '🇮🇩', luar: false, tiketPP: 0, biayaHari: 0, honorMin: 1100000, honorMax: 2200000, gajiBlnMin: 10000000, gajiBlnMax: 15000000, negaraFilter: 'Indonesia' },
-    { id: 'ph_sg', nama: 'Orchard Velvet PH', negaraId: 'sg', negaraNama: 'Singapura', kota: 'Orchard Road', bendera: '🇸🇬', luar: true, tiketPP: 3200000, biayaHari: 1400000, honorMin: 1900000, honorMax: 3600000, gajiBlnMin: 11500000, gajiBlnMax: 15000000, negaraFilter: 'Singapura' },
-    { id: 'ph_th', nama: 'Bangkok Siam Studio', negaraId: 'th', negaraNama: 'Thailand', kota: 'Bangkok', bendera: '🇹🇭', luar: true, tiketPP: 3800000, biayaHari: 950000, honorMin: 1700000, honorMax: 3200000, gajiBlnMin: 11000000, gajiBlnMax: 14500000, negaraFilter: 'Thailand' },
-    { id: 'ph_ph', nama: 'Manila Pearl Adult PH', negaraId: 'ph', negaraNama: 'Filipina', kota: 'Manila (Makati)', bendera: '🇵🇭', luar: true, tiketPP: 4600000, biayaHari: 1000000, honorMin: 1750000, honorMax: 3300000, gajiBlnMin: 11000000, gajiBlnMax: 14500000, negaraFilter: 'Filipina' },
-    { id: 'ph_tw', nama: 'Taipei Neon Studio', negaraId: 'tw', negaraNama: 'Taiwan', kota: 'Taipei', bendera: '🇹🇼', luar: true, tiketPP: 7400000, biayaHari: 1400000, honorMin: 2300000, honorMax: 4200000, gajiBlnMin: 11500000, gajiBlnMax: 15000000, negaraFilter: 'Taiwan' },
-    { id: 'ph_kr', nama: 'Seoul Hanbit Studio', negaraId: 'kr', negaraNama: 'Korea Selatan', kota: 'Seoul (Gangnam)', bendera: '🇰🇷', luar: true, tiketPP: 9500000, biayaHari: 1650000, honorMin: 2600000, honorMax: 4800000, gajiBlnMin: 12000000, gajiBlnMax: 15000000, negaraFilter: 'Korea' },
-    { id: 'ph_jp', nama: 'Tokyo Sakura AV Studio', negaraId: 'jp', negaraNama: 'Jepang', kota: 'Tokyo (Shibuya)', bendera: '🇯🇵', luar: true, tiketPP: 11500000, biayaHari: 1850000, honorMin: 3000000, honorMax: 5600000, gajiBlnMin: 12500000, gajiBlnMax: 15000000, negaraFilter: 'Jepang' },
-    { id: 'ph_ae', nama: 'Dubai Oasis Studio', negaraId: 'ae', negaraNama: 'Uni Emirat Arab', kota: 'Dubai Marina', bendera: '🇦🇪', luar: true, tiketPP: 13800000, biayaHari: 2300000, honorMin: 3400000, honorMax: 6400000, gajiBlnMin: 13000000, gajiBlnMax: 15000000, negaraFilter: 'Dubai' },
-    { id: 'ph_tr', nama: 'Istanbul Bosphorus PH', negaraId: 'tr', negaraNama: 'Turki', kota: 'Istanbul', bendera: '🇹🇷', luar: true, tiketPP: 14500000, biayaHari: 1600000, honorMin: 2800000, honorMax: 5200000, gajiBlnMin: 12000000, gajiBlnMax: 15000000, negaraFilter: 'Turki' },
-    { id: 'ph_ru', nama: 'Moscow Velvet PH', negaraId: 'ru', negaraNama: 'Rusia', kota: 'Moskow', bendera: '🇷🇺', luar: true, tiketPP: 16200000, biayaHari: 1750000, honorMin: 3100000, honorMax: 5800000, gajiBlnMin: 12500000, gajiBlnMax: 15000000, negaraFilter: 'Rusia' },
-    { id: 'ph_cz', nama: 'Prague Gold Cinema', negaraId: 'cz', negaraNama: 'Ceko', kota: 'Praha', bendera: '🇨🇿', luar: true, tiketPP: 16900000, biayaHari: 1700000, honorMin: 3300000, honorMax: 6100000, gajiBlnMin: 12500000, gajiBlnMax: 15000000, negaraFilter: 'Ceko' },
-    { id: 'ph_hu', nama: 'Budapest Danube Studio', negaraId: 'hu', negaraNama: 'Hungaria', kota: 'Budapest', bendera: '🇭🇺', luar: true, tiketPP: 17100000, biayaHari: 1650000, honorMin: 3250000, honorMax: 6000000, gajiBlnMin: 12500000, gajiBlnMax: 15000000, negaraFilter: 'Hungaria' },
-    { id: 'ph_de', nama: 'Berlin Noir Production', negaraId: 'de', negaraNama: 'Jerman', kota: 'Berlin', bendera: '🇩🇪', luar: true, tiketPP: 17800000, biayaHari: 2100000, honorMin: 3400000, honorMax: 6300000, gajiBlnMin: 13000000, gajiBlnMax: 15000000, negaraFilter: 'Jerman' },
-    { id: 'ph_nl', nama: 'Amsterdam Redlight PH', negaraId: 'nl', negaraNama: 'Belanda', kota: 'Amsterdam', bendera: '🇳🇱', luar: true, tiketPP: 18000000, biayaHari: 2250000, honorMin: 3450000, honorMax: 6400000, gajiBlnMin: 13000000, gajiBlnMax: 15000000, negaraFilter: 'Belanda' },
-    { id: 'ph_fr', nama: 'Paris Lumiere Cinema', negaraId: 'fr', negaraNama: 'Prancis', kota: 'Paris', bendera: '🇫🇷', luar: true, tiketPP: 18400000, biayaHari: 2450000, honorMin: 3600000, honorMax: 6700000, gajiBlnMin: 13000000, gajiBlnMax: 15000000, negaraFilter: 'Prancis' },
-    { id: 'ph_es', nama: 'Barcelona Sol Studio', negaraId: 'es', negaraNama: 'Spanyol', kota: 'Barcelona', bendera: '🇪🇸', luar: true, tiketPP: 18600000, biayaHari: 2100000, honorMin: 3500000, honorMax: 6500000, gajiBlnMin: 13000000, gajiBlnMax: 15000000, negaraFilter: 'Spanyol' },
-    { id: 'ph_it', nama: 'Milan Moda Adult PH', negaraId: 'it', negaraNama: 'Italia', kota: 'Milan', bendera: '🇮🇹', luar: true, tiketPP: 18200000, biayaHari: 2200000, honorMin: 3400000, honorMax: 6400000, gajiBlnMin: 13000000, gajiBlnMax: 15000000, negaraFilter: 'Italia' },
-    { id: 'ph_gb', nama: 'London Crown Studio', negaraId: 'gb', negaraNama: 'Inggris', kota: 'London (Soho)', bendera: '🇬🇧', luar: true, tiketPP: 18500000, biayaHari: 2400000, honorMin: 3500000, honorMax: 6500000, gajiBlnMin: 13000000, gajiBlnMax: 15000000, negaraFilter: 'Inggris' },
-    { id: 'ph_au', nama: 'Sydney Harbour Studio', negaraId: 'au', negaraNama: 'Australia', kota: 'Sydney', bendera: '🇦🇺', luar: true, tiketPP: 12400000, biayaHari: 2150000, honorMin: 3300000, honorMax: 6100000, gajiBlnMin: 12500000, gajiBlnMax: 15000000, negaraFilter: 'Australia' },
-    { id: 'ph_ca', nama: 'Toronto Maple Adult PH', negaraId: 'ca', negaraNama: 'Kanada', kota: 'Toronto', bendera: '🇨🇦', luar: true, tiketPP: 21200000, biayaHari: 2400000, honorMin: 3800000, honorMax: 7000000, gajiBlnMin: 13500000, gajiBlnMax: 15000000, negaraFilter: 'Kanada' },
-    { id: 'ph_us', nama: 'LA Vivid Studio', negaraId: 'us', negaraNama: 'Amerika Serikat', kota: 'Los Angeles', bendera: '🇺🇸', luar: true, tiketPP: 22000000, biayaHari: 2600000, honorMin: 4000000, honorMax: 7500000, gajiBlnMin: 13500000, gajiBlnMax: 15000000, negaraFilter: 'Amerika' },
-    { id: 'ph_br', nama: 'Rio Carnaval Studio', negaraId: 'br', negaraNama: 'Brasil', kota: 'Rio de Janeiro', bendera: '🇧🇷', luar: true, tiketPP: 23500000, biayaHari: 1850000, honorMin: 3500000, honorMax: 6600000, gajiBlnMin: 13000000, gajiBlnMax: 15000000, negaraFilter: 'Brasil' },
-    { id: 'ph_co', nama: 'Medellin Latina PH', negaraId: 'co', negaraNama: 'Kolombia', kota: 'Medellin', bendera: '🇨🇴', luar: true, tiketPP: 24200000, biayaHari: 1650000, honorMin: 3350000, honorMax: 6200000, gajiBlnMin: 12500000, gajiBlnMax: 15000000, negaraFilter: 'Kolombia' },
-    { id: 'ph_za', nama: 'Cape Town Sunset PH', negaraId: 'za', negaraNama: 'Afrika Selatan', kota: 'Cape Town', bendera: '🇿🇦', luar: true, tiketPP: 19200000, biayaHari: 1750000, honorMin: 3100000, honorMax: 5800000, gajiBlnMin: 12500000, gajiBlnMax: 15000000, negaraFilter: 'Afrika' }
+    { id: 'ph_sg', nama: 'Orchard Velvet PH', negaraId: 'sg', negaraNama: 'Singapura', kota: 'Orchard Road', bendera: '🇸🇬', luar: true, tiketPP: 2800000, biayaHari: 2100000, honorMin: 2400000, honorMax: 4200000, gajiBlnMin: 22000000, gajiBlnMax: 34000000, negaraFilter: 'Singapura' },
+    { id: 'ph_th', nama: 'Bangkok Siam Studio', negaraId: 'th', negaraNama: 'Thailand', kota: 'Bangkok', bendera: '🇹🇭', luar: true, tiketPP: 3800000, biayaHari: 900000, honorMin: 1800000, honorMax: 3200000, gajiBlnMin: 16000000, gajiBlnMax: 24000000, negaraFilter: 'Thailand' },
+    { id: 'ph_ph', nama: 'Manila Pearl Adult PH', negaraId: 'ph', negaraNama: 'Filipina', kota: 'Manila (Makati)', bendera: '🇵🇭', luar: true, tiketPP: 4800000, biayaHari: 950000, honorMin: 1700000, honorMax: 3000000, gajiBlnMin: 15000000, gajiBlnMax: 22000000, negaraFilter: 'Filipina' },
+    { id: 'ph_tw', nama: 'Taipei Neon Studio', negaraId: 'tw', negaraNama: 'Taiwan', kota: 'Taipei', bendera: '🇹🇼', luar: true, tiketPP: 7800000, biayaHari: 1600000, honorMin: 3000000, honorMax: 5000000, gajiBlnMin: 28000000, gajiBlnMax: 42000000, negaraFilter: 'Taiwan' },
+    { id: 'ph_kr', nama: 'Seoul Hanbit Studio', negaraId: 'kr', negaraNama: 'Korea Selatan', kota: 'Seoul (Gangnam)', bendera: '🇰🇷', luar: true, tiketPP: 10500000, biayaHari: 2100000, honorMin: 3500000, honorMax: 6200000, gajiBlnMin: 35000000, gajiBlnMax: 50000000, negaraFilter: 'Korea' },
+    { id: 'ph_jp', nama: 'Tokyo Sakura AV Studio', negaraId: 'jp', negaraNama: 'Jepang', kota: 'Tokyo (Shibuya)', bendera: '🇯🇵', luar: true, tiketPP: 12800000, biayaHari: 2400000, honorMin: 4200000, honorMax: 7800000, gajiBlnMin: 44000000, gajiBlnMax: 66000000, negaraFilter: 'Jepang' },
+    { id: 'ph_au', nama: 'Sydney Harbour Studio', negaraId: 'au', negaraNama: 'Australia', kota: 'Sydney', bendera: '🇦🇺', luar: true, tiketPP: 13500000, biayaHari: 2600000, honorMin: 3800000, honorMax: 6800000, gajiBlnMin: 38000000, gajiBlnMax: 54000000, negaraFilter: 'Australia' },
+    { id: 'ph_ae', nama: 'Dubai Oasis Studio', negaraId: 'ae', negaraNama: 'Uni Emirat Arab', kota: 'Dubai Marina', bendera: '🇦🇪', luar: true, tiketPP: 14800000, biayaHari: 3200000, honorMin: 4600000, honorMax: 8800000, gajiBlnMin: 48000000, gajiBlnMax: 72000000, negaraFilter: 'Dubai' },
+    { id: 'ph_tr', nama: 'Istanbul Bosphorus PH', negaraId: 'tr', negaraNama: 'Turki', kota: 'Istanbul', bendera: '🇹🇷', luar: true, tiketPP: 16800000, biayaHari: 1750000, honorMin: 2800000, honorMax: 4800000, gajiBlnMin: 26000000, gajiBlnMax: 38000000, negaraFilter: 'Turki' },
+    { id: 'ph_ru', nama: 'Moscow Velvet PH', negaraId: 'ru', negaraNama: 'Rusia', kota: 'Moskow', bendera: '🇷🇺', luar: true, tiketPP: 19800000, biayaHari: 1900000, honorMin: 3200000, honorMax: 5800000, gajiBlnMin: 32000000, gajiBlnMax: 48000000, negaraFilter: 'Rusia' },
+    { id: 'ph_hu', nama: 'Budapest Danube Studio', negaraId: 'hu', negaraNama: 'Hungaria', kota: 'Budapest', bendera: '🇭🇺', luar: true, tiketPP: 21200000, biayaHari: 1950000, honorMin: 3600000, honorMax: 6400000, gajiBlnMin: 38000000, gajiBlnMax: 54000000, negaraFilter: 'Hungaria' },
+    { id: 'ph_cz', nama: 'Prague Gold Cinema', negaraId: 'cz', negaraNama: 'Ceko', kota: 'Praha', bendera: '🇨🇿', luar: true, tiketPP: 21800000, biayaHari: 2100000, honorMin: 4000000, honorMax: 7200000, gajiBlnMin: 42000000, gajiBlnMax: 62000000, negaraFilter: 'Ceko' },
+    { id: 'ph_it', nama: 'Milan Moda Adult PH', negaraId: 'it', negaraNama: 'Italia', kota: 'Milan', bendera: '🇮🇹', luar: true, tiketPP: 23200000, biayaHari: 2700000, honorMin: 4400000, honorMax: 7800000, gajiBlnMin: 46000000, gajiBlnMax: 66000000, negaraFilter: 'Italia' },
+    { id: 'ph_de', nama: 'Berlin Noir Production', negaraId: 'de', negaraNama: 'Jerman', kota: 'Berlin', bendera: '🇩🇪', luar: true, tiketPP: 23800000, biayaHari: 2900000, honorMin: 4800000, honorMax: 8400000, gajiBlnMin: 50000000, gajiBlnMax: 72000000, negaraFilter: 'Jerman' },
+    { id: 'ph_es', nama: 'Barcelona Sol Studio', negaraId: 'es', negaraNama: 'Spanyol', kota: 'Barcelona', bendera: '🇪🇸', luar: true, tiketPP: 24200000, biayaHari: 2600000, honorMin: 4300000, honorMax: 7500000, gajiBlnMin: 45000000, gajiBlnMax: 64000000, negaraFilter: 'Spanyol' },
+    { id: 'ph_nl', nama: 'Amsterdam Redlight PH', negaraId: 'nl', negaraNama: 'Belanda', kota: 'Amsterdam', bendera: '🇳🇱', luar: true, tiketPP: 24500000, biayaHari: 3100000, honorMin: 5000000, honorMax: 8600000, gajiBlnMin: 52000000, gajiBlnMax: 74000000, negaraFilter: 'Belanda' },
+    { id: 'ph_za', nama: 'Cape Town Sunset PH', negaraId: 'za', negaraNama: 'Afrika Selatan', kota: 'Cape Town', bendera: '🇿🇦', luar: true, tiketPP: 24500000, biayaHari: 1900000, honorMin: 3100000, honorMax: 5500000, gajiBlnMin: 28000000, gajiBlnMax: 42000000, negaraFilter: 'Afrika' },
+    { id: 'ph_fr', nama: 'Paris Lumiere Cinema', negaraId: 'fr', negaraNama: 'Prancis', kota: 'Paris', bendera: '🇫🇷', luar: true, tiketPP: 25400000, biayaHari: 3500000, honorMin: 5400000, honorMax: 9200000, gajiBlnMin: 56000000, gajiBlnMax: 80000000, negaraFilter: 'Prancis' },
+    { id: 'ph_gb', nama: 'London Crown Studio', negaraId: 'gb', negaraNama: 'Inggris', kota: 'London (Soho)', bendera: '🇬🇧', luar: true, tiketPP: 26500000, biayaHari: 3800000, honorMin: 5600000, honorMax: 9500000, gajiBlnMin: 58000000, gajiBlnMax: 82000000, negaraFilter: 'Inggris' },
+    { id: 'ph_ca', nama: 'Toronto Maple Adult PH', negaraId: 'ca', negaraNama: 'Kanada', kota: 'Toronto', bendera: '🇨🇦', luar: true, tiketPP: 29500000, biayaHari: 3300000, honorMin: 5800000, honorMax: 10000000, gajiBlnMin: 60000000, gajiBlnMax: 86000000, negaraFilter: 'Kanada' },
+    { id: 'ph_us', nama: 'LA Vivid Studio', negaraId: 'us', negaraNama: 'Amerika Serikat', kota: 'Los Angeles', bendera: '🇺🇸', luar: true, tiketPP: 31800000, biayaHari: 3900000, honorMin: 6500000, honorMax: 12000000, gajiBlnMin: 70000000, gajiBlnMax: 105000000, negaraFilter: 'Amerika' },
+    { id: 'ph_br', nama: 'Rio Carnaval Studio', negaraId: 'br', negaraNama: 'Brasil', kota: 'Rio de Janeiro', bendera: '🇧🇷', luar: true, tiketPP: 33200000, biayaHari: 2000000, honorMin: 3800000, honorMax: 6600000, gajiBlnMin: 36000000, gajiBlnMax: 54000000, negaraFilter: 'Brasil' },
+    { id: 'ph_co', nama: 'Medellin Latina PH', negaraId: 'co', negaraNama: 'Kolombia', kota: 'Medellin', bendera: '🇨🇴', luar: true, tiketPP: 34800000, biayaHari: 1750000, honorMin: 3400000, honorMax: 6000000, gajiBlnMin: 32000000, gajiBlnMax: 48000000, negaraFilter: 'Kolombia' }
   ];
   var AKTOR_PH_LUAR = {
     id: ['Raka Pratama', 'Dimas Anggara', 'Bima Putra', 'Arif Wijaya', 'Reza Mahendra', 'Bayu Kusuma'],
@@ -7864,17 +7864,44 @@
   function tawarkanPhLuarIstri(S, pasId, phIdOpt) {
     var ps = (S.keluarga || []).filter(function (k) { return k.id === pasId && adalahPasangan(k); })[0];
     if (!ps || !isIstriPornstar(ps)) return 'Pasangan belum berkarier di studio dewasa.';
-    var luarList = PH_DUNIA_ISTRI.filter(function (x) { return x.luar && (!ps.phLuar || x.id !== ps.phLuar.phId); });
+    var nSkrg = S.hari || 0;
+    if (ps.tawaranPh) return { ok: true, tawaran: ps.tawaranPh, teks: (ps.tawaranPh.bendera || '🌏') + ' Masih ada tawaran kontrak di ' + ps.tawaranPh.phNama + ' yang menunggu keputusanmu!' };
+    var kontrakLnHabis = !!(ps.phLuar && nSkrg >= (ps.phLuar.sampaiHari || 0));
+    if (ps.phLuar && !kontrakLnHabis && phIdOpt !== '__perpanjang__') {
+      var sisaHr = Math.max(1, (ps.phLuar.sampaiHari || nSkrg) - nSkrg);
+      return '⏳ ' + ps.nama + ' masih terikat kontrak aktif di ' + ps.phLuar.phNama + ' (' + ps.phLuar.negaraNama + ', sisa ' + sisaHr + ' hari). Tunggu kontrak selesai sebelum kontrak PH lain!';
+    }
+    if (kontrakLnHabis || phIdOpt === '__perpanjang__') {
+      if (!ps.phLuar) return 'Tidak ada kontrak luar negeri yang sedang berakhir.';
+      var phCur = cariPhDunia(ps.phLuar.phId);
+      var durEx = 1 + Math.floor(Math.random() * 3);
+      var gajiLama = ps.phLuar.gajiBln || phCur.gajiBlnMin;
+      var naikRatio = 1.08 + Math.random() * 0.12;
+      var gajiEx = Math.min(Math.round(phCur.gajiBlnMax * 1.25), Math.round((gajiLama * naikRatio) / 500000) * 500000);
+      gajiEx = Math.max(gajiLama + 500000, gajiEx);
+      ps.tawaranPh = {
+        isPerpanjangan: true,
+        phId: phCur.id, phNama: phCur.nama, negaraId: phCur.negaraId, negaraNama: phCur.negaraNama,
+        kota: phCur.kota, bendera: phCur.bendera, durasiBln: durEx, durasiHari: durEx * 30,
+        gajiLama: gajiLama, gajiBln: gajiEx, tiketPP: phCur.tiketPP, biayaHari: phCur.biayaHari,
+        honorMin: phCur.honorMin, honorMax: phCur.honorMax
+      };
+      return { ok: true, tawaran: ps.tawaranPh, teks: phCur.bendera + ' Kontrak ' + ps.nama + ' di ' + phCur.nama + ' selesai! Studio menawari perpanjangan +' + durEx + ' bln (' + rp(gajiEx) + '/bln). Putuskan: perpanjang atau suruh pulang dulu!' };
+    }
+    var luarList = PH_DUNIA_ISTRI.filter(function (x) { return x.luar; });
     var ph = phIdOpt ? cariPhDunia(phIdOpt) : luarList[Math.floor(Math.random() * luarList.length)];
     if (!ph) return 'PH tujuan tidak ditemukan.';
     var durBln = 1 + Math.floor(Math.random() * 3); /* 1-3 bulan */
-    var gajiAda = (ps.kontrakKerja && ps.kontrakKerja.gajiBln) || (ps.kerja && ps.kerja.gaji) || 0;
+    var rankInfo = siapkanRankingPornstar(ps, S);
+    var bonusRank = rankInfo && rankInfo.rank <= 500 ? 1.2 : rankInfo && rankInfo.rank <= 2000 ? 1.1 : 1.0;
     var gajiBaru = ph.gajiBlnMin + Math.floor(Math.random() * Math.max(1, ((ph.gajiBlnMax - ph.gajiBlnMin) / 500000 + 1))) * 500000;
-    var gajiFinal = gajiAda > 0 ? Math.max(gajiAda, gajiBaru) : gajiBaru; /* Hormati gaji kontrak lama bila sudah tinggi */
+    var gajiFinal = Math.round((gajiBaru * bonusRank) / 500000) * 500000;
     ps.tawaranPh = {
+      isPerpanjangan: false,
       phId: ph.id, phNama: ph.nama, negaraId: ph.negaraId, negaraNama: ph.negaraNama,
       kota: ph.kota, bendera: ph.bendera, durasiBln: durBln, durasiHari: durBln * 30,
-      gajiBln: gajiFinal, tiketPP: ph.tiketPP, biayaHari: ph.biayaHari
+      gajiBln: gajiFinal, tiketPP: ph.tiketPP, biayaHari: ph.biayaHari,
+      honorMin: ph.honorMin, honorMax: ph.honorMax
     };
     return { ok: true, tawaran: ps.tawaranPh, teks: ph.bendera + ' ' + ph.nama + ' (' + ph.negaraNama + ') menawari ' + ps.nama + ' kontrak ' + durBln + ' bulan (Gaji ' + rp(gajiFinal) + '/bln, video tayang di ' + ph.negaraNama + '). Putuskan izinmu di menu Keluarga!' };
   }
@@ -7884,13 +7911,24 @@
     if (!ps || !ps.tawaranPh) return 'Tidak ada tawaran PH luar negeri saat ini.';
     var tw = ps.tawaranPh;
     ps.tawaranPh = null;
+    var nSkrg = S.hari || 0;
     if (!terima) {
+      ps._cooldownTawarPhSampai = nSkrg + 12;
+      if (tw.isPerpanjangan) {
+        ps.phLuar = null;
+        ps.phAktif = { id: 'ph_id', nama: 'Studio Nusantara Dewasa', negaraId: 'id', negaraNama: 'Indonesia', bendera: '🇮🇩' };
+        if (S.kunjunganIstriLn && S.kunjunganIstriLn.pasId === ps.id) S.kunjunganIstriLn = null;
+        if (ps.kontrakKerja) ps.kontrakKerja.gajiBln = Math.min(ps.kontrakKerja.gajiBln || 15000000, 15000000);
+        if (ps.kerja) ps.kerja.gaji = (ps.kontrakKerja && ps.kontrakKerja.gajiBln) || 12000000;
+        return { ok: true, teks: '🏠 Kamu menolak perpanjangan di ' + tw.phNama + '. ' + ps.nama + ' selesai kontrak dan terbang pulang dulu ke Indonesia!' };
+      }
       return { ok: true, teks: '🙅 Kamu menolak tawaran kontrak ' + tw.phNama + ' (' + tw.negaraNama + '). ' + ps.nama + ' tetap di studio saat ini.' };
     }
-    var nSkrg = S.hari || 0;
     ps.phLuar = {
       phId: tw.phId, phNama: tw.phNama, negaraId: tw.negaraId, negaraNama: tw.negaraNama,
-      kota: tw.kota, bendera: tw.bendera, mulaiHari: nSkrg, sampaiHari: nSkrg + tw.durasiHari,
+      kota: tw.kota, bendera: tw.bendera,
+      mulaiHari: tw.isPerpanjangan && ps.phLuar ? ps.phLuar.mulaiHari : nSkrg,
+      sampaiHari: nSkrg + tw.durasiHari,
       tiketPP: tw.tiketPP, biayaHari: tw.biayaHari, gajiBln: tw.gajiBln
     };
     ps.phAktif = { id: tw.phId, nama: tw.phNama, negaraId: tw.negaraId, negaraNama: tw.negaraNama, bendera: tw.bendera };
@@ -7901,7 +7939,7 @@
     if (ps.kerja) ps.kerja.gaji = tw.gajiBln;
     var nowMen = nSkrg * 1440 + Math.floor(S.menit || 0);
     ps._syutingBerikutMenit = nowMen + 180;
-    return { ok: true, teks: tw.bendera + ' Izin diberikan! ' + ps.nama + ' berangkat kontrak ' + tw.durasiBln + ' bln ke ' + tw.phNama + ' (' + tw.negaraNama + '). Filmnya tayang di ' + tw.negaraNama + ' & kamu bisa mengunjunginya kapan saja!' };
+    return { ok: true, teks: tw.bendera + (tw.isPerpanjangan ? ' Kontrak diperpanjang +' : ' Izin diberikan! ' + ps.nama + ' berangkat kontrak ') + tw.durasiBln + ' bln di ' + tw.phNama + ' (' + tw.negaraNama + ', gaji ' + rp(tw.gajiBln) + '/bln)!' };
   }
 
   function kunjungiIstriPhLuar(S, pasId, hariNginap) {
@@ -8008,23 +8046,36 @@
       var danaIstriTot = (keuI.dompet || 0) + (keuI.tabungan || 0);
       if (!Array.isArray(kl.koleksiBranded)) kl.koleksiBranded = [];
       var katalogHpIstri = [
-        { tahun: 2020, nama: 'iPhone 12 Pro Max', harga: 20500000 },
-        { tahun: 2021, nama: 'Samsung Galaxy S21 Ultra', harga: 18999000 },
-        { tahun: 2022, nama: 'iPhone 14 Pro Max', harga: 22999000 },
-        { tahun: 2023, nama: 'Samsung Galaxy S23 Ultra', harga: 19999000 },
-        { tahun: 2023, nama: 'iPhone 15 Pro Max', harga: 24500000 },
-        { tahun: 2024, nama: 'iPhone 16 Pro Max', harga: 25500000 },
-        { tahun: 2025, nama: 'Samsung Galaxy S25 Ultra', harga: 23500000 },
-        { tahun: 2025, nama: 'HUAWEI Mate XT Tri-Fold', harga: 52999000 }
-      ].filter(function (hp) { return hp.tahun <= tglB.y; });
-      if (katalogHpIstri.length && Math.random() < 0.14) {
-        var targetHp = katalogHpIstri[katalogHpIstri.length - 1];
-        if (katalogHpIstri.length >= 2 && Math.random() < 0.45) targetHp = katalogHpIstri[katalogHpIstri.length - 2];
+        { tahun: 2019, bln: 9, nama: 'iPhone 11 Pro Max', harga: 19999000 },
+        { tahun: 2020, bln: 3, nama: 'Samsung Galaxy S20 Ultra', harga: 18499000 },
+        { tahun: 2020, bln: 11, nama: 'iPhone 12 Pro Max', harga: 20500000 },
+        { tahun: 2021, bln: 2, nama: 'Samsung Galaxy S21 Ultra', harga: 18999000 },
+        { tahun: 2022, bln: 9, nama: 'iPhone 14 Pro Max', harga: 22999000 },
+        { tahun: 2023, bln: 2, nama: 'Samsung Galaxy S23 Ultra', harga: 19999000 },
+        { tahun: 2023, bln: 9, nama: 'iPhone 15 Pro Max', harga: 24500000 },
+        { tahun: 2024, bln: 9, nama: 'iPhone 16 Pro Max', harga: 25500000 },
+        { tahun: 2025, bln: 2, nama: 'Samsung Galaxy S25 Ultra', harga: 23500000 },
+        { tahun: 2025, bln: 4, nama: 'HUAWEI Mate XT Tri-Fold', harga: 52999000 }
+      ];
+      var blnKalAbs = tglB.y * 12 + (tglB.m || 1);
+      if (kl.hpPribadi && kl.hpPribadi.nama) {
+        var hpMeta = katalogHpIstri.filter(function (hp) { return hp.nama === kl.hpPribadi.nama; })[0];
+        if (hpMeta && blnKalAbs < (hpMeta.tahun * 12 + hpMeta.bln)) {
+          var hpRilisSkrg = katalogHpIstri.filter(function (hp) { return (hp.tahun * 12 + hp.bln) <= blnKalAbs; });
+          var hpCocok = hpRilisSkrg[hpRilisSkrg.length - 1] || katalogHpIstri[0];
+          kl.hpPribadi = { nama: hpCocok.nama, harga: hpCocok.harga, tahun: hpCocok.tahun, bln: hpCocok.bln, hari: kl.hpPribadi.hari || nBaru };
+        }
+      }
+      var hpTersedia = katalogHpIstri.filter(function (hp) { return (hp.tahun * 12 + hp.bln) <= blnKalAbs; });
+      if (hpTersedia.length && Math.random() < 0.14) {
+        var targetHp = hpTersedia[hpTersedia.length - 1];
+        if (hpTersedia.length >= 2 && Math.random() < 0.45) targetHp = hpTersedia[hpTersedia.length - 2];
         var sdhPunyaHpSama = kl.hpPribadi && kl.hpPribadi.nama === targetHp.nama;
-        var tahunHpLama = (kl.hpPribadi && kl.hpPribadi.tahun) || 0;
-        if (!sdhPunyaHpSama && tahunHpLama < targetHp.tahun && danaIstriTot >= targetHp.harga * 1.35) {
+        var blnHpLama = kl.hpPribadi ? ((kl.hpPribadi.tahun || 0) * 12 + (kl.hpPribadi.bln || (kl.hpPribadi.nama === 'iPhone 12 Pro Max' ? 11 : 1))) : 0;
+        var blnTargetHp = targetHp.tahun * 12 + targetHp.bln;
+        if (!sdhPunyaHpSama && blnHpLama < blnTargetHp && danaIstriTot >= targetHp.harga * 1.35) {
           if (pakaiUangIstri(kl, targetHp.harga, 'Beli HP flagship: ' + targetHp.nama, S)) {
-            kl.hpPribadi = { nama: targetHp.nama, harga: targetHp.harga, tahun: targetHp.tahun, hari: nBaru };
+            kl.hpPribadi = { nama: targetHp.nama, harga: targetHp.harga, tahun: targetHp.tahun, bln: targetHp.bln, hari: nBaru };
             kl.bahagia = Math.min(100, (kl.bahagia || 80) + 6);
             kabar.push('📱 ' + kl.nama + ' mengganti HP-nya menjadi ' + targetHp.nama + ' (' + rp(targetHp.harga) + ') pakai uangnya sendiri!');
             danaIstriTot -= targetHp.harga;
@@ -8086,13 +8137,18 @@
 
       /* 1b. Kontrak kerja istri, kontrak PH luar negeri, dan gaji bulanan masuk ke tabungan/dompet istri (juga bantu rumah tangga) */
       if (kl.phLuar && nBaru >= kl.phLuar.sampaiHari) {
-        var nmNegPlg = kl.phLuar.negaraNama;
-        kl.phLuar = null;
-        kl.phAktif = { id: 'ph_id', nama: 'Studio Nusantara Dewasa', negaraId: 'id', negaraNama: 'Indonesia', bendera: '🇮🇩' };
-        if (S.kunjunganIstriLn && S.kunjunganIstriLn.pasId === kl.id) S.kunjunganIstriLn = null;
-        kabar.push('🏠 Kontrak luar negeri ' + kl.nama + ' di ' + nmNegPlg + ' selesai! Dia sudah terbang pulang ke rumah.');
-      }
-      if (isIstriPornstar(kl) && !kl.tawaranPh && !kl.cutiHamil && Math.random() < (kl.phLuar ? 0.14 : 0.28)) {
+        if (kl.cutiHamil || nBaru >= (kl.phLuar.sampaiHari + 5)) {
+          var nmNegPlg = kl.phLuar.negaraNama;
+          kl.phLuar = null;
+          if (kl.tawaranPh && kl.tawaranPh.isPerpanjangan) kl.tawaranPh = null;
+          kl.phAktif = { id: 'ph_id', nama: 'Studio Nusantara Dewasa', negaraId: 'id', negaraNama: 'Indonesia', bendera: '🇮🇩' };
+          if (S.kunjunganIstriLn && S.kunjunganIstriLn.pasId === kl.id) S.kunjunganIstriLn = null;
+          kabar.push('🏠 Kontrak luar negeri ' + kl.nama + ' di ' + nmNegPlg + ' selesai! Dia sudah terbang pulang ke rumah.');
+        } else if (!kl.tawaranPh) {
+          var rExt = tawarkanPhLuarIstri(S, kl.id, '__perpanjang__');
+          if (rExt && rExt.ok && rExt.teks) kabar.push(rExt.teks);
+        }
+      } else if (isIstriPornstar(kl) && !kl.phLuar && !kl.tawaranPh && !kl.cutiHamil && nBaru >= (kl._cooldownTawarPhSampai || 0) && Math.random() < 0.08) {
         var rTw = tawarkanPhLuarIstri(S, kl.id);
         if (rTw && rTw.ok && rTw.teks) kabar.push(rTw.teks);
       }
@@ -8292,7 +8348,7 @@
     carikanPacarAdik: carikanPacarAdik, cekHbKeluargaSaatPulang: cekHbKeluargaSaatPulang,
     ajukanCerai: ajukanCerai, perbaikiHubunganCerai: perbaikiHubunganCerai, sewaPengacaraCerai: sewaPengacaraCerai, rujukPasangan: rujukPasangan, selesaikanCeraiResmi: selesaikanCeraiResmi, cekCeraiHarian: cekCeraiHarian, kotaKeluarga: kotaKeluarga, opsiTiketAntarKota: opsiTiketAntarKota, bisaKetemuKeluarga: bisaKetemuKeluarga, aturLdrPasangan: aturLdrPasangan, cekLdrHarian: cekLdrHarian, tuduhPasanganSelingkuh: tuduhPasanganSelingkuh,
     infoKehamilan: infoKehamilan, ALASAN_IZIN_PEMAIN: ALASAN_IZIN_PEMAIN, cekIzinSesiAktif: cekIzinSesiAktif, pakaiIzinSesi: pakaiIzinSesi, bukaPertanyaanIzinHb: bukaPertanyaanIzinHb, putuskanIzinHb: putuskanIzinHb, mintaIzinHbGrup: mintaIzinHbGrup, KARIR_USUL_ISTRI: KARIR_USUL_ISTRI, ajukanUsulKerjaIstri: ajukanUsulKerjaIstri, responUsulKerjaIstri: responUsulKerjaIstri, putusKontrakKerjaIstri: putusKontrakKerjaIstri, responGodaanSerumah: responGodaanSerumah, TUJUAN_JALAN_ISTRI: TUJUAN_JALAN_ISTRI, jalanBarengIstri: jalanBarengIstri,
-    PH_DUNIA_ISTRI: PH_DUNIA_ISTRI, isIstriPornstar: isIstriPornstar, siapkanKeuanganIstri: siapkanKeuanganIstri, suamiPornstarCitra: suamiPornstarCitra, siapkanRankingPornstar: siapkanRankingPornstar, siapkanKatalogVideoIstri: siapkanKatalogVideoIstri, formatMenitDurasi: formatMenitDurasi, hitungJadwalSyutingRealistis: hitungJadwalSyutingRealistis, catatSyutingPornstarIstri: catatSyutingPornstarIstri, mulaiSaksikanSyutingStudio: mulaiSaksikanSyutingStudio, gelarJamTerbang: gelarJamTerbang, formatJamTerbang: formatJamTerbang, formatHmsDetik: formatHmsDetik, hitungPenetrasiSesi: hitungPenetrasiSesi, siapkanJamTerbangPornstar: siapkanJamTerbangPornstar, siapkanJamTerbangPemain: siapkanJamTerbangPemain, catatLivePenetrasiPemain: catatLivePenetrasiPemain, responPamitSyutingIstri: responPamitSyutingIstri, lanjutKarirPornstarPascaLahir: lanjutKarirPornstarPascaLahir, tawarkanPhLuarIstri: tawarkanPhLuarIstri, responTawaranPhIstri: responTawaranPhIstri, kunjungiIstriPhLuar: kunjungiIstriPhLuar, pulangDariPhLuar: pulangDariPhLuar,
+    PH_DUNIA_ISTRI: PH_DUNIA_ISTRI, cariPhDunia: cariPhDunia, isIstriPornstar: isIstriPornstar, siapkanKeuanganIstri: siapkanKeuanganIstri, suamiPornstarCitra: suamiPornstarCitra, siapkanRankingPornstar: siapkanRankingPornstar, siapkanKatalogVideoIstri: siapkanKatalogVideoIstri, formatMenitDurasi: formatMenitDurasi, hitungJadwalSyutingRealistis: hitungJadwalSyutingRealistis, catatSyutingPornstarIstri: catatSyutingPornstarIstri, mulaiSaksikanSyutingStudio: mulaiSaksikanSyutingStudio, gelarJamTerbang: gelarJamTerbang, formatJamTerbang: formatJamTerbang, formatHmsDetik: formatHmsDetik, hitungPenetrasiSesi: hitungPenetrasiSesi, siapkanJamTerbangPornstar: siapkanJamTerbangPornstar, siapkanJamTerbangPemain: siapkanJamTerbangPemain, catatLivePenetrasiPemain: catatLivePenetrasiPemain, responPamitSyutingIstri: responPamitSyutingIstri, lanjutKarirPornstarPascaLahir: lanjutKarirPornstarPascaLahir, tawarkanPhLuarIstri: tawarkanPhLuarIstri, responTawaranPhIstri: responTawaranPhIstri, kunjungiIstriPhLuar: kunjungiIstriPhLuar, pulangDariPhLuar: pulangDariPhLuar,
     kunjungiAnakTerpisah: kunjungiAnakTerpisah, bayarNafkahAnak: bayarNafkahAnak, jalankanHukumanPenjara: jalankanHukumanPenjara,
     bayarNafkah: bayarNafkah, sisaHariNafkah: sisaHariNafkah, bayarCicilanHadiah: bayarCicilanHadiah, bayarKebutuhanKeluarga: bayarKebutuhanKeluarga, JALAN_KELUARGA: JALAN_KELUARGA, jalanKeluarga: jalanKeluarga, KATALOG_HADIAH: KATALOG_HADIAH, belikanHadiah: belikanHadiah, pinjamPasangan: pinjamPasangan, bayarUtangPasangan: bayarUtangPasangan, mintaBantuanPasangan: mintaBantuanPasangan, aturAktivitasKeluarga: aturAktivitasKeluarga, PENGINAPAN_LUAR: PENGINAPAN_LUAR, menginapLuar: menginapLuar, PAKET_BO_HOTEL: PAKET_BO_HOTEL, bookingHotelBo: bookingHotelBo,
     tambahKeluarga: tambahKeluarga, ubahTtlKeluarga: ubahTtlKeluarga, aturJajan: aturJajan, ENERGI: ENERGI, minumEnergi: minumEnergi, meTime: meTime, HIBURAN: HIBURAN, hiburanJalan: hiburanJalan, PAKET_NIKAH: PAKET_NIKAH, ajukanMaharNikah: ajukanMaharNikah, nikahiTeman: nikahiTeman, DAFTAR_AKSI_PENGANTIN: DAFTAR_AKSI_PENGANTIN, aksiPekanPengantin: aksiPekanPengantin, PAKET_DEKOR_ULTAH: PAKET_DEKOR_ULTAH, rayakanUltahSendiri: rayakanUltahSendiri, KATALOG_KEBUTUHAN_RUMAH: KATALOG_KEBUTUHAN_RUMAH, siapkanKebutuhanRumah: siapkanKebutuhanRumah, beliKebutuhanRumah: beliKebutuhanRumah, cuciBajuSendiri: cuciBajuSendiri, laundryKiloan: laundryKiloan, punyaJasHujan: punyaJasHujan, beliJasHujan: beliJasHujan, siapkanEtoll: siapkanEtoll, topupEtoll: topupEtoll, pakaiEtoll: pakaiEtoll, siapkanKasbonPinjol: siapkanKasbonPinjol, siapkanRentalPs: siapkanRentalPs, ambilKasbonWarung: ambilKasbonWarung, bayarKasbonWarung: bayarKasbonWarung, ambilPinjol: ambilPinjol, bayarPinjol: bayarPinjol, pastikanDosisSakit: pastikanDosisSakit, faktorPromo: faktorPromo, ubahNamaKeluarga: ubahNamaKeluarga, ubahStatusKeluarga: ubahStatusKeluarga, ceraiPasangan: ceraiPasangan,

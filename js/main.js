@@ -11085,9 +11085,9 @@
   }
   function tombolHiburanRingkas() {
     if (S.hiburan) {
-      return '<button type="button" class="chip-tombol pilih aktif-on" data-ojek="hiburan:stop">✓ Browsing ✕</button>';
+      return '<button type="button" class="chip-tombol pilih aktif-on" data-ojek="hiburan:stop">⚡ 2× Browsing ✕</button>';
     }
-    return '<button type="button" class="chip-tombol" data-ojek="hiburan:acak">🌐 Browsing</button>';
+    return '<button type="button" class="chip-tombol" data-ojek="hiburan:acak">🌐 Browser (2×)</button>';
   }
   function bukaHiburan() {
     bukaLembar('hiburan', kepala('🎬 Hiburan Saat Menunggu', 'Percepat waktu tunggu order / penumpang tanpa menutupi layar') +
@@ -11738,8 +11738,17 @@
           (T.di === S.kota ? '<button type="button" class="chip-tombol" data-trv="selesai">Selesai</button>' : '<button type="button" class="chip-tombol" data-trv="selesaiPaksa">Pulang</button>') + tMini + '</div></div>';
       }
     } else if (f.mode === 'kapal') {
-      html = '<div class="ojek-kartu travel kecil"><b>⛴️ ' + esc(RUTE.nama(f.dari)) + ' → ' + esc(RUTE.nama(f.ke)) + ' · <span id="trv-kmh"></span></b><small id="trv-info"></small><div class="meteran"><i id="trv-maju"></i></div>' +
-        '<div class="ojek-tombol">' + tombolHiburanRingkas() + tMini + '</div></div>';
+      if (travelMini) {
+        html = '<div class="ojek-kartu travel kecil trv-mini trv-kapal"><b>⛴️ ' + esc(RUTE.nama(f.dari)) + ' → ' + esc(RUTE.nama(f.ke)) + ' · <span id="trv-kmh"></span></b><div class="ojek-tombol">' + tombolHiburanRingkas() + tMini + '</div><div class="meteran"><i id="trv-maju"></i></div></div>';
+      } else {
+        html = '<div class="ojek-kartu travel kecil trv-kapal">' +
+          '<div class="trv-kapal-top">' +
+            '<div class="trv-kapal-teks"><b>⛴️ ' + esc(RUTE.nama(f.dari)) + ' → ' + esc(RUTE.nama(f.ke)) + ' · <span id="trv-kmh"></span></b><small id="trv-info"></small></div>' +
+            '<div class="ojek-tombol">' + tombolHiburanRingkas() + tMini + '</div>' +
+          '</div>' +
+          '<div class="meteran"><i id="trv-maju"></i></div>' +
+        '</div>';
+      }
     } else {
       var gr = '';
       _trvCache = { lok: '', info: '', kmh: '', w: '', peta: '' };
@@ -12653,7 +12662,8 @@
       var infoRank = rkInfo ? ('<br>🏆 <b>Ranking Dunia Pornstar:</b> <span style="color:#c2410c;font-weight:900">#' + (rkInfo.rank || 7500).toLocaleString('id-ID') + ' / 10.000</span> (' + esc(rkInfo.tier) + ') · ✨ Pesona <b>' + rkInfo.cantik + '/100</b>') : '';
       var infoJtK = jtIstri ? ('<br>⏱️ <b>Jam Terbang HB:</b> <b style="color:' + esc(jtIstri.info.warna) + '">' + esc(jtIstri.teks) + '</b> · ' + jtIstri.info.ikon + ' <b>' + esc(jtIstri.info.gelar) + '</b> <small style="color:var(--tinta-pudar)">(Penetrasi aktif saja)</small>') : '';
       var infoPamit = kl.pamitSyuting ? ('<br><button type="button" class="chip-tombol pilih" style="margin-top:4px" data-aksi="bukaPamitSyutingModal:' + kl.id + '">🎬 Ada Izin Syuting Menunggu (' + kl.pamitSyuting.jmlOrg + ' org)</button>') : '';
-      var infoTaw = kl.tawaranPh ? ('<br><button type="button" class="chip-tombol pilih" style="margin-top:4px" data-aksi="bukaTawaranPhModal:' + kl.id + '">' + esc(kl.tawaranPh.bendera || '🌏') + ' Ada Tawaran PH ' + esc(kl.tawaranPh.negaraNama) + '!</button>') : '';
+      var infoTaw = kl.tawaranPh ? ('<br><button type="button" class="chip-tombol pilih" style="margin-top:4px" data-aksi="bukaTawaranPhModal:' + kl.id + '">' + esc(kl.tawaranPh.bendera || '🌏') + (kl.tawaranPh.isPerpanjangan ? ' Ada Tawaran Perpanjangan PH ' : ' Ada Tawaran PH ') + esc(kl.tawaranPh.negaraNama) + '!</button>') : '';
+      var phLnSelesai = !!(kl.phLuar && (S.hari || 0) >= (kl.phLuar.sampaiHari || 0));
       hKontrak = '<div class="kartu-pesanan" style="margin:6px 0;padding:7px 9px;background:#fdf2f8;border:1px solid #fbcfe8">' +
         '<b>📝 ' + (kl.kontrakKerja ? ('Kontrak Aktif: ' + esc(kl.kontrakKerja.nama)) : 'Karier Aktris') + '</b>' +
         (kl.kontrakKerja ? ('<br><small>Gaji: <b>' + rupiahPendek(kl.kontrakKerja.gajiBln) + '/bln</b> · Sisa: <b>' + ssKtr + ' hr</b> · Denda putus: <b>' + rupiahPendek(kl.kontrakKerja.dendaPutus) + '</b></small>') : '') +
@@ -12663,7 +12673,7 @@
           (isPs && !kl.cutiHamil && (sedangKunjungIni || !kl.phLuar) ? '<button type="button" class="chip-tombol pilih" style="background:#be185d;color:#fff;border-color:#9d174d" data-aksi="ikutStudioIstri:' + kl.id + '">🎬 Ikut ke Studio Syuting</button>' : '') +
           (kl.phLuar && !sedangKunjungIni ? '<button type="button" class="chip-tombol" data-aksi="pilihKunjunganPh:' + kl.id + '">✈️ Kunjungi ke ' + esc(kl.phLuar.negaraNama) + '</button>' : '') +
           (sedangKunjungIni ? '<button type="button" class="chip-tombol" data-aksi="pulangDariPhLuar:1">🛫 Pulang ke Indonesia</button>' : '') +
-          (isPs && !kl.cutiHamil ? '<button type="button" class="chip-tombol" data-aksi="tawarPhLuarIstri:' + kl.id + '">🌍 Cek Tawaran PH Dunia</button>' : '') +
+          (isPs && !kl.cutiHamil && (!kl.phLuar || phLnSelesai) ? '<button type="button" class="chip-tombol" data-aksi="tawarPhLuarIstri:' + kl.id + '">' + (phLnSelesai ? '📝 Putuskan Perpanjangan PH' : '🌍 Cek Tawaran PH Dunia') + '</button>' : '') +
           (kl.cutiHamil && !kl.hamil ? '<button type="button" class="chip-tombol" data-aksi="lanjutKarirPornstar:' + kl.id + '">🎬 Aktifkan Lagi Karier Pornstar</button>' : '') +
           (kl.kontrakKerja ? '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="putusKontrakIstri:' + kl.id + '">⚖️ Putus Kontrak</button>' : '') +
         '</div>' +
@@ -12807,20 +12817,26 @@
     if (!ps || !ps.tawaranPh) return toast('Tidak ada tawaran PH luar negeri aktif.');
     var t = ps.tawaranPh;
     t._sudahPopup = true;
-    var biayaMin = (t.tiketPP || 0) + (t.biayaHari || 0) * 3;
-    var html = kepala(esc(t.bendera || '🌏') + ' Tawaran Kontrak PH Luar Negeri', esc(t.negaraNama || '')) +
+    var phRef = (DIRI && DIRI.cariPhDunia) ? DIRI.cariPhDunia(t.phId) : null;
+    var tiketPP = (phRef && phRef.tiketPP) || t.tiketPP || 0;
+    var biayaHr = (phRef && phRef.biayaHari) || t.biayaHari || 0;
+    var biayaMin = tiketPP + biayaHr * 3;
+    var honorRange = (t.honorMin || (phRef && phRef.honorMin)) ? (rupiahPendek(t.honorMin || phRef.honorMin) + ' – ' + rupiahPendek(t.honorMax || phRef.honorMax)) : '-';
+    var isExt = !!t.isPerpanjangan;
+    var html = kepala(esc(t.bendera || '🌏') + (isExt ? ' Tawaran Perpanjangan Kontrak PH' : ' Tawaran Kontrak PH Luar Negeri'), esc(t.negaraNama || '')) +
       '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:11px 12px;margin-bottom:10px;font-size:13px">' +
-        '<b>' + esc(ps.nama || 'Istri') + '</b> mendapat kontrak resmi dari studio luar negeri:<br>' +
+        '<b>' + esc(ps.nama || 'Istri') + '</b> ' + (isExt ? 'telah menyelesaikan masa kontraknya &amp; ditawari <b>perpanjangan kontrak</b>:' : 'mendapat kontrak resmi dari studio luar negeri:') + '<br>' +
         '<div style="margin-top:6px;line-height:1.6">' +
           '🏢 Studio: <b>' + esc(t.phNama) + '</b> (' + esc(t.kota) + ', ' + esc(t.negaraNama) + ')<br>' +
-          '📅 Durasi kontrak: <b>' + (t.durasiBln || 2) + ' bulan</b> (' + esc(ps.nama) + ' tinggal di ' + esc(t.negaraNama) + ' &amp; video tayang di sana)<br>' +
-          '💰 Gaji kontrak: <b>' + rupiah(t.gajiBln || 0) + '/bln</b><br>' +
-          '✈️ Biaya kunjungan 3 hari: sekitar <b>' + rupiah(biayaMin) + '</b> (kamu langsung masuk kamar apartemennya di ' + esc(t.kota) + ')' +
+          '📅 Durasi ' + (isExt ? 'perpanjangan' : 'kontrak') + ': <b>' + (t.durasiBln || 2) + ' bulan</b> (' + esc(ps.nama) + ' tinggal di ' + esc(t.negaraNama) + ' &amp; video tayang di sana)<br>' +
+          '💰 Gaji kontrak: <b>' + (isExt && t.gajiLama ? (rupiah(t.gajiLama) + ' → ') : '') + rupiah(t.gajiBln || 0) + '/bln</b><br>' +
+          '🎬 Honor per syuting: <b>' + honorRange + '</b><br>' +
+          '✈️ Biaya kunjungan 3 hari: <b>' + rupiah(biayaMin) + '</b> (Tiket PP ' + rupiahPendek(tiketPP) + ' + Hotel ' + rupiahPendek(biayaHr) + '/hr)' +
         '</div>' +
       '</div>' +
       '<div class="daftar-tombol">' +
-        '<button type="button" class="tombol tombol-utama" data-aksi="responTawaranPh:' + esc(ps.id) + '|1">✅ Izinkan &amp; Berangkat ke ' + esc(t.negaraNama) + '</button>' +
-        '<button type="button" class="tombol tombol-sekunder" data-aksi="responTawaranPh:' + esc(ps.id) + '|0">❌ Tolak Tawaran (Tetap di Rumah)</button>' +
+        '<button type="button" class="tombol tombol-utama" data-aksi="responTawaranPh:' + esc(ps.id) + '|1">' + (isExt ? ('✅ Izinkan Perpanjang (+' + (t.durasiBln || 2) + ' bln di ' + esc(t.negaraNama) + ')') : ('✅ Izinkan &amp; Berangkat ke ' + esc(t.negaraNama))) + '</button>' +
+        '<button type="button" class="tombol tombol-sekunder" data-aksi="responTawaranPh:' + esc(ps.id) + '|0">' + (isExt ? '🏠 Tolak Perpanjangan &amp; Pulang Dulu' : '❌ Tolak Tawaran (Tetap di Rumah)') + '</button>' +
       '</div>';
     bukaLembar('tawaranPhLuar', html);
   }
@@ -12829,11 +12845,14 @@
     var kl = (S.keluarga || []).filter(function (k) { return k.id === pasId; })[0];
     if (!kl || !kl.phLuar) return toast('Istri sedang tidak dikontrak PH luar negeri.');
     var ph = kl.phLuar;
+    var phRef = (DIRI && DIRI.cariPhDunia) ? DIRI.cariPhDunia(ph.phId) : null;
+    var tiketPP = (phRef && phRef.tiketPP) || ph.tiketPP || 10000000;
+    var biayaHr = (phRef && phRef.biayaHari) || ph.biayaHari || 1500000;
     var opsiHari = [1, 3, 5, 7];
     var baris = opsiHari.map(function (hr) {
-      var tot = (ph.tiketPP || 10000000) + (ph.biayaHari || 1500000) * hr;
+      var tot = tiketPP + biayaHr * hr;
       return '<button type="button" class="kartu-item" data-aksi="terbangKeIstriPh:' + esc(kl.id) + '|' + hr + '">' +
-        '<div><b>✈️ Nginap ' + hr + ' Hari di ' + esc(ph.kota) + '</b><div style="font-size:11px;color:var(--tinta-pudar)">Tiket PP ' + rupiahPendek(ph.tiketPP || 0) + ' + Hotel ' + rupiahPendek((ph.biayaHari || 0) * hr) + '</div></div>' +
+        '<div><b>✈️ Nginap ' + hr + ' Hari di ' + esc(ph.kota) + '</b><div style="font-size:11px;color:var(--tinta-pudar)">Tiket PP ' + rupiahPendek(tiketPP) + ' + Hotel ' + rupiahPendek(biayaHr * hr) + '</div></div>' +
         '<span class="tag">' + rupiahPendek(tot) + '</span>' +
       '</button>';
     }).join('');
@@ -15040,11 +15059,11 @@
       /* P433: 1× = 1 jam game per 50 detik. Bermotor, aktivitas ojek (termasuk isi BBM) & travel tetap 1×.
          Animasi aktivitas (mandi, makan, HB 45 menit / 2 jam, kerja, dll) dan saat buka browser HP berjalan 2×. */
       var AKT_1X = { motor: 1, ojek: 1, gojek_pelabuhan: 1, antar_pelabuhan: 1, spbu: 1, keluarga_jalan: 1, pesawat: 1 };
-      var sedangBermotor = !!(S.transit || (narik && (S.ojek.trip || S.ojek.balik)) || (trv && S.travel.status !== 'tunggu'));
+      var sedangBermotor = !!(S.transit || (narik && (S.ojek.trip || S.ojek.balik)) || (trv && S.travel.status !== 'tunggu' && !trvKapal));
       var mult2x = 1;
       if (S.hbRun || S.kerjaRun) mult2x = (S.hbRun && S.hbRun.studioSaksi && S.hbRun.studioFast) ? 6 : 2;
       else if (S.aktAnim) mult2x = AKT_1X[S.aktAnim.jenis] ? 1 : 2;
-      else if (trv && S.travel.status !== 'tunggu') mult2x = 2;
+      else if (trv && S.travel.status !== 'tunggu') mult2x = (trvKapal && S.hiburan) ? 4 : 2;
       else if (S.hiburan && !sedangBermotor) mult2x = 2;
       if (mult2x === 1 && narik && (S.ojek.trip || S.ojek.balik)) mult2x = CEPAT_NARIK; /* P496: saat mengantar order (ojol), waktu berjalan 1,5× */
       dMenit = dt / 1000 * MENIT_PER_DETIK * S.kec * multTetap * mult2x; void multTr; void trvTunggu;
