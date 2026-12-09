@@ -909,17 +909,17 @@
   }
   function perbaruiAksi() {
     var b = $('b-aksi'), diKos = S.diri.posisi === 'kos', ojek = S.ojek.online, trv = !!(S.travel && S.travel.aktif), tr = !!(S.transit || S.hbRun || S.kerjaRun || S.aktAnim);
-    var sedangJalanOrder = !!(tr || (ojek && (S.ojek.tawaran || S.ojek.trip)) || (trv && S.travel.status !== 'tunggu'));
-    if (sedangJalanOrder) aksiCepatBuka = false;
+    var blokirAksi = !!(S.hbRun || S.kerjaRun || S.aktAnim);
+    if (blokirAksi) aksiCepatBuka = false;
     var kapalJalan = !!(S && S.kapalExpress && (S.kapalExpress.trip || S.kapalExpress.standby));
     $('travel-panel').hidden = !(trv || kapalJalan); if (trv) panelTravel(true); else if (kapalJalan) panelKapal(true);
     if ($('kedai-aksi')) $('kedai-aksi').hidden = true;
     if ($('b-home')) $('b-home').classList.toggle('aktif-home', diKos);
     if ($('b-aksi-cepat')) {
-      $('b-aksi-cepat').disabled = sedangJalanOrder;
-      $('b-aksi-cepat').classList.toggle('aktif-aksi', aksiCepatBuka && !sedangJalanOrder);
+      $('b-aksi-cepat').disabled = blokirAksi;
+      $('b-aksi-cepat').classList.toggle('aktif-aksi', aksiCepatBuka && !blokirAksi);
     }
-    var tampilLaciAksi = aksiCepatBuka && !sedangJalanOrder;
+    var tampilLaciAksi = aksiCepatBuka && !blokirAksi;
     $('kos-aksi').hidden = !tampilLaciAksi;
     if (tampilLaciAksi) isiKosAksi();
     var ojekTampil = (ojek || !!(S.diri && S.diri.diTempat && S.diri.posisi !== 'kos')) && !S.transit && !trv; /* P512: saat mode travel aktif panel ojol disembunyikan (jangan tumpang tindih) */ /* P415: saat perjalanan (mis. ke warkop) panel ojol disembunyikan agar tidak tembus di balik panel perjalanan */
@@ -8436,7 +8436,8 @@
         tutupLembar(); if (app.nama === 'angkutan') bukaHP('angkutan'); perbaruiHUD(true); toast((tl && tl.teks) || 'Order ditolak.', 2200); return;
       }
       if (mpCmd === 'ambil') {
-        if (sedangAnimasi()) { toast('Selesaikan perjalanan atau aktivitas saat ini dulu.', 2000); return; }
+        var sedangPulangKsg = !!(S.transit && S.transit.ke === 'angkutan_mitra' && S.transit.angkutan && S.transit.angkutan.pulangKosong);
+        if (sedangAnimasi() && !sedangPulangKsg) { toast('Selesaikan perjalanan atau aktivitas saat ini dulu.', 2000); return; }
         var mo = AN.mulaiOrder(S, mpA, mpB);
         if (!mo || !mo.ok) return toast(typeof mo === 'string' ? mo : 'Gagal memulai order.', 2600);
         tutupLembar(); if (R) tutupRacik(); S.diri.posisi = 'kedai';
@@ -13442,9 +13443,10 @@
     var bisaNarikKos = MOTOR.siapPakai(S) && N.ojol.platform.some(function (p) { return OJEK.aktif(S, p.id); });
     var bisaCarKos = MOBIL.siapPakai(S) && !MOBIL.pikap(S);
     var tombol = [], lain = [];
-    if (!diKos) {
-      var sedangTunggu = (ojek && !S.ojek.trip && !S.ojek.tawaran) || (trv && S.travel.status === 'tunggu');
-      if (!ojek && !trv) {
+    if (!diKos || S.transit || (ojek && (S.ojek.trip || S.ojek.balik)) || (trv && S.travel.status !== 'tunggu')) {
+      var diJalanSekarang = !!(S.transit || (ojek && (S.ojek.trip || S.ojek.balik)) || (trv && S.travel.status !== 'tunggu'));
+      var sedangTunggu = !diJalanSekarang && ((ojek && !S.ojek.trip && !S.ojek.tawaran) || (trv && S.travel.status === 'tunggu'));
+      if (!diJalanSekarang && !ojek && !trv) {
         if (bisaNarikKos) tombol.push(['narik:1', '🛵 Narik Ojol']);
         if (bisaCarKos) {
           tombol.push(['gocar:auto', '🚗 GoCar/GrabCar']);
@@ -13452,9 +13454,19 @@
         }
         tombol.push(['pulang:1', '🏠 Pulang']);
       }
-      tombol.push(['app:makan', '🍽️ Makan'], ['lemari:1', '👗 Lemari'], ['bensinHud:1', '⛽ Isi BBM']);
-      if (DIRI.totalBatangRokok && DIRI.totalBatangRokok(S) > 0) tombol.push(['merokok:1', '🚬 Rokok (' + DIRI.totalBatangRokok(S) + ')']);
-      tombol.push(['wargaSekitar:1', '👥 Orang Sekitar'], ['app:hobi', '🎯 Hobi'], ['tempatMakan:1', '🍽️ Makan & Minum']);
+      tombol.push(['bensinHud:1', '⛽ Isi BBM']);
+      if (diJalanSekarang) {
+        tombol.push(['makan:1', '🍽️ Makan/Minum']);
+        if (DIRI.totalBatangRokok && DIRI.totalBatangRokok(S) > 0) tombol.push(['merokok:1', '🚬 Rokok (' + DIRI.totalBatangRokok(S) + ')']);
+        tombol.push(['bukaP3k:1', '💊 P3K'], ['topupEtoll:1', '💳 e-Toll']);
+        if (S.transit && S.transit.ke === 'angkutan_mitra' && S.transit.angkutan && S.transit.angkutan.pulangKosong) {
+          tombol.push(['app:angkutan', '🚚 Ambil Order Balikan']);
+        }
+      } else {
+        tombol.push(['app:makan', '🍽️ Makan'], ['lemari:1', '👗 Lemari']);
+        if (DIRI.totalBatangRokok && DIRI.totalBatangRokok(S) > 0) tombol.push(['merokok:1', '🚬 Rokok (' + DIRI.totalBatangRokok(S) + ')']);
+        tombol.push(['wargaSekitar:1', '👥 Orang Sekitar'], ['app:hobi', '🎯 Hobi'], ['tempatMakan:1', '🍽️ Makan & Minum']);
+      }
       if (sedangTunggu) {
         tombol.push(['hiburan:youtube', S.hiburan ? '✓ Browsing aktif' : '🌐 Browsing']);
       }
@@ -14628,7 +14640,8 @@
         '<div class="saldo-besar" style="background:linear-gradient(135deg,#047857,#10b981)"><small>⚡ SPKLU & Daya Baterai · ' + pctEvM + '%</small><b>' + Math.round(m.baterai || 0) + ' / ' + (m.jarakPenuh || 60) + ' km</b>' + persenBar(pctEvM) + '</div>' +
         '<p class="catatan">Motor listrik dicas otomatis tiap malam di tempat tinggal, hemat tanpa bensin dan bebas ngelitik.</p>');
     }
-    if (!(S.diri && S.diri.diTempat && S.diri.diTempat.id === 'spbu') && !(mobil && m.bbm === 'listrik')) return bukaPilihBbm(pesan, salah); /* P427: harus ke SPBU dulu */
+    var sedangDiJalanBbm = !!(S.transit || (S.ojek && (S.ojek.trip || S.ojek.balik)) || (S.travel && S.travel.status !== 'tunggu'));
+    if (!sedangDiJalanBbm && !(S.diri && S.diri.diTempat && S.diri.diTempat.id === 'spbu') && !(mobil && m.bbm === 'listrik')) return bukaPilihBbm(pesan, salah); /* P427: harus ke SPBU dulu saat diam */
     var spbuInf = (MOTOR && MOTOR.infoSpbuNegara) ? MOTOR.infoSpbuNegara(S) : { asing: false, spbu: 'SPBU Pertamina', ev: 'SPKLU PLN Fast Charging', mata: 'IDR', simbol: 'Rp', label: N.bbm.nama, ket: { pertalite: 'RON 90 · Subsidi', pertamax: 'RON 92 · Bersih', turbo: 'RON 98 · Performa', solar: 'CN 48 · Subsidi', dexlite: 'CN 51 · Premium', dex: 'CN 53 · Performa', listrik: 'SPKLU Fast DC' } };
     var tangki = m.tangki || 40, isiL = mobil ? (Math.max(0, Math.min(1, Number(m.isi) || 0)) * tangki) : (Number(m.isi) || 0), kosong = Math.max(0, Math.round((tangki - isiL) * 10) / 10);
     var pctTangki = Math.max(0, Math.min(100, Math.round(isiL / tangki * 100)));
@@ -14839,6 +14852,9 @@
       if (S.diri.diTempat && S.diri.diTempat.id === 'spbu') {
         S.diri.diTempat.selesai = true; /* P427: online → otomatis balik ke pangkalan */
         if (mobil) S.diri.diTempat.kend = 'mobil';
+      }
+      if (S.transit || (S.ojek && (S.ojek.trip || S.ojek.balik)) || (S.travel && S.travel.status !== 'tunggu')) {
+        tutupLembar(); S.menit = (S.menit || 0) + 8; toast(pesanB, 3400); return;
       }
       return mulaiAktAnim({
         jenis: 'spbu', mobil: mobil, ev: r.jenis === 'listrik', liter: r.liter,

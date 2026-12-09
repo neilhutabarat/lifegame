@@ -465,7 +465,9 @@
   function cekNotifOrder(S) {
     var st = state(S);
     if (!S || !S.mobil || !MOBIL().pikap(S)) return null;
-    if (st.aktif || st.fase || (S.transit && S.transit.ke === 'angkutan_mitra')) return st.notif;
+    var sedangPulangKosong = !!(S.transit && S.transit.ke === 'angkutan_mitra' && S.transit.angkutan && S.transit.angkutan.pulangKosong);
+    if (st.aktif && !sedangPulangKosong) return st.notif;
+    if (st.fase || (S.transit && !sedangPulangKosong)) return st.notif;
     if (st.notif && st.notif.hari === S.hari && !st.notif.ditolak) return st.notif;
     var m = mnt(S);
     if (m < 390 || m > 1260) return null; /* 06.30 - 21.00 */
@@ -605,6 +607,15 @@
   function mulaiOrder(S, oid, sumber) {
     var er = cekSiapJalan(S); if (er) return er;
     var st = state(S);
+    var sedangPulangKosong = !!(S.transit && S.transit.ke === 'angkutan_mitra' && S.transit.angkutan && S.transit.angkutan.pulangKosong);
+    if (sedangPulangKosong) {
+      var Tpk = S.transit, uPk = Tpk.total > 0 ? Math.max(0, Math.min(1, 1 - (Tpk.sisa || 0) / Tpk.total)) : 0;
+      if (Tpk.bbmSisa > 0 && Tpk.bbmTarget === 'mobil' && S.mobil) {
+        S.mobil.isi = Math.max(0, S.mobil.isi - Tpk.bbmSisa);
+      }
+      if (uPk >= 0.6 && S.kota) st.posisiKota = S.kota;
+      S.transit = null; st.aktif = null; st.fase = null;
+    }
     if (st.aktif || st.fase) return 'Selesaikan order angkutan yang sedang berjalan dulu.';
     var f = cariOrderSumber(S, oid, sumber);
     if (!f) return 'Order sudah tidak tersedia.';
