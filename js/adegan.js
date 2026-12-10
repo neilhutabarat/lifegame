@@ -8046,6 +8046,11 @@
       cx.fillStyle = sheen; cx.fillRect(0, jt, W, 58);
     }
 
+    /* P525: kabut jarak jauh di garis cakrawala — objek di kejauhan lebih pudar & menyatu dengan langit */
+    var fgH = hor + 6, fgG = cx.createLinearGradient(0, fgH - 84, 0, fgH + 4);
+    var fgRgb = gp > 0.4 ? '30,41,59' : '226,240,252', fgA = 0.30 + Math.min(0.12, lvlHujan * 0.04);
+    fgG.addColorStop(0, 'rgba(' + fgRgb + ',0)'); fgG.addColorStop(1, 'rgba(' + fgRgb + ',' + fgA.toFixed(3) + ')');
+    cx.fillStyle = fgG; cx.fillRect(0, fgH - 84, W, 88);
     /* 5. Ruko Modern Neon + Hutan Tropis Kalimantan + Tiang Lampu Jalan / Tol */
     if (bioCur.kota > 0.02) {
       var profHD = profilKotaVisual(s);
