@@ -754,7 +754,7 @@
       if (kbAus) kabar.push(kbAus);
     }
     o.trip = null; o.berikut = waktu(S) + jeda(S);
-    o.turun = { mulai: Date.now(), jenis: x.jenis || 'penumpang', tujuan: x.tujuanJenis || 'rumah', seed: x.tujuanSeed || 1, nama: x.nama || '', gender: x.gender || null, anak: !!x.anak, label: x.tujuanLabel || '' };
+    o.turun = null; /* P515: tanpa jeda adegan turun/serah pesanan (seperti travel); adegan jemput/ambil tetap ada */
     mulaiBalik(S, kabar);
     if (o.offlineSetelahTrip || (S.hp && (S.hp.baterai || 0) <= 0 && !(S.hp.pbPasang && g.KK_DIRI && g.KK_DIRI.pbRingkasan && g.KK_DIRI.pbRingkasan(S).adaDaya))) {
       o.online = false; o.offlineSetelahTrip = false;

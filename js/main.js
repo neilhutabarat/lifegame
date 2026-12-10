@@ -15,7 +15,7 @@
     sosmed: 1, gadget: 1, layanan: 1, kalender: 1
   };
   var APP_TERSEMBUNYI_V1 = { karier: 1, bisnis: 1, onlyfans: 1, rentalps: 1, karyawan: 1, usaha: 1 };
-  var CEPAT_NARIK = 1.5;                /* P496: kecepatan waktu saat narik (mengantar order) */
+  var CEPAT_NARIK = 2;                  /* P515: kecepatan waktu saat narik (mengantar order) 2x */
   var TAHUN_DASAR = 2019;               /* P79 (Poin 9): tahun Masehi 2020 = tahun ke-1 agar semua rilis produk nyata bisa diikuti */
   var HARI_PERTAMA = KAL.dn(2020, 1, 6); /* Senin pertama Januari 2020 */
 
@@ -11322,7 +11322,7 @@
     {
       ikon: '🚦',
       judul: 'Kecepatan Realistis & Keramaian Dinamis',
-      isi: 'Kendaraan melaju otomatis di kecepatan normal realistis dan melambat alami di jalan rusak, tanah, atau hujan. Saat bermotor & narik waktu berjalan normal (1×). Tekan <b>Browsing</b> sambil menunggu order: waktu <b>2×</b>, kuota & baterai terpakai sesuai aplikasi yang dibuka. Order juga mengikuti <b>Hari Rame / Normal / Hari Sepi</b> sesuai kota atau desa!'
+      isi: 'Kendaraan melaju otomatis di kecepatan normal realistis dan melambat alami di jalan rusak, tanah, atau hujan. Saat bermotor waktu berjalan normal (1×), dan saat narik order 2×. Tekan <b>Browsing</b> sambil menunggu order: waktu <b>2×</b>, kuota & baterai terpakai sesuai aplikasi yang dibuka. Order juga mengikuti <b>Hari Rame / Normal / Hari Sepi</b> sesuai kota atau desa!'
     },
     {
       ikon: '📅',
@@ -15446,7 +15446,8 @@
       if (S.hbRun || S.kerjaRun) mult2x = (S.hbRun && S.hbRun.studioSaksi && S.hbRun.studioFast) ? 6 : 2;
       else if (S.aktAnim) mult2x = AKT_1X[S.aktAnim.jenis] ? 1 : 2;
       else if (trv && S.travel.status !== 'tunggu') mult2x = (trvKapal && S.hiburan) ? 4 : 3;
-      else if (S.transit || narikJalan || angFase || kapalLayari) mult2x = 3;
+      else if (narikJalan) mult2x = CEPAT_NARIK; /* P515: narik order (ojol) 2× */
+      else if (S.transit || angFase || kapalLayari) mult2x = 3;
       else if (S.hiburan && !sedangBermotor) mult2x = 2;
       dMenit = dt / 1000 * MENIT_PER_DETIK * S.kec * multTetap * mult2x; void multTr; void trvTunggu;
       if (!isFinite(dMenit) || isNaN(dMenit)) dMenit = 0;
