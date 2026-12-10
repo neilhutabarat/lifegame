@@ -8853,7 +8853,7 @@
        (mobil dari depan lewat dulu), baru memutar ke lajur dekat lalu melaju ke kiri. Tidak pernah memotong kendaraan lain. */
     var blk = f.status === 'balik', nowP = Date.now();
     var xJauh = isCar ? W * 0.44 : W * 0.5, xDekat = isCar ? W * 0.44 : W * 0.74;
-    var yJauh = isCar ? jalan + 42 : jalan + 36, yDekat = isCar ? jalan + 84 : jalan + 76;
+    var yJauh = isCar ? jalan + 26 : jalan + 26, yDekat = isCar ? jalan + 74 : jalan + 72; /* P541: pusat lajur sama dengan lalu lintas (lajur atas jalan+24, lajur bawah jalan+72) */
     /* P487: mobil butuh waktu & ruang putar lebih besar (maju melengkung ke depan, muka mobil sempat menghadap kamera) */
     var DUR_PT = isCar ? 2900 : 1900, MAJU_PT = isCar ? 150 : 46;
     var lajuLw = hdScroll * 2.2 + t * 0.30, siklusLw = W + 260, xLawan = W + 110 - (lajuLw % siklusLw); /* posisi mobil lawan arah di lajur dekat */
@@ -8932,7 +8932,7 @@
       /* lajur jauh: mobil lawan arah melaju ke kanan, digambar LEBIH DULU agar motor pemain (lajur dekat) tetap terlihat jelas */
       var siklusL0 = Math.floor(lajuL0 / (W + 260)) % 3;
       var skL0 = skalaMobilPemain();
-      cx.save(); cx.translate(sxL0, jalan + 54); cx.scale(skL0, skL0);
+      cx.save(); cx.translate(sxL0, jalan + 26); cx.scale(skL0, skL0); /* P541: di lajur jauh (sejajar lalu lintas) */
       gambarMobil(0, 0, ['mpv', 'hatch', 'suv'][siklusL0], ['avanza', 'agya', 'rush'][siklusL0], false, t * 0.024, gp, false, { adaSupir: true, baju: '#334155' });
       cx.restore();
     }
@@ -8988,7 +8988,7 @@
       var siklus1 = Math.floor(lajuLawan1 / (W + 260)) % 3;
       var sx = W + 110 - (lajuLawan1 % (W + 260));
       var skL1 = skalaMobilPemain();
-      cx.save(); cx.translate(sx, jalan + 96); cx.scale(skL1, skL1);
+      cx.save(); cx.translate(sx, jalan + 82); cx.scale(skL1, skL1); /* P541: lajur dekat, sama dengan lalu lintas lawan arah (jalan+72, bodi +10) */
       gambarMobil(0, 0, ['mpv', 'hatch', 'suv'][siklus1], ['avanza', 'agya', 'rush'][siklus1], true, t * 0.024, gp, false, { adaSupir: true, baju: '#334155' });
       cx.restore();
     }
