@@ -16813,11 +16813,7 @@
     requestAnimationFrame(putar);
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
       try {
-        var adaCtrlSw = !!navigator.serviceWorker.controller;
-        var swSudahReload = false;
-        navigator.serviceWorker.addEventListener('controllerchange', function () {
-          if (adaCtrlSw && !swSudahReload) { swSudahReload = true; location.reload(); }
-        });
+        /* P557: tanpa auto-reload saat SW baru aktif (fetch sudah network-first, versi baru terpakai di buka berikutnya; reload paksa mengganggu & bisa memutus permainan) */
         navigator.serviceWorker.register('sw.js?v=110').then(function (reg) { if (reg && reg.update) reg.update(); }).catch(function () {});
       } catch (e) {}
     }
