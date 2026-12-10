@@ -6953,6 +6953,9 @@
     cx.strokeStyle = 'rgba(15,23,42,.55)'; cx.lineWidth = 4.6;
     cx.beginPath(); cx.moveTo(hx - 1, hy); cx.lineTo(kJ.x - 1, kJ.y); cx.lineTo(kJ.ex - 1.8, kJ.ey); cx.stroke();
     badanManusia(hx, hy, Sx, Sy, lean, colTop, colBot, skinM, cewek);
+    /* P527: garis cahaya tipis di sisi jaket agar badan pengendara punya volume */
+    cx.strokeStyle = 'rgba(255,255,255,0.20)'; cx.lineWidth = 1.6; cx.beginPath();
+    cx.moveTo(hx + (Sx - hx) * 0.25 - 1.5, hy + (Sy - hy) * 0.25); cx.lineTo(hx + (Sx - hx) * 0.8 - 1.5, hy + (Sy - hy) * 0.8); cx.stroke();
     var kD = ikSendi(hx, hy, fx, fy, 13.5, 13.5, -1);
     cx.strokeStyle = colBot; cx.lineWidth = 5.6;
     cx.beginPath(); cx.moveTo(hx, hy); cx.lineTo(kD.x, kD.y); cx.lineTo(kD.ex, kD.ey); cx.stroke();
