@@ -9760,7 +9760,10 @@
     var nowWkT = Date.now(), kWkT = Math.min(1.22, Math.max(0.88, W / 640));
     var xWkT = Math.min(W - 12, Math.max(255, W * 0.80)), yWkT = jalanTop + 14;
     cx.save(); cx.translate(xWkT, yWkT); cx.scale(kWkT, kWkT);
-    gambarStrukturTempat({ jenis: 'warkop', nama: 'Warkop Pangkalan' }, nowWkT, gp);
+    /* P549: saat sedang mengunjungi tempat lain (kuliner, nasi goreng, dll.) tampilkan tempat itu, bukan warkop tetap */
+    var tpPool = (s.tempatMakan && s.tempatMakan.jenis) ? { jenis: s.tempatMakan.jenis, nama: s.tempatMakan.nama || 'Tempat Makan' } : { jenis: 'warkop', nama: 'Warkop Pangkalan' };
+    if (!GAYA_TEMPAT[tpPool.jenis]) tpPool.jenis = 'warkop';
+    gambarStrukturTempat(tpPool, nowWkT, gp);
     gambarWarkopSopir(-100, 0, nowWkT, s);
     if (s.casHp) {
       kotak(-64, -34, 4, 5, '#f8fafc');
@@ -9771,7 +9774,7 @@
 
     kotak(14, jalanTop - 28, 3, 30, '#59656d'); kotakBulat(6, jalanTop - 48, 128, 22, 6, '#1e3a8a');
     cx.font = '800 10.5px "Baloo 2", "Nunito", system-ui, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#fef3c7';
-    cx.fillText('☕ WARKOP · TRAVEL', 70, jalanTop - 37);
+    cx.fillText((tpPool.jenis === 'warkop' ? '☕ WARKOP' : (GAYA_TEMPAT[tpPool.jenis].label || 'TEMPAT MAKAN')) + ' · TRAVEL', 70, jalanTop - 37);
 
     var mob = s.mobil || { bentuk: 'mpv', id: 'avanza' };
     var carX = Math.max(108, Math.min(W * 0.30, xWkT - 235));
