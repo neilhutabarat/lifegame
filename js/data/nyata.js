@@ -1816,6 +1816,18 @@
     pt: { cowok: ['Francisco', 'Afonso', 'João', 'Tomás', 'Duarte', 'Rodrigo'], cewek: ['Maria', 'Leonor', 'Matilde', 'Beatriz', 'Carolina', 'Mariana'], belakang: ['Silva', 'Santos', 'Ferreira', 'Pereira', 'Oliveira', 'Costa'] },
     gb: { cowok: ['Oliver', 'George', 'Arthur', 'Noah', 'Muhammad', 'Leo', 'Harry'], cewek: ['Olivia', 'Amelia', 'Isla', 'Ava', 'Mia', 'Ivy', 'Lily'], belakang: ['Smith', 'Jones', 'Williams', 'Taylor', 'Brown', 'Davies', 'Wilson'] },
     ie: { cowok: ['Jack', 'Noah', 'James', 'Conor', 'Rían', 'Liam'], cewek: ['Grace', 'Fiadh', 'Emily', 'Sophie', 'Hannah', 'Aoife'], belakang: ['Murphy', 'Kelly', 'O\'Sullivan', 'Walsh', 'Smith', 'O\'Brien'] },
+    dk: { cowok: ['William', 'Oscar', 'Carl', 'Oliver', 'Noah', 'Emil'], cewek: ['Alma', 'Agnes', 'Ella', 'Freja', 'Clara', 'Emma'], belakang: ['Nielsen', 'Jensen', 'Hansen', 'Pedersen', 'Andersen', 'Christensen'] },
+    se: { cowok: ['Lucas', 'Liam', 'William', 'Elias', 'Noah', 'Hugo'], cewek: ['Alice', 'Maja', 'Vera', 'Alma', 'Selma', 'Elsa'], belakang: ['Andersson', 'Johansson', 'Karlsson', 'Nilsson', 'Eriksson', 'Larsson'] },
+    no: { cowok: ['Jakob', 'Emil', 'Noah', 'Oliver', 'Filip', 'Lucas'], cewek: ['Nora', 'Emma', 'Ella', 'Maja', 'Olivia', 'Sofie'], belakang: ['Hansen', 'Johansen', 'Olsen', 'Larsen', 'Andersen', 'Pedersen'] },
+    fi: { cowok: ['Leo', 'Eino', 'Oliver', 'Elias', 'Väinö', 'Onni'], cewek: ['Aino', 'Olivia', 'Aada', 'Lilja', 'Eevi', 'Sofia'], belakang: ['Korhonen', 'Virtanen', 'Mäkinen', 'Nieminen', 'Mäkelä', 'Hämäläinen'] },
+    is: { cowok: ['Aron', 'Jón', 'Alexander', 'Emil', 'Kári', 'Viktor'], cewek: ['Embla', 'Katla', 'Sara', 'Hekla', 'Sól', 'Anna'], belakang: ['Jónsson', 'Sigurðsson', 'Guðmundsson', 'Einarsson', 'Gunnarsson'] },
+    lt: { cowok: ['Lukas', 'Matas', 'Nojus', 'Benas', 'Markas', 'Jonas'], cewek: ['Emilija', 'Sofija', 'Lėja', 'Amelija', 'Gabija'], belakang: ['Kazlauskas', 'Jankauskas', 'Petrauskas', 'Stankevičius', 'Vasiliauskas'] },
+    lv: { cowok: ['Roberts', 'Olivers', 'Markuss', 'Gustavs', 'Jēkabs'], cewek: ['Sofija', 'Alise', 'Marta', 'Emīlija', 'Anna'], belakang: ['Bērziņš', 'Kalniņš', 'Ozoliņš', 'Jansons', 'Ozols'] },
+    ee: { cowok: ['Robin', 'Sebastian', 'Rasmus', 'Oliver', 'Hugo', 'Mark'], cewek: ['Sofia', 'Mia', 'Emma', 'Eva', 'Saara'], belakang: ['Tamm', 'Saar', 'Sepp', 'Mägi', 'Kask', 'Kukk'] },
+    ua: { cowok: ['Artem', 'Dmytro', 'Maksym', 'Oleksandr', 'Bohdan', 'Taras'], cewek: ['Sofiia', 'Anastasiia', 'Mariia', 'Viktoriia', 'Solomiia'], belakang: ['Melnyk', 'Shevchenko', 'Kovalenko', 'Bondarenko', 'Tkachenko'] },
+    md: { cowok: ['Alexandru', 'Ion', 'Andrei', 'Dumitru', 'Maxim', 'Mihai'], cewek: ['Sofia', 'Victoria', 'Anastasia', 'Daria', 'Maria'], belakang: ['Rusu', 'Ceban', 'Ciobanu', 'Lungu', 'Munteanu'] },
+    by: { cowok: ['Artem', 'Maksim', 'Mikita', 'Ivan', 'Aliaksandr', 'Dzmitry'], cewek: ['Safiya', 'Darya', 'Maryia', 'Hanna', 'Palina'], belakang: ['Ivanov', 'Kavalenko', 'Novik', 'Moroz', 'Kozlov'] },
+    ru: { cowok: ['Alexander', 'Mikhail', 'Maxim', 'Artem', 'Ivan', 'Dmitry', 'Sergey'], cewek: ['Sofia', 'Anna', 'Maria', 'Anastasia', 'Daria', 'Victoria'], belakang: ['Ivanov', 'Smirnov', 'Kuznetsov', 'Popov', 'Sokolov', 'Volkov'] },
     la: {
       cowok: ['Somchai', 'Khamla', 'Bounmy', 'Sengphet', 'Anousone', 'Phouthone', 'Souksavanh', 'Vixay', 'Khamphanh', 'Thongdy', 'Somsak', 'Oudom'],
       cewek: ['Chanthaly', 'Khamla', 'Noy', 'Boua', 'Malaythong', 'Soudaphone', 'Keo', 'Vilayphone', 'Phetsamone', 'Latsamy', 'Dao', 'Thip'],
@@ -1848,7 +1860,7 @@
   function pilihProfilWilayah(kotaId, negaraOpt) {
     var k = String(kotaId || 'pontianak').toLowerCase(), r = Math.random();
     if (negaraOpt && negaraOpt !== 'id' && BANK_NAMA[negaraOpt]) return negaraOpt;
-    var mNeg = /^(sg|my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye|cn|hk|mo|tw|kr|jp|kz|kg|uz|tm|tj|af|np|bt|lk|mv|sy|lb|ps|az|ge|am|mn|kp|cx|cc|tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si|hu|at|cz|sk|pl|de|ch|li|it|va|sm|mt|nl|be|lu|fr|mc|ad|es|pt|gb|ie)_/.exec(k);
+    var mNeg = /^(sg|my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye|cn|hk|mo|tw|kr|jp|kz|kg|uz|tm|tj|af|np|bt|lk|mv|sy|lb|ps|az|ge|am|mn|kp|cx|cc|tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si|hu|at|cz|sk|pl|de|ch|li|it|va|sm|mt|nl|be|lu|fr|mc|ad|es|pt|gb|ie|dk|se|no|fi|is|lt|lv|ee|ua|md|by|ru)_/.exec(k);
     if (mNeg && BANK_NAMA[mNeg[1]]) return mNeg[1];
     if (k === 'singkawang') return r < 0.40 ? 'kalbar_tionghoa' : r < 0.76 ? 'kalbar_melayu' : 'kalbar_dayak';
     if (KALBAR_DAYAK_DOM[k]) return r < 0.56 ? 'kalbar_dayak' : r < 0.88 ? 'kalbar_melayu' : 'kalbar_tionghoa';
