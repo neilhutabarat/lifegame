@@ -1768,6 +1768,18 @@
       cewek: ['Mariam', 'Freshta', 'Laila', 'Soraya', 'Nadia', 'Roya', 'Parwana', 'Mina', 'Zainab', 'Sahar'],
       belakang: ['Ahmadi', 'Karimi', 'Rahimi', 'Stanikzai', 'Wardak', 'Noori', 'Mohammadi', 'Hashimi']
     },
+    np: { cowok: ['Aarav', 'Bishal', 'Sujan', 'Ramesh', 'Prakash', 'Dipak'], cewek: ['Sita', 'Puja', 'Anjali', 'Sunita', 'Prativa', 'Nisha'], belakang: ['Shrestha', 'Thapa', 'Gurung', 'Tamang', 'Adhikari', 'Karki'] },
+    bt: { cowok: ['Tashi', 'Karma', 'Dorji', 'Pema', 'Sonam', 'Jigme'], cewek: ['Dechen', 'Choden', 'Pema', 'Tshering', 'Yangchen', 'Sonam'], belakang: ['Wangchuk', 'Dorji', 'Thinley', 'Namgyel', 'Gyeltshen'] },
+    lk: { cowok: ['Kasun', 'Nuwan', 'Dilshan', 'Chathura', 'Roshan', 'Mohamed'], cewek: ['Dilani', 'Nadeesha', 'Kavindi', 'Hashini', 'Fathima', 'Shalini'], belakang: ['Perera', 'Silva', 'Fernando', 'Jayawardena', 'Bandara', 'Rathnayake'] },
+    mv: { cowok: ['Ibrahim', 'Ahmed', 'Mohamed', 'Hassan', 'Ali', 'Hussain'], cewek: ['Aishath', 'Aminath', 'Mariyam', 'Fathimath', 'Hawwa', 'Khadheeja'], belakang: ['Rasheed', 'Didi', 'Manik', 'Shareef', 'Nizar', 'Hameed'] },
+    sy: { cowok: ['Omar', 'Basel', 'Tarek', 'Mazen', 'Rami', 'Youssef'], cewek: ['Lina', 'Nour', 'Rama', 'Hala', 'Yara', 'Maya'], belakang: ['Al-Assad', 'Al-Shami', 'Al-Halabi', 'Khoury', 'Haddad', 'Al-Mansour'] },
+    lb: { cowok: ['Elie', 'Rami', 'Tarek', 'Karim', 'Jad', 'Wael'], cewek: ['Nour', 'Maya', 'Lea', 'Yasmine', 'Zeina', 'Rania'], belakang: ['Khoury', 'Haddad', 'Saad', 'Nassar', 'Hariri', 'Gemayel'] },
+    ps: { cowok: ['Ahmad', 'Mahmoud', 'Yousef', 'Khaled', 'Tareq', 'Bilal'], cewek: ['Rasha', 'Dina', 'Lama', 'Noor', 'Hiba', 'Salma'], belakang: ['Al-Qudsi', 'Al-Khalili', 'Darwish', 'Tamimi', 'Barghouti', 'Nabulsi'] },
+    az: { cowok: ['Elvin', 'Rashad', 'Tural', 'Farid', 'Orkhan', 'Kamran'], cewek: ['Aynur', 'Leyla', 'Gunel', 'Nigar', 'Sabina', 'Fidan'], belakang: ['Aliyev', 'Mammadov', 'Huseynov', 'Hasanov', 'Gurbanov', 'Rahimov'] },
+    ge: { cowok: ['Giorgi', 'Luka', 'Nika', 'Davit', 'Irakli', 'Levan'], cewek: ['Nino', 'Mariam', 'Tamar', 'Ana', 'Salome', 'Ketevan'], belakang: ['Beridze', 'Kapanadze', 'Gelashvili', 'Maisuradze', 'Tsiklauri'] },
+    am: { cowok: ['Armen', 'Hayk', 'Tigran', 'Davit', 'Aram', 'Karen'], cewek: ['Ani', 'Nare', 'Mane', 'Lilit', 'Sona', 'Mariam'], belakang: ['Sargsyan', 'Grigoryan', 'Harutyunyan', 'Hakobyan', 'Petrosyan'] },
+    mn: { cowok: ['Bat', 'Temuulen', 'Batzorig', 'Enkhbat', 'Ganbold', 'Tuvshin'], cewek: ['Sarantuya', 'Oyun', 'Nomin', 'Anujin', 'Bolormaa', 'Khulan'], belakang: ['Batbayar', 'Ganbaatar', 'Erdene', 'Munkh', 'Sukhbaatar'] },
+    kp: { cowok: ['Chol-min', 'Yong-ho', 'Kwang-il', 'Myong-su', 'Sung-ho', 'Jong-il'], cewek: ['Un-ju', 'Hyon-mi', 'Kum-sun', 'Mi-gyong', 'Ok-ju', 'Hye-ryon'], belakang: ['Kim', 'Ri', 'Pak', 'Choe', 'Kang', 'Jang'] },
     la: {
       cowok: ['Somchai', 'Khamla', 'Bounmy', 'Sengphet', 'Anousone', 'Phouthone', 'Souksavanh', 'Vixay', 'Khamphanh', 'Thongdy', 'Somsak', 'Oudom'],
       cewek: ['Chanthaly', 'Khamla', 'Noy', 'Boua', 'Malaythong', 'Soudaphone', 'Keo', 'Vilayphone', 'Phetsamone', 'Latsamy', 'Dao', 'Thip'],
@@ -1800,7 +1812,7 @@
   function pilihProfilWilayah(kotaId, negaraOpt) {
     var k = String(kotaId || 'pontianak').toLowerCase(), r = Math.random();
     if (negaraOpt && negaraOpt !== 'id' && BANK_NAMA[negaraOpt]) return negaraOpt;
-    var mNeg = /^(sg|my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye|cn|hk|mo|tw|kr|jp|kz|kg|uz|tm|tj|af)_/.exec(k);
+    var mNeg = /^(sg|my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye|cn|hk|mo|tw|kr|jp|kz|kg|uz|tm|tj|af|np|bt|lk|mv|sy|lb|ps|az|ge|am|mn|kp)_/.exec(k);
     if (mNeg && BANK_NAMA[mNeg[1]]) return mNeg[1];
     if (k === 'singkawang') return r < 0.40 ? 'kalbar_tionghoa' : r < 0.76 ? 'kalbar_melayu' : 'kalbar_dayak';
     if (KALBAR_DAYAK_DOM[k]) return r < 0.56 ? 'kalbar_dayak' : r < 0.88 ? 'kalbar_melayu' : 'kalbar_tionghoa';
