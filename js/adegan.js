@@ -7820,7 +7820,12 @@
           finally { cx = cxL; }
         }
       }
-      if (_cacheRukoHD[kH]) { cx.drawImage(_cacheRukoHD[kH], x - 10, y - 214, 96, 220); return; }
+      if (_cacheRukoHD[kH]) {
+        cx.drawImage(_cacheRukoHD[kH], x - 10, y - 214, 96, 220);
+        /* P529: garis bayangan tipis di sisi kiri tiap ruko agar deretan bangunan terpisah dan berkedalaman */
+        cx.fillStyle = 'rgba(8,12,20,0.16)'; cx.fillRect(x - 10, y - 214, 3, 220);
+        return;
+      }
     }
     gambarRukoHDIsi(x, y, idx, roadTop, gp, wet, kotaA);
   }
