@@ -7231,7 +7231,7 @@
     var w = (opt && opt.warnaCat) || WARNA_MOBIL[bid] || '#e2e8f0';
     var gerak = !!(roda && Math.abs(roda) > 0.001);
     var pt = gerak ? roda : 0;
-    var lampu = (gp || 0) > 0.2 && (gerak || !!(opt && opt.mangkal));
+    var lampu = (gp || 0) > 0.2 && gerak; /* P553: kendaraan parkir/mangkal = lampu mati (mesin mati) */
     cx.save(); cx.translate(x, y); if (kiri) cx.scale(-1, 1);
     gambarMobilRealistis(bentuk, w, pt, lampu, bid, opt);
     var isPikDc = profilMobilDari(bid, bentuk) === 'pikapdc';

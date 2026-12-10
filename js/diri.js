@@ -1126,7 +1126,8 @@
       var sedangGerak = !!(S.transit || (S.ojek && S.ojek.trip) || (S.travel && S.travel.aktif && S.travel.status !== 'tunggu'));
       var diRumahListrik = d.posisi === 'kos' && !S.rumah.padam;
       var sedangWarkopTravel = !!(S.travel && S.travel.aktif && S.travel.status === 'tunggu');
-      var listrikTersedia = !sedangGerak && (diRumahListrik || hotelAktif(S) || !!(S.ojek && S.ojek.diWarkop) || sedangWarkopTravel || !!(d.diTempat && d.diTempat.colokan) || (d.posisi === 'kedai' && !(S.usaha && S.usaha.berhentiSewa) && (!g.KK_USAHA || g.KK_USAHA.listrikNyala(S)))); /* P415 + Travel Standby: colokan warkop/kafe */
+      var diStop = !!d.diTempat && !S.transit && !(S.ojek && S.ojek.trip); /* P553: sedang singgah di tempat (berhenti) */
+      var listrikTersedia = (!sedangGerak || diStop) && (diRumahListrik || hotelAktif(S) || diStop || !!(S.ojek && S.ojek.diWarkop) || sedangWarkopTravel || !!(d.diTempat && d.diTempat.colokan) || (d.posisi === 'kedai' && !(S.usaha && S.usaha.berhentiSewa) && (!g.KK_USAHA || g.KK_USAHA.listrikNyala(S)))); /* P415 + Travel Standby: colokan warkop/kafe */
       if (sedangGerak && S.hp.cas) S.hp.cas = false;
       if (S.hp.pbAutoPasang) autoPasangPb(S, listrikTersedia, kabar);
       var bisaCas = S.hp.cas && listrikTersedia;
@@ -2487,7 +2488,8 @@
     var d = S.diri || {};
     if (d.posisi === 'kos' && !S.rumah.padam) return true;
     if (hotelAktif(S)) return true;
-    return !!((S.ojek && S.ojek.diWarkop) || (d.diTempat && d.diTempat.colokan));
+    if (d.diTempat) return true; /* P553: setiap tempat makan yang sedang disinggahi (colokan diaktifkan) */
+    return !!((S.ojek && S.ojek.diWarkop) || (S.travel && S.travel.aktif && S.travel.status === 'tunggu'));
   }
   function toggleCasPowerBank(S) {
     normalisasiSemuaPb(S);
