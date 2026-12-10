@@ -8543,6 +8543,7 @@
       cx.restore();
     }
   }
+  var _vigKey = '', _vigG = null; /* P519: cache vinyet adegan ojol */
   function gambarJalanRaya(s, t, dt) {
     var m = s.menit % 1440, f = s.ojek || {}, jalan = W > H ? Math.round(H * 0.47) : (H - 345), hor = jalan - 32; /* P430: sejajar adegan pangkalan */
     var isCar = (f.mode === 'mobil' || f.mode === 'pikap') && !!s.mobil;
@@ -8701,6 +8702,9 @@
       if (xWkT > -60) { cx.save(); cx.translate(xWkT, jalan + 118); cx.scale(1.25, 1.25); gambarStrukturTempat(tmT, Date.now(), gp); cx.restore(); }
     }
     gambarCipratanHD(dt || 16);
+    /* P519: vinyet lembut di tepi layar agar pusat adegan (motor & jalan) lebih fokus; gradien di-cache per ukuran layar */
+    if (_vigKey !== W + 'x' + H) { _vigKey = W + 'x' + H; _vigG = cx.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.42, W / 2, H * 0.55, Math.max(W, H) * 0.72); _vigG.addColorStop(0, 'rgba(8,16,28,0)'); _vigG.addColorStop(1, 'rgba(8,16,28,0.30)'); }
+    cx.save(); cx.fillStyle = _vigG; cx.fillRect(0, 0, W, H); cx.restore();
     if (kmh > 58) {
       cx.strokeStyle = 'rgba(255,255,255,' + Math.min(0.42, (kmh - 58) / 140).toFixed(2) + ')'; cx.lineWidth = 1.4;
       for (var sl = 0; sl < 6; sl++) {
