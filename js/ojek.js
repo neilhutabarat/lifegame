@@ -357,9 +357,21 @@
     o.balik = null; o.pangkalan = null; o.diWarkop = null;
     if (pakaiPangkalan(o)) {
       var wk = WARKOP[Math.floor(Math.random() * WARKOP.length)];
-      o.pangkalan = { titik: salinTitik(lokasiSekarang(S)), wk: wk };
+      var dRmh = lokasiSekarang(S), tWk = titikWarkopDekat(dRmh); /* P542: warkop beda desa → ada perjalanan rumah → warkop */
+      o.pangkalan = { titik: salinTitik(tWk || dRmh), wk: wk };
     }
     return true;
+  }
+  /* P542: titik warkop di desa lain dalam kecamatan yang sama (agar perjalanan dari rumah terlihat) */
+  function titikWarkopDekat(dRmh) {
+    var W = g.KK_WILAYAH;
+    if (!W || !W.daftarKecamatan || !W.cariTitik || !dRmh || !dRmh.kabId) return null;
+    var kcs = W.daftarKecamatan(dRmh.kabId) || [];
+    var kc = kcs.filter(function (k) { return k.id === dRmh.kecId; })[0] || kcs[0];
+    if (!kc || !kc.desa) return null;
+    var lain = kc.desa.filter(function (d) { return d !== dRmh.desa; });
+    if (!lain.length) return null;
+    return W.cariTitik(dRmh.kabId, kc.id, lain[Math.floor(Math.random() * lain.length)]);
   }
   function offline(S, paksa) {
     var o = S.ojek;
@@ -856,7 +868,9 @@
     if (W && W.jarakKm && dari && ke && dari.lat != null && ke.lat != null) km = W.jarakKm(dari, ke) * 1.25; /* garis lurus → jarak jalan */
     else if (o.trip == null && o.pos) km = Math.hypot(o.pos.x || 0, o.pos.y || 0);
     km = Math.round(km * 10) / 10;
-    if (km < 0.3) { o.lokasi = salinTitik(ke); duduk(S, o.pangkalan.wk); return; }
+    var bedaDesa = !!(dari && ke && (dari.desa !== ke.desa || dari.kecId !== ke.kecId || dari.kabId !== ke.kabId)); /* P542 */
+    if (km < 0.3 && !bedaDesa) { o.lokasi = salinTitik(ke); duduk(S, o.pangkalan.wk); return; }
+    if (bedaDesa && km < 0.8) km = 0.8; /* P542: jarak minimal rumah → warkop agar animasi perjalanan tampil */
     /* P422: perjalanan balik ditampilkan cukup lama agar animasinya terlihat (±6–18 detik pada kecepatan 1×) */
     var mntB = km / 50 * 60, dtkB = Math.max(6, Math.min(18, km * 1.2));
     o.balik = { km: km, kmSelesai: 0, dari: salinTitik(dari), lambat: Math.max(0.15, Math.min(1, mntB / (dtkB * 2))) };
