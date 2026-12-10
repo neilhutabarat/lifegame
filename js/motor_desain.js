@@ -319,7 +319,28 @@
     monster821:   { a: 'naked',  w: '#dc2626', livery: '#18181b', trellis: '#dc2626', headStyle: 'bulat', tailStyle: 'strip' },
     africatwin20: { a: 'petualang',  w: '#dc2626', livery: '#1d4ed8', usdGold: true, rimCol: '#d4a843', headStyle: 'tajam', tailStyle: 'strip' },
     r1250gs:      { a: 'petualang',    w: '#cbd5e1', livery: '#1d4ed8', usdGold: true, rimCol: '#d4a843', headStyle: 'tajam', tailStyle: 'strip' },
-    goldwing19:   { a: 'cruiser',   w: '#7f1d1d', livery: '#d4a843', rimCol: '#cbd5e1', headStyle: 'tajam', tailStyle: 'strip' }
+    goldwing19:   { a: 'cruiser',   w: '#7f1d1d', livery: '#d4a843', rimCol: '#cbd5e1', headStyle: 'tajam', tailStyle: 'strip' },
+    /* P550: Katalog Motor Indonesia 2000–2020 */
+    kharisma:     { a: 'bebek',     w: '#1d4ed8', livery: '#cbd5e1', headStyle: 'bebek', tailStyle: 'pill' },
+    shogun125:    { a: 'bebek',     w: '#dc2626', livery: '#18181b', headStyle: 'tajam', tailStyle: 'pill' },
+    mio_sporty:   { a: 'skutik',    w: '#dc2626', livery: '#f8fafc', headStyle: 'bulat', tailStyle: 'pill' },
+    vario110:     { a: 'skutik',    w: '#1e293b', livery: '#dc2626', headStyle: 'tajam', tailStyle: 'pill' },
+    beat_karbu:   { a: 'skutik',    w: '#ec4899', livery: '#f8fafc', headStyle: 'tajam', tailStyle: 'pill' },
+    spin125:      { a: 'skutik',    w: '#1d4ed8', livery: '#cbd5e1', headStyle: 'tajam', tailStyle: 'pill' },
+    spacy110:     { a: 'skutik',    w: '#f8fafc', livery: '#dc2626', headStyle: 'bulat', tailStyle: 'pill' },
+    xeon125:      { a: 'skutik',    w: '#facc15', livery: '#18181b', headStyle: 'tajam', tailStyle: 'strip' },
+    thunder125:   { a: 'klasik',    w: '#1d4ed8', livery: '#cbd5e1', headStyle: 'bulat', tailStyle: 'pill' },
+    megapro:      { a: 'naked',     w: '#18181b', livery: '#dc2626', headStyle: 'bulat', tailStyle: 'pill' },
+    tiger200:     { a: 'klasik',    w: '#991b1b', livery: '#d4a843', headStyle: 'bulat', tailStyle: 'pill' },
+    vixion_old:   { a: 'naked',     w: '#b91c1c', livery: '#18181b', headStyle: 'tajam', tailStyle: 'pill' },
+    byson150:     { a: 'naked',     w: '#334155', livery: '#f97316', headStyle: 'tajam', tailStyle: 'pill' },
+    scorpio225:   { a: 'klasik',    w: '#18181b', livery: '#94a3b8', headStyle: 'bulat', tailStyle: 'pill' },
+    ninja150rr:   { a: 'sport',     w: '#16a34a', livery: '#f8fafc', headStyle: 'tajam', tailStyle: 'pill' },
+    suzuki_nexcross: { a: 'skutik', w: '#facc15', livery: '#18181b', headStyle: 'tajam', tailStyle: 'pill' },
+    vespa_s125:   { a: 'retro',     w: '#f97316', livery: '#18181b', headStyle: 'bulat', tailStyle: 'pill' },
+    kawasaki_klx230: { a: 'trail',  w: '#16a34a', livery: '#18181b', headStyle: 'tajam', tailStyle: 'pill' },
+    benelli_pe250:{ a: 'cruiser',   w: '#18181b', livery: '#94a3b8', rimCol: '#cbd5e1', headStyle: 'bulat', tailStyle: 'pill' },
+    royal_classic350:{ a: 'klasik', w: '#365314', livery: '#d4a843', rimCol: '#cbd5e1', headStyle: 'bulat', tailStyle: 'pill' }
   };
   Object.keys(MOTOR_P221).forEach(function (k) { SPEK[k] = MOTOR_P221[k]; });
 

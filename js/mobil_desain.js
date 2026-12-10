@@ -1332,7 +1332,29 @@
     ferrari488pista:{ a: 'ferrari_mid',w: '#b91c1c', rim: 'sport', caliper: '#facc15', headStyle: 'sipit', tailStyle: 'strip' },
     cullinan19:   { a: 'rolls_suv',    w: '#18181b', chromeWin: true, rim: 'alloy10', caliper: '#ef4444', headStyle: 'tegak', tailStyle: 'vert' },
     aventadorsvj: { a: 'lambo_mid',    w: '#16a34a', rim: 'sport', caliper: '#22c55e', headStyle: 'sipit', tailStyle: 'strip' },
-    phantom19:    { a: 'rolls_sedan',  w: '#1e293b', roof: '#cbd5e1', chromeWin: true, headStyle: 'tegak', tailStyle: 'vert' }
+    phantom19:    { a: 'rolls_sedan',  w: '#1e293b', roof: '#cbd5e1', chromeWin: true, headStyle: 'tegak', tailStyle: 'vert' },
+    /* P550: Katalog Mobil Indonesia 2000–2020 */
+    futura05:     { a: 'carry',        w: '#1e3a8a', headStyle: 'tegak', tailStyle: 'vert' },
+    pantherpu06:  { a: 'traga',        w: '#18181b', headStyle: 'tegak', tailStyle: 'vert' },
+    kijangkapsul: { a: 'avanza_mpv',   w: '#14532d', chromeWin: true, headStyle: 'tegak', tailStyle: 'vert' },
+    panther05:    { a: 'innova_reborn',w: '#cbd5e1', cladding: true, headStyle: 'tegak', tailStyle: 'vert' },
+    jazzgd3:      { a: 'brio',         w: '#facc15', headStyle: 'sipit', tailStyle: 'vert' },
+    yarisbakpao:  { a: 'agya_ayla',    w: '#dc2626', headStyle: 'bulat', tailStyle: 'vert' },
+    swift08:      { a: 'brio',         w: '#cbd5e1', roof: '#18181b', headStyle: 'bulat', tailStyle: 'vert' },
+    splash12:     { a: 'agya_ayla',    w: '#0ea5e9', headStyle: 'tegak', tailStyle: 'vert' },
+    march12:      { a: 'binguoev',     w: '#f472b6', headStyle: 'bulat', tailStyle: 'vert' },
+    etios14:      { a: 'agya_ayla',    w: '#e2e8f0', headStyle: 'sipit', tailStyle: 'vert' },
+    grandlivina12:{ a: 'avanza_mpv',   w: '#475569', chromeWin: true, headStyle: 'sipit', tailStyle: 'vert' },
+    apv10:        { a: 'hiace',        w: '#334155', headStyle: 'tegak', tailStyle: 'vert' },
+    freed12:      { a: 'ertiga',       w: '#f8fafc', chromeWin: true, headStyle: 'sipit', tailStyle: 'vert' },
+    innova08:     { a: 'innova_reborn',w: '#94a3b8', headStyle: 'tegak', tailStyle: 'vert' },
+    terios08:     { a: 'lsuv',         w: '#1e293b', cladding: true, flare: true, headStyle: 'tegak', tailStyle: 'vert' },
+    crvgen3:      { a: 'compact_suv',  w: '#334155', chromeWin: true, headStyle: 'sipit', tailStyle: 'vert' },
+    karimun20:    { a: 'agya_ayla',    w: '#f8fafc', roof: '#dc2626', headStyle: 'tegak', tailStyle: 'vert' },
+    kicks20:      { a: 'compact_suv',  w: '#ea580c', roof: '#18181b', rim: 'alloy10', headStyle: 'sipit', tailStyle: 'strip', cladding: true },
+    corollaaltis20:{ a: 'sedan_exec',  w: '#f8fafc', chromeWin: true, rim: 'alloy10', headStyle: 'sipit', tailStyle: 'strip' },
+    mux20:        { a: 'fortuner',     w: '#1e293b', chromeWin: true, cladding: true, flare: true, headStyle: 'sipit', tailStyle: 'strip' },
+    civichb20:    { a: 'brio',         w: '#b91c1c', roof: '#18181b', rim: 'sport', caliper: '#ef4444', headStyle: 'sipit', tailStyle: 'strip' }
   };
   Object.keys(MOBIL_P221).forEach(function (k) { SPEK[k] = MOBIL_P221[k]; });
   /* P201: truk Hino long chassis untuk kerja supir distrik (Gudang Garam: kabin merah, boks silver; lainnya kabin putih/warna perusahaan) */

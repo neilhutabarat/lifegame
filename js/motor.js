@@ -265,7 +265,7 @@
     if (!pool.length) { S.pasarBekas = { minggu: Math.floor(S.hari / 7), unit: [] }; return; }
     /* P271: Tampilkan hingga 18 unit motor bekas beragam dari seluruh model yg sudah rilis */
     var murah = pool.filter(function (x) { return x.min <= 7e6; });
-    var batas = Math.min(18, pool.length);
+    var batas = Math.min(24, pool.length);
     for (var i = 0; i < batas; i++) {
       var calon = i < 2 && murah.length ? murah[i % murah.length] : pool[Math.floor(Math.random() * pool.length)];
       if (calon.jarang && Math.random() > calon.jarang) calon = pool[Math.floor(Math.random() * Math.min(12, pool.length))];

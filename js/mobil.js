@@ -89,7 +89,7 @@
       return th0 < thnKini || (th0 === thnKini && bl0 <= blnKini);
     }), unit = [], dipakai = {};
     if (!pool.length) { S.pasarMobilBekas = { minggu: Math.floor((S.hari || 0) / 7), unit: [] }; return; }
-    for (var i = 0; i < Math.min(16, pool.length); i++) {
+    for (var i = 0; i < Math.min(24, pool.length); i++) {
       var b = pool[Math.floor(Math.random() * pool.length)], coba = 0;
       while (dipakai[b.id] && coba++ < 20) b = pool[Math.floor(Math.random() * pool.length)];
       dipakai[b.id] = true;
