@@ -17,6 +17,14 @@
     if (!S.travel) S.travel = { aktif: false, di: null, status: 'tunggu', tujuan: null, mult: 1, gigi: 4, antri: [], jemput: 0, rating: 4.5, berikut: 0, trip: null, lompat: 0, laporan: null,
       hariIni: { trip: 0, bersih: 0 }, total: { trip: 0, bersih: 0, km: 0 } };
     if (!S.travel.total.km) S.travel.total.km = 0;
+    /* P540: perbaiki mobil yang "nyangkut" di kota tujuan travel terakhir (akibat pulang paksa sebelumnya) */
+    try {
+      var Tp = S.travel;
+      if (!Tp.aktif && !Tp.trip && S.kota && Tp.di === S.kota && Tp.laporan && Tp.laporan.ke && Tp.laporan.ke !== S.kota) {
+        if (S.mobil && S.mobil.kotaLokasi === Tp.laporan.ke) S.mobil.kotaLokasi = S.kota;
+        if (S.armadaMobil && S.armadaMobil[S.mobilAktif || 0] && S.armadaMobil[S.mobilAktif || 0].kotaLokasi === Tp.laporan.ke) S.armadaMobil[S.mobilAktif || 0].kotaLokasi = S.kota;
+      }
+    } catch (eP540) { /* abaikan */ }
     if (!S.travel.supir) S.travel.supir = [];
     if (typeof S.travel.kas !== 'number' || isNaN(S.travel.kas)) S.travel.kas = 0;
     S.travel.autoTopupKas = false; /* P261 (Poin 12): Auto top-up Kas Travel dihapus permanen — isi manual saja */
@@ -745,7 +753,11 @@
     if (T.status === 'jalan' || T.status === 'kapal') return 'Mobil sedang di jalan.';
     var punyaRumahDiSini = !!(S.properti && S.properti.daftarRumah && S.properti.daftarRumah.some(function (r) { return r.status === 'siap' && r.kota === T.di; }));
     if (!paksa && T.di !== S.kota && !punyaRumahDiSini) return 'Kamu masih di ' + R.nama(T.di) + '. Pulang dulu ke ' + R.nama(S.kota) + ' atau tekan Pulang ke Kota Asal.';
+    var kDiParkir = T.di; /* P540: mobil ikut diparkir di kota tempatnya berada (pulang paksa = mobil ikut pulang ke kota asal) */
     T.aktif = false; T.di = S.kota; delete T._kelilingKota; T.antri = []; T.tujuan = null; T.tujuanDetail = null; T.jalurPilihan = null;
+    var kParkirMobil = paksa ? S.kota : (kDiParkir || S.kota);
+    if (S.mobil && S.mobil.bentuk !== 'pikap') S.mobil.kotaLokasi = kParkirMobil;
+    if (S.armadaMobil && S.armadaMobil[S.mobilAktif || 0] && S.armadaMobil[S.mobilAktif || 0].bentuk !== 'pikap') S.armadaMobil[S.mobilAktif || 0].kotaLokasi = kParkirMobil;
     if (paksa && g.KK_LN && g.KK_LN.negaraKab && g.KK_LN.negaraKab(S.kota) === 'id') {
       if (S.ln) { S.ln.neg = 'id'; S.ln.batas = -1; }
       if (g.KK_LN.setAksesLn) g.KK_LN.setAksesLn('id');
