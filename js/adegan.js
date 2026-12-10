@@ -8004,6 +8004,14 @@
     kotak(0, jt + roadH - 3, W, 2, 'rgba(255,255,255,.20)');
     kotak(0, jt + roadH, W, 5, lvlHujan > 0 ? '#262b30' : '#6e6a62');
     cx.fillStyle = lvlHujan > 0 ? '#243521' : '#4a6b38'; cx.fillRect(0, jt + roadH + 5, W, H - (jt + roadH + 5) + 40);
+    /* P523: trotoar berpaving di tepi jalan; sambungan ubin bergulir mengikuti laju */
+    var tpY = jt + roadH + 5, tpH = 9, ubinW = 46;
+    cx.fillStyle = lvlHujan > 0 ? '#3a3f44' : '#b9b2a3'; cx.fillRect(0, tpY, W, tpH);
+    cx.fillStyle = 'rgba(0,0,0,0.14)'; cx.fillRect(0, tpY + tpH - 1.5, W, 1.5);
+    for (var ut = -1; ut < W / ubinW + 2; ut++) {
+      var uxs = ((ut * ubinW - HS) % (W + ubinW) + (W + ubinW)) % (W + ubinW) - ubinW;
+      cx.fillStyle = 'rgba(0,0,0,0.18)'; cx.fillRect(uxs, tpY, 1, tpH);
+    }
 
     /* P520: tekstur aspal — bintik & retak kecil yang bergulir mengikuti laju (rasa melaju), plus gradien kedalaman di badan jalan */
     var gAs = cx.createLinearGradient(0, jt, 0, jt + roadH); gAs.addColorStop(0, 'rgba(255,255,255,0.06)'); gAs.addColorStop(1, 'rgba(0,0,0,0.20)');
@@ -8017,7 +8025,7 @@
 
     /* P521: rumpun rumput di tepi jalan yang bergulir; yang dekat tampak lebih besar & lebih cepat (efek kedalaman) */
     for (var rt = 0; rt < 60; rt++) {
-      var rz = 0.35 + acak(rt * 5 + 2) * 0.65, rTop = jt + roadH + 8;
+      var rz = 0.35 + acak(rt * 5 + 2) * 0.65, rTop = jt + roadH + 20; /* P523: di bawah trotoar */
       var rys = rTop + rz * (H - rTop), rsp = W + 60;
       var rxs = (acak(rt * 11 + 7) * rsp - HS * (0.6 + rz * 1.2)) % rsp; if (rxs < 0) rxs += rsp;
       var rsz = 2 + rz * 5;
