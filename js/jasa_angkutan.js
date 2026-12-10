@@ -465,7 +465,7 @@
   function cekNotifOrder(S) {
     var st = state(S);
     if (!S || !S.mobil || !MOBIL().pikap(S)) return null;
-    var sedangPulangKosong = !!(S.transit && S.transit.ke === 'angkutan_mitra' && S.transit.angkutan && S.transit.angkutan.pulangKosong);
+    var sedangPulangKosong = !!(S.transit && (S.transit.ke === 'angkutan_mitra' || S.transit.ke === 'angkutan_balik') && S.transit.angkutan && S.transit.angkutan.pulangKosong);
     if (st.aktif && !sedangPulangKosong) return st.notif;
     if (st.fase || (S.transit && !sedangPulangKosong)) return st.notif;
     if (st.notif && st.notif.hari === S.hari && !st.notif.ditolak) return st.notif;
@@ -609,13 +609,13 @@
   function mulaiOrder(S, oid, sumber) {
     var er = cekSiapJalan(S); if (er) return er;
     var st = state(S);
-    var sedangPulangKosong = !!(S.transit && S.transit.ke === 'angkutan_mitra' && S.transit.angkutan && S.transit.angkutan.pulangKosong);
+    var sedangPulangKosong = !!(S.transit && (S.transit.ke === 'angkutan_mitra' || S.transit.ke === 'angkutan_balik') && S.transit.angkutan && S.transit.angkutan.pulangKosong);
     if (sedangPulangKosong) {
-      var Tpk = S.transit, uPk = Tpk.total > 0 ? Math.max(0, Math.min(1, 1 - (Tpk.sisa || 0) / Tpk.total)) : 0;
+      var Tpk = S.transit, uPk = (Tpk.km > 0 && Tpk.kmSelesai != null) ? Math.max(0, Math.min(1, Tpk.kmSelesai / Tpk.km)) : (Tpk.total > 0 ? Math.max(0, Math.min(1, 1 - (Tpk.sisa || 0) / Tpk.total)) : 0);
       if (Tpk.bbmSisa > 0 && Tpk.bbmTarget === 'mobil' && S.mobil) {
-        S.mobil.isi = Math.max(0, S.mobil.isi - Tpk.bbmSisa);
+        S.mobil.isi = Math.max(0, S.mobil.isi - Tpk.bbmSisa * uPk);
       }
-      if (uPk >= 0.6 && S.kota) st.posisiKota = S.kota;
+      if (uPk >= 0.55 && S.kota) st.posisiKota = S.kota;
       S.transit = null; st.aktif = null; st.fase = null;
     }
     if (st.aktif || st.fase) return 'Selesaikan order angkutan yang sedang berjalan dulu.';
@@ -631,15 +631,25 @@
     var menMuat = durasiMuatBongkar(S, o.kg, true);
     var posMulai = lokasiPikapSekarang(S);
     st.aktif = { order: o, rincian: rc, kernetIds: st.kernetDipilih.slice(), kruNama: kr.kruNama, terpal: false, sumber: f.sumber, menMuat: menMuat };
-    var antarkotaJemput = (o.asal !== posMulai && rc.kmJemput > 0 && rc.jJemput);
-    var kmJemputAkt = antarkotaJemput ? rc.kmJemput : acak(3, 7);
     var WkJ = g.KK_WILAYAH, mJ = S.mobil, spJ = spekPikap(mJ);
+    var asalT = WkJ && WkJ.titikAwal ? WkJ.titikAwal(posMulai) : null;
+    var tujT = WkJ && WkJ.titikAwal ? WkJ.titikAwal(o.asal) : null;
+    var jJmpR = o.asal !== posMulai ? (rc.jJemput || (R && R.jalur ? R.jalur(posMulai, o.asal) : null)) : null;
+    var kmJemputAkt;
+    if (o.asal !== posMulai) {
+      if (jJmpR && jJmpR.km > 0) kmJemputAkt = Math.round(jJmpR.km);
+      else if (asalT && tujT && WkJ && WkJ.jarakKm) kmJemputAkt = Math.max(15, Math.round(WkJ.jarakKm(asalT, tujT) * 1.25));
+      else kmJemputAkt = Math.max(25, rc.kmJemput || 40);
+    } else {
+      kmJemputAkt = acak(3, 7);
+    }
+    var antarkotaJemput = o.asal !== posMulai;
     var tangkiLJ = Math.max(1, spJ.tangki), punyaLJ = Math.max(0, Math.min(1, Number(mJ && mJ.isi) || 0)) * tangkiLJ;
     var literJemput = kmJemputAkt / Math.max(1, spJ.kml);
-    var mntJemput = Math.max(5, Math.round((kmJemputAkt / (antarkotaJemput ? 68 : 42)) * 60));
+    var mntJemput = Math.max(5, Math.round((kmJemputAkt / (antarkotaJemput ? 70 : 42)) * 60));
     var ruasUJ = [], kmAJ = 0, kmTotJ = Math.max(1, kmJemputAkt);
-    if (antarkotaJemput) {
-      (rc.jJemput.ruas || []).forEach(function (r) {
+    if (jJmpR && jJmpR.ruas && jJmpR.ruas.length) {
+      jJmpR.ruas.forEach(function (r) {
         var kJ = r.laut ? 'laut' : (r.kondisi || (r.tol > 0 ? 'tol' : 'mulus'));
         ruasUJ.push({ u0: kmAJ / kmTotJ, u1: (kmAJ + (r.km || 1)) / kmTotJ, k: kJ, km: r.km || 1 });
         kmAJ += (r.km || 1);
@@ -652,8 +662,7 @@
       transit: {
         ke: 'angkutan_jemput',
         tujuanNama: o.usaha + ' (' + o.asalNama + ')',
-        asalTitik: WkJ && WkJ.titikAwal ? WkJ.titikAwal(posMulai) : null,
-        tujuanTitik: WkJ && WkJ.titikAwal ? WkJ.titikAwal(o.asal) : null,
+        asalTitik: asalT, tujuanTitik: tujT,
         medan: null, total: mntJemput, sisa: mntJemput, km: kmJemputAkt, kmSelesai: 0,
         kend: 'mobil', bawaDus: false, terpal: false,
         kernetN: kr.kruNama.length,
@@ -856,8 +865,59 @@
     if (o.tujuan !== S.kota) orderBalikan(S);
 
     var potTxt = rusak > 0.05 ? (' (Terpotong ' + Math.round(rusak * 100) + '% karena barang basah/rusak!)') : '';
-    var balikHint = o.tujuan !== S.kota ? ' Pikap di ' + namaKota(o.tujuan) + ' — cek Muatan Balikan agar pulang tidak kosong!' : '';
-    return '✅ Bongkar ' + o.qty + ' ' + o.satuan + ' ' + o.jenisNama + ' selesai! Upah +' + rp(terima) + ' masuk ke dompet' + potTxt + '.' + balikHint;
+    var backTxt = o.tujuan !== S.kota ? ' Langsung balik ke pangkalan ' + namaKota(S.kota) + ' (order masuk di jalan tetap bisa diambil!).' : ' Langsung balik ke pangkalan warkop.';
+    return '✅ Bongkar ' + o.qty + ' ' + o.satuan + ' ' + o.jenisNama + ' selesai! Upah +' + rp(terima) + ' masuk ke dompet' + potTxt + '.' + backTxt;
+  }
+
+  function pulangKePangkalan(S) {
+    var st = state(S), pos = lokasiPikapSekarang(S), dom = S.kota || 'pontianak';
+    var m = S.mobil, sp = spekPikap(m), Wk = g.KK_WILAYAH;
+    var wkList = (g.KK_OJEK && g.KK_OJEK.WARKOP && g.KK_OJEK.WARKOP.length) ? g.KK_OJEK.WARKOP : [{ id: 'wk_p1', nama: 'Warkop Pangkalan', kafe: false }];
+    var wkTarget = (S.ojek && S.ojek.pangkalan && S.ojek.pangkalan.wk) || wkList[Math.floor(Math.random() * wkList.length)];
+    var lintasKota = pos !== dom;
+    var jBalik = lintasKota && R && R.jalur ? R.jalur(pos, dom) : null;
+    var asalTB = Wk && Wk.titikAwal ? Wk.titikAwal(pos) : null;
+    var tujTB = Wk && Wk.titikAwal ? Wk.titikAwal(dom) : null;
+    var kmBalik;
+    if (lintasKota) {
+      if (jBalik && jBalik.km > 0) kmBalik = Math.round(jBalik.km);
+      else if (asalTB && tujTB && Wk && Wk.jarakKm) kmBalik = Math.max(15, Math.round(Wk.jarakKm(asalTB, tujTB) * 1.25));
+      else kmBalik = 45;
+    } else {
+      kmBalik = acak(3, 6);
+    }
+    var mntBalik = Math.max(5, Math.round((kmBalik / (lintasKota ? 72 : 42)) * 60));
+    var tangkiL = Math.max(1, sp.tangki), punyaL = Math.max(0, Math.min(1, Number(m && m.isi) || 0)) * tangkiL;
+    var literBalik = kmBalik / Math.max(1, sp.kml);
+    var bbmPakai = sp.bbmAktif || sp.bbm;
+    var hBbm = (g.KK_MOTOR && g.KK_MOTOR.hargaBbm) ? g.KK_MOTOR.hargaBbm(S, bbmPakai) : 10000;
+    var ev = [], ruasU = [], kmA = 0;
+    if (literBalik > punyaL) ev.push({ u: 0.45, jenis: 'spbu', liter: tangkiL, sisaPakai: (literBalik - punyaL) / tangkiL, harga: hBbm, menit: 12 });
+    if (jBalik && jBalik.ruas && jBalik.ruas.length) {
+      jBalik.ruas.forEach(function (r) {
+        var kR = r.laut ? 'laut' : (r.kondisi || (r.tol > 0 ? 'tol' : 'mulus'));
+        ruasU.push({ u0: kmA / Math.max(1, kmBalik), u1: (kmA + (r.km || 1)) / Math.max(1, kmBalik), k: kR, km: r.km || 1 });
+        kmA += (r.km || 1);
+      });
+    } else {
+      ruasU.push({ u0: 0, u1: 1, k: 'mulus', km: kmBalik });
+    }
+    return {
+      ok: true,
+      transit: {
+        ke: 'angkutan_balik',
+        tujuanNama: wkTarget.nama + (lintasKota ? (' (' + namaKota(dom) + ')') : ''),
+        warkopData: { id: wkTarget.id, jenis: wkTarget.kafe ? 'coffeeshop' : 'warkop', nama: wkTarget.nama, kafe: !!wkTarget.kafe, _pikap: true },
+        asalTitik: Wk && Wk.titikAwal ? Wk.titikAwal(pos) : null,
+        tujuanTitik: Wk && Wk.titikAwal ? Wk.titikAwal(dom) : null,
+        total: mntBalik, sisa: mntBalik, km: kmBalik, kmSelesai: 0,
+        kend: 'mobil', bawaDus: false, terpal: false,
+        kernetN: (st.kernetDipilih || []).length,
+        bbmTarget: 'mobil', bbmSisa: Math.min(punyaL, literBalik) / tangkiL,
+        mult: 3, kabar: [],
+        angkutan: { pulangKosong: true, balikPangkalan: true, rusak: 0, peristiwa: ev, ruasU: ruasU }
+      }
+    };
   }
 
   function pulangKosong(S) {
@@ -1042,7 +1102,7 @@
     beliTerpalBiru: beliTerpalBiru, hitungRincianOrder: hitungRincianOrder,
     mulaiOrder: mulaiOrder, mulaiMuatSetelahJemput: mulaiMuatSetelahJemput, selesaikanMuat: selesaikanMuat, berangkatJalan: berangkatJalan,
     langkah: langkah, mulaiBongkarTiba: mulaiBongkarTiba, selesaikanBongkar: selesaikanBongkar,
-    pulangKosong: pulangKosong, selesaiPulangKosong: selesaiPulangKosong,
+    pulangKosong: pulangKosong, pulangKePangkalan: pulangKePangkalan, selesaiPulangKosong: selesaiPulangKosong,
     gantiHari: gantiHari, gudangAdegan: gudangAdegan, renderHtml: renderHtml,
     namaKota: namaKota, lokasiPikapSekarang: lokasiPikapSekarang
   };

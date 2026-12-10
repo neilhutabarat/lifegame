@@ -8446,7 +8446,7 @@
         tutupLembar(); if (app.nama === 'angkutan') bukaHP('angkutan'); perbaruiHUD(true); toast((tl && tl.teks) || 'Order ditolak.', 2200); return;
       }
       if (mpCmd === 'ambil') {
-        var sedangPulangKsg = !!(S.transit && S.transit.ke === 'angkutan_mitra' && S.transit.angkutan && S.transit.angkutan.pulangKosong);
+        var sedangPulangKsg = !!(S.transit && (S.transit.ke === 'angkutan_mitra' || S.transit.ke === 'angkutan_balik') && S.transit.angkutan && S.transit.angkutan.pulangKosong);
         if (sedangAnimasi() && !sedangPulangKsg) { toast('Selesaikan perjalanan atau aktivitas saat ini dulu.', 2000); return; }
         var mo = AN.mulaiOrder(S, mpA, mpB);
         if (!mo || !mo.ok) return toast(typeof mo === 'string' ? mo : 'Gagal memulai order.', 2600);
@@ -9821,7 +9821,7 @@
   /* P199: bongkar muat di gudang (fase kerja supir) = jeda di tempat, jadi kebutuhan dasar boleh dipenuhi */
   function faseKerja() { return (S && S.angkutanMitra && S.angkutanMitra.fase) || (S && S.kerjaSupir && S.kerjaSupir.fase) || (S && S.distrib && S.distrib.fase) || (S && S.kerjaBus && S.kerjaBus.fase) || null; }
   function sedangBongkarMuat() { return !!(S && faseKerja() && !(S.transit || S.hbRun || S.kerjaRun || S.aktAnim)); }
-  var AMAN_SAAT_JALAN = { menuKarakter: 1, makan: 1, merokok: 1, lainnya: 1, bensinHud: 1, bukaKeuanganCepat: 1, bukaP3k: 1, pakaiP3k: 1, tutup: 1, topupEtoll: 1, riwayatHb: 1, profilNpc: 1 };
+  var AMAN_SAAT_JALAN = { menuKarakter: 1, makan: 1, merokok: 1, lainnya: 1, bensinHud: 1, bukaKeuanganCepat: 1, bukaP3k: 1, pakaiP3k: 1, tutup: 1, topupEtoll: 1, riwayatHb: 1, profilNpc: 1, app: 1 };
   var AMAN_SAAT_BONGKAR = { menuKarakter: 1, makan: 1, merokok: 1, lainnya: 1, bensinHud: 1, bukaKeuanganCepat: 1, bukaP3k: 1, pakaiP3k: 1, tutup: 1, topupEtoll: 1, riwayatHb: 1, profilNpc: 1, mandi: 1, buangAir: 1, app: 1, lemari: 1, pakaiBaju: 1, cobaBaju: 1, lemariTab: 1 };
   function sedangAnimasi() { return !!(S && (S.transit || S.hbRun || S.kerjaRun || S.aktAnim || faseKerja())); }
   function pindah(ke, paksaHome) {
@@ -9971,6 +9971,18 @@
       S.diri.posisi = 'kedai';
       if (T.tujuanTitik && S.ojek) { S.ojek.lokasi = T.tujuanTitik; S.ojek.pos = { x: 0, y: 0 }; S.ojek.mode = 'mobil'; }
       simpan(); perbaruiAksi(); perbaruiHUD(true); toast((mmj && mmj.teks) || 'Tiba di tempat muat!', 3200); return;
+    }
+    if (T.ke === 'angkutan_balik' && window.KK_ANGKUTAN) {
+      window.KK_ANGKUTAN.langkah(S, T, 1);
+      window.KK_ANGKUTAN.selesaiPulangKosong(S);
+      S.diri.posisi = 'kedai';
+      if (T.tujuanTitik && S.ojek) { S.ojek.lokasi = T.tujuanTitik; S.ojek.pos = { x: 0, y: 0 }; S.ojek.mode = 'pikap'; }
+      var wkB = T.warkopData || { id: 'wk_p1', jenis: 'warkop', nama: 'Warkop Pangkalan', kafe: false };
+      if (S.ojek && OJEK.duduk) OJEK.duduk(S, wkB);
+      if (S.diri && S.diri.diTempat) S.diri.diTempat.kend = 'mobil';
+      simpan(); perbaruiAksi(); perbaruiHUD(true);
+      toast('☕ Sampai lagi di pangkalan ' + wkB.nama + '. Siap tunggu tawaran muatan berikutnya!', 3400);
+      return;
     }
     if (T.ke === 'angkutan_mitra' && window.KK_ANGKUTAN) {
       window.KK_ANGKUTAN.langkah(S, T, 1);
@@ -13461,6 +13473,7 @@
     var malam = S.fase === 'malam' || (S.menit % 1440) >= 1080 || !!S.usaha.berhentiSewa, ada = function (id) { return DIRI.punya(S, id); };
     var bisaNarikKos = MOTOR.siapPakai(S) && N.ojol.platform.some(function (p) { return OJEK.aktif(S, p.id); });
     var bisaCarKos = MOBIL.siapPakai(S) && !MOBIL.pikap(S);
+    var bisaPikapKos = MOBIL.siapPakai(S) && MOBIL.pikap(S);
     var tombol = [], lain = [];
     if (!diKos || S.transit || (ojek && (S.ojek.trip || S.ojek.balik)) || (trv && S.travel.status !== 'tunggu')) {
       var diJalanSekarang = !!(S.transit || (ojek && (S.ojek.trip || S.ojek.balik)) || (trv && S.travel.status !== 'tunggu'));
@@ -13471,6 +13484,7 @@
           tombol.push(['gocar:auto', '🚗 GoCar/GrabCar']);
           tombol.push(['travel:1', '🚐 Travel']);
         }
+        if (bisaPikapKos) tombol.push(['app:angkutan', '🚚 Bursa Pikap']);
         tombol.push(['pulang:1', '🏠 Pulang']);
       }
       tombol.push(['bensinHud:1', '⛽ Isi BBM']);
@@ -13478,7 +13492,7 @@
         tombol.push(['makan:1', '🍽️ Makan/Minum']);
         if (DIRI.totalBatangRokok && DIRI.totalBatangRokok(S) > 0) tombol.push(['merokok:1', '🚬 Rokok (' + DIRI.totalBatangRokok(S) + ')']);
         tombol.push(['bukaP3k:1', '💊 P3K'], ['topupEtoll:1', '💳 e-Toll']);
-        if (S.transit && S.transit.ke === 'angkutan_mitra' && S.transit.angkutan && S.transit.angkutan.pulangKosong) {
+        if (S.transit && (S.transit.ke === 'angkutan_mitra' || S.transit.ke === 'angkutan_balik') && S.transit.angkutan && S.transit.angkutan.pulangKosong) {
           tombol.push(['app:angkutan', '🚚 Ambil Order Balikan']);
         }
       } else {
@@ -13504,6 +13518,7 @@
       tombol.push(['gocar:auto', '🚗 GoCar/GrabCar']);
       tombol.push(['travel:1', '🚐 Travel']);
     }
+    if (bisaPikapKos) tombol.push(['app:angkutan', '🚚 Bursa Pikap']);
     tombol.push(['app:makan', '🍽️ Makan']);
     if (pas && pas.lokasi !== 'kedai') {
       var kdm = (S.kesehatan && S.kesehatan.kondom) || 0;
@@ -15400,7 +15415,7 @@
     /* Animasi mulus tanpa patah; hemat daya hanya saat tab tersembunyi atau mode 60Hz pada layar >90Hz */
     if (tPrev) {
       var mainIdle = !(layar === 'main' && S && (S.transit || (S.ojek && (S.ojek.trip || S.ojek.balik)) || (S.travel && S.travel.status === 'jalan') || S.hbRun || S.kerjaRun || S.aktAnim || (S.angkutanMitra && S.angkutanMitra.fase) || (S.kapalExpress && S.kapalExpress.trip)));
-      var selangFrame = document.hidden ? 250 : lembar ? 66 : mainIdle ? 90 : 33; /* Hemat baterai & suhu HP: 30fps saat jalan, 11fps saat diam */
+      var selangFrame = document.hidden ? 250 : lembar ? 50 : mainIdle ? 33 : 16; /* Mulus 60fps saat jalan/animasi, 30fps saat diam agar tetap halus & dingin */
       if (selangFrame > 0 && (t - tPrev) < selangFrame) { requestAnimationFrame(putar); return; }
     }
     var dt = tPrev ? Math.min(250, Math.max(0, t - tPrev)) : 16; tPrev = t;
@@ -15561,8 +15576,9 @@
           var uEk = 1 - Math.max(0, S.transit.sisa) / Math.max(0.1, S.transit.total), kbEk = window.KK_EKSPEDISI.langkah(S, S.transit, uEk);
           if (kbEk.length) { toast(kbEk.join(' '), 3600); perbaruiHUD(true); }
         }
-        if (S.transit.ke === 'angkutan_mitra' && window.KK_ANGKUTAN) {
-          var uAng = 1 - Math.max(0, S.transit.sisa) / Math.max(0.1, S.transit.total), kbAng = window.KK_ANGKUTAN.langkah(S, S.transit, uAng);
+        if ((S.transit.ke === 'angkutan_mitra' || S.transit.ke === 'angkutan_balik' || S.transit.ke === 'angkutan_jemput') && window.KK_ANGKUTAN) {
+          var uAng = (S.transit.km > 0 && S.transit.kmSelesai != null) ? (S.transit.kmSelesai / S.transit.km) : (1 - Math.max(0, S.transit.sisa) / Math.max(0.1, S.transit.total));
+          var kbAng = window.KK_ANGKUTAN.langkah(S, S.transit, uAng);
           if (kbAng.length) { toast(kbAng.join(' '), 3600); perbaruiHUD(true); }
         }
         if (S.transit.sisa <= 0.001) selesaiTransit();
@@ -15579,6 +15595,10 @@
             else if (typeof smA === 'string') { window.KK_ANGKUTAN.state(S).aktif = null; simpan(); perbaruiAksi(); perbaruiHUD(true); toast(smA, 3200); }
           } else {
             var txBng = window.KK_ANGKUTAN.selesaikanBongkar(S);
+            if (window.KK_ANGKUTAN.pulangKePangkalan) {
+              var pkBl = window.KK_ANGKUTAN.pulangKePangkalan(S);
+              if (pkBl && pkBl.ok && pkBl.transit) { S.transit = pkBl.transit; bunyiStarter(S.transit.kend, S.transit.ke); }
+            }
             simpan(); perbaruiAksi(); perbaruiHUD(true); if (txBng) toast(txBng, 4800);
           }
         }
@@ -16053,6 +16073,7 @@
       }
     };
     $('ojek-panel').onclick = function (e) {
+      var ap = e.target.closest('[data-app]'); if (ap) { app.pesan = ''; return bukaHP(ap.dataset.app); }
       var b = e.target.closest('[data-ojek]'); if (b) aksiOjek(b.dataset.ojek);
     };
     if ($('cepat-btn')) $('cepat-btn').onclick = function () {

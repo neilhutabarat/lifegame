@@ -158,8 +158,8 @@
     var ch = cv.clientHeight || r.height;
     /* P410: resolusi tajam — ikut dpr layar (maks 2) namun dibatasi total piksel agar tetap ringan */
     var dprPerangkat = window.devicePixelRatio || 1;
-    dpr = Math.min(dprPerangkat, 1.35);
-    var batasPx = 780000, luas = Math.max(1, cw * ch);
+    dpr = Math.min(dprPerangkat, 1.5);
+    var batasPx = 900000, luas = Math.max(1, cw * ch);
     if (luas * dpr * dpr > batasPx) dpr = Math.max(1, Math.sqrt(batasPx / luas));
     dpr = Math.min(dpr, Math.max(1, dprPerangkat));
     cv.width = Math.max(1, Math.round(cw * dpr)); cv.height = Math.max(1, Math.round(ch * dpr));
@@ -5544,7 +5544,8 @@
       });
       return;
     }
-    var pas = nonHb.filter(function (k) { return k.pasangan; })[0] || nonHb.filter(function (k) { return k.livingTogether && !k.adalahTamu; })[0] || null;
+    var bukanKeluargaLain = function (k) { return !/ipar|saudara|adik|kakak|mertua|anak|orangtua/i.test(String(k.peran || '') + ' ' + String(k.sebutan || '')); };
+    var pas = nonHb.filter(function (k) { return k.pasangan && bukanKeluargaLain(k); })[0] || nonHb.filter(function (k) { return k.livingTogether && !k.adalahTamu && bukanKeluargaLain(k); })[0] || null;
     var tamu = nonHb.filter(function (k) { return k.adalahTamu; })[0] || null;
     var anakSemua = nonHb.filter(function (k) { return k !== pas && !k.adalahTamu; });
     var bayiList = anakSemua.filter(function (k) { return k.peran === 'anak' && k.usiaBln != null && k.usiaBln < 12; });
@@ -5561,13 +5562,18 @@
       cx.fillStyle = '#fef3c7'; cx.font = '800 16px "Baloo 2", system-ui, sans-serif';
       cx.fillText('z', xKasur + 56, yBantal - 26 - (t / 40) % 14);
       cx.fillText('Z', xKasur + 72, yBantal - 42 - (t / 50) % 16);
-      /* Adik & anggota keluarga lain tidur di kamar masing-masing (bukan di kamar utama) */
+      /* Adik/ipar & anggota keluarga lain tidur di kamar masing-masing (tidak boleh di kasur utama) */
       var lainTidur = nonHb.filter(function (k) { return !k.adalahTamu && k !== pas && !(k.peran === 'anak' && k.usiaBln != null && k.usiaBln < 12); });
       /* P473: bayi tidur di boks bayi di samping ranjang */
       nonHb.filter(function (k) { return !k.adalahTamu && k.peran === 'anak' && k.usiaBln != null && k.usiaBln < 12; }).slice(0, 1).forEach(function (by) { gambarBayiBoks(xKasur + 118, yBantal + 38, t, by, true); });
       if (lainTidur.length && kamarTidurSlots && kamarTidurSlots.length) {
         lainTidur.forEach(function (klS, idxS) {
           var sl = kamarTidurSlots[idxS % kamarTidurSlots.length];
+          var isIparS = /ipar|saudara|adik|kakak|mertua/i.test(String(klS.peran || '') + ' ' + String(klS.sebutan || ''));
+          if (isIparS) {
+            var slIparS = kamarTidurSlots.filter(function (sK) { return /ipar/i.test(sK.nama || ''); })[0];
+            if (slIparS) sl = slIparS;
+          }
           var tpKlS = klS.tampilan || tampilanDariNama(klS.nama, klS.gender, klS.usia < 12);
           var offS = Math.floor(idxS / kamarTidurSlots.length) * 14;
           gambarKepalaPotret(sl.xKasur + 20 + offS, sl.yBantal, 9.5 * SK_TIDUR, klS.gender || 'cewek', tpKlS, { merem: true, rot: -0.14, tanpaLeher: true, baju: klS.gender === 'cewek' ? '#d46a7e' : '#35608a', usia: klS.usia });
@@ -5615,6 +5621,11 @@
       if (kamarTidurSlots && kamarTidurSlots.length) {
         tidurList.forEach(function (klT, idxT) {
           var slT = kamarTidurSlots[idxT % kamarTidurSlots.length];
+          var isIpar = /ipar|saudara|adik|kakak|mertua/i.test(String(klT.peran || '') + ' ' + String(klT.sebutan || ''));
+          if (isIpar) {
+            var slIpar = kamarTidurSlots.filter(function (sK) { return /ipar/i.test(sK.nama || ''); })[0];
+            if (slIpar) slT = slIpar;
+          }
           var tpKlT = klT.tampilan || tampilanDariNama(klT.nama, klT.gender, klT.usia < 12);
           var offT = Math.floor(idxT / kamarTidurSlots.length) * 14;
           var kxT = slT.xKasur + 20 + offT, kyT = slT.yBantal;
@@ -5624,18 +5635,15 @@
           cx.fillText('z', kxT + 22, kyT - 12 - ((t + idxT * 180) / 45) % 10);
         });
       } else {
-        tidurList.slice(0, 4).forEach(function (klT, idxT) {
-          var tpKlT = klT.tampilan || tampilanDariNama(klT.nama, klT.gender, klT.usia < 12);
-          var kyT = yBantal - 4 + idxT * 14;
-          var kxT = xKasur + 26 + (idxT % 2) * 18;
-          gambarKepalaPotret(kxT, kyT, 10.5 * SK_TIDUR, klT.gender || 'cewek', tpKlT, { merem: true, rot: -0.14, tanpaLeher: true, baju: klT.gender === 'cewek' ? '#d46a7e' : '#35608a', usia: klT.usia });
-          if (klT.id) kotakPenghuniRumah.push({ id: klT.id, x: xKasur, y: yBantal - 18, w: 128, h: 58 });
+        /* Di kasur utama hanya boleh pemain & istri/pasangan; ipar/saudara tidur di kamar/kasur lain (tidak naik ke kasur utama) */
+        var anakKecilTidur = tidurList.filter(function (klT) { return klT.peran === 'anak' && (klT.usia || 0) < 8; });
+        anakKecilTidur.slice(0, 2).forEach(function (klT, idxT) {
+          var tpKlT = klT.tampilan || tampilanDariNama(klT.nama, klT.gender, true);
+          var kyT = yBantal + 16 + idxT * 10;
+          var kxT = xKasur + 72 + idxT * 16;
+          gambarKepalaPotret(kxT, kyT, 8.5 * SK_TIDUR, klT.gender || 'cewek', tpKlT, { merem: true, rot: -0.14, tanpaLeher: true, baju: klT.gender === 'cewek' ? '#d46a7e' : '#35608a', usia: klT.usia });
+          if (klT.id) kotakPenghuniRumah.push({ id: klT.id, x: kxT - 18, y: kyT - 18, w: 36, h: 36 });
         });
-        if (tidurList.length) {
-          cx.fillStyle = '#fef3c7'; cx.font = '800 15px "Baloo 2", system-ui, sans-serif';
-          cx.fillText('z', xKasur + 56, yBantal - 24 - (t / 40) % 14);
-          cx.fillText('Z', xKasur + 72, yBantal - 38 - (t / 50) % 16);
-        }
       }
       return;
     }
@@ -7192,29 +7200,8 @@
     cx.restore();
   }
   var BAJU_KERNET = ['#dc2626', '#0284c7', '#16a34a'];
-  /* P514: ukuran mobil pemain disamakan dengan mobil lalu lintas — lebar tampilan dinormalisasi ke lebar rata-rata mobil jalan (model besar mengecil sedikit, model kecil membesar sedikit) */
-  var _skalaPmCache = {};
-  function skalaMobilPemain(mb) {
-    if (!mb || typeof document === 'undefined') return 2.0;
-    var key = String(mb.id || '') + '|' + String(mb.bentuk || '');
-    if (_skalaPmCache[key] != null) return _skalaPmCache[key];
-    var sk = 2.0, asli = cx;
-    try {
-      var c = document.createElement('canvas'); c.width = 700; c.height = 420;
-      var x = c.getContext('2d');
-      cx = x; x.translate(350, 300);
-      gambarMobil(0, 0, mb.bentuk, mb.id, false, 0, 0, false, {});
-      cx = asli;
-      var d = x.getImageData(0, 0, 700, 420).data, x0 = 9999, x1 = -1;
-      for (var yy = 0; yy < 420; yy++) for (var xx = 0; xx < 700; xx++) { if (d[(yy * 700 + xx) * 4 + 3] > 40) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; } }
-      var wN = x1 - x0;
-      if (wN < 100) return 2.0;
-      sk = 2.0 * Math.max(0.88, Math.min(1.05, 118 / wN));
-    } catch (e) { cx = asli; return 2.0; }
-    cx = asli;
-    _skalaPmCache[key] = sk;
-    return sk;
-  }
+  /* Skala mobil pemain selalu identik (2.0) dengan seluruh mobil lalu lintas agar tidak tampak lebih kecil di pangkalan maupun jalan */
+  function skalaMobilPemain() { return 2.0; }
   function gambarMobil(x, y, bentuk, id, kiri, roda, gp, bawaDus, opt) {
     var bid = String(id || '').replace(/-bekas$/, '');
     var w = (opt && opt.warnaCat) || WARNA_MOBIL[bid] || '#e2e8f0';
@@ -9672,6 +9659,7 @@
       : f.ke === 'bus' ? ('🚌 ' + (f.tujuanNama || 'Trayek Bus'))
       : f.ke === 'distribPos' ? ('🏢 Berangkat ke ' + (f.tujuanNama || 'POS'))
       : f.ke === 'angkutan_jemput' ? ('🚚 Menjemput Muatan ke ' + (f.tujuanNama || 'Gudang'))
+      : f.ke === 'angkutan_balik' ? ('↩️ Pulang ke Pangkalan · ' + (f.tujuanNama || 'Warkop'))
       : f.ke === 'angkutan' || f.ke === 'angkutan_mitra' ? ('🚚 ' + (f.tujuanNama || 'Jasa angkutan'))
       : f.ke === 'warkop' ? ((isCar ? '🚗 ' : '🏍️ ') + 'Menuju ' + (f.tujuanNama || 'Warkop')) /* P415 */
       : f.ke === 'kunjungTeman' ? ('🏡 Menuju ' + (f.tujuanNama || 'Rumah Teman'))
