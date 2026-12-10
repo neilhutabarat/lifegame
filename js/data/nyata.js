@@ -1782,6 +1782,18 @@
     kp: { cowok: ['Chol-min', 'Yong-ho', 'Kwang-il', 'Myong-su', 'Sung-ho', 'Jong-il'], cewek: ['Un-ju', 'Hyon-mi', 'Kum-sun', 'Mi-gyong', 'Ok-ju', 'Hye-ryon'], belakang: ['Kim', 'Ri', 'Pak', 'Choe', 'Kang', 'Jang'] },
     cx: { cowok: ['Hafiz', 'Irfan', 'Liam', 'Jack', 'Wei', 'Azman'], cewek: ['Nur', 'Aisyah', 'Chloe', 'Mei', 'Sarah', 'Siti'], belakang: ['Ismail', 'Smith', 'Tan', 'Rahman', 'Lee', 'Wilson'] },
     cc: { cowok: ['Azman', 'Hafiz', 'Zaki', 'Firdaus', 'Liam', 'Noah'], cewek: ['Siti', 'Amina', 'Farah', 'Nadia', 'Emily', 'Grace'], belakang: ['Cocos', 'Ibrahim', 'Ahmad', 'Smith', 'Hassan'] },
+    tr: { cowok: ['Emre', 'Mehmet', 'Ahmet', 'Can', 'Burak', 'Yusuf', 'Kerem', 'Murat'], cewek: ['Elif', 'Zeynep', 'Defne', 'Ece', 'Selin', 'Ayşe', 'Fatma', 'Merve'], belakang: ['Yılmaz', 'Kaya', 'Demir', 'Çelik', 'Şahin', 'Yıldız', 'Aydın', 'Öztürk'] },
+    cy: { cowok: ['Andreas', 'Giorgos', 'Nikos', 'Kemal', 'Mustafa'], cewek: ['Maria', 'Elena', 'Sophia', 'Ayşe', 'Fatma'], belakang: ['Georgiou', 'Christodoulou', 'Charalambous', 'Mehmet', 'Ioannou'] },
+    gr: { cowok: ['Nikos', 'Giorgos', 'Kostas', 'Dimitris', 'Yiannis', 'Alexandros'], cewek: ['Maria', 'Eleni', 'Katerina', 'Sofia', 'Georgia', 'Anna'], belakang: ['Papadopoulos', 'Georgiou', 'Nikolaidis', 'Vasilakis', 'Pappas'] },
+    bg: { cowok: ['Georgi', 'Ivan', 'Dimitar', 'Nikolay', 'Stefan', 'Petar'], cewek: ['Maria', 'Elena', 'Viktoria', 'Gabriela', 'Desislava'], belakang: ['Ivanov', 'Georgiev', 'Dimitrov', 'Petrov', 'Nikolov'] },
+    ro: { cowok: ['Andrei', 'Alexandru', 'Stefan', 'Mihai', 'Vlad', 'Ionut'], cewek: ['Maria', 'Elena', 'Ioana', 'Andreea', 'Ana', 'Sofia'], belakang: ['Popescu', 'Ionescu', 'Popa', 'Dumitru', 'Stan', 'Stoica'] },
+    rs: { cowok: ['Luka', 'Nikola', 'Stefan', 'Marko', 'Aleksandar', 'Milos'], cewek: ['Milica', 'Jelena', 'Marija', 'Ana', 'Jovana', 'Teodora'], belakang: ['Jovanović', 'Petrović', 'Nikolić', 'Marković', 'Đorđević'] },
+    mk: { cowok: ['Aleksandar', 'Nikola', 'Marko', 'Filip', 'Stefan', 'Bojan'], cewek: ['Elena', 'Marija', 'Ana', 'Jovana', 'Sara', 'Tamara'], belakang: ['Stojanovski', 'Nikolovski', 'Petrovski', 'Ivanovski', 'Trajkovski'] },
+    al: { cowok: ['Ardit', 'Besnik', 'Dritan', 'Erion', 'Gentian', 'Kledi'], cewek: ['Elona', 'Fjolla', 'Besa', 'Arta', 'Drita', 'Era'], belakang: ['Hoxha', 'Shehu', 'Prifti', 'Kola', 'Basha', 'Berisha'] },
+    me: { cowok: ['Luka', 'Marko', 'Nikola', 'Stefan', 'Miloš', 'Vuk'], cewek: ['Jelena', 'Milica', 'Ana', 'Sara', 'Ksenija', 'Marija'], belakang: ['Popović', 'Marković', 'Kovačević', 'Vuković', 'Ivanović'] },
+    ba: { cowok: ['Amar', 'Tarik', 'Emir', 'Haris', 'Mirza', 'Kenan'], cewek: ['Amina', 'Lejla', 'Lamija', 'Selma', 'Emina', 'Sara'], belakang: ['Hodžić', 'Kovačević', 'Marković', 'Hadžić', 'Begić'] },
+    hr: { cowok: ['Luka', 'Ivan', 'Marko', 'Josip', 'Filip', 'Mateo'], cewek: ['Mia', 'Lucija', 'Sara', 'Ana', 'Petra', 'Ivana'], belakang: ['Horvat', 'Kovačević', 'Babić', 'Marić', 'Novak'] },
+    si: { cowok: ['Luka', 'Jan', 'Nik', 'Marko', 'Žan', 'Matej'], cewek: ['Eva', 'Sara', 'Lara', 'Ana', 'Maja', 'Nika'], belakang: ['Novak', 'Horvat', 'Kovačič', 'Krajnc', 'Zupančič'] },
     la: {
       cowok: ['Somchai', 'Khamla', 'Bounmy', 'Sengphet', 'Anousone', 'Phouthone', 'Souksavanh', 'Vixay', 'Khamphanh', 'Thongdy', 'Somsak', 'Oudom'],
       cewek: ['Chanthaly', 'Khamla', 'Noy', 'Boua', 'Malaythong', 'Soudaphone', 'Keo', 'Vilayphone', 'Phetsamone', 'Latsamy', 'Dao', 'Thip'],
@@ -1814,7 +1826,7 @@
   function pilihProfilWilayah(kotaId, negaraOpt) {
     var k = String(kotaId || 'pontianak').toLowerCase(), r = Math.random();
     if (negaraOpt && negaraOpt !== 'id' && BANK_NAMA[negaraOpt]) return negaraOpt;
-    var mNeg = /^(sg|my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye|cn|hk|mo|tw|kr|jp|kz|kg|uz|tm|tj|af|np|bt|lk|mv|sy|lb|ps|az|ge|am|mn|kp|cx|cc)_/.exec(k);
+    var mNeg = /^(sg|my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye|cn|hk|mo|tw|kr|jp|kz|kg|uz|tm|tj|af|np|bt|lk|mv|sy|lb|ps|az|ge|am|mn|kp|cx|cc|tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si)_/.exec(k);
     if (mNeg && BANK_NAMA[mNeg[1]]) return mNeg[1];
     if (k === 'singkawang') return r < 0.40 ? 'kalbar_tionghoa' : r < 0.76 ? 'kalbar_melayu' : 'kalbar_dayak';
     if (KALBAR_DAYAK_DOM[k]) return r < 0.56 ? 'kalbar_dayak' : r < 0.88 ? 'kalbar_melayu' : 'kalbar_tionghoa';
