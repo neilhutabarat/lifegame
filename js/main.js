@@ -11656,6 +11656,11 @@
       }).join('') + '</div>' +
       '<p class="catatan">🛵 Mau makan tanpa keluar? Pesan GoFood dari Menu → Makan.</p>');
   }
+  /* P550: tempat makan yang sedang dikunjungi (bukan warkop travel sementara) */
+  function tpTrvLagi() {
+    var t = S && S.diri && S.diri.diTempat;
+    return (t && !t._travelWarkop && t.nama) ? t : null;
+  }
   function bukaMenuTempat(tab) {
     if (!S.diri.diTempat && S.ojek && S.ojek.diWarkop && OJEK.duduk) OJEK.duduk(S, S.ojek.diWarkop, true); /* P422 */
     var t = S.diri.diTempat; if (!t || !TEMPAT) return toast('Kamu belum berada di tempat makan.', 1800);
@@ -12011,7 +12016,7 @@
       var rc = T.tujuan ? TRAVEL.rencana(S, T.tujuan) : null, chips = '';
       var jAltAda = (T.tujuan && T.di !== T.tujuan && RUTE.semuaJalur) ? (RUTE.semuaJalur(T.di, T.tujuan, 3).length >= 2) : false;
       if (travelMini) {
-        html = '<div class="ojek-kartu travel kecil trv-mini"><b>☕ Warkop ' + esc(RUTE.nama(T.di)) + ' · ' + T.antri.length + '/' + f.kursi + ' pnp' + (rc ? ' → ' + esc(rc.nama) : '') + '</b><div class="ojek-tombol"><button type="button" class="chip-tombol" data-trv="warkopMenu">☕ Warkop</button><button type="button" class="chip-tombol' + (casTrvOn ? ' pilih' : '') + '" data-trv="casHp">' + (casTrvOn ? '⚡ Cas' : '🔌 Cas') + '</button>' + tombolHiburanRingkas() + '<button type="button" class="chip-tombol" data-trv="jemput"' + (T.antri.length >= f.kursi ? ' disabled' : '') + '>Jemput</button><button type="button" class="chip-tombol" data-trv="henti">🏨 Istirahat</button><button type="button" class="aksi" data-trv="berangkat"' + (rc ? '' : ' disabled') + '>Berangkat</button>' + tMini + '</div></div>';
+        html = '<div class="ojek-kartu travel kecil trv-mini"><b>☕ Warkop ' + esc(RUTE.nama(T.di)) + ' · ' + T.antri.length + '/' + f.kursi + ' pnp' + (rc ? ' → ' + esc(rc.nama) : '') + '</b><div class="ojek-tombol"><button type="button" class="chip-tombol" data-trv="warkopMenu">' + (tpTrvLagi() ? '🍽️ ' + esc(tpTrvLagi().nama.slice(0, 16)) : '☕ Warkop') + '</button><button type="button" class="chip-tombol' + (casTrvOn ? ' pilih' : '') + '" data-trv="casHp">' + (casTrvOn ? '⚡ Cas' : '🔌 Cas') + '</button>' + tombolHiburanRingkas() + '<button type="button" class="chip-tombol" data-trv="jemput"' + (T.antri.length >= f.kursi ? ' disabled' : '') + '>Jemput</button><button type="button" class="chip-tombol" data-trv="henti">🏨 Istirahat</button><button type="button" class="aksi" data-trv="berangkat"' + (rc ? '' : ' disabled') + '>Berangkat</button>' + tMini + '</div></div>';
       } else {
         T.antri.forEach(function (p) { chips += '<span class="chip-pnp ' + p.tipe + '">' + ikonTipe(p.tipe) + ' ' + esc(p.nama.split(' ')[0]) + '</span>'; });
         for (var i = T.antri.length; i < f.kursi; i++) chips += '<span class="chip-pnp kosong">○</span>';
@@ -12019,7 +12024,7 @@
           (rc ? esc(rc.nama) + ' · ' + rc.km.toLocaleString('id-ID') + ' km · ±' + jamTeks(rc.jam) + (rc.viaTeks ? ' (' + esc(rc.viaTeks) + ')' : '') + (rc.laut ? ' · ⛴️ ' + rupiahPendek(rc.laut) : '') + (rc.tol ? ' · tol ' + rupiahPendek(rc.tol) : '') + ' · ' + rupiahPendek(rc.tarif) + '/kursi' : 'Duduk di warkop mangkal ojek — pilih tujuan, bisa ngopi, makan &amp; cas HP sambil tunggu penumpang.') + '</small>' +
           '<div class="pnp-baris">' + chips + '</div>' +
           '<div class="ojek-tombol"><button type="button" class="chip-tombol pilih" data-trv="pilih">Tujuan</button>' + (jAltAda ? '<button type="button" class="chip-tombol" data-trv="gantiJalur">🛣️ Jalur</button>' : '') +
-          '<button type="button" class="chip-tombol" data-trv="warkopMenu">☕ Menu Warkop</button>' +
+          '<button type="button" class="chip-tombol" data-trv="warkopMenu">' + (tpTrvLagi() ? '🍽️ Menu ' + esc(tpTrvLagi().nama.slice(0, 16)) : '☕ Menu Warkop') + '</button>' +
           '<button type="button" class="chip-tombol' + (casTrvOn ? ' pilih' : '') + '" data-trv="casHp">' + (casTrvOn ? '🔌 Stop Cas' : '🔌 Cas HP') + '</button>' +
           tombolHiburanRingkas() +
           (T.antri.length < f.kursi ? '<button type="button" class="chip-tombol" data-trv="jemput">Jemput</button>' : '') +
@@ -12399,6 +12404,7 @@
       return;
     }
     if (nama === 'warkopMenu') {
+      if (tpTrvLagi()) return bukaMenuTempat('menu'); /* P550: sedang di tempat yang dikunjungi → menu tempat itu, bukan warkop baru */
       var imWkT = infoUangAktif();
       var nmKotaWk = (RUTE && RUTE.nama) ? RUTE.nama((S.travel && S.travel.di) || S.kota) : 'Travel';
       S.diri.diTempat = { id: 'warkop', nama: (imWkT && imWkT.asing ? 'Kedai Kopi Lokal · ' : 'Warkop Pangkalan · ') + nmKotaWk, colokan: true, _travelWarkop: true };
