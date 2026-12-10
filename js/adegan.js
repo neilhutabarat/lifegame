@@ -8051,6 +8051,9 @@
     var fgRgb = gp > 0.4 ? '30,41,59' : '226,240,252', fgA = 0.30 + Math.min(0.12, lvlHujan * 0.04);
     fgG.addColorStop(0, 'rgba(' + fgRgb + ',0)'); fgG.addColorStop(1, 'rgba(' + fgRgb + ',' + fgA.toFixed(3) + ')');
     cx.fillStyle = fgG; cx.fillRect(0, fgH - 84, W, 88);
+    /* P526: cahaya matahari hangat di siang hari (kuning lembut), makin hilang saat gelap */
+    var hangat = Math.max(0, 1 - gp * 2.5) * (1 - lvlHujan * 0.12);
+    if (hangat > 0.01) { cx.fillStyle = 'rgba(255,236,190,' + (0.055 * hangat).toFixed(3) + ')'; cx.fillRect(0, 0, W, H); }
     /* 5. Ruko Modern Neon + Hutan Tropis Kalimantan + Tiang Lampu Jalan / Tol */
     if (bioCur.kota > 0.02) {
       var profHD = profilKotaVisual(s);
