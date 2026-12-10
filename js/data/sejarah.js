@@ -495,7 +495,7 @@
       var ras = { pertalite: 1.0, pertamax: 1.15, turbo: 1.32, solar: 0.96, dexlite: 1.08, dex: 1.18 };
       hargaLokal = Math.round((1.15 * (ras[jenis] || 1)) * 100) / 100;
     }
-    var kurs = kursOpt || KURS_PATOK_BBM[inf.mata] || 16200;
+    var kurs = kursOpt || kursAsing(inf.mata, n) || KURS_PATOK_BBM[inf.mata] || 16200;
     var hargaRp = Math.max(50, Math.round(hargaLokal * kurs));
     return { mata: inf.mata, hargaLokal: hargaLokal, hargaRp: hargaRp, spbu: inf.spbu, ev: inf.ev };
   }
@@ -606,5 +606,66 @@
   function adaPasar(id) { return !!PASAR[id]; }
   function mulaiPasar(id) { return PASAR[id] ? PASAR[id][0][0] : null; }
 
-  g.KK_SEJARAH = { pasar: pasar, adaPasar: adaPasar, mulaiPasar: mulaiPasar, daftar: daftar, fh: fh, fu: fu, faktorUpah: faktorUpah, faktorRokok: faktorRokok, terapkan: terapkan, bbm: bbm, bbmNegara: bbmNegara, spbuNegara: spbuNegara, inflasiTahun: inflasiTahun, umpTahun: umpTahun, ihk: ihk, faktorHarga: faktorHarga, AKHIR_NYATA: AKHIR_NYATA };
+  /* Kurs historis nyata per tahun (unit mata uang lokal per 1 USD, 2020–2026) -> dihitung silang terhadap USD/IDR hari game */
+  var PER_USD_THN = {
+    USD: [1, 1, 1, 1, 1, 1, 1],
+    SGD: [1.38, 1.34, 1.38, 1.34, 1.34, 1.33, 1.31], BND: [1.38, 1.34, 1.38, 1.34, 1.34, 1.33, 1.31],
+    MYR: [4.20, 4.14, 4.40, 4.56, 4.57, 4.42, 4.28], THB: [31.3, 32.0, 35.1, 34.8, 35.3, 34.1, 33.5],
+    MMK: [1380, 1650, 1950, 2100, 2100, 2100, 2100], LAK: [9050, 9650, 14800, 19200, 21600, 21800, 22000],
+    KHR: [4080, 4070, 4090, 4110, 4080, 4050, 4040], VND: [23200, 22900, 23400, 23850, 25100, 25450, 25500],
+    PHP: [49.6, 49.3, 54.5, 55.6, 57.3, 57.8, 57.5], CNY: [6.90, 6.45, 6.73, 7.08, 7.20, 7.26, 7.22],
+    HKD: [7.76, 7.77, 7.83, 7.83, 7.80, 7.78, 7.78], MOP: [7.99, 8.00, 8.06, 8.06, 8.03, 8.01, 8.01],
+    TWD: [29.6, 28.0, 29.8, 31.2, 32.1, 32.5, 32.2], KRW: [1180, 1144, 1292, 1306, 1365, 1410, 1390],
+    JPY: [106.8, 109.8, 131.5, 140.5, 151.5, 150.0, 148.0], INR: [74.1, 73.9, 78.6, 82.6, 83.7, 85.8, 86.2],
+    BDT: [84.8, 85.1, 93.5, 108.0, 117.5, 121.0, 122.0], PKR: [161.8, 162.8, 204.9, 280.4, 278.5, 279.0, 280.0],
+    LKR: [185.5, 198.8, 324.0, 327.0, 302.0, 298.0, 296.0], NPR: [118.5, 118.2, 125.8, 132.1, 133.9, 137.2, 137.9],
+    BTN: [74.1, 73.9, 78.6, 82.6, 83.7, 85.8, 86.2], MVR: [15.4, 15.4, 15.4, 15.4, 15.4, 15.4, 15.4],
+    AFN: [76.8, 82.5, 89.2, 79.5, 71.0, 71.5, 72.0], IRR: [42000, 42000, 50000, 58000, 64800, 68000, 70000],
+    IQD: [1190, 1460, 1460, 1310, 1310, 1310, 1310], KWD: [0.306, 0.302, 0.306, 0.307, 0.307, 0.308, 0.308],
+    JOD: [0.709, 0.709, 0.709, 0.709, 0.709, 0.709, 0.709], SAR: [3.75, 3.75, 3.75, 3.75, 3.75, 3.75, 3.75],
+    AED: [3.6725, 3.6725, 3.6725, 3.6725, 3.6725, 3.6725, 3.6725], QAR: [3.64, 3.64, 3.64, 3.64, 3.64, 3.64, 3.64],
+    BHD: [0.376, 0.376, 0.376, 0.376, 0.376, 0.376, 0.376], OMR: [0.3845, 0.3845, 0.3845, 0.3845, 0.3845, 0.3845, 0.3845],
+    YER: [250, 250, 250, 250, 250, 250, 250], SYP: [1256, 2512, 3000, 8500, 13500, 13500, 13500],
+    LBP: [1507, 1507, 1507, 15000, 89500, 89500, 89500], ILS: [3.44, 3.23, 3.36, 3.68, 3.70, 3.65, 3.64],
+    KZT: [413, 426, 461, 456, 470, 505, 510], UZS: [10050, 10610, 11050, 11750, 12650, 12900, 13000],
+    KGS: [77.3, 84.6, 84.1, 87.8, 86.9, 87.5, 87.8], TJS: [10.3, 11.3, 10.9, 10.9, 10.7, 10.8, 10.9],
+    TMT: [3.5, 3.5, 3.5, 3.5, 3.5, 3.5, 3.5], AZN: [1.70, 1.70, 1.70, 1.70, 1.70, 1.70, 1.70],
+    GEL: [3.11, 3.22, 2.91, 2.63, 2.72, 2.78, 2.77], AMD: [489, 504, 435, 392, 392, 393, 390],
+    MNT: [2813, 2849, 3140, 3450, 3390, 3450, 3480], KPW: [900, 900, 900, 900, 900, 900, 900],
+    AUD: [1.45, 1.33, 1.44, 1.51, 1.52, 1.55, 1.54], TRY: [7.01, 8.89, 16.56, 23.74, 32.85, 36.20, 38.50],
+    EUR: [0.877, 0.845, 0.950, 0.924, 0.924, 0.935, 0.920], BGN: [1.715, 1.653, 1.858, 1.807, 1.807, 1.829, 1.800],
+    RON: [4.24, 4.16, 4.69, 4.57, 4.60, 4.65, 4.60], RSD: [103.1, 99.4, 111.6, 108.3, 108.2, 109.5, 108.0],
+    MKD: [54.0, 52.0, 58.5, 56.9, 56.8, 57.5, 56.8], ALL: [108.6, 103.5, 113.0, 100.8, 92.5, 92.0, 91.5],
+    BAM: [1.715, 1.653, 1.858, 1.807, 1.807, 1.829, 1.800], HUF: [308, 303, 372, 353, 365, 375, 372],
+    CZK: [23.2, 21.7, 23.4, 22.2, 23.2, 23.5, 23.3], PLN: [3.90, 3.86, 4.46, 4.20, 3.98, 4.02, 3.95],
+    CHF: [0.939, 0.914, 0.955, 0.899, 0.880, 0.885, 0.880], GBP: [0.779, 0.727, 0.809, 0.804, 0.783, 0.790, 0.785],
+    DKK: [6.54, 6.29, 7.07, 6.89, 6.90, 6.98, 6.87], SEK: [9.20, 8.58, 10.12, 10.61, 10.56, 10.65, 10.50],
+    NOK: [9.41, 8.59, 9.61, 10.56, 10.74, 10.95, 10.80], ISK: [135.4, 127.0, 135.3, 137.9, 138.0, 139.5, 139.0],
+    UAH: [27.0, 27.3, 32.3, 36.6, 40.2, 41.8, 42.2], MDL: [17.3, 17.7, 18.9, 18.2, 17.8, 18.0, 18.1],
+    BYN: [2.44, 2.54, 2.62, 3.00, 3.25, 3.28, 3.30], RUB: [72.1, 73.7, 68.5, 85.2, 92.6, 95.0, 96.0]
+  };
+  function kursAsing(mata, n) {
+    if (!mata || mata === 'IDR') return 1;
+    var row = PER_USD_THN[mata];
+    var hariVal = n != null ? n : dn(2020, 1, 1);
+    var usdIdr = pasar('usd', hariVal);
+    if (usdIdr == null) {
+      var tblU = PASAR.usd;
+      usdIdr = hariVal < tblU[0][0] ? tblU[0][1] : tblU[tblU.length - 1][1];
+    }
+    if (!row) return null;
+    var d = new Date(hariVal * HARI), y = d.getUTCFullYear();
+    var mFrac = (d.getUTCMonth() + d.getUTCDate() / 30) / 12;
+    var i0 = Math.max(0, Math.min(6, y - 2020));
+    var i1 = Math.min(6, i0 + 1);
+    var perUsd = row[i0] + (row[i1] - row[i0]) * mFrac;
+    var k = usdIdr / Math.max(0.01, perUsd);
+    if (k >= 1000) return Math.round(k / 10) * 10;
+    if (k >= 100) return Math.round(k);
+    if (k >= 10) return Math.round(k * 10) / 10;
+    if (k >= 1) return Math.round(k * 100) / 100;
+    return Math.round(k * 1000) / 1000;
+  }
+
+  g.KK_SEJARAH = { pasar: pasar, adaPasar: adaPasar, mulaiPasar: mulaiPasar, daftar: daftar, fh: fh, fu: fu, faktorUpah: faktorUpah, faktorRokok: faktorRokok, terapkan: terapkan, bbm: bbm, bbmNegara: bbmNegara, spbuNegara: spbuNegara, kursAsing: kursAsing, inflasiTahun: inflasiTahun, umpTahun: umpTahun, ihk: ihk, faktorHarga: faktorHarga, AKHIR_NYATA: AKHIR_NYATA };
 })(typeof window !== 'undefined' ? window : globalThis);

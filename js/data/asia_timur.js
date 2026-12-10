@@ -77,19 +77,7 @@
   };
   var A_MO = ['mo_makau', 'Makau', MO_DATA, null, { mo_mfm_kota: ['Macau Mosque'] }, { luarNegeri: true, negara: 'mo', penduduk: { mo_macau: 685000 } }];
 
-  /* === 3. TAIWAN (TW) === */
-  var TW_P = 'Taiwan (Taipei–Taichung–Kaohsiung)';
-  var TW_DATA = {
-    tw_taipei: bangun(TW_P, 'Taiwan Utara (Taipei–Keelung–Taoyuan)', [
-      ['tw_tpe_kota', 'Taipei, New Taipei, Keelung Port & Taoyuan', 25.0330, 121.5654, 'kota', 'Xinyi (Taipei 101)|Ximending|Daan|Banqiao|Taoyuan|Keelung Port (RoRo ↔ Xiamen)|Jiufen|Tamsui', 1]
-    ]),
-    tw_kaohsiung: bangun(TW_P, 'Taiwan Tengah & Selatan (Taichung–Tainan–Kaohsiung)', [
-      ['tw_khh_kota', 'Taichung, Tainan, Kaohsiung & Hualien', 22.6273, 120.3014, 'kota', 'Taichung Xitun|Sun Moon Lake|Tainan Anping|Kaohsiung Pier-2|Kaohsiung Port|Kenting|Hualien Taroko', 1]
-    ])
-  };
-  var A_TW = ['tw_taiwan', 'Taiwan', TW_DATA, null, { tw_tpe_kota: ['Taipei Grand Mosque'] }, { luarNegeri: true, negara: 'tw', penduduk: { tw_taipei: 11200000, tw_kaohsiung: 12200000 } }];
-
-  [A_CN, A_HK, A_MO, A_TW].forEach(function (a) {
+  [A_CN, A_HK, A_MO].forEach(function (a) {
     if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, a);
     else { g._KK_PENDING_PROV = g._KK_PENDING_PROV || []; g._KK_PENDING_PROV.push(a); }
   });
