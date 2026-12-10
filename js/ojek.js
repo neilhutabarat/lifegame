@@ -808,7 +808,7 @@
     var isMoge = !isCar && /^(zx4rr|zx6r|zx10r|harleysport|r1m|cbr1000|r6)$/.test(mId);
     var isSuv = isCar && S && S.mobil && (S.mobil.bentuk === 'suv' || S.mobil.bentuk === 'pikap');
     var vmaxKend = (g.KK_RUTE && g.KK_RUTE.vmaxKendaraan) ? g.KK_RUTE.vmaxKendaraan(S, isCar ? 'mobil' : 'motor') : (isCar ? 170 : 100);
-    var mulusCap = Math.round(vmaxKend * (isCar ? 0.88 : 0.93));
+    var mulusCap = Math.round(isCar ? Math.min(115, vmaxKend * 0.88) : vmaxKend * 0.85); /* P547: mobil maks 115 km/j & 88% vmax; motor 85% vmax di aspal mulus */
     var loNorm = isCar ? Math.max(54, Math.round(mulusCap * 0.58)) : isMoge ? Math.max(68, Math.round(mulusCap * 0.56)) : isNonMatic ? Math.max(56, Math.round(mulusCap * 0.62)) : Math.max(46, Math.round(mulusCap * 0.62));
     var hiNorm = mulusCap;
     var mnK = ((S && S.hari) || 0) * 1440 + ((S && S.menit) || 0);

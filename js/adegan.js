@@ -9793,7 +9793,8 @@
     var txR = null, tekR = '';
     if (u < 0.2) { txR = 230 - u / 0.2 * 300; tekR = 'Keluar ' + (f.namaAwal || RUTE_NAMA(f.dari)).slice(0, 18); }
     else if (u > 0.82) { txR = 240 - (u - 0.82) / 0.18 * 280; tekR = 'Menuju ' + (f.namaAkhir || RUTE_NAMA(f.ke)).slice(0, 18); }
-    var carX = W * 0.46, carY = G.carY;
+    /* P546: mobil kita di lajur kiri (lajur atas, arah kanan); lawan arah di lajur kanan (lajur bawah) */
+    var carX = W * 0.46, carY = jt + 30;
     var st = gambarJalanHD(s, t, dt || 16, {
       kdSusp: s.mobil,
       hor: hor, jalanTop: jt, kmh: f.kmh || 40, u: u, sk: G.sk,
@@ -9802,20 +9803,20 @@
       isCar: true, vehX: carX, vehY: carY, frontTireX: carX + 26, rearTireX: carX - 26, tireY: carY + 2
     });
     var gp = st.gp, goyang = st.goyang + (st.swerveY || 0), mob = s.mobil || { bentuk: 'mpv', id: 'avanza' };
-    /* P76 (Poin 3): Mobil lawan arah Travel di lajur bawah (jt+84) menghadap KIRI (kiri=true) & melaju ke KIRI (tidak lagi jalan mundur di lajur kita!) */
     var skTrv = skalaMobilPemain(mob);
     var lajuLawanTrv = hdScroll * 2.2 + t * 0.30;
     var siklusTrv = Math.floor(lajuLawanTrv / (W + 280)) % 3;
     var sx = W + 110 - (lajuLawanTrv % (W + 280));
-    cx.save(); cx.translate(sx, jt + 96); cx.scale(skTrv, skTrv);
-    gambarMobil(0, 0, ['mpv', 'hatch', 'suv'][siklusTrv], ['avanza', 'agya', 'rush'][siklusTrv], true, t * 0.024, gp, false, { adaSupir: true, baju: '#334155' });
-    cx.restore();
     var lrTrv = lampuMobilLayar(mob, carX, carY + 8 + goyang, skTrv, true);
     gambarBloomLampuRem(lrTrv.x, lrTrv.y, gp);
     cx.save(); cx.translate(carX, carY + 8 + goyang); cx.scale(skTrv, skTrv);
     gambarMobil(0, 0, mob.bentuk, mob.id, false, st.wheel, gp, false, { warnaCat: mob.warnaCat, kotor: mob.kotor || 0, jenisKotor: mob.jenisKotor || '', adaSupir: true, adaPenumpang: (f.penumpang || 0) > 0, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain });
     cx.restore();
     var lpC = lampuMobilLayar(mob, carX, carY + 8 + goyang, skTrv, false); pencahayaanLuar(m, t, jt, lpC.x, lpC.y, !!s.biled);
+    /* P546: lawan arah di lajur bawah (lebih dekat ke kamera) digambar SETELAH mobil kita, jadi menutupi secara benar sesuai kedalaman */
+    cx.save(); cx.translate(sx, jt + 80); cx.scale(skTrv, skTrv);
+    gambarMobil(0, 0, ['mpv', 'hatch', 'suv'][siklusTrv], ['avanza', 'agya', 'rush'][siklusTrv], true, t * 0.024, gp, false, { adaSupir: true, baju: '#334155' });
+    cx.restore();
     gambarCipratanHD(dt || 16);
     if ((f.kmh || 0) > 58) {
       cx.strokeStyle = 'rgba(255,255,255,' + Math.min(0.45, ((f.kmh || 0) - 58) / 145).toFixed(2) + ')'; cx.lineWidth = 1.5;
@@ -9825,7 +9826,7 @@
       }
     }
     gambarHujanRealistis(s, t, jt, 0);
-    teksTengah((f.judulA || RUTE_NAMA(f.dari)).slice(0, 22) + ' → ' + (f.judulB || RUTE_NAMA(f.ke)).slice(0, 22), yJudulLayar(carY - 82), 15.5);
+    teksTengah((f.judulA || RUTE_NAMA(f.dari)).slice(0, 22) + ' → ' + (f.judulB || RUTE_NAMA(f.ke)).slice(0, 22), yJudulLayar(jt - 24), 15.5);
   }
   function gambarKapalTravel(s, t) {
     var f = s.travel, m = s.menit % 1440, gp = gelap(m), G = geomTravel(s), hor = Math.min(G.hor - 40, H * 0.5);

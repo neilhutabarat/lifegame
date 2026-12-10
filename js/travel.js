@@ -535,7 +535,7 @@
     var tk = pakaiVariasi ? infoTikunganRuas(r, kmPos, kId) : { tikungan: false, tajam: 0, faktor: 1, alasan: '' };
     var v, maxJ;
     if (kId === 'tol') {
-      var vTolLurus = vmax * 0.93;
+      var vTolLurus = vmax * 0.88; /* P547: tol 93% -> 88% vmax */
       if (!pakaiVariasi) {
         /* Estimasi rata-rata gabungan jalur lurus (~78% @93% vmax) & tikungan/ramp tol */
         v = vTolLurus * (isHujan ? 0.84 : 1) * 0.87;
@@ -550,7 +550,7 @@
         v = vTolLurus * (isHujan ? 0.84 : (0.97 + 0.03 * wave));
         maxJ = Math.max(kdJ.vMaxJalan || 285, Math.ceil(vTolLurus)) * (isHujan ? 0.84 : 1);
         n = 5;
-        ket = isHujan ? 'Tol lurus (hujan — jaga jarak)' : 'Tol lurus (hingga 93% vmax)';
+        ket = isHujan ? 'Tol lurus (hujan — jaga jarak)' : 'Tol lurus (hingga 88% vmax)';
       }
     } else if (kId === 'bergelombang') {
       v = (50 + 10 * wave) * (isHujan ? 0.88 : 1);
@@ -577,7 +577,7 @@
       var vMulusMob = vmax * 0.88;
       if (!pakaiVariasi) {
         v = vMulusMob * (isHujan ? 0.88 : 1) * 0.90;
-        maxJ = Math.max(kdJ.vMaxJalan || 100, Math.ceil(vMulusMob)) * (isHujan ? 0.88 : 1);
+        maxJ = Math.min(kdJ.vMaxJalan || 115, Math.ceil(vMulusMob)) * (isHujan ? 0.88 : 1); /* P547: aspal mulus maks 110-120 km/j */
       } else if (tk.tikungan) {
         var batasBelokM = Math.min(vMulusMob * tk.faktor, 105 - tk.tajam * 30) * (isHujan ? 0.88 : 1);
         v = batasBelokM;
@@ -586,7 +586,7 @@
         ket = tk.alasan;
       } else {
         v = vMulusMob * (isHujan ? 0.88 : (0.96 + 0.04 * wave));
-        maxJ = Math.max(kdJ.vMaxJalan || 100, Math.ceil(vMulusMob)) * (isHujan ? 0.88 : 1);
+        maxJ = Math.min(kdJ.vMaxJalan || 115, Math.ceil(vMulusMob)) * (isHujan ? 0.88 : 1); /* P547: aspal mulus maks 110-120 km/j */
         n = 4;
         ket = isHujan ? 'Aspal mulus (hujan — jaga jarak)' : 'Aspal mulus (hingga 88% vmax)';
       }
