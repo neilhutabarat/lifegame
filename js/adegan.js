@@ -6918,6 +6918,8 @@
     cx.quadraticCurveTo(-hR * 0.95, -11.5, -hR * 0.92, -5.0);
     cx.closePath(); cx.fill(); cx.stroke();
     cx.fillStyle = 'rgba(148,197,235,0.48)'; cx.fillRect(3.5, -16.5, 8.5, 3.0);
+    /* P524: kilau cahaya di atas helm agar tampak mengilap (bukan bidang datar) */
+    cx.fillStyle = 'rgba(255,255,255,0.38)'; cx.beginPath(); cx.ellipse(-4.2, -20.2, 4.2, 1.5, -0.45, 0, Math.PI * 2); cx.fill();
   }
   /* badan dengan siluet jelas: cewek = dada menonjol di depan, pinggang ramping, bokong menonjol di belakang; cowok = datar/tegap */
   function badanManusia(hx, hy, Sx, Sy, lean, colTop, colBot, skinM, cewek) {
