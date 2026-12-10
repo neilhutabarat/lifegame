@@ -103,27 +103,7 @@
   };
   var A_KR = ['kr_korea', 'Korea Selatan', KR_DATA, null, { kr_sel_kota: ['Seoul Central Mosque Itaewon'], kr_pus_kota: ['Busan Al-Fatah Mosque'] }, { luarNegeri: true, negara: 'kr', penduduk: { kr_seoul: 26000000, kr_busan: 25600000 } }];
 
-  /* === 5. JEPANG (JP) === */
-  var JP_P = 'Jepang (Tokyo–Osaka–Fukuoka)';
-  var JP_DATA = {
-    jp_tokyo: bangun(JP_P, 'Kanto (Tokyo–Yokohama–Chiba–Fuji)', [
-      ['jp_tyo_kota', 'Tokyo 23 Wards (Shinjuku–Shibuya–Asakusa)', 35.6762, 139.6503, 'kota', 'Shinjuku|Shibuya|Ginza|Akihabara|Asakusa|Ueno|Roppongi|Odaiba|Tokyo Port', 1],
-      ['jp_tyo_yokohama', 'Yokohama, Chiba, Hakone & Kawaguchiko', 35.4437, 139.6380, 'kota', 'Minato Mirai Yokohama|Yokohama Chinatown|Kawasaki|Chiba Makuhari|Kamakura|Hakone|Mount Fuji (Kawaguchiko)', 1]
-    ]),
-    jp_osaka: bangun(JP_P, 'Kansai & Chubu (Osaka–Kyoto–Kobe–Nagoya)', [
-      ['jp_osa_kota', 'Osaka, Kyoto, Kobe & Nagoya', 34.6937, 135.5023, 'kota', 'Namba Dotonbori Osaka|Umeda|Osaka Nanko Port (Feri ↔ Busan/Shanghai)|Kyoto Gion|Arashiyama|Kobe Harborland|Nara|Nagoya Sakae', 1]
-    ]),
-    jp_fukuoka: bangun(JP_P, 'Kyushu, Chugoku & Hokkaido (Fukuoka–Hiroshima–Sapporo)', [
-      ['jp_fuk_kota', 'Fukuoka (Hakata Port ↔ Busan), Nagasaki & Hiroshima', 33.5902, 130.4017, 'pesisir', 'Hakata Port (Feri ↔ Busan)|Tenjin Fukuoka|Kumamoto|Nagasaki|Hiroshima Peace Park|Miyajima', 1],
-      ['jp_fuk_sapporo', 'Sapporo, Otaru & Sendai (Jepang Utara)', 43.0618, 141.3545, 'kota', 'Odori Sapporo|Susukino|Otaru Canal|Hakodate|Sendai|Aomori', 1]
-    ]),
-    jp_okinawa: bangun(JP_P, 'Okinawa & Kepulauan Ryukyu (Naha–Ishigaki–Miyakojima)', [
-      ['jp_oka_kota', 'Naha, Churaumi, Miyakojima & Ishigaki', 26.2124, 127.6809, 'pesisir', 'Kokusai Dori Naha|Shuri Castle|Naha Tomari Port|Okinawa Churaumi|Miyakojima|Ishigaki Island|Yonaguni', 1]
-    ])
-  };
-  var A_JP = ['jp_jepang', 'Jepang', JP_DATA, null, { jp_tyo_kota: ['Tokyo Camii (Masjid Tokyo)', 'Asakusa Senso-ji'], jp_osa_kota: ['Osaka Masjid', 'Kobe Muslim Mosque'] }, { luarNegeri: true, negara: 'jp', penduduk: { jp_tokyo: 37200000, jp_osaka: 29500000, jp_fukuoka: 24500000, jp_okinawa: 1470000 } }];
-
-  [A_CN, A_HK, A_MO, A_TW, A_KR, A_JP].forEach(function (a) {
+  [A_CN, A_HK, A_MO, A_TW, A_KR].forEach(function (a) {
     if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, a);
     else { g._KK_PENDING_PROV = g._KK_PENDING_PROV || []; g._KK_PENDING_PROV.push(a); }
   });
