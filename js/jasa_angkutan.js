@@ -464,7 +464,8 @@
   /* 9. Notif Chat Masuk Dadakan dengan Panggilan Nama Singkatan Pemain */
   function cekNotifOrder(S) {
     var st = state(S);
-    if (!S || !S.mobil || !MOBIL().pikap(S)) return null;
+    if (!S || !S.mobil || !MOBIL().pikap(S) || !MOBIL().siapPakai(S)) return null;
+    if (S.kunjunganIstriLn || S.diMessKapal) return null;
     var sedangPulangKosong = !!(S.transit && (S.transit.ke === 'angkutan_mitra' || S.transit.ke === 'angkutan_balik') && S.transit.angkutan && S.transit.angkutan.pulangKosong);
     if (st.aktif && !sedangPulangKosong) return st.notif;
     if (st.fase || (S.transit && !sedangPulangKosong)) return st.notif;
@@ -612,9 +613,6 @@
     var sedangPulangKosong = !!(S.transit && (S.transit.ke === 'angkutan_mitra' || S.transit.ke === 'angkutan_balik') && S.transit.angkutan && S.transit.angkutan.pulangKosong);
     if (sedangPulangKosong) {
       var Tpk = S.transit, uPk = (Tpk.km > 0 && Tpk.kmSelesai != null) ? Math.max(0, Math.min(1, Tpk.kmSelesai / Tpk.km)) : (Tpk.total > 0 ? Math.max(0, Math.min(1, 1 - (Tpk.sisa || 0) / Tpk.total)) : 0);
-      if (Tpk.bbmSisa > 0 && Tpk.bbmTarget === 'mobil' && S.mobil) {
-        S.mobil.isi = Math.max(0, S.mobil.isi - Tpk.bbmSisa * uPk);
-      }
       if (uPk >= 0.55 && S.kota) st.posisiKota = S.kota;
       S.transit = null; st.aktif = null; st.fase = null;
     }
