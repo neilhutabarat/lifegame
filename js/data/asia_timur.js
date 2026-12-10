@@ -46,11 +46,14 @@
     cn_xinjiang: bangun(CN_W, 'Xinjiang (Urumqi–Kashgar–Khunjerab ↔ Pakistan & Khorgos ↔ Kazakhstan)', [
       ['cn_xj_urumqi', 'Urumqi, Turpan & Khorgos Border (↔ Kazakhstan)', 43.8256, 87.6168, 'tanah', 'Urumqi Tianshan|Grand Bazaar|Turpan Oasis|Khorgos Port (↔ Almaty Kazakhstan)|Yining|Alashankou'],
       ['cn_xj_kashgar', 'Kashgar, Tashkurgan & Khunjerab Pass (↔ Gilgit Pakistan)', 39.4704, 75.9897, 'gunung', 'Kashgar Old City|Id Kah Mosque|Karakul Lake|Tashkurgan|Khunjerab Pass (↔ Sost Pakistan N35)|Irkeshtam (↔ Kirgizstan)']
+    ]),
+    cn_hainan: bangun(CN_S, 'Hainan (Pulau Tropis Tiongkok · Haikou–Sanya)', [
+      ['cn_han_kota', 'Haikou, Sanya, Wenchang & Qionghai', 20.0440, 110.1983, 'pesisir', 'Haikou Qilou Old Street|Xuwen–Haikou RoRo Ferry|Wenchang Space Launch|Qionghai Boao|Wanning|Sanya Yalong Bay|Nanshan Guanyin', 1]
     ])
   };
   var PENDUDUK_CN = {
     cn_guangxi: 50100000, cn_yunnan: 47200000, cn_guangdong: 126500000, cn_fujian: 41800000,
-    cn_shanghai: 85000000, cn_shandong: 101600000, cn_beijing: 35600000, cn_sichuan: 115000000, cn_xinjiang: 25900000
+    cn_shanghai: 85000000, cn_shandong: 101600000, cn_beijing: 35600000, cn_sichuan: 115000000, cn_xinjiang: 25900000, cn_hainan: 10300000
   };
   var IBADAH_CN = {
     cn_xj_kashgar: ['Id Kah Mosque Kashgar'],
@@ -113,9 +116,12 @@
     jp_fukuoka: bangun(JP_P, 'Kyushu, Chugoku & Hokkaido (Fukuoka–Hiroshima–Sapporo)', [
       ['jp_fuk_kota', 'Fukuoka (Hakata Port ↔ Busan), Nagasaki & Hiroshima', 33.5902, 130.4017, 'pesisir', 'Hakata Port (Feri ↔ Busan)|Tenjin Fukuoka|Kumamoto|Nagasaki|Hiroshima Peace Park|Miyajima', 1],
       ['jp_fuk_sapporo', 'Sapporo, Otaru & Sendai (Jepang Utara)', 43.0618, 141.3545, 'kota', 'Odori Sapporo|Susukino|Otaru Canal|Hakodate|Sendai|Aomori', 1]
+    ]),
+    jp_okinawa: bangun(JP_P, 'Okinawa & Kepulauan Ryukyu (Naha–Ishigaki–Miyakojima)', [
+      ['jp_oka_kota', 'Naha, Churaumi, Miyakojima & Ishigaki', 26.2124, 127.6809, 'pesisir', 'Kokusai Dori Naha|Shuri Castle|Naha Tomari Port|Okinawa Churaumi|Miyakojima|Ishigaki Island|Yonaguni', 1]
     ])
   };
-  var A_JP = ['jp_jepang', 'Jepang', JP_DATA, null, { jp_tyo_kota: ['Tokyo Camii (Masjid Tokyo)', 'Asakusa Senso-ji'], jp_osa_kota: ['Osaka Masjid', 'Kobe Muslim Mosque'] }, { luarNegeri: true, negara: 'jp', penduduk: { jp_tokyo: 37200000, jp_osaka: 29500000, jp_fukuoka: 24500000 } }];
+  var A_JP = ['jp_jepang', 'Jepang', JP_DATA, null, { jp_tyo_kota: ['Tokyo Camii (Masjid Tokyo)', 'Asakusa Senso-ji'], jp_osa_kota: ['Osaka Masjid', 'Kobe Muslim Mosque'] }, { luarNegeri: true, negara: 'jp', penduduk: { jp_tokyo: 37200000, jp_osaka: 29500000, jp_fukuoka: 24500000, jp_okinawa: 1470000 } }];
 
   [A_CN, A_HK, A_MO, A_TW, A_KR, A_JP].forEach(function (a) {
     if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, a);

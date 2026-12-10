@@ -111,7 +111,22 @@
   };
   var A_KP = ['kp_korut', 'Korea Utara', KP_DATA, null, { kp_fnj_kota: ['Ar-Rahman Mosque Pyongyang'] }, { luarNegeri: true, negara: 'kp', penduduk: { kp_pyongyang: 26100000 } }];
 
-  [A_NP, A_BT, A_LK, A_MV, A_SY, A_LB, A_PS, A_AZ, A_GE, A_AM, A_MN, A_KP].forEach(function (a) {
+  /* === 13. PULAU CHRISTMAS (CX) & KEPULAUAN COCOS / KEELING (CC) — Samudra Hindia Selatan Jawa === */
+  var CX_DATA = {
+    cx_christmas: bangun('Pulau Christmas (Samudra Hindia · Selatan Jawa)', 'Flying Fish Cove, Kampong & Drumsite', [
+      ['cx_xch_kota', 'Flying Fish Cove, Kampong & Poon Saan', -10.4212, 105.6791, 'pesisir', 'Flying Fish Cove|Kampong (Melayu Christmas)|Poon Saan|Drumsite|Silver City|The Dales|Dolly Beach', 1]
+    ])
+  };
+  var A_CX = ['cx_christmas', 'Pulau Christmas', CX_DATA, null, { cx_xch_kota: ['Masjid Kampong Christmas Island'] }, { luarNegeri: true, negara: 'cx', penduduk: { cx_christmas: 1850 } }];
+
+  var CC_DATA = {
+    cc_cocos: bangun('Kepulauan Cocos / Keeling (Melayu Cocos)', 'West Island, Home Island & Direction Island', [
+      ['cc_cck_kota', 'West Island, Bantam (Home Island) & Direction Island', -12.1869, 96.8283, 'pesisir', 'West Island|Home Island (Bantam · Melayu Cocos)|Direction Island|Horsburgh Island|South Island', 1]
+    ])
+  };
+  var A_CC = ['cc_cocos', 'Kepulauan Cocos (Keeling)', CC_DATA, null, { cc_cck_kota: ['Home Island Mosque Cocos'] }, { luarNegeri: true, negara: 'cc', penduduk: { cc_cocos: 600 } }];
+
+  [A_NP, A_BT, A_LK, A_MV, A_SY, A_LB, A_PS, A_AZ, A_GE, A_AM, A_MN, A_KP, A_CX, A_CC].forEach(function (a) {
     if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, a);
     else { g._KK_PENDING_PROV = g._KK_PENDING_PROV || []; g._KK_PENDING_PROV.push(a); }
   });

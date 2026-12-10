@@ -92,9 +92,12 @@
     ye_aden: bangun(YE_P, 'Yaman Selatan & Timur (Aden–Tarim–Al-Wadiah)', [
       ['ye_ade_kota', 'Aden Crater, Mukalla & Al-Mahrah', 12.7855, 45.0187, 'pesisir', 'Crater Aden|Gold Mohur|Little Aden|Abyan|Shabwah (Ataq)|Al-Mukalla|Ash-Shihr|Al-Ghaydah (↔ Oman)'],
       ['ye_ade_tarim', 'Hadhramaut (Tarim–Seiyun–Shibam) & Al-Wadiah', 15.9442, 48.7872, 'tanah', 'Tarim (Kota Seribu Wali)|Seiyun Palace|Shibam Hadhramaut (UNESCO)|Al-Qatn|Al-Abr|Al-Wadiah Border (↔ Sharurah Arab Saudi)']
+    ]),
+    ye_socotra: bangun(YE_P, 'Kepulauan Socotra (Samudra Hindia)', [
+      ['ye_sct_hadibu', 'Hadibu, Qalansiyah & Hutan Pohon Darah Naga', 12.6486, 54.0193, 'pesisir', 'Hadibu|Qalansiyah Lagoon|Detwah|Dixam Plateau (Dragon\'s Blood Forest)|Hoq Cave|Socotra Port', 1]
     ])
   };
-  var PENDUDUK_YE = { ye_sanaa: 21500000, ye_aden: 12500000 };
+  var PENDUDUK_YE = { ye_sanaa: 21500000, ye_aden: 12500000, ye_socotra: 65000 };
   var IBADAH_YE = {
     ye_sah_kota: ['Great Mosque of Sana\'a', 'Al-Saleh Mosque'],
     ye_ade_tarim: ['Al-Muhdhar Mosque Tarim', 'Dar al-Mustafa Tarim']

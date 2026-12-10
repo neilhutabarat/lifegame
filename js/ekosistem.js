@@ -786,13 +786,14 @@
     AMD: { kunci: 'tabunganAmd', simbol: '֏', nama: 'Dram Armenia', kurs: 'kursAmd', minTukar: 1000 },
     MNT: { kunci: 'tabunganMnt', simbol: '₮', nama: 'Tugrik Mongolia', kurs: 'kursMnt', minTukar: 10000 },
     KPW: { kunci: 'tabunganKpw', simbol: '₩', nama: 'Won Korea Utara', kurs: 'kursKpw', minTukar: 1000 },
+    AUD: { kunci: 'tabunganAud', simbol: 'A$', nama: 'Dolar Australia', kurs: 'kursAud' },
     LAK: { kunci: 'tabunganLak', simbol: '₭', nama: 'Kip Laos', kurs: 'kursLak', minTukar: 10000 },
     KHR: { kunci: 'tabunganKhr', simbol: '៛', nama: 'Riel Kamboja', kurs: 'kursKhr', minTukar: 2000 },
     VND: { kunci: 'tabunganVnd', simbol: '₫', nama: 'Dong Vietnam', kurs: 'kursVnd', minTukar: 10000 },
     PHP: { kunci: 'tabunganPhp', simbol: '₱', nama: 'Peso Filipina', kurs: 'kursPhp' },
     USD: { kunci: 'tabunganUsd', simbol: '$', nama: 'Dolar AS', kurs: 'kursUsd' }
   };
-  var KURS_LN_DEF = { SGD: 12460, MYR: 3860, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, AED: 4410, QAR: 4450, BHD: 42950, OMR: 42080, YER: 64, CNY: 2240, HKD: 2080, MOP: 2020, TWD: 505, KRW: 11.8, JPY: 108, KZT: 33, KGS: 186, UZS: 1.28, TMT: 4620, TJS: 1520, AFN: 228, NPR: 120, BTN: 192, LKR: 54, MVR: 1050, SYP: 1.2, LBP: 0.18, ILS: 4450, AZN: 9530, GEL: 5850, AMD: 41.5, MNT: 4.7, KPW: 18, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278, USD: 16200 };
+  var KURS_LN_DEF = { SGD: 12460, MYR: 3860, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, AED: 4410, QAR: 4450, BHD: 42950, OMR: 42080, YER: 64, CNY: 2240, HKD: 2080, MOP: 2020, TWD: 505, KRW: 11.8, JPY: 108, KZT: 33, KGS: 186, UZS: 1.28, TMT: 4620, TJS: 1520, AFN: 228, NPR: 120, BTN: 192, LKR: 54, MVR: 1050, SYP: 1.2, LBP: 0.18, ILS: 4450, AZN: 9530, GEL: 5850, AMD: 41.5, MNT: 4.7, KPW: 18, AUD: 10500, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278, USD: 16200 };
   function kursLn(S, mata) { var e = siapkan(S); return (MATA_LN[mata] && e[MATA_LN[mata].kurs]) || KURS_LN_DEF[mata] || 12460; }
   function transaksiLn(S, mata, aksi, jml) {
     if (mata === 'SGD') return transaksiSgd(S, aksi, jml);

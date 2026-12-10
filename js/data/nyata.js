@@ -1780,6 +1780,8 @@
     am: { cowok: ['Armen', 'Hayk', 'Tigran', 'Davit', 'Aram', 'Karen'], cewek: ['Ani', 'Nare', 'Mane', 'Lilit', 'Sona', 'Mariam'], belakang: ['Sargsyan', 'Grigoryan', 'Harutyunyan', 'Hakobyan', 'Petrosyan'] },
     mn: { cowok: ['Bat', 'Temuulen', 'Batzorig', 'Enkhbat', 'Ganbold', 'Tuvshin'], cewek: ['Sarantuya', 'Oyun', 'Nomin', 'Anujin', 'Bolormaa', 'Khulan'], belakang: ['Batbayar', 'Ganbaatar', 'Erdene', 'Munkh', 'Sukhbaatar'] },
     kp: { cowok: ['Chol-min', 'Yong-ho', 'Kwang-il', 'Myong-su', 'Sung-ho', 'Jong-il'], cewek: ['Un-ju', 'Hyon-mi', 'Kum-sun', 'Mi-gyong', 'Ok-ju', 'Hye-ryon'], belakang: ['Kim', 'Ri', 'Pak', 'Choe', 'Kang', 'Jang'] },
+    cx: { cowok: ['Hafiz', 'Irfan', 'Liam', 'Jack', 'Wei', 'Azman'], cewek: ['Nur', 'Aisyah', 'Chloe', 'Mei', 'Sarah', 'Siti'], belakang: ['Ismail', 'Smith', 'Tan', 'Rahman', 'Lee', 'Wilson'] },
+    cc: { cowok: ['Azman', 'Hafiz', 'Zaki', 'Firdaus', 'Liam', 'Noah'], cewek: ['Siti', 'Amina', 'Farah', 'Nadia', 'Emily', 'Grace'], belakang: ['Cocos', 'Ibrahim', 'Ahmad', 'Smith', 'Hassan'] },
     la: {
       cowok: ['Somchai', 'Khamla', 'Bounmy', 'Sengphet', 'Anousone', 'Phouthone', 'Souksavanh', 'Vixay', 'Khamphanh', 'Thongdy', 'Somsak', 'Oudom'],
       cewek: ['Chanthaly', 'Khamla', 'Noy', 'Boua', 'Malaythong', 'Soudaphone', 'Keo', 'Vilayphone', 'Phetsamone', 'Latsamy', 'Dao', 'Thip'],
@@ -1812,7 +1814,7 @@
   function pilihProfilWilayah(kotaId, negaraOpt) {
     var k = String(kotaId || 'pontianak').toLowerCase(), r = Math.random();
     if (negaraOpt && negaraOpt !== 'id' && BANK_NAMA[negaraOpt]) return negaraOpt;
-    var mNeg = /^(sg|my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye|cn|hk|mo|tw|kr|jp|kz|kg|uz|tm|tj|af|np|bt|lk|mv|sy|lb|ps|az|ge|am|mn|kp)_/.exec(k);
+    var mNeg = /^(sg|my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye|cn|hk|mo|tw|kr|jp|kz|kg|uz|tm|tj|af|np|bt|lk|mv|sy|lb|ps|az|ge|am|mn|kp|cx|cc)_/.exec(k);
     if (mNeg && BANK_NAMA[mNeg[1]]) return mNeg[1];
     if (k === 'singkawang') return r < 0.40 ? 'kalbar_tionghoa' : r < 0.76 ? 'kalbar_melayu' : 'kalbar_dayak';
     if (KALBAR_DAYAK_DOM[k]) return r < 0.56 ? 'kalbar_dayak' : r < 0.88 ? 'kalbar_melayu' : 'kalbar_tionghoa';

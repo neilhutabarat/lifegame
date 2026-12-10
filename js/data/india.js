@@ -90,6 +90,12 @@
     ]),
     in_kerala: bangun(WS, 'Kerala (Kochi–Thiruvananthapuram)', [
       ['in_kl_kochi', 'Kochi & Thiruvananthapuram', 9.9312, 76.2673, 'pesisir', 'Fort Kochi|Ernakulam|Munnar|Alappuzha|Kozhikode|Kovalam']
+    ]),
+    in_andaman: bangun(WS, 'Kepulauan Andaman & Nikobar (Teluk Benggala)', [
+      ['in_an_portblair', 'Port Blair, Havelock (Swaraj Dweep) & Car Nicobar', 11.6234, 92.7265, 'pesisir', 'Port Blair Cellular Jail|Haddo Wharf (Kapal ↔ Chennai/Kolkata)|Swaraj Dweep (Havelock)|Neil Island|Diglipur|Car Nicobar|Great Nicobar (Indira Point)', 1]
+    ]),
+    in_lakshadweep: bangun(WS, 'Lakshadweep (Kepulauan Karang Laut Arab)', [
+      ['in_ld_kavaratti', 'Kavaratti, Agatti, Bangaram & Minicoy', 10.5669, 72.6420, 'pesisir', 'Kavaratti Island|Agatti Airport & Jetty|Bangaram Atoll|Kadmat|Kalpeni|Minicoy (Maliku)', 1]
     ])
   };
 
@@ -99,7 +105,7 @@
     in_up: 237800000, in_delhi: 21500000, in_haryana: 30200000, in_uttarakhand: 11700000,
     in_punjab: 30800000, in_rajasthan: 81000000, in_mp: 86500000,
     in_gujarat: 71500000, in_maharashtra: 126300000, in_telangana: 38500000, in_karnataka: 67600000,
-    in_tamilnadu: 76800000, in_kerala: 35700000
+    in_tamilnadu: 76800000, in_kerala: 35700000, in_andaman: 420000, in_lakshadweep: 68000
   };
 
   var IBADAH_IN = {
