@@ -8689,6 +8689,15 @@
       var shM = cx.createRadialGradient(vehX, vehY + 14, 2, vehX, vehY + 14, 56);
       shM.addColorStop(0, 'rgba(0,0,0,.36)'); shM.addColorStop(1, 'rgba(0,0,0,0)');
       cx.save(); cx.translate(vehX, vehY + 14); cx.scale(1, 0.2); cx.translate(-vehX, -(vehY + 14)); cx.fillStyle = shM; cx.beginPath(); cx.arc(vehX, vehY + 14, 56, 0, Math.PI * 2); cx.fill(); cx.restore();
+      /* P522: asap knalpot tipis dari belakang motor saat melaju (makin cepat makin terlihat, memudar ke belakang) */
+      if (kmh > 6) {
+        var ksX = sxPt < 0 ? vehX + 40 : vehX - 40, ksY = vehY - 6 + goyang, ksA = Math.min(1, (kmh - 6) / 30);
+        for (var ks = 0; ks < 3; ks++) {
+          var ku = (t * 0.0035 + ks / 3) % 1, kr = 2.5 + ku * 7;
+          cx.fillStyle = 'rgba(200,200,205,' + ((1 - ku) * 0.22 * ksA).toFixed(3) + ')';
+          cx.beginPath(); cx.arc(ksX + (sxPt < 0 ? 1 : -1) * ku * 26, ksY - ku * 4, kr, 0, Math.PI * 2); cx.fill();
+        }
+      }
       cx.save(); cx.translate(vehX, vehY + goyang); cx.rotate(rotPt); cx.scale(1.45 * sxPt, 1.45);
       gambarMotorKu(0, 0, s.motorId, { kiri: false, naik: true, jalan: kmh > 0.5, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '', baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, bonceng: antar && f.jenis === 'penumpang', bajuBonceng: rupaJr.baju, tampilanBonceng: rupaJr.tampilan, genderBonceng: rupaJr.gender, helmBonceng: rupaJr.helm, muatan: antar && f.jenis !== 'penumpang' ? (f.jenis === 'makanan' ? 'makanan' : 'paket') : null }, t);
       cx.restore();
