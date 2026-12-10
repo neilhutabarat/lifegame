@@ -1616,7 +1616,8 @@
 
     /* Cek berapa lama karakter sudah terjaga & apakah begadang ekstrem (tidur setelah lewat jam 04.00 pagi / bertahan hingga siang/sore/malam misal jam 19) */
     var jamTerjaga = ((S.hari * 1440 + S.menit) - (d.waktuBangunTerakhir || (S.hari * 1440))) / 60;
-    var begadangParah = (lewatHari && jamSkrg >= 240 && jamSkrg < 1260) || jamTerjaga > 21;
+    /* P531: tidur di jam siang/sore hanya dihitung begadang bila memang sudah terjaga lama (>16 jam). Sebelumnya bangun 06.00 lalu tidur siang 14.00 ikut dihitung begadang & kesehatan turun */
+    var begadangParah = (lewatHari && jamSkrg >= 240 && jamSkrg < 1260 && jamTerjaga > 16) || jamTerjaga > 21;
     var tidakFit = false, batasStaminaFit = 100;
     if (begadangParah) {
       tidakFit = true;
