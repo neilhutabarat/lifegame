@@ -1023,7 +1023,7 @@
       cx.scale(d * 2.0, 2.0); /* P503: lalu lintas sama besar dengan mobil pemain */
       gambarMobilRealistis(mt.bentuk, null, mt.roda || 0, gelap(m) > 0.4, idLalin, { adaSupir: true, baju: '#334155' });
       cx.restore();
-      cx.save(); cx.globalCompositeOperation = 'source-atop'; cx.fillStyle = gCar > 0.4 ? 'rgba(20,30,50,0.22)' : 'rgba(190,210,230,0.10)'; cx.fillRect(mt.x - 140, y - 70, 280, 100); cx.restore();
+      cx.save(); cx.globalCompositeOperation = 'source-atop'; cx.fillStyle = gCar > 0.4 ? 'rgba(20,30,50,0.30)' : 'rgba(186,206,226,0.18)'; cx.fillRect(mt.x - 140, y - 70, 280, 100); cx.restore();
       return;
     }
     if (g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN.gambarCanvas) {
@@ -11826,7 +11826,7 @@
         cx.fillStyle = glSb; cx.beginPath(); cx.arc(xSb, ySb, 14, 0, Math.PI * 2); cx.fill(); bulat(xSb, ySb, 3, '#fde68a');
       }
     } else if (s.motorParkir && !carStandby) {
-      cx.save(); cx.translate(pemainBerdiriDekat ? W * 0.74 : W * 0.82, jalan + 112); cx.scale(1.9, 1.9); /* P534: motor parkir pemain dibesarkan (sebelumnya 1.45 sehingga tampak mini di samping mobil) */
+      cx.save(); cx.translate(pemainBerdiriDekat ? W * 0.74 : W * 0.82, jalan + 112); cx.scale(2.4, 2.4); /* P537 (dari 1.9): motor parkir lebih sebanding dengan mobil di warkop; P534: motor parkir pemain dibesarkan (sebelumnya 1.45 sehingga tampak mini di samping mobil) */
       gambarMotorKu(0, 0, s.motorParkir, { kiri: true, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '' }, t);
       cx.restore();
     }
