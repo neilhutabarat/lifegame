@@ -11818,7 +11818,7 @@
         cx.fillStyle = glSb; cx.beginPath(); cx.arc(xSb, ySb, 14, 0, Math.PI * 2); cx.fill(); bulat(xSb, ySb, 3, '#fde68a');
       }
     } else if (s.motorParkir && !carStandby) {
-      cx.save(); cx.translate(pemainBerdiriDekat ? W * 0.74 : W * 0.82, jalan + 112); cx.scale(1.45, 1.45);
+      cx.save(); cx.translate(pemainBerdiriDekat ? W * 0.74 : W * 0.82, jalan + 112); cx.scale(1.9, 1.9); /* P534: motor parkir pemain dibesarkan (sebelumnya 1.45 sehingga tampak mini di samping mobil) */
       gambarMotorKu(0, 0, s.motorParkir, { kiri: true, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '' }, t);
       cx.restore();
     }
