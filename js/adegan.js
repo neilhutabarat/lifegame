@@ -6848,6 +6848,10 @@
       cx.lineTo(-19, -10); cx.closePath(); cx.fill(); cx.stroke();
       kotakBulat(-22, -25, 19, 5.2, 2.4, '#1b1f24');
       kotakBulat(11, -33.5, 7.5, 5.5, 2, w);
+      /* P528: kilau di sepanjang bodi & kaca spion agar motor tampak mengilap */
+      cx.strokeStyle = 'rgba(255,255,255,0.42)'; cx.lineWidth = 1.1; cx.beginPath();
+      cx.moveTo(-17, -18.6); cx.lineTo(-4, -17.8); cx.lineTo(6, -14.6); cx.stroke();
+      cx.fillStyle = 'rgba(255,255,255,0.55)'; cx.beginPath(); cx.arc(9.5, -40.6, 1.1, 0, Math.PI * 2); cx.fill();
       /* Spion & tangkai */
       cx.strokeStyle = '#1e293b'; cx.lineWidth = 1.3; cx.beginPath(); cx.moveTo(14, -33); cx.lineTo(11, -39); cx.stroke();
       kotakBulat(8, -41, 5.5, 2.8, 1.2, '#1e293b');
