@@ -8005,6 +8005,16 @@
     kotak(0, jt + roadH, W, 5, lvlHujan > 0 ? '#262b30' : '#6e6a62');
     cx.fillStyle = lvlHujan > 0 ? '#243521' : '#4a6b38'; cx.fillRect(0, jt + roadH + 5, W, H - (jt + roadH + 5) + 40);
 
+    /* P520: tekstur aspal — bintik & retak kecil yang bergulir mengikuti laju (rasa melaju), plus gradien kedalaman di badan jalan */
+    var gAs = cx.createLinearGradient(0, jt, 0, jt + roadH); gAs.addColorStop(0, 'rgba(255,255,255,0.06)'); gAs.addColorStop(1, 'rgba(0,0,0,0.20)');
+    cx.fillStyle = gAs; cx.fillRect(0, jt, W, roadH);
+    for (var ak = 0; ak < 46; ak++) {
+      var sp = W + 80, axs = (acak(ak * 7 + 3) * sp - HS * (0.9 + acak(ak) * 0.5)) % sp; if (axs < 0) axs += sp;
+      var ays = jt + 8 + acak(ak * 3 + 11) * (roadH - 16);
+      cx.fillStyle = acak(ak + 90) > 0.5 ? 'rgba(0,0,0,0.15)' : 'rgba(255,255,255,0.08)';
+      cx.fillRect(axs - 10, ays, 5 + acak(ak + 5) * 9, 1.3);
+    }
+
     /* Kilau cakrawala basah di permukaan aspal */
     if (bioCur.wet > 0.12 && bioCur.mud < 0.7) {
       var sheen = cx.createLinearGradient(0, jt, 0, jt + 58);
