@@ -762,13 +762,25 @@
     BHD: { kunci: 'tabunganBhd', simbol: 'د.ب', nama: 'Dinar Bahrain', kurs: 'kursBhd', minTukar: 1 },
     OMR: { kunci: 'tabunganOmr', simbol: 'ر.ع.', nama: 'Rial Oman', kurs: 'kursOmr', minTukar: 1 },
     YER: { kunci: 'tabunganYer', simbol: '﷼', nama: 'Rial Yaman', kurs: 'kursYer', minTukar: 500 },
+    CNY: { kunci: 'tabunganCny', simbol: '¥', nama: 'Yuan Tiongkok', kurs: 'kursCny' },
+    HKD: { kunci: 'tabunganHkd', simbol: 'HK$', nama: 'Dolar Hong Kong', kurs: 'kursHkd' },
+    MOP: { kunci: 'tabunganMop', simbol: 'MOP$', nama: 'Pataca Makau', kurs: 'kursMop' },
+    TWD: { kunci: 'tabunganTwd', simbol: 'NT$', nama: 'Dolar Taiwan', kurs: 'kursTwd', minTukar: 100 },
+    KRW: { kunci: 'tabunganKrw', simbol: '₩', nama: 'Won Korea', kurs: 'kursKrw', minTukar: 1000 },
+    JPY: { kunci: 'tabunganJpy', simbol: '¥', nama: 'Yen Jepang', kurs: 'kursJpy', minTukar: 500 },
+    KZT: { kunci: 'tabunganKzt', simbol: '₸', nama: 'Tenge Kazakhstan', kurs: 'kursKzt', minTukar: 500 },
+    KGS: { kunci: 'tabunganKgs', simbol: 'с', nama: 'Som Kirgizstan', kurs: 'kursKgs', minTukar: 100 },
+    UZS: { kunci: 'tabunganUzs', simbol: 'soʻm', nama: 'Som Uzbekistan', kurs: 'kursUzs', minTukar: 10000 },
+    TMT: { kunci: 'tabunganTmt', simbol: 'm', nama: 'Manat Turkmenistan', kurs: 'kursTmt' },
+    TJS: { kunci: 'tabunganTjs', simbol: 'ЅМ', nama: 'Somoni Tajikistan', kurs: 'kursTjs' },
+    AFN: { kunci: 'tabunganAfn', simbol: '؋', nama: 'Afghani', kurs: 'kursAfn', minTukar: 100 },
     LAK: { kunci: 'tabunganLak', simbol: '₭', nama: 'Kip Laos', kurs: 'kursLak', minTukar: 10000 },
     KHR: { kunci: 'tabunganKhr', simbol: '៛', nama: 'Riel Kamboja', kurs: 'kursKhr', minTukar: 2000 },
     VND: { kunci: 'tabunganVnd', simbol: '₫', nama: 'Dong Vietnam', kurs: 'kursVnd', minTukar: 10000 },
     PHP: { kunci: 'tabunganPhp', simbol: '₱', nama: 'Peso Filipina', kurs: 'kursPhp' },
     USD: { kunci: 'tabunganUsd', simbol: '$', nama: 'Dolar AS', kurs: 'kursUsd' }
   };
-  var KURS_LN_DEF = { SGD: 12460, MYR: 3860, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, AED: 4410, QAR: 4450, BHD: 42950, OMR: 42080, YER: 64, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278, USD: 16200 };
+  var KURS_LN_DEF = { SGD: 12460, MYR: 3860, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, AED: 4410, QAR: 4450, BHD: 42950, OMR: 42080, YER: 64, CNY: 2240, HKD: 2080, MOP: 2020, TWD: 505, KRW: 11.8, JPY: 108, KZT: 33, KGS: 186, UZS: 1.28, TMT: 4620, TJS: 1520, AFN: 228, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278, USD: 16200 };
   function kursLn(S, mata) { var e = siapkan(S); return (MATA_LN[mata] && e[MATA_LN[mata].kurs]) || KURS_LN_DEF[mata] || 12460; }
   function transaksiLn(S, mata, aksi, jml) {
     if (mata === 'SGD') return transaksiSgd(S, aksi, jml);

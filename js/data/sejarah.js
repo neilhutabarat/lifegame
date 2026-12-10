@@ -246,6 +246,108 @@
         solar: [[dn(2020, 1, 1), 270], [dn(2022, 1, 1), 560], [dn(2026, 1, 1), 590]]
       }, listrik: 45
     },
+    cn: {
+      mata: 'CNY', spbu: 'Sinopec / PetroChina', ev: 'State Grid / NIO / BYD Supercharger', adaEcer: false,
+      label: { pertalite: '92# Gasoline', pertamax: '95# Gasoline', turbo: '98# Performance', solar: '0# Diesel', dexlite: '-10# Clean Diesel', dex: 'China VI Diesel', listrik: 'State Grid DC kWh' },
+      ket: { pertalite: 'RON 92 · Sinopec', pertamax: 'RON 95 · PetroChina', turbo: 'RON 98 · Performa', solar: 'Diesel Standar 0#', dexlite: 'Clean Diesel', dex: 'China VI Diesel', listrik: 'EV Fast Charge Tiongkok' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 6.5], [dn(2022, 7, 1), 9.1], [dn(2024, 1, 1), 7.8], [dn(2026, 1, 1), 7.6]],
+        pertamax: [[dn(2020, 1, 1), 7.0], [dn(2022, 7, 1), 9.7], [dn(2024, 1, 1), 8.3], [dn(2026, 1, 1), 8.1]],
+        turbo: [[dn(2020, 1, 1), 7.9], [dn(2022, 7, 1), 10.6], [dn(2024, 1, 1), 9.2], [dn(2026, 1, 1), 9.0]],
+        solar: [[dn(2020, 1, 1), 6.1], [dn(2022, 7, 1), 8.8], [dn(2024, 1, 1), 7.4], [dn(2026, 1, 1), 7.2]]
+      }, listrik: 1.4
+    },
+    hk: {
+      mata: 'HKD', spbu: 'Shell / Caltex / Esso Hong Kong', ev: 'CLP / HK Electric EV', adaEcer: false,
+      label: { pertalite: 'Formula Unleaded', pertamax: 'V-Power / Techron 98', turbo: 'V-Power Racing', solar: 'Euro 5 Diesel', dexlite: 'Clean Diesel', dex: 'Ultra Diesel', listrik: 'CLP EV kWh' },
+      ket: { pertalite: 'RON 98 · Pajak Tinggi HK', pertamax: 'RON 98 · Premium', turbo: 'Racing Spec', solar: 'Diesel Euro 5', dexlite: 'Clean Diesel', dex: 'Ultra Diesel', listrik: 'Tarif EV HK' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 18.2], [dn(2022, 7, 1), 23.5], [dn(2026, 1, 1), 25.4]],
+        pertamax: [[dn(2020, 1, 1), 19.6], [dn(2022, 7, 1), 25.1], [dn(2026, 1, 1), 27.1]],
+        turbo: [[dn(2020, 1, 1), 20.8], [dn(2026, 1, 1), 28.5]],
+        solar: [[dn(2020, 1, 1), 15.1], [dn(2022, 7, 1), 21.8], [dn(2026, 1, 1), 23.6]]
+      }, listrik: 2.8
+    },
+    mo: {
+      mata: 'MOP', spbu: 'Nam Kwong / Caltex Macau', ev: 'CEM EV Charger', adaEcer: false,
+      label: { pertalite: 'Unleaded 95', pertamax: 'Unleaded 98', turbo: 'Super 98', solar: 'Euro 5 Diesel', dexlite: 'Clean Diesel', dex: 'Ultra Diesel', listrik: 'CEM EV kWh' },
+      ket: { pertalite: 'RON 95 · Makau', pertamax: 'RON 98 · Premium', turbo: 'Racing', solar: 'Diesel Makau', dexlite: 'Clean Diesel', dex: 'Ultra Diesel', listrik: 'Tarif CEM' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 12.2], [dn(2026, 1, 1), 15.8]],
+        pertamax: [[dn(2020, 1, 1), 13.1], [dn(2026, 1, 1), 16.9]],
+        turbo: [[dn(2020, 1, 1), 14.2], [dn(2026, 1, 1), 18.0]],
+        solar: [[dn(2020, 1, 1), 11.4], [dn(2026, 1, 1), 14.8]]
+      }, listrik: 2.2
+    },
+    tw: {
+      mata: 'TWD', spbu: 'CPC Corporation / Formosa Petrochemical', ev: 'U-Power / Taipower EV', adaEcer: false,
+      label: { pertalite: '92 Unleaded', pertamax: '95 Unleaded', turbo: '98 Super', solar: 'Super Diesel', dexlite: 'Clean Diesel', dex: 'Euro Diesel', listrik: 'U-Power DC kWh' },
+      ket: { pertalite: 'RON 92 · CPC Taiwan', pertamax: 'RON 95 · Populer', turbo: 'RON 98 · Performa', solar: 'Diesel CPC', dexlite: 'Clean Diesel', dex: 'Euro Diesel', listrik: 'Tarif EV Taiwan' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 25.0], [dn(2022, 6, 1), 30.2], [dn(2026, 1, 1), 29.4]],
+        pertamax: [[dn(2020, 1, 1), 26.5], [dn(2022, 6, 1), 31.7], [dn(2026, 1, 1), 30.9]],
+        turbo: [[dn(2020, 1, 1), 28.5], [dn(2022, 6, 1), 33.7], [dn(2026, 1, 1), 32.9]],
+        solar: [[dn(2020, 1, 1), 22.8], [dn(2022, 6, 1), 28.1], [dn(2026, 1, 1), 27.6]]
+      }, listrik: 9.5
+    },
+    kr: {
+      mata: 'KRW', spbu: 'SK Energy / GS Caltex / S-OIL', ev: 'KEPCO / Hyundai E-pit', adaEcer: false,
+      label: { pertalite: 'Regular Unleaded', pertamax: 'Premium Unleaded', turbo: 'High-Octane 100', solar: 'Korea Diesel', dexlite: 'Clean Diesel', dex: 'Euro 6 Diesel', listrik: 'E-pit Fast kWh' },
+      ket: { pertalite: 'Bensin Reguler Korea', pertamax: 'Bensin Premium', turbo: 'Oktan Tinggi', solar: 'Diesel Standar', dexlite: 'Clean Diesel', dex: 'Euro 6 Diesel', listrik: 'Hyundai E-pit' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 1380], [dn(2022, 6, 1), 2120], [dn(2024, 1, 1), 1650], [dn(2026, 1, 1), 1640]],
+        pertamax: [[dn(2020, 1, 1), 1650], [dn(2022, 6, 1), 2390], [dn(2024, 1, 1), 1920], [dn(2026, 1, 1), 1910]],
+        turbo: [[dn(2020, 1, 1), 1850], [dn(2026, 1, 1), 2100]],
+        solar: [[dn(2020, 1, 1), 1190], [dn(2022, 6, 1), 2140], [dn(2024, 1, 1), 1530], [dn(2026, 1, 1), 1510]]
+      }, listrik: 347
+    },
+    jp: {
+      mata: 'JPY', spbu: 'ENEOS / Idemitsu / Cosmo Oil', ev: 'CHAdeMO / e-Mobility Power', adaEcer: false,
+      label: { pertalite: 'Regular (レギュラー)', pertamax: 'High-Octane (ハイオク)', turbo: 'ENEOS High-Octane', solar: 'Keiyu Diesel (軽油)', dexlite: 'Clean Diesel', dex: 'Euro 6 Diesel', listrik: 'CHAdeMO Fast kWh' },
+      ket: { pertalite: 'RON 90 · Reguler Jepang', pertamax: 'RON 100 · Haioku', turbo: 'RON 100 · Performa', solar: 'Diesel Keiyu', dexlite: 'Clean Diesel', dex: 'Euro 6 Diesel', listrik: 'CHAdeMO DC' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 135], [dn(2022, 6, 1), 174], [dn(2024, 1, 1), 175], [dn(2026, 1, 1), 178]],
+        pertamax: [[dn(2020, 1, 1), 146], [dn(2022, 6, 1), 185], [dn(2024, 1, 1), 186], [dn(2026, 1, 1), 189]],
+        turbo: [[dn(2020, 1, 1), 152], [dn(2026, 1, 1), 195]],
+        solar: [[dn(2020, 1, 1), 115], [dn(2022, 6, 1), 154], [dn(2024, 1, 1), 155], [dn(2026, 1, 1), 158]]
+      }, listrik: 55
+    },
+    kz: {
+      mata: 'KZT', spbu: 'KazMunayGas / Helios / Sinooil', ev: 'Almaty EV Hub', adaEcer: false,
+      label: { pertalite: 'AI-92', pertamax: 'AI-95', turbo: 'AI-98', solar: 'Diesel', dexlite: 'Winter Diesel', dex: 'Euro 5 Diesel', listrik: 'EV kWh' },
+      ket: { pertalite: 'AI-92 · Murah Produsen Minyak', pertamax: 'AI-95', turbo: 'AI-98', solar: 'Diesel KZT', dexlite: 'Winter Diesel', dex: 'Euro 5', listrik: 'Tarif EV' },
+      series: { pertalite: [[dn(2020, 1, 1), 155], [dn(2024, 1, 1), 205], [dn(2026, 1, 1), 210]], pertamax: [[dn(2020, 1, 1), 185], [dn(2026, 1, 1), 255]], turbo: [[dn(2020, 1, 1), 220], [dn(2026, 1, 1), 295]], solar: [[dn(2020, 1, 1), 195], [dn(2026, 1, 1), 295]] }, listrik: 45
+    },
+    kg: {
+      mata: 'KGS', spbu: 'Gazpromneft Kirgizstan / Red Petroleum', ev: 'Bishkek EV', adaEcer: true, ecerNama: 'Kios BBM Pegunungan',
+      label: { pertalite: 'AI-92', pertamax: 'AI-95', turbo: 'AI-98', solar: 'Diesel', dexlite: 'Winter Diesel', dex: 'Euro 5 Diesel', listrik: 'EV kWh' },
+      ket: { pertalite: 'AI-92', pertamax: 'AI-95', turbo: 'AI-98', solar: 'Diesel', dexlite: 'Winter Diesel', dex: 'Euro 5', listrik: 'Tarif EV' },
+      series: { pertalite: [[dn(2020, 1, 1), 42], [dn(2026, 1, 1), 66]], pertamax: [[dn(2020, 1, 1), 46], [dn(2026, 1, 1), 73]], turbo: [[dn(2020, 1, 1), 52], [dn(2026, 1, 1), 82]], solar: [[dn(2020, 1, 1), 43], [dn(2026, 1, 1), 74]] }, listrik: 12
+    },
+    uz: {
+      mata: 'UZS', spbu: 'Uzbekneftegaz / Lukoil Uzbekistan', ev: 'TokBor EV', adaEcer: false,
+      label: { pertalite: 'AI-92', pertamax: 'AI-95', turbo: 'AI-98', solar: 'Diesel', dexlite: 'Clean Diesel', dex: 'Euro 5 Diesel', listrik: 'TokBor kWh' },
+      ket: { pertalite: 'AI-92', pertamax: 'AI-95', turbo: 'AI-98', solar: 'Diesel', dexlite: 'Clean Diesel', dex: 'Euro 5', listrik: 'TokBor EV' },
+      series: { pertalite: [[dn(2020, 1, 1), 6500], [dn(2026, 1, 1), 11200]], pertamax: [[dn(2020, 1, 1), 7800], [dn(2026, 1, 1), 13500]], turbo: [[dn(2020, 1, 1), 9000], [dn(2026, 1, 1), 15200]], solar: [[dn(2020, 1, 1), 7200], [dn(2026, 1, 1), 12400]] }, listrik: 1800
+    },
+    tm: {
+      mata: 'TMT', spbu: 'Turkmennebit', ev: 'Ashgabat EV', adaEcer: false,
+      label: { pertalite: 'A-92', pertamax: 'A-95', turbo: 'A-98', solar: 'Diesel', dexlite: 'Clean Diesel', dex: 'Euro Diesel', listrik: 'kWh' },
+      ket: { pertalite: 'Subsidi Ekstrem (~TMT 1.50)', pertamax: 'A-95 Subsidi', turbo: 'A-98', solar: 'Diesel Subsidi', dexlite: 'Clean Diesel', dex: 'Euro Diesel', listrik: 'Tarif kWh' },
+      series: { pertalite: [[dn(2020, 1, 1), 1.5], [dn(2026, 1, 1), 1.5]], pertamax: [[dn(2020, 1, 1), 1.8], [dn(2026, 1, 1), 1.8]], turbo: [[dn(2020, 1, 1), 2.2], [dn(2026, 1, 1), 2.2]], solar: [[dn(2020, 1, 1), 1.35], [dn(2026, 1, 1), 1.35]] }, listrik: 0.2
+    },
+    tj: {
+      mata: 'TJS', spbu: 'Gazpromneft Tajikistan', ev: 'Dushanbe EV', adaEcer: true, ecerNama: 'Kios BBM Pamir',
+      label: { pertalite: 'AI-92', pertamax: 'AI-95', turbo: 'AI-98', solar: 'Diesel', dexlite: 'Clean Diesel', dex: 'Euro Diesel', listrik: 'kWh' },
+      ket: { pertalite: 'AI-92', pertamax: 'AI-95', turbo: 'AI-98', solar: 'Diesel', dexlite: 'Clean Diesel', dex: 'Euro Diesel', listrik: 'Tarif kWh' },
+      series: { pertalite: [[dn(2020, 1, 1), 7.5], [dn(2026, 1, 1), 11.2]], pertamax: [[dn(2020, 1, 1), 8.2], [dn(2026, 1, 1), 12.4]], turbo: [[dn(2020, 1, 1), 9.4], [dn(2026, 1, 1), 13.8]], solar: [[dn(2020, 1, 1), 7.8], [dn(2026, 1, 1), 11.8]] }, listrik: 1.1
+    },
+    af: {
+      mata: 'AFN', spbu: 'Afghan Fuel / Local Pump', ev: 'Solar Charger', adaEcer: true, ecerNama: 'Kios Jerigen Kabul–Herat',
+      label: { pertalite: 'Petrol 92', pertamax: 'Super 95', turbo: 'Premium 97', solar: 'Diesel', dexlite: 'Clean Diesel', dex: 'Euro Diesel', listrik: 'kWh' },
+      ket: { pertalite: 'Petrol Impor', pertamax: 'Super 95', turbo: 'Premium', solar: 'Diesel', dexlite: 'Clean Diesel', dex: 'Euro Diesel', listrik: 'Tarif kWh' },
+      series: { pertalite: [[dn(2020, 1, 1), 46], [dn(2026, 1, 1), 68]], pertamax: [[dn(2020, 1, 1), 54], [dn(2026, 1, 1), 76]], turbo: [[dn(2020, 1, 1), 62], [dn(2026, 1, 1), 85]], solar: [[dn(2020, 1, 1), 44], [dn(2026, 1, 1), 66]] }, listrik: 12
+    },
     la: {
       mata: 'LAK', spbu: 'Lao State Fuel (LSFC) / PTT Laos', ev: 'Vientiane EV Charger', adaEcer: true, ecerNama: 'Kios Botol BBM Mekong',
       label: { pertalite: 'Regular 91', pertamax: 'Super 95', turbo: 'Premium 97', solar: 'Lao Diesel', dexlite: 'Clean Diesel', dex: 'Euro 5 Diesel', listrik: 'Charger kWh' },
@@ -291,7 +393,7 @@
       }, listrik: 24
     }
   };
-  var KURS_PATOK_BBM = { SGD: 12460, MYR: 3860, BND: 12460, USD: 16200, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, AED: 4410, QAR: 4450, BHD: 42950, OMR: 42080, YER: 64, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278 };
+  var KURS_PATOK_BBM = { SGD: 12460, MYR: 3860, BND: 12460, USD: 16200, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, AED: 4410, QAR: 4450, BHD: 42950, OMR: 42080, YER: 64, CNY: 2240, HKD: 2080, MOP: 2020, TWD: 505, KRW: 11.8, JPY: 108, KZT: 33, KGS: 186, UZS: 1.28, TMT: 4620, TJS: 1520, AFN: 228, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278 };
   function spbuNegara(neg) {
     if (!neg || neg === 'id') {
       return {
