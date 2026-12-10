@@ -1541,11 +1541,20 @@
     }
     return ambilSpriteMotorLangkah(sp, id, w, putar, opt, rs, false);
   }
+  function modeCahayaMotor(opt) {
+    var gp = (opt && opt.gp != null) ? +opt.gp : 0;
+    if (gp >= 0.52) return 'malam';
+    if (opt && opt.senja) return 'senja';
+    if (opt && opt.mendung) return 'mendung';
+    if (gp >= 0.22) return 'senja';
+    return 'siang';
+  }
   function ambilSpriteMotorLangkah(sp, id, w, putar, opt, rotStep, hanyaCache) {
     var lvKotor = Math.max(0, Math.min(10, Math.floor((opt.kotor || 0) / 10)));
     var qS = Math.min(1.5, Math.max(1, (window.KK_ADEGAN && window.KK_ADEGAN.skalaPiksel ? window.KK_ADEGAN.skalaPiksel() : 1)));
     qS = Math.round(qS * 2) / 2;
-    var key = id + '|' + w + '|' + rotStep + '|' + lvKotor + '|' + (lvKotor ? (opt.jenisKotor || '') : '') + '|' + qS;
+    var mcM = modeCahayaMotor(opt);
+    var key = id + '|' + w + '|' + rotStep + '|' + lvKotor + '|' + (lvKotor ? (opt.jenisKotor || '') : '') + '|' + qS + '|' + mcM;
     if (_motorSpriteCache[key]) return _motorSpriteCache[key];
     if (hanyaCache) return null;
     if (typeof document === 'undefined' || !document.createElement) return null;
@@ -1561,7 +1570,29 @@
     lukisCanvas(gS, ops);
     if (lvKotor > 0) lukisLumpurMotorCanvas(gS, sp, ops._mudClips, ang, { jalan: false, kotor: opt.kotor, jenisKotor: opt.jenisKotor });
     gS.restore();
-    if (_motorSpriteKeys.length >= 30) {
+    /* P538: Integrasi pencahayaan siang/senja/mendung/malam pada siluet motor (source-atop di offscreen) agar serasi dengan mobil & latar */
+    if (mcM !== 'siang' || true) {
+      gS.save();
+      gS.globalCompositeOperation = 'source-atop';
+      var grM = gS.createLinearGradient(0, 0, 0, cvS.height);
+      if (mcM === 'malam') {
+        grM.addColorStop(0, 'rgba(28,44,78,0.34)');
+        grM.addColorStop(1, 'rgba(10,18,38,0.48)');
+      } else if (mcM === 'senja') {
+        grM.addColorStop(0, 'rgba(255,192,132,0.18)');
+        grM.addColorStop(1, 'rgba(102,114,154,0.16)');
+      } else if (mcM === 'mendung') {
+        grM.addColorStop(0, 'rgba(168,184,202,0.18)');
+        grM.addColorStop(1, 'rgba(130,146,166,0.20)');
+      } else {
+        grM.addColorStop(0, 'rgba(255,246,222,0.08)');
+        grM.addColorStop(1, 'rgba(182,202,224,0.10)');
+      }
+      gS.fillStyle = grM;
+      gS.fillRect(0, 0, cvS.width, cvS.height);
+      gS.restore();
+    }
+    if (_motorSpriteKeys.length >= 42) {
       var oldK = _motorSpriteKeys.shift();
       delete _motorSpriteCache[oldK];
     }
@@ -1577,9 +1608,20 @@
     var w = warnaKustom || sp.w || '#dc2626';
     var skala = 0.56;
     var bob = opt.jalan ? Math.sin(putar * 1.8) * 0.6 : 0;
+    var gpM = opt.gp != null ? +opt.gp : 0;
 
-    cx.fillStyle = 'rgba(0,0,0,0.30)';
-    cx.beginPath(); cx.ellipse(0, 1, 32, 4.2, 0, 0, Math.PI * 2); cx.fill();
+    /* P538: Bayangan kontak lembut berlapis di aspal (seragam dengan mobil) */
+    cx.save();
+    cx.translate(0, 1.4);
+    cx.scale(1, 0.16);
+    var grSm = cx.createRadialGradient(0, 0, 5, 0, 0, 38);
+    var aSm = Math.max(0.16, 0.34 - gpM * 0.10);
+    grSm.addColorStop(0, 'rgba(6,10,18,' + (aSm * 1.15).toFixed(3) + ')');
+    grSm.addColorStop(0.62, 'rgba(10,15,26,' + (aSm * 0.58).toFixed(3) + ')');
+    grSm.addColorStop(1, 'rgba(10,15,26,0)');
+    cx.fillStyle = grSm;
+    cx.beginPath(); cx.arc(0, 0, 38, 0, Math.PI * 2); cx.fill();
+    cx.restore();
 
     cx.save();
     cx.translate(-76 * skala, -79 * skala + bob);
@@ -1592,8 +1634,8 @@
       cx.beginPath(); cx.arc(sp.exhaust[0] - 4 - pf * 18, sp.exhaust[1] - pf * 4, 2.5 + pf * 3.5, 0, Math.PI * 2); cx.fill();
     }
 
-    cx.fillStyle = 'rgba(2,6,23,0.45)';
-    [sp.wb, sp.wf].forEach(function (wx) { cx.beginPath(); cx.ellipse(wx, sp.wy + sp.wr, sp.wr * 0.7, 1.8, 0, 0, Math.PI * 2); cx.fill(); });
+    cx.fillStyle = 'rgba(2,6,23,' + (0.42 - gpM * 0.12).toFixed(2) + ')';
+    [sp.wb, sp.wf].forEach(function (wx) { cx.beginPath(); cx.ellipse(wx, sp.wy + sp.wr, sp.wr * 0.78, 1.8, 0, 0, Math.PI * 2); cx.fill(); });
     var spr = ambilSpriteMotor(sp, id, w, putar, opt);
     if (spr) {
       cx.drawImage(spr, -10, -10, 240 / 1.4, 150 / 1.4);
