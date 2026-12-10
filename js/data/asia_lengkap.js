@@ -12,32 +12,7 @@
     };
   }
 
-  /* === SURIAH (SY) === */
-  var SY_DATA = {
-    sy_damaskus: bangun('Suriah (Syam · Damaskus–Aleppo–Homs)', 'Damaskus, Homs, Aleppo & Latakia', [
-      ['sy_dam_kota', 'Damaskus, Daraa (↔ Yordania) & Masnaa (↔ Lebanon)', 33.5138, 36.2765, 'kota', 'Old City Damascus (Bab Touma)|Masjid Umayyah|Al-Hamidiyah Souq|Jabal Qasiyun|Daraa / Nasib Border (↔ Yordania)|Jdeidet Yabous (↔ Lebanon)'],
-      ['sy_dam_aleppo', 'Homs, Hama, Aleppo, Latakia & Al-Tanf (↔ Irak)', 36.2021, 37.1343, 'mulus', 'Homs|Palmyra (Tadmur)|Hama Norias|Aleppo Citadel|Latakia Mediterranean Port|Tartus|Al-Tanf / Al-Bukamal (↔ Irak)']
-    ])
-  };
-  var A_SY = ['sy_suriah', 'Suriah', SY_DATA, null, { sy_dam_kota: ['Umayyad Mosque Damascus', 'Sayyidah Zaynab Mosque'], sy_dam_aleppo: ['Great Mosque of Aleppo'] }, { luarNegeri: true, negara: 'sy', penduduk: { sy_damaskus: 23200000 } }];
-
-  /* === 6. LEBANON (LB) === */
-  var LB_DATA = {
-    lb_beirut: bangun('Lebanon (Beirut–Tripoli–Baalbek)', 'Beirut, Byblos, Tripoli, Sidon & Baalbek', [
-      ['lb_bey_kota', 'Beirut, Byblos, Tripoli & Masnaa Border', 33.8938, 35.5018, 'pesisir', 'Downtown Beirut|Hamra|Raouche Pigeon Rocks|Jounieh|Byblos (Jbeil)|Tripoli Mina|Sidon (Saida)|Tyre|Baalbek|Masnaa Border (↔ Damaskus Suriah)']
-    ])
-  };
-  var A_LB = ['lb_lebanon', 'Lebanon', LB_DATA, null, { lb_bey_kota: ['Mohammad Al-Amin Mosque Beirut', 'Mansouri Great Mosque Tripoli'] }, { luarNegeri: true, negara: 'lb', penduduk: { lb_beirut: 5350000 } }];
-
-  /* === 7. PALESTINA (PS) === */
-  var PS_DATA = {
-    ps_palestina: bangun('Palestina (Al-Quds–Tepi Barat–Gaza)', 'Al-Quds (Yerusalem Timur), Ramallah, Hebron & Gaza', [
-      ['ps_qud_kota', 'Al-Quds, Ramallah, Betlehem, Hebron & Jericho', 31.7767, 35.2345, 'perbukitan', 'Kota Tua Al-Quds (Masjidil Aqsa & Dome of the Rock)|Ramallah Al-Manara|Betlehem|Al-Khalil (Hebron · Masjid Ibrahimi)|Nablus|Jericho (Allenby Bridge ↔ Yordania)|Gaza City|Khan Yunis|Rafah']
-    ])
-  };
-  var A_PS = ['ps_palestina', 'Palestina', PS_DATA, null, { ps_qud_kota: ['Masjidil Aqsa (Al-Haram Al-Sharif)', 'Masjid Ibrahimi Hebron', 'Great Omari Mosque Gaza'] }, { luarNegeri: true, negara: 'ps', penduduk: { ps_palestina: 5480000 } }];
-
-  /* === 8. AZERBAIJAN (AZ) === */
+  /* === AZERBAIJAN (AZ) === */
   var AZ_DATA = {
     az_baku: bangun('Azerbaijan (Laut Kaspia · Baku–Ganja–Astara)', 'Baku, Ganja, Sheki & Astara (↔ Rasht Iran)', [
       ['az_bak_kota', 'Baku Old City, Ganja, Sheki & Astara Border', 40.4093, 49.8671, 'pesisir', 'Icherisheher (Old City Baku)|Flame Towers|Baku Boulevard|Gobustan|Astara Border (↔ Rasht Iran)|Ganja|Sheki Khan Palace|Red Bridge (↔ Tbilisi Georgia)']
@@ -92,7 +67,7 @@
   };
   var A_CC = ['cc_cocos', 'Kepulauan Cocos (Keeling)', CC_DATA, null, { cc_cck_kota: ['Home Island Mosque Cocos'] }, { luarNegeri: true, negara: 'cc', penduduk: { cc_cocos: 600 } }];
 
-  [A_SY, A_LB, A_PS, A_AZ, A_GE, A_AM, A_MN, A_KP, A_CX, A_CC].forEach(function (a) {
+  [A_AZ, A_GE, A_AM, A_MN, A_KP, A_CX, A_CC].forEach(function (a) {
     if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, a);
     else { g._KK_PENDING_PROV = g._KK_PENDING_PROV || []; g._KK_PENDING_PROV.push(a); }
   });
