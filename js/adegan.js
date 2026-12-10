@@ -1015,11 +1015,15 @@
         idLalin = poolLalin[hsh % poolLalin.length];
         mt.modelId = idLalin;
       }
+      /* P536: mobil lalu lintas menyatu dengan latar — bayangan kontak di aspal + kabut tipis sesuai waktu (tidak tampak seperti tempelan) */
+      var gCar = gelap(m);
+      cx.save(); cx.fillStyle = 'rgba(0,0,0,' + (0.30 - gCar * 0.08).toFixed(3) + ')'; cx.beginPath(); cx.ellipse(mt.x, y + 12, 98, 6, 0, 0, Math.PI * 2); cx.fill(); cx.restore();
       cx.save();
       cx.translate(mt.x, y + 10);
       cx.scale(d * 2.0, 2.0); /* P503: lalu lintas sama besar dengan mobil pemain */
       gambarMobilRealistis(mt.bentuk, null, mt.roda || 0, gelap(m) > 0.4, idLalin, { adaSupir: true, baju: '#334155' });
       cx.restore();
+      cx.save(); cx.globalCompositeOperation = 'source-atop'; cx.fillStyle = gCar > 0.4 ? 'rgba(20,30,50,0.22)' : 'rgba(190,210,230,0.10)'; cx.fillRect(mt.x - 140, y - 70, 280, 100); cx.restore();
       return;
     }
     if (g.KK_MOTOR_DESAIN && g.KK_MOTOR_DESAIN.gambarCanvas) {
@@ -8077,8 +8081,10 @@
         gambarSkylineJauh(hor + 2, gp, bioCur.kota);
       }
       cx.save(); cx.globalAlpha = bioCur.kota;
-      for (var rk = 0; rk < 7; rk++) {
-        var rx = (((rk * 76 - HS * 0.45) % (W + 90)) + W + 90) % (W + 90) - 62;
+      /* P535: jumlah ruko disesuaikan lebar layar (sebelumnya 7 buah dengan jarak tetap 76 px, sehingga layar lebar hanya terisi sebagian) */
+      var nRuko = Math.ceil((W + 90) / 76) + 1;
+      for (var rk = 0; rk < nRuko; rk++) {
+        var rx = (((rk * (W + 90) / nRuko - HS * 0.45) % (W + 90)) + W + 90) % (W + 90) - 62;
         gambarRukoHD(rx, hor + 2, rk, jt, gp, bioCur.wet, bioCur.kota);
       }
       if (s.ramadan) { cx.save(); cx.translate(-pmod(HS * 0.5, W + 44), 0); gambarStandTakjil(hor + 10, m, t); cx.restore(); }
@@ -8086,8 +8092,10 @@
     }
     if (bioCur.kota > 0.5 && bioCur.laut < 0.3) {
       /* P179: pohon peneduh trotoar kota (angsana/ketapang), padat, bukan transparan */
-      for (var tk = 0; tk < 4; tk++) {
-        var tkx = (((tk * 118 + 40 - HS * 1.0) % (W + 120)) + W + 120) % (W + 120) - 50;
+      /* P535: pohon peneduh disesuaikan lebar layar (sebelumnya hanya 4 pohon) */
+      var nPohon = Math.ceil((W + 120) / 190) + 1;
+      for (var tk = 0; tk < nPohon; tk++) {
+        var tkx = (((tk * (W + 120) / nPohon + 40 - HS * 1.0) % (W + 120)) + W + 120) % (W + 120) - 50;
         pohonKota(tkx, jt - 6, 0.9 + (tk % 2) * 0.12, gp);
       }
     } else if (bioCur.hutan > 0.02 || bioCur.laut > 0.02) {
