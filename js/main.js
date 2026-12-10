@@ -12296,9 +12296,9 @@
       '<div class="grid-2">' + kcAkt.desa.map(function (ds) {
         var tD = W.titikDesa(kabId, kcAkt, ds);
         var rawKm = Math.round(W.jarakKm(titikRef, tD) * 10) / 10;
-        var exKm = intraKab ? Math.max(2.5, rawKm) : rawKm;
+        var exKm = rawKm; /* P533: jarak asli per desa (sebelumnya semua desa dalam kabupaten dipaksa minimal 2,5 km sehingga angkanya sama) */
         var md = W.medanJalan ? W.medanJalan(titikRef, tD) : { ikon: '🛣️', nama: 'Aspal' };
-        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + md.ikon + ' ' + esc(kcAkt.nama) + '</span>' + (exKm > 0 ? '<span class="ki-tag">' + (intraKab ? '' : '+') + exKm + ' km</span>' : '') + '</div>' +
+        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + md.ikon + ' ' + esc(kcAkt.nama) + '</span>' + (exKm > 0 ? '<span class="ki-tag">' + (intraKab ? '' : '+') + String(exKm).replace('.', ',') + ' km</span>' : '') + '</div>' +
           '<b>' + esc(ds) + '</b><small>' + esc(md.nama) + (kcAkt.pulau ? ' · Penyeberangan Kapal' : '') + '</small></div>' +
           '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-trv="tujuanDesa:' + kabId + '|' + kcAkt.id + '|' + esc(ds) + '">Tujuan Ini</button></div></div>';
       }).join('') + '</div>');
