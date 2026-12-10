@@ -368,13 +368,13 @@
     else S.hp.pbAmbangCabut = Math.max(n, (S.hp.pbAmbangPasang || 30) + 10);
     return { ok: true, teks: 'Auto PB: pasang ≤ ' + (S.hp.pbAmbangPasang || 30) + '%, cabut ≥ ' + (S.hp.pbAmbangCabut || 80) + '%.' };
   }
-  function autoPasangPb(S, listrikTersedia, kabar) {
+  function autoPasangPb(S, listrikTersedia, kabar, cabutListrik) {
     var list = pbDipakaiList(S), bat = S.hp.baterai || 0, bw = S.hp.pbAmbangPasang || 30, at = S.hp.pbAmbangCabut || 80;
     if (list.length) {
       var sisa = 0; list.forEach(function (id) { sisa += (S.hp.pbMilik[id] && S.hp.pbMilik[id].sisaMah) || 0; });
-      if (bat >= at || listrikTersedia || sisa <= 0) {
+      if (bat >= at || cabutListrik || sisa <= 0) {
         S.hp.pbPasangList = []; S.hp.pbPasang = false;
-        kabar.push('🔋 Power Bank otomatis dicabut (' + (listrikTersedia ? 'ada listrik' : sisa <= 0 ? 'daya habis' : 'baterai HP ' + Math.round(bat) + '%') + ') — menjaga battery health.');
+        kabar.push('🔋 Power Bank otomatis dicabut (' + (cabutListrik ? 'ada listrik' : sisa <= 0 ? 'daya habis' : 'baterai HP ' + Math.round(bat) + '%') + ') — menjaga battery health.');
       }
     } else if (bat <= bw && !listrikTersedia) {
       var urut = pbUrutanList(S), pertama = null, pilih = [];
@@ -1123,13 +1123,16 @@
     /* baterai HP, Power Bank (maks 5 unit bersamaan; UNEED Real Capacity 100% efisiensi, merk lain 80%), & charger stop otomatis saat mengantar penumpang */
     if (S.hp) {
       var hm = hpAktif(S), mah = (hm && hm.mah) || 5000, watt = (hm && hm.watt) || 10;
-      var sedangGerak = !!(S.transit || (S.ojek && S.ojek.trip) || (S.travel && S.travel.aktif && S.travel.status !== 'tunggu'));
+      var gerakAngkutan = !!(S.angkutanMitra && S.angkutanMitra.order && S.angkutanMitra.order.status && S.angkutanMitra.order.status !== 'tunggu');
+      var gerakEkspedisi = !!(S.ekspedisi && S.ekspedisi.order);
+      var sedangGerak = !!(S.transit || (S.ojek && S.ojek.trip) || (S.travel && S.travel.aktif && S.travel.status !== 'tunggu') || gerakAngkutan || gerakEkspedisi);
       var diRumahListrik = d.posisi === 'kos' && !S.rumah.padam;
       var sedangWarkopTravel = !!(S.travel && S.travel.aktif && S.travel.status === 'tunggu');
-      var diStop = !!d.diTempat && !S.transit && !(S.ojek && S.ojek.trip); /* P553: sedang singgah di tempat (berhenti) */
-      var listrikTersedia = (!sedangGerak || diStop) && (diRumahListrik || hotelAktif(S) || diStop || !!(S.ojek && S.ojek.diWarkop) || sedangWarkopTravel || !!(d.diTempat && d.diTempat.colokan) || diKapalAktif(S) || (d.posisi === 'kedai' && !(S.usaha && S.usaha.berhentiSewa) && (!g.KK_USAHA || g.KK_USAHA.listrikNyala(S)))); /* P415 + Travel Standby: colokan warkop/kafe; P556: kabin kapal */
+      var diStop = !!d.diTempat && !sedangGerak; /* P553/P557: sedang singgah di tempat (berhenti, bukan saat jalan) */
+      var listrikTersedia = !sedangGerak && (diRumahListrik || hotelAktif(S) || diStop || !!(S.ojek && S.ojek.diWarkop) || sedangWarkopTravel || !!(d.diTempat && d.diTempat.colokan) || diKapalAktif(S) || (d.posisi === 'kedai' && !(S.usaha && S.usaha.berhentiSewa) && (!g.KK_USAHA || g.KK_USAHA.listrikNyala(S)))); /* P415 + Travel Standby: colokan warkop/kafe; P556: kabin kapal */
       if (sedangGerak && S.hp.cas) S.hp.cas = false;
-      if (S.hp.pbAutoPasang) autoPasangPb(S, listrikTersedia, kabar);
+      var cabutListrikPb = !!(listrikTersedia && (diRumahListrik || S.hp.cas));
+      if (S.hp.pbAutoPasang) autoPasangPb(S, listrikTersedia, kabar, cabutListrikPb);
       var bisaCas = S.hp.cas && listrikTersedia;
       /* cas semua Power Bank milik pemain di rumah (jika mode Auto Cas aktif atau manual pbCas aktif) */
       var casPbAktif = !sedangGerak && listrikTersedia && (S.hp.pbCas || (S.hp.pbAutoCas && diRumahListrik)); /* P551: PB bisa dicas di hotel & warung (manual), auto cas tetap di rumah */
