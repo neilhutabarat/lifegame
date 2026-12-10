@@ -11984,7 +11984,9 @@
     }
     gambarTiang(dasarKedai, dasarRuko - 270);
     /* P421: tempat duduk = warkop pangkalan ojol atau tempat makan yang dikunjungi; pkU = detik sejak tiba (animasi parkir) */
-    var tmpt = (s.ojek && s.ojek.warkop) ? { jenis: s.ojek.warkop.jenis || (s.ojek.warkop.kafe ? 'coffeeshop' : 'warkop'), nama: s.ojek.warkop.nama, parkirMulai: s.ojek.parkirMulai || 0, piring: (s.tempatMakan && s.tempatMakan.piring) || null } : (s.tempatMakan || null);
+    /* P548: tempat yang sedang dikunjungi (s.tempatMakan) didahulukan; warkop pangkalan ojol hanya dipakai bila tidak sedang di tempat lain */
+    var tmpt = s.tempatMakan ? { jenis: s.tempatMakan.jenis || 'warkop', nama: s.tempatMakan.nama, kend: s.tempatMakan.kend, parkirMulai: s.tempatMakan.parkirMulai || 0, piring: s.tempatMakan.piring || null }
+      : (s.ojek && s.ojek.warkop) ? { jenis: s.ojek.warkop.jenis || (s.ojek.warkop.kafe ? 'coffeeshop' : 'warkop'), nama: s.ojek.warkop.nama, parkirMulai: s.ojek.parkirMulai || 0, piring: null } : null;
     var diWarkop = !!tmpt;
     var pkU = (tmpt && tmpt.parkirMulai) ? Math.max(0, (Date.now() - tmpt.parkirMulai) / 1000) : 99;
     /* P431: berangkat dari pangkalan setelah terima order — jalan ke motor, naik, angkat standar, tunggu jalan kosong (sein),
