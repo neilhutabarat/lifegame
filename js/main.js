@@ -14301,6 +14301,7 @@
         '<button type="button" class="chip-tombol" data-hud="kelolaPb">⚙️ Atur / Jual</button></div></div>'
       : '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol" data-hud="bukaPb">🔋 Beli Power Bank (termasuk UNEED RealCap)</button></div>';
     bukaLembar('hudHp', kepala('Baterai HP & Power Bank', hm.nama) + (pesan ? '<p class="racik-pesan ' + (salah ? 'salah' : 'siap') + '">' + esc(pesan) + '</p>' : '') +
+      (pbSum.jumlah > 0 && bat < 100 ? '<p class="catatan" style="margin:0 0 6px">⏱ Waktu game berjalan saat layar ini ditutup. HP terisi dari Power Bank saat waktu berjalan.</p>' : '') +
       '<div class="saldo-besar" style="background:#1e88e5"><small>' + (cas ? '⚡ Sedang mengisi' : pbSum.jumlah > 0 ? '🔋 Disuplai ' + pbSum.jumlah + ' Power Bank' : '🔋 Baterai') + ' · charger ' + hm.watt + 'W · ' + hm.mah + ' mAh</small><b>' + bat + '%</b>' + persenBar(bat) + '</div>' +
       '<div class="chip-baris" style="margin-top:10px">' +
       ((diLuar && !(S.diri.diTempat && S.diri.diTempat.colokan)) ? '<p class="catatan" style="margin:0">🔌 Di luar rumah, cas HP di tempat yang ada colokan (warkop, coffee shop, minimarket) lewat Aksi → Makan & Minum, atau pakai power bank.</p>' : '<button type="button" class="aksi" data-hud="casHp">' + (cas ? 'Cabut charger' : 'Colok charger ' + hm.watt + 'W') + '</button>') +
