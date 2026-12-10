@@ -615,7 +615,7 @@
     var kmTot = Math.round(km * 10) / 10; /* P426: perjalanan dihitung dalam km (jemput lalu antar), maju sesuai kecepatan kendaraan */
     o.trip = { satuan: 'km', menitEstimasi: total, x: x, tunggu: 0, total: kmTot, jemput: Math.round((x.jemput || 0) * 10) / 10, jalan: 0, kmTotal: Math.round(km * 10) / 10, kmSelesai: 0, asalTitik: asalTitik, kabar: r.kabar, bbmTarget: bbmTarget, bbmSisa: bbmDipakai, extraSpbu: extraSpbu };
     o.tawaran = null; o.turun = null;
-    if (dariWk && !isCar) o.trip.berangkat = { mulai: Date.now(), wk: dariWk, kunci: 'b' + Date.now() }; /* P431: adegan naik motor & angkat standar dulu dari pangkalan */
+    /* P516: langsung narik, tanpa adegan naik motor dari pangkalan */
     duduk(S, null);
     return true;
   }
@@ -897,9 +897,7 @@
   }
   /* P426: maju sesuai km — ke titik jemput dulu (berhenti tepat di sana), adegan jemput/ambil, lalu antar sampai tujuan */
   function jalanKm(S, tr, dMenit) {
-    if (!tr.sudahAmbil && tr.jalan >= tr.jemput - 0.001) {
-      if (!tr.ambil) tr.ambil = { mulai: Date.now() };
-      if (Date.now() - tr.ambil.mulai < ambilMs(tr.x.jenis)) return [];
+    if (!tr.sudahAmbil && tr.jalan >= tr.jemput - 0.001) { /* P516: jemput langsung, tanpa jeda adegan */
       tr.sudahAmbil = true; tr.jalan = tr.jemput;
     }
     var v = kecepatan(S), step = Math.max(0, (v.kmh || 30) * dMenit / 60);
@@ -931,9 +929,7 @@
     if (o.trip) {
       var tr = o.trip;
       if (tr.satuan === 'km') return jalanKm(S, tr, dMenit); /* P426 */
-      if (!tr.sudahAmbil && tr.jalan >= tr.jemput - (tr.tunggu || 0)) { /* P424: tiba di titik ambil — adegan jemput/ambil pesanan dulu */
-        if (!tr.ambil) tr.ambil = { mulai: Date.now() };
-        if (Date.now() - tr.ambil.mulai < ambilMs(tr.x.jenis)) return [];
+      if (!tr.sudahAmbil && tr.jalan >= tr.jemput - (tr.tunggu || 0)) { /* P516: jemput langsung, tanpa jeda adegan */
         tr.sudahAmbil = true; tr.jalan = Math.max(tr.jalan, tr.jemput);
       }
       if (tr.bbmSisa > 0 && tr.bbmTarget && tr.total > 0) {
