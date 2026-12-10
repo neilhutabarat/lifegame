@@ -11606,6 +11606,7 @@
   }
   /* P421: perjalanan ke warkop / tempat makan dengan animasi berkendara, lalu parkir & jalan ke kursi */
   function berangkatKeTempat(o) {
+    if (S.diri) S.diri.diHotelHari = null; /* P551: pergi dari hotel */
     if (S.transit || S.hbRun || S.kerjaRun || S.aktAnim) return toast('Sedang dalam perjalanan/aktivitas, tunggu selesai.', 1800);
     var ojk = S.ojek && S.ojek.online, isMbl = (o.data && (o.data.id === 'spbu' || o.data.id === 'madura') && app.bensinTarget) ? (app.bensinTarget === 'mobil') : (o.data && o.data._pikap) ? true : (ojk ? (S.ojek.mode === 'mobil' || S.ojek.mode === 'pikap') : (!S.motor && !!S.mobil));
     var kend = isMbl && S.mobil ? 'mobil' : S.motor ? 'motor' : 'kaki';
@@ -12424,6 +12425,7 @@
     else if (nama === 'berangkat') {
       if (!S.travel.antri.length && !kosongKonfirm) { kosongKonfirm = true; return toast('Belum ada penumpang. Tekan Berangkat lagi kalau mau jalan kosong, atau tunggu kursi terisi.', 3200); }
       kosongKonfirm = false;
+      if (S.diri) S.diri.diHotelHari = null; /* P551 */
       if (S.diri.diTempat && S.diri.diTempat._travelWarkop) S.diri.diTempat = null;
       if (S.hp) S.hp.cas = false;
       r = TRAVEL.berangkat(S);

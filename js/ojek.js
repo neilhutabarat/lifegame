@@ -337,6 +337,7 @@
     return null;
   }
   function online(S, pid, mode) {
+    if (S.diri) S.diri.diHotelHari = null; /* P551: pergi dari hotel */
     var md = mode === 'mobil' ? 'mobil' : mode === 'pikap' ? 'pikap' : 'motor';
     var e = bisaOnline(S, md); if (e) return e;
     /* P152: aki lemah (di bawah 30%) bisa gagal starter saat mau online */

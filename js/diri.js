@@ -1126,12 +1126,12 @@
       var sedangGerak = !!(S.transit || (S.ojek && S.ojek.trip) || (S.travel && S.travel.aktif && S.travel.status !== 'tunggu'));
       var diRumahListrik = d.posisi === 'kos' && !S.rumah.padam;
       var sedangWarkopTravel = !!(S.travel && S.travel.aktif && S.travel.status === 'tunggu');
-      var listrikTersedia = !sedangGerak && (diRumahListrik || !!(S.ojek && S.ojek.diWarkop) || sedangWarkopTravel || !!(d.diTempat && d.diTempat.colokan) || (d.posisi === 'kedai' && !(S.usaha && S.usaha.berhentiSewa) && (!g.KK_USAHA || g.KK_USAHA.listrikNyala(S)))); /* P415 + Travel Standby: colokan warkop/kafe */
+      var listrikTersedia = !sedangGerak && (diRumahListrik || hotelAktif(S) || !!(S.ojek && S.ojek.diWarkop) || sedangWarkopTravel || !!(d.diTempat && d.diTempat.colokan) || (d.posisi === 'kedai' && !(S.usaha && S.usaha.berhentiSewa) && (!g.KK_USAHA || g.KK_USAHA.listrikNyala(S)))); /* P415 + Travel Standby: colokan warkop/kafe */
       if (sedangGerak && S.hp.cas) S.hp.cas = false;
       if (S.hp.pbAutoPasang) autoPasangPb(S, listrikTersedia, kabar);
       var bisaCas = S.hp.cas && listrikTersedia;
       /* cas semua Power Bank milik pemain di rumah (jika mode Auto Cas aktif atau manual pbCas aktif) */
-      var casPbAktif = diRumahListrik && (S.hp.pbCas || S.hp.pbAutoCas);
+      var casPbAktif = !sedangGerak && listrikTersedia && (S.hp.pbCas || (S.hp.pbAutoCas && diRumahListrik)); /* P551: PB bisa dicas di hotel & warung (manual), auto cas tetap di rumah */
       if (casPbAktif && S.hp.pbMilik) {
         var masihBelumPenuh = false;
         Object.keys(S.hp.pbMilik).forEach(function (pid) {
@@ -2481,6 +2481,14 @@
     var rSum = pbRingkasan(S);
     return { ok: true, teks: '🔋 ' + ada.length + ' Power Bank ' + merkUtama + ' tersambung ke HP (total ' + Math.round(rSum.sisaMah).toLocaleString('id-ID') + ' mAh)!' };
   }
+  /* P551: hotel/penginapan dianggap ada listrik selama masih menginap (sampai pergi dari hotel / berangkat lagi) */
+  function hotelAktif(S) { return !!(S.diri && S.diri.diHotelHari != null && S.diri.diHotelHari === S.hari && S.diri.posisi !== 'kos'); }
+  function listrikDiTempatIni(S) { /* P551: rumah, hotel, warung/kafe/minimarket dengan colokan, atau warkop pangkalan */
+    var d = S.diri || {};
+    if (d.posisi === 'kos' && !S.rumah.padam) return true;
+    if (hotelAktif(S)) return true;
+    return !!((S.ojek && S.ojek.diWarkop) || (d.diTempat && d.diTempat.colokan));
+  }
   function toggleCasPowerBank(S) {
     normalisasiSemuaPb(S);
     var milik = Object.keys((S.hp && S.hp.pbMilik) || {});
@@ -2488,11 +2496,13 @@
     if (S.hp.pbCas) { S.hp.pbCas = false; return { ok: true, teks: 'Cas Power Bank dicabut.' }; }
     var d = S.diri;
     if (d.posisi === 'kos' && S.rumah.padam) return 'Token listrik rumah/kos habis! Beli token di PLN Mobile dulu.';
-    if (d.posisi !== 'kos') return 'Pulang ke rumah/kos dulu untuk mengecas Power Bank di stopkontak (atau aktifkan Auto Cas di Rumah).';
+    if (S.ojek && S.ojek.trip) return 'Tidak bisa mengecas saat sedang mengantar penumpang!';
+    if (!listrikDiTempatIni(S)) return 'Cari colokan dulu: pulang ke rumah/kos, menginap di hotel, atau singgah di warung/kafe yang ada colokan.';
+    if (!pilihCharger(S, 'pb', idChargerTerpakai(S), null)) return 'Kamu butuh charger untuk mengecas Power Bank. Beli atau pakai charger yang cocok dulu.';
     var adaKurang = milik.some(function (id) { var m = pbModel(id); return m && (S.hp.pbMilik[id].sisaMah || 0) < m.mah; });
     if (!adaKurang) return 'Semua Power Bank sudah penuh 100%.';
     S.hp.pbCas = true;
-    return { ok: true, teks: '⚡ Semua Power Bank mulai dicas di rumah.' };
+    return { ok: true, teks: '⚡ Semua Power Bank mulai dicas di ' + (d.posisi === 'kos' ? 'rumah' : hotelAktif(S) ? 'hotel' : (d.diTempat && d.diTempat.nama) || 'warung') + '.' };
   }
   function nilaiJualGadget(S, id) {
     var gm = gadgetModel(id), info = S.gadget && S.gadget[id];
@@ -5781,6 +5791,7 @@
     var jamNatural = Math.max(5, Math.min(9, Math.round((5 + ((100 - stAwal) / 100) * 4) * 10) / 10));
     S.diri.stamina = Math.min(maxStIn, Math.max(S.diri.stamina || 0, x.stamina));
     S.diri.kesehatan = Math.min(100, (S.diri.kesehatan == null ? 100 : S.diri.kesehatan) + x.sehat);
+    S.diri.diHotelHari = S.hari; /* P551: masih di hotel hari ini (ada listrik) */
     /* P544: catat tidur hotel ke riwayat tidur (sebelumnya tidak tercatat → dianggap kurang tidur & kesehatan turun) */
     var akhirInap = S.hari * 1440 + Math.floor(S.menit || 0) + Math.round(jamNatural * 60);
     S.diri.riwayatTidur = (S.diri.riwayatTidur || []).concat([{ akhir: akhirInap, jam: jamNatural }]).slice(-4);
