@@ -8015,6 +8015,19 @@
       cx.fillRect(axs - 10, ays, 5 + acak(ak + 5) * 9, 1.3);
     }
 
+    /* P521: rumpun rumput di tepi jalan yang bergulir; yang dekat tampak lebih besar & lebih cepat (efek kedalaman) */
+    for (var rt = 0; rt < 60; rt++) {
+      var rz = 0.35 + acak(rt * 5 + 2) * 0.65, rTop = jt + roadH + 8;
+      var rys = rTop + rz * (H - rTop), rsp = W + 60;
+      var rxs = (acak(rt * 11 + 7) * rsp - HS * (0.6 + rz * 1.2)) % rsp; if (rxs < 0) rxs += rsp;
+      var rsz = 2 + rz * 5;
+      cx.strokeStyle = acak(rt + 40) > 0.5 ? 'rgba(20,50,20,0.55)' : 'rgba(150,200,110,0.35)';
+      cx.lineWidth = 1 + rz * 0.8; cx.beginPath();
+      cx.moveTo(rxs, rys); cx.lineTo(rxs - rsz * 0.6, rys - rsz * 1.6);
+      cx.moveTo(rxs, rys); cx.lineTo(rxs + rsz * 0.2, rys - rsz * 1.9);
+      cx.moveTo(rxs, rys); cx.lineTo(rxs + rsz * 0.8, rys - rsz * 1.3);
+      cx.stroke();
+    }
     /* Kilau cakrawala basah di permukaan aspal */
     if (bioCur.wet > 0.12 && bioCur.mud < 0.7) {
       var sheen = cx.createLinearGradient(0, jt, 0, jt + 58);
