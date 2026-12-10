@@ -958,12 +958,9 @@
     if (menekan) {
       d.hb = batas((d.hb || 0) - 0.55 * j);
     } else {
-      var puncakPagi = jamLokal >= 5 && jamLokal <= 8;
-      var rileksMalam = (jamLokal >= 20 || jamLokal < 1) && d.posisi === 'kos' && !kerja;
-      var dasarBio = puncakPagi ? 5.6 : rileksMalam ? 6.4 : (kerja ? 3.5 : 4.4);
-      var faktorBugar = d.stamina >= 60 && d.kesehatan >= 70 ? 1.15 : 0.9;
-      var variasiAlami = 0.85 + (((S.hari * 17 + jamLokal * 13) % 11) * 0.04);
-      var naikHb = dasarBio * faktorBugar * variasiAlami;
+      /* P543: bar HB TIDAK naik lagi tanpa pemicu (sebelumnya naik terjadwal per jam). Naik hanya karena pemicu nyata:
+         melirik / dekat lawan jenis, duduk dekat tamu lawan jenis di warung, membonceng penumpang lawan jenis, ciuman & foreplay (aksi). */
+      var naikHb = 0;
       var gPem = (S.profil && S.profil.gender) || 'cowok', lawanJ = gPem === 'cowok' ? 'cewek' : 'cowok';
       if (d.posisi !== 'kos' || S.transit) {
         var wsL = (S._wargaSekitar && S._wargaSekitar.list) || [], nLirik = 0;
@@ -1711,9 +1708,7 @@
     d.riwayatTidur = (d.riwayatTidur || []).concat([{ akhir: S.hari * 1440 + Math.floor(S.menit) + lama, jam: jam }]).slice(-4);
     d.bangun = bangunEf;
     d.kenyang = batas(d.kenyang - jam * 1); d.minum = batas(d.minum - jam * 1.5);
-    if (!d.sakit && !(d.cederaIntimSampai != null && S.hari <= d.cederaIntimSampai)) {
-      d.hb = batas((d.hb || 0) + Math.round(jam * 3.8));
-    }
+    /* P543: tidur tidak lagi menambah HB secara terjadwal (HB hanya naik karena pemicu) */
     return { jam: jam, lama: lama, ac: ac, mutu: mutu, gelisah: gelisah, tidakFit: tidakFit, batasStaminaFit: batasStaminaFit, bangunEf: bangunEf, gantiHariTidur: gantiHariTidur };
   }
 
@@ -5786,9 +5781,7 @@
     var jamNatural = Math.max(5, Math.min(9, Math.round((5 + ((100 - stAwal) / 100) * 4) * 10) / 10));
     S.diri.stamina = Math.min(maxStIn, Math.max(S.diri.stamina || 0, x.stamina));
     S.diri.kesehatan = Math.min(100, (S.diri.kesehatan == null ? 100 : S.diri.kesehatan) + x.sehat);
-    if (!S.diri.sakit && !(S.diri.cederaIntimSampai != null && S.hari <= S.diri.cederaIntimSampai)) {
-      S.diri.hb = batas((S.diri.hb || 0) + Math.round(jamNatural * 3.8));
-    }
+    /* P543: menginap tidak lagi menambah HB secara terjadwal */
     if (x.bersalah) S.diri.rasaBersalah = Math.max(0, (S.diri.rasaBersalah || 0) - x.bersalah);
     if (x.kebal) S.diri.kebalSampai = Math.max(S.diri.kebalSampai || -1, S.hari + x.kebal);
     if (x.harga >= 350000) { S.diri.kenyang = Math.min(100, S.diri.kenyang + 35); S.diri.minum = Math.min(100, S.diri.minum + 35); }
