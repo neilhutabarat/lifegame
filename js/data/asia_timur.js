@@ -11,58 +11,7 @@
     };
   }
 
-  /* === 1. TIONGKOK (CN) === */
-  var CN_S = 'Tiongkok Selatan (Gerbang ASEAN & Pesisir)';
-  var CN_E = 'Tiongkok Timur & Utara (Shanghai–Qingdao–Beijing)';
-  var CN_W = 'Tiongkok Barat & Jalur Sutra (Sichuan–Xinjiang)';
-  var CN_DATA = {
-    cn_guangxi: bangun(CN_S, 'Guangxi (Nanning–Pingxiang ↔ Vietnam)', [
-      ['cn_gx_nanning', 'Nanning, Guilin & Liuzhou', 22.8170, 108.3665, 'kota', 'Qingxiu Nanning|Chaoyang|Guilin Elephant Trunk|Yangshuo|Liuzhou|Beihai'],
-      ['cn_gx_pingxiang', 'Pingxiang (Friendship Pass) & Dongxing (↔ Vietnam)', 22.1058, 106.7547, 'perbukitan', 'Youyiguan / Friendship Pass (↔ Huu Nghi Vietnam)|Pingxiang|Chongzuo|Dongxing Port (↔ Mong Cai Vietnam)|Fangchenggang']
-    ]),
-    cn_yunnan: bangun(CN_S, 'Yunnan (Kunming–Mohan ↔ Laos & Ruili ↔ Myanmar)', [
-      ['cn_yn_kunming', 'Kunming, Dali & Lijiang', 25.0389, 102.7183, 'perbukitan', 'Wuhua Kunming|Dianchi Lake|Dali Old Town|Erhai|Lijiang Old Town|Shangri-La'],
-      ['cn_yn_mohan', 'Xishuangbanna (Mohan ↔ Boten Laos) & Ruili (↔ Muse Myanmar)', 21.1847, 101.6889, 'gunung', 'Mohan Port (↔ Boten Laos)|Jinghong|Mengla|Ruili Jiegao Gate (↔ Muse Myanmar)|Mangshi|Tengchong']
-    ]),
-    cn_guangdong: bangun(CN_S, 'Guangdong (Guangzhou–Shenzhen–Zhuhai)', [
-      ['cn_gd_guangzhou', 'Guangzhou, Foshan & Dongguan', 23.1291, 113.2644, 'kota', 'Tianhe Guangzhou|Yuexiu|Canton Tower|Panyu|Foshan Chancheng|Dongguan Songshan Lake'],
-      ['cn_gd_shenzhen', 'Shenzhen, Zhuhai & HZMB Hub', 22.5431, 114.0579, 'kota', 'Futian Shenzhen|Luohu|Nanshan|Shekou Port|Shenzhen Bay|Zhuhai Gongbei (↔ Makau)|Hengqin']
-    ]),
-    cn_fujian: bangun(CN_S, 'Fujian (Xiamen–Fuzhou–Quanzhou · RoRo Taiwan)', [
-      ['cn_fj_xiamen', 'Xiamen, Quanzhou & Fuzhou', 24.4798, 118.0894, 'pesisir', 'Siming Xiamen|Gulangyu|Xiamen Dongdu Port (RoRo ↔ Taiwan)|Quanzhou|Fuzhou Three Lanes|Pingtan']
-    ]),
-    cn_shanghai: bangun(CN_E, 'Shanghai, Zhejiang & Jiangsu (Delta Yangtze)', [
-      ['cn_sh_kota', 'Shanghai Pudong, Puxi, Suzhou & Hangzhou', 31.2304, 121.4737, 'kota', 'The Bund (Waitan)|Lujiazui Pudong|Jing\'an|Wusongkou Port (RoRo ↔ Jepang/Korea)|Suzhou Industrial|Hangzhou West Lake|Ningbo']
-    ]),
-    cn_shandong: bangun(CN_E, 'Shandong (Qingdao–Yantai · RoRo Korea Selatan)', [
-      ['cn_sd_qingdao', 'Qingdao, Yantai, Weihai & Jinan', 36.0671, 120.3826, 'pesisir', 'Qingdao Shinan|Qingdao Dagang Port (RoRo ↔ Incheon)|Laoshan|Yantai|Weihai|Jinan Baotu Spring|Qufu']
-    ]),
-    cn_beijing: bangun(CN_E, 'Beijing, Tianjin & Hebei (Ibu Kota Tiongkok)', [
-      ['cn_bj_kota', 'Beijing Dongcheng, Chaoyang, Haidian & Tianjin', 39.9042, 116.4074, 'kota', 'Tiananmen Square|Forbidden City|Chaoyang CBD|Sanlitun|Haidian Zhongguancun|Badaling Great Wall|Tianjin Binhai Port']
-    ]),
-    cn_sichuan: bangun(CN_W, 'Sichuan, Chongqing & Shaanxi (Chengdu–Xi\'an)', [
-      ['cn_sc_chengdu', 'Chengdu, Chongqing & Xi\'an (Awal Jalur Sutra)', 30.5728, 104.0668, 'kota', 'Chunxi Road Chengdu|Jinjiang|Panda Base|Leshan|Chongqing Jiefangbei|Xi\'an Terracotta Warriors|Lanzhou']
-    ]),
-    cn_xinjiang: bangun(CN_W, 'Xinjiang (Urumqi–Kashgar–Khunjerab ↔ Pakistan & Khorgos ↔ Kazakhstan)', [
-      ['cn_xj_urumqi', 'Urumqi, Turpan & Khorgos Border (↔ Kazakhstan)', 43.8256, 87.6168, 'tanah', 'Urumqi Tianshan|Grand Bazaar|Turpan Oasis|Khorgos Port (↔ Almaty Kazakhstan)|Yining|Alashankou'],
-      ['cn_xj_kashgar', 'Kashgar, Tashkurgan & Khunjerab Pass (↔ Gilgit Pakistan)', 39.4704, 75.9897, 'gunung', 'Kashgar Old City|Id Kah Mosque|Karakul Lake|Tashkurgan|Khunjerab Pass (↔ Sost Pakistan N35)|Irkeshtam (↔ Kirgizstan)']
-    ]),
-    cn_hainan: bangun(CN_S, 'Hainan (Pulau Tropis Tiongkok · Haikou–Sanya)', [
-      ['cn_han_kota', 'Haikou, Sanya, Wenchang & Qionghai', 20.0440, 110.1983, 'pesisir', 'Haikou Qilou Old Street|Xuwen–Haikou RoRo Ferry|Wenchang Space Launch|Qionghai Boao|Wanning|Sanya Yalong Bay|Nanshan Guanyin', 1]
-    ])
-  };
-  var PENDUDUK_CN = {
-    cn_guangxi: 50100000, cn_yunnan: 47200000, cn_guangdong: 126500000, cn_fujian: 41800000,
-    cn_shanghai: 85000000, cn_shandong: 101600000, cn_beijing: 35600000, cn_sichuan: 115000000, cn_xinjiang: 25900000, cn_hainan: 10300000
-  };
-  var IBADAH_CN = {
-    cn_xj_kashgar: ['Id Kah Mosque Kashgar'],
-    cn_bj_kota: ['Niujie Mosque Beijing', 'Temple of Heaven'],
-    cn_gd_guangzhou: ['Huaisheng Mosque Guangzhou']
-  };
-  var A_CN = ['cn_tiongkok', 'Tiongkok (China)', CN_DATA, null, IBADAH_CN, { luarNegeri: true, negara: 'cn', penduduk: PENDUDUK_CN }];
-
-  /* === 2. HONG KONG (HK) & MAKAU (MO) === */
+  /* === HONG KONG (HK) & MAKAU (MO) === */
   var HK_DATA = {
     hk_hongkong: bangun('Hong Kong SAR', 'Hong Kong (Central–Kowloon–Lantau)', [
       ['hk_hkg_kota', 'Hong Kong Island, Kowloon & Shenzhen Bay', 22.3193, 114.1694, 'kota', 'Central|Causeway Bay|Tsim Sha Tsui|Mong Kok|Lantau (Tung Chung)|HZMB Port (↔ Makau/Zhuhai)|Lok Ma Chau (↔ Shenzhen)', 1]
@@ -77,7 +26,7 @@
   };
   var A_MO = ['mo_makau', 'Makau', MO_DATA, null, { mo_mfm_kota: ['Macau Mosque'] }, { luarNegeri: true, negara: 'mo', penduduk: { mo_macau: 685000 } }];
 
-  [A_CN, A_HK, A_MO].forEach(function (a) {
+  [A_HK, A_MO].forEach(function (a) {
     if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, a);
     else { g._KK_PENDING_PROV = g._KK_PENDING_PROV || []; g._KK_PENDING_PROV.push(a); }
   });
