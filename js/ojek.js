@@ -897,7 +897,9 @@
   }
   /* P426: maju sesuai km — ke titik jemput dulu (berhenti tepat di sana), adegan jemput/ambil, lalu antar sampai tujuan */
   function jalanKm(S, tr, dMenit) {
-    if (!tr.sudahAmbil && tr.jalan >= tr.jemput - 0.001) { /* P516: jemput langsung, tanpa jeda adegan */
+    if (!tr.sudahAmbil && tr.jalan >= tr.jemput - 0.001) { /* P426: tiba di titik jemput — penumpang naik dulu */
+      if (!tr.ambil) tr.ambil = { mulai: Date.now() };
+      if (Date.now() - tr.ambil.mulai < ambilMs(tr.x.jenis)) return [];
       tr.sudahAmbil = true; tr.jalan = tr.jemput;
     }
     var v = kecepatan(S), step = Math.max(0, (v.kmh || 30) * dMenit / 60);
@@ -929,7 +931,9 @@
     if (o.trip) {
       var tr = o.trip;
       if (tr.satuan === 'km') return jalanKm(S, tr, dMenit); /* P426 */
-      if (!tr.sudahAmbil && tr.jalan >= tr.jemput - (tr.tunggu || 0)) { /* P516: jemput langsung, tanpa jeda adegan */
+      if (!tr.sudahAmbil && tr.jalan >= tr.jemput - (tr.tunggu || 0)) { /* P424: tiba di titik ambil — adegan jemput/ambil pesanan dulu */
+        if (!tr.ambil) tr.ambil = { mulai: Date.now() };
+        if (Date.now() - tr.ambil.mulai < ambilMs(tr.x.jenis)) return [];
         tr.sudahAmbil = true; tr.jalan = Math.max(tr.jalan, tr.jemput);
       }
       if (tr.bbmSisa > 0 && tr.bbmTarget && tr.total > 0) {
