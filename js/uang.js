@@ -239,7 +239,8 @@
   function bayarDompet(S, jml, ket, opsi) {
     var im = infoAsingAktif(S, opsi);
     if (im && g.KK_EKO && g.KK_EKO.bayarLn) {
-      var nomL = (opsi && opsi.mataLokal === im.mata && opsi.nominalLokal > 0) ? opsi.nominalLokal : g.KK_LN.dariRupiah(S, jml, im);
+      var nomInd = (!opsi.mataLokal && !opsi.tanpaIndeks && g.KK_LN.indeksHargaNegara) ? Math.round(jml * g.KK_LN.indeksHargaNegara(S, im.neg)) : jml;
+      var nomL = (opsi && opsi.mataLokal === im.mata && opsi.nominalLokal > 0) ? opsi.nominalLokal : g.KK_LN.dariRupiah(S, nomInd, im);
       return g.KK_EKO.bayarLn(S, im.mata, nomL, ket) === true;
     }
     if (!S.uang || (S.uang.dompet || 0) < jml) return false;
@@ -277,10 +278,11 @@
     if (jml <= 0) return true;
     var im = infoAsingAktif(S, opsi);
     if (im && g.KK_EKO && g.KK_EKO.bayarLn) {
-      var nomAsing = (opsi.mataLokal === im.mata && opsi.nominalLokal > 0) ? opsi.nominalLokal : g.KK_LN.dariRupiah(S, jml, im);
+      var nomIndP = (!opsi.mataLokal && !opsi.tanpaIndeks && g.KK_LN.indeksHargaNegara) ? Math.round(jml * g.KK_LN.indeksHargaNegara(S, im.neg)) : jml;
+      var nomAsing = (opsi.mataLokal === im.mata && opsi.nominalLokal > 0) ? opsi.nominalLokal : g.KK_LN.dariRupiah(S, nomIndP, im);
       var hasilLn = g.KK_EKO.bayarLn(S, im.mata, nomAsing, ket || 'Transaksi Luar Negeri');
       if (hasilLn === true) return true;
-      return 'Di ' + im.namaNegara + ' wajib membayar dengan ' + im.nama + ' (' + im.mata + ')! Butuh ' + g.KK_LN.formatNominalLokal(nomAsing, im) + ' (≈ ' + rp(jml) + '), saldo dompet ' + im.mata + ' hanya ' + g.KK_LN.formatNominalLokal(im.saldo, im) + '. Tukar Rupiah ke ' + im.mata + ' di HP → Layanan Warga → Valas.';
+      return 'Di ' + im.namaNegara + ' wajib membayar dengan ' + im.nama + ' (' + im.mata + ')! Butuh ' + g.KK_LN.formatNominalLokal(nomAsing, im) + ' (≈ ' + rp(nomIndP) + '), saldo dompet ' + im.mata + ' hanya ' + g.KK_LN.formatNominalLokal(im.saldo, im) + '. Tukar Rupiah ke ' + im.mata + ' di HP → Layanan Warga → Valas.';
     }
     if (m === 'kk') return pakaiKk(S, jml, ket || 'Transaksi');
     if (String(m).indexOf('paylater') === 0) {

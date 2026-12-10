@@ -456,12 +456,72 @@
       : Math.round(bulat).toLocaleString('id-ID');
     return info.simbol + str;
   }
+  /* Zona waktu resmi per negara (UTC offset dalam jam; Indonesia memakai WIB/WITA/WIT sesuai bujur) */
+  var TZ_NEGARA = {
+    jp: 9, kr: 9, kp: 9, tl: 9,
+    cn: 8, tw: 8, hk: 8, mo: 8, my: 8, sg: 8, bn: 8, ph: 8, mn: 8,
+    th: 7, vn: 7, kh: 7, la: 7, cx: 7,
+    mm: 6.5, cc: 6.5,
+    bd: 6, bt: 6, kg: 6,
+    np: 5.75,
+    'in': 5.5, lk: 5.5,
+    pk: 5, uz: 5, tj: 5, tm: 5, mv: 5, kz: 5,
+    af: 4.5,
+    ae: 4, om: 4, az: 4, ge: 4, am: 4,
+    ir: 3.5,
+    sa: 3, qa: 3, bh: 3, kw: 3, ye: 3, iq: 3, jo: 3, sy: 3, tr: 3, ru: 3, by: 3,
+    lb: 2, ps: 2, cy: 2, gr: 2, bg: 2, ro: 2, fi: 2, ee: 2, lv: 2, lt: 2, ua: 2, md: 2,
+    de: 1, fr: 1, it: 1, es: 1, nl: 1, be: 1, ch: 1, at: 1, pl: 1, cz: 1, sk: 1, hu: 1, hr: 1, si: 1, rs: 1, ba: 1, me: 1, al: 1, mk: 1, dk: 1, no: 1, se: 1, li: 1, lu: 1, mc: 1, sm: 1, va: 1, mt: 1, ad: 1,
+    gb: 0, ie: 0, pt: 0, is: 0
+  };
+  var TZ_SINGKAT = {
+    jp: 'JST', kr: 'KST', kp: 'KST', cn: 'CST', tw: 'CST', hk: 'HKT', mo: 'CST', sg: 'SGT', my: 'MYT', bn: 'BNT', ph: 'PHT',
+    th: 'ICT', vn: 'ICT', kh: 'ICT', la: 'ICT', mm: 'MMT', bd: 'BST', 'in': 'IST', pk: 'PKT', ir: 'IRST',
+    sa: 'AST', qa: 'AST', bh: 'AST', kw: 'AST', iq: 'AST', ye: 'AST', ae: 'GST', om: 'GST', tr: 'TRT',
+    gb: 'GMT', de: 'CET', fr: 'CET', it: 'CET', es: 'CET', nl: 'CET', ch: 'CET', ru: 'MSK'
+  };
+  function zonaWaktu(S, lonOpt, negOpt) {
+    var neg = negOpt || negaraAktif(S) || 'id';
+    if (neg === 'id') {
+      var lon = lonOpt;
+      if (lon == null && g.KK_OJEK && g.KK_OJEK.lokasiSekarang && S) { var lk = g.KK_OJEK.lokasiSekarang(S); if (lk) lon = lk.lon; }
+      if (lon == null) return 7;
+      return lon >= 131 ? 9 : lon >= 115.5 ? 8 : 7;
+    }
+    return TZ_NEGARA[neg] != null ? TZ_NEGARA[neg] : 7;
+  }
+  function labelZonaWaktu(S, lonOpt, negOpt) {
+    var neg = negOpt || negaraAktif(S) || 'id';
+    var tz = zonaWaktu(S, lonOpt, neg);
+    if (neg === 'id') return tz === 9 ? 'WIT' : tz === 8 ? 'WITA' : 'WIB';
+    var sg = TZ_SINGKAT[neg];
+    if (sg) return sg;
+    var jamInt = Math.trunc(tz);
+    var mnt = Math.round(Math.abs(tz - jamInt) * 60);
+    return 'UTC' + (tz >= 0 ? '+' : '') + jamInt + (mnt ? ':' + String(mnt).padStart(2, '0') : '');
+  }
+  /* Indeks biaya hidup / harga barang & jasa lokal relatif terhadap Indonesia (1.0) */
+  var INDEKS_HARGA = {
+    id: 1.0, vn: 0.85, kh: 0.90, la: 0.85, mm: 0.75, bd: 0.75, 'in': 0.80, pk: 0.72, np: 0.78, lk: 0.85, af: 0.70, ye: 0.85, sy: 0.75,
+    ph: 1.05, th: 1.15, my: 1.25, tl: 1.10, uz: 0.85, kg: 0.80, tj: 0.78, tm: 0.95, kz: 1.15, mn: 1.05,
+    cn: 1.65, tw: 1.85, tr: 1.45, ir: 0.95, iq: 1.25, jo: 1.85, lb: 1.55, az: 1.15, ge: 1.20, am: 1.15, ru: 1.35, ua: 0.95, md: 0.95, by: 1.05,
+    sa: 2.25, om: 2.35, bh: 2.45, kw: 2.85, ae: 3.35, qa: 3.45,
+    kr: 3.10, jp: 3.25, hk: 4.10, mo: 3.80, sg: 4.35, cx: 4.20, cc: 4.20,
+    pl: 2.15, hu: 2.05, cz: 2.35, ro: 1.95, bg: 1.80, rs: 1.75, ba: 1.65, al: 1.60, mk: 1.55, gr: 2.65, cy: 2.85, pt: 2.65, es: 2.95,
+    it: 3.35, de: 3.65, fr: 3.85, nl: 3.95, be: 3.80, at: 3.75, fi: 3.95, se: 4.05, dk: 4.55, ie: 4.25, gb: 4.45,
+    lu: 4.75, li: 5.50, ch: 6.10, no: 5.10, is: 5.40
+  };
+  function indeksHargaNegara(S, negOpt) {
+    var neg = negOpt || negaraAktif(S) || 'id';
+    return INDEKS_HARGA[neg] != null ? INDEKS_HARGA[neg] : 2.0;
+  }
   function formatDariRp(S, rpJml, opsi) {
     opsi = opsi || {};
     if (opsi.rp) return 'Rp' + Math.round(+rpJml || 0).toLocaleString('id-ID');
     var info = infoMataUang(S, opsi.neg);
     if (!info || !info.asing) return 'Rp' + Math.round(+rpJml || 0).toLocaleString('id-ID');
-    return formatNominalLokal(dariRupiah(S, rpJml, info), info);
+    var nomRp = (+rpJml || 0) * (opsi.pakaiIndeks ? indeksHargaNegara(S, info.neg) : 1);
+    return formatNominalLokal(dariRupiah(S, nomRp, info), info);
   }
   function rumahDiLN(S) { var w = S.rumah && S.rumah.wilayah; return !!(w && w.kabId && /^(my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye|cn|hk|mo|tw|kr|jp|kz|kg|uz|tm|tj|af|np|bt|lk|mv|sy|lb|ps|az|ge|am|mn|kp|cx|cc|tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si|hu|at|cz|sk|pl|de|ch|li|it|va|sm|mt|nl|be|lu|fr|mc|ad|es|pt|gb|ie|dk|se|no|fi|is|lt|lv|ee|ua|md|by|ru)_/.test(String(w.kabId))); }
   function pindahKe(S, kab, kec) {
@@ -579,6 +639,7 @@
     NEGARA: NEGARA, NAMA_NEGARA_ID: NAMA_NEGARA_ID, POS: POS, BAN_HARI: BAN_HARI, siapkan: siapkan, setAksesLn: setAksesLn,
     negaraKab: negaraKab, negaraAktif: negaraAktif, diLN: diLN, mataAktif: mataAktif, punyaPaspor: punyaPaspor,
     infoMataUang: infoMataUang, kursMata: kursMata, dariRupiah: dariRupiah, formatNominalLokal: formatNominalLokal, formatDariRp: formatDariRp,
+    zonaWaktu: zonaWaktu, labelZonaWaktu: labelZonaWaktu, indeksHargaNegara: indeksHargaNegara,
     daftarPos: daftarPos, posUntukKab: posUntukKab, lintas: lintas, bayarBus: bayarBus, gantiHari: gantiHari, deportasi: deportasi,
     larangOjol: larangOjol, rumahJauh: rumahJauh
   };

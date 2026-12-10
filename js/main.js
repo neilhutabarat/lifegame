@@ -690,7 +690,8 @@
     var infoUangHud = (window.KK_LN && window.KK_LN.infoMataUang) ? window.KK_LN.infoMataUang(S) : { asing: false, neg: 'id', mata: 'IDR', simbol: 'Rp', saldo: 0, des: 0 };
     var kunciHUD = S.hari + ':' + Math.floor(S.menit) + ':' + S.fase + ':' + bbmHud + ':' + bbmCar + ':' + (dinasTruk() ? 'T' + Math.round(S.distrib.truk.bbm) : '') + ':' + stHud + ':' + mkHud + ':' + hbHud + ':' + batHud + ':' + (lokHud ? (lokHud.desa + lokHud.kecNama) : '') + ':' + Math.round((jrHud || 0) * 10) + ':' + shHud.c + ':' + shHud.ket + ':' + popHud + ':' + warnaBajuHud + ':' + (kunLnHud ? (kunLnHud.negaraId + ':' + kunLnHud.sampaiHari) : '') + ':' + (pamitHud ? pamitHud.pamitSyuting.id : '') + ':' + (tawPhHud ? tawPhHud.tawaranPh.phId : '') + ':' + ((window.KK_DISTRIBUTOR && window.KK_DISTRIBUTOR.uangOperasional) ? window.KK_DISTRIBUTOR.uangOperasional(S) : '') + ':' + infoUangHud.neg + ':' + Math.round((infoUangHud.saldo || 0) * 100) + ':' + Math.round((S.bank && S.bank.saldo) || 0) + ':' + Math.round(UANG.dompet(S) || 0);
     if (!paksa && kunciHUD === hudTerakhir) return; hudTerakhir = kunciHUD;
-    setTeks($('h-jam'), String(jam(S.menit)));
+    var lblTz = (window.KK_LN && window.KK_LN.labelZonaWaktu) ? ' ' + window.KK_LN.labelZonaWaktu(S) : '';
+    setTeks($('h-jam'), String(jam(S.menit) + lblTz));
     if ($('h-kec')) setTeks($('h-kec'), kunLnHud ? ('✈️ ' + (kunLnHud.bendera || '🌍') + ' ' + kunLnHud.kota + ', ' + kunLnHud.negaraNama) : String('📍 ' + ((lokHud && lokHud.kecNama) ? (lokHud.desa && lokHud.desa !== lokHud.kecNama ? lokHud.desa + ', ' + lokHud.kecNama : lokHud.kecNama) : kotaIni().nama)));
     var snHud = (EKO && EKO.infoSinyal) ? EKO.infoSinyal(S) : { teks: '5G', hilang: false };
     if ($('h-pop')) setTeks($('h-pop'), String('👥 ' + popHud + ' · ' + (snHud.hilang ? '📵' : '📶') + snHud.teks + ' · ' + shHud.ikon + shHud.c + '°C'));
@@ -15406,7 +15407,8 @@
 
     /* sahur bedug & kentongan selama Ramadan */
     if (ramadan && KAL.jadwalSholat) {
-      var jdwS = KAL.jadwalSholat(S.hari, lok.lat, lok.lon);
+      var tzS = (window.KK_LN && window.KK_LN.zonaWaktu) ? window.KK_LN.zonaWaktu(S, lok.lon) : null;
+      var jdwS = KAL.jadwalSholat(S.hari, lok.lat, lok.lon, tzS);
       var kSahur = S.hari + ':sahur';
       if (m >= jdwS.sahur && m < jdwS.sahur + 28 && S._eventTerakhir !== kSahur) {
         S._eventTerakhir = kSahur;
@@ -15434,7 +15436,8 @@
     }
 
     if (agama === 'Islam' && KAL.jadwalSholat) {
-      var jdw = KAL.jadwalSholat(S.hari, lok.lat, lok.lon);
+      var tzJ = (window.KK_LN && window.KK_LN.zonaWaktu) ? window.KK_LN.zonaWaktu(S, lok.lon) : null;
+      var jdw = KAL.jadwalSholat(S.hari, lok.lat, lok.lon, tzJ);
       var daftarS = [
         { id: 'Subuh', w: jdw.subuh, dur: 45, ikon: '🕌', adzan: true },
         { id: 'Dzuhur', w: jdw.dzuhur, dur: 45, ikon: '🕌', adzan: true },

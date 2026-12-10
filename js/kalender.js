@@ -316,11 +316,11 @@
     };
   }
   /* Jadwal sholat astronomis nyata mengikuti deklinasi matahari, equation of time, dan koordinat (lat, lon) kriteria Kemenag RI (Subuh -20°, Isya -18°) */
-  function jadwalSholat(n, lat, lon) {
+  function jadwalSholat(n, lat, lon, tzOpt) {
     var t = tgl(n);
     var latDeg = (lat != null && !isNaN(lat)) ? lat : -0.0263;
     var lonDeg = (lon != null && !isNaN(lon)) ? lon : 109.3335;
-    var tz = lonDeg >= 131 ? 9 : lonDeg >= 115.5 ? 8 : 7; /* WIB / WITA / WIT */
+    var tz = (tzOpt != null && !isNaN(tzOpt)) ? tzOpt : (lonDeg >= 95 && lonDeg <= 141 && latDeg >= -11 && latDeg <= 6 ? (lonDeg >= 131 ? 9 : lonDeg >= 115.5 ? 8 : 7) : Math.round(lonDeg / 15));
     var doy = Math.max(1, n - dn(t.y, 1, 1) + 1);
     var B = 2 * Math.PI * (doy - 81) / 365;
     var eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B); /* menit */
