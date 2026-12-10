@@ -8649,6 +8649,10 @@
         if (Math.abs(Math.cos(thPt)) > 0.35) pencahayaanLuar(m, t, jalan, vehX + hpPt.depan * skMbl, vehY - 24 + goyang, !!s.biled, Math.cos(thPt) < 0 ? -1 : undefined);
       } else {
         var lrM = lampuMobilLayar(s.mobil, vehX, vehY + 8 + goyang, skMbl, sxPt >= 0); gambarBloomLampuRem(lrM.x, lrM.y, gp);
+        /* P518: bayangan kontak di bawah mobil */
+        var shC = cx.createRadialGradient(vehX, vehY + 10, 4, vehX, vehY + 10, 90 * skMbl);
+        shC.addColorStop(0, 'rgba(0,0,0,.30)'); shC.addColorStop(1, 'rgba(0,0,0,0)');
+        cx.save(); cx.translate(vehX, vehY + 10); cx.scale(1, 0.16); cx.translate(-vehX, -(vehY + 10)); cx.fillStyle = shC; cx.beginPath(); cx.arc(vehX, vehY + 10, 90 * skMbl, 0, Math.PI * 2); cx.fill(); cx.restore();
         cx.save(); cx.translate(vehX, vehY + 8 + goyang); cx.rotate(rotPt); cx.scale(skMbl * Math.abs(sxPt), skMbl);
         var bawaKargoPk = !!(antar && f.mode === 'pikap');
         gambarMobil(0, 0, s.mobil.bentuk, s.mobil.id, sxPt < 0, st.wheel, gp, bawaKargoPk, opsMbl);
@@ -8657,6 +8661,10 @@
       }
     } else {
       gambarBloomLampuRem(sxPt < 0 ? vehX + 41 : vehX - 41, vehY - 22 + goyang, gp);
+      /* P518: bayangan kontak lembut di bawah motor agar tidak melayang di aspal */
+      var shM = cx.createRadialGradient(vehX, vehY + 14, 2, vehX, vehY + 14, 56);
+      shM.addColorStop(0, 'rgba(0,0,0,.36)'); shM.addColorStop(1, 'rgba(0,0,0,0)');
+      cx.save(); cx.translate(vehX, vehY + 14); cx.scale(1, 0.2); cx.translate(-vehX, -(vehY + 14)); cx.fillStyle = shM; cx.beginPath(); cx.arc(vehX, vehY + 14, 56, 0, Math.PI * 2); cx.fill(); cx.restore();
       cx.save(); cx.translate(vehX, vehY + goyang); cx.rotate(rotPt); cx.scale(1.45 * sxPt, 1.45);
       gambarMotorKu(0, 0, s.motorId, { kiri: false, naik: true, jalan: kmh > 0.5, warnaCat: s.motorWarna, kotor: s.motorKotor || 0, jenisKotor: s.motorJenisKotor || '', baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, bonceng: antar && f.jenis === 'penumpang', bajuBonceng: rupaJr.baju, tampilanBonceng: rupaJr.tampilan, genderBonceng: rupaJr.gender, helmBonceng: rupaJr.helm, muatan: antar && f.jenis !== 'penumpang' ? (f.jenis === 'makanan' ? 'makanan' : 'paket') : null }, t);
       cx.restore();
