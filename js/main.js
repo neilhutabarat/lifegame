@@ -6400,13 +6400,6 @@
         '<b>' + esc(tj.nama) + '</b><small>' + (cara === 'jalan' ? 'Jalan kaki · bakar kalori' : cara === 'teman' ? 'Dijemput gratis' : 'Pakai BBM sendiri') + '</small></div>' +
         '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="pergiBebas:' + esc(tj.id) + '">Pergi ›</button></div></div>';
     }).join('') + '</div>';
-    var NEGARA_LABEL = {
-      id: '🇮🇩 Indonesia', my: '🇲🇾 Malaysia', bn: '🇧🇳 Brunei', sg: '🇸🇬 Singapura',
-      tl: '🇹🇱 Timor-Leste', th: '🇹🇭 Thailand', mm: '🇲🇲 Myanmar', la: '🇱🇦 Laos',
-      kh: '🇰🇭 Kamboja', vn: '🇻🇳 Vietnam', ph: '🇵🇭 Filipina',
-      bd: '🇧🇩 Bangladesh', 'in': '🇮🇳 India',
-      pk: '🇵🇰 Pakistan', ir: '🇮🇷 Iran', iq: '🇮🇶 Irak', kw: '🇰🇼 Kuwait', jo: '🇯🇴 Yordania', sa: '🇸🇦 Arab Saudi'
-    };
     var W = window.KK_WILAYAH;
     if (W && W.daftarProvinsiList) {
       var provAllP = W.daftarProvinsiList(true);
@@ -6418,7 +6411,7 @@
       var negAktifP = (app.petaNeg && provAllP.some(function (x) { return (x.negara || 'id') === app.petaNeg; })) ? app.petaNeg : (provInfoP.negara || 'id');
       var provListP = provAllP.filter(function (x) { return (x.negara || 'id') === negAktifP; });
       if (!provListP.some(function (x) { return x.id === pProv; })) { pProv = provListP[0].id; provInfoP = provListP[0]; }
-      var negUrutP = ['id', 'my', 'bn', 'sg', 'tl', 'th', 'mm', 'la', 'kh', 'vn', 'ph', 'bd', 'in', 'pk', 'ir', 'iq', 'kw', 'jo', 'sa'].filter(function (nk) { return provAllP.some(function (x) { return (x.negara || 'id') === nk; }); });
+      var negUrutP = urutNegaraPeta(provAllP);
       var pObjP = W.provinsi[pProv];
       var terkunciLN = !!provInfoP.luarNegeri && !provInfoP.akses;
       var kabListP = W.daftarKab(pProv);
@@ -6429,7 +6422,7 @@
       html += '<h3 class="subjudul">🗺️ Jelajah ' + esc(pObjP.nama) + (terkunciLN ? ' 🔒' : '') + ' (' + pObjP.jmlKab + ' Wilayah · ' + pObjP.jmlKec + ' Kec/Daerah · ' + pObjP.jmlDesa.toLocaleString('id-ID') + ' Desa/Kg)</h3>' +
         (FOKUS_GOJEK_GRAB_JAWA ? '' : '<div class="seg-tab">' + negUrutP.map(function (nk) {
           var adaAkses = provAllP.some(function (x) { return (x.negara || 'id') === nk && x.akses; });
-          return '<button type="button" class="' + (nk === negAktifP ? 'pilih' : '') + '" data-aksi="petaNeg:' + nk + '">' + (NEGARA_LABEL[nk] || nk) + (adaAkses ? '' : ' 🔒') + '</button>';
+          return '<button type="button" class="' + (nk === negAktifP ? 'pilih' : '') + '" data-aksi="petaNeg:' + nk + '">' + labelNegaraPeta(nk) + (adaAkses ? '' : ' 🔒') + '</button>';
         }).join('') + '</div>') +
         (terkunciLN ? '<p class="catatan" style="margin:0 0 8px">🔒 Wilayah luar negeri — peta sudah tersedia untuk dilihat, namun belum bisa dikunjungi sampai sistem izin/menetap luar negeri dibuka.</p>' : '') +
         '<div class="cat-strip">' + provListP.map(function (pr) {
@@ -14538,6 +14531,32 @@
           '<button type="button" class="chip-tombol" data-hud="hbCepat:0|' + esc(c.kode) + '">Tanpa</button></div></div>';
       }).join('') + '</div>');
   }
+  var NEGARA_LABEL_PETA = {
+    id: '🇮🇩 Indonesia', my: '🇲🇾 Malaysia', bn: '🇧🇳 Brunei', sg: '🇸🇬 Singapura',
+    tl: '🇹🇱 Timor-Leste', th: '🇹🇭 Thailand', mm: '🇲🇲 Myanmar', la: '🇱🇦 Laos',
+    kh: '🇰🇭 Kamboja', vn: '🇻🇳 Vietnam', ph: '🇵🇭 Filipina',
+    jp: '🇯🇵 Jepang', kr: '🇰🇷 Korea Selatan', cn: '🇨🇳 Tiongkok', tw: '🇹🇼 Taiwan', hk: '🇭🇰 Hong Kong', mo: '🇲🇴 Makau', mn: '🇲🇳 Mongolia', kp: '🇰🇵 Korea Utara',
+    bd: '🇧🇩 Bangladesh', 'in': '🇮🇳 India', pk: '🇵🇰 Pakistan', np: '🇳🇵 Nepal', bt: '🇧🇹 Bhutan', lk: '🇱🇰 Sri Lanka', mv: '🇲🇻 Maladewa', af: '🇦🇫 Afghanistan',
+    kz: '🇰🇿 Kazakhstan', uz: '🇺🇿 Uzbekistan', kg: '🇰🇬 Kirgizstan', tj: '🇹🇯 Tajikistan', tm: '🇹🇲 Turkmenistan',
+    ir: '🇮🇷 Iran', iq: '🇮🇶 Irak', kw: '🇰🇼 Kuwait', jo: '🇯🇴 Yordania', sa: '🇸🇦 Arab Saudi',
+    ae: '🇦🇪 UEA', qa: '🇶🇦 Qatar', bh: '🇧🇭 Bahrain', om: '🇴🇲 Oman', ye: '🇾🇪 Yaman', sy: '🇸🇾 Suriah', lb: '🇱🇧 Lebanon', ps: '🇵🇸 Palestina',
+    az: '🇦🇿 Azerbaijan', ge: '🇬🇪 Georgia', am: '🇦🇲 Armenia', cx: '🇨🇽 P. Christmas', cc: '🇨🇨 Kep. Cocos',
+    tr: '🇹🇷 Turki', cy: '🇨🇾 Siprus', gr: '🇬🇷 Yunani', bg: '🇧🇬 Bulgaria', ro: '🇷🇴 Rumania', rs: '🇷🇸 Serbia', ba: '🇧🇦 Bosnia', hr: '🇭🇷 Kroasia', si: '🇸🇮 Slovenia', al: '🇦🇱 Albania', mk: '🇲🇰 Mak. Utara', me: '🇲🇪 Montenegro',
+    hu: '🇭🇺 Hungaria', sk: '🇸🇰 Slovakia', cz: '🇨🇿 Ceko', pl: '🇵🇱 Polandia', at: '🇦🇹 Austria', ch: '🇨🇭 Swiss', li: '🇱🇮 Liechtenstein', de: '🇩🇪 Jerman',
+    it: '🇮🇹 Italia', sm: '🇸🇲 San Marino', va: '🇻🇦 Vatikan', fr: '🇫🇷 Prancis', mc: '🇲🇨 Monako', es: '🇪🇸 Spanyol', pt: '🇵🇹 Portugal', ad: '🇦🇩 Andorra', be: '🇧🇪 Belgia', nl: '🇳🇱 Belanda', lu: '🇱🇺 Luksemburg', gb: '🇬🇧 Inggris', ie: '🇮🇪 Irlandia',
+    dk: '🇩🇰 Denmark', no: '🇳🇴 Norwegia', se: '🇸🇪 Swedia', fi: '🇫🇮 Finlandia', is: '🇮🇸 Islandia', ee: '🇪🇪 Estonia', lv: '🇱🇻 Latvia', lt: '🇱🇹 Lituania', by: '🇧🇾 Belarus', ua: '🇺🇦 Ukraina', md: '🇲🇩 Moldova', ru: '🇷🇺 Rusia'
+  };
+  var NEGARA_URUT_PETA = Object.keys(NEGARA_LABEL_PETA);
+  function labelNegaraPeta(nk) {
+    return NEGARA_LABEL_PETA[nk] || String(nk || '').toUpperCase();
+  }
+  function urutNegaraPeta(provAll) {
+    var ada = {};
+    (provAll || []).forEach(function (x) { ada[x.negara || 'id'] = true; });
+    var hasil = NEGARA_URUT_PETA.filter(function (nk) { return !!ada[nk]; });
+    Object.keys(ada).forEach(function (nk) { if (hasil.indexOf(nk) < 0) hasil.push(nk); });
+    return hasil;
+  }
   function bukaInfoLokasi(kabLihat, provLihat) {
     var W = window.KK_WILAYAH;
     var lok = (OJEK && OJEK.lokasiSekarang) ? OJEK.lokasiSekarang(S) : null;
@@ -14551,13 +14570,6 @@
       '<div class="stat-box"><small>Desa / Kelurahan</small><b>' + esc(lok ? lok.desa : '-') + '</b></div>' +
       '<div class="stat-box"><small>Rumah / Basecamp</small><b>' + esc(rm ? (rm.kecNama + ' (' + rm.kabNama + ')') : kotaIni().nama) + '</b></div></div>';
     if (W && W.daftarProvinsiList) {
-      var NEG_LBL = {
-        id: '🇮🇩 Indonesia', my: '🇲🇾 Malaysia', bn: '🇧🇳 Brunei', sg: '🇸🇬 Singapura',
-        tl: '🇹🇱 Timor-Leste', th: '🇹🇭 Thailand', mm: '🇲🇲 Myanmar', la: '🇱🇦 Laos',
-        kh: '🇰🇭 Kamboja', vn: '🇻🇳 Vietnam', ph: '🇵🇭 Filipina',
-        bd: '🇧🇩 Bangladesh', 'in': '🇮🇳 India',
-        pk: '🇵🇰 Pakistan', ir: '🇮🇷 Iran', iq: '🇮🇶 Irak', kw: '🇰🇼 Kuwait', jo: '🇯🇴 Yordania', sa: '🇸🇦 Arab Saudi'
-      };
       var provAll = W.daftarProvinsiList(true);
       if (FOKUS_GOJEK_GRAB_JAWA) provAll = provAll.filter(function (x) { return !!JAWA_PROV_SET[x.id]; });
       var provId = provLihat || (kabLihat && W.provDariKab ? W.provDariKab(kabLihat) : null) || (W.provDariKab ? W.provDariKab(kabId) : null) || app._infoProv || provAll[0].id;
@@ -14566,7 +14578,7 @@
       var negId = provInf.negara || 'id';
       app._infoNeg = negId;
       var provList = provAll.filter(function (x) { return (x.negara || 'id') === negId; });
-      var negUrut = ['id', 'my', 'bn', 'sg', 'tl', 'th', 'mm', 'la', 'kh', 'vn', 'ph', 'bd', 'in', 'pk', 'ir', 'iq', 'kw', 'jo', 'sa'].filter(function (nk) { return provAll.some(function (x) { return (x.negara || 'id') === nk; }); });
+      var negUrut = urutNegaraPeta(provAll);
       var pObj = W.provinsi[provId];
       var terkunciLN = !!provInf.luarNegeri && !provInf.akses;
       var listKab = W.daftarKab(provId);
@@ -14577,7 +14589,7 @@
       html += '<h3 class="subjudul">🗺️ ' + esc(pObj.nama) + (terkunciLN ? ' 🔒' : '') + ' (' + pObj.jmlKab + ' Wilayah · ' + pObj.jmlKec + ' Kec/Daerah · ' + pObj.jmlDesa.toLocaleString('id-ID') + ' Desa/Kg)</h3>' +
         (FOKUS_GOJEK_GRAB_JAWA ? '' : '<div class="seg-tab">' + negUrut.map(function (nk) {
           var adaAkses = provAll.some(function (x) { return (x.negara || 'id') === nk && x.akses; });
-          return '<button type="button" class="' + (nk === negId ? 'pilih' : '') + '" data-aksi="lihatNeg:' + nk + '">' + (NEG_LBL[nk] || nk) + (adaAkses ? '' : ' 🔒') + '</button>';
+          return '<button type="button" class="' + (nk === negId ? 'pilih' : '') + '" data-aksi="lihatNeg:' + nk + '">' + labelNegaraPeta(nk) + (adaAkses ? '' : ' 🔒') + '</button>';
         }).join('') + '</div>') +
         (terkunciLN ? '<p class="catatan" style="margin:0 0 8px">🔒 Wilayah luar negeri — peta sudah tersedia untuk dilihat, namun belum bisa dikunjungi atau dijadikan tempat tinggal.</p>' : '') +
         '<div class="cat-strip">' + provList.map(function (pr) {
