@@ -5781,7 +5781,10 @@
     var jamNatural = Math.max(5, Math.min(9, Math.round((5 + ((100 - stAwal) / 100) * 4) * 10) / 10));
     S.diri.stamina = Math.min(maxStIn, Math.max(S.diri.stamina || 0, x.stamina));
     S.diri.kesehatan = Math.min(100, (S.diri.kesehatan == null ? 100 : S.diri.kesehatan) + x.sehat);
-    /* P543: menginap tidak lagi menambah HB secara terjadwal */
+    /* P544: catat tidur hotel ke riwayat tidur (sebelumnya tidak tercatat → dianggap kurang tidur & kesehatan turun) */
+    var akhirInap = S.hari * 1440 + Math.floor(S.menit || 0) + Math.round(jamNatural * 60);
+    S.diri.riwayatTidur = (S.diri.riwayatTidur || []).concat([{ akhir: akhirInap, jam: jamNatural }]).slice(-4);
+    S.diri._melekSejak = null;
     if (x.bersalah) S.diri.rasaBersalah = Math.max(0, (S.diri.rasaBersalah || 0) - x.bersalah);
     if (x.kebal) S.diri.kebalSampai = Math.max(S.diri.kebalSampai || -1, S.hari + x.kebal);
     if (x.harga >= 350000) { S.diri.kenyang = Math.min(100, S.diri.kenyang + 35); S.diri.minum = Math.min(100, S.diri.minum + 35); }
