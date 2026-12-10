@@ -1806,6 +1806,16 @@
     va: { cowok: ['Francesco', 'Marco', 'Lorenzo', 'Giovanni', 'Pietro'], cewek: ['Maria', 'Chiara', 'Sofia', 'Elena'], belakang: ['Rossi', 'Bianchi', 'Conti', 'Moretti'] },
     sm: { cowok: ['Lorenzo', 'Matteo', 'Federico', 'Andrea', 'Marco'], cewek: ['Sofia', 'Giulia', 'Chiara', 'Sara', 'Elena'], belakang: ['Guidi', 'Michelotti', 'Gasperoni', 'Casali', 'Berti'] },
     mt: { cowok: ['Luca', 'Liam', 'Matthew', 'Jacob', 'Noah', 'Daniel'], cewek: ['Elena', 'Emma', 'Mia', 'Julia', 'Maya', 'Sofia'], belakang: ['Borg', 'Camilleri', 'Vella', 'Farrugia', 'Zammit', 'Galea'] },
+    nl: { cowok: ['Daan', 'Sem', 'Lucas', 'Levi', 'Finn', 'Bram', 'Noah'], cewek: ['Emma', 'Julia', 'Sophie', 'Tess', 'Mila', 'Lotte', 'Zoë'], belakang: ['de Jong', 'Jansen', 'de Vries', 'van den Berg', 'Bakker', 'Visser'] },
+    be: { cowok: ['Arthur', 'Noah', 'Louis', 'Liam', 'Jules', 'Lucas'], cewek: ['Olivia', 'Emma', 'Louise', 'Mila', 'Alice', 'Camille'], belakang: ['Peeters', 'Janssens', 'Maes', 'Jacobs', 'Mertens', 'Dubois'] },
+    lu: { cowok: ['Leo', 'Liam', 'Noah', 'Gabriel', 'Louis', 'Lucas'], cewek: ['Emma', 'Mia', 'Lara', 'Sofia', 'Eva', 'Lena'], belakang: ['Schmit', 'Muller', 'Weber', 'Hoffmann', 'Wagner', 'Klein'] },
+    fr: { cowok: ['Léo', 'Gabriel', 'Raphaël', 'Arthur', 'Louis', 'Lucas', 'Hugo'], cewek: ['Jade', 'Louise', 'Emma', 'Ambre', 'Alice', 'Chloé', 'Camille'], belakang: ['Martin', 'Bernard', 'Thomas', 'Petit', 'Robert', 'Richard', 'Durand'] },
+    mc: { cowok: ['Louis', 'Pierre', 'Alexandre', 'Andrea', 'Lorenzo'], cewek: ['Charlotte', 'Camille', 'Pauline', 'Beatrice', 'Sofia'], belakang: ['Grimaldi', 'Pastor', 'Bianchi', 'Rossi', 'Rinaldi'] },
+    ad: { cowok: ['Marc', 'Pol', 'Àlex', 'Eric', 'Joan'], cewek: ['Laia', 'Carla', 'Paula', 'Martina', 'Júlia'], belakang: ['Martí', 'García', 'López', 'Fernández', 'Solé'] },
+    es: { cowok: ['Hugo', 'Mateo', 'Martín', 'Lucas', 'Leo', 'Daniel', 'Pablo'], cewek: ['Lucía', 'Sofía', 'Martina', 'María', 'Julia', 'Paula', 'Valeria'], belakang: ['García', 'Rodríguez', 'González', 'Fernández', 'López', 'Martínez', 'Sánchez'] },
+    pt: { cowok: ['Francisco', 'Afonso', 'João', 'Tomás', 'Duarte', 'Rodrigo'], cewek: ['Maria', 'Leonor', 'Matilde', 'Beatriz', 'Carolina', 'Mariana'], belakang: ['Silva', 'Santos', 'Ferreira', 'Pereira', 'Oliveira', 'Costa'] },
+    gb: { cowok: ['Oliver', 'George', 'Arthur', 'Noah', 'Muhammad', 'Leo', 'Harry'], cewek: ['Olivia', 'Amelia', 'Isla', 'Ava', 'Mia', 'Ivy', 'Lily'], belakang: ['Smith', 'Jones', 'Williams', 'Taylor', 'Brown', 'Davies', 'Wilson'] },
+    ie: { cowok: ['Jack', 'Noah', 'James', 'Conor', 'Rían', 'Liam'], cewek: ['Grace', 'Fiadh', 'Emily', 'Sophie', 'Hannah', 'Aoife'], belakang: ['Murphy', 'Kelly', 'O\'Sullivan', 'Walsh', 'Smith', 'O\'Brien'] },
     la: {
       cowok: ['Somchai', 'Khamla', 'Bounmy', 'Sengphet', 'Anousone', 'Phouthone', 'Souksavanh', 'Vixay', 'Khamphanh', 'Thongdy', 'Somsak', 'Oudom'],
       cewek: ['Chanthaly', 'Khamla', 'Noy', 'Boua', 'Malaythong', 'Soudaphone', 'Keo', 'Vilayphone', 'Phetsamone', 'Latsamy', 'Dao', 'Thip'],
@@ -1838,7 +1848,7 @@
   function pilihProfilWilayah(kotaId, negaraOpt) {
     var k = String(kotaId || 'pontianak').toLowerCase(), r = Math.random();
     if (negaraOpt && negaraOpt !== 'id' && BANK_NAMA[negaraOpt]) return negaraOpt;
-    var mNeg = /^(sg|my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye|cn|hk|mo|tw|kr|jp|kz|kg|uz|tm|tj|af|np|bt|lk|mv|sy|lb|ps|az|ge|am|mn|kp|cx|cc|tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si|hu|at|cz|sk|pl|de|ch|li|it|va|sm|mt)_/.exec(k);
+    var mNeg = /^(sg|my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye|cn|hk|mo|tw|kr|jp|kz|kg|uz|tm|tj|af|np|bt|lk|mv|sy|lb|ps|az|ge|am|mn|kp|cx|cc|tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si|hu|at|cz|sk|pl|de|ch|li|it|va|sm|mt|nl|be|lu|fr|mc|ad|es|pt|gb|ie)_/.exec(k);
     if (mNeg && BANK_NAMA[mNeg[1]]) return mNeg[1];
     if (k === 'singkawang') return r < 0.40 ? 'kalbar_tionghoa' : r < 0.76 ? 'kalbar_melayu' : 'kalbar_dayak';
     if (KALBAR_DAYAK_DOM[k]) return r < 0.56 ? 'kalbar_dayak' : r < 0.88 ? 'kalbar_melayu' : 'kalbar_tionghoa';
