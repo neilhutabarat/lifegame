@@ -12,41 +12,7 @@
     };
   }
 
-  /* === 1. NEPAL (NP) === */
-  var NP_DATA = {
-    np_kathmandu: bangun('Nepal (Himalaya · Gerbang India)', 'Kathmandu, Pokhara, Lumbini & Birgunj', [
-      ['np_ktm_kota', 'Kathmandu, Lalitpur, Bhaktapur & Pokhara', 27.7172, 85.3240, 'gunung', 'Thamel Kathmandu|Durbar Square|Patan Lalitpur|Bhaktapur|Pokhara Lakeside|Nagarkot|Chitwan'],
-      ['np_ktm_birgunj', 'Birgunj (↔ Bihar India), Lumbini & Kakarbhitta', 27.0104, 84.8774, 'mulus', 'Birgunj ICP (↔ Raxaul Bihar India)|Lumbini Maya Devi|Sunauli Gate (↔ UP India)|Janakpur|Kakarbhitta (↔ Siliguri India)|Biratnagar']
-    ])
-  };
-  var A_NP = ['np_nepal', 'Nepal', NP_DATA, null, { np_ktm_kota: ['Jama Masjid Kathmandu', 'Swayambhunath'] }, { luarNegeri: true, negara: 'np', penduduk: { np_kathmandu: 30900000 } }];
-
-  /* === 2. BHUTAN (BT) === */
-  var BT_DATA = {
-    bt_thimphu: bangun('Kerajaan Bhutan (Negeri Naga Guntur)', 'Thimphu, Paro & Phuentsholing (↔ West Bengal)', [
-      ['bt_pbh_kota', 'Thimphu, Paro Taktsang & Phuentsholing', 27.4728, 89.6393, 'gunung', 'Clock Tower Thimphu|Tashichho Dzong|Paro Valley|Tiger\'s Nest (Taktsang)|Punakha Dzong|Phuentsholing Gate (↔ Jaigaon Siliguri India)']
-    ])
-  };
-  var A_BT = ['bt_bhutan', 'Bhutan', BT_DATA, null, { bt_pbh_kota: ['Memorial Chorten Thimphu'] }, { luarNegeri: true, negara: 'bt', penduduk: { bt_thimphu: 790000 } }];
-
-  /* === 3. SRI LANKA (LK) === */
-  var LK_DATA = {
-    lk_colombo: bangun('Sri Lanka (Colombo–Kandy–Jaffna)', 'Colombo, Kandy, Galle & Jaffna', [
-      ['lk_cmb_kota', 'Colombo, Negombo, Kandy & Galle', 6.9271, 79.8612, 'pesisir', 'Colombo Fort|Galle Face|Mount Lavinia|Negombo|Kandy Temple of Tooth|Nuwara Eliya|Galle Dutch Fort|Hambantota', 1],
-      ['lk_cmb_jaffna', 'Jaffna, Anuradhapura & Talaimannar (Feri ↔ India)', 9.6615, 80.0255, 'pesisir', 'Jaffna Fort|Mannar|Talaimannar Pier (Feri ↔ Rameswaram India)|Anuradhapura|Trincomalee|Dambulla', 1]
-    ])
-  };
-  var A_LK = ['lk_srilanka', 'Sri Lanka', LK_DATA, null, { lk_cmb_kota: ['Jami Ul-Alfar (Red Mosque) Colombo', 'Masjid Al-Abrar Beruwala'] }, { luarNegeri: true, negara: 'lk', penduduk: { lk_colombo: 22100000 } }];
-
-  /* === 4. MALADEWA (MV) === */
-  var MV_DATA = {
-    mv_male: bangun('Republik Maladewa (Atol Samudra Hindia)', 'Malé, Hulhumalé, Maafushi & Addu', [
-      ['mv_mle_kota', 'Malé, Hulhumalé, Maafushi & Addu City', 4.1755, 73.5093, 'pesisir', 'Malé City|Hulhumalé|Velana Port|Maafushi Island|Ari Atoll|Baa Atoll|Addu City (Gan)', 1]
-    ])
-  };
-  var A_MV = ['mv_maladewa', 'Maladewa', MV_DATA, null, { mv_mle_kota: ['Islamic Centre Grand Friday Mosque Malé', 'Hukuru Miskiy'] }, { luarNegeri: true, negara: 'mv', penduduk: { mv_male: 525000 } }];
-
-  /* === 5. SURIAH (SY) === */
+  /* === SURIAH (SY) === */
   var SY_DATA = {
     sy_damaskus: bangun('Suriah (Syam · Damaskus–Aleppo–Homs)', 'Damaskus, Homs, Aleppo & Latakia', [
       ['sy_dam_kota', 'Damaskus, Daraa (↔ Yordania) & Masnaa (↔ Lebanon)', 33.5138, 36.2765, 'kota', 'Old City Damascus (Bab Touma)|Masjid Umayyah|Al-Hamidiyah Souq|Jabal Qasiyun|Daraa / Nasib Border (↔ Yordania)|Jdeidet Yabous (↔ Lebanon)'],
@@ -126,7 +92,7 @@
   };
   var A_CC = ['cc_cocos', 'Kepulauan Cocos (Keeling)', CC_DATA, null, { cc_cck_kota: ['Home Island Mosque Cocos'] }, { luarNegeri: true, negara: 'cc', penduduk: { cc_cocos: 600 } }];
 
-  [A_NP, A_BT, A_LK, A_MV, A_SY, A_LB, A_PS, A_AZ, A_GE, A_AM, A_MN, A_KP, A_CX, A_CC].forEach(function (a) {
+  [A_SY, A_LB, A_PS, A_AZ, A_GE, A_AM, A_MN, A_KP, A_CX, A_CC].forEach(function (a) {
     if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, a);
     else { g._KK_PENDING_PROV = g._KK_PENDING_PROV || []; g._KK_PENDING_PROV.push(a); }
   });
