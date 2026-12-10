@@ -6281,8 +6281,13 @@
       var est3A = MRM.estimasiPelayaran('pontianak_bali_transit', false, S.hari, 2, 13);
       var pelList = MRM.daftarPelabuhan(false);
       var pelAktif = pelList.filter(function (p) { return p.bisaDikunjungi; });
-      return kepalaApp('🇮🇩 Peta Vektor Indonesia', 'Geser & Cubit/Zoom · ' + pelAktif.length + ' Pelabuhan Terpetakan') + pesanApp() + tabModePeta +
-        '<canvas id="peta-indo-cv" class="peta-canvas" style="height:285px;touch-action:none;cursor:grab"></canvas>' +
+      /* P532: dibagi tab agar layar tidak panjang ke bawah: Peta (kanvas & kontrol) dan Simulasi & Pelabuhan */
+      var subPeta = app.petaSub === 'sim' ? 'sim' : 'peta';
+      var tabSubPeta = '<div class="seg-tab" style="margin-bottom:8px">' +
+        '<button type="button" class="' + (subPeta === 'peta' ? 'pilih' : '') + '" data-aksi="petaSub:peta">🗺️ Peta</button>' +
+        '<button type="button" class="' + (subPeta === 'sim' ? 'pilih' : '') + '" data-aksi="petaSub:sim">⛴️ Simulasi & Pelabuhan</button></div>';
+      return kepalaApp('🇮🇩 Peta Vektor Indonesia', 'Geser & Cubit/Zoom · ' + pelAktif.length + ' Pelabuhan Terpetakan') + pesanApp() + tabModePeta + tabSubPeta +
+        (subPeta === 'peta' ? '<canvas id="peta-indo-cv" class="peta-canvas" style="height:285px;touch-action:none;cursor:grab"></canvas>' +
         '<div class="cat-strip" style="margin-top:6px">' +
         '<button type="button" data-aksi="petaIndoCam:zoomIn">➕ Zoom In</button>' +
         '<button type="button" data-aksi="petaIndoCam:zoomOut">➖ Zoom Out</button>' +
@@ -6292,8 +6297,8 @@
         '<button type="button" class="' + (MRM.CAM.ruteSorot === 'senghi_tgpriok' ? 'pilih' : '') + '" data-aksi="petaIndoCam:rute_ptk_jkt">🚢 Pontianak–Jakarta</button>' +
         '<button type="button" class="' + (MRM.CAM.ruteSorot === 'pontianak_bali_transit' ? 'pilih' : '') + '" data-aksi="petaIndoCam:rute_ptk_bali">🛳️ Nusantara–Bali (Seri 3)</button>' +
         '</div>' +
-        '<p class="catatan" style="margin:4px 0 8px">💡 Geser peta untuk menjelajah seluruh kepulauan Indonesia. Zoom ≥3.2× menampilkan gosong laut dangkal, zoom ≥6.5× menampilkan kecamatan.</p>' +
-        '<h3 class="subjudul">⛴️ Simulasi Fisika Pelayaran Express (Hari Ini vs Esok)</h3>' +
+        '<p class="catatan" style="margin:4px 0 8px">💡 Geser peta untuk menjelajah seluruh kepulauan Indonesia. Zoom ≥3.2× menampilkan gosong laut dangkal, zoom ≥6.5× menampilkan kecamatan.</p>' : '') +
+        (subPeta === 'sim' ? '<h3 class="subjudul">⛴️ Simulasi Fisika Pelayaran Express (Hari Ini vs Esok)</h3>' +
         '<div class="grid-2">' +
         (est1A ? '<div class="kartu-item"><div><span class="ki-tag milik">Rute Awal · Thn 1</span><b>Ketapang → Pontianak</b><small>' + est1A.totalKm + ' km (Sungai ' + est1A.sungaiKm + ' km · Laut ' + est1A.lautKm + ' km)<br>🌊 Gelombang ' + est1A.cuaca.gelombangM + 'm · 💨 Angin ' + est1A.cuaca.anginKmh + ' km/j (' + esc(est1A.pengaruhAngin) + ')<br>⚡ 2 Mesin: SOG <b>' + est1A.rataSogLaut + ' km/j</b> → Est. <b>' + est1A.jamTeks + '</b></small></div></div>' : '') +
         (est1B ? '<div class="kartu-item"><div><span class="ki-tag">Balik Esok Hari</span><b>Pontianak → Ketapang</b><small>🌊 Gelombang ' + est1B.cuaca.gelombangM + 'm · 💨 Angin ' + est1B.cuaca.anginKmh + ' km/j (' + esc(est1B.pengaruhAngin) + ')<br>⚡ 2 Mesin: SOG <b>' + est1B.rataSogLaut + ' km/j</b> → Est. <b>' + est1B.jamTeks + '</b><br>📡 BMKG: ' + esc(est1B.cuaca.statusBmkg) + '</small></div></div>' : '') +
@@ -6305,7 +6310,7 @@
           return '<div class="kartu-item' + (pl.bisaDikunjungi ? '' : ' redup') + '"><div><div class="ki-top"><span class="ki-tag ' + (pl.aktifTahap1 ? 'milik' : '') + '">' + (pl.aktifTahap1 ? '⚓ Rute Express' : pl.bisaDikunjungi ? '✓ Terpetakan' : '🔒 Belum Dipetakan') + '</span></div>' +
             '<b>' + esc(pl.nama) + '</b><small>' + esc(pl.kota) + ' · ' + esc(pl.provNama) + '<br>' + esc(pl.sungai) + ' (' + pl.panjangSungaiKm + ' km)</small></div>' +
             '<div class="ki-aksi"><button type="button" class="chip-tombol" data-aksi="petaIndoCam:pel|' + pl.id + '">Lihat di Peta</button></div></div>';
-        }).join('') + '</div>';
+        }).join('') + '</div>' : '');
     }
     var kotaAktP = kotaAktifSekarang();
     var htmlPulangPeta = '';
@@ -9403,6 +9408,7 @@
       hasilAksi(rKp && rKp.ok ? true : rKp, rKp && rKp.ok ? rKp.teks : '');
     }
     else if (nama === 'petaMode') { app.petaMode = nilai || 'lokal'; app.pesan = ''; }
+    else if (nama === 'petaSub') { app.petaSub = nilai === 'sim' ? 'sim' : 'peta'; app.pesan = ''; }
     else if (nama === 'petaIndoCam' && window.KK_MARITIM) {
       var MRM2 = window.KK_MARITIM;
       if (nilai === 'zoomIn') MRM2.aturKamera(MRM2.CAM.lon, MRM2.CAM.lat, MRM2.CAM.zoom * 1.45);
