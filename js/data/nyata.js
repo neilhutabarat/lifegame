@@ -1683,6 +1683,31 @@
       cewek: ['Noura', 'Lama', 'Reem', 'Sara', 'Maha', 'Aljohara', 'Hessa', 'Abeer', 'Amal', 'Dalal', 'Latifa', 'Shahad'],
       belakang: ['Al-Saud', 'Al-Qahtani', 'Al-Dosari', 'Al-Ghamdi', 'Al-Otaibi', 'Al-Harbi', 'Al-Zahrani', 'Al-Mutairi', 'Al-Shammari', 'Al-Anazi']
     },
+    ae: {
+      cowok: ['Mohammed', 'Rashid', 'Hamdan', 'Mansour', 'Zayed', 'Khalifa', 'Saeed', 'Sultan', 'Ahmed', 'Omar', 'Tariq', 'Majid'],
+      cewek: ['Shamma', 'Latifa', 'Maitha', 'Maryam', 'Moza', 'Alia', 'Reem', 'Hind', 'Noura', 'Salama', 'Hessa', 'Fatima'],
+      belakang: ['Al-Maktoum', 'Al-Nahyan', 'Al-Qasimi', 'Al-Nuaimi', 'Al-Suwaidi', 'Al-Mazrouei', 'Al-Dhaheri', 'Al-Ketbi', 'Al-Shamsi', 'Al-Falasi']
+    },
+    qa: {
+      cowok: ['Tamim', 'Hamad', 'Jassim', 'Khalifa', 'Abdulrahman', 'Nasser', 'Ali', 'Mohammed', 'Ghanim', 'Faisal', 'Saad', 'Yousef'],
+      cewek: ['Moza', 'Al-Mayassa', 'Hind', 'Lulwa', 'Noora', 'Aisha', 'Kholoud', 'Fatima', 'Dana', 'Amna', 'Haya', 'Mariam'],
+      belakang: ['Al-Thani', 'Al-Attiyah', 'Al-Kuwari', 'Al-Marri', 'Al-Sulaiti', 'Al-Mannai', 'Al-Khater', 'Al-Dosari', 'Al-Kaabi', 'Al-Mohannadi']
+    },
+    bh: {
+      cowok: ['Salman', 'Hamad', 'Isa', 'Khalifa', 'Ahmed', 'Ali', 'Hassan', 'Yusuf', 'Ibrahim', 'Rashid', 'Abdulla', 'Naser'],
+      cewek: ['Sabika', 'Lulwa', 'Noor', 'Sara', 'Mariam', 'Fatima', 'Dana', 'Amina', 'Haya', 'Zainab', 'Mona', 'Reem'],
+      belakang: ['Al-Khalifa', 'Al-Doseri', 'Al-Mannai', 'Al-Zayani', 'Al-Buainain', 'Al-Kooheji', 'Al-Jalahma', 'Al-Fadhel', 'Al-Mahmood', 'Al-Arayedh']
+    },
+    om: {
+      cowok: ['Haitham', 'Qaboos', 'Said', 'Tariq', 'Badr', 'Asaad', 'Salim', 'Nasser', 'Khalfan', 'Majid', 'Hamoud', 'Sulaiman'],
+      cewek: ['Ahad', 'Muna', 'Nawal', 'Rawan', 'Badriya', 'Thuraya', 'Shamsa', 'Salma', 'Amira', 'Huda', 'Fatma', 'Wafa'],
+      belakang: ['Al-Busaidi', 'Al-Harthy', 'Al-Hinai', 'Al-Balushi', 'Al-Lawati', 'Al-Riyami', 'Al-Kindi', 'Al-Zadjali', 'Al-Maamari', 'Al-Maskari']
+    },
+    ye: {
+      cowok: ['Ali', 'Saleh', 'Yahya', 'Mansoor', 'Ghalib', 'Abduh', 'Saeed', 'Nabil', 'Tawfik', 'Fuad', 'Ameen', 'Hussain'],
+      cewek: ['Arwa', 'Bilqis', 'Samira', 'Nadia', 'Asmaa', 'Huda', 'Bushra', 'Amat', 'Intisar', 'Warda', 'Salwa', 'Laila'],
+      belakang: ['Al-Haddad', 'Al-Saqqaf', 'Al-Attas', 'Al-Jifri', 'Al-Aidid', 'Al-Ahmar', 'Al-Zubairi', 'Al-Kibsi', 'Al-Shatiri', 'Al-Maqtari']
+    },
     la: {
       cowok: ['Somchai', 'Khamla', 'Bounmy', 'Sengphet', 'Anousone', 'Phouthone', 'Souksavanh', 'Vixay', 'Khamphanh', 'Thongdy', 'Somsak', 'Oudom'],
       cewek: ['Chanthaly', 'Khamla', 'Noy', 'Boua', 'Malaythong', 'Soudaphone', 'Keo', 'Vilayphone', 'Phetsamone', 'Latsamy', 'Dao', 'Thip'],
@@ -1715,7 +1740,7 @@
   function pilihProfilWilayah(kotaId, negaraOpt) {
     var k = String(kotaId || 'pontianak').toLowerCase(), r = Math.random();
     if (negaraOpt && negaraOpt !== 'id' && BANK_NAMA[negaraOpt]) return negaraOpt;
-    var mNeg = /^(sg|my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa)_/.exec(k);
+    var mNeg = /^(sg|my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye)_/.exec(k);
     if (mNeg && BANK_NAMA[mNeg[1]]) return mNeg[1];
     if (k === 'singkawang') return r < 0.40 ? 'kalbar_tionghoa' : r < 0.76 ? 'kalbar_melayu' : 'kalbar_dayak';
     if (KALBAR_DAYAK_DOM[k]) return r < 0.56 ? 'kalbar_dayak' : r < 0.88 ? 'kalbar_melayu' : 'kalbar_tionghoa';

@@ -20,12 +20,17 @@
     kw: { id: 'kw', nama: 'Kuwait', bendera: '🇰🇼', hari: 30, mata: 'KWD', simbol: 'د.ك', tarifKm: 0.015, tarifMin: 0.25, voaUsd: 10 },
     jo: { id: 'jo', nama: 'Yordania', bendera: '🇯🇴', hari: 30, mata: 'JOD', simbol: 'د.أ', tarifKm: 0.04, tarifMin: 0.5, voaUsd: 56 },
     sa: { id: 'sa', nama: 'Arab Saudi', bendera: '🇸🇦', hari: 90, mata: 'SAR', simbol: '﷼', tarifKm: 0.25, tarifMin: 2.0, voaUsd: 80 },
+    ae: { id: 'ae', nama: 'Uni Emirat Arab', bendera: '🇦🇪', hari: 30, mata: 'AED', simbol: 'د.إ', tarifKm: 0.35, tarifMin: 3.0 },
+    qa: { id: 'qa', nama: 'Qatar', bendera: '🇶🇦', hari: 30, mata: 'QAR', simbol: 'ر.ق', tarifKm: 0.30, tarifMin: 2.5 },
+    bh: { id: 'bh', nama: 'Bahrain', bendera: '🇧🇭', hari: 14, mata: 'BHD', simbol: 'د.ب', tarifKm: 0.03, tarifMin: 0.3, voaUsd: 14 },
+    om: { id: 'om', nama: 'Oman', bendera: '🇴🇲', hari: 14, mata: 'OMR', simbol: 'ر.ع.', tarifKm: 0.03, tarifMin: 0.3 },
+    ye: { id: 'ye', nama: 'Yaman', bendera: '🇾🇪', hari: 30, mata: 'YER', simbol: '﷼', tarifKm: 25, tarifMin: 200, voaUsd: 35 },
     la: { id: 'la', nama: 'Laos', bendera: '🇱🇦', hari: 30, mata: 'LAK', simbol: '₭', tarifKm: 2200, tarifMin: 15000 },
     kh: { id: 'kh', nama: 'Kamboja', bendera: '🇰🇭', hari: 30, mata: 'KHR', simbol: '៛', tarifKm: 450, tarifMin: 4000 },
     vn: { id: 'vn', nama: 'Vietnam', bendera: '🇻🇳', hari: 30, mata: 'VND', simbol: '₫', tarifKm: 2500, tarifMin: 15000 },
     ph: { id: 'ph', nama: 'Filipina', bendera: '🇵🇭', hari: 30, mata: 'PHP', simbol: '₱', tarifKm: 5.5, tarifMin: 35 }
   };
-  var KODE_LN = ['my', 'bn', 'tl', 'th', 'mm', 'la', 'kh', 'vn', 'ph', 'bd', 'in', 'pk', 'ir', 'iq', 'kw', 'jo', 'sa'];
+  var KODE_LN = ['my', 'bn', 'tl', 'th', 'mm', 'la', 'kh', 'vn', 'ph', 'bd', 'in', 'pk', 'ir', 'iq', 'kw', 'jo', 'sa', 'ae', 'qa', 'bh', 'om', 'ye'];
   function setAksesLn(aktif) {
     var a = {};
     KODE_LN.forEach(function (k) { a[k] = aktif === k; });
@@ -87,7 +92,16 @@
     { id: 'cautreo_laksao', nama: 'Lak Sao (Bolikhamxay Laos) ↔ Cau Treo (Vinh Vietnam)', luar: ['la_bolikhamxay', 'la_blx_kota'], luar2: ['vn_nghean', 'vn_nga_vinh'], neg: 'la', neg2: 'vn', biayaRp: 0 },
     { id: 'taytrang_dienbien', nama: 'Luang Prabang (Laos) ↔ Tay Trang (Dien Bien Phu Vietnam)', luar: ['la_luangprabang', 'la_lpb_kota'], luar2: ['vn_dienbien', 'vn_dbp_kota'], neg: 'la', neg2: 'vn', biayaRp: 0 },
     { id: 'bitung_davao', nama: 'Pelabuhan Bitung (Sulut) ↔ Davao Sasa Wharf (RoRo Filipina)', indo: ['bitung', 'btg_madidir'], luar: ['ph_davao', 'ph_dvo_kota'], neg: 'ph', biayaRp: 1250000 },
-    { id: 'sandakan_zamboanga', nama: 'Pelabuhan Sandakan (Sabah) ↔ Zamboanga (Feri Laut Sulu Filipina)', luar: ['my_sandakan', 'my_sdk_sandakan'], luar2: ['ph_zamboanga', 'ph_zmb_kota'], neg: 'my', neg2: 'ph', biayaRp: 850000 }
+    { id: 'sandakan_zamboanga', nama: 'Pelabuhan Sandakan (Sabah) ↔ Zamboanga (Feri Laut Sulu Filipina)', luar: ['my_sandakan', 'my_sdk_sandakan'], luar2: ['ph_zamboanga', 'ph_zmb_kota'], neg: 'my', neg2: 'ph', biayaRp: 850000 },
+    { id: 'khobar_bahrain', nama: 'King Fahd Causeway (Khobar Saudi ↔ Manama Bahrain)', luar: ['sa_sharqiyah', 'sa_shq_dammam'], luar2: ['bh_manama', 'bh_bah_causeway'], neg: 'sa', neg2: 'bh', biayaRp: 0 },
+    { id: 'salwa_abusamra', nama: 'Salwa (Al-Ahsa Saudi) ↔ Abu Samra (Qatar)', luar: ['sa_sharqiyah', 'sa_shq_batha'], luar2: ['qa_doha', 'qa_doh_salwa'], neg: 'sa', neg2: 'qa', biayaRp: 0 },
+    { id: 'batha_ghuwaifat', nama: 'Batha (Al-Ahsa Saudi) ↔ Al-Ghuwaifat (Abu Dhabi UEA)', luar: ['sa_sharqiyah', 'sa_shq_batha'], luar2: ['ae_abudhabi', 'ae_auh_dhafra'], neg: 'sa', neg2: 'ae', biayaRp: 0 },
+    { id: 'ramlat_khaliya', nama: 'Rub\' al-Khali Gate (Saudi ↔ Ibri/Muscat Oman)', luar: ['sa_sharqiyah', 'sa_shq_batha'], luar2: ['om_muscat', 'om_mct_sohar'], neg: 'sa', neg2: 'om', biayaRp: 0 },
+    { id: 'alain_buraimi', nama: 'Khatm Al-Shiklah (Al Ain UEA) ↔ Al-Buraimi (Oman)', luar: ['ae_abudhabi', 'ae_auh_alain'], luar2: ['om_muscat', 'om_mct_sohar'], neg: 'ae', neg2: 'om', biayaRp: 0 },
+    { id: 'hatta_sohar', nama: 'Hatta Gate (Dubai UEA) ↔ Sohar (Oman)', luar: ['ae_dubai', 'ae_dxb_jebelali'], luar2: ['om_muscat', 'om_mct_sohar'], neg: 'ae', neg2: 'om', biayaRp: 0 },
+    { id: 'tuwal_haradh', nama: 'Al-Tuwal (Jazan Saudi) ↔ Haradh (Yaman)', luar: ['sa_jazan', 'sa_jz_kota'], luar2: ['ye_sanaa', 'ye_sah_kota'], neg: 'sa', neg2: 'ye', biayaRp: 0 },
+    { id: 'wadiah_sharurah', nama: 'Al-Wadiah (Sharurah Saudi ↔ Hadhramaut Yaman)', luar: ['sa_najran', 'sa_nj_sharurah'], luar2: ['ye_aden', 'ye_ade_tarim'], neg: 'sa', neg2: 'ye', biayaRp: 0 },
+    { id: 'sarfait_mahrah', nama: 'Sarfait (Dhofar Oman) ↔ Al-Ghaydah (Yaman)', luar: ['om_salalah', 'om_sll_kota'], luar2: ['ye_aden', 'ye_ade_kota'], neg: 'om', neg2: 'ye', biayaRp: 0 }
   ];
 
   function siapkan(S) {
@@ -99,7 +113,7 @@
     return S.ln;
   }
   function negaraKab(kabId) {
-    var m = String(kabId || '').match(/^(my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|sg)_/);
+    var m = String(kabId || '').match(/^(my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye|sg)_/);
     return m ? m[1] : 'id';
   }
   function punyaPaspor(S) { var R = g.KK_REAL && g.KK_REAL.siapkan(S); return !!(R && R.paspor && R.paspor.punya); }
@@ -127,13 +141,13 @@
     id: 'Indonesia', sg: 'Singapura', my: 'Malaysia', bn: 'Brunei Darussalam', tl: 'Timor-Leste',
     th: 'Thailand', mm: 'Myanmar', bd: 'Bangladesh', 'in': 'India',
     ph: 'Filipina', tw: 'Taiwan', kr: 'Korea Selatan', jp: 'Jepang', au: 'Australia',
-    ae: 'Uni Emirat Arab', tr: 'Turki', ru: 'Rusia', hu: 'Hungaria', cz: 'Ceko',
+    ae: 'Uni Emirat Arab', qa: 'Qatar', bh: 'Bahrain', om: 'Oman', ye: 'Yaman', tr: 'Turki', ru: 'Rusia', hu: 'Hungaria', cz: 'Ceko',
     it: 'Italia', de: 'Jerman', es: 'Spanyol', nl: 'Belanda', za: 'Afrika Selatan',
     fr: 'Prancis', gb: 'Inggris', ca: 'Kanada', us: 'Amerika Serikat', br: 'Brasil', co: 'Kolombia',
     pk: 'Pakistan', ir: 'Iran', iq: 'Irak', kw: 'Kuwait', jo: 'Yordania', sa: 'Arab Saudi',
     la: 'Laos', kh: 'Kamboja', vn: 'Vietnam'
   };
-  var KURS_DEF = { IDR: 1, SGD: 12460, MYR: 3860, BND: 12460, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278, USD: 16200 };
+  var KURS_DEF = { IDR: 1, SGD: 12460, MYR: 3860, BND: 12460, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, AED: 4410, QAR: 4450, BHD: 42950, OMR: 42080, YER: 64, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278, USD: 16200 };
   var MATA_NEGARA_KHUSUS = {
     id: { mata: 'IDR', simbol: 'Rp', nama: 'Rupiah', des: 0 },
     sg: { mata: 'SGD', simbol: 'S$', nama: 'Dolar Singapura', des: 2 },
@@ -153,13 +167,18 @@
     iq: { mata: 'IQD', simbol: 'ع.د', nama: 'Dinar Irak', des: 0 },
     kw: { mata: 'KWD', simbol: 'د.ك', nama: 'Dinar Kuwait', des: 2 },
     jo: { mata: 'JOD', simbol: 'د.أ', nama: 'Dinar Yordania', des: 2 },
-    sa: { mata: 'SAR', simbol: '﷼', nama: 'Riyal Arab Saudi', des: 2 }
+    sa: { mata: 'SAR', simbol: '﷼', nama: 'Riyal Arab Saudi', des: 2 },
+    ae: { mata: 'AED', simbol: 'د.إ', nama: 'Dirham UEA', des: 2 },
+    qa: { mata: 'QAR', simbol: 'ر.ق', nama: 'Riyal Qatar', des: 2 },
+    bh: { mata: 'BHD', simbol: 'د.ب', nama: 'Dinar Bahrain', des: 2 },
+    om: { mata: 'OMR', simbol: 'ر.ع.', nama: 'Rial Oman', des: 2 },
+    ye: { mata: 'YER', simbol: '﷼', nama: 'Rial Yaman', des: 0 }
   };
   function kursMata(S, mata) {
     if (!mata || mata === 'IDR') return 1;
     if (mata === 'SGD') return (S && S.eko && S.eko.kursSgd) || KURS_DEF.SGD;
     if (g.KK_EKO && g.KK_EKO.kursLn && S) {
-      var M_EKO = { MYR: 1, BND: 1, THB: 1, MMK: 1, BDT: 1, INR: 1, PKR: 1, IRR: 1, IQD: 1, KWD: 1, JOD: 1, SAR: 1, LAK: 1, KHR: 1, VND: 1, PHP: 1, USD: 1 };
+      var M_EKO = { MYR: 1, BND: 1, THB: 1, MMK: 1, BDT: 1, INR: 1, PKR: 1, IRR: 1, IQD: 1, KWD: 1, JOD: 1, SAR: 1, AED: 1, QAR: 1, BHD: 1, OMR: 1, YER: 1, LAK: 1, KHR: 1, VND: 1, PHP: 1, USD: 1 };
       if (M_EKO[mata]) return g.KK_EKO.kursLn(S, mata);
     }
     return KURS_DEF[mata] || KURS_DEF.USD;
@@ -170,7 +189,7 @@
     var meta = MATA_NEGARA_KHUSUS[neg] || { mata: 'USD', simbol: '$', nama: 'Dolar AS (Internasional)', des: 2 };
     var k = kursMata(S, meta.mata);
     var e = (S && S.eko) || {};
-    var kunciMap = { SGD: 'tabunganSgd', MYR: 'tabunganMyr', BND: 'tabunganBnd', THB: 'tabunganThb', MMK: 'tabunganMmk', BDT: 'tabunganBdt', INR: 'tabunganInr', PKR: 'tabunganPkr', IRR: 'tabunganIrr', IQD: 'tabunganIqd', KWD: 'tabunganKwd', JOD: 'tabunganJod', SAR: 'tabunganSar', LAK: 'tabunganLak', KHR: 'tabunganKhr', VND: 'tabunganVnd', PHP: 'tabunganPhp', USD: 'tabunganUsd' };
+    var kunciMap = { SGD: 'tabunganSgd', MYR: 'tabunganMyr', BND: 'tabunganBnd', THB: 'tabunganThb', MMK: 'tabunganMmk', BDT: 'tabunganBdt', INR: 'tabunganInr', PKR: 'tabunganPkr', IRR: 'tabunganIrr', IQD: 'tabunganIqd', KWD: 'tabunganKwd', JOD: 'tabunganJod', SAR: 'tabunganSar', AED: 'tabunganAed', QAR: 'tabunganQar', BHD: 'tabunganBhd', OMR: 'tabunganOmr', YER: 'tabunganYer', LAK: 'tabunganLak', KHR: 'tabunganKhr', VND: 'tabunganVnd', PHP: 'tabunganPhp', USD: 'tabunganUsd' };
     var kunci = kunciMap[meta.mata] || 'tabunganUsd';
     return {
       neg: neg, mata: meta.mata, simbol: meta.simbol, nama: meta.nama,
@@ -200,7 +219,7 @@
     if (!info || !info.asing) return 'Rp' + Math.round(+rpJml || 0).toLocaleString('id-ID');
     return formatNominalLokal(dariRupiah(S, rpJml, info), info);
   }
-  function rumahDiLN(S) { var w = S.rumah && S.rumah.wilayah; return !!(w && w.kabId && /^(my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa)_/.test(String(w.kabId))); }
+  function rumahDiLN(S) { var w = S.rumah && S.rumah.wilayah; return !!(w && w.kabId && /^(my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye)_/.test(String(w.kabId))); }
   function pindahKe(S, kab, kec) {
     if (g.KK_WILAYAH && S.ojek) { S.ojek.lokasi = g.KK_WILAYAH.titikAwal(kab, kec); if (S.diri) S.diri.posisi = 'kedai'; }
   }

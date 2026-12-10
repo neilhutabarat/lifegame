@@ -191,6 +191,61 @@
         solar: [[dn(2020, 1, 1), 0.52], [dn(2023, 1, 1), 0.75], [dn(2024, 1, 1), 1.15], [dn(2025, 1, 1), 1.66], [dn(2026, 1, 1), 1.66]]
       }, listrik: 0.48
     },
+    ae: {
+      mata: 'AED', spbu: 'ADNOC / ENOC / Emarat', ev: 'ADNOC E2GO / DEWA EV', adaEcer: false,
+      label: { pertalite: 'E-Plus 91', pertamax: 'Special 95', turbo: 'Super 98', solar: 'ADNOC Diesel', dexlite: 'Euro 5 Diesel', dex: 'Ultra Diesel', listrik: 'DEWA EV kWh' },
+      ket: { pertalite: 'RON 91 · Harga Pasar UEA', pertamax: 'RON 95 · Standar ADNOC/ENOC', turbo: 'RON 98 · Performa Tinggi', solar: 'Diesel Niaga UEA', dexlite: 'Euro 5 Diesel', dex: 'Ultra Diesel', listrik: 'DEWA/ADNOC Charger' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 1.80], [dn(2022, 7, 1), 4.44], [dn(2024, 1, 1), 2.75], [dn(2026, 1, 1), 2.65]],
+        pertamax: [[dn(2020, 1, 1), 1.91], [dn(2022, 7, 1), 4.52], [dn(2024, 1, 1), 2.88], [dn(2026, 1, 1), 2.78]],
+        turbo: [[dn(2020, 1, 1), 2.02], [dn(2022, 7, 1), 4.63], [dn(2024, 1, 1), 3.01], [dn(2026, 1, 1), 2.92]],
+        solar: [[dn(2020, 1, 1), 2.05], [dn(2022, 7, 1), 4.76], [dn(2024, 1, 1), 2.95], [dn(2026, 1, 1), 2.85]]
+      }, listrik: 0.70
+    },
+    qa: {
+      mata: 'QAR', spbu: 'WOQOD (Qatar Fuel)', ev: 'Kahramaa Tarsheed EV', adaEcer: false,
+      label: { pertalite: 'Premium 91', pertamax: 'Super 95', turbo: 'Super 98', solar: 'WOQOD Diesel', dexlite: 'Clean Diesel', dex: 'Euro 5 Diesel', listrik: 'Tarsheed EV kWh' },
+      ket: { pertalite: 'RON 91 · Subsidi Qatar', pertamax: 'RON 95 · Harga Resmi WOQOD', turbo: 'RON 98 · Performa', solar: 'Diesel WOQOD', dexlite: 'Clean Diesel', dex: 'Euro 5 Diesel', listrik: 'Kahramaa EV' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 1.45], [dn(2022, 1, 1), 1.95], [dn(2026, 1, 1), 1.95]],
+        pertamax: [[dn(2020, 1, 1), 1.60], [dn(2022, 1, 1), 2.10], [dn(2026, 1, 1), 2.10]],
+        turbo: [[dn(2020, 1, 1), 1.90], [dn(2022, 1, 1), 2.45], [dn(2026, 1, 1), 2.45]],
+        solar: [[dn(2020, 1, 1), 1.45], [dn(2022, 1, 1), 2.05], [dn(2026, 1, 1), 2.05]]
+      }, listrik: 0.32
+    },
+    bh: {
+      mata: 'BHD', spbu: 'Bapco Energies Bahrain', ev: 'EWA EV Charger', adaEcer: false,
+      label: { pertalite: 'Jayyid 91', pertamax: 'Mumtaz 95', turbo: 'Super 98', solar: 'Bapco Diesel', dexlite: 'Clean Diesel', dex: 'Euro 5 Diesel', listrik: 'EWA EV kWh' },
+      ket: { pertalite: 'RON 91 · BHD 0.140', pertamax: 'RON 95 · BHD 0.200', turbo: 'RON 98 · Premium', solar: 'Diesel Bapco BHD 0.180', dexlite: 'Clean Diesel', dex: 'Euro 5 Diesel', listrik: 'Tarif EWA Bahrain' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 0.14], [dn(2026, 1, 1), 0.14]],
+        pertamax: [[dn(2020, 1, 1), 0.20], [dn(2026, 1, 1), 0.20]],
+        turbo: [[dn(2020, 1, 1), 0.24], [dn(2026, 1, 1), 0.24]],
+        solar: [[dn(2020, 1, 1), 0.18], [dn(2026, 1, 1), 0.18]]
+      }, listrik: 0.03
+    },
+    om: {
+      mata: 'OMR', spbu: 'Oman Oil / Shell Oman / Al Maha', ev: 'Nama EV Fast', adaEcer: false,
+      label: { pertalite: 'M91 Regular', pertamax: 'M95 Super', turbo: 'M98 V-Power', solar: 'Oman Diesel', dexlite: 'Clean Diesel', dex: 'Euro 5 Diesel', listrik: 'Nama EV kWh' },
+      ket: { pertalite: 'RON 91 · Batas Subsidi Oman', pertamax: 'RON 95 · OMR 0.239', turbo: 'RON 98 · Performa', solar: 'Diesel Oman Oil', dexlite: 'Clean Diesel', dex: 'Euro 5 Diesel', listrik: 'Tarif kWh Oman' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 0.195], [dn(2022, 1, 1), 0.229], [dn(2026, 1, 1), 0.229]],
+        pertamax: [[dn(2020, 1, 1), 0.210], [dn(2022, 1, 1), 0.239], [dn(2026, 1, 1), 0.239]],
+        turbo: [[dn(2020, 1, 1), 0.245], [dn(2022, 1, 1), 0.285], [dn(2026, 1, 1), 0.285]],
+        solar: [[dn(2020, 1, 1), 0.230], [dn(2022, 1, 1), 0.258], [dn(2026, 1, 1), 0.258]]
+      }, listrik: 0.025
+    },
+    ye: {
+      mata: 'YER', spbu: 'Yemen Petroleum Company (YPC)', ev: 'Solar Charger', adaEcer: true, ecerNama: 'Jerigen Pinggir Jalan Yaman',
+      label: { pertalite: 'Benzene 90', pertamax: 'Super 95', turbo: 'Premium 97', solar: 'YPC Diesel', dexlite: 'Clean Diesel', dex: 'Euro Diesel', listrik: 'kWh Lokal' },
+      ket: { pertalite: 'RON 90 · Pasar Yaman', pertamax: 'RON 95 · Impor', turbo: 'RON 97 · Terbatas', solar: 'Diesel YPC', dexlite: 'Clean Diesel', dex: 'Euro Diesel', listrik: 'Tarif kWh' },
+      series: {
+        pertalite: [[dn(2020, 1, 1), 290], [dn(2022, 1, 1), 590], [dn(2026, 1, 1), 620]],
+        pertamax: [[dn(2020, 1, 1), 340], [dn(2022, 1, 1), 680], [dn(2026, 1, 1), 710]],
+        turbo: [[dn(2020, 1, 1), 390], [dn(2022, 1, 1), 760], [dn(2026, 1, 1), 790]],
+        solar: [[dn(2020, 1, 1), 270], [dn(2022, 1, 1), 560], [dn(2026, 1, 1), 590]]
+      }, listrik: 45
+    },
     la: {
       mata: 'LAK', spbu: 'Lao State Fuel (LSFC) / PTT Laos', ev: 'Vientiane EV Charger', adaEcer: true, ecerNama: 'Kios Botol BBM Mekong',
       label: { pertalite: 'Regular 91', pertamax: 'Super 95', turbo: 'Premium 97', solar: 'Lao Diesel', dexlite: 'Clean Diesel', dex: 'Euro 5 Diesel', listrik: 'Charger kWh' },
@@ -236,7 +291,7 @@
       }, listrik: 24
     }
   };
-  var KURS_PATOK_BBM = { SGD: 12460, MYR: 3860, BND: 12460, USD: 16200, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278 };
+  var KURS_PATOK_BBM = { SGD: 12460, MYR: 3860, BND: 12460, USD: 16200, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, AED: 4410, QAR: 4450, BHD: 42950, OMR: 42080, YER: 64, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278 };
   function spbuNegara(neg) {
     if (!neg || neg === 'id') {
       return {
