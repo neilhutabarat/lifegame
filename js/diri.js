@@ -2482,7 +2482,7 @@
     return { ok: true, teks: '🔋 ' + ada.length + ' Power Bank ' + merkUtama + ' tersambung ke HP (total ' + Math.round(rSum.sisaMah).toLocaleString('id-ID') + ' mAh)!' };
   }
   /* P551: hotel/penginapan dianggap ada listrik selama masih menginap (sampai pergi dari hotel / berangkat lagi) */
-  function hotelAktif(S) { return !!(S.diri && S.diri.diHotelHari != null && S.diri.diHotelHari === S.hari && S.diri.posisi !== 'kos'); }
+  function hotelAktif(S) { return !!(S.diri && S.diri.diHotelHari != null && S.diri.posisi !== 'kos'); } /* P552: tetap di hotel sampai pergi (bukan hanya hari yang sama) */
   function listrikDiTempatIni(S) { /* P551: rumah, hotel, warung/kafe/minimarket dengan colokan, atau warkop pangkalan */
     var d = S.diri || {};
     if (d.posisi === 'kos' && !S.rumah.padam) return true;
@@ -5791,7 +5791,7 @@
     var jamNatural = Math.max(5, Math.min(9, Math.round((5 + ((100 - stAwal) / 100) * 4) * 10) / 10));
     S.diri.stamina = Math.min(maxStIn, Math.max(S.diri.stamina || 0, x.stamina));
     S.diri.kesehatan = Math.min(100, (S.diri.kesehatan == null ? 100 : S.diri.kesehatan) + x.sehat);
-    S.diri.diHotelHari = S.hari; /* P551: masih di hotel hari ini (ada listrik) */
+    S.diri.diHotelHari = S.hari; S.diri.posisi = 'luar'; /* P552: di hotel = bukan di rumah; listrik hotel dipakai (sampai pergi) */
     /* P544: catat tidur hotel ke riwayat tidur (sebelumnya tidak tercatat → dianggap kurang tidur & kesehatan turun) */
     var akhirInap = S.hari * 1440 + Math.floor(S.menit || 0) + Math.round(jamNatural * 60);
     S.diri.riwayatTidur = (S.diri.riwayatTidur || []).concat([{ akhir: akhirInap, jam: jamNatural }]).slice(-4);
