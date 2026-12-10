@@ -63,12 +63,24 @@
     ba: { id: 'ba', nama: 'Bosnia & Herzegovina', bendera: '🇧🇦', hari: 30, mata: 'BAM', simbol: 'KM', tarifKm: 0.25, tarifMin: 2 },
     hr: { id: 'hr', nama: 'Kroasia', bendera: '🇭🇷', hari: 90, mata: 'EUR', simbol: '€', tarifKm: 0.18, tarifMin: 1.5, voaUsd: 25 },
     si: { id: 'si', nama: 'Slovenia', bendera: '🇸🇮', hari: 90, mata: 'EUR', simbol: '€', tarifKm: 0.18, tarifMin: 1.5, voaUsd: 25 },
+    hu: { id: 'hu', nama: 'Hungaria', bendera: '🇭🇺', hari: 90, mata: 'HUF', simbol: 'Ft', tarifKm: 45, tarifMin: 350, voaUsd: 25 },
+    at: { id: 'at', nama: 'Austria', bendera: '🇦🇹', hari: 90, mata: 'EUR', simbol: '€', tarifKm: 0.22, tarifMin: 2.0, voaUsd: 25 },
+    cz: { id: 'cz', nama: 'Ceko', bendera: '🇨🇿', hari: 90, mata: 'CZK', simbol: 'Kč', tarifKm: 4.5, tarifMin: 35, voaUsd: 25 },
+    sk: { id: 'sk', nama: 'Slovakia', bendera: '🇸🇰', hari: 90, mata: 'EUR', simbol: '€', tarifKm: 0.18, tarifMin: 1.5, voaUsd: 25 },
+    pl: { id: 'pl', nama: 'Polandia', bendera: '🇵🇱', hari: 90, mata: 'PLN', simbol: 'zł', tarifKm: 0.7, tarifMin: 5, voaUsd: 25 },
+    de: { id: 'de', nama: 'Jerman', bendera: '🇩🇪', hari: 90, mata: 'EUR', simbol: '€', tarifKm: 0.25, tarifMin: 2.2, voaUsd: 25 },
+    ch: { id: 'ch', nama: 'Swiss', bendera: '🇨🇭', hari: 90, mata: 'CHF', simbol: 'CHF', tarifKm: 0.30, tarifMin: 3.0, voaUsd: 25 },
+    li: { id: 'li', nama: 'Liechtenstein', bendera: '🇱🇮', hari: 90, mata: 'CHF', simbol: 'CHF', tarifKm: 0.30, tarifMin: 3.0, voaUsd: 25 },
+    it: { id: 'it', nama: 'Italia', bendera: '🇮🇹', hari: 90, mata: 'EUR', simbol: '€', tarifKm: 0.22, tarifMin: 1.8, voaUsd: 25 },
+    va: { id: 'va', nama: 'Vatikan', bendera: '🇻🇦', hari: 90, mata: 'EUR', simbol: '€', tarifKm: 0.22, tarifMin: 1.8 },
+    sm: { id: 'sm', nama: 'San Marino', bendera: '🇸🇲', hari: 90, mata: 'EUR', simbol: '€', tarifKm: 0.22, tarifMin: 1.8 },
+    mt: { id: 'mt', nama: 'Malta', bendera: '🇲🇹', hari: 90, mata: 'EUR', simbol: '€', tarifKm: 0.18, tarifMin: 1.5, voaUsd: 25 },
     la: { id: 'la', nama: 'Laos', bendera: '🇱🇦', hari: 30, mata: 'LAK', simbol: '₭', tarifKm: 2200, tarifMin: 15000 },
     kh: { id: 'kh', nama: 'Kamboja', bendera: '🇰🇭', hari: 30, mata: 'KHR', simbol: '៛', tarifKm: 450, tarifMin: 4000 },
     vn: { id: 'vn', nama: 'Vietnam', bendera: '🇻🇳', hari: 30, mata: 'VND', simbol: '₫', tarifKm: 2500, tarifMin: 15000 },
     ph: { id: 'ph', nama: 'Filipina', bendera: '🇵🇭', hari: 30, mata: 'PHP', simbol: '₱', tarifKm: 5.5, tarifMin: 35 }
   };
-  var KODE_LN = ['my', 'bn', 'tl', 'th', 'mm', 'la', 'kh', 'vn', 'ph', 'bd', 'in', 'pk', 'ir', 'iq', 'kw', 'jo', 'sa', 'ae', 'qa', 'bh', 'om', 'ye', 'cn', 'hk', 'mo', 'tw', 'kr', 'jp', 'kz', 'kg', 'uz', 'tm', 'tj', 'af', 'np', 'bt', 'lk', 'mv', 'sy', 'lb', 'ps', 'az', 'ge', 'am', 'mn', 'kp', 'cx', 'cc', 'tr', 'cy', 'gr', 'bg', 'ro', 'rs', 'mk', 'al', 'me', 'ba', 'hr', 'si'];
+  var KODE_LN = ['my', 'bn', 'tl', 'th', 'mm', 'la', 'kh', 'vn', 'ph', 'bd', 'in', 'pk', 'ir', 'iq', 'kw', 'jo', 'sa', 'ae', 'qa', 'bh', 'om', 'ye', 'cn', 'hk', 'mo', 'tw', 'kr', 'jp', 'kz', 'kg', 'uz', 'tm', 'tj', 'af', 'np', 'bt', 'lk', 'mv', 'sy', 'lb', 'ps', 'az', 'ge', 'am', 'mn', 'kp', 'cx', 'cc', 'tr', 'cy', 'gr', 'bg', 'ro', 'rs', 'mk', 'al', 'me', 'ba', 'hr', 'si', 'hu', 'at', 'cz', 'sk', 'pl', 'de', 'ch', 'li', 'it', 'va', 'sm', 'mt'];
   function setAksesLn(aktif) {
     var a = {};
     KODE_LN.forEach(function (k) { a[k] = aktif === k; });
@@ -191,7 +203,23 @@
     { id: 'dobrakovo_rs_me', nama: 'Dobrakovo (Serbia) ↔ Podgorica (Montenegro)', luar: ['rs_beograd', 'rs_beg_kota'], luar2: ['me_podgorica', 'me_tgd_kota'], neg: 'rs', neg2: 'me', biayaRp: 0 },
     { id: 'zvornik_rs_ba', nama: 'Zvornik (Belgrade Serbia) ↔ Sarajevo (Bosnia)', luar: ['rs_beograd', 'rs_beg_kota'], luar2: ['ba_sarajevo', 'ba_sjj_kota'], neg: 'rs', neg2: 'ba', biayaRp: 0 },
     { id: 'batrovci_rs_hr', nama: 'Batrovci (Serbia) ↔ Bajakovo/Zagreb (Kroasia)', luar: ['rs_beograd', 'rs_beg_kota'], luar2: ['hr_zagreb', 'hr_zag_kota'], neg: 'rs', neg2: 'hr', biayaRp: 0 },
-    { id: 'bregana_hr_si', nama: 'Bregana (Zagreb Kroasia) ↔ Obrežje/Ljubljana (Slovenia)', luar: ['hr_zagreb', 'hr_zag_kota'], luar2: ['si_ljubljana', 'si_lju_kota'], neg: 'hr', neg2: 'si', biayaRp: 0 }
+    { id: 'bregana_hr_si', nama: 'Bregana (Zagreb Kroasia) ↔ Obrežje/Ljubljana (Slovenia)', luar: ['hr_zagreb', 'hr_zag_kota'], luar2: ['si_ljubljana', 'si_lju_kota'], neg: 'hr', neg2: 'si', biayaRp: 0 },
+    { id: 'horgos_rs_hu', nama: 'Horgoš (Serbia) ↔ Röszke/Budapest (Hungaria)', luar: ['rs_beograd', 'rs_beg_kota'], luar2: ['hu_budapest', 'hu_bud_kota'], neg: 'rs', neg2: 'hu', biayaRp: 0 },
+    { id: 'hegyeshalom_hu_at', nama: 'Hegyeshalom (Hungaria) ↔ Nickelsdorf/Vienna (Austria)', luar: ['hu_budapest', 'hu_bud_kota'], luar2: ['at_wina', 'at_vie_kota'], neg: 'hu', neg2: 'at', biayaRp: 0 },
+    { id: 'sentilj_si_at', nama: 'Šentilj (Slovenia) ↔ Spielfeld/Vienna (Austria)', luar: ['si_ljubljana', 'si_lju_kota'], luar2: ['at_wina', 'at_vie_kota'], neg: 'si', neg2: 'at', biayaRp: 0 },
+    { id: 'fernetti_si_it', nama: 'Fernetti (Slovenia) ↔ Trieste/Milano (Italia)', luar: ['si_ljubljana', 'si_lju_kota'], luar2: ['it_milano', 'it_mil_kota'], neg: 'si', neg2: 'it', biayaRp: 0 },
+    { id: 'wina_bratislava', nama: 'Berg (Vienna Austria) ↔ Bratislava (Slovakia)', luar: ['at_wina', 'at_vie_kota'], luar2: ['sk_bratislava', 'sk_bts_kota'], neg: 'at', neg2: 'sk', biayaRp: 0 },
+    { id: 'mikulov_at_cz', nama: 'Mikulov (Austria) ↔ Brno/Praha (Ceko)', luar: ['at_wina', 'at_vie_kota'], luar2: ['cz_praha', 'cz_prg_kota'], neg: 'at', neg2: 'cz', biayaRp: 0 },
+    { id: 'dresden_cz_de', nama: 'Ústí nad Labem (Praha Ceko) ↔ Dresden/Berlin (Jerman)', luar: ['cz_praha', 'cz_prg_kota'], luar2: ['de_berlin', 'de_ber_kota'], neg: 'cz', neg2: 'de', biayaRp: 0 },
+    { id: 'frankfurtoder_pl_de', nama: 'Świecko (Warsawa Polandia) ↔ Frankfurt/Oder–Berlin (Jerman)', luar: ['pl_warsawa', 'pl_waw_kota'], luar2: ['de_berlin', 'de_ber_kota'], neg: 'pl', neg2: 'de', biayaRp: 0 },
+    { id: 'salzburg_de_at', nama: 'Walserberg (Salzburg Austria) ↔ Munich (Jerman)', luar: ['at_wina', 'at_vie_innsbruck'], luar2: ['de_munich', 'de_muc_kota'], neg: 'at', neg2: 'de', biayaRp: 0 },
+    { id: 'lindau_de_ch', nama: 'Lindau (Munich Jerman) ↔ St. Margrethen/Zürich (Swiss)', luar: ['de_munich', 'de_muc_kota'], luar2: ['ch_zurich', 'ch_zrh_kota'], neg: 'de', neg2: 'ch', biayaRp: 0 },
+    { id: 'sargans_ch_li', nama: 'Sargans (Zürich Swiss) ↔ Vaduz (Liechtenstein)', luar: ['ch_zurich', 'ch_zrh_kota'], luar2: ['li_vaduz', 'li_vad_kota'], neg: 'ch', neg2: 'li', biayaRp: 0 },
+    { id: 'chiasso_ch_it', nama: 'Chiasso (Swiss) ↔ Como/Milano (Italia)', luar: ['ch_zurich', 'ch_zrh_kota'], luar2: ['it_milano', 'it_mil_kota'], neg: 'ch', neg2: 'it', biayaRp: 0 },
+    { id: 'brenner_at_it', nama: 'Brenner Pass (Innsbruck Austria) ↔ Bolzano/Milano (Italia)', luar: ['at_wina', 'at_vie_innsbruck'], luar2: ['it_milano', 'it_mil_kota'], neg: 'at', neg2: 'it', biayaRp: 0 },
+    { id: 'roma_vatikan', nama: 'Via della Conciliazione (Roma Italia) ↔ Kota Vatikan', luar: ['it_roma', 'it_rom_kota'], luar2: ['va_vatikan', 'va_vat_kota'], neg: 'it', neg2: 'va', biayaRp: 0 },
+    { id: 'rimini_sanmarino', nama: 'Rimini (Italia) ↔ Dogana/San Marino', luar: ['it_milano', 'it_mil_kota'], luar2: ['sm_sanmarino', 'sm_sai_kota'], neg: 'it', neg2: 'sm', biayaRp: 0 },
+    { id: 'pozzallo_malta', nama: 'Feri Pozzallo (Sisilia Italia) ↔ Valletta (Malta)', luar: ['it_roma', 'it_rom_sisilia'], luar2: ['mt_valletta', 'mt_mla_kota'], neg: 'it', neg2: 'mt', biayaRp: 340000 }
   ];
 
   function siapkan(S) {
@@ -203,7 +231,7 @@
     return S.ln;
   }
   function negaraKab(kabId) {
-    var m = String(kabId || '').match(/^(my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye|cn|hk|mo|tw|kr|jp|kz|kg|uz|tm|tj|af|np|bt|lk|mv|sy|lb|ps|az|ge|am|mn|kp|cx|cc|tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si|sg)_/);
+    var m = String(kabId || '').match(/^(my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye|cn|hk|mo|tw|kr|jp|kz|kg|uz|tm|tj|af|np|bt|lk|mv|sy|lb|ps|az|ge|am|mn|kp|cx|cc|tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si|hu|at|cz|sk|pl|de|ch|li|it|va|sm|mt|sg)_/);
     return m ? m[1] : 'id';
   }
   function punyaPaspor(S) { var R = g.KK_REAL && g.KK_REAL.siapkan(S); return !!(R && R.paspor && R.paspor.punya); }
@@ -231,13 +259,13 @@
     id: 'Indonesia', sg: 'Singapura', my: 'Malaysia', bn: 'Brunei Darussalam', tl: 'Timor-Leste',
     th: 'Thailand', mm: 'Myanmar', bd: 'Bangladesh', 'in': 'India',
     ph: 'Filipina', cn: 'Tiongkok', hk: 'Hong Kong', mo: 'Makau', tw: 'Taiwan', kr: 'Korea Selatan', jp: 'Jepang', kz: 'Kazakhstan', kg: 'Kirgizstan', uz: 'Uzbekistan', tm: 'Turkmenistan', tj: 'Tajikistan', af: 'Afghanistan', np: 'Nepal', bt: 'Bhutan', lk: 'Sri Lanka', mv: 'Maladewa', sy: 'Suriah', lb: 'Lebanon', ps: 'Palestina', az: 'Azerbaijan', ge: 'Georgia', am: 'Armenia', mn: 'Mongolia', kp: 'Korea Utara', cx: 'Pulau Christmas', cc: 'Kepulauan Cocos (Keeling)', au: 'Australia',
-    ae: 'Uni Emirat Arab', qa: 'Qatar', bh: 'Bahrain', om: 'Oman', ye: 'Yaman', tr: 'Turki', cy: 'Siprus', gr: 'Yunani', bg: 'Bulgaria', ro: 'Rumania', rs: 'Serbia', mk: 'Makedonia Utara', al: 'Albania', me: 'Montenegro', ba: 'Bosnia & Herzegovina', hr: 'Kroasia', si: 'Slovenia', ru: 'Rusia', hu: 'Hungaria', cz: 'Ceko',
+    ae: 'Uni Emirat Arab', qa: 'Qatar', bh: 'Bahrain', om: 'Oman', ye: 'Yaman', tr: 'Turki', cy: 'Siprus', gr: 'Yunani', bg: 'Bulgaria', ro: 'Rumania', rs: 'Serbia', mk: 'Makedonia Utara', al: 'Albania', me: 'Montenegro', ba: 'Bosnia & Herzegovina', hr: 'Kroasia', si: 'Slovenia', ru: 'Rusia', hu: 'Hungaria', at: 'Austria', cz: 'Ceko', sk: 'Slovakia', pl: 'Polandia', de: 'Jerman', ch: 'Swiss', li: 'Liechtenstein', it: 'Italia', va: 'Vatikan', sm: 'San Marino', mt: 'Malta',
     it: 'Italia', de: 'Jerman', es: 'Spanyol', nl: 'Belanda', za: 'Afrika Selatan',
     fr: 'Prancis', gb: 'Inggris', ca: 'Kanada', us: 'Amerika Serikat', br: 'Brasil', co: 'Kolombia',
     pk: 'Pakistan', ir: 'Iran', iq: 'Irak', kw: 'Kuwait', jo: 'Yordania', sa: 'Arab Saudi',
     la: 'Laos', kh: 'Kamboja', vn: 'Vietnam'
   };
-  var KURS_DEF = { IDR: 1, SGD: 12460, MYR: 3860, BND: 12460, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, AED: 4410, QAR: 4450, BHD: 42950, OMR: 42080, YER: 64, CNY: 2240, HKD: 2080, MOP: 2020, TWD: 505, KRW: 11.8, JPY: 108, KZT: 33, KGS: 186, UZS: 1.28, TMT: 4620, TJS: 1520, AFN: 228, NPR: 120, BTN: 192, LKR: 54, MVR: 1050, SYP: 1.2, LBP: 0.18, ILS: 4450, AZN: 9530, GEL: 5850, AMD: 41.5, MNT: 4.7, KPW: 18, AUD: 10500, TRY: 475, EUR: 17500, BGN: 8950, RON: 3520, RSD: 150, MKD: 285, ALL: 175, BAM: 8950, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278, USD: 16200 };
+  var KURS_DEF = { IDR: 1, SGD: 12460, MYR: 3860, BND: 12460, THB: 470, MMK: 7.7, BDT: 135, INR: 192, PKR: 58, IRR: 0.25, IQD: 12.4, KWD: 52600, JOD: 22850, SAR: 4320, AED: 4410, QAR: 4450, BHD: 42950, OMR: 42080, YER: 64, CNY: 2240, HKD: 2080, MOP: 2020, TWD: 505, KRW: 11.8, JPY: 108, KZT: 33, KGS: 186, UZS: 1.28, TMT: 4620, TJS: 1520, AFN: 228, NPR: 120, BTN: 192, LKR: 54, MVR: 1050, SYP: 1.2, LBP: 0.18, ILS: 4450, AZN: 9530, GEL: 5850, AMD: 41.5, MNT: 4.7, KPW: 18, AUD: 10500, TRY: 475, EUR: 17500, BGN: 8950, RON: 3520, RSD: 150, MKD: 285, ALL: 175, BAM: 8950, HUF: 43.5, CZK: 695, PLN: 4120, CHF: 18400, LAK: 0.75, KHR: 4.0, VND: 0.64, PHP: 278, USD: 16200 };
   var MATA_NEGARA_KHUSUS = {
     id: { mata: 'IDR', simbol: 'Rp', nama: 'Rupiah', des: 0 },
     sg: { mata: 'SGD', simbol: 'S$', nama: 'Dolar Singapura', des: 2 },
@@ -300,13 +328,25 @@
     me: { mata: 'EUR', simbol: '€', nama: 'Euro (Montenegro)', des: 2 },
     ba: { mata: 'BAM', simbol: 'KM', nama: 'Mark Bosnia', des: 2 },
     hr: { mata: 'EUR', simbol: '€', nama: 'Euro (Kroasia)', des: 2 },
-    si: { mata: 'EUR', simbol: '€', nama: 'Euro (Slovenia)', des: 2 }
+    si: { mata: 'EUR', simbol: '€', nama: 'Euro (Slovenia)', des: 2 },
+    hu: { mata: 'HUF', simbol: 'Ft', nama: 'Forint Hungaria', des: 0 },
+    at: { mata: 'EUR', simbol: '€', nama: 'Euro (Austria)', des: 2 },
+    cz: { mata: 'CZK', simbol: 'Kč', nama: 'Koruna Ceko', des: 0 },
+    sk: { mata: 'EUR', simbol: '€', nama: 'Euro (Slovakia)', des: 2 },
+    pl: { mata: 'PLN', simbol: 'zł', nama: 'Złoty Polandia', des: 2 },
+    de: { mata: 'EUR', simbol: '€', nama: 'Euro (Jerman)', des: 2 },
+    ch: { mata: 'CHF', simbol: 'CHF', nama: 'Franc Swiss', des: 2 },
+    li: { mata: 'CHF', simbol: 'CHF', nama: 'Franc Swiss (Liechtenstein)', des: 2 },
+    it: { mata: 'EUR', simbol: '€', nama: 'Euro (Italia)', des: 2 },
+    va: { mata: 'EUR', simbol: '€', nama: 'Euro (Vatikan)', des: 2 },
+    sm: { mata: 'EUR', simbol: '€', nama: 'Euro (San Marino)', des: 2 },
+    mt: { mata: 'EUR', simbol: '€', nama: 'Euro (Malta)', des: 2 }
   };
   function kursMata(S, mata) {
     if (!mata || mata === 'IDR') return 1;
     if (mata === 'SGD') return (S && S.eko && S.eko.kursSgd) || KURS_DEF.SGD;
     if (g.KK_EKO && g.KK_EKO.kursLn && S) {
-      var M_EKO = { MYR: 1, BND: 1, THB: 1, MMK: 1, BDT: 1, INR: 1, PKR: 1, IRR: 1, IQD: 1, KWD: 1, JOD: 1, SAR: 1, AED: 1, QAR: 1, BHD: 1, OMR: 1, YER: 1, CNY: 1, HKD: 1, MOP: 1, TWD: 1, KRW: 1, JPY: 1, KZT: 1, KGS: 1, UZS: 1, TMT: 1, TJS: 1, AFN: 1, NPR: 1, BTN: 1, LKR: 1, MVR: 1, SYP: 1, LBP: 1, ILS: 1, AZN: 1, GEL: 1, AMD: 1, MNT: 1, KPW: 1, AUD: 1, TRY: 1, EUR: 1, BGN: 1, RON: 1, RSD: 1, MKD: 1, ALL: 1, BAM: 1, LAK: 1, KHR: 1, VND: 1, PHP: 1, USD: 1 };
+      var M_EKO = { MYR: 1, BND: 1, THB: 1, MMK: 1, BDT: 1, INR: 1, PKR: 1, IRR: 1, IQD: 1, KWD: 1, JOD: 1, SAR: 1, AED: 1, QAR: 1, BHD: 1, OMR: 1, YER: 1, CNY: 1, HKD: 1, MOP: 1, TWD: 1, KRW: 1, JPY: 1, KZT: 1, KGS: 1, UZS: 1, TMT: 1, TJS: 1, AFN: 1, NPR: 1, BTN: 1, LKR: 1, MVR: 1, SYP: 1, LBP: 1, ILS: 1, AZN: 1, GEL: 1, AMD: 1, MNT: 1, KPW: 1, AUD: 1, TRY: 1, EUR: 1, BGN: 1, RON: 1, RSD: 1, MKD: 1, ALL: 1, BAM: 1, HUF: 1, CZK: 1, PLN: 1, CHF: 1, LAK: 1, KHR: 1, VND: 1, PHP: 1, USD: 1 };
       if (M_EKO[mata]) return g.KK_EKO.kursLn(S, mata);
     }
     return KURS_DEF[mata] || KURS_DEF.USD;
@@ -317,7 +357,7 @@
     var meta = MATA_NEGARA_KHUSUS[neg] || { mata: 'USD', simbol: '$', nama: 'Dolar AS (Internasional)', des: 2 };
     var k = kursMata(S, meta.mata);
     var e = (S && S.eko) || {};
-    var kunciMap = { SGD: 'tabunganSgd', MYR: 'tabunganMyr', BND: 'tabunganBnd', THB: 'tabunganThb', MMK: 'tabunganMmk', BDT: 'tabunganBdt', INR: 'tabunganInr', PKR: 'tabunganPkr', IRR: 'tabunganIrr', IQD: 'tabunganIqd', KWD: 'tabunganKwd', JOD: 'tabunganJod', SAR: 'tabunganSar', AED: 'tabunganAed', QAR: 'tabunganQar', BHD: 'tabunganBhd', OMR: 'tabunganOmr', YER: 'tabunganYer', CNY: 'tabunganCny', HKD: 'tabunganHkd', MOP: 'tabunganMop', TWD: 'tabunganTwd', KRW: 'tabunganKrw', JPY: 'tabunganJpy', KZT: 'tabunganKzt', KGS: 'tabunganKgs', UZS: 'tabunganUzs', TMT: 'tabunganTmt', TJS: 'tabunganTjs', AFN: 'tabunganAfn', NPR: 'tabunganNpr', BTN: 'tabunganBtn', LKR: 'tabunganLkr', MVR: 'tabunganMvr', SYP: 'tabunganSyp', LBP: 'tabunganLbp', ILS: 'tabunganIls', AZN: 'tabunganAzn', GEL: 'tabunganGel', AMD: 'tabunganAmd', MNT: 'tabunganMnt', KPW: 'tabunganKpw', AUD: 'tabunganAud', TRY: 'tabunganTry', EUR: 'tabunganEur', BGN: 'tabunganBgn', RON: 'tabunganRon', RSD: 'tabunganRsd', MKD: 'tabunganMkd', ALL: 'tabunganAll', BAM: 'tabunganBam', LAK: 'tabunganLak', KHR: 'tabunganKhr', VND: 'tabunganVnd', PHP: 'tabunganPhp', USD: 'tabunganUsd' };
+    var kunciMap = { SGD: 'tabunganSgd', MYR: 'tabunganMyr', BND: 'tabunganBnd', THB: 'tabunganThb', MMK: 'tabunganMmk', BDT: 'tabunganBdt', INR: 'tabunganInr', PKR: 'tabunganPkr', IRR: 'tabunganIrr', IQD: 'tabunganIqd', KWD: 'tabunganKwd', JOD: 'tabunganJod', SAR: 'tabunganSar', AED: 'tabunganAed', QAR: 'tabunganQar', BHD: 'tabunganBhd', OMR: 'tabunganOmr', YER: 'tabunganYer', CNY: 'tabunganCny', HKD: 'tabunganHkd', MOP: 'tabunganMop', TWD: 'tabunganTwd', KRW: 'tabunganKrw', JPY: 'tabunganJpy', KZT: 'tabunganKzt', KGS: 'tabunganKgs', UZS: 'tabunganUzs', TMT: 'tabunganTmt', TJS: 'tabunganTjs', AFN: 'tabunganAfn', NPR: 'tabunganNpr', BTN: 'tabunganBtn', LKR: 'tabunganLkr', MVR: 'tabunganMvr', SYP: 'tabunganSyp', LBP: 'tabunganLbp', ILS: 'tabunganIls', AZN: 'tabunganAzn', GEL: 'tabunganGel', AMD: 'tabunganAmd', MNT: 'tabunganMnt', KPW: 'tabunganKpw', AUD: 'tabunganAud', TRY: 'tabunganTry', EUR: 'tabunganEur', BGN: 'tabunganBgn', RON: 'tabunganRon', RSD: 'tabunganRsd', MKD: 'tabunganMkd', ALL: 'tabunganAll', BAM: 'tabunganBam', HUF: 'tabunganHuf', CZK: 'tabunganCzk', PLN: 'tabunganPln', CHF: 'tabunganChf', LAK: 'tabunganLak', KHR: 'tabunganKhr', VND: 'tabunganVnd', PHP: 'tabunganPhp', USD: 'tabunganUsd' };
     var kunci = kunciMap[meta.mata] || 'tabunganUsd';
     return {
       neg: neg, mata: meta.mata, simbol: meta.simbol, nama: meta.nama,
@@ -347,7 +387,7 @@
     if (!info || !info.asing) return 'Rp' + Math.round(+rpJml || 0).toLocaleString('id-ID');
     return formatNominalLokal(dariRupiah(S, rpJml, info), info);
   }
-  function rumahDiLN(S) { var w = S.rumah && S.rumah.wilayah; return !!(w && w.kabId && /^(my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye|cn|hk|mo|tw|kr|jp|kz|kg|uz|tm|tj|af|np|bt|lk|mv|sy|lb|ps|az|ge|am|mn|kp|cx|cc|tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si)_/.test(String(w.kabId))); }
+  function rumahDiLN(S) { var w = S.rumah && S.rumah.wilayah; return !!(w && w.kabId && /^(my|bn|tl|th|mm|la|kh|vn|ph|bd|in|pk|ir|iq|kw|jo|sa|ae|qa|bh|om|ye|cn|hk|mo|tw|kr|jp|kz|kg|uz|tm|tj|af|np|bt|lk|mv|sy|lb|ps|az|ge|am|mn|kp|cx|cc|tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si|hu|at|cz|sk|pl|de|ch|li|it|va|sm|mt)_/.test(String(w.kabId))); }
   function pindahKe(S, kab, kec) {
     if (g.KK_WILAYAH && S.ojek) { S.ojek.lokasi = g.KK_WILAYAH.titikAwal(kab, kec); if (S.diri) S.diri.posisi = 'kedai'; }
   }
