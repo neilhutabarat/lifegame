@@ -14304,7 +14304,7 @@
       (pbSum.jumlah > 0 && bat < 100 ? '<p class="catatan" style="margin:0 0 6px">⏱ Waktu game berjalan saat layar ini ditutup. HP terisi dari Power Bank saat waktu berjalan.</p>' : '') +
       '<div class="saldo-besar" style="background:#1e88e5"><small>' + (cas ? '⚡ Sedang mengisi' : pbSum.jumlah > 0 ? '🔋 Disuplai ' + pbSum.jumlah + ' Power Bank' : '🔋 Baterai') + ' · charger ' + hm.watt + 'W · ' + hm.mah + ' mAh</small><b>' + bat + '%</b>' + persenBar(bat) + '</div>' +
       '<div class="chip-baris" style="margin-top:10px">' +
-      ((diLuar && !(S.diri.diTempat && S.diri.diTempat.colokan)) ? '<p class="catatan" style="margin:0">🔌 Di luar rumah, cas HP di tempat yang ada colokan (warkop, coffee shop, minimarket) lewat Aksi → Makan & Minum, atau pakai power bank.</p>' : '<button type="button" class="aksi" data-hud="casHp">' + (cas ? 'Cabut charger' : 'Colok charger ' + hm.watt + 'W') + '</button>') +
+      ((diLuar && !(S.diri.diTempat && S.diri.diTempat.colokan) && !DIRI.diKapalAktif(S)) ?'<p class="catatan" style="margin:0">🔌 Di luar rumah, cas HP di tempat yang ada colokan (warkop, coffee shop, minimarket) lewat Aksi → Makan & Minum, atau pakai power bank.</p>' : '<button type="button" class="aksi" data-hud="casHp">' + (cas ? 'Cabut charger' : 'Colok charger ' + hm.watt + 'W') + '</button>') +
       '</div>' + pbHtml);
   }
   function chipHiburan() {

@@ -1127,7 +1127,7 @@
       var diRumahListrik = d.posisi === 'kos' && !S.rumah.padam;
       var sedangWarkopTravel = !!(S.travel && S.travel.aktif && S.travel.status === 'tunggu');
       var diStop = !!d.diTempat && !S.transit && !(S.ojek && S.ojek.trip); /* P553: sedang singgah di tempat (berhenti) */
-      var listrikTersedia = (!sedangGerak || diStop) && (diRumahListrik || hotelAktif(S) || diStop || !!(S.ojek && S.ojek.diWarkop) || sedangWarkopTravel || !!(d.diTempat && d.diTempat.colokan) || (d.posisi === 'kedai' && !(S.usaha && S.usaha.berhentiSewa) && (!g.KK_USAHA || g.KK_USAHA.listrikNyala(S)))); /* P415 + Travel Standby: colokan warkop/kafe */
+      var listrikTersedia = (!sedangGerak || diStop) && (diRumahListrik || hotelAktif(S) || diStop || !!(S.ojek && S.ojek.diWarkop) || sedangWarkopTravel || !!(d.diTempat && d.diTempat.colokan) || diKapalAktif(S) || (d.posisi === 'kedai' && !(S.usaha && S.usaha.berhentiSewa) && (!g.KK_USAHA || g.KK_USAHA.listrikNyala(S)))); /* P415 + Travel Standby: colokan warkop/kafe; P556: kabin kapal */
       if (sedangGerak && S.hp.cas) S.hp.cas = false;
       if (S.hp.pbAutoPasang) autoPasangPb(S, listrikTersedia, kabar);
       var bisaCas = S.hp.cas && listrikTersedia;
@@ -2290,7 +2290,7 @@
     if (!S.hp.cas) {
       if (S.diri.posisi === 'kos' && S.rumah.padam) return 'Listrik ' + tempat(S) + ' sedang padam. Isi token PLN dulu.';
       var adaColokTravel = !!(S.travel && S.travel.aktif && S.travel.status === 'tunggu');
-      var adaColokWarkop = !!(S.ojek && S.ojek.diWarkop) || !!(S.diri.diTempat && S.diri.diTempat.colokan);
+      var adaColokWarkop = !!(S.ojek && S.ojek.diWarkop) || !!(S.diri.diTempat && S.diri.diTempat.colokan) || diKapalAktif(S); /* P556 */
       if (S.diri.posisi !== 'kos' && (S.usaha && S.usaha.berhentiSewa) && !adaColokWarkop && !adaColokTravel) return 'Kamu sedang di jalan! Pulang ke rumah/kos atau singgah di warkop untuk colok charger listrik.';
       if (S.diri.posisi === 'kedai' && g.KK_USAHA && !g.KK_USAHA.listrikNyala(S)) return 'Listrik sedang padam.';
       if (S.hp.baterai >= 100) return 'Baterai HP sudah penuh 100%.';
@@ -2484,10 +2484,12 @@
   }
   /* P551: hotel/penginapan dianggap ada listrik selama masih menginap (sampai pergi dari hotel / berangkat lagi) */
   function hotelAktif(S) { return !!(S.diri && S.diri.diHotelHari != null && S.diri.posisi !== 'kos'); } /* P552: tetap di hotel sampai pergi (bukan hanya hari yang sama) */
+  function diKapalAktif(S) { return !!(S && S.kapalExpress && S.kapalExpress.trip); } /* P556: di kabin kapal (sedang berlayar) ada colokan listrik */
   function listrikDiTempatIni(S) { /* P551: rumah, hotel, warung/kafe/minimarket dengan colokan, atau warkop pangkalan */
     var d = S.diri || {};
     if (d.posisi === 'kos' && !S.rumah.padam) return true;
     if (hotelAktif(S)) return true;
+    if (diKapalAktif(S)) return true;
     if (d.diTempat) return true; /* P553: setiap tempat makan yang sedang disinggahi (colokan diaktifkan) */
     return !!((S.ojek && S.ojek.diWarkop) || (S.travel && S.travel.aktif && S.travel.status === 'tunggu'));
   }
@@ -8494,7 +8496,7 @@
     konsolModel: konsolModel, gameModel: gameModel, punyaKonsol: punyaKonsol, adaKonsol: adaKonsol, bisaMainGame: bisaMainGame,
     beliKonsol: beliKonsol, nilaiJualKonsol: nilaiJualKonsol, jualKonsol: jualKonsol, beliGame: beliGame, nilaiJualGame: nilaiJualGame, jualGame: jualGame,
     gadgetModel: gadgetModel, BRAND_HP_RESMI: BRAND_HP_RESMI, merekHpResmi: merekHpResmi, chargerModel: chargerModel, portHp: portHp, labelPort: labelPort, maAktifHp: maAktifHp, bhHpAktif: bhHpAktif, estimasiJamHp: estimasiJamHp, siapkanCharger: siapkanCharger, chargerAktif: chargerAktif, wattCasEfektif: wattCasEfektif, beliCharger: beliCharger, pakaiCharger: pakaiCharger, jualCharger: jualCharger, acakPasarHpSecond: acakPasarHpSecond, beliHpSecond: beliHpSecond,
-    pbModel: pbModel, pbDipakaiList: pbDipakaiList, pbRingkasan: pbRingkasan, pbAktifInfo: pbAktifInfo, beliPowerBank: beliPowerBank, pakaiPowerBank: pakaiPowerBank, togglePowerBank: togglePowerBank, togglePasangPbUnit: togglePasangPbUnit, toggleCasPowerBank: toggleCasPowerBank, toggleAutoCasPb: toggleAutoCasPb, nilaiJualPowerBank: nilaiJualPowerBank, jualPowerBank: jualPowerBank, casDiPangkalan: casDiPangkalan, casWarung: casWarung, apkModel: apkModel, hpAktif: hpAktif, adaWifi: adaWifi, pakaiKuota: pakaiKuota, toggleCasHp: toggleCasHp,
+    pbModel: pbModel, pbDipakaiList: pbDipakaiList, pbRingkasan: pbRingkasan, pbAktifInfo: pbAktifInfo, beliPowerBank: beliPowerBank, pakaiPowerBank: pakaiPowerBank, togglePowerBank: togglePowerBank, togglePasangPbUnit: togglePasangPbUnit, toggleCasPowerBank: toggleCasPowerBank, toggleAutoCasPb: toggleAutoCasPb, nilaiJualPowerBank: nilaiJualPowerBank, jualPowerBank: jualPowerBank, casDiPangkalan: casDiPangkalan, casWarung: casWarung, apkModel: apkModel, hpAktif: hpAktif, adaWifi: adaWifi, pakaiKuota: pakaiKuota, toggleCasHp: toggleCasHp, diKapalAktif: diKapalAktif,
     beliPulsa: beliPulsa, beliKuota: beliKuota, toggleWifiRumah: toggleWifiRumah, infoStorageHp: infoStorageHp,
     beliGadget: beliGadget, pakaiHp: pakaiHp, nilaiJualGadget: nilaiJualGadget, jualGadget: jualGadget, instalApk: instalApk, hapusApk: hapusApk, mainGameHp: mainGameHp,
     adalahPasangan: adalahPasangan, adalahIpar: adalahIpar, adalahSaudaraHb: adalahSaudaraHb, adalahSerumah: adalahSerumah, daftarPasangan: daftarPasangan, pasanganAktif: pasanganAktif, labelPeran: labelPeran,
