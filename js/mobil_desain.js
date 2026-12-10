@@ -1641,7 +1641,30 @@
     bus_pariwisata:  { src: 'img/mobil/bus_pariwisata.webp?v=1',  dx: 7,  dy: 25.8, dw: 186, dh: 57.0, wb: 56.4, wf: 147.9, wy: 66.6, wr: 16.2, head: [179, 55, 15, 7] },
     t120ss:          { src: 'img/mobil/t120ss.webp?v=1',          dx: 13, dy: 3.3,  dw: 174, dh: 79.5, wb: 54.6, wf: 146.7, wy: 66.6, wr: 16.2, head: [173, 45, 15, 7] },
     dfsksupercab:    { src: 'img/mobil/dfsksupercab.webp?v=1',    dx: 13, dy: 5.3,  dw: 174, dh: 77.5, wb: 52.2, wf: 163.1, wy: 66.6, wr: 16.2, head: [173, 46, 15, 7] },
-    tatasuperace:    { src: 'img/mobil/tatasuperace.webp?v=1',    dx: 13, dy: 5.8,  dw: 174, dh: 77.0, wb: 54.1, wf: 143.9, wy: 68.1, wr: 14.7, head: [173, 46, 15, 7] }
+    tatasuperace:    { src: 'img/mobil/tatasuperace.webp?v=1',    dx: 13, dy: 5.8,  dw: 174, dh: 77.0, wb: 54.1, wf: 143.9, wy: 68.1, wr: 14.7, head: [173, 46, 15, 7] },
+    /* Batch Sprite Otomatis #4: 100% Pikap Niaga & Truk Ekspedisi Hino + Trim Sejenis */
+    formo_pu:        { src: 'img/mobil/formo_pu.webp?v=1',        dx: 10, dy: 16.8, dw: 180, dh: 66.0, wb: 52.1, wf: 162.3, wy: 67.1, wr: 15.7, head: [176, 51, 15, 7] },
+    dfskdiesel:      { src: 'img/mobil/dfskdiesel.webp?v=1',      dx: 13, dy: 5.1,  dw: 174, dh: 77.7, wb: 53.5, wf: 161.6, wy: 67.2, wr: 15.6, head: [173, 46, 15, 7] },
+    k2700:           { src: 'img/mobil/k2700.webp?v=1',           dx: 10, dy: 8.5,  dw: 180, dh: 74.3, wb: 56.4, wf: 146.0, wy: 67.3, wr: 15.5, head: [176, 47, 15, 7] },
+    dmax_sc:         { src: 'img/mobil/dmax_sc.webp?v=1',         dx: 8,  dy: 19.2, dw: 184, dh: 63.6, wb: 49.3, wf: 161.9, wy: 71.3, wr: 11.5, head: [178, 52, 15, 7] },
+    navara_sc:       { src: 'img/mobil/navara_sc.webp?v=1',       dx: 8,  dy: 18.0, dw: 184, dh: 64.8, wb: 49.7, wf: 162.5, wy: 71.3, wr: 11.5, head: [178, 52, 15, 7] },
+    ranger_xl:       { src: 'img/mobil/ranger_xl.webp?v=1',       dx: 10, dy: 15.3, dw: 180, dh: 67.5, wb: 50.6, wf: 159.9, wy: 67.9, wr: 14.9, head: [176, 50, 15, 7] },
+    colorado_lt:     { src: 'img/mobil/colorado_lt.webp?v=1',     dx: 8,  dy: 20.2, dw: 184, dh: 62.6, wb: 47.4, wf: 159.3, wy: 68.6, wr: 14.2, head: [178, 53, 15, 7] },
+    hino_idf:        { src: 'img/mobil/hino_idf.webp?v=1',        dx: 10, dy: 8.1,  dw: 180, dh: 74.7, wb: 62.1, wf: 161.8, wy: 66.6, wr: 16.2, head: [176, 47, 15, 7] },
+    hino_gg:         { src: 'img/mobil/hino_gg.webp?v=1',         dx: 10, dy: 8.1,  dw: 180, dh: 74.7, wb: 62.1, wf: 161.8, wy: 66.6, wr: 16.2, head: [176, 47, 15, 7] },
+    hino_lc:         { src: 'img/mobil/hino_gg.webp?v=1',         dx: 10, dy: 8.1,  dw: 180, dh: 74.7, wb: 62.1, wf: 161.8, wy: 66.6, wr: 16.2, head: [176, 47, 15, 7] },
+    hino_smp:        { src: 'img/mobil/hino_smp.webp?v=1',        dx: 10, dy: 8.1,  dw: 180, dh: 74.7, wb: 62.1, wf: 161.8, wy: 66.6, wr: 16.2, head: [176, 47, 15, 7] },
+    hino_wgs:        { src: 'img/mobil/hino_wgs.webp?v=1',        dx: 10, dy: 8.1,  dw: 180, dh: 74.7, wb: 62.1, wf: 161.8, wy: 66.6, wr: 16.2, head: [176, 47, 15, 7] },
+    /* Trim varian berbodi identik dari sprite 3D yang sudah ada */
+    brirs:           { src: 'img/mobil/brio.webp?v=1',            dx: 13, dy: 10.5, dw: 174, dh: 72.3, wb: 47.3, wf: 148.3, wy: 68.7, wr: 14.1, head: [166, 51, 15, 7] },
+    aylam:           { src: 'img/mobil/ayla.webp?v=1',            dx: 13, dy: 12.5, dw: 174, dh: 70.3, wb: 40.8, wf: 155.1, wy: 69.1, wr: 13.7, head: [166, 52, 15, 7] },
+    raize12:         { src: 'img/mobil/raize.webp?v=1',           dx: 10, dy: 10.5, dw: 180, dh: 72.3, wb: 42.3, wf: 154.6, wy: 67.4, wr: 15.4, head: [176, 48, 15, 7] },
+    rockyturbo:      { src: 'img/mobil/rocky.webp?v=1',           dx: 10, dy: 9.6,  dw: 180, dh: 73.2, wb: 41.0, wf: 155.8, wy: 66.9, wr: 15.9, head: [176, 48, 15, 7] },
+    rockyhev:        { src: 'img/mobil/rocky.webp?v=1',           dx: 10, dy: 9.6,  dw: 180, dh: 73.2, wb: 41.0, wf: 155.8, wy: 66.9, wr: 15.9, head: [176, 48, 15, 7] },
+    fortunergr:      { src: 'img/mobil/fortuner28.webp?v=1',      dx: 10, dy: 13.9, dw: 180, dh: 68.9, wb: 48.6, wf: 153.4, wy: 67.8, wr: 15.0, head: [176, 50, 15, 7] },
+    pajeroexceed:    { src: 'img/mobil/pajerosport.webp?v=1',     dx: 10, dy: 13.6, dw: 180, dh: 69.2, wb: 50.4, wf: 156.9, wy: 67.4, wr: 15.4, head: [176, 50, 15, 7] },
+    pajerodakar4x4:  { src: 'img/mobil/pajerosport.webp?v=1',     dx: 10, dy: 13.6, dw: 180, dh: 69.2, wb: 50.4, wf: 156.9, wy: 67.4, wr: 15.4, head: [176, 50, 15, 7] },
+    airevlr:         { src: 'img/mobil/airev.webp?v=1',           dx: 34, dy: 10.0, dw: 132, dh: 72.8, wb: 52.4, wf: 144.8, wy: 70.5, wr: 12.3, head: [154, 48, 15, 7] }
   };
   var _sprImgCache = {};
   var _sprTintedCache = {}, _sprTintedKeys = [];
