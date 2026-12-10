@@ -6536,7 +6536,7 @@
     var tab = app.gadgetTab || 'data';
     if (tab !== 'data' && tab !== 'layar' && tab !== 'apk' && tab !== 'pb' && tab !== 'charger') tab = 'data';
     var hm = DIRI.hpAktif(S), wifi = DIRI.adaWifi(S);
-    var bat = Math.round((S.hp && S.hp.baterai) || 95), wfInfo = N.paketData.wifiRumah;
+    var bat = Math.round((S.hp && typeof S.hp.baterai === 'number' && !isNaN(S.hp.baterai)) ? S.hp.baterai : 95), wfInfo = N.paketData.wifiRumah;
     var pbInfoG = DIRI.pbAktifInfo ? DIRI.pbAktifInfo(S) : null;
     var efAktif = DIRI.efekHp ? DIRI.efekHp(S, hm) : { gpsBonus: 0, kontenBonus: 0, prestiseBonus: 0, hematPersen: 0, tierLabel: 'Entry' };
     var bhHp = Math.round(DIRI.bhHpAktif ? DIRI.bhHpAktif(S, hm.id) : 100); /* P493: tanpa desimal panjang */
@@ -14285,7 +14285,7 @@
   function srcPasangan() { return (S && S.profil && S.profil.gender === 'cowok') ? 'char-istri' : 'char-pemain'; }
   /* popup dari HUD: charge HP dan isi bensin */
   function popupHp(pesan, salah) {
-    var hm = DIRI.hpAktif(S), bat = Math.round((S.hp && S.hp.baterai) || 95), cas = !!(S.hp && S.hp.cas);
+    var hm = DIRI.hpAktif(S), bat = Math.round((S.hp && typeof S.hp.baterai === 'number' && !isNaN(S.hp.baterai)) ? S.hp.baterai : 95), cas = !!(S.hp && S.hp.cas);
     var pbSum = DIRI.pbRingkasan ? DIRI.pbRingkasan(S) : { jumlah: 0, sisaMah: 0, totalMah: 0, persen: 0, tampilSisaMah: 0, tampilTotalMah: 0, tampilPersen: 0 };
     var pbMilikCount = Object.keys((S.hp && S.hp.pbMilik) || {}).length;
     var diLuar = S.diri.posisi !== 'kos';
