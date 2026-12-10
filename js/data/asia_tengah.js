@@ -11,37 +11,7 @@
     };
   }
 
-  /* === 1. KAZAKHSTAN (KZ) === */
-  var KZ_P = 'Kazakhstan (Almaty–Astana–Khorgos)';
-  var KZ_DATA = {
-    kz_almaty: bangun(KZ_P, 'Almaty, Khorgos (↔ Xinjiang) & Shymkent', [
-      ['kz_ala_kota', 'Almaty, Khorgos Gate & Taraz', 43.2220, 76.8512, 'perbukitan', 'Medeu Almaty|Kok-Tobe|Zhibek Zholy|Khorgos ICBC Border (↔ Xinjiang Tiongkok)|Taldykorgan|Taraz|Shymkent|Turkistan']
-    ]),
-    kz_astana: bangun(KZ_P, 'Astana (Ibu Kota), Karaganda & Aktau', [
-      ['kz_nqz_kota', 'Astana, Karaganda & Aktau (Laut Kaspia)', 51.1694, 71.4491, 'mulus', 'Baiterek Astana|Khan Shatyr|Nur-Astana Mosque|Karaganda|Aktobe|Atyrau|Aktau Caspian Port']
-    ])
-  };
-  var A_KZ = ['kz_kazakhstan', 'Kazakhstan', KZ_DATA, null, { kz_nqz_kota: ['Hazrat Sultan Mosque Astana'], kz_ala_kota: ['Central Mosque Almaty'] }, { luarNegeri: true, negara: 'kz', penduduk: { kz_almaty: 9800000, kz_astana: 10200000 } }];
-
-  /* === 2. KIRGIZSTAN (KG) === */
-  var KG_P = 'Kirgizstan (Bishkek–Osh–Irkeshtam)';
-  var KG_DATA = {
-    kg_bishkek: bangun(KG_P, 'Bishkek, Issyk-Kul, Osh & Irkeshtam (↔ Kashgar)', [
-      ['kg_fru_kota', 'Bishkek, Tokmok, Issyk-Kul & Osh', 42.8746, 74.5698, 'gunung', 'Ala-Too Square Bishkek|Osh Bazaar|Tokmok (Burana)|Cholpon-Ata (Issyk-Kul)|Naryn|Osh|Sary-Tash|Irkeshtam Pass (↔ Kashgar Tiongkok)']
-    ])
-  };
-  var A_KG = ['kg_kirgizstan', 'Kirgizstan', KG_DATA, null, { kg_fru_kota: ['Imam Sarakhsi Central Mosque Bishkek'] }, { luarNegeri: true, negara: 'kg', penduduk: { kg_bishkek: 7100000 } }];
-
-  /* === 3. UZBEKISTAN (UZ) === */
-  var UZ_P = 'Uzbekistan (Tashkent–Samarkand–Bukhara–Khiva)';
-  var UZ_DATA = {
-    uz_tashkent: bangun(UZ_P, 'Tashkent, Fergana, Samarkand & Bukhara', [
-      ['uz_tas_kota', 'Tashkent, Samarkand (Registan), Bukhara & Khiva', 41.2995, 69.2401, 'mulus', 'Chorsu Bazaar Tashkent|Hazrati Imam|Andijan (Fergana)|Samarkand Registan|Imam al-Bukhari Complex|Bukhara Poi Kalyan|Khiva Itchan Kala|Alat Border (↔ Turkmenistan)']
-    ])
-  };
-  var A_UZ = ['uz_uzbekistan', 'Uzbekistan', UZ_DATA, null, { uz_tas_kota: ['Hazrati Imam Complex Tashkent', 'Bibi-Khanym Mosque Samarkand', 'Poi Kalyan Bukhara'] }, { luarNegeri: true, negara: 'uz', penduduk: { uz_tashkent: 36400000 } }];
-
-  /* === 4. TURKMENISTAN (TM) === */
+  /* === TURKMENISTAN (TM), TAJIKISTAN (TJ), AFGHANISTAN (AF) === */
   var TM_P = 'Turkmenistan (Ashgabat–Mary–Sarakhs ↔ Iran)';
   var TM_DATA = {
     tm_ashgabat: bangun(TM_P, 'Ashgabat, Mary, Darvaza & Sarakhs (↔ Mashhad Iran)', [
@@ -68,7 +38,7 @@
   };
   var A_AF = ['af_afghanistan', 'Afghanistan', AF_DATA, null, { af_kbl_kota: ['Pul-e Khishti Mosque Kabul', 'Blue Mosque Mazar-i-Sharif'] }, { luarNegeri: true, negara: 'af', penduduk: { af_kabul: 41100000 } }];
 
-  [A_KZ, A_KG, A_UZ, A_TM, A_TJ, A_AF].forEach(function (a) {
+  [A_TM, A_TJ, A_AF].forEach(function (a) {
     if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, a);
     else { g._KK_PENDING_PROV = g._KK_PENDING_PROV || []; g._KK_PENDING_PROV.push(a); }
   });
