@@ -13,60 +13,60 @@
   var NE = 'India Timur Laut (Gerbang Myanmar)';
   var IN_TIMUR_LAUT = {
     in_manipur: bangun(NE, 'Manipur (Moreh — Pos Tamu Myanmar)', [
-      ['in_mn_moreh', 'Tengnoupal (Moreh ICP) & Imphal', 24.2528, 94.3005, 'perbukitan', 'Moreh Border ICP (Pos Tamu Myanmar)|Tengnoupal|Pallel|Thoubal|Imphal Kangla|Loktak Lake']
+      ['in_mn_moreh', 'Tengnoupal (Moreh ICP) & Imphal', 24.2528, 94.3005, 'perbukitan', 'Moreh Border ICP (Pos Tamu Myanmar)|Tengnoupal|Pallel|Thoubal|Imphal Kangla|Loktak Lake|Ukhrul']
     ]),
     in_nagaland: bangun(NE, 'Nagaland (Kohima–Dimapur)', [
-      ['in_nl_kohima', 'Kohima & Dimapur', 25.6751, 94.1086, 'perbukitan', 'Kohima|Mao Gate|Dimapur (NH2/AH1 Hub)|Chumoukedima|Mokokchung']
+      ['in_nl_kohima', 'Kohima & Dimapur', 25.6751, 94.1086, 'perbukitan', 'Kohima|Mao Gate|Dimapur (NH2/AH1 Hub)|Chumoukedima|Mokokchung|Wokha']
     ]),
     in_assam: bangun(NE, 'Assam (Guwahati–Silchar)', [
-      ['in_as_guwahati', 'Guwahati (Kamrup), Nagaon & Jorhat', 26.1445, 91.7362, 'kota', 'Dispur|Pan Bazaar|Kamakhya|Nagaon|Kaziranga|Jorhat|Bongaigaon|Silchar']
+      ['in_as_guwahati', 'Guwahati (Kamrup), Nagaon & Jorhat', 26.1445, 91.7362, 'kota', 'Dispur|Pan Bazaar|Kamakhya|Nagaon|Kaziranga|Jorhat|Dibrugarh|Bongaigaon|Silchar']
     ]),
     in_meghalaya: bangun(NE, 'Meghalaya (Shillong–Dawki)', [
-      ['in_ml_shillong', 'Shillong & Dawki (Pos Tamabil BD)', 25.5788, 91.8933, 'perbukitan', 'Shillong Police Bazar|Cherrapunji (Sohra)|Dawki ICP (Pos Tamabil Bangladesh)|Nongpoh|Tura']
+      ['in_ml_shillong', 'Shillong & Dawki (Pos Tamabil BD)', 25.5788, 91.8933, 'perbukitan', 'Shillong Police Bazar|Cherrapunji (Sohra)|Mawlynnong|Dawki ICP (Pos Tamabil Bangladesh)|Nongpoh|Tura']
     ])
   };
 
   var ET = 'India Timur (Bengal–Bihar–Odisha)';
   var IN_TIMUR = {
     in_westbengal: bangun(ET, 'West Bengal (Kolkata–Petrapole–Siliguri)', [
-      ['in_wb_kolkata', 'Kolkata & Howrah (Petrapole ICP)', 22.5726, 88.3639, 'kota', 'Park Street|Esplanade|Howrah Bridge|Salt Lake|Bongaon|Petrapole ICP (Pos Benapole BD)|Kharagpur'],
-      ['in_wb_siliguri', 'Siliguri, Darjeeling & Asansol', 26.7271, 88.3953, 'mulus', 'Siliguri Junction|Phulbari (Pos Banglabandha BD)|Bagdogra|Darjeeling|Malda|Asansol|Durgapur']
+      ['in_wb_kolkata', 'Kolkata & Howrah (Petrapole ICP)', 22.5726, 88.3639, 'kota', 'Park Street|Esplanade|Howrah Bridge|Salt Lake|Barasat|Bongaon|Petrapole ICP (Pos Benapole BD)|Kharagpur'],
+      ['in_wb_siliguri', 'Siliguri, Darjeeling & Asansol', 26.7271, 88.3953, 'mulus', 'Siliguri Junction|Phulbari (Pos Banglabandha BD)|Bagdogra|Darjeeling|Malda|Asansol|Durgapur|Bardhaman']
     ]),
     in_bihar: bangun(ET, 'Bihar (Patna–Gaya)', [
-      ['in_br_patna', 'Patna, Bodh Gaya & Sasaram', 25.5941, 85.1376, 'kota', 'Patna Junction|Kankarbagh|Gaya|Bodh Gaya|Sasaram (GT Road AH1)|Aurangabad|Purnia']
+      ['in_br_patna', 'Patna, Bodh Gaya & Sasaram', 25.5941, 85.1376, 'kota', 'Patna Junction|Kankarbagh|Nalanda|Rajgir|Gaya|Bodh Gaya|Sasaram (GT Road AH1)|Aurangabad|Purnia']
     ]),
     in_jharkhand: bangun(ET, 'Jharkhand (Ranchi–Dhanbad)', [
-      ['in_jh_ranchi', 'Ranchi, Dhanbad & Jamshedpur', 23.3441, 85.3096, 'mulus', 'Ranchi|Dhanbad (NH19 Barhi)|Bokaro|Jamshedpur|Hazaribagh']
+      ['in_jh_ranchi', 'Ranchi, Dhanbad & Jamshedpur', 23.3441, 85.3096, 'mulus', 'Ranchi|Dhanbad (NH19 Barhi)|Bokaro|Jamshedpur|Hazaribagh|Deoghar']
     ]),
     in_odisha: bangun(ET, 'Odisha (Bhubaneswar–Puri)', [
-      ['in_od_bbsr', 'Bhubaneswar, Cuttack & Puri', 20.2961, 85.8245, 'pesisir', 'Bhubaneswar|Cuttack|Puri (Jagannath)|Konark|Rourkela']
+      ['in_od_bbsr', 'Bhubaneswar, Cuttack & Puri', 20.2961, 85.8245, 'pesisir', 'Bhubaneswar|Cuttack|Puri (Jagannath)|Konark|Rourkela|Sambalpur']
     ])
   };
 
   var NT = 'India Utara & Delhi (Koridor AH1 Wagah)';
   var IN_UTARA = {
     in_up: bangun(NT, 'Uttar Pradesh (Varanasi–Lucknow–Agra)', [
-      ['in_up_varanasi', 'Varanasi (Kashi) & Prayagraj', 25.3176, 82.9739, 'kota', 'Dashashwamedh Ghat|Varanasi Cantt|Mughalsarai|Prayagraj (Sangam)|Mirzapur'],
-      ['in_up_agra', 'Lucknow, Kanpur, Agra & Noida', 27.1767, 78.0081, 'kota', 'Tajganj (Taj Mahal)|Agra Fort|Yamuna Expressway|Kanpur|Lucknow Hazratganj|Noida|Mathura']
+      ['in_up_varanasi', 'Varanasi (Kashi) & Prayagraj', 25.3176, 82.9739, 'kota', 'Dashashwamedh Ghat|Varanasi Cantt|Mughalsarai|Prayagraj (Sangam)|Mirzapur|Ayodhya'],
+      ['in_up_agra', 'Lucknow, Kanpur, Agra & Noida', 27.1767, 78.0081, 'kota', 'Tajganj (Taj Mahal)|Agra Fort|Yamuna Expressway|Kanpur|Lucknow Hazratganj|Noida|Mathura|Jhansi']
     ]),
     in_delhi: bangun(NT, 'NCT Delhi (New & Old Delhi)', [
-      ['in_dl_pusat', 'New Delhi, Connaught Place & Old Delhi', 28.6139, 77.2090, 'kota', 'India Gate|Connaught Place|Chandni Chowk (Jama Masjid)|Karol Bagh|Dwarka|IGI Airport|Okhla']
+      ['in_dl_pusat', 'New Delhi, Connaught Place & Old Delhi', 28.6139, 77.2090, 'kota', 'India Gate|Connaught Place|Chandni Chowk (Jama Masjid)|Karol Bagh|Dwarka|IGI Airport|Okhla|Rohini']
     ]),
     in_haryana: bangun(NT, 'Haryana (Gurugram–Panipat–Ambala)', [
-      ['in_hr_gurugram', 'Gurugram, Panipat & Ambala', 28.4595, 77.0266, 'kota', 'Cyber City Gurugram|Faridabad|Sonipat|Panipat|Karnal|Kurukshetra|Ambala Cantt']
+      ['in_hr_gurugram', 'Gurugram, Panipat & Ambala', 28.4595, 77.0266, 'kota', 'Cyber City Gurugram|Faridabad|Sonipat|Panipat|Karnal|Kurukshetra|Ambala Cantt|Hisar']
     ]),
     in_uttarakhand: bangun(NT, 'Uttarakhand (Dehradun–Haridwar)', [
-      ['in_uk_dehradun', 'Dehradun, Haridwar & Rishikesh', 30.3165, 78.0322, 'gunung', 'Dehradun|Mussoorie|Haridwar (Har Ki Pauri)|Rishikesh|Nainital']
+      ['in_uk_dehradun', 'Dehradun, Haridwar & Rishikesh', 30.3165, 78.0322, 'gunung', 'Dehradun|Mussoorie|Haridwar (Har Ki Pauri)|Rishikesh|Nainital|Haldwani']
     ]),
     in_punjab: bangun(NT, 'Punjab (Amritsar — Attari-Wagah Gerbang Pakistan)', [
-      ['in_pb_chandigarh', 'Ludhiana, Jalandhar & Chandigarh', 30.9010, 75.8573, 'kota', 'Chandigarh Sector 17|Khanna|Ludhiana|Phagwara|Jalandhar|Patiala'],
-      ['in_pb_amritsar', 'Amritsar & Attari–Wagah Border (AH1 Pakistan)', 31.6340, 74.8723, 'kota', 'Hall Bazar|Harmandir Sahib (Golden Temple)|Chheharta|Attari ICP (Wagah Border Gate to Lahore Pakistan)|Pathankot']
+      ['in_pb_chandigarh', 'Ludhiana, Jalandhar & Chandigarh', 30.9010, 75.8573, 'kota', 'Chandigarh Sector 17|Khanna|Ludhiana|Phagwara|Jalandhar|Patiala|Bathinda'],
+      ['in_pb_amritsar', 'Amritsar & Attari–Wagah Border (AH1 Pakistan)', 31.6340, 74.8723, 'kota', 'Hall Bazar|Harmandir Sahib (Golden Temple)|Chheharta|Attari ICP (Wagah Border Gate to Lahore Pakistan)|Pathankot|Tarn Taran']
     ]),
     in_rajasthan: bangun(NT, 'Rajasthan (Jaipur–Jodhpur–Udaipur)', [
-      ['in_rj_jaipur', 'Jaipur, Ajmer, Jodhpur & Jaisalmer', 26.9124, 75.7873, 'kota', 'Pink City (Hawa Mahal)|Amber Fort|Ajmer Sharif Dargah|Udaipur|Jodhpur|Munabao (Thar Border)']
+      ['in_rj_jaipur', 'Jaipur, Ajmer, Jodhpur & Jaisalmer', 26.9124, 75.7873, 'kota', 'Pink City (Hawa Mahal)|Amber Fort|Ajmer Sharif Dargah|Udaipur|Jodhpur|Jaisalmer|Bikaner|Munabao (Thar Border)']
     ]),
     in_mp: bangun(NT, 'Madhya Pradesh (Bhopal–Indore)', [
-      ['in_mp_bhopal', 'Bhopal, Indore & Gwalior', 23.2599, 77.4126, 'mulus', 'Bhopal|Rajwada Indore|Ujjain|Gwalior|Jabalpur']
+      ['in_mp_bhopal', 'Bhopal, Indore & Gwalior', 23.2599, 77.4126, 'mulus', 'Bhopal|Rajwada Indore|Ujjain|Gwalior|Jabalpur|Khajuraho']
     ])
   };
 
