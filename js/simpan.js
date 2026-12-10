@@ -2,6 +2,7 @@
 (function (g) {
   'use strict';
   var KUNCI = 'kopiKontainer.simpan.v1';
+  var KUNCI_CADANGAN = 'kopiKontainer.cadanganSebelumLoad';
   var PREFIX_SLOT = 'kopiKontainer.slot.';
   var MAKS_SLOT = 5;
 
@@ -175,6 +176,23 @@
     }
   }
 
+  function simpanCadanganLoad(s) {
+    var sumber = s;
+    if (!sumber) { try { var t = localStorage.getItem(KUNCI); if (t) sumber = JSON.parse(t); } catch (e) {} }
+    if (!sumber || typeof sumber !== 'object') return false;
+    try {
+      localStorage.setItem(KUNCI_CADANGAN, JSON.stringify({ meta: buatMeta(sumber), data: sumber }));
+      return true;
+    } catch (e) { return false; }
+  }
+  function bacaCadanganLoad() {
+    try {
+      var t = localStorage.getItem(KUNCI_CADANGAN);
+      if (!t) return null;
+      var o = JSON.parse(t);
+      return (o && o.data) ? o : null;
+    } catch (e) { return null; }
+  }
   g.KK_SIMPAN = {
     MAKS_SLOT: MAKS_SLOT,
     baca: function () { try { var t = localStorage.getItem(KUNCI); return t ? JSON.parse(t) : null; } catch (e) { return null; } },
@@ -189,6 +207,8 @@
     migrasiJalur: migrasiJalur,
     eksporPaket: eksporPaket,
     eksporKode: eksporKode,
-    imporPaket: imporPaket
+    imporPaket: imporPaket,
+    simpanCadanganLoad: simpanCadanganLoad,
+    bacaCadanganLoad: bacaCadanganLoad
   };
 })(window);

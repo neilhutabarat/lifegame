@@ -1475,6 +1475,15 @@
     bukaLembar('sementara', kepala('Jualan hari ini', 'Sampai pukul ' + jam(S.menit)) + ringkasanJualan());
   }
   var konfirmasiUlang = false;
+  function renderCadanganLoadUI() {
+    var cad = SIMPAN.bacaCadanganLoad ? SIMPAN.bacaCadanganLoad() : null;
+    if (!cad || !cad.meta || !cad.data) return '';
+    var m = cad.meta;
+    return '<div style="margin-bottom:8px;padding:10px 12px;border:1px solid rgba(217,119,6,.35);border-radius:12px;background:rgba(245,158,11,.10);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
+      '<div><div style="font-weight:800;font-size:12.5px;color:#92400e">↩️ Cadangan Sesi Sebelum Load Terakhir</div>' +
+      '<div style="font-size:11.5px;color:#78350f">' + esc(m.nama || 'Driver') + ' · Hari ke-' + (m.hariKe || 1) + ' · Bank ' + rupiahPendek(m.saldo || 0) + '</div></div>' +
+      '<button type="button" class="chip-tombol pilih" data-undo-load="1">↩️ Kembalikan</button></div>';
+  }
   function renderDaftarSlot(mode) {
     var slots = SIMPAN.daftarSlot ? SIMPAN.daftarSlot() : [];
     if (mode === 'atur') {
@@ -1541,6 +1550,7 @@
     var terisi = slots.filter(function (x) { return !!x.meta; }).length;
     bukaLembar('loadsave',
       kepala('Load Save Game', terisi + ' / ' + (SIMPAN.MAKS_SLOT || 5) + ' slot terisi') +
+      renderCadanganLoadUI() +
       renderDaftarSlot('portal') +
       renderTransferSaveUI() +
       '<p class="catatan">Untuk menyimpan ke salah satu dari 5 slot, buka menu <b>Atur</b> di dalam permainan lalu tekan tombol <b>Save</b>.</p>');
@@ -1551,6 +1561,7 @@
     bukaLembar('savepopup',
       kepala('💾 Simpan & Muat Game', terisi + ' / ' + (SIMPAN.MAKS_SLOT || 5) + ' slot terisi') +
       '<div style="margin-bottom:8px"><button type="button" class="chip-tombol" data-aksi="kembaliAtur:1">‹ Kembali ke Pengaturan</button></div>' +
+      renderCadanganLoadUI() +
       renderDaftarSlot('atur') +
       renderTransferSaveUI());
   }
@@ -16417,14 +16428,28 @@
         }
         return;
       }
+      if ((b = e.target.closest('[data-undo-load]'))) {
+        var cadU = SIMPAN.bacaCadanganLoad ? SIMPAN.bacaCadanganLoad() : null;
+        if (cadU && cadU.data) {
+          if (SIMPAN.simpanCadanganLoad) SIMPAN.simpanCadanganLoad(S || null);
+          SIMPAN.tulis(cadU.data);
+          tutupLembar();
+          lanjut(cadU.data);
+          toast('↩️ Sesi sebelum Load berhasil dikembalikan!', 2800);
+        } else {
+          toast('Tidak ada cadangan sesi sebelum Load.', 2200);
+        }
+        return;
+      }
       if ((b = e.target.closest('[data-load-slot]'))) {
         var idxL = +b.dataset.loadSlot;
         var slL = SIMPAN.bacaSlot ? SIMPAN.bacaSlot(idxL) : null;
         if (slL && slL.data) {
+          if (SIMPAN.simpanCadanganLoad) SIMPAN.simpanCadanganLoad(S || null);
           SIMPAN.tulis(slL.data);
           tutupLembar();
           lanjut(slL.data);
-          toast('📂 Slot ' + idxL + ' berhasil dimuat!', 2600);
+          toast('📂 Slot ' + idxL + ' dimuat! (Cadangan sesi sebelumnya disimpan di Undo Load)', 3000);
         } else {
           toast('Slot ' + idxL + ' kosong.', 2200);
         }
