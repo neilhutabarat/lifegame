@@ -89,21 +89,7 @@
   };
   var A_TW = ['tw_taiwan', 'Taiwan', TW_DATA, null, { tw_tpe_kota: ['Taipei Grand Mosque'] }, { luarNegeri: true, negara: 'tw', penduduk: { tw_taipei: 11200000, tw_kaohsiung: 12200000 } }];
 
-  /* === 4. KOREA SELATAN (KR) === */
-  var KR_P = 'Korea Selatan (Seoul–Incheon–Busan)';
-  var KR_DATA = {
-    kr_seoul: bangun(KR_P, 'Seoul Capital Area (Seoul–Incheon–Suwon)', [
-      ['kr_sel_kota', 'Seoul (Gangnam–Myeongdong–Itaewon)', 37.5665, 126.9780, 'kota', 'Myeongdong|Gangnam|Hongdae|Itaewon|Gwanghwamun|Jamsil|Dongdaemun|Suwon Hwaseong'],
-      ['kr_sel_incheon', 'Incheon International Port & Songdo (RoRo ↔ Qingdao)', 37.4563, 126.7052, 'pesisir', 'Incheon Port International Terminal (RoRo ↔ Qingdao)|Songdo|Yeongjongdo|Wolmido|Pyeongtaek Port']
-    ]),
-    kr_busan: bangun(KR_P, 'Korea Selatan Bagian Selatan (Busan–Daegu–Jeju)', [
-      ['kr_pus_kota', 'Busan Port, Daegu, Gyeongju & Daejeon', 35.1796, 129.0756, 'pesisir', 'Busan Port International Terminal (Feri ↔ Fukuoka/Osaka)|Haeundae|Seomyeon|Nampo-dong|Gyeongju|Daegu|Daejeon'],
-      ['kr_pus_jeju', 'Pulau Jeju (Feri dari Busan/Mokpo)', 33.4996, 126.5312, 'pesisir', 'Jeju City|Seogwipo|Hallasan|Seongsan Ilchulbong|Jeju Port', 1]
-    ])
-  };
-  var A_KR = ['kr_korea', 'Korea Selatan', KR_DATA, null, { kr_sel_kota: ['Seoul Central Mosque Itaewon'], kr_pus_kota: ['Busan Al-Fatah Mosque'] }, { luarNegeri: true, negara: 'kr', penduduk: { kr_seoul: 26000000, kr_busan: 25600000 } }];
-
-  [A_CN, A_HK, A_MO, A_TW, A_KR].forEach(function (a) {
+  [A_CN, A_HK, A_MO, A_TW].forEach(function (a) {
     if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, a);
     else { g._KK_PENDING_PROV = g._KK_PENDING_PROV || []; g._KK_PENDING_PROV.push(a); }
   });
