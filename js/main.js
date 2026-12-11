@@ -1602,7 +1602,7 @@
       '<button type="button" class="chip-tombol pilih" style="padding:7px 10px;font-weight:800" data-aksi="bukaRedeem:1">🎁 Kode Redeem</button></div>' +
       '<h3 class="subjudul">Tampilan & Suara</h3>' +
       '<div class="atur-grid">' +
-      '<div class="atur-baris"><div><b>⚡ Mode Performa</b><span>Adaptif hemat baterai</span></div><div><button type="button" class="chip-tombol' + (S.fpsMode !== '60' ? ' pilih' : '') + '" data-fps="toggle">' + (S.fpsMode === '60' ? '60Hz Tetap' : 'Adaptif Hemat') + '</button></div></div>' +
+      '<div class="atur-baris"><div><b>⚡ Mode Performa</b><span>Otomatis: 60fps, turun sendiri bila HP berat/baterai tipis</span></div><div><button type="button" class="chip-tombol' + (S.fpsMode !== '60' ? ' pilih' : '') + '" data-fps="toggle">' + (S.fpsMode === '60' ? '60 fps Tetap' : S.fpsMode === '30' ? 'Hemat 30 fps' : 'Otomatis') + '</button></div></div>' +
       '<div class="atur-baris"><div><b>🎵 Lagu Tema</b><span>Suasana pagi-malam</span></div><div><button type="button" class="chip-tombol' + (mOn ? ' pilih' : '') + '" data-suara="musik">' + (mOn ? 'Nyala' : 'Mati') + '</button></div></div>' +
       '<div class="atur-baris"><div><b>🔊 Efek Suara</b><span>Mesin, notif & tombol</span></div><div><button type="button" class="chip-tombol' + (eOn ? ' pilih' : '') + '" data-suara="efek">' + (eOn ? 'Nyala' : 'Mati') + '</button></div></div>' +
       '</div>' +
@@ -15654,14 +15654,29 @@
   }
 
   /* ---------- putaran waktu (Native 120Hz+ rAF / Opsional Hemat 60Hz) ---------- */
+  var fpsHematSampai = 0, emaFrame = 16.7, tPrev0 = 0, batRendahFps = false, ritmeCepat = false, ritmeCepatLalu = false; /* P558 */
+  try { if (navigator.getBattery) navigator.getBattery().then(function (bt) { var cek = function () { batRendahFps = !!(!bt.charging && bt.level <= 0.25); }; cek(); bt.addEventListener('levelchange', cek); bt.addEventListener('chargingchange', cek); }).catch(function () {}); } catch (eBt) {}
   function putar(t) {
     /* Animasi mulus tanpa patah; hemat daya hanya saat tab tersembunyi atau mode 60Hz pada layar >90Hz */
     if (tPrev) {
       var mainIdle = !(layar === 'main' && S && (S.transit || (S.ojek && (S.ojek.trip || S.ojek.balik)) || (S.travel && S.travel.status === 'jalan') || S.hbRun || S.kerjaRun || S.aktAnim || (S.angkutanMitra && S.angkutanMitra.fase) || (S.kapalExpress && S.kapalExpress.trip)));
-      var selangFrame = document.hidden ? 250 : lembar ? 50 : mainIdle ? 33 : 16; /* Mulus 60fps saat jalan/animasi, 30fps saat diam agar tetap halus & dingin */
+      /* P558: Mode Performa dihidupkan lagi. 'auto' (bawaan) = 60fps saat jalan/animasi; otomatis turun ke 30fps hanya bila HP kewalahan (frame rata-rata lambat),
+         baterai ≤25% & tidak dicas, atau HP sudah terasa berat. '30' = selalu 30fps saat jalan. '60' = selalu 60fps. Saat menu/popup terbuka adegan hanya 10fps (waktu game berhenti). */
+      var modeFps = (S && S.fpsMode) || 'auto';
+      var fpsHemat = modeFps === '30' || (modeFps !== '60' && (t < fpsHematSampai || batRendahFps));
+      var selangFrame = document.hidden ? 250 : lembar ? 100 : mainIdle ? 33 : fpsHemat ? 33 : 16; /* Mulus 60fps saat jalan/animasi, 30fps saat diam agar tetap halus & dingin */
+      ritmeCepat = (selangFrame === 16);
       if (selangFrame > 0 && (t - tPrev) < selangFrame) { requestAnimationFrame(putar); return; }
     }
     var dt = tPrev ? Math.min(250, Math.max(0, t - tPrev)) : 16; tPrev = t;
+    if (tPrev0 && !lembar && !document.hidden && (S && S.fpsMode || 'auto') === 'auto' && layar === 'main') { /* P558: deteksi HP kewalahan saat adegan 60fps */
+      var dFr = t - tPrev0;
+      if (ritmeCepat && ritmeCepatLalu && dFr > 8 && dFr < 120 && t >= fpsHematSampai) {
+        emaFrame = emaFrame * 0.97 + dFr * 0.03;
+        if (emaFrame > 25) { fpsHematSampai = t + 90000; emaFrame = 16.7; }
+      }
+    }
+    tPrev0 = t; ritmeCepatLalu = ritmeCepat;
     try {
     var main = layar === 'main' && S;
     if (main && !isFinite(S.menit)) S.menit = 480;
@@ -16772,8 +16787,8 @@
         var go = $('lembar-isi').scrollTop; bukaAtur(); $('lembar-isi').scrollTop = go; return;
       }
       if ((b = e.target.closest('[data-fps]'))) {
-        S.fpsMode = S.fpsMode === '60' ? 'auto' : '60'; simpan();
-        toast(S.fpsMode === '60' ? '⚡ Mode 60Hz tetap aktif.' : '⚡ Mode Adaptif Hemat aktif (baterai awet & HP tidak panas).', 2000);
+        S.fpsMode = (S.fpsMode === '30') ? '60' : (S.fpsMode === '60') ? 'auto' : '30'; simpan(); fpsHematSampai = 0; emaFrame = 16.7;
+        toast(S.fpsMode === '60' ? '⚡ 60 fps tetap (paling mulus).' : S.fpsMode === '30' ? '⚡ Hemat 30 fps saat jalan (HP lebih adem, baterai awet).' : '⚡ Otomatis: 60 fps, turun ke 30 fps bila HP berat atau baterai tipis.', 2600);
         var gf = $('lembar-isi').scrollTop; bukaAtur(); $('lembar-isi').scrollTop = gf; return;
       }
       if ((b = e.target.closest('[data-suara]'))) {

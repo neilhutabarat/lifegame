@@ -341,7 +341,7 @@
     }
     cx.restore();
   }
-  function gambarLangit(m, t, s) {
+  function gambarLangitDasar(m, t, s) {
     var l = langit(m), cw = s && s.cuacaInfo, mendung = cw ? (cw.mendung || 0) : 0;
     var gr = cx.createLinearGradient(0, 0, 0, H * 0.75);
     gr.addColorStop(0, l[0]); gr.addColorStop(1, l[1]);
@@ -430,6 +430,36 @@
       }
       cx.restore();
     }
+  }
+  /* P558: langit (gradien layar penuh, matahari/bulan, bintang) di-cache ke kanvas luar-layar & hanya digambar ulang bila menit/cuaca/fase berubah
+     (malam: tiap ~110 ms agar bintang tetap berkedip, bintang jatuh tiap frame). Awan tetap digambar langsung tiap frame agar bergerak mulus. Tampilan identik, beban GPU/CPU jauh turun. */
+  var skyCv = null, skyCx = null, skyKey = '', skyT = -1e9;
+  function gambarLangit(m, t, s) {
+    var cw = s && s.cuacaInfo;
+    var ok = false;
+    try {
+      if (!skyCv) { skyCv = document.createElement('canvas'); skyCx = skyCv.getContext('2d'); }
+      if (skyCx && cv && cv.width > 0) {
+        var gpS = gelap(m), mdS = cw ? (cw.mendung || 0) : 0;
+        var malamBintang = gpS > 0.3 && mdS < 0.75;
+        var bintangJatuh = malamBintang && gpS > 0.65 && mdS < 0.3 && ((t / 9500) % 1) < 0.09;
+        var fbS = s && s.faseBulan;
+        var kunci = cv.width + ',' + cv.height + ',' + W + ',' + Math.round(H) + ',' + Math.floor(m) + ',' + mdS.toFixed(2) + ',' + (fbS ? fbS.fase + '|' + fbS.iluminasi + '|' + fbS.waxing : '-');
+        if (kunci !== skyKey || bintangJatuh || t < skyT || (malamBintang && (t - skyT) > 110)) {
+          if (skyCv.width !== cv.width || skyCv.height !== cv.height) { skyCv.width = cv.width; skyCv.height = cv.height; }
+          var cxAsli = cx; cx = skyCx;
+          try {
+            skyCx.setTransform(1, 0, 0, 1, 0, 0); skyCx.clearRect(0, 0, skyCv.width, skyCv.height);
+            var skS = skalaKanvas(); skyCx.setTransform(skS.f, 0, 0, skS.f, 0, 0);
+            gambarLangitDasar(m, t, s);
+          } finally { cx = cxAsli; }
+          skyKey = kunci; skyT = t;
+        }
+        cx.drawImage(skyCv, 0, 0, W, H);
+        ok = true;
+      }
+    } catch (eSky) { ok = false; skyKey = ''; }
+    if (!ok) gambarLangitDasar(m, t, s);
     gambarAwanLangit(m, t, cw);
   }
 
