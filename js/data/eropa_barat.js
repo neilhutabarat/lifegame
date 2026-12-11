@@ -37,45 +37,7 @@
   };
   var A_AD = ['ad_andorra', 'Andorra', AD_DATA, null, {}, { luarNegeri: true, negara: 'ad', penduduk: { ad_andorra: 80000 } }];
 
-  /* === 3. SPANYOL (ES) & PORTUGAL (PT) === */
-  var ES_P = 'Spanyol (Madrid–Barcelona–Andalusia)';
-  var ES_DATA = {
-    es_madrid: bangun(ES_P, 'Spanyol Tengah & Utara (Madrid–Barcelona–Valencia–Bilbao)', [
-      ['es_mad_kota', 'Madrid, Barcelona, Valencia, Zaragoza & Bilbao', 40.4168, -3.7038, 'kota', 'Puerta del Sol Madrid|Bernabéu|La Rambla Barcelona|Sagrada Família|Valencia|Zaragoza|Bilbao|San Sebastián (↔ Prancis)']
-    ]),
-    es_sevilla: bangun(ES_P, 'Andalusia & Kepulauan Balearic (Sevilla–Granada–Malaga)', [
-      ['es_svq_kota', 'Sevilla, Córdoba, Granada, Málaga & Palma', 37.3891, -5.9845, 'pesisir', 'Sevilla Alcázar|Mezquita de Córdoba|Alhambra Granada|Málaga|Marbella|Algeciras Port (↔ Afrika/Maroko)|Palma de Mallorca']
-    ])
-  };
-  var A_ES = ['es_spanyol', 'Spanyol', ES_DATA, null, { es_mad_kota: ['Islamic Cultural Center Madrid (M-30)'], es_svq_kota: ['Great Mosque of Granada', 'Mezquita-Catedral Córdoba'] }, { luarNegeri: true, negara: 'es', penduduk: { es_madrid: 33500000, es_sevilla: 14800000 } }];
-
-  var PT_DATA = {
-    pt_lisbon: bangun('Portugal (Lisbon–Porto–Faro)', 'Lisbon, Sintra, Coimbra, Porto & Faro', [
-      ['pt_lis_kota', 'Lisbon, Porto, Coimbra & Algarve Faro', 38.7223, -9.1393, 'pesisir', 'Baixa Chiado Lisbon|Belém|Sintra|Coimbra|Porto Ribeira|Faro Algarve|Badajoz–Elvas (↔ Spanyol)']
-    ])
-  };
-  var A_PT = ['pt_portugal', 'Portugal', PT_DATA, null, { pt_lis_kota: ['Central Mosque of Lisbon'] }, { luarNegeri: true, negara: 'pt', penduduk: { pt_lisbon: 10500000 } }];
-
-  /* === 4. BRITANIA RAYA (GB) & IRLANDIA (IE) === */
-  var GB_P = 'Britania Raya (Inggris–Skotlandia–Wales–Irlandia Utara)';
-  var GB_DATA = {
-    gb_london: bangun(GB_P, 'Inggris & Wales (London–Dover–Birmingham–Manchester)', [
-      ['gb_lon_kota', 'London, Dover (Eurotunnel ↔ Calais), Birmingham & Manchester', 51.5072, -0.1276, 'kota', 'Westminster London|Oxford Street|Canary Wharf|Dover Port / Folkestone Eurotunnel (↔ Calais Prancis)|Oxford|Birmingham|Manchester|Liverpool Port|Cardiff', 1]
-    ]),
-    gb_edinburgh: bangun(GB_P, 'Skotlandia & Irlandia Utara (Edinburgh–Glasgow–Belfast)', [
-      ['gb_edi_kota', 'Edinburgh, Glasgow, Aberdeen & Belfast (Feri ↔ Irlandia)', 55.9533, -3.1883, 'gunung', 'Royal Mile Edinburgh|Glasgow|Inverness|Aberdeen|Cairnryan Port|Belfast Titanic Quarter (↔ Dublin Irlandia)', 1]
-    ])
-  };
-  var A_GB = ['gb_inggris', 'Britania Raya', GB_DATA, null, { gb_lon_kota: ['East London Mosque', 'London Central Mosque (Regent\'s Park)'], gb_edi_kota: ['Edinburgh Central Mosque'] }, { luarNegeri: true, negara: 'gb', penduduk: { gb_london: 59000000, gb_edinburgh: 8700000 } }];
-
-  var IE_DATA = {
-    ie_dublin: bangun('Republik Irlandia (Dublin–Cork–Galway)', 'Dublin, Cork, Limerick & Galway', [
-      ['ie_dub_kota', 'Dublin Port (↔ UK), Cork, Limerick & Galway', 53.3498, -6.2603, 'pesisir', 'Temple Bar Dublin|Dublin Port (Feri ↔ Holyhead/Liverpool UK)|Cork|Galway|Limerick|Belfast Highway', 1]
-    ])
-  };
-  var A_IE = ['ie_irlandia', 'Irlandia', IE_DATA, null, { ie_dub_kota: ['Islamic Cultural Centre of Ireland Dublin'] }, { luarNegeri: true, negara: 'ie', penduduk: { ie_dublin: 5280000 } }];
-
-  [A_LU, A_MC, A_AD, A_ES, A_PT, A_GB, A_IE].forEach(function (a) {
+  [A_LU, A_MC, A_AD].forEach(function (a) {
     if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, a);
     else { g._KK_PENDING_PROV = g._KK_PENDING_PROV || []; g._KK_PENDING_PROV.push(a); }
   });
