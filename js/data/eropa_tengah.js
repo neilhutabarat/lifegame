@@ -12,29 +12,7 @@
     };
   }
 
-  /* (hu, at, cz, sk, pl dipisah ke file negara masing-masing) */
-
-  /* === 5. JERMAN (DE) === */
-  var DE_P = 'Jerman (Autobahn · Berlin–Hamburg–Frankfurt–Munich)';
-  var DE_DATA = {
-    de_berlin: bangun(DE_P, 'Jerman Utara & Timur (Berlin–Hamburg–Dresden)', [
-      ['de_ber_kota', 'Berlin, Potsdam, Dresden & Leipzig', 52.5200, 13.4050, 'kota', 'Brandenburg Gate|Alexanderplatz|Kreuzberg|Potsdam|Leipzig|Dresden Zwinger|Frankfurt (Oder)'],
-      ['de_ber_hamburg', 'Hamburg, Bremen & Hanover', 53.5511, 9.9937, 'kota', 'Speicherstadt Hamburg|Port of Hamburg|Bremen|Hanover|Lübeck|Kiel']
-    ]),
-    de_munich: bangun(DE_P, 'Jerman Barat & Selatan (Frankfurt–Cologne–Munich)', [
-      ['de_muc_kota', 'Munich, Stuttgart & Nuremberg (Bavaria)', 48.1351, 11.5820, 'kota', 'Marienplatz Munich|Allianz Arena|Neuschwanstein|Nuremberg|Stuttgart Mercedes/Porsche|Ulm'],
-      ['de_muc_frankfurt', 'Frankfurt, Cologne, Düsseldorf & Aachen', 50.1109, 8.6821, 'kota', 'Römerberg Frankfurt|Mainhatten|Cologne Cathedral|Düsseldorf|Dortmund|Aachen (↔ Belanda/Belgia)']
-    ])
-  };
-  var A_DE = ['de_jerman', 'Jerman', DE_DATA, null, { de_ber_kota: ['Şehitlik Mosque Berlin', 'Khadija Mosque'], de_muc_frankfurt: ['Cologne Central Mosque'] }, { luarNegeri: true, negara: 'de', penduduk: { de_berlin: 35000000, de_munich: 49400000 } }];
-
-  /* === 6. SWISS (CH) & LIECHTENSTEIN (LI) === */
-  var CH_DATA = {
-    ch_zurich: bangun('Swiss (Zürich–Bern–Geneva–Lugano)', 'Zürich, Basel, Bern, Geneva & Lugano', [
-      ['ch_zrh_kota', 'Zürich, Basel, Bern, Geneva & Gotthard Pass', 47.3769, 8.5417, 'gunung', 'Bahnhofstrasse Zürich|Basel|Bern Old City|Lucerne|Interlaken (Jungfrau)|Geneva Jet d\'Eau|Lausanne|Lugano (Gotthard ↔ Italia)']
-    ])
-  };
-  var A_CH = ['ch_swiss', 'Swiss', CH_DATA, null, { ch_zrh_kota: ['Mahmood Mosque Zürich', 'Geneva Mosque'] }, { luarNegeri: true, negara: 'ch', penduduk: { ch_zurich: 8900000 } }];
+  /* (hu, at, cz, sk, pl, de, ch, it dipisah ke file negara masing-masing) */
 
   var LI_DATA = {
     li_vaduz: bangun('Liechtenstein (Vaduz–Schaan)', 'Vaduz, Schaan & Malbun', [
@@ -43,18 +21,7 @@
   };
   var A_LI = ['li_liechtenstein', 'Liechtenstein', LI_DATA, null, {}, { luarNegeri: true, negara: 'li', penduduk: { li_vaduz: 40000 } }];
 
-  /* === 7. ITALIA (IT), VATIKAN (VA), SAN MARINO (SM), MALTA (MT) === */
-  var IT_P = 'Italia (Milano–Venezia–Roma–Napoli–Sisilia)';
-  var IT_DATA = {
-    it_milano: bangun(IT_P, 'Italia Utara (Milano–Turin–Venice–Trieste)', [
-      ['it_mil_kota', 'Milano, Turin, Bologna & Venice', 45.4642, 9.1900, 'kota', 'Duomo di Milano|Navigli|Turin|Genoa Port|Verona|Piazza San Marco Venice|Trieste (↔ Slovenia)|Bologna|Rimini']
-    ]),
-    it_roma: bangun(IT_P, 'Italia Tengah & Selatan (Roma–Florence–Naples–Sisilia)', [
-      ['it_rom_kota', 'Roma, Florence, Pisa & Naples', 41.9028, 12.4964, 'kota', 'Colosseum Roma|Fontana di Trevi|Florence Duomo|Pisa|Naples|Amalfi|Bari Port (Feri ↔ Albania/Yunani)|Ancona'],
-      ['it_rom_sisilia', 'Palermo, Catania & Pozzallo (Feri ↔ Malta)', 38.1157, 13.3615, 'pesisir', 'Palermo|Catania|Mount Etna|Taormina|Syracuse|Pozzallo Port (Feri ↔ Valletta Malta)|Messina', 1]
-    ])
-  };
-  var A_IT = ['it_italia', 'Italia', IT_DATA, null, { it_rom_kota: ['Mosque of Rome (Grande Moschea di Roma)'], it_mil_kota: ['Moschea di Segrate Milano'] }, { luarNegeri: true, negara: 'it', penduduk: { it_milano: 27800000, it_roma: 31100000 } }];
+  /* === 7. VATIKAN (VA), SAN MARINO (SM), MALTA (MT) === */
 
   var VA_DATA = {
     va_vatikan: bangun('Kota Vatikan', 'St. Peter\'s Square & Vatican Museums', [
@@ -77,7 +44,7 @@
   };
   var A_MT = ['mt_malta', 'Malta', MT_DATA, null, { mt_mla_kota: ['Mariam Al-Batool Mosque Paola'] }, { luarNegeri: true, negara: 'mt', penduduk: { mt_valletta: 540000 } }];
 
-  [A_DE, A_CH, A_LI, A_IT, A_VA, A_SM, A_MT].forEach(function (a) {
+  [A_LI, A_VA, A_SM, A_MT].forEach(function (a) {
     if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, a);
     else { g._KK_PENDING_PROV = g._KK_PENDING_PROV || []; g._KK_PENDING_PROV.push(a); }
   });
