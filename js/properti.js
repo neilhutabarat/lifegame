@@ -314,7 +314,10 @@
     list.forEach(function (x) { x.dihuni = false; });
     if (ke === 'rumah') {
       r.dihuni = true;
-      if (r.kota) S.kota = r.kota;
+      if (r.kota) {
+        S.kota = r.kota;
+        if (g.KK_LN && g.KK_LN.sinkronNegaraLokasi) g.KK_LN.sinkronNegaraLokasi(S, r.kota);
+      }
       var titikBaruR = (g.KK_WILAYAH && g.KK_WILAYAH.titikAwal && r.kota) ? g.KK_WILAYAH.titikAwal(r.kota) : oldWil;
       if (S.ojek && titikBaruR) { S.ojek.lokasi = titikBaruR; S.ojek.pos = { x: 0, y: 0 }; }
       S.tamuRumah = null;

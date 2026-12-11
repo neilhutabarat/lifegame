@@ -865,8 +865,10 @@
   }
   function pindahHunianSewa(S, id) {
     var h = hunianInfo(id);
-    if (S.rumah && S.rumah.jenis !== 'rumah' && (S.rumah.hunianId || 'kos_ac') === h.id) return 'Kamu sudah tinggal di ' + h.nama + '.';
-    var sewaBaru = hargaSewaHunian(S, h.id);
+    var lokAkt = (g.KK_OJEK && g.KK_OJEK.lokasiSekarang) ? g.KK_OJEK.lokasiSekarang(S) : null;
+    var kotaTujuan = (lokAkt && lokAkt.kabId) || S.kota || 'pontianak';
+    if (S.rumah && S.rumah.jenis !== 'rumah' && (S.rumah.hunianId || 'kos_ac') === h.id && S.kota === kotaTujuan) return 'Kamu sudah tinggal di ' + h.nama + '.';
+    var sewaBaru = hargaSewaHunian(S, h.id, kotaTujuan);
     if (S.bank.saldo < sewaBaru && ((S.uang && S.uang.dompet) || 0) < sewaBaru) {
       return 'Butuh uang sewa bulan pertama ' + rp(sewaBaru) + ' untuk pindah ke ' + h.nama + '.';
     }
@@ -887,6 +889,8 @@
         if (bm && bm.rumah) { S.gudangFurniture[bid] = inf[bid] || { dibeli: S.hari, pakai: 0 }; delete brg[bid]; delete inf[bid]; }
       });
     }
+    var wilBaru = lokAkt || (g.KK_WILAYAH && g.KK_WILAYAH.titikAwal ? g.KK_WILAYAH.titikAwal(kotaTujuan) : (S.rumah && S.rumah.wilayah) || null);
+    S.kota = kotaTujuan;
     S.rumah = {
       jenis: 'kos',
       hunianId: h.id,
@@ -898,9 +902,13 @@
       wifi: wifiLama,
       tempo: Math.min(28, KAL.tgl(S.hari).d),
       padam: false,
-      jarak: h.jarak || N.jarakKos
+      jarak: h.jarak || N.jarakKos,
+      wilayah: wilBaru
     };
-    return { ok: true, menit: 90, teks: 'Pindah ke ' + h.nama + ' (' + rp(sewaBaru) + '/bln) selesai! Suasana hunian baru siap ditempati.' };
+    if (S.ojek && wilBaru) { S.ojek.lokasi = wilBaru; S.ojek.pos = { x: 0, y: 0 }; }
+    if (S.travel && !S.travel.trip) { S.travel.di = kotaTujuan; delete S.travel._kelilingKota; S.travel.tujuan = null; S.travel.tujuanDetail = null; S.travel.jalurPilihan = null; S.travel.antri = []; }
+    if (g.KK_LN && g.KK_LN.sinkronNegaraLokasi) g.KK_LN.sinkronNegaraLokasi(S, kotaTujuan);
+    return { ok: true, menit: 90, teks: 'Pindah ke ' + h.nama + ' di ' + ((wilBaru && wilBaru.kabNama) || kotaTujuan) + ' (' + rp(sewaBaru) + '/bln) selesai! Suasana hunian baru siap ditempati.' };
   }
   function tempat(S) {
     if (S && S.kapalExpress && S.kapalExpress.aktif && g.KK_KAPAL && g.KK_KAPAL.statusTinggal) {

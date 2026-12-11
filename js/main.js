@@ -4383,7 +4383,8 @@
   /* ---------- aplikasi Properti (Sewa Kos/Kontrakan/Apartemen, Rumah Milik, KPR & Kavling) ---------- */
   function layarProperti() {
     var P = N.properti, daftarR = PROPERTI.daftarRumah ? PROPERTI.daftarRumah(S) : (S.properti.rumah ? [S.properti.rumah] : []);
-    var rUtama = S.properti.rumah, gaji = PROPERTI.penghasilan(S), kotaPilih = app.kotaProp || S.kota;
+    var kotaAktSkrg = kotaAktifSekarang();
+    var rUtama = S.properti.rumah, gaji = PROPERTI.penghasilan(S), kotaPilih = app.kotaProp || kotaAktSkrg || S.kota;
     var hSkrg = DIRI.hunianInfo ? DIRI.hunianInfo(S.rumah && S.rumah.hunianId) : null;
     var pTab = app.propTab || (daftarR.length ? 'milik' : 'sewa');
     var labelTempat = S.rumah.jenis === 'rumah' && rUtama ? (rUtama.nama + ' · ' + (rUtama.lokasiTeks || PROPERTI.namaKota(rUtama.kota || S.kota))) : ((hSkrg ? hSkrg.nama : 'Kos') + ' · ' + kotaIni().nama);
@@ -4397,8 +4398,8 @@
       var idAktifH = S.rumah.jenis !== 'rumah' ? ((S.rumah && S.rumah.hunianId) || 'kos_ac') : '';
       html += segTab('hunianKat', [['kos', '🛏️ Kos'], ['kontrakan', '🏘️ Kontrakan'], ['apartemen', '🏢 Apartemen']], hKat) +
         '<div style="display:grid;gap:8px">' + listHS.map(function (h) {
-          var hrgH = DIRI.hargaSewaHunian ? DIRI.hargaSewaHunian(S, h.id, S.kota) : S.rumah.sewa;
-          var sedang = idAktifH === h.id;
+          var hrgH = DIRI.hargaSewaHunian ? DIRI.hargaSewaHunian(S, h.id, kotaAktSkrg) : S.rumah.sewa;
+          var sedang = idAktifH === h.id && kotaAktSkrg === S.kota;
           var fas = [h.ac ? '❄️ AC' : '🌬️ Non-AC', h.kasur === 'springbed' ? '🛏️ Springbed' : '🛌 Kasur Lantai', h.muatRumah ? '🛋️ Muat Perabot Rumah' : '', h.bonusTidur > 0 ? '⚡ Tidur +' + h.bonusTidur : ''].filter(Boolean).join(' · ');
           return '<div class="kartu-item"><div style="display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:center">' + svgPreviewHunian(h.id) +
             '<div><div class="ki-top"><span class="ki-tag">' + h.jarak + ' km</span>' + (sedang ? '<span class="ki-tag milik">Ditempati</span>' : '') + '</div>' +
@@ -4458,7 +4459,10 @@
     var wilP = app.wilProp || 'kota';
     var x = PROPERTI.hitung(S, tipe, dp, tenor, tunai, kotaPilih, wilP), T = P.tipe[tipe] || P.tipe.komersial;
     var infoThnP = PROPERTI.infoHargaTahun ? PROPERTI.infoHargaTahun(S) : { tahun: KAL.tgl(S.hari).y };
-    var semuaKota = PROPERTI.daftarKota ? PROPERTI.daftarKota() : [];
+    var semuaKota = PROPERTI.daftarKota ? PROPERTI.daftarKota().slice() : [];
+    if (kotaAktSkrg && !semuaKota.some(function (kt) { return kt.id === kotaAktSkrg; })) {
+      semuaKota.unshift({ id: kotaAktSkrg, nama: (RUTE && RUTE.nama) ? RUTE.nama(kotaAktSkrg) : kotaAktSkrg });
+    }
     html += '<div class="isbat" style="margin:6px 0">📅 <b>Harga Pasar Properti Tahun ' + infoThnP.tahun + '</b> — menyesuaikan harga dunia nyata Indonesia per tahun berjalan (FLPP resmi pemerintah &amp; apresiasi pasar).</div>' +
       '<div class="form-grid-2"><label class="form-lbl">Pilih Kota (' + semuaKota.length + ')<select id="in-prop-kota" class="input-teks">' +
       semuaKota.map(function (kt) { return '<option value="' + kt.id + '"' + (kt.id === kotaPilih ? ' selected' : '') + '>' + esc(kt.nama) + '</option>'; }).join('') + '</select></label>' +
