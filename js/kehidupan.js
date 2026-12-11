@@ -914,12 +914,15 @@
     if (!kb) return 'Wilayah tujuan belum tersedia.';
     var kc = kb.kec.filter(function (x) { return x.id === kecId; })[0] || kb.kec[0];
     var titik = W.titikDesa(kabId, kc, kc.desa[0]);
+    var op = opsi || {};
+    var asalKabSebelum = op.asalKabId || S.kota;
+    var asalKecSebelum = op.asalKecId || (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kecId) || '';
+    var asalNamaSebelum = op.asalKabNama || (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabNama) || asalKabSebelum;
     S.kota = kabId;
     S.rumah = S.rumah || {};
     S.rumah.wilayah = titik;
     if (S.ojek) { S.ojek.lokasi = titik; S.ojek.pos = { x: 0, y: 0 }; }
     /* P372: Relokasi kendaraan utama yang dibawa ikut ke domisili baru & sinkronkan pool Travel */
-    var op = opsi || {};
     if (op.bawaMobil !== false) {
       if (S.mobil) S.mobil.kotaLokasi = kabId;
       if (S.armadaMobil && S.armadaMobil[S.mobilAktif || 0]) S.armadaMobil[S.mobilAktif || 0].kotaLokasi = kabId;
@@ -936,10 +939,29 @@
       S.travel.jalurPilihan = null;
       S.travel.antri = [];
     }
-    /* P270: Sinkronkan domisili partner Living Together & bersihkan tamu rumah lama agar tidak teleport */
+    /* P270 & P581: Sinkronkan domisili keluarga/serumah sesuai pilihan (ikut pindah atau tetap di kota asal) */
     S.tamuRumah = null;
+    var adaFilterKel = Array.isArray(op.bawaKeluargaIds);
+    (S.keluarga || []).forEach(function (kl) {
+      if (!kl || kl.phLuar) return;
+      var klKota = (g.KK_DIRI && g.KK_DIRI.kotaKeluarga) ? g.KK_DIRI.kotaKeluarga(S, kl) : (kl.kabId || asalKabSebelum);
+      if (adaFilterKel) {
+        if (op.bawaKeluargaIds.indexOf(kl.id) >= 0) {
+          kl.kabId = kabId; kl.kecId = kc.id;
+          if (kl.ldr && kl.ldr.aktif) delete kl.ldr;
+        } else if (klKota === asalKabSebelum || !kl.kabId) {
+          kl.kabId = asalKabSebelum;
+          if (asalKecSebelum) kl.kecId = asalKecSebelum;
+          kl.ldr = { aktif: true, kotaId: asalKabSebelum, alasan: 'Tetap tinggal di ' + asalNamaSebelum };
+        }
+      } else if (!kl.ldr || !kl.ldr.aktif) {
+        kl.kabId = kabId; kl.kecId = kc.id;
+      }
+    });
     (S.teman || []).forEach(function (t) {
-      if (t && t.livingTogether) { t.kabId = kabId; t.kecId = kc.id; }
+      if (t && t.livingTogether) {
+        if (!adaFilterKel || op.bawaKeluargaIds.indexOf(t.id) >= 0) { t.kabId = kabId; t.kecId = kc.id; }
+      }
     });
     if (g.KK_LN && g.KK_LN.sinkronNegaraLokasi) g.KK_LN.sinkronNegaraLokasi(S, kabId);
     return { ok: true, teks: '🚚 Berhasil pindah domisili ke ' + titik.desa + ', Kec. ' + titik.kecNama + ' (' + titik.kabNama + ') · Suasana lingkungan: ' + tierWilayah(S).toUpperCase() + '!' };

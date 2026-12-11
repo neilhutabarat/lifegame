@@ -9026,6 +9026,27 @@
     else if (nama === 'tmPulangkan') { var rpul = TEMAN.pulangkanTamu(S); hasilAksi(rpul && rpul.ok ? true : rpul, rpul && rpul.ok ? rpul.teks : ''); }
     else if (nama === 'hbDurasi') { app.hbDurasi = nilai; return bukaPilihLokasiHb(app.hbKondomTmp, app.hbTargetTmp); }
     else if (nama === 'hbPartner2') { var lsP = app.hbPartners || []; if (nilai === 'off') lsP = []; else if (lsP.indexOf(nilai) >= 0) lsP = lsP.filter(function (x) { return x !== nilai; }); else if (lsP.length < 6) lsP = lsP.concat([nilai]); else toast('Maksimal 7 partner sekaligus (kamu + 7 orang).', 2200); app.hbPartners = lsP; return bukaPilihLokasiHb(app.hbKondomTmp, app.hbTargetTmp); }
+    else if (nama === 'pindahKelToggle') {
+      var drT = app._pindahDraft;
+      if (!drT) return;
+      var ixK = drT.bawaIds.indexOf(nilai);
+      if (ixK >= 0) drT.bawaIds.splice(ixK, 1);
+      else drT.bawaIds.push(nilai);
+      return bukaPilihKeluargaPindah();
+    }
+    else if (nama === 'pindahKelAksi') {
+      var drA = app._pindahDraft;
+      if (!drA) return;
+      if (nilai === 'sendiri') {
+        drA.bawaIds = [];
+        return jalankanPindahWilayah(drA.kbId, drA.kcId, drA.pilKend, []);
+      } else if (nilai === 'semua') {
+        drA.bawaIds = (drA.semuaIds || []).slice();
+        return bukaPilihKeluargaPindah();
+      } else if (nilai === 'berangkat') {
+        return jalankanPindahWilayah(drA.kbId, drA.kcId, drA.pilKend, (drA.bawaIds || []).slice());
+      }
+    }
     else if (nama === 'setWilRumah') {
       var pwr = nilai.split('|'), kbId = pwr[0], kcId = pwr[1], pilKend = pwr[2] || '';
       if (sedangAnimasi()) { toast('Tunggu aktivitas perjalanan selesai dulu.', 2000); return; }
@@ -9048,83 +9069,67 @@
           if (/Sumat|Aceh|Riau|Jambi|Bengkulu|Lampung|Bangka/i.test(prP)) return 'Sumatra';
           return 'Indonesia';
         }
-        var pulauAsal = deteksiPulauP(tAsal ? tAsal.kabId : S.kota);
+        var asalKabIdP = (tAsal && tAsal.kabId) || S.kota || 'pontianak';
+        var negAsalP = (window.KK_LN && window.KK_LN.negaraKab) ? window.KK_LN.negaraKab(asalKabIdP) : 'id';
+        var negBaruP = (window.KK_LN && window.KK_LN.negaraKab) ? window.KK_LN.negaraKab(tBaru.kabId) : 'id';
+        var bedaNegaraP = negAsalP !== negBaruP;
+        var pulauAsal = deteksiPulauP(asalKabIdP);
         var pulauBaru = deteksiPulauP(tBaru.kabId);
         var bedaPulauP = pulauAsal !== pulauBaru;
         var punyaMobilP = !!(MOBIL && MOBIL.punya ? MOBIL.punya(S) : S.mobil);
         var punyaMotorP = !!(MOTOR && MOTOR.punya ? MOTOR.punya(S) : S.motor);
-        if (!pilKend && (punyaMobilP || punyaMotorP)) {
+        function fmtDurP(mnt) {
+          var m = Math.max(1, Math.round(mnt));
+          var hr = Math.floor(m / 1440), jm = Math.floor((m % 1440) / 60), mn = m % 60;
+          return (hr > 0 ? hr + ' hr ' : '') + (jm > 0 ? jm + ' jam ' : '') + (hr === 0 && mn > 0 ? mn + ' mnt' : '');
+        }
+        function hitungMenitPindah(mode) {
+          if (mode === 'pesawat') return Math.max(90, Math.round(kmPindah / 780 * 60 + 90));
+          if (mode === 'kapal') return Math.max(120, Math.round(kmPindah / 34 * 60 + 60));
+          if (mode === 'mobil' || mode === 'semua') return Math.max(15, Math.round(kmPindah / (bedaPulauP ? 58 : 65) * 60 + (bedaPulauP ? 180 : 0)));
+          if (mode === 'motor') return Math.max(15, Math.round(kmPindah / 50 * 60 + (bedaPulauP ? 180 : 0)));
+          return Math.max(15, Math.round(kmPindah / 55 * 60));
+        }
+        if (!pilKend) {
+          var estMbl = fmtDurP(hitungMenitPindah('mobil')), estMtr = fmtDurP(hitungMenitPindah('motor'));
+          var estPsw = fmtDurP(hitungMenitPindah('pesawat')), estKpl = fmtDurP(hitungMenitPindah('kapal'));
           var hPk = '<div class="kartu" style="margin-bottom:10px">'
-            + '<div style="font-weight:800;font-size:13.5px;margin-bottom:4px">📍 Tujuan: Kec. ' + tBaru.kecNama + ', ' + tBaru.kabNama + '</div>'
-            + '<div class="sub">' + (bedaPulauP ? '⛴️ Pindah Antarpulau (' + pulauAsal + ' → ' + pulauBaru + ', ' + kmPindah + ' km) · Kendaraan dibawa naik Kapal Feri Ro-Ro.' : '🛣️ Pindah Darat (' + kmPindah + ' km) · Kendaraan utama yang dipilih akan ikut ke domisili baru.') + '</div>'
+            + '<div style="font-weight:800;font-size:13.5px;margin-bottom:4px">📍 Tujuan: Kec. ' + esc(tBaru.kecNama) + ', ' + esc(tBaru.kabNama) + '</div>'
+            + '<div class="sub">' + (bedaPulauP ? '🌏 Pindah ' + (bedaNegaraP ? 'Negara' : 'Pulau') + ' (' + esc(pulauAsal) + ' → ' + esc(pulauBaru) + ', ' + kmPindah.toLocaleString('id-ID') + ' km)' : '🛣️ Pindah Darat (' + kmPindah.toLocaleString('id-ID') + ' km)') + ' · Pilih metode transportasi dulu, lalu pilih keluarga yang ikut.</div>'
             + '</div><div style="display:flex;flex-direction:column;gap:8px">';
-          if (punyaMobilP) hPk += '<button type="button" class="aksi" data-aksi="setWilRumah:' + kbId + '|' + kcId + '|mobil">🚗 Bawa Mobil Utama (' + esc(S.mobil.nama) + ')</button>';
-          if (punyaMotorP) hPk += '<button type="button" class="aksi" data-aksi="setWilRumah:' + kbId + '|' + kcId + '|motor">🏍️ Bawa Motor Utama (' + esc(S.motor.nama) + ')</button>';
-          if (punyaMobilP && punyaMotorP) hPk += '<button type="button" class="aksi" style="background:#15803d" data-aksi="setWilRumah:' + kbId + '|' + kcId + '|semua">🚚 Bawa Mobil &amp; Motor Utama</button>';
-          hPk += '<button type="button" class="tombol-lain" data-aksi="setWilRumah:' + kbId + '|' + kcId + '|tanpa">' + (bedaPulauP ? '✈️ Tanpa Kendaraan (Naik Pesawat)' : '🚌 Tanpa Kendaraan (Angkutan Pindahan)') + '</button>';
+          if (punyaMobilP) hPk += '<button type="button" class="aksi" data-aksi="setWilRumah:' + kbId + '|' + kcId + '|mobil">🚗 Bawa Mobil Utama (' + esc(S.mobil.nama) + ') · ' + estMbl + '</button>';
+          if (punyaMotorP) hPk += '<button type="button" class="aksi" data-aksi="setWilRumah:' + kbId + '|' + kcId + '|motor">🏍️ Bawa Motor Utama (' + esc(S.motor.nama) + ') · ' + estMtr + '</button>';
+          if (punyaMobilP && punyaMotorP) hPk += '<button type="button" class="aksi" style="background:#15803d" data-aksi="setWilRumah:' + kbId + '|' + kcId + '|semua">🚚 Bawa Mobil &amp; Motor Utama · ' + estMbl + '</button>';
+          if (bedaPulauP || bedaNegaraP || kmPindah >= 60) {
+            var estTiketPsw = Math.round(Math.max(450000, kmPindah * 1550));
+            var estTiketKpl = Math.round(Math.max(150000, kmPindah * 480));
+            hPk += '<button type="button" class="aksi" style="background:#0284c7" data-aksi="setWilRumah:' + kbId + '|' + kcId + '|pesawat">✈️ Naik Pesawat (Tanpa Kendaraan) · ' + estPsw + ' · ~' + rupiah(estTiketPsw) + '/org</button>';
+            hPk += '<button type="button" class="aksi" style="background:#0f766e" data-aksi="setWilRumah:' + kbId + '|' + kcId + '|kapal">🚢 Naik Kapal Laut / Feri (Tanpa Kendaraan) · ' + estKpl + ' · ~' + rupiah(estTiketKpl) + '/org</button>';
+          }
+          if (!bedaPulauP && !bedaNegaraP) {
+            hPk += '<button type="button" class="tombol-lain" data-aksi="setWilRumah:' + kbId + '|' + kcId + '|tanpa">🚌 Tanpa Kendaraan (Angkutan Pindahan · ' + fmtDurP(hitungMenitPindah('tanpa')) + ')</button>';
+          }
           hPk += '</div>';
-          bukaLembar('pindah_kend', kepala('🚚 Pilih Kendaraan Pindahan', tBaru.kecNama + ', ' + tBaru.kabNama) + hPk);
+          bukaLembar('pindah_kend', kepala('🚚 Pilih Transportasi Pindahan', tBaru.kecNama + ', ' + tBaru.kabNama) + hPk);
           return;
         }
-        var bawaMobilP = punyaMobilP && (pilKend === 'mobil' || pilKend === 'semua');
-        var bawaMotorP = punyaMotorP && (pilKend === 'motor' || pilKend === 'semua');
-        var mobilOk = bawaMobilP && MOBIL.siapPakai(S) && S.mobil && ((S.mobil.isi || 0) > 0.2);
-        var motorOk = bawaMotorP && MOTOR.siapPakai(S) && S.motor && (S.motor.bbm === 'listrik' ? (S.motor.baterai || 0) > 2 : (S.motor.isi || 0) > 0.1);
-        var bbmDipakaiP = 0, bbmTargetP = null;
-        var kendP = bawaMobilP ? 'mobil' : bawaMotorP ? 'motor' : 'ojek';
-        var menitP = Math.max(15, Math.min(360, Math.round(kmPindah / (kendP === 'mobil' ? 55 : 42) * 60)));
-        var ketP = kendP === 'mobil' ? ('mobil ' + S.mobil.nama + (bawaMotorP ? ' & motor ' + S.motor.nama : '') + ' (bawa dus pindahan)') : kendP === 'motor' ? ('motor ' + S.motor.nama + ' (dus baju di jok belakang)') : 'angkutan pindahan';
-        if (bedaPulauP) {
-          /* P267/P270/P372: Pindah pulau pakai Kapal Feri jika membawa kendaraan pribadi, atau Pesawat jika tanpa kendaraan */
-          var bawaKendP = !!(bawaMobilP || bawaMotorP);
-          var biayaAntarPulau = bawaKendP
-            ? ((bawaMobilP ? (kmPindah > 700 ? 1350000 : 850000) : (kmPindah > 700 ? 350000 : 225000)) + (bawaMobilP && bawaMotorP ? 150000 : 0))
-            : (kmPindah > 700 ? 1150000 : 750000);
-          var labelModaP = bawaKendP ? 'Kapal Feri Ro-Ro' : 'Pesawat Terbang';
-          var byrP = UANG.bayarPilihan(S, biayaAntarPulau, 'Pindah Pulau (' + labelModaP + ')', S._metodeBayar || 'bank');
-          if (byrP !== true && !S._metodeBayar) byrP = UANG.bayarPilihan(S, biayaAntarPulau, 'Pindah Pulau (' + labelModaP + ')', 'dompet');
-          if (byrP !== true) {
-            toast((bawaKendP ? '🚢 Biaya ' + labelModaP + ' bawa kendaraan' : '✈️ Tiket ' + labelModaP) + ' ke ' + tBaru.kabNama + ' sebesar ' + rupiah(biayaAntarPulau) + '. Saldo belum cukup!', 3200);
-            return;
-          }
-          kendP = bawaKendP ? 'kapal' : 'pesawat';
-          menitP = bawaKendP ? Math.max(480, Math.min(1440, Math.round(kmPindah * 1.1))) : Math.max(90, Math.min(210, Math.round(kmPindah * 0.14)));
-          ketP = bawaKendP
-            ? ('Kapal Feri Ro-Ro (membawa ' + (bawaMobilP && bawaMotorP ? ('mobil ' + S.mobil.nama + ' & motor ' + S.motor.nama) : bawaMobilP ? ('mobil ' + S.mobil.nama) : ('motor ' + S.motor.nama)) + ' & dus pindahan)')
-            : ('Pesawat Terbang ke ' + tBaru.kabNama + ' (tanpa kendaraan pribadi)');
-        } else if (kendP === 'mobil' && S.mobil) {
-          var kmlMb = Math.max(1, S.mobil.kml || 12), tgkMb = Math.max(1, S.mobil.tangki || 45);
-          bbmDipakaiP = Math.min(S.mobil.isi * 0.92, Math.max(0.01, (kmPindah / kmlMb) / tgkMb));
-          S.mobil.km = (S.mobil.km || 0) + kmPindah;
-          bbmTargetP = 'mobil';
-        } else if (kendP === 'motor' && S.motor) {
-          var evP = S.motor.bbm === 'listrik';
-          if (evP) {
-            bbmDipakaiP = Math.min(S.motor.baterai * 0.92, Math.max(2, kmPindah));
-            bbmTargetP = 'motorEv';
-          } else {
-            var kmlMt = Math.max(1, S.motor.kml || 45);
-            bbmDipakaiP = Math.min(S.motor.isi * 0.92, Math.max(0.15, kmPindah / kmlMt));
-            bbmTargetP = 'motor';
-          }
-          S.motor.km = (S.motor.km || 0) + kmPindah;
+        var kelAsalList = (S.keluarga || []).filter(function (kl) {
+          if (!kl || kl.phLuar) return false;
+          var kKl = (DIRI && DIRI.kotaKeluarga) ? DIRI.kotaKeluarga(S, kl) : (kl.kabId || asalKabIdP);
+          return kKl === asalKabIdP;
+        });
+        if (kelAsalList.length > 0) {
+          app._pindahDraft = {
+            kbId: kbId, kcId: kcId, pilKend: pilKend,
+            kmPindah: kmPindah, bedaPulauP: bedaPulauP, bedaNegaraP: bedaNegaraP,
+            pulauAsal: pulauAsal, pulauBaru: pulauBaru,
+            durasiTeks: fmtDurP(hitungMenitPindah(pilKend)),
+            bawaIds: kelAsalList.map(function (k) { return k.id; }),
+            semuaIds: kelAsalList.map(function (k) { return k.id; })
+          };
+          return bukaPilihKeluargaPindah();
         }
-        var durasiP = Math.max(4.5, Math.min(12, 3.5 + kmPindah * 0.08));
-        tutupLembar();
-        S.transit = {
-          ke: 'kos', pindahWilayah: true, bawaMobil: bawaMobilP, bawaMotor: bawaMotorP, bawaDus: !bedaPulauP || !!(bawaMobilP || bawaMotorP),
-          asalTitik: tAsal, tujuanTitik: tBaru, tujuanNama: tBaru.kecNama + ', ' + tBaru.kabNama,
-          judulA: tAsal ? tAsal.kabNama : RUTE.nama(S.kota), judulB: tBaru.kabNama,
-          medan: bedaPulauP ? { kode: 'mulus', nama: (kendP === 'kapal' ? 'Laut (Kapal Feri)' : 'Udara (Pesawat)'), aus: 0 } : ((window.KK_WILAYAH && window.KK_WILAYAH.medanJalan) ? window.KK_WILAYAH.medanJalan(tAsal, tBaru) : null),
-          total: menitP, sisa: menitP, km: kmPindah,
-          ket: ketP,
-          kabar: [], kend: kendP, bbmTarget: bbmTargetP, bbmSisa: bbmDipakaiP,
-          mult: 3
-        };
-        if (SUARA) SUARA.bunyi(bedaPulauP ? 'notif' : 'motor');
-        simpan(); perbaruiAksi(); perbaruiHUD(true);
-        toast((kendP === 'kapal' ? '🚢 Pindah pulau naik Kapal Feri Ro-Ro' : kendP === 'pesawat' ? '✈️ Pindah pulau naik Pesawat' : '🚚 Memulai perjalanan pindah') + ' ke Kec. ' + tBaru.kecNama + ', ' + tBaru.kabNama + ' (' + kmPindah + ' km)!', 3200);
-        return;
+        return jalankanPindahWilayah(kbId, kcId, pilKend, []);
       }
     }
     else if (nama === 'lihatNeg') { app._infoNeg = nilai; var pL0 = (window.KK_WILAYAH && window.KK_WILAYAH.daftarProvinsiList) ? window.KK_WILAYAH.daftarProvinsiList(true).filter(function (x) { return (x.negara || 'id') === nilai; })[0] : null; return bukaInfoLokasi(null, pL0 ? pL0.id : null); }
@@ -9882,6 +9887,143 @@
   var AMAN_SAAT_JALAN = { menuKarakter: 1, makan: 1, merokok: 1, lainnya: 1, bensinHud: 1, bukaKeuanganCepat: 1, bukaP3k: 1, pakaiP3k: 1, tutup: 1, topupEtoll: 1, riwayatHb: 1, profilNpc: 1, app: 1 };
   var AMAN_SAAT_BONGKAR = { menuKarakter: 1, makan: 1, merokok: 1, lainnya: 1, bensinHud: 1, bukaKeuanganCepat: 1, bukaP3k: 1, pakaiP3k: 1, tutup: 1, topupEtoll: 1, riwayatHb: 1, profilNpc: 1, mandi: 1, buangAir: 1, app: 1, lemari: 1, pakaiBaju: 1, cobaBaju: 1, lemariTab: 1 };
   function sedangAnimasi() { return !!(S && (S.transit || S.hbRun || S.kerjaRun || S.aktAnim || faseKerja())); }
+  function bukaPilihKeluargaPindah() {
+    var dr = app._pindahDraft;
+    if (!dr) return;
+    var asalKab = (OJEK && OJEK.lokasiRumah && OJEK.lokasiRumah(S) && OJEK.lokasiRumah(S).kabId) || S.kota || 'pontianak';
+    var tBaru = window.KK_WILAYAH.titikAwal(dr.kbId, dr.kcId);
+    var labelModa = dr.pilKend === 'pesawat' ? '✈️ Naik Pesawat' : dr.pilKend === 'kapal' ? '🚢 Naik Kapal Laut' : dr.pilKend === 'semua' ? '🚚 Bawa Mobil & Motor' : dr.pilKend === 'mobil' ? '🚗 Bawa Mobil' : dr.pilKend === 'motor' ? '🏍️ Bawa Motor' : '🚌 Angkutan Pindahan';
+    var kelList = (S.keluarga || []).filter(function (kl) {
+      if (!kl || kl.phLuar) return false;
+      var kKl = (DIRI && DIRI.kotaKeluarga) ? DIRI.kotaKeluarga(S, kl) : (kl.kabId || asalKab);
+      return kKl === asalKab;
+    });
+    var biayaPerOrg = dr.pilKend === 'pesawat' ? Math.round(Math.max(450000, dr.kmPindah * 1550))
+      : dr.pilKend === 'kapal' ? Math.round(Math.max(150000, dr.kmPindah * 480))
+      : dr.bedaPulauP ? Math.round(Math.max(50000, Math.min(450000, dr.kmPindah * 220))) : 0;
+    var jmlIkut = (dr.bawaIds || []).length;
+    var hK = '<div class="kartu" style="margin-bottom:10px">'
+      + '<div style="font-weight:800;font-size:13.5px;margin-bottom:4px">' + labelModa + ' → ' + esc(tBaru.kecNama) + ', ' + esc(tBaru.kabNama) + '</div>'
+      + '<div class="sub">⏱️ Estimasi waktu: <b>' + esc(dr.durasiTeks) + '</b> (' + dr.kmPindah.toLocaleString('id-ID') + ' km)'
+      + (biayaPerOrg > 0 ? ' · Tiket ' + (1 + jmlIkut) + ' org: <b>' + rupiah((1 + jmlIkut) * biayaPerOrg) + '</b>' : '') + '</div></div>'
+      + '<div class="grid-2" style="margin-bottom:10px">'
+      + '<button type="button" class="tombol-lain" data-aksi="pindahKelAksi:sendiri">🧑 Pergi Sendiri Saja</button>'
+      + '<button type="button" class="chip-tombol pilih" data-aksi="pindahKelAksi:semua">👨‍👩‍👧‍👦 Pilih Semua (' + kelList.length + ')</button>'
+      + '</div><div class="grid-2" style="margin-bottom:12px">'
+      + kelList.map(function (kl) {
+        var ikut = dr.bawaIds.indexOf(kl.id) >= 0;
+        var peranLbl = (DIRI && DIRI.labelPeran) ? DIRI.labelPeran(S, kl) : (kl.peran || 'Keluarga');
+        return '<button type="button" class="kartu-item" style="text-align:left;cursor:pointer;border:2px solid ' + (ikut ? '#16a34a' : '#cbd5e1') + ';background:' + (ikut ? '#f0fdf4' : '#fff') + '" data-aksi="pindahKelToggle:' + esc(kl.id) + '">'
+          + '<div><div class="ki-top"><span class="ki-tag">' + esc(peranLbl) + '</span><span class="ki-tag ' + (ikut ? 'milik' : '') + '">' + (ikut ? '✅ Ikut' : 'Tinggal') + '</span></div>'
+          + '<b>' + esc(kl.nama) + '</b>'
+          + (biayaPerOrg > 0 ? '<small>' + (ikut ? '+' + rupiah(biayaPerOrg) : 'Tidak ikut (tetap di kota asal)') + '</small>' : '<small>' + (ikut ? 'Ikut pindah ke rumah baru' : 'Tetap tinggal di kota asal') + '</small>')
+          + '</div></button>';
+      }).join('')
+      + '</div><button type="button" class="aksi" style="width:100%" data-aksi="pindahKelAksi:berangkat">🚀 Berangkat Pindah (' + (jmlIkut === 0 ? 'Sendiri' : 'Kamu + ' + jmlIkut + ' Keluarga') + ')</button>';
+    bukaLembar('pindah_keluarga', kepala('👨‍👩‍👧‍👦 Pilih Keluarga yang Ikut Pindah', tBaru.kecNama + ', ' + tBaru.kabNama) + hK);
+  }
+  function jalankanPindahWilayah(kbId, kcId, pilKend, bawaIds) {
+    if (!window.KK_WILAYAH) return;
+    var tBaru = window.KK_WILAYAH.titikAwal(kbId, kcId);
+    var tAsal = (OJEK && OJEK.lokasiRumah) ? OJEK.lokasiRumah(S) : null;
+    var asalKabIdP = (tAsal && tAsal.kabId) || S.kota || 'pontianak';
+    var kmPindah = (tAsal && tAsal.lat != null && tBaru.lat != null) ? Math.max(6, Math.round(window.KK_WILAYAH.jarakKm(tAsal, tBaru) * 10) / 10) : 18;
+    function detNegP(idK) {
+      var n = (window.KK_LN && window.KK_LN.negaraKab) ? window.KK_LN.negaraKab(idK) : 'id';
+      if (n && n !== 'id') return labelNegaraPeta(n);
+      if (RUTE && RUTE.kota && RUTE.kota[idK] && RUTE.kota[idK].pulau) return RUTE.kota[idK].pulau;
+      var wi = window.KK_WILAYAH.kabInfo ? window.KK_WILAYAH.kabInfo(idK) : null;
+      var pr = (wi && wi.prov) || '';
+      if (/Jawa|Jakarta|Banten|Yogyakarta/i.test(pr)) return 'Jawa';
+      if (/Kalimantan/i.test(pr)) return 'Kalimantan';
+      if (/Sumat|Aceh|Riau|Jambi|Bengkulu|Lampung|Bangka/i.test(pr)) return 'Sumatra';
+      return 'Indonesia';
+    }
+    var pulauAsal = detNegP(asalKabIdP), pulauBaru = detNegP(tBaru.kabId);
+    var bedaPulauP = pulauAsal !== pulauBaru;
+    var punyaMobilP = !!(MOBIL && MOBIL.punya ? MOBIL.punya(S) : S.mobil);
+    var punyaMotorP = !!(MOTOR && MOTOR.punya ? MOTOR.punya(S) : S.motor);
+    var bawaMobilP = punyaMobilP && (pilKend === 'mobil' || pilKend === 'semua');
+    var bawaMotorP = punyaMotorP && (pilKend === 'motor' || pilKend === 'semua');
+    var jmlIkut = Array.isArray(bawaIds) ? bawaIds.length : 0;
+    var bbmDipakaiP = 0, bbmTargetP = null;
+    var kendP = pilKend === 'pesawat' ? 'pesawat' : pilKend === 'kapal' ? 'kapal' : bawaMobilP ? 'mobil' : bawaMotorP ? 'motor' : 'ojek';
+    var menitP = pilKend === 'pesawat' ? Math.max(90, Math.round(kmPindah / 780 * 60 + 90))
+      : pilKend === 'kapal' ? Math.max(120, Math.round(kmPindah / 34 * 60 + 60))
+      : bawaMobilP ? Math.max(15, Math.round(kmPindah / (bedaPulauP ? 58 : 65) * 60 + (bedaPulauP ? 180 : 0)))
+      : bawaMotorP ? Math.max(15, Math.round(kmPindah / 50 * 60 + (bedaPulauP ? 180 : 0)))
+      : Math.max(15, Math.round(kmPindah / 55 * 60));
+    var ketP = kendP === 'pesawat' ? ('Pesawat Terbang ke ' + tBaru.kabNama + ' (' + (1 + jmlIkut) + ' penumpang)')
+      : kendP === 'kapal' ? ('Kapal Laut ke ' + tBaru.kabNama + ' (' + (1 + jmlIkut) + ' penumpang)')
+      : kendP === 'mobil' ? ('mobil ' + S.mobil.nama + (bawaMotorP ? ' & motor ' + S.motor.nama : '') + ' (bawa dus pindahan)')
+      : kendP === 'motor' ? ('motor ' + S.motor.nama + ' (dus baju di jok belakang)') : 'angkutan pindahan';
+
+    if (pilKend === 'pesawat' || pilKend === 'kapal') {
+      var perOrg = pilKend === 'pesawat' ? Math.round(Math.max(450000, kmPindah * 1550)) : Math.round(Math.max(150000, kmPindah * 480));
+      var totTiket = (1 + jmlIkut) * perOrg;
+      var lblModa = pilKend === 'pesawat' ? 'Pesawat Terbang' : 'Kapal Laut';
+      var byrT = UANG.bayarPilihan(S, totTiket, 'Tiket ' + lblModa + ' (' + (1 + jmlIkut) + ' org)', S._metodeBayar || 'bank', { rp: true });
+      if (byrT !== true && !S._metodeBayar) byrT = UANG.bayarPilihan(S, totTiket, 'Tiket ' + lblModa + ' (' + (1 + jmlIkut) + ' org)', 'dompet', { rp: true });
+      if (byrT !== true) {
+        toast((pilKend === 'pesawat' ? '✈️ Tiket Pesawat' : '🚢 Tiket Kapal Laut') + ' (' + (1 + jmlIkut) + ' org) ke ' + tBaru.kabNama + ' sebesar ' + rupiah(totTiket) + '. Saldo belum cukup!', 3400);
+        return;
+      }
+    } else if (bedaPulauP) {
+      var biayaRoRo = ((bawaMobilP ? (kmPindah > 700 ? 1350000 : 850000) : bawaMotorP ? (kmPindah > 700 ? 350000 : 225000) : 450000) + (bawaMobilP && bawaMotorP ? 150000 : 0))
+        + jmlIkut * Math.round(Math.max(50000, Math.min(450000, kmPindah * 220)));
+      var byrR = UANG.bayarPilihan(S, biayaRoRo, 'Feri Ro-Ro Pindahan (' + pulauAsal + ' → ' + pulauBaru + ')', S._metodeBayar || 'bank', { rp: true });
+      if (byrR !== true && !S._metodeBayar) byrR = UANG.bayarPilihan(S, biayaRoRo, 'Feri Ro-Ro Pindahan (' + pulauAsal + ' → ' + pulauBaru + ')', 'dompet', { rp: true });
+      if (byrR !== true) {
+        toast('⛴️ Biaya Feri Ro-Ro ke ' + tBaru.kabNama + ' sebesar ' + rupiah(biayaRoRo) + '. Saldo belum cukup!', 3400);
+        return;
+      }
+      ketP = (bawaMobilP || bawaMotorP)
+        ? ('perjalanan darat & Kapal Feri Ro-Ro membawa ' + (bawaMobilP && bawaMotorP ? ('mobil ' + S.mobil.nama + ' & motor ' + S.motor.nama) : bawaMobilP ? ('mobil ' + S.mobil.nama) : ('motor ' + S.motor.nama)))
+        : ketP;
+    }
+
+    if (bawaMobilP && S.mobil) {
+      var kmlMb = Math.max(1, S.mobil.kml || 12), tgkMb = Math.max(1, S.mobil.tangki || 45);
+      bbmDipakaiP = Math.min(S.mobil.isi * 0.92, Math.max(0.01, (kmPindah / kmlMb) / tgkMb));
+      S.mobil.km = (S.mobil.km || 0) + kmPindah;
+      bbmTargetP = 'mobil';
+    } else if (bawaMotorP && S.motor) {
+      var evP = S.motor.bbm === 'listrik';
+      if (evP) {
+        bbmDipakaiP = Math.min(S.motor.baterai * 0.92, Math.max(2, kmPindah));
+        bbmTargetP = 'motorEv';
+      } else {
+        var kmlMt = Math.max(1, S.motor.kml || 45);
+        bbmDipakaiP = Math.min(S.motor.isi * 0.92, Math.max(0.15, kmPindah / kmlMt));
+        bbmTargetP = 'motor';
+      }
+      S.motor.km = (S.motor.km || 0) + kmPindah;
+    }
+
+    var pasanganIkut = null;
+    if (Array.isArray(bawaIds) && bawaIds.length > 0) {
+      var klIk = (S.keluarga || []).filter(function (k) { return k && bawaIds.indexOf(k.id) >= 0; })[0];
+      if (klIk) pasanganIkut = { nama: klIk.nama, gender: klIk.gender, tampilan: klIk.tampilan };
+    }
+    var multLayarP = menitP > 240 ? Math.min(120, Math.max(3, Math.ceil(menitP / 35))) : 3;
+    app._pindahDraft = null;
+    tutupLembar();
+    S.transit = {
+      ke: 'kos', pindahWilayah: true, bawaMobil: bawaMobilP, bawaMotor: bawaMotorP,
+      bawaKeluargaIds: Array.isArray(bawaIds) ? bawaIds.slice() : [],
+      bawaDus: !bedaPulauP || !!(bawaMobilP || bawaMotorP),
+      asalTitik: tAsal, tujuanTitik: tBaru, tujuanNama: tBaru.kecNama + ', ' + tBaru.kabNama,
+      judulA: tAsal ? tAsal.kabNama : RUTE.nama(S.kota), judulB: tBaru.kabNama,
+      medan: (kendP === 'pesawat' || kendP === 'kapal') ? { kode: 'mulus', nama: (kendP === 'kapal' ? 'Laut (Kapal Laut)' : 'Udara (Pesawat)'), aus: 0 } : ((window.KK_WILAYAH && window.KK_WILAYAH.medanJalan) ? window.KK_WILAYAH.medanJalan(tAsal, tBaru) : null),
+      total: menitP, sisa: menitP, km: kmPindah,
+      ket: ketP, kabar: [], kend: kendP, bbmTarget: bbmTargetP, bbmSisa: bbmDipakaiP,
+      penumpangPasangan: pasanganIkut,
+      mult: 3, multLayar: multLayarP
+    };
+    if (SUARA) SUARA.bunyi(kendP === 'pesawat' || kendP === 'kapal' ? 'notif' : 'motor');
+    simpan(); perbaruiAksi(); perbaruiHUD(true);
+    toast((kendP === 'kapal' ? '🚢 Berangkat naik Kapal Laut' : kendP === 'pesawat' ? '✈️ Berangkat naik Pesawat' : '🚚 Memulai perjalanan pindah') + ' ke Kec. ' + tBaru.kecNama + ', ' + tBaru.kabNama + ' (' + kmPindah.toLocaleString('id-ID') + ' km · ' + (jmlIkut === 0 ? 'Sendiri' : 'Kamu + ' + jmlIkut + ' keluarga') + ')!', 3400);
+  }
   function pindah(ke, paksaHome) {
     if (S.hbRun) return toast('Sedang berdua, tunggu sebentar.', 1600);
     if (sedangAnimasi()) return toast('Sedang dalam aktivitas/perjalanan, tunggu sampai selesai.', 1800);
@@ -10070,7 +10212,13 @@
     }
     if (T.pindahWilayah && T.tujuanTitik) {
       var tt = T.tujuanTitik;
-      var rpDom = (HIDUP && HIDUP.pindahDomisili) ? HIDUP.pindahDomisili(S, tt.kabId, tt.kecId, { bawaMobil: T.bawaMobil, bawaMotor: T.bawaMotor }) : null;
+      var rpDom = (HIDUP && HIDUP.pindahDomisili) ? HIDUP.pindahDomisili(S, tt.kabId, tt.kecId, {
+        bawaMobil: T.bawaMobil, bawaMotor: T.bawaMotor,
+        bawaKeluargaIds: T.bawaKeluargaIds,
+        asalKabId: T.asalTitik && T.asalTitik.kabId,
+        asalKecId: T.asalTitik && T.asalTitik.kecId,
+        asalKabNama: T.asalTitik && T.asalTitik.kabNama
+      }) : null;
       if (!rpDom || !rpDom.ok) {
         S.kota = tt.kabId; S.rumah.wilayah = tt;
         if (S.ojek) { S.ojek.lokasi = tt; S.ojek.pos = { x: 0, y: 0 }; }
@@ -15538,7 +15686,7 @@
       else if (S.aktAnim) mult2x = AKT_1X[S.aktAnim.jenis] ? 1 : 2;
       else if (trv && S.travel.status !== 'tunggu') mult2x = (trvKapal && S.hiburan) ? 4 : 3;
       else if (narikJalan) mult2x = CEPAT_NARIK; /* P515: narik order (ojol) 2× */
-      else if (S.transit || angFase || kapalLayari) mult2x = 3;
+      else if (S.transit || angFase || kapalLayari) mult2x = (S.transit && S.transit.multLayar) ? S.transit.multLayar : 3;
       else if (S.hiburan && !sedangBermotor) mult2x = 2;
       dMenit = dt / 1000 * MENIT_PER_DETIK * S.kec * multTetap * mult2x; void multTr; void trvTunggu;
       if (!isFinite(dMenit) || isNaN(dMenit)) dMenit = 0;
