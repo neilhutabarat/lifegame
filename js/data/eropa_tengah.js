@@ -12,45 +12,7 @@
     };
   }
 
-  /* === 1. HUNGARIA (HU) === */
-  var HU_DATA = {
-    hu_budapest: bangun('Hungaria (Budapest–Szeged–Győr)', 'Budapest, Szeged, Debrecen & Győr', [
-      ['hu_bud_kota', 'Budapest (Buda–Pest), Győr & Debrecen', 47.4979, 19.0402, 'kota', 'Buda Castle|Parliament Pest|Hősök Tere|Győr|Debrecen|Szeged|Röszke Border (↔ Horgoš Serbia)|Nagylak (↔ Rumania)']
-    ])
-  };
-  var A_HU = ['hu_hungaria', 'Hungaria', HU_DATA, null, { hu_bud_kota: ['Gül Baba Tomb Budapest'] }, { luarNegeri: true, negara: 'hu', penduduk: { hu_budapest: 9600000 } }];
-
-  /* === 2. AUSTRIA (AT) === */
-  var AT_DATA = {
-    at_wina: bangun('Austria (Vienna–Graz–Salzburg–Innsbruck)', 'Vienna, Graz, Linz, Salzburg & Innsbruck', [
-      ['at_vie_kota', 'Vienna (Wina), Graz & Linz', 48.2082, 16.3738, 'kota', 'Stephansplatz Vienna|Schönbrunn|Prater|Graz|Spielfeld (↔ Slovenia)|Linz|Salzburg'],
-      ['at_vie_innsbruck', 'Salzburg, Innsbruck & Brenner Pass (↔ Italia)', 47.2692, 11.4041, 'gunung', 'Salzburg Old Town|Hallstatt|Innsbruck Golden Roof|Brenner Pass (↔ Bolzano Italia)|Feldkirch (↔ Liechtenstein)']
-    ])
-  };
-  var A_AT = ['at_austria', 'Austria', AT_DATA, null, { at_vie_kota: ['Islamic Centre Vienna (Floridsdorf)'] }, { luarNegeri: true, negara: 'at', penduduk: { at_wina: 9100000 } }];
-
-  /* === 3. CEKO (CZ) & SLOVAKIA (SK) === */
-  var CZ_DATA = {
-    cz_praha: bangun('Republik Ceko (Praha–Brno–Plzeň)', 'Praha, Brno, Ostrava & Plzeň', [
-      ['cz_prg_kota', 'Praha Old Town, Brno, Plzeň & Ostrava', 50.0755, 14.4378, 'kota', 'Charles Bridge Praha|Old Town Square|Prague Castle|Brno|Plzeň|Karlovy Vary|Ostrava']
-    ])
-  };
-  var A_CZ = ['cz_ceko', 'Ceko', CZ_DATA, null, { cz_prg_kota: ['Islamic Center Prague'] }, { luarNegeri: true, negara: 'cz', penduduk: { cz_praha: 10850000 } }];
-
-  var SK_DATA = {
-    sk_bratislava: bangun('Slovakia (Bratislava–Košice–Tatras)', 'Bratislava, Žilina & Košice', [
-      ['sk_bts_kota', 'Bratislava, Žilina, Poprad & Košice', 48.1486, 17.1077, 'gunung', 'Bratislava Castle|Devín|Trnava|Žilina|High Tatras (Poprad)|Košice']
-    ])
-  };
-  var A_SK = ['sk_slovakia', 'Slovakia', SK_DATA, null, { sk_bts_kota: ['Cordoba Islamic Center Bratislava'] }, { luarNegeri: true, negara: 'sk', penduduk: { sk_bratislava: 5420000 } }];
-
-  /* === 4. POLANDIA (PL) === */
-  var PL_DATA = {
-    pl_warsawa: bangun('Polandia (Warsawa–Kraków–Gdańsk)', 'Warsawa, Kraków, Wrocław, Poznań & Gdańsk', [
-      ['pl_waw_kota', 'Warsawa, Kraków, Wrocław & Gdańsk Baltik', 52.2297, 21.0122, 'kota', 'Old Town Warsaw|Palace of Culture|Kraków Wawel|Wieliczka|Wrocław|Poznań|Gdańsk Baltic Port|Łódź']
-    ])
-  };
-  var A_PL = ['pl_polandia', 'Polandia', PL_DATA, null, { pl_waw_kota: ['Warsaw Mosque (Wilanów)', 'Gdańsk Mosque'] }, { luarNegeri: true, negara: 'pl', penduduk: { pl_warsawa: 36750000 } }];
+  /* (hu, at, cz, sk, pl dipisah ke file negara masing-masing) */
 
   /* === 5. JERMAN (DE) === */
   var DE_P = 'Jerman (Autobahn · Berlin–Hamburg–Frankfurt–Munich)';
@@ -115,7 +77,7 @@
   };
   var A_MT = ['mt_malta', 'Malta', MT_DATA, null, { mt_mla_kota: ['Mariam Al-Batool Mosque Paola'] }, { luarNegeri: true, negara: 'mt', penduduk: { mt_valletta: 540000 } }];
 
-  [A_HU, A_AT, A_CZ, A_SK, A_PL, A_DE, A_CH, A_LI, A_IT, A_VA, A_SM, A_MT].forEach(function (a) {
+  [A_DE, A_CH, A_LI, A_IT, A_VA, A_SM, A_MT].forEach(function (a) {
     if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, a);
     else { g._KK_PENDING_PROV = g._KK_PENDING_PROV || []; g._KK_PENDING_PROV.push(a); }
   });
