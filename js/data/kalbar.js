@@ -809,7 +809,7 @@
     cn: 1, hk: 1, mo: 1, tw: 1, kr: 1, jp: 1, kp: 1, mn: 1,
     kz: 1, kg: 1, uz: 1, tm: 1, tj: 1, af: 1, np: 1, bt: 1, lk: 1, mv: 1,
     sy: 1, lb: 1, ps: 1, az: 1, ge: 1, am: 1, cx: 1, cc: 1,
-    tr: 1, cy: 1, gr: 1
+    tr: 1, cy: 1, gr: 1, bg: 1, ro: 1
   };
   function negaraLengkap(neg) { return !neg || !!NEGARA_LENGKAP_SET[neg]; }
   function daftarProvinsiList(termasukLN) {

@@ -12,25 +12,7 @@
     };
   }
 
-  /* (tr, cy, gr dipisah ke turki.js, siprus.js, yunani.js) */
-
-  /* === 4. BULGARIA (BG) === */
-  var BG_DATA = {
-    bg_sofia: bangun('Bulgaria (Sofia–Plovdiv–Varna)', 'Sofia, Plovdiv, Burgas, Varna & Ruse', [
-      ['bg_sof_kota', 'Sofia, Plovdiv & Kapitan Andreevo (↔ Turki)', 42.6977, 23.3219, 'kota', 'Vitosha Blvd Sofia|Alexander Nevsky|Plovdiv Old Town|Kapitan Andreevo (↔ Kapıkule Turki)|Kalotina (↔ Serbia)|Kulata (↔ Yunani)'],
-      ['bg_sof_varna', 'Varna, Burgas, Veliko Tarnovo & Ruse (Danube ↔ Rumania)', 43.2141, 27.9147, 'pesisir', 'Varna Sea Garden|Sunny Beach Burgas|Veliko Tarnovo|Ruse Danube Bridge (↔ Giurgiu Rumania)']
-    ])
-  };
-  var A_BG = ['bg_bulgaria', 'Bulgaria', BG_DATA, null, { bg_sof_kota: ['Banya Bashi Mosque Sofia'] }, { luarNegeri: true, negara: 'bg', penduduk: { bg_sofia: 6450000 } }];
-
-  /* === 5. RUMANIA (RO) === */
-  var RO_DATA = {
-    ro_bukares: bangun('Rumania (Bukares–Transylvania–Constanța)', 'Bucharest, Constanța, Brașov, Cluj-Napoca & Timișoara', [
-      ['ro_buh_kota', 'Bucharest, Constanța & Giurgiu (↔ Bulgaria)', 44.4268, 26.1025, 'kota', 'Old Town Lipscani Bucharest|Palace of Parliament|Constanța Black Sea Port|Giurgiu Bridge (↔ Ruse Bulgaria)|Ploiești'],
-      ['ro_buh_transylvania', 'Brașov, Sibiu, Cluj-Napoca & Timișoara (↔ Hungaria)', 45.6580, 25.6012, 'gunung', 'Brașov Old Town|Bran Castle|Sibiu|Cluj-Napoca|Timișoara|Nădlac Border (↔ Szeged Hungaria)']
-    ])
-  };
-  var A_RO = ['ro_rumania', 'Rumania', RO_DATA, null, { ro_buh_kota: ['Carol I Mosque Constanța'] }, { luarNegeri: true, negara: 'ro', penduduk: { ro_bukares: 19050000 } }];
+  /* (tr, cy, gr, bg, ro dipisah ke file negara masing-masing) */
 
   /* === 6. SERBIA (RS) === */
   var RS_DATA = {
@@ -83,7 +65,7 @@
   };
   var A_SI = ['si_slovenia', 'Slovenia', SI_DATA, null, { si_lju_kota: ['Ljubljana Muslim Cultural Center'] }, { luarNegeri: true, negara: 'si', penduduk: { si_ljubljana: 2120000 } }];
 
-  [A_BG, A_RO, A_RS, A_MK, A_AL, A_ME, A_BA, A_HR, A_SI].forEach(function (a) {
+  [A_RS, A_MK, A_AL, A_ME, A_BA, A_HR, A_SI].forEach(function (a) {
     if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, a);
     else { g._KK_PENDING_PROV = g._KK_PENDING_PROV || []; g._KK_PENDING_PROV.push(a); }
   });
