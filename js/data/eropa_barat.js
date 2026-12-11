@@ -12,20 +12,7 @@
     };
   }
 
-  /* === 1. BENELUX (BELANDA, BELGIA, LUKSEMBURG) === */
-  var NL_DATA = {
-    nl_amsterdam: bangun('Belanda (Randstad–Rotterdam–Eindhoven)', 'Amsterdam, Rotterdam, Den Haag, Utrecht & Venlo', [
-      ['nl_ams_kota', 'Amsterdam, Schiphol, Utrecht & Rotterdam Port', 52.3676, 4.9041, 'kota', 'Dam Square Amsterdam|Sloterdijk|Schiphol|Rotterdam Europoort (Feri ↔ Hull UK)|Den Haag (The Hague)|Utrecht|Eindhoven|Venlo (↔ Jerman)|Maastricht']
-    ])
-  };
-  var A_NL = ['nl_belanda', 'Belanda', NL_DATA, null, { nl_ams_kota: ['Blauwe Moskee Amsterdam', 'Essalam Mosque Rotterdam'] }, { luarNegeri: true, negara: 'nl', penduduk: { nl_amsterdam: 17900000 } }];
-
-  var BE_DATA = {
-    be_brussel: bangun('Belgia (Brussels–Antwerp–Bruges)', 'Brussels, Antwerp, Ghent, Bruges & Liège', [
-      ['be_bru_kota', 'Brussels, Antwerp, Bruges & Liège', 50.8503, 4.3517, 'kota', 'Grand Place Brussels|Atomium|Antwerp Port|Ghent|Bruges|Liège|Namur']
-    ])
-  };
-  var A_BE = ['be_belgia', 'Belgia', BE_DATA, null, { be_bru_kota: ['Great Mosque of Brussels'] }, { luarNegeri: true, negara: 'be', penduduk: { be_brussel: 11750000 } }];
+  /* (nl, be, fr dipisah ke belanda.js, belgia.js, prancis.js) */
 
   var LU_DATA = {
     lu_luksemburg: bangun('Luksemburg', 'Luxembourg City, Esch & Vianden', [
@@ -34,17 +21,7 @@
   };
   var A_LU = ['lu_luksemburg', 'Luksemburg', LU_DATA, null, { lu_lux_kota: ['Centre Culturel Islamique Luxembourg'] }, { luarNegeri: true, negara: 'lu', penduduk: { lu_luksemburg: 660000 } }];
 
-  /* === 2. PRANCIS (FR), MONAKO (MC), ANDORRA (AD) === */
-  var FR_P = 'Prancis (Paris–Calais–Lyon–Marseille)';
-  var FR_DATA = {
-    fr_paris: bangun(FR_P, 'Prancis Utara & Tengah (Paris–Calais–Strasbourg–Lyon)', [
-      ['fr_par_kota', 'Paris, Versailles, Lille & Calais (Eurotunnel ↔ Inggris)', 48.8566, 2.3522, 'kota', 'Champs-Élysées Paris|Eiffel Tower|La Défense|Versailles|Lille|Calais Port / Eurotunnel (↔ Dover UK)|Strasbourg (↔ Jerman)|Lyon']
-    ]),
-    fr_marseille: bangun(FR_P, 'Prancis Selatan & Pesisir (Marseille–Nice–Bordeaux–Toulouse)', [
-      ['fr_mrs_kota', 'Marseille, Nice, Toulouse, Bordeaux & Korsika', 43.2965, 5.3698, 'pesisir', 'Vieux-Port Marseille|Nice Promenade des Anglais|Cannes|Toulouse|Bordeaux|Montpellier|Perpignan (↔ Spanyol)|Ajaccio Corsica']
-    ])
-  };
-  var A_FR = ['fr_prancis', 'Prancis', FR_DATA, null, { fr_par_kota: ['Grande Mosquée de Paris'], fr_mrs_kota: ['Mosquée de Marseille'] }, { luarNegeri: true, negara: 'fr', penduduk: { fr_paris: 42500000, fr_marseille: 25600000 } }];
+  /* === 2. MONAKO (MC), ANDORRA (AD) === */
 
   var MC_DATA = {
     mc_monako: bangun('Kepangeranan Monako', 'Monte Carlo, La Condamine & Fontvieille', [
@@ -98,7 +75,7 @@
   };
   var A_IE = ['ie_irlandia', 'Irlandia', IE_DATA, null, { ie_dub_kota: ['Islamic Cultural Centre of Ireland Dublin'] }, { luarNegeri: true, negara: 'ie', penduduk: { ie_dublin: 5280000 } }];
 
-  [A_NL, A_BE, A_LU, A_FR, A_MC, A_AD, A_ES, A_PT, A_GB, A_IE].forEach(function (a) {
+  [A_LU, A_MC, A_AD, A_ES, A_PT, A_GB, A_IE].forEach(function (a) {
     if (g.KK_WILAYAH && g.KK_WILAYAH.daftarProvinsi) g.KK_WILAYAH.daftarProvinsi.apply(null, a);
     else { g._KK_PENDING_PROV = g._KK_PENDING_PROV || []; g._KK_PENDING_PROV.push(a); }
   });
