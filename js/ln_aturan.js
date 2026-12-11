@@ -635,8 +635,30 @@
     return '🏠 Rumahmu ada di Indonesia. Untuk pulang pakai Layanan Warga → Imigrasi → pos lintas batas (atau pindahkan domisili lewat Info Lokasi).';
   }
 
+  function sinkronNegaraLokasi(S, kabId) {
+    if (!S || !kabId) return 'id';
+    var negBaru = negaraKab(kabId) || 'id';
+    var ln = siapkan(S);
+    if (negBaru === 'sg') {
+      ln.neg = 'id'; ln.batas = -1; setAksesLn('id');
+      S.sg = S.sg || {}; S.sg.diSG = true; S.sg.masuk = S.hari || 1; S.sg.batas = (S.hari || 1) + 30;
+      g.KK_SG_AKSES = true;
+    } else if (negBaru !== 'id') {
+      if (S.sg) S.sg.diSG = false;
+      g.KK_SG_AKSES = false;
+      var N = NEGARA[negBaru];
+      ln.neg = negBaru; ln.masuk = S.hari || 1; ln.batas = (S.hari || 1) + ((N && N.hari) || 30);
+      setAksesLn(negBaru);
+    } else {
+      if (S.sg) S.sg.diSG = false;
+      g.KK_SG_AKSES = false;
+      ln.neg = 'id'; ln.batas = -1; setAksesLn('id');
+    }
+    return negBaru;
+  }
+
   g.KK_LN = {
-    NEGARA: NEGARA, NAMA_NEGARA_ID: NAMA_NEGARA_ID, POS: POS, BAN_HARI: BAN_HARI, siapkan: siapkan, setAksesLn: setAksesLn,
+    NEGARA: NEGARA, NAMA_NEGARA_ID: NAMA_NEGARA_ID, POS: POS, BAN_HARI: BAN_HARI, siapkan: siapkan, setAksesLn: setAksesLn, sinkronNegaraLokasi: sinkronNegaraLokasi,
     negaraKab: negaraKab, negaraAktif: negaraAktif, diLN: diLN, mataAktif: mataAktif, punyaPaspor: punyaPaspor,
     infoMataUang: infoMataUang, kursMata: kursMata, dariRupiah: dariRupiah, formatNominalLokal: formatNominalLokal, formatDariRp: formatDariRp,
     zonaWaktu: zonaWaktu, labelZonaWaktu: labelZonaWaktu, indeksHargaNegara: indeksHargaNegara,

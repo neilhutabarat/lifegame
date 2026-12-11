@@ -9038,13 +9038,15 @@
         if (tAsal && tAsal.kabId === tBaru.kabId && tAsal.kecId === tBaru.kecId) { toast('Kamu sudah tinggal di Kec. ' + tBaru.kecNama + ', ' + tBaru.kabNama + '.', 2200); return; }
         var kmPindah = (tAsal && tAsal.lat != null && tBaru.lat != null) ? Math.max(6, Math.round(window.KK_WILAYAH.jarakKm(tAsal, tBaru) * 10) / 10) : 18;
         function deteksiPulauP(kabIdP) {
+          var negP = (window.KK_LN && window.KK_LN.negaraKab) ? window.KK_LN.negaraKab(kabIdP) : 'id';
+          if (negP && negP !== 'id') return labelNegaraPeta(negP);
           if (RUTE && RUTE.kota && RUTE.kota[kabIdP] && RUTE.kota[kabIdP].pulau) return RUTE.kota[kabIdP].pulau;
           var wInfP = window.KK_WILAYAH && window.KK_WILAYAH.kabInfo ? window.KK_WILAYAH.kabInfo(kabIdP) : null;
           var prP = (wInfP && wInfP.prov) || '';
           if (/Jawa|Jakarta|Banten|Yogyakarta/i.test(prP)) return 'Jawa';
           if (/Kalimantan/i.test(prP)) return 'Kalimantan';
           if (/Sumat|Aceh|Riau|Jambi|Bengkulu|Lampung|Bangka/i.test(prP)) return 'Sumatra';
-          return 'Kalimantan';
+          return 'Indonesia';
         }
         var pulauAsal = deteksiPulauP(tAsal ? tAsal.kabId : S.kota);
         var pulauBaru = deteksiPulauP(tBaru.kabId);
@@ -10139,7 +10141,10 @@
       }
       S.diri.posisi = 'kedai';
       if (T.tujuanTitik && S.ojek) S.ojek.lokasi = T.tujuanTitik;
-      if (T.tujuanTitik && T.tujuanTitik.kabId) setKotaKend(T.kend, T.tujuanTitik.kabId);
+      if (T.tujuanTitik && T.tujuanTitik.kabId) {
+        setKotaKend(T.kend, T.tujuanTitik.kabId);
+        if (window.KK_LN && window.KK_LN.sinkronNegaraLokasi) window.KK_LN.sinkronNegaraLokasi(S, T.tujuanTitik.kabId);
+      }
       simpan(); perbaruiAksi(); perbaruiHUD(true);
       if (T.petaAksi === 'makan') { toast('🍲 Tiba di Sentra Kuliner & Warung! Pilih menu makananmu.', 2400); return bukaHP('makan'); }
       if (T.petaAksi === 'spbu') { toast('⛽ Tiba di SPBU Pertamina! Pilih jenis & liter BBM.', 2400); return popupBensin(); }

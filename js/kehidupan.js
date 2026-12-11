@@ -941,6 +941,7 @@
     (S.teman || []).forEach(function (t) {
       if (t && t.livingTogether) { t.kabId = kabId; t.kecId = kc.id; }
     });
+    if (g.KK_LN && g.KK_LN.sinkronNegaraLokasi) g.KK_LN.sinkronNegaraLokasi(S, kabId);
     return { ok: true, teks: '🚚 Berhasil pindah domisili ke ' + titik.desa + ', Kec. ' + titik.kecNama + ' (' + titik.kabNama + ') · Suasana lingkungan: ' + tierWilayah(S).toUpperCase() + '!' };
   }
 

@@ -325,15 +325,16 @@
     var LN = g.KK_LN, diLn = !!(LN && LN.diLN(S));
     if (LN) {
       var tujNeg = LN.negaraKab(tj.titik && tj.titik.kabId), curNeg = diLn ? S.ln.neg : 'id';
-      if (diLn && tj.aksi === 'pulang') { var rjL = LN.rumahJauh(S); if (rjL) return rjL; }
+      var negTujLengkap = !!(g.KK_WILAYAH && g.KK_WILAYAH.negaraLengkap && g.KK_WILAYAH.negaraLengkap(tujNeg));
+      if (diLn && tj.aksi === 'pulang' && !negTujLengkap) { var rjL = LN.rumahJauh(S); if (rjL) return rjL; }
       if (cara === 'bus') {
-        if (!diLn) return 'Bus lokal hanya untuk perjalanan di dalam Malaysia/Brunei.';
-        if (tujNeg !== curNeg) return 'Bus tidak melewati batas negara. Lewati pos lintas batas lewat Layanan Warga → Imigrasi.';
-      } else if (diLn && (cara === 'motor' || cara === 'mobil' || cara === 'teman')) {
+        if (!diLn) return 'Bus lokal hanya untuk perjalanan di dalam luar negeri.';
+        if (tujNeg !== curNeg) return 'Bus tidak melewati batas negara. Pakai kendaraan atau Pindah/Pergi langsung ke negara tujuan.';
+      } else if (diLn && !negTujLengkap && (cara === 'motor' || cara === 'mobil' || cara === 'teman')) {
         return 'Kendaraan dan temanmu ada di Indonesia (kendaraan RI butuh izin khusus ke luar negeri). Di ' + LN.NEGARA[curNeg].nama + ' pakai Jalan Kaki atau Bus.';
-      } else if (tujNeg !== 'id' && tujNeg !== 'sg' && tujNeg !== curNeg) {
+      } else if (tujNeg !== 'id' && tujNeg !== 'sg' && tujNeg !== curNeg && !negTujLengkap) {
         return 'Tujuan ada di ' + LN.NEGARA[tujNeg].nama + '. Lewati pos lintas batas dulu (Layanan Warga → Imigrasi).';
-      } else if (diLn && tujNeg !== curNeg) {
+      } else if (diLn && tujNeg !== curNeg && !negTujLengkap) {
         return 'Tujuan ada di negara lain. Lewati pos lintas batas dulu (Layanan Warga → Imigrasi).';
       }
     }
