@@ -9,6 +9,12 @@
   var VVIP_HARGA = 50000000; /* mode VVIP berbayar untuk membuka gembok Kecepatan Level 5 (Top Speed) */
   var KAS_MIN = 5000000; /* batas minimum Kas Travel: auto top-up dari bank jika di bawah Rp5.000.000 */
   var JAM_RAMAI = [0.2, 0.1, 0.1, 0.2, 0.8, 1.4, 1.6, 1.4, 1.1, 1, 1, 1.1, 1.2, 1.2, 1.3, 1.5, 1.7, 1.5, 1.1, 0.8, 0.5, 0.4, 0.3, 0.2];
+  /* P600: Daftar calon Supir Pengganti NPC per trip (upah dasar IDR, diformat ke mata uang lokal saat tampil/bayar) */
+  var SUPIR_PENGGANTI_NPC = [
+    { id: 'npc_reg', nama: 'Supir Cadangan Reguler', upah: 180000, ket: 'Siap gantian nyetir jalur panjang saat kamu lelah' },
+    { id: 'npc_snr', nama: 'Supir Cadangan Senior', upah: 240000, ket: 'Berpengalaman lintas provinsi & rute malam' },
+    { id: 'npc_pro', nama: 'Supir Cadangan Pro', upah: 320000, ket: 'SIM B1 Umum · mahir rute jauh & lintas negara' }
+  ];
 
   function rp(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
   function waktu(S) { return S.hari * 1440 + S.menit; }
@@ -26,6 +32,8 @@
       }
     } catch (eP540) { /* abaikan */ }
     if (!S.travel.supir) S.travel.supir = [];
+    if (!Array.isArray(S.travel.pendampingIds)) S.travel.pendampingIds = [];
+    if (typeof S.travel.supirGanti === 'undefined') S.travel.supirGanti = null;
     if (typeof S.travel.kas !== 'number' || isNaN(S.travel.kas)) S.travel.kas = 0;
     S.travel.autoTopupKas = false; /* P261 (Poin 12): Auto top-up Kas Travel dihapus permanen — isi manual saja */
     if (!Array.isArray(S.travel.kasMutasi)) S.travel.kasMutasi = [];
@@ -436,10 +444,198 @@
     }
     return kabar;
   }
-  function kursi(S, unit) {
+  function kursiDasar(S, unit) {
     var m = unit || (S && S.mobil);
     if (!m || !g.KK_MOBIL || m.bentuk === 'pikap') return 0;
-    return Math.max(0, g.KK_MOBIL.kapasitasPenumpang(S, m) - 1); /* satu kursi untuk sopir */
+    return Math.max(0, g.KK_MOBIL.kapasitasPenumpang(S, m) - 1); /* satu kursi untuk sopir utama */
+  }
+  function daftarKeluargaIkut(S) {
+    var T = siapkan(S), asal = T.di || S.kota, DIRI = g.KK_DIRI;
+    if (!S || !Array.isArray(S.keluarga)) return [];
+    var out = [];
+    S.keluarga.forEach(function (k) {
+      if (!k || k.meninggal || k.phLuar) return;
+      var kLok = (DIRI && DIRI.kotaKeluarga) ? DIRI.kotaKeluarga(S, k) : (k.kabId || S.kota);
+      if (kLok !== asal) return;
+      var isPas = !!(DIRI && DIRI.adalahPasangan && DIRI.adalahPasangan(k));
+      var usia = typeof k.usia === 'number' ? k.usia : (isPas ? 24 : (k.peran === 'anak' ? 5 : 22));
+      out.push({
+        id: k.id,
+        nama: k.nama,
+        peran: k.peran || (isPas ? 'istri' : 'keluarga'),
+        usia: usia,
+        adalahPasangan: isPas,
+        bisaNyetir: !isPas && usia >= 18 /* P600: Istri/pasangan tidak menggantikan menyetir */
+      });
+    });
+    return out;
+  }
+  function daftarCalonSupirGanti(S) {
+    var out = [];
+    SUPIR_PENGGANTI_NPC.forEach(function (n) {
+      out.push({ kode: 'npc:' + n.id, tipe: 'npc', id: n.id, nama: n.nama, upah: n.upah, ket: n.ket });
+    });
+    daftarKeluargaIkut(S).forEach(function (k) {
+      if (!k.bisaNyetir) return;
+      out.push({ kode: 'kel:' + k.id, tipe: 'kel', id: k.id, nama: k.nama, peran: k.peran, upah: 0, ket: 'Keluarga (' + k.peran + ', ' + k.usia + ' thn) · gratis & siap gantian kemudi' });
+    });
+    return out;
+  }
+  function pendampingAktif(S) {
+    var T = siapkan(S);
+    if (T.trip && T.status !== 'tunggu') {
+      var listTr = [];
+      (T.trip.pendampingKeluarga || []).forEach(function (k) { listTr.push(k); });
+      if (T.trip.supirGanti && T.trip.supirGanti.tipe === 'npc') listTr.push({ tipe: 'supir_npc', id: T.trip.supirGanti.id, nama: T.trip.supirGanti.nama });
+      return {
+        jumlah: typeof T.trip.pendampingAktifJml === 'number' ? T.trip.pendampingAktifJml : listTr.length,
+        daftar: listTr,
+        supirGanti: T.trip.supirGanti || null,
+        pasangan: T.trip.penumpangPasangan || null
+      };
+    }
+    var kelAda = daftarKeluargaIkut(S);
+    var mapKel = {};
+    kelAda.forEach(function (k) { mapKel[k.id] = k; });
+    var seen = {}, daftar = [], pasObj = null;
+    if (T.bawaIstri) {
+      var pas0 = kelAda.filter(function (k) { return k.adalahPasangan; })[0];
+      if (pas0) {
+        pasObj = pas0;
+        seen[pas0.id] = true;
+        daftar.push({ tipe: 'pasangan', id: pas0.id, nama: pas0.nama, peran: pas0.peran });
+      }
+    }
+    (T.pendampingIds || []).forEach(function (kid) {
+      var k = mapKel[kid];
+      if (!k || seen[k.id]) return;
+      if (k.adalahPasangan) {
+        if (!pasObj) pasObj = k;
+        seen[k.id] = true;
+        daftar.push({ tipe: 'pasangan', id: k.id, nama: k.nama, peran: k.peran });
+        return;
+      }
+      seen[k.id] = true;
+      daftar.push({ tipe: 'keluarga', id: k.id, nama: k.nama, peran: k.peran });
+    });
+    var sgValid = null;
+    if (T.supirGanti) {
+      if (T.supirGanti.tipe === 'npc') {
+        var npc = SUPIR_PENGGANTI_NPC.filter(function (x) { return x.id === T.supirGanti.id; })[0];
+        if (npc) {
+          sgValid = { tipe: 'npc', id: npc.id, nama: npc.nama, upah: npc.upah };
+          daftar.push({ tipe: 'supir_npc', id: npc.id, nama: npc.nama, upah: npc.upah });
+        }
+      } else if (T.supirGanti.tipe === 'kel') {
+        var ks = mapKel[T.supirGanti.id];
+        if (ks && ks.bisaNyetir) {
+          sgValid = { tipe: 'kel', id: ks.id, nama: ks.nama, peran: ks.peran, upah: 0 };
+          if (!seen[ks.id]) {
+            seen[ks.id] = true;
+            daftar.push({ tipe: 'supir_kel', id: ks.id, nama: ks.nama, peran: ks.peran });
+          }
+        }
+      }
+    }
+    return { jumlah: daftar.length, daftar: daftar, supirGanti: sgValid, pasangan: pasObj };
+  }
+  function kursi(S, unit) {
+    if (unit) return kursiDasar(S, unit); /* armada supir karyawan tidak dikurangi pendamping pribadi pemain */
+    var dasar = kursiDasar(S);
+    if (dasar <= 0) return 0;
+    var pa = pendampingAktif(S);
+    return Math.max(0, dasar - (pa ? pa.jumlah : 0));
+  }
+  function sinkronAntriKursi(S) {
+    var T = siapkan(S), maks = kursi(S);
+    if (T.antri && T.antri.length > maks) T.antri.length = maks;
+  }
+  function togglePendamping(S, kelId) {
+    var T = siapkan(S);
+    if (T.status !== 'tunggu') return 'Tidak bisa mengubah pendamping saat perjalanan sedang berlangsung.';
+    var kelAda = daftarKeluargaIkut(S);
+    var target = kelAda.filter(function (k) { return k.id === kelId; })[0];
+    if (!target) return 'Anggota keluarga tidak berada di kota ini.';
+    var pa = pendampingAktif(S), dasar = kursiDasar(S);
+    if (target.adalahPasangan) {
+      if (T.bawaIstri) {
+        T.bawaIstri = false;
+        T.pendampingIds = (T.pendampingIds || []).filter(function (id) { return id !== kelId; });
+        return { ok: true, teks: target.nama + ' tidak ikut perjalanan kali ini.' };
+      }
+      if (pa.jumlah >= dasar) return 'Kursi mobil sudah penuh (' + dasar + ' kursi penumpang). Lepas pendamping lain dulu.';
+      T.bawaIstri = true;
+      sinkronAntriKursi(S);
+      return { ok: true, teks: '💑 ' + target.nama + ' ikut travel (slot PNP tersisa ' + kursi(S) + '/' + dasar + ').' };
+    }
+    var idx = (T.pendampingIds || []).indexOf(kelId);
+    if (idx >= 0) {
+      T.pendampingIds.splice(idx, 1);
+      if (T.supirGanti && T.supirGanti.tipe === 'kel' && T.supirGanti.id === kelId) T.supirGanti = null;
+      return { ok: true, teks: target.nama + ' dilepas dari daftar ikut.' };
+    }
+    var sudahJadiSupir = !!(T.supirGanti && T.supirGanti.tipe === 'kel' && T.supirGanti.id === kelId);
+    if (!sudahJadiSupir && pa.jumlah >= dasar) return 'Kursi mobil sudah penuh (' + dasar + ' kursi penumpang). Lepas pendamping lain dulu.';
+    T.pendampingIds.push(kelId);
+    sinkronAntriKursi(S);
+    return { ok: true, teks: '👨‍👩‍👧 ' + target.nama + ' ikut travel (slot PNP tersisa ' + kursi(S) + '/' + dasar + ').' };
+  }
+  function pilihSupirGanti(S, kode) {
+    var T = siapkan(S);
+    if (T.status !== 'tunggu') return 'Tidak bisa mengganti supir cadangan saat perjalanan sedang berlangsung.';
+    if (!kode || kode === 'none') {
+      T.supirGanti = null;
+      return { ok: true, teks: 'Supir pengganti dilepas.' };
+    }
+    var dasar = kursiDasar(S);
+    var parts = String(kode).split(':'), tipe = parts[0], id = parts.slice(1).join(':');
+    if (tipe === 'npc') {
+      var npc = SUPIR_PENGGANTI_NPC.filter(function (x) { return x.id === id; })[0];
+      if (!npc) return 'Supir pengganti tidak ditemukan.';
+      var lama = T.supirGanti;
+      T.supirGanti = null;
+      var paTanpa = pendampingAktif(S);
+      if (paTanpa.jumlah >= dasar) { T.supirGanti = lama; return 'Kursi mobil sudah penuh (' + dasar + ' kursi penumpang). Kurangi pendamping dulu.'; }
+      T.supirGanti = { tipe: 'npc', id: npc.id, nama: npc.nama, upah: npc.upah };
+      sinkronAntriKursi(S);
+      return { ok: true, teks: '🛞 ' + npc.nama + ' dipilih sebagai supir pengganti (upah ' + fmtUang(S, npc.upah) + ', slot PNP sisa ' + kursi(S) + '/' + dasar + ').' };
+    }
+    if (tipe === 'kel') {
+      var klRaw = (S.keluarga || []).filter(function (k) { return k && k.id === id; })[0];
+      if (!klRaw) return 'Anggota keluarga tidak ditemukan.';
+      if (g.KK_DIRI && g.KK_DIRI.adalahPasangan && g.KK_DIRI.adalahPasangan(klRaw)) {
+        return 'Pasangan/istri tidak menggantikan menyetir. Pilih anggota keluarga dewasa lain atau sewa supir pengganti NPC.';
+      }
+      var kelAda = daftarKeluargaIkut(S);
+      var k = kelAda.filter(function (x) { return x.id === id; })[0];
+      if (!k) return 'Anggota keluarga tersebut tidak sedang di kota ini.';
+      if (!k.bisaNyetir) return k.nama + ' belum cukup umur (minimal 18 tahun) untuk menjadi supir pengganti.';
+      var lamaK = T.supirGanti;
+      T.supirGanti = null;
+      var paTanpaK = pendampingAktif(S);
+      var sudahIkut = paTanpaK.daftar.some(function (x) { return x.id === k.id; });
+      if (!sudahIkut && paTanpaK.jumlah >= dasar) { T.supirGanti = lamaK; return 'Kursi mobil sudah penuh (' + dasar + ' kursi penumpang). Kurangi pendamping dulu.'; }
+      T.supirGanti = { tipe: 'kel', id: k.id, nama: k.nama, peran: k.peran, upah: 0 };
+      sinkronAntriKursi(S);
+      return { ok: true, teks: '🛞 ' + k.nama + ' siap menjadi supir pengganti (slot PNP sisa ' + kursi(S) + '/' + dasar + ').' };
+    }
+    return 'Pilihan supir pengganti tidak valid.';
+  }
+  function gantiSupirJalan(S) {
+    var T = siapkan(S), tr = T.trip, d = S.diri;
+    if (!tr || T.status !== 'jalan') return 'Hanya bisa berganti kemudi saat mobil sedang di jalan.';
+    if (!tr.supirGanti) return 'Kamu tidak membawa supir pengganti pada perjalanan ini.';
+    if (tr.sedangDiganti) {
+      if ((d.stamina || 0) < 20) return 'Stamina kamu masih terlalu rendah (' + Math.round(d.stamina || 0) + '%). Biarkan ' + tr.supirGanti.nama + ' menyetir sebentar lagi.';
+      tr.sedangDiganti = false;
+      tr.menitNyetirTerus = 0;
+      tr.wajibHenti = false;
+      return { ok: true, teks: '🛞 Kamu kembali mengambil alih kemudi dari ' + tr.supirGanti.nama + '.' };
+    }
+    tr.sedangDiganti = true;
+    tr.menitSupirGanti = 0;
+    tr.wajibHenti = false;
+    return { ok: true, teks: '🔄 ' + tr.supirGanti.nama + ' mengambil alih kemudi! Kamu bisa beristirahat sambil mobil tetap melaju.' };
   }
   function gigiObj(n, S) { return R.gigiInfo ? R.gigiInfo(S, 'mobil', Math.max(1, Math.min(5, n))) : R.gigi[Math.max(1, Math.min(5, n)) - 1]; }
   function hujan(S) { return !!(g.KK_DUNIA && g.KK_DUNIA.hujanSekarang(S)); }
@@ -740,7 +936,7 @@
     if (g.KK_EKSPEDISI && g.KK_EKSPEDISI.sedangDiLuar(S)) return 'Pikapmu masih di luar kota (ekspedisi). Pulang dulu.';
     if (!S.mobil) return 'Travel butuh mobil. Beli mobil keluarga atau MPV dulu di aplikasi Kendaraan.';
     if (g.KK_MOBIL && g.KK_MOBIL.disewakan && g.KK_MOBIL.disewakan(S)) return 'Mobil utama sedang disewakan di Sewa Aset. Hentikan sewa dulu atau pilih mobil lain di Garasi.';
-    if (kursi(S) < 2) return 'Mobil ini kurang cocok untuk travel (kursi penumpang kurang dari 2). Pakai hatchback, sedan, MPV, atau SUV.';
+    if (kursiDasar(S) < 2) return 'Mobil ini kurang cocok untuk travel (kursi penumpang kurang dari 2). Pakai hatchback, sedan, MPV, atau SUV.';
     if (S.ojek && S.ojek.online) return 'Berhenti narik ojol dulu.';
     if (!(S.usaha && S.usaha.berhentiSewa) && S.fase === 'buka') return 'Tutup kedai dulu sebelum jalan.';
     if (S.mobil.kredit && S.mobil.kredit.tunggakan > 0) return 'Mobil masih menunggak cicilan. Lunasi tunggakan dulu.';
@@ -859,29 +1055,52 @@
         }
       }
     }
-    var wajib = rc.tol + rc.laut;
-    if (dana(S) < wajib) return 'Dana untuk tol dan penyeberangan kurang. Butuh sekitar ' + fmtUang(S, wajib) + '.';
-    if (S.diri.stamina < 12) return 'Kamu terlalu capek dan ngantuk untuk menyetir jauh. Istirahat dulu.';
+    var paBrk = pendampingAktif(S);
+    var sgBrk = paBrk && paBrk.supirGanti ? paBrk.supirGanti : null;
+    var upahSg = (sgBrk && sgBrk.upah > 0) ? sgBrk.upah : 0;
+    var wajib = rc.tol + rc.laut + upahSg;
+    if (dana(S) < wajib) return 'Dana untuk tol, penyeberangan' + (upahSg ? ', dan upah supir pengganti' : '') + ' kurang. Butuh sekitar ' + fmtUang(S, wajib) + '.';
+    if (S.diri.stamina < 12 && !sgBrk) return 'Kamu terlalu capek dan ngantuk untuk menyetir jauh. Istirahat dulu atau bawa Supir Pengganti.';
     var m = S.mobil, kabarAuto = [];
     /* P244: tidak ada auto isi BBM/cas otomatis sebelum berangkat Travel */
     if (m.isi * m.tangki < 2) return m.bbm === 'listrik' ? 'Baterai mobil listrik hampir habis! Cas dulu di SPKLU sebelum berangkat.' : 'Bensin hampir habis! Isi BBM dulu di SPBU sebelum berangkat.';
+    sinkronAntriKursi(S);
     var pnp = T.antri.length;
-    S.hiburan = null;
-    var pasTrv = null;
-    if (T.bawaIstri && g.KK_DIRI && g.KK_DIRI.daftarPasangan) {
-      var listPasT = g.KK_DIRI.daftarPasangan(S).filter(function (p) {
-        if (!p || p.phLuar) return false;
-        var kP = g.KK_DIRI.kotaKeluarga ? g.KK_DIRI.kotaKeluarga(S, p) : (p.kabId || S.kota);
-        return kP === T.di;
-      });
-      if (listPasT.length) pasTrv = { id: listPasT[0].id, nama: listPasT[0].nama, gender: listPasT[0].gender, tampilan: listPasT[0].tampilan };
+    if (upahSg > 0) {
+      bayar(S, upahSg, 'Upah Supir Pengganti ' + sgBrk.nama);
+      kabarAuto.push('🛞 ' + sgBrk.nama + ' ikut sebagai supir pengganti (upah ' + fmtUang(S, upahSg) + ').');
     }
+    S.hiburan = null;
+    var pasTrv = null, pendKelList = [];
+    if (paBrk && paBrk.daftar) {
+      paBrk.daftar.forEach(function (x) {
+        if (x.tipe === 'supir_npc') return;
+        var kFull = (S.keluarga || []).filter(function (k) { return k && k.id === x.id; })[0];
+        if (!kFull) return;
+        pendKelList.push({ id: kFull.id, nama: kFull.nama, peran: kFull.peran || x.peran || 'keluarga' });
+        if (x.tipe === 'pasangan' && !pasTrv) {
+          pasTrv = { id: kFull.id, nama: kFull.nama, gender: kFull.gender, tampilan: kFull.tampilan };
+        }
+      });
+    }
+    var mulaiDiganti = !!(sgBrk && S.diri.stamina < 18);
+    if (mulaiDiganti) kabarAuto.push('🔄 Karena stamina kamu rendah, ' + sgBrk.nama + ' langsung menyetir sejak awal.');
     T.trip = { lokAwal: (S.ojek && S.ojek.lokasi && S.ojek.lokasi.lat != null) ? { lat: S.ojek.lokasi.lat, lon: S.ojek.lokasi.lon, nama: S.ojek.lokasi.kecNama || '' } : null, dari: T.di, dariNama: (rc.jalur && rc.jalur.extraKmAwal && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kecNama) ? ('Kec. ' + S.ojek.lokasi.kecNama) : '', ke: T.tujuan, tujuanDetail: T.tujuanDetail || null, tujuanNama: rc.nama, simpul: rc.jalur.simpul, ruas: rc.jalur.ruas, km: rc.km, idx: 0, kmRuas: 0, kmSelesai: 0, mulai: waktu(S), menitGerak: 0, menitHenti: 0, sisaKapal: 0,
       penumpangPasangan: pasTrv,
+      pendampingKeluarga: pendKelList,
+      pendampingAktifJml: paBrk ? paBrk.jumlah : 0,
+      supirGanti: sgBrk ? { tipe: sgBrk.tipe, id: sgBrk.id, nama: sgBrk.nama, upah: upahSg } : null,
+      sedangDiganti: mulaiDiganti,
+      menitNyetirTerus: 0,
+      menitSupirGanti: 0,
+      wajibHenti: false,
       gigiMenit: [0, 0, 0, 0, 0, 0, 0], tarifKursi: rc.tarif, tol: 0, kapal: 0, penalti: 0, penaltiTipe: { cepat: 0, santai: 0, biasa: 0 }, kejadian: [], bensin0: m.isi * Math.max(1, m.tangki || 40), bensinTerpakai: 0, peringatan: false, tolAsal: rc.tol };
     T.status = 'jalan';
     var kabar = kabarAuto.concat(masukRuas(S));
-    return { ok: true, kabar: kabar, teks: 'Berangkat ke ' + rc.nama + (pasTrv ? ' bersama ' + pasTrv.nama : '') + (pnp ? ' & ' + pnp + ' penumpang.' : '.') };
+    var ketIkut = [];
+    if (pendKelList.length) ketIkut.push(pendKelList.map(function (k) { return k.nama; }).join(', '));
+    if (sgBrk && sgBrk.tipe === 'npc') ketIkut.push(sgBrk.nama);
+    return { ok: true, kabar: kabar, teks: 'Berangkat ke ' + rc.nama + (ketIkut.length ? ' bersama ' + ketIkut.join(' + ') : '') + (pnp ? ' & ' + pnp + ' penumpang.' : '.') };
   }
   function sinkronBatasNegara(S, simpulId, kabar) {
     var LN = g.KK_LN; if (!LN || !simpulId) return;
@@ -951,7 +1170,9 @@
     var v = res.kmh, ket = res.ket;
     var mc = macet(S);
     if (mc < 1) { v *= mc; if (!ket || res.tikungan) ket = (mc < 0.5 ? 'Macet parah masuk kota' : 'Jalan padat masuk kota') + (res.tikungan ? ' · tikungan' : '.'); }
-    return { kmh: (T.trip && T.trip.mogokBbm) ? 0 : Math.max(6, Math.round(v * 10) / 10), gigi: res.gigi, ket: ket, batasJalan: res.batasJalan, vmax: res.vmax, tikungan: !!res.tikungan };
+    var berhentiLelah = !!(T.trip && T.trip.wajibHenti);
+    if (berhentiLelah) ket = '😴 Wajib menepi berhenti (mengantuk/kelelahan)';
+    return { kmh: (T.trip && (T.trip.mogokBbm || berhentiLelah)) ? 0 : Math.max(6, Math.round(v * 10) / 10), gigi: res.gigi, ket: ket, batasJalan: res.batasJalan, vmax: res.vmax, tikungan: !!res.tikungan };
   }
   function setGigi(S) {
     var T = siapkan(S);
@@ -974,6 +1195,45 @@
       if (m.isi * tangkiL >= 1) { tr.mogokBbm = false; kabar.push('Mesin hidup lagi. Lanjut jalan.'); }
       else { tr.menitHenti += dMenit; return kabar; }
     }
+    var d = S.diri, w = waktu(S);
+    /* P600: Logika wajib berhenti saat kelelahan/mengantuk & gantian supir pengganti */
+    if (tr.wajibHenti) {
+      if (tr.sedangDiganti && tr.supirGanti) {
+        tr.wajibHenti = false;
+      } else if ((d.stamina || 0) >= 30 && (tr.menitNyetirTerus || 0) < 240) {
+        tr.wajibHenti = false;
+        kabar.push('Kondisi sudah lebih segar. Mobil kembali melaju.');
+      } else {
+        tr.menitHenti += dMenit;
+        return kabar;
+      }
+    }
+    if (tr.sedangDiganti && tr.supirGanti) {
+      /* Supir pengganti menyetir: pemain istirahat & stamina pulih di kursi penumpang */
+      d.stamina = Math.min(KK_STAMINA_MAKS(S), (d.stamina || 0) + dMenit * 0.32);
+      tr.menitNyetirTerus = 0;
+      tr.menitSupirGanti = (tr.menitSupirGanti || 0) + dMenit;
+      if (d._melekSejak != null) d._melekSejak = null;
+      if ((d.stamina || 0) >= 88 && tr.menitSupirGanti >= 180) {
+        tr.sedangDiganti = false;
+        tr.menitSupirGanti = 0;
+        kabar.push('🛞 Stamina kamu sudah pulih (' + Math.round(d.stamina) + '%) — giliran kamu mengambil alih kemudi dari ' + tr.supirGanti.nama + '.');
+      }
+    } else {
+      tr.menitNyetirTerus = (tr.menitNyetirTerus || 0) + dMenit;
+      if ((d.stamina || 0) <= 18 || tr.menitNyetirTerus >= 240) {
+        if (tr.supirGanti) {
+          tr.sedangDiganti = true;
+          tr.menitSupirGanti = 0;
+          tr.menitNyetirTerus = 0;
+          kabar.push('🔄 Kamu mulai lelah/mengantuk — ' + tr.supirGanti.nama + ' mengambil alih kemudi! Kamu istirahat sambil perjalanan terus berlanjut.');
+        } else if ((d.stamina || 0) <= 15 || tr.menitNyetirTerus >= 300) {
+          tr.wajibHenti = true;
+          kabar.push('😴 Kamu terlalu mengantuk/kelelahan setelah menyetir lama! Mobil WAJIB menepi berhenti. Tidur menepi, masuk hotel, atau bawa Supir Pengganti untuk perjalanan jauh.');
+          return kabar;
+        }
+      }
+    }
     if (m.isi * tangkiL < liter + 0.2) {
       tr.mogokBbm = true; tr.mogokMulai = waktu(S);
       kabar.push(evM ? '🔋 Baterai mobil habis! Kendaraan berhenti di pinggir jalan. Numpang cas di warung terdekat atau panggil derek.' : '⛽ Bensin habis! Kendaraan berhenti di pinggir jalan. Beli bensin eceran di warung terdekat atau panggil derek.');
@@ -995,11 +1255,10 @@
       var ban = 150000 + Math.floor(Math.random() * 3) * 100000, pb = bayar(S, ban, 'Tambal ban dan bengkel'); tambahKejadian(T, 'Ban bocor, tambal dan bengkel ' + rp(pb) + '.', pb, 45, 0.4);
       kabar.push('Ban bocor di jalan. Tambal dan bengkel ' + rp(pb) + ', telat 45 menit.');
     }
-    var d = S.diri, w = waktu(S);
     if (w >= (T.peringatanLagi || 0) && (d.kenyang < 22 || d.minum < 22)) { T.peringatanLagi = w + 150; kabar.push((d.minum < d.kenyang ? 'Kamu mulai haus.' : 'Kamu mulai lapar.') + ' Berhenti di rumah makan.'); }
-    /* henti otomatis sebelum badan ambruk (sebelum sistem ketiduran bekerja) */
+    /* henti otomatis hanya untuk lapar/haus darurat (kelelahan/ngantuk ditangani oleh P600 wajibHenti / supirGanti) */
     if (w >= (T.jedaAuto || 0)) {
-      var auto = d.kenyang <= 6 || d.minum <= 6 ? 'makan' : d.stamina < 14 ? 'rehat' : null;
+      var auto = (d.kenyang <= 6 || d.minum <= 6) ? 'makan' : null;
       if (auto) {
         var h = ISTI(S, auto); if (!(h && h.ok) && auto === 'makan') h = ISTI(S, 'menepi');
         if (h && h.ok) { T.lompat += h.menit; kabar.push('Kamu berhenti otomatis: ' + h.teks); }
@@ -1106,6 +1365,10 @@
     d.stamina = Math.min(KK_STAMINA_MAKS(S), d.stamina + (x.stamina || 0) + (x.melek || 0));
     if (tr) {
       var t2 = T.trip; t2.menitHenti += x.menit;
+      if ((x.stamina || 0) > 0 || jenis === 'rehat' || jenis === 'menepi' || jenis === 'penginapan') {
+        t2.menitNyetirTerus = 0;
+        if (d.stamina >= 25) t2.wajibHenti = false;
+      }
       if (pnp) {
         if (jenis === 'penginapan') { t2.penalti += 1.5; t2.kejadian.push('Menginap 7 jam di tengah perjalanan.'); }
         else if (jenis === 'rehat') { t2.penaltiTipe.cepat += 1.5; t2.penaltiTipe.biasa += 0.4; }
@@ -1219,13 +1482,26 @@
     }
     if (S.mobil) S.mobil.kotaLokasi = tujuan;
     if (S.armadaMobil && S.armadaMobil[S.mobilAktif || 0]) S.armadaMobil[S.mobilAktif || 0].kotaLokasi = tujuan;
-    if (tr.penumpangPasangan && S.keluarga) {
-      var pasIkT = S.keluarga.filter(function (k) { return k && k.id === tr.penumpangPasangan.id; })[0];
-      if (pasIkT) {
-        pasIkT.kabId = tujuan;
-        pasIkT.perasaan = Math.min(100, (pasIkT.perasaan || 75) + 4);
+    var sudahSinkronKel = {};
+    if (S.keluarga) {
+      var daftarSync = (tr.pendampingKeluarga || []).slice();
+      if (tr.penumpangPasangan && !daftarSync.some(function (x) { return x.id === tr.penumpangPasangan.id; })) {
+        daftarSync.push({ id: tr.penumpangPasangan.id });
       }
+      if (tr.supirGanti && tr.supirGanti.tipe === 'kel' && !daftarSync.some(function (x) { return x.id === tr.supirGanti.id; })) {
+        daftarSync.push({ id: tr.supirGanti.id });
+      }
+      daftarSync.forEach(function (dk) {
+        if (!dk || !dk.id || sudahSinkronKel[dk.id]) return;
+        sudahSinkronKel[dk.id] = true;
+        var kSync = S.keluarga.filter(function (k) { return k && k.id === dk.id; })[0];
+        if (kSync) {
+          kSync.kabId = tujuan;
+          kSync.perasaan = Math.min(100, (kSync.perasaan || 75) + 4);
+        }
+      });
     }
+    if (T.supirGanti && T.supirGanti.tipe === 'npc') T.supirGanti = null; /* kontrak supir NPC selesai per trip */
     kabar.push('Tiba di ' + (tr.tujuanNama || R.nama(tujuan)) + (pnp ? '. Pendapatan ' + (imAsal && imAsal.asing ? g.KK_LN.formatDariRp(S, total + tip, { neg: imAsal.neg }) + ' (masuk Dompet ' + imAsal.mata + ')' : (rp(total + tip) + ' (Tunai ' + rp(bayarTunai || 0) + ', QRIS ' + rp(bayarQris || 0) + ' cair besok)')) + '.' : '.'));
     T.di = tujuan; T._kelilingKota = (tujuan !== S.kota); T.status = 'tunggu'; T.trip = null; T.antri = []; T.tujuan = null; T.tujuanDetail = null; T.jalurPilihan = null; T.jemput = 0; T.berikut = 0;
     return kabar;
@@ -1245,8 +1521,8 @@
   function fase(S) {
     var T = S.travel; if (!T || !T.aktif) return null;
     var di = R.kota[T.di] || R.kota[S.kota] || { tema: 'kota', nama: T.di || S.kota };
-    if (T.status === 'tunggu') return { mode: 'kota', kota: T.di, tema: di.tema, penumpang: T.antri.length, kursi: kursi(S), tujuan: T.tujuan, lokSekarang: lokasiPool(S, T.di) };
-    var tr = T.trip; if (!tr) return { mode: 'kota', kota: T.di, tema: di.tema, penumpang: 0, kursi: kursi(S), lokSekarang: lokasiPool(S, T.di) };
+    if (T.status === 'tunggu') return { mode: 'kota', kota: T.di, tema: di.tema, penumpang: T.antri.length, kursi: kursi(S), kursiDasar: kursiDasar(S), pendampingJml: pendampingAktif(S).jumlah, tujuan: T.tujuan, lokSekarang: lokasiPool(S, T.di) };
+    var tr = T.trip; if (!tr) return { mode: 'kota', kota: T.di, tema: di.tema, penumpang: 0, kursi: kursi(S), kursiDasar: kursiDasar(S), pendampingJml: pendampingAktif(S).jumlah, lokSekarang: lokasiPool(S, T.di) };
     var r = tr.ruas[tr.idx], a = tr.simpul[tr.idx], b = tr.simpul[tr.idx + 1], u = T.status === 'kapal' ? 1 - Math.max(0, tr.sisaKapal) / (((r.jam || 2) + 1) * 60) : Math.min(1, tr.kmRuas / Math.max(0.1, r.km));
     var v = T.status === 'kapal' ? { kmh: 0, gigi: 0 } : kecepatan(S);
     var kdF = R.infoKondisi ? R.infoKondisi(r) : { nama: 'Aspal Mulus' };
@@ -1265,7 +1541,8 @@
       lokKoridor = g.KK_WILAYAH.titikKoridorRuas(a, b, u);
     }
     if (!lokKoridor) lokKoridor = lokasiPool(S, u < 0.5 ? a : b);
-    return { mode: T.status === 'kapal' ? 'kapal' : 'jalan', dari: a, ke: b, u: u, temaA: (R.kota[a] && R.kota[a].tema) || 'kota', temaB: (R.kota[b] && R.kota[b].tema) || 'kota', penumpang: T.antri.length, kursi: kursi(S), kmh: v.kmh, gigi: v.gigi, tol: (r.tol || 0) > 0, kondisi: r.kondisi || (r.tol > 0 ? 'tol' : 'mulus'), namaKondisi: kdF.nama, namaJalan: r.jalan || '', lokSekarang: lokKoridor, tujuanNama: tr.tujuanNama || R.nama(tr.ke),
+    return { mode: T.status === 'kapal' ? 'kapal' : 'jalan', dari: a, ke: b, u: u, temaA: (R.kota[a] && R.kota[a].tema) || 'kota', temaB: (R.kota[b] && R.kota[b].tema) || 'kota', penumpang: T.antri.length, kursi: kursi(S), kursiDasar: kursiDasar(S), pendampingJml: pendampingAktif(S).jumlah, kmh: v.kmh, gigi: v.gigi, tol: (r.tol || 0) > 0, kondisi: r.kondisi || (r.tol > 0 ? 'tol' : 'mulus'), namaKondisi: kdF.nama, namaJalan: r.jalan || '', lokSekarang: lokKoridor, tujuanNama: tr.tujuanNama || R.nama(tr.ke),
+      wajibHenti: !!tr.wajibHenti, sedangDiganti: !!tr.sedangDiganti, supirGantiNama: (tr.supirGanti && tr.supirGanti.nama) || '', menitNyetirTerus: tr.menitNyetirTerus || 0,
       kemajuan: Math.min(1, tr.kmSelesai / Math.max(0.1, tr.km)), sisaKm: Math.max(0, tr.km - tr.kmSelesai),
       judulA: tr.dariNama || R.nama(tr.dari), judulB: tr.tujuanNama || R.nama(tr.ke),
       namaAwal: (tr.idx === 0 && tr.dariNama) ? tr.dariNama : '', namaAkhir: (tr.idx === tr.ruas.length - 1 && tr.tujuanNama) ? tr.tujuanNama : '' };
@@ -1291,7 +1568,7 @@
     return totalJam;
   }
 
-  g.KK_TRAVEL = { siapkan: siapkan, kursi: kursi, bisaMulai: bisaMulai, mulai: mulai, selesaiParkir: selesaiParkir, pilihTujuan: pilihTujuan, ubahTarif: ubahTarif, jemput: jemput, berangkat: berangkat,
+  g.KK_TRAVEL = { siapkan: siapkan, kursi: kursi, kursiDasar: kursiDasar, daftarKeluargaIkut: daftarKeluargaIkut, daftarCalonSupirGanti: daftarCalonSupirGanti, pendampingAktif: pendampingAktif, togglePendamping: togglePendamping, pilihSupirGanti: pilihSupirGanti, gantiSupirJalan: gantiSupirJalan, SUPIR_PENGGANTI_NPC: SUPIR_PENGGANTI_NPC, bisaMulai: bisaMulai, mulai: mulai, selesaiParkir: selesaiParkir, pilihTujuan: pilihTujuan, ubahTarif: ubahTarif, jemput: jemput, berangkat: berangkat,
     setGigi: setGigi, kecepatan: kecepatan, kecepatanRuas: kecepatanRuas, jalan: jalan, tidurDiKapal: tidurDiKapal, istirahat: istirahat, isiBensin: isiBensin, infoEceran: infoEceran, isiEceran: isiEceran, panggilDerek: panggilDerek, fase: fase, cepatWaktu: cepatWaktu, estimasi: estimasi, rencana: rencana, laju: laju, bolehKhusus: bolehKhusus,
     KAS_MIN: KAS_MIN, pastikanKasTravel: pastikanKasTravel, danaKas: danaKas, bayarKasTravel: bayarKasTravel, isiKasTravel: isiKasTravel, tarikKasTravel: tarikKasTravel, toggleAutoKasTravel: toggleAutoKasTravel,
     kepuasanSupir: kepuasanSupir, labelPuasSupir: labelPuasSupir, daftarMobilPenumpang: daftarMobilPenumpang, sinkronMobilSupir: sinkronMobilSupir, mobilUntukSupir: mobilUntukSupir, rekrutSupir: rekrutSupir, aturSupir: aturSupir, pecatSupir: pecatSupir, totalQrisSupir: totalQrisSupir, tarikQrisSupir: tarikQrisSupir, ruteUntukSupir: ruteUntukSupir, gantiHari: gantiHari,

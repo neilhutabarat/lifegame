@@ -8627,7 +8627,17 @@
     else if (nama === 'pilihMotor') { hasilAksi(MOTOR.pilihAktif(S, +nilai), 'Motor utama diganti ke ' + (S.motor ? S.motor.nama : '') + '.'); }
     else if (nama === 'pilihMobil') { hasilAksi(MOBIL.pilihAktif(S, +nilai), 'Mobil utama diganti ke ' + (S.mobil ? S.mobil.nama : '') + '.'); }
     else if (nama === 'mulaiTravel') return mulaiTravel();
-    else if (nama === 'toggleTravelIstri') { var tTrvI = TRAVEL.siapkan(S); tTrvI.bawaIstri = !tTrvI.bawaIstri; return bukaHP('travel'); }
+    else if (nama === 'toggleTravelIstri') {
+      var tTrvI = TRAVEL.siapkan(S);
+      var kelI = TRAVEL.daftarKeluargaIkut ? TRAVEL.daftarKeluargaIkut(S).filter(function (k) { return k.adalahPasangan; })[0] : null;
+      if (kelI && TRAVEL.togglePendamping) {
+        var rTi = TRAVEL.togglePendamping(S, kelI.id);
+        toast((rTi && rTi.ok) ? rTi.teks : String(rTi || 'Gagal mengubah status pasangan.'), 2600);
+      } else {
+        tTrvI.bawaIstri = !tTrvI.bawaIstri;
+      }
+      return bukaHP('travel');
+    }
     else if (nama === 'susulKeluarga') { return bukaSusulKeluarga(nilai); }
     else if (nama === 'susulKeluargaKirim') {
       var pSk = String(nilai || '').split('|');
@@ -13020,28 +13030,34 @@
     if (!T.aktif) { el.innerHTML = ''; travelKunci = ''; return; }
     if (!T.trip && !T._kelilingKota) { var kPt = kotaAktifSekarang(); if (kPt && T.di !== kPt) T.di = kPt; }
     var casTrvOn = !!(S.hp && S.hp.cas), pbCasTrvOn = !!(S.hp && S.hp.pbCas);
-    var f = TRAVEL.fase(S), key = [travelMini ? 1 : 0, S.hiburan || '-', T.status, T.tujuan, (T.tujuanDetail && T.tujuanDetail.desa) || '', (T.jalurPilihan && T.jalurPilihan.km) || '', T.antri.length, T.gigi, T.mult, T.di, T.trip ? T.trip.idx : '', f.mode, TRAVEL.bolehKhusus(S) ? 1 : 0, T.jemput, casTrvOn ? 1 : 0, pbCasTrvOn ? 1 : 0].join('|');
+    var f = TRAVEL.fase(S), key = [travelMini ? 1 : 0, S.hiburan || '-', T.status, T.tujuan, (T.tujuanDetail && T.tujuanDetail.desa) || '', (T.jalurPilihan && T.jalurPilihan.km) || '', T.antri.length, f.kursi, f.pendampingJml || 0, f.wajibHenti ? 1 : 0, f.sedangDiganti ? 1 : 0, f.supirGantiNama || '', T.gigi, T.mult, T.di, T.trip ? T.trip.idx : '', f.mode, TRAVEL.bolehKhusus(S) ? 1 : 0, T.jemput, casTrvOn ? 1 : 0, pbCasTrvOn ? 1 : 0].join('|');
     if (!paksa && key === travelKunci) return trvLive(f);
     travelKunci = key; var html, tMini = '<button type="button" class="chip-tombol" data-trv="mini">' + (travelMini ? 'Panel ▴' : 'Ciutkan ▾') + '</button>';
     if (f.mode === 'kota') {
       var rc = T.tujuan ? TRAVEL.rencana(S, T.tujuan) : null, chips = '';
+      var paKota = TRAVEL.pendampingAktif ? TRAVEL.pendampingAktif(S) : { jumlah: 0, daftar: [], supirGanti: null };
       var jAltAda = (T.tujuan && T.di !== T.tujuan && RUTE.semuaJalur) ? (RUTE.semuaJalur(T.di, T.tujuan, 3).length >= 2) : false;
       var isAsingTrv = !!(infoUangAktif().asing);
       if (travelMini) {
-        html = '<div class="ojek-kartu travel kecil trv-mini"><b>' + (isAsingTrv ? '☕ Kedai ' : '☕ Warkop ') + esc(RUTE.nama(T.di)) + ' · ' + T.antri.length + '/' + f.kursi + ' pnp' + (rc ? ' → ' + esc(rc.nama) : '') + '</b><div class="ojek-tombol"><button type="button" class="chip-tombol" data-trv="warkopMenu">' + (tpTrvLagi() ? '🍽️ ' + esc(tpTrvLagi().nama.slice(0, 16)) : (isAsingTrv ? '☕ Kedai' : '☕ Warkop')) + '</button><button type="button" class="chip-tombol' + (casTrvOn ? ' pilih' : '') + '" data-trv="casHp">' + (casTrvOn ? '⚡ Cas' : '🔌 Cas') + '</button>' + tombolHiburanRingkas() + '<button type="button" class="chip-tombol" data-trv="jemput"' + (T.antri.length >= f.kursi ? ' disabled' : '') + '>Jemput</button><button type="button" class="chip-tombol" data-trv="henti">🏨 Istirahat</button><button type="button" class="aksi" data-trv="berangkat"' + (rc ? '' : ' disabled') + '>Berangkat</button>' + tMini + '</div></div>';
+        html = '<div class="ojek-kartu travel kecil trv-mini"><b>' + (isAsingTrv ? '☕ Kedai ' : '☕ Warkop ') + esc(RUTE.nama(T.di)) + ' · ' + T.antri.length + '/' + f.kursi + ' pnp' + (paKota.jumlah ? ' · +' + paKota.jumlah + ' ikut' : '') + (rc ? ' → ' + esc(rc.nama) : '') + '</b><div class="ojek-tombol"><button type="button" class="chip-tombol' + (paKota.jumlah ? ' pilih' : '') + '" data-trv="pendampingMenu">👥 ' + (paKota.jumlah ? paKota.jumlah : 'Ikut') + '</button><button type="button" class="chip-tombol" data-trv="warkopMenu">' + (tpTrvLagi() ? '🍽️ ' + esc(tpTrvLagi().nama.slice(0, 16)) : (isAsingTrv ? '☕ Kedai' : '☕ Warkop')) + '</button><button type="button" class="chip-tombol' + (casTrvOn ? ' pilih' : '') + '" data-trv="casHp">' + (casTrvOn ? '⚡ Cas' : '🔌 Cas') + '</button>' + tombolHiburanRingkas() + '<button type="button" class="chip-tombol" data-trv="jemput"' + (T.antri.length >= f.kursi ? ' disabled' : '') + '>Jemput</button><button type="button" class="chip-tombol" data-trv="henti">🏨 Istirahat</button><button type="button" class="aksi" data-trv="berangkat"' + (rc ? '' : ' disabled') + '>Berangkat</button>' + tMini + '</div></div>';
       } else {
+        paKota.daftar.forEach(function (pd) {
+          var ikP = pd.tipe === 'pasangan' ? '💑' : (pd.tipe === 'supir_npc' || pd.tipe === 'supir_kel') ? '🛞' : '👤';
+          chips += '<span class="chip-pnp" style="background:rgba(139,92,246,.22);border-color:rgba(196,181,253,.45);color:#ede9fe">' + ikP + ' ' + esc(pd.nama.split(' ')[0]) + '</span>';
+        });
         T.antri.forEach(function (p) { chips += '<span class="chip-pnp ' + p.tipe + '">' + ikonTipe(p.tipe) + ' ' + esc(p.nama.split(' ')[0]) + '</span>'; });
         for (var i = T.antri.length; i < f.kursi; i++) chips += '<span class="chip-pnp kosong">○</span>';
         html = '<div class="ojek-kartu travel kecil"><b>' + (isAsingTrv ? '☕ Kedai Kopi Pangkalan Travel · ' : '☕ Warkop Pangkalan Travel · ') + esc(RUTE.nama(T.di)) + '</b><small>' +
           (rc ? esc(rc.nama) + ' · ' + rc.km.toLocaleString('id-ID') + ' km · ±' + jamTeks(rc.jam) + (rc.viaTeks ? ' (' + esc(rc.viaTeks) + ')' : '') + (rc.laut ? ' · ⛴️ ' + rupiahPendek(rc.laut) : '') + (rc.tol ? ' · tol ' + rupiahPendek(rc.tol) : '') + ' · ' + rupiahPendek(rc.tarif) + '/kursi' : (isAsingTrv ? 'Istirahat di kedai kopi lokal — pilih tujuan, pesan makanan lokal &amp; cas HP sambil tunggu penumpang.' : 'Duduk di warkop mangkal ojek — pilih tujuan, bisa ngopi, makan &amp; cas HP sambil tunggu penumpang.')) + '</small>' +
           '<div class="pnp-baris">' + chips + '</div>' +
           '<div class="ojek-tombol"><button type="button" class="chip-tombol pilih" data-trv="pilih">Tujuan</button>' + (jAltAda ? '<button type="button" class="chip-tombol" data-trv="gantiJalur">🛣️ Jalur</button>' : '') +
+          '<button type="button" class="chip-tombol' + (paKota.jumlah ? ' pilih' : '') + '" data-trv="pendampingMenu">👥 Pendamping' + (paKota.jumlah ? ' (' + paKota.jumlah + ')' : '') + '</button>' +
           '<button type="button" class="chip-tombol" data-trv="warkopMenu">' + (tpTrvLagi() ? '🍽️ Menu ' + esc(tpTrvLagi().nama.slice(0, 16)) : (isAsingTrv ? '☕ Menu Kedai' : '☕ Menu Warkop')) + '</button>' +
           '<button type="button" class="chip-tombol' + (casTrvOn ? ' pilih' : '') + '" data-trv="casHp">' + (casTrvOn ? '🔌 Stop Cas' : '🔌 Cas HP') + '</button>' +
           tombolHiburanRingkas() +
           (T.antri.length < f.kursi ? '<button type="button" class="chip-tombol" data-trv="jemput">Jemput</button>' : '') +
           '<button type="button" class="chip-tombol" data-trv="henti">🏨 Istirahat</button></div>' +
-          '<div class="ojek-tombol trv-bawah"><button type="button" class="aksi" data-trv="berangkat"' + (rc ? '' : ' disabled') + '>' + (T.antri.length ? 'Berangkat (' + T.antri.length + ')' : 'Berangkat') + '</button>' +
+          '<div class="ojek-tombol trv-bawah"><button type="button" class="aksi" data-trv="berangkat"' + (rc ? '' : ' disabled') + '>' + (T.antri.length ? 'Berangkat (' + T.antri.length + ' pnp' + (paKota.jumlah ? ' +' + paKota.jumlah : '') + ')' : (paKota.jumlah ? 'Berangkat (' + paKota.jumlah + ' ikut)' : 'Berangkat')) + '</button>' +
           (T.di === S.kota ? '<button type="button" class="chip-tombol" data-trv="selesai">Selesai</button>' : '<button type="button" class="chip-tombol" data-trv="selesaiPaksa">Pulang</button>') + tMini + '</div></div>';
       }
     } else if (f.mode === 'kapal') {
@@ -13062,6 +13078,11 @@
       }
     } else {
       var gr = '';
+      if (f.wajibHenti) {
+        gr = '<div class="ojek-kartu travel kecil" style="margin-top:6px;border-color:rgba(239,68,68,.55);background:rgba(127,29,29,.88)"><b>😴 Wajib Menepi Berhenti — Kamu Mengantuk/Kelelahan!</b><small>Mobil berhenti demi keselamatan. Istirahat dulu sampai stamina pulih atau sewa hotel.</small><div class="ojek-tombol" style="margin-top:4px"><button type="button" class="chip-tombol pilih" data-trv="isti:rehat">😴 Rehat 2 Jam</button><button type="button" class="chip-tombol" data-trv="isti:menepi">⏱️ Menepi 20m</button><button type="button" class="chip-tombol" data-trv="henti">🏨 Hotel / Rest Area</button></div></div>';
+      } else if (f.supirGantiNama) {
+        gr = '<div class="ojek-kartu travel kecil trv-mini" style="margin-top:5px"><b>' + (f.sedangDiganti ? ('🔄 Kemudi: ' + esc(f.supirGantiNama) + ' (Kamu istirahat)') : ('🛞 Kemudi: Kamu · Cadangan: ' + esc(f.supirGantiNama))) + '</b><div class="ojek-tombol"><button type="button" class="chip-tombol pilih" data-trv="gantiSupir">' + (f.sedangDiganti ? '🛞 Ambil Alih' : '🔄 Ganti Supir') + '</button></div></div>';
+      }
       _trvCache = { lok: '', info: '', kmh: '', w: '', peta: '' };
       html = '<div class="ojek-bare"><div class="trip-hud"><div class="trip-hud-atas"><div class="trip-hud-kiri"><div class="trip-hud-lok" id="trv-lok"></div><div class="trip-hud-sub" id="trv-info"></div></div><div class="trip-hud-kanan"><span class="trip-spd" id="trv-kmh">0</span><span class="trip-unit">km/j</span></div></div><div class="meteran"><i id="trv-maju"></i></div></div>' + gr + '</div>';
     }
@@ -13512,6 +13533,33 @@
       (L.kejadian.length ? '<h3 class="subjudul">Di perjalanan</h3><ul class="daftar kabar">' + L.kejadian.map(function (k) { return '<li><span>' + esc(k) + '</span></li>'; }).join('') + '</ul>' : '') +
       '<div style="margin-top:16px"><button type="button" class="aksi" data-tutup>Lanjut</button></div>');
   }
+  function bukaPendampingTravel() {
+    var T = TRAVEL.siapkan(S);
+    var dasar = TRAVEL.kursiDasar ? TRAVEL.kursiDasar(S) : TRAVEL.kursi(S);
+    var sisaPnp = TRAVEL.kursi(S);
+    var pa = TRAVEL.pendampingAktif ? TRAVEL.pendampingAktif(S) : { jumlah: 0, daftar: [], supirGanti: null };
+    var kelList = TRAVEL.daftarKeluargaIkut ? TRAVEL.daftarKeluargaIkut(S) : [];
+    var sgList = TRAVEL.daftarCalonSupirGanti ? TRAVEL.daftarCalonSupirGanti(S) : [];
+    var sgAktifKode = pa.supirGanti ? (pa.supirGanti.tipe + ':' + pa.supirGanti.id) : 'none';
+    var htmlKel = kelList.length
+      ? kelList.map(function (k) {
+        var ikut = pa.daftar.some(function (x) { return x.id === k.id; });
+        var jadiSupir = !!(pa.supirGanti && pa.supirGanti.tipe === 'kel' && pa.supirGanti.id === k.id);
+        var tag = k.adalahPasangan ? '💑 Pasangan (tidak nyetir)' : (k.bisaNyetir ? ('👤 ' + esc(k.peran) + ' · ' + k.usia + ' thn · bisa nyetir') : ('👶 ' + esc(k.peran) + ' · ' + k.usia + ' thn'));
+        return '<div class="kartu-item"><div><span class="ki-tag' + (ikut ? ' milik' : '') + '">' + tag + '</span><b>' + esc(k.nama) + (jadiSupir ? ' · 🛞 Supir Ganti' : '') + '</b><small>' + (ikut ? 'Mengisi 1 slot kursi mobil.' : 'Klik Ajak untuk ikut perjalanan (−1 slot PNP).') + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol' + (ikut ? ' pilih' : '') + '" data-trv="togglePend:' + esc(k.id) + '">' + (ikut ? 'Ikut ✓' : 'Ajak') + '</button></div></div>';
+      }).join('')
+      : '<p class="catatan">Belum ada keluarga/pasangan yang berada di kota ini (' + esc(RUTE.nama(T.di || S.kota)) + ').</p>';
+    var htmlSg = '<div class="kartu-item"><div><span class="ki-tag' + (sgAktifKode === 'none' ? ' milik' : '') + '">Default</span><b>Tanpa Supir Pengganti</b><small>Kamu menyetir sendiri (wajib menepi istirahat jika kelelahan/mengantuk).</small></div><div class="ki-aksi"><button type="button" class="chip-tombol' + (sgAktifKode === 'none' ? ' pilih' : '') + '" data-trv="pilihSupirGanti:none">' + (sgAktifKode === 'none' ? 'Aktif ✓' : 'Pilih') + '</button></div></div>' +
+      sgList.map(function (sg) {
+        var aktif = sgAktifKode === sg.kode;
+        var hrg = sg.upah > 0 ? formatUangAktif(sg.upah) + '/trip' : 'Gratis (Keluarga)';
+        return '<div class="kartu-item"><div><span class="ki-tag' + (aktif ? ' milik' : '') + '">' + esc(hrg) + '</span><b>🛞 ' + esc(sg.nama) + '</b><small>' + esc(sg.ket) + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol' + (aktif ? ' pilih' : '') + '" data-trv="pilihSupirGanti:' + esc(sg.kode) + '">' + (aktif ? 'Aktif ✓' : 'Pilih') + '</button></div></div>';
+      }).join('');
+    bukaLembar('travelPendamping', kepala('👥 Pendamping & Supir Pengganti', 'Slot PNP berbayar: ' + sisaPnp + '/' + dasar + ' kursi (' + pa.jumlah + ' orang ikut)') +
+      '<div class="isbat" style="margin-bottom:8px">Setiap orang yang ikut (istri, keluarga, atau supir pengganti) mengurangi <b>1 slot penumpang berbayar</b>. Pasangan/istri tidak menggantikan menyetir; pilih keluarga dewasa (≥18 thn) atau supir pengganti NPC agar perjalanan jauh tetap lancar saat kamu lelah.</div>' +
+      '<h3 class="subjudul" style="margin:6px 0">👨‍👩‍👧‍👦 Ajak Pasangan & Keluarga</h3><div class="grid-2">' + htmlKel + '</div>' +
+      '<h3 class="subjudul" style="margin:10px 0 6px">🛞 Supir Pengganti (Gantian Kemudi)</h3><div class="grid-2">' + htmlSg + '</div>');
+  }
   function aksiTravel(nama, nilai) {
     var r;
     if (nama === 'mini') { travelMini = !travelMini; travelKunci = ''; return panelTravel(true); }
@@ -13578,6 +13626,25 @@
       return bukaPilihJalurTravel(kbT, tObjD ? { kabId: kbT, kecId: tObjD.kecId, kecNama: tObjD.kecNama, desa: tObjD.desa, medan: tObjD.medan } : null);
     }
     if (nama === 'henti') return bukaHentiTravel();
+    if (nama === 'pendampingMenu') return bukaPendampingTravel();
+    if (nama === 'togglePend') {
+      r = TRAVEL.togglePendamping ? TRAVEL.togglePendamping(S, nilai) : 'Fitur pendamping belum siap.';
+      toast((r && r.ok) ? r.teks : String(r || 'Gagal mengubah pendamping.'), 2600);
+      travelKunci = ''; panelTravel(true); perbaruiHUD(true); simpan();
+      return bukaPendampingTravel();
+    }
+    if (nama === 'pilihSupirGanti') {
+      r = TRAVEL.pilihSupirGanti ? TRAVEL.pilihSupirGanti(S, nilai) : 'Fitur supir pengganti belum siap.';
+      toast((r && r.ok) ? r.teks : String(r || 'Gagal memilih supir pengganti.'), 2800);
+      travelKunci = ''; panelTravel(true); perbaruiHUD(true); simpan();
+      return bukaPendampingTravel();
+    }
+    if (nama === 'gantiSupir') {
+      r = TRAVEL.gantiSupirJalan ? TRAVEL.gantiSupirJalan(S) : 'Fitur ganti supir belum siap.';
+      toast((r && r.ok) ? r.teks : String(r || 'Tidak bisa berganti kemudi.'), 2800);
+      travelKunci = ''; panelTravel(true); perbaruiHUD(true); simpan();
+      return;
+    }
     if (nama === 'kapalTidurMenu') {
       var trKpl = S.travel && S.travel.trip;
       if (!trKpl || S.travel.status !== 'kapal') return toast('Kamu tidak sedang di atas kapal penyeberangan.', 2000);
@@ -13636,7 +13703,8 @@
     else if (nama === 'tarif') TRAVEL.ubahTarif(S, +nilai);
     else if (nama === 'jemput') { r = TRAVEL.jemput(S); if (r && r.ok) { lompatWaktu(r.menit); toast(r.teks, 2400); } else toast(r, 2200); }
     else if (nama === 'berangkat') {
-      if (!S.travel.antri.length && !kosongKonfirm) { kosongKonfirm = true; return toast('Belum ada penumpang. Tekan Berangkat lagi kalau mau jalan kosong, atau tunggu kursi terisi.', 3200); }
+      var jmlPendBrk = (TRAVEL.pendampingAktif ? TRAVEL.pendampingAktif(S).jumlah : 0);
+      if (!S.travel.antri.length && !jmlPendBrk && !kosongKonfirm) { kosongKonfirm = true; return toast('Belum ada penumpang. Tekan Berangkat lagi kalau mau jalan kosong, atau tunggu kursi terisi.', 3200); }
       kosongKonfirm = false;
       if (S.diri) S.diri.diHotelHari = null; /* P551 */
       if (S.diri.diTempat && S.diri.diTempat._travelWarkop) S.diri.diTempat = null;
@@ -13772,13 +13840,19 @@
       return kP === asal;
     })[0] : null;
     if (!pasTrvAda && T.bawaIstri) T.bawaIstri = false;
+    var paLyr = TRAVEL.pendampingAktif ? TRAVEL.pendampingAktif(S) : { jumlah: 0, daftar: [], supirGanti: null };
+    var kursiDasarLyr = TRAVEL.kursiDasar ? TRAVEL.kursiDasar(S) : TRAVEL.kursi(S);
+    var ringkasPend = paLyr.daftar.length
+      ? paLyr.daftar.map(function (x) { return x.nama + (x.tipe === 'supir_npc' || x.tipe === 'supir_kel' ? ' (Supir Ganti)' : ''); }).join(', ')
+      : 'Belum ada pendamping atau supir pengganti.';
     return html + '<div class="kartu-hero" style="background:linear-gradient(135deg,#3e2c82,#6a4fd8)"><small>Armada Aktif · ' + (m ? esc(klsTrv) : 'Belum ada mobil') + '</small><b>' + (m ? esc(m.nama) : 'Beli mobil penumpang dulu') + '</b></div>' +
       '<div class="stat-grid-2">' +
-      '<div class="stat-box"><small>Kursi · Rating</small><b>' + (m ? TRAVEL.kursi(S) + ' pnp' : '—') + ' · ★' + T.rating.toLocaleString('id-ID') + '</b></div>' +
+      '<div class="stat-box"><small>Kursi PNP · Rating</small><b>' + (m ? (paLyr.jumlah ? TRAVEL.kursi(S) + '/' + kursiDasarLyr : TRAVEL.kursi(S)) + ' pnp' : '—') + ' · ★' + T.rating.toLocaleString('id-ID') + '</b></div>' +
       '<div class="stat-box"><small>Saldo Kas Travel</small><b>' + rupiahPendek(T.kas || 0) + '</b></div>' +
       '<div class="stat-box"><small>Hari Ini</small><b>' + T.hariIni.trip + ' trip · ' + rupiahPendek(T.hariIni.bersih) + '</b></div>' +
       '<div class="stat-box"><small>Total Travel</small><b>' + T.total.trip + ' trip · ' + rupiahPendek(T.total.bersih) + '</b></div></div>' +
-      (pasTrvAda ? '<div class="kartu-item" style="margin:6px 0"><div><b>💑 Bawa ' + esc(pasTrvAda.nama) + ' di Perjalanan Travel</b><small>' + (T.bawaIstri ? 'Pasangan ikut duduk di kabin depan & dapat +4% kebahagiaan tiap tiba.' : 'Aktifkan untuk mengajak pasangan ikut jalan di mode Travel.') + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol' + (T.bawaIstri ? ' pilih' : '') + '" data-aksi="toggleTravelIstri:1">' + (T.bawaIstri ? 'Ikut ✓' : 'Ajak') + '</button></div></div>' : '') +
+      (pasTrvAda ? '<div class="kartu-item" style="margin:6px 0"><div><b>💑 Bawa ' + esc(pasTrvAda.nama) + ' di Perjalanan Travel</b><small>' + (T.bawaIstri ? 'Pasangan ikut duduk di kabin depan (−1 slot PNP, +4% bahagia tiap tiba).' : 'Aktifkan untuk mengajak pasangan ikut jalan (−1 slot PNP).') + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol' + (T.bawaIstri ? ' pilih' : '') + '" data-aksi="toggleTravelIstri:1">' + (T.bawaIstri ? 'Ikut ✓' : 'Ajak') + '</button></div></div>' : '') +
+      '<div class="kartu-item" style="margin:6px 0"><div><span class="ki-tag' + (paLyr.jumlah ? ' milik' : '') + '">' + (paLyr.jumlah ? (paLyr.jumlah + ' ikut · sisa ' + TRAVEL.kursi(S) + ' PNP') : 'Opsional') + '</span><b>👥 Keluarga &amp; Supir Pengganti</b><small>' + esc(ringkasPend) + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-trv="pendampingMenu">Atur</button></div></div>' +
       (T.aktif ? '<p class="catatan">Travel sedang berjalan. Tutup HP untuk melanjutkan.</p>' : e ? '<p class="racik-pesan salah">' + esc(e) + '</p>' :
         '<div style="margin:10px 0"><button type="button" class="aksi" data-aksi="mulaiTravel:1">🚐 Mulai Travel dari ' + esc(kota) + '</button></div>') +
       '<div class="cat-strip"><button type="button" data-app="kastravel">💼 Kas Travel</button><button type="button" data-app="qriskaryawan">📲 QRIS Supir</button></div>';
