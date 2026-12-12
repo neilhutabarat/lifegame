@@ -295,6 +295,7 @@
   /* ---------- Surat, SIM, & Tilang ETLE ---------- */
   function perpanjangSim(S, jenis) {
     siapkan(S);
+    if (g.KK_VISA && g.KK_VISA.isWargaAsing && g.KK_VISA.isWargaAsing(S)) return 'Layanan SIM / KTP Indonesia ditutup untuk warga negara asing.';
     var biaya = jenis === 'simA' ? 250000 : 185000;
     var by = UANG.bayarPilihan(S, biaya, 'Perpanjang ' + (jenis === 'simA' ? 'SIM A' : 'SIM C') + ' (5 tahun)', S._metodeBayar || 'bank');
     if (by !== true) return by;

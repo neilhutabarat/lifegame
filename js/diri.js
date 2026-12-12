@@ -52,6 +52,12 @@
   function kotaIdMentah(S, id) {
     var kb = g.KK_WILAYAH && (g.KK_WILAYAH.kab ? g.KK_WILAYAH.kab(id) : (g.KK_WILAYAH.kalbar && g.KK_WILAYAH.kalbar[id]));
     if (kb) {
+      var negKb = (g.KK_LN && g.KK_LN.negaraKab) ? g.KK_LN.negaraKab(id) : 'id';
+      if (negKb && negKb !== 'id') {
+        var ekoKb = (g.KK_VISA && g.KK_VISA.infoEkonomiNegara) ? g.KK_VISA.infoEkonomiNegara(negKb) : { umk: 12000000, kos: 3000000, makan: 45000 };
+        var rkKb = g.KK_RUTE && g.KK_RUTE.kota && g.KK_RUTE.kota[id];
+        return { id: id, nama: (rkKb && rkKb.nama) || kb.nama, provinsi: (rkKb && rkKb.prov) || kb.prov || 'Luar Negeri', umk: ekoKb.umk, bbm: 'jawa', kos: ekoKb.kos, makan: ekoKb.makan, ppj: 0.03, hargaKopi: 1.15, zona: 2 };
+      }
       var pKb = (g.KK_WILAYAH.provDariKab && g.KK_WILAYAH.provDariKab(id)) || '';
       var isAceh = kb.prov === 'Aceh' || pKb === 'aceh';
       var isSumut = kb.prov === 'Sumatera Utara' || pKb === 'sumut';
@@ -69,7 +75,18 @@
       return { id: id, nama: kb.nama, provinsi: kb.prov || (isAceh ? 'Aceh' : isSumut ? 'Sumatera Utara' : isSumbar ? 'Sumatera Barat' : isRiau ? 'Riau' : isKepri ? 'Kepulauan Riau' : isJambi ? 'Jambi' : isSumsel ? 'Sumatera Selatan' : isBabel ? 'Kep. Bangka Belitung' : isKaltara ? 'Kalimantan Utara' : isKalsel ? 'Kalimantan Selatan' : isKaltim ? 'Kalimantan Timur' : isKalteng ? 'Kalimantan Tengah' : 'Kalimantan Barat'), umk: umkK, bbm: 'sumatera', kos: isKepri ? 700000 : isBabel ? 620000 : (isRiau || isSumsel) ? 600000 : isSumbar ? 520000 : (isAceh || isSumut || isJambi) ? 550000 : isKaltara ? 700000 : isKalsel ? 650000 : isKaltim ? 700000 : isKalteng ? 600000 : 550000, makan: isKepri ? 18000 : isBabel ? 17000 : isSumbar ? 15000 : (isAceh || isSumut || isRiau || isJambi || isSumsel) ? 16000 : isKaltara ? 19000 : isKalsel ? 17000 : isKaltim ? 19000 : isKalteng ? 17000 : 16000, ppj: 0.03, hargaKopi: 1.05, zona: (id === 'medan' || id === 'batam' || id === 'palembang' ? 2 : 1) };
     }
     var rk = g.KK_RUTE && g.KK_RUTE.kota && g.KK_RUTE.kota[id];
-    if (rk) return { id: id, nama: rk.nama, provinsi: rk.prov || rk.pulau || 'Indonesia', umk: 3600000, bbm: rk.pulau === 'Jawa' ? 'jawa' : 'sumatera', kos: 650000, makan: 17000, ppj: 0.03, hargaKopi: 1, zona: rk.tema === 'metropolis' ? 2 : 1 };
+    if (rk) {
+      var negRk = (g.KK_LN && g.KK_LN.negaraKab) ? g.KK_LN.negaraKab(id) : 'id';
+      var ekoRk = (negRk !== 'id' && g.KK_VISA && g.KK_VISA.infoEkonomiNegara) ? g.KK_VISA.infoEkonomiNegara(negRk) : null;
+      return {
+        id: id, nama: rk.nama, provinsi: rk.prov || rk.pulau || 'Indonesia',
+        umk: ekoRk ? ekoRk.umk : 3600000,
+        bbm: rk.pulau === 'Jawa' ? 'jawa' : 'sumatera',
+        kos: ekoRk ? ekoRk.kos : 650000,
+        makan: ekoRk ? ekoRk.makan : 17000,
+        ppj: 0.03, hargaKopi: 1, zona: rk.tema === 'metropolis' ? 2 : 1
+      };
+    }
     return N.kota[0];
   }  /* P185: kabupaten/kota tempat pemain berada secara fisik (bukan domisili) */
   function kabDi(S) {

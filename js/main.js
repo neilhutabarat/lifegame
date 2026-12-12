@@ -282,26 +282,39 @@
       $('info-simpan').textContent = 'Simpanan: hari ke-' + lama.hariKe + ', ' + nmKotaLama + ', ' + namaTanggal(lama.hari, true) + '.';
     } else { b.hidden = true; $('info-simpan').textContent = ''; }
   }
+  function kotaAwalInfo(id) {
+    var k = N.kota.filter(function (x) { return x.id === id; })[0];
+    if (k) return k;
+    var lnList = (window.KK_VISA && window.KK_VISA.daftarIbuKotaNegara) ? window.KK_VISA.daftarIbuKotaNegara() : [];
+    var kl = lnList.filter(function (x) { return x.id === id; })[0];
+    if (kl) return kl;
+    return N.kota[0];
+  }
   function isiKota() {
-    /* P269 + Sumatera Tahap 1-8: Kalimantan (5 prov), Jawa (6 prov), Aceh, Sumut, Sumbar, Riau, Kepri, Jambi, Sumsel & Babel */
-    var KOTA_DETAIL = { bandaaceh: 1, medan: 1, padang: 1, pekanbaru: 1, tanjungpinang: 1, jambi: 1, palembang: 1, pangkalpinang: 1, pontianak: 1, palangkaraya: 1, samarinda: 1, banjarbaru: 1, tanjungselor: 1, jakarta: 1, serang: 1, bandung: 1, semarang: 1, yogyakarta: 1, surabaya: 1 };
-    var semua = N.kota.filter(function (k) { return !!KOTA_DETAIL[k.id]; });
+    /* Semua 38 ibu kota provinsi Indonesia + ibu kota negara luar negeri yang ada di KK_WILAYAH */
+    var semuaId = N.kota.map(function (k) {
+      return { id: k.id, nama: k.nama, provinsi: k.provinsi, benua: 'Indonesia', umk: k.umk, kos: k.kos, ln: false };
+    });
+    var semuaLn = (window.KK_VISA && window.KK_VISA.daftarIbuKotaNegara) ? window.KK_VISA.daftarIbuKotaNegara().map(function (k) {
+      return { id: k.id, nama: k.nama, provinsi: k.provinsi, benua: k.benua, umk: k.umk, kos: k.kos, ln: true };
+    }) : [];
+    var semua = semuaId.concat(semuaLn);
     var flt = kotaPulauFilter || 'Semua';
-    if (flt !== 'Semua' && flt !== 'Kalimantan' && flt !== 'Jawa' && flt !== 'Sumatera') flt = 'Semua';
-    var daftar = flt === 'Semua' ? semua : semua.filter(function (k) { return (k.pulau || 'Kalimantan') === flt; });
+    if (flt !== 'Semua' && flt !== 'Indonesia' && flt !== 'Asia' && flt !== 'Eropa') flt = 'Semua';
+    var daftar = flt === 'Semua' ? semua : semua.filter(function (k) { return k.benua === flt; });
     if ($('kota-filter')) {
       $('kota-filter').innerHTML = [
-        ['Semua', 'Semua Detail (' + semua.length + ')'],
-        ['Sumatera', 'Sumatera (' + semua.filter(function (x) { return x.pulau === 'Sumatera'; }).length + ')'],
-        ['Kalimantan', 'Kalimantan (' + semua.filter(function (x) { return x.pulau === 'Kalimantan'; }).length + ')'],
-        ['Jawa', 'Pulau Jawa (' + semua.filter(function (x) { return x.pulau === 'Jawa'; }).length + ')']
+        ['Semua', '🌐 Semua (' + semua.length + ')'],
+        ['Indonesia', '🇮🇩 Indonesia (' + semuaId.length + ')'],
+        ['Asia', '🌏 Asia (' + semuaLn.filter(function (x) { return x.benua === 'Asia'; }).length + ')'],
+        ['Eropa', '🌍 Eropa (' + semuaLn.filter(function (x) { return x.benua === 'Eropa'; }).length + ')']
       ].map(function (b) {
         return '<button type="button" class="chip-tombol' + (flt === b[0] ? ' pilih' : '') + '" data-pulau="' + b[0] + '">' + b[1] + '</button>';
       }).join('');
     }
     $('kota-daftar').innerHTML = daftar.map(function (k) {
       return '<button type="button" class="kota" data-kota="' + k.id + '"><b>' + esc(k.nama) + '</b>' +
-        '<span class="ciri">Ibu kota ' + esc(k.provinsi) + ' · Peta Wilayah Detail</span><span class="umk">UMK Realistis ' + rupiah(k.umk) + '/bln · Sewa mulai ' + rupiahPendek(Math.round(k.kos * 0.65 / 25000) * 25000) + '</span></button>';
+        '<span class="ciri">' + (k.ln ? 'Ibu kota ' + esc(k.provinsi) + ' · Mulai di Luar Negeri (Paspor & Visa Siap)' : 'Ibu kota ' + esc(k.provinsi) + ' · Peta Wilayah Detail') + '</span><span class="umk">UMK Realistis ' + rupiah(k.umk) + '/bln · Sewa mulai ' + rupiahPendek(Math.round(k.kos * 0.65 / 25000) * 25000) + '</span></button>';
     }).join('');
   }
   function svgPreviewHunian(id) {
@@ -328,7 +341,7 @@
       '<line x1="20.5" y1="9" x2="20.5" y2="29" stroke="#5c4b3c" stroke-width="1"/>' + acSvg + kasur + '</svg></span>';
   }
   function isiHunianAwal() {
-    var kObj = N.kota.filter(function (x) { return x.id === (kotaDipilih || 'pontianak'); })[0] || N.kota[0];
+    var kObj = kotaAwalInfo(kotaDipilih || 'pontianak');
     if ($('hunian-sub')) $('hunian-sub').textContent = 'Di ' + kObj.nama + ' · Pilih Kos, Kontrakan, atau Apartemen (sewa ditarik mulai tgl 1 bulan depan).';
     var kats = [['kos', '🛏️ Kos-kosan'], ['kontrakan', '🏘️ Kontrakan'], ['apartemen', '🏢 Apartemen']];
     if ($('hunian-tab')) {
@@ -605,6 +618,23 @@
     }
     if (S.uang) S.uang.dompet = 150000;
     if (DIRI.setHunianAwal) DIRI.setHunianAwal(S, hunianDipilih || 'kos_ac');
+    /* Jika mulai di luar negeri: siapkan S.ln.neg, visa tinggal siap, dan E-Paspor RI aktif */
+    var negAwal = (window.KK_LN && window.KK_LN.negaraKab) ? window.KK_LN.negaraKab(kota) : 'id';
+    if (negAwal && negAwal !== 'id') {
+      S.ln = S.ln || { neg: negAwal, masuk: HARI_PERTAMA, batas: -1, ban: {} };
+      S.ln.neg = negAwal;
+      S.ln.masuk = HARI_PERTAMA;
+      S.ln.batas = -1;
+      S.ln.visa = S.ln.visa || {};
+      S.ln.visa[negAwal] = { status: 'siap', mulai: HARI_PERTAMA, selesai: HARI_PERTAMA };
+      S.ln.tinggal = S.ln.tinggal || {};
+      S.ln.tinggal[negAwal] = 0;
+      if (REAL && REAL.siapkan) {
+        var rAw = REAL.siapkan(S);
+        if (rAw && rAw.paspor) rAw.paspor.punya = true;
+      }
+      if (window.KK_LN && window.KK_LN.sinkronNegaraLokasi) window.KK_LN.sinkronNegaraLokasi(S, kota);
+    }
     S.usaha.lokasi = lokasiDipilih || 'jalan';
     if (modeDriver) S.usaha.berhentiSewa = true; /* mulai sebagai driver: kedai belum disewa, bisa dibuka belakangan di aplikasi Usaha */
     if (S.usaha.lokasi === 'spbu') S.dunia.pesaing.push({ nama: 'Point Coffee', jenis: 'waralaba', rating: 4.5, harga: 18000, jarak: 0.1, promoSampai: -1 });
@@ -2671,10 +2701,12 @@
     HIDUP.siapkan(S);
     var sisaC = Math.max(0, (S.surat.simC || 0) - S.hari), sisaA = Math.max(0, (S.surat.simA || 0) - S.hari);
     var tilang = S.surat.tilang || [];
+    var asingSurat = !!(window.KK_VISA && window.KK_VISA.isWargaAsing && window.KK_VISA.isWargaAsing(S));
     return kepalaSub('🪪 Polisi, SIM & Tilang ETLE', 'Kelengkapan surat resmi berkendara', backTarget || 'aksi:layananSub:') + pesanApp() +
+      (asingSurat ? '<div class="isbat peringatan" style="margin-bottom:8px">⚠️ Layanan SIM / KTP Indonesia ditutup karena status kewarganegaraanmu bukan WNI.</div>' : '') +
       '<div class="grid-2">' +
-      '<div class="kartu-item"><div><span class="ki-tag' + (sisaC > 30 ? ' milik' : ' promo') + '">' + (sisaC > 0 ? 'Aktif ' + sisaC + ' hr' : 'MATI!') + '</span><b>🪪 SIM C (Motor)</b><small>Berlaku 5 tahun · wajib narik ojol</small><div class="ki-harga">Rp185.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="perpanjangSim:simC">Perpanjang</button></div></div>' +
-      '<div class="kartu-item"><div><span class="ki-tag' + (sisaA > 30 ? ' milik' : ' promo') + '">' + (sisaA > 0 ? 'Aktif ' + sisaA + ' hr' : 'MATI!') + '</span><b>🪪 SIM A (Mobil)</b><small>Berlaku 5 tahun · wajib GoCar/Travel</small><div class="ki-harga">Rp250.000</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="perpanjangSim:simA">Perpanjang</button></div></div></div>' +
+      '<div class="kartu-item"><div><span class="ki-tag' + (sisaC > 30 ? ' milik' : ' promo') + '">' + (sisaC > 0 ? 'Aktif ' + sisaC + ' hr' : 'MATI!') + '</span><b>🪪 SIM C (Motor)</b><small>Berlaku 5 tahun · wajib narik ojol</small><div class="ki-harga">Rp185.000</div></div><div class="ki-aksi">' + (asingSurat ? '<small>Khusus WNI</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="perpanjangSim:simC">Perpanjang</button>') + '</div></div>' +
+      '<div class="kartu-item"><div><span class="ki-tag' + (sisaA > 30 ? ' milik' : ' promo') + '">' + (sisaA > 0 ? 'Aktif ' + sisaA + ' hr' : 'MATI!') + '</span><b>🪪 SIM A (Mobil)</b><small>Berlaku 5 tahun · wajib GoCar/Travel</small><div class="ki-harga">Rp250.000</div></div><div class="ki-aksi">' + (asingSurat ? '<small>Khusus WNI</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="perpanjangSim:simA">Perpanjang</button>') + '</div></div></div>' +
       '<h3 class="subjudul">🚨 Catatan Tilang / ETLE (' + tilang.length + ')</h3>' +
       (tilang.length ? '<div class="grid-2">' + tilang.map(function (t, idx) {
         return '<div class="kartu-item"><div><span class="ki-tag promo">BRIVA</span><b>' + esc(t.alasan) + '</b><small>' + namaTanggal(t.hari) + '</small><div class="ki-harga">' + rupiah(t.denda) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="bayarTilang:' + idx + '">Bayar</button></div></div>';
@@ -4269,7 +4301,9 @@
     var o = S.ojek, z = N.ojol.zona[kotaIni().zona || 1];
     var nmOnDrv = (OJEK.namaMode ? OJEK.namaMode(o) : (o.mode === 'mobil' ? (o.platform === 'grab' ? 'GrabCar' : 'GoCar') : (o.platform ? OJEK.platform(o.platform).nama : 'Ojol')));
     var rtDrv = (o.rating != null ? o.rating : 4.85), mudikSt = OJEK.statusMudik ? OJEK.statusMudik(S.hari) : '';
+    var asingDrv = !!(window.KK_VISA && window.KK_VISA.isWargaAsing && window.KK_VISA.isWargaAsing(S));
     var html = kepalaApp('Driver Ojol & Car', (o.online ? 'ONLINE · ' + nmOnDrv : 'Offline') + ' · ★' + rtDrv.toFixed(2)) + pesanApp() +
+      (asingDrv ? '<div class="isbat peringatan" style="margin:6px 0">🚫 <b>Layanan Ojol Indonesia Ditutup!</b> Status kewarganegaraanmu bukan WNI, sehingga tidak bisa mendaftar atau narik Gojek/Grab/Lalamove/Deliveree di Indonesia.</div>' : '') +
       '<div class="saldo-besar"><small>Saldo Driver (Siap Tarik) · ⭐ Rating ' + rtDrv.toFixed(2) + (rtDrv >= 4.75 ? ' (Prioritas ✓)' : '') + '</small><b>' + rupiah(o.dompet) + '</b></div>' +
       (mudikSt ? '<div class="isbat" style="margin:6px 0">🌙 <b>' + (mudikSt === 'mudik' ? 'Arus Mudik Lebaran!' : 'Arus Balik Lebaran!') + '</b> Permintaan order melonjak 2× lipat + Tuslah tarif +30%!</div>' : '') +
       '<div class="stat-grid-2"><div class="stat-box"><small>Hari Ini</small><b>' + o.hariIni.trip + ' order · ' + rupiahPendek(o.hariIni.bersih) + '</b></div>' +
@@ -6103,12 +6137,14 @@
     }
     if (sub === 'ln') {
       var ev = REAL.infoEventBudaya(S);
+      var wAsingLn = window.KK_VISA && window.KK_VISA.isWargaAsing && window.KK_VISA.isWargaAsing(S);
+      var wNegLn = wAsingLn ? labelNegaraPeta(window.KK_VISA.wargaNegara(S)) : '';
       return kepalaSub('✈️ Imigrasi, Liburan LN & Haji/Umrah', 'Paspor RI · Wisata Dunia · Ibadah', 'aksi:layananSub:') + pesanApp() +
-        '<div class="kartu-hero" style="background:linear-gradient(135deg,#0369a1,#0284c7)"><small>🛂 E-Paspor RI: ' + (R.paspor.punya ? 'AKTIF ✓' : 'Belum Punya') + (R.paspor.hajiPorsi ? ' · Porsi Haji: ' + R.paspor.hajiPorsi : '') + '</small>' +
+        '<div class="kartu-hero" style="background:linear-gradient(135deg,#0369a1,#0284c7)"><small>🛂 ' + (wAsingLn ? 'Status: Warga Negara ' + esc(wNegLn) + ' (Paspor RI dicabut)' : 'E-Paspor RI: ' + (R.paspor.punya ? 'AKTIF ✓' : 'Belum Punya')) + (R.paspor.hajiPorsi ? ' · Porsi Haji: ' + R.paspor.hajiPorsi : '') + '</small>' +
         '<b>' + (R.paspor.umrahCount ? '🕋 ' + R.paspor.umrahCount + '× Umrah · ' : '') + (R.paspor.tripList.length + ' Perjalanan Luar Negeri') + '</b></div>' +
         '<div class="chip-baris" style="margin-bottom:8px">' +
-        (!R.paspor.punya ? '<button type="button" class="chip-tombol pilih" data-aksi="buatPaspor:1">🛂 Buat E-Paspor RI (Rp650rb)</button>' : '') +
-        (ev ? '<button type="button" class="chip-tombol pilih" data-aksi="lomba17:1">🎉 ' + esc(ev.nama) + '</button>' : '<button type="button" class="chip-tombol" data-aksi="lomba17:1">🇮🇩 Lomba 17-an RT</button>') +
+        (!R.paspor.punya && !wAsingLn ? '<button type="button" class="chip-tombol pilih" data-aksi="buatPaspor:1">🛂 Buat E-Paspor RI (Rp650rb)</button>' : '') +
+        (ev ? '<button type="button" class="chip-tombol pilih" data-aksi="lomba17:1">🎉 ' + esc(ev.nama) + '</button>' : (!wAsingLn ? '<button type="button" class="chip-tombol" data-aksi="lomba17:1">🇮🇩 Lomba 17-an RT</button>' : '')) +
         '</div>' + htmlSingapura() + htmlLn() + htmlVisaCard() + '<div class="grid-2">' + REAL.LUAR_NEGERI_LIST.map(function (t) {
           return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + (t.hari ? t.hari + ' Hari' : 'Kemenag') + '</span></div>' +
             '<b>' + esc(t.nama) + '</b><small>' + esc(t.ket) + '</small><div class="ki-harga">' + rupiahPendek(t.biaya) + '</div></div>' +
@@ -6116,12 +6152,14 @@
         }).join('') + '</div>';
     }
     if (sub === 'warga') {
+      var wAsingWg = !!(window.KK_VISA && window.KK_VISA.isWargaAsing && window.KK_VISA.isWargaAsing(S));
       return kepalaSub('🏅 RT, Koperasi, Notaris & Proteksi', 'Jabatan Warga · Asuransi VIP · Prenup', 'aksi:layananSub:') + pesanApp() +
+        (wAsingWg ? '<div class="isbat peringatan" style="margin-bottom:8px">⚠️ Layanan warga Indonesia (Ketua RT, DKM, Koperasi Simpan Pinjam RT) ditutup untuk warga negara asing.</div>' : '') +
         '<div class="grid-2">' +
-        '<div class="kartu-item"><div><span class="ki-tag milik">' + esc(R.rt.jabatan || 'Warga Biasa') + '</span><b>Ketua RT / DKM Masjid</b><small>Insentif Rp750rb/bln · Syarat Reputasi ≥60</small></div>' +
-        '<div class="ki-aksi">' + (R.rt.jabatan ? '<small>Menjabat ✓</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="daftarRt:rt">Ketua RT</button><button type="button" class="chip-tombol" data-aksi="daftarRt:masjid">DKM</button>') + '</div></div>' +
-        '<div class="kartu-item"><div><span class="ki-tag">Bunga 5%</span><b>🤝 Koperasi Simpan Pinjam RT</b><small>' + (R.rt.koperasiUtang > 0 ? 'Utang: ' + rupiah(R.rt.koperasiUtang) : 'Pinjaman warga bunga ringan 5% flat') + '</small></div>' +
-        '<div class="ki-aksi">' + (R.rt.koperasiUtang > 0 ? '<button type="button" class="chip-tombol pilih" data-aksi="bayarKopRt:1">Lunasi</button>' : '<button type="button" class="chip-tombol pilih" data-aksi="pinjamKopRt:2000000">Pinjam 2jt</button>') + '</div></div>' +
+        '<div class="kartu-item"><div><span class="ki-tag milik">' + esc(R.rt.jabatan || (wAsingWg ? 'Warga Asing' : 'Warga Biasa')) + '</span><b>Ketua RT / DKM Masjid</b><small>Insentif Rp750rb/bln · Syarat Reputasi ≥60 (Khusus WNI)</small></div>' +
+        '<div class="ki-aksi">' + (wAsingWg ? '<small>Khusus WNI</small>' : (R.rt.jabatan ? '<small>Menjabat ✓</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="daftarRt:rt">Ketua RT</button><button type="button" class="chip-tombol" data-aksi="daftarRt:masjid">DKM</button>')) + '</div></div>' +
+        '<div class="kartu-item"><div><span class="ki-tag">Bunga 5%</span><b>🤝 Koperasi Simpan Pinjam RT</b><small>' + (R.rt.koperasiUtang > 0 ? 'Utang: ' + rupiah(R.rt.koperasiUtang) : 'Pinjaman warga bunga ringan 5% flat (Khusus WNI)') + '</small></div>' +
+        '<div class="ki-aksi">' + (R.rt.koperasiUtang > 0 ? '<button type="button" class="chip-tombol pilih" data-aksi="bayarKopRt:1">Lunasi</button>' : (wAsingWg ? '<small>Khusus WNI</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="pinjamKopRt:2000000">Pinjam 2jt</button>')) + '</div></div>' +
         '<div class="kartu-item"><div><span class="ki-tag">BPJS TK</span><b>🏛️ Saldo JHT Ketenagakerjaan</b><div class="ki-harga">' + rupiah(R.jht.saldo || 0) + '</div><small>Akumulasi 5,7%/bln gaji kantoran</small></div>' +
         '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="klaimJht:1">Cairkan JHT</button></div></div>' +
         '<div class="kartu-item"><div><span class="ki-tag' + (R.prenup ? ' milik' : '') + '">' + (R.prenup ? 'Sah ✓' : 'Notaris') + '</span><b>⚖️ Akta Prenup Pisah Harta</b><small>Lindungi 100% aset & bank dari gono-gini</small><div class="ki-harga">Rp4,5jt</div></div><div class="ki-aksi">' + (R.prenup ? '<small>Aktif ✓</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="buatPrenup:1">Buat Akta</button>') + '</div></div>' +
@@ -14802,6 +14840,7 @@
     var stTxt = inf.status === 'warga' ? '🏅 Warga negara ' + inf.nama
       : inf.status === 'siap' ? '✅ Visa tinggal aktif · sudah tinggal ' + inf.hariTinggal + ' hari'
       : inf.status === 'proses' ? '⏳ Visa diproses — ' + inf.sisaVisa + ' hari lagi'
+      : inf.status === 'ditolak' ? '❌ Pengajuan visa sebelumnya ditolak (bisa ajukan ulang)'
       : '❌ Belum punya visa tinggal';
     var h = kepala('🛂 Visa & Kewarganegaraan', inf.nama + ' · ' + (inf.tingkat === 'maju' ? 'negara maju (biaya & tunggu lebih tinggi)' : 'negara berkembang')) +
       '<div class="kartu" style="margin-bottom:10px"><div class="sub">Status: <b>' + stTxt + '</b></div>' +
@@ -14809,7 +14848,7 @@
       '<div class="sub">🎫 Visa tinggal: <b>' + rupiah(inf.biayaVisa) + '</b> · tunggu sekitar <b>' + inf.tungguVisa + ' hari</b></div>' +
       '<div class="sub">🏅 Kewarganegaraan: tinggal minimal 5 tahun (kini ' + Math.floor(inf.hariTinggal / 365) + ' th ' + (inf.hariTinggal % 365) + ' hr) · biaya <b>' + rupiah(inf.biayaWarga) + '</b> · proses sekitar <b>' + inf.tungguWarga + ' hari</b></div>' +
       '<div class="sub" style="color:#b45309">⚠️ Dampak: paspor RI dicabut (paspor ' + inf.nama + ' harus diurus sendiri) dan layanan warga Indonesia (KTP, RT, koperasi) tidak lagi berlaku.</div></div>';
-    if (inf.status === 'belum') h += '<button type="button" class="aksi" style="width:100%;margin-bottom:8px" data-aksi="visaAjukan:' + nk + '">🛂 Ajukan Visa Tinggal (' + rupiah(inf.biayaVisa) + ')</button>';
+    if (inf.status === 'belum' || inf.status === 'ditolak') h += '<button type="button" class="aksi" style="width:100%;margin-bottom:8px" data-aksi="visaAjukan:' + nk + '">🛂 ' + (inf.status === 'ditolak' ? 'Ajukan Ulang Visa Tinggal' : 'Ajukan Visa Tinggal') + ' (' + rupiah(inf.biayaVisa) + ')</button>';
     if (inf.status === 'siap' && !inf.wargaStatus && inf.syaratWarga) h += '<button type="button" class="aksi" style="width:100%;background:#7c3aed;margin-bottom:8px" data-aksi="wargaAjukan:' + nk + '">🏅 Ajukan Kewarganegaraan (' + rupiah(inf.biayaWarga) + ')</button>';
     if (inf.wargaStatus === 'proses') h += '<p class="catatan">Permohonan kewarganegaraan sedang diproses (' + inf.sisaWarga + ' hari lagi).</p>';
     bukaLembar('visa_neg', h);

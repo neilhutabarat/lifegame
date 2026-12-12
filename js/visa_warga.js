@@ -37,7 +37,7 @@
     return !!(LN && LN.punyaPaspor && LN.punyaPaspor(S));
   }
 
-  /* status: 'warga' | 'siap' | 'proses' | 'belum' ; wargaProses = kewarganegaraan sedang diurus */
+  /* status: 'warga' | 'siap' | 'proses' | 'ditolak' | 'belum' */
   function statusVisa(S, neg) {
     var ln = siapkan(S);
     if (neg === 'id') return 'warga';
@@ -45,8 +45,18 @@
     if (w && w.status === 'warga') return 'warga';
     var v = ln.visa[neg];
     if (!v) return 'belum';
-    return v.status === 'siap' ? 'siap' : 'proses';
+    if (v.status === 'siap' || v.status === 'ditolak' || v.status === 'proses') return v.status;
+    return 'belum';
   }
+  function wargaNegara(S) {
+    if (!S || !S.ln || !S.ln.warga) return 'id';
+    var keys = Object.keys(S.ln.warga);
+    for (var i = 0; i < keys.length; i++) {
+      if (S.ln.warga[keys[i]] && S.ln.warga[keys[i]].status === 'warga') return keys[i];
+    }
+    return 'id';
+  }
+  function isWargaAsing(S) { return wargaNegara(S) !== 'id'; }
 
   function infoNegara(S, neg) {
     var t = tingkat(neg), b = BIAYA[t], ln = siapkan(S);
@@ -125,8 +135,16 @@
     Object.keys(ln.visa).forEach(function (neg) {
       var v = ln.visa[neg];
       if (v && v.status === 'proses' && nBaru >= v.selesai) {
-        v.status = 'siap';
-        kabar.push('🛂 Visa tinggal ' + namaNeg(neg) + ' sudah jadi! Kamu sekarang bisa pindah domisili ke sana.');
+        var rep = (S.eko && S.eko.reputasi != null) ? S.eko.reputasi : 50;
+        var macet = !!(S.eko && S.eko.pinjol);
+        var peluangTolak = macet ? 0.35 : (rep >= 80 ? 0 : (tingkat(neg) === 'maju' ? 0.12 : 0.05));
+        if (Math.random() < peluangTolak) {
+          v.status = 'ditolak';
+          kabar.push('❌ Pengajuan visa tinggal ' + namaNeg(neg) + ' ditolak pihak imigrasi. Kamu bisa ajukan ulang.');
+        } else {
+          v.status = 'siap';
+          kabar.push('🛂 Visa tinggal ' + namaNeg(neg) + ' sudah jadi! Kamu sekarang bisa pindah domisili ke sana.');
+        }
       }
     });
     Object.keys(ln.warga).forEach(function (neg) {
@@ -136,7 +154,8 @@
         w.sejak = nBaru;
         var R = g.KK_REAL && g.KK_REAL.siapkan ? g.KK_REAL.siapkan(S) : null;
         if (R && R.paspor) R.paspor.punya = false;
-        kabar.push('🏅 Kamu resmi jadi warga negara ' + namaNeg(neg) + '! Paspor RI dicabut — paspor ' + namaNeg(neg) + ' harus diurus sendiri.');
+        if (S.ojek && S.ojek.online && g.KK_OJEK && g.KK_OJEK.offline) g.KK_OJEK.offline(S, true);
+        kabar.push('🏅 Kamu resmi jadi warga negara ' + namaNeg(neg) + '! Paspor RI dicabut & layanan WNI (ojol, KTP, RT, koperasi) ditutup.');
       }
     });
     /* hitung hari tinggal: hari ketika rumah ada di negara itu & visa tinggal aktif */
@@ -149,9 +168,83 @@
     return kabar;
   }
 
+  /* Data ekonomi dasar (UMK, kos, makan dalam nilai Rupiah game) & daftar ibu kota negara untuk mulai di luar negeri */
+  var IBU_KOTA_PREF = {
+    sg: 'sg_singapura', my: 'my_kl', bn: 'bn_bandar', tl: 'tl_dili', th: 'th_bangkok', mm: 'mm_yangon',
+    la: 'la_vientiane', kh: 'kh_phnompenh', vn: 'vn_hanoi', ph: 'ph_manila',
+    jp: 'jp_tokyo', kr: 'kr_seoul', cn: 'cn_beijing', tw: 'tw_taipei', hk: 'hk_hongkong', mo: 'mo_makau', mn: 'mn_ulaanbaatar', kp: 'kp_pyongyang',
+    bd: 'bd_dhaka', 'in': 'in_delhi', pk: 'pk_islamabad', np: 'np_kathmandu', bt: 'bt_thimphu', lk: 'lk_colombo', mv: 'mv_male', af: 'af_kabul',
+    kz: 'kz_astana', uz: 'uz_tashkent', kg: 'kg_bishkek', tj: 'tj_dushanbe', tm: 'tm_ashgabat',
+    ir: 'ir_tehran', iq: 'iq_baghdad', kw: 'kw_kuwait', jo: 'jo_amman', sa: 'sa_riyadh', ae: 'ae_abudhabi', qa: 'qa_doha', bh: 'bh_manama', om: 'om_muscat', ye: 'ye_sanaa', sy: 'sy_damaskus', lb: 'lb_beirut', ps: 'ps_ramallah',
+    az: 'az_baku', ge: 'ge_tbilisi', am: 'am_yerevan',
+    tr: 'tr_ankara', cy: 'cy_nikosia', gr: 'gr_athena', bg: 'bg_sofia', ro: 'ro_bukares',
+    rs: 'rs_beograd', mk: 'mk_skopje', al: 'al_tirana', me: 'me_podgorica', ba: 'ba_sarajevo', hr: 'hr_zagreb', si: 'si_ljubljana',
+    hu: 'hu_budapest', at: 'at_wina', cz: 'cz_praha', sk: 'sk_bratislava', pl: 'pl_warsawa',
+    de: 'de_berlin', ch: 'ch_bern', li: 'li_vaduz', it: 'it_roma', va: 'va_vatikan', sm: 'sm_sanmarino', mt: 'mt_valletta',
+    nl: 'nl_amsterdam', be: 'be_brussel', lu: 'lu_luksemburg', fr: 'fr_paris', mc: 'mc_monako', ad: 'ad_andorra',
+    es: 'es_madrid', pt: 'pt_lisbon', gb: 'gb_london', ie: 'ie_dublin',
+    dk: 'dk_kopenhagen', se: 'se_stockholm', no: 'no_oslo', fi: 'fi_helsinki', is: 'is_reykjavik',
+    lt: 'lt_vilnius', lv: 'lv_riga', ee: 'ee_tallinn', ua: 'ua_kyiv', md: 'md_chisinau', by: 'by_minsk', ru: 'ru_moskow'
+  };
+  var EKO_KHUSUS = {
+    sg: { umk: 26000000, kos: 6500000, makan: 75000 },
+    jp: { umk: 24000000, kos: 5200000, makan: 70000 },
+    kr: { umk: 22000000, kos: 4800000, makan: 65000 },
+    ch: { umk: 45000000, kos: 11000000, makan: 140000 },
+    no: { umk: 38000000, kos: 9000000, makan: 120000 },
+    gb: { umk: 30000000, kos: 8500000, makan: 100000 },
+    de: { umk: 28000000, kos: 7200000, makan: 90000 },
+    fr: { umk: 27000000, kos: 7500000, makan: 95000 },
+    nl: { umk: 28000000, kos: 7800000, makan: 95000 },
+    ae: { umk: 25000000, kos: 6500000, makan: 80000 },
+    sa: { umk: 18000000, kos: 4200000, makan: 55000 },
+    my: { umk: 6500000, kos: 1400000, makan: 25000 },
+    th: { umk: 5200000, kos: 1200000, makan: 22000 },
+    vn: { umk: 4200000, kos: 950000, makan: 18000 },
+    ph: { umk: 4600000, kos: 1100000, makan: 20000 },
+    cn: { umk: 11000000, kos: 2600000, makan: 35000 },
+    tr: { umk: 8500000, kos: 2200000, makan: 35000 },
+    ru: { umk: 9500000, kos: 2400000, makan: 38000 }
+  };
+  function infoEkonomiNegara(neg) {
+    if (EKO_KHUSUS[neg]) return EKO_KHUSUS[neg];
+    if (MAJU[neg]) return { umk: 22000000, kos: 5500000, makan: 75000 };
+    return { umk: 5500000, kos: 1300000, makan: 24000 };
+  }
+  function daftarIbuKotaNegara() {
+    var W = g.KK_WILAYAH, R = g.KK_RUTE;
+    if (!W || !W.daftarProvinsiList) return [];
+    var provAll = W.daftarProvinsiList(true);
+    var perNeg = {};
+    provAll.forEach(function (p) {
+      var nk = p.negara || 'id';
+      if (nk === 'id' || perNeg[nk]) return;
+      var pref = IBU_KOTA_PREF[nk];
+      var kabId = (pref && W.semuaKab && W.semuaKab[pref]) ? pref : null;
+      if (!kabId) {
+        var kabs = W.daftarKab ? W.daftarKab(p.id) : [];
+        if (kabs.length) kabId = kabs[0].id;
+      }
+      if (!kabId) return;
+      var rk = R && R.kota && R.kota[kabId];
+      var ek = infoEkonomiNegara(nk);
+      perNeg[nk] = {
+        id: kabId,
+        nama: (rk && rk.nama) ? rk.nama : ((W.semuaKab[kabId] && W.semuaKab[kabId].nama) || kabId),
+        provinsi: namaNeg(nk),
+        negara: nk,
+        benua: /^(tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si|hu|at|cz|sk|pl|de|ch|li|it|va|sm|mt|nl|be|lu|fr|mc|ad|es|pt|gb|ie|dk|se|no|fi|is|lt|lv|ee|ua|md|by|ru)$/.test(nk) ? 'Eropa' : 'Asia',
+        umk: ek.umk, kos: ek.kos, makan: ek.makan, zona: 2
+      };
+    });
+    return Object.keys(perNeg).map(function (k) { return perNeg[k]; });
+  }
+
   g.KK_VISA = {
     MAJU: MAJU, BIAYA: BIAYA, SYARAT_WARGA_HARI: SYARAT_WARGA_HARI,
-    tingkat: tingkat, statusVisa: statusVisa, infoNegara: infoNegara, cekPindah: cekPindah, bisaPindahLN: bisaPindahLN,
-    ajukanVisa: ajukanVisa, ajukanWarga: ajukanWarga, tickHari: tickHari
+    tingkat: tingkat, statusVisa: statusVisa, wargaNegara: wargaNegara, isWargaAsing: isWargaAsing,
+    infoNegara: infoNegara, cekPindah: cekPindah, bisaPindahLN: bisaPindahLN,
+    ajukanVisa: ajukanVisa, ajukanWarga: ajukanWarga, tickHari: tickHari,
+    infoEkonomiNegara: infoEkonomiNegara, daftarIbuKotaNegara: daftarIbuKotaNegara
   };
 })(typeof window !== 'undefined' ? window : globalThis);

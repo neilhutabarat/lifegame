@@ -195,6 +195,7 @@
   }
   function aktif(S, pid) { var d = S.ojek.daftar[pid]; return !!d && d.status === 'aktif'; }
   function daftar(S, pid) {
+    if (g.KK_VISA && g.KK_VISA.isWargaAsing && g.KK_VISA.isWargaAsing(S)) return 'Mitra ojol Indonesia (Gojek/Grab) khusus untuk Warga Negara Indonesia (WNI).';
     if (!g.KK_MOTOR.punya(S)) return 'Daftar driver butuh motor sendiri, SIM C, dan STNK. Beli motor dulu di Dealer Motor atau Agen Bekas.';
     if (S.ojek.daftar[pid] && S.ojek.daftar[pid].status === 'aktif') return 'Sudah aktif sebagai mitra ' + platform(pid).nama + '.';
     /* verifikasi e-KYC digital langsung aktif hari itu juga agar pemain bisa langsung bekerja */
@@ -219,6 +220,7 @@
   function daftarCar(S, pid) {
     var id = pid === 'grab' ? 'grab' : 'gojek';
     var namaCar = id === 'grab' ? 'GrabCar' : 'GoCar';
+    if (g.KK_VISA && g.KK_VISA.isWargaAsing && g.KK_VISA.isWargaAsing(S)) return 'Mitra ' + namaCar + ' Indonesia khusus untuk Warga Negara Indonesia (WNI).';
     if (!S.mobil) return 'Daftar ' + namaCar + ' butuh mobil sendiri dan SIM A. Beli mobil dulu di Dealer Mobil.';
     if (g.KK_MOBIL && g.KK_MOBIL.pikap && g.KK_MOBIL.pikap(S)) return 'Mobil pikap tidak bisa didaftarkan untuk ' + namaCar + '.';
     S.ojek.daftarMobil = S.ojek.daftarMobil || {};
@@ -245,6 +247,7 @@
   function daftarPikap(S, pid) {
     var id = pid === 'deliveree' ? 'deliveree' : 'lalamove';
     var nmP = id === 'deliveree' ? 'Deliveree Kargo' : 'Lalamove Pick Up';
+    if (g.KK_VISA && g.KK_VISA.isWargaAsing && g.KK_VISA.isWargaAsing(S)) return 'Mitra ' + nmP + ' Indonesia khusus untuk Warga Negara Indonesia (WNI).';
     if (!S.mobil || !(g.KK_MOBIL && g.KK_MOBIL.pikap && g.KK_MOBIL.pikap(S))) {
       return 'Daftar ' + nmP + ' butuh mobil pikap sendiri (Gran Max, Carry, L300, Super Cab, D-Max, dll). Beli pikap dulu di Dealer Mobil.';
     }
@@ -297,6 +300,7 @@
     return true;
   }
   function bisaOnline(S, mode) {
+    if (g.KK_VISA && g.KK_VISA.isWargaAsing && g.KK_VISA.isWargaAsing(S)) return 'Akun driver ojol Indonesia ditutup karena kewarganegaraanmu bukan WNI.';
     var lgSg = g.KK_SG && g.KK_SG.larangOjol(S); if (lgSg) return lgSg;
     var lgLn = g.KK_LN && g.KK_LN.larangOjol(S); if (lgLn) return lgLn;
     var kSup = g.KK_KERJA_SUPIR && g.KK_KERJA_SUPIR.terkunci(S); if (kSup) return kSup;

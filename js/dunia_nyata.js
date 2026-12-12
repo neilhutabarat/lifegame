@@ -1087,6 +1087,7 @@
   /* ---------- 14. Paspor, Road Trip Kuching, Wisata LN, Umrah & Haji ---------- */
   function buatPaspor(S) {
     var R = siapkan(S);
+    if (g.KK_VISA && g.KK_VISA.isWargaAsing && g.KK_VISA.isWargaAsing(S)) return 'Statusmu bukan WNI lagi — tidak bisa membuat E-Paspor RI. Urus paspor negara barumu.';
     if (R.paspor.punya) return 'Kamu sudah memiliki E-Paspor RI aktif!';
     var by = g.KK_UANG.bayarPilihan(S, 650000, 'Imigrasi: Pembuatan E-Paspor RI (10 Tahun)', S._metodeBayar || 'bank');
     if (by !== true) return by;
@@ -2148,6 +2149,7 @@
   /* ---------- 22. Jabatan Sosial (Ketua RT / Pengurus Masjid) & Koperasi RT ---------- */
   function daftarKetuaRt(S, jabatan) {
     var R = siapkan(S);
+    if (g.KK_VISA && g.KK_VISA.isWargaAsing && g.KK_VISA.isWargaAsing(S)) return 'Jabatan Ketua RT / DKM hanya untuk Warga Negara Indonesia (WNI).';
     if (R.rt.jabatan) return 'Kamu sudah menjabat sebagai ' + R.rt.jabatan + '!';
     if ((S.eko && S.eko.reputasi || 50) < 60) return 'Butuh Reputasi Sosial minimal 60 agar dipercaya warga!';
     R.rt.jabatan = jabatan === 'masjid' ? 'Pengurus DKM Masjid' : 'Ketua RT 04';
@@ -2156,6 +2158,7 @@
   }
   function pinjamKoperasiRt(S, nom) {
     var R = siapkan(S);
+    if (g.KK_VISA && g.KK_VISA.isWargaAsing && g.KK_VISA.isWargaAsing(S)) return 'Koperasi Simpan Pinjam RT ditutup untuk warga negara asing.';
     nom = Math.max(500000, Math.min(5000000, +nom || 2000000));
     if (R.rt.koperasiUtang > 0) return 'Lunasi dulu pinjaman Koperasi RT sebelumnya (' + rp(R.rt.koperasiUtang) + ').';
     R.rt.koperasiUtang = Math.round(nom * 1.05); /* bunga ringan koperasi 5% flat */
