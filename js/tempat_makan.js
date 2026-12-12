@@ -149,7 +149,7 @@
     return 1.5;
   }
   function kotaRef(S) {
-    var id = (S && S.travel && S.travel.aktif && S.travel.di) ? S.travel.di : (S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) || (S && S.kota);
+    var id = (g.KK_DIRI && g.KK_DIRI.kabDi) ? g.KK_DIRI.kabDi(S) : ((S && S.travel && S.travel.aktif && S.travel.di) ? S.travel.di : (S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) || (S && S.kota));
     return (N.kota || []).filter(function (k) { return k.id === id; })[0] || null;
   }
   function rpS(S, n) { return (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, n) : rp(n); }
@@ -327,6 +327,7 @@
     return list.map(function (x) {
       var c = {}; for (var k in x) c[k] = x[k];
       if (pk && pk.menu && pk.menu[c.id]) c.nama = pk.menu[c.id];
+      if (!c.minum && (c.ky || 0) > 0) c.mn = Math.max(c.mn || 0, (c.ky || 0) >= 50 ? 75 : 45);
       c.harga = (x.mentah && neg === 'id') ? Math.round(x.h * inflasi(S) / 500) * 500 : harga(S, x.h);
       return c;
     });
@@ -359,7 +360,8 @@
   function terapkan(S, x) {
     var d = S.diri;
     d.kenyang = batas((d.kenyang || 0) + (x.ky || 0));
-    d.minum = batas((d.minum || 0) + (x.mn || 0));
+    var mnEf = (!x.minum && (x.ky || 0) > 0) ? Math.max(x.mn || 0, (x.ky || 0) >= 50 ? 75 : 45) : (x.mn || 0);
+    d.minum = batas((d.minum || 0) + mnEf);
     if (x.st) d.stamina = Math.min(g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100, (d.stamina || 0) + x.st);
     if (x.lemak) { d.kolesterol = Math.min(100, (d.kolesterol || 20) + 2); d.asamLambung = Math.min(100, (d.asamLambung || 15) + 1.5); }
     if (x.sehat) { d.asamLambung = Math.max(0, (d.asamLambung || 15) - 5); d.imun = Math.min(100, (d.imun == null ? 75 : d.imun) + 2); }

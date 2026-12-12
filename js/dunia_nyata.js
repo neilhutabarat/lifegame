@@ -776,11 +776,13 @@
     if (by !== true) return by;
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + item.harga;
     S.diri.kenyang = batas((S.diri.kenyang || 0) + (item.kenyang || 0));
-    S.diri.minum = batas((S.diri.minum || 0) + (item.minum || 0));
+    var mnKd = (!(!item.kenyang && item.minum) && (item.kenyang || 0) > 0) ? Math.max(item.minum || 0, item.kenyang >= 45 ? 75 : 45) : (item.minum || 0);
+    S.diri.minum = batas((S.diri.minum || 0) + mnKd);
     if (item.stamina) S.diri.stamina = batasS(S, (S.diri.stamina || 0) + item.stamina);
     if (item.sehat) S.diri.kesehatan = batas((S.diri.kesehatan || 100) + 2);
     catatKalori(S, item.kalori || 420, !!item.sehat);
-    return { ok: true, menit: 15, teks: item.nama + ' (' + rp(item.harga) + ') mantap! Kenyang +' + item.kenyang + '%.' };
+    var hrgTks = (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, item.harga) : rp(item.harga);
+    return { ok: true, menit: 15, teks: item.nama + ' (' + hrgTks + ') mantap! Kenyang +' + item.kenyang + '% · Minum +' + mnKd + '%.' };
   }
 
   /* ---------- 5. Bencana Alam Nusantara + Masker N95 ---------- */
@@ -1647,7 +1649,7 @@
     if (jenis === 'aqiqah') kl.aqiqah = true; else if (jenis === 'sunatan') kl.sunat = true; else kl.baptis = true;
     kl.bahagia = Math.min(100, (kl.bahagia || 80) + 6);
     if (jenis === 'sunatan') kl.sakit = { id: 'pasca_sunat', nama: 'Pemulihan pasca sunat', berat: false, sampai: (S.hari || 0) + 3 };
-    if (S.diri) { S.diri.kenyang = 100; S.diri.stres = Math.max(0, (S.diri.stres || 0) - 10); }
+    if (S.diri) { S.diri.kenyang = 100; S.diri.minum = 100; S.diri.stres = Math.max(0, (S.diri.stres || 0) - 10); }
     (S.teman || []).slice(0, 5).forEach(function (t) { t.hubungan = Math.min(100, (t.hubungan || 40) + 5); });
     if (bukanKos(S)) ubahAkrab(R.lingkungan, 8);
     return { ok: true, menit: 180, teks: it.ikon + ' ' + it.judul + ' selesai (' + rp(it.biaya) + '). Tetangga dan teman berdatangan, hubungan membaik.' };

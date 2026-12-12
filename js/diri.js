@@ -943,7 +943,11 @@
       jarak: h.jarak || N.jarakKos,
       wilayah: wilBaru
     };
-    if (S.ojek && wilBaru) { S.ojek.lokasi = wilBaru; S.ojek.pos = { x: 0, y: 0 }; }
+    if (S.ojek && wilBaru) {
+      S.ojek.lokasi = wilBaru; S.ojek.pos = { x: 0, y: 0 };
+      S.ojek.online = false; S.ojek.tawaran = null; S.ojek.trip = null; S.ojek.balik = null; S.ojek.diWarkop = null; S.ojek.pangkalan = null;
+    }
+    if (S.motor && ((S.ojek && (S.ojek.mode || 'motor') === 'motor') || (S.motor.kotaLokasi === kotaTujuan))) S.motor.kotaLokasi = kotaTujuan;
     if (S.mobil && S.mobil.bentuk !== 'pikap') S.mobil.kotaLokasi = kotaTujuan;
     if (S.armadaMobil && S.armadaMobil[S.mobilAktif || 0] && S.armadaMobil[S.mobilAktif || 0].bentuk !== 'pikap') S.armadaMobil[S.mobilAktif || 0].kotaLokasi = kotaTujuan;
     if (S.travel && !S.travel.trip) { S.travel.aktif = false; S.travel.di = kotaTujuan; delete S.travel._kelilingKota; S.travel.tujuan = null; S.travel.tujuanDetail = null; S.travel.jalurPilihan = null; S.travel.antri = []; }
@@ -1467,6 +1471,7 @@
       catatPakai(S, 'ricecooker'); catatPakai(S, 'kompor'); catatPakai(S, 'mejamakan'); catatPakai(S, 'airfryer'); catatPakai(S, 'panciset');
       var efMsk = efekRumah(S);
       d.kenyang = batas(d.kenyang + 55 + efMsk.bonusKenyang);
+      d.minum = batas((d.minum || 0) + 75);
       d.asamLambung = Math.max(0, (d.asamLambung || 15) - 10);
       d.imun = Math.min(100, (d.imun == null ? 75 : d.imun) + 4);
       if (efMsk.bonusSehatMakan > 0) d.kesehatan = batas((d.kesehatan == null ? 100 : d.kesehatan) + efMsk.bonusSehatMakan);
@@ -1500,12 +1505,14 @@
   function itemMakan(id) { return N.makanan.concat(N.minuman).filter(function (x) { return x.id === id; })[0]; }
   function beli(S, id, cara) {
     var d = S.diri, x = itemMakan(id); if (!x) return 'Tidak dikenal.';
+    var isMinuman = (N.minuman || []).some(function (m) { return m.id === id; });
+    var mnBeli = (!isMinuman && (x.kenyang || 0) > 0) ? Math.max(x.minum || 0, x.kenyang >= 50 ? 75 : 45) : (x.minum || 0);
     if (cara === 'gofood') {
       var biaya = hargaGofood(S, x);
       var byGf = g.KK_UANG.bayarPilihan(S, biaya, 'GoFood ' + x.nama, S._metodeBayar || 'bank');
       if (byGf !== true) return byGf;
       S.hariIni.pribadi = (S.hariIni.pribadi || 0) + biaya;
-      d.kiriman = d.kiriman || []; d.kiriman.push({ tiba: S.hari * 1440 + S.menit + N.makanOjol.tunggu, kenyang: x.kenyang, minum: x.minum, nama: x.nama });
+      d.kiriman = d.kiriman || []; d.kiriman.push({ tiba: S.hari * 1440 + S.menit + N.makanOjol.tunggu, kenyang: x.kenyang, minum: mnBeli, nama: x.nama });
       return { ok: true, menit: 0, teks: 'Pesan ' + x.nama + ' lewat GoFood ' + rp(biaya) + ' termasuk ongkir. Sampai sekitar ' + N.makanOjol.tunggu + ' menit lagi.' };
     }
     var h = hargaItem(S, x);
@@ -1520,7 +1527,7 @@
     var byW = g.KK_UANG.bayarPilihan(S, h + parkirRp, 'Warung: ' + x.nama + (parkirRp ? ' + Parkir' : ''), S._metodeBayar || 'dompet');
     if (byW !== true) return byW;
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + h + parkirRp;
-    d.kenyang = batas(d.kenyang + x.kenyang); d.minum = batas(d.minum + x.minum);
+    d.kenyang = batas(d.kenyang + x.kenyang); d.minum = batas(d.minum + mnBeli);
     if (x.melek) d.stamina = batasS(S, d.stamina + x.melek);
     /* P87 (Ide #6): Dampak pola makan jangka panjang (Asam lambung, Kolesterol, Imun) */
     if (id === 'gorengan' || id === 'mie') {
@@ -1532,7 +1539,6 @@
     }
     if (g.KK_REAL && g.KK_REAL.catatMakan) g.KK_REAL.catatMakan(S, id);
     var diKedai = d.posisi === 'kedai', menit = diKedai ? 10 : 15;
-    var isMinuman = (N.minuman || []).some(function (m) { return m.id === id; });
     var warnaM = id === 'air' ? '#e0f2fe' : id === 'susu' ? '#ffffff' : (id === 'kopi' || id === 'kopisusu') ? '#451a03' : id === 'teh' ? '#b45309' : '#f59e0b';
     var alatM = (id === 'mie' || id === 'bakso') ? 'sumpit' : (id === 'ayam' || id === 'gorengan' || id === 'pecel') ? 'tangan' : 'sendok';
     return {
@@ -3261,12 +3267,13 @@
     return { ok: true, teks: 'Biaya rumah tangga (' + pk.nama + ') ' + rp(h) + ' dibayarkan. Makan sekeluarga di rumah gratis sampai ' + KAL.tgl(S.rumahTangga.aktifSampai).d + ' ' + N.namaBulan[KAL.tgl(S.rumahTangga.aktifSampai).m - 1] + '!' };
   }
   function makanDiRumah(S) {
-    if (S.diri.posisi !== 'kos') return 'Pulang ke rumah/kos dulu untuk makan masakan rumah.';
-    if (!S.rumahTangga || (S.rumahTangga.aktifSampai || -1) < S.hari) return 'Stok dapur kosong. Berikan nafkah bulanan di aplikasi Keluarga agar pasangan bisa belanja kebutuhan rumah tangga.';
-    S.diri.kenyang = batas(S.diri.kenyang + 80);
-    S.diri.minum = batas(S.diri.minum + 35);
-    S.diri.stamina = batasS(S, S.diri.stamina + 8);
-    return { ok: true, menit: 20, teks: 'Makan masakan rumah bersama keluarga (Gratis dari nafkah dapur). Kenyang & segar!' };
+    if (S.diri.posisi !== 'kos') return 'Pulang ke rumah/kos dulu untuk makan & minum gratis di rumah.';
+    var rtAktifR = !!(S.rumahTangga && (S.rumahTangga.aktifSampai || -1) >= S.hari);
+    S.diri.kenyang = 100;
+    S.diri.minum = 100;
+    S.diri.stamina = batasS(S, (S.diri.stamina || 0) + 10);
+    S.diri.asamLambung = Math.max(0, (S.diri.asamLambung || 15) - 10);
+    return { ok: true, menit: 20, teks: rtAktifR ? '🏠 Makan & minum masakan rumah bersama keluarga (Gratis · Kenyang 100%, Minum 100%).' : '🏠 Makan & minum di rumah (Gratis · Kenyang 100%, Minum 100%).' };
   }
   /* pendidikan kuliah & pekerjaan luar rumah (pasangan atau anggota keluarga usia >= 18; bisa dibayar suami, istri, atau patungan 50/50) */
   function bayarPendidikan(S, biaya, ket, sumber) {
@@ -8648,5 +8655,5 @@
     infoLokasiRental: infoLokasiRental, bukaRentalPs: bukaRentalPs, toggleTutupRentalPs: toggleTutupRentalPs, tutupUsahaRentalPs: tutupUsahaRentalPs, tarikKasRentalPs: tarikKasRentalPs, aturJamRentalPs: aturJamRentalPs, beliTvRentalPs: beliTvRentalPs, tambahUnitRentalPs: tambahUnitRentalPs, jualUnitRentalPs: jualUnitRentalPs,
     aturTarifRentalPs: aturTarifRentalPs, beliKasetRentalPs: beliKasetRentalPs, aturPenjagaRentalPs: aturPenjagaRentalPs, aturGajiPenjagaRentalPs: aturGajiPenjagaRentalPs, aturShiftPenjagaRentalPs: aturShiftPenjagaRentalPs, upgradeTempatRentalPs: upgradeTempatRentalPs, pindahLokasiRentalPs: pindahLokasiRentalPs,
     stokMinumRentalPs: stokMinumRentalPs, beliTokenRentalPs: beliTokenRentalPs, jalanRentalPs: jalanRentalPs,
-    beliTokenKos: beliTokenKos, punya: punya, milik: milik, tempat: tempat, adaAc: adaAc, adaSpringbed: adaSpringbed, muatBarangRumah: muatBarangRumah, hunianInfo: hunianInfo, hargaSewaHunian: hargaSewaHunian, setHunianAwal: setHunianAwal, pindahHunianSewa: pindahHunianSewa, barang: barang, kameraHp: kameraHp, gantiHari: gantiHari, ramah: ramah, lambat: lambat, kota: kota, kotaDi: kotaDi, kabDi: kabDi, faktorTerpencil: faktorTerpencil };
+    beliTokenKos: beliTokenKos, punya: punya, milik: milik, tempat: tempat, adaAc: adaAc, adaSpringbed: adaSpringbed, muatBarangRumah: muatBarangRumah, hunianInfo: hunianInfo, hargaSewaHunian: hargaSewaHunian, setHunianAwal: setHunianAwal, pindahHunianSewa: pindahHunianSewa, barang: barang, kameraHp: kameraHp, istriBolehHbLuar: istriBolehHbLuar, gantiHari: gantiHari, ramah: ramah, lambat: lambat, kota: kota, kotaDi: kotaDi, kabDi: kabDi, faktorTerpencil: faktorTerpencil };
 })(window);

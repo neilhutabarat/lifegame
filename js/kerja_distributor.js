@@ -1443,7 +1443,7 @@
     if (id === 'agustus') {
       d.acara = d.acara || {}; d.acara.agustus = S.hari;
       var hd = [0, 50000, 100000, 150000][acak(0, 3)], hn = hd ? nilai(S, hd) : 0; if (hn) masukBank(S, hn, 'Hadiah lomba 17 Agustus kantor');
-      if (sx) sx.kenyang = Math.min(100, (sx.kenyang || 0) + 30);
+      if (sx) { sx.kenyang = Math.min(100, (sx.kenyang || 0) + 30); sx.minum = Math.min(100, (sx.minum || 0) + 35); }
       return '🇮🇩 Upacara bendera lalu lomba makan kerupuk, balap karung, dan tarik tambang antar-supir. ' + (hn ? 'Kamu juara, hadiah ' + rp(hn) + ' masuk rekening.' : 'Belum juara tahun ini, tapi seru.');
     }
     if (id === 'gathering') {

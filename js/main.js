@@ -872,6 +872,7 @@
       if ($('h-ojol').parentElement) $('h-ojol').parentElement.hidden = !tampilOjolHud;
     }
     setTeks($('h-merchant'), String(fmtHudRpAtauAsing(UANG.merchantTotal(S))));
+    if (UANG && UANG.sinkronRekeningIndo) UANG.sinkronRekeningIndo(S);
     var bankLnHud = (infoUangHud && infoUangHud.asing && window.KK_LN && window.KK_LN.bankLnAktif) ? window.KK_LN.bankLnAktif(S, infoUangHud.neg) : null;
     if (bankLnHud && bankLnHud.buka) {
       setTeks($('h-bank'), String(fmtHudUangLokal(bankLnHud.saldo || 0, infoUangHud)));
@@ -4509,7 +4510,7 @@
     var html = kepalaApp('Makan · GoFood', 'Kenyang ' + Math.round(d.kenyang) + '% · Minum ' + Math.round(d.minum) + '%') +
       segTab('makanTab', [['gofood', '🛵 GoFood'], ['rokok', '🚬 Rokok (' + totRkk + ' btg)']], mTab) + pesanApp();
     if (d.posisi === 'kos') {
-      html += '<div class="cat-strip">' + (rtAktif ? '<button type="button" class="pilih" data-aksi="makanRumah:1">🏠 Makan Rumah (Gratis)</button>' : '') +
+      html += '<div class="cat-strip"><button type="button" class="pilih" data-aksi="makanRumah:1">🏠 Makan & Minum di Rumah (Gratis)</button>' +
         '<button type="button" data-aksi="minumAir:1">💧 Minum Air Galon</button><button type="button" data-app="pasarpokok">🛒 Dapur Rumah</button></div>';
     }
     if (mTab === 'rokok') {
@@ -4658,7 +4659,7 @@
     var html = kepalaApp('Properti & Hunian', daftarR.length + ' rumah milik · ' + (S.rumah.jenis === 'rumah' ? 'Rumah sendiri' : (hSkrg ? hSkrg.nama : 'Sewa') + ' ' + rupiahPendek(S.rumah.sewa) + '/bln')) +
       '<div class="kartu-hero"><small>' + (S.rumah.jenis === 'rumah' ? 'Tempat Tinggal Milik Sendiri' : 'Hunian Sewa Aktif (' + rupiah(S.rumah.sewa) + '/bln)') + ' · Penghasilan ' + rupiahPendek(gaji) + '/bln</small>' +
       '<b>' + esc(labelTempat) + '</b></div>' +
-      (S.travel && S.travel.aktif && !S.travel.trip && kotaAktSkrg !== S.kota ? '<div class="isbat" style="margin:0 0 8px">🚗 Kamu sedang parkir Travel di <b>' + esc((RUTE && RUTE.nama) ? RUTE.nama(kotaAktSkrg) : kotaAktSkrg) + '</b>. Sewa atau beli hunian di sini akan langsung menetap &amp; memarkir mobilmu di sini (tanpa pulang ke kota asal).</div>' : '') +
+      (kotaAktSkrg && S.kota && kotaAktSkrg !== S.kota ? '<div class="isbat" style="margin:0 0 8px">📍 Kamu sedang berada di <b>' + esc((RUTE && RUTE.nama) ? RUTE.nama(kotaAktSkrg) : kotaAktSkrg) + '</b>. Sewa atau beli hunian di sini akan langsung menetap &amp; memindahkan kendaraanmu ke sini (tanpa pulang ke kota asal).</div>' : '') +
       (S.rumahLama ? '<div class="kartu-item" style="margin-bottom:8px"><div><span class="ki-tag">🏚️ Ditinggal</span><b>Hunian lama di ' + esc(S.rumahLama.kabNama || '') + '</b><small>Sewa ' + rupiah(S.rumahLama.sewa) + '/bln' + (S.rumahLama.tunggakan ? ' · Tunggakan ' + rupiah(S.rumahLama.tunggakan) : '') + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="hentiSewaLama:1">Hentikan Sewa</button></div></div>' : '') +
       segTab('propTab', [['sewa', '🏢 Sewa'], ['milik', '🏠 Rumah (' + daftarR.length + ')'], ['beli', '🔑 Beli / KPR'], ['tanah', '🗺️ Tanah (' + ((S.properti.tanah && S.properti.tanah.length) || 0) + ')']], pTab) + pesanApp();
     if (pTab === 'sewa') {
@@ -8013,8 +8014,9 @@
     else if (nama === 'rpsTab') { app.rpsTab = nilai; app.pesan = ''; }
     else if (nama === 'hadiahKat') { app.hadiahKat = nilai; return bukaHadiah(app.hadiahTargetJenis || 'keluarga', app.hadiahTargetId || ''); }
     else if (nama === 'pindahHunianSewa') {
-      if (S.ojek.online) { app.pesan = 'Berhenti narik dulu sebelum pindah hunian.'; app.salah = true; return bukaHP('properti'); }
+      if (S.ojek && S.ojek.online && (S.ojek.trip || S.ojek.balik)) { app.pesan = 'Selesaikan order narik dulu sebelum pindah hunian.'; app.salah = true; return bukaHP('properti'); }
       if (S.travel && S.travel.aktif && S.travel.trip) { app.pesan = 'Selesaikan perjalanan di jalan dulu sebelum sewa/pindah hunian.'; app.salah = true; return bukaHP('properti'); }
+      if (S.transit) { app.pesan = 'Selesaikan perjalanan dulu sebelum pindah hunian.'; app.salah = true; return bukaHP('properti'); }
       var kPhAkt = kotaAktifSekarang();
       var hPhInfo = DIRI.hunianInfo ? DIRI.hunianInfo(nilai) : { nama: nilai };
       var hrgPh = DIRI.hargaSewaHunian ? DIRI.hargaSewaHunian(S, nilai, kPhAkt) : S.rumah.sewa;
@@ -8027,7 +8029,7 @@
         simpan();
         setTimeout(function () {
           animasi = false; pindahAnim = null; S.diri.posisi = 'kos'; lompatWaktu(rph.menit || 45);
-          simpan(); perbaruiAksi(); panelTravel(true); perbaruiHUD(true); toast(rph.teks, 3800);
+          simpan(); perbaruiAksi(); panelOjek(true); panelTravel(true); perbaruiHUD(true); toast(rph.teks, 3800);
         }, 2600);
       };
       var negPhAkt = (window.KK_LN && window.KK_LN.negaraKab) ? window.KK_LN.negaraKab(kPhAkt) : 'id';
@@ -8272,7 +8274,7 @@
     else if (nama === 'petaCara') { app.petaCara = nilai; app.pesan = ''; }
     else if (nama === 'petaTeman') { app.petaTemanId = nilai; app.pesan = ''; }
     else if (nama === 'petaNeg') { app.petaNeg = nilai; app.petaReg = regionDariNegara(nilai); app.petaProv = null; app.petaKab = null; app.petaKec = null; app.pesan = ''; return bukaLembar('pilih_prov', popupProvinsi('petaProv', nilai, 'petaPopNegList')); }
-    else if (nama === 'petaProv') { app.petaProv = nilai; app.petaKab = null; app.petaKec = null; app.pesan = ''; }
+    else if (nama === 'petaProv') { app.petaProv = nilai; app.petaKab = null; app.petaKec = null; app.pesan = ''; app.nama = 'peta'; }
     else if (nama === 'petaPopNeg') { return bukaLembar('pilih_benua', popupBenua('peta')); }
     else if (nama === 'petaBenua') { app.petaBenua = nilai; return bukaLembar('pilih_reg', popupRegion('peta', nilai)); }
     else if (nama === 'petaReg') { app.petaReg = nilai; return bukaLembar('pilih_neg', popupNegara('petaNeg', nilai, 'peta')); }
@@ -8299,8 +8301,8 @@
           return '<button type="button" class="kartu-item" style="text-align:left;cursor:pointer" data-aksi="petaKec:' + kc.id + '"><div><span class="ki-tag">' + kc.desa.length + ' desa/kg</span><b>' + esc(kc.nama) + (kc.pulau ? ' ⛵' : '') + '</b></div></button>';
         }).join('') + '</div>');
     }
-    else if (nama === 'petaKab') { app.petaKab = nilai; app.petaKec = null; app.pesan = ''; }
-    else if (nama === 'petaKec') { app.petaKec = nilai; app.pesan = ''; }
+    else if (nama === 'petaKab') { app.petaKab = nilai; app.petaKec = null; app.pesan = ''; app.nama = 'peta'; }
+    else if (nama === 'petaKec') { app.petaKec = nilai; app.pesan = ''; app.nama = 'peta'; }
     else if (nama === 'realTab') { app.realTab = nilai; app.pesan = ''; }
     else if (nama === 'pergiBebasJalur' && REAL) {
       var idxJp = +nilai, pending = app._petaJalurPending;
@@ -9444,7 +9446,7 @@
     else if (nama === 'setWilRumah') {
       var pwr = nilai.split('|'), kbId = pwr[0], kcId = pwr[1], pilKend = pwr[2] || '';
       if (sedangAnimasi()) { toast('Tunggu aktivitas perjalanan selesai dulu.', 2000); return; }
-      if (S.ojek && S.ojek.online) { toast('Berhenti narik ojol dulu sebelum pindah kota/daerah.', 2400); return; }
+      if (S.ojek && S.ojek.online && (S.ojek.trip || S.ojek.balik)) { toast('Selesaikan order ojol dulu sebelum pindah kota/daerah.', 2400); return; }
       if (S.travel && S.travel.aktif && S.travel.trip) { toast('Selesaikan perjalanan Travel di jalan dulu sebelum pindah domisili.', 2400); return; }
       if (S.surat && S.surat.tilang && S.surat.tilang.length > 0) { toast('Lunasi dulu tilang ETLE di menu Surat & Polisi sebelum pindah domisili.', 2600); return; }
       if (window.KK_WILAYAH) {
@@ -10490,6 +10492,9 @@
       if (klIk) pasanganIkut = { nama: klIk.nama, gender: klIk.gender, tampilan: klIk.tampilan };
     }
     var multLayarP = menitP > 240 ? Math.min(120, Math.max(3, Math.ceil(menitP / 35))) : 3;
+    if (S.ojek) { S.ojek.online = false; S.ojek.tawaran = null; S.ojek.diWarkop = null; S.ojek.pangkalan = null; }
+    if (S.travel && !S.travel.trip) { S.travel.aktif = false; S.travel.tujuan = null; S.travel.tujuanDetail = null; S.travel.jalurPilihan = null; S.travel.antri = []; delete S.travel._kelilingKota; }
+    travelKunci = '';
     app._pindahDraft = null;
     tutupLembar();
     S.transit = {
@@ -11839,16 +11844,18 @@
   /* pindah rumah dengan animasi pikap */
   var pindahAnim = null;
   function pindahRumah(ke, rumahIdx) {
-    if (S.ojek.online) { app.pesan = 'Berhenti narik dulu.'; app.salah = true; return bukaHP('properti'); }
+    if (S.ojek && S.ojek.online && (S.ojek.trip || S.ojek.balik)) { app.pesan = 'Selesaikan order narik dulu.'; app.salah = true; return bukaHP('properti'); }
+    if (S.travel && S.travel.aktif && S.travel.trip) { app.pesan = 'Selesaikan perjalanan di jalan dulu.'; app.salah = true; return bukaHP('properti'); }
     if (!S.usaha.berhentiSewa && S.fase === 'buka' && !kepalaMasuk()) { app.pesan = 'Selesaikan aktivitas dulu sebelum pindahan.'; app.salah = true; return bukaHP('properti'); }
     var r = PROPERTI.pindah(S, ke, false, rumahIdx); if (!r || !r.ok) { app.pesan = r; app.salah = true; return bukaHP('properti'); }
+    travelKunci = '';
     tutupLembar(); if (R) tutupRacik();
     animasi = true; pindahAnim = { mulai: performance.now(), pikap: r.pikap, warna: S.mobil ? S.mobil.id : null };
     simpan();
     setTimeout(function () {
       animasi = false; pindahAnim = null; S.diri.posisi = 'kos'; lompatWaktu(r.menit);
       if (S.travel && !S.travel.trip) { S.travel.di = S.kota; delete S.travel._kelilingKota; S.travel.tujuan = null; S.travel.tujuanDetail = null; S.travel.jalurPilihan = null; S.travel.antri = []; }
-      simpan(); perbaruiAksi(); perbaruiHUD(true); toast(r.teks, 4200);
+      simpan(); perbaruiAksi(); panelOjek(true); panelTravel(true); perbaruiHUD(true); toast(r.teks, 4200);
     }, 3800);
   }
   /* ngojek */
@@ -13678,7 +13685,8 @@
       '</div>' +
       '<h3 class="subjudul" style="margin:6px 0 2px">🍽️ Kebutuhan Dasar</h3>' +
       '<div class="grid-2 grid-aksi-ramping">' +
-        kartuAksi('tempatMakan:1', '🍽️', 'Makan & Minum', 'Kenyang ' + kyPct + '% · Minum ' + mnPct + '%', kyPct < 35 || mnPct < 35) +
+        (diKos ? kartuAksi('makanRumah:1', '🏠', 'Makan & Minum Rumah', 'Gratis · isi penuh 100%', kyPct < 65 || mnPct < 65) : '') +
+        kartuAksi('tempatMakan:1', '🍽️', 'Makan di Luar', 'Kenyang ' + kyPct + '% · Minum ' + mnPct + '%', !diKos && (kyPct < 35 || mnPct < 35)) +
         kartuAksi('app:makan', '🛵', 'GoFood', 'Pesan antar ke lokasimu', false) +
         (diKos ? kartuAksi('makan:air', '💧', 'Minum Air', 'Air galon rumah', false) : '') +
         (((S.diri && S.diri.bekal) || []).length ? kartuAksi('bekal:1', '🛍️', 'Bekal (' + S.diri.bekal.length + ')', 'Makan yang dibungkus', true) : '') +
@@ -14446,10 +14454,9 @@
     }
     tombol.push(['tidurMalam:1', '😴 Tidur']);
     if (DIRI.totalBatangRokok && DIRI.totalBatangRokok(S) > 0) tombol.push(['merokok:1', '🚬 Rokok (' + DIRI.totalBatangRokok(S) + ')']);
-    tombol.push(['app:hobi', '🎯 Akhir Pekan'], ['tempatMakan:1', '🍽️ Makan & Minum']);
+    tombol.push(['app:hobi', '🎯 Akhir Pekan'], ['makanRumah:1', '🏠 Makan & Minum (Gratis)'], ['tempatMakan:1', '🍽️ Makan di Luar']);
     lain.push(['istirahat:olahraga', '🏃 Olahraga']);
     if ((S.diri.hb || 0) >= 15) lain.push(['meTime:1', 'Me time']);
-    if (rtAktif) lain.push(['makanRumah:1', 'Makan Rumah']);
     if (masak) lain.push(['makan:masak', 'Masak']);
     if (DIRI.adaKonsol(S)) lain.push(['istirahat:ps', 'Main PS']);
     if (ada('tv')) lain.push(['istirahat:tv', 'Nonton TV']);
@@ -15968,11 +15975,10 @@
       '<h3 class="subjudul">Aksi Cepat Makan & Minum</h3><div class="grid-2">' +
       '<div class="kartu-item"><div><span class="ki-tag milik">Singgah ke tempat</span><b>🍽️ Makan & Minum</b><small>' + (infoUangAktif().asing ? 'Kedai kopi, restoran, kuliner lokal & minimarket' : 'Warkop, warung, rumah makan & minimarket') + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-diri="tempatMakan:1">Pilih Tempat</button></div></div>' +
       '<div class="kartu-item"><div><span class="ki-tag">Hidrasi Cepat</span><b>💧 Minum Air</b><small>' + (!diKedai && DIRI.punya(S, 'dispenser') ? 'Gratis dari dispenser rumah' : 'Segarkan dahaga cepat') + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-diri="makan:air">Minum</button></div></div>' +
-      (rtAktif && !diKedai
-        ? '<div class="kartu-item"><div><span class="ki-tag milik">Gratis</span><b>🏠 Makan di Rumah</b><small>Stok dapur rumah tangga tersedia</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-diri="makanRumah:1">Makan</button></div></div>'
-        : bisaMasak
-          ? '<div class="kartu-item"><div><span class="ki-tag">Hemat Rp7rb</span><b>🍳 Masak Sendiri</b><small>Lebih hemat di ' + esc(DIRI.tempat(S)) + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-diri="makan:masak">Masak</button></div></div>'
-          : d.sakit
+      (!diKedai
+        ? '<div class="kartu-item"><div><span class="ki-tag milik">Gratis · 100%</span><b>🏠 Makan & Minum di Rumah</b><small>Isi penuh kenyang &amp; minum di ' + esc(DIRI.tempat(S)) + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-diri="makanRumah:1">Makan</button></div></div>' +
+          (bisaMasak ? '<div class="kartu-item"><div><span class="ki-tag">Hemat Rp7rb</span><b>🍳 Masak Sendiri</b><small>Lebih hemat di ' + esc(DIRI.tempat(S)) + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-diri="makan:masak">Masak</button></div></div>' : '')
+        : d.sakit
             ? '<div class="kartu-item"><div><span class="ki-tag promo">Berobat</span><b>🏥 Apotek & RS</b><small>Obati ' + esc(d.sakit.nama) + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-diri="app:apotek">Buka</button></div></div>'
             : diKedai
               ? '<div class="kartu-item"><div><span class="ki-tag">Istirahat</span><b>🏠 Pulang</b><small>Kembali ke ' + esc(DIRI.tempat(S)) + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-diri="pulang:1">Pulang</button></div></div>'

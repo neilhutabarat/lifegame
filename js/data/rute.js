@@ -5433,7 +5433,7 @@
   }
   var ISTIRAHAT = {
     menepi: { nama: 'Menepi tidur sebentar', menit: 20, biaya: 0, stamina: 22 },
-    makan: { nama: 'Rumah makan', menit: 45, biaya: 40000, kenyang: 70, minum: 60, stamina: 12 },
+    makan: { nama: 'Rumah makan', menit: 45, biaya: 40000, kenyang: 70, minum: 75, stamina: 12 },
     rehat: { nama: 'Rehat 2 jam', menit: 120, biaya: 0, stamina: 55 },
     penginapan: { nama: 'Penginapan (tidur 7 jam)', menit: 420, biaya: 250000, stamina: 100 }
   };

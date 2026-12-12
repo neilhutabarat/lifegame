@@ -462,7 +462,11 @@
     var LN = g.KK_LN;
     if (LN && LN.infoMataUang) {
       var im = LN.infoMataUang(S);
-      if (im && im.asing) return Math.floor((im.saldo || 0) * (im.kurs || 1));
+      if (im && im.asing) {
+        var bLnD = LN.bankLnAktif ? LN.bankLnAktif(S, im.neg) : null;
+        var lokTot = (im.saldo || 0) + ((bLnD && bLnD.buka) ? (bLnD.saldo || 0) : 0);
+        return Math.floor(lokTot * (im.kurs || 1));
+      }
     }
     return danaKas(S) + Math.max(0, (S.uang && S.uang.dompet) || 0);
   }
@@ -471,7 +475,7 @@
     if (LN && LN.infoMataUang) {
       var im = LN.infoMataUang(S);
       if (im && im.asing && g.KK_UANG && g.KK_UANG.bayarPilihan) {
-        return g.KK_UANG.bayarPilihan(S, jml, ket, 'dompet') === true ? Math.round(jml) : 0;
+        return g.KK_UANG.bayarPilihan(S, jml, ket, 'bank') === true ? Math.round(jml) : 0;
       }
     }
     return bayarKasTravel(S, jml, ket, S.hari, true);
@@ -1044,7 +1048,10 @@
       if (!T.konfirmasiInap) { T.konfirmasiInap = true; return 'Ada ' + pnp + ' penumpang di mobil. Menginap 7 jam membuat mereka kesal dan nilai turun. Tekan lagi untuk tetap menginap.'; }
     }
     T.konfirmasiInap = false;
-    if (x.biaya > 0) { if (dana(S) < x.biaya) return 'Uang tidak cukup (' + rp(x.biaya) + ').'; bayar(S, x.biaya, jenis === 'makan' ? 'Makan di rumah makan' : x.nama); }
+    if (x.biaya > 0) {
+      if (dana(S) < x.biaya) return 'Uang tidak cukup (' + fmtUang(S, x.biaya) + ').';
+      if (bayar(S, x.biaya, jenis === 'makan' ? 'Makan di rumah makan' : x.nama) <= 0) return 'Uang tidak cukup (' + fmtUang(S, x.biaya) + ').';
+    }
     if (x.kenyang) d.kenyang = Math.min(100, d.kenyang + x.kenyang); if (x.minum) d.minum = Math.min(100, d.minum + x.minum);
     d.stamina = Math.min(KK_STAMINA_MAKS(S), d.stamina + (x.stamina || 0) + (x.melek || 0));
     if (tr) {
@@ -1055,7 +1062,7 @@
         else if (jenis === 'makan') { t2.penalti -= 0.2; }
       }
     }
-    return { ok: true, menit: x.menit, teks: x.nama + ' selesai (' + (x.menit >= 60 ? (x.menit / 60).toLocaleString('id-ID') + ' jam' : x.menit + ' menit') + (x.biaya ? ', ' + rp(x.biaya) : '') + ').' };
+    return { ok: true, menit: x.menit, teks: x.nama + ' selesai (' + (x.menit >= 60 ? (x.menit / 60).toLocaleString('id-ID') + ' jam' : x.menit + ' menit') + (x.biaya ? ', ' + fmtUang(S, x.biaya) : '') + ').' };
   }
   function istirahat(S, jenis) { return ISTI(S, jenis); }
   /* P559: BBM eceran ala warung Madura (botol/jerigen) — lebih mahal dari SPBU, tapi ada di mana saja. */

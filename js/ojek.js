@@ -748,8 +748,8 @@
     if (x.sifatPnp === 'dermawan') {
       kabar.push('🌟 Penumpang Dermawan (' + x.nama + '): Sangat puas dengan pelayananmu dan memberikan tip besar ' + rp(x.tip || 15000) + '!');
     } else if (x.sifatPnp === 'order_fiktif') {
-      if (S.diri) S.diri.kenyang = Math.min(100, (S.diri.kenyang || 50) + 45);
-      kabar.push('📦 Order Fiktif! Nomor pemesan tidak aktif saat tiba di titik antar — pihak aplikasi mengganti rugi saldo & makanannya boleh kamu makan (+45% kenyang)!');
+      if (S.diri) { S.diri.kenyang = Math.min(100, (S.diri.kenyang || 50) + 45); S.diri.minum = Math.min(100, (S.diri.minum || 50) + 45); }
+      kabar.push('📦 Order Fiktif! Nomor pemesan tidak aktif saat tiba di titik antar — pihak aplikasi mengganti rugi saldo & makanan+minumannya boleh kamu santap (+45% kenyang & +45% minum)!');
     }
     if (isCarS && x.km >= 18 && g.KK_DIRI && g.KK_DIRI.pakaiEtoll) {
       var tarifTol = x.km >= 60 ? 35000 : 14000;
