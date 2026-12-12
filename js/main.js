@@ -13203,7 +13203,8 @@
       '<div class="kd-suhu" id="kd-suhu">' + kb.suhu + '°C</div>' +
       '<div class="kd-sub' + subCls + '" id="kd-udara-txt">' + subTxt + '</div>' +
       '<div class="kd-sub">' + bbmD + '</div></div>' +
-      '<button type="button" class="kd-btn ' + modeCls + '" data-kd="modeCycle" title="Ganti mode AC / Heater / Off"><span>' + modeIkon + ' ' + modeLbl + '</span></button>' +
+      '<button type="button" class="kd-btn ' + (kb.modeAc === 'ac' ? 'ac-on' : 'off') + '" data-kd="setMode:ac" title="Nyalakan / matikan AC Dingin (10–25°C)"><span>❄️ ' + (kb.modeAc === 'ac' ? ('AC ' + kb.acTarget + '°') : 'AC') + '</span></button>' +
+      '<button type="button" class="kd-btn ' + (kb.modeAc === 'heater' ? 'heat' : 'off') + '" data-kd="setMode:heater" title="Nyalakan / matikan Heater (20–35°C)"><span>🔥 ' + (kb.modeAc === 'heater' ? ('Htr ' + kb.acTarget + '°') : 'Heater') + '</span></button>' +
       '<div class="kd-row"><button type="button" class="kd-mini" data-kd="suhu:-1" title="Lebih dingin">−</button><button type="button" class="kd-mini" data-kd="suhu:1" title="Lebih hangat">+</button></div>' +
       '<button type="button" class="kd-btn' + (kb.tertutupJml < 4 ? ' aktif' : '') + '" data-kd="toggleWin" title="Buka/ciutkan kontrol jendela"><span>🪟 ' + valWin + '%</span></button>';
     if (_kabinDockBuka) {
@@ -17904,6 +17905,11 @@
         if (!b || !S || !TRAVEL) return;
         e.stopPropagation();
         var kd = b.dataset.kd.split(':'), act = kd[0], val = kd[1];
+        if (act === 'setMode') {
+          var kbM = TRAVEL.infoKabin(S);
+          var nxtM = kbM.modeAc === val ? 'off' : val;
+          return aksiTravel('setModeAc', nxtM);
+        }
         if (act === 'modeCycle') {
           var kb = TRAVEL.infoKabin(S);
           var nxt = kb.modeAc === 'ac' ? 'heater' : kb.modeAc === 'heater' ? 'off' : 'ac';

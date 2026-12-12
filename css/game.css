@@ -1743,6 +1743,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
 }
 .kd-btn[data-hold-win] { touch-action: none; }
 .kd-btn.aktif { background: #1f8a80; border-color: #0f766e; color: #fff; }
+.kd-btn.ac-on { background: #0284c7; border-color: #0369a1; color: #fff; }
 .kd-btn.heat { background: #ea580c; border-color: #c2410c; color: #fff; }
 .kd-btn.off { background: rgba(100, 116, 139, 0.16); color: #475569; }
 .kd-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 100%; flex-shrink: 0; }
