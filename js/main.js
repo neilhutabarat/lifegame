@@ -10096,17 +10096,22 @@
       return mulaiHb(phl[1] === '1', phl.slice(2).join('|'), loc);
     }
     else if (nama === 'masukHotel') {
-      var rMh = DIRI.masukHotel ? DIRI.masukHotel(S, nilai) : DIRI.menginapLuar(S, nilai);
-      if (rMh && rMh.ok) {
-        tutupLembar();
-        if (SUARA) SUARA.bunyi('tap');
-        travelKunci = '';
-        simpan(); perbaruiHUD(true); perbaruiAksi();
-        toast(rMh.teks, 3600);
-        return;
-      }
-      toast(String(rMh || 'Gagal check-in hotel.'), 2600);
-      return;
+      var hObjM = (DIRI.PENGINAPAN_LUAR || []).filter(function (p) { return p.id === nilai; })[0];
+      if (!hObjM) { toast('Pilihan penginapan tidak ditemukan.', 2400); return; }
+      return mintaKonfirmBayar('Check-in ' + hObjM.nama, hObjM.harga, function (metode) {
+        S._metodeBayar = metode;
+        var rMh = DIRI.masukHotel ? DIRI.masukHotel(S, nilai) : DIRI.menginapLuar(S, nilai);
+        S._metodeBayar = null;
+        if (rMh && rMh.ok) {
+          tutupLembar();
+          if (SUARA) SUARA.bunyi('tap');
+          travelKunci = '';
+          simpan(); perbaruiHUD(true); perbaruiAksi();
+          toast(rMh.teks, 3600);
+          return;
+        }
+        toast(String(rMh || 'Gagal check-in hotel.'), 2600);
+      });
     }
     else if (nama === 'hotelTidur') {
       var rHt = DIRI.tidurDiHotel ? DIRI.tidurDiHotel(S) : 'Belum check-in hotel.';
@@ -10138,17 +10143,24 @@
       return;
     }
     else if (nama === 'pesanRoomService') {
-      var rRs = DIRI.roomServiceHotel ? DIRI.roomServiceHotel(S, nilai) : 'Room service tidak tersedia.';
-      if (rRs && rRs.ok) {
-        tutupLembar();
-        if (SUARA) SUARA.bunyi('makan');
-        lompatWaktu(rRs.menit || 20);
-        simpan(); perbaruiHUD(true); perbaruiAksi();
-        toast(rRs.teks, 3400);
-        return;
-      }
-      toast(String(rRs || 'Gagal pesan room service.'), 2400);
-      return;
+      var rsItem = (DIRI.HOTEL_ROOM_SERVICE || []).filter(function (m) { return m.id === nilai; })[0];
+      if (!rsItem) { toast('Menu room service tidak ditemukan.', 2200); return; }
+      var pasRsP = DIRI.pasanganIkutTravel ? DIRI.pasanganIkutTravel(S) : null;
+      var hrgRsP = rsItem.harga * (pasRsP ? 2 : 1);
+      return mintaKonfirmBayar('Room Service: ' + rsItem.nama + (pasRsP ? ' (2×)' : ''), hrgRsP, function (metode) {
+        S._metodeBayar = metode;
+        var rRs = DIRI.roomServiceHotel ? DIRI.roomServiceHotel(S, nilai) : 'Room service tidak tersedia.';
+        S._metodeBayar = null;
+        if (rRs && rRs.ok) {
+          tutupLembar();
+          if (SUARA) SUARA.bunyi('makan');
+          lompatWaktu(rRs.menit || 20);
+          simpan(); perbaruiHUD(true); perbaruiAksi();
+          toast(rRs.teks, 3400);
+          return;
+        }
+        toast(String(rRs || 'Gagal pesan room service.'), 2400);
+      }, { tanpaKredit: true });
     }
     else if (nama === 'hotelAkt') {
       var rHa = DIRI.aktivitasHotel ? DIRI.aktivitasHotel(S, nilai) : 'Tidak tersedia.';
@@ -10197,22 +10209,29 @@
       return;
     }
     else if (nama === 'inapLuar') {
-      var rin = DIRI.menginapLuar(S, nilai);
-      if (rin && rin.ok) {
-        tutupLembar(); gelapSebentar();
-        var jamInapSkrg = Math.floor(S.menit) % 1440;
-        if (rin.lewatHari && jamInapSkrg < 1260) {
-          S.menit = Math.min(1435, jamInapSkrg + rin.menit);
-        } else if (jamInapSkrg + rin.menit >= 1440) {
-          besok((jamInapSkrg + rin.menit) - 1440);
-        } else {
-          S.menit = jamInapSkrg + rin.menit;
+      var hObjIn = (DIRI.PENGINAPAN_LUAR || []).filter(function (p) { return p.id === nilai; })[0];
+      if (!hObjIn) { toast('Pilihan penginapan tidak ditemukan.', 2400); return; }
+      return mintaKonfirmBayar('Menginap ' + hObjIn.nama, hObjIn.harga, function (metode) {
+        S._metodeBayar = metode;
+        var rin = DIRI.menginapLuar(S, nilai);
+        S._metodeBayar = null;
+        if (rin && rin.ok) {
+          tutupLembar(); gelapSebentar();
+          var jamInapSkrg = Math.floor(S.menit) % 1440;
+          if (rin.lewatHari && jamInapSkrg < 1260) {
+            S.menit = Math.min(1435, jamInapSkrg + rin.menit);
+          } else if (jamInapSkrg + rin.menit >= 1440) {
+            besok((jamInapSkrg + rin.menit) - 1440);
+          } else {
+            S.menit = jamInapSkrg + rin.menit;
+          }
+          S.diri.hariTidurTerakhir = S.hari;
+          S.diri.waktuBangunTerakhir = S.hari * 1440 + S.menit;
+          if (S.travel && S.travel.trip) { S.travel.trip.wajibHenti = false; S.travel.trip.menitNyetirTerus = 0; }
+          simpan(); perbaruiHUD(true); perbaruiAksi(); toast(rin.teks, 3600); return;
         }
-        S.diri.hariTidurTerakhir = S.hari;
-        S.diri.waktuBangunTerakhir = S.hari * 1440 + S.menit;
-        simpan(); perbaruiHUD(true); perbaruiAksi(); toast(rin.teks, 3600); return;
-      }
-      else { toast(rin || 'Gagal menginap.', 2600); return; }
+        else { toast(rin || 'Gagal menginap.', 2600); return; }
+      });
     }
     else if (nama === 'bukaHotelBo') {
       return bukaHotelBo(nilai || 'hotel3');
@@ -10240,35 +10259,45 @@
       var cewekPil = (app._hotelBoList || []).filter(function (c) { return c && c.id === nilai; })[0];
       if (!cewekPil) { toast('Pilihan cewek tidak ditemukan.', 2000); return; }
       var hId = app._hotelBoId || (S.hotelAktif && S.hotelAktif.id) || 'hotel3', pIdBo = app._hotelBoPaket || 'short', kdmBo = !!app._hotelBoKondom, diamBo = !!app._hotelBoDiam, kolabBo = !!app._hotelBoKolab;
-      var resBo = DIRI.bookingHotelBo ? DIRI.bookingHotelBo(S, hId, cewekPil, pIdBo, kdmBo, diamBo, kolabBo) : 'Fitur hotel BO belum siap.';
-      if (!resBo || !resBo.ok) { toast(String(resBo || 'Gagal booking.'), 3400); return bukaHotelBo(hId); }
-      tutupLembar(); if (R) tutupRacik();
-      if (SUARA) SUARA.bunyi('hb');
-      var totBoMen = Math.max(45, Math.min(480, resBo.menit || 45));
-      var pasKolObj = (resBo.kolabIstri && resBo.pasanganKolab) ? resBo.pasanganKolab : null;
-      S.hbRun = {
-        total: totBoMen, sisa: totBoMen,
-        isLong: pIdBo !== 'short', malam: false, bangun: 0,
-        teks: resBo.teks, varian: 'hotel', gaya: 'romantis',
-        hotelId: hId, hotelNama: resBo.hotel ? resBo.hotel.nama : '',
-        nama: cewekPil.nama, nama2: pasKolObj ? pasKolObj.nama : '',
-        gB: cewekPil.gender || 'cewek', gC: pasKolObj ? (pasKolObj.gender || 'cewek') : (cewekPil.gender || 'cewek'),
-        mult: totBoMen >= 300 ? 6 : 3,
-        partnerId: (resBo.cewek && resBo.cewek.id) || cewekPil.id,
-        partnerUsia: cewekPil.usia || 23,
-        partnerTp: cewekPil.tampilan || null,
-        partnerUsia2: pasKolObj ? KAL.usia(S.hari, pasKolObj.tglLahir) : 24,
-        partnerTp2: pasKolObj ? (pasKolObj.tampilan || null) : null,
-        extraPartners: pasKolObj ? [{ id: pasKolObj.id, nama: pasKolObj.nama, g: pasKolObj.gender || 'cewek', usia: KAL.usia(S.hari, pasKolObj.tglLahir), tp: pasKolObj.tampilan || null, sumber: 'hubungan' }] : [],
-        temanId: (resBo.cewek && resBo.cewek.id) || null,
-        boKotaId: resBo.kotaId, boKotaNama: resBo.kotaNama, boTarifShort: cewekPil.tarifShort || 400000,
-        penuhMalamHotel: !!resBo.penuhMalam,
-        sumber: 'hotel_bo', pakaiKondom: !!kdmBo,
-        penetrasiDetik: 0, foreplayDetik: 0, jedaDetik: 0, jumlahJeda: 0, jmlVariasi: pIdBo === 'short' ? 1 : (pIdBo === 'long' ? 3 : 4)
-      };
-      if (!S.kec || S.kec <= 0) S.kec = 1;
-      simpan(); perbaruiAksi(); perbaruiHUD(true);
-      return;
+      var hObjBo = (DIRI.PENGINAPAN_LUAR || []).filter(function (p) { return p.id === hId; })[0] || { nama: 'Hotel', harga: 350000 };
+      var pktBo = (DIRI.PAKET_BO_HOTEL || []).filter(function (p) { return p.id === pIdBo; })[0] || { pendek: 'BO', faktor: 1 };
+      var baseTBo = Math.max(250000, Math.round(Number(cewekPil.tarifShort) || 400000));
+      var tarifCwkBo = Math.round((baseTBo * (pktBo.faktor || 1)) / 10000) * 10000;
+      var hrgKamarBo = (S.hotelAktif && S.hotelAktif.id === hObjBo.id) ? 0 : (hObjBo.harga || 0);
+      var totBoByr = hrgKamarBo + tarifCwkBo;
+      return mintaKonfirmBayar(hObjBo.nama + ' + ' + (pktBo.pendek || 'BO') + ' (' + cewekPil.nama + ')', totBoByr, function (metode) {
+        S._metodeBayar = metode;
+        var resBo = DIRI.bookingHotelBo ? DIRI.bookingHotelBo(S, hId, cewekPil, pIdBo, kdmBo, diamBo, kolabBo) : 'Fitur hotel BO belum siap.';
+        S._metodeBayar = null;
+        if (!resBo || !resBo.ok) { toast(String(resBo || 'Gagal booking.'), 3400); return bukaHotelBo(hId); }
+        tutupLembar(); if (R) tutupRacik();
+        if (SUARA) SUARA.bunyi('hb');
+        var totBoMen = Math.max(45, Math.min(480, resBo.menit || 45));
+        var pasKolObj = (resBo.kolabIstri && resBo.pasanganKolab) ? resBo.pasanganKolab : null;
+        S.hbRun = {
+          total: totBoMen, sisa: totBoMen,
+          isLong: pIdBo !== 'short', malam: false, bangun: 0,
+          teks: resBo.teks, varian: 'hotel', gaya: 'romantis',
+          hotelId: hId, hotelNama: resBo.hotel ? resBo.hotel.nama : '',
+          nama: cewekPil.nama, nama2: pasKolObj ? pasKolObj.nama : '',
+          gB: cewekPil.gender || 'cewek', gC: pasKolObj ? (pasKolObj.gender || 'cewek') : (cewekPil.gender || 'cewek'),
+          mult: totBoMen >= 300 ? 6 : 3,
+          partnerId: (resBo.cewek && resBo.cewek.id) || cewekPil.id,
+          partnerUsia: cewekPil.usia || 23,
+          partnerTp: cewekPil.tampilan || null,
+          partnerUsia2: pasKolObj ? KAL.usia(S.hari, pasKolObj.tglLahir) : 24,
+          partnerTp2: pasKolObj ? (pasKolObj.tampilan || null) : null,
+          extraPartners: pasKolObj ? [{ id: pasKolObj.id, nama: pasKolObj.nama, g: pasKolObj.gender || 'cewek', usia: KAL.usia(S.hari, pasKolObj.tglLahir), tp: pasKolObj.tampilan || null, sumber: 'hubungan' }] : [],
+          temanId: (resBo.cewek && resBo.cewek.id) || null,
+          boKotaId: resBo.kotaId, boKotaNama: resBo.kotaNama, boTarifShort: cewekPil.tarifShort || 400000,
+          penuhMalamHotel: !!resBo.penuhMalam,
+          sumber: 'hotel_bo', pakaiKondom: !!kdmBo,
+          penetrasiDetik: 0, foreplayDetik: 0, jedaDetik: 0, jumlahJeda: 0, jmlVariasi: pIdBo === 'short' ? 1 : (pIdBo === 'long' ? 3 : 4)
+        };
+        if (!S.kec || S.kec <= 0) S.kec = 1;
+        simpan(); perbaruiAksi(); perbaruiHUD(true);
+        return;
+      });
     }
     else if (nama === 'kirimPesanKel') {
       var pkpk = nilai.split('|'), rkpk = DIRI.kirimPesanKeluarga(S, pkpk[0], pkpk[1]);
