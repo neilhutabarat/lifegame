@@ -1025,6 +1025,52 @@
     }
     return kabar;
   }
+  /* P598: Tidur / Sewa Kamar Kabin di Kapal Penyeberangan — skip sampai sandar atau maks 5 jam (300 mnt) */
+  function tidurDiKapal(S, mode) {
+    var T = S && S.travel, tr = T && T.trip, d = S && S.diri;
+    if (!T || !T.aktif || T.status !== 'kapal' || !tr || (tr.sisaKapal || 0) <= 0) {
+      return 'Kamu tidak sedang berada di atas kapal penyeberangan.';
+    }
+    var pasTrv = (g.KK_DIRI && g.KK_DIRI.pasanganIkutTravel) ? g.KK_DIRI.pasanganIkutTravel(S) : null;
+    var isKamar = mode === 'kamar';
+    var hargaKamar = isKamar ? (pasTrv ? 250000 : 150000) : 0;
+    if (hargaKamar > 0) {
+      if (dana(S) < hargaKamar) return 'Uang tidak cukup untuk sewa kamar kabin kapal (' + fmtUang(S, hargaKamar) + ').';
+      if (bayar(S, hargaKamar, 'Sewa Kamar Kabin Kapal' + (pasTrv ? ' bersama ' + pasTrv.nama : '')) <= 0) {
+        return 'Uang tidak cukup untuk sewa kamar kabin kapal (' + fmtUang(S, hargaKamar) + ').';
+      }
+    }
+    var sisaSebelum = Math.max(1, tr.sisaKapal || 0);
+    var skipMenit = Math.min(300, Math.ceil(sisaSebelum));
+    var sampaiPelabuhan = sisaSebelum <= 300;
+    var maxStK = Math.max(100, g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100);
+    if (isKamar) {
+      d.stamina = maxStK;
+      d.kesehatan = Math.min(100, (d.kesehatan == null ? 100 : d.kesehatan) + 12);
+      if (pasTrv) {
+        pasTrv.bahagia = Math.min(100, (pasTrv.bahagia || 75) + 12);
+        pasTrv.perasaan = Math.min(100, (pasTrv.perasaan || 75) + 8);
+      }
+    } else {
+      d.stamina = Math.min(maxStK, (d.stamina || 0) + Math.round(skipMenit * 0.25));
+    }
+    var akhirTdr = (S.hari || 0) * 1440 + Math.floor(S.menit || 0) + skipMenit;
+    d.riwayatTidur = (d.riwayatTidur || []).concat([{ akhir: akhirTdr, jam: Math.round((skipMenit / 60) * 10) / 10 }]).slice(-4);
+    d._melekSejak = null;
+    var kabarDiri = (g.KK_DIRI && g.KK_DIRI.jalan) ? g.KK_DIRI.jalan(S, skipMenit) : [];
+    var kabarKapal = langkahKapal(S, skipMenit);
+    var durTeks = skipMenit >= 60 ? (Math.floor(skipMenit / 60) + 'j ' + (skipMenit % 60 ? (skipMenit % 60) + 'm' : '')) : (skipMenit + ' menit');
+    return {
+      ok: true,
+      menit: skipMenit,
+      sampai: sampaiPelabuhan,
+      mode: isKamar ? 'kamar' : 'dek',
+      biaya: hargaKamar,
+      kabar: (kabarDiri || []).concat(kabarKapal || []),
+      teks: (isKamar ? ('🛏️ Tidur nyenyak di Kamar Kabin Kapal' + (pasTrv ? ' bersama ' + pasTrv.nama : '') + ' (' + fmtUang(S, hargaKamar) + ')') : '😴 Tidur di Dek Kapal') +
+        ' selama ' + durTeks.trim() + (sampaiPelabuhan ? ' — kapal sudah sandar di pelabuhan!' : ' — kapal masih berlayar (sisa ' + Math.max(0, Math.ceil(tr.sisaKapal || 0)) + ' menit).')
+    };
+  }
   function jalan(S, dMenit) {
     var T = S.travel; if (!T || !T.aktif) return [];
     if (T.status === 'tunggu') {
@@ -1246,7 +1292,7 @@
   }
 
   g.KK_TRAVEL = { siapkan: siapkan, kursi: kursi, bisaMulai: bisaMulai, mulai: mulai, selesaiParkir: selesaiParkir, pilihTujuan: pilihTujuan, ubahTarif: ubahTarif, jemput: jemput, berangkat: berangkat,
-    setGigi: setGigi, kecepatan: kecepatan, kecepatanRuas: kecepatanRuas, jalan: jalan, istirahat: istirahat, isiBensin: isiBensin, infoEceran: infoEceran, isiEceran: isiEceran, panggilDerek: panggilDerek, fase: fase, cepatWaktu: cepatWaktu, estimasi: estimasi, rencana: rencana, laju: laju, bolehKhusus: bolehKhusus,
+    setGigi: setGigi, kecepatan: kecepatan, kecepatanRuas: kecepatanRuas, jalan: jalan, tidurDiKapal: tidurDiKapal, istirahat: istirahat, isiBensin: isiBensin, infoEceran: infoEceran, isiEceran: isiEceran, panggilDerek: panggilDerek, fase: fase, cepatWaktu: cepatWaktu, estimasi: estimasi, rencana: rencana, laju: laju, bolehKhusus: bolehKhusus,
     KAS_MIN: KAS_MIN, pastikanKasTravel: pastikanKasTravel, danaKas: danaKas, bayarKasTravel: bayarKasTravel, isiKasTravel: isiKasTravel, tarikKasTravel: tarikKasTravel, toggleAutoKasTravel: toggleAutoKasTravel,
     kepuasanSupir: kepuasanSupir, labelPuasSupir: labelPuasSupir, daftarMobilPenumpang: daftarMobilPenumpang, sinkronMobilSupir: sinkronMobilSupir, mobilUntukSupir: mobilUntukSupir, rekrutSupir: rekrutSupir, aturSupir: aturSupir, pecatSupir: pecatSupir, totalQrisSupir: totalQrisSupir, tarikQrisSupir: tarikQrisSupir, ruteUntukSupir: ruteUntukSupir, gantiHari: gantiHari,
     dana: dana, CEPAT_JALAN: CEPAT_JALAN, MULT_MIN: MULT_MIN, MULT_MAKS: MULT_MAKS, JEMPUT_MAKS: JEMPUT_MAKS, MAKS_SUPIR: MAKS_SUPIR,

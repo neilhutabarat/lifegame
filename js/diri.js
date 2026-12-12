@@ -1177,29 +1177,39 @@
       var hm = hpAktif(S), mah = (hm && hm.mah) || 5000, watt = (hm && hm.watt) || 10;
       var gerakAngkutan = !!(S.angkutanMitra && S.angkutanMitra.order && S.angkutanMitra.order.status && S.angkutanMitra.order.status !== 'tunggu');
       var gerakEkspedisi = !!(S.ekspedisi && S.ekspedisi.order);
-      var sedangGerak = !!(S.transit || (S.ojek && S.ojek.trip) || (S.travel && S.travel.aktif && S.travel.status !== 'tunggu') || gerakAngkutan || gerakEkspedisi);
+      var diKapalSkrg = diKapalAktif(S);
+      var sedangGerak = !diKapalSkrg && !!(S.transit || (S.ojek && S.ojek.trip) || (S.travel && S.travel.aktif && S.travel.status !== 'tunggu') || gerakAngkutan || gerakEkspedisi);
       var diRumahListrik = d.posisi === 'kos' && !S.rumah.padam;
       var sedangWarkopTravel = !!(S.travel && S.travel.aktif && S.travel.status === 'tunggu');
       var diStop = !!d.diTempat && !sedangGerak; /* P553/P557: sedang singgah di tempat (berhenti, bukan saat jalan) */
-      var listrikTersedia = !sedangGerak && (diRumahListrik || hotelAktif(S) || diStop || !!(S.ojek && S.ojek.diWarkop) || sedangWarkopTravel || !!(d.diTempat && d.diTempat.colokan) || diKapalAktif(S) || (d.posisi === 'kedai' && !(S.usaha && S.usaha.berhentiSewa) && (!g.KK_USAHA || g.KK_USAHA.listrikNyala(S)))); /* P415 + Travel Standby: colokan warkop/kafe; P556: kabin kapal */
+      var listrikTersedia = !sedangGerak && (diRumahListrik || hotelAktif(S) || diStop || !!(S.ojek && S.ojek.diWarkop) || sedangWarkopTravel || !!(d.diTempat && d.diTempat.colokan) || diKapalSkrg || (d.posisi === 'kedai' && !(S.usaha && S.usaha.berhentiSewa) && (!g.KK_USAHA || g.KK_USAHA.listrikNyala(S)))); /* P415 + P556 + P598: colokan rumah, hotel, warkop, kapal penyeberangan */
       if (sedangGerak && S.hp.cas) S.hp.cas = false;
       var cabutListrikPb = !!(listrikTersedia && (diRumahListrik || S.hp.cas));
       if (S.hp.pbAutoPasang) autoPasangPb(S, listrikTersedia, kabar, cabutListrikPb);
       var bisaCas = S.hp.cas && listrikTersedia;
-      /* cas semua Power Bank milik pemain di rumah (jika mode Auto Cas aktif atau manual pbCas aktif) */
-      var casPbAktif = !sedangGerak && listrikTersedia && (S.hp.pbCas || (S.hp.pbAutoCas && diRumahListrik)); /* P551: PB bisa dicas di hotel & warung (manual), auto cas tetap di rumah */
+      /* cas semua Power Bank milik pemain di rumah / kapal / hotel / warung */
+      var casPbAktif = !sedangGerak && listrikTersedia && (S.hp.pbCas || (S.hp.pbAutoCas && (diRumahListrik || diKapalSkrg))); /* P551+P598 */
       if (casPbAktif && S.hp.pbMilik) {
         var masihBelumPenuh = false;
         Object.keys(S.hp.pbMilik).forEach(function (pid) {
           var pm = pbModel(pid), stP = S.hp.pbMilik[pid];
           if (!pm || !stP) return;
           if (typeof stP.sisaMah !== 'number' || isNaN(stP.sisaMah)) stP.sisaMah = pm.mah;
-          if (stP.sisaMah < pm.mah) {
+          if (typeof stP.bh !== 'number' || isNaN(stP.bh)) stP.bh = 100;
+          var capEfPb = Math.round(pm.mah * (Math.max(55, Math.min(100, stP.bh)) / 100));
+          if (stP.sisaMah < capEfPb) {
             var sblmP = stP.sisaMah;
             var wattPbIn = (pm.wattIn || 18) * pbFaktorCas(S, pm);
-            stP.sisaMah = Math.min(pm.mah, stP.sisaMah + (wattPbIn * 0.85 * 1000 / 3.85) * j);
-            if (sblmP < pm.mah && stP.sisaMah >= pm.mah) {
-              kabar.push('🔋 Power Bank ' + pm.nama + ' penuh 100% (' + pm.mah.toLocaleString('id-ID') + ' mAh)!');
+            stP.sisaMah = Math.min(capEfPb, stP.sisaMah + (wattPbIn * 0.85 * 1000 / 3.85) * j);
+            if (diKapalSkrg && j > 0) {
+              var bhPb0 = stP.bh;
+              stP.bh = Math.max(55, stP.bh - 0.55 * j);
+              if (Math.floor(stP.bh) < Math.floor(bhPb0)) {
+                kabar.push('⚠️ Listrik genset kapal tidak stabil! Battery Health ' + pm.nama + ' turun ke ' + Math.round(stP.bh) + '%.');
+              }
+            }
+            if (sblmP < capEfPb && stP.sisaMah >= capEfPb) {
+              kabar.push('🔋 Power Bank ' + pm.nama + ' penuh 100% (' + capEfPb.toLocaleString('id-ID') + ' mAh)!');
             } else {
               masihBelumPenuh = true;
             }
@@ -1222,6 +1232,16 @@
           var naikBat = ((casEf.watt * kurva) / whBat) * j * 100;
           var batLama = S.hp.baterai;
           S.hp.baterai = Math.min(100, S.hp.baterai + naikBat);
+          if (diKapalSkrg && j > 0 && hm && hm.id) {
+            S.gadget = S.gadget || {};
+            if (!S.gadget[hm.id]) S.gadget[hm.id] = { dibeli: S.hari || 0, pakai: 0, bh: bhSkrg };
+            if (typeof S.gadget[hm.id].bh !== 'number') S.gadget[hm.id].bh = bhSkrg;
+            var bhHp0 = S.gadget[hm.id].bh;
+            S.gadget[hm.id].bh = Math.max(55, S.gadget[hm.id].bh - 0.45 * j);
+            if (Math.floor(S.gadget[hm.id].bh) < Math.floor(bhHp0)) {
+              kabar.push('⚠️ Tegangan listrik genset kapal tidak stabil! Battery Health ' + hm.nama + ' turun ke ' + Math.round(S.gadget[hm.id].bh) + '%.');
+            }
+          }
           if (batLama < 100 && S.hp.baterai >= 100) { S.hp.cas = false; kabar.push('⚡ Baterai ' + hm.nama + ' penuh 100% (' + casEf.watt + 'W masuk dari ' + casEf.charger.nama + ').'); }
         }
       } else {
@@ -2613,7 +2633,13 @@
   }
   /* P551: hotel/penginapan dianggap ada listrik selama masih menginap (sampai pergi dari hotel / berangkat lagi) */
   function hotelAktif(S) { return !!((S && S.hotelAktif && S.hotelAktif.id) || (S.diri && S.diri.diHotelHari != null && S.diri.posisi !== 'kos')); } /* P597 */
-  function diKapalAktif(S) { return !!(S && S.kapalExpress && S.kapalExpress.trip); } /* P556: di kabin kapal (sedang berlayar) ada colokan listrik */
+  function diKapalAktif(S) {
+    return !!(S && (
+      (S.kapalExpress && S.kapalExpress.trip) ||
+      (S.travel && S.travel.aktif && S.travel.status === 'kapal') ||
+      (S.transit && S.transit.kend === 'kapal')
+    ));
+  } /* P556+P598: di kapal express, kapal penyeberangan travel, atau transit kapal laut ada colokan listrik */
   function listrikDiTempatIni(S) { /* P551: rumah, hotel, warung/kafe/minimarket dengan colokan, atau warkop pangkalan */
     var d = S.diri || {};
     if (d.posisi === 'kos' && !S.rumah.padam) return true;
@@ -2632,10 +2658,10 @@
     if (S.ojek && S.ojek.trip) return 'Tidak bisa mengecas saat sedang mengantar penumpang!';
     if (!listrikDiTempatIni(S)) return 'Cari colokan dulu: pulang ke rumah/kos, menginap di hotel, atau singgah di warung/kafe yang ada colokan.';
     if (!pilihCharger(S, 'pb', idChargerTerpakai(S), null)) return 'Kamu butuh charger untuk mengecas Power Bank. Beli atau pakai charger yang cocok dulu.';
-    var adaKurang = milik.some(function (id) { var m = pbModel(id); return m && (S.hp.pbMilik[id].sisaMah || 0) < m.mah; });
+    var adaKurang = milik.some(function (id) { var m = pbModel(id); var stU = S.hp.pbMilik[id]; var capU = m ? Math.round(m.mah * (Math.max(55, Math.min(100, (stU && typeof stU.bh === 'number') ? stU.bh : 100)) / 100)) : 0; return m && (stU.sisaMah || 0) < capU; });
     if (!adaKurang) return 'Semua Power Bank sudah penuh 100%.';
     S.hp.pbCas = true;
-    return { ok: true, teks: '⚡ Semua Power Bank mulai dicas di ' + (d.posisi === 'kos' ? 'rumah' : hotelAktif(S) ? 'hotel' : (d.diTempat && d.diTempat.nama) || 'warung') + '.' };
+    return { ok: true, teks: '⚡ Semua Power Bank mulai dicas di ' + (diKapalAktif(S) ? 'kapal (⚠️ stabilisasi listrik kapal bisa menurunkan Battery Health)' : d.posisi === 'kos' ? 'rumah' : hotelAktif(S) ? 'hotel' : (d.diTempat && d.diTempat.nama) || 'warung') + '.' };
   }
   function nilaiJualGadget(S, id) {
     var gm = gadgetModel(id), info = S.gadget && S.gadget[id];

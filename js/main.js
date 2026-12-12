@@ -12898,8 +12898,8 @@
     var T = S.travel, el = $('travel-panel');
     if (!T.aktif) { el.innerHTML = ''; travelKunci = ''; return; }
     if (!T.trip && !T._kelilingKota) { var kPt = kotaAktifSekarang(); if (kPt && T.di !== kPt) T.di = kPt; }
-    var casTrvOn = !!(S.hp && S.hp.cas);
-    var f = TRAVEL.fase(S), key = [travelMini ? 1 : 0, S.hiburan || '-', T.status, T.tujuan, (T.tujuanDetail && T.tujuanDetail.desa) || '', (T.jalurPilihan && T.jalurPilihan.km) || '', T.antri.length, T.gigi, T.mult, T.di, T.trip ? T.trip.idx : '', f.mode, TRAVEL.bolehKhusus(S) ? 1 : 0, T.jemput, casTrvOn ? 1 : 0].join('|');
+    var casTrvOn = !!(S.hp && S.hp.cas), pbCasTrvOn = !!(S.hp && S.hp.pbCas);
+    var f = TRAVEL.fase(S), key = [travelMini ? 1 : 0, S.hiburan || '-', T.status, T.tujuan, (T.tujuanDetail && T.tujuanDetail.desa) || '', (T.jalurPilihan && T.jalurPilihan.km) || '', T.antri.length, T.gigi, T.mult, T.di, T.trip ? T.trip.idx : '', f.mode, TRAVEL.bolehKhusus(S) ? 1 : 0, T.jemput, casTrvOn ? 1 : 0, pbCasTrvOn ? 1 : 0].join('|');
     if (!paksa && key === travelKunci) return trvLive(f);
     travelKunci = key; var html, tMini = '<button type="button" class="chip-tombol" data-trv="mini">' + (travelMini ? 'Panel ▴' : 'Ciutkan ▾') + '</button>';
     if (f.mode === 'kota') {
@@ -12924,13 +12924,17 @@
           (T.di === S.kota ? '<button type="button" class="chip-tombol" data-trv="selesai">Selesai</button>' : '<button type="button" class="chip-tombol" data-trv="selesaiPaksa">Pulang</button>') + tMini + '</div></div>';
       }
     } else if (f.mode === 'kapal') {
+      var adaPbKpl = Object.keys((S.hp && S.hp.pbMilik) || {}).length > 0;
+      var btnKapalAksi = '<button type="button" class="chip-tombol pilih" data-trv="kapalTidurMenu">😴 Tidur / Kabin</button>' +
+        '<button type="button" class="chip-tombol' + (casTrvOn ? ' pilih' : '') + '" data-trv="casHp">' + (casTrvOn ? '⚡ Stop Cas' : '🔌 Cas HP') + '</button>' +
+        (adaPbKpl ? '<button type="button" class="chip-tombol' + (pbCasTrvOn ? ' pilih' : '') + '" data-trv="casPb">' + (pbCasTrvOn ? '🔋 Stop PB' : '🔋 Cas PB') + '</button>' : '');
       if (travelMini) {
-        html = '<div class="ojek-kartu travel kecil trv-mini trv-kapal"><b>⛴️ ' + esc(RUTE.nama(f.dari)) + ' → ' + esc(RUTE.nama(f.ke)) + ' · <span id="trv-kmh"></span></b><div class="ojek-tombol">' + tombolHiburanRingkas() + tMini + '</div><div class="meteran"><i id="trv-maju"></i></div></div>';
+        html = '<div class="ojek-kartu travel kecil trv-mini trv-kapal"><b>⛴️ ' + esc(RUTE.nama(f.dari)) + ' → ' + esc(RUTE.nama(f.ke)) + ' · <span id="trv-kmh"></span></b><div class="ojek-tombol">' + btnKapalAksi + tombolHiburanRingkas() + tMini + '</div><div class="meteran"><i id="trv-maju"></i></div></div>';
       } else {
         html = '<div class="ojek-kartu travel kecil trv-kapal">' +
           '<div class="trv-kapal-top">' +
             '<div class="trv-kapal-teks"><b>⛴️ ' + esc(RUTE.nama(f.dari)) + ' → ' + esc(RUTE.nama(f.ke)) + ' · <span id="trv-kmh"></span></b><small id="trv-info"></small></div>' +
-            '<div class="ojek-tombol">' + tombolHiburanRingkas() + tMini + '</div>' +
+            '<div class="ojek-tombol" style="flex-wrap:wrap">' + btnKapalAksi + tombolHiburanRingkas() + tMini + '</div>' +
           '</div>' +
           '<div class="meteran"><i id="trv-maju"></i></div>' +
         '</div>';
@@ -13453,10 +13457,50 @@
       return bukaPilihJalurTravel(kbT, tObjD ? { kabId: kbT, kecId: tObjD.kecId, kecNama: tObjD.kecNama, desa: tObjD.desa, medan: tObjD.medan } : null);
     }
     if (nama === 'henti') return bukaHentiTravel();
+    if (nama === 'kapalTidurMenu') {
+      var trKpl = S.travel && S.travel.trip;
+      if (!trKpl || S.travel.status !== 'kapal') return toast('Kamu tidak sedang di atas kapal penyeberangan.', 2000);
+      var sisaMnt = Math.max(1, Math.ceil(trKpl.sisaKapal || 0));
+      var skipMnt = Math.min(300, sisaMnt);
+      var pasKpl = DIRI.pasanganIkutTravel ? DIRI.pasanganIkutTravel(S) : null;
+      var hargaKabin = pasKpl ? 250000 : 150000;
+      var infoSkip = sisaMnt <= 300
+        ? ('Waktu akan skip ' + (skipMnt >= 60 ? (Math.floor(skipMnt / 60) + 'j ' + (skipMnt % 60) + 'm') : (skipMnt + ' mnt')) + ' hingga kapal tiba & sandar di pelabuhan.')
+        : ('Sisa pelayaran ' + Math.floor(sisaMnt / 60) + 'j ' + (sisaMnt % 60) + 'm — waktu akan skip maksimal 5 jam (300 mnt).');
+      bukaLembar('kapalTidur', kepala('⛴️ Tidur & Kabin Kapal Penyeberangan', infoSkip) +
+        '<div class="isbat" style="margin-bottom:8px">⚡ Colokan kapal bisa dipakai mengecas HP &amp; Power Bank sambil tidur, namun tegangan listrik genset kapal yang tidak stabil dapat menurunkan <b>Battery Health (BH)</b>.</div>' +
+        '<div class="grid-2">' +
+        '<div class="kartu-item"><div><span class="ki-tag milik">Gratis</span><b>😴 Tidur di Dek / Kursi Kapal</b><small>Skip ' + (sisaMnt <= 300 ? 'sampai kapal sandar' : '5 jam') + ' · stamina pulih bertahap</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-trv="kapalTidur:dek">Tidur</button></div></div>' +
+        '<div class="kartu-item"><div><span class="ki-tag promo">' + (pasKpl ? '💑 Privat dgn ' + esc(pasKpl.nama) : '🛏️ Kabin Privat') + '</span><b>🛏️ Sewa Kamar / Kabin Kapal</b><small>' + (pasKpl ? ('Kamar pribadi nyaman berdua ' + esc(pasKpl.nama) + ' · stamina penuh &amp; bahagia +12%') : 'Kasur empuk ber-AC · stamina penuh &amp; sehat +12%') + '</small><div class="ki-harga">' + formatUangAktif(hargaKabin) + '</div></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-trv="kapalTidur:kamar">Sewa &amp; Tidur</button></div></div>' +
+        '</div>');
+      return;
+    }
+    if (nama === 'kapalTidur') {
+      var rTk = TRAVEL.tidurDiKapal ? TRAVEL.tidurDiKapal(S, nilai || 'dek') : 'Fitur tidur kapal belum siap.';
+      if (!rTk || !rTk.ok) { toast(String(rTk || 'Gagal tidur di kapal.'), 2600); return; }
+      tutupLembar(); gelapSebentar();
+      var jamTk = Math.floor(S.menit) % 1440;
+      if (jamTk + rTk.menit >= 1440) besok((jamTk + rTk.menit) - 1440);
+      else S.menit = jamTk + rTk.menit;
+      S.diri.hariTidurTerakhir = S.hari;
+      S.diri.waktuBangunTerakhir = S.hari * 1440 + S.menit;
+      travelKunci = '';
+      simpan(); perbaruiHUD(true); perbaruiAksi();
+      var extraKb = (rTk.kabar && rTk.kabar.length) ? (' · ' + rTk.kabar[rTk.kabar.length - 1]) : '';
+      toast(rTk.teks + extraKb, 4200);
+      return;
+    }
+    if (nama === 'casPb') {
+      var rPbT = DIRI.toggleCasPowerBank ? DIRI.toggleCasPowerBank(S) : 'Belum punya Power Bank.';
+      toast((rPbT && rPbT.ok) ? rPbT.teks : String(rPbT || 'Tidak bisa cas Power Bank.'), 2800);
+      travelKunci = ''; panelTravel(true); perbaruiHUD(true); simpan();
+      return;
+    }
     if (nama === 'casHp') {
       var rcasT = DIRI.toggleCasHp(S);
       if (rcasT && rcasT.ok && SUARA) SUARA.bunyi('cas');
-      toast((rcasT && rcasT.ok) ? rcasT.teks : (rcasT || 'Tidak bisa cas HP sekarang.'), 2200);
+      var warnKplC = (rcasT && rcasT.ok && S.hp && S.hp.cas && DIRI.diKapalAktif && DIRI.diKapalAktif(S)) ? ' (⚠️ listrik kapal tidak stabil bisa menurunkan BH!)' : '';
+      toast((rcasT && rcasT.ok) ? (rcasT.teks + warnKplC) : (rcasT || 'Tidak bisa cas HP sekarang.'), 2600);
       travelKunci = ''; panelTravel(true); perbaruiHUD(true); simpan();
       return;
     }
@@ -15353,9 +15397,10 @@
       : '<div class="chip-baris" style="margin-top:8px"><button type="button" class="chip-tombol" data-hud="bukaPb">🔋 Beli Power Bank (termasuk UNEED RealCap)</button></div>';
     bukaLembar('hudHp', kepala('Baterai HP & Power Bank', hm.nama) + (pesan ? '<p class="racik-pesan ' + (salah ? 'salah' : 'siap') + '">' + esc(pesan) + '</p>' : '') +
       (pbSum.jumlah > 0 && bat < 100 ? '<p class="catatan" style="margin:0 0 6px">⏱ Waktu game berjalan saat layar ini ditutup. HP terisi dari Power Bank saat waktu berjalan.</p>' : '') +
-      '<div class="saldo-besar" style="background:#1e88e5"><small>' + (cas ? '⚡ Sedang mengisi' : pbSum.jumlah > 0 ? '🔋 Disuplai ' + pbSum.jumlah + ' Power Bank' : '🔋 Baterai') + ' · charger ' + hm.watt + 'W · ' + hm.mah + ' mAh</small><b>' + bat + '%</b>' + persenBar(bat) + '</div>' +
+      (DIRI.diKapalAktif && DIRI.diKapalAktif(S) ? '<p class="catatan" style="margin:0 0 6px;color:#b45309">⚠️ Colokan listrik kapal aktif (sama seperti di rumah), namun fluktuasi tegangan genset kapal dapat menurunkan Battery Health (BH) HP &amp; Power Bank saat mengecas.</p>' : '') +
+      '<div class="saldo-besar" style="background:#1e88e5"><small>' + (cas ? '⚡ Sedang mengisi' : pbSum.jumlah > 0 ? '🔋 Disuplai ' + pbSum.jumlah + ' Power Bank' : '🔋 Baterai') + ' · charger ' + hm.watt + 'W · ' + hm.mah + ' mAh · BH ' + Math.round(DIRI.bhHpAktif ? DIRI.bhHpAktif(S) : 100) + '%</small><b>' + bat + '%</b>' + persenBar(bat) + '</div>' +
       '<div class="chip-baris" style="margin-top:10px">' +
-      ((diLuar && !(S.diri.diTempat && S.diri.diTempat.colokan) && !DIRI.diKapalAktif(S)) ?'<p class="catatan" style="margin:0">🔌 Di luar rumah, cas HP di tempat yang ada colokan (warkop, coffee shop, minimarket) lewat Aksi → Makan & Minum, atau pakai power bank.</p>' : '<button type="button" class="aksi" data-hud="casHp">' + (cas ? 'Cabut charger' : 'Colok charger ' + hm.watt + 'W') + '</button>') +
+      ((diLuar && !(S.diri.diTempat && S.diri.diTempat.colokan) && !DIRI.diKapalAktif(S) && !(S.hotelAktif && S.hotelAktif.id)) ?'<p class="catatan" style="margin:0">🔌 Di luar rumah, cas HP di tempat yang ada colokan (warkop, coffee shop, minimarket, hotel, kapal) lewat Aksi → Makan & Minum, atau pakai power bank.</p>' : '<button type="button" class="aksi" data-hud="casHp">' + (cas ? 'Cabut charger' : 'Colok charger ' + hm.watt + 'W') + '</button>') +
       '</div>' + pbHtml);
   }
   function chipHiburan() {
