@@ -129,12 +129,35 @@
 
   function tahun(S) { return (g.KK_KAL && g.KK_KAL.tgl) ? g.KK_KAL.tgl(S.hari).y : 2020; }
   function rp(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
+  function negAktif(S) {
+    var id = (S && S.travel && S.travel.aktif && S.travel.di) ? S.travel.di : (S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) || (S && S.kota) || 'pontianak';
+    return (g.KK_LN && g.KK_LN.negaraKab) ? g.KK_LN.negaraKab(id) : 'id';
+  }
+  function faktorNegara(neg) {
+    if (!neg || neg === 'id') return 1;
+    if (/^(ch|no|is)$/.test(neg)) return 16.0;
+    if (/^(gb|dk|se|lu|mc)$/.test(neg)) return 13.5;
+    if (/^(de|fr|nl|be|at|fi|ie|it|es|pt|ad|sm|va|mt|cy|gr)$/.test(neg)) return 12.0;
+    if (/^(ae|qa|kw|bh|om)$/.test(neg)) return 8.5;
+    if (/^(jp|kr|hk|mo)$/.test(neg)) return 7.5;
+    if (/^(sg|bn)$/.test(neg)) return 5.5;
+    if (/^(sa|tw)$/.test(neg)) return 4.5;
+    if (/^(pl|cz|sk|hu|si|hr|ee|lv|lt)$/.test(neg)) return 4.2;
+    if (/^(tr|cn|ru|ro|bg|rs|ba|me|mk|al|ua|md|by|ge|az|am)$/.test(neg)) return 3.2;
+    if (/^(my|th|mv)$/.test(neg)) return 2.6;
+    if (/^(ph|vn|kz|uz|ir|iq|jo|lb|sy|ps|tl)$/.test(neg)) return 2.0;
+    return 1.5;
+  }
   function kotaRef(S) {
     var id = (S && S.travel && S.travel.aktif && S.travel.di) ? S.travel.di : (S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) || (S && S.kota);
     return (N.kota || []).filter(function (k) { return k.id === id; })[0] || null;
   }
   function rpS(S, n) { return (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, n) : rp(n); }
   function harga(S, base) {
+    var neg = negAktif(S);
+    if (neg !== 'id') {
+      return Math.max(1000, Math.round(base * faktorNegara(neg) * inflasi(S) / 1000) * 1000);
+    }
     var k = kotaRef(S), f = (k && k.makan) ? 1 + (k.makan / 15000 - 1) * 0.6 : 1;
     return Math.max(500, Math.round(base * f * inflasi(S) / 500) * 500);
   }
@@ -160,33 +183,174 @@
   function hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 10000) / 10000; }
   function lokKey(S) { var o = S.ojek, l = (o && o.lokasi) || (S.rumah && S.rumah.wilayah) || {}; return (l.kecId || l.kabId || S.kota || '') + '|' + (l.desa || ''); }
 
+  /* Lokalisasi tempat makan & menu di luar negeri agar tidak memakai istilah Warkop/Warteg/Indomaret */
+  var PROFIL_LN = {
+    my_sg_bn: {
+      mm: ['7-Eleven', 'Cheers Mart'],
+      nama: { warkop: 'Kopi Tiam', coffeeshop: 'Specialty Café', nasgor: 'Wok & Char Kway Teow', bakso: 'Laksa & Noodle House', padang: 'Restoran Melayu & Nyonya', warteg: 'Economy Rice', soto: 'Bak Kut Teh & Soto', sate: 'Satay House', geprek: 'Ayam Penyet & Crispy', khas: 'Kuliner Khas Lokal' },
+      ket: { warkop: 'Kopi O, Teh Tarik & Kaya Toast', warteg: 'Nasi campur ekonomis 24 jam', padang: 'Hidangan lengkap khas lokal' },
+      menu: { kopi: 'Kopi O', kopisusu: 'Kopi Susu / Tarik', tehpanas: 'Teh Tarik Panas', esteh: 'Teh O Ais', gorengan: 'Curry Puff & Pisang Goreng', mierebus: 'Mee Rebus', miegoreng: 'Mee Goreng Mamak', rotibakar: 'Kaya Toast & Telur', nasgor: 'Char Kway Teow', nasgorspesial: 'Nasi Lemak Rendang', rendang: 'Nasi Lemak Ayam Rendang', ayampop: 'Hainanese Chicken Rice', dendeng: 'Assam Laksa Spesial', bakso: 'Curry Laksa', baksourat: 'Fishball Noodle', sotoayam: 'Chicken Herbal Soup', sateayam: 'Satay 10 Tusuk', geprek: 'Ayam Penyet Sambal' }
+    },
+    th: {
+      mm: ['7-Eleven Thailand', 'Lotus\'s Go Fresh'],
+      nama: { warkop: 'Thai Street Café', coffeeshop: 'Café Amazon', nasgor: 'Pad Thai & Wok', bakso: 'Boat Noodle House', padang: 'Thai Royal Kitchen', warteg: 'Khao Gaeng Eatery', soto: 'Tom Yum & Broth', sate: 'Moo Ping Grill', geprek: 'Gai Tod Crispy', khas: 'Kuliner Khas Thailand' },
+      ket: { warkop: 'Cha Yen, Pad Thai & jajanan malam', warteg: 'Nasi lauk cepat saji 24 jam', padang: 'Restoran masakan Thailand lengkap' },
+      menu: { kopi: 'Oliang Thai Coffee', kopisusu: 'Thai Iced Coffee', tehpanas: 'Hot Thai Tea', esteh: 'Cha Yen (Thai Milk Tea)', gorengan: 'Spring Rolls & Tod Man', mierebus: 'Tom Yum Noodle', miegoreng: 'Pad See Ew', rotibakar: 'Mango Sticky Rice', nasgor: 'Khao Pad (Thai Fried Rice)', nasgorspesial: 'Pad Kra Pao Kai Dao', rendang: 'Massaman Curry & Rice', ayampop: 'Green Curry Chicken', dendeng: 'Pad Thai Goong Sod', bakso: 'Boat Noodle Soup', baksourat: 'Tom Yum Goong Noodle', sotoayam: 'Tom Kha Gai + Rice', sateayam: 'Moo Ping Grilled Skewers', geprek: 'Gai Tod Hat Yai + Rice' }
+    },
+    vn: {
+      mm: ['Circle K Vietnam', 'WinMart+'],
+      nama: { warkop: 'Quán Cà Phê', coffeeshop: 'Highlands Coffee', nasgor: 'Cơm Tấm & Wok', bakso: 'Phở & Bún House', padang: 'Nhà Hàng Việt', warteg: 'Cơm Bình Dân', soto: 'Cháo & Soup', sate: 'Bún Chả Grill', geprek: 'Gà Rán Crispy', khas: 'Kuliner Khas Vietnam' },
+      ket: { warkop: 'Cà Phê Sữa Đá, Bánh Mì & Phở', warteg: 'Nasi rumahan hemat 24 jam', padang: 'Restoran masakan Vietnam lengkap' },
+      menu: { kopi: 'Cà Phê Đen', kopisusu: 'Cà Phê Sữa Đá', tehpanas: 'Trà Nóng', esteh: 'Trà Đá Chanh', gorengan: 'Chả Giò (Nem)', mierebus: 'Phở Bò', miegoreng: 'Mì Xào Bò', rotibakar: 'Bánh Mì Thịt', nasgor: 'Cơm Tấm Sườn Nướng', nasgorspesial: 'Bún Bò Huế', rendang: 'Bò Kho & Rice', ayampop: 'Cơm Gà Hội An', bakso: 'Phở Bò Tái', baksourat: 'Bún Chả Hà Nội', sotoayam: 'Cháo Gà', sateayam: 'Nem Nướng Skewers', geprek: 'Cơm Gà Chiên Nước Mắm' }
+    },
+    jp: {
+      mm: ['7-Eleven Japan', 'Lawson'],
+      nama: { warkop: 'Kissaten Café', coffeeshop: 'Specialty Coffee', nasgor: 'Donburi & Izakaya', bakso: 'Ramen Shop', padang: 'Washoku Restaurant', warteg: 'Teishoku Diner', soto: 'Udon & Soba', sate: 'Yakitori Grill', geprek: 'Karaage & Katsu', khas: 'Kuliner Khas Jepang' },
+      ket: { warkop: 'Kopi sangrai, Onigiri & Ramen cepat', warteg: 'Set menu Teishoku 24 jam', padang: 'Restoran Washoku & Wagyu' },
+      menu: { kopi: 'Hot Drip Coffee', kopisusu: 'Iced Café Au Lait', tehpanas: 'Hot Matcha Green Tea', esteh: 'Iced Oolong Tea', gorengan: 'Takoyaki & Korokke', mierebus: 'Shoyu Ramen', miegoreng: 'Yakisoba', rotibakar: 'Ogura Toast / Onigiri', nasgor: 'Gyudon Beef Bowl', nasgorspesial: 'Katsudon Special', rendang: 'Wagyu Curry Rice', ayampop: 'Chicken Teriyaki Set', dendeng: 'Unagi Donburi', bakso: 'Tonkotsu Ramen', baksourat: 'Miso Chashu Ramen', sotoayam: 'Kitsune Udon', sateayam: 'Yakitori 6 Skewers', geprek: 'Chicken Katsu Curry' }
+    },
+    kr: {
+      mm: ['CU Mart', 'GS25'],
+      nama: { warkop: 'Bunsik & Café', coffeeshop: 'Mega / Ediya Coffee', nasgor: 'Bibimbap & Wok', bakso: 'Ramyeon & Noodle', padang: 'Korean BBQ House', warteg: 'Baekban Diner', soto: 'Jjigae & Soup', sate: 'Dakkochi Grill', geprek: 'Korean Fried Chicken', khas: 'Kuliner Khas Korea' },
+      ket: { warkop: 'Iced Americano, Tteokbokki & Ramyeon', warteg: 'Nasi lauk rumahan 24 jam', padang: 'Restoran BBQ & masakan Korea' },
+      menu: { kopi: 'Iced Americano', kopisusu: 'Vanilla Latte', tehpanas: 'Yuja Tea', esteh: 'Barley Iced Tea', gorengan: 'Tteokbokki & Mandu', mierebus: 'Shin Ramyeon + Egg', miegoreng: 'Japchae', rotibakar: 'Isaac Toast / Gimbap', nasgor: 'Kimchi Bokkeumbap', nasgorspesial: 'Dolsot Bibimbap', rendang: 'Bulgogi Beef Set', ayampop: 'Samgyetang', bakso: 'Kalguksu Noodle', baksourat: 'Jjamppong Seafood', sotoayam: 'Kimchi Jjigae + Rice', sateayam: 'Dakkochi Skewers', geprek: 'Yangnyeom Fried Chicken' }
+    },
+    cn_tw_hk: {
+      mm: ['7-Eleven', 'FamilyMart'],
+      nama: { warkop: 'Cha Chaan Teng', coffeeshop: 'Tea & Coffee Bar', nasgor: 'Wok & Fried Rice', bakso: 'Beef Noodle House', padang: 'Cantonese Restaurant', warteg: 'Bento Express', soto: 'Congee & Broth', sate: 'Chuanr BBQ', geprek: 'Crispy Chicken Chop', khas: 'Kuliner Khas Lokal' },
+      ket: { warkop: 'Milk Tea, Dim Sum & Mi cepat saji', warteg: 'Kotak nasi cepat saji 24 jam', padang: 'Restoran Dim Sum & Panggang' },
+      menu: { kopi: 'Yuan Yang Coffee', kopisusu: 'HK Milk Tea', tehpanas: 'Oolong Tea', esteh: 'Iced Lemon Tea', gorengan: 'Dim Sum & Dumplings', mierebus: 'Wonton Noodle Soup', miegoreng: 'Chow Mein', rotibakar: 'Pineapple Bun (Bolo Bao)', nasgor: 'Yangzhou Fried Rice', nasgorspesial: 'Char Siu Rice', rendang: 'Roast Duck & Rice', ayampop: 'Hainan Chicken Bento', bakso: 'Braised Beef Noodle', baksourat: 'Dan Dan Noodle', sotoayam: 'Century Egg Congee', sateayam: 'Lamb Chuanr Skewers', geprek: 'Taiwanese Crispy Chicken' }
+    },
+    timteng_tr: {
+      mm: ['Carrefour Express', 'Local Mart'],
+      nama: { warkop: 'Kahvehane & Tea', coffeeshop: 'Arabica Roastery', nasgor: 'Shawarma & Rice', bakso: 'Soup & Noodle', padang: 'Arabic / Turkish Grill', warteg: 'Falafel & Diner', soto: 'Shorba & Broth', sate: 'Kebab & Kofta', geprek: 'Broasted Chicken', khas: 'Kuliner Khas Timur Tengah' },
+      ket: { warkop: 'Turkish Tea, Karak Chai & Shawarma', warteg: 'Falafel, Hummus & Roti pita 24 jam', padang: 'Restoran Kebab, Mandi & Mezze' },
+      menu: { kopi: 'Turkish Coffee', kopisusu: 'Karak Chai / Qahwa', tehpanas: 'Turkish Black Tea', esteh: 'Mint Lemonade', gorengan: 'Falafel & Sambosa', mierebus: 'Mercimek Çorbası', miegoreng: 'Spiced Vermicelli Rice', rotibakar: 'Baklava & Kunafa', nasgor: 'Chicken Shawarma Plate', nasgorspesial: 'Lamb Mandi Rice', rendang: 'Lamb Kabsa Spesial', ayampop: 'Chicken Machboos', bakso: 'Harira / Lentil Soup', baksourat: 'Manti Dumplings', sotoayam: 'Shorbat Adas + Bread', sateayam: 'Adana Kebab + Rice', geprek: 'Al-Baik Style Broasted' }
+    },
+    asia_selatan: {
+      mm: ['24Seven Mart', 'Local Grocery'],
+      nama: { warkop: 'Chai Stall', coffeeshop: 'Third Wave Coffee', nasgor: 'Biryani & Pulao', bakso: 'Noodle & Momo', padang: 'Mughlai Restaurant', warteg: 'Thali Dhaba', soto: 'Dal & Curry Soup', sate: 'Tandoori Tikka', geprek: 'Masala Crispy Chicken', khas: 'Kuliner Khas Asia Selatan' },
+      ket: { warkop: 'Masala Chai, Samosa & Maggi', warteg: 'Thali hemat 24 jam', padang: 'Restoran Biryani & Tandoori' },
+      menu: { kopi: 'Filter Coffee', kopisusu: 'Masala Chai', tehpanas: 'Hot Darjeeling Tea', esteh: 'Sweet Lassi / Nimbu Pani', gorengan: 'Samosa & Pakora', mierebus: 'Thukpa Noodle Soup', miegoreng: 'Hakka Noodles', rotibakar: 'Butter Naan & Jam', nasgor: 'Veg Pulao', nasgorspesial: 'Hyderabadi Chicken Biryani', rendang: 'Mutton Rogan Josh + Naan', ayampop: 'Butter Chicken + Rice', bakso: 'Steamed Momo Soup', baksourat: 'Chole Bhature', sotoayam: 'Dal Makhani + Rice', sateayam: 'Chicken Tikka Skewers', geprek: 'Chicken 65 + Rice' }
+    },
+    eropa_barat_en: {
+      mm: ['Tesco Express', 'Spar'],
+      nama: { warkop: 'British Café & Tea', coffeeshop: 'Costa / Artisan Café', nasgor: 'Fish & Chips Shop', bakso: 'Pie & Mash', padang: 'British Gastropub', warteg: 'Sandwich & Deli', soto: 'Breakfast & Broth', sate: 'Roast & Grill', geprek: 'Crispy Chicken Shop', khas: 'Kuliner Khas Inggris/Irlandia' },
+      ket: { warkop: 'English Tea, Sandwich & Pastry', warteg: 'Deli & Wrap siap saji 24 jam', padang: 'Gastropub & Steak klasik' },
+      menu: { kopi: 'Filter Coffee', kopisusu: 'Flat White', tehpanas: 'English Breakfast Tea', esteh: 'Iced Peach Tea', gorengan: 'Sausage Roll & Crisps', mierebus: 'Tomato Basil Soup', miegoreng: 'Jacket Potato & Beans', rotibakar: 'Scone & Jam', nasgor: 'Fish & Chips', nasgorspesial: 'Full English Breakfast', rendang: 'Beef Wellington / Roast', ayampop: 'Shepherd\'s Pie', bakso: 'Steak & Ale Pie', baksourat: 'Bangers & Mash', sotoayam: 'Chicken & Leek Soup', sateayam: 'Mixed Grill Platter', geprek: 'Crispy Chicken & Fries' }
+    },
+    eropa_fr: {
+      mm: ['Carrefour Express', 'Monop\''],
+      nama: { warkop: 'Bistrot & Boulangerie', coffeeshop: 'Salon de Thé', nasgor: 'Brasserie Classique', bakso: 'Soupe & Pâtes', padang: 'Restaurant Gastronomique', warteg: 'Crêperie & Sandwich', soto: 'Soupe à l\'Oignon', sate: 'Rôtisserie Grill', geprek: 'Poulet Croustillant', khas: 'Kuliner Khas Prancis/Swiss' },
+      ket: { warkop: 'Café Crème, Croissant & Baguette', warteg: 'Baguette & Crêpe cepat saji', padang: 'Restoran Prancis klasik' },
+      menu: { kopi: 'Café Allongé', kopisusu: 'Café Crème', tehpanas: 'Thé Noir', esteh: 'Citron Pressé', gorengan: 'Croissant & Pain au Chocolat', mierebus: 'Soupe à l\'Oignon', miegoreng: 'Quiche Lorraine', rotibakar: 'Crêpe Nutella', nasgor: 'Steak Frites', nasgorspesial: 'Boeuf Bourguignon', rendang: 'Confit de Canard', ayampop: 'Coq au Vin', bakso: 'Gratin Dauphinois', baksourat: 'Moules Frites', sotoayam: 'Pot-au-Feu', sateayam: 'Brochette Grillée', geprek: 'Poulet Rôti & Frites' }
+    },
+    eropa_de: {
+      mm: ['REWE To Go', 'Aldi Express'],
+      nama: { warkop: 'Bäckerei & Imbiss', coffeeshop: 'Kaffeerösterei', nasgor: 'Currywurst & Imbiss', bakso: 'Spätzle & Suppe', padang: 'Deutsches Gasthaus', warteg: 'Döner & Brötchen', soto: 'Gulaschsuppe', sate: 'Bratwurst Grill', geprek: 'Schnitzel House', khas: 'Kuliner Khas Jerman/Austria' },
+      ket: { warkop: 'Kaffee, Brezel & Imbiss cepat', warteg: 'Döner Kebab & Brötchen 24 jam', padang: 'Gasthaus Schnitzel & Schweinshaxe' },
+      menu: { kopi: 'Filterkaffee', kopisusu: 'Milchkaffee', tehpanas: 'Kräutertee', esteh: 'Apfelschorle', gorengan: 'Brezel & Kartoffelpuffer', mierebus: 'Kartoffelsuppe', miegoreng: 'Käsespätzle', rotibakar: 'Apfelstrudel', nasgor: 'Currywurst & Pommes', nasgorspesial: 'Wiener Schnitzel', rendang: 'Sauerbraten & Knödel', ayampop: 'Rinderroulade', bakso: 'Eintopf & Wurst', baksourat: 'Maultaschen', sotoayam: 'Gulaschsuppe', sateayam: 'Thüringer Bratwurst', geprek: 'Hähnchenschnitzel' }
+    },
+    eropa_it: {
+      mm: ['Carrefour Express', 'Conad City'],
+      nama: { warkop: 'Bar Espresso', coffeeshop: 'Torrefazione Café', nasgor: 'Pizzeria Napoletana', bakso: 'Trattoria Pasta', padang: 'Ristorante Italiano', warteg: 'Paninoteca', soto: 'Minestrone & Brodo', sate: 'Griglieria', geprek: 'Pollo Croccante', khas: 'Kuliner Khas Italia' },
+      ket: { warkop: 'Espresso, Cornetto & Panini', warteg: 'Panini & Focaccia cepat saji', padang: 'Ristorante autentik Italia' },
+      menu: { kopi: 'Espresso', kopisusu: 'Cappuccino', tehpanas: 'Tè Caldo', esteh: 'Tè Freddo al Limone', gorengan: 'Arancini & Bruschetta', mierebus: 'Minestrone', miegoreng: 'Spaghetti Aglio Olio', rotibakar: 'Tiramisu / Cornetto', nasgor: 'Pizza Margherita', nasgorspesial: 'Pasta Carbonara', rendang: 'Ossobuco & Risotto', ayampop: 'Lasagna alla Bolognese', bakso: 'Tagliatelle al Ragù', baksourat: 'Ravioli Ricotta', sotoayam: 'Zuppa Toscana', sateayam: 'Arrosticini Grill', geprek: 'Cotoletta alla Milanese' }
+    },
+    eropa_es_pt: {
+      mm: ['Dia Express', 'Pingo Doce'],
+      nama: { warkop: 'Cafetería & Churros', coffeeshop: 'Café de Especialidad', nasgor: 'Tapas & Paella', bakso: 'Caldo & Sopa', padang: 'Restaurante Asador', warteg: 'Bocadillo & Tasca', soto: 'Gazpacho & Cocido', sate: 'Parrilla & Pinchos', geprek: 'Pollo Asado', khas: 'Kuliner Khas Iberia' },
+      ket: { warkop: 'Café con Leche, Churros & Tapas', warteg: 'Bocadillo & Pastel de Nata 24 jam', padang: 'Restoran Paella & Steak Iberia' },
+      menu: { kopi: 'Café Solo', kopisusu: 'Café con Leche', tehpanas: 'Infusión', esteh: 'Zumo de Naranja', gorengan: 'Churros & Croquetas', mierebus: 'Caldo Verde', miegoreng: 'Tortilla Española', rotibakar: 'Pastel de Nata', nasgor: 'Paella Valenciana', nasgorspesial: 'Bacalhau à Brás', rendang: 'Chuletón & Patatas', ayampop: 'Arroz con Pollo', bakso: 'Fabada Asturiana', baksourat: 'Cocido Madrileño', sotoayam: 'Gazpacho Andaluz', sateayam: 'Pinchos Morunos', geprek: 'Pollo al Ajillo' }
+    },
+    eropa_nl: {
+      mm: ['Albert Heijn To Go', 'Jumbo City'],
+      nama: { warkop: 'Eetcafé & Koffie', coffeeshop: 'Espressobar', nasgor: 'Snackbar & Friet', bakso: 'Soep & Brood', padang: 'Hollands Restaurant', warteg: 'Bakkerij & Kapsalon', soto: 'Erwtensoep', sate: 'Grillroom', geprek: 'Kip & Friet', khas: 'Kuliner Khas Belanda' },
+      ket: { warkop: 'Koffie, Stroopwafel & Bitterballen', warteg: 'Kapsalon & Broodje 24 jam', padang: 'Restoran Belanda & Rijsttafel' },
+      menu: { kopi: 'Zwarte Koffie', kopisusu: 'Koffie Verkeerd', tehpanas: 'Warme Thee', esteh: 'IJsthee', gorengan: 'Bitterballen & Kroket', mierebus: 'Tomatensoep', miegoreng: 'Patat Speciaal', rotibakar: 'Stroopwafel', nasgor: 'Kapsalon Döner', nasgorspesial: 'Stamppot Rookworst', rendang: 'Indische Rijsttafel', ayampop: 'Kip Saté & Frites', bakso: 'Erwtensoep (Snert)', baksourat: 'Hachee & Aardappelen', sotoayam: 'Kippensoep & Brood', sateayam: 'Kipsaté met Stokbrood', geprek: 'Krokante Kip & Friet' }
+    },
+    nordik: {
+      mm: ['Circle K', '7-Eleven Nordic'],
+      nama: { warkop: 'Fika Kaffebar', coffeeshop: 'Nordic Roastery', nasgor: 'Smørrebrød & Bistro', bakso: 'Salmon Soup & Noodle', padang: 'Nordic Restaurant', warteg: 'Pølse & Kebab', soto: 'Warm Nordic Broth', sate: 'Köttbullar & Grill', geprek: 'Crispy Chicken', khas: 'Kuliner Khas Nordik' },
+      ket: { warkop: 'Bryggkaffe, Kanelbulle & Roti lapis', warteg: 'Hot dog Pølse & Kebab 24 jam', padang: 'Restoran Salmon & Nordic klasik' },
+      menu: { kopi: 'Bryggkaffe', kopisusu: 'Kaffe Latte', tehpanas: 'Hot Berry Tea', esteh: 'Sparkling Lingonberry', gorengan: 'Kanelbulle (Cinnamon Bun)', mierebus: 'Lohikeitto (Salmon Soup)', miegoreng: 'Pyttipanna', rotibakar: 'Waffle & Jam', nasgor: 'Smørrebrød Platter', nasgorspesial: 'Köttbullar (Meatballs)', rendang: 'Grilled Arctic Salmon', ayampop: 'Frikadeller & Potatoes', bakso: 'Fiskesuppe', baksourat: 'Lapskaus Stew', sotoayam: 'Kjøttsuppe', sateayam: 'Reindeer / Lamb Skewer', geprek: 'Nordic Crispy Chicken' }
+    },
+    eropa_timur: {
+      mm: ['Żabka / Magnit', 'Spar Express'],
+      nama: { warkop: 'Kafe & Pirozhki', coffeeshop: 'Urban Coffee', nasgor: 'Bistro & Pierogi', bakso: 'Borscht & Pelmeni', padang: 'Traditional Tavern', warteg: 'Stolovaya / Milk Bar', soto: 'Goulash & Soup', sate: 'Shashlik Grill', geprek: 'Crispy Chicken', khas: 'Kuliner Khas Eropa Timur' },
+      ket: { warkop: 'Kopi, Teh, Pirozhki & Kue lokal', warteg: 'Kantin cepat saji hemat 24 jam', padang: 'Restoran tradisional & grill' },
+      menu: { kopi: 'Black Coffee', kopisusu: 'Raf / Cappuccino', tehpanas: 'Hot Tea & Lemon', esteh: 'Kompot Berry', gorengan: 'Pirozhki & Syrniki', mierebus: 'Borscht Soup', miegoreng: 'Pierogi Ruskie', rotibakar: 'Blini & Honey', nasgor: 'Svíčková / Goulash', nasgorspesial: 'Beef Stroganoff', rendang: 'Chicken Kiev & Mash', ayampop: 'Sarmale / Stuffed Cabbage', bakso: 'Pelmeni Dumplings', baksourat: 'Solyanka Soup', sotoayam: 'Chicken Broth & Noodles', sateayam: 'Shashlik / Ćevapi Grill', geprek: 'Crispy Schnitzel' }
+    }
+  };
+  function profilKuliner(neg) {
+    if (!neg || neg === 'id') return null;
+    if (/^(my|sg|bn)$/.test(neg)) return PROFIL_LN.my_sg_bn;
+    if (neg === 'th') return PROFIL_LN.th;
+    if (neg === 'vn') return PROFIL_LN.vn;
+    if (neg === 'jp') return PROFIL_LN.jp;
+    if (neg === 'kr') return PROFIL_LN.kr;
+    if (/^(cn|tw|hk|mo)$/.test(neg)) return PROFIL_LN.cn_tw_hk;
+    if (/^(sa|ae|qa|kw|bh|om|ye|ir|iq|jo|sy|lb|ps|tr|az)$/.test(neg)) return PROFIL_LN.timteng_tr;
+    if (/^(in|pk|bd|lk|np|bt|mv|af)$/.test(neg)) return PROFIL_LN.asia_selatan;
+    if (/^(gb|ie)$/.test(neg)) return PROFIL_LN.eropa_barat_en;
+    if (/^(fr|be|lu|mc|ch)$/.test(neg)) return PROFIL_LN.eropa_fr;
+    if (/^(de|at|li)$/.test(neg)) return PROFIL_LN.eropa_de;
+    if (/^(it|sm|va|mt)$/.test(neg)) return PROFIL_LN.eropa_it;
+    if (/^(es|pt|ad)$/.test(neg)) return PROFIL_LN.eropa_es_pt;
+    if (neg === 'nl') return PROFIL_LN.eropa_nl;
+    if (/^(dk|se|no|fi|is)$/.test(neg)) return PROFIL_LN.nordik;
+    return PROFIL_LN.eropa_timur;
+  }
+
   function menu(S, j) {
+    var neg = negAktif(S);
+    var pk = profilKuliner(neg);
     var list;
     if (j.id === 'khas') {
-      var kd = (g.KK_REAL && g.KK_REAL.kulinerDaerah) ? g.KK_REAL.kulinerDaerah(S) : { daftar: [] };
-      list = kd.daftar.map(function (k) { return { id: k.id, nama: k.nama, h: k.harga || 20000, ky: k.kenyang || 0, mn: k.minum || 0, st: k.stamina || 0, minum: !k.kenyang && !!k.minum, sehat: !!k.sehat, mentah: true }; });
+      if (pk) {
+        list = [
+          { id: 'khas_1', nama: (pk.menu && pk.menu.nasgorspesial) || 'Signature Dish', h: 22000, ky: 84, mn: 5, st: 4 },
+          { id: 'khas_2', nama: (pk.menu && pk.menu.rendang) || 'Chef Special', h: 28000, ky: 88, mn: 5, st: 4 },
+          { id: 'khas_3', nama: (pk.menu && pk.menu.sotoayam) || 'Local Soup', h: 16000, ky: 72, mn: 20, st: 3, sehat: true },
+          { id: 'khas_4', nama: (pk.menu && pk.menu.kopisusu) || 'Local Drink', h: 6000, ky: 3, mn: 30, st: 12, minum: true }
+        ];
+      } else {
+        var kd = (g.KK_REAL && g.KK_REAL.kulinerDaerah) ? g.KK_REAL.kulinerDaerah(S) : { daftar: [] };
+        list = kd.daftar.map(function (k) { return { id: k.id, nama: k.nama, h: k.harga || 20000, ky: k.kenyang || 0, mn: k.minum || 0, st: k.stamina || 0, minum: !k.kenyang && !!k.minum, sehat: !!k.sehat, mentah: true }; });
+      }
     } else list = j.menu.slice();
     var h = mnt(S) / 60;
-    if (ramadan(S)) {
+    if (neg === 'id' && ramadan(S)) {
       if (h >= 16 && h < 19.5 && j.id !== 'minimarket') list = TAKJIL.concat(list);
       if (j.sahur && h >= 2 && h < 4.5) list = [SAHUR].concat(list);
     }
     return list.map(function (x) {
       var c = {}; for (var k in x) c[k] = x[k];
-      c.harga = x.mentah ? Math.round(x.h * inflasi(S) / 500) * 500 : harga(S, x.h);
+      if (pk && pk.menu && pk.menu[c.id]) c.nama = pk.menu[c.id];
+      c.harga = (x.mentah && neg === 'id') ? Math.round(x.h * inflasi(S) / 500) * 500 : harga(S, x.h);
       return c;
     });
   }
   function daftar(S) {
     var key = lokKey(S) + '|' + S.hari;
+    var neg = negAktif(S);
+    var pk = profilKuliner(neg);
+    var nmNeg = (neg !== 'id' && g.KK_NEGARA_LABEL) ? g.KK_NEGARA_LABEL(neg).replace(/^[^\w\s]+\s*/, '') : '';
     return JENIS.map(function (j) {
       var u = hash(key + '|' + j.id), km = Math.round((j.km[0] + u * (j.km[1] - j.km[0])) * 10) / 10;
       var mn = menu(S, j), hs = mn.filter(function (x) { return !x.minum && (x.ky || 0) >= 40; }).map(function (x) { return x.harga; });
       if (!hs.length) hs = mn.filter(function (x) { return (x.ky || 0) >= 20 || x.minum; }).map(function (x) { return x.harga; });
-      var nm = j.nama;
-      if (j.id === 'khas' && g.KK_REAL && g.KK_REAL.kulinerDaerah) nm = 'Kuliner Khas ' + g.KK_REAL.kulinerDaerah(S).label.split(' ')[0];
-      if (j.id === 'minimarket') nm = hash(key + '|mm') < 0.5 ? 'Indomaret' : 'Alfamart'; /* P423 */
-      return { id: j.id, nama: nm, ikon: j.ikon, ket: j.ket, km: km, buka: buka(S, j), jam: jamTeks(j), murah: hs.length ? Math.min.apply(null, hs) : 0, mahal: hs.length ? Math.max.apply(null, hs) : 0, colokan: !!j.colokan, rokok: j.rokok || null };
+      var nm = (pk && pk.nama && pk.nama[j.id]) ? pk.nama[j.id] : j.nama;
+      var ket = (pk && pk.ket && pk.ket[j.id]) ? pk.ket[j.id] : j.ket;
+      if (j.id === 'khas') {
+        if (pk && nmNeg) nm = 'Kuliner Khas ' + nmNeg;
+        else if (g.KK_REAL && g.KK_REAL.kulinerDaerah) nm = 'Kuliner Khas ' + g.KK_REAL.kulinerDaerah(S).label.split(' ')[0];
+      }
+      if (j.id === 'minimarket') {
+        var mmPair = (pk && pk.mm) ? pk.mm : ['Indomaret', 'Alfamart'];
+        nm = hash(key + '|mm') < 0.5 ? mmPair[0] : mmPair[1]; /* P423 */
+      }
+      return { id: j.id, nama: nm, ikon: j.ikon, ket: ket, km: km, buka: buka(S, j), jam: jamTeks(j), murah: hs.length ? Math.min.apply(null, hs) : 0, mahal: hs.length ? Math.max.apply(null, hs) : 0, colokan: !!j.colokan, rokok: j.rokok || null };
     });
   }
   function info(S, id) { return daftar(S).filter(function (x) { return x.id === id; })[0] || null; }
@@ -232,19 +396,25 @@
     return { ok: true, teks: (x.minum ? '🥤 Minum ' : '🍽️ Makan bekal ') + x.nama + ' · kenyang ' + Math.round(S.diri.kenyang) + '%.' };
   }
 
-  /* GoFood: satu-satunya cara beli tanpa datang (harga +12%, ongkir, tunggu ±35 menit) */
-  function hargaGofood(S, x) { var mo = N.makanOjol || { tambahHarga: 1.12, ongkir: 8000 }; return Math.round(x.harga * mo.tambahHarga / 500) * 500 + Math.round((mo.ongkir || 8000) * inflasi(S) / 500) * 500; }
+  /* GoFood / Pesan Antar Lokal: harga +12%, ongkir sesuai negara, tunggu ±35 menit */
+  function hargaGofood(S, x) {
+    var neg = negAktif(S);
+    var mo = N.makanOjol || { tambahHarga: 1.12, ongkir: 8000 };
+    var fOng = neg === 'id' ? 1 : Math.max(1, faktorNegara(neg) * 0.65);
+    var step = neg === 'id' ? 500 : 1000;
+    return Math.round(x.harga * mo.tambahHarga / step) * step + Math.round((mo.ongkir || 8000) * fOng * inflasi(S) / step) * step;
+  }
   function pesanGofood(S, jenisId, itemId) {
     var j = jenis(jenisId); if (!j) return 'Restoran tidak ditemukan.';
     if (!buka(S, j)) return j.nama + ' sedang tutup (buka ' + jamTeks(j) + ').';
     var x = menu(S, j).filter(function (m) { return m.id === itemId; })[0]; if (!x) return 'Menu tidak ada.';
     var biaya = hargaGofood(S, x), mo = N.makanOjol || { tunggu: 35 };
-    var by = g.KK_UANG.bayarPilihan(S, biaya, 'GoFood ' + x.nama, S._metodeBayar || 'bank');
+    var by = g.KK_UANG.bayarPilihan(S, biaya, 'Pesan Antar ' + x.nama, S._metodeBayar || 'bank');
     if (by !== true) return by;
     catatBelanja(S, biaya);
     var d = S.diri; d.kiriman = d.kiriman || [];
     d.kiriman.push({ tiba: S.hari * 1440 + S.menit + (mo.tunggu || 35), kenyang: x.ky, minum: x.mn, nama: x.nama });
-    return { ok: true, teks: '🛵 ' + x.nama + ' dipesan lewat GoFood (' + rp(biaya) + ' termasuk ongkir). Sampai ±' + (mo.tunggu || 35) + ' menit lagi.' };
+    return { ok: true, teks: '🛵 ' + x.nama + ' dipesan (' + rpS(S, biaya) + ' termasuk ongkir). Sampai ±' + (mo.tunggu || 35) + ' menit lagi.' };
   }
 
   /* rokok di warung / minimarket */
