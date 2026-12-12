@@ -130,7 +130,7 @@
   function tahun(S) { return (g.KK_KAL && g.KK_KAL.tgl) ? g.KK_KAL.tgl(S.hari).y : 2020; }
   function rp(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
   function negAktif(S) {
-    var id = (S && S.travel && S.travel.aktif && S.travel.di) ? S.travel.di : (S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) || (S && S.kota) || 'pontianak';
+    var id = (g.KK_DIRI && g.KK_DIRI.kabDi) ? g.KK_DIRI.kabDi(S) : ((S && S.travel && S.travel.aktif && S.travel.di) ? S.travel.di : (S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) || (S && S.kota) || 'pontianak');
     return (g.KK_LN && g.KK_LN.negaraKab) ? g.KK_LN.negaraKab(id) : 'id';
   }
   function faktorNegara(neg) {

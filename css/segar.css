@@ -152,10 +152,11 @@ body { background: #0f1d24; }
 }
 #app.mode-landscape #hud:not([hidden]) {
   display: grid !important;
-  grid-template-columns: auto auto minmax(0, 1fr) !important;
+  grid-template-columns: auto minmax(0, 1fr) auto !important;
   align-items: stretch !important;
   gap: 6px !important;
   padding: 6px max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px)) !important;
+  z-index: 20 !important;
 }
 #app.mode-landscape #hud .kartu-hud {
   padding: 4px 10px !important;
@@ -170,7 +171,8 @@ body { background: #0f1d24; }
 #app.mode-landscape #hud .kartu-hud.jam {
   grid-column: 2 !important;
   min-width: 0 !important;
-  max-width: 190px !important;
+  max-width: none !important;
+  width: 100% !important;
   text-align: left !important;
   flex-direction: column !important;
   align-items: flex-start !important;
@@ -191,10 +193,14 @@ body { background: #0f1d24; }
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
-  max-width: 170px !important;
+  max-width: 100% !important;
 }
 #app.mode-landscape #hud .kartu-hud.jam .hud-pop {
-  display: none !important;
+  display: block !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 100% !important;
 }
 #app.mode-landscape #hud .kartu-hud.uang {
   grid-column: 3 !important;
@@ -213,7 +219,10 @@ body { background: #0f1d24; }
   overflow-x: auto !important;
   gap: 4px !important;
   scrollbar-width: none;
-  margin-top: -2px !important;
+  margin-top: 2px !important;
+}
+#app:has(#lembar:not([hidden])) #hud .chips {
+  display: none !important;
 }
 #app.mode-landscape #hud .chips:empty {
   display: none !important;
