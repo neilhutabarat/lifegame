@@ -7256,6 +7256,68 @@
     if (MAXI[bid] || SPORT[bid] || TRAIL[bid] || bid === 'harleysport') return 1.82;
     return 1.70;
   }
+  /* P603: Visual kaca jendela mobil benar-benar turun/naik sesuai persentase 0-100% + efek cipratan hujan jika dibuka >10% */
+  function gambarKacaMobilTurun(bentuk, bid, kabin, hujan, t) {
+    if (!kabin || !kabin.jendela) return;
+    var j = kabin.jendela;
+    var prof = profilMobilDari(bid, bentuk);
+    if (prof === 'pikap') return;
+    var yTop, yBot, wFront, wRear;
+    if (prof === 'micro') { yTop = -35; yBot = -24; wFront = [-1, 13]; wRear = [-19, -4]; }
+    else if (prof === 'sport') { yTop = -28; yBot = -19; wFront = [-4, 16]; wRear = null; }
+    else if (prof === 'luxvan' || prof === 'vancom' || prof === 'staria') { yTop = -44; yBot = -27; wFront = [10, 30]; wRear = [-25, 6]; }
+    else if (prof === 'bigsuv' || prof === 'boxy4x4') { yTop = -42; yBot = -26; wFront = [4, 24]; wRear = [-24, 0]; }
+    else if (prof === 'hatch') { yTop = -35; yBot = -23; wFront = [1, 18]; wRear = [-21, -2]; }
+    else { yTop = -38; yBot = -24; wFront = [3, 22]; wRear = [-23, 0]; }
+
+    var gambarSatuKaca = function (rng, pctUtama, pctSebrang) {
+      if (!rng) return;
+      var pct = Math.min(pctUtama, pctSebrang);
+      if (pct >= 99) return;
+      var x0 = rng[0], x1 = rng[1], w = x1 - x0, h = yBot - yTop;
+      var bukaFrac = (100 - pct) / 100;
+      var yKaca = yTop + h * bukaFrac;
+      cx.save();
+      /* Area celah terbuka gelap (interior kabin terlihat saat kaca turun) */
+      cx.fillStyle = pctUtama < 99 ? 'rgba(6, 10, 18, 0.86)' : 'rgba(12, 18, 30, 0.52)';
+      cx.beginPath();
+      cx.roundRect ? cx.roundRect(x0, yTop, w, Math.max(1.5, yKaca - yTop), 2) : cx.rect(x0, yTop, w, Math.max(1.5, yKaca - yTop));
+      cx.fill();
+      /* Siluet sandaran kepala / interior kabin saat kaca terbuka cukup lebar */
+      if (bukaFrac > 0.32 && pctUtama < 99) {
+        cx.fillStyle = 'rgba(51, 65, 85, 0.65)';
+        cx.beginPath();
+        cx.arc(x0 + w * 0.42, yTop + h * 0.48, Math.min(4.2, w * 0.22), 0, Math.PI * 2);
+        cx.fill();
+      }
+      /* Bagian kaca yang masih tersisa di bawah garis kaca (transparan kebiruan + tepi atas kaca mengkilap) */
+      if (pct > 1) {
+        var hSisa = Math.max(1, yBot - yKaca);
+        var grG = cx.createLinearGradient(x0, yKaca, x1, yBot);
+        grG.addColorStop(0, 'rgba(186, 230, 253, 0.42)');
+        grG.addColorStop(1, 'rgba(56, 189, 248, 0.22)');
+        cx.fillStyle = grG;
+        cx.fillRect(x0, yKaca, w, hSisa);
+        cx.strokeStyle = 'rgba(224, 242, 254, 0.96)';
+        cx.lineWidth = 1.5;
+        cx.beginPath(); cx.moveTo(x0, yKaca); cx.lineTo(x1, yKaca); cx.stroke();
+      }
+      /* Efek cipratan air hujan masuk jika hujan & dibuka > 10% (pct < 90) */
+      if (hujan && pct < 90) {
+        cx.strokeStyle = 'rgba(125, 211, 252, 0.82)';
+        cx.lineWidth = 0.9;
+        var tt = (t || 0) * 0.015;
+        for (var dr = 0; dr < 4; dr++) {
+          var rx = x0 + 2 + ((dr * 5.3 + tt * 3) % Math.max(3, w - 4));
+          var ry = yTop + 1 + ((dr * 4.1 + tt * 5) % Math.max(2, yKaca - yTop));
+          cx.beginPath(); cx.moveTo(rx, ry); cx.lineTo(rx - 2, ry + 3.2); cx.stroke();
+        }
+      }
+      cx.restore();
+    };
+    gambarSatuKaca(wFront, j.fl != null ? j.fl : 100, j.fr != null ? j.fr : 100);
+    gambarSatuKaca(wRear, j.rl != null ? j.rl : 100, j.rr != null ? j.rr : 100);
+  }
   function gambarMobil(x, y, bentuk, id, kiri, roda, gp, bawaDus, opt) {
     var bid = String(id || '').replace(/-bekas$/, '');
     var w = (opt && opt.warnaCat) || WARNA_MOBIL[bid] || '#e2e8f0';
@@ -7264,6 +7326,7 @@
     var lampu = (gp || 0) > 0.2 && gerak; /* P553: kendaraan parkir/mangkal = lampu mati (mesin mati) */
     cx.save(); cx.translate(x, y); if (kiri) cx.scale(-1, 1);
     gambarMobilRealistis(bentuk, w, pt, lampu, bid, opt);
+    if (opt && opt.kabin) gambarKacaMobilTurun(bentuk, bid, opt.kabin, !!opt.hujanKabin, opt.waktuKabin || 0);
     var isPikDc = profilMobilDari(bid, bentuk) === 'pikapdc';
     var pkB = (bentuk === 'pikap' || bentuk === 'pikapdc') ? (isPikDc ? { x0: -57, x1: -2, y: -26 } : { x0: -57, x1: 8, y: -24 }) : null;
     if (pkB && (bawaDus || (opt && opt.muatBox > 0))) {
@@ -9980,7 +10043,7 @@
     var carX = Math.max(108, Math.min(W * 0.30, xWkT - 235));
     var skPool = skalaMobilPemain(mob) * 0.78;
     cx.save(); cx.translate(carX, G.carY + 6); cx.scale(skPool, skPool);
-    gambarMobil(0, 0, mob.bentuk, mob.id, false, 0, gp, false, { warnaCat: mob.warnaCat, kotor: mob.kotor || 0, jenisKotor: mob.jenisKotor || '', adaSupir: false, mangkal: true, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain });
+    gambarMobil(0, 0, mob.bentuk, mob.id, false, 0, gp, false, { warnaCat: mob.warnaCat, kotor: mob.kotor || 0, jenisKotor: mob.jenisKotor || '', adaSupir: false, mangkal: true, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain, kabin: s.kabin, hujanKabin: !!s.hujan, waktuKabin: t });
     cx.restore();
     var warna = ['#d9553a', '#3b6fa0', '#4a9a5a', '#8a5aa0', '#e0b23a', '#2b8a8a'];
     for (var i = 0; i < f.penumpang; i++) orangAntre(carX + 68 + i * 14, G.carY - 4 + (i % 2) * 3, 1.05, warna[i % warna.length], i % 2 ? '#7a4a2e' : null);
@@ -10013,7 +10076,7 @@
     var lrTrv = lampuMobilLayar(mob, carX, carY + 8 + goyang, skTrv, true);
     gambarBloomLampuRem(lrTrv.x, lrTrv.y, gp);
     cx.save(); cx.translate(carX, carY + 8 + goyang); cx.scale(skTrv, skTrv);
-    gambarMobil(0, 0, mob.bentuk, mob.id, false, st.wheel, gp, false, { warnaCat: mob.warnaCat, kotor: mob.kotor || 0, jenisKotor: mob.jenisKotor || '', adaSupir: true, adaPenumpang: (f.penumpang || 0) > 0, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain });
+    gambarMobil(0, 0, mob.bentuk, mob.id, false, st.wheel, gp, false, { warnaCat: mob.warnaCat, kotor: mob.kotor || 0, jenisKotor: mob.jenisKotor || '', adaSupir: true, adaPenumpang: (f.penumpang || 0) > 0, baju: s.warnaBaju, tampilan: s.tampilan, gender: s.gender, usia: s.usiaPemain, kabin: s.kabin, hujanKabin: !!s.hujan, waktuKabin: t });
     cx.restore();
     var lpC = lampuMobilLayar(mob, carX, carY + 8 + goyang, skTrv, false); pencahayaanLuar(m, t, jt, lpC.x, lpC.y, !!s.biled);
     /* P546: lawan arah di lajur bawah (lebih dekat ke kamera) digambar SETELAH mobil kita, jadi menutupi secara benar sesuai kedalaman */
