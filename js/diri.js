@@ -3758,7 +3758,7 @@
     if (targetKode && String(targetKode).indexOf('teman:') !== 0 && targetKode !== 'psk' && String(targetKode).indexOf('staf:') !== 0 && String(targetKode).indexOf('krukapal:') !== 0) {
       var pasCekLdr = (S.keluarga || []).filter(function (k) { return k.id === targetKode; })[0];
       if (!pasCekLdr && !targetKode) pasCekLdr = pasanganAktif(S);
-      if (pasCekLdr && pasCekLdr.ldr && pasCekLdr.ldr.aktif) {
+      if (pasCekLdr && pasCekLdr.ldr && pasCekLdr.ldr.aktif && !ikutPerjalananSekarang(S, pasCekLdr.id)) {
         var kotaPemLdr = kabDi(S) || S.kota || 'pontianak';
         var sedangMenyusulLdr = !!(pasCekLdr.ldr.menyusulSampai && (S.hari || 0) < pasCekLdr.ldr.menyusulSampai);
         if (sedangMenyusulLdr || (pasCekLdr.ldr.kotaId && pasCekLdr.ldr.kotaId !== kotaPemLdr)) {
@@ -4143,7 +4143,7 @@
     S.kesehatan = S.kesehatan || { obat: {}, kondom: 0, kondomGerigi: 0, kbSampai: -1 };
     var ps = (S.keluarga || []).filter(function (k) { return k.id === pasId && adalahPasangan(k); })[0] || pasanganAktif(S);
     if (!ps) return 'Kamu belum memiliki pasangan sah.';
-    if (ps.ldr && ps.ldr.aktif) {
+    if (ps.ldr && ps.ldr.aktif && !ikutPerjalananSekarang(S, ps.id)) {
       var kotaPemIp = kabDi(S) || S.kota || 'pontianak';
       if ((ps.ldr.menyusulSampai && (S.hari || 0) < ps.ldr.menyusulSampai) || (ps.ldr.kotaId && ps.ldr.kotaId !== kotaPemIp)) {
         return '✈️ ' + ps.nama + ' sedang LDR di ' + (ps.ldr.kotaNama || 'kota lain') + '. Pulang ke kotanya atau panggil menyusul dulu.';
@@ -6844,8 +6844,18 @@
     if (kl.kabId) return kl.kabId;
     return S.kota || 'pontianak';
   }
+  function ikutPerjalananSekarang(S, kelId) {
+    if (!S || !kelId) return false;
+    if (S.hotelAktif && S.hotelAktif.pasanganId === kelId) return true;
+    var pasT = pasanganIkutTravel(S);
+    if (pasT && pasT.id === kelId) return true;
+    var tr = S.travel && S.travel.aktif && S.travel.trip;
+    if (tr && Array.isArray(tr.pendampingKeluarga) && tr.pendampingKeluarga.some(function (k) { return k && k.id === kelId; })) return true;
+    return false;
+  }
   function bisaKetemuKeluarga(S, kl, diHotel) {
     if (!S || !kl) return { ok: false, alasan: 'Karakter tidak ditemukan.' };
+    if (ikutPerjalananSekarang(S, kl.id)) return { ok: true };
     var nowMen = (S.hari || 0) * 1440 + Math.floor(S.menit || 0);
     if (kl.sedangSyutingSampai && nowMen < kl.sedangSyutingSampai) {
       var jSlsSyt = ('0' + Math.floor((kl.sedangSyutingSampai % 1440) / 60)).slice(-2) + '.' + ('0' + (kl.sedangSyutingSampai % 60)).slice(-2);

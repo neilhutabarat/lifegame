@@ -1491,14 +1491,16 @@
     var v = res.kmh, ket = res.ket;
     var mc = macet(S);
     if (mc < 1) { v *= mc; if (!ket || res.tikungan) ket = (mc < 0.5 ? 'Macet parah masuk kota' : 'Jalan padat masuk kota') + (res.tikungan ? ' · tikungan' : '.'); }
+    var diHotelTrv = !!(S && S.hotelAktif && S.hotelAktif.id);
     var berhentiLelah = !!(T.trip && T.trip.wajibHenti);
     if (berhentiLelah && S.diri && (S.diri.stamina || 0) >= 55) {
       T.trip.wajibHenti = false;
       T.trip.menitNyetirTerus = 0;
       berhentiLelah = false;
     }
-    if (berhentiLelah) ket = '😴 Wajib menepi berhenti (mengantuk/kelelahan)';
-    return { kmh: (T.trip && (T.trip.mogokBbm || berhentiLelah)) ? 0 : Math.max(6, Math.round(v * 10) / 10), gigi: res.gigi, ket: ket, batasJalan: res.batasJalan, vmax: res.vmax, tikungan: !!res.tikungan };
+    if (diHotelTrv) ket = '🏨 Menginap di hotel (mobil parkir)';
+    else if (berhentiLelah) ket = '😴 Wajib menepi berhenti (mengantuk/kelelahan)';
+    return { kmh: (diHotelTrv || (T.trip && (T.trip.mogokBbm || berhentiLelah))) ? 0 : Math.max(6, Math.round(v * 10) / 10), gigi: res.gigi, ket: ket, batasJalan: res.batasJalan, vmax: res.vmax, tikungan: !!res.tikungan };
   }
   function setGigi(S) {
     var T = siapkan(S);
@@ -1517,6 +1519,10 @@
     var liter = km / kmlL * gi.boros * (kdR.boros || 1) * faktorBbmKabin(S, v.kmh);
     var evM = m.bbm === 'listrik';
     /* P559: BBM habis → kendaraan BERHENTI di pinggir jalan (bukan diderek otomatis). Pemain beli BBM eceran ala warung Madura (isiEceran) atau panggil derek (panggilDerek). */
+    if (S && S.hotelAktif && S.hotelAktif.id) {
+      tr.menitHenti += dMenit;
+      return kabar;
+    }
     if (tr.mogokBbm) {
       if (m.isi * tangkiL >= 1) { tr.mogokBbm = false; kabar.push('Mesin hidup lagi. Lanjut jalan.'); }
       else { tr.menitHenti += dMenit; return kabar; }
