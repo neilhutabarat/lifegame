@@ -103,7 +103,7 @@
     if (S && S.travel && S.travel.aktif && S.travel.di) return S.travel.di;
     if (fKp && fKp.kabId && fKp.kabId !== S.kota) return fKp.kabId;
     if (S && S.diri && S.diri.posisi === 'kos') return S.kota;
-    return (S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) || (S && S.kota);
+    return (S && S.ojek && S.ojek.online && S.ojek.lokasi && S.ojek.lokasi.kabId) || (S && S.kota);
   }
   /* daerah terpencil: harga lebih mahal karena ongkos angkut dari ibu kota provinsi terdekat (+0% s/d +30%) */
   var _terpencil = {};
@@ -6060,7 +6060,7 @@
   function masukHotel(S, id) {
     var x = PENGINAPAN_LUAR.filter(function (p) { return p.id === id; })[0];
     if (!x) return 'Pilihan penginapan tidak ditemukan.';
-    var fmtH = function (v) { return (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, v) : rp(v); };
+    var fmtH = function (v) { return (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, v, { pakaiIndeks: true }) : rp(v); };
     var byrH = g.KK_UANG && g.KK_UANG.bayarPilihan
       ? (g.KK_UANG.bayarPilihan(S, x.harga, 'Check-in ' + x.nama, S._metodeBayar || 'dompet') === true ||
          g.KK_UANG.bayarPilihan(S, x.harga, 'Check-in ' + x.nama, 'bank') === true ||
@@ -6114,7 +6114,7 @@
     if (nowM <= H.checkoutAt) return null;
     var hariTambah = Math.floor((nowM - H.checkoutAt) / 1440) + 1;
     var biayaTambah = (H.harga || 0) * hariTambah;
-    var fmtH = function (v) { return (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, v) : rp(v); };
+    var fmtH = function (v) { return (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, v, { pakaiIndeks: true }) : rp(v); };
     var ketExt = 'Perpanjang ' + H.nama + ' (+' + hariTambah + ' hari, lewat jam 12:00)';
     var byrExt = biayaTambah <= 0 || (g.KK_UANG && g.KK_UANG.bayarPilihan && (
       g.KK_UANG.bayarPilihan(S, biayaTambah, ketExt, S._metodeBayar || 'dompet') === true ||
@@ -6161,7 +6161,7 @@
     if (!m) return 'Menu room service tidak ditemukan.';
     var pas = pasanganIkutTravel(S);
     var total = m.harga * (pas ? 2 : 1);
-    var fmtH = function (v) { return (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, v) : rp(v); };
+    var fmtH = function (v) { return (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, v, { pakaiIndeks: true }) : rp(v); };
     var ket = 'Room Service ' + H.nama + ': ' + m.nama + (pas ? ' (2× berdua ' + pas.nama + ')' : '');
     var byr = g.KK_UANG && g.KK_UANG.bayarPilihan
       ? (g.KK_UANG.bayarPilihan(S, total, ket, S._metodeBayar || 'dompet') === true ||
@@ -6218,7 +6218,7 @@
   function menginapLuar(S, id) {
     var x = PENGINAPAN_LUAR.filter(function (p) { return p.id === id; })[0];
     if (!x) return 'Pilihan penginapan tidak ditemukan.';
-    var fmtM = function (v) { return (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, v) : rp(v); };
+    var fmtM = function (v) { return (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, v, { pakaiIndeks: true }) : rp(v); };
     var byrM = g.KK_UANG && g.KK_UANG.bayarPilihan
       ? (g.KK_UANG.bayarPilihan(S, x.harga, 'Menginap di ' + x.nama, S._metodeBayar || 'dompet') === true ||
          g.KK_UANG.bayarPilihan(S, x.harga, 'Menginap di ' + x.nama, 'bank') === true ||

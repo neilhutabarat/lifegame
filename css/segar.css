@@ -664,7 +664,7 @@ html, body { background: #0f1d24 !important; }
 #app.mode-landscape #bawah #h-diri > span .bar-lbl > span { overflow: visible !important; text-overflow: clip !important; white-space: nowrap; }
 
 /* Dock mini kontrol variasi & stopwatch HB: mengambang tipis di pojok kanan atas agar tidak pernah menutup visual kasur/karakter */
-.hb-live-dock { position: absolute; top: 52px; right: 10px; z-index: 26; max-width: min(290px, calc(100% - 20px)); background: rgba(15, 23, 42, .54); color: #f8fafc; border: 1px solid rgba(255, 255, 255, .26); border-radius: 14px; padding: 4px 8px; box-shadow: 0 4px 12px rgba(15, 23, 42, .25); font-size: 11px; pointer-events: auto; }
+.hb-live-dock { position: absolute; top: 90px; right: 10px; z-index: 26; max-width: min(290px, calc(100% - 20px)); background: rgba(15, 23, 42, .54); color: #f8fafc; border: 1px solid rgba(255, 255, 255, .26); border-radius: 14px; padding: 4px 8px; box-shadow: 0 4px 12px rgba(15, 23, 42, .25); font-size: 11px; pointer-events: auto; }
 .hb-live-dock .hb-dock-bar { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .hb-live-dock .hb-dock-btn { background: rgba(255, 255, 255, .18); color: #fff; border: 1px solid rgba(255, 255, 255, .3); border-radius: 999px; padding: 2px 8px; font-size: 10.5px; font-weight: 800; cursor: pointer; }
 .hb-live-dock .hb-dock-btn.aktif { background: #ec4899; border-color: #fbcfe8; }

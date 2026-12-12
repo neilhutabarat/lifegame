@@ -232,8 +232,13 @@
     }
     if (aksi === 'kirim') {
       var nom = Math.max(50000, Math.round(+nominalRp || 250000));
-      var byr = (g.KK_UANG && g.KK_UANG.bayarPilihan) ? g.KK_UANG.bayarPilihan(S, nom, 'Kirim uang/THR ke ' + lbl, 'bank', { tanpaIndeks: true }) : false;
-      if (byr !== true) return byr || 'Saldo tidak cukup untuk mengirim uang.';
+      var metK = (S && S._metodeBayar) || 'bank';
+      var byr = (g.KK_UANG && g.KK_UANG.bayarPilihan)
+        ? (g.KK_UANG.bayarPilihan(S, nom, 'Kirim uang/THR ke ' + lbl, metK, { tanpaIndeks: true }) === true ||
+           g.KK_UANG.bayarPilihan(S, nom, 'Kirim uang/THR ke ' + lbl, 'dompet', { tanpaIndeks: true }) === true ||
+           g.KK_UANG.bayarPilihan(S, nom, 'Kirim uang/THR ke ' + lbl, 'ewallet', { tanpaIndeks: true }) === true)
+        : false;
+      if (byr !== true) return 'Saldo tidak cukup untuk mengirim uang.';
       var naik = nom >= 2000000 ? 18 : nom >= 500000 ? 12 : 8;
       obj.hubungan = Math.min(100, (obj.hubungan || 70) + naik);
       obj.terakhirKontak = S.hari || 0;
@@ -279,8 +284,13 @@
     var oleh = Math.max(0, Math.round(+olehOlehRp || 0));
     var totalBiaya = est.biayaJalan + oleh;
     if (totalBiaya > 0) {
-      var byr = (g.KK_UANG && g.KK_UANG.bayarPilihan) ? g.KK_UANG.bayarPilihan(S, totalBiaya, 'Mudik / Silaturahmi ke ' + est.domisiliNama, 'bank', { tanpaIndeks: true }) : false;
-      if (byr !== true) return byr || 'Saldo tidak cukup untuk perjalanan mudik & oleh-oleh.';
+      var metM = (S && S._metodeBayar) || 'bank';
+      var byr = (g.KK_UANG && g.KK_UANG.bayarPilihan)
+        ? (g.KK_UANG.bayarPilihan(S, totalBiaya, 'Mudik / Silaturahmi ke ' + est.domisiliNama, metM, { tanpaIndeks: true }) === true ||
+           g.KK_UANG.bayarPilihan(S, totalBiaya, 'Mudik / Silaturahmi ke ' + est.domisiliNama, 'dompet', { tanpaIndeks: true }) === true ||
+           g.KK_UANG.bayarPilihan(S, totalBiaya, 'Mudik / Silaturahmi ke ' + est.domisiliNama, 'ewallet', { tanpaIndeks: true }) === true)
+        : false;
+      if (byr !== true) return 'Saldo tidak cukup untuk perjalanan mudik & oleh-oleh.';
     }
     var raya = infoHariRayaAktif(S);
     var bonus = (raya ? raya.bonusHubungan : 14) + (oleh >= 1000000 ? 12 : oleh >= 250000 ? 7 : 0);

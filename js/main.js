@@ -1059,7 +1059,14 @@
     var blokirAksi = !!(S.hbRun || S.kerjaRun || S.aktAnim);
     if (blokirAksi) aksiCepatBuka = false;
     var kapalJalan = !!(S && S.kapalExpress && (S.kapalExpress.trip || S.kapalExpress.standby));
-    $('travel-panel').hidden = !(diHotelKamar || trv || kapalJalan); if (diHotelKamar) panelHotelKamar(true); else if (trv) panelTravel(true); else if (kapalJalan) panelKapal(true);
+    var tampilHotelPanel = diHotelKamar && !S.hbRun && !S.aktAnim && !S.kerjaRun && !S.transit;
+    var tampilTravelPanel = trv && !S.hbRun && !S.aktAnim && !S.kerjaRun && !S.transit;
+    var tampilKapalPanel = kapalJalan && !S.hbRun && !S.aktAnim && !S.kerjaRun && !S.transit;
+    $('travel-panel').hidden = !(tampilHotelPanel || tampilTravelPanel || tampilKapalPanel);
+    if (tampilHotelPanel) panelHotelKamar(true);
+    else if (tampilTravelPanel) panelTravel(true);
+    else if (tampilKapalPanel) panelKapal(true);
+    else { travelKunci = ''; }
     if ($('kedai-aksi')) $('kedai-aksi').hidden = true;
     if ($('b-home')) $('b-home').classList.toggle('aktif-home', diKos);
     if ($('b-aksi-cepat')) {
@@ -10370,10 +10377,11 @@
         else S.menit = jamHt + rHt.menit;
         S.diri.hariTidurTerakhir = S.hari;
         S.diri.waktuBangunTerakhir = S.hari * 1440 + S.menit;
+        if (S.hp && S.hp.cas) S.hp.baterai = Math.min(100, Math.round((S.hp.baterai || 0) + (rHt.menit || 300) * 0.45));
         if (S.travel && S.travel.trip) { S.travel.trip.wajibHenti = false; S.travel.trip.menitNyetirTerus = 0; }
         var ckHt = DIRI.cekCheckoutHotel ? DIRI.cekCheckoutHotel(S) : null;
         travelKunci = '';
-        simpan(); perbaruiHUD(true); perbaruiAksi(); panelTravel(true); toast(rHt.teks + (ckHt && ckHt.teks ? (' ' + ckHt.teks) : ''), 4200);
+        simpan(); perbaruiHUD(true); perbaruiAksi(); toast(rHt.teks + (ckHt && ckHt.teks ? (' ' + ckHt.teks) : ''), 4200);
         return;
       }
       toast(String(rHt || 'Gagal tidur di hotel.'), 2400);
@@ -10437,7 +10445,7 @@
       var totHi = Math.max(30, resHi.menit || (durHi === 'long' ? 120 : 45));
       S.hbRun = {
         total: totHi, sisa: totHi, isLong: durHi === 'long', malam: false, bangun: 0,
-        teks: resHi.teks, varian: 'hotel', gaya: 'romantis',
+        teks: resHi.teks, varian: 'hotel', gaya: app.hbGaya || 'romantis',
         hotelId: S.hotelAktif.id, hotelNama: S.hotelAktif.nama,
         nama: pasHi.nama, nama2: '', gB: pasHi.gender || 'cewek', gC: pasHi.gender || 'cewek',
         mult: 3, partnerId: pasHi.id, partnerUsia: KAL.usia(S.hari, pasHi.tglLahir), partnerTp: pasHi.tampilan || null,
@@ -10452,7 +10460,7 @@
       var rHk = DIRI.keluarHotel ? DIRI.keluarHotel(S) : { ok: true, teks: 'Check-out hotel selesai.' };
       tutupLembar();
       travelKunci = '';
-      simpan(); perbaruiHUD(true); perbaruiAksi(); panelTravel(true); panelKabinDock(true);
+      simpan(); perbaruiHUD(true); perbaruiAksi(); panelKabinDock(true);
       toast((rHk && rHk.teks) || 'Check-out selesai.', 2800);
       return;
     }
@@ -10525,7 +10533,7 @@
         S.hbRun = {
           total: totBoMen, sisa: totBoMen,
           isLong: pIdBo !== 'short', malam: false, bangun: 0,
-          teks: resBo.teks, varian: 'hotel', gaya: 'romantis',
+          teks: resBo.teks, varian: 'hotel', gaya: app.hbGaya || 'romantis',
           hotelId: hId, hotelNama: resBo.hotel ? resBo.hotel.nama : '',
           nama: cewekPil.nama, nama2: pasKolObj ? pasKolObj.nama : '',
           gB: cewekPil.gender || 'cewek', gC: pasKolObj ? (pasKolObj.gender || 'cewek') : (cewekPil.gender || 'cewek'),
@@ -12756,6 +12764,8 @@
     var okG = (gayaBaru === 'romantis' || gayaBaru === 'berlutut' || gayaBaru === 'close_up' || gayaBaru === 'jilat_portal' || gayaBaru === 'emut_kapsul' || gayaBaru === 'cewek_atas' || gayaBaru === 'duduk_peluk' || gayaBaru === 'doggy' || gayaBaru === 'berdiri_angkat');
     if (!okG || H.gaya === gayaBaru) return;
     H.gaya = gayaBaru;
+    app.hbGaya = gayaBaru;
+    H._manualGaya = true;
     /* Saat pindah variasi gaya HB, hitung mundur jeda sehingga jam terbang berhenti sementara sampai penetrasi lanjut */
     H.jedaSisaMenit = Math.max(H.jedaSisaMenit || 0, Math.min(4.2, Math.max(2.1, (H.sisa || 0) * 0.14)));
     H.jumlahJeda = (H.jumlahJeda || 0) + 1;
@@ -12785,6 +12795,10 @@
       return;
     }
     el.hidden = false;
+    var hudHbEl = $('hud');
+    if (hudHbEl && !hudHbEl.hidden && hudHbEl.getBoundingClientRect) {
+      el.style.top = Math.max(64, Math.round(hudHbEl.getBoundingClientRect().bottom + 6)) + 'px';
+    }
     var k = 'hb|' + (H.gaya || 'romantis') + '|' + (H.soloOf ? 'solo' : 'duo') + '|' + (H.studioSaksi ? ('st' + (H.studioTake || 1) + ':' + (H.studioFase || 'prep') + ':' + (H.studioFast ? '1' : '0')) : '0') + '|' + (_hbDockBuka ? '1' : '0');
     if (!paksa && k === _hbDockKey) return panelHbRunLive();
     _hbDockKey = k;
@@ -13075,6 +13089,11 @@
     var H = S && S.hotelAktif;
     var el = $('travel-panel');
     if (!H || !el) return;
+    if (S.hbRun || S.aktAnim || S.kerjaRun || S.transit) {
+      el.hidden = true;
+      travelKunci = '';
+      return;
+    }
     el.hidden = false;
     if (!H.pasanganId && DIRI.pasanganUntukHotel) {
       var pSyncK = DIRI.pasanganUntukHotel(S);
@@ -13086,17 +13105,17 @@
     var isMewah = (H.kelas || 1) >= 4;
     var coHari = H.checkoutAt != null ? Math.floor(H.checkoutAt / 1440) : ((S.hari || 0) + 1);
     var lblCo = coHari > (S.hari || 0) ? 'Besok 12:00' : 'Hari ini 12:00';
-    el.innerHTML = '<div class="ojek-tunggu">' +
-      '<div class="ojek-baris"><span><b>🏨 ' + esc(H.nama) + '</b> · ' + esc(H.kotaNama || '') + (H.pasanganNama ? ' · 💑 ' + esc(H.pasanganNama) : '') + ' · ⏳ CO ' + lblCo + '</span><span style="display:flex;align-items:center;gap:6px">⚡ ' + Math.round(S.diri.stamina || 0) + '% <button type="button" class="chip-tombol bahaya-kecil" style="padding:3px 8px;font-size:11px" data-aksi="hotelKeluar:1">🧳 Check-Out</button></span></div>' +
-      '<div class="ojek-tombol" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:6px">' +
-        '<button type="button" class="chip-tombol pilih" style="padding:6px 4px;font-size:11px" data-aksi="hotelTidur:1">😴 Tidur</button>' +
-        (H.pasanganId ? '<button type="button" class="chip-tombol" style="padding:6px 4px;font-size:11px;background:#db2777;color:#fff;border-color:#be185d" data-aksi="hotelHbIstri:1">❤️ HB ' + esc(H.pasanganNama.split(' ')[0]) + '</button>' : '') +
-        '<button type="button" class="chip-tombol" style="padding:6px 4px;font-size:11px;background:#9d174d;color:#fff;border-color:#831843" data-aksi="bukaHotelBo:' + esc(H.id) + '">' + (H.pasanganId ? '🔥 Kolab' : '🔥 BO') + '</button>' +
-        '<button type="button" class="chip-tombol" style="padding:6px 4px;font-size:11px" data-aksi="bukaRoomService:1">🍽️ Makan</button>' +
-        '<button type="button" class="chip-tombol" style="padding:6px 4px;font-size:11px" data-aksi="hotelAkt:mandi">' + (isMewah ? '🛁 Jacuzzi' : '🚿 Mandi') + '</button>' +
-        '<button type="button" class="chip-tombol" style="padding:6px 4px;font-size:11px" data-aksi="hotelAkt:berak">🚽 Buang Air</button>' +
-        '<button type="button" class="chip-tombol" style="padding:6px 4px;font-size:11px" data-aksi="hotelAkt:tv">📺 TV</button>' +
-        '<button type="button" class="chip-tombol" style="padding:6px 4px;font-size:11px" data-aksi="hotelAkt:cas">' + (S.hp && S.hp.cas ? '🔌 Cabut' : '🔌 Cas HP') + '</button>' +
+    el.innerHTML = '<div class="ojek-tunggu" style="padding:5px 8px">' +
+      '<div class="ojek-baris" style="font-size:11px"><span><b>🏨 ' + esc(H.nama) + '</b> · ' + esc(H.kotaNama || '') + (H.pasanganNama ? ' · 💑 ' + esc(H.pasanganNama) : '') + ' · ⏳ ' + lblCo + '</span><span style="display:flex;align-items:center;gap:5px">⚡' + Math.round(S.diri.stamina || 0) + '% <button type="button" class="chip-tombol bahaya-kecil" style="padding:2px 7px;font-size:10.5px" data-aksi="hotelKeluar:1">🧳 Check-Out</button></span></div>' +
+      '<div class="ojek-tombol" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:4px">' +
+        '<button type="button" class="chip-tombol pilih" style="padding:5px 3px;font-size:10.5px" data-aksi="hotelTidur:1">😴 Tidur</button>' +
+        (H.pasanganId ? '<button type="button" class="chip-tombol" style="padding:5px 3px;font-size:10.5px;background:#db2777;color:#fff;border-color:#be185d" data-aksi="hotelHbIstri:1">❤️ HB ' + esc(H.pasanganNama.split(' ')[0]) + '</button>' : '') +
+        '<button type="button" class="chip-tombol" style="padding:5px 3px;font-size:10.5px;background:#9d174d;color:#fff;border-color:#831843" data-aksi="bukaHotelBo:' + esc(H.id) + '">' + (H.pasanganId ? '🔥 Kolab' : '🔥 BO') + '</button>' +
+        '<button type="button" class="chip-tombol" style="padding:5px 3px;font-size:10.5px" data-aksi="bukaRoomService:1">🍽️ Makan</button>' +
+        '<button type="button" class="chip-tombol" style="padding:5px 3px;font-size:10.5px" data-aksi="hotelAkt:mandi">' + (isMewah ? '🛁 Jacuzzi' : '🚿 Mandi') + '</button>' +
+        '<button type="button" class="chip-tombol" style="padding:5px 3px;font-size:10.5px" data-aksi="hotelAkt:berak">🚽 Buang Air</button>' +
+        '<button type="button" class="chip-tombol" style="padding:5px 3px;font-size:10.5px" data-aksi="hotelAkt:tv">📺 TV</button>' +
+        '<button type="button" class="chip-tombol" style="padding:5px 3px;font-size:10.5px" data-aksi="hotelAkt:cas">' + (S.hp && S.hp.cas ? '🔌 Cabut' : '🔌 Cas HP') + '</button>' +
       '</div></div>';
   }
   function renderPenginapanLuarHTML() {
@@ -13400,7 +13419,7 @@
     var dock = $('kabin-dock'); if (!dock) return;
     var T = S && S.travel;
     var diHotel = !!(S && S.hotelAktif && S.hotelAktif.id);
-    var diDalamMobil = !!(S && S.mobil && layar === 'main' && !diHotel && !S.aktAnim &&
+    var diDalamMobil = !!(S && S.mobil && layar === 'main' && !diHotel && !S.aktAnim && !S.hbRun &&
       S.diri && S.diri.posisi !== 'kos' && !(S.ojek && S.ojek.online) &&
       ((T && T.aktif && T.status === 'jalan') || (S.transit && S.transit.kend === 'mobil')));
     if (!diDalamMobil || !TRAVEL || !TRAVEL.infoKabin) {
@@ -17657,8 +17676,8 @@
           Hhb._jtInit = true;
           var hasFpHb = !!(Hhb.onlyfansCam || Hhb.sgPh);
           Hhb.foreplayBatas = hasFpHb ? Math.max(2, Math.min(7, (Hhb.total || 45) * 0.06)) : 0;
-          Hhb._jedaQueue = (Hhb.isLong && !Hhb.soloOf) ? [0.46, 0.74] : [];
-          if ((Hhb.jmlVariasi || 2) >= 4) Hhb._jedaQueue.push(0.88);
+          /* P616: Pergantian varian gaya HB sepenuhnya manual dari tombol pengguna (tidak dialihkan otomatis). */
+          Hhb._jedaQueue = [];
         }
         var totM = Math.max(1, Hhb.total || 45);
         var elapsedM = Math.max(0, totM - Math.max(0, Hhb.sisa));
@@ -17699,7 +17718,7 @@
               Hhb.faseTeks = '📢 CUT! Pindah Posisi (Timer Berhenti)';
               Hhb.jedaDetik = (Hhb.jedaDetik || 0) + dMenit * 60;
             } else {
-              if (prevTake !== takeNow && !Hhb._manualGaya) Hhb.gaya = gayaCycle[(takeNow - 1) % gayaCycle.length];
+              /* P616: Gaya tetap manual — tidak berganti otomatis per take */
               Hhb.studioFase = 'syuting';
               Hhb.studioQuote = '🎬 ACTION Take ' + takeNow + '/' + nSesi + '! Fokus kamera 4K!';
               Hhb.faseTeks = '🎬 Take ' + takeNow + '/' + nSesi + ' · 🔥 Penetrasi Aktif';
@@ -17711,14 +17730,7 @@
           if (Hhb.sisa <= 0.001) selesaiHb();
         } else {
         var isNonPen = !!(Hhb.metime || Hhb.mesra || Hhb.soloOf || Hhb.gaya === 'jilat_portal' || Hhb.gaya === 'emut_kapsul');
-        if (!isNonPen && Hhb._jedaQueue && Hhb._jedaQueue.length && progressU >= Hhb._jedaQueue[0]) {
-          Hhb._jedaQueue.shift();
-          Hhb.jedaSisaMenit = Math.max(Hhb.jedaSisaMenit || 0, Math.min(4.2, Math.max(1.8, totM * 0.055)));
-          Hhb.jumlahJeda = (Hhb.jumlahJeda || 0) + 1;
-          var gCycle = ['romantis', 'cewek_atas', 'doggy', 'berdiri_angkat', 'duduk_peluk'];
-          Hhb.gaya = gCycle[Hhb.jumlahJeda % gCycle.length];
-          panelHbRun(true);
-        }
+        /* P616: Tidak ada pengalihan gaya otomatis — pemain mengubah variasi gaya secara manual lewat panel. */
         var elPrevM = Math.max(0, elapsedM - dMenit);
         if (isNonPen) {
           Hhb.foreplayDetik = (Hhb.foreplayDetik || 0) + dMenit * 60;
@@ -17786,7 +17798,10 @@
         var ckLiveH = DIRI.cekCheckoutHotel(S);
         if (ckLiveH && ckLiveH.teks) { toast(ckLiveH.teks, 4200); perbaruiHUD(true); perbaruiAksi(); }
       }
-      if (S.hotelAktif && S.hotelAktif.id) panelHotelKamar();
+      if (S.hotelAktif && S.hotelAktif.id) {
+        if (S.hbRun || S.aktAnim || S.kerjaRun || S.transit) { if ($('travel-panel') && !$('travel-panel').hidden) { $('travel-panel').hidden = true; travelKunci = ''; } }
+        else panelHotelKamar();
+      }
     }
     else if (main && trv) panelTravel();
     else if ($('kabin-dock') && !$('kabin-dock').hidden) panelKabinDock(false);

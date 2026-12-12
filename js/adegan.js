@@ -9706,7 +9706,7 @@
     var Hh = s.hotelAktif || { id: 'hotel3', nama: 'Hotel Bintang 3', kelas: 3, kotaNama: '' };
     var kls = Hh.kelas || 3;
     var m = (s.menit || 480) % 1440, gp = gelap(m), malam = gp > 0.35;
-    var yFloor = Math.round(H * 0.62);
+    var yFloor = Math.round(H * 0.56);
 
     /* 1. Palet dinding & lantai mewah berbeda tiap kelas hotel */
     var pal = kls >= 5
@@ -9843,7 +9843,7 @@
     }
 
     /* 7. Karakter Pemain & Istri/Pasangan di Kamar Hotel (bisa di-tap seperti di rumah!) */
-    var yOrgH = Math.round(yFloor + 54);
+    var yOrgH = Math.round(yFloor + 34);
     var pasH = Hh.pasangan || null;
     var xPemH = pasH ? W * 0.43 : W * 0.52;
     gambarKarakterRumah(xPemH, yOrgH, s.gender || 'cowok', t, {
