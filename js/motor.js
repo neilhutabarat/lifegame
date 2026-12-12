@@ -151,7 +151,10 @@
     return null; /* bisa punya lebih dari 1 motor tanpa batas */
   }
   function bayarDealer(S, jml, ket, cara) {
-    return g.KK_UANG.bayarPilihan(S, jml, 'Dealer Motor: ' + ket, S._metodeBayar || cara || 'bank');
+    return g.KK_UANG.bayarPilihan(S, jml, 'Dealer Motor: ' + ket, S._metodeBayar || cara || 'bank', { tanpaIndeks: true });
+  }
+  function kotaBeliMotor(S) {
+    return (g.KK_DIRI && g.KK_DIRI.kabDi) ? (g.KK_DIRI.kabDi(S) || S.kota) : S.kota;
   }
   function tambahArmada(S, m) {
     S.armadaMotor = S.armadaMotor || [];
@@ -170,9 +173,16 @@
     var m = N.motor.filter(function (x) { return x.id === id; })[0]; if (!m) return 'Motor tidak dikenal.';
     var tK = KAL.tgl(S.hari), thM = m.tahun || 2020, blM = m.bulanRilis || 1;
     if (thM > tK.y || (thM === tK.y && blM > tK.m)) return m.nama + ' baru rilis ' + ((N.namaBulan && N.namaBulan[blM - 1]) || ('Bulan ' + blM)) + ' ' + thM + '.';
-    var by = bayarDealer(S, m.harga, 'Beli ' + m.nama + ' tunai', cara);
+    var inf = (g.KK_PASAR_KEND && g.KK_PASAR_KEND.infoPasar) ? g.KK_PASAR_KEND.infoPasar(S, m, 'motor') : null;
+    var totalHrg = inf ? inf.totalHarga : m.harga;
+    var by = bayarDealer(S, totalHrg, (inf && inf.impor ? 'Impor ' : 'Beli ') + m.nama + ' tunai', cara);
     if (by !== true) return by;
-    var unit = motorBaru(m); unit.pajakTempo = S.hari + 365; unit.dibeli = S.hari;
+    var unit = motorBaru(m); unit.harga = totalHrg; unit.pajakTempo = S.hari + 365; unit.dibeli = S.hari;
+    unit.kotaLokasi = kotaBeliMotor(S);
+    if (inf && inf.impor && inf.hariInden > 0 && g.KK_PASAR_KEND && g.KK_PASAR_KEND.catatInden) {
+      var rec = g.KK_PASAR_KEND.catatInden(S, 'motor', unit, inf, unit.kotaLokasi);
+      return { ok: true, inden: true, hariInden: inf.hariInden, hariTiba: rec.hariTiba, asalNama: inf.asalNama, bendera: inf.bendera, nama: m.nama, totalHarga: totalHrg, biayaPajak: inf.biayaPajak, biayaOngkir: inf.biayaOngkir };
+    }
     tambahArmada(S, unit);
     return true;
   }
@@ -247,11 +257,18 @@
     var m = N.motor.filter(function (x) { return x.id === id; })[0]; if (!m) return 'Motor tidak dikenal.';
     var tK = KAL.tgl(S.hari), thM = m.tahun || 2020, blM = m.bulanRilis || 1;
     if (thM > tK.y || (thM === tK.y && blM > tK.m)) return m.nama + ' baru rilis ' + ((N.namaBulan && N.namaBulan[blM - 1]) || ('Bulan ' + blM)) + ' ' + thM + '.';
-    var k = hitungKredit(m.harga, dp, tenor);
-    var by = bayarDealer(S, k.dp, 'Uang muka kredit ' + m.nama, 'bank');
+    var inf = (g.KK_PASAR_KEND && g.KK_PASAR_KEND.infoPasar) ? g.KK_PASAR_KEND.infoPasar(S, m, 'motor') : null;
+    var totalHrg = inf ? inf.totalHarga : m.harga;
+    var k = hitungKredit(totalHrg, dp, tenor);
+    var by = bayarDealer(S, k.dp, 'Uang muka kredit ' + (inf && inf.impor ? 'Impor ' : '') + m.nama, cara || 'bank');
     if (by !== true) return by;
-    var unit = motorBaru(m); unit.pajakTempo = S.hari + 365; unit.dibeli = S.hari;
+    var unit = motorBaru(m); unit.harga = totalHrg; unit.pajakTempo = S.hari + 365; unit.dibeli = S.hari;
+    unit.kotaLokasi = kotaBeliMotor(S);
     unit.kredit = { angsuran: k.angsuran, sisa: tenor, tenor: tenor, tempo: Math.min(28, KAL.tgl(S.hari).d), terbayarSampai: blnNo(S.hari), tunggakan: 0, bulanTelat: 0, denda: 0 };
+    if (inf && inf.impor && inf.hariInden > 0 && g.KK_PASAR_KEND && g.KK_PASAR_KEND.catatInden) {
+      var rec = g.KK_PASAR_KEND.catatInden(S, 'motor', unit, inf, unit.kotaLokasi);
+      return { ok: true, inden: true, hariInden: inf.hariInden, hariTiba: rec.hariTiba, asalNama: inf.asalNama, bendera: inf.bendera, nama: m.nama, totalHarga: totalHrg, biayaPajak: inf.biayaPajak, biayaOngkir: inf.biayaOngkir };
+    }
     tambahArmada(S, unit);
     return true;
   }

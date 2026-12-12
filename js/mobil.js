@@ -237,7 +237,10 @@
     sinkronAktif(S);
   }
   function bayarDealer(S, jml, ket, cara) {
-    return g.KK_UANG.bayarPilihan(S, jml, 'Dealer Mobil: ' + ket, S._metodeBayar || cara || 'bank');
+    return g.KK_UANG.bayarPilihan(S, jml, 'Dealer Mobil: ' + ket, S._metodeBayar || cara || 'bank', { tanpaIndeks: true });
+  }
+  function kotaBeliAktif(S) {
+    return (g.KK_DIRI && g.KK_DIRI.kabDi) ? (g.KK_DIRI.kabDi(S) || S.kota) : S.kota;
   }
   function beliTunai(S, id, cara) {
     var e = cekGarasi(S); if (e) return e;
@@ -245,9 +248,18 @@
     var tK = KAL.tgl(S.hari), thC = m.tahun || 2020, blC = m.bulanRilis || 1;
     if (m.akhir && (tK.y > m.akhir[0] || (tK.y === m.akhir[0] && tK.m >= m.akhir[1]))) return m.nama + ' sudah tidak dijual lagi di dealer resmi. Cari di mobil bekas.';
     if (thC > tK.y || (thC === tK.y && blC > tK.m)) return m.nama + ' baru rilis ' + ((N.namaBulan && N.namaBulan[blC - 1]) || ('Bulan ' + blC)) + ' ' + thC + '.';
-    var by = bayarDealer(S, m.harga, 'Beli ' + m.nama + ' tunai', cara);
+    var inf = (g.KK_PASAR_KEND && g.KK_PASAR_KEND.infoPasar) ? g.KK_PASAR_KEND.infoPasar(S, m, 'mobil') : null;
+    var totalHrg = inf ? inf.totalHarga : m.harga;
+    var by = bayarDealer(S, totalHrg, (inf && inf.impor ? 'Impor ' : 'Beli ') + m.nama + ' tunai', cara);
     if (by !== true) return by;
-    tambahArmada(S, mobilBaru(m, S)); return true;
+    var unit = mobilBaru(m, S);
+    unit.harga = totalHrg;
+    unit.kotaLokasi = kotaBeliAktif(S);
+    if (inf && inf.impor && inf.hariInden > 0 && g.KK_PASAR_KEND && g.KK_PASAR_KEND.catatInden) {
+      var rec = g.KK_PASAR_KEND.catatInden(S, 'mobil', unit, inf, unit.kotaLokasi);
+      return { ok: true, inden: true, hariInden: inf.hariInden, hariTiba: rec.hariTiba, asalNama: inf.asalNama, bendera: inf.bendera, nama: m.nama, totalHarga: totalHrg, biayaPajak: inf.biayaPajak, biayaOngkir: inf.biayaOngkir };
+    }
+    tambahArmada(S, unit); return true;
   }
   function hitungKredit(harga, dp, tenor) {
     var uangMuka = Math.round(harga * dp / 1e6) * 1e6, pokok = harga - uangMuka;
@@ -261,11 +273,19 @@
     var tK = KAL.tgl(S.hari), thC = m.tahun || 2020, blC = m.bulanRilis || 1;
     if (m.akhir && (tK.y > m.akhir[0] || (tK.y === m.akhir[0] && tK.m >= m.akhir[1]))) return m.nama + ' sudah tidak dijual lagi di dealer resmi. Cari di mobil bekas.';
     if (thC > tK.y || (thC === tK.y && blC > tK.m)) return m.nama + ' baru rilis ' + ((N.namaBulan && N.namaBulan[blC - 1]) || ('Bulan ' + blC)) + ' ' + thC + '.';
-    var k = hitungKredit(m.harga, dp, tenor);
-    var by = bayarDealer(S, k.dp, 'Uang muka kredit ' + m.nama, 'bank');
+    var inf = (g.KK_PASAR_KEND && g.KK_PASAR_KEND.infoPasar) ? g.KK_PASAR_KEND.infoPasar(S, m, 'mobil') : null;
+    var totalHrg = inf ? inf.totalHarga : m.harga;
+    var k = hitungKredit(totalHrg, dp, tenor);
+    var by = bayarDealer(S, k.dp, 'Uang muka kredit ' + (inf && inf.impor ? 'Impor ' : '') + m.nama, cara || 'bank');
     if (by !== true) return by;
     var unit = mobilBaru(m, S);
+    unit.harga = totalHrg;
+    unit.kotaLokasi = kotaBeliAktif(S);
     unit.kredit = { angsuran: k.angsuran, sisa: tenor, tenor: tenor, tempo: Math.min(28, KAL.tgl(S.hari).d), terbayarSampai: blnNo(S.hari), tunggakan: 0, bulanTelat: 0, denda: 0 };
+    if (inf && inf.impor && inf.hariInden > 0 && g.KK_PASAR_KEND && g.KK_PASAR_KEND.catatInden) {
+      var rec = g.KK_PASAR_KEND.catatInden(S, 'mobil', unit, inf, unit.kotaLokasi);
+      return { ok: true, inden: true, hariInden: inf.hariInden, hariTiba: rec.hariTiba, asalNama: inf.asalNama, bendera: inf.bendera, nama: m.nama, totalHarga: totalHrg, biayaPajak: inf.biayaPajak, biayaOngkir: inf.biayaOngkir };
+    }
     tambahArmada(S, unit);
     return true;
   }
@@ -460,6 +480,9 @@
       S.bisnisMobil.hariIni = { trip: 0, bersih: 0 };
     }
     if (S.pasarMobilBekas && Math.floor(nBaru / 7) !== S.pasarMobilBekas.minggu) bekasBaru(S);
+    if (g.KK_PASAR_KEND && g.KK_PASAR_KEND.prosesIndenHarian) {
+      kabar = kabar.concat(g.KK_PASAR_KEND.prosesIndenHarian(S, nBaru));
+    }
     S.armadaMobil = S.armadaMobil || (S.mobil ? [S.mobil] : []);
     var armada = S.armadaMobil;
     if (!armada.length) return kabar;

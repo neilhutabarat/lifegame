@@ -3286,7 +3286,7 @@
     var gTab = app.garasiTab || (armadaM.length ? 'motor' : armadaC.length ? 'mobil' : 'motor');
     if (gTab === 'motor' && !armadaM.length && armadaC.length) gTab = 'mobil';
     var html = kepalaSub('🔧 Garasi & Bengkel', armadaM.length + ' motor · ' + armadaC.length + ' mobil', 'otomotif') +
-      segTab('garasiTab', [['motor', '🏍️ Motor (' + armadaM.length + ')'], ['mobil', '🚗 Mobil (' + armadaC.length + ')']], gTab) + pesanApp();
+      segTab('garasiTab', [['motor', '🏍️ Motor (' + armadaM.length + ')'], ['mobil', '🚗 Mobil (' + armadaC.length + ')']], gTab) + pesanApp() + htmlAntreanInden();
     if (!armadaM.length && !armadaC.length) {
       return html + '<div class="kartu-hero"><small>Garasi masih kosong</small><b>Beli kendaraan pertamamu!</b></div>' +
         '<p class="catatan">Modal awalmu pas-pasan. Narik ojol dulu dengan motor lama, lalu tukar tambah ke motor 4-tak yang lebih irit lewat kredit di Agen Resmi Motor atau beli bekas di Agen Motor Bekas!</p>' +
@@ -4511,53 +4511,87 @@
       '<button type="button" class="tombol tombol-sekunder" data-aksi="mitraPikap:terpalJalan|0">' + (wajib ? '⚠️ Nekat Jalan Tanpa Terpal (Risiko Basah!)' : '🚚 Berangkat Bak Terbuka (Tanpa Terpal)') + '</button>' +
       '</div>');
   }
+  function htmlAntreanInden(tipeFilter) {
+    var PK = window.KK_PASAR_KEND;
+    if (!PK || !PK.daftarInden || !S) return '';
+    var list = PK.daftarInden(S).filter(function (it) { return it && (!tipeFilter || it.tipe === tipeFilter); });
+    if (!list.length) return '';
+    return '<div class="kartu-pesanan" style="margin-bottom:8px;padding:9px 11px;background:rgba(2,132,199,.12);border-color:rgba(2,132,199,.35)">' +
+      '<b>🚢 Pengiriman Impor / Inden Aktif (' + list.length + ')</b>' +
+      list.map(function (it) {
+        var sisaH = Math.max(1, (it.hariTiba || 0) - (S.hari || 0));
+        var nmKt = (RUTE && RUTE.nama) ? RUTE.nama(it.kotaTujuan) : it.kotaTujuan;
+        return '<div style="margin-top:4px;font-size:12px">• ' + esc((it.bendera || '') + ' ' + it.nama) + ' <small>(dari ' + esc(it.asalNama) + ' → ' + esc(nmKt) + ' · <b>sisa ' + sisaH + ' hari</b>)</small></div>';
+      }).join('') + '</div>';
+  }
   function layarDealerMotor() {
-    var kls = app.kelasMotor || 'semua', tM = KAL.tgl(S.hari), thnM = tM.y, blnM = tM.m;
+    var PK = window.KK_PASAR_KEND;
+    var kls = app.kelasMotor || 'semua', pTab = app.pasarMotor || 'lokal', tM = KAL.tgl(S.hari), thnM = tM.y, blnM = tM.m;
     var blnNm = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    var listMotor = N.motor.filter(function (x) {
+    var rilisSemua = N.motor.filter(function (x) {
       var th = x.tahun || 2020, bl = x.bulanRilis || 1;
-      var rilisOk = th < thnM || (th === thnM && bl <= blnM);
-      return rilisOk && (kls === 'semua' || (x.kelas || 'harian') === kls);
+      return (th < thnM || (th === thnM && bl <= blnM)) && (kls === 'semua' || (x.kelas || 'harian') === kls);
+    }).map(function (x) {
+      return { x: x, inf: PK ? PK.infoPasar(S, x, 'motor') : { lokal: true, impor: false, totalHarga: x.harga, hargaDasar: x.harga, pajakPct: 0, biayaPajak: 0, biayaOngkir: 0, hariInden: 0, labelStatus: '🏪 Lokal', asalNama: 'Lokal', bendera: '🇮🇩' } };
     });
-    return kepalaSub('🏍️ Agen Resmi Motor', 'Katalog Lengkap OTR ' + thnM + ' · ' + listMotor.length + ' model rilis', 'otomotif') +
-      segTab('kelasMotor', [['semua', '📋 Semua'], ['harian', 'Harian'], ['sport', 'Sport'], ['moge', 'Moge'], ['listrik', '⚡ Listrik']], kls) + pesanApp() +
-      (listMotor.length ? '<div class="grid-2">' + listMotor.map(function (x) {
+    var jmlLokal = rilisSemua.filter(function (o) { return o.inf.lokal; }).length;
+    var jmlImpor = rilisSemua.length - jmlLokal;
+    var listMotor = rilisSemua.filter(function (o) { return pTab === 'semua' ? true : (pTab === 'impor' ? o.inf.impor : o.inf.lokal); });
+    var negLbl = PK ? PK.namaNegaraDealer(S) : '🇮🇩 Indonesia';
+    return kepalaSub('🏍️ Agen Resmi Motor · ' + negLbl, 'Pasar ' + thnM + ' · ' + jmlLokal + ' stok lokal · ' + jmlImpor + ' bisa impor/inden', 'otomotif') +
+      segTab('pasarMotor', [['lokal', '🏪 Stok Lokal (' + jmlLokal + ')'], ['impor', '🚢 Impor/Inden (' + jmlImpor + ')'], ['semua', '🌐 Semua']], pTab) +
+      segTab('kelasMotor', [['semua', '📋 Semua'], ['harian', 'Harian'], ['sport', 'Sport'], ['moge', 'Moge'], ['listrik', '⚡ Listrik']], kls) + pesanApp() + htmlAntreanInden('motor') +
+      (listMotor.length ? '<div class="grid-2">' + listMotor.map(function (o) {
+        var x = o.x, inf = o.inf;
         var spek = x.bbm === 'listrik' ? ('EV ' + x.jarakPenuh + ' km') : (x.kml + ' km/L · ' + N.bbm.nama[x.bbm]);
-        var dpMin = Math.round(x.harga * 0.1 / 100000) * 100000;
+        var dpMin = Math.round(inf.totalHarga * 0.1 / 100000) * 100000;
         var dm = (RUTE && RUTE.infoDampakMotor) ? RUTE.infoDampakMotor(x) : null;
         var dampakTxt = dm ? ('⚡ ' + dm.label + (dm.cepatBonus ? ' · Cepat +' + Math.round(dm.cepatBonus * 100) + '%' : '') + (dm.hematStamina ? ' · Stamina −' + Math.round(dm.hematStamina * 100) + '%' : '') + (dm.tipMult > 1 ? ' · Tip ×' + dm.tipMult.toFixed(2).replace('.', ',') : '') + ' · ✨+' + dm.karisma + (dm.tahanBanjir ? ' · 🛡️Banjir' : '')) : '';
-        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + esc(spek) + '</span><span class="ki-tag' + (x.tahun >= thnM ? ' milik' : '') + '">' + (blnNm[(x.bulanRilis || 1) - 1] || 'Jan') + ' ' + (x.tahun || 2020) + '</span></div>' +
+        var imporTxt = inf.impor ? ('🚢 Impor ' + inf.asalNama + ': Pajak ' + Math.round(inf.pajakPct * 100) + '% (' + formatUangAktifPendek(inf.biayaPajak, { tanpaIndeks: true }) + ') + Ongkir ' + formatUangAktifPendek(inf.biayaOngkir, { tanpaIndeks: true }) + ' · Inden ' + inf.hariInden + ' hr') : '';
+        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag ' + (inf.impor ? 'promo' : 'milik') + '">' + esc(inf.labelStatus) + '</span><span class="ki-tag">' + esc(spek) + '</span><span class="ki-tag' + (x.tahun >= thnM ? ' milik' : '') + '">' + (blnNm[(x.bulanRilis || 1) - 1] || 'Jan') + ' ' + (x.tahun || 2020) + '</span></div>' +
           ((ADEGAN && ADEGAN.svgMotor) ? ADEGAN.svgMotor(x.id) : '') +
           '<b>' + esc(x.nama) + '</b><small>' + esc(x.kelebihan) + '</small>' +
+          (imporTxt ? '<small style="color:#b45309;font-weight:700">' + esc(imporTxt) + '</small>' : '') +
           (dampakTxt ? '<small style="color:var(--kontainer-tua)">' + esc(dampakTxt) + '</small>' : '') +
-          '<div class="ki-harga">' + rupiahPendek(x.harga) + '</div><small>DP mulai ' + rupiahPendek(dpMin) + '</small></div>' +
-          '<div class="ki-aksi"><button type="button" class="chip-tombol" data-aksi="tunai:' + x.id + '">Tunai</button><button type="button" class="chip-tombol" data-aksi="tunaiKk:' + x.id + '">KK</button><button type="button" class="chip-tombol pilih" data-aksi="kreditPilih:' + x.id + '">Kredit</button></div></div>';
-      }).join('') + '</div>' : '<p class="catatan">Belum ada model baru di kelas ini pada ' + (blnNm[blnM - 1] || '') + ' ' + thnM + '. Cek kelas lain atau tunggu tanggal rilis resmi.</p>');
+          '<div class="ki-harga">' + formatUangAktifPendek(inf.totalHarga, { tanpaIndeks: true }) + '</div><small>DP mulai ' + formatUangAktifPendek(dpMin, { tanpaIndeks: true }) + '</small></div>' +
+          '<div class="ki-aksi"><button type="button" class="chip-tombol" data-aksi="tunai:' + x.id + '">' + (inf.impor ? 'Inden' : 'Tunai') + '</button><button type="button" class="chip-tombol" data-aksi="tunaiKk:' + x.id + '">KK</button><button type="button" class="chip-tombol pilih" data-aksi="kreditPilih:' + x.id + '">Kredit</button></div></div>';
+      }).join('') + '</div>' : '<p class="catatan">Tidak ada model di tab ini untuk ' + esc(negLbl) + ' pada ' + (blnNm[blnM - 1] || '') + ' ' + thnM + '. Coba tab <b>Impor/Inden</b> atau kelas lain.</p>');
   }
   function layarDealerMobil() {
-    var km2 = app.kelasMobil || 'semua', tC = KAL.tgl(S.hari), thnC = tC.y, blnC = tC.m;
+    var PK = window.KK_PASAR_KEND;
+    var km2 = app.kelasMobil || 'semua', pTab = app.pasarMobil || 'lokal', tC = KAL.tgl(S.hari), thnC = tC.y, blnC = tC.m;
     var blnNm = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    var listMobil = N.mobil.filter(function (x) {
+    var rilisSemua = N.mobil.filter(function (x) {
       var th = x.tahun || 2020, bl = x.bulanRilis || 1;
       var akh = x.akhir; /* P221: model yang sudah berhenti dijual (mis. Jazz RS sejak Mar 2021) */
       if (akh && (thnC > akh[0] || (thnC === akh[0] && blnC >= akh[1]))) return false;
       var rilisOk = th < thnC || (th === thnC && bl <= blnC);
       return rilisOk && (km2 === 'semua' || x.kelas === km2);
+    }).map(function (x) {
+      return { x: x, inf: PK ? PK.infoPasar(S, x, 'mobil') : { lokal: true, impor: false, totalHarga: x.harga, hargaDasar: x.harga, pajakPct: 0, biayaPajak: 0, biayaOngkir: 0, hariInden: 0, labelStatus: '🏪 Lokal', asalNama: 'Lokal', bendera: '🇮🇩' } };
     });
-    return kepalaSub('🚗 Agen Resmi Mobil', 'Katalog Lengkap OTR ' + thnC + ' · ' + listMobil.length + ' model rilis', 'otomotif') +
-      segTab('kelasMobil', [['semua', '📋 Semua'], ['pikap', 'Pikap'], ['keluarga', 'Keluarga'], ['mewah', 'Mewah'], ['sultan', 'Sultan']], km2) + pesanApp() +
-      (listMobil.length ? '<div class="grid-2">' + listMobil.map(function (x) {
+    var jmlLokal = rilisSemua.filter(function (o) { return o.inf.lokal; }).length;
+    var jmlImpor = rilisSemua.length - jmlLokal;
+    var listMobil = rilisSemua.filter(function (o) { return pTab === 'semua' ? true : (pTab === 'impor' ? o.inf.impor : o.inf.lokal); });
+    var negLbl = PK ? PK.namaNegaraDealer(S) : '🇮🇩 Indonesia';
+    return kepalaSub('🚗 Agen Resmi Mobil · ' + negLbl, 'Pasar ' + thnC + ' · ' + jmlLokal + ' stok lokal · ' + jmlImpor + ' bisa impor/inden', 'otomotif') +
+      segTab('pasarMobil', [['lokal', '🏪 Stok Lokal (' + jmlLokal + ')'], ['impor', '🚢 Impor/Inden (' + jmlImpor + ')'], ['semua', '🌐 Semua']], pTab) +
+      segTab('kelasMobil', [['semua', '📋 Semua'], ['pikap', 'Pikap'], ['keluarga', 'Keluarga'], ['mewah', 'Mewah'], ['sultan', 'Sultan']], km2) + pesanApp() + htmlAntreanInden('mobil') +
+      (listMobil.length ? '<div class="grid-2">' + listMobil.map(function (o) {
+        var x = o.x, inf = o.inf;
         var pnpM = x.bentuk === 'pikap' ? 0 : Math.max(0, (x.kursi || (N.bisnisMobil && N.bisnisMobil.kapasitas[x.bentuk]) || 5) - 1);
         var tag = x.bbm === 'listrik' ? ('EV ' + x.tangki + ' kWh') : (N.bbm.nama[x.bbm] + ' · ' + x.tangki + 'L');
         var dc = (RUTE && RUTE.infoDampakMobil) ? RUTE.infoDampakMobil(x) : null;
         var dampakC = dc ? ('💎 ' + dc.label + ' · Tarif ×' + dc.pengali.toFixed(2).replace('.', ',') + ' · Tip ×' + dc.tipMult.toFixed(1).replace('.', ',') + (dc.hematStamina ? ' · Stamina −' + Math.round(dc.hematStamina * 100) + '%' : '') + ' · ✨+' + dc.karisma + (dc.kontenBonus ? ' · 🎥+' + Math.round(dc.kontenBonus * 100) + '%' : '') + (dc.tahanBanjir ? ' · 🛡️Kebal Banjir' : '')) : '';
-        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + esc(tag) + '</span>' + (pnpM ? '<span class="ki-tag milik">' + pnpM + ' pnp</span>' : '') + '<span class="ki-tag' + (x.tahun >= thnC ? ' promo' : '') + '">' + (blnNm[(x.bulanRilis || 1) - 1] || 'Jan') + ' ' + (x.tahun || 2020) + '</span></div>' +
+        var imporTxt = inf.impor ? ('🚢 Impor ' + inf.asalNama + ': Pajak ' + Math.round(inf.pajakPct * 100) + '% (' + formatUangAktifPendek(inf.biayaPajak, { tanpaIndeks: true }) + ') + Ongkir ' + formatUangAktifPendek(inf.biayaOngkir, { tanpaIndeks: true }) + ' · Inden ' + inf.hariInden + ' hr') : '';
+        return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag ' + (inf.impor ? 'promo' : 'milik') + '">' + esc(inf.labelStatus) + '</span><span class="ki-tag">' + esc(tag) + '</span>' + (pnpM ? '<span class="ki-tag milik">' + pnpM + ' pnp</span>' : '') + '<span class="ki-tag' + (x.tahun >= thnC ? ' promo' : '') + '">' + (blnNm[(x.bulanRilis || 1) - 1] || 'Jan') + ' ' + (x.tahun || 2020) + '</span></div>' +
           ((ADEGAN && ADEGAN.svgMobil) ? ADEGAN.svgMobil(x.id, x.bentuk) : '') +
           '<b>' + esc(x.nama) + '</b><small>' + esc(x.kelebihan) + '</small>' +
+          (imporTxt ? '<small style="color:#b45309;font-weight:700">' + esc(imporTxt) + '</small>' : '') +
           (dampakC ? '<small style="color:var(--kontainer-tua)">' + esc(dampakC) + '</small>' : '') +
-          '<div class="ki-harga">' + rupiahPendek(x.harga) + '</div></div>' +
-          '<div class="ki-aksi"><button type="button" class="chip-tombol" data-aksi="tunaiMobil:' + x.id + '">Tunai</button><button type="button" class="chip-tombol" data-aksi="tunaiMobilKk:' + x.id + '">KK</button><button type="button" class="chip-tombol pilih" data-aksi="kreditMobilPilih:' + x.id + '">Kredit</button></div></div>';
-      }).join('') + '</div>' : '<p class="catatan">Belum ada model mobil rilis di kelas ini pada ' + (blnNm[blnC - 1] || '') + ' ' + thnC + '.</p>');
+          '<div class="ki-harga">' + formatUangAktifPendek(inf.totalHarga, { tanpaIndeks: true }) + '</div></div>' +
+          '<div class="ki-aksi"><button type="button" class="chip-tombol" data-aksi="tunaiMobil:' + x.id + '">' + (inf.impor ? 'Inden' : 'Tunai') + '</button><button type="button" class="chip-tombol" data-aksi="tunaiMobilKk:' + x.id + '">KK</button><button type="button" class="chip-tombol pilih" data-aksi="kreditMobilPilih:' + x.id + '">Kredit</button></div></div>';
+      }).join('') + '</div>' : '<p class="catatan">Tidak ada model mobil di tab ini untuk ' + esc(negLbl) + ' pada ' + (blnNm[blnC - 1] || '') + ' ' + thnC + '. Coba tab <b>Impor/Inden</b> atau kelas lain.</p>');
   }
   function layarAgenBekas(modeKhusus) {
     var tabB = modeKhusus || app.bekasTab || 'motor';
@@ -4575,7 +4609,7 @@
           ((ADEGAN && ADEGAN.svgMotor) ? ADEGAN.svgMotor(b.id) : '') +
           '<b>' + esc(b.nama.replace(' (bekas)', '')) + '</b>' +
           '<small>' + u.km.toLocaleString('id-ID') + ' km · ' + b.kml + ' km/L</small>' +
-          '<div class="ki-harga">' + rupiahPendek(u.harga) + '</div></div>' +
+          '<div class="ki-harga">' + formatUangAktifPendek(u.harga, { tanpaIndeks: true }) + '</div></div>' +
           '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="bekas:' + i + '">Beli</button><button type="button" class="chip-tombol" data-aksi="bekasKk:' + i + '">KK</button></div></div>';
       }).join('') + '</div>';
     }
@@ -4588,7 +4622,7 @@
         ((ADEGAN && ADEGAN.svgMobil) ? ADEGAN.svgMobil(b.id, b.bentuk) : '') +
         '<b>' + esc(b.nama.replace(' (bekas)', '')) + '</b>' +
         '<small>' + u.km.toLocaleString('id-ID') + ' km · ' + N.bbm.nama[b.bbm] + '</small>' +
-        '<div class="ki-harga">' + rupiahPendek(u.harga) + '</div></div>' +
+        '<div class="ki-harga">' + formatUangAktifPendek(u.harga, { tanpaIndeks: true }) + '</div></div>' +
         '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="bekasMobil:' + i + '">Beli</button><button type="button" class="chip-tombol" data-aksi="bekasMobilKk:' + i + '">KK</button></div></div>';
     }).join('') + '</div>';
   }
@@ -4610,12 +4644,17 @@
       '<p class="catatan" style="margin-top:4px">' + N.bbm.nama[jenis] + ' ' + rupiah(h) + ' per liter' + (efekP ? ' (' + efekP + ')' : '') + '. Tanda ✓ = anjuran pabrik; BBM di atas anjuran lebih hemat 10%–20%, di bawah anjuran membuat mesin ngelitik.</p>';
   }
   function layarKreditMobil() {
-    var x = MOBIL.model(app.kreditMobil), dp = app.kreditMobilDp || 0.2, tenor = app.kreditMobilTenor || 60, k = MOBIL.hitungKredit(x.harga, dp, tenor);
-    return kepala('Kredit ' + x.nama, N.kreditMobil.leasing + ' · OTR ' + rupiah(x.harga), '<button type="button" class="panah" data-app="dealerMobil" aria-label="Kembali">‹</button>') + pesanApp() +
+    var PK = window.KK_PASAR_KEND;
+    var x = MOBIL.model(app.kreditMobil), dp = app.kreditMobilDp || 0.2, tenor = app.kreditMobilTenor || 60;
+    var inf = (PK && PK.infoPasar) ? PK.infoPasar(S, x, 'mobil') : { totalHarga: x.harga, hargaDasar: x.harga, impor: false, pajakPct: 0, biayaPajak: 0, biayaOngkir: 0, hariInden: 0, asalNama: '' };
+    var k = MOBIL.hitungKredit(inf.totalHarga, dp, tenor);
+    var rincianImp = inf.impor ? (baris('Harga dasar', formatUangAktif(inf.hargaDasar, { tanpaIndeks: true })) + baris('Pajak impor (' + Math.round(inf.pajakPct * 100) + '%)', formatUangAktif(inf.biayaPajak, { tanpaIndeks: true })) + baris('Ongkir & bea cukai', formatUangAktif(inf.biayaOngkir, { tanpaIndeks: true }))) : '';
+    return kepala('Kredit ' + x.nama, N.kreditMobil.leasing + ' · Total ' + formatUangAktif(inf.totalHarga, { tanpaIndeks: true }), '<button type="button" class="panah" data-app="dealerMobil" aria-label="Kembali">‹</button>') + pesanApp() +
+      (inf.impor ? '<div class="isbat" style="margin-bottom:8px">🚢 Unit impor dari <b>' + esc(inf.asalNama) + '</b> — setelah DP dibayar, pengiriman &amp; bea cukai memerlukan inden <b>' + inf.hariInden + ' hari</b>.</div>' : '') +
       '<h3 class="subjudul">Uang muka</h3>' + segTab('kreditMobilDp', N.kreditMobil.dp.map(function (d) { return [d, Math.round(d * 100) + '%']; }), dp) +
       '<h3 class="subjudul">Tenor</h3>' + segTab('kreditMobilTenor', N.kreditMobil.tenor.map(function (t) { return [t, t + ' bln']; }), tenor) +
-      '<ul class="daftar angka" style="margin-top:8px">' + baris('Uang muka', rupiah(k.dp)) + baris('<b>Angsuran</b>', '<b>' + rupiah(k.angsuran) + '/bln</b>', 'total') + baris('Total dibayar', rupiah(k.total)) + '</ul>' +
-      '<div class="bayar-baris" style="margin-top:10px"><button type="button" class="aksi" data-aksi="kreditMobil:bank">Ajukan Kredit Leasing (DP ' + rupiahPendek(k.dp) + ')</button></div>';
+      '<ul class="daftar angka" style="margin-top:8px">' + rincianImp + baris('Uang muka', formatUangAktif(k.dp, { tanpaIndeks: true })) + baris('<b>Angsuran</b>', '<b>' + formatUangAktif(k.angsuran, { tanpaIndeks: true }) + '/bln</b>', 'total') + baris('Total dibayar', formatUangAktif(k.total, { tanpaIndeks: true })) + '</ul>' +
+      '<div class="bayar-baris" style="margin-top:10px"><button type="button" class="aksi" data-aksi="kreditMobil:bank">' + (inf.impor ? 'Ajukan Kredit Impor (DP ' : 'Ajukan Kredit Leasing (DP ') + formatUangAktifPendek(k.dp, { tanpaIndeks: true }) + ')</button></div>';
   }
   /* ---------- aplikasi Makan, Minum & Warung Rokok (Grid 2 kolom utuh tanpa harga kepotong) ---------- */
   function layarMakan() {
@@ -4881,12 +4920,17 @@
     return html;
   }
   function layarKredit() {
-    var x = N.motor.filter(function (m) { return m.id === app.kreditMotor; })[0], dp = app.kreditDp || 0.1, tenor = app.kreditTenor || 35, k = MOTOR.hitungKredit(x.harga, dp, tenor);
-    return kepala('Kredit ' + x.nama, N.kreditMotor.leasing + ' · OTR ' + rupiah(x.harga), '<button type="button" class="panah" data-app="dealerMotor" aria-label="Kembali">‹</button>') + pesanApp() +
+    var PK = window.KK_PASAR_KEND;
+    var x = N.motor.filter(function (m) { return m.id === app.kreditMotor; })[0], dp = app.kreditDp || 0.1, tenor = app.kreditTenor || 35;
+    var inf = (PK && PK.infoPasar) ? PK.infoPasar(S, x, 'motor') : { totalHarga: x.harga, hargaDasar: x.harga, impor: false, pajakPct: 0, biayaPajak: 0, biayaOngkir: 0, hariInden: 0, asalNama: '' };
+    var k = MOTOR.hitungKredit(inf.totalHarga, dp, tenor);
+    var rincianImp = inf.impor ? (baris('Harga dasar', formatUangAktif(inf.hargaDasar, { tanpaIndeks: true })) + baris('Pajak impor (' + Math.round(inf.pajakPct * 100) + '%)', formatUangAktif(inf.biayaPajak, { tanpaIndeks: true })) + baris('Ongkir & bea cukai', formatUangAktif(inf.biayaOngkir, { tanpaIndeks: true }))) : '';
+    return kepala('Kredit ' + x.nama, N.kreditMotor.leasing + ' · Total ' + formatUangAktif(inf.totalHarga, { tanpaIndeks: true }), '<button type="button" class="panah" data-app="dealerMotor" aria-label="Kembali">‹</button>') + pesanApp() +
+      (inf.impor ? '<div class="isbat" style="margin-bottom:8px">🚢 Unit impor dari <b>' + esc(inf.asalNama) + '</b> — setelah DP dibayar, pengiriman &amp; bea cukai memerlukan inden <b>' + inf.hariInden + ' hari</b>.</div>' : '') +
       '<h3 class="subjudul">Uang muka</h3>' + segTab('kreditDp', N.kreditMotor.dp.map(function (d) { return [d, Math.round(d * 100) + '%']; }), dp) +
       '<h3 class="subjudul">Tenor</h3>' + segTab('kreditTenor', N.kreditMotor.tenor.map(function (t) { return [t, t + ' bln']; }), tenor) +
-      '<ul class="daftar angka" style="margin-top:8px">' + baris('Uang muka', rupiah(k.dp)) + baris('<b>Angsuran</b>', '<b>' + rupiah(k.angsuran) + '/bln</b>', 'total') + baris('Total dibayar', rupiah(k.total)) + '</ul>' +
-      '<div class="bayar-baris" style="margin-top:10px"><button type="button" class="aksi" data-aksi="kredit:bank">Ajukan Kredit Leasing (DP ' + rupiahPendek(k.dp) + ')</button></div>';
+      '<ul class="daftar angka" style="margin-top:8px">' + rincianImp + baris('Uang muka', formatUangAktif(k.dp, { tanpaIndeks: true })) + baris('<b>Angsuran</b>', '<b>' + formatUangAktif(k.angsuran, { tanpaIndeks: true }) + '/bln</b>', 'total') + baris('Total dibayar', formatUangAktif(k.total, { tanpaIndeks: true })) + '</ul>' +
+      '<div class="bayar-baris" style="margin-top:10px"><button type="button" class="aksi" data-aksi="kredit:bank">' + (inf.impor ? 'Ajukan Kredit Impor (DP ' : 'Ajukan Kredit Leasing (DP ') + formatUangAktifPendek(k.dp, { tanpaIndeks: true }) + ')</button></div>';
   }
   function layarOjol() {
     var cair = S.payout.reduce(function (t, x) { return t + x.jml; }, 0);
@@ -8658,14 +8702,16 @@
     else if (nama === 'bayarTilang') { var rbt4 = HIDUP.bayarTilang(S, +nilai); hasilAksi(rbt4 && rbt4.ok ? true : rbt4, rbt4 && rbt4.ok ? rbt4.teks : ''); }
     else if (nama === 'acaraSosial') { var ras4 = HIDUP.acaraSosial(S, nilai); if (ras4 && ras4.ok) { mulaiAktAnim({ jenis: nilai === 'kondangan' ? 'kondangan_pergi' : 'kunjung_teman', temanNama: 'Tetangga', subJenis: 'cowok', judul: nilai === 'kondangan' ? '💐 Pergi Kondangan Warga' : '🤝 Acara Sosial Warga', sub: ras4.teks, menit: ras4.menit || 60, pesanAkhir: ras4.teks }); return; } else hasilAksi(ras4); }
     else if (nama === 'bukaTokoMenu') { app.nama = 'toko'; app.tokoMenu = nilai; app.hpSub = ''; app.fashionSub = ''; app.secHal = 0; app.cobaFashionId = ''; app.pesan = ''; }
+    else if (nama === 'pasarMotor') { app.pasarMotor = nilai; app.pesan = ''; }
+    else if (nama === 'pasarMobil') { app.pasarMobil = nilai; app.pesan = ''; }
     else if (nama === 'kelasMotor') { app.kelasMotor = nilai; app.pesan = ''; }
     else if (nama === 'kelasMobil') { app.kelasMobil = nilai; app.pesan = ''; }
-    else if (nama === 'tunaiMobil') { var rtm = MOBIL.beliTunai(S, nilai, 'bank'); if (rtm === true && S.mobil) { var kB1 = (window.KK_KAPAL && window.KK_KAPAL.statusTinggal && window.KK_KAPAL.statusTinggal(S)) ? window.KK_KAPAL.statusTinggal(S).kabId : S.kota; S.mobil.kotaLokasi = kB1; } hasilAksi(rtm, 'Mobil masuk Garasi di lokasi ini! Bisa langsung dipakai sekarang.'); if (rtm === true) { app.nama = 'motor'; app.garasiTab = 'mobil'; } }
-    else if (nama === 'tunaiMobilKk') { var rtmk = MOBIL.beliTunai(S, nilai, 'kk'); if (rtmk === true && S.mobil) { var kB2 = (window.KK_KAPAL && window.KK_KAPAL.statusTinggal && window.KK_KAPAL.statusTinggal(S)) ? window.KK_KAPAL.statusTinggal(S).kabId : S.kota; S.mobil.kotaLokasi = kB2; } hasilAksi(rtmk, 'Mobil dibeli pakai KK & masuk Garasi di lokasi ini!'); if (rtmk === true) { app.nama = 'motor'; app.garasiTab = 'mobil'; } }
+    else if (nama === 'tunaiMobil') { var rtm = MOBIL.beliTunai(S, nilai, 'bank'); if (rtm && rtm.inden) { hasilAksi(true, '🚢 Pesanan impor ' + rtm.nama + ' (' + rtm.asalNama + ') berhasil! Estimasi tiba di garasi dalam ' + rtm.hariInden + ' hari.'); } else { if (rtm === true && S.mobil) S.mobil.kotaLokasi = kotaAktifSekarang(); hasilAksi(rtm, 'Mobil masuk Garasi di lokasi ini! Bisa langsung dipakai sekarang.'); if (rtm === true) { app.nama = 'motor'; app.garasiTab = 'mobil'; } } }
+    else if (nama === 'tunaiMobilKk') { var rtmk = MOBIL.beliTunai(S, nilai, 'kk'); if (rtmk && rtmk.inden) { hasilAksi(true, '🚢 Pesanan impor ' + rtmk.nama + ' (KK · ' + rtmk.asalNama + ') berhasil! Estimasi tiba dalam ' + rtmk.hariInden + ' hari.'); } else { if (rtmk === true && S.mobil) S.mobil.kotaLokasi = kotaAktifSekarang(); hasilAksi(rtmk, 'Mobil dibeli pakai KK & masuk Garasi di lokasi ini!'); if (rtmk === true) { app.nama = 'motor'; app.garasiTab = 'mobil'; } } }
     else if (nama === 'kreditMobilPilih') { app.kreditMobil = nilai; app.pesan = ''; app.nama = 'kreditMobil'; }
     else if (nama === 'kreditMobilDp') { app.kreditMobilDp = +nilai; app.pesan = ''; }
     else if (nama === 'kreditMobilTenor') { app.kreditMobilTenor = +nilai; app.pesan = ''; }
-    else if (nama === 'kreditMobil') { var rkm = MOBIL.beliKredit(S, app.kreditMobil, app.kreditMobilDp || 0.2, app.kreditMobilTenor || 60, nilai === 'kk' ? 'kk' : 'bank'); if (rkm === true && S.mobil) { S.mobil.kotaLokasi = kotaAktifSekarang(); } hasilAksi(rkm, 'Kredit mobil disetujui! Masuk Garasi di lokasi ini & siap dipakai.'); if (rkm === true) { app.nama = 'motor'; app.garasiTab = 'mobil'; } }
+    else if (nama === 'kreditMobil') { var rkm = MOBIL.beliKredit(S, app.kreditMobil, app.kreditMobilDp || 0.2, app.kreditMobilTenor || 60, nilai === 'kk' ? 'kk' : 'bank'); if (rkm && rkm.inden) { hasilAksi(true, '🚢 Kredit impor ' + rkm.nama + ' disetujui! Unit dari ' + rkm.asalNama + ' sedang dikirim (inden ' + rkm.hariInden + ' hari).'); app.nama = 'motor'; app.garasiTab = 'mobil'; } else { if (rkm === true && S.mobil) { S.mobil.kotaLokasi = kotaAktifSekarang(); } hasilAksi(rkm, 'Kredit mobil disetujui! Masuk Garasi di lokasi ini & siap dipakai.'); if (rkm === true) { app.nama = 'motor'; app.garasiTab = 'mobil'; } } }
     else if (nama === 'bekasMobil') { var rbm = MOBIL.beliBekas(S, +nilai, 'bank'); if (rbm === true && S.mobil) { S.mobil.kotaLokasi = kotaAktifSekarang(); } hasilAksi(rbm, 'Mobil bekas masuk Garasi di lokasi ini! Langsung siap dipakai.'); if (rbm === true) { app.nama = 'motor'; app.garasiTab = 'mobil'; } }
     else if (nama === 'bekasMobilKk') { var rbmk = MOBIL.beliBekas(S, +nilai, 'kk'); if (rbmk === true && S.mobil) { S.mobil.kotaLokasi = kotaAktifSekarang(); } hasilAksi(rbmk, 'Mobil bekas dibeli pakai KK & masuk Garasi di lokasi ini!'); if (rbmk === true) { app.nama = 'motor'; app.garasiTab = 'mobil'; } }
     else if (nama === 'bensinMobil') { var eBm = cekKendDiKotaIni('mobil'); if (eBm) { hasilAksi(eBm); return; } var pm2 = nilai.split('-'), bm = MOBIL.isiBensin(S, pm2[0], pm2[1]); hasilAksi(bm && bm.ok ? true : bm, bm && bm.ok ? 'Isi ' + bm.liter.toLocaleString('id-ID') + ' liter, ' + rupiah(bm.biaya) + '.' : ''); }
@@ -9038,12 +9084,12 @@
     }
     else if (nama === 'beliTanah') { var bt = PROPERTI.beliTanah(S, v); hasilAksi(bt && bt.ok ? true : bt, bt && bt.ok ? 'Tanah ' + v + ' m² sudah atas namamu. Total ' + rupiah(bt.total) + '.' : ''); }
     else if (nama === 'jualTanah') { var jt = PROPERTI.jualTanah(S, v); hasilAksi(jt && jt.ok ? true : jt, jt && jt.ok ? 'Tanah terjual, bersih ' + rupiah(jt.bersih) + '.' : ''); }
-    else if (nama === 'tunai') { var rt = MOTOR.beliTunai(S, nilai, 'bank'); if (rt === true && S.motor) { var kM1 = (window.KK_KAPAL && window.KK_KAPAL.statusTinggal && window.KK_KAPAL.statusTinggal(S)) ? window.KK_KAPAL.statusTinggal(S).kabId : S.kota; S.motor.kotaLokasi = kM1; } hasilAksi(rt, 'Motor masuk Garasi di lokasi ini! Siap dipakai sekarang.'); if (rt === true) { app.nama = 'motor'; app.garasiTab = 'motor'; } }
-    else if (nama === 'tunaiKk') { var rtk = MOTOR.beliTunai(S, nilai, 'kk'); if (rtk === true && S.motor) { var kM2 = (window.KK_KAPAL && window.KK_KAPAL.statusTinggal && window.KK_KAPAL.statusTinggal(S)) ? window.KK_KAPAL.statusTinggal(S).kabId : S.kota; S.motor.kotaLokasi = kM2; } hasilAksi(rtk, 'Motor dibeli pakai KK & masuk Garasi di lokasi ini!'); if (rtk === true) { app.nama = 'motor'; app.garasiTab = 'motor'; } }
+    else if (nama === 'tunai') { var rt = MOTOR.beliTunai(S, nilai, 'bank'); if (rt && rt.inden) { hasilAksi(true, '🚢 Pesanan impor ' + rt.nama + ' (' + rt.asalNama + ') berhasil! Estimasi tiba di garasi dalam ' + rt.hariInden + ' hari.'); } else { if (rt === true && S.motor) S.motor.kotaLokasi = kotaAktifSekarang(); hasilAksi(rt, 'Motor masuk Garasi di lokasi ini! Siap dipakai sekarang.'); if (rt === true) { app.nama = 'motor'; app.garasiTab = 'motor'; } } }
+    else if (nama === 'tunaiKk') { var rtk = MOTOR.beliTunai(S, nilai, 'kk'); if (rtk && rtk.inden) { hasilAksi(true, '🚢 Pesanan impor ' + rtk.nama + ' (KK · ' + rtk.asalNama + ') berhasil! Estimasi tiba dalam ' + rtk.hariInden + ' hari.'); } else { if (rtk === true && S.motor) S.motor.kotaLokasi = kotaAktifSekarang(); hasilAksi(rtk, 'Motor dibeli pakai KK & masuk Garasi di lokasi ini!'); if (rtk === true) { app.nama = 'motor'; app.garasiTab = 'motor'; } } }
     else if (nama === 'kreditPilih') { app.kreditMotor = nilai; app.pesan = ''; app.nama = 'kredit'; }
     else if (nama === 'kreditDp') { app.kreditDp = +nilai; app.pesan = ''; }
     else if (nama === 'kreditTenor') { app.kreditTenor = +nilai; app.pesan = ''; }
-    else if (nama === 'kredit') { var rk = MOTOR.beliKredit(S, app.kreditMotor, app.kreditDp || 0.1, app.kreditTenor || 35, nilai === 'kk' ? 'kk' : 'bank'); if (rk === true && S.motor) { S.motor.kotaLokasi = kotaAktifSekarang(); } hasilAksi(rk, 'Kredit motor disetujui! Masuk Garasi di lokasi ini & siap dipakai.'); if (rk === true) { app.nama = 'motor'; app.garasiTab = 'motor'; } }
+    else if (nama === 'kredit') { var rk = MOTOR.beliKredit(S, app.kreditMotor, app.kreditDp || 0.1, app.kreditTenor || 35, nilai === 'kk' ? 'kk' : 'bank'); if (rk && rk.inden) { hasilAksi(true, '🚢 Kredit impor ' + rk.nama + ' disetujui! Unit dari ' + rk.asalNama + ' sedang dikirim (inden ' + rk.hariInden + ' hari).'); app.nama = 'motor'; app.garasiTab = 'motor'; } else { if (rk === true && S.motor) { S.motor.kotaLokasi = kotaAktifSekarang(); } hasilAksi(rk, 'Kredit motor disetujui! Masuk Garasi di lokasi ini & siap dipakai.'); if (rk === true) { app.nama = 'motor'; app.garasiTab = 'motor'; } } }
     else if (nama === 'bekas') { var rbk = MOTOR.beliBekas(S, +nilai, 'bank'); if (rbk === true && S.motor) { S.motor.kotaLokasi = kotaAktifSekarang(); } hasilAksi(rbk, 'Motor bekas masuk Garasi di lokasi ini & dijadikan motor utama!'); if (rbk === true) { app.nama = 'motor'; app.garasiTab = 'motor'; } }
     else if (nama === 'bekasKk') { var rbkk = MOTOR.beliBekas(S, +nilai, 'kk'); if (rbkk === true && S.motor) { S.motor.kotaLokasi = kotaAktifSekarang(); } hasilAksi(rbkk, 'Motor bekas dibeli pakai KK & masuk Garasi di lokasi ini!'); if (rbkk === true) { app.nama = 'motor'; app.garasiTab = 'motor'; } }
     else if (nama === 'minumEnergi') { var ren = DIRI.minumEnergi(S, nilai); if (ren && ren.ok) { if (SUARA) SUARA.bunyi('makan'); hasilAksi(true, ren.teks); cekKondisiKritisPemain(); } else hasilAksi(ren && ren.teks ? ren.teks : ren); }
