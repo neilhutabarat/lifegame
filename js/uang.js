@@ -282,7 +282,12 @@
       var nomAsing = (opsi.mataLokal === im.mata && opsi.nominalLokal > 0) ? opsi.nominalLokal : g.KK_LN.dariRupiah(S, nomIndP, im);
       var hasilLn = g.KK_EKO.bayarLn(S, im.mata, nomAsing, ket || 'Transaksi Luar Negeri');
       if (hasilLn === true) return true;
-      return 'Di ' + im.namaNegara + ' wajib membayar dengan ' + im.nama + ' (' + im.mata + ')! Butuh ' + g.KK_LN.formatNominalLokal(nomAsing, im) + ' (≈ ' + rp(nomIndP) + '), saldo dompet ' + im.mata + ' hanya ' + g.KK_LN.formatNominalLokal(im.saldo, im) + '. Tukar Rupiah ke ' + im.mata + ' di HP → Layanan Warga → Valas.';
+      var bLnU = g.KK_LN && g.KK_LN.bankLnAktif ? g.KK_LN.bankLnAktif(S, im.neg) : null;
+      if ((m === 'bankln' || m === 'bank') && bLnU && bLnU.buka && (bLnU.saldo || 0) >= nomAsing && g.KK_LN.pindahBankLnDompet) {
+        var rTrk = g.KK_LN.pindahBankLnDompet(S, im.neg, 'tarik', nomAsing);
+        if (rTrk && rTrk.ok && g.KK_EKO.bayarLn(S, im.mata, nomAsing, ket || 'Transaksi Luar Negeri') === true) return true;
+      }
+      return 'Di ' + im.namaNegara + ' wajib membayar dengan ' + im.nama + ' (' + im.mata + ')! Butuh ' + g.KK_LN.formatNominalLokal(nomAsing, im) + ' (≈ ' + rp(nomIndP) + '), dompet ' + im.mata + ' ' + g.KK_LN.formatNominalLokal(im.saldo, im) + (bLnU && bLnU.buka ? (' · ' + bLnU.singkat + ' ' + g.KK_LN.formatNominalLokal(bLnU.saldo || 0, im)) : '') + '. Tukar Rupiah atau kelola bank di HP → Bank → Bank & Valas.';
     }
     if (m === 'kk') return pakaiKk(S, jml, ket || 'Transaksi');
     if (String(m).indexOf('paylater') === 0) {

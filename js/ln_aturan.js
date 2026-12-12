@@ -275,8 +275,9 @@
 
   function siapkan(S) {
     if (!S) return null;
-    if (!S.ln) S.ln = { neg: 'id', masuk: -1, batas: -1, ban: {} };
+    if (!S.ln) S.ln = { neg: 'id', masuk: -1, batas: -1, ban: {}, bankLn: {} };
     if (!S.ln.ban) S.ln.ban = {};
+    if (!S.ln.bankLn) S.ln.bankLn = {};
     KODE_LN.forEach(function (k) { if (typeof S.ln.ban[k] !== 'number') S.ln.ban[k] = -1; });
     setAksesLn(S.ln.neg);
     return S.ln;
@@ -657,10 +658,195 @@
     return negBaru;
   }
 
+  /* 5 Bank asli terkemuka per negara (untuk transaksi & valas lokal sambil menjaga rekening Rupiah tetap di bank Indonesia) */
+  var BANK_DUNIA = {
+    sg: [['dbs', 'DBS Bank Singapore', 'DBS'], ['ocbc', 'OCBC Bank', 'OCBC'], ['uob', 'United Overseas Bank', 'UOB'], ['sc_sg', 'Standard Chartered SG', 'StanChart'], ['hsbc_sg', 'HSBC Singapore', 'HSBC SG']],
+    my: [['maybank', 'Maybank Malaysia', 'Maybank'], ['cimb_my', 'CIMB Bank Malaysia', 'CIMB MY'], ['public', 'Public Bank Berhad', 'Public Bank'], ['rhb', 'RHB Bank', 'RHB'], ['hlb', 'Hong Leong Bank', 'HLB']],
+    bn: [['bibd', 'Bank Islam Brunei Darussalam', 'BIBD'], ['baiduri', 'Baiduri Bank', 'Baiduri'], ['sc_bn', 'Standard Chartered Brunei', 'StanChart'], ['maybank_bn', 'Maybank Brunei', 'Maybank'], ['taib', 'Perbadanan TAIB', 'TAIB']],
+    tl: [['bnu', 'BNU Timor-Leste', 'BNU'], ['mandiri_tl', 'Bank Mandiri Dili', 'Mandiri TL'], ['bri_tl', 'BRI Timor-Leste', 'BRI TL'], ['anz_tl', 'ANZ Timor-Leste', 'ANZ'], ['bctl', 'Banco Nacional de Comércio', 'BNCTL']],
+    th: [['bbl', 'Bangkok Bank', 'Bangkok Bank'], ['kbank', 'Kasikornbank', 'KBank'], ['scb', 'Siam Commercial Bank', 'SCB'], ['ktb', 'Krungthai Bank', 'Krungthai'], ['bay', 'Krungsri (Bank of Ayudhya)', 'Krungsri']],
+    mm: [['kbz', 'KBZ Bank', 'KBZ'], ['cb', 'CB Bank', 'CB Bank'], ['aya', 'AYA Bank', 'AYA'], ['yoma', 'Yoma Bank', 'Yoma'], ['mab', 'Myanma Apex Bank', 'MAB']],
+    la: [['bcel', 'Banque Pour Le Commerce Exterieur Lao', 'BCEL'], ['ldb', 'Lao Development Bank', 'LDB'], ['jdb', 'Joint Development Bank', 'JDB'], ['phongsavanh', 'Phongsavanh Bank', 'Phongsavanh'], ['acleda_la', 'ACLEDA Bank Lao', 'ACLEDA']],
+    kh: [['aba', 'ABA Bank Cambodia', 'ABA Bank'], ['acleda', 'ACLEDA Bank', 'ACLEDA'], ['canadia', 'Canadia Bank', 'Canadia'], ['wing', 'Wing Bank', 'Wing'], ['sathapana', 'Sathapana Bank', 'Sathapana']],
+    vn: [['vcb', 'Vietcombank', 'Vietcombank'], ['bidv', 'BIDV', 'BIDV'], ['ctg', 'VietinBank', 'VietinBank'], ['tcb', 'Techcombank', 'Techcombank'], ['mb', 'MB Bank', 'MB Bank']],
+    ph: [['bdo', 'BDO Unibank', 'BDO'], ['bpi', 'Bank of the Philippine Islands', 'BPI'], ['metrobank', 'Metrobank', 'Metrobank'], ['landbank', 'Land Bank of the Philippines', 'LandBank'], ['unionbank', 'UnionBank of the Philippines', 'UnionBank']],
+    cn: [['icbc', 'ICBC China', 'ICBC'], ['ccb', 'China Construction Bank', 'CCB'], ['abc', 'Agricultural Bank of China', 'ABC'], ['boc', 'Bank of China', 'BOC'], ['cmb', 'China Merchants Bank', 'CMB']],
+    hk: [['hsbc_hk', 'HSBC Hong Kong', 'HSBC HK'], ['bochk', 'Bank of China (Hong Kong)', 'BOCHK'], ['hangseng', 'Hang Seng Bank', 'Hang Seng'], ['sc_hk', 'Standard Chartered HK', 'StanChart'], ['bea', 'Bank of East Asia', 'BEA']],
+    mo: [['boc_mo', 'Bank of China Macau', 'BOC Macau'], ['bnu_mo', 'Banco Nacional Ultramarino', 'BNU Macau'], ['icbc_mo', 'ICBC Macau', 'ICBC MO'], ['ocbc_mo', 'OCBC Bank Macau', 'OCBC MO'], ['luso', 'Luso International Banking', 'Luso Bank']],
+    tw: [['bot', 'Bank of Taiwan', 'Bank Taiwan'], ['ctbc', 'CTBC Bank', 'CTBC'], ['cathay', 'Cathay United Bank', 'Cathay'], ['fubon', 'Taipei Fubon Bank', 'Fubon'], ['esun', 'E.SUN Bank', 'E.SUN']],
+    kr: [['kb', 'KB Kookmin Bank', 'KB Bank'], ['shinhan', 'Shinhan Bank', 'Shinhan'], ['hana', 'Hana Bank', 'Hana'], ['woori', 'Woori Bank', 'Woori'], ['nh', 'NH NongHyup Bank', 'NongHyup']],
+    jp: [['mufg', 'MUFG Bank', 'MUFG'], ['smbc', 'Sumitomo Mitsui Banking Corp', 'SMBC'], ['mizuho', 'Mizuho Bank', 'Mizuho'], ['jpbank', 'Japan Post Bank', 'JP Bank'], ['rakuten', 'Rakuten Bank', 'Rakuten']],
+    mn: [['khan', 'Khan Bank', 'Khan Bank'], ['tdb', 'Trade and Development Bank', 'TDB'], ['golomt', 'Golomt Bank', 'Golomt'], ['xac', 'XacBank', 'XacBank'], ['state_mn', 'State Bank of Mongolia', 'State Bank']],
+    kp: [['ftb', 'Foreign Trade Bank of DPRK', 'FTB DPRK'], ['golden', 'Golden Star Bank', 'Golden Star'], ['koryo', 'Koryo Bank', 'Koryo Bank'], ['daesong', 'Daesong Bank', 'Daesong'], ['cbc_kp', 'Central Bank of DPRK', 'CB DPRK']],
+    'in': [['sbi', 'State Bank of India', 'SBI'], ['hdfc', 'HDFC Bank', 'HDFC'], ['icici', 'ICICI Bank', 'ICICI'], ['axis', 'Axis Bank', 'Axis Bank'], ['kotak', 'Kotak Mahindra Bank', 'Kotak']],
+    pk: [['hbl', 'Habib Bank Limited', 'HBL'], ['nbp', 'National Bank of Pakistan', 'NBP'], ['ubl', 'United Bank Limited', 'UBL'], ['mcb', 'MCB Bank', 'MCB'], ['meezan', 'Meezan Bank', 'Meezan']],
+    bd: [['sonali', 'Sonali Bank', 'Sonali'], ['dbbl', 'Dutch-Bangla Bank', 'DBBL'], ['brac', 'BRAC Bank', 'BRAC'], ['ibbl', 'Islami Bank Bangladesh', 'Islami Bank'], ['city_bd', 'City Bank Bangladesh', 'City Bank']],
+    lk: [['boc_lk', 'Bank of Ceylon', 'BoC'], ['peoples', 'People’s Bank Sri Lanka', 'Peoples'], ['combank', 'Commercial Bank of Ceylon', 'ComBank'], ['hnb', 'Hatton National Bank', 'HNB'], ['sampath', 'Sampath Bank', 'Sampath']],
+    np: [['nabil', 'Nabil Bank', 'Nabil'], ['nibl', 'Nepal Investment Mega Bank', 'NIMB'], ['rbb', 'Rastriya Banijya Bank', 'RBB'], ['global_ime', 'Global IME Bank', 'Global IME'], ['himalayan', 'Himalayan Bank', 'Himalayan']],
+    bt: [['bob_bt', 'Bank of Bhutan', 'BoB'], ['bnb', 'Bhutan National Bank', 'BNB'], ['tbank', 'T Bank Ltd', 'T Bank'], ['dpnb', 'Druk PNB Bank', 'Druk PNB'], ['bdb', 'Bhutan Development Bank', 'BDB']],
+    mv: [['bml', 'Bank of Maldives', 'BML'], ['mib', 'Maldives Islamic Bank', 'MIB'], ['cbm', 'Commercial Bank of Maldives', 'CBM'], ['hbl_mv', 'Habib Bank Maldives', 'HBL MV'], ['sbi_mv', 'SBI Maldives', 'SBI MV']],
+    af: [['aib', 'Afghanistan International Bank', 'AIB'], ['azizi', 'Azizi Bank', 'Azizi'], ['bankmillie', 'Bank-e-Millie Afghan', 'BMA'], ['ghazanfar', 'Ghazanfar Bank', 'Ghazanfar'], ['islamic_af', 'Islamic Bank of Afghanistan', 'IBA']],
+    kz: [['halyk', 'Halyk Bank', 'Halyk'], ['kaspi', 'Kaspi Bank', 'Kaspi'], ['bcc', 'Bank CenterCredit', 'BCC'], ['forte', 'ForteBank', 'Forte'], ['jusan', 'Jusan Bank', 'Jusan']],
+    uz: [['nbu', 'National Bank of Uzbekistan', 'NBU'], ['agrobank', 'Agrobank Uzbekistan', 'Agrobank'], ['ipoteka', 'Ipoteka Bank', 'Ipoteka'], ['sqb', 'Uzpromstroybank', 'SQB'], ['kapital_uz', 'Kapitalbank', 'Kapitalbank']],
+    kg: [['optima', 'Optima Bank', 'Optima'], ['demir', 'DemirBank Kyrgyzstan', 'DemirBank'], ['rsk', 'Eldik Bank (RSK)', 'Eldik Bank'], ['ayil', 'Aiyl Bank', 'Aiyl Bank'], ['kicb', 'KICB Bank', 'KICB']],
+    tj: [['amonat', 'Amonatbonk', 'Amonatbonk'], ['orien', 'Orienbank', 'Orienbank'], ['eskhata', 'Bank Eskhata', 'Eskhata'], ['alif', 'Alif Bank', 'Alif'], ['spitamen', 'Spitamen Bank', 'Spitamen']],
+    tm: [['dayhan', 'Dayhanbank', 'Dayhanbank'], ['turkmenbashi', 'Turkmenbashi Bank', 'Turkmenbashi'], ['senagat', 'Senagat Bank', 'Senagat'], ['rys', 'Rysgal Bank', 'Rysgal'], ['veb_tm', 'State Foreign Economic Bank', 'TVEB']],
+    sa: [['alrajhi', 'Al Rajhi Bank', 'Al Rajhi'], ['snb', 'Saudi National Bank (SNB)', 'SNB'], ['riyad', 'Riyad Bank', 'Riyad Bank'], ['alinma', 'Alinma Bank', 'Alinma'], ['anb', 'Arab National Bank', 'ANB']],
+    ae: [['fab', 'First Abu Dhabi Bank', 'FAB'], ['enbd', 'Emirates NBD', 'Emirates NBD'], ['adcb', 'Abu Dhabi Commercial Bank', 'ADCB'], ['dib', 'Dubai Islamic Bank', 'DIB'], ['mashreq', 'Mashreq Bank', 'Mashreq']],
+    qa: [['qnb', 'Qatar National Bank (QNB)', 'QNB'], ['qib', 'Qatar Islamic Bank', 'QIB'], ['cbq', 'Commercial Bank of Qatar', 'CBQ'], ['masraf', 'Dukhan Bank', 'Dukhan'], ['ahli_qa', 'Ahli Bank Qatar', 'Ahli Bank']],
+    kw: [['nbk', 'National Bank of Kuwait', 'NBK'], ['kfh', 'Kuwait Finance House', 'KFH'], ['burgan', 'Burgan Bank', 'Burgan'], ['gulf_kw', 'Gulf Bank Kuwait', 'Gulf Bank'], ['boubyan', 'Boubyan Bank', 'Boubyan']],
+    bh: [['nbb', 'National Bank of Bahrain', 'NBB'], ['bbk', 'Bank of Bahrain and Kuwait', 'BBK'], ['ahli_bh', 'Ahli United Bank', 'AUB'], ['bisb', 'Bahrain Islamic Bank', 'BisB'], ['albaraka', 'Al Baraka Islamic Bank', 'Al Baraka']],
+    om: [['bankmuscat', 'Bank Muscat', 'Bank Muscat'], ['nbo', 'National Bank of Oman', 'NBO'], ['sohar', 'Sohar International', 'Sohar'], ['ahli_om', 'Ahli Bank Oman', 'Ahli OM'], ['dhofar', 'Bank Dhofar', 'Bank Dhofar']],
+    ye: [['cac', 'CAC Bank Yemen', 'CAC Bank'], ['kuraimi', 'Al-Kuraimi Islamic Bank', 'Kuraimi'], ['tadhamon', 'Tadhamon Bank', 'Tadhamon'], ['ykb', 'Yemen Kuwait Bank', 'YKB'], ['saba', 'Saba Islamic Bank', 'Saba Bank']],
+    ir: [['melli', 'Bank Melli Iran', 'Melli'], ['mellat', 'Bank Mellat', 'Mellat'], ['saderat', 'Bank Saderat Iran', 'Saderat'], ['tejarat', 'Bank Tejarat', 'Tejarat'], ['parsian', 'Parsian Bank', 'Parsian']],
+    iq: [['rafidain', 'Rafidain Bank', 'Rafidain'], ['rasheed', 'Rasheed Bank', 'Rasheed'], ['tbi', 'Trade Bank of Iraq', 'TBI'], ['nbo_iq', 'National Bank of Iraq', 'NBI'], ['ashur', 'Ashur International Bank', 'Ashur']],
+    jo: [['arabbank', 'Arab Bank Jordan', 'Arab Bank'], ['hbtf', 'Housing Bank for Trade & Finance', 'HBTF'], ['etihad', 'Bank al Etihad', 'Etihad'], ['jib', 'Jordan Islamic Bank', 'JIB'], ['cab', 'Cairo Amman Bank', 'CAB']],
+    sy: [['cbs', 'Commercial Bank of Syria', 'CBS'], ['bsmo', 'Banque BEMO Saudi Fransi', 'BBSF'], ['sgb_sy', 'Syria Gulf Bank', 'SGB'], ['cham', 'Cham Bank', 'Cham Bank'], ['albaraka_sy', 'Al Baraka Bank Syria', 'Al Baraka']],
+    lb: [['audi', 'Bank Audi', 'Bank Audi'], ['blom', 'BLOM Bank', 'BLOM Bank'], ['byblos', 'Byblos Bank', 'Byblos'], ['fransabank', 'Fransabank', 'Fransabank'], ['sgbl', 'SGBL Lebanon', 'SGBL']],
+    ps: [['bop', 'Bank of Palestine', 'BoP'], ['quds', 'Quds Bank', 'Quds Bank'], ['arab_ps', 'Arab Bank Palestine', 'Arab Bank'], ['aib_ps', 'Arab Islamic Bank', 'AIB PS'], ['tnb', 'The National Bank', 'TNB']],
+    az: [['abb', 'International Bank of Azerbaijan', 'ABB'], ['kapital_az', 'Kapital Bank Azerbaijan', 'Kapital'], ['pasha', 'PASHA Bank', 'PASHA'], ['xalq', 'Xalq Bank', 'Xalq'], ['unibank', 'Unibank Azerbaijan', 'Unibank']],
+    ge: [['bog', 'Bank of Georgia', 'BoG'], ['tbc', 'TBC Bank', 'TBC Bank'], ['liberty', 'Liberty Bank Georgia', 'Liberty'], ['basis', 'BasisBank', 'BasisBank'], ['credo', 'Credo Bank', 'Credo']],
+    am: [['ameria', 'Ameriabank', 'Ameriabank'], ['acba', 'ACBA Bank', 'ACBA'], ['ardshin', 'Ardshinbank', 'Ardshin'], ['ineco', 'Inecobank', 'Inecobank'], ['converse', 'Converse Bank', 'Converse']],
+    cx: [['cba_cx', 'Commonwealth Bank (AUD)', 'CommBank'], ['westpac_cx', 'Westpac Banking (AUD)', 'Westpac'], ['nab_cx', 'National Australia Bank', 'NAB'], ['anz_cx', 'ANZ Bank', 'ANZ'], ['ing_cx', 'ING Australia', 'ING AU']],
+    cc: [['cba_cc', 'Commonwealth Bank (AUD)', 'CommBank'], ['westpac_cc', 'Westpac Banking (AUD)', 'Westpac'], ['nab_cc', 'National Australia Bank', 'NAB'], ['anz_cc', 'ANZ Bank', 'ANZ'], ['macq_cc', 'Macquarie Bank', 'Macquarie']],
+    tr: [['ziraat', 'Ziraat Bankası', 'Ziraat'], ['isbank', 'Türkiye İş Bankası', 'İş Bankası'], ['garanti', 'Garanti BBVA', 'Garanti'], ['akbank', 'Akbank', 'Akbank'], ['yapikredi', 'Yapı Kredi', 'Yapı Kredi']],
+    cy: [['boc_cy', 'Bank of Cyprus', 'BoC'], ['hellenic', 'Hellenic Bank', 'Hellenic'], ['eurobank_cy', 'Eurobank Cyprus', 'Eurobank'], ['alpha_cy', 'Alpha Bank Cyprus', 'Alpha'], ['astro', 'AstroBank', 'AstroBank']],
+    gr: [['nbg', 'National Bank of Greece', 'NBG'], ['eurobank', 'Eurobank Greece', 'Eurobank'], ['alpha', 'Alpha Bank', 'Alpha'], ['piraeus', 'Piraeus Bank', 'Piraeus'], ['attica', 'Attica Bank', 'Attica']],
+    bg: [['unicredit_bg', 'UniCredit Bulbank', 'UniCredit'], ['dsk', 'DSK Bank', 'DSK Bank'], ['ubb', 'United Bulgarian Bank', 'UBB'], ['postbank', 'Postbank Bulgaria', 'Postbank'], ['fibank', 'First Investment Bank', 'Fibank']],
+    ro: [['bt_ro', 'Banca Transilvania', 'BT'], ['bcr', 'BCR (Erste Romania)', 'BCR'], ['brd', 'BRD Groupe Société Générale', 'BRD'], ['cec', 'CEC Bank', 'CEC Bank'], ['raiffeisen_ro', 'Raiffeisen Bank Romania', 'Raiffeisen']],
+    rs: [['banca_intesa_rs', 'Banca Intesa Beograd', 'Intesa'], ['otp_rs', 'OTP Banka Srbija', 'OTP'], ['nlb_rs', 'NLB Komercijalna Banka', 'NLB'], ['raiffeisen_rs', 'Raiffeisen Banka Srbija', 'Raiffeisen'], ['aik', 'AIK Banka', 'AIK Banka']],
+    mk: [['nlb_mk', 'NLB Banka Skopje', 'NLB'], ['komercijalna_mk', 'Komercijalna Banka Skopje', 'Komercijalna'], ['stopanska', 'Stopanska Banka', 'Stopanska'], ['halk_mk', 'Halkbank Macedonia', 'Halkbank'], ['sparkasse_mk', 'Sparkasse Banka', 'Sparkasse']],
+    al: [['bkt', 'Banka Kombëtare Tregtare', 'BKT'], ['raiffeisen_al', 'Raiffeisen Bank Albania', 'Raiffeisen'], ['credins', 'Credins Bank', 'Credins'], ['intesa_al', 'Intesa Sanpaolo Albania', 'Intesa'], ['otp_al', 'OTP Bank Albania', 'OTP']],
+    me: [['ckb', 'Crnogorska Komercijalna Banka', 'CKB'], ['nlb_me', 'NLB Banka Podgorica', 'NLB'], ['hipotekarna', 'Hipotekarna Banka', 'Hipotekarna'], ['erste_me', 'Erste Bank Montenegro', 'Erste'], ['prva', 'Prva Banka Crne Gore', 'Prva Banka']],
+    ba: [['unicredit_ba', 'UniCredit Bank Mostar', 'UniCredit'], ['raiffeisen_ba', 'Raiffeisen Bank BiH', 'Raiffeisen'], ['nlb_ba', 'NLB Banka Sarajevo', 'NLB'], ['intesa_ba', 'Intesa Sanpaolo BiH', 'Intesa'], ['sparkasse_ba', 'Sparkasse Bank BiH', 'Sparkasse']],
+    hr: [['zaba', 'Zagrebačka banka', 'ZABA'], ['pbz', 'Privredna banka Zagreb', 'PBZ'], ['erste_hr', 'Erste & Steiermärkische Bank', 'Erste'], ['otp_hr', 'OTP banka Hrvatska', 'OTP'], ['hpb', 'Hrvatska poštanska banka', 'HPB']],
+    si: [['nlb_si', 'NLB Group Slovenia', 'NLB'], ['otp_si', 'OTP banka Slovenia', 'OTP'], ['unicredit_si', 'UniCredit Banka Slovenija', 'UniCredit'], ['intesa_si', 'Intesa Sanpaolo Bank', 'Intesa'], ['gorenjska', 'Gorenjska banka', 'Gorenjska']],
+    hu: [['otp', 'OTP Bank Hungary', 'OTP Bank'], ['kh_hu', 'K&H Bank', 'K&H'], ['mbh', 'MBH Bank', 'MBH'], ['erste_hu', 'Erste Bank Hungary', 'Erste'], ['raiffeisen_hu', 'Raiffeisen Bank Hungary', 'Raiffeisen']],
+    at: [['erste', 'Erste Bank Austria', 'Erste Bank'], ['raiffeisen_at', 'Raiffeisen Bank International', 'Raiffeisen'], ['bawag', 'BAWAG P.S.K.', 'BAWAG'], ['unicredit_at', 'UniCredit Bank Austria', 'Bank Austria'], ['volksbank', 'Volksbank Wien', 'Volksbank']],
+    cz: [['csas', 'Česká spořitelna', 'Česká sp.'], ['csob', 'ČSOB', 'ČSOB'], ['kb_cz', 'Komerční banka', 'Komerční'], ['raiffeisen_cz', 'Raiffeisenbank Czechia', 'Raiffeisen'], ['moneta', 'MONETA Money Bank', 'MONETA']],
+    sk: [['slsp', 'Slovenská sporiteľňa', 'SLSP'], ['vub', 'VÚB Banka', 'VÚB'], ['tatrabanka', 'Tatra banka', 'Tatra'], ['csob_sk', 'ČSOB Slovakia', 'ČSOB'], ['unicredit_sk', 'UniCredit Bank Slovakia', 'UniCredit']],
+    pl: [['pko', 'PKO Bank Polski', 'PKO BP'], ['pekao', 'Bank Pekao', 'Pekao'], ['santander_pl', 'Santander Bank Polska', 'Santander'], ['ing_pl', 'ING Bank Śląski', 'ING PL'], ['mbank_pl', 'mBank', 'mBank']],
+    de: [['deutsche', 'Deutsche Bank', 'Deutsche'], ['commerz', 'Commerzbank', 'Commerzbank'], ['sparkasse', 'Sparkasse', 'Sparkasse'], ['dzbank', 'DZ Bank / Volksbank', 'Volksbank'], ['ing_de', 'ING Deutschland', 'ING DE']],
+    ch: [['ubs', 'UBS Switzerland', 'UBS'], ['raiffeisen_ch', 'Raiffeisen Switzerland', 'Raiffeisen'], ['zkb', 'Zürcher Kantonalbank', 'ZKB'], ['postfinance', 'PostFinance', 'PostFinance'], ['juliusbaer', 'Julius Baer', 'Julius Baer']],
+    li: [['lgt', 'LGT Bank', 'LGT'], ['llb', 'Liechtensteinische Landesbank', 'LLB'], ['vpbank', 'VP Bank', 'VP Bank'], ['sigmabnk', 'Sigma Bank', 'Sigma'], ['neuebank', 'Neue Bank AG', 'Neue Bank']],
+    it: [['intesa', 'Intesa Sanpaolo', 'Intesa'], ['unicredit', 'UniCredit Italy', 'UniCredit'], ['banco_bpm', 'Banco BPM', 'Banco BPM'], ['bper', 'BPER Banca', 'BPER'], ['poste_it', 'BancoPosta', 'BancoPosta']],
+    va: [['ior', 'Istituto per le Opere di Religione (IOR)', 'IOR'], ['intesa_va', 'Intesa Sanpaolo Roma', 'Intesa'], ['unicredit_va', 'UniCredit Roma', 'UniCredit'], ['bnl_va', 'BNL BNP Paribas', 'BNL'], ['poste_va', 'Poste Italiane', 'Poste']],
+    sm: [['banca_sm', 'Banca di San Marino', 'BSM'], ['carisp_sm', 'Cassa di Risparmio RSM', 'Carisp SM'], ['bac_sm', 'Banca Agricola Commerciale', 'BAC'], ['asset_sm', 'Banca CIS / Asset', 'Asset SM'], ['poste_sm', 'Poste San Marino', 'Poste SM']],
+    mt: [['bov', 'Bank of Valletta', 'BoV'], ['hsbc_mt', 'HSBC Bank Malta', 'HSBC MT'], ['aps', 'APS Bank Malta', 'APS'], ['lombard', 'Lombard Bank Malta', 'Lombard'], ['medirect', 'MeDirect Bank Malta', 'MeDirect']],
+    nl: [['ing_nl', 'ING Bank Nederland', 'ING NL'], ['rabobank', 'Rabobank', 'Rabobank'], ['abnamro', 'ABN AMRO', 'ABN AMRO'], ['sns', 'SNS Bank / de Volksbank', 'SNS Bank'], ['bunq', 'bunq', 'bunq']],
+    be: [['kbc', 'KBC Bank', 'KBC'], ['bnp_be', 'BNP Paribas Fortis', 'BNP Fortis'], ['belfius', 'Belfius Bank', 'Belfius'], ['ing_be', 'ING Belgium', 'ING BE'], ['argenta', 'Argenta Bank', 'Argenta']],
+    lu: [['bgl', 'BGL BNP Paribas', 'BGL BNP'], ['spuerkeess', 'Spuerkeess (BCEE)', 'Spuerkeess'], ['bil', 'Banque Internationale à Luxembourg', 'BIL'], ['ing_lu', 'ING Luxembourg', 'ING LU'], ['raiffeisen_lu', 'Banque Raiffeisen Luxembourg', 'Raiffeisen']],
+    fr: [['bnp', 'BNP Paribas', 'BNP Paribas'], ['ca', 'Crédit Agricole', 'Cr. Agricole'], ['sg_fr', 'Société Générale', 'SocGen'], ['bpce', 'Caisse d’Épargne (BPCE)', 'Caisse Ép.'], ['cm', 'Crédit Mutuel', 'Cr. Mutuel']],
+    mc: [['cfm', 'CFM Indosuez Wealth', 'CFM'], ['bnp_mc', 'BNP Paribas Monaco', 'BNP MC'], ['cmb_mc', 'CMB Monaco', 'CMB'], ['sg_mc', 'Société Générale Private Monaco', 'SG Monaco'], ['jpm_mc', 'Barclays / Julius Baer Monaco', 'JB Monaco']],
+    ad: [['andbank', 'Andbank Andorra', 'Andbank'], ['mora', 'MoraBanc', 'MoraBanc'], ['creand', 'Creand (Crèdit Andorrà)', 'Creand'], ['sabadell_ad', 'BancSabadell d’Andorra', 'Sabadell AD'], ['bbva_ad', 'BBVA Andorra', 'BBVA AD']],
+    es: [['santander', 'Banco Santander', 'Santander'], ['bbva', 'BBVA Spain', 'BBVA'], ['caixabank', 'CaixaBank', 'CaixaBank'], ['sabadell', 'Banco Sabadell', 'Sabadell'], ['bankinter', 'Bankinter', 'Bankinter']],
+    pt: [['cgd', 'Caixa Geral de Depósitos', 'CGD'], ['bcp', 'Millennium bcp', 'Millennium'], ['santander_pt', 'Santander Portugal', 'Santander'], ['novobanco', 'Novo Banco', 'Novo Banco'], ['bpi_pt', 'Banco BPI', 'BPI']],
+    gb: [['hsbc', 'HSBC UK', 'HSBC UK'], ['barclays', 'Barclays', 'Barclays'], ['lloyds', 'Lloyds Bank', 'Lloyds'], ['natwest', 'NatWest', 'NatWest'], ['santander_uk', 'Santander UK', 'Santander']],
+    ie: [['aib_ie', 'Allied Irish Banks (AIB)', 'AIB'], ['boi', 'Bank of Ireland', 'BoI'], ['ptsb', 'Permanent TSB', 'PTSB'], ['revolut_ie', 'Revolut Bank Ireland', 'Revolut'], ['ebs', 'EBS d.a.c.', 'EBS']],
+    dk: [['danske', 'Danske Bank', 'Danske'], ['nykredit', 'Nykredit Bank', 'Nykredit'], ['jyske', 'Jyske Bank', 'Jyske'], ['sydbank', 'Sydbank', 'Sydbank'], ['nordea_dk', 'Nordea Danmark', 'Nordea DK']],
+    se: [['seb', 'SEB (Skandinaviska Enskilda Banken)', 'SEB'], ['handelsbanken', 'Handelsbanken', 'Handelsb.'], ['swedbank', 'Swedbank', 'Swedbank'], ['nordea_se', 'Nordea Sverige', 'Nordea SE'], ['skandia', 'Skandiabanken', 'Skandia']],
+    no: [['dnb', 'DNB Bank', 'DNB'], ['nordea_no', 'Nordea Norge', 'Nordea NO'], ['sparebank1', 'SpareBank 1', 'SpareBank 1'], ['sbanken', 'Sbanken', 'Sbanken'], ['handelsbanken_no', 'Handelsbanken Norge', 'Handelsb.']],
+    fi: [['op', 'OP Financial Group', 'OP Bank'], ['nordea_fi', 'Nordea Finland', 'Nordea FI'], ['danske_fi', 'Danske Bank Finland', 'Danske FI'], ['aktia', 'Aktia Bank', 'Aktia'], ['spankki', 'S-Pankki', 'S-Pankki']],
+    is: [['landsbankinn', 'Landsbankinn', 'Landsbank.'], ['arion', 'Arion Bank', 'Arion'], ['islandsbanki', 'Íslandsbanki', 'Íslandsb.'], ['kvika', 'Kvika Bank', 'Kvika'], ['indobank', 'Indó Savings Bank', 'Indó']],
+    lt: [['swedbank_lt', 'Swedbank Lietuva', 'Swedbank'], ['seb_lt', 'SEB Lietuva', 'SEB'], ['luminor_lt', 'Luminor Bank Lithuania', 'Luminor'], ['siauliu', 'Šiaulių bankas', 'Šiaulių'], ['citadele_lt', 'Citadele Bank Lithuania', 'Citadele']],
+    lv: [['swedbank_lv', 'Swedbank Latvia', 'Swedbank'], ['seb_lv', 'SEB Latvia', 'SEB'], ['citadele_lv', 'Citadele Banka', 'Citadele'], ['luminor_lv', 'Luminor Bank Latvia', 'Luminor'], ['rietumu', 'Rietumu Banka', 'Rietumu']],
+    ee: [['swedbank_ee', 'Swedbank Estonia', 'Swedbank'], ['seb_ee', 'SEB Estonia', 'SEB'], ['lhv', 'LHV Pank', 'LHV Pank'], ['luminor_ee', 'Luminor Bank Estonia', 'Luminor'], ['coop_ee', 'Coop Pank', 'Coop Pank']],
+    ua: [['privatbank', 'PrivatBank', 'PrivatBank'], ['oschadbank', 'Oschadbank', 'Oschadbank'], ['monobank', 'Monobank', 'Monobank'], ['ukrsib', 'UkrSibbank', 'UkrSib'], ['pumb', 'PUMB Bank', 'PUMB']],
+    md: [['maib', 'maib (Moldova Agroindbank)', 'maib'], ['moldindcon', 'Moldindconbank', 'MICB'], ['victoria', 'Victoriabank', 'Victoria'], ['otp_md', 'OTP Bank Moldova', 'OTP MD'], ['fincombank', 'FinComBank', 'FinCom']],
+    by: [['belarusbank', 'Belarusbank', 'Belarusbank'], ['belagroprom', 'Belagroprombank', 'Belagro'], ['priorbank', 'Priorbank', 'Priorbank'], ['bsb', 'BSB Bank', 'BSB Bank'], ['alfabank_by', 'Alfa-Bank Belarus', 'Alfa BY']],
+    ru: [['sber', 'Sberbank', 'Sberbank'], ['vtb', 'VTB Bank', 'VTB'], ['tbank_ru', 'T-Bank (Tinkoff)', 'T-Bank'], ['alfabank', 'Alfa-Bank', 'Alfa-Bank'], ['gazprom', 'Gazprombank', 'Gazpromb.']],
+    au: [['cba', 'Commonwealth Bank', 'CommBank'], ['westpac', 'Westpac', 'Westpac'], ['nab', 'National Australia Bank', 'NAB'], ['anz', 'ANZ Bank', 'ANZ'], ['macquarie', 'Macquarie Bank', 'Macquarie']],
+    us: [['chase', 'JPMorgan Chase', 'Chase'], ['bofa', 'Bank of America', 'BofA'], ['wells', 'Wells Fargo', 'Wells Fargo'], ['citi', 'Citibank', 'Citibank'], ['usbank', 'U.S. Bank', 'U.S. Bank']],
+    ca: [['rbc', 'Royal Bank of Canada (RBC)', 'RBC'], ['td', 'TD Canada Trust', 'TD Bank'], ['scotiabank', 'Scotiabank', 'Scotiabank'], ['bmo', 'Bank of Montreal (BMO)', 'BMO'], ['cibc', 'CIBC', 'CIBC']]
+  };
+  function daftarBankNegara(neg) {
+    var list = BANK_DUNIA[neg] || [
+      ['hsbc_intl', 'HSBC International', 'HSBC'],
+      ['citi_intl', 'Citibank Global', 'Citibank'],
+      ['sc_intl', 'Standard Chartered', 'StanChart'],
+      ['db_intl', 'Deutsche Bank', 'Deutsche'],
+      ['bnp_intl', 'BNP Paribas', 'BNP']
+    ];
+    return list.map(function (b) { return { id: b[0], nama: b[1], singkat: b[2], neg: neg }; });
+  }
+  function bankLnAktif(S, neg) {
+    var l = siapkan(S);
+    if (!l || !neg || neg === 'id') return null;
+    var im = infoMataUang(S, neg);
+    var rec = l.bankLn[neg];
+    var list = daftarBankNegara(neg);
+    if (!rec) {
+      rec = { id: list[0].id, nama: list[0].nama, singkat: list[0].singkat, neg: neg, mata: im.mata, saldo: 0, buka: false };
+      l.bankLn[neg] = rec;
+    } else {
+      rec.mata = im.mata;
+      if (!rec.nama) {
+        var found = list.filter(function (x) { return x.id === rec.id; })[0] || list[0];
+        rec.id = found.id; rec.nama = found.nama; rec.singkat = found.singkat;
+      }
+    }
+    return rec;
+  }
+  function pilihBankLn(S, neg, bankId) {
+    if (!neg || neg === 'id') return 'Pilih negara tujuan terlebih dahulu.';
+    var list = daftarBankNegara(neg);
+    var found = list.filter(function (x) { return x.id === bankId; })[0] || list[0];
+    var rec = bankLnAktif(S, neg);
+    rec.id = found.id; rec.nama = found.nama; rec.singkat = found.singkat; rec.buka = true;
+    return { ok: true, bank: rec };
+  }
+  function tukarRupiahKeBankLn(S, neg, rpJml) {
+    if (!neg || neg === 'id') return 'Pilih negara tujuan yang bukan Indonesia.';
+    var rp = Math.max(0, Math.round(+rpJml || 0));
+    if (rp <= 0) return 'Nominal Rupiah tidak valid.';
+    if (!S.bank || (S.bank.saldo || 0) < rp) return 'Saldo bank Indonesia tidak mencukupi.';
+    var im = infoMataUang(S, neg);
+    var bLn = bankLnAktif(S, neg);
+    var lok = im.des >= 2 ? Math.round((rp / Math.max(0.05, im.kurs)) * 100) / 100 : Math.max(1, Math.round(rp / Math.max(0.05, im.kurs)));
+    S.bank.saldo -= rp;
+    if (g.KK_UANG && g.KK_UANG.catat) g.KK_UANG.catat(S, 'Tukar ke ' + bLn.singkat + ' (' + im.mata + ')', -rp);
+    bLn.buka = true;
+    bLn.saldo = Math.round(((bLn.saldo || 0) + lok) * 100) / 100;
+    return { ok: true, rp: rp, lok: lok, bank: bLn, info: im };
+  }
+  function tukarBankLnKeRupiah(S, neg, lokJml) {
+    if (!neg || neg === 'id') return 'Pilih negara tujuan yang bukan Indonesia.';
+    var bLn = bankLnAktif(S, neg);
+    var im = infoMataUang(S, neg);
+    var lok = lokJml === 'semua' ? (bLn.saldo || 0) : Math.max(0, +lokJml || 0);
+    if (lok <= 0 || (bLn.saldo || 0) < lok) return 'Saldo di ' + bLn.nama + ' tidak mencukupi.';
+    var rp = Math.max(100, Math.round(lok * Math.max(0.05, im.kurs)));
+    bLn.saldo = Math.max(0, Math.round(((bLn.saldo || 0) - lok) * 100) / 100);
+    S.bank.saldo = (S.bank.saldo || 0) + rp;
+    if (g.KK_UANG && g.KK_UANG.catat) g.KK_UANG.catat(S, 'Tarik/Tukar dari ' + bLn.singkat + ' (' + im.mata + ')', rp);
+    return { ok: true, rp: rp, lok: lok, bank: bLn, info: im };
+  }
+  function pindahBankLnDompet(S, neg, arah, lokJml) {
+    if (!neg || neg === 'id') return 'Hanya untuk rekening bank negara asing.';
+    var bLn = bankLnAktif(S, neg);
+    var im = infoMataUang(S, neg);
+    var e = (g.KK_EKO && g.KK_EKO.siapkan) ? g.KK_EKO.siapkan(S) : (S.eko = S.eko || {});
+    if (arah === 'tarik') {
+      var nomT = lokJml === 'semua' ? (bLn.saldo || 0) : Math.max(0, +lokJml || 0);
+      if (nomT <= 0 || (bLn.saldo || 0) < nomT) return 'Saldo ' + bLn.nama + ' tidak cukup.';
+      bLn.saldo = Math.max(0, Math.round(((bLn.saldo || 0) - nomT) * 100) / 100);
+      e[im.kunci] = Math.round(((e[im.kunci] || 0) + nomT) * 100) / 100;
+      return { ok: true, jml: nomT, bank: bLn, info: im };
+    }
+    var saldoDom = e[im.kunci] || 0;
+    var nomS = lokJml === 'semua' ? saldoDom : Math.max(0, +lokJml || 0);
+    if (nomS <= 0 || saldoDom < nomS) return 'Saldo dompet tunai ' + im.mata + ' tidak cukup.';
+    e[im.kunci] = Math.max(0, Math.round((saldoDom - nomS) * 100) / 100);
+    bLn.buka = true;
+    bLn.saldo = Math.round(((bLn.saldo || 0) + nomS) * 100) / 100;
+    return { ok: true, jml: nomS, bank: bLn, info: im };
+  }
+
   g.KK_LN = {
-    NEGARA: NEGARA, NAMA_NEGARA_ID: NAMA_NEGARA_ID, POS: POS, BAN_HARI: BAN_HARI, siapkan: siapkan, setAksesLn: setAksesLn, sinkronNegaraLokasi: sinkronNegaraLokasi,
+    NEGARA: NEGARA, NAMA_NEGARA_ID: NAMA_NEGARA_ID, BANK_DUNIA: BANK_DUNIA, POS: POS, BAN_HARI: BAN_HARI, siapkan: siapkan, setAksesLn: setAksesLn, sinkronNegaraLokasi: sinkronNegaraLokasi,
     negaraKab: negaraKab, negaraAktif: negaraAktif, diLN: diLN, mataAktif: mataAktif, punyaPaspor: punyaPaspor,
     infoMataUang: infoMataUang, kursMata: kursMata, dariRupiah: dariRupiah, formatNominalLokal: formatNominalLokal, formatDariRp: formatDariRp,
+    daftarBankNegara: daftarBankNegara, bankLnAktif: bankLnAktif, pilihBankLn: pilihBankLn, tukarRupiahKeBankLn: tukarRupiahKeBankLn, tukarBankLnKeRupiah: tukarBankLnKeRupiah, pindahBankLnDompet: pindahBankLnDompet,
     zonaWaktu: zonaWaktu, labelZonaWaktu: labelZonaWaktu, indeksHargaNegara: indeksHargaNegara,
     daftarPos: daftarPos, posUntukKab: posUntukKab, lintas: lintas, bayarBus: bayarBus, gantiHari: gantiHari, deportasi: deportasi,
     larangOjol: larangOjol, rumahJauh: rumahJauh

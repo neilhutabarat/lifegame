@@ -221,7 +221,8 @@ body { background: #0f1d24; }
   scrollbar-width: none;
   margin-top: 2px !important;
 }
-#app:has(#lembar:not([hidden])) #hud .chips {
+#app:has(#lembar:not([hidden])) #hud .chips,
+#app.ada-lembar #hud .chips {
   display: none !important;
 }
 #app.mode-landscape #hud .chips:empty {

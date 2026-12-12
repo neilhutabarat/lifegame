@@ -9138,12 +9138,15 @@
   }
   /* Posisikan judul kota/rute di langit bersih: di bawah HUD atas, tidak pernah menutupi atap mobil/pikap/motor */
   function yJudulLayar(roofY, adaSub) {
+    var adaKap = !!(_sAdgTamu && _sAdgTamu.punyaKapsulHud);
     if (W > H) {
-      var maksL = adaSub ? 96 : 110;
-      return (roofY != null) ? Math.max(88, Math.min(maksL, roofY - (adaSub ? 44 : 26))) : maksL;
+      var minL = adaKap ? 124 : 88;
+      var maksL = adaSub ? (adaKap ? 126 : 96) : (adaKap ? 136 : 110);
+      return (roofY != null) ? Math.max(minL, Math.min(maksL, roofY - (adaSub ? 44 : 26))) : maksL;
     }
-    var maksP = adaSub ? 158 : 176;
-    return (roofY != null) ? Math.max(128, Math.min(maksP, roofY - (adaSub ? 44 : 26))) : maksP;
+    var minP = adaKap ? 172 : 128;
+    var maksP = adaSub ? (adaKap ? 176 : 158) : (adaKap ? 192 : 176);
+    return (roofY != null) ? Math.max(minP, Math.min(maksP, roofY - (adaSub ? 44 : 26))) : maksP;
   }
   /* geometri adegan travel: mobil selalu terlihat tepat di atas panel bawah; kota tumbuh ke atas */
   function geomTravel(s) {
