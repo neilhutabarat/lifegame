@@ -56,6 +56,8 @@
   var IKLIM_SEDANG = { jp: [15, 12], kr: [13, 12], kp: [9, 15], cn: [12, 14], hk: [23, 8], mo: [23, 8], tw: [23, 7], mn: [0, 22], kz: [8, 18], kg: [8, 16], uz: [14, 16], tm: [16, 16], tj: [14, 16], af: [14, 16], np: [15, 10], bt: [13, 8],
     tr: [15, 12], cy: [20, 9], gr: [18, 10], bg: [11, 11], ro: [11, 12], rs: [12, 12], mk: [13, 12], al: [15, 9], me: [13, 10], ba: [11, 11], hr: [13, 10], si: [11, 11], hu: [11, 12], at: [9, 12], cz: [9, 12], sk: [9, 12], pl: [8, 12], de: [10, 11], ch: [9, 11], li: [9, 11], it: [15, 11], va: [15, 11], sm: [15, 11], mt: [19, 7], nl: [10, 8], be: [10, 8], lu: [9, 9], fr: [12, 9], mc: [15, 8], ad: [9, 10], es: [16, 9], pt: [16, 7], gb: [10, 6], ie: [10, 5], dk: [9, 7], se: [6, 12], no: [6, 10], fi: [4, 13], is: [4, 7], lt: [7, 12], lv: [7, 12], ee: [6, 12], ua: [9, 12], md: [10, 12], by: [7, 12], ru: [0, 16], ge: [13, 12], am: [12, 13], az: [14, 13],
     sa: [26, 7], ae: [27, 6], qa: [27, 7], kw: [26, 9], bh: [27, 6], om: [28, 7], ye: [28, 6], jo: [20, 10], iq: [23, 12], ir: [17, 13], ps: [19, 8], sy: [18, 10], lb: [17, 8] };
+  /* P562: negara dengan pegunungan Alpen/tinggi (salju musim dingin lebih sering) */
+  var ALPEN_NEG = { de: 1, at: 1, ch: 1, it: 1, si: 1, li: 1, fr: 1, jp: 1, cn: 1, kz: 1, kg: 1, np: 1, tr: 1, ge: 1, am: 1, az: 1, ir: 1, af: 1, pl: 1, cz: 1, sk: 1, ro: 1, bg: 1, rs: 1, ba: 1, me: 1, al: 1, mk: 1, gr: 1, hu: 1, kr: 1 };
   function musimTropisLabel(m) { return (m >= 11 || m <= 3) ? 'Musim hujan' : (m >= 6 && m <= 9) ? 'Musim kemarau' : 'Pancaroba'; }
   function musimEmpatLabel(m) {
     if (m === 12 || m <= 2) return { nama: 'Musim dingin', ikon: '❄️' };
@@ -74,8 +76,17 @@
     var c = Math.round(rata + tahunan * (tropis ? amp * 0.5 : amp) * (tropis ? 1 : 1) + diurnal + variasi);
     var malam = jam >= 18.2 || jam < 5.5;
     var musim = tropis ? musimTropisLabel(t.m) : musimEmpatLabel(t.m).nama;
-    var ikon = malam ? '🌙' : (tropis ? '☀️' : (c <= 3 ? '❄️' : musimEmpatLabel(t.m).ikon));
-    return { c: c, ikon: ikon, ket: musim, musim: musim, kulminasi: false, cuaca: null, luar: true };
+    /* P562: salju realistis. Hanya musim dingin/pancaroba dingin & suhu ≤ 2°C; peluang per hari bergantung iklim & pegunungan
+       (Alpen: Jerman selatan, Austria, Swiss, Italia utara bisa turun salju di Desember walau jauh dari kutub). */
+    var salju = false;
+    if (!tropis && (t.m === 12 || t.m <= 2 || t.m === 11 || t.m === 3) && c <= 2) {
+      var peluangSalju = ALPEN_NEG[neg] ? (t.m === 12 || t.m <= 2 ? 0.34 : 0.14) : (rata <= 5 ? 0.6 : rata <= 12 ? 0.18 : 0.08);
+      var acakSalju = Math.abs(Math.sin((S.hari || 0) * 91.7 + neg.charCodeAt(0) * 3.1)) % 1;
+      salju = acakSalju < peluangSalju;
+    }
+    var ikon = malam ? (salju ? '🌨️' : '🌙') : (salju ? '🌨️' : tropis ? '☀️' : (c <= 3 ? '❄️' : musimEmpatLabel(t.m).ikon));
+    var ket = salju ? 'Salju' : musim;
+    return { c: c, ikon: ikon, ket: ket, musim: musim, salju: salju, kulminasi: false, cuaca: null, luar: true };
   }
   function suhuSekarang(S) {
     if (!S) return { c: 29, ikon: '☀️', ket: 'Cerah', kulminasi: false };

@@ -1916,10 +1916,16 @@
     }
     return kl.hariNikah;
   }
+  /* P562: pasangan sah baru boleh HB dgn orang lain setelah 100 hari tanpa HB dengan pemain. Setelah itu peluang 3,5%. */
+  function hariTanpaHbPemainKl(S, kl) {
+    var ref = kl.terakhirHbPemainHari != null ? kl.terakhirHbPemainHari : (kl.terakhirHbHari != null ? kl.terakhirHbHari : hariNikahKl(S, kl));
+    return Math.max(0, (S.hari || 0) - ref);
+  }
   function istriBolehHbLuar(S, kl) {
     if (!kl || !adalahPasangan(kl)) return true;
-    return ((S.hari || 0) - hariNikahKl(S, kl)) >= 100;
+    return hariTanpaHbPemainKl(S, kl) >= 100;
   }
+  var PELUANG_PASANGAN_LUAR = 0.035;
   /* P559: perbaiki save lama — riwayat HB pasangan sah hanya dengan pemain; hitungan HB dengan orang lain pindah ke pemain (HB & jam terbang pemain ikut bertambah). */
   function migrasiIstriSetiaP559(S) {
     if (!S || !S.riwayatHb || !Array.isArray(S.keluarga)) return;
@@ -8420,7 +8426,7 @@
           var tmS = daftarTemanSerumah[di];
           var hbPas = kl.hb || 55, hbTm = tmS.obj.hb || 30, hubPas = kl.hubungan || 70;
           var lamaHbS = nBaru - ((kl.ldr && kl.ldr.hariHbTerakhir) || kl.hariHbTerakhir || nBaru);
-          var peluangSlg = hubPas < 50 ? 0.18 : lamaHbS >= 10 ? 0.15 : 0.03;
+          var peluangSlg = adalahPasangan(kl) ? PELUANG_PASANGAN_LUAR : hubPas < 50 ? 0.18 : lamaHbS >= 10 ? 0.15 : 0.03;
           if ((hbPas >= 85 || (hubPas < 50 && hbPas >= 75)) && Math.random() < peluangSlg) {
               /* P316: Berjalan DIAM-DIAM tanpa notif ketahuan! Murni kebutuhan biologis — tambah riwayat HB & turunkan bar HB */
               kl.hb = kl.peran === 'istri' ? 28 : 10;
@@ -8461,7 +8467,7 @@
       var hariHbAkhir = (kl.ldr && kl.ldr.hariHbTerakhir) || kl.hariHbTerakhir || (kl.ldr && kl.ldr.sejakHari) || nBaru;
       var lamaTanpaHb = nBaru - hariHbAkhir;
       var hubP = kl.hubungan || 70;
-      var peluangLuar = hubP < 50 ? 0.18 : lamaTanpaHb >= 10 ? 0.15 : 0.03;
+      var peluangLuar = adalahPasangan(kl) ? PELUANG_PASANGAN_LUAR : hubP < 50 ? 0.18 : lamaTanpaHb >= 10 ? 0.15 : 0.03;
       if ((kl.hb || 0) >= 85 && istriBolehHbLuar(S, kl) && (sedangLdr || hubP < 50 || (S.diri && S.diri.posisi !== 'kos')) && Math.random() < peluangLuar) {
         var nmSlg = acakNamaNeg(kl.gender === 'cewek' ? 'cowok' : 'cewek');
         kl.hb = kl.peran === 'istri' ? 28 : 10;
