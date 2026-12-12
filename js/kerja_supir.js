@@ -190,7 +190,8 @@
       S.diri.minum = Math.max(0, (S.diri.minum || 0) - Math.round(rc.km / 30));
     }
     if (rc.mode === 'kerja-antar') {
-      var terima = bulat(o.upah * (1 - rc.rusak), 5000), premi = bulat(terima * j.premi, 1000), jalan = rc.malam ? bulat(rc.malam * 70000 * fh(S), 5000) : 0, info = '';
+      var fSpN = fh(S) * ((g.KK_LN && g.KK_LN.faktorGajiNegara) ? g.KK_LN.faktorGajiNegara(S) : 1);
+      var terima = bulat(o.upah * (1 - rc.rusak), 5000), premi = bulat(terima * j.premi, 1000), jalan = rc.malam ? bulat(rc.malam * 70000 * fSpN, 5000) : 0, info = '';
       if (rc.rusak > 0.15) {
         premi = 0; k.tegurHari.push(S.hari);
         info = ' Muatan ' + Math.round(rc.rusak * 100) + '% rusak, premi hangus dan kamu ditegur bos (' + hitungTeguran(S) + '/3).';
@@ -203,13 +204,14 @@
     /* pulang ke gudang: rit selesai */
     var h = k.hariIni, kabar = [];
     k.posisi = null; k.orders = null; h.rit++; k.total.rit++;
+    var fSpN2 = fh(S) * ((g.KK_LN && g.KK_LN.faktorGajiNegara) ? g.KK_LN.faktorGajiNegara(S) : 1);
     if (!h.dibayar) {
-      var gaji = bulat(j.harian * fh(S) * (1 - h.potong), 1000) + bulat(j.makan * fh(S), 1000);
+      var gaji = bulat(j.harian * fSpN2 * (1 - h.potong), 1000) + bulat(j.makan * fSpN2, 1000);
       bayar(S, gaji); k.total.gaji += gaji; h.dibayar = true; k.hadir++;
       kabar.push('Upah harian + uang makan ' + rp(gaji));
       var jb = jenjang(S); if (jb.id !== j.id) kabar.push('🎉 Naik jabatan jadi ' + jb.nama + '! Gaji dan premi naik.');
     }
-    if (mnt(S) >= JAM_PULANG && !h.lembur) { var lb = bulat(25000 * fh(S), 1000); bayar(S, lb); h.lembur = true; k.total.gaji += lb; kabar.push('lembur ' + rp(lb)); }
+    if (mnt(S) >= JAM_PULANG && !h.lembur) { var lb = bulat(25000 * fSpN2, 1000); bayar(S, lb); h.lembur = true; k.total.gaji += lb; kabar.push('lembur ' + rp(lb)); }
     teks = '🏠 Pikap kembali ke gudang pukul ' + ('0' + Math.floor(mnt(S) / 60)).slice(-2) + '.' + ('0' + (mnt(S) % 60)).slice(-2) + '.' + (kabar.length ? ' ' + kabar.join(', ') + '.' : '') + (mnt(S) < JAM_PULANG - 60 ? ' Masih bisa ambil muatan lagi.' : '');
     return { teks: teks, diRumah: false, titik: rc.tujT };
   }
@@ -244,7 +246,8 @@
         kabar.push('⚠️ Kamu tidak masuk kerja supir kemarin (bolos ' + n + '/4 dalam sebulan).');
         if (n >= 4) kabar.push(pecat(S, 'terlalu sering bolos.'));
       } else if (!h.dibayar && h.rit === 0) {
-        var j = jenjang(S), gaji = bulat(j.harian * fh(S) * (1 - h.potong) * 0.5, 1000) + bulat(j.makan * fh(S), 1000);
+        var fSpN3 = fh(S) * ((g.KK_LN && g.KK_LN.faktorGajiNegara) ? g.KK_LN.faktorGajiNegara(S) : 1);
+        var j = jenjang(S), gaji = bulat(j.harian * fSpN3 * (1 - h.potong) * 0.5, 1000) + bulat(j.makan * fSpN3, 1000);
         bayar(S, gaji); k.total.gaji += gaji; h.dibayar = true; k.hadir++;
         kabar.push('🚚 Hari kerja kemarin tanpa antaran. Bos tetap membayar setengah upah harian + uang makan ' + rp(gaji) + '.');
       }
@@ -253,7 +256,7 @@
     return kabar;
   }
 
-  function tarif(S) { var j = jenjang(S), f = fh(S); return { harian: bulat(j.harian * f, 1000), makan: bulat(j.makan * f, 1000), premi: j.premi, jalan: bulat(70000 * f, 5000) }; }
+  function tarif(S) { var j = jenjang(S), f = fh(S) * ((g.KK_LN && g.KK_LN.faktorGajiNegara) ? g.KK_LN.faktorGajiNegara(S) : 1); return { harian: bulat(j.harian * f, 1000), makan: bulat(j.makan * f, 1000), premi: j.premi, jalan: bulat(70000 * f, 5000) }; }
 
   g.KK_KERJA_SUPIR = {
     kruHari: kruHari,

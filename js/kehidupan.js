@@ -254,7 +254,11 @@
   }
   function gajiEfektif(S, kj) {
     if (!kj) return 0;
-    var dasar = kj.gajiUsd ? Math.round(kj.gajiUsd * ((S && S.eko && S.eko.kursUsd) || 16200)) : Math.round(kj.gaji * ((S && S.eko && S.eko.umkMult) || 1));
+    var fu = (g.KK_SEJARAH && g.KK_SEJARAH.fu && S && S.hari != null) ? g.KK_SEJARAH.fu(S) : ((S && S.eko && S.eko.umkMult) || 1);
+    var fNeg = (g.KK_LN && g.KK_LN.faktorGajiNegara && S) ? g.KK_LN.faktorGajiNegara(S) : 1;
+    var dasar = kj.gajiUsd
+      ? Math.round(kj.gajiUsd * ((S && S.eko && S.eko.kursUsd) || 16200))
+      : Math.round(kj.gaji * fu * fNeg);
     var jur = S && S.profil && S.profil.jurusan;
     var cocok = jur && kj.cocok && kj.cocok.indexOf(jur) >= 0;
     var ordal = (S && S.eko && S.eko.ordalBonus) || 0;
@@ -698,9 +702,11 @@
     S.diri.kenyang = batas((S.diri.kenyang || 60) - 16);
     S.diri.minum = batas((S.diri.minum || 60) - 18);
     ubahStres(S, 10);
-    var uangMakan = (g.KK_KARIER && g.KK_KARIER.profilJob) ? g.KK_KARIER.profilJob(kj).makanHarian : 45000;
-    S.uang.dompet = (S.uang.dompet || 0) + uangMakan;
-    return { ok: true, teks: '🏢 Shift kerja di ' + kj.kantorNama + ' selesai (hadir bulan ini: ' + S.karier.hadirBulan + ' hr) + uang makan ' + rp(uangMakan) + '! Kamu juga bisa ambil tugas khusus/lembur di Meja Kerja.' };
+    var uangMakan = (g.KK_KARIER && g.KK_KARIER.profilJob) ? g.KK_KARIER.profilJob(kj, S).makanHarian : Math.round(45000 * ((g.KK_LN && g.KK_LN.faktorGajiNegara) ? g.KK_LN.faktorGajiNegara(S) : 1));
+    if (UANG && UANG.tambahDompet) UANG.tambahDompet(S, uangMakan, 'Uang makan kerja ' + kj.kantorNama);
+    else S.uang.dompet = (S.uang.dompet || 0) + uangMakan;
+    var fmtUmK = (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, uangMakan) : rp(uangMakan);
+    return { ok: true, teks: '🏢 Shift kerja di ' + kj.kantorNama + ' selesai (hadir bulan ini: ' + S.karier.hadirBulan + ' hr) + uang makan ' + fmtUmK + '! Kamu juga bisa ambil tugas khusus/lembur di Meja Kerja.' };
   }
   function masukKerjaHariIni(S) {
     siapkan(S);
@@ -728,16 +734,22 @@
     var efRmh = (g.KK_DIRI && g.KK_DIRI.efekRumah) ? g.KK_DIRI.efekRumah(S) : { bonusKerja: 0 };
     var efWf = (g.KK_DIRI && g.KK_DIRI.efekWifi) ? g.KK_DIRI.efekWifi(S) : { aktif: false, bonusFreelance: 0 };
     var multTotal = (id === 'jasa_konten' ? (efHp.kontenBonus || 0) : 0) + (efKmp.bonusFreelance || 0) + (efRmh.bonusKerja || 0) + (efWf.aktif ? (efWf.bonusFreelance || 0) : 0);
-    /* P86 (Fix #1): Penghasilan sampingan lebih realistis & fluktuatif sesuai rezeki pasar */
+    /* P86/P607: Penghasilan sampingan fluktuatif + ikut tingkat upah negara & tahun berjalan */
     var fluktuasi = 0.78 + Math.random() * 0.34;
-    var upahDasar = Math.round(ks.upah * fluktuasi / 5000) * 5000;
+    var fNegS = (g.KK_LN && g.KK_LN.faktorGajiNegara) ? g.KK_LN.faktorGajiNegara(S) : 1;
+    var upahDasar = Math.round(ks.upah * fNegS * fluktuasi / 5000) * 5000;
     var bonusAset = multTotal > 0 ? Math.round(upahDasar * multTotal / 5000) * 5000 : 0;
     var upah = Math.max(15000, upahDasar + bonusAset);
-    S.uang.dompet = (S.uang.dompet || 0) + upah;
-    S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + upah;
+    if (UANG && UANG.tambahDompet) UANG.tambahDompet(S, upah, 'Kerja sampingan: ' + ks.nama);
+    else {
+      S.uang.dompet = (S.uang.dompet || 0) + upah;
+      S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + upah;
+    }
     S.diri.stamina = batas(S.diri.stamina + ks.stamina);
     ubahStres(S, ks.stres);
-    return { ok: true, menit: ks.menit, teks: '⚡ Selesai ' + ks.nama + ' (' + ks.menit + ' mnt) · cair ' + rp(upah) + (efWf.aktif ? ' (WiFi ' + efWf.mbps + ' Mbps lancar!)' : '') + (bonusAset > 0 ? ' (bonus perangkat +' + rp(bonusAset) + ')' : '') + ' ke Dompet!' };
+    var fmtUpahS = (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, upah) : rp(upah);
+    var fmtBnsS = (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, bonusAset) : rp(bonusAset);
+    return { ok: true, menit: ks.menit, teks: '⚡ Selesai ' + ks.nama + ' (' + ks.menit + ' mnt) · cair ' + fmtUpahS + (efWf.aktif ? ' (WiFi ' + efWf.mbps + ' Mbps lancar!)' : '') + (bonusAset > 0 ? ' (bonus perangkat +' + fmtBnsS + ')' : '') + ' ke Dompet!' };
   }
 
   /* ---------- Bisnis Tambahan Nyata ---------- */
@@ -1196,11 +1208,15 @@
         if (kj) {
           var rasio = Math.min(1, Math.max(0.25, (S.karier.hadirBulan || 1) / 20));
           var gaji = Math.round(gajiEfektif(S, kj) * rasio / 10000) * 10000;
-          S.bank.saldo += gaji;
-          S.bank.mutasi.unshift({ n: nBaru, ket: 'Gaji bulanan: ' + kj.nama, jml: gaji });
-          S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + gaji;
+          if (UANG && UANG.tambahBank) UANG.tambahBank(S, gaji, 'Gaji bulanan: ' + kj.nama);
+          else {
+            S.bank.saldo += gaji;
+            S.bank.mutasi.unshift({ n: nBaru, ket: 'Gaji bulanan: ' + kj.nama, jml: gaji });
+            S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + gaji;
+          }
           S.karier.hadirBulan = 0;
-          kabar.push('💼 Gaji ' + kj.nama + ' ' + rp(gaji) + ' masuk rekening!');
+          var fmtGj = (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, gaji) : rp(gaji);
+          kabar.push('💼 Gaji ' + kj.nama + ' ' + fmtGj + ' masuk rekening!');
         }
       }
       /* Bunga deposito & dividen saham/RD bulanan */
@@ -1223,9 +1239,13 @@
       if (kjThr) {
         S.karier.thrTahun = tB.y;
         var nomThr = (g.KK_KARIER && g.KK_KARIER.gajiPokokLevel) ? g.KK_KARIER.gajiPokokLevel(S, kjThr) : gajiEfektif(S, kjThr);
-        S.bank.saldo += nomThr;
-        S.bank.mutasi.unshift({ n: nBaru, ket: 'THR Lebaran ' + tB.y + ' (' + kjThr.nama + ')', jml: nomThr });
-        kabar.push('🎁 THR Lebaran 1× gaji (' + rp(nomThr) + ') dari kantor cair ke rekening!');
+        if (UANG && UANG.tambahBank) UANG.tambahBank(S, nomThr, 'THR Lebaran ' + tB.y + ' (' + kjThr.nama + ')');
+        else {
+          S.bank.saldo += nomThr;
+          S.bank.mutasi.unshift({ n: nBaru, ket: 'THR Lebaran ' + tB.y + ' (' + kjThr.nama + ')', jml: nomThr });
+        }
+        var fmtThr = (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, nomThr) : rp(nomThr);
+        kabar.push('🎁 THR Lebaran 1× gaji (' + fmtThr + ') dari kantor cair ke rekening!');
       }
     }
     if (g.KK_EKO && g.KK_EKO.gantiHari) {

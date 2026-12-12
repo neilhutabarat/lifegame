@@ -171,12 +171,21 @@
     return hasil;
   }
   function umkKota(S) {
+    if (g.KK_LN && g.KK_LN.negaraAktif && g.KK_LN.umrNegara && g.KK_LN.negaraAktif(S) !== 'id') {
+      return g.KK_LN.umrNegara(S).rp;
+    }
     if (g.KK_DIRI && g.KK_DIRI.kota) {
       var kD = g.KK_DIRI.kota(S);
       if (kD && kD.umk) return kD.umk;
     }
     var k = N.kota.filter(function (x) { return x.id === S.kota; })[0];
     return (k && k.umk) || 3500000;
+  }
+  /* P607: Upah supir pengganti NPC ikut negara aktif & tahun berjalan */
+  function upahSupirGantiEfektif(S, baseUpah) {
+    var fh = (g.KK_SEJARAH && g.KK_SEJARAH.fh && S) ? g.KK_SEJARAH.fh(S) : 1;
+    var fNeg = (g.KK_LN && g.KK_LN.faktorGajiNegara && S) ? g.KK_LN.faktorGajiNegara(S) : 1;
+    return Math.max(50000, Math.round((baseUpah || 180000) * fh * fNeg / 5000) * 5000);
   }
   /* hitung persenan kepuasan supir travel (0-100%) berdasarkan gaji pokok, uang makan, insentif, periode, & BPJS */
   function kepuasanSupir(S, sp) {
@@ -207,12 +216,16 @@
     if (adaCadangan && mIdx === aktIdx) mIdx = cariMobilBebasSupir(S, null);
     var p = T.pelamar[idx];
     var per = (cfg && cfg.periode) || 'bulan';
+    var fGajiSp = (g.KK_LN && g.KK_LN.faktorGajiNegara) ? g.KK_LN.faktorGajiNegara(S) : 1;
+    var defGpSp = Math.round((per === 'jalan' ? 150000 : per === 'minggu' ? 900000 : 3500000) * fGajiSp / 5000) * 5000;
+    var defUmSp = Math.round(40000 * fGajiSp / 1000) * 1000;
+    var defInsSp = Math.round(25000 * fGajiSp / 1000) * 1000;
     var sp = {
       id: p.id, nama: p.nama, sim: p.sim, pengalaman: p.pengalaman, rating: p.rating,
       periode: per,
-      gajiPokok: Math.max(0, Math.round(+(cfg && cfg.gajiPokok != null ? cfg.gajiPokok : (per === 'jalan' ? 150000 : per === 'minggu' ? 900000 : 3500000)))),
-      uangMakan: Math.max(0, Math.round(+(cfg && cfg.uangMakan != null ? cfg.uangMakan : 40000))),
-      insentif: Math.max(0, Math.round(+(cfg && cfg.insentif != null ? cfg.insentif : 25000))),
+      gajiPokok: Math.max(0, Math.round(+(cfg && cfg.gajiPokok != null ? cfg.gajiPokok : defGpSp))),
+      uangMakan: Math.max(0, Math.round(+(cfg && cfg.uangMakan != null ? cfg.uangMakan : defUmSp))),
+      insentif: Math.max(0, Math.round(+(cfg && cfg.insentif != null ? cfg.insentif : defInsSp))),
       bpjs: !!(cfg && cfg.bpjs),
       mobilIdx: mIdx >= 0 ? mIdx : null,
       ruteId: (cfg && cfg.ruteId) || 'otomatis',
@@ -292,7 +305,7 @@
       if (!k) return;
       var j = R.jalur(asal, id);
       if (!j) return;
-      out.push({ id: id, nama: k.nama, prov: k.prov || k.pulau, pulau: k.pulau, samaPulau: !!(kAsal && k.pulau === kAsal.pulau), km: j.km, tarif: R.tarifStandar(j) });
+      out.push({ id: id, nama: k.nama, prov: k.prov || k.pulau, pulau: k.pulau, samaPulau: !!(kAsal && k.pulau === kAsal.pulau), km: j.km, tarif: R.tarifStandar(j, null, S) });
     });
     out.sort(function (a, b) {
       if (a.samaPulau !== b.samaPulau) return a.samaPulau ? -1 : 1;
@@ -350,7 +363,7 @@
           if (tripHari > 0) {
             var krs = kursi(S, m) || Math.max(2, (m.bentuk === 'mpv' ? 6 : m.bentuk === 'suv' ? 5 : 4));
             var pnp = Math.max(1, Math.round(krs * (0.55 + Math.random() * 0.45)));
-            var tf = Math.round(R.tarifStandar(j, m) * (T.mult || 1) / 1000) * 1000;
+            var tf = Math.round(R.tarifStandar(j, m, S) * (T.mult || 1) / 1000) * 1000;
             var kotor = pnp * tf * tripHari;
             var bbmRp = Math.round((j.km / Math.max(1, m.kml || 12)) * (M().hargaBbm(S, m.bbm || 'pertalite') || 10000) * tripHari);
             var tolRp = (j.tol || 0) * tripHari;
@@ -473,7 +486,7 @@
   function daftarCalonSupirGanti(S) {
     var out = [];
     SUPIR_PENGGANTI_NPC.forEach(function (n) {
-      out.push({ kode: 'npc:' + n.id, tipe: 'npc', id: n.id, nama: n.nama, upah: n.upah, ket: n.ket });
+      out.push({ kode: 'npc:' + n.id, tipe: 'npc', id: n.id, nama: n.nama, upah: upahSupirGantiEfektif(S, n.upah), ket: n.ket });
     });
     daftarKeluargaIkut(S).forEach(function (k) {
       if (!k.bisaNyetir) return;
@@ -523,8 +536,9 @@
       if (T.supirGanti.tipe === 'npc') {
         var npc = SUPIR_PENGGANTI_NPC.filter(function (x) { return x.id === T.supirGanti.id; })[0];
         if (npc) {
-          sgValid = { tipe: 'npc', id: npc.id, nama: npc.nama, upah: npc.upah };
-          daftar.push({ tipe: 'supir_npc', id: npc.id, nama: npc.nama, upah: npc.upah });
+          var upahNpc = upahSupirGantiEfektif(S, npc.upah);
+          sgValid = { tipe: 'npc', id: npc.id, nama: npc.nama, upah: upahNpc };
+          daftar.push({ tipe: 'supir_npc', id: npc.id, nama: npc.nama, upah: upahNpc });
         }
       } else if (T.supirGanti.tipe === 'kel') {
         var ks = mapKel[T.supirGanti.id];
@@ -596,9 +610,10 @@
       T.supirGanti = null;
       var paTanpa = pendampingAktif(S);
       if (paTanpa.jumlah >= dasar) { T.supirGanti = lama; return 'Kursi mobil sudah penuh (' + dasar + ' kursi penumpang). Kurangi pendamping dulu.'; }
-      T.supirGanti = { tipe: 'npc', id: npc.id, nama: npc.nama, upah: npc.upah };
+      var upahNpcP = upahSupirGantiEfektif(S, npc.upah);
+      T.supirGanti = { tipe: 'npc', id: npc.id, nama: npc.nama, upah: upahNpcP };
       sinkronAntriKursi(S);
-      return { ok: true, teks: '🛞 ' + npc.nama + ' dipilih sebagai supir pengganti (upah ' + fmtUang(S, npc.upah) + ', slot PNP sisa ' + kursi(S) + '/' + dasar + ').' };
+      return { ok: true, teks: '🛞 ' + npc.nama + ' dipilih sebagai supir pengganti (upah ' + fmtUang(S, upahNpcP) + ', slot PNP sisa ' + kursi(S) + '/' + dasar + ').' };
     }
     if (tipe === 'kel') {
       var klRaw = (S.keluarga || []).filter(function (k) { return k && k.id === id; })[0];
@@ -984,16 +999,16 @@
     }
     return danaKas(S) + Math.max(0, (S.uang && S.uang.dompet) || 0);
   }
-  function bayar(S, jml, ket) {
+  function bayar(S, jml, ket, opsi) {
     var LN = g.KK_LN;
     if (LN && LN.infoMataUang) {
       var im = LN.infoMataUang(S);
       if (im && im.asing && g.KK_UANG && g.KK_UANG.bayarPilihan) {
-        return g.KK_UANG.bayarPilihan(S, jml, ket, S._metodeBayar || 'dompet') === true ? Math.round(jml) : 0;
+        return g.KK_UANG.bayarPilihan(S, jml, ket, S._metodeBayar || 'dompet', opsi) === true ? Math.round(jml) : 0;
       }
     }
     if (S._metodeBayar && g.KK_UANG && g.KK_UANG.bayarPilihan) {
-      return g.KK_UANG.bayarPilihan(S, jml, ket, S._metodeBayar) === true ? Math.round(jml) : 0;
+      return g.KK_UANG.bayarPilihan(S, jml, ket, S._metodeBayar, opsi) === true ? Math.round(jml) : 0;
     }
     return bayarKasTravel(S, jml, ket, S.hari, true);
   }
@@ -1199,7 +1214,7 @@
     /* P134: berangkat dari posisi karakter sekarang (mis. Kendawangan), bukan dari pusat kabupaten */
     j = tambahSegmenAwal(S, j, asal);
     if (!j.ruas.length) return null;
-    var m = S.mobil, gi = gigiObj(T.gigi, S), std = R.tarifStandar(j, m), pnp = Math.max(1, T.antri.length);
+    var m = S.mobil, gi = gigiObj(T.gigi, S), std = R.tarifStandar(j, m, S), pnp = Math.max(1, T.antri.length);
     var laut = 0, jamLaut = 0, kondisiTerburuk = 'mulus', bobotKond = { tol: 0, mulus: 1, bergelombang: 2, rusak: 3, tanah: 4 };
     var jamDarat = 0, liter = 0;
     var kmlM = Math.max(1, (m && m.kml) || 12);
@@ -1388,7 +1403,7 @@
     sinkronAntriKursi(S);
     var pnp = T.antri.length;
     if (upahSg > 0) {
-      bayar(S, upahSg, 'Upah Supir Pengganti ' + sgBrk.nama);
+      bayar(S, upahSg, 'Upah Supir Pengganti ' + sgBrk.nama, { tanpaIndeks: true });
       kabarAuto.push('🛞 ' + sgBrk.nama + ' ikut sebagai supir pengganti (upah ' + fmtUang(S, upahSg) + ').');
     }
     S.hiburan = null;

@@ -516,6 +516,280 @@
     var neg = negOpt || negaraAktif(S) || 'id';
     return INDEKS_HARGA[neg] != null ? INDEKS_HARGA[neg] : 2.0;
   }
+
+  /* P607 (Tahap 6): Data UMR/Upah Minimum nyata per negara & tahun berjalan (2020–2026+, dalam mata uang lokal masing-masing negara).
+     Sumber referensi historis (2020–2026): Eurostat, MHLW Jepang, MoEL Korea, MOM Singapura, KSM Malaysia, MOL Thailand, DOLE Filipina,
+     MOLISA Vietnam, Kemenaker RI, Supreme Labor Council Iran, Turkiye CSGB, UK LPC, dll. Nilai 2027+ tumbuh wajar ~3,5%/tahun. */
+  var UMR_LOKAL_SERI = {
+    /* Asia Tenggara */
+    sg: [1400, 1400, 1400, 1600, 1600, 1800, 1900],
+    my: [1200, 1200, 1500, 1500, 1500, 1700, 1750],
+    bn: [550, 550, 580, 600, 650, 700, 720],
+    tl: [115, 115, 115, 115, 125, 135, 140],
+    th: [8600, 8600, 9180, 9180, 9440, 10400, 10600],
+    vn: [4420000, 4420000, 4680000, 4680000, 4960000, 4960000, 5200000],
+    ph: [13960, 13960, 14820, 15860, 16770, 18070, 18500],
+    kh: [775000, 785000, 800000, 820000, 835000, 850000, 865000],
+    la: [1100000, 1100000, 1200000, 1600000, 2500000, 2600000, 2750000],
+    mm: [125000, 125000, 135000, 151000, 177000, 195000, 205000],
+    /* Asia Timur */
+    jp: [162000, 166000, 173000, 182000, 192000, 204000, 212000],
+    kr: [1795310, 1822480, 1914440, 2010580, 2060740, 2096270, 2150000],
+    cn: [2480, 2590, 2590, 2690, 2690, 2740, 2820],
+    tw: [23800, 24000, 25250, 26400, 27470, 28590, 29500],
+    hk: [7800, 7800, 7800, 8320, 8320, 8760, 9000],
+    mo: [6656, 6656, 6656, 6656, 7072, 7200, 7400],
+    mn: [420000, 420000, 420000, 550000, 660000, 792000, 840000],
+    kp: [120000, 120000, 125000, 130000, 135000, 140000, 145000],
+    /* Asia Selatan */
+    'in': [14800, 15500, 16500, 17200, 17800, 18500, 19200],
+    bd: [8000, 8200, 8500, 12500, 12500, 13600, 14500],
+    pk: [17500, 20000, 25000, 32000, 37000, 37000, 40000],
+    lk: [12500, 12500, 16000, 17500, 21000, 27000, 29000],
+    np: [13450, 15000, 15000, 17300, 17300, 18500, 19500],
+    bt: [5000, 5200, 5500, 6000, 6500, 7000, 7500],
+    mv: [4500, 4500, 4500, 4500, 4500, 5000, 5200],
+    af: [5500, 5500, 6000, 6500, 7000, 7200, 7500],
+    /* Asia Tengah & Kaukasus */
+    kz: [42500, 42500, 60000, 70000, 85000, 90000, 100000],
+    uz: [679000, 822000, 920000, 1050000, 1155000, 1270000, 1380000],
+    kg: [18540, 19300, 20500, 22000, 24000, 26000, 27500],
+    tj: [400, 400, 600, 600, 800, 900, 1000],
+    tm: [870, 957, 1050, 1160, 1280, 1410, 1520],
+    az: [250, 250, 300, 345, 345, 400, 420],
+    ge: [650, 700, 780, 860, 940, 1020, 1080],
+    am: [68000, 68000, 68000, 75000, 75000, 80000, 85000],
+    /* Timur Tengah */
+    ir: [19100000, 26550000, 41790000, 53080000, 71660000, 103900000, 125000000],
+    iq: [350000, 350000, 350000, 350000, 400000, 425000, 450000],
+    kw: [220, 225, 235, 245, 255, 265, 275],
+    jo: [220, 260, 260, 260, 260, 290, 300],
+    sa: [3000, 4000, 4000, 4000, 4000, 4200, 4400],
+    ae: [3500, 3600, 3800, 4000, 4200, 4500, 4700],
+    qa: [1800, 2000, 2200, 2400, 2500, 2650, 2800],
+    bh: [300, 300, 300, 320, 330, 350, 360],
+    om: [325, 325, 325, 325, 340, 350, 360],
+    ye: [40000, 45000, 55000, 65000, 75000, 82000, 88000],
+    sy: [50000, 71500, 92970, 185940, 278910, 340000, 380000],
+    lb: [675000, 1200000, 2600000, 9000000, 18000000, 22000000, 25000000],
+    ps: [1450, 1450, 1880, 1880, 1880, 1950, 2050],
+    /* Teritori Samudra Hindia (AUD) */
+    cx: [3265, 3348, 3521, 3826, 3969, 4120, 4260],
+    cc: [3265, 3348, 3521, 3826, 3969, 4120, 4260],
+    /* Eropa Barat, Tengah, Utara, Selatan & Timur */
+    tr: [2324, 2825, 5500, 11402, 17002, 22104, 26000],
+    cy: [870, 870, 885, 940, 1000, 1040, 1080],
+    gr: [758, 758, 832, 910, 968, 1027, 1070],
+    bg: [610, 650, 710, 780, 933, 1077, 1150],
+    ro: [2230, 2300, 2550, 3000, 3700, 4050, 4300],
+    rs: [40030, 43100, 47150, 54000, 64000, 72500, 78000],
+    mk: [21776, 22146, 26422, 29739, 33350, 36000, 38500],
+    al: [26000, 30000, 32000, 40000, 40000, 45000, 48000],
+    me: [331, 331, 533, 533, 670, 720, 760],
+    ba: [520, 540, 650, 700, 900, 1000, 1060],
+    hr: [546, 563, 624, 700, 840, 970, 1030],
+    si: [941, 1024, 1074, 1203, 1254, 1278, 1330],
+    hu: [161000, 167400, 200000, 232000, 266800, 290800, 315000],
+    at: [1500, 1550, 1650, 1800, 1950, 2050, 2120],
+    cz: [14600, 15200, 16200, 17300, 18900, 20800, 22000],
+    sk: [580, 623, 646, 700, 750, 816, 860],
+    pl: [2600, 2800, 3010, 3600, 4300, 4666, 4850],
+    de: [1584, 1614, 1880, 2080, 2151, 2222, 2340],
+    ch: [3850, 3900, 3980, 4080, 4180, 4260, 4350],
+    li: [3900, 3950, 4020, 4120, 4220, 4300, 4400],
+    it: [1350, 1380, 1420, 1480, 1550, 1600, 1650],
+    va: [1400, 1430, 1470, 1520, 1580, 1630, 1680],
+    sm: [1450, 1480, 1520, 1580, 1640, 1700, 1750],
+    mt: [777, 785, 792, 835, 925, 961, 1000],
+    nl: [1654, 1685, 1756, 1995, 2134, 2193, 2260],
+    be: [1594, 1626, 1842, 1955, 2070, 2112, 2170],
+    lu: [2142, 2202, 2313, 2508, 2571, 2638, 2720],
+    fr: [1539, 1555, 1646, 1747, 1767, 1802, 1850],
+    mc: [1695, 1715, 1810, 1920, 1980, 2040, 2100],
+    ad: [1083, 1121, 1157, 1286, 1376, 1447, 1500],
+    es: [1108, 1126, 1167, 1260, 1323, 1381, 1430],
+    pt: [741, 776, 823, 887, 957, 1015, 1065],
+    gb: [1508, 1541, 1643, 1802, 1979, 2112, 2197],
+    ie: [1707, 1724, 1775, 1910, 2146, 2282, 2360],
+    dk: [18500, 18900, 19600, 20400, 21200, 21900, 22600],
+    se: [22000, 22500, 23200, 24100, 25000, 25800, 26600],
+    no: [30500, 31400, 32800, 34500, 36200, 37600, 38900],
+    fi: [1850, 1890, 1960, 2040, 2120, 2190, 2260],
+    is: [335000, 351000, 368000, 405000, 438000, 456000, 475000],
+    lt: [607, 642, 730, 840, 924, 1038, 1100],
+    lv: [430, 500, 500, 620, 700, 740, 780],
+    ee: [584, 584, 654, 725, 820, 886, 940],
+    ua: [4723, 6000, 6500, 6700, 8000, 8000, 8600],
+    md: [2775, 2935, 3500, 4000, 5000, 5500, 6000],
+    by: [375, 400, 457, 554, 626, 726, 780],
+    ru: [20195, 20589, 23508, 24801, 29389, 32916, 36000],
+    /* Cadangan negara global */
+    us: [1730, 1850, 2080, 2200, 2320, 2420, 2520],
+    ca: [2420, 2500, 2600, 2750, 2900, 3000, 3100],
+    au: [3265, 3348, 3521, 3826, 3969, 4120, 4260]
+  };
+  var UMR_ID_REF_2026 = 3800000; /* rata-rata nasional UMK Indonesia basis 2026 (dikalikan fu(S) untuk tahun berjalan) */
+  var INFLASI_GLOB_2026 = [0.85, 0.87, 0.91, 0.95, 0.97, 0.99, 1.00]; /* faktor harga historis relatif 2026 */
+  /* Tarif Travel Antarkota (shuttle/MPV per kursi) nyata basis 2026 dalam mata uang lokal: [perKm, tetap, minimal, tambahLaut] */
+  var TARIF_TRAVEL_LOKAL = {
+    sg: [0.55, 6.0, 12.0, 22.0],
+    my: [0.18, 8.0, 15.0, 25.0],
+    bn: [0.18, 4.0, 8.0, 15.0],
+    tl: [0.16, 2.5, 5.0, 12.0],
+    th: [1.60, 75, 140, 280],
+    vn: [1800, 40000, 80000, 150000],
+    ph: [4.20, 80, 160, 350],
+    kh: [320, 8000, 16000, 30000],
+    la: [1600, 35000, 70000, 120000],
+    mm: [90, 3000, 6000, 12000],
+    jp: [20, 700, 1200, 2800],
+    kr: [110, 4500, 8500, 18000],
+    cn: [0.42, 15, 30, 65],
+    tw: [2.60, 75, 150, 350],
+    hk: [1.05, 22, 42, 95],
+    mo: [1.00, 20, 38, 85],
+    'in': [3.20, 80, 160, 320],
+    bd: [4.20, 90, 180, 350],
+    pk: [10.0, 220, 450, 900],
+    ir: [3200, 150000, 300000, 600000],
+    sa: [0.22, 15, 30, 60],
+    ae: [0.32, 15, 30, 65],
+    qa: [0.28, 12, 25, 55],
+    tr: [2.20, 65, 130, 260],
+    de: [0.16, 7.5, 12.0, 22.0],
+    fr: [0.16, 7.5, 12.0, 22.0],
+    nl: [0.17, 7.5, 12.0, 22.0],
+    be: [0.16, 7.0, 11.5, 20.0],
+    at: [0.16, 7.0, 12.0, 20.0],
+    it: [0.14, 6.0, 10.5, 20.0],
+    es: [0.13, 5.5, 9.5, 18.0],
+    pt: [0.11, 4.5, 8.0, 16.0],
+    gb: [0.16, 6.5, 11.0, 22.0],
+    ie: [0.16, 6.5, 11.0, 22.0],
+    ch: [0.25, 11.0, 18.0, 32.0],
+    no: [2.40, 95, 160, 320],
+    se: [1.90, 75, 130, 260],
+    dk: [1.50, 60, 105, 210],
+    pl: [0.48, 18, 35, 70],
+    cz: [3.20, 110, 200, 400],
+    ru: [4.80, 160, 320, 650]
+  };
+
+  function tahunGame(S) {
+    if (S && S.hari != null && g.KK_KAL && g.KK_KAL.tgl) return g.KK_KAL.tgl(S.hari).y;
+    return 2020;
+  }
+  function seriNilaiTahun(seri, thn, tumbuhPost2026) {
+    if (!seri || !seri.length) return 0;
+    var idx = thn - 2020;
+    if (idx <= 0) return seri[0];
+    if (idx < seri.length) return seri[idx];
+    var akhir = seri[seri.length - 1];
+    return akhir * Math.pow(1 + (tumbuhPost2026 || 0.035), idx - (seri.length - 1));
+  }
+  function umrIndoRef(S) {
+    var fu = (g.KK_SEJARAH && g.KK_SEJARAH.fu && S && S.hari != null) ? g.KK_SEJARAH.fu(S) : 1;
+    return Math.max(2500000, Math.round(UMR_ID_REF_2026 * fu));
+  }
+  function faktorTahunHargaNegara(S, negOpt) {
+    var neg = negOpt || negaraAktif(S) || 'id';
+    if (neg === 'id') return (g.KK_SEJARAH && g.KK_SEJARAH.fh && S) ? g.KK_SEJARAH.fh(S) : 1;
+    var thn = tahunGame(S);
+    var seri = UMR_LOKAL_SERI[neg];
+    var fGlob = seriNilaiTahun(INFLASI_GLOB_2026, thn, 0.03);
+    if (!seri) return fGlob;
+    var rUpah = seriNilaiTahun(seri, thn, 0.035) / Math.max(1, seri[seri.length - 1]);
+    /* Negara inflasi tinggi (Turki, Iran, Lebanon, Suriah, Laos, Pakistan, Myanmar, Sri Lanka) ikuti laju nominal lokalnya */
+    var inflasiTinggi = /^(ir|tr|lb|sy|la|pk|mm|lk|ua|ye|hu)$/.test(neg);
+    return inflasiTinggi ? rUpah : (fGlob * 0.55 + rUpah * 0.45);
+  }
+  function umrNegara(S, negOpt) {
+    var neg = negOpt || negaraAktif(S) || 'id';
+    var thn = tahunGame(S);
+    if (neg === 'id') {
+      var kId = (S && g.KK_DIRI && g.KK_DIRI.kota) ? g.KK_DIRI.kota(S) : null;
+      var rpId = (kId && kId.umk) ? Math.round(kId.umk) : umrIndoRef(S);
+      return { neg: 'id', tahun: thn, mata: 'IDR', simbol: 'Rp', lokal: rpId, rp: rpId, format: 'Rp' + rpId.toLocaleString('id-ID'), faktorVsIndo: 1 };
+    }
+    var im = infoMataUang(S, neg);
+    var seri = UMR_LOKAL_SERI[neg];
+    var lokal;
+    if (seri) {
+      lokal = seriNilaiTahun(seri, thn, 0.035);
+      lokal = im.des >= 2 ? Math.round(lokal) : Math.round(lokal / 100) * 100;
+      if (lokal < 1) lokal = Math.max(1, Math.round(seri[0]));
+    } else {
+      var rpEst = Math.round(umrIndoRef(S) * indeksHargaNegara(S, neg));
+      lokal = dariRupiah(S, rpEst, im);
+    }
+    var rpVal = Math.max(500000, Math.round(lokal * Math.max(0.05, im.kurs || 1) / 1000) * 1000);
+    return {
+      neg: neg, tahun: thn, mata: im.mata, simbol: im.simbol,
+      lokal: lokal, rp: rpVal,
+      format: formatNominalLokal(lokal, im),
+      faktorVsIndo: Math.max(0.25, rpVal / Math.max(1, umrIndoRef(S)))
+    };
+  }
+  function faktorGajiNegara(S, negOpt) {
+    var neg = negOpt || negaraAktif(S) || 'id';
+    if (neg === 'id') return 1;
+    return umrNegara(S, neg).faktorVsIndo;
+  }
+  function tarifTravelNegara(S, j, mobil, negOpt) {
+    if (!j) return 50000;
+    var negA = negOpt || (j.simpul && j.simpul.length ? negaraKab(j.simpul[0]) : negaraAktif(S)) || 'id';
+    var negB = (!negOpt && j.simpul && j.simpul.length > 1) ? negaraKab(j.simpul[j.simpul.length - 1]) : negA;
+    function hitungSatu(neg) {
+      if (!neg || neg === 'id') {
+        var fhId = (g.KK_SEJARAH && g.KK_SEJARAH.fh && S) ? g.KK_SEJARAH.fh(S) : 1;
+        var baseId = (Math.max(50000, j.km * 520 + 25000) + (j.laut ? 40000 : 0)) * fhId;
+        return Math.round(baseId / 5000) * 5000;
+      }
+      var im = infoMataUang(S, neg);
+      var fTh = faktorTahunHargaNegara(S, neg);
+      var spec = TARIF_TRAVEL_LOKAL[neg];
+      var perKmL, tetapL, minL, lautL;
+      if (spec) {
+        perKmL = spec[0] * fTh; tetapL = spec[1] * fTh; minL = spec[2] * fTh; lautL = spec[3] * fTh;
+      } else {
+        var nMeta = NEGARA[neg];
+        if (nMeta && nMeta.tarifKm > 0) {
+          perKmL = nMeta.tarifKm * 0.68 * fTh;
+          tetapL = Math.max(nMeta.tarifMin || 1, nMeta.tarifKm * 28) * fTh;
+          minL = tetapL * 1.65;
+          lautL = tetapL * 3.0;
+        } else {
+          var fhFb = (g.KK_SEJARAH && g.KK_SEJARAH.fh && S) ? g.KK_SEJARAH.fh(S) : 1;
+          return Math.round((Math.max(50000, j.km * 520 + 25000) + (j.laut ? 40000 : 0)) * fhFb * indeksHargaNegara(S, neg) / 5000) * 5000;
+        }
+      }
+      var lokTotal = Math.max(minL, j.km * perKmL + tetapL) + (j.laut ? lautL : 0);
+      return Math.max(10000, Math.round(lokTotal * Math.max(0.05, im.kurs || 1) / 1000) * 1000);
+    }
+    var rpDasar = negA === negB ? hitungSatu(negA) : Math.round((hitungSatu(negA) + hitungSatu(negB)) / 2 / 1000) * 1000;
+    if (!mobil) return rpDasar;
+    var peng = (g.KK_RUTE && g.KK_RUTE.pengaliKelasMobil) ? g.KK_RUTE.pengaliKelasMobil(mobil) : 1;
+    return Math.max(5000, Math.round(rpDasar * peng / 1000) * 1000);
+  }
+  function faktorTarifTransport(S, negOpt) {
+    var neg = negOpt || negaraAktif(S) || 'id';
+    if (neg === 'id') return 1;
+    var jContoh = { km: 100, laut: false, simpul: [] };
+    var rpNeg = tarifTravelNegara(S, jContoh, null, neg);
+    var rpId = tarifTravelNegara(S, jContoh, null, 'id');
+    return Math.max(0.35, Math.min(18, rpNeg / Math.max(1, rpId)));
+  }
+  function tarifOjolNegara(S, negOpt) {
+    var neg = negOpt || negaraAktif(S) || 'id';
+    if (neg === 'id') return null;
+    var fTr = faktorTarifTransport(S, neg);
+    var fhId = (g.KK_SEJARAH && g.KK_SEJARAH.fh && S) ? g.KK_SEJARAH.fh(S) : 1;
+    return {
+      minimal: Math.max(5000, Math.round(10500 * fhId * fTr / 500) * 500),
+      kmMinimal: 3,
+      perKm: Math.max(1000, Math.round(2600 * fhId * fTr / 100) * 100)
+    };
+  }
   function formatDariRp(S, rpJml, opsi) {
     opsi = opsi || {};
     if (opsi.rp) return 'Rp' + Math.round(+rpJml || 0).toLocaleString('id-ID');
@@ -1121,6 +1395,10 @@
     estimasiTukarBankKeLn: estimasiTukarBankKeLn, transferBankIndoKeBankLn: transferBankIndoKeBankLn, tukarRupiahKeBankLn: tukarRupiahKeBankLn, tukarBankLnKeRupiah: tukarBankLnKeRupiah, pindahBankLnDompet: pindahBankLnDompet, saldoTabunganBankLn: saldoTabunganBankLn, tabunganBankLn: tabunganBankLn,
     estimasiBayarLintasMata: estimasiBayarLintasMata, bayarLangsungLintasBank: bayarLangsungLintasBank, setorDompetLokalKeBankLain: setorDompetLokalKeBankLain, daftarBankSumberBayar: daftarBankSumberBayar,
     zonaWaktu: zonaWaktu, labelZonaWaktu: labelZonaWaktu, indeksHargaNegara: indeksHargaNegara,
+    UMR_LOKAL_SERI: UMR_LOKAL_SERI, TARIF_TRAVEL_LOKAL: TARIF_TRAVEL_LOKAL, tahunGame: tahunGame,
+    umrIndoRef: umrIndoRef, faktorTahunHargaNegara: faktorTahunHargaNegara, umrNegara: umrNegara,
+    faktorGajiNegara: faktorGajiNegara, tarifTravelNegara: tarifTravelNegara,
+    faktorTarifTransport: faktorTarifTransport, tarifOjolNegara: tarifOjolNegara,
     daftarPos: daftarPos, posUntukKab: posUntukKab, lintas: lintas, bayarBus: bayarBus, gantiHari: gantiHari, deportasi: deportasi,
     larangOjol: larangOjol, rumahJauh: rumahJauh
   };

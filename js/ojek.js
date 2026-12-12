@@ -277,6 +277,10 @@
   }
   function hariTgl(y, m, d) { return Date.UTC(y, m - 1, d) / 86400000; }
   function tabelTarif(S, zona) {
+    if (g.KK_LN && g.KK_LN.tarifOjolNegara && g.KK_LN.negaraAktif && g.KK_LN.negaraAktif(S) !== 'id') {
+      var tLn = g.KK_LN.tarifOjolNegara(S);
+      if (tLn) return tLn;
+    }
     var h = S.hari;
     if (h < hariTgl(2022, 8, 4)) {
       var Z = { 1: { minimal: 8500, kmMinimal: 4, perKm: 2075 }, 2: { minimal: h < hariTgl(2020, 3, 16) ? 9000 : 9750, kmMinimal: 4, perKm: h < hariTgl(2020, 3, 16) ? 2250 : 2450 }, 3: { minimal: 8500, kmMinimal: 4, perKm: 2350 } };
@@ -487,9 +491,12 @@
     var dx = Math.round(km * Math.cos(arah) * 100) / 100, dy = Math.round(km * Math.sin(arah) * 100) / 100;
     var isHujanO = !!(g.KK_DUNIA && g.KK_DUNIA.hujanSekarang && g.KK_DUNIA.hujanSekarang(S));
     var tuslah = (statusMudik(S.hari) ? 1.25 : 1) * (isHujanO ? 1.15 : 1);
-    var tarifKm = (4200 + 2600 * Math.min(1.5, kg / 800)) * brg.tarif;
+    var fhPk = (g.KK_SEJARAH && g.KK_SEJARAH.fh && S) ? g.KK_SEJARAH.fh(S) : 1;
+    var fTrPk = (g.KK_LN && g.KK_LN.faktorTarifTransport && S) ? g.KK_LN.faktorTarifTransport(S) : 1;
+    var fPkTot = fhPk * fTrPk;
+    var tarifKm = (4200 + 2600 * Math.min(1.5, kg / 800)) * brg.tarif * fPkTot;
     var muatBonus = 1 + Math.max(0, (((S.mobil && S.mobil.muat) || 400) - 400) / 900);
-    var baseT = Math.max(75000, km * tarifKm * muatBonus * tuslah) + (lintasProv ? 180000 : 0) + tol + kapalMob;
+    var baseT = Math.max(Math.round(75000 * fPkTot), km * tarifKm * muatBonus * tuslah) + (lintasProv ? Math.round(180000 * fPkTot) : 0) + tol + kapalMob;
     var t = Math.round(baseT / 5000) * 5000;
     var pot = 0.15;
     var pId = S.ojek && S.ojek.platform === 'deliveree' ? 'deliveree' : 'lalamove';

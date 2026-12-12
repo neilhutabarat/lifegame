@@ -5646,8 +5646,12 @@
   function labelKelasLayanan(k) {
     return infoDampakMobil(k).label;
   }
-  function tarifStandar(j, mobil) {
-    var t = Math.max(DASAR.minimal, j.km * DASAR.perKm + DASAR.tetap) + (j.laut ? DASAR.tambahLaut : 0);
+  function tarifStandar(j, mobil, S) {
+    if (g.KK_LN && g.KK_LN.tarifTravelNegara) {
+      return g.KK_LN.tarifTravelNegara(S || null, j, mobil);
+    }
+    var fh = (g.KK_SEJARAH && g.KK_SEJARAH.fh && S) ? g.KK_SEJARAH.fh(S) : 1;
+    var t = (Math.max(DASAR.minimal, j.km * DASAR.perKm + DASAR.tetap) + (j.laut ? DASAR.tambahLaut : 0)) * fh;
     var base = bulat5k(t);
     if (!mobil) return base;
     return Math.round(base * pengaliKelasMobil(mobil) / 1000) * 1000;

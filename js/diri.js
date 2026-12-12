@@ -47,16 +47,18 @@
   function kotaId(S, id) {
     var k = N.kota.filter(function (x) { return x.id === id; })[0];
     if (k) return k;
-    var km = kotaIdMentah(S, id); return N.kota.indexOf(km) >= 0 ? km : skalaKota(S, km);
+    var km = kotaIdMentah(S, id);
+    if (km && km.ln) return km; /* P607: kota luar negeri sudah memakai UMR & biaya tahun berjalan negara tsb (hindari skala ganda Indonesia) */
+    return N.kota.indexOf(km) >= 0 ? km : skalaKota(S, km);
   }
   function kotaIdMentah(S, id) {
     var kb = g.KK_WILAYAH && (g.KK_WILAYAH.kab ? g.KK_WILAYAH.kab(id) : (g.KK_WILAYAH.kalbar && g.KK_WILAYAH.kalbar[id]));
     if (kb) {
       var negKb = (g.KK_LN && g.KK_LN.negaraKab) ? g.KK_LN.negaraKab(id) : 'id';
       if (negKb && negKb !== 'id') {
-        var ekoKb = (g.KK_VISA && g.KK_VISA.infoEkonomiNegara) ? g.KK_VISA.infoEkonomiNegara(negKb) : { umk: 12000000, kos: 3000000, makan: 45000 };
+        var ekoKb = (g.KK_VISA && g.KK_VISA.infoEkonomiNegara) ? g.KK_VISA.infoEkonomiNegara(negKb, S) : { umk: 12000000, kos: 3000000, makan: 45000 };
         var rkKb = g.KK_RUTE && g.KK_RUTE.kota && g.KK_RUTE.kota[id];
-        return { id: id, nama: (rkKb && rkKb.nama) || kb.nama, provinsi: (rkKb && rkKb.prov) || kb.prov || 'Luar Negeri', umk: ekoKb.umk, bbm: 'jawa', kos: ekoKb.kos, makan: ekoKb.makan, ppj: 0.03, hargaKopi: 1.15, zona: 2 };
+        return { id: id, nama: (rkKb && rkKb.nama) || kb.nama, provinsi: (rkKb && rkKb.prov) || kb.prov || 'Luar Negeri', negara: negKb, ln: true, umk: ekoKb.umk, umrLokal: ekoKb.umrLokal, mata: ekoKb.mata, formatUmr: ekoKb.formatUmr, bbm: 'jawa', kos: ekoKb.kos, makan: ekoKb.makan, ppj: 0.03, hargaKopi: 1.15, zona: 2 };
       }
       var pKb = (g.KK_WILAYAH.provDariKab && g.KK_WILAYAH.provDariKab(id)) || '';
       var isAceh = kb.prov === 'Aceh' || pKb === 'aceh';
@@ -77,10 +79,14 @@
     var rk = g.KK_RUTE && g.KK_RUTE.kota && g.KK_RUTE.kota[id];
     if (rk) {
       var negRk = (g.KK_LN && g.KK_LN.negaraKab) ? g.KK_LN.negaraKab(id) : 'id';
-      var ekoRk = (negRk !== 'id' && g.KK_VISA && g.KK_VISA.infoEkonomiNegara) ? g.KK_VISA.infoEkonomiNegara(negRk) : null;
+      var ekoRk = (negRk !== 'id' && g.KK_VISA && g.KK_VISA.infoEkonomiNegara) ? g.KK_VISA.infoEkonomiNegara(negRk, S) : null;
       return {
         id: id, nama: rk.nama, provinsi: rk.prov || rk.pulau || 'Indonesia',
+        negara: negRk, ln: negRk !== 'id',
         umk: ekoRk ? ekoRk.umk : 3600000,
+        umrLokal: ekoRk ? ekoRk.umrLokal : null,
+        mata: ekoRk ? ekoRk.mata : 'IDR',
+        formatUmr: ekoRk ? ekoRk.formatUmr : null,
         bbm: rk.pulau === 'Jawa' ? 'jawa' : 'sumatera',
         kos: ekoRk ? ekoRk.kos : 650000,
         makan: ekoRk ? ekoRk.makan : 17000,
@@ -3362,9 +3368,14 @@
       var jrB = (N.pendidikanPasangan || []).filter(function (x) { return x.id === kj.butuh; })[0];
       return 'Profesi ' + kj.nama + ' membutuhkan lulusan ' + (jrB ? jrB.nama : kj.butuh) + ' terlebih dahulu.';
     }
-    kl.kerja = { id: kj.id, nama: kj.nama, gaji: kj.gaji, mulai: S.hari };
+    var kabPasK = kotaKeluarga(S, kl);
+    var negPasK = (g.KK_LN && g.KK_LN.negaraKab) ? g.KK_LN.negaraKab(kabPasK) : 'id';
+    var fGajiPas = (g.KK_LN && g.KK_LN.faktorGajiNegara) ? g.KK_LN.faktorGajiNegara(S, negPasK) : 1;
+    var gajiPasReal = Math.max(500000, Math.round(kj.gaji * fGajiPas / 50000) * 50000);
+    kl.kerja = { id: kj.id, nama: kj.nama, gaji: gajiPasReal, negara: negPasK, mulai: S.hari };
     kl.lokasi = 'rumah';
-    return { ok: true, teks: kl.nama + ' mulai bekerja sebagai ' + kj.nama + ' (gaji ' + rp(kj.gaji) + '/bulan, masuk rekening tiap ganti bulan).' };
+    var fmtGajiP = (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, gajiPasReal, { neg: negPasK }) : rp(gajiPasReal);
+    return { ok: true, teks: kl.nama + ' mulai bekerja sebagai ' + kj.nama + ' (gaji ' + fmtGajiP + '/bulan, masuk rekening tiap ganti bulan).' };
   }
   /* pendidikan anak sesuai usia nyata: usia 4 PAUD/TK, usia 6 SD, usia 12 SMP, usia 15 SMA */
   function daftarSekolahAnak(S, id, sekolahId, sumber) {
@@ -5494,21 +5505,33 @@
           }
         }
       }
-      /* gaji bulanan pasangan yang bekerja: masuk dompet & tabungan pasangan sendiri */
+      /* gaji bulanan pasangan yang bekerja: disesuaikan negara domisili pasangan & tahun berjalan */
       if (gantiBulan && kl.kerja && kl.kerja.gaji > 0) {
-        var gP = kl.kerja.gaji, keDom = Math.round(gP * 0.3), keTab = gP - keDom;
+        var kabPasG = kotaKeluarga(S, kl);
+        var negPasG = (g.KK_LN && g.KK_LN.negaraKab) ? g.KK_LN.negaraKab(kabPasG) : 'id';
+        var kjRefP = (N.kerjaPasangan || []).filter(function (x) { return x.id === kl.kerja.id; })[0];
+        var fGPas = (g.KK_LN && g.KK_LN.faktorGajiNegara) ? g.KK_LN.faktorGajiNegara(S, negPasG) : 1;
+        var gP = kjRefP ? Math.max(500000, Math.round(kjRefP.gaji * fGPas / 50000) * 50000) : kl.kerja.gaji;
+        kl.kerja.gaji = gP;
+        kl.kerja.negara = negPasG;
+        var keDom = Math.round(gP * 0.3), keTab = gP - keDom;
         kl.dompet = (kl.dompet || 0) + keDom;
         kl.tabungan = (kl.tabungan || 0) + keTab;
-        kabar.push('Gaji bulanan ' + kl.nama + ' (' + kl.kerja.nama + ') ' + rp(gP) + ' masuk ke dompet & tabungan ' + kl.nama + '.');
+        var fmtGP = (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, gP, { neg: negPasG }) : rp(gP);
+        kabar.push('Gaji bulanan ' + kl.nama + ' (' + kl.kerja.nama + ') ' + fmtGP + ' masuk ke dompet & tabungan ' + kl.nama + '.');
       }
       /* anggota keluarga lain yang bekerja ikut membantu kebutuhan rumah tangga; yang di rumah bantu masak & jaga rumah */
       if (!adalahPasangan(kl)) {
         var usKl = KAL.usia(nBaru, kl.tglLahir);
         if (gantiBulan && kl.aktivitas === 'kerja' && usKl >= 17) {
           var bantuRt = Math.round((kota(S).umk || 4000000) * 0.35 / 10000) * 10000;
-          S.bank.saldo += bantuRt;
-          S.bank.mutasi.unshift({ n: nBaru, ket: 'Bantuan rumah tangga dari ' + kl.nama, jml: bantuRt });
-          kabar.push(kl.nama + ' bekerja dan ikut membantu biaya rumah tangga sebesar ' + rp(bantuRt) + '.');
+          if (g.KK_UANG && g.KK_UANG.tambahBank) g.KK_UANG.tambahBank(S, bantuRt, 'Bantuan rumah tangga dari ' + kl.nama);
+          else {
+            S.bank.saldo += bantuRt;
+            S.bank.mutasi.unshift({ n: nBaru, ket: 'Bantuan rumah tangga dari ' + kl.nama, jml: bantuRt });
+          }
+          var fmtBantu = (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, bantuRt) : rp(bantuRt);
+          kabar.push(kl.nama + ' bekerja dan ikut membantu biaya rumah tangga sebesar ' + fmtBantu + '.');
         } else if (kl.aktivitas === 'rumah' && usKl >= 12) {
           kl.bahagia = Math.min(100, (kl.bahagia || 80) + 1);
         }

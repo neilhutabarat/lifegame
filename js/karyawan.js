@@ -14,7 +14,17 @@
 
   function rp(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
   function acak(a) { return a[Math.floor(Math.random() * a.length)]; }
-  function umk(S) { var k = N.kota.filter(function (x) { return x.id === S.kota; })[0]; return (k && k.umk) || 3600000; }
+  function umk(S) {
+    if (g.KK_LN && g.KK_LN.negaraAktif && g.KK_LN.umrNegara && g.KK_LN.negaraAktif(S) !== 'id') {
+      return g.KK_LN.umrNegara(S).rp;
+    }
+    if (g.KK_DIRI && g.KK_DIRI.kota) {
+      var kd = g.KK_DIRI.kota(S);
+      if (kd && kd.umk) return kd.umk;
+    }
+    var k = N.kota.filter(function (x) { return x.id === S.kota; })[0];
+    return (k && k.umk) || 3600000;
+  }
   function upahJam(gaji) { return gaji / 173; }
   function kelasUsaha(S) { var o = S.omzetTahun || 0; return o > 15e9 ? 'menengah' : o > 2e9 ? 'kecil' : 'mikro'; }
 
@@ -73,9 +83,10 @@
     var namaPel = (g.KK_NAMA && g.KK_NAMA.acak) ? g.KK_NAMA.acak(S, { gender: gender }) : acak(gender === 'cewek' ? (N.namaCewek || N.namaOrang) : (N.namaCowok || N.namaOrang));
     var usia = 18 + Math.floor(Math.random() * 16);
     var tahunLahir = KAL.tgl(S.hari).y - usia;
-    /* gaji wajar UMKM rendah: mulai Rp1,2 juta sampai Rp2,2 juta sesuai skill */
+    /* gaji wajar UMKM: disesuaikan tahun game + tingkat upah negara aktif */
     var fwK = g.KK_SEJARAH && g.KK_SEJARAH.fu ? g.KK_SEJARAH.fu(S) : 1; /* P196: gaji pelamar mengikuti upah tahun game */
-    var minta = paruh ? 0 : Math.round((PATOKAN_UMKM + (racik + cepat - 2) * 120000 + Math.random() * 200000) * fwK / 50000) * 50000;
+    var fNegK = (g.KK_LN && g.KK_LN.faktorGajiNegara) ? g.KK_LN.faktorGajiNegara(S) : 1;
+    var minta = paruh ? 0 : Math.round((PATOKAN_UMKM + (racik + cepat - 2) * 120000 + Math.random() * 200000) * fwK * fNegK / 50000) * 50000;
     return { id: 'p' + (++nomor) + '-' + S.hari, nama: namaPel, gender: gender, tahunLahir: tahunLahir, agama: agama[0], hariRaya: agama[2], paruh: !!paruh,
       punyaMotorPribadi: Math.random() < 0.8,
       cepat: cepat, ramah: bintang(), racik: racik, jujur: 2 + Math.floor(Math.random() * 4), minta: minta, sampai: S.hari + 3 };
@@ -96,7 +107,7 @@
     var jp = p.paruh ? Math.min(t, jm + JAM_PARUH) : Math.min(t, b + JAM_SIF);
     var k = { id: 'k' + (++nomor) + '-' + S.hari, nama: p.nama, gender: p.gender || 'cewek', tahunLahir: p.tahunLahir || (KAL.tgl(S.hari).y - 22), agama: p.agama, hariRaya: p.hariRaya, paruh: p.paruh,
       punyaMotorPribadi: p.punyaMotorPribadi !== false, bensinInsentif: 0, hariKerjaTotal: 0, xp: { racik: 0, cepat: 0, ramah: 0 },
-      cepat: p.cepat, ramah: p.ramah, racik: p.racik, jujur: p.jujur, gaji: p.minta, upahPerJam: Math.round(10000 * (g.KK_SEJARAH && g.KK_SEJARAH.fu ? g.KK_SEJARAH.fu(S) : 1) / 500) * 500, mulai: S.hari + 1,
+      cepat: p.cepat, ramah: p.ramah, racik: p.racik, jujur: p.jujur, gaji: p.minta, upahPerJam: Math.round(10000 * (g.KK_SEJARAH && g.KK_SEJARAH.fu ? g.KK_SEJARAH.fu(S) : 1) * ((g.KK_LN && g.KK_LN.faktorGajiNegara) ? g.KK_LN.faktorGajiNegara(S) : 1) / 500) * 500, mulai: S.hari + 1,
       tugas: ['barista'], sif: p.paruh ? 'ramai' : 'pagi', jamMasuk: jm, jamPulang: jp, libur: 0,
       hariKerja: [false, true, true, true, true, true, true],
       tunjangan: { bpjs: false, thr: false, uangMakan: 0, insentif: 0 },

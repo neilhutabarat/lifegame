@@ -206,12 +206,20 @@
     tr: { umk: 8500000, kos: 2200000, makan: 35000 },
     ru: { umk: 9500000, kos: 2400000, makan: 38000 }
   };
-  function infoEkonomiNegara(neg) {
+  function infoEkonomiNegara(neg, S) {
+    var LN = g.KK_LN;
+    if (LN && LN.umrNegara && neg && neg !== 'id') {
+      var u = LN.umrNegara(S || null, neg);
+      /* Sewa dasar ~42% UMR bulanan (kos/shared ~65%-nya = ~27% UMR); makan lokal ~1 jam UMR (~UMR/170) */
+      var kos = Math.max(500000, Math.round(u.rp * 0.42 / 25000) * 25000);
+      var makan = Math.max(10000, Math.round(u.rp / 170 / 1000) * 1000);
+      return { umk: u.rp, umrLokal: u.lokal, mata: u.mata, formatUmr: u.format, tahun: u.tahun, kos: kos, makan: makan };
+    }
     if (EKO_KHUSUS[neg]) return EKO_KHUSUS[neg];
     if (MAJU[neg]) return { umk: 22000000, kos: 5500000, makan: 75000 };
     return { umk: 5500000, kos: 1300000, makan: 24000 };
   }
-  function daftarIbuKotaNegara() {
+  function daftarIbuKotaNegara(S) {
     var W = g.KK_WILAYAH, R = g.KK_RUTE;
     if (!W || !W.daftarProvinsiList) return [];
     var provAll = W.daftarProvinsiList(true);
@@ -227,14 +235,14 @@
       }
       if (!kabId) return;
       var rk = R && R.kota && R.kota[kabId];
-      var ek = infoEkonomiNegara(nk);
+      var ek = infoEkonomiNegara(nk, S);
       perNeg[nk] = {
         id: kabId,
         nama: (rk && rk.nama) ? rk.nama : ((W.semuaKab[kabId] && W.semuaKab[kabId].nama) || kabId),
         provinsi: namaNeg(nk),
         negara: nk,
         benua: /^(tr|cy|gr|bg|ro|rs|mk|al|me|ba|hr|si|hu|at|cz|sk|pl|de|ch|li|it|va|sm|mt|nl|be|lu|fr|mc|ad|es|pt|gb|ie|dk|se|no|fi|is|lt|lv|ee|ua|md|by|ru)$/.test(nk) ? 'Eropa' : 'Asia',
-        umk: ek.umk, kos: ek.kos, makan: ek.makan, zona: 2
+        umk: ek.umk, umrLokal: ek.umrLokal, formatUmr: ek.formatUmr, mata: ek.mata, kos: ek.kos, makan: ek.makan, zona: 2
       };
     });
     return Object.keys(perNeg).map(function (k) { return perNeg[k]; });

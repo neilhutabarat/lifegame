@@ -126,8 +126,14 @@
   ];
 
   function upahStandarKernet(S, status) {
-    var kotaObj = (N && N.kota || []).filter(function (x) { return x.id === (S && S.kota); })[0];
-    var umkF = kotaObj && kotaObj.umk ? Math.max(0.85, Math.min(1.25, kotaObj.umk / 4200000)) : 1;
+    if (g.KK_LN && g.KK_LN.negaraAktif && g.KK_LN.umrNegara && g.KK_LN.negaraAktif(S) !== 'id') {
+      var uLn = g.KK_LN.umrNegara(S).rp;
+      var harianLn = uLn / 26;
+      var multSt = status === 'senior' ? 1.15 : status === 'sangat_butuh' ? 0.82 : 0.95;
+      return bulat(Math.max(40000, harianLn * multSt), 5000);
+    }
+    var kotaObj = (g.KK_DIRI && g.KK_DIRI.kota) ? g.KK_DIRI.kota(S) : (N && N.kota || []).filter(function (x) { return x.id === (S && S.kota); })[0];
+    var umkF = kotaObj && kotaObj.umk ? Math.max(0.85, Math.min(1.35, kotaObj.umk / 4200000)) : 1;
     var base = status === 'senior' ? 115000 : status === 'sangat_butuh' ? 85000 : 95000;
     return bulat(base * fh(S) * umkF, 5000);
   }
@@ -190,14 +196,16 @@
     var k = kernetList(S).filter(function (x) { return x.id === kid; })[0];
     if (!k) return 'Kernet tidak ditemukan.';
     nominal = bulat(+nominal || 0, 5000);
-    if (nominal < 30000) return k.nama.split(' ')[0] + ' menolak: "Jangan kelewatan murahnya bang, buat makan anak istri gak cukup."';
+    var minAbs = Math.max(30000, bulat(k.standar * 0.4, 5000));
+    var fmtRpA = function (v) { return (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, v) : rp(v); };
+    if (nominal < minAbs) return k.nama.split(' ')[0] + ' menolak: "Jangan kelewatan murahnya bang, buat makan anak istri gak cukup."';
     if (nominal < k.minTerima) {
-      return k.nama.split(' ')[0] + ': "Maaf bang, paling mentok ' + rp(k.minTerima) + '/hari baru saya bisa ikut angkat-angkat."';
+      return k.nama.split(' ')[0] + ': "Maaf bang, paling mentok ' + fmtRpA(k.minTerima) + '/hari baru saya bisa ikut angkat-angkat."';
     }
     state(S).kernetGaji[kid] = nominal;
     if (state(S).kernetDipilih.indexOf(kid) === -1 && state(S).kernetDipilih.length < 4) state(S).kernetDipilih.push(kid);
     var ket = nominal > k.standar * 1.15 ? 'Semangat maksimal! Bonus bikin kerja lebih ngebut.' : nominal < k.standar ? 'Sepakat upah hemat (kerjanya sedikit santai).' : 'Sepakat upah standar harian.';
-    return { ok: true, teks: '🤝 Deal dengan ' + k.nama.split(' ')[0] + ' di ' + rp(nominal) + '/hari. ' + ket };
+    return { ok: true, teks: '🤝 Deal dengan ' + k.nama.split(' ')[0] + ' di ' + fmtRpA(nominal) + '/hari. ' + ket };
   }
 
   function totalUpahKernetHariIni(S, perluIds) {
@@ -318,18 +326,20 @@
     };
     var rc = hitungRincianOrder(S, ord);
     if (!rc) return null;
-    /* Kalkulasi upah dasar agar selalu masuk akal menutupi BBM/tol/kernet + margin sehat */
+    /* Kalkulasi upah dasar agar selalu masuk akal menutupi BBM/tol/kernet + margin sehat, sesuai negara & tahun berjalan */
+    var fTrNeg = (g.KK_LN && g.KK_LN.faktorTarifTransport && S) ? g.KK_LN.faktorTarifTransport(S) : 1;
+    var fTarifAng = fh(S) * fTrNeg;
     var upahDasar;
     if (jns.id === 'galon' && dalamKota) {
-      /* Contoh real: 40 galon dalam kota = ~Rp160rb - Rp230rb; 60 galon Traga = ~Rp220rb - Rp310rb */
-      var perGalon = (3500 + km * 95) * fh(S);
+      /* Contoh real: 40 galon dalam kota = ~Rp160rb - Rp230rb; 60 galon Traga = ~Rp220rb - Rp310rb (skala negara saat di LN) */
+      var perGalon = (3500 + km * 95) * fTarifAng;
       upahDasar = Math.max(rc.biayaLangsung * 2.1, qty * perGalon);
     } else if (dalamKota) {
-      upahDasar = Math.max(rc.biayaLangsung * 2.2, (115000 + km * 6500 + kg * 75) * jns.tarifMult * fh(S));
+      upahDasar = Math.max(rc.biayaLangsung * 2.2, (115000 + km * 6500 + kg * 75) * jns.tarifMult * fTarifAng);
     } else {
       var biayaBalikEst = (rc.bbm + rc.tol + rc.kapal) * 0.65;
-      var dasarJarak = rc.kmTotal * (3400 + 3200 * Math.min(1.2, kg / Math.max(1, sp.tonKg))) * jns.tarifMult * fh(S);
-      var dasarModal = (rc.biayaLangsung + biayaBalikEst + Math.min(130000, rc.kernetHarian)) * 1.42;
+      var dasarJarak = rc.kmTotal * (3400 + 3200 * Math.min(1.2, kg / Math.max(1, sp.tonKg))) * jns.tarifMult * fTarifAng;
+      var dasarModal = (rc.biayaLangsung + biayaBalikEst + Math.min(Math.round(130000 * fTrNeg), rc.kernetHarian)) * 1.42;
       upahDasar = Math.max(dasarJarak, dasarModal);
     }
     var urgensi = 0.90 + Math.random() * 0.25 + Math.min(0.18, (st.reputasi || 0) * 0.002);

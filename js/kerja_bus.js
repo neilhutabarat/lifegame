@@ -114,9 +114,13 @@
   var KERNET_NAMA = ['Bang Hendra', 'Mas Rudi', 'Bang Arman', 'Udin Kondektur', 'Dedi Pratama', 'Yusuf Saputra'];
   var BIAYA_SIM_B2 = 1650000;
 
-  function rp(n) { return 'Rp' + Math.round(n || 0).toLocaleString('id-ID'); }
+  function rp(n, S) {
+    if (S && g.KK_LN && g.KK_LN.formatDariRp) return g.KK_LN.formatDariRp(S, n);
+    return 'Rp' + Math.round(n || 0).toLocaleString('id-ID');
+  }
   function fh(S) { return (g.KK_SEJARAH && g.KK_SEJARAH.fh) ? g.KK_SEJARAH.fh(S) : 1; }
-  function nilai(S, x, step) { var s = step || 5000; return Math.round(x * fh(S) / s) * s; }
+  function fGajiBus(S) { return (g.KK_LN && g.KK_LN.faktorGajiNegara && S) ? g.KK_LN.faktorGajiNegara(S) : 1; }
+  function nilai(S, x, step) { var s = step || 5000; return Math.round(x * fh(S) * fGajiBus(S) / s) * s; }
   function cariPO(id) {
     for (var i = 0; i < PERUSAHAAN.length; i++) if (PERUSAHAAN[i].id === id) return PERUSAHAAN[i];
     return PERUSAHAAN[0];

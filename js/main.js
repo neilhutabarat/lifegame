@@ -353,8 +353,9 @@
     var semuaId = N.kota.map(function (k) {
       return { id: k.id, nama: k.nama, provinsi: k.provinsi, benua: 'Asia', region: 'asia_tenggara', negara: 'id', pulauId: idPulauKeyTrv(k, k.id), umk: k.umk, kos: k.kos, ln: false };
     });
-    var semuaLn = (window.KK_VISA && window.KK_VISA.daftarIbuKotaNegara) ? window.KK_VISA.daftarIbuKotaNegara().map(function (k) {
-      return { id: k.id, nama: k.nama, provinsi: k.provinsi, benua: k.benua, region: regionDariNegara(k.negara), negara: k.negara, pulauId: '', umk: k.umk, kos: k.kos, ln: true };
+    var refAwal2020 = { hari: KAL && KAL.dn ? KAL.dn(2020, 1, 1) : 18262 };
+    var semuaLn = (window.KK_VISA && window.KK_VISA.daftarIbuKotaNegara) ? window.KK_VISA.daftarIbuKotaNegara(refAwal2020).map(function (k) {
+      return { id: k.id, nama: k.nama, provinsi: k.provinsi, benua: k.benua, region: regionDariNegara(k.negara), negara: k.negara, pulauId: '', umk: k.umk, formatUmr: k.formatUmr, kos: k.kos, ln: true };
     }) : [];
     var semua = semuaId.concat(semuaLn);
     var flt = kotaPulauFilter || 'Semua';
@@ -420,8 +421,14 @@
         (flt !== 'Semua' ? '<button type="button" class="chip-tombol" data-pulau="Semua">Reset</button>' : '') + '</div></div>' + popHtml;
     }
     $('kota-daftar').innerHTML = daftar.map(function (k) {
+      var lblUmrK = (k.ln && window.KK_LN && window.KK_LN.formatDariRp)
+        ? (k.formatUmr || window.KK_LN.formatDariRp(refAwal2020, k.umk, { neg: k.negara }))
+        : rupiah(k.umk);
+      var lblSewaK = (k.ln && window.KK_LN && window.KK_LN.formatDariRp)
+        ? window.KK_LN.formatDariRp(refAwal2020, Math.round(k.kos * 0.65 / 25000) * 25000, { neg: k.negara })
+        : rupiahPendek(Math.round(k.kos * 0.65 / 25000) * 25000);
       return '<button type="button" class="kota" data-kota="' + k.id + '"><b>' + esc(k.nama) + '</b>' +
-        '<span class="ciri">' + (k.ln ? 'Ibu kota ' + esc(k.provinsi) + ' · Mulai di Luar Negeri (Paspor & Visa Siap)' : 'Ibu kota ' + esc(k.provinsi) + ' · Peta Wilayah Detail') + '</span><span class="umk">UMK Realistis ' + rupiah(k.umk) + '/bln · Sewa mulai ' + rupiahPendek(Math.round(k.kos * 0.65 / 25000) * 25000) + '</span></button>';
+        '<span class="ciri">' + (k.ln ? 'Ibu kota ' + esc(k.provinsi) + ' · Mulai di Luar Negeri (Paspor & Visa Siap)' : 'Ibu kota ' + esc(k.provinsi) + ' · Peta Wilayah Detail') + '</span><span class="umk">UMR 2020 ' + esc(lblUmrK) + '/bln · Sewa mulai ' + esc(lblSewaK) + '</span></button>';
     }).join('');
   }
   function svgPreviewHunian(id) {
@@ -4733,7 +4740,7 @@
     }).join('') + '</div>' +
       (o.online ? '<div style="margin-top:10px"><button type="button" class="aksi" data-aksi="offlineDriver:1">Berhenti Narik</button></div>' : '') +
       (o.ulasan && o.ulasan.length ? '<details class="kartu-lipat" style="margin-top:8px"><summary>⭐ Ulasan Penumpang Terakhir (' + o.ulasan.length + ')</summary><ul class="daftar">' + o.ulasan.slice(0, 5).map(function (u) { return '<li><span><b>' + esc(u.nama) + '</b> · ' + '★'.repeat(u.bintang) + '<small>' + esc(u.teks) + '</small></span></li>'; }).join('') + '</ul></details>' : '') +
-      '<p class="catatan">Tarif Zona ' + OJEK.infoTarif(S).zona + ': ' + rupiah(OJEK.infoTarif(S).minimal) + ' (' + OJEK.infoTarif(S).kmMinimal + ' km) + ' + rupiah(OJEK.infoTarif(S).perKm) + '/km · Potongan ' + Math.round(OJEK.infoTarif(S).potongan * 100) + '% · Rating ≥4,75★ membuka order Prioritas & tip lebih besar.</p>';
+      '<p class="catatan">Tarif Zona ' + OJEK.infoTarif(S).zona + ': ' + formatUangAktif(OJEK.infoTarif(S).minimal) + ' (' + OJEK.infoTarif(S).kmMinimal + ' km) + ' + formatUangAktif(OJEK.infoTarif(S).perKm) + '/km · Potongan ' + Math.round(OJEK.infoTarif(S).potongan * 100) + '% · Rating ≥4,75★ membuka order Prioritas & tip lebih besar.</p>';
     return html;
   }
   /* ---------- P495: Ojek Antarkota & Barang Titipan (motor) ---------- */
@@ -6577,7 +6584,7 @@
         return (inf && inf.saldo > 0) || (bnk && bnk.buka && bnk.saldo > 0);
       }) : [];
       return kepalaSub('💵 Valas, Bank Dunia, Utang & Museum', 'Penukaran Per Pop Up · Ordal · SPT · Biografi Hidup', 'aksi:layananSub:') + pesanApp() +
-        '<div class="kartu-hero" style="background:linear-gradient(135deg,#0d47a1,#1565c0)"><small>Kurs USD &amp; Valas · Inflasi ' + (window.KK_SEJARAH && S.hari <= window.KK_SEJARAH.AKHIR_NYATA ? ((window.KK_SEJARAH.inflasiTahun(KAL.tgl(S.hari).y) || 0) * 100).toFixed(2).replace('.', ',') + '% (BPS ' + KAL.tgl(S.hari).y + ')' : Math.round(((e.inflasi || 1) - 1) * 100) + '% sejak 2026') + ' · UMK ' + rupiahPendek(kotaIni().umk || 0) + '</small>' +
+        '<div class="kartu-hero" style="background:linear-gradient(135deg,#0d47a1,#1565c0)"><small>Kurs USD &amp; Valas · Inflasi ' + (window.KK_SEJARAH && S.hari <= window.KK_SEJARAH.AKHIR_NYATA ? ((window.KK_SEJARAH.inflasiTahun(KAL.tgl(S.hari).y) || 0) * 100).toFixed(2).replace('.', ',') + '% (' + KAL.tgl(S.hari).y + ')' : Math.round(((e.inflasi || 1) - 1) * 100) + '% sejak 2026') + ' · UMR ' + KAL.tgl(S.hari).y + ' ' + formatUangAktifPendek(kotaIni().umk || 0) + '</small>' +
         '<b>$1 USD = ' + rupiah(e.kursUsd) + ' · Dompet USD: $' + (e.tabunganUsd || 0).toLocaleString('id-ID') + '</b></div>' +
         '<div class="chip-baris" style="margin-bottom:8px">' +
           '<button type="button" class="chip-tombol pilih" data-aksi="valasPopBenua:1">🌍 Pilih Negara &amp; 5 Bank (Pop Up)</button>' +
@@ -6647,10 +6654,14 @@
     var pend = W && W.pendudukWilayah ? W.pendudukWilayah(S) : 0, tp = k.terpencil || (DIRI.faktorTerpencil ? DIRI.faktorTerpencil(id) : 0);
     var fp = window.KK_EKSPEDISI && window.KK_EKSPEDISI.faktorPasar ? window.KK_EKSPEDISI.faktorPasar(id) : null;
     var ramai = rk.ramai || 1, lblR = ramai >= 1.3 ? 'Ramai' : ramai >= 0.95 ? 'Sedang' : 'Sepi';
+    var negDi = (window.KK_LN && window.KK_LN.negaraKab) ? window.KK_LN.negaraKab(id) : 'id';
+    var thnDi = KAL && KAL.tgl && S ? KAL.tgl(S.hari || 0).y : 2020;
+    var fmtDi = function (v) { return formatUangAktif(v, { neg: negDi }); };
+    var umrDi = (negDi !== 'id' && window.KK_LN && window.KK_LN.umrNegara) ? window.KK_LN.umrNegara(S, negDi).rp : Math.round(k.umk || 0);
     return '<details class="kartu-lipat"><summary>📊 Ekonomi ' + esc(k.nama || RUTE.nama(id)) + (id !== S.kota ? ' (luar domisili)' : '') + '</summary><ul class="daftar angka">' +
-      '<li><span>Nasi bungkus</span><b>' + rupiah(k.makan) + (tp > 0 ? ' (+' + Math.round(tp * 100) + '% daerah terpencil)' : '') + '</b></li>' +
-      '<li><span>Sewa kos sebulan</span><b>' + rupiah(k.kos) + '</b></li>' +
-      '<li><span>UMK</span><b>' + rupiah(Math.round(k.umk || 0)) + '</b></li>' +
+      '<li><span>' + (negDi !== 'id' ? 'Makan lokal' : 'Nasi bungkus') + '</span><b>' + fmtDi(k.makan) + (tp > 0 ? ' (+' + Math.round(tp * 100) + '% daerah terpencil)' : '') + '</b></li>' +
+      '<li><span>Sewa hunian sebulan</span><b>' + fmtDi(k.kos) + '</b></li>' +
+      '<li><span>UMR / UMK (' + thnDi + ')</span><b>' + fmtDi(umrDi) + '</b></li>' +
       '<li><span>Penduduk</span><b>' + (W && W.formatPenduduk ? W.formatPenduduk(pend) : pend) + '</b></li>' +
       '<li><span>Keramaian order</span><b>' + lblR + '</b></li>' +
       (fp ? '<li><span>Order ekspedisi per hari</span><b>sekitar ' + fp.order + ' · tarif ' + (fp.tarif >= 1.02 ? 'tinggi (sedikit armada)' : fp.tarif <= 0.98 ? 'rendah (banyak pesaing)' : 'wajar') + '</b></li>' : '') +
@@ -6793,7 +6804,7 @@
   function layarKaryawan() {
     var umk = STAF.umk(S), kls = STAF.kelasUsaha(S), tgt = S.targetBulanan || 0, capai = S.gelasBulanIni || 0;
     var totTunggak = STAF.totalTunggakanGaji ? STAF.totalTunggakanGaji(S) : 0, hrTunggak = STAF.maksHariTunggakan ? STAF.maksHariTunggakan(S, S.hari) : 0;
-    var html = kepalaApp('Karyawan', 'Patokan UMKM Rp1,2 jt · UMK ' + rupiah(umk) + ' · usaha ' + kls) + pesanApp();
+    var html = kepalaApp('Karyawan', 'UMR ' + formatUangAktif(umk) + ' · usaha ' + kls) + pesanApp();
     /* Tabungan Khusus (tidak tertarik otomatis) & Tunggakan Gaji (Maksimal 90 Hari) */
     html += '<div class="saldo-besar" style="background:#5e35b1"><small>Tabungan Khusus (Tidak tertarik otomatis oleh sistem/gaji/belanja)</small><b>' + rupiah(S.bank.tabunganGaji || 0) + '</b></div>' +
       '<div class="chip-baris" style="margin-bottom:8px">' + tombolUang('isiTabGaji', [250000, 500000, 1200000, 3000000]) +
@@ -6864,7 +6875,7 @@
       '<div class="atur-baris"><div><b>Jam pulang</b><span>Selesai bekerja</span></div><div class="langkah"><button type="button" data-aksi="jamPulang:-1" aria-label="Majukan jam pulang">−</button><output>' + jam(j[1]) + '</output><button type="button" data-aksi="jamPulang:1" aria-label="Mundurkan jam pulang">+</button></div></div>' +
       (k.paruh ?
         '<h3 class="subjudul">Upah paruh waktu</h3><div class="atur-baris"><div><b>' + rupiah(upahJam) + ' per jam</b><span>Sekitar ' + rupiah(upahJam * durJam) + ' sehari · dibayar tunai dari laci</span></div><div class="langkah"><button type="button" data-aksi="gaji:-1" aria-label="Turunkan upah">−</button><button type="button" data-aksi="gaji:1" aria-label="Naikkan upah">+</button></div></div>' :
-        '<h3 class="subjudul">Gaji pokok bulanan</h3><div class="atur-baris"><div><b>' + rupiah(k.gaji) + ' sebulan</b><span>' + (k.gaji >= STAF.PATOKAN_UMKM ? 'Layak UMKM (betah sehat)' : 'Di bawah Rp1,2 jt (kurang betah)') + ' · lembur ' + rupiah(k.lemburBulan) + '</span></div><div class="langkah"><button type="button" data-aksi="gaji:-1" aria-label="Turunkan gaji">−</button><button type="button" data-aksi="gaji:1" aria-label="Naikkan gaji">+</button></div></div>' +
+        '<h3 class="subjudul">Gaji pokok bulanan</h3><div class="atur-baris"><div><b>' + formatUangAktif(k.gaji) + ' sebulan</b><span>' + (k.gaji >= STAF.PATOKAN_UMKM ? 'Layak UMKM (betah sehat)' : 'Di bawah standar UMKM (kurang betah)') + ' · lembur ' + formatUangAktif(k.lemburBulan) + '</span></div><div class="langkah"><button type="button" data-aksi="gaji:-1" aria-label="Turunkan gaji">−</button><button type="button" data-aksi="gaji:1" aria-label="Naikkan gaji">+</button></div></div>' +
         '<div class="chip-baris"><button type="button" class="chip-tombol" data-aksi="gaji:0">Set Rp1,2 jt (UMKM)</button></div>') +
       '<h3 class="subjudul">Tunjangan & jaminan (opsional)</h3><div class="chip-baris">' +
       '<button type="button" class="chip-tombol' + (tj.bpjs ? ' pilih' : '') + '" data-aksi="tunj:bpjs-1">BPJS ' + (tj.bpjs ? '✓' : 'Mati') + '</button>' +
@@ -7706,6 +7717,12 @@
     if (opsi && opsi.rp) return rupiah(rpJml);
     if (window.KK_LN && window.KK_LN.formatDariRp && S) return window.KK_LN.formatDariRp(S, rpJml, opsi);
     return rupiah(rpJml);
+  }
+  function formatUangAktifPendek(rpJml, opsi) {
+    if (opsi && opsi.rp) return rupiahPendek(rpJml);
+    var im = (window.KK_LN && window.KK_LN.infoMataUang && S) ? window.KK_LN.infoMataUang(S, opsi && opsi.neg) : null;
+    if (im && im.asing && window.KK_LN && window.KK_LN.formatDariRp) return window.KK_LN.formatDariRp(S, rpJml, opsi);
+    return rupiahPendek(rpJml);
   }
   function formatUangOrang(rpJml, orangObj, pendek) {
     var kabO = (orangObj && DIRI && DIRI.kotaKeluarga) ? DIRI.kotaKeluarga(S, orangObj) : ((orangObj && orangObj.kabId) || kotaAktifSekarang());
@@ -12614,7 +12631,7 @@
       var muatanTag = x.pikap && x.barang ? ('📦 ' + esc(x.barang) + ' (' + x.kg + ' kg) · ') : '';
       var surgeTag = (x.surge && x.surge > 0) ? (' · ⚡ +' + x.surge + '% ' + esc(x.surgeSebab || 'Ramai')) : '';
       var ruteTag = '📍 ' + (x.jenis === 'penumpang' ? 'Jemput di ' : 'Ambil di ') + (x.asalIkon ? x.asalIkon + ' ' : '') + esc(x.asalNama || '') + (x.asalLabel ? ' (' + esc(x.asalLabel) + ')' : '') + ' → Antar ke ' + (x.tujuanJenis && OJEK.TUJUAN ? OJEK.TUJUAN[x.tujuanJenis] + ' ' : '') + (x.tujuanLabel ? '(' + esc(x.tujuanLabel) + ') · ' : '· ');
-      html = '<div class="ojek-kartu tawaran"><b>Order ' + esc(x.layanan) + ordTag + ' · ' + rupiah(x.tarif) + '</b><small>' + muatanTag + '👤 ' + esc(x.nama || 'Penumpang') + ' · ' + ruteTag + 'Jemput ' + x.jemput.toLocaleString('id-ID') + ' km + Antar ' + x.km.toLocaleString('id-ID') + ' km' + mdTag + surgeTag + ' · Bersih <b>' + rupiah(x.bersih) + '</b></small>' +
+      html = '<div class="ojek-kartu tawaran"><b>Order ' + esc(x.layanan) + ordTag + ' · ' + formatUangAktif(x.tarif) + '</b><small>' + muatanTag + '👤 ' + esc(x.nama || 'Penumpang') + ' · ' + ruteTag + 'Jemput ' + x.jemput.toLocaleString('id-ID') + ' km + Antar ' + x.km.toLocaleString('id-ID') + ' km' + mdTag + surgeTag + ' · Bersih <b>' + formatUangAktif(x.bersih) + '</b></small>' +
         '<div class="meteran"><i id="ojek-sisa"></i></div><div class="ojek-tombol"><button type="button" class="chip-tombol" data-ojek="lewati">Lewati</button><button type="button" class="chip-tombol" data-ojek="berhenti">Offline</button><button type="button" class="aksi" data-ojek="ambil">Ambil Order</button></div></div>';
     } else {
       var nmOn = OJEK.namaMode ? OJEK.namaMode(o) : (jnK === 'mobil' ? (o.platform === 'grab' ? 'GrabCar' : 'GoCar') : OJEK.platform(o.platform).nama);
@@ -13210,7 +13227,7 @@
         T.antri.forEach(function (p) { chips += '<span class="chip-pnp ' + p.tipe + '">' + ikonTipe(p.tipe) + ' ' + esc(p.nama.split(' ')[0]) + '</span>'; });
         for (var i = T.antri.length; i < f.kursi; i++) chips += '<span class="chip-pnp kosong">○</span>';
         html = '<div class="ojek-kartu travel kecil"><b>' + (isAsingTrv ? '☕ Kedai Kopi Pangkalan Travel · ' : '☕ Warkop Pangkalan Travel · ') + esc(RUTE.nama(T.di)) + '</b><small>' +
-          (rc ? esc(rc.nama) + ' · ' + rc.km.toLocaleString('id-ID') + ' km · ±' + jamTeks(rc.jam) + (rc.viaTeks ? ' (' + esc(rc.viaTeks) + ')' : '') + (rc.laut ? ' · ⛴️ ' + rupiahPendek(rc.laut) : '') + (rc.tol ? ' · tol ' + rupiahPendek(rc.tol) : '') + ' · ' + rupiahPendek(rc.tarif) + '/kursi' : (isAsingTrv ? 'Istirahat di kedai kopi lokal — pilih tujuan, pesan makanan lokal &amp; cas HP sambil tunggu penumpang.' : 'Duduk di warkop mangkal ojek — pilih tujuan, bisa ngopi, makan &amp; cas HP sambil tunggu penumpang.')) + '</small>' +
+          (rc ? esc(rc.nama) + ' · ' + rc.km.toLocaleString('id-ID') + ' km · ±' + jamTeks(rc.jam) + (rc.viaTeks ? ' (' + esc(rc.viaTeks) + ')' : '') + (rc.laut ? ' · ⛴️ ' + formatUangAktifPendek(rc.laut) : '') + (rc.tol ? ' · tol ' + formatUangAktifPendek(rc.tol) : '') + ' · ' + formatUangAktifPendek(rc.tarif) + '/kursi' : (isAsingTrv ? 'Istirahat di kedai kopi lokal — pilih tujuan, pesan makanan lokal &amp; cas HP sambil tunggu penumpang.' : 'Duduk di warkop mangkal ojek — pilih tujuan, bisa ngopi, makan &amp; cas HP sambil tunggu penumpang.')) + '</small>' +
           '<div class="pnp-baris">' + chips + '</div>' +
           '<div class="ojek-tombol"><button type="button" class="chip-tombol pilih" data-trv="pilih">Tujuan</button>' + (jAltAda ? '<button type="button" class="chip-tombol" data-trv="gantiJalur">🛣️ Jalur</button>' : '') +
           '<button type="button" class="chip-tombol' + (paKota.jumlah ? ' pilih' : '') + '" data-trv="pendampingMenu">👥 Pendamping' + (paKota.jumlah ? ' (' + paKota.jumlah + ')' : '') + '</button>' +
@@ -13584,11 +13601,11 @@
         var jmlAlt = RUTE.semuaJalur ? RUTE.semuaJalur(T.di, x.id, 3).length : 1;
         var adaDesaK = !!(W && (W.kab ? W.kab(x.id) : (W.kalbar && W.kalbar[x.id])));
         var infoExtra = [singkatProvTrv(k.prov || k.pulau), kdLbl, '±' + Math.round(rc.liter) + satBbm];
-        if (rc.tol) infoExtra.push('Tol ' + rupiahPendek(rc.tol));
-        if (rc.laut) infoExtra.push('Feri ' + rupiahPendek(rc.laut));
+        if (rc.tol) infoExtra.push('Tol ' + formatUangAktifPendek(rc.tol));
+        if (rc.laut) infoExtra.push('Feri ' + formatUangAktifPendek(rc.laut));
         return '<div class="kartu-item" style="padding:7px 9px;gap:4px"><div><div class="ki-top" style="gap:4px;margin-bottom:2px"><span class="ki-tag">' + rc.km.toLocaleString('id-ID') + ' km · ' + jamTeks(rc.jam) + '</span>' + (jmlAlt >= 2 ? '<span class="ki-tag promo">' + jmlAlt + ' Jalur</span>' : (rc.laut ? '<span class="ki-tag">⛴️</span>' : '')) + '</div>' +
           '<b style="font-size:12.5px;line-height:1.2">' + esc(k.nama) + '</b><small style="font-size:10.5px;line-height:1.25">' + esc(infoExtra.join(' · ')) + '</small></div>' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px;flex-wrap:wrap"><b style="font-size:12px;color:#0f766e;white-space:nowrap">' + rupiahPendek(rc.tarif) + '/org</b><div style="display:flex;gap:4px;flex:0 0 auto">' + (adaDesaK ? '<button type="button" class="chip-tombol" style="padding:3px 7px;font-size:11px" data-trv="pilihDesa:' + x.id + '">📍</button>' : '') + '<button type="button" class="chip-tombol pilih" style="padding:3px 9px;font-size:11px" data-trv="tujuan:' + x.id + '">Pilih</button></div></div></div>';
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px;flex-wrap:wrap"><b style="font-size:12px;color:#0f766e;white-space:nowrap">' + formatUangAktifPendek(rc.tarif) + '/org</b><div style="display:flex;gap:4px;flex:0 0 auto">' + (adaDesaK ? '<button type="button" class="chip-tombol" style="padding:3px 7px;font-size:11px" data-trv="pilihDesa:' + x.id + '">📍</button>' : '') + '<button type="button" class="chip-tombol pilih" style="padding:3px 9px;font-size:11px" data-trv="tujuan:' + x.id + '">Pilih</button></div></div></div>';
       }).join('') + '</div>');
   }
   function bukaPilihDesaTravel(kabId, kecId) {
@@ -13647,8 +13664,8 @@
         return '<div class="kartu-item" style="margin-bottom:8px"><div><div class="ki-top">' + bdgJenis + bdgIrit + bdgCepat + '</div>' +
           '<b>' + esc(j.label || rc.viaTeks) + '</b><small>' + esc(j.viaTeks) + '</small>' +
           '<small>📏 ' + rc.km.toLocaleString('id-ID') + ' km · ⏱️ ±' + jamTeks(rc.jam) + ' · ' + esc(kdLbl) + '</small>' +
-          '<small>⛽ BBM ~' + Math.round(rc.liter) + satBbm + ' (' + rupiahPendek(rc.biayaBbm) + ')' + (rc.laut ? ' · ⛴️ Feri ' + rupiahPendek(rc.laut) : ' · ⛴️ Rp0') + (rc.tol ? ' · Tol ' + rupiahPendek(rc.tol) : '') + '</small>' +
-          '<div class="ki-harga">Biaya Ops ~' + rupiah(rc.totalBiayaOps) + ' · Tarif ' + rupiahPendek(rc.tarif) + '/kursi</div></div>' +
+          '<small>⛽ BBM ~' + Math.round(rc.liter) + satBbm + ' (' + formatUangAktifPendek(rc.biayaBbm) + ')' + (rc.laut ? ' · ⛴️ Feri ' + formatUangAktifPendek(rc.laut) : ' · ⛴️ 0') + (rc.tol ? ' · Tol ' + formatUangAktifPendek(rc.tol) : '') + '</small>' +
+          '<div class="ki-harga">Biaya Ops ~' + formatUangAktif(rc.totalBiayaOps) + ' · Tarif ' + formatUangAktifPendek(rc.tarif) + '/kursi</div></div>' +
           '<div class="ki-aksi"><button type="button" class="aksi" data-trv="pakaiJalur:' + idx + '">Lewat Jalur Ini</button></div></div>';
       }).join(''));
   }
@@ -14115,7 +14132,7 @@
               return '<button type="button" class="chip-tombol' + (dip ? ' pilih' : '') + '"' + (milikKamu ? ' disabled style="opacity:.5"' : '') + ' data-aksi="spMobil:' + sp.id + '|' + xm.idx + '">' + (xm.idx + 1) + '. ' + esc(xm.mobil.nama.split(' ').slice(0, 2).join(' ')) + (xm.idx === aktIdxM ? ' ★' : '') + '</button>';
             }).join('') + '</div>' +
             '<select id="in-sp-rute-' + esc(sp.id) + '" class="input-teks" style="margin:5px 0"><option value="otomatis"' + (ruteAkt === 'otomatis' ? ' selected' : '') + '>🎲 Rute Otomatis</option>' +
-            daftarRuteSp.map(function (rt) { return '<option value="' + rt.id + '"' + (ruteAkt === rt.id ? ' selected' : '') + '>' + esc(rt.nama) + ' (' + rt.km + ' km · ' + rupiahPendek(rt.tarif) + ')</option>'; }).join('') + '</select>' +
+            daftarRuteSp.map(function (rt) { return '<option value="' + rt.id + '"' + (ruteAkt === rt.id ? ' selected' : '') + '>' + esc(rt.nama) + ' (' + rt.km + ' km · ' + formatUangAktifPendek(rt.tarif) + ')</option>'; }).join('') + '</select>' +
             segTab('spPeriode', [['jalan', 'Per Jalan'], ['minggu', 'Mingguan'], ['bulan', 'Bulanan']].map(function (pr) { return [sp.id + '|' + pr[0], pr[1]]; }), sp.id + '|' + sp.periode) +
             '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:4px">' +
             '<div><small>Pokok</small><input id="in-sp-gp-' + esc(sp.id) + '" class="input-teks" type="number" step="50000" min="0" style="margin:2px 0 0;padding:6px" value="' + (sp.gajiPokok || 0) + '"></div>' +
@@ -14154,11 +14171,11 @@
         '<div class="grid-2" style="gap:6px">' + daf.map(function (x) {
           var k = RUTE.kota[x.id], r0 = x.j.ruas[0], kd = RUTE.infoKondisi ? RUTE.infoKondisi(r0) : { nama: 'Mulus' };
           var infoR = [singkatProvTrv(k.prov || k.pulau), kd.nama.split(' ')[0]];
-          if (x.j.tol) infoR.push('Tol ' + rupiahPendek(x.j.tol));
-          if (x.j.laut) infoR.push('Feri ' + rupiahPendek(x.j.laut));
+          if (x.j.tol) infoR.push('Tol ' + formatUangAktifPendek(x.j.tol));
+          if (x.j.laut) infoR.push('Feri ' + formatUangAktifPendek(x.j.laut));
           return '<div class="kartu-item" style="padding:7px 9px;gap:3px"><div class="ki-top" style="gap:4px;margin-bottom:2px"><span class="ki-tag">' + x.j.km.toLocaleString('id-ID') + ' km</span><span class="ki-tag">' + (x.j.laut ? '⛴️ Feri' : esc(kd.nama.split(' ')[0])) + '</span></div>' +
             '<b style="font-size:12.5px;line-height:1.2">' + esc(k.nama) + '</b><small style="font-size:10.5px;line-height:1.25">' + esc(infoR.join(' · ')) + '</small>' +
-            '<div style="font-size:12px;font-weight:800;color:#0f766e;margin-top:2px">' + rupiahPendek(RUTE.tarifStandar(x.j, m)) + '/kursi</div></div>';
+            '<div style="font-size:12px;font-weight:800;color:#0f766e;margin-top:2px">' + formatUangAktifPendek(RUTE.tarifStandar(x.j, m, S)) + '/kursi</div></div>';
         }).join('') + '</div>';
     }
     /* tab === 'sendiri' (super ringkas & fokus langsung jalan!) */

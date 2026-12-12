@@ -6,7 +6,15 @@
   var KAL = function () { return g.KK_KAL; };
   var UANG = function () { return g.KK_UANG; };
 
-  function rp(n) { return 'Rp' + Math.round(n || 0).toLocaleString('id-ID'); }
+  function rp(n, S) {
+    if (S && g.KK_LN && g.KK_LN.formatDariRp) return g.KK_LN.formatDariRp(S, n);
+    return 'Rp' + Math.round(n || 0).toLocaleString('id-ID');
+  }
+  function skalaUpahKar(S) {
+    var fu = (g.KK_SEJARAH && g.KK_SEJARAH.fu && S && S.hari != null) ? g.KK_SEJARAH.fu(S) : 1;
+    var fNeg = (g.KK_LN && g.KK_LN.faktorGajiNegara && S) ? g.KK_LN.faktorGajiNegara(S) : 1;
+    return fu * fNeg;
+  }
   function batas(v, a, b) { return Math.max(a == null ? 0 : a, Math.min(b == null ? 100 : b, v)); }
 
   var SEKTOR = [
@@ -224,36 +232,43 @@
     return null;
   }
 
-  function profilJob(kj) {
+  function profilJob(kj, S) {
     if (!kj) return PROFIL_SEKTOR.kantor;
     var sek = PROFIL_SEKTOR[kj.sektor || 'kantor'] || PROFIL_SEKTOR.kantor;
     var ov = OVERRIDE_JOB[kj.id] || {};
     var mult = ov.insentifMult || 1;
+    var fUp = S ? skalaUpahKar(S) : 1;
     var tInti = ov.tugasInti || sek.tugasInti;
     var tKhus = ov.tugasKhusus || sek.tugasKhusus;
     return {
       sektor: kj.sektor || 'kantor',
       namaSektor: sek.namaSektor,
       hariKerja: kj.hariKerja || sek.hariKerja,
-      makanHarian: sek.makanHarian,
-      transportHarian: sek.transportHarian,
-      tunjJabatan: sek.tunjJabatan,
-      potongTelat: sek.potongTelat,
-      potongMangkir: sek.potongMangkir,
-      lemburPerJam: Math.round(sek.lemburPerJam * mult),
+      makanHarian: Math.round(sek.makanHarian * fUp / 1000) * 1000,
+      transportHarian: Math.round(sek.transportHarian * fUp / 1000) * 1000,
+      tunjJabatan: Math.round(sek.tunjJabatan * fUp / 5000) * 5000,
+      potongTelat: Math.round(sek.potongTelat * fUp / 1000) * 1000,
+      potongMangkir: Math.round(sek.potongMangkir * fUp / 5000) * 5000,
+      lemburPerJam: Math.round(sek.lemburPerJam * mult * fUp / 1000) * 1000,
       bonusKuartal: sek.bonusKuartal || 0,
       gajiKe13: !!sek.gajiKe13,
       pangkat: ov.pangkat || sek.pangkat,
       aturan: kj.aturan || sek.aturan,
       tugasInti: {
         nama: tInti.nama, ikon: tInti.ikon, mnt: tInti.mnt, stm: tInti.stm, str: tInti.str, kpi: tInti.kpi,
-        insentif: Math.round(tInti.insentif * mult), ket: tInti.ket
+        insentif: Math.round(tInti.insentif * mult * fUp / 5000) * 5000, ket: tInti.ket
       },
       tugasKhusus: {
         nama: tKhus.nama, ikon: tKhus.ikon, mnt: tKhus.mnt, stm: tKhus.stm, str: tKhus.str, kpi: tKhus.kpi,
-        insentif: Math.round(tKhus.insentif * mult), ket: tKhus.ket
+        insentif: Math.round(tKhus.insentif * mult * fUp / 5000) * 5000, ket: tKhus.ket
       },
-      eventAcak: sek.eventAcak
+      eventAcak: (sek.eventAcak || []).map(function (ev) {
+        return {
+          teks: ev.teks, kpi: ev.kpi,
+          bonus: ev.bonus ? Math.round(ev.bonus * fUp / 5000) * 5000 : 0,
+          potong: ev.potong ? Math.round(ev.potong * fUp / 5000) * 5000 : 0
+        };
+      })
     };
   }
 
@@ -309,7 +324,7 @@
   function hitungEstimasiSlip(S) {
     var k = siapkan(S), kj = cariJob(k.id);
     if (!kj) return null;
-    var pf = profilJob(kj);
+    var pf = profilJob(kj, S);
     var pokok = gajiPokokLevel(S, kj);
     var hadir = k.hadirBulan || 0;
     var tunjMakan = hadir * pf.makanHarian;
@@ -338,7 +353,7 @@
     if (k.harian.cuti) return 'Hari ini kamu sudah mengambil cuti/izin resmi.';
     if (k.harian.absen) return 'Kamu sudah absen masuk hari ini. Lanjutkan tugas harianmu!';
     if (S.diri && S.diri.stamina < 15) return 'Stamina terlalu lemah untuk masuk kerja. Istirahat atau makan dulu.';
-    var pf = profilJob(kj);
+    var pf = profilJob(kj, S);
     var mSkrg = Math.floor(S.menit || 480) % 1440;
     var batasMasuk = ((kj.jamMasuk || 8) * 60) + 20;
     var telat = mSkrg > batasMasuk;
@@ -354,7 +369,7 @@
       if (k.telatBulan >= 4 && k.sp.length < 3) {
         k.sp.push({ hari: S.hari, tingkat: k.sp.length + 1, alasan: 'Terlambat absen berulang (' + k.telatBulan + '× bulan ini)' });
       }
-      return { ok: true, menit: 20, teks: '⏰ Absen masuk TERLAMBAT di ' + kj.kantorNama + '! Potongan telat ' + rp(pf.potongTelat) + ' & KPI -5%.' + (k.telatBulan >= 4 ? ' ⚠️ Kena Surat Peringatan (SP' + k.sp.length + ')!' : '') };
+      return { ok: true, menit: 20, teks: '⏰ Absen masuk TERLAMBAT di ' + kj.kantorNama + '! Potongan telat ' + rp(pf.potongTelat, S) + ' & KPI -5%.' + (k.telatBulan >= 4 ? ' ⚠️ Kena Surat Peringatan (SP' + k.sp.length + ')!' : '') };
     }
     k.kpi = batas((k.kpi || 65) + 3, 0, 100);
     return { ok: true, menit: 15, teks: '✅ Absen masuk tepat waktu di ' + kj.kantorNama + ' (' + pangkatSekarang(S) + ')! KPI +3%. Kerjakan SOP & tugas harianmu sekarang.' };
@@ -370,7 +385,7 @@
     var isKhusus = tipe === 'khusus';
     if (!isKhusus && k.harian.inti) return 'Tugas SOP inti hari ini sudah beres! Lanjutkan ke tugas khusus atau lembur.';
     if (isKhusus && k.harian.khusus) return 'Tugas khusus profesi hari ini sudah selesai dikerjakan.';
-    var pf = profilJob(kj);
+    var pf = profilJob(kj, S);
     var tg = isKhusus ? pf.tugasKhusus : pf.tugasInti;
     if (S.diri && S.diri.stamina < 16) return 'Stamina kurang! Makan/minum kopi dulu sebelum lanjut kerja.';
 
@@ -394,15 +409,15 @@
       if (ev.kpi) k.kpi = batas(k.kpi + ev.kpi, 0, 100);
       if (ev.bonus) {
         k.insentifBulan += ev.bonus;
-        evTeks = ' ' + ev.teks + ' (+' + rp(ev.bonus) + ' ke slip)';
+        evTeks = ' ' + ev.teks + ' (+' + rp(ev.bonus, S) + ' ke slip)';
       } else if (ev.potong) {
         k.potonganBulan = (k.potonganBulan || 0) + ev.potong;
-        evTeks = ' ' + ev.teks + ' (-' + rp(ev.potong) + ')';
+        evTeks = ' ' + ev.teks + ' (-' + rp(ev.potong, S) + ')';
       }
     }
     return {
       ok: true, menit: tg.mnt,
-      teks: tg.ikon + ' Selesai: ' + tg.nama + '! KPI ' + Math.round(k.kpi) + '% · Insentif/komisi +' + rp(ins) + ' dicatat ke slip gaji.' + evTeks
+      teks: tg.ikon + ' Selesai: ' + tg.nama + '! KPI ' + Math.round(k.kpi) + '% · Insentif/komisi +' + rp(ins, S) + ' dicatat ke slip gaji.' + evTeks
     };
   }
 
@@ -414,7 +429,7 @@
     if (!k.harian.absen && hariKerjaAktif(S)) return 'Absen masuk kerja dulu sebelum ambil lembur.';
     if (k.harian.lembur) return 'Kamu sudah mengambil lembur hari ini. Jaga kesehatan!';
     if (S.diri && S.diri.stamina < 20) return 'Stamina terlalu rendah untuk lembur.';
-    var pf = profilJob(kj);
+    var pf = profilJob(kj, S);
     var jamL = 2;
     var upahL = Math.round(pf.lemburPerJam * jamL * (1 + ((k.level || 1) - 1) * 0.12) / 5000) * 5000;
     k.harian.lembur = true;
@@ -426,7 +441,7 @@
       S.diri.kenyang = batas((S.diri.kenyang || 60) - 10, 0, 100);
     }
     if (g.KK_HIDUP && g.KK_HIDUP.ubahStres) g.KK_HIDUP.ubahStres(S, 10);
-    return { ok: true, menit: 120, teks: '🌙 Lembur ' + jamL + ' jam selesai! Upah lembur +' + rp(upahL) + ' masuk rekap slip gaji & KPI +6%.' };
+    return { ok: true, menit: 120, teks: '🌙 Lembur ' + jamL + ' jam selesai! Upah lembur +' + rp(upahL, S) + ' masuk rekap slip gaji & KPI +6%.' };
   }
 
   /* Aksi 5: Ambil Cuti Tahunan (agar bebas mangkir) */
@@ -469,7 +484,7 @@
     k.level = (k.level || 1) + 1;
     k.kpi = 70;
     var pBaru = pangkatSekarang(S), gjBaru = gajiPokokLevel(S, kj);
-    return { ok: true, teks: '🎉 SELAMAT NAIK PANGKAT! Kini jabatanmu ' + pBaru + ' (Lv.' + k.level + ') · Gaji pokok naik menjadi ' + rp(gjBaru) + '/bln!' };
+    return { ok: true, teks: '🎉 SELAMAT NAIK PANGKAT! Kini jabatanmu ' + pBaru + ' (Lv.' + k.level + ') · Gaji pokok naik menjadi ' + rp(gjBaru, S) + '/bln!' };
   }
 
   /* Dipanggil di pergantian hari dari kehidupan.js: cek mangkir kemarin, gajian bulanan rinci, bonus kuartal, gaji ke-13, & mutasi SP */
@@ -478,7 +493,7 @@
     if (!k.id) return kabar;
     var kj = cariJob(k.id);
     if (!kj) return kabar;
-    var pf = profilJob(kj);
+    var pf = profilJob(kj, S);
     var tL = KAL().tgl(nLama), tB = KAL().tgl(nBaru);
 
     /* 1. Cek apakah kemarin hari kerja tapi pemain mangkir tanpa absen & tanpa cuti */
@@ -499,7 +514,7 @@
           }
           kabar.push('⚠️ Kamu mendapat SP' + lvlSp + ' dari ' + kj.kantorNama + ' karena sering mangkir kerja!');
         } else {
-          kabar.push('⚠️ Kemarin mangkir dari ' + kj.kantorNama + ': potong ' + rp(pf.potongMangkir) + ' & KPI -10%.');
+          kabar.push('⚠️ Kemarin mangkir dari ' + kj.kantorNama + ': potong ' + rp(pf.potongMangkir, S) + ' & KPI -10%.');
         }
       }
     }
@@ -520,19 +535,21 @@
           gaji13Rp = slip.pokok;
         }
         var totalMasuk = slip.totalBersih + bonusKuartalRp + gaji13Rp;
-        if (S.bank) {
+        if (UANG() && UANG().tambahBank) {
+          UANG().tambahBank(S, totalMasuk, 'Gaji ' + kj.nama + ' (' + slip.pangkat + ')');
+        } else if (S.bank) {
           S.bank.saldo += totalMasuk;
           S.bank.mutasi = S.bank.mutasi || [];
           S.bank.mutasi.unshift({ n: nBaru, ket: 'Gaji ' + kj.nama + ' (' + slip.pangkat + ')', jml: totalMasuk });
+          S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + totalMasuk;
         }
-        S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + totalMasuk;
         slip.bulan = tL.m + '/' + tL.y;
         slip.bonusKuartal = bonusKuartalRp;
         slip.gaji13 = gaji13Rp;
         slip.totalMasuk = totalMasuk;
         k.riwayatSlip.unshift(slip);
         if (k.riwayatSlip.length > 6) k.riwayatSlip.length = 6;
-        kabar.push('💼 Slip Gaji ' + kj.nama + ' (' + slip.pangkat + '): ' + rp(totalMasuk) + ' cair ke bank!' + (bonusKuartalRp ? ' (termasuk Bonus Kuartal ' + rp(bonusKuartalRp) + ')' : '') + (gaji13Rp ? ' (termasuk Gaji ke-13 ' + rp(gaji13Rp) + ')' : ''));
+        kabar.push('💼 Slip Gaji ' + kj.nama + ' (' + slip.pangkat + '): ' + rp(totalMasuk, S) + ' cair ke bank!' + (bonusKuartalRp ? ' (termasuk Bonus Kuartal ' + rp(bonusKuartalRp, S) + ')' : '') + (gaji13Rp ? ' (termasuk Gaji ke-13 ' + rp(gaji13Rp, S) + ')' : ''));
       }
       /* Reset counter bulanan & tambah hak cuti 1 hari (maks 12) */
       k.hadirBulan = 0; k.insentifBulan = 0; k.lemburBulan = 0; k.jamLemburBulan = 0;

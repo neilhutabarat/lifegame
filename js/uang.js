@@ -250,10 +250,17 @@
     S.uang.dompet -= jml;
     return true;
   }
-  /* P293: Fungsi resmi tambahDompet & tambahBank (fix upah supir bus, kode hadiah, & pencairan USD) */
-  function tambahDompet(S, jml, ket) {
+  /* P293/P607: Fungsi resmi tambahDompet & tambahBank (otomatis ke mata uang/bank negara aktif saat di luar negeri) */
+  function tambahDompet(S, jml, ket, opsi) {
     jml = Math.max(0, Math.round(+jml || 0));
     if (!S || jml <= 0) return false;
+    var im = infoAsingAktif(S, opsi);
+    if (im && im.asing && g.KK_EKO && g.KK_EKO.terimaLn && g.KK_LN && g.KK_LN.dariRupiah) {
+      var nomLok = g.KK_LN.dariRupiah(S, jml, im);
+      g.KK_EKO.terimaLn(S, im.mata, nomLok);
+      S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + jml;
+      return true;
+    }
     S.uang = S.uang || { kecil: 0, besar: 0, dompet: 0 };
     S.uang.dompet = (S.uang.dompet || 0) + jml;
     S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + jml;
@@ -263,9 +270,19 @@
     }
     return true;
   }
-  function tambahBank(S, jml, ket) {
+  function tambahBank(S, jml, ket, opsi) {
     jml = Math.max(0, Math.round(+jml || 0));
     if (!S || jml <= 0) return false;
+    var im = infoAsingAktif(S, opsi);
+    if (im && im.asing && g.KK_LN && g.KK_LN.bankLnAktif && g.KK_LN.dariRupiah) {
+      var bLn = g.KK_LN.bankLnAktif(S, im.neg);
+      var nomLokB = g.KK_LN.dariRupiah(S, jml, im);
+      bLn.buka = true;
+      bLn.saldo = Math.round(((bLn.saldo || 0) + nomLokB) * 100) / 100;
+      if (bLn.rekening) bLn.rekening[bLn.id] = bLn.saldo;
+      S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + jml;
+      return true;
+    }
     S.bank = S.bank || { id: 'bca', saldo: 0, mutasi: [] };
     S.bank.saldo = (S.bank.saldo || 0) + jml;
     S.penghasilanBulanIni = (S.penghasilanBulanIni || 0) + jml;
