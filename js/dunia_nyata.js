@@ -772,17 +772,20 @@
     var kd = kulinerDaerah(S);
     var item = kd.daftar.filter(function (x) { return x.id === id; })[0];
     if (!item) return 'Menu kuliner tidak ditemukan.';
-    var by = g.KK_UANG.bayarPilihan(S, item.harga, 'Kuliner ' + kd.label + ': ' + item.nama, S._metodeBayar || 'dompet');
+    var pasKd = (g.KK_DIRI && g.KK_DIRI.pasanganIkutTravel) ? g.KK_DIRI.pasanganIkutTravel(S) : null;
+    var biayaKd = item.harga * (pasKd ? 2 : 1);
+    var by = g.KK_UANG.bayarPilihan(S, biayaKd, 'Kuliner ' + kd.label + ': ' + item.nama + (pasKd ? ' (2× berdua ' + pasKd.nama + ')' : ''), S._metodeBayar || 'dompet');
     if (by !== true) return by;
-    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + item.harga;
+    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + biayaKd;
     S.diri.kenyang = batas((S.diri.kenyang || 0) + (item.kenyang || 0));
     var mnKd = (!(!item.kenyang && item.minum) && (item.kenyang || 0) > 0) ? Math.max(item.minum || 0, item.kenyang >= 45 ? 75 : 45) : (item.minum || 0);
     S.diri.minum = batas((S.diri.minum || 0) + mnKd);
+    if (pasKd) pasKd.bahagia = Math.min(100, (pasKd.bahagia || 75) + 3);
     if (item.stamina) S.diri.stamina = batasS(S, (S.diri.stamina || 0) + item.stamina);
     if (item.sehat) S.diri.kesehatan = batas((S.diri.kesehatan || 100) + 2);
     catatKalori(S, item.kalori || 420, !!item.sehat);
-    var hrgTks = (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, item.harga) : rp(item.harga);
-    return { ok: true, menit: 15, teks: item.nama + ' (' + hrgTks + ') mantap! Kenyang +' + item.kenyang + '% · Minum +' + mnKd + '%.' };
+    var hrgTks = (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, biayaKd) : rp(biayaKd);
+    return { ok: true, menit: 15, teks: item.nama + (pasKd ? ' (2× berdua ' + pasKd.nama + ')' : '') + ' (' + hrgTks + ') mantap! Kenyang +' + item.kenyang + '% · Minum +' + mnKd + '%.' };
   }
 
   /* ---------- 5. Bencana Alam Nusantara + Masker N95 ---------- */

@@ -1505,17 +1505,20 @@
   function itemMakan(id) { return N.makanan.concat(N.minuman).filter(function (x) { return x.id === id; })[0]; }
   function beli(S, id, cara) {
     var d = S.diri, x = itemMakan(id); if (!x) return 'Tidak dikenal.';
+    var pasTrvB = pasanganIkutTravel(S);
+    var multPorsi = pasTrvB ? 2 : 1;
     var isMinuman = (N.minuman || []).some(function (m) { return m.id === id; });
     var mnBeli = (!isMinuman && (x.kenyang || 0) > 0) ? Math.max(x.minum || 0, x.kenyang >= 50 ? 75 : 45) : (x.minum || 0);
     if (cara === 'gofood') {
-      var biaya = hargaGofood(S, x);
-      var byGf = g.KK_UANG.bayarPilihan(S, biaya, 'GoFood ' + x.nama, S._metodeBayar || 'bank');
+      var biaya = hargaGofood(S, x) * multPorsi;
+      var byGf = g.KK_UANG.bayarPilihan(S, biaya, 'GoFood ' + x.nama + (pasTrvB ? ' (2× berdua ' + pasTrvB.nama + ')' : ''), S._metodeBayar || 'bank');
       if (byGf !== true) return byGf;
       S.hariIni.pribadi = (S.hariIni.pribadi || 0) + biaya;
       d.kiriman = d.kiriman || []; d.kiriman.push({ tiba: S.hari * 1440 + S.menit + N.makanOjol.tunggu, kenyang: x.kenyang, minum: mnBeli, nama: x.nama });
-      return { ok: true, menit: 0, teks: 'Pesan ' + x.nama + ' lewat GoFood ' + rp(biaya) + ' termasuk ongkir. Sampai sekitar ' + N.makanOjol.tunggu + ' menit lagi.' };
+      if (pasTrvB) pasTrvB.bahagia = Math.min(100, (pasTrvB.bahagia || 75) + 2);
+      return { ok: true, menit: 0, teks: 'Pesan ' + x.nama + (pasTrvB ? ' (2× porsi berdua ' + pasTrvB.nama + ')' : '') + ' lewat GoFood ' + rp(biaya) + ' termasuk ongkir. Sampai sekitar ' + N.makanOjol.tunggu + ' menit lagi.' };
     }
-    var h = hargaItem(S, x);
+    var h = hargaItem(S, x) * multPorsi;
     /* P87 (Ide #3): Biaya parkir receh realistis Rp2.000 (motor) / Rp5.000 (mobil) saat berhenti jajan di luar rumah (maks 1x per 3 jam) */
     var parkirRp = 0;
     var slotParkir = Math.floor((S.hari * 1440 + S.menit) / 180);
@@ -1524,10 +1527,11 @@
       parkirRp = pakaiMblP ? 5000 : 2000;
       S._slotParkirTerakhir = slotParkir;
     }
-    var byW = g.KK_UANG.bayarPilihan(S, h + parkirRp, 'Warung: ' + x.nama + (parkirRp ? ' + Parkir' : ''), S._metodeBayar || 'dompet');
+    var byW = g.KK_UANG.bayarPilihan(S, h + parkirRp, 'Warung: ' + x.nama + (pasTrvB ? ' (2× berdua)' : '') + (parkirRp ? ' + Parkir' : ''), S._metodeBayar || 'dompet');
     if (byW !== true) return byW;
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + h + parkirRp;
     d.kenyang = batas(d.kenyang + x.kenyang); d.minum = batas(d.minum + mnBeli);
+    if (pasTrvB) pasTrvB.bahagia = Math.min(100, (pasTrvB.bahagia || 75) + 2);
     if (x.melek) d.stamina = batasS(S, d.stamina + x.melek);
     /* P87 (Ide #6): Dampak pola makan jangka panjang (Asam lambung, Kolesterol, Imun) */
     if (id === 'gorengan' || id === 'mie') {
@@ -1547,7 +1551,7 @@
       warnaMinum: warnaM,
       alatMakan: alatM,
       namaMenu: x.nama,
-      teks: ('Beli ' + x.nama + ' di warung terdekat ') + rp(h) + (parkirRp ? ' (+Parkir ' + rp(parkirRp) + ')' : '') + '.'
+      teks: ('Beli ' + x.nama + (pasTrvB ? ' (2× berdua ' + pasTrvB.nama + ')' : '') + ' di warung terdekat ') + rp(h) + (parkirRp ? ' (+Parkir ' + rp(parkirRp) + ')' : '') + '.'
     };
   }
   /* makanan GoFood sampai */
@@ -2415,7 +2419,7 @@
     if (!S.hp.cas) {
       if (S.diri.posisi === 'kos' && S.rumah.padam) return 'Listrik ' + tempat(S) + ' sedang padam. Isi token PLN dulu.';
       var adaColokTravel = !!(S.travel && S.travel.aktif && S.travel.status === 'tunggu');
-      var adaColokWarkop = !!(S.ojek && S.ojek.diWarkop) || !!(S.diri.diTempat && S.diri.diTempat.colokan) || diKapalAktif(S); /* P556 */
+      var adaColokWarkop = !!(S.ojek && S.ojek.diWarkop) || !!(S.diri.diTempat && S.diri.diTempat.colokan) || diKapalAktif(S) || hotelAktif(S) || !!(S.hotelAktif && S.hotelAktif.id); /* P597 */
       if (S.diri.posisi !== 'kos' && (S.usaha && S.usaha.berhentiSewa) && !adaColokWarkop && !adaColokTravel) return 'Kamu sedang di jalan! Pulang ke rumah/kos atau singgah di warkop untuk colok charger listrik.';
       if (S.diri.posisi === 'kedai' && g.KK_USAHA && !g.KK_USAHA.listrikNyala(S)) return 'Listrik sedang padam.';
       if (S.hp.baterai >= 100) return 'Baterai HP sudah penuh 100%.';
@@ -2608,7 +2612,7 @@
     return { ok: true, teks: '🔋 ' + ada.length + ' Power Bank ' + merkUtama + ' tersambung ke HP (total ' + Math.round(rSum.sisaMah).toLocaleString('id-ID') + ' mAh)!' };
   }
   /* P551: hotel/penginapan dianggap ada listrik selama masih menginap (sampai pergi dari hotel / berangkat lagi) */
-  function hotelAktif(S) { return !!(S.diri && S.diri.diHotelHari != null && S.diri.posisi !== 'kos'); } /* P552: tetap di hotel sampai pergi (bukan hanya hari yang sama) */
+  function hotelAktif(S) { return !!((S && S.hotelAktif && S.hotelAktif.id) || (S.diri && S.diri.diHotelHari != null && S.diri.posisi !== 'kos')); } /* P597 */
   function diKapalAktif(S) { return !!(S && S.kapalExpress && S.kapalExpress.trip); } /* P556: di kabin kapal (sedang berlayar) ada colokan listrik */
   function listrikDiTempatIni(S) { /* P551: rumah, hotel, warung/kafe/minimarket dengan colokan, atau warkop pangkalan */
     var d = S.diri || {};
@@ -4023,7 +4027,7 @@
         g.KK_TEMAN.catatRiwayatHbNpc(stafTarget, 'pemain', S.namaPemain || 'Kamu', S.hari);
       }
       catatRiwayatHb(S, { id: 'krukapal:' + stafTarget.id, nama: stafTarget.nama, peran: stafTarget.jabatan || 'Kru Kapal', gender: stafTarget.gender }, { ket: 'Kru Kapal / Simpanan' });
-      var teksKru = 'Momen intim diam-diam bersama ' + stafTarget.nama + ' (' + (stafTarget.jabatan || 'Kru Kapal') + ') selesai. Stamina penuh 100%, hubungan naik ke ' + Math.round(stafTarget.hubungan) + '%.';
+      var teksKru = 'Momen intim diam-diam bersama ' + stafTarget.nama + ' (' + (stafTarget.jabatan || 'Kru Kapal') + ') selesai. Stamina penuh ' + Math.round(S.diri.stamina) + '%, hubungan naik ke ' + Math.round(stafTarget.hubungan) + '%.';
       delete S._hbDenganIzinResmi;
       return { ok: true, malam: false, menit: durasiMenit, bangun: 240, teks: (isLong ? '🔥 Long Time + Foreplay: ' : '⚡ Short Time: ') + teksKru, tempat: diHotel ? 'hotel' : 'kabin', nama: stafTarget.nama };
     }
@@ -4039,7 +4043,7 @@
         stafTarget.hamil = { mulai: S.hari, lahir: S.hari + 270 };
         hamilStaf = true;
       }
-      var teksStaf = 'Hubungan rahasia bersama karyawan ' + stafTarget.nama + ' selesai. Stamina penuh 100%, kesetiaan ' + stafTarget.nama + ' naik ke 100%!' +
+      var teksStaf = 'Hubungan rahasia bersama karyawan ' + stafTarget.nama + ' selesai. Stamina penuh ' + Math.round(S.diri.stamina) + '%, kesetiaan ' + stafTarget.nama + ' naik ke 100%!' +
         (hamilStaf ? ' ⚠️ ' + (pakaiKondom ? 'Meski pakai kondom (risiko 1%): ' : 'Tanpa pengaman (peluang 87%): ') + stafTarget.nama + ' positif HAMIL anakmu!' : '');
       var psSah2 = pasanganAktif(S);
       var denganIzinS = !!(S._hbDenganIzinResmi);
@@ -4085,7 +4089,7 @@
         hamilBaru = true;
       }
     }
-    var teks = (isLong ? '🔥 Long Time + Foreplay bersama ' : '⚡ Short Time bersama ') + p.nama + ' (' + labelPeran(S, p) + ') selesai' + (adaFp || isLong ? ' (didahului foreplay hangat — kepuasan & romansa maksimal!)' : '') + (pakaiGerigi ? ' (memakai Kondom Bergerigi — kepuasan maksimal!)' : '') + '. HB bar 0%, Perasaan ' + Math.round(p.perasaan) + '%, Stamina' + (jenisTarget === 'pasangan' ? ', Kesehatan & Kebahagiaan' : ' & Bahagia') + ' penuh 100%!' +
+    var teks = (isLong ? '🔥 Long Time + Foreplay bersama ' : '⚡ Short Time bersama ') + p.nama + ' (' + labelPeran(S, p) + ') selesai' + (adaFp || isLong ? ' (didahului foreplay hangat — kepuasan & romansa maksimal!)' : '') + (pakaiGerigi ? ' (memakai Kondom Bergerigi — kepuasan maksimal!)' : '') + '. HB bar 0%, Perasaan ' + Math.round(p.perasaan) + '%, Stamina penuh ' + Math.round(S.diri.stamina) + '%' + (jenisTarget === 'pasangan' ? ', Kesehatan & Kebahagiaan penuh!' : ' & Bahagia penuh!') +
       (malamSkipSubuh ? ' Tidur nyenyak hingga pukul 04.00 subuh.' : ' (' + durasiMenit + ' menit).') +
       (terlindungi ? ' (Memakai ' + (pakaiKondom ? 'kondom' : 'KB') + ' · proteksi 99%).' : ' (Tanpa kontrasepsi — peluang hamil 87%).') +
       (hamilBaru && isSerumahK3 ? (' ⚠️ ' + p.nama + ' HAMIL dan mulai menuntut kejelasan pernikahan!') : '');
@@ -5918,17 +5922,170 @@
     { id: 'hotel5', nama: 'Hotel Bintang 5 Mewah', harga: 1800000, jam: 8, stamina: 100, sehat: 40, bersalah: 40, kebal: 3, ket: 'Kamar mewah + spa, stamina & kesehatan prima, kebal sakit 3 hr' }
   ];
   if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(PENGINAPAN_LUAR, ['harga'], 'harga'); /* P196: harga ikut tahun game */
+  function pasanganIkutTravel(S) {
+    if (!S) return null;
+    if (S.hotelAktif && S.hotelAktif.pasanganId && S.keluarga) {
+      var kHot = S.keluarga.filter(function (k) { return k && k.id === S.hotelAktif.pasanganId; })[0];
+      if (kHot) return kHot;
+    }
+    var T = S.travel;
+    if (!T || !T.aktif) return null;
+    if (T.trip && T.trip.penumpangPasangan && S.keluarga) {
+      var kTr = S.keluarga.filter(function (k) { return k && k.id === T.trip.penumpangPasangan.id; })[0];
+      if (kTr) return kTr;
+    }
+    if (T.bawaIstri && daftarPasangan) {
+      var kotaT = T.di || S.kota;
+      return daftarPasangan(S).filter(function (p) {
+        if (!p || p.phLuar) return false;
+        var kP = kotaKeluarga(S, p);
+        return kP === kotaT;
+      })[0] || null;
+    }
+    return null;
+  }
+  var HOTEL_ROOM_SERVICE = [
+    { id: 'nasgor_hotel', nama: 'Nasi Goreng & Teh Hangat Hotel', harga: 65000, ky: 85, mn: 75, st: 8, sehat: 2, ket: 'Hidangan hangat diantar langsung ke kamar' },
+    { id: 'buffet_hotel', nama: 'Sarapan / Brunch Buffet Hotel', harga: 95000, ky: 92, mn: 88, st: 12, sehat: 4, ket: 'Menu lengkap prasmanan + kopi & jus segar' },
+    { id: 'steak_hotel', nama: 'Wagyu Tenderloin Steak & Mocktail', harga: 185000, ky: 100, mn: 95, st: 18, sehat: 6, ket: 'Fine dining mewah di kamar suite' },
+    { id: 'dessert_hotel', nama: 'Kopi Specialty, Dessert & Buah Segar', harga: 55000, ky: 45, mn: 85, st: 10, sehat: 2, ket: 'Camilan & minuman santai sambil menonton TV' }
+  ];
+  if (window.KK_SEJARAH && window.KK_SEJARAH.daftar) window.KK_SEJARAH.daftar(HOTEL_ROOM_SERVICE, ['harga'], 'harga');
+  function masukHotel(S, id) {
+    var x = PENGINAPAN_LUAR.filter(function (p) { return p.id === id; })[0];
+    if (!x) return 'Pilihan penginapan tidak ditemukan.';
+    var fmtH = function (v) { return (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, v) : rp(v); };
+    var byrH = g.KK_UANG && g.KK_UANG.bayarPilihan
+      ? (g.KK_UANG.bayarPilihan(S, x.harga, 'Check-in ' + x.nama, S._metodeBayar || 'dompet') === true ||
+         g.KK_UANG.bayarPilihan(S, x.harga, 'Check-in ' + x.nama, 'bank') === true ||
+         g.KK_UANG.bayarPilihan(S, x.harga, 'Check-in ' + x.nama, 'ewallet') === true)
+      : false;
+    if (!byrH) return 'Uang tidak cukup untuk check-in ' + x.nama + ' (' + fmtH(x.harga) + ').';
+    S.hariIni = S.hariIni || {};
+    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + x.harga;
+    var pasIkut = pasanganIkutTravel(S);
+    var kelasMap = { melati: 1, wisma: 2, hotel3: 3, hotel4: 4, hotel5: 5 };
+    var kotaAkt = kabDi(S) || S.kota || 'pontianak';
+    var kotaNama = (g.KK_RUTE && g.KK_RUTE.nama) ? g.KK_RUTE.nama(kotaAkt) : kotaAkt;
+    S.hotelAktif = {
+      id: x.id,
+      nama: x.nama,
+      kelas: kelasMap[x.id] || 3,
+      harga: x.harga,
+      jam: x.jam,
+      stamina: x.stamina,
+      sehat: x.sehat,
+      bersalah: x.bersalah || 0,
+      kebal: x.kebal || 0,
+      kotaId: kotaAkt,
+      kotaNama: kotaNama,
+      hariMasuk: S.hari || 0,
+      pasanganId: pasIkut ? pasIkut.id : null,
+      pasanganNama: pasIkut ? pasIkut.nama : null,
+      sudahTidur: false,
+      dariTravel: !!(S.travel && S.travel.aktif)
+    };
+    S.diri.diHotelHari = S.hari;
+    S.diri.posisi = 'luar';
+    if (pasIkut) pasIkut.bahagia = Math.min(100, (pasIkut.bahagia || 75) + (kelasMap[x.id] >= 4 ? 10 : 5));
+    return {
+      ok: true,
+      hotel: S.hotelAktif,
+      teks: '🏨 Check-in di ' + x.nama + ' (' + kotaNama + ', ' + fmtH(x.harga) + ')' + (pasIkut ? ' bersama ' + pasIkut.nama : '') + '! Nikmati fasilitas kamar, istirahat, room service, atau HB.'
+    };
+  }
+  function tidurDiHotel(S) {
+    var H = S && S.hotelAktif;
+    if (!H) return 'Kamu tidak sedang berada di kamar hotel.';
+    var maxStIn = g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100;
+    var stAwal = Math.max(0, Math.min(maxStIn, S.diri.stamina || 0));
+    var jamNatural = Math.max(5, Math.min(9, Math.round((5 + ((Math.max(0, 100 - stAwal)) / 100) * 4) * 10) / 10));
+    S.diri.stamina = H.kelas >= 3 ? maxStIn : Math.min(maxStIn, Math.max(S.diri.stamina || 0, H.stamina || 85));
+    S.diri.kesehatan = Math.min(100, (S.diri.kesehatan == null ? 100 : S.diri.kesehatan) + (H.sehat || 6));
+    var akhirInap = S.hari * 1440 + Math.floor(S.menit || 0) + Math.round(jamNatural * 60);
+    S.diri.riwayatTidur = (S.diri.riwayatTidur || []).concat([{ akhir: akhirInap, jam: jamNatural }]).slice(-4);
+    S.diri._melekSejak = null;
+    if (H.bersalah) S.diri.rasaBersalah = Math.max(0, (S.diri.rasaBersalah || 0) - H.bersalah);
+    if (H.kebal) S.diri.kebalSampai = Math.max(S.diri.kebalSampai || -1, S.hari + H.kebal);
+    if ((H.kelas || 1) >= 3) { S.diri.kenyang = Math.min(100, (S.diri.kenyang || 50) + 35); S.diri.minum = Math.min(100, (S.diri.minum || 50) + 35); }
+    H.sudahTidur = true;
+    return {
+      ok: true,
+      menit: Math.round(jamNatural * 60),
+      jam: jamNatural,
+      teks: '😴 Tidur nyenyak di ' + H.nama + ' (' + String(jamNatural).replace('.', ',') + ' jam). Stamina ' + Math.round(S.diri.stamina) + '%, kesehatan ' + Math.round(S.diri.kesehatan) + '%!'
+    };
+  }
+  function roomServiceHotel(S, menuId) {
+    var H = S && S.hotelAktif;
+    if (!H) return 'Kamu tidak sedang berada di kamar hotel.';
+    var m = HOTEL_ROOM_SERVICE.filter(function (x) { return x.id === menuId; })[0];
+    if (!m) return 'Menu room service tidak ditemukan.';
+    var pas = pasanganIkutTravel(S);
+    var total = m.harga * (pas ? 2 : 1);
+    var fmtH = function (v) { return (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, v) : rp(v); };
+    var ket = 'Room Service ' + H.nama + ': ' + m.nama + (pas ? ' (2× berdua ' + pas.nama + ')' : '');
+    var byr = g.KK_UANG && g.KK_UANG.bayarPilihan
+      ? (g.KK_UANG.bayarPilihan(S, total, ket, S._metodeBayar || 'dompet') === true ||
+         g.KK_UANG.bayarPilihan(S, total, ket, 'bank') === true ||
+         g.KK_UANG.bayarPilihan(S, total, ket, 'ewallet') === true)
+      : false;
+    if (!byr) return 'Saldo tidak cukup untuk Room Service ' + m.nama + ' (' + fmtH(total) + ').';
+    S.hariIni = S.hariIni || {};
+    S.hariIni.pribadi = (S.hariIni.pribadi || 0) + total;
+    S.diri.kenyang = batas((S.diri.kenyang || 0) + m.ky);
+    S.diri.minum = batas((S.diri.minum || 0) + m.mn);
+    S.diri.stamina = batasS(S, (S.diri.stamina || 0) + (m.st || 0));
+    if (m.sehat) S.diri.kesehatan = batas((S.diri.kesehatan == null ? 100 : S.diri.kesehatan) + m.sehat);
+    if (pas) { pas.bahagia = Math.min(100, (pas.bahagia || 75) + 6); pas.perasaan = Math.min(100, (pas.perasaan || 75) + 4); }
+    return { ok: true, menit: 20, teks: '🍽️ Room Service: ' + m.nama + (pas ? ' (2× berdua ' + pas.nama + ')' : '') + ' (' + fmtH(total) + ') — kenyang ' + Math.round(S.diri.kenyang) + '%, minum ' + Math.round(S.diri.minum) + '%!' };
+  }
+  function aktivitasHotel(S, jenis) {
+    var H = S && S.hotelAktif;
+    if (!H) return 'Kamu tidak sedang berada di kamar hotel.';
+    var pas = pasanganIkutTravel(S);
+    if (jenis === 'mandi') {
+      var isJacuzzi = (H.kelas || 1) >= 4;
+      S.diri.kebersihan = 100;
+      S.diri.stamina = batasS(S, (S.diri.stamina || 50) + (isJacuzzi ? 18 : 10));
+      S.diri.kesehatan = batas((S.diri.kesehatan == null ? 100 : S.diri.kesehatan) + (isJacuzzi ? 6 : 2));
+      if (pas) { pas.bahagia = Math.min(100, (pas.bahagia || 75) + (isJacuzzi ? 8 : 4)); pas.perasaan = Math.min(100, (pas.perasaan || 75) + (isJacuzzi ? 6 : 3)); }
+      return { ok: true, menit: isJacuzzi ? 30 : 15, teks: isJacuzzi ? ('🛁 Berendam air hangat Jacuzzi mewah di ' + H.nama + (pas ? ' bersama ' + pas.nama : '') + '! Badan segar & stamina +18%.') : ('🚿 Mandi air hangat di ' + H.nama + '! Kebersihan 100% & stamina +10%.') };
+    }
+    if (jenis === 'tv') {
+      S.diri.stamina = batasS(S, (S.diri.stamina || 50) + 8);
+      S.diri.rasaBersalah = Math.max(0, (S.diri.rasaBersalah || 0) - 8);
+      if (pas) { pas.bahagia = Math.min(100, (pas.bahagia || 75) + 6); pas.perasaan = Math.min(100, (pas.perasaan || 75) + 5); }
+      return { ok: true, menit: 45, teks: '📺 Santai nonton film & TV kabel di ' + H.nama + (pas ? ' berdua ' + pas.nama : '') + '. Pikiran segar & stamina +8%.' };
+    }
+    if (jenis === 'cas') {
+      return toggleCasHp(S);
+    }
+    return 'Aktivitas hotel tidak dikenal.';
+  }
+  function keluarHotel(S) {
+    var H = S && S.hotelAktif;
+    if (!H) return { ok: false, teks: 'Tidak sedang di hotel.' };
+    var nmH = H.nama;
+    S.hotelAktif = null;
+    if (S.hp) S.hp.cas = false;
+    return { ok: true, teks: '🧳 Check-out dari ' + nmH + '. Kembali ke perjalanan!' };
+  }
   function menginapLuar(S, id) {
     var x = PENGINAPAN_LUAR.filter(function (p) { return p.id === id; })[0];
     if (!x) return 'Pilihan penginapan tidak ditemukan.';
-    if ((S.uang.dompet || 0) >= x.harga) { S.uang.dompet -= x.harga; }
-    else if (S.bank && S.bank.saldo >= x.harga) { S.bank.saldo -= x.harga; S.bank.mutasi.unshift({ n: S.hari, ket: 'Menginap di ' + x.nama, jml: -x.harga }); }
-    else return 'Uang tidak cukup untuk ' + x.nama + ' (' + rp(x.harga) + ').';
+    var fmtM = function (v) { return (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, v) : rp(v); };
+    var byrM = g.KK_UANG && g.KK_UANG.bayarPilihan
+      ? (g.KK_UANG.bayarPilihan(S, x.harga, 'Menginap di ' + x.nama, S._metodeBayar || 'dompet') === true ||
+         g.KK_UANG.bayarPilihan(S, x.harga, 'Menginap di ' + x.nama, 'bank') === true ||
+         g.KK_UANG.bayarPilihan(S, x.harga, 'Menginap di ' + x.nama, 'ewallet') === true)
+      : false;
+    if (!byrM) return 'Uang tidak cukup untuk ' + x.nama + ' (' + fmtM(x.harga) + ').';
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + x.harga;
     var maxStIn = g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100;
     var stAwal = Math.max(0, Math.min(maxStIn, S.diri.stamina || 0));
-    var jamNatural = Math.max(5, Math.min(9, Math.round((5 + ((100 - stAwal) / 100) * 4) * 10) / 10));
-    S.diri.stamina = Math.min(maxStIn, Math.max(S.diri.stamina || 0, x.stamina));
+    var jamNatural = Math.max(5, Math.min(9, Math.round((5 + ((Math.max(0, 100 - stAwal)) / 100) * 4) * 10) / 10));
+    S.diri.stamina = x.harga >= 350000 ? maxStIn : Math.min(maxStIn, Math.max(S.diri.stamina || 0, x.stamina));
     S.diri.kesehatan = Math.min(100, (S.diri.kesehatan == null ? 100 : S.diri.kesehatan) + x.sehat);
     S.diri.diHotelHari = S.hari; S.diri.posisi = 'luar'; /* P552: di hotel = bukan di rumah; listrik hotel dipakai (sampai pergi) */
     /* P544: catat tidur hotel ke riwayat tidur (sebelumnya tidak tercatat → dianggap kurang tidur & kesehatan turun) */
@@ -5938,7 +6095,7 @@
     if (x.bersalah) S.diri.rasaBersalah = Math.max(0, (S.diri.rasaBersalah || 0) - x.bersalah);
     if (x.kebal) S.diri.kebalSampai = Math.max(S.diri.kebalSampai || -1, S.hari + x.kebal);
     if (x.harga >= 350000) { S.diri.kenyang = Math.min(100, S.diri.kenyang + 35); S.diri.minum = Math.min(100, S.diri.minum + 35); }
-    return { ok: true, menit: Math.round(jamNatural * 60), jam: jamNatural, lewatHari: false, teks: 'Menginap di ' + x.nama + ' (' + rp(x.harga) + ', tidur ' + String(jamNatural).replace('.', ',') + ' jam). Stamina ' + Math.round(S.diri.stamina) + '%, kesehatan ' + Math.round(S.diri.kesehatan) + '%!' };
+    return { ok: true, menit: Math.round(jamNatural * 60), jam: jamNatural, lewatHari: false, teks: 'Menginap di ' + x.nama + ' (' + fmtM(x.harga) + ', tidur ' + String(jamNatural).replace('.', ',') + ' jam). Stamina ' + Math.round(S.diri.stamina) + '%, kesehatan ' + Math.round(S.diri.kesehatan) + '%!' };
   }
   var PAKET_BO_HOTEL = [
     { id: 'short', nama: 'Short Time (45 Menit)', pendek: 'Short Time', menit: 45, durLabel: '45 menit', faktor: 1, staminaGain: 12, sehatGain: 0, penuhMalam: false, ket: 'Sesi singkat 45 menit (langsung penetrasi & puas)' },
@@ -5946,7 +6103,7 @@
     { id: 'extra_long', nama: 'Extra Long Time (3 Jam)', pendek: 'Extra Long Time', menit: 180, durLabel: '3 jam', faktor: 3.1, staminaGain: 35, sehatGain: 4, penuhMalam: false, ket: 'Ekstra puas 3 jam dengan beberapa ronde variasi' },
     { id: 'full_inap', nama: 'Full Selama Menginap (7–8 Jam)', pendek: 'Full Menginap', menit: 450, durLabel: '7 jam 30 menit', faktor: 4.8, staminaGain: 100, sehatGain: 12, penuhMalam: true, ket: 'Ditemani penuh selama menginap semalaman (7–8 jam) sampai pagi' }
   ];
-  function bookingHotelBo(S, hotelId, cewekObj, paketId, pakaiKondom, modeDiam) {
+  function bookingHotelBo(S, hotelId, cewekObj, paketId, pakaiKondom, modeDiam, kolabIstri) {
     if (!S || !S.diri) return 'Data karakter tidak ditemukan.';
     if (g.KK_KAPAL && g.KK_KAPAL.sedangBertugas && g.KK_KAPAL.sedangBertugas(S)) return '⚓ Kamu sedang bertugas di kapal — tidak bisa check-in hotel sekarang.';
     if (S.diri.cederaIntimSampai != null && S.hari <= S.diri.cederaIntimSampai) return '⚠️ Kondisi tubuh masih dalam pemulihan medis pasca aborsi.';
@@ -5957,19 +6114,32 @@
       var stokK = (S.kesehatan && S.kesehatan.kondom) || 0;
       if (stokK <= 0) return 'Stok kondom habis! Beli kondom di Apotek dulu atau pilih Tanpa Kondom.';
     }
-    var pasSah = (!modeDiam) ? pasanganAktif(S) : null;
-    if (pasSah && !isIstriPornstar(pasSah) && (!pasSah.ldr || !pasSah.ldr.aktif) && !(S.kunjunganIstriLn && S.kunjunganIstriLn.pasId !== pasSah.id)) {
-      var izSesi = cekIzinSesiAktif(S, pasSah, 'orang_lain', cewekObj.nama);
-      if (!izSesi) {
-        return '💬 Minta izin 1× dulu ke ' + pasSah.nama + ' (atau aktifkan Mode Diam-Diam di Hotel) sebelum check-in BO bersama ' + cewekObj.nama + '!';
+    var pasKolab = kolabIstri ? (pasanganIkutTravel(S) || pasanganAktif(S)) : null;
+    if (kolabIstri) {
+      if (!pasKolab) return 'Tidak ada istri/pasangan yang sedang ikut bersamamu di hotel untuk kolab.';
+      if (!isIstriPornstar(pasKolab)) {
+        var izKol = cekIzinSesiAktif(S, pasKolab, 'cewek', cewekObj.nama) || cekIzinSesiAktif(S, pasKolab, 'orang_lain', cewekObj.nama);
+        if (!izKol) {
+          return '💬 Minta izin 1× dulu ke ' + pasKolab.nama + ' sebelum BO kolab bertiga di kamar hotel bersama ' + cewekObj.nama + '!';
+        }
+        pakaiIzinSesi(S, pasKolab, 'cewek') || pakaiIzinSesi(S, pasKolab, 'orang_lain');
       }
-      pakaiIzinSesi(pasSah);
+    } else {
+      var pasSah = (!modeDiam) ? pasanganAktif(S) : null;
+      if (pasSah && !isIstriPornstar(pasSah) && (!pasSah.ldr || !pasSah.ldr.aktif) && !(S.kunjunganIstriLn && S.kunjunganIstriLn.pasId !== pasSah.id)) {
+        var izSesi = cekIzinSesiAktif(S, pasSah, 'orang_lain', cewekObj.nama);
+        if (!izSesi) {
+          return '💬 Minta izin 1× dulu ke ' + pasSah.nama + ' (atau aktifkan Mode Diam-Diam di Hotel) sebelum check-in BO bersama ' + cewekObj.nama + '!';
+        }
+        pakaiIzinSesi(S, pasSah, 'orang_lain');
+      }
     }
     var baseTarif = Math.max(250000, Math.round(Number(cewekObj.tarifShort) || 400000));
     var tarifCewek = Math.round((baseTarif * paket.faktor) / 10000) * 10000;
-    var hargaKamar = hotel ? (hotel.harga || 0) : 0;
+    var sudahCheckIn = !!(S.hotelAktif && S.hotelAktif.id === hotel.id);
+    var hargaKamar = sudahCheckIn ? 0 : (hotel ? (hotel.harga || 0) : 0);
     var totalBiaya = hargaKamar + tarifCewek;
-    var ketBayar = hotel.nama + ' + ' + paket.pendek + ' (' + cewekObj.nama + ')';
+    var ketBayar = hotel.nama + ' + ' + paket.pendek + (kolabIstri ? ' Kolab Istri' : '') + ' (' + cewekObj.nama + ')';
     var byrOk = g.KK_UANG && g.KK_UANG.bayarPilihan
       ? (g.KK_UANG.bayarPilihan(S, totalBiaya, ketBayar, S._metodeBayar || 'dompet') === true ||
          g.KK_UANG.bayarPilihan(S, totalBiaya, ketBayar, 'bank') === true ||
@@ -5984,14 +6154,18 @@
     var boTeman = (g.KK_TEMAN && g.KK_TEMAN.simpanKontakBo)
       ? g.KK_TEMAN.simpanKontakBo(S, cewekObj, kotaId, kotaNama, baseTarif)
       : cewekObj;
-    var maxStBo = g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100;
+    var maxStBo = Math.max(100, g.KK_STAMINA_MAKS ? g.KK_STAMINA_MAKS(S) : 100);
+    S.diri.stamina = maxStBo;
     if (paket.penuhMalam) {
-      S.diri.stamina = Math.min(maxStBo, Math.max(S.diri.stamina || 0, hotel.stamina || 100));
       S.diri.kesehatan = Math.min(100, (S.diri.kesehatan == null ? 100 : S.diri.kesehatan) + (hotel.sehat || 10));
       if (hotel.kebal) S.diri.kebalSampai = Math.max(S.diri.kebalSampai || -1, (S.hari || 0) + hotel.kebal);
-      if (hargaKamar >= 350000) { S.diri.kenyang = Math.min(100, (S.diri.kenyang || 60) + 30); S.diri.minum = Math.min(100, (S.diri.minum || 60) + 30); }
-    } else {
-      S.diri.stamina = Math.min(maxStBo, Math.max(30, (S.diri.stamina || 60) + Math.round((paket.staminaGain || 10) * 0.4)));
+      if ((hotel.harga || 0) >= 350000) { S.diri.kenyang = Math.min(100, (S.diri.kenyang || 60) + 30); S.diri.minum = Math.min(100, (S.diri.minum || 60) + 30); }
+    }
+    if (kolabIstri && pasKolab) {
+      pasKolab.hb = 51;
+      pasKolab.bahagia = 100;
+      pasKolab.hariHbTerakhir = S.hari || 0;
+      pasKolab.perasaan = Math.min(100, (pasKolab.perasaan || 75) + 12);
     }
     return {
       ok: true,
@@ -5999,6 +6173,8 @@
       paket: paket,
       hotel: hotel,
       cewek: boTeman || cewekObj,
+      kolabIstri: !!kolabIstri,
+      pasanganKolab: pasKolab || null,
       tarifCewek: tarifCewek,
       hargaKamar: hargaKamar,
       totalBiaya: totalBiaya,
@@ -6006,7 +6182,7 @@
       kotaNama: kotaNama,
       penuhMalam: !!paket.penuhMalam,
       pakaiKondom: !!pakaiKondom,
-      teks: '🏨🔥 Check-in ' + hotel.nama + ' (' + kotaNama + ') bersama ' + cewekObj.nama + ' · Paket ' + paket.nama + ' (' + rp(totalBiaya) + ') selesai! Masuk ke Kontak BO khusus ' + kotaNama + '.'
+      teks: '🏨🔥 ' + (kolabIstri && pasKolab ? ('Kolab bertiga bersama ' + pasKolab.nama + ' & ' + cewekObj.nama) : ('Check-in ' + hotel.nama + ' (' + kotaNama + ') bersama ' + cewekObj.nama)) + ' · Paket ' + paket.nama + ' (' + rp(totalBiaya) + ') selesai! Stamina penuh ' + Math.round(maxStBo) + '%.'
     };
   }
   /* ---------- BPJS Kesehatan (Kelas 1, 2, 3 asli) & Masuk Rumah Sakit ---------- */
@@ -8641,7 +8817,7 @@
     infoKehamilan: infoKehamilan, ALASAN_IZIN_PEMAIN: ALASAN_IZIN_PEMAIN, cekIzinSesiAktif: cekIzinSesiAktif, pakaiIzinSesi: pakaiIzinSesi, bukaPertanyaanIzinHb: bukaPertanyaanIzinHb, putuskanIzinHb: putuskanIzinHb, mintaIzinHbGrup: mintaIzinHbGrup, KARIR_USUL_ISTRI: KARIR_USUL_ISTRI, ajukanUsulKerjaIstri: ajukanUsulKerjaIstri, responUsulKerjaIstri: responUsulKerjaIstri, putusKontrakKerjaIstri: putusKontrakKerjaIstri, responGodaanSerumah: responGodaanSerumah, TUJUAN_JALAN_ISTRI: TUJUAN_JALAN_ISTRI, jalanBarengIstri: jalanBarengIstri,
     PH_DUNIA_ISTRI: PH_DUNIA_ISTRI, cariPhDunia: cariPhDunia, hitungEstimasiTerbangPh: hitungEstimasiTerbangPh, isIstriPornstar: isIstriPornstar, siapkanKeuanganIstri: siapkanKeuanganIstri, suamiPornstarCitra: suamiPornstarCitra, siapkanRankingPornstar: siapkanRankingPornstar, siapkanKatalogVideoIstri: siapkanKatalogVideoIstri, formatMenitDurasi: formatMenitDurasi, hitungJadwalSyutingRealistis: hitungJadwalSyutingRealistis, catatSyutingPornstarIstri: catatSyutingPornstarIstri, mulaiSaksikanSyutingStudio: mulaiSaksikanSyutingStudio, gelarJamTerbang: gelarJamTerbang, formatJamTerbang: formatJamTerbang, formatHmsDetik: formatHmsDetik, hitungPenetrasiSesi: hitungPenetrasiSesi, siapkanJamTerbangPornstar: siapkanJamTerbangPornstar, siapkanJamTerbangPemain: siapkanJamTerbangPemain, catatLivePenetrasiPemain: catatLivePenetrasiPemain, responPamitSyutingIstri: responPamitSyutingIstri, lanjutKarirPornstarPascaLahir: lanjutKarirPornstarPascaLahir, tawarkanPhLuarIstri: tawarkanPhLuarIstri, responTawaranPhIstri: responTawaranPhIstri, kunjungiIstriPhLuar: kunjungiIstriPhLuar, pulangDariPhLuar: pulangDariPhLuar,
     kunjungiAnakTerpisah: kunjungiAnakTerpisah, bayarNafkahAnak: bayarNafkahAnak, jalankanHukumanPenjara: jalankanHukumanPenjara,
-    bayarNafkah: bayarNafkah, sisaHariNafkah: sisaHariNafkah, bayarCicilanHadiah: bayarCicilanHadiah, bayarKebutuhanKeluarga: bayarKebutuhanKeluarga, JALAN_KELUARGA: JALAN_KELUARGA, jalanKeluarga: jalanKeluarga, KATALOG_HADIAH: KATALOG_HADIAH, belikanHadiah: belikanHadiah, pinjamPasangan: pinjamPasangan, bayarUtangPasangan: bayarUtangPasangan, mintaBantuanPasangan: mintaBantuanPasangan, aturAktivitasKeluarga: aturAktivitasKeluarga, PENGINAPAN_LUAR: PENGINAPAN_LUAR, menginapLuar: menginapLuar, PAKET_BO_HOTEL: PAKET_BO_HOTEL, bookingHotelBo: bookingHotelBo,
+    bayarNafkah: bayarNafkah, sisaHariNafkah: sisaHariNafkah, bayarCicilanHadiah: bayarCicilanHadiah, bayarKebutuhanKeluarga: bayarKebutuhanKeluarga, JALAN_KELUARGA: JALAN_KELUARGA, jalanKeluarga: jalanKeluarga, KATALOG_HADIAH: KATALOG_HADIAH, belikanHadiah: belikanHadiah, pinjamPasangan: pinjamPasangan, bayarUtangPasangan: bayarUtangPasangan, mintaBantuanPasangan: mintaBantuanPasangan, aturAktivitasKeluarga: aturAktivitasKeluarga, PENGINAPAN_LUAR: PENGINAPAN_LUAR, HOTEL_ROOM_SERVICE: HOTEL_ROOM_SERVICE, pasanganIkutTravel: pasanganIkutTravel, masukHotel: masukHotel, tidurDiHotel: tidurDiHotel, roomServiceHotel: roomServiceHotel, aktivitasHotel: aktivitasHotel, keluarHotel: keluarHotel, menginapLuar: menginapLuar, PAKET_BO_HOTEL: PAKET_BO_HOTEL, bookingHotelBo: bookingHotelBo,
     tambahKeluarga: tambahKeluarga, ubahTtlKeluarga: ubahTtlKeluarga, aturJajan: aturJajan, ENERGI: ENERGI, minumEnergi: minumEnergi, meTime: meTime, HIBURAN: HIBURAN, hiburanJalan: hiburanJalan, PAKET_NIKAH: PAKET_NIKAH, ajukanMaharNikah: ajukanMaharNikah, nikahiTeman: nikahiTeman, DAFTAR_AKSI_PENGANTIN: DAFTAR_AKSI_PENGANTIN, aksiPekanPengantin: aksiPekanPengantin, PAKET_DEKOR_ULTAH: PAKET_DEKOR_ULTAH, rayakanUltahSendiri: rayakanUltahSendiri, KATALOG_KEBUTUHAN_RUMAH: KATALOG_KEBUTUHAN_RUMAH, siapkanKebutuhanRumah: siapkanKebutuhanRumah, beliKebutuhanRumah: beliKebutuhanRumah, cuciBajuSendiri: cuciBajuSendiri, laundryKiloan: laundryKiloan, punyaJasHujan: punyaJasHujan, beliJasHujan: beliJasHujan, siapkanEtoll: siapkanEtoll, topupEtoll: topupEtoll, pakaiEtoll: pakaiEtoll, siapkanKasbonPinjol: siapkanKasbonPinjol, siapkanRentalPs: siapkanRentalPs, ambilKasbonWarung: ambilKasbonWarung, bayarKasbonWarung: bayarKasbonWarung, ambilPinjol: ambilPinjol, bayarPinjol: bayarPinjol, pastikanDosisSakit: pastikanDosisSakit, faktorPromo: faktorPromo, ubahNamaKeluarga: ubahNamaKeluarga, ubahStatusKeluarga: ubahStatusKeluarga, ceraiPasangan: ceraiPasangan,
     ALAT_MANDI: ALAT_MANDI, ALAT_WC: ALAT_WC, infoKamarMandi: infoKamarMandi, instalKamarMandi: instalKamarMandi, mandi: mandi, buangAir: buangAir, pbBaseId: pbBaseId,
     kirimPesanKeluarga: kirimPesanKeluarga, belanjaPasarPokok: belanjaPasarPokok,

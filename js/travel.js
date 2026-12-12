@@ -1048,10 +1048,14 @@
       if (!T.konfirmasiInap) { T.konfirmasiInap = true; return 'Ada ' + pnp + ' penumpang di mobil. Menginap 7 jam membuat mereka kesal dan nilai turun. Tekan lagi untuk tetap menginap.'; }
     }
     T.konfirmasiInap = false;
-    if (x.biaya > 0) {
-      if (dana(S) < x.biaya) return 'Uang tidak cukup (' + fmtUang(S, x.biaya) + ').';
-      if (bayar(S, x.biaya, jenis === 'makan' ? 'Makan di rumah makan' : x.nama) <= 0) return 'Uang tidak cukup (' + fmtUang(S, x.biaya) + ').';
+    var pasTrvIst = (g.KK_DIRI && g.KK_DIRI.pasanganIkutTravel) ? g.KK_DIRI.pasanganIkutTravel(S) : null;
+    var isMakanMinumIst = (jenis === 'makan' || jenis === 'kopi' || (x.kenyang || 0) > 0 || (x.minum || 0) > 0);
+    var biayaIst = (x.biaya || 0) * (pasTrvIst && isMakanMinumIst ? 2 : 1);
+    if (biayaIst > 0) {
+      if (dana(S) < biayaIst) return 'Uang tidak cukup (' + fmtUang(S, biayaIst) + (pasTrvIst && isMakanMinumIst ? ' · 2× berdua ' + pasTrvIst.nama : '') + ').';
+      if (bayar(S, biayaIst, (jenis === 'makan' ? 'Makan di rumah makan' : x.nama) + (pasTrvIst && isMakanMinumIst ? ' (2× berdua ' + pasTrvIst.nama + ')' : '')) <= 0) return 'Uang tidak cukup (' + fmtUang(S, biayaIst) + ').';
     }
+    if (pasTrvIst && isMakanMinumIst) pasTrvIst.bahagia = Math.min(100, (pasTrvIst.bahagia || 75) + 3);
     if (x.kenyang) d.kenyang = Math.min(100, d.kenyang + x.kenyang); if (x.minum) d.minum = Math.min(100, d.minum + x.minum);
     d.stamina = Math.min(KK_STAMINA_MAKS(S), d.stamina + (x.stamina || 0) + (x.melek || 0));
     if (tr) {
@@ -1062,7 +1066,7 @@
         else if (jenis === 'makan') { t2.penalti -= 0.2; }
       }
     }
-    return { ok: true, menit: x.menit, teks: x.nama + ' selesai (' + (x.menit >= 60 ? (x.menit / 60).toLocaleString('id-ID') + ' jam' : x.menit + ' menit') + (x.biaya ? ', ' + fmtUang(S, x.biaya) : '') + ').' };
+    return { ok: true, menit: x.menit, biaya: biayaIst, teks: x.nama + ' selesai (' + (x.menit >= 60 ? (x.menit / 60).toLocaleString('id-ID') + ' jam' : x.menit + ' menit') + (biayaIst ? ', ' + fmtUang(S, biayaIst) + (pasTrvIst && isMakanMinumIst ? ' · 2× berdua ' + pasTrvIst.nama : '') : '') + ').' };
   }
   function istirahat(S, jenis) { return ISTI(S, jenis); }
   /* P559: BBM eceran ala warung Madura (botol/jerigen) — lebih mahal dari SPBU, tapi ada di mana saja. */

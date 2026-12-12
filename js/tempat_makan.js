@@ -324,11 +324,13 @@
       if (h >= 16 && h < 19.5 && j.id !== 'minimarket') list = TAKJIL.concat(list);
       if (j.sahur && h >= 2 && h < 4.5) list = [SAHUR].concat(list);
     }
+    var pasTrvM = (g.KK_DIRI && g.KK_DIRI.pasanganIkutTravel) ? g.KK_DIRI.pasanganIkutTravel(S) : null;
     return list.map(function (x) {
       var c = {}; for (var k in x) c[k] = x[k];
       if (pk && pk.menu && pk.menu[c.id]) c.nama = pk.menu[c.id];
       if (!c.minum && (c.ky || 0) > 0) c.mn = Math.max(c.mn || 0, (c.ky || 0) >= 50 ? 75 : 45);
-      c.harga = (x.mentah && neg === 'id') ? Math.round(x.h * inflasi(S) / 500) * 500 : harga(S, x.h);
+      c.harga = ((x.mentah && neg === 'id') ? Math.round(x.h * inflasi(S) / 500) * 500 : harga(S, x.h)) * (pasTrvM ? 2 : 1);
+      if (pasTrvM) c.porsiBerdua = pasTrvM.nama;
       return c;
     });
   }
@@ -375,19 +377,21 @@
     var j = jenis(t.id); if (!j) return 'Tempat tidak dikenal.';
     if (!buka(S, j)) return j.nama + ' sudah tutup (buka ' + jamTeks(j) + ').';
     var x = menu(S, j).filter(function (m) { return m.id === itemId; })[0]; if (!x) return 'Menu tidak ada.';
-    var by = g.KK_UANG.bayarPilihan(S, x.harga, t.nama + ': ' + x.nama + (bungkus ? ' (bungkus)' : ''), S._metodeBayar || 'dompet');
+    var pasTrvP = (g.KK_DIRI && g.KK_DIRI.pasanganIkutTravel) ? g.KK_DIRI.pasanganIkutTravel(S) : null;
+    var by = g.KK_UANG.bayarPilihan(S, x.harga, t.nama + ': ' + x.nama + (pasTrvP ? ' (2× berdua ' + pasTrvP.nama + ')' : '') + (bungkus ? ' (bungkus)' : ''), S._metodeBayar || 'dompet');
     if (by !== true) return by;
     catatBelanja(S, x.harga);
+    if (pasTrvP) pasTrvP.bahagia = Math.min(100, (pasTrvP.bahagia || 75) + 2);
     if (bungkus) {
       S.diri.bekal = (S.diri.bekal || []).filter(function (b) { return b.basi > S.hari * 1440 + S.menit; });
       if (S.diri.bekal.length >= 6) S.diri.bekal.shift();
       S.diri.bekal.push({ nama: x.nama, ky: x.ky, mn: x.mn, st: x.st || 0, lemak: !!x.lemak, sehat: !!x.sehat, minum: !!x.minum, basi: S.hari * 1440 + S.menit + (x.minum ? 1440 : 720) });
-      return { ok: true, teks: '🛍️ ' + x.nama + ' dibungkus (' + rpS(S, x.harga) + '). Makan kapan saja dari menu Aksi → Bekal.' };
+      return { ok: true, teks: '🛍️ ' + x.nama + (pasTrvP ? ' (2× berdua ' + pasTrvP.nama + ')' : '') + ' dibungkus (' + rpS(S, x.harga) + '). Makan kapan saja dari menu Aksi → Bekal.' };
     }
     terapkan(S, x);
     var lama = x.minum ? 6 : 15;
     t.piring = { nama: x.nama, minum: !!x.minum, sampai: S.hari * 1440 + S.menit + lama };
-    return { ok: true, teks: (x.minum ? '🥤 Menikmati ' : '🍽️ Menyantap ') + x.nama + ' (' + rpS(S, x.harga) + ') · kenyang ' + Math.round(S.diri.kenyang) + '% · minum ' + Math.round(S.diri.minum) + '%.' };
+    return { ok: true, teks: (x.minum ? '🥤 Menikmati ' : '🍽️ Menyantap ') + x.nama + (pasTrvP ? ' (2× berdua ' + pasTrvP.nama + ')' : '') + ' (' + rpS(S, x.harga) + ') · kenyang ' + Math.round(S.diri.kenyang) + '% · minum ' + Math.round(S.diri.minum) + '%.' };
   }
   function makanBekal(S, idx) {
     var b = S.diri.bekal || [], now = S.hari * 1440 + S.menit;
