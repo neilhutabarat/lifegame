@@ -1168,7 +1168,7 @@
     var nLama = S.hari, kabar = UANG.gantiHari(S, S.hari, S.hari + 1);
     S.hari += 1; S.hariKe += 1; S.menit = lanjutDiJalan ? Math.max(0, S.menit - 1440) : (bangun || 360); if (!lanjutDiJalan && S.diri) { S.diri.waktuBangunTerakhir = S.hari * 1440 + S.menit; } /* P197: semua jalur tidur/bangun pagi mereset penanda 'terjaga', agar kesehatan tidak terkuras terus */ if (S.travel) S.travel.hariIni = { trip: 0, bersih: 0 }; S.hariIni = JUAL.hariBaru(); JUAL.kosongkan(); S.laporanDilihat = false;
     if (SUARA) SUARA.suasana(suasanaMusik(S));
-    kabar = kabar.concat(MOTOR.gantiHari(S, nLama, S.hari), DUNIA.gantiHari(S, nLama, S.hari).filter(function (k) { return k.indexOf('Prakiraan cuaca') === 0; }), DIRI.gantiHari(S, nLama, S.hari), TEMAN.gantiHari ? TEMAN.gantiHari(S, nLama, S.hari) : [], MOBIL.gantiHari(S, nLama, S.hari), OJEK.gantiHari(S, nLama, S.hari, !!lanjutDiJalan), TRAVEL.gantiHari ? TRAVEL.gantiHari(S, nLama, S.hari) : [], window.KK_EKSPEDISI ? window.KK_EKSPEDISI.gantiHari(S, nLama, S.hari) : [], window.KK_ANGKUTAN ? window.KK_ANGKUTAN.gantiHari(S, nLama, S.hari) : [], window.KK_DISTRIBUTOR ? window.KK_DISTRIBUTOR.gantiHari(S, nLama, S.hari) : [], window.KK_KERJA_SUPIR ? window.KK_KERJA_SUPIR.gantiHari(S, nLama, S.hari) : [], window.KK_KERJA_BUS && window.KK_KERJA_BUS.gantiHari ? window.KK_KERJA_BUS.gantiHari(S, nLama, S.hari) : [], window.KK_ONLYFANS && window.KK_ONLYFANS.gantiHari ? window.KK_ONLYFANS.gantiHari(S, nLama, S.hari) : [], window.KK_PASIF_USD && window.KK_PASIF_USD.gantiHari ? window.KK_PASIF_USD.gantiHari(S, nLama, S.hari) : [], PROPERTI.gantiHari(S, nLama, S.hari), HIDUP ? HIDUP.gantiHari(S, nLama, S.hari) : [], EKO ? EKO.gantiHari(S, nLama, S.hari) : [], REAL ? REAL.gantiHari(S, nLama, S.hari) : []);
+    kabar = kabar.concat(MOTOR.gantiHari(S, nLama, S.hari), DUNIA.gantiHari(S, nLama, S.hari).filter(function (k) { return k.indexOf('Prakiraan cuaca') === 0; }), DIRI.gantiHari(S, nLama, S.hari), TEMAN.gantiHari ? TEMAN.gantiHari(S, nLama, S.hari) : [], MOBIL.gantiHari(S, nLama, S.hari), OJEK.gantiHari(S, nLama, S.hari, !!lanjutDiJalan), TRAVEL.gantiHari ? TRAVEL.gantiHari(S, nLama, S.hari) : [], window.KK_EKSPEDISI ? window.KK_EKSPEDISI.gantiHari(S, nLama, S.hari) : [], window.KK_ANGKUTAN ? window.KK_ANGKUTAN.gantiHari(S, nLama, S.hari) : [], window.KK_DISTRIBUTOR ? window.KK_DISTRIBUTOR.gantiHari(S, nLama, S.hari) : [], window.KK_KERJA_SUPIR ? window.KK_KERJA_SUPIR.gantiHari(S, nLama, S.hari) : [], window.KK_KERJA_BUS && window.KK_KERJA_BUS.gantiHari ? window.KK_KERJA_BUS.gantiHari(S, nLama, S.hari) : [], window.KK_ONLYFANS && window.KK_ONLYFANS.gantiHari ? window.KK_ONLYFANS.gantiHari(S, nLama, S.hari) : [], window.KK_PASIF_USD && window.KK_PASIF_USD.gantiHari ? window.KK_PASIF_USD.gantiHari(S, nLama, S.hari) : [], window.KK_SILSILAH && window.KK_SILSILAH.gantiHari ? window.KK_SILSILAH.gantiHari(S, nLama, S.hari) : [], PROPERTI.gantiHari(S, nLama, S.hari), HIDUP ? HIDUP.gantiHari(S, nLama, S.hari) : [], EKO ? EKO.gantiHari(S, nLama, S.hari) : [], REAL ? REAL.gantiHari(S, nLama, S.hari) : []);
     if (window.KK_NPC_POOL && window.KK_NPC_POOL.cekGodaanCowokCewek) {
       var gdC = window.KK_NPC_POOL.cekGodaanCowokCewek(S);
       if (gdC) kabar.push('💘 ' + gdC.nama + ' (' + gdC.gaya + ') mendekat & menggoda kamu! Cek di aplikasi Teman untuk merespon.');
@@ -1738,6 +1738,7 @@
       '<div class="form-lbl" style="margin-top:6px">Jenis kelamin<div class="opsi-chip"><button type="button" class="chip-tombol' + (pr.gender === 'cewek' ? ' pilih' : '') + '" data-gender="cewek">👩 Cewek</button><button type="button" class="chip-tombol' + (pr.gender === 'cowok' ? ' pilih' : '') + '" data-gender="cowok">👨 Cowok</button></div></div>' +
       '<div class="form-lbl" style="margin-top:6px">Warna kulit<div class="swatch-baris">' + ((window.KK_KARAKTER_ED && window.KK_KARAKTER_ED.KULIT) || K.kulit || []).map(function (c) { return '<button type="button" class="swatch' + (tp.kulit === c.id ? ' pilih' : '') + '" style="background:' + (c.mid || c.hex) + '" title="' + esc(c.nama) + '" data-atur-tp="kulit:' + c.id + '"></button>'; }).join('') + '</div></div>' +
       '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="chip-tombol pilih" data-diri="editWajah:pemain">🎨 Buka Editor Wajah Lengkap</button>' +
+      '<button type="button" class="chip-tombol pilih" data-aksi="bukaAturSilsilah:1">🌳 Atur Orang Tua &amp; Mertua</button>' +
       '<button type="button" class="chip-tombol pilih" data-simpan-nama>✅ Simpan Profil & Identitas</button></div></details>' +
       '<div class="grid-2" style="margin-top:6px">' +
       '<button type="button" class="chip-tombol pilih" style="padding:7px 10px;font-weight:800" data-aksi="bukaSavePopup:1">💾 Slot Save (5)</button>' +
@@ -2758,6 +2759,52 @@
     return null;
   }
 
+  function bukaAturSilsilah() {
+    var SL = window.KK_SILSILAH;
+    if (!SL || !S) return;
+    var sl = SL.siapkan(S);
+    var kotaList = SL.daftarKotaPilihan();
+    function blokOrtu(pihak, pf, judul, obj) {
+      return '<div class="kartu-pesanan" style="margin-bottom:10px;padding:10px 12px;border-radius:12px">' +
+        '<b>' + esc(judul) + '</b>' +
+        '<div class="form-grid-2" style="margin-top:6px">' +
+        '<label class="form-lbl">Nama Ayah<input id="in-' + pf + '-ayah" class="input-teks" type="text" maxlength="28" value="' + esc(obj.ayah.nama) + '"></label>' +
+        '<label class="form-lbl">Pekerjaan Ayah<select id="in-' + pf + '-kayah" class="input-teks">' + SL.PEKERJAAN_LIST.map(function (p) { return '<option value="' + esc(p) + '"' + (obj.ayah.pekerjaan === p ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="form-lbl">Usia Ayah<input id="in-' + pf + '-uayah" class="input-teks" type="number" min="35" max="95" value="' + (obj.ayah.usia || 55) + '"></label>' +
+        '<label class="form-lbl">Nama Ibu<input id="in-' + pf + '-ibu" class="input-teks" type="text" maxlength="28" value="' + esc(obj.ibu.nama) + '"></label>' +
+        '<label class="form-lbl">Pekerjaan Ibu<select id="in-' + pf + '-kibu" class="input-teks">' + SL.PEKERJAAN_LIST.map(function (p) { return '<option value="' + esc(p) + '"' + (obj.ibu.pekerjaan === p ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="form-lbl">Usia Ibu<input id="in-' + pf + '-uibu" class="input-teks" type="number" min="35" max="95" value="' + (obj.ibu.usia || 51) + '"></label>' +
+        '<label class="form-lbl">Etnis / Suku<select id="in-' + pf + '-etnis" class="input-teks">' + SL.ETNIS_LIST.map(function (et) { return '<option value="' + esc(et) + '"' + (obj.etnis === et ? ' selected' : '') + '>' + esc(et) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="form-lbl">Agama<select id="in-' + pf + '-agama" class="input-teks">' + SL.AGAMA_LIST.map(function (ag) { return '<option value="' + esc(ag) + '"' + (obj.agama === ag ? ' selected' : '') + '>' + esc(ag) + '</option>'; }).join('') + '</select></label>' +
+        '</div>' +
+        '<label class="form-lbl" style="margin-top:6px">Domisili / Kota Tinggal<select id="in-' + pf + '-kota" class="input-teks">' + kotaList.map(function (kt) { return '<option value="' + esc(kt.id) + '"' + (obj.domisili === kt.id ? ' selected' : '') + '>' + esc(kt.nama) + '</option>'; }).join('') + '</select></label>' +
+        '<div style="margin-top:8px"><button type="button" class="aksi kecil" data-aksi="simpanSilsilahOrtu:' + pihak + '">✅ Simpan ' + esc(judul) + '</button></div></div>';
+    }
+    bukaLembar('aturSilsilah', kepala('🌳 Profil Orang Tua & Mertua', 'Atur etnis, agama, pekerjaan & domisili (berlaku untuk save lama maupun baru)', '<button type="button" class="panah" data-aksi="kembaliAtur:1" aria-label="Kembali">‹</button>') +
+      blokOrtu('ortu', 'or', 'Orang Tua Kamu', sl.ortuPemain) +
+      blokOrtu('mertua', 'mr', 'Orang Tua Pasangan (Mertua)', sl.mertua));
+  }
+  function bukaMudikSilsilah(target) {
+    var SL = window.KK_SILSILAH;
+    if (!SL || !S) return;
+    var est = SL.estimasiMudik(S, target);
+    if (!est) return toast('Tujuan silaturahmi tidak ditemukan.', 2200);
+    var raya = SL.infoHariRayaAktif(S);
+    var jdl = (raya ? (raya.ikon + ' Mudik ' + raya.nama) : '🏡 Silaturahmi Keluarga');
+    var opsiOleh = [
+      { rp: 0, lbl: 'Tanpa Oleh-oleh', ket: 'Datang silaturahmi hangat' },
+      { rp: 250000, lbl: '🎁 Oleh-oleh & Kue', ket: 'Hubungan +7% tambahan' },
+      { rp: 1000000, lbl: '🧧 Oleh-oleh + THR / Angpao', ket: 'Hubungan +12% tambahan' },
+      { rp: 2500000, lbl: '👑 Paket Sultan + THR Besar', ket: 'Hubungan maksimal & keluarga bangga!' }
+    ];
+    bukaLembar('mudikSilsilah', kepala(jdl, 'Tujuan: ' + est.namaTujuan + ' · 📍 ' + est.domisiliNama) +
+      '<div class="isbat" style="margin-bottom:8px">📍 <b>' + esc(est.domisiliNama) + '</b> (' + (est.sekota ? 'Sekota · ' : (est.km.toLocaleString('id-ID') + ' km · ')) + est.jmlOrang + ' orang) · Ongkos jalan: <b>' + formatUangAktif(est.biayaJalan, { tanpaIndeks: true }) + '</b>' + (raya ? ('<br>' + raya.ikon + ' <b>' + esc(raya.tradisi) + '</b> — bonus keharmonisan besar!') : '') + '</div>' +
+      '<div class="grid-2">' + opsiOleh.map(function (o) {
+        var tot = est.biayaJalan + o.rp;
+        return '<div class="kartu-item"><div><b>' + esc(o.lbl) + '</b><small>' + esc(o.ket) + '</small><div class="ki-harga">' + formatUangAktif(tot, { tanpaIndeks: true }) + '</div></div>' +
+          '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="jalankanMudikSilsilah:' + esc(target) + '|' + o.rp + '">Berangkat</button></div></div>';
+      }).join('') + '</div>');
+  }
   function bukaProfilKaryawan(empId) {
     var found = STAF && STAF.bisnis && STAF.bisnis.cariSemua ? STAF.bisnis.cariSemua(S, empId) : null;
     if (!found || !found.emp) return toast('Profil karyawan tidak ditemukan.', 2000);
@@ -7168,7 +7215,76 @@
     var blnKosongN = S.bulanTanpaNafkah || 0;
     var sumberB = app.sumberBayar || 'suami';
     var html = kepalaApp('Keluarga', kel.length + ' anggota · HB ' + Math.round(S.diri.hb || 0) + '% · Kondom ' + (ks.kondom || 0)) +
-      segTab('kelTab', [['nafkah', '💝 Nafkah'], ['pasangan', '❤️ Pasangan'], ['anggota', '👨‍👩‍👧 Anggota (' + kel.length + ')'], ['tambah', '➕ Tambah']], kTab) + pesanApp();
+      segTab('kelTab', [['nafkah', '💝 Nafkah'], ['pasangan', '❤️ Pasangan'], ['anggota', '👨‍👩‍👧 Anggota (' + kel.length + ')'], ['silsilah', '🌳 Silsilah'], ['tambah', '➕ Tambah']], kTab) + pesanApp();
+
+    if (kTab === 'silsilah') {
+      var SL = window.KK_SILSILAH;
+      if (!SL) return html + '<p class="catatan">Modul silsilah keluarga belum dimuat.</p>';
+      var sl = SL.siapkan(S);
+      var raya = SL.infoHariRayaAktif(S);
+      var nmKtS = function (id) { return (RUTE && RUTE.nama) ? RUTE.nama(id) : (id || 'Jakarta'); };
+      if (raya) {
+        html += '<div class="kartu-hero" style="background:linear-gradient(135deg,#0f766e,#b45309);margin-bottom:8px">' +
+          '<small>' + raya.ikon + ' ' + esc(raya.hTeks) + ' · ' + esc(raya.tradisi) + '</small>' +
+          '<b>' + esc(raya.nama) + '</b>' +
+          '<div class="chip-baris" style="margin-top:6px">' +
+          '<button type="button" class="chip-tombol pilih" data-aksi="bukaMudikSilsilah:ortu">🚗 Mudik ke Orang Tua (' + esc(nmKtS(sl.ortuPemain.domisili)) + ')</button>' +
+          '<button type="button" class="chip-tombol pilih" data-aksi="bukaMudikSilsilah:mertua">🚗 Mudik ke Mertua (' + esc(nmKtS(sl.mertua.domisili)) + ')</button>' +
+          '</div></div>';
+      }
+      function kartuOrtu(pihak, judul, obj) {
+        return '<div class="kartu-item" style="margin-bottom:8px"><div>' +
+          '<div class="ki-top"><span class="ki-tag milik">' + esc(judul) + '</span><span class="ki-tag">📍 ' + esc(nmKtS(obj.domisili)) + '</span><span class="ki-tag">❤️ ' + Math.round(obj.hubungan || 80) + '%</span></div>' +
+          '<b>👨 ' + esc(obj.ayah.nama) + ' (' + (obj.ayah.usia || 55) + ' th · ' + esc(obj.ayah.pekerjaan) + ')</b>' +
+          '<b style="display:block;margin-top:2px">👩 ' + esc(obj.ibu.nama) + ' (' + (obj.ibu.usia || 51) + ' th · ' + esc(obj.ibu.pekerjaan) + ')</b>' +
+          '<small>Etnis: <b>' + esc(obj.etnis) + '</b> · Agama: <b>' + esc(obj.agama) + '</b> · Domisili: <b>' + esc(nmKtS(obj.domisili)) + '</b></small>' +
+          '</div><div class="chip-baris" style="margin-top:6px">' +
+          '<button type="button" class="chip-tombol" data-aksi="bukaAturSilsilah:1">✏️ Edit Profil</button>' +
+          '<button type="button" class="chip-tombol" data-aksi="kontakSilsilah:' + pihak + '|telepon">📞 Telepon</button>' +
+          '<button type="button" class="chip-tombol" data-aksi="kontakSilsilah:' + pihak + '|kirim|500000">💸 Kirim ' + formatUangAktifPendek(500000, { tanpaIndeks: true }) + '</button>' +
+          '<button type="button" class="chip-tombol pilih" data-aksi="bukaMudikSilsilah:' + pihak + '">' + (raya ? '🌙 Mudik Raya' : '🏡 Kunjungi') + '</button>' +
+          '</div></div>';
+      }
+      html += kartuOrtu('ortu', 'Orang Tua Kamu', sl.ortuPemain) + kartuOrtu('mertua', 'Orang Tua Pasangan (Mertua)', sl.mertua);
+      html += '<h3 class="subjudul">👨‍👩‍👧‍👦 Kakak / Adik Ipar &amp; Saudara Kandung (' + sl.kerabat.length + ')</h3>';
+      if (sl.kerabat.length) {
+        html += sl.kerabat.map(function (kr) {
+          return '<div class="kartu-item" style="margin-bottom:6px"><div>' +
+            '<div class="ki-top"><span class="ki-tag">' + esc(SL.labelPeran(kr.peran)) + '</span><span class="ki-tag">📍 ' + esc(nmKtS(kr.domisili)) + '</span><span class="ki-tag">❤️ ' + Math.round(kr.hubungan || 70) + '%</span></div>' +
+            '<b>' + (kr.gender === 'cowok' ? '👨 ' : '👩 ') + esc(kr.nama) + ' (' + kr.usia + ' th)</b>' +
+            '<small>💼 ' + esc(kr.pekerjaan) + ' · ' + esc(kr.etnis) + ' · ' + esc(kr.agama) + (kr.pasanganNama ? (' · 💍 ' + esc(kr.pasanganNama) + (kr.jumlahAnak ? (' (' + kr.jumlahAnak + ' anak)') : '')) : '') + '</small>' +
+            '</div><div class="chip-baris" style="margin-top:5px">' +
+            '<button type="button" class="chip-tombol" data-aksi="kontakSilsilah:' + esc(kr.id) + '|telepon">📞 Telepon</button>' +
+            '<button type="button" class="chip-tombol" data-aksi="kontakSilsilah:' + esc(kr.id) + '|kirim|250000">💸 THR ' + formatUangAktifPendek(250000, { tanpaIndeks: true }) + '</button>' +
+            '<button type="button" class="chip-tombol pilih" data-aksi="bukaMudikSilsilah:' + esc(kr.id) + '">🏡 Kunjungi</button>' +
+            '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="hapusKerabatSilsilah:' + esc(kr.id) + '">🗑️</button>' +
+            '</div></div>';
+        }).join('');
+      } else {
+        html += '<p class="catatan">Belum ada kakak/adik ipar atau saudara kandung. Tambahkan di formulir bawah agar silsilah keluargamu makin lengkap!</p>';
+      }
+      var kotaListS = SL.daftarKotaPilihan();
+      html += '<details class="kartu-lipat" style="margin-top:8px"><summary><b>➕ Tambah Kakak / Adik Ipar atau Saudara Kandung</b></summary>' +
+        '<div class="form-grid-2" style="margin-top:6px">' +
+        '<label class="form-lbl">Nama lengkap<input id="in-sl-nama" class="input-teks" type="text" maxlength="28" placeholder="Mis. Bang Rudi / Mbak Maya"></label>' +
+        '<label class="form-lbl">Hubungan<select id="in-sl-peran" class="input-teks"><option value="kakak_ipar">Kakak Ipar (Saudara Istri/Suami)</option><option value="adik_ipar">Adik Ipar (Saudara Istri/Suami)</option><option value="kakak_kandung">Kakak Kandung</option><option value="adik_kandung">Adik Kandung</option></select></label>' +
+        '<label class="form-lbl">Gender<select id="in-sl-gender" class="input-teks"><option value="cewek">👩 Cewek</option><option value="cowok">👨 Cowok</option></select></label>' +
+        '<label class="form-lbl">Usia (th)<input id="in-sl-usia" class="input-teks" type="number" min="12" max="75" value="27"></label>' +
+        '<label class="form-lbl">Pekerjaan<select id="in-sl-kerja" class="input-teks">' + SL.PEKERJAAN_LIST.map(function (p) { return '<option value="' + esc(p) + '">' + esc(p) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="form-lbl">Domisili<select id="in-sl-kota" class="input-teks">' + kotaListS.map(function (kt) { return '<option value="' + esc(kt.id) + '"' + (kt.id === sl.mertua.domisili ? ' selected' : '') + '>' + esc(kt.nama) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="form-lbl">Etnis / Suku<select id="in-sl-etnis" class="input-teks">' + SL.ETNIS_LIST.map(function (et) { return '<option value="' + esc(et) + '"' + (et === sl.mertua.etnis ? ' selected' : '') + '>' + esc(et) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="form-lbl">Agama<select id="in-sl-agama" class="input-teks">' + SL.AGAMA_LIST.map(function (ag) { return '<option value="' + esc(ag) + '"' + (ag === sl.mertua.agama ? ' selected' : '') + '>' + esc(ag) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="form-lbl">Nama Pasangan (opsional)<input id="in-sl-pas" class="input-teks" type="text" maxlength="24" placeholder="Kosongkan jika lajang"></label>' +
+        '<label class="form-lbl">Jumlah Anak<input id="in-sl-anak" class="input-teks" type="number" min="0" max="8" value="0"></label>' +
+        '</div><div style="margin-top:8px"><button type="button" class="aksi kecil" data-aksi="tambahKerabatSilsilah:1">✅ Tambahkan ke Silsilah Keluarga</button></div></details>';
+      if (sl.riwayatMudik && sl.riwayatMudik.length) {
+        html += '<h3 class="subjudul" style="margin-top:10px">📜 Riwayat Mudik &amp; Silaturahmi</h3><ul class="daftar">' +
+          sl.riwayatMudik.slice(0, 6).map(function (rm) {
+            return '<li><span><b>' + esc(rm.momen) + ' · ' + esc(rm.nama) + '</b><small>' + namaTanggal(rm.hari) + ' · 📍 ' + esc(rm.kota) + '</small></span><small>' + formatUangAktifPendek(rm.biaya, { tanpaIndeks: true }) + '</small></li>';
+          }).join('') + '</ul>';
+      }
+      return html;
+    }
 
     if (kTab === 'nafkah') {
       if (pas) {
@@ -9357,6 +9473,74 @@
       if (nilai === 'istri') app.kelGender = 'cewek';
       else if (nilai === 'suami') app.kelGender = 'cowok';
       app.pesan = '';
+    }
+    else if (nama === 'bukaAturSilsilah') {
+      return bukaAturSilsilah();
+    }
+    else if (nama === 'simpanSilsilahOrtu') {
+      var SL1 = window.KK_SILSILAH;
+      if (!SL1) return;
+      var pihakS = nilai === 'mertua' ? 'mertua' : 'ortu';
+      var pf = pihakS === 'mertua' ? 'mr' : 'or';
+      var rSo = SL1.simpanOrtu(S, pihakS, {
+        namaAyah: $('in-' + pf + '-ayah') ? $('in-' + pf + '-ayah').value : '',
+        kerjaAyah: $('in-' + pf + '-kayah') ? $('in-' + pf + '-kayah').value : '',
+        usiaAyah: $('in-' + pf + '-uayah') ? $('in-' + pf + '-uayah').value : 55,
+        namaIbu: $('in-' + pf + '-ibu') ? $('in-' + pf + '-ibu').value : '',
+        kerjaIbu: $('in-' + pf + '-kibu') ? $('in-' + pf + '-kibu').value : '',
+        usiaIbu: $('in-' + pf + '-uibu') ? $('in-' + pf + '-uibu').value : 51,
+        etnis: $('in-' + pf + '-etnis') ? $('in-' + pf + '-etnis').value : '',
+        agama: $('in-' + pf + '-agama') ? $('in-' + pf + '-agama').value : '',
+        domisili: $('in-' + pf + '-kota') ? $('in-' + pf + '-kota').value : ''
+      });
+      simpan(); perbaruiHUD(true);
+      toast((rSo && rSo.teks) || String(rSo), 3200);
+      return bukaAturSilsilah();
+    }
+    else if (nama === 'tambahKerabatSilsilah') {
+      var SL2 = window.KK_SILSILAH;
+      if (!SL2) return;
+      var rTkS = SL2.tambahKerabat(S, {
+        nama: $('in-sl-nama') ? $('in-sl-nama').value : '',
+        peran: $('in-sl-peran') ? $('in-sl-peran').value : 'adik_ipar',
+        gender: $('in-sl-gender') ? $('in-sl-gender').value : 'cewek',
+        usia: $('in-sl-usia') ? $('in-sl-usia').value : 27,
+        pekerjaan: $('in-sl-kerja') ? $('in-sl-kerja').value : 'Karyawan Swasta',
+        domisili: $('in-sl-kota') ? $('in-sl-kota').value : S.kota,
+        etnis: $('in-sl-etnis') ? $('in-sl-etnis').value : 'Jawa',
+        agama: $('in-sl-agama') ? $('in-sl-agama').value : 'Islam',
+        pasanganNama: $('in-sl-pas') ? $('in-sl-pas').value : '',
+        jumlahAnak: $('in-sl-anak') ? $('in-sl-anak').value : 0
+      });
+      hasilAksi(rTkS && rTkS.ok ? true : rTkS, rTkS && rTkS.ok ? rTkS.teks : '');
+      app.kelTab = 'silsilah';
+    }
+    else if (nama === 'hapusKerabatSilsilah') {
+      if (window.KK_SILSILAH && window.KK_SILSILAH.hapusKerabat(S, nilai)) hasilAksi(true, 'Anggota kerabat dihapus dari silsilah.');
+      app.kelTab = 'silsilah';
+    }
+    else if (nama === 'kontakSilsilah') {
+      var pKs = String(nilai || '').split('|');
+      var rKs = window.KK_SILSILAH ? window.KK_SILSILAH.kontakKerabat(S, pKs[0], pKs[1], +pKs[2] || 0) : 'Tidak tersedia.';
+      if (rKs && rKs.ok) { if (rKs.menit) lompatWaktu(rKs.menit); hasilAksi(true, rKs.teks); }
+      else hasilAksi(rKs);
+      app.kelTab = 'silsilah';
+    }
+    else if (nama === 'bukaMudikSilsilah') {
+      return bukaMudikSilsilah(nilai);
+    }
+    else if (nama === 'jalankanMudikSilsilah') {
+      var pMd = String(nilai || '').split('|');
+      var rMd = window.KK_SILSILAH ? window.KK_SILSILAH.jalankanMudik(S, pMd[0], +pMd[1] || 0) : 'Tidak tersedia.';
+      if (rMd && rMd.ok) {
+        if (rMd.menit) lompatWaktu(rMd.menit);
+        simpan(); perbaruiHUD(true); perbaruiAksi();
+        toast(rMd.teks, 4500);
+        app.nama = 'keluarga'; app.kelTab = 'silsilah';
+        return bukaHP('keluarga');
+      }
+      toast(String(rMd || 'Gagal mudik.'), 2800);
+      return;
     }
     else if (nama === 'tambahKeluarga') {
       var prDef = (S.profil && S.profil.gender === 'cowok') ? 'istri' : 'suami';
