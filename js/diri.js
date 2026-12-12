@@ -5193,6 +5193,8 @@
       if (S.bank.saldo >= r.sewa) { S.bank.saldo -= r.sewa; S.bank.mutasi.unshift({ n: nBaru, ket: 'Sewa kos bulan ini', jml: -r.sewa }); kabar.push('Sewa kos ' + rp(r.sewa) + ' sudah dibayar.'); }
       else { r.tunggakan = (r.tunggakan || 0) + r.sewa; kabar.push('Saldo kurang untuk sewa kos. Ibu kos menagih.'); }
     }
+    /* P563: visa tinggal, kewarganegaraan & hari tinggal di luar negeri */
+    if (g.KK_VISA && g.KK_VISA.tickHari) g.KK_VISA.tickHari(S, nBaru, kabar);
     /* P563: sewa hunian lama yang ditinggal saat pindah (pesawat/kapal) tetap dibayar tiap tanggal yang sama */
     var rlSewa = S.rumahLama;
     if (rlSewa && rlSewa.sewa > 0 && t.d === rlSewa.tempo) {

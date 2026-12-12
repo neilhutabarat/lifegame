@@ -1234,6 +1234,22 @@
     return kabar;
   }
 
+  /* P563: hentikan sewa hunian lama yang ditinggal saat pindah (tunggakan harus dilunasi dulu) */
+  function hentiSewaLama(S) {
+    siapkan(S);
+    var rl = S.rumahLama;
+    if (!rl) return 'Tidak ada hunian lama yang sedang disewa.';
+    var tgk = rl.tunggakan || 0;
+    if (tgk > 0) {
+      if (S.bank.saldo < tgk) return 'Lunasi dulu tunggakan sewa ' + rp(tgk) + ' sebelum menghentikan sewa.';
+      S.bank.saldo -= tgk;
+      S.bank.mutasi.unshift({ n: S.hari, ket: 'Pelunasan tunggakan sewa hunian lama', jml: -tgk });
+      S.hariIni.pribadi = (S.hariIni.pribadi || 0) + tgk;
+    }
+    S.rumahLama = null;
+    return { ok: true, teks: '🔑 Sewa hunian lama di ' + rl.kabNama + ' dihentikan' + (tgk ? ' setelah melunasi tunggakan ' + rp(tgk) : '') + '. Kunci dikembalikan ke pemilik; barang yang tertinggal ikut hilang.' };
+  }
+
   g.KK_HIDUP = {
     BAN_MOTOR: BAN_MOTOR, BAN_MOBIL: BAN_MOBIL, PAKAIAN: PAKAIAN, AKS_DRIVER: AKS_DRIVER,
     INVEST_KATALOG: INVEST_KATALOG, PENDIDIKAN: PENDIDIKAN, SEKOLAH_KEDINASAN: SEKOLAH_KEDINASAN, SPESIALIS_LIST: SPESIALIS_LIST,
@@ -1248,6 +1264,6 @@
     lamarKerja: lamarKerja, berhentiKerja: berhentiKerja, masukKerjaHariIni: masukKerjaHariIni, selesaiKerjaKantor: selesaiKerjaKantor, kerjaSampingan: kerjaSampingan,
     klaimEndorse: klaimEndorse, daftarMichat: daftarMichat, bookingMichat: bookingMichat,
     bukaBisnis: bukaBisnis, kelolaBisnis: kelolaBisnis, pastikanDataBisnis: pastikanDataBisnis, infoSpotGacor: infoSpotGacor, acaraSosial: acaraSosial,
-    tierWilayah: tierWilayah, pindahDomisili: pindahDomisili, gantiHari: gantiHari
+    tierWilayah: tierWilayah, pindahDomisili: pindahDomisili, gantiHari: gantiHari, hentiSewaLama: hentiSewaLama
   };
 })(window);

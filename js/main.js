@@ -283,18 +283,6 @@
     } else { b.hidden = true; $('info-simpan').textContent = ''; }
   }
   function isiKota() {
-    if (FOKUS_GOJEK_GRAB_JAWA) {
-      var KOTA_JAWA = { jakarta: 1, serang: 1, bandung: 1, semarang: 1, yogyakarta: 1, surabaya: 1 };
-      var daftarJ = N.kota.filter(function (k) { return !!KOTA_JAWA[k.id]; });
-      if ($('kota-filter')) {
-        $('kota-filter').innerHTML = '<span class="chip-tombol pilih" style="cursor:default">🗺️ Pulau Jawa Lengkap (DKI Jakarta, Banten, Jabar, Jateng, DIY, Jatim)</span>';
-      }
-      $('kota-daftar').innerHTML = daftarJ.map(function (k) {
-        return '<button type="button" class="kota" data-kota="' + k.id + '"><b>' + esc(k.nama) + '</b>' +
-          '<span class="ciri">Ibu kota ' + esc(k.provinsi) + ' · Peta Pulau Jawa Detail</span><span class="umk">UMK Realistis ' + rupiah(k.umk) + '/bln · Sewa mulai ' + rupiahPendek(Math.round(k.kos * 0.65 / 25000) * 25000) + '</span></button>';
-      }).join('');
-      return;
-    }
     /* P269 + Sumatera Tahap 1-8: Kalimantan (5 prov), Jawa (6 prov), Aceh, Sumut, Sumbar, Riau, Kepri, Jambi, Sumsel & Babel */
     var KOTA_DETAIL = { bandaaceh: 1, medan: 1, padang: 1, pekanbaru: 1, tanjungpinang: 1, jambi: 1, palembang: 1, pangkalpinang: 1, pontianak: 1, palangkaraya: 1, samarinda: 1, banjarbaru: 1, tanjungselor: 1, jakarta: 1, serang: 1, bandung: 1, semarang: 1, yogyakarta: 1, surabaya: 1 };
     var semua = N.kota.filter(function (k) { return !!KOTA_DETAIL[k.id]; });
@@ -4391,6 +4379,7 @@
     var html = kepalaApp('Properti & Hunian', daftarR.length + ' rumah milik · ' + (S.rumah.jenis === 'rumah' ? 'Rumah sendiri' : (hSkrg ? hSkrg.nama : 'Sewa') + ' ' + rupiahPendek(S.rumah.sewa) + '/bln')) +
       '<div class="kartu-hero"><small>' + (S.rumah.jenis === 'rumah' ? 'Tempat Tinggal Milik Sendiri' : 'Hunian Sewa Aktif (' + rupiah(S.rumah.sewa) + '/bln)') + ' · Penghasilan ' + rupiahPendek(gaji) + '/bln</small>' +
       '<b>' + esc(labelTempat) + '</b></div>' +
+      (S.rumahLama ? '<div class="kartu-item" style="margin-bottom:8px"><div><span class="ki-tag">🏚️ Ditinggal</span><b>Hunian lama di ' + esc(S.rumahLama.kabNama || '') + '</b><small>Sewa ' + rupiah(S.rumahLama.sewa) + '/bln' + (S.rumahLama.tunggakan ? ' · Tunggakan ' + rupiah(S.rumahLama.tunggakan) : '') + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="hentiSewaLama:1">Hentikan Sewa</button></div></div>' : '') +
       segTab('propTab', [['sewa', '🏢 Sewa'], ['milik', '🏠 Rumah (' + daftarR.length + ')'], ['beli', '🔑 Beli / KPR'], ['tanah', '🗺️ Tanah (' + ((S.properti.tanah && S.properti.tanah.length) || 0) + ')']], pTab) + pesanApp();
     if (pTab === 'sewa') {
       var hKat = app.hunianKat || (hSkrg ? hSkrg.kat : 'kos');
@@ -6120,7 +6109,7 @@
         '<div class="chip-baris" style="margin-bottom:8px">' +
         (!R.paspor.punya ? '<button type="button" class="chip-tombol pilih" data-aksi="buatPaspor:1">🛂 Buat E-Paspor RI (Rp650rb)</button>' : '') +
         (ev ? '<button type="button" class="chip-tombol pilih" data-aksi="lomba17:1">🎉 ' + esc(ev.nama) + '</button>' : '<button type="button" class="chip-tombol" data-aksi="lomba17:1">🇮🇩 Lomba 17-an RT</button>') +
-        '</div>' + htmlSingapura() + htmlLn() + '<div class="grid-2">' + REAL.LUAR_NEGERI_LIST.map(function (t) {
+        '</div>' + htmlSingapura() + htmlLn() + htmlVisaCard() + '<div class="grid-2">' + REAL.LUAR_NEGERI_LIST.map(function (t) {
           return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + (t.hari ? t.hari + ' Hari' : 'Kemenag') + '</span></div>' +
             '<b>' + esc(t.nama) + '</b><small>' + esc(t.ket) + '</small><div class="ki-harga">' + rupiahPendek(t.biaya) + '</div></div>' +
             '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="tripLn:' + t.id + '">' + (t.daftarHaji ? 'Daftar' : 'Berangkat') + '</button></div></div>';
@@ -6427,21 +6416,15 @@
       if (!provListP.some(function (x) { return x.id === pProv; })) { pProv = provListP[0].id; provInfoP = provListP[0]; }
       var negUrutP = urutNegaraPeta(provAllP);
       var pObjP = W.provinsi[pProv];
-      var terkunciLN = !!provInfoP.luarNegeri && !provInfoP.akses;
+      var terkunciLN = !!provInfoP.luarNegeri && !(window.KK_VISA && window.KK_VISA.bisaPindahLN(S, provInfoP.negara || 'id'));
       var kabListP = W.daftarKab(pProv);
       var pKab = (app.petaKab && pObjP.data[app.petaKab]) ? app.petaKab : ((lok && lok.kabId && pObjP.data[lok.kabId]) ? lok.kabId : kabListP[0].id);
       var kbObjP = pObjP.data[pKab];
       var pKec = (app.petaKec && kbObjP.kec.some(function (x) { return x.id === app.petaKec; })) ? app.petaKec : kbObjP.kec[0].id;
       var kcObjP = kbObjP.kec.filter(function (x) { return x.id === pKec; })[0] || kbObjP.kec[0];
       html += '<h3 class="subjudul">🗺️ Jelajah ' + esc(pObjP.nama) + (terkunciLN ? ' 🔒' : '') + ' (' + pObjP.jmlKab + ' Wilayah · ' + pObjP.jmlKec + ' Kec/Daerah · ' + pObjP.jmlDesa.toLocaleString('id-ID') + ' Desa/Kg)</h3>' +
-        ('<div class="seg-tab">' + negUrutP.map(function (nk) {
-          var adaAkses = provAllP.some(function (x) { return (x.negara || 'id') === nk && x.akses; });
-          return '<button type="button" class="' + (nk === negAktifP ? 'pilih' : '') + '" data-aksi="petaNeg:' + nk + '">' + labelNegaraPeta(nk) + (adaAkses ? '' : ' 🔒') + '</button>';
-        }).join('') + '</div>') +
-        (terkunciLN ? '<p class="catatan" style="margin:0 0 8px">🔒 Wilayah luar negeri — peta sudah tersedia untuk dilihat, namun belum bisa dikunjungi sampai sistem izin/menetap luar negeri dibuka.</p>' : '') +
-        '<div class="cat-strip">' + provListP.map(function (pr) {
-          return '<button type="button" class="' + (pr.id === pProv ? 'pilih' : '') + '" data-aksi="petaProv:' + pr.id + '">' + esc(pr.nama.replace(/ \(Malaysia\)$/, '')) + ' (' + pr.jmlKab + ')</button>';
-        }).join('') + '</div>' +
+        '<div class="cat-strip"><button type="button" data-aksi="petaPopNeg">🌏 ' + esc(labelNegaraPeta(negAktifP)) + ' ▾</button><button type="button" data-aksi="petaPopProv">🏛️ ' + esc(pObjP.nama.replace(/ \(Malaysia\)$/, '')) + ' ▾</button></div>' +
+        (terkunciLN ? '<p class="catatan" style="margin:0 0 8px">🛂 Wilayah luar negeri — butuh visa tinggal (tombol Urus Visa) sebelum bisa dikunjungi atau dijadikan tempat tinggal.</p>' : '') +
         '<div class="cat-strip">' + kabListP.map(function (kb) {
           return '<button type="button" class="' + (kb.id === pKab ? 'pilih' : '') + '" data-aksi="petaKab:' + kb.id + '">' + esc(kb.nama.replace(/^Kab\. |^Kota |^Bahagian |^Daerah /, '')) + ' (' + kb.jmlKec + ')</button>';
         }).join('') + '</div>' +
@@ -6455,7 +6438,7 @@
           var mdD = W.medanJalan ? W.medanJalan(lok, tD) : { ikon: '🛣️', nama: 'Aspal' };
           return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + kmD.toLocaleString('id-ID') + ' km</span><span class="ki-tag">' + mdD.ikon + '</span></div>' +
             '<b>' + esc(ds) + '</b><small>' + esc(kcObjP.nama) + ' · ' + esc(mdD.nama) + '</small></div>' +
-            '<div class="ki-aksi">' + (terkunciLN ? '<button type="button" class="chip-tombol" disabled>🔒 Terkunci</button>' : '<button type="button" class="chip-tombol pilih" data-aksi="pergiBebas:desa:' + pKab + ':' + kcObjP.id + ':' + esc(ds) + '">Pergi ›</button>') + '</div></div>';
+            '<div class="ki-aksi">' + (terkunciLN ? visaBtn(provInfoP.negara || 'id') : '<button type="button" class="chip-tombol pilih" data-aksi="pergiBebas:desa:' + pKab + ':' + kcObjP.id + ':' + esc(ds) + '">Pergi ›</button>') + '</div></div>';
         }).join('') + '</div>';
     }
     return html;
@@ -8013,8 +7996,10 @@
     else if (nama === 'catKndCustom' && EKO) { var elHex = $(nilai === 'mobil' ? 'in-cat-mobil' : 'in-cat-motor'); var hexVal = elHex ? elHex.value : '#d32f2f'; var rcc = EKO.catKendaraan(S, nilai, hexVal); if (rcc && rcc.ok && rcc.menit) lompatWaktu(rcc.menit); hasilAksi(rcc && rcc.ok ? true : rcc, rcc && rcc.ok ? rcc.teks : ''); }
     else if (nama === 'petaCara') { app.petaCara = nilai; app.pesan = ''; }
     else if (nama === 'petaTeman') { app.petaTemanId = nilai; app.pesan = ''; }
-    else if (nama === 'petaNeg') { app.petaNeg = nilai; var pN0 = (window.KK_WILAYAH && window.KK_WILAYAH.daftarProvinsiList) ? window.KK_WILAYAH.daftarProvinsiList(true).filter(function (x) { return (x.negara || 'id') === nilai; })[0] : null; app.petaProv = pN0 ? pN0.id : null; app.petaKab = null; app.petaKec = null; app.pesan = ''; }
+    else if (nama === 'petaNeg') { app.petaNeg = nilai; app.petaProv = null; app.petaKab = null; app.petaKec = null; app.pesan = ''; return bukaLembar('pilih_prov', popupProvinsi('petaProv', nilai, 'petaPopNeg')); }
     else if (nama === 'petaProv') { app.petaProv = nilai; app.petaKab = null; app.petaKec = null; app.pesan = ''; }
+    else if (nama === 'petaPopNeg') { return bukaLembar('pilih_neg', popupNegara('petaNeg')); }
+    else if (nama === 'petaPopProv') { return bukaLembar('pilih_prov', popupProvinsi('petaProv', app.petaNeg || 'id', 'petaPopNeg')); }
     else if (nama === 'petaKab') { app.petaKab = nilai; app.petaKec = null; app.pesan = ''; }
     else if (nama === 'petaKec') { app.petaKec = nilai; app.pesan = ''; }
     else if (nama === 'realTab') { app.realTab = nilai; app.pesan = ''; }
@@ -8086,6 +8071,10 @@
     else if (nama === 'jualKripto' && REAL) { var rjk5 = REAL.jualKripto(S, nilai); hasilAksi(rjk5 && rjk5.ok ? true : rjk5, rjk5 && rjk5.ok ? rjk5.teks : ''); }
     else if (nama === 'beliFranchise' && REAL) { var rbf5 = REAL.beliFranchise(S, nilai); hasilAksi(rbf5 && rbf5.ok ? true : rbf5, rbf5 && rbf5.ok ? rbf5.teks : ''); }
     else if (nama === 'tarikKasFranchise' && REAL) { var ptf5 = String(nilai || '').split('|'), rtf5 = REAL.tarikKasFranchise(S, ptf5[0], ptf5[1] || 'bank'); hasilAksi(rtf5 && rtf5.ok ? true : rtf5, rtf5 && rtf5.ok ? rtf5.teks : ''); }
+    else if (nama === 'visaInfo') { return bukaVisaNegara(nilai); }
+    else if (nama === 'visaAjukan') { var rva5 = window.KK_VISA.ajukanVisa(S, nilai); if (rva5 && rva5.ok) { lompatWaktu(rva5.menit || 60); hasilAksi(true, rva5.teks); } else hasilAksi(rva5); }
+    else if (nama === 'wargaAjukan') { var rwa5 = window.KK_VISA.ajukanWarga(S, nilai); if (rwa5 && rwa5.ok) { lompatWaktu(rwa5.menit || 90); hasilAksi(true, rwa5.teks); } else hasilAksi(rwa5); }
+    else if (nama === 'hentiSewaLama') { var rhs5 = HIDUP.hentiSewaLama(S); hasilAksi(rhs5 && rhs5.ok ? true : rhs5, rhs5 && rhs5.ok ? rhs5.teks : ''); }
     else if (nama === 'buatPaspor' && REAL) { var rbp5 = REAL.buatPaspor(S); if (rbp5 && rbp5.ok) { lompatWaktu(rbp5.menit || 90); hasilAksi(true, rbp5.teks); } else hasilAksi(rbp5); }
     else if (nama === 'sgMasuk' && window.KK_SG) { var rsm = window.KK_SG.masuk(S); if (rsm && rsm.ok) { lompatWaktu(rsm.menit || 180); hasilAksi(true, rsm.teks); } else hasilAksi(rsm); }
     else if (nama === 'sgKeluar' && window.KK_SG) { var rsk = window.KK_SG.keluar(S); if (rsk && rsk.ok) { lompatWaktu(rsk.menit || 180); hasilAksi(true, rsk.teks); } else hasilAksi(rsk); }
@@ -9075,6 +9064,8 @@
         var negAsalP = (window.KK_LN && window.KK_LN.negaraKab) ? window.KK_LN.negaraKab(asalKabIdP) : 'id';
         var negBaruP = (window.KK_LN && window.KK_LN.negaraKab) ? window.KK_LN.negaraKab(tBaru.kabId) : 'id';
         var bedaNegaraP = negAsalP !== negBaruP;
+        var vsPindahP = (window.KK_VISA && negBaruP !== 'id') ? window.KK_VISA.cekPindah(S, negBaruP) : { ok: true };
+        if (!vsPindahP.ok) { bukaVisaNegara(negBaruP); toast('🛂 ' + vsPindahP.teks, 4200); return; }
         var pulauAsal = deteksiPulauP(asalKabIdP);
         var pulauBaru = deteksiPulauP(tBaru.kabId);
         var bedaPulauP = pulauAsal !== pulauBaru;
@@ -9134,7 +9125,9 @@
         return jalankanPindahWilayah(kbId, kcId, pilKend, []);
       }
     }
-    else if (nama === 'lihatNeg') { app._infoNeg = nilai; var pL0 = (window.KK_WILAYAH && window.KK_WILAYAH.daftarProvinsiList) ? window.KK_WILAYAH.daftarProvinsiList(true).filter(function (x) { return (x.negara || 'id') === nilai; })[0] : null; return bukaInfoLokasi(null, pL0 ? pL0.id : null); }
+    else if (nama === 'lihatNeg') { app._infoNeg = nilai; return bukaLembar('pilih_prov', popupProvinsi('lihatProv', nilai, 'lihatPopNeg')); }
+    else if (nama === 'lihatPopNeg') { return bukaLembar('pilih_neg', popupNegara('lihatNeg')); }
+    else if (nama === 'lihatPopProv') { return bukaLembar('pilih_prov', popupProvinsi('lihatProv', app._infoNeg || 'id', 'lihatPopNeg')); }
     else if (nama === 'respawnKetapang') {
       var kDestR = 'ketapang';
       var ttkR = (window.KK_WILAYAH && window.KK_WILAYAH.titikAwal) ? window.KK_WILAYAH.titikAwal(kDestR) : { kabId: kDestR, kabNama: 'Kab. Ketapang', kecId: 'delta_pawan', kecNama: 'Delta Pawan', desa: 'Kantor' };
@@ -9927,6 +9920,9 @@
   function jalankanPindahWilayah(kbId, kcId, pilKend, bawaIds) {
     if (!window.KK_WILAYAH) return;
     var tBaru = window.KK_WILAYAH.titikAwal(kbId, kcId);
+    var negJalanP = (window.KK_LN && window.KK_LN.negaraKab) ? window.KK_LN.negaraKab(tBaru.kabId) : 'id';
+    var vsJalanP = (window.KK_VISA && negJalanP !== 'id') ? window.KK_VISA.cekPindah(S, negJalanP) : { ok: true };
+    if (!vsJalanP.ok) { toast('🛂 ' + vsJalanP.teks, 4200); return; }
     var tAsal = (OJEK && OJEK.lokasiRumah) ? OJEK.lokasiRumah(S) : null;
     var asalKabIdP = (tAsal && tAsal.kabId) || S.kota || 'pontianak';
     var kmPindah = (tAsal && tAsal.lat != null && tBaru.lat != null) ? Math.max(6, Math.round(window.KK_WILAYAH.jarakKm(tAsal, tBaru) * 10) / 10) : 18;
@@ -14756,6 +14752,68 @@
     dk: '🇩🇰 Denmark', no: '🇳🇴 Norwegia', se: '🇸🇪 Swedia', fi: '🇫🇮 Finlandia', is: '🇮🇸 Islandia', ee: '🇪🇪 Estonia', lv: '🇱🇻 Latvia', lt: '🇱🇹 Lituania', by: '🇧🇾 Belarus', ua: '🇺🇦 Ukraina', md: '🇲🇩 Moldova', ru: '🇷🇺 Rusia'
   };
   var NEGARA_URUT_PETA = Object.keys(NEGARA_LABEL_PETA);
+  window.KK_NEGARA_LABEL = function (nk) { return labelNegaraPeta(nk); };
+  /* P563: menu bertahap — negara (popup) → provinsi (popup) → kota & desa */
+  function provAllWilayah() { return (window.KK_WILAYAH && window.KK_WILAYAH.daftarProvinsiList) ? window.KK_WILAYAH.daftarProvinsiList(true) : []; }
+  function statusVisaTag(nk) {
+    if (nk === 'id' || !window.KK_VISA) return '';
+    var st = window.KK_VISA.statusVisa(S, nk);
+    return st === 'warga' ? '🏅 Warga' : st === 'siap' ? '✅ Visa aktif' : st === 'proses' ? '⏳ Visa diproses' : '🛂 Perlu visa';
+  }
+  function popupNegara(prefix) {
+    var pa = provAllWilayah(), negs = urutNegaraPeta(pa);
+    return kepala('🌏 Pilih Negara', negs.length + ' negara · pilih lalu pilih provinsi') +
+      '<div class="grid-2">' + negs.map(function (nk) {
+        var jml = pa.filter(function (x) { return (x.negara || 'id') === nk; }).length;
+        return '<button type="button" class="kartu-item" style="text-align:left;cursor:pointer" data-aksi="' + prefix + ':' + nk + '"><div>' +
+          '<div class="ki-top"><span class="ki-tag">' + jml + ' provinsi</span>' + (statusVisaTag(nk) ? '<span class="ki-tag">' + statusVisaTag(nk) + '</span>' : '') + '</div>' +
+          '<b>' + esc(labelNegaraPeta(nk)) + '</b></div></button>';
+      }).join('') + '</div>';
+  }
+  function popupProvinsi(prefix, neg, prefixNeg) {
+    var list = provAllWilayah().filter(function (x) { return (x.negara || 'id') === neg; });
+    return kepala('🏛️ ' + labelNegaraPeta(neg), 'Pilih provinsi / negara bagian, lalu kota & desa') +
+      '<div class="chip-baris" style="margin-bottom:8px"><button type="button" class="tombol-lain" data-aksi="' + prefixNeg + ':1">‹ Ganti negara</button></div>' +
+      '<div class="grid-2">' + list.map(function (pr) {
+        return '<button type="button" class="kartu-item" style="text-align:left;cursor:pointer" data-aksi="' + prefix + ':' + pr.id + '"><div>' +
+          '<b>' + esc(pr.nama.replace(/ \(Malaysia\)$/, '')) + '</b><small>' + pr.jmlKab + ' wilayah · ' + pr.jmlKec + ' kec · ' + pr.jmlDesa.toLocaleString('id-ID') + ' desa</small></div></button>';
+      }).join('') + '</div>';
+  }
+  function visaBtn(nk) {
+    return '<button type="button" class="chip-tombol pilih" data-aksi="visaInfo:' + nk + '">🛂 Urus Visa</button>';
+  }
+  function htmlVisaCard() {
+    if (!window.KK_VISA) return '';
+    var ln = S.ln || {};
+    var negs = Object.keys(ln.visa || {}).concat(Object.keys(ln.warga || {})).filter(function (v, i, a) { return a.indexOf(v) === i; });
+    var h = '<h3 class="subjudul">🛂 Visa Tinggal & Kewarganegaraan</h3>' +
+      '<p class="catatan" style="margin:0 0 8px">Visa diurus per negara lewat Peta → pilih negara → Urus Visa. Pindah domisili ke luar negeri butuh visa tinggal yang sudah aktif.</p>';
+    if (!negs.length) return h + '<p class="catatan">Belum ada visa yang diajukan.</p>';
+    return h + '<div class="grid-2">' + negs.map(function (nk) {
+      var inf = window.KK_VISA.infoNegara(S, nk);
+      return '<div class="kartu-item"><div><span class="ki-tag">' + statusVisaTag(nk) + '</span><b>' + esc(inf.nama) + '</b><small>Tinggal ' + inf.hariTinggal + ' hari</small></div>' +
+        '<div class="ki-aksi"><button type="button" class="chip-tombol" data-aksi="visaInfo:' + nk + '">Detail</button></div></div>';
+    }).join('') + '</div>';
+  }
+  function bukaVisaNegara(nk) {
+    var V = window.KK_VISA;
+    if (!V || !nk || nk === 'id') return;
+    var inf = V.infoNegara(S, nk);
+    var stTxt = inf.status === 'warga' ? '🏅 Warga negara ' + inf.nama
+      : inf.status === 'siap' ? '✅ Visa tinggal aktif · sudah tinggal ' + inf.hariTinggal + ' hari'
+      : inf.status === 'proses' ? '⏳ Visa diproses — ' + inf.sisaVisa + ' hari lagi'
+      : '❌ Belum punya visa tinggal';
+    var h = kepala('🛂 Visa & Kewarganegaraan', inf.nama + ' · ' + (inf.tingkat === 'maju' ? 'negara maju (biaya & tunggu lebih tinggi)' : 'negara berkembang')) +
+      '<div class="kartu" style="margin-bottom:10px"><div class="sub">Status: <b>' + stTxt + '</b></div>' +
+      '<div class="sub">🛂 E-Paspor RI: <b>' + (inf.punyaPaspor ? 'Aktif ✓' : 'Belum punya (Layanan Warga → Imigrasi, Rp650rb)') + '</b></div>' +
+      '<div class="sub">🎫 Visa tinggal: <b>' + rupiah(inf.biayaVisa) + '</b> · tunggu sekitar <b>' + inf.tungguVisa + ' hari</b></div>' +
+      '<div class="sub">🏅 Kewarganegaraan: tinggal minimal 5 tahun (kini ' + Math.floor(inf.hariTinggal / 365) + ' th ' + (inf.hariTinggal % 365) + ' hr) · biaya <b>' + rupiah(inf.biayaWarga) + '</b> · proses sekitar <b>' + inf.tungguWarga + ' hari</b></div>' +
+      '<div class="sub" style="color:#b45309">⚠️ Dampak: paspor RI dicabut (paspor ' + inf.nama + ' harus diurus sendiri) dan layanan warga Indonesia (KTP, RT, koperasi) tidak lagi berlaku.</div></div>';
+    if (inf.status === 'belum') h += '<button type="button" class="aksi" style="width:100%;margin-bottom:8px" data-aksi="visaAjukan:' + nk + '">🛂 Ajukan Visa Tinggal (' + rupiah(inf.biayaVisa) + ')</button>';
+    if (inf.status === 'siap' && !inf.wargaStatus && inf.syaratWarga) h += '<button type="button" class="aksi" style="width:100%;background:#7c3aed;margin-bottom:8px" data-aksi="wargaAjukan:' + nk + '">🏅 Ajukan Kewarganegaraan (' + rupiah(inf.biayaWarga) + ')</button>';
+    if (inf.wargaStatus === 'proses') h += '<p class="catatan">Permohonan kewarganegaraan sedang diproses (' + inf.sisaWarga + ' hari lagi).</p>';
+    bukaLembar('visa_neg', h);
+  }
   function labelNegaraPeta(nk) {
     return NEGARA_LABEL_PETA[nk] || String(nk || '').toUpperCase();
   }
@@ -14788,21 +14846,15 @@
       var provList = provAll.filter(function (x) { return (x.negara || 'id') === negId; });
       var negUrut = urutNegaraPeta(provAll);
       var pObj = W.provinsi[provId];
-      var terkunciLN = !!provInf.luarNegeri && !provInf.akses;
+      var terkunciLN = !!provInf.luarNegeri && !(window.KK_VISA && window.KK_VISA.bisaPindahLN(S, provInf.negara || 'id'));
       var listKab = W.daftarKab(provId);
       if (!pObj.data[kabId]) kabId = listKab[0].id;
       app._infoProv = provId;
       app._infoKab = kabId;
       var kbObj = pObj.data[kabId];
       html += '<h3 class="subjudul">🗺️ ' + esc(pObj.nama) + (terkunciLN ? ' 🔒' : '') + ' (' + pObj.jmlKab + ' Wilayah · ' + pObj.jmlKec + ' Kec/Daerah · ' + pObj.jmlDesa.toLocaleString('id-ID') + ' Desa/Kg)</h3>' +
-        ('<div class="seg-tab">' + negUrut.map(function (nk) {
-          var adaAkses = provAll.some(function (x) { return (x.negara || 'id') === nk && x.akses; });
-          return '<button type="button" class="' + (nk === negId ? 'pilih' : '') + '" data-aksi="lihatNeg:' + nk + '">' + labelNegaraPeta(nk) + (adaAkses ? '' : ' 🔒') + '</button>';
-        }).join('') + '</div>') +
-        (terkunciLN ? '<p class="catatan" style="margin:0 0 8px">🔒 Wilayah luar negeri — peta sudah tersedia untuk dilihat, namun belum bisa dikunjungi atau dijadikan tempat tinggal.</p>' : '') +
-        '<div class="cat-strip">' + provList.map(function (pr) {
-          return '<button type="button" class="' + (pr.id === provId ? 'pilih' : '') + '" data-aksi="lihatProv:' + pr.id + '">' + esc(pr.nama.replace(/ \(Malaysia\)$/, '')) + ' (' + pr.jmlKab + ')</button>';
-        }).join('') + '</div>' +
+        '<div class="cat-strip"><button type="button" data-aksi="lihatPopNeg">🌏 ' + esc(labelNegaraPeta(negId)) + ' ▾</button><button type="button" data-aksi="lihatPopProv">🏛️ ' + esc(pObj.nama.replace(/ \(Malaysia\)$/, '')) + ' ▾</button></div>' +
+        (terkunciLN ? '<p class="catatan" style="margin:0 0 8px">🛂 Wilayah luar negeri — butuh visa tinggal (tombol Urus Visa) sebelum bisa dikunjungi atau dijadikan tempat tinggal.</p>' : '') +
         '<div class="cat-strip">' + listKab.map(function (kb) {
           return '<button type="button" class="' + (kb.id === kabId ? 'pilih' : '') + '" data-aksi="lihatKab:' + kb.id + '">' + esc(kb.nama.replace(/^Kab\. |^Kota |^Bahagian |^Daerah /, '')) + ' (' + kb.jmlKec + ')</button>';
         }).join('') + '</div>' +
@@ -14813,7 +14865,7 @@
           var isRm = rm && rm.kecId === kc.id;
           return '<div class="kartu-item"><div><div class="ki-top"><span class="ki-tag">' + kc.desa.length + ' Desa/Kg</span>' + (isRm ? '<span class="ki-tag milik">Rumah</span>' : '<span class="ki-tag">' + (kc.pulau ? '⛵ ' : '') + dKm.toLocaleString('id-ID') + ' km</span>') + '</div>' +
             '<b>' + esc(kc.nama) + '</b><small>' + mdKc.ikon + ' ' + esc(mdKc.nama) + '</small><small>' + esc(kc.desa.slice(0, 4).join(', ')) + (kc.desa.length > 4 ? '…' : '') + '</small></div>' +
-            '<div class="ki-aksi">' + (terkunciLN ? '<button type="button" class="chip-tombol" disabled>🔒 Terkunci</button>' : '<button type="button" class="chip-tombol' + (isRm ? '' : ' pilih') + '" data-aksi="setWilRumah:' + kabId + '|' + kc.id + '">' + (isRm ? 'Aktif' : 'Pindah ke Sini') + '</button>') + '</div></div>';
+            '<div class="ki-aksi">' + (terkunciLN ? visaBtn(negId) : '<button type="button" class="chip-tombol' + (isRm ? '' : ' pilih') + '" data-aksi="setWilRumah:' + kabId + '|' + kc.id + '">' + (isRm ? 'Aktif' : 'Pindah ke Sini') + '</button>') + '</div></div>';
         }).join('') + '</div>';
     }
     bukaLembar('infoLokasi', html);
@@ -15487,7 +15539,7 @@
     return kabar;
   }
   /* P196: kait uji otomatis, hanya aktif bila URL memuat ?uji=1 */
-  if (/[?&]uji=1\b/.test(location.search)) window.__KK = { S: function () { return S; }, besok: function (b) { return besok(b); }, lompat: function (m) { return lompatWaktu(m); }, aksiHP: function (n, v) { return aksiHP(n, v); }, aksiDiri: function (n, v) { return aksiDiri(n, v); } };
+  if (/[?&]uji=1\b/.test(location.search)) window.__KK = { bukaHP: function (n) { return bukaHP(n); }, S: function () { return S; }, besok: function (b) { return besok(b); }, lompat: function (m) { return lompatWaktu(m); }, aksiHP: function (n, v) { return aksiHP(n, v); }, aksiDiri: function (n, v) { return aksiDiri(n, v); } };
   function aksiPesanan(nama, id) {
     var r, kabar;
     if (nama === 'terima') r = ANTAR.terima(S, id);
