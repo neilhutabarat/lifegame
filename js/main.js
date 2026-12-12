@@ -13140,12 +13140,20 @@
       dock.hidden = true; _kabinDockKunci = ''; return;
     }
     dock.hidden = false;
+    /* P605: Posisikan dock persis di atas bar bawah (#bawah) agar TIDAK pernah tumpang tindih */
+    var bwEl = $('bawah');
+    if (bwEl && bwEl.offsetHeight) {
+      var btPx = Math.max(110, bwEl.offsetHeight + 10);
+      dock.style.bottom = btPx + 'px';
+      dock.style.maxHeight = 'calc(100dvh - ' + (btPx + 96) + 'px)';
+    }
     var kb = TRAVEL.infoKabin(S);
     var valWin = _kabinDockPos === 'semua' ? kb.jendela.fl : (kb.jendela[_kabinDockPos] != null ? kb.jendela[_kabinDockPos] : 100);
-    var keyD = [_kabinDockBuka ? 1 : 0, _kabinDockPos, kb.modeAc, kb.acTarget, kb.bahayaDingin ? 1 : 0, kb.basah >= 10 ? 1 : 0, kb.tertutupJml, valWin].join('|');
+    var keyD = [_kabinDockBuka ? 1 : 0, _kabinDockPos, kb.modeAc, kb.acTarget, kb.bahayaDingin ? 1 : 0, kb.basah >= 10 ? 1 : 0, kb.pengap ? 1 : 0, kb.tertutupJml, valWin].join('|');
     if (!paksa && keyD === _kabinDockKunci) {
-      var suEl = $('kd-suhu');
-      if (suEl) suEl.textContent = kb.suhu + '°' + (kb.basah >= 10 ? (' 💦' + kb.basah + '%') : '');
+      var suEl = $('kd-suhu'), udEl = $('kd-udara-txt');
+      if (suEl) suEl.textContent = kb.suhu + '°C';
+      if (udEl) udEl.textContent = kb.bahayaDingin ? '🥶 BAHAYA' : (kb.basah >= 10 ? ('💦 ' + kb.basah + '%') : ('🌬️ ' + kb.udara + '%'));
       return;
     }
     _kabinDockKunci = keyD;
@@ -13153,22 +13161,28 @@
     var modeCls = kb.modeAc === 'ac' ? 'aktif' : kb.modeAc === 'heater' ? 'heat' : 'off';
     var modeIkon = kb.modeAc === 'ac' ? '❄️' : kb.modeAc === 'heater' ? '🔥' : '🌿';
     var modeLbl = kb.modeAc === 'ac' ? ('AC ' + kb.acTarget + '°') : kb.modeAc === 'heater' ? ('Htr ' + kb.acTarget + '°') : 'OFF';
-    var htmlD = '<div class="kd-suhu" id="kd-suhu">' + kb.suhu + '°' + (kb.basah >= 10 ? (' 💦' + kb.basah + '%') : '') + '</div>' +
-      '<button type="button" class="kd-btn ' + modeCls + '" data-kd="modeCycle" title="Ganti mode AC / Heater / Off"><span>' + modeIkon + '</span><span>' + modeLbl + '</span></button>' +
+    var pctBbmD = Math.round((kb.faktorBbm || 1) * 100);
+    var bbmD = pctBbmD < 100 ? ('⛽ −' + (100 - pctBbmD) + '%') : pctBbmD > 100 ? ('⛽ +' + (pctBbmD - 100) + '%') : '⛽ 100%';
+    var subCls = kb.bahayaDingin ? ' warn' : (kb.basah >= 10 ? ' wet' : (pctBbmD < 100 ? ' eco' : ''));
+    var subTxt = kb.bahayaDingin ? '🥶 BAHAYA' : (kb.basah >= 10 ? ('💦 ' + kb.basah + '%') : ('🌬️ ' + kb.udara + '%'));
+    var htmlD = '<div class="kd-meta">' +
+      '<div class="kd-suhu" id="kd-suhu">' + kb.suhu + '°C</div>' +
+      '<div class="kd-sub' + subCls + '" id="kd-udara-txt">' + subTxt + '</div>' +
+      '<div class="kd-sub">' + bbmD + '</div></div>' +
+      '<button type="button" class="kd-btn ' + modeCls + '" data-kd="modeCycle" title="Ganti mode AC / Heater / Off"><span>' + modeIkon + ' ' + modeLbl + '</span></button>' +
       '<div class="kd-row"><button type="button" class="kd-mini" data-kd="suhu:-1" title="Lebih dingin">−</button><button type="button" class="kd-mini" data-kd="suhu:1" title="Lebih hangat">+</button></div>' +
-      '<button type="button" class="kd-btn' + (kb.tertutupJml < 4 ? ' aktif' : '') + '" data-kd="toggleWin" title="Buka/ciutkan kontrol jendela"><span>🪟</span><span>' + valWin + '%</span></button>';
+      '<button type="button" class="kd-btn' + (kb.tertutupJml < 4 ? ' aktif' : '') + '" data-kd="toggleWin" title="Buka/ciutkan kontrol jendela"><span>🪟 ' + valWin + '%</span></button>';
     if (_kabinDockBuka) {
-      htmlD += '<div class="kd-row">' +
+      htmlD += '<div class="kd-grid-2">' +
         '<button type="button" class="kd-mini' + (_kabinDockPos === 'fl' ? ' aktif' : '') + '" data-kd="pos:fl">DK</button>' +
-        '<button type="button" class="kd-mini' + (_kabinDockPos === 'fr' ? ' aktif' : '') + '" data-kd="pos:fr">DP</button></div>' +
-        '<div class="kd-row">' +
+        '<button type="button" class="kd-mini' + (_kabinDockPos === 'fr' ? ' aktif' : '') + '" data-kd="pos:fr">DP</button>' +
         '<button type="button" class="kd-mini' + (_kabinDockPos === 'rl' ? ' aktif' : '') + '" data-kd="pos:rl">BK</button>' +
         '<button type="button" class="kd-mini' + (_kabinDockPos === 'rr' ? ' aktif' : '') + '" data-kd="pos:rr">BP</button></div>' +
-        '<button type="button" class="kd-mini' + (_kabinDockPos === 'semua' ? ' aktif' : '') + '" style="width:44px" data-kd="pos:semua">4 Kaca</button>' +
+        '<button type="button" class="kd-mini' + (_kabinDockPos === 'semua' ? ' aktif' : '') + '" style="width:100%" data-kd="pos:semua">4 Kaca</button>' +
         '<button type="button" class="kd-btn aktif" data-hold-win="' + _kabinDockPos + ':1" title="Tahan untuk menaikkan kaca">▲</button>' +
-        '<div class="kd-glass-wrap"><div class="kd-glass-fill" id="kd-glass-fill" style="height:' + valWin + '%"></div><div class="kd-glass-pct" id="kd-glass-pct">' + valWin + '%</div></div>' +
+        '<div class="kd-door-wrap"><div class="kd-glass-fill" id="kd-glass-fill" style="height:' + valWin + '%"></div><div class="kd-glass-pct" id="kd-glass-pct">' + valWin + '%</div></div>' +
         '<button type="button" class="kd-btn" data-hold-win="' + _kabinDockPos + ':-1" title="Tahan untuk menurunkan kaca">▼</button>' +
-        '<button type="button" class="kd-mini" style="width:44px" data-kd="info" title="Detail kabin">ℹ️</button>';
+        '<button type="button" class="kd-mini" style="width:100%" data-kd="info" title="Detail kabin">ℹ️ Detail</button>';
     }
     dock.innerHTML = htmlD;
   }
