@@ -10124,7 +10124,7 @@
           tutupLembar();
           if (SUARA) SUARA.bunyi('tap');
           travelKunci = '';
-          simpan(); perbaruiHUD(true); perbaruiAksi();
+          simpan(); perbaruiHUD(true); perbaruiAksi(); panelHotelKamar(true); panelKabinDock(false);
           toast(rMh.teks, 3600);
           return;
         }
@@ -12857,17 +12857,16 @@
     var coHari = H.checkoutAt != null ? Math.floor(H.checkoutAt / 1440) : ((S.hari || 0) + 1);
     var lblCo = coHari > (S.hari || 0) ? 'Besok 12:00' : 'Hari ini 12:00';
     el.innerHTML = '<div class="ojek-tunggu">' +
-      '<div class="ojek-baris"><span><b>🏨 ' + esc(H.nama) + '</b> · ' + esc(H.kotaNama || '') + (H.pasanganNama ? ' · 💑 ' + esc(H.pasanganNama) : '') + ' · ⏳ CO ' + lblCo + '</span><span>⚡ ' + Math.round(S.diri.stamina || 0) + '%</span></div>' +
-      '<div class="ojek-tombol" style="flex-wrap:wrap">' +
-        '<button type="button" class="chip-tombol pilih" data-aksi="hotelTidur:1">😴 Tidur Hotel</button>' +
-        (H.pasanganId ? '<button type="button" class="chip-tombol" style="background:#db2777;color:#fff;border-color:#be185d" data-aksi="hotelHbIstri:1">❤️ HB ' + esc(H.pasanganNama) + '</button>' : '') +
-        '<button type="button" class="chip-tombol" style="background:#9d174d;color:#fff;border-color:#831843" data-aksi="bukaHotelBo:' + esc(H.id) + '">' + (H.pasanganId ? '🔥 BO / Kolab' : '🔥 BO Hotel') + '</button>' +
-        '<button type="button" class="chip-tombol" data-aksi="bukaRoomService:1">🍽️ Room Service</button>' +
-        '<button type="button" class="chip-tombol" data-aksi="hotelAkt:mandi">' + (isMewah ? '🛁 Jacuzzi' : '🚿 Mandi') + '</button>' +
-        '<button type="button" class="chip-tombol" data-aksi="hotelAkt:berak">🚽 Buang Air</button>' +
-        '<button type="button" class="chip-tombol" data-aksi="hotelAkt:tv">📺 TV &amp; Santai</button>' +
-        '<button type="button" class="chip-tombol" data-aksi="hotelAkt:cas">' + (S.hp && S.hp.cas ? '🔌 Cabut Cas' : '🔌 Cas HP') + '</button>' +
-        '<button type="button" class="chip-tombol bahaya-kecil" data-aksi="hotelKeluar:1">🧳 Check-Out</button>' +
+      '<div class="ojek-baris"><span><b>🏨 ' + esc(H.nama) + '</b> · ' + esc(H.kotaNama || '') + (H.pasanganNama ? ' · 💑 ' + esc(H.pasanganNama) : '') + ' · ⏳ CO ' + lblCo + '</span><span style="display:flex;align-items:center;gap:6px">⚡ ' + Math.round(S.diri.stamina || 0) + '% <button type="button" class="chip-tombol bahaya-kecil" style="padding:3px 8px;font-size:11px" data-aksi="hotelKeluar:1">🧳 Check-Out</button></span></div>' +
+      '<div class="ojek-tombol" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:6px">' +
+        '<button type="button" class="chip-tombol pilih" style="padding:6px 4px;font-size:11px" data-aksi="hotelTidur:1">😴 Tidur</button>' +
+        (H.pasanganId ? '<button type="button" class="chip-tombol" style="padding:6px 4px;font-size:11px;background:#db2777;color:#fff;border-color:#be185d" data-aksi="hotelHbIstri:1">❤️ HB ' + esc(H.pasanganNama.split(' ')[0]) + '</button>' : '') +
+        '<button type="button" class="chip-tombol" style="padding:6px 4px;font-size:11px;background:#9d174d;color:#fff;border-color:#831843" data-aksi="bukaHotelBo:' + esc(H.id) + '">' + (H.pasanganId ? '🔥 Kolab' : '🔥 BO') + '</button>' +
+        '<button type="button" class="chip-tombol" style="padding:6px 4px;font-size:11px" data-aksi="bukaRoomService:1">🍽️ Makan</button>' +
+        '<button type="button" class="chip-tombol" style="padding:6px 4px;font-size:11px" data-aksi="hotelAkt:mandi">' + (isMewah ? '🛁 Jacuzzi' : '🚿 Mandi') + '</button>' +
+        '<button type="button" class="chip-tombol" style="padding:6px 4px;font-size:11px" data-aksi="hotelAkt:berak">🚽 Buang Air</button>' +
+        '<button type="button" class="chip-tombol" style="padding:6px 4px;font-size:11px" data-aksi="hotelAkt:tv">📺 TV</button>' +
+        '<button type="button" class="chip-tombol" style="padding:6px 4px;font-size:11px" data-aksi="hotelAkt:cas">' + (S.hp && S.hp.cas ? '🔌 Cabut' : '🔌 Cas HP') + '</button>' +
       '</div></div>';
   }
   function renderPenginapanLuarHTML() {
@@ -13290,7 +13289,7 @@
   function panelKapal(paksa) {
     var kpS = S && S.kapalExpress, tr = kpS && kpS.trip, st = kpS && kpS.standby, el = $('travel-panel');
     if (!el) return;
-    if (!tr && !st) { if (!(S.travel && S.travel.aktif)) { el.innerHTML = ''; el.hidden = true; } _kapalKunci = ''; return; }
+    if (!tr && !st) { if (!(S.travel && S.travel.aktif) && !(S.hotelAktif && S.hotelAktif.id)) { el.innerHTML = ''; el.hidden = true; } _kapalKunci = ''; return; }
     el.hidden = false;
     /* A) Panel Boarding di Tepi Kapal (melihat penumpang masuk pintu bawah antara Ekonomi & VIP) */
     if (!tr && st) {

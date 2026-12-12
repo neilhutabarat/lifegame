@@ -6046,17 +6046,9 @@
     }
     return null;
   }
-  /* P608: Cek pasangan yang bisa menemani di kamar hotel (sedang ikut Travel ATAU berada di kota yang sama dengan pemain) */
+  /* P608+P612: Pasangan hanya ada di kamar hotel jika memang ikut dibawa (tidak otomatis muncul jika pergi sendiri) */
   function pasanganUntukHotel(S) {
-    var pTrv = pasanganIkutTravel(S);
-    if (pTrv) return pTrv;
-    if (!S || !daftarPasangan) return null;
-    var kotaPem = kabDi(S) || S.kota;
-    return daftarPasangan(S).filter(function (p) {
-      if (!p || p.phLuar) return false;
-      if (p.ldr && p.ldr.aktif && p.ldr.kotaId && p.ldr.kotaId !== kotaPem) return false;
-      return kotaKeluarga(S, p) === kotaPem;
-    })[0] || null;
+    return pasanganIkutTravel(S);
   }
   var HOTEL_ROOM_SERVICE = [
     { id: 'nasgor_hotel', nama: 'Nasi Goreng & Teh Hangat Hotel', harga: 65000, ky: 85, mn: 75, st: 8, sehat: 2, ket: 'Hidangan hangat diantar langsung ke kamar' },
