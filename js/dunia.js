@@ -49,9 +49,39 @@
     denpasar: 28.8, mataram: 28.6, kupang: 30.4, makassar: 29.4, manado: 28.4, palu: 30.0, kendari: 29.0, gorontalo: 29.2, mamuju: 28.8,
     ambon: 28.0, sofifi: 28.4, jayapura: 28.6, manokwari: 28.4, sorong: 28.6, nabire: 28.0, merauke: 28.5, jayawijaya: 19.5, wamena: 19.5
   };
+  /* P560: iklim negara luar negeri. Tropis (Asia Tenggara, Sri Lanka, Maladewa): hanya Musim hujan / kemarau.
+     Subtropis & sedang (Jepang, Korea, Eropa, Rusia, Amerika Asia, dst): 4 musim per bulan + suhu rata-rata & amplitudo tahunan (perkiraan).
+     Suhu bulanan = rata-rata + amplitudo × kurva tahunan (puncak Juli, belahan utara). */
+  var IKLIM_TROPIS = { my: 27, bn: 27, tl: 26, th: 28, mm: 27, bd: 26, la: 26, kh: 28, vn: 26, ph: 27, sg: 27, mv: 28, cc: 27, cx: 27, lk: 27 };
+  var IKLIM_SEDANG = { jp: [15, 12], kr: [13, 12], kp: [9, 15], cn: [12, 14], hk: [23, 8], mo: [23, 8], tw: [23, 7], mn: [0, 22], kz: [8, 18], kg: [8, 16], uz: [14, 16], tm: [16, 16], tj: [14, 16], af: [14, 16], np: [15, 10], bt: [13, 8],
+    tr: [15, 12], cy: [20, 9], gr: [18, 10], bg: [11, 11], ro: [11, 12], rs: [12, 12], mk: [13, 12], al: [15, 9], me: [13, 10], ba: [11, 11], hr: [13, 10], si: [11, 11], hu: [11, 12], at: [9, 12], cz: [9, 12], sk: [9, 12], pl: [8, 12], de: [10, 11], ch: [9, 11], li: [9, 11], it: [15, 11], va: [15, 11], sm: [15, 11], mt: [19, 7], nl: [10, 8], be: [10, 8], lu: [9, 9], fr: [12, 9], mc: [15, 8], ad: [9, 10], es: [16, 9], pt: [16, 7], gb: [10, 6], ie: [10, 5], dk: [9, 7], se: [6, 12], no: [6, 10], fi: [4, 13], is: [4, 7], lt: [7, 12], lv: [7, 12], ee: [6, 12], ua: [9, 12], md: [10, 12], by: [7, 12], ru: [0, 16], ge: [13, 12], am: [12, 13], az: [14, 13],
+    sa: [26, 7], ae: [27, 6], qa: [27, 7], kw: [26, 9], bh: [27, 6], om: [28, 7], ye: [28, 6], jo: [20, 10], iq: [23, 12], ir: [17, 13], ps: [19, 8], sy: [18, 10], lb: [17, 8] };
+  function musimTropisLabel(m) { return (m >= 11 || m <= 3) ? 'Musim hujan' : (m >= 6 && m <= 9) ? 'Musim kemarau' : 'Pancaroba'; }
+  function musimEmpatLabel(m) {
+    if (m === 12 || m <= 2) return { nama: 'Musim dingin', ikon: '❄️' };
+    if (m <= 5) return { nama: 'Musim semi', ikon: '🌸' };
+    if (m <= 8) return { nama: 'Musim panas', ikon: '☀️' };
+    return { nama: 'Musim gugur', ikon: '🍂' };
+  }
+  function suhuLuarNegeri(S, neg, t, jam) {
+    var diurnal = -Math.cos(((jam - 5) / 24) * Math.PI * 2) * 4.4;
+    var tropis = IKLIM_TROPIS[neg] != null;
+    var rata, amp;
+    if (tropis) { rata = IKLIM_TROPIS[neg]; amp = 1.2; }
+    else { var iks = IKLIM_SEDANG[neg] || [18, 10]; rata = iks[0]; amp = iks[1]; }
+    var tahunan = Math.cos(((t.m - 7.5) / 12) * Math.PI * 2);
+    var variasi = Math.sin(S.hari * 0.73) * 0.9;
+    var c = Math.round(rata + tahunan * (tropis ? amp * 0.5 : amp) * (tropis ? 1 : 1) + diurnal + variasi);
+    var malam = jam >= 18.2 || jam < 5.5;
+    var musim = tropis ? musimTropisLabel(t.m) : musimEmpatLabel(t.m).nama;
+    var ikon = malam ? '🌙' : (tropis ? '☀️' : (c <= 3 ? '❄️' : musimEmpatLabel(t.m).ikon));
+    return { c: c, ikon: ikon, ket: musim, musim: musim, kulminasi: false, cuaca: null, luar: true };
+  }
   function suhuSekarang(S) {
     if (!S) return { c: 29, ikon: '☀️', ket: 'Cerah', kulminasi: false };
     var t = KAL.tgl(S.hari), jam = ((S.menit || 480) % 1440) / 60;
+    var negLuar = (g.KK_LN && g.KK_LN.negaraAktif) ? g.KK_LN.negaraAktif(S) : 'id';
+    if (negLuar && negLuar !== 'id') return suhuLuarNegeri(S, negLuar, t, jam);
     var fTrvS = (S.travel && S.travel.aktif && g.KK_TRAVEL && g.KK_TRAVEL.fase) ? g.KK_TRAVEL.fase(S) : null;
     var kabSuhu = (fTrvS && fTrvS.lokSekarang && fTrvS.lokSekarang.kabId) || (S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) || S.kota || 'pontianak';
     var base = SUHU_DASAR[kabSuhu] != null ? SUHU_DASAR[kabSuhu] : (SUHU_DASAR[S.kota] != null ? SUHU_DASAR[S.kota] : 29.0);
@@ -71,7 +101,7 @@
     if (hInfo.kode === 'cerah' && kulminasi && jam >= 11 && jam <= 14) ikon = '☀️';
     var ket = hInfo.nama || (malam ? 'Malam Cerah' : 'Cerah');
     if (hInfo.kode === 'cerah' && kulminasi && jam >= 11 && jam <= 14) ket = 'Kulminasi Khatulistiwa';
-    return { c: c, ikon: ikon, ket: ket, kulminasi: kulminasi, cuaca: hInfo };
+    return { c: c, ikon: ikon, ket: ket, kulminasi: kulminasi, cuaca: hInfo, musim: musimTropisLabel(t.m) };
   }
   /* ---------- Sistem Cuaca Realistis Variatif (Awan, Mendung Sebelum Hujan, Gerimis, Deras, Petir, Angin Ribut, Hujan Seharian/Berhari-hari & Banjir 60cm) ---------- */
   var PROFIL_CUACA = {

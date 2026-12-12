@@ -694,7 +694,7 @@
     setTeks($('h-jam'), String(jam(S.menit) + lblTz));
     if ($('h-kec')) setTeks($('h-kec'), kunLnHud ? ('✈️ ' + (kunLnHud.bendera || '🌍') + ' ' + kunLnHud.kota + ', ' + kunLnHud.negaraNama) : String('📍 ' + ((lokHud && lokHud.kecNama) ? (lokHud.desa && lokHud.desa !== lokHud.kecNama ? lokHud.desa + ', ' + lokHud.kecNama : lokHud.kecNama) : kotaIni().nama)));
     var snHud = (EKO && EKO.infoSinyal) ? EKO.infoSinyal(S) : { teks: '5G', hilang: false };
-    if ($('h-pop')) setTeks($('h-pop'), String('👥 ' + popHud + ' · ' + (snHud.hilang ? '📵' : '📶') + snHud.teks + ' · ' + shHud.ikon + shHud.c + '°C'));
+    if ($('h-pop')) setTeks($('h-pop'), String('👥 ' + popHud + ' · ' + (snHud.hilang ? '📵' : '📶') + snHud.teks + ' · ' + shHud.ikon + shHud.c + '°C' + (shHud.musim ? ' · ' + shHud.musim : '')));  /* P560: musim (hujan/kemarau atau 4 musim) */
     if ($('h-jarak')) {
       var jrN = Math.max(0, Number(jrHud) || 0);
       $('h-jarak').hidden = false;
@@ -11203,6 +11203,24 @@
         });
       }
     }
+    /* P561: SETIAP HB menambah jam terbang pemain & partner (tidak harus pornstar), termasuk kontak & NPC yang belum jadi kontak. */
+    if (!H.soloOf && S.diri) {
+      var sudahJtLive = !H.metime && !H.mesra && !H.istriDanPriaSaja;
+      if (!sudahJtLive) {
+        var detikJt = Math.max(120, Math.round((H.total || 30) * 60 * 0.5));
+        S.pornstarDetikHB = Math.max(0, Math.floor(Number(S.pornstarDetikHB) || 0)) + detikJt;
+      }
+      var ptnJt = null;
+      if (H.partnerId && S.keluarga) ptnJt = S.keluarga.filter(function (k) { return k && k.id === H.partnerId; })[0] || null;
+      if (!ptnJt && H.partnerId && S.teman) ptnJt = S.teman.filter(function (t) { return t && t.id === H.partnerId; })[0] || null;
+      var detikPtn = Math.max(60, Math.round((H.total || 30) * 60 * 0.4));
+      if (ptnJt) {
+        ptnJt.pornstarDetikHB = Math.max(0, Math.floor(Number(ptnJt.pornstarDetikHB) || 0)) + detikPtn;
+      } else if (H.partnerId) {
+        S.jamTerbangNpc = S.jamTerbangNpc || {};
+        S.jamTerbangNpc[H.partnerId] = Math.max(0, Math.floor(Number(S.jamTerbangNpc[H.partnerId]) || 0)) + detikPtn;
+      }
+    }
     if (!H.metime && !H.mesra && !H.soloOf && !H.istriDanPriaSaja && TEMAN && TEMAN.simpanKontakBo && (H.sumber === 'hotel_bo' || H.sumber === 'michat' || H.sumber === 'psk')) {
       var kBoFin = H.boKotaId || kotaAktifSekarang();
       var kNmFin = H.boKotaNama || ((RUTE && RUTE.nama) ? RUTE.nama(kBoFin) : kBoFin);
@@ -12551,7 +12569,22 @@
           '<div class="ki-aksi"><button type="button" class="aksi" data-trv="pakaiJalur:' + idx + '">Lewat Jalur Ini</button></div></div>';
       }).join(''));
   }
+  /* P559: Kendaraan mogok kehabisan BBM — beli eceran ala warung Madura (tanpa derek otomatis) */
+  function bukaMogokBbm(pesan) {
+    var inf = TRAVEL.infoEceran(S); if (!inf) return;
+    var opsiL = inf.ev ? [1, 3, 5, 10] : [1, 2, 5, 10], satuan = inf.ev ? 'kWh' : 'L';
+    var btn = opsiL.filter(function (l) { return l <= Math.max(1, Math.floor(inf.kosong)); }).map(function (l) {
+      return '<button type="button" class="chip-tombol pilih" data-trv="eceran:' + l + '">' + l + ' ' + satuan + ' · ' + rupiahPendek(Math.round(l * inf.harga / 100) * 100) + '</button>';
+    }).join('');
+    bukaLembar('travelMogok', kepala(inf.ev ? '🔋 Baterai Habis' : '⛽ Bensin Habis', 'Kendaraan berhenti di pinggir jalan · Pukul ' + jam(S.menit)) +
+      (pesan ? '<p class="racik-pesan salah">' + esc(pesan) + '</p>' : '') +
+      '<div class="kartu-item" style="margin-bottom:8px"><div><span class="ki-tag">' + (inf.ev ? 'Warung terdekat' : 'Warung Madura terdekat') + '</span><b>' + (inf.ev ? '🔌 Numpang cas colokan' : '🛢️ Bensin eceran (botol)') + '</b>' +
+      '<small style="display:block;opacity:.8">' + rupiahPendek(inf.harga) + ' per ' + satuan + ' · lebih mahal dari SPBU, tapi langsung ada. Beli secukupnya sampai ketemu SPBU.</small></div>' +
+      '<div class="ki-aksi">' + btn + '</div></div>' +
+      '<div class="kartu-item"><div><span class="ki-tag">Darurat</span><b>🚛 Panggil derek</b><small style="display:block;opacity:.8">Maks Rp750rb, telat sekitar 1,5 jam.</small></div><div class="ki-aksi"><button type="button" class="chip-tombol" data-trv="derek">Panggil Derek</button></div></div>');
+  }
   function bukaHentiTravel(pesan) {
+    if (S.travel && S.travel.trip && S.travel.trip.mogokBbm && TRAVEL.infoEceran && TRAVEL.infoEceran(S)) return bukaMogokBbm(pesan);
     var T = S.travel, m = S.mobil, I = RUTE.istirahat, di = S.diri, jalan = T.status === 'jalan' || T.status === 'kapal', evT = !!(m && m.bbm === 'listrik');
     var spbuT = (MOTOR && MOTOR.infoSpbuNegara) ? MOTOR.infoSpbuNegara(S) : { asing: false, spbu: 'SPBU Pertamina', ev: 'SPKLU PLN', mata: 'IDR', label: N.bbm.nama };
     var nmBbmT = m ? ((spbuT.label && spbuT.label[m.bbm]) || N.bbm.nama[m.bbm] || m.bbm) : '';
@@ -12634,6 +12667,14 @@
     else if (nama === 'isti') {
       r = TRAVEL.istirahat(S, nilai);
       if (r && r.ok) { tutupLembar(); lompatWaktu(r.menit); toast(r.teks, 2600); } else return bukaHentiTravel(r);
+    }
+    else if (nama === 'eceran') {
+      r = TRAVEL.isiEceran(S, nilai);
+      if (r && r.ok) { tutupLembar(); lompatWaktu(r.menit); toast(r.teks, 2800); } else return bukaMogokBbm(typeof r === 'string' ? r : 'Gagal beli BBM eceran.');
+    }
+    else if (nama === 'derek') {
+      r = TRAVEL.panggilDerek(S);
+      if (r && r.ok) { tutupLembar(); lompatWaktu(r.menit); toast(r.teks, 3000); } else return bukaMogokBbm(typeof r === 'string' ? r : 'Gagal memanggil derek.');
     }
     else if (nama === 'bbm') {
       r = TRAVEL.isiBensin(S, nilai);
@@ -15754,6 +15795,8 @@
           perbaruiHUD(true); simpan();
         }
         if (S.travel.lompat > 0) { var ljT = S.travel.lompat; S.travel.lompat = 0; lompatWaktu(ljT); }
+        if (S.travel.trip && S.travel.trip.mogokBbm && !S.travel.trip.mogokDibuka) { S.travel.trip.mogokDibuka = true; try { bukaMogokBbm(); } catch (eMg) {} }
+        if (S.travel.trip && !S.travel.trip.mogokBbm) S.travel.trip.mogokDibuka = false;
         if (S.travel.laporan) { perbaruiHUD(true); bukaLaporanTravel(); }
       }
       if (S.kapalExpress && S.kapalExpress.trip && window.KK_KAPAL) {

@@ -937,7 +937,7 @@
     var v = res.kmh, ket = res.ket;
     var mc = macet(S);
     if (mc < 1) { v *= mc; if (!ket || res.tikungan) ket = (mc < 0.5 ? 'Macet parah masuk kota' : 'Jalan padat masuk kota') + (res.tikungan ? ' · tikungan' : '.'); }
-    return { kmh: Math.max(6, Math.round(v * 10) / 10), gigi: res.gigi, ket: ket, batasJalan: res.batasJalan, vmax: res.vmax, tikungan: !!res.tikungan };
+    return { kmh: (T.trip && T.trip.mogokBbm) ? 0 : Math.max(6, Math.round(v * 10) / 10), gigi: res.gigi, ket: ket, batasJalan: res.batasJalan, vmax: res.vmax, tikungan: !!res.tikungan };
   }
   function setGigi(S) {
     var T = siapkan(S);
@@ -955,11 +955,15 @@
     var kmlL = Math.max(1, m.kml || 12), tangkiL = Math.max(1, m.tangki || 40);
     var liter = km / kmlL * gi.boros * (kdR.boros || 1);
     var evM = m.bbm === 'listrik';
-    /* P244: beli BBM otomatis saat Travel dimatikan sepenuhnya — pemain isi manual di Rest Area / SPBU */
+    /* P559: BBM habis → kendaraan BERHENTI di pinggir jalan (bukan diderek otomatis). Pemain beli BBM eceran ala warung Madura (isiEceran) atau panggil derek (panggilDerek). */
+    if (tr.mogokBbm) {
+      if (m.isi * tangkiL >= 1) { tr.mogokBbm = false; kabar.push('Mesin hidup lagi. Lanjut jalan.'); }
+      else { tr.menitHenti += dMenit; return kabar; }
+    }
     if (m.isi * tangkiL < liter + 0.2) {
-      var derek = Math.min(750000, dana(S)); var bayarDerek = bayar(S, derek, evM ? 'Derek dan cas darurat' : 'Derek dan bensin darurat');
-      m.isi = Math.min(1, m.isi + 8 / tangkiL); tambahKejadian(T, (evM ? 'Baterai habis di jalan. Derek ' : 'Bensin habis di jalan. Derek ') + rp(bayarDerek) + '.', bayarDerek, 90, 0.7);
-      kabar.push((evM ? 'Baterai mobil listrik habis di jalan. Derek dan cas darurat ' : 'Bensin habis di jalan. Derek dan beli bensin darurat ') + rp(bayarDerek) + ', telat sekitar 1,5 jam.'); return kabar;
+      tr.mogokBbm = true; tr.mogokMulai = waktu(S);
+      kabar.push(evM ? '🔋 Baterai mobil habis! Kendaraan berhenti di pinggir jalan. Numpang cas di warung terdekat atau panggil derek.' : '⛽ Bensin habis! Kendaraan berhenti di pinggir jalan. Beli bensin eceran di warung terdekat atau panggil derek.');
+      return kabar;
     }
     m.isi = Math.max(0, m.isi - liter / tangkiL); tr.bensinTerpakai = (tr.bensinTerpakai || 0) + liter; m.km += km;
     if (g.KK_TANKI && g.KK_TANKI.ausServisBbm) g.KK_TANKI.ausServisBbm(m, km);
@@ -1044,6 +1048,36 @@
     return { ok: true, menit: x.menit, teks: x.nama + ' selesai (' + (x.menit >= 60 ? (x.menit / 60).toLocaleString('id-ID') + ' jam' : x.menit + ' menit') + (x.biaya ? ', ' + rp(x.biaya) : '') + ').' };
   }
   function istirahat(S, jenis) { return ISTI(S, jenis); }
+  /* P559: BBM eceran ala warung Madura (botol/jerigen) — lebih mahal dari SPBU, tapi ada di mana saja. */
+  function infoEceran(S) {
+    var m = S.mobil; if (!m) return null;
+    var evM = m.bbm === 'listrik', tangkiL = Math.max(1, m.tangki || 40), kosong = Math.max(0, Math.round((tangkiL - m.isi * tangkiL) * 10) / 10);
+    var dasar = 0;
+    try { dasar = evM ? 3500 : (g.KK_MOTOR && g.KK_MOTOR.hargaBbm ? g.KK_MOTOR.hargaBbm(S, m.bbm) : 10000); } catch (e) { dasar = evM ? 3500 : 10000; }
+    if (!(dasar > 0)) dasar = evM ? 3500 : (m.bbm === 'solar' ? 6800 : 10000);
+    var harga = Math.round(dasar * (evM ? 1.8 : 1.35) / 500) * 500 + (evM ? 0 : 1000); /* eceran lebih mahal + ongkos botol */
+    return { ev: evM, harga: harga, kosong: kosong, tangki: tangkiL, mogok: !!(S.travel && S.travel.trip && S.travel.trip.mogokBbm) };
+  }
+  function isiEceran(S, liter) {
+    var m = S.mobil, T = S.travel; var inf = infoEceran(S); if (!inf) return 'Belum punya mobil.';
+    if (inf.kosong < 0.5) return inf.ev ? 'Baterai sudah penuh.' : 'Tangki sudah penuh.';
+    liter = Math.min(Math.max(1, +liter || 1), Math.max(1, Math.floor(inf.kosong)));
+    var biaya = Math.round(liter * inf.harga / 100) * 100;
+    if (dana(S) < biaya) return 'Uang tidak cukup (' + rp(biaya) + ').';
+    var bayarE = bayar(S, biaya, (inf.ev ? 'Numpang cas warung ' : 'BBM eceran warung ') + liter + (inf.ev ? ' kWh' : ' L'));
+    m.isi = Math.min(1, m.isi + liter / inf.tangki);
+    if (T && T.trip) { T.trip.menitHenti += 6; }
+    if (T && T.trip && T.trip.mogokBbm && m.isi * inf.tangki >= 1) { T.trip.mogokBbm = false; }
+    return { ok: true, menit: 6, teks: (inf.ev ? 'Numpang cas ' : 'Beli bensin eceran ') + liter + (inf.ev ? ' kWh, ' : ' L, ') + rp(bayarE) + '. Mesin siap jalan lagi.' };
+  }
+  function panggilDerek(S) {
+    var T = S.travel, m = S.mobil; if (!m || !T || !T.trip) return 'Tidak sedang di perjalanan.';
+    var evM = m.bbm === 'listrik', tangkiL = Math.max(1, m.tangki || 40);
+    var derek = Math.min(750000, dana(S)); var bayarDerek = bayar(S, derek, evM ? 'Derek dan cas darurat' : 'Derek dan bensin darurat');
+    m.isi = Math.min(1, m.isi + 8 / tangkiL); T.trip.mogokBbm = false;
+    tambahKejadian(T, (evM ? 'Baterai habis di jalan. Derek ' : 'Bensin habis di jalan. Derek ') + rp(bayarDerek) + '.', bayarDerek, 90, 0.7);
+    return { ok: true, menit: 90, teks: (evM ? 'Derek dan cas darurat ' : 'Derek dan bensin darurat ') + rp(bayarDerek) + ', telat sekitar 1,5 jam.' };
+  }
   function isiBensin(S, liter) {
     var m = S.mobil; if (!m) return 'Belum punya mobil.';
     var r = g.KK_MOBIL.isiBensin(S, m.bbm, liter); if (!r || !r.ok) return r;
@@ -1184,7 +1218,7 @@
   }
 
   g.KK_TRAVEL = { siapkan: siapkan, kursi: kursi, bisaMulai: bisaMulai, mulai: mulai, selesaiParkir: selesaiParkir, pilihTujuan: pilihTujuan, ubahTarif: ubahTarif, jemput: jemput, berangkat: berangkat,
-    setGigi: setGigi, kecepatan: kecepatan, kecepatanRuas: kecepatanRuas, jalan: jalan, istirahat: istirahat, isiBensin: isiBensin, fase: fase, cepatWaktu: cepatWaktu, estimasi: estimasi, rencana: rencana, laju: laju, bolehKhusus: bolehKhusus,
+    setGigi: setGigi, kecepatan: kecepatan, kecepatanRuas: kecepatanRuas, jalan: jalan, istirahat: istirahat, isiBensin: isiBensin, infoEceran: infoEceran, isiEceran: isiEceran, panggilDerek: panggilDerek, fase: fase, cepatWaktu: cepatWaktu, estimasi: estimasi, rencana: rencana, laju: laju, bolehKhusus: bolehKhusus,
     KAS_MIN: KAS_MIN, pastikanKasTravel: pastikanKasTravel, danaKas: danaKas, bayarKasTravel: bayarKasTravel, isiKasTravel: isiKasTravel, tarikKasTravel: tarikKasTravel, toggleAutoKasTravel: toggleAutoKasTravel,
     kepuasanSupir: kepuasanSupir, labelPuasSupir: labelPuasSupir, daftarMobilPenumpang: daftarMobilPenumpang, sinkronMobilSupir: sinkronMobilSupir, mobilUntukSupir: mobilUntukSupir, rekrutSupir: rekrutSupir, aturSupir: aturSupir, pecatSupir: pecatSupir, totalQrisSupir: totalQrisSupir, tarikQrisSupir: tarikQrisSupir, ruteUntukSupir: ruteUntukSupir, gantiHari: gantiHari,
     dana: dana, CEPAT_JALAN: CEPAT_JALAN, MULT_MIN: MULT_MIN, MULT_MAKS: MULT_MAKS, JEMPUT_MAKS: JEMPUT_MAKS, MAKS_SUPIR: MAKS_SUPIR,

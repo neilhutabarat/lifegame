@@ -307,7 +307,7 @@
   #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil .ojek-tombol.trv-bawah .chip-tombol { padding: 6px 4px; }
   /* Bar penyeberangan kapal feri simetris penuh 100% tanpa tumpang tindih grid Warkop 3 kolom */
   #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil.trv-kapal:not(.trv-mini) {
-    display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 5px !important; padding: 8px 12px !important;
+    display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; align-items: stretch !important; gap: 5px !important; padding: 8px 12px !important; /* P559: tanpa wrap agar bar progres tidak terlempar ke kolom kanan */
   }
   #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil.trv-kapal .trv-kapal-top {
     display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important; width: 100%;
@@ -326,7 +326,7 @@
     flex: 0 0 auto !important; width: auto !important; padding: 5px 10px !important; white-space: nowrap;
   }
   #app.mode-landscape #bawah #travel-panel .ojek-kartu.travel.kecil.trv-kapal > .meteran {
-    width: 100% !important; height: 7px !important; margin: 0 !important; display: block !important; grid-column: 1 / -1 !important;
+    width: 100% !important; height: 7px !important; min-height: 7px !important; flex: 0 0 7px !important; margin: 0 !important; display: block !important; grid-column: 1 / -1 !important;
   }
 }
 
