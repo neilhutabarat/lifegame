@@ -6419,10 +6419,8 @@
     var W = window.KK_WILAYAH;
     if (W && W.daftarProvinsiList) {
       var provAllP = W.daftarProvinsiList(true);
-      if (FOKUS_GOJEK_GRAB_JAWA) provAllP = provAllP.filter(function (x) { return !!JAWA_PROV_SET[x.id]; });
       var lokProvP = (lok && lok.kabId && W.provDariKab) ? W.provDariKab(lok.kabId) : '';
-      if (FOKUS_GOJEK_GRAB_JAWA && lokProvP && !JAWA_PROV_SET[lokProvP]) lokProvP = 'jakarta';
-      var pProv = (app.petaProv && W.provinsi && W.provinsi[app.petaProv] && (!FOKUS_GOJEK_GRAB_JAWA || JAWA_PROV_SET[app.petaProv])) ? app.petaProv : (lokProvP || provAllP[0].id);
+      var pProv = (app.petaProv && W.provinsi && W.provinsi[app.petaProv]) ? app.petaProv : (lokProvP || provAllP[0].id);
       var provInfoP = provAllP.filter(function (x) { return x.id === pProv; })[0] || provAllP[0];
       var negAktifP = (app.petaNeg && provAllP.some(function (x) { return (x.negara || 'id') === app.petaNeg; })) ? app.petaNeg : (provInfoP.negara || 'id');
       var provListP = provAllP.filter(function (x) { return (x.negara || 'id') === negAktifP; });
@@ -6436,7 +6434,7 @@
       var pKec = (app.petaKec && kbObjP.kec.some(function (x) { return x.id === app.petaKec; })) ? app.petaKec : kbObjP.kec[0].id;
       var kcObjP = kbObjP.kec.filter(function (x) { return x.id === pKec; })[0] || kbObjP.kec[0];
       html += '<h3 class="subjudul">🗺️ Jelajah ' + esc(pObjP.nama) + (terkunciLN ? ' 🔒' : '') + ' (' + pObjP.jmlKab + ' Wilayah · ' + pObjP.jmlKec + ' Kec/Daerah · ' + pObjP.jmlDesa.toLocaleString('id-ID') + ' Desa/Kg)</h3>' +
-        (FOKUS_GOJEK_GRAB_JAWA ? '' : '<div class="seg-tab">' + negUrutP.map(function (nk) {
+        ('<div class="seg-tab">' + negUrutP.map(function (nk) {
           var adaAkses = provAllP.some(function (x) { return (x.negara || 'id') === nk && x.akses; });
           return '<button type="button" class="' + (nk === negAktifP ? 'pilih' : '') + '" data-aksi="petaNeg:' + nk + '">' + labelNegaraPeta(nk) + (adaAkses ? '' : ' 🔒') + '</button>';
         }).join('') + '</div>') +
@@ -10221,7 +10219,8 @@
         bawaKeluargaIds: T.bawaKeluargaIds,
         asalKabId: T.asalTitik && T.asalTitik.kabId,
         asalKecId: T.asalTitik && T.asalTitik.kecId,
-        asalKabNama: T.asalTitik && T.asalTitik.kabNama
+        asalKabNama: T.asalTitik && T.asalTitik.kabNama,
+        tinggalSewaLama: T.kend === 'pesawat' || T.kend === 'kapal'
       }) : null;
       if (!rpDom || !rpDom.ok) {
         S.kota = tt.kabId; S.rumah.wilayah = tt;
@@ -14781,9 +14780,8 @@
       '<div class="stat-box"><small>Rumah / Basecamp</small><b>' + esc(rm ? (rm.kecNama + ' (' + rm.kabNama + ')') : kotaIni().nama) + '</b></div></div>';
     if (W && W.daftarProvinsiList) {
       var provAll = W.daftarProvinsiList(true);
-      if (FOKUS_GOJEK_GRAB_JAWA) provAll = provAll.filter(function (x) { return !!JAWA_PROV_SET[x.id]; });
       var provId = provLihat || (kabLihat && W.provDariKab ? W.provDariKab(kabLihat) : null) || (W.provDariKab ? W.provDariKab(kabId) : null) || app._infoProv || provAll[0].id;
-      if (!W.provinsi || !W.provinsi[provId] || (FOKUS_GOJEK_GRAB_JAWA && !JAWA_PROV_SET[provId])) provId = provAll[0].id;
+      if (!W.provinsi || !W.provinsi[provId]) provId = provAll[0].id;
       var provInf = provAll.filter(function (x) { return x.id === provId; })[0] || provAll[0];
       var negId = provInf.negara || 'id';
       app._infoNeg = negId;
@@ -14797,7 +14795,7 @@
       app._infoKab = kabId;
       var kbObj = pObj.data[kabId];
       html += '<h3 class="subjudul">🗺️ ' + esc(pObj.nama) + (terkunciLN ? ' 🔒' : '') + ' (' + pObj.jmlKab + ' Wilayah · ' + pObj.jmlKec + ' Kec/Daerah · ' + pObj.jmlDesa.toLocaleString('id-ID') + ' Desa/Kg)</h3>' +
-        (FOKUS_GOJEK_GRAB_JAWA ? '' : '<div class="seg-tab">' + negUrut.map(function (nk) {
+        ('<div class="seg-tab">' + negUrut.map(function (nk) {
           var adaAkses = provAll.some(function (x) { return (x.negara || 'id') === nk && x.akses; });
           return '<button type="button" class="' + (nk === negId ? 'pilih' : '') + '" data-aksi="lihatNeg:' + nk + '">' + labelNegaraPeta(nk) + (adaAkses ? '' : ' 🔒') + '</button>';
         }).join('') + '</div>') +

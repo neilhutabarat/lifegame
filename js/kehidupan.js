@@ -918,6 +918,22 @@
     var asalKabSebelum = op.asalKabId || S.kota;
     var asalKecSebelum = op.asalKecId || (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kecId) || '';
     var asalNamaSebelum = op.asalKabNama || (S.rumah && S.rumah.wilayah && S.rumah.wilayah.kabNama) || asalKabSebelum;
+    /* P563: pindah lewat pesawat/kapal (tanpa kendaraan): kos/kontrakan/apartemen lama DITINGGAL, barang ikut tertinggal,
+       sewanya tetap dibayar tiap bulan. Pindah balik ke kota tersebut = hunian lama dipulihkan. */
+    var sewaTinggal = !!op.tinggalSewaLama && S.rumah && S.rumah.jenis && S.rumah.jenis !== 'rumah' && (S.rumah.sewa || 0) > 0;
+    if (S.rumahLama && S.rumahLama.kabId === kabId && !sewaTinggal) {
+      var rlBalik = S.rumahLama;
+      S.rumahLama = null;
+      S.rumah = { jenis: rlBalik.jenis || 'kos', hunianId: rlBalik.hunianId, katHunian: rlBalik.katHunian, sewa: rlBalik.sewa, kwh: rlBalik.kwh || 10,
+        barang: rlBalik.barang || {}, infoBarang: rlBalik.infoBarang || {}, wifi: false, tempo: rlBalik.tempo, padam: false, jarak: rlBalik.jarak };
+    } else if (sewaTinggal) {
+      S.rumahLama = { kabId: asalKabSebelum, kecId: asalKecSebelum, kabNama: asalNamaSebelum, jenis: S.rumah.jenis, hunianId: S.rumah.hunianId,
+        katHunian: S.rumah.katHunian, sewa: S.rumah.sewa, kwh: S.rumah.kwh, barang: S.rumah.barang || {}, infoBarang: S.rumah.infoBarang || {},
+        tempo: S.rumah.tempo, jarak: S.rumah.jarak, tunggakan: 0 };
+      var sewaBaruTinggal = g.KK_DIRI && g.KK_DIRI.hargaSewaHunian ? g.KK_DIRI.hargaSewaHunian(S, 'kos_ac', kabId) : S.rumah.sewa;
+      S.rumah = { jenis: 'kos', hunianId: 'kos_ac', katHunian: 'kos', sewa: sewaBaruTinggal, kwh: 10, barang: {}, infoBarang: {}, wifi: false,
+        tempo: S.rumahLama.tempo, padam: false, jarak: S.rumahLama.jarak };
+    }
     S.kota = kabId;
     S.rumah = S.rumah || {};
     S.rumah.wilayah = titik;
@@ -964,7 +980,8 @@
       }
     });
     if (g.KK_LN && g.KK_LN.sinkronNegaraLokasi) g.KK_LN.sinkronNegaraLokasi(S, kabId);
-    return { ok: true, teks: '🚚 Berhasil pindah domisili ke ' + titik.desa + ', Kec. ' + titik.kecNama + ' (' + titik.kabNama + ') · Suasana lingkungan: ' + tierWilayah(S).toUpperCase() + '!' };
+    var teksSewaLama = (sewaTinggal && S.rumahLama) ? ' Hunian lama di ' + S.rumahLama.kabNama + ' ditinggal & tetap disewa ' + rp(S.rumahLama.sewa) + '/bln.' : '';
+    return { ok: true, teks: '🚚 Berhasil pindah domisili ke ' + titik.desa + ', Kec. ' + titik.kecNama + ' (' + titik.kabNama + ') · Suasana lingkungan: ' + tierWilayah(S).toUpperCase() + '!' + teksSewaLama };
   }
 
   /* ---------- Sosmed Endorse Monetisasi (P86: Realistis, tidak instan, mengikuti rezeki & syarat 5.000 followers) ---------- */

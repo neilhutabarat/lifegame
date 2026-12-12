@@ -5193,6 +5193,12 @@
       if (S.bank.saldo >= r.sewa) { S.bank.saldo -= r.sewa; S.bank.mutasi.unshift({ n: nBaru, ket: 'Sewa kos bulan ini', jml: -r.sewa }); kabar.push('Sewa kos ' + rp(r.sewa) + ' sudah dibayar.'); }
       else { r.tunggakan = (r.tunggakan || 0) + r.sewa; kabar.push('Saldo kurang untuk sewa kos. Ibu kos menagih.'); }
     }
+    /* P563: sewa hunian lama yang ditinggal saat pindah (pesawat/kapal) tetap dibayar tiap tanggal yang sama */
+    var rlSewa = S.rumahLama;
+    if (rlSewa && rlSewa.sewa > 0 && t.d === rlSewa.tempo) {
+      if (S.bank.saldo >= rlSewa.sewa) { S.bank.saldo -= rlSewa.sewa; S.bank.mutasi.unshift({ n: nBaru, ket: 'Sewa hunian lama ' + (rlSewa.kabNama || ''), jml: -rlSewa.sewa }); kabar.push('Sewa hunian lama ' + rp(rlSewa.sewa) + ' sudah dibayar.'); }
+      else { rlSewa.tunggakan = (rlSewa.tunggakan || 0) + rlSewa.sewa; kabar.push('Saldo kurang untuk sewa hunian lama. Tunggakan ' + rp(rlSewa.tunggakan) + ' menumpuk.'); }
+    }
     /* tagihan WiFi bulanan kos/rumah (mengikuti harga dinamis provider & tahun berjalan!) */
     if (r.wifi && t.d === r.tempo) {
       var wf = infoWifiAktif(S) || (N.paketData && N.paketData.wifiRumah) || { nama: 'WiFi Fiber', hargaBulan: 285000 };
