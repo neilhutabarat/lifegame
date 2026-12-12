@@ -814,7 +814,8 @@
     hu: 1, at: 1, cz: 1, sk: 1, pl: 1,
     de: 1, ch: 1, li: 1, it: 1, va: 1, sm: 1, mt: 1,
     nl: 1, be: 1, lu: 1, fr: 1, mc: 1, ad: 1,
-    es: 1, pt: 1, gb: 1, ie: 1
+    es: 1, pt: 1, gb: 1, ie: 1,
+    dk: 1, se: 1, no: 1, fi: 1, is: 1, lt: 1, lv: 1, ee: 1
   };
   function negaraLengkap(neg) { return !neg || !!NEGARA_LENGKAP_SET[neg]; }
   function daftarProvinsiList(termasukLN) {
