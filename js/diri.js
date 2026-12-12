@@ -1018,7 +1018,7 @@
     } else {
       /* P543: bar HB TIDAK naik lagi tanpa pemicu (sebelumnya naik terjadwal per jam). Naik hanya karena pemicu nyata:
          melirik / dekat lawan jenis, duduk dekat tamu lawan jenis di warung, membonceng penumpang lawan jenis, ciuman & foreplay (aksi). */
-      var naikHb = 0;
+      var naikHb = 0.8; /* baseline hormon alami ringan saat sehat */
       var gPem = (S.profil && S.profil.gender) || 'cowok', lawanJ = gPem === 'cowok' ? 'cewek' : 'cowok';
       if (d.posisi !== 'kos' || S.transit) {
         var wsL = (S._wargaSekitar && S._wargaSekitar.list) || [], nLirik = 0;
@@ -1029,6 +1029,15 @@
       if (lawanJ === 'cewek' && ((oj && oj.diWarkop) || (d.diTempat && d.posisi !== 'kos'))) naikHb += 1.2; /* bonus duduk dekat tamu cewek di warung */
       var trH = oj && oj.trip, xH = trH && trH.x;
       if (xH && xH.jenis === 'penumpang' && xH.gender === lawanJ && !xH.anak && trH.sudahAmbil !== false && (trH.satuan !== 'km' || trH.sudahAmbil)) naikHb += 3.0; /* bonus membonceng lawan jenis */
+      /* P608: Bar HB juga naik nyata saat bersama istri/pasangan (di Travel, di kamar Hotel, atau di rumah)! */
+      var pasIkutHb = pasanganIkutTravel(S);
+      if (hotelAktif(S) && S.hotelAktif && S.hotelAktif.pasanganId) naikHb += 6.2;
+      else if (pasIkutHb && S.travel && S.travel.aktif) naikHb += 4.5;
+      else if (d.posisi === 'kos' && S.keluarga && S.keluarga.some(function (x) {
+        return adalahPasangan(x) && x.gender === lawanJ && !(x.ldr && x.ldr.aktif) && !x.phLuar && x.lokasi !== 'kedai';
+      })) {
+        naikHb += (jamLokal >= 20 || jamLokal < 5) ? 4.0 : 2.6;
+      }
       d.hb = batas((d.hb || 0) + naikHb * (lambat ? 0.65 : 1) * j);
     }
     /* kesehatan pemain (dipengaruhi sakit, HIV tanpa ARV, begadang ekstrem, kelaparan, atau istirahat/makan cukup) */
@@ -1184,7 +1193,8 @@
       var gerakAngkutan = !!(S.angkutanMitra && S.angkutanMitra.order && S.angkutanMitra.order.status && S.angkutanMitra.order.status !== 'tunggu');
       var gerakEkspedisi = !!(S.ekspedisi && S.ekspedisi.order);
       var diKapalSkrg = diKapalAktif(S);
-      var sedangGerak = !diKapalSkrg && !!(S.transit || (S.ojek && S.ojek.trip) || (S.travel && S.travel.aktif && S.travel.status !== 'tunggu') || gerakAngkutan || gerakEkspedisi);
+      var diHotelSkrg = hotelAktif(S);
+      var sedangGerak = !diKapalSkrg && !diHotelSkrg && !!(S.transit || (S.ojek && S.ojek.trip) || (S.travel && S.travel.aktif && S.travel.status !== 'tunggu') || gerakAngkutan || gerakEkspedisi);
       var diRumahListrik = d.posisi === 'kos' && !S.rumah.padam;
       var sedangWarkopTravel = !!(S.travel && S.travel.aktif && S.travel.status === 'tunggu');
       var diStop = !!d.diTempat && !sedangGerak; /* P553/P557: sedang singgah di tempat (berhenti, bukan saat jalan) */
@@ -2447,7 +2457,7 @@
       var adaColokTravel = !!(S.travel && S.travel.aktif && S.travel.status === 'tunggu');
       var adaColokWarkop = !!(S.ojek && S.ojek.diWarkop) || !!(S.diri.diTempat && S.diri.diTempat.colokan) || diKapalAktif(S) || hotelAktif(S) || !!(S.hotelAktif && S.hotelAktif.id); /* P597 */
       if (S.diri.posisi !== 'kos' && (S.usaha && S.usaha.berhentiSewa) && !adaColokWarkop && !adaColokTravel) return 'Kamu sedang di jalan! Pulang ke rumah/kos atau singgah di warkop untuk colok charger listrik.';
-      if (S.diri.posisi === 'kedai' && g.KK_USAHA && !g.KK_USAHA.listrikNyala(S)) return 'Listrik sedang padam.';
+      if (!hotelAktif(S) && S.diri.posisi === 'kedai' && g.KK_USAHA && !g.KK_USAHA.listrikNyala(S)) return 'Listrik sedang padam.';
       if (S.hp.baterai >= 100) return 'Baterai HP sudah penuh 100%.';
       var efC = wattCasEfektif(S);
       if (!efC.ok) return efC.alasan;
@@ -3888,9 +3898,9 @@
       if (p.gender === ((S.profil && S.profil.gender) || 'cowok')) return 'HB hanya bisa dilakukan dengan lawan jenis.';
       if (!diHotel && p.lokasi === 'kedai') return p.nama + ' sedang tidak di rumah. Minta pulang dulu di aplikasi Keluarga.';
       if (S.diri.sakit || p.sakit) return 'Salah satu sedang sakit. Obati dulu di Apotek & RS agar sehat kembali.';
-      if (g.KK_TEMAN.sedangKeluar(p, S)) return p.nama + ' sedang tidak di rumah (' + g.KK_TEMAN.alasanTeks(p) + '). Suruh pulang dulu di aplikasi Keluarga.';
+      if (!diHotel && !ikutPerjalananSekarang(S, p.id) && g.KK_TEMAN.sedangKeluar(p, S)) return p.nama + ' sedang tidak di rumah (' + g.KK_TEMAN.alasanTeks(p) + '). Suruh pulang dulu di aplikasi Keluarga.';
       if (jenisTarget === 'ipar' && !adalahSerumah(p) && g.KK_TEMAN.hubunganKl(p) <= g.KK_TEMAN.MIN_HB) return 'Hubungan dengan ' + p.nama + ' baru ' + Math.round(g.KK_TEMAN.hubunganKl(p)) + '%. Butuh di atas ' + g.KK_TEMAN.MIN_HB + '%.';
-      if (adalahSerumah(p) && (p.hb || 0) < 100 && g.KK_TEMAN.hubunganKl(p) < 45) return p.nama + ' belum mood sekarang (Bahagia ' + Math.round(g.KK_TEMAN.hubunganKl(p)) + '%). Ajak ngobrol atau ciuman dulu.';
+      if (!diHotel && !ikutPerjalananSekarang(S, p.id) && adalahSerumah(p) && (p.hb || 0) < 100 && g.KK_TEMAN.hubunganKl(p) < 45) return p.nama + ' belum mood sekarang (Bahagia ' + Math.round(g.KK_TEMAN.hubunganKl(p)) + '%). Ajak ngobrol atau ciuman dulu.';
       if (jenisTarget === 'pasangan' && g.KK_TEMAN.hubunganKl(p) < 25) return p.nama + ' lagi marah besar dan menolak. Perbaiki hubungan dulu.';
       /* P289 + P290: Sistem Izin Per-Sesi (Single-Use, Bukan 1x Selamanya!).
          Wajib ada izin sesi aktif untuk HB Grup (cewek), Ajak Pria Lain (cowok), & Tukar Pasangan. */
@@ -5978,20 +5988,48 @@
       if (kHot) return kHot;
     }
     var T = S.travel;
-    if (!T || !T.aktif) return null;
-    if (T.trip && T.trip.penumpangPasangan && S.keluarga) {
-      var kTr = S.keluarga.filter(function (k) { return k && k.id === T.trip.penumpangPasangan.id; })[0];
-      if (kTr) return kTr;
-    }
-    if (T.bawaIstri && daftarPasangan) {
-      var kotaT = T.di || S.kota;
-      return daftarPasangan(S).filter(function (p) {
-        if (!p || p.phLuar) return false;
-        var kP = kotaKeluarga(S, p);
-        return kP === kotaT;
-      })[0] || null;
+    if (T && T.aktif) {
+      if (T.trip && T.trip.penumpangPasangan && S.keluarga) {
+        var kTr = S.keluarga.filter(function (k) { return k && k.id === T.trip.penumpangPasangan.id; })[0];
+        if (kTr) return kTr;
+      }
+      if (T.trip && Array.isArray(T.trip.pendampingKeluarga) && S.keluarga) {
+        for (var pi = 0; pi < T.trip.pendampingKeluarga.length; pi++) {
+          var dk = T.trip.pendampingKeluarga[pi];
+          var kPd = dk && S.keluarga.filter(function (k) { return k && k.id === dk.id && adalahPasangan(k); })[0];
+          if (kPd) return kPd;
+        }
+      }
+      if (T.bawaIstri && daftarPasangan) {
+        var kotaT = T.di || S.kota;
+        var kBw = daftarPasangan(S).filter(function (p) {
+          if (!p || p.phLuar) return false;
+          var kP = kotaKeluarga(S, p);
+          return kP === kotaT;
+        })[0];
+        if (kBw) return kBw;
+      }
+      if (Array.isArray(T.pendampingIds) && S.keluarga) {
+        for (var pii = 0; pii < T.pendampingIds.length; pii++) {
+          var kPi = S.keluarga.filter(function (k) { return k && k.id === T.pendampingIds[pii] && adalahPasangan(k); })[0];
+          if (kPi) return kPi;
+        }
+      }
+      return null;
     }
     return null;
+  }
+  /* P608: Cek pasangan yang bisa menemani di kamar hotel (sedang ikut Travel ATAU berada di kota yang sama dengan pemain) */
+  function pasanganUntukHotel(S) {
+    var pTrv = pasanganIkutTravel(S);
+    if (pTrv) return pTrv;
+    if (!S || !daftarPasangan) return null;
+    var kotaPem = kabDi(S) || S.kota;
+    return daftarPasangan(S).filter(function (p) {
+      if (!p || p.phLuar) return false;
+      if (p.ldr && p.ldr.aktif && p.ldr.kotaId && p.ldr.kotaId !== kotaPem) return false;
+      return kotaKeluarga(S, p) === kotaPem;
+    })[0] || null;
   }
   var HOTEL_ROOM_SERVICE = [
     { id: 'nasgor_hotel', nama: 'Nasi Goreng & Teh Hangat Hotel', harga: 65000, ky: 85, mn: 75, st: 8, sehat: 2, ket: 'Hidangan hangat diantar langsung ke kamar' },
@@ -6012,7 +6050,7 @@
     if (!byrH) return 'Uang tidak cukup untuk check-in ' + x.nama + ' (' + fmtH(x.harga) + ').';
     S.hariIni = S.hariIni || {};
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + x.harga;
-    var pasIkut = pasanganIkutTravel(S);
+    var pasIkut = pasanganUntukHotel(S);
     var kelasMap = { melati: 1, wisma: 2, hotel3: 3, hotel4: 4, hotel5: 5 };
     var kotaAkt = kabDi(S) || S.kota || 'pontianak';
     var kotaNama = (g.KK_RUTE && g.KK_RUTE.nama) ? g.KK_RUTE.nama(kotaAkt) : kotaAkt;
@@ -8908,7 +8946,7 @@
     infoKehamilan: infoKehamilan, ALASAN_IZIN_PEMAIN: ALASAN_IZIN_PEMAIN, cekIzinSesiAktif: cekIzinSesiAktif, pakaiIzinSesi: pakaiIzinSesi, bukaPertanyaanIzinHb: bukaPertanyaanIzinHb, putuskanIzinHb: putuskanIzinHb, mintaIzinHbGrup: mintaIzinHbGrup, KARIR_USUL_ISTRI: KARIR_USUL_ISTRI, ajukanUsulKerjaIstri: ajukanUsulKerjaIstri, responUsulKerjaIstri: responUsulKerjaIstri, putusKontrakKerjaIstri: putusKontrakKerjaIstri, responGodaanSerumah: responGodaanSerumah, TUJUAN_JALAN_ISTRI: TUJUAN_JALAN_ISTRI, jalanBarengIstri: jalanBarengIstri,
     PH_DUNIA_ISTRI: PH_DUNIA_ISTRI, cariPhDunia: cariPhDunia, hitungEstimasiTerbangPh: hitungEstimasiTerbangPh, isIstriPornstar: isIstriPornstar, siapkanKeuanganIstri: siapkanKeuanganIstri, suamiPornstarCitra: suamiPornstarCitra, siapkanRankingPornstar: siapkanRankingPornstar, siapkanKatalogVideoIstri: siapkanKatalogVideoIstri, formatMenitDurasi: formatMenitDurasi, hitungJadwalSyutingRealistis: hitungJadwalSyutingRealistis, catatSyutingPornstarIstri: catatSyutingPornstarIstri, mulaiSaksikanSyutingStudio: mulaiSaksikanSyutingStudio, gelarJamTerbang: gelarJamTerbang, formatJamTerbang: formatJamTerbang, formatHmsDetik: formatHmsDetik, hitungPenetrasiSesi: hitungPenetrasiSesi, siapkanJamTerbangPornstar: siapkanJamTerbangPornstar, siapkanJamTerbangPemain: siapkanJamTerbangPemain, catatLivePenetrasiPemain: catatLivePenetrasiPemain, responPamitSyutingIstri: responPamitSyutingIstri, lanjutKarirPornstarPascaLahir: lanjutKarirPornstarPascaLahir, tawarkanPhLuarIstri: tawarkanPhLuarIstri, responTawaranPhIstri: responTawaranPhIstri, kunjungiIstriPhLuar: kunjungiIstriPhLuar, pulangDariPhLuar: pulangDariPhLuar,
     kunjungiAnakTerpisah: kunjungiAnakTerpisah, bayarNafkahAnak: bayarNafkahAnak, jalankanHukumanPenjara: jalankanHukumanPenjara,
-    bayarNafkah: bayarNafkah, sisaHariNafkah: sisaHariNafkah, bayarCicilanHadiah: bayarCicilanHadiah, bayarKebutuhanKeluarga: bayarKebutuhanKeluarga, JALAN_KELUARGA: JALAN_KELUARGA, jalanKeluarga: jalanKeluarga, KATALOG_HADIAH: KATALOG_HADIAH, belikanHadiah: belikanHadiah, pinjamPasangan: pinjamPasangan, bayarUtangPasangan: bayarUtangPasangan, mintaBantuanPasangan: mintaBantuanPasangan, aturAktivitasKeluarga: aturAktivitasKeluarga, PENGINAPAN_LUAR: PENGINAPAN_LUAR, HOTEL_ROOM_SERVICE: HOTEL_ROOM_SERVICE, pasanganIkutTravel: pasanganIkutTravel, masukHotel: masukHotel, cekCheckoutHotel: cekCheckoutHotel, tidurDiHotel: tidurDiHotel, roomServiceHotel: roomServiceHotel, aktivitasHotel: aktivitasHotel, keluarHotel: keluarHotel, menginapLuar: menginapLuar, PAKET_BO_HOTEL: PAKET_BO_HOTEL, bookingHotelBo: bookingHotelBo,
+    bayarNafkah: bayarNafkah, sisaHariNafkah: sisaHariNafkah, bayarCicilanHadiah: bayarCicilanHadiah, bayarKebutuhanKeluarga: bayarKebutuhanKeluarga, JALAN_KELUARGA: JALAN_KELUARGA, jalanKeluarga: jalanKeluarga, KATALOG_HADIAH: KATALOG_HADIAH, belikanHadiah: belikanHadiah, pinjamPasangan: pinjamPasangan, bayarUtangPasangan: bayarUtangPasangan, mintaBantuanPasangan: mintaBantuanPasangan, aturAktivitasKeluarga: aturAktivitasKeluarga, PENGINAPAN_LUAR: PENGINAPAN_LUAR, HOTEL_ROOM_SERVICE: HOTEL_ROOM_SERVICE, pasanganIkutTravel: pasanganIkutTravel, pasanganUntukHotel: pasanganUntukHotel, masukHotel: masukHotel, cekCheckoutHotel: cekCheckoutHotel, tidurDiHotel: tidurDiHotel, roomServiceHotel: roomServiceHotel, aktivitasHotel: aktivitasHotel, keluarHotel: keluarHotel, menginapLuar: menginapLuar, PAKET_BO_HOTEL: PAKET_BO_HOTEL, bookingHotelBo: bookingHotelBo,
     tambahKeluarga: tambahKeluarga, ubahTtlKeluarga: ubahTtlKeluarga, aturJajan: aturJajan, ENERGI: ENERGI, minumEnergi: minumEnergi, meTime: meTime, HIBURAN: HIBURAN, hiburanJalan: hiburanJalan, PAKET_NIKAH: PAKET_NIKAH, ajukanMaharNikah: ajukanMaharNikah, nikahiTeman: nikahiTeman, DAFTAR_AKSI_PENGANTIN: DAFTAR_AKSI_PENGANTIN, aksiPekanPengantin: aksiPekanPengantin, PAKET_DEKOR_ULTAH: PAKET_DEKOR_ULTAH, rayakanUltahSendiri: rayakanUltahSendiri, KATALOG_KEBUTUHAN_RUMAH: KATALOG_KEBUTUHAN_RUMAH, siapkanKebutuhanRumah: siapkanKebutuhanRumah, beliKebutuhanRumah: beliKebutuhanRumah, cuciBajuSendiri: cuciBajuSendiri, laundryKiloan: laundryKiloan, punyaJasHujan: punyaJasHujan, beliJasHujan: beliJasHujan, siapkanEtoll: siapkanEtoll, topupEtoll: topupEtoll, pakaiEtoll: pakaiEtoll, siapkanKasbonPinjol: siapkanKasbonPinjol, siapkanRentalPs: siapkanRentalPs, ambilKasbonWarung: ambilKasbonWarung, bayarKasbonWarung: bayarKasbonWarung, ambilPinjol: ambilPinjol, bayarPinjol: bayarPinjol, pastikanDosisSakit: pastikanDosisSakit, faktorPromo: faktorPromo, ubahNamaKeluarga: ubahNamaKeluarga, ubahStatusKeluarga: ubahStatusKeluarga, ceraiPasangan: ceraiPasangan,
     ALAT_MANDI: ALAT_MANDI, ALAT_WC: ALAT_WC, infoKamarMandi: infoKamarMandi, instalKamarMandi: instalKamarMandi, mandi: mandi, buangAir: buangAir, pbBaseId: pbBaseId,
     kirimPesanKeluarga: kirimPesanKeluarga, belanjaPasarPokok: belanjaPasarPokok,

@@ -12821,6 +12821,10 @@
   }
   function bukaHotelHbIstri() {
     var H = S && S.hotelAktif;
+    if (H && !H.pasanganId && DIRI.pasanganUntukHotel) {
+      var pSync = DIRI.pasanganUntukHotel(S);
+      if (pSync) { H.pasanganId = pSync.id; H.pasanganNama = pSync.nama; }
+    }
     if (!H || !H.pasanganId) return toast('Istri tidak sedang di kamar hotel bersamamu.', 2200);
     var pas = (S.keluarga || []).filter(function (k) { return k && k.id === H.pasanganId; })[0];
     if (!pas) return toast('Data pasangan tidak ditemukan.', 2000);
@@ -12837,6 +12841,10 @@
     var H = S && S.hotelAktif;
     var el = $('travel-panel');
     if (!H || !el) return;
+    if (!H.pasanganId && DIRI.pasanganUntukHotel) {
+      var pSyncK = DIRI.pasanganUntukHotel(S);
+      if (pSyncK) { H.pasanganId = pSyncK.id; H.pasanganNama = pSyncK.nama; }
+    }
     var key = 'hotel|' + H.id + '|' + (H.pasanganId || '') + '|' + Math.round(S.diri.stamina || 0) + '|' + (S.hp && S.hp.cas ? 1 : 0);
     if (!paksa && travelKunci === key) return;
     travelKunci = key;
@@ -13157,13 +13165,14 @@
       dock.hidden = true; _kabinDockKunci = ''; return;
     }
     dock.hidden = false;
-    /* P605: Posisikan dock persis di atas bar bawah (#bawah) agar TIDAK pernah tumpang tindih */
-    var bwEl = $('bawah');
-    if (bwEl && bwEl.offsetHeight) {
-      var btPx = Math.max(110, bwEl.offsetHeight + 10);
-      dock.style.bottom = btPx + 'px';
-      dock.style.maxHeight = 'calc(100dvh - ' + (btPx + 96) + 'px)';
-    }
+    /* P608: Manfaatkan ruang vertikal tersisa di antara #hud dan #bawah tanpa tumpang tindih */
+    var bwEl = $('bawah'), hudEl = $('hud');
+    var vh = window.innerHeight || document.documentElement.clientHeight || 480;
+    var hudB = (hudEl && !hudEl.hidden && hudEl.getBoundingClientRect) ? Math.max(46, Math.round(hudEl.getBoundingClientRect().bottom + 6)) : 56;
+    var bwTop = (bwEl && !bwEl.hidden && bwEl.getBoundingClientRect && bwEl.offsetHeight) ? Math.round(bwEl.getBoundingClientRect().top - 6) : (vh - 110);
+    var btPx = Math.max(70, vh - bwTop);
+    dock.style.bottom = btPx + 'px';
+    dock.style.maxHeight = Math.max(140, bwTop - hudB) + 'px';
     var kb = TRAVEL.infoKabin(S);
     var valWin = _kabinDockPos === 'semua' ? kb.jendela.fl : (kb.jendela[_kabinDockPos] != null ? kb.jendela[_kabinDockPos] : 100);
     var keyD = [_kabinDockBuka ? 1 : 0, _kabinDockPos, kb.modeAc, kb.acTarget, kb.bahayaDingin ? 1 : 0, kb.basah >= 10 ? 1 : 0, kb.pengap ? 1 : 0, kb.tertutupJml, valWin].join('|');
