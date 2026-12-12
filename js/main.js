@@ -11221,6 +11221,9 @@
   }
   function mulaiAktAnim(cfg) {
     if (!S || !cfg) return;
+    if (/^(ibadah|sholat|spbu|makan|minum|wc|mandi|tidur|mall|bengkel|rs|taman|hotel)$/.test(cfg.jenis || '') && TRAVEL && TRAVEL.segarUdaraKabin) {
+      TRAVEL.segarUdaraKabin(S);
+    }
     /* P199: saat bongkar muat, kebutuhan dasar (WC, mandi, makan, minum) langsung terpenuhi tanpa scene tersendiri */
     if (sedangBongkarMuat() && /^(mandi|wc|makan|minum)$/.test(cfg.jenis || '')) {
       tutupLembar(); simpan(); perbaruiHUD(true);
@@ -12842,6 +12845,7 @@
     var H = S && S.hotelAktif;
     var el = $('travel-panel');
     if (!H || !el) return;
+    el.hidden = false;
     if (!H.pasanganId && DIRI.pasanganUntukHotel) {
       var pSyncK = DIRI.pasanganUntukHotel(S);
       if (pSyncK) { H.pasanganId = pSyncK.id; H.pasanganNama = pSyncK.nama; }
@@ -13167,58 +13171,52 @@
     var dock = $('kabin-dock'); if (!dock) return;
     var T = S && S.travel;
     var diHotel = !!(S && S.hotelAktif && S.hotelAktif.id);
-    var tampilDock = !!(S && S.mobil && T && T.aktif && T.status !== 'kapal' && !diHotel && layar === 'main');
-    if (!tampilDock || !TRAVEL || !TRAVEL.infoKabin) {
+    var diDalamMobil = !!(S && S.mobil && layar === 'main' && !diHotel && !S.aktAnim &&
+      S.diri && S.diri.posisi !== 'kos' && !(S.ojek && S.ojek.online) &&
+      ((T && T.aktif && T.status === 'jalan') || (S.transit && S.transit.kend === 'mobil')));
+    if (!diDalamMobil || !TRAVEL || !TRAVEL.infoKabin) {
       dock.hidden = true; _kabinDockKunci = ''; return;
     }
     dock.hidden = false;
-    /* P608: Manfaatkan ruang vertikal tersisa di antara #hud dan #bawah tanpa tumpang tindih */
+    /* P608+P611: Dock ringkas di sisi kanan, tetap di atas #bawah dan tidak terdorong melewati #hud */
     var bwEl = $('bawah'), hudEl = $('hud');
     var vh = window.innerHeight || document.documentElement.clientHeight || 480;
     var hudB = (hudEl && !hudEl.hidden && hudEl.getBoundingClientRect) ? Math.max(46, Math.round(hudEl.getBoundingClientRect().bottom + 6)) : 56;
     var bwTop = (bwEl && !bwEl.hidden && bwEl.getBoundingClientRect && bwEl.offsetHeight) ? Math.round(bwEl.getBoundingClientRect().top - 6) : (vh - 110);
-    var btPx = Math.max(70, vh - bwTop);
+    var btPx = Math.max(70, Math.min(vh - hudB - 130, vh - bwTop));
     dock.style.bottom = btPx + 'px';
-    dock.style.maxHeight = Math.max(140, bwTop - hudB) + 'px';
+    dock.style.maxHeight = Math.max(120, bwTop - hudB) + 'px';
     var kb = TRAVEL.infoKabin(S);
-    var valWin = _kabinDockPos === 'semua' ? kb.jendela.fl : (kb.jendela[_kabinDockPos] != null ? kb.jendela[_kabinDockPos] : 100);
-    var keyD = [_kabinDockBuka ? 1 : 0, _kabinDockPos, kb.modeAc, kb.acTarget, kb.bahayaDingin ? 1 : 0, kb.basah >= 10 ? 1 : 0, kb.pengap ? 1 : 0, kb.tertutupJml, valWin].join('|');
+    var valWin = kb.jendela.fl;
+    var bahayaK = !!(kb.bahayaDingin || kb.bahayaSesak);
+    var keyD = [kb.modeAc, kb.acTarget, bahayaK ? 1 : 0, kb.bahayaSesak ? 1 : 0, kb.basah >= 10 ? 1 : 0, kb.pengap ? 1 : 0, valWin].join('|');
     if (dock.innerHTML && ((_dockSedangSentuh && !paksa) || (keyD === _kabinDockKunci))) {
       var suEl = $('kd-suhu'), udEl = $('kd-udara-txt');
       if (suEl) suEl.textContent = kb.suhu + '°C';
-      if (udEl) udEl.textContent = kb.bahayaDingin ? '🥶 BAHAYA' : (kb.basah >= 10 ? ('💦 ' + kb.basah + '%') : ('🌬️ ' + kb.udara + '%'));
+      if (udEl) udEl.textContent = kb.bahayaSesak ? '🫁 SESAK!' : kb.bahayaDingin ? '🥶 BAHAYA' : (kb.basah >= 10 ? ('💦 ' + kb.basah + '%') : ('🌬️ ' + kb.udara + '%'));
       return;
     }
     _kabinDockKunci = keyD;
     var prevScroll = dock.scrollTop || 0;
-    dock.className = 'kabin-dock' + (kb.bahayaDingin ? ' bahaya' : kb.basah >= 15 ? ' basah' : '');
+    dock.className = 'kabin-dock' + (bahayaK ? ' bahaya' : kb.basah >= 15 ? ' basah' : '');
     var modeCls = kb.modeAc === 'ac' ? 'aktif' : kb.modeAc === 'heater' ? 'heat' : 'off';
     var modeIkon = kb.modeAc === 'ac' ? '❄️' : kb.modeAc === 'heater' ? '🔥' : '🌿';
     var modeLbl = kb.modeAc === 'ac' ? ('AC ' + kb.acTarget + '°') : kb.modeAc === 'heater' ? ('Htr ' + kb.acTarget + '°') : 'OFF';
     var pctBbmD = Math.round((kb.faktorBbm || 1) * 100);
     var bbmD = pctBbmD < 100 ? ('⛽ −' + (100 - pctBbmD) + '%') : pctBbmD > 100 ? ('⛽ +' + (pctBbmD - 100) + '%') : '⛽ 100%';
-    var subCls = kb.bahayaDingin ? ' warn' : (kb.basah >= 10 ? ' wet' : (pctBbmD < 100 ? ' eco' : ''));
-    var subTxt = kb.bahayaDingin ? '🥶 BAHAYA' : (kb.basah >= 10 ? ('💦 ' + kb.basah + '%') : ('🌬️ ' + kb.udara + '%'));
+    var subCls = bahayaK ? ' warn' : (kb.basah >= 10 ? ' wet' : (pctBbmD < 100 ? ' eco' : ''));
+    var subTxt = kb.bahayaSesak ? '🫁 SESAK!' : kb.bahayaDingin ? '🥶 BAHAYA' : (kb.basah >= 10 ? ('💦 ' + kb.basah + '%') : ('🌬️ ' + kb.udara + '%'));
     var htmlD = '<div class="kd-meta">' +
       '<div class="kd-suhu" id="kd-suhu">' + kb.suhu + '°C</div>' +
       '<div class="kd-sub' + subCls + '" id="kd-udara-txt">' + subTxt + '</div>' +
       '<div class="kd-sub">' + bbmD + '</div></div>' +
-      '<button type="button" class="kd-btn ' + (kb.modeAc === 'ac' ? 'ac-on' : 'off') + '" data-kd="setMode:ac" title="Nyalakan / matikan AC Dingin (10–25°C)"><span>❄️ ' + (kb.modeAc === 'ac' ? ('AC ' + kb.acTarget + '°') : 'AC') + '</span></button>' +
-      '<button type="button" class="kd-btn ' + (kb.modeAc === 'heater' ? 'heat' : 'off') + '" data-kd="setMode:heater" title="Nyalakan / matikan Heater (20–35°C)"><span>🔥 ' + (kb.modeAc === 'heater' ? ('Htr ' + kb.acTarget + '°') : 'Heater') + '</span></button>' +
+      '<button type="button" class="kd-btn ' + (kb.modeAc === 'ac' ? 'ac-on' : 'off') + '" data-kd="setMode:ac" title="Nyalakan / matikan AC Dingin (0–30°C)"><span>❄️ ' + (kb.modeAc === 'ac' ? ('AC ' + kb.acTarget + '°') : 'AC') + '</span></button>' +
+      '<button type="button" class="kd-btn ' + (kb.modeAc === 'heater' ? 'heat' : 'off') + '" data-kd="setMode:heater" title="Nyalakan / matikan Heater (20–45°C)"><span>🔥 ' + (kb.modeAc === 'heater' ? ('Htr ' + kb.acTarget + '°') : 'Heater') + '</span></button>' +
       '<div class="kd-row"><button type="button" class="kd-mini" data-kd="suhu:-1" title="Lebih dingin">−</button><button type="button" class="kd-mini" data-kd="suhu:1" title="Lebih hangat">+</button></div>' +
-      '<button type="button" class="kd-btn' + (kb.tertutupJml < 4 ? ' aktif' : '') + '" data-kd="toggleWin" title="Buka/ciutkan kontrol jendela"><span>🪟 ' + valWin + '%</span></button>';
-    if (_kabinDockBuka) {
-      htmlD += '<div class="kd-grid-2">' +
-        '<button type="button" class="kd-mini' + (_kabinDockPos === 'fl' ? ' aktif' : '') + '" data-kd="pos:fl">DK</button>' +
-        '<button type="button" class="kd-mini' + (_kabinDockPos === 'fr' ? ' aktif' : '') + '" data-kd="pos:fr">DP</button>' +
-        '<button type="button" class="kd-mini' + (_kabinDockPos === 'rl' ? ' aktif' : '') + '" data-kd="pos:rl">BK</button>' +
-        '<button type="button" class="kd-mini' + (_kabinDockPos === 'rr' ? ' aktif' : '') + '" data-kd="pos:rr">BP</button></div>' +
-        '<button type="button" class="kd-mini' + (_kabinDockPos === 'semua' ? ' aktif' : '') + '" style="width:100%" data-kd="pos:semua">4 Kaca</button>' +
-        '<button type="button" class="kd-btn aktif" data-hold-win="' + _kabinDockPos + ':1" title="Tahan untuk menaikkan kaca">▲</button>' +
-        '<div class="kd-door-wrap"><div class="kd-glass-fill" id="kd-glass-fill" style="height:' + valWin + '%"></div><div class="kd-glass-pct" id="kd-glass-pct">' + valWin + '%</div></div>' +
-        '<button type="button" class="kd-btn" data-hold-win="' + _kabinDockPos + ':-1" title="Tahan untuk menurunkan kaca">▼</button>' +
-        '<button type="button" class="kd-mini" style="width:100%" data-kd="info" title="Detail kabin">ℹ️ Detail</button>';
-    }
+      '<button type="button" class="kd-btn aktif" data-hold-win="semua:1" title="Tahan untuk menaikkan 4 kaca">▲</button>' +
+      '<div class="kd-door-wrap"><div class="kd-glass-fill" id="kd-glass-fill" style="height:' + valWin + '%"></div><div class="kd-glass-pct" id="kd-glass-pct">' + valWin + '%</div></div>' +
+      '<button type="button" class="kd-btn" data-hold-win="semua:-1" title="Tahan untuk menurunkan 4 kaca">▼</button>' +
+      '<button type="button" class="kd-mini" style="width:100%" data-kd="info" title="Detail kabin">ℹ️ Detail</button>';
     dock.innerHTML = htmlD;
     if (prevScroll > 0) dock.scrollTop = prevScroll;
   }
@@ -13820,7 +13818,7 @@
       '<div class="stat-box"><small>🌬️ Udara · 💦 Basah</small><b><span id="kb-udara">' + kb.udara + '%</span> · <span id="kb-basah">' + (kb.basah || 0) + '%</span></b></div>' +
       '<div class="stat-box"><small>⛽ Konsumsi BBM</small><b id="kb-bbm">' + bbmLbl + '</b></div>' +
       '<div class="stat-box"><small>❤️ Kesehatan</small><b id="kb-sehat">' + (adaPnp ? ('PNP ' + kb.pnpKesehatanMin + '% · ') : '') + 'Kamu ' + sehatPemain + '%</b></div></div>' +
-      '<div class="kartu-item" style="margin-bottom:8px"><div><span class="ki-tag' + (kb.modeAc !== 'off' ? ' milik' : ' promo') + '">' + (kb.modeAc === 'ac' ? ('❄️ AC Dingin · Target ' + kb.acTarget + '°C') : kb.modeAc === 'heater' ? ('🔥 Heater · Target ' + kb.acTarget + '°C') : '🌿 Mati · Hemat BBM 10%') + '</span><b>Pengatur AC &amp; Heater Kabin</b><small>Atur dingin (10–25°C) atau hangat (20–35°C).</small></div>' +
+      '<div class="kartu-item" style="margin-bottom:8px"><div><span class="ki-tag' + (kb.modeAc !== 'off' ? ' milik' : ' promo') + '">' + (kb.modeAc === 'ac' ? ('❄️ AC Dingin · Target ' + kb.acTarget + '°C') : kb.modeAc === 'heater' ? ('🔥 Heater · Target ' + kb.acTarget + '°C') : '🌿 Mati · Hemat BBM 10%') + '</span><b>Pengatur AC &amp; Heater Kabin</b><small>Atur dingin (0–30°C) atau hangat (20–45°C).</small></div>' +
       '<div class="ki-aksi" style="display:flex;gap:4px;flex-wrap:wrap">' +
       '<button type="button" class="chip-tombol' + (kb.modeAc === 'ac' ? ' pilih' : '') + '" data-trv="setModeAc:ac">❄️ AC</button>' +
       '<button type="button" class="chip-tombol' + (kb.modeAc === 'heater' ? ' pilih' : '') + '" data-trv="setModeAc:heater">🔥 Heater</button>' +
@@ -17562,6 +17560,7 @@
       if (S.hotelAktif && S.hotelAktif.id) panelHotelKamar();
     }
     else if (main && trv) panelTravel();
+    else if ($('kabin-dock') && !$('kabin-dock').hidden) panelKabinDock(false);
     if (main && !S.hotelAktif && !trv && S.kapalExpress && S.kapalExpress.trip) panelKapal();
     if (main && S.transit) panelTransit();
     if (main && S.ojek.online) {
@@ -18591,6 +18590,7 @@
         var cs = getComputedStyle(e);
         if (sumbu === 'y' && /(auto|scroll)/.test(cs.overflowY) && e.scrollHeight > e.clientHeight + 1) return e;
         if (sumbu === 'x' && /(auto|scroll)/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 1) return e;
+        if (e.id === 'kabin-dock') return null;
       }
       return null;
     }

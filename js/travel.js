@@ -673,7 +673,7 @@
     if (!k.modeAc || ['ac', 'heater', 'off'].indexOf(k.modeAc) < 0) k.modeAc = (k.acOn === false) ? 'off' : 'ac';
     k.acOn = k.modeAc !== 'off';
     if (typeof k.acTarget !== 'number' || isNaN(k.acTarget)) k.acTarget = 22;
-    k.acTarget = Math.max(k.modeAc === 'heater' ? 20 : 10, Math.min(k.modeAc === 'ac' ? 25 : 35, Math.round(k.acTarget)));
+    k.acTarget = Math.max(k.modeAc === 'heater' ? 20 : 0, Math.min(k.modeAc === 'ac' ? 30 : 45, Math.round(k.acTarget)));
     if (!k.jendela) k.jendela = { fl: 100, fr: 100, rl: 100, rr: 100 };
     POSISI_JENDELA.forEach(function (p) {
       if (typeof k.jendela[p] !== 'number' || isNaN(k.jendela[p])) k.jendela[p] = 100;
@@ -739,6 +739,7 @@
       });
     }
     var bahayaDingin = !!((c.musimDingin && adaBuka && k.menitDinginBuka > 2) || (!adaBuka && k.suhu <= 5));
+    var bahayaSesak = k.udara <= 0;
     return {
       acOn: k.modeAc !== 'off',
       modeAc: k.modeAc,
@@ -756,6 +757,7 @@
       faktorBbm: faktorBbmKabin(S, 70),
       cuaca: c,
       bahayaDingin: bahayaDingin,
+      bahayaSesak: bahayaSesak,
       pengap: k.modeAc === 'off' && k.udara < 35,
       panas: k.suhu >= 32,
       pnpKesehatanMin: Math.round(pnpMin),
@@ -767,8 +769,8 @@
     if (['ac', 'heater', 'off'].indexOf(mode) < 0) return 'Mode AC/Heater tidak valid.';
     k.modeAc = mode;
     k.acOn = mode !== 'off';
-    if (mode === 'ac' && (k.acTarget > 25 || k.acTarget < 10)) k.acTarget = 22;
-    if (mode === 'heater' && (k.acTarget < 20 || k.acTarget > 35)) k.acTarget = 25;
+    if (mode === 'ac' && (k.acTarget > 30 || k.acTarget < 0)) k.acTarget = 22;
+    if (mode === 'heater' && (k.acTarget < 20 || k.acTarget > 45)) k.acTarget = 25;
     return {
       ok: true,
       modeAc: k.modeAc,
@@ -789,8 +791,8 @@
       k.acOn = true;
       k.acTarget = k.modeAc === 'heater' ? 24 : 22;
     }
-    var minT = k.modeAc === 'heater' ? 20 : 10;
-    var maxT = k.modeAc === 'ac' ? 25 : 35;
+    var minT = k.modeAc === 'heater' ? 20 : 0;
+    var maxT = k.modeAc === 'ac' ? 30 : 45;
     k.acTarget = Math.max(minT, Math.min(maxT, k.acTarget + d));
     return { ok: true, modeAc: k.modeAc, acTarget: k.acTarget };
   }
@@ -851,13 +853,24 @@
       if (c.musimDingin) k.menitDinginBuka += dMenit;
     } else {
       k.menitDinginBuka = Math.max(0, k.menitDinginBuka - dMenit * 2);
-      k.udara = Math.max(15, k.udara - dMenit * 0.75);
-      if (k.udara < 30) {
+      /* P611: Sirkulasi udara kabin bertahan 6 jam (360 mnt) dari 100 -> 0 saat AC/Heater mati & kaca tertutup */
+      k.udara = Math.max(0, k.udara - dMenit * (100 / 360));
+      if (k.udara <= 0) {
+        if (d) {
+          d.stamina = Math.max(0, (d.stamina || 0) - dMenit * 0.25);
+          if (typeof d.kesehatan === 'number') d.kesehatan = Math.max(0, d.kesehatan - dMenit * (25 / 60));
+        }
+        if (tr && T.antri && T.antri.length) tr.penalti += 0.015 * dMenit;
+        if (w >= (k.peringatanTerakhir || 0)) {
+          k.peringatanTerakhir = w + 20;
+          kabar.push('🫁 BAHAYA KEHABISAN OKSIGEN! Sirkulasi udara kabin 0% — kesehatan turun 25%/jam! Segera buka kaca atau nyalakan AC/Heater!');
+        }
+      } else if (k.udara < 30) {
         if (d) d.stamina = Math.max(1, (d.stamina || 0) - dMenit * 0.08);
         if (tr && T.antri && T.antri.length) tr.penalti += 0.004 * dMenit;
         if (w >= (k.peringatanTerakhir || 0)) {
           k.peringatanTerakhir = w + 50;
-          kabar.push('😮‍💨 Udara kabin pengap (' + Math.round(k.udara) + '%) karena AC mati & kaca tertutup rapat! Nyalakan AC atau buka kaca 1–2 menit.');
+          kabar.push('😮‍💨 Udara kabin mulai pengap (' + Math.round(k.udara) + '%) karena AC/Heater mati & kaca tertutup rapat! Nyalakan AC atau buka kaca.');
         }
       }
     }
@@ -1736,7 +1749,13 @@
     }
     return { ok: true, menit: x.menit, biaya: biayaIst, teks: x.nama + ' selesai (' + (x.menit >= 60 ? (x.menit / 60).toLocaleString('id-ID') + ' jam' : x.menit + ' menit') + (biayaIst ? ', ' + fmtUang(S, biayaIst) + (pasTrvIst && isMakanMinumIst ? ' · 2× berdua ' + pasTrvIst.nama : '') : '') + ').' };
   }
-  function istirahat(S, jenis) { return ISTI(S, jenis); }
+  function segarUdaraKabin(S) {
+    if (!S || !S.mobil) return;
+    var k = siapkanKabin(S);
+    k.udara = 100;
+    k.menitDinginBuka = 0;
+  }
+  function istirahat(S, jenis) { segarUdaraKabin(S); return ISTI(S, jenis); }
   /* P559: BBM eceran ala warung Madura (botol/jerigen) — lebih mahal dari SPBU, tapi ada di mana saja. */
   function infoEceran(S) {
     var m = S.mobil; if (!m) return null;
@@ -1803,6 +1822,7 @@
     });
     var tujuan = tr.ke, dari = tr.dari, bensin = tr.bensinTerpakai > 0 ? tr.bensinTerpakai : Math.max(0, tr.bensin0 - S.mobil.isi * S.mobil.tangki);
     sinkronBatasNegara(S, tujuan, kabar);
+    segarUdaraKabin(S);
     var biayaPerjalanan = tr.tol + tr.kapal;
     var imAsal = (g.KK_LN && g.KK_LN.infoMataUang) ? g.KK_LN.infoMataUang(S, g.KK_LN.negaraKab(tujuan)) : null;
     if (pnp) {
@@ -1863,6 +1883,7 @@
     }
     if (T.supirGanti && T.supirGanti.tipe === 'npc') T.supirGanti = null; /* kontrak supir NPC selesai per trip */
     sinkronBatasNegara(S, tujuan, kabar);
+    segarUdaraKabin(S);
     if (S.ojek) { S.ojek.lokasi = lokasiPool(S, tujuan); S.ojek.pos = { x: 0, y: 0 }; }
     kabar.push('Tiba di ' + (tr.tujuanNama || R.nama(tujuan)) + (pnp ? '. Pendapatan ' + (imAsal && imAsal.asing ? g.KK_LN.formatDariRp(S, total + tip, { neg: imAsal.neg }) + ' (masuk Dompet ' + imAsal.mata + ')' : (rp(total + tip) + ' (Tunai ' + rp(bayarTunai || 0) + ', QRIS ' + rp(bayarQris || 0) + ' cair besok)')) + '.' : '.'));
     T.di = tujuan; T._kelilingKota = (tujuan !== S.kota); T.status = 'tunggu'; T.trip = null; T.antri = []; T.tujuan = null; T.tujuanDetail = null; T.jalurPilihan = null; T.jemput = 0; T.berikut = 0;
@@ -1932,7 +1953,7 @@
     return totalJam;
   }
 
-  g.KK_TRAVEL = { siapkan: siapkan, kursi: kursi, kursiDasar: kursiDasar, daftarKeluargaIkut: daftarKeluargaIkut, daftarCalonSupirGanti: daftarCalonSupirGanti, pendampingAktif: pendampingAktif, togglePendamping: togglePendamping, pilihSupirGanti: pilihSupirGanti, gantiSupirJalan: gantiSupirJalan, SUPIR_PENGGANTI_NPC: SUPIR_PENGGANTI_NPC, siapkanKabin: siapkanKabin, infoKabin: infoKabin, setModeAcKabin: setModeAcKabin, ubahSuhuAcKabin: ubahSuhuAcKabin, toggleAcKabin: toggleAcKabin, aturJendela: aturJendela, geserJendela: geserJendela, faktorBbmKabin: faktorBbmKabin, langkahKabin: langkahKabin, bisaMulai: bisaMulai, mulai: mulai, selesaiParkir: selesaiParkir, pilihTujuan: pilihTujuan, ubahTarif: ubahTarif, jemput: jemput, berangkat: berangkat,
+  g.KK_TRAVEL = { siapkan: siapkan, kursi: kursi, kursiDasar: kursiDasar, daftarKeluargaIkut: daftarKeluargaIkut, daftarCalonSupirGanti: daftarCalonSupirGanti, pendampingAktif: pendampingAktif, togglePendamping: togglePendamping, pilihSupirGanti: pilihSupirGanti, gantiSupirJalan: gantiSupirJalan, SUPIR_PENGGANTI_NPC: SUPIR_PENGGANTI_NPC, siapkanKabin: siapkanKabin, infoKabin: infoKabin, setModeAcKabin: setModeAcKabin, ubahSuhuAcKabin: ubahSuhuAcKabin, toggleAcKabin: toggleAcKabin, aturJendela: aturJendela, geserJendela: geserJendela, faktorBbmKabin: faktorBbmKabin, langkahKabin: langkahKabin, segarUdaraKabin: segarUdaraKabin, bisaMulai: bisaMulai, mulai: mulai, selesaiParkir: selesaiParkir, pilihTujuan: pilihTujuan, ubahTarif: ubahTarif, jemput: jemput, berangkat: berangkat,
     setGigi: setGigi, kecepatan: kecepatan, kecepatanRuas: kecepatanRuas, jalan: jalan, tidurDiKapal: tidurDiKapal, istirahat: istirahat, isiBensin: isiBensin, infoEceran: infoEceran, isiEceran: isiEceran, panggilDerek: panggilDerek, fase: fase, cepatWaktu: cepatWaktu, estimasi: estimasi, rencana: rencana, laju: laju, bolehKhusus: bolehKhusus,
     KAS_MIN: KAS_MIN, pastikanKasTravel: pastikanKasTravel, danaKas: danaKas, bayarKasTravel: bayarKasTravel, isiKasTravel: isiKasTravel, tarikKasTravel: tarikKasTravel, toggleAutoKasTravel: toggleAutoKasTravel,
     kepuasanSupir: kepuasanSupir, labelPuasSupir: labelPuasSupir, daftarMobilPenumpang: daftarMobilPenumpang, sinkronMobilSupir: sinkronMobilSupir, mobilUntukSupir: mobilUntukSupir, rekrutSupir: rekrutSupir, aturSupir: aturSupir, pecatSupir: pecatSupir, totalQrisSupir: totalQrisSupir, tarikQrisSupir: tarikQrisSupir, ruteUntukSupir: ruteUntukSupir, gantiHari: gantiHari,

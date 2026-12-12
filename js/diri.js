@@ -4798,13 +4798,14 @@
     if (H) {
       var isJacuzzi = (H.kelas || 1) >= 4;
       S.diri.kebersihan = 100;
+      S.diri.buangAir = 0;
       S.diri.stamina = batasS(S, (S.diri.stamina || 0) + (isJacuzzi ? 18 : 10));
       S.diri.kesehatan = batas((S.diri.kesehatan == null ? 100 : S.diri.kesehatan) + (isJacuzzi ? 6 : 2));
       if (g.KK_HIDUP && g.KK_HIDUP.ubahStres) g.KK_HIDUP.ubahStres(S, -(isJacuzzi ? 10 : 6));
       return {
         ok: true, tipe: isJacuzzi ? 'bathtub' : 'shower', nama: isJacuzzi ? 'Jacuzzi Hotel' : 'Shower Hotel',
         menit: isJacuzzi ? 25 : 15,
-        teks: (isJacuzzi ? '🛁 Berendam air hangat Jacuzzi mewah di ' : '🚿 Mandi air hangat di ') + H.nama + '! Kebersihan 100%.'
+        teks: (isJacuzzi ? '🛁 Berendam air hangat Jacuzzi mewah & WC di ' : '🚿 Mandi air hangat & WC di ') + H.nama + '! Kebersihan 100% & lega.'
       };
     }
     var km = infoKamarMandi(S);
@@ -4816,6 +4817,7 @@
     if (adaSabun) kb.sabun--;
     var bersihTambah = adaSabun ? mObj.bersih : Math.round(mObj.bersih * 0.65);
     S.diri.kebersihan = batas(Math.max(S.diri.kebersihan || 0, bersihTambah === 100 ? 100 : Math.min(100, (S.diri.kebersihan || 0) + bersihTambah)));
+    S.diri.buangAir = 0;
     S.diri.stamina = batasS(S, (S.diri.stamina || 0) + mObj.stamina);
     if (g.KK_HIDUP && g.KK_HIDUP.ubahStres) g.KK_HIDUP.ubahStres(S, -mObj.stres);
     return {
@@ -6191,10 +6193,11 @@
     if (jenis === 'mandi') {
       var isJacuzzi = (H.kelas || 1) >= 4;
       S.diri.kebersihan = 100;
+      S.diri.buangAir = 0;
       S.diri.stamina = batasS(S, (S.diri.stamina || 50) + (isJacuzzi ? 18 : 10));
       S.diri.kesehatan = batas((S.diri.kesehatan == null ? 100 : S.diri.kesehatan) + (isJacuzzi ? 6 : 2));
       if (pas) { pas.bahagia = Math.min(100, (pas.bahagia || 75) + (isJacuzzi ? 8 : 4)); pas.perasaan = Math.min(100, (pas.perasaan || 75) + (isJacuzzi ? 6 : 3)); }
-      return { ok: true, menit: isJacuzzi ? 30 : 15, teks: isJacuzzi ? ('🛁 Berendam air hangat Jacuzzi mewah di ' + H.nama + (pas ? ' bersama ' + pas.nama : '') + '! Badan segar & stamina +18%.') : ('🚿 Mandi air hangat di ' + H.nama + '! Kebersihan 100% & stamina +10%.') };
+      return { ok: true, menit: isJacuzzi ? 30 : 15, teks: isJacuzzi ? ('🛁 Berendam air hangat Jacuzzi mewah & WC di ' + H.nama + (pas ? ' bersama ' + pas.nama : '') + '! Badan segar, lega & stamina +18%.') : ('🚿 Mandi air hangat & WC di ' + H.nama + '! Kebersihan 100%, lega & stamina +10%.') };
     }
     if (jenis === 'berak' || jenis === 'wc') {
       S.diri.buangAir = 0;
