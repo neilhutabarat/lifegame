@@ -1,4 +1,4 @@
-/* inggris.js — Peta Wilayah Britania Raya (United Kingdom) LENGKAP 12/12 Wilayah Tingkat-1 (9 Region Inggris + Skotlandia + Wales + Irlandia Utara).
+/* inggris.js — Peta Wilayah Britania Raya (United Kingdom) LENGKAP 12/12 Wilayah Tingkat-1 hingga level borough/county & kota/desa.
    Terhubung via Eurotunnel Calais ↔ Dover & Feri Rotterdam/Hoek van Holland ↔ Harwich/Hull, serta Feri Laut Irlandia Holyhead/Cairnryan ↔ Dublin/Belfast. Zona waktu GMT (UTC+0). */
 (function (g) {
   'use strict';
@@ -13,49 +13,73 @@
 
   var UK_S = 'Inggris Selatan & London (4 Region)';
   var GB_SELATAN = {
-    gb_london: bangun(UK_S, 'Greater London (Big Ben, Canary Wharf, Heathrow & Masjid Regent\'s Park)', [
-      ['gb_lon_kota', 'Westminster, City of London, Whitechapel & Heathrow', 51.5072, -0.1276, 'kota', 'Big Ben Westminster|Tower Bridge|East London Mosque|Regent\'s Park Mosque|Heathrow']
+    gb_london: bangun(UK_S, 'Greater London (32 Boroughs & City of London)', [
+      ['gb_lon_kota', 'Central London (Westminster, City & Camden)', 51.5072, -0.1276, 'kota', 'Westminster Big Ben|City of London|Tower Bridge|Soho|Covent Garden|Camden Town|Regent\'s Park Mosque|Kensington|Chelsea'],
+      ['gb_lon_east', 'East London (Tower Hamlets, Canary Wharf & Stratford)', 51.5150, -0.0450, 'kota', 'Whitechapel|East London Mosque|Canary Wharf|Stratford Olympic Park|Hackney|Shoreditch|Barking|Ilford|Romford'],
+      ['gb_lon_west', 'West London (Heathrow, Ealing, Hammersmith & Wembley)', 51.5000, -0.3200, 'kota', 'Heathrow Airport|Hammersmith|Fulham|Ealing|Wembley|Harrow|Hounslow|Uxbridge|Richmond'],
+      ['gb_lon_south', 'South London (Greenwich, Southwark, Croydon & Wimbledon)', 51.4550, -0.0750, 'kota', 'Greenwich Observatory|Southwark|Brixton|Clapham|Wimbledon|Croydon|Kingston upon Thames|Bromley|Lewisham']
     ]),
-    gb_southeast: bangun(UK_S, 'South East England (Dover Eurotunnel ↔ Calais, Oxford, Brighton & Portsmouth)', [
-      ['gb_se_kota', 'Dover Port/Eurotunnel, Oxford, Brighton & Portsmouth', 51.1279, 1.3134, 'pesisir', 'Dover Eurotunnel (↔ Calais)|White Cliffs of Dover|Oxford University|Brighton Pier|Portsmouth (↔ Santander)']
+    gb_southeast: bangun(UK_S, 'South East England (Kent, Sussex, Surrey, Hampshire & Oxfordshire)', [
+      ['gb_se_kota', 'Kent & Dover Eurotunnel', 51.1279, 1.3134, 'pesisir', 'Dover Eurotunnel (↔ Calais)|Folkestone|Canterbury Cathedral|Maidstone|Margate|Ramsgate|Rochester|Tunbridge Wells|Ashford'],
+      ['gb_se_sussex', 'Brighton & Sussex', 50.8225, -0.1372, 'pesisir', 'Brighton Pier|Hove|Eastbourne|Hastings|Chichester|Crawley Gatwick|Worthing|Lewes|Rye'],
+      ['gb_se_hampshire', 'Southampton, Portsmouth & Isle of Wight', 50.9097, -1.4044, 'pesisir', 'Southampton Port|Portsmouth (↔ Santander/Caen)|Winchester|Basingstoke|New Forest|Newport Isle of Wight|Ryde'],
+      ['gb_se_oxford', 'Oxford, Reading, Milton Keynes & Surrey', 51.7520, -1.2577, 'tol', 'Oxford University|Banbury|Reading|Windsor Castle|Slough|Guildford|Woking|Milton Keynes|High Wycombe']
     ]),
-    gb_southwest: bangun(UK_S, 'South West England (Bristol, Bath, Stonehenge & Cornwall Land\'s End)', [
-      ['gb_sw_kota', 'Bristol, Bath Roman Baths, Stonehenge & Plymouth', 51.4545, -2.5879, 'pesisir', 'Stonehenge (UNESCO)|Bath Roman Baths|Bristol Clifton Bridge|St Ives Cornwall']
+    gb_southwest: bangun(UK_S, 'South West England (Bristol, Bath, Devon, Cornwall & Dorset)', [
+      ['gb_sw_kota', 'Bristol, Bath & Somerset', 51.4545, -2.5879, 'kota', 'Bristol Clifton Bridge|Bath Roman Baths (UNESCO)|Weston-super-Mare|Taunton|Wells|Glastonbury|Yeovil'],
+      ['gb_sw_wiltshire', 'Wiltshire, Dorset & Gloucestershire', 51.1789, -1.8262, 'mulus', 'Salisbury|Stonehenge (UNESCO)|Swindon|Bournemouth|Poole|Weymouth|Dorchester|Gloucester|Cheltenham|Cotswolds'],
+      ['gb_sw_devon', 'Devon & Cornwall (Plymouth, Exeter & Land\'s End)', 50.3755, -4.1427, 'pesisir', 'Plymouth Port|Exeter|Torquay|Barnstaple|Dartmoor|Truro|St Ives|Penzance|Land\'s End|Newquay|Falmouth']
     ]),
-    gb_east: bangun(UK_S, 'East of England (Cambridge, Harwich Port ↔ Belanda & Norwich)', [
-      ['gb_ea_kota', 'Cambridge, Norwich & Harwich International Port', 52.2053, 0.1218, 'tol', 'Cambridge King\'s College|Harwich Port (↔ Hoek van Holland)|Norwich']
+    gb_east: bangun(UK_S, 'East of England (Cambridge, Norfolk, Suffolk, Essex & Bedford)', [
+      ['gb_ea_kota', 'Cambridgeshire & Peterborough', 52.2053, 0.1218, 'mulus', 'Cambridge King\'s College|Ely Cathedral|Peterborough|Huntingdon|St Neots|Wisbech'],
+      ['gb_ea_norfolk', 'Norfolk & Suffolk (Norwich, Ipswich & Harwich)', 52.6309, 1.2974, 'pesisir', 'Norwich|Great Yarmouth|King\'s Lynn|Cromer|Ipswich|Bury St Edmunds|Felixstowe Port|Lowestoft'],
+      ['gb_ea_essex', 'Essex, Hertfordshire & Bedfordshire', 51.7356, 0.4685, 'tol', 'Harwich International Port (↔ Hoek van Holland)|Colchester|Chelmsford|Southend-on-Sea|Stansted Airport|St Albans|Watford|Luton|Bedford']
     ])
   };
 
   var UK_U = 'Inggris Tengah & Utara (5 Region)';
   var GB_UTARA = {
-    gb_westmidlands: bangun(UK_U, 'West Midlands (Birmingham Bullring, Stratford & Coventry)', [
-      ['gb_wm_kota', 'Birmingham, Coventry & Stratford-upon-Avon', 52.4862, -1.8904, 'kota', 'Birmingham Bullring|Birmingham Central Mosque|Stratford Shakespeare|Coventry']
+    gb_westmidlands: bangun(UK_U, 'West Midlands (Birmingham, Coventry, Warwickshire & Shropshire)', [
+      ['gb_wm_kota', 'Birmingham & Black Country', 52.4862, -1.8904, 'kota', 'Birmingham Bullring|Birmingham Central Mosque|Edgbaston|Solihull|Wolverhampton|Walsall|Dudley|West Bromwich'],
+      ['gb_wm_coventry', 'Coventry, Stratford & Worcestershire', 52.4068, -1.5197, 'tol', 'Coventry|Stratford-upon-Avon|Warwick Castle|Leamington Spa|Worcester|Malvern|Hereford'],
+      ['gb_wm_stafford', 'Stoke-on-Trent, Stafford & Shropshire', 53.0027, -2.1794, 'mulus', 'Stoke-on-Trent|Stafford|Lichfield|Burton upon Trent|Shrewsbury|Telford|Ironbridge (UNESCO)|Ludlow']
     ]),
-    gb_eastmidlands: bangun(UK_U, 'East Midlands (Nottingham, Leicester & Peak District)', [
-      ['gb_em_kota', 'Nottingham Castle, Leicester & Derby', 52.9548, -1.1581, 'tol', 'Nottingham Sherwood Forest|Leicester|Peak District']
+    gb_eastmidlands: bangun(UK_U, 'East Midlands (Nottingham, Leicester, Derby, Lincoln & Peak District)', [
+      ['gb_em_kota', 'Nottingham & Derbyshire', 52.9548, -1.1581, 'kota', 'Nottingham Castle|Sherwood Forest|Mansfield|Newark|Derby|Chesterfield|Buxton|Bakewell Peak District|Matlock'],
+      ['gb_em_leicester', 'Leicester, Northampton & Lincolnshire', 52.6369, -1.1398, 'tol', 'Leicester|Loughborough|Hinckley|Northampton|Kettering|Corby|Lincoln Cathedral|Boston|Skegness|Grantham']
     ]),
-    gb_northwest: bangun(UK_U, 'North West England (Manchester, Liverpool Port & Lake District)', [
-      ['gb_nw_kota', 'Manchester, Liverpool Albert Dock & Lake District', 53.4808, -2.2426, 'kota', 'Manchester Old Trafford|Liverpool Royal Albert Dock (↔ Dublin)|Lake District']
+    gb_northwest: bangun(UK_U, 'North West England (Manchester, Liverpool, Cheshire & Lake District)', [
+      ['gb_nw_kota', 'Greater Manchester', 53.4808, -2.2426, 'kota', 'Manchester City Centre|Old Trafford|Salford Quays|Stockport|Bolton|Wigan|Rochdale|Oldham|Bury|Altrincham'],
+      ['gb_nw_liverpool', 'Liverpool, Merseyside & Cheshire', 53.4084, -2.9916, 'pesisir', 'Liverpool Albert Dock (↔ Dublin)|Birkenhead|Southport|St Helens|Chester|Warrington|Crewe|Macclesfield'],
+      ['gb_nw_cumbria', 'Lancashire & Cumbria (Lake District)', 54.3797, -2.9065, 'gunung', 'Preston|Blackpool|Lancaster|Blackburn|Burnley|Windermere|Keswick|Ambleside|Kendal|Carlisle|Barrow-in-Furness']
     ]),
-    gb_yorkshire: bangun(UK_U, 'Yorkshire and the Humber (Leeds, York Minster & Hull Port ↔ Rotterdam)', [
-      ['gb_yh_kota', 'York Minster, Leeds, Sheffield & Hull Ferry Port', 53.9591, -1.0815, 'kota', 'York Shambles & Minster|Leeds|Hull Port (↔ Rotterdam)|Sheffield']
+    gb_yorkshire: bangun(UK_U, 'Yorkshire and the Humber (York, Leeds, Sheffield & Hull Port)', [
+      ['gb_yh_kota', 'North Yorkshire (York, Harrogate & Scarborough)', 53.9591, -1.0815, 'mulus', 'York Minster & Shambles|Harrogate|Scarborough|Whitby|Skipton|Ripon|Northallerton|Yorkshire Dales'],
+      ['gb_yh_west', 'West Yorkshire (Leeds, Bradford & Wakefield)', 53.8008, -1.5491, 'kota', 'Leeds|Bradford|Wakefield|Huddersfield|Halifax|Keighley|Dewsbury|Saltaire (UNESCO)'],
+      ['gb_yh_south', 'South Yorkshire & Humber (Sheffield & Hull Port)', 53.3811, -1.4701, 'pesisir', 'Sheffield|Doncaster|Rotherham|Barnsley|Kingston upon Hull Port (↔ Rotterdam)|Beverley|Grimsby|Bridlington']
     ]),
-    gb_northeast: bangun(UK_U, 'North East England (Newcastle Tyne Bridge & Durham UNESCO)', [
-      ['gb_ne_kota', 'Newcastle upon Tyne, Durham Cathedral & Bamburgh', 54.9783, -1.6178, 'pesisir', 'Tyne Bridge Newcastle|Durham Cathedral (UNESCO)|Alnwick|Hadrian\'s Wall']
+    gb_northeast: bangun(UK_U, 'North East England (Newcastle, Durham, Sunderland & Northumberland)', [
+      ['gb_ne_kota', 'Tyne & Wear (Newcastle & Sunderland)', 54.9783, -1.6178, 'kota', 'Newcastle Tyne Bridge|Gateshead|Sunderland|Tynemouth|South Shields|Whitley Bay|Washington'],
+      ['gb_ne_durham', 'County Durham, Teesside & Northumberland', 54.7753, -1.5849, 'pesisir', 'Durham Cathedral (UNESCO)|Darlington|Middlesbrough|Hartlepool|Alnwick Castle|Bamburgh|Berwick-upon-Tweed|Hexham|Hadrian\'s Wall']
     ])
   };
 
   var UK_N = 'Skotlandia, Wales & Irlandia Utara (3 Negara Konstituen)';
   var GB_NEGARA = {
-    gb_wales: bangun(UK_N, 'Wales (Cardiff Castle, Snowdonia & Pelabuhan Holyhead ↔ Dublin)', [
-      ['gb_wal_kota', 'Cardiff, Swansea, Snowdonia & Holyhead Port (↔ Dublin)', 51.4816, -3.1791, 'gunung', 'Cardiff Castle|Snowdonia Eryri|Conwy Castle|Holyhead Port (↔ Dublin Irlandia)']
+    gb_wales: bangun(UK_N, 'Wales / Cymru (Cardiff, Swansea, Snowdonia & Holyhead)', [
+      ['gb_wal_kota', 'South Wales (Cardiff, Swansea & Newport)', 51.4816, -3.1791, 'kota', 'Cardiff Castle|Cardiff Bay|Swansea|Mumbles|Newport|Barry|Merthyr Tydfil|Pontypridd|Brecon Beacons'],
+      ['gb_wal_west', 'West & Mid Wales (Pembrokeshire & Aberystwyth)', 52.4153, -4.0829, 'pesisir', 'Aberystwyth|Carmarthen|Tenby|St Davids|Haverfordwest|Fishguard (↔ Rosslare)|Milford Haven|Newtown'],
+      ['gb_wal_north', 'North Wales (Snowdonia, Conwy & Holyhead Port)', 53.2800, -3.8290, 'gunung', 'Llandudno|Conwy Castle (UNESCO)|Caernarfon|Bangor|Snowdonia Eryri|Wrexham|Holyhead Port (↔ Dublin Irlandia)|Anglesey']
     ]),
-    gb_edinburgh: bangun(UK_N, 'Scotland (Edinburgh Castle, Glasgow, Loch Ness & Cairnryan)', [
-      ['gb_edi_kota', 'Edinburgh Royal Mile, Glasgow, Inverness & Cairnryan Ferry', 55.9533, -3.1883, 'gunung', 'Edinburgh Castle|Edinburgh Central Mosque|Glasgow|Loch Ness|Isle of Skye|Cairnryan (↔ Belfast)']
+    gb_edinburgh: bangun(UK_N, 'Scotland / Alba (Edinburgh, Glasgow, Highlands & Islands)', [
+      ['gb_edi_kota', 'Edinburgh & Lothians', 55.9533, -3.1883, 'kota', 'Edinburgh Castle|Royal Mile|Edinburgh Central Mosque|Leith|Portobello|Linlithgow|North Berwick|Livingston|Dunfermline'],
+      ['gb_edi_glasgow', 'Glasgow, Ayrshire & Cairnryan Ferry', 55.8642, -4.2518, 'kota', 'Glasgow George Square|Paisley|East Kilbride|Stirling Castle|Loch Lomond|Ayr|Cairnryan Port (↔ Belfast)|Dumfries'],
+      ['gb_edi_aberdeen', 'Aberdeen, Dundee & Perthshire', 57.1497, -2.0943, 'pesisir', 'Aberdeen|Dundee|St Andrews|Perth|Pitlochry|Balmoral|Peterhead|Stonehaven|Arbroath'],
+      ['gb_edi_highlands', 'Highlands, Inverness & Isle of Skye', 57.4778, -4.2247, 'gunung', 'Inverness|Loch Ness|Fort William Ben Nevis|Oban|Aviemore|Thurso|John o\' Groats|Portree Isle of Skye|Stornoway|Kirkwall Orkney']
     ]),
-    gb_northernireland: bangun(UK_N, 'Northern Ireland (Belfast Titanic, Giant\'s Causeway & Derry)', [
-      ['gb_ni_kota', 'Belfast Port, Giant\'s Causeway UNESCO & Derry', 54.5973, -5.9301, 'pesisir', 'Titanic Belfast|Giant\'s Causeway (UNESCO)|Belfast Port (↔ Cairnryan)|Derry (↔ Irlandia)', 1]
+    gb_northernireland: bangun(UK_N, 'Northern Ireland (Belfast, Derry, Giant\'s Causeway & Fermanagh)', [
+      ['gb_ni_kota', 'Belfast & County Down/Antrim', 54.5973, -5.9301, 'kota', 'Belfast City Hall|Titanic Belfast|Belfast Port (↔ Cairnryan/Liverpool)|Lisburn|Bangor|Newry|Carrickfergus|Larne', 1],
+      ['gb_ni_derry', 'Derry/Londonderry, Causeway Coast & Fermanagh', 54.9966, -7.3086, 'pesisir', 'Derry Walled City (↔ Irlandia)|Giant\'s Causeway (UNESCO)|Portrush|Coleraine|Ballymena|Armagh|Omagh|Enniskillen', 1]
     ])
   };
 
@@ -66,8 +90,12 @@
   };
   var IBADAH_GB = {
     gb_lon_kota: ['East London Mosque', 'London Central Mosque (Regent\'s Park)', 'Westminster Abbey'],
-    gb_wm_kota: ['Birmingham Central Mosque'],
-    gb_edi_kota: ['Edinburgh Central Mosque', 'St Giles\' Cathedral Edinburgh']
+    gb_lon_east: ['East London Mosque', 'Brick Lane Jamme Masjid'],
+    gb_wm_kota: ['Birmingham Central Mosque', 'Green Lane Masjid'],
+    gb_nw_kota: ['Manchester Central Mosque', 'Liverpool Al-Rahma Mosque'],
+    gb_yh_west: ['Al-Jamia Suffa-Tul-Islam Bradford', 'Leeds Grand Mosque'],
+    gb_edi_kota: ['Edinburgh Central Mosque', 'St Giles\' Cathedral Edinburgh'],
+    gb_edi_glasgow: ['Glasgow Central Mosque', 'Glasgow Cathedral']
   };
 
   function daftar(id, nama, data) {

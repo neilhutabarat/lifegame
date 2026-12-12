@@ -1,4 +1,4 @@
-/* belanda.js — Peta Wilayah Kerajaan Belanda (Nederland) LENGKAP 12/12 Provinsi.
+/* belanda.js — Peta Wilayah Kerajaan Belanda (Nederland) LENGKAP 12/12 Provinsi hingga level gemeente/distrik & kota/desa.
    Menghubungkan Jerman (Venlo/Oldenzaal/Nieuweschans), Belgia (Antwerp/Maastricht), serta Feri Laut Utara Rotterdam/Hoek van Holland ↔ Inggris. Zona waktu CET (UTC+1). */
 (function (g) {
   'use strict';
@@ -13,49 +13,63 @@
 
   var NB = 'Randstad & Belanda Barat (4 Provinsi)';
   var NL_BARAT = {
-    nl_amsterdam: bangun(NB, 'North Holland / Noord-Holland (Amsterdam, Schiphol & Zaanse Schans)', [
-      ['nl_ams_kota', 'Amsterdam Dam Square, Schiphol, Haarlem & Zaandam', 52.3676, 4.9041, 'kota', 'Dam Square Amsterdam|Blauwe Moskee|Schiphol|Zaanse Schans|Haarlem']
+    nl_amsterdam: bangun(NB, 'North Holland / Noord-Holland (Amsterdam, Haarlem, Alkmaar & Texel)', [
+      ['nl_ams_kota', 'Amsterdam (Pusat, Noord, Zuid & Schiphol)', 52.3676, 4.9041, 'kota', 'Dam Square|Jordaan|De Pijp|Amsterdam Noord|Blauwe Moskee|Zuidas|Amstelveen|Schiphol Airport|Diemen'],
+      ['nl_ams_haarlem', 'Haarlem, Zaanstad & Hilversum (Het Gooi)', 52.3874, 4.6462, 'kota', 'Haarlem|Zandvoort Beach|Zaandam|Zaanse Schans|IJmuiden|Hilversum|Bussum|Naarden|Weesp'],
+      ['nl_ams_alkmaar', 'Alkmaar, Volendam, Hoorn & Den Helder', 52.6324, 4.7534, 'pesisir', 'Alkmaar Cheese Market|Volendam|Edam|Marken|Purmerend|Hoorn|Enkhuizen|Den Helder|Schagen'],
+      ['nl_ams_texel', 'Pulau Texel (Kepulauan Wadden)', 53.0544, 4.7977, 'pesisir', 'Den Burg|De Koog|Oudeschild|De Cocksdorp|Den Hoorn|Oosterend', 1]
     ]),
-    nl_zuidholland: bangun(NB, 'South Holland / Zuid-Holland (Rotterdam Port, Den Haag & Delft)', [
-      ['nl_zh_kota', 'Rotterdam Europoort, Den Haag, Leiden & Kinderdijk', 51.9244, 4.4777, 'kota', 'Rotterdam Europoort (↔ Hull UK)|Essalam Mosque|Den Haag|Kinderdijk (UNESCO)|Delft']
+    nl_zuidholland: bangun(NB, 'South Holland / Zuid-Holland (Rotterdam, Den Haag, Leiden & Delft)', [
+      ['nl_zh_kota', 'Rotterdam & Europoort (Pelabuhan Terbesar Eropa)', 51.9244, 4.4777, 'kota', 'Rotterdam Centraal|Erasmusbrug|Essalam Mosque|Europoort (↔ Hull UK)|Hoek van Holland (↔ Harwich)|Schiedam|Vlaardingen|Capelle'],
+      ['nl_zh_denhaag', 'Den Haag (The Hague), Delft & Zoetermeer', 52.0705, 4.3007, 'kota', 'Binnenhof Den Haag|Scheveningen Beach|Rijswijk|Voorburg|Delft|Zoetermeer|Westland Naaldwijk'],
+      ['nl_zh_leiden', 'Leiden, Gouda & Dordrecht (Kinderdijk)', 52.1601, 4.4970, 'mulus', 'Leiden|Katwijk aan Zee|Noordwijk|Alphen aan den Rijn|Gouda|Dordrecht|Kinderdijk (UNESCO)|Gorinchem']
     ]),
-    nl_utrecht: bangun(NB, 'Utrecht (Dom Tower & Simpang Tol A2/A12)', [
-      ['nl_utr_kota', 'Utrecht Centraal, Dom Tower & Amersfoort', 52.0907, 5.1214, 'kota', 'Dom Tower Utrecht|Oudegracht|Amersfoort']
+    nl_utrecht: bangun(NB, 'Utrecht (Kota Utrecht, Amersfoort & Utrechtse Heuvelrug)', [
+      ['nl_utr_kota', 'Kota Utrecht & Nieuwegein', 52.0907, 5.1214, 'kota', 'Dom Tower Utrecht|Oudegracht|Leidsche Rijn|Nieuwegein|IJsselstein|Houten|Zeist|De Bilt'],
+      ['nl_utr_amersfoort', 'Amersfoort, Veenendaal & Woerden', 52.1561, 5.3878, 'tol', 'Amersfoort|Soest|Baarn|Veenendaal|Rhenen|Wijk bij Duurstede|Woerden|Breukelen']
     ]),
-    nl_zeeland: bangun(NB, 'Zeeland (Middelburg, Vlissingen & Delta Works)', [
-      ['nl_zee_kota', 'Middelburg, Vlissingen & Oosterscheldekering', 51.4988, 3.6109, 'pesisir', 'Delta Works|Middelburg|Vlissingen|Terneuzen (↔ Belgia)']
+    nl_zeeland: bangun(NB, 'Zeeland (Middelburg, Vlissingen, Goes & Zeeuws-Vlaanderen)', [
+      ['nl_zee_kota', 'Walcheren & Schouwen (Middelburg & Vlissingen)', 51.4988, 3.6109, 'pesisir', 'Middelburg|Vlissingen|Veere|Domburg|Oosterscheldekering Delta Works|Zierikzee|Renesse'],
+      ['nl_zee_terneuzen', 'Goes & Zeeuws-Vlaanderen (Perbatasan Belgia)', 51.3358, 3.8276, 'pesisir', 'Goes|Yerseke|Terneuzen (↔ Ghent Belgia)|Hulst|Sluis|Breskens|Cadzand']
     ])
   };
 
-  var NT = 'Belanda Timur & Utara (5 Provinsi)';
+  var NT = 'Belanda Timur & Utara (6 Provinsi)';
   var NL_UTARA = {
-    nl_flevoland: bangun(NT, 'Flevoland (Almere, Lelystad & Tanggul Markerwaarddijk)', [
-      ['nl_fle_kota', 'Almere, Lelystad & Giethoorn Gateway', 52.3508, 5.2647, 'tol', 'Almere|Lelystad|Batavia Stad|Urk']
+    nl_flevoland: bangun(NT, 'Flevoland (Almere, Lelystad, Dronten & Urk)', [
+      ['nl_fle_kota', 'Almere & Lelystad', 52.3508, 5.2647, 'tol', 'Almere Centrum|Almere Haven|Almere Buiten|Lelystad|Batavia Stad|Markerwaarddijk|Zeewolde'],
+      ['nl_fle_noordoost', 'Emmeloord, Urk & Dronten', 52.7108, 5.7486, 'mulus', 'Emmeloord|Urk Fishing Village|Schokland (UNESCO)|Dronten|Biddinghuizen|Swifterbant']
     ]),
-    nl_gelderland: bangun(NT, 'Gelderland (Arnhem, Nijmegen & Hoge Veluwe)', [
-      ['nl_gel_kota', 'Arnhem, Nijmegen, Apeldoorn & Zevenaar A12 (↔ Jerman)', 51.9851, 5.8987, 'tol', 'Arnhem|Nijmegen|Hoge Veluwe|Zevenaar A12 (↔ Oberhausen Jerman)']
+    nl_gelderland: bangun(NT, 'Gelderland (Arnhem, Nijmegen, Apeldoorn & Achterhoek)', [
+      ['nl_gel_kota', 'Arnhem, Nijmegen & Perbatasan A12', 51.9851, 5.8987, 'kota', 'Arnhem|Velp|Oosterbeek|Nijmegen|Wijchen|Zevenaar A12 (↔ Oberhausen Jerman)|Tiel|Wageningen|Ede'],
+      ['nl_gel_veluwe', 'Apeldoorn, Harderwijk & Hoge Veluwe', 52.2112, 5.9699, 'mulus', 'Apeldoorn Paleis Het Loo|Hoenderloo Hoge Veluwe|Barneveld|Harderwijk|Ermelo|Nunspeet|Elburg'],
+      ['nl_gel_achterhoek', 'Zutphen, Doetinchem & Winterswijk (Achterhoek)', 52.1383, 6.2016, 'mulus', 'Zutphen|Doetinchem|Winterswijk|Groenlo|Lochem|Doesburg|Culemborg|Zaltbommel']
     ]),
-    nl_overijssel: bangun(NT, 'Overijssel (Zwolle, Giethoorn & Enschede ↔ Jerman)', [
-      ['nl_ove_kota', 'Zwolle, Giethoorn Venesia Belanda & Enschede A1', 52.5168, 6.0830, 'mulus', 'Giethoorn|Zwolle|Enschede|De Lutte A1 (↔ Osnabrück Jerman)']
+    nl_overijssel: bangun(NT, 'Overijssel (Zwolle, Giethoorn, Deventer & Twente)', [
+      ['nl_ove_kota', 'Zwolle, Kampen & Giethoorn (Kop van Overijssel)', 52.5168, 6.0830, 'mulus', 'Zwolle|Giethoorn Venesia Belanda|Steenwijk|Blokzijl|Kampen|Staphorst|Ommen|Hardenberg'],
+      ['nl_ove_twente', 'Enschede, Hengelo, Almelo & Deventer', 52.2215, 6.8937, 'tol', 'Enschede|Hengelo|Almelo|Oldenzaal|De Lutte A1 (↔ Osnabrück Jerman)|Deventer|Rijssen|Ootmarsum']
     ]),
-    nl_drenthe: bangun(NT, 'Drenthe (Assen & Emmen)', [
-      ['nl_dre_kota', 'Assen TT Circuit & Emmen', 52.9925, 6.5649, 'mulus', 'TT Circuit Assen|Hunebedden Borger|Emmen']
+    nl_drenthe: bangun(NT, 'Drenthe (Assen, Emmen, Meppel & Hunebedden)', [
+      ['nl_dre_kota', 'Assen, Emmen & Hoogeveen', 52.9925, 6.5649, 'mulus', 'Assen TT Circuit|Rolde|Borger Hunebedden|Emmen|Coevorden|Hoogeveen|Meppel|Beilen|Roden']
     ]),
-    nl_friesland: bangun(NT, 'Friesland / Fryslân (Leeuwarden & Tanggul Afsluitdijk)', [
-      ['nl_fri_kota', 'Leeuwarden, Harlingen & Afsluitdijk', 53.2012, 5.7999, 'pesisir', 'Afsluitdijk|Leeuwarden|Sneek|Harlingen']
+    nl_friesland: bangun(NT, 'Friesland / Fryslân (Leeuwarden, Sneek, Harlingen & Afsluitdijk)', [
+      ['nl_fri_kota', 'Leeuwarden, Harlingen & Afsluitdijk', 53.2012, 5.7999, 'pesisir', 'Leeuwarden|Franeker|Harlingen Port|Afsluitdijk|Dokkum|Bolsward|Stavoren|Terschelling|Ameland'],
+      ['nl_fri_zuid', 'Sneek, Heerenveen & Drachten', 53.0329, 5.6589, 'mulus', 'Sneek Waterpoort|Heerenveen|Drachten|Joure|Lemmer|Wolvega|Sloten|Workum']
     ]),
-    nl_groningen: bangun(NT, 'Groningen (Kota Pelajar Utara & Nieuweschans ↔ Bremen)', [
-      ['nl_gro_kota', 'Groningen Martinitoren & Bad Nieuweschans A7', 53.2194, 6.5665, 'mulus', 'Martinitoren Groningen|Eemshaven|Bad Nieuweschans A7 (↔ Bremen)']
+    nl_groningen: bangun(NT, 'Groningen (Kota Groningen, Eemshaven & Perbatasan Jerman)', [
+      ['nl_gro_kota', 'Kota Groningen, Delfzijl & Bad Nieuweschans', 53.2194, 6.5665, 'kota', 'Groningen Martinitoren|Haren|Hoogezand|Delfzijl|Eemshaven|Appingedam|Winschoten|Veendam|Stadskanaal|Bad Nieuweschans A7 (↔ Bremen)']
     ])
   };
 
   var NS = 'Belanda Selatan (2 Provinsi)';
   var NL_SELATAN = {
-    nl_brabant: bangun(NS, 'North Brabant (Eindhoven, Breda, Tilburg & ’s-Hertogenbosch)', [
-      ['nl_nbr_kota', 'Eindhoven, Breda, Tilburg & Hazeldonk A16 (↔ Antwerp)', 51.4416, 5.4697, 'kota', 'Eindhoven|Efteling|Breda|Hazeldonk A16 (↔ Antwerp)']
+    nl_brabant: bangun(NS, 'North Brabant / Noord-Brabant (Eindhoven, Breda, Tilburg & Den Bosch)', [
+      ['nl_nbr_kota', 'Eindhoven & Helmond (Brainport)', 51.4416, 5.4697, 'kota', 'Eindhoven Philips|Veldhoven ASML|Best|Helmond|Valkenswaard|Nuenen|Geldrop|Deurne'],
+      ['nl_nbr_breda', 'Breda, Tilburg & ’s-Hertogenbosch', 51.5719, 4.7683, 'tol', 'Breda|Hazeldonk A16 (↔ Antwerp Belgia)|Tilburg|Kaatsheuvel Efteling|’s-Hertogenbosch (Den Bosch)|Oss|Bergen op Zoom|Roosendaal|Baarle-Nassau']
     ]),
-    nl_limburg: bangun(NS, 'Limburg (Maastricht, Venlo ↔ Jerman & Vaals Drielandenpunt)', [
-      ['nl_lim_kota', 'Maastricht Vrijthof, Venlo A67 & Roermond', 50.8514, 5.6910, 'bukit', 'Maastricht Vrijthof|Drielandenpunt Vaals|Venlo (↔ Düsseldorf)|Roermond']
+    nl_limburg: bangun(NS, 'Limburg (Maastricht, Venlo, Roermond & Vaals Drielandenpunt)', [
+      ['nl_lim_kota', 'Maastricht, Heerlen & Zuid-Limburg', 50.8514, 5.6910, 'bukit', 'Maastricht Vrijthof|Valkenburg|Heerlen|Kerkrade|Sittard|Geleen|Vaals Drielandenpunt (↔ DE/BE)'],
+      ['nl_lim_venlo', 'Venlo, Roermond & Noord-Limburg', 51.3704, 6.1724, 'tol', 'Venlo A67 (↔ Düsseldorf Jerman)|Roermond Designer Outlet|Weert|Venray|Thorn|Arcen|Gennep']
     ])
   };
 
@@ -65,8 +79,11 @@
     nl_groningen: 600000, nl_drenthe: 505000, nl_flevoland: 452000, nl_zeeland: 392000
   };
   var IBADAH_NL = {
-    nl_ams_kota: ['Blauwe Moskee Amsterdam', 'Fatih Moskee Amsterdam'],
-    nl_zh_kota: ['Essalam Mosque Rotterdam']
+    nl_ams_kota: ['Blauwe Moskee Amsterdam', 'Fatih Moskee Amsterdam', 'Westerkerk Amsterdam'],
+    nl_zh_kota: ['Essalam Mosque Rotterdam', 'Laurenskerk Rotterdam'],
+    nl_zh_denhaag: ['Masjid As-Soennah Den Haag', 'Grote Kerk Den Haag'],
+    nl_utr_kota: ['Ulu Moskee Utrecht', 'Domkerk Utrecht'],
+    nl_nbr_kota: ['Al-Fourqaan Moskee Eindhoven', 'St. Catherine\'s Church Eindhoven']
   };
 
   function daftar(id, nama, data) {
