@@ -167,7 +167,10 @@
   function lokasiSekarang(S) {
     if (!S) return null;
     var rm = lokasiRumah(S);
-    if (S.diri && S.diri.posisi === 'kos') return rm;
+    if (S.diri && S.diri.posisi === 'kos') {
+      if (S.ojek && (!S.ojek.lokasi || S.ojek.lokasi.kabId !== rm.kabId)) S.ojek.lokasi = rm;
+      return rm;
+    }
     var tkKp = _titikTinggalKapal(S);
     if (tkKp && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId !== tkKp.kabId) {
       /* P326: Sinkronkan lokasi jalanan saat berada di kota dinas kapal (Bali/Pontianak/transit), jangan nyangkut di domisili lama! */

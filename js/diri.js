@@ -99,7 +99,11 @@
     var fKp = (S && S.kapalExpress && S.kapalExpress.aktif && g.KK_KAPAL && g.KK_KAPAL.lokasiSekarang) ? g.KK_KAPAL.lokasiSekarang(S) : null;
     if (S && S.kapalExpress && S.kapalExpress.trip && fKp && fKp.kabId) return fKp.kabId;
     var fT = (S && S.travel && S.travel.aktif && g.KK_TRAVEL && g.KK_TRAVEL.fase) ? g.KK_TRAVEL.fase(S) : null;
-    return (fT && fT.lokSekarang && fT.lokSekarang.kabId) || (S && S.travel && S.travel.aktif && S.travel.di) || (fKp && fKp.kabId && fKp.kabId !== S.kota && fKp.kabId) || (S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) || (S && S.kota);
+    if (fT && fT.lokSekarang && fT.lokSekarang.kabId) return fT.lokSekarang.kabId;
+    if (S && S.travel && S.travel.aktif && S.travel.di) return S.travel.di;
+    if (fKp && fKp.kabId && fKp.kabId !== S.kota) return fKp.kabId;
+    if (S && S.diri && S.diri.posisi === 'kos') return S.kota;
+    return (S && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) || (S && S.kota);
   }
   /* daerah terpencil: harga lebih mahal karena ongkos angkut dari ibu kota provinsi terdekat (+0% s/d +30%) */
   var _terpencil = {};
@@ -889,9 +893,10 @@
   function pindahHunianSewa(S, id, opsi) {
     var h = hunianInfo(id);
     var kotaTrv = (S.travel && S.travel.aktif && !S.travel.trip && S.travel.di) ? S.travel.di : null;
-    var lokAkt = kotaTrv ? (g.KK_WILAYAH && g.KK_WILAYAH.titikAwal ? g.KK_WILAYAH.titikAwal(kotaTrv) : null)
+    var kotaTujuan = kotaTrv || kabDi(S) || S.kota || 'pontianak';
+    var lokAkt = (g.KK_WILAYAH && g.KK_WILAYAH.titikAwal)
+      ? g.KK_WILAYAH.titikAwal(kotaTujuan)
       : ((g.KK_OJEK && g.KK_OJEK.lokasiSekarang) ? g.KK_OJEK.lokasiSekarang(S) : null);
-    var kotaTujuan = kotaTrv || (lokAkt && lokAkt.kabId) || S.kota || 'pontianak';
     if (S.rumah && S.rumah.jenis !== 'rumah' && (S.rumah.hunianId || 'kos_ac') === h.id && S.kota === kotaTujuan) return 'Kamu sudah tinggal di ' + h.nama + '.';
     var sewaBaru = hargaSewaHunian(S, h.id, kotaTujuan);
     var negTujuan = (g.KK_LN && g.KK_LN.negaraKab) ? g.KK_LN.negaraKab(kotaTujuan) : 'id';
@@ -935,6 +940,7 @@
     }
     var wilBaru = lokAkt || (g.KK_WILAYAH && g.KK_WILAYAH.titikAwal ? g.KK_WILAYAH.titikAwal(kotaTujuan) : (S.rumah && S.rumah.wilayah) || null);
     S.kota = kotaTujuan;
+    if (S.travel && S.travel.aktif && !S.travel.trip) { S.travel.di = kotaTujuan; S.travel._kelilingKota = false; }
     S.rumah = {
       jenis: 'kos',
       hunianId: h.id,
@@ -4788,6 +4794,19 @@
   }
   function mandi(S) {
     if (!S || !S.diri) return 'Data karakter belum siap.';
+    var H = S.hotelAktif && S.hotelAktif.id ? S.hotelAktif : null;
+    if (H) {
+      var isJacuzzi = (H.kelas || 1) >= 4;
+      S.diri.kebersihan = 100;
+      S.diri.stamina = batasS(S, (S.diri.stamina || 0) + (isJacuzzi ? 18 : 10));
+      S.diri.kesehatan = batas((S.diri.kesehatan == null ? 100 : S.diri.kesehatan) + (isJacuzzi ? 6 : 2));
+      if (g.KK_HIDUP && g.KK_HIDUP.ubahStres) g.KK_HIDUP.ubahStres(S, -(isJacuzzi ? 10 : 6));
+      return {
+        ok: true, tipe: isJacuzzi ? 'bathtub' : 'shower', nama: isJacuzzi ? 'Jacuzzi Hotel' : 'Shower Hotel',
+        menit: isJacuzzi ? 25 : 15,
+        teks: (isJacuzzi ? '🛁 Berendam air hangat Jacuzzi mewah di ' : '🚿 Mandi air hangat di ') + H.nama + '! Kebersihan 100%.'
+      };
+    }
     var km = infoKamarMandi(S);
     var mObj = ALAT_MANDI.filter(function (x) { return x.id === km.mandi; })[0] || ALAT_MANDI[0];
     var literMandi = mObj.id === 'bathtub' ? 150 : mObj.id === 'shower' ? 45 : 25;
@@ -4806,6 +4825,12 @@
   }
   function buangAir(S) {
     if (!S || !S.diri) return 'Data karakter belum siap.';
+    var H = S.hotelAktif && S.hotelAktif.id ? S.hotelAktif : null;
+    if (H) {
+      S.diri.buangAir = 0;
+      S.diri.stamina = batasS(S, (S.diri.stamina || 0) + 3);
+      return { ok: true, tipe: 'duduk', nama: 'WC Hotel', menit: 8, teks: '🚽 Selesai buang air di kamar mandi ' + H.nama + '! Perut lega & siap lanjut aktivitas.' };
+    }
     var km = infoKamarMandi(S);
     var wObj = ALAT_WC.filter(function (x) { return x.id === km.wc; })[0] || ALAT_WC[0];
     if (g.KK_REAL && g.KK_REAL.pakaiAir && !g.KK_REAL.pakaiAir(S, 8)) return '🚰 Air habis, tidak bisa menyiram. Beli air tangki dulu.';
@@ -6170,6 +6195,11 @@
       S.diri.kesehatan = batas((S.diri.kesehatan == null ? 100 : S.diri.kesehatan) + (isJacuzzi ? 6 : 2));
       if (pas) { pas.bahagia = Math.min(100, (pas.bahagia || 75) + (isJacuzzi ? 8 : 4)); pas.perasaan = Math.min(100, (pas.perasaan || 75) + (isJacuzzi ? 6 : 3)); }
       return { ok: true, menit: isJacuzzi ? 30 : 15, teks: isJacuzzi ? ('🛁 Berendam air hangat Jacuzzi mewah di ' + H.nama + (pas ? ' bersama ' + pas.nama : '') + '! Badan segar & stamina +18%.') : ('🚿 Mandi air hangat di ' + H.nama + '! Kebersihan 100% & stamina +10%.') };
+    }
+    if (jenis === 'berak' || jenis === 'wc') {
+      S.diri.buangAir = 0;
+      S.diri.stamina = batasS(S, (S.diri.stamina || 50) + 3);
+      return { ok: true, menit: 8, teks: '🚽 Selesai buang air di WC ' + H.nama + '! Perut lega & siap lanjut aktivitas.' };
     }
     if (jenis === 'tv') {
       S.diri.stamina = batasS(S, (S.diri.stamina || 50) + 8);

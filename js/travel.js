@@ -673,7 +673,7 @@
     if (!k.modeAc || ['ac', 'heater', 'off'].indexOf(k.modeAc) < 0) k.modeAc = (k.acOn === false) ? 'off' : 'ac';
     k.acOn = k.modeAc !== 'off';
     if (typeof k.acTarget !== 'number' || isNaN(k.acTarget)) k.acTarget = 22;
-    k.acTarget = Math.max(16, Math.min(30, Math.round(k.acTarget)));
+    k.acTarget = Math.max(k.modeAc === 'heater' ? 20 : 10, Math.min(k.modeAc === 'ac' ? 25 : 35, Math.round(k.acTarget)));
     if (!k.jendela) k.jendela = { fl: 100, fr: 100, rl: 100, rr: 100 };
     POSISI_JENDELA.forEach(function (p) {
       if (typeof k.jendela[p] !== 'number' || isNaN(k.jendela[p])) k.jendela[p] = 100;
@@ -712,12 +712,16 @@
       /* AC & Heater mati = hemat 10% BBM; hambatan angin sedikit jika kaca terbuka lebar di kecepatan tinggi */
       return Math.round((0.90 + ((kmh || 0) > 60 ? bukaRata * 0.04 : 0)) * 1000) / 1000;
     }
+    var cBbm = cuacaLuarKabin(S);
+    var suhuLuar = (cBbm && typeof cBbm.suhuLuar === 'number') ? cBbm.suhuLuar : 28;
     if (k.modeAc === 'heater') {
-      /* Pemanas kabin memanfaatkan panas mesin + blower (lebih hemat dari kompresor AC) */
-      return Math.round((0.96 + Math.max(0, k.acTarget - 22) * 0.004 + bukaRata * 0.05) * 1000) / 1000;
+      /* P609: Heater 20-35°C — makin tinggi target & selisih suhu luar, beban blower/PTC heater makin besar */
+      var bebanHeat = Math.max(0, k.acTarget - 22) * 0.011 + Math.max(0, k.acTarget - suhuLuar) * 0.002;
+      return Math.round((0.96 + bebanHeat + bukaRata * 0.05) * 1000) / 1000;
     }
-    /* AC dingin aktif: makin dingin target suhu (mis. 16°C), kompresor bekerja sedikit lebih berat */
-    return Math.round((1.00 + Math.max(0, 22 - k.acTarget) * 0.008 + bukaRata * 0.08) * 1000) / 1000;
+    /* P609: AC dingin 10-25°C — makin dingin target & makin panas suhu luar, beban kompresor makin tinggi */
+    var bebanAc = Math.max(0, 24 - k.acTarget) * 0.014 + Math.max(0, suhuLuar - k.acTarget) * 0.003;
+    return Math.round((1.00 + bebanAc + bukaRata * 0.08) * 1000) / 1000;
   }
   function infoKabin(S) {
     var k = siapkanKabin(S), j = k.jendela, c = cuacaLuarKabin(S);
@@ -763,8 +767,8 @@
     if (['ac', 'heater', 'off'].indexOf(mode) < 0) return 'Mode AC/Heater tidak valid.';
     k.modeAc = mode;
     k.acOn = mode !== 'off';
-    if (mode === 'ac' && k.acTarget > 25) k.acTarget = 22;
-    if (mode === 'heater' && k.acTarget < 20) k.acTarget = 25;
+    if (mode === 'ac' && (k.acTarget > 25 || k.acTarget < 10)) k.acTarget = 22;
+    if (mode === 'heater' && (k.acTarget < 20 || k.acTarget > 35)) k.acTarget = 25;
     return {
       ok: true,
       modeAc: k.modeAc,
@@ -785,8 +789,8 @@
       k.acOn = true;
       k.acTarget = k.modeAc === 'heater' ? 24 : 22;
     }
-    var minT = k.modeAc === 'heater' ? 20 : 16;
-    var maxT = k.modeAc === 'ac' ? 25 : 30;
+    var minT = k.modeAc === 'heater' ? 20 : 10;
+    var maxT = k.modeAc === 'ac' ? 25 : 35;
     k.acTarget = Math.max(minT, Math.min(maxT, k.acTarget + d));
     return { ok: true, modeAc: k.modeAc, acTarget: k.acTarget };
   }
@@ -874,7 +878,7 @@
       var efekKaca = (!adaBuka && c.suhuLuar >= 22) ? ((jamHari >= 9 && jamHari <= 16) ? 6.0 : 2.5) : 0;
       targetSuhu = c.suhuLuar + efekKaca + (adaBuka ? (1 - bukaRata) * 1.2 : 0);
     }
-    var lajuSuhu = Math.min(1, dMenit * (adaBuka ? (0.22 + bukaRata * 0.38) : (k.modeAc !== 'off' ? 0.15 : 0.06)));
+    var lajuSuhu = Math.min(1, dMenit * (adaBuka ? (0.22 + bukaRata * 0.38) : (k.modeAc !== 'off' ? 0.15 : 0.014)));
     k.suhu = Math.round((k.suhu + (targetSuhu - k.suhu) * lajuSuhu) * 10) / 10;
 
     /* 3. Dampak kabin panas & Efek Kebasahan Hujan Deras (P603: buka ≤10% TIDAK menyebabkan basah!) */
@@ -1468,7 +1472,8 @@
     sinkronBatasNegara(S, tr.simpul[tr.idx], kabar);
     if (r.laut) {
       var b = r.kapalMobil + r.kapalOrang * pnp, p = bayar(S, b, 'Kapal ' + R.nama(tr.simpul[tr.idx]) + ' ke ' + R.nama(tr.simpul[tr.idx + 1]));
-      tr.kapal += p; tr.sisaKapal = (r.jam + 1) * 60; T.status = 'kapal';
+      var jamLautSeg = (typeof r.jam === 'number' && isFinite(r.jam) && r.jam > 0) ? r.jam : Math.max(0.5, (r.km || 25) / 28);
+      tr.kapal += p; tr.sisaKapal = Math.max(15, Math.round((jamLautSeg + 1) * 60)); T.status = 'kapal';
       kabar.push('Naik kapal penyeberangan ' + R.nama(tr.simpul[tr.idx]) + ' – ' + R.nama(tr.simpul[tr.idx + 1]) + '. Tiket mobil dan ' + pnp + ' penumpang ' + fmtUang(S, b) + '.');
     } else {
       T.status = 'jalan';
@@ -1627,10 +1632,12 @@
   }
   function langkahKapal(S, dMenit) {
     var T = S.travel, tr = T.trip, kabar = [], d = S.diri;
+    if (!tr || !tr.ruas || tr.idx >= tr.ruas.length) { T.status = 'tunggu'; return tr ? selesaiTrip(S) : []; }
+    if (!isFinite(tr.sisaKapal) || isNaN(tr.sisaKapal)) tr.sisaKapal = 0;
     tr.sisaKapal -= dMenit; tr.menitGerak += dMenit;
     d.stamina = Math.min(KK_STAMINA_MAKS(S), d.stamina + dMenit * 0.18); /* tidur di kapal */
     if (tr.sisaKapal <= 0) {
-      tr.kmSelesai += tr.ruas[tr.idx].km; tr.idx++; T.status = 'jalan';
+      tr.kmSelesai += (tr.ruas[tr.idx] && tr.ruas[tr.idx].km) || 0; tr.idx++; T.status = 'jalan';
       if (tr.idx >= tr.ruas.length) return selesaiTrip(S);
       kabar.push('Kapal sandar di ' + R.nama(tr.simpul[tr.idx]) + '.'); kabar = kabar.concat(masukRuas(S));
     }
@@ -1855,6 +1862,8 @@
       });
     }
     if (T.supirGanti && T.supirGanti.tipe === 'npc') T.supirGanti = null; /* kontrak supir NPC selesai per trip */
+    sinkronBatasNegara(S, tujuan, kabar);
+    if (S.ojek) { S.ojek.lokasi = lokasiPool(S, tujuan); S.ojek.pos = { x: 0, y: 0 }; }
     kabar.push('Tiba di ' + (tr.tujuanNama || R.nama(tujuan)) + (pnp ? '. Pendapatan ' + (imAsal && imAsal.asing ? g.KK_LN.formatDariRp(S, total + tip, { neg: imAsal.neg }) + ' (masuk Dompet ' + imAsal.mata + ')' : (rp(total + tip) + ' (Tunai ' + rp(bayarTunai || 0) + ', QRIS ' + rp(bayarQris || 0) + ' cair besok)')) + '.' : '.'));
     T.di = tujuan; T._kelilingKota = (tujuan !== S.kota); T.status = 'tunggu'; T.trip = null; T.antri = []; T.tujuan = null; T.tujuanDetail = null; T.jalurPilihan = null; T.jemput = 0; T.berikut = 0;
     return kabar;
