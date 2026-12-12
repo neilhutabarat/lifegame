@@ -296,8 +296,14 @@
     var x = hitung(S, tipe, dp, tenorTahun, tunai, kId, wId), s = syarat(S, tipe, x), gagal = s.filter(function (y) { return !y.ok; });
     if (gagal.length) return (tunai ? '' : 'Bank menolak: ') + gagal[0].teks + '.';
     var T = P.tipe[tipe];
-    S.bank.saldo -= x.bayarAwal;
-    M().catatBank(S, (tunai ? 'Beli tunai ' : 'Uang muka + biaya KPR ') + T.nama + ' (' + lblLok + ')', -x.bayarAwal);
+    var negPr = (g.KK_LN && g.KK_LN.negaraKab) ? g.KK_LN.negaraKab(kId) : 'id';
+    if (negPr && negPr !== 'id' && g.KK_UANG && g.KK_UANG.bayarPilihan) {
+      var byP = g.KK_UANG.bayarPilihan(S, x.bayarAwal, (tunai ? 'Beli tunai ' : 'Uang muka + biaya KPR ') + T.nama + ' (' + lblLok + ')', S._metodeBayar || 'dompet', { tanpaIndeks: true, neg: negPr });
+      if (byP !== true) return byP;
+    } else {
+      S.bank.saldo -= x.bayarAwal;
+      M().catatBank(S, (tunai ? 'Beli tunai ' : 'Uang muka + biaya KPR ') + T.nama + ' (' + lblLok + ')', -x.bayarAwal);
+    }
     var baru = { id: 'rmh-' + S.hari + '-' + Math.floor(Math.random() * 999), tipe: tipe, kota: kId, wilayah: wId, alamatWilayah: nmW, lokasiTeks: lblLok, nama: T.nama, harga: x.harga, status: 'akad', kunciPada: S.hari + P.akadHari, dihuni: false, dibeli: S.hari,
       ruangan: buatRuangan(tipe), tagihanAir: 0, sewa: null,
       kpr: tunai ? null : { angsuran: x.angsuran, pokok: x.pokok, bunga: x.bunga, fixSampai: tipe === 'subsidi' ? Infinity : S.hari + P.komersial.tahunFix * 365, sisa: x.tenor, tempo: Math.min(28, KAL.tgl(S.hari).d), terbayarSampai: blnNo(S.hari), tunggakan: 0, bulanTelat: 0 } };

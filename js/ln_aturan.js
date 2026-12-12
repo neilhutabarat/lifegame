@@ -776,7 +776,7 @@
     var rec = l.bankLn[neg];
     var list = daftarBankNegara(neg);
     if (!rec) {
-      rec = { id: list[0].id, nama: list[0].nama, singkat: list[0].singkat, neg: neg, mata: im.mata, saldo: 0, buka: false };
+      rec = { id: list[0].id, nama: list[0].nama, singkat: list[0].singkat, neg: neg, mata: im.mata, saldo: 0, buka: false, rekening: {} };
       l.bankLn[neg] = rec;
     } else {
       rec.mata = im.mata;
@@ -785,39 +785,121 @@
         rec.id = found.id; rec.nama = found.nama; rec.singkat = found.singkat;
       }
     }
+    if (!rec.rekening || typeof rec.rekening !== 'object') rec.rekening = {};
+    list.forEach(function (bk) {
+      if (typeof rec.rekening[bk.id] !== 'number' || isNaN(rec.rekening[bk.id])) rec.rekening[bk.id] = 0;
+    });
+    if ((rec.saldo || 0) > 0 && rec.rekening[rec.id] === 0 && !rec._migratedRek) {
+      rec.rekening[rec.id] = rec.saldo;
+    }
+    rec._migratedRek = true;
+    rec.rekening[rec.id] = Math.max(0, Math.round((rec.saldo || 0) * 100) / 100);
     return rec;
+  }
+  function daftarRekeningBankNegara(S, neg) {
+    var rec = bankLnAktif(S, neg);
+    var list = daftarBankNegara(neg);
+    return list.map(function (b) {
+      var sal = rec && rec.rekening ? (rec.rekening[b.id] || 0) : 0;
+      return { id: b.id, nama: b.nama, singkat: b.singkat, neg: neg, saldo: sal, aktif: !!(rec && rec.buka && rec.id === b.id), buka: !!(rec && rec.buka && (rec.id === b.id || sal > 0)) };
+    });
   }
   function pilihBankLn(S, neg, bankId) {
     if (!neg || neg === 'id') return 'Pilih negara tujuan terlebih dahulu.';
     var list = daftarBankNegara(neg);
     var found = list.filter(function (x) { return x.id === bankId; })[0] || list[0];
     var rec = bankLnAktif(S, neg);
+    rec.rekening[rec.id] = Math.max(0, Math.round((rec.saldo || 0) * 100) / 100);
     rec.id = found.id; rec.nama = found.nama; rec.singkat = found.singkat; rec.buka = true;
+    rec.saldo = rec.rekening[found.id] || 0;
     return { ok: true, bank: rec };
   }
-  function tukarRupiahKeBankLn(S, neg, rpJml) {
+  function transferAntarBankLn(S, neg, dariId, keId, lokJml) {
+    if (!neg || neg === 'id') return 'Pilih negara terlebih dahulu.';
+    if (!dariId || !keId || dariId === keId) return 'Pilih bank asal dan tujuan yang berbeda.';
+    var list = daftarBankNegara(neg);
+    var bD = list.filter(function (x) { return x.id === dariId; })[0];
+    var bK = list.filter(function (x) { return x.id === keId; })[0];
+    if (!bD || !bK) return 'Bank tidak ditemukan.';
+    var rec = bankLnAktif(S, neg), im = infoMataUang(S, neg);
+    var sD = rec.rekening[dariId] || 0;
+    var nom = lokJml === 'semua' ? sD : Math.max(0, +lokJml || 0);
+    if (nom <= 0 || sD < nom) return 'Saldo di ' + bD.nama + ' tidak cukup.';
+    rec.rekening[dariId] = Math.max(0, Math.round((sD - nom) * 100) / 100);
+    rec.rekening[keId] = Math.round(((rec.rekening[keId] || 0) + nom) * 100) / 100;
+    rec.saldo = rec.rekening[rec.id] || 0;
+    rec.buka = true;
+    return { ok: true, jml: nom, dari: bD, ke: bK, info: im };
+  }
+  /* Estimasi transfer internasional dari Bank Indonesia → Bank Negara Asing (spread kurs ~1,75% + biaya kawat SWIFT Rp35.000) */
+  function estimasiTukarBankKeLn(S, neg, targetLok) {
+    var im = infoMataUang(S, neg);
+    var lok = im.des >= 2 ? Math.round(Math.max(0.01, +targetLok || 0) * 100) / 100 : Math.max(1, Math.round(+targetLok || 0));
+    var kurs = Math.max(0.05, im.kurs || 1);
+    var rpPokok = Math.max(1000, Math.round(lok * kurs));
+    var biayaSpread = Math.round(rpPokok * 0.0175);
+    var biayaTransfer = 35000;
+    var totalBiaya = biayaSpread + biayaTransfer;
+    return { lok: lok, rpPokok: rpPokok, biayaSpread: biayaSpread, biayaTransfer: biayaTransfer, totalBiaya: totalBiaya, totalRp: rpPokok + totalBiaya, kurs: kurs, info: im };
+  }
+  function tukarRupiahKeBankLn(S, neg, rpJml, bankIndoId, pakaiBiayaIntl) {
     if (!neg || neg === 'id') return 'Pilih negara tujuan yang bukan Indonesia.';
     var rp = Math.max(0, Math.round(+rpJml || 0));
     if (rp <= 0) return 'Nominal Rupiah tidak valid.';
-    if (!S.bank || (S.bank.saldo || 0) < rp) return 'Saldo bank Indonesia tidak mencukupi.';
     var im = infoMataUang(S, neg);
     var bLn = bankLnAktif(S, neg);
-    var lok = im.des >= 2 ? Math.round((rp / Math.max(0.05, im.kurs)) * 100) / 100 : Math.max(1, Math.round(rp / Math.max(0.05, im.kurs)));
-    S.bank.saldo -= rp;
-    if (g.KK_UANG && g.KK_UANG.catat) g.KK_UANG.catat(S, 'Tukar ke ' + bLn.singkat + ' (' + im.mata + ')', -rp);
+    var spreadPct = pakaiBiayaIntl ? 0.0175 : 0.01;
+    var swiftFee = pakaiBiayaIntl ? 35000 : 0;
+    var biayaTot = Math.round(rp * spreadPct) + swiftFee;
+    var totalDebit = rp + biayaTot;
+    var kurs = Math.max(0.05, im.kurs || 1);
+    var lok = im.des >= 2 ? Math.round((rp / kurs) * 100) / 100 : Math.max(1, Math.round(rp / kurs));
+    if (g.KK_UANG && g.KK_UANG.bayarDariBankIndo) {
+      var rb = g.KK_UANG.bayarDariBankIndo(S, bankIndoId || (S.bank && S.bank.id), totalDebit, 'Transfer Valas → ' + bLn.singkat + ' (' + im.mata + ', biaya Rp' + biayaTot.toLocaleString('id-ID') + ')');
+      if (rb !== true && !(rb && rb.ok)) return rb;
+    } else {
+      if (!S.bank || (S.bank.saldo || 0) < totalDebit) return 'Saldo bank Indonesia tidak mencukupi (butuh Rp' + totalDebit.toLocaleString('id-ID') + ').';
+      S.bank.saldo -= totalDebit;
+      if (g.KK_UANG && g.KK_UANG.catat) g.KK_UANG.catat(S, 'Tukar ke ' + bLn.singkat + ' (' + im.mata + ')', -totalDebit);
+    }
     bLn.buka = true;
     bLn.saldo = Math.round(((bLn.saldo || 0) + lok) * 100) / 100;
-    return { ok: true, rp: rp, lok: lok, bank: bLn, info: im };
+    bLn.rekening[bLn.id] = bLn.saldo;
+    return { ok: true, rp: rp, biaya: biayaTot, totalDebit: totalDebit, lok: lok, bank: bLn, info: im };
   }
-  function tukarBankLnKeRupiah(S, neg, lokJml) {
+  function transferBankIndoKeBankLn(S, bankIndoId, neg, targetLok) {
+    if (!neg || neg === 'id') return 'Negara tujuan harus di luar negeri.';
+    var est = estimasiTukarBankKeLn(S, neg, targetLok);
+    var bLn = bankLnAktif(S, neg);
+    if (g.KK_UANG && g.KK_UANG.bayarDariBankIndo) {
+      var rb = g.KK_UANG.bayarDariBankIndo(S, bankIndoId, est.totalRp, 'Transfer Int\'l → ' + bLn.singkat + ' (' + est.info.mata + ' · spread+SWIFT Rp' + est.totalBiaya.toLocaleString('id-ID') + ')');
+      if (rb !== true && !(rb && rb.ok)) return rb;
+    } else {
+      if (!S.bank || (S.bank.saldo || 0) < est.totalRp) return 'Saldo bank tidak mencukupi.';
+      S.bank.saldo -= est.totalRp;
+    }
+    bLn.buka = true;
+    bLn.saldo = Math.round(((bLn.saldo || 0) + est.lok) * 100) / 100;
+    bLn.rekening[bLn.id] = bLn.saldo;
+    return { ok: true, rp: est.rpPokok, biaya: est.totalBiaya, totalDebit: est.totalRp, lok: est.lok, bank: bLn, info: est.info };
+  }
+  function tukarBankLnKeRupiah(S, neg, lokJml, bankIndoId) {
     if (!neg || neg === 'id') return 'Pilih negara tujuan yang bukan Indonesia.';
     var bLn = bankLnAktif(S, neg);
     var im = infoMataUang(S, neg);
     var lok = lokJml === 'semua' ? (bLn.saldo || 0) : Math.max(0, +lokJml || 0);
     if (lok <= 0 || (bLn.saldo || 0) < lok) return 'Saldo di ' + bLn.nama + ' tidak mencukupi.';
-    var rp = Math.max(100, Math.round(lok * Math.max(0.05, im.kurs)));
+    var rp = Math.max(100, Math.round(lok * Math.max(0.05, im.kurs) * 0.99));
     bLn.saldo = Math.max(0, Math.round(((bLn.saldo || 0) - lok) * 100) / 100);
-    S.bank.saldo = (S.bank.saldo || 0) + rp;
+    bLn.rekening[bLn.id] = bLn.saldo;
+    var tid = bankIndoId || (S.bank && S.bank.id);
+    if (g.KK_UANG && g.KK_UANG.sinkronRekeningIndo && S.bank) {
+      var rek = g.KK_UANG.sinkronRekeningIndo(S);
+      rek[tid] = (rek[tid] || 0) + rp;
+      if (S.bank.id === tid) S.bank.saldo = rek[tid];
+    } else if (S.bank) {
+      S.bank.saldo = (S.bank.saldo || 0) + rp;
+    }
     if (g.KK_UANG && g.KK_UANG.catat) g.KK_UANG.catat(S, 'Tarik/Tukar dari ' + bLn.singkat + ' (' + im.mata + ')', rp);
     return { ok: true, rp: rp, lok: lok, bank: bLn, info: im };
   }
@@ -830,6 +912,7 @@
       var nomT = lokJml === 'semua' ? (bLn.saldo || 0) : Math.max(0, +lokJml || 0);
       if (nomT <= 0 || (bLn.saldo || 0) < nomT) return 'Saldo ' + bLn.nama + ' tidak cukup.';
       bLn.saldo = Math.max(0, Math.round(((bLn.saldo || 0) - nomT) * 100) / 100);
+      bLn.rekening[bLn.id] = bLn.saldo;
       e[im.kunci] = Math.round(((e[im.kunci] || 0) + nomT) * 100) / 100;
       return { ok: true, jml: nomT, bank: bLn, info: im };
     }
@@ -839,6 +922,7 @@
     e[im.kunci] = Math.max(0, Math.round((saldoDom - nomS) * 100) / 100);
     bLn.buka = true;
     bLn.saldo = Math.round(((bLn.saldo || 0) + nomS) * 100) / 100;
+    bLn.rekening[bLn.id] = bLn.saldo;
     return { ok: true, jml: nomS, bank: bLn, info: im };
   }
 
@@ -846,7 +930,8 @@
     NEGARA: NEGARA, NAMA_NEGARA_ID: NAMA_NEGARA_ID, BANK_DUNIA: BANK_DUNIA, POS: POS, BAN_HARI: BAN_HARI, siapkan: siapkan, setAksesLn: setAksesLn, sinkronNegaraLokasi: sinkronNegaraLokasi,
     negaraKab: negaraKab, negaraAktif: negaraAktif, diLN: diLN, mataAktif: mataAktif, punyaPaspor: punyaPaspor,
     infoMataUang: infoMataUang, kursMata: kursMata, dariRupiah: dariRupiah, formatNominalLokal: formatNominalLokal, formatDariRp: formatDariRp,
-    daftarBankNegara: daftarBankNegara, bankLnAktif: bankLnAktif, pilihBankLn: pilihBankLn, tukarRupiahKeBankLn: tukarRupiahKeBankLn, tukarBankLnKeRupiah: tukarBankLnKeRupiah, pindahBankLnDompet: pindahBankLnDompet,
+    daftarBankNegara: daftarBankNegara, daftarRekeningBankNegara: daftarRekeningBankNegara, bankLnAktif: bankLnAktif, pilihBankLn: pilihBankLn, transferAntarBankLn: transferAntarBankLn,
+    estimasiTukarBankKeLn: estimasiTukarBankKeLn, transferBankIndoKeBankLn: transferBankIndoKeBankLn, tukarRupiahKeBankLn: tukarRupiahKeBankLn, tukarBankLnKeRupiah: tukarBankLnKeRupiah, pindahBankLnDompet: pindahBankLnDompet,
     zonaWaktu: zonaWaktu, labelZonaWaktu: labelZonaWaktu, indeksHargaNegara: indeksHargaNegara,
     daftarPos: daftarPos, posUntukKab: posUntukKab, lintas: lintas, bayarBus: bayarBus, gantiHari: gantiHari, deportasi: deportasi,
     larangOjol: larangOjol, rumahJauh: rumahJauh

@@ -880,25 +880,46 @@
     };
     return S.rumah;
   }
-  function pindahHunianSewa(S, id) {
+  function pindahHunianSewa(S, id, opsi) {
     var h = hunianInfo(id);
-    var lokAkt = (g.KK_OJEK && g.KK_OJEK.lokasiSekarang) ? g.KK_OJEK.lokasiSekarang(S) : null;
-    var kotaTujuan = (lokAkt && lokAkt.kabId) || S.kota || 'pontianak';
+    var kotaTrv = (S.travel && S.travel.aktif && !S.travel.trip && S.travel.di) ? S.travel.di : null;
+    var lokAkt = kotaTrv ? (g.KK_WILAYAH && g.KK_WILAYAH.titikAwal ? g.KK_WILAYAH.titikAwal(kotaTrv) : null)
+      : ((g.KK_OJEK && g.KK_OJEK.lokasiSekarang) ? g.KK_OJEK.lokasiSekarang(S) : null);
+    var kotaTujuan = kotaTrv || (lokAkt && lokAkt.kabId) || S.kota || 'pontianak';
     if (S.rumah && S.rumah.jenis !== 'rumah' && (S.rumah.hunianId || 'kos_ac') === h.id && S.kota === kotaTujuan) return 'Kamu sudah tinggal di ' + h.nama + '.';
     var sewaBaru = hargaSewaHunian(S, h.id, kotaTujuan);
-    if (S.bank.saldo < sewaBaru && ((S.uang && S.uang.dompet) || 0) < sewaBaru) {
-      return 'Butuh uang sewa bulan pertama ' + rp(sewaBaru) + ' untuk pindah ke ' + h.nama + '.';
-    }
-    if (S.bank.saldo >= sewaBaru) {
-      S.bank.saldo -= sewaBaru;
-      S.bank.mutasi.unshift({ n: S.hari, ket: 'Sewa bulan pertama ' + h.nama, jml: -sewaBaru });
+    var negTujuan = (g.KK_LN && g.KK_LN.negaraKab) ? g.KK_LN.negaraKab(kotaTujuan) : 'id';
+    if (negTujuan && negTujuan !== 'id') {
+      if (g.KK_LN && g.KK_LN.sinkronNegaraLokasi) g.KK_LN.sinkronNegaraLokasi(S, kotaTujuan);
+      var byLnS = (g.KK_UANG && g.KK_UANG.bayarPilihan)
+        ? g.KK_UANG.bayarPilihan(S, sewaBaru, 'Sewa bulan pertama ' + h.nama, (opsi && opsi.metode) || S._metodeBayar || 'dompet', { tanpaIndeks: true, neg: negTujuan })
+        : 'Modul pembayaran belum siap.';
+      if (byLnS !== true) return byLnS;
     } else {
-      S.uang.dompet -= sewaBaru;
+      if (S.bank.saldo < sewaBaru && ((S.uang && S.uang.dompet) || 0) < sewaBaru) {
+        return 'Butuh uang sewa bulan pertama ' + rp(sewaBaru) + ' untuk pindah ke ' + h.nama + '.';
+      }
+      if (S.bank.saldo >= sewaBaru) {
+        S.bank.saldo -= sewaBaru;
+        S.bank.mutasi.unshift({ n: S.hari, ket: 'Sewa bulan pertama ' + h.nama, jml: -sewaBaru });
+      } else {
+        S.uang.dompet -= sewaBaru;
+      }
     }
     S.hariIni.pribadi = (S.hariIni.pribadi || 0) + sewaBaru;
     if (S.properti && S.properti.daftarRumah) S.properti.daftarRumah.forEach(function (rm) { rm.dihuni = false; });
-    var brg = (S.rumah && S.rumah.barang) || {}, inf = (S.rumah && S.rumah.infoBarang) || {};
-    var wifiLama = !!(S.rumah && S.rumah.wifi);
+    var bedaKotaSewa = S.kota && S.kota !== kotaTujuan;
+    if (bedaKotaSewa && S.rumah && S.rumah.jenis !== 'rumah' && (S.rumah.sewa || 0) > 0) {
+      var asalWilL = S.rumah.wilayah || {};
+      S.rumahLama = {
+        kabId: S.kota, kecId: asalWilL.kecId || '', kabNama: asalWilL.kabNama || S.kota,
+        jenis: S.rumah.jenis, hunianId: S.rumah.hunianId, katHunian: S.rumah.katHunian,
+        sewa: S.rumah.sewa, kwh: S.rumah.kwh || 10, barang: S.rumah.barang || {},
+        infoBarang: S.rumah.infoBarang || {}, tempo: S.rumah.tempo, jarak: S.rumah.jarak, tunggakan: 0
+      };
+    }
+    var brg = bedaKotaSewa ? {} : ((S.rumah && S.rumah.barang) || {}), inf = bedaKotaSewa ? {} : ((S.rumah && S.rumah.infoBarang) || {});
+    var wifiLama = bedaKotaSewa ? false : !!(S.rumah && S.rumah.wifi);
     if (!h.muatRumah) {
       S.gudangFurniture = S.gudangFurniture || {};
       Object.keys(brg).forEach(function (bid) {
@@ -923,7 +944,9 @@
       wilayah: wilBaru
     };
     if (S.ojek && wilBaru) { S.ojek.lokasi = wilBaru; S.ojek.pos = { x: 0, y: 0 }; }
-    if (S.travel && !S.travel.trip) { S.travel.di = kotaTujuan; delete S.travel._kelilingKota; S.travel.tujuan = null; S.travel.tujuanDetail = null; S.travel.jalurPilihan = null; S.travel.antri = []; }
+    if (S.mobil && S.mobil.bentuk !== 'pikap') S.mobil.kotaLokasi = kotaTujuan;
+    if (S.armadaMobil && S.armadaMobil[S.mobilAktif || 0] && S.armadaMobil[S.mobilAktif || 0].bentuk !== 'pikap') S.armadaMobil[S.mobilAktif || 0].kotaLokasi = kotaTujuan;
+    if (S.travel && !S.travel.trip) { S.travel.aktif = false; S.travel.di = kotaTujuan; delete S.travel._kelilingKota; S.travel.tujuan = null; S.travel.tujuanDetail = null; S.travel.jalurPilihan = null; S.travel.antri = []; }
     if (g.KK_LN && g.KK_LN.sinkronNegaraLokasi) g.KK_LN.sinkronNegaraLokasi(S, kotaTujuan);
     return { ok: true, menit: 90, teks: 'Pindah ke ' + h.nama + ' di ' + ((wilBaru && wilBaru.kabNama) || kotaTujuan) + ' (' + rp(sewaBaru) + '/bln) selesai! Suasana hunian baru siap ditempati.' };
   }
@@ -1052,7 +1075,7 @@
           var refIstSah = istRumah.terakhirHbPemainHari != null ? istRumah.terakhirHbPemainHari : (istRumah.terakhirHbHari != null ? istRumah.terakhirHbHari : (S.hari || 0));
           var lamaIstSah = Math.max(0, (S.hari || 0) - refIstSah);
           var pelIstMau = 0.45 + (lamaIstSah >= 10 ? Math.min(0.25, (lamaIstSah - 8) * 0.02) : 0);
-          var istMau = ((istRumah.hb || 55) >= 85 || (istRumah.bahagia || 80) < 45 || lamaIstSah >= 12) && Math.random() < pelIstMau;
+          var istMau = istriBolehHbLuar(S, istRumah) && ((istRumah.hb || 55) >= 85 || (istRumah.bahagia || 80) < 45 || lamaIstSah >= 100) && Math.random() < pelIstMau;
           if (istMau) {
             kl.hb = 10; istRumah.hb = 51;
             if (g.KK_TEMAN && g.KK_TEMAN.catatSelingkuhPasangan) {
@@ -1935,7 +1958,17 @@
   }
   /* P562: pasangan sah baru boleh HB dgn orang lain setelah 100 hari tanpa HB dengan pemain. Setelah itu peluang 3,5%. */
   function hariTanpaHbPemainKl(S, kl) {
-    var ref = kl.terakhirHbPemainHari != null ? kl.terakhirHbPemainHari : (kl.terakhirHbHari != null ? kl.terakhirHbHari : hariNikahKl(S, kl));
+    var refs = [];
+    if (kl.terakhirHbPemainHari != null) refs.push(kl.terakhirHbPemainHari);
+    if (kl.temanId && S && Array.isArray(S.teman)) {
+      var tmM = S.teman.filter(function (t) { return t && t.id === kl.temanId; })[0];
+      if (tmM && tmM.terakhirHbPemainHari != null) refs.push(tmM.terakhirHbPemainHari);
+    }
+    if (kl.riwayatHb && Array.isArray(kl.riwayatHb.daftar)) {
+      var dPem = kl.riwayatHb.daftar.filter(function (d) { return d && d.id === 'pemain'; })[0];
+      if (dPem && typeof dPem.terakhir === 'number') refs.push(dPem.terakhir);
+    }
+    var ref = refs.length ? Math.max.apply(null, refs) : (kl.terakhirHbHari != null ? kl.terakhirHbHari : hariNikahKl(S, kl));
     return Math.max(0, (S.hari || 0) - ref);
   }
   function istriBolehHbLuar(S, kl) {

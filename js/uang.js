@@ -14,7 +14,10 @@
     if (!S.merchants) { S.merchants = {}; if (S.qris) S.merchants[S.qris] = S.merchant || { tersedia: 0, menunggu: [], tarikBulanIni: 0 }; }
     if (S.qris && !Object.keys(S.merchants).length) S.merchants[S.qris] = { tersedia: 0, menunggu: [], tarikBulanIni: 0 };
     delete S.merchant;
-    if (S.bank) { S.bank.transferBulanIni = S.bank.transferBulanIni || 0; S.bank.tarikHariIni = S.bank.tarikHariIni || 0; S.bank.tabunganGaji = S.bank.tabunganGaji || 0; }
+    if (S.bank) {
+      S.bank.transferBulanIni = S.bank.transferBulanIni || 0; S.bank.tarikHariIni = S.bank.tarikHariIni || 0; S.bank.tabunganGaji = S.bank.tabunganGaji || 0;
+      sinkronRekeningIndo(S);
+    }
     siapkanKk(S);
     return S;
   }
@@ -721,6 +724,72 @@
     }
     return kabar;
   }
+  function sinkronRekeningIndo(S) {
+    if (!S || !S.bank) return {};
+    if (!S.bank.id) S.bank.id = (N.bank[0] && N.bank[0].id) || 'bca';
+    if (!S.bank.rekening || typeof S.bank.rekening !== 'object') S.bank.rekening = {};
+    (N.bank || []).forEach(function (bk) {
+      if (typeof S.bank.rekening[bk.id] !== 'number' || isNaN(S.bank.rekening[bk.id])) S.bank.rekening[bk.id] = 0;
+    });
+    S.bank.rekening[S.bank.id] = Math.max(0, Math.round(S.bank.saldo || 0));
+    return S.bank.rekening;
+  }
+  function daftarBankIndo(S) {
+    var rek = sinkronRekeningIndo(S);
+    return (N.bank || []).map(function (bk) {
+      return { id: bk.id, nama: bk.nama, app: bk.app, admin: bk.admin || 0, batasTransfer: bk.batasTransfer || 0, gratisTransfer: bk.gratisTransfer || 0, saldo: rek[bk.id] || 0, aktif: bk.id === (S && S.bank && S.bank.id) };
+    });
+  }
+  function totalBankIndo(S) {
+    return daftarBankIndo(S).reduce(function (t, x) { return t + (x.saldo || 0); }, 0);
+  }
+  function pilihBankIndo(S, bankId) {
+    if (!S || !S.bank) return 'Rekening belum siap.';
+    var bk = (N.bank || []).filter(function (x) { return x.id === bankId; })[0];
+    if (!bk) return 'Bank Indonesia tidak ditemukan.';
+    sinkronRekeningIndo(S);
+    S.bank.id = bk.id;
+    S.bank.saldo = S.bank.rekening[bk.id] || 0;
+    return { ok: true, bank: bk, saldo: S.bank.saldo };
+  }
+  function transferAntarBankIndo(S, dariId, keId, jml) {
+    if (!S || !S.bank) return 'Rekening belum siap.';
+    if (!dariId || !keId || dariId === keId) return 'Pilih bank asal dan tujuan yang berbeda.';
+    var bkDari = (N.bank || []).filter(function (x) { return x.id === dariId; })[0];
+    var bkKe = (N.bank || []).filter(function (x) { return x.id === keId; })[0];
+    if (!bkDari || !bkKe) return 'Bank asal/tujuan tidak valid.';
+    var rek = sinkronRekeningIndo(S);
+    var salDari = rek[dariId] || 0;
+    var nom = jml === 'semua' ? salDari : Math.max(0, Math.round(+jml || 0));
+    if (nom <= 0) return 'Nominal transfer tidak valid.';
+    var gratisB = bkDari.gratisTransfer && (S.bank.transferBulanIni || 0) < bkDari.gratisTransfer;
+    var fee = (jml === 'semua' || gratisB) ? 0 : (N.biFast || 2500);
+    if (jml === 'semua' && !gratisB && nom > (N.biFast || 2500)) {
+      fee = N.biFast || 2500;
+      nom = nom - fee;
+    }
+    if (salDari < nom + fee) return 'Saldo ' + bkDari.nama + ' tidak cukup (' + rp(salDari) + ').';
+    rek[dariId] = salDari - nom - fee;
+    rek[keId] = (rek[keId] || 0) + nom;
+    if (S.bank.id === dariId) S.bank.saldo = rek[dariId];
+    if (S.bank.id === keId) S.bank.saldo = rek[keId];
+    S.bank.transferBulanIni = (S.bank.transferBulanIni || 0) + 1;
+    catat(S, 'Transfer ' + bkDari.nama + ' → ' + bkKe.nama + (fee ? ' (biaya ' + rp(fee) + ')' : ''), -(nom + fee));
+    return { ok: true, dari: bkDari, ke: bkKe, jml: nom, fee: fee };
+  }
+  function bayarDariBankIndo(S, bankId, rpTotal, ket) {
+    if (!S || !S.bank) return 'Rekening belum siap.';
+    var id = bankId || S.bank.id;
+    var rek = sinkronRekeningIndo(S);
+    var bk = (N.bank || []).filter(function (x) { return x.id === id; })[0] || bankIni(S);
+    var rpTot = Math.max(0, Math.round(+rpTotal || 0));
+    if (rpTot <= 0) return 'Nominal tidak valid.';
+    if ((rek[id] || 0) < rpTot) return 'Saldo ' + bk.nama + ' tidak cukup (' + rp(rek[id] || 0) + ', butuh ' + rp(rpTot) + ').';
+    rek[id] = (rek[id] || 0) - rpTot;
+    if (S.bank.id === id) S.bank.saldo = rek[id];
+    catat(S, (ket || 'Pembayaran') + ' (' + bk.nama + ')', -rpTot);
+    return { ok: true, bank: bk, rp: rpTot };
+  }
   function rp(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
 
   g.KK_UANG = { siapkan: siapkan, migrasi: migrasi, qrisData: qrisData, qrisAktif: qrisAktif, tersedia: tersedia, bayarQris: bayarQris, pasangQris: pasangQris, tutupQris: tutupQris,
@@ -729,6 +798,8 @@
     angsuran: angsuran, syaratKur: syaratKur, ajukanKur: ajukanKur,
     penghasilanKk: penghasilanKk, cicilKk: cicilKk, lunasiCicilanKk: lunasiCicilanKk, cicilanKk: cicilanKk, TENOR_KK: TENOR_KK, hitungLimitKk: hitungLimitKk, syaratKk: syaratKk, ajukanKk: ajukanKk, naikLimitKk: naikLimitKk, sisaLimitKk: sisaLimitKk, pakaiKk: pakaiKk, bayarKk: bayarKk,
     siapkanPaylater: siapkanPaylater, terpakaiPaylater: terpakaiPaylater, sisaLimitPaylater: sisaLimitPaylater, cicilanPaylater: cicilanPaylater, pakaiPaylater: pakaiPaylater, bayarPaylater: bayarPaylater, naikLimitPaylater: naikLimitPaylater,
-    gantiHari: gantiHari, bankIni: bankIni, qrisIni: qrisIni, tandaiKreditBuruk: tandaiKreditBuruk, pemutihanCicilan: pemutihanCicilan,
+    gantiHari: gantiHari, bankIni: bankIni, qrisIni: qrisIni, catat: catat,
+    sinkronRekeningIndo: sinkronRekeningIndo, daftarBankIndo: daftarBankIndo, totalBankIndo: totalBankIndo, pilihBankIndo: pilihBankIndo, transferAntarBankIndo: transferAntarBankIndo, bayarDariBankIndo: bayarDariBankIndo,
+    tandaiKreditBuruk: tandaiKreditBuruk, pemutihanCicilan: pemutihanCicilan,
     hariKerja: hariKerja, BATAS_TUKAR_RECEH: BATAS_TUKAR_RECEH };
 })(window);

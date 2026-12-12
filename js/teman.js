@@ -214,7 +214,11 @@
     catatRiwayatHbNpc(utama, idPemain, nmPemain, hari);
     utama.pernahHb = (utama.pernahHb || 0) + 1;
     utama.terakhirHbHari = hari;
-    if (idPemain === 'pemain') utama.terakhirHbPemainHari = hari;
+    if (idPemain === 'pemain') {
+      utama.terakhirHbPemainHari = hari;
+      if (tm) tm.terakhirHbPemainHari = hari;
+      if (kl) kl.terakhirHbPemainHari = hari;
+    }
     utama.hb = (kl && kl.peran === 'istri') ? 51 : 0;
     utama.hbPenuhSejak = null;
     utama.hbTahanHari = null;
@@ -1523,12 +1527,17 @@
 
   function hitungHariTanpaHbSah(S, p) {
     if (!S || !p) return 0;
-    var ref = p.terakhirHbPemainHari;
-    if (ref == null && p.riwayatHb && Array.isArray(p.riwayatHb.daftar)) {
-      var dPem = p.riwayatHb.daftar.filter(function (d) { return d && d.id === 'pemain'; })[0];
-      if (dPem && typeof dPem.terakhir === 'number') ref = dPem.terakhir;
+    var refs = [];
+    if (p.terakhirHbPemainHari != null) refs.push(p.terakhirHbPemainHari);
+    if (Array.isArray(S.keluarga)) {
+      var klM = S.keluarga.filter(function (k) { return k && (k.temanId === p.id || k.id === p.id); })[0];
+      if (klM && klM.terakhirHbPemainHari != null) refs.push(klM.terakhirHbPemainHari);
     }
-    if (ref == null) ref = (p.menikahHari != null ? p.menikahHari : (p.terakhirHbHari != null ? p.terakhirHbHari : (S.hari || 0)));
+    if (p.riwayatHb && Array.isArray(p.riwayatHb.daftar)) {
+      var dPem = p.riwayatHb.daftar.filter(function (d) { return d && d.id === 'pemain'; })[0];
+      if (dPem && typeof dPem.terakhir === 'number') refs.push(dPem.terakhir);
+    }
+    var ref = refs.length ? Math.max.apply(null, refs) : (p.menikahHari != null ? p.menikahHari : (p.terakhirHbHari != null ? p.terakhirHbHari : (S.hari || 0)));
     return Math.max(0, (S.hari || 0) - ref);
   }
   function daftarOrangBaruPasangan(p) {
@@ -1562,7 +1571,7 @@
       var ldrAktif = !!(p.ldr && p.ldr.aktif);
       var jedaMin = (jmlBaru >= 2 ? 14 : jmlBaru === 1 ? 20 : 30) + (hashStr((p.id || p.nama) + '_' + (S.hari || 0)) % (jmlBaru >= 2 ? 14 : jmlBaru === 1 ? 18 : 24));
       var jamSejak = jamNo - (p.terakhirSelingkuhJam == null ? -999 : p.terakhirSelingkuhJam);
-      var bolehCoba = (lamaTanpaHb >= 30) || (hbBar >= 85 && lamaTanpaHb >= 7);
+      var bolehCoba = (lamaTanpaHb >= 100);
       if (bolehCoba && jamSejak >= jedaMin && h >= 9 && h <= 23) {
         var peluang = 0.035 * Math.max(0, tolak - 2) + (bahagia < 40 ? (40 - bahagia) * 0.0025 : 0);
         if (lamaTanpaHb >= 7) peluang += Math.min(0.14, (lamaTanpaHb - 5) * 0.005);
