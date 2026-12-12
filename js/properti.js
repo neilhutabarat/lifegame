@@ -68,9 +68,21 @@
     var thn = (S && S.hari != null && KAL.tgl) ? KAL.tgl(S.hari).y : 2026;
     return { tahun: thn, faktor: faktorHargaRumahTahun(S) };
   }
+  function faktorPropertiNegara(kotaId) {
+    var neg = (g.KK_LN && g.KK_LN.negaraKab) ? g.KK_LN.negaraKab(kotaId) : 'id';
+    if (!neg || neg === 'id') return 1;
+    if (/^(ch|no|is)$/.test(neg)) return 7.5;
+    if (/^(sg|gb|hk|mo|mc|lu)$/.test(neg)) return 6.5;
+    if (/^(de|fr|nl|be|at|dk|se|fi|ie|jp|kr|ae)$/.test(neg)) return 4.8;
+    if (/^(it|es|pt|qa|kw|bh|om)$/.test(neg)) return 3.8;
+    if (/^(sa|tw|cz|pl|hu|gr|cy|ee|lv|lt|si|hr)$/.test(neg)) return 2.5;
+    if (/^(tr|my|th|cn|ru|ro|bg|rs|sk)$/.test(neg)) return 1.8;
+    return 1.2;
+  }
   function dataKota(S, kotaId) {
     var id = kotaId || S.kota;
     var fp = faktorHargaRumahTahun(S);
+    var fNeg = faktorPropertiNegara(id);
     if (P.kota[id]) {
       var ref = P.kota[id];
       var c0 = ref._d_komersial || ref.komersial || 550e6;
@@ -89,11 +101,11 @@
     var rk = g.KK_RUTE && g.KK_RUTE.kota && g.KK_RUTE.kota[id];
     var sk = KOTA_EXTRA[id] ? KOTA_EXTRA[id].skala : (rk ? (rk.tema === 'metropolis' ? 1.45 : rk.tema === 'kotaBesar' ? 1.15 : 0.95) : 1.0);
     return {
-      subsidi: hargaSubsidiTahun(S, id),
-      komersial: Math.round(450e6 * sk * fp / 5e6) * 5e6,
-      klaster: Math.round(820e6 * sk * fp / 10e6) * 10e6,
-      mewah: Math.round(2400e6 * sk * fp / 25e6) * 25e6,
-      tanahM2: Math.round(1000000 * sk * fp / 50000) * 50000,
+      subsidi: Math.round(hargaSubsidiTahun(S, id) * fNeg / 5e6) * 5e6,
+      komersial: Math.round(450e6 * sk * fNeg * fp / 5e6) * 5e6,
+      klaster: Math.round(820e6 * sk * fNeg * fp / 10e6) * 10e6,
+      mewah: Math.round(2400e6 * sk * fNeg * fp / 25e6) * 25e6,
+      tanahM2: Math.round(1000000 * sk * fNeg * fp / 50000) * 50000,
       jarak: { subsidi: 13, komersial: 6, klaster: 5, mewah: 4 }
     };
   }

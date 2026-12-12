@@ -59,23 +59,12 @@
     clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; }, lama || 2200);
   }
 
-  /* P452: kapsul HUD menempati ruang kosong di tengah atas (antara kartu jam & kartu uang), muat 4 kapsul (2×2) */
+  /* Kapsul HUD selalu berada di bawah bar atas agar tidak menumpuk di layar */
   function aturKapsulHud(paksa) {
-    var ch = $('h-chip'), app = $('app');
+    var ch = $('h-chip');
     if (!ch) return;
-    var kunciK = innerWidth + 'x' + innerHeight + '|' + ch.children.length + '|' + (app && app.className) + '|' + (($('h-jam-kartu') || {}).offsetWidth || 0);
-    if (!paksa && aturKapsulHud._k === kunciK) return;
-    aturKapsulHud._k = kunciK;
-    var jam = $('h-jam-kartu'), uang = $('h-uang');
-    if (!app || !app.classList.contains('mode-landscape') || !jam || !uang || !ch.children.length) { ch.classList.remove('kapsul-atas'); ch.style.left = ch.style.width = ''; return; }
-    var rH = (ch.offsetParent || ch.parentNode).getBoundingClientRect(), rJ = jam.getBoundingClientRect(), rU = uang.getBoundingClientRect();
-    var kananJ = rJ.right;
-    Array.prototype.forEach.call(jam.querySelectorAll('*'), function (n) { if (n.offsetWidth) kananJ = Math.max(kananJ, n.getBoundingClientRect().right); });
-    var kiri = kananJ - rH.left + 10, lebar = rU.left - kananJ - 20;
-    if (lebar < 120) { ch.classList.remove('kapsul-atas'); ch.style.left = ch.style.width = ''; return; }
-    ch.classList.add('kapsul-atas');
-    ch.style.left = Math.round(kiri) + 'px'; ch.style.width = Math.round(lebar) + 'px';
-    ch.style.top = Math.round(rJ.top - rH.top) + 'px'; ch.style.height = Math.round(rJ.height) + 'px';
+    ch.classList.remove('kapsul-atas');
+    ch.style.left = ch.style.width = ch.style.top = ch.style.height = '';
   }
   window.addEventListener('resize', function () { setTimeout(function () { aturKapsulHud(true); }, 60); });
   /* P494: kapsul selalu mengikuti lebar kartu jam & uang (tidak menimpa teks lokasi saat kartu melebar) */
@@ -757,7 +746,10 @@
     if (!paksa && kunciHUD === hudTerakhir) return; hudTerakhir = kunciHUD;
     var lblTz = (window.KK_LN && window.KK_LN.labelZonaWaktu) ? ' ' + window.KK_LN.labelZonaWaktu(S) : '';
     setTeks($('h-jam'), String(jam(S.menit) + lblTz));
-    if ($('h-kec')) setTeks($('h-kec'), kunLnHud ? ('✈️ ' + (kunLnHud.bendera || '🌍') + ' ' + kunLnHud.kota + ', ' + kunLnHud.negaraNama) : String('📍 ' + ((lokHud && lokHud.kecNama) ? (lokHud.desa && lokHud.desa !== lokHud.kecNama ? lokHud.desa + ', ' + lokHud.kecNama : lokHud.kecNama) : kotaIni().nama)));
+    var kabHud = kunLnHud ? null : ((lokHud && lokHud.kabId) || kotaAktifSekarang() || S.kota);
+    var negHud = kunLnHud ? (kunLnHud.negaraId || 'id') : ((window.KK_LN && window.KK_LN.negaraKab && kabHud) ? window.KK_LN.negaraKab(kabHud) : (infoUangHud.neg || 'id'));
+    var negLabelHud = labelNegaraPeta(negHud);
+    if ($('h-kec')) setTeks($('h-kec'), kunLnHud ? ('✈️ ' + (kunLnHud.bendera || '🌍') + ' ' + kunLnHud.kota + ', ' + kunLnHud.negaraNama) : String('📍 ' + ((lokHud && lokHud.kecNama) ? (lokHud.desa && lokHud.desa !== lokHud.kecNama ? lokHud.desa + ', ' + lokHud.kecNama : lokHud.kecNama) : kotaIni().nama) + ' · ' + negLabelHud));
     var snHud = (EKO && EKO.infoSinyal) ? EKO.infoSinyal(S) : { teks: '5G', hilang: false };
     if ($('h-pop')) setTeks($('h-pop'), String('👥 ' + popHud + ' · ' + (snHud.hilang ? '📵' : '📶') + snHud.teks + ' · ' + shHud.ikon + shHud.c + '°C' + (shHud.musim ? ' · ' + shHud.musim : '')));  /* P560: musim (hujan/kemarau atau 4 musim) */
     if ($('h-jarak')) {
@@ -4473,8 +4465,8 @@
           var fas = [h.ac ? '❄️ AC' : '🌬️ Non-AC', h.kasur === 'springbed' ? '🛏️ Springbed' : '🛌 Kasur Lantai', h.muatRumah ? '🛋️ Muat Perabot Rumah' : '', h.bonusTidur > 0 ? '⚡ Tidur +' + h.bonusTidur : ''].filter(Boolean).join(' · ');
           return '<div class="kartu-item"><div style="display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:center">' + svgPreviewHunian(h.id) +
             '<div><div class="ki-top"><span class="ki-tag">' + h.jarak + ' km</span>' + (sedang ? '<span class="ki-tag milik">Ditempati</span>' : '') + '</div>' +
-            '<b>' + esc(h.nama) + '</b><div class="ki-harga">' + rupiah(hrgH) + '/bln</div><small>' + esc(fas) + '</small><small>' + esc(h.suasana) + '</small></div></div>' +
-            (sedang ? '' : '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="pindahHunianSewa:' + h.id + '">🚚 Pindah ke Sini (DP 1 bln ' + rupiahPendek(hrgH) + ')</button></div>') + '</div>';
+            '<b>' + esc(h.nama) + '</b><div class="ki-harga">' + formatUangAktif(hrgH) + '/bln</div><small>' + esc(fas) + '</small><small>' + esc(h.suasana) + '</small></div></div>' +
+            (sedang ? '' : '<div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="pindahHunianSewa:' + h.id + '">🚚 Pindah ke Sini (DP 1 bln ' + formatUangAktif(hrgH) + ')</button></div>') + '</div>';
         }).join('') + '</div>';
       return html;
     }
@@ -4533,20 +4525,22 @@
     if (kotaAktSkrg && !semuaKota.some(function (kt) { return kt.id === kotaAktSkrg; })) {
       semuaKota.unshift({ id: kotaAktSkrg, nama: (RUTE && RUTE.nama) ? RUTE.nama(kotaAktSkrg) : kotaAktSkrg });
     }
-    html += '<div class="isbat" style="margin:6px 0">📅 <b>Harga Pasar Properti Tahun ' + infoThnP.tahun + '</b> — menyesuaikan harga dunia nyata Indonesia per tahun berjalan (FLPP resmi pemerintah &amp; apresiasi pasar).</div>' +
+    var negPropPilih = (window.KK_LN && window.KK_LN.negaraKab) ? window.KK_LN.negaraKab(kotaPilih) : 'id';
+    var isPropAsing = negPropPilih !== 'id';
+    html += '<div class="isbat" style="margin:6px 0">📅 <b>Harga Pasar Properti Tahun ' + infoThnP.tahun + (isPropAsing ? ' (' + esc(labelNegaraPeta(negPropPilih)) + ')' : '') + '</b> — menyesuaikan harga dunia nyata di negara &amp; tahun berjalan.</div>' +
       '<div class="form-grid-2"><label class="form-lbl">Pilih Kota (' + semuaKota.length + ')<select id="in-prop-kota" class="input-teks">' +
       semuaKota.map(function (kt) { return '<option value="' + kt.id + '"' + (kt.id === kotaPilih ? ' selected' : '') + '>' + esc(kt.nama) + '</option>'; }).join('') + '</select></label>' +
       '<label class="form-lbl">Kawasan / Desa (opsional)<input id="in-wil-nama" class="input-teks" type="text" maxlength="32" placeholder="Mis. Kec. Baru" value="' + esc(app.wilNama || '') + '"></label></div>' +
       segTab('wilProp', [['kota', 'Pusat Kota'], ['kecamatan', 'Kecamatan −20%'], ['desa', 'Desa −40%']], wilP) +
-      segTab('tipeRumah', [['subsidi', 'Subsidi 36'], ['komersial', 'Tipe 45'], ['klaster', 'Klaster 70'], ['mewah', 'Mewah 200']], tipe) +
+      segTab('tipeRumah', isPropAsing ? [['subsidi', 'Apartemen Studio'], ['komersial', 'Kondominium 2KT'], ['klaster', 'Kondominium Mewah'], ['mewah', 'Rumah / Villa']] : [['subsidi', 'Subsidi 36'], ['komersial', 'Tipe 45'], ['klaster', 'Klaster 70'], ['mewah', 'Mewah 200']], tipe) +
       (tipe === 'subsidi' ? '' : segTab('rumahTunai', [['0', 'KPR'], ['1', 'Tunai']], tunai ? '1' : '0')) +
       (tunai ? '' : (tipe === 'subsidi' ? '' : segTab('dpRumah', P.komersial.dp.map(function (d) { return [d, 'DP ' + Math.round(d * 100) + '%']; }), dp)) +
         segTab('tenorRumah', P[tipe === 'subsidi' ? 'subsidi' : 'komersial'].tenor.map(function (t) { return [t, t + ' thn']; }), tenor)) +
-      '<div class="stat-grid-2"><div class="stat-box"><small>' + esc(T.nama) + ' (' + T.luas + ')</small><b>' + rupiah(x.harga) + '</b></div>' +
-      '<div class="stat-box"><small>' + (tunai ? 'Total + BPHTB/AJB' : 'Bayar di Awal (DP+Akad)') + '</small><b>' + rupiah(x.bayarAwal) + '</b></div>' +
-      (!tunai ? '<div class="stat-box" style="grid-column:1/-1"><small>Estimasi Angsuran KPR</small><b>' + rupiah(x.angsuran) + ' / bulan</b></div>' : '') + '</div>' +
+      '<div class="stat-grid-2"><div class="stat-box"><small>' + esc(T.nama) + ' (' + T.luas + ')</small><b>' + formatUangAktif(x.harga) + '</b></div>' +
+      '<div class="stat-box"><small>' + (tunai ? 'Total + Pajak/AJB' : 'Bayar di Awal (DP+Akad)') + '</small><b>' + formatUangAktif(x.bayarAwal) + '</b></div>' +
+      (!tunai ? '<div class="stat-box" style="grid-column:1/-1"><small>Estimasi Angsuran KPR</small><b>' + formatUangAktif(x.angsuran) + ' / bulan</b></div>' : '') + '</div>' +
       '<ul class="daftar syarat">' + PROPERTI.syarat(S, tipe, x).map(function (y) { return '<li class="' + (y.ok ? 'ok' : 'belum') + '"><span>' + (y.ok ? '✓ ' : '✗ ') + esc(y.teks) + '</span></li>'; }).join('') + '</ul>' +
-      '<div style="margin-top:10px"><button type="button" class="aksi" data-aksi="beliRumah:1">' + (tunai ? 'Beli Tunai ' + rupiahPendek(x.bayarAwal) : 'Ajukan KPR · DP ' + rupiahPendek(x.bayarAwal)) + '</button></div>';
+      '<div style="margin-top:10px"><button type="button" class="aksi" data-aksi="beliRumah:1">' + (tunai ? 'Beli Tunai ' + formatUangAktif(x.bayarAwal) : 'Ajukan KPR · DP ' + formatUangAktif(x.bayarAwal)) + '</button></div>';
     return html;
   }
   function layarKredit() {
@@ -6993,7 +6987,13 @@
 
     if (kTab === 'anggota') {
       if (!kel.length) return html + '<p class="catatan">Belum ada anggota keluarga. Tambahkan di tab <b>➕ Tambah & WA</b>.</p>';
-      html += '<small style="display:block;margin-bottom:4px"><b>Sumber bayar sekolah, kuliah & kebutuhan:</b></small>' +
+      var kelTertinggal = kel.filter(function (kl) {
+        if (!kl || kl.phLuar) return false;
+        var kKl = DIRI.kotaKeluarga ? DIRI.kotaKeluarga(S, kl) : (kl.kabId || S.kota);
+        return kKl !== S.kota;
+      });
+      html += (kelTertinggal.length ? '<div class="kartu-pesanan" style="margin-bottom:8px;padding:9px 12px;border-radius:12px;background:rgba(14,116,144,.12);border:1px solid rgba(14,116,144,.3)"><b>✈️ ' + kelTertinggal.length + ' Anggota Keluarga di Kota/Negara Sebelumnya</b><small>Pindahkan mereka menyusul ke hunianmu saat ini (Pesawat / Kapal / Travel sesuai harga tiket tahun ' + thn + ').</small><div class="chip-baris" style="margin-top:6px"><button type="button" class="chip-tombol pilih" data-aksi="susulKeluarga:semua">👨‍👩‍👧‍👦 Pindahkan Semua ke Sini</button></div></div>' : '') +
+        '<small style="display:block;margin-bottom:4px"><b>Sumber bayar sekolah, kuliah & kebutuhan:</b></small>' +
         chipTab('sumberBayar', [['suami', 'Sendiri'], ['istri', 'Pasangan'], ['patungan', 'Patungan 50/50']], sumberB) +
         '<ul class="daftar pesanan">' + kel.map(function (kl) {
           var usia = KAL.usia(S.hari, kl.tglLahir), isPas = DIRI.adalahPasangan(kl), isIpar = DIRI.adalahIpar && DIRI.adalahIpar(kl), isSerumah = DIRI.adalahSerumah && DIRI.adalahSerumah(kl), peranLabel = DIRI.labelPeran(S, kl);
@@ -7019,6 +7019,11 @@
             : (isIpar ? ('Ipar · ' + (kl.aktivitas === 'kerja' ? 'Bekerja' : 'Di rumah')) : (kSekolahNama ? 'Sekolah: ' + kSekolahNama : (kKuliahNama ? 'Kuliah: ' + kKuliahNama : usia + ' thn')));
           var isiLipat = '<div style="display:flex;gap:5px;align-items:center;margin-bottom:5px"><input id="in-nama-' + esc(kl.id) + '" class="input-teks" type="text" maxlength="24" style="margin:0;flex:1;padding:6px 8px" value="' + esc(kl.nama) + '"><button type="button" class="chip-tombol pilih" data-aksi="simpanNamaKel:' + kl.id + '">Nama</button></div>' +
             '<div style="display:flex;gap:5px;align-items:center;margin-bottom:6px"><input id="in-ttl-' + esc(kl.id) + '" class="input-teks" type="date" style="margin:0;flex:1;padding:6px 8px" value="' + esc(kl.tglLahir) + '"><button type="button" class="chip-tombol pilih" data-aksi="simpanTtlKel:' + kl.id + '">TTL</button></div>';
+          var kKlSaatIni = DIRI.kotaKeluarga ? DIRI.kotaKeluarga(S, kl) : (kl.kabId || S.kota);
+          if (!kl.phLuar && kKlSaatIni !== S.kota) {
+            var nmKlAsal = (RUTE && RUTE.nama) ? RUTE.nama(kKlSaatIni) : kKlSaatIni;
+            isiLipat += '<div class="chip-baris" style="margin-bottom:6px"><span class="ki-tag">📍 Di ' + esc(nmKlAsal) + '</span><button type="button" class="chip-tombol pilih" data-aksi="susulKeluarga:' + esc(kl.id) + '">✈️ Pindahkan ke Sini</button></div>';
+          }
           if (isPas || isIpar || isSerumah || (kl.peran === 'adik' && kl.gender === 'cewek' && usia >= 18)) {
             var rwKl = kl.riwayatHb || { total: kl.pernahHb || 0, daftar: [] };
             var dafKl = rwKl.daftar || [];
@@ -8330,6 +8335,12 @@
     else if (nama === 'pilihMotor') { hasilAksi(MOTOR.pilihAktif(S, +nilai), 'Motor utama diganti ke ' + (S.motor ? S.motor.nama : '') + '.'); }
     else if (nama === 'pilihMobil') { hasilAksi(MOBIL.pilihAktif(S, +nilai), 'Mobil utama diganti ke ' + (S.mobil ? S.mobil.nama : '') + '.'); }
     else if (nama === 'mulaiTravel') return mulaiTravel();
+    else if (nama === 'toggleTravelIstri') { var tTrvI = TRAVEL.siapkan(S); tTrvI.bawaIstri = !tTrvI.bawaIstri; return bukaHP('travel'); }
+    else if (nama === 'susulKeluarga') { return bukaSusulKeluarga(nilai); }
+    else if (nama === 'susulKeluargaKirim') {
+      var pSk = String(nilai || '').split('|');
+      return jalankanSusulKeluarga(pSk[0], pSk[1]);
+    }
     else if (nama === 'daftarCar') {
       var rDc = OJEK.daftarCar(S, nilai || 'gojek');
       if (rDc === true && S.bisnisMobil) S.bisnisMobil.carAktif = true;
@@ -9973,6 +9984,77 @@
   var AMAN_SAAT_JALAN = { menuKarakter: 1, makan: 1, merokok: 1, lainnya: 1, bensinHud: 1, bukaKeuanganCepat: 1, bukaP3k: 1, pakaiP3k: 1, tutup: 1, topupEtoll: 1, riwayatHb: 1, profilNpc: 1, app: 1 };
   var AMAN_SAAT_BONGKAR = { menuKarakter: 1, makan: 1, merokok: 1, lainnya: 1, bensinHud: 1, bukaKeuanganCepat: 1, bukaP3k: 1, pakaiP3k: 1, tutup: 1, topupEtoll: 1, riwayatHb: 1, profilNpc: 1, mandi: 1, buangAir: 1, app: 1, lemari: 1, pakaiBaju: 1, cobaBaju: 1, lemariTab: 1 };
   function sedangAnimasi() { return !!(S && (S.transit || S.hbRun || S.kerjaRun || S.aktAnim || faseKerja())); }
+  function faktorHargaTiketTahun(S) {
+    var thn = (S && S.hari != null && KAL && KAL.tgl) ? KAL.tgl(S.hari).y : 2026;
+    if (thn <= 2020) return 0.78;
+    if (thn === 2021) return 0.85;
+    if (thn === 2022) return 0.94;
+    if (thn === 2023) return 0.97;
+    if (thn <= 2026) return 1.0;
+    return Math.pow(1.045, Math.min(25, thn - 2026));
+  }
+  function daftarSusulKeluarga(targetId) {
+    return (S.keluarga || []).filter(function (kl) {
+      if (!kl || kl.phLuar) return false;
+      if (targetId && targetId !== 'semua' && kl.id !== targetId) return false;
+      var kKl = (DIRI && DIRI.kotaKeluarga) ? DIRI.kotaKeluarga(S, kl) : (kl.kabId || S.kota);
+      return kKl !== S.kota;
+    });
+  }
+  function bukaSusulKeluarga(targetId) {
+    var list = daftarSusulKeluarga(targetId);
+    if (!list.length) return toast('Semua anggota keluarga sudah tinggal bersamamu di sini.', 2200);
+    var asal0 = (DIRI && DIRI.kotaKeluarga) ? DIRI.kotaKeluarga(S, list[0]) : (list[0].kabId || S.kota);
+    var tAsal = window.KK_WILAYAH && window.KK_WILAYAH.titikAwal ? window.KK_WILAYAH.titikAwal(asal0) : null;
+    var tDest = window.KK_WILAYAH && window.KK_WILAYAH.titikAwal ? window.KK_WILAYAH.titikAwal(S.kota) : null;
+    var jl = (RUTE && RUTE.jalur) ? RUTE.jalur(asal0, S.kota) : null;
+    var km = jl ? jl.km : ((tAsal && tDest && window.KK_WILAYAH && window.KK_WILAYAH.jarakKm) ? Math.max(50, Math.round(window.KK_WILAYAH.jarakKm(tAsal, tDest))) : 800);
+    var fThn = faktorHargaTiketTahun(S), nOrg = list.length;
+    var thn = KAL.tgl(S.hari).y;
+    var nmAsal = (RUTE && RUTE.nama) ? RUTE.nama(asal0) : asal0;
+    var nmDest = (RUTE && RUTE.nama) ? RUTE.nama(S.kota) : S.kota;
+    var hargaPesawat = Math.round(Math.max(550000, km * 1650) * fThn / 10000) * 10000 * nOrg;
+    var hargaKapal = Math.round(Math.max(180000, km * 520) * fThn / 10000) * 10000 * nOrg;
+    var hargaTravel = Math.round(Math.max(120000, km * 850) * fThn / 10000) * 10000 * nOrg;
+    var bisaKapal = km <= 4500;
+    var bisaTravel = !!(jl && km <= 3500);
+    var h = '<div class="kartu" style="margin-bottom:10px">' +
+      '<div style="font-weight:800;font-size:13.5px;margin-bottom:4px">👨‍👩‍👧‍👦 ' + (nOrg === 1 ? esc(list[0].nama) : nOrg + ' Anggota Keluarga') + '</div>' +
+      '<div class="sub">Dari <b>' + esc(nmAsal) + '</b> → <b>' + esc(nmDest) + '</b> (' + km.toLocaleString('id-ID') + ' km · Tahun ' + thn + ')</div></div>' +
+      '<div style="display:grid;gap:8px">' +
+      '<button type="button" class="kartu-item" style="text-align:left;cursor:pointer" data-aksi="susulKeluargaKirim:' + esc(targetId) + '|pesawat"><div><b>✈️ Pesawat Terbang (' + nOrg + ' tiket)</b><small>Penerbangan komersial langsung/transit · Harga dunia nyata ' + thn + '</small><div class="ki-harga">' + formatUangAktif(hargaPesawat) + ' (' + rupiahPendek(hargaPesawat) + ')</div></div></button>' +
+      (bisaKapal ? '<button type="button" class="kartu-item" style="text-align:left;cursor:pointer" data-aksi="susulKeluargaKirim:' + esc(targetId) + '|kapal"><div><b>🚢 Kapal Laut / Feri (' + nOrg + ' tiket)</b><small>Pelayaran penumpang antarpulau/negara · Harga ' + thn + '</small><div class="ki-harga">' + formatUangAktif(hargaKapal) + ' (' + rupiahPendek(hargaKapal) + ')</div></div></button>' : '') +
+      (bisaTravel ? '<button type="button" class="kartu-item" style="text-align:left;cursor:pointer" data-aksi="susulKeluargaKirim:' + esc(targetId) + '|travel"><div><b>🚐 Travel Antar Kota/Negara (' + nOrg + ' kursi)</b><small>Jalur darat &amp; penyeberangan · Harga ' + thn + '</small><div class="ki-harga">' + formatUangAktif(hargaTravel) + ' (' + rupiahPendek(hargaTravel) + ')</div></div></button>' : '') +
+      '</div>';
+    bukaLembar('susul_keluarga', kepala('✈️ Pindahkan Keluarga ke Sini', nmDest) + h);
+  }
+  function jalankanSusulKeluarga(targetId, moda) {
+    var list = daftarSusulKeluarga(targetId);
+    if (!list.length) return toast('Tidak ada anggota keluarga yang perlu dipindahkan.', 2000);
+    var asal0 = (DIRI && DIRI.kotaKeluarga) ? DIRI.kotaKeluarga(S, list[0]) : (list[0].kabId || S.kota);
+    var tAsal = window.KK_WILAYAH && window.KK_WILAYAH.titikAwal ? window.KK_WILAYAH.titikAwal(asal0) : null;
+    var tDest = window.KK_WILAYAH && window.KK_WILAYAH.titikAwal ? window.KK_WILAYAH.titikAwal(S.kota) : null;
+    var jl = (RUTE && RUTE.jalur) ? RUTE.jalur(asal0, S.kota) : null;
+    var km = jl ? jl.km : ((tAsal && tDest && window.KK_WILAYAH && window.KK_WILAYAH.jarakKm) ? Math.max(50, Math.round(window.KK_WILAYAH.jarakKm(tAsal, tDest))) : 800);
+    var fThn = faktorHargaTiketTahun(S), nOrg = list.length;
+    var biaya = moda === 'pesawat' ? Math.round(Math.max(550000, km * 1650) * fThn / 10000) * 10000 * nOrg
+      : moda === 'kapal' ? Math.round(Math.max(180000, km * 520) * fThn / 10000) * 10000 * nOrg
+      : Math.round(Math.max(120000, km * 850) * fThn / 10000) * 10000 * nOrg;
+    var labelModa = moda === 'pesawat' ? 'Pesawat' : moda === 'kapal' ? 'Kapal Laut' : 'Travel';
+    var by = UANG.bayarPilihan(S, biaya, 'Tiket ' + labelModa + ' pindahkan keluarga (' + nOrg + ' org)', S._metodeBayar || 'bank', { rp: true });
+    if (by !== true) return toast(by, 2600);
+    list.forEach(function (kl) {
+      kl.kabId = S.kota;
+      kl.ikutKapal = false;
+      if (kl.ldr && !kl.phLuar) kl.ldr = null;
+    });
+    tutupLembar();
+    app.kelTab = 'anggota';
+    app.pesan = '✅ ' + (nOrg === 1 ? list[0].nama : nOrg + ' anggota keluarga') + ' resmi pindah menyusulmu lewat ' + labelModa + ' (' + formatUangAktif(biaya) + ').';
+    app.salah = false;
+    simpan(); perbaruiHUD(true);
+    bukaHP('keluarga');
+  }
   function bukaPilihKeluargaPindah() {
     var dr = app._pindahDraft;
     if (!dr) return;
@@ -9984,9 +10066,10 @@
       var kKl = (DIRI && DIRI.kotaKeluarga) ? DIRI.kotaKeluarga(S, kl) : (kl.kabId || asalKab);
       return kKl === asalKab;
     });
-    var biayaPerOrg = dr.pilKend === 'pesawat' ? Math.round(Math.max(450000, dr.kmPindah * 1550))
-      : dr.pilKend === 'kapal' ? Math.round(Math.max(150000, dr.kmPindah * 480))
-      : dr.bedaPulauP ? Math.round(Math.max(50000, Math.min(450000, dr.kmPindah * 220))) : 0;
+    var fThnTiket = faktorHargaTiketTahun(S);
+    var biayaPerOrg = dr.pilKend === 'pesawat' ? Math.round(Math.max(550000, dr.kmPindah * 1650) * fThnTiket / 10000) * 10000
+      : dr.pilKend === 'kapal' ? Math.round(Math.max(180000, dr.kmPindah * 520) * fThnTiket / 10000) * 10000
+      : dr.bedaPulauP ? Math.round(Math.max(60000, Math.min(550000, dr.kmPindah * 240)) * fThnTiket / 10000) * 10000 : 0;
     var jmlIkut = (dr.bawaIds || []).length;
     var hK = '<div class="kartu" style="margin-bottom:10px">'
       + '<div style="font-weight:800;font-size:13.5px;margin-bottom:4px">' + labelModa + ' → ' + esc(tBaru.kecNama) + ', ' + esc(tBaru.kabNama) + '</div>'
@@ -12868,12 +12951,19 @@
     }
     /* tab === 'sendiri' (super ringkas & fokus langsung jalan!) */
     var klsTrv = (m && RUTE.labelKelasLayanan) ? RUTE.labelKelasLayanan(m) : '';
+    var pasTrvAda = (DIRI && DIRI.daftarPasangan) ? DIRI.daftarPasangan(S).filter(function (p) {
+      if (!p || p.phLuar) return false;
+      var kP = DIRI.kotaKeluarga ? DIRI.kotaKeluarga(S, p) : (p.kabId || S.kota);
+      return kP === asal;
+    })[0] : null;
+    if (!pasTrvAda && T.bawaIstri) T.bawaIstri = false;
     return html + '<div class="kartu-hero" style="background:linear-gradient(135deg,#3e2c82,#6a4fd8)"><small>Armada Aktif · ' + (m ? esc(klsTrv) : 'Belum ada mobil') + '</small><b>' + (m ? esc(m.nama) : 'Beli mobil penumpang dulu') + '</b></div>' +
       '<div class="stat-grid-2">' +
       '<div class="stat-box"><small>Kursi · Rating</small><b>' + (m ? TRAVEL.kursi(S) + ' pnp' : '—') + ' · ★' + T.rating.toLocaleString('id-ID') + '</b></div>' +
       '<div class="stat-box"><small>Saldo Kas Travel</small><b>' + rupiahPendek(T.kas || 0) + '</b></div>' +
       '<div class="stat-box"><small>Hari Ini</small><b>' + T.hariIni.trip + ' trip · ' + rupiahPendek(T.hariIni.bersih) + '</b></div>' +
       '<div class="stat-box"><small>Total Travel</small><b>' + T.total.trip + ' trip · ' + rupiahPendek(T.total.bersih) + '</b></div></div>' +
+      (pasTrvAda ? '<div class="kartu-item" style="margin:6px 0"><div><b>💑 Bawa ' + esc(pasTrvAda.nama) + ' di Perjalanan Travel</b><small>' + (T.bawaIstri ? 'Pasangan ikut duduk di kabin depan & dapat +4% kebahagiaan tiap tiba.' : 'Aktifkan untuk mengajak pasangan ikut jalan di mode Travel.') + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol' + (T.bawaIstri ? ' pilih' : '') + '" data-aksi="toggleTravelIstri:1">' + (T.bawaIstri ? 'Ikut ✓' : 'Ajak') + '</button></div></div>' : '') +
       (T.aktif ? '<p class="catatan">Travel sedang berjalan. Tutup HP untuk melanjutkan.</p>' : e ? '<p class="racik-pesan salah">' + esc(e) + '</p>' :
         '<div style="margin:10px 0"><button type="button" class="aksi" data-aksi="mulaiTravel:1">🚐 Mulai Travel dari ' + esc(kota) + '</button></div>') +
       '<div class="cat-strip"><button type="button" data-app="kastravel">💼 Kas Travel</button><button type="button" data-app="qriskaryawan">📲 QRIS Supir</button></div>';

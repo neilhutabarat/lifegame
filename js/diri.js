@@ -855,9 +855,9 @@
     var daf = (N && N.hunianSewa) || [];
     return daf.filter(function (h) { return h.id === id; })[0] || daf.filter(function (h) { return h.id === 'kos_ac'; })[0] || daf[0] || { id: 'kos_ac', kat: 'kos', nama: 'Kos AC Kamar Mandi Dalam', faktorSewa: 1, jarak: 3, acBawaan: true, springbedBawaan: false, muatRumah: false, bonusTidur: 1, kwhAwal: 12 };
   }
-  function hargaSewaHunian(S, id, kotaId) {
+  function hargaSewaHunian(S, id, idKota) {
     var h = hunianInfo(id);
-    var k = kotaId ? ((N.kota || []).filter(function (x) { return x.id === kotaId; })[0] || kota(S)) : kota(S);
+    var k = idKota ? kotaId(S, idKota) : kota(S);
     var dasar = (k && k.kos) || 650000;
     return Math.max(300000, Math.round(dasar * (h.faktorSewa || 1) / 25000) * 25000);
   }

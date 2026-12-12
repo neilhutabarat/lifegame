@@ -863,11 +863,21 @@
     if (m.isi * m.tangki < 2) return m.bbm === 'listrik' ? 'Baterai mobil listrik hampir habis! Cas dulu di SPKLU sebelum berangkat.' : 'Bensin hampir habis! Isi BBM dulu di SPBU sebelum berangkat.';
     var pnp = T.antri.length;
     S.hiburan = null;
+    var pasTrv = null;
+    if (T.bawaIstri && g.KK_DIRI && g.KK_DIRI.daftarPasangan) {
+      var listPasT = g.KK_DIRI.daftarPasangan(S).filter(function (p) {
+        if (!p || p.phLuar) return false;
+        var kP = g.KK_DIRI.kotaKeluarga ? g.KK_DIRI.kotaKeluarga(S, p) : (p.kabId || S.kota);
+        return kP === T.di;
+      });
+      if (listPasT.length) pasTrv = { id: listPasT[0].id, nama: listPasT[0].nama, gender: listPasT[0].gender, tampilan: listPasT[0].tampilan };
+    }
     T.trip = { lokAwal: (S.ojek && S.ojek.lokasi && S.ojek.lokasi.lat != null) ? { lat: S.ojek.lokasi.lat, lon: S.ojek.lokasi.lon, nama: S.ojek.lokasi.kecNama || '' } : null, dari: T.di, dariNama: (rc.jalur && rc.jalur.extraKmAwal && S.ojek && S.ojek.lokasi && S.ojek.lokasi.kecNama) ? ('Kec. ' + S.ojek.lokasi.kecNama) : '', ke: T.tujuan, tujuanDetail: T.tujuanDetail || null, tujuanNama: rc.nama, simpul: rc.jalur.simpul, ruas: rc.jalur.ruas, km: rc.km, idx: 0, kmRuas: 0, kmSelesai: 0, mulai: waktu(S), menitGerak: 0, menitHenti: 0, sisaKapal: 0,
+      penumpangPasangan: pasTrv,
       gigiMenit: [0, 0, 0, 0, 0, 0, 0], tarifKursi: rc.tarif, tol: 0, kapal: 0, penalti: 0, penaltiTipe: { cepat: 0, santai: 0, biasa: 0 }, kejadian: [], bensin0: m.isi * Math.max(1, m.tangki || 40), bensinTerpakai: 0, peringatan: false, tolAsal: rc.tol };
     T.status = 'jalan';
     var kabar = kabarAuto.concat(masukRuas(S));
-    return { ok: true, kabar: kabar, teks: pnp ? 'Berangkat ke ' + rc.nama + ' bersama ' + pnp + ' penumpang.' : 'Berangkat ke ' + rc.nama + ' tanpa penumpang.' };
+    return { ok: true, kabar: kabar, teks: 'Berangkat ke ' + rc.nama + (pasTrv ? ' bersama ' + pasTrv.nama : '') + (pnp ? ' & ' + pnp + ' penumpang.' : '.') };
   }
   function sinkronBatasNegara(S, simpulId, kabar) {
     var LN = g.KK_LN; if (!LN || !simpulId) return;
@@ -1152,6 +1162,13 @@
     }
     if (S.mobil) S.mobil.kotaLokasi = tujuan;
     if (S.armadaMobil && S.armadaMobil[S.mobilAktif || 0]) S.armadaMobil[S.mobilAktif || 0].kotaLokasi = tujuan;
+    if (tr.penumpangPasangan && S.keluarga) {
+      var pasIkT = S.keluarga.filter(function (k) { return k && k.id === tr.penumpangPasangan.id; })[0];
+      if (pasIkT) {
+        pasIkT.kabId = tujuan;
+        pasIkT.perasaan = Math.min(100, (pasIkT.perasaan || 75) + 4);
+      }
+    }
     kabar.push('Tiba di ' + (tr.tujuanNama || R.nama(tujuan)) + (pnp ? '. Pendapatan ' + (imAsal && imAsal.asing ? g.KK_LN.formatDariRp(S, total + tip, { neg: imAsal.neg }) + ' (masuk Dompet ' + imAsal.mata + ')' : (rp(total + tip) + ' (Tunai ' + rp(bayarTunai || 0) + ', QRIS ' + rp(bayarQris || 0) + ' cair besok)')) + '.' : '.'));
     T.di = tujuan; T._kelilingKota = (tujuan !== S.kota); T.status = 'tunggu'; T.trip = null; T.antri = []; T.tujuan = null; T.tujuanDetail = null; T.jalurPilihan = null; T.jemput = 0; T.berikut = 0;
     return kabar;
