@@ -84,17 +84,22 @@
       var acakSalju = Math.abs(Math.sin((S.hari || 0) * 91.7 + neg.charCodeAt(0) * 3.1)) % 1;
       salju = acakSalju < peluangSalju;
     }
-    var ikon = malam ? (salju ? '🌨️' : '🌙') : (salju ? '🌨️' : tropis ? '☀️' : (c <= 3 ? '❄️' : musimEmpatLabel(t.m).ikon));
-    var ket = salju ? 'Salju' : musim;
-    return { c: c, ikon: ikon, ket: ket, musim: musim, salju: salju, kulminasi: false, cuaca: null, luar: true };
+    var badaiSalju = !!(salju && c <= -2 && ((Math.abs(Math.sin((S.hari || 0) * 47.3 + neg.charCodeAt(0))) % 1) < 0.45));
+    var badaiEs = !!(!tropis && c <= -6 && ((Math.abs(Math.sin((S.hari || 0) * 63.1 + neg.charCodeAt(0) * 1.7)) % 1) < 0.35));
+    var ikon = malam ? (badaiEs ? '🧊' : salju ? '🌨️' : '🌙') : (badaiEs ? '🧊' : badaiSalju ? '❄️' : salju ? '🌨️' : tropis ? '☀️' : (c <= 3 ? '❄️' : musimEmpatLabel(t.m).ikon));
+    var ket = badaiEs ? 'Badai Es' : badaiSalju ? 'Badai Salju' : salju ? 'Salju' : musim;
+    return { c: c, ikon: ikon, ket: ket, musim: musim, salju: salju, badaiSalju: badaiSalju, badaiEs: badaiEs, kulminasi: false, cuaca: null, luar: true };
   }
   function suhuSekarang(S) {
     if (!S) return { c: 29, ikon: '☀️', ket: 'Cerah', kulminasi: false };
     var t = KAL.tgl(S.hari), jam = ((S.menit || 480) % 1440) / 60;
     var negLuar = (g.KK_LN && g.KK_LN.negaraAktif) ? g.KK_LN.negaraAktif(S) : 'id';
     if (negLuar && negLuar !== 'id') return suhuLuarNegeri(S, negLuar, t, jam);
-    var fTrvS = (S.travel && S.travel.aktif && g.KK_TRAVEL && g.KK_TRAVEL.fase) ? g.KK_TRAVEL.fase(S) : null;
-    var kabSuhu = (fTrvS && fTrvS.lokSekarang && fTrvS.lokSekarang.kabId) || (S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) || S.kota || 'pontianak';
+    var trSuhu = S.travel && S.travel.aktif ? S.travel : null;
+    var kabTrvSuhu = trSuhu
+      ? ((trSuhu.trip && trSuhu.trip.simpul && trSuhu.trip.simpul[trSuhu.trip.idx]) || trSuhu.di || null)
+      : null;
+    var kabSuhu = kabTrvSuhu || (S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) || S.kota || 'pontianak';
     var base = SUHU_DASAR[kabSuhu] != null ? SUHU_DASAR[kabSuhu] : (SUHU_DASAR[S.kota] != null ? SUHU_DASAR[S.kota] : 29.0);
     /* kurva suhu harian: paling sejuk ~05.00, paling panas ~14.00 */
     var diurnal = -Math.cos(((jam - 5) / 24) * Math.PI * 2) * 4.4;

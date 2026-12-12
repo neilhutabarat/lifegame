@@ -637,6 +637,257 @@
     tr.wajibHenti = false;
     return { ok: true, teks: '🔄 ' + tr.supirGanti.nama + ' mengambil alih kemudi! Kamu bisa beristirahat sambil mobil tetap melaju.' };
   }
+
+  /* ---------- P601 (Tahap 4): Kontrol Kabin Mobil — AC, Suhu Kabin, Sirkulasi Udara, 4 Jendela 0-100%, Bahaya Musim Dingin ---------- */
+  var POSISI_JENDELA = ['fl', 'fr', 'rl', 'rr'];
+  function siapkanKabin(S) {
+    if (!S.kabinMobil) {
+      S.kabinMobil = {
+        acOn: true,
+        acTarget: 22,
+        jendela: { fl: 100, fr: 100, rl: 100, rr: 100 }, /* 100 = tertutup rapat, 0 = terbuka penuh */
+        suhu: 23.0,
+        udara: 100,
+        menitDinginBuka: 0,
+        peringatanTerakhir: 0
+      };
+    }
+    var k = S.kabinMobil;
+    if (typeof k.acOn !== 'boolean') k.acOn = true;
+    if (typeof k.acTarget !== 'number' || isNaN(k.acTarget)) k.acTarget = 22;
+    if (!k.jendela) k.jendela = { fl: 100, fr: 100, rl: 100, rr: 100 };
+    POSISI_JENDELA.forEach(function (p) {
+      if (typeof k.jendela[p] !== 'number' || isNaN(k.jendela[p])) k.jendela[p] = 100;
+      k.jendela[p] = Math.max(0, Math.min(100, Math.round(k.jendela[p])));
+    });
+    if (typeof k.suhu !== 'number' || isNaN(k.suhu)) k.suhu = 23.0;
+    if (typeof k.udara !== 'number' || isNaN(k.udara)) k.udara = 100;
+    if (typeof k.menitDinginBuka !== 'number' || isNaN(k.menitDinginBuka)) k.menitDinginBuka = 0;
+    if (typeof k.peringatanTerakhir !== 'number' || isNaN(k.peringatanTerakhir)) k.peringatanTerakhir = 0;
+    return k;
+  }
+  var _sedangCekCuacaKabin = false;
+  function cuacaLuarKabin(S) {
+    if (_sedangCekCuacaKabin) return { suhuLuar: 29, salju: false, badaiEs: false, badaiSalju: false, musimDingin: false, hujan: false, musim: '', label: 'Cerah' };
+    _sedangCekCuacaKabin = true;
+    var sw;
+    try { sw = (g.KK_DUNIA && g.KK_DUNIA.suhuSekarang) ? g.KK_DUNIA.suhuSekarang(S) : { c: 29, musim: 'Musim kemarau', salju: false, ket: 'Cerah' }; }
+    finally { _sedangCekCuacaKabin = false; }
+    var suhuLuar = typeof sw.c === 'number' ? sw.c : 29;
+    var salju = !!sw.salju;
+    var badaiEs = !!(sw.badaiEs || suhuLuar <= -6);
+    var badaiSalju = !!(sw.badaiSalju || (salju && suhuLuar <= -2));
+    var musimDingin = !!(sw.musim === 'Musim dingin' || salju || badaiEs || badaiSalju || suhuLuar <= 6);
+    var hujanLuar = !!(g.KK_DUNIA && g.KK_DUNIA.hujanSekarang && g.KK_DUNIA.hujanSekarang(S));
+    var label = badaiEs ? 'Badai Es 🧊' : badaiSalju ? 'Badai Salju 🌨️' : salju ? 'Salju ❄️' : musimDingin ? 'Musim Dingin ❄️' : hujanLuar ? 'Hujan 🌧️' : (sw.ket || 'Cerah');
+    return { suhuLuar: suhuLuar, salju: salju, badaiEs: badaiEs, badaiSalju: badaiSalju, musimDingin: musimDingin, hujan: hujanLuar, musim: sw.musim || '', label: label };
+  }
+  function faktorBbmKabin(S, kmh) {
+    var k = siapkanKabin(S), j = k.jendela;
+    var bukaRata = ((100 - j.fl) + (100 - j.fr) + (100 - j.rl) + (100 - j.rr)) / 400;
+    if (!k.acOn) {
+      /* AC mati = hemat 10% BBM; hambatan angin sedikit jika kaca terbuka lebar di kecepatan tinggi */
+      return Math.round((0.90 + ((kmh || 0) > 60 ? bukaRata * 0.04 : 0)) * 1000) / 1000;
+    }
+    /* AC nyala normal = 1.00; kaca terbuka sambil AC nyala bikin kompresor kerja lebih berat */
+    return Math.round((1.00 + bukaRata * 0.08) * 1000) / 1000;
+  }
+  function infoKabin(S) {
+    var k = siapkanKabin(S), j = k.jendela, c = cuacaLuarKabin(S);
+    var tertutupJml = 0;
+    POSISI_JENDELA.forEach(function (p) { if (j[p] >= 98) tertutupJml++; });
+    var bukaRata = ((100 - j.fl) + (100 - j.fr) + (100 - j.rl) + (100 - j.rr)) / 400;
+    var bukaMaks = Math.max(100 - j.fl, 100 - j.fr, 100 - j.rl, 100 - j.rr) / 100;
+    var adaBuka = bukaMaks >= 0.05;
+    var T = S && S.travel;
+    var pnpMin = 100, pnpTerancam = null;
+    if (T && Array.isArray(T.antri) && T.antri.length) {
+      T.antri.forEach(function (p) {
+        var hp = typeof p.kesehatan === 'number' ? p.kesehatan : 100;
+        if (hp < pnpMin) { pnpMin = hp; pnpTerancam = p.nama; }
+      });
+    }
+    var bahayaDingin = !!((c.musimDingin && adaBuka && k.menitDinginBuka > 2) || (!adaBuka && k.suhu <= 5));
+    return {
+      acOn: k.acOn,
+      suhu: Math.round(k.suhu * 10) / 10,
+      suhuLuar: c.suhuLuar,
+      udara: Math.round(k.udara),
+      jendela: { fl: j.fl, fr: j.fr, rl: j.rl, rr: j.rr },
+      tertutupJml: tertutupJml,
+      bukaRata: bukaRata,
+      adaBuka: adaBuka,
+      menitDinginBuka: Math.round(k.menitDinginBuka * 10) / 10,
+      faktorBbm: faktorBbmKabin(S, 70),
+      cuaca: c,
+      bahayaDingin: bahayaDingin,
+      pengap: k.udara < 35,
+      panas: k.suhu >= 32,
+      pnpKesehatanMin: Math.round(pnpMin),
+      pnpTerancam: pnpTerancam
+    };
+  }
+  function toggleAcKabin(S) {
+    var k = siapkanKabin(S);
+    k.acOn = !k.acOn;
+    return {
+      ok: true,
+      acOn: k.acOn,
+      teks: k.acOn
+        ? '❄️ AC/Pemanas mobil dinyalakan (suhu kabin dijaga nyaman ~22°C).'
+        : '🌿 AC mobil dimatikan — konsumsi BBM lebih hemat 10% (perhatikan suhu & sirkulasi kabin).'
+    };
+  }
+  function aturJendela(S, posisi, persen) {
+    var k = siapkanKabin(S);
+    var v = Math.max(0, Math.min(100, Math.round(+persen || 0)));
+    if (posisi === 'semua') {
+      POSISI_JENDELA.forEach(function (p) { k.jendela[p] = v; });
+      if (v >= 95) k.menitDinginBuka = 0;
+      return { ok: true, persen: v, teks: v >= 98 ? '🔒 Semua 4 jendela mobil ditutup rapat (100%).' : '🪟 Semua 4 jendela diatur ke ' + v + '% tertutup.' };
+    }
+    if (POSISI_JENDELA.indexOf(posisi) < 0) return 'Posisi jendela tidak valid.';
+    k.jendela[posisi] = v;
+    var semuaTutup = POSISI_JENDELA.every(function (p) { return k.jendela[p] >= 95; });
+    if (semuaTutup) k.menitDinginBuka = 0;
+    return { ok: true, posisi: posisi, persen: v };
+  }
+  function geserJendela(S, posisi, delta) {
+    var k = siapkanKabin(S);
+    if (POSISI_JENDELA.indexOf(posisi) < 0) return null;
+    var baru = Math.max(0, Math.min(100, Math.round(k.jendela[posisi] + (+delta || 0))));
+    k.jendela[posisi] = baru;
+    var semuaTutup = POSISI_JENDELA.every(function (p) { return k.jendela[p] >= 95; });
+    if (semuaTutup) k.menitDinginBuka = 0;
+    return baru;
+  }
+  function langkahKabin(S, dMenit, vKmh) {
+    var T = S && S.travel, tr = T && T.trip, d = S && S.diri;
+    var k = siapkanKabin(S), j = k.jendela, c = cuacaLuarKabin(S);
+    var kabar = [], fatal = false;
+    var bukaRata = ((100 - j.fl) + (100 - j.fr) + (100 - j.rl) + (100 - j.rr)) / 400;
+    var bukaMaks = Math.max(100 - j.fl, 100 - j.fr, 100 - j.rl, 100 - j.rr) / 100;
+    var adaBuka = bukaMaks >= 0.05;
+    var w = waktu(S);
+
+    /* 1. Sirkulasi udara kabin (0-100%) */
+    var udaraSebelum = k.udara;
+    if (adaBuka) {
+      k.udara = Math.min(100, k.udara + dMenit * (28 + bukaRata * 45));
+      if (udaraSebelum < 65 && k.udara >= 90 && c.suhuLuar > 8 && !c.hujan) {
+        if (d) d.stamina = Math.min(KK_STAMINA_MAKS(S), (d.stamina || 0) + 3);
+        kabar.push('🌬️ Sirkulasi udara kabin kembali segar! Rasa pengap & kantuk berkurang.');
+      }
+      if (c.musimDingin) k.menitDinginBuka += dMenit;
+    } else {
+      k.menitDinginBuka = Math.max(0, k.menitDinginBuka - dMenit * 2);
+      k.udara = Math.max(15, k.udara - dMenit * (k.acOn ? 0.35 : 0.75));
+      if (k.udara < 30) {
+        if (d) d.stamina = Math.max(1, (d.stamina || 0) - dMenit * 0.08);
+        if (tr && T.antri && T.antri.length) tr.penalti += 0.004 * dMenit;
+        if (w >= (k.peringatanTerakhir || 0)) {
+          k.peringatanTerakhir = w + 50;
+          kabar.push('😮‍💨 Udara kabin mulai pengap (' + Math.round(k.udara) + '%)! Buka kaca jendela 1–2 menit untuk ganti sirkulasi udara.');
+        }
+      }
+    }
+
+    /* 2. Suhu dalam kabin (°C) */
+    var targetSuhu;
+    if (k.acOn) {
+      var bocor = Math.min(0.88, bukaRata * 0.92 + (adaBuka ? 0.12 : 0));
+      targetSuhu = k.acTarget * (1 - bocor) + c.suhuLuar * bocor;
+    } else {
+      var jamHari = ((S.menit || 480) % 1440) / 60;
+      var efekKaca = (!adaBuka && c.suhuLuar >= 22) ? ((jamHari >= 9 && jamHari <= 16) ? 6.0 : 2.5) : 0;
+      targetSuhu = c.suhuLuar + efekKaca + (adaBuka ? (1 - bukaRata) * 1.2 : 0);
+    }
+    var lajuSuhu = Math.min(1, dMenit * (adaBuka ? (0.22 + bukaRata * 0.38) : (k.acOn ? 0.14 : 0.06)));
+    k.suhu = Math.round((k.suhu + (targetSuhu - k.suhu) * lajuSuhu) * 10) / 10;
+
+    /* 3. Dampak kabin panas / hujan masuk lewat jendela */
+    if (k.suhu >= 33) {
+      if (d) d.stamina = Math.max(1, (d.stamina || 0) - dMenit * 0.06);
+      if (tr && T.antri && T.antri.length) tr.penalti += 0.006 * dMenit;
+      if (w >= (k.peringatanTerakhir || 0)) {
+        k.peringatanTerakhir = w + 60;
+        kabar.push('🥵 Kabin sangat panas (' + k.suhu + '°C)! Nyalakan AC atau buka jendela sedikit.');
+      }
+    }
+    if (c.hujan && !c.musimDingin && bukaMaks >= 0.25) {
+      if (tr && T.antri && T.antri.length) tr.penalti += 0.015 * dMenit;
+      if (w >= (k.peringatanTerakhir || 0)) {
+        k.peringatanTerakhir = w + 40;
+        kabar.push('🌧️ Air hujan masuk lewat jendela mobil yang terbuka! Tutup kaca agar penumpang tidak kebasahan.');
+      }
+    }
+
+    /* 4. Bahaya Musim Dingin / Badai Salju / Badai Es -> Hipotermia PNP & Pemain! */
+    var paparanDingin = (c.musimDingin && adaBuka && k.menitDinginBuka > 2) || (!adaBuka && k.suhu <= 5);
+    if (paparanDingin) {
+      var parah = (c.badaiEs || c.badaiSalju || k.suhu <= -4) ? 3.2 : (c.salju || k.suhu <= 2) ? 1.8 : 0.95;
+      var faktorBuka = adaBuka ? (0.45 + bukaRata * 1.15) : 0.65;
+      var turunPnp = dMenit * parah * faktorBuka * 1.1;
+      var turunPemain = dMenit * parah * faktorBuka * 0.85;
+
+      /* Penurunan kesehatan penumpang */
+      if (T && Array.isArray(T.antri) && T.antri.length) {
+        var pnpMeninggal = null;
+        var pnpKritis = null;
+        for (var i = 0; i < T.antri.length; i++) {
+          var pn = T.antri[i];
+          if (typeof pn.kesehatan !== 'number') pn.kesehatan = 100;
+          pn.kesehatan = Math.max(0, pn.kesehatan - turunPnp);
+          if (pn.kesehatan <= 0 && !pnpMeninggal) pnpMeninggal = pn;
+          else if (pn.kesehatan < 65 && !pnpKritis) pnpKritis = pn;
+        }
+        if (tr) tr.penalti += 0.04 * dMenit * parah;
+        if (pnpMeninggal) {
+          /* PNP MENINGGAL -> TUNTUTAN HUKUM PIDANA! */
+          var alasanHukum = 'Kelalaian berat: Penumpang ' + pnpMeninggal.nama + ' meninggal dunia akibat hipotermia (suhu kabin ' + k.suhu + '°C saat ' + c.label + ' ' + c.suhuLuar + '°C dengan kaca mobil terbuka).';
+          S.diri.kasusHukum = S.diri.kasusHukum || [];
+          S.diri.kasusHukum.unshift({ hari: S.hari, jenis: 'Pidana Kelalaian Travel', ket: alasanHukum });
+          T.rating = Math.max(1, Math.round((T.rating - 2.0) * 100) / 100);
+          T.aktif = false; T.status = 'tunggu'; T.trip = null; T.antri = [];
+          POSISI_JENDELA.forEach(function (p) { k.jendela[p] = 100; });
+          k.menitDinginBuka = 0;
+          if (g.KK_DIRI && g.KK_DIRI.jalankanHukumanPenjara) {
+            g.KK_DIRI.jalankanHukumanPenjara(S, 3, alasanHukum);
+          }
+          kabar.push('⚖️ TRAGEDI & TUNTUTAN HUKUM: ' + alasanHukum + ' Kamu dijatuhi hukuman penjara 3 tahun!');
+          return { kabar: kabar, fatal: true };
+        }
+        if (pnpKritis && w >= (k.peringatanTerakhir || 0)) {
+          k.peringatanTerakhir = w + 12;
+          kabar.push('🥶 BAHAYA HIPOTERMIA! Kabin ' + k.suhu + '°C (' + c.label + ') — kesehatan penumpang ' + pnpKritis.nama + ' anjlok ke ' + Math.round(pnpKritis.kesehatan) + '%! Segera TUTUP JENDELA & nyalakan AC pemanas!');
+        }
+      }
+
+      /* Penurunan kesehatan pemain */
+      if (d) {
+        if (typeof d.kesehatan !== 'number') d.kesehatan = 100;
+        d.kesehatan = Math.max(0, d.kesehatan - turunPemain);
+        if (d.kesehatan <= 0) {
+          d.kesehatan = 0;
+          d.memicuMeninggal = 'Meninggal dunia akibat hipotermia berat (kesehatan 0%) di dalam kabin mobil bersuhu ' + k.suhu + '°C saat ' + c.label + ' (' + c.suhuLuar + '°C).';
+          kabar.push('🕊️ Kesehatan kamu mencapai 0% akibat hipotermia berat di dalam mobil!');
+          return { kabar: kabar, fatal: true };
+        } else if (d.kesehatan <= 35 && w >= (k.peringatanTerakhir || 0)) {
+          k.peringatanTerakhir = w + 15;
+          kabar.push('🥶 Tubuhmu membeku (' + k.suhu + '°C)! Kesehatan tinggal ' + Math.round(d.kesehatan) + '%. Tutup kaca & nyalakan pemanas sekarang atau kamu bisa meninggal!');
+        }
+      }
+    } else if (k.suhu >= 16 && k.suhu <= 28 && T && Array.isArray(T.antri)) {
+      /* Suhu nyaman -> kesehatan penumpang yang sempat kedinginan pulih perlahan */
+      T.antri.forEach(function (pn) {
+        if (typeof pn.kesehatan === 'number' && pn.kesehatan < 100) {
+          pn.kesehatan = Math.min(100, pn.kesehatan + dMenit * 0.45);
+        }
+      });
+    }
+
+    return { kabar: kabar, fatal: fatal };
+  }
   function gigiObj(n, S) { return R.gigiInfo ? R.gigiInfo(S, 'mobil', Math.max(1, Math.min(5, n))) : R.gigi[Math.max(1, Math.min(5, n)) - 1]; }
   function hujan(S) { return !!(g.KK_DUNIA && g.KK_DUNIA.hujanSekarang(S)); }
   function malam(S) { var m = S.menit % 1440; return m >= 1320 || m < 300; }
@@ -929,7 +1180,7 @@
       var td = (T.tujuanDetail && T.tujuanDetail.kecId) ? g.KK_WILAYAH.desaAcak(T.tujuan, T.tujuanDetail.kecId) : g.KK_WILAYAH.desaAcak(T.tujuan);
       if (td) turun = td.desa + ', Kec. ' + td.kecNama;
     }
-    return { nama: nm, gender: gTr, tipe: tipe, naik: waktu(S), turun: turun };
+    return { nama: nm, gender: gTr, tipe: tipe, naik: waktu(S), turun: turun, kesehatan: 100 };
   }
   function bisaMulai(S) {
     var kSup = g.KK_KERJA_SUPIR && g.KK_KERJA_SUPIR.terkunci(S); if (kSup) return kSup;
@@ -1188,7 +1439,7 @@
     if (!m) { T.status = 'tunggu'; T.trip = null; return ['Mobil tidak ada, perjalanan dibatalkan.']; }
     var r = tr.ruas[tr.idx], kdR = R.infoKondisi ? R.infoKondisi(r) : { boros: 1, risikoBan: 1 }, v = kecepatan(S), gi = gigiObj(v.gigi, S), km = Math.min(v.kmh * dMenit / 60, r.km - tr.kmRuas);
     var kmlL = Math.max(1, m.kml || 12), tangkiL = Math.max(1, m.tangki || 40);
-    var liter = km / kmlL * gi.boros * (kdR.boros || 1);
+    var liter = km / kmlL * gi.boros * (kdR.boros || 1) * faktorBbmKabin(S, v.kmh);
     var evM = m.bbm === 'listrik';
     /* P559: BBM habis → kendaraan BERHENTI di pinggir jalan (bukan diderek otomatis). Pemain beli BBM eceran ala warung Madura (isiEceran) atau panggil derek (panggilDerek). */
     if (tr.mogokBbm) {
@@ -1242,6 +1493,10 @@
     m.isi = Math.max(0, m.isi - liter / tangkiL); tr.bensinTerpakai = (tr.bensinTerpakai || 0) + liter; m.km += km;
     if (g.KK_TANKI && g.KK_TANKI.ausServisBbm) g.KK_TANKI.ausServisBbm(m, km);
     tr.kmRuas += km; tr.kmSelesai += km; tr.menitGerak += dMenit; tr.gigiMenit[v.gigi] += dMenit;
+    /* P601: Simulasi kabin mobil (AC, suhu kabin, sirkulasi udara, 4 jendela & risiko hipotermia musim dingin) */
+    var resKabin = langkahKabin(S, dMenit, v.kmh);
+    if (resKabin && resKabin.kabar && resKabin.kabar.length) kabar = kabar.concat(resKabin.kabar);
+    if (resKabin && resKabin.fatal) return kabar;
     var jamFrac = dMenit / 60, r2 = Math.random();
     var isTolRuas = !!(r && (r.kondisi === 'tol' || (r.tol || 0) > 0));
     var ngebutBatas = isTolRuas ? (v.gigi === 5 && v.kmh > Math.max(155, Math.round((v.vmax || 170) * 0.81))) : (v.gigi === 5 && v.kmh > 135);
@@ -1541,8 +1796,10 @@
       lokKoridor = g.KK_WILAYAH.titikKoridorRuas(a, b, u);
     }
     if (!lokKoridor) lokKoridor = lokasiPool(S, u < 0.5 ? a : b);
+    var kbFase = infoKabin(S);
     return { mode: T.status === 'kapal' ? 'kapal' : 'jalan', dari: a, ke: b, u: u, temaA: (R.kota[a] && R.kota[a].tema) || 'kota', temaB: (R.kota[b] && R.kota[b].tema) || 'kota', penumpang: T.antri.length, kursi: kursi(S), kursiDasar: kursiDasar(S), pendampingJml: pendampingAktif(S).jumlah, kmh: v.kmh, gigi: v.gigi, tol: (r.tol || 0) > 0, kondisi: r.kondisi || (r.tol > 0 ? 'tol' : 'mulus'), namaKondisi: kdF.nama, namaJalan: r.jalan || '', lokSekarang: lokKoridor, tujuanNama: tr.tujuanNama || R.nama(tr.ke),
       wajibHenti: !!tr.wajibHenti, sedangDiganti: !!tr.sedangDiganti, supirGantiNama: (tr.supirGanti && tr.supirGanti.nama) || '', menitNyetirTerus: tr.menitNyetirTerus || 0,
+      kabin: kbFase,
       kemajuan: Math.min(1, tr.kmSelesai / Math.max(0.1, tr.km)), sisaKm: Math.max(0, tr.km - tr.kmSelesai),
       judulA: tr.dariNama || R.nama(tr.dari), judulB: tr.tujuanNama || R.nama(tr.ke),
       namaAwal: (tr.idx === 0 && tr.dariNama) ? tr.dariNama : '', namaAkhir: (tr.idx === tr.ruas.length - 1 && tr.tujuanNama) ? tr.tujuanNama : '' };
@@ -1568,7 +1825,7 @@
     return totalJam;
   }
 
-  g.KK_TRAVEL = { siapkan: siapkan, kursi: kursi, kursiDasar: kursiDasar, daftarKeluargaIkut: daftarKeluargaIkut, daftarCalonSupirGanti: daftarCalonSupirGanti, pendampingAktif: pendampingAktif, togglePendamping: togglePendamping, pilihSupirGanti: pilihSupirGanti, gantiSupirJalan: gantiSupirJalan, SUPIR_PENGGANTI_NPC: SUPIR_PENGGANTI_NPC, bisaMulai: bisaMulai, mulai: mulai, selesaiParkir: selesaiParkir, pilihTujuan: pilihTujuan, ubahTarif: ubahTarif, jemput: jemput, berangkat: berangkat,
+  g.KK_TRAVEL = { siapkan: siapkan, kursi: kursi, kursiDasar: kursiDasar, daftarKeluargaIkut: daftarKeluargaIkut, daftarCalonSupirGanti: daftarCalonSupirGanti, pendampingAktif: pendampingAktif, togglePendamping: togglePendamping, pilihSupirGanti: pilihSupirGanti, gantiSupirJalan: gantiSupirJalan, SUPIR_PENGGANTI_NPC: SUPIR_PENGGANTI_NPC, siapkanKabin: siapkanKabin, infoKabin: infoKabin, toggleAcKabin: toggleAcKabin, aturJendela: aturJendela, geserJendela: geserJendela, faktorBbmKabin: faktorBbmKabin, langkahKabin: langkahKabin, bisaMulai: bisaMulai, mulai: mulai, selesaiParkir: selesaiParkir, pilihTujuan: pilihTujuan, ubahTarif: ubahTarif, jemput: jemput, berangkat: berangkat,
     setGigi: setGigi, kecepatan: kecepatan, kecepatanRuas: kecepatanRuas, jalan: jalan, tidurDiKapal: tidurDiKapal, istirahat: istirahat, isiBensin: isiBensin, infoEceran: infoEceran, isiEceran: isiEceran, panggilDerek: panggilDerek, fase: fase, cepatWaktu: cepatWaktu, estimasi: estimasi, rencana: rencana, laju: laju, bolehKhusus: bolehKhusus,
     KAS_MIN: KAS_MIN, pastikanKasTravel: pastikanKasTravel, danaKas: danaKas, bayarKasTravel: bayarKasTravel, isiKasTravel: isiKasTravel, tarikKasTravel: tarikKasTravel, toggleAutoKasTravel: toggleAutoKasTravel,
     kepuasanSupir: kepuasanSupir, labelPuasSupir: labelPuasSupir, daftarMobilPenumpang: daftarMobilPenumpang, sinkronMobilSupir: sinkronMobilSupir, mobilUntukSupir: mobilUntukSupir, rekrutSupir: rekrutSupir, aturSupir: aturSupir, pecatSupir: pecatSupir, totalQrisSupir: totalQrisSupir, tarikQrisSupir: tarikQrisSupir, ruteUntukSupir: ruteUntukSupir, gantiHari: gantiHari,

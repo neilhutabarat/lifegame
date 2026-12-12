@@ -1387,7 +1387,7 @@
       ADEGAN.gambarKarakterPreview(cvFash, (S.profil && S.profil.gender) || 'cewek', tpPrevF, Date.now());
     }
   }
-  function tutupLembar() { _ppBuka = null; tutupPopupPilihan(); _navRiwayat = []; lembar = null; lembarKunci = ''; if (S) S._apkAktif = ''; $('lembar').hidden = true; if ($('app')) $('app').classList.remove('ada-lembar'); if (layar === 'main' && S) perbaruiAksi(); }
+  function tutupLembar() { if (typeof _stopWinHold === 'function') _stopWinHold(); _ppBuka = null; tutupPopupPilihan(); _navRiwayat = []; lembar = null; lembarKunci = ''; if (S) S._apkAktif = ''; $('lembar').hidden = true; if ($('app')) $('app').classList.remove('ada-lembar'); if (layar === 'main' && S) perbaruiAksi(); }
   /* P77 + P78: Intersepsi Tombol Kembali / Swipe Back di HP agar mundur bertahap di dalam App-in-App tanpa keluar game! */
   function kembaliNavigasiInternal() {
     if (lembar === 'gameOver') return true;
@@ -13024,13 +13024,31 @@
       : (kIkon + ' ' + (f.namaKondisi || 'Aspal') + ' · Sisa ' + Math.round(f.sisaKm).toLocaleString('id-ID') + ' km · ±' + jamTeks(est))) +
       ' · ' + (m && m.bbm === 'listrik' ? '⚡ ' : '⛽ ') + Math.round((m ? m.isi : 0) * 100) + '%' + (v.ket && f.mode !== 'kapal' ? ' · ' + v.ket : '');
     if (ki && infoStr !== _trvCache.info) { _trvCache.info = infoStr; ki.textContent = infoStr; }
+    var kbEl = $('trv-kabin-ringkas');
+    if (kbEl && f.kabin) {
+      var kb = f.kabin;
+      var kbStr = kb.bahayaDingin
+        ? ('🥶 BAHAYA DINGIN! Kabin ' + kb.suhu + '°C · PNP ' + kb.pnpKesehatanMin + '% · Tutup kaca!')
+        : ((kb.acOn ? '❄️ AC' : '🌿 AC OFF (−10% BBM)') + ' · 🌡️ ' + kb.suhu + '°C · 🌬️ ' + kb.udara + '% · 🪟 ' + kb.tertutupJml + '/4' + (kb.pengap ? ' (Pengap!)' : kb.panas ? ' (Panas!)' : ''));
+      if (kbStr !== _trvCache.kabin) { _trvCache.kabin = kbStr; kbEl.textContent = kbStr; }
+    }
+    if (lembar === 'travelKabin' && f.kabin) {
+      var kSu = $('kb-suhu'), kUd = $('kb-udara'), kSh = $('kb-sehat');
+      if (kSu) kSu.textContent = f.kabin.suhu + '°C';
+      if (kUd) kUd.textContent = f.kabin.udara + '%';
+      if (kSh) {
+        var sp = Math.round((S.diri && typeof S.diri.kesehatan === 'number') ? S.diri.kesehatan : 100);
+        kSh.textContent = (S.travel && S.travel.antri && S.travel.antri.length ? ('PNP ' + f.kabin.pnpKesehatanMin + '% · ') : '') + 'Kamu ' + sp + '%';
+      }
+    }
   }
   function panelTravel(paksa) {
     var T = S.travel, el = $('travel-panel');
     if (!T.aktif) { el.innerHTML = ''; travelKunci = ''; return; }
     if (!T.trip && !T._kelilingKota) { var kPt = kotaAktifSekarang(); if (kPt && T.di !== kPt) T.di = kPt; }
     var casTrvOn = !!(S.hp && S.hp.cas), pbCasTrvOn = !!(S.hp && S.hp.pbCas);
-    var f = TRAVEL.fase(S), key = [travelMini ? 1 : 0, S.hiburan || '-', T.status, T.tujuan, (T.tujuanDetail && T.tujuanDetail.desa) || '', (T.jalurPilihan && T.jalurPilihan.km) || '', T.antri.length, f.kursi, f.pendampingJml || 0, f.wajibHenti ? 1 : 0, f.sedangDiganti ? 1 : 0, f.supirGantiNama || '', T.gigi, T.mult, T.di, T.trip ? T.trip.idx : '', f.mode, TRAVEL.bolehKhusus(S) ? 1 : 0, T.jemput, casTrvOn ? 1 : 0, pbCasTrvOn ? 1 : 0].join('|');
+    var f = TRAVEL.fase(S), kbF = f.kabin || (TRAVEL.infoKabin ? TRAVEL.infoKabin(S) : null);
+    var key = [travelMini ? 1 : 0, S.hiburan || '-', T.status, T.tujuan, (T.tujuanDetail && T.tujuanDetail.desa) || '', (T.jalurPilihan && T.jalurPilihan.km) || '', T.antri.length, f.kursi, f.pendampingJml || 0, f.wajibHenti ? 1 : 0, f.sedangDiganti ? 1 : 0, f.supirGantiNama || '', kbF ? (kbF.acOn ? 1 : 0) : 1, kbF ? (kbF.bahayaDingin ? 1 : 0) : 0, kbF ? kbF.tertutupJml : 4, T.gigi, T.mult, T.di, T.trip ? T.trip.idx : '', f.mode, TRAVEL.bolehKhusus(S) ? 1 : 0, T.jemput, casTrvOn ? 1 : 0, pbCasTrvOn ? 1 : 0].join('|');
     if (!paksa && key === travelKunci) return trvLive(f);
     travelKunci = key; var html, tMini = '<button type="button" class="chip-tombol" data-trv="mini">' + (travelMini ? 'Panel ▴' : 'Ciutkan ▾') + '</button>';
     if (f.mode === 'kota') {
@@ -13039,7 +13057,7 @@
       var jAltAda = (T.tujuan && T.di !== T.tujuan && RUTE.semuaJalur) ? (RUTE.semuaJalur(T.di, T.tujuan, 3).length >= 2) : false;
       var isAsingTrv = !!(infoUangAktif().asing);
       if (travelMini) {
-        html = '<div class="ojek-kartu travel kecil trv-mini"><b>' + (isAsingTrv ? '☕ Kedai ' : '☕ Warkop ') + esc(RUTE.nama(T.di)) + ' · ' + T.antri.length + '/' + f.kursi + ' pnp' + (paKota.jumlah ? ' · +' + paKota.jumlah + ' ikut' : '') + (rc ? ' → ' + esc(rc.nama) : '') + '</b><div class="ojek-tombol"><button type="button" class="chip-tombol' + (paKota.jumlah ? ' pilih' : '') + '" data-trv="pendampingMenu">👥 ' + (paKota.jumlah ? paKota.jumlah : 'Ikut') + '</button><button type="button" class="chip-tombol" data-trv="warkopMenu">' + (tpTrvLagi() ? '🍽️ ' + esc(tpTrvLagi().nama.slice(0, 16)) : (isAsingTrv ? '☕ Kedai' : '☕ Warkop')) + '</button><button type="button" class="chip-tombol' + (casTrvOn ? ' pilih' : '') + '" data-trv="casHp">' + (casTrvOn ? '⚡ Cas' : '🔌 Cas') + '</button>' + tombolHiburanRingkas() + '<button type="button" class="chip-tombol" data-trv="jemput"' + (T.antri.length >= f.kursi ? ' disabled' : '') + '>Jemput</button><button type="button" class="chip-tombol" data-trv="henti">🏨 Istirahat</button><button type="button" class="aksi" data-trv="berangkat"' + (rc ? '' : ' disabled') + '>Berangkat</button>' + tMini + '</div></div>';
+        html = '<div class="ojek-kartu travel kecil trv-mini"><b>' + (isAsingTrv ? '☕ Kedai ' : '☕ Warkop ') + esc(RUTE.nama(T.di)) + ' · ' + T.antri.length + '/' + f.kursi + ' pnp' + (paKota.jumlah ? ' · +' + paKota.jumlah + ' ikut' : '') + (rc ? ' → ' + esc(rc.nama) : '') + '</b><div class="ojek-tombol"><button type="button" class="chip-tombol' + (paKota.jumlah ? ' pilih' : '') + '" data-trv="pendampingMenu">👥 ' + (paKota.jumlah ? paKota.jumlah : 'Ikut') + '</button><button type="button" class="chip-tombol" data-trv="kabinMenu">🪟 Kabin</button><button type="button" class="chip-tombol" data-trv="warkopMenu">' + (tpTrvLagi() ? '🍽️ ' + esc(tpTrvLagi().nama.slice(0, 16)) : (isAsingTrv ? '☕ Kedai' : '☕ Warkop')) + '</button><button type="button" class="chip-tombol' + (casTrvOn ? ' pilih' : '') + '" data-trv="casHp">' + (casTrvOn ? '⚡ Cas' : '🔌 Cas') + '</button>' + tombolHiburanRingkas() + '<button type="button" class="chip-tombol" data-trv="jemput"' + (T.antri.length >= f.kursi ? ' disabled' : '') + '>Jemput</button><button type="button" class="chip-tombol" data-trv="henti">🏨 Istirahat</button><button type="button" class="aksi" data-trv="berangkat"' + (rc ? '' : ' disabled') + '>Berangkat</button>' + tMini + '</div></div>';
       } else {
         paKota.daftar.forEach(function (pd) {
           var ikP = pd.tipe === 'pasangan' ? '💑' : (pd.tipe === 'supir_npc' || pd.tipe === 'supir_kel') ? '🛞' : '👤';
@@ -13052,6 +13070,7 @@
           '<div class="pnp-baris">' + chips + '</div>' +
           '<div class="ojek-tombol"><button type="button" class="chip-tombol pilih" data-trv="pilih">Tujuan</button>' + (jAltAda ? '<button type="button" class="chip-tombol" data-trv="gantiJalur">🛣️ Jalur</button>' : '') +
           '<button type="button" class="chip-tombol' + (paKota.jumlah ? ' pilih' : '') + '" data-trv="pendampingMenu">👥 Pendamping' + (paKota.jumlah ? ' (' + paKota.jumlah + ')' : '') + '</button>' +
+          '<button type="button" class="chip-tombol" data-trv="kabinMenu">🪟 Kabin &amp; AC</button>' +
           '<button type="button" class="chip-tombol" data-trv="warkopMenu">' + (tpTrvLagi() ? '🍽️ Menu ' + esc(tpTrvLagi().nama.slice(0, 16)) : (isAsingTrv ? '☕ Menu Kedai' : '☕ Menu Warkop')) + '</button>' +
           '<button type="button" class="chip-tombol' + (casTrvOn ? ' pilih' : '') + '" data-trv="casHp">' + (casTrvOn ? '🔌 Stop Cas' : '🔌 Cas HP') + '</button>' +
           tombolHiburanRingkas() +
@@ -13079,11 +13098,15 @@
     } else {
       var gr = '';
       if (f.wajibHenti) {
-        gr = '<div class="ojek-kartu travel kecil" style="margin-top:6px;border-color:rgba(239,68,68,.55);background:rgba(127,29,29,.88)"><b>😴 Wajib Menepi Berhenti — Kamu Mengantuk/Kelelahan!</b><small>Mobil berhenti demi keselamatan. Istirahat dulu sampai stamina pulih atau sewa hotel.</small><div class="ojek-tombol" style="margin-top:4px"><button type="button" class="chip-tombol pilih" data-trv="isti:rehat">😴 Rehat 2 Jam</button><button type="button" class="chip-tombol" data-trv="isti:menepi">⏱️ Menepi 20m</button><button type="button" class="chip-tombol" data-trv="henti">🏨 Hotel / Rest Area</button></div></div>';
+        gr += '<div class="ojek-kartu travel kecil" style="margin-top:6px;border-color:rgba(239,68,68,.55);background:rgba(127,29,29,.88)"><b>😴 Wajib Menepi Berhenti — Kamu Mengantuk/Kelelahan!</b><small>Mobil berhenti demi keselamatan. Istirahat dulu sampai stamina pulih atau sewa hotel.</small><div class="ojek-tombol" style="margin-top:4px"><button type="button" class="chip-tombol pilih" data-trv="isti:rehat">😴 Rehat 2 Jam</button><button type="button" class="chip-tombol" data-trv="isti:menepi">⏱️ Menepi 20m</button><button type="button" class="chip-tombol" data-trv="henti">🏨 Hotel / Rest Area</button></div></div>';
       } else if (f.supirGantiNama) {
-        gr = '<div class="ojek-kartu travel kecil trv-mini" style="margin-top:5px"><b>' + (f.sedangDiganti ? ('🔄 Kemudi: ' + esc(f.supirGantiNama) + ' (Kamu istirahat)') : ('🛞 Kemudi: Kamu · Cadangan: ' + esc(f.supirGantiNama))) + '</b><div class="ojek-tombol"><button type="button" class="chip-tombol pilih" data-trv="gantiSupir">' + (f.sedangDiganti ? '🛞 Ambil Alih' : '🔄 Ganti Supir') + '</button></div></div>';
+        gr += '<div class="ojek-kartu travel kecil trv-mini" style="margin-top:5px"><b>' + (f.sedangDiganti ? ('🔄 Kemudi: ' + esc(f.supirGantiNama) + ' (Kamu istirahat)') : ('🛞 Kemudi: Kamu · Cadangan: ' + esc(f.supirGantiNama))) + '</b><div class="ojek-tombol"><button type="button" class="chip-tombol pilih" data-trv="gantiSupir">' + (f.sedangDiganti ? '🛞 Ambil Alih' : '🔄 Ganti Supir') + '</button></div></div>';
       }
-      _trvCache = { lok: '', info: '', kmh: '', w: '', peta: '' };
+      var kbJ = f.kabin || (TRAVEL.infoKabin ? TRAVEL.infoKabin(S) : null);
+      if (kbJ) {
+        gr += '<div class="ojek-kartu travel kecil trv-mini" style="margin-top:5px' + (kbJ.bahayaDingin ? ';border-color:rgba(239,68,68,.75);background:rgba(127,29,29,.9)' : '') + '"><b id="trv-kabin-ringkas" style="font-size:11px"></b><div class="ojek-tombol"><button type="button" class="chip-tombol' + (kbJ.acOn ? ' pilih' : '') + '" data-trv="toggleAc">' + (kbJ.acOn ? '❄️ AC ON' : '🌿 AC OFF') + '</button><button type="button" class="chip-tombol' + (kbJ.tertutupJml < 4 ? ' pilih' : '') + '" data-trv="kabinMenu">🪟 Jendela</button></div></div>';
+      }
+      _trvCache = { lok: '', info: '', kmh: '', w: '', peta: '', kabin: '' };
       html = '<div class="ojek-bare"><div class="trip-hud"><div class="trip-hud-atas"><div class="trip-hud-kiri"><div class="trip-hud-lok" id="trv-lok"></div><div class="trip-hud-sub" id="trv-info"></div></div><div class="trip-hud-kanan"><span class="trip-spd" id="trv-kmh">0</span><span class="trip-unit">km/j</span></div></div><div class="meteran"><i id="trv-maju"></i></div></div>' + gr + '</div>';
     }
     el.innerHTML = html; if (f.mode !== 'kota') trvLive(f);
@@ -13533,6 +13556,76 @@
       (L.kejadian.length ? '<h3 class="subjudul">Di perjalanan</h3><ul class="daftar kabar">' + L.kejadian.map(function (k) { return '<li><span>' + esc(k) + '</span></li>'; }).join('') + '</ul>' : '') +
       '<div style="margin-top:16px"><button type="button" class="aksi" data-tutup>Lanjut</button></div>');
   }
+  var _winHoldTimer = null;
+  function _stopWinHold() {
+    if (_winHoldTimer) {
+      clearInterval(_winHoldTimer);
+      _winHoldTimer = null;
+      if (S) { simpan(); travelKunci = ''; panelTravel(true); }
+    }
+  }
+  function _labelJendela(v) {
+    return v >= 100 ? '100% Tertutup' : v <= 0 ? '0% Terbuka Penuh' : (v + '% Tertutup');
+  }
+  function _segarkanDomJendela(pos, val) {
+    var rng = $('win-rng-' + pos), lbl = $('win-lbl-' + pos), bbmEl = $('kb-bbm');
+    if (rng && +rng.value !== val) rng.value = val;
+    if (lbl) lbl.textContent = _labelJendela(val);
+    if (bbmEl && TRAVEL.infoKabin) {
+      var kb2 = TRAVEL.infoKabin(S);
+      var pctB = Math.round(kb2.faktorBbm * 100);
+      bbmEl.textContent = pctB < 100 ? ('Hemat −' + (100 - pctB) + '%') : pctB > 100 ? ('Boros +' + (pctB - 100) + '%') : 'Normal (100%)';
+    }
+  }
+  function bukaKabinMobil() {
+    if (!TRAVEL || !TRAVEL.infoKabin) return toast('Kontrol kabin belum siap.', 2200);
+    var kb = TRAVEL.infoKabin(S);
+    var pctBbm = Math.round(kb.faktorBbm * 100);
+    var bbmLbl = pctBbm < 100 ? ('Hemat −' + (100 - pctBbm) + '%') : pctBbm > 100 ? ('Boros +' + (pctBbm - 100) + '%') : 'Normal (100%)';
+    var sehatPemain = Math.round((S.diri && typeof S.diri.kesehatan === 'number') ? S.diri.kesehatan : 100);
+    var adaPnp = !!(S.travel && S.travel.antri && S.travel.antri.length);
+    var banner = '';
+    if (kb.bahayaDingin) {
+      banner = '<div class="isbat peringatan" style="margin-bottom:8px;border-color:#ef4444"><b>🥶 BAHAYA HIPOTERMIA MUSIM DINGIN!</b> Suhu luar ' + kb.suhuLuar + '°C (' + esc(kb.cuaca.label) + '). Membiarkan kaca terbuka menurunkan kesehatan penumpang (bisa <b>meninggal &amp; dituntut hukum penjara</b>) dan kesehatanmu (meninggal di 0%)! Segera tutup semua kaca &amp; nyalakan pemanas AC.</div>';
+    } else if (kb.cuaca.musimDingin) {
+      banner = '<div class="isbat" style="margin-bottom:8px">❄️ <b>Cuaca Dingin (' + kb.suhuLuar + '°C · ' + esc(kb.cuaca.label) + '):</b> Buka kaca maksimal <b>1–2 menit</b> saja untuk ganti sirkulasi udara lalu tutup kembali!</div>';
+    } else if (kb.pengap) {
+      banner = '<div class="isbat" style="margin-bottom:8px">😮‍💨 <b>Udara kabin mulai pengap (' + kb.udara + '%)!</b> Tahan tombol Buka pada kaca jendela 1–2 menit agar udara segar masuk.</div>';
+    } else {
+      banner = '<div class="isbat" style="margin-bottom:8px">💡 Matikan AC untuk <b>hemat BBM 10%</b>. Tahan tombol <b>▼ Tahan Buka</b> / <b>▲ Tahan Tutup</b> pada masing-masing dari 4 jendela untuk mengatur persentase (100% tertutup → 0% terbuka penuh).</div>';
+    }
+    var daftarWin = [
+      { id: 'fl', nama: 'Depan Kiri (Pengemudi)' },
+      { id: 'fr', nama: 'Depan Kanan (Depan)' },
+      { id: 'rl', nama: 'Belakang Kiri' },
+      { id: 'rr', nama: 'Belakang Kanan' }
+    ];
+    var htmlWin = daftarWin.map(function (w) {
+      var val = kb.jendela[w.id];
+      return '<div class="kartu-item" style="gap:6px">' +
+        '<div><span class="ki-tag' + (val >= 98 ? ' milik' : '') + '" id="win-lbl-' + w.id + '">' + _labelJendela(val) + '</span><b>🪟 ' + esc(w.nama) + '</b>' +
+        '<input type="range" min="0" max="100" value="' + val + '" data-jendela="' + w.id + '" id="win-rng-' + w.id + '" style="width:100%;margin-top:6px;accent-color:#38bdf8"></div>' +
+        '<div class="ki-aksi" style="display:flex;gap:4px;flex-wrap:wrap">' +
+        '<button type="button" class="chip-tombol" data-hold-win="' + w.id + ':-1" style="touch-action:none;user-select:none">▼ Tahan Buka</button>' +
+        '<button type="button" class="chip-tombol pilih" data-hold-win="' + w.id + ':1" style="touch-action:none;user-select:none">▲ Tahan Tutup</button>' +
+        '</div></div>';
+    }).join('');
+    bukaLembar('travelKabin', kepala('🪟 Kontrol Kabin, AC & 4 Jendela', 'Luar: ' + kb.suhuLuar + '°C · ' + kb.cuaca.label) +
+      banner +
+      '<div class="stat-grid-2" style="margin-bottom:8px">' +
+      '<div class="stat-box"><small>🌡️ Suhu Kabin</small><b id="kb-suhu">' + kb.suhu + '°C</b></div>' +
+      '<div class="stat-box"><small>🌬️ Sirkulasi Udara</small><b id="kb-udara">' + kb.udara + '%</b></div>' +
+      '<div class="stat-box"><small>⛽ Konsumsi BBM</small><b id="kb-bbm">' + bbmLbl + '</b></div>' +
+      '<div class="stat-box"><small>❤️ Kesehatan</small><b id="kb-sehat">' + (adaPnp ? ('PNP ' + kb.pnpKesehatanMin + '% · ') : '') + 'Kamu ' + sehatPemain + '%</b></div></div>' +
+      '<div class="kartu-item" style="margin-bottom:8px"><div><span class="ki-tag' + (kb.acOn ? ' milik' : ' promo') + '">' + (kb.acOn ? 'Aktif · Target 22°C' : 'Mati · Hemat BBM 10%') + '</span><b>' + (kb.acOn ? '❄️ AC / Pemanas Mobil NYALA' : '🌿 AC Mobil MATI (Mode Hemat BBM)') + '</b><small>' + (kb.acOn ? 'Menjaga suhu kabin stabil ~22°C di panas maupun musim dingin.' : 'Menghemat bensin 10%, namun suhu kabin mengikuti udara luar & bisa pengap.') + '</small></div>' +
+      '<div class="ki-aksi"><button type="button" class="chip-tombol' + (kb.acOn ? ' pilih' : '') + '" data-trv="toggleAc">' + (kb.acOn ? 'Matikan AC' : 'Nyalakan AC') + '</button></div></div>' +
+      '<h3 class="subjudul" style="margin:6px 0">🪟 4 Jendela Mobil (100% Tertutup → 0% Terbuka)</h3>' +
+      '<div class="grid-2">' + htmlWin + '</div>' +
+      '<div class="ojek-tombol" style="margin-top:10px;justify-content:center">' +
+      '<button type="button" class="chip-tombol" data-trv="jendelaPreset:75">🌬️ Celah Sirkulasi (75%)</button>' +
+      '<button type="button" class="chip-tombol" data-trv="jendelaPreset:0">⬇️ Buka Semua (0%)</button>' +
+      '<button type="button" class="chip-tombol pilih" data-trv="jendelaPreset:100">🔒 Tutup Semua (100%)</button></div>');
+  }
   function bukaPendampingTravel() {
     var T = TRAVEL.siapkan(S);
     var dasar = TRAVEL.kursiDasar ? TRAVEL.kursiDasar(S) : TRAVEL.kursi(S);
@@ -13626,6 +13719,21 @@
       return bukaPilihJalurTravel(kbT, tObjD ? { kabId: kbT, kecId: tObjD.kecId, kecNama: tObjD.kecNama, desa: tObjD.desa, medan: tObjD.medan } : null);
     }
     if (nama === 'henti') return bukaHentiTravel();
+    if (nama === 'kabinMenu') return bukaKabinMobil();
+    if (nama === 'toggleAc') {
+      r = TRAVEL.toggleAcKabin ? TRAVEL.toggleAcKabin(S) : 'Kontrol AC belum siap.';
+      toast((r && r.ok) ? r.teks : String(r || 'Gagal mengubah AC.'), 2600);
+      travelKunci = ''; panelTravel(true); perbaruiHUD(true); simpan();
+      if (lembar === 'travelKabin') return bukaKabinMobil();
+      return;
+    }
+    if (nama === 'jendelaPreset') {
+      r = TRAVEL.aturJendela ? TRAVEL.aturJendela(S, 'semua', +nilai) : 'Kontrol jendela belum siap.';
+      toast((r && r.ok) ? r.teks : String(r || 'Gagal mengatur jendela.'), 2200);
+      travelKunci = ''; panelTravel(true); perbaruiHUD(true); simpan();
+      if (lembar === 'travelKabin') return bukaKabinMobil();
+      return;
+    }
     if (nama === 'pendampingMenu') return bukaPendampingTravel();
     if (nama === 'togglePend') {
       r = TRAVEL.togglePendamping ? TRAVEL.togglePendamping(S, nilai) : 'Fitur pendamping belum siap.';
@@ -16944,6 +17052,7 @@
         if (S.travel.trip && S.travel.trip.mogokBbm && !S.travel.trip.mogokDibuka) { S.travel.trip.mogokDibuka = true; try { bukaMogokBbm(); } catch (eMg) {} }
         if (S.travel.trip && !S.travel.trip.mogokBbm) S.travel.trip.mogokDibuka = false;
         if (S.travel.laporan) { perbaruiHUD(true); bukaLaporanTravel(); }
+        if (S.rekapBebasPenjara && lembar !== 'penjara') { tutupLembar(); cekRekapPenjara(); }
       }
       if (S.kapalExpress && S.kapalExpress.trip && window.KK_KAPAL) {
         var trKpLoop = S.kapalExpress.trip;
@@ -18030,6 +18139,34 @@
       if ((b = e.target.closest('[data-ulang]'))) {
         if (!konfirmasiUlang) { konfirmasiUlang = true; var gu = $('lembar-isi').scrollTop; bukaAtur(); $('lembar-isi').scrollTop = gu; return; }
         SIMPAN.hapus(); S = null; konfirmasiUlang = false; JUAL.kosongkan(); tutupLembar(); tampil('awal');
+      }
+    };
+    $('lembar').onpointerdown = function (e) {
+      var hw = e.target && e.target.closest ? e.target.closest('[data-hold-win]') : null;
+      if (!hw || !S || !TRAVEL || !TRAVEL.geserJendela) return;
+      e.preventDefault();
+      _stopWinHold();
+      var pp = hw.dataset.holdWin.split(':'), pos = pp[0], dir = +pp[1];
+      var step = function () {
+        if (!S || lembar !== 'travelKabin') return _stopWinHold();
+        var nv = TRAVEL.geserJendela(S, pos, dir);
+        if (nv === null) return _stopWinHold();
+        _segarkanDomJendela(pos, nv);
+        if ((dir < 0 && nv <= 0) || (dir > 0 && nv >= 100)) _stopWinHold();
+      };
+      step();
+      _winHoldTimer = setInterval(step, 55);
+    };
+    $('lembar').onpointerup = _stopWinHold;
+    $('lembar').onpointercancel = _stopWinHold;
+    $('lembar').onpointerleave = _stopWinHold;
+    $('lembar').oninput = function (e) {
+      var el = e.target;
+      if (el && el.dataset && el.dataset.jendela && S && TRAVEL && TRAVEL.aturJendela) {
+        var pos = el.dataset.jendela, val = Math.max(0, Math.min(100, Math.round(+el.value || 0)));
+        TRAVEL.aturJendela(S, pos, val);
+        _segarkanDomJendela(pos, val);
+        simpan(); travelKunci = ''; panelTravel(true);
       }
     };
     $('lembar').onchange = function (e) {
