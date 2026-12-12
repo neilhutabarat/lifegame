@@ -922,8 +922,11 @@
     if (LN && LN.infoMataUang) {
       var im = LN.infoMataUang(S);
       if (im && im.asing && g.KK_UANG && g.KK_UANG.bayarPilihan) {
-        return g.KK_UANG.bayarPilihan(S, jml, ket, 'bank') === true ? Math.round(jml) : 0;
+        return g.KK_UANG.bayarPilihan(S, jml, ket, S._metodeBayar || 'dompet') === true ? Math.round(jml) : 0;
       }
+    }
+    if (S._metodeBayar && g.KK_UANG && g.KK_UANG.bayarPilihan) {
+      return g.KK_UANG.bayarPilihan(S, jml, ket, S._metodeBayar) === true ? Math.round(jml) : 0;
     }
     return bayarKasTravel(S, jml, ket, S.hari, true);
   }
@@ -1612,7 +1615,7 @@
     var isMakanMinumIst = (jenis === 'makan' || jenis === 'kopi' || (x.kenyang || 0) > 0 || (x.minum || 0) > 0);
     var biayaIst = (x.biaya || 0) * (pasTrvIst && isMakanMinumIst ? 2 : 1);
     if (biayaIst > 0) {
-      if (dana(S) < biayaIst) return 'Uang tidak cukup (' + fmtUang(S, biayaIst) + (pasTrvIst && isMakanMinumIst ? ' · 2× berdua ' + pasTrvIst.nama : '') + ').';
+      if (!S._metodeBayar && dana(S) < biayaIst) return 'Uang tidak cukup (' + fmtUang(S, biayaIst) + (pasTrvIst && isMakanMinumIst ? ' · 2× berdua ' + pasTrvIst.nama : '') + ').';
       if (bayar(S, biayaIst, (jenis === 'makan' ? 'Makan di rumah makan' : x.nama) + (pasTrvIst && isMakanMinumIst ? ' (2× berdua ' + pasTrvIst.nama + ')' : '')) <= 0) return 'Uang tidak cukup (' + fmtUang(S, biayaIst) + ').';
     }
     if (pasTrvIst && isMakanMinumIst) pasTrvIst.bahagia = Math.min(100, (pasTrvIst.bahagia || 75) + 3);
@@ -1648,8 +1651,9 @@
     if (inf.kosong < 0.5) return inf.ev ? 'Baterai sudah penuh.' : 'Tangki sudah penuh.';
     liter = Math.min(Math.max(1, +liter || 1), Math.max(1, Math.floor(inf.kosong)));
     var biaya = Math.round(liter * inf.harga / 100) * 100;
-    if (dana(S) < biaya) return 'Uang tidak cukup (' + rp(biaya) + ').';
+    if (!S._metodeBayar && dana(S) < biaya) return 'Uang tidak cukup (' + fmtUang(S, biaya) + ').';
     var bayarE = bayar(S, biaya, (inf.ev ? 'Numpang cas warung ' : 'BBM eceran warung ') + liter + (inf.ev ? ' kWh' : ' L'));
+    if (bayarE <= 0) return 'Uang tidak cukup (' + fmtUang(S, biaya) + ').';
     m.isi = Math.min(1, m.isi + liter / inf.tangki);
     if (T && T.trip) { T.trip.menitHenti += 6; }
     if (T && T.trip && T.trip.mogokBbm && m.isi * inf.tangki >= 1) { T.trip.mogokBbm = false; }

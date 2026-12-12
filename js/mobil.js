@@ -374,6 +374,9 @@
     if (inf.asing) {
       var dib = bayarRawat(S, biaya, (listrik ? ('Cas EV ' + liter.toLocaleString('id-ID') + ' kWh') : ('Isi ' + (inf.labelJenis || N.bbm.nama[jenis]) + ' ' + liter.toLocaleString('id-ID') + ' L')) + ' · ' + m.nama, opsiB);
       if (!dib) return 'Saldo dompet ' + inf.mata + ' tidak cukup untuk ' + (listrik ? 'cas ' : 'isi BBM ') + 'di ' + (listrik ? inf.ev : inf.spbu) + ' (' + g.KK_LN.formatNominalLokal(nomLokal, inf.infoMata) + '). Tukar Rupiah di Layanan Warga → Valas.';
+    } else if (S._metodeBayar) {
+      var dibMet = bayarRawat(S, biaya, (listrik ? ('Cas SPKLU ' + liter.toLocaleString('id-ID') + ' kWh') : ('Isi ' + N.bbm.nama[jenis] + ' ' + liter.toLocaleString('id-ID') + ' L')) + ' · ' + m.nama);
+      if (!dibMet) return 'Saldo metode pembayaran tidak cukup untuk ' + (listrik ? 'cas listrik ' : 'bensin ') + rp(biaya) + '.';
     } else {
       if (danaRawat(S) < biaya) return 'Saldo Kas Travel & rekening tidak cukup untuk ' + (listrik ? 'cas listrik ' : 'bensin ') + rp(biaya) + '.';
       bayarRawat(S, biaya, (listrik ? ('Cas SPKLU ' + liter.toLocaleString('id-ID') + ' kWh') : ('Isi ' + N.bbm.nama[jenis] + ' ' + liter.toLocaleString('id-ID') + ' L')) + ' · ' + m.nama);
