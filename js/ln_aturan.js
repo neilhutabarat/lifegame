@@ -903,14 +903,15 @@
     if (g.KK_UANG && g.KK_UANG.catat) g.KK_UANG.catat(S, 'Tarik/Tukar dari ' + bLn.singkat + ' (' + im.mata + ')', rp);
     return { ok: true, rp: rp, lok: lok, bank: bLn, info: im };
   }
-  function pindahBankLnDompet(S, neg, arah, lokJml) {
+  function pindahBankLnDompet(S, neg, arah, lokJml, bankId) {
     if (!neg || neg === 'id') return 'Hanya untuk rekening bank negara asing.';
+    if (bankId) pilihBankLn(S, neg, bankId);
     var bLn = bankLnAktif(S, neg);
     var im = infoMataUang(S, neg);
     var e = (g.KK_EKO && g.KK_EKO.siapkan) ? g.KK_EKO.siapkan(S) : (S.eko = S.eko || {});
     if (arah === 'tarik') {
       var nomT = lokJml === 'semua' ? (bLn.saldo || 0) : Math.max(0, +lokJml || 0);
-      if (nomT <= 0 || (bLn.saldo || 0) < nomT) return 'Saldo ' + bLn.nama + ' tidak cukup.';
+      if (nomT <= 0 || (bLn.saldo || 0) < nomT) return 'Saldo ' + bLn.nama + ' (' + im.mata + ') tidak cukup.';
       bLn.saldo = Math.max(0, Math.round(((bLn.saldo || 0) - nomT) * 100) / 100);
       bLn.rekening[bLn.id] = bLn.saldo;
       e[im.kunci] = Math.round(((e[im.kunci] || 0) + nomT) * 100) / 100;
@@ -925,13 +926,44 @@
     bLn.rekening[bLn.id] = bLn.saldo;
     return { ok: true, jml: nomS, bank: bLn, info: im };
   }
+  function saldoTabunganBankLn(S, neg, bankId) {
+    var bLn = bankLnAktif(S, neg);
+    if (!bLn) return 0;
+    bLn.tabungan = bLn.tabungan || {};
+    var bid = bankId || bLn.id;
+    return Math.max(0, Math.round((bLn.tabungan[bid] || 0) * 100) / 100);
+  }
+  function tabunganBankLn(S, neg, bankId, arah, lokJml) {
+    if (!neg || neg === 'id') return 'Hanya untuk tabungan bank negara asing.';
+    if (bankId) pilihBankLn(S, neg, bankId);
+    var bLn = bankLnAktif(S, neg);
+    var im = infoMataUang(S, neg);
+    bLn.tabungan = bLn.tabungan || {};
+    var bid = bLn.id;
+    var tabNow = bLn.tabungan[bid] || 0;
+    if (arah === 'tarik') {
+      var nomT = lokJml === 'semua' ? tabNow : Math.max(0, +lokJml || 0);
+      if (nomT <= 0 || tabNow < nomT) return 'Saldo Tabungan Khusus di ' + bLn.nama + ' (' + im.mata + ') tidak cukup.';
+      bLn.tabungan[bid] = Math.max(0, Math.round((tabNow - nomT) * 100) / 100);
+      bLn.saldo = Math.round(((bLn.saldo || 0) + nomT) * 100) / 100;
+      bLn.rekening[bid] = bLn.saldo;
+      return { ok: true, jml: nomT, bank: bLn, info: im, tabungan: bLn.tabungan[bid] };
+    }
+    var nomS = lokJml === 'semua' ? (bLn.saldo || 0) : Math.max(0, +lokJml || 0);
+    if (nomS <= 0 || (bLn.saldo || 0) < nomS) return 'Saldo ' + bLn.nama + ' (' + im.mata + ') tidak cukup untuk ditabung.';
+    bLn.saldo = Math.max(0, Math.round(((bLn.saldo || 0) - nomS) * 100) / 100);
+    bLn.rekening[bid] = bLn.saldo;
+    bLn.buka = true;
+    bLn.tabungan[bid] = Math.round((tabNow + nomS) * 100) / 100;
+    return { ok: true, jml: nomS, bank: bLn, info: im, tabungan: bLn.tabungan[bid] };
+  }
 
   g.KK_LN = {
     NEGARA: NEGARA, NAMA_NEGARA_ID: NAMA_NEGARA_ID, BANK_DUNIA: BANK_DUNIA, POS: POS, BAN_HARI: BAN_HARI, siapkan: siapkan, setAksesLn: setAksesLn, sinkronNegaraLokasi: sinkronNegaraLokasi,
     negaraKab: negaraKab, negaraAktif: negaraAktif, diLN: diLN, mataAktif: mataAktif, punyaPaspor: punyaPaspor,
     infoMataUang: infoMataUang, kursMata: kursMata, dariRupiah: dariRupiah, formatNominalLokal: formatNominalLokal, formatDariRp: formatDariRp,
     daftarBankNegara: daftarBankNegara, daftarRekeningBankNegara: daftarRekeningBankNegara, bankLnAktif: bankLnAktif, pilihBankLn: pilihBankLn, transferAntarBankLn: transferAntarBankLn,
-    estimasiTukarBankKeLn: estimasiTukarBankKeLn, transferBankIndoKeBankLn: transferBankIndoKeBankLn, tukarRupiahKeBankLn: tukarRupiahKeBankLn, tukarBankLnKeRupiah: tukarBankLnKeRupiah, pindahBankLnDompet: pindahBankLnDompet,
+    estimasiTukarBankKeLn: estimasiTukarBankKeLn, transferBankIndoKeBankLn: transferBankIndoKeBankLn, tukarRupiahKeBankLn: tukarRupiahKeBankLn, tukarBankLnKeRupiah: tukarBankLnKeRupiah, pindahBankLnDompet: pindahBankLnDompet, saldoTabunganBankLn: saldoTabunganBankLn, tabunganBankLn: tabunganBankLn,
     zonaWaktu: zonaWaktu, labelZonaWaktu: labelZonaWaktu, indeksHargaNegara: indeksHargaNegara,
     daftarPos: daftarPos, posUntukKab: posUntukKab, lintas: lintas, bayarBus: bayarBus, gantiHari: gantiHari, deportasi: deportasi,
     larangOjol: larangOjol, rumahJauh: rumahJauh

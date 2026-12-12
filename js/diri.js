@@ -5993,6 +5993,9 @@
     var kelasMap = { melati: 1, wisma: 2, hotel3: 3, hotel4: 4, hotel5: 5 };
     var kotaAkt = kabDi(S) || S.kota || 'pontianak';
     var kotaNama = (g.KK_RUTE && g.KK_RUTE.nama) ? g.KK_RUTE.nama(kotaAkt) : kotaAkt;
+    var hariNowH = S.hari || 0, mntNowH = Math.floor(S.menit || 0) % 1440;
+    /* P599: Check-in sebelum atau sesudah jam 12:00 siang -> batas check-out selalu jam 12:00 siang ESOKNYA (check-in pagi sebelum 12:00 lebih untung durasi!) */
+    var checkoutAtH = (hariNowH + 1) * 1440 + 720;
     S.hotelAktif = {
       id: x.id,
       nama: x.nama,
@@ -6005,7 +6008,9 @@
       kebal: x.kebal || 0,
       kotaId: kotaAkt,
       kotaNama: kotaNama,
-      hariMasuk: S.hari || 0,
+      hariMasuk: hariNowH,
+      menitMasuk: mntNowH,
+      checkoutAt: checkoutAtH,
       pasanganId: pasIkut ? pasIkut.id : null,
       pasanganNama: pasIkut ? pasIkut.nama : null,
       sudahTidur: false,
@@ -6014,11 +6019,38 @@
     S.diri.diHotelHari = S.hari;
     S.diri.posisi = 'luar';
     if (pasIkut) pasIkut.bahagia = Math.min(100, (pasIkut.bahagia || 75) + (kelasMap[x.id] >= 4 ? 10 : 5));
+    var jamDurasiH = Math.round(((checkoutAtH - (hariNowH * 1440 + mntNowH)) / 60) * 10) / 10;
     return {
       ok: true,
       hotel: S.hotelAktif,
-      teks: '🏨 Check-in di ' + x.nama + ' (' + kotaNama + ', ' + fmtH(x.harga) + ')' + (pasIkut ? ' bersama ' + pasIkut.nama : '') + '! Nikmati fasilitas kamar, istirahat, room service, atau HB.'
+      teks: '🏨 Check-in di ' + x.nama + ' (' + kotaNama + ', ' + fmtH(x.harga) + ')' + (pasIkut ? ' bersama ' + pasIkut.nama : '') + '! Batas check-out besok pukul 12.00 siang (~' + String(jamDurasiH).replace('.', ',') + ' jam).'
     };
+  }
+  function cekCheckoutHotel(S) {
+    var H = S && S.hotelAktif;
+    if (!H || !H.id) return null;
+    if (typeof H.checkoutAt !== 'number') H.checkoutAt = ((H.hariMasuk || S.hari || 0) + 1) * 1440 + 720;
+    var nowM = (S.hari || 0) * 1440 + Math.floor(S.menit || 0);
+    if (nowM <= H.checkoutAt) return null;
+    var hariTambah = Math.floor((nowM - H.checkoutAt) / 1440) + 1;
+    var biayaTambah = (H.harga || 0) * hariTambah;
+    var fmtH = function (v) { return (g.KK_LN && g.KK_LN.formatDariRp) ? g.KK_LN.formatDariRp(S, v) : rp(v); };
+    var ketExt = 'Perpanjang ' + H.nama + ' (+' + hariTambah + ' hari, lewat jam 12:00)';
+    var byrExt = biayaTambah <= 0 || (g.KK_UANG && g.KK_UANG.bayarPilihan && (
+      g.KK_UANG.bayarPilihan(S, biayaTambah, ketExt, S._metodeBayar || 'dompet') === true ||
+      g.KK_UANG.bayarPilihan(S, biayaTambah, ketExt, 'bank') === true ||
+      g.KK_UANG.bayarPilihan(S, biayaTambah, ketExt, 'ewallet') === true
+    ));
+    if (byrExt) {
+      S.hariIni = S.hariIni || {};
+      S.hariIni.pribadi = (S.hariIni.pribadi || 0) + biayaTambah;
+      H.checkoutAt += hariTambah * 1440;
+      return { extended: true, hari: hariTambah, biaya: biayaTambah, teks: '🕛 Lewat batas check-out 12.00 siang — sewa ' + H.nama + ' otomatis diperpanjang +' + hariTambah + ' hari (' + fmtH(biayaTambah) + '). Batas check-out baru: besok 12.00.' };
+    }
+    var nmOut = H.nama;
+    S.hotelAktif = null;
+    if (S.hp) S.hp.cas = false;
+    return { autoCheckout: true, teks: '🕛 Lewat batas check-out 12.00 siang & saldo tidak cukup untuk perpanjang ' + nmOut + ' (' + fmtH(biayaTambah) + '). Otomatis check-out.' };
   }
   function tidurDiHotel(S) {
     var H = S && S.hotelAktif;
@@ -8843,7 +8875,7 @@
     infoKehamilan: infoKehamilan, ALASAN_IZIN_PEMAIN: ALASAN_IZIN_PEMAIN, cekIzinSesiAktif: cekIzinSesiAktif, pakaiIzinSesi: pakaiIzinSesi, bukaPertanyaanIzinHb: bukaPertanyaanIzinHb, putuskanIzinHb: putuskanIzinHb, mintaIzinHbGrup: mintaIzinHbGrup, KARIR_USUL_ISTRI: KARIR_USUL_ISTRI, ajukanUsulKerjaIstri: ajukanUsulKerjaIstri, responUsulKerjaIstri: responUsulKerjaIstri, putusKontrakKerjaIstri: putusKontrakKerjaIstri, responGodaanSerumah: responGodaanSerumah, TUJUAN_JALAN_ISTRI: TUJUAN_JALAN_ISTRI, jalanBarengIstri: jalanBarengIstri,
     PH_DUNIA_ISTRI: PH_DUNIA_ISTRI, cariPhDunia: cariPhDunia, hitungEstimasiTerbangPh: hitungEstimasiTerbangPh, isIstriPornstar: isIstriPornstar, siapkanKeuanganIstri: siapkanKeuanganIstri, suamiPornstarCitra: suamiPornstarCitra, siapkanRankingPornstar: siapkanRankingPornstar, siapkanKatalogVideoIstri: siapkanKatalogVideoIstri, formatMenitDurasi: formatMenitDurasi, hitungJadwalSyutingRealistis: hitungJadwalSyutingRealistis, catatSyutingPornstarIstri: catatSyutingPornstarIstri, mulaiSaksikanSyutingStudio: mulaiSaksikanSyutingStudio, gelarJamTerbang: gelarJamTerbang, formatJamTerbang: formatJamTerbang, formatHmsDetik: formatHmsDetik, hitungPenetrasiSesi: hitungPenetrasiSesi, siapkanJamTerbangPornstar: siapkanJamTerbangPornstar, siapkanJamTerbangPemain: siapkanJamTerbangPemain, catatLivePenetrasiPemain: catatLivePenetrasiPemain, responPamitSyutingIstri: responPamitSyutingIstri, lanjutKarirPornstarPascaLahir: lanjutKarirPornstarPascaLahir, tawarkanPhLuarIstri: tawarkanPhLuarIstri, responTawaranPhIstri: responTawaranPhIstri, kunjungiIstriPhLuar: kunjungiIstriPhLuar, pulangDariPhLuar: pulangDariPhLuar,
     kunjungiAnakTerpisah: kunjungiAnakTerpisah, bayarNafkahAnak: bayarNafkahAnak, jalankanHukumanPenjara: jalankanHukumanPenjara,
-    bayarNafkah: bayarNafkah, sisaHariNafkah: sisaHariNafkah, bayarCicilanHadiah: bayarCicilanHadiah, bayarKebutuhanKeluarga: bayarKebutuhanKeluarga, JALAN_KELUARGA: JALAN_KELUARGA, jalanKeluarga: jalanKeluarga, KATALOG_HADIAH: KATALOG_HADIAH, belikanHadiah: belikanHadiah, pinjamPasangan: pinjamPasangan, bayarUtangPasangan: bayarUtangPasangan, mintaBantuanPasangan: mintaBantuanPasangan, aturAktivitasKeluarga: aturAktivitasKeluarga, PENGINAPAN_LUAR: PENGINAPAN_LUAR, HOTEL_ROOM_SERVICE: HOTEL_ROOM_SERVICE, pasanganIkutTravel: pasanganIkutTravel, masukHotel: masukHotel, tidurDiHotel: tidurDiHotel, roomServiceHotel: roomServiceHotel, aktivitasHotel: aktivitasHotel, keluarHotel: keluarHotel, menginapLuar: menginapLuar, PAKET_BO_HOTEL: PAKET_BO_HOTEL, bookingHotelBo: bookingHotelBo,
+    bayarNafkah: bayarNafkah, sisaHariNafkah: sisaHariNafkah, bayarCicilanHadiah: bayarCicilanHadiah, bayarKebutuhanKeluarga: bayarKebutuhanKeluarga, JALAN_KELUARGA: JALAN_KELUARGA, jalanKeluarga: jalanKeluarga, KATALOG_HADIAH: KATALOG_HADIAH, belikanHadiah: belikanHadiah, pinjamPasangan: pinjamPasangan, bayarUtangPasangan: bayarUtangPasangan, mintaBantuanPasangan: mintaBantuanPasangan, aturAktivitasKeluarga: aturAktivitasKeluarga, PENGINAPAN_LUAR: PENGINAPAN_LUAR, HOTEL_ROOM_SERVICE: HOTEL_ROOM_SERVICE, pasanganIkutTravel: pasanganIkutTravel, masukHotel: masukHotel, cekCheckoutHotel: cekCheckoutHotel, tidurDiHotel: tidurDiHotel, roomServiceHotel: roomServiceHotel, aktivitasHotel: aktivitasHotel, keluarHotel: keluarHotel, menginapLuar: menginapLuar, PAKET_BO_HOTEL: PAKET_BO_HOTEL, bookingHotelBo: bookingHotelBo,
     tambahKeluarga: tambahKeluarga, ubahTtlKeluarga: ubahTtlKeluarga, aturJajan: aturJajan, ENERGI: ENERGI, minumEnergi: minumEnergi, meTime: meTime, HIBURAN: HIBURAN, hiburanJalan: hiburanJalan, PAKET_NIKAH: PAKET_NIKAH, ajukanMaharNikah: ajukanMaharNikah, nikahiTeman: nikahiTeman, DAFTAR_AKSI_PENGANTIN: DAFTAR_AKSI_PENGANTIN, aksiPekanPengantin: aksiPekanPengantin, PAKET_DEKOR_ULTAH: PAKET_DEKOR_ULTAH, rayakanUltahSendiri: rayakanUltahSendiri, KATALOG_KEBUTUHAN_RUMAH: KATALOG_KEBUTUHAN_RUMAH, siapkanKebutuhanRumah: siapkanKebutuhanRumah, beliKebutuhanRumah: beliKebutuhanRumah, cuciBajuSendiri: cuciBajuSendiri, laundryKiloan: laundryKiloan, punyaJasHujan: punyaJasHujan, beliJasHujan: beliJasHujan, siapkanEtoll: siapkanEtoll, topupEtoll: topupEtoll, pakaiEtoll: pakaiEtoll, siapkanKasbonPinjol: siapkanKasbonPinjol, siapkanRentalPs: siapkanRentalPs, ambilKasbonWarung: ambilKasbonWarung, bayarKasbonWarung: bayarKasbonWarung, ambilPinjol: ambilPinjol, bayarPinjol: bayarPinjol, pastikanDosisSakit: pastikanDosisSakit, faktorPromo: faktorPromo, ubahNamaKeluarga: ubahNamaKeluarga, ubahStatusKeluarga: ubahStatusKeluarga, ceraiPasangan: ceraiPasangan,
     ALAT_MANDI: ALAT_MANDI, ALAT_WC: ALAT_WC, infoKamarMandi: infoKamarMandi, instalKamarMandi: instalKamarMandi, mandi: mandi, buangAir: buangAir, pbBaseId: pbBaseId,
     kirimPesanKeluarga: kirimPesanKeluarga, belanjaPasarPokok: belanjaPasarPokok,

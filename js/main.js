@@ -2097,27 +2097,88 @@
       '</div>';
     bukaLembar('valasBankPop', h);
   }
+  function nominalPresetLokal(im) {
+    var k = Math.max(0.05, (im && im.kurs) || 1);
+    if (k >= 5000) return [10, 50, 100, 500, 1000, 'semua'];
+    if (k >= 1000) return [50, 200, 500, 2000, 5000, 'semua'];
+    if (k >= 50) return [1000, 5000, 10000, 50000, 100000, 'semua'];
+    return [10000, 50000, 100000, 500000, 1000000, 'semua'];
+  }
   function layarBank() {
     var b = UANG.bankIni(S), k = S.kur || {}, kk = S.kk || {}, tabB = app.bankTab || 'tunai';
+    var LN = window.KK_LN;
     var imAktB = infoUangAktif();
-    var bLnAkt = (imAktB && imAktB.asing && window.KK_LN && window.KK_LN.bankLnAktif) ? window.KK_LN.bankLnAktif(S, imAktB.neg) : null;
+    var bLnAkt = (imAktB && imAktB.asing && LN && LN.bankLnAktif) ? LN.bankLnAktif(S, imAktB.neg) : null;
     var totIndoB = UANG.totalBankIndo ? UANG.totalBankIndo(S) : S.bank.saldo;
+    var negOper = app.bankOperNeg || ((imAktB && imAktB.asing) ? imAktB.neg : 'id');
+    var imOper = (negOper !== 'id' && LN) ? LN.infoMataUang(S, negOper) : imAktB;
+    var bLnOper = (negOper !== 'id' && LN && LN.bankLnAktif) ? LN.bankLnAktif(S, negOper) : null;
+    var bankUnitOper = negOper === 'id' ? (S.bank && S.bank.id) : (app.bankOperUnit && bLnOper && bLnOper.rekening && bLnOper.rekening[app.bankOperUnit] != null ? app.bankOperUnit : (bLnOper && bLnOper.id));
+    var bLnUnitInfo = (negOper !== 'id' && LN && LN.daftarRekeningBankNegara) ? (LN.daftarRekeningBankNegara(S, negOper).filter(function (x) { return x.id === bankUnitOper; })[0] || bLnOper) : null;
+    var tabLnOper = (negOper !== 'id' && LN && LN.saldoTabunganBankLn) ? LN.saldoTabunganBankLn(S, negOper, bankUnitOper) : 0;
     var kur = k.status === 'menunggu' ? 'Pengajuan ' + rupiah(k.plafon) + ' diproses' : k.status === 'aktif' ? 'Angsuran ' + rupiah(k.angsuran) + ' tgl ' + k.tempo + ', sisa ' + k.sisa + ' bln' + (k.tunggakan ? ', nunggak ' + rupiah(k.tunggakan) : '') : k.status === 'lunas' ? 'Lunas' : 'Belum punya';
     var infoKk = !kk.status || kk.status === 'tidak' ? 'Belum punya · bunga maks 1,75%/bln' : (kk.status === 'blokir' ? 'Diblokir · ' : '') + 'Limit ' + rupiahPendek(kk.limit) + ' · sisa ' + rupiahPendek(UANG.sisaLimitKk(S)) + (kk.tagihan > 0 ? ' · tagih ' + rupiahPendek(kk.tagihan + (kk.denda || 0)) : '');
-    var html = kepalaApp(b.app, 'Bank Indo: ' + b.nama + ' (IDR) · Dompet ' + (imAktB && imAktB.asing ? formatUangLokal(imAktB.saldo || 0, imAktB) : rupiahPendek(UANG.dompet(S)))) +
+    var html = kepalaApp(negOper !== 'id' && bLnUnitInfo ? bLnUnitInfo.nama : b.app, negOper !== 'id' ? (labelNegaraPeta(negOper) + ' (' + imOper.mata + ') · Dompet ' + formatUangLokal(imOper.saldo || 0, imOper)) : ('Bank Indo: ' + b.nama + ' (IDR) · Dompet ' + rupiahPendek(UANG.dompet(S)))) +
       '<div class="saldo-ringkas">' +
-      '<div class="saldo-besar"><small>🇮🇩 ' + esc(b.nama) + ' (Total RI: ' + rupiahPendek(totIndoB) + ')</small><b>' + rupiah(S.bank.saldo) + '</b></div>' +
-      '<div class="saldo-besar" style="background:#5e35b1"><small>Tabungan Khusus (IDR)</small><b>' + rupiah(S.bank.tabunganGaji || 0) + '</b></div></div>' +
-      (bLnAkt ? '<div class="kartu-item" style="margin:6px 0;padding:8px 10px"><div><small>🌍 Rekening Lokal ' + esc(imAktB.namaNegara) + ' (' + esc(imAktB.mata) + ')</small><b>' + (bLnAkt.buka ? esc(bLnAkt.nama) + ' · ' + esc(formatUangLokal(bLnAkt.saldo || 0, imAktB)) : 'Belum buka rekening di ' + esc(imAktB.namaNegara)) + '</b></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="valasPopNegBank:' + esc(imAktB.neg) + '">🏦 Kelola</button></div></div>' : '') +
+      (negOper !== 'id' && bLnUnitInfo
+        ? '<div class="saldo-besar"><small>' + esc(labelNegaraPeta(negOper)) + ' · ' + esc(bLnUnitInfo.nama) + ' (' + esc(imOper.mata) + ')</small><b>' + esc(formatUangLokal(bLnUnitInfo.saldo || 0, imOper)) + '</b></div>' +
+          '<div class="saldo-besar" style="background:#5e35b1"><small>Tabungan Khusus (' + esc(bLnUnitInfo.singkat || bLnUnitInfo.nama) + ' · ' + esc(imOper.mata) + ')</small><b>' + esc(formatUangLokal(tabLnOper, imOper)) + '</b></div>'
+        : '<div class="saldo-besar"><small>🇮🇩 ' + esc(b.nama) + ' (Total RI: ' + rupiahPendek(totIndoB) + ')</small><b>' + rupiah(S.bank.saldo) + '</b></div>' +
+          '<div class="saldo-besar" style="background:#5e35b1"><small>Tabungan Khusus ' + esc(b.nama) + ' (IDR)</small><b>' + rupiah(S.bank.tabunganGaji || 0) + '</b></div>') +
+      '</div>' +
       segTab('bankTab', [['tunai', '💵 Tunai'], ['dunia', '🌍 Bank & Valas'], ['tabungan', '🏦 Tabungan'], ['kredit', '💳 KK & KUR'], ['mutasi', '📜 Mutasi'], ['redeem', '🎁 Redeem']], tabB) + pesanApp();
+    var buatPilihBankBar = function () {
+      var negOpsi = [];
+      if (imAktB && imAktB.asing) negOpsi.push(imAktB.neg);
+      if (S.ln && S.ln.bankLn) {
+        Object.keys(S.ln.bankLn).forEach(function (nk) {
+          if (nk !== 'id' && negOpsi.indexOf(nk) < 0) {
+            var rN = S.ln.bankLn[nk];
+            if (rN && (rN.buka || (rN.saldo || 0) > 0)) negOpsi.push(nk);
+          }
+        });
+      }
+      if (negOper !== 'id' && negOpsi.indexOf(negOper) < 0) negOpsi.push(negOper);
+      negOpsi.push('id');
+      var barNeg = '<div class="kartu-item" style="margin-bottom:8px;padding:8px 10px"><div style="width:100%"><small style="font-weight:800;color:var(--tinta-pudar)">🌐 Pilih Negara &amp; Mata Uang:</small><div class="chip-baris" style="margin-top:4px">' +
+        negOpsi.map(function (nk) {
+          var imK = nk === 'id' ? { mata: 'IDR' } : (LN ? LN.infoMataUang(S, nk) : { mata: nk.toUpperCase() });
+          return '<button type="button" class="chip-tombol' + (nk === negOper ? ' pilih' : '') + '" data-aksi="bankOperNeg:' + esc(nk) + '">' + esc(labelNegaraPeta(nk)) + ' (' + esc(imK.mata) + ')</button>';
+        }).join('') + '</div>';
+      var listUnit = negOper === 'id'
+        ? (UANG.daftarBankIndo ? UANG.daftarBankIndo(S) : [{ id: b.id, nama: b.nama, saldo: S.bank.saldo }])
+        : (LN && LN.daftarRekeningBankNegara ? LN.daftarRekeningBankNegara(S, negOper) : []);
+      var barBank = '<small style="display:block;margin-top:6px;font-weight:800;color:var(--tinta-pudar)">🏦 Pilih Bank Tujuan / Sumber:</small><div class="chip-baris" style="margin-top:4px">' +
+        listUnit.map(function (bu) {
+          var selB = bu.id === bankUnitOper;
+          var salTks = negOper === 'id' ? rupiahPendek(bu.saldo || 0) : formatUangLokal(bu.saldo || 0, imOper);
+          return '<button type="button" class="chip-tombol' + (selB ? ' pilih' : '') + '" data-aksi="bankOperUnit:' + esc(negOper) + '|' + esc(bu.id) + '">' + esc(bu.singkat || bu.nama) + ' (' + esc(salTks) + ')</button>';
+        }).join('') + '</div></div></div>';
+      return barNeg + barBank;
+    };
     if (tabB === 'tunai') {
-      html += '<h3 class="subjudul">Tarik Tunai ke Dompet Pribadi (Dompet: ' + rupiah(UANG.dompet(S)) + ')</h3>' +
-        tombolNominalGrid('tarikDompet', NOMINAL_TARIK) +
-        '<h3 class="subjudul">Setor Tunai dari Dompet Pribadi ke Bank ' + esc(b.nama) + '</h3>' +
-        tombolNominalGrid('setor', NOMINAL_SEMUA) +
-        '<p class="catatan">' + (b.tunai ? 'Setor/tarik ≤Rp1jt via ' + esc(b.tunai.tempat) + ' (biaya ' + rupiah(b.tunai.biaya) + '); nominal besar otomatis via Teller bebas biaya.' : 'Bebas biaya tarik & setor tunai melalui ATM / Teller ' + esc(b.nama) + '.') + '</p>';
+      html += buatPilihBankBar();
+      if (negOper !== 'id' && bLnUnitInfo) {
+        var preL = nominalPresetLokal(imOper);
+        var mkGridLn = function (aksiNm) {
+          return '<div class="chip-baris">' + preL.map(function (nm) {
+            var lbl = nm === 'semua' ? 'Semua' : formatUangLokal(nm, imOper);
+            return '<button type="button" class="chip-tombol" data-aksi="' + aksiNm + ':' + esc(negOper) + '|' + esc(bLnUnitInfo.id) + '|' + nm + '">' + esc(lbl) + '</button>';
+          }).join('') + '</div>';
+        };
+        html += '<h3 class="subjudul">Tarik Tunai dari ' + esc(bLnUnitInfo.nama) + ' → Dompet ' + esc(imOper.mata) + ' (Dompet: ' + esc(formatUangLokal(imOper.saldo || 0, imOper)) + ')</h3>' +
+          mkGridLn('tarikBankLn') +
+          '<h3 class="subjudul">Setor Tunai dari Dompet ' + esc(imOper.mata) + ' → ' + esc(bLnUnitInfo.nama) + '</h3>' +
+          mkGridLn('setorBankLn') +
+          '<p class="catatan">Transaksi ini murni memakai mata uang <b>' + esc(imOper.mata) + '</b> di <b>' + esc(bLnUnitInfo.nama) + '</b> (tidak menyentuh rekening Bank Indonesia / Rupiah).</p>';
+      } else {
+        html += '<h3 class="subjudul">Tarik Tunai ' + esc(b.nama) + ' → Dompet Rupiah (Dompet: ' + rupiah(UANG.dompet(S)) + ')</h3>' +
+          tombolNominalGrid('tarikDompet', NOMINAL_TARIK) +
+          '<h3 class="subjudul">Setor Tunai Dompet Rupiah → Bank ' + esc(b.nama) + '</h3>' +
+          tombolNominalGrid('setor', NOMINAL_SEMUA) +
+          '<p class="catatan">' + (b.tunai ? 'Setor/tarik ≤Rp1jt via ' + esc(b.tunai.tempat) + ' (biaya ' + rupiah(b.tunai.biaya) + '); nominal besar otomatis via Teller bebas biaya.' : 'Bebas biaya tarik & setor tunai melalui ATM / Teller ' + esc(b.nama) + '.') + '</p>';
+      }
     } else if (tabB === 'dunia') {
-      var LN = window.KK_LN;
       var negDef = (imAktB && imAktB.asing) ? imAktB.neg : 'my';
       var negSel = (app.bankNegPilih && app.bankNegPilih !== 'id') ? app.bankNegPilih : negDef;
       var imNeg = LN ? LN.infoMataUang(S, negSel) : imAktB;
@@ -2140,11 +2201,27 @@
           return '<div class="kartu-item"><div><span class="ki-tag">' + esc(imK.mata) + '</span><b>' + esc(labelNegaraPeta(nk)) + '</b><small>' + esc(bkAkt.singkat) + ' · ' + esc(formatUangLokal(totK, imK)) + '</small></div><div class="ki-aksi"><button type="button" class="chip-tombol pilih" data-aksi="valasPopNegBank:' + esc(nk) + '">Kelola</button></div></div>';
         }).join('') + '</div>' : '');
     } else if (tabB === 'tabungan') {
-      html += '<h3 class="subjudul">Simpan dari Rekening Utama → Tabungan Khusus</h3>' +
-        tombolNominalGrid('isiTabGaji', NOMINAL_SEMUA) +
-        '<h3 class="subjudul">Tarik dari Tabungan Khusus → Rekening Utama</h3>' +
-        tombolNominalGrid('tarikTabGaji', NOMINAL_SEMUA) +
-        '<p class="catatan">Dana di Tabungan Khusus aman dan tidak akan pernah terpotong otomatis oleh sistem, cicilan, gaji, maupun belanja kecuali kamu tarik sendiri.</p>';
+      html += buatPilihBankBar();
+      if (negOper !== 'id' && bLnUnitInfo) {
+        var preTab = nominalPresetLokal(imOper);
+        var mkTabLn = function (aksiNm) {
+          return '<div class="chip-baris">' + preTab.map(function (nm) {
+            var lbl = nm === 'semua' ? 'Semua' : formatUangLokal(nm, imOper);
+            return '<button type="button" class="chip-tombol" data-aksi="' + aksiNm + ':' + esc(negOper) + '|' + esc(bLnUnitInfo.id) + '|' + nm + '">' + esc(lbl) + '</button>';
+          }).join('') + '</div>';
+        };
+        html += '<h3 class="subjudul">Simpan dari ' + esc(bLnUnitInfo.nama) + ' → Tabungan Khusus (' + esc(imOper.mata) + ')</h3>' +
+          mkTabLn('simpanTabLn') +
+          '<h3 class="subjudul">Tarik dari Tabungan Khusus (' + esc(formatUangLokal(tabLnOper, imOper)) + ') → ' + esc(bLnUnitInfo.nama) + '</h3>' +
+          mkTabLn('tarikTabLn') +
+          '<p class="catatan">Tabungan Khusus di <b>' + esc(bLnUnitInfo.nama) + '</b> tersimpan aman dalam mata uang <b>' + esc(imOper.mata) + '</b> dan tidak tercampur dengan Bank Indonesia.</p>';
+      } else {
+        html += '<h3 class="subjudul">Simpan dari Rekening ' + esc(b.nama) + ' → Tabungan Khusus (IDR)</h3>' +
+          tombolNominalGrid('isiTabGaji', NOMINAL_SEMUA) +
+          '<h3 class="subjudul">Tarik dari Tabungan Khusus (IDR) → Rekening ' + esc(b.nama) + '</h3>' +
+          tombolNominalGrid('tarikTabGaji', NOMINAL_SEMUA) +
+          '<p class="catatan">Dana di Tabungan Khusus aman dan tidak akan pernah terpotong otomatis oleh sistem, cicilan, gaji, maupun belanja kecuali kamu tarik sendiri.</p>';
+      }
     } else if (tabB === 'kredit') {
       var pl = UANG.siapkanPaylater ? UANG.siapkanPaylater(S) : { limit: 3000000, tagihan: 0, denda: 0, status: 'aktif' };
       var sisaPl = UANG.sisaLimitPaylater ? UANG.sisaLimitPaylater(S) : pl.limit;
@@ -2493,7 +2570,7 @@
           '<div class="kartu-hero" style="background:linear-gradient(135deg,#1e3a8a,#3b82f6);margin-bottom:8px">' +
             '<small>' + esc(pf.namaSektor) + ' · ' + esc(curJob.kantorNama) + ' · ' + (pf.hariKerja >= 6 ? '6 Hr (Sen–Sab)' : '5 Hr (Sen–Jum)') + ' ' + (curJob.jamMasuk || 8) + '.00–' + (curJob.jamPulang || 17) + '.00</small>' +
             '<b>' + esc(curJob.nama) + ' — ' + esc(pangkatNow) + ' (Lv.' + (kSt.level || 1) + ')</b>' +
-            '<small style="margin-top:3px;opacity:.92">Gaji Pokok: ' + rupiah(gajiCur) + '/bln · Hadir: ' + (kSt.hadirBulan || 0) + '/' + slip.targetHari + ' hr · Cuti: ' + (kSt.cuti || 0) + ' hr · SP: ' + (spCount ? ('⚠️ SP' + spCount) : 'Bersih ✓') + '</small>' +
+            '<small style="margin-top:3px;opacity:.92">Gaji Pokok: ' + formatUangAktif(gajiCur) + '/bln · Hadir: ' + (kSt.hadirBulan || 0) + '/' + slip.targetHari + ' hr · Cuti: ' + (kSt.cuti || 0) + ' hr · SP: ' + (spCount ? ('⚠️ SP' + spCount) : 'Bersih ✓') + '</small>' +
             '<div style="margin-top:6px"><small>KPI & Performa Bulan Ini: <b>' + slip.kpi + '%</b>' + (pf.bonusKuartal ? ' (≥80% bonus kuartal)' : '') + (pf.gajiKe13 ? ' · +Gaji ke-13 (Jun)' : '') + '</small><div class="meteran" style="height:6px;margin-top:3px;background:rgba(255,255,255,.25)"><i style="width:' + slip.kpi + '%;background:#fde047"></i></div></div>' +
           '</div>' +
           '<div class="kartu-item" style="margin-bottom:8px"><b>🖥️ Meja Kerja & Tugas Harian (' + (hariIniKerja ? (hr.cuti ? '🏖️ Cuti Resmi' : hr.absen ? '✅ Sudah Absen' : '⏰ Belum Absen') : '🗓️ Hari Libur') + ')</b>' +
@@ -2508,15 +2585,15 @@
             '</div>' +
             '<small style="display:block;margin-top:6px;color:var(--tinta-pudar)">' + pf.tugasInti.ikon + ' <b>SOP Inti:</b> ' + esc(pf.tugasInti.ket) + '<br>' + pf.tugasKhusus.ikon + ' <b>Tugas Khusus:</b> ' + esc(pf.tugasKhusus.ket) + '</small>' +
           '</div>' +
-          '<details class="kartu-lipat" style="margin-bottom:8px"><summary>💵 Estimasi Slip Gaji Bulan Ini: <b>' + rupiah(slip.totalBersih) + '</b></summary>' +
+          '<details class="kartu-lipat" style="margin-bottom:8px"><summary>💵 Estimasi Slip Gaji Bulan Ini: <b>' + formatUangAktif(slip.totalBersih) + '</b></summary>' +
             '<div style="font-size:12px;margin-top:6px;line-height:1.65">' +
-              '• Gaji Pokok (prorata ' + slip.hadir + '/' + slip.targetHari + ' hr): <b>' + rupiah(slip.pokokProrata) + '</b><br>' +
-              '• Tunjangan Makan & Transport: <b>' + rupiah(slip.tunjMakan + slip.tunjTrans) + '</b><br>' +
-              (slip.tunjJab > 0 ? '• Tunjangan Jabatan / Tukin: <b>' + rupiah(slip.tunjJab) + '</b><br>' : '') +
-              '• Insentif / Komisi / Jaspel / Premi: <b style="color:#15803d">+' + rupiah(slip.insentif) + '</b><br>' +
-              '• Lembur (' + (kSt.jamLemburBulan || 0) + ' jam): <b style="color:#15803d">+' + rupiah(slip.lembur) + '</b><br>' +
-              (slip.potongan > 0 ? '• Potongan Telat/Mangkir/Selisih: <b style="color:#dc2626">-' + rupiah(slip.potongan) + '</b><br>' : '') +
-              '<div style="border-top:1px dashed rgba(0,0,0,.15);margin-top:4px;padding-top:4px"><b>Total Estimasi Cair Tgl 1: ' + rupiah(slip.totalBersih) + '</b></div>' +
+              '• Gaji Pokok (prorata ' + slip.hadir + '/' + slip.targetHari + ' hr): <b>' + formatUangAktif(slip.pokokProrata) + '</b><br>' +
+              '• Tunjangan Makan & Transport: <b>' + formatUangAktif(slip.tunjMakan + slip.tunjTrans) + '</b><br>' +
+              (slip.tunjJab > 0 ? '• Tunjangan Jabatan / Tukin: <b>' + formatUangAktif(slip.tunjJab) + '</b><br>' : '') +
+              '• Insentif / Komisi / Jaspel / Premi: <b style="color:#15803d">+' + formatUangAktif(slip.insentif) + '</b><br>' +
+              '• Lembur (' + (kSt.jamLemburBulan || 0) + ' jam): <b style="color:#15803d">+' + formatUangAktif(slip.lembur) + '</b><br>' +
+              (slip.potongan > 0 ? '• Potongan Telat/Mangkir/Selisih: <b style="color:#dc2626">-' + formatUangAktif(slip.potongan) + '</b><br>' : '') +
+              '<div style="border-top:1px dashed rgba(0,0,0,.15);margin-top:4px;padding-top:4px"><b>Total Estimasi Cair Tgl 1: ' + formatUangAktif(slip.totalBersih) + '</b></div>' +
             '</div></details>' +
           '<details class="kartu-lipat" style="margin-bottom:10px"><summary>📋 Aturan Resmi Profesi & Riwayat Slip (' + (kSt.riwayatSlip || []).length + ')</summary>' +
             '<div style="font-size:12px;margin-top:6px;line-height:1.55">' +
@@ -2542,7 +2619,7 @@
           var cocok = HIDUP.levelDidik(did) >= kj.minLvl && kedOk && dokOk, akt = curJob && curJob.id === kj.id;
           var gjEf = HIDUP.gajiEfektif(S, kj), adaBns = gjEf > kj.gaji;
           var tagSyarat = kj.syaratKedinasan ? 'Kedinasan' : kj.syaratDokter === 'spesialis' ? 'PPDS Sp.' : kj.syaratDokter === 'sip' ? 'dr. + SIP' : HIDUP.PENDIDIKAN[kj.minLvl - 1].nama;
-          return '<div class="kartu-item' + (!cocok ? ' redup' : '') + '"><div><div class="ki-top"><span class="ki-tag">' + esc(tagSyarat) + '</span>' + (akt ? '<span class="ki-tag milik">Aktif</span>' : adaBns ? '<span class="ki-tag milik">+15% Linear</span>' : '') + '</div><b>' + esc(kj.nama) + '</b><small>' + esc(kj.kantorNama) + ' · ' + (kj.hariKerja >= 6 ? '6 hr' : '5 hr') + ' · ' + (kj.jamMasuk || 8) + '–' + (kj.jamPulang || 17) + '<br>' + esc(kj.ket || '') + '</small><div class="ki-harga">' + rupiahPendek(gjEf) + '/bln</div></div>' +
+          return '<div class="kartu-item' + (!cocok ? ' redup' : '') + '"><div><div class="ki-top"><span class="ki-tag">' + esc(tagSyarat) + '</span>' + (akt ? '<span class="ki-tag milik">Aktif</span>' : adaBns ? '<span class="ki-tag milik">+15% Linear</span>' : '') + '</div><b>' + esc(kj.nama) + '</b><small>' + esc(kj.kantorNama) + ' · ' + (kj.hariKerja >= 6 ? '6 hr' : '5 hr') + ' · ' + (kj.jamMasuk || 8) + '–' + (kj.jamPulang || 17) + '<br>' + esc(kj.ket || '') + '</small><div class="ki-harga">' + formatUangAktif(gjEf) + '/bln</div></div>' +
             '<div class="ki-aksi">' + (akt ? '<small>Pekerjaan saat ini ✓</small>' : '<button type="button" class="chip-tombol pilih" data-aksi="lamarKerja:' + kj.id + '"' + (!cocok ? ' disabled' : '') + '>' + (cocok ? 'Lamar' : 'Butuh ' + tagSyarat) + '</button>') + '</div></div>';
         }).join('') + '</div>';
     }
@@ -7083,7 +7160,7 @@
           var jtPsCard = (DIRI.isIstriPornstar && DIRI.isIstriPornstar(ps) && DIRI.siapkanJamTerbangPornstar) ? (DIRI.siapkanKatalogVideoIstri && DIRI.siapkanKatalogVideoIstri(ps, S), DIRI.siapkanJamTerbangPornstar(ps, S)) : null;
           html += '<div class="kartu-pesanan" style="margin-bottom:8px;padding:10px 12px;border-radius:12px;background:rgba(194,24,91,.09)">' +
             '<b>❤️ ' + esc(ps.nama) + ' (' + DIRI.labelPeran(S, ps) + (daftarPas.length > 1 ? ' #' + (idxP + 1) : '') + ')' + esc(ketHamil) + (ps.foreplayHari === S.hari ? ' · 🔥 Foreplay' : '') + '</b>' +
-            '<small>Bahagia: <b>' + Math.round(ps.bahagia || 90) + '%</b> · Dompet: <b>' + rupiahPendek(ps.dompet || 0) + '</b> · Tab: <b>' + rupiahPendek(ps.tabungan || 0) + '</b>' + (S.utangPasangan ? ' · Utang: <b>' + rupiahPendek(S.utangPasangan) + '</b>' : '') + '</small>' +
+            '<small>Bahagia: <b>' + Math.round(ps.bahagia || 90) + '%</b> · Dompet: <b>' + formatUangOrang(ps.dompet || 0, ps, true) + '</b> · Tab: <b>' + formatUangOrang(ps.tabungan || 0, ps, true) + '</b>' + (S.utangPasangan ? ' · Utang: <b>' + formatUangOrang(S.utangPasangan, ps, true) + '</b>' : '') + '</small>' +
             (ps.hpPribadi || (ps.koleksiBranded && ps.koleksiBranded.length) ? '<small style="display:block;color:#0f766e">📱 HP: <b>' + esc((ps.hpPribadi && ps.hpPribadi.nama) || 'Standar') + '</b>' + (ps.koleksiBranded && ps.koleksiBranded.length ? (' · 👜 Branded: ' + esc(ps.koleksiBranded.slice(0, 3).map(function (b) { return b.nama; }).join(', ')) + (ps.koleksiBranded.length > 3 ? (' +' + (ps.koleksiBranded.length - 3) + ' lagi') : '')) : '') + '</small>' : '') +
             (jtPsCard ? '<small style="display:block;color:' + esc(jtPsCard.info.warna) + ';font-weight:800;margin-top:2px">' + jtPsCard.info.ikon + ' ' + esc(jtPsCard.info.gelar) + ' · ⏱️ Jam Terbang HB: ' + esc(jtPsCard.teks) + '</small>' : '') +
             kotakHamil +
@@ -7121,7 +7198,7 @@
             '<details class="kartu-lipat"><summary>💸 Pinjam & Minta Bantuan Dana</summary><div class="chip-baris">' +
             '<button type="button" class="chip-tombol" data-aksi="pinjamPas:' + ps.id + '|500000">Pinjam 500rb</button>' +
             '<button type="button" class="chip-tombol" data-aksi="pinjamPas:' + ps.id + '|2000000">Pinjam 2jt</button>' +
-            '<button type="button" class="chip-tombol pilih" data-aksi="pinjamPas:' + ps.id + '|semua">Pinjam Semua (' + rupiahPendek((ps.tabungan || 0) + (ps.dompet || 0)) + ')</button>' +
+            '<button type="button" class="chip-tombol pilih" data-aksi="pinjamPas:' + ps.id + '|semua">Pinjam Semua (' + formatUangOrang((ps.tabungan || 0) + (ps.dompet || 0), ps, true) + ')</button>' +
             (S.utangPasangan > 0 ? '<button type="button" class="chip-tombol pilih" data-aksi="bayarUtangPas:1">Lunasi Utang</button>' : '') +
             '<button type="button" class="chip-tombol" data-aksi="mintaBantu:1000000">Bantu 1jt</button>' +
             '<button type="button" class="chip-tombol" data-aksi="mintaBantu:semua">Bantu Semua</button></div></details></div>';
@@ -7167,7 +7244,7 @@
           var kKuliahNama = kl.kuliah && typeof kl.kuliah === 'object' ? (kl.kuliah.nama || '') : (kl.kuliah || '');
           var kSekolahNama = kl.sekolah && typeof kl.sekolah === 'object' ? (kl.sekolah.nama || '') : (kl.sekolah || '');
           var subRingkas = isPas
-            ? ((kKerjaNama ? 'Kerja: ' + kKerjaNama + (kKerjaGaji ? ' (' + rupiahPendek(kKerjaGaji) + ')' : '') : 'Di rumah') + (kKuliahNama ? ' · Kuliah ' + kKuliahNama : ''))
+            ? ((kKerjaNama ? 'Kerja: ' + kKerjaNama + (kKerjaGaji ? ' (' + formatUangOrang(kKerjaGaji, kl, true) + ')' : '') : 'Di rumah') + (kKuliahNama ? ' · Kuliah ' + kKuliahNama : ''))
             : (isIpar ? ('Ipar · ' + (kl.aktivitas === 'kerja' ? 'Bekerja' : 'Di rumah')) : (kSekolahNama ? 'Sekolah: ' + kSekolahNama : (kKuliahNama ? 'Kuliah: ' + kKuliahNama : usia + ' thn')));
           var isiLipat = '<div style="display:flex;gap:5px;align-items:center;margin-bottom:5px"><input id="in-nama-' + esc(kl.id) + '" class="input-teks" type="text" maxlength="24" style="margin:0;flex:1;padding:6px 8px" value="' + esc(kl.nama) + '"><button type="button" class="chip-tombol pilih" data-aksi="simpanNamaKel:' + kl.id + '">Nama</button></div>' +
             '<div style="display:flex;gap:5px;align-items:center;margin-bottom:6px"><input id="in-ttl-' + esc(kl.id) + '" class="input-teks" type="date" style="margin:0;flex:1;padding:6px 8px" value="' + esc(kl.tglLahir) + '"><button type="button" class="chip-tombol pilih" data-aksi="simpanTtlKel:' + kl.id + '">TTL</button></div>';
@@ -7198,7 +7275,7 @@
               '<button type="button" class="chip-tombol' + (!kl.kerja ? ' pilih' : '') + '" data-aksi="kerjaPas:' + kl.id + '|berhenti">Di rumah</button>' +
               (N.kerjaPasangan || []).map(function (kj) {
                 var aktifK = kl.kerja && kl.kerja.id === kj.id, punyaGelar = !kj.butuh || (kl.lulus || []).indexOf(kj.butuh) >= 0;
-                return '<button type="button" class="chip-tombol' + (aktifK ? ' pilih' : '') + '"' + (punyaGelar ? '' : ' style="opacity:.55"') + ' data-aksi="kerjaPas:' + kl.id + '|' + kj.id + '">' + esc(kj.nama.split(' (')[0]) + ' (' + rupiahPendek(kj.gaji) + ')</button>';
+                return '<button type="button" class="chip-tombol' + (aktifK ? ' pilih' : '') + '"' + (punyaGelar ? '' : ' style="opacity:.55"') + ' data-aksi="kerjaPas:' + kl.id + '|' + kj.id + '">' + esc(kj.nama.split(' (')[0]) + ' (' + formatUangOrang(kj.gaji, kl, true) + ')</button>';
               }).join('') + '</div><div class="chip-baris" style="margin-top:6px">' +
               (kl.prosesCerai
                 ? '<button type="button" class="chip-tombol aktif-on" data-aksi="rujukPas:' + kl.id + '">🕊️ Rujuk & Cabut Gugatan</button>'
@@ -7597,6 +7674,13 @@
     if (opsi && opsi.rp) return rupiah(rpJml);
     if (window.KK_LN && window.KK_LN.formatDariRp && S) return window.KK_LN.formatDariRp(S, rpJml, opsi);
     return rupiah(rpJml);
+  }
+  function formatUangOrang(rpJml, orangObj, pendek) {
+    var kabO = (orangObj && DIRI && DIRI.kotaKeluarga) ? DIRI.kotaKeluarga(S, orangObj) : ((orangObj && orangObj.kabId) || kotaAktifSekarang());
+    var negO = (window.KK_LN && window.KK_LN.negaraKab) ? window.KK_LN.negaraKab(kabO) : 'id';
+    if (!negO || negO === 'id') return pendek ? rupiahPendek(rpJml) : rupiah(rpJml);
+    if (window.KK_LN && window.KK_LN.formatDariRp && S) return window.KK_LN.formatDariRp(S, rpJml, { neg: negO });
+    return pendek ? rupiahPendek(rpJml) : rupiah(rpJml);
   }
   function formatUangLokal(nomLokal, im) {
     if (window.KK_LN && window.KK_LN.formatNominalLokal && im) return window.KK_LN.formatNominalLokal(nomLokal, im);
@@ -9045,6 +9129,40 @@
     }
     else if (nama === 'markup') { var pm = nilai.split('-'); ANTAR.aturMarkup(S, pm[0], +pm[1]); simpan(); app.pesan = ''; }
     else if (nama === 'bayarSales') hasilAksi(STOK.bayarSales(S, +nilai), 'Tagihan sales lunas.');
+    else if (nama === 'bankOperNeg') {
+      app.bankOperNeg = nilai || 'id';
+      app.bankOperUnit = null;
+      app.pesan = '';
+    }
+    else if (nama === 'bankOperUnit') {
+      var pbU = String(nilai || '').split('|'), ngU = pbU[0] || 'id', idU = pbU[1] || '';
+      app.bankOperNeg = ngU;
+      app.bankOperUnit = idU;
+      if (ngU === 'id' && idU && UANG && UANG.pilihBankIndo) UANG.pilihBankIndo(S, idU);
+      else if (ngU !== 'id' && idU && window.KK_LN && window.KK_LN.pilihBankLn) window.KK_LN.pilihBankLn(S, ngU, idU);
+      app.pesan = '';
+      perbaruiHUD(true);
+    }
+    else if (nama === 'setorBankLn' && window.KK_LN) {
+      var psL = String(nilai || '').split('|'), ngSL = psL[0], bkSL = psL[1], nomSL = psL[2] === 'semua' ? 'semua' : +psL[2];
+      var rSL = window.KK_LN.pindahBankLnDompet(S, ngSL, 'setor', nomSL, bkSL);
+      hasilAksi(rSL && rSL.ok ? true : rSL, rSL && rSL.ok ? ('Setor tunai ' + formatUangLokal(rSL.jml, rSL.info) + ' ke ' + rSL.bank.nama + ' berhasil!') : '');
+    }
+    else if (nama === 'tarikBankLn' && window.KK_LN) {
+      var ptL = String(nilai || '').split('|'), ngTL = ptL[0], bkTL = ptL[1], nomTL = ptL[2] === 'semua' ? 'semua' : +ptL[2];
+      var rTL = window.KK_LN.pindahBankLnDompet(S, ngTL, 'tarik', nomTL, bkTL);
+      hasilAksi(rTL && rTL.ok ? true : rTL, rTL && rTL.ok ? ('Tarik tunai ' + formatUangLokal(rTL.jml, rTL.info) + ' dari ' + rTL.bank.nama + ' ke dompet ' + rTL.info.mata + ' berhasil!') : '');
+    }
+    else if (nama === 'simpanTabLn' && window.KK_LN) {
+      var pspL = String(nilai || '').split('|'), ngSp = pspL[0], bkSp = pspL[1], nomSp = pspL[2] === 'semua' ? 'semua' : +pspL[2];
+      var rSp = window.KK_LN.tabunganBankLn(S, ngSp, bkSp, 'simpan', nomSp);
+      hasilAksi(rSp && rSp.ok ? true : rSp, rSp && rSp.ok ? ('Berhasil menabung ' + formatUangLokal(rSp.jml, rSp.info) + ' ke Tabungan Khusus ' + rSp.bank.nama + ' (' + rSp.info.mata + ').') : '');
+    }
+    else if (nama === 'tarikTabLn' && window.KK_LN) {
+      var ptkL = String(nilai || '').split('|'), ngTk = ptkL[0], bkTk = ptkL[1], nomTk = ptkL[2] === 'semua' ? 'semua' : +ptkL[2];
+      var rTkL = window.KK_LN.tabunganBankLn(S, ngTk, bkTk, 'tarik', nomTk);
+      hasilAksi(rTkL && rTkL.ok ? true : rTkL, rTkL && rTkL.ok ? ('Berhasil menarik ' + formatUangLokal(rTkL.jml, rTkL.info) + ' dari Tabungan Khusus ' + rTkL.bank.nama + '.') : '');
+    }
     else if (nama === 'setor') hasilAksi(UANG.setor(S, v === Infinity ? 'semua' : v, 'dompet'), 'Setor tunai dari dompet pribadi ke rekening berhasil.');
     else if (nama === 'tarikDompet') hasilAksi(UANG.tarik(S, v, 'dompet'), 'Tarik tunai berhasil, uang masuk dompet pribadi.');
     else if (nama === 'tukar') hasilAksi(UANG.tukarReceh(S, v), 'Uang besar sudah ditukar ke uang kecil.');
@@ -9940,7 +10058,8 @@
         else S.menit = jamHt + rHt.menit;
         S.diri.hariTidurTerakhir = S.hari;
         S.diri.waktuBangunTerakhir = S.hari * 1440 + S.menit;
-        simpan(); perbaruiHUD(true); perbaruiAksi(); toast(rHt.teks, 3600);
+        var ckHt = DIRI.cekCheckoutHotel ? DIRI.cekCheckoutHotel(S) : null;
+        simpan(); perbaruiHUD(true); perbaruiAksi(); toast(rHt.teks + (ckHt && ckHt.teks ? (' ' + ckHt.teks) : ''), 4200);
         return;
       }
       toast(String(rHt || 'Gagal tidur di hotel.'), 2400);
@@ -12615,8 +12734,10 @@
     if (!paksa && travelKunci === key) return;
     travelKunci = key;
     var isMewah = (H.kelas || 1) >= 4;
+    var coHari = H.checkoutAt != null ? Math.floor(H.checkoutAt / 1440) : ((S.hari || 0) + 1);
+    var lblCo = coHari > (S.hari || 0) ? 'Besok 12:00' : 'Hari ini 12:00';
     el.innerHTML = '<div class="ojek-tunggu">' +
-      '<div class="ojek-baris"><span><b>🏨 ' + esc(H.nama) + '</b> · ' + esc(H.kotaNama || '') + (H.pasanganNama ? ' · 💑 ' + esc(H.pasanganNama) : '') + '</span><span>⚡ ' + Math.round(S.diri.stamina || 0) + '%</span></div>' +
+      '<div class="ojek-baris"><span><b>🏨 ' + esc(H.nama) + '</b> · ' + esc(H.kotaNama || '') + (H.pasanganNama ? ' · 💑 ' + esc(H.pasanganNama) : '') + ' · ⏳ CO ' + lblCo + '</span><span>⚡ ' + Math.round(S.diri.stamina || 0) + '%</span></div>' +
       '<div class="ojek-tombol" style="flex-wrap:wrap">' +
         '<button type="button" class="chip-tombol pilih" data-aksi="hotelTidur:1">😴 Tidur Hotel</button>' +
         (H.pasanganId ? '<button type="button" class="chip-tombol" style="background:#db2777;color:#fff;border-color:#be185d" data-aksi="hotelHbIstri:1">❤️ HB ' + esc(H.pasanganNama) + '</button>' : '') +
@@ -14064,10 +14185,10 @@
     var keu = DIRI.siapkanKeuanganIstri ? DIRI.siapkanKeuanganIstri(kl, S) : (kl.keuangan || { dompet: 0, tabungan: 0, log: [] });
     var hKeu = '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:7px 9px;margin:6px 0;font-size:11px">' +
       '<b>💰 Keuangan Pribadi ' + esc(kl.nama) + '</b><br>' +
-      '👛 Dompet: <b>' + rupiah(keu.dompet || 0) + '</b> · 🏦 Tabungan: <b>' + rupiah(keu.tabungan || 0) + '</b><br>' +
-      '<span style="color:var(--tinta-pudar)">Masuk: ' + rupiahPendek(keu.totalMasuk || 0) + ' · Terpakai belanja/gaya hidup/traktir: ' + rupiahPendek(keu.totalKeluar || 0) + '</span>' +
+      '👛 Dompet: <b>' + formatUangOrang(keu.dompet || 0, kl) + '</b> · 🏦 Tabungan: <b>' + formatUangOrang(keu.tabungan || 0, kl) + '</b><br>' +
+      '<span style="color:var(--tinta-pudar)">Masuk: ' + formatUangOrang(keu.totalMasuk || 0, kl, true) + ' · Terpakai belanja/gaya hidup/traktir: ' + formatUangOrang(keu.totalKeluar || 0, kl, true) + '</span>' +
       ((keu.log && keu.log.length) ? ('<details style="margin-top:4px"><summary style="cursor:pointer;font-weight:700;color:#15803d">📒 Catatan transaksi terbaru (' + keu.log.length + ')</summary><div style="margin-top:4px;max-height:110px;overflow-y:auto">' + keu.log.slice(0, 8).map(function (lg) {
-        return '<div style="display:flex;justify-content:space-between;border-top:1px dashed #dcfce7;padding:2px 0"><span>H' + (lg.hari || S.hari) + ' · ' + esc(lg.ket || '') + '</span><b style="color:' + (lg.tipe === 'masuk' ? '#15803d' : '#be123c') + '">' + (lg.tipe === 'masuk' ? '+' : '-') + rupiahPendek(lg.jumlah || 0) + '</b></div>';
+        return '<div style="display:flex;justify-content:space-between;border-top:1px dashed #dcfce7;padding:2px 0"><span>H' + (lg.hari || S.hari) + ' · ' + esc(lg.ket || '') + '</span><b style="color:' + (lg.tipe === 'masuk' ? '#15803d' : '#be123c') + '">' + (lg.tipe === 'masuk' ? '+' : '-') + formatUangOrang(lg.jumlah || 0, kl, true) + '</b></div>';
       }).join('') + '</div></details>') : '') +
     '</div>';
 
@@ -14091,7 +14212,7 @@
       var phLnSelesai = !!(kl.phLuar && (S.hari || 0) >= (kl.phLuar.sampaiHari || 0));
       hKontrak = '<div class="kartu-pesanan" style="margin:6px 0;padding:7px 9px;background:#fdf2f8;border:1px solid #fbcfe8">' +
         '<b>📝 ' + (kl.kontrakKerja ? ('Kontrak Aktif: ' + esc(kl.kontrakKerja.nama)) : 'Karier Aktris') + '</b>' +
-        (kl.kontrakKerja ? ('<br><small>Gaji: <b>' + rupiahPendek(kl.kontrakKerja.gajiBln) + '/bln</b> · Sisa: <b>' + ssKtr + ' hr</b> · Denda putus: <b>' + rupiahPendek(kl.kontrakKerja.dendaPutus) + '</b></small>') : '') +
+        (kl.kontrakKerja ? ('<br><small>Gaji: <b>' + formatUangOrang(kl.kontrakKerja.gajiBln, kl, true) + '/bln</b> · Sisa: <b>' + ssKtr + ' hr</b> · Denda putus: <b>' + formatUangOrang(kl.kontrakKerja.dendaPutus, kl, true) + '</b></small>') : '') +
         infoRank + infoJtK + infoPhLuar + infoCuti + infoSyutingNow + infoPamit + infoTaw +
         '<div class="chip-baris" style="margin-top:5px">' +
           (isPs ? '<button type="button" class="chip-tombol pilih" style="background:#18181b;color:#ff9000;border-color:#ff9000" data-aksi="bukaPornhubIstri:' + kl.id + '">🟠 Profil Pornhub (' + ((kl.videoRilis && kl.videoRilis.length) || 0) + ')</button>' : '') +
@@ -16991,7 +17112,13 @@
     }
     } catch (errLog) { if (window.console && console.error && (S._errLog = (S._errLog || 0) + 1) <= 3) console.error('putar logic error:', errLog && errLog.stack ? errLog.stack : errLog); }
     try {
-    if (main && S.hotelAktif && S.hotelAktif.id) panelHotelKamar();
+    if (main && S.hotelAktif && S.hotelAktif.id) {
+      if (DIRI && DIRI.cekCheckoutHotel) {
+        var ckLiveH = DIRI.cekCheckoutHotel(S);
+        if (ckLiveH && ckLiveH.teks) { toast(ckLiveH.teks, 4200); perbaruiHUD(true); perbaruiAksi(); }
+      }
+      if (S.hotelAktif && S.hotelAktif.id) panelHotelKamar();
+    }
     else if (main && trv) panelTravel();
     if (main && !S.hotelAktif && !trv && S.kapalExpress && S.kapalExpress.trip) panelKapal();
     if (main && S.transit) panelTransit();
