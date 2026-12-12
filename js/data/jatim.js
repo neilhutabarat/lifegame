@@ -258,7 +258,7 @@
       ['kabm_pakisaji', 'Pakisaji', -8.1245, 112.66, 'bukit', 'Permanu|Karangpandan|Glanggang|Sutojayan|Wonokerso|Karangduren|Pakisaji|Jatisari|Wadung|Genengan|Kebonagung|Kendalpayak'],
       ['kabm_tajinan', 'Tajinan', -8.095, 112.4882, 'bukit', 'Tambakasri|Tangkilsari|Jambearjo|Jatisari|Pandanmulyo|Ngawonggo|Purwosekar|Gunungronggo|Gunungsari|Tajinan|Randugading|Sumbersuko'],
       ['kabm_tumpang', 'Tumpang', -8.1996, 112.588, 'bukit', 'Ngingit|Kidal|Kambingan|Pandanajeng|Pulungdowo|Bokor|Slamet|Wringinsongo|Malangsuko|Tumpang|Tulusbesar|Benjor|Duwet Krajan'],
-      ['kabm_pakis', 'Pakis', -8.0734, 112.6157, 'bukit', 'Sekarpuro|Ampeldento|Sumberkradenan|Kedungrejo|Banjarrejo|Pucang Songo|Sukoanyar|Sumberpasir|Pakiskembar|Pakisjajar|Bunutwetan|Asrikaton|Saptorenggo|Mangliawan|Tirtomoyo'],
+      ['kabmal_pakis', 'Pakis', -8.0734, 112.6157, 'bukit', 'Sekarpuro|Ampeldento|Sumberkradenan|Kedungrejo|Banjarrejo|Pucang Songo|Sukoanyar|Sumberpasir|Pakiskembar|Pakisjajar|Bunutwetan|Asrikaton|Saptorenggo|Mangliawan|Tirtomoyo'],
       ['kabm_jabung', 'Jabung', -8.1546, 112.4714, 'bukit', 'Kenongo|Ngadirejo|Taji|Pandansari Lor|Sukopuro|Sidorejo|Sukolilo|Sidomulyo|Gading Kembar|Kemantren|Argosari|Slamparejo|Kemiri|Jabung|Gunung Jati'],
       ['kabm_lawang', 'Lawang', -8.1631, 112.6587, 'bukit', 'Sidoluhur|Srigading|Sidodadi|Bedali|Kalirejo|Mulyoarjo|Sumber Ngepoh|Sumber Porong|Turirejo|Lawang|Ketindan|Wonorejo'],
       ['kabm_singosari', 'Singosari', -8.067, 112.527, 'bukit', 'Langlang|Tunjungtirto|Banjararum|Watugede|Dengkol|Wonorejo|Baturetno|Tamanharjo|Losari|Pagentan|Purwoasri|Klampok|Gunungrejo|Candirenggo|Ardimulyo|Randuagung|Toyomarto'],

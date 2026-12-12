@@ -100,7 +100,7 @@
     var kabTrvSuhu = trSuhu
       ? ((trSuhu.trip && trSuhu.trip.simpul && trSuhu.trip.simpul[trSuhu.trip.idx]) || trSuhu.di || null)
       : null;
-    var kabSuhu = kabTrvSuhu || (S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) || S.kota || 'pontianak';
+    var kabSuhu = kabTrvSuhu || (S.ojek && S.ojek.online && S.ojek.lokasi && S.ojek.lokasi.kabId) || S.kota || 'pontianak';
     var base = SUHU_DASAR[kabSuhu] != null ? SUHU_DASAR[kabSuhu] : (SUHU_DASAR[S.kota] != null ? SUHU_DASAR[S.kota] : 29.0);
     /* kurva suhu harian: paling sejuk ~05.00, paling panas ~14.00 */
     var diurnal = -Math.cos(((jam - 5) / 24) * Math.PI * 2) * 4.4;

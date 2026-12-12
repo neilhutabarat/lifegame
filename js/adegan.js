@@ -10448,7 +10448,7 @@
     teksTengah(RUTE_NAMA(f.kota) + (f.tujuan ? ' → ' + RUTE_NAMA(f.tujuan) : ''), yJudulLayar(G.carY - 82), 17);
     hujanTravel(s, t);
   }
-  function RUTE_NAMA(id) { return g.KK_RUTE && g.KK_RUTE.nama ? g.KK_RUTE.nama(id) : id; }
+  function RUTE_NAMA(id) { return String((g.KK_RUTE && g.KK_RUTE.nama ? g.KK_RUTE.nama(id) : id) || ''); }
   /* jalan raya antarkota (Continuous Biome Morphing + GTA V HD + Puddles & Splash) */
   function gambarJalanTravel(s, t, dt) {
     var f = s.travel, m = s.menit % 1440, G = geomTravel(s), hor = G.hor, jt = G.jalanTop, u = f.u;
@@ -10490,7 +10490,7 @@
       }
     }
     gambarHujanRealistis(s, t, jt, 0);
-    teksTengah((f.judulA || RUTE_NAMA(f.dari)).slice(0, 22) + ' → ' + (f.judulB || RUTE_NAMA(f.ke)).slice(0, 22), yJudulLayar(jt - 24), 15.5);
+    teksTengah(String(f.judulA || RUTE_NAMA(f.dari) || '').slice(0, 22) + ' → ' + String(f.judulB || RUTE_NAMA(f.ke) || '').slice(0, 22), yJudulLayar(jt - 24), 15.5);
   }
   function gambarKapalTravel(s, t) {
     var f = s.travel, m = s.menit % 1440, gp = gelap(m), G = geomTravel(s), hor = Math.min(G.hor - 40, H * 0.5);

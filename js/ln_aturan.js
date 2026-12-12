@@ -298,7 +298,7 @@
       if (nTr && nTr !== 'id') return nTr;
       return 'id';
     }
-    if (S.ojek && S.ojek.lokasi && S.ojek.lokasi.kabId) {
+    if (S.ojek && S.ojek.online && S.ojek.lokasi && S.ojek.lokasi.kabId) {
       var nOj = negaraKab(S.ojek.lokasi.kabId);
       if (nOj && nOj !== 'id') return nOj;
     }
@@ -312,7 +312,7 @@
     th: 'Thailand', mm: 'Myanmar', bd: 'Bangladesh', 'in': 'India',
     ph: 'Filipina', cn: 'Tiongkok', hk: 'Hong Kong', mo: 'Makau', tw: 'Taiwan', kr: 'Korea Selatan', jp: 'Jepang', kz: 'Kazakhstan', kg: 'Kirgizstan', uz: 'Uzbekistan', tm: 'Turkmenistan', tj: 'Tajikistan', af: 'Afghanistan', np: 'Nepal', bt: 'Bhutan', lk: 'Sri Lanka', mv: 'Maladewa', sy: 'Suriah', lb: 'Lebanon', ps: 'Palestina', az: 'Azerbaijan', ge: 'Georgia', am: 'Armenia', mn: 'Mongolia', kp: 'Korea Utara', cx: 'Pulau Christmas', cc: 'Kepulauan Cocos (Keeling)', au: 'Australia',
     ae: 'Uni Emirat Arab', qa: 'Qatar', bh: 'Bahrain', om: 'Oman', ye: 'Yaman', tr: 'Turki', cy: 'Siprus', gr: 'Yunani', bg: 'Bulgaria', ro: 'Rumania', rs: 'Serbia', mk: 'Makedonia Utara', al: 'Albania', me: 'Montenegro', ba: 'Bosnia & Herzegovina', hr: 'Kroasia', si: 'Slovenia', ru: 'Rusia', hu: 'Hungaria', at: 'Austria', cz: 'Ceko', sk: 'Slovakia', pl: 'Polandia', de: 'Jerman', ch: 'Swiss', li: 'Liechtenstein', it: 'Italia', va: 'Vatikan', sm: 'San Marino', mt: 'Malta',
-    it: 'Italia', de: 'Jerman', es: 'Spanyol', nl: 'Belanda', be: 'Belgia', lu: 'Luksemburg', fr: 'Prancis', mc: 'Monako', ad: 'Andorra', es: 'Spanyol', pt: 'Portugal', gb: 'Inggris', ie: 'Irlandia', dk: 'Denmark', se: 'Swedia', no: 'Norwegia', fi: 'Finlandia', is: 'Islandia', lt: 'Lituania', lv: 'Latvia', ee: 'Estonia', ua: 'Ukraina', md: 'Moldova', by: 'Belarus', ru: 'Rusia', ca: 'Kanada', us: 'Amerika Serikat', br: 'Brasil', co: 'Kolombia',
+    es: 'Spanyol', nl: 'Belanda', be: 'Belgia', lu: 'Luksemburg', fr: 'Prancis', mc: 'Monako', ad: 'Andorra', pt: 'Portugal', gb: 'Inggris', ie: 'Irlandia', dk: 'Denmark', se: 'Swedia', no: 'Norwegia', fi: 'Finlandia', is: 'Islandia', lt: 'Lituania', lv: 'Latvia', ee: 'Estonia', ua: 'Ukraina', md: 'Moldova', by: 'Belarus', ca: 'Kanada', us: 'Amerika Serikat', br: 'Brasil', co: 'Kolombia',
     pk: 'Pakistan', ir: 'Iran', iq: 'Irak', kw: 'Kuwait', jo: 'Yordania', sa: 'Arab Saudi',
     la: 'Laos', kh: 'Kamboja', vn: 'Vietnam'
   };
@@ -884,8 +884,11 @@
     setAksesLn(ke);
     return { ok: true, menit: 60, teks: Nb.bendera + ' Masuk ' + Nb.nama + ' lewat ' + p.nama + '. Bebas visa ' + Nb.hari + ' hari (sampai hari ke-' + ln.batas + ').' };
   }
+  function infoNegaraLn(kode) {
+    return NEGARA[kode] || { nama: NAMA_NEGARA_ID[kode] || String(kode || 'Luar Negeri').toUpperCase(), hari: 30, bendera: '🌍' };
+  }
   function deportasi(S, sebab, hariIni) {
-    var ln = S.ln, neg = ln.neg, N = NEGARA[neg];
+    var ln = S.ln, neg = ln.neg, N = infoNegaraLn(neg);
     ln.ban[neg] = (hariIni != null ? hariIni : (S.hari || 0)) + BAN_HARI;
     ln.neg = 'id'; ln.batas = -1; setAksesLn('id');
     if (S.rumah) delete S.rumah.wilayah;
@@ -895,14 +898,17 @@
   function gantiHari(S, nLama, nBaru) {
     var ln = siapkan(S), kabar = [];
     if (!diLN(S)) return kabar;
-    var N = NEGARA[ln.neg], sisa = ln.batas - nBaru;
+    var N = infoNegaraLn(ln.neg);
+    var punyaIzinTinggal = rumahDiLN(S) || (g.KK_VISA && ((g.KK_VISA.wargaDi && g.KK_VISA.wargaDi(S, ln.neg)) || (g.KK_VISA.visaAktif && g.KK_VISA.visaAktif(S, ln.neg))));
+    if (punyaIzinTinggal || !ln.batas || ln.batas <= 0) return kabar;
+    var sisa = ln.batas - nBaru;
     if (nBaru > ln.batas) { kabar.push(deportasi(S, 'overstay bebas visa ' + N.hari + ' hari', nBaru)); return kabar; }
     if (sisa <= 3 && sisa >= 0) kabar.push('⚠️ Imigrasi ' + N.nama + ': izin tinggal bebas visamu habis ' + (sisa === 0 ? 'HARI INI' : sisa + ' hari lagi') + '. Pulang lewat pos lintas batas!');
     return kabar;
   }
   function larangOjol(S) {
     if (!diLN(S)) return null;
-    return 'Pemegang paspor RI dengan bebas visa tidak boleh bekerja di ' + NEGARA[S.ln.neg].nama + ' (ojol/taksi daring butuh izin kerja & lisensi setempat).';
+    return 'Pemegang paspor RI dengan bebas visa tidak boleh bekerja di ' + infoNegaraLn(S.ln.neg).nama + ' (ojol/taksi daring butuh izin kerja & lisensi setempat).';
   }
   function rumahJauh(S) {
     if (!diLN(S)) return null;

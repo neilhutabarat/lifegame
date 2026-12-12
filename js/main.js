@@ -11955,64 +11955,6 @@
     if (!S.kec || S.kec <= 0) S.kec = 1;
     simpan(); perbaruiAksi(); perbaruiHUD(true);
   }
-  function mulaiSaksikanSyutingStudioLive(pasId, jadwalOpt) {
-    if (!S || !DIRI) return;
-    if (sedangAnimasi()) return toast('Selesaikan aktivitas atau adegan yang sedang berjalan dulu.', 2400);
-    var resSt = jadwalOpt
-      ? { ok: true, pasangan: (S.keluarga || []).filter(function (k) { return k.id === pasId && DIRI.adalahPasangan(k); })[0] || DIRI.pasanganAktif(S), jadwal: jadwalOpt, sudahCatat: !!jadwalOpt.sudahCatat }
-      : (DIRI.mulaiSaksikanSyutingStudio ? DIRI.mulaiSaksikanSyutingStudio(S, pasId) : 'Fitur studio belum siap.');
-    if (!resSt || !resSt.ok || !resSt.pasangan || !resSt.jadwal) {
-      return toast(String(resSt || 'Tidak bisa masuk ke studio syuting sekarang.'), 3000);
-    }
-    var ps = resSt.pasangan, jdw = resSt.jadwal;
-    if (ps.phLuar && (!S.kunjunganIstriLn || S.kunjunganIstriLn.pasId !== ps.id)) {
-      return toast('✈️ ' + ps.nama + ' sedang kontrak di ' + ps.phLuar.negaraNama + '. Terbang kunjungi dia dulu untuk ikut ke studio!', 3400);
-    }
-    var gIst = ps.gender || 'cewek', gLaw = gIst === 'cowok' ? 'cewek' : 'cowok';
-    var castRaw = (jdw.cast && jdw.cast.length) ? jdw.cast : [{ id: 'aktor_studio', nama: 'Aktor Studio' }];
-    var castList = castRaw.map(function (c, idx) {
-      var nmC = c.nama || ('Aktor ' + (idx + 1));
-      return { id: c.id || nmC, nama: nmC, g: gLaw, usia: 25 + (idx % 7), tp: warnaTampilanHex(null, gLaw, nmC) };
-    });
-    var c0 = castList[0];
-    var nmProdList = ['Kenji Sato', 'Marcus Vance', 'Bram Wijaya', 'Alexei Volkov', 'Lucas Moreau'];
-    var nmKamList = ['Dewa Pratama', 'Ryo Takahashi', 'Ethan Brooks', 'Hugo Silva'];
-    var seedN = (S.hari || 1) + castList.length + (jdw.sesi || 2);
-    var prodNama = nmProdList[seedN % nmProdList.length];
-    var kamNama = nmKamList[(seedN + 2) % nmKamList.length];
-    var totMen = Math.max(120, Math.round(jdw.sisaMenit || jdw.durasiMenit || 180));
-    tutupLembar(); if (R) tutupRacik();
-    _hbDockBuka = false;
-    S.hbRun = {
-      total: totMen, sisa: totMen, studioTotalAsli: jdw.durasiMenit || totMen,
-      studioSaksi: true, studioFast: false,
-      studioPasId: ps.id, studioJadwal: jdw, studioSudahCatat: !!resSt.sudahCatat,
-      studioPhNama: jdw.phNama || 'Studio PH', studioNegara: jdw.negaraNama || 'Indonesia',
-      studioVideoLabel: jdw.videoDurasiLabel || '1 jam 30 menit',
-      studioSesi: Math.max(1, jdw.sesi || 2), studioTake: 1, studioFase: 'prep',
-      studioProduser: prodNama, studioProduserTp: warnaTampilanHex(null, 'cowok', prodNama),
-      studioQuote: '💄 Persiapan set, make-up, lighting & briefing sebelum Take 1!',
-      studioSub: '🎥 Produser: ' + prodNama + ' · Video ~' + (jdw.videoDurasiLabel || '1 jam'),
-      studioCast: castList,
-      studioSuamiNama: S.namaPemain || 'Suami',
-      studioSuamiTp: warnaTampilanHex(S.profil && S.profil.tampilan, (S.profil && S.profil.gender) || 'cowok', S.namaPemain),
-      isLong: true, malam: false, bangun: 240,
-      teks: '🎬 Syuting studio selesai! Kerja ' + (jdw.durasiSyutingTeks || (Math.round(totMen / 60) + ' jam')) + ' menghasilkan video berdurasi ' + (jdw.videoDurasiLabel || '1 jam') + ' untuk ' + ps.nama + '.',
-      varian: 'kamar', gaya: 'romantis',
-      onlyfansCam: false, isPornhubCam: false, rekamMode: '', sgPh: false,
-      kameramenPeran: 'kameramen', kameramenNama: kamNama, kameramenGender: 'cowok', kameramenUsia: 28,
-      kameramenTp: warnaTampilanHex(null, 'cowok', kamNama),
-      istriDanPriaSaja: true,
-      castANama: ps.nama, castAGender: gIst, castATp: ps.tampilan || warnaTampilanHex(null, gIst, ps.nama), castAUsia: KAL.usia(S.hari, ps.tglLahir) || 24,
-      nama: c0.nama, gB: gLaw, partnerId: c0.id, partnerUsia: c0.usia, partnerTp: c0.tp,
-      extraPartners: castList.slice(1, 7),
-      penetrasiDetik: 0, foreplayDetik: 0, jedaDetik: 0, jumlahJeda: 0, jmlVariasi: Math.max(2, jdw.sesi || 2),
-      mult: 3, sumber: 'studio_saksi', pakaiKondom: true
-    };
-    if (!S.kec || S.kec <= 0) S.kec = 1;
-    simpan(); perbaruiAksi(); perbaruiHUD(true);
-    toast('🎬 Kamu ikut masuk ke studio ' + (jdw.phNama || 'PH') + ' · Total jadwal kerja ' + (jdw.durasiSyutingTeks || 'beberapa jam') + ' (target video ~' + (jdw.videoDurasiLabel || '1 jam') + ').', 4400);
-  }
   function mulaiHbIstriPria(lokasiObj, _sudahKonfirm) {
     if (window.KK_KAPAL && window.KK_KAPAL.sedangBertugas && window.KK_KAPAL.sedangBertugas(S)) { tutupLembar(); return toast('⚓ Kamu sedang bertugas di kapal — tidak bisa HB sekarang.', 3000); } /* P304 */
     var st = app._ipState || {};
@@ -12079,64 +12021,6 @@
     };
     if (!S.kec || S.kec <= 0) S.kec = 1;
     simpan(); perbaruiAksi(); perbaruiHUD(true);
-  }
-  function mulaiSaksikanSyutingStudioLive(pasId, jadwalOpt) {
-    if (!S || !DIRI) return;
-    if (sedangAnimasi()) return toast('Selesaikan aktivitas atau adegan yang sedang berjalan dulu.', 2400);
-    var resSt = jadwalOpt
-      ? { ok: true, pasangan: (S.keluarga || []).filter(function (k) { return k.id === pasId && DIRI.adalahPasangan(k); })[0] || DIRI.pasanganAktif(S), jadwal: jadwalOpt, sudahCatat: !!jadwalOpt.sudahCatat }
-      : (DIRI.mulaiSaksikanSyutingStudio ? DIRI.mulaiSaksikanSyutingStudio(S, pasId) : 'Fitur studio belum siap.');
-    if (!resSt || !resSt.ok || !resSt.pasangan || !resSt.jadwal) {
-      return toast(String(resSt || 'Tidak bisa masuk ke studio syuting sekarang.'), 3000);
-    }
-    var ps = resSt.pasangan, jdw = resSt.jadwal;
-    if (ps.phLuar && (!S.kunjunganIstriLn || S.kunjunganIstriLn.pasId !== ps.id)) {
-      return toast('✈️ ' + ps.nama + ' sedang kontrak di ' + ps.phLuar.negaraNama + '. Terbang kunjungi dia dulu untuk ikut ke studio!', 3400);
-    }
-    var gIst = ps.gender || 'cewek', gLaw = gIst === 'cowok' ? 'cewek' : 'cowok';
-    var castRaw = (jdw.cast && jdw.cast.length) ? jdw.cast : [{ id: 'aktor_studio', nama: 'Aktor Studio' }];
-    var castList = castRaw.map(function (c, idx) {
-      var nmC = c.nama || ('Aktor ' + (idx + 1));
-      return { id: c.id || nmC, nama: nmC, g: gLaw, usia: 25 + (idx % 7), tp: warnaTampilanHex(null, gLaw, nmC) };
-    });
-    var c0 = castList[0];
-    var nmProdList = ['Kenji Sato', 'Marcus Vance', 'Bram Wijaya', 'Alexei Volkov', 'Lucas Moreau'];
-    var nmKamList = ['Dewa Pratama', 'Ryo Takahashi', 'Ethan Brooks', 'Hugo Silva'];
-    var seedN = (S.hari || 1) + castList.length + (jdw.sesi || 2);
-    var prodNama = nmProdList[seedN % nmProdList.length];
-    var kamNama = nmKamList[(seedN + 2) % nmKamList.length];
-    var totMen = Math.max(120, Math.round(jdw.sisaMenit || jdw.durasiMenit || 180));
-    tutupLembar(); if (R) tutupRacik();
-    _hbDockBuka = false;
-    S.hbRun = {
-      total: totMen, sisa: totMen, studioTotalAsli: jdw.durasiMenit || totMen,
-      studioSaksi: true, studioFast: false,
-      studioPasId: ps.id, studioJadwal: jdw, studioSudahCatat: !!resSt.sudahCatat,
-      studioPhNama: jdw.phNama || 'Studio PH', studioNegara: jdw.negaraNama || 'Indonesia',
-      studioVideoLabel: jdw.videoDurasiLabel || '1 jam 30 menit',
-      studioSesi: Math.max(1, jdw.sesi || 2), studioTake: 1, studioFase: 'prep',
-      studioProduser: prodNama, studioProduserTp: warnaTampilanHex(null, 'cowok', prodNama),
-      studioQuote: '💄 Persiapan set, make-up, lighting & briefing sebelum Take 1!',
-      studioSub: '🎥 Produser: ' + prodNama + ' · Video ~' + (jdw.videoDurasiLabel || '1 jam'),
-      studioCast: castList,
-      studioSuamiNama: S.namaPemain || 'Suami',
-      studioSuamiTp: warnaTampilanHex(S.profil && S.profil.tampilan, (S.profil && S.profil.gender) || 'cowok', S.namaPemain),
-      isLong: true, malam: false, bangun: 240,
-      teks: '🎬 Syuting studio selesai! Kerja ' + (jdw.durasiSyutingTeks || (Math.round(totMen / 60) + ' jam')) + ' menghasilkan video berdurasi ' + (jdw.videoDurasiLabel || '1 jam') + ' untuk ' + ps.nama + '.',
-      varian: 'kamar', gaya: 'romantis',
-      onlyfansCam: false, isPornhubCam: false, rekamMode: '', sgPh: false,
-      kameramenPeran: 'kameramen', kameramenNama: kamNama, kameramenGender: 'cowok', kameramenUsia: 28,
-      kameramenTp: warnaTampilanHex(null, 'cowok', kamNama),
-      istriDanPriaSaja: true,
-      castANama: ps.nama, castAGender: gIst, castATp: ps.tampilan || warnaTampilanHex(null, gIst, ps.nama), castAUsia: KAL.usia(S.hari, ps.tglLahir) || 24,
-      nama: c0.nama, gB: gLaw, partnerId: c0.id, partnerUsia: c0.usia, partnerTp: c0.tp,
-      extraPartners: castList.slice(1, 7),
-      penetrasiDetik: 0, foreplayDetik: 0, jedaDetik: 0, jumlahJeda: 0, jmlVariasi: Math.max(2, jdw.sesi || 2),
-      mult: 3, sumber: 'studio_saksi', pakaiKondom: true
-    };
-    if (!S.kec || S.kec <= 0) S.kec = 1;
-    simpan(); perbaruiAksi(); perbaruiHUD(true);
-    toast('🎬 Kamu ikut masuk ke studio ' + (jdw.phNama || 'PH') + ' · Total jadwal kerja ' + (jdw.durasiSyutingTeks || 'beberapa jam') + ' (target video ~' + (jdw.videoDurasiLabel || '1 jam') + ').', 4400);
   }
   /* me time: adegan bersantai (tanpa gambar eksplisit), waktu 3x */
   function mulaiMeTime() {
